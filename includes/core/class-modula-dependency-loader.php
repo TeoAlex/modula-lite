@@ -45,8 +45,11 @@ class Modula_Dependency_Loader {
 			'admin/editor/class-modula-editor.php',
 		),
 		'public'            => array(
+			'public/shortcode/class-modula-item-data-processor.php',
 			'public/shortcode/class-modula-shortcode.php',
 			'public/meta/class-modula-meta.php',
+			'public/helpers/class-modula-frontend-adapter.php',
+			'public/helpers/class-modula-settings-adapter.php',
 			'features/gutenberg/class-modula-gutenberg.php',
 			'features/seo/class-modula-image-sitemaps.php',
 		),
@@ -70,7 +73,11 @@ class Modula_Dependency_Loader {
 			'features/telemetry/wpchill-telemetry-loader.php',
 			'features/telemetry/class-modula-telemetry-integration.php',
 		),
+		'v2'                => array(
+			'v2/bootstrap.php',
+		),
 		'admin_conditional' => array(
+			'admin/class-modula-save-payload-logger.php',
 			'admin/importer/class-modula-readme-parser.php',
 			'admin/importer/class-modula-importer-exporter.php',
 			'libraries/class-modula-review.php',
@@ -94,6 +101,7 @@ class Modula_Dependency_Loader {
 	 */
 	public function load_all(): void {
 		$this->load_core_dependencies();
+		$this->load_v2_dependencies();
 		$this->load_admin_dependencies();
 		$this->load_public_dependencies();
 		$this->load_compatibility_dependencies();
@@ -113,6 +121,15 @@ class Modula_Dependency_Loader {
 	 */
 	public function load_core_dependencies(): void {
 		$this->load_category( 'core' );
+	}
+
+	/**
+	 * Load v2 dependencies (settings adapter, registry, sanitizer). Loaded after core so extensions can hook.
+	 *
+	 * @return void
+	 */
+	public function load_v2_dependencies(): void {
+		$this->load_category( 'v2' );
 	}
 
 	/**

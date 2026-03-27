@@ -15,6 +15,23 @@ class Modula_Shortcode {
 	private static $footer_css = array();
 
 	public function __construct() {
+		/**
+		 * Filter: modula_use_modern_shortcode
+		 *
+		 * Allow switching to modern shortcode renderer (minimal HTML + JSON)
+		 * Default: false (uses legacy template-based rendering)
+		 *
+		 * @param bool $use_modern Whether to use modern shortcode renderer
+		 * @param array $atts Shortcode attributes
+		 * @return bool
+		 */
+		// Modern shortcode lives in v2 (Modula\V2\Shortcode\Shortcode) and reads from modula_settings_v2 / modula_images_v2.
+		// When filter is true, skip registering classic shortcode so v2 can own [modula].
+		$use_modern = apply_filters( 'modula_use_modern_shortcode', false );
+
+		if ( $use_modern ) {
+			return;
+		}
 
 		$this->loader = new Modula_Template_Loader();
 
@@ -50,7 +67,6 @@ class Modula_Shortcode {
 	}
 
 	public function add_gallery_scripts() {
-
 		$suffix = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
 
 		wp_register_style( 'modula-fancybox', MODULA_URL . 'assets/css/front/fancybox' . $suffix . '.css', null, MODULA_LITE_VERSION );
@@ -148,7 +164,7 @@ class Modula_Shortcode {
 		$script_manager = Modula_Script_Manager::get_instance();
 
 		/* Generate uniq id for this gallery */
-		$gallery_id = 'jtg-' . $atts['id'];
+		$gallery_id = 'modula-' . $atts['id'];
 
 		// Check if is an old Modula post or new.
 		$gallery = get_post( $atts['id'] );
@@ -231,7 +247,7 @@ class Modula_Shortcode {
 		$shuffle_permitted = apply_filters( 'modula_shuffle_grid_types', array( 'creative-gallery', 'grid' ), $settings );
 
 		if ( isset( $settings['shuffle'] ) && '1' === $settings['shuffle'] && in_array( $type, $shuffle_permitted, true ) ) {
-			shuffle( $images );
+			$images = $this->deterministic_shuffle( $images, $atts['id'] );
 		}
 		$images = $this->apply_reports( $images );
 		$images = apply_filters( 'modula_gallery_images', $images, $settings );
@@ -383,39 +399,39 @@ class Modula_Shortcode {
 		$css = '';
 
 		if ( $settings['borderSize'] ) {
-			$css .= "#{$gallery_id} .modula-item { border: " . absint( $settings['borderSize'] ) . 'px solid ' . Modula_Helper::sanitize_rgba_colour( $settings['borderColor'] ) . '; }';
+			$css .= "#modula-{$gallery_id} .modula-item { border: " . absint( $settings['borderSize'] ) . 'px solid ' . Modula_Helper::sanitize_rgba_colour( $settings['borderColor'] ) . '; }';
 		}
 
 		if ( $settings['borderRadius'] ) {
-			$css .= "#{$gallery_id} .modula-item { border-radius: " . absint( $settings['borderRadius'] ) . 'px; }';
+			$css .= "#modula-{$gallery_id} .modula-item { border-radius: " . absint( $settings['borderRadius'] ) . 'px; }';
 		}
 
 		if ( $settings['shadowSize'] ) {
-			$css .= "#{$gallery_id} .modula-item { box-shadow: " . Modula_Helper::sanitize_rgba_colour( $settings['shadowColor'] ) . ' 0px 0px ' . absint( $settings['shadowSize'] ) . 'px; }';
+			$css .= "#modula-{$gallery_id} .modula-item { box-shadow: " . Modula_Helper::sanitize_rgba_colour( $settings['shadowColor'] ) . ' 0px 0px ' . absint( $settings['shadowSize'] ) . 'px; }';
 		}
 
 		if ( $settings['socialIconColor'] ) {
-			$css .= "#{$gallery_id} .modula-item .jtg-social a, .lightbox-socials.jtg-social a{ fill: " . Modula_Helper::sanitize_rgba_colour( $settings['socialIconColor'] ) . '; color: ' . Modula_Helper::sanitize_rgba_colour( $settings['socialIconColor'] ) . ' }';
-			$css .= "#{$gallery_id} .modula-item .jtg-social-expandable a, #{$gallery_id} .modula-item .jtg-social-expandable-icons a{ fill: " . Modula_Helper::sanitize_rgba_colour( $settings['socialIconColor'] ) . '; color: ' . Modula_Helper::sanitize_rgba_colour( $settings['socialIconColor'] ) . ' }';
+			$css .= "#modula-{$gallery_id} .modula-item .modula-social a, .lightbox-socials.modula-social a{ fill: " . Modula_Helper::sanitize_rgba_colour( $settings['socialIconColor'] ) . '; color: ' . Modula_Helper::sanitize_rgba_colour( $settings['socialIconColor'] ) . ' }';
+			$css .= "#modula-{$gallery_id} .modula-item .modula-social-expandable a, #modula-{$gallery_id} .modula-item .modula-social-expandable-icons a{ fill: " . Modula_Helper::sanitize_rgba_colour( $settings['socialIconColor'] ) . '; color: ' . Modula_Helper::sanitize_rgba_colour( $settings['socialIconColor'] ) . ' }';
 		}
 
 		if ( $settings['socialIconSize'] ) {
-			$css .= "#{$gallery_id} .modula-item .jtg-social svg, .lightbox-socials.jtg-social svg { height: " . absint( $settings['socialIconSize'] ) . 'px; width: ' . absint( $settings['socialIconSize'] ) . 'px }';
-			$css .= "#{$gallery_id} .modula-item .jtg-social-expandable svg { height: " . absint( $settings['socialIconSize'] ) . 'px; width: ' . absint( $settings['socialIconSize'] ) . 'px }';
-			$css .= "#{$gallery_id} .modula-item .jtg-social-expandable-icons svg { height: " . absint( $settings['socialIconSize'] ) . 'px; width: ' . absint( $settings['socialIconSize'] ) . 'px }';
+			$css .= "#modula-{$gallery_id} .modula-item .modula-social svg, .lightbox-socials.modula-social svg { height: " . absint( $settings['socialIconSize'] ) . 'px; width: ' . absint( $settings['socialIconSize'] ) . 'px }';
+			$css .= "#modula-{$gallery_id} .modula-item .modula-social-expandable svg { height: " . absint( $settings['socialIconSize'] ) . 'px; width: ' . absint( $settings['socialIconSize'] ) . 'px }';
+			$css .= "#modula-{$gallery_id} .modula-item .modula-social-expandable-icons svg { height: " . absint( $settings['socialIconSize'] ) . 'px; width: ' . absint( $settings['socialIconSize'] ) . 'px }';
 		}
 
 		if ( $settings['socialIconPadding'] ) {
-			$css .= "#{$gallery_id} .modula-item .jtg-social a:not(:last-child), .lightbox-socials.jtg-social a:not(:last-child) { margin-right: " . absint( $settings['socialIconPadding'] ) . 'px' . ' }';
-			$css .= "#{$gallery_id} .modula-item .jtg-social-expandable-icons { gap: " . absint( $settings['socialIconPadding'] ) . 'px' . ' }';
+			$css .= "#modula-{$gallery_id} .modula-item .modula-social a:not(:last-child), .lightbox-socials.modula-social a:not(:last-child) { margin-right: " . absint( $settings['socialIconPadding'] ) . 'px' . ' }';
+			$css .= "#modula-{$gallery_id} .modula-item .modula-social-expandable-icons { gap: " . absint( $settings['socialIconPadding'] ) . 'px' . ' }';
 		}
 
 		if ( $settings['socialDesktopCollapsed'] ) {
-			$css .= "#{$gallery_id} .modula-item .no-socials{ display:none; }";
+			$css .= "#modula-{$gallery_id} .modula-item .no-socials{ display:none; }";
 		}
 
 		if ( '' != $settings['captionColor'] || '' != $settings['captionFontSize'] ) {
-			$css .= "#{$gallery_id} .modula-item .figc {";
+			$css .= "#modula-{$gallery_id} .modula-item .figc {";
 			if ( '' != $settings['captionColor'] ) {
 				$css .= 'color:' . Modula_Helper::sanitize_rgba_colour( $settings['captionColor'] ) . ';';
 			}
@@ -423,15 +439,15 @@ class Modula_Shortcode {
 		}
 
 		if ( '' != $settings['titleFontSize'] && 0 != $settings['titleFontSize'] ) {
-			$css .= "#{$gallery_id} .modula-item .figc .jtg-title {  font-size: " . absint( $settings['titleFontSize'] ) . 'px; }';
+			$css .= "#modula-{$gallery_id} .modula-item .figc .modula-title {  font-size: " . absint( $settings['titleFontSize'] ) . 'px; }';
 		}
 		$inview_permitted = apply_filters( 'modula_loading_inview_grids', array( 'custom-grid', 'creative-gallery', 'grid' ), $settings );
 		if ( isset( $settings['inView'] ) && boolval( $settings['inView'] ) && in_array( isset( $settings['type'] ) ? $settings['type'] : 'creative-gallery', $inview_permitted, true ) ) {
-			$css .= "#{$gallery_id}.modula-loaded-scale .modula-item .modula-item-content { animation:modulaScaling 1s;transition:0.5s all;opacity: 1; }";
+			$css .= "#modula-{$gallery_id}.modula-loaded-scale .modula-item .modula-item-content { animation:modulaScaling 1s;transition:0.5s all;opacity: 1; }";
 
 			$css .= '@keyframes modulaScaling { 0% {transform:scale(1)} 50%{transform: scale(' . absint( $settings['loadedScale'] ) / 100 . ')}100%{transform:scale(1)}}';
 		} else {
-			$css .= "#{$gallery_id} .modula-item .modula-item-content { transform: scale(" . absint( $settings['loadedScale'] ) / 100 . '); }';
+			$css .= "#modula-{$gallery_id} .modula-item .modula-item-content { transform: scale(" . absint( $settings['loadedScale'] ) / 100 . '); }';
 		}
 
 		if ( 'custom-grid' != $settings['type'] ) {
@@ -441,20 +457,20 @@ class Modula_Shortcode {
 			$themeArray  = array( 'Twenty Twenty' ); // Themes that have this problem
 			if ( in_array( $activeTheme->name, $themeArray ) || in_array( $activeTheme->parent_theme, $themeArray ) ) {
 				$width = ( ! empty( $settings['width'] ) ) ? $settings['width'] : '100%';
-				$css  .= "#{$gallery_id}{max-width:" . esc_attr( $width ) . '}';
+				$css  .= "#modula-{$gallery_id}{max-width:" . esc_attr( $width ) . '}';
 			}
 
 			if ( ! empty( $settings['width'] ) ) {
-				$css .= "#{$gallery_id} { width:" . esc_attr( $settings['width'] ) . ';}';
+				$css .= "#modula-{$gallery_id} { width:" . esc_attr( $settings['width'] ) . 'px;}';
 			} else {
-				$css .= "#{$gallery_id} { width:100%;}";
+				$css .= "#modula-{$gallery_id} { width:100%;}";
 			}
 
 			// We don't have and need height setting on grid type
-			if ( 'creative-gallery' == $settings['type'] ) {
-				$css .= "#{$gallery_id} .modula-items{height:" . ( ! empty( $settings['height'][0] ) ? absint( $settings['height'][0] ) : 800 ) . 'px;}';
-				$css .= "@media screen and (max-width: 992px) {#{$gallery_id} .modula-items{height:" . ( ! empty( $settings['height'][1] ) ? absint( $settings['height'][1] ) : 800 ) . 'px;}}';
-				$css .= "@media screen and (max-width: 768px) {#{$gallery_id} .modula-items{height:" . ( ! empty( $settings['height'][2] ) ? absint( $settings['height'][2] ) : 800 ) . 'px;}}';
+			if ( 'creative-gallery' === $settings['type'] ) {
+				$css .= "#modula-{$gallery_id} .modula-items{height:" . ( ! empty( $settings['height'][0] ) ? absint( $settings['height'][0] ) : 800 ) . 'px;}';
+				$css .= "@media screen and (max-width: 992px) {#modula-{$gallery_id} .modula-items{height:" . ( ! empty( $settings['height'][1] ) ? absint( $settings['height'][1] ) : 800 ) . 'px;}}';
+				$css .= "@media screen and (max-width: 768px) {#modula-{$gallery_id} .modula-items{height:" . ( ! empty( $settings['height'][2] ) ? absint( $settings['height'][2] ) : 800 ) . 'px;}}';
 			}
 		}
 
@@ -464,7 +480,7 @@ class Modula_Shortcode {
 
 		$css .= "#{$gallery_id} .modula-items .figc p.description,#{$gallery_id} .modula-items .figc .jtg-description { color:" . Modula_Helper::sanitize_rgba_colour( $settings['captionColor'] ) . ';}';
 		if ( '' != $settings['titleColor'] ) {
-			$css .= "#{$gallery_id} .modula-items .figc .jtg-title { color:" . Modula_Helper::sanitize_rgba_colour( $settings['titleColor'] ) . '; }';
+			$css .= "#modula-{$gallery_id} .modula-items .figc .modula-title { color:" . Modula_Helper::sanitize_rgba_colour( $settings['titleColor'] ) . '; }';
 		}
 		if ( ! isset( $settings['lightbox'] ) || 'no-link' != $settings['lightbox'] ) {
 			$css .= "#{$gallery_id}.modula-gallery .modula-item > a, #{$gallery_id}.modula-gallery .modula-item a.modula-item-link, #{$gallery_id}.modula-gallery .modula-item-content > a:not(.modula-no-follow) { cursor:" . esc_attr( $settings['cursor'] ) . '; } ';
@@ -486,7 +502,7 @@ class Modula_Shortcode {
 		$css .= '@media screen and (max-width:480px){';
 
 		if ( '' != $settings['mobileTitleFontSize'] && 0 != $settings['mobileTitleFontSize'] ) {
-			$css .= "#{$gallery_id} .modula-item .figc .jtg-title {  font-size: " . absint( $settings['mobileTitleFontSize'] ) . 'px; }';
+			$css .= "#modula-{$gallery_id} .modula-item .figc .modula-title {  font-size: " . absint( $settings['mobileTitleFontSize'] ) . 'px; }';
 		}
 
 		$css .= "#{$gallery_id} .modula-items .figc p.description,#{$gallery_id} .modula-items .figc .jtg-description { color:" . Modula_Helper::sanitize_rgba_colour( $settings['captionColor'] ) . ';font-size:' . absint( $settings['mobileCaptionFontSize'] ) . 'px; }';
@@ -494,7 +510,7 @@ class Modula_Shortcode {
 		$css .= '}';
 
 		if ( 'none' == $settings['effect'] ) {
-			$css .= "#{$gallery_id} .modula-items .modula-item:hover img{opacity:1;}";
+			$css .= "#modula-{$gallery_id} .modula-items .modula-item:hover img{opacity:1;}";
 		}
 
 		return $css;
@@ -588,6 +604,38 @@ class Modula_Shortcode {
 
 		return $images;
 	}
-}
 
+	/**
+	 * Deterministic shuffle - shuffles array using gallery ID as seed
+	 * Ensures same gallery always produces same shuffled order
+	 *
+	 * @param array $images    Images to shuffle
+	 * @param int   $gallery_id Gallery ID to use as seed
+	 * @return array Shuffled images
+	 */
+	private function deterministic_shuffle( $images, $gallery_id ) {
+		if ( empty( $images ) || count( $images ) <= 1 ) {
+			return $images;
+		}
+
+		// Use gallery ID as seed for consistent shuffling
+		mt_srand( (int) $gallery_id );
+
+		// Create array of random keys for sorting
+		$keys        = array_keys( $images );
+		$random_keys = array();
+		foreach ( $keys as $key ) {
+			$random_keys[ $key ] = mt_rand();
+		}
+
+		// Sort images array by random keys
+		array_multisort( $random_keys, $images );
+
+		// Restore random seed to prevent affecting other code
+		mt_srand();
+
+		return $images;
+	}
+}
+add_filter( 'modula_use_modern_shortcode', '__return_true' );
 new Modula_Shortcode();

@@ -249,7 +249,7 @@ function modula_edit_gallery( $settings ) {
 		return;
 	}
 
-	$gallery_id = absint( explode( 'jtg-', $settings['gallery_id'] )[1] );
+	$gallery_id = absint( explode( 'modula-', $settings['gallery_id'] )[1] );
 	edit_post_link( __( 'Edit gallery', 'modula-best-grid-gallery' ), '', '', $gallery_id, 'post-edit-link' );
 }
 
@@ -315,7 +315,11 @@ function modula_sources_and_sizes( $data ) {
 		return;
 	}
 
-	if ( isset( $data->gallery_type ) && 'slider' === $data->gallery_type && isset( $data->img_attributes['crop'] ) && $data->img_attributes['crop'] ) {
+	// Cropped output: skip srcset — it targets the original attachment, not the crop.
+	if (
+		( isset( $data->gallery_type ) && 'slider' === $data->gallery_type && isset( $data->img_attributes['crop'] ) && $data->img_attributes['crop'] )
+		|| ( ! empty( $data->custom_grid ) && ! empty( $data->crop ) )
+	) {
 		echo $image;
 		return;
 	}
@@ -458,10 +462,10 @@ function modula_mobile_share( $data ) {
 	}
 
 	?>
-	<div class="jtg-social-expandable <?php echo $data->socialDesktopCollapsed ? esc_attr( 'jtg-social-desktop-collapsed' ) : ''; ?>">
+	<div class="modula-social-expandable <?php echo $data->socialDesktopCollapsed ? esc_attr( 'modula-social-desktop-collapsed' ) : ''; ?>">
 		<a class="modula-icon-share" aria-label="<?php echo esc_html__( 'Click to share', 'modula-best-grid-gallery' ); ?>" href="#"><?php echo Modula_Helper::get_icon( 'share' ); ?></a>
 	</div>
-	<div class="jtg-social-expandable-icons <?php echo $data->socialDesktopCollapsed ? esc_attr( 'jtg-social-desktop-collapsed' ) : ''; ?>">
+	<div class="modula-social-expandable-icons <?php echo $data->socialDesktopCollapsed ? esc_attr( 'modula-social-desktop-collapsed' ) : ''; ?>">
 			<?php if ( $data->enableTwitter ) : ?>
 				<a class="modula-icon-twitter" aria-label="<?php echo esc_html__( 'Share on X', 'modula-best-grid-gallery' ); ?>" <?php echo ( ! empty( $data->social_attributes ) ) ? Modula_Helper::generate_attributes( $data->social_attributes ) : ''; ?> href="#"><?php echo Modula_Helper::get_icon( 'twitter' ); ?></a>
 			<?php endif ?>

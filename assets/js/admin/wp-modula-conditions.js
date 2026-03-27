@@ -147,7 +147,7 @@ var modulaGalleryConditions = Backbone.Model.extend({
 			rows.filter(
 				'[data-container="shadowSize"],[data-container="shadowColor"]'
 			).show();
-		} else if ('grid' == value) {
+		} else if ('grid' == value || 'parallax-masonry' == value) {
 			rows.filter(
 				'[data-container="grid_type"], [data-container="width"],[data-container="grid_row_height"], [data-container="grid_max_row_height"], [data-container="grid_row_height"], [data-container="grid_justify_last_row"], [data-container="gutter"],[data-container="maxImagesCount"],[data-container="shuffle"]'
 			).show();
@@ -380,7 +380,8 @@ var modulaGalleryConditions = Backbone.Model.extend({
 		var rows = this.get('rows'),
 			tabs = this.get('tabs');
 
-		if ('grid' != wp.Modula.Settings.get('type')) {
+		var t = wp.Modula.Settings.get('type');
+		if ('grid' != t && 'parallax-masonry' != t) {
 			return;
 		}
 

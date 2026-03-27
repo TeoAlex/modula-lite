@@ -2,9 +2,10 @@ import icons from '../utils/icons';
 const { Fragment } = wp.element;
 
 const ModulaGalleryImageInner = (props) => {
-	const { settings, img, hideTitle, hideDescription, hideSocial, index } = props;
+	const { settings, img, hideTitle, hideDescription, hideSocial, index } =
+		props;
 
-	let effectArray = ['tilt_1', 'tilt_3', 'tilt_7'],
+	const effectArray = ['tilt_1', 'tilt_3', 'tilt_7'],
 		overlayArray = ['tilt_3', 'tilt_7'],
 		svgArray = ['tilt_1', 'tilt_7'],
 		jtgBody = [
@@ -37,11 +38,13 @@ const ModulaGalleryImageInner = (props) => {
 				<div className="figc-inner">
 					{/* checking for undefined because on the first run , imageId doesnt exist */}
 					{'0' == settings.hide_title && !hideTitle && (
-						<div className={'jtg-title'}> {img.title} </div>
+						<div className={'modula-title'}> {img.title} </div>
 					)}
 					<div
 						className={
-							jtgBody.includes(settings.effect) ? 'jtg-body' : ''
+							jtgBody.includes(settings.effect)
+								? 'modula-body'
+								: ''
 						}
 					>
 						{'0' == settings.hide_description &&
@@ -54,7 +57,7 @@ const ModulaGalleryImageInner = (props) => {
 							)}
 
 						{!hideSocial && '1' == settings.enableSocial && (
-							<div className="jtg-social">
+							<div className="modula-social">
 								{'1' == settings.enableTwitter && (
 									<a className="modula-icon-twitter" href="#">
 										{' '}

@@ -142,7 +142,7 @@ class Modula_Grid {
 
 		if ( 'grid' === $settings['type'] ) {
 			if ( 'automatic' !== $settings['grid_type'] ) {
-				$css .= "#{$gallery_id}.modula-gallery .modula-item, #{$gallery_id}.modula-gallery .modula-grid-sizer { width: calc(" . 100 / absint( $settings['grid_type'] ) . '% - ' . ( absint( $settings['gutter'] ) - absint( $settings['gutter'] ) / absint( $settings['grid_type'] ) ) . 'px) ; } ';
+				$css .= "#modula-{$gallery_id}.modula-gallery .modula-item, #modula-{$gallery_id}.modula-gallery .modula-grid-sizer { width: calc(" . 100 / absint( $settings['grid_type'] ) . '% - ' . ( absint( $settings['gutter'] ) - absint( $settings['gutter'] ) / absint( $settings['grid_type'] ) ) . 'px) ; } ';
 
 				// Make the modula-item and grid-sizer width
 				if ( 1 === (int) $settings['enable_responsive'] ) {
@@ -153,11 +153,11 @@ class Modula_Grid {
 					$mobile_width = 100 / absint( $settings['grid_type'] ) . '% - ' . ( absint( $settings['mobile_gutter'] ) - absint( $settings['mobile_gutter'] ) / absint( $settings['grid_type'] ) ) . 'px';
 				}
 
-				$css .= "@media (min-width: 768px) and (max-width:992px) { html body #{$gallery_id}.modula-gallery .modula-item, html body  #{$gallery_id}.modula-gallery .modula-grid-sizer {width: calc(" . esc_attr( $tablet_width ) . ' ) ; } }';
+				$css .= "@media (min-width: 768px) and (max-width:992px) { html body #modula-{$gallery_id}.modula-gallery .modula-item, html body  #modula-{$gallery_id}.modula-gallery .modula-grid-sizer {width: calc(" . esc_attr( $tablet_width ) . ' ) ; } }';
 
-				$css .= "@media (max-width: 768px) { html body #{$gallery_id}.modula-gallery .modula-item, html body  #{$gallery_id}.modula-gallery .modula-grid-sizer {width: calc(" . esc_attr( $mobile_width ) . ' ) ; } }';
+				$css .= "@media (max-width: 768px) { html body #modula-{$gallery_id}.modula-gallery .modula-item, html body  #modula-{$gallery_id}.modula-gallery .modula-grid-sizer {width: calc(" . esc_attr( $mobile_width ) . ' ) ; } }';
 
-				$css .= "#{$gallery_id} .modula-items{position:relative;}";
+				$css .= "#modula-{$gallery_id} .modula-items{position:relative;}";
 			}
 		}
 

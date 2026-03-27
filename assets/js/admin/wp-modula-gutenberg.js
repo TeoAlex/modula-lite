@@ -406,7 +406,7 @@ const ModulaGalleryImageInner = props => {
     hideSocial,
     index
   } = props;
-  let effectArray = ['tilt_1', 'tilt_3', 'tilt_7'],
+  const effectArray = ['tilt_1', 'tilt_3', 'tilt_7'],
     overlayArray = ['tilt_3', 'tilt_7'],
     svgArray = ['tilt_1', 'tilt_7'],
     jtgBody = ['lily', 'centered-bottom', 'sadie', 'ruby', 'bubba', 'dexter', 'chico', 'ming'];
@@ -423,13 +423,13 @@ const ModulaGalleryImageInner = props => {
   }, /*#__PURE__*/React.createElement("div", {
     className: "figc-inner"
   }, '0' == settings.hide_title && !hideTitle && /*#__PURE__*/React.createElement("div", {
-    className: 'jtg-title'
+    className: 'modula-title'
   }, " ", img.title, " "), /*#__PURE__*/React.createElement("div", {
-    className: jtgBody.includes(settings.effect) ? 'jtg-body' : ''
+    className: jtgBody.includes(settings.effect) ? 'modula-body' : ''
   }, '0' == settings.hide_description && !hideDescription && /*#__PURE__*/React.createElement("p", {
     className: "description"
   }, ' ', 0 != img.description.length && img.description, ' '), !hideSocial && '1' == settings.enableSocial && /*#__PURE__*/React.createElement("div", {
-    className: "jtg-social"
+    className: "modula-social"
   }, '1' == settings.enableTwitter && /*#__PURE__*/React.createElement("a", {
     className: "modula-icon-twitter",
     href: "#"
@@ -542,95 +542,93 @@ const ModulaStyle = props => {
   let style = ``;
   if ('grid' == settings.type) {
     if ('automatic' != settings.grid_type) {
-      style += `#jtg-${id}.modula-gallery .modula-item, .modula-gallery .modula-grid-sizer { width: calc(${100 / settings.grid_type}% - ${settings.gutter - settings.gutter / settings.grid_type}px) !important}`;
+      style += `#modula-${id}.modula-gallery .modula-item, .modula-gallery .modula-grid-sizer { width: calc(${100 / settings.grid_type}% - ${settings.gutter - settings.gutter / settings.grid_type}px) !important}`;
     }
   }
   if ('0' != settings.borderSize) {
-    style += `#jtg-${id} .modula-item {
+    style += `#modula-${id} .modula-item {
 			border: ${settings.borderSize}px solid ${settings.borderColor};
 		}`;
   }
   if ('0' != settings.borderRadius) {
-    style += `#jtg-${id} .modula-item {
+    style += `#modula-${id} .modula-item {
 			border-radius: ${settings.borderRadius}px;
 		}`;
   }
   if ('0' != settings.shadowSize) {
-    style += `#jtg-${id} .modula-item {
+    style += `#modula-${id} .modula-item {
 			box-shadow: ${settings.shadowColor} 0px 0px ${settings.shadowSize}px;
 		}`;
   }
   if ('#ffffff' != settings.socialIconColor) {
-    style += `#jtg-${id} .modula-item .jtg-social a {
+    style += `#modula-${id} .modula-item .modula-social a {
 			color: ${settings.socialIconColor};
 		}`;
   }
   if ('16' != settings.socialIconSize) {
-    style += `#jtg-${id} .modula-item .jtg-social svg {
+    style += `#modula-${id} .modula-item .modula-social svg {
 			height: ${settings.socialIconSize}px;
 			width: ${settings.socialIconSize}px;
 		}`;
   }
   if ('10' != settings.socialIconPadding) {
-    style += `#jtg-${id} .modula-item .jtg-social a:not(:last-child) {
+    style += `#modula-${id} .modula-item .modula-social a:not(:last-child) {
 			margin-right: ${settings.socialIconPadding}px;
 		}`;
   }
-  style += `#jtg-${id} .modula-item .caption {
+  style += `#modula-${id} .modula-item .caption {
 		background-color: ${settings.captionColor};
 	}`;
   if ('' != settings.captionColor) {
-    style += `#jtg-${id} .modula-item .figc {
+    style += `#modula-${id} .modula-item .figc {
 			color: ${settings.captionColor};
 		}`;
   }
   if ('' != settings.titleFontSize && '0' != settings.titleFontSize) {
-    style += `#jtg-${id} .modula-item .figc .jtg-title {
+    style += `#modula-${id} .modula-item .figc .modula-title {
 			font-size: ${settings.titleFontSize}px;
 		}`;
   }
   if ('' != settings.captionFontSize && '0' != settings.captionFontSize) {
-    style += `#jtg-${id} .modula-item .figc p.description {
+    style += `#modula-${id} .modula-item .figc p.description {
 			font-size: ${settings.captionFontSize}px;
 		}`;
   }
-  style += `#jtg-${id} .modula-items .figc p.description {
+  style += `#modula-${id} .modula-items .figc p.description {
 			color: ${settings.captionColor};
 	}`;
   if ('' != settings.titleColor) {
-    style += `#jtg-${id} .modula-items .figc .jtg-title {
+    style += `#modula-${id} .modula-items .figc .modula-title {
 			color: ${settings.titleColor};
 		}`;
   } else {
-    style += `#jtg-${id} .modula-items .figc .jtg-title {
+    style += `#modula-${id} .modula-items .figc .modula-title {
 			color: ${settings.captionColor};
 		}`;
   }
-  style += `#jtg-${id}.modula-gallery .modula-item > a, #jtg-${id}.modula-gallery .modula-item, #jtg-${id}.modula-gallery .modula-item-content > a:not(.modula-no-follow){
+  style += `#modula-${id}.modula-gallery .modula-item > a, #modula-${id}.modula-gallery .modula-item, #modula-${id}.modula-gallery .modula-item-content > a:not(.modula-no-follow){
 		cursor: ${settings.cursor};
 	}`;
 
   // SEE ABOUT LOADED EFFECT IF WE NEED TO ADD OR NOTTTTTTTTTTTTTT #REMINDER
 
   if ('custom-grid' != settings.type || 'slider' != settings.type) {
-    style += `#jtg-${id} {
+    style += `#modula-${id} {
 		width: ${settings.width};
 		margin : 0 auto;
 		}`;
     if (props.imagesCount == 0) {
-      style += `#jtg-${id} .modula-items {
+      style += `#modula-${id} .modula-items {
 				height: 100px;
 			}`;
-    } else {
-      if ('grid' != settings.type && 'slider' != settings.type && 'bnb' != settings.type) {
-        style += `#jtg-${id} .modula-items {
+    } else if ('grid' != settings.type && 'slider' != settings.type && 'bnb' != settings.type) {
+      style += `#modula-${id} .modula-items {
 				height: ${settings.height[0]}px;
 			}`;
-      } else if ('slider' == settings.type) {
-        style += `#jtg-${id} .modula-items {
+    } else if ('slider' == settings.type) {
+      style += `#modula-${id} .modula-items {
 				height: auto;
 			}`;
-      }
     }
   }
   if (undefined != settings.style && 0 != settings.style.length) {
@@ -640,11 +638,11 @@ const ModulaStyle = props => {
   //RESPONSIVE FIXES
   let mobileStyle = ``;
   if ('' != settings.mobileTitleFontSize && 0 != settings.mobileTitleFontSize) {
-    mobileStyle += `#jtg-${id} .modula-item .figc .jtg-title {
+    mobileStyle += `#modula-${id} .modula-item .figc .modula-title {
 			font-size: ${settings.mobileTitleFontSize}px
 		}`;
   }
-  mobileStyle += `#jtg-${id} .modula-items .figc p.description {
+  mobileStyle += `#modula-${id} .modula-items .figc p.description {
 		color: ${settings.captionColor};
 		font-size: ${settings.mobileCaptionFontSize}px;
 	}`;
@@ -652,83 +650,83 @@ const ModulaStyle = props => {
 		${mobileStyle}
 		}`;
   if ('none' == settings.effect) {
-    style += `#jtg-${id} .modula-items .modula-item:hover img {
+    style += `#modula-${id} .modula-items .modula-item:hover img {
 			opacity: 1;
 		}`;
   }
-  style += `#jtg-${id}.modula .modula-items .modula-item .modula-item-overlay,   #jtg-${id}.modula .modula-items .modula-item.effect-layla,   #jtg-${id}.modula .modula-items .modula-item.effect-ruby,  #jtg-${id}.modula .modula-items .modula-item.effect-bubba,  #jtg-${id}.modula .modula-items .modula-item.effect-sarah,  #jtg-${id}.modula .modula-items .modula-item.effect-milo,  #jtg-${id}.modula .modula-items .modula-item.effect-julia,  #jtg-${id}.modula .modula-items .modula-item.effect-hera,  #jtg-${id}.modula .modula-items .modula-item.effect-winston,  #jtg-${id}.modula .modula-items .modula-item.effect-selena,  #jtg-${id}.modula .modula-items .modula-item.effect-terry,  #jtg-${id}.modula .modula-items .modula-item.effect-phoebe,  #jtg-${id}.modula .modula-items} .modula-item.effect-apollo,  #jtg-${id}.modula .modula-items .modula-item.effect-steve,  #jtg-${id}.modula .modula-items .modula-item.effect-ming{ 
+  style += `#modula-${id}.modula .modula-items .modula-item .modula-item-overlay,   #modula-${id}.modula .modula-items .modula-item.effect-layla,   #modula-${id}.modula .modula-items .modula-item.effect-ruby,  #modula-${id}.modula .modula-items .modula-item.effect-bubba,  #modula-${id}.modula .modula-items .modula-item.effect-sarah,  #modula-${id}.modula .modula-items .modula-item.effect-milo,  #modula-${id}.modula .modula-items .modula-item.effect-julia,  #modula-${id}.modula .modula-items .modula-item.effect-hera,  #modula-${id}.modula .modula-items .modula-item.effect-winston,  #modula-${id}.modula .modula-items .modula-item.effect-selena,  #modula-${id}.modula .modula-items .modula-item.effect-terry,  #modula-${id}.modula .modula-items .modula-item.effect-phoebe,  #modula-${id}.modula .modula-items} .modula-item.effect-apollo,  #modula-${id}.modula .modula-items .modula-item.effect-steve,  #modula-${id}.modula .modula-items .modula-item.effect-ming{ 
 		background-color: ${settings.hoverColor};
 	}`;
-  style += `#jtg-${id}.modula .modula-items .modula-item.effect-oscar {
+  style += `#modula-${id}.modula .modula-items .modula-item.effect-oscar {
 		background: -webkit-linear-gradient(45deg, ${settings.hoverColor} 0, #9b4a1b 40%, ${settings.hoverColor} 100%);
 		background: linear-gradient(45deg, ${settings.hoverColor} 0, #9b4a1b 40%, ${settings.hoverColor} 100%);
 	}`;
-  style += `#jtg-${id}.modula .modula-items .modula-item.effect-roxy {
+  style += `#modula-${id}.modula .modula-items .modula-item.effect-roxy {
 		background: -webkit-linear-gradient(45deg, ${settings.hoverColor} 0, #05abe0 100%);
 		background: linear-gradient(45deg, ${settings.hoverColor} 0, #05abe0 100%);
 	}`;
-  style += `#jtg-${id}.modula .modula-items .modula-item.effect-dexter {
+  style += `#modula-${id}.modula .modula-items .modula-item.effect-dexter {
 		background: -webkit-linear-gradient(top, ${settings.hoverColor} 0, rgba(104,60,19,1) 100%);
 		background: linear-gradient(top, ${settings.hoverColor} 0, rgba(104,60,19,1) 100%);
 	}`;
-  style += `#jtg-${id}.modula .modula-items .modula-item.effect-jazz {
+  style += `#modula-${id}.modula .modula-items .modula-item.effect-jazz {
 		background: -webkit-linear-gradient(-45deg, ${settings.hoverColor} 0, #f33f58 100%);
 		background: linear-gradient(-45deg, ${settings.hoverColor} 0, #f33f58 100%);
 	}`;
-  style += `#jtg-${id}.modula .modula-items .modula-item.effect-lexi {
+  style += `#modula-${id}.modula .modula-items .modula-item.effect-lexi {
 		background: -webkit-linear-gradient(-45deg, ${settings.hoverColor} 0, #fff 100%);
 		background: linear-gradient(-45deg, ${settings.hoverColor} 0, #fff 100%);
 	}`;
-  style += `#jtg-${id}.modula .modula-items .modula-item.effect-duke {
+  style += `#modula-${id}.modula .modula-items .modula-item.effect-duke {
 		background: -webkit-linear-gradient(-45deg, ${settings.hoverColor} 0, #cc6055 100%);
 		background: linear-gradient(-45deg, ${settings.hoverColor} 0, #cc6055 100%);
 	}`;
   if (settings.hoverOpacity <= 100 && 'none' != settings.effect) {
-    style += `#jtg-${id}.modula .modula-items .modula-item:hover img {
+    style += `#modula-${id}.modula .modula-items .modula-item:hover img {
 			opacity: ${1 - settings.hoverOpacity / 100} ;
 		}`;
   }
   if ('default' != settings.titleFontWeight) {
-    style += `#jtg-${id}.modula .modula-items .modula-item .jtg-title {
+    style += `#modula-${id}.modula .modula-items .modula-item .modula-title {
 			font-weight : ${settings.titleFontWeight};
 		}`;
   }
   if ('default' != settings.captionFontWeight) {
-    style += `#jtg-${id}.modula .modula-items .modula-item p.description {
+    style += `#modula-${id}.modula .modula-items .modula-item p.description {
 			font-weight : ${settings.captionFontWeight};
 		}`;
   }
-  style += `#jtg-${id}.modula-gallery .modula-item.effect-terry .jtg-social a:not(:last-child) {
+  style += `#modula-${id}.modula-gallery .modula-item.effect-terry .modula-social a:not(:last-child) {
 		margin-bottom: ${settings.socialIconPadding}px;
 	}`;
-  if ('slider' == settings['type']) {
+  if ('slider' == settings.type) {
     if ('true' == jQuery('[aria-label=Settings]').attr('aria-expanded')) {
-      style += `#jtg-${id} {
+      style += `#modula-${id} {
 					width: 800px;
 					}`;
     } else {
-      style += `#jtg-${id} {
+      style += `#modula-${id} {
 			width: 1100px;
 			}`;
     }
-    style += `#jtg-${id} .modula-items {
+    style += `#modula-${id} .modula-items {
 		height: auto;
 		}`;
-    style += `#jtg-${id} .modula-item {
+    style += `#modula-${id} .modula-item {
 		background-color: transparent;
 		transform: none;
 		}`;
   }
-  if (undefined != settings['filters'] && settings['filters'].length > 1) {
-    style += `#jtg-${id}.modula-gallery .filters {
-			text-align: ${settings['filterTextAlignment']};
+  if (undefined != settings.filters && settings.filters.length > 1) {
+    style += `#modula-${id}.modula-gallery .filters {
+			text-align: ${settings.filterTextAlignment};
 		}`;
   }
-  if ('bnb' == settings['type']) {
-    style += `#jtg-${id}.modula.modula-gallery-bnb .modula_bnb_main_wrapper{flex-basis: calc( 50% - ` + settings.gutter / 2 + `px );}`;
-    style += `#jtg-${id}.modula.modula-gallery-bnb .modula_bnb_items_wrapper{flex-basis: calc( 50% - ` + settings.gutter / 2 + `px );gap: ` + settings.gutter + `px;}`;
+  if ('bnb' == settings.type) {
+    style += `#modula-${id}.modula.modula-gallery-bnb .modula_bnb_main_wrapper{flex-basis: calc( 50% - ` + settings.gutter / 2 + `px );}`;
+    style += `#modula-${id}.modula.modula-gallery-bnb .modula_bnb_items_wrapper{flex-basis: calc( 50% - ` + settings.gutter / 2 + `px );gap: ` + settings.gutter + `px;}`;
   }
-  style += `#jtg-${id}.modula.modula-gallery.modula-gallery-initialized .modula-item-content{opacity:1;}`;
+  style += `#modula-${id}.modula.modula-gallery.modula-gallery-initialized .modula-item-content{opacity:1;}`;
   return /*#__PURE__*/React.createElement("style", {
     dangerouslySetInnerHTML: {
       __html: `
@@ -802,7 +800,7 @@ const ModulaGallery = props => {
     id: id,
     settings: settings
   }), /*#__PURE__*/React.createElement("div", {
-    id: `jtg-${id}`,
+    id: `modula-${id}`,
     className: `${galleryClassNames} ${props.attributes.modulaDivClassName != undefined ? props.attributes.modulaDivClassName : ''}`,
     "data-config": JSON.stringify(jsConfig)
   }, settings.type == 'grid' && 'automatic' != settings.grid_type && /*#__PURE__*/React.createElement("div", {
@@ -2375,7 +2373,7 @@ const ModulaEdit = props => {
     }
   };
   const modulaCarouselRun = id => {
-    id = `jtg-${id}`;
+    id = `modula-${id}`;
     setAttributes({
       status: 'ready'
     });

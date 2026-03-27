@@ -15,7 +15,7 @@ class Modula_Gutenberg {
 	/**
 	 * Main construct function
 	 */
-	function __construct() {
+	public function __construct() {
 
 		// Return early if this function does not exist.
 		if ( ! function_exists( 'register_block_type' ) ) {

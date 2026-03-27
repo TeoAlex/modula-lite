@@ -46,7 +46,7 @@ export const ModulaGallery = (props) => {
 		<Fragment>
 			<ModulaStyle id={id} settings={settings} />
 			<div
-				id={`jtg-${id}`}
+				id={`modula-${id}`}
 				className={`${galleryClassNames} ${
 					props.attributes.modulaDivClassName != undefined
 						? props.attributes.modulaDivClassName

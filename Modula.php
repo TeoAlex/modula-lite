@@ -124,3 +124,5 @@ function modula_run() {
 }
 
 modula_run();
+add_filter( 'modula_enable_modern_settings_editor', '__return_true' );
+// add_filter( 'modula_gallery_takeover_ui', '__return_false' );

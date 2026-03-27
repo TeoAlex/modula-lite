@@ -1,0 +1,740 @@
+/* Fancyapps Carousel (Slider layout) */
+@import '@fancyapps/ui/dist/carousel/carousel.css';
+@import '@fancyapps/ui/dist/carousel/carousel.arrows.css';
+@import '@fancyapps/ui/dist/carousel/carousel.dots.css';
+@import '@fancyapps/ui/dist/carousel/carousel.autoplay.css';
+@import '@fancyapps/ui/dist/carousel/carousel.thumbs.css';
+@import '@fancyapps/ui/dist/carousel/transitions.css';
+
+.modula {
+	position: relative;
+
+	&.modula-gallery {
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity .3s, visibility .3s;
+
+		&.modula-gallery-initialized {
+			opacity: 1;
+			visibility: visible;
+		}
+	}
+
+	img {
+		width: 100%;
+		transition: width .3s, height .3s, transform .3s linear, opacity .2s linear;
+	}
+
+	.modula-item {
+		overflow: hidden;
+	}
+}
+
+/* Slider: Fancyapps Thumbs plugin bar under main carousel */
+.modula .modula-slider {
+
+	/*
+	 * Arrows sit over the viewport edges; full-slide lightbox links (.modula-item-link)
+	 * must stay below hit targets so prev/next receive clicks (theme .modula-items uses z-index: 1).
+	 */
+	.modula-items.f-carousel {
+		isolation: isolate;
+		/* Allow absolutely positioned arrows (siblings of the viewport) to stay clickable */
+		overflow: visible;
+
+		/* Prev/next: white circular hit area (Fancyapps --f-arrow-* → .f-button.is-arrow) */
+		--f-arrow-bg: #fff;
+		--f-arrow-hover-bg: #f3f3f3;
+		--f-arrow-active-bg: #eaeaea;
+		--f-arrow-border-radius: 50%;
+		--f-arrow-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+		--f-arrow-color: #1a1a1a;
+		--f-arrow-hover-color: #000;
+		--f-arrow-width: 44px;
+		--f-arrow-height: 44px;
+
+		.f-carousel__viewport {
+			position: relative;
+			z-index: 1;
+		}
+
+		.f-button.is-arrow.is-prev,
+		.f-button.is-arrow.is-next {
+			z-index: 100;
+		}
+
+		/*
+		 * Dots: Fancy “dynamic” mode adds class `active` on the current dot. Themes often
+		 * style `button.active` (border, ::before “stem”, shadows) which clashes with the
+		 * library’s circular ::after-only bullets — reset to keep a clean pill look.
+		 */
+		.f-carousel__dots .f-carousel__dot {
+			appearance: none;
+			background-color: transparent;
+			border: 0;
+			box-shadow: none;
+
+			&::before {
+				display: none !important;
+				content: none !important;
+			}
+
+			&.active,
+			&.padd,
+			&.small,
+			&.micro {
+				border: 0;
+				box-shadow: none;
+				background-color: transparent;
+			}
+
+			&:focus {
+				outline: none;
+			}
+
+			&:focus-visible {
+				outline: 2px solid rgba(0, 0, 0, 0.35);
+				outline-offset: 2px;
+			}
+		}
+	}
+
+	/*
+	 * “Card slider” look (Slick centerMode demos): rounded tiles + shadow.
+	 * Width/peek comes from --f-carousel-slide-width / center in sliderSettingsToCarousel.
+	 */
+	&.modula-gallery .modula-items.f-carousel .f-carousel__slide,
+	.modula-items.f-carousel .f-carousel__slide {
+		border-radius: 12px;
+		overflow: hidden;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+	}
+
+	/*
+	 * Fancy “is-centered” uses ::before/::after + margin:auto so the slide content stays
+	 * only as tall as the image — the rest of the tile shows empty background while
+	 * border-radius still wraps the full cell (truncated look at the bottom).
+	 * We want photos to fill the tile with cover; drop those spacers for our slider cards.
+	 */
+	.modula-items.f-carousel.is-centered .f-carousel__slide::before,
+	.modula-items.f-carousel.is-centered .f-carousel__slide::after {
+		display: none;
+	}
+
+	.modula-items.f-carousel.is-centered .f-carousel__slide {
+		align-items: stretch;
+	}
+
+	.modula-items.f-carousel .f-carousel__slide.modula-item {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		height: 100%;
+	}
+
+	.modula-items.f-carousel .f-carousel__slide .modula-item-link.tile-inner {
+		position: absolute;
+		inset: 0;
+		z-index: 5;
+	}
+
+	.modula-items.f-carousel .f-carousel__slide .modula-slider-image-wrapper {
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		z-index: 1;
+	}
+
+	.modula-items.f-carousel .f-carousel__slide .modula-item-picture {
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		display: block;
+	}
+
+	.modula-items.f-carousel .f-carousel__slide .modula-item-picture img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center;
+		display: block;
+	}
+
+	.f-thumbs {
+		margin-top: var(--modula-slider-thumbs-margin-top, 10px);
+	}
+
+	/* Slider item captions (Pro: .slider-image-info + position classes) */
+	.modula-items .modula-slider-image-wrapper {
+		width: 100%;
+		display: inline-block;
+		position: relative;
+	}
+
+	.modula-items .modula-slider-image-wrapper .slider-image-info {
+		width: 100%;
+	}
+
+	.modula-items .modula-slider-image-wrapper .slider-image-info.top_inside {
+		position: absolute;
+		left: 0;
+		top: 0;
+	}
+
+	.modula-items .modula-slider-image-wrapper .slider-image-info.bot_inside {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+	}
+
+	.slider-image-info.bot_inside,
+	.slider-image-info.top_inside {
+		background-color: #38363640;
+	}
+}
+
+/*
+ * Story layout — MUST live under `.modula`, not `.modula-parallax-masonry`.
+ * (Story can render on any gallery page; parallax scope would drop all story CSS.)
+ */
+.modula .modula-story {
+	width: 100%;
+
+	/*
+	 * Frame: no flex here. StoryChrome is position:absolute; carousel is absolute inset.
+	 * Height comes from aspect-ratio + width only.
+	 */
+	.modula-story__frame {
+		position: relative;
+		width: 100%;
+		max-width: 420px;
+		margin: 0 auto;
+		aspect-ratio: 9 / 16;
+		max-height: min(90vh, 900px);
+		border-radius: 14px;
+		overflow: hidden;
+		background: #0a0a0a;
+		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+	}
+
+	.modula-story__frame>.modula-items {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 1;
+		min-height: 0;
+	}
+
+	.modula-items.f-carousel {
+		isolation: isolate;
+
+		.f-carousel__viewport {
+			position: relative;
+			z-index: 1;
+			height: 100%;
+		}
+
+		.f-carousel__track {
+			height: 100%;
+		}
+	}
+
+	.modula-items.f-carousel .f-carousel__slide.modula-item {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		height: 100%;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.modula-items.f-carousel .f-carousel__slide .modula-item-link.tile-inner {
+		position: absolute;
+		inset: 0;
+		z-index: 5;
+	}
+
+	.modula-story-chrome {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		z-index: 8;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.modula-story-progress {
+		display: flex;
+		gap: 4px;
+		padding: 10px 10px 8px;
+		pointer-events: none;
+		flex-shrink: 0;
+	}
+
+	.modula-story-progress__seg {
+		flex: 1 1 0;
+		height: 3px;
+		border-radius: 2px;
+		background: rgba(255, 255, 255, 0.35);
+		overflow: hidden;
+	}
+
+	.modula-story-progress__fill {
+		display: block;
+		height: 100%;
+		width: 0;
+		border-radius: inherit;
+		background: #fff;
+		transition: width 0.25s ease;
+	}
+
+	.modula-story-progress__fill.is-done {
+		width: 100%;
+	}
+
+	.modula-story-progress__fill.is-active {
+		width: 100%;
+	}
+
+	.modula-story-taps {
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: row;
+		min-height: 0;
+		pointer-events: none;
+	}
+
+	/*
+	 * Tap zones: themes/WP often style button:focus with outline/box-shadow — reset with
+	 * high specificity (.modula.modula-gallery …) so story chrome stays clean.
+	 */
+	button.modula-story-tap.modula-story-tap {
+		pointer-events: auto;
+		-webkit-appearance: none;
+		appearance: none;
+		border: 0;
+		padding: 0;
+		margin: 0;
+		background: transparent;
+		cursor: pointer;
+		color: transparent;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	button.modula-story-tap.modula-story-tap::-moz-focus-inner {
+		border: 0;
+	}
+
+	button.modula-story-tap.modula-story-tap:focus,
+	button.modula-story-tap.modula-story-tap:focus-visible,
+	button.modula-story-tap.modula-story-tap:focus-within,
+	button.modula-story-tap.modula-story-tap:active {
+		outline: 0 !important;
+		outline-offset: 0 !important;
+		box-shadow: none !important;
+	}
+
+	.modula.modula-gallery .modula-story button.modula-story-tap:focus,
+	.modula.modula-gallery .modula-story button.modula-story-tap:focus-visible,
+	.modula.modula-gallery .modula-story button.modula-story-tap:active {
+		outline: 0 !important;
+		outline-offset: 0 !important;
+		box-shadow: none !important;
+	}
+
+	.modula-story-tap--prev {
+		flex: 0 0 28%;
+	}
+
+	.modula-story-tap--pass {
+		flex: 1 1 auto;
+		pointer-events: none;
+	}
+
+	.modula-story-tap--next {
+		flex: 0 0 28%;
+	}
+
+	.modula-story-image-wrapper {
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		z-index: 1;
+	}
+
+	.modula-item-picture {
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+
+	.modula-item-picture img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center;
+	}
+
+	.modula-story-video-wrapper {
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		position: relative;
+		z-index: 1;
+		background: #000;
+	}
+
+	.modula-story-video-el,
+	.modula-story-video-iframe,
+	.modula-story-video-poster {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		object-fit: cover;
+		object-position: center;
+	}
+
+	.modula-story-video-el {
+		background: #000;
+	}
+
+	.modula-story-caption {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		padding: 20px 14px 16px;
+		background: linear-gradient(0deg,
+				rgba(0, 0, 0, 0.75) 0%,
+				rgba(0, 0, 0, 0.2) 55%,
+				transparent 100%);
+		color: #fff;
+		z-index: 2;
+		pointer-events: none;
+	}
+
+	.modula-story-caption__title {
+		font-weight: 600;
+		font-size: 0.95rem;
+		line-height: 1.3;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+	}
+
+	.modula-story-caption__desc {
+		margin-top: 6px;
+		font-size: 0.8rem;
+		line-height: 1.35;
+		opacity: 0.92;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+	}
+}
+
+/* BnB layout: hero (left) + 2x2 featured (right), then uniform grid */
+.modula-bnb {
+	--modula-bnb-gutter: 10px;
+
+	.modula-bnb-featured {
+		display: grid;
+		grid-template-columns: 2fr 1fr 1fr;
+		grid-template-rows: 1fr 1fr;
+		gap: var(--modula-bnb-gutter);
+		min-height: min(45vw, 420px);
+		margin-bottom: var(--modula-bnb-gutter);
+	}
+
+	.modula-bnb-hero {
+		grid-column: 1;
+		grid-row: 1 / -1;
+		position: relative;
+		overflow: hidden;
+		min-height: 0;
+	}
+
+	.modula-bnb-featured-grid {
+		grid-column: 2 / -1;
+		grid-row: 1 / -1;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: 1fr 1fr;
+		gap: var(--modula-bnb-gutter);
+		min-height: 0;
+	}
+
+	.modula-bnb-featured-cell {
+		position: relative;
+		overflow: hidden;
+		min-height: 0;
+	}
+
+	.modula-bnb-grid {
+		display: none;
+		/* grid row hidden: only hero + 2x2 featured shown */
+		gap: var(--modula-bnb-gutter);
+	}
+
+	.modula-bnb-grid-cell {
+		position: relative;
+		overflow: hidden;
+		aspect-ratio: 1;
+		min-height: 0;
+	}
+
+	.modula-bnb .modula-item-content {
+		opacity: 1;
+	}
+}
+
+.modula-masonry-react {
+
+	>div>.modula-item {
+		position: relative;
+		width: 100%;
+		min-width: 0;
+	}
+
+	.modula-item .modula-item-content {
+		opacity: 1;
+	}
+
+	.modula-item .modula-item-content img.pic {
+		display: block;
+		width: 100%;
+		height: auto;
+		position: relative;
+		max-width: 100%;
+	}
+}
+
+/**
+ * Uniform grid — equal columns (CSS Grid), equal cell size per row.
+ * Default: square cells (aspect-ratio 1 / 1). Fixed height: add class
+ * modula-uniform-grid--fixed-height (?modula_uniform_mode=fixed); uses
+ * --modula-uniform-cell-h from gallery desktop height setting.
+ */
+.modula .modula-uniform-grid {
+	--modula-uniform-cols: 4;
+	--modula-uniform-cols-tablet: 2;
+	--modula-uniform-cols-mobile: 1;
+	--modula-uniform-gap: 10px;
+	--modula-uniform-cell-h: 280px;
+	/* Tile shape: height tracks column width (e.g. 1/1 = square). Images use object-fit: cover inside. */
+	--modula-uniform-aspect: 1 / 1;
+
+	display: grid;
+	grid-template-columns: repeat(var(--modula-uniform-cols-mobile),
+			minmax(0, 1fr));
+	gap: var(--modula-uniform-gap);
+	width: 100%;
+	min-width: 0;
+	align-items: stretch;
+
+	@media (min-width: 768px) {
+		grid-template-columns: repeat(var(--modula-uniform-cols-tablet),
+				minmax(0, 1fr));
+	}
+
+	@media (min-width: 1024px) {
+		grid-template-columns: repeat(var(--modula-uniform-cols),
+				minmax(0, 1fr));
+	}
+
+	.modula-uniform-grid__cell {
+		min-width: 0;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		aspect-ratio: var(--modula-uniform-aspect);
+	}
+
+	/*
+	 * modula.css forces .modula-items .modula-item { position: absolute } for legacy
+	 * layouts. That removes items from grid cell flow → cells collapse to 0 height →
+	 * “empty” grid. Match masonry stack (.modula-masonry-react > div > .modula-item).
+	 */
+	html body &.modula-items>.modula-uniform-grid__cell>.modula-item {
+		position: relative !important;
+		inset: auto !important;
+		top: auto !important;
+		left: auto !important;
+		right: auto !important;
+		bottom: auto !important;
+		width: 100%;
+		min-width: 0;
+		min-height: 0;
+		height: 100%;
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.modula-uniform-grid__media {
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		position: relative;
+		overflow: hidden;
+		z-index: 0;
+	}
+
+	&.modula-uniform-grid--fixed-height .modula-uniform-grid__cell {
+		aspect-ratio: unset;
+		height: var(--modula-uniform-cell-h);
+	}
+
+	/* React uses .modula-item-picture (not .pic on <picture>); keep media visible without .tg-loaded */
+	html body &.modula-items .modula-item .modula-item-picture,
+	html body &.modula-items .modula-item img.pic {
+		opacity: 1 !important;
+	}
+
+	/* Legacy modula.css uses huge max-width on .pic; force cover inside the tile slot */
+	html body &.modula-items .modula-uniform-grid__media .modula-item-picture img,
+	html body &.modula-items .modula-uniform-grid__media img.pic {
+		max-width: none !important;
+		width: 100% !important;
+		height: 100% !important;
+		object-fit: cover !important;
+		object-position: center;
+	}
+
+	.modula-item .modula-item-overlay {
+		z-index: 1;
+	}
+
+	.modula-item .modula-item-content {
+		opacity: 1;
+		z-index: 2;
+		pointer-events: none;
+	}
+}
+
+/* Parallax masonry: viewfinder — 4 columns, continuous drift, top/bottom mask */
+.modula-parallax-masonry {
+	--modula-parallax-gutter: 10px;
+	--modula-parallax-column-width: 200px;
+	--modula-parallax-fade-height: 140px;
+	--modula-parallax-fade-color: #000;
+	--modula-parallax-viewfinder-radius: 12px;
+
+	position: relative;
+	height: 100vh;
+	min-height: 400px;
+	overflow: hidden;
+	border-radius: var(--modula-parallax-viewfinder-radius);
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+	/* Viewfinder mask: top — content fades as if it continues above */
+	.modula-parallax-masonry-fade {
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: var(--modula-parallax-fade-height);
+		pointer-events: none;
+		z-index: 2;
+	}
+
+	.modula-parallax-masonry-fade--top {
+		top: 0;
+		background: linear-gradient(to bottom,
+				var(--modula-parallax-fade-color) 0%,
+				var(--modula-parallax-fade-color) 15%,
+				color-mix(in srgb, var(--modula-parallax-fade-color) 85%, transparent) 35%,
+				transparent 100%);
+	}
+
+	.modula-parallax-masonry-fade--bottom {
+		bottom: 0;
+		background: linear-gradient(to top,
+				var(--modula-parallax-fade-color) 0%,
+				var(--modula-parallax-fade-color) 15%,
+				color-mix(in srgb, var(--modula-parallax-fade-color) 85%, transparent) 35%,
+				transparent 100%);
+	}
+
+	/* Overlay: background from React (settings.parallaxMasonry.overlayGradient); fallback if unset */
+	.modula-parallax-masonry-overlay {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg,
+				rgba(0, 0, 0, 0.88) 0%,
+				rgba(0, 0, 0, 0.5) 40%,
+				rgba(0, 0, 0, 0.15) 72%,
+				rgba(0, 0, 0, 0) 100%);
+		pointer-events: none;
+		z-index: 3;
+		border-radius: var(--modula-parallax-viewfinder-radius);
+	}
+
+	/* Title on top: justified center, vertical center, bold, white */
+	.modula-parallax-masonry-title {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: #fff;
+		font-weight: bold;
+		font-size: clamp(1.5rem, 4vw, 3rem);
+		letter-spacing: 0.05em;
+		pointer-events: none;
+		z-index: 4;
+	}
+
+	/* Columns extend into fade zone so drift never shows a hard edge */
+	.modula-parallax-masonry-columns {
+		display: flex;
+		gap: var(--modula-parallax-gutter);
+		justify-content: center;
+		align-items: flex-start;
+		position: absolute;
+		top: 50%;
+		left: 0;
+		right: 0;
+		transform: translateY(-50%);
+		padding: var(--modula-parallax-fade-height) 0;
+		max-height: calc(100% + var(--modula-parallax-fade-height) * 2);
+		will-change: transform;
+	}
+
+	.modula-parallax-masonry-column {
+		flex: 0 0 var(--modula-parallax-column-width);
+		max-width: var(--modula-parallax-column-width);
+		display: flex;
+		flex-direction: column;
+		gap: var(--modula-parallax-gutter);
+		will-change: transform;
+	}
+
+	.modula-parallax-masonry-item {
+		position: relative;
+		width: 100%;
+		overflow: hidden;
+		border-radius: 8px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+		.modula-item {
+			position: relative;
+			width: 100%;
+		}
+
+		.modula-item-picture,
+		.modula-item-picture img {
+			display: block;
+			width: 100%;
+			height: auto;
+			vertical-align: middle;
+		}
+
+		.modula-item-content {
+			opacity: 1;
+		}
+	}
+}

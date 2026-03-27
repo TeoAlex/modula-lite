@@ -1,0 +1,53 @@
+<?php
+/**
+ * Modula v2 loader.
+ * Bootstraps v2 namespace (settings: registry, adapter, sanitizer). Extensions (Pro) register via filters.
+ *
+ * @package Modula
+ */
+
+namespace Modula\V2;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Class Loader
+ */
+class Loader {
+
+	/**
+	 * Load v2. Registers alias for legacy Modula_V2_Settings_Adapter and triggers autoload of settings classes.
+	 */
+	public static function load() {
+		// Trigger autoload of settings classes so they are available and alias works.
+		Settings\Registry::class;
+		Settings\Adapter::class;
+		Settings\Sanitizer::class;
+
+		class_alias( Settings\Adapter::class, 'Modula_V2_Settings_Adapter' );
+
+		// When modula-settings / modula-images are saved, also save modula_settings_v2 and modula_images_v2.
+		Meta_Sync::init();
+
+		// Admin: optional React settings shell (metabox + scripts); remove with v2 admin cleanup if abandoned.
+		Admin\Gallery_Takeover_Admin::init();
+		Admin\Settings_Editor_Metabox::init();
+
+		// REST: GET gallery settings v2 / images v2 (optional filter by group or key).
+		Rest\Settings_Controller::init();
+
+		// Shortcode [modula]: register on init so Modula_Item_Data_Processor (public) is already loaded.
+		add_action( 'init', array( __CLASS__, 'register_shortcode' ), 5 );
+	}
+
+	/**
+	 * Register v2 shortcode only when modern shortcode is enabled.
+	 * When modula_use_modern_shortcode is false, the original Modula_Shortcode owns [modula].
+	 */
+	public static function register_shortcode() {
+		if ( ! apply_filters( 'modula_use_modern_shortcode', false ) ) {
+			return;
+		}
+		new Shortcode\Shortcode();
+	}
+}

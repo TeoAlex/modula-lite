@@ -18,3 +18,7 @@ assets/js/admin/insights/*
 stubs
 import_file.txt
 .cursor
+
+# Temporary debug / one-off output (remove when deleting class-modula-save-payload-logger)
+modula-last-save-payload.json
+modula-settings-schema.json

@@ -363,7 +363,7 @@ textarea#modula-style-customcode {
     padding: 0;
 }
 
-.modula-effects-preview .modula-item .figc .jtg-title {
+.modula-effects-preview .modula-item .figc .modula-title {
     font-size: 21px !important;
     color: #fff;
 }
@@ -374,7 +374,7 @@ textarea#modula-style-customcode {
     font-style: normal;
 }
 
-.modula .modula-items .modula-item .jtg-title {
+.modula .modula-items .modula-item .modula-title {
     margin: 0;
 }
 
@@ -392,7 +392,7 @@ textarea#modula-style-customcode {
     padding: 2em;
 }
 
-.modula .modula-item .jtg-social a {
+.modula .modula-item .modula-social a {
     text-decoration: none;
     color: #fff;
     display: inline-block;
@@ -404,12 +404,12 @@ textarea#modula-style-customcode {
     transition: opacity .3s;
 }
 
-.modula .modula-item .jtg-social svg {
+.modula .modula-item .modula-social svg {
     width: 20px;
     height: 16px;
 }
 
-.modula .modula-item:hover .jtg-social a {
+.modula .modula-item:hover .modula-social a {
     opacity: 1;
 }
 
@@ -417,7 +417,7 @@ textarea#modula-style-customcode {
 /***** pufrobo *****/
 /*---------------*/
 
-.modula .modula-items .jtg-social {
+.modula .modula-items .modula-social {
     opacity: 0;
     transition: opacity 0.1s;
     right: 30px;
@@ -427,11 +427,11 @@ textarea#modula-style-customcode {
     transition: all .3s;
 }
 
-html body .modula.modula-gallery .modula-items .jtg-social {
+html body .modula.modula-gallery .modula-items .modula-social {
     opacity: 1;
 }
 
-.modula .modula-items .jtg-social a:last-of-type {
+.modula .modula-items .modula-social a:last-of-type {
     margin-right: 0;
 }
 
@@ -443,7 +443,7 @@ html body .modula.modula-gallery .modula-items .jtg-social {
     text-align: right;
 }
 
-.modula .modula-item.effect-pufrobo .jtg-title,
+.modula .modula-item.effect-pufrobo .modula-title,
 .modula .modula-item.effect-pufrobo p {
     position: absolute;
     right: 30px;
@@ -467,7 +467,7 @@ html body .modula.modula-gallery .modula-items .jtg-social {
     letter-spacing: 1px;
 }
 
-.modula .modula-item.effect-pufrobo .jtg-title {
+.modula .modula-item.effect-pufrobo .modula-title {
     /*top: 30px;*/
     top: 10%;
     -webkit-transition: -webkit-transform 0.35s;
@@ -476,12 +476,12 @@ html body .modula.modula-gallery .modula-items .jtg-social {
     transform: translate3d(0, 20px, 0);
 }
 
-.modula .modula-item.effect-pufrobo:hover .jtg-title {
+.modula .modula-item.effect-pufrobo:hover .modula-title {
     -webkit-transform: translate3d(0, 0, 0);
     transform: translate3d(0, 0, 0);
 }
 
-.modula .modula-item.effect-pufrobo .jtg-title::after {
+.modula .modula-item.effect-pufrobo .modula-title::after {
     position: absolute;
     top: 80%;
     left: 0;
@@ -493,14 +493,14 @@ html body .modula.modula-gallery .modula-items .jtg-social {
     transform: translate3d(0, 40px, 0);
 }
 
-.modula .modula-item.effect-pufrobo .jtg-title::after,
+.modula .modula-item.effect-pufrobo .modula-title::after,
 .modula .modula-item.effect-pufrobo p {
     opacity: 0;
     -webkit-transition: opacity 0.35s, -webkit-transform 0.35s;
     transition: opacity 0.35s, transform 0.35s;
 }
 
-.modula .modula-item.effect-pufrobo:hover .jtg-title::after,
+.modula .modula-item.effect-pufrobo:hover .modula-title::after,
 .modula .modula-item.effect-pufrobo:hover p {
     margin-top: 10px;
     margin-bottom: 5px;
@@ -534,12 +534,12 @@ html body .modula.modula-gallery .modula-items .jtg-social {
     display: block;
 }
 
-html body #wpbody #poststuff #post-body .postbox-container #modula-hover-effect .modula.modula-gallery .modula-items .modula-item.effect-sadie .jtg-title {
+html body #wpbody #poststuff #post-body .postbox-container #modula-hover-effect .modula.modula-gallery .modula-items .modula-item.effect-sadie .modula-title {
     color: #fff;
 }
 
-html body #wpbody #poststuff #post-body .postbox-container #modula-hover-effect .modula.modula-gallery .modula-items .modula-item.effect-zoe .jtg-title,
-html body #wpbody #poststuff #post-body .postbox-container #modula-hover-effect .modula.modula-gallery .modula-items .modula-item.effect-zoe .jtg-social a {
+html body #wpbody #poststuff #post-body .postbox-container #modula-hover-effect .modula.modula-gallery .modula-items .modula-item.effect-zoe .modula-title,
+html body #wpbody #poststuff #post-body .postbox-container #modula-hover-effect .modula.modula-gallery .modula-items .modula-item.effect-zoe .modula-social a {
     color: #000;
 }
 
@@ -571,24 +571,24 @@ tr[data-container="effect"] > td {
 .modula-effects-preview .modula-item.effect-roxy .figc,
 .modula-effects-preview .modula-item.effect-layla .figc,
 .modula-effects-preview .modula-item.effect-oscar .figc,
-#poststuff .modula-effects-preview .modula-item .figc .jtg-title {
+#poststuff .modula-effects-preview .modula-item .figc .modula-title {
     padding: 0;
 }
 
-#poststuff .modula .modula-item.effect-reflex .figc-inner .jtg-title {
+#poststuff .modula .modula-item.effect-reflex .figc-inner .modula-title {
     padding-left: 10px;
 }
 
-#poststuff .modula .modula-items .modula-item.effect-comodo .jtg-title {
+#poststuff .modula .modula-items .modula-item.effect-comodo .modula-title {
     margin-top: 20px;
 }
 
-#poststuff .modula .modula-item.effect-appear .jtg-title,
-#poststuff .modula .modula-item.effect-honey .jtg-title {
+#poststuff .modula .modula-item.effect-appear .modula-title,
+#poststuff .modula .modula-item.effect-honey .modula-title {
     padding: 1em 1.5em;
 }
 
-#poststuff .modula .modula-item.effect-milo .jtg-title {
+#poststuff .modula .modula-item.effect-milo .modula-title {
     padding: 1em 1.2em;
 }
 
@@ -597,7 +597,7 @@ tr[data-container="effect"] > td {
     padding: 0.4em 1em;
 }
 
-#poststuff .modula .modula-item.effect-terry .jtg-title {
+#poststuff .modula .modula-item.effect-terry .modula-title {
     padding: 0.4em 15px;
 }
 
@@ -606,7 +606,7 @@ tr[data-container="effect"] > td {
     padding: 0 1em;
 }
 
-#poststuff .modula .modula-items .modula-item.effect-steve .jtg-title {
+#poststuff .modula .modula-items .modula-item.effect-steve .modula-title {
     margin-top: 2em;
     padding: 0.25em;
     color: #000;

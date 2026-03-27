@@ -61,6 +61,23 @@ class Modula_CPT {
 		add_filter( 'pre_get_posts', array( $this, 'search_by_gallery_id' ) );
 		add_action( 'views_edit-modula-gallery', array( $this, 'filter_by_gallery_type' ) );
 		add_action( 'restrict_manage_posts', array( $this, 'add_gallery_type_hidden_field' ) );
+
+		// Reuse Masonry admin icon for Parallax (no separate PNG).
+		add_filter( 'modula_radio_icon_url', array( $this, 'parallax_masonry_type_icon_url' ), 10, 2 );
+	}
+
+	/**
+	 * Use grid/Masonry settings thumbnail for Parallax gallery type in admin.
+	 *
+	 * @param string $url Icon URL.
+	 * @param string $key Gallery type key.
+	 * @return string
+	 */
+	public function parallax_masonry_type_icon_url( $url, $key ) {
+		if ( 'parallax-masonry' === $key ) {
+			return esc_url( MODULA_URL . 'assets/images/settings/grid.png' );
+		}
+		return $url;
 	}
 
 	public function register_cpt() {
@@ -330,7 +347,7 @@ class Modula_CPT {
 		// 1) Collect and validate all relevant attachment IDs
 		$attachment_ids = array();
 		$valid_images   = array();
-		
+
 		foreach ( $images_chunk as $image ) {
 			if ( ! isset( $image['id'] ) || empty( $image['id'] ) ) {
 				continue;
@@ -632,6 +649,14 @@ class Modula_CPT {
 
 	private function sanitize_settings( $post_id, $settings ) {
 		$fields_with_tabs = Modula_CPT_Fields_Helper::get_fields( 'all' );
+		$allowed_types    = array();
+		if ( isset( $fields_with_tabs['general']['type']['values'] ) && is_array( $fields_with_tabs['general']['type']['values'] ) ) {
+			$allowed_types = array_merge( $allowed_types, array_keys( $fields_with_tabs['general']['type']['values'] ) );
+		}
+		if ( isset( $fields_with_tabs['general']['type']['disabled']['values'] ) && is_array( $fields_with_tabs['general']['type']['disabled']['values'] ) ) {
+			$allowed_types = array_merge( $allowed_types, array_keys( $fields_with_tabs['general']['type']['disabled']['values'] ) );
+		}
+		$default_type = isset( $fields_with_tabs['general']['type']['default'] ) ? $fields_with_tabs['general']['type']['default'] : 'grid';
 		// Here we will save all our settings
 		$modula_settings = array();
 
@@ -652,6 +677,10 @@ class Modula_CPT {
 					$cursor_value    = apply_filters( 'modula_cursor_values', array( 'pointer', 'zoom-in' ) );
 
 					switch ( $field_id ) {
+						case 'type':
+							$val = sanitize_text_field( wp_unslash( $settings[ $field_id ] ) );
+							$modula_settings[ $field_id ] = in_array( $val, $allowed_types, true ) ? $val : $default_type;
+							break;
 						case 'description':
 							$modula_settings[ $field_id ] = wp_filter_post_kses( $settings[ $field_id ] );
 							break;

@@ -213,7 +213,7 @@ class Modula_Field_Builder {
 			}
 		}
 
-		$html = '<div class="modula-settings-container"><div class="modula-tabs">%s</div><div class="modula-tabs-content">%s</div>';
+		$html = '<div class="modula-settings-container"><div class="modula-tabs">%s</div><div class="modula-tabs-content">%s</div></div>';
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		printf( $html, $tabs_html, $tabs_content_html );
 	}
@@ -581,62 +581,8 @@ class Modula_Field_Builder {
 				}
 				break;
 			case 'hover-effect':
-				$hovers     = apply_filters(
-					'modula_available_hover_effects',
-					array(
-						'none'    => esc_html__( 'None', 'modula-best-grid-gallery' ),
-						'pufrobo' => esc_html__( 'Pufrobo', 'modula-best-grid-gallery' ),
-					)
-				);
-				$pro_hovers = apply_filters(
-					'modula_pro_hover_effects',
-					array(
-						'fluid-up'        => esc_html__( 'Fluid Up', 'modula-best-grid-gallery' ),
-						'greyscale'       => esc_html__( 'Greyscale', 'modula-best-grid-gallery' ),
-						'under'           => esc_html__( 'Under Image', 'modula-best-grid-gallery' ),
-						'hide'            => esc_html__( 'Hide', 'modula-best-grid-gallery' ),
-						'quiet'           => esc_html__( 'Quiet', 'modula-best-grid-gallery' ),
-						'catinelle'       => esc_html__( 'Catinelle', 'modula-best-grid-gallery' ),
-						'reflex'          => esc_html__( 'Reflex', 'modula-best-grid-gallery' ),
-						'curtain'         => esc_html__( 'Curtain', 'modula-best-grid-gallery' ),
-						'lens'            => esc_html__( 'Lens', 'modula-best-grid-gallery' ),
-						'appear'          => esc_html__( 'Appear', 'modula-best-grid-gallery' ),
-						'crafty'          => esc_html__( 'Crafty', 'modula-best-grid-gallery' ),
-						'seemo'           => esc_html__( 'Seemo', 'modula-best-grid-gallery' ),
-						'comodo'          => esc_html__( 'Comodo', 'modula-best-grid-gallery' ),
-						'lily'            => esc_html__( 'Lily', 'modula-best-grid-gallery' ),
-						'sadie'           => esc_html__( 'Sadie', 'modula-best-grid-gallery' ),
-						'honey'           => esc_html__( 'Honey', 'modula-best-grid-gallery' ),
-						'layla'           => esc_html__( 'Layla', 'modula-best-grid-gallery' ),
-						'zoe'             => esc_html__( 'Zoe', 'modula-best-grid-gallery' ),
-						'oscar'           => esc_html__( 'Oscar', 'modula-best-grid-gallery' ),
-						'marley'          => esc_html__( 'Marley', 'modula-best-grid-gallery' ),
-						'ruby'            => esc_html__( 'Ruby', 'modula-best-grid-gallery' ),
-						'roxy'            => esc_html__( 'Roxy', 'modula-best-grid-gallery' ),
-						'bubba'           => esc_html__( 'Bubba', 'modula-best-grid-gallery' ),
-						'dexter'          => esc_html__( 'Dexter', 'modula-best-grid-gallery' ),
-						'sarah'           => esc_html__( 'Sarah', 'modula-best-grid-gallery' ),
-						'chico'           => esc_html__( 'Chico', 'modula-best-grid-gallery' ),
-						'milo'            => esc_html__( 'Milo', 'modula-best-grid-gallery' ),
-						'julia'           => esc_html__( 'Julia', 'modula-best-grid-gallery' ),
-						'hera'            => esc_html__( 'Hera', 'modula-best-grid-gallery' ),
-						'winston'         => esc_html__( 'Winston', 'modula-best-grid-gallery' ),
-						'selena'          => esc_html__( 'Selena', 'modula-best-grid-gallery' ),
-						'terry'           => esc_html__( 'Terry', 'modula-best-grid-gallery' ),
-						'phoebe'          => esc_html__( 'Phoebe', 'modula-best-grid-gallery' ),
-						'apollo'          => esc_html__( 'Apollo', 'modula-best-grid-gallery' ),
-						'steve'           => esc_html__( 'Steve', 'modula-best-grid-gallery' ),
-						'jazz'            => esc_html__( 'Jazz', 'modula-best-grid-gallery' ),
-						'ming'            => esc_html__( 'Ming', 'modula-best-grid-gallery' ),
-						'lexi'            => esc_html__( 'Lexi', 'modula-best-grid-gallery' ),
-						'duke'            => esc_html__( 'Duke', 'modula-best-grid-gallery' ),
-						'tilt_1'          => esc_html__( 'Tilt Effect 1', 'modula-best-grid-gallery' ),
-						'tilt_3'          => esc_html__( 'Tilt Effect 2', 'modula-best-grid-gallery' ),
-						'tilt_7'          => esc_html__( 'Tilt Effect 3', 'modula-best-grid-gallery' ),
-						'centered-bottom' => esc_html__( 'Center Bottom', 'modula-best-grid-gallery' ),
-
-					)
-				);
+				$hovers     = apply_filters( 'modula_available_hover_effects', Modula_Helper::get_lite_hover_effects_defaults() );
+				$pro_hovers = apply_filters( 'modula_pro_hover_effects', Modula_Helper::get_pro_hover_effects_defaults() );
 
 				$html .= '<p class="description">' . esc_html__( 'Select one of the below hover effects.', 'modula-best-grid-gallery' ) . '</p>';
 
@@ -701,11 +647,11 @@ class Modula_Field_Builder {
 						$effect .= '<div class="figc"><div class="figc-inner">';
 
 						if ( $effect_elements['title'] ) {
-							$effect .= '<div class="jtg-title">Lorem ipsum</div>';
+							$effect .= '<div class="modula-title">Lorem ipsum</div>';
 						}
 
 						if ( in_array( $key, $jtg_body, true ) ) {
-							$effect .= '<div class="jtg-body">';
+							$effect .= '<div class="modula-body">';
 						}
 
 						if ( $effect_elements['description'] ) {
@@ -715,7 +661,7 @@ class Modula_Field_Builder {
 						}
 
 						if ( $effect_elements['social'] ) {
-							$effect .= '<div class="jtg-social">';
+							$effect .= '<div class="modula-social">';
 							$effect .= '<a href="#">' . Modula_Helper::get_icon( 'twitter' ) . '</a>';
 							$effect .= '<a href="#">' . Modula_Helper::get_icon( 'facebook' ) . '</a>';
 							$effect .= '<a href="#">' . Modula_Helper::get_icon( 'pinterest' ) . '</a>';
