@@ -23,12 +23,14 @@ class Registry {
 	private static $schema = null;
 
 	/**
-	 * Path to schema JSON (Lite). Pro extensions add via filter.
+	 * Path to committed schema JSON (generated artifact for tooling / React / docs — not the PHP runtime source).
 	 *
 	 * @return string
 	 */
 	public static function get_schema_path() {
-		return defined( 'MODULA_PATH' ) ? MODULA_PATH . 'docs/modula-settings-schema-v2.json' : '';
+		return defined( 'MODULA_PATH' )
+			? MODULA_PATH . 'apps/settings-editor/generated/modula-settings-schema-v2.json'
+			: '';
 	}
 
 	/**
@@ -41,17 +43,9 @@ class Registry {
 		if ( null !== self::$schema ) {
 			return self::$schema;
 		}
-		$path = self::get_schema_path();
-		$raw  = array();
-		if ( $path && file_exists( $path ) ) {
-			$json = file_get_contents( $path );
-			if ( false !== $json ) {
-				$decoded = json_decode( $json, true );
-				if ( is_array( $decoded ) && isset( $decoded['settings'] ) ) {
-					$raw = $decoded['settings'];
-				}
-			}
-		}
+		$raw = Settings_Schema_Document::strip_editor_presentation_keys_from_settings(
+			Settings_Schema_Document::get_settings_tree_raw()
+		);
 		/**
 		 * Filter: extend or override v2 settings schema (e.g. from Pro extensions).
 		 *
@@ -98,5 +92,6 @@ class Registry {
 	 */
 	public static function reset() {
 		self::$schema = null;
+		Settings_Schema_Document::reset();
 	}
 }

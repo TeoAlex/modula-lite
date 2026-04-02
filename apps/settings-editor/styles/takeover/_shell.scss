@@ -1,0 +1,64 @@
+@use '../variables' as *;
+
+.modula-gallery-takeover__mount .modula-settings-editor__app {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+
+.modula-gallery-takeover__mount .modula-settings-editor__status {
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: $mod-space-24;
+	min-height: 0;
+	font-size: 14px;
+	color: #646970;
+}
+
+.modula-gallery-takeover__shell {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	color: #1d2327;
+
+	/* Accent: inherited from `.modula-settings-editor__app` → WP admin color scheme */
+}
+
+.modula-gallery-takeover__skip-link {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+	z-index: 100001;
+
+	&:focus {
+		width: auto;
+		height: auto;
+		margin: 0;
+		overflow: visible;
+		clip: auto;
+		position: fixed;
+		left: $mod-space-12;
+		top: $mod-space-12;
+		padding: $mod-space-10 $mod-space-16;
+		background: #1d2327;
+		color: #fff;
+		font-weight: 600;
+		text-decoration: none;
+		border-radius: $mod-space-2;
+		box-shadow:
+			0 0 0 $mod-space-focus-ring var(--modula-takeover-accent, #{$modula-takeover-accent}),
+			0 2px 8px rgba(0, 0, 0, 0.35);
+		white-space: normal;
+	}
+}

@@ -102,6 +102,80 @@ class Settings_Controller {
 				),
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/gallery/(?P<id>\d+)/bootstrap',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_bootstrap' ),
+				'permission_callback' => array( __CLASS__, 'check_gallery_access' ),
+				'args'                => array(
+					'id'    => array(
+						'required'          => true,
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+						'validate_callback' => function ( $param ) {
+							return $param > 0;
+						},
+					),
+					'align'   => array(
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+						'description'       => __( 'Gallery alignment (shortcode align attribute).', 'modula-best-grid-gallery' ),
+					),
+					'context' => array(
+						'required'          => false,
+						'type'              => 'string',
+						'enum'              => array( 'public', 'settings_editor' ),
+						'default'           => 'public',
+						'sanitize_callback' => 'sanitize_key',
+						'description'       => __( 'Bootstrap shape: settings_editor = full grid for admin preview (requires edit access).', 'modula-best-grid-gallery' ),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/gallery/(?P<id>\d+)/items',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_items_page' ),
+				'permission_callback' => array( __CLASS__, 'check_gallery_access' ),
+				'args'                => array(
+					'id'       => array(
+						'required'          => true,
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+						'validate_callback' => function ( $param ) {
+							return $param > 0;
+						},
+					),
+					'page'     => array(
+						'required'          => false,
+						'type'              => 'integer',
+						'default'           => 1,
+						'sanitize_callback' => 'absint',
+					),
+					'per_page' => array(
+						'required'          => false,
+						'type'              => 'integer',
+						'default'           => 12,
+						'sanitize_callback' => 'absint',
+					),
+					'filters'  => array(
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => function ( $value ) {
+							return is_string( $value ) ? wp_unslash( $value ) : '';
+						},
+						'description'       => __( 'JSON array of {key,value} filter objects.', 'modula-best-grid-gallery' ),
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -287,5 +361,105 @@ class Settings_Controller {
 		$id   = (int) $request['id'];
 		$data = \Modula\V2\Meta_Sync::get_images_v2( $id );
 		return new \WP_REST_Response( $data, 200 );
+	}
+
+	/**
+	 * GET full gallery bootstrap payload (grouped settings + processed items) matching shortcode JSON.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function get_bootstrap( $request ) {
+		$id = (int) $request['id'];
+		if ( current_user_can( 'edit_post', $id ) ) {
+			\Modula\V2\Meta_Sync::ensure_settings_v2_from_flat( $id );
+		}
+
+		$align = $request->get_param( 'align' );
+		$align = is_string( $align ) ? $align : '';
+
+		$context = $request->get_param( 'context' );
+		$context = is_string( $context ) ? sanitize_key( $context ) : 'public';
+		if ( 'settings_editor' === $context && ! current_user_can( 'edit_post', $id ) ) {
+			$context = 'public';
+		}
+
+		$shortcode = new \Modula\V2\Shortcode\Shortcode( false );
+		$payload   = $shortcode->get_bootstrap_payload( $id, $align, $context );
+
+		if ( null === $payload ) {
+			return new \WP_Error(
+				'rest_not_found',
+				__( 'Gallery not found.', 'modula-best-grid-gallery' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		return new \WP_REST_Response( $payload, 200 );
+	}
+
+	/**
+	 * GET paginated, filterable gallery items (modern stack). Applies filters globally, then slices (§6.2 / §12.3).
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function get_items_page( $request ) {
+		$id = (int) $request['id'];
+
+		if ( current_user_can( 'edit_post', $id ) ) {
+			\Modula\V2\Meta_Sync::ensure_settings_v2_from_flat( $id );
+		}
+
+		$grouped = \Modula\V2\Meta_Sync::get_settings_v2( $id );
+		if ( empty( $grouped ) ) {
+			return new \WP_Error(
+				'rest_not_found',
+				__( 'Gallery not found.', 'modula-best-grid-gallery' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$flat = \Modula\V2\Settings\Adapter::to_flat( $grouped );
+		$flat = wp_parse_args( $flat, \Modula_CPT_Fields_Helper::get_defaults() );
+		$flat['gallery_id'] = 'modula-' . $id;
+		$flat['type']       = $flat['type'] ?? 'creative-gallery';
+
+		$page = max( 1, (int) $request->get_param( 'page' ) );
+		$per  = (int) $request->get_param( 'per_page' );
+		if ( $per < 1 ) {
+			$per = 12;
+		}
+		$per = min( 100, $per );
+
+		$filters = \Modula\V2\Images\Catalog_Service::parse_filters_param( $request->get_param( 'filters' ) );
+
+		$shortcode = new \Modula\V2\Shortcode\Shortcode( false );
+		$all       = $shortcode->get_gallery_images( $id, $flat );
+		if ( ! is_array( $all ) ) {
+			$all = array();
+		}
+
+		$filtered    = \Modula\V2\Images\Catalog_Service::apply_filters_to_rows( $all, $filters );
+		$total       = count( $filtered );
+		$total_pages = (int) max( 1, ceil( $total / $per ) );
+		$offset      = ( $page - 1 ) * $per;
+		$slice       = array_slice( $filtered, $offset, $per );
+
+		$items = $shortcode->build_bootstrap_items_batch( $id, $flat, $slice, $all );
+
+		return new \WP_REST_Response(
+			array(
+				'items'      => $items,
+				'pagination' => array(
+					'totalItems'  => $total,
+					'totalPages'  => $total_pages,
+					'currentPage' => $page,
+					'perPage'     => $per,
+					'hasMore'     => $page < $total_pages,
+				),
+			),
+			200
+		);
 	}
 }

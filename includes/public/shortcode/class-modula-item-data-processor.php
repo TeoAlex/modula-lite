@@ -28,6 +28,12 @@ class Modula_Item_Data_Processor {
 		// Initialize base item data structure
 		$item_data = $this->initialize_item_data( $image, $settings, $gallery_id );
 
+		// No image URL / poster — do not run downstream steps on an empty shell (filters may then
+		// only partially populate item_data and break render_item_html / templates).
+		if ( ! is_array( $item_data ) || empty( $item_data ) ) {
+			return array();
+		}
+
 		// Apply transformations in order
 		$item_data = $this->process_image_sizes( $item_data, $image, $settings );
 		$item_data = $this->process_srcset_sizes( $item_data, $image, $settings );
@@ -37,6 +43,68 @@ class Modula_Item_Data_Processor {
 		$item_data = $this->process_grid_settings( $item_data, $image, $settings );
 
 		return $item_data;
+	}
+
+	/**
+	 * Optional data-focal-* attributes for object-position (React gallery / CSS).
+	 *
+	 * @param array $image Gallery row.
+	 * @return array
+	 */
+	private function focal_img_attribute_subset( $image ) {
+		if ( ! is_array( $image ) || ! isset( $image['focal_x'], $image['focal_y'] ) ) {
+			return array();
+		}
+		if ( '' === $image['focal_x'] || '' === $image['focal_y'] ) {
+			return array();
+		}
+		$fx = floatval( $image['focal_x'] );
+		$fy = floatval( $image['focal_y'] );
+		if ( ! is_finite( $fx ) || ! is_finite( $fy ) ) {
+			return array();
+		}
+		$fx = min( 1, max( 0, $fx ) );
+		$fy = min( 1, max( 0, $fy ) );
+		$out  = array(
+			'data-focal-x' => (string) $fx,
+			'data-focal-y' => (string) $fy,
+		);
+		$crop = $this->focal_crop_img_attribute_subset( $image );
+		return array_merge( $out, $crop );
+	}
+
+	/**
+	 * Optional data-focal-crop-* (normalized 0–1 rect on source) for zoom + pan parity with editor.
+	 *
+	 * @param array $image Gallery row.
+	 * @return array
+	 */
+	private function focal_crop_img_attribute_subset( $image ) {
+		if ( ! is_array( $image ) ) {
+			return array();
+		}
+		foreach ( array( 'focal_crop_x', 'focal_crop_y', 'focal_crop_w', 'focal_crop_h' ) as $k ) {
+			if ( ! isset( $image[ $k ] ) || '' === (string) $image[ $k ] ) {
+				return array();
+			}
+		}
+		$x = floatval( $image['focal_crop_x'] );
+		$y = floatval( $image['focal_crop_y'] );
+		$w = floatval( $image['focal_crop_w'] );
+		$h = floatval( $image['focal_crop_h'] );
+		if ( ! is_finite( $x ) || ! is_finite( $y ) || ! is_finite( $w ) || ! is_finite( $h ) || $w <= 0 || $h <= 0 ) {
+			return array();
+		}
+		$x = min( 1, max( 0, $x ) );
+		$y = min( 1, max( 0, $y ) );
+		$w = min( 1, max( 1e-6, $w ) );
+		$h = min( 1, max( 1e-6, $h ) );
+		return array(
+			'data-focal-crop-x' => (string) $x,
+			'data-focal-crop-y' => (string) $y,
+			'data-focal-crop-w' => (string) $w,
+			'data-focal-crop-h' => (string) $h,
+		);
 	}
 
 	/**
@@ -78,12 +146,15 @@ class Modula_Item_Data_Processor {
 				'role'          => 'button',
 			),
 			'img_classes'            => array( 'pic', 'wp-image-' . $image['id'] ),
-			'img_attributes'         => array(
-				'data-valign' => isset( $image['valign'] ) ? esc_attr( $image['valign'] ) : 'center',
-				'data-halign' => isset( $image['halign'] ) ? esc_attr( $image['halign'] ) : 'center',
-				'alt'         => isset( $image['alt'] ) ? $image['alt'] : '',
-				'data-full'   => $full_img_src,
-				'title'       => isset( $image['title'] ) ? $image['title'] : '',
+			'img_attributes'         => array_merge(
+				array(
+					'data-valign' => isset( $image['valign'] ) ? esc_attr( $image['valign'] ) : 'center',
+					'data-halign' => isset( $image['halign'] ) ? esc_attr( $image['halign'] ) : 'center',
+					'alt'         => isset( $image['alt'] ) ? $image['alt'] : '',
+					'data-full'   => $full_img_src,
+					'title'       => isset( $image['title'] ) ? $image['title'] : '',
+				),
+				$this->focal_img_attribute_subset( $image )
 			),
 			'social_attributes'      => array(
 				'data-modula-gallery-id' => preg_replace( '/[^0-9]/', '', $gallery_id ),

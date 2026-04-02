@@ -18,8 +18,11 @@ class Meta_Sync {
 	/** Meta key for grouped settings (v2). */
 	const SETTINGS_V2_META_KEY = 'modula_settings_v2';
 
-	/** Meta key for images v2 (same structure as modula-images for now). */
+	/** Meta key for images v: JSON envelope {@see \Modula\V2\Images\Adapter::wrap_envelope()} (legacy: flat array). */
 	const IMAGES_V2_META_KEY = 'modula_images_v2';
+
+	/** Reserved for chunked storage + manifest (pagination); not written yet. Documented in docs/modula-images-v2-layer.md */
+	const IMAGES_V2_MANIFEST_META_KEY = 'modula_images_v2_manifest';
 
 	/**
 	 * Register hooks: save_post (runs on every gallery save) and updated_post_meta (when meta actually changes).
@@ -151,6 +154,22 @@ class Meta_Sync {
 	}
 
 	/**
+	 * Rebuild modula_images_v2 from a modula-images-shaped list (REST patch/import paths).
+	 * Guarantees bootstrap/shortcode see fresh rows even if `updated_post_meta` did not run
+	 * (e.g. meta “unchanged” edge case, or load order).
+	 *
+	 * @param int   $post_id Gallery post ID.
+	 * @param array $images   Rows (typically already sanitized like stored meta).
+	 */
+	public static function sync_modula_images_v2_from_list( $post_id, array $images ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id || 'modula-gallery' !== get_post_type( $post_id ) ) {
+			return;
+		}
+		self::sync_images_v2( $post_id, $images );
+	}
+
+	/**
 	 * Save modula_images_v2. Same structure as modula-images for now; filter allows transformation later.
 	 *
 	 * @param int   $post_id Post ID.
@@ -162,15 +181,32 @@ class Meta_Sync {
 		}
 
 		/**
-		 * Filter: transform images for v2 storage. By default the same array is stored.
+		 * Filter: transform images for v2 storage (modula-images shape, before normalization/envelope).
 		 *
-		 * @param array $images Images array (modula-images format).
+		 * @param array $images  Images array as stored in modula-images.
 		 * @param int   $post_id Gallery post ID.
 		 */
-		$v2_images = apply_filters( 'modula_v2_images_before_save', $images, $post_id );
+		$images = apply_filters( 'modula_v2_images_before_save', $images, $post_id );
+		if ( ! is_array( $images ) ) {
+			$images = array();
+		}
 
-		$json = wp_json_encode( $v2_images, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-		update_post_meta( $post_id, self::IMAGES_V2_META_KEY, false !== $json ? $json : '[]' );
+		$normalized = Images\Adapter::normalize_images_for_v2_storage( $images );
+		$row_count    = count( $normalized );
+		$chunk_size   = (int) apply_filters( 'modula_v2_image_chunk_size', 200, $post_id );
+		$chunk_size   = max( 1, $chunk_size );
+
+		if ( Modern_Gallery::should_use_chunked_storage( $post_id, $row_count ) ) {
+			Images\Chunked_Storage::persist( $post_id, $normalized, $chunk_size );
+			return;
+		}
+
+		Images\Chunked_Storage::delete_storage( $post_id );
+
+		$envelope = Images\Adapter::wrap_envelope( $normalized );
+
+		$json = wp_json_encode( $envelope, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		update_post_meta( $post_id, self::IMAGES_V2_META_KEY, false !== $json ? $json : '{}' );
 	}
 
 	/**
@@ -214,11 +250,18 @@ class Meta_Sync {
 	 * @return array<int, array>
 	 */
 	public static function get_images_v2( $post_id ) {
+		if ( Images\Chunked_Storage::has_manifest( $post_id ) ) {
+			return Images\Chunked_Storage::read_all_rows( $post_id );
+		}
+
 		$raw = get_post_meta( $post_id, self::IMAGES_V2_META_KEY, true );
 		if ( is_string( $raw ) ) {
 			$decoded = json_decode( $raw, true );
-			return is_array( $decoded ) ? $decoded : array();
+			return Images\Adapter::unwrap_items( $decoded );
 		}
-		return is_array( $raw ) ? $raw : array();
+		if ( is_array( $raw ) ) {
+			return Images\Adapter::unwrap_items( $raw );
+		}
+		return array();
 	}
 }

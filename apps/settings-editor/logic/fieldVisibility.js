@@ -1,15 +1,8 @@
 import formRules from '../data/form-rules.json';
+import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
 import { getByPath } from './getByPath';
-
-/**
- * Normalize WP / REST booleans for comparisons.
- *
- * @param {*} v Arbitrary value from settings.
- * @return {boolean} True for PHP-style truthy flags.
- */
-function isCoercibleTrue(v) {
-	return v === true || v === 1 || v === '1';
-}
+import { resolveProGateLock } from './proGateLock';
+import { isWpTruthy } from './wpTruthy';
 
 /**
  * @param {{
@@ -38,23 +31,26 @@ export function evaluateWhen(when, grouped) {
 		return true;
 	}
 	const value = getByPath(grouped, when.path);
+	const normStr = (v) =>
+		v === null || v === undefined ? '' : String(v).trim();
 	if (when.neq !== undefined) {
-		return String(value) !== String(when.neq);
+		return normStr(value) !== normStr(when.neq);
 	}
 	if (when.truthy === true) {
-		return isCoercibleTrue(value);
+		return isWpTruthy(value);
 	}
 	if (when.in && Array.isArray(when.in)) {
-		return when.in.includes(String(value));
+		const cur = normStr(value);
+		return when.in.some((x) => normStr(x) === cur);
 	}
 	if (when.eq !== undefined) {
 		if (when.eq === true) {
-			return isCoercibleTrue(value);
+			return isWpTruthy(value);
 		}
 		if (when.eq === false) {
-			return !isCoercibleTrue(value);
+			return !isWpTruthy(value);
 		}
-		return String(value) === String(when.eq);
+		return normStr(value) === normStr(when.eq);
 	}
 	return true;
 }
@@ -67,11 +63,45 @@ export function evaluateWhen(when, grouped) {
  * @return {boolean} True if no rule hides this field path, or `when` passes.
  */
 export function isFieldVisible(field, grouped) {
+	const path = field.groupedPath || '';
+	const schemaObj =
+		field.schema && typeof field.schema === 'object' ? field.schema : null;
+	// Editor-only: control lives elsewhere (e.g. preview chrome) — keep in form state, hide sidebar row.
+	if (schemaObj && schemaObj.editorOmitFromSettingsSidebar === true) {
+		return false;
+	}
+
+	const editor = getModulaSettingsEditorConfig();
+	const isPro = Boolean(editor?.isPro);
+	// Lite: only fields that declare `editorShowInLite` in the v2 document are gated.
+	// Absent key = visible in Lite (default). `false` = hidden, `true` = shown.
+	if (
+		!isPro &&
+		field.schema &&
+		typeof field.schema === 'object' &&
+		Object.prototype.hasOwnProperty.call(field.schema, 'editorShowInLite')
+	) {
+		return field.schema.editorShowInLite === true;
+	}
+
+	// Pro: hide dependent settings when the extension is off-plan or disabled (e.g. Speed Up).
+	if (isPro && field.schema && typeof field.schema === 'object') {
+		const slug = field.schema.editorRequiresExtensionEnabled;
+		if (typeof slug === 'string' && slug.trim() !== '') {
+			const { allowed } = resolveProGateLock(
+				{ kind: 'requiresExtension', extensionSlug: slug.trim() },
+				editor
+			);
+			if (!allowed) {
+				return false;
+			}
+		}
+	}
+
 	const rules = formRules.visibility;
 	if (!Array.isArray(rules) || rules.length === 0) {
 		return true;
 	}
-	const path = field.groupedPath || '';
 	for (const rule of rules) {
 		if (!rule.pathPattern) {
 			continue;

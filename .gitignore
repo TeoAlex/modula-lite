@@ -17,7 +17,12 @@ assets/js/admin/extensions/*
 assets/js/admin/insights/*
 stubs
 import_file.txt
-.cursor
+# Cursor — ignore local/editor state; allow shared commands + project skills
+.cursor/*
+!.cursor/commands/
+!.cursor/commands/**
+!.cursor/skills/
+!.cursor/skills/**
 
 # Temporary debug / one-off output (remove when deleting class-modula-save-payload-logger)
 modula-last-save-payload.json

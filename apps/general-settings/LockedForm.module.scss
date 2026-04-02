@@ -1,3 +1,5 @@
+@use '../shared-styles/spacing' as *;
+
 .lockedForm {
     position: absolute;
     // background: rgba(255, 255, 255, 0.75);
@@ -5,10 +7,10 @@
     align-items: center;
     display: flex;
     z-index: 10;
-    top: -5px;
-    bottom: -5px;
-    right: -5px;
-    left: -5px;
+    top: (-$mod-space-5);
+    bottom: (-$mod-space-5);
+    right: (-$mod-space-5);
+    left: (-$mod-space-5);
     text-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     backdrop-filter: blur(3px);
 

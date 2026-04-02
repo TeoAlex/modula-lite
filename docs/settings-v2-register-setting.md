@@ -24,7 +24,7 @@ Acest document descrie pașii pentru a adăuga o setare nouă în sistemul de se
 
 ### 1. Schema (definiția setării)
 
-Fișier: **`docs/modula-settings-schema-v2.json`**
+Fișier: **`includes/v2/settings/data/settings-v2-document.php`** (sursă canonică); export JSON în `apps/settings-editor/generated/modula-settings-schema-v2.json`
 
 Adaugă cheia în grupul potrivit. Fiecare cheie poate avea:
 
@@ -133,7 +133,7 @@ X-WP-Nonce: {nonce}
 
 | Pas | Fișier | Acțiune |
 |-----|--------|--------|
-| 1 | `docs/modula-settings-schema-v2.json` | Adaugă cheia în grupul potrivit: `type`, `default`, opțional `enum` / `minimum` / `maximum`. |
+| 1 | `settings-v2-document.php` | Adaugă cheia în grupul potrivit: `type`, `default`, opțional `enum` / `minimum` / `maximum`. Regenerează JSON cu `php scripts/generate-modula-settings-schemas.php`. |
 | 2 | `includes/v2/settings/class-adapter.php` | Adaugă în `$flat_to_grouped`: `'flat_key' => array( 'group' => 'groupName', 'key' => 'camelCaseKey' )` dacă setarea există și în flat (admin). |
 | 3 | Sanitizer | Nimic pentru setări standard; opțional filter/sanitizare custom per grup. |
 | 4 | Meta Sync | Nimic. |
@@ -174,6 +174,6 @@ Dacă o combinație de setări vechi trebuie transformată într-o singură valo
 ## Formular React (generator)
 
 - **`docs/modula-settings-editor-feature-plan.md`** — plan pe faze (editor React, REST PATCH, preview, rollout).
-- **`docs/modula-settings-form-schema.json`** — JSON generat: fiecare câmp din Adapter + tip din `modula-settings-schema-v2.json` + `control` sugerat (`toggle`, `select`, `dimensions`, `tuple3`, …) și opțional `sampleValue` dacă există `modula-last-save-payload.json` în root.
-- **Regenerare:** `npm run generate:settings-form-schema` (vezi `scripts/generate-modula-settings-form-schema.mjs`).
+- **`apps/settings-editor/generated/modula-settings-form-schema.js`** — modul generat (PHP): fiecare câmp din `Field_Registry` + tip din documentul v2 + `control` sugerat; stringuri vizibile cu `__()` / `@wordpress/i18n` pentru traduceri din bundle; importat de `apps/settings-editor/data/formSchema.js`.
+- **Regenerare:** `php scripts/generate-modula-settings-schemas.php` sau `npm run generate:settings-schemas` / `npm run build:settings-editor`.
 - Chei din payload **fără** mapare în Adapter apar în `flatKeysInSampleNotInAdapter` (ex.: legacy care nu intră în v2).

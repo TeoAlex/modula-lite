@@ -19,6 +19,47 @@ class Settings_Editor_Metabox {
 	public const META_BOX_ID = 'modula-settings-editor-v2';
 
 	/**
+	 * Extension slug => [ 'available' => bool, 'enabled' => bool ] for Pro plan vs toggle state (Extensions::get_extensions).
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	private static function get_extension_entitlements_for_editor() {
+		$instance = class_exists( '\Modula_Pro\Extensions\Extensions' )
+			? \Modula_Pro\Extensions\Extensions::get_instance()
+			: \Modula_Extensions_Base::get_instance();
+		if ( ! is_object( $instance ) || ! method_exists( $instance, 'get_extensions' ) ) {
+			return array();
+		}
+		$extensions = $instance->get_extensions();
+		if ( ! is_array( $extensions ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $extensions as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( ! empty( $row['is_divider'] ) ) {
+				continue;
+			}
+			$slug = isset( $row['slug'] ) ? (string) $row['slug'] : '';
+			if ( '' === $slug || 0 === strpos( $slug, 'divider-' ) ) {
+				continue;
+			}
+			$out[ $slug ] = array(
+				'available' => ! empty( $row['available'] ),
+				'enabled'   => ! empty( $row['enabled'] ),
+			);
+		}
+		/**
+		 * Filter extension plan/toggle flags exposed to the v2 settings editor (e.g. gallery type gates).
+		 *
+		 * @param array<string, array<string, bool>> $out Slug => [ available, enabled ].
+		 */
+		return apply_filters( 'modula_settings_editor_extension_entitlements', $out );
+	}
+
+	/**
 	 * Hook admin UI for the settings editor.
 	 *
 	 * @return void
@@ -86,20 +127,57 @@ class Settings_Editor_Metabox {
 
 		$scripts = \Modula\Scripts::get_instance();
 
+		wp_enqueue_media(
+			array(
+				'post' => $post_id > 0 ? get_post( $post_id ) : null,
+			)
+		);
+
+		// Image metadata modal: caption uses `wp.oldEditor` (TinyMCE + Quicktags), same as Pro bulk editor.
+		wp_enqueue_editor();
+
 		$scripts->load_js_asset(
 			'modula-gallery-settings-editor',
 			'assets/js/admin/settings-editor',
-			array( 'wp-components' )
+			array( 'wp-components', 'media-upload', 'jquery', 'backbone', 'editor' )
 		);
 
-		$scripts->load_css_asset(
+		wp_set_script_translations(
 			'modula-gallery-settings-editor',
-			'assets/js/admin/settings-editor',
-			array( 'wp-components' )
+			'modula-best-grid-gallery',
+			MODULA_PATH . 'languages'
+		);
+
+		// Use the same version hash as the JS bundle (index.asset.php) so CSS cache
+		// busts on every webpack build; MODULA_LITE_VERSION alone stays stale until release.
+		$settings_editor_asset_path = MODULA_PATH . 'assets/js/admin/settings-editor/index.asset.php';
+		$settings_editor_style_ver    = MODULA_LITE_VERSION;
+		if ( file_exists( $settings_editor_asset_path ) ) {
+			$settings_editor_asset = require $settings_editor_asset_path;
+			if ( is_array( $settings_editor_asset ) && ! empty( $settings_editor_asset['version'] ) ) {
+				$settings_editor_style_ver = $settings_editor_asset['version'];
+			}
+		}
+
+		wp_enqueue_style(
+			'modula-gallery-settings-editor',
+			MODULA_URL . 'assets/js/admin/settings-editor/index.css',
+			array( 'wp-components' ),
+			$settings_editor_style_ver
 		);
 
 		if ( Gallery_Takeover_Admin::should_use_takeover() ) {
 			Gallery_Takeover_Admin::enqueue_takeover_styles( $scripts );
+		}
+
+		$gallery_preview_css = MODULA_PATH . 'assets/css/front/modula-gallery.css';
+		if ( file_exists( $gallery_preview_css ) ) {
+			wp_enqueue_style(
+				'modula-gallery-preview-front',
+				MODULA_URL . 'assets/css/front/modula-gallery.css',
+				array(),
+				MODULA_LITE_VERSION
+			);
 		}
 
 		$grid_image_labels = array_merge(
@@ -130,9 +208,48 @@ class Settings_Editor_Metabox {
 
 		$takeover = Gallery_Takeover_Admin::should_use_takeover();
 
+		$form_ui       = \Modula\V2\Settings\Settings_Editor_Presenter::get_form_ui_for_localize();
+		$group_upsells = \Modula\V2\Settings\Settings_Editor_Presenter::get_group_upsells_for_localize();
+
+		$extensions_instance    = class_exists( '\Modula_Pro\Extensions\Extensions' )
+			? \Modula_Pro\Extensions\Extensions::get_instance()
+			: \Modula_Extensions_Base::get_instance();
+		$active_extension_slugs = array();
+		if ( is_object( $extensions_instance ) && method_exists( $extensions_instance, 'get_active_extensions' ) ) {
+			$raw_active = $extensions_instance->get_active_extensions();
+			if ( is_array( $raw_active ) ) {
+				$active_extension_slugs = array_values( $raw_active );
+			}
+		}
+		/**
+		 * Filter active Modula extension slugs passed to the v2 settings editor (gated fields, e.g. gallery type).
+		 *
+		 * @param string[] $active_extension_slugs Slugs from Extensions::get_active_extensions().
+		 */
+		$active_extension_slugs = apply_filters( 'modula_settings_editor_active_extensions', $active_extension_slugs );
+
+		$extension_entitlements = self::get_extension_entitlements_for_editor();
+
+		$uploads           = wp_upload_dir();
+		$folder_browse_src = isset( $uploads['basedir'] ) ? $uploads['basedir'] : '';
+		/**
+		 * Default server path for the folder-import browser (matches {@see Modula_Gallery_Upload::$default_dir}).
+		 *
+		 * @param string $folder_browse_src `wp_upload_dir()['basedir']`.
+		 */
+		$folder_browse_root = (string) apply_filters( 'modula_gallery_upload_default_dir', $folder_browse_src );
+
 		$post_status      = $post_id ? get_post_status( $post_id ) : '';
 		$status_object    = $post_status ? get_post_status_object( $post_status ) : null;
 		$post_type_object = get_post_type_object( 'modula-gallery' );
+
+		$show_rest_debug = ( defined( 'WP_DEBUG' ) && WP_DEBUG && current_user_can( 'manage_options' ) );
+		/**
+		 * Whether the metabox settings editor shows the collapsible raw REST payload block (debug aid).
+		 *
+		 * @param bool $show_rest_debug Default: true when {@see WP_DEBUG} and user can `manage_options`.
+		 */
+		$show_rest_debug = (bool) apply_filters( 'modula_settings_editor_show_rest_debug', $show_rest_debug );
 
 		wp_localize_script(
 			'modula-gallery-settings-editor',
@@ -141,7 +258,10 @@ class Settings_Editor_Metabox {
 				'galleryId'             => $post_id,
 				'nonce'                 => wp_create_nonce( 'wp_rest' ),
 				'isPro'                 => defined( 'MODULA_PRO_VERSION' ),
+				'activeExtensionSlugs'  => $active_extension_slugs,
+				'extensionEntitlements' => $extension_entitlements,
 				'upgradeUrl'            => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
+				'extensionsAdminUrl'    => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
 				'gridImageSizes'        => $grid_image_labels,
 				'sliderImageSizes'      => $slider_image_size_labels,
 				'sliderSyncingNavSizes' => $slider_syncing_nav_size_labels,
@@ -155,6 +275,10 @@ class Settings_Editor_Metabox {
 				'postTypeSingular'      => ( $post_type_object && ! empty( $post_type_object->labels->singular_name ) ) ? $post_type_object->labels->singular_name : __( 'Gallery', 'modula-best-grid-gallery' ),
 				'modulaDocsBaseUrl'     => 'https://wp-modula.com/docs/',
 				'pluginVersion'         => MODULA_LITE_VERSION,
+				'formUi'                => $form_ui,
+				'groupUpsells'          => $group_upsells,
+				'folderBrowseRoot'      => $folder_browse_root,
+				'showRestDebug'         => $show_rest_debug,
 			)
 		);
 	}

@@ -9,23 +9,8 @@ React-based implementation of the Modula gallery frontend. Uses **@wordpress/ele
 
 ## Structure
 
-```
-apps/frontend-gallery/
-├── index.js                 # Entry point
-├── core/
-│   ├── Gallery.js          # Main Gallery class
-│   ├── StateManager.js     # State management
-│   ├── DataManager.js     # Data management (single source of truth)
-│   ├── PaginationManager.js # Pagination (client & server-side)
-│   ├── FilterManager.js    # Filtering (client & server-side)
-│   └── LayoutManager.js    # Layout factory
-├── layouts/
-│   └── BaseLayout.js       # Base layout class
-└── utils/
-    ├── helpers.js          # Helper functions
-    ├── data-loader.js      # Loads data from JS object
-    └── initializer.js      # Auto-initialization logic
-```
+- **`apps/frontend-gallery/`** — front bundle entry only: `index.jsx` (bootstrap + `window.ModulaGalleryInit`), `index.scss`.
+- **`apps/gallery-shared/`** — shared with admin (`settings-editor`, etc.): components, layouts, hooks, Redux store, utils. Import via webpack alias `gallery-shared` (see `webpack.config.frontend-gallery.js` and `webpack.config.react-apps.js`).
 
 ## Building
 

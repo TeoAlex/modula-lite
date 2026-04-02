@@ -1,7 +1,7 @@
 /**
- * Generated form schema (docs/modula-settings-form-schema.json) bundled for the editor.
+ * Generated form schema (`npm run generate:settings-schemas` / `build:settings-editor`).
  */
-import raw from '../../../docs/modula-settings-form-schema.json';
+import raw from '../generated/modula-settings-form-schema.js';
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import {
 	bucketFieldsIntoDisplayRows,
@@ -25,6 +25,19 @@ export function getFormSchemaGroupsById() {
 		}
 	}
 	return groupsById;
+}
+
+/**
+ * Live preview “Edit metadata” modal: tabs + fields from PHP `items` + `imageMetadataModal` (generated bundle).
+ *
+ * @return {{ tabs: { name: string, title: string, fields: object[] }[] }} Modal tab definitions and form-schema-shaped fields.
+ */
+export function getImageMetadataModalSchema() {
+	const m = raw.imageMetadataModal;
+	if (!m || !Array.isArray(m.tabs)) {
+		return { tabs: [] };
+	}
+	return m;
 }
 
 /**
@@ -72,7 +85,7 @@ function normalizeSingleComposites(buckets) {
 }
 
 /**
- * Wraps collapsible parent + consecutive child rows (see editorFieldHierarchy).
+ * Wraps collapsible parent + consecutive child rows (editorUi from generated form schema).
  *
  * @param {{ type: 'single' | 'composite', fields: object[] }[]} rowBuckets
  * @return {object[]} Same buckets, with qualifying parent+child runs merged into hierarchy entries.

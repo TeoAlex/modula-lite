@@ -1,3 +1,6 @@
+@use '../shared-styles/spacing' as *;
+@use '../shared-styles/radii' as *;
+
 .saveSettingsWrap {
     box-shadow: none;
     color: var(--theme-text-color);
@@ -19,13 +22,13 @@
 
 .saveNotice {
     position: absolute;
-    right: 25px;
+    right: $mod-space-25;
     top: 50%;
     transform: translateY(-50%);
     background-color: #46b450;
     color: white;
-    padding: 8px 16px;
-    border-radius: 6px;
+    padding: $mod-space-8 $mod-space-16;
+    border-radius: $mod-radius-6;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     opacity: 0;
     pointer-events: none;
@@ -34,7 +37,7 @@
 
 .slideIn {
     opacity: 1;
-    right: 25px;
+    right: $mod-space-25;
     animation: slideInRight 0.3s ease-out, slideOutLeft 0.3s ease-in 2.7s forwards;
 }
 

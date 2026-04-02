@@ -61,24 +61,10 @@ class Modula_Gallery_Upload {
 		add_action( 'modula_gallery_media_select_option', array( $this, 'add_folder_browser_button' ), 20 );
 		// Create the media browser.
 		add_action( 'media_upload_modula_file_browser', array( $this, 'media_browser' ) );
-		// AJAX list files.
-		add_action( 'wp_ajax_modula_list_folders', array( $this, 'ajax_list_folders' ) );
-		// Add required scripts.
+		// Folder/ZIP import API: Modula\V2\Rest\Gallery_Upload_Controller (REST only).
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
-		// AJAX check paths.
-		add_action( 'wp_ajax_modula_check_paths', array( $this, 'ajax_check_paths' ) );
-		// AJAX check files from paths.
-		add_action( 'wp_ajax_modula_check_files', array( $this, 'ajax_check_files' ) );
-		// AJAX function to import images from a folder.
-		add_action( 'wp_ajax_modula_import_file', array( $this, 'ajax_import_file' ) );
-		// AJAX function to update the gallery modula-images post meta.
-		add_action( 'wp_ajax_modula_add_images_ids', array( $this, 'ajax_modula_add_images_ids' ) );
-		// Add the Upload zip button.
 		add_action( 'modula_gallery_media_select_option', array( $this, 'add_upload_zip_button' ), 40 );
-		// Change the upload dir for the zip file.
 		add_filter( 'upload_dir', array( $this, 'zip_upload_dir' ) );
-		// AJAX to unzip the uploaded zip file.
-		add_action( 'wp_ajax_modula_unzip_file', array( $this, 'ajax_unzip_file' ) );
 	}
 
 	/**
@@ -116,6 +102,636 @@ class Modula_Gallery_Upload {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Normalize paths parameter from JSON POST / REST (string, JSON array string, or array).
+	 *
+	 * @param mixed $paths Raw paths.
+	 * @return array
+	 */
+	private function normalize_paths_input( $paths ) {
+		if ( is_array( $paths ) ) {
+			return array_map( 'sanitize_text_field', wp_unslash( $paths ) );
+		}
+		if ( is_string( $paths ) ) {
+			$decoded = json_decode( wp_unslash( $paths ), true );
+			if ( is_array( $decoded ) ) {
+				return array_map( 'sanitize_text_field', $decoded );
+			}
+			$one = sanitize_text_field( wp_unslash( $paths ) );
+			return '' !== $one ? array( $one ) : array();
+		}
+		return array();
+	}
+
+	/**
+	 * REST: child folders for the folder browser (replaces ajax_list_folders).
+	 *
+	 * @param string $path Server path.
+	 * @param bool   $input_checked Checkbox state for new rows.
+	 * @return array|\WP_Error List of item arrays or error.
+	 */
+	public function rest_list_folder_items( $path, $input_checked ) {
+		if ( ! $this->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$path = is_string( $path ) ? sanitize_text_field( wp_unslash( $path ) ) : '';
+		if ( '' === $path ) {
+			return new \WP_Error(
+				'modula_no_path',
+				__( 'No path was provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$files = $this->list_folders( $path );
+		if ( false === $files || ! is_array( $files ) ) {
+			return array();
+		}
+		$items = array();
+		foreach ( $files as $found_file ) {
+			$file      = $this->mb_pathinfo( $found_file['path'] );
+			$value     = trailingslashit( $file['dirname'] ) . $file['basename'];
+			$items[]   = array(
+				'value'     => $value,
+				'basename'  => $file['basename'],
+				'data_path' => $value,
+				'checked'   => (bool) $input_checked,
+			);
+		}
+		return $items;
+	}
+
+	/**
+	 * REST: validate folder paths (replaces ajax_check_paths).
+	 *
+	 * @param int   $gallery_id Gallery post ID.
+	 * @param mixed $paths Raw paths.
+	 * @return array|\WP_Error Valid folder paths.
+	 */
+	public function rest_check_paths( $gallery_id, $paths ) {
+		if ( ! $this->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$gallery_id = absint( $gallery_id );
+		$this->uploaded_error_files = $this->get_uploaded_error_files( $gallery_id );
+		$path_list                   = $this->normalize_paths_input( $paths );
+		$folders                     = array();
+		foreach ( $path_list as $path ) {
+			if ( $this->check_folder( $path ) ) {
+				$folders[] = $path;
+			} else {
+				$this->uploaded_error_files['folders'][] = $path;
+			}
+		}
+		$prev_uploaded_files = $this->get_uploaded_error_files( $gallery_id );
+		$uploaded_files      = array_merge( $prev_uploaded_files, $this->uploaded_error_files );
+		$this->update_uploaded_error_files( $gallery_id, $uploaded_files );
+		if ( empty( $folders ) ) {
+			return new \WP_Error(
+				'modula_no_valid_paths',
+				__( 'No valid paths were provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		return $folders;
+	}
+
+	/**
+	 * REST: list image files under paths (replaces ajax_check_files).
+	 *
+	 * @param mixed $paths Raw paths.
+	 * @return array|\WP_Error File paths.
+	 */
+	public function rest_check_files( $paths ) {
+		if ( ! $this->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$path_list = $this->normalize_paths_input( $paths );
+		if ( empty( $path_list ) ) {
+			return new \WP_Error(
+				'modula_no_paths',
+				__( 'No paths were provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$files = array();
+		foreach ( $path_list as $path ) {
+			$files = array_merge( $files, $this->get_files( $path ) );
+		}
+		if ( empty( $files ) ) {
+			return new \WP_Error(
+				'modula_no_files',
+				__( 'No valid files were provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		return $files;
+	}
+
+	/**
+	 * REST: import one file into the media library (replaces ajax_import_file).
+	 *
+	 * @param int    $gallery_id Gallery ID (for error meta).
+	 * @param string $file Server file path.
+	 * @param bool   $delete_file Sideload behavior.
+	 * @return int|\WP_Error Attachment ID.
+	 */
+	public function rest_import_file( $gallery_id, $file, $delete_file ) {
+		if ( ! $this->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$file = is_string( $file ) ? wp_unslash( $file ) : '';
+		if ( '' === $file ) {
+			return new \WP_Error(
+				'modula_no_file',
+				__( 'No files were provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$real_path    = realpath( $file );
+		$uploads_dir  = wp_upload_dir();
+		$allowed_base = realpath( $uploads_dir['basedir'] );
+
+		if ( false === $real_path || false === $allowed_base || 0 !== strpos( $real_path, $allowed_base ) ) {
+			return new \WP_Error(
+				'modula_invalid_path',
+				__( 'Invalid file path.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! file_exists( $real_path ) || ! is_readable( $real_path ) ) {
+			return new \WP_Error(
+				'modula_unreadable',
+				__( 'File does not exist or is not readable.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$gallery_id    = absint( $gallery_id );
+		$attachment_id = $this->upload_image( $real_path, (bool) $delete_file );
+		if ( ! $attachment_id ) {
+			if ( $gallery_id > 0 ) {
+				$prev_uploaded_files       = $this->get_uploaded_error_files( $gallery_id );
+				$uploaded_files['files'][] = $file;
+				$this->update_uploaded_error_files( $gallery_id, array_merge( $prev_uploaded_files, $uploaded_files ) );
+			}
+			return new \WP_Error(
+				'modula_import_failed',
+				__( 'The file could not be uploaded.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return (int) $attachment_id;
+	}
+
+	/**
+	 * REST: build Modula image payloads for the editor (replaces ajax_modula_add_images_ids).
+	 *
+	 * @param int   $gallery_id Gallery ID.
+	 * @param mixed $ids Attachment IDs (array or comma-separated string).
+	 * @return array|\WP_Error Map of id => image data.
+	 */
+	public function rest_add_images_payload( $gallery_id, $ids ) {
+		if ( ! $this->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$gallery_id = absint( $gallery_id );
+		if ( ! $gallery_id ) {
+			return new \WP_Error(
+				'modula_no_gallery',
+				__( 'No gallery ID was provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		if ( is_string( $ids ) ) {
+			$ids = explode( ',', $ids );
+		}
+		if ( ! is_array( $ids ) || empty( $ids ) ) {
+			return new \WP_Error(
+				'modula_no_images',
+				__( 'No images were provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$modula_images = array();
+		foreach ( $ids as $image_id ) {
+			$image_id   = absint( $image_id );
+			$attachment = get_post( $image_id );
+			if ( ! $attachment ) {
+				continue;
+			}
+			$image                      = array(
+				'id'          => $image_id,
+				'alt'         => sanitize_text_field( get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ),
+				'title'       => sanitize_text_field( $attachment->post_title ),
+				'description' => wp_filter_post_kses( $attachment->post_content ),
+				'halign'      => 'center',
+				'valign'      => 'middle',
+				'link'        => '',
+				'target'      => '',
+				'width'       => 2,
+				'height'      => 2,
+				'filters'     => '',
+				'url'         => wp_get_attachment_image_url( $image_id, 'full' ),
+			);
+			$modula_images[ $image_id ] = $this->sanitize_image( $image );
+		}
+		if ( empty( $modula_images ) ) {
+			return new \WP_Error(
+				'modula_no_images',
+				__( 'No images were provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$this->notify_upload_errors( $gallery_id );
+		$notice = array(
+			'title'   => esc_html__( 'Import process completed.', 'modula-best-grid-gallery' ),
+			'message' => sprintf(
+				_n(
+					'Finished importing %d image.',
+					'Finished importing %d images.',
+					count( $modula_images ),
+					'modula-best-grid-gallery'
+				),
+				count( $modula_images )
+			),
+			'status'  => 'success',
+			'source'  => array(
+				'slug' => 'modula',
+				'name' => 'Modula',
+			),
+			'timed'   => 5000,
+		);
+		if ( class_exists( 'WPChill_Notifications' ) ) {
+			WPChill_Notifications::add_notification( 'zip-import', $notice );
+		}
+		return $modula_images;
+	}
+
+	/**
+	 * Build one sanitized modula-images row for an attachment (no notifications). Used by REST replace/patch.
+	 *
+	 * @param int $gallery_id Gallery post ID (for permission check parity with rest_add_images_payload).
+	 * @param int $image_id   Attachment ID.
+	 * @return array|\WP_Error Row shaped like modula-images entries.
+	 */
+	public function rest_build_single_image_row( $gallery_id, $image_id ) {
+		if ( ! $this->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$gallery_id = absint( $gallery_id );
+		$image_id   = absint( $image_id );
+		if ( ! $gallery_id || ! $image_id ) {
+			return new \WP_Error(
+				'modula_no_images',
+				__( 'No images were provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$attachment = get_post( $image_id );
+		if ( ! $attachment ) {
+			return new \WP_Error(
+				'modula_no_images',
+				__( 'No images were provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$image = array(
+			'id'          => $image_id,
+			'alt'         => sanitize_text_field( get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ),
+			'title'       => sanitize_text_field( $attachment->post_title ),
+			'description' => wp_filter_post_kses( $attachment->post_content ),
+			'halign'      => 'center',
+			'valign'      => 'middle',
+			'link'        => '',
+			'target'      => '',
+			'width'       => 2,
+			'height'      => 2,
+			'filters'     => '',
+			'url'         => wp_get_attachment_image_url( $image_id, 'full' ),
+		);
+		return $this->sanitize_image( $image );
+	}
+
+	/**
+	 * Write Modula “title”, “alt”, and “description” onto the media attachment (canonical store).
+	 * “description” maps to attachment post_content, matching {@see rest_build_single_image_row()}.
+	 *
+	 * @param int   $attachment_id Attachment post ID.
+	 * @param array $fields          Partial fields: optional keys title, alt, description (HTML allowed for description).
+	 * @return true|\WP_Error
+	 */
+	public function apply_modula_media_fields_to_attachment( $attachment_id, $fields ) {
+		$attachment_id = absint( $attachment_id );
+		if ( ! $attachment_id || ! is_array( $fields ) ) {
+			return new \WP_Error(
+				'modula_bad_attachment',
+				__( 'Invalid attachment.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		if ( ! current_user_can( 'edit_post', $attachment_id ) ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You cannot edit this attachment.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$attachment = get_post( $attachment_id );
+		if ( ! $attachment || 'attachment' !== $attachment->post_type ) {
+			return new \WP_Error(
+				'modula_bad_attachment',
+				__( 'Invalid attachment.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$post_data = array( 'ID' => $attachment_id );
+
+		if ( array_key_exists( 'title', $fields ) ) {
+			$post_data['post_title'] = sanitize_text_field( wp_unslash( $fields['title'] ) );
+		}
+		if ( array_key_exists( 'description', $fields ) ) {
+			$post_data['post_content'] = wp_slash( wp_filter_post_kses( wp_unslash( $fields['description'] ) ) );
+		}
+
+		if ( count( $post_data ) > 1 ) {
+			$result = wp_update_post( $post_data, true );
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
+		}
+
+		if ( array_key_exists( 'alt', $fields ) ) {
+			update_post_meta(
+				$attachment_id,
+				'_wp_attachment_image_alt',
+				sanitize_text_field( wp_unslash( $fields['alt'] ) )
+			);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Overwrite title / alt / description on a modula-images row from attachment post data (after attachment updates).
+	 *
+	 * @param array $row            Row being saved.
+	 * @param int   $attachment_id Attachment ID.
+	 * @return array
+	 */
+	public function overlay_modula_row_attachment_text_from_post( $row, $attachment_id ) {
+		if ( ! is_array( $row ) ) {
+			return $row;
+		}
+		$attachment_id = absint( $attachment_id );
+		if ( ! $attachment_id ) {
+			return $row;
+		}
+		$attachment = get_post( $attachment_id );
+		if ( ! $attachment || 'attachment' !== $attachment->post_type ) {
+			return $row;
+		}
+		$row['title']       = $attachment->post_title;
+		$row['alt']         = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+		$row['description'] = $attachment->post_content;
+		return $row;
+	}
+
+	/**
+	 * Sanitize a full modula-images list (same rules as per-row save).
+	 *
+	 * @param array $images Rows.
+	 * @return array
+	 */
+	public function sanitize_modula_images_list( $images ) {
+		if ( ! is_array( $images ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $images as $image ) {
+			if ( is_array( $image ) ) {
+				$out[] = $this->sanitize_image( $image );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Sanitize one modula-images row.
+	 *
+	 * @param array $image Row.
+	 * @return array
+	 */
+	public function sanitize_modula_image_row( $image ) {
+		if ( ! is_array( $image ) ) {
+			return array();
+		}
+		return $this->sanitize_image( $image );
+	}
+
+	/**
+	 * REST: unzip an uploaded ZIP attachment to temp folders under uploads; returns folder paths.
+	 *
+	 * @param int $file_id Attachment ID.
+	 * @return array|\WP_Error
+	 */
+	public function rest_unzip_to_paths( $file_id ) {
+		if ( ! $this->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$file_id = absint( $file_id );
+		if ( ! $file_id ) {
+			return new \WP_Error(
+				'modula_no_file',
+				__( 'No file was provided.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$file = get_attached_file( $file_id );
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			$this->delete_atachment( $file_id, true );
+			return new \WP_Error(
+				'modula_no_zip',
+				__( 'ZIP extension is not installed on the server.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$zip        = new ZipArchive();
+		$zip_opened = $zip->open( $file );
+		if ( true !== $zip_opened ) {
+			$this->delete_atachment( $file_id, true );
+			return new \WP_Error(
+				'modula_zip_open',
+				__( 'Could not open ZIP file.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$allowed_mime_types = $this->define_allowed_mime_types();
+		$base               = pathinfo( $file, PATHINFO_DIRNAME );
+		$file_name          = pathinfo( $file, PATHINFO_FILENAME );
+		$timestamp          = time();
+		$unzip_path         = $base . '/' . $file_name . $timestamp;
+
+		require_once ABSPATH . '/wp-admin/includes/file.php';
+		WP_Filesystem();
+		global $wp_filesystem;
+
+		if ( ! $wp_filesystem->mkdir( $unzip_path, FS_CHMOD_DIR ) ) {
+			$zip->close();
+			$this->delete_atachment( $file_id, true );
+			return new \WP_Error(
+				'modula_mkdir',
+				__( 'Could not create extraction directory.', 'modula-best-grid-gallery' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$unzip_path = realpath( $unzip_path );
+		if ( false === $unzip_path ) {
+			$zip->close();
+			$this->delete_atachment( $file_id, true );
+			return new \WP_Error(
+				'modula_path',
+				__( 'Invalid extraction path.', 'modula-best-grid-gallery' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$has_valid_files = false;
+		$valid_files     = array();
+
+		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+			$stat      = $zip->statIndex( $i );
+			$full_path = $stat['name'];
+
+			if ( substr( $full_path, -1 ) === '/' ) {
+				continue;
+			}
+
+			$file_name_zip = basename( $full_path );
+			if ( empty( $file_name_zip ) ) {
+				continue;
+			}
+
+			if ( substr( $file_name_zip, 0, 2 ) === '._' ) {
+				continue;
+			}
+
+			if ( strpos( $full_path, '__MACOSX/' ) === 0 ) {
+				continue;
+			}
+
+			$file_type = wp_check_filetype( $file_name_zip, $allowed_mime_types );
+			if ( empty( $file_type['type'] ) ) {
+				continue;
+			}
+
+			$sanitized_path = $this->sanitize_zip_path( $full_path, $unzip_path );
+			if ( false === $sanitized_path ) {
+				continue;
+			}
+
+			$has_valid_files = true;
+			$valid_files[]   = array(
+				'index' => $i,
+				'path'  => $sanitized_path,
+			);
+		}
+
+		if ( ! $has_valid_files ) {
+			$zip->close();
+			$wp_filesystem->rmdir( $unzip_path, true );
+			$this->delete_atachment( $file_id, true );
+			return new \WP_Error(
+				'modula_zip_empty',
+				__( 'ZIP file does not contain any valid image files. Only image files are permitted.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		foreach ( $valid_files as $file_data ) {
+			$content = $zip->getFromIndex( $file_data['index'] );
+			if ( false === $content ) {
+				continue;
+			}
+
+			$target_file = $file_data['path'];
+			$target_dir  = dirname( $target_file );
+
+			if ( ! $wp_filesystem->is_dir( $target_dir ) ) {
+				if ( ! $wp_filesystem->mkdir( $target_dir, FS_CHMOD_DIR, true ) ) {
+					continue;
+				}
+			}
+
+			if ( ! $wp_filesystem->put_contents( $target_file, $content, FS_CHMOD_FILE ) ) {
+				continue;
+			}
+		}
+
+		$zip->close();
+
+		$this->delete_atachment( $file_id, true );
+		$this->remove_empty_folders( $unzip_path, $unzip_path );
+
+		$folders    = array( $unzip_path );
+		$subfolders = $this->list_folders( $unzip_path, true );
+		if ( ! empty( $subfolders ) ) {
+			foreach ( $subfolders as $subfolder ) {
+				$folders[] = $subfolder['path'];
+			}
+		}
+
+		return $folders;
+	}
+
+	/**
+	 * Clear recorded upload errors for a gallery (admin notice).
+	 *
+	 * @param int $gallery_id Gallery ID.
+	 * @return void
+	 */
+	public function rest_dismiss_upload_errors( $gallery_id ) {
+		$gallery_id = absint( $gallery_id );
+		if ( ! $gallery_id || ! current_user_can( 'edit_post', $gallery_id ) ) {
+			return;
+		}
+		delete_post_meta( $gallery_id, $this->uploaded_error_files_meta );
 	}
 
 	/**
@@ -220,43 +836,6 @@ class Modula_Gallery_Upload {
 	}
 
 	/**
-	 * List browser folders
-	 *
-	 * @access public
-	 * @return void
-	 *
-	 * @since 2.11.0
-	 */
-	public function ajax_list_folders() {
-		// Check Nonce
-		check_ajax_referer( 'list-files', 'security' );
-
-		// Check user rights
-		if ( ! $this->check_user_upload_rights() ) {
-			wp_send_json_error( __( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ) );
-		}
-
-		if ( ! isset( $_POST['path'] ) ) {
-			wp_send_json_error( __( 'No path was provided.', 'modula-best-grid-gallery' ) );
-		}
-		$checked = false;
-		if ( ! empty( $_POST['input-checked'] ) && 'true' === $_POST['input-checked'] ) {
-			$checked = true;
-		}
-
-		$path = sanitize_text_field( wp_unslash( $_POST['path'] ) );
-		// List all files
-		$files = $this->list_folders( $path );
-		foreach ( $files as $found_file ) {
-			// Multi-byte-safe pathinfo
-			$file = $this->mb_pathinfo( $found_file['path'] );
-			echo '<li><input type="checkbox" value="' . esc_attr( trailingslashit( $file['dirname'] ) ) . esc_attr( $file['basename'] ) . '" ' . checked( $checked, true, false ) . '><a href="#" class="folder" data-path="' . esc_attr( trailingslashit( $file['dirname'] ) ) . esc_attr( $file['basename'] ) . '">' . esc_html( $file['basename'] ) . '</a></li>';
-		}
-
-		die();
-	}
-
-	/**
 	 * Media browser, for the folder upload functionality
 	 *
 	 * @access public
@@ -351,58 +930,6 @@ class Modula_Gallery_Upload {
 	}
 
 	/**
-	 * Paths validation
-	 *
-	 * @return void
-	 *
-	 * @since 2.11.0
-	 */
-	public function ajax_check_paths() {
-		// Check Nonce
-		check_ajax_referer( 'list-files', 'security' );
-
-		// Check user rights
-		if ( ! $this->check_user_upload_rights() ) {
-			wp_send_json_error( __( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ) );
-		}
-
-		if ( ! isset( $_POST['paths'] ) ) {
-			wp_send_json_error( __( 'No paths were provided.', 'modula-best-grid-gallery' ) );
-		}
-		if ( isset( $_POST['post_ID'] ) ) {
-			$this->uploaded_error_files = $this->get_uploaded_error_files( absint( $_POST['post_ID'] ) );
-		}
-		// Sanitize the paths.
-		$paths   = json_decode( wp_unslash( $_POST['paths'] ), true );
-		$folders = array();
-		if ( is_array( $paths ) ) {
-			foreach ( $paths as $path ) {
-				if ( $this->check_folder( $path ) ) {
-					// Add folder path to the array
-					$folders[] = $path;
-				} else {
-					$this->uploaded_error_files['folders'][] = $path;
-				}
-			}
-		} elseif ( $this->check_folder( $paths ) ) {
-			// Add folder path to the array
-			$folders[] = $paths;
-		} else {
-			$this->uploaded_error_files['folders'][] = $paths;
-		}
-
-		$prev_uploaded_files = $this->get_uploaded_error_files( absint( $_POST['post_ID'] ) );
-		$uploaded_files      = array_merge( $prev_uploaded_files, $this->uploaded_error_files );
-		$this->update_uploaded_error_files( absint( $_POST['post_ID'] ), $uploaded_files );
-		// If no valid paths were provided, return an error
-		if ( empty( $folders ) ) {
-			wp_send_json_error( __( 'No valid paths were provided.', 'modula-best-grid-gallery' ) );
-		}
-		// Return the files
-		wp_send_json_success( $folders );
-	}
-
-	/**
 	 * Check for empty or non folders
 	 *
 	 * @param string $folder
@@ -491,47 +1018,6 @@ class Modula_Gallery_Upload {
 	/**
 	 * File validation
 	 *
-	 * @return void
-	 *
-	 * @since 2.11.0
-	 */
-	public function ajax_check_files() {
-		// Check Nonce
-		check_ajax_referer( 'list-files', 'security' );
-
-		// Check user rights
-		if ( ! $this->check_user_upload_rights() ) {
-			wp_send_json_error( __( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ) );
-		}
-
-		if ( ! isset( $_POST['paths'] ) || empty( $_POST['paths'] ) ) {
-			wp_send_json_error( __( 'No paths were provided.', 'modula-best-grid-gallery' ) );
-		}
-
-		$paths = json_decode( wp_unslash( $_POST['paths'] ) );
-		$files = array();
-		if ( is_array( $paths ) ) {
-			$paths = array_map( 'sanitize_text_field', $paths );
-			// Cycle through paths and get files.
-			foreach ( $paths as $path ) {
-				$files = array_merge( $files, $this->get_files( $path ) );
-			}
-		} else {
-			$paths = sanitize_text_field( $paths );
-			$files = $this->get_files( $paths );
-		}
-
-		// If no valid paths were provided, return an error
-		if ( empty( $files ) ) {
-			wp_send_json_error( __( 'No valid files were provided.', 'modula-best-grid-gallery' ) );
-		}
-		// Return the files
-		wp_send_json_success( $files );
-	}
-
-	/**
-	 * File validation
-	 *
 	 * @param string $file
 	 * @return bool
 	 *
@@ -549,56 +1035,6 @@ class Modula_Gallery_Upload {
 			return false;
 		}
 		return true;
-	}
-
-	/**
-	 * Import file from a folder to the media library
-	 *
-	 * @return void
-	 *
-	 * @since 2.11.0
-	 */
-	public function ajax_import_file() {
-		// Check Nonce
-		check_ajax_referer( 'list-files', 'security' );
-
-		// Check user rights
-		if ( ! $this->check_user_upload_rights() ) {
-			wp_send_json_error( __( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ) );
-		}
-
-		if ( ! isset( $_POST['file'] ) || empty( $_POST['file'] ) ) {
-			wp_send_json_error( __( 'No files were provided.', 'modula-best-grid-gallery' ) );
-		}
-
-		$file = wp_unslash( $_POST['file'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-
-		$real_path    = realpath( $file );
-		$uploads_dir  = wp_upload_dir();
-		$allowed_base = realpath( $uploads_dir['basedir'] );
-
-		if ( false === $real_path || false === $allowed_base || 0 !== strpos( $real_path, $allowed_base ) ) {
-			wp_send_json_error( __( 'Invalid file path.', 'modula-best-grid-gallery' ) );
-		}
-
-		if ( ! file_exists( $real_path ) || ! is_readable( $real_path ) ) {
-			wp_send_json_error( __( 'File does not exist or is not readable.', 'modula-best-grid-gallery' ) );
-		}
-
-		$delete_file = isset( $_POST['delete_files'] ) && 'false' !== sanitize_text_field( wp_unslash( $_POST['delete_files'] ) ) ? true : false;
-
-		$attachment_id = $this->upload_image( $real_path, $delete_file );
-		if ( ! $attachment_id ) {
-			$post_id = isset( $_POST['post_ID'] ) ? absint( $_POST['post_ID'] ) : 0;
-			if ( $post_id > 0 ) {
-				$prev_uploaded_files       = $this->get_uploaded_error_files( $post_id );
-				$uploaded_files['files'][] = $file;
-				$this->update_uploaded_error_files( $post_id, array_merge( $prev_uploaded_files, $uploaded_files ) );
-			}
-			wp_send_json_error( __( 'The file could not be uploaded.', 'modula-best-grid-gallery' ) );
-		}
-		// Return the image ID
-		wp_send_json_success( $attachment_id );
 	}
 
 	/**
@@ -646,74 +1082,6 @@ class Modula_Gallery_Upload {
 	}
 
 	/**
-	 * Update the gallery modula-images post meta
-	 *
-	 * @return void
-	 *
-	 * @since 2.11.0
-	 */
-	public function ajax_modula_add_images_ids() {
-		// Check Nonce
-		check_ajax_referer( 'list-files', 'security' );
-
-		// Check user rights
-		if ( ! $this->check_user_upload_rights() ) {
-			wp_send_json_error( __( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ) );
-		}
-
-		if ( ! isset( $_POST['galleryID'] ) || empty( $_POST['galleryID'] ) ) {
-			wp_send_json_error( __( 'No gallery ID was provided.', 'modula-best-grid-gallery' ) );
-		}
-
-		if ( ! isset( $_POST['ids'] ) || empty( $_POST['ids'] ) ) {
-			wp_send_json_error( __( 'No images were provided.', 'modula-best-grid-gallery' ) );
-		}
-
-		$gallery_id    = absint( $_POST['galleryID'] );
-		$images        = wp_unslash( $_POST['ids'] );
-		$images        = explode( ',', $images );
-		$modula_images = array();
-
-		// Cycle through images and sanitize them
-		foreach ( $images as $image_id ) {
-			$attachment                 = get_post( $image_id );
-			$image                      = array(
-				'id'          => absint( $image_id ),
-				'alt'         => sanitize_text_field( get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ),
-				'title'       => sanitize_text_field( $attachment->post_title ),
-				'description' => wp_filter_post_kses( $attachment->post_content ),
-				'halign'      => 'center',
-				'valign'      => 'middle',
-				'link'        => '',
-				'target'      => '',
-				'width'       => 2,
-				'height'      => 2,
-				'filters'     => '',
-				'url'         => wp_get_attachment_image_url( $image_id, 'full' ),
-			);
-			$modula_images[ $image_id ] = $this->sanitize_image( $image );
-		}
-
-		$this->notify_upload_errors( $gallery_id );
-
-		$notice = array(
-			'title'   => esc_html__( 'Import process completed.', 'modula-best-grid-gallery' ),
-			'message' => sprintf( _n( 'Finished importing %d image.', 'Finished importing %d images.', count( $modula_images ), 'modula-best-grid-gallery' ), count( $modula_images ) ),
-			'status'  => 'success',
-			'source'  => array(
-				'slug' => 'modula',
-				'name' => 'Modula',
-			),
-			'timed'   => 5000,
-		);
-
-		WPChill_Notifications::add_notification( 'zip-import', $notice );
-
-		// Return the image ID
-		wp_send_json_success( $modula_images );
-	}
-
-	/**
 	 * Image sanitization function
 	 *
 	 * @param array $image
@@ -742,6 +1110,12 @@ class Modula_Gallery_Upload {
 				'togglelightbox',
 				'hide_title',
 				'url',
+				'focal_x',
+				'focal_y',
+				'focal_crop_x',
+				'focal_crop_y',
+				'focal_crop_w',
+				'focal_crop_h',
 			)
 		);
 
@@ -791,6 +1165,45 @@ class Modula_Gallery_Upload {
 							$new_image[ $attribute ] = 'middle';
 						}
 						break;
+					case 'focal_x':
+					case 'focal_y':
+						if ( '' === $image[ $attribute ] || null === $image[ $attribute ] ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$v = floatval( $image[ $attribute ] );
+						if ( ! is_finite( $v ) ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$new_image[ $attribute ] = min( 1, max( 0, $v ) );
+						break;
+					case 'focal_crop_x':
+					case 'focal_crop_y':
+						if ( '' === $image[ $attribute ] || null === $image[ $attribute ] ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$v = floatval( $image[ $attribute ] );
+						if ( ! is_finite( $v ) ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$new_image[ $attribute ] = min( 1, max( 0, $v ) );
+						break;
+					case 'focal_crop_w':
+					case 'focal_crop_h':
+						if ( '' === $image[ $attribute ] || null === $image[ $attribute ] ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$v = floatval( $image[ $attribute ] );
+						if ( ! is_finite( $v ) || $v <= 0 ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$new_image[ $attribute ] = min( 1, max( 1e-6, $v ) );
+						break;
 					default:
 						$new_image[ $attribute ] = apply_filters( 'modula_image_field_sanitization', sanitize_text_field( $image[ $attribute ] ), $image[ $attribute ], $attribute );
 						break;
@@ -827,8 +1240,9 @@ class Modula_Gallery_Upload {
 			array(
 				'browseFolder'          => __( 'Browse for a folder', 'modula-best-grid-gallery' ),
 				'noSubfolders'          => __( 'No subfolders found', 'modula-best-grid-gallery' ),
-				'security'              => wp_create_nonce( 'list-files' ),
-				'ajaxUrl'               => admin_url( 'admin-ajax.php' ),
+				'restUrl'               => trailingslashit( rest_url( 'modula/v2/' ) ),
+				'restNonce'             => wp_create_nonce( 'wp_rest' ),
+				'security'              => wp_create_nonce( 'wp_rest' ),
 				'noFoldersSelected'     => __( 'No folder(s) selected', 'modula-best-grid-gallery' ),
 				'updatingGallery'       => __( 'Updating gallery. Please wait...', 'modula-best-grid-gallery' ),
 				'galleryUpdated'        => __( 'Gallery updated. Syncronizing gallery view...', 'modula-best-grid-gallery' ),
@@ -1023,152 +1437,6 @@ class Modula_Gallery_Upload {
 	}
 
 	/**
-	 * Handle the file unzip process
-	 *
-	 * @return void
-	 *
-	 * @since 2.11.0
-	 */
-	public function ajax_unzip_file() {
-		// Check Nonce
-		check_ajax_referer( 'list-files', 'security' );
-
-		// Check user rights.
-		if ( ! $this->check_user_upload_rights() ) {
-			wp_send_json_error( __( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ) );
-		}
-		if ( empty( $_POST['fileID'] ) ) {
-			wp_send_json_error( __( 'No file was provided.', 'modula-best-grid-gallery' ) );
-		}
-
-		// Get the file ID.
-		$file_id = absint( $_POST['fileID'] );
-		// Get the file path.
-		$file = get_attached_file( $file_id );
-
-		// Validate that this is actually a zip file
-		if ( ! class_exists( 'ZipArchive' ) ) {
-			$this->delete_atachment( $file_id, true );
-			wp_send_json_error( __( 'ZIP extension is not installed on the server.', 'modula-best-grid-gallery' ) );
-		}
-
-		$zip        = new ZipArchive();
-		$zip_opened = $zip->open( $file );
-		if ( true !== $zip_opened ) {
-			$this->delete_atachment( $file_id, true );
-			wp_send_json_error( __( 'Could not open ZIP file.', 'modula-best-grid-gallery' ) );
-		}
-
-		$allowed_mime_types = $this->define_allowed_mime_types();
-
-		$base       = pathinfo( $file, PATHINFO_DIRNAME );
-		$file_name  = pathinfo( $file, PATHINFO_FILENAME );
-		$timestamp  = time();
-		$unzip_path = $base . '/' . $file_name . $timestamp;
-
-		require_once ABSPATH . '/wp-admin/includes/file.php';
-		WP_Filesystem();
-		global $wp_filesystem;
-
-		if ( ! $wp_filesystem->mkdir( $unzip_path, FS_CHMOD_DIR ) ) {
-			$zip->close();
-			$this->delete_atachment( $file_id, true );
-			wp_send_json_error( __( 'Could not create extraction directory.', 'modula-best-grid-gallery' ) );
-		}
-
-		$unzip_path = realpath( $unzip_path );
-		if ( false === $unzip_path ) {
-			$zip->close();
-			$this->delete_atachment( $file_id, true );
-			wp_send_json_error( __( 'Invalid extraction path.', 'modula-best-grid-gallery' ) );
-		}
-
-		$has_valid_files = false;
-		$valid_files     = array();
-
-		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
-			$stat      = $zip->statIndex( $i );
-			$full_path = $stat['name'];
-
-			if ( substr( $full_path, -1 ) === '/' ) {
-				continue;
-			}
-
-			$file_name = basename( $full_path );
-			if ( empty( $file_name ) ) {
-				continue;
-			}
-
-			if ( substr( $file_name, 0, 2 ) === '._' ) {
-				continue;
-			}
-
-			if ( strpos( $full_path, '__MACOSX/' ) === 0 ) {
-				continue;
-			}
-
-			$file_type = wp_check_filetype( $file_name, $allowed_mime_types );
-			if ( empty( $file_type['type'] ) ) {
-				continue;
-			}
-
-			$sanitized_path = $this->sanitize_zip_path( $full_path, $unzip_path );
-			if ( false === $sanitized_path ) {
-				continue;
-			}
-
-			$has_valid_files = true;
-			$valid_files[]   = array(
-				'index' => $i,
-				'path'  => $sanitized_path,
-			);
-		}
-
-		if ( ! $has_valid_files ) {
-			$zip->close();
-			$wp_filesystem->rmdir( $unzip_path, true );
-			$this->delete_atachment( $file_id, true );
-			wp_send_json_error( __( 'ZIP file does not contain any valid image files. Only image files are permitted.', 'modula-best-grid-gallery' ) );
-		}
-
-		foreach ( $valid_files as $file_data ) {
-			$content = $zip->getFromIndex( $file_data['index'] );
-			if ( false === $content ) {
-				continue;
-			}
-
-			$target_file = $file_data['path'];
-			$target_dir  = dirname( $target_file );
-
-			if ( ! $wp_filesystem->is_dir( $target_dir ) ) {
-				if ( ! $wp_filesystem->mkdir( $target_dir, FS_CHMOD_DIR, true ) ) {
-					continue;
-				}
-			}
-
-			if ( ! $wp_filesystem->put_contents( $target_file, $content, FS_CHMOD_FILE ) ) {
-				continue;
-			}
-		}
-
-		$zip->close();
-
-		$this->delete_atachment( $file_id, true );
-		$this->remove_empty_folders( $unzip_path, $unzip_path );
-
-		$folders    = array( $unzip_path );
-		$subfolders = $this->list_folders( $unzip_path, true );
-		if ( ! empty( $subfolders ) ) {
-			foreach ( $subfolders as $subfolder ) {
-				$folders[] = $subfolder['path'];
-			}
-		}
-
-		// Send the unzip path.
-		wp_send_json_success( $folders );
-	}
-
-	/**
 	 * Sanitize ZIP file path to prevent path traversal attacks
 	 *
 	 * @param string $zip_path The path from the ZIP archive
@@ -1245,7 +1513,7 @@ class Modula_Gallery_Upload {
 		}
 		ob_start();
 		?>
-		<p><?php echo wp_kses_post( sprintf( __( 'Some files could not be uploaded in <a href="%1$s" target="_blank">gallery ID %2$s</a>. Please check the following paths:', 'modula-best-grid-gallery' ), esc_url( admin_url( 'post.php?post=' . absint( $gallery_id ) . '&action=edit#!modula-general' ) ), $gallery_id ) ); ?></p>
+		<p><?php echo wp_kses_post( sprintf( __( 'Some files could not be uploaded in <a href="%1$s" target="_blank">gallery ID %2$s</a>. Please check the following paths:', 'modula-best-grid-gallery' ), esc_url( admin_url( 'post.php?post=' . absint( $gallery_id ) . '&action=edit#!gallery' ) ), $gallery_id ) ); ?></p>
 		<ul>
 			<?php
 			if ( ! empty( $uploaded_files['folders'] ) ) {

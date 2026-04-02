@@ -1,0 +1,1669 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "modula-gallery-settings-v2",
+    "title": "Modula gallery settings – grouped & typed (target for adapter)",
+    "description": "Target grouped structure. Adapter maps flat modula-settings → these groups; canonical post meta for JSON is modula_settings_v2.",
+    "version": "2.0",
+    "settings": {
+        "general": {
+            "type": {
+                "type": "string",
+                "enum": [
+                    "grid",
+                    "uniform-grid",
+                    "creative-gallery",
+                    "custom-grid",
+                    "slider",
+                    "video",
+                    "bnb",
+                    "justified-grid",
+                    "parallax-masonry",
+                    "story"
+                ],
+                "default": "grid"
+            },
+            "uploadPosition": {
+                "type": "string",
+                "enum": [
+                    "start",
+                    "end"
+                ],
+                "default": "end"
+            },
+            "width": {
+                "type": "string",
+                "default": "100%"
+            },
+            "height": {
+                "type": "array",
+                "items": {
+                    "type": "integer"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "[desktop, tablet, mobile] px"
+            },
+            "randomFactor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 50
+            },
+            "shuffle": {
+                "type": "boolean",
+                "default": false
+            }
+        },
+        "layout": {
+            "gridType": {
+                "type": "string",
+                "enum": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12"
+                ],
+                "default": "3",
+                "description": "Column count for grid / uniform-grid. Legacy “automatic” is represented as gallery type justified-grid, not stored here."
+            },
+            "gridRowHeight": {
+                "type": "integer",
+                "default": 250
+            },
+            "gridJustifyLastRow": {
+                "type": "string",
+                "enum": [
+                    "justify",
+                    "nojustify",
+                    "center",
+                    "right"
+                ],
+                "default": "justify"
+            },
+            "gridImageSize": {
+                "type": "string",
+                "default": "medium",
+                "description": "Registered WP image size slug (or custom/default). Options come from PHP wp_localize_script."
+            },
+            "gridImageDimensions": {
+                "type": "object",
+                "properties": {
+                    "width": {
+                        "type": "integer"
+                    },
+                    "height": {
+                        "type": "integer"
+                    }
+                },
+                "default": {
+                    "width": 600,
+                    "height": 0
+                },
+                "description": "Used when gridImageSize is custom (or default in some layouts): exact width/height for srcset/thumbs."
+            },
+            "imgSize": {
+                "type": "integer",
+                "default": 200,
+                "description": "Creative / custom-grid block edge length in px (tile size), not the same as gridImageDimensions."
+            },
+            "imgCrop": {
+                "type": "boolean",
+                "default": true,
+                "description": "Hard-crop creative/custom-grid blocks to square tiles (see tile size)."
+            },
+            "gridImageCrop": {
+                "type": "boolean",
+                "default": false,
+                "description": "Crop when using a registered size vs custom gridImageSize + gridImageDimensions (see classic Gallery Images Size flow)."
+            },
+            "gutter": {
+                "type": "integer",
+                "default": 10
+            },
+            "tabletGutter": {
+                "type": "integer",
+                "default": 10
+            },
+            "mobileGutter": {
+                "type": "integer",
+                "default": 10
+            }
+        },
+        "lightbox": {
+            "lightbox": {
+                "type": "string",
+                "enum": [
+                    "no-link",
+                    "direct",
+                    "external-url",
+                    "fancybox"
+                ],
+                "default": "fancybox",
+                "description": "Further lightbox options apply when click behavior opens the lightbox."
+            },
+            "showNavigation": {
+                "type": "boolean",
+                "default": true
+            },
+            "openOn": {
+                "type": "string",
+                "enum": [
+                    "both",
+                    "desktop",
+                    "mobile"
+                ],
+                "default": "both",
+                "description": "When the lightbox opens (Pro: open_Lightbox_on)."
+            },
+            "doubleClick": {
+                "type": "boolean",
+                "default": false,
+                "description": "On desktop, use a double-click to open the lightbox; on phones and tablets, use a double-tap. Helps prevent accidental opens."
+            },
+            "loop": {
+                "type": "boolean",
+                "default": false
+            },
+            "showTitle": {
+                "type": "boolean",
+                "default": false
+            },
+            "showCaption": {
+                "type": "boolean",
+                "default": true
+            },
+            "captionPosition": {
+                "type": "string",
+                "enum": [
+                    "left",
+                    "right",
+                    "center"
+                ],
+                "default": "left",
+                "description": "Applies when the lightbox shows the title, the caption, or both."
+            },
+            "keyboard": {
+                "type": "boolean",
+                "default": true
+            },
+            "wheel": {
+                "type": "boolean",
+                "default": false
+            },
+            "toolbar": {
+                "type": "boolean",
+                "default": true
+            },
+            "close": {
+                "type": "boolean",
+                "default": true
+            },
+            "thumbs": {
+                "type": "boolean",
+                "default": false
+            },
+            "download": {
+                "type": "boolean",
+                "default": false
+            },
+            "zoom": {
+                "type": "boolean",
+                "default": false
+            },
+            "clickSlide": {
+                "type": "boolean",
+                "default": false
+            },
+            "infobar": {
+                "type": "boolean",
+                "default": true
+            },
+            "animationEffect": {
+                "type": "string",
+                "enum": [
+                    "false",
+                    "fade",
+                    "zoom",
+                    "zoom-in-out"
+                ],
+                "default": "false",
+                "description": "Open/close animation (Pro: lightbox_animationEffect; Fancybox show/hide class)."
+            },
+            "transitionEffect": {
+                "type": "string",
+                "enum": [
+                    "fade",
+                    "crossfade",
+                    "slide",
+                    "classic"
+                ],
+                "default": "fade",
+                "description": "Slide transition (Pro: lightbox_transitionEffect)."
+            },
+            "showAll": {
+                "type": "boolean",
+                "default": false
+            },
+            "touch": {
+                "type": "boolean",
+                "default": true,
+                "description": "Swipe and pinch-zoom on the lightbox image (Fancybox Panzoom). Turn off if you need to scroll the page behind the overlay."
+            },
+            "showThumbnails": {
+                "type": "boolean",
+                "default": false,
+                "description": "Show the thumbnail strip when the lightbox opens (legacy key: thumbsAutoStart)."
+            },
+            "backgroundColor": {
+                "type": "string",
+                "default": "rgba(30,30,30,.9)"
+            },
+            "thumbsPosition": {
+                "type": "string",
+                "enum": [
+                    "left",
+                    "bottom",
+                    "right"
+                ],
+                "default": "bottom",
+                "description": "Thumbnail strip position when thumbnails are visible."
+            },
+            "downloadAllButton": {
+                "type": "boolean",
+                "default": false
+            },
+            "enableFullscreen": {
+                "type": "boolean",
+                "default": false
+            },
+            "openFullscreen": {
+                "type": "boolean",
+                "default": false
+            }
+        },
+        "captions": {
+            "hideTitle": {
+                "type": "boolean",
+                "default": true
+            },
+            "titleColor": {
+                "type": "string",
+                "default": "#ffffff"
+            },
+            "titleFontSize": {
+                "type": "integer",
+                "default": 16
+            },
+            "mobileTitleFontSize": {
+                "type": "integer",
+                "default": 12
+            },
+            "hideDescription": {
+                "type": "boolean",
+                "default": false
+            },
+            "captionColor": {
+                "type": "string",
+                "default": "#ffffff"
+            },
+            "captionFontSize": {
+                "type": "integer",
+                "default": 14
+            },
+            "mobileCaptionFontSize": {
+                "type": "integer",
+                "default": 10
+            },
+            "showGalleryTitle": {
+                "type": "boolean",
+                "default": false
+            },
+            "galleryTitleType": {
+                "type": "string",
+                "enum": [
+                    "p",
+                    "h1",
+                    "h2",
+                    "h3",
+                    "h4",
+                    "h5",
+                    "h6"
+                ],
+                "default": "p",
+                "description": "HTML tag for the gallery title (post title) when Show gallery title is enabled."
+            },
+            "titleFontWeight": {
+                "type": "string",
+                "enum": [
+                    "default",
+                    "300",
+                    "400",
+                    "700"
+                ],
+                "default": "default",
+                "description": "Font weight for the image overlay title (when image titles are visible)."
+            },
+            "captionFontWeight": {
+                "type": "string",
+                "enum": [
+                    "normal",
+                    "300",
+                    "400",
+                    "700"
+                ],
+                "default": "normal"
+            },
+            "mobileCaptionCopy": {
+                "type": "boolean",
+                "default": true,
+                "description": "When the lightbox shows the image caption, visitors on phones and tablets can copy it with a double-tap."
+            }
+        },
+        "social": {
+            "enableSocial": {
+                "type": "boolean",
+                "default": false
+            },
+            "enableTwitter": {
+                "type": "boolean",
+                "default": false
+            },
+            "enableFacebook": {
+                "type": "boolean",
+                "default": false
+            },
+            "enableWhatsapp": {
+                "type": "boolean",
+                "default": false
+            },
+            "enableLinkedin": {
+                "type": "boolean",
+                "default": false
+            },
+            "enablePinterest": {
+                "type": "boolean",
+                "default": false
+            },
+            "enableEmail": {
+                "type": "boolean",
+                "default": false
+            },
+            "emailSubject": {
+                "type": "string",
+                "default": "Check out this awesome image !!"
+            },
+            "emailMessage": {
+                "type": "string"
+            },
+            "socialIconColor": {
+                "type": "string",
+                "default": "#ffffff"
+            },
+            "socialIconSize": {
+                "type": "integer",
+                "default": 16
+            },
+            "socialIconPadding": {
+                "type": "integer",
+                "default": 10
+            },
+            "socialDesktopCollapsed": {
+                "type": "boolean",
+                "default": true
+            }
+        },
+        "loadingEffects": {
+            "loadedScale": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200,
+                "default": 100
+            },
+            "inView": {
+                "type": "boolean",
+                "default": false
+            },
+            "loadedRotate": {
+                "type": "integer",
+                "default": 0
+            },
+            "loadedHSlide": {
+                "type": "integer",
+                "default": 0
+            },
+            "loadedVSlide": {
+                "type": "integer",
+                "default": 0
+            }
+        },
+        "hover": {
+            "effect": {
+                "type": "string",
+                "default": "pufrobo"
+            },
+            "cursor": {
+                "type": "string",
+                "enum": [
+                    "pointer",
+                    "zoom-in",
+                    "wait",
+                    "cell",
+                    "crosshair",
+                    "nesw-resize",
+                    "nwse-resize",
+                    "custom"
+                ],
+                "default": "zoom-in"
+            },
+            "uploadCursor": {
+                "type": "string",
+                "default": "0"
+            },
+            "hoverColor": {
+                "type": "string",
+                "default": "#000000"
+            },
+            "hoverOpacity": {
+                "type": "integer",
+                "default": 50
+            }
+        },
+        "style": {
+            "borderSize": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10,
+                "default": 0
+            },
+            "borderRadius": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 0
+            },
+            "borderColor": {
+                "type": "string",
+                "default": "#ffffff"
+            },
+            "shadowSize": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "default": 0
+            },
+            "shadowColor": {
+                "type": "string",
+                "default": "#ffffff"
+            }
+        },
+        "performance": {
+            "lazyLoad": {
+                "type": "boolean",
+                "default": true
+            },
+            "enableOptimization": {
+                "type": "string",
+                "enum": [
+                    "default",
+                    "enabled",
+                    "disabled"
+                ],
+                "default": "default",
+                "description": "Image compression (Modula Pro Speed Up); matches speedup admin values."
+            },
+            "thumbnailOptimization": {
+                "type": "string",
+                "enum": [
+                    "default",
+                    "lossless",
+                    "lossy",
+                    "glossy",
+                    "disabled"
+                ],
+                "default": "default"
+            },
+            "lightboxOptimization": {
+                "type": "string",
+                "enum": [
+                    "default",
+                    "lossless",
+                    "lossy",
+                    "glossy",
+                    "disabled"
+                ],
+                "default": "default"
+            },
+            "modulaSpeedHelp": {
+                "type": "string",
+                "default": "",
+                "description": "Placeholder key; UI shows help text only in editor."
+            }
+        },
+        "responsive": {
+            "enableResponsive": {
+                "type": "boolean",
+                "default": true,
+                "description": "Different column counts on smaller screens for grids, or slide counts for sliders."
+            },
+            "tabletColumns": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6,
+                "default": 2
+            },
+            "mobileColumns": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6,
+                "default": 1
+            }
+        },
+        "slider": {
+            "lightbox": {
+                "type": "string",
+                "default": "no-link"
+            },
+            "imageSize": {
+                "type": "string",
+                "default": "large",
+                "description": "Pick a registered WordPress size, or Custom dimensions to set width and height below."
+            },
+            "imageDimensions": {
+                "type": "object",
+                "properties": {
+                    "width": {
+                        "type": "integer"
+                    },
+                    "height": {
+                        "type": "integer"
+                    }
+                },
+                "description": "Used when Slider image size is Custom. “Crop to dimensions” controls hard crop vs preserving aspect ratio."
+            },
+            "imageCrop": {
+                "type": "boolean",
+                "default": false,
+                "description": "When on, images are cropped to the exact width and height. When off, proportions are preserved within that box."
+            },
+            "adaptiveHeight": {
+                "type": "boolean",
+                "default": true
+            },
+            "syncing": {
+                "type": "boolean",
+                "default": true
+            },
+            "syncingNavSize": {
+                "type": "string",
+                "default": "auto",
+                "description": "Size of thumbnails in the strip. Choose Custom to set width and height below."
+            },
+            "syncingNavImageDimensions": {
+                "type": "object",
+                "properties": {
+                    "width": {
+                        "type": "integer"
+                    },
+                    "height": {
+                        "type": "integer"
+                    }
+                },
+                "description": "Used when Thumbnail image size is Custom. “Crop to dimensions” applies to the thumbnail strip."
+            },
+            "syncingNavImageCrop": {
+                "type": "boolean",
+                "default": false,
+                "description": "When on, thumbnails are cropped to the exact width and height above."
+            },
+            "syncingNavThumbnailsNumber": {
+                "type": "integer",
+                "default": 0
+            },
+            "syncingNavThumbnailsGutter": {
+                "type": "integer",
+                "default": 10
+            },
+            "syncingNavThumbnailsBorderColor": {
+                "type": "string",
+                "default": "#000000"
+            },
+            "autoplay": {
+                "type": "boolean",
+                "default": false
+            },
+            "autoplaySpeed": {
+                "type": "integer",
+                "default": 3000
+            },
+            "pauseOnHover": {
+                "type": "boolean",
+                "default": false
+            },
+            "arrows": {
+                "type": "boolean",
+                "default": true
+            },
+            "arrowsInside": {
+                "type": "boolean",
+                "default": false
+            },
+            "dots": {
+                "type": "boolean",
+                "default": false
+            },
+            "draggable": {
+                "type": "boolean",
+                "default": true
+            },
+            "centerMode": {
+                "type": "boolean",
+                "default": false
+            },
+            "centerPadding": {
+                "type": "string",
+                "default": "50px"
+            },
+            "fade": {
+                "type": "boolean",
+                "default": false
+            },
+            "infinite": {
+                "type": "boolean",
+                "default": true
+            },
+            "slidesToShow": {
+                "type": "integer",
+                "default": 1
+            },
+            "slidesToScroll": {
+                "type": "integer",
+                "default": 1
+            },
+            "speed": {
+                "type": "integer",
+                "default": 300
+            },
+            "rtl": {
+                "type": "boolean",
+                "default": false
+            },
+            "initialSlide": {
+                "type": "integer",
+                "default": 0
+            },
+            "imageInfo": {
+                "type": "boolean",
+                "default": false
+            },
+            "imageInfoPosition": {
+                "type": "string",
+                "default": "bot_outside"
+            },
+            "tabletSlides": {
+                "type": "integer",
+                "default": 1
+            },
+            "tabletScrolls": {
+                "type": "integer",
+                "default": 1
+            },
+            "mobileSlides": {
+                "type": "integer",
+                "default": 1
+            },
+            "mobileScrolls": {
+                "type": "integer",
+                "default": 1
+            }
+        },
+        "pagination": {
+            "maxImagesCount": {
+                "type": "integer",
+                "default": 0
+            },
+            "maxImagesCountMobile": {
+                "type": "integer",
+                "default": 0
+            },
+            "enablePagination": {
+                "type": "boolean",
+                "default": false
+            },
+            "enableInfiniteScroll": {
+                "type": "boolean",
+                "default": true
+            },
+            "enableLoadMore": {
+                "type": "boolean",
+                "default": false
+            },
+            "paginationNumber": {
+                "type": "integer",
+                "default": 2
+            },
+            "paginationColor": {
+                "type": "string",
+                "default": ""
+            },
+            "activePaginationColor": {
+                "type": "string",
+                "default": ""
+            },
+            "paginationPosition": {
+                "type": "string",
+                "default": "left",
+                "enum": [
+                    "left",
+                    "center",
+                    "right"
+                ]
+            }
+        },
+        "filters": {
+            "filters": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "default": [
+                    ""
+                ]
+            },
+            "dropdownFilters": {
+                "type": "boolean",
+                "default": false
+            },
+            "filterClick": {
+                "type": "boolean",
+                "default": false
+            },
+            "hideAllFilter": {
+                "type": "boolean",
+                "default": false
+            },
+            "allFilterLabel": {
+                "type": "string",
+                "default": "All"
+            },
+            "filterStyle": {
+                "type": "string",
+                "default": "default",
+                "enum": [
+                    "default",
+                    "antonio",
+                    "ariel",
+                    "caliban",
+                    "ceres",
+                    "cordelia",
+                    "ferdinand",
+                    "francisco",
+                    "horatio",
+                    "invulner",
+                    "iris",
+                    "juno",
+                    "luce",
+                    "maria",
+                    "miranda",
+                    "prospero",
+                    "sebastian",
+                    "shylock",
+                    "stephano",
+                    "tantalid",
+                    "trinculo",
+                    "valentine",
+                    "viola"
+                ]
+            },
+            "filterLinkColor": {
+                "type": "string",
+                "default": ""
+            },
+            "filterLinkHoverColor": {
+                "type": "string",
+                "default": ""
+            },
+            "defaultActiveFilter": {
+                "type": "string",
+                "default": "All"
+            },
+            "filterPositioning": {
+                "type": "string",
+                "default": "top",
+                "enum": [
+                    "top",
+                    "bottom",
+                    "left",
+                    "right",
+                    "top_bottom",
+                    "left_right"
+                ]
+            },
+            "filterTextAlignment": {
+                "type": "string",
+                "default": "none",
+                "enum": [
+                    "none",
+                    "left",
+                    "center",
+                    "right"
+                ]
+            },
+            "enableCollapsibleFilters": {
+                "type": "boolean",
+                "default": false
+            },
+            "collapsibleActionText": {
+                "type": "string",
+                "default": "Filter by"
+            },
+            "enableMobileDropdownFilters": {
+                "type": "boolean",
+                "default": false
+            }
+        },
+        "deeplink": {
+            "modulaDeeplink": {
+                "type": "boolean",
+                "default": false
+            },
+            "customLinkName": {
+                "type": "string",
+                "default": "modulagallery"
+            }
+        },
+        "passwordProtect": {
+            "enablePassword": {
+                "type": "boolean",
+                "default": false
+            },
+            "password": {
+                "type": "string",
+                "default": ""
+            },
+            "passwordProtectUsername": {
+                "type": "string",
+                "default": ""
+            },
+            "passwordProtectText": {
+                "type": "string",
+                "default": ""
+            }
+        },
+        "slideshow": {
+            "enableSlideshow": {
+                "type": "boolean",
+                "default": false
+            },
+            "enableAutoplay": {
+                "type": "boolean",
+                "default": false
+            },
+            "pauseOnHover": {
+                "type": "boolean",
+                "default": false
+            },
+            "slideshowSpeed": {
+                "type": "integer",
+                "default": 5000
+            }
+        },
+        "video": {
+            "playlistPosition": {
+                "type": "string",
+                "default": "right",
+                "enum": [
+                    "right",
+                    "bottom"
+                ]
+            },
+            "autoplayVideos": {
+                "type": "boolean",
+                "default": false
+            },
+            "loopVideos": {
+                "type": "boolean",
+                "default": false
+            },
+            "showVideoIcon": {
+                "type": "boolean",
+                "default": true
+            },
+            "useCustomIcon": {
+                "type": "boolean",
+                "default": false
+            },
+            "customVideoIcon": {
+                "type": "boolean",
+                "default": false
+            },
+            "videoIconIcon": {
+                "type": "string",
+                "default": "default"
+            },
+            "videoIconColor": {
+                "type": "string",
+                "default": "#FFF"
+            },
+            "playIconSize": {
+                "type": "array",
+                "items": {
+                    "type": "integer"
+                },
+                "minItems": 3,
+                "maxItems": 3
+            },
+            "previewVideo": {
+                "type": "boolean",
+                "default": false
+            },
+            "previewVideoDuration": {
+                "type": "integer",
+                "default": 3
+            },
+            "autoplayThumbnail": {
+                "type": "boolean",
+                "default": false
+            }
+        },
+        "protection": {
+            "protection": {
+                "type": "boolean",
+                "default": false
+            },
+            "urlProtection": {
+                "type": "boolean",
+                "default": false
+            },
+            "blurProtection": {
+                "type": "boolean",
+                "default": false
+            }
+        },
+        "download": {
+            "enableDownload": {
+                "type": "boolean",
+                "default": false
+            },
+            "downloadImageSizes": {
+                "type": "string",
+                "default": "thumbnail",
+                "description": "Registered WordPress image size used for the downloaded file (grid sizes only; no Custom dimensions)."
+            },
+            "downloadGalleryButton": {
+                "type": "boolean",
+                "default": false
+            },
+            "downloadAllGalleryButton": {
+                "type": "boolean",
+                "default": false
+            },
+            "downloadAllColor": {
+                "type": "string",
+                "default": ""
+            },
+            "downloadAllBackgroundColor": {
+                "type": "string",
+                "default": ""
+            },
+            "downloadAllGalleryButtonIcon": {
+                "type": "boolean",
+                "default": true
+            },
+            "downloadAllGalleryIconColor": {
+                "type": "string",
+                "default": ""
+            },
+            "downloadAllHposition": {
+                "type": "string",
+                "default": "center",
+                "enum": [
+                    "left",
+                    "right",
+                    "center"
+                ]
+            },
+            "downloadAllPosition": {
+                "type": "string",
+                "default": "below_gallery",
+                "enum": [
+                    "above_gallery",
+                    "below_gallery",
+                    "above_below_gallery"
+                ]
+            },
+            "downloadAllLabel": {
+                "type": "string",
+                "default": "Download All Images"
+            },
+            "customZipName": {
+                "type": "string",
+                "default": "%%gallery_title%%"
+            }
+        },
+        "zoom": {
+            "enableZoom": {
+                "type": "boolean",
+                "default": false
+            },
+            "zoomOnHover": {
+                "type": "boolean",
+                "default": true
+            },
+            "zoomType": {
+                "type": "string",
+                "default": "window",
+                "enum": [
+                    "window",
+                    "inner",
+                    "lens"
+                ]
+            },
+            "zoomEffect": {
+                "type": "string",
+                "default": "fade_in",
+                "enum": [
+                    "none",
+                    "fade_in",
+                    "fade_out",
+                    "fade_in_out",
+                    "easing"
+                ]
+            },
+            "zoomWindowPosition": {
+                "type": "string",
+                "default": "upper_left",
+                "enum": [
+                    "upper_left",
+                    "upper_right",
+                    "lower_left",
+                    "lower_right"
+                ]
+            },
+            "zoomWindowSize": {
+                "type": "string",
+                "default": "medium",
+                "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                ]
+            },
+            "zoomLensSize": {
+                "type": "string",
+                "default": "medium",
+                "enum": [
+                    "small",
+                    "medium",
+                    "large",
+                    "xlarge"
+                ]
+            },
+            "zoomLensShape": {
+                "type": "string",
+                "default": "round",
+                "enum": [
+                    "round",
+                    "square"
+                ]
+            },
+            "zoomTintColor": {
+                "type": "string",
+                "default": ""
+            },
+            "zoomTintOpacity": {
+                "type": "integer",
+                "default": 0,
+                "minimum": 0,
+                "maximum": 100
+            }
+        },
+        "watermark": {
+            "enableWatermark": {
+                "type": "boolean",
+                "default": false
+            },
+            "customSettingsWatermark": {
+                "type": "boolean",
+                "default": false
+            },
+            "watermarkImage": {
+                "type": "integer",
+                "default": 0,
+                "description": "Media attachment ID for the watermark graphic."
+            },
+            "watermarkPosition": {
+                "type": "string",
+                "default": "bottom_left",
+                "enum": [
+                    "top_left",
+                    "top_right",
+                    "bottom_right",
+                    "bottom_left",
+                    "center"
+                ]
+            },
+            "watermarkMargin": {
+                "type": "integer",
+                "default": 10,
+                "minimum": 0,
+                "maximum": 50,
+                "description": "Space from the edge of the image (0–50 px)."
+            },
+            "watermarkImageDimensionWidth": {
+                "type": "integer",
+                "default": 0,
+                "description": "Max width in pixels (0 = automatic)."
+            },
+            "watermarkImageDimensionHeight": {
+                "type": "integer",
+                "default": 0,
+                "description": "Max height in pixels (0 = automatic)."
+            },
+            "watermarkEnableBackup": {
+                "type": "boolean",
+                "default": true
+            },
+            "watermarkApplyToExistingImages": {
+                "type": "string",
+                "default": "",
+                "description": "UI-only placeholder; Pro applies watermark via AJAX (save gallery first)."
+            },
+            "watermarkRemoveWatermark": {
+                "type": "string",
+                "default": "",
+                "description": "UI-only placeholder; Pro removes watermark via AJAX (save gallery first)."
+            }
+        },
+        "exif": {
+            "enableExif": {
+                "type": "boolean",
+                "default": false
+            },
+            "exifCamera": {
+                "type": "boolean",
+                "default": true
+            },
+            "exifLens": {
+                "type": "boolean",
+                "default": true
+            },
+            "exifShutterSpeed": {
+                "type": "boolean",
+                "default": true
+            },
+            "exifAperture": {
+                "type": "boolean",
+                "default": true
+            },
+            "exifFocalLength": {
+                "type": "boolean",
+                "default": true
+            },
+            "exifIso": {
+                "type": "boolean",
+                "default": true
+            },
+            "exifDate": {
+                "type": "boolean",
+                "default": true
+            }
+        },
+        "licensing": {
+            "imageLicensing": {
+                "type": "string",
+                "default": "by"
+            },
+            "displayWithDescription": {
+                "type": "boolean",
+                "default": false
+            },
+            "showOnLightbox": {
+                "type": "boolean",
+                "default": true
+            }
+        },
+        "comments": {
+            "commentStatus": {
+                "type": "boolean",
+                "default": false
+            },
+            "toggleComments": {
+                "type": "boolean",
+                "default": true
+            },
+            "startCollapsed": {
+                "type": "boolean",
+                "default": false
+            }
+        },
+        "proofing": {
+            "imageProofing": {
+                "type": "boolean",
+                "default": false
+            },
+            "minSelection": {
+                "type": "integer",
+                "default": 0
+            },
+            "maxSelection": {
+                "type": "integer",
+                "default": 0
+            },
+            "loginRejectionNotice": {
+                "type": "string",
+                "default": ""
+            },
+            "showLoginLink": {
+                "type": "boolean",
+                "default": true
+            },
+            "expireRejectionNotice": {
+                "type": "string",
+                "default": ""
+            },
+            "expireLinkToPage": {
+                "type": "string",
+                "default": "0"
+            },
+            "expireLinkToPageUrl": {
+                "type": "string",
+                "default": ""
+            }
+        },
+        "instagram": {
+            "syncWithInstagram": {
+                "type": "boolean",
+                "default": false
+            }
+        },
+        "customizations": {
+            "style": {
+                "type": "string",
+                "default": ""
+            }
+        }
+    },
+    "items": {
+        "description": "Per-item (modula-images) schema. Each element in the array follows this shape.",
+        "id": {
+            "type": "integer"
+        },
+        "title": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Title"
+        },
+        "alt": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Alt text"
+        },
+        "caption": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Caption",
+            "editorControl": {
+                "kind": "textarea"
+            },
+            "editorStateKey": "description"
+        },
+        "halign": {
+            "type": "string",
+            "enum": [
+                "left",
+                "center",
+                "right"
+            ],
+            "default": "center",
+            "editorLabel": "Horizontal align",
+            "enumOptionLabels": {
+                "left": "Left",
+                "center": "Center",
+                "right": "Right"
+            }
+        },
+        "valign": {
+            "type": "string",
+            "enum": [
+                "top",
+                "middle",
+                "bottom"
+            ],
+            "default": "middle",
+            "editorLabel": "Vertical align",
+            "enumOptionLabels": {
+                "top": "Top",
+                "middle": "Middle",
+                "bottom": "Bottom"
+            }
+        },
+        "focal_x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "editorLabel": "Focal X"
+        },
+        "focal_y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "editorLabel": "Focal Y"
+        },
+        "focal_crop_x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "editorLabel": "Focal crop X"
+        },
+        "focal_crop_y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "editorLabel": "Focal crop Y"
+        },
+        "focal_crop_w": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "editorLabel": "Focal crop width"
+        },
+        "focal_crop_h": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "editorLabel": "Focal crop height"
+        },
+        "link": {
+            "type": "string",
+            "format": "uri",
+            "default": "",
+            "editorLabel": "Link URL"
+        },
+        "target": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "default": 0,
+            "editorLabel": "Open link in",
+            "editorControl": {
+                "kind": "select",
+                "options": [
+                    "0",
+                    "1"
+                ],
+                "optionLabels": [
+                    "Same tab",
+                    "New tab"
+                ]
+            }
+        },
+        "width": {
+            "type": "integer",
+            "default": 2
+        },
+        "height": {
+            "type": "integer",
+            "default": 2
+        },
+        "togglelightbox": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "default": 0,
+            "editorLabel": "Hide image from lightbox",
+            "editorControl": {
+                "kind": "toggle",
+                "stringOn": "1",
+                "stringOff": "0"
+            }
+        },
+        "hide_title": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "default": 0,
+            "editorLabel": "Hide title",
+            "editorControl": {
+                "kind": "toggle",
+                "stringOn": "1",
+                "stringOff": "0"
+            }
+        },
+        "filters": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Filters",
+            "editorControl": {
+                "kind": "metadataFiltersAutocomplete"
+            }
+        },
+        "video_url": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Video URL",
+            "editorControl": {
+                "kind": "text"
+            }
+        },
+        "video_title": {
+            "type": "string",
+            "default": ""
+        },
+        "video_alt": {
+            "type": "string",
+            "default": ""
+        },
+        "video_description": {
+            "type": "string",
+            "default": ""
+        },
+        "video_thumbnail": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Video thumbnail URL",
+            "editorControl": {
+                "kind": "text"
+            }
+        },
+        "video_template": {
+            "type": "string",
+            "default": ""
+        },
+        "video_width": {
+            "type": "string",
+            "default": ""
+        },
+        "video_height": {
+            "type": "string",
+            "default": ""
+        },
+        "autoplay_thumbnail": {
+            "type": "string",
+            "default": "inherit",
+            "enum": [
+                "inherit",
+                "on",
+                "off"
+            ],
+            "editorLabel": "Autoplay thumbnail",
+            "enumOptionLabels": {
+                "inherit": "Inherit",
+                "on": "On",
+                "off": "Off"
+            }
+        },
+        "autoplay_lightbox": {
+            "type": "string",
+            "default": "inherit",
+            "enum": [
+                "inherit",
+                "on",
+                "off"
+            ],
+            "editorLabel": "Autoplay in lightbox",
+            "enumOptionLabels": {
+                "inherit": "Inherit",
+                "on": "On",
+                "off": "Off"
+            }
+        },
+        "loop_video": {
+            "type": "string",
+            "default": "inherit",
+            "enum": [
+                "inherit",
+                "on",
+                "off"
+            ],
+            "editorLabel": "Loop video",
+            "enumOptionLabels": {
+                "inherit": "Inherit",
+                "on": "On",
+                "off": "Off"
+            }
+        },
+        "exif_camera": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Camera model",
+            "editorMetadataIcon": "capturePhoto"
+        },
+        "exif_lens": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Lens",
+            "editorMetadataIcon": "aspectRatio"
+        },
+        "exif_focal_length": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Focal length",
+            "editorMetadataIcon": "lineDashed"
+        },
+        "exif_shutter_speed": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Shutter speed",
+            "editorMetadataIcon": "seen"
+        },
+        "exif_aperture": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Aperture",
+            "editorMetadataIcon": "plusCircle"
+        },
+        "exif_iso": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "ISO",
+            "editorMetadataIcon": "chartBar"
+        },
+        "exif_date": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "Date taken",
+            "editorMetadataIcon": "postDate"
+        },
+        "exif": {
+            "type": "string",
+            "default": "",
+            "editorLabel": "EXIF / extra",
+            "editorControl": {
+                "kind": "textarea"
+            },
+            "editorStateKey": "exifString"
+        },
+        "image_licensing": {
+            "type": "string",
+            "default": "none"
+        }
+    },
+    "flatToGroupedMappingNote": "Full mapping: Modula\\\\V2\\\\Settings\\\\Field_Registry::get_flat_to_grouped_mapping(). Adapter delegates to Field_Registry.",
+    "flatToGroupedMappingExamples": {
+        "grid_type": {
+            "group": "layout",
+            "key": "gridType",
+            "type": "string"
+        },
+        "grid_row_height": {
+            "group": "layout",
+            "key": "gridRowHeight",
+            "type": "number"
+        },
+        "grid_justify_last_row": {
+            "group": "layout",
+            "key": "gridJustifyLastRow",
+            "type": "string"
+        },
+        "grid_image_dimensions": {
+            "group": "layout",
+            "key": "gridImageDimensions",
+            "type": "object"
+        },
+        "grid_image_crop": {
+            "group": "layout",
+            "key": "gridImageCrop",
+            "type": "boolean"
+        },
+        "gutter": {
+            "group": "layout",
+            "key": "gutter",
+            "type": "number"
+        },
+        "tablet_gutter": {
+            "group": "layout",
+            "key": "tabletGutter",
+            "type": "number"
+        },
+        "mobile_gutter": {
+            "group": "layout",
+            "key": "mobileGutter",
+            "type": "number"
+        },
+        "height": {
+            "group": "general",
+            "key": "height",
+            "type": "array"
+        },
+        "show_navigation": {
+            "group": "lightbox",
+            "key": "showNavigation",
+            "type": "boolean"
+        },
+        "upload_position": {
+            "group": "general",
+            "key": "uploadPosition",
+            "type": "string"
+        },
+        "hide_title": {
+            "group": "captions",
+            "key": "hideTitle",
+            "type": "boolean"
+        },
+        "titleColor": {
+            "group": "captions",
+            "key": "titleColor",
+            "type": "string"
+        },
+        "enableSocial": {
+            "group": "social",
+            "key": "enableSocial",
+            "type": "boolean"
+        }
+    }
+}

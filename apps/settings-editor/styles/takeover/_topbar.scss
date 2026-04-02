@@ -1,0 +1,192 @@
+@use 'mixins' as *;
+@use '../variables' as *;
+
+.modula-gallery-takeover__topbar {
+	flex-shrink: 0;
+	background: #1e1e1e;
+	color: rgba(255, 255, 255, 0.92);
+	border-bottom: 1px solid #2c3338;
+
+	.components-button.is-tertiary {
+		color: rgba(255, 255, 255, 0.88);
+
+		&:hover:not(:disabled) {
+			color: #fff;
+			background: rgba(255, 255, 255, 0.08);
+		}
+
+		&:disabled {
+			color: rgba(255, 255, 255, 0.35);
+			opacity: 1;
+		}
+	}
+
+	.components-button.is-tertiary.is-pressed {
+		background: rgba(255, 255, 255, 0.12);
+		color: #fff;
+	}
+}
+
+.modula-gallery-takeover__topbar-inner {
+	display: grid;
+	grid-template-columns: 1fr minmax(0, 420px) 1fr;
+	align-items: center;
+	min-height: $mod-space-48;
+	padding: $mod-space-6 $mod-space-12;
+	gap: $mod-space-8;
+	box-sizing: border-box;
+}
+
+.modula-gallery-takeover__topbar-left {
+	display: flex;
+	align-items: center;
+	gap: $mod-space-8;
+	justify-self: start;
+	min-width: 0;
+}
+
+.modula-gallery-takeover__topbar-save {
+	box-sizing: border-box !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	margin: 0 !important;
+	min-height: $modula-topbar-action-h !important;
+	height: $modula-topbar-action-h !important;
+	padding: 0 $modula-topbar-action-pad-x !important;
+	line-height: 1 !important;
+	text-transform: uppercase;
+	font-size: 11px !important;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+}
+
+.modula-gallery-takeover__topbar-exit {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: $modula-topbar-action-h;
+	height: $modula-topbar-action-h;
+	padding: 0 $modula-topbar-action-pad-x;
+	margin: 0;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	line-height: 1;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: rgba(255, 255, 255, 0.88);
+	border-radius: $mod-space-2;
+
+	&:hover {
+		color: #fff;
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: $mod-space-focus-ring solid #9ec2e6;
+		outline-offset: $mod-space-2;
+	}
+}
+
+.modula-gallery-takeover__topbar-icon-btn {
+	min-width: $mod-space-32 !important;
+	width: $mod-space-32 !important;
+	height: $mod-space-32 !important;
+	padding: 0 !important;
+	justify-content: center;
+}
+
+.modula-gallery-takeover__topbar-center {
+	text-align: center;
+	min-width: 0;
+	justify-self: center;
+	max-width: 100%;
+}
+
+.modula-gallery-takeover__topbar-title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.25;
+	color: #fff;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.modula-gallery-takeover__topbar-meta {
+	margin: $mod-space-2 0 0;
+	font-size: 12px;
+	line-height: 1.3;
+	color: rgba(255, 255, 255, 0.5);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.modula-gallery-takeover__topbar-right {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: $mod-space-6;
+	justify-self: end;
+	min-width: 0;
+}
+
+.modula-gallery-takeover__topbar-advanced {
+	display: flex;
+	align-items: center;
+	align-self: center;
+	margin-right: 0;
+	padding-right: $mod-space-8;
+	border-right: 1px solid #3c434a;
+	min-height: $modula-topbar-action-h;
+
+	.components-base-control__field {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		flex-wrap: nowrap;
+		gap: $mod-space-8;
+		margin-bottom: 0;
+	}
+
+	@include modula-takeover-toggle-appearance;
+
+	.components-toggle-control__label,
+	label.components-toggle-control__label {
+		color: rgba(255, 255, 255, 0.92);
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+	}
+}
+
+.modula-gallery-takeover__topbar-viewport {
+	display: flex;
+	align-items: center;
+	align-self: center;
+	gap: $mod-space-2;
+	margin-right: 0;
+	padding-right: $mod-space-8;
+	border-right: 1px solid #3c434a;
+	min-height: $modula-topbar-action-h;
+}
+
+.modula-gallery-takeover__topbar-accent {
+	height: $mod-space-2;
+	width: 100%;
+	background: var(--modula-takeover-accent);
+	flex-shrink: 0;
+}
+
+.modula-gallery-takeover__advanced-toggle .components-base-control__field {
+	margin-bottom: 0;
+}

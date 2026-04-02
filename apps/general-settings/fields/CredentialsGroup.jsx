@@ -47,7 +47,9 @@ export default function CredentialsGroup({
 						)}
 					</div>
 				</div>
-				{oauth?.status && statusText != null && (
+				{oauth?.status &&
+					statusText !== null &&
+					statusText !== undefined && (
 					<span
 						className={`${styles.status} ${
 							connected ? styles.connected : styles.disconnected

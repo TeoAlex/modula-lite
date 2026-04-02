@@ -4,26 +4,25 @@
  */
 
 import { __ } from '@wordpress/i18n';
-import { ExternalLink, Notice } from '@wordpress/components';
 import { GROUP_LABELS } from '../constants/editorStructure';
-import { LITE_LOCKED_GROUP_IDS } from '../constants/liteLockedGroupIds';
 import {
 	getDisplayBucketsForFields,
 	getEnrichedFieldsForGroup,
 } from '../data/formSchema';
 import { isFieldVisible } from '../logic/fieldVisibility';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
+import { useModulaSettingsEditorConfig } from '../hooks/useModulaSettingsEditorConfig';
 import SchemaFieldRow from './SchemaFieldRow';
 import SchemaCompositeRow from './SchemaCompositeRow';
 import SchemaCollapsibleFieldGroup from './SchemaCollapsibleFieldGroup';
 
 export default function SettingsGroupCard({ groupKey }) {
 	const { form, showAdvanced } = useGallerySettingsFormBundle();
-	const title = GROUP_LABELS[groupKey] || groupKey;
 	const schemaFields = getEnrichedFieldsForGroup(groupKey);
-	const config = window.modulaSettingsEditor || {};
-	const isPro = Boolean(config.isPro);
-	const sectionLocked = LITE_LOCKED_GROUP_IDS.has(groupKey) && !isPro;
+	const config = useModulaSettingsEditorConfig();
+	const formUi = config.formUi || {};
+	const groupLabels = formUi.groupLabels || {};
+	const title = groupLabels[groupKey] || GROUP_LABELS[groupKey] || groupKey;
 
 	if (!schemaFields || schemaFields.length === 0) {
 		return (
@@ -44,8 +43,10 @@ export default function SettingsGroupCard({ groupKey }) {
 	}
 
 	return (
-		<form.Subscribe selector={(s) => s.values}>
-			{(values) => {
+		<form.Subscribe
+			selector={(s) => [s.values, s.values?.general?.type ?? '']}
+		>
+			{([values]) => {
 				let visible = schemaFields.filter((f) =>
 					isFieldVisible(f, values)
 				);
@@ -53,41 +54,6 @@ export default function SettingsGroupCard({ groupKey }) {
 					(f) => !f.editorUi?.advancedOnly || showAdvanced
 				);
 				if (visible.length === 0) {
-					if (groupKey === 'proofing' && sectionLocked) {
-						return (
-							<section
-								className="modula-settings-editor__section"
-								aria-labelledby={`modula-se-${groupKey}`}
-							>
-								<header className="modula-settings-editor__section-head">
-									<div className="modula-settings-editor__section-titles">
-										<h3
-											id={`modula-se-${groupKey}`}
-											className="modula-settings-editor__section-title"
-										>
-											{title}
-										</h3>
-									</div>
-								</header>
-								<div className="modula-settings-editor__section-body">
-									<Notice status="info" isDismissible={false}>
-										{__(
-											'This section is included with Modula Pro. Fields are read-only until upgraded.',
-											'modula-best-grid-gallery'
-										)}{' '}
-										{config.upgradeUrl ? (
-											<ExternalLink href={config.upgradeUrl}>
-												{__(
-													'View Pro plans',
-													'modula-best-grid-gallery'
-												)}
-											</ExternalLink>
-										) : null}
-									</Notice>
-								</div>
-							</section>
-						);
-					}
 					return null;
 				}
 				const rows = getDisplayBucketsForFields(visible);
@@ -107,22 +73,6 @@ export default function SettingsGroupCard({ groupKey }) {
 							</div>
 						</header>
 						<div className="modula-settings-editor__section-body">
-							{sectionLocked && (
-								<Notice status="info" isDismissible={false}>
-									{__(
-										'This section is included with Modula Pro. Fields are read-only until upgraded.',
-										'modula-best-grid-gallery'
-									)}{' '}
-									{config.upgradeUrl ? (
-										<ExternalLink href={config.upgradeUrl}>
-											{__(
-												'View Pro plans',
-												'modula-best-grid-gallery'
-											)}
-										</ExternalLink>
-									) : null}
-								</Notice>
-							)}
 							<div className="modula-settings-editor__fields">
 								{rows.map((row, ri) => {
 									if (row.type === 'hierarchy') {
@@ -134,7 +84,6 @@ export default function SettingsGroupCard({ groupKey }) {
 												childRowBuckets={
 													row.childRowBuckets
 												}
-												disabled={sectionLocked}
 											/>
 										);
 									}
@@ -144,7 +93,6 @@ export default function SettingsGroupCard({ groupKey }) {
 												key={`${groupKey}-row-${ri}`}
 												groupKey={groupKey}
 												fields={row.fields}
-												disabled={sectionLocked}
 											/>
 										);
 									}
@@ -153,7 +101,6 @@ export default function SettingsGroupCard({ groupKey }) {
 											key={row.fields[0].groupedPath}
 											groupKey={groupKey}
 											field={row.fields[0]}
-											disabled={sectionLocked}
 										/>
 									);
 								})}

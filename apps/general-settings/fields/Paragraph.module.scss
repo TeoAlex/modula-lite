@@ -1,7 +1,9 @@
+@use '../../shared-styles/spacing' as *;
+
 .paragraph {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: $mod-space-10;
 }
 
 .label {
@@ -11,11 +13,11 @@
     line-height: 1.4;
     text-transform: uppercase;
     display: block;
-    padding: 0px;
+    padding: $mod-space-0;
 }
 
 .description {
-    margin-bottom: 0px;
+    margin-bottom: $mod-space-0;
     font-size: 12px;
     font-style: normal;
     color: rgb(117, 117, 117);

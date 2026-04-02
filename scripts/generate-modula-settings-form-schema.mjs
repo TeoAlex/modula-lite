@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 /**
- * Merge Adapter flat→grouped mapping + modula-settings-schema-v2.json + optional sample payload
- * into docs/modula-settings-form-schema.json for a future React settings form.
+ * @deprecated Use `php scripts/generate-modula-settings-schemas.php` (npm run generate:settings-schemas).
+ * Retained temporarily for diffing; canonical export is PHP (Settings_Schema_Exporter + Field_Registry).
+ *
+ * Legacy: Merge Field Registry / adapter mapping + generated v2 JSON + optional sample payload.
+ * Canonical output is PHP → apps/settings-editor/generated/modula-settings-form-schema.js (with __() for wp_set_script_translations).
+ * This script still writes modula-settings-form-schema.json only for emergency diffing — do not use in CI.
  *
  * Usage (from repo root): node scripts/generate-modula-settings-form-schema.mjs
  */
@@ -157,9 +161,9 @@ function applyEditorControl( control, schemaField, field ) {
 
 function main() {
 	const adapterPath = path.join( root, 'includes/v2/settings/class-adapter.php' );
-	const schemaPath = path.join( root, 'docs/modula-settings-schema-v2.json' );
+	const schemaPath = path.join( root, 'apps/settings-editor/generated/modula-settings-schema-v2.json' );
 	const payloadPath = path.join( root, 'modula-last-save-payload.json' );
-	const outPath = path.join( root, 'docs/modula-settings-form-schema.json' );
+	const outPath = path.join( root, 'apps/settings-editor/generated/modula-settings-form-schema.json' );
 
 	const mapping = parseAdapterMapping( adapterPath );
 	const schemaDoc = JSON.parse( fs.readFileSync( schemaPath, 'utf8' ) );
@@ -249,7 +253,7 @@ function main() {
 		generatedAt: new Date().toISOString(),
 		sources: {
 			adapter: 'includes/v2/settings/class-adapter.php',
-			typesSchema: 'docs/modula-settings-schema-v2.json',
+			typesSchema: 'apps/settings-editor/generated/modula-settings-schema-v2.json',
 			samplePayload: fs.existsSync( payloadPath ) ? 'modula-last-save-payload.json' : null,
 		},
 		stats: {

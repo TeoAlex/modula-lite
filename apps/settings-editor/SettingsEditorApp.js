@@ -1,17 +1,37 @@
 /**
  * Gallery settings v2 — app entry: loading/error states and WordPress component shell.
  */
+import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Spinner, Notice } from '@wordpress/components';
+import { useQueryClient } from '@tanstack/react-query';
 import { useGallerySettingsV2Query } from './query/useGallerySettingsV2Query';
+import {
+	fetchGalleryBootstrapPayload,
+	getGalleryBootstrapQueryKey,
+} from './query/useGalleryBootstrapQuery';
+import { useModulaSettingsEditorConfig } from './hooks/useModulaSettingsEditorConfig';
 import GallerySettingsEditorLoaded from './components/GallerySettingsEditorLoaded';
 
 export default function SettingsEditorApp() {
-	const config = window.modulaSettingsEditor || {};
+	const config = useModulaSettingsEditorConfig();
 	const { galleryId } = config;
+	const queryClient = useQueryClient();
+	const isTakeover = Boolean(config.takeover);
+	const showRestDebug = Boolean(config.showRestDebug);
 
 	const { data, error, isPending, isError, isSuccess } =
 		useGallerySettingsV2Query(galleryId);
+
+	useEffect(() => {
+		if (!galleryId || !isSuccess || !isTakeover) {
+			return;
+		}
+		void queryClient.prefetchQuery({
+			queryKey: getGalleryBootstrapQueryKey(galleryId),
+			queryFn: () => fetchGalleryBootstrapPayload(galleryId),
+		});
+	}, [galleryId, isSuccess, isTakeover, queryClient]);
 
 	if (!galleryId) {
 		return (
@@ -27,8 +47,6 @@ export default function SettingsEditorApp() {
 	const errorMessage =
 		isError && (error?.message || error?.data?.message || String(error));
 
-	const isTakeover = Boolean(config.takeover);
-
 	return (
 		<div className="modula-settings-editor__app">
 			{isPending && (
@@ -39,7 +57,9 @@ export default function SettingsEditorApp() {
 					aria-busy="true"
 				>
 					<Spinner />
-					<span>{__('Loading settings…', 'modula-best-grid-gallery')}</span>
+					<span>
+						{__('Loading settings…', 'modula-best-grid-gallery')}
+					</span>
 				</div>
 			)}
 			{isError && (
@@ -53,7 +73,7 @@ export default function SettingsEditorApp() {
 						galleryId={galleryId}
 						groupedPayload={data}
 					/>
-					{!isTakeover && (
+					{!isTakeover && showRestDebug && (
 						<details className="modula-settings-editor__raw">
 							<summary>
 								{__(

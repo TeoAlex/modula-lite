@@ -704,14 +704,6 @@ class Modula_CPT_Fields_Helper {
 						'data_type' => 'string',
 					),
 				),
-				'hidden'               => array(
-					'last_visited_tab' => array(
-						'name'      => '',
-						'type'      => 'hidden',
-						'priority'  => 20,
-						'data_type' => 'string',
-					),
-				),
 			)
 		);
 
@@ -794,7 +786,6 @@ class Modula_CPT_Fields_Helper {
 				'grid_row_height'        => 250,
 				'grid_justify_last_row'  => 'justify',
 				'enable_responsive'      => 1,
-				'last_visited_tab'       => 'modula-general',
 			)
 		);
 	}

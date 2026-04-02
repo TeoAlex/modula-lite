@@ -1,0 +1,79 @@
+@use '../variables' as *;
+
+.modula-gallery-takeover__sidebar-nav {
+	flex: 1;
+	overflow-y: auto;
+	padding: $mod-space-8 0 $mod-space-8;
+	scrollbar-width: thin;
+}
+
+.modula-gallery-takeover__sidebar-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.modula-gallery-takeover__sidebar-item {
+	margin: 0;
+	padding: 0;
+}
+
+.modula-gallery-takeover__nav-btn {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	gap: $mod-space-8;
+	padding: $mod-space-10 $mod-space-14;
+	margin: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 13px;
+	line-height: 1.35;
+	text-align: left;
+	cursor: pointer;
+	transition: background 0.1s ease;
+	fill: hsla(0, 0%, 100%, .88);
+
+	&:hover {
+		background: rgba(255, 255, 255, 0.06);
+		color: #fff;
+	}
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: $mod-space-focus-ring solid #9ec2e6;
+		outline-offset: (-$mod-space-2);
+	}
+}
+
+.modula-gallery-takeover__nav-icon-wrap {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: $mod-space-28;
+	height: $mod-space-28;
+	margin-right: $mod-space-4;
+	color: rgba(255, 255, 255, 0.88);
+}
+
+.modula-gallery-takeover__nav-icon {
+	flex-shrink: 0;
+	fill: currentColor;
+}
+
+.modula-gallery-takeover__nav-label {
+	flex: 1;
+	min-width: 0;
+}
+
+.modula-gallery-takeover__nav-chevron {
+	flex-shrink: 0;
+	opacity: 0.45;
+}

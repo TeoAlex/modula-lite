@@ -191,6 +191,7 @@ class Modula_Frontend_Adapter {
 					'data-full'   => $full_img_src,
 					'title'       => isset( $image['title'] ) ? $image['title'] : '',
 				),
+				self::focal_attrs_from_image_row( $image ),
 				( null !== $img_width && null !== $img_height )
 					? array(
 						'width'  => $img_width,
@@ -248,6 +249,13 @@ class Modula_Frontend_Adapter {
 			$converted_item['width']  = isset( $image['width'] ) ? absint( $image['width'] ) : 2;
 			$converted_item['height'] = isset( $image['height'] ) ? absint( $image['height'] ) : 2;
 		}
+
+		$converted_item['togglelightbox'] = isset( $image['togglelightbox'] ) ? absint( $image['togglelightbox'] ) : 0;
+		$converted_item['hide_title']      = isset( $image['hide_title'] ) ? absint( $image['hide_title'] ) : 0;
+		$converted_item['link']             = isset( $image['link'] ) ? (string) $image['link'] : '';
+		$converted_item['target']          = isset( $image['target'] ) ? absint( $image['target'] ) : 0;
+
+		$converted_item = self::with_focal_fields( $converted_item, $image );
 
 		$converted_item = self::with_react_video_fields( $converted_item, $image, $item_data );
 
@@ -336,9 +344,120 @@ class Modula_Frontend_Adapter {
 			$converted_item['height'] = isset( $image['height'] ) ? absint( $image['height'] ) : 2;
 		}
 
+		// Per-image modula-images fields for admin metadata modal & PATCH parity (hideTitle alone is display-oriented).
+		$converted_item['togglelightbox'] = isset( $image['togglelightbox'] ) ? absint( $image['togglelightbox'] ) : 0;
+		$converted_item['hide_title']      = isset( $image['hide_title'] ) ? absint( $image['hide_title'] ) : 0;
+		$converted_item['link']             = isset( $image['link'] ) ? (string) $image['link'] : '';
+		$converted_item['target']           = isset( $image['target'] ) ? absint( $image['target'] ) : 0;
+
+		$converted_item = self::with_focal_fields( $converted_item, $image );
+
 		$converted_item = self::with_react_video_fields( $converted_item, $image, $item_data );
 
 		return apply_filters( 'modula_frontend_adapter_item', $converted_item, $image, $item_data, $settings );
+	}
+
+	/**
+	 * Optional data-focal-* for img_attributes (legacy adapter path).
+	 *
+	 * @param array $image Gallery row.
+	 * @return array
+	 */
+	private static function focal_attrs_from_image_row( $image ) {
+		if ( ! is_array( $image ) || ! isset( $image['focal_x'], $image['focal_y'] ) ) {
+			return array();
+		}
+		if ( '' === (string) $image['focal_x'] || '' === (string) $image['focal_y'] ) {
+			return array();
+		}
+		$fx = floatval( $image['focal_x'] );
+		$fy = floatval( $image['focal_y'] );
+		if ( ! is_finite( $fx ) || ! is_finite( $fy ) ) {
+			return array();
+		}
+		$fx = min( 1, max( 0, $fx ) );
+		$fy = min( 1, max( 0, $fy ) );
+		$out  = array(
+			'data-focal-x' => (string) $fx,
+			'data-focal-y' => (string) $fy,
+		);
+		$crop = self::focal_crop_attrs_from_image_row( $image );
+		return array_merge( $out, $crop );
+	}
+
+	/**
+	 * Optional data-focal-crop-* on img (zoom/framing from image focus modal).
+	 *
+	 * @param array $image Gallery row.
+	 * @return array
+	 */
+	private static function focal_crop_attrs_from_image_row( $image ) {
+		if ( ! is_array( $image ) ) {
+			return array();
+		}
+		foreach ( array( 'focal_crop_x', 'focal_crop_y', 'focal_crop_w', 'focal_crop_h' ) as $k ) {
+			if ( ! isset( $image[ $k ] ) || '' === (string) $image[ $k ] ) {
+				return array();
+			}
+		}
+		$x = floatval( $image['focal_crop_x'] );
+		$y = floatval( $image['focal_crop_y'] );
+		$w = floatval( $image['focal_crop_w'] );
+		$h = floatval( $image['focal_crop_h'] );
+		if ( ! is_finite( $x ) || ! is_finite( $y ) || ! is_finite( $w ) || ! is_finite( $h ) || $w <= 0 || $h <= 0 ) {
+			return array();
+		}
+		$x = min( 1, max( 0, $x ) );
+		$y = min( 1, max( 0, $y ) );
+		$w = min( 1, max( 1e-6, $w ) );
+		$h = min( 1, max( 1e-6, $h ) );
+		return array(
+			'data-focal-crop-x' => (string) $x,
+			'data-focal-crop-y' => (string) $y,
+			'data-focal-crop-w' => (string) $w,
+			'data-focal-crop-h' => (string) $h,
+		);
+	}
+
+	/**
+	 * Add focal_x / focal_y to React JSON when set on the gallery row.
+	 *
+	 * @param array $converted_item Frontend JSON item.
+	 * @param array $image          Raw gallery row.
+	 * @return array
+	 */
+	private static function with_focal_fields( $converted_item, $image ) {
+		if ( ! is_array( $converted_item ) || ! is_array( $image ) || ! isset( $image['focal_x'], $image['focal_y'] ) ) {
+			return $converted_item;
+		}
+		if ( '' === (string) $image['focal_x'] || '' === (string) $image['focal_y'] ) {
+			return $converted_item;
+		}
+		$fx = floatval( $image['focal_x'] );
+		$fy = floatval( $image['focal_y'] );
+		if ( ! is_finite( $fx ) || ! is_finite( $fy ) ) {
+			return $converted_item;
+		}
+		$converted_item['focal_x'] = min( 1, max( 0, $fx ) );
+		$converted_item['focal_y'] = min( 1, max( 0, $fy ) );
+
+		foreach ( array( 'focal_crop_x', 'focal_crop_y', 'focal_crop_w', 'focal_crop_h' ) as $ck ) {
+			if ( ! isset( $image[ $ck ] ) || '' === (string) $image[ $ck ] ) {
+				return $converted_item;
+			}
+		}
+		$cx = floatval( $image['focal_crop_x'] );
+		$cy = floatval( $image['focal_crop_y'] );
+		$cw = floatval( $image['focal_crop_w'] );
+		$ch = floatval( $image['focal_crop_h'] );
+		if ( is_finite( $cx ) && is_finite( $cy ) && is_finite( $cw ) && is_finite( $ch ) && $cw > 0 && $ch > 0 ) {
+			$converted_item['focal_crop_x'] = min( 1, max( 0, $cx ) );
+			$converted_item['focal_crop_y'] = min( 1, max( 0, $cy ) );
+			$converted_item['focal_crop_w'] = min( 1, max( 1e-6, $cw ) );
+			$converted_item['focal_crop_h'] = min( 1, max( 1e-6, $ch ) );
+		}
+
+		return $converted_item;
 	}
 
 	/**

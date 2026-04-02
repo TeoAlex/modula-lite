@@ -783,11 +783,13 @@ class Modula_CPT {
 				} elseif ( 'toggle' === $field['type'] ) {
 					$modula_settings[ $field_id ] = '0';
 				} elseif ( 'hidden' === $field['type'] ) {
-					$hidden_set = get_post_meta( $post_id, 'modula-settings', true );
-					if ( isset( $hidden_set['last_visited_tab'] ) && '' !== $hidden_set['last_visited_tab'] ) {
-						$modula_settings[ $field_id ] = $hidden_set['last_visited_tab'];
+					if ( isset( $settings[ $field_id ] ) && '' !== $settings[ $field_id ] ) {
+						$modula_settings[ $field_id ] = sanitize_text_field( wp_unslash( $settings[ $field_id ] ) );
 					} else {
-						$modula_settings[ $field_id ] = 'modula-general';
+						$prev                           = get_post_meta( $post_id, 'modula-settings', true );
+						$modula_settings[ $field_id ] = is_array( $prev ) && isset( $prev[ $field_id ] )
+							? sanitize_text_field( $prev[ $field_id ] )
+							: '';
 					}
 				} else {
 					$modula_settings[ $field_id ] = '';
@@ -848,6 +850,12 @@ class Modula_CPT {
 				'height',
 				'togglelightbox',
 				'hide_title',
+				'focal_x',
+				'focal_y',
+				'focal_crop_x',
+				'focal_crop_y',
+				'focal_crop_w',
+				'focal_crop_h',
 			)
 		);
 
@@ -896,6 +904,45 @@ class Modula_CPT {
 						} else {
 							$new_image[ $attribute ] = 'middle';
 						}
+						break;
+					case 'focal_x':
+					case 'focal_y':
+						if ( '' === $image[ $attribute ] || null === $image[ $attribute ] ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$v = floatval( $image[ $attribute ] );
+						if ( ! is_finite( $v ) ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$new_image[ $attribute ] = min( 1, max( 0, $v ) );
+						break;
+					case 'focal_crop_x':
+					case 'focal_crop_y':
+						if ( '' === $image[ $attribute ] || null === $image[ $attribute ] ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$v = floatval( $image[ $attribute ] );
+						if ( ! is_finite( $v ) ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$new_image[ $attribute ] = min( 1, max( 0, $v ) );
+						break;
+					case 'focal_crop_w':
+					case 'focal_crop_h':
+						if ( '' === $image[ $attribute ] || null === $image[ $attribute ] ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$v = floatval( $image[ $attribute ] );
+						if ( ! is_finite( $v ) || $v <= 0 ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$new_image[ $attribute ] = min( 1, max( 1e-6, $v ) );
 						break;
 					default:
 						$new_image[ $attribute ] = apply_filters( 'modula_image_field_sanitization', sanitize_text_field( $image[ $attribute ] ), $image[ $attribute ], $attribute );
@@ -1268,11 +1315,11 @@ class Modula_CPT {
 	}
 
 	/**
-	 * Add the last visited settings tab to edit link
+	 * Append #!{category} to the gallery edit link (v2 settings editor deep link).
+	 * Uses stored legacy `last_visited_tab` only when still present in meta; otherwise defaults to gallery.
 	 *
-	 * @param $link
-	 * @param $id
-	 *
+	 * @param string $link Edit URL.
+	 * @param int    $id   Post ID.
 	 * @return string
 	 * @since 2.4.0
 	 */
@@ -1283,18 +1330,17 @@ class Modula_CPT {
 		}
 
 		$settings = get_post_meta( $id, 'modula-settings', true );
+		$stored = ( is_array( $settings ) && ! empty( $settings['last_visited_tab'] ) )
+			? $settings['last_visited_tab']
+			: '';
+		$category = $this->settings_editor_hash_category( $stored );
 
-		if ( isset( $settings['last_visited_tab'] ) && '' !== $settings['last_visited_tab'] ) {
-			$link = $link . '#!' . $settings['last_visited_tab'];
-		} else {
-			$link = $link . '#!modula-general';
-		}
-
-		return $link;
+		return $link . '#!' . $category;
 	}
 
 	/**
-	 * Save the tab
+	 * Legacy AJAX: classic settings UI used this to persist the open tab in post meta.
+	 * The v2 editor uses the URL hash only (#!category); do not write to modula-settings.
 	 */
 	public function modula_remember_tab_save() {
 
@@ -1310,11 +1356,68 @@ class Modula_CPT {
 			wp_send_json( array( 'status' => 'failed' ) );
 		}
 
-		$settings                     = wp_parse_args( get_post_meta( $id, 'modula-settings', true ), Modula_CPT_Fields_Helper::get_defaults() );
-		$settings['last_visited_tab'] = isset( $_POST['tab'] ) ? sanitize_text_field( wp_unslash( $_POST['tab'] ) ) : '';
+		wp_send_json( array( 'status' => 'ok' ) );
+	}
 
-		update_post_meta( $id, 'modula-settings', $settings );
-		die();
+	/**
+	 * Map legacy hash fragment / stored tab id to v2 settings editor category slug (URL #!slug).
+	 *
+	 * @param string $stored Legacy e.g. modula-lightboxes or already `gallery`.
+	 * @return string
+	 */
+	private function settings_editor_hash_category( $stored ) {
+		$stored = is_string( $stored ) ? trim( $stored ) : '';
+		$v2     = array(
+			'gallery',
+			'performance',
+			'appearance',
+			'hover',
+			'lightbox',
+			'playback',
+			'video',
+			'social',
+			'interaction',
+			'filters',
+			'pagination',
+			'privacy',
+			'imageGuardian',
+			'download',
+			'proofing',
+			'custom',
+		);
+		if ( $stored !== '' && in_array( $stored, $v2, true ) ) {
+			return $stored;
+		}
+		$map = array(
+			'modula-general'               => 'gallery',
+			'modula-lightboxes'            => 'lightbox',
+			'modula-filters'               => 'filters',
+			'modula-captions'              => 'appearance',
+			'modula-social'                => 'social',
+			'modula-image-loaded-effects'  => 'appearance',
+			'modula-image_licensing'       => 'privacy',
+			'modula-hover-effect'          => 'hover',
+			'modula-video'                 => 'video',
+			'modula-style'                 => 'appearance',
+			'modula-speedup'               => 'performance',
+			'modula-exif'                  => 'privacy',
+			'modula-download'              => 'download',
+			'modula-zoom'                  => 'interaction',
+			'modula-responsive'            => 'gallery',
+			'modula-misc'                  => 'imageGuardian',
+			'modula-slideshow'             => 'playback',
+			'modula-password_protect'      => 'imageGuardian',
+			'modula-watermark'             => 'imageGuardian',
+			'modula-customizations'        => 'custom',
+			'modula-comments'              => 'interaction',
+			'modula-pagination'            => 'pagination',
+			'modula-proofing'              => 'proofing',
+			'modula-instagram'             => 'interaction',
+		);
+		if ( isset( $map[ $stored ] ) ) {
+			return $map[ $stored ];
+		}
+		return 'gallery';
 	}
 
 	public function output_upsell_albums() {

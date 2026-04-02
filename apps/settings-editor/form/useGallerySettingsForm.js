@@ -4,7 +4,7 @@ import { usePatchGallerySettingsV2Mutation } from '../query/usePatchGallerySetti
 import { buildPatchPayload } from '../logic/buildPatchPayload';
 import { collectPatchValidationErrors } from '../logic/collectPatchValidationErrors';
 
-function cloneGrouped(data) {
+export function cloneGroupedSettings(data) {
 	return data ? JSON.parse(JSON.stringify(data)) : {};
 }
 
@@ -13,7 +13,7 @@ function cloneGrouped(data) {
  *
  * @param {Record<string, Record<string, unknown>>} grouped
  */
-function normalizeGroupedDefaults(grouped) {
+export function normalizeGroupedDefaults(grouped) {
 	if (!grouped.performance || typeof grouped.performance !== 'object') {
 		return;
 	}
@@ -38,9 +38,10 @@ function normalizeGroupedDefaults(grouped) {
  * @param {number}                                  galleryId      Post ID.
  */
 export function useGallerySettingsForm(groupedPayload, galleryId) {
-	const initial = cloneGrouped(groupedPayload);
+	const initial = cloneGroupedSettings(groupedPayload);
 	normalizeGroupedDefaults(initial);
 	const baselineRef = useRef(initial);
+	const lastServerSerializedRef = useRef('');
 	const patchMutation = usePatchGallerySettingsV2Mutation(galleryId);
 	const [clientError, setClientError] = useState('');
 	const [showAdvanced, setShowAdvanced] = useState(false);
@@ -63,12 +64,26 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 	});
 
 	useEffect(() => {
-		const next = cloneGrouped(groupedPayload);
+		const next = cloneGroupedSettings(groupedPayload);
 		normalizeGroupedDefaults(next);
+		const serialized = JSON.stringify(next);
+		if (serialized === lastServerSerializedRef.current) {
+			return;
+		}
+		lastServerSerializedRef.current = serialized;
 		baselineRef.current = next;
 		setClientError('');
 		form.reset(next);
 	}, [groupedPayload, form]);
 
-	return { form, patchMutation, clientError, showAdvanced, setShowAdvanced };
+	return {
+		form,
+		patchMutation,
+		clientError,
+		setClientError,
+		showAdvanced,
+		setShowAdvanced,
+		baselineRef,
+		lastServerSerializedRef,
+	};
 }

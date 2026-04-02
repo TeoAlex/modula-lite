@@ -1,13 +1,16 @@
+@use '../../shared-styles/spacing' as *;
+@use '../../shared-styles/radii' as *;
+
 .licenseHeader {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: $mod-space-12;
 }
 
 .licenseContent {
 	display: flex;
 	align-items: flex-start;
-	gap: 16px;
+	gap: $mod-space-16;
 	flex-wrap: wrap;
 }
 
@@ -15,14 +18,14 @@
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 16px;
+	gap: $mod-space-16;
 	flex: 1;
 	min-width: 0;
 
 	.licenseTextWrapper {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: $mod-space-4;
 		flex: 1;
 		min-width: 0;
 	}
@@ -52,14 +55,14 @@
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 16px;
+	gap: $mod-space-16;
 	flex: 1;
 	min-width: 0;
 
 	.licenseTextWrapper {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: $mod-space-4;
 		flex: 1;
 		min-width: 0;
 	}
@@ -87,7 +90,7 @@
 		line-height: 1.5;
 		color: var(--theme-link-initial-color);
 		text-decoration: none;
-		margin-top: 4px;
+		margin-top: $mod-space-4;
 		display: inline-block;
 
 		&:hover {
@@ -115,12 +118,12 @@
 	&:focus {
 		box-shadow: none;
 		outline: 1px solid transparent;
-		outline-offset: 2px;
+		outline-offset: $mod-space-2;
 	}
 }
 
 .licenseKeySection {
-	margin-top: 8px;
+	margin-top: $mod-space-8;
 	padding-top: var(--theme-content-spacing);
 	border-top: 1px solid var(--theme-border-color);
 	animation: slideDown 0.2s ease-out;
@@ -129,7 +132,7 @@
 @keyframes slideDown {
 	from {
 		opacity: 0;
-		transform: translateY(-5px);
+		transform: translateY(-#{$mod-space-5});
 	}
 
 	to {
@@ -140,7 +143,7 @@
 
 .inputGroup {
 	display: flex;
-	gap: 8px;
+	gap: $mod-space-8;
 	align-items: flex-start;
 	flex-wrap: wrap;
 }
@@ -150,25 +153,25 @@
 	min-width: 300px;
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: $mod-space-4;
 }
 
 .licenseInput {
 	width: 100%;
-	padding: 6px 10px;
+	padding: $mod-space-6 $mod-space-10;
 	font-size: 13px;
 	line-height: 1.5;
 	color: var(--theme-text-color);
 	background-color: #fff;
 	border: 1px solid var(--theme-border-color);
-	border-radius: 2px;
+	border-radius: $mod-radius-2;
 	box-shadow: 0 0 0 transparent;
 	transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out,
 		background-color 0.15s ease-in-out;
 
 	&:focus {
 		border-color: var(--theme-link-initial-color);
-		outline: 2px solid transparent;
+		outline: $mod-space-focus-ring solid transparent;
 	}
 
 	&:disabled {
@@ -204,7 +207,7 @@
 @keyframes fadeIn {
 	from {
 		opacity: 0;
-		transform: translateY(-2px);
+		transform: translateY(-#{$mod-space-2});
 	}
 
 	to {
@@ -215,12 +218,12 @@
 
 .buttonGroup {
 	display: flex;
-	gap: 8px;
+	gap: $mod-space-8;
 }
 
 .actionButton {
-	height: 30px;
+	height: $mod-space-30;
 	font-size: 13px;
-	padding: 0 12px;
+	padding: 0 $mod-space-12;
 	white-space: nowrap;
 }

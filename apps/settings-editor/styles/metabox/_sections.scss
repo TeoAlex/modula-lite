@@ -1,0 +1,59 @@
+@use '../variables' as *;
+
+.modula-settings-editor__category-desc {
+	margin: 0 0 $mod-space-14;
+	padding: 0;
+	color: #646970;
+	font-size: 13px;
+	line-height: 1.45;
+	max-width: 44em;
+}
+
+.modula-settings-editor__sections {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	max-width: 720px;
+}
+
+.modula-settings-editor__section {
+	margin: 0;
+	padding: $mod-space-14 0 $mod-space-16;
+	border-bottom: 1px solid #f0f0f1;
+
+	&:first-child {
+		padding-top: $mod-space-2;
+	}
+
+	&:last-child {
+		border-bottom: none;
+		padding-bottom: $mod-space-4;
+	}
+}
+
+.modula-settings-editor__section-head {
+	margin-bottom: $mod-space-10;
+}
+
+.modula-settings-editor__section-titles {
+	min-width: 0;
+}
+
+.modula-settings-editor__section-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: #1d2327;
+	letter-spacing: -0.01em;
+}
+
+.modula-settings-editor__section-body {
+	max-width: 640px;
+}
+
+.modula-settings-editor__fields {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-14;
+}

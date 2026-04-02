@@ -1,0 +1,8 @@
+// Full-screen CPT takeover — load order matches previous monolithic file.
+@use 'takeover/shell';
+@use 'takeover/topbar';
+@use 'takeover/workspace-sidebar';
+@use 'takeover/sidebar-settings-dark';
+@use 'takeover/sidebar-nav';
+@use 'takeover/preview';
+@use 'takeover/responsive';

@@ -4,18 +4,21 @@
 import { createRoot } from '@wordpress/element';
 import { QueryClientProvider } from '@tanstack/react-query';
 import apiFetch from '@wordpress/api-fetch';
+import { getModulaSettingsEditorConfig } from './config/modulaSettingsEditorConfig';
 import { queryClient } from './query/client';
 import SettingsEditorApp from './SettingsEditorApp';
 import './index.scss';
 
-if (window.modulaSettingsEditor?.nonce) {
+const localized = getModulaSettingsEditorConfig();
+if (localized.nonce) {
 	apiFetch.use(
-		apiFetch.createNonceMiddleware(window.modulaSettingsEditor.nonce)
+		apiFetch.createNonceMiddleware(/** @type {string} */ (localized.nonce))
 	);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-	const mountId = window.modulaSettingsEditor?.takeover
+	const cfg = getModulaSettingsEditorConfig();
+	const mountId = cfg.takeover
 		? 'modula-gallery-takeover-root'
 		: 'modula-settings-editor-root';
 	const el = document.getElementById(mountId);

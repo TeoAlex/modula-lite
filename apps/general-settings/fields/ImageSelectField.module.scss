@@ -1,13 +1,16 @@
+@use '../../shared-styles/spacing' as *;
+@use '../../shared-styles/radii' as *;
+
 .imageSelectField {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: $mod-space-12;
 }
 
 .imageContainer {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: $mod-space-12;
 }
 
 .imagePreview {
@@ -16,7 +19,7 @@
     max-width: 300px;
     aspect-ratio: 1;
     border: 1px solid #dcdcde;
-    border-radius: 4px;
+    border-radius: $mod-radius-4;
     overflow: hidden;
     background: #f6f7f7;
     display: flex;
@@ -34,12 +37,12 @@
 .uploadPlaceholder {
     display: flex;
     align-items: center;
-    min-height: 40px;
+    min-height: $mod-space-40;
 }
 
 .imageActions {
     display: flex;
-    gap: 8px;
+    gap: $mod-space-8;
     align-items: center;
     flex-wrap: wrap;
 }

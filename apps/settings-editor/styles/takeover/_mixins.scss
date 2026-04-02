@@ -1,0 +1,71 @@
+@use '../variables' as *;
+
+// Toggle track + thumb (top bar + sidebar field rows): bordered dark track, WP blue when on.
+@mixin modula-takeover-toggle-appearance {
+	.components-form-toggle {
+		flex-shrink: 0;
+		margin-right: 0;
+	}
+
+	.components-form-toggle__track {
+		border: 1px solid rgba(255, 255, 255, 0.38);
+		background: rgba(0, 0, 0, 0.45);
+		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+	}
+
+	.components-form-toggle.is-checked .components-form-toggle__track {
+		background: var(--modula-takeover-accent, #2271b1);
+		border-color: var(--modula-takeover-accent-strong, #135e96);
+		box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+	}
+
+	.components-form-toggle__thumb {
+		background: #f0f0f1;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+	}
+
+	.components-form-toggle.is-checked .components-form-toggle__thumb {
+		background: #fff;
+	}
+}
+
+// RangeControl: Rail has no BEM class (gray.300 in @wordpress/components). Match toggle “off” lane + “on” blue.
+@mixin modula-takeover-range-control-appearance {
+	// Rail — first span after the native range input
+	.components-range-control__wrapper > input[type='range'] + span {
+		background-color: rgba(0, 0, 0, 0.45) !important;
+		box-shadow:
+			inset 0 0 0 1px rgba(255, 255, 255, 0.38),
+			inset 0 1px 2px rgba(0, 0, 0, 0.45);
+	}
+
+	.components-range-control__wrapper > input[type='range']:disabled + span {
+		background-color: rgba(0, 0, 0, 0.28) !important;
+		box-shadow:
+			inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+			inset 0 1px 2px rgba(0, 0, 0, 0.35);
+		opacity: 0.85;
+	}
+
+	// Filled segment — same accent as checked toggle track (user admin color scheme).
+	.components-range-control__track {
+		background-color: var(--modula-takeover-accent, #2271b1) !important;
+		box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+	}
+
+	.components-range-control__wrapper > input[type='range']:disabled ~ .components-range-control__track {
+		background-color: #646970 !important;
+		box-shadow: none;
+	}
+
+	// Thumb knob — match toggle thumb
+	.components-range-control__thumb-wrapper > span {
+		background-color: #f0f0f1 !important;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+	}
+
+	.components-range-control__wrapper > input[type='range']:disabled ~ .components-range-control__thumb-wrapper > span {
+		background-color: #8c8f94 !important;
+		box-shadow: none;
+	}
+}

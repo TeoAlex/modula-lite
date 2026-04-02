@@ -23,15 +23,44 @@ class Shortcode {
 	private $social_desktop_collapsed;
 	/**
 	 * Constructor.
+	 *
+	 * @param bool $register_shortcode When false, only builds payloads (e.g. REST bootstrap) without registering [modula].
 	 */
-	public function __construct() {
+	public function __construct( $register_shortcode = true ) {
 		$this->item_processor = new \Modula_Item_Data_Processor();
+
+		if ( ! $register_shortcode ) {
+			return;
+		}
 
 		add_shortcode( 'modula', array( $this, 'render' ) );
 		add_shortcode( 'Modula', array( $this, 'render' ) );
 
 		add_action( 'modula_shortcode_after_items', 'modula_show_schemaorg', 90 );
 		add_action( 'modula_shortcode_after_items', 'modula_edit_gallery', 100 );
+	}
+
+	/**
+	 * Build the same JSON payload as the shortcode prints in the page (settings + items + metadata).
+	 * Used by REST bootstrap so admin / JS can hydrate without inline JSON.
+	 *
+	 * @param int    $gallery_id Gallery post ID.
+	 * @param string $align      Shortcode align attribute (optional).
+	 * @param string $context    `public` (default) or `settings_editor` — editor preview: full item list, no filter/pagination UI data.
+	 * @return array|null Gallery data array or null if settings are missing.
+	 */
+	public function get_bootstrap_payload( $gallery_id, $align = '', $context = 'public' ) {
+		$settings = $this->get_gallery_settings( $gallery_id, $align );
+		if ( empty( $settings ) ) {
+			return null;
+		}
+
+		$images = $this->get_gallery_images( $gallery_id, $settings['flat'], $context );
+		if ( ! is_array( $images ) ) {
+			$images = array();
+		}
+
+		return $this->build_gallery_data( $gallery_id, $settings, $images, $context );
 	}
 
 	/**
@@ -70,9 +99,21 @@ class Shortcode {
 
 		$this->enqueue_assets( $settings['flat'] );
 
-		$gallery_data = $this->build_gallery_data( $gallery_id, $settings, $images );
+		$gallery_data    = $this->build_gallery_data( $gallery_id, $settings, $images, 'public' );
+		$images_for_html = $images;
+		$flat              = $settings['flat'];
+		if (
+			! empty( $gallery_data['metadata']['catalogPaged'] )
+			&& \Modula\V2\Modern_Gallery::is_pagination_mode_enabled( $flat )
+		) {
+			$per = isset( $gallery_data['pagination']['perPage'] ) ? (int) $gallery_data['pagination']['perPage'] : 12;
+			if ( $per < 1 ) {
+				$per = 12;
+			}
+			$images_for_html = array_slice( $images, 0, $per );
+		}
 
-		return $this->render_output( $gallery_id, $settings, $gallery_data, $images );
+		return $this->render_output( $gallery_id, $settings, $gallery_data, $images_for_html );
 	}
 
 	private function parse_attributes( $atts ) {
@@ -207,11 +248,12 @@ class Shortcode {
 	/**
 	 * Get gallery images from v2 JSON (modula_images_v2), with legacy fallback.
 	 *
-	 * @param int   $gallery_id Gallery ID.
-	 * @param array $settings   Gallery settings.
+	 * @param int    $gallery_id Gallery ID.
+	 * @param array  $settings   Gallery settings.
+	 * @param string $context    `public` (default) or `settings_editor` — editor preview keeps modula-images order (no shuffle).
 	 * @return array Gallery images.
 	 */
-	private function get_gallery_images( $gallery_id, $settings ) {
+	public function get_gallery_images( $gallery_id, $settings, $context = 'public' ) {
 		$images = \Modula\V2\Meta_Sync::get_images_v2( $gallery_id );
 
 		if ( empty( $images ) || ! is_array( $images ) ) {
@@ -232,7 +274,8 @@ class Shortcode {
 		);
 
 		$shuffle_on = ! empty( $settings['shuffle'] ) && ( true === $settings['shuffle'] || '1' === $settings['shuffle'] || 1 === $settings['shuffle'] );
-		if ( $shuffle_on && in_array( $type, $shuffle_permitted, true ) ) {
+		$editor_preview = is_string( $context ) && 'settings_editor' === $context;
+		if ( $shuffle_on && in_array( $type, $shuffle_permitted, true ) && ! $editor_preview ) {
 			$images = $this->deterministic_shuffle( $images, $gallery_id );
 		}
 
@@ -266,9 +309,10 @@ class Shortcode {
 			}
 
 			if ( isset( $post_data[ $image_id ] ) ) {
-				$post                 = $post_data[ $image_id ];
-				$image['title']       = $post->post_title;
-				$image['description'] = $post->post_excerpt;
+				$post           = $post_data[ $image_id ];
+				$image['title'] = $post->post_title;
+				// Match attachment “Description” (post_content) and REST patch / rest_build_single_image_row(); caption stays excerpt.
+				$image['description'] = $post->post_content;
 				$image['caption']     = $post->post_excerpt;
 			}
 		}
@@ -356,48 +400,221 @@ class Shortcode {
 		}
 	}
 
-	private function build_gallery_data( $gallery_id, $settings, $images ) {
-		$flat    = $settings['flat'];
-		$grouped = $settings['grouped'];
-		$type    = $settings['type'];
-		$inView  = $this->get_inview_setting( $type, $flat );
+	private function build_gallery_data( $gallery_id, $settings, $images, $context = 'public' ) {
+		$context        = is_string( $context ) ? $context : 'public';
+		$editor_preview = ( 'settings_editor' === $context );
 
-		$items = array();
-		foreach ( $images as $image ) {
-			if ( ! $this->is_valid_image( $image ) ) {
-				continue;
+		$flat         = $settings['flat'];
+		$grouped      = $settings['grouped'];
+		$type         = $settings['type'];
+		$total_images = is_array( $images ) ? count( $images ) : 0;
+
+		$server_catalog = \Modula\V2\Modern_Gallery::gallery_needs_server_item_catalog(
+			absint( $gallery_id ),
+			$total_images,
+			$flat
+		);
+
+		$effective_catalog = $server_catalog && ! $editor_preview;
+
+		$pagination_cfg = $this->build_pagination_config( $grouped, $flat, $total_images, $effective_catalog );
+		$filtering_cfg  = $this->build_filtering_config( $grouped, $effective_catalog );
+
+		$images_for_items = $images;
+		$pagination_mode_on = \Modula\V2\Modern_Gallery::is_pagination_mode_enabled( $flat );
+		if ( $effective_catalog && $pagination_mode_on && is_array( $images ) ) {
+			$per = (int) ( $pagination_cfg['perPage'] ?? 12 );
+			if ( $per < 1 ) {
+				$per = 12;
 			}
-			$image          = apply_filters( 'modula_shortcode_image_data', $image, $flat );
-			$item_data      = $this->item_processor->process( $image, $flat, $gallery_id, $images );
-			$item_data      = apply_filters( 'modula_shortcode_item_data', $item_data, $image, $flat, $images );
-			$converted_item = \Modula_Frontend_Adapter::convert_item_from_item_data( $item_data, $image, $flat, $images );
-			if ( $converted_item ) {
-				$items[] = $converted_item;
-			}
+			$images_for_items = array_slice( $images, 0, $per );
 		}
+
+		$items = $this->build_converted_items_list( $gallery_id, $flat, $images_for_items, $images );
 
 		$gallery_data = array(
 			'settings'   => $grouped,
 			'items'      => $items,
 			'metadata'   => array(
-				'galleryId' => $gallery_id,
+				'galleryId'        => $gallery_id,
+				'outputSchema'     => \Modula\V2\Modern_Gallery::OUTPUT_SCHEMA_VERSION,
+				'catalogPaged'     => $effective_catalog,
 			),
-			'pagination' => array(
-				'enabled'     => false,
-				'mode'        => 'page',
-				'type'        => 'client',
-				'perPage'     => 12,
-				'currentPage' => 1,
-			),
-			'filtering'  => array(
-				'enabled'          => false,
-				'type'             => 'client',
-				'activeFilters'    => array(),
-				'availableFilters' => array(),
-			),
+			'pagination' => $pagination_cfg,
+			'filtering'  => $filtering_cfg,
 		);
 
-		return apply_filters( 'modula_modern_shortcode_data', $gallery_data, $flat, $gallery_id );
+		if ( $effective_catalog ) {
+			$gallery_data['catalogApi'] = array(
+				'itemsUrl' => rest_url( 'modula/v2/gallery/' . absint( $gallery_id ) . '/items' ),
+			);
+		}
+
+		$gallery_data = apply_filters( 'modula_modern_shortcode_data', $gallery_data, $flat, $gallery_id );
+
+		if ( $editor_preview ) {
+			/*
+			 * Bootstrap order may differ from modula-images (e.g. deterministic shuffle). REST
+			 * replace/remove/patch use raw modula-images indices — expose canonical row index per item.
+			 */
+			if ( isset( $gallery_data['items'] ) && is_array( $gallery_data['items'] ) ) {
+				$canonical_rows = get_post_meta( $gallery_id, 'modula-images', true );
+				if ( is_array( $canonical_rows ) && count( $canonical_rows ) > 0 ) {
+					$row_index_by_id = array();
+					foreach ( $canonical_rows as $idx => $row ) {
+						if ( ! is_array( $row ) || ! isset( $row['id'] ) ) {
+							continue;
+						}
+						$row_index_by_id[ (string) $row['id'] ] = (int) $idx;
+					}
+					foreach ( $gallery_data['items'] as &$item ) {
+						if ( ! is_array( $item ) ) {
+							continue;
+						}
+						$id = isset( $item['id'] ) ? (string) $item['id'] : '';
+						if ( $id !== '' && isset( $row_index_by_id[ $id ] ) ) {
+							$item['modulaRowIndex'] = $row_index_by_id[ $id ];
+						}
+					}
+					unset( $item );
+				}
+			}
+
+			$item_count = isset( $gallery_data['items'] ) && is_array( $gallery_data['items'] )
+				? count( $gallery_data['items'] )
+				: 0;
+
+			$gallery_data['metadata']['catalogPaged']    = false;
+			$gallery_data['metadata']['displayContext']   = 'settings-editor-preview';
+			$gallery_data['pagination']['enabled']       = false;
+			$gallery_data['pagination']['type']          = 'client';
+			$gallery_data['pagination']['mode']          = 'page';
+			$gallery_data['pagination']['currentPage']   = 1;
+			$gallery_data['pagination']['totalPages']     = 1;
+			$gallery_data['pagination']['totalItems']     = $item_count;
+			$gallery_data['filtering']['enabled']        = false;
+			$gallery_data['filtering']['type']           = 'client';
+			$gallery_data['filtering']['activeFilters']  = array();
+
+			unset( $gallery_data['catalogApi'] );
+		}
+
+		return $gallery_data;
+	}
+
+	/**
+	 * Build bootstrap item objects for a slice of raw rows (server catalog REST).
+	 *
+	 * @param int                                $gallery_id   Gallery post ID.
+	 * @param array                              $flat         Flat settings.
+	 * @param array<int, array<string, mixed>>   $rows_slice   Rows for this page.
+	 * @param array<int, array<string, mixed>>   $full_context Full row list (for processor context).
+	 * @return array<int, mixed>
+	 */
+	public function build_bootstrap_items_batch( $gallery_id, array $flat, array $rows_slice, array $full_context ) {
+		return $this->build_converted_items_list( $gallery_id, $flat, $rows_slice, $full_context );
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>> $rows_to_convert Rows to turn into frontend items.
+	 * @param array<int, array<string, mixed>> $full_images      Full gallery rows for filters/hooks context.
+	 * @return array<int, mixed>
+	 */
+	private function build_converted_items_list( $gallery_id, array $flat, array $rows_to_convert, array $full_images ) {
+		$items = array();
+		foreach ( $rows_to_convert as $image ) {
+			if ( ! $this->is_valid_image( $image ) ) {
+				continue;
+			}
+			$image          = apply_filters( 'modula_shortcode_image_data', $image, $flat );
+			$item_data      = $this->item_processor->process( $image, $flat, $gallery_id, $full_images );
+			$item_data      = apply_filters( 'modula_shortcode_item_data', $item_data, $image, $flat, $full_images );
+			$converted_item = \Modula_Frontend_Adapter::convert_item_from_item_data( $item_data, $image, $flat, $full_images );
+			if ( $converted_item ) {
+				$items[] = $converted_item;
+			}
+		}
+		return $items;
+	}
+
+	/**
+	 * Pagination block for JSON bootstrap (client vs server).
+	 *
+	 * @param array<string, mixed> $grouped         Grouped v2 settings.
+	 * @param array<string, mixed> $flat              Flat settings.
+	 * @param int                  $total_images      Count after load (before Pro slice skip).
+	 * @param bool                 $server_catalog    Server-side pages active.
+	 * @return array<string, mixed>
+	 */
+	private function build_pagination_config( array $grouped, array $flat, $total_images, $server_catalog ) {
+		$pg = isset( $grouped['pagination'] ) && is_array( $grouped['pagination'] ) ? $grouped['pagination'] : array();
+
+		$per_page = \Modula\V2\Modern_Gallery::resolve_per_page_from_flat( $flat );
+		if ( $per_page <= 0 ) {
+			$per_page = 12;
+		}
+
+		$enabled = \Modula\V2\Modern_Gallery::is_pagination_mode_enabled( $flat );
+
+		$mode = 'page';
+		if ( ! empty( $pg['enableInfiniteScroll'] ) && ( true === $pg['enableInfiniteScroll'] || 1 === $pg['enableInfiniteScroll'] || '1' === $pg['enableInfiniteScroll'] ) ) {
+			$mode = 'infinite-scroll';
+		}
+
+		$type = ( $server_catalog && $enabled ) ? 'server' : 'client';
+
+		$total_pages = ( $enabled && $per_page > 0 ) ? (int) ceil( $total_images / $per_page ) : 1;
+		if ( $total_pages < 1 ) {
+			$total_pages = 1;
+		}
+
+		return array(
+			'enabled'     => $enabled,
+			'mode'        => $mode,
+			'type'        => $type,
+			'perPage'     => $per_page,
+			'currentPage' => 1,
+			'totalItems'  => $total_images,
+			'totalPages'  => $total_pages,
+		);
+	}
+
+	/**
+	 * Filtering config; server mode when catalog is paged on server and filters exist.
+	 *
+	 * @param array<string, mixed> $grouped          Grouped settings.
+	 * @param bool                 $server_catalog   Whether bootstrap uses server pages.
+	 * @return array<string, mixed>
+	 */
+	private function build_filtering_config( array $grouped, $server_catalog ) {
+		$fg    = isset( $grouped['filters'] ) && is_array( $grouped['filters'] ) ? $grouped['filters'] : array();
+		$names = isset( $fg['filters'] ) && is_array( $fg['filters'] ) ? $fg['filters'] : array();
+
+		$available = array();
+		foreach ( $names as $name ) {
+			if ( ! is_string( $name ) ) {
+				continue;
+			}
+			$name = trim( $name );
+			if ( '' === $name ) {
+				continue;
+			}
+			$available[] = array(
+				'key'   => 'category',
+				'label' => $name,
+				'value' => $name,
+			);
+		}
+
+		$enabled = count( $available ) > 0;
+		$type    = ( $enabled && $server_catalog ) ? 'server' : 'client';
+
+		return array(
+			'enabled'            => $enabled,
+			'type'               => $type,
+			'activeFilters'      => array(),
+			'availableFilters' => $available,
+		);
 	}
 
 	private function get_inview_setting( $type, $settings ) {
@@ -445,6 +662,10 @@ class Shortcode {
 
 			$item_data = $this->item_processor->process( $image, $settings, $gallery_id, $images );
 			$item_data = apply_filters( 'modula_shortcode_item_data', $item_data, $image, $settings, $images );
+
+			if ( ! is_array( $item_data ) || empty( $item_data ) ) {
+				continue;
+			}
 
 			$data = (object) $item_data;
 
@@ -494,6 +715,28 @@ class Shortcode {
 	}
 
 	private function render_item_html( $data ) {
+		if ( ! is_object( $data ) ) {
+			$data = (object) (array) $data;
+		}
+		// Third-party filters may return partial item_data (e.g. after failed image URL init + video tweaks).
+		if ( ! isset( $data->item_classes ) || ! is_array( $data->item_classes ) ) {
+			$data->item_classes = array( 'modula-item' );
+		}
+		if ( ! isset( $data->item_attributes ) || ! is_array( $data->item_attributes ) ) {
+			$data->item_attributes = array();
+		}
+		if ( ! isset( $data->link_classes ) || ! is_array( $data->link_classes ) ) {
+			if ( isset( $data->link_attributes ) && is_array( $data->link_attributes ) && isset( $data->link_attributes['class'] ) ) {
+				$lc = $data->link_attributes['class'];
+				$data->link_classes = is_array( $lc ) ? $lc : array( $lc );
+			} else {
+				$data->link_classes = array( 'tile-inner', 'modula-item-link' );
+			}
+		}
+		if ( ! isset( $data->link_attributes ) || ! is_array( $data->link_attributes ) ) {
+			$data->link_attributes = array();
+		}
+
 		ob_start();
 		$data->socialDesktopCollapsed = $this->social_desktop_collapsed;
 		$data->hide_socials = true;

@@ -4,7 +4,7 @@ Scop: structură țintă pentru setările galeriei, grupată și tipată. **Meta
 
 ## Fișiere
 
-- **`modula-settings-schema-v2.json`** – schema țintă: grupuri, chei, tipuri și valori implicite. Conține și câteva exemple de mapare flat → grouped.
+- **`includes/v2/settings/data/settings-v2-document.php`** (sursă) / **`apps/settings-editor/generated/modula-settings-schema-v2.json`** (export) — schema țintă: grupuri, chei, tipuri și valori implicite. Conține și câteva exemple de mapare flat → grouped.
 
 ## Grupuri (settings)
 
@@ -48,7 +48,7 @@ Scop: structură țintă pentru setările galeriei, grupată și tipată. **Meta
 
 ## Items (modula-images)
 
-Fiecare element din `modula-images` are: `id` (number), `halign`, `valign`, `link`, `target`, `width`, `height`, `togglelightbox`, `hide_title`, `filters`, câmpuri video_*, exif_*, `image_licensing`. Schema tipată pentru items este în `docs/modula-settings-schema-v2.json` → `items`.
+Fiecare element din `modula-images` are: `id` (number), `halign`, `valign`, `link`, `target`, `width`, `height`, `togglelightbox`, `hide_title`, `filters`, câmpuri video_*, exif_*, `image_licensing`. Schema tipată pentru items este în documentul v2 (PHP / JSON generat) → `items`.
 
 ## Adaptor (flat ↔ grouped)
 

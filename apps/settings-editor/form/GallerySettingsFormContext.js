@@ -3,7 +3,24 @@ import { createContext, useContext } from '@wordpress/element';
 const GallerySettingsFormContext = createContext(null);
 
 /**
- * @param {{ form: object, patchMutation: object, clientError: string }} props
+ * Mirrors the return value of `useGallerySettingsForm` (same folder).
+ *
+ * @typedef {object} GallerySettingsFormBundle
+ * @property {object} form TanStack `useForm` API (grouped v2 values).
+ * @property {object} patchMutation `useMutation` from `usePatchGallerySettingsV2Mutation`.
+ * @property {string} clientError
+ * @property {(v: string) => void} setClientError
+ * @property {boolean} showAdvanced
+ * @property {(v: boolean) => void} setShowAdvanced
+ * @property {import('react').MutableRefObject<Record<string, Record<string, unknown>>>} baselineRef
+ * @property {import('react').MutableRefObject<string>} lastServerSerializedRef
+ */
+
+/**
+ * @param {{
+ *   value: GallerySettingsFormBundle,
+ *   children?: import('react').ReactNode,
+ * }} props
  */
 export function GallerySettingsFormProvider({ value, children }) {
 	return (
@@ -13,6 +30,9 @@ export function GallerySettingsFormProvider({ value, children }) {
 	);
 }
 
+/**
+ * @return {GallerySettingsFormBundle}
+ */
 export function useGallerySettingsFormBundle() {
 	const bundle = useContext(GallerySettingsFormContext);
 	if (!bundle) {

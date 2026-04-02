@@ -2,43 +2,21 @@
  * Single schema field bound to TanStack Form via dotted name (group.key).
  */
 
-import { __, sprintf } from '@wordpress/i18n';
-import { Tooltip } from '@wordpress/components';
-import { Icon, info } from '@wordpress/icons';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
 import { validateFieldValue } from '../logic/validateFieldValue';
 import { humanizeKey } from '../logic/humanizeKey';
+import { useGalleryTypeChangeConfirm } from '../hooks/useGalleryTypeChangeConfirm';
+import { useModulaSettingsEditorConfig } from '../hooks/useModulaSettingsEditorConfig';
 import FieldControl from './field/FieldControl';
+import EditorUpsellBlurb from './EditorUpsellBlurb';
 import SpeedupHelpBlurb from './SpeedupHelpBlurb';
-
-/**
- * Internal path (e.g. layout.gutter) in a tooltip on an info icon — keeps labels compact.
- *
- * @param {Object} props
- * @param {string} props.path
- */
-function FieldPathInfoTip({ path }) {
-	if (!path || typeof path !== 'string') {
-		return null;
-	}
-	const tipLabel = sprintf(
-		/* translators: %s: dotted settings path */
-		__('Field path: %s', 'modula-best-grid-gallery'),
-		path
-	);
-	return (
-		<Tooltip text={path} delay={0} hideOnClick={false}>
-			<button
-				type="button"
-				className="modula-settings-editor__field-path-tip"
-				aria-label={tipLabel}
-				title={path}
-			>
-				<Icon icon={info} size={16} />
-			</button>
-		</Tooltip>
-	);
-}
+import GalleryTypeChangeConfirmModal from './GalleryTypeChangeConfirmModal';
+import FieldHelpInfoTip from './FieldHelpInfoTip';
+import SchemaFieldRowToggleGrid from './SchemaFieldRowToggleGrid';
+import {
+	getLightboxUpsellExtensionSlugs,
+	resolveExtensionUpsellBarrier,
+} from '../logic/proGateLock';
 
 /**
  * @param {Object}             props
@@ -56,6 +34,15 @@ export default function SchemaFieldRow({
 	hierarchicalIndent = false,
 }) {
 	const { form } = useGallerySettingsFormBundle();
+	const {
+		makeOnChange,
+		galleryTypeConfirmOpen,
+		galleryTypeConfirmBusy,
+		handleGalleryTypeConfirmCancel,
+		handleGalleryTypeConfirm,
+		isGalleryTypeField,
+	} = useGalleryTypeChangeConfirm(field.groupedPath);
+
 	const fieldName = `${groupKey}.${field.groupedKey}`;
 	const label =
 		typeof field.editorLabel === 'string' && field.editorLabel !== ''
@@ -64,6 +51,30 @@ export default function SchemaFieldRow({
 
 	const indentLegacy = hierarchicalIndent;
 	const compactStack = Boolean(field.editorUi?.compactStack);
+	const editor = useModulaSettingsEditorConfig();
+	const isPro = Boolean(editor.isPro);
+	const schemaObj =
+		field.schema && typeof field.schema === 'object' ? field.schema : null;
+	const lightboxUpsellCfg =
+		schemaObj && typeof schemaObj.editorLightboxLiteUpsell === 'object'
+			? schemaObj.editorLightboxLiteUpsell
+			: null;
+	const extensionUpsellSlugs = lightboxUpsellCfg
+		? getLightboxUpsellExtensionSlugs(lightboxUpsellCfg)
+		: [];
+	const extensionUpsellBarrier = resolveExtensionUpsellBarrier(
+		extensionUpsellSlugs,
+		editor
+	);
+	const disabledByLiteSchema =
+		!isPro && schemaObj && schemaObj.editorDisabledInLite === true;
+	const omitControlInLite =
+		schemaObj &&
+		schemaObj.editorOmitControlInLite === true &&
+		(!isPro || (isPro && extensionUpsellBarrier.blocked));
+	/** Whole-group Lite read-only — dims the row (`--locked`). Not used for per-field `editorDisabledInLite`. */
+	const rowLocked = disabled;
+	const controlDisabled = disabled || disabledByLiteSchema;
 
 	if (field.control?.kind === 'heading') {
 		const compactHeading = Boolean(field.editorUi?.compactHeading);
@@ -73,7 +84,7 @@ export default function SchemaFieldRow({
 					compactHeading
 						? ' modula-settings-editor__field-row--compact-heading'
 						: ''
-				}${disabled ? ' modula-settings-editor__field-row--locked' : ''}`}
+				}${rowLocked ? ' modula-settings-editor__field-row--locked' : ''}`}
 			>
 				<form.Field name={fieldName}>
 					{() => (
@@ -81,7 +92,10 @@ export default function SchemaFieldRow({
 							<span className="modula-settings-editor__section-heading-label">
 								{label}
 							</span>
-							<FieldPathInfoTip path={field.groupedPath} />
+							<FieldHelpInfoTip
+								field={field}
+								path={field.groupedPath}
+							/>
 						</div>
 					)}
 				</form.Field>
@@ -97,26 +111,64 @@ export default function SchemaFieldRow({
 		);
 	}
 
+	if (omitControlInLite && variant === 'default') {
+		return (
+			<div
+				className={`modula-settings-editor__field-row modula-settings-editor__field-row--full-width${
+					rowLocked
+						? ' modula-settings-editor__field-row--locked'
+						: ''
+				}`}
+			>
+				<div className="modula-settings-editor__field-control-col modula-settings-editor__field-control-col--span-all">
+					<form.Field name={fieldName}>
+						{() => <EditorUpsellBlurb field={field} />}
+					</form.Field>
+				</div>
+			</div>
+		);
+	}
+
+	if (omitControlInLite && variant === 'inline') {
+		return (
+			<div
+				className={`modula-settings-editor__inline-field${
+					indentLegacy
+						? ' modula-settings-editor__inline-field--hierarchy'
+						: ''
+				}`}
+			>
+				<div className="modula-settings-editor__inline-field-control">
+					<form.Field name={fieldName}>
+						{() => <EditorUpsellBlurb field={field} />}
+					</form.Field>
+				</div>
+			</div>
+		);
+	}
+
+	const isToggleRow = field.control?.kind === 'toggle';
+
+	const fieldValidators = {
+		onChange: ({ value: v }) => {
+			const r = validateFieldValue(field, v);
+			return r.valid ? undefined : r.message;
+		},
+	};
+
 	const controlBlock = (
-		<form.Field
-			name={fieldName}
-			validators={{
-				onChange: ({ value: v }) => {
-					const r = validateFieldValue(field, v);
-					return r.valid ? undefined : r.message;
-				},
-			}}
-		>
+		<form.Field name={fieldName} validators={fieldValidators}>
 			{(fieldApi) => (
 				<>
 					<div id={`modula-field-${field.groupedPath}`}>
 						<FieldControl
 							field={field}
 							value={fieldApi.state.value}
-							onChange={(v) => fieldApi.handleChange(v)}
-							disabled={disabled}
+							onChange={makeOnChange(fieldApi)}
+							disabled={controlDisabled}
 						/>
 					</div>
+					<EditorUpsellBlurb field={field} />
 					{fieldApi.state.meta.isTouched &&
 						fieldApi.state.meta.errors?.length > 0 && (
 							<p
@@ -131,73 +183,115 @@ export default function SchemaFieldRow({
 		</form.Field>
 	);
 
+	const galleryTypeConfirmModal = isGalleryTypeField ? (
+		<GalleryTypeChangeConfirmModal
+			isOpen={galleryTypeConfirmOpen}
+			isBusy={galleryTypeConfirmBusy}
+			onCancel={handleGalleryTypeConfirmCancel}
+			onConfirm={handleGalleryTypeConfirm}
+		/>
+	) : null;
+
 	if (field.editorHideRowLabel && variant === 'default') {
 		return (
-			<div
-				className={`modula-settings-editor__field-row modula-settings-editor__field-row--full-width${
-					disabled ? ' modula-settings-editor__field-row--locked' : ''
-				}`}
-			>
-				<div className="modula-settings-editor__field-control-col modula-settings-editor__field-control-col--span-all">
-					{controlBlock}
+			<>
+				<div
+					className={`modula-settings-editor__field-row modula-settings-editor__field-row--full-width${
+						rowLocked
+							? ' modula-settings-editor__field-row--locked'
+							: ''
+					}`}
+				>
+					<div className="modula-settings-editor__field-control-col modula-settings-editor__field-control-col--span-all">
+						{controlBlock}
+					</div>
 				</div>
-			</div>
+				{galleryTypeConfirmModal}
+			</>
 		);
 	}
 
 	if (variant === 'inline') {
 		return (
-			<div
-				className={`modula-settings-editor__inline-field${
-					indentLegacy
-						? ' modula-settings-editor__inline-field--hierarchy'
-						: ''
-				}`}
-			>
-				<div className="modula-settings-editor__inline-field-label-line">
-					<span className="modula-settings-editor__field-label-with-tip">
-						<label
-							className="modula-settings-editor__inline-field-label"
-							htmlFor={`modula-field-${field.groupedPath}`}
-						>
-							{label}
-						</label>
-						<FieldPathInfoTip path={field.groupedPath} />
-					</span>
+			<>
+				<div
+					className={`modula-settings-editor__inline-field${
+						indentLegacy
+							? ' modula-settings-editor__inline-field--hierarchy'
+							: ''
+					}`}
+				>
+					<div className="modula-settings-editor__inline-field-label-line">
+						<span className="modula-settings-editor__field-label-with-tip">
+							<label
+								className="modula-settings-editor__inline-field-label"
+								htmlFor={`modula-field-${field.groupedPath}`}
+							>
+								{label}
+							</label>
+							<FieldHelpInfoTip
+								field={field}
+								path={field.groupedPath}
+							/>
+						</span>
+					</div>
+					<div className="modula-settings-editor__inline-field-control">
+						{controlBlock}
+					</div>
 				</div>
-				<div className="modula-settings-editor__inline-field-control">
-					{controlBlock}
-				</div>
-			</div>
+				{galleryTypeConfirmModal}
+			</>
 		);
 	}
 
-	const isToggleRow = field.control?.kind === 'toggle';
-
 	return (
-		<div
-			className={`modula-settings-editor__field-row${
-				disabled ? ' modula-settings-editor__field-row--locked' : ''
-			}${indentLegacy ? ' modula-settings-editor__field-row--hierarchy' : ''}${
-				compactStack ? ' modula-settings-editor__field-row--compact-stack' : ''
-			}${isToggleRow ? ' modula-settings-editor__field-row--toggle' : ''}`}
-		>
-			<div className="modula-settings-editor__field-label-col">
-				<div className="modula-settings-editor__field-label-line">
-					<span className="modula-settings-editor__field-label-with-tip">
-						<label
-							className="modula-settings-editor__field-label"
-							htmlFor={`modula-field-${field.groupedPath}`}
-						>
-							{label}
-						</label>
-						<FieldPathInfoTip path={field.groupedPath} />
-					</span>
+		<>
+			<div
+				className={`modula-settings-editor__field-row${
+					rowLocked
+						? ' modula-settings-editor__field-row--locked'
+						: ''
+				}${indentLegacy ? ' modula-settings-editor__field-row--hierarchy' : ''}${
+					compactStack
+						? ' modula-settings-editor__field-row--compact-stack'
+						: ''
+				}${isToggleRow ? ' modula-settings-editor__field-row--toggle' : ''}`}
+			>
+				<div className="modula-settings-editor__field-label-col">
+					<div className="modula-settings-editor__field-label-line">
+						<span className="modula-settings-editor__field-label-with-tip">
+							<label
+								className="modula-settings-editor__field-label"
+								htmlFor={`modula-field-${field.groupedPath}`}
+							>
+								{label}
+							</label>
+							<FieldHelpInfoTip
+								field={field}
+								path={field.groupedPath}
+							/>
+						</span>
+					</div>
 				</div>
+				{isToggleRow ? (
+					<SchemaFieldRowToggleGrid
+						form={form}
+						fieldName={fieldName}
+						field={field}
+						fieldValidators={fieldValidators}
+						controlDisabled={controlDisabled}
+						makeOnChange={makeOnChange}
+						schemaObj={schemaObj}
+						isPro={isPro}
+						extensionUpsellBarrier={extensionUpsellBarrier}
+					/>
+				) : (
+					<div className="modula-settings-editor__field-control-col">
+						{controlBlock}
+					</div>
+				)}
 			</div>
-			<div className="modula-settings-editor__field-control-col">
-				{controlBlock}
-			</div>
-		</div>
+			{galleryTypeConfirmModal}
+		</>
 	);
 }

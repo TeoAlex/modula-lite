@@ -4,19 +4,21 @@
 import { __ } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
+import { useModulaSettingsEditorConfig } from '../hooks/useModulaSettingsEditorConfig';
 import SettingsGroupCard from './SettingsGroupCard';
 
 export default function CategoryPanelContent({ categoryName }) {
+	const config = useModulaSettingsEditorConfig();
 	const category = SETTINGS_EDITOR_CATEGORIES.find(
 		(c) => c.name === categoryName
 	);
 	if (!category) {
 		return null;
 	}
-
-	const config = typeof window !== 'undefined' ? window.modulaSettingsEditor || {} : {};
 	const showProofingPlaceholder =
-		categoryName === 'proofing' && Boolean(config.takeover);
+		categoryName === 'proofing' &&
+		Boolean(config.takeover) &&
+		Boolean(config.isPro);
 
 	return (
 		<div className="modula-settings-editor__category">
@@ -30,7 +32,10 @@ export default function CategoryPanelContent({ categoryName }) {
 						variant="secondary"
 						className="modula-settings-editor__proofing-lock-placeholder-btn"
 					>
-						{__('Lock gallery for proofing', 'modula-best-grid-gallery')}
+						{__(
+							'Lock gallery for proofing',
+							'modula-best-grid-gallery'
+						)}
 					</Button>
 				</div>
 			) : null}

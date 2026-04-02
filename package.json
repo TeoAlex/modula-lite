@@ -36,7 +36,9 @@
 		"start:insights": "wp-scripts start apps/insights/index.js --output-path=./assets/js/admin/insights --config webpack.config.react-apps.js",
 		"build:insights": "wp-scripts build apps/insights/index.js --output-path=./assets/js/admin/insights --config webpack.config.react-apps.js",
 		"start:settings-editor": "wp-scripts start apps/settings-editor/index.js --output-path=./assets/js/admin/settings-editor --config webpack.config.react-apps.js",
-		"build:settings-editor": "wp-scripts build apps/settings-editor/index.js --output-path=./assets/js/admin/settings-editor --config webpack.config.react-apps.js",
+		"prestart:settings-editor": "npm run generate:settings-schemas",
+		"generate:settings-schemas": "php scripts/generate-modula-settings-schemas.php",
+		"build:settings-editor": "npm run generate:settings-schemas && wp-scripts build apps/settings-editor/index.js --output-path=./assets/js/admin/settings-editor --config webpack.config.react-apps.js",
 		"start:frontend-gallery": "webpack --watch --config webpack.config.frontend-gallery.js",
 		"build:frontend-gallery": "webpack --config webpack.config.frontend-gallery.js",
 		"generate:settings-form-schema": "node scripts/generate-modula-settings-form-schema.mjs",
@@ -98,6 +100,7 @@
 		"isotope-layout": "^3.0.6",
 		"isotope-packery": "^2.0.1",
 		"lit-html": "^3.3.2",
+		"react-easy-crop": "^5.5.7",
 		"react-redux": "^9.2.0",
 		"react-responsive-masonry": "^2.7.1",
 		"whatwg-fetch": "^3.6.20"

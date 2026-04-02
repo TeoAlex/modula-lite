@@ -21,10 +21,18 @@ class Loader {
 	public static function load() {
 		// Trigger autoload of settings classes so they are available and alias works.
 		Settings\Registry::class;
+		Settings\Settings_Schema_Document::class;
+		Settings\Field_Registry::class;
 		Settings\Adapter::class;
 		Settings\Sanitizer::class;
+		Settings\Settings_Editor_Presenter::class;
+		Images\Adapter::class;
+		Images\Chunked_Storage::class;
+		Modern_Gallery::class;
 
 		class_alias( Settings\Adapter::class, 'Modula_V2_Settings_Adapter' );
+
+		Modern_Gallery::init();
 
 		// When modula-settings / modula-images are saved, also save modula_settings_v2 and modula_images_v2.
 		Meta_Sync::init();
@@ -35,6 +43,8 @@ class Loader {
 
 		// REST: GET gallery settings v2 / images v2 (optional filter by group or key).
 		Rest\Settings_Controller::init();
+		// REST: folder/ZIP import helpers (gallery upload browser — no admin-ajax).
+		Rest\Gallery_Upload_Controller::init();
 
 		// Shortcode [modula]: register on init so Modula_Item_Data_Processor (public) is already loaded.
 		add_action( 'init', array( __CLASS__, 'register_shortcode' ), 5 );

@@ -4,6 +4,8 @@
 
 import { GallerySettingsFormProvider } from '../form/GallerySettingsFormContext';
 import { useGallerySettingsForm } from '../form/useGallerySettingsForm';
+import { TakeoverSaveStatusProvider } from '../context/TakeoverSaveStatusContext';
+import { useModulaSettingsEditorConfig } from '../hooks/useModulaSettingsEditorConfig';
 import GalleryTakeoverShell from './GalleryTakeoverShell';
 import SettingsEditorShell from './SettingsEditorShell';
 
@@ -12,12 +14,14 @@ export default function GallerySettingsEditorLoaded({
 	groupedPayload,
 }) {
 	const bundle = useGallerySettingsForm(groupedPayload, galleryId);
-	const takeover = window.modulaSettingsEditor?.takeover;
+	const { takeover } = useModulaSettingsEditorConfig();
 
 	return (
 		<GallerySettingsFormProvider value={bundle}>
 			{takeover ? (
-				<GalleryTakeoverShell />
+				<TakeoverSaveStatusProvider>
+					<GalleryTakeoverShell />
+				</TakeoverSaveStatusProvider>
 			) : (
 				<SettingsEditorShell galleryId={galleryId} />
 			)}

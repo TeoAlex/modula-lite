@@ -36,8 +36,13 @@ export default function SettingsEditorShell({ galleryId }) {
 					/>
 				</div>
 			)}
-			<FormSubscribe selector={(s) => s.values}>
-				{(values) => {
+			<FormSubscribe
+				selector={(s) => [
+					s.values,
+					s.values?.general?.type ?? '',
+				]}
+			>
+				{([values]) => {
 					const visible = getVisibleCategories(
 						SETTINGS_EDITOR_CATEGORIES,
 						values

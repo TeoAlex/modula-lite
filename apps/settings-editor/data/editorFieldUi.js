@@ -59,11 +59,19 @@ export const EDITOR_UI_BY_PATH = {
 	'layout.imgSize': { sortIndex: 33 },
 	'layout.imgCrop': { sortIndex: 34 },
 
+	/* Lite: only lazy load + Speed Up upsell; keep lazy first in the list. */
+	'performance.lazyLoad': { sortIndex: 10 },
 	'performance.enableOptimization': { sortIndex: 12 },
 	'performance.thumbnailOptimization': { sortIndex: 14 },
 	'performance.lightboxOptimization': { sortIndex: 16 },
 	'performance.modulaSpeedHelp': { sortIndex: 18 },
-	'performance.lazyLoad': { sortIndex: 22 },
+
+	/* Loading effects: scale & in-view first (Lite), then Pro motion (rotate + slides). */
+	'loadingEffects.loadedScale': { sortIndex: 10 },
+	'loadingEffects.inView': { sortIndex: 20 },
+	'loadingEffects.loadedRotate': { sortIndex: 30 },
+	'loadingEffects.loadedHSlide': { sortIndex: 40 },
+	'loadingEffects.loadedVSlide': { sortIndex: 50 },
 
 	'captions.showGalleryTitle': { sortIndex: 100 },
 	'captions.galleryTitleType': { sortIndex: 110 },
@@ -155,8 +163,24 @@ export const EDITOR_UI_BY_PATH = {
 	'pagination.enablePagination': { sortIndex: 10000 },
 	'pagination.enableInfiniteScroll': { sortIndex: 10010 },
 	'pagination.enableLoadMore': { sortIndex: 10020 },
-	'deeplink.modulaDeeplink': { sortIndex: 10000 },
-	'deeplink.customLinkName': { sortIndex: 10010 },
+	'deeplink.modulaDeeplink': { sortIndex: 10 },
+	'deeplink.customLinkName': { sortIndex: 20 },
+
+	'comments.commentStatus': { sortIndex: 10 },
+	'comments.toggleComments': { sortIndex: 20 },
+	'comments.startCollapsed': { sortIndex: 30 },
+
+	'instagram.syncWithInstagram': { sortIndex: 10 },
+
+	'proofing.imageProofing': { sortIndex: 10 },
+	'proofing.minSelection': { sortIndex: 20 },
+	'proofing.maxSelection': { sortIndex: 30 },
+	'proofing.loginRejectionNotice': { sortIndex: 40 },
+	'proofing.showLoginLink': { sortIndex: 50 },
+	'proofing.expireRejectionNotice': { sortIndex: 60 },
+	'proofing.expireLinkToPage': { sortIndex: 70 },
+	'proofing.expireLinkToPageUrl': { sortIndex: 80 },
+
 	'slideshow.enableSlideshow': { sortIndex: 10000 },
 	'slideshow.enableAutoplay': { sortIndex: 10010 },
 	'slideshow.pauseOnHover': { sortIndex: 10020 },
@@ -166,10 +190,7 @@ export const EDITOR_UI_BY_PATH = {
 		row: 'pag-max-images',
 		slot: 0,
 		compositeHeading: true,
-		compositeStackTitle: __(
-			'Max images count',
-			'modula-best-grid-gallery'
-		),
+		compositeStackTitle: __('Max images count', 'modula-best-grid-gallery'),
 		compositeEqualColumns: true,
 	},
 	'pagination.maxImagesCountMobile': {
@@ -180,7 +201,10 @@ export const EDITOR_UI_BY_PATH = {
 	},
 	'pagination.paginationNumber': { sortIndex: 10040 },
 	'pagination.paginationColor': { sortIndex: 10050, compactStack: true },
-	'pagination.activePaginationColor': { sortIndex: 10060, compactStack: true },
+	'pagination.activePaginationColor': {
+		sortIndex: 10060,
+		compactStack: true,
+	},
 	'pagination.paginationPosition': { sortIndex: 10070 },
 
 	'video.playlistPosition': { sortIndex: 10020 },
@@ -193,6 +217,19 @@ export const EDITOR_UI_BY_PATH = {
 	'protection.protection': { sortIndex: 10 },
 	'protection.blurProtection': { sortIndex: 20 },
 	'protection.urlProtection': { sortIndex: 30 },
+
+	'exif.enableExif': { sortIndex: 10 },
+	'exif.exifCamera': { sortIndex: 20 },
+	'exif.exifLens': { sortIndex: 30 },
+	'exif.exifShutterSpeed': { sortIndex: 40 },
+	'exif.exifAperture': { sortIndex: 50 },
+	'exif.exifFocalLength': { sortIndex: 60 },
+	'exif.exifIso': { sortIndex: 70 },
+	'exif.exifDate': { sortIndex: 80 },
+
+	'licensing.imageLicensing': { sortIndex: 10 },
+	'licensing.displayWithDescription': { sortIndex: 20 },
+	'licensing.showOnLightbox': { sortIndex: 30 },
 
 	'watermark.enableWatermark': { sortIndex: 10 },
 	'watermark.customSettingsWatermark': { sortIndex: 20 },

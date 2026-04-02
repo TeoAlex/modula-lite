@@ -11,10 +11,67 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./apps/frontend-gallery/components/FilterBar.jsx":
-/*!********************************************************!*\
-  !*** ./apps/frontend-gallery/components/FilterBar.jsx ***!
-  \********************************************************/
+/***/ "./apps/frontend-gallery/index.scss":
+/*!******************************************!*\
+  !*** ./apps/frontend-gallery/index.scss ***!
+  \******************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+// extracted by mini-css-extract-plugin
+
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx":
+/*!**************************************************************************!*\
+  !*** ./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx ***!
+  \**************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ EditorPreviewPageBreakDivider)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "./node_modules/@wordpress/i18n/build-module/index.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+/**
+ * Horizontal rule between virtual pagination pages (settings editor preview only).
+ *
+ * @package
+ */
+
+
+
+function EditorPreviewPageBreakDivider() {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)("div", {
+    className: "modula-editor-page-break",
+    role: "separator",
+    "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Next page boundary', 'modula-best-grid-gallery'),
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("span", {
+      className: "modula-editor-page-break__line",
+      "aria-hidden": "true"
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("span", {
+      className: "modula-editor-page-break__text",
+      children: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('-- next page --', 'modula-best-grid-gallery')
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("span", {
+      className: "modula-editor-page-break__line",
+      "aria-hidden": "true"
+    })]
+  });
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/components/FilterBar.jsx":
+/*!******************************************************!*\
+  !*** ./apps/gallery-shared/components/FilterBar.jsx ***!
+  \******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -25,7 +82,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _hooks_useGalleryActions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../hooks/useGalleryActions */ "./apps/frontend-gallery/hooks/useGalleryActions.js");
+/* harmony import */ var _hooks_useGalleryActions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../hooks/useGalleryActions */ "./apps/gallery-shared/hooks/useGalleryActions.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -86,10 +143,10 @@ function FilterBar() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/components/Gallery.jsx":
-/*!******************************************************!*\
-  !*** ./apps/frontend-gallery/components/Gallery.jsx ***!
-  \******************************************************/
+/***/ "./apps/gallery-shared/components/Gallery.jsx":
+/*!****************************************************!*\
+  !*** ./apps/gallery-shared/components/Gallery.jsx ***!
+  \****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -100,9 +157,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _layouts__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../layouts */ "./apps/frontend-gallery/layouts/index.js");
-/* harmony import */ var _FilterBar__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FilterBar */ "./apps/frontend-gallery/components/FilterBar.jsx");
-/* harmony import */ var _PaginationControls__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./PaginationControls */ "./apps/frontend-gallery/components/PaginationControls.jsx");
+/* harmony import */ var _layouts__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../layouts */ "./apps/gallery-shared/layouts/index.js");
+/* harmony import */ var _FilterBar__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FilterBar */ "./apps/gallery-shared/components/FilterBar.jsx");
+/* harmony import */ var _PaginationControls__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./PaginationControls */ "./apps/gallery-shared/components/PaginationControls.jsx");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -122,26 +179,30 @@ function Gallery() {
   var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (state) {
     return state.gallery.config;
   });
+  var metadata = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (state) {
+    return state.gallery.metadata;
+  });
   var filtering = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (state) {
     return state.filtering;
   });
   var pagination = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (state) {
     return state.pagination;
   });
+  var hideVisitorChrome = (metadata === null || metadata === void 0 ? void 0 : metadata.displayContext) === 'settings-editor-preview';
   var rawType = (config === null || config === void 0 ? void 0 : config.type) || 'creative-gallery';
   var layoutType = rawType === 'grid' && (config === null || config === void 0 ? void 0 : config.grid_type) === 'automatic' ? 'justified-grid' : rawType;
   var LayoutComponent = (0,_layouts__WEBPACK_IMPORTED_MODULE_1__.getLayoutComponent)(layoutType);
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.Fragment, {
-    children: [filtering.enabled && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_FilterBar__WEBPACK_IMPORTED_MODULE_2__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(LayoutComponent, {}), pagination.enabled && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_PaginationControls__WEBPACK_IMPORTED_MODULE_3__["default"], {})]
+    children: [!hideVisitorChrome && filtering.enabled && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_FilterBar__WEBPACK_IMPORTED_MODULE_2__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(LayoutComponent, {}), !hideVisitorChrome && pagination.enabled && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_PaginationControls__WEBPACK_IMPORTED_MODULE_3__["default"], {})]
   });
 }
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/components/GalleryItem.jsx":
-/*!**********************************************************!*\
-  !*** ./apps/frontend-gallery/components/GalleryItem.jsx ***!
-  \**********************************************************/
+/***/ "./apps/gallery-shared/components/GalleryItem.jsx":
+/*!********************************************************!*\
+  !*** ./apps/gallery-shared/components/GalleryItem.jsx ***!
+  \********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -151,9 +212,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/frontend-gallery/utils/galleryItemViewModel.js");
-/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/frontend-gallery/components/GalleryItemMarkup.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/gallery-shared/utils/galleryItemViewModel.js");
+/* harmony import */ var _EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./EditorPreviewPageBreakDivider */ "./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx");
+/* harmony import */ var _GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GalleryPreviewItemAdminToolbar */ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx");
+/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Single gallery item: image, overlay, optional caption/link.
@@ -161,6 +225,9 @@ __webpack_require__.r(__webpack_exports__);
  *
  * @package
  */
+
+
+
 
 
 
@@ -176,6 +243,13 @@ function GalleryItem(_ref) {
     slotHeight = _ref.slotHeight,
     _ref$fillSlot = _ref.fillSlot,
     fillSlot = _ref$fillSlot === void 0 ? false : _ref$fillSlot;
+  var isSettingsEditorPreview = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
+    var _s$gallery$metadata;
+    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview';
+  });
+  if (itemData !== null && itemData !== void 0 && itemData.editorPageBreak) {
+    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_2__["default"], {});
+  }
   var vm = (0,_utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__.getGalleryItemViewModel)(itemData, config, {
     style: style,
     extraClassName: extraClassName,
@@ -187,17 +261,20 @@ function GalleryItem(_ref) {
   if (!vm) {
     return null;
   }
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_2__["default"], {
-    vm: vm
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_4__["default"], {
+    vm: vm,
+    previewAdminToolbar: isSettingsEditorPreview ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_3__["default"], {
+      itemData: itemData
+    }) : null
   });
 }
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/components/GalleryItemMarkup.jsx":
-/*!****************************************************************!*\
-  !*** ./apps/frontend-gallery/components/GalleryItemMarkup.jsx ***!
-  \****************************************************************/
+/***/ "./apps/gallery-shared/components/GalleryItemMarkup.jsx":
+/*!**************************************************************!*\
+  !*** ./apps/gallery-shared/components/GalleryItemMarkup.jsx ***!
+  \**************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -208,7 +285,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _utils_attributeUtils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/attributeUtils */ "./apps/frontend-gallery/utils/attributeUtils.js");
+/* harmony import */ var _utils_attributeUtils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/attributeUtils */ "./apps/gallery-shared/utils/attributeUtils.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
@@ -224,10 +301,11 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 
 /**
  * @param {Object}                    props
- * @param {Object}                    props.vm                  - Non-null view model from getGalleryItemViewModel.
- * @param {string}                    [props.imageWrapperClass] - e.g. modula-slider-image-wrapper (slider layout).
- * @param {import('react').ReactNode} [props.beforeImage]       - Markup before &lt;picture&gt; (slider captions top).
- * @param {import('react').ReactNode} [props.afterImage]        - Markup after &lt;picture&gt; (slider captions bottom).
+ * @param {Object}                    props.vm                    - Non-null view model from getGalleryItemViewModel.
+ * @param {string}                    [props.imageWrapperClass]   - e.g. modula-slider-image-wrapper (slider layout).
+ * @param {import('react').ReactNode} [props.beforeImage]         - Markup before &lt;picture&gt; (slider captions top).
+ * @param {import('react').ReactNode} [props.afterImage]          - Markup after &lt;picture&gt; (slider captions bottom).
+ * @param {import('react').ReactNode} [props.previewAdminToolbar] - Settings-editor hover actions above overlays.
  */
 
 function GalleryItemMarkup(_ref) {
@@ -237,7 +315,9 @@ function GalleryItemMarkup(_ref) {
     _ref$beforeImage = _ref.beforeImage,
     beforeImage = _ref$beforeImage === void 0 ? null : _ref$beforeImage,
     _ref$afterImage = _ref.afterImage,
-    afterImage = _ref$afterImage === void 0 ? null : _ref$afterImage;
+    afterImage = _ref$afterImage === void 0 ? null : _ref$afterImage,
+    _ref$previewAdminTool = _ref.previewAdminToolbar,
+    previewAdminToolbar = _ref$previewAdminTool === void 0 ? null : _ref$previewAdminTool;
   var item = vm.item,
     style = vm.style,
     itemAttrs = vm.itemAttrs,
@@ -248,10 +328,11 @@ function GalleryItemMarkup(_ref) {
     linkClasses = vm.linkClasses,
     imageSrc = vm.imageSrc,
     effectiveSizes = vm.effectiveSizes,
-    useLegacy = vm.useLegacy,
-    fillSlot = vm.fillSlot,
+    pictureAbsoluteFill = vm.pictureAbsoluteFill,
+    hasFocalCrop = vm.hasFocalCrop,
     fallbackSource = vm.fallbackSource,
     imgAttrs = vm.imgAttrs;
+  var pictureClassName = ['modula-item-picture', hasFocalCrop ? 'modula-item-picture--focal-crop' : ''].filter(Boolean).join(' ');
 
   /** Fancyapps sets slide width via --f-carousel-slide-width on .f-carousel__slide; inline 100% would override it. */
   var isCarouselSlide = itemClasses.includes('f-carousel__slide');
@@ -272,13 +353,14 @@ function GalleryItemMarkup(_ref) {
       className: imageWrapperClass,
       children: [beforeImage, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("picture", {
         id: "multi_picture_".concat(item.id),
-        className: "modula-item-picture",
+        className: pictureClassName,
         "data-id": item.id,
-        style: useLegacy || fillSlot ? {
+        style: pictureAbsoluteFill ? {
           position: 'absolute',
           inset: 0,
           width: '100%',
-          height: '100%'
+          height: '100%',
+          overflow: 'hidden'
         } : undefined,
         children: [fallbackSource.map(function (source, idx) {
           return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("source", {
@@ -291,13 +373,14 @@ function GalleryItemMarkup(_ref) {
     }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.Fragment, {
       children: [beforeImage, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("picture", {
         id: "multi_picture_".concat(item.id),
-        className: "modula-item-picture",
+        className: pictureClassName,
         "data-id": item.id,
-        style: useLegacy || fillSlot ? {
+        style: pictureAbsoluteFill ? {
           position: 'absolute',
           inset: 0,
           width: '100%',
-          height: '100%'
+          height: '100%',
+          overflow: 'hidden'
         } : undefined,
         children: [fallbackSource.map(function (source, idx) {
           return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("source", {
@@ -307,7 +390,13 @@ function GalleryItemMarkup(_ref) {
           }, idx);
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("img", _objectSpread({}, imgAttrs))]
       }), afterImage]
-    })), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+    })), previewAdminToolbar ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+      className: "modula-item-preview-admin-mount",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+        className: "modula-item-preview-admin-mount__inner",
+        children: previewAdminToolbar
+      })
+    }) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
       className: "modula-item-overlay",
       style: {
         position: 'absolute',
@@ -326,10 +415,140 @@ function GalleryItemMarkup(_ref) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/components/PaginationControls.jsx":
-/*!*****************************************************************!*\
-  !*** ./apps/frontend-gallery/components/PaginationControls.jsx ***!
-  \*****************************************************************/
+/***/ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx":
+/*!***************************************************************************!*\
+  !*** ./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx ***!
+  \***************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ GalleryPreviewItemAdminToolbar)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "./node_modules/@wordpress/i18n/build-module/index.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/icon/index.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/pencil.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/crop.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/replace.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/trash.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _context_GalleryPreviewAdminActionsContext__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../context/GalleryPreviewAdminActionsContext */ "./apps/gallery-shared/context/GalleryPreviewAdminActionsContext.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var _utils_imageFocusLayoutSupport__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/imageFocusLayoutSupport */ "./apps/gallery-shared/utils/imageFocusLayoutSupport.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+/**
+ * Hover toolbar: Edit / Replace / Delete for settings-editor live preview only.
+ *
+ * @package
+ */
+
+
+
+
+
+
+
+
+
+/**
+ * @param {Object} props
+ * @param {Object} props.itemData Raw item passed to GalleryItem / SliderItem.
+ */
+
+function GalleryPreviewItemAdminToolbar(_ref) {
+  var itemData = _ref.itemData;
+  var metadata = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
+    return s.gallery.metadata;
+  });
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
+    return s.items.items;
+  });
+  var ctx = (0,react__WEBPACK_IMPORTED_MODULE_0__.useContext)(_context_GalleryPreviewAdminActionsContext__WEBPACK_IMPORTED_MODULE_2__.GalleryPreviewAdminActionsContext);
+  var showImageFocus = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
+    var _s$gallery$config;
+    return (0,_utils_imageFocusLayoutSupport__WEBPACK_IMPORTED_MODULE_4__.isImageFocusSupportedForGalleryType)((_s$gallery$config = s.gallery.config) === null || _s$gallery$config === void 0 ? void 0 : _s$gallery$config.type);
+  });
+  if ((metadata === null || metadata === void 0 ? void 0 : metadata.displayContext) !== 'settings-editor-preview' || !ctx || itemData !== null && itemData !== void 0 && itemData.editorPageBreak) {
+    return null;
+  }
+  var storeIndex = (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__.findStoreIndexForItemId)(items, itemData === null || itemData === void 0 ? void 0 : itemData.id);
+  if (storeIndex < 0) {
+    return null;
+  }
+  var stop = function stop(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    className: "modula-gallery-preview-item-admin",
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+      className: "modula-gallery-preview-item-admin__shade",
+      "aria-hidden": "true"
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "modula-gallery-preview-item-admin__actions",
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        className: "modula-gallery-preview-item-admin__btn",
+        "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Edit', 'modula-best-grid-gallery'),
+        onClick: function onClick(e) {
+          stop(e);
+          ctx.openEditMetadata(storeIndex);
+        },
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_7__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_8__["default"],
+          size: 20
+        })
+      }), showImageFocus && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        className: "modula-gallery-preview-item-admin__btn",
+        "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Image focus', 'modula-best-grid-gallery'),
+        onClick: function onClick(e) {
+          stop(e);
+          ctx.openFocusPoint(storeIndex);
+        },
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_7__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_9__["default"],
+          size: 20
+        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        className: "modula-gallery-preview-item-admin__btn",
+        "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Replace', 'modula-best-grid-gallery'),
+        onClick: function onClick(e) {
+          stop(e);
+          ctx.openReplaceMedia(storeIndex);
+        },
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_7__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_10__["default"],
+          size: 20
+        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        className: "modula-gallery-preview-item-admin__btn modula-gallery-preview-item-admin__btn--danger",
+        "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Delete', 'modula-best-grid-gallery'),
+        onClick: function onClick(e) {
+          stop(e);
+          ctx.removeItem(storeIndex);
+        },
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_7__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_11__["default"],
+          size: 20
+        })
+      })]
+    })]
+  });
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/components/PaginationControls.jsx":
+/*!***************************************************************!*\
+  !*** ./apps/gallery-shared/components/PaginationControls.jsx ***!
+  \***************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -340,7 +559,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _hooks_useGalleryActions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../hooks/useGalleryActions */ "./apps/frontend-gallery/hooks/useGalleryActions.js");
+/* harmony import */ var _hooks_useGalleryActions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../hooks/useGalleryActions */ "./apps/gallery-shared/hooks/useGalleryActions.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -437,10 +656,10 @@ function PaginationControls() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/components/SliderItem.jsx":
-/*!*********************************************************!*\
-  !*** ./apps/frontend-gallery/components/SliderItem.jsx ***!
-  \*********************************************************/
+/***/ "./apps/gallery-shared/components/SliderItem.jsx":
+/*!*******************************************************!*\
+  !*** ./apps/gallery-shared/components/SliderItem.jsx ***!
+  \*******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -450,15 +669,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/frontend-gallery/utils/galleryItemViewModel.js");
-/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/frontend-gallery/components/GalleryItemMarkup.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/gallery-shared/utils/galleryItemViewModel.js");
+/* harmony import */ var _GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./GalleryPreviewItemAdminToolbar */ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx");
+/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Slider slide tile: same media shell as GalleryItem plus empty lightbox anchor when enabled.
  *
  * @package
  */
+
+
 
 
 
@@ -473,6 +696,10 @@ var SLIDER_IMAGE_INFO_POSITIONS = ['top_outside', 'top_inside', 'bot_outside', '
 function SliderItem(_ref) {
   var itemData = _ref.itemData,
     config = _ref.config;
+  var isSettingsEditorPreview = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (s) {
+    var _s$gallery$metadata;
+    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview';
+  });
   var vm = (0,_utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__.getGalleryItemViewModel)(itemData, config, {
     includeItemLink: true
   });
@@ -490,12 +717,12 @@ function SliderItem(_ref) {
     var hasTitle = !item.hideTitle && String(item.title || '').trim() !== '';
     var hasDesc = !item.hideDescription && String(item.description || '').trim() !== '';
     if (hasTitle || hasDesc) {
-      captionNode = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
+      captionNode = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
         className: "slider-image-info ".concat(pos),
-        children: [hasTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("p", {
+        children: [hasTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
           className: "jtg-title",
           children: item.title
-        }), hasDesc && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("p", {
+        }), hasDesc && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
           className: "description",
           children: item.description
         })]
@@ -505,20 +732,23 @@ function SliderItem(_ref) {
   var isTop = pos === 'top_outside' || pos === 'top_inside';
   var beforeImage = showInfo && isTop ? captionNode : null;
   var afterImage = showInfo && !isTop ? captionNode : null;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_2__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_3__["default"], {
     vm: vm,
     imageWrapperClass: "modula-slider-image-wrapper",
     beforeImage: beforeImage,
-    afterImage: afterImage
+    afterImage: afterImage,
+    previewAdminToolbar: isSettingsEditorPreview ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_2__["default"], {
+      itemData: itemData
+    }) : null
   });
 }
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/components/StoryChrome.jsx":
-/*!**********************************************************!*\
-  !*** ./apps/frontend-gallery/components/StoryChrome.jsx ***!
-  \**********************************************************/
+/***/ "./apps/gallery-shared/components/StoryChrome.jsx":
+/*!********************************************************!*\
+  !*** ./apps/gallery-shared/components/StoryChrome.jsx ***!
+  \********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -596,10 +826,10 @@ function StoryChrome(_ref) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/components/StoryItem.jsx":
-/*!********************************************************!*\
-  !*** ./apps/frontend-gallery/components/StoryItem.jsx ***!
-  \********************************************************/
+/***/ "./apps/gallery-shared/components/StoryItem.jsx":
+/*!******************************************************!*\
+  !*** ./apps/gallery-shared/components/StoryItem.jsx ***!
+  \******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -609,10 +839,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/frontend-gallery/utils/galleryItemViewModel.js");
-/* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/frontend-gallery/utils/storyVideo.js");
-/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/frontend-gallery/components/GalleryItemMarkup.jsx");
-/* harmony import */ var _StoryVideoSlide__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./StoryVideoSlide */ "./apps/frontend-gallery/components/StoryVideoSlide.jsx");
+/* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/gallery-shared/utils/galleryItemViewModel.js");
+/* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/gallery-shared/utils/storyVideo.js");
+/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
+/* harmony import */ var _StoryVideoSlide__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./StoryVideoSlide */ "./apps/gallery-shared/components/StoryVideoSlide.jsx");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -688,10 +918,10 @@ function StoryItem(_ref) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/components/StoryVideoSlide.jsx":
-/*!**************************************************************!*\
-  !*** ./apps/frontend-gallery/components/StoryVideoSlide.jsx ***!
-  \**************************************************************/
+/***/ "./apps/gallery-shared/components/StoryVideoSlide.jsx":
+/*!************************************************************!*\
+  !*** ./apps/gallery-shared/components/StoryVideoSlide.jsx ***!
+  \************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -702,8 +932,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _utils_attributeUtils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/attributeUtils */ "./apps/frontend-gallery/utils/attributeUtils.js");
-/* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/frontend-gallery/utils/storyVideo.js");
+/* harmony import */ var _utils_attributeUtils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/attributeUtils */ "./apps/gallery-shared/utils/attributeUtils.js");
+/* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/gallery-shared/utils/storyVideo.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
@@ -857,10 +1087,45 @@ function StoryVideoSlide(_ref) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/hooks/useContainerWidth.js":
-/*!**********************************************************!*\
-  !*** ./apps/frontend-gallery/hooks/useContainerWidth.js ***!
-  \**********************************************************/
+/***/ "./apps/gallery-shared/context/GalleryPreviewAdminActionsContext.js":
+/*!**************************************************************************!*\
+  !*** ./apps/gallery-shared/context/GalleryPreviewAdminActionsContext.js ***!
+  \**************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   GalleryPreviewAdminActionsContext: () => (/* binding */ GalleryPreviewAdminActionsContext)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+/**
+ * Settings-editor live preview: callbacks for per-item Edit / Replace / Delete on gallery tiles.
+ * Provided by apps/settings-editor; default null when absent (front / non-editor).
+ *
+ * @package
+ */
+
+
+
+/**
+ * @typedef {Object} GalleryPreviewAdminActionsValue
+ * @property {(storeIndex: number) => void} openEditMetadata Open metadata modal.
+ * @property {(storeIndex: number) => void} openFocusPoint Open focal-point (crop frame) modal.
+ * @property {(storeIndex: number) => void} openReplaceMedia Open media library replace flow.
+ * @property {(storeIndex: number) => void} removeItem       Delete item (preview + REST).
+ */
+
+/** @type {import('react').Context<GalleryPreviewAdminActionsValue|null>} */
+var GalleryPreviewAdminActionsContext = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.createContext)(null);
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/hooks/useContainerWidth.js":
+/*!********************************************************!*\
+  !*** ./apps/gallery-shared/hooks/useContainerWidth.js ***!
+  \********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -936,10 +1201,10 @@ function useContainerWidth() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/hooks/useGalleryActions.js":
-/*!**********************************************************!*\
-  !*** ./apps/frontend-gallery/hooks/useGalleryActions.js ***!
-  \**********************************************************/
+/***/ "./apps/gallery-shared/hooks/useGalleryActions.js":
+/*!********************************************************!*\
+  !*** ./apps/gallery-shared/hooks/useGalleryActions.js ***!
+  \********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -950,11 +1215,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ "./node_modules/@babel/runtime/helpers/esm/toConsumableArray.js");
 /* harmony import */ var _babel_runtime_helpers_slicedToArray__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "./node_modules/@babel/runtime/helpers/esm/slicedToArray.js");
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _store_api_galleryApi__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/api/galleryApi */ "./apps/frontend-gallery/store/api/galleryApi.js");
-/* harmony import */ var _store_clientLogic__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/clientLogic */ "./apps/frontend-gallery/store/clientLogic.js");
-/* harmony import */ var _store_slices_itemsSlice__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../store/slices/itemsSlice */ "./apps/frontend-gallery/store/slices/itemsSlice.js");
-/* harmony import */ var _store_slices_paginationSlice__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../store/slices/paginationSlice */ "./apps/frontend-gallery/store/slices/paginationSlice.js");
-/* harmony import */ var _store_slices_filteringSlice__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../store/slices/filteringSlice */ "./apps/frontend-gallery/store/slices/filteringSlice.js");
+/* harmony import */ var _store_api_galleryApi__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/api/galleryApi */ "./apps/gallery-shared/store/api/galleryApi.js");
+/* harmony import */ var _store_clientLogic__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/clientLogic */ "./apps/gallery-shared/store/clientLogic.js");
+/* harmony import */ var _store_slices_itemsSlice__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../store/slices/itemsSlice */ "./apps/gallery-shared/store/slices/itemsSlice.js");
+/* harmony import */ var _store_slices_paginationSlice__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../store/slices/paginationSlice */ "./apps/gallery-shared/store/slices/paginationSlice.js");
+/* harmony import */ var _store_slices_filteringSlice__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../store/slices/filteringSlice */ "./apps/gallery-shared/store/slices/filteringSlice.js");
 
 
 /**
@@ -981,16 +1246,25 @@ function useGalleryActions() {
   var _useLazyGetItemsQuery = (0,_store_api_galleryApi__WEBPACK_IMPORTED_MODULE_2__.useLazyGetItemsQuery)(),
     _useLazyGetItemsQuery2 = (0,_babel_runtime_helpers_slicedToArray__WEBPACK_IMPORTED_MODULE_1__["default"])(_useLazyGetItemsQuery, 1),
     triggerGetItems = _useLazyGetItemsQuery2[0];
-  var state = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
-    return s;
+  var fetchFunction = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
+    return s.gallery.fetchFunction;
   });
-  var gallery = state.gallery,
-    items = state.items,
-    pagination = state.pagination,
-    filtering = state.filtering;
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
+    return s.items;
+  });
+  var pagination = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
+    return s.pagination;
+  });
+  var filtering = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
+    return s.filtering;
+  });
   function goToPage(page) {
-    if (!pagination.enabled || pagination.mode === 'infinite-scroll') return;
-    if (page < 1 || page > pagination.totalPages) return;
+    if (!pagination.enabled || pagination.mode === 'infinite-scroll') {
+      return;
+    }
+    if (page < 1 || page > pagination.totalPages) {
+      return;
+    }
     dispatch((0,_store_slices_paginationSlice__WEBPACK_IMPORTED_MODULE_5__.setPage)(page));
     if (pagination.type === 'client') {
       var toPaginate = items.filteredItems !== null ? items.filteredItems : items.originalItems;
@@ -1007,8 +1281,12 @@ function useGalleryActions() {
     });
   }
   function loadMore() {
-    if (pagination.mode !== 'infinite-scroll' || pagination.loading || !pagination.hasMore) return;
-    if (typeof gallery.fetchFunction !== 'function') return;
+    if (pagination.mode !== 'infinite-scroll' || pagination.loading || !pagination.hasMore) {
+      return;
+    }
+    if (typeof fetchFunction !== 'function') {
+      return;
+    }
     triggerGetItems({
       type: 'pagination',
       mode: 'infinite-scroll',
@@ -1018,7 +1296,9 @@ function useGalleryActions() {
     });
   }
   function applyFilter(filterKey, filterValue) {
-    if (!filtering.enabled) return;
+    if (!filtering.enabled) {
+      return;
+    }
     var existing = filtering.activeFilters.findIndex(function (f) {
       return f.key === filterKey;
     });
@@ -1060,7 +1340,9 @@ function useGalleryActions() {
     });
   }
   function removeFilter(filterKey) {
-    if (!filtering.enabled) return;
+    if (!filtering.enabled) {
+      return;
+    }
     var newFilters = filtering.activeFilters.filter(function (f) {
       return f.key !== filterKey;
     });
@@ -1098,7 +1380,9 @@ function useGalleryActions() {
     });
   }
   function clearFilters() {
-    if (!filtering.enabled) return;
+    if (!filtering.enabled) {
+      return;
+    }
     dispatch((0,_store_slices_filteringSlice__WEBPACK_IMPORTED_MODULE_6__.setActiveFilters)([]));
     dispatch((0,_store_slices_itemsSlice__WEBPACK_IMPORTED_MODULE_4__.clearFilteredItems)());
     if (filtering.type === 'client') {
@@ -1129,10 +1413,10 @@ function useGalleryActions() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/hooks/useParallaxColumnCount.js":
-/*!***************************************************************!*\
-  !*** ./apps/frontend-gallery/hooks/useParallaxColumnCount.js ***!
-  \***************************************************************/
+/***/ "./apps/gallery-shared/hooks/useParallaxColumnCount.js":
+/*!*************************************************************!*\
+  !*** ./apps/gallery-shared/hooks/useParallaxColumnCount.js ***!
+  \*************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1143,7 +1427,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babel_runtime_helpers_slicedToArray__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "./node_modules/@babel/runtime/helpers/esm/slicedToArray.js");
 /* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _utils_helpers__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/helpers */ "./apps/frontend-gallery/utils/helpers.js");
+/* harmony import */ var _utils_helpers__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/helpers */ "./apps/gallery-shared/utils/helpers.js");
 
 /**
  * Responsive column count for parallax masonry (same breakpoints as getResponsiveValues).
@@ -1184,23 +1468,10 @@ function useParallaxColumnCount(config) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/index.scss":
-/*!******************************************!*\
-  !*** ./apps/frontend-gallery/index.scss ***!
-  \******************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-// extracted by mini-css-extract-plugin
-
-
-/***/ }),
-
-/***/ "./apps/frontend-gallery/layouts/BaseLayout.jsx":
-/*!******************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/BaseLayout.jsx ***!
-  \******************************************************/
+/***/ "./apps/gallery-shared/layouts/BaseLayout.jsx":
+/*!****************************************************!*\
+  !*** ./apps/gallery-shared/layouts/BaseLayout.jsx ***!
+  \****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1211,7 +1482,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -1243,10 +1514,10 @@ function BaseLayout() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/BnbLayout.jsx":
-/*!*****************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/BnbLayout.jsx ***!
-  \*****************************************************/
+/***/ "./apps/gallery-shared/layouts/BnbLayout.jsx":
+/*!***************************************************!*\
+  !*** ./apps/gallery-shared/layouts/BnbLayout.jsx ***!
+  \***************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1257,8 +1528,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
-/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/frontend-gallery/hooks/useContainerWidth.js");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
+/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/gallery-shared/hooks/useContainerWidth.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -1403,10 +1674,10 @@ function BnbLayout() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/CreativeGalleryLayout.jsx":
-/*!*****************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/CreativeGalleryLayout.jsx ***!
-  \*****************************************************************/
+/***/ "./apps/gallery-shared/layouts/CreativeGalleryLayout.jsx":
+/*!***************************************************************!*\
+  !*** ./apps/gallery-shared/layouts/CreativeGalleryLayout.jsx ***!
+  \***************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1416,11 +1687,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
-/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/frontend-gallery/hooks/useContainerWidth.js");
-/* harmony import */ var _utils_packeryLayout__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/packeryLayout */ "./apps/frontend-gallery/utils/packeryLayout.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
+/* harmony import */ var _components_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/EditorPreviewPageBreakDivider */ "./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx");
+/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/gallery-shared/hooks/useContainerWidth.js");
+/* harmony import */ var _utils_packeryLayout__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/packeryLayout */ "./apps/gallery-shared/utils/packeryLayout.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Modula Gallery - Creative gallery layout
@@ -1437,78 +1710,121 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+
 function CreativeGalleryLayout() {
   var _config$gutter, _config$randomFactor, _ref, _ref2, _config$desktopHeight;
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (state) {
     return state.gallery.config;
   });
-  var _useContainerWidth = (0,_hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_2__.useContainerWidth)(0),
+  var galleryId = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (state) {
+    var _state$gallery$galler;
+    return (_state$gallery$galler = state.gallery.galleryId) !== null && _state$gallery$galler !== void 0 ? _state$gallery$galler : 0;
+  });
+  var _useContainerWidth = (0,_hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_3__.useContainerWidth)(0),
     containerRef = _useContainerWidth.containerRef,
     containerWidth = _useContainerWidth.containerWidth;
   var gutter = parseInt((_config$gutter = config === null || config === void 0 ? void 0 : config.gutter) !== null && _config$gutter !== void 0 ? _config$gutter : 0, 10);
   var randomFactor = Number((_config$randomFactor = config === null || config === void 0 ? void 0 : config.randomFactor) !== null && _config$randomFactor !== void 0 ? _config$randomFactor : 0);
   var height = (_ref = (_ref2 = (_config$desktopHeight = config === null || config === void 0 ? void 0 : config.desktopHeight) !== null && _config$desktopHeight !== void 0 ? _config$desktopHeight : config === null || config === void 0 ? void 0 : config.tabletHeight) !== null && _ref2 !== void 0 ? _ref2 : config === null || config === void 0 ? void 0 : config.height) !== null && _ref !== void 0 ? _ref : 800;
-  var tiles = (0,react__WEBPACK_IMPORTED_MODULE_0__.useMemo)(function () {
-    var count = Array.isArray(items) ? items.length : 0;
-    if (count === 0 || containerWidth <= 0) {
+  var chunks = (0,react__WEBPACK_IMPORTED_MODULE_0__.useMemo)(function () {
+    return (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_5__.splitItemsOnEditorPageBreaks)(items);
+  }, [items]);
+  var pageSections = (0,react__WEBPACK_IMPORTED_MODULE_0__.useMemo)(function () {
+    if (containerWidth <= 0) {
       return [];
     }
-    return (0,_utils_packeryLayout__WEBPACK_IMPORTED_MODULE_3__.generatePackeryTiles)(containerWidth, height, count, {
-      gutter: gutter,
-      randomFactor: randomFactor
+    return chunks.map(function (chunk, sectionIndex) {
+      var count = chunk.length;
+      if (count === 0) {
+        return {
+          chunk: chunk,
+          tiles: []
+        };
+      }
+      var idKey = chunk.map(function (it, idx) {
+        var raw = it === null || it === void 0 ? void 0 : it.id;
+        if (raw !== undefined && raw !== null && String(raw) !== '') {
+          return String(raw);
+        }
+        return "_".concat(idx);
+      }).join(':');
+      var layoutSeed = (0,_utils_packeryLayout__WEBPACK_IMPORTED_MODULE_4__.hashLayoutSeedString)("".concat(galleryId, "|").concat(sectionIndex, "|").concat(idKey, "|").concat(randomFactor, "|").concat(gutter, "|").concat(Math.round(Number(height) || 0), "|").concat(Math.round(containerWidth)));
+      var tiles = (0,_utils_packeryLayout__WEBPACK_IMPORTED_MODULE_4__.generatePackeryTiles)(containerWidth, height, count, {
+        gutter: gutter,
+        randomFactor: randomFactor,
+        layoutSeed: layoutSeed
+      });
+      return {
+        chunk: chunk,
+        tiles: tiles
+      };
     });
-  }, [items, containerWidth, height, gutter, randomFactor]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
+  }, [chunks, containerWidth, height, gutter, randomFactor, galleryId]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
     ref: containerRef,
-    className: "modula-items modula-creative-gallery",
+    className: "modula-items modula-creative-gallery modula-creative-gallery--editor-pages",
     style: {
-      position: 'relative',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 0,
       width: '100%',
-      height: tiles.length > 0 ? height : 'auto',
       minHeight: 0
     },
-    children: Array.isArray(items) && tiles.map(function (tile, i) {
-      var item = items[i];
-      if (!item) {
-        return null;
-      }
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
-        className: "modula-item modula-item-tiled",
-        style: {
-          position: 'absolute',
-          left: tile.left,
-          top: tile.top,
-          width: tile.width,
-          height: tile.height,
-          boxSizing: 'border-box',
-          overflow: 'hidden'
-        },
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
-          itemData: item,
-          config: config,
-          slotWidth: tile.width,
-          slotHeight: tile.height,
+    children: pageSections.map(function (section, si) {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        children: [si > 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_2__["default"], {}) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
           style: {
-            position: 'absolute',
-            inset: 0,
+            position: 'relative',
             width: '100%',
-            height: '100%'
-          }
-        })
-      }, item.id);
+            height: section.tiles.length > 0 ? height : 'auto',
+            minHeight: 0
+          },
+          children: section.tiles.map(function (tile, i) {
+            var item = section.chunk[i];
+            if (!item) {
+              return null;
+            }
+            return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+              className: "modula-item modula-item-tiled",
+              style: {
+                position: 'absolute',
+                left: tile.left,
+                top: tile.top,
+                width: tile.width,
+                height: tile.height,
+                boxSizing: 'border-box',
+                overflow: 'hidden'
+              },
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+                itemData: item,
+                config: config,
+                slotWidth: tile.width,
+                slotHeight: tile.height,
+                style: {
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%'
+                }
+              })
+            }, item.id);
+          })
+        })]
+      }, si);
     })
   });
 }
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/CustomGridLayout.jsx":
-/*!************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/CustomGridLayout.jsx ***!
-  \************************************************************/
+/***/ "./apps/gallery-shared/layouts/CustomGridLayout.jsx":
+/*!**********************************************************!*\
+  !*** ./apps/gallery-shared/layouts/CustomGridLayout.jsx ***!
+  \**********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1519,11 +1835,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ "./node_modules/@babel/runtime/helpers/esm/toConsumableArray.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
-/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/frontend-gallery/hooks/useContainerWidth.js");
-/* harmony import */ var _utils_customGridLayout__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/customGridLayout */ "./apps/frontend-gallery/utils/customGridLayout.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
+/* harmony import */ var _components_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../components/EditorPreviewPageBreakDivider */ "./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx");
+/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/gallery-shared/hooks/useContainerWidth.js");
+/* harmony import */ var _utils_customGridLayout__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/customGridLayout */ "./apps/gallery-shared/utils/customGridLayout.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
 /**
@@ -1541,88 +1859,115 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+
 function CustomGridLayout() {
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_8__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_8__.useSelector)(function (state) {
     return state.gallery.config;
   });
-  var _useContainerWidth = (0,_hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_3__.useContainerWidth)(0),
+  var _useContainerWidth = (0,_hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_4__.useContainerWidth)(0),
     containerRef = _useContainerWidth.containerRef,
     containerWidth = _useContainerWidth.containerWidth;
-  var tiles = (0,react__WEBPACK_IMPORTED_MODULE_1__.useMemo)(function () {
-    if (!Array.isArray(items) || items.length === 0 || containerWidth <= 0) {
+  var chunks = (0,react__WEBPACK_IMPORTED_MODULE_1__.useMemo)(function () {
+    return (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__.splitItemsOnEditorPageBreaks)(items);
+  }, [items]);
+  var pageSections = (0,react__WEBPACK_IMPORTED_MODULE_1__.useMemo)(function () {
+    if (containerWidth <= 0) {
       return [];
     }
-    var _getResponsiveForCust = (0,_utils_customGridLayout__WEBPACK_IMPORTED_MODULE_4__.getResponsiveForCustomGrid)(config),
+    var _getResponsiveForCust = (0,_utils_customGridLayout__WEBPACK_IMPORTED_MODULE_5__.getResponsiveForCustomGrid)(config),
       columns = _getResponsiveForCust.columns,
       gutter = _getResponsiveForCust.gutter,
       enableResponsive = _getResponsiveForCust.enableResponsive;
-    var cellSize = (0,_utils_customGridLayout__WEBPACK_IMPORTED_MODULE_4__.computeCellSize)(containerWidth, columns, gutter);
-    var dimensionsList = items.map(function (item) {
-      return (0,_utils_customGridLayout__WEBPACK_IMPORTED_MODULE_4__.getItemPixelDimensions)(item, cellSize, columns, gutter, enableResponsive);
+    var cellSize = (0,_utils_customGridLayout__WEBPACK_IMPORTED_MODULE_5__.computeCellSize)(containerWidth, columns, gutter);
+    return chunks.map(function (chunk) {
+      if (!chunk.length) {
+        return {
+          chunk: chunk,
+          tiles: [],
+          containerHeight: 0
+        };
+      }
+      var dimensionsList = chunk.map(function (item) {
+        return (0,_utils_customGridLayout__WEBPACK_IMPORTED_MODULE_5__.getItemPixelDimensions)(item, cellSize, columns, gutter, enableResponsive);
+      });
+      var tiles = (0,_utils_customGridLayout__WEBPACK_IMPORTED_MODULE_5__.packCustomGrid)(containerWidth, dimensionsList, gutter);
+      var containerHeight = tiles.length === 0 ? 0 : Math.max.apply(Math, (0,_babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__["default"])(tiles.map(function (t) {
+        return t.top + t.height;
+      })));
+      return {
+        chunk: chunk,
+        tiles: tiles,
+        containerHeight: containerHeight
+      };
     });
-    return (0,_utils_customGridLayout__WEBPACK_IMPORTED_MODULE_4__.packCustomGrid)(containerWidth, dimensionsList, gutter);
-  }, [items, containerWidth, config]);
-  var containerHeight = (0,react__WEBPACK_IMPORTED_MODULE_1__.useMemo)(function () {
-    if (tiles.length === 0) {
-      return 0;
-    }
-    return Math.max.apply(Math, (0,_babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__["default"])(tiles.map(function (t) {
-      return t.top + t.height;
-    })));
-  }, [tiles]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+  }, [chunks, containerWidth, config]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
     ref: containerRef,
-    className: "modula-items modula-custom-grid",
+    className: "modula-items modula-custom-grid modula-custom-grid--editor-pages",
     style: {
-      position: 'relative',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 0,
       width: '100%',
-      height: tiles.length > 0 ? containerHeight : 'auto',
       minHeight: 0
     },
-    children: Array.isArray(items) && tiles.map(function (tile, i) {
-      var item = items[i];
-      if (!item) {
-        return null;
-      }
-      var isHorizontal = tile.width > tile.height;
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
-        className: "modula-item modula-item-tiled ".concat(isHorizontal ? 'tile-h' : 'tile-v'),
-        style: {
-          position: 'absolute',
-          left: tile.left,
-          top: tile.top,
-          width: tile.width,
-          height: tile.height,
-          boxSizing: 'border-box',
-          overflow: 'hidden'
-        },
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
-          itemData: item,
-          config: config,
-          slotWidth: tile.width,
-          slotHeight: tile.height,
-          fillSlot: true,
+    children: pageSections.map(function (section, si) {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(react__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+        children: [si > 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_3__["default"], {}) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
           style: {
-            position: 'absolute',
-            inset: 0,
+            position: 'relative',
             width: '100%',
-            height: '100%'
-          }
-        })
-      }, item.id);
+            height: section.tiles.length > 0 ? section.containerHeight : 'auto',
+            minHeight: 0
+          },
+          children: section.tiles.map(function (tile, i) {
+            var item = section.chunk[i];
+            if (!item) {
+              return null;
+            }
+            var isHorizontal = tile.width > tile.height;
+            return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+              className: "modula-item modula-item-tiled ".concat(isHorizontal ? 'tile-h' : 'tile-v'),
+              style: {
+                position: 'absolute',
+                left: tile.left,
+                top: tile.top,
+                width: tile.width,
+                height: tile.height,
+                boxSizing: 'border-box',
+                overflow: 'hidden'
+              },
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
+                itemData: item,
+                config: config,
+                slotWidth: tile.width,
+                slotHeight: tile.height,
+                fillSlot: true,
+                style: {
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%'
+                }
+              })
+            }, item.id);
+          })
+        })]
+      }, si);
     })
   });
 }
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/GridLayout.jsx":
-/*!******************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/GridLayout.jsx ***!
-  \******************************************************/
+/***/ "./apps/gallery-shared/layouts/GridLayout.jsx":
+/*!****************************************************!*\
+  !*** ./apps/gallery-shared/layouts/GridLayout.jsx ***!
+  \****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1630,7 +1975,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* reexport safe */ _MasonryLayout__WEBPACK_IMPORTED_MODULE_0__["default"])
 /* harmony export */ });
-/* harmony import */ var _MasonryLayout__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./MasonryLayout */ "./apps/frontend-gallery/layouts/MasonryLayout.jsx");
+/* harmony import */ var _MasonryLayout__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./MasonryLayout */ "./apps/gallery-shared/layouts/MasonryLayout.jsx");
 /**
  * Modula Gallery - Grid layout (uses Masonry/Isotope)
  * config.type 'grid' maps to MasonryLayout in LAYOUT_MAP.
@@ -1642,10 +1987,10 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/JustifiedGridLayout.jsx":
-/*!***************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/JustifiedGridLayout.jsx ***!
-  \***************************************************************/
+/***/ "./apps/gallery-shared/layouts/JustifiedGridLayout.jsx":
+/*!*************************************************************!*\
+  !*** ./apps/gallery-shared/layouts/JustifiedGridLayout.jsx ***!
+  \*************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1654,13 +1999,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (/* binding */ JustifiedGridLayout)
 /* harmony export */ });
 /* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
-/* harmony import */ var _utils_justifiedLayout__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/justifiedLayout */ "./apps/frontend-gallery/utils/justifiedLayout.js");
-/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/frontend-gallery/hooks/useContainerWidth.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
+/* harmony import */ var _components_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../components/EditorPreviewPageBreakDivider */ "./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx");
+/* harmony import */ var _utils_justifiedLayout__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/justifiedLayout */ "./apps/gallery-shared/utils/justifiedLayout.js");
+/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/gallery-shared/hooks/useContainerWidth.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
@@ -1682,6 +2029,9 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 
 
 
+
+
+
 var ROW_DEBUG_COLORS = ['#4a90d9', '#7ed321', '#bd10e0', '#f5a623', '#50e3c2', '#d0021b'];
 function getDebugColor(rowIndex) {
   var _ROW_DEBUG_COLORS;
@@ -1693,25 +2043,33 @@ function isLayoutDebugMode() {
   }
   return new URLSearchParams(window.location.search).get('modula_layout_debug') === '1';
 }
-function JustifiedGridLayout() {
-  var _config$gutter, _config$rowHeight, _config$lastRow, _config$lastRow2;
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (state) {
-    return state.items.items;
-  });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (state) {
-    return state.gallery.config;
-  });
-  var _useContainerWidth = (0,_hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_4__.useContainerWidth)(0),
-    containerRef = _useContainerWidth.containerRef,
-    containerWidth = _useContainerWidth.containerWidth;
-  var layoutDebug = isLayoutDebugMode();
-  var gutter = parseInt((_config$gutter = config === null || config === void 0 ? void 0 : config.gutter) !== null && _config$gutter !== void 0 ? _config$gutter : 10, 10);
-  var marginPerTile = gutter / 2;
-  var rowHeight = parseInt((_config$rowHeight = config === null || config === void 0 ? void 0 : config.rowHeight) !== null && _config$rowHeight !== void 0 ? _config$rowHeight : 180, 10);
-  var layoutInput = (items || []).map(function (item) {
-    var _ref, _ref2, _item$imgAttributes$w, _item$imgAttributes, _item$itemAttributes, _ref3, _ref4, _item$imgAttributes$h, _item$imgAttributes2, _item$itemAttributes2;
-    var w = Number((_ref = (_ref2 = (_item$imgAttributes$w = item === null || item === void 0 || (_item$imgAttributes = item.imgAttributes) === null || _item$imgAttributes === void 0 ? void 0 : _item$imgAttributes.width) !== null && _item$imgAttributes$w !== void 0 ? _item$imgAttributes$w : item === null || item === void 0 || (_item$itemAttributes = item.itemAttributes) === null || _item$itemAttributes === void 0 ? void 0 : _item$itemAttributes['data-width']) !== null && _ref2 !== void 0 ? _ref2 : item === null || item === void 0 ? void 0 : item.width) !== null && _ref !== void 0 ? _ref : 0) || 1;
-    var h = Number((_ref3 = (_ref4 = (_item$imgAttributes$h = item === null || item === void 0 || (_item$imgAttributes2 = item.imgAttributes) === null || _item$imgAttributes2 === void 0 ? void 0 : _item$imgAttributes2.height) !== null && _item$imgAttributes$h !== void 0 ? _item$imgAttributes$h : item === null || item === void 0 || (_item$itemAttributes2 = item.itemAttributes) === null || _item$itemAttributes2 === void 0 ? void 0 : _item$itemAttributes2['data-height']) !== null && _ref4 !== void 0 ? _ref4 : item === null || item === void 0 ? void 0 : item.height) !== null && _ref3 !== void 0 ? _ref3 : 0) || 1;
+
+/**
+ * @param {Object}   props
+ * @param {Array}    props.chunk
+ * @param {number}   props.containerWidth
+ * @param {Object}   props.config
+ * @param {boolean}  props.layoutDebug
+ * @param {number}   props.gutter
+ * @param {number}   props.marginPerTile
+ * @param {number}   props.rowHeight
+ * @param {string}   props.lastRowAlignment
+ * @param {string}   props.debugKeyPrefix
+ */
+function JustifiedGridChunk(_ref) {
+  var chunk = _ref.chunk,
+    containerWidth = _ref.containerWidth,
+    config = _ref.config,
+    layoutDebug = _ref.layoutDebug,
+    gutter = _ref.gutter,
+    marginPerTile = _ref.marginPerTile,
+    rowHeight = _ref.rowHeight,
+    lastRowAlignment = _ref.lastRowAlignment,
+    debugKeyPrefix = _ref.debugKeyPrefix;
+  var layoutInput = (chunk || []).map(function (item) {
+    var _ref2, _ref3, _item$imgAttributes$w, _item$imgAttributes, _item$itemAttributes, _ref4, _ref5, _item$imgAttributes$h, _item$imgAttributes2, _item$itemAttributes2;
+    var w = Number((_ref2 = (_ref3 = (_item$imgAttributes$w = item === null || item === void 0 || (_item$imgAttributes = item.imgAttributes) === null || _item$imgAttributes === void 0 ? void 0 : _item$imgAttributes.width) !== null && _item$imgAttributes$w !== void 0 ? _item$imgAttributes$w : item === null || item === void 0 || (_item$itemAttributes = item.itemAttributes) === null || _item$itemAttributes === void 0 ? void 0 : _item$itemAttributes['data-width']) !== null && _ref3 !== void 0 ? _ref3 : item === null || item === void 0 ? void 0 : item.width) !== null && _ref2 !== void 0 ? _ref2 : 0) || 1;
+    var h = Number((_ref4 = (_ref5 = (_item$imgAttributes$h = item === null || item === void 0 || (_item$imgAttributes2 = item.imgAttributes) === null || _item$imgAttributes2 === void 0 ? void 0 : _item$imgAttributes2.height) !== null && _item$imgAttributes$h !== void 0 ? _item$imgAttributes$h : item === null || item === void 0 || (_item$itemAttributes2 = item.itemAttributes) === null || _item$itemAttributes2 === void 0 ? void 0 : _item$itemAttributes2['data-height']) !== null && _ref5 !== void 0 ? _ref5 : item === null || item === void 0 ? void 0 : item.height) !== null && _ref4 !== void 0 ? _ref4 : 0) || 1;
     return _objectSpread(_objectSpread({}, item), {}, {
       src: (item === null || item === void 0 ? void 0 : item.src) || (item === null || item === void 0 ? void 0 : item.thumbnail) || (item === null || item === void 0 ? void 0 : item.url),
       width: w,
@@ -1719,17 +2077,13 @@ function JustifiedGridLayout() {
       key: item === null || item === void 0 ? void 0 : item.id
     });
   });
-  var lastRowAlignment = (_config$lastRow = config === null || config === void 0 ? void 0 : config.lastRow) !== null && _config$lastRow !== void 0 ? _config$lastRow : 'justify';
-  var flatLayout = (0,_utils_justifiedLayout__WEBPACK_IMPORTED_MODULE_3__.buildLayoutFlat)(layoutInput, {
+  var flatLayout = (0,_utils_justifiedLayout__WEBPACK_IMPORTED_MODULE_4__.buildLayoutFlat)(layoutInput, {
     containerWidth: containerWidth,
     rowHeight: rowHeight,
     margin: marginPerTile,
     maxRows: config === null || config === void 0 ? void 0 : config.maxRows,
     lastRowAlignment: lastRowAlignment
   });
-
-  // Compute visual row index: how flex actually wraps (item width + gutter per row)
-  // so debug colors and "last in row" match what you see on screen.
   var imgMargin = 2 * marginPerTile;
   var flatLayoutWithVisualRow = containerWidth > 0 && flatLayout.length > 0 ? function () {
     var visualRow = 0;
@@ -1746,7 +2100,7 @@ function JustifiedGridLayout() {
         visualRowIndex: visualRow
       });
     });
-  }() : flatLayout.map(function (item, i) {
+  }() : flatLayout.map(function (item) {
     var _item$rowIndex;
     return _objectSpread(_objectSpread({}, item), {}, {
       visualRowIndex: (_item$rowIndex = item.rowIndex) !== null && _item$rowIndex !== void 0 ? _item$rowIndex : 0
@@ -1754,17 +2108,129 @@ function JustifiedGridLayout() {
   });
   var lastVisualRowIndex = flatLayoutWithVisualRow.length > 0 ? flatLayoutWithVisualRow[flatLayoutWithVisualRow.length - 1].visualRowIndex : -1;
   var lastRowIndex = lastVisualRowIndex;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      minHeight: 0,
+      width: '100%'
+    },
+    children: flatLayoutWithVisualRow.map(function (layoutItem, i) {
+      var _layoutItem$rowIndex, _itemData$id;
+      var itemData = chunk === null || chunk === void 0 ? void 0 : chunk[i];
+      if (!itemData && !layoutDebug) {
+        return null;
+      }
+      var slotWidth = layoutItem.viewportWidth;
+      var slotHeight = layoutItem.scaledHeight;
+      var nextItem = flatLayoutWithVisualRow[i + 1];
+      var currentRowIndex = typeof layoutItem.visualRowIndex === 'number' ? layoutItem.visualRowIndex : (_layoutItem$rowIndex = layoutItem.rowIndex) !== null && _layoutItem$rowIndex !== void 0 ? _layoutItem$rowIndex : 0;
+      var isLastInRow = !nextItem || nextItem.visualRowIndex !== currentRowIndex;
+      var isLastRow = currentRowIndex === lastRowIndex;
+      var shouldGrowToFill = isLastInRow && (currentRowIndex < lastRowIndex || isLastRow && lastRowAlignment === 'justify');
+      var layoutMarginLeft = typeof layoutItem.marginLeft === 'number' ? layoutItem.marginLeft : 0;
+      var style = {
+        width: slotWidth,
+        height: slotHeight,
+        minWidth: slotWidth,
+        minHeight: slotHeight,
+        maxHeight: slotHeight,
+        margin: marginPerTile,
+        position: 'relative',
+        overflow: 'hidden',
+        flexShrink: 0,
+        boxSizing: 'border-box'
+      };
+      if (shouldGrowToFill) {
+        style.flexGrow = 1;
+        style.maxWidth = 'none';
+      } else {
+        style.maxWidth = slotWidth;
+      }
+      if (layoutMarginLeft > 0) {
+        style.marginLeft = marginPerTile + layoutMarginLeft;
+      }
+      if (layoutDebug) {
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+          style: _objectSpread(_objectSpread({}, style), {}, {
+            background: getDebugColor(currentRowIndex),
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 11,
+            color: '#fff',
+            textShadow: '0 0 2px #000',
+            textAlign: 'center',
+            padding: 4,
+            boxSizing: 'border-box'
+          }),
+          title: "row ".concat(currentRowIndex, " \xB7 item ").concat(i, " \xB7 ").concat(slotWidth, "\xD7").concat(slotHeight).concat(shouldGrowToFill ? ' · grow' : ''),
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+            style: {
+              wordBreak: 'break-all'
+            },
+            children: ["R", currentRowIndex, " i", i, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("br", {}), slotWidth, "\xD7", slotHeight, shouldGrowToFill ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.Fragment, {
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("br", {}), "grow"]
+            }) : null]
+          })
+        }, "".concat(debugKeyPrefix, "-debug-").concat(i));
+      }
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+        style: style,
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
+          itemData: itemData,
+          config: config,
+          slotWidth: slotWidth,
+          slotHeight: slotHeight,
+          style: {
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%'
+          },
+          className: "modula-item"
+        })
+      }, (_itemData$id = itemData.id) !== null && _itemData$id !== void 0 ? _itemData$id : "".concat(debugKeyPrefix, "-").concat(i));
+    })
+  });
+}
+function JustifiedGridLayout() {
+  var _config$gutter, _config$rowHeight, _config$lastRow, _config$lastRow2;
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_8__.useSelector)(function (state) {
+    return state.items.items;
+  });
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_8__.useSelector)(function (state) {
+    return state.gallery.config;
+  });
+  var _useContainerWidth = (0,_hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_5__.useContainerWidth)(0),
+    containerRef = _useContainerWidth.containerRef,
+    containerWidth = _useContainerWidth.containerWidth;
+  var layoutDebug = isLayoutDebugMode();
+  var gutter = parseInt((_config$gutter = config === null || config === void 0 ? void 0 : config.gutter) !== null && _config$gutter !== void 0 ? _config$gutter : 10, 10);
+  var marginPerTile = gutter / 2;
+  var rowHeight = parseInt((_config$rowHeight = config === null || config === void 0 ? void 0 : config.rowHeight) !== null && _config$rowHeight !== void 0 ? _config$rowHeight : 180, 10);
+  var lastRowAlignment = (_config$lastRow = config === null || config === void 0 ? void 0 : config.lastRow) !== null && _config$lastRow !== void 0 ? _config$lastRow : 'justify';
+  var chunks = (0,react__WEBPACK_IMPORTED_MODULE_1__.useMemo)(function () {
+    return (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__.splitItemsOnEditorPageBreaks)(items);
+  }, [items]);
+  var totalItems = (0,react__WEBPACK_IMPORTED_MODULE_1__.useMemo)(function () {
+    return chunks.reduce(function (n, c) {
+      return n + c.length;
+    }, 0);
+  }, [chunks]);
   var containerStyle = {
     width: '100%',
     minHeight: 0,
-    boxSizing: 'border-box'
+    boxSizing: 'border-box',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 0
   };
-  var rowCount = lastVisualRowIndex >= 0 ? lastVisualRowIndex + 1 : 0;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
     ref: containerRef,
-    className: "modula-items modula-justified-grid",
+    className: "modula-items modula-justified-grid modula-justified-grid--editor-pages",
     style: containerStyle,
-    children: [layoutDebug && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    children: [layoutDebug && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
       style: {
         padding: '8px 12px',
         background: '#1a1a1a',
@@ -1774,109 +2240,33 @@ function JustifiedGridLayout() {
         marginBottom: 8,
         borderRadius: 4
       },
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("strong", {
         children: "Layout debug"
-      }), ' · ', "containerWidth=", containerWidth, ' · ', "rows=", rowCount, ' · ', "items=", flatLayout.length, ' · ', "gutter=", gutter, ' · ', "rowHeight=", rowHeight, ' · ', "lastRow=", (_config$lastRow2 = config === null || config === void 0 ? void 0 : config.lastRow) !== null && _config$lastRow2 !== void 0 ? _config$lastRow2 : 'justify']
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
-      style: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        minHeight: 0,
-        width: '100%'
-      },
-      children: flatLayoutWithVisualRow.map(function (layoutItem, i) {
-        var _layoutItem$rowIndex, _itemData$id;
-        var itemData = items === null || items === void 0 ? void 0 : items[i];
-        if (!itemData && !layoutDebug) {
-          return null;
-        }
-        var slotWidth = layoutItem.viewportWidth;
-        var slotHeight = layoutItem.scaledHeight;
-        var nextItem = flatLayoutWithVisualRow[i + 1];
-        var currentRowIndex = typeof layoutItem.visualRowIndex === 'number' ? layoutItem.visualRowIndex : (_layoutItem$rowIndex = layoutItem.rowIndex) !== null && _layoutItem$rowIndex !== void 0 ? _layoutItem$rowIndex : 0;
-        // Last in row: next item is on a different visual row (how flex wraps)
-        var isLastInRow = !nextItem || nextItem.visualRowIndex !== currentRowIndex;
-        // Last item of every row that is NOT the last row should grow to fill width.
-        // For the last row, only grow when setting is "justify".
-        var isLastRow = currentRowIndex === lastRowIndex;
-        var shouldGrowToFill = isLastInRow && (currentRowIndex < lastRowIndex || isLastRow && lastRowAlignment === 'justify');
-        // Only apply marginLeft when it's a positive offset (last row center/right).
-        // Justified rows use negative marginLeft in the algorithm; applying that in flex breaks the layout.
-        var layoutMarginLeft = typeof layoutItem.marginLeft === 'number' ? layoutItem.marginLeft : 0;
-        var style = {
-          width: slotWidth,
-          height: slotHeight,
-          minWidth: slotWidth,
-          minHeight: slotHeight,
-          maxHeight: slotHeight,
-          margin: marginPerTile,
-          position: 'relative',
-          overflow: 'hidden',
-          flexShrink: 0,
-          boxSizing: 'border-box'
-        };
-        if (shouldGrowToFill) {
-          // Last item in row grows to fill remaining width (handles measurement/rounding gaps)
-          style.flexGrow = 1;
-          style.maxWidth = 'none';
-        } else {
-          style.maxWidth = slotWidth;
-        }
-        if (layoutMarginLeft > 0) {
-          style.marginLeft = marginPerTile + layoutMarginLeft;
-        }
-        if (layoutDebug) {
-          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
-            style: _objectSpread(_objectSpread({}, style), {}, {
-              background: getDebugColor(currentRowIndex),
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 11,
-              color: '#fff',
-              textShadow: '0 0 2px #000',
-              textAlign: 'center',
-              padding: 4,
-              boxSizing: 'border-box'
-            }),
-            title: "row ".concat(currentRowIndex, " \xB7 item ").concat(i, " \xB7 ").concat(slotWidth, "\xD7").concat(slotHeight).concat(shouldGrowToFill ? ' · grow' : ''),
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("span", {
-              style: {
-                wordBreak: 'break-all'
-              },
-              children: ["R", currentRowIndex, " i", i, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("br", {}), slotWidth, "\xD7", slotHeight, shouldGrowToFill ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.Fragment, {
-                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("br", {}), "grow"]
-              }) : null]
-            })
-          }, "debug-".concat(i));
-        }
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
-          style: style,
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
-            itemData: itemData,
-            config: config,
-            slotWidth: slotWidth,
-            slotHeight: slotHeight,
-            style: {
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%'
-            },
-            className: "modula-item"
-          })
-        }, (_itemData$id = itemData.id) !== null && _itemData$id !== void 0 ? _itemData$id : i);
-      })
+      }), ' · ', "containerWidth=", containerWidth, ' · ', "pages=", chunks.length, ' · ', "items=", totalItems, ' · ', "gutter=", gutter, ' · ', "rowHeight=", rowHeight, ' · ', "lastRow=", (_config$lastRow2 = config === null || config === void 0 ? void 0 : config.lastRow) !== null && _config$lastRow2 !== void 0 ? _config$lastRow2 : 'justify']
+    }), chunks.map(function (chunk, ci) {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(react__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+        children: [ci > 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_3__["default"], {}) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(JustifiedGridChunk, {
+          chunk: chunk,
+          containerWidth: containerWidth,
+          config: config,
+          layoutDebug: layoutDebug,
+          gutter: gutter,
+          marginPerTile: marginPerTile,
+          rowHeight: rowHeight,
+          lastRowAlignment: lastRowAlignment,
+          debugKeyPrefix: "jg-".concat(ci)
+        })]
+      }, ci);
     })]
   });
 }
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/MasonryLayout.jsx":
-/*!*********************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/MasonryLayout.jsx ***!
-  \*********************************************************/
+/***/ "./apps/gallery-shared/layouts/MasonryLayout.jsx":
+/*!*******************************************************!*\
+  !*** ./apps/gallery-shared/layouts/MasonryLayout.jsx ***!
+  \*******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1884,12 +2274,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ MasonryLayout)
 /* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var react_responsive_masonry__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-responsive-masonry */ "./node_modules/react-responsive-masonry/es/index.js");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
+/* harmony import */ var _components_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../components/EditorPreviewPageBreakDivider */ "./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Modula Gallery - Masonry layout (react-responsive-masonry)
@@ -1901,32 +2293,68 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+
+
+function masonryGutterProp(raw) {
+  if (raw === null || raw === '') {
+    return undefined;
+  }
+  if (typeof raw === 'string') {
+    return raw;
+  }
+  var n = Number(raw);
+  return Number.isFinite(n) ? "".concat(n, "px") : undefined;
+}
 function MasonryLayout() {
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_4__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_4__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (state) {
     return state.gallery.config;
   });
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(react_responsive_masonry__WEBPACK_IMPORTED_MODULE_1__["default"], {
-    className: "modula-items modula-masonry-react",
-    columnsCount: (config === null || config === void 0 ? void 0 : config.columns) || 3,
-    gutter: (config === null || config === void 0 ? void 0 : config.gutter) || undefined,
-    children: Array.isArray(items) && items.map(function (item) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
-        itemData: item,
-        config: config
-      }, item.id);
+  var columnsCount = (config === null || config === void 0 ? void 0 : config.columns) || 3;
+  var gutter = masonryGutterProp(config === null || config === void 0 ? void 0 : config.gutter);
+  var chunks = (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_4__.splitItemsOnEditorPageBreaks)(items);
+  if (chunks.length <= 1) {
+    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(react_responsive_masonry__WEBPACK_IMPORTED_MODULE_1__["default"], {
+      className: "modula-items modula-masonry-react",
+      columnsCount: columnsCount,
+      gutter: gutter,
+      children: Array.isArray(chunks[0]) && chunks[0].map(function (item) {
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
+          itemData: item,
+          config: config
+        }, item.id);
+      })
+    });
+  }
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+    className: "modula-masonry-react-pages",
+    children: chunks.map(function (chunk, ci) {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        children: [ci > 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_3__["default"], {}) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(react_responsive_masonry__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          className: "modula-items modula-masonry-react",
+          columnsCount: columnsCount,
+          gutter: gutter,
+          children: chunk.map(function (item) {
+            return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
+              itemData: item,
+              config: config
+            }, item.id);
+          })
+        })]
+      }, ci);
     })
   });
 }
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/ParallaxMasonryLayout.jsx":
-/*!*****************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/ParallaxMasonryLayout.jsx ***!
-  \*****************************************************************/
+/***/ "./apps/gallery-shared/layouts/ParallaxMasonryLayout.jsx":
+/*!***************************************************************!*\
+  !*** ./apps/gallery-shared/layouts/ParallaxMasonryLayout.jsx ***!
+  \***************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1938,14 +2366,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/frontend-gallery/hooks/useContainerWidth.js");
-/* harmony import */ var _hooks_useParallaxColumnCount__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../hooks/useParallaxColumnCount */ "./apps/frontend-gallery/hooks/useParallaxColumnCount.js");
-/* harmony import */ var _utils_settingsToConfig__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/settingsToConfig */ "./apps/frontend-gallery/utils/settingsToConfig.js");
-/* harmony import */ var _utils_parallaxMasonryPresets__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/parallaxMasonryPresets */ "./apps/frontend-gallery/utils/parallaxMasonryPresets.js");
-/* harmony import */ var _parallax_masonry_constants__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./parallax-masonry/constants */ "./apps/frontend-gallery/layouts/parallax-masonry/constants.js");
-/* harmony import */ var _parallax_masonry_computeAmplitudeBase__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./parallax-masonry/computeAmplitudeBase */ "./apps/frontend-gallery/layouts/parallax-masonry/computeAmplitudeBase.js");
-/* harmony import */ var _parallax_masonry_ParallaxDriftColumns__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./parallax-masonry/ParallaxDriftColumns */ "./apps/frontend-gallery/layouts/parallax-masonry/ParallaxDriftColumns.jsx");
-/* harmony import */ var _parallax_masonry_ParallaxMasonryChrome__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./parallax-masonry/ParallaxMasonryChrome */ "./apps/frontend-gallery/layouts/parallax-masonry/ParallaxMasonryChrome.jsx");
+/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/gallery-shared/hooks/useContainerWidth.js");
+/* harmony import */ var _hooks_useParallaxColumnCount__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../hooks/useParallaxColumnCount */ "./apps/gallery-shared/hooks/useParallaxColumnCount.js");
+/* harmony import */ var _utils_settingsToConfig__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/settingsToConfig */ "./apps/gallery-shared/utils/settingsToConfig.js");
+/* harmony import */ var _utils_parallaxMasonryPresets__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/parallaxMasonryPresets */ "./apps/gallery-shared/utils/parallaxMasonryPresets.js");
+/* harmony import */ var _parallax_masonry_constants__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./parallax-masonry/constants */ "./apps/gallery-shared/layouts/parallax-masonry/constants.js");
+/* harmony import */ var _parallax_masonry_computeAmplitudeBase__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./parallax-masonry/computeAmplitudeBase */ "./apps/gallery-shared/layouts/parallax-masonry/computeAmplitudeBase.js");
+/* harmony import */ var _parallax_masonry_ParallaxDriftColumns__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./parallax-masonry/ParallaxDriftColumns */ "./apps/gallery-shared/layouts/parallax-masonry/ParallaxDriftColumns.jsx");
+/* harmony import */ var _parallax_masonry_ParallaxMasonryChrome__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./parallax-masonry/ParallaxMasonryChrome */ "./apps/gallery-shared/layouts/parallax-masonry/ParallaxMasonryChrome.jsx");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
@@ -2097,10 +2525,10 @@ function ParallaxMasonryLayout() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/SliderLayout.jsx":
-/*!********************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/SliderLayout.jsx ***!
-  \********************************************************/
+/***/ "./apps/gallery-shared/layouts/SliderLayout.jsx":
+/*!******************************************************!*\
+  !*** ./apps/gallery-shared/layouts/SliderLayout.jsx ***!
+  \******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -2115,7 +2543,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _fancyapps_ui__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @fancyapps/ui */ "./node_modules/@fancyapps/ui/dist/index.js");
 /* harmony import */ var _fancyapps_ui_dist_carousel_carousel_dots_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @fancyapps/ui/dist/carousel/carousel.dots.js */ "./node_modules/@fancyapps/ui/dist/carousel/carousel.dots.js");
-/* harmony import */ var _components_SliderItem__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/SliderItem */ "./apps/frontend-gallery/components/SliderItem.jsx");
+/* harmony import */ var _components_SliderItem__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/SliderItem */ "./apps/gallery-shared/components/SliderItem.jsx");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
@@ -2153,7 +2581,7 @@ function refreshCarouselSlideMetrics(api) {
 /**
  * Animate track position (same-page “step” when slides share one Fancy page).
  *
- * @param {*}      api - Fancyapps Carousel instance.
+ * @param {*}      api       - Fancyapps Carousel instance.
  * @param {number} targetPos - Track position k.
  */
 function tweenCarouselToPosition(api, targetPos) {
@@ -2414,10 +2842,10 @@ function SliderLayout() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/StoryLayout.jsx":
-/*!*******************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/StoryLayout.jsx ***!
-  \*******************************************************/
+/***/ "./apps/gallery-shared/layouts/StoryLayout.jsx":
+/*!*****************************************************!*\
+  !*** ./apps/gallery-shared/layouts/StoryLayout.jsx ***!
+  \*****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -2431,10 +2859,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _fancyapps_ui__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @fancyapps/ui */ "./node_modules/@fancyapps/ui/dist/index.js");
-/* harmony import */ var _components_StoryItem__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../components/StoryItem */ "./apps/frontend-gallery/components/StoryItem.jsx");
-/* harmony import */ var _components_StoryChrome__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/StoryChrome */ "./apps/frontend-gallery/components/StoryChrome.jsx");
-/* harmony import */ var _utils_storySettingsToCarousel__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../utils/storySettingsToCarousel */ "./apps/frontend-gallery/utils/storySettingsToCarousel.js");
-/* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/frontend-gallery/utils/storyVideo.js");
+/* harmony import */ var _components_StoryItem__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../components/StoryItem */ "./apps/gallery-shared/components/StoryItem.jsx");
+/* harmony import */ var _components_StoryChrome__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/StoryChrome */ "./apps/gallery-shared/components/StoryChrome.jsx");
+/* harmony import */ var _utils_storySettingsToCarousel__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../utils/storySettingsToCarousel */ "./apps/gallery-shared/utils/storySettingsToCarousel.js");
+/* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/gallery-shared/utils/storyVideo.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
@@ -2681,10 +3109,10 @@ function StoryLayout() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/UniformGridLayout.jsx":
-/*!*************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/UniformGridLayout.jsx ***!
-  \*************************************************************/
+/***/ "./apps/gallery-shared/layouts/UniformGridLayout.jsx":
+/*!***********************************************************!*\
+  !*** ./apps/gallery-shared/layouts/UniformGridLayout.jsx ***!
+  \***********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -2695,7 +3123,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -2775,7 +3203,15 @@ function UniformGridLayout() {
       '--modula-uniform-cell-h': "".concat(cellH, "px")
     },
     children: Array.isArray(items) && items.map(function (item) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+      return item !== null && item !== void 0 && item.editorPageBreak ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+        className: "modula-uniform-grid__cell modula-uniform-grid__cell--page-break",
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          itemData: item,
+          config: config,
+          fillSlot: true,
+          imageWrapperClass: "modula-uniform-grid__media"
+        })
+      }, item.id) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
         className: "modula-uniform-grid__cell",
         children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
           itemData: item,
@@ -2790,10 +3226,10 @@ function UniformGridLayout() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/VideoLayout.jsx":
-/*!*******************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/VideoLayout.jsx ***!
-  \*******************************************************/
+/***/ "./apps/gallery-shared/layouts/VideoLayout.jsx":
+/*!*****************************************************!*\
+  !*** ./apps/gallery-shared/layouts/VideoLayout.jsx ***!
+  \*****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -2804,7 +3240,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -2836,10 +3272,10 @@ function VideoLayout() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/index.js":
-/*!************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/index.js ***!
-  \************************************************/
+/***/ "./apps/gallery-shared/layouts/index.js":
+/*!**********************************************!*\
+  !*** ./apps/gallery-shared/layouts/index.js ***!
+  \**********************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -2858,18 +3294,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
 /* harmony export */   getLayoutComponent: () => (/* binding */ getLayoutComponent)
 /* harmony export */ });
-/* harmony import */ var _BaseLayout__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BaseLayout */ "./apps/frontend-gallery/layouts/BaseLayout.jsx");
-/* harmony import */ var _CreativeGalleryLayout__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CreativeGalleryLayout */ "./apps/frontend-gallery/layouts/CreativeGalleryLayout.jsx");
-/* harmony import */ var _MasonryLayout__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./MasonryLayout */ "./apps/frontend-gallery/layouts/MasonryLayout.jsx");
-/* harmony import */ var _GridLayout__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GridLayout */ "./apps/frontend-gallery/layouts/GridLayout.jsx");
-/* harmony import */ var _CustomGridLayout__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./CustomGridLayout */ "./apps/frontend-gallery/layouts/CustomGridLayout.jsx");
-/* harmony import */ var _SliderLayout__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./SliderLayout */ "./apps/frontend-gallery/layouts/SliderLayout.jsx");
-/* harmony import */ var _VideoLayout__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./VideoLayout */ "./apps/frontend-gallery/layouts/VideoLayout.jsx");
-/* harmony import */ var _BnbLayout__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./BnbLayout */ "./apps/frontend-gallery/layouts/BnbLayout.jsx");
-/* harmony import */ var _JustifiedGridLayout__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./JustifiedGridLayout */ "./apps/frontend-gallery/layouts/JustifiedGridLayout.jsx");
-/* harmony import */ var _ParallaxMasonryLayout__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./ParallaxMasonryLayout */ "./apps/frontend-gallery/layouts/ParallaxMasonryLayout.jsx");
-/* harmony import */ var _StoryLayout__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./StoryLayout */ "./apps/frontend-gallery/layouts/StoryLayout.jsx");
-/* harmony import */ var _UniformGridLayout__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./UniformGridLayout */ "./apps/frontend-gallery/layouts/UniformGridLayout.jsx");
+/* harmony import */ var _BaseLayout__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BaseLayout */ "./apps/gallery-shared/layouts/BaseLayout.jsx");
+/* harmony import */ var _CreativeGalleryLayout__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CreativeGalleryLayout */ "./apps/gallery-shared/layouts/CreativeGalleryLayout.jsx");
+/* harmony import */ var _MasonryLayout__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./MasonryLayout */ "./apps/gallery-shared/layouts/MasonryLayout.jsx");
+/* harmony import */ var _GridLayout__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GridLayout */ "./apps/gallery-shared/layouts/GridLayout.jsx");
+/* harmony import */ var _CustomGridLayout__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./CustomGridLayout */ "./apps/gallery-shared/layouts/CustomGridLayout.jsx");
+/* harmony import */ var _SliderLayout__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./SliderLayout */ "./apps/gallery-shared/layouts/SliderLayout.jsx");
+/* harmony import */ var _VideoLayout__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./VideoLayout */ "./apps/gallery-shared/layouts/VideoLayout.jsx");
+/* harmony import */ var _BnbLayout__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./BnbLayout */ "./apps/gallery-shared/layouts/BnbLayout.jsx");
+/* harmony import */ var _JustifiedGridLayout__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./JustifiedGridLayout */ "./apps/gallery-shared/layouts/JustifiedGridLayout.jsx");
+/* harmony import */ var _ParallaxMasonryLayout__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./ParallaxMasonryLayout */ "./apps/gallery-shared/layouts/ParallaxMasonryLayout.jsx");
+/* harmony import */ var _StoryLayout__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./StoryLayout */ "./apps/gallery-shared/layouts/StoryLayout.jsx");
+/* harmony import */ var _UniformGridLayout__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./UniformGridLayout */ "./apps/gallery-shared/layouts/UniformGridLayout.jsx");
 /**
  * Modula Gallery - Layout component map (config.type → component)
  *
@@ -2908,10 +3344,10 @@ function getLayoutComponent(type) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/parallax-masonry/ParallaxDriftColumns.jsx":
-/*!*********************************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/parallax-masonry/ParallaxDriftColumns.jsx ***!
-  \*********************************************************************************/
+/***/ "./apps/gallery-shared/layouts/parallax-masonry/ParallaxDriftColumns.jsx":
+/*!*******************************************************************************!*\
+  !*** ./apps/gallery-shared/layouts/parallax-masonry/ParallaxDriftColumns.jsx ***!
+  \*******************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -2921,8 +3357,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../components/GalleryItem */ "./apps/frontend-gallery/components/GalleryItem.jsx");
-/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./constants */ "./apps/frontend-gallery/layouts/parallax-masonry/constants.js");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
+/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./constants */ "./apps/gallery-shared/layouts/parallax-masonry/constants.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
@@ -3043,10 +3479,10 @@ ParallaxDriftColumns.displayName = 'ParallaxDriftColumns';
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/parallax-masonry/ParallaxMasonryChrome.jsx":
-/*!**********************************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/parallax-masonry/ParallaxMasonryChrome.jsx ***!
-  \**********************************************************************************/
+/***/ "./apps/gallery-shared/layouts/parallax-masonry/ParallaxMasonryChrome.jsx":
+/*!********************************************************************************!*\
+  !*** ./apps/gallery-shared/layouts/parallax-masonry/ParallaxMasonryChrome.jsx ***!
+  \********************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3098,10 +3534,10 @@ function ParallaxMasonryChrome(_ref) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/parallax-masonry/computeAmplitudeBase.js":
-/*!********************************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/parallax-masonry/computeAmplitudeBase.js ***!
-  \********************************************************************************/
+/***/ "./apps/gallery-shared/layouts/parallax-masonry/computeAmplitudeBase.js":
+/*!******************************************************************************!*\
+  !*** ./apps/gallery-shared/layouts/parallax-masonry/computeAmplitudeBase.js ***!
+  \******************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3109,7 +3545,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   computeAmplitudeBase: () => (/* binding */ computeAmplitudeBase)
 /* harmony export */ });
-/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./constants */ "./apps/frontend-gallery/layouts/parallax-masonry/constants.js");
+/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./constants */ "./apps/gallery-shared/layouts/parallax-masonry/constants.js");
 /**
  * Parallax masonry — amplitude from viewfinder vs content height
  *
@@ -3138,10 +3574,10 @@ function computeAmplitudeBase(viewfinderHeight, contentHeight) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/layouts/parallax-masonry/constants.js":
-/*!*********************************************************************!*\
-  !*** ./apps/frontend-gallery/layouts/parallax-masonry/constants.js ***!
-  \*********************************************************************/
+/***/ "./apps/gallery-shared/layouts/parallax-masonry/constants.js":
+/*!*******************************************************************!*\
+  !*** ./apps/gallery-shared/layouts/parallax-masonry/constants.js ***!
+  \*******************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3167,10 +3603,10 @@ var DEFAULT_PARALLAX_OVERLAY_BG = 'linear-gradient(180deg, rgba(0,0,0,0.88) 0%, 
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/store/api/galleryApi.js":
-/*!*******************************************************!*\
-  !*** ./apps/frontend-gallery/store/api/galleryApi.js ***!
-  \*******************************************************/
+/***/ "./apps/gallery-shared/store/api/galleryApi.js":
+/*!*****************************************************!*\
+  !*** ./apps/gallery-shared/store/api/galleryApi.js ***!
+  \*****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3308,10 +3744,10 @@ var useLazyGetItemsQuery = galleryApi.useLazyGetItemsQuery,
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/store/clientLogic.js":
-/*!****************************************************!*\
-  !*** ./apps/frontend-gallery/store/clientLogic.js ***!
-  \****************************************************/
+/***/ "./apps/gallery-shared/store/clientLogic.js":
+/*!**************************************************!*\
+  !*** ./apps/gallery-shared/store/clientLogic.js ***!
+  \**************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3376,10 +3812,10 @@ function getPageSlice(items, currentPage, perPage) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/store/index.js":
-/*!**********************************************!*\
-  !*** ./apps/frontend-gallery/store/index.js ***!
-  \**********************************************/
+/***/ "./apps/gallery-shared/store/index.js":
+/*!********************************************!*\
+  !*** ./apps/gallery-shared/store/index.js ***!
+  \********************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3389,11 +3825,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
 /* harmony import */ var _reduxjs_toolkit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @reduxjs/toolkit */ "./node_modules/@reduxjs/toolkit/dist/redux-toolkit.modern.mjs");
-/* harmony import */ var _slices_gallerySlice__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./slices/gallerySlice */ "./apps/frontend-gallery/store/slices/gallerySlice.js");
-/* harmony import */ var _slices_itemsSlice__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./slices/itemsSlice */ "./apps/frontend-gallery/store/slices/itemsSlice.js");
-/* harmony import */ var _slices_paginationSlice__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./slices/paginationSlice */ "./apps/frontend-gallery/store/slices/paginationSlice.js");
-/* harmony import */ var _slices_filteringSlice__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./slices/filteringSlice */ "./apps/frontend-gallery/store/slices/filteringSlice.js");
-/* harmony import */ var _api_galleryApi__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./api/galleryApi */ "./apps/frontend-gallery/store/api/galleryApi.js");
+/* harmony import */ var _slices_gallerySlice__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./slices/gallerySlice */ "./apps/gallery-shared/store/slices/gallerySlice.js");
+/* harmony import */ var _slices_itemsSlice__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./slices/itemsSlice */ "./apps/gallery-shared/store/slices/itemsSlice.js");
+/* harmony import */ var _slices_paginationSlice__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./slices/paginationSlice */ "./apps/gallery-shared/store/slices/paginationSlice.js");
+/* harmony import */ var _slices_filteringSlice__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./slices/filteringSlice */ "./apps/gallery-shared/store/slices/filteringSlice.js");
+/* harmony import */ var _api_galleryApi__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./api/galleryApi */ "./apps/gallery-shared/store/api/galleryApi.js");
 
 /**
  * Modula Gallery - RTK Store
@@ -3425,7 +3861,13 @@ function createGalleryStore() {
       filtering: _slices_filteringSlice__WEBPACK_IMPORTED_MODULE_4__["default"]
     }, _api_galleryApi__WEBPACK_IMPORTED_MODULE_5__.galleryApi.reducerPath, _api_galleryApi__WEBPACK_IMPORTED_MODULE_5__.galleryApi.reducer),
     middleware: function middleware(getDefaultMiddleware) {
-      return getDefaultMiddleware().concat(_api_galleryApi__WEBPACK_IMPORTED_MODULE_5__.galleryApi.middleware);
+      return getDefaultMiddleware({
+        serializableCheck: {
+          ignoredPaths: [
+          // Bound fetch passed from PHP/bootstrap for server pagination/filter.
+          'gallery.fetchFunction']
+        }
+      }).concat(_api_galleryApi__WEBPACK_IMPORTED_MODULE_5__.galleryApi.middleware);
     },
     preloadedState: preloadedState
   });
@@ -3433,10 +3875,10 @@ function createGalleryStore() {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/store/slices/filteringSlice.js":
-/*!**************************************************************!*\
-  !*** ./apps/frontend-gallery/store/slices/filteringSlice.js ***!
-  \**************************************************************/
+/***/ "./apps/gallery-shared/store/slices/filteringSlice.js":
+/*!************************************************************!*\
+  !*** ./apps/gallery-shared/store/slices/filteringSlice.js ***!
+  \************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3510,10 +3952,10 @@ var _filteringSlice$actio = filteringSlice.actions,
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/store/slices/gallerySlice.js":
-/*!************************************************************!*\
-  !*** ./apps/frontend-gallery/store/slices/gallerySlice.js ***!
-  \************************************************************/
+/***/ "./apps/gallery-shared/store/slices/gallerySlice.js":
+/*!**********************************************************!*\
+  !*** ./apps/gallery-shared/store/slices/gallerySlice.js ***!
+  \**********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3575,10 +4017,10 @@ var setGallery = gallerySlice.actions.setGallery;
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/store/slices/itemsSlice.js":
-/*!**********************************************************!*\
-  !*** ./apps/frontend-gallery/store/slices/itemsSlice.js ***!
-  \**********************************************************/
+/***/ "./apps/gallery-shared/store/slices/itemsSlice.js":
+/*!********************************************************!*\
+  !*** ./apps/gallery-shared/store/slices/itemsSlice.js ***!
+  \********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3593,7 +4035,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ "./node_modules/@babel/runtime/helpers/esm/toConsumableArray.js");
 /* harmony import */ var _reduxjs_toolkit__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @reduxjs/toolkit */ "./node_modules/@reduxjs/toolkit/dist/redux-toolkit.modern.mjs");
-/* harmony import */ var _api_galleryApi__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../api/galleryApi */ "./apps/frontend-gallery/store/api/galleryApi.js");
+/* harmony import */ var _api_galleryApi__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../api/galleryApi */ "./apps/gallery-shared/store/api/galleryApi.js");
 
 /**
  * Modula Gallery - Items slice
@@ -3638,16 +4080,15 @@ var itemsSlice = (0,_reduxjs_toolkit__WEBPACK_IMPORTED_MODULE_2__.createSlice)({
       var _action$payload = action.payload,
         items = _action$payload.items,
         requestArg = _action$payload.requestArg;
-      if (!Array.isArray(items)) return;
+      if (!Array.isArray(items)) {
+        return;
+      }
       var isAppend = (requestArg === null || requestArg === void 0 ? void 0 : requestArg.type) === 'pagination' && (requestArg === null || requestArg === void 0 ? void 0 : requestArg.mode) === 'infinite-scroll';
       if (isAppend) {
         var _state$items2;
         (_state$items2 = state.items).push.apply(_state$items2, (0,_babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__["default"])(items));
       } else {
         state.items = items;
-        if ((requestArg === null || requestArg === void 0 ? void 0 : requestArg.type) === 'filter') {
-          state.originalItems = items;
-        }
       }
     });
   }
@@ -3663,10 +4104,10 @@ var _itemsSlice$actions = itemsSlice.actions,
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/store/slices/paginationSlice.js":
-/*!***************************************************************!*\
-  !*** ./apps/frontend-gallery/store/slices/paginationSlice.js ***!
-  \***************************************************************/
+/***/ "./apps/gallery-shared/store/slices/paginationSlice.js":
+/*!*************************************************************!*\
+  !*** ./apps/gallery-shared/store/slices/paginationSlice.js ***!
+  \*************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3680,7 +4121,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   setPaginationTotals: () => (/* binding */ setPaginationTotals)
 /* harmony export */ });
 /* harmony import */ var _reduxjs_toolkit__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @reduxjs/toolkit */ "./node_modules/@reduxjs/toolkit/dist/redux-toolkit.modern.mjs");
-/* harmony import */ var _api_galleryApi__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../api/galleryApi */ "./apps/frontend-gallery/store/api/galleryApi.js");
+/* harmony import */ var _api_galleryApi__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../api/galleryApi */ "./apps/gallery-shared/store/api/galleryApi.js");
 /**
  * Modula Gallery - Pagination slice
  * Syncs from RTK Query getItems.fulfilled when server-side.
@@ -3747,9 +4188,15 @@ var paginationSlice = (0,_reduxjs_toolkit__WEBPACK_IMPORTED_MODULE_1__.createSli
         var _requestArg$page2;
         state.currentPage = (_requestArg$page2 = requestArg === null || requestArg === void 0 ? void 0 : requestArg.page) !== null && _requestArg$page2 !== void 0 ? _requestArg$page2 : 1;
         if (resPagination) {
-          if (resPagination.totalItems !== undefined) state.totalItems = resPagination.totalItems;
-          if (resPagination.totalPages !== undefined) state.totalPages = resPagination.totalPages;
-          if (resPagination.hasMore !== undefined) state.hasMore = resPagination.hasMore;
+          if (resPagination.totalItems !== undefined) {
+            state.totalItems = resPagination.totalItems;
+          }
+          if (resPagination.totalPages !== undefined) {
+            state.totalPages = resPagination.totalPages;
+          }
+          if (resPagination.hasMore !== undefined) {
+            state.hasMore = resPagination.hasMore;
+          }
         }
       }
     });
@@ -3772,10 +4219,10 @@ var _paginationSlice$acti = paginationSlice.actions,
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/attributeUtils.js":
-/*!*******************************************************!*\
-  !*** ./apps/frontend-gallery/utils/attributeUtils.js ***!
-  \*******************************************************/
+/***/ "./apps/gallery-shared/utils/attributeUtils.js":
+/*!*****************************************************!*\
+  !*** ./apps/gallery-shared/utils/attributeUtils.js ***!
+  \*****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -3844,7 +4291,7 @@ function normalizeReactDomProps(attrs) {
     var cls = String(out.class).trim();
     delete out.class;
     if (cls) {
-      var existing = out.className != null ? String(out.className).trim() : '';
+      var existing = out.className !== null && out.className !== undefined ? String(out.className).trim() : '';
       out.className = [existing, cls].filter(Boolean).join(' ').trim();
     }
   }
@@ -3867,7 +4314,7 @@ function mergeReactClassNameProps(attrs, extraClasses) {
     rest = (0,_babel_runtime_helpers_objectWithoutProperties__WEBPACK_IMPORTED_MODULE_1__["default"])(_attrs, _excluded);
   var tokens = new Set();
   var pushTokens = function pushTokens(chunk) {
-    if (chunk == null || chunk === '') {
+    if (chunk === null || chunk === undefined || chunk === '') {
       return;
     }
     String(chunk).split(/\s+/).filter(Boolean).forEach(function (t) {
@@ -3890,10 +4337,10 @@ function mergeReactClassNameProps(attrs, extraClasses) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/customGridLayout.js":
-/*!*********************************************************!*\
-  !*** ./apps/frontend-gallery/utils/customGridLayout.js ***!
-  \*********************************************************/
+/***/ "./apps/gallery-shared/utils/customGridLayout.js":
+/*!*******************************************************!*\
+  !*** ./apps/gallery-shared/utils/customGridLayout.js ***!
+  \*******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -4151,10 +4598,10 @@ function packCustomGrid(containerWidth, dimensionsList, gutter) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/data-loader.js":
-/*!****************************************************!*\
-  !*** ./apps/frontend-gallery/utils/data-loader.js ***!
-  \****************************************************/
+/***/ "./apps/gallery-shared/utils/data-loader.js":
+/*!**************************************************!*\
+  !*** ./apps/gallery-shared/utils/data-loader.js ***!
+  \**************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -4277,29 +4724,352 @@ function createDefaultData(element) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/galleryItemImage.js":
-/*!*********************************************************!*\
-  !*** ./apps/frontend-gallery/utils/galleryItemImage.js ***!
-  \*********************************************************/
+/***/ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js":
+/*!**************************************************************!*\
+  !*** ./apps/gallery-shared/utils/editorPreviewPageBreaks.js ***!
+  \**************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   findStoreIndexForItemId: () => (/* binding */ findStoreIndexForItemId),
+/* harmony export */   insertEditorPreviewPageBreaks: () => (/* binding */ insertEditorPreviewPageBreaks),
+/* harmony export */   modulaImagesRowIndex: () => (/* binding */ modulaImagesRowIndex),
+/* harmony export */   splitItemsOnEditorPageBreaks: () => (/* binding */ splitItemsOnEditorPageBreaks),
+/* harmony export */   storeIndexToCoreIndex: () => (/* binding */ storeIndexToCoreIndex),
+/* harmony export */   stripEditorPageBreaks: () => (/* binding */ stripEditorPageBreaks)
+/* harmony export */ });
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+/**
+ * Settings-editor live preview: visual markers between virtual "pages" (perPage).
+ *
+ * @package
+ */
+
+/**
+ * @param {Array<Object>} items   Raw gallery items (no markers).
+ * @param {number}        perPage Items per page (from pagination settings).
+ * @return {Array<Object>} Same items with synthetic { editorPageBreak, id } after each full page.
+ */
+function insertEditorPreviewPageBreaks(items, perPage) {
+  if (!Array.isArray(items) || items.length === 0 || perPage < 1) {
+    return items;
+  }
+  var out = [];
+  var n = 0;
+  for (var i = 0; i < items.length; i++) {
+    out.push(items[i]);
+    n++;
+    var atPageEnd = n === perPage;
+    var hasMore = i < items.length - 1;
+    if (atPageEnd && hasMore) {
+      out.push({
+        id: "modula-editor-page-break-".concat(i),
+        editorPageBreak: true
+      });
+      n = 0;
+    }
+  }
+  return out;
+}
+
+/**
+ * Split a list that may contain editorPageBreak markers into chunks of real items.
+ *
+ * @param {Array<Object>|undefined} items List possibly containing markers.
+ * @return {Array<Array<Object>>} Chunks of real items between page breaks.
+ */
+function splitItemsOnEditorPageBreaks(items) {
+  if (!Array.isArray(items) || items.length === 0) {
+    return [[]];
+  }
+  var chunks = [];
+  var cur = [];
+  var _iterator = _createForOfIteratorHelper(items),
+    _step;
+  try {
+    for (_iterator.s(); !(_step = _iterator.n()).done;) {
+      var item = _step.value;
+      if (item !== null && item !== void 0 && item.editorPageBreak) {
+        if (cur.length) {
+          chunks.push(cur);
+        }
+        cur = [];
+      } else {
+        cur.push(item);
+      }
+    }
+  } catch (err) {
+    _iterator.e(err);
+  } finally {
+    _iterator.f();
+  }
+  if (cur.length) {
+    chunks.push(cur);
+  }
+  return chunks.length ? chunks : [[]];
+}
+
+/**
+ * Items list without synthetic editor page-break rows.
+ *
+ * @param {Array<Object>|undefined} items Raw list from store.
+ * @return {Object[]} Items without synthetic page-break rows.
+ */
+function stripEditorPageBreaks(items) {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  return items.filter(function (i) {
+    return !(i !== null && i !== void 0 && i.editorPageBreak);
+  });
+}
+
+/**
+ * Map a store index (items array that may include page breaks) to modula-images row index.
+ *
+ * @param {Array<Object>} items      List from Redux `items.items`.
+ * @param {number}        storeIndex Linear index including page-break rows.
+ * @return {number} modula-images row index, or -1 when invalid or row is a page break.
+ */
+function storeIndexToCoreIndex(items, storeIndex) {
+  var _items$storeIndex;
+  if (!Array.isArray(items) || storeIndex < 0 || storeIndex >= items.length) {
+    return -1;
+  }
+  if ((_items$storeIndex = items[storeIndex]) !== null && _items$storeIndex !== void 0 && _items$storeIndex.editorPageBreak) {
+    return -1;
+  }
+  var n = 0;
+  for (var i = 0; i < storeIndex; i++) {
+    var _items$i;
+    if (!((_items$i = items[i]) !== null && _items$i !== void 0 && _items$i.editorPageBreak)) {
+      n++;
+    }
+  }
+  return n;
+}
+
+/**
+ * Find first store index for a gallery item id (skips page breaks).
+ *
+ * @param {Array<Object>} items  List from Redux `items.items`.
+ * @param {string|number} itemId Attachment or item id.
+ * @return {number} Store index, or -1.
+ */
+function findStoreIndexForItemId(items, itemId) {
+  if (!Array.isArray(items)) {
+    return -1;
+  }
+  return items.findIndex(function (it) {
+    return !(it !== null && it !== void 0 && it.editorPageBreak) && String(it === null || it === void 0 ? void 0 : it.id) === String(itemId);
+  });
+}
+
+/**
+ * 0-based row index in post meta `modula-images` for REST replace/remove/patch.
+ * When bootstrap applies shuffle (or other reorder), display order ≠ modula-images order;
+ * items may carry `modulaRowIndex` from the settings-editor payload.
+ *
+ * **Duplicate attachment IDs:** if the same image appears twice, `modulaRowIndex` is resolved
+ * server-side to a single canonical row (last occurrence wins). Patching by index may then
+ * target the wrong duplicate; avoid duplicate IDs in one gallery when using focal/metadata tools.
+ *
+ * @param {Array<Object>} items
+ * @param {number}        storeIndex Index in Redux `items.items` (includes page-break rows).
+ * @return {number} Row index for modula-images, or -1.
+ */
+function modulaImagesRowIndex(items, storeIndex) {
+  if (!Array.isArray(items) || storeIndex < 0 || storeIndex >= items.length) {
+    return -1;
+  }
+  var row = items[storeIndex];
+  if (row !== null && row !== void 0 && row.editorPageBreak) {
+    return -1;
+  }
+  var stable = row && typeof row.modulaRowIndex === 'number' && row.modulaRowIndex >= 0;
+  if (stable) {
+    return row.modulaRowIndex;
+  }
+  return storeIndexToCoreIndex(items, storeIndex);
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/utils/fetchGalleryBootstrap.js":
+/*!************************************************************!*\
+  !*** ./apps/gallery-shared/utils/fetchGalleryBootstrap.js ***!
+  \************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   fetchGalleryBootstrap: () => (/* binding */ fetchGalleryBootstrap)
+/* harmony export */ });
+/* harmony import */ var _babel_runtime_helpers_asyncToGenerator__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "./node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js");
+/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/regenerator */ "./node_modules/@babel/runtime/regenerator/index.js");
+/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_1__);
+
+
+/**
+ * Fetch full gallery bootstrap payload (GET modula/v2/gallery/{id}/bootstrap).
+ * Same shape as shortcode inline JSON for use with buildPreloadedState().
+ *
+ * @param {number} galleryId          Gallery post ID.
+ * @param {Object} [options]          Options.
+ * @param {string} [options.align]    Shortcode align attribute.
+ * @param {string} [options.restRoot] Override REST root (default: wpApiSettings.root or /wp-json/).
+ * @return {Promise<Object>} Gallery data object.
+ */
+function fetchGalleryBootstrap(_x) {
+  return _fetchGalleryBootstrap.apply(this, arguments);
+}
+function _fetchGalleryBootstrap() {
+  _fetchGalleryBootstrap = (0,_babel_runtime_helpers_asyncToGenerator__WEBPACK_IMPORTED_MODULE_0__["default"])(/*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_1___default().mark(function _callee(galleryId) {
+    var _window$wpApiSettings;
+    var options,
+      _options$align,
+      align,
+      restRoot,
+      root,
+      q,
+      url,
+      res,
+      message,
+      errBody,
+      _args = arguments;
+    return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_1___default().wrap(function _callee$(_context) {
+      while (1) switch (_context.prev = _context.next) {
+        case 0:
+          options = _args.length > 1 && _args[1] !== undefined ? _args[1] : {};
+          _options$align = options.align, align = _options$align === void 0 ? '' : _options$align, restRoot = options.restRoot;
+          root = restRoot || typeof window !== 'undefined' && ((_window$wpApiSettings = window.wpApiSettings) === null || _window$wpApiSettings === void 0 ? void 0 : _window$wpApiSettings.root) || '/wp-json/';
+          root = String(root).replace(/\/?$/, '/');
+          q = String(align !== null && align !== void 0 ? align : '').trim() !== '' ? "?align=".concat(encodeURIComponent(String(align).trim())) : '';
+          url = "".concat(root, "modula/v2/gallery/").concat(galleryId, "/bootstrap").concat(q);
+          _context.next = 8;
+          return fetch(url, {
+            credentials: 'same-origin'
+          });
+        case 8:
+          res = _context.sent;
+          if (res.ok) {
+            _context.next = 21;
+            break;
+          }
+          message = res.statusText;
+          _context.prev = 11;
+          _context.next = 14;
+          return res.json();
+        case 14:
+          errBody = _context.sent;
+          if (errBody !== null && errBody !== void 0 && errBody.message) {
+            message = errBody.message;
+          }
+          _context.next = 20;
+          break;
+        case 18:
+          _context.prev = 18;
+          _context.t0 = _context["catch"](11);
+        case 20:
+          throw new Error(message || "HTTP ".concat(res.status));
+        case 21:
+          return _context.abrupt("return", res.json());
+        case 22:
+        case "end":
+          return _context.stop();
+      }
+    }, _callee, null, [[11, 18]]);
+  }));
+  return _fetchGalleryBootstrap.apply(this, arguments);
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/utils/galleryBootstrapContext.js":
+/*!**************************************************************!*\
+  !*** ./apps/gallery-shared/utils/galleryBootstrapContext.js ***!
+  \**************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getBootstrapMode: () => (/* binding */ getBootstrapMode),
+/* harmony export */   parseGalleryPostId: () => (/* binding */ parseGalleryPostId)
+/* harmony export */ });
+/**
+ * How the gallery entry should load initial state: DOM JSON vs REST bootstrap.
+ *
+ * @param {HTMLElement} element Gallery root element.
+ * @return {'dom'|'rest'} Bootstrap source.
+ */
+function getBootstrapMode(element) {
+  var fromEl = element.getAttribute('data-modula-bootstrap');
+  if (fromEl === 'rest' || fromEl === 'dom') {
+    return fromEl;
+  }
+  var g = typeof window !== 'undefined' ? window.modulaGallery : null;
+  if ((g === null || g === void 0 ? void 0 : g.bootstrap) === 'rest' || (g === null || g === void 0 ? void 0 : g.bootstrap) === 'dom') {
+    return g.bootstrap;
+  }
+  return 'dom';
+}
+
+/**
+ * Numeric gallery post ID from id="modula-123" or data-gallery-id="123".
+ *
+ * @param {HTMLElement} element Gallery root.
+ * @return {number|null} Post ID or null if not parseable.
+ */
+function parseGalleryPostId(element) {
+  var idAttr = element.id || '';
+  var m = idAttr.match(/^modula-(\d+)$/i);
+  if (m) {
+    return parseInt(m[1], 10);
+  }
+  var raw = element.getAttribute('data-gallery-id');
+  if (raw && /^\d+$/.test(String(raw).trim())) {
+    return parseInt(String(raw).trim(), 10);
+  }
+  return null;
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/utils/galleryItemImage.js":
+/*!*******************************************************!*\
+  !*** ./apps/gallery-shared/utils/galleryItemImage.js ***!
+  \*******************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   MODULA_IMG_FOCAL_CROP_CLASS: () => (/* binding */ MODULA_IMG_FOCAL_CROP_CLASS),
+/* harmony export */   MODULA_IMG_FOCAL_POINT_CLASS: () => (/* binding */ MODULA_IMG_FOCAL_POINT_CLASS),
 /* harmony export */   buildImgAttrs: () => (/* binding */ buildImgAttrs),
 /* harmony export */   getEffectiveSizes: () => (/* binding */ getEffectiveSizes),
 /* harmony export */   getImgStyleForItem: () => (/* binding */ getImgStyleForItem),
 /* harmony export */   getPictureSourcesForItem: () => (/* binding */ getPictureSourcesForItem),
+/* harmony export */   parseItemFocalCrop: () => (/* binding */ parseItemFocalCrop),
+/* harmony export */   parseItemFocalPoint: () => (/* binding */ parseItemFocalPoint),
 /* harmony export */   useLegacyPlacement: () => (/* binding */ useLegacyPlacement)
 /* harmony export */ });
-/* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
-/* harmony import */ var _attributeUtils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./attributeUtils */ "./apps/frontend-gallery/utils/attributeUtils.js");
-/* harmony import */ var _imageMime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./imageMime */ "./apps/frontend-gallery/utils/imageMime.js");
-/* harmony import */ var _pictureSources__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./pictureSources */ "./apps/frontend-gallery/utils/pictureSources.js");
-/* harmony import */ var _legacyImagePlacement__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./legacyImagePlacement */ "./apps/frontend-gallery/utils/legacyImagePlacement.js");
+/* harmony import */ var _babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ "./node_modules/@babel/runtime/helpers/esm/toConsumableArray.js");
+/* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
+/* harmony import */ var _attributeUtils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./attributeUtils */ "./apps/gallery-shared/utils/attributeUtils.js");
+/* harmony import */ var _imageMime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./imageMime */ "./apps/gallery-shared/utils/imageMime.js");
+/* harmony import */ var _pictureSources__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./pictureSources */ "./apps/gallery-shared/utils/pictureSources.js");
+/* harmony import */ var _legacyImagePlacement__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./legacyImagePlacement */ "./apps/gallery-shared/utils/legacyImagePlacement.js");
+
 
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0,_babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__["default"])(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0,_babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_1__["default"])(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 /**
  * Gallery item image: sizes, picture sources, and img attributes.
  * Uses WordPress srcset/sizes (from item processor) for responsive images; legacy vs cover style for layout.
@@ -4318,14 +5088,74 @@ function isValidPositiveNumber(value) {
 }
 
 /**
+ * Normalized focal point 0–1 from item row or img data attributes.
+ *
+ * @param {Object} itemData - Raw item from store / bootstrap.
+ * @return {{ x: number, y: number }|null} Focal point or null when unset.
+ */
+function parseItemFocalPoint(itemData) {
+  var _itemData$focal_x, _itemData$focal_y;
+  if (!itemData) {
+    return null;
+  }
+  var imgAttrs = itemData.imgAttributes || itemData.img_attributes || {};
+  var x = parseFloat((_itemData$focal_x = itemData.focal_x) !== null && _itemData$focal_x !== void 0 ? _itemData$focal_x : imgAttrs['data-focal-x']);
+  var y = parseFloat((_itemData$focal_y = itemData.focal_y) !== null && _itemData$focal_y !== void 0 ? _itemData$focal_y : imgAttrs['data-focal-y']);
+  if (Number.isFinite(x) && Number.isFinite(y)) {
+    return {
+      x: Math.min(1, Math.max(0, x)),
+      y: Math.min(1, Math.max(0, y))
+    };
+  }
+  return null;
+}
+
+/**
+ * Normalized crop rectangle on source media (0–1), from item row or data attributes.
+ * When set, the tile maps that rect onto the slot with uniform scale (no object-fit: cover).
+ *
+ * @param {Object} itemData
+ * @return {{ x: number, y: number, width: number, height: number }|null}
+ */
+function parseItemFocalCrop(itemData) {
+  if (!itemData) {
+    return null;
+  }
+  var imgAttrs = itemData.imgAttributes || itemData.img_attributes || {};
+  var read = function read(snake) {
+    var _itemData$snake;
+    return parseFloat((_itemData$snake = itemData[snake]) !== null && _itemData$snake !== void 0 ? _itemData$snake : imgAttrs["data-".concat(snake.replace(/_/g, '-'))]);
+  };
+  var x = read('focal_crop_x');
+  var y = read('focal_crop_y');
+  var w = read('focal_crop_w');
+  var h = read('focal_crop_h');
+  if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) {
+    return {
+      x: Math.min(1, Math.max(0, x)),
+      y: Math.min(1, Math.max(0, y)),
+      width: Math.min(1, Math.max(1e-6, w)),
+      height: Math.min(1, Math.max(1e-6, h))
+    };
+  }
+  return null;
+}
+
+/** Img class: paired with SCSS so --modula-focal-* beats third-party !important on `.modula img`. */
+var MODULA_IMG_FOCAL_CROP_CLASS = 'modula-item-img--focal-crop';
+
+/** Object-position focal only (no crop rect): disables `.modula img` width/transform transition. */
+var MODULA_IMG_FOCAL_POINT_CLASS = 'modula-item-img--focal-point';
+
+/**
  * Compute effective sizes attribute for <img>/<source>.
  * Uses slot width when valid (per-tile); else item width or server sizes.
  *
- * @param {Object} params
+ * @param {Object}                params
  * @param {number|null|undefined} params.slotWidth
  * @param {number|null|undefined} params.itemWidth
- * @param {string} params.imageSizes - Server-provided sizes string
- * @return {string|undefined}
+ * @param {string}                params.imageSizes - Server-provided sizes string
+ * @return {string|undefined} Effective `sizes` string when derivable.
  */
 function getEffectiveSizes(_ref) {
   var slotWidth = _ref.slotWidth,
@@ -4343,8 +5173,12 @@ function getEffectiveSizes(_ref) {
 /**
  * Whether to use legacy image placement (tile + image dimensions available).
  *
- * @param {Object} params
- * @return {boolean}
+ * @param {Object}                       params
+ * @param {number|null|undefined}        params.slotWidth
+ * @param {number|null|undefined}        params.slotHeight
+ * @param {number|string|null|undefined} params.intrinsicWidth
+ * @param {number|string|null|undefined} params.intrinsicHeight
+ * @return {boolean} True when tile + image dimensions allow legacy placement.
  */
 function useLegacyPlacement(_ref2) {
   var slotWidth = _ref2.slotWidth,
@@ -4361,18 +5195,27 @@ function useLegacyPlacement(_ref2) {
  *
  * @param {Object} params
  * @param {Object} params.itemData - Item with src, srcset, pictureSources from server
- * @return {{ type: string, srcset: string }[]}
+ * @return {{ type: string, srcset: string }[]} Picture `<source>` candidates.
  */
 function getPictureSourcesForItem(_ref3) {
   var itemData = _ref3.itemData;
-  return (0,_pictureSources__WEBPACK_IMPORTED_MODULE_3__.getPictureSources)(itemData, _imageMime__WEBPACK_IMPORTED_MODULE_2__.getMimeTypeFromUrl);
+  return (0,_pictureSources__WEBPACK_IMPORTED_MODULE_4__.getPictureSources)(itemData, _imageMime__WEBPACK_IMPORTED_MODULE_3__.getMimeTypeFromUrl);
 }
 
 /**
  * Img style: legacy placement (position + top/left/width/height) or object-fit cover.
  *
- * @param {Object} params
- * @return {Object} React style object
+ * @param {Object}                        params
+ * @param {boolean}                       params.useLegacy
+ * @param {number|null|undefined}         params.slotWidth
+ * @param {number|null|undefined}         params.slotHeight
+ * @param {number|string}                 params.intrinsicWidth
+ * @param {number|string}                 params.intrinsicHeight
+ * @param {string}                        params.valign
+ * @param {string}                        params.halign
+ * @param {{ x: number, y: number }|null} [params.focalPoint]
+ * @param {{ x: number, y: number, width: number, height: number }|null} [params.focalCrop] 0–1 rect on source (zoom + pan from editor).
+ * @return {Object} React inline style for the `<img>`.
  */
 function getImgStyleForItem(_ref4) {
   var useLegacy = _ref4.useLegacy,
@@ -4381,7 +5224,79 @@ function getImgStyleForItem(_ref4) {
     intrinsicWidth = _ref4.intrinsicWidth,
     intrinsicHeight = _ref4.intrinsicHeight,
     valign = _ref4.valign,
-    halign = _ref4.halign;
+    halign = _ref4.halign,
+    _ref4$focalPoint = _ref4.focalPoint,
+    focalPoint = _ref4$focalPoint === void 0 ? null : _ref4$focalPoint,
+    _ref4$focalCrop = _ref4.focalCrop,
+    focalCrop = _ref4$focalCrop === void 0 ? null : _ref4$focalCrop;
+  if (focalCrop) {
+    var x = focalCrop.x;
+    var y = focalCrop.y;
+    var w = focalCrop.width;
+    var h = focalCrop.height;
+    var iw = Number(intrinsicWidth);
+    var ih = Number(intrinsicHeight);
+    var sw = Number(slotWidth);
+    var sh = Number(slotHeight);
+
+    /** Uniform scale so crop region covers the tile (same math as zoom-to-crop, no stretching). */
+    if (iw > 0 && ih > 0 && Number.isFinite(sw) && Number.isFinite(sh) && sw > 0 && sh > 0) {
+      var cropWpx = w * iw;
+      var cropHpx = h * ih;
+      var k = Math.max(sw / cropWpx, sh / cropHpx);
+      var imgW = k * iw;
+      var imgH = k * ih;
+      var imgL = -k * x * iw;
+      var imgT = -k * y * ih;
+      return {
+        position: 'absolute',
+        left: imgL,
+        top: imgT,
+        width: imgW,
+        height: imgH,
+        maxWidth: 'none',
+        // Box matches bitmap aspect — fill equals uniform scale (unlike object-fit: cover on the slot).
+        objectFit: 'fill',
+        imageRendering: 'smooth',
+        // Mirrored for .modula img… { width:100% !important } in themes — see index.scss safety net.
+        '--modula-focal-w': "".concat(imgW, "px"),
+        '--modula-focal-h': "".concat(imgH, "px"),
+        '--modula-focal-left': "".concat(imgL, "px"),
+        '--modula-focal-top': "".concat(imgT, "px")
+      };
+    }
+
+    /**
+     * No tile / intrinsic dims yet: scale so crop width matches container width, pan with % translate.
+     * Parent must be overflow:hidden + definite size (pictureAbsoluteFill in markup).
+     */
+    var tf = "translate(-".concat(x * 100, "%, -").concat(y * 100, "%)");
+    return {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      width: "".concat(100 / w, "%"),
+      height: 'auto',
+      maxWidth: 'none',
+      objectFit: 'fill',
+      transform: tf,
+      imageRendering: 'smooth',
+      '--modula-focal-w': "".concat(100 / w, "%"),
+      '--modula-focal-h': 'auto',
+      '--modula-focal-left': '0',
+      '--modula-focal-top': '0',
+      '--modula-focal-transform': tf
+    };
+  }
+  if (focalPoint) {
+    return {
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+      objectPosition: "".concat(focalPoint.x * 100, "% ").concat(focalPoint.y * 100, "%"),
+      imageRendering: 'smooth'
+    };
+  }
   if (!useLegacy) {
     return {
       width: '100%',
@@ -4392,22 +5307,22 @@ function getImgStyleForItem(_ref4) {
       imageRendering: 'smooth'
     };
   }
-  return (0,_legacyImagePlacement__WEBPACK_IMPORTED_MODULE_4__.computeLegacyImageStyle)(Math.round(Number(slotWidth)), Math.round(Number(slotHeight)), Number(intrinsicWidth), Number(intrinsicHeight), valign, halign);
+  return (0,_legacyImagePlacement__WEBPACK_IMPORTED_MODULE_5__.computeLegacyImageStyle)(Math.round(Number(slotWidth)), Math.round(Number(slotHeight)), Number(intrinsicWidth), Number(intrinsicHeight), valign, halign);
 }
 
 /**
  * Build img element attributes (src, sizes, dimensions, style, etc.).
  *
- * @param {Object} params
- * @param {Object} params.item - Prepared item (prepareItemData)
- * @param {Object} params.itemData - Raw item data
- * @param {string} params.imageSrc
- * @param {string} params.effectiveSizes
- * @param {Object} params.imgStyle - From getImgStyleForItem
+ * @param {Object}      params
+ * @param {Object}      params.item            - Prepared item (prepareItemData)
+ * @param {Object}      params.itemData        - Raw item data
+ * @param {string}      params.imageSrc
+ * @param {string}      params.effectiveSizes
+ * @param {Object}      params.imgStyle        - From getImgStyleForItem
  * @param {number|null} params.intrinsicWidth
  * @param {number|null} params.intrinsicHeight
- * @param {boolean} params.lazyLoad
- * @param {string} params.imageSrcset
+ * @param {boolean}     params.lazyLoad
+ * @param {string}      params.imageSrcset
  * @return {Object} Props for <img>
  */
 function buildImgAttrs(_ref5) {
@@ -4421,16 +5336,23 @@ function buildImgAttrs(_ref5) {
     intrinsicHeight = _ref5.intrinsicHeight,
     lazyLoad = _ref5.lazyLoad,
     imageSrcset = _ref5.imageSrcset;
-  var imgAttrs = _objectSpread(_objectSpread({}, (0,_attributeUtils__WEBPACK_IMPORTED_MODULE_1__.mergeReactClassNameProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_1__.normalizeReactDomProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_1__.spreadAttrs)(item.imgAttributes)), item.imgClasses || [])), {}, {
+  var focalCropActive = parseItemFocalCrop(itemData);
+  var focalPointActive = !focalCropActive && Boolean(parseItemFocalPoint(itemData));
+  var focalTransitionOff = focalCropActive || focalPointActive;
+  var imgAttrs = _objectSpread(_objectSpread({}, (0,_attributeUtils__WEBPACK_IMPORTED_MODULE_2__.mergeReactClassNameProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_2__.normalizeReactDomProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_2__.spreadAttrs)(item.imgAttributes)), [].concat((0,_babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__["default"])(item.imgClasses || []), (0,_babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__["default"])(focalCropActive ? [MODULA_IMG_FOCAL_CROP_CLASS] : []), (0,_babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__["default"])(focalPointActive ? [MODULA_IMG_FOCAL_POINT_CLASS] : [])))), {}, {
     loading: 'lazy',
     decoding: 'async',
     alt: (itemData === null || itemData === void 0 ? void 0 : itemData.alt) || (item === null || item === void 0 ? void 0 : item.title) || '',
     src: imageSrc,
-    style: imgStyle
+    // Inline beats theme `transition: all` on img; object-position is interpolable in CSS.
+    style: focalTransitionOff ? _objectSpread(_objectSpread({}, imgStyle), {}, {
+      transition: 'none'
+    }) : imgStyle
   });
   delete imgAttrs.srcset;
   delete imgAttrs.srcSet;
-  if (intrinsicWidth && intrinsicHeight) {
+  // HTML width/height attrs fight CSS layout for focal-crop (scaled draw rect ≠ intrinsic).
+  if (intrinsicWidth && intrinsicHeight && !focalCropActive) {
     imgAttrs.width = Number(intrinsicWidth);
     imgAttrs.height = Number(intrinsicHeight);
   }
@@ -4452,10 +5374,10 @@ function buildImgAttrs(_ref5) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/galleryItemViewModel.js":
-/*!*************************************************************!*\
-  !*** ./apps/frontend-gallery/utils/galleryItemViewModel.js ***!
-  \*************************************************************/
+/***/ "./apps/gallery-shared/utils/galleryItemViewModel.js":
+/*!***********************************************************!*\
+  !*** ./apps/gallery-shared/utils/galleryItemViewModel.js ***!
+  \***********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -4463,12 +5385,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   getGalleryItemViewModel: () => (/* binding */ getGalleryItemViewModel)
 /* harmony export */ });
-/* harmony import */ var _babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ "./node_modules/@babel/runtime/helpers/esm/toConsumableArray.js");
-/* harmony import */ var _prepareItemData__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./prepareItemData */ "./apps/frontend-gallery/utils/prepareItemData.js");
-/* harmony import */ var _attributeUtils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./attributeUtils */ "./apps/frontend-gallery/utils/attributeUtils.js");
-/* harmony import */ var _imageMime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./imageMime */ "./apps/frontend-gallery/utils/imageMime.js");
-/* harmony import */ var _galleryItemImage__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./galleryItemImage */ "./apps/frontend-gallery/utils/galleryItemImage.js");
+/* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
+/* harmony import */ var _babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ "./node_modules/@babel/runtime/helpers/esm/toConsumableArray.js");
+/* harmony import */ var _prepareItemData__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./prepareItemData */ "./apps/gallery-shared/utils/prepareItemData.js");
+/* harmony import */ var _attributeUtils__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./attributeUtils */ "./apps/gallery-shared/utils/attributeUtils.js");
+/* harmony import */ var _imageMime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./imageMime */ "./apps/gallery-shared/utils/imageMime.js");
+/* harmony import */ var _galleryItemImage__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./galleryItemImage */ "./apps/gallery-shared/utils/galleryItemImage.js");
 
+
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0,_babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__["default"])(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 /**
  * Shared data for rendering a gallery tile (grid, slider, etc.).
  *
@@ -4514,40 +5440,44 @@ function getGalleryItemViewModel(itemData, config) {
   var imgAttrSource = (itemData === null || itemData === void 0 ? void 0 : itemData.imgAttributes) || (itemData === null || itemData === void 0 ? void 0 : itemData.img_attributes) || {};
   var intrinsicWidth = (_ref = (_itemData$width = itemData === null || itemData === void 0 ? void 0 : itemData.width) !== null && _itemData$width !== void 0 ? _itemData$width : imgAttrSource === null || imgAttrSource === void 0 ? void 0 : imgAttrSource.width) !== null && _ref !== void 0 ? _ref : imgAttrSource === null || imgAttrSource === void 0 ? void 0 : imgAttrSource.dataWidth;
   var intrinsicHeight = (_ref2 = (_itemData$height = itemData === null || itemData === void 0 ? void 0 : itemData.height) !== null && _itemData$height !== void 0 ? _itemData$height : imgAttrSource === null || imgAttrSource === void 0 ? void 0 : imgAttrSource.height) !== null && _ref2 !== void 0 ? _ref2 : imgAttrSource === null || imgAttrSource === void 0 ? void 0 : imgAttrSource.dataHeight;
-  var legacyPlacement = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_4__.useLegacyPlacement)({
+  var legacyPlacement = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_5__.useLegacyPlacement)({
     slotWidth: slotWidth,
     slotHeight: slotHeight,
     intrinsicWidth: intrinsicWidth,
     intrinsicHeight: intrinsicHeight
   });
-  var useLegacy = !fillSlot && legacyPlacement;
-  var item = (0,_prepareItemData__WEBPACK_IMPORTED_MODULE_1__.prepareItemData)(itemData, config);
+  var focalCrop = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_5__.parseItemFocalCrop)(itemData);
+  var focalPoint = focalCrop ? null : (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_5__.parseItemFocalPoint)(itemData);
+  var useLegacy = !fillSlot && legacyPlacement && !focalPoint && !focalCrop;
+  var item = (0,_prepareItemData__WEBPACK_IMPORTED_MODULE_2__.prepareItemData)(itemData, config);
   if (!item) {
     return null;
   }
   var imageSrc = (itemData === null || itemData === void 0 ? void 0 : itemData.src) || (itemData === null || itemData === void 0 ? void 0 : itemData.thumbnail) || (itemData === null || itemData === void 0 ? void 0 : itemData.url) || '';
   var imageSrcset = (itemData === null || itemData === void 0 ? void 0 : itemData.srcset) || '';
   var imageSizes = (itemData === null || itemData === void 0 ? void 0 : itemData.sizes) || '';
-  var effectiveSizes = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_4__.getEffectiveSizes)({
+  var effectiveSizes = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_5__.getEffectiveSizes)({
     slotWidth: slotWidth,
     itemWidth: itemData === null || itemData === void 0 ? void 0 : itemData.width,
     imageSizes: imageSizes
   });
   var valign = (_ref3 = (_itemData$valign = itemData === null || itemData === void 0 ? void 0 : itemData.valign) !== null && _itemData$valign !== void 0 ? _itemData$valign : (_item$imgAttributes = item.imgAttributes) === null || _item$imgAttributes === void 0 ? void 0 : _item$imgAttributes['data-valign']) !== null && _ref3 !== void 0 ? _ref3 : 'middle';
   var halign = (_ref4 = (_itemData$halign = itemData === null || itemData === void 0 ? void 0 : itemData.halign) !== null && _itemData$halign !== void 0 ? _itemData$halign : (_item$imgAttributes2 = item.imgAttributes) === null || _item$imgAttributes2 === void 0 ? void 0 : _item$imgAttributes2['data-halign']) !== null && _ref4 !== void 0 ? _ref4 : 'center';
-  var imgStyle = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_4__.getImgStyleForItem)({
+  var imgStyle = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_5__.getImgStyleForItem)({
     useLegacy: useLegacy,
     slotWidth: slotWidth,
     slotHeight: slotHeight,
     intrinsicWidth: intrinsicWidth,
     intrinsicHeight: intrinsicHeight,
     valign: valign,
-    halign: halign
+    halign: halign,
+    focalPoint: focalPoint,
+    focalCrop: focalCrop
   });
-  var pictureSources = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_4__.getPictureSourcesForItem)({
+  var pictureSources = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_5__.getPictureSourcesForItem)({
     itemData: itemData
   });
-  var imgAttrs = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_4__.buildImgAttrs)({
+  var imgAttrs = (0,_galleryItemImage__WEBPACK_IMPORTED_MODULE_5__.buildImgAttrs)({
     item: item,
     itemData: itemData,
     imageSrc: imageSrc,
@@ -4558,21 +5488,42 @@ function getGalleryItemViewModel(itemData, config) {
     lazyLoad: item.lazyLoad,
     imageSrcset: imageSrcset
   });
-  var itemClasses = (0,_babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__["default"])(item.itemClasses || []);
+  var itemClasses = (0,_babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_1__["default"])(item.itemClasses || []);
   if (extraClassName) {
     itemClasses.push(extraClassName);
   }
-  var itemAttrs = (0,_attributeUtils__WEBPACK_IMPORTED_MODULE_2__.mergeReactClassNameProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_2__.normalizeReactDomProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_2__.spreadAttrs)(item.itemAttributes || {})), itemClasses);
-  var linkAttrs = (0,_attributeUtils__WEBPACK_IMPORTED_MODULE_2__.normalizeReactDomProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_2__.spreadAttrs)(item.linkAttributes || {}));
+  var itemAttrs = (0,_attributeUtils__WEBPACK_IMPORTED_MODULE_3__.mergeReactClassNameProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_3__.normalizeReactDomProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_3__.spreadAttrs)(item.itemAttributes || {})), itemClasses);
+  var linkAttrs = (0,_attributeUtils__WEBPACK_IMPORTED_MODULE_3__.normalizeReactDomProps)((0,_attributeUtils__WEBPACK_IMPORTED_MODULE_3__.spreadAttrs)(item.linkAttributes || {}));
   var linkHref = linkAttrs.href !== undefined && linkAttrs.href !== null ? linkAttrs.href : '#';
   var showLink = includeItemLink && item.lightbox && item.lightbox !== 'no-link';
   var fallbackSource = pictureSources.length === 0 ? [{
-    type: (0,_imageMime__WEBPACK_IMPORTED_MODULE_3__.getMimeTypeFromUrl)(imageSrc),
+    type: (0,_imageMime__WEBPACK_IMPORTED_MODULE_4__.getMimeTypeFromUrl)(imageSrc),
     srcset: "".concat(imageSrc, " 1x")
   }] : pictureSources;
+
+  /** Picture fills tile and clips img when using legacy, fillSlot, or focal crop (absolute crop math). */
+  var pictureAbsoluteFill = useLegacy || fillSlot || Boolean(focalCrop);
+  var hasFocalCrop = Boolean(focalCrop);
+
+  /**
+   * Masonry / fluid columns: no slot size — absolute picture needs a definite tile box.
+   * Use crop-rect aspect (px) so focal-crop tiles reserve height from width.
+   */
+  var mergedStyle = style ? _objectSpread({}, style) : {};
+  if (pictureAbsoluteFill && !useLegacy && !fillSlot && focalCrop && Number(intrinsicWidth) > 0 && Number(intrinsicHeight) > 0) {
+    var iw = Number(intrinsicWidth);
+    var ih = Number(intrinsicHeight);
+    var arW = focalCrop.width * iw;
+    var arH = focalCrop.height * ih;
+    if (arW > 0 && arH > 0) {
+      mergedStyle = _objectSpread(_objectSpread({}, mergedStyle), {}, {
+        aspectRatio: "".concat(arW, " / ").concat(arH)
+      });
+    }
+  }
   return {
     item: item,
-    style: style,
+    style: mergedStyle,
     itemAttrs: itemAttrs,
     itemClasses: itemClasses,
     linkAttrs: linkAttrs,
@@ -4583,6 +5534,8 @@ function getGalleryItemViewModel(itemData, config) {
     effectiveSizes: effectiveSizes,
     useLegacy: useLegacy,
     fillSlot: fillSlot,
+    pictureAbsoluteFill: pictureAbsoluteFill,
+    hasFocalCrop: hasFocalCrop,
     fallbackSource: fallbackSource,
     imgAttrs: imgAttrs
   };
@@ -4590,10 +5543,10 @@ function getGalleryItemViewModel(itemData, config) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/helpers.js":
-/*!************************************************!*\
-  !*** ./apps/frontend-gallery/utils/helpers.js ***!
-  \************************************************/
+/***/ "./apps/gallery-shared/utils/helpers.js":
+/*!**********************************************!*\
+  !*** ./apps/gallery-shared/utils/helpers.js ***!
+  \**********************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -4750,10 +5703,37 @@ function getResponsiveValues(config) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/imageMime.js":
-/*!**************************************************!*\
-  !*** ./apps/frontend-gallery/utils/imageMime.js ***!
-  \**************************************************/
+/***/ "./apps/gallery-shared/utils/imageFocusLayoutSupport.js":
+/*!**************************************************************!*\
+  !*** ./apps/gallery-shared/utils/imageFocusLayoutSupport.js ***!
+  \**************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   isImageFocusSupportedForGalleryType: () => (/* binding */ isImageFocusSupportedForGalleryType)
+/* harmony export */ });
+/**
+ * Whether the settings-editor preview should offer “Image focus” for this gallery layout type.
+ * Masonry grid (`grid`) uses variable tile shapes; focal crop is not offered there.
+ *
+ * @param {string|undefined|null} type - `gallery.config.type` / `general.type`
+ * @return {boolean}
+ */
+function isImageFocusSupportedForGalleryType(type) {
+  if (!type || typeof type !== 'string') {
+    return true;
+  }
+  return type !== 'grid';
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/utils/imageMime.js":
+/*!************************************************!*\
+  !*** ./apps/gallery-shared/utils/imageMime.js ***!
+  \************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -4789,10 +5769,10 @@ function getMimeTypeFromUrl(url) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/justifiedLayout.js":
-/*!********************************************************!*\
-  !*** ./apps/frontend-gallery/utils/justifiedLayout.js ***!
-  \********************************************************/
+/***/ "./apps/gallery-shared/utils/justifiedLayout.js":
+/*!******************************************************!*\
+  !*** ./apps/gallery-shared/utils/justifiedLayout.js ***!
+  \******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -5133,10 +6113,10 @@ function buildLayoutFlat(images, options) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/legacyImagePlacement.js":
-/*!*************************************************************!*\
-  !*** ./apps/frontend-gallery/utils/legacyImagePlacement.js ***!
-  \*************************************************************/
+/***/ "./apps/gallery-shared/utils/legacyImagePlacement.js":
+/*!***********************************************************!*\
+  !*** ./apps/gallery-shared/utils/legacyImagePlacement.js ***!
+  \***********************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -5223,17 +6203,18 @@ function computeLegacyImageStyle(tileWidth, tileHeight, imgWidth, imgHeight) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/packeryLayout.js":
-/*!******************************************************!*\
-  !*** ./apps/frontend-gallery/utils/packeryLayout.js ***!
-  \******************************************************/
+/***/ "./apps/gallery-shared/utils/packeryLayout.js":
+/*!****************************************************!*\
+  !*** ./apps/gallery-shared/utils/packeryLayout.js ***!
+  \****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
-/* harmony export */   generatePackeryTiles: () => (/* binding */ generatePackeryTiles)
+/* harmony export */   generatePackeryTiles: () => (/* binding */ generatePackeryTiles),
+/* harmony export */   hashLayoutSeedString: () => (/* binding */ hashLayoutSeedString)
 /* harmony export */ });
 /* harmony import */ var _babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ "./node_modules/@babel/runtime/helpers/esm/toConsumableArray.js");
 /* harmony import */ var _babel_runtime_helpers_slicedToArray__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "./node_modules/@babel/runtime/helpers/esm/slicedToArray.js");
@@ -5254,6 +6235,39 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 var DEFAULT_GUTTER = 10;
 var DEFAULT_RANDOM_FACTOR = 0;
 
+/** Keep hashes in safe integer range without bitwise ops (ESLint). */
+var HASH_MOD = 2147483647;
+
+/**
+ * Stable string hash for layout seeds (deterministic across re-renders).
+ *
+ * @param {string} str Input
+ * @return {number} Non-negative integer
+ */
+function hashLayoutSeedString(str) {
+  var h = 5381;
+  var s = String(str);
+  for (var i = 0; i < s.length; i++) {
+    h = (Math.imul(h, 33) + s.charCodeAt(i)) % HASH_MOD;
+    if (h < 0) {
+      h += HASH_MOD;
+    }
+  }
+  return h;
+}
+
+/**
+ * Deterministic [0, 1) for split jitter (replaces Math.random when layoutSeed is set).
+ *
+ * @param {number} seed Layout seed (non-negative int)
+ * @param {number} step Split index (>= 1)
+ * @return {number} In [0, 1)
+ */
+function deterministic01(seed, step) {
+  var u = hashLayoutSeedString("\0".concat(seed, "\0").concat(step, "\0"));
+  return u % 1000003 / 1000003;
+}
+
 /**
  * Find index of the tile with maximum area.
  *
@@ -5273,14 +6287,15 @@ function findMaxAreaTileIndex(tiles) {
 /**
  * Split a tile horizontally (width > height). Returns [shrunkTile, newTile].
  *
- * @param {Object} tile        - { top, left, width, height, area, position }
- * @param {number} gutter      - Gap between tiles
+ * @param {Object} tile         - { top, left, width, height, area, position }
+ * @param {number} gutter       - Gap between tiles
  * @param {number} randomFactor - 0 = half; >0 = random variation
+ * @param {number} t01          - Value in [0, 1); split jitter uses (t01 - 0.5)
  * @return {[Object, Object]}  [shrunkTile, newTile]
  */
-function splitHorizontally(tile, gutter, randomFactor) {
+function splitHorizontally(tile, gutter, randomFactor, t01) {
   var randomMaxDelta = tile.width / 2 * randomFactor;
-  var leftWidth = Math.floor(tile.width / 2 + randomMaxDelta * (Math.random() - 0.5));
+  var leftWidth = Math.floor(tile.width / 2 + randomMaxDelta * (t01 - 0.5));
   var shrunkTile = _objectSpread(_objectSpread({}, tile), {}, {
     width: leftWidth,
     area: leftWidth * tile.height,
@@ -5300,14 +6315,15 @@ function splitHorizontally(tile, gutter, randomFactor) {
 /**
  * Split a tile vertically. Returns [shrunkTile, newTile].
  *
- * @param {Object} tile        - { top, left, width, height, area, position }
- * @param {number} gutter      - Gap between tiles
+ * @param {Object} tile         - { top, left, width, height, area, position }
+ * @param {number} gutter       - Gap between tiles
  * @param {number} randomFactor - 0 = half; >0 = random variation
+ * @param {number} t01          - Value in [0, 1)
  * @return {[Object, Object]}  [shrunkTile, newTile]
  */
-function splitVertically(tile, gutter, randomFactor) {
+function splitVertically(tile, gutter, randomFactor, t01) {
   var randomMaxDelta = tile.height / 2 * randomFactor;
-  var topHeight = Math.floor(tile.height / 2 + randomMaxDelta * (Math.random() - 0.5));
+  var topHeight = Math.floor(tile.height / 2 + randomMaxDelta * (t01 - 0.5));
   var shrunkTile = _objectSpread(_objectSpread({}, tile), {}, {
     height: topHeight,
     area: tile.width * topHeight,
@@ -5327,26 +6343,28 @@ function splitVertically(tile, gutter, randomFactor) {
 /**
  * Split the tile (horizontal or vertical by aspect ratio). Returns [shrunkTile, newTile].
  *
- * @param {Object} tile        - Tile object
- * @param {number} gutter      - Gutter size
+ * @param {Object} tile         - Tile object
+ * @param {number} gutter       - Gutter size
  * @param {number} randomFactor - Random factor
+ * @param {number} t01          - Value in [0, 1)
  * @return {[Object, Object]}  [shrunkTile, newTile]
  */
-function splitTile(tile, gutter, randomFactor) {
+function splitTile(tile, gutter, randomFactor, t01) {
   if (tile.width > tile.height) {
-    return splitHorizontally(tile, gutter, randomFactor);
+    return splitHorizontally(tile, gutter, randomFactor, t01);
   }
-  return splitVertically(tile, gutter, randomFactor);
+  return splitVertically(tile, gutter, randomFactor, t01);
 }
 
 /**
  * Generate Packery-style tiles for a given item count.
  * Uses only container size and item count; no DOM or image data.
  *
- * @param {number} containerWidth  - Container width in px
- * @param {number} containerHeight - Container height in px
- * @param {number} itemCount       - Number of tiles to generate
- * @param {Object} options         - Optional { gutter, randomFactor }
+ * @param {number} containerWidth       - Container width in px
+ * @param {number} containerHeight      - Container height in px
+ * @param {number} itemCount            - Number of tiles to generate
+ * @param {Object} options              - Optional { gutter, randomFactor, layoutSeed }
+ * @param {number} [options.layoutSeed] - When set, split jitter uses deterministic01(layoutSeed, i) instead of Math.random (stable across re-renders).
  * @return {Array<{ top: number, left: number, width: number, height: number, area: number, position: number }>} Tiles sorted by position
  */
 function generatePackeryTiles(containerWidth, containerHeight, itemCount) {
@@ -5354,6 +6372,8 @@ function generatePackeryTiles(containerWidth, containerHeight, itemCount) {
   var options = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : {};
   var gutter = Number(options.gutter) || DEFAULT_GUTTER;
   var randomFactor = (_Number = Number(options.randomFactor)) !== null && _Number !== void 0 ? _Number : DEFAULT_RANDOM_FACTOR;
+  var hasLayoutSeed = typeof options.layoutSeed === 'number' && Number.isFinite(options.layoutSeed);
+  var layoutSeedU = hasLayoutSeed ? Math.abs(Math.trunc(options.layoutSeed)) % HASH_MOD : 0;
   if (itemCount <= 0) {
     return [];
   }
@@ -5371,7 +6391,8 @@ function generatePackeryTiles(containerWidth, containerHeight, itemCount) {
       continue;
     }
     var maxIdx = findMaxAreaTileIndex(tiles);
-    var _splitTile = splitTile(tiles[maxIdx], gutter, randomFactor),
+    var t01 = hasLayoutSeed ? deterministic01(layoutSeedU, i) : Math.random();
+    var _splitTile = splitTile(tiles[maxIdx], gutter, randomFactor, t01),
       _splitTile2 = (0,_babel_runtime_helpers_slicedToArray__WEBPACK_IMPORTED_MODULE_1__["default"])(_splitTile, 2),
       shrunkTile = _splitTile2[0],
       newTile = _splitTile2[1];
@@ -5386,10 +6407,203 @@ function generatePackeryTiles(containerWidth, containerHeight, itemCount) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/parallaxMasonryPresets.js":
-/*!***************************************************************!*\
-  !*** ./apps/frontend-gallery/utils/parallaxMasonryPresets.js ***!
-  \***************************************************************/
+/***/ "./apps/gallery-shared/utils/paginationFromSettings.js":
+/*!*************************************************************!*\
+  !*** ./apps/gallery-shared/utils/paginationFromSettings.js ***!
+  \*************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   editorPreviewPageBreakStep: () => (/* binding */ editorPreviewPageBreakStep),
+/* harmony export */   isAnyPaginationEnabledFromFlatLike: () => (/* binding */ isAnyPaginationEnabledFromFlatLike),
+/* harmony export */   isPaginationModeEnabledFromFlatLike: () => (/* binding */ isPaginationModeEnabledFromFlatLike),
+/* harmony export */   paginationFlatFromGroupedSettings: () => (/* binding */ paginationFlatFromGroupedSettings),
+/* harmony export */   paginationFromGroupedSettings: () => (/* binding */ paginationFromGroupedSettings),
+/* harmony export */   resolvePerPageFromFlatLike: () => (/* binding */ resolvePerPageFromFlatLike)
+/* harmony export */ });
+/* harmony import */ var _babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "./node_modules/@babel/runtime/helpers/esm/typeof.js");
+
+/**
+ * Derive pagination bootstrap fields from grouped v2 settings.
+ * Redux `enabled` follows the settings UI (numbered / infinite / load-more toggles only).
+ * `maxImagesCount` alone does not turn pagination on, so default saved counts do not hide images.
+ *
+ * @package
+ */
+
+/**
+ * @param {unknown} v
+ * @return {boolean} True when the UI flag is in an “on” state.
+ */
+function isTruthyPaginationFlag(v) {
+  if (v === true || v === 1 || v === '1') {
+    return true;
+  }
+  if (typeof v === 'string' && v.toLowerCase().trim() === 'true') {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Rough mobile match for per-page (parity with wp_is_mobile() in PHP).
+ * @return {boolean} True when the viewport is treated as mobile (narrow).
+ */
+function isLikelyMobileViewport() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  try {
+    return window.matchMedia('(max-width: 782px)').matches;
+  } catch (_unused) {
+    return false;
+  }
+}
+
+/**
+ * @param {Record<string, unknown>} flat
+ * @return {number} 0 when unset / unlimited
+ */
+function resolvePerPageFromFlatLike(flat) {
+  var mobile = isLikelyMobileViewport();
+  var mMobile = flat.maxImagesCount_mobile;
+  var mDesk = flat.maxImagesCount;
+  if (mobile && mMobile !== undefined && mMobile !== null && mMobile !== '' && !Number.isNaN(Number(mMobile)) && Number(mMobile) > 0) {
+    return Math.floor(Number(mMobile));
+  }
+  if (mDesk !== undefined && mDesk !== null && mDesk !== '' && !Number.isNaN(Number(mDesk)) && Number(mDesk) > 0) {
+    return Math.floor(Number(mDesk));
+  }
+  return 0;
+}
+function isTruthyPaginationSettingValue(val) {
+  if (val === undefined || val === null || val === false || val === 0 || val === '0' || val === '') {
+    return false;
+  }
+  if (typeof val === 'string') {
+    var t = val.toLowerCase().trim();
+    if (t === 'false' || t === 'no' || t === 'off' || t === '0') {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Numbered / infinite / load-more toggles only (matches what users enable in settings).
+ * Does not treat `maxImagesCount` alone as pagination on.
+ *
+ * @param {Record<string, unknown>} flat
+ * @return {boolean} True when at least one pagination mode is on.
+ */
+function isPaginationModeEnabledFromFlatLike(flat) {
+  for (var _i = 0, _arr = ['enable_pagination', 'enable_infinite_scroll', 'enable_load_more']; _i < _arr.length; _i++) {
+    var k = _arr[_i];
+    if (isTruthyPaginationSettingValue(flat[k])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Same idea as PHP `Modern_Gallery::is_any_pagination_enabled` (includes max-per-page).
+ *
+ * @param {Record<string, unknown>} flat
+ * @return {boolean} True when max-per-page or any pagination mode is active.
+ */
+function isAnyPaginationEnabledFromFlatLike(flat) {
+  if (resolvePerPageFromFlatLike(flat) > 0) {
+    return true;
+  }
+  return isPaginationModeEnabledFromFlatLike(flat);
+}
+
+/**
+ * Flat pagination keys from grouped `settings.pagination` (modula_settings_v2).
+ *
+ * @param {Object} settings Grouped v2 settings.
+ * @return {Record<string, unknown>} Shape compatible with resolvePerPage / isAnyEnabled helpers.
+ */
+function paginationFlatFromGroupedSettings(settings) {
+  var pg = settings && (0,_babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__["default"])(settings) === 'object' && settings.pagination && (0,_babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__["default"])(settings.pagination) === 'object' ? settings.pagination : {};
+  return {
+    maxImagesCount: pg.maxImagesCount,
+    maxImagesCount_mobile: pg.maxImagesCountMobile,
+    enable_pagination: pg.enablePagination,
+    enable_infinite_scroll: pg.enableInfiniteScroll,
+    enable_load_more: pg.enableLoadMore
+  };
+}
+
+/**
+ * Step (items per “page”) for settings-editor preview dividers, or null when nothing limits the grid.
+ * Requires a pagination mode toggle; `maxImagesCount` alone does not insert dividers.
+ *
+ * @param {Object} settings Grouped v2 settings.
+ * @return {number|null} Positive step, or null when pagination is fully off.
+ */
+function editorPreviewPageBreakStep(settings) {
+  var flat = paginationFlatFromGroupedSettings(settings);
+  if (!isPaginationModeEnabledFromFlatLike(flat)) {
+    return null;
+  }
+  var per = resolvePerPageFromFlatLike(flat);
+  if (per <= 0) {
+    per = 12;
+  }
+  return Math.max(1, per);
+}
+
+/**
+ * Build pagination slice fields from grouped settings.pagination (and totals from bootstrap).
+ *
+ * @param {Object}  settings              Grouped v2 settings.
+ * @param {Object}  options
+ * @param {number}  options.totalItems    Item count for totalPages (full gallery or first page + meta).
+ * @param {boolean} options.serverCatalog Same as bootstrap server paging.
+ * @return {Object} Partial pagination payload (enabled, mode, type, perPage, currentPage, totalItems, totalPages).
+ */
+function paginationFromGroupedSettings(settings) {
+  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  var _options$totalItems = options.totalItems,
+    totalItems = _options$totalItems === void 0 ? 0 : _options$totalItems,
+    _options$serverCatalo = options.serverCatalog,
+    serverCatalog = _options$serverCatalo === void 0 ? false : _options$serverCatalo;
+  var flat = paginationFlatFromGroupedSettings(settings);
+  var perPage = resolvePerPageFromFlatLike(flat);
+  if (perPage <= 0) {
+    perPage = 12;
+  }
+  var enabled = isPaginationModeEnabledFromFlatLike(flat);
+  var mode = 'page';
+  if (isTruthyPaginationFlag(flat.enable_infinite_scroll)) {
+    mode = 'infinite-scroll';
+  }
+  var type = serverCatalog && enabled ? 'server' : 'client';
+  var totalPages = enabled && perPage > 0 ? Math.ceil(Number(totalItems) / perPage) : 1;
+  if (totalPages < 1) {
+    totalPages = 1;
+  }
+  return {
+    enabled: enabled,
+    mode: mode,
+    type: type,
+    perPage: perPage,
+    currentPage: 1,
+    totalItems: totalItems,
+    totalPages: totalPages
+  };
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/utils/parallaxMasonryPresets.js":
+/*!*************************************************************!*\
+  !*** ./apps/gallery-shared/utils/parallaxMasonryPresets.js ***!
+  \*************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -5517,10 +6731,10 @@ function getParallaxMotionForColumns(presetId, columnCount) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/pictureSources.js":
-/*!*******************************************************!*\
-  !*** ./apps/frontend-gallery/utils/pictureSources.js ***!
-  \*******************************************************/
+/***/ "./apps/gallery-shared/utils/pictureSources.js":
+/*!*****************************************************!*\
+  !*** ./apps/gallery-shared/utils/pictureSources.js ***!
+  \*****************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -5561,27 +6775,34 @@ function getPictureSources(itemData, getMimeType) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/preloadState.js":
-/*!*****************************************************!*\
-  !*** ./apps/frontend-gallery/utils/preloadState.js ***!
-  \*****************************************************/
+/***/ "./apps/gallery-shared/utils/preloadState.js":
+/*!***************************************************!*\
+  !*** ./apps/gallery-shared/utils/preloadState.js ***!
+  \***************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   buildPreloadedState: () => (/* binding */ buildPreloadedState),
-/* harmony export */   isStoryLayoutDebugForced: () => (/* binding */ isStoryLayoutDebugForced),
-/* harmony export */   isUniformGridLayoutDebugForced: () => (/* binding */ isUniformGridLayoutDebugForced)
+/* harmony export */   buildCatalogFetchFunction: () => (/* binding */ buildCatalogFetchFunction),
+/* harmony export */   buildPreloadedState: () => (/* binding */ buildPreloadedState)
 /* harmony export */ });
 /* harmony import */ var _babel_runtime_helpers_toConsumableArray__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ "./node_modules/@babel/runtime/helpers/esm/toConsumableArray.js");
-/* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
-/* harmony import */ var _settingsToConfig__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./settingsToConfig */ "./apps/frontend-gallery/utils/settingsToConfig.js");
-/* harmony import */ var _storySettingsToCarousel__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./storySettingsToCarousel */ "./apps/frontend-gallery/utils/storySettingsToCarousel.js");
+/* harmony import */ var _babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "./node_modules/@babel/runtime/helpers/esm/typeof.js");
+/* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
+/* harmony import */ var _babel_runtime_helpers_asyncToGenerator__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "./node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js");
+/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @babel/runtime/regenerator */ "./node_modules/@babel/runtime/regenerator/index.js");
+/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _settingsToConfig__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./settingsToConfig */ "./apps/gallery-shared/utils/settingsToConfig.js");
+/* harmony import */ var _editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var _paginationFromSettings__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./paginationFromSettings */ "./apps/gallery-shared/utils/paginationFromSettings.js");
+
+
 
 
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0,_babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_1__["default"])(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0,_babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_2__["default"])(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+
 /**
  * Modula Gallery - Build preloaded Redux state from raw JSON data
  *
@@ -5595,56 +6816,70 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 
 
 
-/**
- * Force story layout on any gallery (debug). Enable via:
- * - URL: ?modula_debug_story=1
- * - or before gallery init: window.ModulaDebugStory = true
- *
- * @return {boolean}
- */
-function isStoryLayoutDebugForced() {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-  if (window.ModulaDebugStory === true) {
-    return true;
-  }
-  try {
-    var q = new URLSearchParams(window.location.search || '');
-    if (q.get('modula_debug_story') === '1' || q.get('modula_story') === '1') {
-      return true;
-    }
-  } catch (_unused) {
-    // ignore
-  }
-  return false;
-}
 
 /**
- * Force uniform-grid layout on any gallery (debug). Enable via:
- * - URL: ?modula_debug_uniform_grid=1 or ?modula_uniform_grid=1
- * - or before gallery init: window.ModulaDebugUniformGrid = true
+ * Build fetchFunction for server-side pagination/filter (REST modula/v2/gallery/{id}/items).
  *
- * Story debug takes precedence if both are enabled.
- *
- * @return {boolean}
+ * @param {string} itemsUrl Absolute or relative REST URL from PHP catalogApi.itemsUrl.
+ * @return {null|(function(Object): Promise<Object>)} Fetcher, or null if URL missing.
  */
-function isUniformGridLayoutDebugForced() {
-  if (typeof window === 'undefined') {
-    return false;
+function buildCatalogFetchFunction(itemsUrl) {
+  if (!itemsUrl || typeof itemsUrl !== 'string') {
+    return null;
   }
-  if (window.ModulaDebugUniformGrid === true) {
-    return true;
-  }
-  try {
-    var q = new URLSearchParams(window.location.search || '');
-    if (q.get('modula_debug_uniform_grid') === '1' || q.get('modula_uniform_grid') === '1') {
-      return true;
-    }
-  } catch (_unused2) {
-    // ignore
-  }
-  return false;
+  return /*#__PURE__*/function () {
+    var _ref = (0,_babel_runtime_helpers_asyncToGenerator__WEBPACK_IMPORTED_MODULE_3__["default"])(/*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_4___default().mark(function _callee(params) {
+      var _params$page, _params$perPage, _params$filters;
+      var origin, url, filters, res, message, errBody;
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_4___default().wrap(function _callee$(_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            origin = typeof window !== 'undefined' ? window.location.origin : '';
+            url = new URL(itemsUrl, origin || 'http://localhost');
+            url.searchParams.set('page', String((_params$page = params.page) !== null && _params$page !== void 0 ? _params$page : 1));
+            url.searchParams.set('per_page', String((_params$perPage = params.perPage) !== null && _params$perPage !== void 0 ? _params$perPage : 12));
+            filters = (_params$filters = params.filters) !== null && _params$filters !== void 0 ? _params$filters : [];
+            if (Array.isArray(filters) && filters.length > 0) {
+              url.searchParams.set('filters', JSON.stringify(filters));
+            }
+            _context.next = 8;
+            return fetch(url.toString(), {
+              credentials: 'same-origin'
+            });
+          case 8:
+            res = _context.sent;
+            if (res.ok) {
+              _context.next = 21;
+              break;
+            }
+            message = res.statusText;
+            _context.prev = 11;
+            _context.next = 14;
+            return res.json();
+          case 14:
+            errBody = _context.sent;
+            if (errBody !== null && errBody !== void 0 && errBody.message) {
+              message = errBody.message;
+            }
+            _context.next = 20;
+            break;
+          case 18:
+            _context.prev = 18;
+            _context.t0 = _context["catch"](11);
+          case 20:
+            throw new Error(message || "HTTP ".concat(res.status));
+          case 21:
+            return _context.abrupt("return", res.json());
+          case 22:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee, null, [[11, 18]]);
+    }));
+    return function (_x) {
+      return _ref.apply(this, arguments);
+    };
+  }();
 }
 
 /**
@@ -5656,69 +6891,56 @@ function isUniformGridLayoutDebugForced() {
  * @return {Object} Preloaded state for configureStore
  */
 function buildPreloadedState(data, element) {
-  var _data$pagination, _data$pagination2, _data$pagination3, _data$pagination4, _data$pagination5, _data$filtering, _data$filtering2, _data$filtering3;
-  var rawSettings = data.settings || {};
-  var debugStory = isStoryLayoutDebugForced();
-  var debugUniform = !debugStory && isUniformGridLayoutDebugForced();
-  var settings = debugStory && Object.keys(rawSettings).length > 0 ? _objectSpread(_objectSpread({}, rawSettings), {}, {
-    general: _objectSpread(_objectSpread({}, rawSettings.general || {}), {}, {
-      type: 'story'
-    })
-  }) : debugUniform && Object.keys(rawSettings).length > 0 ? _objectSpread(_objectSpread({}, rawSettings), {}, {
-    general: _objectSpread(_objectSpread({}, rawSettings.general || {}), {}, {
-      type: 'uniform-grid'
-    })
-  }) : rawSettings;
+  var _data$metadata, _effectivePaginationB, _effectivePaginationB2, _data$filtering, _data$filtering2, _data$filtering3, _data$catalogApi;
+  var settings = data.settings || {};
   var rawItems = Array.isArray(data.items) ? data.items : [];
-  var metadata = data.metadata || {};
+  var metadata = _objectSpread({}, data.metadata || {});
+  var isSettingsEditorPreview = metadata.displayContext === 'settings-editor-preview';
+  var bootstrapPagination = data.pagination && (0,_babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_1__["default"])(data.pagination) === 'object' ? _objectSpread({}, data.pagination) : {};
+  var effectivePaginationBootstrap = bootstrapPagination;
+  var shouldDerivePaginationFromSettings = Object.keys(settings).length > 0;
+  if (shouldDerivePaginationFromSettings) {
+    var _bootstrapPagination$;
+    var paginationModeOn = (0,_paginationFromSettings__WEBPACK_IMPORTED_MODULE_7__.isPaginationModeEnabledFromFlatLike)((0,_paginationFromSettings__WEBPACK_IMPORTED_MODULE_7__.paginationFlatFromGroupedSettings)(settings));
+    var serverCatalogForDerive = paginationModeOn && (bootstrapPagination.type === 'server' || metadata.catalogPaged === true);
+    if (isSettingsEditorPreview) {
+      serverCatalogForDerive = false;
+    }
+    var totalImagesForPagination = serverCatalogForDerive ? Number((_bootstrapPagination$ = bootstrapPagination.totalItems) !== null && _bootstrapPagination$ !== void 0 ? _bootstrapPagination$ : rawItems.length) : rawItems.length;
+    effectivePaginationBootstrap = _objectSpread(_objectSpread({}, bootstrapPagination), (0,_paginationFromSettings__WEBPACK_IMPORTED_MODULE_7__.paginationFromGroupedSettings)(settings, {
+      totalItems: totalImagesForPagination,
+      serverCatalog: serverCatalogForDerive
+    }));
+  }
   var galleryId = metadata.galleryId || element && (element.id || element.getAttribute('data-gallery-id')) || null;
 
   // Derive flat config from grouped settings (v2). Fallback to legacy data.config if no settings.
   var config;
   if (Object.keys(settings).length > 0) {
-    config = (0,_settingsToConfig__WEBPACK_IMPORTED_MODULE_2__.settingsToConfig)(settings);
+    config = (0,_settingsToConfig__WEBPACK_IMPORTED_MODULE_5__.settingsToConfig)(settings);
   } else {
     config = _objectSpread({}, data.config || {});
-    if (debugStory) {
-      config = _objectSpread(_objectSpread({}, config), {}, {
-        type: 'story',
-        storyCarousel: (0,_storySettingsToCarousel__WEBPACK_IMPORTED_MODULE_3__.storySettingsToCarousel)({})
-      });
-    } else if (debugUniform) {
-      config = _objectSpread(_objectSpread({}, config), {}, {
-        type: 'uniform-grid',
-        columns: 4,
-        gutter: 10,
-        desktopGutter: 10,
-        tabletGutter: 10,
-        mobileGutter: 10,
-        grid_type: 'automatic',
-        height: 280,
-        desktopHeight: 280,
-        tabletHeight: 280,
-        mobileHeight: 280,
-        enableResponsive: 1,
-        tabletColumns: 2,
-        mobileColumns: 1,
-        lightbox: config.lightbox || 'fancybox'
-      });
-    }
   }
-  var paginationMode = ((_data$pagination = data.pagination) === null || _data$pagination === void 0 ? void 0 : _data$pagination.mode) || 'page';
-  var paginationType = paginationMode === 'infinite-scroll' ? 'server' : ((_data$pagination2 = data.pagination) === null || _data$pagination2 === void 0 ? void 0 : _data$pagination2.type) || 'client';
+  var paginationMode = effectivePaginationBootstrap.mode || 'page';
+  var paginationType = paginationMode === 'infinite-scroll' ? 'server' : effectivePaginationBootstrap.type || 'client';
+  var visitorPaginationEnabled = isSettingsEditorPreview ? false : effectivePaginationBootstrap.enabled || false;
+  var isServerCatalog = visitorPaginationEnabled && (effectivePaginationBootstrap.type === 'server' || ((_data$metadata = data.metadata) === null || _data$metadata === void 0 ? void 0 : _data$metadata.catalogPaged) === true);
+  if (isSettingsEditorPreview) {
+    isServerCatalog = false;
+  }
   var pagination = {
-    enabled: ((_data$pagination3 = data.pagination) === null || _data$pagination3 === void 0 ? void 0 : _data$pagination3.enabled) || false,
+    enabled: visitorPaginationEnabled,
     mode: paginationMode,
     type: paginationType,
-    perPage: ((_data$pagination4 = data.pagination) === null || _data$pagination4 === void 0 ? void 0 : _data$pagination4.perPage) || 12,
-    currentPage: ((_data$pagination5 = data.pagination) === null || _data$pagination5 === void 0 ? void 0 : _data$pagination5.currentPage) || 1,
-    totalItems: rawItems.length,
-    totalPages: 1,
+    perPage: effectivePaginationBootstrap.perPage || 12,
+    currentPage: effectivePaginationBootstrap.currentPage || 1,
+    totalItems: isServerCatalog ? Number((_effectivePaginationB = effectivePaginationBootstrap.totalItems) !== null && _effectivePaginationB !== void 0 ? _effectivePaginationB : rawItems.length) : rawItems.length,
+    totalPages: isServerCatalog ? Math.max(1, Number((_effectivePaginationB2 = effectivePaginationBootstrap.totalPages) !== null && _effectivePaginationB2 !== void 0 ? _effectivePaginationB2 : 1)) : 1,
     hasMore: false,
     loading: false
   };
   var filtering = {
-    enabled: ((_data$filtering = data.filtering) === null || _data$filtering === void 0 ? void 0 : _data$filtering.enabled) || false,
+    enabled: isSettingsEditorPreview ? false : ((_data$filtering = data.filtering) === null || _data$filtering === void 0 ? void 0 : _data$filtering.enabled) || false,
     type: ((_data$filtering2 = data.filtering) === null || _data$filtering2 === void 0 ? void 0 : _data$filtering2.type) || 'client',
     activeFilters: [],
     availableFilters: ((_data$filtering3 = data.filtering) === null || _data$filtering3 === void 0 ? void 0 : _data$filtering3.availableFilters) || []
@@ -5732,13 +6954,27 @@ function buildPreloadedState(data, element) {
     pagination.totalItems = rawItems.length;
     pagination.totalPages = Math.ceil(rawItems.length / pagination.perPage) || 1;
   }
+  if (isServerCatalog) {
+    pagination.hasMore = pagination.currentPage < pagination.totalPages;
+  }
+  var layoutType = config.type || 'creative-gallery';
+  var skipEditorPageBreakLayouts = new Set(['slider', 'story', 'bnb', 'parallax-masonry']);
+  if (isSettingsEditorPreview && !skipEditorPageBreakLayouts.has(layoutType)) {
+    var step = (0,_paginationFromSettings__WEBPACK_IMPORTED_MODULE_7__.editorPreviewPageBreakStep)(settings);
+    if (step !== null) {
+      items = (0,_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__.insertEditorPreviewPageBreaks)(items, step);
+    }
+  }
+  var catalogFetch = isSettingsEditorPreview ? null : buildCatalogFetchFunction((_data$catalogApi = data.catalogApi) === null || _data$catalogApi === void 0 ? void 0 : _data$catalogApi.itemsUrl);
+  var catalogFetchResolved = isSettingsEditorPreview ? null : data.fetchFunction || catalogFetch || null;
+  var needsCatalogItemsFetch = isServerCatalog || filtering.enabled && filtering.type === 'server';
   return {
     gallery: {
       settings: settings,
       config: config,
       metadata: metadata,
       galleryId: galleryId,
-      fetchFunction: data.fetchFunction || null
+      fetchFunction: needsCatalogItemsFetch ? catalogFetchResolved : null
     },
     items: {
       items: items,
@@ -5752,10 +6988,10 @@ function buildPreloadedState(data, element) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/prepareItemData.js":
-/*!********************************************************!*\
-  !*** ./apps/frontend-gallery/utils/prepareItemData.js ***!
-  \********************************************************/
+/***/ "./apps/gallery-shared/utils/prepareItemData.js":
+/*!******************************************************!*\
+  !*** ./apps/gallery-shared/utils/prepareItemData.js ***!
+  \******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -5872,10 +7108,39 @@ function prepareItemData(itemData, config) {
       role: 'button'
     }, itemData.linkAttributes || itemData.link_attributes || {}),
     imgClasses: itemData.imgClasses || ['pic', "wp-image-".concat(itemData.id)],
-    imgAttributes: _objectSpread({
-      'data-valign': itemData.valign || 'middle',
-      'data-halign': itemData.halign || 'center'
-    }, itemData.imgAttributes || {}),
+    imgAttributes: function () {
+      var base = _objectSpread({
+        'data-valign': itemData.valign || 'middle',
+        'data-halign': itemData.halign || 'center'
+      }, itemData.imgAttributes || {});
+      var fx = itemData.focal_x;
+      var fy = itemData.focal_y;
+      if (fx !== undefined && fx !== null && fx !== '' && fy !== undefined && fy !== null && fy !== '') {
+        var nx = Number(fx);
+        var ny = Number(fy);
+        if (Number.isFinite(nx) && Number.isFinite(ny)) {
+          base['data-focal-x'] = String(Math.min(1, Math.max(0, nx)));
+          base['data-focal-y'] = String(Math.min(1, Math.max(0, ny)));
+        }
+      }
+      var fcx = itemData.focal_crop_x;
+      var fcy = itemData.focal_crop_y;
+      var fcw = itemData.focal_crop_w;
+      var fch = itemData.focal_crop_h;
+      if (fcx !== undefined && fcx !== null && fcx !== '' && fcy !== undefined && fcy !== null && fcy !== '' && fcw !== undefined && fcw !== null && fcw !== '' && fch !== undefined && fch !== null && fch !== '') {
+        var _nx = Number(fcx);
+        var _ny = Number(fcy);
+        var nw = Number(fcw);
+        var nh = Number(fch);
+        if (Number.isFinite(_nx) && Number.isFinite(_ny) && Number.isFinite(nw) && Number.isFinite(nh) && nw > 0 && nh > 0) {
+          base['data-focal-crop-x'] = String(Math.min(1, Math.max(0, _nx)));
+          base['data-focal-crop-y'] = String(Math.min(1, Math.max(0, _ny)));
+          base['data-focal-crop-w'] = String(Math.min(1, Math.max(1e-6, nw)));
+          base['data-focal-crop-h'] = String(Math.min(1, Math.max(1e-6, nh)));
+        }
+      }
+      return base;
+    }(),
     image: {
       src: itemData.src || itemData.thumbnail || itemData.url || '',
       alt: itemData.alt || itemData.title || '',
@@ -5910,10 +7175,10 @@ function prepareItemData(itemData, config) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/settingsToConfig.js":
-/*!*********************************************************!*\
-  !*** ./apps/frontend-gallery/utils/settingsToConfig.js ***!
-  \*********************************************************/
+/***/ "./apps/gallery-shared/utils/settingsToConfig.js":
+/*!*******************************************************!*\
+  !*** ./apps/gallery-shared/utils/settingsToConfig.js ***!
+  \*******************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -5923,9 +7188,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   settingsToConfig: () => (/* binding */ settingsToConfig)
 /* harmony export */ });
 /* harmony import */ var _babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "./node_modules/@babel/runtime/helpers/esm/typeof.js");
-/* harmony import */ var _parallaxMasonryPresets__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./parallaxMasonryPresets */ "./apps/frontend-gallery/utils/parallaxMasonryPresets.js");
-/* harmony import */ var _sliderSettingsToCarousel__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./sliderSettingsToCarousel */ "./apps/frontend-gallery/utils/sliderSettingsToCarousel.js");
-/* harmony import */ var _storySettingsToCarousel__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./storySettingsToCarousel */ "./apps/frontend-gallery/utils/storySettingsToCarousel.js");
+/* harmony import */ var _parallaxMasonryPresets__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./parallaxMasonryPresets */ "./apps/gallery-shared/utils/parallaxMasonryPresets.js");
+/* harmony import */ var _sliderSettingsToCarousel__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./sliderSettingsToCarousel */ "./apps/gallery-shared/utils/sliderSettingsToCarousel.js");
+/* harmony import */ var _storySettingsToCarousel__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./storySettingsToCarousel */ "./apps/gallery-shared/utils/storySettingsToCarousel.js");
 
 /**
  * Modula Gallery - Map grouped settings (v2 JSON) to flat config for the UI.
@@ -6113,10 +7378,10 @@ function settingsToConfig(settings) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/sliderSettingsToCarousel.js":
-/*!*****************************************************************!*\
-  !*** ./apps/frontend-gallery/utils/sliderSettingsToCarousel.js ***!
-  \*****************************************************************/
+/***/ "./apps/gallery-shared/utils/sliderSettingsToCarousel.js":
+/*!***************************************************************!*\
+  !*** ./apps/gallery-shared/utils/sliderSettingsToCarousel.js ***!
+  \***************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -6386,10 +7651,10 @@ function sliderSettingsToCarousel(settings) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/storySettingsToCarousel.js":
-/*!****************************************************************!*\
-  !*** ./apps/frontend-gallery/utils/storySettingsToCarousel.js ***!
-  \****************************************************************/
+/***/ "./apps/gallery-shared/utils/storySettingsToCarousel.js":
+/*!**************************************************************!*\
+  !*** ./apps/gallery-shared/utils/storySettingsToCarousel.js ***!
+  \**************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -6397,7 +7662,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   storySettingsToCarousel: () => (/* binding */ storySettingsToCarousel)
 /* harmony export */ });
-/* harmony import */ var _sliderSettingsToCarousel__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./sliderSettingsToCarousel */ "./apps/frontend-gallery/utils/sliderSettingsToCarousel.js");
+/* harmony import */ var _sliderSettingsToCarousel__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./sliderSettingsToCarousel */ "./apps/gallery-shared/utils/sliderSettingsToCarousel.js");
 /**
  * Fancyapps Carousel options for the “story” layout (single full-bleed slides, no dots/arrows).
  *
@@ -6468,10 +7733,10 @@ function storySettingsToCarousel(settings) {
 
 /***/ }),
 
-/***/ "./apps/frontend-gallery/utils/storyVideo.js":
-/*!***************************************************!*\
-  !*** ./apps/frontend-gallery/utils/storyVideo.js ***!
-  \***************************************************/
+/***/ "./apps/gallery-shared/utils/storyVideo.js":
+/*!*************************************************!*\
+  !*** ./apps/gallery-shared/utils/storyVideo.js ***!
+  \*************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -20242,6 +21507,1770 @@ var SchemaError = class extends Error {
 };
 
 
+
+/***/ }),
+
+/***/ "./node_modules/@tannin/compile/index.js":
+/*!***********************************************!*\
+  !*** ./node_modules/@tannin/compile/index.js ***!
+  \***********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ compile)
+/* harmony export */ });
+/* harmony import */ var _tannin_postfix__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @tannin/postfix */ "./node_modules/@tannin/postfix/index.js");
+/* harmony import */ var _tannin_evaluate__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @tannin/evaluate */ "./node_modules/@tannin/evaluate/index.js");
+
+
+
+/**
+ * Given a C expression, returns a function which can be called to evaluate its
+ * result.
+ *
+ * @example
+ *
+ * ```js
+ * import compile from '@tannin/compile';
+ *
+ * const evaluate = compile( 'n > 1' );
+ *
+ * evaluate( { n: 2 } );
+ * // ⇒ true
+ * ```
+ *
+ * @param {string} expression C expression.
+ *
+ * @return {(variables?:{[variable:string]:*})=>*} Compiled evaluator.
+ */
+function compile( expression ) {
+	var terms = (0,_tannin_postfix__WEBPACK_IMPORTED_MODULE_0__["default"])( expression );
+
+	return function( variables ) {
+		return (0,_tannin_evaluate__WEBPACK_IMPORTED_MODULE_1__["default"])( terms, variables );
+	};
+}
+
+
+/***/ }),
+
+/***/ "./node_modules/@tannin/evaluate/index.js":
+/*!************************************************!*\
+  !*** ./node_modules/@tannin/evaluate/index.js ***!
+  \************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ evaluate)
+/* harmony export */ });
+/**
+ * Operator callback functions.
+ *
+ * @type {Object}
+ */
+var OPERATORS = {
+	'!': function( a ) {
+		return ! a;
+	},
+	'*': function( a, b ) {
+		return a * b;
+	},
+	'/': function( a, b ) {
+		return a / b;
+	},
+	'%': function( a, b ) {
+		return a % b;
+	},
+	'+': function( a, b ) {
+		return a + b;
+	},
+	'-': function( a, b ) {
+		return a - b;
+	},
+	'<': function( a, b ) {
+		return a < b;
+	},
+	'<=': function( a, b ) {
+		return a <= b;
+	},
+	'>': function( a, b ) {
+		return a > b;
+	},
+	'>=': function( a, b ) {
+		return a >= b;
+	},
+	'==': function( a, b ) {
+		return a === b;
+	},
+	'!=': function( a, b ) {
+		return a !== b;
+	},
+	'&&': function( a, b ) {
+		return a && b;
+	},
+	'||': function( a, b ) {
+		return a || b;
+	},
+	'?:': function( a, b, c ) {
+		if ( a ) {
+			throw b;
+		}
+
+		return c;
+	},
+};
+
+/**
+ * Given an array of postfix terms and operand variables, returns the result of
+ * the postfix evaluation.
+ *
+ * @example
+ *
+ * ```js
+ * import evaluate from '@tannin/evaluate';
+ *
+ * // 3 + 4 * 5 / 6 ⇒ '3 4 5 * 6 / +'
+ * const terms = [ '3', '4', '5', '*', '6', '/', '+' ];
+ *
+ * evaluate( terms, {} );
+ * // ⇒ 6.333333333333334
+ * ```
+ *
+ * @param {string[]} postfix   Postfix terms.
+ * @param {Object}   variables Operand variables.
+ *
+ * @return {*} Result of evaluation.
+ */
+function evaluate( postfix, variables ) {
+	var stack = [],
+		i, j, args, getOperatorResult, term, value;
+
+	for ( i = 0; i < postfix.length; i++ ) {
+		term = postfix[ i ];
+
+		getOperatorResult = OPERATORS[ term ];
+		if ( getOperatorResult ) {
+			// Pop from stack by number of function arguments.
+			j = getOperatorResult.length;
+			args = Array( j );
+			while ( j-- ) {
+				args[ j ] = stack.pop();
+			}
+
+			try {
+				value = getOperatorResult.apply( null, args );
+			} catch ( earlyReturn ) {
+				return earlyReturn;
+			}
+		} else if ( variables.hasOwnProperty( term ) ) {
+			value = variables[ term ];
+		} else {
+			value = +term;
+		}
+
+		stack.push( value );
+	}
+
+	return stack[ 0 ];
+}
+
+
+/***/ }),
+
+/***/ "./node_modules/@tannin/plural-forms/index.js":
+/*!****************************************************!*\
+  !*** ./node_modules/@tannin/plural-forms/index.js ***!
+  \****************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ pluralForms)
+/* harmony export */ });
+/* harmony import */ var _tannin_compile__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @tannin/compile */ "./node_modules/@tannin/compile/index.js");
+
+
+/**
+ * Given a C expression, returns a function which, when called with a value,
+ * evaluates the result with the value assumed to be the "n" variable of the
+ * expression. The result will be coerced to its numeric equivalent.
+ *
+ * @param {string} expression C expression.
+ *
+ * @return {Function} Evaluator function.
+ */
+function pluralForms( expression ) {
+	var evaluate = (0,_tannin_compile__WEBPACK_IMPORTED_MODULE_0__["default"])( expression );
+
+	return function( n ) {
+		return +evaluate( { n: n } );
+	};
+}
+
+
+/***/ }),
+
+/***/ "./node_modules/@tannin/postfix/index.js":
+/*!***********************************************!*\
+  !*** ./node_modules/@tannin/postfix/index.js ***!
+  \***********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ postfix)
+/* harmony export */ });
+var PRECEDENCE, OPENERS, TERMINATORS, PATTERN;
+
+/**
+ * Operator precedence mapping.
+ *
+ * @type {Object}
+ */
+PRECEDENCE = {
+	'(': 9,
+	'!': 8,
+	'*': 7,
+	'/': 7,
+	'%': 7,
+	'+': 6,
+	'-': 6,
+	'<': 5,
+	'<=': 5,
+	'>': 5,
+	'>=': 5,
+	'==': 4,
+	'!=': 4,
+	'&&': 3,
+	'||': 2,
+	'?': 1,
+	'?:': 1,
+};
+
+/**
+ * Characters which signal pair opening, to be terminated by terminators.
+ *
+ * @type {string[]}
+ */
+OPENERS = [ '(', '?' ];
+
+/**
+ * Characters which signal pair termination, the value an array with the
+ * opener as its first member. The second member is an optional operator
+ * replacement to push to the stack.
+ *
+ * @type {string[]}
+ */
+TERMINATORS = {
+	')': [ '(' ],
+	':': [ '?', '?:' ],
+};
+
+/**
+ * Pattern matching operators and openers.
+ *
+ * @type {RegExp}
+ */
+PATTERN = /<=|>=|==|!=|&&|\|\||\?:|\(|!|\*|\/|%|\+|-|<|>|\?|\)|:/;
+
+/**
+ * Given a C expression, returns the equivalent postfix (Reverse Polish)
+ * notation terms as an array.
+ *
+ * If a postfix string is desired, simply `.join( ' ' )` the result.
+ *
+ * @example
+ *
+ * ```js
+ * import postfix from '@tannin/postfix';
+ *
+ * postfix( 'n > 1' );
+ * // ⇒ [ 'n', '1', '>' ]
+ * ```
+ *
+ * @param {string} expression C expression.
+ *
+ * @return {string[]} Postfix terms.
+ */
+function postfix( expression ) {
+	var terms = [],
+		stack = [],
+		match, operator, term, element;
+
+	while ( ( match = expression.match( PATTERN ) ) ) {
+		operator = match[ 0 ];
+
+		// Term is the string preceding the operator match. It may contain
+		// whitespace, and may be empty (if operator is at beginning).
+		term = expression.substr( 0, match.index ).trim();
+		if ( term ) {
+			terms.push( term );
+		}
+
+		while ( ( element = stack.pop() ) ) {
+			if ( TERMINATORS[ operator ] ) {
+				if ( TERMINATORS[ operator ][ 0 ] === element ) {
+					// Substitution works here under assumption that because
+					// the assigned operator will no longer be a terminator, it
+					// will be pushed to the stack during the condition below.
+					operator = TERMINATORS[ operator ][ 1 ] || operator;
+					break;
+				}
+			} else if ( OPENERS.indexOf( element ) >= 0 || PRECEDENCE[ element ] < PRECEDENCE[ operator ] ) {
+				// Push to stack if either an opener or when pop reveals an
+				// element of lower precedence.
+				stack.push( element );
+				break;
+			}
+
+			// For each popped from stack, push to terms.
+			terms.push( element );
+		}
+
+		if ( ! TERMINATORS[ operator ] ) {
+			stack.push( operator );
+		}
+
+		// Slice matched fragment from expression to continue match.
+		expression = expression.substr( match.index + operator.length );
+	}
+
+	// Push remainder of operand, if exists, to terms.
+	expression = expression.trim();
+	if ( expression ) {
+		terms.push( expression );
+	}
+
+	// Pop remaining items from stack into terms.
+	return terms.concat( stack.reverse() );
+}
+
+
+/***/ }),
+
+/***/ "./node_modules/@tannin/sprintf/src/index.js":
+/*!***************************************************!*\
+  !*** ./node_modules/@tannin/sprintf/src/index.js ***!
+  \***************************************************/
+/***/ ((__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ sprintf)
+/* harmony export */ });
+/**
+ * Regular expression matching format placeholder syntax.
+ *
+ * The pattern for matching named arguments is a naive and incomplete matcher
+ * against valid JavaScript identifier names.
+ *
+ * via Mathias Bynens:
+ *
+ * >An identifier must start with $, _, or any character in the Unicode
+ * >categories “Uppercase letter (Lu)”, “Lowercase letter (Ll)”, “Titlecase
+ * >letter (Lt)”, “Modifier letter (Lm)”, “Other letter (Lo)”, or “Letter
+ * >number (Nl)”.
+ * >
+ * >The rest of the string can contain the same characters, plus any U+200C zero
+ * >width non-joiner characters, U+200D zero width joiner characters, and
+ * >characters in the Unicode categories “Non-spacing mark (Mn)”, “Spacing
+ * >combining mark (Mc)”, “Decimal digit number (Nd)”, or “Connector
+ * >punctuation (Pc)”.
+ *
+ * If browser support is constrained to those supporting ES2015, this could be
+ * made more accurate using the `u` flag:
+ *
+ * ```
+ * /^[$_\p{L}\p{Nl}][$_\p{L}\p{Nl}\u200C\u200D\p{Mn}\p{Mc}\p{Nd}\p{Pc}]*$/u;
+ * ```
+ *
+ * @see http://www.pixelbeat.org/programming/gcc/format_specs.html
+ * @see https://mathiasbynens.be/notes/javascript-identifiers#valid-identifier-names
+ *
+ * @type {RegExp}
+ */
+var PATTERN =
+	/%(((\d+)\$)|(\(([$_a-zA-Z][$_a-zA-Z0-9]*)\)))?[ +0#-]*\d*(\.(\d+|\*))?(ll|[lhqL])?([cduxXefgsp%])/g;
+//               ▲         ▲                    ▲       ▲  ▲            ▲           ▲ type
+//               │         │                    │       │  │            └ Length (unsupported)
+//               │         │                    │       │  └ Precision / max width
+//               │         │                    │       └ Min width (unsupported)
+//               │         │                    └ Flags (unsupported)
+//               └ Index   └ Name (for named arguments)
+/**
+ * Given a format string, returns string with arguments interpolatation.
+ * Arguments can either be provided directly via function arguments spread, or
+ * with an array as the second argument.
+ *
+ * @see https://en.wikipedia.org/wiki/Printf_format_string
+ *
+ * @example
+ *
+ * ```js
+ * import sprintf from '@tannin/sprintf';
+ *
+ * sprintf( 'Hello %s!', 'world' );
+ * // ⇒ 'Hello world!'
+ * ```
+ * @template {string} T
+ * @overload
+ * @param {T} string - string printf format string
+ * @param {...import('../types').SprintfArgs<T>} args - arguments to interpolate
+ *
+ * @return {string} Formatted string.
+ */
+
+/**
+ * Given a format string, returns string with arguments interpolatation.
+ * Arguments can either be provided directly via function arguments spread, or
+ * with an array as the second argument.
+ *
+ * @see https://en.wikipedia.org/wiki/Printf_format_string
+ *
+ * @example
+ *
+ * ```js
+ * import sprintf from '@tannin/sprintf';
+ *
+ * sprintf( 'Hello %s!', 'world' );
+ * // ⇒ 'Hello world!'
+ * ```
+ * @template {string} T
+ * @overload
+ * @param {T} string - string printf format string
+ * @param {import('../types').SprintfArgs<T>} args - arguments to interpolate
+ *
+ * @return {string} Formatted string.
+ */
+
+/**
+ * Given a format string, returns string with arguments interpolatation.
+ * Arguments can either be provided directly via function arguments spread, or
+ * with an array as the second argument.
+ *
+ * @see https://en.wikipedia.org/wiki/Printf_format_string
+ *
+ * @example
+ *
+ * ```js
+ * import sprintf from '@tannin/sprintf';
+ *
+ * sprintf( 'Hello %s!', 'world' );
+ * // ⇒ 'Hello world!'
+ * ```
+ * @template {string} T
+ * @param {T} string - string printf format string
+ * @param {...import('../types').SprintfArgs<T>} args - arguments to interpolate
+ *
+ * @return {string} Formatted string.
+ */
+function sprintf(string, ...args) {
+	var i = 0;
+	if (Array.isArray(args[0])) {
+		args = /** @type {import('../types').SprintfArgs<T>[]} */ (
+			/** @type {unknown} */ args[0]
+		);
+	}
+
+	return string.replace(PATTERN, function () {
+		var index,
+			// name needs to be documented as `string | undefined` else value will have tpye unknown.
+			/**
+			 * Name of the argument to substitute, if any.
+			 *
+			 * @type {string | undefined}
+			 */
+			name,
+			precision,
+			type,
+			value;
+
+		index = arguments[3];
+		name = arguments[5];
+		precision = arguments[7];
+		type = arguments[9];
+
+		// There's no placeholder substitution in the explicit "%", meaning it
+		// is not necessary to increment argument index.
+		if (type === '%') {
+			return '%';
+		}
+
+		// Asterisk precision determined by peeking / shifting next argument.
+		if (precision === '*') {
+			precision = args[i];
+			i++;
+		}
+
+		if (name === undefined) {
+			// If not a positional argument, use counter value.
+			if (index === undefined) {
+				index = i + 1;
+			}
+
+			i++;
+
+			// Positional argument.
+			value = args[index - 1];
+		} else if (
+			args[0] &&
+			typeof args[0] === 'object' &&
+			args[0].hasOwnProperty(name)
+		) {
+			// If it's a named argument, use name.
+			value = args[0][name];
+		}
+
+		// Parse as type.
+		if (type === 'f') {
+			value = parseFloat(value) || 0;
+		} else if (type === 'd') {
+			value = parseInt(value) || 0;
+		}
+
+		// Apply precision.
+		if (precision !== undefined) {
+			if (type === 'f') {
+				value = value.toFixed(precision);
+			} else if (type === 's') {
+				value = value.substr(0, precision);
+			}
+		}
+
+		// To avoid "undefined" concatenation, return empty string if no
+		// placeholder substitution can be performed.
+		return value !== undefined && value !== null ? value : '';
+	});
+}
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/build-module/create-i18n.js":
+/*!******************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/build-module/create-i18n.js ***!
+  \******************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   createI18n: () => (/* binding */ createI18n)
+/* harmony export */ });
+/* harmony import */ var tannin__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! tannin */ "./node_modules/tannin/index.js");
+// packages/i18n/src/create-i18n.ts
+
+var DEFAULT_LOCALE_DATA = {
+  "": {
+    plural_forms(n) {
+      return n === 1 ? 0 : 1;
+    }
+  }
+};
+var I18N_HOOK_REGEXP = /^i18n\.(n?gettext|has_translation)(_|$)/;
+var createI18n = (initialData, initialDomain, hooks) => {
+  const tannin = new tannin__WEBPACK_IMPORTED_MODULE_0__["default"]({});
+  const listeners = /* @__PURE__ */ new Set();
+  const notifyListeners = () => {
+    listeners.forEach((listener) => listener());
+  };
+  const subscribe = (callback) => {
+    listeners.add(callback);
+    return () => listeners.delete(callback);
+  };
+  const getLocaleData = (domain = "default") => tannin.data[domain];
+  const doSetLocaleData = (data, domain = "default") => {
+    tannin.data[domain] = {
+      ...tannin.data[domain],
+      ...data
+    };
+    tannin.data[domain][""] = {
+      ...DEFAULT_LOCALE_DATA[""],
+      ...tannin.data[domain]?.[""]
+    };
+    delete tannin.pluralForms[domain];
+  };
+  const setLocaleData = (data, domain) => {
+    doSetLocaleData(data, domain);
+    notifyListeners();
+  };
+  const addLocaleData = (data, domain = "default") => {
+    tannin.data[domain] = {
+      ...tannin.data[domain],
+      ...data,
+      // Populate default domain configuration (supported locale date which omits
+      // a plural forms expression).
+      "": {
+        ...DEFAULT_LOCALE_DATA[""],
+        ...tannin.data[domain]?.[""],
+        ...data?.[""]
+      }
+    };
+    delete tannin.pluralForms[domain];
+    notifyListeners();
+  };
+  const resetLocaleData = (data, domain) => {
+    tannin.data = {};
+    tannin.pluralForms = {};
+    setLocaleData(data, domain);
+  };
+  const dcnpgettext = (domain = "default", context, single, plural, number) => {
+    if (!tannin.data[domain]) {
+      doSetLocaleData(void 0, domain);
+    }
+    return tannin.dcnpgettext(domain, context, single, plural, number);
+  };
+  const getFilterDomain = (domain) => domain || "default";
+  const __ = (text, domain) => {
+    let translation = dcnpgettext(domain, void 0, text);
+    if (!hooks) {
+      return translation;
+    }
+    translation = hooks.applyFilters(
+      "i18n.gettext",
+      translation,
+      text,
+      domain
+    );
+    return hooks.applyFilters(
+      "i18n.gettext_" + getFilterDomain(domain),
+      translation,
+      text,
+      domain
+    );
+  };
+  const _x = (text, context, domain) => {
+    let translation = dcnpgettext(domain, context, text);
+    if (!hooks) {
+      return translation;
+    }
+    translation = hooks.applyFilters(
+      "i18n.gettext_with_context",
+      translation,
+      text,
+      context,
+      domain
+    );
+    return hooks.applyFilters(
+      "i18n.gettext_with_context_" + getFilterDomain(domain),
+      translation,
+      text,
+      context,
+      domain
+    );
+  };
+  const _n = (single, plural, number, domain) => {
+    let translation = dcnpgettext(
+      domain,
+      void 0,
+      single,
+      plural,
+      number
+    );
+    if (!hooks) {
+      return translation;
+    }
+    translation = hooks.applyFilters(
+      "i18n.ngettext",
+      translation,
+      single,
+      plural,
+      number,
+      domain
+    );
+    return hooks.applyFilters(
+      "i18n.ngettext_" + getFilterDomain(domain),
+      translation,
+      single,
+      plural,
+      number,
+      domain
+    );
+  };
+  const _nx = (single, plural, number, context, domain) => {
+    let translation = dcnpgettext(
+      domain,
+      context,
+      single,
+      plural,
+      number
+    );
+    if (!hooks) {
+      return translation;
+    }
+    translation = hooks.applyFilters(
+      "i18n.ngettext_with_context",
+      translation,
+      single,
+      plural,
+      number,
+      context,
+      domain
+    );
+    return hooks.applyFilters(
+      "i18n.ngettext_with_context_" + getFilterDomain(domain),
+      translation,
+      single,
+      plural,
+      number,
+      context,
+      domain
+    );
+  };
+  const isRTL = () => {
+    return "rtl" === _x("ltr", "text direction");
+  };
+  const hasTranslation = (single, context, domain) => {
+    const key = context ? context + "" + single : single;
+    let result = !!tannin.data?.[domain ?? "default"]?.[key];
+    if (hooks) {
+      result = hooks.applyFilters(
+        "i18n.has_translation",
+        result,
+        single,
+        context,
+        domain
+      );
+      result = hooks.applyFilters(
+        "i18n.has_translation_" + getFilterDomain(domain),
+        result,
+        single,
+        context,
+        domain
+      );
+    }
+    return result;
+  };
+  if (initialData) {
+    setLocaleData(initialData, initialDomain);
+  }
+  if (hooks) {
+    const onHookAddedOrRemoved = (hookName) => {
+      if (I18N_HOOK_REGEXP.test(hookName)) {
+        notifyListeners();
+      }
+    };
+    hooks.addAction("hookAdded", "core/i18n", onHookAddedOrRemoved);
+    hooks.addAction("hookRemoved", "core/i18n", onHookAddedOrRemoved);
+  }
+  return {
+    getLocaleData,
+    setLocaleData,
+    addLocaleData,
+    resetLocaleData,
+    subscribe,
+    __,
+    _x,
+    _n,
+    _nx,
+    isRTL,
+    hasTranslation
+  };
+};
+
+//# sourceMappingURL=create-i18n.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/build-module/default-i18n.js":
+/*!*******************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/build-module/default-i18n.js ***!
+  \*******************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   __: () => (/* binding */ __),
+/* harmony export */   _n: () => (/* binding */ _n),
+/* harmony export */   _nx: () => (/* binding */ _nx),
+/* harmony export */   _x: () => (/* binding */ _x),
+/* harmony export */   "default": () => (/* binding */ default_i18n_default),
+/* harmony export */   getLocaleData: () => (/* binding */ getLocaleData),
+/* harmony export */   hasTranslation: () => (/* binding */ hasTranslation),
+/* harmony export */   isRTL: () => (/* binding */ isRTL),
+/* harmony export */   resetLocaleData: () => (/* binding */ resetLocaleData),
+/* harmony export */   setLocaleData: () => (/* binding */ setLocaleData),
+/* harmony export */   subscribe: () => (/* binding */ subscribe)
+/* harmony export */ });
+/* harmony import */ var _create_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./create-i18n */ "./node_modules/@wordpress/i18n/build-module/create-i18n.js");
+/* harmony import */ var _wordpress_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/hooks */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/index.js");
+// packages/i18n/src/default-i18n.ts
+
+
+var i18n = (0,_create_i18n__WEBPACK_IMPORTED_MODULE_0__.createI18n)(void 0, void 0, _wordpress_hooks__WEBPACK_IMPORTED_MODULE_1__.defaultHooks);
+var default_i18n_default = i18n;
+var getLocaleData = i18n.getLocaleData.bind(i18n);
+var setLocaleData = i18n.setLocaleData.bind(i18n);
+var resetLocaleData = i18n.resetLocaleData.bind(i18n);
+var subscribe = i18n.subscribe.bind(i18n);
+var __ = i18n.__.bind(i18n);
+var _x = i18n._x.bind(i18n);
+var _n = i18n._n.bind(i18n);
+var _nx = i18n._nx.bind(i18n);
+var isRTL = i18n.isRTL.bind(i18n);
+var hasTranslation = i18n.hasTranslation.bind(i18n);
+
+//# sourceMappingURL=default-i18n.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/build-module/index.js":
+/*!************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/build-module/index.js ***!
+  \************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   __: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__.__),
+/* harmony export */   _n: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__._n),
+/* harmony export */   _nx: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__._nx),
+/* harmony export */   _x: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__._x),
+/* harmony export */   createI18n: () => (/* reexport safe */ _create_i18n__WEBPACK_IMPORTED_MODULE_1__.createI18n),
+/* harmony export */   defaultI18n: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__["default"]),
+/* harmony export */   getLocaleData: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__.getLocaleData),
+/* harmony export */   hasTranslation: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__.hasTranslation),
+/* harmony export */   isRTL: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__.isRTL),
+/* harmony export */   resetLocaleData: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__.resetLocaleData),
+/* harmony export */   setLocaleData: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__.setLocaleData),
+/* harmony export */   sprintf: () => (/* reexport safe */ _sprintf__WEBPACK_IMPORTED_MODULE_0__.sprintf),
+/* harmony export */   subscribe: () => (/* reexport safe */ _default_i18n__WEBPACK_IMPORTED_MODULE_2__.subscribe)
+/* harmony export */ });
+/* harmony import */ var _sprintf__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./sprintf */ "./node_modules/@wordpress/i18n/build-module/sprintf.js");
+/* harmony import */ var _create_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./create-i18n */ "./node_modules/@wordpress/i18n/build-module/create-i18n.js");
+/* harmony import */ var _default_i18n__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./default-i18n */ "./node_modules/@wordpress/i18n/build-module/default-i18n.js");
+// packages/i18n/src/index.ts
+
+
+
+
+//# sourceMappingURL=index.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/build-module/sprintf.js":
+/*!**************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/build-module/sprintf.js ***!
+  \**************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   sprintf: () => (/* binding */ sprintf)
+/* harmony export */ });
+/* harmony import */ var _tannin_sprintf__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @tannin/sprintf */ "./node_modules/@tannin/sprintf/src/index.js");
+// packages/i18n/src/sprintf.ts
+
+function sprintf(format, ...args) {
+  return (0,_tannin_sprintf__WEBPACK_IMPORTED_MODULE_0__["default"])(format, ...args);
+}
+
+//# sourceMappingURL=sprintf.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createAddHook.js":
+/*!**************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createAddHook.js ***!
+  \**************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ createAddHook_default)
+/* harmony export */ });
+/* harmony import */ var _validateNamespace__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./validateNamespace */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateNamespace.js");
+/* harmony import */ var _validateHookName__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./validateHookName */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateHookName.js");
+// packages/hooks/src/createAddHook.ts
+
+
+function createAddHook(hooks, storeKey) {
+  return function addHook(hookName, namespace, callback, priority = 10) {
+    const hooksStore = hooks[storeKey];
+    if (!(0,_validateHookName__WEBPACK_IMPORTED_MODULE_1__["default"])(hookName)) {
+      return;
+    }
+    if (!(0,_validateNamespace__WEBPACK_IMPORTED_MODULE_0__["default"])(namespace)) {
+      return;
+    }
+    if ("function" !== typeof callback) {
+      console.error("The hook callback must be a function.");
+      return;
+    }
+    if ("number" !== typeof priority) {
+      console.error(
+        "If specified, the hook priority must be a number."
+      );
+      return;
+    }
+    const handler = { callback, priority, namespace };
+    if (hooksStore[hookName]) {
+      const handlers = hooksStore[hookName].handlers;
+      let i;
+      for (i = handlers.length; i > 0; i--) {
+        if (priority >= handlers[i - 1].priority) {
+          break;
+        }
+      }
+      if (i === handlers.length) {
+        handlers[i] = handler;
+      } else {
+        handlers.splice(i, 0, handler);
+      }
+      hooksStore.__current.forEach((hookInfo) => {
+        if (hookInfo.name === hookName && hookInfo.currentIndex >= i) {
+          hookInfo.currentIndex++;
+        }
+      });
+    } else {
+      hooksStore[hookName] = {
+        handlers: [handler],
+        runs: 0
+      };
+    }
+    if (hookName !== "hookAdded") {
+      hooks.doAction(
+        "hookAdded",
+        hookName,
+        namespace,
+        callback,
+        priority
+      );
+    }
+  };
+}
+var createAddHook_default = createAddHook;
+
+//# sourceMappingURL=createAddHook.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createCurrentHook.js":
+/*!******************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createCurrentHook.js ***!
+  \******************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ createCurrentHook_default)
+/* harmony export */ });
+// packages/hooks/src/createCurrentHook.ts
+function createCurrentHook(hooks, storeKey) {
+  return function currentHook() {
+    const hooksStore = hooks[storeKey];
+    const currentArray = Array.from(hooksStore.__current);
+    return currentArray.at(-1)?.name ?? null;
+  };
+}
+var createCurrentHook_default = createCurrentHook;
+
+//# sourceMappingURL=createCurrentHook.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createDidHook.js":
+/*!**************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createDidHook.js ***!
+  \**************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ createDidHook_default)
+/* harmony export */ });
+/* harmony import */ var _validateHookName__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./validateHookName */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateHookName.js");
+// packages/hooks/src/createDidHook.ts
+
+function createDidHook(hooks, storeKey) {
+  return function didHook(hookName) {
+    const hooksStore = hooks[storeKey];
+    if (!(0,_validateHookName__WEBPACK_IMPORTED_MODULE_0__["default"])(hookName)) {
+      return;
+    }
+    return hooksStore[hookName] && hooksStore[hookName].runs ? hooksStore[hookName].runs : 0;
+  };
+}
+var createDidHook_default = createDidHook;
+
+//# sourceMappingURL=createDidHook.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createDoingHook.js":
+/*!****************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createDoingHook.js ***!
+  \****************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ createDoingHook_default)
+/* harmony export */ });
+// packages/hooks/src/createDoingHook.ts
+function createDoingHook(hooks, storeKey) {
+  return function doingHook(hookName) {
+    const hooksStore = hooks[storeKey];
+    if ("undefined" === typeof hookName) {
+      return hooksStore.__current.size > 0;
+    }
+    return Array.from(hooksStore.__current).some(
+      (hook) => hook.name === hookName
+    );
+  };
+}
+var createDoingHook_default = createDoingHook;
+
+//# sourceMappingURL=createDoingHook.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createHasHook.js":
+/*!**************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createHasHook.js ***!
+  \**************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ createHasHook_default)
+/* harmony export */ });
+// packages/hooks/src/createHasHook.ts
+function createHasHook(hooks, storeKey) {
+  return function hasHook(hookName, namespace) {
+    const hooksStore = hooks[storeKey];
+    if ("undefined" !== typeof namespace) {
+      return hookName in hooksStore && hooksStore[hookName].handlers.some(
+        (hook) => hook.namespace === namespace
+      );
+    }
+    return hookName in hooksStore;
+  };
+}
+var createHasHook_default = createHasHook;
+
+//# sourceMappingURL=createHasHook.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createHooks.js":
+/*!************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createHooks.js ***!
+  \************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   _Hooks: () => (/* binding */ _Hooks),
+/* harmony export */   "default": () => (/* binding */ createHooks_default)
+/* harmony export */ });
+/* harmony import */ var _createAddHook__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./createAddHook */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createAddHook.js");
+/* harmony import */ var _createRemoveHook__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./createRemoveHook */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createRemoveHook.js");
+/* harmony import */ var _createHasHook__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./createHasHook */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createHasHook.js");
+/* harmony import */ var _createRunHook__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./createRunHook */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createRunHook.js");
+/* harmony import */ var _createCurrentHook__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./createCurrentHook */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createCurrentHook.js");
+/* harmony import */ var _createDoingHook__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./createDoingHook */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createDoingHook.js");
+/* harmony import */ var _createDidHook__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./createDidHook */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createDidHook.js");
+// packages/hooks/src/createHooks.ts
+
+
+
+
+
+
+
+var _Hooks = class {
+  actions;
+  filters;
+  addAction;
+  addFilter;
+  removeAction;
+  removeFilter;
+  hasAction;
+  hasFilter;
+  removeAllActions;
+  removeAllFilters;
+  doAction;
+  doActionAsync;
+  applyFilters;
+  applyFiltersAsync;
+  currentAction;
+  currentFilter;
+  doingAction;
+  doingFilter;
+  didAction;
+  didFilter;
+  constructor() {
+    this.actions = /* @__PURE__ */ Object.create(null);
+    this.actions.__current = /* @__PURE__ */ new Set();
+    this.filters = /* @__PURE__ */ Object.create(null);
+    this.filters.__current = /* @__PURE__ */ new Set();
+    this.addAction = (0,_createAddHook__WEBPACK_IMPORTED_MODULE_0__["default"])(this, "actions");
+    this.addFilter = (0,_createAddHook__WEBPACK_IMPORTED_MODULE_0__["default"])(this, "filters");
+    this.removeAction = (0,_createRemoveHook__WEBPACK_IMPORTED_MODULE_1__["default"])(this, "actions");
+    this.removeFilter = (0,_createRemoveHook__WEBPACK_IMPORTED_MODULE_1__["default"])(this, "filters");
+    this.hasAction = (0,_createHasHook__WEBPACK_IMPORTED_MODULE_2__["default"])(this, "actions");
+    this.hasFilter = (0,_createHasHook__WEBPACK_IMPORTED_MODULE_2__["default"])(this, "filters");
+    this.removeAllActions = (0,_createRemoveHook__WEBPACK_IMPORTED_MODULE_1__["default"])(this, "actions", true);
+    this.removeAllFilters = (0,_createRemoveHook__WEBPACK_IMPORTED_MODULE_1__["default"])(this, "filters", true);
+    this.doAction = (0,_createRunHook__WEBPACK_IMPORTED_MODULE_3__["default"])(this, "actions", false, false);
+    this.doActionAsync = (0,_createRunHook__WEBPACK_IMPORTED_MODULE_3__["default"])(this, "actions", false, true);
+    this.applyFilters = (0,_createRunHook__WEBPACK_IMPORTED_MODULE_3__["default"])(this, "filters", true, false);
+    this.applyFiltersAsync = (0,_createRunHook__WEBPACK_IMPORTED_MODULE_3__["default"])(this, "filters", true, true);
+    this.currentAction = (0,_createCurrentHook__WEBPACK_IMPORTED_MODULE_4__["default"])(this, "actions");
+    this.currentFilter = (0,_createCurrentHook__WEBPACK_IMPORTED_MODULE_4__["default"])(this, "filters");
+    this.doingAction = (0,_createDoingHook__WEBPACK_IMPORTED_MODULE_5__["default"])(this, "actions");
+    this.doingFilter = (0,_createDoingHook__WEBPACK_IMPORTED_MODULE_5__["default"])(this, "filters");
+    this.didAction = (0,_createDidHook__WEBPACK_IMPORTED_MODULE_6__["default"])(this, "actions");
+    this.didFilter = (0,_createDidHook__WEBPACK_IMPORTED_MODULE_6__["default"])(this, "filters");
+  }
+};
+function createHooks() {
+  return new _Hooks();
+}
+var createHooks_default = createHooks;
+
+//# sourceMappingURL=createHooks.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createRemoveHook.js":
+/*!*****************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createRemoveHook.js ***!
+  \*****************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ createRemoveHook_default)
+/* harmony export */ });
+/* harmony import */ var _validateNamespace__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./validateNamespace */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateNamespace.js");
+/* harmony import */ var _validateHookName__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./validateHookName */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateHookName.js");
+// packages/hooks/src/createRemoveHook.ts
+
+
+function createRemoveHook(hooks, storeKey, removeAll = false) {
+  return function removeHook(hookName, namespace) {
+    const hooksStore = hooks[storeKey];
+    if (!(0,_validateHookName__WEBPACK_IMPORTED_MODULE_1__["default"])(hookName)) {
+      return;
+    }
+    if (!removeAll && !(0,_validateNamespace__WEBPACK_IMPORTED_MODULE_0__["default"])(namespace)) {
+      return;
+    }
+    if (!hooksStore[hookName]) {
+      return 0;
+    }
+    let handlersRemoved = 0;
+    if (removeAll) {
+      handlersRemoved = hooksStore[hookName].handlers.length;
+      hooksStore[hookName] = {
+        runs: hooksStore[hookName].runs,
+        handlers: []
+      };
+    } else {
+      const handlers = hooksStore[hookName].handlers;
+      for (let i = handlers.length - 1; i >= 0; i--) {
+        if (handlers[i].namespace === namespace) {
+          handlers.splice(i, 1);
+          handlersRemoved++;
+          hooksStore.__current.forEach((hookInfo) => {
+            if (hookInfo.name === hookName && hookInfo.currentIndex >= i) {
+              hookInfo.currentIndex--;
+            }
+          });
+        }
+      }
+    }
+    if (hookName !== "hookRemoved") {
+      hooks.doAction("hookRemoved", hookName, namespace);
+    }
+    return handlersRemoved;
+  };
+}
+var createRemoveHook_default = createRemoveHook;
+
+//# sourceMappingURL=createRemoveHook.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createRunHook.js":
+/*!**************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createRunHook.js ***!
+  \**************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ createRunHook_default)
+/* harmony export */ });
+// packages/hooks/src/createRunHook.ts
+function createRunHook(hooks, storeKey, returnFirstArg, async) {
+  return function runHook(hookName, ...args) {
+    const hooksStore = hooks[storeKey];
+    if (!hooksStore[hookName]) {
+      hooksStore[hookName] = {
+        handlers: [],
+        runs: 0
+      };
+    }
+    hooksStore[hookName].runs++;
+    const handlers = hooksStore[hookName].handlers;
+    if (true) {
+      if ("hookAdded" !== hookName && hooksStore.all) {
+        handlers.push(...hooksStore.all.handlers);
+      }
+    }
+    if (!handlers || !handlers.length) {
+      return returnFirstArg ? args[0] : void 0;
+    }
+    const hookInfo = {
+      name: hookName,
+      currentIndex: 0
+    };
+    async function asyncRunner() {
+      try {
+        hooksStore.__current.add(hookInfo);
+        let result = returnFirstArg ? args[0] : void 0;
+        while (hookInfo.currentIndex < handlers.length) {
+          const handler = handlers[hookInfo.currentIndex];
+          result = await handler.callback.apply(null, args);
+          if (returnFirstArg) {
+            args[0] = result;
+          }
+          hookInfo.currentIndex++;
+        }
+        return returnFirstArg ? result : void 0;
+      } finally {
+        hooksStore.__current.delete(hookInfo);
+      }
+    }
+    function syncRunner() {
+      try {
+        hooksStore.__current.add(hookInfo);
+        let result = returnFirstArg ? args[0] : void 0;
+        while (hookInfo.currentIndex < handlers.length) {
+          const handler = handlers[hookInfo.currentIndex];
+          result = handler.callback.apply(null, args);
+          if (returnFirstArg) {
+            args[0] = result;
+          }
+          hookInfo.currentIndex++;
+        }
+        return returnFirstArg ? result : void 0;
+      } finally {
+        hooksStore.__current.delete(hookInfo);
+      }
+    }
+    return (async ? asyncRunner : syncRunner)();
+  };
+}
+var createRunHook_default = createRunHook;
+
+//# sourceMappingURL=createRunHook.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/index.js":
+/*!******************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/index.js ***!
+  \******************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   actions: () => (/* binding */ actions),
+/* harmony export */   addAction: () => (/* binding */ addAction),
+/* harmony export */   addFilter: () => (/* binding */ addFilter),
+/* harmony export */   applyFilters: () => (/* binding */ applyFilters),
+/* harmony export */   applyFiltersAsync: () => (/* binding */ applyFiltersAsync),
+/* harmony export */   createHooks: () => (/* reexport safe */ _createHooks__WEBPACK_IMPORTED_MODULE_0__["default"]),
+/* harmony export */   currentAction: () => (/* binding */ currentAction),
+/* harmony export */   currentFilter: () => (/* binding */ currentFilter),
+/* harmony export */   defaultHooks: () => (/* binding */ defaultHooks),
+/* harmony export */   didAction: () => (/* binding */ didAction),
+/* harmony export */   didFilter: () => (/* binding */ didFilter),
+/* harmony export */   doAction: () => (/* binding */ doAction),
+/* harmony export */   doActionAsync: () => (/* binding */ doActionAsync),
+/* harmony export */   doingAction: () => (/* binding */ doingAction),
+/* harmony export */   doingFilter: () => (/* binding */ doingFilter),
+/* harmony export */   filters: () => (/* binding */ filters),
+/* harmony export */   hasAction: () => (/* binding */ hasAction),
+/* harmony export */   hasFilter: () => (/* binding */ hasFilter),
+/* harmony export */   removeAction: () => (/* binding */ removeAction),
+/* harmony export */   removeAllActions: () => (/* binding */ removeAllActions),
+/* harmony export */   removeAllFilters: () => (/* binding */ removeAllFilters),
+/* harmony export */   removeFilter: () => (/* binding */ removeFilter)
+/* harmony export */ });
+/* harmony import */ var _createHooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./createHooks */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/createHooks.js");
+/* harmony import */ var _types__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./types */ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/types.js");
+/* harmony import */ var _types__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_types__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony reexport (unknown) */ var __WEBPACK_REEXPORT_OBJECT__ = {};
+/* harmony reexport (unknown) */ for(const __WEBPACK_IMPORT_KEY__ in _types__WEBPACK_IMPORTED_MODULE_1__) if(["default","actions","addAction","addFilter","applyFilters","applyFiltersAsync","createHooks","currentAction","currentFilter","defaultHooks","didAction","didFilter","doAction","doActionAsync","doingAction","doingFilter","filters","hasAction","hasFilter","removeAction","removeAllActions","removeAllFilters","removeFilter"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) __WEBPACK_REEXPORT_OBJECT__[__WEBPACK_IMPORT_KEY__] = () => _types__WEBPACK_IMPORTED_MODULE_1__[__WEBPACK_IMPORT_KEY__]
+/* harmony reexport (unknown) */ __webpack_require__.d(__webpack_exports__, __WEBPACK_REEXPORT_OBJECT__);
+// packages/hooks/src/index.ts
+
+
+var defaultHooks = (0,_createHooks__WEBPACK_IMPORTED_MODULE_0__["default"])();
+var {
+  addAction,
+  addFilter,
+  removeAction,
+  removeFilter,
+  hasAction,
+  hasFilter,
+  removeAllActions,
+  removeAllFilters,
+  doAction,
+  doActionAsync,
+  applyFilters,
+  applyFiltersAsync,
+  currentAction,
+  currentFilter,
+  doingAction,
+  doingFilter,
+  didAction,
+  didFilter,
+  actions,
+  filters
+} = defaultHooks;
+
+//# sourceMappingURL=index.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/types.js":
+/*!******************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/types.js ***!
+  \******************************************************************************************/
+/***/ (() => {
+
+//# sourceMappingURL=types.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateHookName.js":
+/*!*****************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateHookName.js ***!
+  \*****************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ validateHookName_default)
+/* harmony export */ });
+// packages/hooks/src/validateHookName.ts
+function validateHookName(hookName) {
+  if ("string" !== typeof hookName || "" === hookName) {
+    console.error("The hook name must be a non-empty string.");
+    return false;
+  }
+  if (/^__/.test(hookName)) {
+    console.error("The hook name cannot begin with `__`.");
+    return false;
+  }
+  if (!/^[a-zA-Z][a-zA-Z0-9_.-]*$/.test(hookName)) {
+    console.error(
+      "The hook name can only contain numbers, letters, dashes, periods and underscores."
+    );
+    return false;
+  }
+  return true;
+}
+var validateHookName_default = validateHookName;
+
+//# sourceMappingURL=validateHookName.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateNamespace.js":
+/*!******************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/i18n/node_modules/@wordpress/hooks/build-module/validateNamespace.js ***!
+  \******************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ validateNamespace_default)
+/* harmony export */ });
+// packages/hooks/src/validateNamespace.ts
+function validateNamespace(namespace) {
+  if ("string" !== typeof namespace || "" === namespace) {
+    console.error("The namespace must be a non-empty string.");
+    return false;
+  }
+  if (!/^[a-zA-Z][a-zA-Z0-9_.\-\/]*$/.test(namespace)) {
+    console.error(
+      "The namespace can only contain numbers, letters, dashes, periods, underscores and slashes."
+    );
+    return false;
+  }
+  return true;
+}
+var validateNamespace_default = validateNamespace;
+
+//# sourceMappingURL=validateNamespace.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/icons/build-module/icon/index.js":
+/*!******************************************************************!*\
+  !*** ./node_modules/@wordpress/icons/build-module/icon/index.js ***!
+  \******************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+/**
+ * WordPress dependencies
+ */
+
+
+/** @typedef {{icon: JSX.Element, size?: number} & import('@wordpress/primitives').SVGProps} IconProps */
+
+/**
+ * Return an SVG icon.
+ *
+ * @param {IconProps}                                 props icon is the SVG component to render
+ *                                                          size is a number specifiying the icon size in pixels
+ *                                                          Other props will be passed to wrapped SVG component
+ * @param {import('react').ForwardedRef<HTMLElement>} ref   The forwarded ref to the SVG element.
+ *
+ * @return {JSX.Element}  Icon component
+ */
+function Icon({
+  icon,
+  size = 24,
+  ...props
+}, ref) {
+  return (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.cloneElement)(icon, {
+    width: size,
+    height: size,
+    ...props,
+    ref
+  });
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ((0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.forwardRef)(Icon));
+//# sourceMappingURL=index.js.map
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/icons/build-module/library/crop.js":
+/*!********************************************************************!*\
+  !*** ./node_modules/@wordpress/icons/build-module/library/crop.js ***!
+  \********************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/primitives */ "./node_modules/@wordpress/icons/node_modules/@wordpress/primitives/build-module/svg/index.js");
+
+/**
+ * WordPress dependencies
+ */
+
+const crop = (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__.SVG, {
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 24 24"
+}, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__.Path, {
+  d: "M18 20v-2h2v-1.5H7.75a.25.25 0 0 1-.25-.25V4H6v2H4v1.5h2v8.75c0 .966.784 1.75 1.75 1.75h8.75v2H18ZM9.273 7.5h6.977a.25.25 0 0 1 .25.25v6.977H18V7.75A1.75 1.75 0 0 0 16.25 6H9.273v1.5Z"
+}));
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (crop);
+//# sourceMappingURL=crop.js.map
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/icons/build-module/library/pencil.js":
+/*!**********************************************************************!*\
+  !*** ./node_modules/@wordpress/icons/build-module/library/pencil.js ***!
+  \**********************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/primitives */ "./node_modules/@wordpress/icons/node_modules/@wordpress/primitives/build-module/svg/index.js");
+
+/**
+ * WordPress dependencies
+ */
+
+const pencil = (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__.SVG, {
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 24 24"
+}, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__.Path, {
+  d: "m19 7-3-3-8.5 8.5-1 4 4-1L19 7Zm-7 11.5H5V20h7v-1.5Z"
+}));
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (pencil);
+//# sourceMappingURL=pencil.js.map
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/icons/build-module/library/replace.js":
+/*!***********************************************************************!*\
+  !*** ./node_modules/@wordpress/icons/build-module/library/replace.js ***!
+  \***********************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/primitives */ "./node_modules/@wordpress/icons/node_modules/@wordpress/primitives/build-module/svg/index.js");
+
+/**
+ * WordPress dependencies
+ */
+
+const replace = (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__.SVG, {
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 24 24"
+}, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__.Path, {
+  d: "M16 10h4c.6 0 1-.4 1-1V5c0-.6-.4-1-1-1h-4c-.6 0-1 .4-1 1v4c0 .6.4 1 1 1zm-8 4H4c-.6 0-1 .4-1 1v4c0 .6.4 1 1 1h4c.6 0 1-.4 1-1v-4c0-.6-.4-1-1-1zm10-2.6L14.5 15l1.1 1.1 1.7-1.7c-.1 1.1-.3 2.3-.9 2.9-.3.3-.7.5-1.3.5h-4.5v1.5H15c.9 0 1.7-.3 2.3-.9 1-1 1.3-2.7 1.4-4l1.8 1.8 1.1-1.1-3.6-3.7zM6.8 9.7c.1-1.1.3-2.3.9-2.9.4-.4.8-.6 1.3-.6h4.5V4.8H9c-.9 0-1.7.3-2.3.9-1 1-1.3 2.7-1.4 4L3.5 8l-1 1L6 12.6 9.5 9l-1-1-1.7 1.7z"
+}));
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (replace);
+//# sourceMappingURL=replace.js.map
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/icons/build-module/library/trash.js":
+/*!*********************************************************************!*\
+  !*** ./node_modules/@wordpress/icons/build-module/library/trash.js ***!
+  \*********************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/primitives */ "./node_modules/@wordpress/icons/node_modules/@wordpress/primitives/build-module/svg/index.js");
+
+/**
+ * WordPress dependencies
+ */
+
+const trash = (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__.SVG, {
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 24 24"
+}, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_primitives__WEBPACK_IMPORTED_MODULE_1__.Path, {
+  fillRule: "evenodd",
+  clipRule: "evenodd",
+  d: "M12 5.5A2.25 2.25 0 0 0 9.878 7h4.244A2.251 2.251 0 0 0 12 5.5ZM12 4a3.751 3.751 0 0 0-3.675 3H5v1.5h1.27l.818 8.997a2.75 2.75 0 0 0 2.739 2.501h4.347a2.75 2.75 0 0 0 2.738-2.5L17.73 8.5H19V7h-3.325A3.751 3.751 0 0 0 12 4Zm4.224 4.5H7.776l.806 8.861a1.25 1.25 0 0 0 1.245 1.137h4.347a1.25 1.25 0 0 0 1.245-1.137l.805-8.861Z"
+}));
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (trash);
+//# sourceMappingURL=trash.js.map
+
+/***/ }),
+
+/***/ "./node_modules/@wordpress/icons/node_modules/@wordpress/primitives/build-module/svg/index.js":
+/*!****************************************************************************************************!*\
+  !*** ./node_modules/@wordpress/icons/node_modules/@wordpress/primitives/build-module/svg/index.js ***!
+  \****************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Circle: () => (/* binding */ Circle),
+/* harmony export */   Defs: () => (/* binding */ Defs),
+/* harmony export */   G: () => (/* binding */ G),
+/* harmony export */   Line: () => (/* binding */ Line),
+/* harmony export */   LinearGradient: () => (/* binding */ LinearGradient),
+/* harmony export */   Path: () => (/* binding */ Path),
+/* harmony export */   Polygon: () => (/* binding */ Polygon),
+/* harmony export */   RadialGradient: () => (/* binding */ RadialGradient),
+/* harmony export */   Rect: () => (/* binding */ Rect),
+/* harmony export */   SVG: () => (/* binding */ SVG),
+/* harmony export */   Stop: () => (/* binding */ Stop)
+/* harmony export */ });
+/* harmony import */ var clsx__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! clsx */ "./node_modules/clsx/dist/clsx.mjs");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+/**
+ * External dependencies
+ */
+
+
+/**
+ * WordPress dependencies
+ */
+
+
+/** @typedef {{isPressed?: boolean} & import('react').ComponentPropsWithoutRef<'svg'>} SVGProps */
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'circle'>} props
+ *
+ * @return {JSX.Element} Circle component
+ */
+const Circle = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('circle', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'g'>} props
+ *
+ * @return {JSX.Element} G component
+ */
+const G = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('g', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'line'>} props
+ *
+ * @return {JSX.Element} Path component
+ */
+const Line = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('line', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'path'>} props
+ *
+ * @return {JSX.Element} Path component
+ */
+const Path = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('path', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'polygon'>} props
+ *
+ * @return {JSX.Element} Polygon component
+ */
+const Polygon = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('polygon', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'rect'>} props
+ *
+ * @return {JSX.Element} Rect component
+ */
+const Rect = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('rect', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'defs'>} props
+ *
+ * @return {JSX.Element} Defs component
+ */
+const Defs = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('defs', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'radialGradient'>} props
+ *
+ * @return {JSX.Element} RadialGradient component
+ */
+const RadialGradient = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('radialGradient', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'linearGradient'>} props
+ *
+ * @return {JSX.Element} LinearGradient component
+ */
+const LinearGradient = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('linearGradient', props);
+
+/**
+ * @param {import('react').ComponentPropsWithoutRef<'stop'>} props
+ *
+ * @return {JSX.Element} Stop component
+ */
+const Stop = props => (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)('stop', props);
+const SVG = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.forwardRef)(
+/**
+ * @param {SVGProps}                                    props isPressed indicates whether the SVG should appear as pressed.
+ *                                                            Other props will be passed through to svg component.
+ * @param {import('react').ForwardedRef<SVGSVGElement>} ref   The forwarded ref to the SVG element.
+ *
+ * @return {JSX.Element} Stop component
+ */
+({
+  className,
+  isPressed,
+  ...props
+}, ref) => {
+  const appliedProps = {
+    ...props,
+    className: (0,clsx__WEBPACK_IMPORTED_MODULE_0__["default"])(className, {
+      'is-pressed': isPressed
+    }) || undefined,
+    'aria-hidden': true,
+    focusable: false
+  };
+
+  // Disable reason: We need to have a way to render HTML tag for web.
+  // eslint-disable-next-line react/forbid-elements
+  return (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createElement)("svg", {
+    ...appliedProps,
+    ref: ref
+  });
+});
+SVG.displayName = 'SVG';
+//# sourceMappingURL=index.js.map
+
+/***/ }),
+
+/***/ "./node_modules/clsx/dist/clsx.mjs":
+/*!*****************************************!*\
+  !*** ./node_modules/clsx/dist/clsx.mjs ***!
+  \*****************************************/
+/***/ ((__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   clsx: () => (/* binding */ clsx),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+function r(e){var t,f,n="";if("string"==typeof e||"number"==typeof e)n+=e;else if("object"==typeof e)if(Array.isArray(e)){var o=e.length;for(t=0;t<o;t++)e[t]&&(f=r(e[t]))&&(n&&(n+=" "),n+=f)}else for(f in e)e[f]&&(n&&(n+=" "),n+=f);return n}function clsx(){for(var e,t,f=0,n="",o=arguments.length;f<o;f++)(e=arguments[f])&&(t=r(e))&&(n&&(n+=" "),n+=t);return n}/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (clsx);
 
 /***/ }),
 
@@ -60402,6 +63431,235 @@ if (false) {} else {
 
 /***/ }),
 
+/***/ "./node_modules/tannin/index.js":
+/*!**************************************!*\
+  !*** ./node_modules/tannin/index.js ***!
+  \**************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ Tannin)
+/* harmony export */ });
+/* harmony import */ var _tannin_plural_forms__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @tannin/plural-forms */ "./node_modules/@tannin/plural-forms/index.js");
+
+
+/**
+ * Tannin constructor options.
+ *
+ * @typedef {Object} TanninOptions
+ *
+ * @property {string}   [contextDelimiter] Joiner in string lookup with context.
+ * @property {Function} [onMissingKey]     Callback to invoke when key missing.
+ */
+
+/**
+ * Domain metadata.
+ *
+ * @typedef {Object} TanninDomainMetadata
+ *
+ * @property {string}            [domain]       Domain name.
+ * @property {string}            [lang]         Language code.
+ * @property {(string|Function)} [plural_forms] Plural forms expression or
+ *                                              function evaluator.
+ */
+
+/**
+ * Domain translation pair respectively representing the singular and plural
+ * translation.
+ *
+ * @typedef {[string,string]} TanninTranslation
+ */
+
+/**
+ * Locale data domain. The key is used as reference for lookup, the value an
+ * array of two string entries respectively representing the singular and plural
+ * translation.
+ *
+ * @typedef {{[key:string]:TanninDomainMetadata|TanninTranslation,'':TanninDomainMetadata|TanninTranslation}} TanninLocaleDomain
+ */
+
+/**
+ * Jed-formatted locale data.
+ *
+ * @see http://messageformat.github.io/Jed/
+ *
+ * @typedef {{[domain:string]:TanninLocaleDomain}} TanninLocaleData
+ */
+
+/**
+ * Default Tannin constructor options.
+ *
+ * @type {TanninOptions}
+ */
+var DEFAULT_OPTIONS = {
+	contextDelimiter: '\u0004',
+	onMissingKey: null,
+};
+
+/**
+ * Given a specific locale data's config `plural_forms` value, returns the
+ * expression.
+ *
+ * @example
+ *
+ * ```
+ * getPluralExpression( 'nplurals=2; plural=(n != 1);' ) === '(n != 1)'
+ * ```
+ *
+ * @param {string} pf Locale data plural forms.
+ *
+ * @return {string} Plural forms expression.
+ */
+function getPluralExpression( pf ) {
+	var parts, i, part;
+
+	parts = pf.split( ';' );
+
+	for ( i = 0; i < parts.length; i++ ) {
+		part = parts[ i ].trim();
+		if ( part.indexOf( 'plural=' ) === 0 ) {
+			return part.substr( 7 );
+		}
+	}
+}
+
+/**
+ * Tannin constructor.
+ *
+ * @class
+ *
+ * @param {TanninLocaleData} data      Jed-formatted locale data.
+ * @param {TanninOptions}    [options] Tannin options.
+ */
+function Tannin( data, options ) {
+	var key;
+
+	/**
+	 * Jed-formatted locale data.
+	 *
+	 * @name Tannin#data
+	 * @type {TanninLocaleData}
+	 */
+	this.data = data;
+
+	/**
+	 * Plural forms function cache, keyed by plural forms string.
+	 *
+	 * @name Tannin#pluralForms
+	 * @type {Object<string,Function>}
+	 */
+	this.pluralForms = {};
+
+	/**
+	 * Effective options for instance, including defaults.
+	 *
+	 * @name Tannin#options
+	 * @type {TanninOptions}
+	 */
+	this.options = {};
+
+	for ( key in DEFAULT_OPTIONS ) {
+		this.options[ key ] = options !== undefined && key in options
+			? options[ key ]
+			: DEFAULT_OPTIONS[ key ];
+	}
+}
+
+/**
+ * Returns the plural form index for the given domain and value.
+ *
+ * @param {string} domain Domain on which to calculate plural form.
+ * @param {number} n      Value for which plural form is to be calculated.
+ *
+ * @return {number} Plural form index.
+ */
+Tannin.prototype.getPluralForm = function( domain, n ) {
+	var getPluralForm = this.pluralForms[ domain ],
+		config, plural, pf;
+
+	if ( ! getPluralForm ) {
+		config = this.data[ domain ][ '' ];
+
+		pf = (
+			config[ 'Plural-Forms' ] ||
+			config[ 'plural-forms' ] ||
+			// Ignore reason: As known, there's no way to document the empty
+			// string property on a key to guarantee this as metadata.
+			// @ts-ignore
+			config.plural_forms
+		);
+
+		if ( typeof pf !== 'function' ) {
+			plural = getPluralExpression(
+				config[ 'Plural-Forms' ] ||
+				config[ 'plural-forms' ] ||
+				// Ignore reason: As known, there's no way to document the empty
+				// string property on a key to guarantee this as metadata.
+				// @ts-ignore
+				config.plural_forms
+			);
+
+			pf = (0,_tannin_plural_forms__WEBPACK_IMPORTED_MODULE_0__["default"])( plural );
+		}
+
+		getPluralForm = this.pluralForms[ domain ] = pf;
+	}
+
+	return getPluralForm( n );
+};
+
+/**
+ * Translate a string.
+ *
+ * @param {string}      domain   Translation domain.
+ * @param {string|void} context  Context distinguishing terms of the same name.
+ * @param {string}      singular Primary key for translation lookup.
+ * @param {string=}     plural   Fallback value used for non-zero plural
+ *                               form index.
+ * @param {number=}     n        Value to use in calculating plural form.
+ *
+ * @return {string} Translated string.
+ */
+Tannin.prototype.dcnpgettext = function( domain, context, singular, plural, n ) {
+	var index, key, entry;
+
+	if ( n === undefined ) {
+		// Default to singular.
+		index = 0;
+	} else {
+		// Find index by evaluating plural form for value.
+		index = this.getPluralForm( domain, n );
+	}
+
+	key = singular;
+
+	// If provided, context is prepended to key with delimiter.
+	if ( context ) {
+		key = context + this.options.contextDelimiter + singular;
+	}
+
+	entry = this.data[ domain ][ key ];
+
+	// Verify not only that entry exists, but that the intended index is within
+	// range and non-empty.
+	if ( entry && entry[ index ] ) {
+		return entry[ index ];
+	}
+
+	if ( this.options.onMissingKey ) {
+		this.options.onMissingKey( singular, domain );
+	}
+
+	// If entry not found, fall back to singular vs. plural with zero index
+	// representing the singular value.
+	return index === 0 ? singular : plural;
+};
+
+
+/***/ }),
+
 /***/ "./node_modules/use-sync-external-store/cjs/use-sync-external-store-with-selector.development.js":
 /*!*******************************************************************************************************!*\
   !*** ./node_modules/use-sync-external-store/cjs/use-sync-external-store-with-selector.development.js ***!
@@ -60619,20 +63877,31 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   getGalleryInstance: () => (/* binding */ getGalleryInstance),
 /* harmony export */   initGalleries: () => (/* binding */ initGalleries)
 /* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _index_scss__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./index.scss */ "./apps/frontend-gallery/index.scss");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react-dom/client.js");
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _utils_data_loader__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./utils/data-loader */ "./apps/frontend-gallery/utils/data-loader.js");
-/* harmony import */ var _utils_preloadState__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./utils/preloadState */ "./apps/frontend-gallery/utils/preloadState.js");
-/* harmony import */ var _store__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./store */ "./apps/frontend-gallery/store/index.js");
-/* harmony import */ var _components_Gallery__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./components/Gallery */ "./apps/frontend-gallery/components/Gallery.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _babel_runtime_helpers_asyncToGenerator__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "./node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @babel/runtime/regenerator */ "./node_modules/@babel/runtime/regenerator/index.js");
+/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _index_scss__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./index.scss */ "./apps/frontend-gallery/index.scss");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/i18n */ "./node_modules/@wordpress/i18n/build-module/index.js");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react-dom/client.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var gallery_shared_utils_data_loader__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! gallery-shared/utils/data-loader */ "./apps/gallery-shared/utils/data-loader.js");
+/* harmony import */ var gallery_shared_utils_preloadState__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! gallery-shared/utils/preloadState */ "./apps/gallery-shared/utils/preloadState.js");
+/* harmony import */ var gallery_shared_store__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! gallery-shared/store */ "./apps/gallery-shared/store/index.js");
+/* harmony import */ var gallery_shared_components_Gallery__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! gallery-shared/components/Gallery */ "./apps/gallery-shared/components/Gallery.jsx");
+/* harmony import */ var gallery_shared_utils_fetchGalleryBootstrap__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! gallery-shared/utils/fetchGalleryBootstrap */ "./apps/gallery-shared/utils/fetchGalleryBootstrap.js");
+/* harmony import */ var gallery_shared_utils_galleryBootstrapContext__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! gallery-shared/utils/galleryBootstrapContext */ "./apps/gallery-shared/utils/galleryBootstrapContext.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
+
+
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 /**
  * Modula Gallery - React entry
- * Bootstrap: load data from DOM (PHP-printed JSON), preload store, mount React per gallery.
+ * Bootstrap: DOM JSON (default) or REST (data-modula-bootstrap="rest" / window.modulaGallery.bootstrap).
  *
  * @package
  */
@@ -60644,34 +63913,124 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+
+
 var galleryRoots = new Map();
-function initGalleries() {
-  var elements = document.querySelectorAll('.modula.modula-gallery:not(.modula-gallery-initialized)');
-  elements.forEach(function (element) {
-    if (element.classList.contains('modula-gallery-initialized')) {
-      return;
-    }
-    var galleryData = (0,_utils_data_loader__WEBPACK_IMPORTED_MODULE_2__.loadGalleryData)(element) || (0,_utils_data_loader__WEBPACK_IMPORTED_MODULE_2__.createDefaultData)(element);
-    var preloadedState = (0,_utils_preloadState__WEBPACK_IMPORTED_MODULE_3__.buildPreloadedState)(galleryData, element);
-    var store = (0,_store__WEBPACK_IMPORTED_MODULE_4__.createGalleryStore)(preloadedState);
-    var root = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_7__.createRoot)(element);
-    root.render(/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(react_redux__WEBPACK_IMPORTED_MODULE_8__.Provider, {
-      store: store,
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_Gallery__WEBPACK_IMPORTED_MODULE_5__["default"], {})
-    }));
-    var galleryId = element.id || "modula-".concat(Date.now(), "-").concat(Math.random().toString(36).slice(2));
-    galleryRoots.set(galleryId, {
-      root: root,
-      store: store
-    });
-    element.dataset.modulaInstanceId = galleryId;
-    element._modulaRoot = root;
-    element._modulaStore = store;
-    element.classList.add('modula-gallery-initialized');
+function mountGalleryInstance(element, galleryData) {
+  var preloadedState = (0,gallery_shared_utils_preloadState__WEBPACK_IMPORTED_MODULE_6__.buildPreloadedState)(galleryData, element);
+  var store = (0,gallery_shared_store__WEBPACK_IMPORTED_MODULE_7__.createGalleryStore)(preloadedState);
+  var root = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_12__.createRoot)(element);
+  root.render(/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(react_redux__WEBPACK_IMPORTED_MODULE_13__.Provider, {
+    store: store,
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(gallery_shared_components_Gallery__WEBPACK_IMPORTED_MODULE_8__["default"], {})
+  }));
+  var instanceKey = element.id || "modula-".concat(Date.now(), "-").concat(Math.random().toString(36).slice(2));
+  galleryRoots.set(instanceKey, {
+    root: root,
+    store: store
   });
-  if (elements.length > 0) {
-    document.body.classList.add('modula-best-grid-gallery');
-  }
+  element.dataset.modulaInstanceId = instanceKey;
+  element._modulaRoot = root;
+  element._modulaStore = store;
+  element.classList.add('modula-gallery-initialized');
+}
+function initGalleries() {
+  return _initGalleries.apply(this, arguments);
+}
+function _initGalleries() {
+  _initGalleries = (0,_babel_runtime_helpers_asyncToGenerator__WEBPACK_IMPORTED_MODULE_0__["default"])(/*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_2___default().mark(function _callee() {
+    var elements, _iterator, _step, element, mode, galleryData, postId, loading, _window$modulaGallery, align;
+    return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_2___default().wrap(function _callee$(_context) {
+      while (1) switch (_context.prev = _context.next) {
+        case 0:
+          elements = document.querySelectorAll('.modula.modula-gallery:not(.modula-gallery-initialized)');
+          _iterator = _createForOfIteratorHelper(elements);
+          _context.prev = 2;
+          _iterator.s();
+        case 4:
+          if ((_step = _iterator.n()).done) {
+            _context.next = 42;
+            break;
+          }
+          element = _step.value;
+          if (!element.classList.contains('modula-gallery-initialized')) {
+            _context.next = 8;
+            break;
+          }
+          return _context.abrupt("continue", 40);
+        case 8:
+          mode = (0,gallery_shared_utils_galleryBootstrapContext__WEBPACK_IMPORTED_MODULE_10__.getBootstrapMode)(element);
+          galleryData = void 0;
+          if (!(mode === 'rest')) {
+            _context.next = 38;
+            break;
+          }
+          postId = (0,gallery_shared_utils_galleryBootstrapContext__WEBPACK_IMPORTED_MODULE_10__.parseGalleryPostId)(element);
+          if (postId) {
+            _context.next = 15;
+            break;
+          }
+          console.warn('Modula: data-modula-bootstrap="rest" needs id="modula-{id}" or numeric data-gallery-id.');
+          return _context.abrupt("continue", 40);
+        case 15:
+          element.classList.add('modula-gallery--bootstrap-pending');
+          loading = document.createElement('div');
+          loading.className = 'modula-gallery__bootstrap-loading';
+          loading.setAttribute('role', 'status');
+          loading.textContent = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_4__.__)('Loading gallery…', 'modula-best-grid-gallery');
+          element.appendChild(loading);
+          _context.prev = 21;
+          align = element.getAttribute('data-modula-align') || (typeof window !== 'undefined' ? (_window$modulaGallery = window.modulaGallery) === null || _window$modulaGallery === void 0 ? void 0 : _window$modulaGallery.align : '') || '';
+          _context.next = 25;
+          return (0,gallery_shared_utils_fetchGalleryBootstrap__WEBPACK_IMPORTED_MODULE_9__.fetchGalleryBootstrap)(postId, {
+            align: align || undefined
+          });
+        case 25:
+          galleryData = _context.sent;
+          _context.next = 34;
+          break;
+        case 28:
+          _context.prev = 28;
+          _context.t0 = _context["catch"](21);
+          console.error('Modula: bootstrap fetch failed', _context.t0);
+          loading.textContent = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_4__.__)('Could not load gallery.', 'modula-best-grid-gallery');
+          element.classList.remove('modula-gallery--bootstrap-pending');
+          return _context.abrupt("continue", 40);
+        case 34:
+          element.classList.remove('modula-gallery--bootstrap-pending');
+          loading.remove();
+          _context.next = 39;
+          break;
+        case 38:
+          galleryData = (0,gallery_shared_utils_data_loader__WEBPACK_IMPORTED_MODULE_5__.loadGalleryData)(element) || (0,gallery_shared_utils_data_loader__WEBPACK_IMPORTED_MODULE_5__.createDefaultData)(element);
+        case 39:
+          mountGalleryInstance(element, galleryData);
+        case 40:
+          _context.next = 4;
+          break;
+        case 42:
+          _context.next = 47;
+          break;
+        case 44:
+          _context.prev = 44;
+          _context.t1 = _context["catch"](2);
+          _iterator.e(_context.t1);
+        case 47:
+          _context.prev = 47;
+          _iterator.f();
+          return _context.finish(47);
+        case 50:
+          if (elements.length > 0) {
+            document.body.classList.add('modula-best-grid-gallery');
+          }
+        case 51:
+        case "end":
+          return _context.stop();
+      }
+    }, _callee, null, [[2, 44, 47, 50], [21, 28]]);
+  }));
+  return _initGalleries.apply(this, arguments);
 }
 function destroyGallery(identifier) {
   var _identifier$dataset;
@@ -60691,6 +64050,7 @@ function destroyGallery(identifier) {
   }
   if (identifier instanceof HTMLElement) {
     identifier.classList.remove('modula-gallery-initialized');
+    identifier.classList.remove('modula-gallery--bootstrap-pending');
     identifier.removeAttribute('data-modula-instance-id');
     delete identifier._modulaRoot;
     delete identifier._modulaStore;
@@ -60703,9 +64063,11 @@ function getGalleryInstance(identifier) {
   return (_entry$store = entry === null || entry === void 0 ? void 0 : entry.store) !== null && _entry$store !== void 0 ? _entry$store : null;
 }
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initGalleries);
+  document.addEventListener('DOMContentLoaded', function () {
+    void initGalleries();
+  });
 } else {
-  initGalleries();
+  void initGalleries();
 }
 if (typeof window !== 'undefined') {
   window.ModulaGalleryInit = initGalleries;

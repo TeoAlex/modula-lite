@@ -2,6 +2,20 @@
 	"version": "1.0",
 	"visibility": [
 		{
+			"pathPattern": "^general\\.width$",
+			"when": {
+				"path": "general.type",
+				"neq": "custom-grid"
+			}
+		},
+		{
+			"pathPattern": "^general\\.height$",
+			"when": {
+				"path": "general.type",
+				"eq": "creative-gallery"
+			}
+		},
+		{
 			"pathPattern": "^slider\\.(tabletSlides|tabletScrolls|mobileSlides|mobileScrolls)$",
 			"when": {
 				"all": [

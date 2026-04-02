@@ -16,6 +16,9 @@ class Modula_Helper {
 	*/
 	public static function generate_attributes( $attributes ) {
 		$return = '';
+		if ( null === $attributes || ! is_array( $attributes ) ) {
+			return $return;
+		}
 		foreach ( $attributes as $name => $value ) {
 			if ( is_array( $value ) && 'class' == $name ) {
 				$value = implode( ' ', $value );

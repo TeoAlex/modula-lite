@@ -6,8 +6,8 @@ Document de urmărit pentru implementare. Bifează taskurile pe măsură ce avan
 
 **Fișiere utile:**
 
-- `docs/modula-settings-schema-v2.json` — tipuri și default-uri
-- `docs/modula-settings-form-schema.json` — generator formular (`npm run generate:settings-form-schema`)
+- `includes/v2/settings/data/settings-v2-document.php` + `apps/settings-editor/generated/modula-settings-schema-v2.json` — tipuri și default-uri (`php scripts/generate-modula-settings-schemas.php`)
+- `apps/settings-editor/generated/modula-settings-form-schema.js` — schema formular React (modul generat cu i18n; același script PHP / `npm run build:settings-editor`)
 - `includes/v2/settings/class-adapter.php` — mapare flat ↔ grouped
 - `includes/v2/class-meta-sync.php` — sync la save: flat → grouped → `modula_settings_v2`
 - `includes/v2/rest/class-settings-controller.php` — REST v2 (GET existent)
@@ -20,7 +20,7 @@ Document de urmărit pentru implementare. Bifează taskurile pe măsură ce avan
 - [x] `modula-settings-schema-v2.md`: meta canonic `modula_settings_v2`, cale adapter V2, alias legacy
 - [x] Închidere flat `slider_arrows_inside` → grouped `slider.arrowsInside` în Adapter + schema v2
 - [x] ADR scurt în `settings-v2-register-setting.md` (secțiunea „Țintă arhitectură (editor React)”)
-- [x] Regenerat `docs/modula-settings-form-schema.json`; `flatKeysInSampleNotInAdapter` gol față de payload-ul de referință
+- [x] Regenerat form schema în `apps/settings-editor/generated/`; `flatKeysInSampleNotInAdapter` gol față de payload-ul de referință
 
 ### Criterii de ieșire Faza 0
 
@@ -66,7 +66,7 @@ add_filter( 'modula_enable_modern_settings_editor', '__return_true' );
 
 ## Faza 3 — Renderer formular + dependențe + upsell
 
-- [x] Mapare `control.kind` din `modula-settings-form-schema.json` → componente WP (`FieldControl`)
+- [x] Mapare `control.kind` din form schema (generat) → componente WP (`FieldControl`)
 - [x] Stare formular: [`@tanstack/react-form`](https://tanstack.com/form) — fără reducer custom; PATCH minimal din diff vs. baseline server
 - [x] Strat reguli UI: `data/form-rules.json` + `fieldVisibility.js` (subscribe la `form.state.values`)
 - [x] Upsell Lite: `LITE_LOCKED_GROUP_IDS` + notice + link `upgradeUrl`; câmpuri dezactivate în acele secțiuni

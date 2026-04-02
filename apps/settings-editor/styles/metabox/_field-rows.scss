@@ -1,0 +1,61 @@
+@use '../variables' as *;
+
+.modula-settings-editor__field-row {
+	display: grid;
+	grid-template-columns: minmax(120px, 200px) 1fr;
+	gap: $mod-space-12 $mod-space-20;
+	align-items: start;
+	padding: $mod-space-10 0;
+	border-bottom: 1px solid #f6f7f7;
+
+	&:last-child {
+		border-bottom: none;
+	}
+
+	&--section-heading {
+		grid-template-columns: 1fr;
+		padding: $mod-space-4 0 $mod-space-10;
+		border-bottom: none;
+	}
+
+	&--compact-heading {
+		padding: $mod-space-2 0 $mod-space-6;
+	}
+
+	&--compact-stack {
+		padding: $mod-space-5 0;
+		border-bottom: none;
+	}
+
+	&--compact-stack+&:not(.modula-settings-editor__field-row--compact-stack) {
+		border-top: 1px solid #f0f0f1;
+		margin-top: $mod-space-4;
+		padding-top: $mod-space-12;
+	}
+
+	&--locked {
+		opacity: 0.72;
+		pointer-events: none;
+
+		.modula-settings-editor__editor-upsell {
+			pointer-events: auto;
+		}
+	}
+
+	&--composite {
+		grid-template-columns: 1fr;
+	}
+
+	&--composite-with-heading {
+		grid-template-columns: 1fr;
+	}
+
+	&--full-width {
+		grid-template-columns: 1fr;
+	}
+
+	&--help-only {
+		grid-template-columns: 1fr;
+		padding: $mod-space-12 0;
+	}
+}

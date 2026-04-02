@@ -1,33 +1,50 @@
 /**
  * Full-screen shell: top bar + sidebar + preview + notices below preview.
  */
-import { useLayoutEffect, useRef, useState } from '@wordpress/element';
+import {
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 import { Icon, chevronLeft, chevronRight } from '@wordpress/icons';
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { editorSchemaHasAdvancedFields } from '../data/formSchema';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
+import { useModulaSettingsEditorConfig } from '../hooks/useModulaSettingsEditorConfig';
+import {
+	clearSettingsEditorHash,
+	getTakeoverStateFromLocationHash,
+	replaceSettingsEditorHash,
+} from '../logic/settingsEditorHash';
 import CategoryPanelContent from './CategoryPanelContent';
 import EditorSaveBar from './EditorSaveBar';
-import GalleryPreviewPlaceholder from './GalleryPreviewPlaceholder';
+import GalleryTakeoverLivePreview from './GalleryTakeoverLivePreview';
 import GalleryTakeoverTopBar from './GalleryTakeoverTopBar';
+import TakeoverSettingsAutosave from './TakeoverSettingsAutosave';
+import TakeoverSidebarSaveFooter from './TakeoverSidebarSaveFooter';
 import TakeoverSidebarNav from './TakeoverSidebarNav';
+
+const initialTakeoverUi = getTakeoverStateFromLocationHash(
+	SETTINGS_EDITOR_CATEGORIES
+);
 
 export default function GalleryTakeoverShell() {
 	const [sidebarMode, setSidebarMode] = useState(
-		/** @type {'menu' | 'settings'} */ ('menu')
+		/** @type {'menu' | 'settings'} */ (initialTakeoverUi.sidebarMode)
 	);
 	const [previewViewport, setPreviewViewport] = useState(
 		/** @type {'desktop' | 'tablet' | 'mobile'} */ ('desktop')
 	);
 	const [activeCategory, setActiveCategory] = useState(
-		SETTINGS_EDITOR_CATEGORIES[0]?.name ?? 'gallery'
+		initialTakeoverUi.activeCategory
 	);
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 	const { showAdvanced, setShowAdvanced } = useGallerySettingsFormBundle();
 	const showAdvancedToggle = editorSchemaHasAdvancedFields();
-	const config = window.modulaSettingsEditor || {};
+	const config = useModulaSettingsEditorConfig();
 	const adminUrl = config.adminUrl || '/wp-admin/index.php';
 	const postTitle = config.postTitle || '';
 	const postStatusLabel = config.postStatusLabel || '';
@@ -35,6 +52,7 @@ export default function GalleryTakeoverShell() {
 		config.postTypeSingular || __('Gallery', 'modula-best-grid-gallery');
 	const docsUrl = config.modulaDocsBaseUrl || '';
 	const pluginVersion = config.pluginVersion || '';
+	const galleryId = config.galleryId ? Number(config.galleryId) : 0;
 	const panelMenuRef = useRef(null);
 	const panelSettingsRef = useRef(null);
 
@@ -49,6 +67,32 @@ export default function GalleryTakeoverShell() {
 		}
 	}, [sidebarMode]);
 
+	useEffect(() => {
+		if (sidebarMode === 'menu') {
+			return;
+		}
+		replaceSettingsEditorHash(activeCategory);
+	}, [activeCategory, sidebarMode]);
+
+	useEffect(() => {
+		const onHashChange = () => {
+			const next = getTakeoverStateFromLocationHash(
+				SETTINGS_EDITOR_CATEGORIES
+			);
+			setActiveCategory(next.activeCategory);
+			setSidebarMode(next.sidebarMode);
+		};
+		window.addEventListener('hashchange', onHashChange);
+		return () => window.removeEventListener('hashchange', onHashChange);
+	}, []);
+
+	let previewWrapExtra = '';
+	if (previewViewport === 'mobile') {
+		previewWrapExtra = ' modula-gallery-takeover__preview-wrap--mobile';
+	} else if (previewViewport === 'tablet') {
+		previewWrapExtra = ' modula-gallery-takeover__preview-wrap--tablet';
+	}
+
 	return (
 		<div
 			className={`modula-gallery-takeover__shell${
@@ -61,6 +105,7 @@ export default function GalleryTakeoverShell() {
 					: ''
 			}`}
 		>
+			<TakeoverSettingsAutosave />
 			<a
 				href="#modula-gallery-takeover-main"
 				className="modula-gallery-takeover__skip-link"
@@ -122,11 +167,11 @@ export default function GalleryTakeoverShell() {
 									? __(
 											'Expand settings sidebar',
 											'modula-best-grid-gallery'
-									  )
+										)
 									: __(
 											'Collapse settings sidebar',
 											'modula-best-grid-gallery'
-									  )
+										)
 							}
 							onClick={() =>
 								setSidebarCollapsed((collapsed) => !collapsed)
@@ -164,7 +209,10 @@ export default function GalleryTakeoverShell() {
 								<button
 									type="button"
 									className="modula-gallery-takeover__sidebar-back"
-									onClick={() => setSidebarMode('menu')}
+									onClick={() => {
+										setSidebarMode('menu');
+										clearSettingsEditorHash();
+									}}
 								>
 									<Icon
 										icon={chevronLeft}
@@ -183,6 +231,7 @@ export default function GalleryTakeoverShell() {
 										categoryName={activeCategory}
 									/>
 								</div>
+								<TakeoverSidebarSaveFooter />
 							</div>
 						</div>
 					</div>
@@ -195,15 +244,12 @@ export default function GalleryTakeoverShell() {
 					aria-labelledby="modula-takeover-topbar-title"
 				>
 					<div
-						className={`modula-gallery-takeover__preview-wrap${
-							previewViewport === 'mobile'
-								? ' modula-gallery-takeover__preview-wrap--mobile'
-								: previewViewport === 'tablet'
-									? ' modula-gallery-takeover__preview-wrap--tablet'
-									: ''
-						}`}
+						className={`modula-gallery-takeover__preview-wrap${previewWrapExtra}`}
 					>
-						<GalleryPreviewPlaceholder />
+						<GalleryTakeoverLivePreview
+							galleryId={galleryId}
+							previewViewport={previewViewport}
+						/>
 					</div>
 					<div
 						className="modula-gallery-takeover__preview-actions"

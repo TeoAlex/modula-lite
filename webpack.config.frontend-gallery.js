@@ -9,6 +9,9 @@ const config = {
 	},
 	resolve: {
 		extensions: ['.jsx', '.js', '.json'],
+		alias: {
+			'gallery-shared': path.resolve(__dirname, 'apps/gallery-shared'),
+		},
 	},
 	output: {
 		filename: 'js/front/modula-gallery.js',

@@ -1,0 +1,146 @@
+// Filters tab: sortable gallery filter names (classic Pro-style list).
+@use '../variables' as *;
+
+.modula-settings-editor__filter-name-list {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: $mod-space-8;
+	max-width: 100%;
+}
+
+.modula-settings-editor__filter-name-list-box {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-6;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.modula-settings-editor__filter-name-list-row {
+	display: flex;
+	align-items: stretch;
+	gap: $mod-space-2;
+	padding: $mod-space-3 $mod-space-4 $mod-space-3 $mod-space-3;
+	margin: 0;
+	border: 1px solid #d8dce1;
+	border-radius: $mod-space-8;
+	background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+
+	&:hover {
+		border-color: #c3c9d1;
+	}
+}
+
+.modula-settings-editor__filter-name-list-row .components-base-control {
+	margin-bottom: 0 !important;
+}
+
+.modula-settings-editor__filter-name-list-row .components-base-control__field {
+	margin-bottom: 0 !important;
+}
+
+.modula-settings-editor__filter-name-list-drag {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	align-self: center;
+	width: $mod-space-30;
+	height: $mod-space-30;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: #787c82;
+	cursor: grab;
+	border-radius: $mod-space-6;
+
+	&:hover:not(:disabled) {
+		color: #1d2327;
+		background: #f0f0f1;
+	}
+
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.5;
+	}
+}
+
+.modula-settings-editor__filter-name-list-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: stretch;
+}
+
+.modula-settings-editor__filter-name-list-input .components-text-control__input,
+.modula-settings-editor__filter-name-list-input input[type='text'] {
+	height: $mod-space-36 !important;
+	min-height: $mod-space-36 !important;
+	padding: 0 $mod-space-8 0 $mod-space-4 !important;
+	background: transparent !important;
+	border: none !important;
+	border-radius: 6px !important;
+	box-shadow: none !important;
+}
+
+.modula-settings-editor__filter-name-list-row:focus-within {
+	border-color: var(--modula-takeover-accent, #2271b1);
+	box-shadow: 0 0 0 1px
+		color-mix(in srgb, var(--modula-takeover-accent, #2271b1) 25%, transparent);
+}
+
+.modula-settings-editor__filter-name-list-input .components-text-control__input:focus,
+.modula-settings-editor__filter-name-list-input input[type='text']:focus {
+	background: color-mix(
+		in srgb,
+		var(--modula-takeover-accent, #2271b1) 6%,
+		transparent
+	) !important;
+	outline: none !important;
+}
+
+.modula-settings-editor__filter-name-list-remove.components-button {
+	flex: 0 0 auto;
+	align-self: center;
+	width: $mod-space-34;
+	height: $mod-space-34;
+	min-width: $mod-space-34 !important;
+	margin: 0;
+	padding: 0 !important;
+	border-radius: $mod-space-6;
+}
+
+.modula-settings-editor__filter-name-list-add.components-button.is-secondary {
+	align-self: flex-start;
+	min-height: $mod-space-36;
+	padding: $mod-space-6 $mod-space-12 !important;
+	border-radius: $mod-space-8;
+	box-shadow: inset 0 0 0 1px var(--modula-takeover-accent, #2271b1);
+	color: var(--modula-takeover-accent, #2271b1);
+
+	&:hover:not(:disabled) {
+		color: var(--modula-takeover-accent-strong, #135e96);
+		box-shadow: inset 0 0 0 1px var(--modula-takeover-accent-strong, #135e96);
+		background: color-mix(
+			in srgb,
+			var(--modula-takeover-accent, #2271b1) 6%,
+			transparent
+		);
+	}
+}
+
+.modula-settings-editor__filter-name-list-help {
+	margin: $mod-space-2 0 0;
+	max-width: 42em;
+	font-size: 11px;
+	line-height: 1.5;
+	color: #646970;
+	letter-spacing: 0.01em;
+}

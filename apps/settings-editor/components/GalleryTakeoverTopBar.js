@@ -4,20 +4,19 @@
 import { __ } from '@wordpress/i18n';
 import { Button, ToggleControl } from '@wordpress/components';
 import { desktop, help, mobile, tablet } from '@wordpress/icons';
-import { SavePrimaryButton } from './EditorSaveBar';
 
 /**
- * @param {Object}                          props
- * @param {string}                          props.postTitle
- * @param {string}                          props.postTypeSingular
- * @param {string}                          props.postStatusLabel
- * @param {string}                          props.adminUrl
- * @param {string}                          [props.docsUrl]
- * @param {'desktop'|'tablet'|'mobile'}     props.previewViewport
+ * @param {Object}                                   props
+ * @param {string}                                   props.postTitle
+ * @param {string}                                   props.postTypeSingular
+ * @param {string}                                   props.postStatusLabel
+ * @param {string}                                   props.adminUrl
+ * @param {string}                                   [props.docsUrl]
+ * @param {'desktop'|'tablet'|'mobile'}              props.previewViewport
  * @param {(v: 'desktop'|'tablet'|'mobile') => void} props.onPreviewViewportChange
- * @param {boolean}                         [props.showAdvancedToggle]
- * @param {boolean}                         [props.showAdvanced]
- * @param {(v: boolean) => void}            [props.onShowAdvancedChange]
+ * @param {boolean}                                  [props.showAdvancedToggle]
+ * @param {boolean}                                  [props.showAdvanced]
+ * @param {(v: boolean) => void}                     [props.onShowAdvancedChange]
  */
 export default function GalleryTakeoverTopBar({
 	postTitle,
@@ -48,11 +47,6 @@ export default function GalleryTakeoverTopBar({
 					>
 						{__('Exit', 'modula-best-grid-gallery')}
 					</a>
-					<SavePrimaryButton
-						className="modula-gallery-takeover__topbar-save"
-						variant="tertiary"
-						label={__('Save', 'modula-best-grid-gallery')}
-					/>
 				</div>
 
 				<div className="modula-gallery-takeover__topbar-center">
@@ -70,7 +64,8 @@ export default function GalleryTakeoverTopBar({
 				</div>
 
 				<div className="modula-gallery-takeover__topbar-right">
-					{showAdvancedToggle && typeof onShowAdvancedChange === 'function' ? (
+					{showAdvancedToggle &&
+					typeof onShowAdvancedChange === 'function' ? (
 						<div className="modula-gallery-takeover__topbar-advanced modula-gallery-takeover__advanced-toggle">
 							<ToggleControl
 								__nextHasNoMarginBottom
