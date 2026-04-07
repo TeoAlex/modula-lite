@@ -14,6 +14,7 @@ import SpeedupHelpBlurb from './SpeedupHelpBlurb';
 import GalleryTypeChangeConfirmModal from './GalleryTypeChangeConfirmModal';
 import FieldHelpInfoTip from './FieldHelpInfoTip';
 import SchemaFieldRowToggleGrid from './SchemaFieldRowToggleGrid';
+import SchemaFieldRowToggleWithNestedGrid from './SchemaFieldRowToggleWithNestedGrid';
 import {
 	getLightboxUpsellExtensionSlugs,
 	resolveExtensionUpsellBarrier,
@@ -153,6 +154,12 @@ export default function SchemaFieldRow({
 	}
 
 	const isToggleRow = field.control?.kind === 'toggle';
+	const isToggleWithNestedRow =
+		field.control?.kind === 'toggleWithNested' &&
+		field.control?.sidebarNestedPanel &&
+		typeof field.control.sidebarNestedPanel.title === 'string' &&
+		Array.isArray(field.control.sidebarNestedPanel.groupedPaths) &&
+		field.control.sidebarNestedPanel.groupedPaths.length > 0;
 
 	const fieldValidators = {
 		onChange: ({ value: v }) => {
@@ -263,7 +270,15 @@ export default function SchemaFieldRow({
 					compactStack
 						? ' modula-settings-editor__field-row--compact-stack'
 						: ''
-				}${isToggleRow ? ' modula-settings-editor__field-row--toggle' : ''}`}
+				}${
+					isToggleRow || isToggleWithNestedRow
+						? ' modula-settings-editor__field-row--toggle'
+						: ''
+				}${
+					isToggleWithNestedRow
+						? ' modula-settings-editor__field-row--toggle-nested'
+						: ''
+				}`}
 			>
 				<div className="modula-settings-editor__field-label-col">
 					<div className="modula-settings-editor__field-label-line">
@@ -281,7 +296,20 @@ export default function SchemaFieldRow({
 						</span>
 					</div>
 				</div>
-				{isToggleRow ? (
+				{isToggleWithNestedRow ? (
+					<SchemaFieldRowToggleWithNestedGrid
+						form={form}
+						fieldName={fieldName}
+						field={field}
+						fieldValidators={fieldValidators}
+						controlDisabled={controlDisabled}
+						makeOnChange={makeOnChange}
+						schemaObj={schemaObj}
+						isPro={isPro}
+						extensionUpsellBarrier={extensionUpsellBarrier}
+						sidebarNestedPanel={field.control.sidebarNestedPanel}
+					/>
+				) : isToggleRow ? (
 					<SchemaFieldRowToggleGrid
 						form={form}
 						fieldName={fieldName}

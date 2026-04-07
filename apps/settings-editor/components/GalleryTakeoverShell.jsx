@@ -26,6 +26,7 @@ import TakeoverSettingsAutosave from './TakeoverSettingsAutosave';
 import TakeoverSidebarSaveFooter from './TakeoverSidebarSaveFooter';
 import TakeoverSidebarNav from './TakeoverSidebarNav';
 import { useTakeoverAuxiliaryPanel } from '../context/TakeoverAuxiliaryPanelContext';
+import { useTakeoverSidebarStack } from '../context/TakeoverSidebarStackContext';
 import { useTakeoverSaveStatus } from '../context/TakeoverSaveStatusContext';
 import TakeoverAuxiliaryPanelHost from './TakeoverAuxiliaryPanelHost';
 import SettingsCommandPalette from './SettingsCommandPalette';
@@ -62,6 +63,7 @@ export default function GalleryTakeoverShell() {
 	const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 	const commandPaletteOpenRef = useRef(false);
 	const { runPersistTask } = useTakeoverSaveStatus();
+	const { clearStack: clearSidebarNestedStack } = useTakeoverSidebarStack();
 	const adminUrl = config.adminUrl || '/wp-admin/index.php';
 	const postTypeSingular =
 		config.postTypeSingular || __('Gallery', 'modula-best-grid-gallery');
@@ -225,6 +227,12 @@ export default function GalleryTakeoverShell() {
 		}
 		replaceSettingsEditorHash(activeCategory);
 	}, [activeCategory, sidebarMode]);
+
+	useEffect(() => {
+		if (sidebarMode === 'menu') {
+			clearSidebarNestedStack();
+		}
+	}, [sidebarMode, clearSidebarNestedStack]);
 
 	useEffect(() => {
 		const onHashChange = () => {
@@ -405,6 +413,7 @@ export default function GalleryTakeoverShell() {
 										type="button"
 										className="modula-gallery-takeover__sidebar-back"
 										onClick={() => {
+											clearSidebarNestedStack();
 											setSidebarMode('menu');
 											clearSettingsEditorHash();
 										}}

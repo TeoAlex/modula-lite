@@ -4,6 +4,7 @@
 
 import { GallerySettingsFormProvider } from '../form/GallerySettingsFormContext';
 import { useGallerySettingsForm } from '../form/useGallerySettingsForm';
+import { TakeoverSidebarStackProvider } from '../context/TakeoverSidebarStackContext';
 import { TakeoverAuxiliaryPanelProvider } from '../context/TakeoverAuxiliaryPanelContext';
 import { TakeoverSaveStatusProvider } from '../context/TakeoverSaveStatusContext';
 import { GalleryTypeChangeProvider } from '../context/GalleryTypeChangeContext';
@@ -24,17 +25,19 @@ export default function GallerySettingsEditorLoaded({
 
 	return (
 		<GallerySettingsFormProvider value={bundle}>
-			{takeover ? (
-				<TakeoverSaveStatusProvider>
-					<TakeoverAuxiliaryPanelProvider>
-						<GalleryTypeChangeProvider>
-							<GalleryTakeoverShell />
-						</GalleryTypeChangeProvider>
-					</TakeoverAuxiliaryPanelProvider>
-				</TakeoverSaveStatusProvider>
-			) : (
-				<SettingsEditorShell galleryId={galleryId} />
-			)}
+			<TakeoverSidebarStackProvider>
+				{takeover ? (
+					<TakeoverSaveStatusProvider>
+						<TakeoverAuxiliaryPanelProvider>
+							<GalleryTypeChangeProvider>
+								<GalleryTakeoverShell />
+							</GalleryTypeChangeProvider>
+						</TakeoverAuxiliaryPanelProvider>
+					</TakeoverSaveStatusProvider>
+				) : (
+					<SettingsEditorShell galleryId={galleryId} />
+				)}
+			</TakeoverSidebarStackProvider>
 		</GallerySettingsFormProvider>
 	);
 }

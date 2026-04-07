@@ -58,4 +58,42 @@
 		grid-template-columns: 1fr;
 		padding: $mod-space-12 0;
 	}
+
+	&--toggle-nested {
+		grid-template-columns: minmax(120px, 200px) auto auto;
+	}
+}
+
+.modula-settings-editor__field-toggle-grid-bridge--with-drill {
+	display: contents;
+}
+
+.modula-settings-editor__field-toggle-drill-row {
+	display: contents;
+}
+
+.modula-settings-editor__field-row--toggle-nested .modula-settings-editor__field-control-col--toggle-inline {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+.modula-settings-editor__field-row--toggle-nested .modula-settings-editor__field-toggle-drill-actions {
+	grid-column: 3;
+	grid-row: 1;
+	align-self: center;
+}
+
+.modula-settings-editor__field-row--toggle-nested .modula-settings-editor__field-toggle-foot {
+	grid-column: 1 / -1;
+	grid-row: 2;
+}
+
+.modula-settings-editor__nested-sidebar-head {
+	margin-bottom: $mod-space-10;
+}
+
+.modula-settings-editor__nested-sidebar-title {
+	font-size: 14px;
+	font-weight: 600;
+	margin: $mod-space-8 0 0;
 }

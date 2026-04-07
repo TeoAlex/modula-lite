@@ -55,6 +55,11 @@ export function renderFieldControlKind(props) {
 	switch (kind) {
 		case 'toggle':
 			return renderToggleKind(ctx);
+		case 'toggleWithNested':
+			return renderToggleKind({
+				...ctx,
+				control: { ...ctx.control, kind: 'toggle' },
+			});
 		case 'text':
 			return renderTextKind(ctx);
 		case 'metadataFiltersAutocomplete':

@@ -1332,22 +1332,33 @@ return array(
 		array(
 			'maxImagesCount'        =>
 			array(
-				'type'              => 'integer',
-				'default'           => 0,
-				'editorLabel'       => 'Desktop',
-				'editorDescription' => 'Max images per page on the grid (0 = no limit). Lightbox scope is controlled separately.',
+				'type'                     => 'integer',
+				'default'                  => 0,
+				'editorLabel'              => 'Desktop',
+				'editorDescription'        => 'Max images per page on the grid (0 = no limit). Lightbox scope is controlled separately.',
+				'editorSidebarNestedOnly'  => true,
 			),
 			'maxImagesCountMobile'  =>
 			array(
-				'type'        => 'integer',
-				'default'     => 0,
-				'editorLabel' => 'Mobile',
+				'type'                    => 'integer',
+				'default'                 => 0,
+				'editorLabel'             => 'Mobile',
+				'editorSidebarNestedOnly' => true,
 			),
 			'enablePagination'      =>
 			array(
-				'type'        => 'boolean',
-				'default'     => false,
-				'editorLabel' => 'Pagination',
+				'type'                     => 'boolean',
+				'default'                  => false,
+				'editorLabel'              => 'Pagination',
+				'editorSidebarNestedPanel' =>
+				array(
+					'title'          => 'Pagination options',
+					'groupedPaths'   =>
+					array(
+						0 => 'pagination.maxImagesCount',
+						1 => 'pagination.maxImagesCountMobile',
+					),
+				),
 			),
 			'enableInfiniteScroll'  =>
 			array(

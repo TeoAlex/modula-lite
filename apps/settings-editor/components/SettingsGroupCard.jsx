@@ -47,8 +47,9 @@ export default function SettingsGroupCard({ groupKey }) {
 			selector={(s) => [s.values, s.values?.general?.type ?? '']}
 		>
 			{([values]) => {
-				const visible = schemaFields.filter((f) =>
-					isFieldVisible(f, values)
+				const visible = schemaFields.filter(
+					(f) =>
+						isFieldVisible(f, values) && !f.sidebarNestedOnly
 				);
 				if (visible.length === 0) {
 					return null;

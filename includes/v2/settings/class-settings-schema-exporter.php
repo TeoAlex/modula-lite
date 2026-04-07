@@ -116,6 +116,30 @@ class Settings_Schema_Exporter {
 	}
 
 	/**
+	 * Editor-only: sidebar nested panel opened from a toggle row (settings v2 document → form schema).
+	 *
+	 * @param array<string, mixed> $panel Raw `editorSidebarNestedPanel` from the v2 settings document.
+	 * @return array{title: string, groupedPaths: string[]}|null
+	 */
+	private static function normalize_sidebar_nested_panel_export( array $panel ) {
+		$title = isset( $panel['title'] ) && is_string( $panel['title'] ) ? trim( $panel['title'] ) : '';
+		$paths = isset( $panel['groupedPaths'] ) && is_array( $panel['groupedPaths'] ) ? $panel['groupedPaths'] : array();
+		$out   = array();
+		foreach ( $paths as $p ) {
+			if ( is_string( $p ) && '' !== trim( $p ) ) {
+				$out[] = trim( $p );
+			}
+		}
+		if ( '' === $title || array() === $out ) {
+			return null;
+		}
+		return array(
+			'title'          => $title,
+			'groupedPaths'   => $out,
+		);
+	}
+
+	/**
 	 * @param array<string, mixed>|null $schema_field
 	 * @return array<string, mixed>|null
 	 */
@@ -133,7 +157,9 @@ class Settings_Schema_Exporter {
 			$rest['editorStateKey'],
 			$rest['editorMetadataModalGate'],
 			$rest['editorMetadataIcon'],
-			$rest['editorAdvancedOnly']
+			$rest['editorAdvancedOnly'],
+			$rest['editorSidebarNestedPanel'],
+			$rest['editorSidebarNestedOnly']
 		);
 		return $rest;
 	}
@@ -296,6 +322,7 @@ class Settings_Schema_Exporter {
 			'/^groups\.\d+\.fields\.\d+\.control\.removeButtonLabel$/',
 			'/^groups\.\d+\.fields\.\d+\.control\.saveFirstMessage$/',
 			'/^groups\.\d+\.fields\.\d+\.control\.optionLabels\.[^.]+$/',
+			'/^groups\.\d+\.fields\.\d+\.control\.sidebarNestedPanel\.title$/',
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.(title|description)$/',
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.auxiliaryPanel\.(title|description)$/',
 			'/^GROUP_LABELS\.[a-zA-Z0-9_-]+$/',
@@ -510,6 +537,17 @@ class Settings_Schema_Exporter {
 			$collapsible_ui = self::collapsible_editor_ui_for_grouped_path( $field['groupedPath'] );
 			if ( ! empty( $collapsible_ui ) ) {
 				$field['editorUi'] = $collapsible_ui;
+			}
+
+			if ( is_array( $schema_field ) && ! empty( $schema_field['editorSidebarNestedOnly'] ) ) {
+				$field['sidebarNestedOnly'] = true;
+			}
+			if ( is_array( $schema_field ) && ! empty( $schema_field['editorSidebarNestedPanel'] ) && is_array( $schema_field['editorSidebarNestedPanel'] ) ) {
+				$nested = self::normalize_sidebar_nested_panel_export( $schema_field['editorSidebarNestedPanel'] );
+				if ( null !== $nested && isset( $field['control']['kind'] ) && 'toggle' === $field['control']['kind'] ) {
+					$field['control']['kind']                 = 'toggleWithNested';
+					$field['control']['sidebarNestedPanel']    = $nested;
+				}
 			}
 
 			if ( is_array( $schema_field ) && ! empty( $schema_field['editorLabel'] ) && is_string( $schema_field['editorLabel'] ) ) {

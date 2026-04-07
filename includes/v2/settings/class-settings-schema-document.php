@@ -134,7 +134,9 @@ class Settings_Schema_Document {
 					$clean['editorOmitFromSettingsSidebar'],
 					$clean['editorRequiresExtensionEnabled'],
 					$clean['editorPresentationOnly'],
-					$clean['editorAdvancedOnly']
+					$clean['editorAdvancedOnly'],
+					$clean['editorSidebarNestedPanel'],
+					$clean['editorSidebarNestedOnly']
 				);
 				$out[ $group ][ $key ] = $clean;
 			}
