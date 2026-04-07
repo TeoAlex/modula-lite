@@ -178,7 +178,7 @@ class Modula_Shortcode_Modern {
 
 		// Handle grid_type edge case: Number of columns comes from modula-settings[grid_type]
 		// (admin select: automatic, 1–12). If grid type is set but grid_type is empty, unset
-		// so wp_parse_args below fills in default 'automatic'.
+		// so wp_parse_args below fills in default column count (three columns for Masonry).
 		if ( isset( $settings['type'] ) && 'grid' === $settings['type'] && empty( $settings['grid_type'] ) ) {
 			unset( $settings['grid_type'] );
 		}

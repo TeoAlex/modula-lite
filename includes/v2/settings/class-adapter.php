@@ -43,6 +43,23 @@ class Adapter {
 	);
 
 	/**
+	 * Uniform grid custom ratio: both parts must stay in 1–20 (schema + UI).
+	 *
+	 * @param array<string, int> $wh
+	 * @return array{width: int, height: int}
+	 */
+	public static function clamp_uniform_tile_aspect_custom( array $wh ) {
+		$w = isset( $wh['width'] ) ? absint( $wh['width'] ) : 0;
+		$h = isset( $wh['height'] ) ? absint( $wh['height'] ) : 0;
+		$w = min( 20, max( 1, $w ) );
+		$h = min( 20, max( 1, $h ) );
+		return array(
+			'width'  => $w,
+			'height' => $h,
+		);
+	}
+
+	/**
 	 * Canonical shape for v2 width/height settings: associative array with integer width and height.
 	 * Accepts legacy `0`, `[ w, h ]`, or `{ width, height }` from flat/meta or REST.
 	 *
@@ -140,8 +157,11 @@ class Adapter {
 			if ( ! isset( $grouped[ $g ] ) ) {
 				$grouped[ $g ] = array();
 			}
-			if ( in_array( $flat_key, array( 'slider_image_dimensions', 'slider_syncing_nav_image_dimensions', 'grid_image_dimensions' ), true ) ) {
+			if ( in_array( $flat_key, array( 'slider_image_dimensions', 'slider_syncing_nav_image_dimensions', 'grid_image_dimensions', 'uniform_grid_tile_aspect_custom' ), true ) ) {
 				$grouped[ $g ][ $k ] = self::normalize_width_height_object( $value );
+				if ( 'uniform_grid_tile_aspect_custom' === $flat_key ) {
+					$grouped[ $g ][ $k ] = self::clamp_uniform_tile_aspect_custom( $grouped[ $g ][ $k ] );
+				}
 			} else {
 				$grouped[ $g ][ $k ] = self::normalize_for_grouped( $value, $flat_key );
 			}

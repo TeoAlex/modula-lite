@@ -245,9 +245,11 @@ export default function JustifiedGridLayout() {
 	const { containerRef, containerWidth } = useContainerWidth(0);
 	const layoutDebug = isLayoutDebugMode();
 
-	const gutter = parseInt(config?.gutter ?? 10, 10);
+	const gutterRaw = parseInt(config?.gutter ?? 10, 10);
+	const gutter = Number.isFinite(gutterRaw) ? gutterRaw : 10;
 	const marginPerTile = gutter / 2;
-	const rowHeight = parseInt(config?.rowHeight ?? 180, 10);
+	const rowHeightRaw = parseInt(config?.rowHeight ?? 180, 10);
+	const rowHeight = Number.isFinite(rowHeightRaw) ? rowHeightRaw : 180;
 	const lastRowAlignment = config?.lastRow ?? 'justify';
 
 	const chunks = useMemo(

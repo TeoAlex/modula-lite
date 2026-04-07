@@ -45,6 +45,9 @@
    * `.modula img { width:100% !important; object-fit:cover !important }`; this block
    * re-applies layout from those variables so editor + front match the cropper.
    */
+  /**
+   * v2 content_block tiles — large readable headline (poster-style defaults).
+   */
 }
 .modula.modula-gallery {
   opacity: 0;
@@ -91,6 +94,46 @@
 }
 .modula .modula-item {
   overflow: hidden;
+}
+.modula .modula-item.modula-item--embedded-content-block .modula-item-content--embedded {
+  display: flex;
+  align-items: stretch;
+}
+.modula .modula-item.modula-item--embedded-content-block .modula-embedded-block-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 100%;
+  gap: 0.35em;
+}
+.modula .modula-item.modula-item--embedded-content-block .modula-embedded-block__title {
+  font-size: clamp(1rem, 2.5vw + 0.55rem, 2.125rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.modula .modula-item.modula-item--embedded-content-block .modula-embedded-block__description {
+  font-size: clamp(0.75rem, 1.1vw + 0.55rem, 0.9375rem);
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0.93;
+  margin: 0;
+}
+.modula .modula-item.modula-item--embedded-content-block .modula-embedded-block__body {
+  font-size: clamp(0.8125rem, 0.9vw + 0.6rem, 1rem);
+  line-height: 1.45;
+  font-weight: 500;
+  margin: 0;
+}
+.modula .modula-item.modula-item--embedded-content-block .modula-embedded-block__body p {
+  margin: 0 0 0.5em;
+}
+.modula .modula-item.modula-item--embedded-content-block .modula-embedded-block__body p:last-child {
+  margin-bottom: 0;
 }
 
 /* Slider: Fancyapps Thumbs plugin bar under main carousel */
@@ -246,6 +289,10 @@
   /*
    * Tap zones: themes/WP often style button:focus with outline/box-shadow — reset with
    * high specificity (.modula.modula-gallery …) so story chrome stays clean.
+   */
+  /*
+   * Settings-editor live preview: wrapping row — several portrait tiles per line when width allows,
+   * then next row (“una sub alta” per rând); no horizontal scroll on the strip. 9:16 + Focus modal.
    */
 }
 .modula .modula-story .modula-story__frame {
@@ -440,10 +487,58 @@
   opacity: 0.92;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
+.modula .modula-story.modula-story--editor-preview .modula-story__frame--editor-preview {
+  max-width: 100%;
+  aspect-ratio: auto;
+  max-height: none;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  /* Room so card box-shadows are not clipped by the takeover preview chrome */
+  padding-bottom: 12px;
+}
+.modula .modula-story.modula-story--editor-preview .modula-story-editor-stack {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  /* Per line: leftover width splits evenly left/right (incl. last row after wrap). */
+  justify-content: center;
+  align-items: flex-start;
+  column-gap: var(--modula-uniform-gap, 10px);
+  row-gap: 16px;
+  overflow: visible;
+  padding-top: 6px;
+  padding-bottom: 20px;
+  z-index: 1;
+  min-height: 0;
+}
+.modula .modula-story.modula-story--editor-preview .modula-story-editor-stack > .modula-item {
+  flex: 0 1 auto;
+  width: clamp(152px, 30vw, 238px);
+  max-width: 100%;
+  aspect-ratio: 9/16;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0a0a0a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.modula .modula-story.modula-story--editor-preview .modula-story-editor-stack .modula-story-image-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+}
 
 /* BnB layout: hero (left) + 2x2 featured (right), then uniform grid */
 .modula-bnb {
   --modula-bnb-gutter: 10px;
+  /* Public front: extras stay in DOM for lightbox only (matches PHP BnB). */
+  /* Settings editor / takeover preview: show extras under the featured block + badge. */
 }
 .modula-bnb .modula-bnb-featured {
   display: grid;
@@ -476,14 +571,47 @@
 }
 .modula-bnb .modula-bnb-grid {
   display: none;
-  /* grid row hidden: only hero + 2x2 featured shown */
   gap: var(--modula-bnb-gutter);
+}
+.modula-bnb.modula-bnb--editor-preview-extras .modula-bnb-grid {
+  display: grid;
+  margin-top: 0;
 }
 .modula-bnb .modula-bnb-grid-cell {
   position: relative;
   overflow: hidden;
   aspect-ratio: 1;
   min-height: 0;
+}
+.modula-bnb .modula-bnb-lightbox-only-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 0.5rem;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
+}
+.modula-bnb .modula-bnb-lightbox-only-overlay__label {
+  color: #fff;
+  font-size: clamp(13px, 2.2vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.modula-bnb .modula-bnb-lightbox-only-overlay__hint {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(10px, 1.6vw, 13px);
+  font-weight: 500;
+  line-height: 1.25;
+  max-width: 12rem;
 }
 .modula-bnb .modula-bnb .modula-item-content {
   opacity: 1;

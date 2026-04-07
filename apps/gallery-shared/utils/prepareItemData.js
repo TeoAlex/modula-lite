@@ -4,6 +4,8 @@
  * @package
  */
 
+import { isEmbeddedGalleryItemRow } from './embeddedGalleryItemKinds';
+
 const SOCIAL_TYPES = [
 	{ key: 'enableTwitter', type: 'twitter', label: 'Share on X' },
 	{ key: 'enableFacebook', type: 'facebook', label: 'Share on Facebook' },
@@ -65,18 +67,24 @@ function prepareSocials(itemData, config) {
  * @return {Object} Prepared item
  */
 export function prepareItemData(itemData, config) {
+	const isEmbedded = isEmbeddedGalleryItemRow(itemData);
 	// Pro / external video rows may use id 0 (no attachment); 0 is valid.
+	// Embedded v2 tiles use string UUID `id` / `embeddedId`.
 	if (
 		!itemData ||
-		itemData.id === undefined ||
-		itemData.id === null ||
-		itemData.id === ''
+		((itemData.id === undefined ||
+			itemData.id === null ||
+			itemData.id === '') &&
+			!isEmbedded)
 	) {
 		return null;
 	}
 
+	const rowId = isEmbedded
+		? itemData.embeddedId || itemData.id
+		: itemData.id;
 	const item = {
-		id: itemData.id,
+		id: rowId,
 		title: itemData.title || '',
 		description: itemData.description || itemData.caption || '',
 		alt: itemData.alt || itemData.title || '',
@@ -96,12 +104,16 @@ export function prepareItemData(itemData, config) {
 
 		linkClasses: itemData.linkClasses || ['tile-inner', 'modula-item-link'],
 		linkAttributes: {
-			'data-image-id': itemData.id,
+			'data-image-id': isEmbedded ? '' : itemData.id,
 			role: 'button',
 			...(itemData.linkAttributes || itemData.link_attributes || {}),
 		},
 
-		imgClasses: itemData.imgClasses || ['pic', `wp-image-${itemData.id}`],
+		imgClasses:
+			itemData.imgClasses ||
+			(isEmbedded
+				? ['pic', 'modula-embedded-pic']
+				: ['pic', `wp-image-${itemData.id}`]),
 		imgAttributes: (() => {
 			const base = {
 				'data-valign': itemData.valign || 'middle',

@@ -13,6 +13,7 @@ import { createContext } from '@wordpress/element';
  * @property {(storeIndex: number) => void} openFocusPoint Open focal-point (crop frame) modal.
  * @property {(storeIndex: number) => void} openReplaceMedia Open media library replace flow.
  * @property {(storeIndex: number) => void} removeItem       Delete item (preview + REST).
+ * @property {(storeIndex: number) => void} [openEditContentBlock] Edit v2 content block (settings-editor).
  */
 
 /** @type {import('react').Context<GalleryPreviewAdminActionsValue|null>} */

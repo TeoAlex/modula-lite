@@ -32,6 +32,10 @@ return array(
 			'title'       => 'Hover',
 			'description' => 'Hover effects and cursor behavior (more controls later).',
 			'groups'      => array( 'hover' ),
+			'auxiliaryPanel' => array(
+				'kind'        => 'formField',
+				'groupedPath' => 'hover.effect',
+			),
 		),
 		array(
 			'name'        => 'lightbox',
@@ -81,9 +85,19 @@ return array(
 		),
 		array(
 			'name'        => 'privacy',
-			'title'       => 'Metadata & licensing',
-			'description' => 'Photo metadata and image licensing.',
-			'groups'      => array( 'exif', 'licensing' ),
+			'title'       => 'Photo metadata',
+			'description' => 'EXIF and camera metadata in the lightbox (Modula EXIF extension).',
+			'groups'      => array( 'exif' ),
+		),
+		array(
+			'name'           => 'imageLicensing',
+			'title'          => 'Image licensing',
+			'description'    => 'Creative Commons / public domain license for this gallery and where it is shown.',
+			'groups'         => array( 'licensing' ),
+			'auxiliaryPanel' => array(
+				'kind'        => 'formField',
+				'groupedPath' => 'licensing.imageLicensing',
+			),
 		),
 		array(
 			'name'        => 'imageGuardian',
@@ -134,7 +148,7 @@ return array(
 		'zoom'            => 'Zoom',
 		'watermark'       => 'Watermark',
 		'exif'            => 'Photo metadata',
-		'licensing'       => 'Licensing',
+		'licensing'       => 'Image licensing',
 		'comments'        => 'Comments',
 		'proofing'        => 'Image proofing',
 		'instagram'       => 'Instagram',

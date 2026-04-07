@@ -16,6 +16,13 @@
 			}
 		},
 		{
+			"pathPattern": "^general\\.randomFactor$",
+			"when": {
+				"path": "general.type",
+				"eq": "creative-gallery"
+			}
+		},
+		{
 			"pathPattern": "^slider\\.(tabletSlides|tabletScrolls|mobileSlides|mobileScrolls)$",
 			"when": {
 				"all": [
@@ -110,6 +117,19 @@
 			"when": {
 				"path": "general.type",
 				"in": ["grid", "uniform-grid"]
+			}
+		},
+		{
+			"pathPattern": "^layout\\.uniformGridTileAspect$",
+			"when": { "path": "general.type", "eq": "uniform-grid" }
+		},
+		{
+			"pathPattern": "^layout\\.uniformGridTileAspectCustom$",
+			"when": {
+				"all": [
+					{ "path": "general.type", "eq": "uniform-grid" },
+					{ "path": "layout.uniformGridTileAspect", "eq": "custom" }
+				]
 			}
 		},
 		{
@@ -289,7 +309,10 @@
 			"when": {
 				"all": [
 					{ "path": "watermark.enableWatermark", "truthy": true },
-					{ "path": "watermark.customSettingsWatermark", "truthy": true }
+					{
+						"path": "watermark.customSettingsWatermark",
+						"truthy": true
+					}
 				]
 			}
 		},
@@ -306,7 +329,10 @@
 			"when": {
 				"all": [
 					{ "path": "download.enableDownload", "truthy": true },
-					{ "path": "download.downloadAllGalleryButtonIcon", "truthy": true }
+					{
+						"path": "download.downloadAllGalleryButtonIcon",
+						"truthy": true
+					}
 				]
 			}
 		},

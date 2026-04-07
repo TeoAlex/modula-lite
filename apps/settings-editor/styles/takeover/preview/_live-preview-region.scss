@@ -1,0 +1,257 @@
+@use "../../variables" as *;
+
+.modula-gallery-takeover__preview-wrap {
+	flex: 1;
+	min-height: 0;
+	/* Flush with sidebar + top of workspace (aligned with sidebar chrome row) */
+	padding: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Tablet/mobile: only the rendered gallery column shrinks — not app topbar or preview chrome */
+.modula-gallery-takeover__preview-wrap--tablet {
+	align-items: stretch;
+
+	.modula-gallery-takeover__live-preview-body {
+		max-width: 768px;
+		width: 100%;
+		margin-left: auto;
+		margin-right: auto;
+		box-sizing: border-box;
+	}
+
+	.modula-gallery-takeover__preview-loading,
+	.modula-gallery-takeover__preview-placeholder {
+		max-width: 768px;
+		width: 100%;
+		margin-left: auto;
+		margin-right: auto;
+		box-sizing: border-box;
+	}
+
+	.modula-gallery-takeover__preview-error {
+		max-width: 768px;
+		width: 100%;
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+
+.modula-gallery-takeover__preview-wrap--mobile {
+	align-items: stretch;
+
+	.modula-gallery-takeover__live-preview-body {
+		max-width: 390px;
+		width: 100%;
+		margin-left: auto;
+		margin-right: auto;
+		box-sizing: border-box;
+	}
+
+	.modula-gallery-takeover__preview-loading,
+	.modula-gallery-takeover__preview-placeholder {
+		max-width: 390px;
+		width: 100%;
+		margin-left: auto;
+		margin-right: auto;
+		box-sizing: border-box;
+	}
+
+	.modula-gallery-takeover__preview-error {
+		max-width: 390px;
+		width: 100%;
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+
+.modula-gallery-takeover__preview-loading {
+	flex: 1;
+	min-height: 160px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: $mod-space-10;
+	padding: $mod-space-24 $mod-space-16;
+	background: $mod-takeover-surface-raised;
+	border: none;
+	border-bottom: 1px dashed $mod-takeover-border-dashed;
+	border-radius: 0;
+	font-size: 13px;
+	color: $mod-takeover-text-muted;
+	box-sizing: border-box;
+}
+
+.modula-gallery-takeover__preview-error {
+	flex: 1;
+	min-height: 120px;
+	align-self: stretch;
+}
+
+.modula-gallery-takeover__live-preview {
+	flex: 1;
+	min-height: 200px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	overflow: hidden;
+	background: $mod-takeover-surface-raised;
+	/* Docked panel: no floating card */
+	border: none;
+	border-radius: 0;
+	box-sizing: border-box;
+
+	&.modula-gallery {
+		opacity: 1;
+		visibility: visible;
+	}
+}
+
+.modula-gallery-takeover__live-preview-body {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	gap: $mod-space-10;
+	padding: $mod-space-10 $mod-space-16;
+	box-sizing: border-box;
+	z-index: 1;
+}
+
+.modula-gallery-takeover__live-preview-dropzone-notice {
+	flex-shrink: 0;
+	margin: 0;
+}
+
+/* Middle column: only this region scrolls; start/end drop zones stay pinned */
+.modula-gallery-takeover__live-preview-gallery-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	box-sizing: border-box;
+}
+
+/* Story editor strip: tile box-shadows extend below the row — extra scroll foot room */
+.modula-gallery-takeover__live-preview-gallery-scroll:has(.modula-story--editor-preview) {
+	padding-bottom: $mod-space-32;
+}
+
+.modula-gallery-takeover__preview-upload-dropzone {
+	flex-shrink: 0;
+	box-sizing: border-box;
+	border-radius: $mod-radius-6;
+	/* Same box model in every state — avoids layout jump idle ↔ loading (dashed vs solid). */
+	border-width: 1px;
+	border-style: solid;
+	border-color: $mod-takeover-border-dashed;
+	background: color-mix(in srgb,
+		var(--modula-takeover-accent, #{$modula-takeover-accent}) 8%,
+		$mod-takeover-surface-raised);
+	transition:
+		border-color 0.15s ease,
+		background 0.15s ease;
+
+	&:not(.modula-gallery-takeover__preview-upload-dropzone--status-loading):not(.modula-gallery-takeover__preview-upload-dropzone--status-complete) {
+		border-style: dashed;
+	}
+
+	&--status-loading {
+		border-style: solid;
+		border-color: color-mix(in srgb,
+			var(--modula-takeover-accent, #{$modula-takeover-accent}) 42%,
+			$mod-takeover-border-dashed);
+		background: color-mix(in srgb,
+			var(--modula-takeover-accent, #{$modula-takeover-accent}) 14%,
+			$mod-takeover-surface-raised);
+	}
+
+	/* WP-adjacent success green on light preview surface */
+	&--status-complete {
+		border-style: solid;
+		border-color: color-mix(in srgb,
+				#008a20 55%,
+				$mod-takeover-border-light);
+		background: color-mix(in srgb,
+				#008a20 12%,
+				$mod-takeover-surface-raised);
+	}
+
+	&--drag-active.modula-gallery-takeover__preview-upload-dropzone--status-idle {
+		border-color: color-mix(in srgb,
+			var(--modula-takeover-accent, #{$modula-takeover-accent}) 55%,
+			$mod-takeover-border-dashed);
+		background: color-mix(in srgb,
+			var(--modula-takeover-accent, #{$modula-takeover-accent}) 18%,
+			$mod-takeover-surface-raised);
+		box-shadow: 0 0 0 1px color-mix(in srgb,
+			var(--modula-takeover-accent, #{$modula-takeover-accent}) 35%,
+			transparent);
+	}
+}
+
+/*
+ * Fixed min-height so idle / loading (with optional progress line) / complete share one band height.
+ */
+.modula-gallery-takeover__preview-upload-dropzone__inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: 52px;
+	box-sizing: border-box;
+	gap: $mod-space-4;
+}
+
+.modula-gallery-takeover__preview-upload-dropzone__row {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: $mod-space-10;
+	flex-shrink: 0;
+
+	.components-spinner {
+		margin: 0;
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
+	}
+}
+
+.modula-gallery-takeover__preview-upload-dropzone__row--complete {
+	gap: $mod-space-8;
+}
+
+.modula-gallery-takeover__preview-upload-dropzone__icon-check {
+	display: inline-flex;
+	color: #008a20;
+	flex-shrink: 0;
+
+	svg {
+		display: block;
+		fill: currentColor;
+	}
+}
+
+.modula-gallery-takeover__preview-upload-dropzone__text {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: $mod-takeover-text-muted;
+	text-align: center;
+
+	&--strong {
+		color: $mod-takeover-text-strong;
+	}
+
+	&--complete {
+		color: color-mix(in srgb, #006008 78%, $mod-takeover-text-strong);
+		text-align: left;
+	}
+}

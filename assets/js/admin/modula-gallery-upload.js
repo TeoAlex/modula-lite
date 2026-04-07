@@ -542,18 +542,23 @@ class ModulaGalleryUpload {
 	 */
 	addFilesToGallery(images) {
 		const instance = this;
-		// Get the images
 		const imagesArray = Object.values(images);
+		const positionInput = document.querySelector(
+			'input[name="modula-settings[upload_position]"]:checked'
+		);
+		const uploadPosition =
+			positionInput && positionInput.value ? positionInput.value : 'end';
+		const atStart =
+			uploadPosition === 'start' || uploadPosition === '1';
+
 		for (let i = 0; i < imagesArray.length; i++) {
 			const newModel = instance.generateSingleImage(imagesArray[i]);
-			// Get checked input modula-settings[upload_position] value
-			const uploadPosition = document.querySelector(
-				'input[name="modula-settings[upload_position]"]:checked'
-			).value;
-			if ('start' === uploadPosition) {
+			if (atStart) {
 				wp.Modula.Items.add(newModel, { at: 0 });
-				wp.Modula.Items.trigger('newItemAdded', newModel);
+			} else {
+				wp.Modula.Items.add(newModel);
 			}
+			wp.Modula.Items.trigger('newItemAdded', newModel);
 			wp.Modula.GalleryView.render();
 		}
 	}

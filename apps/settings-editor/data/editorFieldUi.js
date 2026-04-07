@@ -16,7 +16,7 @@ export const EDITOR_UI_COMPOSITE_EQUAL_PAIR = {
 };
 
 /**
- * @type {Record<string, { sortIndex?: number, row?: string, slot?: number, compositeHeading?: boolean, compositeStackTitle?: string, compositeEqualColumns?: boolean, advancedOnly?: boolean, compactStack?: boolean }>}
+ * @type {Record<string, { sortIndex?: number, row?: string, slot?: number, compositeHeading?: boolean, compositeStackTitle?: string, compositeEqualColumns?: boolean, compactStack?: boolean }>}
  */
 export const EDITOR_UI_BY_PATH = {
 	'general.type': { sortIndex: 10 },
@@ -28,12 +28,13 @@ export const EDITOR_UI_BY_PATH = {
 		sortIndex: 40,
 		row: 'gen-adv',
 		slot: 0,
-		advancedOnly: true,
 	},
 
 	'layout.gridType': { sortIndex: 12 },
-	'layout.gridRowHeight': { sortIndex: 14 },
-	'layout.gridJustifyLastRow': { sortIndex: 16 },
+	'layout.uniformGridTileAspect': { sortIndex: 13 },
+	'layout.uniformGridTileAspectCustom': { sortIndex: 14 },
+	'layout.gridRowHeight': { sortIndex: 15 },
+	'layout.gridJustifyLastRow': { sortIndex: 17 },
 	'layout.gutter': {
 		sortIndex: 20,
 		row: 'lay-gut',
@@ -117,7 +118,7 @@ export const EDITOR_UI_BY_PATH = {
 	'lightbox.captionPosition': { sortIndex: 45 },
 	'lightbox.keyboard': { sortIndex: 55 },
 	'lightbox.touch': { sortIndex: 57 },
-	'lightbox.wheel': { sortIndex: 59, advancedOnly: true },
+	'lightbox.wheel': { sortIndex: 59 },
 	'lightbox.enableFullscreen': { sortIndex: 65 },
 	'lightbox.toolbar': { sortIndex: 70 },
 	'lightbox.close': { sortIndex: 71 },
@@ -126,14 +127,14 @@ export const EDITOR_UI_BY_PATH = {
 	'lightbox.zoom': { sortIndex: 74 },
 	'lightbox.downloadAllButton': { sortIndex: 75 },
 	'lightbox.openFullscreen': { sortIndex: 76 },
-	'lightbox.clickSlide': { sortIndex: 85, advancedOnly: true },
+	'lightbox.clickSlide': { sortIndex: 85 },
 	'lightbox.infobar': { sortIndex: 87 },
-	'lightbox.animationEffect': { sortIndex: 95, advancedOnly: true },
-	'lightbox.transitionEffect': { sortIndex: 97, advancedOnly: true },
-	'lightbox.showAll': { sortIndex: 100, advancedOnly: true },
+	'lightbox.animationEffect': { sortIndex: 95 },
+	'lightbox.transitionEffect': { sortIndex: 97 },
+	'lightbox.showAll': { sortIndex: 100 },
 	'lightbox.showThumbnails': { sortIndex: 105 },
 	'lightbox.thumbsPosition': { sortIndex: 107 },
-	'lightbox.backgroundColor': { sortIndex: 115, advancedOnly: true },
+	'lightbox.backgroundColor': { sortIndex: 115 },
 
 	/* Social: section heading, compact provider + email rows, then icon options. */
 	'social.enableSocial': { sortIndex: 10 },

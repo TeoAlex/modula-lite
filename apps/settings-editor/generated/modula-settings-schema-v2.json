@@ -74,6 +74,37 @@
                 "default": "3",
                 "description": "Column count for grid / uniform-grid. Legacy “automatic” is represented as gallery type justified-grid, not stored here."
             },
+            "uniformGridTileAspect": {
+                "type": "string",
+                "enum": [
+                    "square",
+                    "portrait",
+                    "landscape",
+                    "custom"
+                ],
+                "default": "square",
+                "description": "Shape of each uniform-grid cell; images use object-fit cover inside the tile."
+            },
+            "uniformGridTileAspectCustom": {
+                "type": "object",
+                "properties": {
+                    "width": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                    },
+                    "height": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                    }
+                },
+                "default": {
+                    "width": 16,
+                    "height": 9
+                },
+                "description": "Width:height for CSS aspect-ratio; each part is clamped 1–20 (e.g. 16 and 9 → 16:9)."
+            },
             "gridRowHeight": {
                 "type": "integer",
                 "default": 250
@@ -1220,7 +1251,17 @@
         "licensing": {
             "imageLicensing": {
                 "type": "string",
-                "default": "by"
+                "default": "none",
+                "enum": [
+                    "none",
+                    "by",
+                    "by-sa",
+                    "by-nc",
+                    "by-nc-sa",
+                    "by-nc-nd",
+                    "by-nd",
+                    "cc0"
+                ]
             },
             "displayWithDescription": {
                 "type": "boolean",
@@ -1293,7 +1334,7 @@
         }
     },
     "items": {
-        "description": "Per-item (modula-images) schema. Each element in the array follows this shape.",
+        "description": "Per-item catalog: modula-images rows (attachment id) plus optional modula_images_v2-only rows with itemKind content_block or shortcode (embeddedId, anchors, block/shortcode fields).",
         "id": {
             "type": "integer"
         },
@@ -1599,6 +1640,16 @@
             "group": "layout",
             "key": "gridType",
             "type": "string"
+        },
+        "uniform_grid_tile_aspect": {
+            "group": "layout",
+            "key": "uniformGridTileAspect",
+            "type": "string"
+        },
+        "uniform_grid_tile_aspect_custom": {
+            "group": "layout",
+            "key": "uniformGridTileAspectCustom",
+            "type": "object"
         },
         "grid_row_height": {
             "group": "layout",

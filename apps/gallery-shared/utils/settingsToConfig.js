@@ -11,6 +11,7 @@ import {
 } from './parallaxMasonryPresets';
 import { sliderSettingsToCarousel } from './sliderSettingsToCarousel';
 import { storySettingsToCarousel } from './storySettingsToCarousel';
+import { resolveUniformGridTileAspect } from './uniformGridTileAspect';
 
 /**
  * Build flat config from grouped settings (modula_settings_v2 shape).
@@ -68,6 +69,11 @@ export function settingsToConfig(settings, opts = {}) {
 	)
 		? motionPresetRaw
 		: PARALLAX_MOTION_PRESET_DEFAULT;
+
+	const uniformTile = resolveUniformGridTileAspect(
+		layout.uniformGridTileAspect,
+		layout.uniformGridTileAspectCustom
+	);
 	const DEFAULT_PARALLAX_OVERLAY_BG =
 		'linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.15) 72%, rgba(0,0,0,0) 100%)';
 
@@ -221,10 +227,14 @@ export function settingsToConfig(settings, opts = {}) {
 		inView,
 		email_subject: social.emailSubject || '',
 		email_message: social.emailMessage || '',
-		rowHeight:
-			layout.gridRowHeight !== null
-				? parseInt(layout.gridRowHeight, 10)
-				: null,
+		rowHeight: (() => {
+			const raw = layout.gridRowHeight;
+			if (raw === undefined || raw === null || raw === '') {
+				return null;
+			}
+			const n = parseInt(raw, 10);
+			return Number.isFinite(n) ? n : null;
+		})(),
 		lastRow: layout.gridJustifyLastRow || 'justify',
 		/** Parallax masonry: show dimming/gradient overlay */
 		parallaxOverlayEnabled: isParallaxOverlayOn(
@@ -259,5 +269,7 @@ export function settingsToConfig(settings, opts = {}) {
 				: false,
 		sliderImageInfo,
 		sliderImageInfoPosition,
+		/** Uniform grid: CSS aspect-ratio value for `.modula-uniform-grid__cell` (e.g. `1 / 1`). */
+		uniformGridAspectCss: uniformTile.css,
 	};
 }

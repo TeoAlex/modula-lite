@@ -36,7 +36,7 @@ return array(
 				'editorLabel'             => 'Gallery type',
 				'enumOptionLabels'        =>
 				array(
-					'grid'             => 'Grid',
+					'grid'             => 'Masonry',
 					'uniform-grid'     => 'Uniform grid',
 					'creative-gallery' => 'Creative gallery',
 					'custom-grid'      => 'Custom grid',
@@ -166,6 +166,60 @@ return array(
 					10 => '10 columns',
 					11 => '11 columns',
 					12 => '12 columns',
+				),
+			),
+			'uniformGridTileAspect' =>
+			array(
+				'type'              => 'string',
+				'enum'              =>
+				array(
+					0 => 'square',
+					1 => 'portrait',
+					2 => 'landscape',
+					3 => 'custom',
+				),
+				'default'           => 'square',
+				'editorLabel'       => 'Tile aspect ratio',
+				'description'       => 'Shape of each uniform-grid cell; images use object-fit cover inside the tile.',
+				'editorDescription' => 'Preset shape or custom width:height ratio. Applies to uniform grid only.',
+				'enumOptionLabels'  =>
+				array(
+					'square'    => 'Square (1:1)',
+					'portrait'  => 'Portrait (3:4)',
+					'landscape' => 'Landscape (4:3)',
+					'custom'    => 'Custom',
+				),
+			),
+			'uniformGridTileAspectCustom' =>
+			array(
+				'type'        => 'object',
+				'properties'  =>
+				array(
+					'width'  =>
+					array(
+						'type'    => 'integer',
+						'minimum' => 1,
+						'maximum' => 20,
+					),
+					'height' =>
+					array(
+						'type'    => 'integer',
+						'minimum' => 1,
+						'maximum' => 20,
+					),
+				),
+				'default'     =>
+				array(
+					'width'  => 16,
+					'height' => 9,
+				),
+				'editorLabel'       => 'Custom tile ratio',
+				'description'       => 'Width:height for CSS aspect-ratio; each part is clamped 1–20 (e.g. 16 and 9 → 16:9).',
+				'editorDescription' => 'Two integers from 1 to 20 (ratio width : height).',
+				'editorControl'     =>
+				array(
+					'fieldMin' => 1,
+					'fieldMax' => 20,
 				),
 			),
 			'gridRowHeight'       =>
@@ -2304,11 +2358,48 @@ return array(
 		array(
 			'imageLicensing'         =>
 			array(
-				'type'                     => 'string',
-				'default'                  => 'by',
-				'editorLabel'              => 'License type',
-				'editorShowInLite'         => true,
-				'editorOmitControlInLite'  => true,
+				'type'                    => 'string',
+				'default'                 => 'none',
+				'enum'                    =>
+				array(
+					0 => 'none',
+					1 => 'by',
+					2 => 'by-sa',
+					3 => 'by-nc',
+					4 => 'by-nc-sa',
+					5 => 'by-nc-nd',
+					6 => 'by-nd',
+					7 => 'cc0',
+				),
+				'editorLabel'             => 'License type',
+				'editorDescription'       => 'Pick how this gallery is licensed. Author and company lines come from Modula global image licensing settings.',
+				'enumOptionLabels'        =>
+				array(
+					'none'     => 'None',
+					'by'       => 'Attribution 4.0 International License (CC BY 4.0)',
+					'by-sa'    => 'Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)',
+					'by-nc'    => 'Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)',
+					'by-nc-sa' => 'Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)',
+					'by-nc-nd' => 'Attribution-NonCommercial-NoDerivatives 4.0 International License (CC BY-NC-ND 4.0)',
+					'by-nd'    => 'Attribution-NoDerivatives 4.0 International License (CC BY-ND 4.0)',
+					'cc0'      => 'CC0 Universal Public Domain Dedication license (CC0)',
+				),
+				'editorShowInLite'        => true,
+				'editorOmitControlInLite' => true,
+				'editorControl'           =>
+				array(
+					'optionImages' =>
+					array(
+						'none'     => '',
+						'by'       => 'assets/images/licensing/by.png',
+						'by-sa'    => 'assets/images/licensing/by-sa.png',
+						'by-nc'    => 'assets/images/licensing/by-nc.png',
+						'by-nc-sa' => 'assets/images/licensing/by-nc-sa.png',
+						'by-nc-nd' => 'assets/images/licensing/by-nc-nd.png',
+						'by-nd'    => 'assets/images/licensing/by-nd.png',
+						'cc0'      => 'assets/images/licensing/zero.png',
+					),
+				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Trying to add image licenses to your gallery?',
@@ -2474,7 +2565,7 @@ return array(
 	),
 	'items'                        =>
 	array(
-		'description'        => 'Per-item (modula-images) schema. Each element in the array follows this shape.',
+		'description'        => 'Per-item catalog: modula-images rows (attachment id) plus optional modula_images_v2-only rows with itemKind content_block or shortcode (embeddedId, anchors, block/shortcode fields).',
 		'id'                 =>
 		array(
 			'type' => 'integer',
@@ -2921,6 +3012,11 @@ return array(
 				array(
 					0 => 'hover',
 				),
+				'auxiliaryPanel' =>
+				array(
+					'kind'        => 'formField',
+					'groupedPath' => 'hover.effect',
+				),
 			),
 			4  =>
 			array(
@@ -3003,15 +3099,29 @@ return array(
 			11 =>
 			array(
 				'name'        => 'privacy',
-				'title'       => 'Metadata & licensing',
-				'description' => 'Photo metadata and image licensing.',
+				'title'       => 'Photo metadata',
+				'description' => 'EXIF and camera metadata in the lightbox (Modula EXIF extension).',
 				'groups'      =>
 				array(
 					0 => 'exif',
-					1 => 'licensing',
 				),
 			),
 			12 =>
+			array(
+				'name'        => 'imageLicensing',
+				'title'       => 'Image licensing',
+				'description' => 'Creative Commons / public domain license for this gallery and where it is shown.',
+				'groups'      =>
+				array(
+					0 => 'licensing',
+				),
+				'auxiliaryPanel' =>
+				array(
+					'kind'        => 'formField',
+					'groupedPath' => 'licensing.imageLicensing',
+				),
+			),
+			13 =>
 			array(
 				'name'        => 'imageGuardian',
 				'title'       => 'Image Guardian',
@@ -3023,7 +3133,7 @@ return array(
 					2 => 'watermark',
 				),
 			),
-			13 =>
+			14 =>
 			array(
 				'name'        => 'download',
 				'title'       => 'Download',
@@ -3033,7 +3143,7 @@ return array(
 					0 => 'download',
 				),
 			),
-			14 =>
+			15 =>
 			array(
 				'name'        => 'proofing',
 				'title'       => 'Image proofing',
@@ -3043,7 +3153,7 @@ return array(
 					0 => 'proofing',
 				),
 			),
-			15 =>
+			16 =>
 			array(
 				'name'        => 'custom',
 				'title'       => 'Customizations',
@@ -3078,7 +3188,7 @@ return array(
 			'zoom'            => 'Zoom',
 			'watermark'       => 'Watermark',
 			'exif'            => 'Photo metadata',
-			'licensing'       => 'Licensing',
+			'licensing'       => 'Image licensing',
 			'comments'        => 'Comments',
 			'proofing'        => 'Image proofing',
 			'instagram'       => 'Instagram',
@@ -3093,6 +3203,18 @@ return array(
 			'group' => 'layout',
 			'key'   => 'gridType',
 			'type'  => 'string',
+		),
+		'uniform_grid_tile_aspect' =>
+		array(
+			'group' => 'layout',
+			'key'   => 'uniformGridTileAspect',
+			'type'  => 'string',
+		),
+		'uniform_grid_tile_aspect_custom' =>
+		array(
+			'group' => 'layout',
+			'key'   => 'uniformGridTileAspectCustom',
+			'type'  => 'object',
 		),
 		'grid_row_height'       =>
 		array(

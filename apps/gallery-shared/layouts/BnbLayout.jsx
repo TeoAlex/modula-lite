@@ -5,72 +5,51 @@
  * Bottom: uniform grid of remaining items (e.g. 6 per row).
  * Matches backend UI: modula_bnb_main_wrapper + modula_bnb_items_wrapper + grid.
  *
+ * On the public front, extra images stay off-layout (CSS); in the settings-editor
+ * preview they are shown below with a “Hidden” overlay like classic Pro metabox.
+ *
  * @package
  */
 
+import { __ } from '@wordpress/i18n';
 import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
+import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
 import { useContainerWidth } from '../hooks/useContainerWidth';
 
 const FEATURED_COUNT = 5;
 const GRID_COLUMNS = 6;
 
-/**
- * Match .modula-bnb-featured: min-height min(45vw, 420px) for slot height estimates.
- *
- * @param {number} containerWidth
- * @return {number}
- */
-function getBnbFeaturedBlockHeight(containerWidth) {
-	if (typeof window !== 'undefined' && window.innerWidth > 0) {
-		return Math.min(window.innerWidth * 0.45, 420);
-	}
-	return Math.min(Math.max(0, containerWidth) * 0.45, 420);
-}
-
-/**
- * Pixel slots aligned with CSS grid 2fr 1fr 1fr + inner 2×2 (see index.scss).
- * Used so srcset/sizes pick ~1:1 display density (avoids huge images + harsh downscale).
- *
- * @param {number} W
- * @param {number} g
- * @param {number} columns
- * @return {{ heroW: number, heroH: number, featuredW: number, featuredH: number, gridCell: number } | null}
- */
-function computeBnbSlots(W, g, columns) {
-	if (!W || W <= 0) {
-		return null;
-	}
-	const trackSpace = W - 2 * g;
-	if (trackSpace <= 0) {
-		return null;
-	}
-	const heroW = (trackSpace * 2) / 4;
-	const featuredW = trackSpace / 4;
-	const H = Math.max(1, getBnbFeaturedBlockHeight(W));
-	const featuredH = Math.max(1, (H - g) / 2);
-	const heroH = H;
-	const cols = Math.max(1, columns);
-	const gridCell = Math.max(1, (W - (cols - 1) * g) / cols);
-	return { heroW, heroH, featuredW, featuredH, gridCell };
-}
-
 export default function BnbLayout() {
 	const items = useSelector((state) => state.items.items);
 	const config = useSelector((state) => state.gallery.config);
-	const { containerRef, containerWidth } = useContainerWidth(0);
+	const isSettingsEditorPreview = useSelector(
+		(s) =>
+			s.gallery.metadata?.displayContext === 'settings-editor-preview'
+	);
+	const { containerRef } = useContainerWidth(0);
 
 	const list = Array.isArray(items) ? items : [];
 	const gutter = parseInt(config?.gutter ?? 10, 10);
-	const slots = computeBnbSlots(containerWidth, gutter, GRID_COLUMNS);
 
 	const hero = list[0] ?? null;
 	const featuredFour = list.slice(1, FEATURED_COUNT);
 	const rest = list.slice(FEATURED_COUNT);
 
+	const rootClass = [
+		'modula-items',
+		'modula-bnb',
+		isSettingsEditorPreview && rest.length > 0
+			? 'modula-bnb--editor-preview-extras'
+			: '',
+	]
+		.filter(Boolean)
+		.join(' ');
+
 	return (
 		<div
-			className="modula-items modula-bnb"
+			ref={containerRef}
+			className={rootClass}
 			style={{ '--modula-bnb-gutter': `${gutter}px` }}
 		>
 			{(hero || featuredFour.length > 0) && (
@@ -78,7 +57,7 @@ export default function BnbLayout() {
 					{hero && (
 						<div className="modula-bnb-hero">
 							<GalleryItem
-								key={hero.id}
+								key={galleryItemRowKey(hero, 0)}
 								itemData={hero}
 								config={config}
 								style={{
@@ -91,9 +70,9 @@ export default function BnbLayout() {
 						</div>
 					)}
 					<div className="modula-bnb-featured-grid">
-						{featuredFour.map((item) => (
+						{featuredFour.map((item, fi) => (
 							<div
-								key={item.id}
+								key={galleryItemRowKey(item, fi + 1)}
 								className="modula-bnb-featured-cell"
 							>
 								<GalleryItem
@@ -119,8 +98,27 @@ export default function BnbLayout() {
 						gridTemplateColumns: `repeat(${GRID_COLUMNS}, 1fr)`,
 					}}
 				>
-					{rest.map((item) => (
-						<div key={item.id} className="modula-bnb-grid-cell">
+					{rest.map((item, ri) => (
+						<div
+							key={galleryItemRowKey(item, ri + FEATURED_COUNT)}
+							className="modula-bnb-grid-cell"
+						>
+							{isSettingsEditorPreview ? (
+								<div
+									className="modula-bnb-lightbox-only-overlay"
+									aria-hidden="true"
+								>
+									<span className="modula-bnb-lightbox-only-overlay__label">
+										{__('Hidden', 'modula-best-grid-gallery')}
+									</span>
+									<span className="modula-bnb-lightbox-only-overlay__hint">
+										{__(
+											'Not shown in the BnB grid; opens in the lightbox.',
+											'modula-best-grid-gallery'
+										)}
+									</span>
+								</div>
+							) : null}
 							<GalleryItem
 								itemData={item}
 								config={config}

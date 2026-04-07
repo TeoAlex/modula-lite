@@ -22,7 +22,7 @@ import { renderDimensionsKind } from './kinds/dimensionsKind';
 import { renderFallbackKind } from './kinds/fallbackKind';
 
 /**
- * Maps `control.kind` to field UI (see `FieldControl.js` entry).
+ * Maps `control.kind` to field UI (see `FieldControl.jsx` entry).
  */
 
 const CTX_KEYS = ['field', 'control', 'value', 'onChange', 'disabled', 'help'];

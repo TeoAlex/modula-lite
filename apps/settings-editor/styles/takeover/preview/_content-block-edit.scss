@@ -1,0 +1,43 @@
+@use "../../variables" as *;
+
+/* Content block editor — headline-first + optional collapsed extras */
+.modula-content-block-edit {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-12;
+	min-width: min(100%, 32rem);
+}
+
+.modula-content-block-edit__intro {
+	margin: 0 0 $mod-space-4;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #646970;
+}
+
+.modula-content-block-edit__hint--tight {
+	margin: (-$mod-space-4) 0 $mod-space-8;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #646970;
+}
+
+.modula-content-block-edit__layout {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-8;
+}
+
+.modula-content-block-edit__colors {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-8;
+}
+
+.modula-content-block-edit__footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: $mod-space-8;
+	margin-top: $mod-space-4;
+}

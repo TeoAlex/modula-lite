@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import apiFetch from '@wordpress/api-fetch';
 
 /**
- * @param {number} attachmentId
+ * @param {number}                attachmentId
  * @param {{ enabled?: boolean }} [options]
  */
 export function useWpMediaAttachmentQuery(attachmentId, options = {}) {

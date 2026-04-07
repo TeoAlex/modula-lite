@@ -109,54 +109,59 @@ class Modula_Admin_Assets {
 				$modula_helper['settings'] = Modula_CPT_Fields_Helper::get_defaults();
 			}
 
-			wp_enqueue_style( 'wp-color-picker' );
-			// Enqueue Code Editor for Custom CSS
-			wp_enqueue_code_editor( array( 'type' => 'text/css' ) );
-			wp_enqueue_style( 'modula-jquery-ui', MODULA_URL . 'assets/css/admin/jquery-ui' . $suffix . '.css', null, MODULA_LITE_VERSION );
-			wp_enqueue_style( 'modula-cpt-style', MODULA_URL . 'assets/css/admin/modula-cpt' . $suffix . '.css', null, MODULA_LITE_VERSION );
-			wp_enqueue_style( 'modula-pro-effects', MODULA_URL . 'assets/css/admin/effects' . $suffix . '.css', null, MODULA_LITE_VERSION );
-			wp_enqueue_script( 'modula-resize-senzor', MODULA_URL . 'assets/js/admin/resizesensor' . $suffix . '.js', array( 'jquery' ), MODULA_LITE_VERSION, true );
-			wp_enqueue_script(
-				'modula-packery',
-				MODULA_URL . 'assets/js/admin/packery' . $suffix . '.js',
-				array(
-					'jquery',
-					'jquery-ui-core',
-					'jquery-ui-widget',
-					'jquery-ui-droppable',
-					'jquery-ui-resizable',
-					'jquery-ui-draggable',
-				),
-				MODULA_LITE_VERSION,
-				true
-			);
-			wp_enqueue_script(
-				'modula-settings',
-				MODULA_URL . 'assets/js/admin/wp-modula-settings' . $suffix . '.js',
-				array(
-					'jquery',
-					'jquery-ui-slider',
-					'wp-color-picker',
-					'jquery-ui-sortable',
-				),
-				MODULA_LITE_VERSION,
-				true
-			);
-			wp_enqueue_script( 'modula-pro-tilt', MODULA_URL . 'assets/js/admin/modula-pro-tilt' . $suffix . '.js', array( 'jquery' ), MODULA_LITE_VERSION, true );
-			wp_enqueue_editor();
-			wp_enqueue_script( 'modula-save', MODULA_URL . 'assets/js/admin/wp-modula-save' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
-			wp_enqueue_script( 'modula-items', MODULA_URL . 'assets/js/admin/wp-modula-items' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
-			wp_enqueue_script( 'modula-modal', MODULA_URL . 'assets/js/admin/wp-modula-modal' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
-			wp_enqueue_script( 'modula-upload', MODULA_URL . 'assets/js/admin/wp-modula-upload' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
-			wp_enqueue_script( 'modula-gallery', MODULA_URL . 'assets/js/admin/wp-modula-gallery' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
-			wp_enqueue_script( 'modula-conditions', MODULA_URL . 'assets/js/admin/wp-modula-conditions' . $suffix . '.js', array( 'modula-modal' ), MODULA_LITE_VERSION, true );
-
-			do_action( 'modula_scripts_before_wp_modula' );
-
-			wp_enqueue_script( 'modula', MODULA_URL . 'assets/js/admin/wp-modula' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
 			$modula_helper = apply_filters( 'modula_helper_properties', $modula_helper );
-			wp_localize_script( 'modula', 'modulaHelper', $modula_helper );
-			do_action( 'modula_scripts_after_wp_modula' );
+
+			$use_gallery_takeover = class_exists( '\Modula\V2\Admin\Gallery_Takeover_Admin' ) && \Modula\V2\Admin\Gallery_Takeover_Admin::should_use_takeover();
+
+			if ( ! $use_gallery_takeover ) {
+				wp_enqueue_style( 'wp-color-picker' );
+				// Enqueue Code Editor for Custom CSS
+				wp_enqueue_code_editor( array( 'type' => 'text/css' ) );
+				wp_enqueue_style( 'modula-jquery-ui', MODULA_URL . 'assets/css/admin/jquery-ui' . $suffix . '.css', null, MODULA_LITE_VERSION );
+				wp_enqueue_style( 'modula-cpt-style', MODULA_URL . 'assets/css/admin/modula-cpt' . $suffix . '.css', null, MODULA_LITE_VERSION );
+				wp_enqueue_style( 'modula-pro-effects', MODULA_URL . 'assets/css/admin/effects' . $suffix . '.css', null, MODULA_LITE_VERSION );
+				wp_enqueue_script( 'modula-resize-senzor', MODULA_URL . 'assets/js/admin/resizesensor' . $suffix . '.js', array( 'jquery' ), MODULA_LITE_VERSION, true );
+				wp_enqueue_script(
+					'modula-packery',
+					MODULA_URL . 'assets/js/admin/packery' . $suffix . '.js',
+					array(
+						'jquery',
+						'jquery-ui-core',
+						'jquery-ui-widget',
+						'jquery-ui-droppable',
+						'jquery-ui-resizable',
+						'jquery-ui-draggable',
+					),
+					MODULA_LITE_VERSION,
+					true
+				);
+				wp_enqueue_script(
+					'modula-settings',
+					MODULA_URL . 'assets/js/admin/wp-modula-settings' . $suffix . '.js',
+					array(
+						'jquery',
+						'jquery-ui-slider',
+						'wp-color-picker',
+						'jquery-ui-sortable',
+					),
+					MODULA_LITE_VERSION,
+					true
+				);
+				wp_enqueue_script( 'modula-pro-tilt', MODULA_URL . 'assets/js/admin/modula-pro-tilt' . $suffix . '.js', array( 'jquery' ), MODULA_LITE_VERSION, true );
+				wp_enqueue_editor();
+				wp_enqueue_script( 'modula-save', MODULA_URL . 'assets/js/admin/wp-modula-save' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
+				wp_enqueue_script( 'modula-items', MODULA_URL . 'assets/js/admin/wp-modula-items' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
+				wp_enqueue_script( 'modula-modal', MODULA_URL . 'assets/js/admin/wp-modula-modal' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
+				wp_enqueue_script( 'modula-upload', MODULA_URL . 'assets/js/admin/wp-modula-upload' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
+				wp_enqueue_script( 'modula-gallery', MODULA_URL . 'assets/js/admin/wp-modula-gallery' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
+				wp_enqueue_script( 'modula-conditions', MODULA_URL . 'assets/js/admin/wp-modula-conditions' . $suffix . '.js', array( 'modula-modal' ), MODULA_LITE_VERSION, true );
+
+				do_action( 'modula_scripts_before_wp_modula' );
+
+				wp_enqueue_script( 'modula', MODULA_URL . 'assets/js/admin/wp-modula' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
+				wp_localize_script( 'modula', 'modulaHelper', $modula_helper );
+				do_action( 'modula_scripts_after_wp_modula' );
+			}
 		} elseif ( 'modula-gallery_page_modula' === $hook ) {
 			// Check if is modula custom post type
 			if ( 'modula-gallery' !== $screen->post_type ) {

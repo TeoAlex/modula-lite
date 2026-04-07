@@ -28,6 +28,8 @@ class Field_Registry {
 		'randomFactor' => array( 'group' => 'general', 'key' => 'randomFactor' ),
 		'shuffle' => array( 'group' => 'general', 'key' => 'shuffle' ),
 		'grid_type' => array( 'group' => 'layout', 'key' => 'gridType' ),
+		'uniform_grid_tile_aspect' => array( 'group' => 'layout', 'key' => 'uniformGridTileAspect' ),
+		'uniform_grid_tile_aspect_custom' => array( 'group' => 'layout', 'key' => 'uniformGridTileAspectCustom' ),
 		'grid_row_height' => array( 'group' => 'layout', 'key' => 'gridRowHeight' ),
 		'grid_justify_last_row' => array( 'group' => 'layout', 'key' => 'gridJustifyLastRow' ),
 		'grid_image_size' => array( 'group' => 'layout', 'key' => 'gridImageSize' ),

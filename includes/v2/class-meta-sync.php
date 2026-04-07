@@ -15,6 +15,13 @@ defined( 'ABSPATH' ) || exit;
  */
 class Meta_Sync {
 
+	/**
+	 * When true, `updated_post_meta` for modula-images must not re-run sync (editor already persisted v2).
+	 *
+	 * @var bool
+	 */
+	private static $internal_modula_images_write = false;
+
 	/** Meta key for grouped settings (v2). */
 	const SETTINGS_V2_META_KEY = 'modula_settings_v2';
 
@@ -123,6 +130,9 @@ class Meta_Sync {
 		}
 
 		if ( 'modula-images' === $meta_key ) {
+			if ( self::$internal_modula_images_write ) {
+				return;
+			}
 			self::sync_images_v2( $post_id, $meta_value );
 			// Backfill settings v2 if missing (e.g. images-only save like reorder).
 			$v2_settings = self::get_settings_v2( $post_id );
@@ -170,6 +180,69 @@ class Meta_Sync {
 	}
 
 	/**
+	 * Persist a full merged item list (images + v2-only embedded rows): updates modula-images (images only)
+	 * and modula_images_v2 in one shot. Used by the settings editor / REST.
+	 *
+	 * @param int                              $post_id Gallery post ID.
+	 * @param array<int, array<string, mixed>> $items   Mixed rows (order = display order).
+	 * @return true|\WP_Error
+	 */
+	public static function persist_merged_gallery_items( $post_id, array $items ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id || 'modula-gallery' !== get_post_type( $post_id ) ) {
+			return new \WP_Error( 'modula_invalid_gallery', __( 'Invalid gallery.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
+		}
+
+		$normalized = Images\Adapter::normalize_mixed_items_for_v2_storage( $items );
+		$v1_rows    = Images\Adapter::extract_v1_image_rows_from_mixed( $normalized );
+
+		if ( class_exists( 'Modula_Gallery_Upload', false ) ) {
+			$upload = \Modula_Gallery_Upload::get_instance();
+			if ( $upload ) {
+				$v1_rows = $upload->sanitize_modula_images_list( $v1_rows );
+			}
+		}
+
+		self::$internal_modula_images_write = true;
+		try {
+			update_post_meta( $post_id, 'modula-images', $v1_rows );
+		} finally {
+			self::$internal_modula_images_write = false;
+		}
+
+		self::persist_normalized_v2_rows( $post_id, $normalized );
+
+		return true;
+	}
+
+	/**
+	 * Write modula_images_v2 chunk or blob from already normalized rows.
+	 *
+	 * @param int                              $post_id    Gallery post ID.
+	 * @param array<int, array<string, mixed>> $normalized Normalized rows (images + optional embedded).
+	 */
+	public static function persist_normalized_v2_rows( $post_id, array $normalized ): void {
+		$post_id = absint( $post_id );
+		if ( ! $post_id ) {
+			return;
+		}
+		$row_count  = count( $normalized );
+		$chunk_size = (int) apply_filters( 'modula_v2_image_chunk_size', 200, $post_id );
+		$chunk_int  = max( 1, $chunk_size );
+
+		if ( Modern_Gallery::should_use_chunked_storage( $post_id, $row_count ) ) {
+			Images\Chunked_Storage::persist( $post_id, $normalized, $chunk_int );
+			return;
+		}
+
+		Images\Chunked_Storage::delete_storage( $post_id );
+
+		$envelope = Images\Adapter::wrap_envelope( $normalized );
+		$json     = wp_json_encode( $envelope, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		update_post_meta( $post_id, self::IMAGES_V2_META_KEY, false !== $json ? $json : '{}' );
+	}
+
+	/**
 	 * Save modula_images_v2. Same structure as modula-images for now; filter allows transformation later.
 	 *
 	 * @param int   $post_id Post ID.
@@ -192,21 +265,13 @@ class Meta_Sync {
 		}
 
 		$normalized = Images\Adapter::normalize_images_for_v2_storage( $images );
-		$row_count    = count( $normalized );
-		$chunk_size   = (int) apply_filters( 'modula_v2_image_chunk_size', 200, $post_id );
-		$chunk_size   = max( 1, $chunk_size );
-
-		if ( Modern_Gallery::should_use_chunked_storage( $post_id, $row_count ) ) {
-			Images\Chunked_Storage::persist( $post_id, $normalized, $chunk_size );
-			return;
+		$previous   = self::get_images_v2( $post_id );
+		if ( ! is_array( $previous ) ) {
+			$previous = array();
 		}
+		$merged = Images\Item_Merge::merge_v1_with_preserved_embedded( $normalized, $previous );
 
-		Images\Chunked_Storage::delete_storage( $post_id );
-
-		$envelope = Images\Adapter::wrap_envelope( $normalized );
-
-		$json = wp_json_encode( $envelope, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-		update_post_meta( $post_id, self::IMAGES_V2_META_KEY, false !== $json ? $json : '{}' );
+		self::persist_normalized_v2_rows( $post_id, $merged );
 	}
 
 	/**

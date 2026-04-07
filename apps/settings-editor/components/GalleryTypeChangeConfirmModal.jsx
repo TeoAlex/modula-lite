@@ -7,9 +7,9 @@ import { __ } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 
 /**
- * @param {Object}   props
- * @param {boolean}  props.isOpen
- * @param {boolean}  props.isBusy
+ * @param {Object}     props
+ * @param {boolean}    props.isOpen
+ * @param {boolean}    props.isBusy
  * @param {() => void} props.onCancel
  * @param {() => void} props.onConfirm
  */
@@ -41,7 +41,10 @@ export default function GalleryTypeChangeConfirmModal({
 						id="modula-gallery-type-confirm-title"
 						className="modula-image-metadata-modal__title"
 					>
-						{__('Change gallery layout?', 'modula-best-grid-gallery')}
+						{__(
+							'Change gallery layout?',
+							'modula-best-grid-gallery'
+						)}
 					</h2>
 					{!isBusy ? (
 						<div className="modula-image-metadata-modal__header-actions">

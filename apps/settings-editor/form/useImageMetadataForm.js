@@ -94,8 +94,8 @@ function buildValuesFromItem(item) {
 
 /**
  * @param {typeof EMPTY_VALUES} prev
- * @param {Object}           m WP media REST object.
- * @param {Object|null}      item
+ * @param {Object}              m    WP media REST object.
+ * @param {Object|null}         item
  * @return {typeof EMPTY_VALUES}
  */
 function mergeWpMediaTitleAltDescription(prev, m, item) {
@@ -120,10 +120,10 @@ function mergeWpMediaTitleAltDescription(prev, m, item) {
 /**
  * TanStack Form for image metadata modal + WP media hydration via TanStack Query.
  *
- * @param {boolean}      isOpen
- * @param {number|null}  storeIndex
+ * @param {boolean}     isOpen
+ * @param {number|null} storeIndex
  * @param {Object|null} item
- * @param {number}       attachmentId
+ * @param {number}      attachmentId
  */
 export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 	const itemRef = useRef(item);
@@ -146,16 +146,18 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 			? `${storeIndex}:${item.id}`
 			: '';
 
-	useEffect(() => {
-		if (!itemFingerprint) {
-			return;
+	const itemFingerprintRef = useRef(/** @type {string|null} */ (null));
+	if (itemFingerprint !== itemFingerprintRef.current) {
+		itemFingerprintRef.current = itemFingerprint;
+		if (itemFingerprint) {
+			const row = itemRef.current;
+			if (row) {
+				queueMicrotask(() => {
+					form.reset(buildValuesFromItem(row));
+				});
+			}
 		}
-		const row = itemRef.current;
-		if (!row) {
-			return;
-		}
-		form.reset(buildValuesFromItem(row));
-	}, [itemFingerprint, form]);
+	}
 
 	useEffect(() => {
 		if (
@@ -175,12 +177,7 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 			itemRef.current
 		);
 		form.reset(merged);
-	}, [
-		mediaQuery.isSuccess,
-		mediaQuery.dataUpdatedAt,
-		attachmentId,
-		form,
-	]);
+	}, [mediaQuery.isSuccess, mediaQuery.dataUpdatedAt, attachmentId, form]);
 
 	return { form, mediaQuery };
 }

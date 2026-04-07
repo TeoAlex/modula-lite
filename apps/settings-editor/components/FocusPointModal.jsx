@@ -28,6 +28,57 @@ import {
 import { FOCUS_MATCH_LAYOUT_SESSION_KEY } from '../utils/getFocusModalCropHints';
 
 /**
+ * @param {boolean}               showMatchLayoutToggle
+ * @param {boolean}               canLockToLayout
+ * @param {number|null|undefined} suggestedAspect
+ */
+function readMatchLayoutFromSession(
+	showMatchLayoutToggle,
+	canLockToLayout,
+	suggestedAspect
+) {
+	if (
+		!showMatchLayoutToggle ||
+		!canLockToLayout ||
+		suggestedAspect === null ||
+		suggestedAspect === undefined
+	) {
+		return false;
+	}
+	try {
+		const v = sessionStorage.getItem(FOCUS_MATCH_LAYOUT_SESSION_KEY);
+		if (v === '0') {
+			return false;
+		}
+		if (v === '1') {
+			return true;
+		}
+	} catch {
+		// ignore
+	}
+	return true;
+}
+
+/**
+ * @param {Object|null}                                   item
+ * @param {import('react-easy-crop').Area|undefined|null} initialCroppedAreaPercentages
+ */
+function computeFocusCropState(item, initialCroppedAreaPercentages) {
+	if (!item) {
+		return { crop: { x: 0, y: 0 }, zoom: 1 };
+	}
+	const focal = parseFocalFromItem(item);
+	const restorePct =
+		initialCroppedAreaPercentages !== undefined &&
+		initialCroppedAreaPercentages !== null;
+	let crop = { x: 0, y: 0 };
+	if (!restorePct && focal) {
+		crop = cropFromFocal(focal.x, focal.y);
+	}
+	return { crop, zoom: 1 };
+}
+
+/**
  * @param {Object|null} item Redux row or null.
  * @return {{ x: number, y: number }|null} Normalized focal or null.
  */
@@ -85,6 +136,9 @@ function cropFromFocal(fx, fy) {
 /**
  * Editor-only: session fallback when reopening before server returns focal_crop_*.
  * Persisted crop rect (0–1) is `focal_crop_*` on the image row — preview + frontend use it for zoom.
+ *
+ * @param {number}                galleryId
+ * @param {Object|null|undefined} item
  */
 function getFocusCropStorageKey(galleryId, item) {
 	if (!galleryId || !item) {
@@ -147,19 +201,25 @@ function clearFocusCropAreaFromSession(storageKey) {
 	}
 }
 
-/** Reject stale session/rect if focal center drifted (tolerance ~3.5%). */
+/**
+ * Reject stale session/rect if focal center drifted (tolerance ~3.5%).
+ *
+ * @param {import('react-easy-crop').Area|undefined|null} area
+ * @param {{ x: number, y: number }|null|undefined}       focal
+ */
 function storedAreaMatchesFocal(area, focal) {
 	if (!focal || !area) {
 		return false;
 	}
 	const c = focalFromCroppedArea(area);
-	return (
-		Math.abs(c.x - focal.x) <= 0.035 &&
-		Math.abs(c.y - focal.y) <= 0.035
-	);
+	return Math.abs(c.x - focal.x) <= 0.035 && Math.abs(c.y - focal.y) <= 0.035;
 }
 
-/** Saved row → react-easy-crop percentages (0–100). */
+/**
+ * Saved row → react-easy-crop percentages (0–100).
+ *
+ * @param {Object|null|undefined} item
+ */
 function focalCropPercentagesFromItem(item) {
 	if (!item) {
 		return null;
@@ -186,8 +246,11 @@ function focalCropPercentagesFromItem(item) {
 		height: h * 100,
 	};
 }
-
-/** Redux row → patch payload focal_crop_* (0–1) or null. */
+/**
+ * Redux row → patch payload focal_crop_* (0–1) or null.
+ *
+ * @param {Object|null|undefined} item
+ */
 function getFocalCrop01FromItem(item) {
 	if (!item) {
 		return null;
@@ -196,11 +259,7 @@ function getFocalCrop01FromItem(item) {
 	const y = parseFloat(item.focal_crop_y);
 	const w = parseFloat(item.focal_crop_w);
 	const h = parseFloat(item.focal_crop_h);
-	if (
-		![x, y, w, h].every(Number.isFinite) ||
-		w <= 0 ||
-		h <= 0
-	) {
+	if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) {
 		return null;
 	}
 	return {
@@ -212,13 +271,13 @@ function getFocalCrop01FromItem(item) {
 }
 
 /**
- * @param {Object}                                      props
- * @param {boolean}                                     props.isOpen
- * @param {() => void}                                  props.onClose
- * @param {number}                                      props.galleryId
- * @param {number|null}                                 props.storeIndex
- * @param {import('@tanstack/react-query').QueryClient} props.queryClient
- * @param {import('@tanstack/react-query').QueryKey}    props.bootstrapQueryKey
+ * @param {Object}                                                                                                              props
+ * @param {boolean}                                                                                                             props.isOpen
+ * @param {() => void}                                                                                                          props.onClose
+ * @param {number}                                                                                                              props.galleryId
+ * @param {number|null}                                                                                                         props.storeIndex
+ * @param {import('@tanstack/react-query').QueryClient}                                                                         props.queryClient
+ * @param {import('@tanstack/react-query').QueryKey}                                                                            props.bootstrapQueryKey
  * @param {{ suggestedAspect: number|null, canLockToLayout: boolean, layoutHint: string|null, showMatchLayoutToggle: boolean }} [props.focusCropHints]
  */
 export default function FocusPointModal({
@@ -261,44 +320,30 @@ export default function FocusPointModal({
 
 	const sessionKey = `${storeIndex}-${item?.id ?? ''}`;
 
-	const [matchLayout, setMatchLayout] = useState(false);
+	const [matchLayout, setMatchLayout] = useState(() =>
+		readMatchLayoutFromSession(
+			showMatchLayoutToggle,
+			canLockToLayout,
+			suggestedAspect
+		)
+	);
 	const [persistError, setPersistError] = useState('');
 
 	useEffect(() => {
-		if (isOpen) {
-			setPersistError('');
-		}
-	}, [isOpen]);
-
-	useEffect(() => {
-		if (!isOpen) {
-			return;
-		}
-		if (!showMatchLayoutToggle) {
+		if (
+			!showMatchLayoutToggle ||
+			!canLockToLayout ||
+			suggestedAspect === null ||
+			suggestedAspect === undefined
+		) {
 			setMatchLayout(false);
-			return;
 		}
-		if (!canLockToLayout || suggestedAspect == null) {
-			setMatchLayout(false);
-			return;
-		}
-		let on = true;
-		try {
-			const v = sessionStorage.getItem(FOCUS_MATCH_LAYOUT_SESSION_KEY);
-			if (v === '0') {
-				on = false;
-			}
-			if (v === '1') {
-				on = true;
-			}
-		} catch {
-			// ignore
-		}
-		setMatchLayout(on);
-	}, [isOpen, showMatchLayoutToggle, canLockToLayout, suggestedAspect]);
+	}, [showMatchLayoutToggle, canLockToLayout, suggestedAspect]);
 
 	const cropperAspect =
-		matchLayout && suggestedAspect != null ? suggestedAspect : undefined;
+		matchLayout && suggestedAspect !== null && suggestedAspect !== undefined
+			? suggestedAspect
+			: undefined;
 
 	const setMatchLayoutPersist = useCallback((next) => {
 		setMatchLayout(next);
@@ -314,8 +359,6 @@ export default function FocusPointModal({
 	const lastAreaRef = useRef(
 		/** @type {import('react-easy-crop').Area|undefined} */ (undefined)
 	);
-	const [crop, setCrop] = useState({ x: 0, y: 0 });
-	const [zoom, setZoom] = useState(1);
 
 	/** Restore zoom/framing: server `focal_crop_*` first, else sessionStorage. */
 	const initialCroppedAreaPercentages = useMemo(() => {
@@ -338,36 +381,28 @@ export default function FocusPointModal({
 		return stored;
 	}, [isOpen, galleryId, item]);
 
+	const initialCropZoom = useMemo(
+		() => computeFocusCropState(item, initialCroppedAreaPercentages),
+		[item, initialCroppedAreaPercentages]
+	);
+	const [crop, setCrop] = useState(initialCropZoom.crop);
+	const [zoom, setZoom] = useState(initialCropZoom.zoom);
+
 	useEffect(() => {
-		if (!isOpen || !item) {
+		if (!item) {
 			return;
 		}
-		const focal = parseFocalFromItem(item);
-		const restorePct = initialCroppedAreaPercentages != null;
-		setCrop(
-			restorePct
-				? { x: 0, y: 0 }
-				: focal
-					? cropFromFocal(focal.x, focal.y)
-					: { x: 0, y: 0 }
-		);
-		setZoom(1);
+		const next = computeFocusCropState(item, initialCroppedAreaPercentages);
+		setCrop(next.crop);
+		setZoom(next.zoom);
 		lastAreaRef.current = undefined;
-	}, [
-		isOpen,
-		sessionKey,
-		item,
-		initialCroppedAreaPercentages,
-		cropperAspect,
-	]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- `item` from closure; reframe only on aspect / restored % (image switch remounts via key).
+	}, [cropperAspect, initialCroppedAreaPercentages]);
 
 	/** Percentages 0–100 on source media; keep in sync on every pan/zoom frame. */
-	const syncCroppedAreaToRef = useCallback(
-		(croppedAreaPercentages) => {
-			lastAreaRef.current = croppedAreaPercentages;
-		},
-		[]
-	);
+	const syncCroppedAreaToRef = useCallback((croppedAreaPercentages) => {
+		lastAreaRef.current = croppedAreaPercentages;
+	}, []);
 
 	const saveMutation = useMutation({
 		mutationFn: async () => {
@@ -508,7 +543,9 @@ export default function FocusPointModal({
 		},
 		onSuccess: async () => {
 			setPersistError('');
-			clearFocusCropAreaFromSession(getFocusCropStorageKey(galleryId, item));
+			clearFocusCropAreaFromSession(
+				getFocusCropStorageKey(galleryId, item)
+			);
 			await queryClient.invalidateQueries({
 				queryKey: bootstrapQueryKey,
 			});
@@ -579,26 +616,30 @@ export default function FocusPointModal({
 						)}
 					</p>
 					{showMatchLayoutToggle && (
-							<div className="modula-focus-point-modal__match-layout">
-								<ToggleControl
-									__nextHasNoMarginBottom
-									label={__(
-										'Match tile shape (uniform grid)',
+						<div className="modula-focus-point-modal__match-layout">
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={sprintf(
+									/* translators: %s: aspect label e.g. 1:1 or 9:16 */
+									__(
+										'Match tile shape (%s)',
 										'modula-best-grid-gallery'
-									)}
-									help={sprintf(
-										/* translators: %s: aspect label e.g. 1:1 */
-										__(
-											'When on, the crop uses the same aspect ratio as gallery cells (%s). Turn off for a free crop.',
-											'modula-best-grid-gallery'
-										),
-										layoutHint || String(suggestedAspect)
-									)}
-									checked={matchLayout}
-									onChange={setMatchLayoutPersist}
-								/>
-							</div>
-						)}
+									),
+									layoutHint || String(suggestedAspect)
+								)}
+								help={sprintf(
+									/* translators: %s: aspect label e.g. 1:1 */
+									__(
+										'When on, the crop uses the same aspect ratio as gallery cells (%s). Turn off for a free crop.',
+										'modula-best-grid-gallery'
+									),
+									layoutHint || String(suggestedAspect)
+								)}
+								checked={matchLayout}
+								onChange={setMatchLayoutPersist}
+							/>
+						</div>
+					)}
 					{!previewSrc ? (
 						<Notice status="warning" isDismissible={false}>
 							{__(
@@ -633,7 +674,8 @@ export default function FocusPointModal({
 							variant="secondary"
 							onClick={onClose}
 							disabled={
-								saveMutation.isPending || clearMutation.isPending
+								saveMutation.isPending ||
+								clearMutation.isPending
 							}
 						>
 							{__('Cancel', 'modula-best-grid-gallery')}

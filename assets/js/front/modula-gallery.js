@@ -68,6 +68,155 @@ function EditorPreviewPageBreakDivider() {
 
 /***/ }),
 
+/***/ "./apps/gallery-shared/components/EmbeddedGalleryItem.jsx":
+/*!****************************************************************!*\
+  !*** ./apps/gallery-shared/components/EmbeddedGalleryItem.jsx ***!
+  \****************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ EmbeddedGalleryItem)
+/* harmony export */ });
+/* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./GalleryPreviewItemAdminToolbar */ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _utils_contentBlockContrast__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/contentBlockContrast */ "./apps/gallery-shared/utils/contentBlockContrast.js");
+/* harmony import */ var _utils_contentBlockLayout__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/contentBlockLayout */ "./apps/gallery-shared/utils/contentBlockLayout.js");
+/* harmony import */ var _utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/embeddedGalleryItemKinds */ "./apps/gallery-shared/utils/embeddedGalleryItemKinds.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0,_babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__["default"])(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+/**
+ * V2-only tile: solid content block or rendered shortcode (no attachment).
+ *
+ * @package
+ */
+
+
+
+
+
+
+
+/**
+ * @param {Object} props
+ * @param {Object} props.itemData - Bootstrap item (itemKind content_block|shortcode).
+ * @param {Object} [props.style]  - Layout slot style.
+ */
+
+function EmbeddedGalleryItem(_ref) {
+  var _itemData$width, _itemData$height;
+  var itemData = _ref.itemData,
+    _ref$style = _ref.style,
+    style = _ref$style === void 0 ? null : _ref$style;
+  var isSettingsEditorPreview = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
+    var _s$gallery$metadata, _s$gallery$metadata2;
+    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview' || ((_s$gallery$metadata2 = s.gallery.metadata) === null || _s$gallery$metadata2 === void 0 ? void 0 : _s$gallery$metadata2.staticStoryLayout) === true;
+  });
+  /**
+   * Story settings-editor stack (`.modula-story-editor-stack`) sizes tiles via CSS
+   * (`width: clamp(...)` + `aspect-ratio`). Image slides skip inline `width: 100%` because they
+   * carry `f-carousel__slide`; embedded tiles must not override that sizing.
+   */
+  var useStoryEditorStackTileBox = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
+    var _s$gallery$config, _s$gallery$metadata3, _s$gallery$metadata4;
+    return ((_s$gallery$config = s.gallery.config) === null || _s$gallery$config === void 0 ? void 0 : _s$gallery$config.type) === 'story' && (((_s$gallery$metadata3 = s.gallery.metadata) === null || _s$gallery$metadata3 === void 0 ? void 0 : _s$gallery$metadata3.displayContext) === 'settings-editor-preview' || ((_s$gallery$metadata4 = s.gallery.metadata) === null || _s$gallery$metadata4 === void 0 ? void 0 : _s$gallery$metadata4.staticStoryLayout) === true);
+  });
+  var kind = itemData === null || itemData === void 0 ? void 0 : itemData.itemKind;
+  if (!kind) {
+    if ((0,_utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_5__.isContentBlockGalleryItemRow)(itemData)) {
+      kind = 'content_block';
+    } else if ((0,_utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_5__.isEmbeddedGalleryItemRow)(itemData)) {
+      kind = 'shortcode';
+    }
+  }
+  var bg = (itemData === null || itemData === void 0 ? void 0 : itemData.blockBackgroundColor) || _utils_contentBlockContrast__WEBPACK_IMPORTED_MODULE_3__.DEFAULT_CONTENT_BLOCK_BACKGROUND;
+  var fgExplicit = String((itemData === null || itemData === void 0 ? void 0 : itemData.blockTextColor) || '').trim();
+  var fg = fgExplicit || (0,_utils_contentBlockContrast__WEBPACK_IMPORTED_MODULE_3__.contrastingForegroundForBackground)(bg);
+  var padCss = (0,_utils_contentBlockLayout__WEBPACK_IMPORTED_MODULE_4__.blockPaddingToCss)(itemData === null || itemData === void 0 ? void 0 : itemData.blockPaddingPreset);
+  var fontFamily = (0,_utils_contentBlockLayout__WEBPACK_IMPORTED_MODULE_4__.blockFontFamilyCss)(itemData === null || itemData === void 0 ? void 0 : itemData.blockFontPreset);
+  var isContentBlock = kind === 'content_block';
+  var inner = kind === 'shortcode' ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+    className: "modula-embedded-shortcode"
+    // Server-rendered shortcode HTML (same trust as PHP output).
+    ,
+    dangerouslySetInnerHTML: {
+      __html: String((itemData === null || itemData === void 0 ? void 0 : itemData.shortcodeHtml) || '')
+    }
+  }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
+    className: "modula-embedded-block-inner",
+    style: {
+      color: fg,
+      fontFamily: fontFamily
+    },
+    children: [itemData !== null && itemData !== void 0 && itemData.title ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+      className: "modula-embedded-block__title",
+      children: itemData.title
+    }) : null, itemData !== null && itemData !== void 0 && itemData.description ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+      className: "modula-embedded-block__description",
+      children: itemData.description
+    }) : null, itemData !== null && itemData !== void 0 && itemData.blockBodyHtml ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+      className: "modula-embedded-block__body",
+      dangerouslySetInnerHTML: {
+        __html: String(itemData.blockBodyHtml)
+      }
+    }) : null]
+  });
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
+    className: ['modula-item', 'modula-item--embedded', kind ? "modula-item--embedded-".concat(String(kind).replace(/_/g, '-')) : ''].filter(Boolean).join(' '),
+    "data-embedded-id": (itemData === null || itemData === void 0 ? void 0 : itemData.embeddedId) || (itemData === null || itemData === void 0 ? void 0 : itemData.id),
+    "data-item-kind": kind,
+    "data-width": (_itemData$width = itemData === null || itemData === void 0 ? void 0 : itemData.width) !== null && _itemData$width !== void 0 ? _itemData$width : 2,
+    "data-height": (_itemData$height = itemData === null || itemData === void 0 ? void 0 : itemData.height) !== null && _itemData$height !== void 0 ? _itemData$height : 2,
+    style: _objectSpread(_objectSpread({
+      position: 'relative'
+    }, useStoryEditorStackTileBox ? {} : {
+      width: '100%',
+      height: '100%'
+    }), {}, {
+      boxSizing: 'border-box',
+      backgroundColor: isContentBlock ? bg : undefined,
+      /* Padding lives on .modula-item-content: a full-bleed absolute child would ignore outer padding. */
+      overflow: isContentBlock ? 'hidden' : 'auto'
+    }, style || {}),
+    children: [isSettingsEditorPreview ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+      className: "modula-item-preview-admin-mount",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+        className: "modula-item-preview-admin-mount__inner",
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_2__["default"], {
+          itemData: itemData
+        })
+      })
+    }) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+      className: "modula-item-overlay",
+      style: {
+        position: 'absolute',
+        inset: 0
+      },
+      "aria-hidden": "true"
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+      className: "modula-item-content modula-item-content--embedded",
+      style: _objectSpread({
+        position: 'absolute',
+        inset: 0
+      }, isContentBlock ? {
+        boxSizing: 'border-box',
+        padding: padCss,
+        overflow: 'auto'
+      } : {}),
+      children: inner
+    })]
+  });
+}
+
+/***/ }),
+
 /***/ "./apps/gallery-shared/components/FilterBar.jsx":
 /*!******************************************************!*\
   !*** ./apps/gallery-shared/components/FilterBar.jsx ***!
@@ -212,12 +361,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/gallery-shared/utils/galleryItemViewModel.js");
-/* harmony import */ var _EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./EditorPreviewPageBreakDivider */ "./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx");
-/* harmony import */ var _GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GalleryPreviewItemAdminToolbar */ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx");
-/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/embeddedGalleryItemKinds */ "./apps/gallery-shared/utils/embeddedGalleryItemKinds.js");
+/* harmony import */ var _EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./EditorPreviewPageBreakDivider */ "./apps/gallery-shared/components/EditorPreviewPageBreakDivider.jsx");
+/* harmony import */ var _GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./GalleryPreviewItemAdminToolbar */ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx");
+/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
+/* harmony import */ var _EmbeddedGalleryItem__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./EmbeddedGalleryItem */ "./apps/gallery-shared/components/EmbeddedGalleryItem.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Single gallery item: image, overlay, optional caption/link.
@@ -225,6 +376,8 @@ __webpack_require__.r(__webpack_exports__);
  *
  * @package
  */
+
+
 
 
 
@@ -243,12 +396,19 @@ function GalleryItem(_ref) {
     slotHeight = _ref.slotHeight,
     _ref$fillSlot = _ref.fillSlot,
     fillSlot = _ref$fillSlot === void 0 ? false : _ref$fillSlot;
-  var isSettingsEditorPreview = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
-    var _s$gallery$metadata;
-    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview';
+  var isSettingsEditorPreview = (0,react_redux__WEBPACK_IMPORTED_MODULE_8__.useSelector)(function (s) {
+    var _s$gallery$metadata, _s$gallery$metadata2;
+    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview' || ((_s$gallery$metadata2 = s.gallery.metadata) === null || _s$gallery$metadata2 === void 0 ? void 0 : _s$gallery$metadata2.staticStoryLayout) === true;
   });
   if (itemData !== null && itemData !== void 0 && itemData.editorPageBreak) {
-    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_2__["default"], {});
+    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_EditorPreviewPageBreakDivider__WEBPACK_IMPORTED_MODULE_3__["default"], {});
+  }
+  if ((0,_utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_2__.isEmbeddedGalleryItemRow)(itemData)) {
+    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_EmbeddedGalleryItem__WEBPACK_IMPORTED_MODULE_6__["default"], {
+      itemData: itemData,
+      config: config,
+      style: style
+    });
   }
   var vm = (0,_utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__.getGalleryItemViewModel)(itemData, config, {
     style: style,
@@ -261,9 +421,9 @@ function GalleryItem(_ref) {
   if (!vm) {
     return null;
   }
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_4__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_5__["default"], {
     vm: vm,
-    previewAdminToolbar: isSettingsEditorPreview ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_3__["default"], {
+    previewAdminToolbar: isSettingsEditorPreview ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_4__["default"], {
       itemData: itemData
     }) : null
   });
@@ -429,22 +589,24 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "./node_modules/@wordpress/i18n/build-module/index.js");
-/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/icon/index.js");
-/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/pencil.js");
-/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/crop.js");
-/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/replace.js");
-/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/trash.js");
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/icon/index.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/pencil.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/crop.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/replace.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/trash.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _context_GalleryPreviewAdminActionsContext__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../context/GalleryPreviewAdminActionsContext */ "./apps/gallery-shared/context/GalleryPreviewAdminActionsContext.js");
 /* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
-/* harmony import */ var _utils_imageFocusLayoutSupport__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/imageFocusLayoutSupport */ "./apps/gallery-shared/utils/imageFocusLayoutSupport.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/embeddedGalleryItemKinds */ "./apps/gallery-shared/utils/embeddedGalleryItemKinds.js");
+/* harmony import */ var _utils_imageFocusLayoutSupport__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/imageFocusLayoutSupport */ "./apps/gallery-shared/utils/imageFocusLayoutSupport.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Hover toolbar: Edit / Replace / Delete for settings-editor live preview only.
  *
  * @package
  */
+
 
 
 
@@ -461,36 +623,51 @@ __webpack_require__.r(__webpack_exports__);
 
 function GalleryPreviewItemAdminToolbar(_ref) {
   var itemData = _ref.itemData;
-  var metadata = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
+  var metadata = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
     return s.gallery.metadata;
   });
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
     return s.items.items;
   });
+  /* Same context object app-wide; Provider wraps live preview in settings-editor only. */
   var ctx = (0,react__WEBPACK_IMPORTED_MODULE_0__.useContext)(_context_GalleryPreviewAdminActionsContext__WEBPACK_IMPORTED_MODULE_2__.GalleryPreviewAdminActionsContext);
-  var showImageFocus = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
+  var showImageFocus = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
     var _s$gallery$config;
-    return (0,_utils_imageFocusLayoutSupport__WEBPACK_IMPORTED_MODULE_4__.isImageFocusSupportedForGalleryType)((_s$gallery$config = s.gallery.config) === null || _s$gallery$config === void 0 ? void 0 : _s$gallery$config.type);
+    return (0,_utils_imageFocusLayoutSupport__WEBPACK_IMPORTED_MODULE_5__.isImageFocusSupportedForGalleryType)((_s$gallery$config = s.gallery.config) === null || _s$gallery$config === void 0 ? void 0 : _s$gallery$config.type);
   });
-  if ((metadata === null || metadata === void 0 ? void 0 : metadata.displayContext) !== 'settings-editor-preview' || !ctx || itemData !== null && itemData !== void 0 && itemData.editorPageBreak) {
+  var isEditorPreviewChrome = (metadata === null || metadata === void 0 ? void 0 : metadata.displayContext) === 'settings-editor-preview' || (metadata === null || metadata === void 0 ? void 0 : metadata.staticStoryLayout) === true;
+  if (!isEditorPreviewChrome || !ctx || itemData !== null && itemData !== void 0 && itemData.editorPageBreak) {
     return null;
   }
-  var storeIndex = (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__.findStoreIndexForItemId)(items, itemData === null || itemData === void 0 ? void 0 : itemData.id);
+  var storeIndex = (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__.findStoreIndexForItemId)(items, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__.previewItemRowLookupKey)(itemData));
   if (storeIndex < 0) {
     return null;
   }
+  var isEmbedded = (0,_utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_4__.isEmbeddedGalleryItemRow)(itemData);
   var stop = function stop(e) {
     e.preventDefault();
     e.stopPropagation();
   };
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
     className: "modula-gallery-preview-item-admin",
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
       className: "modula-gallery-preview-item-admin__shade",
       "aria-hidden": "true"
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
       className: "modula-gallery-preview-item-admin__actions",
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+      children: [(0,_utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_4__.isContentBlockGalleryItemRow)(itemData) && typeof ctx.openEditContentBlock === 'function' ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
+        type: "button",
+        className: "modula-gallery-preview-item-admin__btn",
+        "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Edit content block', 'modula-best-grid-gallery'),
+        onClick: function onClick(e) {
+          stop(e);
+          ctx.openEditContentBlock(storeIndex);
+        },
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_8__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_9__["default"],
+          size: 20
+        })
+      }) : null, !isEmbedded ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
         type: "button",
         className: "modula-gallery-preview-item-admin__btn",
         "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Edit', 'modula-best-grid-gallery'),
@@ -498,11 +675,11 @@ function GalleryPreviewItemAdminToolbar(_ref) {
           stop(e);
           ctx.openEditMetadata(storeIndex);
         },
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_7__["default"], {
-          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_8__["default"],
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_8__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_9__["default"],
           size: 20
         })
-      }), showImageFocus && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+      }) : null, !isEmbedded && showImageFocus ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
         type: "button",
         className: "modula-gallery-preview-item-admin__btn",
         "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Image focus', 'modula-best-grid-gallery'),
@@ -510,11 +687,11 @@ function GalleryPreviewItemAdminToolbar(_ref) {
           stop(e);
           ctx.openFocusPoint(storeIndex);
         },
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_7__["default"], {
-          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_9__["default"],
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_8__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_10__["default"],
           size: 20
         })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+      }) : null, !isEmbedded ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
         type: "button",
         className: "modula-gallery-preview-item-admin__btn",
         "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Replace', 'modula-best-grid-gallery'),
@@ -522,11 +699,11 @@ function GalleryPreviewItemAdminToolbar(_ref) {
           stop(e);
           ctx.openReplaceMedia(storeIndex);
         },
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_7__["default"], {
-          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_10__["default"],
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_8__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_11__["default"],
           size: 20
         })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+      }) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
         type: "button",
         className: "modula-gallery-preview-item-admin__btn modula-gallery-preview-item-admin__btn--danger",
         "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Delete', 'modula-best-grid-gallery'),
@@ -534,8 +711,8 @@ function GalleryPreviewItemAdminToolbar(_ref) {
           stop(e);
           ctx.removeItem(storeIndex);
         },
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_7__["default"], {
-          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_11__["default"],
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_wordpress_icons__WEBPACK_IMPORTED_MODULE_8__["default"], {
+          icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_12__["default"],
           size: 20
         })
       })]
@@ -669,17 +846,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/gallery-shared/utils/galleryItemViewModel.js");
-/* harmony import */ var _GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./GalleryPreviewItemAdminToolbar */ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx");
-/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/embeddedGalleryItemKinds */ "./apps/gallery-shared/utils/embeddedGalleryItemKinds.js");
+/* harmony import */ var _GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GalleryPreviewItemAdminToolbar */ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx");
+/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
+/* harmony import */ var _EmbeddedGalleryItem__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./EmbeddedGalleryItem */ "./apps/gallery-shared/components/EmbeddedGalleryItem.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Slider slide tile: same media shell as GalleryItem plus empty lightbox anchor when enabled.
  *
  * @package
  */
+
+
 
 
 
@@ -696,10 +877,16 @@ var SLIDER_IMAGE_INFO_POSITIONS = ['top_outside', 'top_inside', 'bot_outside', '
 function SliderItem(_ref) {
   var itemData = _ref.itemData,
     config = _ref.config;
-  var isSettingsEditorPreview = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (s) {
-    var _s$gallery$metadata;
-    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview';
+  var isSettingsEditorPreview = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (s) {
+    var _s$gallery$metadata, _s$gallery$metadata2;
+    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview' || ((_s$gallery$metadata2 = s.gallery.metadata) === null || _s$gallery$metadata2 === void 0 ? void 0 : _s$gallery$metadata2.staticStoryLayout) === true;
   });
+  if ((0,_utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_2__.isEmbeddedGalleryItemRow)(itemData)) {
+    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_EmbeddedGalleryItem__WEBPACK_IMPORTED_MODULE_5__["default"], {
+      itemData: itemData,
+      config: config
+    });
+  }
   var vm = (0,_utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__.getGalleryItemViewModel)(itemData, config, {
     includeItemLink: true
   });
@@ -717,12 +904,12 @@ function SliderItem(_ref) {
     var hasTitle = !item.hideTitle && String(item.title || '').trim() !== '';
     var hasDesc = !item.hideDescription && String(item.description || '').trim() !== '';
     if (hasTitle || hasDesc) {
-      captionNode = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
+      captionNode = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
         className: "slider-image-info ".concat(pos),
-        children: [hasTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
+        children: [hasTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("p", {
           className: "jtg-title",
           children: item.title
-        }), hasDesc && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
+        }), hasDesc && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("p", {
           className: "description",
           children: item.description
         })]
@@ -732,12 +919,12 @@ function SliderItem(_ref) {
   var isTop = pos === 'top_outside' || pos === 'top_inside';
   var beforeImage = showInfo && isTop ? captionNode : null;
   var afterImage = showInfo && !isTop ? captionNode : null;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_3__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_4__["default"], {
     vm: vm,
     imageWrapperClass: "modula-slider-image-wrapper",
     beforeImage: beforeImage,
     afterImage: afterImage,
-    previewAdminToolbar: isSettingsEditorPreview ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_2__["default"], {
+    previewAdminToolbar: isSettingsEditorPreview ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_3__["default"], {
       itemData: itemData
     }) : null
   });
@@ -839,11 +1026,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/galleryItemViewModel */ "./apps/gallery-shared/utils/galleryItemViewModel.js");
-/* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/gallery-shared/utils/storyVideo.js");
-/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
-/* harmony import */ var _StoryVideoSlide__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./StoryVideoSlide */ "./apps/gallery-shared/components/StoryVideoSlide.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/embeddedGalleryItemKinds */ "./apps/gallery-shared/utils/embeddedGalleryItemKinds.js");
+/* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/gallery-shared/utils/storyVideo.js");
+/* harmony import */ var _GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./GalleryPreviewItemAdminToolbar */ "./apps/gallery-shared/components/GalleryPreviewItemAdminToolbar.jsx");
+/* harmony import */ var _GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./GalleryItemMarkup */ "./apps/gallery-shared/components/GalleryItemMarkup.jsx");
+/* harmony import */ var _StoryVideoSlide__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./StoryVideoSlide */ "./apps/gallery-shared/components/StoryVideoSlide.jsx");
+/* harmony import */ var _EmbeddedGalleryItem__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./EmbeddedGalleryItem */ "./apps/gallery-shared/components/EmbeddedGalleryItem.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Single story slide: full-bleed media via GalleryItemMarkup + optional bottom caption.
@@ -857,11 +1048,16 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+
+
+
 /**
  * @param {Object} props
  * @param {Object} props.itemData
  * @param {Object} props.config
  * @param {boolean} [props.isActive]
+ * @param {boolean} [props.isEditorStack] - Settings-editor: stacked slides, no carousel / no autoplay.
  * @param {Function} [props.onVideoEnded]
  * @param {number} [props.videoIframeFallbackMs]
  */
@@ -871,9 +1067,24 @@ function StoryItem(_ref) {
     config = _ref.config,
     _ref$isActive = _ref.isActive,
     isActive = _ref$isActive === void 0 ? false : _ref$isActive,
+    _ref$isEditorStack = _ref.isEditorStack,
+    isEditorStack = _ref$isEditorStack === void 0 ? false : _ref$isEditorStack,
     onVideoEnded = _ref.onVideoEnded,
     _ref$videoIframeFallb = _ref.videoIframeFallbackMs,
     videoIframeFallbackMs = _ref$videoIframeFallb === void 0 ? 45000 : _ref$videoIframeFallb;
+  var showStoryPreviewToolbar = (0,react_redux__WEBPACK_IMPORTED_MODULE_9__.useSelector)(function (s) {
+    var _s$gallery$metadata, _s$gallery$metadata2;
+    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview' || ((_s$gallery$metadata2 = s.gallery.metadata) === null || _s$gallery$metadata2 === void 0 ? void 0 : _s$gallery$metadata2.staticStoryLayout) === true;
+  });
+  var previewAdminToolbar = showStoryPreviewToolbar ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_GalleryPreviewItemAdminToolbar__WEBPACK_IMPORTED_MODULE_4__["default"], {
+    itemData: itemData
+  }) : null;
+  if ((0,_utils_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_2__.isEmbeddedGalleryItemRow)(itemData)) {
+    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_EmbeddedGalleryItem__WEBPACK_IMPORTED_MODULE_7__["default"], {
+      itemData: itemData,
+      config: config
+    });
+  }
   var vm = (0,_utils_galleryItemViewModel__WEBPACK_IMPORTED_MODULE_1__.getGalleryItemViewModel)(itemData, config, {
     includeItemLink: true,
     fillSlot: true
@@ -886,33 +1097,36 @@ function StoryItem(_ref) {
   var showDesc = !item.hideDescription && String(item.description || '').trim() !== '';
   var captionNode = null;
   if (showTitle || showDesc) {
-    captionNode = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    captionNode = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
       className: "modula-story-caption",
-      children: [showTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+      children: [showTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
         className: "modula-story-caption__title",
         children: item.title
-      }), showDesc && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+      }), showDesc && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
         className: "modula-story-caption__desc",
         children: item.description
       })]
     });
   }
+  var slideActive = isEditorStack ? false : isActive;
 
   // isStoryVideoItem includes videoUrl, video_url, and videoSrc (adapter / Pro).
-  if ((0,_utils_storyVideo__WEBPACK_IMPORTED_MODULE_2__.isStoryVideoItem)(itemData)) {
-    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_StoryVideoSlide__WEBPACK_IMPORTED_MODULE_4__["default"], {
+  if ((0,_utils_storyVideo__WEBPACK_IMPORTED_MODULE_3__.isStoryVideoItem)(itemData)) {
+    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_StoryVideoSlide__WEBPACK_IMPORTED_MODULE_6__["default"], {
       vm: vm,
       itemData: itemData,
-      isActive: isActive,
+      isActive: slideActive,
       onPlaybackEnded: onVideoEnded,
       iframeFallbackMs: videoIframeFallbackMs,
+      previewAdminToolbar: previewAdminToolbar,
       children: captionNode
     });
   }
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_3__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_GalleryItemMarkup__WEBPACK_IMPORTED_MODULE_5__["default"], {
     vm: vm,
     imageWrapperClass: "modula-story-image-wrapper",
-    afterImage: captionNode
+    afterImage: captionNode,
+    previewAdminToolbar: previewAdminToolbar
   });
 }
 
@@ -957,6 +1171,7 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
  * @param {Function} [props.onPlaybackEnded] - After HTML5 ended or iframe fallback timeout
  * @param {number}   props.iframeFallbackMs - Max time on iframe slide before auto-advance
  * @param {import('react').ReactNode} [props.children] - e.g. caption
+ * @param {import('react').ReactNode} [props.previewAdminToolbar] - Settings-editor hover actions
  */
 
 function StoryVideoSlide(_ref) {
@@ -966,7 +1181,9 @@ function StoryVideoSlide(_ref) {
     onPlaybackEnded = _ref.onPlaybackEnded,
     iframeFallbackMs = _ref.iframeFallbackMs,
     _ref$children = _ref.children,
-    children = _ref$children === void 0 ? null : _ref$children;
+    children = _ref$children === void 0 ? null : _ref$children,
+    _ref$previewAdminTool = _ref.previewAdminToolbar,
+    previewAdminToolbar = _ref$previewAdminTool === void 0 ? null : _ref$previewAdminTool;
   var item = vm.item,
     style = vm.style,
     itemAttrs = vm.itemAttrs,
@@ -1068,7 +1285,13 @@ function StoryVideoSlide(_ref) {
     })), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
       className: "modula-story-image-wrapper modula-story-video-wrapper",
       children: [media, children]
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
+    }), previewAdminToolbar ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
+      className: "modula-item-preview-admin-mount",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
+        className: "modula-item-preview-admin-mount__inner",
+        children: previewAdminToolbar
+      })
+    }) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
       className: "modula-item-overlay",
       style: {
         position: 'absolute',
@@ -1115,6 +1338,7 @@ __webpack_require__.r(__webpack_exports__);
  * @property {(storeIndex: number) => void} openFocusPoint Open focal-point (crop frame) modal.
  * @property {(storeIndex: number) => void} openReplaceMedia Open media library replace flow.
  * @property {(storeIndex: number) => void} removeItem       Delete item (preview + REST).
+ * @property {(storeIndex: number) => void} [openEditContentBlock] Edit v2 content block (settings-editor).
  */
 
 /** @type {import('react').Context<GalleryPreviewAdminActionsValue|null>} */
@@ -1481,9 +1705,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Modula Gallery - Base layout (simple list of items)
@@ -1494,20 +1719,21 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
 function BaseLayout() {
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_3__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_4__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_3__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_4__.useSelector)(function (state) {
     return state.gallery.config;
   });
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
     className: "modula-items",
-    children: Array.isArray(items) && items.map(function (item) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+    children: Array.isArray(items) && items.map(function (item, idx) {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
         itemData: item,
         config: config
-      }, item.id);
+      }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__.galleryItemRowKey)(item, idx));
     })
   });
 }
@@ -1527,10 +1753,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
-/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
-/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/gallery-shared/hooks/useContainerWidth.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "./node_modules/@wordpress/i18n/build-module/index.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var _hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../hooks/useContainerWidth */ "./apps/gallery-shared/hooks/useContainerWidth.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Modula Gallery - BnB layout
@@ -1539,6 +1767,9 @@ __webpack_require__.r(__webpack_exports__);
  * Bottom: uniform grid of remaining items (e.g. 6 per row).
  * Matches backend UI: modula_bnb_main_wrapper + modula_bnb_items_wrapper + grid.
  *
+ * On the public front, extra images stay off-layout (CSS); in the settings-editor
+ * preview they are shown below with a “Hidden” overlay like classic Pro metabox.
+ *
  * @package
  */
 
@@ -1546,81 +1777,41 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+
 var FEATURED_COUNT = 5;
 var GRID_COLUMNS = 6;
-
-/**
- * Match .modula-bnb-featured: min-height min(45vw, 420px) for slot height estimates.
- *
- * @param {number} containerWidth
- * @return {number}
- */
-function getBnbFeaturedBlockHeight(containerWidth) {
-  if (typeof window !== 'undefined' && window.innerWidth > 0) {
-    return Math.min(window.innerWidth * 0.45, 420);
-  }
-  return Math.min(Math.max(0, containerWidth) * 0.45, 420);
-}
-
-/**
- * Pixel slots aligned with CSS grid 2fr 1fr 1fr + inner 2×2 (see index.scss).
- * Used so srcset/sizes pick ~1:1 display density (avoids huge images + harsh downscale).
- *
- * @param {number} W
- * @param {number} g
- * @param {number} columns
- * @return {{ heroW: number, heroH: number, featuredW: number, featuredH: number, gridCell: number } | null}
- */
-function computeBnbSlots(W, g, columns) {
-  if (!W || W <= 0) {
-    return null;
-  }
-  var trackSpace = W - 2 * g;
-  if (trackSpace <= 0) {
-    return null;
-  }
-  var heroW = trackSpace * 2 / 4;
-  var featuredW = trackSpace / 4;
-  var H = Math.max(1, getBnbFeaturedBlockHeight(W));
-  var featuredH = Math.max(1, (H - g) / 2);
-  var heroH = H;
-  var cols = Math.max(1, columns);
-  var gridCell = Math.max(1, (W - (cols - 1) * g) / cols);
-  return {
-    heroW: heroW,
-    heroH: heroH,
-    featuredW: featuredW,
-    featuredH: featuredH,
-    gridCell: gridCell
-  };
-}
 function BnbLayout() {
   var _config$gutter, _list$;
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_4__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_4__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (state) {
     return state.gallery.config;
   });
-  var _useContainerWidth = (0,_hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_2__.useContainerWidth)(0),
-    containerRef = _useContainerWidth.containerRef,
-    containerWidth = _useContainerWidth.containerWidth;
+  var isSettingsEditorPreview = (0,react_redux__WEBPACK_IMPORTED_MODULE_6__.useSelector)(function (s) {
+    var _s$gallery$metadata;
+    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview';
+  });
+  var _useContainerWidth = (0,_hooks_useContainerWidth__WEBPACK_IMPORTED_MODULE_4__.useContainerWidth)(0),
+    containerRef = _useContainerWidth.containerRef;
   var list = Array.isArray(items) ? items : [];
   var gutter = parseInt((_config$gutter = config === null || config === void 0 ? void 0 : config.gutter) !== null && _config$gutter !== void 0 ? _config$gutter : 10, 10);
-  var slots = computeBnbSlots(containerWidth, gutter, GRID_COLUMNS);
   var hero = (_list$ = list[0]) !== null && _list$ !== void 0 ? _list$ : null;
   var featuredFour = list.slice(1, FEATURED_COUNT);
   var rest = list.slice(FEATURED_COUNT);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
-    className: "modula-items modula-bnb",
+  var rootClass = ['modula-items', 'modula-bnb', isSettingsEditorPreview && rest.length > 0 ? 'modula-bnb--editor-preview-extras' : ''].filter(Boolean).join(' ');
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    ref: containerRef,
+    className: rootClass,
     style: {
       '--modula-bnb-gutter': "".concat(gutter, "px")
     },
-    children: [(hero || featuredFour.length > 0) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
+    children: [(hero || featuredFour.length > 0) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
       className: "modula-bnb-featured",
-      children: [hero && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+      children: [hero && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
         className: "modula-bnb-hero",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
           itemData: hero,
           config: config,
           style: {
@@ -1629,13 +1820,13 @@ function BnbLayout() {
             width: '100%',
             height: '100%'
           }
-        }, hero.id)
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+        }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__.galleryItemRowKey)(hero, 0))
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
         className: "modula-bnb-featured-grid",
-        children: featuredFour.map(function (item) {
-          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+        children: featuredFour.map(function (item, fi) {
+          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
             className: "modula-bnb-featured-cell",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
               itemData: item,
               config: config,
               style: {
@@ -1645,18 +1836,28 @@ function BnbLayout() {
                 height: '100%'
               }
             })
-          }, item.id);
+          }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__.galleryItemRowKey)(item, fi + 1));
         })
       })]
-    }), rest.length > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+    }), rest.length > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
       className: "modula-bnb-grid",
       style: {
         gridTemplateColumns: "repeat(".concat(GRID_COLUMNS, ", 1fr)")
       },
-      children: rest.map(function (item) {
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+      children: rest.map(function (item, ri) {
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
           className: "modula-bnb-grid-cell",
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          children: [isSettingsEditorPreview ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+            className: "modula-bnb-lightbox-only-overlay",
+            "aria-hidden": "true",
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+              className: "modula-bnb-lightbox-only-overlay__label",
+              children: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Hidden', 'modula-best-grid-gallery')
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+              className: "modula-bnb-lightbox-only-overlay__hint",
+              children: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Not shown in the BnB grid; opens in the lightbox.', 'modula-best-grid-gallery')
+            })]
+          }) : null, /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
             itemData: item,
             config: config,
             style: {
@@ -1665,8 +1866,8 @@ function BnbLayout() {
               width: '100%',
               height: '100%'
             }
-          })
-        }, item.id);
+          })]
+        }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_3__.galleryItemRowKey)(item, ri + FEATURED_COUNT));
       })
     })]
   });
@@ -1746,11 +1947,7 @@ function CreativeGalleryLayout() {
         };
       }
       var idKey = chunk.map(function (it, idx) {
-        var raw = it === null || it === void 0 ? void 0 : it.id;
-        if (raw !== undefined && raw !== null && String(raw) !== '') {
-          return String(raw);
-        }
-        return "_".concat(idx);
+        return (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_5__.galleryItemRowKey)(it, idx);
       }).join(':');
       var layoutSeed = (0,_utils_packeryLayout__WEBPACK_IMPORTED_MODULE_4__.hashLayoutSeedString)("".concat(galleryId, "|").concat(sectionIndex, "|").concat(idKey, "|").concat(randomFactor, "|").concat(gutter, "|").concat(Math.round(Number(height) || 0), "|").concat(Math.round(containerWidth)));
       var tiles = (0,_utils_packeryLayout__WEBPACK_IMPORTED_MODULE_4__.generatePackeryTiles)(containerWidth, height, count, {
@@ -1811,7 +2008,7 @@ function CreativeGalleryLayout() {
                   height: '100%'
                 }
               })
-            }, item.id);
+            }, "".concat(si, "-").concat((0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_5__.galleryItemRowKey)(item, i)));
           })
         })]
       }, si);
@@ -1954,7 +2151,7 @@ function CustomGridLayout() {
                   height: '100%'
                 }
               })
-            }, item.id);
+            }, "".concat(si, "-").concat((0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__.galleryItemRowKey)(item, i)));
           })
         })]
       }, si);
@@ -2206,9 +2403,11 @@ function JustifiedGridLayout() {
     containerRef = _useContainerWidth.containerRef,
     containerWidth = _useContainerWidth.containerWidth;
   var layoutDebug = isLayoutDebugMode();
-  var gutter = parseInt((_config$gutter = config === null || config === void 0 ? void 0 : config.gutter) !== null && _config$gutter !== void 0 ? _config$gutter : 10, 10);
+  var gutterRaw = parseInt((_config$gutter = config === null || config === void 0 ? void 0 : config.gutter) !== null && _config$gutter !== void 0 ? _config$gutter : 10, 10);
+  var gutter = Number.isFinite(gutterRaw) ? gutterRaw : 10;
   var marginPerTile = gutter / 2;
-  var rowHeight = parseInt((_config$rowHeight = config === null || config === void 0 ? void 0 : config.rowHeight) !== null && _config$rowHeight !== void 0 ? _config$rowHeight : 180, 10);
+  var rowHeightRaw = parseInt((_config$rowHeight = config === null || config === void 0 ? void 0 : config.rowHeight) !== null && _config$rowHeight !== void 0 ? _config$rowHeight : 180, 10);
+  var rowHeight = Number.isFinite(rowHeightRaw) ? rowHeightRaw : 180;
   var lastRowAlignment = (_config$lastRow = config === null || config === void 0 ? void 0 : config.lastRow) !== null && _config$lastRow !== void 0 ? _config$lastRow : 'justify';
   var chunks = (0,react__WEBPACK_IMPORTED_MODULE_1__.useMemo)(function () {
     return (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__.splitItemsOnEditorPageBreaks)(items);
@@ -2321,11 +2520,11 @@ function MasonryLayout() {
       className: "modula-items modula-masonry-react",
       columnsCount: columnsCount,
       gutter: gutter,
-      children: Array.isArray(chunks[0]) && chunks[0].map(function (item) {
+      children: Array.isArray(chunks[0]) && chunks[0].map(function (item, idx) {
         return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
           itemData: item,
           config: config
-        }, item.id);
+        }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_4__.galleryItemRowKey)(item, idx));
       })
     });
   }
@@ -2337,11 +2536,11 @@ function MasonryLayout() {
           className: "modula-items modula-masonry-react",
           columnsCount: columnsCount,
           gutter: gutter,
-          children: chunk.map(function (item) {
+          children: chunk.map(function (item, idx) {
             return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_2__["default"], {
               itemData: item,
               config: config
-            }, item.id);
+            }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_4__.galleryItemRowKey)(item, idx));
           })
         })]
       }, ci);
@@ -2540,11 +2739,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _fancyapps_ui__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @fancyapps/ui */ "./node_modules/@fancyapps/ui/dist/index.js");
 /* harmony import */ var _fancyapps_ui_dist_carousel_carousel_dots_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @fancyapps/ui/dist/carousel/carousel.dots.js */ "./node_modules/@fancyapps/ui/dist/carousel/carousel.dots.js");
 /* harmony import */ var _components_SliderItem__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/SliderItem */ "./apps/gallery-shared/components/SliderItem.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
 
@@ -2555,6 +2755,7 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
  *
  * @package
  */
+
 
 
 
@@ -2630,10 +2831,10 @@ function sliderLightboxAllowedOnDevice($, config) {
   return true;
 }
 function SliderLayout() {
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_8__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_7__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_8__.useSelector)(function (state) {
     return state.gallery.config;
   });
   var itemsRef = (0,react__WEBPACK_IMPORTED_MODULE_2__.useRef)(null);
@@ -2654,6 +2855,17 @@ function SliderLayout() {
   var optionsSignature = (0,react__WEBPACK_IMPORTED_MODULE_2__.useMemo)(function () {
     return JSON.stringify(carouselOptions);
   }, [carouselOptions]);
+
+  /**
+   * Fancy Carousel rewires the DOM under `.modula-items`; React must not reconcile
+   * slide order in place. Remount the root when item order/ids change (e.g. admin reorder).
+   */
+  /** Include index so duplicate attachment IDs and permutations remount Fancy Carousel reliably. */
+  var carouselItemsMountKey = (0,react__WEBPACK_IMPORTED_MODULE_2__.useMemo)(function () {
+    return Array.isArray(items) ? items.map(function (it, i) {
+      return "".concat(i, ":").concat((0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_6__.galleryItemRowKey)(it, i));
+    }).join('|') : '';
+  }, [items]);
   (0,react__WEBPACK_IMPORTED_MODULE_2__.useEffect)(function () {
     var mainEl = itemsRef.current;
     if (!mainEl || !Array.isArray(items) || items.length === 0) {
@@ -2825,18 +3037,19 @@ function SliderLayout() {
       $main.off('click.sliderLightbox', '.modula-item-link', onClick);
     };
   }, [config, config.lightbox, config.lightboxOpts, items]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
     className: "modula-slider",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
       className: "modula-items",
       ref: itemsRef,
-      children: Array.isArray(items) && items.map(function (item) {
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_SliderItem__WEBPACK_IMPORTED_MODULE_5__["default"], {
+      children: Array.isArray(items) && items.map(function (item, idx) {
+        var _item$id;
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_SliderItem__WEBPACK_IMPORTED_MODULE_5__["default"], {
           itemData: item,
           config: config
-        }, item.id);
+        }, "slide-".concat(idx, "-").concat(String((_item$id = item === null || item === void 0 ? void 0 : item.id) !== null && _item$id !== void 0 ? _item$id : '')));
       })
-    })
+    }, carouselItemsMountKey)
   });
 }
 
@@ -2857,13 +3070,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babel_runtime_helpers_slicedToArray__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "./node_modules/@babel/runtime/helpers/esm/slicedToArray.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _fancyapps_ui__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @fancyapps/ui */ "./node_modules/@fancyapps/ui/dist/index.js");
 /* harmony import */ var _components_StoryItem__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../components/StoryItem */ "./apps/gallery-shared/components/StoryItem.jsx");
 /* harmony import */ var _components_StoryChrome__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/StoryChrome */ "./apps/gallery-shared/components/StoryChrome.jsx");
 /* harmony import */ var _utils_storySettingsToCarousel__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../utils/storySettingsToCarousel */ "./apps/gallery-shared/utils/storySettingsToCarousel.js");
 /* harmony import */ var _utils_storyVideo__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../utils/storyVideo */ "./apps/gallery-shared/utils/storyVideo.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
 
@@ -2929,11 +3143,16 @@ function storyLightboxAllowedOnDevice($, config) {
   return true;
 }
 function StoryLayout() {
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_9__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_10__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_9__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_10__.useSelector)(function (state) {
     return state.gallery.config;
+  });
+  /** Same as PHP bootstrap `metadata.staticStoryLayout` for story + settings editor (no Fancy Carousel). */
+  var useStaticStoryLayout = (0,react_redux__WEBPACK_IMPORTED_MODULE_10__.useSelector)(function (s) {
+    var _s$gallery$metadata, _s$gallery$metadata2;
+    return ((_s$gallery$metadata = s.gallery.metadata) === null || _s$gallery$metadata === void 0 ? void 0 : _s$gallery$metadata.displayContext) === 'settings-editor-preview' || ((_s$gallery$metadata2 = s.gallery.metadata) === null || _s$gallery$metadata2 === void 0 ? void 0 : _s$gallery$metadata2.staticStoryLayout) === true;
   });
   var itemsRef = (0,react__WEBPACK_IMPORTED_MODULE_2__.useRef)(null);
   var apiRef = (0,react__WEBPACK_IMPORTED_MODULE_2__.useRef)(null);
@@ -2956,7 +3175,21 @@ function StoryLayout() {
   var optionsSignature = (0,react__WEBPACK_IMPORTED_MODULE_2__.useMemo)(function () {
     return JSON.stringify(carouselOptions);
   }, [carouselOptions]);
+
+  /**
+   * Fancy Carousel mutates DOM under the ref root; force a clean subtree when order changes
+   * so React does not call insertBefore against carousel-moved nodes (e.g. after reorder).
+   */
+  /** Include index so duplicate attachment IDs and permutations remount Fancy Carousel reliably. */
+  var carouselItemsMountKey = (0,react__WEBPACK_IMPORTED_MODULE_2__.useMemo)(function () {
+    return Array.isArray(items) ? items.map(function (it, i) {
+      return "".concat(i, ":").concat((0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_8__.galleryItemRowKey)(it, i));
+    }).join('|') : '';
+  }, [items]);
   (0,react__WEBPACK_IMPORTED_MODULE_2__.useEffect)(function () {
+    if (useStaticStoryLayout) {
+      return undefined;
+    }
     var mainEl = itemsRef.current;
     if (!mainEl || !Array.isArray(items) || items.length === 0) {
       return undefined;
@@ -3017,7 +3250,7 @@ function StoryLayout() {
       apiRef.current = null;
       mainInstance.destroy();
     };
-  }, [items, optionsSignature, carouselOptions, useAutoplayPlugin]);
+  }, [items, optionsSignature, carouselOptions, useAutoplayPlugin, useStaticStoryLayout]);
   var goPrev = (0,react__WEBPACK_IMPORTED_MODULE_2__.useCallback)(function () {
     var _apiRef$current, _apiRef$current$prev;
     (_apiRef$current = apiRef.current) === null || _apiRef$current === void 0 || (_apiRef$current$prev = _apiRef$current.prev) === null || _apiRef$current$prev === void 0 || _apiRef$current$prev.call(_apiRef$current);
@@ -3027,7 +3260,7 @@ function StoryLayout() {
     (_apiRef$current2 = apiRef.current) === null || _apiRef$current2 === void 0 || (_apiRef$current2$next = _apiRef$current2.next) === null || _apiRef$current2$next === void 0 || _apiRef$current2$next.call(_apiRef$current2);
   }, []);
   (0,react__WEBPACK_IMPORTED_MODULE_2__.useEffect)(function () {
-    if (config.lightbox !== 'fancybox') {
+    if (useStaticStoryLayout || config.lightbox !== 'fancybox') {
       return undefined;
     }
     var win = typeof window !== 'undefined' ? window : undefined;
@@ -3081,28 +3314,47 @@ function StoryLayout() {
     return function () {
       $main.off('click.storyLightbox', '.modula-item-link', onClick);
     };
-  }, [config, config.lightbox, config.lightboxOpts, items]);
+  }, [config, config.lightbox, config.lightboxOpts, items, useStaticStoryLayout]);
   var count = Array.isArray(items) ? items.length : 0;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+  if (useStaticStoryLayout) {
+    return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+      className: "modula-story modula-story--editor-preview",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+        className: "modula-story__frame modula-story__frame--editor-preview",
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          className: "modula-items modula-story-editor-stack",
+          children: Array.isArray(items) && items.map(function (item, idx) {
+            return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_StoryItem__WEBPACK_IMPORTED_MODULE_4__["default"], {
+              itemData: item,
+              config: config,
+              isActive: false,
+              isEditorStack: true
+            }, "story-editor-".concat((0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_8__.galleryItemRowKey)(item, idx)));
+          })
+        })
+      })
+    });
+  }
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
     className: "modula-story",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
       className: "modula-story__frame",
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_StoryChrome__WEBPACK_IMPORTED_MODULE_5__["default"], {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_StoryChrome__WEBPACK_IMPORTED_MODULE_5__["default"], {
         total: count,
         activeIndex: activeIndex,
         onPrev: goPrev,
         onNext: goNext
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
         className: "modula-items modula-story-carousel f-carousel",
         ref: itemsRef,
         children: Array.isArray(items) && items.map(function (item, idx) {
-          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_StoryItem__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_StoryItem__WEBPACK_IMPORTED_MODULE_4__["default"], {
             itemData: item,
             config: config,
             isActive: idx === activeIndex
-          }, "".concat(String(item.id), "-").concat(idx));
+          }, "story-".concat((0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_8__.galleryItemRowKey)(item, idx)));
         })
-      })]
+      }, carouselItemsMountKey)]
     })
   });
 }
@@ -3122,20 +3374,24 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var _utils_uniformGridTileAspect__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/uniformGridTileAspect */ "./apps/gallery-shared/utils/uniformGridTileAspect.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Modula Gallery — Uniform grid layout (equal-sized cells via CSS Grid)
  *
  * Fixed column count (2–12), gap from settings; each cell uses the same dimensions.
  * Default: square tiles via CSS --modula-uniform-aspect: 1 / 1 (see index.scss).
- * Later: set --modula-uniform-aspect on this root (e.g. 4 / 3) from gallery settings.
+ * Tile aspect from v2 `layout.uniformGridTileAspect` → config.uniformGridAspectCss.
  * Optional fixed row height from config.desktopHeight via ?modula_uniform_mode=fixed (debug).
  *
  * @package
  */
+
+
 
 
 
@@ -3176,10 +3432,10 @@ function clampInt(n, min, max) {
 }
 function UniformGridLayout() {
   var _config$columns, _config$tabletColumns, _config$mobileColumns, _ref, _config$desktopHeight;
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_3__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_3__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_5__.useSelector)(function (state) {
     return state.gallery.config;
   });
   var mode = (0,react__WEBPACK_IMPORTED_MODULE_0__.useMemo)(function () {
@@ -3192,34 +3448,36 @@ function UniformGridLayout() {
   var gutter = Number(config === null || config === void 0 ? void 0 : config.gutter);
   var gapPx = Number.isFinite(gutter) ? gutter : 10;
   var cellH = clampInt((_ref = (_config$desktopHeight = config === null || config === void 0 ? void 0 : config.desktopHeight) !== null && _config$desktopHeight !== void 0 ? _config$desktopHeight : config === null || config === void 0 ? void 0 : config.height) !== null && _ref !== void 0 ? _ref : 280, 40, 2000);
+  var aspectCss = typeof (config === null || config === void 0 ? void 0 : config.uniformGridAspectCss) === 'string' && config.uniformGridAspectCss.trim() !== '' ? config.uniformGridAspectCss.trim() : (0,_utils_uniformGridTileAspect__WEBPACK_IMPORTED_MODULE_3__.resolveUniformGridTileAspect)(null, null).css;
   var gridClass = mode === 'fixed' ? 'modula-items modula-uniform-grid modula-uniform-grid--fixed-height' : 'modula-items modula-uniform-grid';
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
     className: gridClass,
     style: {
       '--modula-uniform-cols': colsDesktop,
       '--modula-uniform-cols-tablet': colsTablet,
       '--modula-uniform-cols-mobile': colsMobile,
       '--modula-uniform-gap': "".concat(gapPx, "px"),
-      '--modula-uniform-cell-h': "".concat(cellH, "px")
+      '--modula-uniform-cell-h': "".concat(cellH, "px"),
+      '--modula-uniform-aspect': aspectCss
     },
-    children: Array.isArray(items) && items.map(function (item) {
-      return item !== null && item !== void 0 && item.editorPageBreak ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+    children: Array.isArray(items) && items.map(function (item, idx) {
+      return item !== null && item !== void 0 && item.editorPageBreak ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
         className: "modula-uniform-grid__cell modula-uniform-grid__cell--page-break",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
           itemData: item,
           config: config,
           fillSlot: true,
           imageWrapperClass: "modula-uniform-grid__media"
         })
-      }, item.id) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+      }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__.galleryItemRowKey)(item, idx)) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
         className: "modula-uniform-grid__cell",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
           itemData: item,
           config: config,
           fillSlot: true,
           imageWrapperClass: "modula-uniform-grid__media"
         })
-      }, item.id);
+      }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__.galleryItemRowKey)(item, idx));
     })
   });
 }
@@ -3239,9 +3497,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/dist/react-redux.mjs");
 /* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Modula Gallery - Video layout (simple items list; video-specific UI can be added later)
@@ -3252,20 +3511,21 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
 function VideoLayout() {
-  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_3__.useSelector)(function (state) {
+  var items = (0,react_redux__WEBPACK_IMPORTED_MODULE_4__.useSelector)(function (state) {
     return state.items.items;
   });
-  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_3__.useSelector)(function (state) {
+  var config = (0,react_redux__WEBPACK_IMPORTED_MODULE_4__.useSelector)(function (state) {
     return state.gallery.config;
   });
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
     className: "modula-items modula-video",
-    children: Array.isArray(items) && items.map(function (item) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+    children: Array.isArray(items) && items.map(function (item, idx) {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
         itemData: item,
         config: config
-      }, item.id);
+      }, (0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__.galleryItemRowKey)(item, idx));
     })
   });
 }
@@ -3358,14 +3618,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../components/GalleryItem */ "./apps/gallery-shared/components/GalleryItem.jsx");
-/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./constants */ "./apps/gallery-shared/layouts/parallax-masonry/constants.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../utils/editorPreviewPageBreaks */ "./apps/gallery-shared/utils/editorPreviewPageBreaks.js");
+/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./constants */ "./apps/gallery-shared/layouts/parallax-masonry/constants.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 /**
  * Masonry columns with parallax Y driven imperatively (RAF, no per-frame React state).
  *
  * @package
  */
+
 
 
 
@@ -3429,7 +3691,7 @@ var ParallaxDriftColumns = (0,react__WEBPACK_IMPORTED_MODULE_0__.memo)((0,react_
         var offset = (_off$i = off[i]) !== null && _off$i !== void 0 ? _off$i : 0;
         var factor = (_af$i = af[i]) !== null && _af$i !== void 0 ? _af$i : 1;
         var amplitude = ampB * factor;
-        var angle = t * fr * speed + _constants__WEBPACK_IMPORTED_MODULE_2__.PHASE_OFFSET;
+        var angle = t * fr * speed + _constants__WEBPACK_IMPORTED_MODULE_3__.PHASE_OFFSET;
         var s = Math.sin(angle);
         var eased = s * s;
         var raw = offset - eased * amplitude;
@@ -3451,24 +3713,24 @@ var ParallaxDriftColumns = (0,react__WEBPACK_IMPORTED_MODULE_0__.memo)((0,react_
       columnElsRef.current[index] = el;
     };
   }, []);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
     ref: setWrapperRef,
     className: "modula-parallax-masonry-columns",
     children: columns.map(function (columnItems, colIndex) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
         ref: setColumnRef(colIndex),
         className: "modula-parallax-masonry-column",
-        children: columnItems.map(function (item) {
-          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+        children: columnItems.map(function (item, itemIdx) {
+          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
             className: "modula-parallax-masonry-item",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_GalleryItem__WEBPACK_IMPORTED_MODULE_1__["default"], {
               itemData: item,
               config: config,
               style: {
                 width: '100%'
               }
             })
-          }, item.id);
+          }, "".concat(colIndex, "-").concat((0,_utils_editorPreviewPageBreaks__WEBPACK_IMPORTED_MODULE_2__.galleryItemRowKey)(item, itemIdx)));
         })
       }, colIndex);
     })
@@ -4337,6 +4599,182 @@ function mergeReactClassNameProps(attrs, extraClasses) {
 
 /***/ }),
 
+/***/ "./apps/gallery-shared/utils/contentBlockContrast.js":
+/*!***********************************************************!*\
+  !*** ./apps/gallery-shared/utils/contentBlockContrast.js ***!
+  \***********************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DEFAULT_CONTENT_BLOCK_BACKGROUND: () => (/* binding */ DEFAULT_CONTENT_BLOCK_BACKGROUND),
+/* harmony export */   contrastingForegroundForBackground: () => (/* binding */ contrastingForegroundForBackground)
+/* harmony export */ });
+/**
+ * Defaults + contrast helpers for v2 content_block tiles (editor + front).
+ *
+ * @package
+ */
+
+/** New blocks: saturated fill that reads as “designed tile”, not WP admin chrome. */
+var DEFAULT_CONTENT_BLOCK_BACKGROUND = '#ffd43b';
+function expandShortHex(h) {
+  if (h.length === 3) {
+    return h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  }
+  return h;
+}
+
+/**
+ * @param {string} hex `#rgb` or `#rrggbb`
+ * @return {{ r: number, g: number, b: number } | null} RGB or null if invalid.
+ */
+function parseRgb(hex) {
+  var raw = String(hex || '').trim().replace(/^#/, '');
+  if (!raw) {
+    return null;
+  }
+  var h = raw.length === 3 ? expandShortHex(raw) : raw;
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) {
+    return null;
+  }
+  return {
+    r: parseInt(h.slice(0, 2), 16),
+    g: parseInt(h.slice(2, 4), 16),
+    b: parseInt(h.slice(4, 6), 16)
+  };
+}
+
+/**
+ * @param {number} s 0–255
+ * @return {number} Linearized sRGB channel.
+ */
+function linearizeChannel(s) {
+  var c = s / 255;
+  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+/**
+ * Relative luminance → pick readable foreground on solid backgrounds.
+ *
+ * @param {string} hex Background `#rgb` or `#rrggbb`
+ * @return {string} High-contrast text color `#111111` or `#ffffff`.
+ */
+function contrastingForegroundForBackground(hex) {
+  var rgb = parseRgb(hex);
+  if (!rgb) {
+    return '#ffffff';
+  }
+  var L = 0.2126 * linearizeChannel(rgb.r) + 0.7152 * linearizeChannel(rgb.g) + 0.0722 * linearizeChannel(rgb.b);
+  return L > 0.45 ? '#111111' : '#ffffff';
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/utils/contentBlockLayout.js":
+/*!*********************************************************!*\
+  !*** ./apps/gallery-shared/utils/contentBlockLayout.js ***!
+  \*********************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   BLOCK_FONT_FAMILY_CSS: () => (/* binding */ BLOCK_FONT_FAMILY_CSS),
+/* harmony export */   BLOCK_PADDING_CSS: () => (/* binding */ BLOCK_PADDING_CSS),
+/* harmony export */   DEFAULT_BLOCK_FONT_PRESET: () => (/* binding */ DEFAULT_BLOCK_FONT_PRESET),
+/* harmony export */   DEFAULT_BLOCK_PADDING_PRESET: () => (/* binding */ DEFAULT_BLOCK_PADDING_PRESET),
+/* harmony export */   blockFontFamilyCss: () => (/* binding */ blockFontFamilyCss),
+/* harmony export */   blockPaddingToCss: () => (/* binding */ blockPaddingToCss),
+/* harmony export */   formatGoogleFontPresetDisplayName: () => (/* binding */ formatGoogleFontPresetDisplayName),
+/* harmony export */   getContentBlockGoogleFontPresetKeys: () => (/* binding */ getContentBlockGoogleFontPresetKeys)
+/* harmony export */ });
+/**
+ * Content block tile padding + font presets (must stay aligned with PHP:
+ * `Modula_Frontend_Adapter::content_block_padding_css` /
+ * `content_block_font_family_css` / `content_block_google_font_registry`).
+ *
+ * @package
+ */
+
+/** @type {Record<string, string>} */
+var BLOCK_PADDING_CSS = {
+  tight: '8px',
+  default: 'clamp(12px, 2.8vw, 20px)',
+  medium: 'clamp(14px, 3.2vw, 24px)',
+  generous: 'clamp(18px, 4vw, 32px)'
+};
+
+/** @type {Record<string, string>} */
+var BLOCK_FONT_FAMILY_CSS = {
+  default: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  serif: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+  mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+  display: '"Arial Black", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif',
+  // Google Fonts — keys must match `content_block_google_font_registry()` (see `content_block_font_preset_keys()`).
+  'gf-inter': '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
+  'gf-roboto': '"Roboto", system-ui, -apple-system, sans-serif',
+  'gf-open-sans': '"Open Sans", system-ui, -apple-system, sans-serif',
+  'gf-montserrat': '"Montserrat", system-ui, -apple-system, sans-serif',
+  'gf-raleway': '"Raleway", system-ui, -apple-system, sans-serif',
+  'gf-dm-sans': '"DM Sans", system-ui, -apple-system, sans-serif',
+  'gf-oswald': '"Oswald", system-ui, -apple-system, sans-serif',
+  'gf-playfair-display': '"Playfair Display", Georgia, ui-serif, serif',
+  'gf-merriweather': '"Merriweather", Georgia, ui-serif, serif'
+};
+var DEFAULT_BLOCK_PADDING_PRESET = 'default';
+var DEFAULT_BLOCK_FONT_PRESET = 'default';
+
+/**
+ * @param {string} [preset]
+ * @return {string} CSS `padding` value.
+ */
+function blockPaddingToCss(preset) {
+  var _BLOCK_PADDING_CSS$k;
+  var k = String(preset || '').trim().toLowerCase();
+  return (_BLOCK_PADDING_CSS$k = BLOCK_PADDING_CSS[k]) !== null && _BLOCK_PADDING_CSS$k !== void 0 ? _BLOCK_PADDING_CSS$k : BLOCK_PADDING_CSS.default;
+}
+
+/**
+ * @param {string} [preset]
+ * @return {string} CSS `font-family` value.
+ */
+function blockFontFamilyCss(preset) {
+  var _BLOCK_FONT_FAMILY_CS;
+  var k = String(preset || '').trim().toLowerCase();
+  return (_BLOCK_FONT_FAMILY_CS = BLOCK_FONT_FAMILY_CSS[k]) !== null && _BLOCK_FONT_FAMILY_CS !== void 0 ? _BLOCK_FONT_FAMILY_CS : BLOCK_FONT_FAMILY_CSS.default;
+}
+
+/**
+ * Preset keys that use Google Fonts (`gf-*`), in stable object-key order.
+ *
+ * @return {string[]} Each key exists in `BLOCK_FONT_FAMILY_CSS`.
+ */
+function getContentBlockGoogleFontPresetKeys() {
+  return Object.keys(BLOCK_FONT_FAMILY_CSS).filter(function (k) {
+    return k.startsWith('gf-');
+  });
+}
+
+/**
+ * Human-readable family label for a `gf-*` preset (English), for UI strings.
+ *
+ * @param {string} preset e.g. `gf-playfair-display`
+ * @return {string} Title-case name (e.g. `Playfair Display`).
+ */
+function formatGoogleFontPresetDisplayName(preset) {
+  var slug = String(preset).replace(/^gf-/, '').trim().toLowerCase();
+  if (!slug) {
+    return '';
+  }
+  return slug.split('-').map(function (part) {
+    return part === 'dm' ? 'DM' : part.charAt(0).toUpperCase() + part.slice(1);
+  }).join(' ');
+}
+
+/***/ }),
+
 /***/ "./apps/gallery-shared/utils/customGridLayout.js":
 /*!*******************************************************!*\
   !*** ./apps/gallery-shared/utils/customGridLayout.js ***!
@@ -4734,13 +5172,18 @@ function createDefaultData(element) {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   findStoreIndexForItemId: () => (/* binding */ findStoreIndexForItemId),
+/* harmony export */   galleryItemRowKey: () => (/* binding */ galleryItemRowKey),
 /* harmony export */   insertEditorPreviewPageBreaks: () => (/* binding */ insertEditorPreviewPageBreaks),
 /* harmony export */   modulaImagesRowIndex: () => (/* binding */ modulaImagesRowIndex),
+/* harmony export */   normalizeGalleryItemLookupString: () => (/* binding */ normalizeGalleryItemLookupString),
+/* harmony export */   previewItemRowLookupKey: () => (/* binding */ previewItemRowLookupKey),
 /* harmony export */   splitItemsOnEditorPageBreaks: () => (/* binding */ splitItemsOnEditorPageBreaks),
 /* harmony export */   storeIndexToCoreIndex: () => (/* binding */ storeIndexToCoreIndex),
 /* harmony export */   stripEditorPageBreaks: () => (/* binding */ stripEditorPageBreaks)
 /* harmony export */ });
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
+/* harmony import */ var _babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "./node_modules/@babel/runtime/helpers/esm/typeof.js");
+
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n3 = 0, F = function F() {}; return { s: F, n: function n() { return _n3 >= r.length ? { done: !0 } : { done: !1, value: r[_n3++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 /**
@@ -4854,19 +5297,107 @@ function storeIndexToCoreIndex(items, storeIndex) {
 }
 
 /**
+ * Normalize id strings for Redux ↔ tile lookup (embedded UUIDs are case-insensitive).
+ *
+ * @param {unknown} raw
+ * @return {string}
+ */
+function normalizeGalleryItemLookupString(raw) {
+  if (raw === undefined || raw === null) {
+    return '';
+  }
+  var s = String(raw).trim();
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)) {
+    return s.toLowerCase();
+  }
+  return s;
+}
+
+/**
+ * Id used to match a rendered tile to `items.items` (embedded rows: prefer embeddedId).
+ *
+ * @param {Object|null|undefined} itemData Row passed to GalleryItem / toolbar.
+ * @return {string|number|undefined}
+ */
+function previewItemRowLookupKey(itemData) {
+  if (!itemData || (0,_babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__["default"])(itemData) !== 'object') {
+    return undefined;
+  }
+  if (itemData.itemKind === 'content_block' || itemData.itemKind === 'shortcode') {
+    var _itemData$embeddedId;
+    var k = (_itemData$embeddedId = itemData.embeddedId) !== null && _itemData$embeddedId !== void 0 ? _itemData$embeddedId : itemData.id;
+    if (k !== undefined && k !== null && String(k).trim() !== '') {
+      var n = normalizeGalleryItemLookupString(k);
+      return n === '' ? String(k).trim() : n;
+    }
+  }
+  // Embedded rows should always carry itemKind, but partial hydration / filters can omit it;
+  // embeddedId still uniquely identifies v2-only rows in the store.
+  if (itemData.embeddedId !== undefined && itemData.embeddedId !== null && String(itemData.embeddedId).trim() !== '') {
+    var _n = normalizeGalleryItemLookupString(itemData.embeddedId);
+    return _n === '' ? String(itemData.embeddedId).trim() : _n;
+  }
+  var id = itemData.id;
+  return id !== undefined && id !== null && String(id).trim() !== '' ? id : undefined;
+}
+
+/**
  * Find first store index for a gallery item id (skips page breaks).
+ * Matches `id` or `embeddedId` so v2 embedded rows stay addressable after REST/bootstrap hydration.
  *
  * @param {Array<Object>} items  List from Redux `items.items`.
- * @param {string|number} itemId Attachment or item id.
+ * @param {string|number|undefined|null} itemId Attachment id, embedded UUID, or undefined.
  * @return {number} Store index, or -1.
  */
 function findStoreIndexForItemId(items, itemId) {
   if (!Array.isArray(items)) {
     return -1;
   }
+  if (itemId === undefined || itemId === null || String(itemId).trim() === '') {
+    return -1;
+  }
+  var sid = normalizeGalleryItemLookupString(itemId);
   return items.findIndex(function (it) {
-    return !(it !== null && it !== void 0 && it.editorPageBreak) && String(it === null || it === void 0 ? void 0 : it.id) === String(itemId);
+    if (!it || it.editorPageBreak) {
+      return false;
+    }
+    if (normalizeGalleryItemLookupString(it.id) === sid) {
+      return true;
+    }
+    if (it.embeddedId != null && normalizeGalleryItemLookupString(it.embeddedId) === sid) {
+      return true;
+    }
+    return false;
   });
+}
+
+/**
+ * Stable React list key for gallery rows (numeric attachment id or embedded UUID).
+ *
+ * @param {Object} item  Raw row from bootstrap / Redux.
+ * @param {number} index Fallback index.
+ * @return {string}
+ */
+function galleryItemRowKey(item) {
+  var index = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+  if (item !== null && item !== void 0 && item.editorPageBreak) {
+    var _item$id;
+    return String((_item$id = item.id) !== null && _item$id !== void 0 ? _item$id : "pagebreak-".concat(index));
+  }
+  if ((item === null || item === void 0 ? void 0 : item.itemKind) === 'content_block' || (item === null || item === void 0 ? void 0 : item.itemKind) === 'shortcode') {
+    var _item$embeddedId;
+    var e = (_item$embeddedId = item.embeddedId) !== null && _item$embeddedId !== void 0 ? _item$embeddedId : item.id;
+    if (e !== undefined && e !== null && String(e).trim() !== '') {
+      var n = normalizeGalleryItemLookupString(e);
+      return n === '' ? String(e).trim() : n;
+    }
+  }
+  var id = item === null || item === void 0 ? void 0 : item.id;
+  if (id !== undefined && id !== null && String(id).trim() !== '') {
+    var _n2 = normalizeGalleryItemLookupString(id);
+    return _n2 === '' ? String(id).trim() : _n2;
+  }
+  return "modula-row-".concat(index);
 }
 
 /**
@@ -4895,6 +5426,146 @@ function modulaImagesRowIndex(items, storeIndex) {
     return row.modulaRowIndex;
   }
   return storeIndexToCoreIndex(items, storeIndex);
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/utils/embeddedGalleryItemKinds.js":
+/*!***************************************************************!*\
+  !*** ./apps/gallery-shared/utils/embeddedGalleryItemKinds.js ***!
+  \***************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   isContentBlockGalleryItemRow: () => (/* binding */ isContentBlockGalleryItemRow),
+/* harmony export */   isEmbeddedGalleryItemRow: () => (/* binding */ isEmbeddedGalleryItemRow)
+/* harmony export */ });
+/* harmony import */ var _babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "./node_modules/@babel/runtime/helpers/esm/typeof.js");
+
+/**
+ * Detect v2 embedded rows (content block / shortcode) for layout + preview toolbars.
+ * Bootstrap or legacy paths may omit `itemKind` while still carrying embedded fields.
+ *
+ * @package
+ */
+
+/**
+ * @param {unknown} raw
+ * @return {boolean}
+ */
+function isPureAttachmentRowId(raw) {
+  if (raw === undefined || raw === null) {
+    return false;
+  }
+  var s = String(raw).trim();
+  if (s === '') {
+    return false;
+  }
+  return /^\d+$/.test(s);
+}
+
+/**
+ * v2 embedded tiles use UUID/string ids — not attachment numeric ids. Never use `id` alone
+ * when it looks like a media id: that falsely matched images once `hasOwnProperty('shortcodeHtml')`
+ * or block keys existed on the object (empty strings), breaking delete (save-merged vs by-index).
+ *
+ * @param {Object} row
+ * @return {boolean}
+ */
+function hasEmbeddedOnlyIdShape(row) {
+  var e = row.embeddedId;
+  if (e !== undefined && e !== null && String(e).trim() !== '') {
+    return !isPureAttachmentRowId(e);
+  }
+  var id = row.id;
+  if (id !== undefined && id !== null && String(id).trim() !== '' && typeof id === 'string') {
+    return !isPureAttachmentRowId(id);
+  }
+  return false;
+}
+
+/**
+ * @param {Object} row
+ * @return {boolean}
+ */
+function rowHasMeaningfulBlockFields(row) {
+  var html = row.blockBodyHtml;
+  if (typeof html === 'string' && html.trim() !== '') {
+    return true;
+  }
+  var bg = row.blockBackgroundColor;
+  if (bg != null && String(bg).trim() !== '') {
+    return true;
+  }
+  var fg = row.blockTextColor;
+  if (fg != null && String(fg).trim() !== '') {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * @param {Object} row
+ * @return {boolean}
+ */
+function rowHasMeaningfulShortcodeFields(row) {
+  var raw = row.shortcodeRaw;
+  if (typeof raw === 'string' && raw.trim() !== '') {
+    return true;
+  }
+  var html = row.shortcodeHtml;
+  if (typeof html === 'string' && html.trim() !== '') {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * @param {unknown} row
+ * @return {boolean}
+ */
+function isEmbeddedGalleryItemRow(row) {
+  if (!row || (0,_babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__["default"])(row) !== 'object') {
+    return false;
+  }
+  if (row.itemKind === 'content_block' || row.itemKind === 'shortcode') {
+    return true;
+  }
+  if (!hasEmbeddedOnlyIdShape(row)) {
+    return false;
+  }
+  if (rowHasMeaningfulBlockFields(row)) {
+    return true;
+  }
+  if (rowHasMeaningfulShortcodeFields(row)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * @param {unknown} row
+ * @return {boolean}
+ */
+function isContentBlockGalleryItemRow(row) {
+  if (!row || (0,_babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__["default"])(row) !== 'object') {
+    return false;
+  }
+  if (row.itemKind === 'content_block') {
+    return true;
+  }
+  if (row.itemKind === 'shortcode') {
+    return false;
+  }
+  if (!hasEmbeddedOnlyIdShape(row)) {
+    return false;
+  }
+  if (rowHasMeaningfulShortcodeFields(row)) {
+    return false;
+  }
+  return rowHasMeaningfulBlockFields(row);
 }
 
 /***/ }),
@@ -7000,6 +7671,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   prepareItemData: () => (/* binding */ prepareItemData)
 /* harmony export */ });
 /* harmony import */ var _babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "./node_modules/@babel/runtime/helpers/esm/defineProperty.js");
+/* harmony import */ var _embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./embeddedGalleryItemKinds */ "./apps/gallery-shared/utils/embeddedGalleryItemKinds.js");
 
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0,_babel_runtime_helpers_defineProperty__WEBPACK_IMPORTED_MODULE_0__["default"])(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -7008,6 +7680,7 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
  *
  * @package
  */
+
 
 var SOCIAL_TYPES = [{
   key: 'enableTwitter',
@@ -7086,12 +7759,15 @@ function prepareSocials(itemData, config) {
  * @return {Object} Prepared item
  */
 function prepareItemData(itemData, config) {
+  var isEmbedded = (0,_embeddedGalleryItemKinds__WEBPACK_IMPORTED_MODULE_1__.isEmbeddedGalleryItemRow)(itemData);
   // Pro / external video rows may use id 0 (no attachment); 0 is valid.
-  if (!itemData || itemData.id === undefined || itemData.id === null || itemData.id === '') {
+  // Embedded v2 tiles use string UUID `id` / `embeddedId`.
+  if (!itemData || (itemData.id === undefined || itemData.id === null || itemData.id === '') && !isEmbedded) {
     return null;
   }
+  var rowId = isEmbedded ? itemData.embeddedId || itemData.id : itemData.id;
   var item = {
-    id: itemData.id,
+    id: rowId,
     title: itemData.title || '',
     description: itemData.description || itemData.caption || '',
     alt: itemData.alt || itemData.title || '',
@@ -7104,10 +7780,10 @@ function prepareItemData(itemData, config) {
     itemAttributes: itemData.itemAttributes || {},
     linkClasses: itemData.linkClasses || ['tile-inner', 'modula-item-link'],
     linkAttributes: _objectSpread({
-      'data-image-id': itemData.id,
+      'data-image-id': isEmbedded ? '' : itemData.id,
       role: 'button'
     }, itemData.linkAttributes || itemData.link_attributes || {}),
-    imgClasses: itemData.imgClasses || ['pic', "wp-image-".concat(itemData.id)],
+    imgClasses: itemData.imgClasses || (isEmbedded ? ['pic', 'modula-embedded-pic'] : ['pic', "wp-image-".concat(itemData.id)]),
     imgAttributes: function () {
       var base = _objectSpread({
         'data-valign': itemData.valign || 'middle',
@@ -7191,6 +7867,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _parallaxMasonryPresets__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./parallaxMasonryPresets */ "./apps/gallery-shared/utils/parallaxMasonryPresets.js");
 /* harmony import */ var _sliderSettingsToCarousel__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./sliderSettingsToCarousel */ "./apps/gallery-shared/utils/sliderSettingsToCarousel.js");
 /* harmony import */ var _storySettingsToCarousel__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./storySettingsToCarousel */ "./apps/gallery-shared/utils/storySettingsToCarousel.js");
+/* harmony import */ var _uniformGridTileAspect__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./uniformGridTileAspect */ "./apps/gallery-shared/utils/uniformGridTileAspect.js");
 
 /**
  * Modula Gallery - Map grouped settings (v2 JSON) to flat config for the UI.
@@ -7198,6 +7875,7 @@ __webpack_require__.r(__webpack_exports__);
  *
  * @package
  */
+
 
 
 
@@ -7252,6 +7930,7 @@ function settingsToConfig(settings) {
   var parallaxMasonry = settings.parallaxMasonry || {};
   var motionPresetRaw = typeof parallaxMasonry.motionPreset === 'string' ? parallaxMasonry.motionPreset.trim().toLowerCase() : '';
   var parallaxMotionPreset = _parallaxMasonryPresets__WEBPACK_IMPORTED_MODULE_1__.PARALLAX_MOTION_PRESET_IDS.includes(motionPresetRaw) ? motionPresetRaw : _parallaxMasonryPresets__WEBPACK_IMPORTED_MODULE_1__.PARALLAX_MOTION_PRESET_DEFAULT;
+  var uniformTile = (0,_uniformGridTileAspect__WEBPACK_IMPORTED_MODULE_4__.resolveUniformGridTileAspect)(layout.uniformGridTileAspect, layout.uniformGridTileAspectCustom);
   var DEFAULT_PARALLAX_OVERLAY_BG = 'linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.15) 72%, rgba(0,0,0,0) 100%)';
   var type = general.type || 'creative-gallery';
   var gridType = layout.gridType || 'automatic';
@@ -7353,7 +8032,14 @@ function settingsToConfig(settings) {
     inView: inView,
     email_subject: social.emailSubject || '',
     email_message: social.emailMessage || '',
-    rowHeight: layout.gridRowHeight !== null ? parseInt(layout.gridRowHeight, 10) : null,
+    rowHeight: function () {
+      var raw = layout.gridRowHeight;
+      if (raw === undefined || raw === null || raw === '') {
+        return null;
+      }
+      var n = parseInt(raw, 10);
+      return Number.isFinite(n) ? n : null;
+    }(),
     lastRow: layout.gridJustifyLastRow || 'justify',
     /** Parallax masonry: show dimming/gradient overlay */
     parallaxOverlayEnabled: isParallaxOverlayOn(parallaxMasonry.enableOverlay),
@@ -7372,7 +8058,9 @@ function settingsToConfig(settings) {
     /** Fancyapps Thumbs plugin: slider + syncing + single slide (see sliderSettingsToCarousel) */
     sliderThumbsEnabled: type === 'slider' && sliderCarousel ? !!sliderCarousel.useThumbsPlugin : false,
     sliderImageInfo: sliderImageInfo,
-    sliderImageInfoPosition: sliderImageInfoPosition
+    sliderImageInfoPosition: sliderImageInfoPosition,
+    /** Uniform grid: CSS aspect-ratio value for `.modula-uniform-grid__cell` (e.g. `1 / 1`). */
+    uniformGridAspectCss: uniformTile.css
   };
 }
 
@@ -7911,6 +8599,83 @@ function buildStoryVideoEmbedUrl(videoSrc, kind) {
     }
   }
   return abs;
+}
+
+/***/ }),
+
+/***/ "./apps/gallery-shared/utils/uniformGridTileAspect.js":
+/*!************************************************************!*\
+  !*** ./apps/gallery-shared/utils/uniformGridTileAspect.js ***!
+  \************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   resolveUniformGridTileAspect: () => (/* binding */ resolveUniformGridTileAspect)
+/* harmony export */ });
+/* harmony import */ var _babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "./node_modules/@babel/runtime/helpers/esm/typeof.js");
+
+/**
+ * Uniform grid tile shape presets (must match `layout.uniformGridTileAspect` in settings-v2-document.php).
+ *
+ * @package
+ */
+
+/** @type {Record<string, { css: string, ratio: number, label: string }>} */
+var PRESETS = {
+  square: {
+    css: '1 / 1',
+    ratio: 1,
+    label: '1:1'
+  },
+  portrait: {
+    css: '3 / 4',
+    ratio: 3 / 4,
+    label: '3:4'
+  },
+  landscape: {
+    css: '4 / 3',
+    ratio: 4 / 3,
+    label: '4:3'
+  }
+};
+
+/** Matches `layout.uniformGridTileAspectCustom` schema: 1–20 per part (e.g. 16:9). */
+var RATIO_PART_MIN = 1;
+var RATIO_PART_MAX = 20;
+
+/**
+ * @param {unknown} n
+ * @param {number} fallback
+ * @return {number}
+ */
+function sanitizeRatioPart(n, fallback) {
+  var v = Math.round(Number(n));
+  if (!Number.isFinite(v) || v < RATIO_PART_MIN) {
+    return Math.min(RATIO_PART_MAX, Math.max(RATIO_PART_MIN, fallback));
+  }
+  return Math.min(RATIO_PART_MAX, Math.max(RATIO_PART_MIN, v));
+}
+
+/**
+ * @param {string|undefined|null} rawAspect   - v2 `layout.uniformGridTileAspect`
+ * @param {unknown}                 customDim - v2 `layout.uniformGridTileAspectCustom` { width, height }
+ * @return {{ css: string, ratio: number, label: string }}
+ */
+function resolveUniformGridTileAspect(rawAspect, customDim) {
+  var mode = String(rawAspect || '').trim().toLowerCase();
+  if (mode === 'custom') {
+    var obj = customDim && (0,_babel_runtime_helpers_typeof__WEBPACK_IMPORTED_MODULE_0__["default"])(customDim) === 'object' && !Array.isArray(customDim) ? customDim : {};
+    var w = sanitizeRatioPart(obj.width, 16);
+    var h = sanitizeRatioPart(obj.height, 9);
+    return {
+      css: "".concat(w, " / ").concat(h),
+      ratio: w / h,
+      label: "".concat(w, ":").concat(h)
+    };
+  }
+  return PRESETS[mode] || PRESETS.square;
 }
 
 /***/ }),

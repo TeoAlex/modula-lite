@@ -17,6 +17,7 @@ import {
 	people,
 	shadow,
 	shield,
+	info,
 	share,
 	video,
 } from '@wordpress/icons';
@@ -34,6 +35,7 @@ export const TAKEOVER_CATEGORY_ICONS = {
 	filters: filter,
 	pagination: page,
 	privacy: details,
+	imageLicensing: info,
 	imageGuardian: shield,
 	download,
 	proofing: people,

@@ -96,19 +96,122 @@ export function storeIndexToCoreIndex(items, storeIndex) {
 }
 
 /**
+ * Normalize id strings for Redux ↔ tile lookup (embedded UUIDs are case-insensitive).
+ *
+ * @param {unknown} raw
+ * @return {string}
+ */
+export function normalizeGalleryItemLookupString(raw) {
+	if (raw === undefined || raw === null) {
+		return '';
+	}
+	const s = String(raw).trim();
+	if (
+		/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+			s
+		)
+	) {
+		return s.toLowerCase();
+	}
+	return s;
+}
+
+/**
+ * Id used to match a rendered tile to `items.items` (embedded rows: prefer embeddedId).
+ *
+ * @param {Object|null|undefined} itemData Row passed to GalleryItem / toolbar.
+ * @return {string|number|undefined}
+ */
+export function previewItemRowLookupKey(itemData) {
+	if (!itemData || typeof itemData !== 'object') {
+		return undefined;
+	}
+	if (
+		itemData.itemKind === 'content_block' ||
+		itemData.itemKind === 'shortcode'
+	) {
+		const k = itemData.embeddedId ?? itemData.id;
+		if (k !== undefined && k !== null && String(k).trim() !== '') {
+			const n = normalizeGalleryItemLookupString(k);
+			return n === '' ? String(k).trim() : n;
+		}
+	}
+	// Embedded rows should always carry itemKind, but partial hydration / filters can omit it;
+	// embeddedId still uniquely identifies v2-only rows in the store.
+	if (
+		itemData.embeddedId !== undefined &&
+		itemData.embeddedId !== null &&
+		String(itemData.embeddedId).trim() !== ''
+	) {
+		const n = normalizeGalleryItemLookupString(itemData.embeddedId);
+		return n === '' ? String(itemData.embeddedId).trim() : n;
+	}
+	const id = itemData.id;
+	return id !== undefined && id !== null && String(id).trim() !== ''
+		? id
+		: undefined;
+}
+
+/**
  * Find first store index for a gallery item id (skips page breaks).
+ * Matches `id` or `embeddedId` so v2 embedded rows stay addressable after REST/bootstrap hydration.
  *
  * @param {Array<Object>} items  List from Redux `items.items`.
- * @param {string|number} itemId Attachment or item id.
+ * @param {string|number|undefined|null} itemId Attachment id, embedded UUID, or undefined.
  * @return {number} Store index, or -1.
  */
 export function findStoreIndexForItemId(items, itemId) {
 	if (!Array.isArray(items)) {
 		return -1;
 	}
-	return items.findIndex(
-		(it) => !it?.editorPageBreak && String(it?.id) === String(itemId)
-	);
+	if (itemId === undefined || itemId === null || String(itemId).trim() === '') {
+		return -1;
+	}
+	const sid = normalizeGalleryItemLookupString(itemId);
+	return items.findIndex((it) => {
+		if (!it || it.editorPageBreak) {
+			return false;
+		}
+		if (normalizeGalleryItemLookupString(it.id) === sid) {
+			return true;
+		}
+		if (
+			it.embeddedId != null &&
+			normalizeGalleryItemLookupString(it.embeddedId) === sid
+		) {
+			return true;
+		}
+		return false;
+	});
+}
+
+/**
+ * Stable React list key for gallery rows (numeric attachment id or embedded UUID).
+ *
+ * @param {Object} item  Raw row from bootstrap / Redux.
+ * @param {number} index Fallback index.
+ * @return {string}
+ */
+export function galleryItemRowKey(item, index = 0) {
+	if (item?.editorPageBreak) {
+		return String(item.id ?? `pagebreak-${index}`);
+	}
+	if (
+		item?.itemKind === 'content_block' ||
+		item?.itemKind === 'shortcode'
+	) {
+		const e = item.embeddedId ?? item.id;
+		if (e !== undefined && e !== null && String(e).trim() !== '') {
+			const n = normalizeGalleryItemLookupString(e);
+			return n === '' ? String(e).trim() : n;
+		}
+	}
+	const id = item?.id;
+	if (id !== undefined && id !== null && String(id).trim() !== '') {
+		const n = normalizeGalleryItemLookupString(id);
+		return n === '' ? String(id).trim() : n;
+	}
+	return `modula-row-${index}`;
 }
 
 /**

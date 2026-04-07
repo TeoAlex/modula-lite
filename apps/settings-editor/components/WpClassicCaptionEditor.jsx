@@ -20,7 +20,7 @@ const TINYMCE_OPTIONS = {
  * TinyMCE API differs by bundled version: WP may ship editors with `mode.set` (v5+) or only `setMode` (v4).
  *
  * @param {{ removed?: boolean, mode?: { set?: (m: string) => void }, setMode?: (m: string) => void } | null | undefined} editor
- * @param {boolean} readOnly
+ * @param {boolean}                                                                                                       readOnly
  */
 function setTinyMceReadOnly(editor, readOnly) {
 	if (!editor || editor.removed) {
@@ -41,12 +41,12 @@ function setTinyMceReadOnly(editor, readOnly) {
 }
 
 /**
- * @param {Object}  props
- * @param {string}  props.editorInstanceKey Stable key per image row (e.g. `${storeIndex}-${attachmentId}`).
- * @param {string}  props.value             HTML caption.
+ * @param {Object}              props
+ * @param {string}              props.editorInstanceKey Stable key per image row (e.g. `${storeIndex}-${attachmentId}`).
+ * @param {string}              props.value             HTML caption.
  * @param {(v: string) => void} props.onChange
- * @param {boolean} props.disabled
- * @param {string}  props.accessibleLabel  Same as visible field label (textarea aria-label).
+ * @param {boolean}             props.disabled
+ * @param {string}              props.accessibleLabel   Same as visible field label (textarea aria-label).
  */
 export default function WpClassicCaptionEditor({
 	editorInstanceKey,

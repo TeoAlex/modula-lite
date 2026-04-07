@@ -25,7 +25,63 @@ class Gallery_Takeover_Admin {
 	 */
 	public static function init() {
 		add_filter( 'admin_body_class', array( __CLASS__, 'filter_body_class' ) );
+		add_action( 'add_meta_boxes', array( __CLASS__, 'remove_legacy_gallery_metabox' ), 99 );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'dequeue_legacy_gallery_scripts' ), 100 );
 		add_action( 'admin_footer', array( __CLASS__, 'render_root' ), 5 );
+	}
+
+	/**
+	 * Remove the classic Gallery metabox (Backbone grid, Plupload, Add New list). Takeover is React-only.
+	 *
+	 * @return void
+	 */
+	public static function remove_legacy_gallery_metabox() {
+		if ( ! self::should_use_takeover() ) {
+			return;
+		}
+		remove_meta_box( 'modula-preview-gallery', 'modula-gallery', 'normal' );
+		// Shortcode UI is rendered in the React sidebar (under Customizations).
+		remove_meta_box( 'modula-shortcode', 'modula-gallery', 'side' );
+	}
+
+	/**
+	 * Do not load scripts that initialize against removed gallery DOM (#modula-uploader-*, grid preview).
+	 *
+	 * @param string $hook_suffix Current admin screen hook.
+	 * @return void
+	 */
+	public static function dequeue_legacy_gallery_scripts( $hook_suffix ) {
+		if ( ! self::should_use_takeover() ) {
+			return;
+		}
+		if ( 'post.php' !== $hook_suffix && 'post-new.php' !== $hook_suffix ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'modula-gallery' !== $screen->post_type ) {
+			return;
+		}
+		$handles = apply_filters(
+			'modula_takeover_dequeue_legacy_gallery_scripts',
+			array(
+				'modula',
+				'modula-items',
+				'modula-save',
+				'modula-modal',
+				'modula-upload',
+				'modula-gallery',
+				'modula-conditions',
+				'modula-gallery-upload',
+				'modula-progress',
+				'modula-pro-upload',
+				'modula-pro-items',
+				'wp-modula-pro',
+				'modula-watermark-script',
+			)
+		);
+		foreach ( $handles as $handle ) {
+			wp_dequeue_script( $handle );
+		}
 	}
 
 	/**

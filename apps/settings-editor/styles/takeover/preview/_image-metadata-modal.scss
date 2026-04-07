@@ -1,0 +1,384 @@
+@use "../../variables" as *;
+
+/* Image metadata modal (settings-editor preview) */
+.modula-image-metadata-modal-shell {
+	position: fixed;
+	inset: 0;
+	z-index: 1000000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: $mod-space-24;
+	box-sizing: border-box;
+	pointer-events: none;
+
+	&__backdrop {
+		position: absolute;
+		inset: 0;
+		background: $mod-takeover-modal-backdrop;
+		pointer-events: auto;
+	}
+
+	&__panel {
+		position: relative;
+		z-index: 1;
+		width: min(1120px, calc(100vw - #{$mod-space-32}));
+		max-height: min(92vh, 900px);
+		overflow: auto;
+		background: $mod-takeover-surface-raised;
+		border-radius: $mod-takeover-modal-radius;
+		box-shadow: $mod-takeover-modal-panel-shadow;
+		pointer-events: auto;
+	}
+}
+
+.modula-image-metadata-modal__header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: $mod-space-12;
+	padding: $mod-space-16 $mod-space-18 $mod-space-12;
+	border-bottom: 1px solid $mod-takeover-border-light-muted;
+}
+
+.modula-image-metadata-modal__title {
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 650;
+	color: $mod-takeover-text-strong;
+}
+
+.modula-image-metadata-modal__header-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: $mod-space-8;
+}
+
+/*
+ * Gallery type confirm — panel padding clears content from card edges; rules sit after
+ * `.modula-image-metadata-modal__header` so they are not overridden by global modal padding.
+ */
+.modula-settings-editor-confirm-modal.modula-image-metadata-modal-shell {
+	.modula-image-metadata-modal-shell__panel.modula-settings-editor-confirm-modal__panel {
+		width: min(440px, calc(100vw - #{$mod-space-32}));
+		max-height: none;
+		overflow: visible;
+		box-sizing: border-box;
+		padding: $mod-space-24;
+	}
+
+	.modula-image-metadata-modal__header {
+		padding: 0 0 $mod-space-16;
+		gap: $mod-space-16;
+		border-bottom: 1px solid #e0e0e0;
+	}
+
+	.modula-settings-editor-confirm-modal__body {
+		padding: $mod-space-20 0 $mod-space-4;
+	}
+
+	.modula-settings-editor-confirm-modal__message {
+		margin: 0;
+		font-size: 0.9rem;
+		line-height: 1.5;
+		color: #50575e;
+	}
+
+	.modula-settings-editor-confirm-modal__footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		align-items: center;
+		gap: $mod-space-12;
+		padding: $mod-space-20 0 0;
+		margin-top: $mod-space-4;
+		border-top: 1px solid #e0e0e0;
+	}
+}
+
+.modula-image-metadata-modal__grid {
+	display: grid;
+	grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+	gap: $mod-space-24;
+	padding: $mod-space-18 $mod-space-20;
+	box-sizing: border-box;
+	align-items: start;
+}
+
+@media (max-width: 782px) {
+	.modula-image-metadata-modal__grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.modula-image-metadata-modal__media {
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+	min-width: 0;
+}
+
+.modula-image-metadata-modal__preview-frame {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: min(320px, 42vh);
+	max-height: min(540px, 58vh);
+	padding: $mod-space-14;
+	box-sizing: border-box;
+	background: linear-gradient(165deg,
+			#e8e9eb 0%,
+			#f6f7f7 42%,
+			#fff 100%);
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.modula-image-metadata-modal__thumb {
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	display: block;
+	border-radius: 4px;
+	border: 0;
+	background: transparent;
+	object-fit: contain;
+	max-height: min(500px, 54vh);
+}
+
+.modula-image-metadata-modal__toolbar {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: $mod-space-8;
+	margin-bottom: $mod-space-4;
+}
+
+.modula-image-metadata-modal__ai.components-button {
+	flex-shrink: 0;
+}
+
+.modula-image-metadata-modal__tab-panel {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+
+	.components-tab-panel__tabs {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0;
+		margin: 0 0 $mod-space-14;
+		padding: 0;
+		border: 0;
+		border-bottom: 1px solid #c3c4c7;
+		background: transparent;
+		box-shadow: none;
+	}
+
+	.components-tab-panel__tabs-item {
+		margin: 0 $mod-space-4 (
+			-$mod-space-px) 0;
+		height: auto !important;
+		padding: $mod-space-9 $mod-space-14 $mod-space-10;
+		font-size: 13px;
+		line-height: 1.35;
+		color: #50575e;
+		background: transparent;
+		border: 1px solid transparent;
+		border-radius: 4px 4px 0 0;
+		box-shadow: none;
+
+		&:hover {
+			color: #1d2327;
+			background: rgba(0, 0, 0, 0.04
+			);
+	}
+
+	&.is-active {
+		color: #1d2327;
+		font-weight: 600;
+		background: #fff;
+		border-color: #c3c4c7;
+		border-bottom-color: #fff;
+	}
+}
+
+.components-tab-panel__tab-content {
+	flex: 1;
+	min-width: 0;
+	min-height: 180px;
+	padding: 0;
+	margin: 0;
+	outline: none;
+	box-shadow: none;
+}
+}
+
+.modula-image-metadata-modal__tab-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	min-width: 0;
+}
+
+.modula-image-metadata-modal__schema {
+	.modula-settings-editor__field-row {
+		margin-bottom: 0;
+	}
+
+	.modula-image-metadata-modal__field-row .components-base-control__help {
+		margin-bottom: 0;
+	}
+
+	.modula-image-metadata-modal__field-row--wp-caption {
+		.modula-settings-editor__field-control-col {
+			min-width: 0;
+		}
+
+		/* Native textarea before TinyMCE replaces it; WP editor chrome inherits admin styles */
+		.modula-image-metadata-modal__wp-caption-editor {
+			min-height: 120px;
+			box-sizing: border-box;
+		}
+	}
+}
+
+.modula-image-metadata-modal__fields {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	min-width: 0;
+	flex: 1;
+}
+
+.modula-image-metadata-modal__locked {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #646970;
+}
+
+.modula-image-metadata-modal__footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: $mod-space-10;
+	margin-top: auto;
+	padding-top: $mod-space-20;
+	border-top: 1px solid #e8e8e8;
+}
+
+.modula-image-metadata-modal__link-url-wrap {
+	position: relative;
+	min-width: 0;
+}
+
+.modula-image-metadata-modal__link-suggest {
+	position: absolute;
+	z-index: 20;
+	left: 0;
+	right: 0;
+	top: 100%;
+	margin-top: $mod-space-2;
+	max-height: 220px;
+	overflow: auto;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 2px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.modula-image-metadata-modal__link-suggest-hint {
+	margin: $mod-space-8 $mod-space-12;
+	font-size: 12px;
+	color: #646970;
+}
+
+.modula-image-metadata-modal__link-suggest-list {
+	list-style: none;
+	margin: 0;
+	padding: $mod-space-4 0;
+}
+
+.modula-image-metadata-modal__link-suggest-item {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: $mod-space-2;
+	width: 100%;
+	margin: 0;
+	padding: $mod-space-8 $mod-space-12;
+	text-align: left;
+	font: inherit;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	color: #1d2327;
+
+	&:hover,
+	&:focus-visible {
+		background: #f0f0f1;
+		outline: none;
+	}
+}
+
+.modula-image-metadata-modal__link-suggest-title {
+	font-weight: 500;
+	font-size: 13px;
+}
+
+.modula-image-metadata-modal__link-suggest-sub {
+	font-size: 11px;
+	color: #646970;
+	word-break: break-all;
+}
+
+.modula-image-metadata-modal__link-newtab {
+	margin-top: $mod-space-10;
+}
+
+.modula-image-metadata-modal__filters-suggest {
+	margin-top: $mod-space-6;
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-4;
+}
+
+.modula-image-metadata-modal__filters-suggest-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.modula-image-metadata-modal__filters-suggest-item {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: $mod-space-6 $mod-space-10;
+	text-align: left;
+	font: inherit;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 2px;
+	cursor: pointer;
+	color: #1d2327;
+
+	&:hover,
+	&:focus-visible {
+		background: #f0f0f1;
+		outline: none;
+	}
+}
+
+.modula-image-metadata-modal__field-icon {
+	margin-right: $mod-space-6;
+	vertical-align: text-bottom;
+	color: #646970;
+}

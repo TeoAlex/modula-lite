@@ -15,7 +15,7 @@
 	padding: $mod-space-24;
 	min-height: 0;
 	font-size: 14px;
-	color: #646970;
+	color: $mod-takeover-status-muted;
 }
 
 .modula-gallery-takeover__shell {
@@ -24,7 +24,7 @@
 	flex-direction: column;
 	height: 100%;
 	min-height: 0;
-	color: #1d2327;
+	color: $mod-takeover-shell-ink;
 
 	/* Accent: inherited from `.modula-settings-editor__app` → WP admin color scheme */
 }
@@ -51,14 +51,14 @@
 		left: $mod-space-12;
 		top: $mod-space-12;
 		padding: $mod-space-10 $mod-space-16;
-		background: #1d2327;
-		color: #fff;
+		background: $mod-takeover-skip-bg;
+		color: $mod-takeover-skip-ink;
 		font-weight: 600;
 		text-decoration: none;
 		border-radius: $mod-space-2;
 		box-shadow:
 			0 0 0 $mod-space-focus-ring var(--modula-takeover-accent, #{$modula-takeover-accent}),
-			0 2px 8px rgba(0, 0, 0, 0.35);
+			$mod-takeover-skip-shadow;
 		white-space: normal;
 	}
 }

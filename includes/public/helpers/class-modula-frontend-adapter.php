@@ -358,6 +358,273 @@ class Modula_Frontend_Adapter {
 	}
 
 	/**
+	 * Readable foreground hex (#111111 or #ffffff) for a solid background color.
+	 *
+	 * @param string $hex `sanitize_hex_color`-compatible value.
+	 * @return string
+	 */
+	public static function contrasting_hex_for_background( $hex ) {
+		$hex = sanitize_hex_color( (string) $hex );
+		if ( ! $hex ) {
+			return '#ffffff';
+		}
+		$hex = strtoupper( ltrim( $hex, '#' ) );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
+			return '#ffffff';
+		}
+		$r = hexdec( substr( $hex, 0, 2 ) );
+		$g = hexdec( substr( $hex, 2, 2 ) );
+		$b = hexdec( substr( $hex, 4, 2 ) );
+		$to_lin = static function ( $c ) {
+			$c = (float) $c / 255.0;
+			return ( $c <= 0.03928 ) ? ( $c / 12.92 ) : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+		};
+		$l = 0.2126 * $to_lin( $r ) + 0.7152 * $to_lin( $g ) + 0.0722 * $to_lin( $b );
+		return ( $l > 0.45 ) ? '#111111' : '#ffffff';
+	}
+
+	/**
+	 * CSS padding for a v2 content_block inset preset (aligned with gallery-shared `contentBlockLayout.js`).
+	 *
+	 * @param string $preset `tight|default|medium|generous`.
+	 * @return string
+	 */
+	public static function content_block_padding_css( $preset ) {
+		$preset = sanitize_key( (string) $preset );
+		$map    = array(
+			'tight'    => '8px',
+			'default'  => 'clamp(12px,2.8vw,20px)',
+			'medium'   => 'clamp(14px,3.2vw,24px)',
+			'generous' => 'clamp(18px,4vw,32px)',
+		);
+		return isset( $map[ $preset ] ) ? $map[ $preset ] : $map['default'];
+	}
+
+	/**
+	 * Google Fonts available for v2 content blocks (aligned with `contentBlockLayout.js` `BLOCK_FONT_FAMILY_CSS`).
+	 * Keys are stored as `blockFontPreset` on embedded rows. Loads via fonts.googleapis.com when needed.
+	 * Adding a family: update this registry, JS map, and run `npm run build:frontend-gallery` + `build:settings-editor`.
+	 *
+	 * @return array<string, array{family:string,wght:string,css:string}>
+	 */
+	public static function content_block_google_font_registry(): array {
+		return array(
+			'gf-inter'           => array(
+				'family' => 'Inter',
+				'wght'   => '400;500;600;700;800',
+				'css'    => '"Inter",system-ui,-apple-system,"Segoe UI",sans-serif',
+			),
+			'gf-roboto'          => array(
+				'family' => 'Roboto',
+				'wght'   => '400;500;700;900',
+				'css'    => '"Roboto",system-ui,-apple-system,sans-serif',
+			),
+			'gf-open-sans'       => array(
+				'family' => 'Open Sans',
+				'wght'   => '400;600;700;800',
+				'css'    => '"Open Sans",system-ui,-apple-system,sans-serif',
+			),
+			'gf-montserrat'      => array(
+				'family' => 'Montserrat',
+				'wght'   => '400;600;700;800',
+				'css'    => '"Montserrat",system-ui,-apple-system,sans-serif',
+			),
+			'gf-raleway'         => array(
+				'family' => 'Raleway',
+				'wght'   => '500;600;700;800',
+				'css'    => '"Raleway",system-ui,-apple-system,sans-serif',
+			),
+			'gf-dm-sans'         => array(
+				'family' => 'DM Sans',
+				'wght'   => '400;500;700',
+				'css'    => '"DM Sans",system-ui,-apple-system,sans-serif',
+			),
+			'gf-oswald'          => array(
+				'family' => 'Oswald',
+				'wght'   => '400;600;700',
+				'css'    => '"Oswald",system-ui,-apple-system,sans-serif',
+			),
+			'gf-playfair-display' => array(
+				'family' => 'Playfair Display',
+				'wght'   => '400;600;700',
+				'css'    => '"Playfair Display",Georgia,ui-serif,serif',
+			),
+			'gf-merriweather'    => array(
+				'family' => 'Merriweather',
+				'wght'   => '400;700;900',
+				'css'    => '"Merriweather",Georgia,ui-serif,serif',
+			),
+		);
+	}
+
+	/**
+	 * Allowed `blockFontPreset` values: system stacks plus keys from `content_block_google_font_registry()`.
+	 *
+	 * When adding a Google preset, update only the registry and `contentBlockLayout.js` (`BLOCK_FONT_FAMILY_CSS`).
+	 *
+	 * @return string[]
+	 */
+	public static function content_block_font_preset_keys(): array {
+		return array_merge(
+			array( 'default', 'serif', 'mono', 'display' ),
+			array_keys( self::content_block_google_font_registry() )
+		);
+	}
+
+	/**
+	 * CSS font-family for a v2 content_block preset (system stacks + Google preset keys).
+	 *
+	 * @param string $preset `default|serif|mono|display|gf-*`.
+	 * @return string
+	 */
+	public static function content_block_font_family_css( $preset ) {
+		$preset = sanitize_key( (string) $preset );
+		$gf     = self::content_block_google_font_registry();
+		if ( isset( $gf[ $preset ] ) ) {
+			return $gf[ $preset ]['css'];
+		}
+		$map = array(
+			'default' => 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
+			'serif'   => 'ui-serif,Georgia,Cambria,"Times New Roman",Times,serif',
+			'mono'    => 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace',
+			'display' => '"Arial Black","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif',
+		);
+		return isset( $map[ $preset ] ) ? $map[ $preset ] : $map['default'];
+	}
+
+	/**
+	 * Single Google Fonts CSS2 URL for the given content_block font presets (only `gf-*` are used).
+	 *
+	 * @param string[] $presets Sanitized preset keys from gallery rows.
+	 * @return string URL or empty if none / filtered off.
+	 */
+	public static function content_block_google_fonts_stylesheet_url_for_presets( array $presets ) {
+		if ( true !== apply_filters( 'modula_content_block_google_fonts_enabled', true ) ) {
+			return '';
+		}
+		$gf      = self::content_block_google_font_registry();
+		$wanted  = array();
+		$presets = array_unique( array_map( 'sanitize_key', $presets ) );
+		foreach ( $presets as $p ) {
+			if ( isset( $gf[ $p ] ) ) {
+				$wanted[ $p ] = $gf[ $p ];
+			}
+		}
+		if ( empty( $wanted ) ) {
+			return '';
+		}
+		$query_parts = array();
+		foreach ( $wanted as $def ) {
+			$api_name = str_replace( ' ', '+', $def['family'] );
+			$wght     = preg_replace( '/[^0-9;]/', '', (string) $def['wght'] );
+			if ( '' === $wght ) {
+				$wght = '400;700';
+			}
+			$query_parts[] = 'family=' . $api_name . ':wght@' . $wght;
+		}
+		$url = 'https://fonts.googleapis.com/css2?' . implode( '&', $query_parts ) . '&display=swap';
+		return apply_filters( 'modula_content_block_google_fonts_url', $url, $wanted );
+	}
+
+	/**
+	 * Bootstrap / React JSON for v2-only embedded rows (content block, shortcode).
+	 *
+	 * @param array<string, mixed> $row  Normalized row from modula_images_v2.
+	 * @param array<string, mixed> $flat Flat gallery settings.
+	 * @return array<string, mixed>|null
+	 */
+	public static function convert_embedded_gallery_item_for_json( array $row, array $flat ) {
+		if ( ! \Modula\V2\Images\Adapter::is_embedded_gallery_item( $row ) ) {
+			return null;
+		}
+		$kind = \Modula\V2\Images\Adapter::get_item_kind( $row );
+		$eid  = isset( $row['embeddedId'] ) ? (string) $row['embeddedId'] : '';
+		if ( '' === $eid ) {
+			return null;
+		}
+		$w = isset( $row['width'] ) ? absint( $row['width'] ) : 2;
+		$h = isset( $row['height'] ) ? absint( $row['height'] ) : 2;
+		if ( $w < 1 ) {
+			$w = 2;
+		}
+		if ( $h < 1 ) {
+			$h = 2;
+		}
+		$item_classes = array(
+			'modula-item',
+			'modula-item--embedded',
+			'modula-item--embedded-' . sanitize_html_class( str_replace( '_', '-', $kind ) ),
+		);
+		$out = array(
+			'id'               => $eid,
+			'itemKind'         => $kind,
+			'embeddedId'       => $eid,
+			'title'            => isset( $row['title'] ) ? (string) $row['title'] : '',
+			'description'      => isset( $row['description'] ) ? (string) $row['description'] : '',
+			'src'              => '',
+			'thumbnail'        => '',
+			'url'              => '',
+			'srcset'           => '',
+			'sizes'            => '',
+			'alt'              => '',
+			'valign'           => 'middle',
+			'halign'           => 'center',
+			'hideTitle'        => false,
+			'hideDescription'  => false,
+			'hideSocials'      => true,
+			'lazyLoad'         => 0,
+			'itemClasses'      => $item_classes,
+			'itemAttributes'   => array(
+				'data-embedded-id' => $eid,
+				'data-item-kind'   => $kind,
+				'data-width'       => (string) $w,
+				'data-height'      => (string) $h,
+			),
+			'linkClasses'      => array(),
+			'linkAttributes'   => array( 'tabindex' => '-1', 'aria-hidden' => 'true' ),
+			'imgClasses'       => array(),
+			'imgAttributes'    => array(),
+			'togglelightbox'   => 1,
+			'hide_title'       => 0,
+			'width'            => $w,
+			'height'           => $h,
+		);
+		if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK === $kind ) {
+			$out['blockBackgroundColor'] = isset( $row['blockBackgroundColor'] ) ? (string) $row['blockBackgroundColor'] : '#ffd43b';
+			$out['blockTextColor']       = isset( $row['blockTextColor'] ) ? (string) $row['blockTextColor'] : '';
+			$out['blockBodyHtml']        = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
+			$pad_ok = array( 'tight', 'default', 'medium', 'generous' );
+			$pp     = isset( $row['blockPaddingPreset'] ) ? sanitize_key( (string) $row['blockPaddingPreset'] ) : 'default';
+			$out['blockPaddingPreset'] = in_array( $pp, $pad_ok, true ) ? $pp : 'default';
+			$font_ok = self::content_block_font_preset_keys();
+			$fp      = isset( $row['blockFontPreset'] ) ? sanitize_key( (string) $row['blockFontPreset'] ) : 'default';
+			$out['blockFontPreset'] = in_array( $fp, $font_ok, true ) ? $fp : 'default';
+		} elseif ( \Modula\V2\Images\Adapter::ITEM_KIND_SHORTCODE === $kind ) {
+			$out['shortcodeRaw']  = isset( $row['shortcodeRaw'] ) ? (string) $row['shortcodeRaw'] : '';
+			$out['shortcodeHtml'] = self::render_embedded_shortcode_safe_html( $out['shortcodeRaw'] );
+		}
+		return apply_filters( 'modula_frontend_adapter_embedded_item', $out, $row, $flat );
+	}
+
+	/**
+	 * Render shortcode string for front output (admin saves with edit_post capability).
+	 *
+	 * @param string $raw Stored shortcode text.
+	 * @return string
+	 */
+	private static function render_embedded_shortcode_safe_html( $raw ) {
+		$raw = trim( (string) $raw );
+		if ( '' === $raw ) {
+			return '';
+		}
+		$html = do_shortcode( $raw );
+		return apply_filters( 'modula_embedded_shortcode_html', $html, $raw );
+	}
+
+	/**
 	 * Optional data-focal-* for img_attributes (legacy adapter path).
 	 *
 	 * @param array $image Gallery row.

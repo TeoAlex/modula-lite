@@ -16,7 +16,10 @@ import {
 	generatePackeryTiles,
 	hashLayoutSeedString,
 } from '../utils/packeryLayout';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import {
+	galleryItemRowKey,
+	splitItemsOnEditorPageBreaks,
+} from '../utils/editorPreviewPageBreaks';
 
 export default function CreativeGalleryLayout() {
 	const items = useSelector((state) => state.items.items);
@@ -41,17 +44,7 @@ export default function CreativeGalleryLayout() {
 				return { chunk, tiles: [] };
 			}
 			const idKey = chunk
-				.map((it, idx) => {
-					const raw = it?.id;
-					if (
-						raw !== undefined &&
-						raw !== null &&
-						String(raw) !== ''
-					) {
-						return String(raw);
-					}
-					return `_${idx}`;
-				})
+				.map((it, idx) => galleryItemRowKey(it, idx))
 				.join(':');
 			const layoutSeed = hashLayoutSeedString(
 				`${galleryId}|${sectionIndex}|${idKey}|${randomFactor}|${gutter}|${Math.round(
@@ -97,7 +90,7 @@ export default function CreativeGalleryLayout() {
 							}
 							return (
 								<div
-									key={item.id}
+									key={`${si}-${galleryItemRowKey(item, i)}`}
 									className="modula-item modula-item-tiled"
 									style={{
 										position: 'absolute',

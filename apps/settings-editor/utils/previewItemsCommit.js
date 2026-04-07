@@ -88,7 +88,7 @@ export function replacePreviewItemAtStoreIndex(store, storeIndex, nextItem) {
  *
  * @param {unknown} rowId
  * @param {unknown} fallbackId
- * @returns {unknown}
+ * @return {unknown}
  */
 function mergeRowId(rowId, fallbackId) {
 	if (rowId === '' || rowId === null || rowId === undefined) {
@@ -104,7 +104,7 @@ function mergeRowId(rowId, fallbackId) {
  * @param {Object} row
  * @param {Object} prevItem
  * @param {string} key
- * @returns {*}
+ * @return {*}
  */
 function mergeRowFieldIfPresent(row, prevItem, key) {
 	return Object.prototype.hasOwnProperty.call(row, key)
@@ -127,7 +127,7 @@ const FOCAL_IMG_DATA_ATTR_KEYS = [
  * do not read stale values after the row fields were cleared (merge does not rebuild attrs).
  *
  * @param {Object} item Preview Redux row
- * @returns {Object}
+ * @return {Object}
  */
 export function stripFocalDataAttributesFromPreviewItem(item) {
 	if (!item || typeof item !== 'object') {
@@ -160,12 +160,8 @@ export function stripFocalDataAttributesFromPreviewItem(item) {
 	}
 	return {
 		...item,
-		...(item.imgAttributes !== undefined
-			? { imgAttributes }
-			: {}),
-		...(item.img_attributes !== undefined
-			? { img_attributes }
-			: {}),
+		...(item.imgAttributes !== undefined ? { imgAttributes } : {}),
+		...(item.img_attributes !== undefined ? { img_attributes } : {}),
 	};
 }
 
@@ -201,13 +197,11 @@ export function mergeModulaRowIntoPreviewItem(prevItem, row) {
 		video_thumbnail: row.video_thumbnail ?? prevItem.video_thumbnail,
 		autoplay_thumbnail:
 			row.autoplay_thumbnail ?? prevItem.autoplay_thumbnail,
-		autoplay_lightbox:
-			row.autoplay_lightbox ?? prevItem.autoplay_lightbox,
+		autoplay_lightbox: row.autoplay_lightbox ?? prevItem.autoplay_lightbox,
 		loop_video: row.loop_video ?? prevItem.loop_video,
 		exif_camera: row.exif_camera ?? prevItem.exif_camera,
 		exif_lens: row.exif_lens ?? prevItem.exif_lens,
-		exif_focal_length:
-			row.exif_focal_length ?? prevItem.exif_focal_length,
+		exif_focal_length: row.exif_focal_length ?? prevItem.exif_focal_length,
 		exif_shutter_speed:
 			row.exif_shutter_speed ?? prevItem.exif_shutter_speed,
 		exif_aperture: row.exif_aperture ?? prevItem.exif_aperture,

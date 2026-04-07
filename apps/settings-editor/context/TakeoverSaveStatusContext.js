@@ -19,6 +19,8 @@ const TakeoverSaveStatusContext = createContext(null);
  */
 export function TakeoverSaveStatusProvider({ children }) {
 	const inFlightRef = useRef(0);
+	/** Any failure while overlapping persists are in flight — last success must not hide it. */
+	const anyFailureInWaveRef = useRef(false);
 	const [status, setStatus] = useState(
 		/** @type {TakeoverSaveUiStatus} */ ('saved')
 	);
@@ -26,23 +28,34 @@ export function TakeoverSaveStatusProvider({ children }) {
 
 	const runPersistTask = useCallback(async (fn) => {
 		inFlightRef.current += 1;
-		setErrorMessage('');
-		setStatus('saving');
+		const isWaveStart = inFlightRef.current === 1;
+		if (isWaveStart) {
+			anyFailureInWaveRef.current = false;
+			setErrorMessage('');
+			setStatus('saving');
+		}
 		try {
 			await fn();
-			inFlightRef.current -= 1;
-			if (inFlightRef.current <= 0) {
-				inFlightRef.current = 0;
-				setStatus('saved');
-			}
 		} catch (e) {
 			inFlightRef.current -= 1;
-			if (inFlightRef.current <= 0) {
+			if (inFlightRef.current < 0) {
 				inFlightRef.current = 0;
 			}
+			anyFailureInWaveRef.current = true;
 			setStatus('error');
-			setErrorMessage(e?.message || String(e));
+			setErrorMessage(
+				e?.message !== undefined && e?.message !== null
+					? String(e.message)
+					: String(e)
+			);
 			throw e;
+		}
+		inFlightRef.current -= 1;
+		if (inFlightRef.current < 0) {
+			inFlightRef.current = 0;
+		}
+		if (inFlightRef.current === 0 && !anyFailureInWaveRef.current) {
+			setStatus('saved');
 		}
 	}, []);
 

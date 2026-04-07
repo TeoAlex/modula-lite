@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { Carousel, Autoplay, Arrows, Lazyload, Thumbs } from '@fancyapps/ui';
 import { Dots } from '@fancyapps/ui/dist/carousel/carousel.dots.js';
 import SliderItem from '../components/SliderItem';
+import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
 
 /**
  * Refresh per-slide offsets (Carousel internal J list) before reading .offset.
@@ -95,6 +96,21 @@ export default function SliderLayout() {
 	const optionsSignature = useMemo(
 		() => JSON.stringify(carouselOptions),
 		[carouselOptions]
+	);
+
+	/**
+	 * Fancy Carousel rewires the DOM under `.modula-items`; React must not reconcile
+	 * slide order in place. Remount the root when item order/ids change (e.g. admin reorder).
+	 */
+	/** Include index so duplicate attachment IDs and permutations remount Fancy Carousel reliably. */
+	const carouselItemsMountKey = useMemo(
+		() =>
+			Array.isArray(items)
+				? items
+						.map((it, i) => `${i}:${galleryItemRowKey(it, i)}`)
+						.join('|')
+				: '',
+		[items]
 	);
 
 	useEffect(() => {
@@ -299,11 +315,15 @@ export default function SliderLayout() {
 
 	return (
 		<div className="modula-slider">
-			<div className="modula-items" ref={itemsRef}>
+			<div
+				className="modula-items"
+				ref={itemsRef}
+				key={carouselItemsMountKey}
+			>
 				{Array.isArray(items) &&
-					items.map((item) => (
+					items.map((item, idx) => (
 						<SliderItem
-							key={item.id}
+							key={`slide-${idx}-${String(item?.id ?? '')}`}
 							itemData={item}
 							config={config}
 						/>

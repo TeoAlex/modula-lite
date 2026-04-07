@@ -18,7 +18,10 @@ import {
 	getResponsiveForCustomGrid,
 	packCustomGrid,
 } from '../utils/customGridLayout';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import {
+	galleryItemRowKey,
+	splitItemsOnEditorPageBreaks,
+} from '../utils/editorPreviewPageBreaks';
 
 export default function CustomGridLayout() {
 	const items = useSelector((state) => state.items.items);
@@ -98,7 +101,7 @@ export default function CustomGridLayout() {
 							const isHorizontal = tile.width > tile.height;
 							return (
 								<div
-									key={item.id}
+									key={`${si}-${galleryItemRowKey(item, i)}`}
 									className={`modula-item modula-item-tiled ${isHorizontal ? 'tile-h' : 'tile-v'}`}
 									style={{
 										position: 'absolute',

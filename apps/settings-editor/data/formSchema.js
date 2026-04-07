@@ -2,7 +2,6 @@
  * Generated form schema (`npm run generate:settings-schemas` / `build:settings-editor`).
  */
 import raw from '../generated/modula-settings-form-schema.js';
-import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import {
 	bucketFieldsIntoDisplayRows,
 	enrichField,
@@ -47,6 +46,70 @@ export function getImageMetadataModalSchema() {
 export function getFieldsForGroup(groupId) {
 	const g = getFormSchemaGroupsById().get(groupId);
 	return g && Array.isArray(g.fields) ? g.fields : null;
+}
+
+/**
+ * Find a form-schema field by its dotted grouped path (e.g. `hover.effect`).
+ *
+ * @param {string} groupedPath
+ * @return {{ groupId: string, field: object } | null} Raw schema field and its group id, or null.
+ */
+export function findFieldByGroupedPath(groupedPath) {
+	if (!groupedPath || typeof groupedPath !== 'string') {
+		return null;
+	}
+	for (const [groupId, group] of getFormSchemaGroupsById()) {
+		const fields = group?.fields;
+		if (!Array.isArray(fields)) {
+			continue;
+		}
+		const field = fields.find((f) => f?.groupedPath === groupedPath);
+		if (field) {
+			return { groupId, field };
+		}
+	}
+	return null;
+}
+
+/**
+ * Localized label for `general.type` (same strings as the Gallery type select in the sidebar).
+ *
+ * @param {string|null|undefined} typeValue - e.g. `creative-gallery`, `story`
+ * @return {string}
+ */
+export function getGalleryTypeOptionLabel(typeValue) {
+	if (!typeValue || typeof typeValue !== 'string') {
+		return '';
+	}
+	const hit = findFieldByGroupedPath('general.type');
+	const labels = hit?.field?.control?.optionLabels;
+	const label = labels?.[typeValue];
+	if (typeof label === 'string' && label.trim() !== '') {
+		return label;
+	}
+	return typeValue.replace(/-/g, ' ');
+}
+
+/**
+ * Enriched field + group id for editor UI (visibility rules, control patches).
+ *
+ * @param {string} groupedPath
+ * @return {{ groupId: string, field: object } | null} Enriched field for editor rules, or null.
+ */
+export function getEnrichedFieldByGroupedPath(groupedPath) {
+	const hit = findFieldByGroupedPath(groupedPath);
+	if (!hit) {
+		return null;
+	}
+	const enrichedList = getEnrichedFieldsForGroup(hit.groupId);
+	if (!enrichedList) {
+		return null;
+	}
+	const field = enrichedList.find((f) => f.groupedPath === groupedPath);
+	if (!field) {
+		return null;
+	}
+	return { groupId: hit.groupId, field };
 }
 
 /**
@@ -155,26 +218,4 @@ export function getDisplayBucketsForFields(sortedEnrichedFields) {
 
 export function getFormSchemaVersion() {
 	return raw.version || '0';
-}
-
-/**
- * Whether any field in the editor schema is flagged `advancedOnly` (any tab).
- *
- * @return {boolean} True when at least one schema field has `advancedOnly`.
- */
-export function editorSchemaHasAdvancedFields() {
-	const seen = new Set();
-	for (const cat of SETTINGS_EDITOR_CATEGORIES) {
-		for (const groupId of cat.groups) {
-			if (seen.has(groupId)) {
-				continue;
-			}
-			seen.add(groupId);
-			const fields = getEnrichedFieldsForGroup(groupId);
-			if (fields?.some((f) => f.editorUi?.advancedOnly)) {
-				return true;
-			}
-		}
-	}
-	return false;
 }

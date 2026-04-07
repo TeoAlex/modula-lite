@@ -44,7 +44,11 @@ export default {
 			description: __( "Hover effects and cursor behavior (more controls later).", 'modula-best-grid-gallery' ),
 			groups: [
 				"hover"
-			]
+			],
+			auxiliaryPanel: {
+				kind: "formField",
+				groupedPath: "hover.effect"
+			}
 		},
 		{
 			name: "lightbox",
@@ -111,12 +115,23 @@ export default {
 		},
 		{
 			name: "privacy",
-			title: __( "Metadata & licensing", 'modula-best-grid-gallery' ),
-			description: __( "Photo metadata and image licensing.", 'modula-best-grid-gallery' ),
+			title: __( "Photo metadata", 'modula-best-grid-gallery' ),
+			description: __( "EXIF and camera metadata in the lightbox (Modula EXIF extension).", 'modula-best-grid-gallery' ),
 			groups: [
-				"exif",
-				"licensing"
+				"exif"
 			]
+		},
+		{
+			name: "imageLicensing",
+			title: __( "Image licensing", 'modula-best-grid-gallery' ),
+			description: __( "Creative Commons / public domain license for this gallery and where it is shown.", 'modula-best-grid-gallery' ),
+			groups: [
+				"licensing"
+			],
+			auxiliaryPanel: {
+				kind: "formField",
+				groupedPath: "licensing.imageLicensing"
+			}
 		},
 		{
 			name: "imageGuardian",
@@ -176,7 +191,7 @@ export default {
 		zoom: __( "Zoom", 'modula-best-grid-gallery' ),
 		watermark: __( "Watermark", 'modula-best-grid-gallery' ),
 		exif: __( "Photo metadata", 'modula-best-grid-gallery' ),
-		licensing: __( "Licensing", 'modula-best-grid-gallery' ),
+		licensing: __( "Image licensing", 'modula-best-grid-gallery' ),
 		comments: __( "Comments", 'modula-best-grid-gallery' ),
 		proofing: __( "Image proofing", 'modula-best-grid-gallery' ),
 		instagram: __( "Instagram", 'modula-best-grid-gallery' ),

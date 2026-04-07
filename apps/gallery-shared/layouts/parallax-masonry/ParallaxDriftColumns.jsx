@@ -13,6 +13,7 @@ import {
 	useCallback,
 } from '@wordpress/element';
 import GalleryItem from '../../components/GalleryItem';
+import { galleryItemRowKey } from '../../utils/editorPreviewPageBreaks';
 import { PHASE_OFFSET } from './constants';
 
 const ParallaxDriftColumns = memo(
@@ -121,9 +122,9 @@ const ParallaxDriftColumns = memo(
 						ref={setColumnRef(colIndex)}
 						className="modula-parallax-masonry-column"
 					>
-						{columnItems.map((item) => (
+						{columnItems.map((item, itemIdx) => (
 							<div
-								key={item.id}
+								key={`${colIndex}-${galleryItemRowKey(item, itemIdx)}`}
 								className="modula-parallax-masonry-item"
 							>
 								<GalleryItem

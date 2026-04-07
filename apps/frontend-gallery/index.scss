@@ -75,6 +75,58 @@
 	.modula-item {
 		overflow: hidden;
 	}
+
+	/**
+	 * v2 content_block tiles — large readable headline (poster-style defaults).
+	 */
+	.modula-item.modula-item--embedded-content-block {
+		.modula-item-content--embedded {
+			display: flex;
+			align-items: stretch;
+		}
+
+		.modula-embedded-block-inner {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-self: stretch;
+			min-height: 100%;
+			gap: 0.35em;
+		}
+
+		.modula-embedded-block__title {
+			font-size: clamp(1rem, 2.5vw + 0.55rem, 2.125rem);
+			font-weight: 800;
+			line-height: 1.06;
+			letter-spacing: 0.02em;
+			text-transform: uppercase;
+			margin: 0;
+		}
+
+		.modula-embedded-block__description {
+			font-size: clamp(0.75rem, 1.1vw + 0.55rem, 0.9375rem);
+			font-weight: 600;
+			line-height: 1.3;
+			opacity: 0.93;
+			margin: 0;
+		}
+
+		.modula-embedded-block__body {
+			font-size: clamp(0.8125rem, 0.9vw + 0.6rem, 1rem);
+			line-height: 1.45;
+			font-weight: 500;
+			margin: 0;
+		}
+
+		.modula-embedded-block__body p {
+			margin: 0 0 0.5em;
+		}
+
+		.modula-embedded-block__body p:last-child {
+			margin-bottom: 0;
+		}
+	}
 }
 
 /* Slider: Fancyapps Thumbs plugin bar under main carousel */
@@ -202,10 +254,7 @@
 		display: block;
 	}
 
-	.modula-items.f-carousel
-		.f-carousel__slide
-		.modula-item-picture:not(.modula-item-picture--focal-crop)
-		img {
+	.modula-items.f-carousel .f-carousel__slide .modula-item-picture:not(.modula-item-picture--focal-crop) img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
@@ -485,6 +534,62 @@
 		opacity: 0.92;
 		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 	}
+
+	/*
+	 * Settings-editor live preview: wrapping row — several portrait tiles per line when width allows,
+	 * then next row (“una sub alta” per rând); no horizontal scroll on the strip. 9:16 + Focus modal.
+	 */
+	&.modula-story--editor-preview {
+		.modula-story__frame--editor-preview {
+			max-width: 100%;
+			aspect-ratio: auto;
+			max-height: none;
+			overflow: visible;
+			background: transparent;
+			box-shadow: none;
+			/* Room so card box-shadows are not clipped by the takeover preview chrome */
+			padding-bottom: $mod-space-12;
+		}
+
+		.modula-story-editor-stack {
+			position: relative;
+			inset: auto;
+			width: 100%;
+			height: auto;
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+			/* Per line: leftover width splits evenly left/right (incl. last row after wrap). */
+			justify-content: center;
+			align-items: flex-start;
+			column-gap: var(--modula-uniform-gap, #{$mod-space-10});
+			row-gap: $mod-space-16;
+			overflow: visible;
+			padding-top: $mod-space-6;
+			padding-bottom: $mod-space-20;
+			z-index: 1;
+			min-height: 0;
+		}
+
+		.modula-story-editor-stack>.modula-item {
+			flex: 0 1 auto;
+			width: clamp(152px, 30vw, 238px);
+			max-width: 100%;
+			aspect-ratio: 9 / 16;
+			border-radius: $mod-radius-14;
+			overflow: hidden;
+			background: #0a0a0a;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+		}
+
+		.modula-story-editor-stack .modula-story-image-wrapper {
+			flex: 1 1 auto;
+			min-height: 0;
+		}
+	}
 }
 
 /* BnB layout: hero (left) + 2x2 featured (right), then uniform grid */
@@ -524,10 +629,16 @@
 		min-height: 0;
 	}
 
+	/* Public front: extras stay in DOM for lightbox only (matches PHP BnB). */
 	.modula-bnb-grid {
 		display: none;
-		/* grid row hidden: only hero + 2x2 featured shown */
 		gap: var(--modula-bnb-gutter);
+	}
+
+	/* Settings editor / takeover preview: show extras under the featured block + badge. */
+	&.modula-bnb--editor-preview-extras .modula-bnb-grid {
+		display: grid;
+		margin-top: 0;
 	}
 
 	.modula-bnb-grid-cell {
@@ -535,6 +646,39 @@
 		overflow: hidden;
 		aspect-ratio: 1;
 		min-height: 0;
+	}
+
+	.modula-bnb-lightbox-only-overlay {
+		pointer-events: none;
+		position: absolute;
+		inset: 0;
+		z-index: 5;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35em;
+		padding: 0.5rem;
+		text-align: center;
+		background: rgba(0, 0, 0, 0.55);
+		box-sizing: border-box;
+	}
+
+	.modula-bnb-lightbox-only-overlay__label {
+		color: #fff;
+		font-size: clamp(13px, 2.2vw, 20px);
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+
+	.modula-bnb-lightbox-only-overlay__hint {
+		color: rgba(255, 255, 255, 0.92);
+		font-size: clamp(10px, 1.6vw, 13px);
+		font-weight: 500;
+		line-height: 1.25;
+		max-width: 12rem;
 	}
 
 	.modula-bnb .modula-item-content {
@@ -546,7 +690,7 @@
  * Legacy modula.css forces html body .modula .modula-items .modula-item { position: absolute }.
  * React masonry columns need normal flow; without this, every tile stacks at (0,0).
  */
-html body .modula .modula-items.modula-masonry-react > div > .modula-item {
+html body .modula .modula-items.modula-masonry-react>div>.modula-item {
 	position: relative !important;
 	inset: auto !important;
 	top: auto !important;
@@ -663,8 +807,7 @@ html body .modula .modula-items.modula-masonry-react > div > .modula-item {
 		height: var(--modula-uniform-cell-h);
 	}
 
-	&.modula-uniform-grid--fixed-height
-		.modula-uniform-grid__cell.modula-uniform-grid__cell--page-break {
+	&.modula-uniform-grid--fixed-height .modula-uniform-grid__cell.modula-uniform-grid__cell--page-break {
 		height: auto;
 		aspect-ratio: unset;
 	}
@@ -676,11 +819,7 @@ html body .modula .modula-items.modula-masonry-react > div > .modula-item {
 	}
 
 	/* Legacy modula.css uses huge max-width on .pic; force cover inside the tile slot */
-	html body
-		&.modula-items
-		.modula-uniform-grid__media
-		.modula-item-picture:not(.modula-item-picture--focal-crop)
-		img,
+	html body &.modula-items .modula-uniform-grid__media .modula-item-picture:not(.modula-item-picture--focal-crop) img,
 	html body &.modula-items .modula-uniform-grid__media img.pic {
 		max-width: none !important;
 		width: 100% !important;

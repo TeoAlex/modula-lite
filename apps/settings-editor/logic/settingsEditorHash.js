@@ -14,7 +14,7 @@ const LEGACY_HASH_TO_CATEGORY = {
 	'modula-captions': 'appearance',
 	'modula-social': 'social',
 	'modula-image-loaded-effects': 'appearance',
-	'modula-image_licensing': 'privacy',
+	'modula-image_licensing': 'imageLicensing',
 	'modula-hover-effect': 'hover',
 	'modula-video': 'video',
 	'modula-style': 'appearance',
@@ -53,7 +53,7 @@ export function parseHashFragment() {
 }
 
 /**
- * @param {string} fragment
+ * @param {string}   fragment
  * @param {string[]} validCategoryNames
  * @return {string|null} Resolved v2 category slug, or null if unknown / empty.
  */

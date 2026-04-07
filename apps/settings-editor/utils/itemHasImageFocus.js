@@ -26,12 +26,7 @@ function isFullFrameFocalCrop(crop) {
 		return false;
 	}
 	const { x, y, width, height } = crop;
-	return (
-		x <= 0.001 &&
-		y <= 0.001 &&
-		width >= 0.999 &&
-		height >= 0.999
-	);
+	return x <= 0.001 && y <= 0.001 && width >= 0.999 && height >= 0.999;
 }
 
 /**

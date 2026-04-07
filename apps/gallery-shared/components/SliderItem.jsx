@@ -6,8 +6,10 @@
 
 import { useSelector } from 'react-redux';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
+import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
 import GalleryPreviewItemAdminToolbar from './GalleryPreviewItemAdminToolbar';
 import GalleryItemMarkup from './GalleryItemMarkup';
+import EmbeddedGalleryItem from './EmbeddedGalleryItem';
 
 const SLIDER_IMAGE_INFO_POSITIONS = [
 	'top_outside',
@@ -24,8 +26,15 @@ const SLIDER_IMAGE_INFO_POSITIONS = [
 export default function SliderItem({ itemData, config }) {
 	const isSettingsEditorPreview = useSelector(
 		(s) =>
-			s.gallery.metadata?.displayContext === 'settings-editor-preview'
+			s.gallery.metadata?.displayContext === 'settings-editor-preview' ||
+			s.gallery.metadata?.staticStoryLayout === true
 	);
+
+	if (isEmbeddedGalleryItemRow(itemData)) {
+		return (
+			<EmbeddedGalleryItem itemData={itemData} config={config} />
+		);
+	}
 
 	const vm = getGalleryItemViewModel(itemData, config, {
 		includeItemLink: true,

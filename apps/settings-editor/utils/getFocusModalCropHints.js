@@ -1,3 +1,5 @@
+import { resolveUniformGridTileAspect } from 'gallery-shared/utils/uniformGridTileAspect';
+
 /**
  * Derive react-easy-crop `aspect` hints from gallery settings (v2 grouped form values).
  * Only layouts with a single, well-defined cell aspect should suggest a lock.
@@ -29,21 +31,35 @@ export function getFocusModalCropHints(groupedSettings) {
 			: '';
 
 	/**
-	 * Uniform grid: cells share CSS `aspect-ratio` (default 1/1 in index.scss).
-	 * Fixed cell height mode is currently driven by URL (`modula_uniform_mode=fixed`),
-	 * not persisted in v2; until it is, editor preview matches square cells.
+	 * Uniform grid: cells share CSS `aspect-ratio` from `layout.uniformGridTileAspect`.
+	 * Fixed cell height mode is URL-driven (`modula_uniform_mode=fixed`), not v2.
 	 */
-	/** Only uniform-grid has one shared cell aspect today — show “Match tile shape” there. */
 	if (type === 'uniform-grid') {
+		const tile = resolveUniformGridTileAspect(
+			groupedSettings.layout?.uniformGridTileAspect,
+			groupedSettings.layout?.uniformGridTileAspectCustom
+		);
 		return {
-			suggestedAspect: 1,
+			suggestedAspect: tile.ratio,
 			canLockToLayout: true,
-			layoutHint: '1:1',
+			layoutHint: tile.label,
 			showMatchLayoutToggle: true,
 		};
 	}
 
-	// Future: enable showMatchLayoutToggle when a single viewport AR is known (e.g. some slider/story configs).
+	/**
+	 * Story layout: editor preview strips use portrait tiles (9:16) to match the phone frame;
+	 * focal crop should default to the same aspect as on the front.
+	 */
+	if (type === 'story') {
+		return {
+			suggestedAspect: 9 / 16,
+			canLockToLayout: true,
+			layoutHint: '9:16',
+			showMatchLayoutToggle: true,
+		};
+	}
+
 	return { ...none };
 }
 

@@ -9,7 +9,10 @@ import { useSelector } from 'react-redux';
 import Masonry from 'react-responsive-masonry';
 import GalleryItem from '../components/GalleryItem';
 import EditorPreviewPageBreakDivider from '../components/EditorPreviewPageBreakDivider';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import {
+	galleryItemRowKey,
+	splitItemsOnEditorPageBreaks,
+} from '../utils/editorPreviewPageBreaks';
 
 function masonryGutterProp(raw) {
 	if (raw === null || raw === '') {
@@ -38,9 +41,9 @@ export default function MasonryLayout() {
 				gutter={gutter}
 			>
 				{Array.isArray(chunks[0]) &&
-					chunks[0].map((item) => (
+					chunks[0].map((item, idx) => (
 						<GalleryItem
-							key={item.id}
+							key={galleryItemRowKey(item, idx)}
 							itemData={item}
 							config={config}
 						/>
@@ -59,9 +62,9 @@ export default function MasonryLayout() {
 						columnsCount={columnsCount}
 						gutter={gutter}
 					>
-						{chunk.map((item) => (
+						{chunk.map((item, idx) => (
 							<GalleryItem
-								key={item.id}
+								key={galleryItemRowKey(item, idx)}
 								itemData={item}
 								config={config}
 							/>

@@ -18,7 +18,17 @@ class Adapter {
 
 	public const STORAGE_FORMAT = 'modula-gallery-items-v2';
 
-	public const STORAGE_VERSION = 1;
+	/**
+	 * v2: embedded rows (content_block, shortcode) may exist only in modula_images_v2; v1 stays attachment-only.
+	 */
+	public const STORAGE_VERSION = 2;
+
+	/** Implicit default when itemKind is absent (legacy rows). */
+	public const ITEM_KIND_IMAGE = 'image';
+
+	public const ITEM_KIND_CONTENT_BLOCK = 'content_block';
+
+	public const ITEM_KIND_SHORTCODE = 'shortcode';
 
 	public const MANIFEST_FORMAT = 'modula-gallery-items-manifest';
 
@@ -50,6 +60,169 @@ class Adapter {
 			'version' => self::STORAGE_VERSION,
 			'items'   => array_values( $items ),
 		);
+	}
+
+	/**
+	 * Item kind for a stored row (image is default).
+	 *
+	 * @param array<string, mixed> $row Row.
+	 */
+	public static function get_item_kind( array $row ): string {
+		if ( ! isset( $row['itemKind'] ) || ! is_string( $row['itemKind'] ) ) {
+			return self::ITEM_KIND_IMAGE;
+		}
+		$k = $row['itemKind'];
+		if ( self::ITEM_KIND_CONTENT_BLOCK === $k || self::ITEM_KIND_SHORTCODE === $k ) {
+			return $k;
+		}
+		return self::ITEM_KIND_IMAGE;
+	}
+
+	/**
+	 * Rows that exist only in v2 JSON (not written to modula-images).
+	 *
+	 * @param array<string, mixed> $row Row.
+	 */
+	public static function is_embedded_gallery_item( array $row ): bool {
+		$k = self::get_item_kind( $row );
+		return self::ITEM_KIND_IMAGE !== $k;
+	}
+
+	/**
+	 * Remove keys that must not appear on modula-images rows when deriving v1 from a merged list.
+	 *
+	 * @param array<string, mixed> $row Row.
+	 * @return array<string, mixed>
+	 */
+	public static function strip_embedded_only_keys( array $row ): array {
+		$strip = array(
+			'itemKind',
+			'embeddedId',
+			'afterAttachmentId',
+			'afterOrdinal',
+			'blockBackgroundColor',
+			'blockTextColor',
+			'blockPaddingPreset',
+			'blockFontPreset',
+			'blockBodyHtml',
+			'shortcodeRaw',
+		);
+		foreach ( $strip as $key ) {
+			unset( $row[ $key ] );
+		}
+		return $row;
+	}
+
+	/**
+	 * Normalize a content_block or shortcode row for v2 storage.
+	 *
+	 * @param array<string, mixed> $row Row.
+	 * @return array<string, mixed>
+	 */
+	public static function normalize_embedded_row( array $row ): array {
+		$kind = self::get_item_kind( $row );
+		if ( self::ITEM_KIND_IMAGE === $kind ) {
+			return self::normalize_item_row( $row );
+		}
+		$id = isset( $row['embeddedId'] ) ? sanitize_text_field( (string) $row['embeddedId'] ) : '';
+		if ( '' === $id ) {
+			$id = wp_generate_uuid4();
+		}
+		$out = array(
+			'itemKind'           => $kind,
+			'embeddedId'         => $id,
+			'afterAttachmentId'  => isset( $row['afterAttachmentId'] ) ? absint( $row['afterAttachmentId'] ) : 0,
+			'afterOrdinal'       => isset( $row['afterOrdinal'] ) ? absint( $row['afterOrdinal'] ) : 0,
+		);
+		if ( self::ITEM_KIND_CONTENT_BLOCK === $kind ) {
+			$bg = isset( $row['blockBackgroundColor'] ) ? (string) $row['blockBackgroundColor'] : '';
+			$bg = sanitize_hex_color( $bg );
+			if ( ! $bg ) {
+				$bg = '#ffd43b';
+			}
+			$out['blockBackgroundColor'] = $bg;
+			$fg = isset( $row['blockTextColor'] ) ? sanitize_hex_color( (string) $row['blockTextColor'] ) : '';
+			if ( $fg ) {
+				$out['blockTextColor'] = $fg;
+			}
+			$pad_presets = array( 'tight', 'default', 'medium', 'generous' );
+			$pp          = isset( $row['blockPaddingPreset'] ) ? sanitize_key( (string) $row['blockPaddingPreset'] ) : 'default';
+			$out['blockPaddingPreset'] = in_array( $pp, $pad_presets, true ) ? $pp : 'default';
+			$font_presets = class_exists( 'Modula_Frontend_Adapter' )
+				? \Modula_Frontend_Adapter::content_block_font_preset_keys()
+				: array( 'default', 'serif', 'mono', 'display' );
+			$fp           = isset( $row['blockFontPreset'] ) ? sanitize_key( (string) $row['blockFontPreset'] ) : 'default';
+			$out['blockFontPreset'] = in_array( $fp, $font_presets, true ) ? $fp : 'default';
+			$html = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
+			$out['blockBodyHtml']      = wp_kses_post( $html );
+			$out['title']              = isset( $row['title'] ) ? sanitize_text_field( (string) $row['title'] ) : '';
+			$out['description']        = isset( $row['description'] ) ? sanitize_textarea_field( (string) $row['description'] ) : '';
+			$out['width']              = isset( $row['width'] ) ? max( 1, absint( $row['width'] ) ) : 2;
+			$out['height']             = isset( $row['height'] ) ? max( 1, absint( $row['height'] ) ) : 2;
+		} elseif ( self::ITEM_KIND_SHORTCODE === $kind ) {
+			$raw = isset( $row['shortcodeRaw'] ) ? (string) $row['shortcodeRaw'] : '';
+			$out['shortcodeRaw'] = sanitize_textarea_field( $raw );
+			$out['width']        = isset( $row['width'] ) ? max( 1, absint( $row['width'] ) ) : 2;
+			$out['height']       = isset( $row['height'] ) ? max( 1, absint( $row['height'] ) ) : 2;
+		}
+		return $out;
+	}
+
+	/**
+	 * Normalize a heterogeneous list (images + embedded) for persisting modula_images_v2.
+	 *
+	 * @param array<int, array<string, mixed>|mixed> $items Rows.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function normalize_mixed_items_for_v2_storage( array $items ): array {
+		$out = array();
+		foreach ( $items as $i => $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			/**
+			 * Filter one row before mixed normalization (images + embedded).
+			 *
+			 * @param array<string, mixed> $row Row.
+			 * @param int                    $i   Index.
+			 */
+			$row = apply_filters( 'modula_v2_normalize_mixed_item_row_before', $row, (int) $i );
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( self::is_embedded_gallery_item( $row ) ) {
+				$out[] = self::normalize_embedded_row( $row );
+			} else {
+				$out[] = self::normalize_item_row( $row );
+			}
+		}
+		return apply_filters( 'modula_v2_normalize_mixed_items_list', $out, $items );
+	}
+
+	/**
+	 * Image rows only (for modula-images meta), in order, from a merged v2 list.
+	 *
+	 * @param array<int, array<string, mixed>> $items Mixed rows.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function extract_v1_image_rows_from_mixed( array $items ): array {
+		$out = array();
+		foreach ( $items as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( self::is_embedded_gallery_item( $row ) ) {
+				continue;
+			}
+			$id = isset( $row['id'] ) ? absint( $row['id'] ) : 0;
+			if ( $id <= 0 ) {
+				continue;
+			}
+			$clean = self::strip_embedded_only_keys( $row );
+			unset( $clean['itemKind'] );
+			$out[] = self::normalize_item_row( $clean );
+		}
+		return $out;
 	}
 
 	/**

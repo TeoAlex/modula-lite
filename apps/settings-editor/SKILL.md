@@ -37,7 +37,7 @@ description: How the Modula v2 settings editor (takeover / metabox sidebar) maps
 
 - `modula-settings-schema-v2.json` — export of the v2 document **without** `editorNavigation`, and **without** editor presentation keys under `settings` (`editorLabel`, `enumOptionLabels`, `editorDescription`, `proEnhancements`, `editorGalleryTypeUpsell`, etc.) — lean REST/types.
 - `modula-settings-form-schema.js` — groups + fields + inferred `control` from `Field_Registry` + v2 `settings` subtree **before** stripping; includes `editorLabel`, merged `editorControl`, and **form-only** `editorUi` (e.g. collapsible metadata). User-facing strings are wrapped with `__( …, 'modula-best-grid-gallery' )` from `@wordpress/i18n` at codegen time so `wp_set_script_translations` can supply locale JSON. Imported by `data/formSchema.js`.
-- `modula-settings-editor-structure.js` — **tab categories** (`SETTINGS_EDITOR_CATEGORIES`) and **per-group labels** (`GROUP_LABELS`) from v2 **`editorNavigation`** (`settings-v2-editor-navigation.php`). Same i18n pattern. Imported by **`constants/editorStructure.js`** (thin re-export so existing imports stay stable).
+- `modula-settings-editor-structure.js` — **tab categories** (`SETTINGS_EDITOR_CATEGORIES`) and **per-group labels** (`GROUP_LABELS`) from v2 **`editorNavigation`** (`settings-v2-editor-navigation.php`). Same i18n pattern. Imported by **`constants/editorStructure.js`** (thin re-export so existing imports stay stable). Optional per-category **`auxiliaryPanel`** (e.g. `{ kind: 'formField', groupedPath: 'hover.effect' }`) is emitted here for the takeover middle column.
 
 **Regenerate** (repo root):
 
@@ -48,6 +48,23 @@ npm run generate:settings-schemas
 ```
 
 `npm run build:settings-editor` runs schema generation first. **CI and local builds need PHP** for that step.
+
+## Takeover auxiliary panel (middle column)
+
+Full-screen takeover can show a **third column** between the settings sidebar and the live preview: reorder list, or a schema-driven field picker.
+
+| Piece | Role |
+|--------|------|
+| **`editorNavigation.categories[].auxiliaryPanel`** | Optional descriptor in **`includes/v2/settings/data/settings-v2-document.php`**. Keep **`settings-v2-editor-navigation.php`** aligned if you edit that file separately. Example: `{ kind: 'formField', groupedPath: 'hover.effect' }`. |
+| **`TakeoverAuxiliaryPanelContext`** | `openFromChrome({ kind: 'galleryReorder' })` from preview toolbar; `openFromCategory(name, descriptor)` when syncing from nav; `closePanel()`. State includes `openedFrom: 'chrome' \| 'category'`. |
+| **`GalleryTakeoverShell`** | When `sidebarMode === 'settings'`, syncs category auxiliary from **`SETTINGS_EDITOR_CATEGORIES`**. If **`openedFrom === 'chrome'`**, **do not** replace with a category panel when the user switches settings sections (reorder stays open). |
+| **`TakeoverAuxiliaryPanelHost`** | Routes `descriptor.kind` → **`GalleryReorderPanel`** \| **`FormFieldAuxiliaryPanel`**. |
+| **`FormFieldAuxiliaryPanel`** | Looks up **`getEnrichedFieldByGroupedPath`** in **`data/formSchema.js`**; branches on **`control.kind`** (`select` with options, `hoverEffect` via **`utils/buildHoverEffectOptions.js`**). Matches sidebar gating (**`isFieldVisible`**, Lite / upsell omission). |
+| **Styles** | **`styles/takeover/_preview.scss`** — `.modula-gallery-takeover__aux-form-field*`. |
+
+New panel kinds: extend **`TakeoverAuxiliaryPanelHost`** (and PHP discriminator) without changing shell layout.
+
+Exporter: optional future **`auxiliaryPanel.title` / `description`** can use **`Settings_Schema_Exporter::form_schema_path_is_translatable()`** patterns for **`SETTINGS_EDITOR_CATEGORIES.*.auxiliaryPanel.(title|description)`**.
 
 After large edits to `settings-v2-document.php`, normalize WPCS (tabs / `array(`) with:
 
@@ -74,6 +91,12 @@ Read bootstrap in JS with **`getModulaSettingsEditorConfig()`** (`config/modulaS
 - **`showRestDebug`** — when true, the **metabox** editor (not takeover) shows the collapsible **“Raw REST payload (debug)”** block after a successful GET. Default: `WP_DEBUG` and `current_user_can( 'manage_options' )`. Filter: `modula_settings_editor_show_rest_debug`.
 
 **Modula Pro** clears Lite upsells via `add_filter( 'modula_settings_editor_upsells', '__return_empty_array' )` so copy/URLs stay Lite-only.
+
+## Command palette (search / jump)
+
+- **UI:** `components/SettingsCommandPalette.jsx` — portal overlay (command-palette layout, not WP `Modal`) + filterable list; **Ctrl/Cmd+K** opens from shell; **Ctrl/Cmd+K** again closes (ref synced so it does not immediately reopen).
+- **Index:** `utils/buildSettingsCommandPaletteIndex.js` (categories, groups, fields from `SETTINGS_EDITOR_CATEGORIES` + enriched schema); **visibility** matches the sidebar via `utils/settingsCommandPaletteFilter.js` (`isCategoryVisible`, `isFieldVisible`, advanced toggle).
+- **Navigate:** Takeover — `GalleryTakeoverShell` sets category + `scrollSettingsEditorTargetIntoView` (`utils/scrollSettingsEditorTargetIntoView.js`). Metabox — `TabPanel` remount via `tabPanelNonce` + `initialTabName` in `SettingsEditorShell.jsx`.
 
 ## Gallery type: Pro, extensions, upsells
 
@@ -106,7 +129,7 @@ Read bootstrap in JS with **`getModulaSettingsEditorConfig()`** (`config/modulaS
 
 The editor does **not** hand-author a React form tree. It loads the **generated** form schema (`generated/modula-settings-form-schema.js`) bundled via `data/formSchema.js`. Editor-only concerns (order, grouped rows, extra UI flags) are layered on top:
 
-1. **`data/editorFieldUi.js` (`EDITOR_UI_BY_PATH`)** — Per-field `groupedPath` keys: `sortIndex`, shared `row` id (composite rows), `slot`, `compositeHeading`, `compositeStackTitle`, `compositeEqualColumns`, `advancedOnly`, `compactStack`, etc. **Does not change saved values.**
+1. **`data/editorFieldUi.js` (`EDITOR_UI_BY_PATH`)** — Per-field `groupedPath` keys: `sortIndex`, shared `row` id (composite rows), `slot`, `compositeHeading`, `compositeStackTitle`, `compositeEqualColumns`, `compactStack`, etc. **Does not change saved values.**
 2. **`logic/enrichFormFields/enrichField.js`** — Builds `editorUi` as: **`...(field.editorUi || {})`** from JSON (collapsible, future export-time flags) **then** `EDITOR_UI_BY_PATH`, then `_orig` index. Then runs **`patches/*.js`** (gallery layout, slider/download image size option lists, etc.). **Still does not change REST shape** — only `control` / display.
 3. **`data/formSchema.js`** — Loads raw groups, runs `enrichField` + `sortEnrichedFields`, then `bucketFieldsIntoDisplayRows` / `getDisplayBucketsForFields` for rendering.
 4. **Components** — `SettingsGroupCard` reads **`formUi.groupLabels`** from **`useModulaSettingsEditorConfig()`** when present, then falls back to **`GROUP_LABELS`** (re-exported from **`constants/editorStructure.js`**, generated from PHP). → `SchemaFieldRow` / `SchemaCompositeRow` → `FieldControl`.
@@ -174,6 +197,9 @@ To change the parent/child map (e.g. new toolbar children), edit the static map 
 | Composite row UI | `components/SchemaCompositeRow.js` |
 | Single field row | `components/SchemaFieldRow.js` |
 | Control widgets | `components/field/FieldControl.js` |
+| Takeover aux context | `context/TakeoverAuxiliaryPanelContext.js` |
+| Takeover aux routing + form-field panel | `components/TakeoverAuxiliaryPanelHost.jsx`, `components/FormFieldAuxiliaryPanel.jsx` |
+| Hover effect option list helper | `utils/buildHoverEffectOptions.js`, `components/field/kinds/hoverEffectKind.jsx` |
 
 When in doubt, **grep `EDITOR_UI_BY_PATH` and existing `patch*Fields` patterns** (e.g. `layout.gutter`, `pagination.maxImagesCount`) and copy the same approach.
 

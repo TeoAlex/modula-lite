@@ -1,0 +1,257 @@
+@use "../../variables" as *;
+
+/* Setup step: sort mode + new-image position (matches aux form-field option language) */
+.modula-gallery-takeover__reorder-body--setup {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-12;
+	padding: $mod-space-12 $mod-space-14;
+}
+
+.modula-gallery-takeover__reorder-setup-block {
+	margin: 0;
+	padding: $mod-space-12 $mod-space-12 $mod-space-14;
+	border-radius: $mod-radius-8;
+	background: $mod-takeover-surface-muted;
+	border: 1px solid $mod-takeover-border-light-muted;
+	box-sizing: border-box;
+}
+
+.modula-gallery-takeover__reorder-setup-title {
+	margin: 0 0 $mod-space-10;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: $mod-takeover-text-muted;
+}
+
+/* New images: column layout + full-width segment inside narrow aux panel */
+.modula-gallery-takeover__reorder-setup-block .modula-gallery-takeover__preview-insert {
+	flex-direction: column;
+	align-items: stretch;
+	gap: $mod-space-10;
+}
+
+.modula-gallery-takeover__reorder-setup-block .modula-gallery-takeover__preview-insert-label {
+	color: $mod-takeover-text-strong;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+.modula-gallery-takeover__reorder-setup-block .modula-gallery-takeover__preview-segment {
+	width: 100%;
+	box-sizing: border-box;
+	display: flex;
+}
+
+.modula-gallery-takeover__reorder-setup-block .modula-gallery-takeover__preview-segment-btn {
+	flex: 1;
+	justify-content: center;
+	text-align: center;
+	min-height: $mod-space-36;
+	padding: $mod-space-6 $mod-space-10;
+}
+
+.modula-gallery-takeover__reorder-setup-sort-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-4;
+}
+
+.modula-gallery-takeover__reorder-setup-sort-btn {
+	display: flex;
+	align-items: center;
+	gap: $mod-space-10;
+	width: 100%;
+	margin: 0;
+	padding: $mod-space-8 $mod-space-10;
+	text-align: left;
+	border-radius: $mod-radius-8;
+	background: $mod-takeover-surface-raised;
+	border: 1px solid $mod-takeover-border-light-muted;
+	color: $mod-takeover-text-strong;
+	font-size: 13px;
+	line-height: 1.35;
+	font-weight: 500;
+	cursor: pointer;
+	box-sizing: border-box;
+	transition:
+		background 0.12s ease,
+		border-color 0.12s ease,
+		box-shadow 0.12s ease;
+
+	&::before {
+		content: '';
+		flex-shrink: 0;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		border: 2px solid $mod-takeover-border-light;
+		background: $mod-takeover-surface-raised;
+		box-sizing: border-box;
+		transition:
+			border-color 0.12s ease,
+			background 0.12s ease;
+	}
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb, $mod-takeover-surface-raised 88%, $mod-takeover-text-base 12%);
+		border-color: $mod-takeover-border-light;
+
+		&::before {
+			border-color: color-mix(in srgb,
+					#2271b1 45%,
+					$mod-takeover-border-light);
+		}
+	}
+
+	&:disabled,
+	&.is-disabled {
+		opacity: 0.52;
+		cursor: not-allowed;
+	}
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		box-shadow: 0 0 0 2px var(--modula-takeover-accent, #{$modula-takeover-accent});
+	}
+
+	&.is-selected {
+		background: color-mix(in srgb,
+				#2271b1 7%,
+				$mod-takeover-surface-raised);
+		border-color: #2271b1;
+		box-shadow: 0 0 0 1px #2271b1;
+
+		&::before {
+			border-color: #2271b1;
+			background: #2271b1;
+			box-shadow: inset 0 0 0 2px $mod-takeover-surface-raised;
+		}
+	}
+}
+
+/* License picker in aux panel — same rhythm as sort-mode list, no radio faux control */
+.modula-gallery-takeover__reorder-license-btn {
+	display: flex;
+	align-items: center;
+	gap: $mod-space-10;
+	width: 100%;
+	margin: 0;
+	padding: $mod-space-10 $mod-space-10;
+	text-align: left;
+	border-radius: $mod-radius-8;
+	background: $mod-takeover-surface-raised;
+	border: 1px solid $mod-takeover-border-light-muted;
+	color: $mod-takeover-text-strong;
+	font-size: 13px;
+	line-height: 1.4;
+	font-weight: 500;
+	cursor: pointer;
+	box-sizing: border-box;
+	transition:
+		background 0.12s ease,
+		border-color 0.12s ease,
+		box-shadow 0.12s ease;
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb,
+				$mod-takeover-surface-raised 88%,
+				$mod-takeover-text-base 12%);
+		border-color: $mod-takeover-border-light;
+	}
+
+	&:disabled {
+		opacity: 0.52;
+		cursor: not-allowed;
+	}
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		box-shadow: 0 0 0 2px var(--modula-takeover-accent, #{$modula-takeover-accent});
+	}
+
+	&.is-selected {
+		background: color-mix(in srgb,
+				#2271b1 7%,
+				$mod-takeover-surface-raised);
+		border-color: #2271b1;
+		box-shadow: 0 0 0 1px #2271b1;
+	}
+}
+
+.modula-gallery-takeover__reorder-license-btn__thumb {
+	flex-shrink: 0;
+	width: 72px;
+	height: auto;
+	max-height: 40px;
+	object-fit: contain;
+	display: block;
+}
+
+.modula-gallery-takeover__reorder-license-btn__label {
+	flex: 1;
+	min-width: 0;
+}
+
+.modula-gallery-takeover__reorder-setup-sort-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: $mod-space-8;
+	min-width: 0;
+	flex: 1;
+}
+
+.modula-gallery-takeover__reorder-setup-sort-label {
+	flex: 1;
+	min-width: 0;
+}
+
+.modula-gallery-takeover__reorder-setup-badge {
+	flex-shrink: 0;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	padding: $mod-space-2 $mod-space-6;
+	border-radius: 999px;
+	background: color-mix(in srgb,
+			#2271b1 12%,
+			$mod-takeover-surface-muted);
+	border: 1px solid color-mix(in srgb, #2271b1 28%, $mod-takeover-border-light-muted);
+	color: #1d4f91;
+
+	&.is-pro {
+		background: color-mix(in srgb,
+				#50575e 10%,
+				$mod-takeover-surface-muted);
+		border-color: $mod-takeover-border-light;
+		color: $mod-takeover-text-muted;
+	}
+}
+
+.modula-gallery-takeover__reorder-setup-manual-cta {
+	margin: $mod-space-12 0 0;
+	padding-top: $mod-space-10;
+	border-top: 1px solid $mod-takeover-border-light-muted;
+
+	.components-button {
+		width: 100%;
+		justify-content: center;
+	}
+}

@@ -1,4 +1,5 @@
 @use '../variables' as *;
+@use 'mixins' as *;
 
 .modula-gallery-takeover__workspace {
 	display: flex;
@@ -7,13 +8,61 @@
 	overflow: hidden;
 }
 
+/* FSE-style canvas: dark gutters around optional aux panel + floating preview card */
+.modula-gallery-takeover__canvas {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: stretch;
+	gap: $mod-takeover-canvas-gap;
+	padding: $mod-space-12 $mod-takeover-canvas-gap $mod-space-16;
+	box-sizing: border-box;
+	background: $mod-takeover-canvas-bg;
+	transition: gap $mod-takeover-transition-workspace;
+}
+
+.modula-gallery-takeover__aux-panel {
+	flex: 0 0 min(320px, 36vw);
+	width: min(320px, 36vw);
+	max-width: 420px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	background: $mod-takeover-surface-raised;
+	border-radius: $mod-takeover-radius-aux;
+	border: 1px solid $mod-takeover-aux-border;
+	box-shadow: $mod-takeover-aux-shadow;
+	overflow: hidden;
+}
+
+.modula-gallery-takeover__preview-column {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	transition:
+		flex $mod-takeover-transition-panel,
+		max-width $mod-takeover-transition-panel;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.modula-gallery-takeover__canvas,
+	.modula-gallery-takeover__preview-column {
+		transition: none;
+	}
+}
+
 .modula-gallery-takeover__sidebar {
 	flex: 0 0 360px;
 	width: 360px;
 	max-width: min(360px, 100%);
-	background: #1e1e1e;
-	color: rgba(255, 255, 255, 0.92);
-	border-right: 1px solid #2c3338;
+	background: $mod-takeover-sidebar-bg;
+	color: $mod-takeover-ink-on-dark-strong;
+	border-right: 1px solid $mod-takeover-chrome-border;
 	overflow: hidden;
 	display: flex;
 	flex-direction: column;
@@ -44,8 +93,8 @@
 	justify-content: space-between;
 	gap: $mod-space-8;
 	padding: $mod-space-6 $mod-space-14;
-	border-bottom: 1px solid #2c3338;
-	background: #1a1a1a;
+	border-bottom: 1px solid $mod-takeover-chrome-border;
+	background: $mod-takeover-chrome-bg;
 	min-height: $mod-space-44;
 	box-sizing: border-box;
 }
@@ -62,7 +111,7 @@
 	font-size: 14px;
 	font-weight: 600;
 	letter-spacing: 0.02em;
-	color: rgba(255, 255, 255, 0.95);
+	color: $mod-takeover-ink-on-dark-strong;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -74,8 +123,8 @@
 	line-height: 1.35;
 	padding: $mod-space-3 $mod-space-8;
 	border-radius: $mod-space-4;
-	background: #dcdcde;
-	color: #1d2327;
+	background: $mod-takeover-version-pill-bg;
+	color: $mod-takeover-version-pill-ink;
 	flex-shrink: 0;
 }
 
@@ -91,20 +140,30 @@
 	height: $mod-space-36 !important;
 	padding: 0 !important;
 	justify-content: center !important;
-	color: rgba(255, 255, 255, 0.88) !important;
+	color: $mod-takeover-ink-on-dark-primary !important;
 
 	&:hover:not(:disabled) {
-		color: #fff !important;
-		background: rgba(255, 255, 255, 0.08) !important;
+		color: $mod-takeover-ink-on-dark !important;
+		background: $mod-takeover-dark-hover-overlay !important;
 	}
 
 	&:disabled {
-		color: rgba(255, 255, 255, 0.35) !important;
+		color: $mod-takeover-ink-on-dark-faint !important;
 		opacity: 1;
 	}
 }
 
 .modula-gallery-takeover__sidebar-body {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Holds the sliding menu/settings track; save footer sits below (always visible). */
+.modula-gallery-takeover__sidebar-body-main {
 	flex: 1;
 	min-height: 0;
 	overflow: hidden;
@@ -146,7 +205,7 @@
 }
 
 .modula-gallery-takeover__sidebar-panel--settings {
-	background: #1e1e1e;
+	background: $mod-takeover-sidebar-bg;
 	flex-direction: column;
 	min-height: 0;
 }
@@ -159,10 +218,10 @@
 	padding: $mod-space-10 $mod-space-12;
 	width: 100%;
 	border: none;
-	border-bottom: 1px solid #2c3338;
+	border-bottom: 1px solid $mod-takeover-chrome-border;
 	border-radius: 0;
-	background: rgba(0, 0, 0, 0.2);
-	color: rgba(255, 255, 255, 0.9);
+	background: $mod-takeover-dark-backdrop;
+	color: $mod-takeover-ink-on-dark-primary;
 	font-size: 13px;
 	line-height: 1.35;
 	text-align: left;
@@ -171,8 +230,8 @@
 	fill: hsla(0, 0%, 100%, .88);
 
 	&:hover {
-		background: rgba(255, 255, 255, 0.06);
-		color: #fff;
+		background: $mod-takeover-dark-hover-overlay-soft;
+		color: $mod-takeover-ink-on-dark;
 	}
 
 	&:focus {
@@ -180,15 +239,15 @@
 	}
 
 	&:focus-visible {
-		outline: $mod-space-focus-ring solid #9ec2e6;
+		outline: $mod-space-focus-ring solid $mod-takeover-focus-ring-neutral;
 		outline-offset: (-$mod-space-2);
 	}
 }
 
 .modula-gallery-takeover__sidebar-save-footer {
 	flex-shrink: 0;
-	border-top: 1px solid #2c3338;
-	background: #1a1a1a;
+	border-top: 1px solid $mod-takeover-chrome-border;
+	background: $mod-takeover-chrome-bg;
 	padding: $mod-space-10 $mod-space-12 $mod-space-12;
 	border-radius: 0 0 0 $mod-space-8;
 	box-sizing: border-box;
@@ -199,26 +258,72 @@
 	align-items: center;
 	gap: $mod-space-8;
 	min-height: $mod-space-24;
-	color: rgba(255, 255, 255, 0.62);
+	color: $mod-takeover-ink-on-dark-muted;
 	font-size: 12px;
 	line-height: 1.4;
+}
+
+.modula-gallery-takeover__sidebar-save-footer__row--main {
+	justify-content: space-between;
+	align-items: center;
+	gap: $mod-space-10;
+	flex-wrap: nowrap;
+}
+
+.modula-gallery-takeover__sidebar-save-footer__status {
+	display: flex;
+	align-items: center;
+	gap: $mod-space-8;
+	flex-shrink: 0;
+	min-width: 0;
+}
+
+.modula-gallery-takeover__sidebar-save-footer__advanced {
+	flex-shrink: 0;
+	max-width: 100%;
+
+	@include modula-takeover-toggle-appearance;
+
+	.components-base-control__field {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		flex-wrap: nowrap;
+		gap: $mod-space-6;
+		margin-bottom: 0;
+	}
+
+	.components-toggle-control__label,
+	label.components-toggle-control__label {
+		color: rgba(255, 255, 255, 0.88);
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+	}
+}
+
+.modula-gallery-takeover__sidebar-save-footer__advanced.modula-gallery-takeover__advanced-toggle {
+	.components-base-control__field {
+		margin-bottom: 0;
+	}
 }
 
 .modula-gallery-takeover__sidebar-save-footer__row--error {
 	flex-wrap: wrap;
 	align-items: flex-start;
-	color: #f0b849;
+	color: $mod-takeover-warning-ink;
 }
 
 .modula-gallery-takeover__sidebar-save-footer__row--error .components-button {
-	color: rgba(255, 255, 255, 0.85);
+	color: $mod-takeover-ink-on-dark-primary;
 	margin-left: auto;
 	flex-shrink: 0;
 }
 
 .modula-gallery-takeover__sidebar-save-footer__check {
 	flex-shrink: 0;
-	fill: rgba(255, 255, 255, 0.55);
+	fill: $mod-takeover-ink-on-dark-muted;
 }
 
 .modula-gallery-takeover__sidebar-save-footer__label {

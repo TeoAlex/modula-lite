@@ -3,7 +3,7 @@
  *
  * Fixed column count (2–12), gap from settings; each cell uses the same dimensions.
  * Default: square tiles via CSS --modula-uniform-aspect: 1 / 1 (see index.scss).
- * Later: set --modula-uniform-aspect on this root (e.g. 4 / 3) from gallery settings.
+ * Tile aspect from v2 `layout.uniformGridTileAspect` → config.uniformGridAspectCss.
  * Optional fixed row height from config.desktopHeight via ?modula_uniform_mode=fixed (debug).
  *
  * @package
@@ -12,6 +12,8 @@
 import { useMemo } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
+import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
+import { resolveUniformGridTileAspect } from '../utils/uniformGridTileAspect';
 
 /**
  * @return {'square'|'fixed'}
@@ -64,6 +66,11 @@ export default function UniformGridLayout() {
 	const gutter = Number(config?.gutter);
 	const gapPx = Number.isFinite(gutter) ? gutter : 10;
 	const cellH = clampInt(config?.desktopHeight ?? config?.height ?? 280, 40, 2000);
+	const aspectCss =
+		typeof config?.uniformGridAspectCss === 'string' &&
+		config.uniformGridAspectCss.trim() !== ''
+			? config.uniformGridAspectCss.trim()
+			: resolveUniformGridTileAspect(null, null).css;
 
 	const gridClass =
 		mode === 'fixed'
@@ -79,13 +86,14 @@ export default function UniformGridLayout() {
 				'--modula-uniform-cols-mobile': colsMobile,
 				'--modula-uniform-gap': `${gapPx}px`,
 				'--modula-uniform-cell-h': `${cellH}px`,
+				'--modula-uniform-aspect': aspectCss,
 			}}
 		>
 			{Array.isArray(items) &&
-				items.map((item) =>
+				items.map((item, idx) =>
 					item?.editorPageBreak ? (
 						<div
-							key={item.id}
+							key={galleryItemRowKey(item, idx)}
 							className="modula-uniform-grid__cell modula-uniform-grid__cell--page-break"
 						>
 							<GalleryItem
@@ -96,7 +104,10 @@ export default function UniformGridLayout() {
 							/>
 						</div>
 					) : (
-						<div key={item.id} className="modula-uniform-grid__cell">
+						<div
+							key={galleryItemRowKey(item, idx)}
+							className="modula-uniform-grid__cell"
+						>
 							<GalleryItem
 								itemData={item}
 								config={config}

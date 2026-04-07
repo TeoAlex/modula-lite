@@ -86,6 +86,10 @@ class Modula_Field_Builder {
 	/* Create HMTL for gallery metabox */
 	private function _render_gallery_metabox( $post = false ) {
 
+		if ( class_exists( '\Modula\V2\Admin\Gallery_Takeover_Admin' ) && \Modula\V2\Admin\Gallery_Takeover_Admin::should_use_takeover() ) {
+			return;
+		}
+
 		$max_upload_size = wp_max_upload_size();
 
 		if ( ! $max_upload_size ) {

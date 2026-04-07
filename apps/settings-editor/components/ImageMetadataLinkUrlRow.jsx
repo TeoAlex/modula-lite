@@ -3,19 +3,20 @@
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import apiFetch from '@wordpress/api-fetch';
-import { addQueryArgs } from '@wordpress/url';
 import { TextControl, CheckboxControl } from '@wordpress/components';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { useWpPostSearchQuery } from '../query/useWpPostSearchQuery';
 
 const MIN_QUERY = 3;
+const SEARCH_DEBOUNCE_MS = 280;
 
 /**
- * @param {Object}           props
- * @param {string}           props.linkValue
- * @param {Function}         props.onLinkChange
- * @param {boolean}          props.targetOn
- * @param {Function}         props.onTargetChange
- * @param {boolean}          props.disabled
+ * @param {Object}            props
+ * @param {string}            props.linkValue
+ * @param {Function}          props.onLinkChange
+ * @param {boolean}           props.targetOn
+ * @param {Function}          props.onTargetChange
+ * @param {boolean}           props.disabled
  * @param {boolean|undefined} props.hideUrlLabel
  */
 function LinkUrlSuggestBlock({
@@ -28,10 +29,15 @@ function LinkUrlSuggestBlock({
 }) {
 	const rootRef = useRef(null);
 	const [open, setOpen] = useState(false);
-	const [results, setResults] = useState([]);
-	const [busy, setBusy] = useState(false);
 
 	const q = String(linkValue || '').trim();
+	const debouncedQ = useDebouncedValue(q, SEARCH_DEBOUNCE_MS);
+	const searchEnabled = open && debouncedQ.length >= MIN_QUERY;
+	const { data: searchRows, isFetching } = useWpPostSearchQuery(debouncedQ, {
+		enabled: searchEnabled,
+	});
+	const results = Array.isArray(searchRows) ? searchRows : [];
+	const busy = searchEnabled && isFetching;
 
 	useEffect(() => {
 		function onDocMouseDown(e) {
@@ -43,43 +49,6 @@ function LinkUrlSuggestBlock({
 		document.addEventListener('mousedown', onDocMouseDown);
 		return () => document.removeEventListener('mousedown', onDocMouseDown);
 	}, []);
-
-	useEffect(() => {
-		if (!open || q.length < MIN_QUERY) {
-			setResults([]);
-			return;
-		}
-		let cancelled = false;
-		setBusy(true);
-		const t = window.setTimeout(() => {
-			apiFetch({
-				path: addQueryArgs('/wp/v2/search', {
-					search: q,
-					per_page: 10,
-					type: 'post',
-				}),
-			})
-				.then((rows) => {
-					if (!cancelled && Array.isArray(rows)) {
-						setResults(rows);
-					}
-				})
-				.catch(() => {
-					if (!cancelled) {
-						setResults([]);
-					}
-				})
-				.finally(() => {
-					if (!cancelled) {
-						setBusy(false);
-					}
-				});
-		}, 280);
-		return () => {
-			cancelled = true;
-			window.clearTimeout(t);
-		};
-	}, [open, q]);
 
 	return (
 		<div
@@ -129,7 +98,6 @@ function LinkUrlSuggestBlock({
 										onClick={() => {
 											onLinkChange(url);
 											setOpen(false);
-											setResults([]);
 										}}
 									>
 										<span className="modula-image-metadata-modal__link-suggest-title">
@@ -162,10 +130,10 @@ function LinkUrlSuggestBlock({
 }
 
 /**
- * @param {Object} props
+ * @param {Object}                                                   props
  * @param {import('@tanstack/react-form').ReactFormExtendedApi<any>} props.form
- * @param {boolean} props.disabled
- * @param {boolean|undefined} props.hideUrlLabel Omit TextControl label (row label is “Link URL”).
+ * @param {boolean}                                                  props.disabled
+ * @param {boolean|undefined}                                        props.hideUrlLabel Omit TextControl label (row label is “Link URL”).
  */
 export default function ImageMetadataLinkUrlRow({
 	form,

@@ -1,0 +1,188 @@
+@use "../../variables" as *;
+
+/* Settings editor live preview: virtual pagination boundaries */
+.modula-gallery-takeover__live-preview {
+	.modula-editor-page-break {
+		display: flex;
+		align-items: center;
+		gap: $mod-space-12;
+		width: 100%;
+		margin: $mod-space-14 0;
+		box-sizing: border-box;
+	}
+
+	.modula-editor-page-break__line {
+		flex: 1;
+		height: 1px;
+		background: #c3c4c7;
+		opacity: 0.85;
+	}
+
+	.modula-editor-page-break__text {
+		flex-shrink: 0;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: #787c82;
+	}
+
+	/*
+	 * Full-width pagination marker row: must beat .modula .modula-uniform-grid .modula-uniform-grid__cell
+	 * (aspect-ratio / fixed height), otherwise the cell is as tall as the grid width (1/1) or --modula-uniform-cell-h.
+	 */
+	&.modula .modula-uniform-grid .modula-uniform-grid__cell.modula-uniform-grid__cell--page-break {
+		grid-column: 1 / -1;
+		aspect-ratio: unset;
+		height: auto;
+		min-height: 0;
+		max-height: none;
+		flex: 0 0 auto;
+		align-self: stretch;
+	}
+
+	&.modula .modula-uniform-grid.modula-uniform-grid--fixed-height .modula-uniform-grid__cell.modula-uniform-grid__cell--page-break {
+		height: auto;
+		aspect-ratio: unset;
+	}
+}
+
+/* Live preview: image hover — Edit / Replace / Delete (React) */
+.modula-gallery-takeover__live-preview-body {
+
+	/*
+	 * Keep default front overflow (hidden on .modula-item). overflow:visible was breaking
+	 * masonry / absolute-layout math and caused tile overlap. Toolbar stays inside the tile:
+	 * __actions no longer uses translateY negative (which clipped against hidden overflow).
+	 */
+
+	.modula-item .modula-item-content {
+		pointer-events: none;
+	}
+
+	/* Decorative layers must not steal hover from the tile — visibility is driven by .modula-item:hover */
+	.modula-item .modula-item-overlay {
+		pointer-events: none;
+	}
+
+	.modula-item-preview-admin-mount {
+		position: absolute;
+		inset: 0;
+		z-index: 120;
+		pointer-events: auto;
+	}
+
+	.modula-item-preview-admin-mount__inner {
+		position: absolute;
+		inset: 0;
+		pointer-events: auto;
+	}
+
+	.modula-gallery-preview-item-admin {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		font-size: 16px;
+		line-height: 1;
+
+		/* WP <Icon> SVG — inherit color, avoid gallery .modula img { width:100% } on icons */
+		svg {
+			display: block;
+			flex-shrink: 0;
+			fill: currentColor;
+		}
+
+		/* Dark stack over image (distinct from light preview toolbar) */
+		&__shade {
+			position: absolute;
+			inset: 0;
+			background: $mod-takeover-admin-tile-shade;
+			opacity: 0;
+			transition: opacity 0.18s ease;
+			pointer-events: none;
+		}
+
+		/* Same language as .modula-gallery-takeover__preview-segment — dark stack over the image */
+		&__actions {
+			position: absolute;
+			top: $mod-space-8;
+			left: $mod-space-8;
+			z-index: 2;
+			display: flex;
+			flex-direction: column;
+			gap: 0;
+			padding: $mod-space-3;
+			border-radius: $mod-radius-6;
+			background: $mod-takeover-admin-actions-surface;
+			border: 1px solid $mod-takeover-badge-muted-border;
+			box-shadow: $mod-takeover-admin-actions-shadow;
+			opacity: 0;
+			transition: opacity 0.18s ease;
+		}
+
+		&__btn {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+			width: $mod-space-36;
+			height: $mod-space-34;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			line-height: 1;
+			border: none;
+			border-radius: $mod-radius-4;
+			cursor: pointer;
+			background: transparent;
+			color: $mod-takeover-ink-on-dark-primary;
+			box-shadow: none;
+			-webkit-font-smoothing: antialiased;
+			transition:
+				background 0.15s ease,
+				color 0.15s ease;
+
+			&:not(:first-child) {
+				box-shadow: 0 -1px 0 $mod-takeover-admin-btn-divider;
+			}
+
+			&:hover {
+				background: $mod-takeover-dark-hover-overlay;
+				color: $mod-takeover-ink-on-dark;
+			}
+
+			&:focus {
+				outline: none;
+			}
+
+			&:focus-visible {
+				box-shadow: 0 0 0 2px $mod-takeover-focus-ring-neutral;
+				position: relative;
+				z-index: 1;
+			}
+		}
+
+		&__btn--danger {
+			color: $mod-takeover-danger-ink-soft;
+
+			&:hover {
+				background: $mod-takeover-danger-hover-bg;
+				color: $mod-takeover-danger-hover-ink;
+			}
+		}
+	}
+
+	/*
+	 * Show shade + actions when the tile is hovered or a control inside has focus.
+	 * Do not rely only on :hover on .modula-gallery-preview-item-admin — the pointer often
+	 * hits the image / link under the transparent layer, so that selector never matches.
+	 */
+	.modula-item:hover .modula-gallery-preview-item-admin__shade,
+	.modula-item:focus-within .modula-gallery-preview-item-admin__shade {
+		opacity: 1;
+	}
+
+	.modula-item:hover .modula-gallery-preview-item-admin__actions,
+	.modula-item:focus-within .modula-gallery-preview-item-admin__actions {
+		opacity: 1;
+	}
+}

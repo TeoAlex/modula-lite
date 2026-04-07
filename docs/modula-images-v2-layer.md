@@ -15,7 +15,7 @@ Implementarea din §6, §11 și **planul pentru agent (§12)** vizează **exclus
 | Ce | Detaliu |
 |----|---------|
 | **Sursă de adevăr v1** | Post meta `modula-images` — array de obiecte (rânduri), folosit de CPT, REST upload, multe integrări. |
-| **Derivat v2** | Post meta `modula_images_v2` — JSON, scris la fiecare salvare/sync din `modula-images`, **nu înlocuiește** v1. |
+| **Derivat v2** | Post meta `modula_images_v2` — JSON envelopă; rânduri imagine derivate din `modula-images`, plus **rânduri încorporate (bloc conținut / shortcode) care există doar în v2** și se păstrează la sync prin `Images\Item_Merge`. |
 | **Citire canonică v2** | `Meta_Sync::get_images_v2()` — pentru **codul modern**; suportă envelopă, blob unic vechi sau listă JSON (migrații interne / QA), fără cerință de suport pentru stack-ul vechi de front. |
 | **Nou în cod** | `Modula\V2\Images\Adapter` — normalizare tipuri + **envelopă** `{ format, version, items }` la scriere; citire retro-compatibilă cu JSON vechi `[ {...}, ... ]`. |
 | **Paginare** | Încă **nu** implementată end-to-end; §6 descrie **modelul unic** țintă: chunk-uri + manifest, rânduri slabe, filtrare și paginare UI **pe server**. |
@@ -51,14 +51,24 @@ Implementarea din §6, §11 și **planul pentru agent (§12)** vizează **exclus
 ```json
 {
   "format": "modula-gallery-items-v2",
-  "version": 1,
+  "version": 2,
   "items": [ { "id": 1456, "halign": "center", ... }, ... ]
 }
 ```
 
 4. În DB rămâne un singur string JSON în `modula_images_v2`.
 
-**Schema conceptuală** a unui rând este deja documentată în `settings-v2-document.php` sub cheia `items` (id, halign, valign, video_*, exif_*, etc.).
+**Versiunea 2 a envelopă** (`Images\Adapter::STORAGE_VERSION = 2`): același `format`, `version` incrementat; lista `items` poate fi **amestecată** — rânduri imagine (implicit `itemKind` absent sau `image`) și rânduri **doar v2**:
+
+| `itemKind` | Rol | Câmpuri principale |
+|------------|-----|-------------------|
+| `image` (implicit) | Atașament / același contract ca `modula-images` | `id`, URL-uri, focal, video_*, … |
+| `content_block` | Bloc HTML solid în grid | `embeddedId` (UUID), `afterAttachmentId`, `afterOrdinal`, `title`, `description`, `blockBodyHtml`, culori, `width`/`height` |
+| `shortcode` | Shortcode stocat și randat server-side | `embeddedId`, ancore ca mai sus, `shortcodeRaw` |
+
+Ancorele `afterAttachmentId` / `afterOrdinal` (0-based) indică **după care apare acest rând** când `modula-images` este reconstruit și v2 este rebifat prin `Item_Merge::merge_v1_with_preserved_embedded()`. `POST …/save-merged-items` trimite lista completă interclasată și actualizează v1 (doar imagini) + v2 într-un singur pas (`Meta_Sync::persist_merged_gallery_items`).
+
+**Schema conceptuală** a unui rând imagine rămâne în `settings-v2-document.php` sub `items`; rândurile încorporate sunt extensii ale aceluiași array în meta `modula_images_v2`, nu în `modula-images`.
 
 ---
 
@@ -151,7 +161,10 @@ Regula din §11: dacă paginarea e activă și **afișezi mai puțin** decât to
 | `Meta_Sync::IMAGES_V2_META_KEY` | `modula_images_v2` |
 | `Meta_Sync::IMAGES_V2_MANIFEST_META_KEY` | rezervat (`modula_images_v2_manifest`) — documentat, nefolosit încă |
 | `Images\Adapter::STORAGE_FORMAT` | `modula-gallery-items-v2` |
-| `Images\Adapter::STORAGE_VERSION` | `1` |
+| `Images\Adapter::STORAGE_VERSION` | `2` (v2: rânduri `content_block` / `shortcode` în `items`) |
+| `Images\Item_Merge` | Reînserează rândurile încorporate după sync din v1 |
+| `Meta_Sync::persist_merged_gallery_items()` | Salvează listă mixtă din editor REST; gard `internal_modula_images_write` |
+| REST `…/upload/save-merged-items` | Body `{ items: [...] }` |
 | `modula_v2_images_before_save` | `(array $images, int $post_id)` înainte de normalizare |
 | `modula_v2_normalize_image_row_before` | `(array $row, int $index)` |
 | `modula_v2_normalize_images_list` | `(array $normalized, array $original)` |

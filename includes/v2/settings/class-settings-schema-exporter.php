@@ -132,7 +132,8 @@ class Settings_Schema_Exporter {
 			$rest['editorPresentationOnly'],
 			$rest['editorStateKey'],
 			$rest['editorMetadataModalGate'],
-			$rest['editorMetadataIcon']
+			$rest['editorMetadataIcon'],
+			$rest['editorAdvancedOnly']
 		);
 		return $rest;
 	}
@@ -296,6 +297,7 @@ class Settings_Schema_Exporter {
 			'/^groups\.\d+\.fields\.\d+\.control\.saveFirstMessage$/',
 			'/^groups\.\d+\.fields\.\d+\.control\.optionLabels\.[^.]+$/',
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.(title|description)$/',
+			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.auxiliaryPanel\.(title|description)$/',
 			'/^GROUP_LABELS\.[a-zA-Z0-9_-]+$/',
 			'/^imageMetadataModal\.tabs\.\d+\.title$/',
 			'/^imageMetadataModal\.tabs\.\d+\.fields\.\d+\.editorLabel$/',

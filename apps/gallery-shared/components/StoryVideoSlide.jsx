@@ -19,6 +19,7 @@ import {
  * @param {Function} [props.onPlaybackEnded] - After HTML5 ended or iframe fallback timeout
  * @param {number}   props.iframeFallbackMs - Max time on iframe slide before auto-advance
  * @param {import('react').ReactNode} [props.children] - e.g. caption
+ * @param {import('react').ReactNode} [props.previewAdminToolbar] - Settings-editor hover actions
  */
 export default function StoryVideoSlide({
 	vm,
@@ -27,6 +28,7 @@ export default function StoryVideoSlide({
 	onPlaybackEnded,
 	iframeFallbackMs,
 	children = null,
+	previewAdminToolbar = null,
 }) {
 	const {
 		item,
@@ -156,6 +158,13 @@ export default function StoryVideoSlide({
 				{media}
 				{children}
 			</div>
+			{previewAdminToolbar ? (
+				<div className="modula-item-preview-admin-mount">
+					<div className="modula-item-preview-admin-mount__inner">
+						{previewAdminToolbar}
+					</div>
+				</div>
+			) : null}
 			<div
 				className="modula-item-overlay"
 				style={{ position: 'absolute', inset: 0 }}

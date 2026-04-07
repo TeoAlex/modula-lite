@@ -13,7 +13,7 @@
 import { evaluateWhen } from './fieldVisibility';
 
 /**
- * @param {{ name: string, visibleWhen?: object }} category
+ * @param {{ name: string, visibleWhen?: object }}  category
  * @param {Record<string, Record<string, unknown>>} groupedValues TanStack form values (grouped shape).
  * @return {boolean}
  */
@@ -26,7 +26,7 @@ export function isCategoryVisible(category, groupedValues) {
 
 /**
  * @param {Array<{ name: string, visibleWhen?: object }>} categories
- * @param {Record<string, Record<string, unknown>>} groupedValues
+ * @param {Record<string, Record<string, unknown>>}       groupedValues
  * @return {typeof categories}
  */
 export function getVisibleCategories(categories, groupedValues) {

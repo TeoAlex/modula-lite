@@ -145,6 +145,50 @@ class Gallery_Upload_Controller {
 
 		register_rest_route(
 			self::NAMESPACE,
+			$base . '/set-gallery-sorting',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'set_gallery_sorting' ),
+				'permission_callback' => $edit_perm,
+				'args'                => $id_args,
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			$base . '/reorder-images',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'reorder_images' ),
+				'permission_callback' => $edit_perm,
+				'args'                => $id_args,
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			$base . '/apply-sorting-and-order',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'apply_sorting_and_order' ),
+				'permission_callback' => $edit_perm,
+				'args'                => $id_args,
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			$base . '/save-merged-items',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'save_merged_items' ),
+				'permission_callback' => $edit_perm,
+				'args'                => $id_args,
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			$base . '/unzip',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -552,6 +596,234 @@ class Gallery_Upload_Controller {
 		self::persist_modula_images_list( $gallery_id, $images );
 
 		return new \WP_REST_Response( array( 'image' => $images[ $index ] ), 200 );
+	}
+
+	/**
+	 * Whitelisted `modulaSorting` keys (aligned with Modula Pro gallery sorting metabox).
+	 *
+	 * @return string[]
+	 */
+	private static function gallery_sorting_whitelist() {
+		return array(
+			'manual',
+			'dateCreatedNew',
+			'dateCreatedOld',
+			'dateModifiedFirst',
+			'dateModifiedLast',
+			'titleAZ',
+			'titleZA',
+			'random',
+		);
+	}
+
+	/**
+	 * Build reordered `modula-images` rows from an attachment ID sequence (multiset-safe for duplicate IDs).
+	 *
+	 * @param int   $gallery_id Gallery post ID.
+	 * @param array $order      Raw order from JSON (attachment IDs).
+	 * @return array<int, array<string, mixed>>|\WP_Error New rows on success.
+	 */
+	private static function build_reordered_rows_from_order( $gallery_id, array $order ) {
+		$images = self::get_modula_images_list( $gallery_id );
+		if ( count( $order ) !== count( $images ) ) {
+			return new \WP_Error(
+				'modula_bad_order',
+				__( 'Reorder list length does not match gallery images.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$expected = array();
+		foreach ( $images as $row ) {
+			$expected[] = isset( $row['id'] ) ? absint( $row['id'] ) : 0;
+		}
+		$normalized = array();
+		foreach ( $order as $raw_id ) {
+			$normalized[] = absint( $raw_id );
+		}
+		$expected_sorted = $expected;
+		$got_sorted      = $normalized;
+		sort( $expected_sorted, SORT_NUMERIC );
+		sort( $got_sorted, SORT_NUMERIC );
+		if ( $expected_sorted !== $got_sorted ) {
+			return new \WP_Error(
+				'modula_bad_order',
+				__( 'Reorder list does not match gallery image IDs.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$remaining = $images;
+		$new_rows  = array();
+		foreach ( $normalized as $want_id ) {
+			$found = false;
+			foreach ( $remaining as $idx => $row ) {
+				$rid = isset( $row['id'] ) ? absint( $row['id'] ) : 0;
+				if ( $rid === $want_id ) {
+					$new_rows[] = $row;
+					unset( $remaining[ $idx ] );
+					$remaining = array_values( $remaining );
+					$found     = true;
+					break;
+				}
+			}
+			if ( ! $found ) {
+				return new \WP_Error(
+					'modula_bad_order',
+					__( 'Could not apply reorder (missing row).', 'modula-best-grid-gallery' ),
+					array( 'status' => 400 )
+				);
+			}
+		}
+		return $new_rows;
+	}
+
+	/**
+	 * Atomically persist `modulaSorting` and, when applicable, `modula-images` row order in one request.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function apply_sorting_and_order( $request ) {
+		$upload = \Modula_Gallery_Upload::get_instance();
+		if ( ! $upload->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$gallery_id = (int) $request['id'];
+		$params     = $request->get_json_params();
+		$sorting    = isset( $params['sorting'] ) ? sanitize_text_field( (string) $params['sorting'] ) : '';
+		if ( ! in_array( $sorting, self::gallery_sorting_whitelist(), true ) ) {
+			return new \WP_Error(
+				'modula_bad_sorting',
+				__( 'Invalid gallery sorting mode.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( 'manual' === $sorting ) {
+			$order = isset( $params['order'] ) && is_array( $params['order'] ) ? $params['order'] : null;
+			if ( null !== $order && array() !== $order ) {
+				$new_rows = self::build_reordered_rows_from_order( $gallery_id, $order );
+				if ( is_wp_error( $new_rows ) ) {
+					return $new_rows;
+				}
+				self::persist_modula_images_list( $gallery_id, $new_rows );
+			}
+			update_post_meta( $gallery_id, 'modulaSorting', 'manual' );
+			return new \WP_REST_Response( array( 'ok' => true, 'sorting' => 'manual' ), 200 );
+		}
+
+		$order = isset( $params['order'] ) && is_array( $params['order'] ) ? $params['order'] : null;
+		if ( null === $order ) {
+			return new \WP_Error(
+				'modula_bad_request',
+				__( 'Order is required for this sorting mode.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$new_rows = self::build_reordered_rows_from_order( $gallery_id, $order );
+		if ( is_wp_error( $new_rows ) ) {
+			return $new_rows;
+		}
+		self::persist_modula_images_list( $gallery_id, $new_rows );
+		update_post_meta( $gallery_id, 'modulaSorting', $sorting );
+		return new \WP_REST_Response( array( 'ok' => true, 'sorting' => $sorting ), 200 );
+	}
+
+	/**
+	 * Persist gallery sort mode (post meta `modulaSorting`).
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function set_gallery_sorting( $request ) {
+		$upload = \Modula_Gallery_Upload::get_instance();
+		if ( ! $upload->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$gallery_id = (int) $request['id'];
+		$params     = $request->get_json_params();
+		$sorting    = isset( $params['sorting'] ) ? sanitize_text_field( (string) $params['sorting'] ) : '';
+		if ( ! in_array( $sorting, self::gallery_sorting_whitelist(), true ) ) {
+			return new \WP_Error(
+				'modula_bad_sorting',
+				__( 'Invalid gallery sorting mode.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		update_post_meta( $gallery_id, 'modulaSorting', $sorting );
+		return new \WP_REST_Response( array( 'ok' => true, 'sorting' => $sorting ), 200 );
+	}
+
+	/**
+	 * Reorder `modula-images` rows to match attachment ID sequence (multiset-safe for duplicate IDs).
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function reorder_images( $request ) {
+		$upload = \Modula_Gallery_Upload::get_instance();
+		if ( ! $upload->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$gallery_id = (int) $request['id'];
+		$params     = $request->get_json_params();
+		$order      = isset( $params['order'] ) && is_array( $params['order'] ) ? $params['order'] : null;
+		if ( null === $order ) {
+			return new \WP_Error(
+				'modula_bad_request',
+				__( 'Invalid reorder payload.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$new_rows = self::build_reordered_rows_from_order( $gallery_id, $order );
+		if ( is_wp_error( $new_rows ) ) {
+			return $new_rows;
+		}
+		self::persist_modula_images_list( $gallery_id, $new_rows );
+		return new \WP_REST_Response( array( 'ok' => true ), 200 );
+	}
+
+	/**
+	 * Persist full merged catalog (attachment rows + v2 embedded items). Updates modula-images (images only)
+	 * and modula_images_v2 (canonical interleaved order).
+	 *
+	 * @param \WP_REST_Request $request Request JSON: { items: Array<row> } (raw rows, camelCase allowed for read-only echo).
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function save_merged_items( $request ) {
+		$upload = \Modula_Gallery_Upload::get_instance();
+		if ( ! $upload->check_user_upload_rights() ) {
+			return new \WP_Error(
+				'modula_forbidden',
+				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		$gallery_id = (int) $request['id'];
+		$params     = $request->get_json_params();
+		if ( ! is_array( $params ) || ! isset( $params['items'] ) || ! is_array( $params['items'] ) ) {
+			return new \WP_Error(
+				'modula_bad_request',
+				__( 'Invalid items payload.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		$result = \Modula\V2\Meta_Sync::persist_merged_gallery_items( $gallery_id, $params['items'] );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		return new \WP_REST_Response( array( 'ok' => true ), 200 );
 	}
 
 	/**

@@ -2,6 +2,8 @@
 @forward 'spacing';
 @use 'radii' as *;
 @forward 'radii';
+@use 'takeover-theme' as *;
+@forward 'takeover-theme';
 
 // Shared “chip” height so Exit (link) and Save (WP Button) share one baseline and center line.
 $modula-topbar-action-h: $mod-space-32;

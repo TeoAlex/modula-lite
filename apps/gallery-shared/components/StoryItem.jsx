@@ -5,16 +5,21 @@
  * @package
  */
 
+import { useSelector } from 'react-redux';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
+import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
 import { isStoryVideoItem } from '../utils/storyVideo';
+import GalleryPreviewItemAdminToolbar from './GalleryPreviewItemAdminToolbar';
 import GalleryItemMarkup from './GalleryItemMarkup';
 import StoryVideoSlide from './StoryVideoSlide';
+import EmbeddedGalleryItem from './EmbeddedGalleryItem';
 
 /**
  * @param {Object} props
  * @param {Object} props.itemData
  * @param {Object} props.config
  * @param {boolean} [props.isActive]
+ * @param {boolean} [props.isEditorStack] - Settings-editor: stacked slides, no carousel / no autoplay.
  * @param {Function} [props.onVideoEnded]
  * @param {number} [props.videoIframeFallbackMs]
  */
@@ -22,9 +27,25 @@ export default function StoryItem({
 	itemData,
 	config,
 	isActive = false,
+	isEditorStack = false,
 	onVideoEnded,
 	videoIframeFallbackMs = 45000,
 }) {
+	const showStoryPreviewToolbar = useSelector(
+		(s) =>
+			s.gallery.metadata?.displayContext === 'settings-editor-preview' ||
+			s.gallery.metadata?.staticStoryLayout === true
+	);
+	const previewAdminToolbar = showStoryPreviewToolbar ? (
+		<GalleryPreviewItemAdminToolbar itemData={itemData} />
+	) : null;
+
+	if (isEmbeddedGalleryItemRow(itemData)) {
+		return (
+			<EmbeddedGalleryItem itemData={itemData} config={config} />
+		);
+	}
+
 	const vm = getGalleryItemViewModel(itemData, config, {
 		includeItemLink: true,
 		fillSlot: true,
@@ -57,15 +78,18 @@ export default function StoryItem({
 		);
 	}
 
+	const slideActive = isEditorStack ? false : isActive;
+
 	// isStoryVideoItem includes videoUrl, video_url, and videoSrc (adapter / Pro).
 	if (isStoryVideoItem(itemData)) {
 		return (
 			<StoryVideoSlide
 				vm={vm}
 				itemData={itemData}
-				isActive={isActive}
+				isActive={slideActive}
 				onPlaybackEnded={onVideoEnded}
 				iframeFallbackMs={videoIframeFallbackMs}
+				previewAdminToolbar={previewAdminToolbar}
 			>
 				{captionNode}
 			</StoryVideoSlide>
@@ -77,6 +101,7 @@ export default function StoryItem({
 			vm={vm}
 			imageWrapperClass="modula-story-image-wrapper"
 			afterImage={captionNode}
+			previewAdminToolbar={previewAdminToolbar}
 		/>
 	);
 }

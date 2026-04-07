@@ -907,6 +907,9 @@ class Modula_Gallery_Upload {
 		if ( 'modula-gallery' !== $current_screen->post_type ) {
 			return;
 		}
+		if ( class_exists( '\Modula\V2\Admin\Gallery_Takeover_Admin' ) && \Modula\V2\Admin\Gallery_Takeover_Admin::should_use_takeover() ) {
+			return;
+		}
 		$this->required_scripts();
 		wp_enqueue_style( 'media-upload' );
 		wp_enqueue_style( 'thickbox' );

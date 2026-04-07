@@ -6,6 +6,7 @@
 
 import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
+import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
 
 export default function VideoLayout() {
 	const items = useSelector((state) => state.items.items);
@@ -14,9 +15,9 @@ export default function VideoLayout() {
 	return (
 		<div className="modula-items modula-video">
 			{Array.isArray(items) &&
-				items.map((item) => (
+				items.map((item, idx) => (
 					<GalleryItem
-						key={item.id}
+						key={galleryItemRowKey(item, idx)}
 						itemData={item}
 						config={config}
 					/>

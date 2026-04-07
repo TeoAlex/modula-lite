@@ -1,0 +1,155 @@
+@use 'variables' as *;
+
+// Command palette (portal to body) — compact centered panel, not WP Modal chrome.
+.modula-cmd-palette {
+	position: fixed;
+	inset: 0;
+	z-index: 1000000;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: min(12vh, 6rem) $mod-space-12 $mod-space-16;
+	box-sizing: border-box;
+}
+
+.modula-cmd-palette__backdrop {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background: rgba(0, 0, 0, 0.52);
+	backdrop-filter: blur(2px);
+	cursor: default;
+}
+
+.modula-cmd-palette__panel {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: 34rem;
+	max-height: min(70vh, 28rem);
+	display: flex;
+	flex-direction: column;
+	background: #1e1e1e;
+	color: rgba(255, 255, 255, 0.92);
+	color-scheme: dark;
+	border-radius: 12px;
+	border: 1px solid #3c434a;
+	box-shadow:
+		0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+		0 25px 50px -12px rgba(0, 0, 0, 0.55);
+	overflow: hidden;
+}
+
+.modula-cmd-palette__header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: $mod-space-10;
+	padding: $mod-space-10 $mod-space-12;
+	border-bottom: 1px solid #2c3338;
+	flex-shrink: 0;
+}
+
+.modula-cmd-palette__title {
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: rgba(255, 255, 255, 0.55);
+}
+
+.modula-cmd-palette__hints {
+	font-size: 11px;
+	color: rgba(255, 255, 255, 0.4);
+	white-space: nowrap;
+}
+
+.modula-cmd-palette__input-wrap {
+	padding: $mod-space-10 $mod-space-12;
+	flex-shrink: 0;
+	border-bottom: 1px solid #2c3338;
+}
+
+// wp-admin forces light `input`/`input[type="search"]` — override withpanel scope + !important.
+.modula-cmd-palette__input,
+.modula-cmd-palette__panel input.modula-cmd-palette__input {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 10px 12px;
+	font-size: 15px;
+	line-height: 1.4;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 1px solid #50575e;
+	border-radius: 8px;
+	background-color: #2c3338 !important;
+	background-image: none !important;
+	color: rgba(255, 255, 255, 0.95) !important;
+	box-shadow: none;
+
+	&::placeholder {
+		color: rgba(255, 255, 255, 0.42) !important;
+		opacity: 1;
+	}
+
+	&:focus {
+		border-color: #3582c4 !important;
+		outline: none !important;
+		background-color: #2c3338 !important;
+		color: rgba(255, 255, 255, 0.98) !important;
+		box-shadow: 0 0 0 1px #3582c4;
+	}
+}
+
+.modula-cmd-palette__list {
+	list-style: none;
+	margin: 0;
+	padding: $mod-space-6 0;
+	overflow-y: auto;
+	flex: 1;
+	min-height: 0;
+	scrollbar-width: thin;
+	scrollbar-color: #50575e #1e1e1e;
+}
+
+.modula-cmd-palette__empty {
+	margin: 0;
+	padding: $mod-space-16 $mod-space-12;
+	color: rgba(255, 255, 255, 0.45);
+	font-size: 13px;
+	text-align: center;
+}
+
+.modula-cmd-palette__item {
+	margin: 0;
+	padding: $mod-space-8 $mod-space-12;
+	cursor: pointer;
+	font-size: 13px;
+	line-height: 1.35;
+	border-left: 3px solid transparent;
+
+	&:hover {
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	&.is-active {
+		background: rgba(34, 113, 177, 0.22);
+		border-left-color: #2271b1;
+	}
+}
+
+.modula-cmd-palette__item-title {
+	display: block;
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.95);
+}
+
+.modula-cmd-palette__item-meta {
+	display: block;
+	margin-top: $mod-space-4;
+	font-size: 11px;
+	color: rgba(255, 255, 255, 0.45);
+	font-variant-numeric: tabular-nums;
+}

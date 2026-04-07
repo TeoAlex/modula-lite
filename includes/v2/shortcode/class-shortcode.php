@@ -98,6 +98,7 @@ class Shortcode {
 		}
 
 		$this->enqueue_assets( $settings['flat'] );
+		$this->enqueue_content_block_google_fonts_for_images( $images );
 
 		$gallery_data    = $this->build_gallery_data( $gallery_id, $settings, $images, 'public' );
 		$images_for_html = $images;
@@ -273,9 +274,10 @@ class Shortcode {
 			$settings
 		);
 
-		$shuffle_on = ! empty( $settings['shuffle'] ) && ( true === $settings['shuffle'] || '1' === $settings['shuffle'] || 1 === $settings['shuffle'] );
+		$shuffle_on     = ! empty( $settings['shuffle'] ) && ( true === $settings['shuffle'] || '1' === $settings['shuffle'] || 1 === $settings['shuffle'] );
 		$editor_preview = is_string( $context ) && 'settings_editor' === $context;
-		if ( $shuffle_on && in_array( $type, $shuffle_permitted, true ) && ! $editor_preview ) {
+		$has_embedded   = $this->list_contains_embedded_items( $images );
+		if ( $shuffle_on && in_array( $type, $shuffle_permitted, true ) && ! $editor_preview && ! $has_embedded ) {
 			$images = $this->deterministic_shuffle( $images, $gallery_id );
 		}
 
@@ -289,7 +291,20 @@ class Shortcode {
 			return $images;
 		}
 
-		$image_ids = array_filter( wp_list_pluck( $images, 'id' ) );
+		$image_ids = array();
+		foreach ( $images as $im ) {
+			if ( ! is_array( $im ) || \Modula\V2\Images\Adapter::is_embedded_gallery_item( $im ) ) {
+				continue;
+			}
+			if ( ! isset( $im['id'] ) ) {
+				continue;
+			}
+			$iid = absint( $im['id'] );
+			if ( $iid > 0 ) {
+				$image_ids[] = $iid;
+			}
+		}
+		$image_ids = array_values( array_unique( $image_ids ) );
 		if ( empty( $image_ids ) ) {
 			return $images;
 		}
@@ -400,6 +415,39 @@ class Shortcode {
 		}
 	}
 
+	/**
+	 * Enqueue Google Fonts CSS for content_block rows that use `gf-*` presets (one request per unique combination).
+	 *
+	 * @param array<int, mixed> $images Gallery rows (attachments + embedded).
+	 */
+	private function enqueue_content_block_google_fonts_for_images( $images ) {
+		if ( ! is_array( $images ) ) {
+			return;
+		}
+		$presets = array();
+		foreach ( $images as $row ) {
+			if ( ! is_array( $row ) || ! \Modula\V2\Images\Adapter::is_embedded_gallery_item( $row ) ) {
+				continue;
+			}
+			if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK !== \Modula\V2\Images\Adapter::get_item_kind( $row ) ) {
+				continue;
+			}
+			$fp = isset( $row['blockFontPreset'] ) ? sanitize_key( (string) $row['blockFontPreset'] ) : '';
+			if ( '' !== $fp && 0 === strpos( $fp, 'gf-' ) ) {
+				$presets[] = $fp;
+			}
+		}
+		$url = \Modula_Frontend_Adapter::content_block_google_fonts_stylesheet_url_for_presets( $presets );
+		if ( ! is_string( $url ) || '' === $url ) {
+			return;
+		}
+		$handle = 'modula-cb-gf-' . md5( $url );
+		if ( ! wp_style_is( $handle, 'registered' ) ) {
+			wp_register_style( $handle, $url, array(), null );
+		}
+		wp_enqueue_style( $handle );
+	}
+
 	private function build_gallery_data( $gallery_id, $settings, $images, $context = 'public' ) {
 		$context        = is_string( $context ) ? $context : 'public';
 		$editor_preview = ( 'settings_editor' === $context );
@@ -471,8 +519,11 @@ class Shortcode {
 						if ( ! is_array( $item ) ) {
 							continue;
 						}
+						if ( ! empty( $item['itemKind'] ) && \Modula\V2\Images\Adapter::ITEM_KIND_IMAGE !== $item['itemKind'] ) {
+							continue;
+						}
 						$id = isset( $item['id'] ) ? (string) $item['id'] : '';
-						if ( $id !== '' && isset( $row_index_by_id[ $id ] ) ) {
+						if ( $id !== '' && ctype_digit( $id ) && isset( $row_index_by_id[ $id ] ) ) {
 							$item['modulaRowIndex'] = $row_index_by_id[ $id ];
 						}
 					}
@@ -486,6 +537,18 @@ class Shortcode {
 
 			$gallery_data['metadata']['catalogPaged']    = false;
 			$gallery_data['metadata']['displayContext']   = 'settings-editor-preview';
+			/*
+			 * Story: never rely on Fancyapps Carousel in the settings-editor preview bootstrap.
+			 * Carousel init reparents DOM and breaks React-controlled admin toolbars; the app
+			 * renders a static slide stack instead (see StoryLayout staticStoryLayout branch).
+			 */
+			if ( 'story' === $type ) {
+				$gallery_data['metadata']['staticStoryLayout'] = true;
+			}
+			$sorting_meta = get_post_meta( $gallery_id, 'modulaSorting', true );
+			$gallery_data['metadata']['gallerySorting']    = is_string( $sorting_meta ) && $sorting_meta !== ''
+				? $sorting_meta
+				: 'manual';
 			$gallery_data['pagination']['enabled']       = false;
 			$gallery_data['pagination']['type']          = 'client';
 			$gallery_data['pagination']['mode']          = 'page';
@@ -523,6 +586,13 @@ class Shortcode {
 	private function build_converted_items_list( $gallery_id, array $flat, array $rows_to_convert, array $full_images ) {
 		$items = array();
 		foreach ( $rows_to_convert as $image ) {
+			if ( is_array( $image ) && \Modula\V2\Images\Adapter::is_embedded_gallery_item( $image ) ) {
+				$embedded = \Modula_Frontend_Adapter::convert_embedded_gallery_item_for_json( $image, $flat );
+				if ( ! empty( $embedded ) && is_array( $embedded ) ) {
+					$items[] = $embedded;
+				}
+				continue;
+			}
 			if ( ! $this->is_valid_image( $image ) ) {
 				continue;
 			}
@@ -617,18 +687,6 @@ class Shortcode {
 		);
 	}
 
-	private function get_inview_setting( $type, $settings ) {
-		$inview_permitted = apply_filters(
-			'modula_loading_inview_grids',
-			array( 'custom-grid', 'creative-gallery', 'grid', 'justified-grid', 'parallax-masonry', 'uniform-grid' ),
-			$settings
-		);
-
-		return isset( $settings['inView'] ) &&
-			boolval( $settings['inView'] ) &&
-			in_array( $type, $inview_permitted, true );
-	}
-
 	private function render_output( $gallery_id, $settings, $gallery_data, $images ) {
 		$classes = $this->get_container_classes( $settings['align'] );
 
@@ -654,6 +712,10 @@ class Shortcode {
 
 	private function render_items( $images, $settings, $gallery_id ) {
 		foreach ( $images as $image ) {
+			if ( is_array( $image ) && \Modula\V2\Images\Adapter::is_embedded_gallery_item( $image ) ) {
+				echo $this->render_embedded_item_markup( $image, $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				continue;
+			}
 			if ( ! $this->is_valid_image( $image ) ) {
 				continue;
 			}
@@ -682,6 +744,93 @@ class Shortcode {
 		$item_is_not_image = ( is_wp_error( $image_object ) || ! $image_object || get_post_type( $image_object ) !== 'attachment' );
 
 		return ! apply_filters( 'modula_check_item_not_image', $item_is_not_image, $image );
+	}
+
+	/**
+	 * @param array<string, mixed> $images Raw rows.
+	 */
+	private function list_contains_embedded_items( $images ): bool {
+		if ( ! is_array( $images ) ) {
+			return false;
+		}
+		foreach ( $images as $row ) {
+			if ( is_array( $row ) && \Modula\V2\Images\Adapter::is_embedded_gallery_item( $row ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Front HTML for v2 embedded rows (matches React shell classes where possible).
+	 *
+	 * @param array<string, mixed> $row      Normalized embedded row.
+	 * @param array<string, mixed> $settings Flat settings.
+	 * @return string
+	 */
+	private function render_embedded_item_markup( array $row, array $settings ) {
+		$json_item = \Modula_Frontend_Adapter::convert_embedded_gallery_item_for_json( $row, $settings );
+		if ( empty( $json_item ) || ! is_array( $json_item ) ) {
+			return '';
+		}
+		$kind            = \Modula\V2\Images\Adapter::get_item_kind( $row );
+		$item_classes    = isset( $json_item['itemClasses'] ) && is_array( $json_item['itemClasses'] ) ? $json_item['itemClasses'] : array( 'modula-item', 'modula-item--embedded' );
+		$item_attributes = isset( $json_item['itemAttributes'] ) && is_array( $json_item['itemAttributes'] ) ? $json_item['itemAttributes'] : array();
+		$w               = isset( $json_item['width'] ) ? absint( $json_item['width'] ) : 2;
+		$h               = isset( $json_item['height'] ) ? absint( $json_item['height'] ) : 2;
+		ob_start();
+		?>
+		<div class="<?php echo esc_attr( implode( ' ', $item_classes ) ); ?>"<?php echo \Modula_Helper::generate_attributes( $item_attributes ); ?>>
+			<div class="modula-item-overlay"></div>
+			<div class="modula-item-content modula-item-content--embedded">
+				<div class="modula-embedded-tile" style="<?php echo esc_attr( $this->embedded_tile_inline_style( $json_item, $kind ) ); ?>">
+					<?php if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK === $kind ) : ?>
+						<?php
+						$title = isset( $json_item['title'] ) ? (string) $json_item['title'] : '';
+						if ( '' !== $title ) :
+							?>
+							<div class="modula-embedded-block__title"><?php echo wp_kses_post( $title ); ?></div>
+						<?php endif; ?>
+						<?php
+						$desc = isset( $json_item['description'] ) ? (string) $json_item['description'] : '';
+						if ( '' !== $desc ) :
+							?>
+							<div class="modula-embedded-block__description"><?php echo wp_kses_post( wpautop( $desc ) ); ?></div>
+						<?php endif; ?>
+						<div class="modula-embedded-block__body"><?php echo wp_kses_post( isset( $json_item['blockBodyHtml'] ) ? (string) $json_item['blockBodyHtml'] : '' ); ?></div>
+					<?php elseif ( \Modula\V2\Images\Adapter::ITEM_KIND_SHORTCODE === $kind ) : ?>
+						<div class="modula-embedded-shortcode"><?php echo isset( $json_item['shortcodeHtml'] ) ? wp_kses_post( (string) $json_item['shortcodeHtml'] ) : ''; ?></div>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * @param array<string, mixed> $json_item Converted embedded item.
+	 */
+	private function embedded_tile_inline_style( array $json_item, string $kind ): string {
+		$pad_preset = isset( $json_item['blockPaddingPreset'] ) ? (string) $json_item['blockPaddingPreset'] : 'default';
+		$pad        = \Modula_Frontend_Adapter::content_block_padding_css( $pad_preset );
+		$parts      = array( 'box-sizing:border-box', 'width:100%', 'height:100%', 'padding:' . $pad, 'overflow:auto' );
+		if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK === $kind ) {
+			$bg = isset( $json_item['blockBackgroundColor'] ) ? (string) $json_item['blockBackgroundColor'] : '#ffd43b';
+			if ( preg_match( '/^#[0-9a-fA-F]{3,8}$/', $bg ) ) {
+				$parts[] = 'background-color:' . $bg;
+			} else {
+				$parts[] = 'background-color:#ffd43b';
+			}
+			if ( ! empty( $json_item['blockTextColor'] ) && preg_match( '/^#[0-9a-fA-F]{3,8}$/', (string) $json_item['blockTextColor'] ) ) {
+				$parts[] = 'color:' . (string) $json_item['blockTextColor'];
+			} else {
+				$parts[] = 'color:' . \Modula_Frontend_Adapter::contrasting_hex_for_background( $bg );
+			}
+			$font_preset = isset( $json_item['blockFontPreset'] ) ? (string) $json_item['blockFontPreset'] : 'default';
+			$parts[]     = 'font-family:' . \Modula_Frontend_Adapter::content_block_font_family_css( $font_preset );
+		}
+		return implode( ';', $parts );
 	}
 
 	private function deterministic_shuffle( $images, $gallery_id ) {

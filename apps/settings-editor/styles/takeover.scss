@@ -1,4 +1,5 @@
 // Full-screen CPT takeover — load order matches previous monolithic file.
+@use 'command-palette';
 @use 'takeover/shell';
 @use 'takeover/topbar';
 @use 'takeover/workspace-sidebar';

@@ -3,14 +3,20 @@
  *
  * @package
  */
-
-import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import { Carousel, Autoplay, Lazyload } from '@fancyapps/ui';
 import StoryItem from '../components/StoryItem';
 import StoryChrome from '../components/StoryChrome';
 import { storySettingsToCarousel } from '../utils/storySettingsToCarousel';
 import { isStoryVideoItem } from '../utils/storyVideo';
+import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
 
 /**
  * @param {*} api - Fancyapps Carousel instance.
@@ -67,6 +73,12 @@ function storyLightboxAllowedOnDevice($, config) {
 export default function StoryLayout() {
 	const items = useSelector((state) => state.items.items);
 	const config = useSelector((state) => state.gallery.config);
+	/** Same as PHP bootstrap `metadata.staticStoryLayout` for story + settings editor (no Fancy Carousel). */
+	const useStaticStoryLayout = useSelector(
+		(s) =>
+			s.gallery.metadata?.displayContext === 'settings-editor-preview' ||
+			s.gallery.metadata?.staticStoryLayout === true
+	);
 	const itemsRef = useRef(null);
 	const apiRef = useRef(null);
 	const [activeIndex, setActiveIndex] = useState(0);
@@ -92,7 +104,25 @@ export default function StoryLayout() {
 		[carouselOptions]
 	);
 
+	/**
+	 * Fancy Carousel mutates DOM under the ref root; force a clean subtree when order changes
+	 * so React does not call insertBefore against carousel-moved nodes (e.g. after reorder).
+	 */
+	/** Include index so duplicate attachment IDs and permutations remount Fancy Carousel reliably. */
+	const carouselItemsMountKey = useMemo(
+		() =>
+			Array.isArray(items)
+				? items
+						.map((it, i) => `${i}:${galleryItemRowKey(it, i)}`)
+						.join('|')
+				: '',
+		[items]
+	);
+
 	useEffect(() => {
+		if (useStaticStoryLayout) {
+			return undefined;
+		}
 		const mainEl = itemsRef.current;
 		if (!mainEl || !Array.isArray(items) || items.length === 0) {
 			return undefined;
@@ -163,7 +193,13 @@ export default function StoryLayout() {
 			apiRef.current = null;
 			mainInstance.destroy();
 		};
-	}, [items, optionsSignature, carouselOptions, useAutoplayPlugin]);
+	}, [
+		items,
+		optionsSignature,
+		carouselOptions,
+		useAutoplayPlugin,
+		useStaticStoryLayout,
+	]);
 
 	const goPrev = useCallback(() => {
 		apiRef.current?.prev?.();
@@ -173,7 +209,7 @@ export default function StoryLayout() {
 	}, []);
 
 	useEffect(() => {
-		if (config.lightbox !== 'fancybox') {
+		if (useStaticStoryLayout || config.lightbox !== 'fancybox') {
 			return undefined;
 		}
 		const win = typeof window !== 'undefined' ? window : undefined;
@@ -238,9 +274,36 @@ export default function StoryLayout() {
 		return () => {
 			$main.off('click.storyLightbox', '.modula-item-link', onClick);
 		};
-	}, [config, config.lightbox, config.lightboxOpts, items]);
+	}, [
+		config,
+		config.lightbox,
+		config.lightboxOpts,
+		items,
+		useStaticStoryLayout,
+	]);
 
 	const count = Array.isArray(items) ? items.length : 0;
+
+	if (useStaticStoryLayout) {
+		return (
+			<div className="modula-story modula-story--editor-preview">
+				<div className="modula-story__frame modula-story__frame--editor-preview">
+					<div className="modula-items modula-story-editor-stack">
+						{Array.isArray(items) &&
+							items.map((item, idx) => (
+								<StoryItem
+									key={`story-editor-${galleryItemRowKey(item, idx)}`}
+									itemData={item}
+									config={config}
+									isActive={false}
+									isEditorStack
+								/>
+							))}
+					</div>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className="modula-story">
@@ -254,11 +317,12 @@ export default function StoryLayout() {
 				<div
 					className="modula-items modula-story-carousel f-carousel"
 					ref={itemsRef}
+					key={carouselItemsMountKey}
 				>
 					{Array.isArray(items) &&
 						items.map((item, idx) => (
 							<StoryItem
-								key={`${String(item.id)}-${idx}`}
+								key={`story-${galleryItemRowKey(item, idx)}`}
 								itemData={item}
 								config={config}
 								isActive={idx === activeIndex}

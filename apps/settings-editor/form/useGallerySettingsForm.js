@@ -44,7 +44,6 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 	const lastServerSerializedRef = useRef('');
 	const patchMutation = usePatchGallerySettingsV2Mutation(galleryId);
 	const [clientError, setClientError] = useState('');
-	const [showAdvanced, setShowAdvanced] = useState(false);
 
 	const form = useForm({
 		defaultValues: initial,
@@ -81,8 +80,6 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		patchMutation,
 		clientError,
 		setClientError,
-		showAdvanced,
-		setShowAdvanced,
 		baselineRef,
 		lastServerSerializedRef,
 	};

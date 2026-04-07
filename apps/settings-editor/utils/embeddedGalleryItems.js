@@ -1,0 +1,148 @@
+/**
+ * V2-only embedded rows (content block / shortcode) in settings-editor preview + REST save-merged-items.
+ *
+ * @package
+ */
+
+import { DEFAULT_CONTENT_BLOCK_BACKGROUND } from 'gallery-shared/utils/contentBlockContrast';
+import {
+	DEFAULT_BLOCK_FONT_PRESET,
+	DEFAULT_BLOCK_PADDING_PRESET,
+} from 'gallery-shared/utils/contentBlockLayout';
+import {
+	isContentBlockGalleryItemRow,
+	isEmbeddedGalleryItemRow,
+} from 'gallery-shared/utils/embeddedGalleryItemKinds';
+
+export { isContentBlockGalleryItemRow, isEmbeddedGalleryItemRow };
+
+function newEmbeddedId() {
+	if (
+		typeof crypto !== 'undefined' &&
+		typeof crypto.randomUUID === 'function'
+	) {
+		return crypto.randomUUID();
+	}
+	return `emb-${Date.now().toString(36)}-${Math.random()
+		.toString(36)
+		.slice(2, 11)}`;
+}
+
+/**
+ * Anchor for Item_Merge: after last image occurrence in display-ordered core list.
+ *
+ * @param {Object[]} coreItems Striped Redux/core rows (no page breaks).
+ * @return {{ afterAttachmentId: number, afterOrdinal: number }} Merge anchor after the last image row.
+ */
+export function anchorAfterLastImageRow(coreItems) {
+	if (!Array.isArray(coreItems) || coreItems.length === 0) {
+		return { afterAttachmentId: 0, afterOrdinal: 0 };
+	}
+	/** @type {Record<number, number>} */
+	const counts = {};
+	let lastAid = 0;
+	let lastOrd = 0;
+	for (const row of coreItems) {
+		if (isEmbeddedGalleryItemRow(row)) {
+			continue;
+		}
+		const aid = Number(row?.id);
+		if (!Number.isFinite(aid) || aid <= 0) {
+			continue;
+		}
+		const occ = counts[aid] ?? 0;
+		counts[aid] = occ + 1;
+		lastAid = aid;
+		lastOrd = occ;
+	}
+	if (lastAid <= 0) {
+		return { afterAttachmentId: 0, afterOrdinal: 0 };
+	}
+	return { afterAttachmentId: lastAid, afterOrdinal: lastOrd };
+}
+
+/**
+ * New empty content block (v2 merge contract).
+ *
+ * @param {Object[]}                     coreItems
+ * @param {{ position?: 'start'|'end' }} [opts]    `start` → before first image (anchor 0,0); `end` → after last image (default).
+ * @return {Object} Fresh `content_block` row for the preview/save payload.
+ */
+export function buildNewContentBlockRow(coreItems, opts = {}) {
+	const position = opts.position === 'start' ? 'start' : 'end';
+	const embeddedId = newEmbeddedId();
+	const { afterAttachmentId, afterOrdinal } =
+		position === 'start'
+			? { afterAttachmentId: 0, afterOrdinal: 0 }
+			: anchorAfterLastImageRow(
+					Array.isArray(coreItems) ? coreItems : []
+				);
+	return {
+		itemKind: 'content_block',
+		embeddedId,
+		id: embeddedId,
+		afterAttachmentId,
+		afterOrdinal,
+		title: '',
+		description: '',
+		blockBodyHtml: '<p></p>',
+		blockBackgroundColor: DEFAULT_CONTENT_BLOCK_BACKGROUND,
+		blockTextColor: '',
+		blockPaddingPreset: DEFAULT_BLOCK_PADDING_PRESET,
+		blockFontPreset: DEFAULT_BLOCK_FONT_PRESET,
+		width: 2,
+		height: 2,
+	};
+}
+
+/**
+ * Clone rows for POST body (avoid mutating Redux objects).
+ *
+ * @param {Object[]} coreItems
+ * @return {Object[]} Shallow-cloned rows safe to POST.
+ */
+export function previewCoreItemsToSaveMergedPayload(coreItems) {
+	if (!Array.isArray(coreItems)) {
+		return [];
+	}
+	return coreItems.map((row) =>
+		row && typeof row === 'object' ? { ...row } : row
+	);
+}
+
+/**
+ * Refresh afterAttachmentId / afterOrdinal on embedded rows from final interleaved order
+ * so a later sync from modula-images + Item_Merge keeps the same visual order.
+ *
+ * @param {Object[]} items Mixed rows (mutate-safe: returns new array and row objects).
+ * @return {Object[]} Same order with updated `afterAttachmentId` / `afterOrdinal` on embedded rows.
+ */
+export function reanchorEmbeddedRowsInMergedList(items) {
+	if (!Array.isArray(items)) {
+		return [];
+	}
+	let lastAid = 0;
+	let lastOrd = 0;
+	/** @type {Record<number, number>} */
+	const counts = {};
+	return items.map((row) => {
+		if (!row || typeof row !== 'object') {
+			return row;
+		}
+		if (isEmbeddedGalleryItemRow(row)) {
+			return {
+				...row,
+				afterAttachmentId: lastAid,
+				afterOrdinal: lastOrd,
+			};
+		}
+		const aid = Number(row.id);
+		if (Number.isFinite(aid) && aid > 0) {
+			const occ = counts[aid] ?? 0;
+			counts[aid] = occ + 1;
+			lastAid = aid;
+			lastOrd = occ;
+		}
+		return row;
+	});
+}

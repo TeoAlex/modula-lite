@@ -23,7 +23,10 @@ function buildOptionGatesFromProEnhancements(pe) {
 		}
 		for (const t of types) {
 			if (typeof t === 'string' && t !== '') {
-				gates[t] = { kind: 'requiresExtension', extensionSlug: extSlug };
+				gates[t] = {
+					kind: 'requiresExtension',
+					extensionSlug: extSlug,
+				};
 			}
 		}
 	}
@@ -31,8 +34,8 @@ function buildOptionGatesFromProEnhancements(pe) {
 }
 
 /**
- * @param {object} field
- * @return {object}
+ * @param {Object} field
+ * @return {Object}
  */
 export function patchGeneralGalleryTypeField(field) {
 	if (field.groupedPath !== 'general.type') {

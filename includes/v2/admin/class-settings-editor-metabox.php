@@ -60,6 +60,76 @@ class Settings_Editor_Metabox {
 	}
 
 	/**
+	 * Shortcode rows for the gallery takeover sidebar (embed + Pro extras via filter).
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return list<array{id:string,label:string,code:string,description:string}>
+	 */
+	private static function get_gallery_shortcode_rows_for_editor( $post_id ) {
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 ) {
+			return array();
+		}
+		$post = get_post( $post_id );
+		if ( ! $post || 'modula-gallery' !== $post->post_type ) {
+			return array();
+		}
+		if ( 'auto-draft' === $post->post_status ) {
+			return array();
+		}
+
+		$main_description = sprintf(
+			// translators: %1$s and %2$s: HTML underline wrappers around “post or a page”.
+			__( 'You can use this to display your newly created gallery inside a %1$s post or a page %2$s.', 'modula-best-grid-gallery' ),
+			'<u>',
+			'</u>'
+		);
+
+		$rows   = array();
+		$rows[] = array(
+			'id'          => 'modula',
+			'label'       => __( 'Embed gallery', 'modula-best-grid-gallery' ),
+			'code'        => '[modula id="' . $post_id . '"]',
+			'description' => wp_kses_post( $main_description ),
+		);
+
+		$extra = apply_filters( 'modula_admin_aditional_shortcodes_dropdown', array(), $post );
+		if ( is_array( $extra ) ) {
+			foreach ( $extra as $key => $item ) {
+				if ( ! is_array( $item ) || empty( $item['code'] ) ) {
+					continue;
+				}
+				$desc = isset( $item['description'] ) ? (string) $item['description'] : '';
+				$rows[] = array(
+					'id'          => (string) $key,
+					'label'       => self::shortcode_row_label_for_key( (string) $key ),
+					'code'        => (string) $item['code'],
+					'description' => wp_kses_post( $desc ),
+				);
+			}
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * @param string $key Filter array key (e.g. modula_link).
+	 */
+	private static function shortcode_row_label_for_key( $key ) {
+		switch ( $key ) {
+			case 'modula_link':
+				return __( 'Link or image trigger', 'modula-best-grid-gallery' );
+			case 'modula_download':
+				return __( 'Download button', 'modula-best-grid-gallery' );
+			case 'standalone_permalink':
+				return __( 'Permalink', 'modula-best-grid-gallery' );
+			default:
+				$clean = str_replace( array( '_', '-' ), ' ', $key );
+				return ucwords( trim( $clean ) );
+		}
+	}
+
+	/**
 	 * Hook admin UI for the settings editor.
 	 *
 	 * @return void
@@ -151,7 +221,7 @@ class Settings_Editor_Metabox {
 		// Use the same version hash as the JS bundle (index.asset.php) so CSS cache
 		// busts on every webpack build; MODULA_LITE_VERSION alone stays stale until release.
 		$settings_editor_asset_path = MODULA_PATH . 'assets/js/admin/settings-editor/index.asset.php';
-		$settings_editor_style_ver    = MODULA_LITE_VERSION;
+		$settings_editor_style_ver  = MODULA_LITE_VERSION;
 		if ( file_exists( $settings_editor_asset_path ) ) {
 			$settings_editor_asset = require $settings_editor_asset_path;
 			if ( is_array( $settings_editor_asset ) && ! empty( $settings_editor_asset['version'] ) ) {
@@ -165,6 +235,17 @@ class Settings_Editor_Metabox {
 			array( 'wp-components' ),
 			$settings_editor_style_ver
 		);
+
+		$cb_gf_url = \Modula_Frontend_Adapter::content_block_google_fonts_stylesheet_url_for_presets(
+			array_keys( \Modula_Frontend_Adapter::content_block_google_font_registry() )
+		);
+		if ( is_string( $cb_gf_url ) && '' !== $cb_gf_url ) {
+			$cb_gf_handle = 'modula-cb-google-fonts-settings-preview';
+			if ( ! wp_style_is( $cb_gf_handle, 'registered' ) ) {
+				wp_register_style( $cb_gf_handle, $cb_gf_url, array(), null );
+			}
+			wp_enqueue_style( $cb_gf_handle );
+		}
 
 		if ( Gallery_Takeover_Admin::should_use_takeover() ) {
 			Gallery_Takeover_Admin::enqueue_takeover_styles( $scripts );
@@ -243,6 +324,26 @@ class Settings_Editor_Metabox {
 		$status_object    = $post_status ? get_post_status_object( $post_status ) : null;
 		$post_type_object = get_post_type_object( 'modula-gallery' );
 
+		$post_status_choices = array();
+		$status_slugs        = array( 'publish', 'draft', 'pending', 'private' );
+		foreach ( $status_slugs as $slug ) {
+			$obj = get_post_status_object( $slug );
+			if ( ! is_object( $obj ) || empty( $obj->label ) ) {
+				continue;
+			}
+			$post_status_choices[] = array(
+				'value' => $slug,
+				'label' => $obj->label,
+			);
+		}
+		/**
+		 * Filter status options shown in the takeover title bar status dropdown.
+		 *
+		 * @param array<int, array{value: string, label: string}> $post_status_choices Rows for the React editor.
+		 * @param int                                             $post_id            Current gallery post ID.
+		 */
+		$post_status_choices = apply_filters( 'modula_settings_editor_post_status_choices', $post_status_choices, $post_id );
+
 		$show_rest_debug = ( defined( 'WP_DEBUG' ) && WP_DEBUG && current_user_can( 'manage_options' ) );
 		/**
 		 * Whether the metabox settings editor shows the collapsible raw REST payload block (debug aid).
@@ -272,13 +373,19 @@ class Settings_Editor_Metabox {
 				'postTitle'             => $post_id ? get_the_title( $post_id ) : '',
 				'postStatus'            => $post_status,
 				'postStatusLabel'       => ( $status_object && ! empty( $status_object->label ) ) ? $status_object->label : $post_status,
+				'postStatusChoices'     => $post_status_choices,
+				'canEditGalleryStatus'  => (bool) ( $post_id && current_user_can( 'edit_post', $post_id ) ),
 				'postTypeSingular'      => ( $post_type_object && ! empty( $post_type_object->labels->singular_name ) ) ? $post_type_object->labels->singular_name : __( 'Gallery', 'modula-best-grid-gallery' ),
 				'modulaDocsBaseUrl'     => 'https://wp-modula.com/docs/',
+				'pluginUrl'             => MODULA_URL,
 				'pluginVersion'         => MODULA_LITE_VERSION,
 				'formUi'                => $form_ui,
 				'groupUpsells'          => $group_upsells,
 				'folderBrowseRoot'      => $folder_browse_root,
 				'showRestDebug'         => $show_rest_debug,
+				'galleryShortcodes'     => array(
+					'rows' => self::get_gallery_shortcode_rows_for_editor( $post_id ),
+				),
 			)
 		);
 	}
