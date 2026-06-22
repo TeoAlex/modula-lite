@@ -1,3 +1,34 @@
+= 2.14.30 - 16.06.2026 =
+Fixed: PHP warning for undefined variable $item_data when gallery has no renderable images.
+Fixed: Bulk add images to gallery from Media Library not working correctly.
+Fixed: Telemetry retry queue could grow indefinitely causing excessive database writes.
+
+= 2.14.29 - 12.06.2026 =
+Fixed: Image caption changes no longer affect the description in media library.
+
+= 2.14.28 - 19.05.2026 =
+Fixed: Fatal error on frontend when gallery settings are invalid.
+
+= 2.14.27 - 12.05.2026 =
+Changed: Moved several lightbox settings to base plugin.
+Fixed: Copy caption on double tap not working on mobile.
+Fixed: Large captions in lightbox pushing image out of view.
+
+= 2.14.26 - 05.05.2026 =
+Fixed: Schema.org markup now generates a unique ID per gallery when multiple galleries are present on the same page.
+Added: Filter to disable gallery schema.org display.
+
+= 2.14.25 - 30.04.2026 =
+Fixed: Admin CSS adjustments.
+Fixed: Gallery save redirecting to posts list instead of the editor.
+
+= 2.14.24 - 28.04.2026 =
+Fixed: Admin CSS adjustments.
+Fixed: Security issue.
+
+= 2.14.23 - 09.04.2026 =
+Fixed: Admin styles compatibility with WordPress 7.0.
+
 = 2.14.22 - 20.03.2026 =
 Fixed: No srcset for cropped images.
 

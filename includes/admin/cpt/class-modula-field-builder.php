@@ -111,7 +111,7 @@ class Modula_Field_Builder {
 			echo '</div>';
 			echo '</div>';
 			echo '<div class="buttons">';
-			echo '<div class="modula-add-new-wrapper"><button class="button button-primary" id="modula_gallery_add_action_button" ><span class="dashicons dashicons-plus"></span>' . esc_html__( 'Add New', 'modula-best-grid-gallery' ) . ' <span class="dashicons dashicons-arrow-down"></span></button>';
+			echo '<div class="modula-add-new-wrapper"><button class="button button-compact button-primary" id="modula_gallery_add_action_button" ><span class="dashicons dashicons-plus"></span>' . esc_html__( 'Add New', 'modula-best-grid-gallery' ) . ' <span class="dashicons dashicons-arrow-down"></span></button>';
 			echo '<ul id="modula_gallery_add_action" style="display:none;">';
 			echo '<li id="modula-uploader-browser">' . esc_html__( 'Upload', 'modula-best-grid-gallery' ) . '</li>';
 			echo '<li id="modula-wp-gallery">' . esc_html__( 'From Library', 'modula-best-grid-gallery' ) . '</li>';
@@ -231,7 +231,7 @@ class Modula_Field_Builder {
 		do_action( 'modula_admin_before_shortcode_metabox', $post );
 
 		echo '<div class="modula-copy-shortcode">';
-		echo '<input type="text" value="' . esc_attr( $shortcode ) . '"  onclick="select()" readonly>';
+		echo '<input type="text" value=" ' . esc_attr( $shortcode ) . ' "  onclick="select()" readonly>';
 		if ( ! empty( $shortcodes ) ) {
 			echo '<button type="button" class="modula-shortcode-dropdown-toggle" aria-expanded="false" aria-label="' . esc_attr__( 'Toggle additional shortcodes', 'modula-best-grid-gallery' ) . '" style="display:flex;" >';
 			echo '<span class="dashicons dashicons-arrow-down-alt2"></span>';
@@ -250,7 +250,7 @@ class Modula_Field_Builder {
 			foreach ( $shortcodes as $sh ) {
 				echo '<div class="modula-shortcode-dropdown" style="display:none;">';
 				echo '<div class="modula-copy-shortcode">';
-				echo '<input type="text" value="' . esc_attr( $sh['code'] ) . '" onclick="select()" readonly="">';
+				echo '<input type="text" value=" ' . esc_attr( $sh['code'] ) . ' " onclick="select()" readonly="">';
 				echo '<a href="#" title="Copy shortcode" class="copy-modula-shortcode button button-primary dashicons dashicons-format-gallery" style="width:40px"></a>';
 				echo '<span></span>';
 				echo '<p>' . wp_kses_post( $sh['description'] ) . '</p></div>';
@@ -284,11 +284,11 @@ class Modula_Field_Builder {
 		 */
 		do_action( 'modula_admin_before_upload_position_metabox', $post );
 		echo '<span>' . esc_html__( 'Add new images to gallery at ', 'modula-best-grid-gallery' ) . ' </span>';
-		echo '<div class="modula-andrei-ex-toggle">';
-		echo '<div class="modula-andrei-ex-toggle__input">';
+		echo '<div class="modula-position-toggle">';
+		echo '<div class="modula-position-toggle__input">';
 		echo '<input type="radio" id="modula-upload-position-start" name="modula-settings[upload_position]" value="start" ' . checked( $option, 'start', false ) . '>';
 		echo '<label for="modula-upload-position-start">' . esc_html__( 'Start', 'modula-best-grid-gallery' ) . '</label>';
-		echo '</div><div class="modula-andrei-ex-toggle__input">';
+		echo '</div><div class="modula-position-toggle__input">';
 		echo '<input type="radio" id="modula-upload-position-end" name="modula-settings[upload_position]" value="end" ' . checked( $option, 'end', false ) . '>';
 		echo '<label for="modula-upload-position-end">' . esc_html__( 'End', 'modula-best-grid-gallery' ) . '</label>';
 		echo '</div></div>';

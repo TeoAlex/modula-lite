@@ -2,6 +2,10 @@
 
 use Modula\Ai\Optimizer\Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The cpt plugin class.
  *
@@ -381,7 +385,7 @@ class Modula_CPT {
 		// 2) Fetch the existing posts data in one query
 		$ids_placeholder = implode( ',', $attachment_ids );
 		$sql_posts       = "
-        SELECT ID, post_title, post_excerpt, post_content
+        SELECT ID, post_title, post_excerpt
         FROM {$wpdb->posts}
         WHERE ID IN ( $ids_placeholder )
     	";
@@ -416,7 +420,7 @@ class Modula_CPT {
 		}
 
 		// Prepare arrays for the final batch updates
-		$post_sql_values = array();  // For post_title, post_excerpt, post_content
+		$post_sql_values = array();  // For post_title, post_excerpt
 		$meta_delete_ids = array();  // We'll delete old alt rows in one go
 		$meta_inserts    = array();  // We'll insert the new alt rows
 
@@ -457,7 +461,6 @@ class Modula_CPT {
 			// Default to existing
 			$updated_title   = $existing_post->post_title;
 			$updated_excerpt = $existing_post->post_excerpt;
-			$updated_content = $existing_post->post_content;
 
 			if ( null !== $new_title && $new_title !== $existing_post->post_title ) {
 				$updated_title     = $new_title;
@@ -465,13 +468,8 @@ class Modula_CPT {
 			}
 
 			if ( null !== $new_description ) {
-				// If the new desc is different from existing excerpt OR content, update both
-				if (
-				$new_description !== $existing_post->post_excerpt
-				|| $new_description !== $existing_post->post_content
-				) {
+				if ( $new_description !== $existing_post->post_excerpt ) {
 					$updated_excerpt   = $new_description;
-					$updated_content   = $new_description;
 					$needs_post_update = true;
 				}
 			}
@@ -479,11 +477,10 @@ class Modula_CPT {
 			if ( $needs_post_update ) {
 				// We'll add one row for the bulk "INSERT ... ON DUPLICATE KEY UPDATE"
 				$post_sql_values[] = $wpdb->prepare(
-					'(%d, %s, %s, %s)',
+					'(%d, %s, %s)',
 					$attachment_id,
 					$updated_title,
-					$updated_excerpt,
-					$updated_content
+					$updated_excerpt
 				);
 			}
 
@@ -510,12 +507,11 @@ class Modula_CPT {
 		// (A) Update posts
 		if ( ! empty( $post_sql_values ) ) {
 			$sql_posts = "
-            INSERT INTO {$wpdb->posts} (ID, post_title, post_excerpt, post_content)
+            INSERT INTO {$wpdb->posts} (ID, post_title, post_excerpt)
             VALUES " . implode( ',', $post_sql_values ) . '
-            ON DUPLICATE KEY UPDATE 
+            ON DUPLICATE KEY UPDATE
                 post_title   = VALUES(post_title),
-                post_excerpt = VALUES(post_excerpt),
-                post_content = VALUES(post_content)
+                post_excerpt = VALUES(post_excerpt)
         ';
 			// Prepared at line 361
 			//phpcs:ignore WordPress.DB
@@ -625,24 +621,30 @@ class Modula_CPT {
 		}
 
 		if ( isset( $_POST['modula-images'] ) ) {
-			$modula_images = $this->sanitize_images( $_POST['modula-images'] );
+			// Legacy metabox submits an empty hidden field; v2 editor persists via REST — never wipe images.
+			$raw_images = wp_unslash( $_POST['modula-images'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			if ( ! is_string( $raw_images ) || '' === trim( $raw_images ) ) {
+				// Skip images meta write only (settings above may still have been saved).
+			} else {
+				$modula_images = $this->sanitize_images( $raw_images );
 
-			// Use the batch update method instead of individual updates
-			$this->batch_update_images( $modula_images, $post_id );
+				// Use the batch update method instead of individual updates
+				$this->batch_update_images( $modula_images, $post_id );
 
-			foreach ( $modula_images as &$image ) {
-				if ( isset( $image['alt'] ) ) {
-					unset( $image['alt'] );
+				foreach ( $modula_images as &$image ) {
+					if ( isset( $image['alt'] ) ) {
+						unset( $image['alt'] );
+					}
+					if ( isset( $image['title'] ) ) {
+						unset( $image['title'] );
+					}
+					if ( isset( $image['description'] ) ) {
+						unset( $image['description'] );
+					}
 				}
-				if ( isset( $image['title'] ) ) {
-					unset( $image['title'] );
-				}
-				if ( isset( $image['description'] ) ) {
-					unset( $image['description'] );
-				}
+
+				update_post_meta( $post_id, 'modula-images', $modula_images );
 			}
-
-			update_post_meta( $post_id, 'modula-images', $modula_images );
 		}
 	}
 
@@ -673,12 +675,10 @@ class Modula_CPT {
 
 					// Values for selects
 					$lightbox_values = apply_filters( 'modula_lightbox_values', array( 'no-link', 'direct', 'fancybox', 'external-url' ) );
-					$effect_values   = apply_filters( 'modula_effect_values', array( 'none', 'pufrobo' ) );
-					$cursor_value    = apply_filters( 'modula_cursor_values', array( 'pointer', 'zoom-in' ) );
 
 					switch ( $field_id ) {
 						case 'type':
-							$val = sanitize_text_field( wp_unslash( $settings[ $field_id ] ) );
+							$val                          = sanitize_text_field( wp_unslash( $settings[ $field_id ] ) );
 							$modula_settings[ $field_id ] = in_array( $val, $allowed_types, true ) ? $val : $default_type;
 							break;
 						case 'description':
@@ -731,13 +731,6 @@ class Modula_CPT {
 						case 'shadowColor':
 							$modula_settings[ $field_id ] = Modula_Helper::sanitize_rgba_colour( wp_unslash( $settings[ $field_id ] ) );
 							break;
-						case 'effect':
-							if ( in_array( $settings[ $field_id ], $effect_values ) ) {
-								$modula_settings[ $field_id ] = $settings[ $field_id ];
-							} else {
-								$modula_settings[ $field_id ] = 'pufrobo';
-							}
-							break;
 						case 'gutterInput':
 							$modula_settings[ $field_id ] = absint( $settings[ $field_id ] );
 							break;
@@ -786,7 +779,7 @@ class Modula_CPT {
 					if ( isset( $settings[ $field_id ] ) && '' !== $settings[ $field_id ] ) {
 						$modula_settings[ $field_id ] = sanitize_text_field( wp_unslash( $settings[ $field_id ] ) );
 					} else {
-						$prev                           = get_post_meta( $post_id, 'modula-settings', true );
+						$prev                         = get_post_meta( $post_id, 'modula-settings', true );
 						$modula_settings[ $field_id ] = is_array( $prev ) && isset( $prev[ $field_id ] )
 							? sanitize_text_field( $prev[ $field_id ] )
 							: '';
@@ -814,6 +807,28 @@ class Modula_CPT {
 			$modula_settings['upload_position'] = 'end';
 		}
 
+		$modula_settings = $this->ensure_hover_builder_in_flat_settings( $post_id, $modula_settings );
+
+		return $modula_settings;
+	}
+
+	/**
+	 * Preserve composable hover defaults when the classic metabox does not POST hover_builder.
+	 *
+	 * @param int   $post_id          Gallery post ID.
+	 * @param array<string, mixed> $modula_settings Sanitized flat settings.
+	 * @return array<string, mixed>
+	 */
+	private function ensure_hover_builder_in_flat_settings( $post_id, array $modula_settings ) {
+		if ( isset( $modula_settings['hover_builder'] ) && is_array( $modula_settings['hover_builder'] ) ) {
+			return $modula_settings;
+		}
+		$prev = get_post_meta( $post_id, 'modula-settings', true );
+		if ( is_array( $prev ) && isset( $prev['hover_builder'] ) && is_array( $prev['hover_builder'] ) ) {
+			$modula_settings['hover_builder'] = $prev['hover_builder'];
+			return $modula_settings;
+		}
+		$modula_settings['hover_builder'] = \Modula\V2\Settings\Adapter::default_hover_builder();
 		return $modula_settings;
 	}
 	private function sanitize_images( $images ) {
@@ -848,6 +863,9 @@ class Modula_CPT {
 				'target',
 				'width',
 				'height',
+				'gridX',
+				'gridY',
+				'gridLocked',
 				'togglelightbox',
 				'hide_title',
 				'focal_x',
@@ -868,6 +886,18 @@ class Modula_CPT {
 					case 'width':
 					case 'height':
 						$new_image[ $attribute ] = absint( $image[ $attribute ] );
+						break;
+					case 'gridX':
+					case 'gridY':
+						// Empty string is "no cell assigned" for custom grid; absint( '' ) === 0 would collide with tile at (0,0).
+						if ( '' === $image[ $attribute ] || null === $image[ $attribute ] ) {
+							$new_image[ $attribute ] = '';
+							break;
+						}
+						$new_image[ $attribute ] = absint( $image[ $attribute ] );
+						break;
+					case 'gridLocked':
+						$new_image[ $attribute ] = absint( $image[ $attribute ] ) ? 1 : 0;
 						break;
 					case 'title':
 					case 'description':
@@ -1019,7 +1049,7 @@ class Modula_CPT {
 		if ( 'shortcode' === $column ) {
 			$shortcode = '[modula id="' . $post_id . '"]';
 			echo '<div class="modula-copy-shortcode">';
-			echo '<input type="text" value="' . esc_attr( $shortcode ) . '"  onclick="select()" readonly>';
+			echo '<input type="text" value=" ' . esc_attr( $shortcode ) . ' "  onclick="select()" readonly>';
 			echo '<a href="#" title="' . esc_attr__( 'Copy shortcode', 'modula-best-grid-gallery' ) . '" class="copy-modula-shortcode button button-primary dashicons dashicons-format-gallery" style="width:40px;"></a><span></span>';
 			echo '</div>';
 		}
@@ -1330,10 +1360,15 @@ class Modula_CPT {
 		}
 
 		$settings = get_post_meta( $id, 'modula-settings', true );
-		$stored = ( is_array( $settings ) && ! empty( $settings['last_visited_tab'] ) )
+		$stored   = ( is_array( $settings ) && ! empty( $settings['last_visited_tab'] ) )
 			? $settings['last_visited_tab']
 			: '';
-		$category = $this->settings_editor_hash_category( $stored );
+
+		if ( apply_filters( 'modula_enable_modern_settings_editor', false ) ) {
+			$category = $this->settings_editor_hash_category( $stored );
+		} else {
+			$category = $this->classic_settings_tab_hash( $stored );
+		}
 
 		return $link . '#!' . $category;
 	}
@@ -1362,63 +1397,143 @@ class Modula_CPT {
 	/**
 	 * Map legacy hash fragment / stored tab id to v2 settings editor category slug (URL #!slug).
 	 *
-	 * @param string $stored Legacy e.g. modula-lightboxes or already `gallery`.
+	 * @param string $stored Legacy e.g. modula-lightboxes or already `layout`.
 	 * @return string
 	 */
 	private function settings_editor_hash_category( $stored ) {
 		$stored = is_string( $stored ) ? trim( $stored ) : '';
 		$v2     = array(
-			'gallery',
-			'performance',
-			'appearance',
-			'hover',
+			'layout',
 			'lightbox',
-			'playback',
 			'video',
-			'social',
-			'interaction',
 			'filters',
-			'pagination',
-			'privacy',
-			'imageLicensing',
-			'imageGuardian',
-			'download',
-			'proofing',
-			'custom',
+			'interaction',
+			'advanced',
+			'protection',
 		);
 		if ( $stored !== '' && in_array( $stored, $v2, true ) ) {
 			return $stored;
 		}
+		$deprecated_v2 = array(
+			'gallery'        => 'layout',
+			'appearance'     => 'layout',
+			'hover'          => 'layout',
+			'pagination'     => 'layout',
+			'playback'       => 'lightbox',
+			'performance'    => 'advanced',
+			'privacy'        => 'advanced',
+			'proofing'       => 'advanced',
+			'social'         => 'interaction',
+			'download'       => 'interaction',
+			'imageGuardian'  => 'protection',
+			'imageLicensing' => 'protection',
+			'custom'         => 'layout',
+		);
+		if ( $stored !== '' && isset( $deprecated_v2[ $stored ] ) ) {
+			return $deprecated_v2[ $stored ];
+		}
 		$map = array(
-			'modula-general'               => 'gallery',
-			'modula-lightboxes'            => 'lightbox',
-			'modula-filters'               => 'filters',
-			'modula-captions'              => 'appearance',
-			'modula-social'                => 'social',
-			'modula-image-loaded-effects'  => 'appearance',
-			'modula-image_licensing'       => 'imageLicensing',
-			'modula-hover-effect'          => 'hover',
-			'modula-video'                 => 'video',
-			'modula-style'                 => 'appearance',
-			'modula-speedup'               => 'performance',
-			'modula-exif'                  => 'privacy',
-			'modula-download'              => 'download',
-			'modula-zoom'                  => 'interaction',
-			'modula-responsive'            => 'gallery',
-			'modula-misc'                  => 'imageGuardian',
-			'modula-slideshow'             => 'playback',
-			'modula-password_protect'      => 'imageGuardian',
-			'modula-watermark'             => 'imageGuardian',
-			'modula-customizations'        => 'custom',
-			'modula-comments'              => 'interaction',
-			'modula-pagination'            => 'pagination',
-			'modula-proofing'              => 'proofing',
-			'modula-instagram'             => 'interaction',
+			'modula-general'              => 'layout',
+			'modula-lightboxes'           => 'lightbox',
+			'modula-filters'              => 'filters',
+			'modula-captions'             => 'layout',
+			'modula-social'               => 'interaction',
+			'modula-image-loaded-effects' => 'layout',
+			'modula-image_licensing'      => 'protection',
+			'modula-hover-effect'         => 'layout',
+			'modula-video'                => 'video',
+			'modula-style'                => 'layout',
+			'modula-speedup'              => 'advanced',
+			'modula-exif'                 => 'advanced',
+			'modula-download'             => 'interaction',
+			'modula-zoom'                 => 'advanced',
+			'modula-responsive'           => 'layout',
+			'modula-misc'                 => 'protection',
+			'modula-slideshow'            => 'lightbox',
+			'modula-password_protect'     => 'protection',
+			'modula-watermark'            => 'protection',
+			'modula-customizations'       => 'layout',
+			'modula-comments'             => 'interaction',
+			'modula-pagination'           => 'layout',
+			'modula-proofing'             => 'advanced',
+			'modula-instagram'            => 'advanced',
 		);
 		if ( isset( $map[ $stored ] ) ) {
 			return $map[ $stored ];
 		}
-		return 'gallery';
+		return 'layout';
+	}
+
+	/**
+	 * Map stored tab / v2 slug to classic metabox hash (#!modula-general, …).
+	 *
+	 * @param string $stored Legacy tab id or v2 category slug.
+	 * @return string
+	 */
+	private function classic_settings_tab_hash( $stored ) {
+		$stored = is_string( $stored ) ? trim( $stored ) : '';
+		if ( '' === $stored ) {
+			return 'modula-general';
+		}
+
+		$classic = array(
+			'modula-general',
+			'modula-lightboxes',
+			'modula-filters',
+			'modula-captions',
+			'modula-social',
+			'modula-image-loaded-effects',
+			'modula-image_licensing',
+			'modula-hover-effect',
+			'modula-video',
+			'modula-style',
+			'modula-speedup',
+			'modula-exif',
+			'modula-download',
+			'modula-zoom',
+			'modula-responsive',
+			'modula-misc',
+			'modula-slideshow',
+			'modula-password_protect',
+			'modula-watermark',
+			'modula-customizations',
+			'modula-comments',
+			'modula-pagination',
+			'modula-proofing',
+			'modula-instagram',
+		);
+		if ( in_array( $stored, $classic, true ) ) {
+			return $stored;
+		}
+
+		$v2_to_classic = array(
+			'layout'         => 'modula-general',
+			'lightbox'       => 'modula-lightboxes',
+			'video'          => 'modula-video',
+			'filters'        => 'modula-filters',
+			'interaction'    => 'modula-social',
+			'advanced'       => 'modula-speedup',
+			'protection'     => 'modula-misc',
+			'gallery'        => 'modula-general',
+			'appearance'     => 'modula-style',
+			'hover'          => 'modula-hover-effect',
+			'pagination'     => 'modula-pagination',
+			'playback'       => 'modula-slideshow',
+			'performance'    => 'modula-speedup',
+			'privacy'        => 'modula-password_protect',
+			'proofing'       => 'modula-proofing',
+			'social'         => 'modula-social',
+			'download'       => 'modula-download',
+			'imageGuardian'  => 'modula-misc',
+			'imageLicensing' => 'modula-image_licensing',
+			'custom'         => 'modula-customizations',
+		);
+
+		if ( isset( $v2_to_classic[ $stored ] ) ) {
+			return $v2_to_classic[ $stored ];
+		}
+
+		return 'modula-general';
 	}
 
 	public function output_upsell_albums() {
@@ -1586,7 +1701,7 @@ class Modula_CPT {
 
 			$attributes = isset( $_GET['gallery_type'] ) && $type === $_GET['gallery_type'] ? 'class="current" aria-current="page"' : '';
 
-			$views[ $type ] = '<a href="' . esc_url( $type_url ) . '" ' . $attributes . ' > ' . esc_html( $text ) . ' (' . esc_html( $count ) . ') </a>';
+			$views[ 'modula-' . $type ] = '<a href="' . esc_url( $type_url ) . '" ' . $attributes . ' > ' . esc_html( $text ) . ' (' . esc_html( $count ) . ') </a>';
 		}
 
 		return $views;
