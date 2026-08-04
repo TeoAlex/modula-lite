@@ -22,7 +22,7 @@ export const BLOCK_FONT_FAMILY_CSS = {
 	mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 	display:
 		'"Arial Black", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif',
-	// Google Fonts — keys must match `content_block_google_font_registry()` (see `content_block_font_preset_keys()`).
+	// Self-hosted web fonts — keys must match `content_block_google_font_registry()` (see `content_block_font_preset_keys()`).
 	'gf-inter': '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
 	'gf-roboto': '"Roboto", system-ui, -apple-system, sans-serif',
 	'gf-open-sans': '"Open Sans", system-ui, -apple-system, sans-serif',

@@ -16,6 +16,7 @@ import {
 import { gateLockHint, resolveProGateLock } from '../logic/proGateLock';
 import { firstPresentDomSelector as firstPresent } from './firstPresentDomSelector';
 import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
+import { isAddNewProFeatureEntitled } from './addNewEntitlements';
 
 const EXT_VIDEO = 'modula-video';
 const EXT_CONTENT_GALLERIES = 'modula-content-galleries';
@@ -99,11 +100,19 @@ export function getAddNewMenuDefinition() {
  * Takeover add-media menu: no legacy `#modula-*` selectors (avoids clashing with scripts that bind
  * to those nodes when the classic metabox is present elsewhere).
  *
- * Rows with `takeoverPlaceholder`: same Pro / extension gating as the classic menu (`resolveProGateLock`);
- * when allowed, click closes the menu only (React wiring TBD).
- *
  * @return {Array<object>} Takeover add-media menu row descriptors (no legacy selectors).
  */
+/**
+ * Takeover menu when `general.type` is `video`.
+ * Same rows as the default takeover menu; `library` is routed to the video
+ * media library in `useTakeoverPreviewAddNewMenu`, and `video` opens the URL modal.
+ *
+ * @return {Array<object>}
+ */
+export function getTakeoverVideoGalleryAddNewMenuDefinition() {
+	return getTakeoverAddNewMenuDefinition();
+}
+
 export function getTakeoverAddNewMenuDefinition() {
 	return [
 		{
@@ -127,21 +136,28 @@ export function getTakeoverAddNewMenuDefinition() {
 			label: __('Video', 'modula-best-grid-gallery'),
 			icon: video,
 			extensionSlug: EXT_VIDEO,
-			takeoverPlaceholder: true,
+			reactFlow: 'video',
+		},
+		{
+			id: 'playlist',
+			label: __('Video Playlist', 'modula-best-grid-gallery'),
+			icon: loop,
+			extensionSlug: EXT_VIDEO,
+			reactFlow: 'video-playlist',
 		},
 		{
 			id: 'content-galleries',
 			label: __('Content Galleries', 'modula-best-grid-gallery'),
 			icon: gallery,
 			extensionSlug: EXT_CONTENT_GALLERIES,
-			takeoverPlaceholder: true,
+			reactFlow: 'content-galleries',
 		},
 		{
 			id: 'instagram',
-			label: __('Connect Instagram', 'modula-best-grid-gallery'),
+			label: __('Instagram', 'modula-best-grid-gallery'),
 			icon: share,
 			extensionSlug: EXT_INSTAGRAM,
-			takeoverPlaceholder: true,
+			reactFlow: 'instagram',
 		},
 		{
 			id: 'folder',
@@ -170,8 +186,57 @@ export function getAddNewRowActionable(row, editor) {
 		return Number(editor.galleryId) > 0;
 	}
 	if (editor.takeover && row.reactFlow) {
-		if (!editor.isPro) {
+		if (
+			(row.reactFlow === 'folder' || row.reactFlow === 'zip') &&
+			!isAddNewProFeatureEntitled(row, editor)
+		) {
 			return false;
+		}
+		if (
+			row.reactFlow !== 'folder' &&
+			row.reactFlow !== 'zip' &&
+			!editor.isPro
+		) {
+			return false;
+		}
+		if (row.reactFlow === 'content-galleries') {
+			if (Number(editor.galleryId) <= 0) {
+				return false;
+			}
+			const { allowed } = resolveProGateLock(
+				{
+					kind: 'requiresExtension',
+					extensionSlug: EXT_CONTENT_GALLERIES,
+				},
+				editor
+			);
+			return allowed;
+		}
+		if (row.reactFlow === 'instagram') {
+			if (Number(editor.galleryId) <= 0) {
+				return false;
+			}
+			const { allowed } = resolveProGateLock(
+				{
+					kind: 'requiresExtension',
+					extensionSlug: EXT_INSTAGRAM,
+				},
+				editor
+			);
+			return allowed;
+		}
+		if (row.reactFlow === 'video' || row.reactFlow === 'video-playlist') {
+			if (Number(editor.galleryId) <= 0) {
+				return false;
+			}
+			const { allowed } = resolveProGateLock(
+				{
+					kind: 'requiresExtension',
+					extensionSlug: EXT_VIDEO,
+				},
+				editor
+			);
+			return allowed;
 		}
 		if (row.reactFlow === 'folder') {
 			return Boolean(editor.folderBrowseRoot);
@@ -194,27 +259,15 @@ export function getAddNewRowActionable(row, editor) {
 			Boolean(window.wp?.media)
 		);
 	}
-	if (editor.takeover && row.takeoverPlaceholder) {
-		const slug = row.extensionSlug;
-		if (!slug) {
-			return false;
-		}
-		const { allowed } = resolveProGateLock(
-			{ kind: 'requiresExtension', extensionSlug: slug },
-			editor
-		);
-		return allowed;
-	}
 	if (editor.takeover) {
 		return false;
 	}
-	const pro = Boolean(editor.isPro);
 	const allSelectors = [
 		...(row.selectors || []),
 		...(row.fallbackSelectors || []),
 	];
 	if (row.requiresProOnly) {
-		if (!pro) {
+		if (!isAddNewProFeatureEntitled(row, editor)) {
 			return false;
 		}
 		return firstPresent(row.selectors) !== null;
@@ -341,7 +394,32 @@ export function getAddNewRowDisabledBadge(row, editor) {
 			};
 		}
 	}
-	if (editor.takeover && row.takeoverPlaceholder && row.extensionSlug) {
+	if (
+		editor.takeover &&
+		(row.reactFlow === 'content-galleries' ||
+			row.reactFlow === 'instagram' ||
+			row.reactFlow === 'video' ||
+			row.reactFlow === 'video-playlist') &&
+		row.extensionSlug
+	) {
+		if (!Number(editor.galleryId)) {
+			return {
+				text: __('Unavailable', 'modula-best-grid-gallery'),
+				variant: 'muted',
+				hint: __(
+					'Save the gallery before importing from content.',
+					'modula-best-grid-gallery'
+				),
+			};
+		}
+		if (!pro) {
+			const d = addNewMenuBadgeDisplay('needs_pro');
+			return {
+				text: d.text,
+				variant: d.variant,
+				hint: gateLockHint('needs_pro'),
+			};
+		}
 		const { allowed, reason } = resolveProGateLock(
 			{ kind: 'requiresExtension', extensionSlug: row.extensionSlug },
 			editor
@@ -357,7 +435,7 @@ export function getAddNewRowDisabledBadge(row, editor) {
 		};
 	}
 	if (editor.takeover) {
-		if (row.requiresProOnly && !pro) {
+		if (row.requiresProOnly && !isAddNewProFeatureEntitled(row, editor)) {
 			const d = addNewMenuBadgeDisplay('needs_pro');
 			return {
 				text: d.text,
@@ -367,7 +445,7 @@ export function getAddNewRowDisabledBadge(row, editor) {
 		}
 		return null;
 	}
-	if (row.requiresProOnly && !pro) {
+	if (row.requiresProOnly && !isAddNewProFeatureEntitled(row, editor)) {
 		const d = addNewMenuBadgeDisplay('needs_pro');
 		return {
 			text: d.text,
@@ -417,7 +495,7 @@ export function triggerAddNewRow(row) {
 	];
 	let target = null;
 	if (row.requiresProOnly) {
-		if (!editor.isPro) {
+		if (!isAddNewProFeatureEntitled(row, editor)) {
 			return;
 		}
 		target = firstPresent(row.selectors);

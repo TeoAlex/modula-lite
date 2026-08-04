@@ -5,8 +5,13 @@
  *
  * @package
  */
-
-import { useRef, useState, useEffect, useMemo, useCallback } from '@wordpress/element';
+import {
+	useRef,
+	useState,
+	useEffect,
+	useMemo,
+	useCallback,
+} from '@wordpress/element';
 import { useSelector, shallowEqual } from 'react-redux';
 import { useContainerWidth } from '../hooks/useContainerWidth';
 import { useParallaxColumnCount } from '../hooks/useParallaxColumnCount';
@@ -23,7 +28,6 @@ import ParallaxMasonryChrome from './parallax-masonry/ParallaxMasonryChrome';
 export default function ParallaxMasonryLayout() {
 	const items = useSelector((s) => s.items.items, shallowEqual);
 	const config = useSelector((s) => s.gallery.config);
-	const metadata = useSelector((s) => s.gallery.metadata);
 	const { containerRef, containerWidth } = useContainerWidth(0);
 
 	const [sizes, setSizes] = useState({ viewH: 0, contentH: 0 });
@@ -45,17 +49,38 @@ export default function ParallaxMasonryLayout() {
 			? config.parallaxOverlayBackground.trim()
 			: DEFAULT_PARALLAX_OVERLAY_BG;
 
+	const parallaxOverlayFadeColor = useMemo(() => {
+		const raw = parallaxOverlayBackground;
+		const rgbaMatch = raw.match(
+			/rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i
+		);
+		if (rgbaMatch) {
+			const r = Math.max(
+				0,
+				Math.min(255, parseInt(rgbaMatch[1], 10) || 0)
+			);
+			const g = Math.max(
+				0,
+				Math.min(255, parseInt(rgbaMatch[2], 10) || 0)
+			);
+			const b = Math.max(
+				0,
+				Math.min(255, parseInt(rgbaMatch[3], 10) || 0)
+			);
+			return `rgb(${r}, ${g}, ${b})`;
+		}
+		const hexMatch = raw.match(/#([0-9a-f]{6}|[0-9a-f]{3})/i);
+		if (hexMatch && hexMatch[0]) {
+			return hexMatch[0];
+		}
+		return '#000000';
+	}, [parallaxOverlayBackground]);
+
 	const parallaxCaption = useMemo(() => {
-		const fromConfig =
-			typeof config?.parallaxCaption === 'string'
-				? config.parallaxCaption.trim()
-				: '';
-		const fromMeta =
-			typeof metadata?.galleryTitle === 'string'
-				? metadata.galleryTitle.trim()
-				: '';
-		return fromConfig || fromMeta;
-	}, [config?.parallaxCaption, metadata?.galleryTitle]);
+		return typeof config?.parallaxCaption === 'string'
+			? config.parallaxCaption.trim()
+			: '';
+	}, [config?.parallaxCaption]);
 
 	const motionPresetId =
 		typeof config?.parallaxMotionPreset === 'string' &&
@@ -145,6 +170,7 @@ export default function ParallaxMasonryLayout() {
 			style={{
 				'--modula-parallax-gutter': `${gutter}px`,
 				'--modula-parallax-column-width': `${columnWidth}px`,
+				'--modula-parallax-fade-color': parallaxOverlayFadeColor,
 			}}
 		>
 			<ParallaxMasonryChrome

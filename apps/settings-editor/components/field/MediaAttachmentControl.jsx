@@ -5,6 +5,7 @@
 import { __ } from '@wordpress/i18n';
 import { Button, Flex, FlexItem } from '@wordpress/components';
 import { useWpMediaAttachmentQuery } from '../../query/useWpMediaAttachmentQuery';
+import { bindWpMediaFrameStacking } from '../../utils/wpMediaFrameStacking';
 
 /**
  * @param {Object}   props
@@ -72,8 +73,12 @@ export default function MediaAttachmentControl({
 			library: libraryOpts,
 			multiple: false,
 		});
+		bindWpMediaFrameStacking(frame);
 		frame.on('select', () => {
-			const att = frame.state().get('selection').first().toJSON();
+			const att = frame.state().get('selection').first()?.toJSON();
+			if (!att) {
+				return;
+			}
 			const id = parseInt(att.id, 10);
 			onChange(Number.isFinite(id) && id > 0 ? id : 0);
 		});

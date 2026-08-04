@@ -57,6 +57,8 @@ export function renderRangeKind({ control, value, onChange, disabled, help }) {
 
 	return (
 		<RangeControl
+			__next40pxDefaultSize
+			__nextHasNoMarginBottom
 			label={''}
 			value={safe}
 			onChange={(v) => emit(v)}

@@ -21,6 +21,16 @@ $mod-takeover-chrome-bg: #1a1a1a !default;
 $mod-takeover-chrome-border: #2c3338 !default;
 $mod-takeover-menu-surface-bg: #2c3338 !default;
 
+// Primary category list + Layout hub drill rows (same vertical rhythm).
+$mod-takeover-sidebar-list-row-pad-y: $mod-space-10 !default;
+$mod-takeover-sidebar-list-row-min-height: $mod-space-48 !default;
+
+// Match top-level nav: `.nav-btn` uses this horizontal padding; hub list uses the same.
+$mod-takeover-sidebar-list-pad-x: $mod-space-14 !default;
+
+// Settings body horizontal inset (keep in sync with hub submenu bleed margins).
+$mod-takeover-sidebar-settings-inner-pad-x: $mod-takeover-sidebar-list-pad-x !default;
+
 // ---------------------------------------------------------------------------
 // Dark chrome — text on near-black surfaces
 // ---------------------------------------------------------------------------
@@ -75,6 +85,9 @@ $mod-takeover-thumb-bg: #ddd !default;
 $mod-takeover-placeholder-stripe-a: #e8e8e8 !default;
 $mod-takeover-placeholder-stripe-b: #f0f0f0 !default;
 $mod-takeover-light-hover-overlay: rgb(0 0 0 / 6%) !default;
+// Sidebar “Editing / Layout” context band — lighter than hover overlay on white chrome.
+$mod-takeover-light-sidebar-context-bg: $mod-takeover-surface-subtle !default;
+$mod-takeover-dark-sidebar-context-bg: rgb(255 255 255 / 4%) !default;
 
 // ---------------------------------------------------------------------------
 // Preview card toolbar + dropdowns (flush white with aux / gallery — chips use muted for contrast)
@@ -89,16 +102,9 @@ $mod-takeover-preview-segment-btn-ink: $mod-takeover-text-base !default;
 $mod-takeover-preview-segment-btn-ink-active: $mod-takeover-text-strong !default;
 $mod-takeover-preview-segment-hover-bg: $mod-takeover-light-hover-overlay !default;
 $mod-takeover-preview-segment-active-bg: rgb(0 0 0 / 8%) !default;
-$mod-takeover-preview-sort-split-bg: $mod-takeover-surface-muted !default;
-$mod-takeover-preview-sort-split-border: $mod-takeover-border-light !default;
-$mod-takeover-preview-sort-split-divider: $mod-takeover-border-light !default;
-$mod-takeover-preview-sort-btn-ink: $mod-takeover-text-base !default;
-$mod-takeover-preview-sort-btn-ink-hover: $mod-takeover-text-strong !default;
-$mod-takeover-preview-sort-btn-hover-bg: $mod-takeover-light-hover-overlay !default;
 $mod-takeover-preview-flyout-bg: $mod-takeover-surface-raised !default;
 $mod-takeover-preview-flyout-border: $mod-takeover-border-light !default;
-$mod-takeover-preview-flyout-shadow:
-	0 4px 14px rgb(0 0 0 / 11%),
+$mod-takeover-preview-flyout-shadow: 0 4px 14px rgb(0 0 0 / 11%),
 	0 0 0 1px rgb(0 0 0 / 5%) !default;
 $mod-takeover-preview-flyout-row-hover: $mod-takeover-surface-muted !default;
 $mod-takeover-preview-flyout-ink: $mod-takeover-text-strong !default;
@@ -111,33 +117,32 @@ $mod-takeover-preview-flyout-badge-shadow: 0 1px 0 rgb(0 0 0 / 6%) !default;
 // ---------------------------------------------------------------------------
 // Workspace: reorder panel head + preview chrome (aligned top → first border)
 // ---------------------------------------------------------------------------
-$mod-takeover-workspace-panel-head-min-height: 72px !default;
-$mod-takeover-workspace-panel-head-padding-x: $mod-space-16 !default;
+$mod-takeover-workspace-panel-head-min-height: 45px !default;
+$mod-takeover-workspace-panel-head-padding-x: 15px !default;
 $mod-takeover-workspace-panel-head-inner-gap: $mod-space-6 !default;
 
 // ---------------------------------------------------------------------------
 // Preview floating card
 // ---------------------------------------------------------------------------
 $mod-takeover-preview-card-border: rgb(0 0 0 / 6%) !default;
-$mod-takeover-preview-card-shadow:
-	0 4px 22px rgb(0 0 0 / 18%),
+$mod-takeover-preview-card-shadow: 0 4px 22px rgb(0 0 0 / 18%),
 	0 0 0 1px rgb(255 255 255 / 4%) inset !default;
-$mod-takeover-radius-preview-card: $mod-radius-10 !default;
+$mod-takeover-preview-card-filter-light: none !default;
+$mod-takeover-preview-card-filter-dark: none !default;
+$mod-takeover-radius-preview-card: 0 !default;
 
 // ---------------------------------------------------------------------------
 // Aux (reorder) panel shell
 // ---------------------------------------------------------------------------
 $mod-takeover-aux-border: rgb(0 0 0 / 8%) !default;
-$mod-takeover-aux-shadow:
-	0 4px 18px rgb(0 0 0 / 20%),
+$mod-takeover-aux-shadow: 0 4px 18px rgb(0 0 0 / 20%),
 	0 0 0 1px rgb(255 255 255 / 4%) inset !default;
 $mod-takeover-radius-aux: $mod-radius-10 !default;
 
 // ---------------------------------------------------------------------------
 // Dropdowns / flyouts on dark chrome
 // ---------------------------------------------------------------------------
-$mod-takeover-menu-shadow:
-	0 4px 16px rgb(0 0 0 / 35%),
+$mod-takeover-menu-shadow: 0 4px 16px rgb(0 0 0 / 35%),
 	0 0 0 1px rgb(0 0 0 / 20%) !default;
 $mod-takeover-menu-badge-shadow: 0 1px 0 rgb(0 0 0 / 22%) !default;
 
@@ -174,9 +179,9 @@ $mod-takeover-focus-ring-neutral: #9ec2e6 !default;
 // ---------------------------------------------------------------------------
 // Pro upsell badge (sorting / Add New pills)
 // ---------------------------------------------------------------------------
-$mod-takeover-pro-badge-bg-mix: #c77d1a !default;
-$mod-takeover-pro-badge-border-mix: #e9a23b !default;
-$mod-takeover-pro-badge-ink: #fff8ec !default;
+$mod-takeover-pro-badge-bg-mix: #2271b1 !default;
+$mod-takeover-pro-badge-border-mix: #3582c4 !default;
+$mod-takeover-pro-badge-ink: #eaf4ff !default;
 
 // “Plan / upgrade” badge (extension upsell)
 $mod-takeover-plan-badge-violet: #7c3acd !default;
@@ -189,13 +194,17 @@ $mod-takeover-badge-muted-ink: rgb(255 255 255 / 50%) !default;
 // Live preview — admin controls on image tiles (dark stack)
 // ---------------------------------------------------------------------------
 $mod-takeover-admin-tile-shade: rgb(0 0 0 / 42%) !default;
-$mod-takeover-admin-actions-surface: color-mix(
-	in srgb,
-	$mod-takeover-chrome-bg 92%,
-	transparent
-) !default;
-$mod-takeover-admin-actions-shadow:
-	0 2px 12px rgb(0 0 0 / 35%),
+$mod-takeover-admin-trigger-surface: rgb(255 255 255 / 94%) !default;
+$mod-takeover-admin-trigger-surface-hover: #fff !default;
+$mod-takeover-admin-trigger-ink: #1d2327 !default;
+$mod-takeover-admin-trigger-shadow: 0 1px 4px rgb(0 0 0 / 22%),
+	0 0 0 1px rgb(0 0 0 / 8%) !default;
+$mod-takeover-admin-trigger-shadow-hover: 0 2px 10px rgb(0 0 0 / 28%),
+	0 0 0 1px rgb(0 0 0 / 10%) !default;
+$mod-takeover-admin-actions-surface: color-mix(in srgb,
+		$mod-takeover-chrome-bg 92%,
+		transparent) !default;
+$mod-takeover-admin-actions-shadow: 0 2px 12px rgb(0 0 0 / 35%),
 	0 0 0 1px rgb(0 0 0 / 20%) inset !default;
 $mod-takeover-admin-btn-divider: $mod-takeover-dark-border-subtle !default;
 $mod-takeover-danger-ink-soft: rgb(255 170 172 / 95%) !default;
@@ -206,8 +215,7 @@ $mod-takeover-danger-hover-ink: #ffc8c9 !default;
 // Modal shell (image metadata, confirm)
 // ---------------------------------------------------------------------------
 $mod-takeover-modal-backdrop: rgb(0 0 0 / 55%) !default;
-$mod-takeover-modal-panel-shadow:
-	0 25px 50px -12px rgb(0 0 0 / 28%),
+$mod-takeover-modal-panel-shadow: 0 25px 50px -12px rgb(0 0 0 / 28%),
 	0 0 0 1px rgb(0 0 0 / 6%) !default;
 $mod-takeover-modal-radius: $mod-radius-8 !default;
 $mod-takeover-surface-elevated-hover: #f0f0f1 !default;

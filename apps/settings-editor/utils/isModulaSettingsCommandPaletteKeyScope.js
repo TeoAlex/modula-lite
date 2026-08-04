@@ -7,12 +7,21 @@
  * @return {boolean}
  */
 export function isModulaSettingsCommandPaletteKeyScope(target) {
-	if (!target || typeof /** @type {HTMLElement} */ (target).closest !== 'function') {
-		return false;
+	const scopeSelector =
+		'.modula-gallery-takeover__shell, .modula-settings-editor__shell, .modula-cmd-palette, .modula-content-block-edit-modal';
+	const targetEl =
+		target instanceof Element
+			? target
+			: target instanceof Node
+				? target.parentElement
+				: null;
+	if (targetEl?.closest(scopeSelector)) {
+		return true;
 	}
-	return Boolean(
-		/** @type {HTMLElement} */ (target).closest(
-			'.modula-gallery-takeover__shell, .modula-settings-editor__shell, .modula-cmd-palette'
-		)
-	);
+	const activeEl = document.activeElement;
+	if (activeEl instanceof Element && activeEl.closest(scopeSelector)) {
+		return true;
+	}
+	// Fallback: keydown may target <body>/<html>; if Modula shell exists, keep ownership.
+	return Boolean(document.querySelector(scopeSelector));
 }

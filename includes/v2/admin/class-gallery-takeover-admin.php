@@ -26,6 +26,7 @@ class Gallery_Takeover_Admin {
 	public static function init() {
 		add_filter( 'admin_body_class', array( __CLASS__, 'filter_body_class' ) );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'remove_legacy_gallery_metabox' ), 99 );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'register_pro_extension_script_dependencies' ), 15 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'dequeue_legacy_gallery_scripts' ), 100 );
 		add_action( 'admin_footer', array( __CLASS__, 'render_root' ), 5 );
 	}
@@ -42,6 +43,45 @@ class Gallery_Takeover_Admin {
 		remove_meta_box( 'modula-preview-gallery', 'modula-gallery', 'normal' );
 		// Shortcode UI is rendered in the React sidebar (under Customizations).
 		remove_meta_box( 'modula-shortcode', 'modula-gallery', 'side' );
+	}
+
+	/**
+	 * Register script handles Pro extensions depend on (conditions) without loading the legacy metabox stack.
+	 *
+	 * Legacy handles are dequeued later; Pro extensions still enqueue condition scripts on gallery edit.
+	 *
+	 * @param string $hook_suffix Current admin screen hook.
+	 * @return void
+	 */
+	public static function register_pro_extension_script_dependencies( $hook_suffix ) {
+		if ( ! self::should_use_takeover() ) {
+			return;
+		}
+		if ( 'post.php' !== $hook_suffix && 'post-new.php' !== $hook_suffix ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'modula-gallery' !== $screen->post_type ) {
+			return;
+		}
+
+		if ( function_exists( 'modula_pro_ensure_condition_scripts_registered' ) ) {
+			modula_pro_ensure_condition_scripts_registered();
+			return;
+		}
+
+		if ( wp_script_is( 'modula-conditions', 'registered' ) || ! defined( 'MODULA_URL' ) || ! defined( 'MODULA_LITE_VERSION' ) ) {
+			return;
+		}
+
+		$suffix = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
+		wp_register_script(
+			'modula-conditions',
+			MODULA_URL . 'assets/js/admin/wp-modula-conditions' . $suffix . '.js',
+			array( 'jquery' ),
+			MODULA_LITE_VERSION,
+			true
+		);
 	}
 
 	/**

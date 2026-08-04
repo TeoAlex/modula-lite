@@ -21,7 +21,11 @@ import {
  */
 
 /**
- * @typedef {GalleryReorderAuxiliaryDescriptor | FormFieldAuxiliaryDescriptor} TakeoverAuxiliaryDescriptor
+ * @typedef {{ kind: 'hoverEffectBuilder' }} HoverEffectBuilderAuxiliaryDescriptor
+ */
+
+/**
+ * @typedef {GalleryReorderAuxiliaryDescriptor | FormFieldAuxiliaryDescriptor | HoverEffectBuilderAuxiliaryDescriptor} TakeoverAuxiliaryDescriptor
  */
 
 /**

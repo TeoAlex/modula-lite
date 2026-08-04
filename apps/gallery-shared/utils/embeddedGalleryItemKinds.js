@@ -62,6 +62,10 @@ function rowHasMeaningfulBlockFields(row) {
 	if (fg != null && String(fg).trim() !== '') {
 		return true;
 	}
+	const imageId = parseInt(String(row.blockBackgroundImageId ?? ''), 10);
+	if (Number.isFinite(imageId) && imageId > 0) {
+		return true;
+	}
 	return false;
 }
 

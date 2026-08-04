@@ -5,6 +5,7 @@
  */
 class Modula_Shortcode {
 
+
 	private $loader;
 
 	/**
@@ -79,7 +80,7 @@ class Modula_Shortcode {
 		wp_register_script( 'modula-grid-justified-gallery', MODULA_URL . 'assets/js/front/justifiedGallery' . $suffix . '.js', array( 'jquery' ), MODULA_LITE_VERSION, true );
 		wp_register_script( 'modula-fancybox', MODULA_URL . 'assets/js/front/fancybox' . $suffix . '.js', array( 'jquery', 'modulaFancybox' ), MODULA_LITE_VERSION, true );
 		wp_register_script( 'modulaFancybox', MODULA_URL . 'assets/js/front/modula-fancybox' . $suffix . '.js', array( 'dompurify' ), MODULA_LITE_VERSION, true );
-		wp_add_inline_script( 'modulaFancybox', "const ModulaShareButtons = '" . addslashes( wp_json_encode( Modula_Helper::render_lightbox_share_template() ) ) . "';", 'before' );
+		Modula_Helper::add_lightbox_share_buttons_inline_script( 'modulaFancybox' );
 		wp_register_script( 'modula-lazysizes', MODULA_URL . 'assets/js/front/lazysizes' . $suffix . '.js', array( 'jquery' ), MODULA_LITE_VERSION, true );
 
 		// @todo: minify all css & js for a better optimization.
@@ -106,10 +107,12 @@ class Modula_Shortcode {
 
 		// Collect content to search: post_content + standard WP widget content.
 		$content_to_search = $post->post_content;
-		foreach ( array(
-			'widget_text'        => 'text',
-			'widget_custom_html' => 'content',
-		) as $option => $key ) {
+		foreach (
+			array(
+				'widget_text'        => 'text',
+				'widget_custom_html' => 'content',
+			) as $option => $key
+		) {
 			foreach ( get_option( $option, array() ) as $instance ) {
 				if ( ! empty( $instance[ $key ] ) ) {
 					$content_to_search .= ' ' . $instance[ $key ];
@@ -244,10 +247,10 @@ class Modula_Shortcode {
 
 		$images = apply_filters( 'modula_gallery_before_shuffle_images', $meta_images, $settings );
 
-		$shuffle_permitted = apply_filters( 'modula_shuffle_grid_types', array( 'creative-gallery', 'grid' ), $settings );
+		$shuffle_permitted = apply_filters( 'modula_shuffle_grid_types', array( 'creative-gallery', 'grid', 'polaroid' ), $settings );
 
 		if ( isset( $settings['shuffle'] ) && '1' === $settings['shuffle'] && in_array( $type, $shuffle_permitted, true ) ) {
-			$images = $this->deterministic_shuffle( $images, $atts['id'] );
+			shuffle( $images );
 		}
 		$images = $this->apply_reports( $images );
 		$images = apply_filters( 'modula_gallery_images', $images, $settings );
@@ -307,7 +310,7 @@ class Modula_Shortcode {
 		ob_start();
 
 		$inView           = false;
-		$inview_permitted = apply_filters( 'modula_loading_inview_grids', array( 'custom-grid', 'creative-gallery', 'grid' ), $settings );
+		$inview_permitted = apply_filters( 'modula_loading_inview_grids', array( 'custom-grid', 'creative-gallery', 'grid', 'polaroid' ), $settings );
 		if ( isset( $settings['inView'] ) && boolval( $settings['inView'] ) && in_array( $type, $inview_permitted, true ) ) {
 			$inView = true;
 		}
@@ -375,7 +378,11 @@ class Modula_Shortcode {
 			$js_config['lightbox'] = 'fancybox';
 		}
 
-		$js_config['lightbox_devices'] = apply_filters( 'modula_lightbox_devices', 'both' );
+		$js_config['lightbox_devices'] = apply_filters(
+			'modula_lightbox_devices',
+			isset( $settings['open_Lightbox_on'] ) ? $settings['open_Lightbox_on'] : 'both',
+			$settings
+		);
 
 		if ( apply_filters( 'modula_lightbox_caption_copy', false ) && wp_is_mobile() ) {
 			$js_config['copyCaptionMobile'] = 1;
@@ -402,18 +409,26 @@ class Modula_Shortcode {
 
 	private function generate_gallery_css( $gallery_id, $settings ) {
 
-		$css = '';
+		$css           = '';
+		$gallery_type  = isset( $settings['type'] ) ? $settings['type'] : 'creative-gallery';
+		$tile_selector = 'polaroid' === $gallery_type
+			? "#modula-{$gallery_id} .modula-item:not(.modula-polaroid-slot)"
+			: "#modula-{$gallery_id} .modula-item";
 
-		if ( $settings['borderSize'] ) {
-			$css .= "#modula-{$gallery_id} .modula-item { border: " . absint( $settings['borderSize'] ) . 'px solid ' . Modula_Helper::sanitize_rgba_colour( $settings['borderColor'] ) . '; }';
+		if ( $settings['borderSize'] && 'polaroid' !== $gallery_type ) {
+			$css .= "{$tile_selector} { border: " . absint( $settings['borderSize'] ) . 'px solid ' . Modula_Helper::sanitize_rgba_colour( $settings['borderColor'] ) . '; }';
 		}
 
-		if ( $settings['borderRadius'] ) {
-			$css .= "#modula-{$gallery_id} .modula-item { border-radius: " . absint( $settings['borderRadius'] ) . 'px; }';
+		if ( $settings['borderRadius'] && 'polaroid' !== $gallery_type ) {
+			$css .= "{$tile_selector} { border-radius: " . absint( $settings['borderRadius'] ) . 'px; }';
 		}
 
-		if ( $settings['shadowSize'] ) {
-			$css .= "#modula-{$gallery_id} .modula-item { box-shadow: " . Modula_Helper::sanitize_rgba_colour( $settings['shadowColor'] ) . ' 0px 0px ' . absint( $settings['shadowSize'] ) . 'px; }';
+		if ( $settings['shadowSize'] && 'polaroid' !== $gallery_type ) {
+			$css .= "{$tile_selector} { box-shadow: " . Modula_Helper::sanitize_rgba_colour( $settings['shadowColor'] ) . ' 0px 0px ' . absint( $settings['shadowSize'] ) . 'px; }';
+		}
+
+		if ( 'polaroid' === $gallery_type ) {
+			$css .= "#modula-{$gallery_id} .modula-polaroid-slot { box-shadow: none !important; border: none !important; border-radius: 0 !important; }";
 		}
 
 		if ( $settings['socialIconColor'] ) {
@@ -447,13 +462,14 @@ class Modula_Shortcode {
 		if ( '' != $settings['titleFontSize'] && 0 != $settings['titleFontSize'] ) {
 			$css .= "#modula-{$gallery_id} .modula-item .figc .modula-title {  font-size: " . absint( $settings['titleFontSize'] ) . 'px; }';
 		}
-		$inview_permitted = apply_filters( 'modula_loading_inview_grids', array( 'custom-grid', 'creative-gallery', 'grid' ), $settings );
+		$inview_permitted    = apply_filters( 'modula_loading_inview_grids', array( 'custom-grid', 'creative-gallery', 'grid', 'polaroid' ), $settings );
+		$image_item_selector = "#modula-{$gallery_id} .modula-item:not(.modula-item--embedded)";
 		if ( isset( $settings['inView'] ) && boolval( $settings['inView'] ) && in_array( isset( $settings['type'] ) ? $settings['type'] : 'creative-gallery', $inview_permitted, true ) ) {
-			$css .= "#modula-{$gallery_id}.modula-loaded-scale .modula-item .modula-item-content { animation:modulaScaling 1s;transition:0.5s all;opacity: 1; }";
+			$css .= "#modula-{$gallery_id}.modula-loaded-scale {$image_item_selector} .modula-item-content { animation:modulaScaling 1s;transition:0.5s all;opacity: 1; }";
 
 			$css .= '@keyframes modulaScaling { 0% {transform:scale(1)} 50%{transform: scale(' . absint( $settings['loadedScale'] ) / 100 . ')}100%{transform:scale(1)}}';
 		} else {
-			$css .= "#modula-{$gallery_id} .modula-item .modula-item-content { transform: scale(" . absint( $settings['loadedScale'] ) / 100 . '); }';
+			$css .= "{$image_item_selector} .modula-item-content { transform: scale(" . absint( $settings['loadedScale'] ) / 100 . '); }';
 		}
 
 		if ( 'custom-grid' != $settings['type'] ) {
@@ -515,7 +531,11 @@ class Modula_Shortcode {
 
 		$css .= '}';
 
-		if ( 'none' == $settings['effect'] ) {
+		if (
+			( ! isset( $settings['hover_builder'] ) || ! is_array( $settings['hover_builder'] ) ) &&
+			isset( $settings['effect'] ) &&
+			'none' == $settings['effect']
+		) {
 			$css .= "#modula-{$gallery_id} .modula-items .modula-item:hover img{opacity:1;}";
 		}
 
@@ -610,38 +630,5 @@ class Modula_Shortcode {
 
 		return $images;
 	}
-
-	/**
-	 * Deterministic shuffle - shuffles array using gallery ID as seed
-	 * Ensures same gallery always produces same shuffled order
-	 *
-	 * @param array $images    Images to shuffle
-	 * @param int   $gallery_id Gallery ID to use as seed
-	 * @return array Shuffled images
-	 */
-	private function deterministic_shuffle( $images, $gallery_id ) {
-		if ( empty( $images ) || count( $images ) <= 1 ) {
-			return $images;
-		}
-
-		// Use gallery ID as seed for consistent shuffling
-		mt_srand( (int) $gallery_id );
-
-		// Create array of random keys for sorting
-		$keys        = array_keys( $images );
-		$random_keys = array();
-		foreach ( $keys as $key ) {
-			$random_keys[ $key ] = mt_rand();
-		}
-
-		// Sort images array by random keys
-		array_multisort( $random_keys, $images );
-
-		// Restore random seed to prevent affecting other code
-		mt_srand();
-
-		return $images;
-	}
 }
-add_filter( 'modula_use_modern_shortcode', '__return_true' );
 new Modula_Shortcode();

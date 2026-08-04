@@ -79,8 +79,8 @@ class Modula_Admin {
 		);
 
 		$links['moduladefaults'] = array(
-			'page_title' => esc_html__( 'Defaults', 'modula-best-grid-gallery' ),
-			'menu_title' => esc_html__( 'Defaults', 'modula-best-grid-gallery' ),
+			'page_title' => esc_html__( 'Presets', 'modula-best-grid-gallery' ),
+			'menu_title' => esc_html__( 'Presets', 'modula-best-grid-gallery' ),
 			'capability' => 'manage_options',
 			'menu_slug'  => '#gallery-defaults',
 			'function'   => '__return_null',
@@ -88,8 +88,8 @@ class Modula_Admin {
 		);
 
 		$links['albumsdefaults'] = array(
-			'page_title' => esc_html__( 'Defaults', 'modula-best-grid-gallery' ),
-			'menu_title' => esc_html__( 'Defaults', 'modula-best-grid-gallery' ),
+			'page_title' => esc_html__( 'Presets', 'modula-best-grid-gallery' ),
+			'menu_title' => esc_html__( 'Presets', 'modula-best-grid-gallery' ),
 			'capability' => 'manage_options',
 			'menu_slug'  => '#albums-defaults',
 			'function'   => '__return_null',

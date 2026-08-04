@@ -5,6 +5,17 @@
  */
 
 import { isEmbeddedGalleryItemRow } from './embeddedGalleryItemKinds';
+import { getSocialShareUrl } from './socialShareUrls';
+import { resolveGalleryItemImageIdFromRow } from './resolveGalleryItemImageId';
+import {
+	normalizeTileImageFit,
+	TILE_IMAGE_FIT_CONTAIN,
+} from './customGridTileImageFit';
+import { parseItemFocalCrop, parseItemFocalPoint } from './galleryItemImage';
+import {
+	isGalleryTypeWithoutHoverEffects,
+	isGalleryTypeWithItemDimensions,
+} from '../constants/galleryLayoutDefaults';
 
 const SOCIAL_TYPES = [
 	{ key: 'enableTwitter', type: 'twitter', label: 'Share on X' },
@@ -15,14 +26,39 @@ const SOCIAL_TYPES = [
 	{ key: 'enableEmail', type: 'email', label: 'Share by Email' },
 ];
 
-function prepareSocials(itemData, config) {
+function prepareSocials(itemData, config, options = {}) {
 	const socials = [];
+	const imageUrl =
+		itemData.url ||
+		itemData.src ||
+		itemData.thumbnail ||
+		itemData.full ||
+		'';
+	const deeplinkEnabled = Boolean(config?.modulaDeeplink);
+	const deeplinkIndex =
+		typeof options.deeplinkIndex === 'number' && options.deeplinkIndex >= 0
+			? options.deeplinkIndex
+			: typeof itemData.index === 'number' && itemData.index >= 0
+				? itemData.index
+				: undefined;
+	const shareBase = {
+		itemId: itemData.id,
+		galleryId: config.galleryId,
+		imageUrl,
+		title: itemData.title || '',
+		emailSubject: config.email_subject || '',
+		emailMessage: config.email_message || '',
+		deeplinkEnabled,
+		deeplinkPrefix: config.customLinkName || 'modulagallery',
+		deeplinkIndex,
+	};
 	SOCIAL_TYPES.forEach((social) => {
 		if (config[social.key]) {
 			socials.push({
 				type: social.type,
 				label: social.label,
 				icon: '',
+				url: getSocialShareUrl(social.type, shareBase),
 			});
 		}
 	});
@@ -64,9 +100,11 @@ function prepareSocials(itemData, config) {
  *
  * @param {RawGalleryItem} itemData - Raw item from store
  * @param {Object}         config   - Gallery config from store
+ * @param {Object}         [options]
+ * @param {number}         [options.deeplinkIndex] 0-based index among lightbox slides
  * @return {Object} Prepared item
  */
-export function prepareItemData(itemData, config) {
+export function prepareItemData(itemData, config, options = {}) {
 	const isEmbedded = isEmbeddedGalleryItemRow(itemData);
 	// Pro / external video rows may use id 0 (no attachment); 0 is valid.
 	// Embedded v2 tiles use string UUID `id` / `embeddedId`.
@@ -80,9 +118,11 @@ export function prepareItemData(itemData, config) {
 		return null;
 	}
 
-	const rowId = isEmbedded
-		? itemData.embeddedId || itemData.id
-		: itemData.id;
+	const rowId = isEmbedded ? itemData.embeddedId || itemData.id : itemData.id;
+	const commentImageId = resolveGalleryItemImageIdFromRow(
+		itemData,
+		isEmbedded
+	);
 	const item = {
 		id: rowId,
 		title: itemData.title || '',
@@ -99,87 +139,59 @@ export function prepareItemData(itemData, config) {
 			false,
 		lazyLoad: itemData.lazyLoad || config.lazyLoad || false,
 
-		itemClasses: itemData.itemClasses || ['modula-item'],
-		itemAttributes: itemData.itemAttributes || {},
+		// Always copy: Redux/Immer may freeze `itemData.itemClasses`; slider/story mutate below.
+		itemClasses: Array.isArray(itemData.itemClasses)
+			? [...itemData.itemClasses]
+			: ['modula-item'],
+		// Shallow copy: Redux/Immer may freeze itemData.itemAttributes; we mutate below for grids.
+		itemAttributes: { ...(itemData.itemAttributes || {}) },
 
-		linkClasses: itemData.linkClasses || ['tile-inner', 'modula-item-link'],
+		linkClasses: Array.isArray(itemData.linkClasses)
+			? [...itemData.linkClasses]
+			: ['tile-inner', 'modula-item-link'],
 		linkAttributes: {
-			'data-image-id': isEmbedded ? '' : itemData.id,
 			role: 'button',
 			...(itemData.linkAttributes || itemData.link_attributes || {}),
+			...(commentImageId > 0
+				? { 'data-image-id': String(commentImageId) }
+				: {}),
+			...(itemData.image_licensing &&
+			typeof itemData.image_licensing === 'string' &&
+			itemData.image_licensing !== 'none'
+				? { 'data-image-licensing': itemData.image_licensing }
+				: {}),
 		},
 
-		imgClasses:
-			itemData.imgClasses ||
-			(isEmbedded
-				? ['pic', 'modula-embedded-pic']
-				: ['pic', `wp-image-${itemData.id}`]),
+		imgClasses: (() => {
+			if (Array.isArray(itemData.imgClasses)) {
+				return [...itemData.imgClasses];
+			}
+			if (isEmbedded) {
+				return ['pic', 'modula-embedded-pic'];
+			}
+			return ['pic', `wp-image-${itemData.id}`];
+		})(),
 		imgAttributes: (() => {
 			const base = {
 				'data-valign': itemData.valign || 'middle',
 				'data-halign': itemData.halign || 'center',
 				...(itemData.imgAttributes || {}),
 			};
-			const fx = itemData.focal_x;
-			const fy = itemData.focal_y;
-			if (
-				fx !== undefined &&
-				fx !== null &&
-				fx !== '' &&
-				fy !== undefined &&
-				fy !== null &&
-				fy !== ''
-			) {
-				const nx = Number(fx);
-				const ny = Number(fy);
-				if (Number.isFinite(nx) && Number.isFinite(ny)) {
-					base['data-focal-x'] = String(Math.min(1, Math.max(0, nx)));
-					base['data-focal-y'] = String(Math.min(1, Math.max(0, ny)));
-				}
+			const focal = parseItemFocalPoint(itemData);
+			if (focal) {
+				base['data-focal-x'] = String(focal.x);
+				base['data-focal-y'] = String(focal.y);
 			}
-			const fcx = itemData.focal_crop_x;
-			const fcy = itemData.focal_crop_y;
-			const fcw = itemData.focal_crop_w;
-			const fch = itemData.focal_crop_h;
-			if (
-				fcx !== undefined &&
-				fcx !== null &&
-				fcx !== '' &&
-				fcy !== undefined &&
-				fcy !== null &&
-				fcy !== '' &&
-				fcw !== undefined &&
-				fcw !== null &&
-				fcw !== '' &&
-				fch !== undefined &&
-				fch !== null &&
-				fch !== ''
-			) {
-				const nx = Number(fcx);
-				const ny = Number(fcy);
-				const nw = Number(fcw);
-				const nh = Number(fch);
-				if (
-					Number.isFinite(nx) &&
-					Number.isFinite(ny) &&
-					Number.isFinite(nw) &&
-					Number.isFinite(nh) &&
-					nw > 0 &&
-					nh > 0
-				) {
-					base['data-focal-crop-x'] = String(
-						Math.min(1, Math.max(0, nx))
-					);
-					base['data-focal-crop-y'] = String(
-						Math.min(1, Math.max(0, ny))
-					);
-					base['data-focal-crop-w'] = String(
-						Math.min(1, Math.max(1e-6, nw))
-					);
-					base['data-focal-crop-h'] = String(
-						Math.min(1, Math.max(1e-6, nh))
-					);
-				}
+			const focalCrop = parseItemFocalCrop(itemData);
+			if (focalCrop) {
+				base['data-focal-crop-x'] = String(focalCrop.x);
+				base['data-focal-crop-y'] = String(focalCrop.y);
+				base['data-focal-crop-w'] = String(focalCrop.width);
+				base['data-focal-crop-h'] = String(focalCrop.height);
+			}
+			const tileFit = normalizeTileImageFit(itemData.tile_image_fit);
+			if (tileFit === TILE_IMAGE_FIT_CONTAIN) {
+				base['data-tile-image-fit'] = TILE_IMAGE_FIT_CONTAIN;
 			}
 			return base;
 		})(),
@@ -191,7 +203,7 @@ export function prepareItemData(itemData, config) {
 			sizes: itemData.sizes || '',
 		},
 
-		socials: prepareSocials(itemData, config),
+		socials: prepareSocials(itemData, config, options),
 	};
 
 	if (config.type === 'slider' || config.type === 'story') {
@@ -210,12 +222,26 @@ export function prepareItemData(itemData, config) {
 		}
 	}
 
-	if (
-		config.type === 'custom-grid' ||
-		config.type === 'creative-gallery' ||
-		config.type === 'grid' ||
-		config.type === 'uniform-grid'
-	) {
+	if (isGalleryTypeWithoutHoverEffects(config.type)) {
+		item.itemClasses = item.itemClasses.filter((cls) => {
+			const name = String(cls || '');
+			if (name === 'modula-item' || name === 'f-carousel__slide') {
+				return true;
+			}
+			if (name.startsWith('modula-hover-')) {
+				return false;
+			}
+			if (name.startsWith('effect-')) {
+				return false;
+			}
+			return true;
+		});
+		if (!item.itemClasses.includes('modula-item')) {
+			item.itemClasses.unshift('modula-item');
+		}
+	}
+
+	if (isGalleryTypeWithItemDimensions(config.type)) {
 		if (itemData.width) {
 			item.itemAttributes['data-width'] = itemData.width;
 		}

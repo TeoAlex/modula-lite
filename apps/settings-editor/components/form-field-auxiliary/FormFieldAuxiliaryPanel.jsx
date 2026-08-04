@@ -3,6 +3,7 @@
  * Routes by control kind; select splits into catalog vs list paths (no mixed ternaries).
  */
 import { __ } from '@wordpress/i18n';
+import '../../styles/takeover/preview/_aux-form-field.scss';
 import { getEnrichedFieldByGroupedPath } from '../../data/formSchema';
 import { isFieldVisible } from '../../logic/fieldVisibility';
 import { humanizeKey } from '../../logic/humanizeKey';
@@ -13,15 +14,11 @@ import {
 } from '../../logic/proGateLock';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
-import EditorUpsellBlurb from '../EditorUpsellBlurb';
+import EditorUpsellBlurb from '../upsell/EditorUpsellBlurb';
 import { useTakeoverAuxiliaryPanel } from '../../context/TakeoverAuxiliaryPanelContext';
-import HoverEffectAuxiliaryPanel from './HoverEffectAuxiliaryPanel';
 import SelectCatalogAuxiliaryPanel from './SelectCatalogAuxiliaryPanel';
 import SelectListAuxiliaryPanel from './SelectListAuxiliaryPanel';
-import {
-	normalizeOptionImages,
-	UnsupportedAuxiliaryFallback,
-} from './shared';
+import { normalizeOptionImages, UnsupportedAuxiliaryFallback } from './shared';
 
 /**
  * @param {{ groupedPath: string }} props
@@ -87,7 +84,6 @@ export default function FormFieldAuxiliaryPanel({ groupedPath }) {
 			return r.valid ? undefined : r.message;
 		},
 	};
-
 	return (
 		<form.Subscribe selector={(s) => s.values}>
 			{(values) => {
@@ -176,19 +172,6 @@ export default function FormFieldAuxiliaryPanel({ groupedPath }) {
 					return (
 						<SelectListAuxiliaryPanel
 							{...selectProps}
-							onClosePanel={closePanel}
-						/>
-					);
-				}
-
-				if (kind === 'hoverEffect') {
-					return (
-						<HoverEffectAuxiliaryPanel
-							form={form}
-							fieldName={fieldName}
-							fieldValidators={fieldValidators}
-							label={label}
-							disabledByLiteSchema={disabledByLiteSchema}
 							onClosePanel={closePanel}
 						/>
 					);

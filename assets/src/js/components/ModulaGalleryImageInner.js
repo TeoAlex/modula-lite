@@ -5,6 +5,9 @@ const ModulaGalleryImageInner = (props) => {
 	const { settings, img, hideTitle, hideDescription, hideSocial, index } =
 		props;
 
+	const legacyHover =
+		!settings.hover_builder || typeof settings.hover_builder !== 'object';
+
 	const effectArray = ['tilt_1', 'tilt_3', 'tilt_7'],
 		overlayArray = ['tilt_3', 'tilt_7'],
 		svgArray = ['tilt_1', 'tilt_7'],
@@ -21,16 +24,16 @@ const ModulaGalleryImageInner = (props) => {
 
 	return [
 		<Fragment key={index}>
-			{effectArray.includes(settings.effect) && (
+			{legacyHover && effectArray.includes(settings.effect) && (
 				<div className="tilter__deco tilter__deco--shine">
 					<div />
 				</div>
 			)}
-			{overlayArray.includes(settings.effect) && (
+			{legacyHover && overlayArray.includes(settings.effect) && (
 				<div className="tilter__deco tilter__deco--overlay" />
 			)}
 
-			{svgArray.includes(settings.effect) && (
+			{legacyHover && svgArray.includes(settings.effect) && (
 				<div className="tilter__deco tilter__deco--lines" />
 			)}
 
@@ -42,7 +45,7 @@ const ModulaGalleryImageInner = (props) => {
 					)}
 					<div
 						className={
-							jtgBody.includes(settings.effect)
+							legacyHover && jtgBody.includes(settings.effect)
 								? 'modula-body'
 								: ''
 						}

@@ -12,6 +12,8 @@ import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
 import EditorPreviewPageBreakDivider from '../components/EditorPreviewPageBreakDivider';
 import { useContainerWidth } from '../hooks/useContainerWidth';
+import { useResponsiveGutter } from '../hooks/useResponsiveColumns';
+import { resolveResponsiveGalleryHeight } from '../utils/resolvePreviewViewport';
 import {
 	generatePackeryTiles,
 	hashLayoutSeedString,
@@ -20,6 +22,7 @@ import {
 	galleryItemRowKey,
 	splitItemsOnEditorPageBreaks,
 } from '../utils/editorPreviewPageBreaks';
+import { isCaptionBelowImage } from '../utils/captionPlacement';
 
 export default function CreativeGalleryLayout() {
 	const items = useSelector((state) => state.items.items);
@@ -27,16 +30,21 @@ export default function CreativeGalleryLayout() {
 	const galleryId = useSelector((state) => state.gallery.galleryId ?? 0);
 	const { containerRef, containerWidth } = useContainerWidth(0);
 
-	const gutter = parseInt(config?.gutter ?? 0, 10);
+	const gutter = parseInt(
+		useResponsiveGutter({ ...config, enableResponsive: 1 }) ?? 0,
+		10
+	);
 	const randomFactor = Number(config?.randomFactor ?? 0);
-	const height =
-		config?.desktopHeight ?? config?.tabletHeight ?? config?.height ?? 800;
+	const height = resolveResponsiveGalleryHeight(config);
+	const captionBelowImage = isCaptionBelowImage(config);
+	const tileShellOverflow =
+		parseInt(config?.shadowSize ?? 0, 10) > 0 ? 'visible' : 'hidden';
 
 	const chunks = useMemo(() => splitItemsOnEditorPageBreaks(items), [items]);
 
 	const pageSections = useMemo(() => {
 		if (containerWidth <= 0) {
-			return [];
+			return chunks.map((chunk) => ({ chunk, tiles: [] }));
 		}
 		return chunks.map((chunk, sectionIndex) => {
 			const count = chunk.length;
@@ -49,7 +57,7 @@ export default function CreativeGalleryLayout() {
 			const layoutSeed = hashLayoutSeedString(
 				`${galleryId}|${sectionIndex}|${idKey}|${randomFactor}|${gutter}|${Math.round(
 					Number(height) || 0
-				)}|${Math.round(containerWidth)}`
+				)}|${captionBelowImage ? 'below-image' : 'inside-image'}`
 			);
 			const tiles = generatePackeryTiles(containerWidth, height, count, {
 				gutter,
@@ -58,7 +66,15 @@ export default function CreativeGalleryLayout() {
 			});
 			return { chunk, tiles };
 		});
-	}, [chunks, containerWidth, height, gutter, randomFactor, galleryId]);
+	}, [
+		chunks,
+		containerWidth,
+		height,
+		gutter,
+		randomFactor,
+		galleryId,
+		captionBelowImage,
+	]);
 
 	return (
 		<div
@@ -79,8 +95,11 @@ export default function CreativeGalleryLayout() {
 						style={{
 							position: 'relative',
 							width: '100%',
-							height: section.tiles.length > 0 ? height : 'auto',
-							minHeight: 0,
+							height:
+								section.tiles.length > 0 || containerWidth <= 0
+									? height
+									: 'auto',
+							minHeight: height,
 						}}
 					>
 						{section.tiles.map((tile, i) => {
@@ -92,6 +111,8 @@ export default function CreativeGalleryLayout() {
 								<div
 									key={`${si}-${galleryItemRowKey(item, i)}`}
 									className="modula-item modula-item-tiled"
+									data-tile-width={Math.round(tile.width)}
+									data-tile-height={Math.round(tile.height)}
 									style={{
 										position: 'absolute',
 										left: tile.left,
@@ -99,7 +120,7 @@ export default function CreativeGalleryLayout() {
 										width: tile.width,
 										height: tile.height,
 										boxSizing: 'border-box',
-										overflow: 'hidden',
+										overflow: tileShellOverflow,
 									}}
 								>
 									<GalleryItem
@@ -107,6 +128,7 @@ export default function CreativeGalleryLayout() {
 										config={config}
 										slotWidth={tile.width}
 										slotHeight={tile.height}
+										fillSlot
 										style={{
 											position: 'absolute',
 											inset: 0,

@@ -91,7 +91,7 @@ export function openTakeoverMediaLibrary({
 			return;
 		}
 		void persist(async () => {
-			await galleryUploadPost(galleryId, 'add-images', {
+			return galleryUploadPost(galleryId, 'add-images', {
 				ids,
 				upload_position: pos,
 			});

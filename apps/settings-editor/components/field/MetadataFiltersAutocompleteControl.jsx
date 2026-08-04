@@ -1,123 +1,93 @@
 /**
- * Comma-separated image filters with suggestions from gallery settings (Pro).
+ * Image filter tags with suggestions from gallery settings (Pro).
+ * Uses FormTokenField so each filter is a visible chip, not comma-separated text.
  */
 
-import { __, sprintf } from '@wordpress/i18n';
-import { useMemo } from '@wordpress/element';
-import { useSelector } from 'react-redux';
-import { TextControl } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
+import { FormTokenField } from '@wordpress/components';
+import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
+import {
+	filtersFieldToString,
+	galleryFilterSuggestions,
+	parseFiltersField,
+} from '../bulk-edit/bulkEditUtils';
+import { mergeTagsIntoGalleryFilterSettings } from '../bulk-edit/bulkEditSave';
 
 /**
  * @param {Object}   props
  * @param {string}   props.value
  * @param {Function} props.onChange
  * @param {boolean}  props.disabled
- * @param {string}   [props.help]
+ * @param {string[]} props.filterNames
+ * @param {Object}   props.galleryForm
  */
-export default function MetadataFiltersAutocompleteControl({
+function MetadataFiltersTokenFieldSynced({
 	value,
 	onChange,
 	disabled,
-	help,
+	filterNames,
+	galleryForm,
 }) {
-	const filterNames = useSelector((s) => {
-		const raw = s.gallery?.settings?.filters?.filters;
-		if (!Array.isArray(raw)) {
-			return [];
-		}
-		const seen = new Set();
-		const out = [];
-		for (const x of raw) {
-			const t = String(x).trim();
-			if (t && !seen.has(t.toLowerCase())) {
-				seen.add(t.toLowerCase());
-				out.push(t);
-			}
-		}
-		return out.sort((a, b) => a.localeCompare(b));
-	});
+	const tokens = parseFiltersField(value);
 
-	const full = String(value || '');
-	const lastComma = full.lastIndexOf(',');
-	const needle =
-		lastComma >= 0 ? full.slice(lastComma + 1).trim() : full.trim();
-
-	const suggestions = useMemo(() => {
-		if (needle.length < 1) {
-			return [];
+	function handleChange(nextTokens) {
+		const next = nextTokens.map((t) => String(t).trim()).filter(Boolean);
+		const prev = parseFiltersField(value);
+		const newTags = next.filter((tag) => !prev.includes(tag));
+		if (newTags.length) {
+			mergeTagsIntoGalleryFilterSettings(galleryForm, newTags);
 		}
-		const n = needle.toLowerCase();
-		return filterNames
-			.filter((name) => name.toLowerCase().includes(n))
-			.slice(0, 12);
-	}, [filterNames, needle]);
-
-	const exactGalleryMatch = filterNames.some(
-		(name) => name.toLowerCase() === needle.toLowerCase()
-	);
-	const showAddNew =
-		needle.length > 0 && !exactGalleryMatch && suggestions.length === 0;
-
-	function commitLastSegment(cleanRaw) {
-		const clean = String(cleanRaw).trim();
-		if (!clean) {
-			return;
-		}
-		const rawParts = full.split(',');
-		if (rawParts.length <= 1) {
-			onChange(clean);
-			return;
-		}
-		const head = rawParts.slice(0, -1).map((s) => s.trim());
-		onChange([...head, clean].filter(Boolean).join(', '));
+		onChange(filtersFieldToString(next));
 	}
 
 	return (
-		<div className="modula-image-metadata-modal__filters-ac">
-			<TextControl
-				__next40pxDefaultSize
-				__nextHasNoMarginBottom
-				value={full}
-				onChange={onChange}
-				disabled={disabled}
-				help={help}
-				placeholder={__(
-					'Filter names, comma-separated',
-					'modula-best-grid-gallery'
-				)}
-			/>
-			{suggestions.length > 0 ? (
-				<div className="modula-image-metadata-modal__filters-suggest">
-					<ul className="modula-image-metadata-modal__filters-suggest-list">
-						{suggestions.map((name) => (
-							<li key={name}>
-								<button
-									type="button"
-									className="modula-image-metadata-modal__filters-suggest-item"
-									onClick={() => commitLastSegment(name)}
-								>
-									{name}
-								</button>
-							</li>
-						))}
-					</ul>
-				</div>
-			) : null}
-			{showAddNew ? (
-				<div className="modula-image-metadata-modal__filters-suggest">
-					<button
-						type="button"
-						className="modula-image-metadata-modal__filters-suggest-item"
-						onClick={() => commitLastSegment(needle)}
-					>
-						{sprintf(
-							/* translators: %s: new filter label typed by the user */
-							__('Add filter “%s”', 'modula-best-grid-gallery'),
-							needle
-						)}
-					</button>
-				</div>
-			) : null}
-		</div>
+		<FormTokenField
+			className="modula-image-metadata-modal__filters-token-field"
+			label=""
+			hideLabelFromVision
+			__nextHasNoMarginBottom
+			__experimentalShowHowTo={false}
+			__experimentalShowPlaceholder
+			suggestions={filterNames}
+			value={tokens}
+			onChange={handleChange}
+			disabled={disabled}
+			placeholder={__('Add filters…', 'modula-best-grid-gallery')}
+		/>
+	);
+}
+
+/**
+ * @param {Object}   props
+ * @param {string}   props.value
+ * @param {Function} props.onChange
+ * @param {boolean}  props.disabled
+ */
+export default function MetadataFiltersAutocompleteControl(props) {
+	const { form } = useGallerySettingsFormBundle();
+
+	return (
+		<form.Subscribe
+			selector={(s) => {
+				const list = s.values.filters?.filters;
+				const filterNames = galleryFilterSuggestions(list);
+				return {
+					filterNames,
+					_listSig: Array.isArray(list)
+						? list
+								.map((x, i) => `${i}\u001f${String(x)}`)
+								.join('\u001e')
+						: '',
+				};
+			}}
+		>
+			{(snap) => (
+				<MetadataFiltersTokenFieldSynced
+					{...props}
+					filterNames={snap.filterNames}
+					galleryForm={form}
+				/>
+			)}
+		</form.Subscribe>
 	);
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Experimental React settings editor: dedicated metabox and assets.
  *
@@ -15,6 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * Class Settings_Editor_Metabox
  */
 class Settings_Editor_Metabox {
+
 
 	public const META_BOX_ID = 'modula-settings-editor-v2';
 
@@ -74,9 +76,6 @@ class Settings_Editor_Metabox {
 		if ( ! $post || 'modula-gallery' !== $post->post_type ) {
 			return array();
 		}
-		if ( 'auto-draft' === $post->post_status ) {
-			return array();
-		}
 
 		$main_description = sprintf(
 			// translators: %1$s and %2$s: HTML underline wrappers around “post or a page”.
@@ -99,7 +98,7 @@ class Settings_Editor_Metabox {
 				if ( ! is_array( $item ) || empty( $item['code'] ) ) {
 					continue;
 				}
-				$desc = isset( $item['description'] ) ? (string) $item['description'] : '';
+				$desc   = isset( $item['description'] ) ? (string) $item['description'] : '';
 				$rows[] = array(
 					'id'          => (string) $key,
 					'label'       => self::shortcode_row_label_for_key( (string) $key ),
@@ -142,6 +141,61 @@ class Settings_Editor_Metabox {
 		// After core Modula metaboxes (Gallery, Settings) so this sits below classic Settings.
 		add_action( 'add_meta_boxes_modula-gallery', array( __CLASS__, 'register_metabox' ), 12 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ), 20 );
+		add_action( 'current_screen', array( __CLASS__, 'redirect_post_new_to_edit_screen' ) );
+	}
+
+	/**
+	 * Use post.php?post=ID on new galleries so refresh does not spawn another auto-draft.
+	 *
+	 * WordPress creates an auto-draft on post-new.php but leaves the URL without `post=`;
+	 * reloading post-new.php creates a second gallery. Gutenberg uses the same stable edit URL.
+	 *
+	 * @param \WP_Screen $screen Current admin screen.
+	 * @return void
+	 */
+	public static function redirect_post_new_to_edit_screen( $screen ) {
+		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false ) ) {
+			return;
+		}
+
+		if ( ! $screen instanceof \WP_Screen ) {
+			return;
+		}
+
+		if ( 'post' !== $screen->base || 'add' !== $screen->action || 'modula-gallery' !== $screen->post_type ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin screen routing only.
+		if ( isset( $_GET['post'] ) && (int) $_GET['post'] > 0 ) {
+			return;
+		}
+
+		global $post;
+		if ( ! $post || empty( $post->ID ) || 'modula-gallery' !== $post->post_type ) {
+			return;
+		}
+
+		$post_id = (int) $post->ID;
+
+		$redirect = add_query_arg(
+			array(
+				'post'   => $post_id,
+				'action' => 'edit',
+			),
+			admin_url( 'post.php' )
+		);
+
+		/**
+		 * Filter redirect when opening Add New gallery (auto-draft → stable edit URL).
+		 *
+		 * @param string $redirect  Target URL.
+		 * @param int    $post_id   Auto-draft gallery post ID.
+		 */
+		$redirect = apply_filters( 'modula_settings_editor_post_new_redirect_url', $redirect, $post_id );
+
+		wp_safe_redirect( $redirect );
+		exit;
 	}
 
 	/**
@@ -167,10 +221,9 @@ class Settings_Editor_Metabox {
 	}
 
 	/**
-	 * @param \WP_Post $_post Post object (metabox API).
 	 * @return void
 	 */
-	public static function render_metabox( $_post ) {
+	public static function render_metabox() {
 		echo '<div id="modula-settings-editor-root" class="modula-settings-editor-mount"></div>';
 	}
 
@@ -206,10 +259,19 @@ class Settings_Editor_Metabox {
 		// Image metadata modal: caption uses `wp.oldEditor` (TinyMCE + Quicktags), same as Pro bulk editor.
 		wp_enqueue_editor();
 
+		wp_enqueue_script( 'password-strength-meter' );
+
 		$scripts->load_js_asset(
 			'modula-gallery-settings-editor',
 			'assets/js/admin/settings-editor',
-			array( 'wp-components', 'media-upload', 'jquery', 'backbone', 'editor' )
+			array(
+				'wp-components',
+				'media-upload',
+				'jquery',
+				'backbone',
+				'editor',
+				'password-strength-meter',
+			)
 		);
 
 		wp_set_script_translations(
@@ -236,29 +298,45 @@ class Settings_Editor_Metabox {
 			$settings_editor_style_ver
 		);
 
-		$cb_gf_url = \Modula_Frontend_Adapter::content_block_google_fonts_stylesheet_url_for_presets(
+		\Modula_Frontend_Adapter::enqueue_content_block_font_stylesheets_for_presets(
 			array_keys( \Modula_Frontend_Adapter::content_block_google_font_registry() )
 		);
-		if ( is_string( $cb_gf_url ) && '' !== $cb_gf_url ) {
-			$cb_gf_handle = 'modula-cb-google-fonts-settings-preview';
-			if ( ! wp_style_is( $cb_gf_handle, 'registered' ) ) {
-				wp_register_style( $cb_gf_handle, $cb_gf_url, array(), null );
-			}
-			wp_enqueue_style( $cb_gf_handle );
-		}
 
 		if ( Gallery_Takeover_Admin::should_use_takeover() ) {
 			Gallery_Takeover_Admin::enqueue_takeover_styles( $scripts );
 		}
 
-		$gallery_preview_css = MODULA_PATH . 'assets/css/front/modula-gallery.css';
+		// Live preview mounts gallery-shared layouts; needs loader shell + full layout CSS.
+		$gallery_loader_css_rel = 'assets/css/front/modula-gallery.css';
+		$gallery_loader_css     = MODULA_PATH . $gallery_loader_css_rel;
+		if ( file_exists( $gallery_loader_css ) ) {
+			wp_enqueue_style(
+				'modula-gallery-preview-loader',
+				MODULA_URL . $gallery_loader_css_rel,
+				array(),
+				(string) filemtime( $gallery_loader_css )
+			);
+			if ( class_exists( '\Modula\V2\Modern_Gallery' ) ) {
+				\Modula\V2\Modern_Gallery::attach_gallery_chrome_inline_style( 'modula-gallery-preview-loader' );
+			}
+		}
+
+		$gallery_preview_css_rel = 'assets/css/front/modula-gallery-bootstrap.modula-gallery.css';
+		$gallery_preview_css     = MODULA_PATH . $gallery_preview_css_rel;
+		if ( ! file_exists( $gallery_preview_css ) ) {
+			$gallery_preview_css_rel = 'assets/css/front/modula-gallery.css';
+			$gallery_preview_css     = MODULA_PATH . $gallery_preview_css_rel;
+		}
 		if ( file_exists( $gallery_preview_css ) ) {
 			wp_enqueue_style(
 				'modula-gallery-preview-front',
-				MODULA_URL . 'assets/css/front/modula-gallery.css',
-				array(),
-				MODULA_LITE_VERSION
+				MODULA_URL . $gallery_preview_css_rel,
+				array( 'modula-gallery-preview-loader' ),
+				(string) filemtime( $gallery_preview_css )
 			);
+			if ( class_exists( '\Modula\V2\Modern_Gallery' ) ) {
+				\Modula\V2\Modern_Gallery::attach_gallery_chrome_inline_style( 'modula-gallery-preview-front' );
+			}
 		}
 
 		$grid_image_labels = array_merge(
@@ -352,41 +430,89 @@ class Settings_Editor_Metabox {
 		 */
 		$show_rest_debug = (bool) apply_filters( 'modula_settings_editor_show_rest_debug', $show_rest_debug );
 
+		$locked_for_proofing = false;
+		if ( $post_id > 0 ) {
+			$locked_for_proofing = (bool) get_post_meta( $post_id, '_modula_locked_for_proofing', true );
+		}
+
+		$image_proofing_extension_active = in_array( 'modula-image-proofing', $active_extension_slugs, true );
+		if ( isset( $extension_entitlements['modula-image-proofing'] ) && is_array( $extension_entitlements['modula-image-proofing'] ) ) {
+			$ent                             = $extension_entitlements['modula-image-proofing'];
+			$image_proofing_extension_active = $image_proofing_extension_active
+				&& ! empty( $ent['available'] )
+				&& ! empty( $ent['enabled'] );
+		}
+
+		$editor_config = array(
+			'galleryId'                    => $post_id,
+			'nonce'                        => wp_create_nonce( 'wp_rest' ),
+			'isPro'                        => defined( 'MODULA_PRO_VERSION' ),
+			'activeExtensionSlugs'         => $active_extension_slugs,
+			'extensionEntitlements'        => $extension_entitlements,
+			'upgradeUrl'                   => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
+			'extensionsAdminUrl'           => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
+			'gridImageSizes'               => $grid_image_labels,
+			'sliderImageSizes'             => $slider_image_size_labels,
+			'sliderSyncingNavSizes'        => $slider_syncing_nav_size_labels,
+			'imageSizeDimensions'          => \Modula_Helper::get_image_sizes( false ),
+			'takeover'                     => $takeover,
+			'listUrl'                      => admin_url( 'edit.php?post_type=modula-gallery' ),
+			'adminUrl'                     => admin_url( 'index.php' ),
+			'postTitle'                    => $post_id ? get_the_title( $post_id ) : '',
+			'postStatus'                   => $post_status,
+			'postStatusLabel'              => ( $status_object && ! empty( $status_object->label ) ) ? $status_object->label : $post_status,
+			'postStatusChoices'            => $post_status_choices,
+			'canEditGalleryStatus'         => (bool) ( $post_id && current_user_can( 'edit_post', $post_id ) ),
+			'postTypeSingular'             => ( $post_type_object && ! empty( $post_type_object->labels->singular_name ) ) ? $post_type_object->labels->singular_name : __( 'Gallery', 'modula-best-grid-gallery' ),
+			'modulaDocsBaseUrl'            => 'https://wp-modula.com/kb/',
+			'pluginUrl'                    => MODULA_URL,
+			'pluginVersion'                => MODULA_LITE_VERSION,
+			'formUi'                       => $form_ui,
+			'groupUpsells'                 => $group_upsells,
+			'folderBrowseRoot'             => $folder_browse_root,
+			'showRestDebug'                => $show_rest_debug,
+			'galleryShortcodes'            => array(
+				'rows' => self::get_gallery_shortcode_rows_for_editor( $post_id ),
+			),
+			'lockedForProofing'            => $locked_for_proofing,
+			'imageProofingExtensionActive' => $image_proofing_extension_active,
+			'imageProofingRestNamespace'   => 'modula-image-proofing/v1',
+			'lightboxShareButtons'         => \Modula_Helper::render_lightbox_share_template(),
+			'hoverBuilderEntitlements'     => array(
+				'freePresetCount'     => 5,
+				'customizeTabEnabled' => defined( 'MODULA_PRO_VERSION' ),
+			),
+			'addNewEntitlements'           => array(
+				'folderImport' => defined( 'MODULA_PRO_VERSION' ),
+				'zipImport'    => defined( 'MODULA_PRO_VERSION' ),
+			),
+			'galleryDefaults'              => array(
+				'restNamespace'  => '',
+				'presetCount'    => 0,
+				'manageUrl'      => admin_url( 'edit.php?post_type=modula-defaults' ),
+				'featureEnabled' => false,
+			),
+		);
+
+		/**
+		 * Filter bootstrap data passed to the v2 settings editor script.
+		 *
+		 * @param array<string, mixed> $editor_config Localized config for `modulaSettingsEditor`.
+		 * @param int                  $post_id       Current gallery post ID.
+		 */
+		$editor_config = apply_filters( 'modula_settings_editor_config', $editor_config, $post_id );
+
 		wp_localize_script(
 			'modula-gallery-settings-editor',
 			'modulaSettingsEditor',
-			array(
-				'galleryId'             => $post_id,
-				'nonce'                 => wp_create_nonce( 'wp_rest' ),
-				'isPro'                 => defined( 'MODULA_PRO_VERSION' ),
-				'activeExtensionSlugs'  => $active_extension_slugs,
-				'extensionEntitlements' => $extension_entitlements,
-				'upgradeUrl'            => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
-				'extensionsAdminUrl'    => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
-				'gridImageSizes'        => $grid_image_labels,
-				'sliderImageSizes'      => $slider_image_size_labels,
-				'sliderSyncingNavSizes' => $slider_syncing_nav_size_labels,
-				'hoverEffects'          => \Modula_Helper::get_hover_effects_catalog_for_editor(),
-				'takeover'              => $takeover,
-				'listUrl'               => admin_url( 'edit.php?post_type=modula-gallery' ),
-				'adminUrl'              => admin_url( 'index.php' ),
-				'postTitle'             => $post_id ? get_the_title( $post_id ) : '',
-				'postStatus'            => $post_status,
-				'postStatusLabel'       => ( $status_object && ! empty( $status_object->label ) ) ? $status_object->label : $post_status,
-				'postStatusChoices'     => $post_status_choices,
-				'canEditGalleryStatus'  => (bool) ( $post_id && current_user_can( 'edit_post', $post_id ) ),
-				'postTypeSingular'      => ( $post_type_object && ! empty( $post_type_object->labels->singular_name ) ) ? $post_type_object->labels->singular_name : __( 'Gallery', 'modula-best-grid-gallery' ),
-				'modulaDocsBaseUrl'     => 'https://wp-modula.com/docs/',
-				'pluginUrl'             => MODULA_URL,
-				'pluginVersion'         => MODULA_LITE_VERSION,
-				'formUi'                => $form_ui,
-				'groupUpsells'          => $group_upsells,
-				'folderBrowseRoot'      => $folder_browse_root,
-				'showRestDebug'         => $show_rest_debug,
-				'galleryShortcodes'     => array(
-					'rows' => self::get_gallery_shortcode_rows_for_editor( $post_id ),
-				),
-			)
+			$editor_config
 		);
+
+		/**
+		 * Fires after the v2 gallery settings editor scripts are enqueued.
+		 *
+		 * @param int $post_id Current gallery post ID.
+		 */
+		do_action( 'modula_gallery_settings_editor_enqueue', $post_id );
 	}
 }

@@ -10,7 +10,7 @@ import {
 } from './previewItemsCommit';
 import {
 	findStoreIndexForItemId,
-	modulaImagesRowIndex,
+	modulaImagesRowIndexForPreviewWrite,
 	stripEditorPageBreaks,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/utils/editorPreviewPageBreaks';
@@ -23,6 +23,7 @@ const CLEAR_FIELDS = {
 	focal_crop_y: '',
 	focal_crop_w: '',
 	focal_crop_h: '',
+	tile_image_fit: '',
 };
 
 function clearFocusCropSessionForItem(galleryId, item) {
@@ -63,7 +64,10 @@ export async function clearAllGalleryImageFocus({ galleryId, store }) {
 		if (storeIndex < 0) {
 			continue;
 		}
-		const restRowIndex = modulaImagesRowIndex(itemsNow, storeIndex);
+		const restRowIndex = modulaImagesRowIndexForPreviewWrite(
+			itemsNow,
+			storeIndex
+		);
 		const displayCoreIndex = storeIndexToCoreIndex(itemsNow, storeIndex);
 		if (restRowIndex < 0 || displayCoreIndex < 0) {
 			continue;

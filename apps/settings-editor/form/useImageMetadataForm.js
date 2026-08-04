@@ -1,4 +1,4 @@
-import { useEffect, useRef } from '@wordpress/element';
+import { useEffect, useLayoutEffect, useMemo, useRef } from '@wordpress/element';
 import { useForm } from '@tanstack/react-form';
 import { captionToPlainString } from '../utils/captionToPlainString';
 import { useWpMediaAttachmentQuery } from '../query/useWpMediaAttachmentQuery';
@@ -57,7 +57,7 @@ export function defaultImageMetadataValuesFromItem(item) {
 function buildValuesFromItem(item) {
 	return {
 		...EMPTY_VALUES,
-		title: item.title || '',
+		title: captionToPlainString(item.title),
 		alt: item.alt || '',
 		description:
 			captionToPlainString(item.description) ||
@@ -99,20 +99,20 @@ function buildValuesFromItem(item) {
  * @return {typeof EMPTY_VALUES}
  */
 function mergeWpMediaTitleAltDescription(prev, m, item) {
-	const titleFromMedia =
-		(typeof m.title === 'object' && m.title?.rendered
-			? m.title.rendered
-			: m.title) ||
-		item?.title ||
+	const titleFromItem = captionToPlainString(item?.title);
+	const descriptionFromItem =
+		captionToPlainString(item?.description) ||
+		captionToPlainString(item?.caption) ||
 		'';
+
 	return {
 		...prev,
-		title: titleFromMedia,
-		alt: m.alt_text || item?.alt || '',
+		title: titleFromItem || captionToPlainString(m.title) || '',
+		// Gallery row wins over cached WP attachment (per-gallery overrides).
+		alt: item?.alt ?? m.alt_text ?? '',
 		description:
+			descriptionFromItem ||
 			captionToPlainString(m.caption) ||
-			captionToPlainString(item?.description) ||
-			captionToPlainString(item?.caption) ||
 			'',
 	};
 }
@@ -133,10 +133,6 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 		enabled: isOpen && Boolean(attachmentId),
 	});
 
-	const form = useForm({
-		defaultValues: EMPTY_VALUES,
-	});
-
 	const itemFingerprint =
 		isOpen &&
 		item &&
@@ -146,18 +142,33 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 			? `${storeIndex}:${item.id}`
 			: '';
 
-	const itemFingerprintRef = useRef(/** @type {string|null} */ (null));
-	if (itemFingerprint !== itemFingerprintRef.current) {
-		itemFingerprintRef.current = itemFingerprint;
-		if (itemFingerprint) {
-			const row = itemRef.current;
-			if (row) {
-				queueMicrotask(() => {
-					form.reset(buildValuesFromItem(row));
-				});
-			}
+	const valuesFromItem = useMemo(() => {
+		if (!itemFingerprint || !item) {
+			return { ...EMPTY_VALUES };
 		}
-	}
+		return buildValuesFromItem(item);
+	}, [itemFingerprint, item]);
+
+	const form = useForm({
+		defaultValues: valuesFromItem,
+	});
+
+	const itemFingerprintRef = useRef(/** @type {string|null} */ (null));
+
+	useLayoutEffect(() => {
+		if (!itemFingerprint) {
+			itemFingerprintRef.current = itemFingerprint;
+			return;
+		}
+		if (itemFingerprint === itemFingerprintRef.current) {
+			return;
+		}
+		itemFingerprintRef.current = itemFingerprint;
+		const row = itemRef.current;
+		if (row) {
+			form.reset(buildValuesFromItem(row));
+		}
+	}, [itemFingerprint, form]);
 
 	useEffect(() => {
 		if (
@@ -177,7 +188,15 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 			itemRef.current
 		);
 		form.reset(merged);
-	}, [mediaQuery.isSuccess, mediaQuery.dataUpdatedAt, attachmentId, form]);
+		// `form` is stable from useForm; omit from deps to avoid redundant resets.
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- form.reset only
+	}, [
+		isOpen,
+		itemFingerprint,
+		mediaQuery.isSuccess,
+		mediaQuery.dataUpdatedAt,
+		attachmentId,
+	]);
 
 	return { form, mediaQuery };
 }

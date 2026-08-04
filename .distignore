@@ -30,10 +30,9 @@ phpcs.xml
 webpack.config.notification-system.js
 !/includes/admin/wpchill/scripts/
 webpack.config.notification-system.js
-.eslintrc.json
+.eslintrc.cjs
 babel.config.js
 phpcs.xml
-.eslintrc
 .gitattributes
 jsconfig.json
 webpack.config.react-apps.js

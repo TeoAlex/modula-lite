@@ -10,161 +10,654 @@ import { __ } from '@wordpress/i18n';
 export default {
 	SETTINGS_EDITOR_CATEGORIES: [
 		{
-			name: "gallery",
-			title: __( "Gallery & layout", 'modula-best-grid-gallery' ),
-			description: __( "Gallery type, dimensions, shuffle, grid layout, responsive columns — and all Slider-type options when the gallery is a slider (same placement as the legacy General tab).", 'modula-best-grid-gallery' ),
-			groups: [
-				"general",
-				"slider",
-				"layout",
-				"responsive"
+			name: "layout",
+			title: __( "Layout", 'modula-best-grid-gallery' ),
+			description: __( "Gallery type, dimensions, spacing, image appearance and responsive behavior", 'modula-best-grid-gallery' ),
+			hubSections: [
+				{
+					type: "submenu",
+					label: __( "", 'modula-best-grid-gallery' ),
+					items: [
+						{
+							type: "field",
+							groupedPath: "general.type",
+							fieldPresentation: "embedded"
+						},
+						{
+							type: "drill",
+							label: __( "Gallery layout", 'modula-best-grid-gallery' ),
+							icon: "layout",
+							visibleWhen: {
+								all: [
+									{
+										path: "general.type",
+										neq: "slider"
+									},
+									{
+										path: "general.type",
+										neq: "story"
+									}
+								]
+							},
+							groupedPaths: [
+								"general.width",
+								"general.height",
+								"layout.gridType",
+								"polaroid.uniformSize",
+								"polaroid.uniformColumns",
+								"layout.uniformGridTileAspect",
+								"layout.uniformGridTileAspectCustom",
+								"layout.fitGridImageAlign",
+								"layout.gridRowHeight",
+								"layout.gridJustifyLastRow",
+								"layout.gutter",
+								"layout.tabletGutter",
+								"layout.mobileGutter",
+								"layout.gridImageSize",
+								"layout.gridImageDimensions",
+								"layout.gridImageCrop",
+								"layout.parallaxOverlayEnabled",
+								"layout.parallaxOverlayBackground",
+								"layout.parallaxCaption",
+								"layout.parallaxMotionPreset",
+								"general.randomFactor",
+								"polaroid.randomFactor",
+								"polaroid.rotationMax",
+								"polaroid.scatterMax",
+								"polaroid.showPin",
+								"polaroid.framePadding",
+								"polaroid.chinHeight",
+								"general.shuffle"
+							]
+						},
+						{
+							type: "drill",
+							label: __( "Slider", 'modula-best-grid-gallery' ),
+							icon: "gallery",
+							prependGroupedPaths: [
+								"general.width"
+							],
+							group: "slider",
+							visibleWhen: {
+								path: "general.type",
+								eq: "slider"
+							}
+						},
+						{
+							type: "drill",
+							label: __( "Story", 'modula-best-grid-gallery' ),
+							icon: "gallery",
+							prependGroupedPaths: [
+								"general.width"
+							],
+							group: "story",
+							visibleWhen: {
+								path: "general.type",
+								eq: "story"
+							}
+						},
+						{
+							type: "field",
+							groupedPath: "pagination.enablePagination",
+							icon: "queryPagination",
+							visibleWhen: {
+								all: [
+									{
+										path: "general.type",
+										neq: "slider"
+									},
+									{
+										path: "general.type",
+										neq: "story"
+									},
+									{
+										path: "general.type",
+										neq: "parallax-masonry"
+									},
+									{
+										path: "general.type",
+										neq: "video"
+									},
+									{
+										path: "general.type",
+										neq: "bnb"
+									}
+								]
+							}
+						},
+						{
+							type: "drill",
+							group: "captions",
+							icon: "caption",
+							prependGroupedPaths: [
+								"slider.imageInfo",
+								"slider.imageInfoPosition"
+							],
+							visibleWhen: {
+								path: "general.type",
+								eq: "slider"
+							}
+						},
+						{
+							type: "drill",
+							group: "captions",
+							icon: "caption",
+							visibleWhen: {
+								all: [
+									{
+										path: "general.type",
+										neq: "slider"
+									},
+									{
+										path: "general.type",
+										neq: "video"
+									}
+								]
+							}
+						},
+						{
+							type: "drill",
+							group: "hover",
+							auxiliaryPanel: {
+								kind: "hoverEffectBuilder"
+							},
+							icon: "brush",
+							visibleWhen: {
+								all: [
+									{
+										path: "general.type",
+										neq: "video"
+									},
+									{
+										path: "general.type",
+										neq: "story"
+									},
+									{
+										path: "general.type",
+										neq: "slider"
+									}
+								]
+							}
+						},
+						{
+							type: "drill",
+							group: "loadingEffects",
+							icon: "shuffle",
+							visibleWhen: {
+								all: [
+									{
+										path: "general.type",
+										neq: "parallax-masonry"
+									},
+									{
+										path: "general.type",
+										neq: "story"
+									},
+									{
+										path: "general.type",
+										neq: "slider"
+									},
+									{
+										path: "general.type",
+										neq: "video"
+									}
+								]
+							}
+						},
+						{
+							type: "field",
+							groupedPath: "responsive.enableResponsive",
+							icon: "desktop",
+							visibleWhen: {
+								all: [
+									{
+										path: "general.type",
+										neq: "video"
+									},
+									{
+										path: "general.type",
+										neq: "creative-gallery"
+									},
+									{
+										path: "general.type",
+										neq: "bnb"
+									},
+									{
+										path: "general.type",
+										neq: "story"
+									},
+									{
+										any: [
+											{
+												path: "general.type",
+												neq: "polaroid"
+											},
+											{
+												path: "polaroid.uniformSize",
+												truthy: true
+											}
+										]
+									}
+								]
+							}
+						},
+						{
+							type: "drill",
+							group: "style",
+							icon: "styles"
+						}
+					]
+				}
 			]
-		},
-		{
-			name: "performance",
-			title: __( "Performance", 'modula-best-grid-gallery' ),
-			description: __( "Loading strategy and performance-related options.", 'modula-best-grid-gallery' ),
-			groups: [
-				"performance"
-			]
-		},
-		{
-			name: "appearance",
-			title: __( "Appearance", 'modula-best-grid-gallery' ),
-			description: __( "Captions, loading animations, and surface styling.", 'modula-best-grid-gallery' ),
-			groups: [
-				"captions",
-				"style",
-				"loadingEffects"
-			]
-		},
-		{
-			name: "hover",
-			title: __( "Hover", 'modula-best-grid-gallery' ),
-			description: __( "Hover effects and cursor behavior (more controls later).", 'modula-best-grid-gallery' ),
-			groups: [
-				"hover"
-			],
-			auxiliaryPanel: {
-				kind: "formField",
-				groupedPath: "hover.effect"
-			}
 		},
 		{
 			name: "lightbox",
 			title: __( "Lightbox", 'modula-best-grid-gallery' ),
-			description: __( "Flow: how images open → title/caption in the lightbox → keyboard/touch/wheel → fullscreen & toolbar buttons → slide controls → transitions → show-all / thumbnail strip → advanced styling.", 'modula-best-grid-gallery' ),
-			groups: [
-				"lightbox"
-			]
-		},
-		{
-			name: "playback",
-			title: __( "Slideshow", 'modula-best-grid-gallery' ),
-			description: __( "Slideshow timing when that mode is enabled (separate from per-gallery slider layout, which lives under Gallery & layout).", 'modula-best-grid-gallery' ),
-			groups: [
-				"slideshow"
-			]
-		},
-		{
-			name: "video",
-			title: __( "Video", 'modula-best-grid-gallery' ),
-			description: __( "Video playback, icons, and in-gallery preview. Shown when the gallery type is Video.", 'modula-best-grid-gallery' ),
-			groups: [
-				"video"
-			],
+			description: __( "Background overlay, open behavior, navigation, toolbar buttons, captions and slideshow", 'modula-best-grid-gallery' ),
 			visibleWhen: {
-				path: "general.type",
-				eq: "video"
-			}
-		},
-		{
-			name: "social",
-			title: __( "Enable social sharing", 'modula-best-grid-gallery' ),
-			description: __( "Show a bar of sharing buttons on each image and configure networks.", 'modula-best-grid-gallery' ),
-			groups: [
-				"social"
-			]
-		},
-		{
-			name: "interaction",
-			title: __( "Interaction", 'modula-best-grid-gallery' ),
-			description: __( "Instagram sync, comments, deeplinks, and zoom.", 'modula-best-grid-gallery' ),
-			groups: [
-				"deeplink",
-				"instagram",
-				"comments",
-				"zoom"
+				all: [
+					{
+						path: "general.type",
+						neq: "slider"
+					},
+					{
+						path: "general.type",
+						neq: "story"
+					},
+					{
+						path: "general.type",
+						neq: "video"
+					}
+				]
+			},
+			hubSections: [
+				{
+					type: "submenu",
+					label: __( "Lightbox", 'modula-best-grid-gallery' ),
+					items: [
+						{
+							type: "field",
+							groupedPath: "lightbox.lightbox",
+							fieldPresentation: "embedded"
+						},
+						{
+							type: "drill",
+							label: __( "Behavior", 'modula-best-grid-gallery' ),
+							icon: "fullscreen",
+							visibleWhen: {
+								path: "lightbox.lightbox",
+								eq: "fancybox"
+							},
+							groupedPaths: [
+								"lightbox.openOn",
+								"lightbox.doubleClick",
+								"lightbox.loop",
+								"lightbox.clickSlide",
+								"lightbox.animationEffect",
+								"lightbox.transitionEffect",
+								"lightbox.showAll",
+								"lightbox.backgroundColor",
+								"lightbox.openFullscreen"
+							]
+						},
+						{
+							type: "drill",
+							label: __( "Navigation", 'modula-best-grid-gallery' ),
+							icon: "navigation",
+							visibleWhen: {
+								path: "lightbox.lightbox",
+								eq: "fancybox"
+							},
+							groupedPaths: [
+								"lightbox.showNavigation",
+								"lightbox.showThumbnails",
+								"lightbox.thumbsPosition"
+							]
+						},
+						{
+							type: "field",
+							groupedPath: "lightbox.toolbar",
+							icon: "menu",
+							visibleWhen: {
+								path: "lightbox.lightbox",
+								eq: "fancybox"
+							}
+						},
+						{
+							type: "drill",
+							label: __( "Captions", 'modula-best-grid-gallery' ),
+							icon: "caption",
+							visibleWhen: {
+								path: "lightbox.lightbox",
+								eq: "fancybox"
+							},
+							groupedPaths: [
+								"lightbox.showTitle",
+								"lightbox.showCaption",
+								"lightbox.captionPosition"
+							]
+						},
+						{
+							type: "field",
+							groupedPath: "slideshow.enableSlideshow",
+							icon: "next",
+							visibleWhen: {
+								path: "lightbox.lightbox",
+								eq: "fancybox"
+							}
+						}
+					]
+				}
 			]
 		},
 		{
 			name: "filters",
 			title: __( "Filters", 'modula-best-grid-gallery' ),
-			description: __( "Front-end gallery filters and how visitors narrow the visible images.", 'modula-best-grid-gallery' ),
-			groups: [
-				"filters"
+			visibleWhen: {
+				all: [
+					{
+						path: "general.type",
+						neq: "slider"
+					},
+					{
+						path: "general.type",
+						neq: "story"
+					},
+					{
+						path: "general.type",
+						neq: "parallax-masonry"
+					},
+					{
+						path: "general.type",
+						neq: "bnb"
+					},
+					{
+						path: "general.type",
+						neq: "video"
+					}
+				]
+			},
+			hubSections: [
+				{
+					type: "submenu",
+					label: __( "", 'modula-best-grid-gallery' ),
+					items: [
+						{
+							type: "field",
+							groupedPath: "filters.filters",
+							fieldPresentation: "embedded"
+						},
+						{
+							type: "drill",
+							label: __( "Appearance", 'modula-best-grid-gallery' ),
+							icon: "styles",
+							groupedPaths: [
+								"filters.filterLinkColor",
+								"filters.filterLinkHoverColor",
+								"filters.filterTextAlignment",
+								"filters.filterPositioning",
+								"filters.hideAllFilter",
+								"filters.allFilterLabel"
+							]
+						},
+						{
+							type: "drill",
+							label: __( "Behavior", 'modula-best-grid-gallery' ),
+							icon: "cog",
+							groupedPaths: [
+								"filters.dropdownFilters",
+								"filters.defaultActiveFilter"
+							]
+						},
+						{
+							type: "drill",
+							label: __( "Mobile", 'modula-best-grid-gallery' ),
+							icon: "mobile",
+							groupedPaths: [
+								"filters.enableCollapsibleFilters",
+								"filters.collapsibleActionText",
+								"filters.enableMobileDropdownFilters"
+							]
+						}
+					]
+				}
 			]
 		},
 		{
-			name: "pagination",
-			title: __( "Pagination", 'modula-best-grid-gallery' ),
-			description: __( "Paging, load more, infinite scroll, and pagination styling.", 'modula-best-grid-gallery' ),
-			groups: [
-				"pagination"
+			name: "interaction",
+			title: __( "Interaction", 'modula-best-grid-gallery' ),
+			description: __( "Actions visitors can take: download images, share on social media and leave comments", 'modula-best-grid-gallery' ),
+			visibleWhen: {
+				path: "general.type",
+				neq: "video"
+			},
+			hubSections: [
+				{
+					type: "submenu",
+					label: __( "Interaction", 'modula-best-grid-gallery' ),
+					items: [
+						{
+							type: "field",
+							groupedPath: "download.enableDownload",
+							icon: "download",
+							visibleWhen: {
+								path: "general.type",
+								neq: "video"
+							}
+						},
+						{
+							type: "field",
+							groupedPath: "social.enableSocial",
+							icon: "share",
+							visibleWhen: {
+								path: "general.type",
+								neq: "video"
+							}
+						},
+						{
+							type: "field",
+							groupedPath: "comments.commentStatus",
+							icon: "comment",
+							visibleWhen: {
+								path: "general.type",
+								neq: "video"
+							}
+						}
+					]
+				}
 			]
 		},
 		{
-			name: "privacy",
-			title: __( "Photo metadata", 'modula-best-grid-gallery' ),
-			description: __( "EXIF and camera metadata in the lightbox (Modula EXIF extension).", 'modula-best-grid-gallery' ),
-			groups: [
-				"exif"
+			name: "protection",
+			title: __( "Protection", 'modula-best-grid-gallery' ),
+			description: __( "Security options: watermark, password protection, image licensing and image guardian", 'modula-best-grid-gallery' ),
+			hubSections: [
+				{
+					type: "submenu",
+					label: __( "Protection", 'modula-best-grid-gallery' ),
+					items: [
+						{
+							type: "field",
+							groupedPath: "watermark.enableWatermark",
+							icon: "image",
+							visibleWhen: {
+								path: "general.type",
+								neq: "video"
+							}
+						},
+						{
+							type: "field",
+							groupedPath: "passwordProtect.enablePassword",
+							icon: "lock"
+						},
+						{
+							type: "drill",
+							label: __( "Licensing", 'modula-best-grid-gallery' ),
+							icon: "info",
+							groupedPaths: [
+								"licensing.displayWithDescription",
+								"licensing.showOnLightbox"
+							],
+							auxiliaryPanel: {
+								kind: "formField",
+								groupedPath: "licensing.imageLicensing"
+							},
+							visibleWhen: {
+								path: "general.type",
+								neq: "video"
+							}
+						},
+						{
+							type: "drill",
+							label: __( "Image Guardian", 'modula-best-grid-gallery' ),
+							icon: "shield",
+							nestedUpsellGroupedPath: "protection.protection",
+							groupedPaths: [
+								"protection.protection",
+								"protection.blurProtection",
+								"protection.urlProtection"
+							],
+							visibleWhen: {
+								path: "general.type",
+								neq: "video"
+							}
+						}
+					]
+				}
 			]
 		},
 		{
-			name: "imageLicensing",
-			title: __( "Image licensing", 'modula-best-grid-gallery' ),
-			description: __( "Creative Commons / public domain license for this gallery and where it is shown.", 'modula-best-grid-gallery' ),
-			groups: [
-				"licensing"
-			],
-			auxiliaryPanel: {
-				kind: "formField",
-				groupedPath: "licensing.imageLicensing"
-			}
-		},
-		{
-			name: "imageGuardian",
-			title: __( "Image Guardian", 'modula-best-grid-gallery' ),
-			description: __( "Password protection, image protection, and watermarking.", 'modula-best-grid-gallery' ),
-			groups: [
-				"passwordProtect",
-				"protection",
-				"watermark"
+			name: "advanced",
+			title: __( "Advanced", 'modula-best-grid-gallery' ),
+			description: __( "Niche and technical settings: EXIF, zoom, deep links, Instagram sync, performance and image proofing", 'modula-best-grid-gallery' ),
+			visibleWhen: {
+				path: "general.type",
+				neq: "video"
+			},
+			hubSections: [
+				{
+					type: "submenu",
+					label: __( "Advanced", 'modula-best-grid-gallery' ),
+					items: [
+						{
+							type: "field",
+							groupedPath: "exif.enableExif",
+							icon: "capturePhoto"
+						},
+						{
+							type: "field",
+							groupedPath: "zoom.enableZoom",
+							icon: "search"
+						},
+						{
+							type: "field",
+							groupedPath: "deeplink.modulaDeeplink",
+							icon: "link"
+						},
+						{
+							type: "drill",
+							group: "instagram",
+							icon: "atSymbol"
+						},
+						{
+							type: "drill",
+							group: "performance",
+							icon: "chartBar"
+						},
+						{
+							type: "drill",
+							group: "proofing",
+							icon: "people",
+							nestedUpsellGroupedPath: "proofing.imageProofing",
+							groupedPaths: [
+								"proofing.imageProofing",
+								"proofing.minSelection",
+								"proofing.maxSelection",
+								"proofing.notificationEmail",
+								"proofing.showLoginLink",
+								"proofing.loginRejectionNotice",
+								"proofing.expireLinkToPage",
+								"proofing.expireLinkToPageUrl",
+								"proofing.expireRejectionNotice"
+							]
+						}
+					]
+				}
 			]
 		},
 		{
-			name: "download",
-			title: __( "Download", 'modula-best-grid-gallery' ),
-			description: __( "Visitor download controls and download button behavior.", 'modula-best-grid-gallery' ),
-			groups: [
-				"download"
-			]
-		},
-		{
-			name: "proofing",
-			title: __( "Image proofing", 'modula-best-grid-gallery' ),
-			description: __( "Let clients select images, limits, and notices for approval workflows.", 'modula-best-grid-gallery' ),
-			groups: [
-				"proofing"
-			]
-		},
-		{
-			name: "custom",
-			title: __( "Customizations", 'modula-best-grid-gallery' ),
-			description: __( "Custom CSS and editor preferences.", 'modula-best-grid-gallery' ),
-			groups: [
-				"customizations"
+			name: "video",
+			title: __( "Video", 'modula-best-grid-gallery' ),
+			description: __( "Video playback, play icons, lightbox autoplay, and hover preview for Video galleries and mixed image galleries that include videos.", 'modula-best-grid-gallery' ),
+			visibleWhen: {
+				all: [
+					{
+						path: "general.type",
+						neq: "story"
+					},
+					{
+						path: "general.type",
+						neq: "slider"
+					}
+				]
+			},
+			hubSections: [
+				{
+					type: "submenu",
+					label: __( "", 'modula-best-grid-gallery' ),
+					items: [
+						{
+							type: "field",
+							groupedPath: "video.playlistPosition",
+							fieldPresentation: "embedded",
+							visibleWhen: {
+								path: "general.type",
+								eq: "video"
+							}
+						},
+						{
+							type: "field",
+							groupedPath: "video.autoplayVideos",
+							icon: "next",
+							visibleWhen: {
+								path: "general.type",
+								neq: "video"
+							}
+						},
+						{
+							type: "field",
+							groupedPath: "video.loopVideos",
+							icon: "shuffle",
+							visibleWhen: {
+								path: "general.type",
+								neq: "video"
+							}
+						},
+						{
+							type: "drill",
+							label: __( "Play icon", 'modula-best-grid-gallery' ),
+							icon: "image",
+							groupedPaths: [
+								"video.showVideoIcon",
+								"video.useCustomIcon",
+								"video.customVideoIcon",
+								"video.videoIconIcon",
+								"video.videoIconColor",
+								"video.playIconSize"
+							]
+						},
+						{
+							type: "drill",
+							label: __( "Hover preview", 'modula-best-grid-gallery' ),
+							icon: "search",
+							groupedPaths: [
+								"video.previewVideo",
+								"video.previewVideoDuration",
+								"video.autoplayThumbnail"
+							]
+						}
+					]
+				}
 			]
 		}
 	],
@@ -179,22 +672,22 @@ export default {
 		loadingEffects: __( "Loading effects", 'modula-best-grid-gallery' ),
 		lightbox: __( "Lightbox", 'modula-best-grid-gallery' ),
 		slider: __( "Slider", 'modula-best-grid-gallery' ),
+		story: __( "Story", 'modula-best-grid-gallery' ),
 		video: __( "Video", 'modula-best-grid-gallery' ),
 		slideshow: __( "Slideshow", 'modula-best-grid-gallery' ),
-		social: __( "Enable social sharing", 'modula-best-grid-gallery' ),
+		social: __( "Social", 'modula-best-grid-gallery' ),
 		filters: __( "Filters", 'modula-best-grid-gallery' ),
 		pagination: __( "Pagination", 'modula-best-grid-gallery' ),
 		deeplink: __( "Deeplink", 'modula-best-grid-gallery' ),
-		passwordProtect: __( "Password", 'modula-best-grid-gallery' ),
-		protection: __( "Protection", 'modula-best-grid-gallery' ),
+		passwordProtect: __( "Password protect", 'modula-best-grid-gallery' ),
+		protection: __( "Image Guardian", 'modula-best-grid-gallery' ),
 		download: __( "Download", 'modula-best-grid-gallery' ),
 		zoom: __( "Zoom", 'modula-best-grid-gallery' ),
 		watermark: __( "Watermark", 'modula-best-grid-gallery' ),
-		exif: __( "Photo metadata", 'modula-best-grid-gallery' ),
+		exif: __( "EXIF", 'modula-best-grid-gallery' ),
 		licensing: __( "Image licensing", 'modula-best-grid-gallery' ),
 		comments: __( "Comments", 'modula-best-grid-gallery' ),
 		proofing: __( "Image proofing", 'modula-best-grid-gallery' ),
-		instagram: __( "Instagram", 'modula-best-grid-gallery' ),
-		customizations: __( "Customizations", 'modula-best-grid-gallery' )
+		instagram: __( "Instagram", 'modula-best-grid-gallery' )
 	}
 };

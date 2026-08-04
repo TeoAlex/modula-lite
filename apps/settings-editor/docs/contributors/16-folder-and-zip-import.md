@@ -1,0 +1,56 @@
+# Folder and ZIP import
+
+Non-extension **Add New** flows: browse server folders (Pro) and upload ZIP archives. Shares open-state with extension imports via **`useTakeoverPreviewImportFlows`**.
+
+## Purpose
+
+Let users add many images from disk without the media library picker. Success adds items through the v2 upload pipeline and refreshes bootstrap.
+
+## Key files
+
+| File | Role |
+|------|------|
+| `hooks/useTakeoverPreviewImportFlows.js` | `openFlow`: `'folder'`, `'zip'`, extension `reactFlow` ids |
+| `components/import-dialog/TakeoverPreviewImportModals.jsx` | Mounts folder, ZIP, delegates extensions |
+| `components/FolderImportModal.jsx` | Pro folder browser UI |
+| `components/TakeoverZipImportModal.jsx` | ZIP picker, delete-after option |
+| `hooks/useTakeoverZipImportSession.js` | ZIP session state + success handler |
+| `api/galleryUploadApi.js` | `check-paths`, `check-files`, `unzip`, `import-file`, pipelines |
+| `utils/takeoverAddNewMenuModel.js` | Add New menu entries for folder/ZIP |
+| `components/GalleryTakeoverPreviewChrome.jsx` | `onOpenPreviewImport('folder'|'zip')` |
+
+## Data flow
+
+```text
+Add New → openFlow = 'folder' | 'zip'
+  → modal UI selects paths/files
+  → galleryUploadApi (check → import/unzip)
+  → invalidateBootstrap + close modal
+  → preview store picks up new items from refetched bootstrap
+```
+
+Upload position (`start` | `end`) comes from **`ExtensionImportHostProvider`** / preview chrome context.
+
+## Pro gating
+
+Folder import typically requires Pro; menu model and entitlements hide or disable entries in Lite. ZIP availability may differ — check `takeoverAddNewMenuModel.js` and localized config.
+
+## How to extend
+
+1. **New built-in import type:** add `openFlow` value in `useTakeoverPreviewImportFlows`, mount modal in `TakeoverPreviewImportModals`, add menu row in `takeoverAddNewMenuModel.js`.
+2. **New upload step:** extend `galleryUploadApi.js`; keep progress/error UI in modal component.
+3. For **extension** imports use [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) registry instead.
+
+## Related docs
+
+- [06-extension-import-dialogs.md](./06-extension-import-dialogs.md)
+- [09-live-preview-and-takeover.md](./09-live-preview-and-takeover.md)
+- [15-rest-query-and-cache.md](./15-rest-query-and-cache.md)
+
+## Manual test checklist
+
+- [ ] Folder import: browse, select, images appear in preview
+- [ ] ZIP import: upload, optional delete archive, images imported
+- [ ] Errors surface in modal without breaking preview
+- [ ] Import at start vs end respects upload position
+- [ ] Only one import modal open at a time

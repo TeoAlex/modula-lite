@@ -25,6 +25,7 @@ class Modula_Settings {
 	const OPTION_VIMEO_CREDS     = 'modula_video_vimeo_creds';
 	const OPTION_SHORTCODES      = 'mas_gallery_link';
 	const OPTION_MODULA_AI       = 'use_modula_ai';
+	const OPTION_MODERN_BETA     = 'modula_modern_beta';
 	const OPTION_SETTINGS        = 'modula_settings';
 
 	/**
@@ -33,6 +34,8 @@ class Modula_Settings {
 	const FIELD_TYPE_TOGGLE            = 'toggle';
 	const FIELD_TYPE_OPTIONS_TOGGLE    = 'options_toggle';
 	const FIELD_TYPE_TEXT              = 'text';
+	const FIELD_TYPE_TEXTAREA          = 'textarea';
+	const FIELD_TYPE_CODE_EDITOR       = 'code_editor';
 	const FIELD_TYPE_SELECT            = 'select';
 	const FIELD_TYPE_COMBO             = 'combo';
 	const FIELD_TYPE_NUMBER            = 'number';
@@ -286,6 +289,62 @@ class Modula_Settings {
 		);
 	}
 
+
+	/**
+	 * Build a textarea field
+	 *
+	 * @param string $name    Field name.
+	 * @param string $label   Field label.
+	 * @param mixed  $default Default value.
+	 * @param array  $args    Additional field arguments.
+	 *
+	 * @return array Field definition array
+	 *
+	 * @since 2.13.0
+	 */
+	private function build_textarea_field( $name, $label, $default, $args = array() ) {
+		return $this->build_field(
+			self::FIELD_TYPE_TEXTAREA,
+			$name,
+			array_merge(
+				array(
+					'label'        => $label,
+					'default'      => $default,
+					'sanitization' => array( 'html' ),
+				),
+				$args
+			)
+		);
+	}
+
+	/**
+	 * Build a code editor field (CodeMirror).
+	 *
+	 * @param string $name    Field name.
+	 * @param string $label   Field label.
+	 * @param mixed  $default Default value.
+	 * @param array  $args    Additional field arguments.
+	 *
+	 * @return array Field definition array
+	 *
+	 * @since 2.14.32
+	 */
+	private function build_code_editor_field( $name, $label, $default, $args = array() ) {
+		return $this->build_field(
+			self::FIELD_TYPE_CODE_EDITOR,
+			$name,
+			array_merge(
+				array(
+					'label'        => $label,
+					'default'      => $default,
+					'mode'         => 'htmlmixed',
+					'sanitization' => array( 'email_html' ),
+				),
+				$args
+			)
+		);
+	}
+
 	/**
 	 * Build a select field
 	 *
@@ -525,6 +584,12 @@ class Modula_Settings {
 				'locked' => false,
 				'config' => apply_filters( 'modula_ai_settings_tab', $this->get_modula_ai() ),
 			),
+			'modern_beta'     => array(
+				'label'  => esc_html__( 'Beta', 'modula-best-grid-gallery' ),
+				'badge'  => 'BETA',
+				'locked' => false,
+				'config' => apply_filters( 'modula_modern_beta_settings_tab', $this->get_modern_beta() ),
+			),
 		);
 
 		$subtabs = apply_filters( 'modula_admin_page_subtabs', $subtabs );
@@ -537,6 +602,7 @@ class Modula_Settings {
 					'standalone'      => $subtabs['standalone'],
 					'shortcodes'      => $subtabs['shortcodes'],
 					'image_licensing' => $subtabs['image_licensing'],
+					'modern_beta'     => $subtabs['modern_beta'],
 				),
 			),
 			array(
@@ -909,7 +975,7 @@ class Modula_Settings {
 	private function build_watermark_combo_fields( $watermark, $watermark_positions ) {
 		$position_default = isset( $watermark['watermark_position'] ) ? $watermark['watermark_position'] : self::DEFAULT_WATERMARK_POSITION;
 		$margin_default   = isset( $watermark['watermark_margin'] ) ? $watermark['watermark_margin'] : self::DEFAULT_WATERMARK_MARGIN;
-		$width_default    = isset( $watermark['watermark_image_dimension_width'] ) ? $watermark['watermark_image_dimension_width'] : 0;
+		$width_default    = isset( $watermark['watermark_image_dimension_width'] ) ? $watermark['watermark_image_dimension_width'] : 100;
 		$height_default   = isset( $watermark['watermark_image_dimension_height'] ) ? $watermark['watermark_image_dimension_height'] : 0;
 
 		return $this->build_combo_field(
@@ -1291,6 +1357,39 @@ class Modula_Settings {
 							),
 						),
 					)
+				),
+			),
+		);
+	}
+
+	/**
+	 * Modula 3.0 beta (React frontend gallery + settings editor).
+	 *
+	 * @return array
+	 */
+	private function get_modern_beta() {
+		$enabled = (int) $this->get_option_value( self::OPTION_MODERN_BETA, null, 0 ) ? true : false;
+
+		return array(
+			'fields' => array(
+				$this->build_toggle_field(
+					self::OPTION_MODERN_BETA,
+					esc_html__( 'Enable Modula 3.0 beta', 'modula-best-grid-gallery' ),
+					$enabled,
+					array(
+						'description' => esc_html__(
+							'Use the new React gallery on the frontend and the modern gallery settings editor when editing galleries. Leave off to keep the classic experience.',
+							'modula-best-grid-gallery'
+						),
+					)
+				),
+				$this->build_paragraph_field(
+					'modula_modern_beta_notice',
+					'',
+					esc_html__(
+						'Beta features may change. Existing galleries keep their data; only the editor and front-end display are affected.',
+						'modula-best-grid-gallery'
+					),
 				),
 			),
 		);

@@ -158,9 +158,7 @@ export function galleryReplaceImageByIndex(galleryId, index, attachmentId) {
  * @return {Promise<{ ok?: boolean }>} Result from the save-merged-items endpoint.
  */
 export function saveMergedGalleryItems(galleryId, items) {
-	return /** @type {Promise<{ ok?: boolean }>} */ (
-		galleryUploadPost(galleryId, 'save-merged-items', { items })
-	);
+	return galleryUploadPost(galleryId, 'save-merged-items', { items });
 }
 
 /**

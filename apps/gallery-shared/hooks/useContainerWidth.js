@@ -15,46 +15,87 @@ import { useRef, useCallback, useState } from '@wordpress/element';
  */
 export function useContainerWidth(defaultContainerWidth = 0) {
 	const ref = useRef(null);
-	const observerRef = useRef();
+	const observerRef = useRef(null);
 
 	const [containerWidth, setContainerWidth] = useState(defaultContainerWidth);
 
-	const containerRef = useCallback((node) => {
-		observerRef.current?.disconnect();
-		observerRef.current = undefined;
+	const commitWidth = useCallback((rawWidth) => {
+		const floored = Math.floor(Number(rawWidth) || 0);
+		if (floored <= 0) {
+			return;
+		}
+		setContainerWidth((prev) => (prev === floored ? prev : floored));
+	}, []);
 
-		ref.current = node;
+	const measureNodeWidth = useCallback((node) => {
+		if (!node) {
+			return 0;
+		}
+		let width = node.clientWidth;
+		try {
+			width = node.getBoundingClientRect().width;
+		} catch (err) {
+			// getBoundingClientRect can throw in rare detached-node cases.
+		}
+		return Math.floor(Number(width) || 0);
+	}, []);
 
-		const updateWidth = () => {
-			if (!ref.current) {
+	const measureWidth = useCallback(() => {
+		if (!ref.current) {
+			return 0;
+		}
+		let floored = measureNodeWidth(ref.current);
+		if (floored > 0) {
+			return floored;
+		}
+		const parent = ref.current.parentElement;
+		if (parent) {
+			floored = measureNodeWidth(parent);
+		}
+		return floored > 0 ? floored : 0;
+	}, [measureNodeWidth]);
+
+	const containerRef = useCallback(
+		(node) => {
+			observerRef.current?.disconnect();
+			observerRef.current = null;
+
+			ref.current = node;
+
+			if (!node) {
 				return;
 			}
-			let width = ref.current.clientWidth;
-			try {
-				width = ref.current.getBoundingClientRect().width;
-			} catch (err) {}
-			const floored = Math.floor(width);
-			setContainerWidth(floored);
-			// If we got 0 (e.g. node not laid out yet), re-measure after paint
-			if (floored <= 0 && node && typeof requestAnimationFrame !== 'undefined') {
-				requestAnimationFrame(() => {
-					if (ref.current) {
-						const w = ref.current.clientWidth || ref.current.getBoundingClientRect().width;
-						if (w > 0) {
-							setContainerWidth(Math.floor(w));
+
+			const updateWidth = () => {
+				const floored = measureWidth();
+				if (floored > 0) {
+					commitWidth(floored);
+					return;
+				}
+				if (typeof requestAnimationFrame !== 'undefined') {
+					requestAnimationFrame(() => {
+						const retry = measureWidth();
+						if (retry > 0) {
+							commitWidth(retry);
 						}
+					});
+				}
+			};
+
+			updateWidth();
+
+			if (typeof ResizeObserver !== 'undefined') {
+				observerRef.current = new ResizeObserver(() => {
+					const floored = measureWidth();
+					if (floored > 0) {
+						commitWidth(floored);
 					}
 				});
+				observerRef.current.observe(node);
 			}
-		};
-
-		updateWidth();
-
-		if (node && typeof ResizeObserver !== 'undefined') {
-			observerRef.current = new ResizeObserver(updateWidth);
-			observerRef.current.observe(node);
-		}
-	}, []);
+		},
+		[commitWidth, measureWidth]
+	);
 
 	return { containerRef, containerWidth };
 }

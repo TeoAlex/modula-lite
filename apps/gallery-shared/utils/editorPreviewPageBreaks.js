@@ -4,6 +4,8 @@
  * @package
  */
 
+import { isEmbeddedGalleryItemRow } from './embeddedGalleryItemKinds';
+
 /**
  * @param {Array<Object>} items   Raw gallery items (no markers).
  * @param {number}        perPage Items per page (from pagination settings).
@@ -96,6 +98,44 @@ export function storeIndexToCoreIndex(items, storeIndex) {
 }
 
 /**
+ * Whether a store row maps to a `modula-images` entry (attachments + video templates).
+ * v2-only embedded rows (content blocks, shortcodes) are excluded.
+ *
+ * @param {Object|undefined|null} row
+ * @return {boolean}
+ */
+function isModulaImagesStoreRow(row) {
+	if (!row || row.editorPageBreak) {
+		return false;
+	}
+	return !isEmbeddedGalleryItemRow(row);
+}
+
+/**
+ * Map store index → 0-based row index in post meta `modula-images`.
+ * Skips editor page breaks and v2 embedded rows that are not persisted in modula-images.
+ *
+ * @param {Array<Object>} items
+ * @param {number}        storeIndex
+ * @return {number}
+ */
+export function storeIndexToModulaImagesRowIndex(items, storeIndex) {
+	if (!Array.isArray(items) || storeIndex < 0 || storeIndex >= items.length) {
+		return -1;
+	}
+	if (!isModulaImagesStoreRow(items[storeIndex])) {
+		return -1;
+	}
+	let n = 0;
+	for (let i = 0; i < storeIndex; i++) {
+		if (isModulaImagesStoreRow(items[i])) {
+			n++;
+		}
+	}
+	return n;
+}
+
+/**
  * Normalize id strings for Redux ↔ tile lookup (embedded UUIDs are case-insensitive).
  *
  * @param {unknown} raw
@@ -164,7 +204,11 @@ export function findStoreIndexForItemId(items, itemId) {
 	if (!Array.isArray(items)) {
 		return -1;
 	}
-	if (itemId === undefined || itemId === null || String(itemId).trim() === '') {
+	if (
+		itemId === undefined ||
+		itemId === null ||
+		String(itemId).trim() === ''
+	) {
 		return -1;
 	}
 	const sid = normalizeGalleryItemLookupString(itemId);
@@ -196,10 +240,7 @@ export function galleryItemRowKey(item, index = 0) {
 	if (item?.editorPageBreak) {
 		return String(item.id ?? `pagebreak-${index}`);
 	}
-	if (
-		item?.itemKind === 'content_block' ||
-		item?.itemKind === 'shortcode'
-	) {
+	if (item?.itemKind === 'content_block' || item?.itemKind === 'shortcode') {
 		const e = item.embeddedId ?? item.id;
 		if (e !== undefined && e !== null && String(e).trim() !== '') {
 			const n = normalizeGalleryItemLookupString(e);
@@ -242,5 +283,18 @@ export function modulaImagesRowIndex(items, storeIndex) {
 	if (stable) {
 		return row.modulaRowIndex;
 	}
-	return storeIndexToCoreIndex(items, storeIndex);
+	return storeIndexToModulaImagesRowIndex(items, storeIndex);
+}
+
+/**
+ * modula-images write index for the settings-editor live preview.
+ * Uses the current display order only — never {@link row.modulaRowIndex}, which is a
+ * bootstrap snapshot and goes stale after reorder/sort (wrong row → duplicate tiles).
+ *
+ * @param {Array<Object>} items
+ * @param {number}        storeIndex Index in Redux `items.items` (includes page-break rows).
+ * @return {number} Row index for modula-images REST writes, or -1.
+ */
+export function modulaImagesRowIndexForPreviewWrite(items, storeIndex) {
+	return storeIndexToModulaImagesRowIndex(items, storeIndex);
 }

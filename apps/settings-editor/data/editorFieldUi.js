@@ -16,23 +16,51 @@ export const EDITOR_UI_COMPOSITE_EQUAL_PAIR = {
 };
 
 /**
- * @type {Record<string, { sortIndex?: number, row?: string, slot?: number, compositeHeading?: boolean, compositeStackTitle?: string, compositeEqualColumns?: boolean, compactStack?: boolean }>}
+ * @type {Record<string, { sortIndex?: number, row?: string, slot?: number, compositeHeading?: boolean, compositeStackTitle?: string, compositeEqualColumns?: boolean, compositeStackColumns?: boolean, compositeDividerBefore?: boolean, compactStack?: boolean, suppressFieldControlHelp?: boolean }>}
  */
 export const EDITOR_UI_BY_PATH = {
 	'general.type': { sortIndex: 10 },
 	'general.width': { sortIndex: 20 },
 	'general.height': { sortIndex: 21 },
-	'general.shuffle': { sortIndex: 30 },
+	'general.shuffle': { sortIndex: 99 },
 	'general.uploadPosition': { sortIndex: 31 },
 	'general.randomFactor': {
 		sortIndex: 40,
 		row: 'gen-adv',
 		slot: 0,
 	},
+	'polaroid.randomFactor': {
+		sortIndex: 5,
+	},
+	'polaroid.uniformSize': {
+		sortIndex: 23,
+	},
+	'polaroid.uniformColumns': {
+		sortIndex: 24,
+	},
+
+	'polaroid.rotationMax': { sortIndex: 10 },
+	'polaroid.scatterMax': { sortIndex: 20 },
+	'polaroid.showPin': { sortIndex: 30 },
+	'polaroid.framePadding': {
+		sortIndex: 40,
+		row: 'polaroid-frame',
+		slot: 0,
+		compositeHeading: true,
+		compositeStackTitle: __('Polaroid frame', 'modula-best-grid-gallery'),
+		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
+	},
+	'polaroid.chinHeight': {
+		sortIndex: 40,
+		row: 'polaroid-frame',
+		slot: 1,
+		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
+	},
 
 	'layout.gridType': { sortIndex: 12 },
 	'layout.uniformGridTileAspect': { sortIndex: 13 },
 	'layout.uniformGridTileAspectCustom': { sortIndex: 14 },
+	'layout.fitGridImageAlign': { sortIndex: 16 },
 	'layout.gridRowHeight': { sortIndex: 15 },
 	'layout.gridJustifyLastRow': { sortIndex: 17 },
 	'layout.gutter': {
@@ -41,24 +69,58 @@ export const EDITOR_UI_BY_PATH = {
 		slot: 0,
 		compositeHeading: true,
 		compositeStackTitle: __('Gutter', 'modula-best-grid-gallery'),
+		suppressFieldControlHelp: true,
 	},
 	'layout.tabletGutter': {
 		sortIndex: 20,
 		row: 'lay-gut',
 		slot: 1,
 		compositeHeading: true,
+		suppressFieldControlHelp: true,
 	},
 	'layout.mobileGutter': {
 		sortIndex: 20,
 		row: 'lay-gut',
 		slot: 2,
 		compositeHeading: true,
+		suppressFieldControlHelp: true,
 	},
 	'layout.gridImageSize': { sortIndex: 30 },
 	'layout.gridImageDimensions': { sortIndex: 31 },
 	'layout.gridImageCrop': { sortIndex: 32 },
-	'layout.imgSize': { sortIndex: 33 },
-	'layout.imgCrop': { sortIndex: 34 },
+	'layout.parallaxOverlayEnabled': { sortIndex: 35 },
+	'layout.parallaxOverlayBackground': { sortIndex: 36 },
+	'layout.parallaxCaption': { sortIndex: 37 },
+	'layout.parallaxMotionPreset': { sortIndex: 38 },
+
+	/* Style: compact pairs for border/shadow controls. */
+	'style.borderRadius': { sortIndex: 10 },
+	'style.borderSize': {
+		sortIndex: 20,
+		row: 'style-border',
+		slot: 0,
+		compositeHeading: true,
+		compositeStackTitle: __('Border', 'modula-best-grid-gallery'),
+		compositeStackColumns: true,
+	},
+	'style.borderColor': {
+		sortIndex: 20,
+		row: 'style-border',
+		slot: 1,
+	},
+	'style.shadowSize': {
+		sortIndex: 30,
+		row: 'style-shadow',
+		slot: 0,
+		compositeHeading: true,
+		compositeStackTitle: __('Shadow', 'modula-best-grid-gallery'),
+		compositeStackColumns: true,
+	},
+	'style.shadowColor': {
+		sortIndex: 30,
+		row: 'style-shadow',
+		slot: 1,
+	},
 
 	/* Lite: only lazy load + Speed Up upsell; keep lazy first in the list. */
 	'performance.lazyLoad': { sortIndex: 10 },
@@ -67,45 +129,66 @@ export const EDITOR_UI_BY_PATH = {
 	'performance.lightboxOptimization': { sortIndex: 16 },
 	'performance.modulaSpeedHelp': { sortIndex: 18 },
 
-	/* Loading effects: scale & in-view first (Lite), then Pro motion (rotate + slides). */
-	'loadingEffects.loadedScale': { sortIndex: 10 },
-	'loadingEffects.inView': { sortIndex: 20 },
+	/* Loading effects: in-view toggle first, then scale & motion sliders. */
+	'loadingEffects.inView': { sortIndex: 10 },
+	'loadingEffects.loadedScale': { sortIndex: 20 },
 	'loadingEffects.loadedRotate': { sortIndex: 30 },
 	'loadingEffects.loadedHSlide': { sortIndex: 40 },
 	'loadingEffects.loadedVSlide': { sortIndex: 50 },
 
-	'captions.showGalleryTitle': { sortIndex: 100 },
+	'hover.cursor': { sortIndex: 40 },
+	'hover.dimOverlay': { sortIndex: 45 },
+	'hover.hoverColor': { sortIndex: 46 },
+	'hover.hoverOpacity': { sortIndex: 47 },
+	'hover.uploadCursor': { sortIndex: 55 },
+
+	'captions.hideGalleryTitle': { sortIndex: 100 },
 	'captions.galleryTitleType': { sortIndex: 110 },
-	'captions.hideTitle': { sortIndex: 200 },
-	'captions.titleColor': { sortIndex: 210 },
+	'captions.contentPlacement': {
+		sortIndex: 150,
+		compositeStackTitle: __('Content position', 'modula-best-grid-gallery'),
+	},
+	'captions.compactCaptionPopover': { sortIndex: 152 },
+	'captions.compactCaptionMinSize': { sortIndex: 153 },
+	'captions.belowImageAlignment': { sortIndex: 155 },
+	'captions.belowImageSpacing': { sortIndex: 156 },
+	'captions.belowImagePadding': { sortIndex: 157 },
+	'captions.hideTitle': {
+		sortIndex: 170,
+		compositeStackTitle: __('Image title', 'modula-best-grid-gallery'),
+	},
+	'captions.titleColor': { sortIndex: 175 },
 	'captions.titleFontSize': {
-		sortIndex: 220,
+		sortIndex: 180,
 		row: 'cap-title-size-weight',
 		slot: 0,
 		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
 	},
 	'captions.titleFontWeight': {
-		sortIndex: 220,
+		sortIndex: 180,
 		row: 'cap-title-size-weight',
 		slot: 1,
 		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
 	},
-	'captions.mobileTitleFontSize': { sortIndex: 230 },
-	'captions.hideDescription': { sortIndex: 300 },
-	'captions.captionColor': { sortIndex: 310 },
+	'captions.mobileTitleFontSize': { sortIndex: 185 },
+	'captions.hideDescription': {
+		sortIndex: 200,
+		compositeStackTitle: __('Image caption', 'modula-best-grid-gallery'),
+	},
+	'captions.captionColor': { sortIndex: 205 },
 	'captions.captionFontSize': {
-		sortIndex: 320,
+		sortIndex: 210,
 		row: 'cap-caption-size-weight',
 		slot: 0,
 		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
 	},
 	'captions.captionFontWeight': {
-		sortIndex: 320,
+		sortIndex: 210,
 		row: 'cap-caption-size-weight',
 		slot: 1,
 		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
 	},
-	'captions.mobileCaptionFontSize': { sortIndex: 340 },
+	'captions.mobileCaptionFontSize': { sortIndex: 215 },
 	'captions.mobileCaptionCopy': { sortIndex: 350 },
 
 	'lightbox.lightbox': { sortIndex: 10 },
@@ -116,17 +199,15 @@ export const EDITOR_UI_BY_PATH = {
 	'lightbox.showTitle': { sortIndex: 35 },
 	'lightbox.showCaption': { sortIndex: 40 },
 	'lightbox.captionPosition': { sortIndex: 45 },
-	'lightbox.keyboard': { sortIndex: 55 },
-	'lightbox.touch': { sortIndex: 57 },
-	'lightbox.wheel': { sortIndex: 59 },
 	'lightbox.enableFullscreen': { sortIndex: 65 },
 	'lightbox.toolbar': { sortIndex: 70 },
 	'lightbox.close': { sortIndex: 71 },
 	'lightbox.thumbs': { sortIndex: 72 },
 	'lightbox.download': { sortIndex: 73 },
 	'lightbox.zoom': { sortIndex: 74 },
-	'lightbox.downloadAllButton': { sortIndex: 75 },
-	'lightbox.openFullscreen': { sortIndex: 76 },
+	'lightbox.share': { sortIndex: 75 },
+	'lightbox.downloadAllButton': { sortIndex: 76 },
+	'lightbox.openFullscreen': { sortIndex: 102 },
 	'lightbox.clickSlide': { sortIndex: 85 },
 	'lightbox.infobar': { sortIndex: 87 },
 	'lightbox.animationEffect': { sortIndex: 95 },
@@ -161,8 +242,8 @@ export const EDITOR_UI_BY_PATH = {
 		compositeEqualColumns: true,
 	},
 
-	'pagination.enablePagination': { sortIndex: 10000 },
-	'pagination.enableInfiniteScroll': { sortIndex: 10010 },
+	'pagination.enablePagination': { sortIndex: 9990 },
+	'pagination.enableInfiniteScroll': { sortIndex: 10000 },
 	'pagination.enableLoadMore': { sortIndex: 10020 },
 	'deeplink.modulaDeeplink': { sortIndex: 10 },
 	'deeplink.customLinkName': { sortIndex: 20 },
@@ -176,6 +257,7 @@ export const EDITOR_UI_BY_PATH = {
 	'proofing.imageProofing': { sortIndex: 10 },
 	'proofing.minSelection': { sortIndex: 20 },
 	'proofing.maxSelection': { sortIndex: 30 },
+	'proofing.notificationEmail': { sortIndex: 35 },
 	'proofing.loginRejectionNotice': { sortIndex: 40 },
 	'proofing.showLoginLink': { sortIndex: 50 },
 	'proofing.expireRejectionNotice': { sortIndex: 60 },
@@ -284,41 +366,63 @@ export const EDITOR_UI_BY_PATH = {
 
 	/* Responsive: one toggle; grid = column breakpoints, slider = carousel breakpoints (see slider.*). */
 	'responsive.enableResponsive': {
-		sortIndex: 10,
+		sortIndex: 9990,
 	},
+	'responsive.mobileColumns': { sortIndex: 10 },
+	'responsive.tabletColumns': { sortIndex: 20 },
 
 	/* Slider: image size → custom dimensions + crop (sort before other slider fields using default _orig). */
 	'slider.imageSize': { sortIndex: 20 },
 	'slider.imageDimensions': { sortIndex: 21 },
 	'slider.imageCrop': { sortIndex: 22 },
 
-	/* Slider: tablet/mobile slides — after core slider options (sortIndex > 10000 + default _orig). */
+	/* Slider: autoplay cluster — pause sits directly under autoplay (then interval). */
+	'slider.autoplay': { sortIndex: 50 },
+	'slider.pauseOnHover': { sortIndex: 51 },
+	'slider.autoplaySpeed': { sortIndex: 52 },
+
+	/* Slider: arrows — inside toggle directly under prev/next. */
+	'slider.arrows': { sortIndex: 60 },
+	'slider.arrowsInside': { sortIndex: 61 },
+
+	/* Slider: tablet/mobile slides live under Responsive nested panel (not Slider drill). */
 	'slider.tabletSlides': {
-		sortIndex: 10200,
+		sortIndex: 30,
 		row: 'slider-resp-tablet',
 		slot: 0,
 		compositeHeading: true,
 		compositeStackTitle: __('Tablet', 'modula-best-grid-gallery'),
-		compositeEqualColumns: true,
+		compositeStackColumns: true,
+		omitFromSchemaGroupDrill: true,
 	},
 	'slider.tabletScrolls': {
-		sortIndex: 10200,
+		sortIndex: 30,
 		row: 'slider-resp-tablet',
 		slot: 1,
-		compositeEqualColumns: true,
+		omitFromSchemaGroupDrill: true,
 	},
 	'slider.mobileSlides': {
-		sortIndex: 10210,
+		sortIndex: 40,
 		row: 'slider-resp-mobile',
 		slot: 0,
 		compositeHeading: true,
 		compositeStackTitle: __('Mobile', 'modula-best-grid-gallery'),
-		compositeEqualColumns: true,
+		compositeStackColumns: true,
+		compositeDividerBefore: true,
+		omitFromSchemaGroupDrill: true,
 	},
 	'slider.mobileScrolls': {
-		sortIndex: 10210,
+		sortIndex: 40,
 		row: 'slider-resp-mobile',
 		slot: 1,
-		compositeEqualColumns: true,
+		omitFromSchemaGroupDrill: true,
+	},
+	'slider.imageInfoPosition': {
+		sortIndex: 145,
+		omitFromSchemaGroupDrill: true,
+	},
+	'slider.imageInfo': {
+		sortIndex: 142,
+		omitFromSchemaGroupDrill: true,
 	},
 };

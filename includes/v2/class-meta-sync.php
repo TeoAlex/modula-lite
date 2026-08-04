@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Modula v2 meta sync.
  * When modula-settings or modula-images are saved, also save v2 format (modula_settings_v2, modula_images_v2).
@@ -15,6 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Meta_Sync {
 
+
 	/**
 	 * When true, `updated_post_meta` for modula-images must not re-run sync (editor already persisted v2).
 	 *
@@ -28,7 +30,13 @@ class Meta_Sync {
 	/** Meta key for images v: JSON envelope {@see \Modula\V2\Images\Adapter::wrap_envelope()} (legacy: flat array). */
 	const IMAGES_V2_META_KEY = 'modula_images_v2';
 
-	/** Reserved for chunked storage + manifest (pagination); not written yet. Documented in docs/modula-images-v2-layer.md */
+	/**
+	 * Lightweight JSON array of v2-only embedded rows (content_block / shortcode).
+	 * Survives main blob decode failures and keeps refresh/bootstrap reliable.
+	 */
+	const IMAGES_V2_EMBEDDED_META_KEY = 'modula_images_v2_embedded';
+
+	/** Reserved for chunked storage + manifest (pagination); not written yet. */
 	const IMAGES_V2_MANIFEST_META_KEY = 'modula_images_v2_manifest';
 
 	/**
@@ -76,7 +84,43 @@ class Meta_Sync {
 		if ( ! is_array( $flat ) ) {
 			return;
 		}
-		self::sync_settings_v2( $post_id, $flat );
+		self::sync_settings_v2( $post_id, $flat, array( 'legacy_import' => true ) );
+	}
+
+	/**
+	 * Ensure flat modula-settings and modula_settings_v2 exist (defaults for new galleries).
+	 *
+	 * @param int $post_id Gallery post ID.
+	 */
+	public static function ensure_default_settings( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id || 'modula-gallery' !== get_post_type( $post_id ) ) {
+			return;
+		}
+
+		self::ensure_settings_v2_from_flat( $post_id );
+
+		if ( ! empty( self::get_settings_v2( $post_id ) ) ) {
+			return;
+		}
+
+		$flat = get_post_meta( $post_id, 'modula-settings', true );
+		if ( is_array( $flat ) && ! empty( $flat ) ) {
+			self::sync_settings_v2( $post_id, $flat, array( 'legacy_import' => true ) );
+			return;
+		}
+
+		if ( ! class_exists( 'Modula_CPT_Fields_Helper', false ) ) {
+			return;
+		}
+
+		$defaults = \Modula_CPT_Fields_Helper::get_defaults();
+		if ( ! is_array( $defaults ) ) {
+			$defaults = array();
+		}
+
+		update_post_meta( $post_id, 'modula-settings', $defaults );
+		self::sync_settings_v2( $post_id, $defaults );
 	}
 
 	/**
@@ -120,7 +164,13 @@ class Meta_Sync {
 			self::sync_settings_v2( $post_id, $meta_value );
 			// Backfill images v2 if missing (e.g. this was a settings-only save).
 			$v2_images = self::get_images_v2( $post_id );
-			if ( empty( $v2_images ) ) {
+			$embedded  = self::get_images_v2_embedded_rows_only( $post_id );
+			if ( empty( $v2_images ) && empty( $embedded ) ) {
+				$images = get_post_meta( $post_id, 'modula-images', true );
+				if ( is_array( $images ) ) {
+					self::sync_images_v2( $post_id, $images );
+				}
+			} elseif ( empty( $v2_images ) && ! empty( $embedded ) ) {
 				$images = get_post_meta( $post_id, 'modula-images', true );
 				if ( is_array( $images ) ) {
 					self::sync_images_v2( $post_id, $images );
@@ -151,12 +201,12 @@ class Meta_Sync {
 	 * @param int   $post_id Post ID.
 	 * @param mixed $flat    Flat settings (array) as stored in modula-settings.
 	 */
-	private static function sync_settings_v2( $post_id, $flat ) {
+	private static function sync_settings_v2( $post_id, $flat, array $options = array() ) {
 		if ( ! is_array( $flat ) ) {
 			$flat = array();
 		}
 
-		$grouped   = Settings\Adapter::to_grouped( $flat );
+		$grouped   = Settings\Adapter::to_grouped( $flat, $options );
 		$sanitized = Settings\Sanitizer::sanitize_grouped( $grouped );
 
 		$json = wp_json_encode( $sanitized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
@@ -193,6 +243,11 @@ class Meta_Sync {
 			return new \WP_Error( 'modula_invalid_gallery', __( 'Invalid gallery.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
 		}
 
+		$items = self::sync_merged_items_attachment_text_fields( $items, $post_id );
+		if ( is_wp_error( $items ) ) {
+			return $items;
+		}
+
 		$normalized = Images\Adapter::normalize_mixed_items_for_v2_storage( $items );
 		$v1_rows    = Images\Adapter::extract_v1_image_rows_from_mixed( $normalized );
 
@@ -213,6 +268,78 @@ class Meta_Sync {
 		self::persist_normalized_v2_rows( $post_id, $normalized );
 
 		return true;
+	}
+
+	/**
+	 * Sync title / alt / description from merged rows onto attachments (canonical store).
+	 * Matches patch-image-by-index so bootstrap reload via get_gallery_images() does not
+	 * overwrite modula-images values with stale attachment text.
+	 *
+	 * @param array<int, array<string, mixed>> $items   Mixed rows (mutated copy returned).
+	 * @param int                              $post_id Gallery post ID (for filters).
+	 * @return array<int, array<string, mixed>>|\WP_Error
+	 */
+	public static function sync_merged_items_attachment_text_fields( array $items, $post_id = 0 ) {
+		if ( ! class_exists( 'Modula_Gallery_Upload', false ) ) {
+			return $items;
+		}
+		$upload = \Modula_Gallery_Upload::get_instance();
+		if ( ! $upload ) {
+			return $items;
+		}
+
+		$media_keys = array( 'title', 'alt', 'description' );
+		$out        = array();
+
+		foreach ( $items as $row ) {
+			if ( ! is_array( $row ) || Images\Adapter::is_embedded_gallery_item( $row ) ) {
+				$out[] = $row;
+				continue;
+			}
+
+			$attachment_id = isset( $row['id'] ) ? absint( $row['id'] ) : 0;
+			if ( ! $attachment_id || 'attachment' !== get_post_type( $attachment_id ) ) {
+				$out[] = $row;
+				continue;
+			}
+
+			$media_subset = array();
+			foreach ( $media_keys as $key ) {
+				if ( array_key_exists( $key, $row ) ) {
+					$media_subset[ $key ] = $row[ $key ];
+				}
+			}
+
+			if ( empty( $media_subset ) ) {
+				$out[] = $row;
+				continue;
+			}
+
+			/**
+			 * Filter attachment text fields before bulk save-merged-items writes them.
+			 *
+			 * @param array $media_subset  Keys among title, alt, description.
+			 * @param int   $attachment_id Attachment ID.
+			 * @param int   $gallery_id    Gallery post ID.
+			 * @param int   $index         Always 0 for merged-list saves.
+			 */
+			$media_subset = apply_filters(
+				'modula_gallery_patch_image_attachment_text_fields',
+				$media_subset,
+				$attachment_id,
+				$post_id,
+				0
+			);
+
+			$synced = $upload->apply_modula_media_fields_to_attachment( $attachment_id, $media_subset );
+			if ( is_wp_error( $synced ) ) {
+				return $synced;
+			}
+
+			$out[] = $upload->overlay_modula_row_attachment_text_from_post( $row, $attachment_id );
+		}
+
+		return $out;
 	}
 
 	/**
@@ -238,8 +365,203 @@ class Meta_Sync {
 		Images\Chunked_Storage::delete_storage( $post_id );
 
 		$envelope = Images\Adapter::wrap_envelope( $normalized );
-		$json     = wp_json_encode( $envelope, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-		update_post_meta( $post_id, self::IMAGES_V2_META_KEY, false !== $json ? $json : '{}' );
+		$json     = self::encode_images_v2_envelope_json( $envelope );
+		if ( false === $json || '' === $json ) {
+			return;
+		}
+		update_post_meta( $post_id, self::IMAGES_V2_META_KEY, $json );
+
+		// Meta round-trip sanity check (e.g. shortcode quotes breaking JSON decode on read).
+		$stored = get_post_meta( $post_id, self::IMAGES_V2_META_KEY, true );
+		if ( is_string( $stored ) && '' !== $stored ) {
+			$round_trip = self::decode_images_v2_json_string( $stored );
+			if ( null === $round_trip ) {
+				$repaired = self::repair_json_unescaped_shortcode_quotes( $stored );
+				if ( $repaired !== $stored ) {
+					$round_trip = self::decode_images_v2_json_string( $repaired );
+					if ( null !== $round_trip ) {
+						$rejson = self::encode_images_v2_envelope_json( $round_trip );
+						if ( false !== $rejson && '' !== $rejson ) {
+							update_post_meta( $post_id, self::IMAGES_V2_META_KEY, $rejson );
+						}
+					}
+				}
+			}
+		}
+
+		self::persist_embedded_rows_sidecar( $post_id, $normalized );
+	}
+
+	/**
+	 * Persist embedded-only rows in a small dedicated meta key (fallback when main v2 JSON is corrupt).
+	 *
+	 * @param int                              $post_id    Gallery post ID.
+	 * @param array<int, array<string, mixed>> $normalized Normalized mixed rows.
+	 */
+	private static function persist_embedded_rows_sidecar( $post_id, array $normalized ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id ) {
+			return;
+		}
+
+		$embedded = array();
+		foreach ( $normalized as $row ) {
+			if ( is_array( $row ) && Images\Adapter::is_embedded_gallery_item( $row ) ) {
+				$embedded[] = Images\Adapter::normalize_embedded_row( $row );
+			}
+		}
+
+		if ( empty( $embedded ) ) {
+			delete_post_meta( $post_id, self::IMAGES_V2_EMBEDDED_META_KEY );
+			return;
+		}
+
+		$json = self::encode_images_v2_envelope_json(
+			array(
+				'format'  => Images\Adapter::STORAGE_FORMAT,
+				'version' => Images\Adapter::STORAGE_VERSION,
+				'items'   => array_values( $embedded ),
+			)
+		);
+		if ( false === $json || '' === $json ) {
+			$flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+			if ( defined( 'JSON_INVALID_UTF8_SUBSTITUTE' ) ) {
+				$flags |= JSON_INVALID_UTF8_SUBSTITUTE;
+			}
+			$json = wp_json_encode( array_values( $embedded ), $flags );
+		}
+		if ( false === $json || '' === $json ) {
+			return;
+		}
+		update_post_meta( $post_id, self::IMAGES_V2_EMBEDDED_META_KEY, $json );
+	}
+
+	/**
+	 * JSON-encode the v2 items envelope with UTF-8-safe row strings.
+	 *
+	 * @param array{format: string, version: int, items: array<int, array<string, mixed>>} $envelope Storage envelope.
+	 * @return string|false
+	 */
+	public static function encode_images_v2_envelope_json( array $envelope ) {
+		$items = isset( $envelope['items'] ) && is_array( $envelope['items'] ) ? $envelope['items'] : array();
+		foreach ( $items as $i => $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$items[ $i ] = self::sanitize_row_strings_for_json_encode( $row );
+		}
+		$envelope['items'] = array_values( $items );
+
+		$flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+		if ( defined( 'JSON_INVALID_UTF8_SUBSTITUTE' ) ) {
+			$flags |= JSON_INVALID_UTF8_SUBSTITUTE;
+		}
+
+		$json = wp_json_encode( $envelope, $flags );
+		if ( false === $json || '' === $json ) {
+			return false;
+		}
+
+		// Verify round-trip before touching post meta (catches corrupt rows early).
+		$probe = json_decode( $json, true );
+		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $probe ) ) {
+			return false;
+		}
+
+		return $json;
+	}
+
+	/**
+	 * Recursively normalize strings so json_encode / post-meta round-trip stays valid JSON.
+	 *
+	 * @param array<string, mixed> $row Item row.
+	 * @return array<string, mixed>
+	 */
+	private static function sanitize_row_strings_for_json_encode( array $row ): array {
+		foreach ( $row as $key => $value ) {
+			if ( is_string( $value ) ) {
+				$row[ $key ] = self::sanitize_meta_string_for_json( $value );
+			} elseif ( is_array( $value ) ) {
+				$row[ $key ] = self::sanitize_row_strings_for_json_encode( $value );
+			}
+		}
+		return $row;
+	}
+
+	/**
+	 * @param string $value Raw string field.
+	 * @return string
+	 */
+	private static function sanitize_meta_string_for_json( string $value ): string {
+		if ( '' === $value ) {
+			return '';
+		}
+		$value = wp_check_invalid_utf8( $value, true );
+		// Strip ASCII control chars that break JSON / MySQL meta round-trips.
+		return (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value );
+	}
+
+	/**
+	 * Decode modula_images_v2 JSON string from post meta (tolerates legacy slash corruption).
+	 *
+	 * @param string $raw Meta string.
+	 * @return array<string, mixed>|null
+	 */
+	private static function decode_images_v2_json_string( string $raw ) {
+		$candidates = array( $raw );
+		$unslashed  = wp_unslash( $raw );
+		if ( $unslashed !== $raw ) {
+			$candidates[] = $unslashed;
+		}
+		$stripslashed = stripslashes( $raw );
+		if ( $stripslashed !== $raw && $stripslashed !== $unslashed ) {
+			$candidates[] = $stripslashed;
+		}
+
+		$decode_flags = 0;
+		if ( defined( 'JSON_INVALID_UTF8_SUBSTITUTE' ) ) {
+			$decode_flags = JSON_INVALID_UTF8_SUBSTITUTE;
+		}
+
+		foreach ( array_unique( $candidates, SORT_STRING ) as $candidate ) {
+			$decoded = json_decode( $candidate, true, 512, $decode_flags );
+			if ( JSON_ERROR_NONE === json_last_error() && is_array( $decoded ) ) {
+				return $decoded;
+			}
+		}
+
+		$repaired = self::repair_json_unescaped_shortcode_quotes( $raw );
+		if ( $repaired !== $raw ) {
+			foreach ( array_unique( array( $repaired, wp_unslash( $repaired ), stripslashes( $repaired ) ), SORT_STRING ) as $candidate ) {
+				$decoded = json_decode( $candidate, true, 512, $decode_flags );
+				if ( JSON_ERROR_NONE === json_last_error() && is_array( $decoded ) ) {
+					return $decoded;
+				}
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Repair legacy/corrupt v2 JSON where shortcode attrs kept literal `"` inside blockBodyHtml string values.
+	 *
+	 * @param string $raw Meta JSON string.
+	 * @return string
+	 */
+	private static function repair_json_unescaped_shortcode_quotes( string $raw ): string {
+		if ( '' === $raw || false === strpos( $raw, '[' ) ) {
+			return $raw;
+		}
+		// Corrupt meta often breaks at shortcode attrs: [kaliform id="1819"] inside blockBodyHtml JSON strings.
+		$repaired = preg_replace_callback(
+			'/\[([a-zA-Z0-9_-]+[^\]]*?)(\s[\w-]+)=(")([^"]*)(")([^\]]*?)\]/',
+			static function ( array $match ): string {
+				return '[' . $match[1] . $match[2] . '=' . "'" . $match[4] . "'" . $match[6] . ']';
+			},
+			$raw
+		);
+		return is_string( $repaired ) ? $repaired : $raw;
 	}
 
 	/**
@@ -268,6 +590,12 @@ class Meta_Sync {
 		$previous   = self::get_images_v2( $post_id );
 		if ( ! is_array( $previous ) ) {
 			$previous = array();
+		}
+		if ( empty( $previous ) ) {
+			$embedded_only = self::get_images_v2_embedded_rows_only( $post_id );
+			if ( ! empty( $embedded_only ) ) {
+				$previous = $embedded_only;
+			}
 		}
 		$merged = Images\Item_Merge::merge_v1_with_preserved_embedded( $normalized, $previous );
 
@@ -304,8 +632,207 @@ class Meta_Sync {
 				$lb['showThumbnails'] = $lb['thumbsAutoStart'];
 			}
 			unset( $lb['thumbsAutoStart'] );
+			if ( ! array_key_exists( 'share', $lb ) && ! empty( $v2['social']['enableSocial'] ) ) {
+				$lb['share'] = true;
+			}
+		}
+		if ( isset( $v2['captions'] ) && is_array( $v2['captions'] ) ) {
+			$cap = &$v2['captions'];
+			if ( array_key_exists( 'showGalleryTitle', $cap ) && ! array_key_exists( 'hideGalleryTitle', $cap ) ) {
+				$cap['hideGalleryTitle'] = ! (bool) $cap['showGalleryTitle'];
+			}
+			unset( $cap['showGalleryTitle'] );
+			/*
+			 * New boolean (schema default true). Older galleries omit the key; treat as on
+			 * so editor / readers match runtime (unset === enabled).
+			 */
+			if ( ! array_key_exists( 'compactCaptionPopover', $cap ) ) {
+				$cap['compactCaptionPopover'] = true;
+			}
+			if ( ! array_key_exists( 'compactCaptionMinSize', $cap ) ) {
+				$cap['compactCaptionMinSize'] = 240;
+			}
+		}
+		// customizations.style → style.customCss (same as Sanitizer::sanitize_grouped migration).
+		if ( isset( $v2['customizations'] ) && is_array( $v2['customizations'] ) && array_key_exists( 'style', $v2['customizations'] ) ) {
+			$legacy = $v2['customizations']['style'];
+			if ( is_string( $legacy ) && '' !== $legacy ) {
+				if ( ! isset( $v2['style'] ) || ! is_array( $v2['style'] ) ) {
+					$v2['style'] = array();
+				}
+				if ( ! array_key_exists( 'customCss', $v2['style'] ) || '' === (string) $v2['style']['customCss'] ) {
+					$v2['style']['customCss'] = $legacy;
+				}
+			}
+			unset( $v2['customizations']['style'] );
+			if ( array() === $v2['customizations'] ) {
+				unset( $v2['customizations'] );
+			}
 		}
 		return $v2;
+	}
+
+	/**
+	 * Load rows when modula_images_v2 decode is empty: modula-images + any v2-only embedded rows.
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return array<int, array<string, mixed>>
+	 */
+	/**
+	 * Reinsert v2-only embedded rows when the decoded list has images but no embedded tiles.
+	 *
+	 * @param int                              $post_id Gallery post ID.
+	 * @param array<int, array<string, mixed>> $images  Rows from get_images_v2() or fallback.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function ensure_embedded_rows_in_gallery_images_list( $post_id, array $images ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id || empty( $images ) ) {
+			return $images;
+		}
+		foreach ( $images as $row ) {
+			if ( is_array( $row ) && Images\Adapter::is_embedded_gallery_item( $row ) ) {
+				return $images;
+			}
+		}
+		$embedded = self::get_images_v2_embedded_rows_only( $post_id );
+		if ( empty( $embedded ) ) {
+			return $images;
+		}
+		$v1_normalized = Images\Adapter::normalize_images_for_v2_storage( $images );
+		return Images\Item_Merge::merge_v1_with_preserved_embedded( $v1_normalized, $embedded );
+	}
+
+	public static function get_gallery_images_with_embedded_fallback( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id ) {
+			return array();
+		}
+
+		$v1 = get_post_meta( $post_id, 'modula-images', true );
+		if ( ! is_array( $v1 ) ) {
+			$v1 = array();
+		}
+
+		$embedded = self::get_images_v2_embedded_rows_only( $post_id );
+		if ( empty( $embedded ) ) {
+			return $v1;
+		}
+
+		$v1_normalized = Images\Adapter::normalize_images_for_v2_storage( $v1 );
+		return Images\Item_Merge::merge_v1_with_preserved_embedded( $v1_normalized, $embedded );
+	}
+
+	/**
+	 * Extract embedded rows from modula_images_v2 even when the full list decode is empty.
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function get_images_v2_embedded_rows_only( $post_id ) {
+		$items = self::get_images_v2( $post_id );
+		if ( ! empty( $items ) ) {
+			$embedded = array();
+			foreach ( $items as $row ) {
+				if ( is_array( $row ) && Images\Adapter::is_embedded_gallery_item( $row ) ) {
+					$embedded[] = $row;
+				}
+			}
+			if ( ! empty( $embedded ) ) {
+				return $embedded;
+			}
+		}
+
+		$sidecar = self::read_embedded_rows_sidecar( $post_id );
+		if ( ! empty( $sidecar ) ) {
+			return $sidecar;
+		}
+
+		if ( Images\Chunked_Storage::has_manifest( $post_id ) ) {
+			return array();
+		}
+
+		$raw = get_post_meta( $post_id, self::IMAGES_V2_META_KEY, true );
+		if ( is_string( $raw ) ) {
+			$decoded = self::decode_images_v2_json_string( $raw );
+			if ( null === $decoded ) {
+				$decoded = array();
+			}
+		} elseif ( is_array( $raw ) ) {
+			$decoded = $raw;
+		} else {
+			return array();
+		}
+
+		$candidates = Images\Adapter::unwrap_items_lenient( $decoded );
+		if ( empty( $candidates ) ) {
+			return array();
+		}
+
+		$embedded = array();
+		foreach ( $candidates as $row ) {
+			if ( is_array( $row ) && Images\Adapter::is_embedded_gallery_item( $row ) ) {
+				$embedded[] = Images\Adapter::normalize_embedded_row( $row );
+			}
+		}
+		return $embedded;
+	}
+
+	/**
+	 * Read embedded-only sidecar meta (modula_images_v2_embedded).
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function read_embedded_rows_sidecar( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id ) {
+			return array();
+		}
+		$raw = get_post_meta( $post_id, self::IMAGES_V2_EMBEDDED_META_KEY, true );
+		if ( is_string( $raw ) && '' !== $raw ) {
+			$decoded = self::decode_images_v2_json_string( $raw );
+			if ( null === $decoded ) {
+				$decoded = json_decode( $raw, true );
+			}
+			if ( is_array( $decoded ) ) {
+				$rows = Images\Adapter::unwrap_items_lenient( $decoded );
+				if ( empty( $rows ) && self::is_list_of_embedded_rows( $decoded ) ) {
+					$rows = array_values( $decoded );
+				}
+				$out = array();
+				foreach ( $rows as $row ) {
+					if ( is_array( $row ) && Images\Adapter::is_embedded_gallery_item( $row ) ) {
+						$out[] = Images\Adapter::normalize_embedded_row( $row );
+					}
+				}
+				return $out;
+			}
+		} elseif ( is_array( $raw ) ) {
+			$out = array();
+			foreach ( $raw as $row ) {
+				if ( is_array( $row ) && Images\Adapter::is_embedded_gallery_item( $row ) ) {
+					$out[] = Images\Adapter::normalize_embedded_row( $row );
+				}
+			}
+			return $out;
+		}
+		return array();
+	}
+
+	/**
+	 * @param mixed $decoded Decoded JSON.
+	 */
+	private static function is_list_of_embedded_rows( $decoded ): bool {
+		if ( ! is_array( $decoded ) || empty( $decoded ) ) {
+			return false;
+		}
+		foreach ( $decoded as $row ) {
+			if ( ! is_array( $row ) || ! Images\Adapter::is_embedded_gallery_item( $row ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -316,16 +843,22 @@ class Meta_Sync {
 	 */
 	public static function get_images_v2( $post_id ) {
 		if ( Images\Chunked_Storage::has_manifest( $post_id ) ) {
-			return Images\Chunked_Storage::read_all_rows( $post_id );
+			$items = Images\Chunked_Storage::read_all_rows( $post_id );
+			return Images\Adapter::repair_video_template_row_ids( $items );
 		}
 
 		$raw = get_post_meta( $post_id, self::IMAGES_V2_META_KEY, true );
 		if ( is_string( $raw ) ) {
-			$decoded = json_decode( $raw, true );
-			return Images\Adapter::unwrap_items( $decoded );
+			$decoded = self::decode_images_v2_json_string( $raw );
+			if ( null === $decoded ) {
+				return array();
+			}
+			$items = Images\Adapter::unwrap_items( $decoded );
+			return Images\Adapter::repair_video_template_row_ids( $items );
 		}
 		if ( is_array( $raw ) ) {
-			return Images\Adapter::unwrap_items( $raw );
+			$items = Images\Adapter::unwrap_items( $raw );
+			return Images\Adapter::repair_video_template_row_ids( $items );
 		}
 		return array();
 	}

@@ -9,9 +9,10 @@ import { useSelector } from 'react-redux';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
 import { isStoryVideoItem } from '../utils/storyVideo';
-import GalleryPreviewItemAdminToolbar from './GalleryPreviewItemAdminToolbar';
+import GalleryPreviewAdminToolbarSlot from './GalleryPreviewAdminToolbarSlot';
 import GalleryItemMarkup from './GalleryItemMarkup';
 import StoryVideoSlide from './StoryVideoSlide';
+import StoryCaptionRichText from './StoryCaptionRichText';
 import EmbeddedGalleryItem from './EmbeddedGalleryItem';
 
 /**
@@ -37,17 +38,14 @@ export default function StoryItem({
 			s.gallery.metadata?.staticStoryLayout === true
 	);
 	const previewAdminToolbar = showStoryPreviewToolbar ? (
-		<GalleryPreviewItemAdminToolbar itemData={itemData} />
+		<GalleryPreviewAdminToolbarSlot itemData={itemData} />
 	) : null;
 
 	if (isEmbeddedGalleryItemRow(itemData)) {
-		return (
-			<EmbeddedGalleryItem itemData={itemData} config={config} />
-		);
+		return <EmbeddedGalleryItem itemData={itemData} config={config} />;
 	}
 
 	const vm = getGalleryItemViewModel(itemData, config, {
-		includeItemLink: true,
 		fillSlot: true,
 	});
 
@@ -56,23 +54,24 @@ export default function StoryItem({
 	}
 
 	const item = vm.item;
-	const showTitle =
-		!item.hideTitle && String(item.title || '').trim() !== '';
+	const showTitle = !item.hideTitle && String(item.title || '').trim() !== '';
 	const showDesc =
-		!item.hideDescription &&
-		String(item.description || '').trim() !== '';
+		!item.hideDescription && String(item.description || '').trim() !== '';
 
 	let captionNode = null;
 	if (showTitle || showDesc) {
 		captionNode = (
 			<div className="modula-story-caption">
 				{showTitle && (
-					<div className="modula-story-caption__title">{item.title}</div>
+					<div className="modula-story-caption__title">
+						{item.title}
+					</div>
 				)}
 				{showDesc && (
-					<div className="modula-story-caption__desc">
-						{item.description}
-					</div>
+					<StoryCaptionRichText
+						className="modula-story-caption__desc"
+						html={item.description}
+					/>
 				)}
 			</div>
 		);
@@ -102,6 +101,7 @@ export default function StoryItem({
 			imageWrapperClass="modula-story-image-wrapper"
 			afterImage={captionNode}
 			previewAdminToolbar={previewAdminToolbar}
+			suppressOverlayText
 		/>
 	);
 }

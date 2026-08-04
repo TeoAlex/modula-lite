@@ -4,16 +4,59 @@
 import { createRoot } from '@wordpress/element';
 import { QueryClientProvider } from '@tanstack/react-query';
 import apiFetch from '@wordpress/api-fetch';
-import { getModulaSettingsEditorConfig } from './config/modulaSettingsEditorConfig';
+import {
+	getModulaSettingsEditorConfig,
+	patchModulaSettingsEditorConfig,
+} from './config/modulaSettingsEditorConfig';
+import { resolveGalleryAdminPostId } from './utils/resolveGalleryAdminPostId';
+import { syncGalleryAdminEditUrl } from './utils/syncGalleryAdminEditUrl';
+import { exposeExtensionImportPlatform } from './platform/exposeExtensionImportPlatform';
+import { exposeGalleryDefaultsPlatform } from './platform/exposeGalleryDefaultsPlatform';
+import { exposeImageProofingPlatform } from './platform/exposeImageProofingPlatform';
+import { exposePaginationPlatform } from './platform/exposePaginationPlatform';
+import { exposeProCorePlatform } from './platform/exposeProCorePlatform';
+import { exposeSettingsEditorHost } from './platform/exposeSettingsEditorHost';
+import { exposeVideoPlatform } from './platform/exposeVideoPlatform';
+import { exposeWatermarkPlatform } from './platform/exposeWatermarkPlatform';
 import { queryClient } from './query/client';
 import SettingsEditorApp from './SettingsEditorApp';
-import './index.scss';
+import './styles/core.scss';
+
+exposeExtensionImportPlatform();
+exposeGalleryDefaultsPlatform();
+exposeSettingsEditorHost();
+exposeImageProofingPlatform();
+exposePaginationPlatform();
+exposeVideoPlatform();
+exposeWatermarkPlatform();
+exposeProCorePlatform();
 
 const localized = getModulaSettingsEditorConfig();
+const bootstrapGalleryId = resolveGalleryAdminPostId(localized);
+if (bootstrapGalleryId > 0) {
+	if (!localized.galleryId) {
+		patchModulaSettingsEditorConfig({ galleryId: bootstrapGalleryId });
+	}
+	syncGalleryAdminEditUrl(bootstrapGalleryId);
+}
 if (localized.nonce) {
 	apiFetch.use(
 		apiFetch.createNonceMiddleware(/** @type {string} */ (localized.nonce))
 	);
+}
+
+/**
+ * Load shell CSS for the active editor mode before first paint.
+ *
+ * @param {boolean} takeover
+ * @returns {Promise<void>}
+ */
+async function loadSettingsEditorShellStyles(takeover) {
+	if (takeover) {
+		await import('./styles/takeover.scss');
+		return;
+	}
+	await import('./styles/metabox.scss');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -25,10 +68,13 @@ document.addEventListener('DOMContentLoaded', () => {
 	if (!el) {
 		return;
 	}
-	const root = createRoot(el);
-	root.render(
-		<QueryClientProvider client={queryClient}>
-			<SettingsEditorApp />
-		</QueryClientProvider>
-	);
+
+	void loadSettingsEditorShellStyles(Boolean(cfg.takeover)).then(() => {
+		const root = createRoot(el);
+		root.render(
+			<QueryClientProvider client={queryClient}>
+				<SettingsEditorApp />
+			</QueryClientProvider>
+		);
+	});
 });

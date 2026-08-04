@@ -6,7 +6,14 @@ import {
 	useState,
 } from '@wordpress/element';
 
-/** @typedef {{ title: string, groupedPaths: string[] }} SidebarNestedFrame */
+/**
+ * @typedef {{
+ *   title: string,
+ *   groupedPaths: string[],
+ *   auxiliaryPanel?: { kind: string, groupedPath?: string } | null,
+ *   nestedUpsellGroupedPath?: string
+ * }} SidebarNestedFrame
+ */
 
 const MAX_SIDEBAR_NEST_DEPTH = 32;
 
@@ -47,7 +54,26 @@ export function TakeoverSidebarStackProvider({ children }) {
 				if (paths.length === 0) {
 					return prev;
 				}
-				return [...prev, { title: frame.title.trim(), groupedPaths: paths }];
+				const nextFrame = {
+					title: frame.title.trim(),
+					groupedPaths: paths,
+				};
+				if (
+					frame.auxiliaryPanel &&
+					typeof frame.auxiliaryPanel === 'object' &&
+					typeof frame.auxiliaryPanel.kind === 'string' &&
+					frame.auxiliaryPanel.kind !== ''
+				) {
+					nextFrame.auxiliaryPanel = frame.auxiliaryPanel;
+				}
+				if (
+					typeof frame.nestedUpsellGroupedPath === 'string' &&
+					frame.nestedUpsellGroupedPath.trim() !== ''
+				) {
+					nextFrame.nestedUpsellGroupedPath =
+						frame.nestedUpsellGroupedPath.trim();
+				}
+				return [...prev, nextFrame];
 			});
 		},
 		[]

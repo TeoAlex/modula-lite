@@ -1,5 +1,7 @@
 const ModulaStyle = (props) => {
 	const { id, settings } = props;
+	const useLegacyEffectStyles =
+		!settings.hover_builder || typeof settings.hover_builder !== 'object';
 
 	let style = ``;
 
@@ -140,49 +142,59 @@ const ModulaStyle = (props) => {
 		${mobileStyle}
 		}`;
 
-	if ('none' == settings.effect) {
-		style += `#modula-${id} .modula-items .modula-item:hover img {
+	if (useLegacyEffectStyles) {
+		if ('none' == settings.effect) {
+			style += `#modula-${id} .modula-items .modula-item:hover img {
 			opacity: 1;
 		}`;
-	}
+		}
 
-	style += `#modula-${id}.modula .modula-items .modula-item .modula-item-overlay,   #modula-${id}.modula .modula-items .modula-item.effect-layla,   #modula-${id}.modula .modula-items .modula-item.effect-ruby,  #modula-${id}.modula .modula-items .modula-item.effect-bubba,  #modula-${id}.modula .modula-items .modula-item.effect-sarah,  #modula-${id}.modula .modula-items .modula-item.effect-milo,  #modula-${id}.modula .modula-items .modula-item.effect-julia,  #modula-${id}.modula .modula-items .modula-item.effect-hera,  #modula-${id}.modula .modula-items .modula-item.effect-winston,  #modula-${id}.modula .modula-items .modula-item.effect-selena,  #modula-${id}.modula .modula-items .modula-item.effect-terry,  #modula-${id}.modula .modula-items .modula-item.effect-phoebe,  #modula-${id}.modula .modula-items} .modula-item.effect-apollo,  #modula-${id}.modula .modula-items .modula-item.effect-steve,  #modula-${id}.modula .modula-items .modula-item.effect-ming{ 
+		style += `#modula-${id}.modula .modula-items .modula-item .modula-item-overlay,   #modula-${id}.modula .modula-items .modula-item.effect-layla,   #modula-${id}.modula .modula-items .modula-item.effect-ruby,  #modula-${id}.modula .modula-items .modula-item.effect-bubba,  #modula-${id}.modula .modula-items .modula-item.effect-sarah,  #modula-${id}.modula .modula-items .modula-item.effect-milo,  #modula-${id}.modula .modula-items .modula-item.effect-julia,  #modula-${id}.modula .modula-items .modula-item.effect-hera,  #modula-${id}.modula .modula-items .modula-item.effect-winston,  #modula-${id}.modula .modula-items .modula-item.effect-selena,  #modula-${id}.modula .modula-items .modula-item.effect-terry,  #modula-${id}.modula .modula-items .modula-item.effect-phoebe,  #modula-${id}.modula .modula-items} .modula-item.effect-apollo,  #modula-${id}.modula .modula-items .modula-item.effect-steve,  #modula-${id}.modula .modula-items .modula-item.effect-ming{ 
 		background-color: ${settings.hoverColor};
 	}`;
 
-	style += `#modula-${id}.modula .modula-items .modula-item.effect-oscar {
+		style += `#modula-${id}.modula .modula-items .modula-item.effect-oscar {
 		background: -webkit-linear-gradient(45deg, ${settings.hoverColor} 0, #9b4a1b 40%, ${settings.hoverColor} 100%);
 		background: linear-gradient(45deg, ${settings.hoverColor} 0, #9b4a1b 40%, ${settings.hoverColor} 100%);
 	}`;
 
-	style += `#modula-${id}.modula .modula-items .modula-item.effect-roxy {
+		style += `#modula-${id}.modula .modula-items .modula-item.effect-roxy {
 		background: -webkit-linear-gradient(45deg, ${settings.hoverColor} 0, #05abe0 100%);
 		background: linear-gradient(45deg, ${settings.hoverColor} 0, #05abe0 100%);
 	}`;
 
-	style += `#modula-${id}.modula .modula-items .modula-item.effect-dexter {
+		style += `#modula-${id}.modula .modula-items .modula-item.effect-dexter {
 		background: -webkit-linear-gradient(top, ${settings.hoverColor} 0, rgba(104,60,19,1) 100%);
 		background: linear-gradient(top, ${settings.hoverColor} 0, rgba(104,60,19,1) 100%);
 	}`;
 
-	style += `#modula-${id}.modula .modula-items .modula-item.effect-jazz {
+		style += `#modula-${id}.modula .modula-items .modula-item.effect-jazz {
 		background: -webkit-linear-gradient(-45deg, ${settings.hoverColor} 0, #f33f58 100%);
 		background: linear-gradient(-45deg, ${settings.hoverColor} 0, #f33f58 100%);
 	}`;
 
-	style += `#modula-${id}.modula .modula-items .modula-item.effect-lexi {
+		style += `#modula-${id}.modula .modula-items .modula-item.effect-lexi {
 		background: -webkit-linear-gradient(-45deg, ${settings.hoverColor} 0, #fff 100%);
 		background: linear-gradient(-45deg, ${settings.hoverColor} 0, #fff 100%);
 	}`;
 
-	style += `#modula-${id}.modula .modula-items .modula-item.effect-duke {
+		style += `#modula-${id}.modula .modula-items .modula-item.effect-duke {
 		background: -webkit-linear-gradient(-45deg, ${settings.hoverColor} 0, #cc6055 100%);
 		background: linear-gradient(-45deg, ${settings.hoverColor} 0, #cc6055 100%);
 	}`;
 
-	if (settings.hoverOpacity <= 100 && 'none' != settings.effect) {
-		style += `#modula-${id}.modula .modula-items .modula-item:hover img {
+		if (settings.hoverOpacity <= 100 && 'none' != settings.effect) {
+			style += `#modula-${id}.modula .modula-items .modula-item:hover img {
 			opacity: ${1 - settings.hoverOpacity / 100} ;
+		}`;
+		}
+
+		style += `#modula-${id}.modula-gallery .modula-item.effect-terry .modula-social a:not(:last-child) {
+		margin-bottom: ${settings.socialIconPadding}px;
+	}`;
+	} else {
+		style += `#modula-${id} .modula-item.modula-hover-v2 .modula-item-overlay {
+			background-color: ${settings.hoverColor};
 		}`;
 	}
 
@@ -197,10 +209,6 @@ const ModulaStyle = (props) => {
 			font-weight : ${settings.captionFontWeight};
 		}`;
 	}
-
-	style += `#modula-${id}.modula-gallery .modula-item.effect-terry .modula-social a:not(:last-child) {
-		margin-bottom: ${settings.socialIconPadding}px;
-	}`;
 
 	if ('slider' == settings.type) {
 		if ('true' == jQuery('[aria-label=Settings]').attr('aria-expanded')) {

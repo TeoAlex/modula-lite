@@ -34,6 +34,8 @@ class Loader {
 
 		Modern_Gallery::init();
 
+		Beta_Settings::init();
+
 		// When modula-settings / modula-images are saved, also save modula_settings_v2 and modula_images_v2.
 		Meta_Sync::init();
 
@@ -45,6 +47,8 @@ class Loader {
 		Rest\Settings_Controller::init();
 		// REST: folder/ZIP import helpers (gallery upload browser — no admin-ajax).
 		Rest\Gallery_Upload_Controller::init();
+		// REST: AI-assisted custom CSS generation.
+		Rest\Gallery_Css_Ai_Controller::init();
 
 		// Shortcode [modula]: register on init so Modula_Item_Data_Processor (public) is already loaded.
 		add_action( 'init', array( __CLASS__, 'register_shortcode' ), 5 );

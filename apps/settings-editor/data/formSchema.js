@@ -1,7 +1,7 @@
 /**
  * Generated form schema (`npm run generate:settings-schemas` / `build:settings-editor`).
  */
-import raw from '../generated/modula-settings-form-schema.js';
+import raw from '../generated/modula-settings-form-schema';
 import {
 	bucketFieldsIntoDisplayRows,
 	enrichField,
@@ -49,7 +49,7 @@ export function getFieldsForGroup(groupId) {
 }
 
 /**
- * Find a form-schema field by its dotted grouped path (e.g. `hover.effect`).
+ * Find a form-schema field by its dotted grouped path (e.g. `general.type`).
  *
  * @param {string} groupedPath
  * @return {{ groupId: string, field: object } | null} Raw schema field and its group id, or null.
@@ -72,10 +72,25 @@ export function findFieldByGroupedPath(groupedPath) {
 }
 
 /**
+ * Form group id from a field’s `groupedPath` (segment before the first dot).
+ *
+ * @param {{ groupedPath?: string }|null|undefined} field
+ * @return {string} Group segment before the first dot, or empty when missing/invalid.
+ */
+export function getGroupKeyFromGroupedPath(field) {
+	const p = field?.groupedPath;
+	if (typeof p !== 'string') {
+		return '';
+	}
+	const dot = p.indexOf('.');
+	return dot > 0 ? p.slice(0, dot) : '';
+}
+
+/**
  * Localized label for `general.type` (same strings as the Gallery type select in the sidebar).
  *
  * @param {string|null|undefined} typeValue - e.g. `creative-gallery`, `story`
- * @return {string}
+ * @return {string} Human-readable label for the type value, or the raw slug when unknown.
  */
 export function getGalleryTypeOptionLabel(typeValue) {
 	if (!typeValue || typeof typeValue !== 'string') {

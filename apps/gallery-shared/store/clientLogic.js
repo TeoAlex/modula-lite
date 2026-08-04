@@ -6,6 +6,32 @@
  */
 
 /**
+ * Category/tag tokens for an item (matches PHP Catalog_Service::row_filter_tokens).
+ *
+ * @param {Object} item Gallery item row.
+ * @return {string[]}
+ */
+function itemFilterTokens(item) {
+	if (Array.isArray(item?.categories) && item.categories.length > 0) {
+		return item.categories;
+	}
+	if (Array.isArray(item?.tags) && item.tags.length > 0) {
+		return item.tags;
+	}
+	const raw = item?.filters;
+	if (Array.isArray(raw)) {
+		return raw.map(String);
+	}
+	if (typeof raw === 'string' && raw.trim() !== '') {
+		return raw
+			.split(',')
+			.map((part) => part.trim())
+			.filter(Boolean);
+	}
+	return [];
+}
+
+/**
  * Filter items by key and value (same logic as legacy FilterManager).
  *
  * @param {Array}  items       - Items to filter
@@ -16,7 +42,7 @@
 export function filterItems(items, filterKey, filterValue) {
 	return items.filter((item) => {
 		if (filterKey === 'category' || filterKey === 'tag') {
-			const itemCategories = item.categories || item.tags || [];
+			const itemCategories = itemFilterTokens(item);
 			if (Array.isArray(filterValue)) {
 				return filterValue.some((val) => itemCategories.includes(val));
 			}
@@ -56,4 +82,23 @@ export function filterItems(items, filterKey, filterValue) {
 export function getPageSlice(items, currentPage, perPage) {
 	const start = (currentPage - 1) * perPage;
 	return items.slice(start, start + perPage);
+}
+
+/**
+ * @param {string} mode Pagination mode from Redux.
+ * @return {boolean}
+ */
+export function isAppendPaginationMode(mode) {
+	return mode === 'load-more' || mode === 'infinite-scroll';
+}
+
+/**
+ * @param {number} listLength
+ * @param {number} perPage
+ * @return {{ totalItems: number, totalPages: number }}
+ */
+export function clientPaginationTotals(listLength, perPage) {
+	const totalItems = listLength;
+	const totalPages = Math.max(1, Math.ceil(totalItems / perPage) || 1);
+	return { totalItems, totalPages };
 }

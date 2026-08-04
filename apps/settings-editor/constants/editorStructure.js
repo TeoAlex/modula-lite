@@ -6,7 +6,7 @@
  * `php scripts/generate-modula-settings-schemas.php` or `npm run build:settings-editor`.
  */
 
-import structure from '../generated/modula-settings-editor-structure.js';
+import structure from '../generated/modula-settings-editor-structure';
 
 export const SETTINGS_EDITOR_CATEGORIES = structure.SETTINGS_EDITOR_CATEGORIES;
 export const GROUP_LABELS = structure.GROUP_LABELS;

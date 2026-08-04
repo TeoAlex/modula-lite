@@ -8,22 +8,36 @@
  * @package
  */
 
+import {
+	DEFAULT_GALLERY_TYPE,
+	isGalleryTypeWithoutFilters,
+	isGalleryTypeWithoutPagination,
+} from '../constants/galleryLayoutDefaults';
+import { normalizeGalleryDomId } from './galleryRootSelector';
 import { settingsToConfig } from './settingsToConfig';
 import { insertEditorPreviewPageBreaks } from './editorPreviewPageBreaks';
+import {
+	clientPaginationTotals,
+	getPageSlice,
+	isAppendPaginationMode,
+} from '../store/clientLogic';
 import {
 	editorPreviewPageBreakStep,
 	isPaginationModeEnabledFromFlatLike,
 	paginationFlatFromGroupedSettings,
 	paginationFromGroupedSettings,
 } from './paginationFromSettings';
+import { isSettingsEditorPreview } from './displayContext';
+import { buildFilteringFromSettings } from './filterBarModel';
 
 /**
  * Build fetchFunction for server-side pagination/filter (REST modula/v2/gallery/{id}/items).
  *
  * @param {string} itemsUrl Absolute or relative REST URL from PHP catalogApi.itemsUrl.
+ * @param {number|null|undefined} shuffleSeed Seed from bootstrap metadata when shuffle on load is enabled.
  * @return {null|(function(Object): Promise<Object>)} Fetcher, or null if URL missing.
  */
-export function buildCatalogFetchFunction(itemsUrl) {
+export function buildCatalogFetchFunction(itemsUrl, shuffleSeed) {
 	if (!itemsUrl || typeof itemsUrl !== 'string') {
 		return null;
 	}
@@ -31,11 +45,22 @@ export function buildCatalogFetchFunction(itemsUrl) {
 		const origin =
 			typeof window !== 'undefined' ? window.location.origin : '';
 		const url = new URL(itemsUrl, origin || 'http://localhost');
-		url.searchParams.set('page', String(params.page ?? 1));
-		url.searchParams.set('per_page', String(params.perPage ?? 12));
+		if (params.all === true) {
+			url.searchParams.set('all', '1');
+		} else {
+			url.searchParams.set('page', String(params.page ?? 1));
+			url.searchParams.set('per_page', String(params.perPage ?? 12));
+		}
 		const filters = params.filters ?? [];
 		if (Array.isArray(filters) && filters.length > 0) {
 			url.searchParams.set('filters', JSON.stringify(filters));
+		}
+		const seed =
+			typeof shuffleSeed === 'number' && shuffleSeed > 0
+				? shuffleSeed
+				: null;
+		if (seed !== null) {
+			url.searchParams.set('shuffle_seed', String(seed));
 		}
 		const res = await fetch(url.toString(), { credentials: 'same-origin' });
 		if (!res.ok) {
@@ -67,8 +92,7 @@ export function buildPreloadedState(data, element) {
 
 	const rawItems = Array.isArray(data.items) ? data.items : [];
 	const metadata = { ...(data.metadata || {}) };
-	const isSettingsEditorPreview =
-		metadata.displayContext === 'settings-editor-preview';
+	const isSettingsEditorPreviewContext = isSettingsEditorPreview(metadata);
 	const bootstrapPagination =
 		data.pagination && typeof data.pagination === 'object'
 			? { ...data.pagination }
@@ -85,41 +109,104 @@ export function buildPreloadedState(data, element) {
 			paginationModeOn &&
 			(bootstrapPagination.type === 'server' ||
 				metadata.catalogPaged === true);
-		if (isSettingsEditorPreview) {
+		if (isSettingsEditorPreviewContext) {
 			serverCatalogForDerive = false;
 		}
 		const totalImagesForPagination = serverCatalogForDerive
 			? Number(bootstrapPagination.totalItems ?? rawItems.length)
 			: rawItems.length;
+		const previewViewportForPagination =
+			data.previewViewport === 'desktop' ||
+			data.previewViewport === 'tablet' ||
+			data.previewViewport === 'mobile'
+				? data.previewViewport
+				: undefined;
+		const derivedPagination = paginationFromGroupedSettings(settings, {
+			totalItems: totalImagesForPagination,
+			serverCatalog: serverCatalogForDerive,
+			...(previewViewportForPagination
+				? { previewViewport: previewViewportForPagination }
+				: {}),
+		});
 		effectivePaginationBootstrap = {
 			...bootstrapPagination,
-			...paginationFromGroupedSettings(settings, {
-				totalItems: totalImagesForPagination,
-				serverCatalog: serverCatalogForDerive,
-			}),
+			...derivedPagination,
 		};
+		if (
+			isSettingsEditorPreviewContext &&
+			derivedPagination.enabled &&
+			isAppendPaginationMode(derivedPagination.mode)
+		) {
+			effectivePaginationBootstrap.type = 'client';
+		}
 	}
 
 	const galleryId =
-		metadata.galleryId ||
-		(element && (element.id || element.getAttribute('data-gallery-id'))) ||
-		null;
+		normalizeGalleryDomId(
+			metadata.galleryId ||
+				(element &&
+					(element.id || element.getAttribute('data-gallery-id'))) ||
+				null
+		) || null;
 
 	// Derive flat config from grouped settings (v2). Fallback to legacy data.config if no settings.
 	let config;
 	if (Object.keys(settings).length > 0) {
-		config = settingsToConfig(settings);
+		config = settingsToConfig(settings, {
+			galleryId,
+			legacyJsConfig: data.legacyJsConfig || {},
+			galleryComments: metadata.galleryComments,
+			previewViewport:
+				data.previewViewport === 'desktop' ||
+				data.previewViewport === 'tablet' ||
+				data.previewViewport === 'mobile'
+					? data.previewViewport
+					: undefined,
+			imageSizeDimensions:
+				metadata.imageSizeDimensions &&
+				typeof metadata.imageSizeDimensions === 'object'
+					? metadata.imageSizeDimensions
+					: undefined,
+		});
+		if (galleryId && !config.galleryId) {
+			config.galleryId = galleryId;
+		}
 	} else {
 		config = { ...(data.config || {}) };
 	}
 
-	const paginationMode = effectivePaginationBootstrap.mode || 'page';
-	const paginationType =
-		paginationMode === 'infinite-scroll'
-			? 'server'
-			: effectivePaginationBootstrap.type || 'client';
+	if (data.shareButtons && typeof data.shareButtons === 'object') {
+		try {
+			config.shareButtonsJson = JSON.stringify(data.shareButtons);
+		} catch {
+			// ignore malformed bootstrap share buttons
+		}
+	}
 
-	const visitorPaginationEnabled = isSettingsEditorPreview
+	if (
+		metadata.licenseCatalog &&
+		typeof metadata.licenseCatalog === 'object'
+	) {
+		config.licenseCatalog = metadata.licenseCatalog;
+	}
+	if (metadata.imageLicensingExtensionActive !== undefined) {
+		config.imageLicensingExtensionActive =
+			metadata.imageLicensingExtensionActive;
+	}
+	if (
+		metadata.licensingGlobal &&
+		typeof metadata.licensingGlobal === 'object'
+	) {
+		config.licensingGlobal = metadata.licensingGlobal;
+	}
+	if (typeof metadata.hoverCustomCursorUrl === 'string') {
+		config.hoverCustomCursorUrl = metadata.hoverCustomCursorUrl.trim();
+	}
+
+	const paginationMode = effectivePaginationBootstrap.mode || 'page';
+	const paginationType = effectivePaginationBootstrap.type || 'client';
+
+	const visitorPaginationEnabled = isSettingsEditorPreviewContext
 		? false
 		: effectivePaginationBootstrap.enabled || false;
 
@@ -127,7 +214,7 @@ export function buildPreloadedState(data, element) {
 		visitorPaginationEnabled &&
 		(effectivePaginationBootstrap.type === 'server' ||
 			data.metadata?.catalogPaged === true);
-	if (isSettingsEditorPreview) {
+	if (isSettingsEditorPreviewContext) {
 		isServerCatalog = false;
 	}
 
@@ -147,34 +234,70 @@ export function buildPreloadedState(data, element) {
 		loading: false,
 	};
 
-	const filtering = {
-		enabled: isSettingsEditorPreview
-			? false
-			: data.filtering?.enabled || false,
+	const previewFiltering = isSettingsEditorPreviewContext
+		? buildFilteringFromSettings(settings)
+		: null;
+
+	const filtering = previewFiltering || {
+		enabled: data.filtering?.enabled || false,
 		type: data.filtering?.type || 'client',
 		activeFilters: [],
 		availableFilters: data.filtering?.availableFilters || [],
 	};
 
-	// Initial display items: if client pagination, slice; else all (or server will replace)
+	// Initial display items: client pagination slices the first page only.
 	let items = [...rawItems];
-	if (
-		pagination.enabled &&
-		pagination.type === 'client' &&
-		pagination.mode === 'page'
-	) {
-		const start = (pagination.currentPage - 1) * pagination.perPage;
-		items = rawItems.slice(start, start + pagination.perPage);
-		pagination.totalItems = rawItems.length;
-		pagination.totalPages =
-			Math.ceil(rawItems.length / pagination.perPage) || 1;
+	if (pagination.enabled && pagination.type === 'client') {
+		if (pagination.mode === 'page') {
+			items = getPageSlice(
+				rawItems,
+				pagination.currentPage,
+				pagination.perPage
+			);
+			const totals = clientPaginationTotals(
+				rawItems.length,
+				pagination.perPage
+			);
+			pagination.totalItems = totals.totalItems;
+			pagination.totalPages = totals.totalPages;
+		} else if (isAppendPaginationMode(pagination.mode)) {
+			items = getPageSlice(rawItems, 1, pagination.perPage);
+			const totals = clientPaginationTotals(
+				rawItems.length,
+				pagination.perPage
+			);
+			pagination.totalItems = totals.totalItems;
+			pagination.totalPages = totals.totalPages;
+			pagination.hasMore = pagination.currentPage < pagination.totalPages;
+		}
 	}
 
 	if (isServerCatalog) {
 		pagination.hasMore = pagination.currentPage < pagination.totalPages;
 	}
 
-	const layoutType = config.type || 'creative-gallery';
+	const layoutType = config.type || DEFAULT_GALLERY_TYPE;
+	const skipFilters = isGalleryTypeWithoutFilters(layoutType);
+	const skipPagination = isGalleryTypeWithoutPagination(layoutType);
+
+	if (skipFilters) {
+		filtering.enabled = false;
+		filtering.type = 'client';
+		filtering.activeFilters = [];
+	}
+
+	if (skipPagination && !isSettingsEditorPreviewContext) {
+		pagination.enabled = false;
+		pagination.type = 'client';
+		pagination.mode = 'page';
+		pagination.currentPage = 1;
+		pagination.totalItems = rawItems.length;
+		pagination.totalPages = 1;
+		pagination.hasMore = false;
+		isServerCatalog = false;
+		items = [...rawItems];
+	}
+
 	const skipEditorPageBreakLayouts = new Set([
 		'slider',
 		'story',
@@ -182,26 +305,39 @@ export function buildPreloadedState(data, element) {
 		'parallax-masonry',
 	]);
 	if (
-		isSettingsEditorPreview &&
+		isSettingsEditorPreviewContext &&
 		!skipEditorPageBreakLayouts.has(layoutType)
 	) {
-		const step = editorPreviewPageBreakStep(settings);
+		const previewViewportForBreaks =
+			data.previewViewport === 'desktop' ||
+			data.previewViewport === 'tablet' ||
+			data.previewViewport === 'mobile'
+				? data.previewViewport
+				: undefined;
+		const step = editorPreviewPageBreakStep(
+			settings,
+			previewViewportForBreaks
+				? { previewViewport: previewViewportForBreaks }
+				: {}
+		);
 		if (step !== null) {
 			items = insertEditorPreviewPageBreaks(items, step);
 		}
 	}
 
-	const catalogFetch = isSettingsEditorPreview
+	const catalogFetch = isSettingsEditorPreviewContext
 		? null
-		: buildCatalogFetchFunction(data.catalogApi?.itemsUrl);
+		: buildCatalogFetchFunction(
+				data.catalogApi?.itemsUrl,
+				metadata.shuffleSeed
+			);
 
-	const catalogFetchResolved = isSettingsEditorPreview
+	const catalogFetchResolved = isSettingsEditorPreviewContext
 		? null
 		: data.fetchFunction || catalogFetch || null;
 
 	const needsCatalogItemsFetch =
-		isServerCatalog ||
-		(filtering.enabled && filtering.type === 'server');
+		isServerCatalog || (filtering.enabled && filtering.type === 'server');
 
 	return {
 		gallery: {

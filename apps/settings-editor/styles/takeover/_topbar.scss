@@ -3,27 +3,27 @@
 
 .modula-gallery-takeover__topbar {
 	flex-shrink: 0;
-	background: #1e1e1e;
-	color: rgba(255, 255, 255, 0.92);
-	border-bottom: 1px solid #2c3338;
+	background: var(--mod-se-chrome-bg, #1e1e1e);
+	color: var(--mod-se-chrome-ink-secondary, rgb(255 255 255 / 92%));
+	border-bottom: 1px solid var(--mod-se-chrome-border, #2c3338);
 
 	.components-button.is-tertiary {
-		color: rgba(255, 255, 255, 0.88);
+		color: var(--mod-se-chrome-ink-secondary, rgb(255 255 255 / 88%));
 
 		&:hover:not(:disabled) {
-			color: #fff;
-			background: rgba(255, 255, 255, 0.08);
+			color: var(--mod-se-chrome-ink, #fff);
+			background: var(--mod-se-hover-overlay, rgb(255 255 255 / 8%));
 		}
 
 		&:disabled {
-			color: rgba(255, 255, 255, 0.35);
+			color: var(--mod-se-chrome-ink-muted, rgb(255 255 255 / 35%));
 			opacity: 1;
 		}
 	}
 
 	.components-button.is-tertiary.is-pressed {
-		background: rgba(255, 255, 255, 0.12);
-		color: #fff;
+		background: var(--mod-se-press-overlay, rgb(255 255 255 / 12%));
+		color: var(--mod-se-chrome-ink, #fff);
 	}
 }
 
@@ -31,9 +31,9 @@
 	display: grid;
 	grid-template-columns: 1fr minmax(0, 420px) 1fr;
 	align-items: center;
-	min-height: $mod-space-48;
-	padding: $mod-space-6 $mod-space-12;
-	gap: $mod-space-8;
+	min-height: $mod-space-40;
+	padding: $mod-space-4 $mod-space-12;
+	gap: $mod-space-6;
 	box-sizing: border-box;
 }
 
@@ -43,6 +43,20 @@
 	gap: $mod-space-8;
 	justify-self: start;
 	min-width: 0;
+}
+
+.modula-gallery-takeover__topbar-left-cluster {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: $mod-space-2;
+	min-width: 0;
+}
+
+.modula-gallery-takeover__topbar .modula-settings-editor__undo-redo--topbar {
+	display: inline-flex;
+	align-items: center;
+	gap: 0;
 }
 
 .modula-gallery-takeover__topbar-save {
@@ -66,22 +80,62 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: $modula-topbar-action-h;
-	height: $modula-topbar-action-h;
-	padding: 0 $modula-topbar-action-pad-x;
+	width: $mod-space-32;
+	min-width: $mod-space-32;
+	min-height: $mod-space-32;
+	height: $mod-space-32;
+	padding: 0;
 	margin: 0;
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
+	font-size: 0;
 	line-height: 1;
-	text-transform: uppercase;
 	text-decoration: none;
-	color: rgba(255, 255, 255, 0.88);
-	border-radius: $mod-space-2;
+	color: var(--mod-se-chrome-ink-secondary, rgb(255 255 255 / 88%));
+	border-radius: 0;
+
+	svg {
+		display: block;
+		fill: currentColor;
+	}
+
+	.modula-gallery-takeover__topbar-exit-icons {
+		position: relative;
+		width: $mod-space-18;
+		height: $mod-space-18;
+		flex: 0 0 $mod-space-18;
+	}
+
+	.modula-gallery-takeover__topbar-exit-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: opacity 0.12s ease;
+
+		&--back {
+			position: absolute;
+			inset: 0;
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.modula-gallery-takeover__topbar-exit-icon {
+			transition: none;
+		}
+	}
+
+	&:hover .modula-gallery-takeover__topbar-exit-icon--wp,
+	&:focus-visible .modula-gallery-takeover__topbar-exit-icon--wp {
+		opacity: 0;
+	}
+
+	&:hover .modula-gallery-takeover__topbar-exit-icon--back,
+	&:focus-visible .modula-gallery-takeover__topbar-exit-icon--back {
+		opacity: 1;
+	}
 
 	&:hover {
-		color: #fff;
-		background: rgba(255, 255, 255, 0.08);
+		color: var(--mod-se-chrome-ink, #fff);
+		background: var(--mod-se-hover-overlay, rgb(255 255 255 / 8%));
 	}
 
 	&:focus {
@@ -95,36 +149,66 @@
 }
 
 .modula-gallery-takeover__topbar-icon-btn {
-	min-width: $mod-space-32 !important;
-	width: $mod-space-32 !important;
-	height: $mod-space-32 !important;
+	min-width: $mod-space-28 !important;
+	width: $mod-space-28 !important;
+	min-height: $mod-space-28 !important;
+	height: $mod-space-28 !important;
+	line-height: 1 !important;
 	padding: 0 !important;
 	justify-content: center;
 }
 
 .modula-gallery-takeover__topbar-center {
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	text-align: center;
 	min-width: 0;
+	width: 100%;
 	justify-self: center;
 	max-width: 100%;
 	overflow: visible;
 	position: relative;
 	z-index: 2;
+	line-height: 1.2;
 }
 
 .modula-gallery-takeover__topbar-title-field {
 	width: 100%;
-	max-width: 100%;
+	max-width: min(100%, 360px);
 	min-width: 0;
 }
 
+// Document title track — flat chrome (straight corners, matches takeover controls).
 .modula-gallery-takeover__topbar-title-row {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: $mod-space-6;
+	gap: $mod-space-2;
 	width: 100%;
 	min-width: 0;
+	min-height: $mod-space-28;
+	padding: 0 $mod-space-8;
+	line-height: 1.2;
+	border-radius: 0;
+	background: var(--mod-se-topbar-title-pill-bg, #e8e8e8);
+	border: 1px solid var(--mod-se-topbar-title-pill-border, transparent);
+	box-sizing: border-box;
+	transition:
+		background 0.12s ease,
+		border-color 0.12s ease,
+		box-shadow 0.12s ease;
+
+	&:focus-within {
+		background: var(--mod-se-topbar-title-pill-bg-focus,
+				var(--mod-se-topbar-title-pill-bg, #e8e8e8));
+		border-color: color-mix(in srgb,
+			var(--modula-takeover-accent, #{$modula-takeover-accent}) 35%,
+			var(--mod-se-topbar-title-pill-border, transparent));
+		box-shadow: 0 0 0 1px color-mix(in srgb,
+			var(--modula-takeover-accent, #{$modula-takeover-accent}) 22%,
+			transparent);
+	}
 }
 
 .modula-gallery-takeover__topbar-title-pencil {
@@ -132,16 +216,22 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 28px;
-	height: 28px;
+	width: $mod-space-22;
+	height: $mod-space-22;
 	margin: 0;
 	padding: 0;
 	border: none;
-	border-radius: $mod-space-2;
+	border-radius: 0;
 	background: transparent !important;
-	color: rgba(255, 255, 255, 0.42);
+	color: var(--mod-se-chrome-ink-muted, rgb(255 255 255 / 42%));
 	cursor: pointer;
-	transition: color 0.15s ease, background 0.15s ease;
+	opacity: 0.72;
+	transition: color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+
+	.modula-gallery-takeover__topbar-title-row:hover &,
+	.modula-gallery-takeover__topbar-title-row:focus-within & {
+		opacity: 1;
+	}
 
 	svg {
 		display: block;
@@ -149,8 +239,8 @@
 	}
 
 	&:hover:not(:disabled) {
-		color: rgba(255, 255, 255, 0.88);
-		background: rgba(255, 255, 255, 0.06) !important;
+		color: var(--mod-se-chrome-ink-secondary, rgb(255 255 255 / 88%));
+		background: var(--mod-se-hover-overlay, rgb(255 255 255 / 6%)) !important;
 	}
 
 	&:focus {
@@ -159,30 +249,33 @@
 
 	&:focus-visible {
 		outline: none;
-		box-shadow: 0 0 0 1px
-			color-mix(
-				in srgb,
-				var(--modula-takeover-accent, #{$modula-takeover-accent}) 45%,
-				transparent
-			);
+		box-shadow: 0 0 0 1px color-mix(in srgb,
+			var(--modula-takeover-accent, #{$modula-takeover-accent}) 45%,
+			transparent);
 	}
 }
 
-/* wp-admin sets white backgrounds on text inputs — override hard for dark chrome */
-.modula-gallery-takeover__topbar input.modula-gallery-takeover__topbar-title-input {
+/* wp-admin sets min-height on text inputs — collapse to one title line inside pill */
+.modula-gallery-takeover__topbar input.modula-gallery-takeover__topbar-title-input,
+.modula-gallery-takeover__topbar input[type='text'].modula-gallery-takeover__topbar-title-input {
 	display: block;
 	flex: 1 1 auto;
+	width: 100%;
 	min-width: 0;
 	max-width: 100%;
 	margin: 0;
-	padding: 0;
+	padding: 0 !important;
 	box-sizing: border-box;
 	font: inherit;
-	font-size: 15px;
-	font-weight: 600;
-	line-height: 1.25;
-	color: #fff !important;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.25 !important;
+	height: auto !important;
+	min-height: 0 !important;
+	max-height: none;
+	color: var(--mod-se-chrome-ink, #fff) !important;
 	text-align: center;
+	vertical-align: baseline;
 	appearance: none;
 	-webkit-appearance: none;
 	background: transparent !important;
@@ -194,51 +287,53 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	color-scheme: dark;
 
 	&::placeholder {
-		color: rgba(255, 255, 255, 0.45);
+		color: var(--mod-se-chrome-ink-muted, rgb(255 255 255 / 45%));
 		opacity: 1;
 	}
 
 	&:disabled {
-		color: rgba(255, 255, 255, 0.65) !important;
+		color: var(--mod-se-chrome-ink-muted, rgb(255 255 255 / 65%)) !important;
 		cursor: not-allowed;
 		background: transparent !important;
 		background-color: transparent !important;
 	}
 
-	/* Subtle focus — match dark chrome + accent (no WP-style blue ring) */
 	&:focus,
 	&:focus-visible {
 		outline: none !important;
-		color: #fff !important;
-		background: $mod-takeover-dark-hover-overlay-soft !important;
-		background-color: $mod-takeover-dark-hover-overlay-soft !important;
-		box-shadow: 0 1px 0 0
-			color-mix(
-				in srgb,
-				var(--modula-takeover-accent, #{$modula-takeover-accent}) 72%,
-				transparent
-			) !important;
+		color: var(--mod-se-chrome-ink, #fff) !important;
+		background: transparent !important;
+		background-color: transparent !important;
+		box-shadow: none !important;
 		border: none !important;
 	}
 
 	&:-webkit-autofill,
 	&:-webkit-autofill:hover,
 	&:-webkit-autofill:focus {
-		-webkit-text-fill-color: #fff;
-		caret-color: #fff;
+		-webkit-text-fill-color: var(--mod-se-chrome-ink, #fff);
+		caret-color: var(--mod-se-chrome-ink, #fff);
 		transition: background-color 9999s ease-out;
-		box-shadow: 0 0 0 1000px #1e1e1e inset !important;
+		box-shadow: 0 0 0 1000px var(--mod-se-chrome-bg, #1e1e1e) inset !important;
 	}
 }
 
+.modula-settings-editor__app[data-appearance='dark'] .modula-gallery-takeover__topbar input.modula-gallery-takeover__topbar-title-input {
+	color-scheme: dark;
+}
+
+.modula-settings-editor__app[data-appearance='light'] .modula-gallery-takeover__topbar input.modula-gallery-takeover__topbar-title-input {
+	color-scheme: light;
+}
+
 .modula-gallery-takeover__topbar-meta {
-	margin: $mod-space-2 0 0;
-	font-size: 12px;
-	line-height: 1.3;
-	color: rgba(255, 255, 255, 0.5);
+	margin: 0 !important;
+	padding: 0;
+	font-size: 11px;
+	line-height: 1;
+	color: var(--mod-se-chrome-ink-muted, rgb(255 255 255 / 50%));
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -286,7 +381,7 @@
 	vertical-align: baseline;
 
 	&:hover:not(:disabled) {
-		color: rgba(255, 255, 255, 0.72);
+		color: var(--mod-se-chrome-ink-secondary, rgb(255 255 255 / 72%));
 	}
 
 	&:disabled {
@@ -314,8 +409,8 @@
 	margin: 0;
 	padding: $mod-space-4 0;
 	list-style: none;
-	background: #2c3338;
-	border: 1px solid #3c434a;
+	background: var(--mod-se-flyout-bg, #2c3338);
+	border: 1px solid var(--mod-se-flyout-border, #3c434a);
 	border-radius: $mod-radius-4;
 	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
@@ -330,18 +425,18 @@
 	font-weight: 500;
 	line-height: 1.3;
 	text-align: left;
-	color: rgba(255, 255, 255, 0.92);
+	color: var(--mod-se-flyout-ink, rgb(255 255 255 / 92%));
 	background: transparent;
 	border: none;
 	cursor: pointer;
 
 	&:hover {
-		background: rgba(255, 255, 255, 0.08);
+		background: var(--mod-se-flyout-row-hover, rgb(255 255 255 / 8%));
 	}
 
 	&[aria-checked='true'] {
 		font-weight: 600;
-		color: #fff;
+		color: var(--mod-se-flyout-ink, #fff);
 	}
 
 	&:focus {
@@ -362,7 +457,111 @@
 	min-width: 0;
 }
 
-// Primary shortcode: one dark field; copy (+ optional chevron) inside the same border.
+/* Preview viewport (desktop / tablet / mobile): icon button + dark flyout */
+.modula-gallery-takeover__topbar-preview-viewport {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.modula-gallery-takeover__topbar-preview-viewport-menu {
+	position: absolute;
+	right: 0;
+	top: calc(100% + #{$mod-space-6});
+	z-index: 100003;
+	min-width: 220px;
+	margin: 0;
+	padding: $mod-space-6 0;
+	list-style: none;
+	box-sizing: border-box;
+	background: var(--mod-se-flyout-bg, #2c3338);
+	border: 1px solid var(--mod-se-flyout-border, #3c434a);
+	border-radius: $mod-radius-4;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.modula-settings-editor__app[data-appearance='dark'] .modula-gallery-takeover__topbar-preview-viewport-menu {
+	color-scheme: dark;
+}
+
+.modula-settings-editor__app[data-appearance='light'] .modula-gallery-takeover__topbar-preview-viewport-menu {
+	color-scheme: light;
+}
+
+.modula-gallery-takeover__topbar-preview-viewport-menu-item {
+	display: flex;
+	align-items: center;
+	gap: $mod-space-10;
+	width: 100%;
+	margin: 0;
+	padding: $mod-space-9 $mod-space-14;
+	box-sizing: border-box;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.3;
+	text-align: left;
+	cursor: pointer;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: var(--mod-se-flyout-ink, rgb(255 255 255 / 92%));
+
+	&:hover {
+		background: var(--mod-se-flyout-row-hover, rgb(255 255 255 / 8%));
+	}
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		box-shadow: inset 0 0 0 2px rgba(158, 194, 230, 0.55);
+	}
+}
+
+.modula-gallery-takeover__topbar-preview-viewport-menu-icon {
+	display: inline-flex;
+	flex-shrink: 0;
+	color: var(--mod-se-flyout-ink-muted, rgb(255 255 255 / 65%));
+
+	svg {
+		display: block;
+		fill: currentColor;
+	}
+}
+
+.modula-gallery-takeover__topbar-preview-viewport-menu-label {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.modula-gallery-takeover__topbar-preview-viewport-menu-check {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	color: var(--modula-takeover-accent, #{$modula-takeover-accent});
+
+	svg {
+		display: block;
+		fill: currentColor;
+	}
+}
+
+.modula-gallery-takeover__topbar-preview-viewport--sidebar-footer {
+	.modula-gallery-takeover__topbar-preview-viewport-menu--sidebar-footer {
+		right: auto;
+		left: 0;
+		top: auto;
+		bottom: calc(100% + #{$mod-space-6});
+		z-index: 100004;
+	}
+}
+
+// Primary shortcode: copy (+ optional chevron) inside one bordered field; themed via appearance tokens.
 .modula-gallery-takeover__topbar-shortcodes {
 	position: relative;
 	display: flex;
@@ -372,7 +571,7 @@
 	flex-shrink: 1;
 	margin-right: $mod-space-2;
 	padding-right: $mod-space-8;
-	border-right: 1px solid #3c434a;
+	border-right: 1px solid var(--mod-se-chrome-border, #3c434a);
 }
 
 .modula-gallery-takeover__topbar-shortcodes-field-wrap {
@@ -384,12 +583,12 @@
 .modula-gallery-takeover__topbar-shortcodes-field {
 	display: flex;
 	align-items: stretch;
-	min-height: 30px;
-	max-height: 30px;
+	min-height: $mod-space-28;
+	max-height: $mod-space-28;
 	box-sizing: border-box;
-	border: 1px solid #50575e;
+	border: 1px solid var(--mod-se-topbar-input-border, #50575e);
 	border-radius: $mod-space-2;
-	background: rgba(0, 0, 0, 0.45);
+	background: var(--mod-se-topbar-input-bg, rgba(0, 0, 0, 0.45));
 	overflow: hidden;
 }
 
@@ -405,7 +604,7 @@
 		'Liberation Mono', 'Courier New', monospace;
 	font-weight: 400;
 	line-height: 1.2;
-	color: rgba(255, 255, 255, 0.92);
+	color: var(--mod-se-flyout-ink, rgba(255, 255, 255, 0.92));
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -415,12 +614,11 @@
 	flex-shrink: 0;
 	width: 1px;
 	align-self: stretch;
-	background: rgba(255, 255, 255, 0.12);
+	background: var(--mod-se-chrome-border, rgba(255, 255, 255, 0.12));
 }
 
-.modula-gallery-takeover__topbar-shortcodes-text
-	+ .modula-gallery-takeover__topbar-shortcodes-inline-action {
-	border-left: 1px solid rgba(255, 255, 255, 0.12);
+.modula-gallery-takeover__topbar-shortcodes-text+.modula-gallery-takeover__topbar-shortcodes-inline-action {
+	border-left: 1px solid var(--mod-se-chrome-border, rgba(255, 255, 255, 0.12));
 }
 
 .modula-gallery-takeover__topbar-shortcodes-inline-action {
@@ -428,14 +626,14 @@
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	width: 30px;
-	min-width: 30px;
+	width: $mod-space-28;
+	min-width: $mod-space-28;
 	margin: 0;
 	padding: 0;
 	border: none;
 	border-radius: 0;
 	background: transparent;
-	color: rgba(255, 255, 255, 0.88);
+	color: var(--mod-se-flyout-ink-muted, rgba(255, 255, 255, 0.88));
 	cursor: pointer;
 
 	svg {
@@ -443,8 +641,8 @@
 	}
 
 	&:hover {
-		color: #fff;
-		background: rgba(255, 255, 255, 0.08);
+		color: var(--mod-se-flyout-ink, #fff);
+		background: var(--mod-se-flyout-row-hover, rgba(255, 255, 255, 0.08));
 	}
 
 	&:focus {
@@ -466,10 +664,10 @@
 }
 
 .modula-gallery-takeover__topbar-shortcodes-inline-action--chevron {
-	color: rgba(255, 255, 255, 0.92);
+	color: var(--mod-se-flyout-ink, rgba(255, 255, 255, 0.92));
 
 	&:hover {
-		color: #fff;
+		color: var(--mod-se-chrome-ink, #fff);
 	}
 }
 
@@ -492,11 +690,12 @@
 	padding: $mod-space-10;
 	margin: 0;
 	box-sizing: border-box;
-	color-scheme: dark;
-	background: #2c3338;
-	border: 1px solid #3c434a;
+	color-scheme: inherit;
+	background: var(--mod-se-flyout-bg, #2c3338);
+	border: 1px solid var(--mod-se-flyout-border, #3c434a);
 	border-radius: $mod-radius-4;
-	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+	box-shadow: var(--mod-se-palette-shadow,
+			0 8px 28px rgba(0, 0, 0, 0.45));
 	scrollbar-width: thin;
 }
 
@@ -507,10 +706,10 @@
 		padding-top: 0;
 	}
 
-	& + & {
+	&+& {
 		margin-top: $mod-space-10;
 		padding-top: $mod-space-10;
-		border-top: 1px solid rgba(255, 255, 255, 0.1);
+		border-top: 1px solid var(--mod-se-flyout-border, rgba(255, 255, 255, 0.1));
 	}
 }
 
@@ -518,7 +717,7 @@
 	font-size: 11px;
 	font-weight: 600;
 	letter-spacing: 0.02em;
-	color: rgba(255, 255, 255, 0.88);
+	color: var(--mod-se-flyout-ink, rgba(255, 255, 255, 0.88));
 	margin-bottom: $mod-space-6;
 }
 
@@ -528,9 +727,9 @@
 	min-height: 32px;
 	max-height: 32px;
 	box-sizing: border-box;
-	border: 1px solid #50575e;
+	border: 1px solid var(--mod-se-topbar-input-border, #50575e);
 	border-radius: $mod-space-2;
-	background: rgba(0, 0, 0, 0.5);
+	background: var(--mod-se-topbar-input-bg, rgba(0, 0, 0, 0.5));
 	overflow: hidden;
 }
 
@@ -543,17 +742,17 @@
 	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
 		'Liberation Mono', 'Courier New', monospace !important;
 	line-height: 1.35 !important;
-	color: rgba(255, 255, 255, 0.92) !important;
+	color: var(--mod-se-flyout-ink, rgba(255, 255, 255, 0.92)) !important;
 	background: transparent !important;
 	border: none !important;
 	border-radius: 0 !important;
 	box-shadow: none !important;
-	-webkit-text-fill-color: rgba(255, 255, 255, 0.92) !important;
+	-webkit-text-fill-color: var(--mod-se-flyout-ink,
+			rgba(255, 255, 255, 0.92)) !important;
 
 	&:focus {
 		outline: none;
-		box-shadow: inset 0 0 0 1px
-			var(--modula-takeover-accent, #2271b1) !important;
+		box-shadow: inset 0 0 0 1px var(--modula-takeover-accent, #2271b1) !important;
 	}
 }
 
@@ -567,10 +766,10 @@
 	margin: 0;
 	padding: 0;
 	border: none;
-	border-left: 1px solid rgba(255, 255, 255, 0.12);
+	border-left: 1px solid var(--mod-se-chrome-border, rgba(255, 255, 255, 0.12));
 	border-radius: 0;
-	background: rgba(255, 255, 255, 0.04);
-	color: rgba(255, 255, 255, 0.9);
+	background: var(--mod-se-flyout-row-hover, rgba(255, 255, 255, 0.04));
+	color: var(--mod-se-flyout-ink, rgba(255, 255, 255, 0.9));
 	cursor: pointer;
 
 	svg {
@@ -578,8 +777,8 @@
 	}
 
 	&:hover {
-		color: #fff;
-		background: rgba(255, 255, 255, 0.1);
+		color: var(--mod-se-chrome-ink, #fff);
+		background: var(--mod-se-hover-overlay, rgba(255, 255, 255, 0.1));
 	}
 
 	&:focus {
@@ -604,7 +803,7 @@
 	margin: $mod-space-6 0 0;
 	font-size: 11px;
 	line-height: 1.45;
-	color: rgba(255, 255, 255, 0.65);
+	color: var(--mod-se-flyout-ink-muted, rgba(255, 255, 255, 0.65));
 
 	u {
 		text-decoration: underline;
@@ -642,7 +841,7 @@
 }
 
 .modula-gallery-takeover__topbar-accent {
-	height: $mod-space-2;
+	height: $mod-space-px;
 	width: 100%;
 	background: var(--modula-takeover-accent);
 	flex-shrink: 0;

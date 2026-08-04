@@ -3,15 +3,41 @@
  */
 import { __ } from '@wordpress/i18n';
 import { Spinner, Notice } from '@wordpress/components';
+import { useMemo, useLayoutEffect } from '@wordpress/element';
 import { useGallerySettingsV2Query } from './query/useGallerySettingsV2Query';
 import { useModulaSettingsEditorConfig } from './hooks/useModulaSettingsEditorConfig';
-import GallerySettingsEditorLoaded from './components/GallerySettingsEditorLoaded';
+import { resolveGalleryAdminPostId } from './utils/resolveGalleryAdminPostId';
+import { syncGalleryAdminEditUrl } from './utils/syncGalleryAdminEditUrl';
+import GallerySettingsEditorLoaded from './components/shell/GallerySettingsEditorLoaded';
+import SettingsEditorErrorBoundary from './components/shell/SettingsEditorErrorBoundary';
+import {
+	SettingsEditorAppearanceProvider,
+	useSettingsEditorAppearance,
+} from './context/SettingsEditorAppearanceContext';
 
 export default function SettingsEditorApp() {
+	return (
+		<SettingsEditorAppearanceProvider>
+			<SettingsEditorAppInner />
+		</SettingsEditorAppearanceProvider>
+	);
+}
+
+function SettingsEditorAppInner() {
+	const { appearance } = useSettingsEditorAppearance();
 	const config = useModulaSettingsEditorConfig();
-	const { galleryId } = config;
+	const galleryId = useMemo(
+		() => resolveGalleryAdminPostId(config),
+		[config]
+	);
 	const isTakeover = Boolean(config.takeover);
 	const showRestDebug = Boolean(config.showRestDebug);
+
+	useLayoutEffect(() => {
+		if (galleryId > 0) {
+			syncGalleryAdminEditUrl(galleryId);
+		}
+	}, [galleryId]);
 
 	const { data, error, isPending, isError, isSuccess } =
 		useGallerySettingsV2Query(galleryId);
@@ -20,7 +46,7 @@ export default function SettingsEditorApp() {
 		return (
 			<Notice status="warning" isDismissible={false}>
 				{__(
-					'Save the gallery as a draft first to load settings (v2).',
+					'Save the gallery first to load settings (v2).',
 					'modula-best-grid-gallery'
 				)}
 			</Notice>
@@ -31,46 +57,54 @@ export default function SettingsEditorApp() {
 		isError && (error?.message || error?.data?.message || String(error));
 
 	return (
-		<div className="modula-settings-editor__app">
-			{isPending && (
-				<div
-					className="modula-settings-editor__status"
-					role="status"
-					aria-live="polite"
-					aria-busy="true"
-				>
-					<Spinner />
-					<span>
-						{__('Loading settings…', 'modula-best-grid-gallery')}
-					</span>
-				</div>
-			)}
-			{isError && (
-				<Notice status="error" isDismissible={false}>
-					{errorMessage}
-				</Notice>
-			)}
-			{isSuccess && data && (
-				<>
-					<GallerySettingsEditorLoaded
-						galleryId={galleryId}
-						groupedPayload={data}
-					/>
-					{!isTakeover && showRestDebug && (
-						<details className="modula-settings-editor__raw">
-							<summary>
-								{__(
-									'Raw REST payload (debug)',
-									'modula-best-grid-gallery'
-								)}
-							</summary>
-							<pre className="modula-settings-editor__raw-pre">
-								{JSON.stringify(data, null, 2)}
-							</pre>
-						</details>
-					)}
-				</>
-			)}
+		<div
+			className="modula-settings-editor__app"
+			data-appearance={appearance}
+		>
+			<SettingsEditorErrorBoundary>
+				{isPending && (
+					<div
+						className="modula-settings-editor__status"
+						role="status"
+						aria-live="polite"
+						aria-busy="true"
+					>
+						<Spinner />
+						<span>
+							{__(
+								'Loading settings…',
+								'modula-best-grid-gallery'
+							)}
+						</span>
+					</div>
+				)}
+				{isError && (
+					<Notice status="error" isDismissible={false}>
+						{errorMessage}
+					</Notice>
+				)}
+				{isSuccess && data && (
+					<>
+						<GallerySettingsEditorLoaded
+							galleryId={galleryId}
+							groupedPayload={data}
+						/>
+						{!isTakeover && showRestDebug && (
+							<details className="modula-settings-editor__raw">
+								<summary>
+									{__(
+										'Raw REST payload (debug)',
+										'modula-best-grid-gallery'
+									)}
+								</summary>
+								<pre className="modula-settings-editor__raw-pre">
+									{JSON.stringify(data, null, 2)}
+								</pre>
+							</details>
+						)}
+					</>
+				)}
+			</SettingsEditorErrorBoundary>
 		</div>
 	);
 }

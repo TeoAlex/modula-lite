@@ -2,9 +2,10 @@ import { __ } from '@wordpress/i18n';
 import { Button, TextControl, TextareaControl } from '@wordpress/components';
 import { isNil } from '../../../logic/isNil';
 import MetadataFiltersAutocompleteControl from '../MetadataFiltersAutocompleteControl';
+import WatermarkActionButtonSlot from '../WatermarkActionButtonSlot';
 
 /**
- * Text, number, textarea, string list, JSON object, metadata filters autocomplete, action button.
+ * Text, number, textarea, string list, JSON object, metadata filters token field, action button.
  */
 
 /**
@@ -89,6 +90,18 @@ export function renderActionButtonKind({ control, disabled }) {
 		typeof control.buttonLabel === 'string' && control.buttonLabel !== ''
 			? control.buttonLabel
 			: __('Action', 'modula-best-grid-gallery');
+	const action = typeof control.action === 'string' ? control.action : '';
+
+	if (action === 'apply_watermark' || action === 'remove_watermark') {
+		return (
+			<WatermarkActionButtonSlot
+				action={action}
+				buttonLabel={btnLabel}
+				disabled={disabled}
+			/>
+		);
+	}
+
 	const hintRaw =
 		typeof control.saveFirstMessage === 'string'
 			? control.saveFirstMessage
@@ -101,14 +114,7 @@ export function renderActionButtonKind({ control, disabled }) {
 				type="button"
 				disabled={disabled}
 				className="modula-settings-editor__action-button"
-				data-modula-action={
-					typeof control.action === 'string'
-						? control.action
-						: undefined
-				}
-				onClick={() => {
-					/* Pro classic editor: AJAX via .modula_ajax_button; reserved for future REST/queue. */
-				}}
+				data-modula-action={action || undefined}
 			>
 				{btnLabel}
 			</Button>

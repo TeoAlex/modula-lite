@@ -38,6 +38,12 @@ html
 	.modula-item-content,
 html
 	body
+	.modula
+	.modula-items.modula-polaroid-gallery
+	.modula-item
+	.modula-item-content,
+html
+	body
 	.modula.modula-custom-grid
 	.modula-items
 	.modula-item
@@ -54,13 +60,13 @@ html
 	body
 	.modula:not(.modula-loaded-scale).modula-gallery-initialized
 	.modula-items
-	.modula-item.tg-loaded
+	.modula-item.tg-loaded:not(.modula-item--embedded)
 	.modula-item-content,
 html
 	body
 	.modula:not(.modula-loaded-scale).modula-gallery-initialized
 	.modula-items.justified-gallery
-	.modula-item
+	.modula-item:not(.modula-item--embedded)
 	.modula-item-content,
 html
 	body
@@ -68,7 +74,7 @@ html
 		.modula-is-lazy
 	).modula-gallery-initialized
 	.modula-items
-	.modula-item
+	.modula-item:not(.modula-item--embedded)
 	.modula-item-content,
 html
 	body
@@ -76,10 +82,11 @@ html
 		.modula-is-lazy
 	).modula-gallery-initialized
 	.modula-items
-	.modula-item
-	.modula-item-content {
-	transform: scale(1) translate(0, 0) rotate(0deg) !important;
-	opacity: 1;
+	.modula-item:not(.modula-item--embedded)
+	.modula-item-content,
+html body .modula .modula-items .modula-item--embedded .modula-item-content {
+	transform: none !important;
+	opacity: 1 !important;
 }
 
 html body .modula .modula-items .modula-item picture.pic,
@@ -105,6 +112,13 @@ html
 	body
 	.modula.modula-creative-gallery
 	.modula-items
+	.modula-item
+	picture.pic
+	img,
+html
+	body
+	.modula
+	.modula-items.modula-polaroid-gallery
 	.modula-item
 	picture.pic
 	img {
@@ -782,13 +796,21 @@ html body div.modula-powered svg.modula-logo {
 	visibility: visible;
 }
 
+.modula-creative-commons-wrap {
+	margin-top: 16px;
+}
+
 .modula-creative-commons-wrap p {
 	margin: 0;
 }
 
+/* Keep CC badge aspect ratio if a theme/plugin sets img { width: 100% }. */
 .modula-creative-commons-wrap img {
+	width: auto;
+	max-width: 100%;
 	height: 20px;
 	margin-right: 10px;
+	object-fit: contain;
 }
 
 .modula-fancybox-container button.f-button.is-close-btn {
@@ -1024,4 +1046,3 @@ html body .modula.modula-gallery .modula-item-link:focus-visible {
 	outline: 2px solid #005fcc;
 	outline-offset: -2px;
 }
-

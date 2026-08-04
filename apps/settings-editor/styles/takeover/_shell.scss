@@ -7,15 +7,24 @@
 	min-height: 0;
 }
 
-.modula-gallery-takeover__mount .modula-settings-editor__status {
+.modula-gallery-takeover__mount .modula-settings-editor__status,
+.modula-gallery-takeover__mount .modula-settings-editor__shell-loading {
+	display: flex;
 	flex: 1;
+	flex-direction: row;
 	align-items: center;
 	justify-content: center;
+	gap: $mod-space-8;
 	margin: 0;
 	padding: $mod-space-24;
 	min-height: 0;
 	font-size: 14px;
-	color: $mod-takeover-status-muted;
+	line-height: 1.4;
+	color: var(--mod-se-status-muted, #{$mod-takeover-status-muted});
+}
+
+.modula-gallery-takeover__mount .modula-settings-editor__app > .modula-settings-editor__shell-loading {
+	min-height: min(320px, 50vh);
 }
 
 .modula-gallery-takeover__shell {
@@ -24,7 +33,7 @@
 	flex-direction: column;
 	height: 100%;
 	min-height: 0;
-	color: $mod-takeover-shell-ink;
+	color: var(--mod-se-shell-ink, #{$mod-takeover-shell-ink});
 
 	/* Accent: inherited from `.modula-settings-editor__app` → WP admin color scheme */
 }
@@ -51,8 +60,8 @@
 		left: $mod-space-12;
 		top: $mod-space-12;
 		padding: $mod-space-10 $mod-space-16;
-		background: $mod-takeover-skip-bg;
-		color: $mod-takeover-skip-ink;
+		background: var(--mod-se-skip-bg, #{$mod-takeover-skip-bg});
+		color: var(--mod-se-skip-ink, #{$mod-takeover-skip-ink});
 		font-weight: 600;
 		text-decoration: none;
 		border-radius: $mod-space-2;

@@ -4,6 +4,7 @@ import {
 	getGalleryBootstrapQueryKey,
 	normalizeGalleryPostId,
 } from './useGalleryBootstrapQuery';
+import { stripRestPostMeta } from '../utils/applyRestPostStatus';
 
 /**
  * PATCH grouped settings; replaces query cache with sanitized response.
@@ -21,13 +22,25 @@ export function usePatchGallerySettingsV2Mutation(galleryId) {
 				data: body,
 			}),
 		onSuccess: (data) => {
+			const grouped = stripRestPostMeta(data);
 			queryClient.setQueryData(
 				['modula', 'gallery-settings-v2', id],
-				data
+				grouped
 			);
-			queryClient.invalidateQueries({
-				queryKey: getGalleryBootstrapQueryKey(id),
-			});
+			// Settings-only PATCH must not refetch bootstrap items — that overwrites
+			// optimistic Redux rows (v2 embedded tiles) when modula_images_v2 lags.
+			queryClient.setQueryData(
+				getGalleryBootstrapQueryKey(id),
+				(old) => {
+					if (!old || typeof old !== 'object') {
+						return old;
+					}
+					return {
+						...old,
+						settings: grouped,
+					};
+				}
+			);
 		},
 	});
 }

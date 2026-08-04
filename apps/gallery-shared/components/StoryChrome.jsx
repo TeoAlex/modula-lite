@@ -4,6 +4,7 @@
  *
  * @package
  */
+import { __, sprintf } from '@wordpress/i18n';
 
 /**
  * @param {Object} props
@@ -11,12 +12,14 @@
  * @param {number} props.activeIndex
  * @param {() => void} props.onPrev
  * @param {() => void} props.onNext
+ * @param {(index: number) => void} [props.onGoTo]
  */
 export default function StoryChrome({
 	total,
 	activeIndex,
 	onPrev,
 	onNext,
+	onGoTo,
 }) {
 	if (!total) {
 		return null;
@@ -24,9 +27,32 @@ export default function StoryChrome({
 
 	return (
 		<div className="modula-story-chrome">
-			<div className="modula-story-progress" role="presentation">
+			<div
+				className="modula-story-progress"
+				role="tablist"
+				aria-label={__('Stories', 'modula-best-grid-gallery')}
+			>
 				{Array.from({ length: total }, (_, i) => (
-					<div key={i} className="modula-story-progress__seg">
+					<button
+						key={i}
+						type="button"
+						className="modula-story-progress__seg"
+						role="tab"
+						aria-selected={i === activeIndex}
+						aria-label={sprintf(
+							/* translators: 1: story number, 2: total stories */
+							__(
+								'Story %1$d of %2$d',
+								'modula-best-grid-gallery'
+							),
+							i + 1,
+							total
+						)}
+						onClick={(e) => {
+							e.stopPropagation();
+							onGoTo?.(i);
+						}}
+					>
 						<span
 							className={
 								i < activeIndex
@@ -35,8 +61,9 @@ export default function StoryChrome({
 										? 'modula-story-progress__fill is-active'
 										: 'modula-story-progress__fill'
 							}
+							aria-hidden="true"
 						/>
-					</div>
+					</button>
 				))}
 			</div>
 			<div className="modula-story-taps">

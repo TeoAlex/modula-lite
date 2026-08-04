@@ -99,7 +99,7 @@
 			// Let's set the data used for the srcset and sizes behaviour.
 			// If the image size is custom and cropped, the srcset and sizes should not be set to avoid the browser
 			// to load the wrong image. This is particular problematic when using the SpeedUp extension.
-			if ( in_array( $data->settings['type'], array( 'creative-gallery', 'grid', 'custom-grid' ) ) ) {
+			if ( in_array( $data->settings['type'], array( 'creative-gallery', 'grid', 'custom-grid', 'polaroid' ), true ) ) {
 				// Specify if the image size is custom.
 				if ( 'custom' === $data->settings['grid_image_size'] ) {
 					$item_data['custom_grid'] = true;
@@ -133,7 +133,10 @@
 			do_action( 'modula_shortcode_before_item', $data->settings, $item_data );
 			$data->loader->set_template_data( $item_data );
 			$slug = apply_filters( 'modula_item_template_slug', 'items/item', $data->settings, $image );
-			$name = apply_filters( 'modula_item_template_name', $data->settings['effect'], $data->settings, $image );
+			$default_item_tpl = ( ! empty( $data->settings['hover_builder'] ) && is_array( $data->settings['hover_builder'] ) )
+				? 'none'
+				: ( isset( $data->settings['effect'] ) ? $data->settings['effect'] : 'none' );
+			$name = apply_filters( 'modula_item_template_name', $default_item_tpl, $data->settings, $image );
 			$data->loader->get_template_part( $slug, $name );
 			do_action( 'modula_shortcode_after_item', $data->settings, $item_data );
 		}

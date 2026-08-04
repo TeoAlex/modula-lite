@@ -8,18 +8,22 @@ import {
 	renderStringListKind,
 	renderObjectKind,
 } from './kinds/basicInputKinds';
+import { renderCustomCssTextareaKind } from './kinds/customCssTextareaKind';
 import { renderRangeKind } from './kinds/rangeKind';
 import { renderSelectKind } from './kinds/selectKind';
 import {
 	renderDefaultActiveFilterKind,
 	renderFilterNameListKind,
 	renderMediaAttachmentKind,
+	renderMediaUrlKind,
 } from './kinds/wiredKinds';
-import { renderHoverEffectKind } from './kinds/hoverEffectKind';
 import { renderColorKind } from './kinds/colorKind';
+import { renderParallaxOverlayColorKind } from './kinds/parallaxOverlayColorKind';
 import { renderTuple3Kind } from './kinds/tuple3Kind';
 import { renderDimensionsKind } from './kinds/dimensionsKind';
 import { renderFallbackKind } from './kinds/fallbackKind';
+import { renderPasswordWithStrengthKind } from './kinds/passwordWithStrengthKind';
+import { renderSegmentedEnumKind } from './kinds/segmentedEnumKind';
 
 /**
  * Maps `control.kind` to field UI (see `FieldControl.jsx` entry).
@@ -72,14 +76,20 @@ export function renderFieldControlKind(props) {
 			return renderRangeKind(ctx);
 		case 'select':
 			return renderSelectKind(ctx);
+		case 'segmentedEnum':
+			return renderSegmentedEnumKind(ctx);
 		case 'defaultActiveFilterSelect':
 			return renderDefaultActiveFilterKind(ctx);
-		case 'hoverEffect':
-			return renderHoverEffectKind(ctx);
 		case 'textarea':
 			return renderTextareaKind(ctx);
+		case 'customCssTextarea':
+			return renderCustomCssTextareaKind(ctx);
+		case 'passwordWithStrength':
+			return renderPasswordWithStrengthKind(ctx);
 		case 'color':
 			return renderColorKind(ctx);
+		case 'parallaxOverlayColor':
+			return renderParallaxOverlayColorKind(ctx);
 		case 'tuple3':
 			return renderTuple3Kind(ctx);
 		case 'dimensions':
@@ -88,6 +98,8 @@ export function renderFieldControlKind(props) {
 			return renderFilterNameListKind(ctx);
 		case 'mediaAttachment':
 			return renderMediaAttachmentKind(ctx);
+		case 'mediaUrl':
+			return renderMediaUrlKind(ctx);
 		case 'stringList':
 			return renderStringListKind(ctx);
 		case 'object':

@@ -2,8 +2,9 @@ import { useCallback, useRef, useState } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
 import {
 	cloneGroupedSettings,
-	normalizeGroupedDefaults,
+	serializeGroupedForServerRef,
 } from '../form/useGallerySettingsForm';
+import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
 import { useTakeoverSaveStatus } from '../context/TakeoverSaveStatusContext';
 import { buildPatchPayload } from '../logic/buildPatchPayload';
@@ -12,8 +13,11 @@ import { getGalleryBootstrapQueryKey } from '../query/useGalleryBootstrapQuery';
 import { clearAllGalleryImageFocus } from '../utils/clearAllGalleryImageFocus';
 import { itemHasImageFocusData } from '../utils/itemHasImageFocus';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
+import { stripRestPostMeta } from '../utils/applyRestPostStatus';
 import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
+import { applyGalleryTypeSideEffects } from '../logic/applyGalleryTypeSideEffects';
+import { markCustomGridRepackAfterGalleryTypeChange } from 'gallery-shared/utils/repackCustomGridPreviewItems';
 
 /**
  * Modal + PATCH flow when changing `general.type` while slide/image focus data exists.
@@ -28,6 +32,7 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 		baselineRef,
 		lastServerSerializedRef,
 		setClientError,
+		undoRedo,
 	} = useGallerySettingsFormBundle();
 	const { runPersistTask } = useTakeoverSaveStatus();
 	const queryClient = useQueryClient();
@@ -42,9 +47,13 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 		if (galleryTypeConfirmBusy) {
 			return;
 		}
+		const pending = pendingGalleryTypeRef.current;
+		if (pending?.fieldApi && pending.prevValue !== undefined) {
+			form.setFieldValue('general.type', pending.prevValue);
+		}
 		setGalleryTypeConfirmOpen(false);
 		pendingGalleryTypeRef.current = null;
-	}, [galleryTypeConfirmBusy]);
+	}, [galleryTypeConfirmBusy, form]);
 
 	const handleGalleryTypeConfirm = useCallback(async () => {
 		const pending = pendingGalleryTypeRef.current;
@@ -68,6 +77,12 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 					store: previewStore,
 				});
 				fieldApi.handleChange(nextValue);
+				applyGalleryTypeSideEffects(form, pending.prevValue, nextValue);
+				markCustomGridRepackAfterGalleryTypeChange(
+					pending.prevValue,
+					nextValue,
+					previewStore.getState()?.items?.items
+				);
 				const v = cloneGroupedSettings(form.state.values);
 				if (!v.general || typeof v.general !== 'object') {
 					v.general = {};
@@ -82,20 +97,24 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 					}
 					setClientError('');
 					const serverData = await patchMutation.mutateAsync(patch);
-					const normalized = cloneGroupedSettings(serverData);
+					const normalized = cloneGroupedSettings(
+						stripRestPostMeta(serverData)
+					);
 					normalizeGroupedDefaults(normalized);
 					baselineRef.current = normalized;
 					lastServerSerializedRef.current =
-						JSON.stringify(normalized);
+						serializeGroupedForServerRef(normalized);
 					const snapshot = cloneGroupedSettings(v);
 					const current = form.state.values;
 					const snapshotMatch =
 						JSON.stringify(snapshot) === JSON.stringify(current);
 					if (snapshotMatch) {
 						form.reset(normalized);
-					} else {
-						form.reset(cloneGroupedSettings(current));
+						undoRedo.adoptCheckpointFromForm();
 					}
+					// If user changed form while this async confirm+save flow was
+					// in-flight, keep live state untouched. Resetting with a captured
+					// `current` snapshot can race with undo/redo and restore stale type.
 				}
 			});
 			await queryClient.refetchQueries({
@@ -104,6 +123,10 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 			setGalleryTypeConfirmOpen(false);
 			pendingGalleryTypeRef.current = null;
 		} catch (e) {
+			const pendingErr = pendingGalleryTypeRef.current;
+			if (pendingErr?.fieldApi && pendingErr.prevValue !== undefined) {
+				form.setFieldValue('general.type', pendingErr.prevValue);
+			}
 			// eslint-disable-next-line no-console
 			console.error(e);
 		} finally {
@@ -117,6 +140,7 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 		baselineRef,
 		lastServerSerializedRef,
 		setClientError,
+		undoRedo,
 	]);
 
 	const makeOnChange = useCallback(
@@ -138,14 +162,21 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 						itemHasImageFocusData(row)
 					);
 				if (!hasFocus) {
-					fieldApi.handleChange(v);
+					form.setFieldValue('general.type', v);
+					applyGalleryTypeSideEffects(form, prev, v);
+					markCustomGridRepackAfterGalleryTypeChange(prev, v, items);
 					return;
 				}
-				pendingGalleryTypeRef.current = { fieldApi, nextValue: v };
+				pendingGalleryTypeRef.current = {
+					fieldApi,
+					nextValue: v,
+					prevValue: prev,
+				};
+				form.setFieldValue('general.type', v);
 				setGalleryTypeConfirmOpen(true);
 			};
 		},
-		[isGalleryTypeField]
+		[isGalleryTypeField, form]
 	);
 
 	return {

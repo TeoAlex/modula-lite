@@ -58,7 +58,8 @@ const paginationSlice = createSlice({
 					action.payload;
 				if (
 					requestArg?.type === 'pagination' &&
-					requestArg?.mode === 'infinite-scroll'
+					(requestArg?.mode === 'infinite-scroll' ||
+						requestArg?.mode === 'load-more')
 				) {
 					state.currentPage = requestArg.page ?? state.currentPage;
 					state.hasMore = resPagination?.hasMore !== false;

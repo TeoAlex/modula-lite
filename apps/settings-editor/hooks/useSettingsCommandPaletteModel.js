@@ -24,8 +24,7 @@ export function useSettingsCommandPaletteModel(isOpen, values) {
 	const groupLabelsKey = JSON.stringify(config.formUi?.groupLabels ?? {});
 
 	const fullIndex = useMemo(
-		() =>
-			buildSettingsCommandPaletteIndex(config.formUi?.groupLabels || {}),
+		() => buildSettingsCommandPaletteIndex(groupLabelsKey),
 		[groupLabelsKey]
 	);
 

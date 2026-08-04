@@ -1,7 +1,7 @@
 <?php
 /**
- * Preserves v2-only embedded rows (content blocks, shortcodes) when rebuilding the gallery
- * from modula-images. See docs/modula-images-v2-layer.md.
+ * Preserves v2-only embedded rows (content blocks, shortcodes) and video template rows when
+ * rebuilding the gallery from modula-images.
  *
  * @package Modula
  */
@@ -36,11 +36,16 @@ final class Item_Merge {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
+			// Video rows use string ids (`video_template_N`); absint() is 0 — must not skip them.
+			if ( Adapter::is_video_template_row( $row ) ) {
+				$result[] = Adapter::strip_embedded_only_keys( $row );
+				continue;
+			}
 			$aid = isset( $row['id'] ) ? absint( $row['id'] ) : 0;
 			if ( $aid <= 0 ) {
 				continue;
 			}
-			$occ         = isset( $counts[ $aid ] ) ? (int) $counts[ $aid ] : 0;
+			$occ            = isset( $counts[ $aid ] ) ? (int) $counts[ $aid ] : 0;
 			$counts[ $aid ] = $occ + 1;
 
 			$result[] = Adapter::strip_embedded_only_keys( $row );
@@ -85,7 +90,7 @@ final class Item_Merge {
 			$aid = isset( $row['afterAttachmentId'] ) ? absint( $row['afterAttachmentId'] ) : 0;
 			$ord = isset( $row['afterOrdinal'] ) ? absint( $row['afterOrdinal'] ) : 0;
 			if ( $aid === $after_id && $ord === $ordinal ) {
-				$result[]   = $row;
+				$result[]     = $row;
 				$placed[ $i ] = true;
 			}
 		}

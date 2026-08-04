@@ -4,12 +4,14 @@
  * @package
  */
 
-import GalleryPreviewItemAdminToolbar from './GalleryPreviewItemAdminToolbar';
+import GalleryPreviewAdminToolbarSlot from './GalleryPreviewAdminToolbarSlot';
 import { useSelector } from 'react-redux';
 import {
 	DEFAULT_CONTENT_BLOCK_BACKGROUND,
 	contrastingForegroundForBackground,
+	solidContrastingForegroundForBackground,
 } from '../utils/contentBlockContrast';
+import { buildContentBlockBackgroundStyle } from '../utils/contentBlockBackground';
 import {
 	blockFontFamilyCss,
 	blockPaddingToCss,
@@ -18,13 +20,21 @@ import {
 	isContentBlockGalleryItemRow,
 	isEmbeddedGalleryItemRow,
 } from '../utils/embeddedGalleryItemKinds';
+import { useEmbeddedContentMount } from '../hooks/useEmbeddedContentMount';
+import { isCaptionBelowImage } from '../utils/captionPlacement';
+import { uniformGridCellAspectRatioFromConfig } from '../utils/uniformGridTileAspect';
 
 /**
  * @param {Object} props
  * @param {Object} props.itemData - Bootstrap item (itemKind content_block|shortcode).
+ * @param {Object} [props.config] - Flat gallery config.
  * @param {Object} [props.style]  - Layout slot style.
  */
-export default function EmbeddedGalleryItem({ itemData, style = null }) {
+export default function EmbeddedGalleryItem({
+	itemData,
+	config,
+	style = null,
+}) {
 	const isSettingsEditorPreview = useSelector(
 		(s) =>
 			s.gallery.metadata?.displayContext === 'settings-editor-preview' ||
@@ -53,18 +63,89 @@ export default function EmbeddedGalleryItem({ itemData, style = null }) {
 	const bg =
 		itemData?.blockBackgroundColor || DEFAULT_CONTENT_BLOCK_BACKGROUND;
 	const fgExplicit = String(itemData?.blockTextColor || '').trim();
-	const fg = fgExplicit || contrastingForegroundForBackground(bg);
+	const hasBackgroundImage =
+		typeof itemData?.blockBackgroundImageUrl === 'string' &&
+		itemData.blockBackgroundImageUrl.trim() !== '';
+	const fg =
+		fgExplicit ||
+		(hasBackgroundImage
+			? solidContrastingForegroundForBackground(bg)
+			: contrastingForegroundForBackground(bg));
 	const padCss = blockPaddingToCss(itemData?.blockPaddingPreset);
 	const fontFamily = blockFontFamilyCss(itemData?.blockFontPreset);
 	const isContentBlock = kind === 'content_block';
+	const contentBlockBackgroundStyle = isContentBlock
+		? buildContentBlockBackgroundStyle({
+				color: bg,
+				imageUrl: itemData?.blockBackgroundImageUrl,
+				opacity: itemData?.blockBackgroundOverlayOpacity,
+				size: itemData?.blockBackgroundSize,
+				position: itemData?.blockBackgroundPosition,
+				repeat: itemData?.blockBackgroundRepeat,
+			})
+		: null;
+	const isCarouselSlide =
+		(config?.type === 'slider' || config?.type === 'story') &&
+		!useStoryEditorStackTileBox;
+	const sliderAdaptiveHeight =
+		config?.type === 'slider' && !!config?.sliderCarousel?.adaptiveHeight;
+	const blockBodyHtml = isSettingsEditorPreview
+		? itemData?.blockBodyHtml
+		: (itemData?.blockBodyHtmlRendered ?? itemData?.blockBodyHtml ?? '');
+	const shortcodeHtml = String(itemData?.shortcodeHtml || '');
+	const shortcodeMountRef = useEmbeddedContentMount(
+		kind === 'shortcode' ? shortcodeHtml : '',
+		itemData,
+		isSettingsEditorPreview
+	);
+	const blockBodyMountRef = useEmbeddedContentMount(
+		isContentBlock ? String(blockBodyHtml || '') : '',
+		itemData,
+		isSettingsEditorPreview
+	);
+	/* Masonry (`type: grid` + manual columns): no slot height from layout — `height: 100%` collapses. */
+	const isReactMasonryPack =
+		config?.type === 'grid' &&
+		config?.grid_type &&
+		config.grid_type !== 'automatic';
+	const captionBelowImage = isCaptionBelowImage(config);
+	const isEqualCellGrid =
+		config?.type === 'uniform-grid' || config?.type === 'fit-grid';
+
+	let rootFlexSizing = { width: '100%', height: '100%' };
+	if (useStoryEditorStackTileBox) {
+		rootFlexSizing = {};
+	} else if (isReactMasonryPack) {
+		rootFlexSizing = {
+			width: '100%',
+			height: 'auto',
+			minHeight: 'clamp(5.5rem, 16vw, 11rem)',
+		};
+	} else if (captionBelowImage && isEqualCellGrid) {
+		rootFlexSizing = {
+			width: '100%',
+			height: 'auto',
+			aspectRatio: uniformGridCellAspectRatioFromConfig(config),
+			minHeight: 'clamp(5.5rem, 16vw, 11rem)',
+		};
+	} else if (captionBelowImage) {
+		rootFlexSizing = {
+			width: '100%',
+			height: 'auto',
+			minHeight: 'clamp(5.5rem, 16vw, 11rem)',
+		};
+	} else if (isCarouselSlide && sliderAdaptiveHeight) {
+		rootFlexSizing = { width: '100%', height: 'auto' };
+	}
 
 	const inner =
 		kind === 'shortcode' ? (
 			<div
+				ref={shortcodeMountRef}
 				className="modula-embedded-shortcode"
 				// Server-rendered shortcode HTML (same trust as PHP output).
 				dangerouslySetInnerHTML={{
-					__html: String(itemData?.shortcodeHtml || ''),
+					__html: shortcodeHtml,
 				}}
 			/>
 		) : (
@@ -85,11 +166,13 @@ export default function EmbeddedGalleryItem({ itemData, style = null }) {
 						{itemData.description}
 					</div>
 				) : null}
-				{itemData?.blockBodyHtml ? (
+				{blockBodyHtml ? (
 					<div
+						ref={blockBodyMountRef}
 						className="modula-embedded-block__body"
+						// Server-rendered body (shortcodes expanded on public bootstrap).
 						dangerouslySetInnerHTML={{
-							__html: String(itemData.blockBodyHtml),
+							__html: String(blockBodyHtml),
 						}}
 					/>
 				) : null}
@@ -101,6 +184,7 @@ export default function EmbeddedGalleryItem({ itemData, style = null }) {
 			className={[
 				'modula-item',
 				'modula-item--embedded',
+				isCarouselSlide ? 'f-carousel__slide' : '',
 				kind
 					? `modula-item--embedded-${String(kind).replace(/_/g, '-')}`
 					: '',
@@ -113,11 +197,11 @@ export default function EmbeddedGalleryItem({ itemData, style = null }) {
 			data-height={itemData?.height ?? 2}
 			style={{
 				position: 'relative',
-				...(useStoryEditorStackTileBox
-					? {}
-					: { width: '100%', height: '100%' }),
+				...rootFlexSizing,
 				boxSizing: 'border-box',
-				backgroundColor: isContentBlock ? bg : undefined,
+				...(isContentBlock && contentBlockBackgroundStyle
+					? contentBlockBackgroundStyle
+					: {}),
 				/* Padding lives on .modula-item-content: a full-bleed absolute child would ignore outer padding. */
 				overflow: isContentBlock ? 'hidden' : 'auto',
 				...(style || {}),
@@ -126,26 +210,27 @@ export default function EmbeddedGalleryItem({ itemData, style = null }) {
 			{isSettingsEditorPreview ? (
 				<div className="modula-item-preview-admin-mount">
 					<div className="modula-item-preview-admin-mount__inner">
-						<GalleryPreviewItemAdminToolbar itemData={itemData} />
+						<GalleryPreviewAdminToolbarSlot itemData={itemData} />
 					</div>
 				</div>
 			) : null}
 			<div
 				className="modula-item-overlay"
-				style={{ position: 'absolute', inset: 0 }}
+				style={{ position: 'absolute', inset: 0, zIndex: 1 }}
 				aria-hidden="true"
 			/>
 			<div
 				className="modula-item-content modula-item-content--embedded"
 				style={{
-					position: 'absolute',
-					inset: 0,
+					position: sliderAdaptiveHeight ? 'relative' : 'absolute',
+					...(sliderAdaptiveHeight ? {} : { inset: 0 }),
+					zIndex: 2,
 					...(isContentBlock
 						? {
 								boxSizing: 'border-box',
 								padding: padCss,
 								overflow: 'auto',
-						  }
+							}
 						: {}),
 				}}
 			>

@@ -1,11 +1,16 @@
 @use "../../variables" as *;
 
 /* Content block editor — headline-first + optional collapsed extras */
-.modula-content-block-edit {
+.modula-content-block-edit-modal .modula-content-block-edit,
+.modula-content-block-edit__inner {
 	display: flex;
 	flex-direction: column;
 	gap: $mod-space-12;
 	min-width: min(100%, 32rem);
+}
+
+.modula-content-block-edit-modal .modula-content-block-edit {
+	padding: $mod-space-16 $mod-space-20;
 }
 
 .modula-content-block-edit__intro {
@@ -22,22 +27,133 @@
 	color: #646970;
 }
 
+.modula-content-block-edit__body-control {
+	margin-bottom: 0;
+}
+
 .modula-content-block-edit__layout {
 	display: flex;
 	flex-direction: column;
 	gap: $mod-space-8;
 }
 
+.modula-content-block-edit__layout-grid,
+.modula-content-block-edit__colors-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: $mod-space-8;
+}
+
 .modula-content-block-edit__colors {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-20;
+}
+
+.modula-content-block-edit__color-field {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: $mod-space-16;
+	padding-bottom: $mod-space-16;
+	border-bottom: 1px solid #dcdcde;
+
+	&--text {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}
+
+.modula-content-block-edit__color-field-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: $mod-space-16;
+}
+
+.modula-content-block-edit__color-label {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.35;
+	color: $mod-takeover-text-strong;
+}
+
+.modula-content-block-edit__hint--text-color {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #646970;
+}
+
+.modula-content-block-edit__text-color-control {
 	display: flex;
 	flex-direction: column;
 	gap: $mod-space-8;
 }
 
-.modula-content-block-edit__footer {
+.modula-content-block-edit__text-color-mode-row {
+	display: inline-flex;
+	align-items: center;
+	gap: $mod-space-6;
+}
+
+.modula-content-block-edit__hint--auto {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.4;
+	color: #646970;
+}
+
+.modula-content-block-edit__auto-scheme {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-6;
+}
+
+.modula-content-block-edit__auto-scheme-swatches {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: flex-end;
+	gap: $mod-space-6;
+}
+
+.modula-content-block-edit__auto-swatch {
+	width: 22px;
+	height: 22px;
+	border: 1px solid #d0d5dd;
+	border-radius: 999px;
+	padding: 0;
+	cursor: pointer;
+}
+
+.modula-content-block-edit__auto-swatch:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.modula-content-block-edit__background-image {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-12;
+	padding-top: $mod-space-4;
+}
+
+.modula-content-block-edit__background-image-controls {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-12;
+}
+
+.modula-content-block-edit__background-image-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: $mod-space-8;
-	margin-top: $mod-space-4;
+}
+
+@media (max-width: 782px) {
+
+	.modula-content-block-edit__layout-grid,
+	.modula-content-block-edit__colors-grid,
+	.modula-content-block-edit__background-image-grid {
+		grid-template-columns: 1fr;
+	}
 }

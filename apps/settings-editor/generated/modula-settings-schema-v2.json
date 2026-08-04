@@ -13,12 +13,14 @@
                     "uniform-grid",
                     "creative-gallery",
                     "custom-grid",
+                    "polaroid",
                     "slider",
                     "video",
                     "bnb",
                     "justified-grid",
                     "parallax-masonry",
-                    "story"
+                    "story",
+                    "fit-grid"
                 ],
                 "default": "grid"
             },
@@ -72,7 +74,7 @@
                     "12"
                 ],
                 "default": "3",
-                "description": "Column count for grid / uniform-grid. Legacy “automatic” is represented as gallery type justified-grid, not stored here."
+                "description": "Column count for grid, uniform-grid, fit-grid, and parallax-masonry. Legacy “automatic” is represented as gallery type justified-grid, not stored here."
             },
             "uniformGridTileAspect": {
                 "type": "string",
@@ -83,7 +85,7 @@
                     "custom"
                 ],
                 "default": "square",
-                "description": "Shape of each uniform-grid cell; images use object-fit cover inside the tile."
+                "description": "Shape of each equal-cell grid tile; images fill the tile (uniform grid crops; fit grid shows the full photo)."
             },
             "uniformGridTileAspectCustom": {
                 "type": "object",
@@ -105,8 +107,22 @@
                 },
                 "description": "Width:height for CSS aspect-ratio; each part is clamped 1–20 (e.g. 16 and 9 → 16:9)."
             },
+            "fitGridImageAlign": {
+                "type": "string",
+                "enum": [
+                    "center",
+                    "top",
+                    "bottom",
+                    "left",
+                    "right"
+                ],
+                "default": "center",
+                "description": "Where each photo sits inside its fit-grid tile."
+            },
             "gridRowHeight": {
                 "type": "integer",
+                "minimum": 150,
+                "maximum": 350,
                 "default": 250
             },
             "gridJustifyLastRow": {
@@ -142,13 +158,15 @@
             },
             "imgSize": {
                 "type": "integer",
+                "minimum": 50,
+                "maximum": 250,
                 "default": 200,
-                "description": "Creative / custom-grid block edge length in px (tile size), not the same as gridImageDimensions."
+                "description": "Legacy thumbnail tile edge (px) for custom-grid when gridImageSize is custom; not used by v2 React layout."
             },
             "imgCrop": {
                 "type": "boolean",
                 "default": true,
-                "description": "Hard-crop creative/custom-grid blocks to square tiles (see tile size)."
+                "description": "Legacy hard-crop flag for custom-grid thumbnails; not used by v2 React layout."
             },
             "gridImageCrop": {
                 "type": "boolean",
@@ -157,15 +175,42 @@
             },
             "gutter": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
                 "default": 10
             },
             "tabletGutter": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
                 "default": 10
             },
             "mobileGutter": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
                 "default": 10
+            },
+            "parallaxOverlayEnabled": {
+                "type": "boolean",
+                "default": true
+            },
+            "parallaxOverlayBackground": {
+                "type": "string",
+                "default": "linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.15) 72%, rgba(0,0,0,0) 100%)"
+            },
+            "parallaxCaption": {
+                "type": "string",
+                "default": ""
+            },
+            "parallaxMotionPreset": {
+                "type": "string",
+                "enum": [
+                    "calm",
+                    "balanced",
+                    "dynamic"
+                ],
+                "default": "balanced"
             }
         },
         "lightbox": {
@@ -191,8 +236,7 @@
                     "desktop",
                     "mobile"
                 ],
-                "default": "both",
-                "description": "When the lightbox opens (Pro: open_Lightbox_on)."
+                "default": "both"
             },
             "doubleClick": {
                 "type": "boolean",
@@ -227,7 +271,8 @@
             },
             "wheel": {
                 "type": "boolean",
-                "default": false
+                "default": true,
+                "description": "Scroll wheel moves to the previous or next image while the lightbox is open (legacy mousewheel navigation)."
             },
             "toolbar": {
                 "type": "boolean",
@@ -249,9 +294,14 @@
                 "type": "boolean",
                 "default": false
             },
-            "clickSlide": {
+            "share": {
                 "type": "boolean",
                 "default": false
+            },
+            "clickSlide": {
+                "type": "boolean",
+                "default": false,
+                "description": "Closes the lightbox when clicking the image or the dark area around it. When off, clicking the image zooms instead."
             },
             "infobar": {
                 "type": "boolean",
@@ -265,8 +315,7 @@
                     "zoom",
                     "zoom-in-out"
                 ],
-                "default": "false",
-                "description": "Open/close animation (Pro: lightbox_animationEffect; Fancybox show/hide class)."
+                "default": "false"
             },
             "transitionEffect": {
                 "type": "string",
@@ -276,8 +325,7 @@
                     "slide",
                     "classic"
                 ],
-                "default": "fade",
-                "description": "Slide transition (Pro: lightbox_transitionEffect)."
+                "default": "fade"
             },
             "showAll": {
                 "type": "boolean",
@@ -286,7 +334,7 @@
             "touch": {
                 "type": "boolean",
                 "default": true,
-                "description": "Swipe and pinch-zoom on the lightbox image (Fancybox Panzoom). Turn off if you need to scroll the page behind the overlay."
+                "description": "Swipe and pinch-zoom on the lightbox image (Fancybox Panzoom). Always enabled in v2; not exposed in the settings UI."
             },
             "showThumbnails": {
                 "type": "boolean",
@@ -331,10 +379,14 @@
             },
             "titleFontSize": {
                 "type": "integer",
+                "minimum": 8,
+                "maximum": 72,
                 "default": 16
             },
             "mobileTitleFontSize": {
                 "type": "integer",
+                "minimum": 8,
+                "maximum": 48,
                 "default": 12
             },
             "hideDescription": {
@@ -347,15 +399,19 @@
             },
             "captionFontSize": {
                 "type": "integer",
+                "minimum": 8,
+                "maximum": 72,
                 "default": 14
             },
             "mobileCaptionFontSize": {
                 "type": "integer",
+                "minimum": 8,
+                "maximum": 48,
                 "default": 10
             },
-            "showGalleryTitle": {
+            "hideGalleryTitle": {
                 "type": "boolean",
-                "default": false
+                "default": true
             },
             "galleryTitleType": {
                 "type": "string",
@@ -368,8 +424,7 @@
                     "h5",
                     "h6"
                 ],
-                "default": "p",
-                "description": "HTML tag for the gallery title (post title) when Show gallery title is enabled."
+                "default": "p"
             },
             "titleFontWeight": {
                 "type": "string",
@@ -379,8 +434,7 @@
                     "400",
                     "700"
                 ],
-                "default": "default",
-                "description": "Font weight for the image overlay title (when image titles are visible)."
+                "default": "default"
             },
             "captionFontWeight": {
                 "type": "string",
@@ -391,6 +445,45 @@
                     "700"
                 ],
                 "default": "normal"
+            },
+            "contentPlacement": {
+                "type": "string",
+                "enum": [
+                    "inside-image",
+                    "below-image"
+                ],
+                "default": "inside-image"
+            },
+            "compactCaptionPopover": {
+                "type": "boolean",
+                "default": true
+            },
+            "compactCaptionMinSize": {
+                "type": "integer",
+                "minimum": 80,
+                "maximum": 480,
+                "default": 240
+            },
+            "belowImageAlignment": {
+                "type": "string",
+                "enum": [
+                    "left",
+                    "center",
+                    "right"
+                ],
+                "default": "left"
+            },
+            "belowImageSpacing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 48,
+                "default": 8
+            },
+            "belowImagePadding": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 48,
+                "default": 0
             },
             "mobileCaptionCopy": {
                 "type": "boolean",
@@ -440,10 +533,14 @@
             },
             "socialIconSize": {
                 "type": "integer",
+                "minimum": 8,
+                "maximum": 64,
                 "default": 16
             },
             "socialIconPadding": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 40,
                 "default": 10
             },
             "socialDesktopCollapsed": {
@@ -464,21 +561,313 @@
             },
             "loadedRotate": {
                 "type": "integer",
+                "minimum": -100,
+                "maximum": 100,
                 "default": 0
             },
             "loadedHSlide": {
                 "type": "integer",
+                "minimum": -100,
+                "maximum": 100,
                 "default": 0
             },
             "loadedVSlide": {
                 "type": "integer",
+                "minimum": -100,
+                "maximum": 100,
                 "default": 0
             }
         },
         "hover": {
-            "effect": {
-                "type": "string",
-                "default": "pufrobo"
+            "builder": {
+                "type": "object",
+                "description": "Composable hover: card treatment and per-slot entrance animations. Use the Hover section preview and inspector.",
+                "properties": {
+                    "cardTreatment": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "zoom",
+                            "grayscale",
+                            "lift"
+                        ],
+                        "default": "zoom"
+                    },
+                    "graphicElement": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "frame",
+                            "diamond"
+                        ],
+                        "default": "none"
+                    },
+                    "graphicVisibility": {
+                        "type": "string",
+                        "enum": [
+                            "on-hover",
+                            "always"
+                        ],
+                        "default": "on-hover"
+                    },
+                    "titleEnter": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "fade",
+                            "slide-up",
+                            "slide-down",
+                            "slide-left",
+                            "slide-right",
+                            "blur-in",
+                            "scale"
+                        ],
+                        "default": "fade"
+                    },
+                    "captionEnter": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "fade",
+                            "slide-up",
+                            "slide-down",
+                            "slide-left",
+                            "slide-right",
+                            "blur-in",
+                            "scale"
+                        ],
+                        "default": "fade"
+                    },
+                    "socialEnter": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "fade",
+                            "slide-up",
+                            "slide-down",
+                            "slide-left",
+                            "slide-right",
+                            "blur-in",
+                            "scale"
+                        ],
+                        "default": "fade"
+                    },
+                    "titleVisibility": {
+                        "type": "string",
+                        "enum": [
+                            "on-hover",
+                            "always",
+                            "hide-on-hover",
+                            "hidden"
+                        ],
+                        "default": "on-hover"
+                    },
+                    "captionVisibility": {
+                        "type": "string",
+                        "enum": [
+                            "on-hover",
+                            "always",
+                            "hide-on-hover",
+                            "hidden"
+                        ],
+                        "default": "on-hover"
+                    },
+                    "socialVisibility": {
+                        "type": "string",
+                        "enum": [
+                            "on-hover",
+                            "always",
+                            "hide-on-hover",
+                            "hidden"
+                        ],
+                        "default": "on-hover"
+                    },
+                    "cardEnterDurationMs": {
+                        "type": "integer",
+                        "minimum": 120,
+                        "maximum": 1200,
+                        "default": 280,
+                        "editorLabel": "Image/tile animation duration (ms)"
+                    },
+                    "cardEnterDelayMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 600,
+                        "default": 0,
+                        "editorLabel": "Image/tile animation delay (ms)"
+                    },
+                    "titleEnterDurationMs": {
+                        "type": "integer",
+                        "minimum": 120,
+                        "maximum": 1200,
+                        "default": 280,
+                        "editorLabel": "Title entrance duration (ms)"
+                    },
+                    "captionEnterDurationMs": {
+                        "type": "integer",
+                        "minimum": 120,
+                        "maximum": 1200,
+                        "default": 280,
+                        "editorLabel": "Caption entrance duration (ms)"
+                    },
+                    "socialEnterDurationMs": {
+                        "type": "integer",
+                        "minimum": 120,
+                        "maximum": 1200,
+                        "default": 280,
+                        "editorLabel": "Social entrance duration (ms)"
+                    },
+                    "titleEnterDelayMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 600,
+                        "default": 0,
+                        "editorLabel": "Title entrance base delay (ms)"
+                    },
+                    "captionEnterDelayMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 600,
+                        "default": 0,
+                        "editorLabel": "Caption entrance base delay (ms)"
+                    },
+                    "socialEnterDelayMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 600,
+                        "default": 0,
+                        "editorLabel": "Social entrance base delay (ms)"
+                    },
+                    "titleEnterStaggerMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 300,
+                        "default": 45,
+                        "editorLabel": "Title entrance stagger (ms)"
+                    },
+                    "captionEnterStaggerMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 300,
+                        "default": 45,
+                        "editorLabel": "Caption entrance stagger (ms)"
+                    },
+                    "socialEnterStaggerMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 300,
+                        "default": 45,
+                        "editorLabel": "Social entrance stagger (ms)"
+                    },
+                    "slotPositions": {
+                        "type": "object",
+                        "description": "Per-slot anchor on the image (percent of media box, 0–100).",
+                        "properties": {
+                            "title": {
+                                "type": "object",
+                                "properties": {
+                                    "x": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100,
+                                        "default": 50
+                                    },
+                                    "y": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100,
+                                        "default": 18
+                                    }
+                                }
+                            },
+                            "caption": {
+                                "type": "object",
+                                "properties": {
+                                    "x": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100,
+                                        "default": 50
+                                    },
+                                    "y": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100,
+                                        "default": 50
+                                    }
+                                }
+                            },
+                            "social": {
+                                "type": "object",
+                                "properties": {
+                                    "x": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100,
+                                        "default": 50
+                                    },
+                                    "y": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100,
+                                        "default": 82
+                                    }
+                                }
+                            }
+                        },
+                        "default": {
+                            "title": {
+                                "x": 50,
+                                "y": 18
+                            },
+                            "caption": {
+                                "x": 50,
+                                "y": 50
+                            },
+                            "social": {
+                                "x": 50,
+                                "y": 82
+                            }
+                        }
+                    }
+                },
+                "default": {
+                    "cardTreatment": "zoom",
+                    "graphicElement": "none",
+                    "graphicVisibility": "on-hover",
+                    "dimOverlay": false,
+                    "titleEnter": "fade",
+                    "captionEnter": "fade",
+                    "socialEnter": "fade",
+                    "titleVisibility": "on-hover",
+                    "captionVisibility": "on-hover",
+                    "socialVisibility": "on-hover",
+                    "cardEnterDurationMs": 280,
+                    "cardEnterDelayMs": 0,
+                    "titleEnterDurationMs": 280,
+                    "captionEnterDurationMs": 280,
+                    "socialEnterDurationMs": 280,
+                    "titleEnterDelayMs": 0,
+                    "captionEnterDelayMs": 0,
+                    "socialEnterDelayMs": 0,
+                    "titleEnterStaggerMs": 45,
+                    "captionEnterStaggerMs": 45,
+                    "socialEnterStaggerMs": 45,
+                    "slotPositions": {
+                        "title": {
+                            "x": 50,
+                            "y": 18
+                        },
+                        "caption": {
+                            "x": 50,
+                            "y": 50
+                        },
+                        "social": {
+                            "x": 50,
+                            "y": 82
+                        }
+                    }
+                }
             },
             "cursor": {
                 "type": "string",
@@ -495,8 +884,12 @@
                 "default": "zoom-in"
             },
             "uploadCursor": {
-                "type": "string",
-                "default": "0"
+                "type": "integer",
+                "default": 0
+            },
+            "dimOverlay": {
+                "type": "boolean",
+                "default": false
             },
             "hoverColor": {
                 "type": "string",
@@ -504,6 +897,8 @@
             },
             "hoverOpacity": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
                 "default": 50
             }
         },
@@ -533,6 +928,10 @@
             "shadowColor": {
                 "type": "string",
                 "default": "#ffffff"
+            },
+            "customCss": {
+                "type": "string",
+                "default": ""
             }
         },
         "performance": {
@@ -547,8 +946,7 @@
                     "enabled",
                     "disabled"
                 ],
-                "default": "default",
-                "description": "Image compression (Modula Pro Speed Up); matches speedup admin values."
+                "default": "default"
             },
             "thumbnailOptimization": {
                 "type": "string",
@@ -597,6 +995,52 @@
                 "default": 1
             }
         },
+        "polaroid": {
+            "randomFactor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 50
+            },
+            "rotationMax": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 14,
+                "default": 7
+            },
+            "scatterMax": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 28,
+                "default": 12
+            },
+            "showPin": {
+                "type": "boolean",
+                "default": true
+            },
+            "framePadding": {
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 28,
+                "default": 12
+            },
+            "chinHeight": {
+                "type": "integer",
+                "minimum": 12,
+                "maximum": 80,
+                "default": 36
+            },
+            "uniformSize": {
+                "type": "boolean",
+                "default": true
+            },
+            "uniformColumns": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12,
+                "default": 3
+            }
+        },
         "slider": {
             "lightbox": {
                 "type": "string",
@@ -605,7 +1049,7 @@
             "imageSize": {
                 "type": "string",
                 "default": "large",
-                "description": "Pick a registered WordPress size, or Custom dimensions to set width and height below."
+                "description": "WordPress size used for the slide image file (quality). The slider still spans the gallery width — pick Large or Full for full-width carousels. Thumbnail is only suitable for small previews; Custom sets a display box below."
             },
             "imageDimensions": {
                 "type": "object",
@@ -656,10 +1100,14 @@
             },
             "syncingNavThumbnailsNumber": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
                 "default": 0
             },
             "syncingNavThumbnailsGutter": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 50,
                 "default": 10
             },
             "syncingNavThumbnailsBorderColor": {
@@ -670,13 +1118,13 @@
                 "type": "boolean",
                 "default": false
             },
-            "autoplaySpeed": {
-                "type": "integer",
-                "default": 3000
-            },
             "pauseOnHover": {
                 "type": "boolean",
                 "default": false
+            },
+            "autoplaySpeed": {
+                "type": "integer",
+                "default": 3000
             },
             "arrows": {
                 "type": "boolean",
@@ -712,14 +1160,20 @@
             },
             "slidesToShow": {
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 12,
                 "default": 1
             },
             "slidesToScroll": {
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 12,
                 "default": 1
             },
             "speed": {
                 "type": "integer",
+                "minimum": 150,
+                "maximum": 350,
                 "default": 300
             },
             "rtl": {
@@ -736,23 +1190,43 @@
             },
             "imageInfoPosition": {
                 "type": "string",
+                "enum": [
+                    "top_outside",
+                    "top_inside",
+                    "bot_outside",
+                    "bot_inside"
+                ],
                 "default": "bot_outside"
             },
             "tabletSlides": {
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 6,
                 "default": 1
             },
             "tabletScrolls": {
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 6,
                 "default": 1
             },
             "mobileSlides": {
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 6,
                 "default": 1
             },
             "mobileScrolls": {
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 6,
                 "default": 1
+            }
+        },
+        "story": {
+            "infinite": {
+                "type": "boolean",
+                "default": false
             }
         },
         "pagination": {
@@ -778,7 +1252,9 @@
             },
             "paginationNumber": {
                 "type": "integer",
-                "default": 2
+                "minimum": 5,
+                "maximum": 20,
+                "default": 5
             },
             "paginationColor": {
                 "type": "string",
@@ -823,35 +1299,6 @@
             "allFilterLabel": {
                 "type": "string",
                 "default": "All"
-            },
-            "filterStyle": {
-                "type": "string",
-                "default": "default",
-                "enum": [
-                    "default",
-                    "antonio",
-                    "ariel",
-                    "caliban",
-                    "ceres",
-                    "cordelia",
-                    "ferdinand",
-                    "francisco",
-                    "horatio",
-                    "invulner",
-                    "iris",
-                    "juno",
-                    "luce",
-                    "maria",
-                    "miranda",
-                    "prospero",
-                    "sebastian",
-                    "shylock",
-                    "stephano",
-                    "tantalid",
-                    "trinculo",
-                    "valentine",
-                    "viola"
-                ]
             },
             "filterLinkColor": {
                 "type": "string",
@@ -972,8 +1419,8 @@
                 "default": false
             },
             "customVideoIcon": {
-                "type": "boolean",
-                "default": false
+                "type": "integer",
+                "default": 0
             },
             "videoIconIcon": {
                 "type": "string",
@@ -997,6 +1444,8 @@
             },
             "previewVideoDuration": {
                 "type": "integer",
+                "minimum": 1,
+                "maximum": 30,
                 "default": 3
             },
             "autoplayThumbnail": {
@@ -1025,8 +1474,7 @@
             },
             "downloadImageSizes": {
                 "type": "string",
-                "default": "thumbnail",
-                "description": "Registered WordPress image size used for the downloaded file (grid sizes only; no Custom dimensions)."
+                "default": "thumbnail"
             },
             "downloadGalleryButton": {
                 "type": "boolean",
@@ -1191,7 +1639,7 @@
             },
             "watermarkImageDimensionWidth": {
                 "type": "integer",
-                "default": 0,
+                "default": 100,
                 "description": "Max width in pixels (0 = automatic)."
             },
             "watermarkImageDimensionHeight": {
@@ -1293,11 +1741,19 @@
             },
             "minSelection": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
                 "default": 0
             },
             "maxSelection": {
                 "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
                 "default": 0
+            },
+            "notificationEmail": {
+                "type": "string",
+                "default": ""
             },
             "loginRejectionNotice": {
                 "type": "string",
@@ -1324,12 +1780,6 @@
             "syncWithInstagram": {
                 "type": "boolean",
                 "default": false
-            }
-        },
-        "customizations": {
-            "style": {
-                "type": "string",
-                "default": ""
             }
         }
     },
@@ -1422,6 +1872,17 @@
             "minimum": 0,
             "maximum": 1,
             "editorLabel": "Focal crop height"
+        },
+        "tile_image_fit": {
+            "type": "string",
+            "enum": [
+                "",
+                "cover",
+                "contain"
+            ],
+            "default": "",
+            "editorLabel": "Tile image fit",
+            "description": "Custom grid only: contain shows the full photo inside the tile (letterbox); cover fills the tile and may crop."
         },
         "link": {
             "type": "string",
@@ -1518,7 +1979,10 @@
             "default": "",
             "editorLabel": "Video thumbnail URL",
             "editorControl": {
-                "kind": "text"
+                "kind": "mediaUrl",
+                "libraryType": "image",
+                "mediaFrameTitle": "Select a thumbnail image",
+                "selectButtonLabel": "Media Library"
             }
         },
         "video_template": {
@@ -1650,6 +2114,11 @@
             "group": "layout",
             "key": "uniformGridTileAspectCustom",
             "type": "object"
+        },
+        "fit_grid_image_align": {
+            "group": "layout",
+            "key": "fitGridImageAlign",
+            "type": "string"
         },
         "grid_row_height": {
             "group": "layout",

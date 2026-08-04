@@ -1,11 +1,5 @@
-// Metabox (WP post edit) — order matters for predictable cascade.
-@use 'command-palette';
+// Metabox shell only (shared form styles live in core.scss).
 @use 'metabox/layout';
 @use 'metabox/tabs';
-@use 'metabox/sections';
-@use 'metabox/field-rows';
-@use 'metabox/upsell';
-@use 'metabox/composite-fields';
-@use 'metabox/field-controls';
 @use 'metabox/filter-names';
 @use 'metabox/footer';

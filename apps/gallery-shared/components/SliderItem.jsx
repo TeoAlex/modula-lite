@@ -1,5 +1,5 @@
 /**
- * Slider slide tile: same media shell as GalleryItem plus empty lightbox anchor when enabled.
+ * Slider slide tile: same media shell as GalleryItem (no lightbox link — slider is the viewer).
  *
  * @package
  */
@@ -7,16 +7,14 @@
 import { useSelector } from 'react-redux';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
-import GalleryPreviewItemAdminToolbar from './GalleryPreviewItemAdminToolbar';
+import {
+	normalizeSliderCaptionPosition,
+	sliderCaptionElementId,
+} from '../utils/sliderCaptionPosition';
+import GalleryPreviewAdminToolbarSlot from './GalleryPreviewAdminToolbarSlot';
 import GalleryItemMarkup from './GalleryItemMarkup';
 import EmbeddedGalleryItem from './EmbeddedGalleryItem';
-
-const SLIDER_IMAGE_INFO_POSITIONS = [
-	'top_outside',
-	'top_inside',
-	'bot_outside',
-	'bot_inside',
-];
+import SliderSlideCaption from './SliderSlideCaption';
 
 /**
  * @param {Object} props
@@ -31,64 +29,62 @@ export default function SliderItem({ itemData, config }) {
 	);
 
 	if (isEmbeddedGalleryItemRow(itemData)) {
-		return (
-			<EmbeddedGalleryItem itemData={itemData} config={config} />
-		);
+		return <EmbeddedGalleryItem itemData={itemData} config={config} />;
 	}
 
 	const vm = getGalleryItemViewModel(itemData, config, {
-		includeItemLink: true,
+		stripHoverBuilderClasses: isSettingsEditorPreview,
 	});
 
 	if (!vm) {
 		return null;
 	}
 
-	let pos =
-		typeof config.sliderImageInfoPosition === 'string'
-			? config.sliderImageInfoPosition.trim()
-			: 'bot_outside';
-	if (!SLIDER_IMAGE_INFO_POSITIONS.includes(pos)) {
-		pos = 'bot_outside';
-	}
-
 	const showInfo = !!config.sliderImageInfo;
+	const position = normalizeSliderCaptionPosition(
+		config.sliderImageInfoPosition
+	);
 	const item = vm.item;
+	const imgAttrSource =
+		itemData?.imgAttributes || itemData?.img_attributes || {};
+	const slideTitle =
+		String(item.title || imgAttrSource.title || '').trim() ||
+		String(item.alt || imgAttrSource.alt || '').trim();
 
-	let captionNode = null;
-	if (showInfo) {
-		const hasTitle =
-			!item.hideTitle && String(item.title || '').trim() !== '';
-		const hasDesc =
-			!item.hideDescription &&
-			String(item.description || '').trim() !== '';
-		if (hasTitle || hasDesc) {
-			captionNode = (
-				<div className={`slider-image-info ${pos}`}>
-					{hasTitle && <p className="jtg-title">{item.title}</p>}
-					{hasDesc && (
-						<p className="description">{item.description}</p>
-					)}
-				</div>
-			);
-		}
-	}
+	const captionNode = showInfo ? (
+		<SliderSlideCaption
+			position={position}
+			title={slideTitle}
+			description={item.description}
+			hideTitle={item.hideTitle}
+			hideDescription={item.hideDescription}
+			imageId={item.id}
+		/>
+	) : null;
 
-	const isTop = pos === 'top_outside' || pos === 'top_inside';
-	const beforeImage = showInfo && isTop ? captionNode : null;
-	const afterImage = showInfo && !isTop ? captionNode : null;
+	const captionDescribedById = captionNode
+		? sliderCaptionElementId(item.id)
+		: '';
+
+	const previewAdminToolbar = isSettingsEditorPreview ? (
+		<GalleryPreviewAdminToolbarSlot itemData={itemData} />
+	) : null;
 
 	return (
 		<GalleryItemMarkup
 			vm={vm}
 			imageWrapperClass="modula-slider-image-wrapper"
-			beforeImage={beforeImage}
-			afterImage={afterImage}
-			previewAdminToolbar={
-				isSettingsEditorPreview ? (
-					<GalleryPreviewItemAdminToolbar itemData={itemData} />
-				) : null
-			}
+			sliderCaptionPosition={captionNode ? position : null}
+			sliderCaptionNode={captionNode}
+			sliderCaptionDescribedById={captionDescribedById || undefined}
+			/*
+			 * Slider opts out of hover-v2 classes (GALLERY_TYPES_WITHOUT_HOVER_EFFECTS),
+			 * so overlay .figc title/caption would stay opacity:1 forever. Only
+			 * SliderSlideCaption (slider.imageInfo) may show copy on slides.
+			 */
+			suppressOverlayText
+			previewAdminToolbar={previewAdminToolbar}
+			eagerImageMount
 		/>
 	);
 }

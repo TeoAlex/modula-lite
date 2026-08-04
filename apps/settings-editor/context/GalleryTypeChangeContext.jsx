@@ -4,7 +4,7 @@
  */
 import { createContext, useContext } from '@wordpress/element';
 import { useGalleryTypeChangeConfirm } from '../hooks/useGalleryTypeChangeConfirm';
-import GalleryTypeChangeConfirmModal from '../components/GalleryTypeChangeConfirmModal';
+import GalleryTypeChangeConfirmModal from '../components/modals/GalleryTypeChangeConfirmModal';
 
 /** @type {import('react').Context<ReturnType<typeof useGalleryTypeChangeConfirm>|null>} */
 const GalleryTypeChangeContext = createContext(null);

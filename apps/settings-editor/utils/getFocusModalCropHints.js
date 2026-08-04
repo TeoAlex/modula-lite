@@ -4,6 +4,9 @@ import { resolveUniformGridTileAspect } from 'gallery-shared/utils/uniformGridTi
  * Derive react-easy-crop `aspect` hints from gallery settings (v2 grouped form values).
  * Only layouts with a single, well-defined cell aspect should suggest a lock.
  *
+ * Custom grid (`custom-grid`) uses a per-image span (`width`×`height` in cells); see
+ * `getCustomGridItemFocusAspect` + `FocusPointModal` (not grouped settings).
+ *
  * @param {Object|null|undefined} groupedSettings - `general`, `layout`, etc.
  * @return {{
  *   suggestedAspect: number|null,

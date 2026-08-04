@@ -220,8 +220,8 @@ class Modula_Helper {
 	}
 
 	/**
-	 * Data for the React settings editor (wp_localize_script → modulaSettingsEditor.hoverEffects).
-	 * Per slug: translated label + flags from hover_effects_elements(). Does not change saved settings shape.
+	 * Legacy preset catalog (labels + title/caption/social flags). Unused by the v2 settings editor
+	 * composable hover builder; kept for classic admin / extensions that still read hover slugs.
 	 *
 	 * @return array<string, array{label: string, supportsTitle: bool, supportsCaption: bool, supportsSocial: bool, extraScript: bool}>
 	 */
@@ -643,7 +643,7 @@ class Modula_Helper {
 			'twitter'   =>
 				'<a class="modula-fancybox-share__button modula-fancybox-share__button--tw" href="https://twitter.com/intent/tweet?url={modulaShareUrl}&text={descr}">
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512px" height="512px" clip-rule="evenodd" baseProfile="basic"><polygon fill="#fff" points="437.333,64 105.245,448 66.867,448 393.955,64"/><polygon fill="#1da1f2" fill-rule="evenodd" points="332.571,448 83.804,74.667 178.804,74.667 427.571,448" clip-rule="evenodd"/><path fill="#fff" d="M168.104,96l219.628,320h-43.733L121.371,96H168.104 M184.723,64H61.538l263.542,384h121.185L184.723,64L184.723,64z"/></svg>
-				<span>Twitter</span></a>',
+				<span>X</span></a>',
 
 			'pinterest' =>
 				'<a class="modula-fancybox-share__button modula-fancybox-share__button--pt" href="https://www.pinterest.com/pin/create/button/?url={modulaShareUrl}&description={descr}&media={media}">
@@ -667,6 +667,31 @@ class Modula_Helper {
 		);
 
 		return apply_filters( 'modula_share_buttons_template', $share_buttons );
+	}
+
+	/**
+	 * Inline share-button templates for legacy modula-fancybox.js (idempotent per script handle).
+	 *
+	 * v2 React galleries should read `shareButtons` from the bootstrap JSON instead.
+	 *
+	 * @param string $script_handle Registered/enqueued script handle (e.g. modulaFancybox, modula-gallery).
+	 */
+	public static function add_lightbox_share_buttons_inline_script( $script_handle ) {
+		$script_handle = (string) $script_handle;
+		if ( '' === $script_handle ) {
+			return;
+		}
+
+		static $done = array();
+		if ( ! empty( $done[ $script_handle ] ) ) {
+			return;
+		}
+
+		$json   = wp_json_encode( self::render_lightbox_share_template() );
+		$inline = "window.ModulaShareButtons=window.ModulaShareButtons||'" . addslashes( (string) $json ) . "';";
+
+		wp_add_inline_script( $script_handle, $inline, 'before' );
+		$done[ $script_handle ] = true;
 	}
 
 	public static function snake_to_camel( $key ) {

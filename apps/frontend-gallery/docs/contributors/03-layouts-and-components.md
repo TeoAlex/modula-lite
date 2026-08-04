@@ -1,0 +1,86 @@
+# Layouts and components
+
+`Gallery.jsx` routes to layout components by `config.type`. All layouts live in `gallery-shared/`.
+
+## Gallery shell (`components/Gallery.jsx`)
+
+Responsibilities:
+
+- Select layout via `getLayoutLoader(layoutType)` (lazy `import()`)
+- `grid` + `grid_type === 'automatic'` → **`justified-grid`** layout alias
+- `GalleryDynamicStyle` — captions, social, filters, pagination, loading FX, custom CSS
+- `GalleryTitle` — gallery heading when enabled
+- `FilterBar` / `PaginationControls` when enabled (hidden in settings-editor preview)
+- Hooks: `useModulaGalleryLightbox`, `useGalleryInView`, `useGalleryImageLoaded`, `useGalleryProRuntime`, `useGalleryRootClasses`
+
+Preview may pass **eager** layout components via `GalleryPreviewEagerLayoutsContext` (no Suspense).
+
+## Layout registry (`layouts/index.js`)
+
+| `config.type`      | Component               |
+| ------------------ | ----------------------- |
+| `creative-gallery` | `CreativeGalleryLayout` |
+| `justified-grid`   | `JustifiedGridLayout`   |
+| `custom-grid`      | `CustomGridLayout`      |
+| `grid`             | `MasonryLayout`         |
+| `slider`           | `SliderLayout`          |
+| `story`            | `StoryLayout`           |
+| `uniform-grid`     | `UniformGridLayout`     |
+| `video`            | `VideoLayout`           |
+| `bnb`              | `BnbLayout`             |
+| `parallax-masonry` | `ParallaxMasonryLayout` |
+| `polaroid`         | `PolaroidGalleryLayout` |
+| unknown            | `BaseLayout` (fallback) |
+
+Layout math helpers: `packeryLayout.js`, `justifiedLayout.js`, `customGridLayout.js`, `polaroidTransform.js`, parallax subfolder.
+
+## Item rendering
+
+| File                               | Role                                      |
+| ---------------------------------- | ----------------------------------------- |
+| `GalleryItem.jsx`                  | Row wrapper, hover, link/lightbox trigger |
+| `GalleryItemMarkup.jsx`            | Image, captions, social icons             |
+| `EmbeddedGalleryItem.jsx`          | Content blocks / embedded HTML            |
+| `SliderItem.jsx` / `StoryItem.jsx` | Carousel-specific markup                  |
+| `tileFrameStyle.js`                | Border/radius/shadow from settings        |
+
+Hover effect classes come from PHP item processor + hover builder schema ([hover skill](../../../settings-editor/components/hover-effect-builder/SKILL.md)).
+
+## Video gallery
+
+`layouts/VideoLayout.jsx` + `video/`:
+
+- `VideoGalleryMainPlayer.jsx` — active player
+- `VideoGalleryPlaylistItem.jsx` — sidebar list
+- `loadYouTubeIframeApi.js` / `loadVimeoPlayerApi.js`
+- `videoGalleryModel.js` — source normalization
+
+## Dynamic styles
+
+`GalleryDynamicStyle.jsx` injects `<style>` from `config` + `settings` (caption fonts/colors, filter chips, pagination chrome, loading animation). Keep CSS variables aligned with PHP inline CSS for non-React legacy galleries where applicable.
+
+## Loading effects
+
+`useGalleryInView` + `useGalleryImageLoaded` toggle classes for scale/rotate/slide entrances when `config.inView` / loading effect settings enabled.
+
+## How to extend
+
+### New layout type
+
+1. Create `gallery-shared/layouts/YourLayout.jsx`.
+2. Register in `layouts/index.js`.
+3. Add `settingsToConfig` mapping for `general.type` enum (PHP schema).
+4. Add SCSS under `apps/frontend-gallery/` or shared partial if needed.
+5. Register eager loader in settings-editor `previewEagerGalleryLayouts.js`.
+6. Add row to manual QA matrix in README.
+
+### Layout-specific setting
+
+1. Map in `settingsToConfig.js`.
+2. `useSelector(state => state.gallery.config)` in layout.
+3. Update parity matrix.
+
+## Related
+
+- [04-lightbox-filters-pagination.md](./04-lightbox-filters-pagination.md)
+- [02-config-and-redux-pipeline.md](./02-config-and-redux-pipeline.md)

@@ -1,4 +1,5 @@
 @use '../variables' as *;
+@use '../shared/range-control-layout' as range-layout;
 
 .modula-settings-editor__field-control-col--span-all {
 	grid-column: 1 / -1;
@@ -31,8 +32,11 @@
 }
 
 .modula-settings-editor__inline-field-control {
+	width: 100%;
 	min-width: 0;
 }
+
+@include range-layout.modula-settings-range-control-inline-layout;
 
 .modula-settings-editor__tuple3-flex {
 	flex-wrap: nowrap !important;
@@ -96,6 +100,51 @@
 	margin: 0;
 	font-size: 13px;
 	color: #d63638;
+}
+
+.modula-settings-editor__media-url {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-10;
+	width: 100%;
+}
+
+.modula-settings-editor__media-url-row {
+	display: flex;
+	align-items: flex-start;
+	gap: $mod-space-8;
+	width: 100%;
+}
+
+.modula-settings-editor__media-url-input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.modula-settings-editor__media-url-btn {
+	flex: 0 0 auto;
+	margin-top: 0;
+	white-space: nowrap;
+}
+
+.modula-settings-editor__media-url-preview {
+	max-width: 160px;
+	border: 1px solid #ddd;
+	border-radius: $mod-space-2;
+	padding: $mod-space-4;
+	background: #fff;
+
+	img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+}
+
+.modula-settings-editor__media-url-fallback {
+	margin: $mod-space-8 0 0;
+	font-size: 12px;
+	color: #646970;
 }
 
 .modula-settings-editor__toggle-end {
@@ -233,6 +282,11 @@ button.modula-settings-editor__field-path-tip {
 	opacity: 0.55;
 }
 
+.modula-settings-editor__color-picker {
+	position: relative;
+	z-index: 1;
+}
+
 .modula-settings-editor__color-compact-wrap {
 	width: 100%;
 	max-width: 100%;
@@ -252,6 +306,26 @@ button.modula-settings-editor__field-path-tip {
 	box-sizing: border-box;
 }
 
+.modula-settings-editor__color-swatch-btn--circle.modula-settings-editor__color-swatch-btn--circle {
+	min-width: 0;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none !important;
+	border-radius: 50% !important;
+	background: transparent !important;
+	box-shadow: none !important;
+
+	&:hover:not(:disabled) {
+		background: transparent !important;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 12%) !important;
+	}
+
+	&:focus-visible {
+		box-shadow: 0 0 0 2px var(--modula-takeover-accent, #2271b1) !important;
+	}
+}
+
 .modula-settings-editor__color-swatch {
 	display: block;
 	width: 100%;
@@ -262,9 +336,68 @@ button.modula-settings-editor__field-path-tip {
 	box-sizing: border-box;
 }
 
+.modula-settings-editor__color-swatch-btn--circle .modula-settings-editor__color-swatch {
+	width: 24px;
+	height: 24px;
+	min-height: 0;
+	border-radius: 50%;
+	border: none;
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%);
+}
+
+.modula-settings-editor__color-compact-wrap--swatch {
+	width: auto;
+	max-width: none;
+}
+
+.modula-settings-editor__color-dropdown-hex {
+	margin-top: $mod-space-8;
+	min-width: 10rem;
+}
+
+// Global Colors–style rows: label left, circular swatch right.
+.modula-settings-editor__field-row:has(.modula-settings-editor__color-picker--swatch):not(.modula-settings-editor__field-row--toggle):not(.modula-settings-editor__field-row--toggle-nested) {
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: $mod-space-8 $mod-space-12;
+
+	.modula-settings-editor__field-label-col,
+	.modula-settings-editor__field-control-col {
+		grid-row: 1;
+	}
+
+	.modula-settings-editor__field-label-col {
+		grid-column: 1;
+		align-self: center;
+	}
+
+	.modula-settings-editor__field-control-col {
+		grid-column: 2;
+		justify-self: end;
+		width: auto;
+	}
+}
+
+.modula-settings-editor__inline-field:has(.modula-settings-editor__color-picker--swatch) {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: $mod-space-8;
+
+	.modula-settings-editor__inline-field-control {
+		width: auto;
+		flex-shrink: 0;
+	}
+}
+
 .modula-settings-editor__color-dropdown-inner {
 	padding: $mod-space-8;
 	min-width: 0;
+}
+
+.modula-settings-editor__color-dropdown.components-dropdown__content {
+	// Portaled to body; must sit above gallery modals (z-index: 1000000).
+	z-index: 1000001;
 }
 
 .modula-settings-editor__color-dropdown .components-popover__content {
@@ -281,6 +414,128 @@ button.modula-settings-editor__field-path-tip {
 .modula-settings-editor__action-button-hint {
 	margin: 0;
 	max-width: 42em;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #646970;
+}
+
+.modula-settings-editor__action-button-hint--error {
+	color: #b32d2e;
+}
+
+.modula-custom-css-field__toolbar {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: $mod-space-6;
+}
+
+.modula-custom-css-ai__loading {
+	display: flex;
+	align-items: center;
+	gap: $mod-space-8;
+	margin: $mod-space-8 0;
+}
+
+.modula-custom-css-ai__summary {
+	margin: 0 0 $mod-space-8;
+	color: #1d2327;
+}
+
+.modula-custom-css-ai__preview {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-8;
+	margin-top: $mod-space-8;
+}
+
+.modula-custom-css-ai__code textarea {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.modula-settings-editor__password-with-strength {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-6;
+	width: 100%;
+	min-width: 0;
+}
+
+.modula-settings-editor__password-with-strength-input {
+	display: flex;
+	align-items: flex-start;
+	gap: $mod-space-6;
+	width: 100%;
+	min-width: 0;
+
+	.components-base-control {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin-bottom: 0;
+	}
+}
+
+.modula-settings-editor__password-visibility-toggle.components-button {
+	flex: 0 0 auto;
+	min-height: 40px;
+	padding-left: $mod-space-8;
+	padding-right: $mod-space-8;
+}
+
+.modula-settings-editor__password-strength {
+	display: block;
+	padding: $mod-space-6 $mod-space-8;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: center;
+	color: #1d2327;
+	background: #f0f0f1;
+
+	&--short {
+		background: #f1adad;
+	}
+
+	&--bad {
+		background: #fbc5a9;
+	}
+
+	&--good {
+		background: #ffe399;
+	}
+
+	&--strong {
+		background: #c1e1b9;
+	}
+
+	&--unknown {
+		background: #f0f0f1;
+		color: #646970;
+	}
+}
+
+.modula-settings-editor__segmented-enum {
+	display: flex;
+	flex-direction: column;
+	gap: $mod-space-8;
+	width: 100%;
+}
+
+.modula-settings-editor__segmented-enum-track {
+	display: flex;
+	width: 100%;
+}
+
+.modula-settings-editor__segmented-enum-track .modula-gallery-takeover__preview-segment-btn {
+	flex: 1 1 0;
+	min-width: 0;
+	text-align: center;
+}
+
+.modula-settings-editor__segmented-enum-hint {
+	margin: 0;
 	font-size: 12px;
 	line-height: 1.45;
 	color: #646970;

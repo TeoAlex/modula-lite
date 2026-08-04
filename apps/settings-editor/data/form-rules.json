@@ -11,8 +11,24 @@
 		{
 			"pathPattern": "^general\\.height$",
 			"when": {
-				"path": "general.type",
-				"eq": "creative-gallery"
+				"any": [
+					{
+						"path": "general.type",
+						"eq": "creative-gallery"
+					},
+					{
+						"all": [
+							{
+								"path": "general.type",
+								"eq": "polaroid"
+							},
+							{
+								"path": "polaroid.uniformSize",
+								"eq": false
+							}
+						]
+					}
+				]
 			}
 		},
 		{
@@ -23,20 +39,54 @@
 			}
 		},
 		{
+			"pathPattern": "^general\\.shuffle$",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
 			"pathPattern": "^slider\\.(tabletSlides|tabletScrolls|mobileSlides|mobileScrolls)$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "slider" },
-					{ "path": "responsive.enableResponsive", "truthy": true }
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "responsive.enableResponsive",
+						"truthy": true
+					}
 				]
 			}
 		},
 		{
-			"pathPattern": "^slider\\.autoplaySpeed$",
+			"pathPattern": "^slider\\.(autoplaySpeed|pauseOnHover)$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "slider" },
-					{ "path": "slider.autoplay", "truthy": true }
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "slider.autoplay",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^slider\\.arrowsInside$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "slider.arrows",
+						"truthy": true
+					}
 				]
 			}
 		},
@@ -44,8 +94,14 @@
 			"pathPattern": "^slider\\.centerPadding$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "slider" },
-					{ "path": "slider.centerMode", "truthy": true }
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "slider.centerMode",
+						"truthy": true
+					}
 				]
 			}
 		},
@@ -53,8 +109,14 @@
 			"pathPattern": "^slider\\.imageDimensions$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "slider" },
-					{ "path": "slider.imageSize", "eq": "custom" }
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "slider.imageSize",
+						"eq": "custom"
+					}
 				]
 			}
 		},
@@ -62,8 +124,14 @@
 			"pathPattern": "^slider\\.imageCrop$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "slider" },
-					{ "path": "slider.imageSize", "eq": "custom" }
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "slider.imageSize",
+						"eq": "custom"
+					}
 				]
 			}
 		},
@@ -71,9 +139,18 @@
 			"pathPattern": "^slider\\.(syncingNavImageDimensions|syncingNavImageCrop)$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "slider" },
-					{ "path": "slider.syncing", "truthy": true },
-					{ "path": "slider.syncingNavSize", "eq": "custom" }
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "slider.syncing",
+						"truthy": true
+					},
+					{
+						"path": "slider.syncingNavSize",
+						"eq": "custom"
+					}
 				]
 			}
 		},
@@ -81,8 +158,14 @@
 			"pathPattern": "^slider\\.(syncingNavSize|syncingNavThumbnailsNumber|syncingNavThumbnailsGutter|syncingNavThumbnailsBorderColor)$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "slider" },
-					{ "path": "slider.syncing", "truthy": true }
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "slider.syncing",
+						"truthy": true
+					}
 				]
 			}
 		},
@@ -90,25 +173,191 @@
 			"pathPattern": "^slider\\.imageInfoPosition$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "slider" },
-					{ "path": "slider.imageInfo", "truthy": true }
+					{
+						"path": "general.type",
+						"eq": "slider"
+					},
+					{
+						"path": "slider.imageInfo",
+						"truthy": true
+					}
 				]
 			}
 		},
 		{
 			"pathPattern": "^slider\\.",
-			"when": { "path": "general.type", "eq": "slider" }
+			"when": {
+				"path": "general.type",
+				"eq": "slider"
+			}
+		},
+		{
+			"pathPattern": "^story\\.",
+			"when": {
+				"path": "general.type",
+				"eq": "story"
+			}
+		},
+		{
+			"pathPattern": "^video\\.playlistPosition$",
+			"when": {
+				"path": "general.type",
+				"eq": "video"
+			}
+		},
+		{
+			"pathPattern": "^video\\.(autoplayVideos|loopVideos)$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^video\\.previewVideoDuration$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "video.previewVideo",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^video\\.previewVideo$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^video\\.customVideoIcon$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "video.showVideoIcon",
+						"truthy": true
+					},
+					{
+						"path": "video.useCustomIcon",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^video\\.(videoIconIcon|videoIconColor)$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "video.showVideoIcon",
+						"truthy": true
+					},
+					{
+						"path": "video.useCustomIcon",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^video\\.(useCustomIcon|playIconSize)$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "video.showVideoIcon",
+						"truthy": true
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^video\\.",
-			"when": { "path": "general.type", "eq": "video" }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^responsive\\.(mobileColumns|tabletColumns)$",
 			"when": {
 				"all": [
-					{ "path": "responsive.enableResponsive", "truthy": true },
-					{ "path": "general.type", "neq": "slider" }
+					{
+						"path": "responsive.enableResponsive",
+						"truthy": true
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					}
 				]
 			}
 		},
@@ -116,25 +365,84 @@
 			"pathPattern": "^layout\\.gridType$",
 			"when": {
 				"path": "general.type",
-				"in": ["grid", "uniform-grid"]
+				"in": [
+					"grid",
+					"uniform-grid",
+					"fit-grid",
+					"parallax-masonry"
+				]
 			}
 		},
 		{
 			"pathPattern": "^layout\\.uniformGridTileAspect$",
-			"when": { "path": "general.type", "eq": "uniform-grid" }
+			"when": {
+				"path": "general.type",
+				"in": [
+					"uniform-grid",
+					"fit-grid"
+				]
+			}
 		},
 		{
 			"pathPattern": "^layout\\.uniformGridTileAspectCustom$",
 			"when": {
 				"all": [
-					{ "path": "general.type", "eq": "uniform-grid" },
-					{ "path": "layout.uniformGridTileAspect", "eq": "custom" }
+					{
+						"path": "general.type",
+						"in": [
+							"uniform-grid",
+							"fit-grid"
+						]
+					},
+					{
+						"path": "layout.uniformGridTileAspect",
+						"eq": "custom"
+					}
 				]
 			}
 		},
 		{
+			"pathPattern": "^layout\\.fitGridImageAlign$",
+			"when": {
+				"path": "general.type",
+				"eq": "fit-grid"
+			}
+		},
+		{
 			"pathPattern": "^layout\\.(gridRowHeight|gridJustifyLastRow)$",
-			"when": { "path": "general.type", "eq": "justified-grid" }
+			"when": {
+				"path": "general.type",
+				"eq": "justified-grid"
+			}
+		},
+		{
+			"pathPattern": "^layout\\.(parallaxOverlayEnabled|parallaxCaption|parallaxMotionPreset)$",
+			"when": {
+				"path": "general.type",
+				"eq": "parallax-masonry"
+			}
+		},
+		{
+			"pathPattern": "^layout\\.parallaxOverlayBackground$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"eq": "parallax-masonry"
+					},
+					{
+						"path": "layout.parallaxOverlayEnabled",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^hover\\.(hoverColor|hoverOpacity)$",
+			"when": {
+				"path": "hover.dimOverlay",
+				"truthy": true
+			}
 		},
 		{
 			"pathPattern": "^layout\\.(gutter|tabletGutter|mobileGutter)$",
@@ -143,10 +451,12 @@
 				"in": [
 					"grid",
 					"uniform-grid",
+					"fit-grid",
 					"justified-grid",
 					"parallax-masonry",
 					"creative-gallery",
-					"custom-grid"
+					"custom-grid",
+					"polaroid"
 				]
 			}
 		},
@@ -157,10 +467,12 @@
 				"in": [
 					"grid",
 					"uniform-grid",
+					"fit-grid",
 					"justified-grid",
 					"parallax-masonry",
 					"creative-gallery",
-					"custom-grid"
+					"custom-grid",
+					"polaroid"
 				]
 			}
 		},
@@ -168,15 +480,20 @@
 			"pathPattern": "^layout\\.gridImageDimensions$",
 			"when": {
 				"all": [
-					{ "path": "layout.gridImageSize", "eq": "custom" },
+					{
+						"path": "layout.gridImageSize",
+						"eq": "custom"
+					},
 					{
 						"path": "general.type",
 						"in": [
 							"grid",
 							"uniform-grid",
+							"fit-grid",
 							"justified-grid",
 							"parallax-masonry",
-							"creative-gallery"
+							"creative-gallery",
+							"polaroid"
 						]
 					}
 				]
@@ -186,64 +503,307 @@
 			"pathPattern": "^layout\\.gridImageCrop$",
 			"when": {
 				"all": [
-					{ "path": "layout.gridImageSize", "eq": "custom" },
+					{
+						"path": "layout.gridImageSize",
+						"eq": "custom"
+					},
 					{
 						"path": "general.type",
 						"in": [
 							"grid",
 							"uniform-grid",
+							"fit-grid",
 							"justified-grid",
 							"parallax-masonry",
-							"creative-gallery"
+							"creative-gallery",
+							"polaroid"
 						]
 					}
 				]
 			}
 		},
 		{
-			"pathPattern": "^layout\\.(imgSize|imgCrop)$",
-			"when": { "path": "general.type", "eq": "custom-grid" }
+			"pathPattern": "^captions\\.galleryTitleType$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "captions.hideGalleryTitle",
+						"eq": false
+					}
+				]
+			}
 		},
 		{
-			"pathPattern": "^captions\\.galleryTitleType$",
-			"when": { "path": "captions.showGalleryTitle", "truthy": true }
+			"pathPattern": "^social\\.enableSocial$",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
 		},
 		{
 			"pathPattern": "^social\\.(emailSubject|emailMessage)$",
 			"when": {
 				"all": [
-					{ "path": "social.enableSocial", "truthy": true },
-					{ "path": "social.enableEmail", "truthy": true }
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "social.enableSocial",
+						"truthy": true
+					},
+					{
+						"path": "social.enableEmail",
+						"truthy": true
+					}
 				]
 			}
 		},
 		{
 			"pathPattern": "^social\\.(?!enableSocial$).+",
-			"when": { "path": "social.enableSocial", "truthy": true }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "social.enableSocial",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^captions\\.contentPlacement$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "bnb"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "parallax-masonry"
+					},
+					{
+						"path": "general.type",
+						"neq": "video"
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^captions\\.compactCaptionPopover$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "bnb"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "parallax-masonry"
+					},
+					{
+						"path": "general.type",
+						"neq": "video"
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^captions\\.compactCaptionMinSize$",
+			"when": {
+				"all": [
+					{
+						"path": "captions.compactCaptionPopover",
+						"truthy": true
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "bnb"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "parallax-masonry"
+					},
+					{
+						"path": "general.type",
+						"neq": "video"
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^captions\\.(belowImageAlignment|belowImageSpacing|belowImagePadding)$",
+			"when": {
+				"all": [
+					{
+						"path": "captions.contentPlacement",
+						"eq": "below-image"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "bnb"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "parallax-masonry"
+					},
+					{
+						"path": "general.type",
+						"neq": "video"
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^loadingEffects\\.",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "parallax-masonry"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "video"
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^captions\\.(titleColor|titleFontSize|mobileTitleFontSize|titleFontWeight)$",
-			"when": { "path": "captions.hideTitle", "eq": false }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "captions.hideTitle",
+						"eq": false
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^captions\\.(captionColor|captionFontSize|mobileCaptionFontSize|captionFontWeight)$",
-			"when": { "path": "captions.hideDescription", "eq": false }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "captions.hideDescription",
+						"eq": false
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^captions\\.mobileCaptionCopy$",
 			"when": {
 				"all": [
-					{ "path": "lightbox.lightbox", "eq": "fancybox" },
-					{ "path": "lightbox.showCaption", "truthy": true }
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "lightbox.lightbox",
+						"eq": "fancybox"
+					},
+					{
+						"path": "lightbox.showCaption",
+						"truthy": true
+					}
 				]
 			}
 		},
 		{
-			"pathPattern": "^lightbox\\.(close|thumbs|download|zoom|downloadAllButton)$",
+			"pathPattern": "^captions\\.",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^lightbox\\.(close|thumbs|download|zoom|share|infobar|enableFullscreen)$",
 			"when": {
 				"all": [
-					{ "path": "lightbox.lightbox", "eq": "fancybox" },
-					{ "path": "lightbox.toolbar", "truthy": true }
+					{
+						"path": "lightbox.lightbox",
+						"eq": "fancybox"
+					},
+					{
+						"path": "lightbox.toolbar",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^lightbox\\.downloadAllButton$",
+			"when": {
+				"all": [
+					{
+						"path": "lightbox.lightbox",
+						"eq": "fancybox"
+					},
+					{
+						"path": "lightbox.toolbar",
+						"truthy": true
+					},
+					{
+						"path": "download.enableDownload",
+						"truthy": true
+					}
 				]
 			}
 		},
@@ -251,9 +811,10 @@
 			"pathPattern": "^lightbox\\.openFullscreen$",
 			"when": {
 				"all": [
-					{ "path": "lightbox.lightbox", "eq": "fancybox" },
-					{ "path": "lightbox.toolbar", "truthy": true },
-					{ "path": "lightbox.enableFullscreen", "truthy": true }
+					{
+						"path": "lightbox.lightbox",
+						"eq": "fancybox"
+					}
 				]
 			}
 		},
@@ -261,11 +822,20 @@
 			"pathPattern": "^lightbox\\.captionPosition$",
 			"when": {
 				"all": [
-					{ "path": "lightbox.lightbox", "eq": "fancybox" },
+					{
+						"path": "lightbox.lightbox",
+						"eq": "fancybox"
+					},
 					{
 						"any": [
-							{ "path": "lightbox.showTitle", "truthy": true },
-							{ "path": "lightbox.showCaption", "truthy": true }
+							{
+								"path": "lightbox.showTitle",
+								"truthy": true
+							},
+							{
+								"path": "lightbox.showCaption",
+								"truthy": true
+							}
 						]
 					}
 				]
@@ -275,40 +845,223 @@
 			"pathPattern": "^lightbox\\.thumbsPosition$",
 			"when": {
 				"all": [
-					{ "path": "lightbox.lightbox", "eq": "fancybox" },
-					{ "path": "lightbox.showThumbnails", "truthy": true }
+					{
+						"path": "lightbox.lightbox",
+						"eq": "fancybox"
+					},
+					{
+						"path": "lightbox.showThumbnails",
+						"truthy": true
+					}
 				]
 			}
 		},
 		{
 			"pathPattern": "^lightbox\\.(?!lightbox$).+",
-			"when": { "path": "lightbox.lightbox", "eq": "fancybox" }
+			"when": {
+				"path": "lightbox.lightbox",
+				"eq": "fancybox"
+			}
 		},
 		{
 			"pathPattern": "^hover\\.uploadCursor$",
-			"when": { "path": "hover.cursor", "eq": "custom" }
+			"when": {
+				"path": "hover.cursor",
+				"eq": "custom"
+			}
+		},
+		{
+			"pathPattern": "^pagination\\.enableInfiniteScroll$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "creative-gallery"
+					},
+					{
+						"any": [
+							{
+								"path": "general.type",
+								"neq": "polaroid"
+							},
+							{
+								"path": "polaroid.uniformSize",
+								"truthy": true
+							}
+						]
+					},
+					{
+						"path": "pagination.enablePagination",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^pagination\\.",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "parallax-masonry"
+					},
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "bnb"
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^pagination\\.(paginationNumber|paginationColor|activePaginationColor)$",
+			"when": {
+				"all": [
+					{
+						"path": "pagination.enablePagination",
+						"truthy": true
+					},
+					{
+						"path": "pagination.enableInfiniteScroll",
+						"eq": false
+					},
+					{
+						"path": "pagination.enableLoadMore",
+						"eq": false
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^pagination\\.(?!enablePagination$).+",
-			"when": { "path": "pagination.enablePagination", "truthy": true }
+			"when": {
+				"path": "pagination.enablePagination",
+				"truthy": true
+			}
+		},
+		{
+			"pathPattern": "^licensing\\.",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^protection\\.",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^instagram\\.",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^performance\\.",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^watermark\\.enableWatermark$",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^exif\\.enableExif$",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^zoom\\.enableZoom$",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^deeplink\\.modulaDeeplink$",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^proofing\\.imageProofing$",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
 		},
 		{
 			"pathPattern": "^zoom\\.(?!enableZoom$).+",
-			"when": { "path": "zoom.enableZoom", "truthy": true }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "zoom.enableZoom",
+						"truthy": true
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^slideshow\\.(?!enableSlideshow$).+",
-			"when": { "path": "slideshow.enableSlideshow", "truthy": true }
+			"when": {
+				"path": "slideshow.enableSlideshow",
+				"truthy": true
+			}
 		},
 		{
 			"pathPattern": "^deeplink\\.(?!modulaDeeplink$).+",
-			"when": { "path": "deeplink.modulaDeeplink", "truthy": true }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "deeplink.modulaDeeplink",
+						"truthy": true
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^watermark\\.(watermarkImage|watermarkPosition|watermarkMargin|watermarkImageDimensionWidth|watermarkImageDimensionHeight|watermarkEnableBackup)$",
 			"when": {
 				"all": [
-					{ "path": "watermark.enableWatermark", "truthy": true },
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "watermark.enableWatermark",
+						"truthy": true
+					},
 					{
 						"path": "watermark.customSettingsWatermark",
 						"truthy": true
@@ -318,17 +1071,49 @@
 		},
 		{
 			"pathPattern": "^watermark\\.(?!enableWatermark$).+",
-			"when": { "path": "watermark.enableWatermark", "truthy": true }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "watermark.enableWatermark",
+						"truthy": true
+					}
+				]
+			}
 		},
 		{
 			"pathPattern": "^passwordProtect\\.(?!enablePassword$).+",
-			"when": { "path": "passwordProtect.enablePassword", "truthy": true }
+			"when": {
+				"path": "passwordProtect.enablePassword",
+				"truthy": true
+			}
+		},
+		{
+			"pathPattern": "^download\\.enableDownload$",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
 		},
 		{
 			"pathPattern": "^download\\.downloadAllGalleryIconColor$",
 			"when": {
 				"all": [
-					{ "path": "download.enableDownload", "truthy": true },
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "download.enableDownload",
+						"truthy": true
+					},
+					{
+						"path": "download.downloadAllGalleryButton",
+						"truthy": true
+					},
 					{
 						"path": "download.downloadAllGalleryButtonIcon",
 						"truthy": true
@@ -337,12 +1122,52 @@
 			}
 		},
 		{
+			"pathPattern": "^download\\.(downloadAllColor|downloadAllBackgroundColor|downloadAllGalleryButtonIcon|downloadAllHposition|downloadAllPosition|downloadAllLabel|customZipName)$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "download.enableDownload",
+						"truthy": true
+					},
+					{
+						"path": "download.downloadAllGalleryButton",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
 			"pathPattern": "^download\\.(?!enableDownload$).+",
-			"when": { "path": "download.enableDownload", "truthy": true }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "download.enableDownload",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^comments\\.",
+			"when": {
+				"path": "general.type",
+				"neq": "video"
+			}
 		},
 		{
 			"pathPattern": "^filters\\.allFilterLabel$",
-			"when": { "path": "filters.hideAllFilter", "eq": false }
+			"when": {
+				"path": "filters.hideAllFilter",
+				"eq": false
+			}
 		},
 		{
 			"pathPattern": "^filters\\.collapsibleActionText$",
@@ -353,13 +1178,130 @@
 		},
 		{
 			"pathPattern": "^exif\\.(?!enableExif$).+",
-			"when": { "path": "exif.enableExif", "truthy": true }
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "exif.enableExif",
+						"truthy": true
+					}
+				]
+			}
 		},
 		{
-			"pathPattern": "^proofing\\.",
+			"pathPattern": "^proofing\\.(?!imageProofing$).+",
 			"when": {
-				"path": "__modulaReserved.__proofingShowSchemaFields",
-				"truthy": true
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "__modulaReserved.__proofingShowSchemaFields",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^style\\.(borderRadius|borderSize|borderColor)$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "polaroid"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^style\\.(shadowSize|shadowColor)$",
+			"when": {
+				"path": "general.type",
+				"neq": "story"
+			}
+		},
+		{
+			"pathPattern": "^polaroid\\.uniformColumns$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"eq": "polaroid"
+					},
+					{
+						"path": "polaroid.uniformSize",
+						"truthy": true
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^polaroid\\.",
+			"when": {
+				"path": "general.type",
+				"eq": "polaroid"
+			}
+		},
+		{
+			"pathPattern": "^responsive\\.",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "creative-gallery"
+					},
+					{
+						"path": "general.type",
+						"neq": "bnb"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"any": [
+							{
+								"path": "general.type",
+								"neq": "polaroid"
+							},
+							{
+								"path": "polaroid.uniformSize",
+								"truthy": true
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"pathPattern": "^hover\\.",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "story"
+					},
+					{
+						"path": "general.type",
+						"neq": "slider"
+					}
+				]
 			}
 		}
 	]

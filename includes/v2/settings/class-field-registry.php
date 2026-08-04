@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Canonical flat → grouped v2 mapping for settings. Single source for Adapter and schema export.
  *
@@ -13,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * Class Field_Registry
  */
 class Field_Registry {
+
 
 	/**
 	 * Flat key => [ group, key ]. Key is the grouped schema key (camelCase).
@@ -30,6 +32,7 @@ class Field_Registry {
 		'grid_type' => array( 'group' => 'layout', 'key' => 'gridType' ),
 		'uniform_grid_tile_aspect' => array( 'group' => 'layout', 'key' => 'uniformGridTileAspect' ),
 		'uniform_grid_tile_aspect_custom' => array( 'group' => 'layout', 'key' => 'uniformGridTileAspectCustom' ),
+		'fit_grid_image_align' => array( 'group' => 'layout', 'key' => 'fitGridImageAlign' ),
 		'grid_row_height' => array( 'group' => 'layout', 'key' => 'gridRowHeight' ),
 		'grid_justify_last_row' => array( 'group' => 'layout', 'key' => 'gridJustifyLastRow' ),
 		'grid_image_size' => array( 'group' => 'layout', 'key' => 'gridImageSize' ),
@@ -40,6 +43,10 @@ class Field_Registry {
 		'gutter' => array( 'group' => 'layout', 'key' => 'gutter' ),
 		'tablet_gutter' => array( 'group' => 'layout', 'key' => 'tabletGutter' ),
 		'mobile_gutter' => array( 'group' => 'layout', 'key' => 'mobileGutter' ),
+		'parallax_overlay_enabled' => array( 'group' => 'layout', 'key' => 'parallaxOverlayEnabled' ),
+		'parallax_overlay_background' => array( 'group' => 'layout', 'key' => 'parallaxOverlayBackground' ),
+		'parallax_caption' => array( 'group' => 'layout', 'key' => 'parallaxCaption' ),
+		'parallax_motion_preset' => array( 'group' => 'layout', 'key' => 'parallaxMotionPreset' ),
 		'lightbox' => array( 'group' => 'lightbox', 'key' => 'lightbox' ),
 		'show_navigation' => array( 'group' => 'lightbox', 'key' => 'showNavigation' ),
 		'open_Lightbox_on' => array( 'group' => 'lightbox', 'key' => 'openOn' ),
@@ -55,6 +62,7 @@ class Field_Registry {
 		'lightbox_thumbs' => array( 'group' => 'lightbox', 'key' => 'thumbs' ),
 		'lightbox_download' => array( 'group' => 'lightbox', 'key' => 'download' ),
 		'lightbox_zoom' => array( 'group' => 'lightbox', 'key' => 'zoom' ),
+		'lightbox_share' => array( 'group' => 'lightbox', 'key' => 'share' ),
 		'lightbox_clickSlide' => array( 'group' => 'lightbox', 'key' => 'clickSlide' ),
 		'lightbox_infobar' => array( 'group' => 'lightbox', 'key' => 'infobar' ),
 		'lightbox_animationEffect' => array( 'group' => 'lightbox', 'key' => 'animationEffect' ),
@@ -75,11 +83,17 @@ class Field_Registry {
 		'captionColor' => array( 'group' => 'captions', 'key' => 'captionColor' ),
 		'captionFontSize' => array( 'group' => 'captions', 'key' => 'captionFontSize' ),
 		'mobileCaptionFontSize' => array( 'group' => 'captions', 'key' => 'mobileCaptionFontSize' ),
-		'show_gallery_title' => array( 'group' => 'captions', 'key' => 'showGalleryTitle' ),
+		'show_gallery_title' => array( 'group' => 'captions', 'key' => 'hideGalleryTitle' ),
 		'gallery_title_type' => array( 'group' => 'captions', 'key' => 'galleryTitleType' ),
 		'titleFontWeight' => array( 'group' => 'captions', 'key' => 'titleFontWeight' ),
 		'captionFontWeight' => array( 'group' => 'captions', 'key' => 'captionFontWeight' ),
 		'mobile_caption_copy' => array( 'group' => 'captions', 'key' => 'mobileCaptionCopy' ),
+		'contentPlacement' => array( 'group' => 'captions', 'key' => 'contentPlacement' ),
+		'compact_caption_popover' => array( 'group' => 'captions', 'key' => 'compactCaptionPopover' ),
+		'compact_caption_min_size' => array( 'group' => 'captions', 'key' => 'compactCaptionMinSize' ),
+		'belowImageAlignment' => array( 'group' => 'captions', 'key' => 'belowImageAlignment' ),
+		'belowImageSpacing' => array( 'group' => 'captions', 'key' => 'belowImageSpacing' ),
+		'belowImagePadding' => array( 'group' => 'captions', 'key' => 'belowImagePadding' ),
 		'enableSocial' => array( 'group' => 'social', 'key' => 'enableSocial' ),
 		'enableTwitter' => array( 'group' => 'social', 'key' => 'enableTwitter' ),
 		'enableFacebook' => array( 'group' => 'social', 'key' => 'enableFacebook' ),
@@ -98,9 +112,10 @@ class Field_Registry {
 		'loadedRotate' => array( 'group' => 'loadingEffects', 'key' => 'loadedRotate' ),
 		'loadedHSlide' => array( 'group' => 'loadingEffects', 'key' => 'loadedHSlide' ),
 		'loadedVSlide' => array( 'group' => 'loadingEffects', 'key' => 'loadedVSlide' ),
-		'effect' => array( 'group' => 'hover', 'key' => 'effect' ),
+		'hover_builder' => array( 'group' => 'hover', 'key' => 'builder' ),
 		'cursor' => array( 'group' => 'hover', 'key' => 'cursor' ),
 		'uploadCursor' => array( 'group' => 'hover', 'key' => 'uploadCursor' ),
+		'dimOverlay' => array( 'group' => 'hover', 'key' => 'dimOverlay' ),
 		'hoverColor' => array( 'group' => 'hover', 'key' => 'hoverColor' ),
 		'hoverOpacity' => array( 'group' => 'hover', 'key' => 'hoverOpacity' ),
 		'borderSize' => array( 'group' => 'style', 'key' => 'borderSize' ),
@@ -139,9 +154,12 @@ class Field_Registry {
 		'slider_centerPadding' => array( 'group' => 'slider', 'key' => 'centerPadding' ),
 		'slider_fade' => array( 'group' => 'slider', 'key' => 'fade' ),
 		'slider_infinite' => array( 'group' => 'slider', 'key' => 'infinite' ),
+		'story_infinite' => array( 'group' => 'story', 'key' => 'infinite' ),
 		'slider_slidesToShow' => array( 'group' => 'slider', 'key' => 'slidesToShow' ),
 		/*
-		 * @deprecated For v2 React slider: Fancyapps Carousel uses slidesPerPage only; Slick’s slidesToScroll is not read by the frontend bundle. Kept for legacy flat/post saves and admin/Pro Slick.
+		 * Flat `slider_slidesToScroll` → grouped `slider.slidesToScroll`.
+		 * React slider reads this via sliderSettingsToCarousel → navigationStepBySlide
+		 * when the step differs from slidesToShow (SliderLayout patchStepNavigation).
 		 */
 		'slider_slidesToScroll' => array( 'group' => 'slider', 'key' => 'slidesToScroll' ),
 		'slider_speed' => array( 'group' => 'slider', 'key' => 'speed' ),
@@ -150,14 +168,8 @@ class Field_Registry {
 		'slider_image_info' => array( 'group' => 'slider', 'key' => 'imageInfo' ),
 		'slider_image_info_position' => array( 'group' => 'slider', 'key' => 'imageInfoPosition' ),
 		'slider_tablet_slides' => array( 'group' => 'slider', 'key' => 'tabletSlides' ),
-		/*
-		 * @deprecated For v2 React slider: tabletSlides drives breakpoints; tabletScrolls (Slick) is unused in sliderSettingsToCarousel.
-		 */
 		'slider_tablet_scrolls' => array( 'group' => 'slider', 'key' => 'tabletScrolls' ),
 		'slider_mobile_slides' => array( 'group' => 'slider', 'key' => 'mobileSlides' ),
-		/*
-		 * @deprecated For v2 React slider: mobileSlides drives breakpoints; mobileScrolls (Slick) is unused in sliderSettingsToCarousel.
-		 */
 		'slider_mobile_scrolls' => array( 'group' => 'slider', 'key' => 'mobileScrolls' ),
 		'maxImagesCount' => array( 'group' => 'pagination', 'key' => 'maxImagesCount' ),
 		'maxImagesCount_mobile' => array( 'group' => 'pagination', 'key' => 'maxImagesCountMobile' ),
@@ -173,7 +185,6 @@ class Field_Registry {
 		'filterClick' => array( 'group' => 'filters', 'key' => 'filterClick' ),
 		'hideAllFilter' => array( 'group' => 'filters', 'key' => 'hideAllFilter' ),
 		'allFilterLabel' => array( 'group' => 'filters', 'key' => 'allFilterLabel' ),
-		'filterStyle' => array( 'group' => 'filters', 'key' => 'filterStyle' ),
 		'filterLinkColor' => array( 'group' => 'filters', 'key' => 'filterLinkColor' ),
 		'filterLinkHoverColor' => array( 'group' => 'filters', 'key' => 'filterLinkHoverColor' ),
 		'defaultActiveFilter' => array( 'group' => 'filters', 'key' => 'defaultActiveFilter' ),
@@ -256,13 +267,22 @@ class Field_Registry {
 		'image_proofing' => array( 'group' => 'proofing', 'key' => 'imageProofing' ),
 		'min_selection' => array( 'group' => 'proofing', 'key' => 'minSelection' ),
 		'max_selection' => array( 'group' => 'proofing', 'key' => 'maxSelection' ),
+		'proofing_notification_email' => array( 'group' => 'proofing', 'key' => 'notificationEmail' ),
 		'login_rejection_notice' => array( 'group' => 'proofing', 'key' => 'loginRejectionNotice' ),
 		'show_login_link' => array( 'group' => 'proofing', 'key' => 'showLoginLink' ),
 		'expire_rejection_notice' => array( 'group' => 'proofing', 'key' => 'expireRejectionNotice' ),
 		'expire_link_to_page' => array( 'group' => 'proofing', 'key' => 'expireLinkToPage' ),
 		'expire_link_to_page_url' => array( 'group' => 'proofing', 'key' => 'expireLinkToPageUrl' ),
 		'syncWithInstagram' => array( 'group' => 'instagram', 'key' => 'syncWithInstagram' ),
-		'style' => array( 'group' => 'customizations', 'key' => 'style' ),
+		'polaroid_rotation_max' => array( 'group' => 'polaroid', 'key' => 'rotationMax' ),
+		'polaroid_scatter_max' => array( 'group' => 'polaroid', 'key' => 'scatterMax' ),
+		'polaroid_show_pin' => array( 'group' => 'polaroid', 'key' => 'showPin' ),
+		'polaroid_frame_padding' => array( 'group' => 'polaroid', 'key' => 'framePadding' ),
+		'polaroid_chin_height' => array( 'group' => 'polaroid', 'key' => 'chinHeight' ),
+		'polaroid_uniform_size' => array( 'group' => 'polaroid', 'key' => 'uniformSize' ),
+		'polaroid_uniform_columns' => array( 'group' => 'polaroid', 'key' => 'uniformColumns' ),
+		'polaroid_random_factor' => array( 'group' => 'polaroid', 'key' => 'randomFactor' ),
+		'style' => array( 'group' => 'style', 'key' => 'customCss' ),
 	);
 	// phpcs:enable WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound, WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned
 

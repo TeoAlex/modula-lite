@@ -18,10 +18,39 @@ const filesToCopy = [
 // Ensure build directory exists
 fs.ensureDirSync(buildDir);
 
+function isReleaseExcluded(rel) {
+	const base = path.basename(rel);
+
+	if (base === 'package-lock.json') {
+		return true;
+	}
+
+	if (base.endsWith('.map')) {
+		return true;
+	}
+
+	return false;
+}
+
+function shouldCopyPath(src) {
+	const rel = path.relative(srcDir, src);
+	if (!rel || rel.startsWith('..')) {
+		return true;
+	}
+
+	// Exclude the dependency tree only — not webpack chunks named e.g.
+	// node_modules_wordpress_icons_….modula-gallery.js under assets/js/front.
+	if (rel.split(path.sep).includes('node_modules')) {
+		return false;
+	}
+
+	return !isReleaseExcluded(rel);
+}
+
 // Copy directories
 dirsToCopy.forEach((dir) => {
 	fs.copySync(path.join(srcDir, dir), path.join(buildDir, dir), {
-		filter: (src) => !src.includes('node_modules'),
+		filter: shouldCopyPath,
 	});
 });
 

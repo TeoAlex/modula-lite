@@ -20,7 +20,7 @@
 	min-height: $mod-takeover-workspace-panel-head-min-height;
 	padding: $mod-space-10 $mod-takeover-workspace-panel-head-padding-x $mod-space-10;
 	box-sizing: border-box;
-	border-bottom: 1px solid $mod-takeover-border-light;
+	border-bottom: 1px solid var(--mod-se-aux-border-strong, #{$mod-takeover-border-light});
 }
 
 .modula-gallery-takeover__reorder-head-text {
@@ -35,10 +35,10 @@
 .modula-gallery-takeover__reorder-head-close {
 	flex-shrink: 0;
 	margin: (-$mod-space-2) (-$mod-space-4) 0 0;
-	color: $mod-takeover-text-muted !important;
+	color: var(--mod-se-aux-ink-muted, #{$mod-takeover-text-muted}) !important;
 
 	&:hover {
-		color: $mod-takeover-text-strong !important;
+		color: var(--mod-se-aux-ink, #{$mod-takeover-text-strong}) !important;
 	}
 }
 
@@ -46,7 +46,7 @@
 	margin: 0;
 	font-size: 0.9375rem;
 	font-weight: 650;
-	color: $mod-takeover-text-strong;
+	color: var(--mod-se-aux-ink, #{$mod-takeover-text-strong});
 	letter-spacing: -0.02em;
 }
 
@@ -54,7 +54,7 @@
 	margin: 0;
 	font-size: 12px;
 	line-height: 1.45;
-	color: $mod-takeover-text-muted;
+	color: var(--mod-se-aux-ink-muted, #{$mod-takeover-text-muted});
 }
 
 .modula-gallery-takeover__reorder-notice {
@@ -81,7 +81,7 @@
 .modula-gallery-takeover__reorder-empty {
 	margin: $mod-space-16;
 	font-size: 13px;
-	color: $mod-takeover-text-muted;
+	color: var(--mod-se-aux-ink-muted, #{$mod-takeover-text-muted});
 	text-align: center;
 }
 
@@ -107,8 +107,8 @@
 	column-gap: $mod-space-10;
 	padding: $mod-space-6 $mod-space-10 $mod-space-6 $mod-space-6;
 	border-radius: $mod-radius-8;
-	background: $mod-takeover-surface-raised;
-	border: 1px solid $mod-takeover-border-light-muted;
+	background: var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised});
+	border: 1px solid var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted});
 	box-shadow: none;
 	box-sizing: border-box;
 	transition:
@@ -118,12 +118,12 @@
 
 	&:hover {
 		border-color: color-mix(in srgb,
-				$mod-takeover-border-light-muted 70%,
-				$mod-takeover-text-base 30%);
+			var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted}) 70%,
+			var(--mod-se-preview-ink-secondary, #{$mod-takeover-text-base}) 30%);
 	}
 
 	&.is-dragging {
-		background: $mod-takeover-surface-raised;
+		background: var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised});
 		box-shadow: $mod-takeover-reorder-drag-shadow;
 		z-index: 2;
 	}
@@ -159,15 +159,15 @@
 	border: none;
 	border-radius: 6px;
 	background: transparent;
-	color: $mod-takeover-text-subtle;
+	color: var(--mod-se-preview-ink-subtle, #{$mod-takeover-text-subtle});
 	cursor: pointer;
 	transition:
 		background 0.12s ease,
 		color 0.12s ease;
 
 	&:hover {
-		background: $mod-takeover-light-hover-overlay;
-		color: $mod-takeover-text-strong;
+		background: var(--mod-se-aux-hover-overlay, #{$mod-takeover-light-hover-overlay});
+		color: var(--mod-se-aux-ink, #{$mod-takeover-text-strong});
 	}
 
 	&:focus {
@@ -184,13 +184,13 @@
 	height: 100%;
 	min-height: 48px;
 	border-radius: 4px;
-	border: 1px solid $mod-takeover-border-light-muted;
+	border: 1px solid var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted});
 	box-sizing: border-box;
 }
 
 .modula-gallery-takeover__reorder-row.is-embedded-block {
 	border-color: color-mix(in srgb,
-		$mod-takeover-border-light-muted 82%,
+		var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted}) 82%,
 		var(--modula-takeover-accent, #{$modula-takeover-accent}) 18%);
 }
 
@@ -205,15 +205,15 @@
 	border: none;
 	border-radius: 6px;
 	background: transparent;
-	color: $mod-takeover-text-subtle;
+	color: var(--mod-se-preview-ink-subtle, #{$mod-takeover-text-subtle});
 	cursor: grab;
 	transition:
 		background 0.12s ease,
 		color 0.12s ease;
 
 	&:hover {
-		background: $mod-takeover-light-hover-overlay;
-		color: $mod-takeover-text-strong;
+		background: var(--mod-se-aux-hover-overlay, #{$mod-takeover-light-hover-overlay});
+		color: var(--mod-se-aux-ink, #{$mod-takeover-text-strong});
 	}
 
 	&:focus {
@@ -261,7 +261,7 @@
 .modula-gallery-takeover__reorder-label {
 	font-size: 13px;
 	font-weight: 600;
-	color: $mod-takeover-text-strong;
+	color: var(--mod-se-aux-ink, #{$mod-takeover-text-strong});
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -269,7 +269,7 @@
 
 .modula-gallery-takeover__reorder-sub {
 	font-size: 11px;
-	color: $mod-takeover-text-subtle;
+	color: var(--mod-se-preview-ink-subtle, #{$mod-takeover-text-subtle});
 }
 
 .modula-gallery-takeover__reorder-foot {
@@ -279,8 +279,8 @@
 	align-items: center;
 	gap: $mod-space-8;
 	padding: $mod-space-12 $mod-space-14;
-	border-top: 1px solid $mod-takeover-border-light;
-	background: $mod-takeover-surface-subtle;
+	border-top: 1px solid var(--mod-se-aux-border-strong, #{$mod-takeover-border-light});
+	background: var(--mod-se-aux-surface, #{$mod-takeover-surface-subtle});
 
 	&--split {
 		justify-content: space-between;
@@ -295,4 +295,10 @@
 	justify-content: flex-end;
 	flex-wrap: wrap;
 	gap: $mod-space-8;
+}
+
+/* Optional middle column: reorder / hover aux uses this shell inside `__aux-panel` */
+.modula-gallery-takeover__aux-panel>.modula-gallery-takeover__reorder-panel {
+	flex: 1;
+	min-height: 0;
 }

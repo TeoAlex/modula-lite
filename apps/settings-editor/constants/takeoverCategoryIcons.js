@@ -1,43 +1,29 @@
 /**
- * Sidebar category icons — @wordpress/icons only (same bundle as WP admin).
+ * Main sidebar category icons — @wordpress/icons only (WP admin bundle).
  * Keys match SETTINGS_EDITOR_CATEGORIES[].name
+ *
+ * Semantic choices use one visual family (24px outline glyphs). @wordpress/icons
+ * has no pointer/cursor; `link` reads as click-through visitor actions.
  */
 import {
-	chartBar,
 	code,
-	color,
-	details,
-	download,
-	filter,
-	fullscreen,
-	layout,
+	grid,
+	image,
 	link,
-	media,
-	page,
-	people,
-	shadow,
+	settings,
 	shield,
-	info,
-	share,
+	tag,
 	video,
 } from '@wordpress/icons';
 
 export const TAKEOVER_CATEGORY_ICONS = {
-	gallery: layout,
-	performance: chartBar,
-	appearance: color,
-	hover: shadow,
-	lightbox: fullscreen,
-	playback: media,
-	video,
-	social: share,
+	layout: grid,
+	lightbox: image,
+	// Category filter bar (narrow visible images), not image-processing filters.
+	filters: tag,
 	interaction: link,
-	filters: filter,
-	pagination: page,
-	privacy: details,
-	imageLicensing: info,
-	imageGuardian: shield,
-	download,
-	proofing: people,
+	protection: shield,
+	advanced: settings,
+	video,
 	custom: code,
 };

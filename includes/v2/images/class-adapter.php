@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Modula gallery images — v2 storage adapter.
  * Normalizes rows from modula-images before persisting modula_images_v2 (JSON envelope).
@@ -15,6 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * Class Adapter
  */
 class Adapter {
+
 
 	public const STORAGE_FORMAT = 'modula-gallery-items-v2';
 
@@ -49,6 +51,44 @@ class Adapter {
 	);
 
 	/**
+	 * Bootstrap-only fields from settings-editor preview; must not be written to modula_images_v2.
+	 *
+	 * @var string[]
+	 */
+	private static $bootstrap_only_storage_keys = array(
+		'modulaRowIndex',
+		'itemClasses',
+		'itemAttributes',
+		'linkClasses',
+		'linkAttributes',
+		'imgClasses',
+		'imgAttributes',
+		'srcset',
+		'sizes',
+		'lazyLoad',
+		'hideTitle',
+		'hideDescription',
+		'hideSocials',
+		'src',
+		'thumbnail',
+		'blockBodyHtmlRendered',
+		'shortcodeHtml',
+	);
+
+	/**
+	 * Drop settings-editor bootstrap keys before v2 persistence.
+	 *
+	 * @param array<string, mixed> $row Row.
+	 * @return array<string, mixed>
+	 */
+	public static function strip_bootstrap_only_row_keys( array $row ): array {
+		foreach ( self::$bootstrap_only_storage_keys as $key ) {
+			unset( $row[ $key ] );
+		}
+		return $row;
+	}
+
+	/**
 	 * Wrap normalized item list for post meta JSON (extensible envelope for pagination manifest later).
 	 *
 	 * @param array<int, array<string, mixed>> $items Item rows.
@@ -68,12 +108,20 @@ class Adapter {
 	 * @param array<string, mixed> $row Row.
 	 */
 	public static function get_item_kind( array $row ): string {
-		if ( ! isset( $row['itemKind'] ) || ! is_string( $row['itemKind'] ) ) {
-			return self::ITEM_KIND_IMAGE;
+		if ( isset( $row['itemKind'] ) && is_string( $row['itemKind'] ) ) {
+			$k = $row['itemKind'];
+			if ( 'content-block' === $k ) {
+				return self::ITEM_KIND_CONTENT_BLOCK;
+			}
+			if ( self::ITEM_KIND_CONTENT_BLOCK === $k || self::ITEM_KIND_SHORTCODE === $k ) {
+				return $k;
+			}
 		}
-		$k = $row['itemKind'];
-		if ( self::ITEM_KIND_CONTENT_BLOCK === $k || self::ITEM_KIND_SHORTCODE === $k ) {
-			return $k;
+		if ( isset( $row['shortcodeRaw'] ) && '' !== trim( (string) $row['shortcodeRaw'] ) ) {
+			return self::ITEM_KIND_SHORTCODE;
+		}
+		if ( self::row_has_embedded_identity( $row ) ) {
+			return self::ITEM_KIND_CONTENT_BLOCK;
 		}
 		return self::ITEM_KIND_IMAGE;
 	}
@@ -84,8 +132,155 @@ class Adapter {
 	 * @param array<string, mixed> $row Row.
 	 */
 	public static function is_embedded_gallery_item( array $row ): bool {
-		$k = self::get_item_kind( $row );
-		return self::ITEM_KIND_IMAGE !== $k;
+		return self::ITEM_KIND_IMAGE !== self::get_item_kind( $row );
+	}
+
+	/**
+	 * v2-only embedded rows use UUID/string ids (not attachment numeric ids).
+	 *
+	 * @param array<string, mixed> $row Row.
+	 */
+	private static function row_has_embedded_identity( array $row ): bool {
+		if ( self::is_video_template_row( $row ) ) {
+			return false;
+		}
+		$eid = isset( $row['embeddedId'] ) ? trim( (string) $row['embeddedId'] ) : '';
+		if ( '' !== $eid && ! ctype_digit( $eid ) ) {
+			return true;
+		}
+		$id = isset( $row['id'] ) ? $row['id'] : '';
+		if ( is_string( $id ) ) {
+			$id = trim( $id );
+			if ( '' !== $id && ! ctype_digit( $id ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Sanitize content block HTML for storage while preserving `[shortcode]` tokens.
+	 *
+	 * @param string $html Raw editor HTML.
+	 * @return string
+	 */
+	public static function sanitize_content_block_body_html_for_storage( string $html ): string {
+		$html = (string) $html;
+		if ( '' === trim( $html ) ) {
+			return '';
+		}
+
+		$placeholders = array();
+		$index        = 0;
+		$patterns     = array();
+		if ( function_exists( 'get_shortcode_regex' ) ) {
+			$regex = get_shortcode_regex();
+			if ( is_string( $regex ) && '' !== $regex ) {
+				$patterns[] = '/' . $regex . '/';
+			}
+		}
+		// Fallback for unregistered shortcodes in mixed HTML bodies.
+		$patterns[] = '/\[[\/]?[a-zA-Z0-9_-]+(?:\s+[^\]]*)?[\/]?\]/';
+
+		foreach ( $patterns as $pattern ) {
+			$replaced = preg_replace_callback(
+				$pattern,
+				static function ( array $match ) use ( &$placeholders, &$index ): string {
+					foreach ( $placeholders as $token => $original ) {
+						if ( $original === $match[0] ) {
+							return $token;
+						}
+					}
+					$token                  = '%%MODULA_SB_' . $index . '%%';
+					$placeholders[ $token ] = $match[0];
+					++$index;
+					return $token;
+				},
+				$html
+			);
+			if ( is_string( $replaced ) ) {
+				$html = $replaced;
+			}
+		}
+
+		$sanitized = wp_kses_post( $html );
+		if ( ! empty( $placeholders ) ) {
+			$sanitized = str_replace( array_keys( $placeholders ), array_values( $placeholders ), $sanitized );
+		}
+
+		return self::normalize_shortcode_attribute_quotes_to_single( $sanitized );
+	}
+
+	/**
+	 * Shortcode attrs with double quotes (e.g. [kaliform id="1819"]) break JSON meta round-trips — store single-quoted attrs.
+	 *
+	 * @param string $html HTML / shortcode mix.
+	 * @return string
+	 */
+	public static function normalize_shortcode_attribute_quotes_to_single( string $html ): string {
+		if ( '' === $html || false === strpos( $html, '[' ) ) {
+			return $html;
+		}
+		$replaced = preg_replace_callback(
+			'/\[[^\]]+\]/',
+			static function ( array $match ): string {
+				$token = $match[0];
+				$next  = preg_replace( '/(\s[\w-]+)=(")([^"]*)(")/', '$1\'$3\'', $token );
+				return is_string( $next ) ? $next : $token;
+			},
+			$html
+		);
+		return is_string( $replaced ) ? $replaced : $html;
+	}
+
+	/**
+	 * Video extension rows use string ids (`video_template_{n}`), not attachment IDs.
+	 *
+	 * @param array<string, mixed> $row Gallery row.
+	 */
+	public static function is_video_template_row( array $row ): bool {
+		if ( isset( $row['video_template'] ) && 1 === (int) $row['video_template'] ) {
+			return true;
+		}
+		if ( isset( $row['id'] ) && is_string( $row['id'] ) && 0 === strpos( $row['id'], 'video_template_' ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Restore string ids for video rows saved with `absint( 'video_template_N' ) === 0`.
+	 *
+	 * @param array<int, array<string, mixed>> $items Mixed rows.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function repair_video_template_row_ids( array $items ): array {
+		$max_suffix = 0;
+		foreach ( $items as $row ) {
+			if ( ! is_array( $row ) || ! isset( $row['id'] ) || ! is_string( $row['id'] ) ) {
+				continue;
+			}
+			if ( preg_match( '/^video_template_(\d+)$/', $row['id'], $matches ) ) {
+				$max_suffix = max( $max_suffix, (int) $matches[1] );
+			}
+		}
+
+		$out = array();
+		foreach ( $items as $row ) {
+			if ( ! is_array( $row ) ) {
+				$out[] = $row;
+				continue;
+			}
+			if ( self::is_video_template_row( $row ) ) {
+				$id = isset( $row['id'] ) ? $row['id'] : 0;
+				if ( ! is_string( $id ) || '' === $id || ( is_numeric( $id ) && (int) $id <= 0 ) ) {
+					++$max_suffix;
+					$row['id'] = 'video_template_' . $max_suffix;
+				}
+			}
+			$out[] = $row;
+		}
+		return $out;
 	}
 
 	/**
@@ -104,8 +299,16 @@ class Adapter {
 			'blockTextColor',
 			'blockPaddingPreset',
 			'blockFontPreset',
+			'blockBackgroundImageId',
+			'blockBackgroundImageUrl',
+			'blockBackgroundOverlayOpacity',
+			'blockBackgroundSize',
+			'blockBackgroundPosition',
+			'blockBackgroundRepeat',
 			'blockBodyHtml',
+			'blockBodyHtmlRendered',
 			'shortcodeRaw',
+			'shortcodeHtml',
 		);
 		foreach ( $strip as $key ) {
 			unset( $row[ $key ] );
@@ -129,10 +332,11 @@ class Adapter {
 			$id = wp_generate_uuid4();
 		}
 		$out = array(
-			'itemKind'           => $kind,
-			'embeddedId'         => $id,
-			'afterAttachmentId'  => isset( $row['afterAttachmentId'] ) ? absint( $row['afterAttachmentId'] ) : 0,
-			'afterOrdinal'       => isset( $row['afterOrdinal'] ) ? absint( $row['afterOrdinal'] ) : 0,
+			'itemKind'          => $kind,
+			'embeddedId'        => $id,
+			'id'                => $id,
+			'afterAttachmentId' => isset( $row['afterAttachmentId'] ) ? absint( $row['afterAttachmentId'] ) : 0,
+			'afterOrdinal'      => isset( $row['afterOrdinal'] ) ? absint( $row['afterOrdinal'] ) : 0,
 		);
 		if ( self::ITEM_KIND_CONTENT_BLOCK === $kind ) {
 			$bg = isset( $row['blockBackgroundColor'] ) ? (string) $row['blockBackgroundColor'] : '';
@@ -141,29 +345,77 @@ class Adapter {
 				$bg = '#ffd43b';
 			}
 			$out['blockBackgroundColor'] = $bg;
-			$fg = isset( $row['blockTextColor'] ) ? sanitize_hex_color( (string) $row['blockTextColor'] ) : '';
+			$fg                          = isset( $row['blockTextColor'] ) ? sanitize_hex_color( (string) $row['blockTextColor'] ) : '';
 			if ( $fg ) {
 				$out['blockTextColor'] = $fg;
 			}
-			$pad_presets = array( 'tight', 'default', 'medium', 'generous' );
-			$pp          = isset( $row['blockPaddingPreset'] ) ? sanitize_key( (string) $row['blockPaddingPreset'] ) : 'default';
+			$pad_presets               = array( 'tight', 'default', 'medium', 'generous' );
+			$pp                        = isset( $row['blockPaddingPreset'] ) ? sanitize_key( (string) $row['blockPaddingPreset'] ) : 'default';
 			$out['blockPaddingPreset'] = in_array( $pp, $pad_presets, true ) ? $pp : 'default';
-			$font_presets = class_exists( 'Modula_Frontend_Adapter' )
+			$font_presets              = class_exists( 'Modula_Frontend_Adapter' )
 				? \Modula_Frontend_Adapter::content_block_font_preset_keys()
 				: array( 'default', 'serif', 'mono', 'display' );
-			$fp           = isset( $row['blockFontPreset'] ) ? sanitize_key( (string) $row['blockFontPreset'] ) : 'default';
-			$out['blockFontPreset'] = in_array( $fp, $font_presets, true ) ? $fp : 'default';
-			$html = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
-			$out['blockBodyHtml']      = wp_kses_post( $html );
-			$out['title']              = isset( $row['title'] ) ? sanitize_text_field( (string) $row['title'] ) : '';
-			$out['description']        = isset( $row['description'] ) ? sanitize_textarea_field( (string) $row['description'] ) : '';
-			$out['width']              = isset( $row['width'] ) ? max( 1, absint( $row['width'] ) ) : 2;
-			$out['height']             = isset( $row['height'] ) ? max( 1, absint( $row['height'] ) ) : 2;
+			$fp                        = isset( $row['blockFontPreset'] ) ? sanitize_key( (string) $row['blockFontPreset'] ) : 'default';
+			$out['blockFontPreset']    = in_array( $fp, $font_presets, true ) ? $fp : 'default';
+			$bg_image_id               = isset( $row['blockBackgroundImageId'] ) ? absint( $row['blockBackgroundImageId'] ) : 0;
+			if ( $bg_image_id > 0 && 'attachment' === get_post_type( $bg_image_id ) ) {
+				$out['blockBackgroundImageId'] = $bg_image_id;
+			} else {
+				$out['blockBackgroundImageId'] = 0;
+			}
+			$overlay_opacity                      = isset( $row['blockBackgroundOverlayOpacity'] )
+				? (int) $row['blockBackgroundOverlayOpacity']
+				: 45;
+			$out['blockBackgroundOverlayOpacity'] = max( 0, min( 100, $overlay_opacity ) );
+			$size_presets                         = array( 'cover', 'contain', 'auto' );
+			$size                                 = isset( $row['blockBackgroundSize'] ) ? sanitize_text_field( (string) $row['blockBackgroundSize'] ) : 'cover';
+			$size                                 = strtolower( trim( $size ) );
+			$out['blockBackgroundSize']           = in_array( $size, $size_presets, true ) ? $size : 'cover';
+			$position_presets                     = array(
+				'center',
+				'top',
+				'bottom',
+				'left',
+				'right',
+				'top left',
+				'top right',
+				'bottom left',
+				'bottom right',
+			);
+			$position                             = isset( $row['blockBackgroundPosition'] )
+				? strtolower( trim( sanitize_text_field( (string) $row['blockBackgroundPosition'] ) ) )
+				: 'center';
+			$out['blockBackgroundPosition']       = in_array( $position, $position_presets, true ) ? $position : 'center';
+			$repeat_presets                       = array( 'no-repeat', 'repeat', 'repeat-x', 'repeat-y' );
+			$repeat                               = isset( $row['blockBackgroundRepeat'] )
+				? strtolower( trim( sanitize_text_field( (string) $row['blockBackgroundRepeat'] ) ) )
+				: 'no-repeat';
+			$out['blockBackgroundRepeat']         = in_array( $repeat, $repeat_presets, true ) ? $repeat : 'no-repeat';
+			$html                                 = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
+			$out['blockBodyHtml']                 = self::sanitize_content_block_body_html_for_storage( $html );
+			$out['title']                         = isset( $row['title'] ) ? sanitize_text_field( (string) $row['title'] ) : '';
+			$out['description']                   = isset( $row['description'] ) ? sanitize_textarea_field( (string) $row['description'] ) : '';
+			$out['width']                         = isset( $row['width'] ) ? max( 1, absint( $row['width'] ) ) : 2;
+			$out['height']                        = isset( $row['height'] ) ? max( 1, absint( $row['height'] ) ) : 2;
 		} elseif ( self::ITEM_KIND_SHORTCODE === $kind ) {
-			$raw = isset( $row['shortcodeRaw'] ) ? (string) $row['shortcodeRaw'] : '';
+			$raw                 = isset( $row['shortcodeRaw'] ) ? (string) $row['shortcodeRaw'] : '';
 			$out['shortcodeRaw'] = sanitize_textarea_field( $raw );
 			$out['width']        = isset( $row['width'] ) ? max( 1, absint( $row['width'] ) ) : 2;
 			$out['height']       = isset( $row['height'] ) ? max( 1, absint( $row['height'] ) ) : 2;
+		}
+		// Custom grid: persist placement on v2-only rows (bootstrap + editor parity with modula-images).
+		foreach ( array( 'gridX', 'gridY' ) as $grid_key ) {
+			if ( ! array_key_exists( $grid_key, $row ) ) {
+				continue;
+			}
+			$gv = $row[ $grid_key ];
+			if ( null === $gv || '' === $gv || ( is_string( $gv ) && '' === trim( $gv ) ) ) {
+				continue;
+			}
+			$out[ $grid_key ] = absint( $gv );
+		}
+		if ( isset( $row['gridLocked'] ) ) {
+			$out['gridLocked'] = absint( $row['gridLocked'] ) ? 1 : 0;
 		}
 		return $out;
 	}
@@ -190,6 +442,7 @@ class Adapter {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
+			$row = self::strip_bootstrap_only_row_keys( $row );
 			if ( self::is_embedded_gallery_item( $row ) ) {
 				$out[] = self::normalize_embedded_row( $row );
 			} else {
@@ -214,6 +467,12 @@ class Adapter {
 			if ( self::is_embedded_gallery_item( $row ) ) {
 				continue;
 			}
+			if ( self::is_video_template_row( $row ) ) {
+				$clean = self::strip_embedded_only_keys( $row );
+				unset( $clean['itemKind'] );
+				$out[] = self::normalize_item_row( $clean );
+				continue;
+			}
 			$id = isset( $row['id'] ) ? absint( $row['id'] ) : 0;
 			if ( $id <= 0 ) {
 				continue;
@@ -232,15 +491,22 @@ class Adapter {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function unwrap_items( $decoded ) {
+		return self::unwrap_items_lenient( $decoded );
+	}
+
+	/**
+	 * Decode item rows from modula_images_v2 meta (envelope, legacy list, or items-only blob).
+	 *
+	 * @param mixed $decoded json_decode result or array from DB.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function unwrap_items_lenient( $decoded ) {
 		if ( ! is_array( $decoded ) ) {
 			return array();
 		}
-		if ( isset( $decoded['format'], $decoded['items'] )
-			&& self::STORAGE_FORMAT === $decoded['format']
-			&& is_array( $decoded['items'] ) ) {
+		if ( isset( $decoded['items'] ) && is_array( $decoded['items'] ) ) {
 			return array_values( $decoded['items'] );
 		}
-		// Legacy: modula_images_v2 stored as JSON array of rows (no envelope).
 		if ( self::is_list_of_items( $decoded ) ) {
 			return array_values( $decoded );
 		}
@@ -364,6 +630,10 @@ class Adapter {
 			if ( '' === $val || null === $val ) {
 				continue;
 			}
+			if ( 'id' === $key && self::is_video_template_row( $item ) ) {
+				$out['id'] = sanitize_text_field( (string) $val );
+				continue;
+			}
 			$out[ $key ] = absint( $val );
 		}
 		if ( isset( $out['halign'] ) && is_string( $out['halign'] ) ) {
@@ -404,6 +674,18 @@ class Adapter {
 				$out[ $fk ] = min( 1, max( 1e-6, $v ) );
 			} else {
 				unset( $out[ $fk ] );
+			}
+		}
+		if ( array_key_exists( 'tile_image_fit', $out ) ) {
+			if ( '' === $out['tile_image_fit'] || null === $out['tile_image_fit'] ) {
+				unset( $out['tile_image_fit'] );
+			} else {
+				$fit = sanitize_text_field( (string) $out['tile_image_fit'] );
+				if ( in_array( $fit, array( 'contain', 'cover' ), true ) ) {
+					$out['tile_image_fit'] = $fit;
+				} else {
+					unset( $out['tile_image_fit'] );
+				}
 			}
 		}
 		return $out;

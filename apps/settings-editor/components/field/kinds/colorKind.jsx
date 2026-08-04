@@ -9,7 +9,7 @@ import CompactColorControl from '../CompactColorControl';
 export function renderColorKind({ value, onChange, disabled }) {
 	return (
 		<div
-			className={`modula-settings-editor__color-picker${
+			className={`modula-settings-editor__color-picker modula-settings-editor__color-picker--swatch${
 				disabled ? ' is-disabled' : ''
 			}`}
 			aria-disabled={disabled || undefined}
@@ -18,6 +18,7 @@ export function renderColorKind({ value, onChange, disabled }) {
 				value={value}
 				onChange={onChange}
 				disabled={disabled}
+				variant="swatch"
 			/>
 		</div>
 	);

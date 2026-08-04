@@ -103,6 +103,61 @@ export function resolveExtensionUpsellBarrier(slugs, editor) {
 }
 
 /**
+ * True when Lite (or Pro without the mapped extension) should hide the control and show upsell only.
+ *
+ * @param {Record<string, unknown>|null|undefined}                                                                                                schemaObj
+ * @param {{ isPro?: boolean, extensionEntitlements?: Record<string, { available?: boolean, enabled?: boolean }> }} editor
+ * @return {boolean}
+ */
+export function resolveOmitControlInLite(schemaObj, editor) {
+	if (!schemaObj || schemaObj.editorOmitControlInLite !== true) {
+		return false;
+	}
+	const lightboxUpsellCfg = schemaObj.editorLightboxLiteUpsell;
+	const extensionUpsellSlugs = getLightboxUpsellExtensionSlugs(
+		typeof lightboxUpsellCfg === 'object' ? lightboxUpsellCfg : null
+	);
+	const extensionUpsellBarrier = resolveExtensionUpsellBarrier(
+		extensionUpsellSlugs,
+		editor
+	);
+	return !editor?.isPro || extensionUpsellBarrier.blocked;
+}
+
+/**
+ * Nested drill panels pass `nestedUpsellGroupedPath` for a panel-level upsell. Skip rendering
+ * that field as a row when the upsell is active so the toggle + upsell are not duplicated.
+ *
+ * @param {{ groupedPath?: string, schema?: object }} field
+ * @param {{ nestedUpsellGroupedPath?: string }}      frame
+ * @param {{ isPro?: boolean, extensionEntitlements?: Record<string, { available?: boolean, enabled?: boolean }> }} editor
+ * @return {boolean}
+ */
+export function shouldHideFieldForPanelUpsell(field, frame, editor) {
+	const nestedUpsellPath =
+		typeof frame?.nestedUpsellGroupedPath === 'string'
+			? frame.nestedUpsellGroupedPath.trim()
+			: '';
+	if (
+		!nestedUpsellPath ||
+		typeof field?.groupedPath !== 'string' ||
+		field.groupedPath !== nestedUpsellPath
+	) {
+		return false;
+	}
+	const schemaObj =
+		field.schema && typeof field.schema === 'object' ? field.schema : null;
+	if (!schemaObj?.editorLightboxLiteUpsell) {
+		return false;
+	}
+	const extensionUpsellSlugs = getLightboxUpsellExtensionSlugs(
+		schemaObj.editorLightboxLiteUpsell
+	);
+	const { blocked } = resolveExtensionUpsellBarrier(extensionUpsellSlugs, editor);
+	return !editor?.isPro || blocked;
+}
+
+/**
  * @param {GateLockReason|undefined} reason
  * @return {string} Short translated hint for UI (empty when no reason).
  */

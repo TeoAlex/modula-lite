@@ -147,6 +147,25 @@ var modulaGalleryConditions = Backbone.Model.extend({
 			rows.filter(
 				'[data-container="shadowSize"],[data-container="shadowColor"]'
 			).show();
+		} else if ('polaroid' == value) {
+			tabs.filter('[data-tab="modula-responsive"]').hide();
+
+			rows.filter(
+				'[data-container="width"], [data-container="height"], [data-container="shuffle"]'
+			).show();
+			rows.filter('[data-container="randomFactor"]').hide();
+
+			rows.filter(
+				'[data-container="height"],  [data-container="gutter"], [data-container="shuffle"], [data-container="showAllOnLightbox"],[data-container="maxImagesCount"]'
+			).setting_state(this, 'on');
+
+			rows.filter(
+				'[data-container="grid_type"], [data-container="grid_row_height"], [data-container="grid_max_row_height"], [data-container="grid_row_height"], [data-container="grid_justify_last_row"]'
+			).hide();
+
+			rows.filter(
+				'[data-container="shadowSize"],[data-container="shadowColor"]'
+			).show();
 		} else if ('grid' == value || 'parallax-masonry' == value) {
 			rows.filter(
 				'[data-container="grid_type"], [data-container="width"],[data-container="grid_row_height"], [data-container="grid_max_row_height"], [data-container="grid_row_height"], [data-container="grid_justify_last_row"], [data-container="gutter"],[data-container="maxImagesCount"],[data-container="shuffle"]'

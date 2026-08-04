@@ -43,6 +43,35 @@ class Gallery_Upload_Controller {
 	}
 
 	/**
+	 * Promote auto-draft → publish (or draft if the user cannot publish) and seed defaults before mutating gallery data.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return int|\WP_Error Gallery post ID.
+	 */
+	private static function prepare_gallery_write( $request ) {
+		$id     = (int) $request['id'];
+		$title  = '';
+		$params = $request->get_json_params();
+		if ( is_array( $params ) && isset( $params['postTitle'] ) && is_string( $params['postTitle'] ) ) {
+			$title = $params['postTitle'];
+		}
+
+		return \Modula\V2\Gallery_Post::ensure_persistable( $id, $title );
+	}
+
+	/**
+	 * @param int                  $gallery_id Gallery post ID.
+	 * @param array<string, mixed> $payload    Response body.
+	 * @return \WP_REST_Response
+	 */
+	private static function write_response( $gallery_id, array $payload ) {
+		return new \WP_REST_Response(
+			array_merge( $payload, \Modula\V2\Gallery_Post::rest_response_meta( $gallery_id ) ),
+			200
+		);
+	}
+
+	/**
 	 * Register routes.
 	 */
 	public static function register_routes() {
@@ -291,7 +320,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$id     = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$id     = $prepared;
 		$params = $request->get_json_params();
 		$file   = isset( $params['file'] ) ? $params['file'] : '';
 		$delete = isset( $params['delete_files'] ) ? (bool) $params['delete_files'] : false;
@@ -299,7 +332,7 @@ class Gallery_Upload_Controller {
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		return new \WP_REST_Response( array( 'attachment_id' => $result ), 200 );
+		return self::write_response( $id, array( 'attachment_id' => $result ) );
 	}
 
 	/**
@@ -315,7 +348,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$id     = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$id     = $prepared;
 		$params = $request->get_json_params();
 		$ids    = isset( $params['ids'] ) ? $params['ids'] : array();
 		$result = $upload->rest_add_images_payload( $id, $ids );
@@ -324,7 +361,7 @@ class Gallery_Upload_Controller {
 		}
 		$upload_pos = isset( $params['upload_position'] ) ? sanitize_text_field( $params['upload_position'] ) : null;
 		self::persist_appended_modula_images( $id, $result, $upload_pos );
-		return new \WP_REST_Response( array( 'images' => $result ), 200 );
+		return self::write_response( $id, array( 'images' => $result ) );
 	}
 
 	/**
@@ -434,7 +471,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$gallery_id = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$gallery_id = $prepared;
 		$params     = $request->get_json_params();
 		$index      = isset( $params['index'] ) ? absint( $params['index'] ) : null;
 		if ( null === $index ) {
@@ -454,7 +495,7 @@ class Gallery_Upload_Controller {
 		}
 		array_splice( $images, $index, 1 );
 		self::persist_modula_images_list( $gallery_id, $images );
-		return new \WP_REST_Response( array( 'ok' => true ), 200 );
+		return self::write_response( $gallery_id, array( 'ok' => true ) );
 	}
 
 	/**
@@ -472,7 +513,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$gallery_id = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$gallery_id = $prepared;
 		$params     = $request->get_json_params();
 		$index      = isset( $params['index'] ) ? absint( $params['index'] ) : null;
 		$new_id     = isset( $params['attachment_id'] ) ? absint( $params['attachment_id'] ) : 0;
@@ -497,7 +542,7 @@ class Gallery_Upload_Controller {
 		}
 		$images[ $index ] = $row;
 		self::persist_modula_images_list( $gallery_id, $images );
-		return new \WP_REST_Response( array( 'image' => $images[ $index ] ), 200 );
+		return self::write_response( $gallery_id, array( 'image' => $images[ $index ] ) );
 	}
 
 	/**
@@ -515,7 +560,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$gallery_id = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$gallery_id = $prepared;
 		$params     = $request->get_json_params();
 		$index      = isset( $params['index'] ) ? absint( $params['index'] ) : null;
 		$fields     = isset( $params['fields'] ) && is_array( $params['fields'] ) ? $params['fields'] : null;
@@ -595,7 +644,7 @@ class Gallery_Upload_Controller {
 		$images[ $index ] = $sanitized;
 		self::persist_modula_images_list( $gallery_id, $images );
 
-		return new \WP_REST_Response( array( 'image' => $images[ $index ] ), 200 );
+		return self::write_response( $gallery_id, array( 'image' => $images[ $index ] ) );
 	}
 
 	/**
@@ -691,7 +740,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$gallery_id = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$gallery_id = $prepared;
 		$params     = $request->get_json_params();
 		$sorting    = isset( $params['sorting'] ) ? sanitize_text_field( (string) $params['sorting'] ) : '';
 		if ( ! in_array( $sorting, self::gallery_sorting_whitelist(), true ) ) {
@@ -712,7 +765,7 @@ class Gallery_Upload_Controller {
 				self::persist_modula_images_list( $gallery_id, $new_rows );
 			}
 			update_post_meta( $gallery_id, 'modulaSorting', 'manual' );
-			return new \WP_REST_Response( array( 'ok' => true, 'sorting' => 'manual' ), 200 );
+			return self::write_response( $gallery_id, array( 'ok' => true, 'sorting' => 'manual' ) );
 		}
 
 		$order = isset( $params['order'] ) && is_array( $params['order'] ) ? $params['order'] : null;
@@ -729,7 +782,7 @@ class Gallery_Upload_Controller {
 		}
 		self::persist_modula_images_list( $gallery_id, $new_rows );
 		update_post_meta( $gallery_id, 'modulaSorting', $sorting );
-		return new \WP_REST_Response( array( 'ok' => true, 'sorting' => $sorting ), 200 );
+		return self::write_response( $gallery_id, array( 'ok' => true, 'sorting' => $sorting ) );
 	}
 
 	/**
@@ -747,7 +800,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$gallery_id = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$gallery_id = $prepared;
 		$params     = $request->get_json_params();
 		$sorting    = isset( $params['sorting'] ) ? sanitize_text_field( (string) $params['sorting'] ) : '';
 		if ( ! in_array( $sorting, self::gallery_sorting_whitelist(), true ) ) {
@@ -758,7 +815,7 @@ class Gallery_Upload_Controller {
 			);
 		}
 		update_post_meta( $gallery_id, 'modulaSorting', $sorting );
-		return new \WP_REST_Response( array( 'ok' => true, 'sorting' => $sorting ), 200 );
+		return self::write_response( $gallery_id, array( 'ok' => true, 'sorting' => $sorting ) );
 	}
 
 	/**
@@ -776,7 +833,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$gallery_id = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$gallery_id = $prepared;
 		$params     = $request->get_json_params();
 		$order      = isset( $params['order'] ) && is_array( $params['order'] ) ? $params['order'] : null;
 		if ( null === $order ) {
@@ -791,7 +852,7 @@ class Gallery_Upload_Controller {
 			return $new_rows;
 		}
 		self::persist_modula_images_list( $gallery_id, $new_rows );
-		return new \WP_REST_Response( array( 'ok' => true ), 200 );
+		return self::write_response( $gallery_id, array( 'ok' => true ) );
 	}
 
 	/**
@@ -810,7 +871,11 @@ class Gallery_Upload_Controller {
 				array( 'status' => 403 )
 			);
 		}
-		$gallery_id = (int) $request['id'];
+		$prepared = self::prepare_gallery_write( $request );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$gallery_id = $prepared;
 		$params     = $request->get_json_params();
 		if ( ! is_array( $params ) || ! isset( $params['items'] ) || ! is_array( $params['items'] ) ) {
 			return new \WP_Error(
@@ -823,7 +888,7 @@ class Gallery_Upload_Controller {
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		return new \WP_REST_Response( array( 'ok' => true ), 200 );
+		return self::write_response( $gallery_id, array( 'ok' => true ) );
 	}
 
 	/**

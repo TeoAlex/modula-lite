@@ -11,6 +11,11 @@ import {
 import { getMimeTypeFromUrl } from './imageMime';
 import { getPictureSources } from './pictureSources';
 import { computeLegacyImageStyle } from './legacyImagePlacement';
+import { isLazyLoadEnabled } from './lazyLoad';
+import {
+	itemUsesCustomGridLetterbox,
+	MODULA_IMG_LETTERBOX_CONTAIN_CLASS,
+} from './customGridTileImageFit';
 
 function isDefined(value) {
 	return value !== null && value !== undefined;
@@ -157,6 +162,9 @@ export function getPictureSourcesForItem({ itemData }) {
  * @param {string}                        params.halign
  * @param {{ x: number, y: number }|null} [params.focalPoint]
  * @param {{ x: number, y: number, width: number, height: number }|null} [params.focalCrop] 0–1 rect on source (zoom + pan from editor).
+ * @param {boolean}                       [params.captionBelowNaturalFlow] Below-image captions without a fixed tile height (masonry, etc.).
+ * @param {'cover'|'contain'}             [params.objectFit] Fill mode when not using legacy placement (default cover).
+ * @param {string}                        [params.objectPosition] CSS object-position (default center center).
  * @return {Object} React inline style for the `<img>`.
  */
 export function getImgStyleForItem({
@@ -169,6 +177,9 @@ export function getImgStyleForItem({
 	halign,
 	focalPoint = null,
 	focalCrop = null,
+	captionBelowNaturalFlow = false,
+	objectFit = 'cover',
+	objectPosition = 'center center',
 }) {
 	if (focalCrop) {
 		const x = focalCrop.x;
@@ -245,12 +256,22 @@ export function getImgStyleForItem({
 			imageRendering: 'smooth',
 		};
 	}
+	if (captionBelowNaturalFlow) {
+		return {
+			display: 'block',
+			width: '100%',
+			height: 'auto',
+			maxWidth: '100%',
+			imageRendering: 'smooth',
+		};
+	}
 	if (!useLegacy) {
+		const fit = objectFit === 'contain' ? 'contain' : 'cover';
 		return {
 			width: '100%',
 			height: '100%',
-			objectFit: 'cover',
-			objectPosition: 'center',
+			objectFit: fit,
+			objectPosition,
 			// Prefer smooth scaling to avoid oversharpened look when image fills the slot
 			imageRendering: 'smooth',
 		};
@@ -291,26 +312,44 @@ export function buildImgAttrs({
 	lazyLoad,
 	imageSrcset,
 }) {
+	const letterboxContainActive = itemUsesCustomGridLetterbox(itemData);
 	const focalCropActive = parseItemFocalCrop(itemData);
 	const focalPointActive =
-		!focalCropActive && Boolean(parseItemFocalPoint(itemData));
-	const focalTransitionOff = focalCropActive || focalPointActive;
+		!letterboxContainActive &&
+		!focalCropActive &&
+		Boolean(parseItemFocalPoint(itemData));
+	const focalTransitionOff =
+		letterboxContainActive || focalCropActive || focalPointActive;
+	const lazyEnabled = isLazyLoadEnabled(lazyLoad);
 	const imgAttrs = {
 		...mergeReactClassNameProps(
 			normalizeReactDomProps(spreadAttrs(item.imgAttributes)),
 			[
 				...(item.imgClasses || []),
+				...(letterboxContainActive
+					? [MODULA_IMG_LETTERBOX_CONTAIN_CLASS]
+					: []),
 				...(focalCropActive ? [MODULA_IMG_FOCAL_CROP_CLASS] : []),
 				...(focalPointActive ? [MODULA_IMG_FOCAL_POINT_CLASS] : []),
 			]
 		),
-		loading: 'lazy',
+		loading: lazyEnabled ? 'lazy' : 'eager',
 		decoding: 'async',
 		alt: itemData?.alt || item?.title || '',
 		src: imageSrc,
 		// Inline beats theme `transition: all` on img; object-position is interpolable in CSS.
 		style: focalTransitionOff
-			? { ...imgStyle, transition: 'none' }
+			? {
+					...imgStyle,
+					transition: 'none',
+					...(letterboxContainActive &&
+					typeof imgStyle?.objectPosition === 'string'
+						? {
+								'--modula-letterbox-position':
+									imgStyle.objectPosition,
+							}
+						: {}),
+				}
 			: imgStyle,
 	};
 	delete imgAttrs.srcset;
@@ -322,12 +361,6 @@ export function buildImgAttrs({
 	}
 	if (effectiveSizes) {
 		imgAttrs.sizes = effectiveSizes;
-	}
-	if (lazyLoad && imageSrc) {
-		imgAttrs['data-src'] = imageSrc;
-	}
-	if (lazyLoad && imageSrcset) {
-		imgAttrs['data-srcset'] = imageSrcset;
 	}
 	const fullUrl =
 		itemData?.image_full ||

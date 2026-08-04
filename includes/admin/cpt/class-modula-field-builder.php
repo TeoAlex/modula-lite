@@ -434,9 +434,22 @@ class Modula_Field_Builder {
 				break;
 
 			case 'responsiveInput':
-				$html  = '<span class="dashicons dashicons-desktop"></span><input type="number"  name="modula-settings[' . esc_attr( $field['id'] ) . '][]" data-setting="' . esc_attr( $field['id'] ) . '" class="modula-gutter-input" value="' . ( ( $value[0] ) ? esc_attr( $value[0] ) : esc_attr( $default[0] ) ) . '"><span class="modula_input_suffix">px</span></td>';
-				$html .= '<td><span class="dashicons dashicons-tablet"></span><input type="number"  name="modula-settings[' . esc_attr( $field['id'] ) . '][]" data-setting="' . esc_attr( $field['id'] ) . '" class="modula-gutter-input" value="' . ( ( '' !== $value[1] ) ? esc_attr( $value[1] ) : esc_attr( $default[1] ) ) . '"><span class="modula_input_suffix">px</span></td>';
-				$html .= '<td><span class="dashicons dashicons-smartphone"></span><input type="number"  name="modula-settings[' . esc_attr( $field['id'] ) . '][]" data-setting="' . esc_attr( $field['id'] ) . '" class="modula-gutter-input" value="' . ( ( '' !== $value[2] ) ? esc_attr( $value[2] ) : esc_attr( $default[2] ) ) . '"><span class="modula_input_suffix">px</span>';
+				if ( ! is_array( $default ) ) {
+					$default = array();
+				}
+				if ( ! is_array( $value ) ) {
+					$value = array();
+				}
+				$default_0 = isset( $default[0] ) ? $default[0] : '';
+				$default_1 = isset( $default[1] ) ? $default[1] : '';
+				$default_2 = isset( $default[2] ) ? $default[2] : '';
+				// Desktop used truthiness; tablet/mobile used empty-string checks (preserve legacy behavior).
+				$responsive_0 = ( isset( $value[0] ) && $value[0] ) ? $value[0] : $default_0;
+				$responsive_1 = ( isset( $value[1] ) && '' !== $value[1] ) ? $value[1] : $default_1;
+				$responsive_2 = ( isset( $value[2] ) && '' !== $value[2] ) ? $value[2] : $default_2;
+				$html  = '<span class="dashicons dashicons-desktop"></span><input type="number"  name="modula-settings[' . esc_attr( $field['id'] ) . '][]" data-setting="' . esc_attr( $field['id'] ) . '" class="modula-gutter-input" value="' . esc_attr( $responsive_0 ) . '"><span class="modula_input_suffix">px</span></td>';
+				$html .= '<td><span class="dashicons dashicons-tablet"></span><input type="number"  name="modula-settings[' . esc_attr( $field['id'] ) . '][]" data-setting="' . esc_attr( $field['id'] ) . '" class="modula-gutter-input" value="' . esc_attr( $responsive_1 ) . '"><span class="modula_input_suffix">px</span></td>';
+				$html .= '<td><span class="dashicons dashicons-smartphone"></span><input type="number"  name="modula-settings[' . esc_attr( $field['id'] ) . '][]" data-setting="' . esc_attr( $field['id'] ) . '" class="modula-gutter-input" value="' . esc_attr( $responsive_2 ) . '"><span class="modula_input_suffix">px</span>';
 				if ( isset( $field['after'] ) ) {
 					$html .= '<span class="modula-after-input">' . esc_html( $field['after'] ) . '</span>';
 				}
@@ -585,146 +598,7 @@ class Modula_Field_Builder {
 				}
 				break;
 			case 'hover-effect':
-				$hovers     = apply_filters( 'modula_available_hover_effects', Modula_Helper::get_lite_hover_effects_defaults() );
-				$pro_hovers = apply_filters( 'modula_pro_hover_effects', Modula_Helper::get_pro_hover_effects_defaults() );
-
-				$html .= '<p class="description">' . esc_html__( 'Select one of the below hover effects.', 'modula-best-grid-gallery' ) . '</p>';
-
-				// Creates effects preview
-				// Check if the PRO hovers are used for preview in LITE or PRO version is active
-				if ( $pro_hovers ) {
-					$hovers = array_merge( $hovers, $pro_hovers );
-				}
-
-				$html .= '<div class="modula-effects-preview modula modula-gallery">';
-
-				$html .= '<div class="modula-effects-wrapper">';
-
-				$effect_array  = array( 'tilt_1', 'tilt_3', 'tilt_7' );
-				$overlay_array = array( 'tilt_2', 'tilt_3', 'tilt_7' );
-				$svg_array     = array( 'tilt_1', 'tilt_7' );
-				$jtg_body      = array( 'lily', 'centered-bottom', 'sadie', 'ruby', 'bubba', 'dexter', 'chico', 'ming' );
-				$effects_html  = '';
-
-				foreach ( $hovers as $key => $name ) {
-					$class   = array( 'modula-item' );
-					$class[] = 'effect-' . $key;
-					if ( $pro_hovers && array_key_exists( $key, $pro_hovers ) ) {
-						$class[] = 'modula-preview-upsell';
-					}
-
-					$effect_elements = Modula_Helper::hover_effects_elements( $key );
-					$effect          = '';
-					$effect         .= '<div class="clearfix panel-pro-preview modula-hover-effect-item modula-items">';
-
-					if ( ! $pro_hovers || ! array_key_exists( $key, $pro_hovers ) ) {
-						$effect .= '<input type="radio" name="modula-settings[effect]" value="' . esc_attr( $key ) . '" ' . checked( $key, $value, false ) . '>';
-					}
-
-					$effect .= '<div class="modula-preview-item-container">';
-					if ( $pro_hovers && array_key_exists( $key, $pro_hovers ) ) {
-						$effect .= '<span class="modula-effects-badge modula-preview-badge">' . esc_html__( 'Premium', 'modula-best-grid-gallery' ) . '</span>';
-						$class[] = 'pro-only';
-					}
-					if ( $key === $value ) {
-						$effect .= '<span class="modula-effects-badge modula-selected-effect-badge">' . esc_html__( 'Currently Active', 'modula-best-grid-gallery' ) . '</span>';
-					}
-					$effect .= '<div class="' . esc_attr( implode( ' ', $class ) ) . '">';
-
-					if ( 'under' === $key ) {
-						$effect .= '<div class="modula-item-image-container"><img src="' . esc_url( MODULA_URL . '/assets/images/effect.jpg' ) . '" class="pic"></div>';
-					} else {
-						$effect .= '<img src="' . esc_url( MODULA_URL . '/assets/images/effect.jpg' ) . '" class="pic">';
-					}
-
-					if ( in_array( $key, $effect_array, true ) ) {
-						$effect .= '<div class="tilter__deco tilter__deco--shine"><div></div></div>';
-						if ( in_array( $key, $overlay_array, true ) ) {
-							$effect .= '<div class="tilter__deco tilter__deco--overlay"></div>';
-						}
-						if ( in_array( $key, $svg_array, true ) ) {
-							$effect .= '<div class="tilter__deco tilter__deco--lines"></div>';
-						}
-					}
-
-					if ( 'none' !== $key ) {
-						$effect .= '<div class="figc"><div class="figc-inner">';
-
-						if ( $effect_elements['title'] ) {
-							$effect .= '<div class="modula-title">Lorem ipsum</div>';
-						}
-
-						if ( in_array( $key, $jtg_body, true ) ) {
-							$effect .= '<div class="modula-body">';
-						}
-
-						if ( $effect_elements['description'] ) {
-							$effect .= '<p class="description">Quisque diam erat, mollisvitae enim eget</p>';
-						} else {
-							$effect .= '<p class="description"></p>';
-						}
-
-						if ( $effect_elements['social'] ) {
-							$effect .= '<div class="modula-social">';
-							$effect .= '<a href="#">' . Modula_Helper::get_icon( 'twitter' ) . '</a>';
-							$effect .= '<a href="#">' . Modula_Helper::get_icon( 'facebook' ) . '</a>';
-							$effect .= '<a href="#">' . Modula_Helper::get_icon( 'pinterest' ) . '</a>';
-							$effect .= '<a href="#">' . Modula_Helper::get_icon( 'linkedin' ) . '</a>';
-							$effect .= '</div>';
-						}
-
-						if ( in_array( $key, $jtg_body, true ) ) {
-							$effect .= '</div>';
-						}
-
-						$effect .= '</div></div>';
-					}
-
-					$effect .= '</div>';
-					$effect .= '<div class="modula-preview-item-content">';
-					$effect .= '<h4>' . $name . '</h4>';
-					if ( $effect_elements['title'] || $effect_elements['description'] || $effect_elements['social'] || $effect_elements['scripts'] ) {
-						$effect .= '<div class="effect-compatibility">';
-						$effect .= '<p class="description">' . esc_html__( 'This effect is compatible with:', 'modula-best-grid-gallery' );
-
-						if ( $effect_elements['title'] ) {
-							$effect .= '<span><strong> ' . esc_html__( 'Title', 'modula-best-grid-gallery' ) . '</strong></span>,';
-						}
-
-						if ( $effect_elements['description'] ) {
-							$effect .= '<span><strong> ' . esc_html__( 'Caption', 'modula-best-grid-gallery' ) . '</strong></span>,';
-						}
-
-						if ( $effect_elements['social'] ) {
-							$effect .= '<span><strong> ' . esc_html__( 'Social Icons', 'modula-best-grid-gallery' ) . '</strong></span>';
-						}
-						$effect .= '</p>';
-
-						if ( $effect_elements['scripts'] ) {
-							$effect .= '<p class="description">' . esc_html__( 'This effect will add an extra js script to your gallery', 'modula-best-grid-gallery' ) . '</p>';
-						} else {
-							$effect .= '<p class="description">&nbsp;</p>';
-						}
-
-						$effect .= '</div>';
-					}
-
-					$effect .= '</div>';
-					$effect .= '</div>';
-					$effect .= '</div>';
-
-					if ( $key === $value ) {
-						$effects_html = $effect . $effects_html;
-					} else {
-						$effects_html .= $effect;
-					}
-				}
-
-				$html .= $effects_html . '</div></div>';
-
-				// Hook to change how hover effects field is rendered
-				$html = apply_filters( 'modula_render_hover_effect_field_type', $html, $field );
-
+				$html .= '<p class="description">' . esc_html__( 'Hover motion is configured in the full-screen gallery editor under Hover: card treatment plus entrance animations for the title, caption, and social row. Cursor and overlay color stay on this screen when available.', 'modula-best-grid-gallery' ) . '</p>';
 				if ( isset( $field['afterrow'] ) ) {
 					$html .= '<p class="description ' . esc_attr( $field['id'] ) . '-afterrow">' . esc_html( $field['afterrow'] ) . '</p>';
 				}

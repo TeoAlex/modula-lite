@@ -6,6 +6,12 @@
 
 import { DEFAULT_CONTENT_BLOCK_BACKGROUND } from 'gallery-shared/utils/contentBlockContrast';
 import {
+	DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY,
+	DEFAULT_BLOCK_BACKGROUND_POSITION,
+	DEFAULT_BLOCK_BACKGROUND_REPEAT,
+	DEFAULT_BLOCK_BACKGROUND_SIZE,
+} from 'gallery-shared/utils/contentBlockBackground';
+import {
 	DEFAULT_BLOCK_FONT_PRESET,
 	DEFAULT_BLOCK_PADDING_PRESET,
 } from 'gallery-shared/utils/contentBlockLayout';
@@ -90,8 +96,83 @@ export function buildNewContentBlockRow(coreItems, opts = {}) {
 		blockTextColor: '',
 		blockPaddingPreset: DEFAULT_BLOCK_PADDING_PRESET,
 		blockFontPreset: DEFAULT_BLOCK_FONT_PRESET,
+		blockBackgroundImageId: 0,
+		blockBackgroundOverlayOpacity: DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY,
+		blockBackgroundSize: DEFAULT_BLOCK_BACKGROUND_SIZE,
+		blockBackgroundPosition: DEFAULT_BLOCK_BACKGROUND_POSITION,
+		blockBackgroundRepeat: DEFAULT_BLOCK_BACKGROUND_REPEAT,
 		width: 2,
 		height: 2,
+	};
+}
+
+/** Bootstrap-only fields that must not be persisted to modula_images_v2. */
+const EMBEDDED_ROW_COMPUTED_SAVE_KEYS = [
+	'blockBodyHtmlRendered',
+	'shortcodeHtml',
+	'blockBackgroundImageUrl',
+];
+
+/** Settings-editor bootstrap fields that must not be written back to post meta. */
+const BOOTSTRAP_ONLY_ROW_SAVE_KEYS = [
+	'modulaRowIndex',
+	'itemClasses',
+	'itemAttributes',
+	'linkClasses',
+	'linkAttributes',
+	'imgClasses',
+	'imgAttributes',
+	'srcset',
+	'sizes',
+	'lazyLoad',
+	'hideTitle',
+	'hideDescription',
+	'hideSocials',
+	'src',
+	'thumbnail',
+];
+
+/**
+ * @param {Object} row
+ * @return {Object}
+ */
+function stripBootstrapOnlyRowKeys(row) {
+	if (!row || typeof row !== 'object') {
+		return row;
+	}
+	const next = { ...row };
+	for (const key of BOOTSTRAP_ONLY_ROW_SAVE_KEYS) {
+		delete next[key];
+	}
+	return next;
+}
+
+/**
+ * Merge content block editor fields into a v2 embedded row for save-merged-items.
+ *
+ * @param {Object} row    Existing preview/bootstrap row.
+ * @param {Object} fields Partial fields from the content block editor.
+ * @return {Object} Row safe to POST (identity + styling + body).
+ */
+export function mergeContentBlockSaveFieldsIntoRow(row, fields) {
+	if (!row || typeof row !== 'object') {
+		return fields;
+	}
+	const base = { ...row };
+	for (const key of EMBEDDED_ROW_COMPUTED_SAVE_KEYS) {
+		delete base[key];
+	}
+	const embeddedId = row.embeddedId ?? row.id;
+	return {
+		...base,
+		...fields,
+		itemKind: 'content_block',
+		embeddedId,
+		id: row.id ?? embeddedId,
+		afterAttachmentId: Number(row.afterAttachmentId) || 0,
+		afterOrdinal: Number(row.afterOrdinal) || 0,
+		width: Math.max(1, Number(row.width) || 2),
+		height: Math.max(1, Number(row.height) || 2),
 	};
 }
 
@@ -105,9 +186,16 @@ export function previewCoreItemsToSaveMergedPayload(coreItems) {
 	if (!Array.isArray(coreItems)) {
 		return [];
 	}
-	return coreItems.map((row) =>
-		row && typeof row === 'object' ? { ...row } : row
-	);
+	return coreItems.map((row) => {
+		if (!row || typeof row !== 'object') {
+			return row;
+		}
+		const next = stripBootstrapOnlyRowKeys(row);
+		for (const key of EMBEDDED_ROW_COMPUTED_SAVE_KEYS) {
+			delete next[key];
+		}
+		return next;
+	});
 }
 
 /**

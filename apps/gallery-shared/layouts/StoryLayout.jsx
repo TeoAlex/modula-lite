@@ -3,6 +3,7 @@
  *
  * @package
  */
+import './fancyappsCarouselStyles';
 import {
 	useCallback,
 	useEffect,
@@ -45,29 +46,6 @@ function readStorySlideIndex(api) {
 		return visible[0].index;
 	}
 	return 0;
-}
-
-/**
- * @param {*}      $      jQuery instance.
- * @param {Object} config Gallery flat config.
- * @return {boolean}
- */
-function storyLightboxAllowedOnDevice($, config) {
-	if (typeof $ === 'undefined' || !$.fn) {
-		return true;
-	}
-	const devices = config?.lightbox_devices || config?.lightboxDevices;
-	if (!devices || devices === 'both') {
-		return true;
-	}
-	const w = $(window).width();
-	if (devices === 'mobile') {
-		return w < 1024;
-	}
-	if (devices === 'desktop') {
-		return w >= 1024;
-	}
-	return true;
 }
 
 export default function StoryLayout() {
@@ -207,80 +185,24 @@ export default function StoryLayout() {
 	const goNext = useCallback(() => {
 		apiRef.current?.next?.();
 	}, []);
-
-	useEffect(() => {
-		if (useStaticStoryLayout || config.lightbox !== 'fancybox') {
-			return undefined;
-		}
-		const win = typeof window !== 'undefined' ? window : undefined;
-		const $ = win?.jQuery;
-		const main = itemsRef.current;
-		if (!$ || !$.fn || !$.modulaFancybox || !main) {
-			return undefined;
-		}
-
-		const $main = $(main);
-		function onClick(e) {
-			const target = e.target;
-			if (!target || !(target instanceof Element)) {
+	const goToIndex = useCallback(
+		(index) => {
+			const api = apiRef.current;
+			if (!api || typeof index !== 'number' || !Number.isFinite(index)) {
 				return;
 			}
-			const link = target.closest('.modula-item-link');
-			if (!link || link.classList.contains('modula-simple-link')) {
+			const max = (Array.isArray(items) ? items.length : 0) - 1;
+			if (max < 0) {
 				return;
 			}
-			e.preventDefault();
-			if (!storyLightboxAllowedOnDevice($, config)) {
+			const target = Math.max(0, Math.min(index, max));
+			if (target === readStorySlideIndex(api)) {
 				return;
 			}
-			const slides = $main.find('.f-carousel__track');
-			const $items = slides
-				.find('.modula-item')
-				.filter(':not(.modula-simple-link)');
-			const links = $items
-				.map(function mapSlide() {
-					const $item = $(this);
-					const $link = $item.find('.modula-item-link');
-					if (!$link.length) {
-						return null;
-					}
-					const $image = $item.find('img.pic');
-					let imageLink = $image.data('full');
-					if (typeof imageLink === 'undefined') {
-						imageLink = $image.attr('src');
-					}
-					return {
-						src: imageLink,
-						opts: {
-							caption: $link.data('caption'),
-							alt: $image.attr('alt'),
-							thumb: $link.attr('data-thumb'),
-							image_id: $link.attr('data-image-id'),
-						},
-					};
-				})
-				.get()
-				.filter(Boolean);
-			const itemEl = link.closest('.modula-item');
-			const index = $items.index(itemEl);
-			$.modulaFancybox.open(
-				links,
-				config.lightboxOpts || {},
-				index >= 0 ? index : 0
-			);
-		}
-
-		$main.on('click.storyLightbox', '.modula-item-link', onClick);
-		return () => {
-			$main.off('click.storyLightbox', '.modula-item-link', onClick);
-		};
-	}, [
-		config,
-		config.lightbox,
-		config.lightboxOpts,
-		items,
-		useStaticStoryLayout,
-	]);
+			api.goTo?.(target);
+		},
+		[items]
+	);
 
 	const count = Array.isArray(items) ? items.length : 0;
 
@@ -313,6 +235,7 @@ export default function StoryLayout() {
 					activeIndex={activeIndex}
 					onPrev={goPrev}
 					onNext={goNext}
+					onGoTo={goToIndex}
 				/>
 				<div
 					className="modula-items modula-story-carousel f-carousel"

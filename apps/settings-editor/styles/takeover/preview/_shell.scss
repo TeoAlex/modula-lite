@@ -14,16 +14,18 @@
 	}
 }
 
-/* White “floating card” around the live preview (FSE-style) */
+/* Live preview panel — docked metabox-style card (square corners, no drop shadow) */
 .modula-gallery-takeover__preview-card {
 	flex: 1;
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
-	background: $mod-takeover-surface-raised;
+	background: var(--mod-se-preview-bg, #{$mod-takeover-surface-raised});
+	background-clip: padding-box;
 	border-radius: $mod-takeover-radius-preview-card;
-	border: 1px solid $mod-takeover-preview-card-border;
-	box-shadow: $mod-takeover-preview-card-shadow;
+	border: 1px solid var(--mod-se-preview-card-border, #{$mod-takeover-preview-card-border});
+	box-shadow: none;
+	filter: var(--mod-se-preview-card-filter, none);
 	overflow: hidden;
 	box-sizing: border-box;
 	margin-left: 0;
@@ -32,7 +34,7 @@
 		max-width $mod-takeover-transition-panel,
 		margin-left $mod-takeover-transition-panel,
 		transform $mod-takeover-transition-panel,
-		box-shadow $mod-takeover-transition-panel;
+		filter $mod-takeover-transition-panel;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -48,9 +50,9 @@
 	align-items: center;
 	gap: $mod-space-12;
 	padding: $mod-space-8 $mod-space-16 $mod-space-12;
-	background: $mod-takeover-preview-toolbar-bg;
-	border-top: 1px solid $mod-takeover-preview-toolbar-border;
-	color: $mod-takeover-text-base;
+	background: var(--mod-se-preview-toolbar-bg, #{$mod-takeover-preview-toolbar-bg});
+	border-top: 1px solid var(--mod-se-preview-toolbar-border, #{$mod-takeover-preview-toolbar-border});
+	color: var(--mod-se-preview-ink-secondary, #{$mod-takeover-text-base});
 
 	.modula-settings-editor__save-bar {
 		flex-direction: row;
@@ -63,7 +65,7 @@
 
 		p,
 		.components-notice__content {
-			color: $mod-takeover-text-muted;
+			color: var(--mod-se-preview-ink-muted, #{$mod-takeover-text-muted});
 		}
 	}
 }

@@ -30,8 +30,9 @@ export function getGalleryBootstrapQueryKey(galleryId) {
  */
 export function fetchGalleryBootstrapPayload(galleryId) {
 	const id = normalizeGalleryPostId(galleryId);
-	const path = `modula/v2/gallery/${id}/bootstrap?context=settings_editor`;
-	return apiFetch({ path });
+	return apiFetch({
+		path: `modula/v2/gallery/${id}/bootstrap?context=settings_editor`,
+	});
 }
 
 /**

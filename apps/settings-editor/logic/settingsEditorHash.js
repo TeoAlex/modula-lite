@@ -4,37 +4,61 @@
  */
 
 /**
+ * Old v2 category slugs (removed or merged) → current `SETTINGS_EDITOR_CATEGORIES[].name`.
+ * @type {Record<string, string>}
+ */
+const DEPRECATED_V2_CATEGORY_SLUGS = {
+	gallery: 'layout',
+	appearance: 'layout',
+	hover: 'layout',
+	pagination: 'layout',
+	playback: 'lightbox',
+	performance: 'advanced',
+	privacy: 'advanced',
+	proofing: 'advanced',
+	social: 'interaction',
+	download: 'interaction',
+	imageGuardian: 'protection',
+	imageLicensing: 'protection',
+	/** Custom CSS moved under Layout → Style; old deep links open Layout. */
+	custom: 'layout',
+};
+
+/**
  * Legacy `data-tab` / hash segment (from classic Modula settings) → v2 `SETTINGS_EDITOR_CATEGORIES[].name`.
  * @type {Record<string, string>}
  */
 const LEGACY_HASH_TO_CATEGORY = {
-	'modula-general': 'gallery',
+	'modula-general': 'layout',
 	'modula-lightboxes': 'lightbox',
 	'modula-filters': 'filters',
-	'modula-captions': 'appearance',
-	'modula-social': 'social',
-	'modula-image-loaded-effects': 'appearance',
-	'modula-image_licensing': 'imageLicensing',
-	'modula-hover-effect': 'hover',
+	'modula-captions': 'layout',
+	'modula-social': 'interaction',
+	'modula-image-loaded-effects': 'layout',
+	'modula-image_licensing': 'protection',
+	'modula-hover-effect': 'layout',
 	'modula-video': 'video',
-	'modula-style': 'appearance',
-	'modula-speedup': 'performance',
-	'modula-exif': 'privacy',
-	'modula-download': 'download',
-	'modula-zoom': 'interaction',
-	'modula-responsive': 'gallery',
-	'modula-misc': 'imageGuardian',
-	'modula-slideshow': 'playback',
-	'modula-password_protect': 'imageGuardian',
-	'modula-watermark': 'imageGuardian',
-	'modula-customizations': 'custom',
+	'modula-style': 'layout',
+	'modula-speedup': 'advanced',
+	'modula-exif': 'advanced',
+	'modula-download': 'interaction',
+	'modula-zoom': 'advanced',
+	'modula-responsive': 'layout',
+	'modula-misc': 'protection',
+	'modula-slideshow': 'lightbox',
+	'modula-password_protect': 'protection',
+	'modula-watermark': 'protection',
+	'modula-customizations': 'layout',
 	'modula-comments': 'interaction',
-	'modula-pagination': 'pagination',
-	'modula-proofing': 'proofing',
-	'modula-instagram': 'interaction',
+	'modula-pagination': 'layout',
+	'modula-proofing': 'advanced',
+	'modula-instagram': 'advanced',
 };
 
 /**
+ * Parse the takeover category fragment from `#!category` only.
+ * Plain hashes (e.g. Fancybox deeplink `#modulagallery-123-1`) are ignored.
+ *
  * @return {string}
  */
 export function parseHashFragment() {
@@ -47,9 +71,10 @@ export function parseHashFragment() {
 		return decodeURIComponent(bang[1].trim());
 	}
 	const plain = raw.replace(/^#/, '').trim();
-	return plain.startsWith('!')
-		? decodeURIComponent(plain.slice(1).trim())
-		: decodeURIComponent(plain);
+	if (plain.startsWith('!')) {
+		return decodeURIComponent(plain.slice(1).trim());
+	}
+	return '';
 }
 
 /**
@@ -65,6 +90,10 @@ export function resolveEditorCategoryFromHash(fragment, validCategoryNames) {
 	if (set.has(fragment)) {
 		return fragment;
 	}
+	const deprecated = DEPRECATED_V2_CATEGORY_SLUGS[fragment];
+	if (deprecated && set.has(deprecated)) {
+		return deprecated;
+	}
 	const legacy = LEGACY_HASH_TO_CATEGORY[fragment];
 	if (legacy && set.has(legacy)) {
 		return legacy;
@@ -74,19 +103,18 @@ export function resolveEditorCategoryFromHash(fragment, validCategoryNames) {
 
 /**
  * @param {{ name: string }[]} categories
- * @return {{ activeCategory: string, sidebarMode: 'menu' | 'settings' }}
+ * @return {{ activeCategory: string }}
  */
 export function getTakeoverStateFromLocationHash(categories) {
 	const names = categories.map((c) => c.name);
-	const first = names[0] ?? 'gallery';
+	const first = names[0] ?? 'layout';
 	const fragment = parseHashFragment();
 	if (!fragment) {
-		return { activeCategory: first, sidebarMode: 'menu' };
+		return { activeCategory: first };
 	}
 	const resolved = resolveEditorCategoryFromHash(fragment, names);
 	return {
 		activeCategory: resolved || first,
-		sidebarMode: resolved ? 'settings' : 'menu',
 	};
 }
 
@@ -104,7 +132,7 @@ export function replaceSettingsEditorHash(categoryName) {
 	}
 }
 
-/** Remove #! fragment (e.g. when returning to the category list). */
+/** Remove #! fragment from the editor URL. */
 export function clearSettingsEditorHash() {
 	if (typeof window === 'undefined') {
 		return;

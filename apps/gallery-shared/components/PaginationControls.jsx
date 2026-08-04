@@ -1,6 +1,6 @@
 /**
  * Modula Gallery - PaginationControls
- * Page mode: prev/next + page numbers. Infinite-scroll: sentinel + IntersectionObserver.
+ * Page mode: prev/next + page numbers. Infinite-scroll: sentinel. Load-more: button.
  *
  * @package
  */
@@ -8,9 +8,14 @@
 import { useRef, useEffect } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import { useGalleryActions } from '../hooks/useGalleryActions';
+import {
+	buildPaginationLinkItems,
+	resolvePaginationNumber,
+} from '../utils/paginationFromSettings';
 
 export default function PaginationControls() {
 	const pagination = useSelector((state) => state.pagination);
+	const config = useSelector((state) => state.gallery.config || {});
 	const { goToPage, loadMore } = useGalleryActions();
 	const sentinelRef = useRef(null);
 
@@ -36,6 +41,10 @@ export default function PaginationControls() {
 		return () => observer.disconnect();
 	}, [pagination.mode, pagination.loading, pagination.hasMore, loadMore]);
 
+	const positionClass = config.paginationPosition
+		? ` modula-pagination--${config.paginationPosition}`
+		: '';
+
 	if (pagination.mode === 'infinite-scroll') {
 		return (
 			<>
@@ -58,15 +67,40 @@ export default function PaginationControls() {
 		);
 	}
 
-	const { currentPage, totalPages } = pagination;
-	const pages = [];
-	for (let p = 1; p <= Math.min(totalPages, 10); p++) {
-		pages.push(p);
+	if (pagination.mode === 'load-more') {
+		return (
+			<nav
+				className={`modula-pagination modula-pagination--load-more${positionClass}`}
+				aria-label="Gallery pagination"
+				role="navigation"
+			>
+				{pagination.hasMore && (
+					<button
+						type="button"
+						className="modula-pagination__load-more"
+						disabled={pagination.loading}
+						onClick={() => loadMore()}
+					>
+						{pagination.loading ? 'Loading…' : 'Load more'}
+					</button>
+				)}
+			</nav>
+		);
 	}
+
+	const { currentPage, totalPages } = pagination;
+	const maxPageLinks = resolvePaginationNumber({
+		paginationNumber: config.paginationNumber,
+	});
+	const linkItems = buildPaginationLinkItems(
+		currentPage,
+		totalPages,
+		maxPageLinks
+	);
 
 	return (
 		<nav
-			className="modula-pagination"
+			className={`modula-pagination${positionClass}`}
 			aria-label="Gallery pagination"
 			role="navigation"
 		>
@@ -78,19 +112,33 @@ export default function PaginationControls() {
 			>
 				Previous
 			</button>
-			{pages.map((p) => (
-				<button
-					key={p}
-					type="button"
-					className={p === currentPage ? 'active' : ''}
-					disabled={pagination.loading}
-					onClick={() => goToPage(p)}
-					aria-label={`Page ${p}`}
-					aria-current={p === currentPage ? 'page' : undefined}
-				>
-					{p}
-				</button>
-			))}
+			{linkItems.map((item, index) => {
+				if (item.type === 'ellipsis') {
+					return (
+						<span
+							key={`ellipsis-${index}`}
+							className="modula-pagination__ellipsis"
+							aria-hidden="true"
+						>
+							…
+						</span>
+					);
+				}
+				const p = item.page;
+				return (
+					<button
+						key={`page-${p}`}
+						type="button"
+						className={p === currentPage ? 'active' : ''}
+						disabled={pagination.loading}
+						onClick={() => goToPage(p)}
+						aria-label={`Page ${p}`}
+						aria-current={p === currentPage ? 'page' : undefined}
+					>
+						{p}
+					</button>
+				);
+			})}
 			<button
 				type="button"
 				disabled={currentPage >= totalPages || pagination.loading}

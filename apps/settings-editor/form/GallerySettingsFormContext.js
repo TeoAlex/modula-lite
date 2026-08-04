@@ -12,6 +12,15 @@ const GallerySettingsFormContext = createContext(null);
  * @property {(v: string) => void}                                                       setClientError
  * @property {import('react').MutableRefObject<Record<string, Record<string, unknown>>>} baselineRef
  * @property {import('react').MutableRefObject<string>}                                  lastServerSerializedRef
+ * @property {{
+ *   undo: () => void,
+ *   redo: () => void,
+ *   canUndo: boolean,
+ *   canRedo: boolean,
+ *   syncCheckpointFromForm: (values?: Record<string, Record<string, unknown>>) => void,
+ *   adoptCheckpointFromForm: (values?: Record<string, Record<string, unknown>>) => void,
+ *   stackVersion: number,
+ * }} undoRedo
  */
 
 /**

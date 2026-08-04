@@ -3,9 +3,13 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const isProduction = process.env.NODE_ENV === 'production';
 
+// Webpack-emitted gallery chunks (incl. stale vendors-node_modules_* without suffix).
+const WEBPACK_GALLERY_CHUNK =
+	/^(js|css)\/front\/(.*modula-gallery.*\.(js|css|map)|vendors-node_modules_.*\.(js|map))(\?.*)?$/;
+
 const config = {
 	entry: {
-		'modula-gallery': './apps/frontend-gallery/index.jsx',
+		'modula-gallery': './apps/frontend-gallery/loader.js',
 	},
 	resolve: {
 		extensions: ['.jsx', '.js', '.json'],
@@ -14,14 +18,17 @@ const config = {
 		},
 	},
 	output: {
-		filename: 'js/front/modula-gallery.js',
+		filename: 'js/front/[name].js',
+		chunkFilename: 'js/front/[id].modula-gallery.js',
 		path: path.resolve(__dirname, 'assets'),
-		library: {
-			name: 'ModulaGallery',
-			type: 'umd',
-			export: 'default',
-		},
+		publicPath: 'auto',
+		chunkLoadingGlobal: 'webpackChunkModulaGallery',
 		globalObject: 'this',
+		clean: {
+			keep(asset) {
+				return !WEBPACK_GALLERY_CHUNK.test(asset);
+			},
+		},
 	},
 	module: {
 		rules: [
@@ -76,11 +83,30 @@ const config = {
 	},
 	plugins: [
 		new MiniCssExtractPlugin({
-			filename: 'css/front/modula-gallery.css',
+			filename: (pathData) => {
+				const chunkName = pathData.chunk?.name;
+				if (chunkName === 'modula-gallery') {
+					return 'css/front/modula-gallery.css';
+				}
+				return `css/front/${chunkName}.modula-gallery.css`;
+			},
+			chunkFilename: 'css/front/[name].modula-gallery.css',
 		}),
 	],
 	optimization: {
 		minimize: isProduction,
+		splitChunks: {
+			// Entry loader must run synchronously — only split async imports (bootstrap/layouts).
+			chunks: 'async',
+			cacheGroups: {
+				vendor: {
+					test: /[\\/]node_modules[\\/](react|react-dom|react-redux|@reduxjs[\\/]toolkit|reselect|immer|use-sync-external-store|redux)[\\/]/,
+					name: 'vendor',
+					chunks: 'async',
+					priority: 20,
+				},
+			},
+		},
 	},
 	devtool: isProduction ? false : 'source-map',
 	mode: isProduction ? 'production' : 'development',

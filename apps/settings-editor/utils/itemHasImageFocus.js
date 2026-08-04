@@ -12,6 +12,7 @@ import {
 	parseItemFocalCrop,
 	parseItemFocalPoint,
 } from 'gallery-shared/utils/galleryItemImage';
+import { itemUsesCustomGridLetterbox } from 'gallery-shared/utils/customGridTileImageFit';
 
 /** How close to 0.5 still counts as “default center” (float + UX). */
 const FOCAL_CENTER = 0.5;
@@ -51,6 +52,9 @@ function hasNonCenterFocalPoint(item) {
 export function itemHasImageFocusData(item) {
 	if (!item || item.editorPageBreak) {
 		return false;
+	}
+	if (itemUsesCustomGridLetterbox(item)) {
+		return true;
 	}
 	const crop = parseItemFocalCrop(item);
 	if (crop && !isFullFrameFocalCrop(crop)) {

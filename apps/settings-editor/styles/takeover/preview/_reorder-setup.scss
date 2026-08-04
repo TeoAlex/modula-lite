@@ -12,8 +12,8 @@
 	margin: 0;
 	padding: $mod-space-12 $mod-space-12 $mod-space-14;
 	border-radius: $mod-radius-8;
-	background: $mod-takeover-surface-muted;
-	border: 1px solid $mod-takeover-border-light-muted;
+	background: var(--mod-se-aux-surface, #{$mod-takeover-surface-muted});
+	border: 1px solid var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted});
 	box-sizing: border-box;
 }
 
@@ -24,7 +24,7 @@
 	line-height: 1.3;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: $mod-takeover-text-muted;
+	color: var(--mod-se-aux-ink-muted, #{$mod-takeover-text-muted});
 }
 
 /* New images: column layout + full-width segment inside narrow aux panel */
@@ -35,7 +35,7 @@
 }
 
 .modula-gallery-takeover__reorder-setup-block .modula-gallery-takeover__preview-insert-label {
-	color: $mod-takeover-text-strong;
+	color: var(--mod-se-aux-ink, #{$mod-takeover-text-strong});
 	font-size: 13px;
 	font-weight: 600;
 	letter-spacing: normal;
@@ -62,7 +62,8 @@
 	padding: 0;
 	display: flex;
 	flex-direction: column;
-	gap: $mod-space-4;
+	/* Match sort aux: clear air between option “cards” (~8px) */
+	gap: $mod-space-6;
 }
 
 .modula-gallery-takeover__reorder-setup-sort-btn {
@@ -74,9 +75,9 @@
 	padding: $mod-space-8 $mod-space-10;
 	text-align: left;
 	border-radius: $mod-radius-8;
-	background: $mod-takeover-surface-raised;
-	border: 1px solid $mod-takeover-border-light-muted;
-	color: $mod-takeover-text-strong;
+	background: var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised});
+	border: 1px solid var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted});
+	color: var(--mod-se-aux-ink, #{$mod-takeover-text-strong});
 	font-size: 13px;
 	line-height: 1.35;
 	font-weight: 500;
@@ -93,8 +94,8 @@
 		width: 10px;
 		height: 10px;
 		border-radius: 50%;
-		border: 2px solid $mod-takeover-border-light;
-		background: $mod-takeover-surface-raised;
+		border: 2px solid var(--mod-se-aux-border-strong, #{$mod-takeover-border-light});
+		background: var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised});
 		box-sizing: border-box;
 		transition:
 			border-color 0.12s ease,
@@ -102,13 +103,13 @@
 	}
 
 	&:hover:not(:disabled) {
-		background: color-mix(in srgb, $mod-takeover-surface-raised 88%, $mod-takeover-text-base 12%);
-		border-color: $mod-takeover-border-light;
+		background: color-mix(in srgb, var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised}) 88%, var(--mod-se-preview-ink-secondary, #{$mod-takeover-text-base}) 12%);
+		border-color: var(--mod-se-aux-border-strong, #{$mod-takeover-border-light});
 
 		&::before {
 			border-color: color-mix(in srgb,
-					#2271b1 45%,
-					$mod-takeover-border-light);
+				#2271b1 45%,
+				var(--mod-se-aux-border-strong, #{$mod-takeover-border-light}));
 		}
 	}
 
@@ -126,18 +127,26 @@
 		box-shadow: 0 0 0 2px var(--modula-takeover-accent, #{$modula-takeover-accent});
 	}
 
+	/*
+	 * Selected: single 1px accent border only. Do not add an extra box-shadow ring —
+	 * border-color + box-shadow both #2271b1 reads as a thick/double edge vs Sort & order.
+	 */
 	&.is-selected {
 		background: color-mix(in srgb,
-				#2271b1 7%,
-				$mod-takeover-surface-raised);
-		border-color: #2271b1;
-		box-shadow: 0 0 0 1px #2271b1;
+			#2271b1 7%,
+			var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised}));
+		border: 1px solid #2271b1;
+		box-shadow: none;
 
 		&::before {
 			border-color: #2271b1;
 			background: #2271b1;
-			box-shadow: inset 0 0 0 2px $mod-takeover-surface-raised;
+			box-shadow: inset 0 0 0 2px var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised});
 		}
+	}
+
+	&.is-selected:focus-visible {
+		box-shadow: 0 0 0 2px var(--modula-takeover-accent, #{$modula-takeover-accent});
 	}
 }
 
@@ -151,9 +160,9 @@
 	padding: $mod-space-10 $mod-space-10;
 	text-align: left;
 	border-radius: $mod-radius-8;
-	background: $mod-takeover-surface-raised;
-	border: 1px solid $mod-takeover-border-light-muted;
-	color: $mod-takeover-text-strong;
+	background: var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised});
+	border: 1px solid var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted});
+	color: var(--mod-se-aux-ink, #{$mod-takeover-text-strong});
 	font-size: 13px;
 	line-height: 1.4;
 	font-weight: 500;
@@ -166,9 +175,9 @@
 
 	&:hover:not(:disabled) {
 		background: color-mix(in srgb,
-				$mod-takeover-surface-raised 88%,
-				$mod-takeover-text-base 12%);
-		border-color: $mod-takeover-border-light;
+			var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised}) 88%,
+			var(--mod-se-preview-ink-secondary, #{$mod-takeover-text-base}) 12%);
+		border-color: var(--mod-se-aux-border-strong, #{$mod-takeover-border-light});
 	}
 
 	&:disabled {
@@ -186,10 +195,14 @@
 
 	&.is-selected {
 		background: color-mix(in srgb,
-				#2271b1 7%,
-				$mod-takeover-surface-raised);
-		border-color: #2271b1;
-		box-shadow: 0 0 0 1px #2271b1;
+			#2271b1 7%,
+			var(--mod-se-aux-surface-raised, #{$mod-takeover-surface-raised}));
+		border: 1px solid #2271b1;
+		box-shadow: none;
+	}
+
+	&.is-selected:focus-visible {
+		box-shadow: 0 0 0 2px var(--modula-takeover-accent, #{$modula-takeover-accent});
 	}
 }
 
@@ -231,24 +244,28 @@
 	padding: $mod-space-2 $mod-space-6;
 	border-radius: 999px;
 	background: color-mix(in srgb,
-			#2271b1 12%,
-			$mod-takeover-surface-muted);
-	border: 1px solid color-mix(in srgb, #2271b1 28%, $mod-takeover-border-light-muted);
+		#2271b1 12%,
+		var(--mod-se-aux-surface, #{$mod-takeover-surface-muted}));
+	border: 1px solid color-mix(in srgb, #2271b1 28%, var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted}));
 	color: #1d4f91;
 
 	&.is-pro {
 		background: color-mix(in srgb,
-				#50575e 10%,
-				$mod-takeover-surface-muted);
-		border-color: $mod-takeover-border-light;
-		color: $mod-takeover-text-muted;
+			$mod-takeover-pro-badge-bg-mix 22%,
+			var(--mod-se-aux-surface, #{$mod-takeover-surface-muted}));
+		border-color: color-mix(in srgb,
+			$mod-takeover-pro-badge-border-mix 40%,
+			var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted}));
+		color: color-mix(in srgb,
+			$mod-takeover-pro-badge-bg-mix 74%,
+			var(--mod-se-aux-ink, #{$mod-takeover-text-strong}));
 	}
 }
 
 .modula-gallery-takeover__reorder-setup-manual-cta {
 	margin: $mod-space-12 0 0;
 	padding-top: $mod-space-10;
-	border-top: 1px solid $mod-takeover-border-light-muted;
+	border-top: 1px solid var(--mod-se-aux-border-muted, #{$mod-takeover-border-light-muted});
 
 	.components-button {
 		width: 100%;

@@ -17,6 +17,7 @@ import EditorPreviewPageBreakDivider from '../components/EditorPreviewPageBreakD
 import { buildLayoutFlat } from '../utils/justifiedLayout';
 import { useContainerWidth } from '../hooks/useContainerWidth';
 import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import { isCaptionBelowImage } from '../utils/captionPlacement';
 
 const ROW_DEBUG_COLORS = [
 	'#4a90d9',
@@ -64,7 +65,10 @@ function JustifiedGridChunk({
 	rowHeight,
 	lastRowAlignment,
 	debugKeyPrefix,
+	captionBelowImage = false,
 }) {
+	const tileShellOverflow =
+		parseInt(config?.shadowSize ?? 0, 10) > 0 ? 'visible' : 'hidden';
 	const layoutInput = (chunk || []).map((item) => {
 		const w =
 			Number(
@@ -150,8 +154,7 @@ function JustifiedGridChunk({
 						? layoutItem.visualRowIndex
 						: (layoutItem.rowIndex ?? 0);
 				const isLastInRow =
-					!nextItem ||
-					nextItem.visualRowIndex !== currentRowIndex;
+					!nextItem || nextItem.visualRowIndex !== currentRowIndex;
 				const isLastRow = currentRowIndex === lastRowIndex;
 				const shouldGrowToFill =
 					isLastInRow &&
@@ -163,15 +166,26 @@ function JustifiedGridChunk({
 						: 0;
 				const style = {
 					width: slotWidth,
-					height: slotHeight,
 					minWidth: slotWidth,
-					minHeight: slotHeight,
-					maxHeight: slotHeight,
 					margin: marginPerTile,
 					position: 'relative',
-					overflow: 'hidden',
 					flexShrink: 0,
 					boxSizing: 'border-box',
+					...(captionBelowImage
+						? {
+								// Image keeps slotHeight; caption hangs below so the photo
+								// is not squeezed inside a fixed justified shell.
+								height: 'auto',
+								minHeight: slotHeight,
+								maxHeight: 'none',
+								overflow: 'visible',
+							}
+						: {
+								height: slotHeight,
+								minHeight: slotHeight,
+								maxHeight: slotHeight,
+								overflow: tileShellOverflow,
+							}),
 				};
 				if (shouldGrowToFill) {
 					style.flexGrow = 1;
@@ -218,18 +232,29 @@ function JustifiedGridChunk({
 				}
 
 				return (
-					<div key={itemData.id ?? `${debugKeyPrefix}-${i}`} style={style}>
+					<div
+						key={itemData.id ?? `${debugKeyPrefix}-${i}`}
+						className="modula-justified-tile"
+						style={style}
+					>
 						<GalleryItem
 							itemData={itemData}
 							config={config}
 							slotWidth={slotWidth}
 							slotHeight={slotHeight}
-							style={{
-								position: 'absolute',
-								inset: 0,
-								width: '100%',
-								height: '100%',
-							}}
+							style={
+								captionBelowImage
+									? {
+											position: 'relative',
+											width: '100%',
+										}
+									: {
+											position: 'absolute',
+											inset: 0,
+											width: '100%',
+											height: '100%',
+										}
+							}
 							className="modula-item"
 						/>
 					</div>
@@ -251,11 +276,9 @@ export default function JustifiedGridLayout() {
 	const rowHeightRaw = parseInt(config?.rowHeight ?? 180, 10);
 	const rowHeight = Number.isFinite(rowHeightRaw) ? rowHeightRaw : 180;
 	const lastRowAlignment = config?.lastRow ?? 'justify';
+	const captionBelowImage = isCaptionBelowImage(config);
 
-	const chunks = useMemo(
-		() => splitItemsOnEditorPageBreaks(items),
-		[items]
-	);
+	const chunks = useMemo(() => splitItemsOnEditorPageBreaks(items), [items]);
 
 	const totalItems = useMemo(
 		() => chunks.reduce((n, c) => n + c.length, 0),
@@ -317,6 +340,7 @@ export default function JustifiedGridLayout() {
 						rowHeight={rowHeight}
 						lastRowAlignment={lastRowAlignment}
 						debugKeyPrefix={`jg-${ci}`}
+						captionBelowImage={captionBelowImage}
 					/>
 				</Fragment>
 			))}

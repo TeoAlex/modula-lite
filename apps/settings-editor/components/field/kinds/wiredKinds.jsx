@@ -1,5 +1,6 @@
 import FilterNameListControl from '../FilterNameListControl';
 import MediaAttachmentControl from '../MediaAttachmentControl';
+import MediaUrlControl from '../MediaUrlControl';
 import DefaultActiveFilterSelectControl from '../DefaultActiveFilterSelectControl';
 
 /**
@@ -39,6 +40,32 @@ export function renderMediaAttachmentKind({
 			onChange={onChange}
 			disabled={disabled}
 			control={control}
+		/>
+	);
+}
+
+/**
+ * @param {Object}           ctx
+ * @param {Object}           ctx.control
+ * @param {*}                ctx.value
+ * @param {Function}         ctx.onChange
+ * @param {boolean}          ctx.disabled
+ * @param {string|undefined} ctx.help
+ */
+export function renderMediaUrlKind({
+	value,
+	onChange,
+	disabled,
+	control,
+	help,
+}) {
+	return (
+		<MediaUrlControl
+			value={value}
+			onChange={onChange}
+			disabled={disabled}
+			control={control}
+			help={help}
 		/>
 	);
 }

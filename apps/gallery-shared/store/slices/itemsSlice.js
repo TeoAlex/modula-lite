@@ -51,7 +51,8 @@ const itemsSlice = createSlice({
 				}
 				const isAppend =
 					requestArg?.type === 'pagination' &&
-					requestArg?.mode === 'infinite-scroll';
+					(requestArg?.mode === 'infinite-scroll' ||
+						requestArg?.mode === 'load-more');
 				if (isAppend) {
 					state.items.push(...items);
 				} else {

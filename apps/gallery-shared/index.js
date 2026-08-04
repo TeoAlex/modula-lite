@@ -9,7 +9,7 @@ export { createGalleryStore } from './store';
 export { loadGalleryData, createDefaultData } from './utils/data-loader';
 export { buildPreloadedState } from './utils/preloadState';
 export { settingsToConfig } from './utils/settingsToConfig';
-export { getLayoutComponent } from './layouts';
+export { getLayoutLoader } from './layouts';
 export { fetchGalleryBootstrap } from './utils/fetchGalleryBootstrap';
 export {
 	getBootstrapMode,

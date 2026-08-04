@@ -1,34 +1,26 @@
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { useForm } from '@tanstack/react-form';
 import { usePatchGallerySettingsV2Mutation } from '../query/usePatchGallerySettingsV2Mutation';
 import { buildPatchPayload } from '../logic/buildPatchPayload';
+import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
 import { collectPatchValidationErrors } from '../logic/collectPatchValidationErrors';
+import { useGallerySettingsUndoRedo } from './useGallerySettingsUndoRedo';
 
 export function cloneGroupedSettings(data) {
 	return data ? JSON.parse(JSON.stringify(data)) : {};
 }
 
 /**
- * Coerce legacy / empty Speed Up strings to schema defaults.
+ * Stable string for comparing server / bootstrap payloads and `lastServerSerializedRef`.
+ * Use everywhere that assigns or compares that ref (autosave, type confirm, this hook).
  *
  * @param {Record<string, Record<string, unknown>>} grouped
+ * @return {string}
  */
-export function normalizeGroupedDefaults(grouped) {
-	if (!grouped.performance || typeof grouped.performance !== 'object') {
-		return;
-	}
-	const p = grouped.performance;
-	const keys = [
-		'enableOptimization',
-		'thumbnailOptimization',
-		'lightboxOptimization',
-	];
-	for (const k of keys) {
-		const v = p[k];
-		if (v === '' || v === null || v === undefined) {
-			p[k] = 'default';
-		}
-	}
+export function serializeGroupedForServerRef(grouped) {
+	const next = cloneGroupedSettings(grouped);
+	normalizeGroupedDefaults(next);
+	return JSON.stringify(next);
 }
 
 /**
@@ -62,18 +54,38 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		},
 	});
 
+	const undoRedo = useGallerySettingsUndoRedo(form, cloneGroupedSettings);
+
+	const formApiRef = useRef(form);
+	formApiRef.current = form;
+
+	const syncCheckpointRef = useRef(undoRedo.syncCheckpointFromForm);
+	syncCheckpointRef.current = undoRedo.syncCheckpointFromForm;
+
+	const groupedPayloadSignature = useMemo(
+		() => serializeGroupedForServerRef(groupedPayload),
+		[groupedPayload]
+	);
+
 	useEffect(() => {
-		const next = cloneGroupedSettings(groupedPayload);
-		normalizeGroupedDefaults(next);
-		const serialized = JSON.stringify(next);
-		if (serialized === lastServerSerializedRef.current) {
+		if (groupedPayloadSignature === lastServerSerializedRef.current) {
 			return;
 		}
-		lastServerSerializedRef.current = serialized;
+		const pendingPatch = buildPatchPayload(
+			formApiRef.current.state.values,
+			baselineRef.current
+		);
+		if (Object.keys(pendingPatch).length > 0) {
+			return;
+		}
+		lastServerSerializedRef.current = groupedPayloadSignature;
+		const next = cloneGroupedSettings(groupedPayload);
+		normalizeGroupedDefaults(next);
 		baselineRef.current = next;
 		setClientError('');
-		form.reset(next);
-	}, [groupedPayload, form]);
+		formApiRef.current.reset(next);
+		syncCheckpointRef.current();
+	}, [groupedPayloadSignature, groupedPayload]);
 
 	return {
 		form,
@@ -82,5 +94,6 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		setClientError,
 		baselineRef,
 		lastServerSerializedRef,
+		undoRedo,
 	};
 }

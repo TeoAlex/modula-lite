@@ -1,16 +1,3 @@
-// Live preview column: split into `preview/*` partials for maintainability.
-// Order matters for cascade (specificity ties and source order).
-
-@use 'preview/shell';
-@use 'preview/reorder-panel';
-@use 'preview/reorder-setup';
-@use 'preview/aux-form-field';
-@use 'preview/sort-split';
-@use 'preview/live-preview-region';
-@use 'preview/preview-chrome';
-@use 'preview/folder-import-modal';
-@use 'preview/zip-and-importers';
-@use 'preview/live-preview-pagebreak-admin';
-@use 'preview/image-metadata-modal';
-@use 'preview/focus-point-modal';
-@use 'preview/content-block-edit';
+// Deprecated aggregator — use preview-critical + preview-features instead.
+@use 'preview-critical';
+@use 'preview-features';

@@ -1,15 +1,21 @@
 /**
  * Modula Gallery - Slider layout (Fancyapps Carousel, align with Modula Pro)
  *
+ * Thumbnail strip (@see https://fancyapps.com/carousel/plugins/thumbs/):
+ * - Visible thumbnails > 0 → classic + Sync, paged N-at-a-time.
+ * - Otherwise `modern` when slides to show/scroll are both 1; classic Sync for multi-tile.
+ *
  * @package
  */
 
+import './fancyappsCarouselStyles';
 import { useEffect, useMemo, useRef } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import { Carousel, Autoplay, Arrows, Lazyload, Thumbs } from '@fancyapps/ui';
 import { Dots } from '@fancyapps/ui/dist/carousel/carousel.dots.js';
 import SliderItem from '../components/SliderItem';
 import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
+import { resolveSliderNavigationStep } from '../utils/sliderSettingsToCarousel';
 
 /**
  * Refresh per-slide offsets (Carousel internal J list) before reading .offset.
@@ -26,7 +32,7 @@ function refreshCarouselSlideMetrics(api) {
 }
 
 /**
- * Animate track position (same-page “step” when slides share one Fancy page).
+ * Animate track position when pages are merged (no Thumbs Sync to keep in sync).
  *
  * @param {*}      api       - Fancyapps Carousel instance.
  * @param {number} targetPos - Track position k.
@@ -49,47 +55,46 @@ function tweenCarouselToPosition(api, targetPos) {
 	}
 }
 
-/**
- * Match Pro lightbox device gating when config exposes lightbox_devices.
- *
- * @param {*}      $      jQuery instance.
- * @param {Object} config Gallery flat config.
- * @return {boolean} Whether opening Fancybox is allowed for the current viewport.
- */
-function sliderLightboxAllowedOnDevice($, config) {
-	if (typeof $ === 'undefined' || !$.fn) {
-		return true;
-	}
-	const devices = config?.lightbox_devices || config?.lightboxDevices;
-	if (!devices || devices === 'both') {
-		return true;
-	}
-	const w = $(window).width();
-	if (devices === 'mobile') {
-		return w < 1024;
-	}
-	if (devices === 'desktop') {
-		return w >= 1024;
-	}
-	return true;
-}
-
 export default function SliderLayout() {
 	const items = useSelector((state) => state.items.items);
 	const config = useSelector((state) => state.gallery.config);
 	const itemsRef = useRef(null);
 
-	const { carouselOptions, useAutoplayPlugin, useThumbsPlugin, navStep } =
+	const { carouselOptions, useAutoplayPlugin, useThumbsPlugin, navSteps } =
 		useMemo(() => {
 			const sc = config?.sliderCarousel;
 			return {
 				carouselOptions: sc?.carouselOptions || {},
 				useAutoplayPlugin: !!sc?.useAutoplayPlugin,
 				useThumbsPlugin: !!sc?.useThumbsPlugin,
-				navStep: Math.max(
-					0,
-					parseInt(sc?.navigationStepBySlide ?? 0, 10)
-				),
+				navSteps: {
+					desktop: Math.max(
+						0,
+						parseInt(sc?.navigationSteps?.desktop ?? 0, 10) || 0
+					),
+					tablet: Math.max(
+						0,
+						parseInt(
+							sc?.navigationSteps?.tablet ??
+								sc?.navigationStepBySlide ??
+								0,
+							10
+						) || 0
+					),
+					mobile: Math.max(
+						0,
+						parseInt(
+							sc?.navigationSteps?.mobile ??
+								sc?.navigationStepBySlide ??
+								0,
+							10
+						) || 0
+					),
+					fallback: Math.max(
+						0,
+						parseInt(sc?.navigationStepBySlide ?? 0, 10) || 0
+					),
+				},
 			};
 		}, [config.sliderCarousel]);
 
@@ -139,21 +144,30 @@ export default function SliderLayout() {
 		const nativeNext = mainInstance.next.bind(mainInstance);
 		const nativePrev = mainInstance.prev.bind(mainInstance);
 
+		const currentNavStep = () =>
+			resolveSliderNavigationStep(
+				navSteps,
+				navSteps.fallback,
+				config?.previewViewport
+			);
+
 		/**
-		 * Slick slidesToScroll &lt; slidesToShow: Fancyapps pages are one slide wide
-		 * while CSS shows N tiles — override next/prev to jump by scroll count.
-		 * Re-apply on refresh (breakpoints / resize) so arrows keep correct steps.
-		 *
-		 * Uses the leftmost visible slide when possible (Slick-style row advance);
-		 * falls back to native next/prev if no page matches (center / merged pages).
+		 * When slidesToScroll differs from the native page size, step by slide count.
+		 * With Thumbs classic Sync, always use goTo so `change` keeps the strip aligned.
+		 * Step follows tablet/mobile scrolls via matchMedia (or editor previewViewport).
 		 */
 		function patchStepNavigation() {
+			const navStep = currentNavStep();
 			if (navStep <= 0) {
+				mainInstance.next = nativeNext;
+				mainInstance.prev = nativePrev;
 				return;
 			}
 			const slides = mainInstance.getSlides();
 			const slideCount = slides.length;
 			if (slideCount < 2) {
+				mainInstance.next = nativeNext;
+				mainInstance.prev = nativePrev;
 				return;
 			}
 			const goBy = (delta) => {
@@ -179,12 +193,20 @@ export default function SliderLayout() {
 					(inDelta > 0 ? nativeNext : nativePrev)();
 					return;
 				}
-				/*
-				 * Prefer track delta from slide offsets (Slick steps by slidesToScroll).
-				 * goTo(page) / native next are page-based; forward often fell through to
-				 * nativeNext() (~one slide) while prev still used goTo(previous page).
-				 * Offset tween matches both directions for arbitrary scroll steps.
-				 */
+
+				const pTarget = mainInstance.getPageIndex(nextIdx);
+				const pCur = mainInstance.getPageIndex();
+				if (pTarget >= 0 && pTarget !== pCur) {
+					mainInstance.goTo(pTarget, { transition: 'tween' });
+					return;
+				}
+
+				/* No Thumbs: offset tween for merged multi-tile pages. */
+				if (useThumbsPlugin) {
+					(inDelta > 0 ? nativeNext : nativePrev)();
+					return;
+				}
+
 				refreshCarouselSlideMetrics(mainInstance);
 				const curSlide = slides[cur];
 				const tgtSlide = slides[nextIdx];
@@ -212,20 +234,14 @@ export default function SliderLayout() {
 						return;
 					}
 				}
-				const pTarget = mainInstance.getPageIndex(nextIdx);
-				const pCur = mainInstance.getPageIndex();
-				if (pTarget >= 0 && pTarget !== pCur) {
-					mainInstance.goTo(pTarget, { transition: 'tween' });
-					return;
-				}
 				(inDelta > 0 ? nativeNext : nativePrev)();
 			};
 			mainInstance.next = () => {
-				goBy(navStep);
+				goBy(currentNavStep());
 				return mainInstance;
 			};
 			mainInstance.prev = () => {
-				goBy(-navStep);
+				goBy(-currentNavStep());
 				return mainInstance;
 			};
 		}
@@ -241,80 +257,51 @@ export default function SliderLayout() {
 		optionsSignature,
 		useAutoplayPlugin,
 		useThumbsPlugin,
-		navStep,
+		navSteps,
 		carouselOptions,
+		config?.previewViewport,
 	]);
 
-	useEffect(() => {
-		if (config.lightbox !== 'fancybox') {
-			return undefined;
-		}
-		const win = typeof window !== 'undefined' ? window : undefined;
-		const $ = win?.jQuery;
-		const main = itemsRef.current;
-		if (!$ || !$.fn || !$.modulaFancybox || !main) {
-			return undefined;
-		}
-
-		const $main = $(main);
-		function onClick(e) {
-			const target = e.target;
-			if (!target || !(target instanceof Element)) {
-				return;
-			}
-			const link = target.closest('.modula-item-link');
-			if (!link || link.classList.contains('modula-simple-link')) {
-				return;
-			}
-			e.preventDefault();
-			if (!sliderLightboxAllowedOnDevice($, config)) {
-				return;
-			}
-			const slides = $main.find('.f-carousel__track');
-			const $items = slides
-				.find('.modula-item')
-				.filter(':not(.modula-simple-link)');
-			const links = $items
-				.map(function mapSlide() {
-					const $item = $(this);
-					const $link = $item.find('.modula-item-link');
-					if (!$link.length) {
-						return null;
-					}
-					const $image = $item.find('img.pic');
-					let imageLink = $image.data('full');
-					if (typeof imageLink === 'undefined') {
-						imageLink = $image.attr('src');
-					}
-					return {
-						src: imageLink,
-						opts: {
-							caption: $link.data('caption'),
-							alt: $image.attr('alt'),
-							thumb: $link.attr('data-thumb'),
-							image_id: $link.attr('data-image-id'),
-						},
-					};
-				})
-				.get()
-				.filter(Boolean);
-			const itemEl = link.closest('.modula-item');
-			const index = $items.index(itemEl);
-			$.modulaFancybox.open(
-				links,
-				config.lightboxOpts || {},
-				index >= 0 ? index : 0
-			);
-		}
-
-		$main.on('click.sliderLightbox', '.modula-item-link', onClick);
-		return () => {
-			$main.off('click.sliderLightbox', '.modula-item-link', onClick);
-		};
-	}, [config, config.lightbox, config.lightboxOpts, items]);
+	const sliderAdaptiveHeight = !!config?.sliderCarousel?.adaptiveHeight;
+	const slideAspectRatio = config?.sliderCarousel?.slideAspectRatio;
+	const thumbsStripStyle = config?.sliderCarousel?.thumbsStripStyle;
+	const thumbsEqualSlots = Boolean(config?.sliderCarousel?.thumbsEqualSlots);
+	const thumbsPaged = Boolean(config?.sliderCarousel?.thumbsPaged);
+	const sliderFillCrop = Boolean(config?.sliderFillCrop);
+	const arrowsEnabled = Boolean(config?.sliderCarousel?.arrowsEnabled);
+	const arrowsInside = Boolean(config?.sliderCarousel?.arrowsInside);
+	const sliderShellStyle = {
+		...(!sliderAdaptiveHeight && slideAspectRatio
+			? { '--modula-slider-slide-aspect': slideAspectRatio }
+			: undefined),
+		...(thumbsStripStyle && typeof thumbsStripStyle === 'object'
+			? thumbsStripStyle
+			: undefined),
+	};
 
 	return (
-		<div className="modula-slider">
+		<div
+			className={[
+				'modula-slider',
+				sliderAdaptiveHeight
+					? 'modula-slider--adaptive-height'
+					: 'modula-slider--fixed-height',
+				sliderFillCrop
+					? 'modula-slider--fill-crop'
+					: 'modula-slider--scale-down',
+				arrowsEnabled && arrowsInside
+					? 'modula-slider--arrows-inside'
+					: '',
+				arrowsEnabled && !arrowsInside
+					? 'modula-slider--arrows-outside'
+					: '',
+				thumbsEqualSlots ? 'modula-slider--thumbs-equal-slots' : '',
+				thumbsPaged ? 'modula-slider--thumbs-paged' : '',
+			]
+				.filter(Boolean)
+				.join(' ')}
+			style={sliderShellStyle}
+		>
 			<div
 				className="modula-items"
 				ref={itemsRef}

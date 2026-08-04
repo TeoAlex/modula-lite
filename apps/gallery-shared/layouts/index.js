@@ -1,49 +1,30 @@
 /**
- * Modula Gallery - Layout component map (config.type → component)
+ * Modula Gallery - Layout component loaders (config.type → dynamic import)
  *
  * @package
  */
 
-import BaseLayout from './BaseLayout';
-import CreativeGalleryLayout from './CreativeGalleryLayout';
-import MasonryLayout from './MasonryLayout';
-import GridLayout from './GridLayout';
-import CustomGridLayout from './CustomGridLayout';
-import SliderLayout from './SliderLayout';
-import VideoLayout from './VideoLayout';
-import BnbLayout from './BnbLayout';
-import JustifiedGridLayout from './JustifiedGridLayout';
-import ParallaxMasonryLayout from './ParallaxMasonryLayout';
-import StoryLayout from './StoryLayout';
-import UniformGridLayout from './UniformGridLayout';
-
-const LAYOUT_MAP = {
-	'creative-gallery': CreativeGalleryLayout,
-	'justified-grid': JustifiedGridLayout,
-	'custom-grid': CustomGridLayout,
-	grid: MasonryLayout,
-	slider: SliderLayout,
-	story: StoryLayout,
-	'uniform-grid': UniformGridLayout,
-	video: VideoLayout,
-	bnb: BnbLayout,
-	'parallax-masonry': ParallaxMasonryLayout,
+const LAYOUT_LOADERS = {
+	'creative-gallery': () => import('./CreativeGalleryLayout'),
+	'justified-grid': () => import('./JustifiedGridLayout'),
+	'custom-grid': () => import('./CustomGridLayout'),
+	grid: () => import('./MasonryLayout'),
+	slider: () => import('./SliderLayout'),
+	story: () => import('./StoryLayout'),
+	'uniform-grid': () => import('./UniformGridLayout'),
+	'fit-grid': () => import('./FitGridLayout'),
+	video: () => import('./VideoLayout'),
+	bnb: () => import('./BnbLayout'),
+	'parallax-masonry': () => import('./ParallaxMasonryLayout'),
+	polaroid: () => import('./PolaroidGalleryLayout'),
 };
 
-export function getLayoutComponent(type) {
-	return LAYOUT_MAP[type] || BaseLayout;
+/**
+ * @param {string} type Gallery layout type from config.
+ * @returns {() => Promise<{ default: import('react').ComponentType<Record<string, never>> }>}
+ */
+export function getLayoutLoader(type) {
+	return LAYOUT_LOADERS[type] ?? (() => import('./BaseLayout'));
 }
 
-export default BaseLayout;
-export {
-	CreativeGalleryLayout,
-	MasonryLayout,
-	GridLayout,
-	CustomGridLayout,
-	SliderLayout,
-	VideoLayout,
-	BnbLayout,
-	ParallaxMasonryLayout,
-	StoryLayout,
-	UniformGridLayout,
-};
+export default getLayoutLoader;

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Modula Gallery - Frontend Data Adapter
  * Converts existing Modula settings/items to new JSON format for modern frontend
@@ -16,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Translates existing Modula data format to new frontend JSON format
  */
 class Modula_Frontend_Adapter {
+
 
 	/**
 	 * Check if adapter should output data
@@ -114,6 +116,22 @@ class Modula_Frontend_Adapter {
 		 * @return array
 		 */
 		return apply_filters( 'modula_frontend_adapter_config', $config, $settings, $type );
+	}
+
+	/**
+	 * Grid coordinate from modula-images row: empty string means "not placed" (let JS packer run).
+	 *
+	 * @param mixed $value Raw gridX or gridY.
+	 * @return int|null Integer cell index, or null when unset / empty.
+	 */
+	private static function custom_grid_coord_from_row( $value ) {
+		if ( null === $value || '' === $value ) {
+			return null;
+		}
+		if ( is_string( $value ) && '' === trim( $value ) ) {
+			return null;
+		}
+		return absint( $value );
 	}
 
 	/**
@@ -248,16 +266,41 @@ class Modula_Frontend_Adapter {
 		if ( 'custom-grid' === $settings['type'] ) {
 			$converted_item['width']  = isset( $image['width'] ) ? absint( $image['width'] ) : 2;
 			$converted_item['height'] = isset( $image['height'] ) ? absint( $image['height'] ) : 2;
+			if ( isset( $image['gridX'] ) ) {
+				$gx = self::custom_grid_coord_from_row( $image['gridX'] );
+				if ( null !== $gx ) {
+					$converted_item['gridX'] = $gx;
+				}
+			}
+			if ( isset( $image['gridY'] ) ) {
+				$gy = self::custom_grid_coord_from_row( $image['gridY'] );
+				if ( null !== $gy ) {
+					$converted_item['gridY'] = $gy;
+				}
+			}
+			if ( isset( $image['gridLocked'] ) ) {
+				$converted_item['gridLocked'] = absint( $image['gridLocked'] ) ? 1 : 0;
+			}
 		}
 
 		$converted_item['togglelightbox'] = isset( $image['togglelightbox'] ) ? absint( $image['togglelightbox'] ) : 0;
-		$converted_item['hide_title']      = isset( $image['hide_title'] ) ? absint( $image['hide_title'] ) : 0;
-		$converted_item['link']             = isset( $image['link'] ) ? (string) $image['link'] : '';
-		$converted_item['target']          = isset( $image['target'] ) ? absint( $image['target'] ) : 0;
+		$converted_item['hide_title']     = isset( $image['hide_title'] ) ? absint( $image['hide_title'] ) : 0;
+		$converted_item['link']           = isset( $image['link'] ) ? (string) $image['link'] : '';
+		$converted_item['target']         = isset( $image['target'] ) ? absint( $image['target'] ) : 0;
+		if ( isset( $image['filters'] ) && is_scalar( $image['filters'] ) ) {
+			$converted_item['filters'] = (string) $image['filters'];
+		}
+		if ( isset( $item_data['image_licensing'] ) && is_scalar( $item_data['image_licensing'] ) ) {
+			$converted_item['image_licensing'] = (string) $item_data['image_licensing'];
+		} elseif ( isset( $image['image_licensing'] ) && is_scalar( $image['image_licensing'] ) ) {
+			$converted_item['image_licensing'] = (string) $image['image_licensing'];
+		}
 
 		$converted_item = self::with_focal_fields( $converted_item, $image );
+		$converted_item = self::with_tile_image_fit( $converted_item, $image );
 
 		$converted_item = self::with_react_video_fields( $converted_item, $image, $item_data );
+		$converted_item = self::with_exif_fields( $converted_item, $image );
 
 		/**
 		 * Filter: modula_frontend_adapter_item
@@ -283,14 +326,21 @@ class Modula_Frontend_Adapter {
 	 * @return array|null Converted item or null if invalid.
 	 */
 	public static function convert_item_from_item_data( $item_data, $image, $settings, $all_images = array() ) {
-		if ( empty( $item_data ) || empty( $image['id'] ) ) {
+		$is_video_template = class_exists( '\Modula\V2\Images\Adapter' )
+			? \Modula\V2\Images\Adapter::is_video_template_row( $image )
+			: ( isset( $image['video_template'] ) && 1 === (int) $image['video_template'] );
+
+		if ( empty( $item_data ) ) {
 			return null;
 		}
-		$data_full    = '';
+		if ( ! $is_video_template && empty( $image['id'] ) ) {
+			return null;
+		}
+		$data_full = '';
 		if ( ! empty( $item_data['img_attributes']['data-full'] ) && is_string( $item_data['img_attributes']['data-full'] ) ) {
 			$data_full = $item_data['img_attributes']['data-full'];
 		}
-		$full_img_src   = isset( $item_data['image_full'] ) ? $item_data['image_full'] : wp_get_original_image_url( $image['id'] );
+		$full_img_src = isset( $item_data['image_full'] ) ? $item_data['image_full'] : wp_get_original_image_url( $image['id'] );
 		if ( ! $full_img_src && $data_full ) {
 			$full_img_src = $data_full;
 		}
@@ -316,10 +366,14 @@ class Modula_Frontend_Adapter {
 		if ( ! $thumb_fallback && $data_full ) {
 			$thumb_fallback = $data_full;
 		}
+		$item_id = $is_video_template && isset( $image['id'] )
+			? (string) $image['id']
+			: absint( $image['id'] );
+
 		$converted_item = array(
-			'id'              => absint( $image['id'] ),
-			'title'           => isset( $item_data['title'] ) ? $item_data['title'] : '',
-			'description'     => isset( $item_data['description'] ) ? $item_data['description'] : '',
+			'id'              => $item_id,
+			'title'           => isset( $item_data['title'] ) && is_scalar( $item_data['title'] ) ? (string) $item_data['title'] : '',
+			'description'     => isset( $item_data['description'] ) && is_scalar( $item_data['description'] ) ? (string) $item_data['description'] : '',
 			'alt'             => isset( $item_data['img_attributes']['alt'] ) ? $item_data['img_attributes']['alt'] : '',
 			'src'             => $src_from_item,
 			'thumbnail'       => $thumb_fallback,
@@ -342,23 +396,72 @@ class Modula_Frontend_Adapter {
 		if ( 'custom-grid' === ( $settings['type'] ?? '' ) ) {
 			$converted_item['width']  = isset( $image['width'] ) ? absint( $image['width'] ) : 2;
 			$converted_item['height'] = isset( $image['height'] ) ? absint( $image['height'] ) : 2;
+			// Match convert_item(): v2 shortcode bootstrap uses this path; grid coords must reach React or layout reverts to packer.
+			if ( isset( $image['gridX'] ) ) {
+				$gx = self::custom_grid_coord_from_row( $image['gridX'] );
+				if ( null !== $gx ) {
+					$converted_item['gridX'] = $gx;
+				}
+			}
+			if ( isset( $image['gridY'] ) ) {
+				$gy = self::custom_grid_coord_from_row( $image['gridY'] );
+				if ( null !== $gy ) {
+					$converted_item['gridY'] = $gy;
+				}
+			}
+			if ( isset( $image['gridLocked'] ) ) {
+				$converted_item['gridLocked'] = absint( $image['gridLocked'] ) ? 1 : 0;
+			}
 		}
 
 		// Per-image modula-images fields for admin metadata modal & PATCH parity (hideTitle alone is display-oriented).
 		$converted_item['togglelightbox'] = isset( $image['togglelightbox'] ) ? absint( $image['togglelightbox'] ) : 0;
-		$converted_item['hide_title']      = isset( $image['hide_title'] ) ? absint( $image['hide_title'] ) : 0;
-		$converted_item['link']             = isset( $image['link'] ) ? (string) $image['link'] : '';
-		$converted_item['target']           = isset( $image['target'] ) ? absint( $image['target'] ) : 0;
+		$converted_item['hide_title']     = isset( $image['hide_title'] ) ? absint( $image['hide_title'] ) : 0;
+		$converted_item['link']           = isset( $image['link'] ) ? (string) $image['link'] : '';
+		$converted_item['target']         = isset( $image['target'] ) ? absint( $image['target'] ) : 0;
+		if ( isset( $image['filters'] ) && is_scalar( $image['filters'] ) ) {
+			$converted_item['filters'] = (string) $image['filters'];
+		}
+		if ( isset( $item_data['image_licensing'] ) && is_scalar( $item_data['image_licensing'] ) ) {
+			$converted_item['image_licensing'] = (string) $item_data['image_licensing'];
+		} elseif ( isset( $image['image_licensing'] ) && is_scalar( $image['image_licensing'] ) ) {
+			$converted_item['image_licensing'] = (string) $image['image_licensing'];
+		}
 
 		$converted_item = self::with_focal_fields( $converted_item, $image );
+		$converted_item = self::with_tile_image_fit( $converted_item, $image );
 
 		$converted_item = self::with_react_video_fields( $converted_item, $image, $item_data );
+
+		foreach (
+			array(
+				'video_template',
+				'video_url',
+				'video_title',
+				'video_alt',
+				'video_description',
+				'video_thumbnail',
+				'video_width',
+				'video_height',
+				'autoplay_thumbnail',
+				'autoplay_lightbox',
+				'loop_video',
+			) as $video_key
+		) {
+			if ( array_key_exists( $video_key, $image ) ) {
+				$converted_item[ $video_key ] = $image[ $video_key ];
+			}
+		}
+
+		$converted_item = self::with_exif_fields( $converted_item, $image );
 
 		return apply_filters( 'modula_frontend_adapter_item', $converted_item, $image, $item_data, $settings );
 	}
 
 	/**
-	 * Readable foreground hex (#111111 or #ffffff) for a solid background color.
+	 * Readable foreground color for a solid background color.
+	 * Keeps a small hue relation by mixing toward dark/light "ink" colors, then
+	 * requires WCAG-like contrast (>= 4.5). Falls back to black/white only if needed.
 	 *
 	 * @param string $hex `sanitize_hex_color`-compatible value.
 	 * @return string
@@ -368,22 +471,134 @@ class Modula_Frontend_Adapter {
 		if ( ! $hex ) {
 			return '#ffffff';
 		}
-		$hex = strtoupper( ltrim( $hex, '#' ) );
-		if ( 3 === strlen( $hex ) ) {
-			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+
+		$raw = strtoupper( ltrim( $hex, '#' ) );
+		if ( 3 === strlen( $raw ) ) {
+			$raw = $raw[0] . $raw[0] . $raw[1] . $raw[1] . $raw[2] . $raw[2];
 		}
-		if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
+		if ( 6 !== strlen( $raw ) || ! ctype_xdigit( $raw ) ) {
 			return '#ffffff';
 		}
-		$r = hexdec( substr( $hex, 0, 2 ) );
-		$g = hexdec( substr( $hex, 2, 2 ) );
-		$b = hexdec( substr( $hex, 4, 2 ) );
-		$to_lin = static function ( $c ) {
+
+		$bg = array(
+			'r' => hexdec( substr( $raw, 0, 2 ) ),
+			'g' => hexdec( substr( $raw, 2, 2 ) ),
+			'b' => hexdec( substr( $raw, 4, 2 ) ),
+		);
+
+		$to_lin    = static function ( $c ) {
 			$c = (float) $c / 255.0;
 			return ( $c <= 0.03928 ) ? ( $c / 12.92 ) : pow( ( $c + 0.055 ) / 1.055, 2.4 );
 		};
-		$l = 0.2126 * $to_lin( $r ) + 0.7152 * $to_lin( $g ) + 0.0722 * $to_lin( $b );
-		return ( $l > 0.45 ) ? '#111111' : '#ffffff';
+		$luminance = static function ( $rgb ) use ( $to_lin ) {
+			return 0.2126 * $to_lin( $rgb['r'] ) + 0.7152 * $to_lin( $rgb['g'] ) + 0.0722 * $to_lin( $rgb['b'] );
+		};
+		$mix       = static function ( $from, $to, $amount ) {
+			$t = max( 0.0, min( 1.0, (float) $amount ) );
+			return array(
+				'r' => (int) round( $from['r'] + ( $to['r'] - $from['r'] ) * $t ),
+				'g' => (int) round( $from['g'] + ( $to['g'] - $from['g'] ) * $t ),
+				'b' => (int) round( $from['b'] + ( $to['b'] - $from['b'] ) * $t ),
+			);
+		};
+		$to_hex    = static function ( $rgb ) {
+			return sprintf( '#%02x%02x%02x', $rgb['r'], $rgb['g'], $rgb['b'] );
+		};
+		$contrast  = static function ( $la, $lb ) {
+			$light = max( $la, $lb );
+			$dark  = min( $la, $lb );
+			return ( $light + 0.05 ) / ( $dark + 0.05 );
+		};
+
+		$bg_l              = $luminance( $bg );
+		$prefers_dark_text = $bg_l > 0.45;
+		$mix_levels        = array( 0.86, 0.78, 0.7, 0.62 );
+		$anchors           = $prefers_dark_text
+			? array(
+				array(
+					'r' => 17,
+					'g' => 24,
+					'b' => 39,
+				), // #111827
+				array(
+					'r' => 17,
+					'g' => 17,
+					'b' => 17,
+				), // #111111
+			)
+			: array(
+				array(
+					'r' => 249,
+					'g' => 250,
+					'b' => 251,
+				), // #f9fafb
+				array(
+					'r' => 255,
+					'g' => 255,
+					'b' => 255,
+				), // #ffffff
+			);
+
+		foreach ( $anchors as $anchor ) {
+			foreach ( $mix_levels as $level ) {
+				$candidate = $mix( $bg, $anchor, $level );
+				$c_l       = $luminance( $candidate );
+				if ( $contrast( $bg_l, $c_l ) < 4.5 ) {
+					continue;
+				}
+				return $to_hex( $candidate );
+			}
+		}
+
+		$black_l = $luminance(
+			array(
+				'r' => 17,
+				'g' => 17,
+				'b' => 17,
+			)
+		);
+		$white_l = $luminance(
+			array(
+				'r' => 255,
+				'g' => 255,
+				'b' => 255,
+			)
+		);
+		return ( $contrast( $bg_l, $black_l ) >= $contrast( $bg_l, $white_l ) ) ? '#111111' : '#ffffff';
+	}
+
+	/**
+	 * Pure black/white ink for content blocks with a background image
+	 * (hue-mixed Auto text looks washed over photos).
+	 *
+	 * @param string $hex Background / overlay hex.
+	 * @return string
+	 */
+	public static function solid_contrasting_hex_for_background( $hex ) {
+		$hex = sanitize_hex_color( (string) $hex );
+		if ( ! $hex ) {
+			return '#111111';
+		}
+
+		$raw = strtoupper( ltrim( $hex, '#' ) );
+		if ( 3 === strlen( $raw ) ) {
+			$raw = $raw[0] . $raw[0] . $raw[1] . $raw[1] . $raw[2] . $raw[2];
+		}
+		if ( 6 !== strlen( $raw ) || ! ctype_xdigit( $raw ) ) {
+			return '#111111';
+		}
+
+		$r = hexdec( substr( $raw, 0, 2 ) );
+		$g = hexdec( substr( $raw, 2, 2 ) );
+		$b = hexdec( substr( $raw, 4, 2 ) );
+
+		$to_lin    = static function ( $c ) {
+			$c = (float) $c / 255.0;
+			return ( $c <= 0.03928 ) ? ( $c / 12.92 ) : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+		};
+		$luminance = 0.2126 * $to_lin( $r ) + 0.7152 * $to_lin( $g ) + 0.0722 * $to_lin( $b );
+
+		return ( $luminance > 0.45 ) ? '#111111' : '#ffffff';
 	}
 
 	/**
@@ -404,45 +619,134 @@ class Modula_Frontend_Adapter {
 	}
 
 	/**
-	 * Google Fonts available for v2 content blocks (aligned with `contentBlockLayout.js` `BLOCK_FONT_FAMILY_CSS`).
-	 * Keys are stored as `blockFontPreset` on embedded rows. Loads via fonts.googleapis.com when needed.
-	 * Adding a family: update this registry, JS map, and run `npm run build:frontend-gallery` + `build:settings-editor`.
+	 * Convert a hex color + opacity percent to an rgba() CSS value.
+	 *
+	 * @param string $hex         Hex color.
+	 * @param int    $opacity_pct Opacity 0–100.
+	 * @return string Empty string when hex is invalid.
+	 */
+	public static function hex_to_rgba( $hex, $opacity_pct ) {
+		$hex = sanitize_hex_color( (string) $hex );
+		if ( ! $hex ) {
+			return '';
+		}
+		$raw = ltrim( $hex, '#' );
+		if ( 3 === strlen( $raw ) ) {
+			$raw = $raw[0] . $raw[0] . $raw[1] . $raw[1] . $raw[2] . $raw[2];
+		}
+		if ( 6 !== strlen( $raw ) || ! ctype_xdigit( $raw ) ) {
+			return '';
+		}
+		$opacity_pct = max( 0, min( 100, (int) $opacity_pct ) );
+		$a           = $opacity_pct / 100;
+		return sprintf(
+			'rgba(%d,%d,%d,%s)',
+			hexdec( substr( $raw, 0, 2 ) ),
+			hexdec( substr( $raw, 2, 2 ) ),
+			hexdec( substr( $raw, 4, 2 ) ),
+			rtrim( rtrim( number_format( $a, 2, '.', '' ), '0' ), '.' )
+		);
+	}
+
+	/**
+	 * Inline background CSS declarations for a content_block tile (aligned with gallery-shared `contentBlockBackground.js`).
+	 *
+	 * @param array<string, mixed> $json_item Converted embedded item.
+	 * @return string[] CSS declarations without trailing semicolons.
+	 */
+	public static function content_block_background_css_parts( array $json_item ): array {
+		$bg = isset( $json_item['blockBackgroundColor'] ) ? (string) $json_item['blockBackgroundColor'] : '#ffd43b';
+		if ( ! preg_match( '/^#[0-9a-fA-F]{3,8}$/', $bg ) ) {
+			$bg = '#ffd43b';
+		}
+		$parts     = array( 'background-color:' . $bg );
+		$image_url = isset( $json_item['blockBackgroundImageUrl'] )
+			? esc_url( (string) $json_item['blockBackgroundImageUrl'] )
+			: '';
+		if ( '' === $image_url ) {
+			return $parts;
+		}
+		$opacity = isset( $json_item['blockBackgroundOverlayOpacity'] )
+			? (int) $json_item['blockBackgroundOverlayOpacity']
+			: 45;
+		$opacity = max( 0, min( 100, $opacity ) );
+		$overlay = self::hex_to_rgba( $bg, $opacity );
+		if ( '' === $overlay ) {
+			$overlay = self::hex_to_rgba( '#ffd43b', $opacity );
+		}
+		$parts[]     = sprintf(
+			'background-image:linear-gradient(%1$s,%1$s),url("%2$s")',
+			$overlay,
+			esc_attr( $image_url )
+		);
+		$size_ok     = array( 'cover', 'contain', 'auto' );
+		$size        = isset( $json_item['blockBackgroundSize'] )
+			? strtolower( trim( (string) $json_item['blockBackgroundSize'] ) )
+			: 'cover';
+		$parts[]     = 'background-size:' . ( in_array( $size, $size_ok, true ) ? $size : 'cover' );
+		$position_ok = array(
+			'center',
+			'top',
+			'bottom',
+			'left',
+			'right',
+			'top left',
+			'top right',
+			'bottom left',
+			'bottom right',
+		);
+		$position    = isset( $json_item['blockBackgroundPosition'] )
+			? strtolower( trim( (string) $json_item['blockBackgroundPosition'] ) )
+			: 'center';
+		$parts[]     = 'background-position:' . ( in_array( $position, $position_ok, true ) ? $position : 'center' );
+		$repeat_ok   = array( 'no-repeat', 'repeat', 'repeat-x', 'repeat-y' );
+		$repeat      = isset( $json_item['blockBackgroundRepeat'] )
+			? strtolower( trim( (string) $json_item['blockBackgroundRepeat'] ) )
+			: 'no-repeat';
+		$parts[]     = 'background-repeat:' . ( in_array( $repeat, $repeat_ok, true ) ? $repeat : 'no-repeat' );
+		return $parts;
+	}
+
+	/**
+	 * Web font presets for v2 content blocks (aligned with `contentBlockLayout.js` `BLOCK_FONT_FAMILY_CSS`).
+	 * Keys are stored as `blockFontPreset` on embedded rows. Served self-hosted from `assets/fonts/content-blocks/`.
+	 * Adding a family: update this registry, JS map, run `npm run build:content-block-fonts`, then rebuild apps.
 	 *
 	 * @return array<string, array{family:string,wght:string,css:string}>
 	 */
 	public static function content_block_google_font_registry(): array {
 		return array(
-			'gf-inter'           => array(
+			'gf-inter'            => array(
 				'family' => 'Inter',
 				'wght'   => '400;500;600;700;800',
 				'css'    => '"Inter",system-ui,-apple-system,"Segoe UI",sans-serif',
 			),
-			'gf-roboto'          => array(
+			'gf-roboto'           => array(
 				'family' => 'Roboto',
 				'wght'   => '400;500;700;900',
 				'css'    => '"Roboto",system-ui,-apple-system,sans-serif',
 			),
-			'gf-open-sans'       => array(
+			'gf-open-sans'        => array(
 				'family' => 'Open Sans',
 				'wght'   => '400;600;700;800',
 				'css'    => '"Open Sans",system-ui,-apple-system,sans-serif',
 			),
-			'gf-montserrat'      => array(
+			'gf-montserrat'       => array(
 				'family' => 'Montserrat',
 				'wght'   => '400;600;700;800',
 				'css'    => '"Montserrat",system-ui,-apple-system,sans-serif',
 			),
-			'gf-raleway'         => array(
+			'gf-raleway'          => array(
 				'family' => 'Raleway',
 				'wght'   => '500;600;700;800',
 				'css'    => '"Raleway",system-ui,-apple-system,sans-serif',
 			),
-			'gf-dm-sans'         => array(
+			'gf-dm-sans'          => array(
 				'family' => 'DM Sans',
 				'wght'   => '400;500;700',
 				'css'    => '"DM Sans",system-ui,-apple-system,sans-serif',
 			),
-			'gf-oswald'          => array(
+			'gf-oswald'           => array(
 				'family' => 'Oswald',
 				'wght'   => '400;600;700',
 				'css'    => '"Oswald",system-ui,-apple-system,sans-serif',
@@ -452,7 +756,7 @@ class Modula_Frontend_Adapter {
 				'wght'   => '400;600;700',
 				'css'    => '"Playfair Display",Georgia,ui-serif,serif',
 			),
-			'gf-merriweather'    => array(
+			'gf-merriweather'     => array(
 				'family' => 'Merriweather',
 				'wght'   => '400;700;900',
 				'css'    => '"Merriweather",Georgia,ui-serif,serif',
@@ -496,14 +800,14 @@ class Modula_Frontend_Adapter {
 	}
 
 	/**
-	 * Single Google Fonts CSS2 URL for the given content_block font presets (only `gf-*` are used).
+	 * Self-hosted @font-face stylesheet URLs for content_block `gf-*` presets.
 	 *
 	 * @param string[] $presets Sanitized preset keys from gallery rows.
-	 * @return string URL or empty if none / filtered off.
+	 * @return array<string, string> Map preset key => public stylesheet URL.
 	 */
-	public static function content_block_google_fonts_stylesheet_url_for_presets( array $presets ) {
+	public static function content_block_font_stylesheet_urls_for_presets( array $presets ) {
 		if ( true !== apply_filters( 'modula_content_block_google_fonts_enabled', true ) ) {
-			return '';
+			return array();
 		}
 		$gf      = self::content_block_google_font_registry();
 		$wanted  = array();
@@ -514,29 +818,90 @@ class Modula_Frontend_Adapter {
 			}
 		}
 		if ( empty( $wanted ) ) {
+			return array();
+		}
+		$urls = array();
+		foreach ( $wanted as $key => $def ) {
+			$rel  = 'assets/css/front/content-block-fonts/' . $key . '.css';
+			$path = MODULA_PATH . $rel;
+			if ( ! is_readable( $path ) ) {
+				continue;
+			}
+			$url = MODULA_URL . $rel;
+			/**
+			 * Filter a self-hosted content block font stylesheet URL.
+			 *
+			 * @param string $url        Public URL to the preset stylesheet.
+			 * @param string $preset_key gf-* preset key.
+			 * @param array  $def        Registry entry (family, wght, css).
+			 */
+			$urls[ $key ] = apply_filters( 'modula_content_block_font_stylesheet_url', $url, $key, $def );
+		}
+		return $urls;
+	}
+
+	/**
+	 * Register and enqueue self-hosted content block font stylesheets.
+	 *
+	 * @param string[] $presets Preset keys (`gf-*` subset applied internally).
+	 */
+	public static function enqueue_content_block_font_stylesheets_for_presets( array $presets ) {
+		$urls = self::content_block_font_stylesheet_urls_for_presets( $presets );
+		foreach ( $urls as $preset_key => $url ) {
+			if ( ! is_string( $url ) || '' === $url ) {
+				continue;
+			}
+			$handle = 'modula-cb-font-' . sanitize_key( (string) $preset_key );
+			if ( ! wp_style_is( $handle, 'registered' ) ) {
+				wp_register_style( $handle, $url, array(), MODULA_LITE_VERSION );
+			}
+			wp_enqueue_style( $handle );
+		}
+	}
+
+	/**
+	 * Back-compat: first self-hosted stylesheet URL for the given presets.
+	 *
+	 * Prefer `enqueue_content_block_font_stylesheets_for_presets()` so every preset loads.
+	 *
+	 * @param string[] $presets Sanitized preset keys from gallery rows.
+	 * @return string URL or empty if none / filtered off.
+	 */
+	public static function content_block_google_fonts_stylesheet_url_for_presets( array $presets ) {
+		$urls = self::content_block_font_stylesheet_urls_for_presets( $presets );
+		if ( empty( $urls ) ) {
 			return '';
 		}
-		$query_parts = array();
-		foreach ( $wanted as $def ) {
-			$api_name = str_replace( ' ', '+', $def['family'] );
-			$wght     = preg_replace( '/[^0-9;]/', '', (string) $def['wght'] );
-			if ( '' === $wght ) {
-				$wght = '400;700';
+		$gf     = self::content_block_google_font_registry();
+		$wanted = array();
+		foreach ( array_keys( $urls ) as $key ) {
+			if ( isset( $gf[ $key ] ) ) {
+				$wanted[ $key ] = $gf[ $key ];
 			}
-			$query_parts[] = 'family=' . $api_name . ':wght@' . $wght;
 		}
-		$url = 'https://fonts.googleapis.com/css2?' . implode( '&', $query_parts ) . '&display=swap';
+		$url = reset( $urls );
+		if ( ! is_string( $url ) ) {
+			return '';
+		}
+		/**
+		 * Deprecated single-URL filter (Google CDN era). Receives the first local preset URL.
+		 *
+		 * @param string $url    Stylesheet URL.
+		 * @param array  $wanted Map of preset key => registry entry.
+		 */
 		return apply_filters( 'modula_content_block_google_fonts_url', $url, $wanted );
 	}
 
 	/**
 	 * Bootstrap / React JSON for v2-only embedded rows (content block, shortcode).
 	 *
-	 * @param array<string, mixed> $row  Normalized row from modula_images_v2.
-	 * @param array<string, mixed> $flat Flat gallery settings.
+	 * @param array<string, mixed> $row     Normalized row from modula_images_v2.
+	 * @param array<string, mixed> $flat    Flat gallery settings.
+	 * @param string               $context `public` (default) or `settings_editor` — editor skips rendered shortcode body.
 	 * @return array<string, mixed>|null
 	 */
-	public static function convert_embedded_gallery_item_for_json( array $row, array $flat ) {
+	public static function convert_embedded_gallery_item_for_json( array $row, array $flat, $context = 'public' ) {
+		$context = is_string( $context ) ? $context : 'public';
 		if ( ! \Modula\V2\Images\Adapter::is_embedded_gallery_item( $row ) ) {
 			return null;
 		}
@@ -558,55 +923,189 @@ class Modula_Frontend_Adapter {
 			'modula-item--embedded',
 			'modula-item--embedded-' . sanitize_html_class( str_replace( '_', '-', $kind ) ),
 		);
-		$out = array(
-			'id'               => $eid,
-			'itemKind'         => $kind,
-			'embeddedId'       => $eid,
-			'title'            => isset( $row['title'] ) ? (string) $row['title'] : '',
-			'description'      => isset( $row['description'] ) ? (string) $row['description'] : '',
-			'src'              => '',
-			'thumbnail'        => '',
-			'url'              => '',
-			'srcset'           => '',
-			'sizes'            => '',
-			'alt'              => '',
-			'valign'           => 'middle',
-			'halign'           => 'center',
-			'hideTitle'        => false,
-			'hideDescription'  => false,
-			'hideSocials'      => true,
-			'lazyLoad'         => 0,
-			'itemClasses'      => $item_classes,
-			'itemAttributes'   => array(
+		$out          = array(
+			'id'              => $eid,
+			'itemKind'        => $kind,
+			'embeddedId'      => $eid,
+			'title'           => isset( $row['title'] ) ? (string) $row['title'] : '',
+			'description'     => isset( $row['description'] ) ? (string) $row['description'] : '',
+			'src'             => '',
+			'thumbnail'       => '',
+			'url'             => '',
+			'srcset'          => '',
+			'sizes'           => '',
+			'alt'             => '',
+			'valign'          => 'middle',
+			'halign'          => 'center',
+			'hideTitle'       => false,
+			'hideDescription' => false,
+			'hideSocials'     => true,
+			'lazyLoad'        => 0,
+			'itemClasses'     => $item_classes,
+			'itemAttributes'  => array(
 				'data-embedded-id' => $eid,
 				'data-item-kind'   => $kind,
 				'data-width'       => (string) $w,
 				'data-height'      => (string) $h,
 			),
-			'linkClasses'      => array(),
-			'linkAttributes'   => array( 'tabindex' => '-1', 'aria-hidden' => 'true' ),
-			'imgClasses'       => array(),
-			'imgAttributes'    => array(),
-			'togglelightbox'   => 1,
-			'hide_title'       => 0,
-			'width'            => $w,
-			'height'           => $h,
+			'linkClasses'     => array(),
+			'linkAttributes'  => array(
+				'tabindex'    => '-1',
+				'aria-hidden' => 'true',
+			),
+			'imgClasses'      => array(),
+			'imgAttributes'   => array(),
+			'togglelightbox'  => 1,
+			'hide_title'      => 0,
+			'width'           => $w,
+			'height'          => $h,
 		);
+		$gallery_type = isset( $flat['type'] ) ? (string) $flat['type'] : '';
+		if ( 'custom-grid' === $gallery_type ) {
+			// Same as convert_item_from_item_data: React editor needs coords or mixed implicit/explicit repacks embedded tiles.
+			if ( isset( $row['gridX'] ) ) {
+				$gx = self::custom_grid_coord_from_row( $row['gridX'] );
+				if ( null !== $gx ) {
+					$out['gridX'] = $gx;
+				}
+			}
+			if ( isset( $row['gridY'] ) ) {
+				$gy = self::custom_grid_coord_from_row( $row['gridY'] );
+				if ( null !== $gy ) {
+					$out['gridY'] = $gy;
+				}
+			}
+			if ( isset( $row['gridLocked'] ) ) {
+				$out['gridLocked'] = absint( $row['gridLocked'] ) ? 1 : 0;
+			}
+		}
 		if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK === $kind ) {
 			$out['blockBackgroundColor'] = isset( $row['blockBackgroundColor'] ) ? (string) $row['blockBackgroundColor'] : '#ffd43b';
 			$out['blockTextColor']       = isset( $row['blockTextColor'] ) ? (string) $row['blockTextColor'] : '';
-			$out['blockBodyHtml']        = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
-			$pad_ok = array( 'tight', 'default', 'medium', 'generous' );
-			$pp     = isset( $row['blockPaddingPreset'] ) ? sanitize_key( (string) $row['blockPaddingPreset'] ) : 'default';
+			$body_raw                    = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
+			$out['blockBodyHtml']        = $body_raw;
+			if ( 'settings_editor' !== $context ) {
+				$out['blockBodyHtmlRendered'] = self::kses_embedded_rendered_html(
+					self::render_content_block_body_html( $body_raw )
+				);
+			}
+			$pad_ok                    = array( 'tight', 'default', 'medium', 'generous' );
+			$pp                        = isset( $row['blockPaddingPreset'] ) ? sanitize_key( (string) $row['blockPaddingPreset'] ) : 'default';
 			$out['blockPaddingPreset'] = in_array( $pp, $pad_ok, true ) ? $pp : 'default';
-			$font_ok = self::content_block_font_preset_keys();
-			$fp      = isset( $row['blockFontPreset'] ) ? sanitize_key( (string) $row['blockFontPreset'] ) : 'default';
-			$out['blockFontPreset'] = in_array( $fp, $font_ok, true ) ? $fp : 'default';
+			$font_ok                   = self::content_block_font_preset_keys();
+			$fp                        = isset( $row['blockFontPreset'] ) ? sanitize_key( (string) $row['blockFontPreset'] ) : 'default';
+			$out['blockFontPreset']    = in_array( $fp, $font_ok, true ) ? $fp : 'default';
+
+			$bg_image_id                    = isset( $row['blockBackgroundImageId'] ) ? absint( $row['blockBackgroundImageId'] ) : 0;
+			$out['blockBackgroundImageId']  = $bg_image_id > 0 ? $bg_image_id : 0;
+			$out['blockBackgroundImageUrl'] = '';
+			if ( $bg_image_id > 0 ) {
+				$url = wp_get_attachment_image_url( $bg_image_id, 'full' );
+				if ( is_string( $url ) && '' !== $url ) {
+					$out['blockBackgroundImageUrl'] = $url;
+				}
+			}
+			$overlay_opacity                      = isset( $row['blockBackgroundOverlayOpacity'] )
+				? (int) $row['blockBackgroundOverlayOpacity']
+				: 45;
+			$out['blockBackgroundOverlayOpacity'] = max( 0, min( 100, $overlay_opacity ) );
+			$size_ok                              = array( 'cover', 'contain', 'auto' );
+			$size                                 = isset( $row['blockBackgroundSize'] )
+				? strtolower( trim( sanitize_text_field( (string) $row['blockBackgroundSize'] ) ) )
+				: 'cover';
+			$out['blockBackgroundSize']           = in_array( $size, $size_ok, true ) ? $size : 'cover';
+			$position_ok                          = array(
+				'center',
+				'top',
+				'bottom',
+				'left',
+				'right',
+				'top left',
+				'top right',
+				'bottom left',
+				'bottom right',
+			);
+			$position                             = isset( $row['blockBackgroundPosition'] )
+				? strtolower( trim( sanitize_text_field( (string) $row['blockBackgroundPosition'] ) ) )
+				: 'center';
+			$out['blockBackgroundPosition']       = in_array( $position, $position_ok, true ) ? $position : 'center';
+			$repeat_ok                            = array( 'no-repeat', 'repeat', 'repeat-x', 'repeat-y' );
+			$repeat                               = isset( $row['blockBackgroundRepeat'] )
+				? strtolower( trim( sanitize_text_field( (string) $row['blockBackgroundRepeat'] ) ) )
+				: 'no-repeat';
+			$out['blockBackgroundRepeat']         = in_array( $repeat, $repeat_ok, true ) ? $repeat : 'no-repeat';
 		} elseif ( \Modula\V2\Images\Adapter::ITEM_KIND_SHORTCODE === $kind ) {
 			$out['shortcodeRaw']  = isset( $row['shortcodeRaw'] ) ? (string) $row['shortcodeRaw'] : '';
-			$out['shortcodeHtml'] = self::render_embedded_shortcode_safe_html( $out['shortcodeRaw'] );
+			$shortcode_html       = self::render_embedded_shortcode_safe_html( $out['shortcodeRaw'] );
+			$out['shortcodeHtml'] = 'settings_editor' === $context
+				? $shortcode_html
+				: self::kses_embedded_rendered_html( $shortcode_html );
 		}
 		return apply_filters( 'modula_frontend_adapter_embedded_item', $out, $row, $flat );
+	}
+
+	/**
+	 * Run shortcodes inside a content block body (HTML + `[shortcode]` mix).
+	 *
+	 * @param string $html Stored block body (already wp_kses_post on save).
+	 * @return string
+	 */
+	public static function render_content_block_body_html( $html ) {
+		$html = (string) $html;
+		if ( '' === trim( $html ) ) {
+			return '';
+		}
+		$rendered = do_shortcode( $html );
+		return apply_filters( 'modula_content_block_body_html', $rendered, $html );
+	}
+
+	/**
+	 * KSES for shortcode-rendered embedded HTML (forms, embeds) — wp_kses_post strips <script>.
+	 *
+	 * @param string $html Trusted output from do_shortcode() / render_content_block_body_html().
+	 * @return string
+	 */
+	public static function kses_embedded_rendered_html( $html ) {
+		$html = (string) $html;
+		if ( '' === trim( $html ) ) {
+			return '';
+		}
+		$allowed           = wp_kses_allowed_html( 'post' );
+		$allowed['script'] = array(
+			'type'  => true,
+			'id'    => true,
+			'src'   => true,
+			'async' => true,
+			'defer' => true,
+		);
+		if ( isset( $allowed['div'] ) && is_array( $allowed['div'] ) ) {
+			$allowed['div']['data-kaliforms-mount'] = true;
+			$allowed['div']['data-form-id']         = true;
+		}
+		$filtered = wp_kses( $html, $allowed );
+		return apply_filters( 'modula_embedded_rendered_html', $filtered, $html );
+	}
+
+	/**
+	 * Prime wp_enqueue_* for shortcodes embedded in content block bodies (full gallery list).
+	 *
+	 * @param array<int, array<string, mixed>> $images Gallery rows from v2 meta.
+	 */
+	public static function prime_embedded_content_block_assets( array $images ) {
+		foreach ( $images as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK !== \Modula\V2\Images\Adapter::get_item_kind( $row ) ) {
+				continue;
+			}
+			$body = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
+			if ( '' === trim( $body ) ) {
+				continue;
+			}
+			// Side-effect only: register scripts/styles required by shortcodes (e.g. paginated catalog).
+			self::render_content_block_body_html( $body );
+		}
 	}
 
 	/**
@@ -642,8 +1141,8 @@ class Modula_Frontend_Adapter {
 		if ( ! is_finite( $fx ) || ! is_finite( $fy ) ) {
 			return array();
 		}
-		$fx = min( 1, max( 0, $fx ) );
-		$fy = min( 1, max( 0, $fy ) );
+		$fx   = min( 1, max( 0, $fx ) );
+		$fy   = min( 1, max( 0, $fy ) );
 		$out  = array(
 			'data-focal-x' => (string) $fx,
 			'data-focal-y' => (string) $fy,
@@ -684,6 +1183,27 @@ class Modula_Frontend_Adapter {
 			'data-focal-crop-w' => (string) $w,
 			'data-focal-crop-h' => (string) $h,
 		);
+	}
+
+	/**
+	 * Add tile_image_fit for custom-grid letterbox (React gallery).
+	 *
+	 * @param array $converted_item Frontend JSON item.
+	 * @param array $image          Raw gallery row.
+	 * @return array
+	 */
+	private static function with_tile_image_fit( $converted_item, $image ) {
+		if ( ! is_array( $converted_item ) || ! is_array( $image ) || ! isset( $image['tile_image_fit'] ) ) {
+			return $converted_item;
+		}
+		if ( '' === (string) $image['tile_image_fit'] ) {
+			return $converted_item;
+		}
+		$fit = sanitize_text_field( (string) $image['tile_image_fit'] );
+		if ( in_array( $fit, array( 'contain', 'cover' ), true ) ) {
+			$converted_item['tile_image_fit'] = $fit;
+		}
+		return $converted_item;
 	}
 
 	/**
@@ -735,6 +1255,41 @@ class Modula_Frontend_Adapter {
 	 * @param array $item_data      Item payload after `modula_shortcode_item_data`.
 	 * @return array
 	 */
+	/**
+	 * Copy per-image EXIF fields for settings-editor modal / REST patch parity.
+	 *
+	 * @param array $converted_item Frontend item.
+	 * @param array $image          Raw modula-images row.
+	 * @return array
+	 */
+	private static function with_exif_fields( $converted_item, $image ) {
+		foreach (
+			array(
+				'exif_camera',
+				'exif_lens',
+				'exif_focal_length',
+				'exif_shutter_speed',
+				'exif_aperture',
+				'exif_iso',
+				'exif_date',
+			) as $exif_key
+		) {
+			if ( array_key_exists( $exif_key, $image ) ) {
+				$converted_item[ $exif_key ] = is_scalar( $image[ $exif_key ] )
+					? (string) $image[ $exif_key ]
+					: '';
+			}
+		}
+
+		return $converted_item;
+	}
+
+	/**
+	 * @param array $converted_item
+	 * @param array $image
+	 * @param array $item_data
+	 * @return array
+	 */
 	private static function with_react_video_fields( $converted_item, $image, $item_data ) {
 		$video_url_raw = isset( $image['video_url'] ) ? trim( (string) $image['video_url'] ) : '';
 		if ( '' === $video_url_raw ) {
@@ -758,6 +1313,42 @@ class Modula_Frontend_Adapter {
 		$converted_item['videoUrl'] = $video_url_raw;
 		// Playback URL for React (YouTube/Vimeo/HTML5). Poster stays on src/thumbnail/imgAttributes data-full.
 		$converted_item['videoSrc'] = $video_url_raw;
+
+		/*
+		 * Pro `add_video` overwrites img/link data-full with the playback URL.
+		 * Restore the still image so tile href / DOM fallback / lightbox posters
+		 * never treat the video URL as the image source.
+		 */
+		$poster = '';
+		if ( ! empty( $converted_item['url'] ) && is_string( $converted_item['url'] ) ) {
+			$poster = trim( $converted_item['url'] );
+		}
+		if ( '' === $poster && ! empty( $converted_item['thumbnail'] ) && is_string( $converted_item['thumbnail'] ) ) {
+			$poster = trim( $converted_item['thumbnail'] );
+		}
+		if (
+			'' === $poster
+			&& ! empty( $converted_item['src'] )
+			&& is_string( $converted_item['src'] )
+			&& ! self::is_probable_modula_video_playback_url( $converted_item['src'] )
+		) {
+			$poster = trim( $converted_item['src'] );
+		}
+		if ( '' !== $poster && ! self::is_probable_modula_video_playback_url( $poster ) ) {
+			if ( ! isset( $converted_item['imgAttributes'] ) || ! is_array( $converted_item['imgAttributes'] ) ) {
+				$converted_item['imgAttributes'] = array();
+			}
+			$converted_item['imgAttributes']['data-full'] = $poster;
+
+			if ( isset( $converted_item['linkAttributes'] ) && is_array( $converted_item['linkAttributes'] ) ) {
+				$link_full = isset( $converted_item['linkAttributes']['data-full'] )
+					? (string) $converted_item['linkAttributes']['data-full']
+					: '';
+				if ( '' !== $link_full && self::is_probable_modula_video_playback_url( $link_full ) ) {
+					$converted_item['linkAttributes']['data-full'] = $poster;
+				}
+			}
+		}
 
 		return $converted_item;
 	}

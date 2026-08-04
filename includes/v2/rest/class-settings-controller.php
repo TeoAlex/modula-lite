@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Modula v2 REST: gallery settings and images (v2 format).
  * GET gallery settings v2 / images v2 with optional filter by group(s) or single key.
@@ -15,6 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * Class Settings_Controller
  */
 class Settings_Controller {
+
 
 	const NAMESPACE = 'modula/v2';
 
@@ -111,7 +113,7 @@ class Settings_Controller {
 				'callback'            => array( __CLASS__, 'get_bootstrap' ),
 				'permission_callback' => array( __CLASS__, 'check_gallery_access' ),
 				'args'                => array(
-					'id'    => array(
+					'id'      => array(
 						'required'          => true,
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
@@ -145,7 +147,7 @@ class Settings_Controller {
 				'callback'            => array( __CLASS__, 'get_items_page' ),
 				'permission_callback' => array( __CLASS__, 'check_gallery_access' ),
 				'args'                => array(
-					'id'       => array(
+					'id'           => array(
 						'required'          => true,
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
@@ -153,25 +155,40 @@ class Settings_Controller {
 							return $param > 0;
 						},
 					),
-					'page'     => array(
+					'page'         => array(
 						'required'          => false,
 						'type'              => 'integer',
 						'default'           => 1,
 						'sanitize_callback' => 'absint',
 					),
-					'per_page' => array(
+					'per_page'     => array(
 						'required'          => false,
 						'type'              => 'integer',
 						'default'           => 12,
 						'sanitize_callback' => 'absint',
 					),
-					'filters'  => array(
+					'filters'      => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => function ( $value ) {
 							return is_string( $value ) ? wp_unslash( $value ) : '';
 						},
 						'description'       => __( 'JSON array of {key,value} filter objects.', 'modula-best-grid-gallery' ),
+					),
+					'shuffle_seed' => array(
+						'required'          => false,
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+						'description'       => __( 'Shuffle seed from gallery bootstrap metadata (keeps paginated order stable within one page load).', 'modula-best-grid-gallery' ),
+					),
+					'all'          => array(
+						'required'          => false,
+						'type'              => 'boolean',
+						'default'           => false,
+						'sanitize_callback' => function ( $value ) {
+							return (bool) filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+						},
+						'description'       => __( 'When true, return the full filtered catalog (lightbox show-all) instead of a page slice.', 'modula-best-grid-gallery' ),
 					),
 				),
 			)
@@ -219,6 +236,19 @@ class Settings_Controller {
 	}
 
 	/**
+	 * Strip sensitive grouped settings before public/unauthenticated reads.
+	 *
+	 * @param array<string, array<string, mixed>> $data Grouped v2 settings.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function redact_settings_for_public( array $data ) {
+		if ( isset( $data['passwordProtect'] ) && is_array( $data['passwordProtect'] ) ) {
+			unset( $data['passwordProtect']['password'] );
+		}
+		return $data;
+	}
+
+	/**
 	 * GET gallery settings v2. Optional: group, groups, or key to filter.
 	 *
 	 * @param \WP_REST_Request $request Request.
@@ -228,8 +258,22 @@ class Settings_Controller {
 		$id = (int) $request['id'];
 		if ( current_user_can( 'edit_post', $id ) ) {
 			\Modula\V2\Meta_Sync::ensure_settings_v2_from_flat( $id );
+			\Modula\V2\Meta_Sync::ensure_default_settings( $id );
 		}
 		$data = \Modula\V2\Meta_Sync::get_settings_v2( $id );
+		/**
+		 * Filter gallery settings v2 after load (e.g. Pro prefill for empty proofing fields).
+		 *
+		 * @param array<string, mixed> $data Grouped settings.
+		 * @param int                  $id   Gallery post ID.
+		 */
+		$data = apply_filters( 'modula_v2_gallery_settings', $data, $id );
+		if ( is_array( $data ) ) {
+			\Modula\V2\Settings\Adapter::enrich_video_media_urls( $data );
+		}
+		if ( ! current_user_can( 'edit_post', $id ) ) {
+			$data = self::redact_settings_for_public( $data );
+		}
 
 		$key = $request->get_param( 'key' );
 		if ( '' !== $key && is_string( $key ) ) {
@@ -244,8 +288,8 @@ class Settings_Controller {
 			}
 		}
 
-		$group  = $request->get_param( 'group' );
-		$groups = $request->get_param( 'groups' );
+		$group      = $request->get_param( 'group' );
+		$groups     = $request->get_param( 'groups' );
 		$group_str  = is_string( $group ) ? $group : '';
 		$groups_str = is_string( $groups ) ? $groups : '';
 		if ( '' !== $groups_str ) {
@@ -272,6 +316,18 @@ class Settings_Controller {
 	 */
 	public static function update_settings( $request ) {
 		$id = (int) $request['id'];
+
+		$title            = '';
+		$incoming_preview = $request->get_json_params();
+		if ( is_array( $incoming_preview ) && isset( $incoming_preview['postTitle'] ) && is_string( $incoming_preview['postTitle'] ) ) {
+			$title = $incoming_preview['postTitle'];
+		}
+
+		$prepared = \Modula\V2\Gallery_Post::ensure_persistable( $id, $title );
+		if ( is_wp_error( $prepared ) ) {
+			return $prepared;
+		}
+		$id = $prepared;
 
 		\Modula\V2\Meta_Sync::ensure_settings_v2_from_flat( $id );
 
@@ -328,7 +384,26 @@ class Settings_Controller {
 		$flat = \Modula\V2\Settings\Adapter::to_flat( $sanitized );
 		update_post_meta( $id, 'modula-settings', $flat );
 
-		return new \WP_REST_Response( $sanitized, 200 );
+		/**
+		 * Fires after gallery settings are saved via the v2 REST settings editor.
+		 *
+		 * Use this to sync WordPress post fields (e.g. post_password) that are not
+		 * stored only in modula-settings / modula_settings_v2.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param int                                 $id        Gallery post ID.
+		 * @param array<string, array<string, mixed>> $sanitized Grouped v2 settings.
+		 * @param array<string, mixed>                $flat      Flat modula-settings.
+		 */
+		do_action( 'modula_gallery_settings_v2_updated', $id, $sanitized, $flat );
+
+		$response = array_merge(
+			$sanitized,
+			\Modula\V2\Gallery_Post::rest_response_meta( $id )
+		);
+
+		return new \WP_REST_Response( $response, 200 );
 	}
 
 	/**
@@ -420,13 +495,14 @@ class Settings_Controller {
 			);
 		}
 
-		$flat = \Modula\V2\Settings\Adapter::to_flat( $grouped );
-		$flat = wp_parse_args( $flat, \Modula_CPT_Fields_Helper::get_defaults() );
+		$flat               = \Modula\V2\Settings\Adapter::to_flat( $grouped );
+		$flat               = wp_parse_args( $flat, \Modula_CPT_Fields_Helper::get_defaults() );
 		$flat['gallery_id'] = 'modula-' . $id;
 		$flat['type']       = $flat['type'] ?? 'creative-gallery';
 
-		$page = max( 1, (int) $request->get_param( 'page' ) );
-		$per  = (int) $request->get_param( 'per_page' );
+		$return_all = (bool) $request->get_param( 'all' );
+		$page       = max( 1, (int) $request->get_param( 'page' ) );
+		$per        = (int) $request->get_param( 'per_page' );
 		if ( $per < 1 ) {
 			$per = 12;
 		}
@@ -434,17 +510,29 @@ class Settings_Controller {
 
 		$filters = \Modula\V2\Images\Catalog_Service::parse_filters_param( $request->get_param( 'filters' ) );
 
-		$shortcode = new \Modula\V2\Shortcode\Shortcode( false );
-		$all       = $shortcode->get_gallery_images( $id, $flat );
+		$shortcode    = new \Modula\V2\Shortcode\Shortcode( false );
+		$shuffle_seed = (int) $request->get_param( 'shuffle_seed' );
+		if ( $shuffle_seed <= 0 ) {
+			$shuffle_seed = null;
+		}
+		$all = $shortcode->get_gallery_images( $id, $flat, 'public', $shuffle_seed );
 		if ( ! is_array( $all ) ) {
 			$all = array();
 		}
 
-		$filtered    = \Modula\V2\Images\Catalog_Service::apply_filters_to_rows( $all, $filters );
-		$total       = count( $filtered );
-		$total_pages = (int) max( 1, ceil( $total / $per ) );
-		$offset      = ( $page - 1 ) * $per;
-		$slice       = array_slice( $filtered, $offset, $per );
+		$filtered = \Modula\V2\Images\Catalog_Service::apply_filters_to_rows( $all, $filters );
+		$total    = count( $filtered );
+
+		if ( $return_all ) {
+			$slice       = $filtered;
+			$page        = 1;
+			$per         = $total > 0 ? $total : 1;
+			$total_pages = 1;
+		} else {
+			$total_pages = (int) max( 1, ceil( $total / $per ) );
+			$offset      = ( $page - 1 ) * $per;
+			$slice       = array_slice( $filtered, $offset, $per );
+		}
 
 		$items = $shortcode->build_bootstrap_items_batch( $id, $flat, $slice, $all );
 

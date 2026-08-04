@@ -10,9 +10,14 @@ import Masonry from 'react-responsive-masonry';
 import GalleryItem from '../components/GalleryItem';
 import EditorPreviewPageBreakDivider from '../components/EditorPreviewPageBreakDivider';
 import {
+	useResponsiveColumns,
+	useResponsiveGutter,
+} from '../hooks/useResponsiveColumns';
+import {
 	galleryItemRowKey,
 	splitItemsOnEditorPageBreaks,
 } from '../utils/editorPreviewPageBreaks';
+import { captionPlacementLayoutKey } from '../utils/captionPlacement';
 
 function masonryGutterProp(raw) {
 	if (raw === null || raw === '') {
@@ -28,27 +33,35 @@ function masonryGutterProp(raw) {
 export default function MasonryLayout() {
 	const items = useSelector((state) => state.items.items);
 	const config = useSelector((state) => state.gallery.config);
-	const columnsCount = config?.columns || 3;
-	const gutter = masonryGutterProp(config?.gutter);
+	const columnsCount = useResponsiveColumns(config);
+	const gutterRaw = useResponsiveGutter(config);
+	const gutter = masonryGutterProp(gutterRaw);
+	const layoutPlacementKey = captionPlacementLayoutKey(config);
 
 	const chunks = splitItemsOnEditorPageBreaks(items);
 
 	if (chunks.length <= 1) {
+		const chunk = Array.isArray(chunks[0]) ? chunks[0] : [];
 		return (
-			<Masonry
-				className="modula-items modula-masonry-react"
-				columnsCount={columnsCount}
-				gutter={gutter}
+			<div
+				className="modula-masonry-react-host"
+				style={{ width: '100%', minWidth: 0 }}
 			>
-				{Array.isArray(chunks[0]) &&
-					chunks[0].map((item, idx) => (
+				<Masonry
+					key={layoutPlacementKey}
+					className="modula-items modula-masonry-react"
+					columnsCount={columnsCount}
+					gutter={gutter}
+				>
+					{chunk.map((item, idx) => (
 						<GalleryItem
 							key={galleryItemRowKey(item, idx)}
 							itemData={item}
 							config={config}
 						/>
 					))}
-			</Masonry>
+				</Masonry>
+			</div>
 		);
 	}
 
@@ -57,19 +70,25 @@ export default function MasonryLayout() {
 			{chunks.map((chunk, ci) => (
 				<Fragment key={ci}>
 					{ci > 0 ? <EditorPreviewPageBreakDivider /> : null}
-					<Masonry
-						className="modula-items modula-masonry-react"
-						columnsCount={columnsCount}
-						gutter={gutter}
+					<div
+						className="modula-masonry-react-host"
+						style={{ width: '100%', minWidth: 0 }}
 					>
-						{chunk.map((item, idx) => (
-							<GalleryItem
-								key={galleryItemRowKey(item, idx)}
-								itemData={item}
-								config={config}
-							/>
-						))}
-					</Masonry>
+						<Masonry
+							key={layoutPlacementKey}
+							className="modula-items modula-masonry-react"
+							columnsCount={columnsCount}
+							gutter={gutter}
+						>
+							{chunk.map((item, idx) => (
+								<GalleryItem
+									key={galleryItemRowKey(item, idx)}
+									itemData={item}
+									config={config}
+								/>
+							))}
+						</Masonry>
+					</div>
 				</Fragment>
 			))}
 		</div>
