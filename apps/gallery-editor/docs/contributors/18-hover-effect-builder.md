@@ -1,0 +1,57 @@
+# Hover effect builder
+
+Takeover **Interaction → Hover effect** keeps Overlay + Cursor in the nested sidebar. Presets live in a **Select** on that panel; **Customize** opens the auxiliary column (customize-only — no Presets tab).
+
+## Purpose
+
+Composable hover (card treatment, per-slot entrance motion). Frontend output uses gallery-shared markup and `_hover-v2.scss`.
+
+## Key files (settings editor)
+
+| File                                                                   | Role                                      |
+| ---------------------------------------------------------------------- | ----------------------------------------- |
+| `components/hover-effect-builder/HoverEffectPresetRow.jsx`             | Preset Select + Customize button          |
+| `components/hover-effect-builder/resolveHoverPresetLabel.js`           | Match / “— customized” labels             |
+| `components/hover-effect-builder/HoverEffectBuilderAuxiliaryPanel.jsx` | Domain body in aux column                 |
+| `components/shell/TakeoverAuxiliaryPanelHost.jsx`                      | Routes `kind: hoverEffectBuilder`         |
+| `components/hover-effect-builder/HoverBuilderCustomizePanel.jsx`       | Customize body                            |
+| `context/HoverEffectBuilderContext.js`                                 | Selected target, build mode, linked slots |
+| `components/hover-effect-builder/hoverBuilderPresets.js`               | Preset definitions + `sourcePresetId`     |
+| `styles/takeover/preview/_hover-effect-builder.scss`                   | Builder content chrome                    |
+
+## Shared UI
+
+Shell only — [`AuxiliaryPanel`](../../../shared-ui/auxiliary-panel/AuxiliaryPanel.jsx) + [`AuxiliaryPanelHead`](../../../shared-ui/auxiliary-panel/AuxiliaryPanelHead.jsx). No hover logic in `shared-ui`.
+
+## PHP / navigation
+
+- Hover effect drill does **not** auto-open aux.
+- Nested `groupedPaths`: `hover.effectBuilder` (Select), then Overlay, then Cursor.
+- Customize sets stack `auxiliaryPanel: { kind: 'hoverEffectBuilder', mode: 'customizeOnly' }` via `setTopFrameAuxiliaryPanel`.
+
+## Data flow
+
+```text
+Hover effect drill → preset Select applies hover.builder (+ sourcePresetId)
+  → Customize → setTopFrameAuxiliaryPanel(customizeOnly)
+  → useTakeoverAuxiliarySync → aux column
+  → HoverEffectBuilderAuxiliaryPanel edits hover.builder
+  → autosave PATCH
+```
+
+## How to extend
+
+**[`../../components/hover-effect-builder/SKILL.md`](../../components/hover-effect-builder/SKILL.md)**
+
+## Related docs
+
+- [04-adding-fields-and-features.md](./04-adding-fields-and-features.md) §G
+- [09-live-preview-and-takeover.md](./09-live-preview-and-takeover.md)
+- [shared-ui README](../../../shared-ui/README.md)
+
+## Manual test checklist
+
+- None selected → no Customize button; aux closed.
+- Non-None preset → Customize opens aux without Presets tab.
+- Edit motion → Select / hub summary show “{Preset} — customized”.
+- Back from drill closes aux.
