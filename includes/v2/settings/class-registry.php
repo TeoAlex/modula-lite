@@ -29,7 +29,7 @@ class Registry {
 	 */
 	public static function get_schema_path() {
 		return defined( 'MODULA_PATH' )
-			? MODULA_PATH . 'apps/settings-editor/generated/modula-settings-schema-v2.json'
+			? MODULA_PATH . 'apps/gallery-editor/generated/modula-settings-schema-v2.json'
 			: '';
 	}
 

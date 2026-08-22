@@ -4,6 +4,7 @@
  * @package
  */
 
+import { memo } from '@wordpress/element';
 import GalleryPreviewAdminToolbarSlot from './GalleryPreviewAdminToolbarSlot';
 import { useSelector } from 'react-redux';
 import {
@@ -30,11 +31,7 @@ import { uniformGridCellAspectRatioFromConfig } from '../utils/uniformGridTileAs
  * @param {Object} [props.config] - Flat gallery config.
  * @param {Object} [props.style]  - Layout slot style.
  */
-export default function EmbeddedGalleryItem({
-	itemData,
-	config,
-	style = null,
-}) {
+function EmbeddedGalleryItem({ itemData, config, style = null }) {
 	const isSettingsEditorPreview = useSelector(
 		(s) =>
 			s.gallery.metadata?.displayContext === 'settings-editor-preview' ||
@@ -239,3 +236,5 @@ export default function EmbeddedGalleryItem({
 		</div>
 	);
 }
+
+export default memo(EmbeddedGalleryItem);

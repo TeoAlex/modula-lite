@@ -424,3 +424,21 @@
 		opacity: 0;
 	}
 }
+
+/*
+ * Fancybox mounts outside `.modula-gallery`. When open pipeline adds
+ * `.modula-respect-reduced-motion` + OS reduce, kill leftover CSS animations.
+ */
+.modula-fancybox-container.modula-respect-reduced-motion {
+	@media (prefers-reduced-motion: reduce) {
+
+		*,
+		*::before,
+		*::after {
+			animation: none !important;
+			animation-duration: 0.01ms !important;
+			transition: none !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}

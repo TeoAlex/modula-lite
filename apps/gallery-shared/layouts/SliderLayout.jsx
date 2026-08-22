@@ -16,6 +16,10 @@ import { Dots } from '@fancyapps/ui/dist/carousel/carousel.dots.js';
 import SliderItem from '../components/SliderItem';
 import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
 import { resolveSliderNavigationStep } from '../utils/sliderSettingsToCarousel';
+import {
+	applyReducedMotionToCarouselOptions,
+	shouldSuppressGalleryMotion,
+} from '../utils/reducedMotion';
 
 /**
  * Refresh per-slide offsets (Carousel internal J list) before reading .offset.
@@ -36,17 +40,22 @@ function refreshCarouselSlideMetrics(api) {
  *
  * @param {*}      api       - Fancyapps Carousel instance.
  * @param {number} targetPos - Track position k.
+ * @param {{ instant?: boolean }} [opts]
  */
-function tweenCarouselToPosition(api, targetPos) {
+function tweenCarouselToPosition(api, targetPos, opts = {}) {
 	const from = api.getPosition();
 	if (Math.abs(targetPos - from) < 0.5) {
 		return;
 	}
+	if (opts.instant && typeof api.setPosition === 'function') {
+		api.setPosition(targetPos);
+		return;
+	}
 	const tw = api.getTween?.();
-	const opts = api.getOptions?.() || {};
+	const carouselOpts = api.getOptions?.() || {};
 	if (tw && typeof tw.spring === 'function') {
 		tw.pause?.();
-		tw.spring({ ...opts.tween })
+		tw.spring({ ...carouselOpts.tween })
 			.from({ pos: from })
 			.to({ pos: targetPos })
 			.start?.();
@@ -58,14 +67,22 @@ function tweenCarouselToPosition(api, targetPos) {
 export default function SliderLayout() {
 	const items = useSelector((state) => state.items.items);
 	const config = useSelector((state) => state.gallery.config);
+	const metadata = useSelector((state) => state.gallery.metadata);
 	const itemsRef = useRef(null);
+	const suppressMotion = shouldSuppressGalleryMotion(config, metadata);
 
 	const { carouselOptions, useAutoplayPlugin, useThumbsPlugin, navSteps } =
 		useMemo(() => {
 			const sc = config?.sliderCarousel;
+			let options = sc?.carouselOptions || {};
+			let autoplay = !!sc?.useAutoplayPlugin;
+			if (suppressMotion) {
+				options = applyReducedMotionToCarouselOptions(options);
+				autoplay = false;
+			}
 			return {
-				carouselOptions: sc?.carouselOptions || {},
-				useAutoplayPlugin: !!sc?.useAutoplayPlugin,
+				carouselOptions: options,
+				useAutoplayPlugin: autoplay,
 				useThumbsPlugin: !!sc?.useThumbsPlugin,
 				navSteps: {
 					desktop: Math.max(
@@ -96,7 +113,7 @@ export default function SliderLayout() {
 					),
 				},
 			};
-		}, [config.sliderCarousel]);
+		}, [config.sliderCarousel, suppressMotion]);
 
 	const optionsSignature = useMemo(
 		() => JSON.stringify(carouselOptions),
@@ -197,7 +214,12 @@ export default function SliderLayout() {
 				const pTarget = mainInstance.getPageIndex(nextIdx);
 				const pCur = mainInstance.getPageIndex();
 				if (pTarget >= 0 && pTarget !== pCur) {
-					mainInstance.goTo(pTarget, { transition: 'tween' });
+					mainInstance.goTo(
+						pTarget,
+						suppressMotion
+							? { transition: false }
+							: { transition: 'tween' }
+					);
 					return;
 				}
 
@@ -230,7 +252,9 @@ export default function SliderLayout() {
 							const maxP = pages[pages.length - 1].pos;
 							newK = Math.max(minP, Math.min(maxP, newK));
 						}
-						tweenCarouselToPosition(mainInstance, newK);
+						tweenCarouselToPosition(mainInstance, newK, {
+							instant: suppressMotion,
+						});
 						return;
 					}
 				}
@@ -260,6 +284,7 @@ export default function SliderLayout() {
 		navSteps,
 		carouselOptions,
 		config?.previewViewport,
+		suppressMotion,
 	]);
 
 	const sliderAdaptiveHeight = !!config?.sliderCarousel?.adaptiveHeight;

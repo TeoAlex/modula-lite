@@ -39,6 +39,10 @@ const HELP_BY_TYPE = {
 		'Slider shows one or more slides at a time. Open Slider options for motion and captions.',
 		'modula-best-grid-gallery'
 	),
+	showcase: __(
+		'Showcase is a portfolio strip: natural photo shapes, a larger center image, and peeks on both sides.',
+		'modula-best-grid-gallery'
+	),
 	video: __(
 		'Video gallery focuses on playback. Layout options below adapt to a video-first experience.',
 		'modula-best-grid-gallery'

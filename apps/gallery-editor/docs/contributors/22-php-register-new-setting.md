@@ -18,10 +18,10 @@ Checklist for adding a persisted gallery setting to the **grouped v2** model (`m
 | 2    | `includes/v2/settings/class-field-registry.php`      | If the setting exists in legacy flat admin: map `'flat_key' => [ 'group' => '…', 'key' => 'camelCase' ]`. Skip if v2/REST-only. |
 | 3    | `includes/v2/settings/class-sanitizer.php`           | Usually **nothing** — schema drives validation. Custom group logic: filter `modula_v2_sanitize_group_{group}`.                  |
 | 4    | `includes/v2/class-meta-sync.php`                    | **Nothing** for standard fields.                                                                                                |
-| 5    | Regenerate                                           | `php scripts/generate-modula-settings-schemas.php` then `npm run build:settings-editor`.                                        |
+| 5    | Regenerate                                           | `php scripts/generate-modula-settings-schemas.php` then `npm run build:gallery-editor`.                                        |
 | 6    | Frontend parity (if visitor-visible)                 | `apps/gallery-shared/utils/settingsToConfig.js` + [frontend-settings-parity-matrix.md](../../../gallery-shared/docs/frontend-settings-parity-matrix.md).  |
 
-Do **not** hand-edit `apps/settings-editor/generated/*`.
+Do **not** hand-edit `apps/gallery-editor/generated/*`.
 
 ## Schema example
 

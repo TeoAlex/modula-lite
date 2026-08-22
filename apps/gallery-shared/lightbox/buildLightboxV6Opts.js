@@ -185,6 +185,20 @@ function resolveSlideshowAutoplayTimeoutMs(raw) {
 }
 
 /**
+ * Close is always the last toolbar icon on the right.
+ *
+ * @param {string[]} right
+ * @returns {string[]}
+ */
+function pinCloseLast(right) {
+	const withoutClose = right.filter((key) => key !== 'close');
+	if (right.includes('close')) {
+		withoutClose.push('close');
+	}
+	return withoutClose;
+}
+
+/**
  * @param {object} flat
  * @param {boolean} [editorPreview]
  * @returns {object}
@@ -229,8 +243,13 @@ function buildCarouselToolbarFromFlat(flat, editorPreview = false) {
 		if (flat.enableSlideshow === 1) {
 			right.push('autoplay');
 		}
-		if (flat.lightbox_close === 1) {
-			right.push('close');
+		if (
+			elevateZoomActive &&
+			flat.zoom_on_hover !== 1 &&
+			flat.lightbox_zoom === 1
+		) {
+			elevateZoomItem = { tpl: ELEVATE_ZOOM_BUTTON_TPL };
+			right.push('elevateZoom');
 		}
 		if (shouldShowDownloadAllToolbarButton(flat, editorPreview)) {
 			downloadAllItem = {
@@ -245,20 +264,20 @@ function buildCarouselToolbarFromFlat(flat, editorPreview = false) {
 			toggleCommentsItem = { tpl: COMMENTS_TOGGLE_BUTTON_TPL };
 			right.unshift('toggleComments');
 		}
-		if (elevateZoomActive && flat.zoom_on_hover !== 1) {
-			elevateZoomItem = { tpl: ELEVATE_ZOOM_BUTTON_TPL };
-			right.push('elevateZoom');
+		if (flat.lightbox_close === 1) {
+			right.push('close');
 		}
 	}
 
-	const hasToolbarItems = left.length > 0 || right.length > 0;
+	const rightPinned = pinCloseLast(right);
+	const hasToolbarItems = left.length > 0 || rightPinned.length > 0;
 
 	return {
 		enabled: hasToolbarItems,
 		display: {
 			left,
 			middle: [],
-			right,
+			right: rightPinned,
 		},
 		...(shareItem ||
 		downloadAllItem ||
@@ -471,6 +490,12 @@ export function buildLightboxV6OptsFromFlat(flat, opts = {}) {
 	// Legacy Pro: Images.protected via modula_fancybox_options — modern Fancybox v6.
 	if (flat.protection === 1) {
 		v6.modulaImagesProtected = true;
+		if (
+			typeof flat.right_click_message === 'string' &&
+			flat.right_click_message.trim() !== ''
+		) {
+			v6.modulaProtectionMessage = flat.right_click_message.trim();
+		}
 	}
 
 	/*

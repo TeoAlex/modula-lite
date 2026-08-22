@@ -4,7 +4,7 @@ Team-facing architecture for gallery **image rows** (`modula-images` / `modula_i
 
 **Scope:** modern stack only (shortcode v2, React `modula-gallery`, REST/settings editor v2). Legacy shortcode bundles are out of scope unless explicitly branched.
 
-Settings schema reference: [settings-editor/21-php-settings-schema-reference.md](./settings-editor/21-php-settings-schema-reference.md).
+Settings schema reference: [gallery-editor/21-php-settings-schema-reference.md](../gallery-editor/docs/contributors/21-php-settings-schema-reference.md).
 
 ---
 

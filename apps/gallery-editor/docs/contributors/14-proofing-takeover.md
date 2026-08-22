@@ -21,7 +21,7 @@ Pro extension **image proofing** owns the functional takeover UI. Lite keeps sch
 | `SettingsPanelNestedFields.jsx`                                        | Redesign Advanced → Image proofing Lock entry  |
 | Schema `proofing.*` + upsell                                           | Stays in Lite                                  |
 
-### Pro (`modula-pro/.../image-proofing/apps/settings-editor-proofing/`)
+### Pro (`modula-pro/.../image-proofing/apps/gallery-editor-proofing/`)
 
 | Area                                          | Role                                       |
 | --------------------------------------------- | ------------------------------------------ |

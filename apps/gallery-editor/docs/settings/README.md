@@ -14,6 +14,6 @@ Open a gallery → pick a sidebar tab (Layout, Interaction, …) → open a sect
 
 ---
 
-Regenerate: `php scripts/generate-settings-editor-user-docs.php`
+Regenerate: `php scripts/generate-gallery-editor-user-docs.php`
 
 Enrichment source: `includes/v2/settings/data/settings-v2-docs-enrichment.php`

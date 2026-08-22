@@ -56,4 +56,4 @@ Dead **API surface** still exported from hooks / schema (safe to remove in a lat
 
 1. Do **not** import from `legacy/` in new code.
 2. Prefer deleting a file here over “fixing” it back into `components/`.
-3. After delete, run `npm run build:settings-editor` and grep for the old basename.
+3. After delete, run `npm run build:gallery-editor` and grep for the old basename.

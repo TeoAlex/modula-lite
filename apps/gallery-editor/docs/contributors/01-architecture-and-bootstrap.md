@@ -2,7 +2,7 @@
 
 ## What this app is
 
-`apps/settings-editor` is the React UI for **gallery settings v2**: a form bound to grouped REST-shaped values (nested objects), with two presentation modes — **metabox** (sidebar on the gallery post edit screen) and **takeover** (full-screen layout with live preview).
+`apps/gallery-editor` is the React UI for **gallery settings v2**: a form bound to grouped REST-shaped values (nested objects), with two presentation modes — **metabox** (sidebar on the gallery post edit screen) and **takeover** (full-screen layout with live preview).
 
 ## Browser bootstrap (`index.js`)
 

@@ -21,7 +21,7 @@ Webpack bundle for **public gallery rendering**. Implementation lives primarily 
 
 Parity matrix: [`frontend-settings-parity-matrix.md`](../gallery-shared/docs/frontend-settings-parity-matrix.md).
 
-Preview (admin) uses same `Gallery`: [settings-editor 20](../settings-editor/docs/contributors/20-gallery-shared-preview-bridge.md).
+Preview (admin) uses same `Gallery`: [settings-editor 20](../gallery-editor/docs/contributors/20-gallery-shared-preview-bridge.md).
 
 ## Decision tree (where to look)
 
@@ -34,9 +34,9 @@ Preview (admin) uses same `Gallery`: [settings-editor 20](../settings-editor/doc
 | Filters or pagination            | [04](./docs/contributors/04-lightbox-filters-pagination.md)                                                                         |
 | Image Guardian / deeplink / zoom | [05](./docs/contributors/05-pro-runtime-and-parity.md)                                                                              |
 | Legacy Pro jsConfig              | [05](./docs/contributors/05-pro-runtime-and-parity.md)                                                                              |
-| Preview ≠ frontend               | [06](./docs/contributors/06-llm-feature-playbook.md) → [settings-editor 20](../settings-editor/docs/contributors/20-gallery-shared-preview-bridge.md) |
-| PHP v2 schema field              | [settings-editor 04](../settings-editor/docs/contributors/04-adding-fields-and-features.md)                                         |
-| Hover effect classes / CSS       | [hover skill](../settings-editor/components/hover-effect-builder/SKILL.md)                                                 |
+| Preview ≠ frontend               | [06](./docs/contributors/06-llm-feature-playbook.md) → [settings-editor 20](../gallery-editor/docs/contributors/20-gallery-shared-preview-bridge.md) |
+| PHP v2 schema field              | [settings-editor 04](../gallery-editor/docs/contributors/04-adding-fields-and-features.md)                                         |
+| Hover effect classes / CSS       | [hover skill](../gallery-editor/components/hover-effect-builder/SKILL.md)                                                 |
 
 ## Build
 

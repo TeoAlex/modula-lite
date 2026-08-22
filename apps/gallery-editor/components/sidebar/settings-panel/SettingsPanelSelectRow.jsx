@@ -1,78 +1,19 @@
 /**
- * Redesign settings panel — select row (label left, Select end; or stacked when many options).
+ * Redesign settings panel — select row chrome; control rendering lives in selectKind.
  */
-import { FieldStack, SettingsRow, Select } from 'shared-ui';
+import { FieldStack, SettingsRow } from 'shared-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { validateFieldValue } from '../../../logic/validateFieldValue';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
-import { isNil } from '../../../logic/isNil';
 import { resolveHubV2FieldLabel } from '../../../constants/sidebarV2Meta';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
-import {
-	gateLockHint,
-	resolveOmitControlInLite,
-	resolveProGateLock,
-} from '../../../logic/proGateLock';
+import { resolveOmitControlInLite } from '../../../logic/proGateLock';
 import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
-
-/**
- * @param {*}      value
- * @param {Object} field
- * @return {string}
- */
-function resolveSelectDisplayValue(value, field) {
-	if (value !== '' && !isNil(value)) {
-		return String(value);
-	}
-	if (
-		field?.schema &&
-		Object.prototype.hasOwnProperty.call(field.schema, 'default') &&
-		field.schema.default !== '' &&
-		!isNil(field.schema.default)
-	) {
-		return String(field.schema.default);
-	}
-	const options = field?.control?.options;
-	if (Array.isArray(options) && options.length > 0) {
-		return String(options[0]);
-	}
-	return '';
-}
-
-/**
- * @param {Object} field
- * @param {Object} editor
- * @return {{ value: string, label: string, disabled?: boolean }[]}
- */
-function buildSelectOptions(field, editor) {
-	const control = field?.control || {};
-	const labels = control.optionLabels || {};
-	const gates = control.optionGates || {};
-	const options = Array.isArray(control.options) ? control.options : [];
-	return options.map((option, i) => {
-		const key = String(option);
-		const raw = Array.isArray(labels)
-			? labels[i]
-			: (labels[option] ?? labels[key]);
-		let label = typeof raw === 'string' && raw !== '' ? raw : key;
-		const gate = gates[option] ?? gates[key];
-		const { allowed, reason } = resolveProGateLock(gate, editor);
-		if (gate && !allowed && reason) {
-			const hint = gateLockHint(reason);
-			if (hint) {
-				label = `${label} — ${hint}`;
-			}
-		}
-		return {
-			value: key,
-			label,
-			disabled: Boolean(gate) && !allowed,
-		};
-	});
-}
+import FieldControl from '../../field/FieldControl';
+import { shouldUseMenuSelect } from '../../field/kinds/selectKind';
 
 /**
  * @param {Object} props
@@ -95,8 +36,17 @@ export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
 	const disabledByLiteSchema =
 		!isPro && schemaObj && schemaObj.editorDisabledInLite === true;
 	const controlDisabled = disabledByLiteSchema || omitControlInLite;
-	const selectOptions = buildSelectOptions(field, editor);
-	const stacked = selectOptions.length > 4;
+	const stacked = shouldUseMenuSelect(field);
+
+	const fieldWithoutHelp = {
+		...field,
+		editorUi: {
+			...(field.editorUi && typeof field.editorUi === 'object'
+				? field.editorUi
+				: {}),
+			suppressFieldControlHelp: true,
+		},
+	};
 
 	const fieldValidators = {
 		onChange: ({ value: v }) => {
@@ -119,10 +69,6 @@ export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
 	return (
 		<form.Field name={fieldName} validators={fieldValidators}>
 			{(fieldApi) => {
-				const displayValue = resolveSelectDisplayValue(
-					fieldApi.state.value,
-					field
-				);
 				const dirty = !isSettingsValueAtDefault(
 					fieldApi.state.value,
 					field.schema
@@ -135,16 +81,14 @@ export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
 						field.groupedPath
 					);
 				};
-				const select = (
-					<Select
-						id={titleId}
-						options={selectOptions}
-						value={displayValue}
-						disabled={controlDisabled}
-						aria-label={label}
+				const control = (
+					<FieldControl
+						field={fieldWithoutHelp}
+						value={fieldApi.state.value}
 						onChange={(next) => {
 							form.setFieldValue(fieldName, next);
 						}}
+						disabled={controlDisabled}
 					/>
 				);
 
@@ -157,7 +101,7 @@ export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
 							dirty={dirty}
 							onReset={onReset}
 						>
-							{select}
+							{control}
 						</FieldStack>
 					);
 				}
@@ -169,7 +113,7 @@ export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
 						id={titleId}
 						dirty={dirty}
 						onReset={onReset}
-						end={select}
+						end={control}
 					/>
 				);
 			}}

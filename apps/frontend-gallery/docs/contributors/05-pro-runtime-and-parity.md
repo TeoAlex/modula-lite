@@ -19,13 +19,17 @@ When adding a Pro setting to grouped v2, migrate mapping from legacy bridge into
 
 `hooks/useGalleryProRuntime.js` — applies DOM/data attributes on gallery root:
 
-| Setting group | Effect                                                 |
-| ------------- | ------------------------------------------------------ |
-| `protection`  | Image Guardian classes (`modula-image-guardian`, blur) |
-| `deeplink`    | `data-modula-deeplink`, custom link name               |
-| `zoom`        | Zoom plugin data attributes                            |
+| Setting group | Effect                                                              |
+| ------------- | ------------------------------------------------------------------- |
+| `protection`  | Image Guardian classes, right-click/drag block + toast notice, blur |
+| `deeplink`    | `data-modula-deeplink`, custom link name                            |
+| `zoom`        | Zoom plugin data attributes                                         |
 
 Options: `{ imageGuardian: false }` in settings-editor preview.
+
+Toast helper: `gallery-shared/utils/modulaProtectionNotice.js` (`showModulaProtectionNotice`). Empty `protection.rightClickMessage` falls back to “This content is protected.” Lightbox uses the same notice when `modulaImagesProtected` is on.
+
+**Site-wide Image Guardian (Pro):** option `modula_image_guardian` under Modula → Settings → Protection → Image Guardian. Soft deterrents + optional tab blur; no URL rewrite. Exceptions are specific post/page IDs. Editors/admins bypass.
 
 Download and licensing UI may use additional components (`GalleryLicensingBox.jsx`) or legacy js until fully migrated.
 
@@ -56,7 +60,7 @@ When closing a **partial** or **missing** row:
 1. Implement STC mapping
 2. Wire React consumer
 3. Update matrix status
-4. Verify settings-editor preview ([20](../../../settings-editor/docs/contributors/20-gallery-shared-preview-bridge.md)) and frontend shortcode
+4. Verify settings-editor preview ([20](../../../gallery-editor/docs/contributors/20-gallery-shared-preview-bridge.md)) and frontend shortcode
 
 ## PHP item processor
 
@@ -66,7 +70,7 @@ Some settings never hit React config (image sizes, crop, shuffle). Matrix marks 
 
 Preset JSON in grouped `hover.builder.*` → PHP emits item classes → frontend `_hover-v2.scss`.
 
-See [modula-hover-effects skill](../../../settings-editor/components/hover-effect-builder/SKILL.md) and [settings-editor 18](../../../settings-editor/docs/contributors/18-hover-effect-builder.md).
+See [modula-hover-effects skill](../../../gallery-editor/components/hover-effect-builder/SKILL.md) and [settings-editor 18](../../../gallery-editor/docs/contributors/18-hover-effect-builder.md).
 
 ## How to extend
 
@@ -75,7 +79,7 @@ See [modula-hover-effects skill](../../../settings-editor/components/hover-effec
 1. Prefer grouped v2 field in PHP document + `settingsToConfig`.
 2. If urgent, temporary `legacyJsConfig` key + `mergeLegacyJsConfig` entry.
 3. Implement in `useGalleryProRuntime` or dedicated hook/component.
-4. Add matrix row; note Lite vs Pro gating in [settings-editor 07](../../../settings-editor/docs/contributors/07-upsells-and-pro-gating.md).
+4. Add matrix row; note Lite vs Pro gating in [settings-editor 07](../../../gallery-editor/docs/contributors/07-upsells-and-pro-gating.md).
 
 ## Related
 

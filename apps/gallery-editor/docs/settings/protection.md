@@ -85,3 +85,39 @@ Burns the configured mark into the chosen images via Apply (not on save).
 Part of a premium plan or add-on.
 
 Restores from backups when available.
+
+---
+
+## Image Guardian
+
+Per-gallery deterrents (right-click, drag, blur, optional URL protection). Site-wide protection is configured under **Modula → Settings → Protection → Image Guardian** (Pro).
+
+### Block right-click on images
+
+Part of a premium plan or add-on (`modula-image-guardian`).
+
+Prevents the browser context menu on gallery images (and lightbox when open).
+
+### Message shown instead
+
+Part of a premium plan or add-on.
+
+Small on-screen notice when right-click is blocked. Leave empty for the default: “This content is protected.” Editable and translatable (set your copyright line; translate via your multilingual plugin).
+
+### Block dragging images out
+
+Part of a premium plan or add-on.
+
+Blocks drag-and-drop of gallery images.
+
+### Blur images when leaving the tab
+
+Part of a premium plan or add-on.
+
+Blurs gallery tiles when the browser tab loses focus.
+
+### Hide image URLs
+
+Part of a premium plan or add-on.
+
+Rewrites gallery image URLs through a protected endpoint (gallery-only; not used by site-wide protection).

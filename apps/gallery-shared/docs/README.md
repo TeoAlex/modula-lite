@@ -11,4 +11,4 @@ Cross-cutting guides used by both the visitor gallery and the settings-editor pr
 Primary entry points:
 
 - Frontend: [`apps/frontend-gallery/SKILL.md`](../frontend-gallery/SKILL.md)
-- Settings editor: [`apps/settings-editor/SKILL.md`](../settings-editor/SKILL.md)
+- Settings editor: [`apps/gallery-editor/SKILL.md`](../gallery-editor/SKILL.md)

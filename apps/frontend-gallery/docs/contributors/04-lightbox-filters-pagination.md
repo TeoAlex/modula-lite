@@ -17,7 +17,7 @@ Visitor interactions layered on top of layouts.
 
 Lightbox runs when `config.lightbox` mode is fancybox (not direct link / attachment page). Disabled when `metadata.displayContext === 'settings-editor-preview'`.
 
-Settings-editor category preview uses a separate runtime: `settings-editor/lib/modulaLightboxPreviewRuntime.js` ([10](../../../settings-editor/docs/contributors/10-lightbox-preview-panel.md)).
+Settings-editor category preview uses a separate runtime: `gallery-editor/lib/modulaLightboxPreviewRuntime.js` ([10](../../../gallery-editor/docs/contributors/10-lightbox-preview-panel.md)).
 
 ## Filter bar
 

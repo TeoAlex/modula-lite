@@ -68,7 +68,7 @@ destroyGallery(el | id)
 
 ## Settings-editor preview (not this bundle)
 
-Admin preview mounts the same `Gallery` from settings-editor code with `metadata.displayContext: 'settings-editor-preview'`. See [settings-editor 20](../../../settings-editor/docs/contributors/20-gallery-shared-preview-bridge.md).
+Admin preview mounts the same `Gallery` from settings-editor code with `metadata.displayContext: 'settings-editor-preview'`. See [settings-editor 20](../../../gallery-editor/docs/contributors/20-gallery-shared-preview-bridge.md).
 
 ## How to extend
 

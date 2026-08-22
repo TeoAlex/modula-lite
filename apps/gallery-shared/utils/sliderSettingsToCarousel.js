@@ -699,8 +699,10 @@ export function sliderSettingsToCarousel(settings, opts = {}) {
 			};
 		};
 		carouselOptions.breakpoints = {
-			'(max-width: 1024px)': mergeArrowPos(tabletRow),
-			'(max-width: 600px)': mergeArrowPos(mobileRow),
+			[`(max-width: ${parsePositiveInt(responsive.treatAsTabletUnder, 1024)}px)`]:
+				mergeArrowPos(tabletRow),
+			[`(max-width: ${parsePositiveInt(responsive.treatAsPhoneUnder, 600)}px)`]:
+				mergeArrowPos(mobileRow),
 		};
 	}
 

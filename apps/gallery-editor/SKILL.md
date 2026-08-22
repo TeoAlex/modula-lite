@@ -1,9 +1,11 @@
 ---
 name: modula-settings-editor-sidebar
-description: Modula v2 settings editor (metabox + takeover). Thin Cursor entry — read numbered guides in `apps/settings-editor/docs/contributors/`. Use when adding fields, preview features, imports, gating, or shell behaviour.
+description: Modula v2 settings editor (metabox + takeover). Thin Cursor entry — read numbered guides in `apps/gallery-editor/docs/contributors/`. Use when adding fields, preview features, imports, gating, or shell behaviour.
 ---
 
 # Modula settings editor — Cursor skill index
+
+App folder: **`apps/gallery-editor`** (skill name stays `modula-settings-editor-*` for Cursor discovery). Public CSS/API handles (`modula-settings-editor__*`, `modulaSettingsEditor`, `modula-gallery-settings-editor`) are unchanged.
 
 React admin UI for **gallery settings v2**: schema-driven sidebar form bound to grouped REST values, with **metabox** (post edit sidebar) and **takeover** (full-screen + live preview) modes.
 
@@ -78,7 +80,7 @@ Extension imports: [06-extension-import-dialogs.md](./docs/contributors/06-exten
 
 ```bash
 php scripts/generate-modula-settings-schemas.php   # after PHP document changes
-npm run build:settings-editor                      # includes schema gen when configured
+npm run build:gallery-editor                      # includes schema gen when configured
 ```
 
 **Do not hand-edit** `generated/modula-settings-*.js` or `modula-settings-schema-v2.json`.

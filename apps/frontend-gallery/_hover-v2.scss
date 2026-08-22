@@ -714,3 +714,35 @@
 	opacity: 1;
 	transform: translate(var(--modula-hover-slot-anchor-social, 0%), -50%) scale(1);
 }
+
+/*
+ * Interaction → “No animation for people who ask for less” (visitor frontend only).
+ * Root gets `.modula-respect-reduced-motion` when the setting is On (not in editor preview).
+ * When the OS also asks for less motion, drop all gallery animations/transitions.
+ */
+.modula.modula-gallery.modula-respect-reduced-motion {
+	@media (prefers-reduced-motion: reduce) {
+
+		*,
+		*::before,
+		*::after {
+			animation: none !important;
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition: none !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+
+		.modula-items .modula-item.modula-hover-v2,
+		.modula-items .modula-item.modula-hover-v2 .modula-item-content img,
+		.modula-items .modula-item.modula-hover-v2 .modula-item-picture img,
+		.modula-items .modula-item.modula-hover-v2 .modula-item-overlay,
+		.modula-items .modula-item.modula-hover-v2 .figc .modula-title,
+		.modula-items .modula-item.modula-hover-v2 .figc .jtg-description,
+		.modula-items .modula-item.modula-hover-v2 .figc .modula-social {
+			transition: none !important;
+			animation: none !important;
+		}
+	}
+}

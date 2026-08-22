@@ -30,9 +30,10 @@ Preview may pass **eager** layout components via `GalleryPreviewEagerLayoutsCont
 | `bnb`              | `BnbLayout`             |
 | `parallax-masonry` | `ParallaxMasonryLayout` |
 | `polaroid`         | `PolaroidGalleryLayout` |
+| `showcase`         | `ShowcaseLayout` (portfolio strip; no Fancyapps) |
 | unknown            | `BaseLayout` (fallback) |
 
-Layout math helpers: `packeryLayout.js`, `justifiedLayout.js`, `customGridLayout.js`, `polaroidTransform.js`, parallax subfolder.
+Layout math helpers: `packeryLayout.js`, `justifiedLayout.js`, `customGridLayout.js`, `polaroidTransform.js`, parallax subfolder, `layouts/showcase/`.
 
 ## Item rendering
 
@@ -44,7 +45,7 @@ Layout math helpers: `packeryLayout.js`, `justifiedLayout.js`, `customGridLayout
 | `SliderItem.jsx` / `StoryItem.jsx` | Carousel-specific markup                  |
 | `tileFrameStyle.js`                | Border/radius/shadow from settings        |
 
-Hover effect classes come from PHP item processor + hover builder schema ([hover skill](../../../settings-editor/components/hover-effect-builder/SKILL.md)).
+Hover effect classes come from PHP item processor + hover builder schema ([hover skill](../../../gallery-editor/components/hover-effect-builder/SKILL.md)).
 
 ## Video gallery
 

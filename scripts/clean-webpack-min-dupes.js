@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..', 'assets', 'js');
 
 const patterns = [
 	'front/*modula-gallery*.min.js',
-	'admin/settings-editor/**/*.min.js',
+	'admin/gallery-editor/**/*.min.js',
 	'admin/general-settings/**/*.min.js',
 	'admin/extensions/**/*.min.js',
 	'admin/insights/**/*.min.js',

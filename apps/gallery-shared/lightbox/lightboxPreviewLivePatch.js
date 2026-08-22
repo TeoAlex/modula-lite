@@ -8,9 +8,32 @@ import {
 	prepareModulaLightboxV6,
 	wireModulaLightboxShareToolbarClick,
 } from './prepareModulaLightboxV6';
-import { attachModulaLightboxCompactToolbar } from './modulaLightboxCompactToolbar';
+import {
+	attachModulaLightboxCompactToolbar,
+	detachModulaLightboxCompactToolbar,
+} from './modulaLightboxCompactToolbar';
 
 const PREVIEW_INTERACTIVE_TOOLBAR_SELECTOR = '[data-fancybox-toggle-thumbs]';
+
+/**
+ * Stable toolbar shape for preview reopen / patch guards.
+ *
+ * @param {object|null|undefined} carouselOpts Fancybox v6 `Carousel` options.
+ * @return {string}
+ */
+export function getLightboxCarouselToolbarSignature(carouselOpts) {
+	const toolbar = carouselOpts?.Toolbar;
+	if (!toolbar || typeof toolbar !== 'object') {
+		return JSON.stringify({ enabled: false, left: [], right: [] });
+	}
+	return JSON.stringify({
+		enabled: Boolean(toolbar.enabled),
+		left: Array.isArray(toolbar.display?.left) ? toolbar.display.left : [],
+		right: Array.isArray(toolbar.display?.right)
+			? toolbar.display.right
+			: [],
+	});
+}
 
 /**
  * Fancybox keeps slide-level close buttons when Carousel.Toolbar is reInit'd live but
@@ -132,6 +155,15 @@ export function getLightboxPreviewStructuralSignature(
 			: sidebarThumbsLayout
 				? `sidebar-${thumbsPosition}`
 				: 'bottom-modern',
+		lightboxZoom: isLightboxToggleOn(lightbox.zoom),
+		lightboxDownload: isLightboxToggleOn(lightbox.download),
+		lightboxShare: isLightboxToggleOn(lightbox.share),
+		lightboxInfobar: isLightboxToggleOn(lightbox.infobar),
+		lightboxFullscreen: isLightboxToggleOn(lightbox.enableFullscreen),
+		lightboxSlideshow: isLightboxToggleOn(
+			groupedSettings?.slideshow?.enableSlideshow
+		),
+		lightboxDownloadAll: isLightboxToggleOn(lightbox.downloadAllButton),
 		thumbsToolbar: isLightboxToggleOn(lightbox.thumbs),
 		showThumbnails: isLightboxToggleOn(lightbox.showThumbnails),
 		loopLightbox: isLightboxToggleOn(lightbox.loop),
@@ -204,6 +236,18 @@ export function applyModulaLightboxPreviewPatch(
 	applyLightboxPreviewBackgroundColor(container, previewBackgroundColor);
 
 	syncFancyboxSlideCloseButton(instance, v6Opts.closeButton ?? false);
+
+	const nextToolbarSignature = getLightboxCarouselToolbarSignature(
+		v6Opts.Carousel
+	);
+	const currentToolbarSignature = getLightboxCarouselToolbarSignature(
+		carousel.getOptions?.()
+	);
+	if (nextToolbarSignature !== currentToolbarSignature) {
+		return false;
+	}
+
+	detachModulaLightboxCompactToolbar(instance);
 
 	if (v6Opts.Carousel) {
 		wireModulaLightboxShareToolbarClick(v6Opts, runtimeContext);

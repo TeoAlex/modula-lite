@@ -125,7 +125,9 @@ class Settings_Schema_Document {
 					$clean['enumOptionLabels'],
 					$clean['editorControl'],
 					$clean['editorDescription'],
+					$clean['editorTooltip'],
 					$clean['proEnhancements'],
+					$clean['editorOptionGroups'],
 					$clean['editorGalleryTypeUpsell'],
 					$clean['editorLightboxLiteUpsell'],
 					$clean['editorShowInLite'],
@@ -136,7 +138,8 @@ class Settings_Schema_Document {
 					$clean['editorPresentationOnly'],
 					$clean['editorAdvancedOnly'],
 					$clean['editorSidebarNestedPanel'],
-					$clean['editorSidebarNestedOnly']
+					$clean['editorSidebarNestedOnly'],
+					$clean['editorDisabledWhen']
 				);
 				$out[ $group ][ $key ] = $clean;
 			}

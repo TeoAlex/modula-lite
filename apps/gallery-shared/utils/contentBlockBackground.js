@@ -170,24 +170,36 @@ export function buildContentBlockBackgroundStyle({
 	position,
 	repeat,
 } = {}) {
-	const bg =
-		typeof color === 'string' && color.trim()
-			? color.trim()
-			: DEFAULT_CONTENT_BLOCK_BACKGROUND;
+	const raw =
+		typeof color === 'string' && color.trim() ? color.trim() : '';
+	const hasColor = Boolean(parseHexRgb(raw));
 	const url = typeof imageUrl === 'string' ? imageUrl.trim() : '';
 
 	if (!url) {
-		return { backgroundColor: bg };
+		return {
+			backgroundColor: hasColor ? raw : DEFAULT_CONTENT_BLOCK_BACKGROUND,
+		};
+	}
+
+	if (!hasColor) {
+		const cssUrl = `url("${url.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}")`;
+		return {
+			backgroundColor: 'transparent',
+			backgroundImage: cssUrl,
+			backgroundSize: normalizeBlockBackgroundSize(size),
+			backgroundPosition: normalizeBlockBackgroundPosition(position),
+			backgroundRepeat: normalizeBlockBackgroundRepeat(repeat),
+		};
 	}
 
 	const opacityPct = normalizeBlockBackgroundOverlayOpacity(opacity);
 	const overlay =
-		hexToRgba(bg, opacityPct) ||
+		hexToRgba(raw, opacityPct) ||
 		hexToRgba(DEFAULT_CONTENT_BLOCK_BACKGROUND, opacityPct);
 	const cssUrl = `url("${url.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}")`;
 
 	return {
-		backgroundColor: bg,
+		backgroundColor: raw,
 		backgroundImage: `linear-gradient(${overlay}, ${overlay}), ${cssUrl}`,
 		backgroundSize: normalizeBlockBackgroundSize(size),
 		backgroundPosition: normalizeBlockBackgroundPosition(position),

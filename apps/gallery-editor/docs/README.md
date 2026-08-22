@@ -36,7 +36,7 @@ Unused post-refactor code is quarantined under **[`../legacy/`](../legacy/README
 ## Maintaining docs
 
 ```bash
-php scripts/generate-settings-editor-user-docs.php
+php scripts/generate-gallery-editor-user-docs.php
 ```
 
 To improve explanations, edit `includes/v2/settings/data/settings-v2-docs-enrichment.php` (section intros, field text, option meanings) and regenerate.

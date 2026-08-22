@@ -10,12 +10,51 @@ import { isSettingsEditorPreview } from './displayContext';
 /** @typedef {'desktop'|'tablet'|'mobile'} PreviewViewport */
 /** @typedef {'mobile'|'tablet'|'desktop'} ResponsiveDevice */
 
-export const MASONRY_MOBILE_MQ = '(max-width: 768px)';
-export const MASONRY_TABLET_MQ = '(max-width: 992px)';
+/** Default masonry/phone max width (px). Overridden by `config.treatAsPhoneUnder`. */
+export const MASONRY_MOBILE_MAX_PX = 600;
+/** Default masonry/tablet max width (px). Overridden by `config.treatAsTabletUnder`. */
+export const MASONRY_TABLET_MAX_PX = 1024;
+
+export const MASONRY_MOBILE_MQ = `(max-width: ${MASONRY_MOBILE_MAX_PX}px)`;
+export const MASONRY_TABLET_MQ = `(max-width: ${MASONRY_TABLET_MAX_PX}px)`;
 
 /** Legacy custom grid (jquery-modula createCustomGallery). */
 export const CUSTOM_GRID_MOBILE_MAX_PX = 568;
 export const CUSTOM_GRID_TABLET_MAX_PX = 768;
+
+/**
+ * @param {Object|null|undefined} config
+ * @return {number}
+ */
+export function resolveTreatAsPhoneUnderPx(config) {
+	const n = parseInt(config?.treatAsPhoneUnder ?? MASONRY_MOBILE_MAX_PX, 10);
+	return Number.isFinite(n) && n > 0 ? n : MASONRY_MOBILE_MAX_PX;
+}
+
+/**
+ * @param {Object|null|undefined} config
+ * @return {number}
+ */
+export function resolveTreatAsTabletUnderPx(config) {
+	const n = parseInt(config?.treatAsTabletUnder ?? MASONRY_TABLET_MAX_PX, 10);
+	return Number.isFinite(n) && n > 0 ? n : MASONRY_TABLET_MAX_PX;
+}
+
+/**
+ * @param {Object|null|undefined} config
+ * @return {string}
+ */
+export function getMasonryMobileMq(config) {
+	return `(max-width: ${resolveTreatAsPhoneUnderPx(config)}px)`;
+}
+
+/**
+ * @param {Object|null|undefined} config
+ * @return {string}
+ */
+export function getMasonryTabletMq(config) {
+	return `(max-width: ${resolveTreatAsTabletUnderPx(config)}px)`;
+}
 
 /**
  * @param {unknown} value
@@ -69,17 +108,18 @@ export function resolveDeviceFromWindowCustomGrid() {
 }
 
 /**
+ * @param {Object|null|undefined} [config]
  * @return {ResponsiveDevice}
  */
-export function resolveDeviceFromWindowMasonry() {
+export function resolveDeviceFromWindowMasonry(config) {
 	if (typeof window === 'undefined') {
 		return 'desktop';
 	}
 	try {
-		if (window.matchMedia(MASONRY_MOBILE_MQ).matches) {
+		if (window.matchMedia(getMasonryMobileMq(config)).matches) {
 			return 'mobile';
 		}
-		if (window.matchMedia(MASONRY_TABLET_MQ).matches) {
+		if (window.matchMedia(getMasonryTabletMq(config)).matches) {
 			return 'tablet';
 		}
 	} catch {
@@ -102,14 +142,14 @@ export function resolveResponsiveDevice(config, opts = {}) {
 	if (layout === 'custom-grid' || layout === 'parallax') {
 		return resolveDeviceFromWindowCustomGrid();
 	}
-	return resolveDeviceFromWindowMasonry();
+	return resolveDeviceFromWindowMasonry(config);
 }
 
 /**
  * Device from a measured width (gallery container or window), not previewViewport.
  *
  * @param {number} widthPx
- * @param {{ layout?: 'masonry'|'custom-grid'|'parallax' }} [opts]
+ * @param {{ layout?: 'masonry'|'custom-grid'|'parallax', config?: Object|null }} [opts]
  * @return {ResponsiveDevice}
  */
 export function resolveResponsiveDeviceFromWidth(widthPx, opts = {}) {
@@ -124,10 +164,12 @@ export function resolveResponsiveDeviceFromWidth(widthPx, opts = {}) {
 		}
 		return 'desktop';
 	}
-	if (w <= 768) {
+	const phoneUnder = resolveTreatAsPhoneUnderPx(opts.config);
+	const tabletUnder = resolveTreatAsTabletUnderPx(opts.config);
+	if (w <= phoneUnder) {
 		return 'mobile';
 	}
-	if (w <= 992) {
+	if (w <= tabletUnder) {
 		return 'tablet';
 	}
 	return 'desktop';
@@ -153,7 +195,10 @@ export function resolveResponsiveColumnsForWidth(config, widthPx, opts = {}) {
 	if (!isTruthyResponsiveFlag(config?.enableResponsive)) {
 		return desktop;
 	}
-	const device = resolveResponsiveDeviceFromWidth(widthPx, opts);
+	const device = resolveResponsiveDeviceFromWidth(widthPx, {
+		...opts,
+		config,
+	});
 	if (device === 'mobile') {
 		return parseInt(config?.mobileColumns ?? 1, 10) || 1;
 	}
@@ -186,7 +231,10 @@ export function resolveResponsiveGutterForWidth(config, widthPx, opts = {}) {
 	if (!isTruthyResponsiveFlag(config?.enableResponsive)) {
 		return desktopFinite;
 	}
-	const device = resolveResponsiveDeviceFromWidth(widthPx, opts);
+	const device = resolveResponsiveDeviceFromWidth(widthPx, {
+		...opts,
+		config,
+	});
 	if (device === 'mobile') {
 		const m = Number(config.mobileGutter);
 		return Number.isFinite(m) ? m : desktopFinite;

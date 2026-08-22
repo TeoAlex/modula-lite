@@ -3,9 +3,9 @@
 /**
  * Generate customer-friendly settings docs grouped like the editor sidebar.
  *
- * Output: apps/settings-editor/docs/settings/{layout,lightbox,...}.md
+ * Output: apps/gallery-editor/docs/settings/{layout,lightbox,...}.md
  *
- * Usage (from repo root): php scripts/generate-settings-editor-user-docs.php
+ * Usage (from repo root): php scripts/generate-gallery-editor-user-docs.php
  *
  * @package Modula
  */
@@ -15,7 +15,7 @@ $doc_path       = $root . '/includes/v2/settings/data/settings-v2-document.php';
 $help_path      = $root . '/includes/v2/settings/data/settings-v2-editor-field-help.php';
 $nav_path       = $root . '/includes/v2/settings/data/settings-v2-editor-navigation.php';
 $enrichment_path = $root . '/includes/v2/settings/data/settings-v2-docs-enrichment.php';
-$out_dir        = $root . '/apps/settings-editor/docs/settings';
+$out_dir        = $root . '/apps/gallery-editor/docs/settings';
 
 $doc        = include $doc_path;
 $help       = include $help_path;
@@ -494,7 +494,7 @@ foreach ($nav['categories'] as $category) {
 $index_lines[] = '';
 $index_lines[] = '---';
 $index_lines[] = '';
-$index_lines[] = 'Regenerate: `php scripts/generate-settings-editor-user-docs.php`';
+$index_lines[] = 'Regenerate: `php scripts/generate-gallery-editor-user-docs.php`';
 $index_lines[] = '';
 $index_lines[] = 'Enrichment source: `includes/v2/settings/data/settings-v2-docs-enrichment.php`';
 

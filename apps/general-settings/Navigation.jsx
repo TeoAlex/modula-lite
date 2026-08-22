@@ -1,9 +1,8 @@
-import { Button } from '@wordpress/components';
+import { useCallback } from '@wordpress/element';
+import { PageNav } from 'shared-ui';
 import useStateContext from './context/useStateContext';
 import { setActiveTab } from './context/actions';
 import { useTabsQuery } from './query/useTabsQuery';
-import styles from './../shared-components/navigation.module.scss';
-import { useCallback } from '@wordpress/element';
 
 export default function Navigation() {
 	const { state, dispatch } = useStateContext();
@@ -26,29 +25,10 @@ export default function Navigation() {
 	}
 
 	return (
-		<div className={styles.pageNavigation}>
-			{data.map(({ label, slug, type = 'button', target = false }) => {
-				const isLink = type === 'link';
-
-				return (
-					<Button
-						key={slug}
-						href={isLink ? slug : undefined}
-						target={isLink && target ? '_blank' : undefined}
-						rel={
-							isLink && target ? 'noopener noreferrer' : undefined
-						}
-						onClick={() => handleClick(slug)}
-						className={`${styles.headerButton} ${
-							state.activeTab === slug
-								? styles.headerButtonActive
-								: ''
-						}`}
-					>
-						{label}
-					</Button>
-				);
-			})}
-		</div>
+		<PageNav
+			items={data}
+			activeTab={state.activeTab}
+			onItemClick={handleClick}
+		/>
 	);
 }

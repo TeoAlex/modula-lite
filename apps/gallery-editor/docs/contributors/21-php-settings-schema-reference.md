@@ -7,7 +7,7 @@ Reference for the **grouped** gallery settings model. Canonical post meta: **`mo
 | Role                        | Path                                                            |
 | --------------------------- | --------------------------------------------------------------- |
 | PHP source of truth         | `includes/v2/settings/data/settings-v2-document.php`            |
-| Exported JSON (do not edit) | `apps/settings-editor/generated/modula-settings-schema-v2.json` |
+| Exported JSON (do not edit) | `apps/gallery-editor/generated/modula-settings-schema-v2.json` |
 | Flat ↔ grouped mapping     | `includes/v2/settings/class-adapter.php` (`$flat_to_grouped`)   |
 | Legacy flat registry        | `includes/v2/settings/class-field-registry.php`                 |
 | Sanitization                | `includes/v2/settings/class-sanitizer.php`                      |

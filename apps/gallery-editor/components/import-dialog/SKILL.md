@@ -9,16 +9,16 @@ description: Add or refactor takeover extension import dialogs (Instagram, Conte
 
 Use when working on:
 
-- `apps/settings-editor/components/import-dialog/*`
-- `apps/settings-editor/platform/ExtensionImportHostContext.js`
-- `apps/settings-editor/platform/createTakeoverImportModal.jsx`
-- `apps/settings-editor/platform/extensionImportRegistry.js`
-- `apps/settings-editor/platform/exposeExtensionImportPlatform.js`
-- `apps/settings-editor/components/instagram/InstagramImportModal.jsx`
-- `apps/settings-editor/components/content-galleries/ContentGalleriesImportModal.jsx`
-- `apps/settings-editor/components/video/VideoImportModal.jsx`
-- `apps/settings-editor/components/GalleryTakeoverPreviewChrome.jsx`
-- `apps/settings-editor/utils/takeoverAddNewMenuModel.js`
+- `apps/gallery-editor/components/import-dialog/*`
+- `apps/gallery-editor/platform/ExtensionImportHostContext.js`
+- `apps/gallery-editor/platform/createTakeoverImportModal.jsx`
+- `apps/gallery-editor/platform/extensionImportRegistry.js`
+- `apps/gallery-editor/platform/exposeExtensionImportPlatform.js`
+- `apps/gallery-editor/components/instagram/InstagramImportModal.jsx`
+- `apps/gallery-editor/components/content-galleries/ContentGalleriesImportModal.jsx`
+- `apps/gallery-editor/components/video/VideoImportModal.jsx`
+- `apps/gallery-editor/components/GalleryTakeoverPreviewChrome.jsx`
+- `apps/gallery-editor/utils/takeoverAddNewMenuModel.js`
 
 Pair with [modula-settings-editor skill](../../SKILL.md) and [06-extension-import-dialogs.md](../../docs/contributors/06-extension-import-dialogs.md).
 
@@ -93,7 +93,7 @@ registerExtensionImport({
 
 ### Runtime API (Lite — already exposed)
 
-Bootstrapped in `apps/settings-editor/index.js` via `exposeExtensionImportPlatform()`:
+Bootstrapped in `apps/gallery-editor/index.js` via `exposeExtensionImportPlatform()`:
 
 ```js
 window.modula.extensionImport.register(entry);
@@ -133,14 +133,14 @@ window.modula?.extensionImport?.register({
 Pro workflows must not deep-import Lite app paths. Create a stable barrel (webpack alias or separate package):
 
 ```
-apps/settings-editor/platform/public/
+apps/gallery-editor/platform/public/
   ExtensionImportHostContext.js   → useExtensionImportHost
   createTakeoverImportModal.jsx
   TakeoverImportDialogShell.jsx   (re-export)
   extensionImportRegistry.js      → registerExtensionImport only (or window only)
 ```
 
-**Option A (monorepo):** webpack `alias` `@modula/settings-editor-platform` → `apps/settings-editor/platform/public`.
+**Option A (monorepo):** webpack `alias` `@modula/settings-editor-platform` → `apps/gallery-editor/platform/public`.
 
 **Option B (later):** npm workspace package `@modula/extension-import-platform`.
 

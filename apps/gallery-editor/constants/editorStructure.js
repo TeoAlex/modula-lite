@@ -3,7 +3,7 @@
  *
  * Source: `includes/v2/settings/data/settings-v2-editor-navigation.php`
  * (`editorNavigation` on `settings-v2-document.php`). Regenerate:
- * `php scripts/generate-modula-settings-schemas.php` or `npm run build:settings-editor`.
+ * `php scripts/generate-modula-settings-schemas.php` or `npm run build:gallery-editor`.
  */
 
 import structure from '../generated/modula-settings-editor-structure';

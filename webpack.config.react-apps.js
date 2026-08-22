@@ -9,6 +9,7 @@ module.exports = {
 		alias: {
 			...(defaultConfig.resolve && defaultConfig.resolve.alias),
 			'gallery-shared': path.resolve(__dirname, 'apps/gallery-shared'),
+			'shared-ui': path.resolve(__dirname, 'apps/shared-ui'),
 		},
 	},
 	mode: isProduction ? 'production' : 'development',

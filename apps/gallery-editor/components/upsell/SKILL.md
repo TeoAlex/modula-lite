@@ -7,7 +7,7 @@ description: Adds or adjusts Pro, extension, and subscription upsells in the Mod
 
 ## When this skill applies
 
-Use for **global gallery settings UI** built from the generated form schema (`apps/settings-editor/`), when you need:
+Use for **global gallery settings UI** built from the generated form schema (`apps/gallery-editor/`), when you need:
 
 - **Lite vs Pro** — hide/disable controls or show “Pro required”.
 - **Extension / plan** — user has Pro but an add-on is not on the plan (`available`) or is off (`enabled`).
@@ -27,13 +27,13 @@ Use for **global gallery settings UI** built from the generated form schema (`ap
    - `available === true` && `enabled === false` → `needs_enable` (“Enable extension”).
 3. **Lite-only groups** — use **`editorShowInLite`**, **`editorOmitControlInLite`**, and **`editorLightboxLiteUpsell`** on a **hub** field in **`settings-v2-document.php`** (same pattern for Proofing, Filters, Download, etc.). There is **no** `liteLockedGroupIds` / whole-section lock in the React editor anymore; avoid dimming an entire group with `--locked` or upsell contrast suffers.
 
-Resolution logic lives in **`apps/settings-editor/logic/proGateLock.js`** (`resolveProGateLock`, `gateLockHint`, `hasExtensionPlanUpgradeBarrier`). **Do not fork** this logic in ad-hoc components.
+Resolution logic lives in **`apps/gallery-editor/logic/proGateLock.js`** (`resolveProGateLock`, `gateLockHint`, `hasExtensionPlanUpgradeBarrier`). **Do not fork** this logic in ad-hoc components.
 
 ---
 
 ## Lite: visibility & disabled inputs (schema-driven, no path hacks)
 
-**`apps/settings-editor/logic/fieldVisibility.js`** (`isFieldVisible`):
+**`apps/gallery-editor/logic/fieldVisibility.js`** (`isFieldVisible`):
 
 - If the field’s v2 definition includes **`editorShowInLite`** (key present in schema):
   - **`true`** → show in Lite.
@@ -55,7 +55,7 @@ Strip **`editorShowInLite`**, **`editorDisabledInLite`**, and **`editorOmitContr
 1. On fields **hidden** in Lite set **`editorShowInLite` => false** in **`settings-v2-document.php`**.
 2. On the **one** hub field (visible in Lite) set **`editorShowInLite` => true**, add **`editorLightboxLiteUpsell`**. If Lite should see **only the blurb** (no input), set **`editorOmitControlInLite` => true**. If the control stays visible but read-only, use **`editorDisabledInLite` => true** instead.
 3. **`EditorUpsellBlurb.js`** renders under the control when `editorLightboxLiteUpsell` is present; upsell actions stay outside the disabled control and remain clickable.
-4. Regenerate:** `php scripts/generate-modula-settings-schemas.php`** then **`npm run build:settings-editor`**.
+4. Regenerate:** `php scripts/generate-modula-settings-schemas.php`** then **`npm run build:gallery-editor`**.
 
 ---
 
@@ -66,7 +66,7 @@ Use this when a **`control.kind === 'toggle'`** field carries **`editorLightboxL
 ### Where to attach the blurb in the v2 document
 
 - **`EditorUpsellBlurb`** renders **directly under** the `FieldControl` of the field that owns `editorLightboxLiteUpsell` in the schema.
-- To place the upsell **after all other Lite-visible controls** in the same group, put the upsell object on the **last** visible Lite field and order fields with **`apps/settings-editor/data/editorFieldUi.js`** (`sortIndex` per `groupedPath`).
+- To place the upsell **after all other Lite-visible controls** in the same group, put the upsell object on the **last** visible Lite field and order fields with **`apps/gallery-editor/data/editorFieldUi.js`** (`sortIndex` per `groupedPath`).
 
 ### Why `SchemaFieldRow` uses a two-row grid (do not regress)
 
@@ -75,7 +75,7 @@ In the **takeover** shell, a toggle row is a **2-column** grid: label (left) and
 - `align-items: center` vertically centers the **label** with the **full height** of (switch + upsell) → the label appears **on top of** the upsell card.
 - Narrow `minmax(0, 1fr)` on the label column forces **awkward multi-line** labels.
 
-**Implemented pattern** (`apps/settings-editor/components/SchemaFieldRow.js`):
+**Implemented pattern** (`apps/gallery-editor/components/SchemaFieldRow.js`):
 
 1. For toggles, **`toggleRowControlBlock`** renders two layout regions (inside TanStack `form.Field`):
    - **`modula-settings-editor__field-control-col--toggle-inline`** — **only** the switch (row 1, column 2).
@@ -83,7 +83,7 @@ In the **takeover** shell, a toggle row is a **2-column** grid: label (left) and
 2. Wrapper **`modula-settings-editor__field-toggle-grid-bridge`** with **`display: contents`** so both regions participate in the **parent** `.modula-settings-editor__field-row--toggle` grid (TanStack `Field` wraps the render in a fragment).
 3. **`showFoot`** — render the foot only if **`!isPro && schema.editorLightboxLiteUpsell`** **or** there is a **validation error** (avoids an empty second row on Pro).
 
-**Styles:** `apps/settings-editor/styles/takeover/_sidebar-settings-dark.scss` (nested under `.modula-gallery-takeover__sidebar-settings-inner`) — `.modula-settings-editor__field-row--toggle` uses **`grid-template-rows: auto auto`**, label column **`minmax(200px, 1fr)`**, label **`white-space: normal`** and full width on the label line so copy is readable.
+**Styles:** `apps/gallery-editor/styles/takeover/_sidebar-settings-dark.scss` (nested under `.modula-gallery-takeover__sidebar-settings-inner`) — `.modula-settings-editor__field-row--toggle` uses **`grid-template-rows: auto auto`**, label column **`minmax(200px, 1fr)`**, label **`white-space: normal`** and full width on the label line so copy is readable.
 
 ### Agent checklist (toggle + upsell)
 
@@ -131,7 +131,7 @@ If you add a new patch file: keep it **one concern per file**, import from `enri
 
 - [ ] Editor-only keys must **not** leak into lean REST JSON: extend **`Settings_Schema_Document::strip_editor_presentation_keys_from_settings()`** when adding new field-level presentation keys (e.g. `editorOmitControlInLite`, `editorDisabledInLite`).
 - [ ] If new **user-visible strings** live under a new path in the exported form object, add patterns to **`Settings_Schema_Exporter::form_schema_path_is_translatable()`** so `__( … )` wraps them in `modula-settings-form-schema.js`.
-- [ ] Run:** `php scripts/generate-modula-settings-schemas.php`** then **`npm run build:settings-editor`** (or full CI build).
+- [ ] Run:** `php scripts/generate-modula-settings-schemas.php`** then **`npm run build:gallery-editor`** (or full CI build).
 
 ### D. Contextual blurb under a control
 
@@ -157,7 +157,7 @@ Reference: **`EditorUpsellBlurb.js`** (mounted from **`SchemaFieldRow.js`** for 
 
 ## Do **not**
 
-- Hand-edit **`apps/settings-editor/generated/*.js`** or **`modula-settings-schema-v2.json`**.
+- Hand-edit **`apps/gallery-editor/generated/*.js`** or **`modula-settings-schema-v2.json`**.
 - Duplicate Pro/extension resolution outside **`proGateLock.js`**.
 - Add upsell **only** in React when the policy belongs in **`settings-v2-document.php`** (keeps Lite/Pro parity and codegen i18n).
 - Dim **entire** Lite groups with a global `--locked` pass — use per-field **`editorLightboxLiteUpsell`** on a hub instead so CTAs stay readable.
@@ -174,14 +174,14 @@ Reference: **`EditorUpsellBlurb.js`** (mounted from **`SchemaFieldRow.js`** for 
 | `includes/v2/settings/class-settings-schema-exporter.php` | i18n paths, form + structure JS |
 | `includes/v2/admin/class-settings-editor-metabox.php` | `modulaSettingsEditor` localize |
 | `includes/v2/settings/class-settings-editor-presenter.php` | Group labels, optional `groupUpsells` |
-| `apps/settings-editor/logic/fieldVisibility.js` | `editorShowInLite` Lite visibility |
-| `apps/settings-editor/logic/proGateLock.js` | Lock resolution |
-| `apps/settings-editor/components/SchemaFieldRow.js` | `editorOmitControlInLite`, `editorDisabledInLite`, mounts `EditorUpsellBlurb`; **toggle + upsell:** `toggleRowControlBlock`, `field-toggle-grid-bridge` (`display: contents`); row `--locked` only when group is lite-locked |
-| `apps/settings-editor/styles/takeover/_sidebar-settings-dark.scss` | **Toggle rows (dark sidebar):** two-row grid, full-width `field-toggle-foot` for upsell/errors; label column width + wrapping |
-| `apps/settings-editor/data/editorFieldUi.js` | **`sortIndex`** — order fields within a group (e.g. put Lite controls before upsell anchor) |
-| `apps/settings-editor/logic/enrichFormFields/patches/generalGalleryType.js` | **Example** `proEnhancements` → `optionGates` |
-| `apps/settings-editor/components/field/FieldControl.js` | Select hints |
-| `apps/settings-editor/components/EditorUpsellBlurb.js` | Generic upsell UI |
+| `apps/gallery-editor/logic/fieldVisibility.js` | `editorShowInLite` Lite visibility |
+| `apps/gallery-editor/logic/proGateLock.js` | Lock resolution |
+| `apps/gallery-editor/components/SchemaFieldRow.js` | `editorOmitControlInLite`, `editorDisabledInLite`, mounts `EditorUpsellBlurb`; **toggle + upsell:** `toggleRowControlBlock`, `field-toggle-grid-bridge` (`display: contents`); row `--locked` only when group is lite-locked |
+| `apps/gallery-editor/styles/takeover/_sidebar-settings-dark.scss` | **Toggle rows (dark sidebar):** two-row grid, full-width `field-toggle-foot` for upsell/errors; label column width + wrapping |
+| `apps/gallery-editor/data/editorFieldUi.js` | **`sortIndex`** — order fields within a group (e.g. put Lite controls before upsell anchor) |
+| `apps/gallery-editor/logic/enrichFormFields/patches/generalGalleryType.js` | **Example** `proEnhancements` → `optionGates` |
+| `apps/gallery-editor/components/field/FieldControl.js` | Select hints |
+| `apps/gallery-editor/components/EditorUpsellBlurb.js` | Generic upsell UI |
 
 ---
 

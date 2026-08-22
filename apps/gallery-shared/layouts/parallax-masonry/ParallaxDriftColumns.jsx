@@ -14,6 +14,7 @@ import {
 } from '@wordpress/element';
 import GalleryItem from '../../components/GalleryItem';
 import { galleryItemRowKey } from '../../utils/editorPreviewPageBreaks';
+import { shouldSuppressGalleryMotion } from '../../utils/reducedMotion';
 import { PHASE_OFFSET } from './constants';
 
 const ParallaxDriftColumns = memo(
@@ -26,6 +27,7 @@ const ParallaxDriftColumns = memo(
 			freq,
 			amplitudeBaseRef,
 			config,
+			metadata,
 		},
 		forwardedRef
 	) {
@@ -65,6 +67,19 @@ const ParallaxDriftColumns = memo(
 		}, [columns.length, speeds, offsets, amplitudeFactors, freq]);
 
 		useEffect(() => {
+			const els = columnElsRef.current;
+			const n = motionRef.current.n;
+
+			if (shouldSuppressGalleryMotion(config, metadata)) {
+				for (let i = 0; i < n; i++) {
+					const el = els[i];
+					if (el) {
+						el.style.transform = 'translate3d(0, 0, 0)';
+					}
+				}
+				return undefined;
+			}
+
 			let rafId;
 			const tick = (now) => {
 				const t = now - startTimeRef.current;
@@ -73,11 +88,10 @@ const ParallaxDriftColumns = memo(
 					offsets: off,
 					amplitudeFactors: af,
 					freq: fr,
-					n,
+					n: colCount,
 				} = motionRef.current;
 				const ampB = amplitudeBaseRef.current;
-				const els = columnElsRef.current;
-				for (let i = 0; i < n; i++) {
+				for (let i = 0; i < colCount; i++) {
 					const el = els[i];
 					if (!el) {
 						continue;
@@ -102,7 +116,11 @@ const ParallaxDriftColumns = memo(
 				}
 			};
 			// amplitudeBaseRef: stable ref from parent; .current updated without re-subscribing RAF
-		}, [amplitudeBaseRef]);
+		}, [
+			amplitudeBaseRef,
+			config?.respectReducedMotion,
+			metadata?.displayContext,
+		]);
 
 		const setColumnRef = useCallback(
 			(index) => (el) => {

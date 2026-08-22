@@ -28,6 +28,7 @@ class Gallery_Takeover_Admin {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'remove_legacy_gallery_metabox' ), 99 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'register_pro_extension_script_dependencies' ), 15 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'dequeue_legacy_gallery_scripts' ), 100 );
+		add_action( 'admin_head', array( __CLASS__, 'print_appearance_boot_script' ), 1 );
 		add_action( 'admin_footer', array( __CLASS__, 'render_root' ), 5 );
 	}
 
@@ -171,7 +172,30 @@ class Gallery_Takeover_Admin {
 	}
 
 	/**
+	 * Early paint: read appearance from localStorage before the React bundle loads.
+	 *
+	 * Sets `data-modula-se-appearance` on `<html>` so `gallery-takeover-admin.css`
+	 * can paint the mount in light/dark without waiting for JS chunks.
+	 *
+	 * @return void
+	 */
+	public static function print_appearance_boot_script() {
+		if ( ! self::should_use_takeover() ) {
+			return;
+		}
+
+		$key = 'modula-settings-editor-appearance';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded string key.
+		$json_key = wp_json_encode( $key );
+		echo '<script>(function(){try{var k=' . $json_key . ';var a=localStorage.getItem(k);if(a!=="dark"&&a!=="light"){a="light";}document.documentElement.setAttribute("data-modula-se-appearance",a);}catch(e){document.documentElement.setAttribute("data-modula-se-appearance","light");}})();</script>' . "\n";
+	}
+
+	/**
 	 * Fixed root for the React settings app (avoids nesting inside metabox markup).
+	 *
+	 * Includes an HTML/CSS boot shell so slow networks do not flash a blank white page
+	 * before the settings-editor bundle downloads and mounts. On phones and tablets
+	 * a desktop-only notice is shown instead of the spinner (see gallery-takeover-admin.css).
 	 *
 	 * @return void
 	 */
@@ -180,7 +204,48 @@ class Gallery_Takeover_Admin {
 			return;
 		}
 
-		echo '<div id="modula-gallery-takeover-root" class="modula-gallery-takeover__mount modula-settings-editor-mount"></div>';
+		$label = esc_html__( 'Loading editor…', 'modula-best-grid-gallery' );
+
+		echo '<div id="modula-gallery-takeover-root" class="modula-gallery-takeover__mount modula-settings-editor-mount" data-appearance="light">';
+		self::render_desktop_only_notice();
+		echo '<div class="modula-settings-editor__boot" role="status" aria-live="polite" aria-busy="true">';
+		echo '<span class="modula-settings-editor__boot-spinner" aria-hidden="true"></span>';
+		echo '<span class="modula-settings-editor__boot-label">' . $label . '</span>';
+		echo '</div>';
+		echo '</div>';
+
+		// Sync mount attribute from the early <html> flag (set in admin_head).
+		echo '<script>(function(){var r=document.getElementById("modula-gallery-takeover-root");var a=document.documentElement.getAttribute("data-modula-se-appearance");if(r&&(a==="dark"||a==="light")){r.setAttribute("data-appearance",a);}})();</script>' . "\n";
+	}
+
+	/**
+	 * Pre-React desktop-only notice (phones / tablets). Hidden on desktop via CSS.
+	 *
+	 * @return void
+	 */
+	private static function render_desktop_only_notice() {
+		$back_url = admin_url( 'edit.php?post_type=modula-gallery' );
+		$title_id = 'modula-desktop-only-title';
+
+		echo '<div class="modula-gallery-takeover__desktop-only" role="region" aria-labelledby="' . esc_attr( $title_id ) . '">';
+		echo '<div class="modula-gallery-takeover__desktop-only-inner">';
+		echo '<span class="modula-gallery-takeover__desktop-only-icon" aria-hidden="true">';
+		echo '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M20.2 5.8H3.8c-.4 0-.8.4-.8.8v9.6c0 .4.4.8.8.8H11v1.2H8.5v1.2h7V18.2H13v-1.2h7.2c.4 0 .8-.4.8-.8V6.6c0-.4-.4-.8-.8-.8zm-.6 9.6H4.4V7.2h15.2v8.2z"/></svg>';
+		echo '</span>';
+		echo '<h1 id="' . esc_attr( $title_id ) . '" class="modula-gallery-takeover__desktop-only-title">';
+		echo esc_html__( 'Desktop only', 'modula-best-grid-gallery' );
+		echo '</h1>';
+		echo '<p class="modula-gallery-takeover__desktop-only-body">';
+		echo esc_html__(
+			'The gallery editor is a desktop experience. Open this page on a computer to continue.',
+			'modula-best-grid-gallery'
+		);
+		echo '</p>';
+		echo '<a class="modula-gallery-takeover__desktop-only-back" href="' . esc_url( $back_url ) . '">';
+		echo esc_html__( 'Back', 'modula-best-grid-gallery' );
+		echo '</a>';
+		echo '</div>';
+		echo '</div>';
 	}
 
 	/**

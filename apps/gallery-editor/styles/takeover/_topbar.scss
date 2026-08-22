@@ -81,57 +81,41 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: $mod-space-32;
-	min-width: $mod-space-32;
+	gap: $mod-space-2;
+	min-width: 0;
 	min-height: $mod-space-32;
 	height: $mod-space-32;
-	padding: 0;
+	padding: 0 $mod-space-8 0 $mod-space-4;
 	margin: 0;
-	font-size: 0;
+	font-size: 13px;
+	font-weight: 500;
 	line-height: 1;
+	letter-spacing: 0;
 	text-decoration: none;
+	text-transform: none;
+	white-space: nowrap;
 	color: var(--mod-se-chrome-ink-secondary, rgb(255 255 255 / 88%));
-	border-radius: 0;
+	border-radius: $mod-space-2;
 
 	svg {
 		display: block;
 		fill: currentColor;
 	}
 
-	.modula-gallery-takeover__topbar-exit-icons {
-		position: relative;
-		width: $mod-space-18;
-		height: $mod-space-18;
-		flex: 0 0 $mod-space-18;
-	}
-
 	.modula-gallery-takeover__topbar-exit-icon {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		transition: opacity 0.12s ease;
-
-		&--back {
-			position: absolute;
-			inset: 0;
-			opacity: 0;
-		}
+		flex: 0 0 auto;
+		width: $mod-space-18;
+		height: $mod-space-18;
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.modula-gallery-takeover__topbar-exit-icon {
-			transition: none;
-		}
-	}
-
-	&:hover .modula-gallery-takeover__topbar-exit-icon--wp,
-	&:focus-visible .modula-gallery-takeover__topbar-exit-icon--wp {
-		opacity: 0;
-	}
-
-	&:hover .modula-gallery-takeover__topbar-exit-icon--back,
-	&:focus-visible .modula-gallery-takeover__topbar-exit-icon--back {
-		opacity: 1;
+	.modula-gallery-takeover__topbar-exit-label {
+		display: inline-block;
+		max-width: 12em;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	&:hover {

@@ -58,7 +58,7 @@ function modula_wpcs_php_array_export( $data, $depth = 0 ) {
 
 $body = modula_wpcs_php_array_export( $doc, 0 );
 
-$header = "<?php\n/**\n * Modula gallery settings v2 document — PHP source of truth for types, defaults, items, and docs.\n * Generated JSON for the React app: apps/settings-editor/generated/modula-settings-schema-v2.json.\n *\n * @package Modula\n */\n\nreturn ";
+$header = "<?php\n/**\n * Modula gallery settings v2 document — PHP source of truth for types, defaults, items, and docs.\n * Generated JSON for the React app: apps/gallery-editor/generated/modula-settings-schema-v2.json.\n *\n * @package Modula\n */\n\nreturn ";
 
 $out = $header . $body . ";\n";
 

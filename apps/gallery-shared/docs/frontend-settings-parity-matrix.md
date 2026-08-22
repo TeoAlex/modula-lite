@@ -91,13 +91,14 @@ Legend:
 | ------------------------------------------------ | ----------- | --- | -------------------- | ------ |
 | enableResponsive / tabletColumns / mobileColumns | breakpoints | yes | useResponsiveColumns | done   |
 
-## polaroid / slider / story
+## polaroid / slider / story / showcase
 
 | Field              | Legacy             | STC | React                 | Status |
 | ------------------ | ------------------ | --- | --------------------- | ------ |
 | polaroid.\*        | polaroid layout    | yes | PolaroidGalleryLayout | done   |
 | slider.\* carousel | Fancyapps carousel | yes | SliderLayout          | done   |
 | story.\*           | story carousel     | yes | StoryLayout           | done   |
+| showcase.\*        | portfolio strip    | yes | ShowcaseLayout        | done   |
 
 ## pagination
 

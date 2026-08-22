@@ -151,7 +151,7 @@ export default function Gallery() {
 		imageGuardian: !hideVisitorChrome,
 		visitorChrome: !hideVisitorChrome,
 	});
-	useGalleryRootClasses(lightboxHostRef, config);
+	useGalleryRootClasses(lightboxHostRef, config, metadata);
 
 	const showFilters =
 		!skipFilters && filtering.enabled && !isSettingsEditorPreview(metadata);
@@ -174,12 +174,16 @@ export default function Gallery() {
 				<LazyGalleryDownloadAllButton placement="above" />
 			</Suspense>
 			<div className={filterLayoutShellClass}>
-				{filterPlacements.before && <GalleryFilterBar />}
+				{showFilters && filterPlacements.before ? (
+					<GalleryFilterBar />
+				) : null}
 				<GalleryLayout
 					layoutType={layoutType}
 					EagerLayout={eagerLayoutMap?.[layoutType] ?? null}
 				/>
-				{filterPlacements.after && <GalleryFilterBar />}
+				{showFilters && filterPlacements.after ? (
+					<GalleryFilterBar />
+				) : null}
 			</div>
 			{showPagination && (
 				<Suspense fallback={<GalleryChunkLoadingFallback />}>

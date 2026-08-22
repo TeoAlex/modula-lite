@@ -6,6 +6,7 @@ import {
 import { galleryRootSelector } from '../utils/galleryRootSelector';
 import { getForcedPreviewViewport } from '../utils/resolvePreviewViewport';
 import { buildHoverCursorCss } from '../utils/hoverCursorCss';
+import { resolveHoverDimCssVars } from '../utils/resolveHoverDimCssVars';
 import { useWpAttachmentSourceUrl } from '../hooks/useWpAttachmentSourceUrl';
 import {
 	isCaptionBelowImage,
@@ -56,6 +57,9 @@ export default function GalleryDynamicStyle() {
 		config,
 	} = useSelector(selectGalleryDynamicStyleInputs);
 
+	const hoverChangeCursor =
+		config.hoverChangeCursor !== false &&
+		groupedHover.changeCursor !== false;
 	const hoverCursor =
 		safeString(config.hoverCursor) ||
 		safeString(groupedHover.cursor) ||
@@ -67,7 +71,10 @@ export default function GalleryDynamicStyle() {
 		) || 0;
 	const isSettingsEditorPreviewContext = isSettingsEditorPreview(metadata);
 	const fetchedCustomCursorUrl = useWpAttachmentSourceUrl(
-		galleryId && hoverCursor === 'custom' && isSettingsEditorPreviewContext
+		galleryId &&
+			hoverChangeCursor &&
+			hoverCursor === 'custom' &&
+			isSettingsEditorPreviewContext
 			? hoverUploadCursorId
 			: 0
 	);
@@ -81,7 +88,7 @@ export default function GalleryDynamicStyle() {
 		safeString(metadata.hoverCustomCursorUrl) ||
 		safeString(config.hoverCustomCursorUrl);
 	const customCursorUrl =
-		hoverCursor === 'custom'
+		hoverChangeCursor && hoverCursor === 'custom'
 			? fetchedCustomCursorUrl || bootstrapCustomCursorUrl
 			: '';
 	const lightboxTypeForCursor =
@@ -91,7 +98,27 @@ export default function GalleryDynamicStyle() {
 		cursor: hoverCursor,
 		customCursorUrl,
 		lightbox: lightboxTypeForCursor,
+		changeCursor: hoverChangeCursor,
 	});
+
+	const dimVars = resolveHoverDimCssVars(
+		safeString(config.hoverColor) || safeString(groupedHover.hoverColor),
+		config.hoverOpacity ?? groupedHover.hoverOpacity
+	);
+	const builder = groupedHover.builder;
+	const dimOn =
+		groupedHover.dimOverlay === true ||
+		groupedHover.dimOverlay === 1 ||
+		groupedHover.dimOverlay === '1' ||
+		(builder &&
+			typeof builder === 'object' &&
+			(builder.dimOverlay === true ||
+				builder.dimOverlay === 1 ||
+				builder.dimOverlay === '1' ||
+				builder.cardTreatment === 'dim'));
+	if (dimOn && dimVars) {
+		css += `${root}{--modula-hover-overlay-tint:${dimVars.tint};--modula-hover-dim-active-opacity:${dimVars.opacity};}`;
+	}
 
 	const titleSize =
 		safeNumber(config.titleFontSize) ??
@@ -473,26 +500,45 @@ export default function GalleryDynamicStyle() {
 	}
 
 	const skipLoadingEffects = isGalleryTypeWithoutLoadingEffects(config.type);
-	const loadedScale = skipLoadingEffects
-		? 100
-		: (safeNumber(groupedLoading.loadedScale) ??
-			safeNumber(config.loadedScale) ??
-			100);
-	const loadedRotate = skipLoadingEffects
-		? 0
-		: (safeNumber(groupedLoading.loadedRotate) ??
-			safeNumber(config.loadedRotate) ??
-			0);
-	const loadedHSlide = skipLoadingEffects
-		? 0
-		: (safeNumber(groupedLoading.loadedHSlide) ??
-			safeNumber(config.loadedHSlide) ??
-			0);
-	const loadedVSlide = skipLoadingEffects
-		? 0
-		: (safeNumber(groupedLoading.loadedVSlide) ??
-			safeNumber(config.loadedVSlide) ??
-			0);
+	const scaleEnabled =
+		!Object.prototype.hasOwnProperty.call(groupedLoading, 'enableScale') ||
+		groupedLoading.enableScale === true ||
+		groupedLoading.enableScale === 1 ||
+		groupedLoading.enableScale === '1';
+	const rotateEnabled =
+		!Object.prototype.hasOwnProperty.call(groupedLoading, 'enableRotate') ||
+		groupedLoading.enableRotate === true ||
+		groupedLoading.enableRotate === 1 ||
+		groupedLoading.enableRotate === '1';
+	const slideEnabled =
+		!Object.prototype.hasOwnProperty.call(groupedLoading, 'enableSlide') ||
+		groupedLoading.enableSlide === true ||
+		groupedLoading.enableSlide === 1 ||
+		groupedLoading.enableSlide === '1';
+	const loadedScale =
+		skipLoadingEffects || !scaleEnabled
+			? 100
+			: (safeNumber(groupedLoading.loadedScale) ??
+				safeNumber(config.loadedScale) ??
+				100);
+	const loadedRotate =
+		skipLoadingEffects || !rotateEnabled
+			? 0
+			: (safeNumber(groupedLoading.loadedRotate) ??
+				safeNumber(config.loadedRotate) ??
+				0);
+	const loadedHSlide =
+		skipLoadingEffects || !slideEnabled
+			? 0
+			: (safeNumber(groupedLoading.loadedHSlide) ??
+				safeNumber(config.loadedHSlide) ??
+				0);
+	const loadedVSlide =
+		skipLoadingEffects || !slideEnabled
+			? 0
+			: (safeNumber(groupedLoading.loadedVSlide) ??
+				safeNumber(config.loadedVSlide) ??
+				0);
 	const loadedFxTransform = `scale(${loadedScale / 100}) translate(${loadedHSlide}px, ${loadedVSlide}px) rotate(${loadedRotate}deg)`;
 	const loadedFxNeutral = 'scale(1) translate(0px, 0px) rotate(0deg)';
 	const hasLoadedFxOffset =
@@ -514,12 +560,30 @@ export default function GalleryDynamicStyle() {
 	 * gets `.modula-loaded-scale` (useGalleryInView). inView OFF: runs immediately via
 	 * `.modula-loaded-effects` on the gallery root (useGalleryRootClasses).
 	 */
+	/*
+	 * Load-in animation on tg-loaded tiles. inView ON: deferred until the gallery root
+	 * gets `.modula-loaded-scale` (useGalleryInView). inView OFF: runs immediately via
+	 * `.modula-loaded-effects` on the gallery root (useGalleryRootClasses).
+	 */
 	if (hasLoadedFxOffset) {
 		const loadFxRootSel = config.inView
 			? `${root}.modula-loaded-scale`
 			: `${root}.modula-loaded-effects`;
-		css += `${loadFxRootSel} ${loadFxMediaLoadedSel}{animation:modulaScaling 1s ease forwards;opacity:1;}`;
-		css += `@keyframes modulaScaling{0%{transform:${loadedFxNeutral}}50%{transform:${loadedFxTransform}}100%{transform:${loadedFxNeutral}}}`;
+		const loadFxRule = `${loadFxRootSel} ${loadFxMediaLoadedSel}{animation:modulaScaling 1s ease forwards;opacity:1;}`;
+		const loadFxKeyframes = `@keyframes modulaScaling{0%{transform:${loadedFxNeutral}}50%{transform:${loadedFxTransform}}100%{transform:${loadedFxNeutral}}}`;
+		/*
+		 * Visitor frontend + respectReducedMotion On: only animate when OS allows motion.
+		 * Editor preview always emits so authors can design load-in.
+		 * Setting Off: always play even when prefers-reduced-motion is set.
+		 */
+		const honorOsReduce =
+			!isSettingsEditorPreviewContext &&
+			config.respectReducedMotion !== false;
+		if (honorOsReduce) {
+			css += `@media (prefers-reduced-motion: no-preference){${loadFxRule}${loadFxKeyframes}}`;
+		} else {
+			css += `${loadFxRule}${loadFxKeyframes}`;
+		}
 	}
 	if (!skipLoadingEffects) {
 		css += `${root}.modula-gallery-initialized.modula-loaded-scale ${imageItemSel}.tg-loaded .modula-item-content,${root}.modula-gallery-initialized.modula-loaded-effects ${imageItemSel}.tg-loaded .modula-item-content{opacity:1;}`;

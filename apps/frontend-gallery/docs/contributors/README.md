@@ -40,7 +40,7 @@ Contributor guides (numbered `.md`) target humans and LLM agents. [modula-fronte
 | Package                 | Role                                                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/gallery-shared/`  | Components, layouts, hooks, Redux, utils (shared with settings-editor preview)                                                        |
-| `apps/settings-editor/` | Admin UI; preview uses same `Gallery` — [20-gallery-shared-preview-bridge.md](../../../settings-editor/docs/contributors/20-gallery-shared-preview-bridge.md) |
+| `apps/gallery-editor/` | Admin UI; preview uses same `Gallery` — [20-gallery-shared-preview-bridge.md](../../../gallery-editor/docs/contributors/20-gallery-shared-preview-bridge.md) |
 | `includes/v2/`          | PHP shortcode bootstrap, item processor, REST `modula/v2/gallery/*`                                                                   |
 
 ## Build
@@ -90,5 +90,5 @@ Also verify: legacy gallery without `modula_settings_v2` meta (flat fallback), m
 
 | Skill                                                                                     | Use when                                           |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| [modula-hover-effects](../../../settings-editor/components/hover-effect-builder/SKILL.md)                   | Hover presets, slot motion, frontend CSS classes   |
-| [modula-settings-editor-upsell](../../../settings-editor/components/upsell/SKILL.md) | Settings that gate frontend behaviour (Pro fields) |
+| [modula-hover-effects](../../../gallery-editor/components/hover-effect-builder/SKILL.md)                   | Hover presets, slot motion, frontend CSS classes   |
+| [modula-settings-editor-upsell](../../../gallery-editor/components/upsell/SKILL.md) | Settings that gate frontend behaviour (Pro fields) |

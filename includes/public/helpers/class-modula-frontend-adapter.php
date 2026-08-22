@@ -655,35 +655,23 @@ class Modula_Frontend_Adapter {
 	 * @return string[] CSS declarations without trailing semicolons.
 	 */
 	public static function content_block_background_css_parts( array $json_item ): array {
-		$bg = isset( $json_item['blockBackgroundColor'] ) ? (string) $json_item['blockBackgroundColor'] : '#ffd43b';
-		if ( ! preg_match( '/^#[0-9a-fA-F]{3,8}$/', $bg ) ) {
-			$bg = '#ffd43b';
-		}
-		$parts     = array( 'background-color:' . $bg );
+		$raw_bg = isset( $json_item['blockBackgroundColor'] ) ? trim( (string) $json_item['blockBackgroundColor'] ) : '';
+		$has_color = (bool) preg_match( '/^#[0-9a-fA-F]{3,8}$/', $raw_bg );
+		$bg        = $has_color ? $raw_bg : '';
 		$image_url = isset( $json_item['blockBackgroundImageUrl'] )
 			? esc_url( (string) $json_item['blockBackgroundImageUrl'] )
 			: '';
+
 		if ( '' === $image_url ) {
-			return $parts;
+			return array(
+				'background-color:' . ( $has_color ? $bg : '#ffd43b' ),
+			);
 		}
-		$opacity = isset( $json_item['blockBackgroundOverlayOpacity'] )
-			? (int) $json_item['blockBackgroundOverlayOpacity']
-			: 45;
-		$opacity = max( 0, min( 100, $opacity ) );
-		$overlay = self::hex_to_rgba( $bg, $opacity );
-		if ( '' === $overlay ) {
-			$overlay = self::hex_to_rgba( '#ffd43b', $opacity );
-		}
-		$parts[]     = sprintf(
-			'background-image:linear-gradient(%1$s,%1$s),url("%2$s")',
-			$overlay,
-			esc_attr( $image_url )
-		);
+
 		$size_ok     = array( 'cover', 'contain', 'auto' );
 		$size        = isset( $json_item['blockBackgroundSize'] )
 			? strtolower( trim( (string) $json_item['blockBackgroundSize'] ) )
 			: 'cover';
-		$parts[]     = 'background-size:' . ( in_array( $size, $size_ok, true ) ? $size : 'cover' );
 		$position_ok = array(
 			'center',
 			'top',
@@ -698,13 +686,47 @@ class Modula_Frontend_Adapter {
 		$position    = isset( $json_item['blockBackgroundPosition'] )
 			? strtolower( trim( (string) $json_item['blockBackgroundPosition'] ) )
 			: 'center';
-		$parts[]     = 'background-position:' . ( in_array( $position, $position_ok, true ) ? $position : 'center' );
 		$repeat_ok   = array( 'no-repeat', 'repeat', 'repeat-x', 'repeat-y' );
 		$repeat      = isset( $json_item['blockBackgroundRepeat'] )
 			? strtolower( trim( (string) $json_item['blockBackgroundRepeat'] ) )
 			: 'no-repeat';
-		$parts[]     = 'background-repeat:' . ( in_array( $repeat, $repeat_ok, true ) ? $repeat : 'no-repeat' );
-		return $parts;
+
+		$meta = array(
+			'background-size:' . ( in_array( $size, $size_ok, true ) ? $size : 'cover' ),
+			'background-position:' . ( in_array( $position, $position_ok, true ) ? $position : 'center' ),
+			'background-repeat:' . ( in_array( $repeat, $repeat_ok, true ) ? $repeat : 'no-repeat' ),
+		);
+
+		if ( ! $has_color ) {
+			return array_merge(
+				array(
+					'background-color:transparent',
+					sprintf( 'background-image:url("%s")', esc_attr( $image_url ) ),
+				),
+				$meta
+			);
+		}
+
+		$opacity = isset( $json_item['blockBackgroundOverlayOpacity'] )
+			? (int) $json_item['blockBackgroundOverlayOpacity']
+			: 45;
+		$opacity = max( 0, min( 100, $opacity ) );
+		$overlay = self::hex_to_rgba( $bg, $opacity );
+		if ( '' === $overlay ) {
+			$overlay = self::hex_to_rgba( '#ffd43b', $opacity );
+		}
+
+		return array_merge(
+			array(
+				'background-color:' . $bg,
+				sprintf(
+					'background-image:linear-gradient(%1$s,%1$s),url("%2$s")',
+					$overlay,
+					esc_attr( $image_url )
+				),
+			),
+			$meta
+		);
 	}
 
 	/**
@@ -980,7 +1002,12 @@ class Modula_Frontend_Adapter {
 			}
 		}
 		if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK === $kind ) {
-			$out['blockBackgroundColor'] = isset( $row['blockBackgroundColor'] ) ? (string) $row['blockBackgroundColor'] : '#ffd43b';
+			$out['blockBackgroundColor'] = isset( $row['blockBackgroundColor'] )
+				? trim( (string) $row['blockBackgroundColor'] )
+				: '#ffd43b';
+			if ( '' !== $out['blockBackgroundColor'] && ! preg_match( '/^#[0-9a-fA-F]{3,8}$/', $out['blockBackgroundColor'] ) ) {
+				$out['blockBackgroundColor'] = '#ffd43b';
+			}
 			$out['blockTextColor']       = isset( $row['blockTextColor'] ) ? (string) $row['blockTextColor'] : '';
 			$body_raw                    = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
 			$out['blockBodyHtml']        = $body_raw;

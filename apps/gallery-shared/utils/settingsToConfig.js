@@ -90,6 +90,7 @@ export function settingsToConfig(settings, opts = {}) {
 	const performance = settings.performance || {};
 	const slider = settings.slider || {};
 	const story = settings.story || {};
+	const showcase = settings.showcase || {};
 	const video = settings.video || {};
 	const style = settings.style || {};
 	const polaroid = settings.polaroid || {};
@@ -217,7 +218,16 @@ export function settingsToConfig(settings, opts = {}) {
 	const h2 = parseInt(heightArr[2] ?? h0, 10);
 
 	let lb = lightbox.lightbox || 'fancybox';
-	if (isGalleryTypeWithoutLightbox(type)) {
+	if (type === 'showcase') {
+		const click = String(showcase.clickBehavior || 'item-link').trim();
+		if (click === 'lightbox') {
+			lb = 'fancybox';
+		} else if (click === 'none') {
+			lb = 'no-link';
+		} else {
+			lb = 'external-url';
+		}
+	} else if (isGalleryTypeWithoutLightbox(type)) {
 		lb = 'no-link';
 	} else if (
 		type === 'slider' &&
@@ -338,6 +348,8 @@ export function settingsToConfig(settings, opts = {}) {
 					: 0,
 		tabletColumns: parseInt(responsive.tabletColumns ?? 2, 10),
 		mobileColumns: parseInt(responsive.mobileColumns ?? 1, 10),
+		treatAsTabletUnder: parseInt(responsive.treatAsTabletUnder ?? 1024, 10),
+		treatAsPhoneUnder: parseInt(responsive.treatAsPhoneUnder ?? 600, 10),
 		height: h0,
 		desktopHeight: h0,
 		tabletHeight: h1,
@@ -455,6 +467,73 @@ export function settingsToConfig(settings, opts = {}) {
 		sliderCarousel,
 		/** Fancyapps Carousel options for story layout */
 		storyCarousel,
+		/** Showcase portfolio strip options (v2 `settings.showcase`) */
+		showcase:
+			type === 'showcase'
+				? {
+						visibleCount: Math.min(
+							5,
+							Math.max(
+								2,
+								parseInt(showcase.visibleCount, 10) || 3
+							)
+						),
+						gap: (() => {
+							const n = parseInt(showcase.gap, 10);
+							/*
+							 * Older showcase default was 64px (too airy for the
+							 * portfolio look). Treat that legacy default as unset.
+							 */
+							if (!Number.isFinite(n) || n === 64) {
+								return 32;
+							}
+							return Math.min(160, Math.max(0, n));
+						})(),
+						centerScale: (() => {
+							const n = Number(showcase.centerScale);
+							/*
+							 * `1` was historically persisted when the range control
+							 * fell back to `min` instead of the schema default — that
+							 * killed the center “showcase” grow. Treat ≤1 as unset.
+							 */
+							if (!Number.isFinite(n) || n <= 1) {
+								return 1.4;
+							}
+							return Math.min(1.75, Math.max(1.1, n));
+						})(),
+						centerBias:
+							showcase.centerBias === 'left' ? 'left' : 'center',
+						arrowPosition: [
+							'bottom-right',
+							'bottom-left',
+							'sides',
+						].includes(String(showcase.arrowPosition || '').trim())
+							? String(showcase.arrowPosition).trim()
+							: 'bottom-right',
+						autoplay:
+							showcase.autoplay === true ||
+							showcase.autoplay === 1 ||
+							showcase.autoplay === '1',
+						autoplayInterval: Math.min(
+							15000,
+							Math.max(
+								1500,
+								parseInt(showcase.autoplayInterval, 10) || 4000
+							)
+						),
+						clickBehavior: [
+							'item-link',
+							'lightbox',
+							'none',
+						].includes(String(showcase.clickBehavior || '').trim())
+							? String(showcase.clickBehavior).trim()
+							: 'item-link',
+						mobileSimplify:
+							showcase.mobileSimplify !== false &&
+							showcase.mobileSimplify !== 0 &&
+							showcase.mobileSimplify !== '0',
+					}
+				: undefined,
 		/** Story-only options (e.g. iframe advance); v2 `settings.story` */
 		story:
 			type === 'story'
@@ -467,7 +546,7 @@ export function settingsToConfig(settings, opts = {}) {
 		 * Omitted for story/slider (their own video UX).
 		 */
 		video:
-			type === 'story' || type === 'slider'
+			type === 'story' || type === 'slider' || type === 'showcase'
 				? undefined
 				: {
 						playlistPosition:
@@ -578,6 +657,7 @@ export function settingsToConfig(settings, opts = {}) {
 			settings.hover.cursor.trim() !== ''
 				? settings.hover.cursor.trim()
 				: 'zoom-in',
+		hoverChangeCursor: settings.hover?.changeCursor !== false,
 		hoverColor:
 			typeof settings.hover?.hoverColor === 'string'
 				? settings.hover.hoverColor.trim()
@@ -588,6 +668,8 @@ export function settingsToConfig(settings, opts = {}) {
 			typeof opts.hoverCustomCursorUrl === 'string'
 				? opts.hoverCustomCursorUrl.trim()
 				: '',
+		respectReducedMotion:
+			settings.interaction?.respectReducedMotion !== false,
 		...uiConfig,
 		polaroid: {
 			randomFactor: polaroidRandomFactor,

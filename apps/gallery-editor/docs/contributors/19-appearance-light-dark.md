@@ -80,4 +80,4 @@ Takeover chrome partials consume `var(--mod-se-*, #{$sass-fallback})` so Sass de
 - [ ] Toggle switches shell + command palette; reload restores preference
 - [ ] Slow / throttled network: takeover shows boot shell (spinner + label) in the **stored** appearance — no blank white page
 - [ ] Nested sidebar fields, hub rows, SelectControl/RangeControl readable in both modes
-- [ ] `npm run build:settings-editor` passes
+- [ ] `npm run build:gallery-editor` passes

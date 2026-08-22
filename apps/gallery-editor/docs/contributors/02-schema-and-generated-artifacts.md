@@ -32,7 +32,7 @@ After you change the PHP document, registry, or exporter:
 php scripts/generate-modula-settings-schemas.php
 ```
 
-or `npm run generate:settings-schemas`, then rebuild the editor bundle (`npm run build:settings-editor`).
+or `npm run generate:settings-schemas`, then rebuild the editor bundle (`npm run build:gallery-editor`).
 
 **Note:** CI and local builds need **PHP** for this step; otherwise the bundle can ship with stale schemas.
 

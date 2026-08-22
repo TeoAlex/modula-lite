@@ -10,6 +10,7 @@ import RadioGroupField from './fields/RadioGroupField';
 import RangeSelect from './fields/RangeSelect';
 import ImageField from './fields/ImageSelectField';
 import ImportCheckboxGroupField from './fields/ImportCheckboxGroupField';
+import PostPickerField from './fields/PostPickerField';
 import Paragraph from './fields/Paragraph';
 
 const FieldRenderer = ({
@@ -146,6 +147,17 @@ const FieldRenderer = ({
 					handleChange={(val) =>
 						handleChange(fieldState, field.name, val)
 					}
+				/>
+			);
+		case 'post_picker':
+			return (
+				<PostPickerField
+					fieldState={fieldState}
+					field={field}
+					handleChange={(val) =>
+						handleChange(fieldState, field.name, val)
+					}
+					disabled={isDisabled}
 				/>
 			);
 		case 'paragraph':

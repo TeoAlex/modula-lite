@@ -653,6 +653,15 @@ class Meta_Sync {
 				$cap['compactCaptionMinSize'] = 240;
 			}
 		}
+		if ( ! isset( $v2['responsive'] ) || ! is_array( $v2['responsive'] ) ) {
+			$v2['responsive'] = array();
+		}
+		if ( ! array_key_exists( 'treatAsTabletUnder', $v2['responsive'] ) ) {
+			$v2['responsive']['treatAsTabletUnder'] = 1024;
+		}
+		if ( ! array_key_exists( 'treatAsPhoneUnder', $v2['responsive'] ) ) {
+			$v2['responsive']['treatAsPhoneUnder'] = 600;
+		}
 		// customizations.style → style.customCss (same as Sanitizer::sanitize_grouped migration).
 		if ( isset( $v2['customizations'] ) && is_array( $v2['customizations'] ) && array_key_exists( 'style', $v2['customizations'] ) ) {
 			$legacy = $v2['customizations']['style'];

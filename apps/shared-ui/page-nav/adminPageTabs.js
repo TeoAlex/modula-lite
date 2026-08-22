@@ -1,6 +1,9 @@
 import { __ } from '@wordpress/i18n';
 
-export default [
+/**
+ * Top-level WP admin page tabs shared by Extensions / Insights.
+ */
+export const adminPageTabs = [
 	{
 		label: __('Getting Started', 'modula-best-grid-gallery'),
 		slug: 'getting-started',

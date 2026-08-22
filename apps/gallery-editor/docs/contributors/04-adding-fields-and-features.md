@@ -6,17 +6,17 @@ Contributor-oriented guide. Extra tables and examples live in [modula-settings-e
 
 1. **Define in the v2 document** — `includes/v2/settings/data/settings-v2-document.php` (type, default, enum, `items` if needed).
 2. If it is a new **legacy flat** key: add mapping in **`class-field-registry.php`**.
-3. **Regenerate** schemas (`php scripts/generate-modula-settings-schemas.php`) and rebuild the editor (`npm run build:settings-editor`).
+3. **Regenerate** schemas (`php scripts/generate-modula-settings-schemas.php`) and rebuild the editor (`npm run build:gallery-editor`).
 4. Review the **sanitizer** / v2 adapter if the type needs new save rules.
 
-Do not hand-edit `apps/settings-editor/generated/*.js` or `*.json`.
+Do not hand-edit `apps/gallery-editor/generated/*.js` or `*.json`.
 
 Full PHP checklist (adapter, REST, extensions): [22-php-register-new-setting.md](./22-php-register-new-setting.md). Schema groups reference: [21-php-settings-schema-reference.md](./21-php-settings-schema-reference.md).
 
 ## B. Sidebar layout / order only (no PHP type change)
 
 1. Find the field’s **`groupedPath`** in the generated schema after regen (repo search) or from PHP.
-2. Open **`apps/settings-editor/data/editorFieldUi.js`**.
+2. Open **`apps/gallery-editor/data/editorFieldUi.js`**.
 3. Add an entry for that path:
     - **`sortIndex`** — lower = higher in the list;
     - **`row`** + **`slot`** — for two+ fields on one row (composite);

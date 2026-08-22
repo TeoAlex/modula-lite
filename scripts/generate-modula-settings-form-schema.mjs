@@ -4,7 +4,7 @@
  * Retained temporarily for diffing; canonical export is PHP (Settings_Schema_Exporter + Field_Registry).
  *
  * Legacy: Merge Field Registry / adapter mapping + generated v2 JSON.
- * Canonical output is PHP → apps/settings-editor/generated/modula-settings-form-schema.js (with __() for wp_set_script_translations).
+ * Canonical output is PHP → apps/gallery-editor/generated/modula-settings-form-schema.js (with __() for wp_set_script_translations).
  * This script still writes modula-settings-form-schema.json only for emergency diffing — do not use in CI.
  *
  * Usage (from repo root): node scripts/generate-modula-settings-form-schema.mjs
@@ -173,11 +173,11 @@ function main() {
 	);
 	const schemaPath = path.join(
 		root,
-		'apps/settings-editor/generated/modula-settings-schema-v2.json'
+		'apps/gallery-editor/generated/modula-settings-schema-v2.json'
 	);
 	const outPath = path.join(
 		root,
-		'apps/settings-editor/generated/modula-settings-form-schema.json'
+		'apps/gallery-editor/generated/modula-settings-form-schema.json'
 	);
 
 	const mapping = parseAdapterMapping(adapterPath);
@@ -249,7 +249,7 @@ function main() {
 		sources: {
 			adapter: 'includes/v2/settings/class-adapter.php',
 			typesSchema:
-				'apps/settings-editor/generated/modula-settings-schema-v2.json',
+				'apps/gallery-editor/generated/modula-settings-schema-v2.json',
 		},
 		stats: {
 			mappedFields: Object.keys(mapping).length,

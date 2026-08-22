@@ -28,6 +28,7 @@ import ParallaxMasonryChrome from './parallax-masonry/ParallaxMasonryChrome';
 export default function ParallaxMasonryLayout() {
 	const items = useSelector((s) => s.items.items, shallowEqual);
 	const config = useSelector((s) => s.gallery.config);
+	const metadata = useSelector((s) => s.gallery.metadata);
 	const { containerRef, containerWidth } = useContainerWidth(0);
 
 	const [sizes, setSizes] = useState({ viewH: 0, contentH: 0 });
@@ -187,6 +188,7 @@ export default function ParallaxMasonryLayout() {
 				freq={freq}
 				amplitudeBaseRef={amplitudeBaseRef}
 				config={config}
+				metadata={metadata}
 			/>
 		</div>
 	);

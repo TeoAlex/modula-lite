@@ -373,6 +373,7 @@ class Adapter {
 			'titleEnterStaggerMs'    => 45,
 			'captionEnterStaggerMs'  => 45,
 			'socialEnterStaggerMs'   => 45,
+			'sourcePresetId'         => '',
 			'slotPositions'          => array(
 				'title'   => array(
 					'x' => 50,

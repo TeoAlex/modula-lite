@@ -5,6 +5,7 @@
  * @package
  */
 
+import { memo } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { useSlotDimensions } from '../hooks/useSlotDimensions';
@@ -54,7 +55,7 @@ function resolveDeeplinkIndex(items, itemData, config) {
 	});
 }
 
-export default function GalleryItem({
+function GalleryItem({
 	itemData,
 	config,
 	style = null,
@@ -71,9 +72,21 @@ export default function GalleryItem({
 			isStaticStoryPreview(s.gallery.metadata)
 	);
 	const metadata = useSelector((s) => s.gallery.metadata || {});
-	const displayItems = useSelector(
-		(s) => s.items?.filteredItems ?? s.items?.items ?? []
-	);
+	/*
+	 * Primitive deeplink index — avoid selecting the full items array so
+	 * unrelated content-block patches do not re-render every image tile.
+	 */
+	const deeplinkIndex = useSelector((s) => {
+		if (
+			!itemData ||
+			itemData.editorPageBreak ||
+			isEmbeddedGalleryItemRow(itemData)
+		) {
+			return -1;
+		}
+		const displayItems = s.items?.filteredItems ?? s.items?.items ?? [];
+		return resolveDeeplinkIndex(displayItems, itemData, config);
+	});
 
 	if (itemData?.editorPageBreak) {
 		return <EditorPreviewPageBreakDivider />;
@@ -101,8 +114,6 @@ export default function GalleryItem({
 		Number(slotWidth) > 0 ? slotWidth : measuredW || undefined;
 	const resolvedSlotHeight =
 		Number(slotHeight) > 0 ? slotHeight : measuredH || undefined;
-
-	const deeplinkIndex = resolveDeeplinkIndex(displayItems, itemData, config);
 
 	/*
 	 * Settings-editor preview hides Fancybox tile links (dedicated lightbox panel).
@@ -174,3 +185,5 @@ export default function GalleryItem({
 		/>
 	);
 }
+
+export default memo(GalleryItem);

@@ -7,6 +7,9 @@
  * @package
  */
 
+import { __ } from '@wordpress/i18n';
+import { showModulaProtectionNotice } from '../utils/modulaProtectionNotice';
+
 /**
  * @param {unknown} fancybox
  * @returns {boolean}
@@ -85,6 +88,28 @@ function ensureProtectionOverlays(container) {
 }
 
 /**
+ * @param {unknown} fancybox
+ * @return {string}
+ */
+function resolveProtectionMessage(fancybox) {
+	const options =
+		typeof fancybox?.getOptions === 'function'
+			? fancybox.getOptions()
+			: fancybox?.options;
+	const fromOpts =
+		typeof options?.modulaProtectionMessage === 'string'
+			? options.modulaProtectionMessage.trim()
+			: '';
+	if (fromOpts) {
+		return fromOpts;
+	}
+	return __(
+		'This content is protected.',
+		'modula-best-grid-gallery'
+	);
+}
+
+/**
  * @param {import('@fancyapps/ui/dist/fancybox/fancybox.js').FancyboxInstance} fancybox
  */
 export function attachModulaLightboxImageProtection(fancybox) {
@@ -98,6 +123,7 @@ export function attachModulaLightboxImageProtection(fancybox) {
 	}
 
 	if (!fancybox.modulaImageProtection) {
+		const message = resolveProtectionMessage(fancybox);
 		const onContextMenu = (event) => {
 			const target = event.target;
 			if (!(target instanceof Element)) {
@@ -109,6 +135,7 @@ export function attachModulaLightboxImageProtection(fancybox) {
 				)
 			) {
 				event.preventDefault();
+				showModulaProtectionNotice(message);
 			}
 		};
 		const onDragStart = (event) => {
@@ -118,6 +145,7 @@ export function attachModulaLightboxImageProtection(fancybox) {
 				target instanceof HTMLVideoElement
 			) {
 				event.preventDefault();
+				showModulaProtectionNotice(message);
 			}
 		};
 

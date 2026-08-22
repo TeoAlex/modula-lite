@@ -144,8 +144,9 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 
 	const effectiveSizes = getEffectiveSizes({
 		slotWidth,
-		itemWidth: itemData?.width,
 		imageSizes,
+		lazyLoad: item.lazyLoad ?? config?.lazyLoad,
+		config,
 	});
 
 	const valign =

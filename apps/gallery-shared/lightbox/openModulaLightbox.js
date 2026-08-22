@@ -16,6 +16,10 @@ import {
 	attachModulaLightboxPreviewDecorativeToolbar,
 } from './lightboxPreviewLivePatch';
 import {
+	applyReducedMotionToFancyboxV6Opts,
+	shouldSuppressGalleryMotionFromHost,
+} from '../utils/reducedMotion';
+import {
 	prepareModulaLightboxV6,
 	wireModulaLightboxShareToolbarClick,
 } from './prepareModulaLightboxV6';
@@ -568,15 +572,22 @@ export function openModulaLightbox(links, lightboxOpts, index, context = {}) {
 			: null;
 
 	const sanitized = sanitizeSlides(links);
-	const {
-		v6Opts,
-		previewBackgroundColor,
-		runtimeContext,
-		userEventHandlers,
-	} = prepareModulaLightboxV6(lightboxOpts, context, {
-		startIndex: index,
-		slideCount: sanitized.length,
-	});
+	let { v6Opts, previewBackgroundColor, runtimeContext, userEventHandlers } =
+		prepareModulaLightboxV6(lightboxOpts, context, {
+			startIndex: index,
+			slideCount: sanitized.length,
+		});
+
+	/*
+	 * Visitor frontend + Interaction “No animation…” + OS reduce: Fancybox mounts
+	 * outside the gallery root, so kill open/close / slide motion here (not only CSS).
+	 */
+	if (
+		!context.editorPreview &&
+		shouldSuppressGalleryMotionFromHost(activeGalleryHostEl)
+	) {
+		v6Opts = applyReducedMotionToFancyboxV6Opts(v6Opts);
+	}
 
 	// Mouse-opened tiles use :focus-within hover styles; refocusing the link on close
 	// leaves the hover effect stuck until the user clicks elsewhere.

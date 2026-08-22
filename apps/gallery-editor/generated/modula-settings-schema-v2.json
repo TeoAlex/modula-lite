@@ -20,7 +20,8 @@
                     "justified-grid",
                     "parallax-masonry",
                     "story",
-                    "fit-grid"
+                    "fit-grid",
+                    "showcase"
                 ],
                 "default": "grid"
             },
@@ -1275,6 +1276,70 @@
             "infinite": {
                 "type": "boolean",
                 "default": false
+            }
+        },
+        "showcase": {
+            "visibleCount": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 5,
+                "default": 3
+            },
+            "gap": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 160,
+                "default": 32
+            },
+            "centerScale": {
+                "type": "number",
+                "minimum": 1.1,
+                "maximum": 1.75,
+                "default": 1.4
+            },
+            "centerBias": {
+                "type": "string",
+                "enum": [
+                    "center",
+                    "left"
+                ],
+                "default": "center"
+            },
+            "arrowPosition": {
+                "type": "string",
+                "enum": [
+                    "bottom-right",
+                    "bottom-left",
+                    "sides"
+                ],
+                "default": "bottom-right"
+            },
+            "autoplay": {
+                "type": "boolean",
+                "default": false
+            },
+            "autoplayInterval": {
+                "type": "integer",
+                "minimum": 1500,
+                "maximum": 15000,
+                "default": 4000,
+                "visibleWhen": {
+                    "path": "showcase.autoplay",
+                    "eq": true
+                }
+            },
+            "clickBehavior": {
+                "type": "string",
+                "enum": [
+                    "item-link",
+                    "lightbox",
+                    "none"
+                ],
+                "default": "item-link"
+            },
+            "mobileSimplify": {
+                "type": "boolean",
+                "default": true
             }
         },
         "pagination": {

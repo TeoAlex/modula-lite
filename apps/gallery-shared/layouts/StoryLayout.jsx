@@ -18,6 +18,10 @@ import StoryChrome from '../components/StoryChrome';
 import { storySettingsToCarousel } from '../utils/storySettingsToCarousel';
 import { isStoryVideoItem } from '../utils/storyVideo';
 import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
+import {
+	applyReducedMotionToCarouselOptions,
+	shouldSuppressGalleryMotion,
+} from '../utils/reducedMotion';
 
 /**
  * @param {*} api - Fancyapps Carousel instance.
@@ -57,25 +61,33 @@ export default function StoryLayout() {
 			s.gallery.metadata?.displayContext === 'settings-editor-preview' ||
 			s.gallery.metadata?.staticStoryLayout === true
 	);
+	const metadata = useSelector((s) => s.gallery.metadata);
 	const itemsRef = useRef(null);
 	const apiRef = useRef(null);
 	const [activeIndex, setActiveIndex] = useState(0);
+	const suppressMotion = shouldSuppressGalleryMotion(config, metadata);
 
 	const defaultStory = useMemo(() => storySettingsToCarousel({}), []);
 
 	const { carouselOptions, useAutoplayPlugin } = useMemo(() => {
 		const sc = config?.storyCarousel;
-		return {
-			carouselOptions: {
-				...defaultStory.carouselOptions,
-				...(sc?.carouselOptions || {}),
-			},
-			useAutoplayPlugin:
-				sc?.useAutoplayPlugin !== undefined
-					? !!sc.useAutoplayPlugin
-					: defaultStory.useAutoplayPlugin,
+		let options = {
+			...defaultStory.carouselOptions,
+			...(sc?.carouselOptions || {}),
 		};
-	}, [config.storyCarousel, defaultStory]);
+		let autoplay =
+			sc?.useAutoplayPlugin !== undefined
+				? !!sc.useAutoplayPlugin
+				: defaultStory.useAutoplayPlugin;
+		if (suppressMotion) {
+			options = applyReducedMotionToCarouselOptions(options);
+			autoplay = false;
+		}
+		return {
+			carouselOptions: options,
+			useAutoplayPlugin: autoplay,
+		};
+	}, [config.storyCarousel, defaultStory, suppressMotion]);
 
 	const optionsSignature = useMemo(
 		() => JSON.stringify(carouselOptions),

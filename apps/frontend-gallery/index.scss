@@ -8,6 +8,7 @@
 @use 'video-gallery';
 @use 'gallery-chrome';
 @use 'slider-slide-caption';
+@use 'showcase';
 
 .modula {
 	position: relative;
@@ -186,8 +187,9 @@
 	 * slides render as a plain block and stack vertically — showing the whole column of
 	 * images. Lay them in a clipped horizontal row so only the first frame is visible
 	 * until the carousel wires up. The rule stops applying the moment `.f-carousel` lands.
+	 * Showcase owns its own strip flex — do not force 100% slide widths.
 	 */
-	.modula-items:not(.f-carousel) {
+	.modula-items:not(.f-carousel):not(.modula-showcase) {
 		display: flex;
 		flex-wrap: nowrap;
 		overflow: hidden;

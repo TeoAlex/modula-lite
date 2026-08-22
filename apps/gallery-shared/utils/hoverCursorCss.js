@@ -27,10 +27,17 @@ function cssCursorUrl(url) {
 }
 
 /**
- * @param {{ cursor?: string, customCursorUrl?: string }} args
+ * @param {{ cursor?: string, customCursorUrl?: string, changeCursor?: boolean }} args
  * @return {string} CSS cursor value or empty when unset.
  */
-export function resolveHoverCursorCssValue({ cursor, customCursorUrl }) {
+export function resolveHoverCursorCssValue({
+	cursor,
+	customCursorUrl,
+	changeCursor = true,
+}) {
+	if (changeCursor === false) {
+		return 'pointer';
+	}
 	const raw =
 		typeof cursor === 'string' && cursor.trim() !== '' ? cursor.trim() : '';
 	if (raw === 'custom') {
@@ -44,18 +51,22 @@ export function resolveHoverCursorCssValue({ cursor, customCursorUrl }) {
 
 /**
  * @param {string} root Gallery root selector (e.g. `#modula-123`).
- * @param {{ cursor?: string, customCursorUrl?: string, lightbox?: string }} args
+ * @param {{ cursor?: string, customCursorUrl?: string, lightbox?: string, changeCursor?: boolean }} args
  * @return {string}
  */
 export function buildHoverCursorCss(
 	root,
-	{ cursor, customCursorUrl, lightbox }
+	{ cursor, customCursorUrl, lightbox, changeCursor = true }
 ) {
 	if (!root || lightbox === 'no-link') {
 		return '';
 	}
 
-	const cursorValue = resolveHoverCursorCssValue({ cursor, customCursorUrl });
+	const cursorValue = resolveHoverCursorCssValue({
+		cursor,
+		customCursorUrl,
+		changeCursor,
+	});
 	if (!cursorValue) {
 		return '';
 	}

@@ -263,7 +263,7 @@ class Settings_Editor_Metabox {
 
 		$scripts->load_js_asset(
 			'modula-gallery-settings-editor',
-			'assets/js/admin/settings-editor',
+			'assets/js/admin/gallery-editor',
 			array(
 				'wp-components',
 				'media-upload',
@@ -282,7 +282,7 @@ class Settings_Editor_Metabox {
 
 		// Use the same version hash as the JS bundle (index.asset.php) so CSS cache
 		// busts on every webpack build; MODULA_LITE_VERSION alone stays stale until release.
-		$settings_editor_asset_path = MODULA_PATH . 'assets/js/admin/settings-editor/index.asset.php';
+		$settings_editor_asset_path = MODULA_PATH . 'assets/js/admin/gallery-editor/index.asset.php';
 		$settings_editor_style_ver  = MODULA_LITE_VERSION;
 		if ( file_exists( $settings_editor_asset_path ) ) {
 			$settings_editor_asset = require $settings_editor_asset_path;
@@ -293,7 +293,7 @@ class Settings_Editor_Metabox {
 
 		wp_enqueue_style(
 			'modula-gallery-settings-editor',
-			MODULA_URL . 'assets/js/admin/settings-editor/index.css',
+			MODULA_URL . 'assets/js/admin/gallery-editor/index.css',
 			array( 'wp-components' ),
 			$settings_editor_style_ver
 		);
@@ -443,6 +443,12 @@ class Settings_Editor_Metabox {
 				&& ! empty( $ent['enabled'] );
 		}
 
+		$licensing_global_raw = get_option( 'modula_image_licensing_option', false );
+		if ( ! is_array( $licensing_global_raw ) ) {
+			$licensing_legacy     = get_option( 'modula_image_licensing_option ', false );
+			$licensing_global_raw = is_array( $licensing_legacy ) ? $licensing_legacy : array();
+		}
+
 		$editor_config = array(
 			'galleryId'                    => $post_id,
 			'nonce'                        => wp_create_nonce( 'wp_rest' ),
@@ -492,6 +498,11 @@ class Settings_Editor_Metabox {
 				'manageUrl'      => admin_url( 'edit.php?post_type=modula-defaults' ),
 				'featureEnabled' => false,
 			),
+			'licensingGlobal'              => array(
+				'author'  => isset( $licensing_global_raw['image_licensing_author'] ) ? (string) $licensing_global_raw['image_licensing_author'] : '',
+				'company' => isset( $licensing_global_raw['image_licensing_company'] ) ? (string) $licensing_global_raw['image_licensing_company'] : '',
+			),
+			'imageLicensingSettingsUrl'    => admin_url( 'edit.php?post_type=modula-gallery&page=modula&tab=image_licensing' ),
 		);
 
 		/**

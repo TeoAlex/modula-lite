@@ -17,6 +17,7 @@ const LAYOUT_LOADERS = {
 	bnb: () => import('./BnbLayout'),
 	'parallax-masonry': () => import('./ParallaxMasonryLayout'),
 	polaroid: () => import('./PolaroidGalleryLayout'),
+	showcase: () => import('./ShowcaseLayout'),
 };
 
 /**

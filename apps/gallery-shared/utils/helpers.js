@@ -119,13 +119,16 @@ export function isInViewport(element, offset = 0) {
 export function getResponsiveValues(config) {
 	const viewportWidth = getViewportWidth();
 	const values = {};
+	const phoneUnder = parseInt(config?.treatAsPhoneUnder ?? 600, 10) || 600;
+	const tabletUnder =
+		parseInt(config?.treatAsTabletUnder ?? 1024, 10) || 1024;
 
-	if (viewportWidth <= 568) {
+	if (viewportWidth <= phoneUnder) {
 		// Mobile
 		values.gutter = config.mobileGutter || config.gutter || 10;
 		values.height = config.mobileHeight || config.height || 800;
 		values.columns = config.mobileColumns || config.columns || 1;
-	} else if (viewportWidth <= 992) {
+	} else if (viewportWidth <= tabletUnder) {
 		// Tablet
 		values.gutter = config.tabletGutter || config.gutter || 10;
 		values.height = config.tabletHeight || config.height || 800;

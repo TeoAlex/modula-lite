@@ -1,9 +1,9 @@
 /**
- * Full-width editor chrome: exit, centered document title, save status, shortcodes.
+ * Full-width editor chrome: back to galleries, centered title, save status, shortcodes.
  */
 import { useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Icon, chevronLeft, pencil, wordpress } from '@wordpress/icons';
+import { Icon, chevronLeft, pencil } from '@wordpress/icons';
 import TakeoverTopBarShortcodes from './TakeoverTopBarShortcodes';
 import TakeoverTopBarSaveStatus from './TakeoverTopBarSaveStatus';
 
@@ -27,6 +27,7 @@ export default function GalleryTakeoverTopBar({
 	undoRedoControls = null,
 }) {
 	const titleInputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
+	const backLabel = __('Galleries', 'modula-best-grid-gallery');
 
 	return (
 		<header className="modula-gallery-takeover__topbar" role="banner">
@@ -37,26 +38,18 @@ export default function GalleryTakeoverTopBar({
 							className="modula-gallery-takeover__topbar-exit"
 							href={adminUrl}
 							aria-label={__(
-								'Back to WordPress dashboard',
+								'Back to Galleries',
 								'modula-best-grid-gallery'
 							)}
 						>
 							<span
-								className="modula-gallery-takeover__topbar-exit-icons"
+								className="modula-gallery-takeover__topbar-exit-icon"
 								aria-hidden="true"
 							>
-								<span className="modula-gallery-takeover__topbar-exit-icon modula-gallery-takeover__topbar-exit-icon--wp">
-									<Icon icon={wordpress} size={20} />
-								</span>
-								<span className="modula-gallery-takeover__topbar-exit-icon modula-gallery-takeover__topbar-exit-icon--back">
-									<Icon icon={chevronLeft} size={20} />
-								</span>
+								<Icon icon={chevronLeft} size={20} />
 							</span>
-							<span className="screen-reader-text">
-								{__(
-									'Back to WordPress dashboard',
-									'modula-best-grid-gallery'
-								)}
+							<span className="modula-gallery-takeover__topbar-exit-label">
+								{backLabel}
 							</span>
 						</a>
 						{undoRedoControls}

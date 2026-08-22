@@ -93,21 +93,81 @@ export const MODULA_IMG_FOCAL_CROP_CLASS = 'modula-item-img--focal-crop';
 export const MODULA_IMG_FOCAL_POINT_CLASS = 'modula-item-img--focal-point';
 
 /**
+ * Estimate a sizes attribute from gallery column breakpoints (eager images).
+ * Lazy images should prefer `auto` instead.
+ *
+ * @param {Object|null|undefined} config Flat gallery config.
+ * @return {string|undefined}
+ */
+export function estimateGalleryImageSizes(config) {
+	if (!config || typeof config !== 'object') {
+		return undefined;
+	}
+
+	const type = typeof config.type === 'string' ? config.type : '';
+	if (['slider', 'showcase', 'story', 'video'].includes(type)) {
+		return '100vw';
+	}
+
+	const clampCols = (value, fallback) => {
+		const n = parseInt(value, 10);
+		if (!Number.isFinite(n) || n < 1) {
+			return fallback;
+		}
+		return Math.min(12, n);
+	};
+
+	const enableResponsive = Boolean(config.enableResponsive);
+	const colsDesktop = clampCols(config.columns ?? 4, 4);
+	const colsTablet = enableResponsive
+		? clampCols(config.tabletColumns ?? 2, colsDesktop)
+		: colsDesktop;
+	const colsMobile = enableResponsive
+		? clampCols(config.mobileColumns ?? 1, colsDesktop)
+		: colsDesktop;
+
+	const phoneUnder = (() => {
+		const n = parseInt(config.treatAsPhoneUnder ?? 600, 10);
+		return Number.isFinite(n) && n > 0 ? n : 600;
+	})();
+	let tabletUnder = (() => {
+		const n = parseInt(config.treatAsTabletUnder ?? 1024, 10);
+		return Number.isFinite(n) && n > 0 ? n : 1024;
+	})();
+	if (tabletUnder <= phoneUnder) {
+		tabletUnder = phoneUnder + 1;
+	}
+
+	const vw = (cols) =>
+		`${Math.round((100 / Math.max(1, cols)) * 100) / 100}vw`;
+
+	return `(max-width: ${phoneUnder}px) ${vw(colsMobile)}, (max-width: ${tabletUnder}px) ${vw(colsTablet)}, ${vw(colsDesktop)}`;
+}
+
+/**
  * Compute effective sizes attribute for <img>/<source>.
- * Uses slot width when valid (per-tile); else item width or server sizes.
+ *
+ * Priority: measured/layout slot width → sizes="auto" when lazy → column
+ * estimate → server sizes. Never use attachment/file pixel width (that made
+ * browsers pick 2×–4× oversized srcset candidates in multi-column grids).
  *
  * @param {Object}                params
  * @param {number|null|undefined} params.slotWidth
- * @param {number|null|undefined} params.itemWidth
- * @param {string}                params.imageSizes - Server-provided sizes string
+ * @param {string}                [params.imageSizes] Server-provided sizes string
+ * @param {unknown}               [params.lazyLoad]
+ * @param {Object|null|undefined} [params.config]
  * @return {string|undefined} Effective `sizes` string when derivable.
  */
-export function getEffectiveSizes({ slotWidth, itemWidth, imageSizes }) {
+export function getEffectiveSizes({ slotWidth, imageSizes, lazyLoad, config }) {
 	if (isValidPositiveNumber(slotWidth)) {
 		return `${Math.round(Number(slotWidth))}px`;
 	}
-	if (itemWidth !== null && itemWidth !== undefined) {
-		return `${Number(itemWidth)}px`;
+	if (isLazyLoadEnabled(lazyLoad)) {
+		return 'auto';
+	}
+	const estimated = estimateGalleryImageSizes(config);
+	if (estimated) {
+		return estimated;
 	}
 	return imageSizes || undefined;
 }

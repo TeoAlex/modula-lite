@@ -129,6 +129,7 @@ export function applyCompactCarouselToolbar(carousel) {
 	if (overflowKeys.length > 0) {
 		nextRight.push(MODULA_TOOLBAR_MORE_KEY);
 	}
+	/* Close stays last even if a later caller appends overflow keys. */
 	if (right.includes('close')) {
 		nextRight.push('close');
 	}

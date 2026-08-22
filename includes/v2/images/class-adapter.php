@@ -73,6 +73,7 @@ class Adapter {
 		'thumbnail',
 		'blockBodyHtmlRendered',
 		'shortcodeHtml',
+		'watermarkApplied',
 	);
 
 	/**
@@ -339,12 +340,14 @@ class Adapter {
 			'afterOrdinal'      => isset( $row['afterOrdinal'] ) ? absint( $row['afterOrdinal'] ) : 0,
 		);
 		if ( self::ITEM_KIND_CONTENT_BLOCK === $kind ) {
-			$bg = isset( $row['blockBackgroundColor'] ) ? (string) $row['blockBackgroundColor'] : '';
-			$bg = sanitize_hex_color( $bg );
-			if ( ! $bg ) {
-				$bg = '#ffd43b';
+			$raw_bg = isset( $row['blockBackgroundColor'] ) ? trim( (string) $row['blockBackgroundColor'] ) : '';
+			if ( '' === $raw_bg ) {
+				/* Explicit clear — no solid tint (image tiles) / front falls back when solid-only. */
+				$out['blockBackgroundColor'] = '';
+			} else {
+				$bg = sanitize_hex_color( $raw_bg );
+				$out['blockBackgroundColor'] = $bg ? $bg : '#ffd43b';
 			}
-			$out['blockBackgroundColor'] = $bg;
 			$fg                          = isset( $row['blockTextColor'] ) ? sanitize_hex_color( (string) $row['blockTextColor'] ) : '';
 			if ( $fg ) {
 				$out['blockTextColor'] = $fg;

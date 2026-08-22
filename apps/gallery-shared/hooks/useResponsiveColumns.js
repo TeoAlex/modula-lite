@@ -7,8 +7,8 @@
 import { useEffect, useState } from '@wordpress/element';
 import {
 	getForcedPreviewViewport,
-	MASONRY_MOBILE_MQ,
-	MASONRY_TABLET_MQ,
+	getMasonryMobileMq,
+	getMasonryTabletMq,
 	resolvePolaroidUniformColumns,
 	resolveResponsiveColumns,
 	resolveResponsiveGutterValue,
@@ -62,8 +62,8 @@ export function useResponsiveColumns(config, opts = {}) {
 			setColumns(resolveResponsiveColumnsForConfig(config, { layout }));
 		update();
 
-		const tablet = window.matchMedia(MASONRY_TABLET_MQ);
-		const mobile = window.matchMedia(MASONRY_MOBILE_MQ);
+		const tablet = window.matchMedia(getMasonryTabletMq(config));
+		const mobile = window.matchMedia(getMasonryMobileMq(config));
 		tablet.addEventListener('change', update);
 		mobile.addEventListener('change', update);
 		return () => {
@@ -76,6 +76,8 @@ export function useResponsiveColumns(config, opts = {}) {
 		config?.enableResponsive,
 		config?.mobileColumns,
 		config?.tabletColumns,
+		config?.treatAsPhoneUnder,
+		config?.treatAsTabletUnder,
 		config?.previewViewport,
 		layout,
 	]);
@@ -108,8 +110,8 @@ export function useResponsiveGutter(config, opts = {}) {
 		const update = () =>
 			setGutter(resolveResponsiveGutterValue(config, { layout }));
 		update();
-		const tablet = window.matchMedia(MASONRY_TABLET_MQ);
-		const mobile = window.matchMedia(MASONRY_MOBILE_MQ);
+		const tablet = window.matchMedia(getMasonryTabletMq(config));
+		const mobile = window.matchMedia(getMasonryMobileMq(config));
 		tablet.addEventListener('change', update);
 		mobile.addEventListener('change', update);
 		return () => {
@@ -123,6 +125,8 @@ export function useResponsiveGutter(config, opts = {}) {
 		config?.tabletGutter,
 		config?.mobileGutter,
 		config?.enableResponsive,
+		config?.treatAsPhoneUnder,
+		config?.treatAsTabletUnder,
 		config?.previewViewport,
 		layout,
 	]);
@@ -158,8 +162,8 @@ export function usePolaroidUniformColumns(config, uniformColumns) {
 			setColumns(resolvePolaroidUniformColumns(config, uniformColumns));
 		update();
 
-		const tablet = window.matchMedia(MASONRY_TABLET_MQ);
-		const mobile = window.matchMedia(MASONRY_MOBILE_MQ);
+		const tablet = window.matchMedia(getMasonryTabletMq(config));
+		const mobile = window.matchMedia(getMasonryMobileMq(config));
 		tablet.addEventListener('change', update);
 		mobile.addEventListener('change', update);
 		return () => {
@@ -172,6 +176,8 @@ export function usePolaroidUniformColumns(config, uniformColumns) {
 		config?.enableResponsive,
 		config?.mobileColumns,
 		config?.tabletColumns,
+		config?.treatAsPhoneUnder,
+		config?.treatAsTabletUnder,
 		config?.previewViewport,
 	]);
 

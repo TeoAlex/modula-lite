@@ -18,6 +18,7 @@ export const DEFAULT_MASONRY_GRID_TYPE = '3';
 export const GALLERY_TYPES_WITHOUT_FILTERS = new Set([
 	'slider',
 	'story',
+	'showcase',
 	'parallax-masonry',
 	'bnb',
 	'video',
@@ -31,6 +32,7 @@ export const GALLERY_TYPES_WITHOUT_FILTERS = new Set([
 export const GALLERY_TYPES_WITHOUT_PAGINATION = new Set([
 	'slider',
 	'story',
+	'showcase',
 	'parallax-masonry',
 	'bnb',
 	'video',
@@ -95,6 +97,7 @@ export const GALLERY_TYPES_WITHOUT_LOADING_EFFECTS = new Set([
 	'parallax-masonry',
 	'story',
 	'slider',
+	'showcase',
 	'video',
 ]);
 
@@ -111,7 +114,11 @@ export function isGalleryTypeWithoutLoadingEffects(type) {
  *
  * @type {ReadonlySet<string>}
  */
-export const GALLERY_TYPES_WITHOUT_HOVER_EFFECTS = new Set(['story', 'slider']);
+export const GALLERY_TYPES_WITHOUT_HOVER_EFFECTS = new Set([
+	'story',
+	'slider',
+	'showcase',
+]);
 
 /**
  * @param {string|undefined|null} type

@@ -4,8 +4,124 @@
  * @package
  */
 
+import { getForcedPreviewViewport } from './resolvePreviewViewport';
+
 /** Select option value for the aggregate “All” filter. */
 export const FILTER_SELECT_ALL_VALUE = '__modula_filter_all__';
+
+/** Phone breakpoint for filter-bar dropdown / collapse (WP admin mobile). */
+export const FILTER_BAR_PHONE_MAX_PX = 782;
+
+/** @type {string} */
+export const FILTER_BAR_PHONE_MQ = `(max-width: ${FILTER_BAR_PHONE_MAX_PX}px)`;
+
+const FILTER_BAR_COLLAPSE_DEFAULT_LABEL = 'Filter by';
+
+/**
+ * @param {unknown} value
+ * @return {boolean}
+ */
+function isTruthyFilterFlag(value) {
+	return value === true || value === 1 || value === '1';
+}
+
+/**
+ * @return {boolean}
+ */
+function matchesFilterBarPhoneMedia() {
+	if (
+		typeof window === 'undefined' ||
+		typeof window.matchMedia !== 'function'
+	) {
+		return false;
+	}
+	try {
+		return window.matchMedia(FILTER_BAR_PHONE_MQ).matches;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Phone vs not, for filter-bar mobile modes. Editor preview uses the forced
+ * viewport (canvas device), not the admin window width.
+ *
+ * @param {Object|null|undefined} config
+ * @param {'desktop'|'tablet'|'mobile'|null|undefined} [previewViewport]
+ * @return {boolean}
+ */
+export function isFilterBarPhoneViewport(config, previewViewport) {
+	const forced =
+		previewViewport === 'desktop' ||
+		previewViewport === 'tablet' ||
+		previewViewport === 'mobile'
+			? previewViewport
+			: getForcedPreviewViewport(config);
+	if (forced) {
+		return forced === 'mobile';
+	}
+	return matchesFilterBarPhoneMedia();
+}
+
+/**
+ * Always-on dropdown, or dropdown only on phones.
+ *
+ * @param {{ dropdownFilters?: unknown, enableMobileDropdownFilters?: unknown, isPhone?: boolean }} args
+ * @return {boolean}
+ */
+export function shouldUseFilterDropdown({
+	dropdownFilters,
+	enableMobileDropdownFilters,
+	isPhone,
+}) {
+	if (isTruthyFilterFlag(dropdownFilters)) {
+		return true;
+	}
+	return !!(isTruthyFilterFlag(enableMobileDropdownFilters) && isPhone);
+}
+
+/**
+ * Collapse-on-phones: list hides behind a toggle. Dropdown modes win.
+ *
+ * @param {{
+ *   enableCollapsibleFilters?: unknown,
+ *   dropdownFilters?: unknown,
+ *   enableMobileDropdownFilters?: unknown,
+ *   isPhone?: boolean,
+ * }} args
+ * @return {boolean}
+ */
+export function shouldUseCollapsibleFilterBar({
+	enableCollapsibleFilters,
+	dropdownFilters,
+	enableMobileDropdownFilters,
+	isPhone,
+}) {
+	if (!isPhone || !isTruthyFilterFlag(enableCollapsibleFilters)) {
+		return false;
+	}
+	if (isTruthyFilterFlag(dropdownFilters)) {
+		return false;
+	}
+	if (isTruthyFilterFlag(enableMobileDropdownFilters)) {
+		return false;
+	}
+	return true;
+}
+
+/**
+ * @param {Object|null|undefined} filtersSettings
+ * @param {Object|null|undefined} [config]
+ * @return {string}
+ */
+export function resolveFilterBarCollapsibleActionText(filtersSettings, config) {
+	const raw =
+		filtersSettings?.collapsibleActionText ?? config?.collapsibleActionText;
+	if (typeof raw === 'string' && raw.trim() !== '') {
+		return raw.trim();
+	}
+	return FILTER_BAR_COLLAPSE_DEFAULT_LABEL;
+}
 
 /**
  * @param {Object} settings Grouped v2 settings.
@@ -30,8 +146,14 @@ export function buildFilteringFromSettings(settings) {
 		});
 	});
 
+	const showRaw = fg.showFilterBar;
+	const showFilterBar =
+		showRaw === undefined || showRaw === null || showRaw === ''
+			? true
+			: showRaw === true || showRaw === 1 || showRaw === '1';
+
 	return {
-		enabled: availableFilters.length > 0,
+		enabled: showFilterBar && availableFilters.length > 0,
 		type: 'client',
 		activeFilters: [],
 		availableFilters,
@@ -58,32 +180,156 @@ export function normalizeFilterBarEntry(filter, index = 0) {
 }
 
 /**
+ * @param {unknown} defaultActive
+ * @return {boolean}
+ */
+export function isFilterBarDefaultAll(defaultActive) {
+	if (typeof defaultActive !== 'string') {
+		return true;
+	}
+	const def = defaultActive.trim();
+	return !def || def.toLowerCase() === 'all';
+}
+
+/**
+ * @param {{ value?: string, label?: string }|null|undefined} entry
+ * @param {unknown} defaultActive
+ * @return {boolean}
+ */
+export function filterEntryMatchesDefaultActive(entry, defaultActive) {
+	if (isFilterBarDefaultAll(defaultActive)) {
+		return false;
+	}
+	const def = String(defaultActive).trim().toLowerCase();
+	const value = String(entry?.value ?? '').trim().toLowerCase();
+	const label = String(entry?.label ?? '').trim().toLowerCase();
+	return value === def || label === def;
+}
+
+/**
+ * All is current only when no specific filter is applied and default is All.
+ *
+ * @param {{ activeFilters?: Array, defaultActive?: unknown }} args
+ * @return {boolean}
+ */
+export function isFilterBarAllCurrent({ activeFilters, defaultActive }) {
+	if (Array.isArray(activeFilters) && activeFilters.length > 0) {
+		return false;
+	}
+	return isFilterBarDefaultAll(defaultActive);
+}
+
+/**
+ * @param {{
+ *   entry: { key?: string, value?: string, label?: string },
+ *   activeFilters?: Array,
+ *   defaultActive?: unknown,
+ *   isApplied?: boolean,
+ * }} args
+ * @return {boolean}
+ */
+export function isFilterBarEntryCurrent({
+	entry,
+	activeFilters,
+	defaultActive,
+	isApplied,
+}) {
+	if (Array.isArray(activeFilters) && activeFilters.length > 0) {
+		return !!isApplied;
+	}
+	return filterEntryMatchesDefaultActive(entry, defaultActive);
+}
+
+/**
+ * Preview / initial chip key (`all` or `key:value`).
+ *
+ * @param {{
+ *   availableFilters?: Array,
+ *   defaultActive?: unknown,
+ *   hideAllFilter?: boolean,
+ * }} args
+ * @return {string}
+ */
+export function resolveFilterBarDefaultActiveKey({
+	availableFilters,
+	defaultActive,
+	hideAllFilter,
+}) {
+	const list = Array.isArray(availableFilters) ? availableFilters : [];
+	if (!isFilterBarDefaultAll(defaultActive)) {
+		for (let i = 0; i < list.length; i++) {
+			const entry = normalizeFilterBarEntry(list[i], i);
+			if (filterEntryMatchesDefaultActive(entry, defaultActive)) {
+				return `${entry.key}:${entry.value ?? ''}`;
+			}
+		}
+		const fallbackName = String(defaultActive).trim();
+		if (fallbackName) {
+			return `category:${fallbackName}`;
+		}
+	}
+	if (hideAllFilter && list.length > 0) {
+		const first = normalizeFilterBarEntry(list[0], 0);
+		return `${first.key}:${first.value ?? ''}`;
+	}
+	return 'all';
+}
+
+/**
  * Options for a native filter `<select>` (All + each available filter).
  *
  * @param {Object}   args
  * @param {Array}    args.availableFilters
  * @param {boolean}  args.hideAllFilter
  * @param {string}   args.allLabel
+ * @param {boolean}  [args.showFilterCount]
+ * @param {Map<string, number>|Record<string, number>|null} [args.filterCounts]
+ * @param {number}   [args.allCount]
  * @return {Array<{ value: string, label: string, key?: string, filterValue?: string }>}
  */
 export function buildFilterSelectOptions({
 	availableFilters,
 	hideAllFilter,
 	allLabel,
+	showFilterCount = false,
+	filterCounts = null,
+	allCount,
 }) {
+	/**
+	 * @param {string} name
+	 * @return {number}
+	 */
+	const countFor = (name) => {
+		if (!filterCounts) {
+			return 0;
+		}
+		if (filterCounts instanceof Map) {
+			return filterCounts.get(name) || 0;
+		}
+		return Number(filterCounts[name]) || 0;
+	};
+
 	/** @type {Array<{ value: string, label: string, key?: string, filterValue?: string }>} */
 	const options = [];
 	if (!hideAllFilter) {
+		const base = allLabel || 'All';
 		options.push({
 			value: FILTER_SELECT_ALL_VALUE,
-			label: allLabel || 'All',
+			label:
+				showFilterCount && allCount !== undefined && allCount !== null
+					? `${base} ${Number(allCount) || 0}`
+					: base,
 		});
 	}
 	(availableFilters || []).forEach((filter, index) => {
 		const entry = normalizeFilterBarEntry(filter, index);
+		const countKey = String(entry.value || entry.label || '');
+		const count = countFor(countKey);
 		options.push({
 			value: entry.optionValue,
-			label: entry.label,
+			label: showFilterCount
+				? `${entry.label} ${count}`
+				: entry.label,
 			key: entry.key,
 			filterValue: entry.value,
 		});

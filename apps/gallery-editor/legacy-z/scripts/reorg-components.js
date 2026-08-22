@@ -1,6 +1,6 @@
 /**
- * Intentional reorg of apps/settings-editor/components flat files.
- * Run from repo root: node apps/settings-editor/scripts/reorg-components.js
+ * Intentional reorg of apps/gallery-editor/components flat files.
+ * Run from repo root: node apps/gallery-editor/scripts/reorg-components.js
  */
 const fs = require('fs');
 const path = require('path');

@@ -15,7 +15,7 @@ assets/js/admin/general-settings/*
 assets/js/admin/settings/*
 assets/js/admin/extensions/*
 assets/js/admin/insights/*
-assets/js/admin/settings-editor/*
+assets/js/admin/gallery-editor/*
 
 # Frontend gallery (webpack.config.frontend-gallery.js) — built in CI/CD
 assets/js/front/*modula-gallery*

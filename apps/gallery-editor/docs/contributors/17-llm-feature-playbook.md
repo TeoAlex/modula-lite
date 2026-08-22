@@ -34,7 +34,7 @@ Does it persist in gallery settings (REST v2 grouped)?
 
 1. Add field under appropriate group in `settings-v2-document.php` (type, default).
 2. Map flat key in `class-field-registry.php` if legacy key exists.
-3. `php scripts/generate-modula-settings-schemas.php` + `npm run build:settings-editor`.
+3. `php scripts/generate-modula-settings-schemas.php` + `npm run build:gallery-editor`.
 4. Optional: `editorFieldUi.js` for `sortIndex`.
 5. Optional: `form-rules.json` if visibility depends on other fields.
 6. Test save in metabox and takeover; verify sanitizer accepts value.
@@ -87,13 +87,13 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 3. Prefer `var(--mod-se-*)` / bridged `var(--mod-ui-*)` from [19-appearance-light-dark.md](./19-appearance-light-dark.md) / `_appearance-vars.scss`. Use fixed `--mod-se-accent*`, not WP admin theme colour.
 4. If WP `@wordpress/components` need overrides (legacy), scope dark rules under `[data-appearance='dark']` and add light rules under `[data-appearance='light']`.
 5. Portaled UI (modals/palette): modifier class + duplicate token block on the portal root, not descendant selectors from `__app`.
-6. Verify in takeover top bar toggle and metabox header toggle; run `npm run build:settings-editor`.
+6. Verify in takeover top bar toggle and metabox header toggle; run `npm run build:gallery-editor`.
 
 ## Grep hints
 
 | Looking for      | Pattern                                                                |
 | ---------------- | ---------------------------------------------------------------------- |
-| Field path usage | `rg 'groupedPath.*your.key'` or `rg 'your\\.key' apps/settings-editor` |
+| Field path usage | `rg 'groupedPath.*your.key'` or `rg 'your\\.key' apps/gallery-editor` |
 | Layout metadata  | `EDITOR_UI_BY_PATH` in `editorFieldUi.js`                              |
 | Visibility       | `form-rules.json`, `isFieldVisible`, `visibleWhen`                     |
 | Pro gates        | `proGateLock`, `optionGates`, `editorShowInLite`                       |

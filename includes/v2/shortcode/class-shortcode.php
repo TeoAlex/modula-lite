@@ -543,7 +543,7 @@ class Shortcode {
 			'items'          => $items,
 			'metadata'       => array_merge(
 				$metadata,
-				$this->build_licensing_metadata()
+				$this->build_licensing_metadata( $flat )
 			),
 			'pagination'     => $pagination_cfg,
 			'filtering'      => $filtering_cfg,
@@ -820,11 +820,15 @@ class Shortcode {
 			}
 
 			$bust = trim( $file_token . '-' . $options_token, '-' );
-			if ( '' === $bust ) {
-				continue;
+			if ( '' !== $bust ) {
+				$item = $this->append_cache_bust_to_bootstrap_item( $item, $bust );
 			}
 
-			$items[ $index ] = $this->append_cache_bust_to_bootstrap_item( $item, $bust );
+			if ( $attachment_id > 0 ) {
+				$item['watermarkApplied'] = (bool) get_post_meta( $attachment_id, 'modula_watermark_applied', true );
+			}
+
+			$items[ $index ] = $item;
 		}
 
 		return $items;
@@ -987,11 +991,15 @@ class Shortcode {
 	}
 
 	/**
-	 * Licensing catalog + global author/company for the React gallery bootstrap.
+	 * Licensing catalog + author/company for the React gallery bootstrap.
 	 *
+	 * Gallery flat `image_licensing_author` / `image_licensing_company` override
+	 * the site-wide Modula image licensing option when non-empty.
+	 *
+	 * @param array<string, mixed> $flat Flat gallery settings.
 	 * @return array<string, mixed>
 	 */
-	private function build_licensing_metadata() {
+	private function build_licensing_metadata( array $flat = array() ) {
 		$global = get_option( 'modula_image_licensing_option', false );
 		if ( ! is_array( $global ) ) {
 			$legacy = get_option( 'modula_image_licensing_option ', false );
@@ -1011,10 +1019,15 @@ class Shortcode {
 			);
 		}
 
+		$global_author   = isset( $global['image_licensing_author'] ) ? (string) $global['image_licensing_author'] : '';
+		$global_company  = isset( $global['image_licensing_company'] ) ? (string) $global['image_licensing_company'] : '';
+		$gallery_author  = isset( $flat['image_licensing_author'] ) ? trim( (string) $flat['image_licensing_author'] ) : '';
+		$gallery_company = isset( $flat['image_licensing_company'] ) ? trim( (string) $flat['image_licensing_company'] ) : '';
+
 		return array(
 			'licensingGlobal'               => array(
-				'author'  => isset( $global['image_licensing_author'] ) ? (string) $global['image_licensing_author'] : '',
-				'company' => isset( $global['image_licensing_company'] ) ? (string) $global['image_licensing_company'] : '',
+				'author'  => '' !== $gallery_author ? $gallery_author : $global_author,
+				'company' => '' !== $gallery_company ? $gallery_company : $global_company,
 			),
 			'licenseCatalog'                => $public_catalog,
 			'imageLicensingExtensionActive' => $this->is_image_licensing_extension_active(),
@@ -1191,7 +1204,12 @@ class Shortcode {
 		}
 
 		$enabled = count( $available ) > 0;
-		$type    = ( $enabled && $server_catalog ) ? 'server' : 'client';
+		if ( array_key_exists( 'showFilterBar', $fg ) ) {
+			$show    = $fg['showFilterBar'];
+			$show_on = ( true === $show || 1 === $show || '1' === (string) $show );
+			$enabled = $enabled && $show_on;
+		}
+		$type = ( $enabled && $server_catalog ) ? 'server' : 'client';
 
 		return array(
 			'enabled'          => $enabled,
@@ -1222,11 +1240,22 @@ class Shortcode {
 		if ( ! $dim_on ) {
 			return '';
 		}
-		$color = isset( $flat['hoverColor'] ) ? (string) $flat['hoverColor'] : '#000000';
-		if ( ! preg_match( '/^#[0-9a-fA-F]{3,8}$/', $color ) ) {
-			$color = '#000000';
+		$color_raw = isset( $flat['hoverColor'] ) ? (string) $flat['hoverColor'] : '#000000';
+		$parsed    = self::parse_hover_dim_color( $color_raw );
+		if ( null === $parsed ) {
+			$parsed = array(
+				'r' => 0,
+				'g' => 0,
+				'b' => 0,
+				'a' => 0.5,
+			);
 		}
-		$opacity = isset( $flat['hoverOpacity'] ) ? (int) $flat['hoverOpacity'] : 50;
+		$color = sprintf( '#%02x%02x%02x', $parsed['r'], $parsed['g'], $parsed['b'] );
+		if ( isset( $flat['hoverOpacity'] ) ) {
+			$opacity = (int) $flat['hoverOpacity'];
+		} else {
+			$opacity = (int) round( $parsed['a'] * 100 );
+		}
 		$opacity = min( 100, max( 0, $opacity ) );
 		$alpha   = round( $opacity / 100, 4 );
 
@@ -1237,8 +1266,53 @@ class Shortcode {
 		);
 	}
 
+	/**
+	 * Parse hex or rgba for hover dim tint (opaque RGB + separate opacity).
+	 *
+	 * @param string $raw Color string.
+	 * @return array{r:int,g:int,b:int,a:float}|null
+	 */
+	private static function parse_hover_dim_color( string $raw ) {
+		$value = trim( $raw );
+		if ( '' === $value ) {
+			return null;
+		}
+		if ( preg_match( '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $value, $m ) ) {
+			$h   = $m[1];
+			$len = strlen( $h );
+			if ( 3 === $len || 4 === $len ) {
+				return array(
+					'r' => (int) hexdec( $h[0] . $h[0] ),
+					'g' => (int) hexdec( $h[1] . $h[1] ),
+					'b' => (int) hexdec( $h[2] . $h[2] ),
+					'a' => 4 === $len ? (float) ( hexdec( $h[3] . $h[3] ) / 255 ) : 1.0,
+				);
+			}
+			return array(
+				'r' => (int) hexdec( substr( $h, 0, 2 ) ),
+				'g' => (int) hexdec( substr( $h, 2, 2 ) ),
+				'b' => (int) hexdec( substr( $h, 4, 2 ) ),
+				'a' => 8 === $len ? (float) ( hexdec( substr( $h, 6, 2 ) ) / 255 ) : 1.0,
+			);
+		}
+		if ( preg_match( '/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9]*\.?[0-9]+))?\s*\)$/i', $value, $m ) ) {
+			$a = isset( $m[4] ) ? (float) $m[4] : 1.0;
+			return array(
+				'r' => max( 0, min( 255, (int) $m[1] ) ),
+				'g' => max( 0, min( 255, (int) $m[2] ) ),
+				'b' => max( 0, min( 255, (int) $m[3] ) ),
+				'a' => max( 0.0, min( 1.0, $a ) ),
+			);
+		}
+		return null;
+	}
+
 	private function render_output( $gallery_id, $settings, $gallery_data, $images ) {
-		$classes         = $this->get_container_classes( $settings['align'] );
+		$classes         = $this->get_container_classes(
+			$settings['align'],
+			isset( $settings['flat'] ) && is_array( $settings['flat'] ) ? $settings['flat'] : array(),
+			isset( $settings['grouped'] ) && is_array( $settings['grouped'] ) ? $settings['grouped'] : array()
+		);
 		$hover_dim_style = $this->gallery_hover_dim_style_value( $settings['flat'] );
 
 		ob_start();
@@ -1383,7 +1457,7 @@ class Shortcode {
 				$parts,
 				\Modula_Frontend_Adapter::content_block_background_css_parts( $json_item )
 			);
-			$bg    = isset( $json_item['blockBackgroundColor'] ) ? (string) $json_item['blockBackgroundColor'] : '#ffd43b';
+			$bg    = isset( $json_item['blockBackgroundColor'] ) ? trim( (string) $json_item['blockBackgroundColor'] ) : '';
 			if ( ! preg_match( '/^#[0-9a-fA-F]{3,8}$/', $bg ) ) {
 				$bg = '#ffd43b';
 			}
@@ -1430,14 +1504,34 @@ class Shortcode {
 		return $images;
 	}
 
-	private function get_container_classes( $align ) {
+	private function get_container_classes( $align, $flat = array(), $grouped = array() ) {
 		$classes = array( 'modula', 'modula-gallery', 'modula-gallery-modern' );
 
 		if ( ! empty( $align ) ) {
 			$classes[] = 'align' . esc_attr( $align );
 		}
 
-		return apply_filters( 'modula_modern_shortcode_container_classes', $classes, array( 'align' => $align ) );
+		$respect_reduced = true;
+		if ( is_array( $grouped ) && isset( $grouped['interaction'] ) && is_array( $grouped['interaction'] ) && array_key_exists( 'respectReducedMotion', $grouped['interaction'] ) ) {
+			$raw             = $grouped['interaction']['respectReducedMotion'];
+			$respect_reduced = ! ( false === $raw || 0 === $raw || '0' === (string) $raw );
+		} elseif ( is_array( $flat ) && array_key_exists( 'respect_reduced_motion', $flat ) ) {
+			$raw             = $flat['respect_reduced_motion'];
+			$respect_reduced = ! ( false === $raw || 0 === $raw || '0' === (string) $raw );
+		}
+		if ( $respect_reduced ) {
+			$classes[] = 'modula-respect-reduced-motion';
+		}
+
+		return apply_filters(
+			'modula_modern_shortcode_container_classes',
+			$classes,
+			array(
+				'align'   => $align,
+				'flat'    => $flat,
+				'grouped' => $grouped,
+			)
+		);
 	}
 
 	private function render_item_html( $data ) {
@@ -1652,7 +1746,19 @@ class Shortcode {
 		if ( $srcset ) {
 			$img_attrs['srcset'] = $srcset;
 
-			$sizes = wp_calculate_image_sizes( $size_array, $image_src, $image_meta, $attachment_id );
+			$sizes = modula_resolve_image_sizes_attr(
+				array(
+					'settings'      => array(
+						'type' => isset( $data->gallery_type ) ? $data->gallery_type : '',
+					),
+					'size_array'    => $size_array,
+					'image_src'     => $image_src,
+					'image_meta'    => $image_meta,
+					'attachment_id' => $attachment_id,
+					'lazy'          => ! empty( $data->lazyLoad ),
+					'data'          => $data,
+				)
+			);
 			if ( $sizes && is_string( $sizes ) ) {
 				$img_attrs['sizes'] = $sizes;
 			}

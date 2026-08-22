@@ -2,20 +2,54 @@
  * Modula Gallery - FilterBar
  * Filter links styled via gallery chrome CSS + GalleryDynamicStyle color settings.
  * When dropdown mode is on, renders a native `<select>` of filter terms.
+ * Collapse on phones hides the list behind a toggle on the phone viewport.
  *
  * @package
  */
 
-import { useCallback, useMemo } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useId,
+	useMemo,
+	useState,
+} from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import { useGalleryActions } from '../hooks/useGalleryActions';
+import { useFilterBarIsPhone } from '../hooks/useFilterBarIsPhone';
 import {
 	buildFilterBarContainerClasses,
 	buildFilterSelectOptions,
 	FILTER_SELECT_ALL_VALUE,
+	isFilterBarAllCurrent,
+	isFilterBarEntryCurrent,
 	normalizeFilterBarEntry,
+	resolveFilterBarCollapsibleActionText,
 	resolveFilterSelectValue,
+	shouldUseCollapsibleFilterBar,
+	shouldUseFilterDropdown,
 } from '../utils/filterBarModel';
+import {
+	buildFilterImageUsageCounts,
+	countFilterableGalleryImages,
+} from '../utils/filterImageUsageCounts';
+
+/**
+ * @param {string} label
+ * @param {number|null|undefined} count
+ * @param {boolean} showCount
+ */
+function FilterBarLabel({ label, count, showCount }) {
+	if (!showCount || count === undefined || count === null) {
+		return label;
+	}
+	return (
+		<>
+			{label}{' '}
+			<span className="modula_menu__count">{Number(count) || 0}</span>
+		</>
+	);
+}
 
 /**
  * Filter links styled via gallery chrome CSS + GalleryDynamicStyle color settings.
@@ -26,20 +60,56 @@ export default function FilterBar() {
 	);
 	const config = useSelector((state) => state.gallery.config || {});
 	const settings = useSelector((state) => state.gallery.settings || {});
+	const originalItems = useSelector(
+		(state) => state.items?.originalItems || state.items?.items || []
+	);
 	const filtersSettings = settings.filters || {};
 	const { applyFilter, removeFilter, clearFilters } = useGalleryActions();
 
 	const containerClass = buildFilterBarContainerClasses();
+	const listId = useId();
+	const isPhone = useFilterBarIsPhone(config);
+	const [collapseOpen, setCollapseOpen] = useState(false);
 
-	const useDropdown = !!(
-		config.dropdownFilters ||
-		(config.enableMobileDropdownFilters &&
-			typeof window !== 'undefined' &&
-			window.matchMedia('(max-width: 782px)').matches)
+	const dropdownFilters = !!(
+		filtersSettings.dropdownFilters ?? config.dropdownFilters
 	);
+	const enableMobileDropdownFilters = !!(
+		filtersSettings.enableMobileDropdownFilters ??
+		config.enableMobileDropdownFilters
+	);
+	const enableCollapsibleFilters = !!(
+		filtersSettings.enableCollapsibleFilters ??
+		config.enableCollapsibleFilters
+	);
+
+	const useDropdown = shouldUseFilterDropdown({
+		dropdownFilters,
+		enableMobileDropdownFilters,
+		isPhone,
+	});
+	const useCollapsible = shouldUseCollapsibleFilterBar({
+		enableCollapsibleFilters,
+		dropdownFilters,
+		enableMobileDropdownFilters,
+		isPhone,
+	});
+	const collapseLabel = resolveFilterBarCollapsibleActionText(
+		filtersSettings,
+		config
+	);
+
+	useEffect(() => {
+		if (!useCollapsible) {
+			setCollapseOpen(false);
+		}
+	}, [useCollapsible]);
 
 	const hideAllFilter = !!(
 		filtersSettings.hideAllFilter ?? config.hideAllFilter
+	);
+	const showFilterCount = !!(
+		filtersSettings.showFilterCount ?? config.showFilterCount ?? true
 	);
 	const allLabel =
 		(typeof filtersSettings.allFilterLabel === 'string' &&
@@ -50,6 +120,15 @@ export default function FilterBar() {
 		config.allFilterLabel.trim() !== ''
 			? config.allFilterLabel.trim()
 			: 'All');
+
+	const filterCounts = useMemo(
+		() => buildFilterImageUsageCounts(originalItems),
+		[originalItems]
+	);
+	const allCount = useMemo(
+		() => countFilterableGalleryImages(originalItems),
+		[originalItems]
+	);
 
 	const defaultActive = useMemo(() => {
 		const raw =
@@ -68,11 +147,10 @@ export default function FilterBar() {
 		[activeFilters]
 	);
 
-	const isAllActive =
-		activeFilters.length === 0 &&
-		(defaultActive === '' ||
-			defaultActive.toLowerCase() === 'all' ||
-			!hideAllFilter);
+	const isAllActive = isFilterBarAllCurrent({
+		activeFilters,
+		defaultActive,
+	});
 
 	const handleFilterClick = useCallback(
 		(event, key, value) => {
@@ -97,8 +175,18 @@ export default function FilterBar() {
 				availableFilters,
 				hideAllFilter,
 				allLabel,
+				showFilterCount,
+				filterCounts,
+				allCount,
 			}),
-		[availableFilters, hideAllFilter, allLabel]
+		[
+			availableFilters,
+			hideAllFilter,
+			allLabel,
+			showFilterCount,
+			filterCounts,
+			allCount,
+		]
 	);
 
 	const selectValue = useMemo(
@@ -132,6 +220,24 @@ export default function FilterBar() {
 	if (!availableFilters?.length) {
 		return null;
 	}
+
+	const collapseToggle = useCollapsible ? (
+		<button
+			type="button"
+			className={`filters__collapse-toggle${
+				collapseOpen ? ' is-open' : ''
+			}`}
+			aria-expanded={collapseOpen}
+			aria-controls={listId}
+			onClick={() => setCollapseOpen((open) => !open)}
+		>
+			{collapseLabel}
+		</button>
+	) : null;
+
+	const collapseClass = useCollapsible
+		? ` filters--collapsible${collapseOpen ? '' : ' filters--collapsed'}`
+		: '';
 
 	if (useDropdown) {
 		return (
@@ -175,7 +281,11 @@ export default function FilterBar() {
 					onClick={(event) => handleFilterClick(event, 'all')}
 					aria-current={isAllActive ? 'true' : undefined}
 				>
-					{allLabel}
+					<FilterBarLabel
+						label={allLabel}
+						count={allCount}
+						showCount={showFilterCount}
+					/>
 				</a>
 			</li>
 		);
@@ -183,33 +293,38 @@ export default function FilterBar() {
 
 	availableFilters.forEach((filter, index) => {
 		const entry = normalizeFilterBarEntry(filter, index);
-		const active = isFilterActive(entry.key, entry.value);
-		const isDefault =
-			defaultActive &&
-			defaultActive.toLowerCase() !== 'all' &&
-			String(entry.value || entry.label || '')
-				.toLowerCase()
-				.includes(defaultActive.toLowerCase());
+		const selected = isFilterBarEntryCurrent({
+			entry,
+			activeFilters,
+			defaultActive,
+			isApplied: isFilterActive(entry.key, entry.value),
+		});
+		const countKey = String(entry.value || entry.label || '');
+		const count = filterCounts.get(countKey) || 0;
 
 		menuItems.push(
 			<li
 				key={`${entry.key}-${entry.value || ''}-${index}`}
 				className={`modula_menu__item${
-					active || isDefault ? ' modula_menu__item--current' : ''
+					selected ? ' modula_menu__item--current' : ''
 				}`}
 			>
 				<a
 					href={`#jtg-filter-${encodeURIComponent(String(entry.value || entry.label))}`}
 					data-filter={String(entry.value || entry.label)}
 					className={`modula_menu__link${
-						active || isDefault ? ' selected' : ''
+						selected ? ' selected' : ''
 					}`}
 					onClick={(event) =>
 						handleFilterClick(event, entry.key, entry.value)
 					}
-					aria-current={active || isDefault ? 'true' : undefined}
+					aria-current={selected ? 'true' : undefined}
 				>
-					{entry.label}
+					<FilterBarLabel
+						label={entry.label}
+						count={count}
+						showCount={showFilterCount}
+					/>
 				</a>
 			</li>
 		);
@@ -217,11 +332,12 @@ export default function FilterBar() {
 
 	return (
 		<div
-			className={containerClass}
+			className={`${containerClass}${collapseClass}`}
 			role="group"
 			aria-label="Gallery filters"
 		>
-			<ul className="modula_menu__list" role="list">
+			{collapseToggle}
+			<ul className="modula_menu__list" id={listId} role="list">
 				{menuItems}
 			</ul>
 		</div>

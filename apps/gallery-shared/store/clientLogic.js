@@ -11,7 +11,7 @@
  * @param {Object} item Gallery item row.
  * @return {string[]}
  */
-function itemFilterTokens(item) {
+export function itemFilterTokens(item) {
 	if (Array.isArray(item?.categories) && item.categories.length > 0) {
 		return item.categories;
 	}

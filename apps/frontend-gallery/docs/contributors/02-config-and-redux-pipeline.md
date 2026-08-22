@@ -77,4 +77,4 @@ Prefer extending an existing slice. If adding slice reducer, register in `store/
 
 - [03-layouts-and-components.md](./03-layouts-and-components.md)
 - [05-pro-runtime-and-parity.md](./05-pro-runtime-and-parity.md)
-- [settings-editor 02](../../../settings-editor/docs/contributors/02-schema-and-generated-artifacts.md) — schema source
+- [settings-editor 02](../../../gallery-editor/docs/contributors/02-schema-and-generated-artifacts.md) — schema source

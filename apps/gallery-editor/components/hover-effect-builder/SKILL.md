@@ -9,8 +9,8 @@ description: Add or adjust Hover Effect Builder behavior in Modula v2 settings e
 
 Use this skill when working on hover behavior in:
 
-- `apps/settings-editor/components/hover-effect-builder/*`
-- `apps/settings-editor/styles/takeover/preview/_hover-effect-builder.scss`
+- `apps/gallery-editor/components/hover-effect-builder/*`
+- `apps/gallery-editor/styles/takeover/preview/_hover-effect-builder.scss`
 - `apps/frontend-gallery/_hover-v2.scss`
 - `apps/gallery-shared/components/*` for markup/class wiring
 - `includes/v2/settings/*` and `includes/public/shortcode/*` for persistence/output
@@ -24,7 +24,7 @@ Typical tasks:
 
 ## Non-negotiables
 
-- Do not hand-edit generated schema artifacts in `apps/settings-editor/generated/*`.
+- Do not hand-edit generated schema artifacts in `apps/gallery-editor/generated/*`.
 - Do not add fallback/legacy migration code unless explicitly requested.
 - Keep behavior split: Hover Builder previewer + frontend can show hover effects, general admin gallery preview should not.
 - Prefer React state/class/markup control over brittle selector-only hacks.
@@ -44,16 +44,16 @@ Typical tasks:
 ## Key files by concern
 
 - **Builder UI + behavior**
-  - `apps/settings-editor/components/hover-effect-builder/HoverEffectBuilderAuxiliaryPanel.jsx`
-  - `apps/settings-editor/components/hover-effect-builder/HoverEffectBuilderCard.jsx`
-  - `apps/settings-editor/components/hover-effect-builder/HoverImageSlotChip.jsx`
-  - `apps/settings-editor/components/hover-effect-builder/hoverBuilderPresets.js`
-  - `apps/settings-editor/context/HoverEffectBuilderContext.js`
+  - `apps/gallery-editor/components/hover-effect-builder/HoverEffectBuilderAuxiliaryPanel.jsx`
+  - `apps/gallery-editor/components/hover-effect-builder/HoverEffectBuilderCard.jsx`
+  - `apps/gallery-editor/components/hover-effect-builder/HoverImageSlotChip.jsx`
+  - `apps/gallery-editor/components/hover-effect-builder/hoverBuilderPresets.js`
+  - `apps/gallery-editor/context/HoverEffectBuilderContext.js`
 
 - **Preview container/layout**
-  - `apps/settings-editor/components/GalleryTakeoverLivePreview.jsx`
-  - `apps/settings-editor/styles/takeover/preview/_live-preview-region.scss`
-  - `apps/settings-editor/styles/takeover/preview/_hover-effect-builder.scss`
+  - `apps/gallery-editor/components/GalleryTakeoverLivePreview.jsx`
+  - `apps/gallery-editor/styles/takeover/preview/_live-preview-region.scss`
+  - `apps/gallery-editor/styles/takeover/preview/_hover-effect-builder.scss`
 
 - **Frontend output + rendering**
   - `apps/frontend-gallery/_hover-v2.scss`
@@ -84,7 +84,7 @@ Typical tasks:
 Run from repo root:
 
 ```bash
-npm run build:settings-editor
+npm run build:gallery-editor
 npm run build:frontend-gallery
 ```
 

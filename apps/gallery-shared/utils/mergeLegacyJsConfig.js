@@ -5,6 +5,24 @@
  */
 import { licensingTruthy } from './licensing';
 
+/**
+ * Explicit enable* Off wins; missing flag keeps legacy numeric behaviour.
+ *
+ * @param {Record<string, unknown>} loading
+ * @param {'enableScale'|'enableRotate'|'enableSlide'} key
+ * @return {boolean}
+ */
+function isLoadingEffectToggleOn(loading, key) {
+	if (!loading || typeof loading !== 'object') {
+		return true;
+	}
+	if (!Object.prototype.hasOwnProperty.call(loading, key)) {
+		return true;
+	}
+	const flag = loading[key];
+	return flag === true || flag === 1 || flag === '1';
+}
+
 const LEGACY_MERGE_KEYS = [
 	'modula_deeplink',
 	'galleryID',
@@ -151,6 +169,7 @@ export function groupedUiSettingsToConfig(settings) {
 		filterAlign: filterTextAlignment,
 		filterPosition: filterPositioning,
 		hideAllFilter: !!filters.hideAllFilter,
+		showFilterCount: filters.showFilterCount !== false,
 		allFilterLabel:
 			typeof filters.allFilterLabel === 'string' &&
 			filters.allFilterLabel.trim() !== ''
@@ -160,15 +179,29 @@ export function groupedUiSettingsToConfig(settings) {
 		filterClick: filters.filterClick,
 		defaultActiveFilter: filters.defaultActiveFilter || '',
 		enableMobileDropdownFilters: !!filters.enableMobileDropdownFilters,
+		enableCollapsibleFilters: !!filters.enableCollapsibleFilters,
+		collapsibleActionText:
+			typeof filters.collapsibleActionText === 'string' &&
+			filters.collapsibleActionText.trim() !== ''
+				? filters.collapsibleActionText.trim()
+				: 'Filter by',
 		paginationColor: pagination.paginationColor || '',
 		activePaginationColor: pagination.activePaginationColor || '',
 		paginationPosition: pagination.paginationPosition || '',
 		paginationNumber: pagination.paginationNumber,
 		enableLoadMore: !!pagination.enableLoadMore,
-		loadedScale: parseInt(loading.loadedScale ?? 100, 10) || 100,
-		loadedRotate: parseSignedInt(loading.loadedRotate, 0),
-		loadedHSlide: parseSignedInt(loading.loadedHSlide, 0),
-		loadedVSlide: parseSignedInt(loading.loadedVSlide, 0),
+		loadedScale: isLoadingEffectToggleOn(loading, 'enableScale')
+			? parseInt(loading.loadedScale ?? 100, 10) || 100
+			: 100,
+		loadedRotate: isLoadingEffectToggleOn(loading, 'enableRotate')
+			? parseSignedInt(loading.loadedRotate, 0)
+			: 0,
+		loadedHSlide: isLoadingEffectToggleOn(loading, 'enableSlide')
+			? parseSignedInt(loading.loadedHSlide, 0)
+			: 0,
+		loadedVSlide: isLoadingEffectToggleOn(loading, 'enableSlide')
+			? parseSignedInt(loading.loadedVSlide, 0)
+			: 0,
 		modulaDeeplink: !!deeplink.modulaDeeplink,
 		customLinkName: deeplink.customLinkName || '',
 		enableDownload: !!download.enableDownload,

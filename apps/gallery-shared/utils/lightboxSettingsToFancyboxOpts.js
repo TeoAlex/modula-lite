@@ -83,6 +83,10 @@ function groupedLightboxToFlatKeys(settings) {
 		 * (legacy Pro sets Images.protected via modula_fancybox_options).
 		 */
 		protection: isLightboxToggleOn(protection.protection) ? 1 : 0,
+		right_click_message:
+			typeof protection.rightClickMessage === 'string'
+				? protection.rightClickMessage
+				: '',
 		lightbox_toolbar: isLightboxToggleOn(lightbox.toolbar) ? 1 : 0,
 		lightbox_infobar:
 			isLightboxToggleOn(lightbox.toolbar) &&

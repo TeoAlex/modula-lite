@@ -1,5 +1,5 @@
 /**
- * Generated form schema (`npm run generate:settings-schemas` / `build:settings-editor`).
+ * Generated form schema (`npm run generate:settings-schemas` / `build:gallery-editor`).
  */
 import raw from '../generated/modula-settings-form-schema';
 import {

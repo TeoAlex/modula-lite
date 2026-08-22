@@ -726,6 +726,10 @@
 		width: 100%;
 	}
 
+	.modula-ui-menu-select {
+		width: 100%;
+	}
+
 	.modula-ui-select__field {
 		width: 100%;
 		max-width: 100%;
@@ -907,6 +911,10 @@
 	gap: $mod-space-8;
 	padding: $mod-space-12 $mod-space-20;
 	border-bottom: 1px solid var(--mod-se-line);
+
+	.modula-ui-menu-select {
+		width: 100%;
+	}
 }
 
 .modula-settings-panel__hover-preset-block {

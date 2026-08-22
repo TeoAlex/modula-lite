@@ -2,7 +2,7 @@
 
 /**
  * Modula gallery settings v2 document — PHP source of truth for types, defaults, items, and docs.
- * Generated JSON for the React app: apps/settings-editor/generated/modula-settings-schema-v2.json.
+ * Generated JSON for the React app: apps/gallery-editor/generated/modula-settings-schema-v2.json.
  *
  * @package Modula
  */
@@ -34,23 +34,66 @@ return array(
 					9  => 'parallax-masonry',
 					10 => 'story',
 					11 => 'fit-grid',
+					12 => 'showcase',
 				),
 				'default'                 => 'grid',
-				'editorLabel'             => 'Gallery type',
+				'editorLabel'             => 'How the gallery is arranged',
 				'enumOptionLabels'        =>
 				array(
 					'grid'             => 'Masonry',
 					'uniform-grid'     => 'Uniform grid',
 					'fit-grid'         => 'Fit grid',
-					'creative-gallery' => 'Creative gallery',
+					'creative-gallery' => 'Creative',
 					'custom-grid'      => 'Custom grid',
 					'polaroid'         => 'Polaroid',
 					'slider'           => 'Slider',
-					'video'            => 'Video',
-					'bnb'              => 'BnB',
+					'showcase'         => 'Showcase',
+					'video'            => 'Video gallery',
+					'bnb'              => 'BnB (hero + grid)',
 					'justified-grid'   => 'Justified grid',
-					'parallax-masonry' => 'Parallax masonry',
+					'parallax-masonry' => 'Parallax',
 					'story'            => 'Story',
+				),
+				/**
+				 * MenuSelect section order for general.type (source of truth — not hardcoded in React).
+				 * Values not listed here still appear after grouped options.
+				 */
+				'editorOptionGroups'      =>
+				array(
+					array(
+						'id'     => 'grids',
+						'label'  => 'Grid layouts',
+						'values' =>
+						array(
+							0 => 'grid',
+							1 => 'uniform-grid',
+							2 => 'fit-grid',
+							3 => 'justified-grid',
+							4 => 'custom-grid',
+						),
+					),
+					array(
+						'id'     => 'creative',
+						'label'  => 'Creative layouts',
+						'values' =>
+						array(
+							0 => 'creative-gallery',
+							1 => 'polaroid',
+							2 => 'parallax-masonry',
+							3 => 'bnb',
+						),
+					),
+					array(
+						'id'     => 'motion',
+						'label'  => 'Slides & video',
+						'values' =>
+						array(
+							0 => 'slider',
+							1 => 'showcase',
+							2 => 'story',
+							3 => 'video',
+						),
+					),
 				),
 				'proEnhancements'         =>
 				array(
@@ -59,6 +102,7 @@ return array(
 						0 => 'bnb',
 						1 => 'parallax-masonry',
 						2 => 'story',
+						3 => 'showcase',
 					),
 					'extensionBased' =>
 					array(
@@ -74,8 +118,8 @@ return array(
 				),
 				'editorGalleryTypeUpsell' =>
 				array(
-					'needsProMessage'         => 'Modula Pro unlocks additional gallery types—including Slider, Video, Story, Parallax masonry, and BnB—so you can match layout to your content instead of staying on grid-only layouts.',
-					'needsPlanUpgradeMessage' => 'Your current subscription does not include every gallery type. Upgrading unlocks Slider and Video (add-ons), and full Pro coverage for Story, Parallax masonry, BnB, and the rest of the premium layouts.',
+					'needsProMessage'         => 'Modula Pro unlocks additional gallery types—including Showcase, Story, Parallax masonry, BnB, Slider, and Video—so you can match layout to your content instead of staying on grid-only layouts.',
+					'needsPlanUpgradeMessage' => 'Your current subscription does not include every gallery type. Upgrading unlocks Slider and Video (add-ons), and full Pro coverage for Showcase, Story, Parallax masonry, BnB, and the rest of the premium layouts.',
 				),
 			),
 			'uploadPosition' =>
@@ -101,21 +145,29 @@ return array(
 			array(
 				'type'              => 'string',
 				'default'           => '100%',
-				'editorLabel'       => 'Width',
-				'editorDescription' => 'Gallery container width (CSS value, e.g. 100% or 1200px).',
+				'editorLabel'       => 'How wide the gallery is',
+				'editorDescription' => 'How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.',
 			),
 			'height'         =>
 			array(
 				'type'              => 'array',
 				'items'             =>
 				array(
-					'type' => 'integer',
+					'type'    => 'integer',
+					'minimum' => 100,
+					'maximum' => 2000,
 				),
 				'minItems'          => 3,
 				'maxItems'          => 3,
-				'editorLabel'       => 'Heights by breakpoint',
-				'description'       => '[desktop, tablet, mobile] px',
+				'default'           =>
+				array(
+					0 => 800,
+					1 => 800,
+					2 => 800,
+				),
+				'editorLabel'       => 'Minimum height',
 				'editorDescription' => 'Minimum gallery height in pixels: desktop, tablet, then mobile.',
+				'description'       => '[desktop, tablet, mobile] px',
 			),
 			'randomFactor'   =>
 			array(
@@ -130,16 +182,16 @@ return array(
 			array(
 				'type'              => 'boolean',
 				'default'           => false,
-				'editorLabel'       => 'Shuffle on load',
-				'editorDescription' => 'Randomize image order on each page load.',
+				'editorLabel'       => 'Different order on every visit',
+				'editorDescription' => 'Shows images in a random order every time someone loads the page.',
 			),
 		),
 		'layout'          =>
 		array(
 			'gridType'                    =>
 			array(
-				'type'             => 'string',
-				'enum'             =>
+				'type'              => 'string',
+				'enum'              =>
 				array(
 					0  => '1',
 					1  => '2',
@@ -154,10 +206,11 @@ return array(
 					10 => '11',
 					11 => '12',
 				),
-				'default'          => '3',
-				'description'      => 'Column count for grid, uniform-grid, fit-grid, and parallax-masonry. Legacy “automatic” is represented as gallery type justified-grid, not stored here.',
-				'editorLabel'      => 'Columns',
-				'enumOptionLabels' =>
+				'default'           => '3',
+				'description'       => 'Column count for grid, uniform-grid, fit-grid, and parallax-masonry. Legacy “automatic” is represented as gallery type justified-grid, not stored here.',
+				'editorLabel'       => 'Columns',
+				'editorDescription' => 'How many columns of images appear side by side.',
+				'enumOptionLabels'  =>
 				array(
 					1  => '1 column',
 					2  => '2 columns',
@@ -184,14 +237,14 @@ return array(
 					3 => 'custom',
 				),
 				'default'           => 'square',
-				'editorLabel'       => 'Tile aspect ratio',
-				'description'       => 'Shape of each equal-cell grid tile; images fill the tile (uniform grid crops; fit grid shows the full photo).',
+				'editorLabel'       => 'Shape of each image',
 				'editorDescription' => 'Preset shape or custom width:height ratio. Applies to uniform grid and fit grid.',
+				'description'       => 'Shape of each equal-cell grid tile; images fill the tile (uniform grid crops; fit grid shows the full photo).',
 				'enumOptionLabels'  =>
 				array(
-					'square'    => 'Square (1:1)',
-					'portrait'  => 'Portrait (3:4)',
-					'landscape' => 'Landscape (4:3)',
+					'square'    => 'Square',
+					'portrait'  => 'Portrait',
+					'landscape' => 'Landscape',
 					'custom'    => 'Custom',
 				),
 			),
@@ -219,8 +272,8 @@ return array(
 					'height' => 9,
 				),
 				'editorLabel'       => 'Custom tile ratio',
-				'description'       => 'Width:height for CSS aspect-ratio; each part is clamped 1–20 (e.g. 16 and 9 → 16:9).',
 				'editorDescription' => 'Two integers from 1 to 20 (ratio width : height).',
+				'description'       => 'Width:height for CSS aspect-ratio; each part is clamped 1–20 (e.g. 16 and 9 → 16:9).',
 				'editorControl'     =>
 				array(
 					'fieldMin' => 1,
@@ -240,8 +293,8 @@ return array(
 				),
 				'default'           => 'center',
 				'editorLabel'       => 'Image alignment',
-				'description'       => 'Where each photo sits inside its fit-grid tile.',
 				'editorDescription' => 'Positions the full photo within the letterboxed cell.',
+				'description'       => 'Where each photo sits inside its fit-grid tile.',
 				'enumOptionLabels'  =>
 				array(
 					'center' => 'Center',
@@ -285,14 +338,14 @@ return array(
 			array(
 				'type'              => 'string',
 				'default'           => 'medium',
-				'editorLabel'       => 'Image size',
-				'description'       => 'Registered WP image size slug (or custom/default). Options come from PHP wp_localize_script.',
+				'editorLabel'       => 'Image file size',
 				'editorDescription' => 'WordPress image size for thumbnails. Pick custom to set width and height below.',
+				'description'       => 'Registered WP image size slug (or custom/default). Options come from PHP wp_localize_script.',
 			),
 			'gridImageDimensions'         =>
 			array(
-				'type'        => 'object',
-				'properties'  =>
+				'type'              => 'object',
+				'properties'        =>
 				array(
 					'width'  =>
 					array(
@@ -303,13 +356,14 @@ return array(
 						'type' => 'integer',
 					),
 				),
-				'default'     =>
+				'default'           =>
 				array(
 					'width'  => 600,
 					'height' => 0,
 				),
-				'editorLabel' => 'Custom dimensions',
-				'description' => 'Used when gridImageSize is custom (or default in some layouts): exact width/height for srcset/thumbs.',
+				'editorLabel'       => 'Custom dimensions',
+				'editorDescription' => 'Controls polaroid packery tile splits and how strongly prints tilt and scatter (0 = aligned, no tilt).',
+				'description'       => 'Used when gridImageSize is custom (or default in some layouts): exact width/height for srcset/thumbs.',
 			),
 			'imgSize'                     =>
 			array(
@@ -325,7 +379,7 @@ return array(
 			array(
 				'type'                          => 'boolean',
 				'default'                       => true,
-				'editorLabel'                   => 'Crop tiles to size',
+				'editorLabel'                   => 'Crop tiles to fit',
 				'description'                   => 'Legacy hard-crop flag for custom-grid thumbnails; not used by v2 React layout.',
 				'editorOmitFromSettingsSidebar' => true,
 			),
@@ -333,7 +387,7 @@ return array(
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
-				'editorLabel' => 'Crop to image size',
+				'editorLabel' => 'Crop images to fit',
 				'description' => 'Crop when using a registered size vs custom gridImageSize + gridImageDimensions (see classic Gallery Images Size flow).',
 			),
 			'gutter'                      =>
@@ -365,14 +419,14 @@ return array(
 			array(
 				'type'              => 'boolean',
 				'default'           => true,
-				'editorLabel'       => 'Enable overlay',
+				'editorLabel'       => 'Dim images with overlay',
 				'editorDescription' => 'Show a dimmed overlay on top of parallax masonry columns.',
 			),
 			'parallaxOverlayBackground'   =>
 			array(
 				'type'              => 'string',
 				'default'           => 'linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.15) 72%, rgba(0,0,0,0) 100%)',
-				'editorLabel'       => 'Overlay background',
+				'editorLabel'       => 'Dim color',
 				'editorDescription' => 'CSS color or gradient used by the parallax overlay.',
 				'editorControl'     =>
 				array(
@@ -383,7 +437,7 @@ return array(
 			array(
 				'type'              => 'string',
 				'default'           => '',
-				'editorLabel'       => 'Overlay caption',
+				'editorLabel'       => 'Caption on the overlay',
 				'editorDescription' => 'Optional center caption shown above the parallax masonry overlay.',
 			),
 			'parallaxMotionPreset'        =>
@@ -396,7 +450,7 @@ return array(
 					2 => 'dynamic',
 				),
 				'default'           => 'balanced',
-				'editorLabel'       => 'Parallax motion',
+				'editorLabel'       => 'How strong the scroll effect is',
 				'editorDescription' => 'Controls drift intensity and speed profile for parallax columns.',
 				'enumOptionLabels'  =>
 				array(
@@ -408,7 +462,7 @@ return array(
 		),
 		'lightbox'        =>
 		array(
-			'lightbox'          =>
+			'lightbox'             =>
 			array(
 				'editorShowInLite'         => true,
 				'type'                     => 'string',
@@ -420,7 +474,7 @@ return array(
 					3 => 'fancybox',
 				),
 				'default'                  => 'fancybox',
-				'editorLabel'              => 'Image click behavior',
+				'editorLabel'              => 'What happens when an image is clicked',
 				'editorDescription'        => 'Per-image links in the editor can still open a URL instead of the lightbox.',
 				'description'              => 'Further lightbox options apply when click behavior opens the lightbox.',
 				'enumOptionLabels'         =>
@@ -438,14 +492,28 @@ return array(
 					'getPremiumLabel'    => 'Get Premium!',
 				),
 			),
-			'showNavigation'    =>
+			'clickNotLightboxHint' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Click behavior hint',
+				'editorDescription'       => 'Opening and lightbox controls only apply when click opens the lightbox. For Direct link or External URL, set each photo’s link with Edit on that image.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorShowInLite'        => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'showNavigation'       =>
 			array(
 				'editorShowInLite' => true,
 				'type'             => 'boolean',
 				'default'          => true,
-				'editorLabel'      => 'Prev/next arrows',
+				'editorLabel'      => 'Prev and next arrows',
 			),
-			'openOn'            =>
+			'openOn'               =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
@@ -464,36 +532,48 @@ return array(
 					'mobile'  => 'Mobile only',
 				),
 			),
-			'doubleClick'       =>
+			'sectionClick'         =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Click',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'doubleClick'          =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
 				'description'      => 'On desktop, use a double-click to open the lightbox; on phones and tablets, use a double-tap. Helps prevent accidental opens.',
-				'editorLabel'      => 'Double-click / double-tap to open',
+				'editorLabel'      => 'Open on double-click or double-tap',
 			),
-			'loop'              =>
+			'loop'                 =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
-				'editorLabel'      => 'Loop slides',
+				'editorLabel'      => 'After the last image, go back to the first',
 			),
-			'showTitle'         =>
+			'showTitle'            =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
-				'editorLabel'      => 'Show title in lightbox',
+				'editorLabel'      => 'Show title',
 			),
-			'showCaption'       =>
+			'showCaption'          =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => true,
-				'editorLabel'      => 'Show caption in lightbox',
+				'editorLabel'      => 'Show caption',
 			),
-			'captionPosition'   =>
+			'captionPosition'      =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
@@ -505,7 +585,7 @@ return array(
 				),
 				'default'          => 'left',
 				'description'      => 'Applies when the lightbox shows the title, the caption, or both.',
-				'editorLabel'      => 'Title and caption position',
+				'editorLabel'      => 'Where title and caption sit',
 				'enumOptionLabels' =>
 				array(
 					'left'   => 'Left',
@@ -513,7 +593,7 @@ return array(
 					'center' => 'Center',
 				),
 			),
-			'keyboard'          =>
+			'keyboard'             =>
 			array(
 				'editorShowInLite'              => true,
 				'type'                          => 'boolean',
@@ -522,7 +602,7 @@ return array(
 				// Always on in Fancybox; kept in schema for BC / saved meta only.
 				'editorOmitFromSettingsSidebar' => true,
 			),
-			'wheel'             =>
+			'wheel'                =>
 			array(
 				'editorShowInLite'              => false,
 				'type'                          => 'boolean',
@@ -532,86 +612,151 @@ return array(
 				// Always on in Fancybox; kept in schema for BC / saved meta only.
 				'editorOmitFromSettingsSidebar' => true,
 			),
-			'toolbar'           =>
+			'sectionToolbar'       =>
 			array(
-				'editorShowInLite'         => false,
-				'type'                     => 'boolean',
-				'default'                  => true,
-				'editorLabel'              => 'Toolbar',
-				'editorDescription'        => 'Master toggle for the lightbox toolbar; open the panel to choose which buttons appear.',
-				'editorSidebarNestedPanel' =>
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Toolbar',
+				'editorControl'           =>
 				array(
-					'title'        => 'Toolbar options',
-					'groupedPaths' =>
-					array(
-						0 => 'lightbox.close',
-						1 => 'lightbox.thumbs',
-						2 => 'lightbox.download',
-						3 => 'lightbox.zoom',
-						4 => 'lightbox.share',
-						5 => 'lightbox.infobar',
-						6 => 'lightbox.enableFullscreen',
-						7 => 'lightbox.downloadAllButton',
-					),
+					'kind' => 'heading',
 				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
-			'close'             =>
+			'toolbar'              =>
+			array(
+				'editorShowInLite'  => false,
+				'type'              => 'boolean',
+				'default'           => true,
+				'editorLabel'       => 'Show toolbar',
+				'editorDescription' => 'When off, the lightbox hides the top bar and its buttons.',
+			),
+			'toolbarOffHint'       =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Toolbar off hint',
+				'editorDescription'       => 'Show toolbar is off, so these buttons do not appear in the lightbox.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorShowInLite'        => false,
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionButtons'       =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Buttons',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'close'                =>
 			array(
 				'editorShowInLite'        => false,
 				'type'                    => 'boolean',
 				'default'                 => true,
-				'editorLabel'             => 'Show close control',
+				'editorLabel'             => 'Show close button',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'lightbox.toolbar',
+					'eq'   => false,
+				),
 			),
-			'thumbs'            =>
+			'thumbs'               =>
 			array(
 				'editorShowInLite'        => false,
 				'type'                    => 'boolean',
 				'default'                 => false,
-				'editorLabel'             => 'Thumbnails toggle in toolbar',
+				'editorLabel'             => 'Thumbnails button',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'lightbox.toolbar',
+					'eq'   => false,
+				),
 			),
-			'download'          =>
+			'download'             =>
 			array(
 				'editorShowInLite'        => false,
 				'type'                    => 'boolean',
 				'default'                 => false,
-				'editorLabel'             => 'Single-image download',
+				'editorLabel'             => 'Download button',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'lightbox.toolbar',
+					'eq'   => false,
+				),
 			),
-			'zoom'              =>
+			'zoom'                 =>
 			array(
 				'editorShowInLite'        => false,
 				'type'                    => 'boolean',
 				'default'                 => false,
-				'editorLabel'             => 'Zoom button in toolbar',
+				'editorLabel'             => 'Zoom button',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'lightbox.toolbar',
+					'eq'   => false,
+				),
 			),
-			'share'             =>
+			'share'                =>
 			array(
 				'editorShowInLite'        => false,
 				'type'                    => 'boolean',
 				'default'                 => false,
-				'editorLabel'             => 'Share button in toolbar',
+				'editorLabel'             => 'Share button',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'lightbox.toolbar',
+					'eq'   => false,
+				),
 			),
-			'clickSlide'        =>
+			'clickSlide'           =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
 				'description'      => 'Closes the lightbox when clicking the image or the dark area around it. When off, clicking the image zooms instead.',
-				'editorLabel'      => 'Close when clicking the image',
+				'editorLabel'      => 'Close when the image is clicked',
 			),
-			'infobar'           =>
+			'infobar'              =>
 			array(
 				'editorShowInLite'        => false,
 				'type'                    => 'boolean',
 				'default'                 => true,
-				'editorLabel'             => 'Image counter (infobar)',
+				'editorLabel'             => 'Image counter',
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'lightbox.toolbar',
+					'eq'   => false,
+				),
+			),
+			'sectionMotion'        =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Motion',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
 				'editorSidebarNestedOnly' => true,
 			),
-			'animationEffect'   =>
+			'animationEffect'      =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
@@ -623,7 +768,7 @@ return array(
 					3 => 'zoom-in-out',
 				),
 				'default'          => 'false',
-				'editorLabel'      => 'Open and close animation',
+				'editorLabel'      => 'Open and close motion',
 				'enumOptionLabels' =>
 				array(
 					'false'       => 'None',
@@ -632,7 +777,19 @@ return array(
 					'zoom-in-out' => 'Zoom in and out',
 				),
 			),
-			'transitionEffect'  =>
+			'sectionDisplay'       =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Display',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'transitionEffect'     =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
@@ -644,7 +801,7 @@ return array(
 					3 => 'classic',
 				),
 				'default'          => 'fade',
-				'editorLabel'      => 'Transition effect',
+				'editorLabel'      => 'How one image becomes the next',
 				'enumOptionLabels' =>
 				array(
 					'fade'      => 'Fade',
@@ -652,8 +809,12 @@ return array(
 					'slide'     => 'Slide',
 					'classic'   => 'Classic',
 				),
+				'editorControl'    =>
+				array(
+					'kind' => 'segmentedEnum',
+				),
 			),
-			'showAll'           =>
+			'showAll'              =>
 			array(
 				'editorShowInLite'  => false,
 				'type'              => 'boolean',
@@ -661,28 +822,30 @@ return array(
 				'editorLabel'       => 'Show all images in lightbox',
 				'editorDescription' => 'Include every gallery image in the lightbox even when pagination limits the grid.',
 			),
-			'touch'             =>
+			'touch'                =>
 			array(
 				'type'                          => 'boolean',
 				'default'                       => true,
 				'description'                   => 'Swipe and pinch-zoom on the lightbox image (Fancybox Panzoom). Always enabled in v2; not exposed in the settings UI.',
 				'editorOmitFromSettingsSidebar' => true,
 			),
-			'showThumbnails'    =>
+			'showThumbnails'       =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
 				'description'      => 'Show the thumbnail strip when the lightbox opens (legacy key: thumbsAutoStart).',
-				'editorLabel'      => 'Open with thumbnail strip',
+				'editorLabel'      => 'Show thumbnail strip',
 			),
-			'backgroundColor'   =>
+			'backgroundColor'      =>
 			array(
-				'editorShowInLite' => false,
-				'type'             => 'string',
-				'default'          => 'rgba(30,30,30,.9)',
+				'editorShowInLite'  => false,
+				'type'              => 'string',
+				'default'           => 'rgba(30,30,30,.9)',
+				'editorLabel'       => 'Color behind the image',
+				'editorDescription' => 'Solid color behind the image in the lightbox. Use transparency to control how much of the page shows through.',
 			),
-			'thumbsPosition'    =>
+			'thumbsPosition'       =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
@@ -694,7 +857,7 @@ return array(
 				),
 				'default'          => 'bottom',
 				'description'      => 'Thumbnail strip position when thumbnails are visible.',
-				'editorLabel'      => 'Thumbnail strip position',
+				'editorLabel'      => 'Where thumbnails sit',
 				'enumOptionLabels' =>
 				array(
 					'left'   => 'Left',
@@ -702,92 +865,65 @@ return array(
 					'right'  => 'Right',
 				),
 			),
-			'downloadAllButton' =>
+			'downloadAllButton'    =>
 			array(
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-download',
 				'type'                           => 'boolean',
 				'default'                        => false,
-				'editorLabel'                    => 'Download all in lightbox',
+				'editorLabel'                    => 'Download all button',
 				'editorSidebarNestedOnly'        => true,
+				'editorDisabledWhen'             =>
+				array(
+					'path' => 'lightbox.toolbar',
+					'eq'   => false,
+				),
 			),
-			'enableFullscreen'  =>
+			'enableFullscreen'     =>
 			array(
 				'editorShowInLite'        => false,
 				'type'                    => 'boolean',
 				'default'                 => false,
 				'editorLabel'             => 'Fullscreen button',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'lightbox.toolbar',
+					'eq'   => false,
+				),
 			),
-			'openFullscreen'    =>
+			'openFullscreen'       =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
-				'editorLabel'      => 'Start lightbox in fullscreen',
+				'editorLabel'      => 'Start in fullscreen',
 			),
 		),
 		'captions'        =>
 		array(
-			'hideTitle'             =>
+			'sectionWhatShows'      =>
 			array(
-				'type'        => 'boolean',
-				'default'     => true,
-				'editorLabel' => 'Hide image title',
-			),
-			'titleColor'            =>
-			array(
-				'type'    => 'string',
-				'default' => '#ffffff',
-			),
-			'titleFontSize'         =>
-			array(
-				'type'        => 'integer',
-				'minimum'     => 8,
-				'maximum'     => 72,
-				'default'     => 16,
-				'editorLabel' => 'Font size (px)',
-			),
-			'mobileTitleFontSize'   =>
-			array(
-				'type'        => 'integer',
-				'minimum'     => 8,
-				'maximum'     => 48,
-				'default'     => 12,
-				'editorLabel' => 'Title size (mobile)',
-			),
-			'hideDescription'       =>
-			array(
-				'type'        => 'boolean',
-				'default'     => false,
-				'editorLabel' => 'Hide image caption',
-			),
-			'captionColor'          =>
-			array(
-				'type'    => 'string',
-				'default' => '#ffffff',
-			),
-			'captionFontSize'       =>
-			array(
-				'type'        => 'integer',
-				'minimum'     => 8,
-				'maximum'     => 72,
-				'default'     => 14,
-				'editorLabel' => 'Font size (px)',
-			),
-			'mobileCaptionFontSize' =>
-			array(
-				'type'        => 'integer',
-				'minimum'     => 8,
-				'maximum'     => 48,
-				'default'     => 10,
-				'editorLabel' => 'Caption size (mobile)',
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'What shows',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 			'hideGalleryTitle'      =>
 			array(
-				'type'        => 'boolean',
-				'default'     => true,
-				'editorLabel' => 'Hide gallery title',
+				'type'          => 'boolean',
+				'default'       => true,
+				'editorLabel'   => 'Show gallery title',
+				'editorControl' =>
+				array(
+					'kind'          => 'toggle',
+					'invertBoolean' => true,
+				),
 			),
 			'galleryTitleType'      =>
 			array(
@@ -803,7 +939,7 @@ return array(
 					6 => 'h6',
 				),
 				'default'          => 'p',
-				'editorLabel'      => 'Gallery title markup',
+				'editorLabel'      => 'Gallery title tag',
 				'enumOptionLabels' =>
 				array(
 					'p'  => 'Paragraph',
@@ -815,68 +951,63 @@ return array(
 					'h6' => 'Heading 6',
 				),
 			),
-			'titleFontWeight'       =>
+			'hideTitle'             =>
 			array(
-				'type'             => 'string',
-				'enum'             =>
+				'type'          => 'boolean',
+				'default'       => true,
+				'editorLabel'   => 'Show image title',
+				'editorControl' =>
 				array(
-					0 => 'default',
-					1 => '300',
-					2 => '400',
-					3 => '700',
-				),
-				'default'          => 'default',
-				'editorLabel'      => 'Font weight',
-				'enumOptionLabels' =>
-				array(
-					'default' => 'Default',
-					300       => 'Light (300)',
-					400       => 'Regular (400)',
-					700       => 'Bold (700)',
+					'kind'          => 'toggle',
+					'invertBoolean' => true,
 				),
 			),
-			'captionFontWeight'     =>
+			'hideDescription'       =>
 			array(
-				'type'             => 'string',
-				'enum'             =>
+				'type'          => 'boolean',
+				'default'       => false,
+				'editorLabel'   => 'Show image caption',
+				'editorControl' =>
 				array(
-					0 => 'normal',
-					1 => '300',
-					2 => '400',
-					3 => '700',
+					'kind'          => 'toggle',
+					'invertBoolean' => true,
 				),
-				'default'          => 'normal',
-				'editorLabel'      => 'Font weight',
-				'enumOptionLabels' =>
+			),
+			'sectionPlacement'      =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Placement',
+				'editorControl'           =>
 				array(
-					'normal' => 'Default',
-					300      => 'Light (300)',
-					400      => 'Regular (400)',
-					700      => 'Bold (700)',
+					'kind' => 'heading',
 				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 			'contentPlacement'      =>
 			array(
-				'type'             => 'string',
-				'enum'             =>
+				'type'              => 'string',
+				'enum'              =>
 				array(
 					0 => 'inside-image',
 					1 => 'below-image',
 				),
-				'default'          => 'inside-image',
-				'editorLabel'      => 'Content position',
-				'enumOptionLabels' =>
+				'default'           => 'inside-image',
+				'editorLabel'       => 'Where it sits',
+				'editorDescription' => 'Inside the image, the caption sits on top of the photo. Below, it sits under it.',
+				'enumOptionLabels'  =>
 				array(
-					'inside-image' => 'Inside image',
-					'below-image'  => 'Below image',
+					'inside-image' => 'On the image',
+					'below-image'  => 'Under the image',
 				),
-				'editorControl'    =>
+				'editorControl'     =>
 				array(
 					'kind'               => 'segmentedEnum',
 					'optionDescriptions' =>
 					array(
-						'inside-image' => 'Titles and captions are rendered inside the image and can be controlled by the Hover Effect Builder.',
-						'below-image'  => 'Titles and captions are rendered below each image and are not controlled by the Hover Effect Builder.',
+						'inside-image' => 'Inside the image, the caption sits on top of the photo.',
+						'below-image'  => 'Below, it sits under the photo.',
 					),
 				),
 			),
@@ -884,15 +1015,22 @@ return array(
 			array(
 				'type'        => 'boolean',
 				'default'     => true,
-				'editorLabel' => 'Popover captions on small tiles',
+				'editorLabel' => 'Bubble on small images',
 			),
 			'compactCaptionMinSize' =>
 			array(
-				'type'        => 'integer',
-				'minimum'     => 80,
-				'maximum'     => 480,
-				'default'     => 240,
-				'editorLabel' => 'Popover below tile size (px)',
+				'type'          => 'integer',
+				'minimum'       => 80,
+				'maximum'       => 480,
+				'default'       => 240,
+				'editorLabel'   => 'Use bubble when smaller than',
+				'editorControl' =>
+				array(
+					'kind' => 'range',
+					'min'  => 80,
+					'max'  => 480,
+					'step' => 1,
+				),
 			),
 			'belowImageAlignment'   =>
 			array(
@@ -918,7 +1056,7 @@ return array(
 				'minimum'     => 0,
 				'maximum'     => 48,
 				'default'     => 8,
-				'editorLabel' => 'Spacing below image (px)',
+				'editorLabel' => 'Space under the image',
 			),
 			'belowImagePadding'     =>
 			array(
@@ -926,106 +1064,281 @@ return array(
 				'minimum'     => 0,
 				'maximum'     => 48,
 				'default'     => 0,
-				'editorLabel' => 'Text block padding (px)',
+				'editorLabel' => 'Padding around text',
+			),
+			'sectionTitleStyle'     =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Title style',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'titleColor'            =>
+			array(
+				'type'        => 'string',
+				'default'     => '#ffffff',
+				'editorLabel' => 'Color',
+			),
+			'titleFontSize'         =>
+			array(
+				'type'        => 'integer',
+				'minimum'     => 8,
+				'maximum'     => 72,
+				'default'     => 16,
+				'editorLabel' => 'Desktop',
+			),
+			'mobileTitleFontSize'   =>
+			array(
+				'type'        => 'integer',
+				'minimum'     => 8,
+				'maximum'     => 48,
+				'default'     => 12,
+				'editorLabel' => 'Mobile',
+			),
+			'titleFontWeight'       =>
+			array(
+				'type'             => 'string',
+				'enum'             =>
+				array(
+					0 => 'default',
+					1 => '300',
+					2 => '400',
+					3 => '700',
+				),
+				'default'          => 'default',
+				'editorLabel'      => 'Boldness',
+				'enumOptionLabels' =>
+				array(
+					'default' => 'Inherit from theme',
+					300       => 'Light (300)',
+					400       => 'Regular (400)',
+					700       => 'Bold (700)',
+				),
+			),
+			'sectionCaptionStyle'   =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Caption style',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'captionColor'          =>
+			array(
+				'type'        => 'string',
+				'default'     => '#ffffff',
+				'editorLabel' => 'Color',
+			),
+			'captionFontSize'       =>
+			array(
+				'type'        => 'integer',
+				'minimum'     => 8,
+				'maximum'     => 72,
+				'default'     => 14,
+				'editorLabel' => 'Desktop',
+			),
+			'mobileCaptionFontSize' =>
+			array(
+				'type'        => 'integer',
+				'minimum'     => 8,
+				'maximum'     => 48,
+				'default'     => 10,
+				'editorLabel' => 'Mobile',
+			),
+			'captionFontWeight'     =>
+			array(
+				'type'             => 'string',
+				'enum'             =>
+				array(
+					0 => 'normal',
+					1 => '300',
+					2 => '400',
+					3 => '700',
+				),
+				'default'          => 'normal',
+				'editorLabel'      => 'Boldness',
+				'enumOptionLabels' =>
+				array(
+					'normal' => 'Inherit from theme',
+					300      => 'Light (300)',
+					400      => 'Regular (400)',
+					700      => 'Bold (700)',
+				),
+			),
+			'sectionOnMobile'       =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'On mobile',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 			'mobileCaptionCopy'     =>
 			array(
 				'type'        => 'boolean',
 				'default'     => true,
-				'editorLabel' => 'Copy caption on double-tap (mobile)',
+				'editorLabel' => 'Copy caption on double-tap',
 				'description' => 'When the lightbox shows the image caption, visitors on phones and tablets can copy it with a double-tap.',
 			),
 		),
 		'social'          =>
 		array(
-			'enableSocial'           =>
+			'enableSocial'             =>
 			array(
-				'type'                     => 'boolean',
-				'default'                  => false,
-				'editorLabel'              => 'Social',
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Social',
-					'groupedPaths' =>
-					array(
-						0  => 'social.enableTwitter',
-						1  => 'social.enableFacebook',
-						2  => 'social.enableWhatsapp',
-						3  => 'social.enableLinkedin',
-						4  => 'social.enablePinterest',
-						5  => 'social.enableEmail',
-						6  => 'social.emailSubject',
-						7  => 'social.emailMessage',
-						8  => 'social.socialIconColor',
-						9  => 'social.socialIconSize',
-						10 => 'social.socialIconPadding',
-						11 => 'social.socialDesktopCollapsed',
-					),
-				),
+				'type'        => 'boolean',
+				'default'     => false,
+				'editorLabel' => 'Enable sharing',
 			),
-			'enableTwitter'          =>
+			'sectionWhereTheyCanShare' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Where they can share',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'enableTwitter'            =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
 				'editorLabel'             => 'X',
 				'editorSidebarNestedOnly' => true,
 			),
-			'enableFacebook'         =>
+			'enableFacebook'           =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
 				'editorLabel'             => 'Facebook',
 				'editorSidebarNestedOnly' => true,
 			),
-			'enableWhatsapp'         =>
+			'enableWhatsapp'           =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
 				'editorLabel'             => 'WhatsApp',
+				'editorDescription'       => 'The one people actually use on a phone.',
 				'editorSidebarNestedOnly' => true,
 			),
-			'enableLinkedin'         =>
+			'enableLinkedin'           =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
 				'editorLabel'             => 'LinkedIn',
 				'editorSidebarNestedOnly' => true,
 			),
-			'enablePinterest'        =>
+			'enablePinterest'          =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
 				'editorLabel'             => 'Pinterest',
 				'editorSidebarNestedOnly' => true,
 			),
-			'enableEmail'            =>
+			'enableEmail'              =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
 				'editorLabel'             => 'Email',
 				'editorSidebarNestedOnly' => true,
 			),
-			'emailSubject'           =>
+			'emailSubject'             =>
 			array(
 				'type'                    => 'string',
 				'default'                 => 'Check out this awesome image !!',
 				'editorLabel'             => 'Email subject',
 				'editorSidebarNestedOnly' => true,
 			),
-			'emailMessage'           =>
+			'emailMessage'             =>
 			array(
 				'type'                    => 'string',
 				'editorLabel'             => 'Email message',
 				'editorSidebarNestedOnly' => true,
 			),
-			'socialIconColor'        =>
+			'sectionHowButtonsLook'    =>
 			array(
 				'type'                    => 'string',
-				'default'                 => '#ffffff',
-				'editorLabel'             => 'Icon color',
+				'default'                 => '',
+				'editorLabel'             => 'How the buttons look',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
 				'editorSidebarNestedOnly' => true,
 			),
-			'socialIconSize'         =>
+			'noNetworkStyleHint'       =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Sharing style',
+				'editorDescription'       => 'No network is on, so there is no bar to style.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'socialIconColor'          =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Color',
+				'editorSidebarNestedOnly' => true,
+				'editorControl'           =>
+				array(
+					'kind'        => 'color',
+					'acceptAlpha' => true,
+					'clearable'   => true,
+				),
+				'editorDisabledWhen'      =>
+				array(
+					'all' =>
+					array(
+						array(
+							'path' => 'social.enableTwitter',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableFacebook',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableWhatsapp',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableLinkedin',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enablePinterest',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableEmail',
+							'eq'   => false,
+						),
+					),
+				),
+			),
+			'socialIconSize'           =>
 			array(
 				'type'                    => 'integer',
 				'minimum'                 => 8,
@@ -1033,40 +1346,230 @@ return array(
 				'default'                 => 16,
 				'editorLabel'             => 'Icon size',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'all' =>
+					array(
+						array(
+							'path' => 'social.enableTwitter',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableFacebook',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableWhatsapp',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableLinkedin',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enablePinterest',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableEmail',
+							'eq'   => false,
+						),
+					),
+				),
 			),
-			'socialIconPadding'      =>
+			'socialIconPadding'        =>
 			array(
 				'type'                    => 'integer',
 				'minimum'                 => 0,
 				'maximum'                 => 40,
 				'default'                 => 10,
-				'editorLabel'             => 'Icon padding',
+				'editorLabel'             => 'Space around each icon',
+				'editorDescription'       => 'Adds to the tappable area. Below 8px the buttons get hard to hit on a phone.',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'all' =>
+					array(
+						array(
+							'path' => 'social.enableTwitter',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableFacebook',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableWhatsapp',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableLinkedin',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enablePinterest',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableEmail',
+							'eq'   => false,
+						),
+					),
+				),
 			),
-			'socialDesktopCollapsed' =>
+			'socialDesktopCollapsed'   =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
-				'editorLabel'             => 'Collapse social bar on desktop',
+				'editorLabel'             => 'Keep the bar folded until hover',
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'all' =>
+					array(
+						array(
+							'path' => 'social.enableTwitter',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableFacebook',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableWhatsapp',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableLinkedin',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enablePinterest',
+							'eq'   => false,
+						),
+						array(
+							'path' => 'social.enableEmail',
+							'eq'   => false,
+						),
+					),
+				),
 			),
 		),
 		'loadingEffects'  =>
 		array(
-			'loadedScale'  =>
+			'sectionMotion' =>
 			array(
-				'type'             => 'integer',
-				'minimum'          => 0,
-				'maximum'          => 200,
-				'default'          => 100,
-				'editorLabel'      => 'Scale after load (%)',
-				'editorShowInLite' => true,
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Motion',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
-			'inView'       =>
+			'enableScale'   =>
+			array(
+				'type'                    => 'boolean',
+				'default'                 => false,
+				'editorLabel'             => 'Scale',
+				'editorShowInLite'        => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'loadedScale'   =>
+			array(
+				'type'                    => 'integer',
+				'minimum'                 => 0,
+				'maximum'                 => 200,
+				'default'                 => 100,
+				'editorLabel'             => 'Amount',
+				'editorDescription'       => 'How large the tile starts before settling to full size. 100% is no scale.',
+				'editorShowInLite'        => true,
+				'editorSidebarNestedOnly' => true,
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => 0,
+					'max'  => 200,
+					'step' => 1,
+				),
+			),
+			'enableRotate'  =>
+			array(
+				'type'                    => 'boolean',
+				'default'                 => false,
+				'editorLabel'             => 'Rotate',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'loadedRotate'  =>
+			array(
+				'type'                    => 'integer',
+				'minimum'                 => -100,
+				'maximum'                 => 100,
+				'default'                 => 0,
+				'editorLabel'             => 'Degrees',
+				'editorDescription'       => 'How far the tile twists before settling. 0 is no rotation.',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => -100,
+					'max'  => 100,
+					'step' => 1,
+				),
+			),
+			'enableSlide'   =>
+			array(
+				'type'                    => 'boolean',
+				'default'                 => false,
+				'editorLabel'             => 'Slide',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'loadedHSlide'  =>
+			array(
+				'type'                    => 'integer',
+				'minimum'                 => -100,
+				'maximum'                 => 100,
+				'default'                 => 0,
+				'editorLabel'             => 'Horizontal',
+				'editorDescription'       => 'Offset in pixels before the tile settles.',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => -100,
+					'max'  => 100,
+					'step' => 1,
+				),
+			),
+			'loadedVSlide'  =>
+			array(
+				'type'                    => 'integer',
+				'minimum'                 => -100,
+				'maximum'                 => 100,
+				'default'                 => 0,
+				'editorLabel'             => 'Vertical',
+				'editorDescription'       => 'Offset in pixels before the tile settles.',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => -100,
+					'max'  => 100,
+					'step' => 1,
+				),
+			),
+			'inView'        =>
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Animate when in view',
+				'editorLabel'              => 'Reveal tiles as they scroll in',
 				'editorShowInLite'         => true,
 				'editorLightboxLiteUpsell' =>
 				array(
@@ -1078,37 +1581,58 @@ return array(
 					'getPremiumLabel'    => 'Get Premium!',
 				),
 			),
-			'loadedRotate' =>
-			array(
-				'type'             => 'integer',
-				'minimum'          => -100,
-				'maximum'          => 100,
-				'default'          => 0,
-				'editorLabel'      => 'Rotate (degrees)',
-				'editorShowInLite' => false,
-			),
-			'loadedHSlide' =>
-			array(
-				'type'             => 'integer',
-				'minimum'          => -100,
-				'maximum'          => 100,
-				'default'          => 0,
-				'editorLabel'      => 'Horizontal slide (px)',
-				'editorShowInLite' => false,
-			),
-			'loadedVSlide' =>
-			array(
-				'type'             => 'integer',
-				'minimum'          => -100,
-				'maximum'          => 100,
-				'default'          => 0,
-				'editorLabel'      => 'Vertical slide (px)',
-				'editorShowInLite' => false,
-			),
 		),
 		'hover'           =>
 		array(
-			'builder'      =>
+			'effectBuilder'  =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Hover effect',
+				'editorControl'           =>
+				array(
+					'kind' => 'hoverEffectBuilder',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionPresets' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Presets',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionCursor'  =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Cursor',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionOverlay' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Overlay',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'builder'        =>
 			array(
 				'type'                          => 'object',
 				'editorLabel'                   => 'Hover layout and motion',
@@ -1321,6 +1845,12 @@ return array(
 						'default'     => 45,
 						'editorLabel' => 'Social entrance stagger (ms)',
 					),
+					'sourcePresetId'         =>
+					array(
+						'type'        => 'string',
+						'default'     => '',
+						'description' => 'Last applied hover preset id (for “— customized” labels when builder no longer matches exactly).',
+					),
 					'slotPositions'          =>
 					array(
 						'type'        => 'object',
@@ -1448,7 +1978,7 @@ return array(
 					),
 				),
 			),
-			'cursor'       =>
+			'cursor'         =>
 			array(
 				'type'             => 'string',
 				'enum'             =>
@@ -1476,7 +2006,13 @@ return array(
 					'custom'      => 'Custom',
 				),
 			),
-			'uploadCursor' =>
+			'changeCursor'   =>
+			array(
+				'type'        => 'boolean',
+				'default'     => true,
+				'editorLabel' => 'Change the cursor',
+			),
+			'uploadCursor'   =>
 			array(
 				'type'          => 'integer',
 				'default'       => 0,
@@ -1491,73 +2027,124 @@ return array(
 					'removeButtonLabel'  => 'Remove',
 				),
 			),
-			'dimOverlay'   =>
+			'dimOverlay'     =>
 			array(
 				'type'              => 'boolean',
 				'default'           => false,
 				'editorLabel'       => 'Apply overlay',
-				'editorDescription' => 'When enabled, darkens the image on hover using the overlay color and opacity below. Stacks with Zoom, Grayscale, or Lift.',
+				'editorDescription' => 'When enabled, darkens the image on hover using the dim color below.',
 			),
-			'hoverColor'   =>
+			'hoverColor'     =>
 			array(
 				'type'              => 'string',
-				'default'           => '#000000',
-				'editorLabel'       => 'Overlay color',
-				'editorDescription' => 'Tint or overlay color used when Apply overlay is enabled.',
+				'default'           => 'rgba(0,0,0,.5)',
+				'editorLabel'       => 'Dim color',
+				'editorDescription' => 'Tint and strength (alpha) used when Apply overlay is on.',
+				'editorControl'     =>
+				array(
+					'kind'        => 'color',
+					'acceptAlpha' => true,
+				),
 			),
-			'hoverOpacity' =>
+			'hoverOpacity'   =>
 			array(
-				'type'        => 'integer',
-				'minimum'     => 0,
-				'maximum'     => 100,
-				'default'     => 50,
-				'editorLabel' => 'Overlay opacity',
+				'type'                          => 'integer',
+				'minimum'                       => 0,
+				'maximum'                       => 100,
+				'default'                       => 50,
+				'editorLabel'                   => 'How strong the dim is',
+				'editorOmitFromSettingsSidebar' => true,
+			),
+		),
+		'interaction'     =>
+		array(
+			'respectReducedMotion' =>
+			array(
+				'type'              => 'boolean',
+				'default'           => true,
+				'editorLabel'       => 'No animation for people who ask for less',
+				'editorDescription' => 'Visitors who ask their system for less motion get no effects.',
 			),
 		),
 		'style'           =>
 		array(
-			'borderSize'   =>
+			'sectionFrame'     =>
 			array(
-				'type'        => 'integer',
-				'minimum'     => 0,
-				'maximum'     => 10,
-				'default'     => 0,
-				'editorLabel' => 'Border width',
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Frame',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
-			'borderRadius' =>
+			'borderRadius'     =>
 			array(
-				'type'        => 'integer',
-				'minimum'     => 0,
-				'maximum'     => 100,
-				'default'     => 0,
-				'editorLabel' => 'Corner radius',
+				'type'              => 'integer',
+				'minimum'           => 0,
+				'maximum'           => 100,
+				'default'           => 0,
+				'editorLabel'       => 'Rounded corners',
+				'editorDescription' => 'Applies evenly to all four corners of each tile.',
 			),
-			'borderColor'  =>
+			'borderSize'       =>
 			array(
-				'type'        => 'string',
-				'default'     => '#ffffff',
-				'editorLabel' => 'Border color',
+				'type'              => 'integer',
+				'minimum'           => 0,
+				'maximum'           => 10,
+				'default'           => 0,
+				'editorLabel'       => 'Border thickness',
+				'editorDescription' => 'Width of the frame around each tile.',
 			),
-			'shadowSize'   =>
+			'borderColor'      =>
 			array(
-				'type'        => 'integer',
-				'minimum'     => 0,
-				'maximum'     => 20,
-				'default'     => 0,
-				'editorLabel' => 'Shadow size',
+				'type'          => 'string',
+				'default'       => '#ffffff',
+				'editorLabel'   => 'Border color',
+				'editorControl' =>
+				array(
+					'kind' => 'color',
+				),
 			),
-			'shadowColor'  =>
+			'shadowSize'       =>
 			array(
-				'type'        => 'string',
-				'default'     => '#ffffff',
-				'editorLabel' => 'Shadow color',
+				'type'              => 'integer',
+				'minimum'           => 0,
+				'maximum'           => 20,
+				'default'           => 0,
+				'editorLabel'       => 'Shadow size',
+				'editorDescription' => 'How far the shadow spreads under each tile.',
 			),
-			'customCss'    =>
+			'shadowColor'      =>
+			array(
+				'type'          => 'string',
+				'default'       => '#ffffff',
+				'editorLabel'   => 'Shadow color',
+				'editorControl' =>
+				array(
+					'kind' => 'color',
+				),
+			),
+			'sectionCustomCss' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Custom CSS',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'customCss'        =>
 			array(
 				'type'              => 'string',
 				'default'           => '',
 				'editorLabel'       => 'Custom CSS',
-				'editorDescription' => 'Optional CSS scoped to this gallery wrapper (advanced).',
+				'editorDescription' => 'Only for people who write CSS. Everything here affects this gallery alone.',
 				'editorControl'     =>
 				array(
 					'kind' => 'customCssTextarea',
@@ -1566,12 +2153,23 @@ return array(
 		),
 		'performance'     =>
 		array(
+			'sectionLoading'        =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Loading',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 			'lazyLoad'              =>
 			array(
 				'type'                     => 'boolean',
 				'default'                  => true,
-				'editorLabel'              => 'Lazy load images',
-				'editorDescription'        => 'Load thumbnails as they enter the viewport.',
+				'editorLabel'              => 'Load images as people scroll',
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Looking to make your gallery load faster?',
@@ -1582,6 +2180,20 @@ return array(
 					'getPremiumLabel'    => 'Get Premium!',
 					'extensionSlug'      => 'modula-speedup',
 				),
+			),
+			'sectionFiles'          =>
+			array(
+				'type'                           => 'string',
+				'default'                        => '',
+				'editorLabel'                    => 'Files',
+				'editorControl'                  =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'         => true,
+				'editorSidebarNestedOnly'        => true,
+				'editorShowInLite'               => false,
+				'editorRequiresExtensionEnabled' => 'modula-speedup',
 			),
 			'enableOptimization'    =>
 			array(
@@ -1595,10 +2207,11 @@ return array(
 				'default'                        => 'default',
 				'enumOptionLabels'               =>
 				array(
-					'default'  => 'Default',
-					'enabled'  => 'Enabled',
-					'disabled' => 'Disabled',
+					'default'  => 'Site default',
+					'enabled'  => 'On',
+					'disabled' => 'Off',
 				),
+				'editorLabel'                    => 'Use smaller modern image files',
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-speedup',
 			),
@@ -1616,12 +2229,13 @@ return array(
 				'default'                        => 'default',
 				'enumOptionLabels'               =>
 				array(
-					'default'  => 'Default',
+					'default'  => 'Site default',
 					'lossless' => 'Lossless',
 					'lossy'    => 'Lossy',
 					'glossy'   => 'Glossy',
 					'disabled' => 'Off',
 				),
+				'editorLabel'                    => 'Thumbnail compression',
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-speedup',
 			),
@@ -1639,12 +2253,13 @@ return array(
 				'default'                        => 'default',
 				'enumOptionLabels'               =>
 				array(
-					'default'  => 'Default',
+					'default'  => 'Site default',
 					'lossless' => 'Lossless',
 					'lossy'    => 'Lossy',
 					'glossy'   => 'Glossy',
 					'disabled' => 'Off',
 				),
+				'editorLabel'                    => 'Lightbox compression',
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-speedup',
 			),
@@ -1660,45 +2275,94 @@ return array(
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-speedup',
 			),
+			'speedupGlobalNote'     =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Speedup global note',
+				'editorDescription'       => 'Site-wide Speedup options live under Modula → Settings. There is no per-gallery cache rebuild here.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 		),
 		'responsive'      =>
 		array(
-			'enableResponsive' =>
+			'enableResponsive'   =>
 			array(
 				'type'                     => 'boolean',
 				'default'                  => true,
-				'editorLabel'              => 'Responsive',
+				'editorLabel'              => 'Adapt to screen size',
 				'description'              => 'Different column counts on smaller screens for grids, or slide counts for sliders.',
 				'editorSidebarNestedPanel' =>
 				array(
-					'title'        => 'Responsive',
+					'title'        => 'On phones and tablets',
 					'groupedPaths' =>
 					array(
-						0 => 'responsive.mobileColumns',
-						1 => 'responsive.tabletColumns',
-						2 => 'slider.tabletSlides',
-						3 => 'slider.tabletScrolls',
-						4 => 'slider.mobileSlides',
-						5 => 'slider.mobileScrolls',
+						0 => 'responsive.tabletColumns',
+						1 => 'responsive.mobileColumns',
+						2 => 'responsive.treatAsTabletUnder',
+						3 => 'responsive.treatAsPhoneUnder',
+						4 => 'slider.tabletSlides',
+						5 => 'slider.tabletScrolls',
+						6 => 'slider.mobileSlides',
+						7 => 'slider.mobileScrolls',
 					),
 				),
 			),
-			'tabletColumns'    =>
+			'tabletColumns'      =>
 			array(
 				'type'                    => 'integer',
 				'minimum'                 => 1,
 				'maximum'                 => 6,
 				'default'                 => 2,
-				'editorLabel'             => 'Columns (tablet)',
+				'editorLabel'             => 'Tablet',
 				'editorSidebarNestedOnly' => true,
 			),
-			'mobileColumns'    =>
+			'mobileColumns'      =>
 			array(
 				'type'                    => 'integer',
 				'minimum'                 => 1,
 				'maximum'                 => 6,
 				'default'                 => 1,
-				'editorLabel'             => 'Columns (mobile)',
+				'editorLabel'             => 'Mobile',
+				'editorSidebarNestedOnly' => true,
+			),
+			'treatAsTabletUnder' =>
+			array(
+				'type'                    => 'integer',
+				'minimum'                 => 768,
+				'maximum'                 => 1400,
+				'default'                 => 1024,
+				'editorLabel'             => 'Treat as a tablet under',
+				'editorDescription'       => 'Screens narrower than this width (in pixels) use tablet layout. A typical tablet breakpoint is about 1024.',
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => 768,
+					'max'  => 1400,
+					'step' => 1,
+				),
+				'editorSidebarNestedOnly' => true,
+			),
+			'treatAsPhoneUnder'  =>
+			array(
+				'type'                    => 'integer',
+				'minimum'                 => 320,
+				'maximum'                 => 900,
+				'default'                 => 600,
+				'editorLabel'             => 'Treat as a phone under',
+				'editorDescription'       => 'Screens narrower than this width (in pixels) use phone layout. A typical phone breakpoint is about 600.',
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => 320,
+					'max'  => 900,
+					'step' => 1,
+				),
 				'editorSidebarNestedOnly' => true,
 			),
 		),
@@ -1706,12 +2370,11 @@ return array(
 		array(
 			'randomFactor'   =>
 			array(
-				'type'              => 'integer',
-				'minimum'           => 0,
-				'maximum'           => 100,
-				'default'           => 50,
-				'editorLabel'       => 'Organic variation',
-				'editorDescription' => 'Controls polaroid packery tile splits and how strongly prints tilt and scatter (0 = aligned, no tilt).',
+				'type'        => 'integer',
+				'minimum'     => 0,
+				'maximum'     => 100,
+				'default'     => 50,
+				'editorLabel' => 'How messy it looks',
 			),
 			'rotationMax'    =>
 			array(
@@ -1719,7 +2382,7 @@ return array(
 				'minimum'           => 0,
 				'maximum'           => 14,
 				'default'           => 7,
-				'editorLabel'       => 'Max tilt (degrees)',
+				'editorLabel'       => 'How much prints can tilt',
 				'editorDescription' => 'Each print tilts left or right up to this amount (stable per image, not random on every refresh).',
 			),
 			'scatterMax'     =>
@@ -1728,14 +2391,14 @@ return array(
 				'minimum'           => 0,
 				'maximum'           => 28,
 				'default'           => 12,
-				'editorLabel'       => 'Scatter (pixels)',
+				'editorLabel'       => 'How far prints shift',
 				'editorDescription' => 'Small horizontal and vertical nudge so tiles feel less grid-like.',
 			),
 			'showPin'        =>
 			array(
 				'type'              => 'boolean',
 				'default'           => true,
-				'editorLabel'       => 'Show pushpin',
+				'editorLabel'       => 'Show pin',
 				'editorDescription' => 'Decorative pin at the top of each print.',
 			),
 			'framePadding'   =>
@@ -1744,7 +2407,7 @@ return array(
 				'minimum'           => 4,
 				'maximum'           => 28,
 				'default'           => 12,
-				'editorLabel'       => 'Border (px)',
+				'editorLabel'       => 'White frame around the photo',
 				'editorDescription' => 'White margin around the photo (sides and top).',
 			),
 			'chinHeight'     =>
@@ -1753,14 +2416,14 @@ return array(
 				'minimum'           => 12,
 				'maximum'           => 80,
 				'default'           => 36,
-				'editorLabel'       => 'Bottom strip (px)',
+				'editorLabel'       => 'Space under the photo',
 				'editorDescription' => 'Extra white area under the image (classic Polaroid “chin”).',
 			),
 			'uniformSize'    =>
 			array(
 				'type'              => 'boolean',
 				'default'           => true,
-				'editorLabel'       => 'Uniform size',
+				'editorLabel'       => 'Same size for every print',
 				'editorDescription' => 'Use equal portrait slots in a simple grid instead of variable packery tiles (same print size for every image).',
 			),
 			'uniformColumns' =>
@@ -1769,17 +2432,41 @@ return array(
 				'minimum'           => 0,
 				'maximum'           => 12,
 				'default'           => 3,
-				'editorLabel'       => 'Uniform columns',
+				'editorLabel'       => 'Prints per row',
 				'editorDescription' => 'Prints per row when Uniform size is on. Use 0 for Auto (fits by container width).',
 			),
 		),
 		'slider'          =>
 		array(
+			'sectionSize'                     =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Size',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionImage'                    =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Image',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 			'lightbox'                        =>
 			array(
 				'type'                          => 'string',
 				'default'                       => 'no-link',
-				'editorLabel'                   => 'Slide click behavior',
+				'editorLabel'                   => 'What happens when a slide is clicked',
 				'editorOmitFromSettingsSidebar' => true,
 			),
 			'imageSize'                       =>
@@ -1787,7 +2474,7 @@ return array(
 				'type'          => 'string',
 				'default'       => 'large',
 				'description'   => 'WordPress size used for the slide image file (quality). The slider still spans the gallery width — pick Large or Full for full-width carousels. Thumbnail is only suitable for small previews; Custom sets a display box below.',
-				'editorLabel'   => 'Slider image size',
+				'editorLabel'   => 'Image file size',
 				'editorControl' =>
 				array(
 					'allowsCustomImageSize' => true,
@@ -1815,20 +2502,68 @@ return array(
 				'type'        => 'boolean',
 				'default'     => false,
 				'description' => 'When on, images are cropped to the exact width and height. When off, proportions are preserved within that box.',
-				'editorLabel' => 'Crop to dimensions',
+				'editorLabel' => 'Crop images to fit',
 			),
 			'adaptiveHeight'                  =>
 			array(
 				'type'              => 'boolean',
 				'default'           => true,
-				'editorLabel'       => 'Adaptive height',
+				'editorLabel'       => 'Height follows slide',
 				'editorDescription' => 'Slider height grows or shrinks with the current slide.',
+			),
+			'sectionSlides'                   =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Slides',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionNavigation'               =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Navigation',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionAutoplay'                 =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Autoplay',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionThumbnails'               =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Thumbnails',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 			'syncing'                         =>
 			array(
 				'type'              => 'boolean',
 				'default'           => true,
-				'editorLabel'       => 'Thumbnail strip',
+				'editorLabel'       => 'Show thumbnails',
 				'editorDescription' => 'Show a synced strip of thumbnails with the main slider.',
 			),
 			'syncingNavSize'                  =>
@@ -1836,7 +2571,7 @@ return array(
 				'type'        => 'string',
 				'default'     => 'auto',
 				'description' => 'Size of thumbnails in the strip. Choose Custom to set width and height below.',
-				'editorLabel' => 'Thumbnail image size',
+				'editorLabel' => 'Thumbnail file size',
 			),
 			'syncingNavImageDimensions'       =>
 			array(
@@ -1860,7 +2595,7 @@ return array(
 				'type'        => 'boolean',
 				'default'     => false,
 				'description' => 'When on, thumbnails are cropped to the exact width and height above.',
-				'editorLabel' => 'Crop thumbnails to dimensions',
+				'editorLabel' => 'Crop thumbnails to fit',
 			),
 			'syncingNavThumbnailsNumber'      =>
 			array(
@@ -1877,13 +2612,13 @@ return array(
 				'minimum'     => 0,
 				'maximum'     => 50,
 				'default'     => 10,
-				'editorLabel' => 'Thumbnail gutter',
+				'editorLabel' => 'Space between thumbnails',
 			),
 			'syncingNavThumbnailsBorderColor' =>
 			array(
 				'type'        => 'string',
 				'default'     => '#000000',
-				'editorLabel' => 'Thumbnail border color',
+				'editorLabel' => 'Border color',
 			),
 			'autoplay'                        =>
 			array(
@@ -1895,61 +2630,78 @@ return array(
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
-				'editorLabel' => 'Pause on hover',
+				'editorLabel' => 'Pause when hovering',
 			),
 			'autoplaySpeed'                   =>
 			array(
-				'type'        => 'integer',
-				'default'     => 3000,
-				'editorLabel' => 'Autoplay interval (ms)',
+				'type'          => 'integer',
+				'minimum'       => 1000,
+				'maximum'       => 15000,
+				'default'       => 3000,
+				'editorLabel'   => 'Time between slides',
+				'editorControl' =>
+				array(
+					'kind' => 'range',
+					'min'  => 1000,
+					'max'  => 15000,
+					'step' => 100,
+				),
 			),
 			'arrows'                          =>
 			array(
 				'type'        => 'boolean',
 				'default'     => true,
-				'editorLabel' => 'Prev/next arrows',
+				'editorLabel' => 'Show arrows',
 			),
 			'arrowsInside'                    =>
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
-				'editorLabel' => 'Arrows inside slide',
+				'editorLabel' => 'Arrows over the image',
 			),
 			'dots'                            =>
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
-				'editorLabel' => 'Dot navigation',
+				'editorLabel' => 'Show page dots',
 			),
 			'draggable'                       =>
 			array(
 				'type'        => 'boolean',
 				'default'     => true,
-				'editorLabel' => 'Drag to slide',
+				'editorLabel' => 'Drag to move',
 			),
 			'centerMode'                      =>
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
-				'editorLabel' => 'Center mode',
+				'editorLabel' => 'Peek side slides',
 			),
 			'centerPadding'                   =>
 			array(
-				'type'        => 'string',
-				'default'     => '50px',
-				'editorLabel' => 'Center padding',
+				'type'          => 'string',
+				'default'       => '50px',
+				'editorLabel'   => 'Side peek size',
+				'editorControl' =>
+				array(
+					'kind'        => 'range',
+					'min'         => 0,
+					'max'         => 200,
+					'step'        => 1,
+					'valueFormat' => 'px',
+				),
 			),
 			'fade'                            =>
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
-				'editorLabel' => 'Fade transition',
+				'editorLabel' => 'Fade between slides',
 			),
 			'infinite'                        =>
 			array(
 				'type'        => 'boolean',
 				'default'     => true,
-				'editorLabel' => 'Infinite loop',
+				'editorLabel' => 'Loop endlessly',
 			),
 			'slidesToShow'                    =>
 			array(
@@ -1957,7 +2709,7 @@ return array(
 				'minimum'     => 1,
 				'maximum'     => 12,
 				'default'     => 1,
-				'editorLabel' => 'Slides to show',
+				'editorLabel' => 'Visible at once',
 			),
 			'slidesToScroll'                  =>
 			array(
@@ -1965,7 +2717,7 @@ return array(
 				'minimum'     => 1,
 				'maximum'     => 12,
 				'default'     => 1,
-				'editorLabel' => 'Slides to scroll',
+				'editorLabel' => 'Advance by',
 			),
 			'speed'                           =>
 			array(
@@ -1973,7 +2725,7 @@ return array(
 				'minimum'     => 150,
 				'maximum'     => 350,
 				'default'     => 300,
-				'editorLabel' => 'Animation speed (ms)',
+				'editorLabel' => 'How fast slides change',
 			),
 			'rtl'                             =>
 			array(
@@ -1985,13 +2737,13 @@ return array(
 			array(
 				'type'        => 'integer',
 				'default'     => 0,
-				'editorLabel' => 'First slide index',
+				'editorLabel' => 'Start on slide',
 			),
 			'imageInfo'                       =>
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
-				'editorLabel' => 'Show title/caption on slide',
+				'editorLabel' => 'Show title and caption',
 			),
 			'imageInfoPosition'               =>
 			array(
@@ -2004,13 +2756,13 @@ return array(
 					3 => 'bot_inside',
 				),
 				'default'          => 'bot_outside',
-				'editorLabel'      => 'Content position',
+				'editorLabel'      => 'Caption placement',
 				'enumOptionLabels' =>
 				array(
-					'top_outside' => 'Top Outside',
-					'top_inside'  => 'Top Inside',
-					'bot_outside' => 'Bottom Outside',
-					'bot_inside'  => 'Bottom Inside',
+					'top_outside' => 'Above the slide',
+					'top_inside'  => 'Top of the slide',
+					'bot_outside' => 'Below the slide',
+					'bot_inside'  => 'Bottom of the slide',
 				),
 			),
 			'tabletSlides'                    =>
@@ -2019,7 +2771,7 @@ return array(
 				'minimum'                 => 1,
 				'maximum'                 => 6,
 				'default'                 => 1,
-				'editorLabel'             => 'Slides to show (tablet)',
+				'editorLabel'             => 'Visible at once',
 				'editorSidebarNestedOnly' => true,
 			),
 			'tabletScrolls'                   =>
@@ -2028,7 +2780,7 @@ return array(
 				'minimum'                 => 1,
 				'maximum'                 => 6,
 				'default'                 => 1,
-				'editorLabel'             => 'Slides to scroll (tablet)',
+				'editorLabel'             => 'Advance by',
 				'editorSidebarNestedOnly' => true,
 			),
 			'mobileSlides'                    =>
@@ -2037,7 +2789,7 @@ return array(
 				'minimum'                 => 1,
 				'maximum'                 => 6,
 				'default'                 => 1,
-				'editorLabel'             => 'Slides to show (mobile)',
+				'editorLabel'             => 'Visible at once',
 				'editorSidebarNestedOnly' => true,
 			),
 			'mobileScrolls'                   =>
@@ -2046,18 +2798,173 @@ return array(
 				'minimum'                 => 1,
 				'maximum'                 => 6,
 				'default'                 => 1,
-				'editorLabel'             => 'Slides to scroll (mobile)',
+				'editorLabel'             => 'Advance by',
 				'editorSidebarNestedOnly' => true,
 			),
 		),
 		'story'           =>
 		array(
-			'infinite' =>
+			'sectionSize' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Size',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'infinite'    =>
 			array(
 				'type'              => 'boolean',
 				'default'           => false,
-				'editorLabel'       => 'Infinite loop',
+				'editorLabel'       => 'Loop stories',
 				'editorDescription' => 'After the last story, continue from the first (like Instagram).',
+			),
+		),
+		'showcase'        =>
+		array(
+			'sectionLayout'    =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Layout',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'visibleCount'     =>
+			array(
+				'type'              => 'integer',
+				'minimum'           => 2,
+				'maximum'           => 5,
+				'default'           => 3,
+				'editorLabel'       => 'How many photos show at once',
+				'editorDescription' => 'Approximate number of photos visible in the viewport on desktop. Neighbors always peek past the edges.',
+			),
+			'gap'              =>
+			array(
+				'type'              => 'integer',
+				'minimum'           => 0,
+				'maximum'           => 160,
+				'default'           => 32,
+				'editorLabel'       => 'Space between photos',
+				'editorDescription' => 'White space between photos, in pixels. Lower values pull photos closer together.',
+				'editorControl'     =>
+				array(
+					'kind' => 'range',
+					'min'  => 0,
+					'max'  => 160,
+					'step' => 4,
+				),
+			),
+			'centerScale'      =>
+			array(
+				'type'              => 'number',
+				'minimum'           => 1.1,
+				'maximum'           => 1.75,
+				'default'           => 1.4,
+				'editorLabel'       => 'How much the center photo grows',
+				'editorDescription' => 'Scale of the active (center) photo compared with its neighbors.',
+				'editorControl'     =>
+				array(
+					'kind' => 'range',
+					'min'  => 1.1,
+					'max'  => 1.75,
+					'step' => 0.05,
+				),
+			),
+			'centerBias'       =>
+			array(
+				'type'              => 'string',
+				'enum'              =>
+				array(
+					0 => 'center',
+					1 => 'left',
+				),
+				'default'           => 'center',
+				'editorLabel'       => 'Where the active photo sits',
+				'editorDescription' => 'Infinite showcase always keeps the focus centered. This applies only when a single photo is shown.',
+				'enumOptionLabels'  =>
+				array(
+					'center' => 'Dead center',
+					'left'   => 'Slightly left',
+				),
+			),
+			'arrowPosition'    =>
+			array(
+				'type'             => 'string',
+				'enum'             =>
+				array(
+					0 => 'bottom-right',
+					1 => 'bottom-left',
+					2 => 'sides',
+				),
+				'default'          => 'bottom-right',
+				'editorLabel'      => 'Arrow placement',
+				'enumOptionLabels' =>
+				array(
+					'bottom-right' => 'Bottom right',
+					'bottom-left'  => 'Bottom left',
+					'sides'        => 'Left and right sides',
+				),
+			),
+			'autoplay'         =>
+			array(
+				'type'        => 'boolean',
+				'default'     => false,
+				'editorLabel' => 'Autoplay',
+			),
+			'autoplayInterval' =>
+			array(
+				'type'              => 'integer',
+				'minimum'           => 1500,
+				'maximum'           => 15000,
+				'default'           => 4000,
+				'editorLabel'       => 'Autoplay interval',
+				'editorDescription' => 'Milliseconds between advances when autoplay is on.',
+				'editorControl'     =>
+				array(
+					'kind' => 'range',
+					'min'  => 1500,
+					'max'  => 15000,
+					'step' => 500,
+				),
+				'visibleWhen'       =>
+				array(
+					'path' => 'showcase.autoplay',
+					'eq'   => true,
+				),
+			),
+			'clickBehavior'    =>
+			array(
+				'type'             => 'string',
+				'enum'             =>
+				array(
+					0 => 'item-link',
+					1 => 'lightbox',
+					2 => 'none',
+				),
+				'default'          => 'item-link',
+				'editorLabel'      => 'When a photo is clicked',
+				'enumOptionLabels' =>
+				array(
+					'item-link' => 'Open its link',
+					'lightbox'  => 'Open lightbox',
+					'none'      => 'Do nothing',
+				),
+			),
+			'mobileSimplify'   =>
+			array(
+				'type'              => 'boolean',
+				'default'           => true,
+				'editorLabel'       => 'Simplify on phones',
+				'editorDescription' => 'On small screens, focus one photo with light peeks and skip the large center scale.',
 			),
 		),
 		'pagination'      =>
@@ -2067,7 +2974,7 @@ return array(
 				'type'                    => 'integer',
 				'default'                 => 0,
 				'editorLabel'             => 'Desktop',
-				'editorDescription'       => 'Max images per page on the grid (0 = no limit). Lightbox scope is controlled separately.',
+				'editorDescription'       => 'How many images show on each page on desktop (0 = no limit). Lightbox scope is controlled separately.',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -2076,6 +2983,7 @@ return array(
 				'type'                    => 'integer',
 				'default'                 => 0,
 				'editorLabel'             => 'Mobile',
+				'editorDescription'       => 'Optional lower count on phones so pages stay lighter (0 = use the desktop value).',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -2083,24 +2991,11 @@ return array(
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Pagination',
+				'editorLabel'              => 'Split into pages',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Pagination',
-					'groupedPaths' =>
-					array(
-						0 => 'pagination.maxImagesCount',
-						1 => 'pagination.maxImagesCountMobile',
-						2 => 'pagination.enableInfiniteScroll',
-						3 => 'pagination.enableLoadMore',
-						4 => 'pagination.paginationNumber',
-						5 => 'pagination.paginationColor',
-						6 => 'pagination.activePaginationColor',
-						7 => 'pagination.paginationPosition',
-					),
-				),
+				// Nested options open via hub drill (see settings-v2-editor-navigation.php),
+				// same pattern as responsive.enableResponsive → “On phones and tablets”.
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Looking to paginate your gallery?',
@@ -2116,7 +3011,7 @@ return array(
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
-				'editorLabel'             => 'Infinite scroll',
+				'editorLabel'             => 'Load more as you scroll',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -2124,7 +3019,7 @@ return array(
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
-				'editorLabel'             => 'Load more',
+				'editorLabel'             => 'Show a Load more button',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -2135,7 +3030,7 @@ return array(
 				'minimum'                 => 5,
 				'maximum'                 => 20,
 				'default'                 => 5,
-				'editorLabel'             => 'Page links shown',
+				'editorLabel'             => 'How many page links to show',
 				'editorDescription'       => 'How many numbered page buttons appear in the pagination bar (not images per page).',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
@@ -2144,7 +3039,7 @@ return array(
 			array(
 				'type'                    => 'string',
 				'default'                 => '',
-				'editorLabel'             => 'Pagination color',
+				'editorLabel'             => 'Default',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -2152,7 +3047,7 @@ return array(
 			array(
 				'type'                    => 'string',
 				'default'                 => '',
-				'editorLabel'             => 'Active page color',
+				'editorLabel'             => 'Active',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -2166,7 +3061,7 @@ return array(
 					1 => 'center',
 					2 => 'right',
 				),
-				'editorLabel'             => 'Pagination position',
+				'editorLabel'             => 'Where the controls sit',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 				'enumOptionLabels'        =>
@@ -2179,6 +3074,25 @@ return array(
 		),
 		'filters'         =>
 		array(
+			'showFilterBar'               =>
+			array(
+				'editorShowInLite' => false,
+				'type'             => 'boolean',
+				'default'          => true,
+				'editorLabel'      => 'Show the filter bar',
+			),
+			'sectionFiltersList'          =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Filters in this gallery',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 			'filters'                     =>
 			array(
 				'type'                     => 'array',
@@ -2192,10 +3106,11 @@ return array(
 				),
 				'editorControl'            =>
 				array(
-					'kind' => 'filterNameList',
+					'kind'         => 'filterNameList',
+					'hideRowLabel' => true,
 				),
 				'editorLabel'              => 'Filters',
-				'editorDescription'        => 'Define the filter terms visitors can use. Images are matched using the filter labels set in each image\'s metadata.',
+				'editorDescription'        => 'The number is how many images carry that filter. Empty filters will not show up in the bar.',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
 				'editorLightboxLiteUpsell' =>
@@ -2208,20 +3123,31 @@ return array(
 					'getPremiumLabel'    => 'Get Premium!',
 				),
 			),
+			'sectionAllLabel'             =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Label for the “show everything” filter',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 			'dropdownFilters'             =>
 			array(
-				'editorShowInLite'  => false,
-				'type'              => 'boolean',
-				'default'           => false,
-				'editorLabel'       => 'Use dropdown for filters',
-				'editorDescription' => 'Shows a select menu of filter terms instead of the inline filter list.',
+				'editorShowInLite' => false,
+				'type'             => 'boolean',
+				'default'          => false,
+				'editorLabel'      => 'Show as a dropdown',
 			),
 			'filterClick'                 =>
 			array(
 				'editorShowInLite'              => false,
 				'type'                          => 'boolean',
 				'default'                       => false,
-				'editorLabel'                   => 'Reload page on filter click',
+				'editorLabel'                   => 'Reload the page when a filter is clicked',
 				'editorOmitFromSettingsSidebar' => true,
 			),
 			'hideAllFilter'               =>
@@ -2229,35 +3155,48 @@ return array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
-				'editorLabel'      => 'Hide "All" filter',
+				'editorLabel'      => 'Hide the All option',
+			),
+			'showFilterCount'             =>
+			array(
+				'editorShowInLite'  => false,
+				'type'              => 'boolean',
+				'default'           => true,
+				'editorLabel'       => 'Show image count on each filter',
+				'editorDescription' => 'Shows how many images carry that filter, next to the filter name.',
 			),
 			'allFilterLabel'              =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
 				'default'          => 'All',
-				'editorLabel'      => 'Text for "All" filter',
+				'editorLabel'      => 'Label for “show everything”',
+				'editorControl'    =>
+				array(
+					'kind'         => 'text',
+					'hideRowLabel' => true,
+				),
 			),
 			'filterLinkColor'             =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
 				'default'          => '',
-				'editorLabel'      => 'Filter link color',
+				'editorLabel'      => 'Color',
 			),
 			'filterLinkHoverColor'        =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
 				'default'          => '',
-				'editorLabel'      => 'Filter link hover color',
+				'editorLabel'      => 'Color on hover',
 			),
 			'defaultActiveFilter'         =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
 				'default'          => 'All',
-				'editorLabel'      => 'Default active filter',
+				'editorLabel'      => 'Selected by default',
 				'editorControl'    =>
 				array(
 					'kind' => 'defaultActiveFilterSelect',
@@ -2277,7 +3216,7 @@ return array(
 					4 => 'top_bottom',
 					5 => 'left_right',
 				),
-				'editorLabel'      => 'Filter positioning',
+				'editorLabel'      => 'Where the bar sits',
 				'enumOptionLabels' =>
 				array(
 					'top'        => 'Top',
@@ -2286,6 +3225,11 @@ return array(
 					'right'      => 'Right',
 					'top_bottom' => 'Top and bottom',
 					'left_right' => 'Left and right',
+				),
+				'editorControl'    =>
+				array(
+					'kind'      => 'positionGrid',
+					'ariaLabel' => 'Where the filter bar sits',
 				),
 			),
 			'filterTextAlignment'         =>
@@ -2300,7 +3244,7 @@ return array(
 					2 => 'center',
 					3 => 'right',
 				),
-				'editorLabel'      => 'Filters text align',
+				'editorLabel'      => 'Alignment',
 				'enumOptionLabels' =>
 				array(
 					'none'   => 'Inherit',
@@ -2308,47 +3252,44 @@ return array(
 					'center' => 'Center',
 					'right'  => 'Right',
 				),
+				'editorControl'    =>
+				array(
+					'kind' => 'segmentedEnum',
+				),
 			),
 			'enableCollapsibleFilters'    =>
 			array(
-				'editorShowInLite' => false,
-				'type'             => 'boolean',
-				'default'          => false,
-				'editorLabel'      => 'Collapsible filters on mobile',
+				'editorShowInLite'  => false,
+				'type'              => 'boolean',
+				'default'           => false,
+				'editorLabel'       => 'Collapse on phones',
+				'editorDescription' => 'On phones, the filter list hides behind a button so it doesn’t fill the screen. Visitors tap it to expand. Switch the canvas to Phone to preview.',
+				'editorTooltip'     => 'On phones, the filter list hides behind a button so it doesn’t fill the screen. Visitors tap it to expand. Switch the canvas to Phone to preview.',
 			),
 			'collapsibleActionText'       =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
 				'default'          => 'Filter by',
-				'editorLabel'      => 'Collapsible button label',
+				'editorLabel'      => 'Collapse button text',
 			),
 			'enableMobileDropdownFilters' =>
 			array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
-				'editorLabel'      => 'Use dropdown filters on mobile',
+				'editorLabel'      => 'Dropdown on phones',
 			),
 		),
 		'deeplink'        =>
 		array(
-			'modulaDeeplink' =>
+			'modulaDeeplink'        =>
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Deeplink',
-				'editorDescription'        => 'With filters, keep “All” as the default active filter for stable shareable URLs, or pair with Deeplink.',
+				'editorLabel'              => 'Link to one image',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Deeplink',
-					'groupedPaths' =>
-					array(
-						0 => 'deeplink.customLinkName',
-					),
-				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Looking to add deeplink functionality to your lightbox?',
@@ -2360,13 +3301,49 @@ return array(
 					'extensionSlug'      => 'modula-deeplink',
 				),
 			),
-			'customLinkName' =>
+			'modulaDeeplinkOffHint' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Deeplink off hint',
+				'editorDescription'       => 'Link to one image is off, so deep links are not generated.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'customLinkName'        =>
 			array(
 				'type'                    => 'string',
 				'default'                 => 'modulagallery',
-				'editorLabel'             => 'Custom link name',
+				'editorLabel'             => 'Name used in the address',
+				'editorDescription'       => 'Lowercase letters, digits and dashes. Changing it breaks links you have already shared.',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'deeplink.modulaDeeplink',
+					'eq'   => false,
+				),
+			),
+			'urlPreview'            =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'URL preview',
+				'editorControl'           =>
+				array(
+					'kind' => 'deeplinkUrlPreview',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'deeplink.modulaDeeplink',
+					'eq'   => false,
+				),
 			),
 		),
 		'passwordProtect' =>
@@ -2378,16 +3355,6 @@ return array(
 				'editorLabel'              => 'Password protect',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Password protect',
-					'groupedPaths' =>
-					array(
-						0 => 'passwordProtect.password',
-						1 => 'passwordProtect.passwordProtectUsername',
-						2 => 'passwordProtect.passwordProtectText',
-					),
-				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Password-protect this gallery?',
@@ -2398,6 +3365,18 @@ return array(
 					'getPremiumLabel'    => 'Get Premium!',
 					'extensionSlug'      => 'modula-password-protect',
 				),
+			),
+			'sectionPasswordForm'     =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Password form',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 			'password'                =>
 			array(
@@ -2432,23 +3411,26 @@ return array(
 		),
 		'slideshow'       =>
 		array(
-			'enableSlideshow' =>
+			'sectionSlideshow' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Slideshow',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'enableSlideshow'  =>
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Slideshow',
+				'editorLabel'              => 'Enable slideshow',
+				'editorDescription'        => 'Turns the lightbox into a slideshow so images advance in place.',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Slideshow options',
-					'groupedPaths' =>
-					array(
-						0 => 'slideshow.enableAutoplay',
-						1 => 'slideshow.pauseOnHover',
-						2 => 'slideshow.slideshowSpeed',
-					),
-				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Turn your lightbox into a slideshow?',
@@ -2460,7 +3442,19 @@ return array(
 					'extensionSlug'      => 'modula-slideshow',
 				),
 			),
-			'enableAutoplay'  =>
+			'sectionPlayback'  =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Playback',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'enableAutoplay'   =>
 			array(
 				'type'                           => 'boolean',
 				'default'                        => false,
@@ -2469,20 +3463,29 @@ return array(
 				'editorRequiresExtensionEnabled' => 'modula-slideshow',
 				'editorSidebarNestedOnly'        => true,
 			),
-			'pauseOnHover'    =>
+			'pauseOnHover'     =>
 			array(
 				'type'                           => 'boolean',
 				'default'                        => false,
-				'editorLabel'                    => 'Pause on hover',
+				'editorLabel'                    => 'Pause when hovering',
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-slideshow',
 				'editorSidebarNestedOnly'        => true,
 			),
-			'slideshowSpeed'  =>
+			'slideshowSpeed'   =>
 			array(
 				'type'                           => 'integer',
+				'minimum'                        => 1000,
+				'maximum'                        => 15000,
 				'default'                        => 5000,
 				'editorLabel'                    => 'Time between slides',
+				'editorControl'                  =>
+				array(
+					'kind' => 'range',
+					'min'  => 1000,
+					'max'  => 15000,
+					'step' => 100,
+				),
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-slideshow',
 				'editorSidebarNestedOnly'        => true,
@@ -2508,67 +3511,111 @@ return array(
 			),
 			'autoplayVideos'       =>
 			array(
-				'type'              => 'boolean',
-				'default'           => false,
-				'editorLabel'       => 'Autoplay in lightbox',
-				'editorDescription' => 'On iOS, autoplay is limited: self-hosted video and muted playback per Apple/Web policy.',
+				'type'          => 'boolean',
+				'default'       => false,
+				'editorLabel'   => 'Start playing on open',
+				'editorTooltip' => 'On iOS, autoplay is limited: self-hosted video and muted playback per Apple/Web policy.',
 			),
 			'loopVideos'           =>
 			array(
-				'type'        => 'boolean',
-				'default'     => false,
-				'editorLabel' => 'Loop videos',
+				'type'          => 'boolean',
+				'default'       => false,
+				'editorLabel'   => 'Repeat when it ends',
+				'editorTooltip' => 'Restarts each video from the beginning when it ends.',
 			),
 			'showVideoIcon'        =>
 			array(
 				'type'        => 'boolean',
 				'default'     => true,
-				'editorLabel' => 'Play icon on thumbnails',
+				'editorLabel' => 'Show the play badge',
 			),
 			'useCustomIcon'        =>
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
-				'editorLabel' => 'Custom play icon',
+				'editorLabel' => 'Use a custom image',
+			),
+			'videoIconIcon'        =>
+			array(
+				'type'             => 'string',
+				'default'          => 'default',
+				'enum'             =>
+				array(
+					0  => 'default',
+					1  => 'play',
+					2  => 'google_play_1',
+					3  => 'google_play_2',
+					4  => 'google_play_3',
+					5  => 'google_play_4',
+					6  => 'google_play_5',
+					7  => 'simple_solid',
+					8  => 'solid_circle_break',
+					9  => 'solid_circle',
+					10 => 'solid_circle_fill',
+					11 => 'simple_solid_reverse',
+				),
+				'editorLabel'      => 'Badge',
+				'enumOptionLabels' =>
+				array(
+					'default'              => 'Default',
+					'play'                 => 'Play',
+					'google_play_1'        => 'Google Play 1',
+					'google_play_2'        => 'Google Play 2',
+					'google_play_3'        => 'Google Play 3',
+					'google_play_4'        => 'Google Play 4',
+					'google_play_5'        => 'Google Play 5',
+					'simple_solid'         => 'Simple Solid',
+					'solid_circle_break'   => 'Solid Circle Break',
+					'solid_circle'         => 'Solid Circle',
+					'solid_circle_fill'    => 'Solid Circle Fill',
+					'simple_solid_reverse' => 'Simple Solid Reverse',
+				),
+				'editorControl'    =>
+				array(
+					'kind' => 'select',
+				),
 			),
 			'customVideoIcon'      =>
 			array(
 				'type'              => 'integer',
 				'default'           => 0,
-				'editorLabel'       => 'Custom icon image',
-				'editorDescription' => 'Upload a graphic to use as the play button on video thumbnails.',
+				'editorLabel'       => 'Image file',
+				'editorDescription' => 'A square PNG with transparency works best.',
 				'editorControl'     =>
 				array(
 					'kind'               => 'mediaAttachment',
 					'libraryType'        => 'image',
-					'mediaFrameTitle'    => 'Choose play icon',
-					'selectButtonLabel'  => 'Upload play icon',
-					'replaceButtonLabel' => 'Replace icon',
+					'mediaFrameTitle'    => 'Choose play badge image',
+					'selectButtonLabel'  => 'Choose from the media library',
+					'replaceButtonLabel' => 'Replace image',
 					'removeButtonLabel'  => 'Remove',
 				),
-			),
-			'videoIconIcon'        =>
-			array(
-				'type'        => 'string',
-				'default'     => 'default',
-				'editorLabel' => 'Icon preset',
 			),
 			'videoIconColor'       =>
 			array(
 				'type'        => 'string',
 				'default'     => '#FFF',
-				'editorLabel' => 'Icon color',
+				'editorLabel' => 'Colour',
 			),
 			'playIconSize'         =>
 			array(
-				'type'        => 'array',
-				'items'       =>
+				'type'              => 'array',
+				'items'             =>
 				array(
-					'type' => 'integer',
+					'type'    => 'integer',
+					'minimum' => 0,
+					'maximum' => 200,
 				),
-				'minItems'    => 3,
-				'maxItems'    => 3,
-				'editorLabel' => 'Icon size (breakpoints)',
+				'minItems'          => 3,
+				'maxItems'          => 3,
+				'default'           =>
+				array(
+					0 => 48,
+					1 => 40,
+					2 => 32,
+				),
+				'editorLabel'       => 'Size',
+				'editorDescription' => '0 scales the badge with the tile. Anything else pins it to that many pixels.',
 			),
 			'previewVideo'         =>
 			array(
@@ -2576,29 +3623,71 @@ return array(
 				'default'     => false,
 				'editorLabel' => 'Preview on hover',
 			),
-			'previewVideoDuration' =>
-			array(
-				'type'        => 'integer',
-				'minimum'     => 1,
-				'maximum'     => 30,
-				'default'     => 3,
-				'editorLabel' => 'Preview length (seconds)',
-			),
 			'autoplayThumbnail'    =>
 			array(
-				'type'        => 'boolean',
-				'default'     => false,
-				'editorLabel' => 'Autoplay preview',
+				'type'               => 'boolean',
+				'default'            => false,
+				'editorLabel'        => 'Start playing by itself',
+				'editorDisabledWhen' =>
+				array(
+					'path' => 'video.previewVideo',
+					'eq'   => false,
+				),
+			),
+			'previewVideoDuration' =>
+			array(
+				'type'               => 'integer',
+				'minimum'            => 1,
+				'maximum'            => 30,
+				'default'            => 3,
+				'editorLabel'        => 'Stop after',
+				'editorDescription'  => 'Seconds. The tile goes back to its poster image afterwards.',
+				'editorControl'      =>
+				array(
+					'kind' => 'range',
+					'min'  => 1,
+					'max'  => 30,
+					'step' => 1,
+				),
+				'editorDisabledWhen' =>
+				array(
+					'path' => 'video.previewVideo',
+					'eq'   => false,
+				),
+			),
+			'previewVideoOffHint'  =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Hover preview off hint',
+				'editorDescription'       => 'Preview on hover is off, so nothing here runs.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 		),
 		'protection'      =>
 		array(
-			'protection'     =>
+			'sectionBasics'         =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Basics',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'protection'            =>
 			array(
 				'type'                           => 'boolean',
 				'default'                        => false,
-				'editorLabel'                    => 'Enable right-click protection',
-				'editorDescription'              => 'Blocks right-click save, image drag-and-drop, and common keyboard shortcuts on gallery images. URL protection and blur on focus loss are separate toggles below.',
+				'editorLabel'                    => 'Block right-click on images',
 				'editorShowInLite'               => true,
 				'editorOmitControlInLite'        => true,
 				'editorRequiresExtensionEnabled' => 'modula-image-guardian',
@@ -2613,25 +3702,71 @@ return array(
 					'extensionSlug'      => 'modula-image-guardian',
 				),
 			),
-			'urlProtection'  =>
+			'rightClickMessage'     =>
+			array(
+				'type'                           => 'string',
+				'default'                        => '',
+				'editorLabel'                    => 'Message shown instead',
+				'editorDescription'              => 'Small notice when someone tries to right-click. Leave empty for the default: “This content is protected.”',
+				'editorShowInLite'               => false,
+				'editorSidebarNestedOnly'        => true,
+				'editorRequiresExtensionEnabled' => 'modula-image-guardian',
+				'editorVisibleWhen'              => array(
+					'path'   => 'protection.protection',
+					'truthy' => true,
+				),
+			),
+			'blockDragging'         =>
 			array(
 				'type'                           => 'boolean',
 				'default'                        => false,
-				'editorLabel'                    => 'Protect image URLs',
-				'editorDescription'              => 'Obfuscates image URLs in the gallery markup so visitors cannot easily copy direct full-size links.',
+				'editorLabel'                    => 'Block dragging images out',
 				'editorShowInLite'               => false,
 				'editorSidebarNestedOnly'        => true,
 				'editorRequiresExtensionEnabled' => 'modula-image-guardian',
 			),
-			'blurProtection' =>
+			'sectionHarderMeasures' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Harder measures',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'blurProtection'        =>
 			array(
 				'type'                           => 'boolean',
 				'default'                        => false,
-				'editorLabel'                    => 'Blur images on focus loss',
-				'editorDescription'              => 'Blurs gallery images when the visitor switches to another browser tab or window.',
+				'editorLabel'                    => 'Blur images when leaving the tab',
 				'editorShowInLite'               => false,
 				'editorSidebarNestedOnly'        => true,
 				'editorRequiresExtensionEnabled' => 'modula-image-guardian',
+			),
+			'urlProtection'         =>
+			array(
+				'type'                           => 'boolean',
+				'default'                        => false,
+				'editorLabel'                    => 'Hide the real file address',
+				'editorShowInLite'               => false,
+				'editorSidebarNestedOnly'        => true,
+				'editorRequiresExtensionEnabled' => 'modula-image-guardian',
+			),
+			'urlProtectionCostHint' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'URL protection cost',
+				'editorDescription'       => 'Hiding the address serves every image through PHP, which is slower and skips your CDN.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 		),
 		'download'        =>
@@ -2640,27 +3775,9 @@ return array(
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Download',
+				'editorLabel'              => 'Enable download',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Download',
-					'groupedPaths' =>
-					array(
-						0  => 'download.downloadImageSizes',
-						1  => 'download.downloadGalleryButton',
-						2  => 'download.downloadAllGalleryButton',
-						3  => 'download.downloadAllColor',
-						4  => 'download.downloadAllBackgroundColor',
-						5  => 'download.downloadAllGalleryButtonIcon',
-						6  => 'download.downloadAllGalleryIconColor',
-						7  => 'download.downloadAllHposition',
-						8  => 'download.downloadAllPosition',
-						9  => 'download.downloadAllLabel',
-						10 => 'download.customZipName',
-					),
-				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Looking to add download functionality to your lightbox?',
@@ -2672,23 +3789,23 @@ return array(
 					'extensionSlug'      => 'modula-download',
 				),
 			),
-			'downloadImageSizes'           =>
+			'sectionWhatTheyCanTake'       =>
 			array(
 				'type'                    => 'string',
-				'default'                 => 'thumbnail',
-				'editorLabel'             => 'Image size',
+				'default'                 => '',
+				'editorLabel'             => 'What they can take',
 				'editorControl'           =>
 				array(
-					'allowsCustomImageSize' => false,
+					'kind' => 'heading',
 				),
-				'editorShowInLite'        => false,
+				'editorPresentationOnly'  => true,
 				'editorSidebarNestedOnly' => true,
 			),
 			'downloadGalleryButton'        =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
-				'editorLabel'             => 'Download button',
+				'editorLabel'             => 'Download one image',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -2696,59 +3813,39 @@ return array(
 			array(
 				'type'                    => 'boolean',
 				'default'                 => false,
-				'editorLabel'             => 'Download all',
+				'editorLabel'             => 'Download the whole gallery',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
-			'downloadAllColor'             =>
+			'downloadImageSizes'           =>
 			array(
 				'type'                    => 'string',
-				'default'                 => '',
-				'editorLabel'             => 'Text color',
-				'editorShowInLite'        => false,
-				'editorSidebarNestedOnly' => true,
-			),
-			'downloadAllBackgroundColor'   =>
-			array(
-				'type'                    => 'string',
-				'default'                 => '',
-				'editorLabel'             => 'Background color',
-				'editorShowInLite'        => false,
-				'editorSidebarNestedOnly' => true,
-			),
-			'downloadAllGalleryButtonIcon' =>
-			array(
-				'type'                    => 'boolean',
-				'default'                 => true,
-				'editorLabel'             => 'Show icon next to label',
-				'editorShowInLite'        => false,
-				'editorSidebarNestedOnly' => true,
-			),
-			'downloadAllGalleryIconColor'  =>
-			array(
-				'type'                    => 'string',
-				'default'                 => '',
-				'editorLabel'             => 'Icon color',
-				'editorShowInLite'        => false,
-				'editorSidebarNestedOnly' => true,
-			),
-			'downloadAllHposition'         =>
-			array(
-				'type'                    => 'string',
-				'default'                 => 'center',
-				'enum'                    =>
+				'default'                 => 'thumbnail',
+				'editorLabel'             => 'How big the download is',
+				'editorControl'           =>
 				array(
-					0 => 'left',
-					1 => 'right',
-					2 => 'center',
+					'allowsCustomImageSize' => false,
 				),
-				'editorLabel'             => 'Horizontal position',
-				'enumOptionLabels'        =>
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionGalleryButton'         =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'The gallery button',
+				'editorControl'           =>
 				array(
-					'left'   => 'Left',
-					'right'  => 'Right',
-					'center' => 'Center',
+					'kind' => 'heading',
 				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'downloadAllLabel'             =>
+			array(
+				'type'                    => 'string',
+				'default'                 => 'Download All Images',
+				'editorLabel'             => 'Label',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -2762,7 +3859,7 @@ return array(
 					1 => 'below_gallery',
 					2 => 'above_below_gallery',
 				),
-				'editorLabel'             => 'Position',
+				'editorLabel'             => 'Where it sits',
 				'enumOptionLabels'        =>
 				array(
 					'above_gallery'       => 'Above gallery',
@@ -2772,49 +3869,124 @@ return array(
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
-			'downloadAllLabel'             =>
+			'downloadAllHposition'         =>
 			array(
 				'type'                    => 'string',
-				'default'                 => 'Download All Images',
-				'editorLabel'             => 'Button label',
+				'default'                 => 'center',
+				'enum'                    =>
+				array(
+					0 => 'left',
+					1 => 'right',
+					2 => 'center',
+				),
+				'editorLabel'             => 'Alignment',
+				'enumOptionLabels'        =>
+				array(
+					'left'   => 'Left',
+					'right'  => 'Right',
+					'center' => 'Center',
+				),
 				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorControl'           =>
+				array(
+					'kind' => 'segmentedEnum',
+				),
+			),
+			'sectionHowItLooks'            =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'How it looks',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'downloadAllColor'             =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Text',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'downloadAllBackgroundColor'   =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Background',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'downloadAllGalleryButtonIcon' =>
+			array(
+				'type'                    => 'boolean',
+				'default'                 => true,
+				'editorLabel'             => 'Icon before the label',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'downloadAllGalleryIconColor'  =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Icon color',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionZipName'               =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Name of the download',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
 				'editorSidebarNestedOnly' => true,
 			),
 			'customZipName'                =>
 			array(
 				'type'                    => 'string',
 				'default'                 => '%%gallery_title%%',
-				'editorLabel'             => 'Zip file name pattern',
-				'editorDescription'       => 'Placeholders such as %%gallery_title%%; add your own separators between tokens.',
+				'editorLabel'             => 'Built from',
+				'editorDescription'       => 'Type anything you like between the tokens — dashes, underscores, plain words.',
+				'editorControl'           =>
+				array(
+					'kind'   => 'placeholderPattern',
+					'tokens' =>
+					array(
+						array(
+							'token' => '%%gallery_title%%',
+							'label' => 'gallery_title',
+						),
+						array(
+							'token' => '%%gallery_date%%',
+							'label' => 'date',
+						),
+						array(
+							'token' => '%%gallery_id%%',
+							'label' => 'id',
+						),
+					),
+				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
 		),
 		'zoom'            =>
 		array(
-			'enableZoom'         =>
+			'enableZoom'             =>
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Zoom',
+				'editorLabel'              => 'Zoom on hover',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Zoom',
-					'groupedPaths' =>
-					array(
-						0 => 'zoom.zoomOnHover',
-						1 => 'zoom.zoomType',
-						2 => 'zoom.zoomEffect',
-						3 => 'zoom.zoomWindowPosition',
-						4 => 'zoom.zoomWindowSize',
-						5 => 'zoom.zoomLensSize',
-						6 => 'zoom.zoomLensShape',
-						7 => 'zoom.zoomTintColor',
-						8 => 'zoom.zoomTintOpacity',
-					),
-				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Want zoom inside the lightbox?',
@@ -2826,15 +3998,28 @@ return array(
 					'extensionSlug'      => 'modula-zoom',
 				),
 			),
-			'zoomOnHover'        =>
+			'sectionStyle'           =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Style',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'zoomOnHover'            =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
 				'editorLabel'             => 'Zoom on hover',
+				'editorDescription'       => 'Magnifies when the pointer rests on the image. When off, zoom still needs enable, but hover does not trigger it.',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
-			'zoomType'           =>
+			'zoomType'               =>
 			array(
 				'type'                    => 'string',
 				'default'                 => 'window',
@@ -2844,17 +4029,18 @@ return array(
 					1 => 'inner',
 					2 => 'lens',
 				),
-				'editorLabel'             => 'Zoom type',
+				'editorLabel'             => 'Kind',
+				'editorDescription'       => 'In place, the image itself magnifies. The other two put the magnified view in a separate window.',
 				'enumOptionLabels'        =>
 				array(
-					'window' => 'Basic',
+					'window' => 'Magnify in place',
 					'inner'  => 'Inner',
 					'lens'   => 'Lens',
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
-			'zoomEffect'         =>
+			'zoomEffect'             =>
 			array(
 				'type'                    => 'string',
 				'default'                 => 'fade_in',
@@ -2866,7 +4052,7 @@ return array(
 					3 => 'fade_in_out',
 					4 => 'easing',
 				),
-				'editorLabel'             => 'Zoom effect',
+				'editorLabel'             => 'How it appears',
 				'enumOptionLabels'        =>
 				array(
 					'none'        => 'No effect',
@@ -2878,7 +4064,32 @@ return array(
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
-			'zoomWindowPosition' =>
+			'sectionMagnifiedWindow' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Magnified window',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'magnifiedWindowHint'    =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Magnified window',
+				'editorDescription'       => 'Magnify in place uses no separate window, so these do nothing.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'zoomWindowPosition'     =>
 			array(
 				'type'                    => 'string',
 				'default'                 => 'upper_left',
@@ -2889,7 +4100,7 @@ return array(
 					2 => 'lower_left',
 					3 => 'lower_right',
 				),
-				'editorLabel'             => 'Zoom window position',
+				'editorLabel'             => 'Window position',
 				'enumOptionLabels'        =>
 				array(
 					'upper_left'  => 'Upper left',
@@ -2899,8 +4110,13 @@ return array(
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'zoom.zoomType',
+					'eq'   => 'window',
+				),
 			),
-			'zoomWindowSize'     =>
+			'zoomWindowSize'         =>
 			array(
 				'type'                    => 'string',
 				'default'                 => 'medium',
@@ -2911,18 +4127,27 @@ return array(
 					2 => 'large',
 					3 => 'xlarge',
 				),
-				'editorLabel'             => 'Zoom window size',
+				'editorLabel'             => 'Window size',
 				'enumOptionLabels'        =>
 				array(
-					'small'  => 'Small',
-					'medium' => 'Medium',
-					'large'  => 'Large',
-					'xlarge' => 'Extra large',
+					'small'  => 'S',
+					'medium' => 'M',
+					'large'  => 'L',
+					'xlarge' => 'XL',
+				),
+				'editorControl'           =>
+				array(
+					'kind' => 'segmentedEnum',
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'zoom.zoomType',
+					'eq'   => 'window',
+				),
 			),
-			'zoomLensSize'       =>
+			'zoomLensSize'           =>
 			array(
 				'type'                    => 'string',
 				'default'                 => 'medium',
@@ -2936,15 +4161,24 @@ return array(
 				'editorLabel'             => 'Lens size',
 				'enumOptionLabels'        =>
 				array(
-					'small'  => 'Small',
-					'medium' => 'Medium',
-					'large'  => 'Large',
-					'xlarge' => 'Extra large',
+					'small'  => 'S',
+					'medium' => 'M',
+					'large'  => 'L',
+					'xlarge' => 'XL',
+				),
+				'editorControl'           =>
+				array(
+					'kind' => 'segmentedEnum',
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'zoom.zoomType',
+					'eq'   => 'window',
+				),
 			),
-			'zoomLensShape'      =>
+			'zoomLensShape'          =>
 			array(
 				'type'                    => 'string',
 				'default'                 => 'round',
@@ -2953,30 +4187,44 @@ return array(
 					0 => 'round',
 					1 => 'square',
 				),
-				'editorLabel'             => 'Zoom lens shape',
+				'editorLabel'             => 'Lens shape',
 				'enumOptionLabels'        =>
 				array(
 					'round'  => 'Round',
 					'square' => 'Square',
 				),
+				'editorControl'           =>
+				array(
+					'kind' => 'segmentedEnum',
+				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'zoom.zoomType',
+					'eq'   => 'window',
+				),
 			),
-			'zoomTintColor'      =>
+			'sectionTint'            =>
 			array(
 				'type'                    => 'string',
 				'default'                 => '',
-				'editorLabel'             => 'Tint color',
-				'editorShowInLite'        => false,
+				'editorLabel'             => 'Tint',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
 				'editorSidebarNestedOnly' => true,
 			),
-			'zoomTintOpacity'    =>
+			'zoomTintOpacity'        =>
 			array(
 				'type'                    => 'integer',
 				'default'                 => 0,
 				'minimum'                 => 0,
 				'maximum'                 => 100,
-				'editorLabel'             => 'Tint opacity',
+				'editorLabel'             => 'Strength',
+				'editorDescription'       => 'Dims the rest of the image while the lens is over it. 0 leaves it untouched.',
 				'editorControl'           =>
 				array(
 					'kind' => 'range',
@@ -2986,6 +4234,24 @@ return array(
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'zoom.zoomType',
+					'eq'   => 'window',
+				),
+			),
+			'zoomTintColor'          =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Color',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'zoom.zoomType',
+					'eq'   => 'window',
+				),
 			),
 		),
 		'watermark'       =>
@@ -2995,25 +4261,9 @@ return array(
 				'type'                     => 'boolean',
 				'default'                  => false,
 				'editorLabel'              => 'Watermark',
-				'editorDescription'        => 'Uses global Modula watermark settings unless custom options below are on.',
+				'editorDescription'        => 'Technical flag set when watermarking is applied. Not shown as a toggle in the takeover editor.',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Watermark',
-					'groupedPaths' =>
-					array(
-						0 => 'watermark.customSettingsWatermark',
-						1 => 'watermark.watermarkImage',
-						2 => 'watermark.watermarkPosition',
-						3 => 'watermark.watermarkMargin',
-						4 => 'watermark.watermarkImageDimensionWidth',
-						5 => 'watermark.watermarkImageDimensionHeight',
-						6 => 'watermark.watermarkEnableBackup',
-						7 => 'watermark.watermarkApplyToExistingImages',
-						8 => 'watermark.watermarkRemoveWatermark',
-					),
-				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Watermark your gallery images?',
@@ -3025,6 +4275,30 @@ return array(
 					'extensionSlug'      => 'modula-watermark',
 				),
 			),
+			'watermarkType'                  =>
+			array(
+				'type'                    => 'string',
+				'default'                 => 'none',
+				'enum'                    =>
+				array(
+					0 => 'none',
+					1 => 'text',
+					2 => 'image',
+				),
+				'editorLabel'             => 'Type',
+				'enumOptionLabels'        =>
+				array(
+					'none'  => 'None',
+					'text'  => 'Text',
+					'image' => 'Image',
+				),
+				'editorControl'           =>
+				array(
+					'kind' => 'segmentedEnum',
+				),
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
 			'customSettingsWatermark'        =>
 			array(
 				'type'                    => 'boolean',
@@ -3033,22 +4307,173 @@ return array(
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
+			'sectionText'                    =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Text',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'watermarkText'                  =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Words',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'neq'  => 'text',
+				),
+			),
+			'watermarkTextSize'              =>
+			array(
+				'type'                    => 'integer',
+				'default'                 => 18,
+				'minimum'                 => 8,
+				'maximum'                 => 120,
+				'editorLabel'             => 'Size',
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => 8,
+					'max'  => 120,
+					'step' => 1,
+				),
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'neq'  => 'text',
+				),
+			),
+			'watermarkTextColor'             =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '#FFFFFF',
+				'editorLabel'             => 'Colour',
+				'editorControl'           =>
+				array(
+					'kind' => 'color',
+				),
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'neq'  => 'text',
+				),
+			),
+			'watermarkTextTypeHint'          =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Text type hint',
+				'editorDescription'       => 'Switch the type to Text to use these.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionImage'                   =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Image',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 			'watermarkImage'                 =>
 			array(
 				'type'                    => 'integer',
 				'default'                 => 0,
-				'editorLabel'             => 'Watermark image',
+				'editorLabel'             => 'File',
 				'description'             => 'Media attachment ID for the watermark graphic.',
 				'editorControl'           =>
 				array(
 					'kind'               => 'mediaAttachment',
 					'libraryType'        => 'image',
 					'mediaFrameTitle'    => 'Choose watermark image',
-					'selectButtonLabel'  => 'Upload watermark',
+					'selectButtonLabel'  => 'Choose from the media library',
 					'replaceButtonLabel' => 'Replace image',
 					'removeButtonLabel'  => 'Remove',
 				),
 				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'neq'  => 'image',
+				),
+			),
+			'watermarkImageDimensionWidth'   =>
+			array(
+				'type'                    => 'integer',
+				'default'                 => 100,
+				'minimum'                 => 0,
+				'maximum'                 => 2000,
+				'editorLabel'             => 'Width',
+				'description'             => 'Max width in pixels (0 = automatic).',
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => 0,
+					'max'  => 500,
+					'step' => 1,
+				),
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'neq'  => 'image',
+				),
+			),
+			'watermarkImageTypeHint'         =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Image type hint',
+				'editorDescription'       => 'Switch the type to Image to use these.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'watermarkImageDimensionHeight'  =>
+			array(
+				'type'                    => 'integer',
+				'default'                 => 0,
+				'editorLabel'             => 'Height',
+				'description'             => 'Max height in pixels (0 = automatic). Classic metabox only; takeover uses width with auto height.',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => false,
+			),
+			'sectionPlacement'               =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Placement',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
 				'editorSidebarNestedOnly' => true,
 			),
 			'watermarkPosition'              =>
@@ -3058,51 +4483,124 @@ return array(
 				'enum'                    =>
 				array(
 					0 => 'top_left',
-					1 => 'top_right',
-					2 => 'bottom_right',
-					3 => 'bottom_left',
+					1 => 'top_center',
+					2 => 'top_right',
+					3 => 'middle_left',
 					4 => 'center',
+					5 => 'middle_right',
+					6 => 'bottom_left',
+					7 => 'bottom_center',
+					8 => 'bottom_right',
 				),
-				'editorLabel'             => 'Watermark position',
+				'editorLabel'             => 'Position',
 				'enumOptionLabels'        =>
 				array(
-					'top_left'     => 'Top left',
-					'top_right'    => 'Top right',
-					'bottom_right' => 'Bottom right',
-					'bottom_left'  => 'Bottom left',
-					'center'       => 'Center',
+					'top_left'      => 'Top left',
+					'top_center'    => 'Top center',
+					'top_right'     => 'Top right',
+					'middle_left'   => 'Middle left',
+					'center'        => 'Center',
+					'middle_right'  => 'Middle right',
+					'bottom_left'   => 'Bottom left',
+					'bottom_center' => 'Bottom center',
+					'bottom_right'  => 'Bottom right',
+				),
+				'editorControl'           =>
+				array(
+					'kind' => 'positionGrid',
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'eq'   => 'none',
+				),
 			),
 			'watermarkMargin'                =>
 			array(
 				'type'                    => 'integer',
 				'default'                 => 10,
 				'minimum'                 => 0,
-				'maximum'                 => 50,
-				'editorLabel'             => 'Watermark margin',
-				'description'             => 'Space from the edge of the image (0–50 px).',
+				'maximum'                 => 100,
+				'editorLabel'             => 'Distance from the edge',
+				'description'             => 'Space from the edge of the image (px).',
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => 0,
+					'max'  => 100,
+					'step' => 1,
+				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'eq'   => 'none',
+				),
 			),
-			'watermarkImageDimensionWidth'   =>
+			'watermarkOpacity'               =>
 			array(
 				'type'                    => 'integer',
-				'default'                 => 100,
-				'editorLabel'             => 'Width',
-				'description'             => 'Max width in pixels (0 = automatic).',
+				'default'                 => 60,
+				'minimum'                 => 0,
+				'maximum'                 => 100,
+				'editorLabel'             => 'Opacity',
+				'editorControl'           =>
+				array(
+					'kind' => 'range',
+					'min'  => 0,
+					'max'  => 100,
+					'step' => 1,
+				),
 				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'eq'   => 'none',
+				),
+			),
+			'sectionAppliesTo'               =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Applies to',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
 				'editorSidebarNestedOnly' => true,
 			),
-			'watermarkImageDimensionHeight'  =>
+			'watermarkApplyScope'            =>
 			array(
-				'type'                    => 'integer',
-				'default'                 => 0,
-				'editorLabel'             => 'Height',
-				'description'             => 'Max height in pixels (0 = automatic).',
+				'type'                    => 'string',
+				'default'                 => 'all',
+				'enum'                    =>
+				array(
+					0 => 'all',
+					1 => 'selected',
+				),
+				'editorLabel'             => 'Applies to',
+				'enumOptionLabels'        =>
+				array(
+					'all'      => 'All images',
+					'selected' => 'Selected only',
+				),
+				'editorControl'           =>
+				array(
+					'kind' => 'watermarkApplyScope',
+				),
+				'editorDescription'       => 'When Selected only, uses the images selected on the preview canvas (Select multiple).',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'eq'   => 'none',
+				),
 			),
 			'watermarkEnableBackup'          =>
 			array(
@@ -3113,12 +4611,25 @@ return array(
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
+			'watermarkBurnInHint'            =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Watermark burn-in',
+				'editorDescription'       => 'Watermark writes into the image files. Changing settings and clicking Watermark images again restores originals from backup (when enabled) and applies the new watermark. Remove watermark also needs backups.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 			'watermarkApplyToExistingImages' =>
 			array(
 				'type'                    => 'string',
 				'default'                 => '',
 				'description'             => 'UI-only placeholder; Pro applies watermark via AJAX (save gallery first).',
-				'editorLabel'             => 'Watermark inserted images',
+				'editorLabel'             => 'Watermark images',
 				'editorControl'           =>
 				array(
 					'kind'        => 'actionButton',
@@ -3127,6 +4638,11 @@ return array(
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'watermark.watermarkType',
+					'eq'   => 'none',
+				),
 			),
 			'watermarkRemoveWatermark'       =>
 			array(
@@ -3146,27 +4662,13 @@ return array(
 		),
 		'exif'            =>
 		array(
-			'enableExif'       =>
+			'enableExif'        =>
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'EXIF',
+				'editorLabel'              => 'Show shooting data',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'EXIF',
-					'groupedPaths' =>
-					array(
-						0 => 'exif.exifCamera',
-						1 => 'exif.exifLens',
-						2 => 'exif.exifShutterSpeed',
-						3 => 'exif.exifAperture',
-						4 => 'exif.exifFocalLength',
-						5 => 'exif.exifIso',
-						6 => 'exif.exifDate',
-					),
-				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Looking to add EXIF image info functionality to your lightbox?',
@@ -3178,65 +4680,177 @@ return array(
 					'extensionSlug'      => 'modula-exif',
 				),
 			),
-			'exifCamera'       =>
+			'enableExifOffHint' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Shooting data off hint',
+				'editorDescription'       => 'Show shooting data is off, so nothing here is shown in the lightbox.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'exifCamera'        =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
 				'editorLabel'             => 'Camera',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
 			),
-			'exifLens'         =>
+			'exifLens'          =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
 				'editorLabel'             => 'Lens',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
 			),
-			'exifShutterSpeed' =>
+			'exifShutterSpeed'  =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
 				'editorLabel'             => 'Shutter speed',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
 			),
-			'exifAperture'     =>
+			'exifAperture'      =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
 				'editorLabel'             => 'Aperture',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
 			),
-			'exifFocalLength'  =>
+			'exifFocalLength'   =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
 				'editorLabel'             => 'Focal length',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
 			),
-			'exifIso'          =>
+			'exifIso'           =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
 				'editorLabel'             => 'ISO',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
 			),
-			'exifDate'         =>
+			'exifDate'          =>
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
 				'editorLabel'             => 'Date & time',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
+			),
+			'sectionResult'     =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Result',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
+			),
+			'exifResultPreview' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Result preview',
+				'editorControl'           =>
+				array(
+					'kind' => 'exifResultPreview',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
+			),
+			'exifResultHint'    =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Result hint',
+				'editorDescription'       => 'Images shot without this data simply skip the missing parts.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+				'editorDisabledWhen'      =>
+				array(
+					'path' => 'exif.enableExif',
+					'eq'   => false,
+				),
 			),
 		),
 		'licensing'       =>
 		array(
+			'sectionLicense'         =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'License & credit',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 			'imageLicensing'         =>
 			array(
 				'type'                     => 'string',
@@ -3252,23 +4866,24 @@ return array(
 					6 => 'by-nd',
 					7 => 'cc0',
 				),
-				'editorLabel'              => 'License type',
-				'editorDescription'        => 'Pick how this gallery is licensed. Author and company lines come from Modula global image licensing settings.',
+				'editorLabel'              => 'License',
 				'enumOptionLabels'         =>
 				array(
-					'none'     => 'None',
-					'by'       => 'Attribution 4.0 International License (CC BY 4.0)',
-					'by-sa'    => 'Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)',
-					'by-nc'    => 'Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)',
-					'by-nc-sa' => 'Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)',
-					'by-nc-nd' => 'Attribution-NonCommercial-NoDerivatives 4.0 International License (CC BY-NC-ND 4.0)',
-					'by-nd'    => 'Attribution-NoDerivatives 4.0 International License (CC BY-ND 4.0)',
-					'cc0'      => 'CC0 Universal Public Domain Dedication license (CC0)',
+					'none'     => 'All rights reserved',
+					'by'       => 'CC BY 4.0',
+					'by-sa'    => 'CC BY-SA 4.0',
+					'by-nc'    => 'CC BY-NC 4.0',
+					'by-nc-sa' => 'CC BY-NC-SA 4.0',
+					'by-nc-nd' => 'CC BY-NC-ND 4.0',
+					'by-nd'    => 'CC BY-ND 4.0',
+					'cc0'      => 'CC0',
 				),
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
+				'editorSidebarNestedOnly'  => true,
 				'editorControl'            =>
 				array(
+					'kind'         => 'licenseImageSelect',
 					'optionImages' =>
 					array(
 						'none'     => '',
@@ -3292,20 +4907,51 @@ return array(
 					'extensionSlug'      => 'modula-image-licensing',
 				),
 			),
+			'author'                 =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Credit line',
+				'editorDescription'       => 'Author name for attribution on this gallery.',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'company'                =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Company',
+				'editorDescription'       => 'Company or copyright notice for this gallery.',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
+			),
+			'sectionWhereItShows'    =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Where it shows',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
 			'displayWithDescription' =>
 			array(
-				'type'              => 'boolean',
-				'default'           => false,
-				'editorLabel'       => 'Show license under gallery',
-				'editorDescription' => 'Author and company come from Modula global image licensing settings.',
-				'editorShowInLite'  => false,
+				'type'                    => 'boolean',
+				'default'                 => false,
+				'editorLabel'             => 'Under the gallery',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
 			),
 			'showOnLightbox'         =>
 			array(
-				'type'             => 'boolean',
-				'default'          => true,
-				'editorLabel'      => 'Show license in lightbox',
-				'editorShowInLite' => false,
+				'type'                    => 'boolean',
+				'default'                 => true,
+				'editorLabel'             => 'In the lightbox',
+				'editorShowInLite'        => false,
+				'editorSidebarNestedOnly' => true,
 			),
 		),
 		'comments'        =>
@@ -3314,18 +4960,9 @@ return array(
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Comments',
+				'editorLabel'              => 'Enable comments',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
-				'editorSidebarNestedPanel' =>
-				array(
-					'title'        => 'Comments',
-					'groupedPaths' =>
-					array(
-						0 => 'comments.toggleComments',
-						1 => 'comments.startCollapsed',
-					),
-				),
 				'editorLightboxLiteUpsell' =>
 				array(
 					'title'              => 'Want visitors to discuss images right on your gallery?',
@@ -3336,6 +4973,18 @@ return array(
 					'getPremiumLabel'    => 'Get Premium!',
 					'extensionSlug'      => 'modula-comments',
 				),
+			),
+			'sectionDisplay' =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Display',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 			'toggleComments' =>
 			array(
@@ -3443,12 +5092,25 @@ return array(
 		),
 		'instagram'       =>
 		array(
+			'accountPanel'      =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Account',
+				'editorControl'           =>
+				array(
+					'kind' => 'instagramAccount',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+				'editorShowInLite'        => false,
+			),
 			'syncWithInstagram' =>
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Sync with Instagram',
-				'editorDescription'        => 'Connect the account under Modula → Social media first.',
+				'editorLabel'              => 'Auto-update from Instagram',
+				'editorDescription'        => 'When connected, Modula refreshes this gallery about every 6 hours.',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
 				'editorLightboxLiteUpsell' =>
@@ -3461,6 +5123,87 @@ return array(
 					'getPremiumLabel'    => 'Get Premium!',
 					'extensionSlug'      => 'modula-instagram',
 				),
+			),
+			'managePhotos'      =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Manage photos',
+				'editorControl'           =>
+				array(
+					'kind'        => 'actionButton',
+					'action'      => 'instagram_manage_photos',
+					'buttonLabel' => 'Manage photos',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+				'editorShowInLite'        => false,
+			),
+			'cronNote'          =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Sync schedule note',
+				'editorDescription'       => 'Connect an account to use these. Auto-update runs about every 6 hours when enabled.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+		),
+		'exportImport'    =>
+		array(
+			'sectionPresets'       =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Presets',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'galleryDefaultsPanel' =>
+			array(
+				'type'                           => 'string',
+				'default'                        => '',
+				'editorShowInLite'               => true,
+				'editorOmitControlInLite'        => true,
+				'editorRequiresExtensionEnabled' => 'modula-defaults',
+				'editorLabel'                    => 'Presets',
+				'editorControl'                  =>
+				array(
+					'kind' => 'galleryDefaultsShell',
+				),
+				'editorPresentationOnly'         => true,
+				'editorSidebarNestedOnly'        => true,
+				'editorLightboxLiteUpsell'       =>
+				array(
+					'title'              => 'Reuse gallery settings as presets?',
+					'needsProMessage'    => "Save this gallery’s settings as a preset, then apply that preset to new galleries so you do not rebuild the same layout, lightbox, and captions each time.\n\nPresets copy settings only — images stay in this gallery. To move a whole gallery (images included), use WordPress Tools → Export and Modula’s importer.",
+					'compareUrl'         => 'https://wp-modula.com/free-vs-pro/?utm_source=modula-lite&utm_medium=settings-editor&utm_campaign=upsell&utm_term=lite-vs-pro',
+					'pricingUrl'         => 'https://wp-modula.com/pricing/?utm_source=upsell&utm_medium=settings-editor-defaults&utm_campaign=defaults-addon',
+					'freeVsPremiumLabel' => 'Free vs Premium',
+					'getPremiumLabel'    => 'Get Premium!',
+					'extensionSlug'      => 'modula-defaults',
+				),
+			),
+			'toolsNote'            =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Full export note',
+				'editorDescription'       => 'To copy a whole gallery including images, use WordPress Tools → Export and Modula’s importer. This panel saves settings presets only.',
+				'editorControl'           =>
+				array(
+					'kind' => 'infoCallout',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
 			),
 		),
 	),
@@ -3827,19 +5570,25 @@ return array(
 	),
 	'imageMetadataModal'           =>
 	array(
-		'description' => 'Tabs and field order for the live preview “Edit metadata” modal (settings editor). Field definitions live under `items`.',
+		'description' => 'Tabs and field order for per-image edit UI in the settings editor (Image sidebar panel; content-block modal still consumes the same field catalog). Field definitions live under `items`.',
 		'tabs'        =>
 		array(
 			array(
 				'name'      => 'content',
-				'title'     => 'Content',
+				'title'     => 'Text',
 				'fieldKeys' => array( 'title', 'alt', 'caption' ),
 			),
 			array(
 				'name'      => 'link',
-				'title'     => 'Link & appearance',
+				'title'     => 'Link',
 				'fieldKeys' => array(
 					'link',
+				),
+			),
+			array(
+				'name'      => 'display',
+				'title'     => 'Focus point',
+				'fieldKeys' => array(
 					'halign',
 					'valign',
 					'togglelightbox',
