@@ -13,10 +13,8 @@ import {
 	buildCustomGridRglLayout,
 	itemHasSavedCustomGridPlacement,
 } from './customGridLayout';
-import {
-	splitItemsOnEditorPageBreaks,
-	stripEditorPageBreaks,
-} from './editorPreviewPageBreaks';
+import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
+import { previewCatalogPagesFromGalleryState } from './previewCatalogPages';
 
 /** Fallback when preview container is not measured yet. */
 export const CUSTOM_GRID_REPACK_FALLBACK_WIDTH = 1200;
@@ -50,9 +48,9 @@ export function itemsHaveSavedCustomGridLayout(items) {
 /**
  * Mark that the next custom-grid preview mount should repack (sidebar type change).
  *
- * @param {unknown}        prevType
- * @param {unknown}        nextType
- * @param {unknown} [items] Preview/store item rows used to skip when layout exists.
+ * @param {unknown} prevType
+ * @param {unknown} nextType
+ * @param {unknown} [items]  Preview/store item rows used to skip when layout exists.
  */
 export function markCustomGridRepackAfterGalleryTypeChange(
 	prevType,
@@ -158,20 +156,32 @@ export function measureCustomGridPreviewWidth() {
 }
 
 /**
- * Pack every editor page-break section after coords were cleared.
+ * @param {import('@reduxjs/toolkit').Store} store  Gallery Redux store.
+ * @param {Object}                           config Gallery flat config.
+ * @return {Object[][]} Page groups from the current store catalog.
+ */
+function previewCatalogChunksFromStore(store, config) {
+	const state = store.getState();
+	return previewCatalogPagesFromGalleryState(state?.items?.items ?? [], {
+		settings: state?.gallery?.settings,
+		metadata: state?.gallery?.metadata,
+		config,
+	});
+}
+
+/**
+ * Pack every preview catalog page after coords were cleared.
  *
- * @param {import('@reduxjs/toolkit').Store} store
- * @param {Object}                           config
- * @param {number}                           width
+ * @param {import('@reduxjs/toolkit').Store} store  Gallery Redux store.
+ * @param {Object}                           config Gallery flat config.
+ * @param {number}                           width  Packer width in px.
+ * @return {void} Nothing.
  */
 function packAllCustomGridSections(store, config, width) {
-	const sectionCount = splitItemsOnEditorPageBreaks(
-		store.getState()?.items?.items ?? []
-	).length;
+	const sectionCount = previewCatalogChunksFromStore(store, config).length;
 
 	for (let sectionIndex = 0; sectionIndex < sectionCount; sectionIndex++) {
-		const displayItems = store.getState()?.items?.items ?? [];
-		const chunks = splitItemsOnEditorPageBreaks(displayItems);
+		const chunks = previewCatalogChunksFromStore(store, config);
 		const chunk = chunks[sectionIndex];
 		if (!chunk?.length) {
 			continue;
@@ -193,8 +203,8 @@ function packAllCustomGridSections(store, config, width) {
  * Clear saved grid positions and run first-fit pack for every pagination section.
  *
  * @param {import('@reduxjs/toolkit').Store} store
- * @param {Object}                         config Gallery config (columns, gutter, type).
- * @param {number}                         containerWidth Measured preview width (px).
+ * @param {Object}                           config         Gallery config (columns, gutter, type).
+ * @param {number}                           containerWidth Measured preview width (px).
  * @return {boolean} True when items were repacked.
  */
 export function repackCustomGridPreviewItems(store, config, containerWidth) {
@@ -222,7 +232,7 @@ export function repackCustomGridPreviewItems(store, config, containerWidth) {
  * After enabling pagination on custom-grid: clear absolute coords and pack each page independently.
  *
  * @param {import('@reduxjs/toolkit').Store} store
- * @param {Object}                           config Gallery config.
+ * @param {Object}                           config           Gallery config.
  * @param {number}                           [containerWidth]
  * @return {boolean}
  */
@@ -250,7 +260,7 @@ export function repackCustomGridAfterPaginationEnable(
  * After disabling pagination on custom-grid: reflow all items into one continuous packed layout.
  *
  * @param {import('@reduxjs/toolkit').Store} store
- * @param {Object}                           config Gallery config.
+ * @param {Object}                           config           Gallery config.
  * @param {number}                           [containerWidth]
  * @return {boolean}
  */
@@ -271,9 +281,8 @@ export function reflowCustomGridAfterPaginationDisable(
 	const cleared = core.map(clearCustomGridPositionFields);
 	applyCoreItemsToPreviewStore(store, cleared);
 
-	const displayItems = store.getState()?.items?.items ?? [];
-	const chunks = splitItemsOnEditorPageBreaks(displayItems);
-	// Pagination off → markers stripped; expect a single chunk of the full list.
+	const chunks = previewCatalogChunksFromStore(store, config);
+	// Pagination off → one chunk of the full catalog.
 	const chunk = chunks[0] ?? cleared;
 	if (!chunk.length) {
 		return false;

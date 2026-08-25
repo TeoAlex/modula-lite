@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
 import EditorPreviewPageBreakDivider from '../components/EditorPreviewPageBreakDivider';
 import { galleryItemRowKey } from '../utils/galleryItemIdentity';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import { usePreviewCatalogChunks } from '../hooks/usePreviewCatalogChunks';
 import { useContainerWidth } from '../hooks/useContainerWidth';
 import {
 	useResponsiveColumns,
@@ -231,7 +231,7 @@ export default function EqualCellGridLayout({ variant = 'uniform' }) {
 							: {}),
 					};
 
-	const chunks = splitItemsOnEditorPageBreaks(items);
+	const chunks = usePreviewCatalogChunks(items, config);
 	const cellProps = {
 		config,
 		classes,

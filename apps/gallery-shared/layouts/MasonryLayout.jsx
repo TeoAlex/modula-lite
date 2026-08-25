@@ -14,7 +14,7 @@ import {
 	useResponsiveGutter,
 } from '../hooks/useResponsiveColumns';
 import { galleryItemRowKey } from '../utils/galleryItemIdentity';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import { usePreviewCatalogChunks } from '../hooks/usePreviewCatalogChunks';
 import { captionPlacementLayoutKey } from '../utils/captionPlacement';
 
 function masonryGutterProp(raw) {
@@ -36,7 +36,7 @@ export default function MasonryLayout() {
 	const gutter = masonryGutterProp(gutterRaw);
 	const layoutPlacementKey = captionPlacementLayoutKey(config);
 
-	const chunks = splitItemsOnEditorPageBreaks(items);
+	const chunks = usePreviewCatalogChunks(items, config);
 
 	if (chunks.length <= 1) {
 		const chunk = Array.isArray(chunks[0]) ? chunks[0] : [];

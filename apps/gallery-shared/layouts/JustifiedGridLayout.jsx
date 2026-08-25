@@ -16,7 +16,7 @@ import GalleryItem from '../components/GalleryItem';
 import EditorPreviewPageBreakDivider from '../components/EditorPreviewPageBreakDivider';
 import { buildLayoutFlat } from '../utils/justifiedLayout';
 import { useContainerWidth } from '../hooks/useContainerWidth';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import { usePreviewCatalogChunks } from '../hooks/usePreviewCatalogChunks';
 import { isCaptionBelowImage } from '../utils/captionPlacement';
 
 const ROW_DEBUG_COLORS = [
@@ -278,7 +278,7 @@ export default function JustifiedGridLayout() {
 	const lastRowAlignment = config?.lastRow ?? 'justify';
 	const captionBelowImage = isCaptionBelowImage(config);
 
-	const chunks = useMemo(() => splitItemsOnEditorPageBreaks(items), [items]);
+	const chunks = usePreviewCatalogChunks(items, config);
 
 	const totalItems = useMemo(
 		() => chunks.reduce((n, c) => n + c.length, 0),

@@ -1,20 +1,20 @@
 /**
- * Split custom-grid items into layout chunks (editor page dividers vs visitor append pages).
+ * Split custom-grid items into layout chunks (preview catalog pages vs visitor append pages).
  *
- * Settings-editor preview: always prefer editor page-break markers when Pagination is on
- * (numbered, load more, or infinite scroll) so every image stays visible with “next page” dividers.
+ * Settings-editor preview: page groups from previewCatalogPages so every gallery
+ * item stays visible with “next page” dividers. Visitor append pagination still
+ * chunks by per-page for packer gaps (not preview page dividers).
  *
  * @package
  */
 
 import { isAppendPaginationMode } from '../store/clientLogic';
 import { isSettingsEditorPreview } from './displayContext';
-import { splitItemsOnEditorPageBreaks } from './editorPreviewPageBreaks';
-import { editorPreviewUsesNumberedPageBreakDividers } from './paginationFromSettings';
+import { previewCatalogPagesFromGalleryState } from './previewCatalogPages';
 
 /**
  * @param {Object[]|undefined} items
- * @return {Object[]}
+ * @return {Object[]} Gallery items without leftover divider rows.
  */
 function realItemsOnly(items) {
 	if (!Array.isArray(items)) {
@@ -26,7 +26,7 @@ function realItemsOnly(items) {
 /**
  * @param {Object[]} items
  * @param {number}   perPage
- * @return {Array<Object[]>}
+ * @return {Array<Object[]>} Page groups of `perPage` gallery items.
  */
 function splitVisitorAppendPages(items, perPage) {
 	const step = Math.max(1, perPage);
@@ -38,24 +38,27 @@ function splitVisitorAppendPages(items, perPage) {
 }
 
 /**
- * @param {Object[]|undefined} items
+ * @param {Object[]|undefined}                                                   items
  * @param {{
  *   pagination?: { enabled?: boolean, mode?: string, perPage?: number },
  *   settings?: Object,
  *   metadata?: { displayContext?: string },
+ *   config?: Object,
  * }} options
- * @return {Array<Object[]>}
+ * @return {Array<Object[]>} Page groups for custom-grid packing.
  */
 export function splitCustomGridDisplayChunks(items, options = {}) {
-	const { pagination, settings, metadata } = options;
-	const list = realItemsOnly(items);
+	const { pagination, settings, metadata, config } = options;
 
-	if (
-		isSettingsEditorPreview(metadata) &&
-		editorPreviewUsesNumberedPageBreakDividers(settings || {})
-	) {
-		return splitItemsOnEditorPageBreaks(items);
+	if (isSettingsEditorPreview(metadata)) {
+		return previewCatalogPagesFromGalleryState(items, {
+			settings,
+			metadata,
+			config,
+		});
 	}
+
+	const list = realItemsOnly(items);
 
 	if (pagination?.enabled && isAppendPaginationMode(pagination.mode)) {
 		return splitVisitorAppendPages(list, pagination.perPage || 12);

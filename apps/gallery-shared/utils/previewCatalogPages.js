@@ -9,6 +9,7 @@
 
 import { isSettingsEditorPreview } from './displayContext';
 import { editorPreviewPageBreakStep } from './paginationFromSettings';
+import { getForcedPreviewViewport } from './resolvePreviewViewport';
 
 const PREVIEW_PAGE_DIVIDER_SKIP_LAYOUTS = new Set([
 	'slider',
@@ -83,4 +84,22 @@ export function previewCatalogPages(items, options = {}) {
 	}
 
 	return chunkByStep(catalog, step);
+}
+
+/**
+ * @param {unknown}                     items              Preview catalog (gallery items).
+ * @param {Object}                      [gallery]          Gallery slice fields used to derive chunks.
+ * @param {Object}                      [gallery.settings] Grouped v2 settings.
+ * @param {{ displayContext?: string }} [gallery.metadata] Display context metadata.
+ * @param {Object}                      [gallery.config]   Flat gallery config (type + preview viewport).
+ * @return {Object[][]} Page groups for preview page dividers.
+ */
+export function previewCatalogPagesFromGalleryState(items, gallery = {}) {
+	const { settings, metadata, config } = gallery;
+	return previewCatalogPages(items, {
+		settings,
+		metadata,
+		layoutType: config?.type,
+		previewViewport: getForcedPreviewViewport(config) || undefined,
+	});
 }

@@ -64,6 +64,8 @@ export default function FocusPointModal({
 	const { runPersistTask } = useTakeoverSaveStatus();
 	const reduxItems = useSelector((s) => s.items.items);
 	const galleryConfig = useSelector((s) => s.gallery.config);
+	const gallerySettings = useSelector((s) => s.gallery.settings);
+	const galleryMetadata = useSelector((s) => s.gallery.metadata);
 	const reduxGalleryId = useSelector((s) => s.gallery.galleryId ?? 0);
 
 	const item = useMemo(() => {
@@ -109,6 +111,8 @@ export default function FocusPointModal({
 				items: reduxItems,
 				config: galleryConfig,
 				galleryId: galleryId || reduxGalleryId,
+				settings: gallerySettings,
+				metadata: galleryMetadata,
 			});
 			if (cg) {
 				return {
@@ -130,6 +134,8 @@ export default function FocusPointModal({
 		focusCropHints,
 		reduxItems,
 		galleryConfig,
+		gallerySettings,
+		galleryMetadata,
 		galleryId,
 		reduxGalleryId,
 	]);

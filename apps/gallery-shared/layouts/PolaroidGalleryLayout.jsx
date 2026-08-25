@@ -29,7 +29,7 @@ import { polaroidTransformForIndex } from '../utils/polaroidTransform';
 import { polaroidFrameBoxShadow } from '../utils/polaroidFrameShadow';
 import { isCaptionBelowImage } from '../utils/captionPlacement';
 import { galleryItemRowKey } from '../utils/galleryItemIdentity';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import { usePreviewCatalogChunks } from '../hooks/usePreviewCatalogChunks';
 import { resolveResponsiveGalleryHeight } from '../utils/resolvePreviewViewport';
 
 const DEFAULT_POLAROID = {
@@ -107,7 +107,7 @@ export default function PolaroidGalleryLayout() {
 		: chinHeight;
 	const chinInset = resolvePolaroidChinInset(framePadding);
 
-	const chunks = useMemo(() => splitItemsOnEditorPageBreaks(items), [items]);
+	const chunks = usePreviewCatalogChunks(items, config);
 
 	const pageSections = useMemo(() => {
 		if (containerWidth <= 0) {

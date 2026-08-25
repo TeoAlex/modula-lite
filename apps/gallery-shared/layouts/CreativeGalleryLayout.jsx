@@ -19,7 +19,7 @@ import {
 	hashLayoutSeedString,
 } from '../utils/packeryLayout';
 import { galleryItemRowKey } from '../utils/galleryItemIdentity';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import { usePreviewCatalogChunks } from '../hooks/usePreviewCatalogChunks';
 import { isCaptionBelowImage } from '../utils/captionPlacement';
 
 export default function CreativeGalleryLayout() {
@@ -38,7 +38,7 @@ export default function CreativeGalleryLayout() {
 	const tileShellOverflow =
 		parseInt(config?.shadowSize ?? 0, 10) > 0 ? 'visible' : 'hidden';
 
-	const chunks = useMemo(() => splitItemsOnEditorPageBreaks(items), [items]);
+	const chunks = usePreviewCatalogChunks(items, config);
 
 	const pageSections = useMemo(() => {
 		if (containerWidth <= 0) {

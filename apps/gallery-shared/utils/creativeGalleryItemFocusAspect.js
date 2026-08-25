@@ -10,11 +10,8 @@
 
 import { isCaptionBelowImage } from './captionPlacement';
 import { galleryItemRowKey } from './galleryItemIdentity';
-import { splitItemsOnEditorPageBreaks } from './editorPreviewPageBreaks';
-import {
-	generatePackeryTiles,
-	hashLayoutSeedString,
-} from './packeryLayout';
+import { previewCatalogPagesFromGalleryState } from './previewCatalogPages';
+import { generatePackeryTiles, hashLayoutSeedString } from './packeryLayout';
 import { resolveResponsiveGalleryHeight } from './resolvePreviewViewport';
 
 /**
@@ -85,13 +82,15 @@ export function readCreativeGalleryTileAspectFromDom(imageId) {
 /**
  * Locate the packery tile for an item using the same seed as `CreativeGalleryLayout`.
  *
- * @param {Object}                       params
- * @param {Object}                       params.item
- * @param {Array<Object>}                params.items      Redux items (may include page breaks)
- * @param {Object}                       params.config     Gallery config
- * @param {number}                       params.galleryId
- * @param {number|null|undefined}        [params.containerWidth]
- * @return {{ ratio: number, label: string, tileW: number, tileH: number }|null}
+ * @param {Object}                      params
+ * @param {Object}                      params.item
+ * @param {Array<Object>}               params.items            Preview catalog (gallery items)
+ * @param {Object}                      params.config           Gallery config
+ * @param {number}                      params.galleryId
+ * @param {number|null|undefined}       [params.containerWidth]
+ * @param {Object}                      [params.settings]       Grouped v2 settings.
+ * @param {{ displayContext?: string }} [params.metadata]       Display context metadata.
+ * @return {{ ratio: number, label: string, tileW: number, tileH: number }|null} Tile aspect, or null when unknown.
  */
 export function resolveCreativeGalleryTileAspect({
 	item,
@@ -99,6 +98,8 @@ export function resolveCreativeGalleryTileAspect({
 	config,
 	galleryId,
 	containerWidth,
+	settings,
+	metadata,
 }) {
 	if (!item || !Array.isArray(items) || !config) {
 		return null;
@@ -115,13 +116,15 @@ export function resolveCreativeGalleryTileAspect({
 		return null;
 	}
 
-	const chunks = splitItemsOnEditorPageBreaks(items);
+	const chunks = previewCatalogPagesFromGalleryState(items, {
+		settings,
+		metadata,
+		config,
+	});
 	let sectionIndex = -1;
 	let tileIndex = -1;
 	const targetId =
-		item?.id !== undefined && item?.id !== null
-			? String(item.id)
-			: '';
+		item?.id !== undefined && item?.id !== null ? String(item.id) : '';
 
 	for (let si = 0; si < chunks.length; si++) {
 		const chunk = chunks[si];
@@ -174,13 +177,15 @@ export function resolveCreativeGalleryTileAspect({
 }
 
 /**
- * @param {Object}                params
- * @param {Object}                params.item
- * @param {Array<Object>}         params.items
- * @param {Object}                params.config
- * @param {number}                params.galleryId
- * @param {number|null|undefined} [params.containerWidth]
- * @return {{ ratio: number, label: string, tileW: number, tileH: number }|null}
+ * @param {Object}                      params
+ * @param {Object}                      params.item
+ * @param {Array<Object>}               params.items
+ * @param {Object}                      params.config
+ * @param {number}                      params.galleryId
+ * @param {number|null|undefined}       [params.containerWidth]
+ * @param {Object}                      [params.settings]       Grouped v2 settings.
+ * @param {{ displayContext?: string }} [params.metadata]       Display context metadata.
+ * @return {{ ratio: number, label: string, tileW: number, tileH: number }|null} Tile aspect, or null when unknown.
  */
 export function getCreativeGalleryItemFocusAspect({
 	item,
@@ -188,6 +193,8 @@ export function getCreativeGalleryItemFocusAspect({
 	config,
 	galleryId,
 	containerWidth,
+	settings,
+	metadata,
 }) {
 	return (
 		readCreativeGalleryTileAspectFromDom(item?.id) ??
@@ -197,6 +204,8 @@ export function getCreativeGalleryItemFocusAspect({
 			config,
 			galleryId,
 			containerWidth,
+			settings,
+			metadata,
 		})
 	);
 }

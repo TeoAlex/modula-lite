@@ -34,7 +34,7 @@ import {
 	isGridItemLocked,
 } from '../utils/customGridLayout';
 import { galleryItemRowKey } from '../utils/galleryItemIdentity';
-import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
+import { usePreviewCatalogChunks } from '../hooks/usePreviewCatalogChunks';
 import { splitCustomGridDisplayChunks } from '../utils/customGridDisplayChunks';
 import { applyCustomGridLayoutSectionToStore } from '../utils/applyCustomGridLayoutSectionToStore';
 import { editorPreviewUsesNumberedPageBreakDividers } from '../utils/paginationFromSettings';
@@ -101,7 +101,7 @@ function CustomGridColumnFlowLayout({
 	);
 
 	const gutter = masonryGutterProp(gutterRaw);
-	const chunks = useMemo(() => splitItemsOnEditorPageBreaks(items), [items]);
+	const chunks = usePreviewCatalogChunks(items, config);
 
 	if (chunks.length <= 1) {
 		const chunk = Array.isArray(chunks[0]) ? chunks[0] : [];
@@ -610,8 +610,8 @@ export default function CustomGridLayout() {
 	const { containerRef, containerWidth } = useContainerWidth(0);
 
 	const chunkOptions = useMemo(
-		() => ({ pagination, settings, metadata }),
-		[pagination, settings, metadata]
+		() => ({ pagination, settings, metadata, config }),
+		[pagination, settings, metadata, config]
 	);
 
 	const isEditorPreview = isSettingsEditorPreview(metadata);
