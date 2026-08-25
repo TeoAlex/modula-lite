@@ -1,5 +1,7 @@
 /**
- * Keep Redux items + originalItems in sync after editor-preview mutations (respect page-break markers).
+ * Keep Redux items + originalItems in sync after editor-preview mutations.
+ *
+ * @package
  */
 import { applyCoreItemsToPreviewStore } from 'gallery-shared/utils/applyCoreItemsToPreviewStore';
 import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';

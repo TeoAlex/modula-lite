@@ -15,25 +15,24 @@ import {
 } from '../constants/galleryLayoutDefaults';
 import { normalizeGalleryDomId } from './galleryRootSelector';
 import { settingsToConfig } from './settingsToConfig';
-import { insertEditorPreviewPageBreaks } from './editorPreviewPageBreaks';
 import {
 	clientPaginationTotals,
 	getPageSlice,
 	isAppendPaginationMode,
 } from '../store/clientLogic';
 import {
-	editorPreviewPageBreakStep,
 	isPaginationModeEnabledFromFlatLike,
 	paginationFlatFromGroupedSettings,
 	paginationFromGroupedSettings,
 } from './paginationFromSettings';
 import { isSettingsEditorPreview } from './displayContext';
+import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
 import { buildFilteringFromSettings } from './filterBarModel';
 
 /**
  * Build fetchFunction for server-side pagination/filter (REST modula/v2/gallery/{id}/items).
  *
- * @param {string} itemsUrl Absolute or relative REST URL from PHP catalogApi.itemsUrl.
+ * @param {string}                itemsUrl    Absolute or relative REST URL from PHP catalogApi.itemsUrl.
  * @param {number|null|undefined} shuffleSeed Seed from bootstrap metadata when shuffle on load is enabled.
  * @return {null|(function(Object): Promise<Object>)} Fetcher, or null if URL missing.
  */
@@ -298,31 +297,8 @@ export function buildPreloadedState(data, element) {
 		items = [...rawItems];
 	}
 
-	const skipEditorPageBreakLayouts = new Set([
-		'slider',
-		'story',
-		'bnb',
-		'parallax-masonry',
-	]);
-	if (
-		isSettingsEditorPreviewContext &&
-		!skipEditorPageBreakLayouts.has(layoutType)
-	) {
-		const previewViewportForBreaks =
-			data.previewViewport === 'desktop' ||
-			data.previewViewport === 'tablet' ||
-			data.previewViewport === 'mobile'
-				? data.previewViewport
-				: undefined;
-		const step = editorPreviewPageBreakStep(
-			settings,
-			previewViewportForBreaks
-				? { previewViewport: previewViewportForBreaks }
-				: {}
-		);
-		if (step !== null) {
-			items = insertEditorPreviewPageBreaks(items, step);
-		}
+	if (isSettingsEditorPreviewContext) {
+		items = stripEditorPageBreaks(items);
 	}
 
 	const catalogFetch = isSettingsEditorPreviewContext
@@ -349,7 +325,9 @@ export function buildPreloadedState(data, element) {
 		},
 		items: {
 			items,
-			originalItems: [...rawItems],
+			originalItems: isSettingsEditorPreviewContext
+				? stripEditorPageBreaks(rawItems)
+				: [...rawItems],
 			filteredItems: null,
 		},
 		pagination,

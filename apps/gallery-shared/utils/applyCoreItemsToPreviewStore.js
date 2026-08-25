@@ -1,49 +1,25 @@
 /**
- * Sync Redux `items` + `originalItems` after core list changes (editor preview + page breaks).
+ * Sync Redux `items` + `originalItems` after core list changes.
+ *
+ * The preview catalog is gallery items only. Preview page dividers are painted
+ * at render from previewCatalogPages, not stored as fake rows.
  *
  * @package
  */
 
 import { setItems, setOriginalItems } from '../store/slices/itemsSlice';
-import { insertEditorPreviewPageBreaks } from './editorPreviewPageBreaks';
-import { DEFAULT_GALLERY_TYPE } from '../constants/galleryLayoutDefaults';
-import { editorPreviewPageBreakStep } from './paginationFromSettings';
-import { getForcedPreviewViewport } from './resolvePreviewViewport';
+import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
 import { applyVideoPosterFieldsToPreviewItem } from '../video/videoGalleryModel';
 
-const SKIP_EDITOR_PAGE_BREAK_LAYOUTS = new Set([
-	'slider',
-	'story',
-	'bnb',
-	'parallax-masonry',
-	'template',
-]);
-
 /**
- * @param {import('@reduxjs/toolkit').Store} store
- * @param {Object[]}                         coreItems Rows without editorPageBreak synthetic items.
+ * @param {import('@reduxjs/toolkit').Store} store     Gallery Redux store.
+ * @param {Object[]}                         coreItems Preview catalog (gallery items).
+ * @return {void} Nothing.
  */
 export function applyCoreItemsToPreviewStore(store, coreItems) {
-	const state = store.getState();
-	const layoutType = state.gallery.config?.type || DEFAULT_GALLERY_TYPE;
-	const metadata = state.gallery.metadata;
-	const isEditorPreview =
-		metadata?.displayContext === 'settings-editor-preview';
-	const settings = state.gallery.settings || {};
-	const previewViewport = getForcedPreviewViewport(state.gallery.config);
-	const normalizedCore = (Array.isArray(coreItems) ? coreItems : []).map(
-		(row) => applyVideoPosterFieldsToPreviewItem(row)
-	);
-	let display = [...normalizedCore];
-	if (isEditorPreview && !SKIP_EDITOR_PAGE_BREAK_LAYOUTS.has(layoutType)) {
-		const step = editorPreviewPageBreakStep(
-			settings,
-			previewViewport ? { previewViewport } : {}
-		);
-		if (step !== null) {
-			display = insertEditorPreviewPageBreaks([...normalizedCore], step);
-		}
-	}
-	store.dispatch(setItems(display));
-	store.dispatch(setOriginalItems([...normalizedCore]));
+	const catalog = stripEditorPageBreaks(
+		Array.isArray(coreItems) ? coreItems : []
+	).map((row) => applyVideoPosterFieldsToPreviewItem(row));
+	store.dispatch(setItems(catalog));
+	store.dispatch(setOriginalItems([...catalog]));
 }

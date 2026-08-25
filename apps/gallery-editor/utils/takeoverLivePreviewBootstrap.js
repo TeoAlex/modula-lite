@@ -23,10 +23,11 @@ import { clampMasonryGalleryWidth } from 'gallery-shared/utils/clampMasonryGalle
 import { markCustomGridRepackAfterGalleryTypeChange } from 'gallery-shared/utils/repackCustomGridPreviewItems';
 
 /**
- * Re-insert or strip editor preview page-break markers after pagination settings change.
- * Also refreshes Redux perPage/totalPages for the current preview viewport.
+ * Refresh Redux pagination totals after pagination settings or viewport change.
+ * The preview catalog stays gallery items only; layouts paint dividers at render.
  *
- * @param {import('@reduxjs/toolkit').Store} store
+ * @param {import('@reduxjs/toolkit').Store} store Gallery Redux store.
+ * @return {void} Nothing.
  */
 export function refreshEditorPreviewPageBreakMarkers(store) {
 	if (!store) {
