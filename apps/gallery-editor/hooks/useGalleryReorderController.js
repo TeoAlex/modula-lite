@@ -7,8 +7,10 @@ import {
 } from '@wordpress/element';
 import { arrayMove } from '@dnd-kit/sortable';
 import { useQueryClient } from '@tanstack/react-query';
-import { normalizeGalleryItemLookupString } from 'gallery-shared/utils/galleryItemIdentity';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
+import {
+	asGalleryItemList,
+	normalizeGalleryItemLookupString,
+} from 'gallery-shared/utils/galleryItemIdentity';
 import {
 	galleryApplySortingAndOrder,
 	gallerySetSortingMode,
@@ -115,7 +117,7 @@ function resolveBootstrapCoreItems(queryClient, galleryId) {
 	if (!Array.isArray(data?.items)) {
 		return [];
 	}
-	return data.items.filter((row) => !row?.editorPageBreak);
+	return data.items.slice();
 }
 
 /**
@@ -273,7 +275,7 @@ export function useGalleryReorderController({ galleryId }) {
 					);
 					const store = getGalleryPreviewReduxStore();
 					const previewCore = store
-						? stripEditorPageBreaks(store.getState().items.items)
+						? asGalleryItemList(store.getState().items.items)
 						: bootstrapCore;
 					const reorderedPreview = buildSortedMergedCoreForPersist(
 						previewCore,

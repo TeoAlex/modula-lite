@@ -56,7 +56,7 @@ function resolveLicensingCaptionForRow(row, config) {
  * @returns {boolean}
  */
 function isLightboxSlideRow(row, config) {
-	if (!row || typeof row !== 'object' || row.editorPageBreak) {
+	if (!row || typeof row !== 'object') {
 		return false;
 	}
 	if (isEmbeddedGalleryItemRow(row)) {

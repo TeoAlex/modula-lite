@@ -8,9 +8,9 @@
  * @package
  */
 
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { useEffect, useRef } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	seedTemplateContentBlocksForLayout,
 	templateLayoutNeedsReconcile,
@@ -49,7 +49,7 @@ export function useTemplateLayoutSideEffects({
 			if (seedingRef.current) {
 				return;
 			}
-			const core = stripEditorPageBreaks(store.getState().items.items);
+			const core = asGalleryItemList(store.getState().items.items);
 			if (!templateLayoutNeedsReconcile(core, slug)) {
 				return;
 			}

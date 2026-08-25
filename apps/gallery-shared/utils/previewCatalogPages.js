@@ -20,14 +20,11 @@ const PREVIEW_PAGE_DIVIDER_SKIP_LAYOUTS = new Set([
 ]);
 
 /**
- * @param {unknown} items
- * @return {Object[]} Gallery items without leftover divider rows.
+ * @param {unknown} items Preview catalog or visitor item list.
+ * @return {Object[]} Gallery items.
  */
 function asCatalog(items) {
-	if (!Array.isArray(items)) {
-		return [];
-	}
-	return items.filter((row) => !row?.editorPageBreak);
+	return Array.isArray(items) ? items : [];
 }
 
 /**

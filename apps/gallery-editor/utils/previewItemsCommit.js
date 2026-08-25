@@ -12,8 +12,10 @@ import {
 	applyVideoTemplateDisplayFieldsToPreviewItem,
 	isVideoTemplateRow,
 } from './videoTemplateItems';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
-import { storeIndexToCoreIndex } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+	storeIndexToCoreIndex,
+} from 'gallery-shared/utils/galleryItemIdentity';
 import { patchBootstrapQueryItems } from './patchBootstrapQueryItems';
 
 export { applyCoreItemsToPreviewStore };
@@ -46,10 +48,10 @@ export function stripStaleModulaRowIndex(rows) {
  * Apply core rows to Redux and patch the React Query bootstrap cache in one sync step
  * so hydration never merges stale bootstrap rows (replace / reorder races).
  *
- * @param {import('@reduxjs/toolkit').Store}                         store
+ * @param {import('@reduxjs/toolkit').Store}                           store
  * @param {import('@tanstack/react-query').QueryClient|null|undefined} queryClient
- * @param {number}                                                    galleryId
- * @param {Object[]}                                                  coreItems
+ * @param {number}                                                     galleryId
+ * @param {Object[]}                                                   coreItems
  */
 export function syncPreviewCoreToStoreAndBootstrap(
 	store,
@@ -131,7 +133,7 @@ function mergeBootstrapItemsSameLengthByPosition(currentItems, incomingItems) {
 /**
  * When bootstrap refetch omits embedded tiles, keep store rows in display order.
  *
- * @param {Object[]} currentItems Rows currently in the preview Redux store.
+ * @param {Object[]} currentItems  Rows currently in the preview Redux store.
  * @param {Object[]} incomingItems Rows from the latest bootstrap payload.
  * @return {Object[]}
  */
@@ -269,7 +271,7 @@ export function mergeBootstrapItemsPreservingEmbedded(
  * Reorder core preview rows to match attachment ID order (mirrors PHP `build_reordered_rows_from_order`).
  * Rows without a matching ID (embedded blocks, etc.) stay at the end in their relative order.
  *
- * @param {Object[]} coreItems  Rows without editor page-break markers.
+ * @param {Object[]} coreItems Preview catalog (gallery items).
  * @param {number[]} orderedIds Attachment IDs in the target order.
  * @return {Object[]}
  */
@@ -313,8 +315,8 @@ export function reorderCoreItemsByAttachmentIds(coreItems, orderedIds) {
 /**
  * Reorder core preview rows using reorder-panel sort keys and a key → row map.
  *
- * @param {Object[]}        coreItems
- * @param {string[]}        orderKeys
+ * @param {Object[]}                         coreItems
+ * @param {string[]}                         orderKeys
  * @param {Map<string, { rawRow?: Object }>} keyToRow
  * @return {Object[]}
  */
@@ -365,23 +367,19 @@ export function reorderCoreItemsBySortKeys(coreItems, orderKeys, keyToRow) {
 
 /**
  * @param {import('@reduxjs/toolkit').Store} store
- * @param {number}                           storeIndex Index in state.items.items (may include page breaks).
+ * @param {number}                           storeIndex Index in state.items.items.
  */
 export function removePreviewItemAtStoreIndex(store, storeIndex) {
 	const state = store.getState();
 	const items = state.items.items;
-	if (
-		storeIndex < 0 ||
-		storeIndex >= items.length ||
-		items[storeIndex]?.editorPageBreak
-	) {
+	if (storeIndex < 0 || storeIndex >= items.length) {
 		return;
 	}
 	const coreIndex = storeIndexToCoreIndex(items, storeIndex);
 	if (coreIndex < 0) {
 		return;
 	}
-	const core = stripEditorPageBreaks(items);
+	const core = asGalleryItemList(items);
 	core.splice(coreIndex, 1);
 	applyCoreItemsToPreviewStore(store, core);
 }
@@ -398,7 +396,7 @@ export function replacePreviewItemAtStoreIndex(store, storeIndex, nextItem) {
 	if (coreIndex < 0) {
 		return;
 	}
-	const core = stripEditorPageBreaks(items);
+	const core = asGalleryItemList(items);
 	core[coreIndex] = nextItem;
 	applyCoreItemsToPreviewStore(store, core);
 }

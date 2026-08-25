@@ -363,7 +363,7 @@ export function buildPackedCustomGridLayoutFromChunk(
 /**
  * Build react-grid-layout layout + gridConfig for one section chunk.
  *
- * @param {Object[]} chunk          - Items (no page-break rows)
+ * @param {Object[]} chunk          Gallery items for this section.
  * @param {number}   containerWidth - Measured width (px)
  * @param {Object}   config         - Gallery config
  * @return {{ layout: Array<{ i: string, x: number, y: number, w: number, h: number, static?: boolean }>, gridConfig: object }} Layout array and grid config for ReactGridLayout.

@@ -1,6 +1,7 @@
 /**
  * Selection-bar data: selected rows, filter tri-state, bulk filter persist.
  */
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useGalleryPreviewTileSelection } from '../../../context/GalleryPreviewTileSelectionContext';
@@ -14,7 +15,6 @@ import {
 	previewCoreItemsToSaveMergedPayload,
 	reanchorEmbeddedRowsInMergedList,
 } from '../../../utils/embeddedGalleryItems';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	bulkEditRowKey,
 	filtersFieldToString,
@@ -177,7 +177,7 @@ export function useSelectionBarModel({
 			setFilterBusy(true);
 			try {
 				await persist(async () => {
-					const sourceItems = stripEditorPageBreaks(
+					const sourceItems = asGalleryItemList(
 						store.getState().items.items
 					);
 					const merged = sourceItems.map((row) => {

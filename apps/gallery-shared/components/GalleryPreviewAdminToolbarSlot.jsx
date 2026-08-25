@@ -22,7 +22,7 @@ export default function GalleryPreviewAdminToolbarSlot({ itemData }) {
 			s.gallery.metadata?.staticStoryLayout === true
 	);
 
-	if (!isEditorPreviewChrome || itemData?.editorPageBreak) {
+	if (!isEditorPreviewChrome) {
 		return null;
 	}
 

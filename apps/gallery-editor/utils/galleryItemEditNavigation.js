@@ -11,7 +11,7 @@ import {
  * @return {'image'|'content-block'|null} Editable item kind or null when unsupported.
  */
 export function getGalleryItemEditKind(row) {
-	if (!row || typeof row !== 'object' || row.editorPageBreak) {
+	if (!row || typeof row !== 'object') {
 		return null;
 	}
 	if (isContentBlockGalleryItemRow(row)) {

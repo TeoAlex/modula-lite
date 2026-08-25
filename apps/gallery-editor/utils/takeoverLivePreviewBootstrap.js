@@ -1,6 +1,9 @@
 /**
  * Bootstrap helpers for the takeover live preview Redux store (dimensions + item cloning).
+ *
+ * @package
  */
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { createGalleryStore } from 'gallery-shared/store';
 import { setGallery } from 'gallery-shared/store/slices/gallerySlice';
 import {
@@ -11,7 +14,6 @@ import { setPagination } from 'gallery-shared/store/slices/paginationSlice';
 import { setFiltering } from 'gallery-shared/store/slices/filteringSlice';
 import { buildPreloadedState } from 'gallery-shared/utils/preloadState';
 import { applyCoreItemsToPreviewStore } from 'gallery-shared/utils/applyCoreItemsToPreviewStore';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { paginationFromGroupedSettings } from 'gallery-shared/utils/paginationFromSettings';
 import { getForcedPreviewViewport } from 'gallery-shared/utils/resolvePreviewViewport';
 import { mergeBootstrapItemsPreservingEmbedded } from './previewItemsCommit';
@@ -29,11 +31,11 @@ import { markCustomGridRepackAfterGalleryTypeChange } from 'gallery-shared/utils
  * @param {import('@reduxjs/toolkit').Store} store Gallery Redux store.
  * @return {void} Nothing.
  */
-export function refreshEditorPreviewPageBreakMarkers(store) {
+export function refreshPreviewCatalogPagination(store) {
 	if (!store) {
 		return;
 	}
-	const core = stripEditorPageBreaks(store.getState()?.items?.items ?? []);
+	const core = asGalleryItemList(store.getState()?.items?.items ?? []);
 	applyCoreItemsToPreviewStore(store, core);
 
 	const state = store.getState();
@@ -205,7 +207,7 @@ export function buildTakeoverLivePreviewPreloadedState({
  * Push latest bootstrap + form settings into an existing preview store without recreating it.
  * Keeps the same store instance when React Query refetches bootstrap so react-grid-layout does not remount.
  *
- * @param {import('@reduxjs/toolkit').Store} store
+ * @param {import('@reduxjs/toolkit').Store}              store
  * @param {{
  *   bootstrap: object,
  *   groupedSettings: object,
@@ -217,8 +219,8 @@ export function buildTakeoverLivePreviewPreloadedState({
  * Update only preview viewport + responsive height on an existing store (items unchanged).
  *
  * @param {import('@reduxjs/toolkit').Store} store
- * @param {object} groupedSettings
- * @param {'desktop'|'tablet'|'mobile'} previewViewport
+ * @param {Object}                           groupedSettings
+ * @param {'desktop'|'tablet'|'mobile'}      previewViewport
  */
 export function applyPreviewViewportToGalleryStore(
 	store,
@@ -261,7 +263,7 @@ export function applyPreviewViewportToGalleryStore(
 			config: nextConfig,
 		})
 	);
-	refreshEditorPreviewPageBreakMarkers(store);
+	refreshPreviewCatalogPagination(store);
 }
 
 export function hydrateTakeoverLivePreviewStore(store, args) {
@@ -278,14 +280,14 @@ export function hydrateTakeoverLivePreviewStore(store, args) {
 	store.dispatch(setGallery(preloaded.gallery));
 	if (!preserveItems) {
 		const mergedItems = mergeBootstrapItemsPreservingEmbedded(
-			stripEditorPageBreaks(store.getState()?.items?.items ?? []),
-			stripEditorPageBreaks(preloaded.items.items)
+			asGalleryItemList(store.getState()?.items?.items ?? []),
+			asGalleryItemList(preloaded.items.items)
 		);
 		store.dispatch(setItems(mergedItems));
-		store.dispatch(setOriginalItems(stripEditorPageBreaks(mergedItems)));
-		refreshEditorPreviewPageBreakMarkers(store);
+		store.dispatch(setOriginalItems(asGalleryItemList(mergedItems)));
+		refreshPreviewCatalogPagination(store);
 	} else {
-		refreshEditorPreviewPageBreakMarkers(store);
+		refreshPreviewCatalogPagination(store);
 	}
 	store.dispatch(setPagination(preloaded.pagination));
 	store.dispatch(setFiltering(preloaded.filtering));

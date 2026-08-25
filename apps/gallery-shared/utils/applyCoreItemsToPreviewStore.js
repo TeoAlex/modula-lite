@@ -7,8 +7,8 @@
  * @package
  */
 
+import { asGalleryItemList } from './galleryItemIdentity';
 import { setItems, setOriginalItems } from '../store/slices/itemsSlice';
-import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
 import { applyVideoPosterFieldsToPreviewItem } from '../video/videoGalleryModel';
 
 /**
@@ -17,9 +17,9 @@ import { applyVideoPosterFieldsToPreviewItem } from '../video/videoGalleryModel'
  * @return {void} Nothing.
  */
 export function applyCoreItemsToPreviewStore(store, coreItems) {
-	const catalog = stripEditorPageBreaks(
-		Array.isArray(coreItems) ? coreItems : []
-	).map((row) => applyVideoPosterFieldsToPreviewItem(row));
+	const catalog = asGalleryItemList(coreItems).map((row) =>
+		applyVideoPosterFieldsToPreviewItem(row)
+	);
 	store.dispatch(setItems(catalog));
 	store.dispatch(setOriginalItems([...catalog]));
 }

@@ -40,8 +40,7 @@ export default function ShowcaseLayout() {
 	const list = useMemo(() => {
 		const raw = Array.isArray(items) ? items : [];
 		return raw.filter(
-			(row) =>
-				row && !row.editorPageBreak && !isEmbeddedGalleryItemRow(row)
+			(row) => row && !isEmbeddedGalleryItemRow(row)
 		);
 	}, [items]);
 

@@ -7,13 +7,13 @@
  * @package
  */
 
+import { asGalleryItemList } from './galleryItemIdentity';
 import { applyCoreItemsToPreviewStore } from './applyCoreItemsToPreviewStore';
 import { applyCustomGridLayoutSectionToStore } from './applyCustomGridLayoutSectionToStore';
 import {
 	buildCustomGridRglLayout,
 	itemHasSavedCustomGridPlacement,
 } from './customGridLayout';
-import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
 import { previewCatalogPagesFromGalleryState } from './previewCatalogPages';
 
 /** Fallback when preview container is not measured yet. */
@@ -38,7 +38,7 @@ export function shouldRepackCustomGridOnGalleryTypeChange(prevType, nextType) {
  * @return {boolean} True when at least one row has saved gridX/gridY.
  */
 export function itemsHaveSavedCustomGridLayout(items) {
-	const core = stripEditorPageBreaks(Array.isArray(items) ? items : []);
+	const core = asGalleryItemList(Array.isArray(items) ? items : []);
 	if (!core.length) {
 		return false;
 	}
@@ -213,7 +213,7 @@ export function repackCustomGridPreviewItems(store, config, containerWidth) {
 	}
 	const width = resolveRepackWidth(containerWidth);
 
-	const core = stripEditorPageBreaks(store.getState()?.items?.items ?? []);
+	const core = asGalleryItemList(store.getState()?.items?.items ?? []);
 	if (!core.length) {
 		return false;
 	}
@@ -245,7 +245,7 @@ export function repackCustomGridAfterPaginationEnable(
 		return false;
 	}
 	const width = resolveRepackWidth(containerWidth);
-	const core = stripEditorPageBreaks(store.getState()?.items?.items ?? []);
+	const core = asGalleryItemList(store.getState()?.items?.items ?? []);
 	if (!core.length) {
 		return false;
 	}
@@ -273,7 +273,7 @@ export function reflowCustomGridAfterPaginationDisable(
 		return false;
 	}
 	const width = resolveRepackWidth(containerWidth);
-	const core = stripEditorPageBreaks(store.getState()?.items?.items ?? []);
+	const core = asGalleryItemList(store.getState()?.items?.items ?? []);
 	if (!core.length) {
 		return false;
 	}

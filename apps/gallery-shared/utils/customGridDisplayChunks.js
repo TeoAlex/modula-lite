@@ -14,13 +14,10 @@ import { previewCatalogPagesFromGalleryState } from './previewCatalogPages';
 
 /**
  * @param {Object[]|undefined} items
- * @return {Object[]} Gallery items without leftover divider rows.
+ * @return {Object[]} Gallery items.
  */
-function realItemsOnly(items) {
-	if (!Array.isArray(items)) {
-		return [];
-	}
-	return items.filter((row) => !row?.editorPageBreak);
+function asCatalog(items) {
+	return Array.isArray(items) ? items : [];
 }
 
 /**
@@ -58,7 +55,7 @@ export function splitCustomGridDisplayChunks(items, options = {}) {
 		});
 	}
 
-	const list = realItemsOnly(items);
+	const list = asCatalog(items);
 
 	if (pagination?.enabled && isAppendPaginationMode(pagination.mode)) {
 		return splitVisitorAppendPages(list, pagination.perPage || 12);

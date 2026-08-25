@@ -29,7 +29,7 @@ export function buildGalleryReorderRows(bootstrap) {
 	let n = 0;
 
 	for (const row of items) {
-		if (!row || row.editorPageBreak) {
+		if (!row) {
 			continue;
 		}
 		if (isEmbeddedGalleryItemRow(row)) {

@@ -9,10 +9,10 @@ import {
 	mergeModulaRowIntoPreviewItem,
 } from './previewItemsCommit';
 import {
+	asGalleryItemList,
 	modulaImagesRowIndexForPreviewWrite,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/utils/galleryItemIdentity';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
 import { TILE_IMAGE_FIT_CONTAIN } from 'gallery-shared/utils/customGridTileImageFit';
 import {
@@ -25,7 +25,7 @@ import {
  * @return {boolean}
  */
 export function isLetterboxApplyEligibleRow(row) {
-	if (!row || row.editorPageBreak) {
+	if (!row) {
 		return false;
 	}
 	if (isEmbeddedGalleryItemRow(row)) {
@@ -41,7 +41,7 @@ export function isLetterboxApplyEligibleRow(row) {
  * @return {number}
  */
 export function countOtherLetterboxEligibleImages(items, currentItemId) {
-	const core = stripEditorPageBreaks(items);
+	const core = asGalleryItemList(items);
 	const currentId =
 		currentItemId !== undefined && currentItemId !== null
 			? String(currentItemId)
@@ -112,7 +112,7 @@ export async function applyLetterboxFitToOtherGalleryImages({
 			: '';
 
 	const itemsLive = store.getState().items.items;
-	const core = stripEditorPageBreaks(itemsLive);
+	const core = asGalleryItemList(itemsLive);
 	const targets = [];
 
 	for (let coreIndex = 0; coreIndex < core.length; coreIndex++) {
@@ -155,7 +155,7 @@ export async function applyLetterboxFitToOtherGalleryImages({
 				)
 			);
 		}
-		const nextCore = stripEditorPageBreaks(store.getState().items.items);
+		const nextCore = asGalleryItemList(store.getState().items.items);
 		const prevItem = nextCore[target.displayCoreIndex];
 		if (!prevItem) {
 			continue;

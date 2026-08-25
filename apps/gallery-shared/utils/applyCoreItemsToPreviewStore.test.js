@@ -22,7 +22,7 @@ const paginationOnTen = {
 };
 
 describe('applyCoreItemsToPreviewStore', () => {
-	it('settings-editor preview catalog has no fake divider rows when pagination is on', () => {
+	it('writes the full catalog when pagination is on in settings-editor preview', () => {
 		const store = createGalleryStore();
 		store.dispatch(
 			setGallery({
@@ -32,27 +32,6 @@ describe('applyCoreItemsToPreviewStore', () => {
 			})
 		);
 		applyCoreItemsToPreviewStore(store, catalogOf(25));
-		const items = store.getState().items.items;
-		expect(items).toHaveLength(25);
-		expect(items.every((row) => !row.editorPageBreak)).toBe(true);
-	});
-
-	it('drops leftover divider rows from the written catalog', () => {
-		const store = createGalleryStore();
-		store.dispatch(
-			setGallery({
-				settings: paginationOnTen,
-				config: { type: 'grid' },
-				metadata: { displayContext: SETTINGS_EDITOR_PREVIEW },
-			})
-		);
-		applyCoreItemsToPreviewStore(store, [
-			...catalogOf(10),
-			{ editorPageBreak: true },
-			...catalogOf(15).map((row) => ({ ...row, id: row.id + 10 })),
-		]);
-		const items = store.getState().items.items;
-		expect(items).toHaveLength(25);
-		expect(items.every((row) => !row.editorPageBreak)).toBe(true);
+		expect(store.getState().items.items).toHaveLength(25);
 	});
 });

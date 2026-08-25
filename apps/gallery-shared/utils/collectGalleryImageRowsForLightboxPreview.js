@@ -64,7 +64,7 @@ export function galleryRowToLightboxImageRow(row) {
 	if (!row || typeof row !== 'object') {
 		return null;
 	}
-	if (row.editorPageBreak || isEmbeddedGalleryItemRow(row)) {
+	if (isEmbeddedGalleryItemRow(row)) {
 		return null;
 	}
 

@@ -64,7 +64,7 @@ export function stripRemovedImageFiltersFromCoreItems(coreItems, removedNames) {
 /**
  * Remove image tags that no longer exist in the gallery filter list.
  *
- * @param {Object[]} coreItems Rows without editor page-break markers.
+ * @param {Object[]} coreItems Preview catalog (gallery items).
  * @param {string[]} galleryFilterNames Active gallery filter labels.
  * @return {{ items: Object[], changed: boolean }}
  */

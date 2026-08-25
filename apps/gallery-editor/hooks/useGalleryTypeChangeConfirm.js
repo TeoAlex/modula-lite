@@ -1,3 +1,4 @@
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -14,7 +15,6 @@ import { clearAllGalleryImageFocus } from '../utils/clearAllGalleryImageFocus';
 import { itemHasImageFocusData } from '../utils/itemHasImageFocus';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { stripRestPostMeta } from '../utils/applyRestPostStatus';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
 import { applyGalleryTypeSideEffects } from '../logic/applyGalleryTypeSideEffects';
 import { markCustomGridRepackAfterGalleryTypeChange } from 'gallery-shared/utils/repackCustomGridPreviewItems';
@@ -158,7 +158,7 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 				const items = previewStore?.getState()?.items?.items;
 				const hasFocus =
 					Array.isArray(items) &&
-					stripEditorPageBreaks(items).some((row) =>
+					asGalleryItemList(items).some((row) =>
 						itemHasImageFocusData(row)
 					);
 				if (!hasFocus) {

@@ -3,8 +3,10 @@
  */
 import { useCallback, useEffect, useRef } from '@wordpress/element';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { normalizeGalleryItemLookupString } from 'gallery-shared/utils/galleryItemIdentity';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
+import {
+	asGalleryItemList,
+	normalizeGalleryItemLookupString,
+} from 'gallery-shared/utils/galleryItemIdentity';
 import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import { syncPreviewCoreToStoreAndBootstrap } from '../utils/previewItemsCommit';
 import {
@@ -114,7 +116,7 @@ export function useGalleryItemContentBlockAutosave({
 
 			// Optimistic preview update before REST (baseline stays until persist succeeds).
 			const optimistic = applyContentBlockFieldsToCore(
-				stripEditorPageBreaks(store.getState().items.items),
+				asGalleryItemList(store.getState().items.items),
 				eidNorm,
 				fields,
 				row
@@ -128,7 +130,7 @@ export function useGalleryItemContentBlockAutosave({
 
 			await runPersistTask(async () => {
 				const latest = applyContentBlockFieldsToCore(
-					stripEditorPageBreaks(store.getState().items.items),
+					asGalleryItemList(store.getState().items.items),
 					eidNorm,
 					fields,
 					row

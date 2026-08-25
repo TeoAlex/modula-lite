@@ -9,11 +9,11 @@ import {
 	stripFocalDataAttributesFromPreviewItem,
 } from './previewItemsCommit';
 import {
+	asGalleryItemList,
 	findStoreIndexForItemId,
 	modulaImagesRowIndexForPreviewWrite,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/utils/galleryItemIdentity';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { itemHasImageFocusData } from './itemHasImageFocus';
 
 const CLEAR_FIELDS = {
@@ -47,7 +47,7 @@ export async function clearAllGalleryImageFocus({ galleryId, store }) {
 	if (!galleryId || !store) {
 		return;
 	}
-	const core = stripEditorPageBreaks(store.getState().items.items);
+	const core = asGalleryItemList(store.getState().items.items);
 	const ids = [];
 	for (const row of core) {
 		if (
@@ -83,7 +83,7 @@ export async function clearAllGalleryImageFocus({ galleryId, store }) {
 				'Could not clear image focus (empty server response).'
 			);
 		}
-		const nextCore = stripEditorPageBreaks(store.getState().items.items);
+		const nextCore = asGalleryItemList(store.getState().items.items);
 
 		const prevItem = nextCore[displayCoreIndex];
 		if (!prevItem) {

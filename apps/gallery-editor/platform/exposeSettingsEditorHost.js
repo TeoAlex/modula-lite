@@ -3,6 +3,7 @@
  * Pro must call these (same module references) so React context / QueryClient match.
  */
 
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { useExtensionImportHost } from './ExtensionImportHostContext';
 import { createTakeoverImportModal } from './createTakeoverImportModal';
 import TakeoverImportDialogShell from '../components/import-dialog/TakeoverImportDialogShell';
@@ -19,7 +20,6 @@ import {
 } from '../utils/embeddedGalleryItems';
 import { applyCoreItemsToPreviewStore } from '../utils/previewItemsCommit';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	buildVideoRowsFromPlaylistSnaps,
 	buildVideoTemplateRow,
@@ -143,7 +143,8 @@ export function exposeSettingsEditorHost() {
 		reanchorEmbeddedRowsInMergedList,
 		applyCoreItemsToPreviewStore,
 		getGalleryPreviewReduxStore,
-		stripEditorPageBreaks,
+		asGalleryItemList,
+		stripEditorPageBreaks: asGalleryItemList,
 		buildVideoRowsFromPlaylistSnaps,
 		buildVideoTemplateRow,
 		insertVideoRows,

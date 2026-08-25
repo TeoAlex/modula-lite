@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
+	asGalleryItemList,
 	modulaImagesRowIndexForPreviewWrite,
 	normalizeGalleryItemLookupString,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/utils/galleryItemIdentity';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { isImageFocusSupportedForGalleryType } from 'gallery-shared/utils/imageFocusLayoutSupport';
 import { isTemplateProtectedEmbeddedRow } from 'gallery-shared/layouts/template/templateDefinitions';
 import {
@@ -81,7 +81,7 @@ export function usePreviewItemAdminActions({
 				const wasEditingThis =
 					itemEditSidebar?.storeIndex !== null &&
 					itemEditSidebar?.storeIndex === storeIndex;
-				const core = stripEditorPageBreaks(itemsSnap);
+				const core = asGalleryItemList(itemsSnap);
 				core.splice(coreIndex, 1);
 				try {
 					await runPreviewItemMutation(async () => {
@@ -277,7 +277,7 @@ export function usePreviewItemAdminActions({
 													sel.caption
 												) || '',
 										});
-								const core = stripEditorPageBreaks(itemsSnap);
+								const core = asGalleryItemList(itemsSnap);
 								if (displayCoreIndex < core.length) {
 									core[displayCoreIndex] = merged;
 									syncPreviewCoreToStoreAndBootstrap(
@@ -315,9 +315,9 @@ export function usePreviewItemAdminActions({
 			if (coreIndex < 0) {
 				return;
 			}
-			const core = stripEditorPageBreaks(itemsSnap);
+			const core = asGalleryItemList(itemsSnap);
 			const prev = core[coreIndex];
-			if (!prev || prev.editorPageBreak) {
+			if (!prev) {
 				return;
 			}
 			const nextLocked = !isGridItemLocked(prev);
@@ -361,7 +361,7 @@ export function usePreviewItemAdminActions({
 			if (!eidNorm) {
 				return;
 			}
-			const core = stripEditorPageBreaks(st.getState().items.items);
+			const core = asGalleryItemList(st.getState().items.items);
 			const next = core.map((r) =>
 				normalizeGalleryItemLookupString(r.embeddedId || r.id) ===
 				eidNorm

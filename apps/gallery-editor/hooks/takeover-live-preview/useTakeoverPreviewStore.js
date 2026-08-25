@@ -1,5 +1,5 @@
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { useLayoutEffect, useRef } from '@wordpress/element';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { setGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
 import {
 	applyPreviewViewportToGalleryStore,
@@ -60,7 +60,7 @@ export function useTakeoverPreviewStore({
 	}, [store, groupedSettings, previewViewport]);
 
 	useLayoutEffect(() => {
-		const bootstrapCore = stripEditorPageBreaks(
+		const bootstrapCore = asGalleryItemList(
 			Array.isArray(bootstrap?.items)
 				? cloneBootstrapItemsForPreviewStore(bootstrap.items)
 				: []
@@ -73,7 +73,7 @@ export function useTakeoverPreviewStore({
 			prevBootstrapFingerprint !== bootstrapFingerprint;
 		bootstrapItemsFingerprintRef.current = bootstrapFingerprint;
 
-		const storeCore = stripEditorPageBreaks(
+		const storeCore = asGalleryItemList(
 			store.getState()?.items?.items ?? []
 		);
 		const storeFingerprint = previewItemsLayoutFingerprint(storeCore);

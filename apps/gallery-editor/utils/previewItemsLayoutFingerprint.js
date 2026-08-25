@@ -56,7 +56,7 @@ function rowMediaSignature(row) {
  * Includes media URLs so server-side file swaps (e.g. watermark apply/remove)
  * replace preview store items instead of preserving stale srcs.
  *
- * @param {Object[]} coreItems Rows without editor page-break markers.
+ * @param {Object[]} coreItems Preview catalog (gallery items).
  * @return {string}
  */
 export function previewItemsLayoutFingerprint(coreItems) {

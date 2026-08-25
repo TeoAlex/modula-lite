@@ -6,8 +6,10 @@
 
 import { applyCoreItemsToPreviewStore } from './applyCoreItemsToPreviewStore';
 import { buildCustomGridRglLayout } from './customGridLayout';
-import { storeIndexToCoreIndex } from './galleryItemIdentity';
-import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
+import {
+	asGalleryItemList,
+	storeIndexToCoreIndex,
+} from './galleryItemIdentity';
 import { editorPreviewPageBreakStep } from './paginationFromSettings';
 import { measureCustomGridPreviewWidth } from './repackCustomGridPreviewItems';
 import { getForcedPreviewViewport } from './resolvePreviewViewport';
@@ -16,7 +18,7 @@ import { getForcedPreviewViewport } from './resolvePreviewViewport';
  * Clear saved custom-grid cell placement for one numbered page slice.
  *
  * @param {Object[]} core
- * @param {number}   page 0-based
+ * @param {number}   page    0-based
  * @param {number}   perPage
  */
 function clearCustomGridCoordsOnPage(core, page, perPage) {
@@ -138,7 +140,7 @@ function repackCustomGridPages(
 
 /**
  * @param {import('@reduxjs/toolkit').Store} store
- * @param {number}                           storeIndex Index in Redux items (may include page breaks).
+ * @param {number}                           storeIndex Index in the preview catalog.
  * @param {'previous'|'next'}                direction
  * @return {boolean} True when the store was updated.
  */
@@ -162,7 +164,7 @@ export function movePreviewItemToAdjacentPage(store, storeIndex, direction) {
 	if (coreIndex < 0) {
 		return false;
 	}
-	const core = stripEditorPageBreaks(items);
+	const core = asGalleryItemList(items);
 	const currentPage = Math.floor(coreIndex / perPage);
 	const targetPage =
 		direction === 'previous' ? currentPage - 1 : currentPage + 1;
@@ -192,7 +194,7 @@ export function movePreviewItemToAdjacentPage(store, storeIndex, direction) {
  * @param {Object[]|undefined} items
  * @param {number}             storeIndex
  * @param {Object}             settings
- * @param {Object}             [config] Gallery config (previewViewport for editor).
+ * @param {Object}             [config]   Gallery config (previewViewport for editor).
  * @return {{ canPrevious: boolean, canNext: boolean }}
  */
 export function getPreviewItemPageMoveAvailability(
@@ -213,7 +215,7 @@ export function getPreviewItemPageMoveAvailability(
 	if (coreIndex < 0) {
 		return { canPrevious: false, canNext: false };
 	}
-	const coreLen = stripEditorPageBreaks(items).length;
+	const coreLen = asGalleryItemList(items).length;
 	const totalPages = Math.max(1, Math.ceil(coreLen / perPage));
 	const currentPage = Math.floor(coreIndex / perPage);
 	return {

@@ -7,10 +7,10 @@ import {
 } from '../utils/previewItemsCommit';
 import { patchBootstrapQueryItems } from '../utils/patchBootstrapQueryItems';
 import {
+	asGalleryItemList,
 	modulaImagesRowIndexForPreviewWrite,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/utils/galleryItemIdentity';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	clearFocusCropAreaFromSession,
 	focalFromCroppedArea,
@@ -114,7 +114,7 @@ export function useFocusPointMutations({
 					fields.focal_crop_h = '';
 				}
 			}
-			const core = stripEditorPageBreaks(itemsLive);
+			const core = asGalleryItemList(itemsLive);
 			if (displayCoreIndex >= 0 && core[displayCoreIndex]) {
 				core[displayCoreIndex] = {
 					...core[displayCoreIndex],
@@ -147,7 +147,7 @@ export function useFocusPointMutations({
 						)
 					);
 				}
-				const coreAfter = stripEditorPageBreaks(
+				const coreAfter = asGalleryItemList(
 					store.getState().items.items
 				);
 				coreAfter[displayCoreIndex] = mergeModulaRowIntoPreviewItem(
@@ -171,7 +171,7 @@ export function useFocusPointMutations({
 			if (key && lastAreaRef.current) {
 				writeFocusCropAreaToSession(key, lastAreaRef.current);
 			}
-			const core = stripEditorPageBreaks(store.getState().items.items);
+			const core = asGalleryItemList(store.getState().items.items);
 			patchBootstrapQueryItems(queryClient, galleryId, core);
 			onClose();
 		},
@@ -231,7 +231,7 @@ export function useFocusPointMutations({
 						)
 					);
 				}
-				const core = stripEditorPageBreaks(
+				const core = asGalleryItemList(
 					store.getState().items.items
 				);
 				core[displayCoreIndex] = mergeModulaRowIntoPreviewItem(
@@ -246,7 +246,7 @@ export function useFocusPointMutations({
 			clearFocusCropAreaFromSession(
 				getFocusCropStorageKey(galleryId, item)
 			);
-			const core = stripEditorPageBreaks(store.getState().items.items);
+			const core = asGalleryItemList(store.getState().items.items);
 			patchBootstrapQueryItems(queryClient, galleryId, core);
 			onClose();
 		},

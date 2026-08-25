@@ -70,18 +70,6 @@ export function countPreviewStatusBarItems(items) {
 		if (!item || typeof item !== 'object') {
 			continue;
 		}
-		const type = stringifyValue(
-			/** @type {{ type?: unknown, itemType?: unknown }} */ (item).type ||
-				/** @type {{ itemType?: unknown }} */ (item).itemType
-		);
-		if (
-			type === 'page' ||
-			type === 'page-break' ||
-			type === 'pagebreak' ||
-			type === 'modula-page-break'
-		) {
-			continue;
-		}
 		count += 1;
 	}
 	return count;

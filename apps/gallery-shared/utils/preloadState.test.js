@@ -20,7 +20,7 @@ const paginationOnTen = {
 };
 
 describe('buildPreloadedState', () => {
-	it('settings-editor preview catalog has no fake divider rows when pagination is on', () => {
+	it('settings-editor preview catalog is the full item list when pagination is on', () => {
 		const state = buildPreloadedState(
 			{
 				items: catalogOf(25),
@@ -29,30 +29,7 @@ describe('buildPreloadedState', () => {
 			},
 			null
 		);
-		const items = state.items.items;
-		expect(items).toHaveLength(25);
-		expect(items.every((row) => !row.editorPageBreak)).toBe(true);
-	});
-
-	it('settings-editor preview drops leftover divider rows from bootstrap items', () => {
-		const state = buildPreloadedState(
-			{
-				items: [
-					...catalogOf(10),
-					{ editorPageBreak: true },
-					...catalogOf(15).map((row) => ({
-						...row,
-						id: row.id + 10,
-					})),
-				],
-				settings: paginationOnTen,
-				metadata: { displayContext: SETTINGS_EDITOR_PREVIEW },
-			},
-			null
-		);
-		const items = state.items.items;
-		expect(items).toHaveLength(25);
-		expect(items.every((row) => !row.editorPageBreak)).toBe(true);
+		expect(state.items.items).toHaveLength(25);
 	});
 
 	it('visitor gallery still slices the first page when pagination is on', () => {
@@ -64,9 +41,7 @@ describe('buildPreloadedState', () => {
 			},
 			null
 		);
-		const items = state.items.items;
-		expect(items).toHaveLength(10);
-		expect(items.every((row) => !row.editorPageBreak)).toBe(true);
+		expect(state.items.items).toHaveLength(10);
 		expect(state.pagination.enabled).toBe(true);
 		expect(state.pagination.totalItems).toBe(25);
 	});

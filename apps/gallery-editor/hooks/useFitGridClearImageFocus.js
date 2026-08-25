@@ -4,8 +4,8 @@
  * @package
  */
 
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { useEffect, useRef } from '@wordpress/element';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { clearAllGalleryImageFocus } from '../utils/clearAllGalleryImageFocus';
 import { itemHasImageFocusData } from '../utils/itemHasImageFocus';
 
@@ -42,7 +42,7 @@ export function useFitGridClearImageFocus({
 		const items = storeRef.current.getState()?.items?.items;
 		const hasFocus =
 			Array.isArray(items) &&
-			stripEditorPageBreaks(items).some((row) =>
+			asGalleryItemList(items).some((row) =>
 				itemHasImageFocusData(row)
 			);
 

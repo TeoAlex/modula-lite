@@ -2,6 +2,7 @@
  * Gallery filter names as chips (count + dismiss) with add affordance.
  */
 
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { __, sprintf } from '@wordpress/i18n';
 import { useMemo, useState } from '@wordpress/element';
 import { Button, Chip, TextInput } from 'shared-ui';
@@ -12,7 +13,6 @@ import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditor
 import { resolveGalleryAdminPostId } from '../../utils/resolveGalleryAdminPostId';
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
 import { applyCoreItemsToPreviewStore } from '../../utils/previewItemsCommit';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	normalizeGalleryFilterNames,
 	stripOrphanedImageFiltersFromCoreItems,
@@ -85,7 +85,7 @@ export default function FilterNameListControl({
 		if (!store) {
 			return;
 		}
-		const core = stripEditorPageBreaks(store.getState().items.items);
+		const core = asGalleryItemList(store.getState().items.items);
 		const { items: nextCore, changed } =
 			stripRemovedImageFiltersFromCoreItems(core, removedNames);
 		if (changed) {
@@ -99,7 +99,7 @@ export default function FilterNameListControl({
 			return;
 		}
 		const galleryFilterNames = normalizeGalleryFilterNames(list);
-		const core = stripEditorPageBreaks(store.getState().items.items);
+		const core = asGalleryItemList(store.getState().items.items);
 		const { items: nextCore, changed } =
 			stripOrphanedImageFiltersFromCoreItems(core, galleryFilterNames);
 		if (changed) {

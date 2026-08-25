@@ -8,6 +8,7 @@
  * @package
  */
 
+import { asGalleryItemList } from './galleryItemIdentity';
 import {
 	DEFAULT_GALLERY_TYPE,
 	isGalleryTypeWithoutFilters,
@@ -26,7 +27,6 @@ import {
 	paginationFromGroupedSettings,
 } from './paginationFromSettings';
 import { isSettingsEditorPreview } from './displayContext';
-import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
 import { buildFilteringFromSettings } from './filterBarModel';
 
 /**
@@ -298,7 +298,7 @@ export function buildPreloadedState(data, element) {
 	}
 
 	if (isSettingsEditorPreviewContext) {
-		items = stripEditorPageBreaks(items);
+		items = asGalleryItemList(items);
 	}
 
 	const catalogFetch = isSettingsEditorPreviewContext
@@ -326,7 +326,7 @@ export function buildPreloadedState(data, element) {
 		items: {
 			items,
 			originalItems: isSettingsEditorPreviewContext
-				? stripEditorPageBreaks(rawItems)
+				? asGalleryItemList(rawItems)
 				: [...rawItems],
 			filteredItems: null,
 		},

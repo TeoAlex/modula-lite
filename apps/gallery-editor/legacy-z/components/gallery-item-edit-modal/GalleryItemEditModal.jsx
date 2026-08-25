@@ -33,11 +33,11 @@ import {
 import { applyVideoTemplateDisplayFieldsToPreviewItem } from '../../utils/videoTemplateItems';
 import { patchBootstrapQueryItems } from '../../utils/patchBootstrapQueryItems';
 import {
+	asGalleryItemList,
 	modulaImagesRowIndexForPreviewWrite,
 	normalizeGalleryItemLookupString,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/utils/galleryItemIdentity';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	defaultImageMetadataValuesFromItem,
 	useImageMetadataForm,
@@ -278,7 +278,7 @@ export default function GalleryItemEditModal({
 				}
 				previewItemPersist?.resetPreviewPersistDirty?.();
 				await runPersistTask(async () => {
-					const core = stripEditorPageBreaks(
+					const core = asGalleryItemList(
 						store.getState().items.items
 					);
 					const next = core.map((r) =>
@@ -321,7 +321,7 @@ export default function GalleryItemEditModal({
 					restRowIndex,
 					fields
 				);
-				const core = stripEditorPageBreaks(
+				const core = asGalleryItemList(
 					store.getState().items.items
 				);
 				const prevItem = core[displayCoreIndex];
@@ -363,7 +363,7 @@ export default function GalleryItemEditModal({
 						queryKey: getWpMediaAttachmentQueryKey(attachmentId),
 					});
 				}
-				const core = stripEditorPageBreaks(
+				const core = asGalleryItemList(
 					store.getState().items.items
 				);
 				patchBootstrapQueryItems(queryClient, galleryId, core);

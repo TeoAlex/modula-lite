@@ -13,9 +13,6 @@ function isCountableFilterImage(item) {
 	if (!item || typeof item !== 'object') {
 		return false;
 	}
-	if (/** @type {{ editorPageBreak?: unknown }} */ (item).editorPageBreak) {
-		return false;
-	}
 	if (isEmbeddedGalleryItemRow(item)) {
 		return false;
 	}

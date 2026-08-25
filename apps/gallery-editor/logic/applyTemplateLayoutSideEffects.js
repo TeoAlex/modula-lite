@@ -5,6 +5,7 @@
  * @package
  */
 
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import {
 	getTemplateDefinition,
 	isTemplateOwnedEmbeddedId,
@@ -15,7 +16,6 @@ import {
 	previewCoreItemsToSaveMergedPayload,
 	reanchorEmbeddedRowsInMergedList,
 } from '../utils/embeddedGalleryItems';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import { syncPreviewCoreToStoreAndBootstrap } from '../utils/previewItemsCommit';
 
@@ -174,7 +174,7 @@ export async function seedTemplateContentBlocksForLayout(
 	if (!store || !galleryId || !getTemplateDefinition(slug)) {
 		return false;
 	}
-	const core = stripEditorPageBreaks(store.getState().items.items);
+	const core = asGalleryItemList(store.getState().items.items);
 	if (!templateLayoutNeedsReconcile(core, slug)) {
 		return false;
 	}
@@ -196,7 +196,7 @@ export async function seedTemplateContentBlocksForLayout(
 	);
 
 	const persist = async () => {
-		let latest = stripEditorPageBreaks(store.getState().items.items);
+		let latest = asGalleryItemList(store.getState().items.items);
 		if (templateLayoutNeedsReconcile(latest, slug)) {
 			latest = mergeTemplateContentBlocksForLayout(latest, slug);
 		}

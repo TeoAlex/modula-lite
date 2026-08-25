@@ -46,11 +46,11 @@ function hasNonCenterFocalPoint(item) {
 }
 
 /**
- * @param {Object|undefined|null} item Redux preview row (no page-break rows).
+ * @param {Object|undefined|null} item Redux preview row.
  * @return {boolean}
  */
 export function itemHasImageFocusData(item) {
-	if (!item || item.editorPageBreak) {
+	if (!item) {
 		return false;
 	}
 	if (itemUsesCustomGridLetterbox(item)) {

@@ -1,3 +1,4 @@
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { useMemo } from '@wordpress/element';
 import {
 	buildNewContentBlockRow,
@@ -6,7 +7,6 @@ import {
 } from '../utils/embeddedGalleryItems';
 import { applyCoreItemsToPreviewStore } from '../utils/previewItemsCommit';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import {
 	getAddNewMenuDefinition,
@@ -128,7 +128,7 @@ export function useTakeoverPreviewAddNewMenu({
 			if (!st) {
 				return;
 			}
-			const core = stripEditorPageBreaks(st.getState().items.items);
+			const core = asGalleryItemList(st.getState().items.items);
 			const insertStart = uploadPosition === 'start';
 			const newRow = buildNewContentBlockRow(core, {
 				position: insertStart ? 'start' : 'end',

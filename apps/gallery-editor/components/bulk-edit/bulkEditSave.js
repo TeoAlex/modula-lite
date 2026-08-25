@@ -1,6 +1,7 @@
 /**
  * Persist bulk-edit drafts via v2 REST (no Backbone).
  */
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { saveMergedGalleryItems } from '../../api/galleryUploadApi';
 import {
 	isEmbeddedGalleryItemRow,
@@ -8,7 +9,6 @@ import {
 	reanchorEmbeddedRowsInMergedList,
 } from '../../utils/embeddedGalleryItems';
 import { applyCoreItemsToPreviewStore } from '../../utils/previewItemsCommit';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	bulkEditRowKey,
 	filtersFieldToString,
@@ -50,7 +50,7 @@ export function bulkEditHasDraftChanges(localChanges, store = null) {
 		return true;
 	}
 
-	const items = stripEditorPageBreaks(store.getState().items.items);
+	const items = asGalleryItemList(store.getState().items.items);
 	/** @type {Map<string, Object>} */
 	const rowById = new Map();
 	for (const row of items) {
@@ -133,7 +133,7 @@ export function buildBulkEditMergedPayload(
 	localChanges,
 	excludeRowIds = new Set()
 ) {
-	const items = stripEditorPageBreaks(store.getState().items.items);
+	const items = asGalleryItemList(store.getState().items.items);
 	const merged = items
 		.filter((row) => {
 			if (isEmbeddedGalleryItemRow(row)) {
@@ -224,7 +224,7 @@ export async function persistBulkEditDraft({
 	form,
 	excludeAttachmentIds = new Set(),
 }) {
-	const sourceItems = stripEditorPageBreaks(store.getState().items.items);
+	const sourceItems = asGalleryItemList(store.getState().items.items);
 	const payload = buildBulkEditMergedPayload(
 		store,
 		localChanges,

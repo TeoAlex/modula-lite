@@ -281,9 +281,6 @@ export function filterTemplateImageRows(items) {
 		if (!row || typeof row !== 'object') {
 			return false;
 		}
-		if (row.editorPageBreak) {
-			return false;
-		}
 		const kind = String(row.itemKind || '').trim();
 		if (kind === 'content_block' || kind === 'shortcode') {
 			return false;

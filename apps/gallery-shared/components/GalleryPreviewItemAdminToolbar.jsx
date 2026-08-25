@@ -50,7 +50,7 @@ export default function GalleryPreviewItemAdminToolbar({ itemData }) {
 		typeof ctx?.toggleGridItemLock === 'function';
 	const gridLocked = showGridLock && isGridItemLocked(itemData);
 
-	if (!isEditorPreviewChrome || !ctx || itemData?.editorPageBreak) {
+	if (!isEditorPreviewChrome || !ctx) {
 		return null;
 	}
 

@@ -5,10 +5,10 @@
 import { useCallback, useEffect, useRef } from '@wordpress/element';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
+	asGalleryItemList,
 	modulaImagesRowIndexForPreviewWrite,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/utils/galleryItemIdentity';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
 import {
 	mergeModulaRowIntoPreviewItem,
@@ -161,7 +161,7 @@ export function useGalleryItemMetadataAutosave({
 					restRowIndex,
 					fields
 				);
-				const core = stripEditorPageBreaks(
+				const core = asGalleryItemList(
 					store.getState().items.items
 				);
 				const prevItem = core[displayCoreIndex];
@@ -206,7 +206,7 @@ export function useGalleryItemMetadataAutosave({
 					queryKey: getWpMediaAttachmentQueryKey(attachmentId),
 				});
 			}
-			const core = stripEditorPageBreaks(store.getState().items.items);
+			const core = asGalleryItemList(store.getState().items.items);
 			patchBootstrapQueryItems(queryClient, galleryId, core);
 			const galleryType = store.getState().gallery?.config?.type;
 			if (isGalleryPreviewVideoItem(item, galleryType)) {

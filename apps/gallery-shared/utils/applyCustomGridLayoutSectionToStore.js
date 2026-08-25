@@ -4,9 +4,9 @@
  * @package
  */
 
+import { asGalleryItemList } from './galleryItemIdentity';
 import { buildCustomGridLayoutKeys } from './customGridLayout';
 import { applyCoreItemsToPreviewStore } from './applyCoreItemsToPreviewStore';
-import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
 
 /**
  * @param {import('@reduxjs/toolkit').Store} store
@@ -51,7 +51,7 @@ export function applyCustomGridLayoutSectionToStore(
 	);
 	const newCore = newChunks.flat();
 	const state = store.getState();
-	const currentCore = stripEditorPageBreaks(state.items.items);
+	const currentCore = asGalleryItemList(state.items.items);
 	if (
 		currentCore.length === newCore.length &&
 		newCore.every((row, i) => {

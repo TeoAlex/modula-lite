@@ -7,26 +7,25 @@
 import { isEmbeddedGalleryItemRow } from './embeddedGalleryItemKinds';
 
 /**
- * Map a store index (items array that may include page breaks) to modula-images row index.
+ * @param {unknown} items Store or bootstrap list.
+ * @return {Object[]} Shallow copy of gallery items.
+ */
+export function asGalleryItemList(items) {
+	return Array.isArray(items) ? items.slice() : [];
+}
+
+/**
+ * Map a store index to the catalog index (same list: gallery items only).
  *
  * @param {Array<Object>} items      List from Redux `items.items`.
- * @param {number}        storeIndex Linear index including page-break rows.
- * @return {number} modula-images row index, or -1 when invalid or row is a page break.
+ * @param {number}        storeIndex Linear index in the preview catalog.
+ * @return {number} Catalog index, or -1 when invalid.
  */
 export function storeIndexToCoreIndex(items, storeIndex) {
 	if (!Array.isArray(items) || storeIndex < 0 || storeIndex >= items.length) {
 		return -1;
 	}
-	if (items[storeIndex]?.editorPageBreak) {
-		return -1;
-	}
-	let n = 0;
-	for (let i = 0; i < storeIndex; i++) {
-		if (!items[i]?.editorPageBreak) {
-			n++;
-		}
-	}
-	return n;
+	return storeIndex;
 }
 
 /**
@@ -37,7 +36,7 @@ export function storeIndexToCoreIndex(items, storeIndex) {
  * @return {boolean} True when the row is persisted in modula-images.
  */
 function isModulaImagesStoreRow(row) {
-	if (!row || row.editorPageBreak) {
+	if (!row) {
 		return false;
 	}
 	return !isEmbeddedGalleryItemRow(row);
@@ -45,7 +44,7 @@ function isModulaImagesStoreRow(row) {
 
 /**
  * Map store index → 0-based row index in post meta `modula-images`.
- * Skips editor page breaks and v2 embedded rows that are not persisted in modula-images.
+ * Skips v2 embedded rows that are not persisted in modula-images.
  *
  * @param {Array<Object>} items
  * @param {number}        storeIndex
@@ -125,7 +124,7 @@ export function previewItemRowLookupKey(itemData) {
 }
 
 /**
- * Find first store index for a gallery item id (skips page breaks).
+ * Find first store index for a gallery item id.
  * Matches `id` or `embeddedId` so v2 embedded rows stay addressable after REST/bootstrap hydration.
  *
  * @param {Array<Object>}                items  List from Redux `items.items`.
@@ -145,7 +144,7 @@ export function findStoreIndexForItemId(items, itemId) {
 	}
 	const sid = normalizeGalleryItemLookupString(itemId);
 	return items.findIndex((it) => {
-		if (!it || it.editorPageBreak) {
+		if (!it) {
 			return false;
 		}
 		if (normalizeGalleryItemLookupString(it.id) === sid) {
@@ -170,9 +169,6 @@ export function findStoreIndexForItemId(items, itemId) {
  * @return {string} Stable list key.
  */
 export function galleryItemRowKey(item, index = 0) {
-	if (item?.editorPageBreak) {
-		return String(item.id ?? `pagebreak-${index}`);
-	}
 	if (item?.itemKind === 'content_block' || item?.itemKind === 'shortcode') {
 		const e = item.embeddedId ?? item.id;
 		if (e !== undefined && e !== null && String(e).trim() !== '') {
@@ -198,7 +194,7 @@ export function galleryItemRowKey(item, index = 0) {
  * target the wrong duplicate; avoid duplicate IDs in one gallery when using focal/metadata tools.
  *
  * @param {Array<Object>} items
- * @param {number}        storeIndex Index in Redux `items.items` (includes page-break rows).
+ * @param {number}        storeIndex Index in Redux `items.items`.
  * @return {number} Row index for modula-images, or -1.
  */
 export function modulaImagesRowIndex(items, storeIndex) {
@@ -206,9 +202,6 @@ export function modulaImagesRowIndex(items, storeIndex) {
 		return -1;
 	}
 	const row = items[storeIndex];
-	if (row?.editorPageBreak) {
-		return -1;
-	}
 	const stable =
 		row &&
 		typeof row.modulaRowIndex === 'number' &&
@@ -225,7 +218,7 @@ export function modulaImagesRowIndex(items, storeIndex) {
  * bootstrap snapshot and goes stale after reorder/sort (wrong row → duplicate tiles).
  *
  * @param {Array<Object>} items
- * @param {number}        storeIndex Index in Redux `items.items` (includes page-break rows).
+ * @param {number}        storeIndex Index in Redux `items.items`.
  * @return {number} Row index for modula-images REST writes, or -1.
  */
 export function modulaImagesRowIndexForPreviewWrite(items, storeIndex) {

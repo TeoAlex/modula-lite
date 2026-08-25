@@ -1,6 +1,6 @@
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { useCallback, useEffect, useMemo, useRef } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 import { getGalleryBootstrapQueryKey } from '../../query/useGalleryBootstrapQuery';
 import { saveMergedGalleryItems } from '../../api/galleryUploadApi';
@@ -63,7 +63,7 @@ export function usePreviewPersistCoordinator({
 		if (!st || !galleryId) {
 			return;
 		}
-		const core = stripEditorPageBreaks(st.getState().items.items);
+		const core = asGalleryItemList(st.getState().items.items);
 		patchBootstrapQueryItems(queryClient, galleryId, core);
 	}, [galleryId, queryClient, storeRef]);
 
@@ -87,7 +87,7 @@ export function usePreviewPersistCoordinator({
 				setPreviewItemsDirty(false);
 				return false;
 			}
-			const currentCore = stripEditorPageBreaks(
+			const currentCore = asGalleryItemList(
 				st.getState().items.items
 			);
 			const currentFingerprint =
@@ -152,7 +152,7 @@ export function usePreviewPersistCoordinator({
 		previewPersistInFlightRef.current = true;
 		const flushPromise = (async () => {
 			try {
-				const core = stripEditorPageBreaks(st.getState().items.items);
+				const core = asGalleryItemList(st.getState().items.items);
 				const matched = await persistPreviewCoreNow(core);
 				if (!matched) {
 					flushScheduledPreviewPersist();
@@ -206,7 +206,7 @@ export function usePreviewPersistCoordinator({
 		previewPersistInFlightRef.current = true;
 		const flushPromise = (async () => {
 			try {
-				const core = stripEditorPageBreaks(st.getState().items.items);
+				const core = asGalleryItemList(st.getState().items.items);
 				const matched = await persistPreviewCoreNow(core);
 				if (!matched) {
 					flushScheduledPreviewPersist();

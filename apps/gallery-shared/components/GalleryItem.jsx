@@ -10,7 +10,6 @@ import { useSelector } from 'react-redux';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { useSlotDimensions } from '../hooks/useSlotDimensions';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
-import EditorPreviewPageBreakDivider from './EditorPreviewPageBreakDivider';
 import GalleryPreviewAdminToolbarSlot from './GalleryPreviewAdminToolbarSlot';
 import GalleryItemMarkup from './GalleryItemMarkup';
 import GalleryItemVideoPreview from './GalleryItemVideoPreview';
@@ -28,16 +27,16 @@ import VideoGalleryPlayIcon, {
 
 /**
  * @param {unknown[]} items
- * @param {object} itemData
- * @param {object} [config]
- * @returns {number}
+ * @param {Object}    itemData
+ * @param {Object}    [config]
+ * @return {number}
  */
 function resolveDeeplinkIndex(items, itemData, config) {
 	if (!Array.isArray(items) || !itemData) {
 		return -1;
 	}
 	const lightboxItems = items.filter((row) => {
-		if (!row || row.editorPageBreak || isEmbeddedGalleryItemRow(row)) {
+		if (!row || isEmbeddedGalleryItemRow(row)) {
 			return false;
 		}
 		const mode =
@@ -77,20 +76,12 @@ function GalleryItem({
 	 * unrelated content-block patches do not re-render every image tile.
 	 */
 	const deeplinkIndex = useSelector((s) => {
-		if (
-			!itemData ||
-			itemData.editorPageBreak ||
-			isEmbeddedGalleryItemRow(itemData)
-		) {
+		if (!itemData || isEmbeddedGalleryItemRow(itemData)) {
 			return -1;
 		}
 		const displayItems = s.items?.filteredItems ?? s.items?.items ?? [];
 		return resolveDeeplinkIndex(displayItems, itemData, config);
 	});
-
-	if (itemData?.editorPageBreak) {
-		return <EditorPreviewPageBreakDivider />;
-	}
 
 	if (isEmbeddedGalleryItemRow(itemData)) {
 		return (

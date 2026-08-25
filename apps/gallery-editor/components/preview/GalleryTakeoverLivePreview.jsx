@@ -466,7 +466,7 @@ function hasGalleryPreviewImageRows(items) {
 		if (!row || typeof row !== 'object') {
 			return false;
 		}
-		if (row.editorPageBreak || isEmbeddedGalleryItemRow(row)) {
+		if (isEmbeddedGalleryItemRow(row)) {
 			return false;
 		}
 		return Boolean(
@@ -490,9 +490,6 @@ function pickFirstGalleryRowForHoverPreview(items) {
 	}
 	for (const row of items) {
 		if (!row || typeof row !== 'object') {
-			continue;
-		}
-		if (row.editorPageBreak) {
 			continue;
 		}
 		if (isEmbeddedGalleryItemRow(row)) {

@@ -136,7 +136,6 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 	const itemFingerprint =
 		isOpen &&
 		item &&
-		!item.editorPageBreak &&
 		storeIndex !== null &&
 		storeIndex !== undefined
 			? `${storeIndex}:${item.id}`

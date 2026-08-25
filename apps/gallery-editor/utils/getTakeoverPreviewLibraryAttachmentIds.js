@@ -2,7 +2,7 @@
  * Attachment IDs for images (and other file rows) currently in the takeover live preview.
  * Used to pre-check items in `wp.media` (“Add from library”) like the legacy metabox.
  */
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { isEmbeddedGalleryItemRow } from './embeddedGalleryItems';
 import { getGalleryPreviewReduxStore } from './previewReduxStoreRef';
 
@@ -14,7 +14,7 @@ export function getTakeoverPreviewLibraryAttachmentIds() {
 	if (!st) {
 		return [];
 	}
-	const items = stripEditorPageBreaks(st.getState().items.items);
+	const items = asGalleryItemList(st.getState().items.items);
 	/** @type {number[]} */
 	const ordered = [];
 	for (const row of items) {

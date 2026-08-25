@@ -1,9 +1,9 @@
 /**
  * Helpers for bulk-edit rows and filter token parsing.
  */
+import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import { isEmbeddedGalleryItemRow } from '../../utils/embeddedGalleryItems';
 import { captionToPlainString } from '../../utils/captionToPlainString';
-import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { resolveProGateLock } from '../../logic/proGateLock';
 
 /**
@@ -39,7 +39,7 @@ export function getBulkEditSourceItems(store) {
 	if (!store) {
 		return [];
 	}
-	return stripEditorPageBreaks(store.getState().items.items);
+	return asGalleryItemList(store.getState().items.items);
 }
 
 /**

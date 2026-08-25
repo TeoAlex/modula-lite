@@ -28,7 +28,7 @@ export function isGallerySortMode(v) {
 }
 
 /**
- * Rows from bootstrap `items` (no page-break rows).
+ * Rows from bootstrap `items`.
  *
  * @typedef {{ id: number, title?: string, modulaRowIndex?: number }} BootstrapImageRow
  */
@@ -113,7 +113,7 @@ export function bootstrapRowsForSorting(items) {
 	}
 	const list = [];
 	for (const row of items) {
-		if (!row || typeof row !== 'object' || row.editorPageBreak) {
+		if (!row || typeof row !== 'object') {
 			continue;
 		}
 		const id = Number(row.id);

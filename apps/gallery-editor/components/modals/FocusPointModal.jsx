@@ -73,7 +73,7 @@ export default function FocusPointModal({
 			return null;
 		}
 		const row = reduxItems[storeIndex];
-		if (!row || row.editorPageBreak) {
+		if (!row) {
 			return null;
 		}
 		return row;
