@@ -20,6 +20,7 @@ export const EDITOR_UI_COMPOSITE_EQUAL_PAIR = {
  */
 export const EDITOR_UI_BY_PATH = {
 	'general.type': { sortIndex: 10 },
+	'template.templateLayout': { sortIndex: 11 },
 	'general.width': { sortIndex: 20 },
 	'general.height': { sortIndex: 21 },
 	'general.shuffle': { sortIndex: 99 },

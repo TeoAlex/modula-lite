@@ -52,7 +52,7 @@ export function buildGalleryReorderRows(bootstrap) {
 					typeof row.blockBackgroundColor === 'string'
 						? row.blockBackgroundColor.trim()
 						: '';
-				blockBg = c || '#ffd43b';
+				blockBg = c;
 			}
 			list.push({
 				sortKey: `emb-${eid}`,
@@ -73,7 +73,8 @@ export function buildGalleryReorderRows(bootstrap) {
 				continue;
 			}
 			const stable =
-				typeof row.modulaRowIndex === 'number' && row.modulaRowIndex >= 0
+				typeof row.modulaRowIndex === 'number' &&
+				row.modulaRowIndex >= 0
 					? row.modulaRowIndex
 					: n;
 			const thumbUrl =

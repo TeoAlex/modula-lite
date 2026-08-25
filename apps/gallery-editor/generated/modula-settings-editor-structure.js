@@ -24,6 +24,15 @@ export default {
 							fieldPresentation: "embedded"
 						},
 						{
+							type: "field",
+							groupedPath: "template.templateLayout",
+							icon: "gallery",
+							visibleWhen: {
+								path: "general.type",
+								eq: "template"
+							}
+						},
+						{
 							type: "drill",
 							label: __( "Gallery layout", 'modula-best-grid-gallery' ),
 							icon: "layout",
@@ -41,6 +50,10 @@ export default {
 									{
 										path: "general.type",
 										neq: "showcase"
+									},
+									{
+										path: "general.type",
+										neq: "template"
 									}
 								]
 							},
@@ -174,6 +187,10 @@ export default {
 									},
 									{
 										path: "general.type",
+										neq: "template"
+									},
+									{
+										path: "general.type",
 										neq: "parallax-masonry"
 									},
 									{
@@ -220,6 +237,10 @@ export default {
 									{
 										path: "general.type",
 										neq: "showcase"
+									},
+									{
+										path: "general.type",
+										neq: "template"
 									},
 									{
 										path: "general.type",
@@ -275,6 +296,23 @@ export default {
 							icon: "caption",
 							summaryParts: [
 								{
+									path: "captions.titleFontSize",
+									type: "text",
+									template: __( "{value}px", 'modula-best-grid-gallery' )
+								}
+							],
+							visibleWhen: {
+								path: "general.type",
+								eq: "template"
+							}
+						},
+						{
+							type: "drill",
+							label: __( "Captions & titles", 'modula-best-grid-gallery' ),
+							group: "captions",
+							icon: "caption",
+							summaryParts: [
+								{
 									path: "captions.contentPlacement",
 									type: "enum"
 								},
@@ -293,6 +331,10 @@ export default {
 									{
 										path: "general.type",
 										neq: "video"
+									},
+									{
+										path: "general.type",
+										neq: "template"
 									}
 								]
 							}
@@ -357,6 +399,10 @@ export default {
 									{
 										path: "general.type",
 										neq: "showcase"
+									},
+									{
+										path: "general.type",
+										neq: "template"
 									},
 									{
 										any: [
@@ -424,6 +470,10 @@ export default {
 									{
 										path: "general.type",
 										neq: "showcase"
+									},
+									{
+										path: "general.type",
+										neq: "template"
 									}
 								]
 							}
@@ -686,6 +736,10 @@ export default {
 					{
 						path: "general.type",
 						neq: "video"
+					},
+					{
+						path: "general.type",
+						neq: "template"
 					}
 				]
 			},
@@ -825,6 +879,10 @@ export default {
 									},
 									{
 										path: "general.type",
+										neq: "template"
+									},
+									{
+										path: "general.type",
 										neq: "slider"
 									}
 								]
@@ -893,6 +951,10 @@ export default {
 									},
 									{
 										path: "general.type",
+										neq: "template"
+									},
+									{
+										path: "general.type",
 										neq: "slider"
 									}
 								]
@@ -936,6 +998,10 @@ export default {
 									},
 									{
 										path: "general.type",
+										neq: "template"
+									},
+									{
+										path: "general.type",
 										neq: "slider"
 									},
 									{
@@ -962,6 +1028,10 @@ export default {
 									{
 										path: "general.type",
 										neq: "showcase"
+									},
+									{
+										path: "general.type",
+										neq: "template"
 									},
 									{
 										path: "general.type",
@@ -1309,6 +1379,10 @@ export default {
 				{
 					type: "submenu",
 					label: __( "Client review", 'modula-best-grid-gallery' ),
+					visibleWhen: {
+						path: "general.type",
+						neq: "template"
+					},
 					items: [
 						{
 							type: "drill",
@@ -1396,6 +1470,10 @@ export default {
 					{
 						path: "general.type",
 						neq: "slider"
+					},
+					{
+						path: "general.type",
+						neq: "template"
 					}
 				]
 			},
@@ -1484,6 +1562,7 @@ export default {
 		slider: __( "Slider", 'modula-best-grid-gallery' ),
 		story: __( "Story", 'modula-best-grid-gallery' ),
 		showcase: __( "Showcase", 'modula-best-grid-gallery' ),
+		template: __( "Template", 'modula-best-grid-gallery' ),
 		video: __( "Video", 'modula-best-grid-gallery' ),
 		slideshow: __( "Slideshow", 'modula-best-grid-gallery' ),
 		social: __( "Social", 'modula-best-grid-gallery' ),

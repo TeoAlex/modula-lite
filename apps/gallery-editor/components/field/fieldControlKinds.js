@@ -28,6 +28,7 @@ import { renderSegmentedEnumKind } from './kinds/segmentedEnumKind';
 import { renderPositionGridKind } from './kinds/positionGridKind';
 import { renderWatermarkApplyScopeKind } from './kinds/watermarkApplyScopeKind';
 import { renderPlaceholderPatternKind } from './kinds/placeholderPatternKind';
+import { renderTemplateLayoutSelectKind } from './kinds/templateLayoutSelectKind';
 
 /**
  * Maps `control.kind` to field UI (see `FieldControl.jsx` entry).
@@ -90,6 +91,8 @@ export function renderFieldControlKind(props) {
 			return renderWatermarkApplyScopeKind(ctx);
 		case 'placeholderPattern':
 			return renderPlaceholderPatternKind(ctx);
+		case 'templateLayoutSelect':
+			return renderTemplateLayoutSelectKind(ctx);
 		case 'defaultActiveFilterSelect':
 			return renderDefaultActiveFilterKind(ctx);
 		case 'textarea':

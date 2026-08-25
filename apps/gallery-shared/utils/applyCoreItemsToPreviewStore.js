@@ -16,6 +16,7 @@ const SKIP_EDITOR_PAGE_BREAK_LAYOUTS = new Set([
 	'story',
 	'bnb',
 	'parallax-masonry',
+	'template',
 ]);
 
 /**

@@ -19,6 +19,7 @@ export const GALLERY_TYPES_WITHOUT_FILTERS = new Set([
 	'slider',
 	'story',
 	'showcase',
+	'template',
 	'parallax-masonry',
 	'bnb',
 	'video',
@@ -33,6 +34,7 @@ export const GALLERY_TYPES_WITHOUT_PAGINATION = new Set([
 	'slider',
 	'story',
 	'showcase',
+	'template',
 	'parallax-masonry',
 	'bnb',
 	'video',
@@ -98,6 +100,7 @@ export const GALLERY_TYPES_WITHOUT_LOADING_EFFECTS = new Set([
 	'story',
 	'slider',
 	'showcase',
+	'template',
 	'video',
 ]);
 
@@ -118,6 +121,7 @@ export const GALLERY_TYPES_WITHOUT_HOVER_EFFECTS = new Set([
 	'story',
 	'slider',
 	'showcase',
+	'template',
 ]);
 
 /**

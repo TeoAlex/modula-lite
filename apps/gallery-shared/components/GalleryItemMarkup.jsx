@@ -30,6 +30,8 @@ import {
 	isSliderCaptionInside,
 	isSliderCaptionTop,
 } from '../utils/sliderCaptionPosition';
+import GalleryItemSocialLinks from './social/GalleryItemSocialLinks';
+import GalleryItemExpandableSocials from './social/GalleryItemExpandableSocials';
 
 function parseInlineStyle(styleValue) {
 	if (!styleValue || typeof styleValue !== 'string') {
@@ -166,46 +168,10 @@ function GalleryItemTextContent({
 			) : null}
 			{hasSocials ? (
 				<div className="modula-social">
-					{item.socials.map((social, idx) => (
-						<a
-							key={`${item.id}-social-${idx}`}
-							className={`modula-icon-${social.type}`}
-							aria-label={social.label}
-							href={social.url || '#'}
-							target={
-								social.type === 'email' ? undefined : '_blank'
-							}
-							rel={
-								social.type === 'email'
-									? undefined
-									: 'noopener noreferrer'
-							}
-							onClick={(event) => {
-								if (social.type === 'email') {
-									return;
-								}
-								if (social.url && social.url !== '#') {
-									event.preventDefault();
-									event.stopPropagation();
-									const w = window.open(
-										social.url,
-										'ftgw',
-										'location=1,status=1,scrollbars=1,width=600,height=400'
-									);
-									if (w) {
-										w.moveTo(
-											window.screen.width / 2 - 300,
-											window.screen.height / 2 - 200
-										);
-									}
-								}
-							}}
-						>
-							<span className="screen-reader-text">
-								{social.label}
-							</span>
-						</a>
-					))}
+					<GalleryItemSocialLinks
+						itemId={item.id}
+						socials={item.socials}
+					/>
 				</div>
 			) : null}
 		</>
@@ -301,11 +267,21 @@ export default function GalleryItemMarkup({
 	const hasBelowTitle = showTitle && !useCaptionPopover;
 	const hasBelowDescription = showDescription && !useCaptionPopover;
 	const hasBelowText = hasBelowTitle || hasBelowDescription;
-	const hasSocials =
+	const hasSocialNetworks =
 		!previewAdminToolbar &&
 		!item.hideSocials &&
 		Array.isArray(item.socials) &&
 		item.socials.length > 0;
+	const socialDesktopCollapsed = !!item.socialDesktopCollapsed;
+	/** Inline .modula-social in figc — hidden when folded bar / mobile CSS applies. */
+	const hasInlineSocials = hasSocialNetworks && !socialDesktopCollapsed;
+	const expandableSocials = hasSocialNetworks ? (
+		<GalleryItemExpandableSocials
+			itemId={item.id}
+			socials={item.socials}
+			desktopCollapsed={socialDesktopCollapsed}
+		/>
+	) : null;
 	const lightboxLinkLabel = resolveLightboxLinkLabel(item, imgAttrs?.alt);
 	const rootInlineStyle = parseInlineStyle(itemAttrs?.style);
 	const itemFillsParentSlot = style?.height === '100%';
@@ -469,7 +445,7 @@ export default function GalleryItemMarkup({
 						item={item}
 						hasTitle={hasOverlayTitle}
 						hasDescription={hasOverlayDescription}
-						hasSocials={hasSocials}
+						hasSocials={hasInlineSocials}
 					/>
 				</div>
 			</div>
@@ -597,14 +573,14 @@ export default function GalleryItemMarkup({
 						style={{ position: 'absolute', inset: 0 }}
 						aria-hidden="true"
 					/>
-					{hasSocials ? (
+					{hasInlineSocials ? (
 						<div
 							className="modula-item-content"
 							style={{ position: 'absolute', inset: 0 }}
 						>
 							<div
 								className={`figc no-title no-description${
-									hasSocials ? '' : ' no-social'
+									hasInlineSocials ? '' : ' no-social'
 								}`}
 							>
 								<div className="figc-inner">
@@ -612,12 +588,13 @@ export default function GalleryItemMarkup({
 										item={item}
 										hasTitle={false}
 										hasDescription={false}
-										hasSocials={hasSocials}
+										hasSocials={hasInlineSocials}
 									/>
 								</div>
 							</div>
 						</div>
 					) : null}
+					{expandableSocials}
 				</div>
 				{captionPopover}
 				{hasBelowText ? (
@@ -695,6 +672,11 @@ export default function GalleryItemMarkup({
 				</>
 			) : null}
 			{captionPopover}
+			{/*
+			 * Expandable FAB is absolute; keep before carousel imageBlock so Fancyapps
+			 * adaptiveHeight still measures the image wrapper as lastElementChild.
+			 */}
+			{expandableSocials}
 			{isCarouselSlide ? imageBlock : null}
 		</div>
 	);

@@ -29,6 +29,15 @@ return array(
 							'fieldPresentation' => 'embedded',
 						),
 						array(
+							'type'        => 'field',
+							'groupedPath' => 'template.templateLayout',
+							'icon'        => 'gallery',
+							'visibleWhen' => array(
+								'path' => 'general.type',
+								'eq'   => 'template',
+							),
+						),
+						array(
 							'type'         => 'drill',
 							'label'        => 'Gallery layout',
 							'icon'         => 'layout',
@@ -47,6 +56,10 @@ return array(
 									array(
 										'path' => 'general.type',
 										'neq'  => 'showcase',
+									),
+									array(
+										'path' => 'general.type',
+										'neq'  => 'template',
 									),
 								),
 							),
@@ -188,6 +201,10 @@ return array(
 									),
 									array(
 										'path' => 'general.type',
+										'neq'  => 'template',
+									),
+									array(
+										'path' => 'general.type',
 										'neq'  => 'parallax-masonry',
 									),
 									array(
@@ -235,6 +252,10 @@ return array(
 									array(
 										'path' => 'general.type',
 										'neq'  => 'showcase',
+									),
+									array(
+										'path' => 'general.type',
+										'neq'  => 'template',
 									),
 									array(
 										'path' => 'general.type',
@@ -293,6 +314,24 @@ return array(
 							'summaryParts' =>
 							array(
 								array(
+									'path'     => 'captions.titleFontSize',
+									'type'     => 'text',
+									'template' => '{value}px',
+								),
+							),
+							'visibleWhen'  => array(
+								'path' => 'general.type',
+								'eq'   => 'template',
+							),
+						),
+						array(
+							'type'         => 'drill',
+							'label'        => 'Captions & titles',
+							'group'        => 'captions',
+							'icon'         => 'caption',
+							'summaryParts' =>
+							array(
+								array(
 									'path' => 'captions.contentPlacement',
 									'type' => 'enum',
 								),
@@ -311,6 +350,10 @@ return array(
 									array(
 										'path' => 'general.type',
 										'neq'  => 'video',
+									),
+									array(
+										'path' => 'general.type',
+										'neq'  => 'template',
 									),
 								),
 							),
@@ -379,6 +422,10 @@ return array(
 									array(
 										'path' => 'general.type',
 										'neq'  => 'showcase',
+									),
+									array(
+										'path' => 'general.type',
+										'neq'  => 'template',
 									),
 									array(
 										'any' =>
@@ -451,6 +498,10 @@ return array(
 										'path' => 'general.type',
 										'neq'  => 'showcase',
 									),
+									array(
+										'path' => 'general.type',
+										'neq'  => 'template',
+									),
 								),
 							),
 						),
@@ -471,7 +522,7 @@ return array(
 				),
 			),
 		),
-				array(
+		array(
 			'name'        => 'lightbox',
 			'title'       => 'Lightbox',
 			'description' => 'What happens after someone clicks an image.',
@@ -715,6 +766,10 @@ return array(
 						'path' => 'general.type',
 						'neq'  => 'video',
 					),
+					array(
+						'path' => 'general.type',
+						'neq'  => 'template',
+					),
 				),
 			),
 			'hubSections' =>
@@ -859,6 +914,10 @@ return array(
 									),
 									array(
 										'path' => 'general.type',
+										'neq'  => 'template',
+									),
+									array(
+										'path' => 'general.type',
 										'neq'  => 'slider',
 									),
 								),
@@ -925,6 +984,10 @@ return array(
 									),
 									array(
 										'path' => 'general.type',
+										'neq'  => 'template',
+									),
+									array(
+										'path' => 'general.type',
 										'neq'  => 'slider',
 									),
 								),
@@ -969,6 +1032,10 @@ return array(
 									),
 									array(
 										'path' => 'general.type',
+										'neq'  => 'template',
+									),
+									array(
+										'path' => 'general.type',
 										'neq'  => 'slider',
 									),
 									array(
@@ -994,6 +1061,10 @@ return array(
 									array(
 										'path' => 'general.type',
 										'neq'  => 'showcase',
+									),
+									array(
+										'path' => 'general.type',
+										'neq'  => 'template',
 									),
 									array(
 										'path' => 'general.type',
@@ -1342,9 +1413,13 @@ return array(
 					),
 				),
 				array(
-					'type'  => 'submenu',
-					'label' => 'Client review',
-					'items' =>
+					'type'        => 'submenu',
+					'label'       => 'Client review',
+					'visibleWhen' => array(
+						'path' => 'general.type',
+						'neq'  => 'template',
+					),
+					'items'       =>
 					array(
 						array(
 							'type'                    => 'drill',
@@ -1433,6 +1508,10 @@ return array(
 					array(
 						'path' => 'general.type',
 						'neq'  => 'slider',
+					),
+					array(
+						'path' => 'general.type',
+						'neq'  => 'template',
 					),
 				),
 			),
@@ -1523,6 +1602,7 @@ return array(
 		'slider'          => 'Slider',
 		'story'           => 'Story',
 		'showcase'        => 'Showcase',
+		'template'        => 'Template',
 		'video'           => 'Video',
 		'slideshow'       => 'Slideshow',
 		'social'          => 'Social',

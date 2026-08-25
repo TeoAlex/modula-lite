@@ -8,7 +8,7 @@ import { __ } from '@wordpress/i18n';
  * @param {object|null|undefined} pe
  * @return {Record<string, { kind: 'requiresPro'|'requiresExtension', extensionSlug?: string }>|null}
  */
-function buildOptionGatesFromProEnhancements(pe) {
+export function buildOptionGatesFromProEnhancements(pe) {
 	if (!pe || typeof pe !== 'object') {
 		return null;
 	}

@@ -108,6 +108,9 @@ export function estimateGalleryImageSizes(config) {
 	if (['slider', 'showcase', 'story', 'video'].includes(type)) {
 		return '100vw';
 	}
+	if (type === 'template') {
+		return '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw';
+	}
 
 	const clampCols = (value, fallback) => {
 		const n = parseInt(value, 10);

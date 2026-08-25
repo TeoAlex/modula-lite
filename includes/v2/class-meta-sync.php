@@ -210,7 +210,7 @@ class Meta_Sync {
 		$sanitized = Settings\Sanitizer::sanitize_grouped( $grouped );
 
 		$json = wp_json_encode( $sanitized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-		update_post_meta( $post_id, self::SETTINGS_V2_META_KEY, false !== $json ? $json : '{}' );
+		self::update_json_post_meta( $post_id, self::SETTINGS_V2_META_KEY, false !== $json ? $json : '{}' );
 	}
 
 	/**
@@ -369,20 +369,20 @@ class Meta_Sync {
 		if ( false === $json || '' === $json ) {
 			return;
 		}
-		update_post_meta( $post_id, self::IMAGES_V2_META_KEY, $json );
+		self::update_json_post_meta( $post_id, self::IMAGES_V2_META_KEY, $json );
 
-		// Meta round-trip sanity check (e.g. shortcode quotes breaking JSON decode on read).
+		// Meta round-trip sanity check (unescaped " in HTML/shortcodes after wp_unslash).
 		$stored = get_post_meta( $post_id, self::IMAGES_V2_META_KEY, true );
 		if ( is_string( $stored ) && '' !== $stored ) {
 			$round_trip = self::decode_images_v2_json_string( $stored );
 			if ( null === $round_trip ) {
-				$repaired = self::repair_json_unescaped_shortcode_quotes( $stored );
+				$repaired = self::repair_corrupt_images_v2_json_string( $stored );
 				if ( $repaired !== $stored ) {
 					$round_trip = self::decode_images_v2_json_string( $repaired );
 					if ( null !== $round_trip ) {
 						$rejson = self::encode_images_v2_envelope_json( $round_trip );
 						if ( false !== $rejson && '' !== $rejson ) {
-							update_post_meta( $post_id, self::IMAGES_V2_META_KEY, $rejson );
+							self::update_json_post_meta( $post_id, self::IMAGES_V2_META_KEY, $rejson );
 						}
 					}
 				}
@@ -433,7 +433,19 @@ class Meta_Sync {
 		if ( false === $json || '' === $json ) {
 			return;
 		}
-		update_post_meta( $post_id, self::IMAGES_V2_EMBEDDED_META_KEY, $json );
+		self::update_json_post_meta( $post_id, self::IMAGES_V2_EMBEDDED_META_KEY, $json );
+	}
+
+	/**
+	 * Persist JSON gallery meta. `update_post_meta()` runs `wp_unslash()` — without `wp_slash()`
+	 * escaped quotes inside `blockBodyHtml` (e.g. href="#") become bare `"` and break decode.
+	 *
+	 * @param int    $post_id  Gallery post ID.
+	 * @param string $meta_key Meta key.
+	 * @param string $json     Valid JSON string from `wp_json_encode` / encode helper.
+	 */
+	private static function update_json_post_meta( $post_id, $meta_key, $json ): void {
+		update_post_meta( absint( $post_id ), $meta_key, wp_slash( $json ) );
 	}
 
 	/**
@@ -530,7 +542,7 @@ class Meta_Sync {
 			}
 		}
 
-		$repaired = self::repair_json_unescaped_shortcode_quotes( $raw );
+		$repaired = self::repair_corrupt_images_v2_json_string( $raw );
 		if ( $repaired !== $raw ) {
 			foreach ( array_unique( array( $repaired, wp_unslash( $repaired ), stripslashes( $repaired ) ), SORT_STRING ) as $candidate ) {
 				$decoded = json_decode( $candidate, true, 512, $decode_flags );
@@ -541,6 +553,21 @@ class Meta_Sync {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Repair corrupt v2 JSON (literal `"` inside string values from HTML attrs / shortcodes).
+	 *
+	 * @param string $raw Meta JSON string.
+	 * @return string
+	 */
+	private static function repair_corrupt_images_v2_json_string( string $raw ): string {
+		if ( '' === $raw ) {
+			return $raw;
+		}
+		$repaired = self::repair_json_unescaped_shortcode_quotes( $raw );
+		$repaired = self::repair_json_unescaped_html_attr_quotes( $repaired );
+		return $repaired;
 	}
 
 	/**
@@ -558,6 +585,27 @@ class Meta_Sync {
 			'/\[([a-zA-Z0-9_-]+[^\]]*?)(\s[\w-]+)=(")([^"]*)(")([^\]]*?)\]/',
 			static function ( array $match ): string {
 				return '[' . $match[1] . $match[2] . '=' . "'" . $match[4] . "'" . $match[6] . ']';
+			},
+			$raw
+		);
+		return is_string( $repaired ) ? $repaired : $raw;
+	}
+
+	/**
+	 * Escape bare HTML attribute quotes that broke JSON after `update_post_meta` → `wp_unslash`.
+	 * Example seed HTML: `<a href="#" class="modula-template-cta">`.
+	 *
+	 * @param string $raw Meta JSON string.
+	 * @return string
+	 */
+	private static function repair_json_unescaped_html_attr_quotes( string $raw ): string {
+		if ( '' === $raw || false === strpos( $raw, '="' ) ) {
+			return $raw;
+		}
+		$repaired = preg_replace_callback(
+			'/\b([a-zA-Z_:][-a-zA-Z0-9_:.]*?)=(")([^"]*)(")/',
+			static function ( array $match ): string {
+				return $match[1] . '=\\"' . $match[3] . '\\"';
 			},
 			$raw
 		);

@@ -108,8 +108,8 @@ export function openModulaShare(context = {}) {
 			text = current.caption;
 		}
 
-		if (shareBtnTpl[value]?.template) {
-			tpl += shareBtnTpl[value].template({
+		if (shareBtnTpl[value]) {
+			tpl += applyTemplate(String(shareBtnTpl[value]), {
 				media: current.type === 'image' ? encodeURIComponent(url) : '',
 				modulaShareUrl: encodeURIComponent(url),
 				descr: encodeURIComponent(text),
@@ -122,17 +122,30 @@ export function openModulaShare(context = {}) {
 	tpl += `</p><p><input class='modula-fancybox-share__input' type='text' value='${escapeHtml(url)}' /></p></div>`;
 	tpl = applyTemplate(tpl, { url_raw: escapeHtml(url) });
 
+	/*
+	 * Fancybox v6 virtual HTML slides use `html` (not v5 `src` + type:'html').
+	 * Wrong shape → empty dark slide with no share buttons/icons.
+	 */
 	Fancybox.show(
 		[
 			{
-				src: tpl,
-				type: 'html',
+				html: tpl,
 				width: 640,
 				height: 360,
 			},
 		],
 		{
-			mainClass: 'modula-fancybox-container',
+			mainClass: 'modula-fancybox-container modula-fancybox-share-dialog',
+			Carousel: {
+				Toolbar: {
+					display: {
+						left: [],
+						middle: [],
+						right: ['close'],
+					},
+				},
+				Thumbs: false,
+			},
 		}
 	);
 }

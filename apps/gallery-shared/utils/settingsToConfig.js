@@ -91,6 +91,7 @@ export function settingsToConfig(settings, opts = {}) {
 	const slider = settings.slider || {};
 	const story = settings.story || {};
 	const showcase = settings.showcase || {};
+	const template = settings.template || {};
 	const video = settings.video || {};
 	const style = settings.style || {};
 	const polaroid = settings.polaroid || {};
@@ -534,6 +535,28 @@ export function settingsToConfig(settings, opts = {}) {
 							showcase.mobileSimplify !== '0',
 					}
 				: undefined,
+		/** Template gallery preset slug (v2 `settings.template`) */
+		template:
+			type === 'template'
+				? {
+						templateLayout: [
+							'split-stack',
+							'asymmetric-trio',
+							'offset-duo',
+							'minimal-feature',
+							'editorial-hero',
+							'magazine-spread',
+							'lookbook-ladder',
+							'corner-collage',
+							'portfolio-statement',
+							'editorial-cluster',
+						].includes(
+							String(template.templateLayout || '').trim()
+						)
+							? String(template.templateLayout).trim()
+							: 'split-stack',
+					}
+				: undefined,
 		/** Story-only options (e.g. iframe advance); v2 `settings.story` */
 		story:
 			type === 'story'
@@ -546,7 +569,7 @@ export function settingsToConfig(settings, opts = {}) {
 		 * Omitted for story/slider (their own video UX).
 		 */
 		video:
-			type === 'story' || type === 'slider' || type === 'showcase'
+			type === 'story' || type === 'slider' || type === 'showcase' || type === 'template'
 				? undefined
 				: {
 						playlistPosition:

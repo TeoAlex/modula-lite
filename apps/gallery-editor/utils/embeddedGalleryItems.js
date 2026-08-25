@@ -70,13 +70,27 @@ export function anchorAfterLastImageRow(coreItems) {
 /**
  * New empty content block (v2 merge contract).
  *
- * @param {Object[]}                     coreItems
- * @param {{ position?: 'start'|'end' }} [opts]    `start` → before first image (anchor 0,0); `end` → after last image (default).
+ * @param {Object[]} coreItems
+ * @param {{
+ *   position?: 'start'|'end',
+ *   embeddedId?: string,
+ *   title?: string,
+ *   description?: string,
+ *   blockBodyHtml?: string,
+ *   blockFontPreset?: string,
+ *   blockPaddingPreset?: string,
+ *   blockBackgroundColor?: string,
+ *   blockTextColor?: string,
+ * }} [opts] `start` → before first image (anchor 0,0); `end` → after last image (default).
+ *           Pass `embeddedId` for stable template slot ids.
  * @return {Object} Fresh `content_block` row for the preview/save payload.
  */
 export function buildNewContentBlockRow(coreItems, opts = {}) {
 	const position = opts.position === 'start' ? 'start' : 'end';
-	const embeddedId = newEmbeddedId();
+	const embeddedId =
+		typeof opts.embeddedId === 'string' && opts.embeddedId.trim() !== ''
+			? opts.embeddedId.trim()
+			: newEmbeddedId();
 	const { afterAttachmentId, afterOrdinal } =
 		position === 'start'
 			? { afterAttachmentId: 0, afterOrdinal: 0 }
@@ -89,13 +103,29 @@ export function buildNewContentBlockRow(coreItems, opts = {}) {
 		id: embeddedId,
 		afterAttachmentId,
 		afterOrdinal,
-		title: '',
-		description: '',
-		blockBodyHtml: '<p></p>',
-		blockBackgroundColor: DEFAULT_CONTENT_BLOCK_BACKGROUND,
-		blockTextColor: '',
-		blockPaddingPreset: DEFAULT_BLOCK_PADDING_PRESET,
-		blockFontPreset: DEFAULT_BLOCK_FONT_PRESET,
+		title: typeof opts.title === 'string' ? opts.title : '',
+		description:
+			typeof opts.description === 'string' ? opts.description : '',
+		blockBodyHtml:
+			typeof opts.blockBodyHtml === 'string'
+				? opts.blockBodyHtml
+				: '<p></p>',
+		blockBackgroundColor:
+			typeof opts.blockBackgroundColor === 'string' &&
+			opts.blockBackgroundColor.trim() !== ''
+				? opts.blockBackgroundColor
+				: DEFAULT_CONTENT_BLOCK_BACKGROUND,
+		blockTextColor:
+			typeof opts.blockTextColor === 'string' ? opts.blockTextColor : '',
+		blockPaddingPreset:
+			typeof opts.blockPaddingPreset === 'string' &&
+			opts.blockPaddingPreset
+				? opts.blockPaddingPreset
+				: DEFAULT_BLOCK_PADDING_PRESET,
+		blockFontPreset:
+			typeof opts.blockFontPreset === 'string' && opts.blockFontPreset
+				? opts.blockFontPreset
+				: DEFAULT_BLOCK_FONT_PRESET,
 		blockBackgroundImageId: 0,
 		blockBackgroundOverlayOpacity: DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY,
 		blockBackgroundSize: DEFAULT_BLOCK_BACKGROUND_SIZE,

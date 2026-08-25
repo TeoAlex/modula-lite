@@ -314,9 +314,15 @@ class Modula_Helper {
 		return $gallery_array;
 	}
 
+	/**
+	 * Sanitize a CSS color for Modula settings (hex, rgb, rgba, or empty/transparent).
+	 *
+	 * @param mixed $color Raw color from request / settings.
+	 * @return string Sanitized `#rrggbb`, `rgb(...)`, `rgba(...)`, or '' for transparent/invalid.
+	 */
 	public static function sanitize_rgba_colour( $color ) {
 
-		if ( empty( $color ) ) {
+		if ( null === $color || false === $color || '' === $color ) {
 			return '';
 		}
 
@@ -324,18 +330,34 @@ class Modula_Helper {
 			return 'rgba(0,0,0,0)';
 		}
 
-		if ( false === strpos( $color, 'rgba' ) ) {
-			return sanitize_hex_color( $color );
+		$color = trim( (string) $color );
+		if ( '' === $color || 0 === strcasecmp( $color, 'transparent' ) ) {
+			return '';
 		}
 
-		$color = str_replace( ' ', '', $color );
-		sscanf( $color, 'rgba(%d,%d,%d,%f)', $red, $green, $blue, $alpha );
+		$compact = str_replace( ' ', '', $color );
 
-		return 'rgba(' . absint( $red ) . ',' . absint( $green ) . ',' . absint( $blue ) . ',' . floatval( $alpha ) . ')';
+		if ( 0 === stripos( $compact, 'rgba(' ) ) {
+			if ( ! preg_match( '/^rgba\((\d{1,3}),(\d{1,3}),(\d{1,3}),([0-9]*\.?[0-9]+)\)$/i', $compact, $m ) ) {
+				return '';
+			}
+			$alpha = max( 0, min( 1, (float) $m[4] ) );
+			return 'rgba(' . absint( $m[1] ) . ',' . absint( $m[2] ) . ',' . absint( $m[3] ) . ',' . $alpha . ')';
+		}
+
+		if ( 0 === stripos( $compact, 'rgb(' ) ) {
+			if ( ! preg_match( '/^rgb\((\d{1,3}),(\d{1,3}),(\d{1,3})\)$/i', $compact, $m ) ) {
+				return '';
+			}
+			return 'rgb(' . absint( $m[1] ) . ',' . absint( $m[2] ) . ',' . absint( $m[3] ) . ')';
+		}
+
+		$hex = sanitize_hex_color( $color );
+		return $hex ? $hex : '';
 	}
 
 	public static function lightbox_default_options() {
-		$lightbox_touch      = apply_filters( 'modula_lightbox_touch', true );
+		$lightbox_touch       = apply_filters( 'modula_lightbox_touch', true );
 		$lightbox_click_slide = apply_filters( 'modula_lightbox_click_slide', true );
 
 		$fancybox_options = array(

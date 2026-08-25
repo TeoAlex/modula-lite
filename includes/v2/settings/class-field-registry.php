@@ -192,6 +192,18 @@ class Field_Registry {
 		'slider_fade' => array( 'group' => 'slider', 'key' => 'fade' ),
 		'slider_infinite' => array( 'group' => 'slider', 'key' => 'infinite' ),
 		'story_infinite' => array( 'group' => 'story', 'key' => 'infinite' ),
+		'showcase_section_layout' => array( 'group' => 'showcase', 'key' => 'sectionLayout' ),
+		'showcase_visible_count' => array( 'group' => 'showcase', 'key' => 'visibleCount' ),
+		'showcase_gap' => array( 'group' => 'showcase', 'key' => 'gap' ),
+		'showcase_center_scale' => array( 'group' => 'showcase', 'key' => 'centerScale' ),
+		'showcase_center_bias' => array( 'group' => 'showcase', 'key' => 'centerBias' ),
+		'showcase_arrow_position' => array( 'group' => 'showcase', 'key' => 'arrowPosition' ),
+		'showcase_autoplay' => array( 'group' => 'showcase', 'key' => 'autoplay' ),
+		'showcase_autoplay_interval' => array( 'group' => 'showcase', 'key' => 'autoplayInterval' ),
+		'showcase_click_behavior' => array( 'group' => 'showcase', 'key' => 'clickBehavior' ),
+		'showcase_mobile_simplify' => array( 'group' => 'showcase', 'key' => 'mobileSimplify' ),
+		'template_section_layout' => array( 'group' => 'template', 'key' => 'sectionLayout' ),
+		'template_layout' => array( 'group' => 'template', 'key' => 'templateLayout' ),
 		'slider_slidesToShow' => array( 'group' => 'slider', 'key' => 'slidesToShow' ),
 		/*
 		 * Flat `slider_slidesToScroll` → grouped `slider.slidesToScroll`.

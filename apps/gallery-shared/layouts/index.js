@@ -18,6 +18,7 @@ const LAYOUT_LOADERS = {
 	'parallax-masonry': () => import('./ParallaxMasonryLayout'),
 	polaroid: () => import('./PolaroidGalleryLayout'),
 	showcase: () => import('./ShowcaseLayout'),
+	template: () => import('./template/TemplateLayout'),
 };
 
 /**

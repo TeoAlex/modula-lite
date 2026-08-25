@@ -57,7 +57,6 @@ function prepareSocials(itemData, config, options = {}) {
 			socials.push({
 				type: social.type,
 				label: social.label,
-				icon: '',
 				url: getSocialShareUrl(social.type, shareBase),
 			});
 		}
@@ -132,11 +131,17 @@ export function prepareItemData(itemData, config, options = {}) {
 		hideTitle: itemData.hideTitle || config.hideTitle || false,
 		hideDescription:
 			itemData.hideDescription || config.hideDescription || false,
+		/*
+		 * PHP sets item.hideSocials when socialDesktopCollapsed (legacy = hide inline
+		 * .modula-social only; expandable FAB still renders). Do not treat that as a
+		 * full socials kill-switch. Honor per-item/hover hide when not collapsed.
+		 */
 		hideSocials:
-			itemData.hideSocials ||
 			!config.enableSocial ||
-			config.socialDesktopCollapsed ||
+			(Boolean(itemData.hideSocials) && !config.socialDesktopCollapsed) ||
 			false,
+		/** Folded share FAB on desktop (listing expandable UX); not the same as hideSocials. */
+		socialDesktopCollapsed: !!config.socialDesktopCollapsed,
 		lazyLoad: itemData.lazyLoad || config.lazyLoad || false,
 
 		// Always copy: Redux/Immer may freeze `itemData.itemClasses`; slider/story mutate below.

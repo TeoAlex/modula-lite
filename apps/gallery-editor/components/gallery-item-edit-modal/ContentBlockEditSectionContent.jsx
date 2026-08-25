@@ -296,7 +296,7 @@ export default function ContentBlockEditSectionContent({
 						<CompactColorControl
 							variant="swatch"
 							value={tileBgPickerValue}
-							enableAlpha={hasBgImage}
+							enableAlpha
 							clearable
 							clearLabel={__('Clear', 'modula-best-grid-gallery')}
 							onChange={(next) => {

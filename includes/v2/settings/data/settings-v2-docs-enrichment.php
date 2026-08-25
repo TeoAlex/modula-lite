@@ -136,6 +136,8 @@ return array(
 		'general.type::parallax-masonry'              => 'Masonry with a scrolling parallax effect. Requires Modula Pro.',
 		'general.type::story'                         => 'Fullscreen vertical stories. Requires Modula Pro.',
 		'general.type::showcase'                      => 'Portfolio-style horizontal strip: natural aspect ratios, center photo grows, peeks on both sides. Requires Modula Pro.',
+		'general.type::template'                      => 'Handcrafted editorial layouts with fixed slots. Choose a preset — no grid tuning required.',
+		'template.templateLayout'                     => 'Pick a polished asymmetric layout. Only the first images that fit the template appear on the front end.',
 		'showcase.visibleCount'                       => 'How many photos roughly fit in the viewport on desktop.',
 		'showcase.gap'                                => 'Space between photos in the strip.',
 		'showcase.centerScale'                        => 'How much larger the active center photo is versus neighbors.',

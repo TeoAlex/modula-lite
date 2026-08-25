@@ -272,8 +272,7 @@ export function hydrateTakeoverLivePreviewStore(store, args) {
 	const currentEmbedded = countEmbeddedGalleryItems(
 		store.getState()?.items?.items
 	);
-	const wouldDropEmbedded =
-		currentEmbedded > 0 && incomingEmbedded < currentEmbedded;
+	const wouldDropEmbedded = currentEmbedded > 0 && incomingEmbedded === 0;
 	const preserveItems = Boolean(args.preserveItems) || wouldDropEmbedded;
 	store.dispatch(setGallery(preloaded.gallery));
 	if (!preserveItems) {

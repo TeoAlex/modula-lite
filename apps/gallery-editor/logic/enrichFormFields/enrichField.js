@@ -1,6 +1,7 @@
 import { EDITOR_UI_BY_PATH } from '../../data/editorFieldUi';
 import { patchDownloadFields } from './patches/download';
 import { patchGeneralGalleryTypeField } from './patches/generalGalleryType';
+import { patchTemplateLayoutField } from './patches/templateLayout';
 import { patchGalleryAndLayoutFields } from './patches/galleryLayout';
 import { patchSliderImageFields } from './patches/slider';
 
@@ -20,6 +21,7 @@ export function enrichField(field, index) {
 		},
 	};
 	next = patchGeneralGalleryTypeField(next);
+	next = patchTemplateLayoutField(next);
 	next = patchGalleryAndLayoutFields(next);
 	next = patchSliderImageFields(next);
 	next = patchDownloadFields(next);

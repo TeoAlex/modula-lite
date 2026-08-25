@@ -4,8 +4,6 @@
  * @package
  */
 
-import { DEFAULT_CONTENT_BLOCK_BACKGROUND } from './contentBlockContrast';
-
 /** Default overlay strength when a background image is set (0–100). */
 export const DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY = 45;
 
@@ -151,12 +149,89 @@ export function hexToRgba(hex, opacityPct) {
 }
 
 /**
+ * @param {string} raw Hex `#rgb`/`#rrggbb` or `rgb()`/`rgba()`.
+ * @return {{ r: number, g: number, b: number, a: number } | null}
+ */
+function parseCssColorChannels(raw) {
+	const value = String(raw || '').trim();
+	if (!value || value.toLowerCase() === 'transparent') {
+		return null;
+	}
+	const hex = parseHexRgb(value);
+	if (hex) {
+		return { ...hex, a: 1 };
+	}
+	const m = value.match(
+		/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9]*\.?[0-9]+))?\s*\)$/i
+	);
+	if (!m) {
+		return null;
+	}
+	const a =
+		m[4] !== undefined ? Math.max(0, Math.min(1, parseFloat(m[4]))) : 1;
+	return {
+		r: Math.max(0, Math.min(255, parseInt(m[1], 10))),
+		g: Math.max(0, Math.min(255, parseInt(m[2], 10))),
+		b: Math.max(0, Math.min(255, parseInt(m[3], 10))),
+		a: Number.isFinite(a) ? a : 1,
+	};
+}
+
+/**
+ * Relative luminance (sRGB) for ink/background decisions.
+ *
+ * @param {{ r: number, g: number, b: number }} rgb
+ * @return {number}
+ */
+function relativeLuminance(rgb) {
+	const lin = (s) => {
+		const c = s / 255;
+		return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+	};
+	return 0.2126 * lin(rgb.r) + 0.7152 * lin(rgb.g) + 0.0722 * lin(rgb.b);
+}
+
+/**
+ * Settings-editor dark chrome helper: transparent tiles with dark ink need a
+ * light “paper” underlay so copy stays readable without changing saved colors.
+ *
+ * @param {Object}  opts
+ * @param {string}  [opts.color] Background color (empty/transparent → candidate).
+ * @param {string}  [opts.textColor] Resolved foreground (incl. Auto).
+ * @param {boolean} [opts.hasBackgroundImage]
+ * @return {boolean}
+ */
+export function contentBlockNeedsEditorPaperSurface({
+	color,
+	textColor,
+	hasBackgroundImage,
+} = {}) {
+	if (hasBackgroundImage) {
+		return false;
+	}
+	const bg = parseCssColorChannels(
+		typeof color === 'string' ? color.trim() : ''
+	);
+	if (bg && bg.a >= 0.08) {
+		return false;
+	}
+	const ink = parseCssColorChannels(
+		typeof textColor === 'string' ? textColor.trim() : ''
+	);
+	if (!ink) {
+		/* Auto / missing ink for transparent tiles is dark — paper needed. */
+		return true;
+	}
+	return relativeLuminance(ink) < 0.55;
+}
+
+/**
  * Build CSS background style for a content block tile.
  *
  * @param {Object}  opts
- * @param {string}  [opts.color]     Background / overlay hex.
+ * @param {string}  [opts.color]     Background hex/rgba (empty = transparent).
  * @param {string}  [opts.imageUrl]  Resolved attachment URL (empty = solid color only).
- * @param {number}  [opts.opacity]   Overlay opacity 0–100 when image is set.
+ * @param {number}  [opts.opacity]   Overlay opacity 0–100 when image is set (hex colors).
  * @param {string}  [opts.size]
  * @param {string}  [opts.position]
  * @param {string}  [opts.repeat]
@@ -170,14 +245,21 @@ export function buildContentBlockBackgroundStyle({
 	position,
 	repeat,
 } = {}) {
-	const raw =
-		typeof color === 'string' && color.trim() ? color.trim() : '';
-	const hasColor = Boolean(parseHexRgb(raw));
+	const raw = typeof color === 'string' && color.trim() ? color.trim() : '';
+	const channels = parseCssColorChannels(raw);
+	const hasColor = Boolean(channels) && channels.a > 0;
+	const cssColor = hasColor
+		? channels.a < 1
+			? `rgba(${channels.r},${channels.g},${channels.b},${channels.a})`
+			: raw.startsWith('#')
+				? raw
+				: `rgb(${channels.r},${channels.g},${channels.b})`
+		: '';
 	const url = typeof imageUrl === 'string' ? imageUrl.trim() : '';
 
 	if (!url) {
 		return {
-			backgroundColor: hasColor ? raw : DEFAULT_CONTENT_BLOCK_BACKGROUND,
+			backgroundColor: hasColor ? cssColor || raw : 'transparent',
 		};
 	}
 
@@ -194,12 +276,20 @@ export function buildContentBlockBackgroundStyle({
 
 	const opacityPct = normalizeBlockBackgroundOverlayOpacity(opacity);
 	const overlay =
-		hexToRgba(raw, opacityPct) ||
-		hexToRgba(DEFAULT_CONTENT_BLOCK_BACKGROUND, opacityPct);
+		channels.a < 1
+			? `rgba(${channels.r},${channels.g},${channels.b},${channels.a})`
+			: hexToRgba(
+					`#${channels.r.toString(16).padStart(2, '0')}${channels.g
+						.toString(16)
+						.padStart(2, '0')}${channels.b
+						.toString(16)
+						.padStart(2, '0')}`,
+					opacityPct
+				) || `rgba(${channels.r},${channels.g},${channels.b},0.45)`;
 	const cssUrl = `url("${url.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}")`;
 
 	return {
-		backgroundColor: raw,
+		backgroundColor: cssColor || raw,
 		backgroundImage: `linear-gradient(${overlay}, ${overlay}), ${cssUrl}`,
 		backgroundSize: normalizeBlockBackgroundSize(size),
 		backgroundPosition: normalizeBlockBackgroundPosition(position),

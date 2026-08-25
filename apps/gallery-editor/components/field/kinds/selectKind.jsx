@@ -17,6 +17,9 @@ export function shouldUseMenuSelect(field) {
 	if (field?.groupedPath === 'general.type') {
 		return true;
 	}
+	if (field?.groupedPath === 'template.templateLayout') {
+		return true;
+	}
 	const options = field?.control?.options;
 	return (
 		Array.isArray(options) && options.length > MENU_SELECT_OPTION_THRESHOLD

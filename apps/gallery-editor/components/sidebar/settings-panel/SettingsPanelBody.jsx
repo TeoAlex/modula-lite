@@ -151,7 +151,7 @@ function renderHubFieldItem(item, values, reactKey) {
 		);
 	}
 
-	if (kind === 'select') {
+	if (kind === 'select' || kind === 'templateLayoutSelect') {
 		return (
 			<SettingsPanelSelectRow
 				key={reactKey}

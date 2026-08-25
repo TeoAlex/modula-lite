@@ -1458,8 +1458,10 @@ class Shortcode {
 				\Modula_Frontend_Adapter::content_block_background_css_parts( $json_item )
 			);
 			$bg    = isset( $json_item['blockBackgroundColor'] ) ? trim( (string) $json_item['blockBackgroundColor'] ) : '';
-			if ( ! preg_match( '/^#[0-9a-fA-F]{3,8}$/', $bg ) ) {
-				$bg = '#ffd43b';
+			if ( class_exists( 'Modula_Helper' ) && method_exists( 'Modula_Helper', 'sanitize_rgba_colour' ) ) {
+				$bg = (string) \Modula_Helper::sanitize_rgba_colour( $bg );
+			} elseif ( ! preg_match( '/^#[0-9a-fA-F]{3,8}$/', $bg ) ) {
+				$bg = '';
 			}
 			if ( ! empty( $json_item['blockTextColor'] ) && preg_match( '/^#[0-9a-fA-F]{3,8}$/', (string) $json_item['blockTextColor'] ) ) {
 				$parts[] = 'color:' . (string) $json_item['blockTextColor'];

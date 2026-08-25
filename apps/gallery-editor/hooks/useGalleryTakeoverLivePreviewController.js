@@ -10,6 +10,7 @@ import { usePreviewItemModals } from './takeover-live-preview/usePreviewItemModa
 import { usePreviewItemAdminActions } from './takeover-live-preview/usePreviewItemAdminActions';
 import { useCustomGridPaginationLayoutEffect } from './takeover-live-preview/useCustomGridPaginationLayoutEffect';
 import { useFitGridClearImageFocus } from './useFitGridClearImageFocus';
+import { useTemplateLayoutSideEffects } from './useTemplateLayoutSideEffects';
 import { runCustomGridPreviewItemMutation } from '../utils/customGridPreviewItemMutation';
 
 /**
@@ -101,6 +102,20 @@ export function useGalleryTakeoverLivePreviewController({
 		galleryId,
 		galleryType,
 		storeRef,
+		runPersistTask: runPersistTaskWithDeferredRefresh,
+	});
+
+	const templateLayout =
+		groupedSettings?.template?.templateLayout &&
+		typeof groupedSettings.template.templateLayout === 'string'
+			? groupedSettings.template.templateLayout
+			: 'split-stack';
+
+	useTemplateLayoutSideEffects({
+		galleryId,
+		store,
+		galleryType,
+		templateLayout,
 		runPersistTask: runPersistTaskWithDeferredRefresh,
 	});
 

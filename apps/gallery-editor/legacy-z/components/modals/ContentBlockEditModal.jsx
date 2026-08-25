@@ -344,6 +344,12 @@ function ContentBlockEditModalBody({ initialRow, onClose, onSave }) {
 								<CompactColorControl
 									variant="swatch"
 									value={state.bg}
+									enableAlpha
+									clearable
+									clearLabel={__(
+										'Clear',
+										'modula-best-grid-gallery'
+									)}
 									onChange={(bg) =>
 										setState((prev) => ({ ...prev, bg }))
 									}

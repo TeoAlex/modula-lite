@@ -35,6 +35,7 @@ return array(
 					10 => 'story',
 					11 => 'fit-grid',
 					12 => 'showcase',
+					13 => 'template',
 				),
 				'default'                 => 'grid',
 				'editorLabel'             => 'How the gallery is arranged',
@@ -48,6 +49,7 @@ return array(
 					'polaroid'         => 'Polaroid',
 					'slider'           => 'Slider',
 					'showcase'         => 'Showcase',
+					'template'         => 'Template',
 					'video'            => 'Video gallery',
 					'bnb'              => 'BnB (hero + grid)',
 					'justified-grid'   => 'Justified grid',
@@ -81,6 +83,7 @@ return array(
 							1 => 'polaroid',
 							2 => 'parallax-masonry',
 							3 => 'bnb',
+							4 => 'template',
 						),
 					),
 					array(
@@ -2965,6 +2968,66 @@ return array(
 				'default'           => true,
 				'editorLabel'       => 'Simplify on phones',
 				'editorDescription' => 'On small screens, focus one photo with light peeks and skip the large center scale.',
+			),
+		),
+		'template'        =>
+		array(
+			'sectionLayout'  =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Layout',
+				'editorControl'           =>
+				array(
+					'kind' => 'heading',
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+			),
+			'templateLayout' =>
+			array(
+				'type'              => 'string',
+				'enum'              =>
+				array(
+					0 => 'split-stack',
+					1 => 'asymmetric-trio',
+					2 => 'offset-duo',
+					3 => 'minimal-feature',
+					4 => 'editorial-hero',
+					5 => 'magazine-spread',
+					6 => 'lookbook-ladder',
+					7 => 'corner-collage',
+					8 => 'portfolio-statement',
+					9 => 'editorial-cluster',
+				),
+				'default'           => 'split-stack',
+				'editorLabel'       => 'Template layout',
+				'editorDescription' => 'Handcrafted editorial layouts. Only the first images that fit the template are shown; extra images are hidden on the front end.',
+				'enumOptionLabels'  =>
+				array(
+					'split-stack'         => 'Split Stack',
+					'asymmetric-trio'     => 'Asymmetric Trio',
+					'offset-duo'          => 'Offset Duo',
+					'minimal-feature'     => 'Minimal Feature',
+					'editorial-hero'      => 'Editorial Hero',
+					'magazine-spread'     => 'Magazine Spread',
+					'lookbook-ladder'     => 'Lookbook Ladder',
+					'corner-collage'      => 'Corner Collage',
+					'portfolio-statement' => 'Portfolio Statement',
+					'editorial-cluster'   => 'Editorial Cluster',
+				),
+				'proEnhancements'   =>
+				array(
+					'base' =>
+					array(
+						0 => 'editorial-hero',
+						1 => 'magazine-spread',
+						2 => 'lookbook-ladder',
+						3 => 'corner-collage',
+						4 => 'portfolio-statement',
+						5 => 'editorial-cluster',
+					),
+				),
 			),
 		),
 		'pagination'      =>

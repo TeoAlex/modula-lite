@@ -379,7 +379,7 @@ class Settings_Controller {
 		$sanitized = \Modula\V2\Settings\Sanitizer::sanitize_grouped( $merged );
 
 		$json = wp_json_encode( $sanitized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-		update_post_meta( $id, \Modula\V2\Meta_Sync::SETTINGS_V2_META_KEY, false !== $json ? $json : '{}' );
+		update_post_meta( $id, \Modula\V2\Meta_Sync::SETTINGS_V2_META_KEY, wp_slash( false !== $json ? $json : '{}' ) );
 
 		$flat = \Modula\V2\Settings\Adapter::to_flat( $sanitized );
 		update_post_meta( $id, 'modula-settings', $flat );

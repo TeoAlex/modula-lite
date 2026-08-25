@@ -231,6 +231,10 @@
 					{
 						"path": "general.type",
 						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -254,6 +258,10 @@
 					{
 						"path": "general.type",
 						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -281,6 +289,10 @@
 					{
 						"path": "video.previewVideo",
 						"eq": false
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -304,6 +316,10 @@
 					{
 						"path": "video.showVideoIcon",
 						"truthy": true
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -327,6 +343,10 @@
 					{
 						"path": "video.showVideoIcon",
 						"truthy": true
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -346,6 +366,10 @@
 					{
 						"path": "general.type",
 						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -625,6 +649,10 @@
 					{
 						"path": "general.type",
 						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -656,6 +684,10 @@
 					{
 						"path": "general.type",
 						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -691,6 +723,10 @@
 					{
 						"path": "general.type",
 						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -726,6 +762,10 @@
 					{
 						"path": "general.type",
 						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -757,6 +797,10 @@
 					{
 						"path": "loadingEffects.enableScale",
 						"truthy": true
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -788,6 +832,10 @@
 					{
 						"path": "loadingEffects.enableRotate",
 						"truthy": true
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -819,6 +867,10 @@
 					{
 						"path": "loadingEffects.enableSlide",
 						"truthy": true
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -846,6 +898,10 @@
 					{
 						"path": "general.type",
 						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -1060,6 +1116,10 @@
 					{
 						"path": "general.type",
 						"neq": "bnb"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -1088,6 +1148,21 @@
 			"when": {
 				"path": "pagination.enablePagination",
 				"truthy": true
+			}
+		},
+		{
+			"pathPattern": "^licensing\\.displayWithDescription$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
+					}
+				]
 			}
 		},
 		{
@@ -1142,8 +1217,16 @@
 		{
 			"pathPattern": "^proofing\\.imageProofing$",
 			"when": {
-				"path": "general.type",
-				"neq": "video"
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
+					}
+				]
 			}
 		},
 		{
@@ -1440,6 +1523,10 @@
 						"neq": "video"
 					},
 					{
+						"path": "general.type",
+						"neq": "template"
+					},
+					{
 						"path": "__modulaReserved.__proofingShowSchemaFields",
 						"truthy": true
 					}
@@ -1578,6 +1665,10 @@
 								"truthy": true
 							}
 						]
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
 			}
@@ -1608,8 +1699,19 @@
 					{
 						"path": "general.type",
 						"neq": "slider"
+					},
+					{
+						"path": "general.type",
+						"neq": "template"
 					}
 				]
+			}
+		},
+		{
+			"pathPattern": "^template\\.",
+			"when": {
+				"path": "general.type",
+				"eq": "template"
 			}
 		}
 	]

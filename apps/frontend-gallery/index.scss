@@ -2,6 +2,7 @@
 @use '../shared-styles/radii' as *;
 @use 'gallery-shell';
 @use 'hover-v2';
+@use 'social';
 @use 'caption-below-image';
 @use 'caption-compact-popover';
 @use 'polaroid-caption-chin';
@@ -9,6 +10,7 @@
 @use 'gallery-chrome';
 @use 'slider-slide-caption';
 @use 'showcase';
+@use 'template';
 
 .modula {
 	position: relative;
@@ -17,6 +19,21 @@
 		position: absolute;
 		inset: 0;
 		z-index: 5;
+	}
+
+	/*
+	 * Overlay chrome above the full-bleed lightbox hit target. pointer-events:none so
+	 * empty areas still open the lightbox; social / text links re-enable hits.
+	 */
+	.modula-items .modula-item>.modula-item-content {
+		z-index: 6;
+		pointer-events: none;
+	}
+
+	.modula-items .modula-item>.modula-item-content .modula-social,
+	.modula-items .modula-item>.modula-item-content .modula-social a,
+	.modula-items .modula-item>.modula-item-content a[href] {
+		pointer-events: auto;
 	}
 
 	&.modula-gallery {
@@ -450,6 +467,15 @@
 
 	&.modula-slider--adaptive-height .modula-items.f-carousel .f-carousel__slide.modula-item {
 		height: auto !important;
+	}
+
+	/*
+	 * Content / shortcode slides: Fancyapps adaptiveHeight measures lastElementChild
+	 * (.modula-item-content--embedded). Without a floor, short copy collapses the viewport.
+	 */
+	&.modula-slider--adaptive-height .modula-items.f-carousel .f-carousel__slide.modula-item--embedded,
+	&.modula-slider--adaptive-height .modula-items.f-carousel .f-carousel__slide.modula-item--embedded .modula-item-content--embedded {
+		min-height: clamp(5.5rem, 16vw, 11rem);
 	}
 
 	&.modula-slider--adaptive-height .modula-items.f-carousel .f-carousel__slide .modula-item-picture-stack {
@@ -1644,10 +1670,20 @@ html body .modula .modula-slider.modula-slider--fixed-height {
 		z-index: 1;
 	}
 
+	/*
+	 * Above .tile-inner (z-index 5). pointer-events:none keeps empty areas
+	 * clickable for lightbox; social / text links re-enable hits.
+	 */
 	.modula-item .modula-item-content {
 		opacity: 1;
-		z-index: 2;
+		z-index: 6;
 		pointer-events: none;
+	}
+
+	.modula-item .modula-item-content .modula-social,
+	.modula-item .modula-item-content .modula-social a,
+	.modula-item .modula-item-content a[href] {
+		pointer-events: auto;
 	}
 }
 

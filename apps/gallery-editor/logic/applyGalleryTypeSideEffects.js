@@ -62,6 +62,15 @@ export function applyGalleryTypeSideEffects(form, prevType, nextType) {
 		}
 	}
 
+	if (next === 'template' && prev !== 'template') {
+		const currentLayout = String(
+			form.state.values?.template?.templateLayout || ''
+		).trim();
+		if (!currentLayout) {
+			form.setFieldValue('template.templateLayout', 'split-stack');
+		}
+	}
+
 	if (
 		isGalleryTypeWithoutPagination(next) &&
 		form.state.values?.pagination?.enablePagination

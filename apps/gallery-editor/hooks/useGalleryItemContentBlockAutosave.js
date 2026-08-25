@@ -23,6 +23,32 @@ import { getGalleryBootstrapQueryKey } from '../query/useGalleryBootstrapQuery';
 const AUTOSAVE_MS = 450;
 
 /**
+ * Apply content-block fields onto the matching embedded row (or append if missing).
+ *
+ * @param {Object[]} core
+ * @param {string}   eidNorm
+ * @param {Object}   fields
+ * @param {Object}   [fallbackRow]
+ * @return {Object[]}
+ */
+function applyContentBlockFieldsToCore(core, eidNorm, fields, fallbackRow) {
+	let found = false;
+	const next = core.map((r) => {
+		if (
+			normalizeGalleryItemLookupString(r.embeddedId || r.id) === eidNorm
+		) {
+			found = true;
+			return mergeContentBlockSaveFieldsIntoRow(r, fields);
+		}
+		return r;
+	});
+	if (!found && fallbackRow) {
+		next.push(mergeContentBlockSaveFieldsIntoRow(fallbackRow, fields));
+	}
+	return reanchorEmbeddedRowsInMergedList(next);
+}
+
+/**
  * @param {{
  *   galleryId: number,
  *   storeIndex: number,
@@ -46,51 +72,86 @@ export function useGalleryItemContentBlockAutosave({
 		/** @type {ReturnType<typeof setTimeout>|null} */ (null)
 	);
 	const savingRef = useRef(false);
+	const pendingResaveRef = useRef(false);
 	const getSavePayloadRef = useRef(getSavePayload);
 	getSavePayloadRef.current = getSavePayload;
+	const itemRef = useRef(item);
+	itemRef.current = item;
+	/** Dirty baseline — only advances after a successful persist (not optimistic Redux). */
+	const baselineItemRef = useRef(item);
+	const editSessionTickRef = useRef(editSessionTick);
+	editSessionTickRef.current = editSessionTick;
+	const baselineSessionTickRef = useRef(0);
+
+	useEffect(() => {
+		baselineItemRef.current = item;
+		baselineSessionTickRef.current = 0;
+		pendingResaveRef.current = false;
+	}, [item?.embeddedId, item?.id]);
 
 	const saveMutation = useMutation({
 		mutationFn: async () => {
 			const store = getGalleryPreviewReduxStore();
-			if (!galleryId || !item || !store) {
+			const row = itemRef.current;
+			if (!galleryId || !row || !store) {
 				return null;
 			}
 			const payload = getSavePayloadRef.current?.();
 			if (!payload) {
 				return null;
 			}
-			if (!isContentBlockEditDirty(item, () => payload)) {
+			if (
+				!isContentBlockEditDirty(baselineItemRef.current, () => payload)
+			) {
 				return null;
 			}
 			const eidNorm = normalizeGalleryItemLookupString(
-				item.embeddedId || item.id
+				row.embeddedId || row.id
 			);
 			if (!eidNorm) {
 				return null;
 			}
 			const fields = contentBlockStateToSaveFields(payload);
+			const sessionTickAtSave = editSessionTickRef.current;
+
+			// Optimistic preview update before REST (baseline stays until persist succeeds).
+			const optimistic = applyContentBlockFieldsToCore(
+				stripEditorPageBreaks(store.getState().items.items),
+				eidNorm,
+				fields,
+				row
+			);
+			syncPreviewCoreToStoreAndBootstrap(
+				store,
+				queryClient,
+				galleryId,
+				optimistic
+			);
+
 			await runPersistTask(async () => {
-				const core = stripEditorPageBreaks(
-					store.getState().items.items
+				const latest = applyContentBlockFieldsToCore(
+					stripEditorPageBreaks(store.getState().items.items),
+					eidNorm,
+					fields,
+					row
 				);
-				const next = core.map((r) =>
-					normalizeGalleryItemLookupString(r.embeddedId || r.id) ===
-					eidNorm
-						? mergeContentBlockSaveFieldsIntoRow(r, fields)
-						: r
-				);
-				const reanchored = reanchorEmbeddedRowsInMergedList(next);
 				await saveMergedGalleryItems(
 					galleryId,
-					previewCoreItemsToSaveMergedPayload(reanchored)
+					previewCoreItemsToSaveMergedPayload(latest)
 				);
 				syncPreviewCoreToStoreAndBootstrap(
 					store,
 					queryClient,
 					galleryId,
-					reanchored
+					latest
 				);
 			});
+
+			baselineItemRef.current = mergeContentBlockSaveFieldsIntoRow(
+				row,
+				fields
+			);
+			baselineSessionTickRef.current = sessionTickAtSave;
 			return fields;
 		},
 		onSuccess: () => {
@@ -105,6 +166,8 @@ export function useGalleryItemContentBlockAutosave({
 	});
 
 	const { mutate, mutateAsync, isPending } = saveMutation;
+	const isPendingRef = useRef(isPending);
+	isPendingRef.current = isPending;
 
 	const scheduleSave = useCallback(() => {
 		if (!enabled) {
@@ -115,17 +178,30 @@ export function useGalleryItemContentBlockAutosave({
 		}
 		timerRef.current = setTimeout(() => {
 			timerRef.current = null;
-			if (savingRef.current || isPending) {
+			if (savingRef.current || isPendingRef.current) {
+				pendingResaveRef.current = true;
 				return;
 			}
 			savingRef.current = true;
 			mutate(undefined, {
 				onSettled: () => {
 					savingRef.current = false;
+					const needsResave =
+						pendingResaveRef.current ||
+						(editSessionTickRef.current >
+							baselineSessionTickRef.current &&
+							isContentBlockEditDirty(
+								baselineItemRef.current,
+								() => getSavePayloadRef.current?.()
+							));
+					pendingResaveRef.current = false;
+					if (needsResave) {
+						scheduleSave();
+					}
 				},
 			});
 		}, AUTOSAVE_MS);
-	}, [enabled, isPending, mutate]);
+	}, [enabled, mutate]);
 
 	useEffect(() => {
 		if (!enabled || editSessionTick === 0) {
@@ -147,16 +223,19 @@ export function useGalleryItemContentBlockAutosave({
 			clearTimeout(timerRef.current);
 			timerRef.current = null;
 		}
-		if (!enabled || !item) {
+		pendingResaveRef.current = false;
+		if (!enabled || !itemRef.current) {
 			return;
 		}
 		if (
-			!isContentBlockEditDirty(item, () => getSavePayloadRef.current?.())
+			!isContentBlockEditDirty(baselineItemRef.current, () =>
+				getSavePayloadRef.current?.()
+			)
 		) {
 			return;
 		}
 		await mutateAsync();
-	}, [enabled, item, mutateAsync]);
+	}, [enabled, mutateAsync]);
 
 	return { flush };
 }

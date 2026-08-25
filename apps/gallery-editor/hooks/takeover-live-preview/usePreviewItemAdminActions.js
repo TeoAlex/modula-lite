@@ -7,6 +7,7 @@ import {
 	stripEditorPageBreaks,
 } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { isImageFocusSupportedForGalleryType } from 'gallery-shared/utils/imageFocusLayoutSupport';
+import { isTemplateProtectedEmbeddedRow } from 'gallery-shared/layouts/template/templateDefinitions';
 import {
 	galleryRemoveImageByIndex,
 	galleryReplaceImageByIndex,
@@ -70,10 +71,16 @@ export function usePreviewItemAdminActions({
 			const itemsSnap = st.getState().items.items;
 			const row = itemsSnap[storeIndex];
 			if (row && isEmbeddedGalleryItemRow(row)) {
+				if (isTemplateProtectedEmbeddedRow(row, galleryType)) {
+					return;
+				}
 				const coreIndex = storeIndexToCoreIndex(itemsSnap, storeIndex);
 				if (coreIndex < 0) {
 					return;
 				}
+				const wasEditingThis =
+					itemEditSidebar?.storeIndex !== null &&
+					itemEditSidebar?.storeIndex === storeIndex;
 				const core = stripEditorPageBreaks(itemsSnap);
 				core.splice(coreIndex, 1);
 				try {
@@ -84,6 +91,9 @@ export function usePreviewItemAdminActions({
 						);
 					});
 					applyCoreItemsToPreviewStore(st, core);
+					if (wasEditingThis) {
+						itemEditSidebar.close();
+					}
 				} catch (e) {
 					// eslint-disable-next-line no-console
 					console.error(e);
@@ -121,7 +131,13 @@ export function usePreviewItemAdminActions({
 				console.error(e);
 			}
 		},
-		[galleryId, itemEditSidebar, runPreviewItemMutation, storeRef]
+		[
+			galleryId,
+			galleryType,
+			itemEditSidebar,
+			runPreviewItemMutation,
+			storeRef,
+		]
 	);
 
 	const requestRemoveItem = useCallback(

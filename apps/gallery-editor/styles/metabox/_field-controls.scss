@@ -619,6 +619,14 @@ button.modula-settings-editor__field-path-tip {
 	display: flex;
 	justify-content: flex-start;
 	margin: 0;
+
+	.modula-custom-css-field__ai-btn {
+		gap: $mod-space-8;
+
+		svg {
+			flex-shrink: 0;
+		}
+	}
 }
 
 .modula-custom-css-field__help {

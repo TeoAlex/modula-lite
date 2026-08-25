@@ -273,7 +273,38 @@ export default function SliderLayout() {
 		patchStepNavigation();
 		mainInstance.on('refresh', patchStepNavigation);
 
+		/**
+		 * Adaptive height measures slide lastElementChild; image slides remasure on
+		 * load, but embedded content/shortcodes do not — observe size and refresh.
+		 */
+		const adaptiveHeight = !!config?.sliderCarousel?.adaptiveHeight;
+		let embeddedResizeRaf = 0;
+		/** @type {ResizeObserver|null} */
+		let embeddedResizeObserver = null;
+		if (adaptiveHeight && typeof ResizeObserver !== 'undefined') {
+			const scheduleEmbeddedRemeasure = () => {
+				if (embeddedResizeRaf) {
+					return;
+				}
+				embeddedResizeRaf = requestAnimationFrame(() => {
+					embeddedResizeRaf = 0;
+					refreshCarouselSlideMetrics(mainInstance);
+				});
+			};
+			embeddedResizeObserver = new ResizeObserver(
+				scheduleEmbeddedRemeasure
+			);
+			mainEl
+				.querySelectorAll('.modula-item--embedded')
+				.forEach((el) => embeddedResizeObserver.observe(el));
+			scheduleEmbeddedRemeasure();
+		}
+
 		return () => {
+			if (embeddedResizeRaf) {
+				cancelAnimationFrame(embeddedResizeRaf);
+			}
+			embeddedResizeObserver?.disconnect();
 			mainInstance.destroy();
 		};
 	}, [
@@ -284,6 +315,7 @@ export default function SliderLayout() {
 		navSteps,
 		carouselOptions,
 		config?.previewViewport,
+		config?.sliderCarousel?.adaptiveHeight,
 		suppressMotion,
 	]);
 

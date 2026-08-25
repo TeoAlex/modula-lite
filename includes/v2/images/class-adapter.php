@@ -341,14 +341,16 @@ class Adapter {
 		);
 		if ( self::ITEM_KIND_CONTENT_BLOCK === $kind ) {
 			$raw_bg = isset( $row['blockBackgroundColor'] ) ? trim( (string) $row['blockBackgroundColor'] ) : '';
-			if ( '' === $raw_bg ) {
-				/* Explicit clear — no solid tint (image tiles) / front falls back when solid-only. */
+			if ( '' === $raw_bg || 0 === strcasecmp( $raw_bg, 'transparent' ) ) {
+				/* Explicit clear / transparent — no solid tint. */
 				$out['blockBackgroundColor'] = '';
+			} elseif ( class_exists( 'Modula_Helper' ) && method_exists( 'Modula_Helper', 'sanitize_rgba_colour' ) ) {
+				$out['blockBackgroundColor'] = (string) \Modula_Helper::sanitize_rgba_colour( $raw_bg );
 			} else {
-				$bg = sanitize_hex_color( $raw_bg );
-				$out['blockBackgroundColor'] = $bg ? $bg : '#ffd43b';
+				$bg                          = sanitize_hex_color( $raw_bg );
+				$out['blockBackgroundColor'] = $bg ? $bg : '';
 			}
-			$fg                          = isset( $row['blockTextColor'] ) ? sanitize_hex_color( (string) $row['blockTextColor'] ) : '';
+			$fg = isset( $row['blockTextColor'] ) ? sanitize_hex_color( (string) $row['blockTextColor'] ) : '';
 			if ( $fg ) {
 				$out['blockTextColor'] = $fg;
 			}

@@ -383,6 +383,17 @@ function modula_add_gallery_class( $template_data ) {
 		$template_data['gallery_container']['class'][] = 'modula-columns';
 	} elseif ( 'creative-gallery' == $template_data['settings']['type'] ) {
 		$template_data['gallery_container']['class'][] = 'modula-creative-gallery';
+	} elseif ( 'template' == $template_data['settings']['type'] ) {
+		$template_data['gallery_container']['class'][] = 'modula-template-gallery';
+		$layout_slug = '';
+		if ( ! empty( $template_data['settings']['template'] ) && is_array( $template_data['settings']['template'] ) ) {
+			$layout_slug = isset( $template_data['settings']['template']['templateLayout'] )
+				? sanitize_key( $template_data['settings']['template']['templateLayout'] )
+				: '';
+		}
+		if ( '' !== $layout_slug ) {
+			$template_data['gallery_container']['class'][] = 'modula-template-gallery--' . $layout_slug;
+		}
 	}
 
 	if ( modula_run_lazy_load( $template_data['settings'] ) ) {
@@ -464,6 +475,10 @@ function modula_estimate_gallery_image_sizes( $settings ) {
 	$full_bleed = array( 'slider', 'showcase', 'story', 'video' );
 	if ( in_array( $type, $full_bleed, true ) ) {
 		return '100vw';
+	}
+
+	if ( 'template' === $type ) {
+		return '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw';
 	}
 
 	$enable_responsive = (bool) modula_get_setting_value( $settings, 'enable_responsive', 'enableResponsive', false );

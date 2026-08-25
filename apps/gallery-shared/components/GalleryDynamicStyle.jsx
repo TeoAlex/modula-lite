@@ -387,6 +387,7 @@ export default function GalleryDynamicStyle() {
 		`${root} .modula-bnb-hero`,
 		`${root} .modula-bnb-featured-cell`,
 		`${root} .modula-bnb-grid-cell`,
+		`${root} .modula-template__slot`,
 	].join(',');
 	const nestedTileFrameResetSelectors = [
 		`${root} .modula-item-tiled > .modula-item`,
@@ -398,6 +399,12 @@ export default function GalleryDynamicStyle() {
 
 	const borderRadiusPx = Math.round(Math.max(0, borderRadius));
 	const borderSizePx = Math.round(Math.max(0, borderSize));
+
+	// Templates define their own rounding in `_template.scss`; override it from Style->borderRadius
+	// (including the zero case) so preview matches what the editor controls.
+	if (galleryType === 'template') {
+		css += `${root} .modula-template__slot{border-radius:${borderRadiusPx}px;}`;
+	}
 	if (borderSizePx > 0) {
 		css += `${tileFrameSelectors}{border:${borderSizePx}px solid ${borderColor};box-sizing:border-box;}`;
 	}
@@ -467,21 +474,22 @@ export default function GalleryDynamicStyle() {
 
 	const socialColor =
 		safeString(groupedSocial.socialIconColor) ||
-		safeString(config.socialIconColor);
+		safeString(config.socialIconColor) ||
+		'#ffffff';
 	const socialSize =
 		safeNumber(groupedSocial.socialIconSize) ??
 		safeNumber(config.socialIconSize);
 	const socialPad =
 		safeNumber(groupedSocial.socialIconPadding) ??
 		safeNumber(config.socialIconPadding);
-	if (socialColor) {
-		css += `${root} .modula-item .modula-social a,.lightbox-socials.modula-social a{fill:${socialColor};color:${socialColor};}`;
-	}
+	css += `${root} .modula-item .modula-social a,${root} .modula-item .modula-social-expandable a,${root} .modula-item .modula-social-expandable-icons a,.lightbox-socials.modula-social a{fill:${socialColor};color:${socialColor};}`;
+	css += `${root} .modula-item .modula-social svg,${root} .modula-item .modula-social svg path,${root} .modula-item .modula-social-expandable svg,${root} .modula-item .modula-social-expandable svg path,${root} .modula-item .modula-social-expandable-icons svg,${root} .modula-item .modula-social-expandable-icons svg path,.lightbox-socials.modula-social svg,.lightbox-socials.modula-social svg path{fill:${socialColor};}`;
 	if (socialSize && socialSize > 0) {
-		css += `${root} .modula-item .modula-social svg,.lightbox-socials.modula-social svg{height:${socialSize}px;width:${socialSize}px;}`;
+		css += `${root} .modula-item .modula-social svg,${root} .modula-item .modula-social-expandable svg,${root} .modula-item .modula-social-expandable-icons svg,.lightbox-socials.modula-social svg{height:${socialSize}px;width:${socialSize}px;}`;
 	}
-	if (socialPad && socialPad > 0) {
-		css += `${root} .modula-item .modula-social a:not(:last-child),.lightbox-socials.modula-social a:not(:last-child){margin-right:${socialPad}px;}`;
+	if (socialPad !== null && socialPad !== undefined && socialPad >= 0) {
+		css += `${root} .modula-item .modula-social{gap:${socialPad}px;}`;
+		css += `${root} .modula-item .modula-social-expandable-icons{gap:${socialPad}px;}`;
 	}
 
 	const widthValue = resolveGalleryWidthCss(

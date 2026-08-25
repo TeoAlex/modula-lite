@@ -3,6 +3,7 @@
  */
 import { applyCoreItemsToPreviewStore } from 'gallery-shared/utils/applyCoreItemsToPreviewStore';
 import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
+import { isTemplateOwnedEmbeddedId } from 'gallery-shared/layouts/template/templateDefinitions';
 import { getItemVideoUrl } from 'gallery-shared/video/videoGalleryModel';
 import { captionToPlainString } from './captionToPlainString';
 import {
@@ -206,9 +207,11 @@ export function mergeBootstrapItemsPreservingEmbedded(
 			if (key && incomingEmbedded.has(key)) {
 				merged.push(incomingEmbedded.get(key));
 				usedEmbedded.add(key);
-			} else if (key) {
+			} else if (key && !isTemplateOwnedEmbeddedId(key)) {
+				/* Keep user-added embeds omitted from a stale bootstrap snapshot. */
 				merged.push(row);
 			}
+			/* Drop template-owned embeds from another layout when bootstrap replaced them. */
 			continue;
 		}
 		const key = modulaImagesBootstrapRowKey(row);

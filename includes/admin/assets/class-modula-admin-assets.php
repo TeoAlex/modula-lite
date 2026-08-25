@@ -112,8 +112,10 @@ class Modula_Admin_Assets {
 			$modula_helper = apply_filters( 'modula_helper_properties', $modula_helper );
 
 			$use_gallery_takeover = class_exists( '\Modula\V2\Admin\Gallery_Takeover_Admin' ) && \Modula\V2\Admin\Gallery_Takeover_Admin::should_use_takeover();
+			$use_album_takeover   = class_exists( '\Modula_Pro\Extensions\Albums\V2\Admin\Album_Takeover_Admin' ) && \Modula_Pro\Extensions\Albums\V2\Admin\Album_Takeover_Admin::should_use_takeover();
+			$use_modern_takeover  = $use_gallery_takeover || $use_album_takeover;
 
-			if ( ! $use_gallery_takeover ) {
+			if ( ! $use_modern_takeover ) {
 				wp_enqueue_style( 'wp-color-picker' );
 				// Enqueue Code Editor for Custom CSS
 				wp_enqueue_code_editor( array( 'type' => 'text/css' ) );
@@ -181,8 +183,13 @@ class Modula_Admin_Assets {
 			wp_enqueue_style( 'modula-notices-style', MODULA_URL . 'assets/css/admin/modula-notices' . $suffix . '.css', null, MODULA_LITE_VERSION );
 		}
 
-		wp_enqueue_script( 'modula-edit-screen', MODULA_URL . 'assets/js/admin/modula-edit' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
-		wp_localize_script( 'modula-edit-screen', 'modulaHelper', $modula_helper );
+		$use_album_takeover = class_exists( '\Modula_Pro\Extensions\Albums\V2\Admin\Album_Takeover_Admin' ) && \Modula_Pro\Extensions\Albums\V2\Admin\Album_Takeover_Admin::should_use_takeover();
+		$skip_edit_screen   = $use_album_takeover && isset( $screen->post_type ) && 'modula-album' === $screen->post_type;
+
+		if ( ! $skip_edit_screen ) {
+			wp_enqueue_script( 'modula-edit-screen', MODULA_URL . 'assets/js/admin/modula-edit' . $suffix . '.js', array(), MODULA_LITE_VERSION, true );
+			wp_localize_script( 'modula-edit-screen', 'modulaHelper', $modula_helper );
+		}
 		wp_enqueue_style( 'modula-notices-style', MODULA_URL . 'assets/css/admin/modula-notices' . $suffix . '.css', null, MODULA_LITE_VERSION );
 		wp_enqueue_style( 'modula-edit-style', MODULA_URL . 'assets/css/admin/edit' . $suffix . '.css', null, MODULA_LITE_VERSION );
 	}

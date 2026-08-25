@@ -4,7 +4,7 @@
  * @package
  */
 
-import { memo, useCallback } from '@wordpress/element';
+import { memo, useCallback, useMemo } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import {
 	resolveGalleryItemLink,
@@ -12,6 +12,8 @@ import {
 } from '../../utils/resolveGalleryItemLink';
 import { isSettingsEditorPreview } from '../../utils/displayContext';
 import GalleryPreviewAdminToolbarSlot from '../../components/GalleryPreviewAdminToolbarSlot';
+import { prepareItemData } from '../../utils/prepareItemData';
+import GalleryItemExpandableSocials from '../../components/social/GalleryItemExpandableSocials';
 
 /**
  * @param {object} itemData
@@ -79,6 +81,18 @@ function ShowcaseSlide({
 		itemData?.attachmentId ??
 		itemData?.attachment_id ??
 		'';
+
+	const prepared = useMemo(
+		() => prepareItemData(itemData, config),
+		[itemData, config]
+	);
+	/* Showcase has no figc overlay — always use the share FAB when socials are on. */
+	const showExpandableSocials =
+		!isPreview &&
+		prepared &&
+		!prepared.hideSocials &&
+		Array.isArray(prepared.socials) &&
+		prepared.socials.length > 0;
 
 	const handleLoad = useCallback(
 		(e) => {
@@ -171,6 +185,13 @@ function ShowcaseSlide({
 				<GalleryPreviewAdminToolbarSlot itemData={itemData} />
 			) : null}
 			{inner}
+			{showExpandableSocials ? (
+				<GalleryItemExpandableSocials
+					itemId={prepared.id}
+					socials={prepared.socials}
+					desktopCollapsed
+				/>
+			) : null}
 		</div>
 	);
 }

@@ -42,16 +42,21 @@ export const CONTENT_BLOCK_BODY_TINYMCE_OPTIONS = Object.freeze({
 });
 
 /**
- * Compose CompactColorControl value from stored hex + overlay opacity.
- * Alpha is only meaningful when a background image is set.
+ * Compose CompactColorControl value from stored color + overlay opacity.
+ * Always RGBA-capable; when a background image is set and the stored color is
+ * opaque, picker alpha mirrors `blockBackgroundOverlayOpacity`.
  *
- * @param {string}  bgHex
+ * @param {string}  bgColor Hex / rgb / rgba (empty = transparent).
  * @param {number}  opacityPct
  * @param {boolean} hasImage
  * @return {string} Hex, rgba, or empty.
  */
-export function composeContentBlockBgPickerValue(bgHex, opacityPct, hasImage) {
-	const raw = typeof bgHex === 'string' ? bgHex.trim() : '';
+export function composeContentBlockBgPickerValue(
+	bgColor,
+	opacityPct,
+	hasImage
+) {
+	const raw = typeof bgColor === 'string' ? bgColor.trim() : '';
 	if (!raw) {
 		return '';
 	}
@@ -59,16 +64,19 @@ export function composeContentBlockBgPickerValue(bgHex, opacityPct, hasImage) {
 	if (!parts) {
 		return '';
 	}
-	if (!hasImage) {
-		return formatHexColor(parts);
+	if (parts.a < 1) {
+		return formatRgbaColor(parts);
 	}
-	const a =
-		Math.max(0, Math.min(100, Number(opacityPct) || 0)) / 100;
-	return formatRgbaColor({ ...parts, a });
+	if (hasImage) {
+		const a = Math.max(0, Math.min(100, Number(opacityPct) || 0)) / 100;
+		return formatRgbaColor({ ...parts, a });
+	}
+	return formatHexColor(parts);
 }
 
 /**
- * Split picker onChange into persisted hex + overlay opacity (PHP keeps hex).
+ * Split picker onChange into persisted color + overlay opacity.
+ * Empty / alpha 0 → transparent (`''`). Opaque → hex; translucent → rgba.
  *
  * @param {string}  raw
  * @param {Object}  opts
@@ -84,21 +92,22 @@ export function splitContentBlockBgPickerValue(
 	const fallbackOpacity = normalizeBlockBackgroundOverlayOpacity(
 		previousOpacity ?? DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY
 	);
-	if (!value) {
+	if (!value || value.toLowerCase() === 'transparent') {
 		return {
 			bg: '',
 			blockBackgroundOverlayOpacity: fallbackOpacity,
 		};
 	}
 	const parts = parseCssColor(value);
-	if (!parts) {
+	if (!parts || parts.a === 0) {
 		return {
 			bg: '',
 			blockBackgroundOverlayOpacity: fallbackOpacity,
 		};
 	}
+	const bg = parts.a < 1 ? formatRgbaColor(parts) : formatHexColor(parts);
 	return {
-		bg: formatHexColor(parts),
+		bg,
 		blockBackgroundOverlayOpacity: hasImage
 			? Math.round(Math.max(0, Math.min(1, parts.a)) * 100)
 			: fallbackOpacity,
@@ -124,7 +133,7 @@ export function createContentBlockEditInitialState(row) {
 		title: String(row.title || '').trim(),
 		description: String(row.description || '').trim(),
 		blockBodyHtml: String(row.blockBodyHtml || '<p></p>'),
-		/* Explicit '' = cleared; missing/null → default yellow. */
+		/* Explicit '' = transparent; missing/null → same default (transparent). */
 		bg: rawBg === null ? DEFAULT_CONTENT_BLOCK_BACKGROUND : rawBg,
 		fgHex:
 			typeof row.blockTextColor === 'string'
@@ -192,7 +201,11 @@ export function contentBlockStateToSaveFields(state) {
 	);
 	const bgRaw = typeof state.bg === 'string' ? state.bg.trim() : '';
 	const bgParts = bgRaw ? parseCssColor(bgRaw) : null;
-	const blockBackgroundColor = bgParts ? formatHexColor(bgParts) : '';
+	let blockBackgroundColor = '';
+	if (bgParts && bgParts.a > 0) {
+		blockBackgroundColor =
+			bgParts.a < 1 ? formatRgbaColor(bgParts) : formatHexColor(bgParts);
+	}
 	return {
 		title: state.title.trim(),
 		description: state.description.trim(),

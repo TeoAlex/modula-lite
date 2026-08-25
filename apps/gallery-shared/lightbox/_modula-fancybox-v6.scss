@@ -442,3 +442,138 @@
 		}
 	}
 }
+
+/*
+ * Lightbox share dialog (React stack). Legacy styles lived in assets/css/front/fancybox.css
+ * which is not loaded for v2 galleries — without this, buttons/icons are invisible.
+ */
+.modula-fancybox-container .modula-fancybox-share {
+	background: #f4f4f4;
+	border-radius: 3px;
+	max-width: 90%;
+	padding: 30px;
+	text-align: center;
+	color: #222;
+	box-sizing: border-box;
+
+	h1 {
+		color: #222;
+		font-size: 35px;
+		font-weight: 700;
+		margin: 0 0 20px;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	p {
+		margin: 0;
+		padding: 0;
+	}
+}
+
+.modula-fancybox-container .modula-fancybox-share__button {
+	border: 0;
+	border-radius: 3px;
+	display: inline-block;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 40px;
+	margin: 0 5px 10px;
+	min-width: 130px;
+	padding: 0 15px;
+	text-decoration: none;
+	transition: all 0.2s;
+	user-select: none;
+	white-space: nowrap;
+	color: #fff;
+
+	&:visited,
+	&:link {
+		color: #fff;
+	}
+
+	&:hover {
+		text-decoration: none;
+		color: #fff;
+	}
+
+	svg {
+		height: 25px;
+		width: 25px;
+		margin-right: 7px;
+		position: relative;
+		top: -1px;
+		vertical-align: middle;
+		display: inline-block;
+	}
+
+	svg path,
+	svg polygon {
+		fill: #fff;
+	}
+}
+
+.modula-fancybox-container .modula-fancybox-share__button--fb {
+	background: #3b5998;
+
+	&:hover {
+		background: #344e86;
+	}
+}
+
+.modula-fancybox-container .modula-fancybox-share__button--tw {
+	background: #1da1f2;
+
+	&:hover {
+		background: #0d95e8;
+	}
+}
+
+.modula-fancybox-container .modula-fancybox-share__button--pt {
+	background: #bd081d;
+
+	&:hover {
+		background: #aa0719;
+	}
+}
+
+.modula-fancybox-container .modula-fancybox-share__button--wa {
+	background: #25d366;
+
+	&:hover {
+		background: #1ebe57;
+	}
+}
+
+.modula-fancybox-container .modula-fancybox-share__button--li {
+	background: #0e76a8;
+
+	&:hover {
+		background: #0c6590;
+	}
+}
+
+.modula-fancybox-container .modula-fancybox-share__button--email {
+	background: #99cc33;
+
+	&:hover {
+		background: #7aa329;
+	}
+}
+
+.modula-fancybox-container .modula-fancybox-share__input {
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid #d7d7d7;
+	border-radius: 0;
+	color: #5d5b5b;
+	font-size: 14px;
+	margin: 10px 0 0;
+	outline: none;
+	padding: 10px 15px;
+	width: 100%;
+	box-sizing: border-box;
+}

@@ -2,6 +2,7 @@
  * Redesign settings panel — select row chrome; control rendering lives in selectKind.
  */
 import { FieldStack, SettingsRow } from 'shared-ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { validateFieldValue } from '../../../logic/validateFieldValue';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
@@ -14,6 +15,9 @@ import {
 } from '../../../logic/settingsFieldDefault';
 import FieldControl from '../../field/FieldControl';
 import { shouldUseMenuSelect } from '../../field/kinds/selectKind';
+import { useTakeoverSaveStatus } from '../../../context/TakeoverSaveStatusContext';
+import { getGalleryPreviewReduxStore } from '../../../utils/previewReduxStoreRef';
+import { seedTemplateContentBlocksForLayout } from '../../../logic/applyTemplateLayoutSideEffects';
 
 /**
  * @param {Object} props
@@ -24,6 +28,8 @@ import { shouldUseMenuSelect } from '../../field/kinds/selectKind';
 export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
 	const { form } = useGallerySettingsFormBundle();
 	const editor = useModulaSettingsEditorConfig();
+	const queryClient = useQueryClient();
+	const { runPersistTask } = useTakeoverSaveStatus();
 	const isPro = Boolean(editor.isPro);
 	const label = resolveHubV2FieldLabel(field);
 	const titleId =
@@ -87,6 +93,28 @@ export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
 						value={fieldApi.state.value}
 						onChange={(next) => {
 							form.setFieldValue(fieldName, next);
+							if (
+								field?.groupedPath === 'template.templateLayout'
+							) {
+								const store = getGalleryPreviewReduxStore();
+								const galleryId = Number(editor.galleryId) || 0;
+								const slug = String(next || '').trim();
+								if (store && galleryId && slug) {
+									void seedTemplateContentBlocksForLayout(
+										store,
+										galleryId,
+										slug,
+										runPersistTask,
+										queryClient
+									).catch((err) => {
+										// eslint-disable-next-line no-console
+										console.error(
+											'[modula] template content block seed failed',
+											err
+										);
+									});
+								}
+							}
 						}}
 						disabled={controlDisabled}
 					/>

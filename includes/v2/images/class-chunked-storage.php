@@ -106,15 +106,16 @@ final class Chunked_Storage {
 		$old_manifest = self::read_manifest( $post_id );
 		$old_keys     = is_array( $old_manifest ) && isset( $old_manifest['keys'] ) ? $old_manifest['keys'] : array();
 
-		$rows    = array_values( $normalized );
-		$chunks  = Adapter::split_to_chunks( $rows, $chunk_size );
+		$rows     = array_values( $normalized );
+		$chunks   = Adapter::split_to_chunks( $rows, $chunk_size );
 		$new_keys = array();
 
 		foreach ( $chunks as $index => $chunk_rows ) {
 			$key  = self::chunk_meta_key( (int) $index );
 			$data = array( 'items' => array_values( $chunk_rows ) );
 			$json = wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-			update_post_meta( $post_id, $key, false !== $json ? $json : '{}' );
+			// wp_slash: update_post_meta() unslashes and would corrupt escaped quotes in JSON strings.
+			update_post_meta( $post_id, $key, wp_slash( false !== $json ? $json : '{}' ) );
 			$new_keys[] = $key;
 		}
 
@@ -134,7 +135,11 @@ final class Chunked_Storage {
 		);
 
 		$manifest_json = wp_json_encode( $manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-		update_post_meta( $post_id, \Modula\V2\Meta_Sync::IMAGES_V2_MANIFEST_META_KEY, false !== $manifest_json ? $manifest_json : '{}' );
+		update_post_meta(
+			$post_id,
+			\Modula\V2\Meta_Sync::IMAGES_V2_MANIFEST_META_KEY,
+			wp_slash( false !== $manifest_json ? $manifest_json : '{}' )
+		);
 
 		foreach ( $old_keys as $old_key ) {
 			if ( ! is_string( $old_key ) || '' === $old_key ) {

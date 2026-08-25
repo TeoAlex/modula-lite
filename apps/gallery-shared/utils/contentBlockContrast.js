@@ -4,8 +4,11 @@
  * @package
  */
 
-/** New blocks: saturated fill that reads as “designed tile”, not WP admin chrome. */
-export const DEFAULT_CONTENT_BLOCK_BACKGROUND = '#ffd43b';
+/** Cleared / transparent tile fill. Empty string is the stored form of “no solid tint”. */
+export const DEFAULT_CONTENT_BLOCK_BACKGROUND = '';
+
+/** @deprecated Kept for older call sites that still expect a solid demo yellow. Prefer ''. */
+export const LEGACY_CONTENT_BLOCK_DEMO_BACKGROUND = '#ffd43b';
 
 function expandShortHex(h) {
 	if (h.length === 3) {
@@ -162,6 +165,11 @@ export function contentBlockTextColorPaletteForBackground(bgHex) {
  * @return {string} High-contrast text color, derived from a generated scheme.
  */
 export function contrastingForegroundForBackground(hex) {
+	const rgb = parseRgb(hex);
+	if (!rgb) {
+		/* Transparent / missing / rgba — prefer dark ink on light artboard. */
+		return '#1d2327';
+	}
 	return contentBlockTextColorPaletteForBackground(hex)[0] || '#ffffff';
 }
 

@@ -463,28 +463,17 @@ class Modula_Frontend_Adapter {
 	 * Keeps a small hue relation by mixing toward dark/light "ink" colors, then
 	 * requires WCAG-like contrast (>= 4.5). Falls back to black/white only if needed.
 	 *
-	 * @param string $hex `sanitize_hex_color`-compatible value.
+	 * @param string $color Hex / rgb / rgba, or empty for transparent.
 	 * @return string
 	 */
-	public static function contrasting_hex_for_background( $hex ) {
-		$hex = sanitize_hex_color( (string) $hex );
-		if ( ! $hex ) {
-			return '#ffffff';
+	public static function contrasting_hex_for_background( $color ) {
+		$rgb = self::parse_css_color_rgb( $color );
+		if ( ! $rgb ) {
+			/* Transparent / missing — dark ink on light artboard (matches JS). */
+			return '#1d2327';
 		}
 
-		$raw = strtoupper( ltrim( $hex, '#' ) );
-		if ( 3 === strlen( $raw ) ) {
-			$raw = $raw[0] . $raw[0] . $raw[1] . $raw[1] . $raw[2] . $raw[2];
-		}
-		if ( 6 !== strlen( $raw ) || ! ctype_xdigit( $raw ) ) {
-			return '#ffffff';
-		}
-
-		$bg = array(
-			'r' => hexdec( substr( $raw, 0, 2 ) ),
-			'g' => hexdec( substr( $raw, 2, 2 ) ),
-			'b' => hexdec( substr( $raw, 4, 2 ) ),
-		);
+		$bg = $rgb;
 
 		$to_lin    = static function ( $c ) {
 			$c = (float) $c / 255.0;
@@ -571,34 +560,75 @@ class Modula_Frontend_Adapter {
 	 * Pure black/white ink for content blocks with a background image
 	 * (hue-mixed Auto text looks washed over photos).
 	 *
-	 * @param string $hex Background / overlay hex.
+	 * @param string $color Background / overlay color (hex / rgb / rgba).
 	 * @return string
 	 */
-	public static function solid_contrasting_hex_for_background( $hex ) {
-		$hex = sanitize_hex_color( (string) $hex );
-		if ( ! $hex ) {
+	public static function solid_contrasting_hex_for_background( $color ) {
+		$rgb = self::parse_css_color_rgb( $color );
+		if ( ! $rgb ) {
 			return '#111111';
 		}
-
-		$raw = strtoupper( ltrim( $hex, '#' ) );
-		if ( 3 === strlen( $raw ) ) {
-			$raw = $raw[0] . $raw[0] . $raw[1] . $raw[1] . $raw[2] . $raw[2];
-		}
-		if ( 6 !== strlen( $raw ) || ! ctype_xdigit( $raw ) ) {
-			return '#111111';
-		}
-
-		$r = hexdec( substr( $raw, 0, 2 ) );
-		$g = hexdec( substr( $raw, 2, 2 ) );
-		$b = hexdec( substr( $raw, 4, 2 ) );
 
 		$to_lin    = static function ( $c ) {
 			$c = (float) $c / 255.0;
 			return ( $c <= 0.03928 ) ? ( $c / 12.92 ) : pow( ( $c + 0.055 ) / 1.055, 2.4 );
 		};
-		$luminance = 0.2126 * $to_lin( $r ) + 0.7152 * $to_lin( $g ) + 0.0722 * $to_lin( $b );
+		$luminance = 0.2126 * $to_lin( $rgb['r'] ) + 0.7152 * $to_lin( $rgb['g'] ) + 0.0722 * $to_lin( $rgb['b'] );
 
 		return ( $luminance > 0.45 ) ? '#111111' : '#ffffff';
+	}
+
+	/**
+	 * Parse hex / rgb / rgba into RGB channels (alpha ignored).
+	 *
+	 * @param mixed $color Raw CSS color.
+	 * @return array{r:int,g:int,b:int}|null
+	 */
+	public static function parse_css_color_rgb( $color ) {
+		if ( null === $color || false === $color || '' === $color ) {
+			return null;
+		}
+		$raw = trim( (string) $color );
+		if ( '' === $raw || 0 === strcasecmp( $raw, 'transparent' ) ) {
+			return null;
+		}
+
+		$sanitized = class_exists( 'Modula_Helper' ) && method_exists( 'Modula_Helper', 'sanitize_rgba_colour' )
+			? (string) \Modula_Helper::sanitize_rgba_colour( $raw )
+			: '';
+		if ( '' === $sanitized ) {
+			$hex       = sanitize_hex_color( $raw );
+			$sanitized = $hex ? $hex : '';
+		}
+		if ( '' === $sanitized ) {
+			return null;
+		}
+
+		if ( '#' === $sanitized[0] ) {
+			$h = ltrim( $sanitized, '#' );
+			if ( 3 === strlen( $h ) ) {
+				$h = $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2];
+			}
+			if ( 6 !== strlen( $h ) || ! ctype_xdigit( $h ) ) {
+				return null;
+			}
+			return array(
+				'r' => hexdec( substr( $h, 0, 2 ) ),
+				'g' => hexdec( substr( $h, 2, 2 ) ),
+				'b' => hexdec( substr( $h, 4, 2 ) ),
+			);
+		}
+
+		$compact = str_replace( ' ', '', $sanitized );
+		if ( preg_match( '/^rgba?\((\d{1,3}),(\d{1,3}),(\d{1,3})(?:,([0-9]*\.?[0-9]+))?\)$/i', $compact, $m ) ) {
+			return array(
+				'r' => absint( $m[1] ),
+				'g' => absint( $m[2] ),
+				'b' => absint( $m[3] ),
+			);
+		}
+
+		return null;
 	}
 
 	/**
@@ -655,16 +685,18 @@ class Modula_Frontend_Adapter {
 	 * @return string[] CSS declarations without trailing semicolons.
 	 */
 	public static function content_block_background_css_parts( array $json_item ): array {
-		$raw_bg = isset( $json_item['blockBackgroundColor'] ) ? trim( (string) $json_item['blockBackgroundColor'] ) : '';
-		$has_color = (bool) preg_match( '/^#[0-9a-fA-F]{3,8}$/', $raw_bg );
-		$bg        = $has_color ? $raw_bg : '';
+		$raw_bg    = isset( $json_item['blockBackgroundColor'] ) ? trim( (string) $json_item['blockBackgroundColor'] ) : '';
+		$bg        = class_exists( 'Modula_Helper' ) && method_exists( 'Modula_Helper', 'sanitize_rgba_colour' )
+			? (string) \Modula_Helper::sanitize_rgba_colour( $raw_bg )
+			: ( sanitize_hex_color( $raw_bg ) ? sanitize_hex_color( $raw_bg ) : '' );
+		$has_color = ( '' !== $bg );
 		$image_url = isset( $json_item['blockBackgroundImageUrl'] )
 			? esc_url( (string) $json_item['blockBackgroundImageUrl'] )
 			: '';
 
 		if ( '' === $image_url ) {
 			return array(
-				'background-color:' . ( $has_color ? $bg : '#ffd43b' ),
+				'background-color:' . ( $has_color ? $bg : 'transparent' ),
 			);
 		}
 
@@ -711,9 +743,28 @@ class Modula_Frontend_Adapter {
 			? (int) $json_item['blockBackgroundOverlayOpacity']
 			: 45;
 		$opacity = max( 0, min( 100, $opacity ) );
-		$overlay = self::hex_to_rgba( $bg, $opacity );
-		if ( '' === $overlay ) {
-			$overlay = self::hex_to_rgba( '#ffd43b', $opacity );
+
+		/* Prefer stored rgba alpha; opaque hex/rgb uses overlay opacity. */
+		if ( 0 === stripos( $bg, 'rgba(' ) ) {
+			$overlay = $bg;
+		} else {
+			$overlay = self::hex_to_rgba( $bg, $opacity );
+			if ( '' === $overlay && 0 === stripos( $bg, 'rgb(' ) ) {
+				$compact = str_replace( ' ', '', $bg );
+				if ( preg_match( '/^rgb\((\d{1,3}),(\d{1,3}),(\d{1,3})\)$/i', $compact, $m ) ) {
+					$a       = $opacity / 100;
+					$overlay = sprintf(
+						'rgba(%d,%d,%d,%s)',
+						absint( $m[1] ),
+						absint( $m[2] ),
+						absint( $m[3] ),
+						rtrim( rtrim( number_format( $a, 2, '.', '' ), '0' ), '.' )
+					);
+				}
+			}
+			if ( '' === $overlay ) {
+				$overlay = 'rgba(0,0,0,0)';
+			}
 		}
 
 		return array_merge(
@@ -1002,15 +1053,18 @@ class Modula_Frontend_Adapter {
 			}
 		}
 		if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK === $kind ) {
-			$out['blockBackgroundColor'] = isset( $row['blockBackgroundColor'] )
-				? trim( (string) $row['blockBackgroundColor'] )
-				: '#ffd43b';
-			if ( '' !== $out['blockBackgroundColor'] && ! preg_match( '/^#[0-9a-fA-F]{3,8}$/', $out['blockBackgroundColor'] ) ) {
-				$out['blockBackgroundColor'] = '#ffd43b';
+			$raw_bg = isset( $row['blockBackgroundColor'] ) ? trim( (string) $row['blockBackgroundColor'] ) : '';
+			if ( '' === $raw_bg || 0 === strcasecmp( $raw_bg, 'transparent' ) ) {
+				$out['blockBackgroundColor'] = '';
+			} elseif ( class_exists( 'Modula_Helper' ) && method_exists( 'Modula_Helper', 'sanitize_rgba_colour' ) ) {
+				$out['blockBackgroundColor'] = (string) \Modula_Helper::sanitize_rgba_colour( $raw_bg );
+			} else {
+				$hex                         = sanitize_hex_color( $raw_bg );
+				$out['blockBackgroundColor'] = $hex ? $hex : '';
 			}
-			$out['blockTextColor']       = isset( $row['blockTextColor'] ) ? (string) $row['blockTextColor'] : '';
-			$body_raw                    = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
-			$out['blockBodyHtml']        = $body_raw;
+			$out['blockTextColor'] = isset( $row['blockTextColor'] ) ? (string) $row['blockTextColor'] : '';
+			$body_raw              = isset( $row['blockBodyHtml'] ) ? (string) $row['blockBodyHtml'] : '';
+			$out['blockBodyHtml']  = $body_raw;
 			if ( 'settings_editor' !== $context ) {
 				$out['blockBodyHtmlRendered'] = self::kses_embedded_rendered_html(
 					self::render_content_block_body_html( $body_raw )

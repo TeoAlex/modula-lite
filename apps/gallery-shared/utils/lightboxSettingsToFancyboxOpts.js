@@ -135,6 +135,10 @@ function groupedLightboxToFlatKeys(settings) {
 		lightbox_linkedin: isLightboxToggleOn(social.enableLinkedin) ? 1 : 0,
 		lightbox_pinterest: isLightboxToggleOn(social.enablePinterest) ? 1 : 0,
 		lightbox_email: isLightboxToggleOn(social.enableEmail) ? 1 : 0,
+		email_subject:
+			typeof social.emailSubject === 'string' ? social.emailSubject : '',
+		email_message:
+			typeof social.emailMessage === 'string' ? social.emailMessage : '',
 		enableSlideshow: isLightboxToggleOn(slideshow.enableSlideshow) ? 1 : 0,
 		enableAutoplay: isLightboxToggleOn(slideshow.enableAutoplay) ? 1 : 0,
 		pauseOnHover: isLightboxToggleOn(slideshow.pauseOnHover) ? 1 : 0,

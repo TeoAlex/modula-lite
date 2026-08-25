@@ -21,7 +21,8 @@
                     "parallax-masonry",
                     "story",
                     "fit-grid",
-                    "showcase"
+                    "showcase",
+                    "template"
                 ],
                 "default": "grid"
             },
@@ -1340,6 +1341,24 @@
             "mobileSimplify": {
                 "type": "boolean",
                 "default": true
+            }
+        },
+        "template": {
+            "templateLayout": {
+                "type": "string",
+                "enum": [
+                    "split-stack",
+                    "asymmetric-trio",
+                    "offset-duo",
+                    "minimal-feature",
+                    "editorial-hero",
+                    "magazine-spread",
+                    "lookbook-ladder",
+                    "corner-collage",
+                    "portfolio-statement",
+                    "editorial-cluster"
+                ],
+                "default": "split-stack"
             }
         },
         "pagination": {

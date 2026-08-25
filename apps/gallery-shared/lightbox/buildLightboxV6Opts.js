@@ -465,6 +465,10 @@ export function buildLightboxV6OptsFromFlat(flat, opts = {}) {
 		modulaCloseOnContentClick: flat.lightbox_clickSlide === 1,
 		l10n: { ...DEFAULT_L10N },
 		modulaShare,
+		lightboxEmailSubject:
+			typeof flat.email_subject === 'string' ? flat.email_subject : '',
+		lightboxEmailMessage:
+			typeof flat.email_message === 'string' ? flat.email_message : '',
 		Carousel: carousel,
 		zoomEffect: !hasCustomAnimation,
 		fadeEffect: true,

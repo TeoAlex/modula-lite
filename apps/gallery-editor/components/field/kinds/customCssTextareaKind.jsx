@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, TextareaControl } from '@wordpress/components';
+import { TextareaControl } from '@wordpress/components';
+import { Button } from 'shared-ui';
 import { isNil } from '../../../logic/isNil';
 import ImageMetadataAiSparkleIcon from '../../image-metadata-modal/ImageMetadataAiSparkleIcon';
 import CustomCssAiModal from '../../custom-css-ai/CustomCssAiModal';
@@ -56,12 +57,12 @@ function CustomCssTextareaField({ value, onChange, disabled, help }) {
 			/>
 			<div className="modula-custom-css-field__toolbar">
 				<Button
-					variant="secondary"
-					size="compact"
-					icon={<ImageMetadataAiSparkleIcon />}
-					onClick={() => setAiOpen(true)}
+					variant="panel"
 					disabled={disabled}
+					onClick={() => setAiOpen(true)}
+					className="modula-custom-css-field__ai-btn"
 				>
+					<ImageMetadataAiSparkleIcon />
 					{__(
 						'Describe the change instead',
 						'modula-best-grid-gallery'

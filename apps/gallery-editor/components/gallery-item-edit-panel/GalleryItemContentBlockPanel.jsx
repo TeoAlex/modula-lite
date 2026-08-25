@@ -9,10 +9,14 @@ import {
 	useState,
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { ActionRow, Button } from 'shared-ui';
+import { isTemplateProtectedEmbeddedRow } from 'gallery-shared/layouts/template/templateDefinitions';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
+import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { useGalleryItemContentBlockAutosave } from '../../hooks/useGalleryItemContentBlockAutosave';
+import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { resolveGalleryAdminPostId } from '../../utils/resolveGalleryAdminPostId';
 import { isContentBlockGalleryItemRow } from '../../utils/embeddedGalleryItems';
 import {
@@ -33,8 +37,15 @@ export default function GalleryItemContentBlockPanel({ storeIndex }) {
 	const editor = useModulaSettingsEditorConfig();
 	const galleryId = resolveGalleryAdminPostId(editor);
 	const { close } = useGalleryItemEditSidebar() || { close: () => {} };
+	const adminActions = useGalleryPreviewAdminActionsOptional();
+	const { form: gallerySettingsForm } = useGallerySettingsFormBundle();
 	const reduxItems = usePreviewReduxStoreItems(true);
 	const item = reduxItems[storeIndex] || null;
+	const galleryType =
+		gallerySettingsForm.state.values?.general?.type ||
+		gallerySettingsForm.state.values?.type ||
+		'';
+	const isTemplateSlot = isTemplateProtectedEmbeddedRow(item, galleryType);
 
 	const rowKey = useMemo(
 		() => `${storeIndex}-${contentBlockRowStableKey(item)}`,
@@ -104,6 +115,13 @@ export default function GalleryItemContentBlockPanel({ storeIndex }) {
 		})();
 	}, [close, flush]);
 
+	const onDeleteBlock = useCallback(() => {
+		void (async () => {
+			await flush();
+			await adminActions?.removeItem?.(storeIndex);
+		})();
+	}, [adminActions, flush, storeIndex]);
+
 	if (!item || !isContentBlockGalleryItemRow(item)) {
 		return (
 			<div className="modula-settings-panel modula-gallery-item-edit-panel modula-gallery-item-content-block-panel">
@@ -150,6 +168,32 @@ export default function GalleryItemContentBlockPanel({ storeIndex }) {
 						/>
 					</SettingsPanelSection>
 				))}
+				{isTemplateSlot ? null : (
+					<SettingsPanelSection
+						label={__('Block', 'modula-best-grid-gallery')}
+					>
+						<ActionRow>
+							<Button
+								variant="ghost"
+								className="modula-gallery-item-edit-panel__danger"
+								disabled={!adminActions?.removeItem}
+								confirm={__(
+									'Confirm deletion?',
+									'modula-best-grid-gallery'
+								)}
+								onClick={onDeleteBlock}
+							>
+								{__('Delete block', 'modula-best-grid-gallery')}
+							</Button>
+						</ActionRow>
+						<p className="modula-gallery-item-edit-panel__file-help">
+							{__(
+								'Removes this content block from the gallery. You can add a new one anytime.',
+								'modula-best-grid-gallery'
+							)}
+						</p>
+					</SettingsPanelSection>
+				)}
 			</div>
 		</div>
 	);

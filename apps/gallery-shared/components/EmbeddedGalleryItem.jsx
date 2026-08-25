@@ -12,7 +12,10 @@ import {
 	contrastingForegroundForBackground,
 	solidContrastingForegroundForBackground,
 } from '../utils/contentBlockContrast';
-import { buildContentBlockBackgroundStyle } from '../utils/contentBlockBackground';
+import {
+	buildContentBlockBackgroundStyle,
+	contentBlockNeedsEditorPaperSurface,
+} from '../utils/contentBlockBackground';
 import {
 	blockFontFamilyCss,
 	blockPaddingToCss,
@@ -81,6 +84,14 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 				repeat: itemData?.blockBackgroundRepeat,
 			})
 		: null;
+	const needsEditorPaperSurface =
+		isSettingsEditorPreview &&
+		isContentBlock &&
+		contentBlockNeedsEditorPaperSurface({
+			color: bg,
+			textColor: fg,
+			hasBackgroundImage,
+		});
 	const isCarouselSlide =
 		(config?.type === 'slider' || config?.type === 'story') &&
 		!useStoryEditorStackTileBox;
@@ -100,6 +111,7 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 		itemData,
 		isSettingsEditorPreview
 	);
+	const isTemplateGallery = config?.type === 'template';
 	/* Masonry (`type: grid` + manual columns): no slot height from layout — `height: 100%` collapses. */
 	const isReactMasonryPack =
 		config?.type === 'grid' &&
@@ -112,6 +124,9 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 	let rootFlexSizing = { width: '100%', height: '100%' };
 	if (useStoryEditorStackTileBox) {
 		rootFlexSizing = {};
+	} else if (isTemplateGallery) {
+		/* Template content slots size to copy; absolute 100% height collapses in auto rows. */
+		rootFlexSizing = { width: '100%', height: 'auto' };
 	} else if (isReactMasonryPack) {
 		rootFlexSizing = {
 			width: '100%',
@@ -132,7 +147,12 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 			minHeight: 'clamp(5.5rem, 16vw, 11rem)',
 		};
 	} else if (isCarouselSlide && sliderAdaptiveHeight) {
-		rootFlexSizing = { width: '100%', height: 'auto' };
+		/* Fancyapps measures lastElementChild — floor matches masonry embedded tiles. */
+		rootFlexSizing = {
+			width: '100%',
+			height: 'auto',
+			minHeight: 'clamp(5.5rem, 16vw, 11rem)',
+		};
 	}
 
 	const inner =
@@ -154,12 +174,18 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 				}}
 			>
 				{itemData?.title ? (
-					<div className="modula-embedded-block__title">
+					<div
+						className="modula-embedded-block__title"
+						style={{ fontFamily }}
+					>
 						{itemData.title}
 					</div>
 				) : null}
 				{itemData?.description ? (
-					<div className="modula-embedded-block__description">
+					<div
+						className="modula-embedded-block__description"
+						style={{ fontFamily }}
+					>
 						{itemData.description}
 					</div>
 				) : null}
@@ -190,6 +216,7 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 				.join(' ')}
 			data-embedded-id={itemData?.embeddedId || itemData?.id}
 			data-item-kind={kind}
+			data-preview-surface={needsEditorPaperSurface ? 'paper' : undefined}
 			data-width={itemData?.width ?? 2}
 			data-height={itemData?.height ?? 2}
 			style={{
@@ -219,9 +246,18 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 			<div
 				className="modula-item-content modula-item-content--embedded"
 				style={{
-					position: sliderAdaptiveHeight ? 'relative' : 'absolute',
-					...(sliderAdaptiveHeight ? {} : { inset: 0 }),
+					position:
+						sliderAdaptiveHeight || isTemplateGallery
+							? 'relative'
+							: 'absolute',
+					...(sliderAdaptiveHeight || isTemplateGallery
+						? {}
+						: { inset: 0 }),
 					zIndex: 2,
+					/* AdaptiveHeight viewport uses this node's height (slide lastElementChild). */
+					...(sliderAdaptiveHeight
+						? { minHeight: 'clamp(5.5rem, 16vw, 11rem)' }
+						: {}),
 					...(isContentBlock
 						? {
 								boxSizing: 'border-box',
