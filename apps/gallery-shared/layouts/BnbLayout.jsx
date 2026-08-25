@@ -22,7 +22,7 @@ import { __ } from '@wordpress/i18n';
 import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
 import BnbShowAllPhotosButton from '../components/BnbShowAllPhotosButton';
-import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
 import { useContainerWidth } from '../hooks/useContainerWidth';
 import { getForcedPreviewViewport } from '../utils/resolvePreviewViewport';
 

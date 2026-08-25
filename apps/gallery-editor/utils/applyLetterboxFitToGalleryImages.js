@@ -10,9 +10,9 @@ import {
 } from './previewItemsCommit';
 import {
 	modulaImagesRowIndexForPreviewWrite,
-	stripEditorPageBreaks,
 	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/editorPreviewPageBreaks';
+} from 'gallery-shared/utils/galleryItemIdentity';
+import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
 import { TILE_IMAGE_FIT_CONTAIN } from 'gallery-shared/utils/customGridTileImageFit';
 import {

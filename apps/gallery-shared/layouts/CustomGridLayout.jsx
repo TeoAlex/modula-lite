@@ -33,10 +33,8 @@ import {
 	getResponsiveForCustomGrid,
 	isGridItemLocked,
 } from '../utils/customGridLayout';
-import {
-	galleryItemRowKey,
-	splitItemsOnEditorPageBreaks,
-} from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
+import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
 import { splitCustomGridDisplayChunks } from '../utils/customGridDisplayChunks';
 import { applyCustomGridLayoutSectionToStore } from '../utils/applyCustomGridLayoutSectionToStore';
 import { editorPreviewUsesNumberedPageBreakDividers } from '../utils/paginationFromSettings';

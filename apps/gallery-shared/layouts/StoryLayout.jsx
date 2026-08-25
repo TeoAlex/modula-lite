@@ -17,7 +17,7 @@ import StoryItem from '../components/StoryItem';
 import StoryChrome from '../components/StoryChrome';
 import { storySettingsToCarousel } from '../utils/storySettingsToCarousel';
 import { isStoryVideoItem } from '../utils/storyVideo';
-import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
 import {
 	applyReducedMotionToCarouselOptions,
 	shouldSuppressGalleryMotion,

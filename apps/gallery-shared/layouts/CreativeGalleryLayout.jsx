@@ -18,10 +18,8 @@ import {
 	generatePackeryTiles,
 	hashLayoutSeedString,
 } from '../utils/packeryLayout';
-import {
-	galleryItemRowKey,
-	splitItemsOnEditorPageBreaks,
-} from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
+import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
 import { isCaptionBelowImage } from '../utils/captionPlacement';
 
 export default function CreativeGalleryLayout() {

@@ -7,10 +7,8 @@ import {
 } from '@wordpress/element';
 import { arrayMove } from '@dnd-kit/sortable';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-	normalizeGalleryItemLookupString,
-	stripEditorPageBreaks,
-} from 'gallery-shared/utils/editorPreviewPageBreaks';
+import { normalizeGalleryItemLookupString } from 'gallery-shared/utils/galleryItemIdentity';
+import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	galleryApplySortingAndOrder,
 	gallerySetSortingMode,

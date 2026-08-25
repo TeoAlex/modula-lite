@@ -15,7 +15,7 @@ import { isCustomGridPreviewLayoutEditable } from '../utils/resolvePreviewViewpo
 import {
 	findStoreIndexForItemId,
 	previewItemRowLookupKey,
-} from '../utils/editorPreviewPageBreaks';
+} from '../utils/galleryItemIdentity';
 import {
 	isContentBlockGalleryItemRow,
 	isEmbeddedGalleryItemRow,

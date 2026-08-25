@@ -10,10 +10,8 @@ import {
 	applyVideoTemplateDisplayFieldsToPreviewItem,
 	isVideoTemplateRow,
 } from './videoTemplateItems';
-import {
-	stripEditorPageBreaks,
-	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/editorPreviewPageBreaks';
+import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
+import { storeIndexToCoreIndex } from 'gallery-shared/utils/galleryItemIdentity';
 import { patchBootstrapQueryItems } from './patchBootstrapQueryItems';
 
 export { applyCoreItemsToPreviewStore };

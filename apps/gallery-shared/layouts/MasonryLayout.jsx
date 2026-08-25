@@ -13,10 +13,8 @@ import {
 	useResponsiveColumns,
 	useResponsiveGutter,
 } from '../hooks/useResponsiveColumns';
-import {
-	galleryItemRowKey,
-	splitItemsOnEditorPageBreaks,
-} from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
+import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
 import { captionPlacementLayoutKey } from '../utils/captionPlacement';
 
 function masonryGutterProp(raw) {

@@ -8,10 +8,8 @@ import { Fragment, useMemo } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
 import EditorPreviewPageBreakDivider from '../components/EditorPreviewPageBreakDivider';
-import {
-	galleryItemRowKey,
-	splitItemsOnEditorPageBreaks,
-} from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
+import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
 import { useContainerWidth } from '../hooks/useContainerWidth';
 import {
 	useResponsiveColumns,

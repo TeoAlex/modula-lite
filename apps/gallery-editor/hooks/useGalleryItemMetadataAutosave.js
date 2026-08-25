@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef } from '@wordpress/element';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
 	modulaImagesRowIndexForPreviewWrite,
-	stripEditorPageBreaks,
 	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/editorPreviewPageBreaks';
+} from 'gallery-shared/utils/galleryItemIdentity';
+import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
 import {
 	mergeModulaRowIntoPreviewItem,

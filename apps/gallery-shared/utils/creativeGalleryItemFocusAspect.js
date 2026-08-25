@@ -9,10 +9,8 @@
  */
 
 import { isCaptionBelowImage } from './captionPlacement';
-import {
-	galleryItemRowKey,
-	splitItemsOnEditorPageBreaks,
-} from './editorPreviewPageBreaks';
+import { galleryItemRowKey } from './galleryItemIdentity';
+import { splitItemsOnEditorPageBreaks } from './editorPreviewPageBreaks';
 import {
 	generatePackeryTiles,
 	hashLayoutSeedString,

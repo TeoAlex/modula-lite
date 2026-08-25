@@ -6,7 +6,7 @@
 
 import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
-import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
 
 export default function BaseLayout() {
 	const items = useSelector((state) => state.items.items);

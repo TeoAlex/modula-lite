@@ -35,9 +35,9 @@ import { patchBootstrapQueryItems } from '../../utils/patchBootstrapQueryItems';
 import {
 	modulaImagesRowIndexForPreviewWrite,
 	normalizeGalleryItemLookupString,
-	stripEditorPageBreaks,
 	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/editorPreviewPageBreaks';
+} from 'gallery-shared/utils/galleryItemIdentity';
+import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import {
 	defaultImageMetadataValuesFromItem,
 	useImageMetadataForm,

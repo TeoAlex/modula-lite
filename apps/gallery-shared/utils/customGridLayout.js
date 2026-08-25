@@ -7,7 +7,7 @@
  * @package
  */
 
-import { galleryItemRowKey } from './editorPreviewPageBreaks';
+import { galleryItemRowKey } from './galleryItemIdentity';
 
 /** Minimum tile span (grid units) for custom grid — RGL and store both enforce this floor. */
 export const CUSTOM_GRID_MIN_TILE_W = 2;

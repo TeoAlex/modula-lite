@@ -4,8 +4,8 @@ import {
 	modulaImagesRowIndexForPreviewWrite,
 	normalizeGalleryItemLookupString,
 	storeIndexToCoreIndex,
-	stripEditorPageBreaks,
-} from 'gallery-shared/utils/editorPreviewPageBreaks';
+} from 'gallery-shared/utils/galleryItemIdentity';
+import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { isImageFocusSupportedForGalleryType } from 'gallery-shared/utils/imageFocusLayoutSupport';
 import { isTemplateProtectedEmbeddedRow } from 'gallery-shared/layouts/template/templateDefinitions';
 import {

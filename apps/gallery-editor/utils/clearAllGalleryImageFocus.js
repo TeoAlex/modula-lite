@@ -11,9 +11,9 @@ import {
 import {
 	findStoreIndexForItemId,
 	modulaImagesRowIndexForPreviewWrite,
-	stripEditorPageBreaks,
 	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/editorPreviewPageBreaks';
+} from 'gallery-shared/utils/galleryItemIdentity';
+import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { itemHasImageFocusData } from './itemHasImageFocus';
 
 const CLEAR_FIELDS = {

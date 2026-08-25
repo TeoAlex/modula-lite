@@ -13,7 +13,7 @@ import {
 	useCallback,
 } from '@wordpress/element';
 import GalleryItem from '../../components/GalleryItem';
-import { galleryItemRowKey } from '../../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../../utils/galleryItemIdentity';
 import { shouldSuppressGalleryMotion } from '../../utils/reducedMotion';
 import { PHASE_OFFSET } from './constants';
 

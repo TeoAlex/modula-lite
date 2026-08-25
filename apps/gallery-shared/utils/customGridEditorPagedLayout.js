@@ -6,10 +6,8 @@
 
 import { applyCoreItemsToPreviewStore } from './applyCoreItemsToPreviewStore';
 import { buildCustomGridRglLayout } from './customGridLayout';
-import {
-	storeIndexToCoreIndex,
-	stripEditorPageBreaks,
-} from './editorPreviewPageBreaks';
+import { storeIndexToCoreIndex } from './galleryItemIdentity';
+import { stripEditorPageBreaks } from './editorPreviewPageBreaks';
 import { editorPreviewPageBreakStep } from './paginationFromSettings';
 import { measureCustomGridPreviewWidth } from './repackCustomGridPreviewItems';
 import { getForcedPreviewViewport } from './resolvePreviewViewport';

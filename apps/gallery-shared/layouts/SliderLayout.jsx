@@ -14,7 +14,7 @@ import { useSelector } from 'react-redux';
 import { Carousel, Autoplay, Arrows, Lazyload, Thumbs } from '@fancyapps/ui';
 import { Dots } from '@fancyapps/ui/dist/carousel/carousel.dots.js';
 import SliderItem from '../components/SliderItem';
-import { galleryItemRowKey } from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
 import { resolveSliderNavigationStep } from '../utils/sliderSettingsToCarousel';
 import {
 	applyReducedMotionToCarouselOptions,

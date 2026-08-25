@@ -3,10 +3,8 @@
  */
 import { useCallback, useEffect, useRef } from '@wordpress/element';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-	normalizeGalleryItemLookupString,
-	stripEditorPageBreaks,
-} from 'gallery-shared/utils/editorPreviewPageBreaks';
+import { normalizeGalleryItemLookupString } from 'gallery-shared/utils/galleryItemIdentity';
+import { stripEditorPageBreaks } from 'gallery-shared/utils/editorPreviewPageBreaks';
 import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import { syncPreviewCoreToStoreAndBootstrap } from '../utils/previewItemsCommit';
 import {

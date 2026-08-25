@@ -28,10 +28,8 @@ import {
 import { polaroidTransformForIndex } from '../utils/polaroidTransform';
 import { polaroidFrameBoxShadow } from '../utils/polaroidFrameShadow';
 import { isCaptionBelowImage } from '../utils/captionPlacement';
-import {
-	galleryItemRowKey,
-	splitItemsOnEditorPageBreaks,
-} from '../utils/editorPreviewPageBreaks';
+import { galleryItemRowKey } from '../utils/galleryItemIdentity';
+import { splitItemsOnEditorPageBreaks } from '../utils/editorPreviewPageBreaks';
 import { resolveResponsiveGalleryHeight } from '../utils/resolvePreviewViewport';
 
 const DEFAULT_POLAROID = {

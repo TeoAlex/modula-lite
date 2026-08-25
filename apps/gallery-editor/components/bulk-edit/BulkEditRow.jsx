@@ -23,7 +23,7 @@ import {
 } from './bulkEditUtils';
 import { getModulaAiSettingsAdminUrl } from '../../utils/galleryAdminUrls';
 import { galleryRemoveImageByIndex } from '../../api/galleryUploadApi';
-import { modulaImagesRowIndexForPreviewWrite } from 'gallery-shared/utils/editorPreviewPageBreaks';
+import { modulaImagesRowIndexForPreviewWrite } from 'gallery-shared/utils/galleryItemIdentity';
 import { removePreviewItemAtStoreIndex } from '../../utils/previewItemsCommit';
 
 function SparkleIcon() {
