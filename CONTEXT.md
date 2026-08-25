@@ -1,0 +1,37 @@
+# Modula gallery
+
+WordPress gallery product: one shared gallery runtime mounted from two hosts — the gallery editor in wp-admin, and the visitor gallery from a shortcode.
+
+## Language
+
+**Gallery item**:
+A real tile in a gallery: image, video, content block, or shortcode.
+_Avoid_: Photo (too narrow), row (ambiguous with store index)
+
+**Preview catalog**:
+The list of gallery items the settings-editor preview shows. It contains only gallery items, never preview page dividers.
+_Avoid_: Display items, items array, mixed list
+
+**Preview page divider**:
+The visual “next page” line in the settings-editor preview that marks where visitor pagination would split the preview catalog.
+_Avoid_: Page-break, editorPageBreak, pagination (that is visitor chrome)
+
+**Gallery editor**:
+The React app that loads in wp-admin when you open a gallery (`gallery-editor`).
+_Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
+
+**Settings-editor preview**:
+The live gallery canvas inside the gallery editor. It mounts the same shared `Gallery` as the visitor gallery; visitor chrome is off.
+_Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas)
+
+**Visitor gallery**:
+The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
+_Avoid_: Frontend (ambiguous with CSS/JS bundles)
+
+**Visitor chrome**:
+Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gallery. Hidden in the settings-editor preview.
+_Avoid_: Frontend UI, backend extras
+
+**Display context**:
+Whether the shared runtime is the visitor gallery or the settings-editor preview (`settings-editor-preview`).
+_Avoid_: Mode, environment, backend flag
