@@ -17,6 +17,8 @@ Visitor interactions layered on top of layouts.
 
 Lightbox runs when `config.lightbox` mode is fancybox (not direct link / attachment page). Disabled when `metadata.displayContext === 'settings-editor-preview'`.
 
+Prefer the **lightbox open facade** (`lightbox/lightboxOpenFacade.js`) as the public bind / open-at-root surface. Showcase uses the same shared lightbox settings and facade as other tile layouts — not a Showcase-only click-behavior control.
+
 Settings-editor category preview uses a separate runtime: `gallery-editor/lib/modulaLightboxPreviewRuntime.js` ([10](../../../gallery-editor/docs/contributors/10-lightbox-preview-panel.md)).
 
 ## Filter bar

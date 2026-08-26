@@ -17,21 +17,21 @@ Preview may pass **eager** layout components via `GalleryPreviewEagerLayoutsCont
 
 ## Layout registry (`layouts/index.js`)
 
-| `config.type`      | Component               |
-| ------------------ | ----------------------- |
-| `creative-gallery` | `CreativeGalleryLayout` |
-| `justified-grid`   | `JustifiedGridLayout`   |
-| `custom-grid`      | `CustomGridLayout`      |
-| `grid`             | `MasonryLayout`         |
-| `slider`           | `SliderLayout`          |
-| `story`            | `StoryLayout`           |
-| `uniform-grid`     | `UniformGridLayout`     |
-| `video`            | `VideoLayout`           |
-| `bnb`              | `BnbLayout`             |
-| `parallax-masonry` | `ParallaxMasonryLayout` |
-| `polaroid`         | `PolaroidGalleryLayout` |
-| `showcase`         | `ShowcaseLayout` (portfolio strip; item-tile VM + bespoke strip slide, no Fancyapps) |
-| unknown            | `BaseLayout` (fallback) |
+| `config.type`      | Component                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `creative-gallery` | `CreativeGalleryLayout`                                                              |
+| `justified-grid`   | `JustifiedGridLayout`                                                                |
+| `custom-grid`      | `CustomGridLayout`                                                                   |
+| `grid`             | `MasonryLayout`                                                                      |
+| `slider`           | `SliderLayout`                                                                       |
+| `story`            | `StoryLayout`                                                                        |
+| `uniform-grid`     | `UniformGridLayout`                                                                  |
+| `video`            | `VideoLayout`                                                                        |
+| `bnb`              | `BnbLayout`                                                                          |
+| `parallax-masonry` | `ParallaxMasonryLayout`                                                              |
+| `polaroid`         | `PolaroidGalleryLayout`                                                              |
+| `showcase`         | `ShowcaseLayout` (portfolio strip; item-tile VM + bespoke strip; shared lightbox via Gallery bind) |
+| unknown            | `BaseLayout` (fallback)                                                              |
 
 Layout math helpers: `packeryLayout.js`, `justifiedLayout.js`, `customGridLayout.js`, `polaroidTransform.js`, parallax subfolder, `layouts/showcase/`.
 
@@ -39,15 +39,15 @@ Layout math helpers: `packeryLayout.js`, `justifiedLayout.js`, `customGridLayout
 
 Ready-item **data** comes from the [item-tile view model](../../../../CONTEXT.md) (`getItemTileViewModel`). `prepareItemData` is not a layout API. Markup stays presentational.
 
-| File                               | Role                                      |
-| ---------------------------------- | ----------------------------------------- |
-| `galleryItemViewModel.js`          | Public ready-item data entry (item-tile VM) |
-| `GalleryItem.jsx`                  | Thin host: VM + Markup, hover/link/lightbox |
-| `GalleryItemMarkup.jsx`            | Image, captions, social icons             |
-| `EmbeddedGalleryItem.jsx`          | Content blocks / embedded HTML            |
-| `SliderItem.jsx` / `StoryItem.jsx` | Thin hosts: carousel-specific Markup      |
-| `layouts/showcase/ShowcaseSlide.jsx` | Strip host: same VM, media+link+socials only (no full Markup) |
-| `tileFrameStyle.js`                | Border/radius/shadow from settings        |
+| File                                 | Role                                                          |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `galleryItemViewModel.js`            | Public ready-item data entry (item-tile VM)                   |
+| `GalleryItem.jsx`                    | Thin host: VM + Markup, hover/link/lightbox                   |
+| `GalleryItemMarkup.jsx`              | Image, captions, social icons                                 |
+| `EmbeddedGalleryItem.jsx`            | Content blocks / embedded HTML                                |
+| `SliderItem.jsx` / `StoryItem.jsx`   | Thin hosts: carousel-specific Markup                          |
+| `layouts/showcase/ShowcaseSlide.jsx` | Strip host: same VM, media+link+socials; opens via lightbox open facade on Gallery |
+| `tileFrameStyle.js`                  | Border/radius/shadow from settings                            |
 
 Hover effect classes come from PHP item processor + hover builder schema ([hover skill](../../../gallery-editor/components/hover-effect-builder/SKILL.md)).
 

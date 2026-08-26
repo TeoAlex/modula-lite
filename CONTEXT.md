@@ -45,8 +45,8 @@ The single source of which React layout component belongs to each gallery type â
 _Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the concept)
 
 **Lightbox open facade**:
-The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Bind/open-at-root live on `lightboxOpenFacade.js`; open/close/patch for hosts that load Fancybox live on `lightboxOpenFacade.session.js`. Settings map to Fancybox opts behind open; legacy jQuery Fancybox is a separate stack.
-_Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept)
+The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Bind/open-at-root live on `lightboxOpenFacade.js`; open/close/patch for hosts that load Fancybox live on `lightboxOpenFacade.session.js`. Settings map to Fancybox opts behind open; legacy jQuery Fancybox is a separate stack. Showcase uses this same facade and the shared lightbox settings (not a Showcase-only click-behavior path).
+_Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept), Showcase clickBehavior (as the product path for click mode)
 
 **Item-tile view model**:
 The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that turns a raw gallery item + config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcaseâ€™s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
