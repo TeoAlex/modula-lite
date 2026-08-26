@@ -1,7 +1,7 @@
 /**
  * Item-tile view model — public data entry for a ready gallery item.
  *
- * Thin hosts (GalleryItem, SliderItem, StoryItem) and Showcase (ticket 02)
+ * Thin hosts (GalleryItem, SliderItem, StoryItem) and Showcase’s strip
  * should call `getItemTileViewModel` / `getGalleryItemViewModel`. Layouts must
  * not treat `prepareItemData` as their API. Markup stays a separate step.
  *
@@ -132,7 +132,11 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 	}
 
 	const imageSrc =
-		itemData?.src || itemData?.thumbnail || itemData?.url || '';
+		itemData?.src ||
+		itemData?.thumbnail ||
+		itemData?.url ||
+		itemData?.full ||
+		'';
 	const resolvedPlaceholderSrc = resolveGalleryItemPlaceholderSrc(
 		itemData,
 		imageSrc

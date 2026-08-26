@@ -97,7 +97,7 @@ function prepareSocials(itemData, config, options = {}) {
 /**
  * Normalize raw item data for the item-tile view model (implementation detail).
  * Layouts and Showcase should call `getItemTileViewModel` / `getGalleryItemViewModel`,
- * not this helper (Showcase cutover is ticket 02).
+ * not this helper.
  *
  * @param {RawGalleryItem} itemData - Raw item from store
  * @param {Object}         config   - Gallery config from store

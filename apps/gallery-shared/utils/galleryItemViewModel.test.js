@@ -147,4 +147,33 @@ describe('item-tile view model', () => {
 		expect(shown.item.hideSocials).toBe(false);
 		expect(shown.item.socials.length).toBeGreaterThan(0);
 	});
+
+	it('strip-oriented options expose media, link, and socials without fillSlot', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+
+		const vm = getItemTileViewModel(
+			rawItem({
+				src: '',
+				thumbnail: '',
+				url: '',
+				full: 'https://example.com/a-full-only.jpg',
+			}),
+			baseConfig({ type: 'showcase' }),
+			{ renderLinks: true, fillSlot: false }
+		);
+
+		expect(vm).not.toBeNull();
+		expect(vm.fillSlot).toBe(false);
+		expect(vm.imageSrc).toBe('https://example.com/a-full-only.jpg');
+		expect(vm.showLink).toBe(true);
+		expect(vm.linkHref).toBeTruthy();
+		expect(vm.linkClasses).toEqual(
+			expect.arrayContaining(['modula-item-link', 'tile-inner'])
+		);
+		expect(vm.item.hideSocials).toBe(false);
+		expect(vm.item.socials.length).toBeGreaterThan(0);
+		expect(vm.itemAttrs.className).toEqual(
+			expect.stringContaining('modula-item')
+		);
+	});
 });
