@@ -124,4 +124,27 @@ describe('item-tile view model', () => {
 		expect(getItemTileViewModel(null, baseConfig())).toBeNull();
 		expect(getItemTileViewModel({}, baseConfig())).toBeNull();
 	});
+
+	it('honors caption and social flags from config on the prepared item', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+
+		const hidden = getItemTileViewModel(
+			rawItem(),
+			baseConfig({
+				hideTitle: true,
+				hideDescription: true,
+				enableSocial: false,
+				enableTwitter: false,
+			})
+		);
+		expect(hidden.item.hideTitle).toBe(true);
+		expect(hidden.item.hideDescription).toBe(true);
+		expect(hidden.item.hideSocials).toBe(true);
+		expect(hidden.item.socials).toEqual([]);
+
+		const shown = getItemTileViewModel(rawItem(), baseConfig());
+		expect(shown.item.hideTitle).toBe(false);
+		expect(shown.item.hideSocials).toBe(false);
+		expect(shown.item.socials.length).toBeGreaterThan(0);
+	});
 });
