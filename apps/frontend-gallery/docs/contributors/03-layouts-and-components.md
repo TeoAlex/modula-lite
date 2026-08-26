@@ -30,19 +30,23 @@ Preview may pass **eager** layout components via `GalleryPreviewEagerLayoutsCont
 | `bnb`              | `BnbLayout`             |
 | `parallax-masonry` | `ParallaxMasonryLayout` |
 | `polaroid`         | `PolaroidGalleryLayout` |
-| `showcase`         | `ShowcaseLayout` (portfolio strip; no Fancyapps) |
+| `showcase`         | `ShowcaseLayout` (portfolio strip; item-tile VM + bespoke strip slide, no Fancyapps) |
 | unknown            | `BaseLayout` (fallback) |
 
 Layout math helpers: `packeryLayout.js`, `justifiedLayout.js`, `customGridLayout.js`, `polaroidTransform.js`, parallax subfolder, `layouts/showcase/`.
 
 ## Item rendering
 
+Ready-item **data** comes from the [item-tile view model](../../../../CONTEXT.md) (`getItemTileViewModel`). `prepareItemData` is not a layout API. Markup stays presentational.
+
 | File                               | Role                                      |
 | ---------------------------------- | ----------------------------------------- |
-| `GalleryItem.jsx`                  | Row wrapper, hover, link/lightbox trigger |
+| `galleryItemViewModel.js`          | Public ready-item data entry (item-tile VM) |
+| `GalleryItem.jsx`                  | Thin host: VM + Markup, hover/link/lightbox |
 | `GalleryItemMarkup.jsx`            | Image, captions, social icons             |
 | `EmbeddedGalleryItem.jsx`          | Content blocks / embedded HTML            |
-| `SliderItem.jsx` / `StoryItem.jsx` | Carousel-specific markup                  |
+| `SliderItem.jsx` / `StoryItem.jsx` | Thin hosts: carousel-specific Markup      |
+| `layouts/showcase/ShowcaseSlide.jsx` | Strip host: same VM, media+link+socials only (no full Markup) |
 | `tileFrameStyle.js`                | Border/radius/shadow from settings        |
 
 Hover effect classes come from PHP item processor + hover builder schema ([hover skill](../../../gallery-editor/components/hover-effect-builder/SKILL.md)).

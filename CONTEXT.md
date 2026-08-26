@@ -49,5 +49,5 @@ The modern (beta) Fancybox entry surface: bind on a gallery host, open at an ind
 _Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept)
 
 **Item-tile view model**:
-The single data entry that turns a raw gallery item + config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
+The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that turns a raw gallery item + config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag

@@ -103,38 +103,39 @@ function ShowcaseSlide({
 		/>
 	) : null;
 
-	const inner = showLink && linkProps ? (
-		<a
-			{...linkProps}
-			href={linkHref}
-			onMouseDown={(e) => {
-				/* Avoid sticky focus ring after pointer drag/click. */
-				e.preventDefault();
-			}}
-			onClick={(e) => {
-				if (onSelect) {
-					onSelect();
-				}
-				if (!isSimpleLink && linkHref === '#') {
+	const inner =
+		showLink && linkProps ? (
+			<a
+				{...linkProps}
+				href={linkHref}
+				onMouseDown={(e) => {
+					/* Avoid sticky focus ring after pointer drag/click. */
 					e.preventDefault();
-				}
-			}}
-		>
-			{img}
-		</a>
-	) : (
-		<button
-			type="button"
-			className="modula-showcase__hit"
-			onMouseDown={(e) => {
-				e.preventDefault();
-			}}
-			onClick={() => onSelect?.()}
-			aria-label={alt || undefined}
-		>
-			{img}
-		</button>
-	);
+				}}
+				onClick={(e) => {
+					if (onSelect) {
+						onSelect();
+					}
+					if (!isSimpleLink && linkHref === '#') {
+						e.preventDefault();
+					}
+				}}
+			>
+				{img}
+			</a>
+		) : (
+			<button
+				type="button"
+				className="modula-showcase__hit"
+				onMouseDown={(e) => {
+					e.preventDefault();
+				}}
+				onClick={() => onSelect?.()}
+				aria-label={alt || undefined}
+			>
+				{img}
+			</button>
+		);
 
 	return (
 		<div
