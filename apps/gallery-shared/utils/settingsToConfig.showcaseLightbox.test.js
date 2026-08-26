@@ -103,6 +103,14 @@ describe('Showcase shared lightbox (settings→config)', () => {
 				})
 			).lightbox
 		).toBe('external-url');
+		expect(
+			settingsToConfig(
+				showcaseSettings({
+					lightbox: { lightbox: '' },
+					showcase: { clickBehavior: '' },
+				})
+			).lightbox
+		).toBe('external-url');
 	});
 
 	it('does not clear lightbox when type is Showcase vs a grid type', () => {

@@ -54,7 +54,7 @@ function resolveLightboxDevices(openOn) {
 }
 
 /**
- * Legacy Showcase clickBehavior → shared lightbox mode (expand–contract).
+ * Legacy Showcase clickBehavior → shared lightbox mode.
  *
  * @param {unknown} clickBehavior
  * @returns {'fancybox'|'no-link'|'external-url'|null}
@@ -75,7 +75,8 @@ export function mapShowcaseClickBehaviorToLightbox(clickBehavior) {
 
 /**
  * Showcase click mode: shared lightbox settings win; legacy clickBehavior
- * maps only when the shared mode is missing (expand).
+ * maps only when the shared mode is missing. Missing clickBehavior keeps the
+ * historical Showcase default (item-link → external-url).
  *
  * @param {Object} lightbox
  * @param {Object} showcase
@@ -87,10 +88,14 @@ export function resolveShowcaseLightboxMode(lightbox = {}, showcase = {}) {
 	if (shared !== '') {
 		return shared;
 	}
-	return (
-		mapShowcaseClickBehaviorToLightbox(showcase?.clickBehavior) ||
-		'fancybox'
-	);
+	const clickRaw = showcase?.clickBehavior;
+	const click =
+		clickRaw === undefined ||
+		clickRaw === null ||
+		String(clickRaw).trim() === ''
+			? 'item-link'
+			: clickRaw;
+	return mapShowcaseClickBehaviorToLightbox(click) || 'fancybox';
 }
 
 /**
