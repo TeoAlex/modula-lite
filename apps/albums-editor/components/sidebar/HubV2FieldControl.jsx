@@ -9,9 +9,7 @@ import { useModulaAlbumsEditorConfig } from '../../hooks/useModulaAlbumsEditorCo
 import FieldControl from '../field/FieldControl';
 import EditorUpsellBlurb from '../upsell/EditorUpsellBlurb';
 import GalleryTypeChangeConfirmModal from '../modals/GalleryTypeChangeConfirmModal';
-import { applyCaptionsPlacementSideEffects } from '../../logic/captionsBelowImageDefaults';
-import { applyProofingSelectionSideEffects } from '../../logic/proofingSelectionCoupling';
-import { coerceSettingsFieldValue } from '../../logic/coerceSettingsFieldValue';
+import { applyGroupedFieldWrite } from '../../logic/groupedFieldWrite';
 import {
 	getLightboxUpsellExtensionSlugs,
 	resolveExtensionUpsellBarrier,
@@ -78,22 +76,11 @@ export default function HubV2FieldControl({
 		field.groupedPath === 'general.type'
 			? makeOnChange(fieldApi)
 			: (v) => {
-					const next = coerceSettingsFieldValue(
-						form,
-						field.groupedPath,
-						v
-					);
-					form.setFieldValue(fieldName, next);
-					applyCaptionsPlacementSideEffects(
-						form,
-						field.groupedPath,
-						next
-					);
-					applyProofingSelectionSideEffects(
-						form,
-						field.groupedPath,
-						next
-					);
+					applyGroupedFieldWrite(form, {
+						fieldName,
+						groupedPath: field.groupedPath,
+						value: v,
+					});
 				};
 
 	const galleryTypeConfirmModal =
