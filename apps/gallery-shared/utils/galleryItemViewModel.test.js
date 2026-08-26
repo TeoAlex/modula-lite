@@ -166,14 +166,25 @@ describe('item-tile view model', () => {
 		expect(vm.fillSlot).toBe(false);
 		expect(vm.imageSrc).toBe('https://example.com/a-full-only.jpg');
 		expect(vm.showLink).toBe(true);
+		expect(vm.isSimpleLink).toBe(false);
 		expect(vm.linkHref).toBeTruthy();
 		expect(vm.linkClasses).toEqual(
 			expect.arrayContaining(['modula-item-link', 'tile-inner'])
 		);
+		expect(vm.linkAttrs['data-image-id']).toBe('42');
 		expect(vm.item.hideSocials).toBe(false);
 		expect(vm.item.socials.length).toBeGreaterThan(0);
 		expect(vm.itemAttrs.className).toEqual(
 			expect.stringContaining('modula-item')
 		);
+
+		const direct = getItemTileViewModel(
+			rawItem({ link: 'https://example.com/out' }),
+			baseConfig({ type: 'showcase', lightbox: 'external-url' }),
+			{ renderLinks: true, fillSlot: false, forceLinkNewTab: true }
+		);
+		expect(direct.isSimpleLink).toBe(true);
+		expect(direct.linkAttrs.target).toBe('_blank');
+		expect(direct.linkAttrs.rel).toBe('noopener noreferrer');
 	});
 });

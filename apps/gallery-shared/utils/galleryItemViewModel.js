@@ -272,8 +272,10 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 		linkAttrs.href = linkResolution.href;
 		if (linkResolution.target) {
 			linkAttrs.target = linkResolution.target;
+			linkAttrs.rel = 'noopener noreferrer';
 		} else {
 			delete linkAttrs.target;
+			delete linkAttrs.rel;
 		}
 		if (linkResolution.role) {
 			linkAttrs.role = linkResolution.role;
@@ -358,6 +360,7 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 		linkAttrs,
 		linkHref,
 		showLink,
+		isSimpleLink: linkResolution.isSimpleLink,
 		linkClasses,
 		imageSrc,
 		placeholderSrc,

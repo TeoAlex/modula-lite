@@ -11,6 +11,7 @@ import { isSimpleGalleryLinkMode } from '../../utils/resolveGalleryItemLink';
 import { isSettingsEditorPreview } from '../../utils/displayContext';
 import GalleryPreviewAdminToolbarSlot from '../../components/GalleryPreviewAdminToolbarSlot';
 import { getItemTileViewModel } from '../../utils/galleryItemViewModel';
+import { mergeReactClassNameProps } from '../../utils/attributeUtils';
 import GalleryItemExpandableSocials from '../../components/social/GalleryItemExpandableSocials';
 
 /**
@@ -62,15 +63,11 @@ function ShowcaseSlide({
 	const alt = typeof vm?.item?.alt === 'string' ? vm.item.alt : '';
 	const showLink = Boolean(vm?.showLink);
 	const linkHref = vm?.linkHref || '#';
-	const isSimpleLink = Array.isArray(vm?.linkClasses)
-		? vm.linkClasses.includes('modula-simple-link')
-		: false;
-	const linkClassName = Array.isArray(vm?.linkClasses)
-		? vm.linkClasses.filter(Boolean).join(' ')
-		: 'modula-item-link tile-inner';
-	const linkAttrs = vm?.linkAttrs && typeof vm.linkAttrs === 'object'
-		? vm.linkAttrs
-		: {};
+	const isSimpleLink = Boolean(vm?.isSimpleLink);
+	const linkProps =
+		vm && showLink
+			? mergeReactClassNameProps(vm.linkAttrs || {}, vm.linkClasses || [])
+			: null;
 
 	/* Showcase has no figc overlay — always use the share FAB when socials are on. */
 	const showExpandableSocials =
@@ -106,10 +103,9 @@ function ShowcaseSlide({
 		/>
 	) : null;
 
-	const inner = showLink ? (
+	const inner = showLink && linkProps ? (
 		<a
-			{...linkAttrs}
-			className={linkClassName}
+			{...linkProps}
 			href={linkHref}
 			onMouseDown={(e) => {
 				/* Avoid sticky focus ring after pointer drag/click. */
