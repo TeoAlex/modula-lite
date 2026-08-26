@@ -41,6 +41,7 @@ import {
 	refreshModulaLightboxImageProtection,
 } from './modulaLightboxImageProtection';
 import { releaseModulaGalleryItemPointerFocusFromContext } from './releaseModulaGalleryItemPointerFocus';
+import { resolveModulaLightboxFancyboxOpts } from '../utils/lightboxSettingsToFancyboxOpts';
 
 export { applyModulaLightboxPreviewPatch } from './lightboxPreviewLivePatch';
 export { wireModulaLightboxShareToolbarClick } from './prepareModulaLightboxV6';
@@ -564,6 +565,10 @@ function buildEventHandlers(v6Opts, context, userOn = {}, modulaSlides = []) {
  * @param {boolean} [context.openedViaKeyboard] When false, skip Fancybox placeFocusBack (avoids stuck hover :focus-within).
  * @param {HTMLElement} [context.galleryHostEl] Gallery host for hover-state refresh on close.
  * @param {HTMLElement} [context.clickedTileEl] Tile that opened the lightbox.
+ * @param {Object} [context.settings] Grouped settings — when set, remap wins over lightboxOpts.
+ * @param {number} [context.galleryId]
+ * @param {Object} [context.galleryComments]
+ * @param {'desktop'|'tablet'|'mobile'} [context.previewViewport]
  * @returns {unknown}
  */
 export function openModulaLightbox(links, lightboxOpts, index, context = {}) {
@@ -574,9 +579,18 @@ export function openModulaLightbox(links, lightboxOpts, index, context = {}) {
 			? context.galleryHostEl
 			: null;
 
+	const resolvedLightboxOpts = resolveModulaLightboxFancyboxOpts({
+		settings: context.settings,
+		lightboxOpts,
+		galleryId: context.galleryId,
+		editorPreview: context.editorPreview,
+		galleryComments: context.galleryComments,
+		previewViewport: context.previewViewport,
+	});
+
 	const sanitized = sanitizeSlides(links);
 	let { v6Opts, previewBackgroundColor, runtimeContext, userEventHandlers } =
-		prepareModulaLightboxV6(lightboxOpts, context, {
+		prepareModulaLightboxV6(resolvedLightboxOpts, context, {
 			startIndex: index,
 			slideCount: sanitized.length,
 		});

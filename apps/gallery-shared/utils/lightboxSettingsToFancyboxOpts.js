@@ -192,6 +192,42 @@ export function lightboxSettingsToFancyboxOpts(settings, opts = {}) {
 }
 
 /**
+ * Hybrid open-time opts: grouped settings win over pre-built lightboxOpts.
+ *
+ * `settingsToConfig` may still attach lightboxOpts for CSS / toggle helpers.
+ * At open, pass settings when available so remap is the source of truth.
+ *
+ * @param {Object} [args]
+ * @param {Object|null|undefined} [args.settings] Grouped gallery settings.
+ * @param {Object|null|undefined} [args.lightboxOpts] Pre-built Fancybox v6 opts.
+ * @param {number} [args.galleryId]
+ * @param {'desktop'|'tablet'|'mobile'} [args.previewViewport]
+ * @param {boolean} [args.editorPreview]
+ * @param {Object} [args.galleryComments]
+ * @returns {Object}
+ */
+export function resolveModulaLightboxFancyboxOpts(args = {}) {
+	const settings = args.settings;
+	if (settings !== null && settings !== undefined && typeof settings === 'object') {
+		return lightboxSettingsToFancyboxOpts(settings, {
+			galleryId: args.galleryId,
+			previewViewport: args.previewViewport,
+			editorPreview: args.editorPreview,
+			galleryComments: args.galleryComments,
+		});
+	}
+	const lightboxOpts = args.lightboxOpts;
+	if (
+		lightboxOpts !== null &&
+		lightboxOpts !== undefined &&
+		typeof lightboxOpts === 'object'
+	) {
+		return lightboxOpts;
+	}
+	return {};
+}
+
+/**
  * Resolved lightbox backdrop color for editor preview.
  *
  * @param {Object} settings
