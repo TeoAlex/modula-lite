@@ -9,6 +9,9 @@ import { Provider } from 'react-redux';
 import Gallery from 'gallery-shared/components/Gallery';
 import { GalleryPreviewEagerLayoutsContext } from 'gallery-shared/context/GalleryPreviewEagerLayoutsContext';
 import { GalleryPreviewAdminActionsContext } from 'gallery-shared/context/GalleryPreviewAdminActionsContext';
+import { EAGER_LAYOUTS } from 'gallery-shared/layouts/eagerLayouts';
+import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
+import { isVideoGalleryItem } from 'gallery-shared/video/videoGalleryModel';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
 import { useWatermarkPreviewSelection } from '../../context/WatermarkPreviewSelectionContext';
@@ -24,10 +27,7 @@ import LightboxPreviewPanelLazy from '../lightbox-preview/LightboxPreviewPanelLa
 import FiltersPreviewPanel from './filters-preview/FiltersPreviewPanel';
 import { normalizeLightboxClickMode } from '../lightbox-preview/SimpleLinkLightboxPreviewNotice';
 import { usePaginationRegistration } from '../../hooks/usePaginationRegistration';
-import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
-import { isVideoGalleryItem } from 'gallery-shared/video/videoGalleryModel';
 import { captionToPlainString } from '../../utils/captionToPlainString';
-import { PREVIEW_EAGER_GALLERY_LAYOUTS } from '../../utils/previewEagerGalleryLayouts';
 import { setGalleryPreviewAdminActions } from '../../utils/previewAdminActionsRef';
 import { notifyPreviewAdminActionsListeners } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 
@@ -404,9 +404,7 @@ function GalleryTakeoverLivePreviewMounted({
 								>
 									<Provider store={store}>
 										<GalleryPreviewEagerLayoutsContext.Provider
-											value={
-												PREVIEW_EAGER_GALLERY_LAYOUTS
-											}
+											value={EAGER_LAYOUTS}
 										>
 											<div
 												id={`modula-${galleryId}`}
