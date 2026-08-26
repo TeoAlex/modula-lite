@@ -35,3 +35,7 @@ _Avoid_: Frontend UI, backend extras
 **Display context**:
 Whether the shared runtime is the visitor gallery or the settings-editor preview (`settings-editor-preview`).
 _Avoid_: Mode, environment, backend flag
+
+**Grouped field write**:
+Changing one field in the gallery editor’s grouped settings: coerce the value, set it on the form, and apply any couplings that belong with that field’s path.
+_Avoid_: Side effects (as the name of the write), settings mutation, setFieldValue (the form primitive alone)
