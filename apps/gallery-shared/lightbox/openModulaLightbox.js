@@ -1,8 +1,9 @@
 /**
  * Vanilla Modula lightbox open pipeline (@fancyapps/ui v6, no jQuery).
  *
- * Public callers (visitor gallery, bootstrap, editor adapter) should prefer
- * `lightboxOpenFacade.js` — this file is the open-pipeline implementation.
+ * Public callers should prefer `lightboxOpenFacade.js` (bind / open-at-root) or
+ * `lightboxOpenFacade.session.js` (open / close / preview patch). This file is
+ * the open-pipeline implementation.
  *
  * @package
  */

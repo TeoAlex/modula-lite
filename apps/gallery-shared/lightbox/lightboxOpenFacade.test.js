@@ -62,7 +62,7 @@ describe('lightbox open facade', () => {
 		expect(typeof session.isModulaLightboxActiveForGalleryElement).toBe(
 			'function'
 		);
-		expect(typeof session.openModulaGalleryLightboxAtRoot).toBe('function');
+		expect(session.openModulaGalleryLightboxAtRoot).toBeUndefined();
 		expect(session.loadModulaLightboxModule).toBeUndefined();
 		expect(session.prepareModulaLightboxV6).toBeUndefined();
 	});
