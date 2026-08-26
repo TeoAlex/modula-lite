@@ -88,6 +88,10 @@ import {
 	clampProofingSelectionToGallery,
 	toProofingSelectionCount,
 } from '../logic/proofingSelectionCoupling';
+import {
+	applyGroupedFieldWrite,
+	resetGroupedFieldWrite,
+} from '../logic/groupedFieldWrite';
 import { getGalleryListUrl } from '../utils/galleryAdminUrls';
 import {
 	ActionRow,
@@ -121,6 +125,8 @@ export function exposeSettingsEditorHost() {
 		isFieldVisible,
 		clampProofingSelectionToGallery,
 		toProofingSelectionCount,
+		applyGroupedFieldWrite,
+		resetGroupedFieldWrite,
 		getGalleryListUrl,
 		buildPaginationDynamicCss,
 		galleryRootSelector,

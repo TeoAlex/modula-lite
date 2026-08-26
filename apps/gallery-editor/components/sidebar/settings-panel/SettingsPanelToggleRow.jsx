@@ -11,7 +11,7 @@ import { resolveHubV2FieldLabel } from '../../../constants/sidebarV2Meta';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
 import { resolveOmitControlInLite } from '../../../logic/proGateLock';
 import FieldHelpInfoTip from '../../schema/FieldHelpInfoTip';
-import { applyLoadingEffectsEnableSideEffects } from '../../../logic/loadingEffectsEnableSideEffects';
+import { applyGroupedFieldWrite } from '../../../logic/groupedFieldWrite';
 import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
@@ -136,18 +136,13 @@ export default function SettingsPanelToggleRow({ groupKey, field, labelId }) {
 										stringOn !== undefined &&
 										stringOff !== undefined
 									) {
-										const nextValue = writeOn
-											? stringOn
-											: stringOff;
-										form.setFieldValue(
+										applyGroupedFieldWrite(form, {
 											fieldName,
-											nextValue
-										);
-										applyLoadingEffectsEnableSideEffects(
-											form,
-											field.groupedPath,
-											nextValue
-										);
+											groupedPath: field.groupedPath,
+											value: writeOn
+												? stringOn
+												: stringOff,
+										});
 										return;
 									}
 									const schemaType = field?.schema?.type;
@@ -157,12 +152,11 @@ export default function SettingsPanelToggleRow({ groupKey, field, labelId }) {
 									} else if (schemaType === 'integer') {
 										nextValue = writeOn ? 1 : 0;
 									}
-									form.setFieldValue(fieldName, nextValue);
-									applyLoadingEffectsEnableSideEffects(
-										form,
-										field.groupedPath,
-										nextValue
-									);
+									applyGroupedFieldWrite(form, {
+										fieldName,
+										groupedPath: field.groupedPath,
+										value: nextValue,
+									});
 								}}
 							/>
 						}

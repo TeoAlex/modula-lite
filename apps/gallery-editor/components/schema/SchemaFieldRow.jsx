@@ -25,11 +25,7 @@ import {
 	resolveExtensionUpsellBarrier,
 	resolveOmitControlInLite,
 } from '../../logic/proGateLock';
-import { applyCaptionsPlacementSideEffects } from '../../logic/captionsBelowImageDefaults';
-import { applyProofingSelectionSideEffects } from '../../logic/proofingSelectionCoupling';
-import { applyLoadingEffectsEnableSideEffects } from '../../logic/loadingEffectsEnableSideEffects';
-import { applySocialEnableSideEffects } from '../../logic/socialEnableSideEffects';
-import { coerceSettingsFieldValue } from '../../logic/coerceSettingsFieldValue';
+import { applyGroupedFieldWrite } from '../../logic/groupedFieldWrite';
 import { getByPath } from '../../logic/getByPath';
 import {
 	isSettingsValueAtDefault,
@@ -71,28 +67,11 @@ export default function SchemaFieldRow({
 		field.groupedPath === 'general.type'
 			? makeOnChange(fieldApi)
 			: (v) => {
-					const next = coerceSettingsFieldValue(
-						form,
-						field.groupedPath,
-						v
-					);
-					form.setFieldValue(fieldName, next);
-					applyCaptionsPlacementSideEffects(
-						form,
-						field.groupedPath,
-						next
-					);
-					applyProofingSelectionSideEffects(
-						form,
-						field.groupedPath,
-						next
-					);
-					applyLoadingEffectsEnableSideEffects(
-						form,
-						field.groupedPath,
-						next
-					);
-					applySocialEnableSideEffects(form, field.groupedPath, next);
+					applyGroupedFieldWrite(form, {
+						fieldName,
+						groupedPath: field.groupedPath,
+						value: v,
+					});
 				};
 	const label =
 		typeof field.editorLabel === 'string' && field.editorLabel !== ''

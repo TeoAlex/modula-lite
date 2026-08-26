@@ -3,10 +3,7 @@
  */
 import { isNil } from './isNil';
 import { isWpTruthy } from './wpTruthy';
-import { applyCaptionsPlacementSideEffects } from './captionsBelowImageDefaults';
-import { applyProofingSelectionSideEffects } from './proofingSelectionCoupling';
-import { applyLoadingEffectsEnableSideEffects } from './loadingEffectsEnableSideEffects';
-import { applySocialEnableSideEffects } from './socialEnableSideEffects';
+import { resetGroupedFieldWrite } from './groupedFieldWrite';
 
 /**
  * @param {Object|null|undefined} schema
@@ -105,26 +102,5 @@ export function resetSettingsFieldValue(
 	schema,
 	groupedPath
 ) {
-	if (!form || typeof form.setFieldValue !== 'function') {
-		return;
-	}
-	let next = schemaDefault(schema);
-	if (next === undefined) {
-		const type = schema?.type;
-		if (type === 'boolean') {
-			next = false;
-		} else if (type === 'integer' || type === 'number') {
-			next = 0;
-		} else {
-			next = '';
-		}
-	}
-	form.setFieldValue(fieldName, next);
-	if (typeof groupedPath !== 'string' || groupedPath.trim() === '') {
-		return;
-	}
-	applyCaptionsPlacementSideEffects(form, groupedPath, next);
-	applyProofingSelectionSideEffects(form, groupedPath, next);
-	applyLoadingEffectsEnableSideEffects(form, groupedPath, next);
-	applySocialEnableSideEffects(form, groupedPath, next);
+	resetGroupedFieldWrite(form, fieldName, schema, groupedPath);
 }

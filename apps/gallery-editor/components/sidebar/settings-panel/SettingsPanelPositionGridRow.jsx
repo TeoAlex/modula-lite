@@ -14,7 +14,7 @@ import {
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
 import { getFieldControlHelp } from '../../field/fieldControlHelp';
-import { coerceSettingsFieldValue } from '../../../logic/coerceSettingsFieldValue';
+import { applyGroupedFieldWrite } from '../../../logic/groupedFieldWrite';
 import { renderPositionGridKind } from '../../field/kinds/positionGridKind';
 
 /**
@@ -107,12 +107,11 @@ export default function SettingsPanelPositionGridRow({ groupKey, field }) {
 							},
 							value: displayValue,
 							onChange: (next) => {
-								const coerced = coerceSettingsFieldValue(
-									form,
-									field.groupedPath,
-									next
-								);
-								form.setFieldValue(fieldName, coerced);
+								applyGroupedFieldWrite(form, {
+									fieldName,
+									groupedPath: field.groupedPath,
+									value: next,
+								});
 							},
 							disabled: controlDisabled,
 							help: undefined,
