@@ -430,7 +430,7 @@ export function buildLightboxV6OptsFromFlat(flat, opts = {}) {
 	const mainStyle = {
 		'--f-carousel-slide-width': '100%',
 		'--f-carousel-slide-height': '100%',
-		'--f-carousel-slide-padding': '0',
+		'--f-carousel-slide-padding': 'clamp(12px, 2.5vh, 28px)',
 		'--f-carousel-gap': '0',
 	};
 
