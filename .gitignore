@@ -16,6 +16,7 @@ assets/js/admin/settings/*
 assets/js/admin/extensions/*
 assets/js/admin/insights/*
 assets/js/admin/gallery-editor/*
+assets/js/admin/albums-editor/*
 
 # Frontend gallery (webpack.config.frontend-gallery.js) — built in CI/CD
 assets/js/front/*modula-gallery*
@@ -25,5 +26,8 @@ stubs
 import_file.txt
 # Cursor — local only (never commit)
 .cursor/
+
+# Local issue tracker (mattpocock skills) — never commit
+.scratch/
 
 modula-settings-schema.json
