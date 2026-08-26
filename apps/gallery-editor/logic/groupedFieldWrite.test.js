@@ -147,7 +147,7 @@ describe('applyGroupedFieldWrite', () => {
 		expect(form.state.values.social.enableSocial).toBe(true);
 	});
 
-	it('clamps masonry width percent before set; leaves other paths alone', () => {
+	it('clamps width percent before set for any gallery type; leaves px alone', () => {
 		const form = createForm({
 			general: { type: 'grid', width: '80%', title: 'Show' },
 		});
@@ -172,6 +172,14 @@ describe('applyGroupedFieldWrite', () => {
 			value: '130%',
 		});
 		expect(form.state.values.general.title).toBe('130%');
+
+		form.state.values.general.type = 'custom-grid';
+		applyGroupedFieldWrite(form, {
+			fieldName: 'general.width',
+			groupedPath: 'general.width',
+			value: '140%',
+		});
+		expect(form.state.values.general.width).toBe('100%');
 	});
 });
 
