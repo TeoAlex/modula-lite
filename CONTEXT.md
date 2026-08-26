@@ -47,3 +47,7 @@ _Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the conce
 **Lightbox open facade**:
 The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Bind/open-at-root live on `lightboxOpenFacade.js`; open/close/patch for hosts that load Fancybox live on `lightboxOpenFacade.session.js`. Settings map to Fancybox opts behind open; legacy jQuery Fancybox is a separate stack.
 _Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept)
+
+**Item-tile view model**:
+The single data entry that turns a raw gallery item + config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
+_Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag

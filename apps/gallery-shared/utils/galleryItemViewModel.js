@@ -1,5 +1,9 @@
 /**
- * Shared data for rendering a gallery tile (grid, slider, etc.).
+ * Item-tile view model — public data entry for a ready gallery item.
+ *
+ * Thin hosts (GalleryItem, SliderItem, StoryItem) and Showcase (ticket 02)
+ * should call `getItemTileViewModel` / `getGalleryItemViewModel`. Layouts must
+ * not treat `prepareItemData` as their API. Markup stays a separate step.
  *
  * @package
  */
@@ -373,3 +377,10 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 		slotHeight: Number(slotHeight) > 0 ? Number(slotHeight) : 0,
 	};
 }
+
+/**
+ * Public alias — item-tile view model (glossary: Item-tile view model).
+ *
+ * @type {typeof getGalleryItemViewModel}
+ */
+export const getItemTileViewModel = getGalleryItemViewModel;
