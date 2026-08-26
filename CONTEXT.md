@@ -43,3 +43,7 @@ _Avoid_: Side effects (as the name of the write), settings mutation, setFieldVal
 **Layout registry**:
 The single source of which React layout component belongs to each gallery type — lazy loaders for the visitor gallery, sync components for the settings-editor preview.
 _Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the concept)
+
+**Lightbox open facade**:
+The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Settings map to Fancybox opts behind it; legacy jQuery Fancybox is a separate stack.
+_Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept)

@@ -1,6 +1,9 @@
 /**
  * Vanilla Modula lightbox open pipeline (@fancyapps/ui v6, no jQuery).
  *
+ * Public callers (visitor gallery, bootstrap, editor adapter) should prefer
+ * `lightboxOpenFacade.js` — this file is the open-pipeline implementation.
+ *
  * @package
  */
 import DOMPurify from 'dompurify';

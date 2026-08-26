@@ -1,6 +1,9 @@
 /**
  * Vanilla gallery lightbox helpers (frontend + shared layouts).
  *
+ * Prefer `lightboxOpenFacade.js` for bind / open-at-root. This file holds
+ * host binding and slide resolution used by that facade.
+ *
  * @package
  */
 import { loadModulaLightboxModule } from './loadModulaLightboxModule';
