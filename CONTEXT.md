@@ -39,3 +39,7 @@ _Avoid_: Mode, environment, backend flag
 **Grouped field write**:
 Changing one field in the gallery editor’s grouped settings: coerce the value, set it on the form, and apply any couplings that belong with that field’s path.
 _Avoid_: Side effects (as the name of the write), settings mutation, setFieldValue (the form primitive alone)
+
+**Layout registry**:
+The single source of which React layout component belongs to each gallery type — lazy loaders for the visitor gallery, sync components for the settings-editor preview.
+_Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the concept)

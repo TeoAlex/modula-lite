@@ -1,10 +1,14 @@
 /**
- * Modula Gallery - Layout component loaders (config.type → dynamic import)
+ * Layout registry — lazy loaders for the visitor gallery.
+ * Sync eager components live in `./eagerLayouts` (settings-editor preview only).
  *
  * @package
  */
 
-const LAYOUT_LOADERS = {
+import { GALLERY_LAYOUT_TYPES } from './layoutTypes';
+
+/** @type {Record<string, () => Promise<{ default: import('react').ComponentType }>>} */
+const lazyByType = {
 	'creative-gallery': () => import('./CreativeGalleryLayout'),
 	'justified-grid': () => import('./JustifiedGridLayout'),
 	'custom-grid': () => import('./CustomGridLayout'),
@@ -21,12 +25,33 @@ const LAYOUT_LOADERS = {
 	template: () => import('./template/TemplateLayout'),
 };
 
+for (const type of GALLERY_LAYOUT_TYPES) {
+	if (typeof lazyByType[type] !== 'function') {
+		throw new Error(`Layout registry: missing lazy loader for "${type}"`);
+	}
+}
+
+const LAYOUT_LOADERS = Object.fromEntries(
+	GALLERY_LAYOUT_TYPES.map((type) => [type, lazyByType[type]])
+);
+
+const loadBaseLayout = () => import('./BaseLayout');
+
 /**
  * @param {string} type Gallery layout type from config.
- * @returns {() => Promise<{ default: import('react').ComponentType<Record<string, never>> }>}
+ * @return {() => Promise<{ default: import('react').ComponentType }>}
  */
 export function getLayoutLoader(type) {
-	return LAYOUT_LOADERS[type] ?? (() => import('./BaseLayout'));
+	return LAYOUT_LOADERS[type] ?? loadBaseLayout;
 }
+
+/**
+ * @return {string[]} Sorted lazy registry keys.
+ */
+export function listLazyLayoutTypes() {
+	return Object.keys(LAYOUT_LOADERS).sort();
+}
+
+export { GALLERY_LAYOUT_TYPES };
 
 export default getLayoutLoader;
