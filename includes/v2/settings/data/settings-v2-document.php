@@ -2946,20 +2946,28 @@ return array(
 			),
 			'clickBehavior'    =>
 			array(
-				'type'             => 'string',
-				'enum'             =>
+				'type'              => 'string',
+				'enum'              =>
 				array(
 					0 => 'item-link',
 					1 => 'lightbox',
 					2 => 'none',
 				),
-				'default'          => 'item-link',
-				'editorLabel'      => 'When a photo is clicked',
-				'enumOptionLabels' =>
+				'default'           => 'item-link',
+				'editorLabel'       => 'When a photo is clicked',
+				'enumOptionLabels'  =>
 				array(
 					'item-link' => 'Open its link',
 					'lightbox'  => 'Open lightbox',
 					'none'      => 'Do nothing',
+				),
+				/*
+				 * Retired from the Showcase layout UI — Lightbox hub owns click
+				 * mode. Keep the field for legacy JSON / settings→config fallback.
+				 */
+				'editorVisibleWhen' => array(
+					'path' => 'general.type',
+					'eq'   => '__never__',
 				),
 			),
 			'mobileSimplify'   =>

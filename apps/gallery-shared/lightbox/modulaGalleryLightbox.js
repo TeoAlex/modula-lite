@@ -90,6 +90,52 @@ export function getModulaLightboxItemElements(rootEl) {
 }
 
 /**
+ * Resolve the tile link that should open the lightbox from a pointer/click event.
+ * Falls back to elementFromPoint when pointer capture on a parent (Showcase
+ * viewport drag) retargets the event away from `.modula-item-link`.
+ *
+ * @param {Event} event
+ * @param {HTMLElement} hostEl
+ * @returns {HTMLElement|null}
+ */
+export function resolveModulaLightboxClickLink(event, hostEl) {
+	if (!hostEl) {
+		return null;
+	}
+	const fromTarget = (node) => {
+		if (!node || !(node instanceof Element)) {
+			return null;
+		}
+		const link = node.closest('.modula-item-link');
+		if (
+			!link ||
+			link.classList.contains('modula-simple-link') ||
+			!hostEl.contains(link)
+		) {
+			return null;
+		}
+		return link;
+	};
+
+	const direct = fromTarget(event?.target);
+	if (direct) {
+		return direct;
+	}
+
+	const x = event?.clientX;
+	const y = event?.clientY;
+	if (
+		typeof x !== 'number' ||
+		typeof y !== 'number' ||
+		typeof document === 'undefined' ||
+		typeof document.elementFromPoint !== 'function'
+	) {
+		return null;
+	}
+	return fromTarget(document.elementFromPoint(x, y));
+}
+
+/**
  * @param {{
  *   items?: unknown[],
  *   settings?: object,
@@ -564,15 +610,8 @@ export function bindModulaGalleryLightbox(hostEl, contextOrGetter) {
 		if (isTouchLikeActivateEvent(event)) {
 			return;
 		}
-		const target = event.target;
-		if (!target || !(target instanceof Element)) {
-			return;
-		}
-		const link = target.closest('.modula-item-link');
-		if (!link || link.classList.contains('modula-simple-link')) {
-			return;
-		}
-		if (!hostEl.contains(link)) {
+		const link = resolveModulaLightboxClickLink(event, hostEl);
+		if (!link) {
 			return;
 		}
 		if (resolveContext().config?.lightbox !== 'fancybox') {
@@ -587,17 +626,11 @@ export function bindModulaGalleryLightbox(hostEl, contextOrGetter) {
 	 */
 	function onActivate(event, options = {}) {
 		const target = event.target;
-		if (!target || !(target instanceof Element)) {
+		if (target instanceof Element && target.closest('.modula-selection-handle')) {
 			return;
 		}
-		if (target.closest('.modula-selection-handle')) {
-			return;
-		}
-		const link = target.closest('.modula-item-link');
-		if (!link || link.classList.contains('modula-simple-link')) {
-			return;
-		}
-		if (!hostEl.contains(link)) {
+		const link = resolveModulaLightboxClickLink(event, hostEl);
+		if (!link) {
 			return;
 		}
 		event.preventDefault();
@@ -664,17 +697,11 @@ export function bindModulaGalleryLightbox(hostEl, contextOrGetter) {
 			return;
 		}
 		const target = event.target;
-		if (!target || !(target instanceof Element)) {
+		if (target instanceof Element && target.closest('.modula-selection-handle')) {
 			return;
 		}
-		if (target.closest('.modula-selection-handle')) {
-			return;
-		}
-		const link = target.closest('.modula-item-link');
-		if (!link || link.classList.contains('modula-simple-link')) {
-			return;
-		}
-		if (!hostEl.contains(link)) {
+		const link = resolveModulaLightboxClickLink(event, hostEl);
+		if (!link) {
 			return;
 		}
 		if (resolveContext().config?.lightbox !== 'fancybox') {

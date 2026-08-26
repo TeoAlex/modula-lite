@@ -18,6 +18,8 @@
  * - **slider / story / video**: Lightbox category hidden; tile lightbox is forced off at
  *   runtime (`settingsToConfig` / `isGalleryTypeWithoutLightbox`) without clearing the saved
  *   `lightbox.lightbox` value, so returning to Masonry/Creative keeps the previous click mode.
+ * - **showcase**: Lightbox category visible like other tile layouts; click mode comes from the
+ *   shared lightbox settings (not a Showcase-only click-behavior control).
  * - **video**: Responsive hub toggle and column breakpoints hidden (video layout is a single player + playlist, not a multi-column grid).
  * - **story**: Style border / radius / shadow fields hidden (fullscreen slides; frame chrome does not apply). Custom CSS stays available.
  * - **video / story / slider**: Hover effects hub drill hidden (video player UI / Instagram-style story captions / carousel slides; hover treatments do not apply).

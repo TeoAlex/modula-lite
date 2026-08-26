@@ -501,38 +501,18 @@ export default {
 			title: __( "Lightbox", 'modula-best-grid-gallery' ),
 			description: __( "What happens after someone clicks an image.", 'modula-best-grid-gallery' ),
 			visibleWhen: {
-				any: [
+				all: [
 					{
-						all: [
-							{
-								path: "general.type",
-								neq: "slider"
-							},
-							{
-								path: "general.type",
-								neq: "story"
-							},
-							{
-								path: "general.type",
-								neq: "showcase"
-							},
-							{
-								path: "general.type",
-								neq: "video"
-							}
-						]
+						path: "general.type",
+						neq: "slider"
 					},
 					{
-						all: [
-							{
-								path: "general.type",
-								eq: "showcase"
-							},
-							{
-								path: "showcase.clickBehavior",
-								eq: "lightbox"
-							}
-						]
+						path: "general.type",
+						neq: "story"
+					},
+					{
+						path: "general.type",
+						neq: "video"
 					}
 				]
 			},

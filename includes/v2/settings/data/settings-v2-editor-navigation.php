@@ -527,38 +527,18 @@ return array(
 			'title'       => 'Lightbox',
 			'description' => 'What happens after someone clicks an image.',
 			'visibleWhen' => array(
-				'any' => array(
+				'all' => array(
 					array(
-						'all' => array(
-							array(
-								'path' => 'general.type',
-								'neq'  => 'slider',
-							),
-							array(
-								'path' => 'general.type',
-								'neq'  => 'story',
-							),
-							array(
-								'path' => 'general.type',
-								'neq'  => 'showcase',
-							),
-							array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
-						),
+						'path' => 'general.type',
+						'neq'  => 'slider',
 					),
 					array(
-						'all' => array(
-							array(
-								'path' => 'general.type',
-								'eq'   => 'showcase',
-							),
-							array(
-								'path' => 'showcase.clickBehavior',
-								'eq'   => 'lightbox',
-							),
-						),
+						'path' => 'general.type',
+						'neq'  => 'story',
+					),
+					array(
+						'path' => 'general.type',
+						'neq'  => 'video',
 					),
 				),
 			),

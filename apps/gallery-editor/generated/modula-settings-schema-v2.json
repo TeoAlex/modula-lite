@@ -1336,7 +1336,11 @@
                     "lightbox",
                     "none"
                 ],
-                "default": "item-link"
+                "default": "item-link",
+                "editorVisibleWhen": {
+                    "path": "general.type",
+                    "eq": "__never__"
+                }
             },
             "mobileSimplify": {
                 "type": "boolean",

@@ -239,14 +239,13 @@ export function useShowcaseCarousel({
 				startX: e.clientX,
 				lastX: e.clientX,
 				moved: false,
+				captured: false,
 			};
-			setIsDragging(true);
-			setDragOffset(0);
-			try {
-				e.currentTarget.setPointerCapture(e.pointerId);
-			} catch {
-				/* ignore */
-			}
+			/*
+			 * Do not setPointerCapture / isDragging until the pointer moves —
+			 * capturing on pointerdown retargets the following click away from
+			 * `.modula-item-link` and blocks the lightbox open facade.
+			 */
 		},
 		[enabled]
 	);
@@ -259,6 +258,15 @@ export function useShowcaseCarousel({
 		const dx = e.clientX - d.startX;
 		if (Math.abs(dx) > 6) {
 			d.moved = true;
+			if (!d.captured) {
+				d.captured = true;
+				setIsDragging(true);
+				try {
+					e.currentTarget.setPointerCapture(e.pointerId);
+				} catch {
+					/* ignore */
+				}
+			}
 		}
 		d.lastX = e.clientX;
 		setDragOffset(dx);
@@ -279,13 +287,16 @@ export function useShowcaseCarousel({
 				startX: 0,
 				lastX: 0,
 				moved,
+				captured: false,
 			};
 			setIsDragging(false);
 			setDragOffset(0);
-			try {
-				e.currentTarget.releasePointerCapture(e.pointerId);
-			} catch {
-				/* ignore */
+			if (d.captured) {
+				try {
+					e.currentTarget.releasePointerCapture(e.pointerId);
+				} catch {
+					/* ignore */
+				}
 			}
 			/*
 			 * Drag/pointer on a slide button leaves :focus with a browser

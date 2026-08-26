@@ -145,7 +145,7 @@ return array(
 		'showcase.arrowPosition'                      => 'Where the previous/next arrows sit.',
 		'showcase.autoplay'                           => 'Advance photos automatically.',
 		'showcase.autoplayInterval'                   => 'Delay between autoplay advances.',
-		'showcase.clickBehavior'                      => 'Whether a click follows the image link, opens the lightbox, or does nothing.',
+		'showcase.clickBehavior'                      => 'Legacy Showcase click mode (retired from the editor UI). Prefer the shared Lightbox hub; kept for older gallery JSON and settings→config fallback.',
 		'showcase.mobileSimplify'                     => 'Use a simpler one-photo focus on phones.',
 		'lightbox.lightbox::no-link'                  => 'Clicking the image does nothing.',
 		'lightbox.lightbox::direct'                   => 'Opens the image file directly in the browser.',
