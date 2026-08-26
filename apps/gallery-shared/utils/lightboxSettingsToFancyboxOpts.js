@@ -209,11 +209,18 @@ export function lightboxSettingsToFancyboxOpts(settings, opts = {}) {
 export function resolveModulaLightboxFancyboxOpts(args = {}) {
 	const settings = args.settings;
 	if (settings !== null && settings !== undefined && typeof settings === 'object') {
+		const fromOpts =
+			args.lightboxOpts &&
+			typeof args.lightboxOpts === 'object' &&
+			args.lightboxOpts.galleryComments &&
+			typeof args.lightboxOpts.galleryComments === 'object'
+				? args.lightboxOpts.galleryComments
+				: undefined;
 		return lightboxSettingsToFancyboxOpts(settings, {
 			galleryId: args.galleryId,
 			previewViewport: args.previewViewport,
 			editorPreview: args.editorPreview,
-			galleryComments: args.galleryComments,
+			galleryComments: args.galleryComments || fromOpts,
 		});
 	}
 	const lightboxOpts = args.lightboxOpts;

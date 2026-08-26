@@ -135,4 +135,23 @@ describe('resolveModulaLightboxFancyboxOpts', () => {
 		expect(vars['--modula-lightbox-caption-align']).toBe('center');
 		expect(vars['--modula-lightbox-caption-text-align']).toBe('center');
 	});
+
+	it('keeps galleryComments from lightboxOpts when remapping from settings', async () => {
+		const { resolveModulaLightboxFancyboxOpts } = await import(
+			'./lightboxSettingsToFancyboxOpts'
+		);
+
+		const comments = { enabled: true, restUrl: 'https://example.com' };
+		const opts = resolveModulaLightboxFancyboxOpts({
+			settings: {
+				lightbox: { toolbar: true },
+				comments: { commentStatus: true },
+			},
+			galleryId: 7,
+			lightboxOpts: { galleryComments: comments },
+		});
+
+		expect(opts.galleryComments).toEqual(comments);
+		expect(opts.modulaCommentsEnabled).toBe(true);
+	});
 });
