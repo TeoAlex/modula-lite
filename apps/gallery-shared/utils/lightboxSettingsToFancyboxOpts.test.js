@@ -123,4 +123,16 @@ describe('resolveModulaLightboxFancyboxOpts', () => {
 		).toBe(lightboxOpts);
 		expect(resolveModulaLightboxFancyboxOpts({})).toEqual({});
 	});
+
+	it('maps caption position alignment helpers for caption-relevant settings', async () => {
+		const { lightboxCaptionPositionCssVars } = await import(
+			'./lightboxSettingsToFancyboxOpts'
+		);
+
+		const vars = lightboxCaptionPositionCssVars({
+			lightbox: { captionPosition: 'center' },
+		});
+		expect(vars['--modula-lightbox-caption-align']).toBe('center');
+		expect(vars['--modula-lightbox-caption-text-align']).toBe('center');
+	});
 });

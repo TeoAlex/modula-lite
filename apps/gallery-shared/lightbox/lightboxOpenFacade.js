@@ -25,5 +25,3 @@ export {
 	getModulaLightboxPreviewInstance,
 	applyModulaLightboxPreviewPatch,
 } from './openModulaLightbox';
-
-export { resolveModulaLightboxFancyboxOpts } from '../utils/lightboxSettingsToFancyboxOpts';

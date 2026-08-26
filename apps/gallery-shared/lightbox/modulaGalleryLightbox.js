@@ -353,6 +353,8 @@ export async function openModulaGalleryLightboxAtRoot(
 	const { openModulaLightbox } = await loadModulaLightboxModule();
 	openModulaLightbox(slides, config.lightboxOpts || {}, index, {
 		settings: context.settings,
+		galleryId: config.galleryId,
+		galleryComments: config.galleryComments,
 		shareButtonsJson: resolveModulaShareButtonsJson(config),
 		openedViaKeyboard: Boolean(context.openedViaKeyboard),
 		galleryHostEl: rootEl,
@@ -414,6 +416,8 @@ export async function openModulaGalleryLightboxFromClick({
 	const { openModulaLightbox } = await loadModulaLightboxModule();
 	openModulaLightbox(slides, config.lightboxOpts || {}, index, {
 		settings,
+		galleryId: config.galleryId,
+		galleryComments: config.galleryComments,
 		shareButtonsJson: resolveModulaShareButtonsJson(config),
 		openedViaKeyboard,
 		galleryHostEl: rootEl,
