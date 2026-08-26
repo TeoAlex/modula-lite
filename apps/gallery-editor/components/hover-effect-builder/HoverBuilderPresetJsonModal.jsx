@@ -132,10 +132,10 @@ export default function HoverBuilderPresetJsonModal({
 		() => ({
 			builder: currentBuilder || {},
 			hover: {
-				hoverColor: currentHoverColor || '#000000',
+				hoverColor: currentHoverColor || 'rgba(0,0,0,.5)',
 				hoverOpacity: Number.isFinite(Number(currentHoverOpacity))
 					? Number(currentHoverOpacity)
-					: 55,
+					: 50,
 			},
 		}),
 		[currentBuilder, currentHoverColor, currentHoverOpacity]
@@ -232,7 +232,7 @@ export default function HoverBuilderPresetJsonModal({
 					label={__('Preset JSON', 'modula-best-grid-gallery')}
 					htmlFor={jsonFieldId}
 					help={__(
-						'Accepted shape: { "builder": { … }, "hover": { "hoverColor": "#000000", "hoverOpacity": 55 } }',
+						'Accepted shape: { "builder": { … }, "hover": { "hoverColor": "rgba(0,0,0,.5)", "hoverOpacity": 50 } }',
 						'modula-best-grid-gallery'
 					)}
 				>

@@ -127,11 +127,8 @@ export default function HoverEffectBuilderCard({
 								typeof hover?.hoverColor === 'string'
 									? hover.hoverColor.trim()
 									: '';
-							const hoverColor = /^#[0-9a-fA-F]{3,8}$/.test(
-								hoverColorRaw
-							)
-								? hoverColorRaw
-								: '#000000';
+							const hoverColor =
+								hoverColorRaw || 'rgba(0,0,0,.5)';
 							const hoverOpacityNum = Number(hover?.hoverOpacity);
 							const hoverOpacityPct = Number.isFinite(
 								hoverOpacityNum

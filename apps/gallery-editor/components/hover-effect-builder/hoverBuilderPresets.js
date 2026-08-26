@@ -37,7 +37,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#000000',
+			hoverColor: 'rgba(0,0,0,0)',
 			hoverOpacity: 0,
 		},
 	},
@@ -77,7 +77,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#000000',
+			hoverColor: 'rgba(0,0,0,0)',
 			hoverOpacity: 0,
 		},
 	},
@@ -117,7 +117,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#111111',
+			hoverColor: 'rgba(17,17,17,.46)',
 			hoverOpacity: 46,
 		},
 	},
@@ -157,7 +157,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#0f172a',
+			hoverColor: 'rgba(15,23,42,.54)',
 			hoverOpacity: 54,
 		},
 	},
@@ -197,7 +197,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#1f2937',
+			hoverColor: 'rgba(31,41,55,.52)',
 			hoverOpacity: 52,
 		},
 	},
@@ -237,7 +237,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#111827',
+			hoverColor: 'rgba(17,24,39,.64)',
 			hoverOpacity: 64,
 		},
 	},
@@ -277,7 +277,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#020617',
+			hoverColor: 'rgba(2,6,23,.72)',
 			hoverOpacity: 72,
 		},
 	},
@@ -317,7 +317,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#101827',
+			hoverColor: 'rgba(16,24,39,.3)',
 			hoverOpacity: 30,
 		},
 	},
@@ -357,7 +357,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#0f172a',
+			hoverColor: 'rgba(15,23,42,.34)',
 			hoverOpacity: 34,
 		},
 	},
@@ -397,7 +397,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#0f1115',
+			hoverColor: 'rgba(15,17,21,.36)',
 			hoverOpacity: 36,
 		},
 	},
@@ -437,7 +437,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#0b1220',
+			hoverColor: 'rgba(11,18,32,.56)',
 			hoverOpacity: 56,
 		},
 	},
@@ -477,7 +477,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#000000',
+			hoverColor: 'rgba(0,0,0,.24)',
 			hoverOpacity: 24,
 		},
 	},
@@ -517,7 +517,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#0f172a',
+			hoverColor: 'rgba(15,23,42,.6)',
 			hoverOpacity: 60,
 		},
 	},
@@ -557,7 +557,7 @@ export const HOVER_BUILDER_PRESETS = [
 			},
 		},
 		hover: {
-			hoverColor: '#000000',
+			hoverColor: 'rgba(0,0,0,.42)',
 			hoverOpacity: 42,
 		},
 	},

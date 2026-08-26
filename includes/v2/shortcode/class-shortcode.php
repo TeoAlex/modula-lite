@@ -1240,7 +1240,7 @@ class Shortcode {
 		if ( ! $dim_on ) {
 			return '';
 		}
-		$color_raw = isset( $flat['hoverColor'] ) ? (string) $flat['hoverColor'] : '#000000';
+		$color_raw = isset( $flat['hoverColor'] ) ? (string) $flat['hoverColor'] : 'rgba(0,0,0,.5)';
 		$parsed    = self::parse_hover_dim_color( $color_raw );
 		if ( null === $parsed ) {
 			$parsed = array(

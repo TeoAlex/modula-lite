@@ -879,10 +879,6 @@ export default {
 									},
 									{
 										path: "general.type",
-										neq: "template"
-									},
-									{
-										path: "general.type",
 										neq: "slider"
 									}
 								]

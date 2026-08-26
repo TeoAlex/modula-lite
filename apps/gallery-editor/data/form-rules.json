@@ -1699,10 +1699,6 @@
 					{
 						"path": "general.type",
 						"neq": "slider"
-					},
-					{
-						"path": "general.type",
-						"neq": "template"
 					}
 				]
 			}

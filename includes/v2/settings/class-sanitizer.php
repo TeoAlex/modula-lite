@@ -340,9 +340,10 @@ class Sanitizer {
 	}
 
 	/**
-	 * Derive `hoverOpacity` (0–100) from Dim color alpha when the color encodes alpha.
+	 * Keep Dim color / opacity in sync.
 	 *
-	 * Opaque hex / `rgb()` without alpha leave `hoverOpacity` unchanged (legacy galleries).
+	 * - rgba / hex-with-alpha → derive `hoverOpacity` from alpha.
+	 * - opaque hex / `rgb()` + `hoverOpacity` → rewrite color as rgba (alpha from opacity).
 	 *
 	 * @param array<string, mixed> $hover Sanitized hover group.
 	 * @return array<string, mixed>
@@ -352,11 +353,50 @@ class Sanitizer {
 			return $hover;
 		}
 		$parsed = self::parse_css_color( $hover['hoverColor'] );
-		if ( null === $parsed || empty( $parsed['hasAlpha'] ) ) {
+		if ( null === $parsed ) {
 			return $hover;
 		}
-		$hover['hoverOpacity'] = (int) min( 100, max( 0, (int) round( $parsed['a'] * 100 ) ) );
+		if ( ! empty( $parsed['hasAlpha'] ) ) {
+			$hover['hoverOpacity'] = (int) min( 100, max( 0, (int) round( $parsed['a'] * 100 ) ) );
+			return $hover;
+		}
+		if ( ! isset( $hover['hoverOpacity'] ) || ! is_numeric( $hover['hoverOpacity'] ) ) {
+			return $hover;
+		}
+		$opacity               = (int) min( 100, max( 0, (int) round( (float) $hover['hoverOpacity'] ) ) );
+		$hover['hoverOpacity'] = $opacity;
+		$hover['hoverColor']   = self::format_rgba_color(
+			$parsed['r'],
+			$parsed['g'],
+			$parsed['b'],
+			$opacity / 100
+		);
 		return $hover;
+	}
+
+	/**
+	 * Compact Modula-style rgba string (`rgba(0,0,0,.5)`).
+	 *
+	 * @param int   $r Red 0–255.
+	 * @param int   $g Green 0–255.
+	 * @param int   $b Blue 0–255.
+	 * @param float $a Alpha 0–1.
+	 * @return string
+	 */
+	private static function format_rgba_color( int $r, int $g, int $b, float $a ) {
+		$a = max( 0.0, min( 1.0, $a ) );
+		$a = round( $a * 1000 ) / 1000;
+		if ( 0.0 === $a ) {
+			$alpha = '0';
+		} elseif ( 1.0 === $a ) {
+			$alpha = '1';
+		} else {
+			$alpha = rtrim( rtrim( sprintf( '%.3f', $a ), '0' ), '.' );
+			if ( 0 === strpos( $alpha, '0.' ) ) {
+				$alpha = substr( $alpha, 1 );
+			}
+		}
+		return sprintf( 'rgba(%d,%d,%d,%s)', $r, $g, $b, $alpha );
 	}
 
 	/**

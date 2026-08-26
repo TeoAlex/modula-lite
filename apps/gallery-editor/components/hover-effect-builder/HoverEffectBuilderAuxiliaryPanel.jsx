@@ -183,12 +183,12 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 				const currentHoverColor =
 					typeof hover?.hoverColor === 'string'
 						? hover.hoverColor
-						: '#000000';
+						: 'rgba(0,0,0,.5)';
 				const currentHoverOpacity = Number.isFinite(
 					Number(hover?.hoverOpacity)
 				)
 					? Number(hover.hoverOpacity)
-					: 55;
+					: 50;
 
 				return (
 					<div

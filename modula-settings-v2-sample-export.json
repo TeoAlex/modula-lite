@@ -169,7 +169,7 @@
             "effect": "chico",
             "cursor": "zoom-in",
             "uploadCursor": false,
-            "hoverColor": "#000000",
+            "hoverColor": "rgba(0,0,0,.5)",
             "hoverOpacity": 50
         },
         "style": {

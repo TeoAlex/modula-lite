@@ -914,10 +914,6 @@ return array(
 									),
 									array(
 										'path' => 'general.type',
-										'neq'  => 'template',
-									),
-									array(
-										'path' => 'general.type',
 										'neq'  => 'slider',
 									),
 								),
