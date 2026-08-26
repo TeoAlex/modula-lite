@@ -44,25 +44,32 @@ describe('lightbox open facade', () => {
 		}));
 	});
 
-	it('exposes bind, open-at-root, open, close, and active-for-gallery — not loader/prepare', async () => {
-		const facade = await import('./lightboxOpenFacade');
+	it('exposes bind surface without loader/prepare; session adds open/close', async () => {
+		const bindFacade = await import('./lightboxOpenFacade');
+		const session = await import('./lightboxOpenFacade.session');
 
-		expect(typeof facade.bindModulaGalleryLightbox).toBe('function');
-		expect(typeof facade.openModulaGalleryLightboxAtRoot).toBe('function');
-		expect(typeof facade.openModulaLightbox).toBe('function');
-		expect(typeof facade.closeModulaLightbox).toBe('function');
-		expect(typeof facade.isModulaLightboxActiveForGalleryElement).toBe(
+		expect(typeof bindFacade.bindModulaGalleryLightbox).toBe('function');
+		expect(typeof bindFacade.openModulaGalleryLightboxAtRoot).toBe(
 			'function'
 		);
-		expect(typeof facade.useModulaGalleryLightbox).toBe('function');
+		expect(typeof bindFacade.useModulaGalleryLightbox).toBe('function');
+		expect(bindFacade.openModulaLightbox).toBeUndefined();
+		expect(bindFacade.loadModulaLightboxModule).toBeUndefined();
+		expect(bindFacade.prepareModulaLightboxV6).toBeUndefined();
 
-		expect(facade.loadModulaLightboxModule).toBeUndefined();
-		expect(facade.prepareModulaLightboxV6).toBeUndefined();
+		expect(typeof session.openModulaLightbox).toBe('function');
+		expect(typeof session.closeModulaLightbox).toBe('function');
+		expect(typeof session.isModulaLightboxActiveForGalleryElement).toBe(
+			'function'
+		);
+		expect(typeof session.openModulaGalleryLightboxAtRoot).toBe('function');
+		expect(session.loadModulaLightboxModule).toBeUndefined();
+		expect(session.prepareModulaLightboxV6).toBeUndefined();
 	});
 
 	it('openModulaLightbox shows Fancybox with slides and start index', async () => {
 		const { openModulaLightbox, closeModulaLightbox } = await import(
-			'./lightboxOpenFacade'
+			'./lightboxOpenFacade.session'
 		);
 
 		const slides = [
@@ -94,7 +101,7 @@ describe('lightbox open facade', () => {
 			openModulaLightbox,
 			closeModulaLightbox,
 			isModulaLightboxActiveForGalleryElement,
-		} = await import('./lightboxOpenFacade');
+		} = await import('./lightboxOpenFacade.session');
 
 		const gallery = document.createElement('div');
 		gallery.className = 'modula modula-gallery';

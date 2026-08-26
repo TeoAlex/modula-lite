@@ -7,7 +7,7 @@
 import { useCallback } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useSelector } from 'react-redux';
-import { openModulaGalleryLightboxAtRoot } from '../lightbox/modulaGalleryLightbox';
+import { openModulaGalleryLightboxAtRoot } from '../lightbox/lightboxOpenFacade';
 
 function BnbGridIcon() {
 	return (

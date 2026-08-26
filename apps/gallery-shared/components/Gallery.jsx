@@ -18,7 +18,7 @@ import { useSelector, shallowEqual } from 'react-redux';
 import { GalleryPreviewEagerLayoutsContext } from '../context/GalleryPreviewEagerLayoutsContext';
 import { getLayoutLoader } from '../layouts';
 import GalleryDynamicStyle from './GalleryDynamicStyle';
-import { useModulaGalleryLightbox } from '../lightbox/useModulaGalleryLightbox';
+import { useModulaGalleryLightbox } from '../lightbox/lightboxOpenFacade';
 import { useModulaGalleryDeeplink } from '../lightbox/useModulaGalleryDeeplink';
 import {
 	clearLightboxCatalogCache,

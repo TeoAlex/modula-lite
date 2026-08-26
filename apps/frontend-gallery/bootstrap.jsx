@@ -21,7 +21,7 @@ import {
 import {
 	closeModulaLightbox,
 	isModulaLightboxActiveForGalleryElement,
-} from 'gallery-shared/lightbox/openModulaLightbox';
+} from 'gallery-shared/lightbox/lightboxOpenFacade.session';
 import {
 	clearGalleryShellInlineHide,
 	revealGalleryChrome,

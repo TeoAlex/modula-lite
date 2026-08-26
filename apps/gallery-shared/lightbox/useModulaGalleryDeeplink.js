@@ -9,10 +9,8 @@ import {
 	resolveDeeplinkStartIndex,
 	resolveGalleryIdFromRoot,
 } from './modulaDeeplinkFromHash';
-import {
-	openModulaGalleryLightboxAtRoot,
-	resolveModulaLightboxSlides,
-} from './modulaGalleryLightbox';
+import { openModulaGalleryLightboxAtRoot } from './lightboxOpenFacade';
+import { resolveModulaLightboxSlides } from './modulaGalleryLightbox';
 
 /**
  * @param {HTMLElement|null} hostEl React host (display:contents) or gallery root.

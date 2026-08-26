@@ -1,5 +1,6 @@
 /**
  * Attach vanilla Fancybox open handlers to a gallery React host.
+ * Part of the lightbox open facade bind surface (`lightboxOpenFacade.js`).
  *
  * @package
  */
