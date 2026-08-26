@@ -74,7 +74,7 @@ describe('lightbox open facade', () => {
 
 		openModulaLightbox(slides, {}, 1, {
 			galleryHostEl: host,
-			openedViaKeyboard: true,
+			openedViaKeyboard: false,
 		});
 
 		expect(Fancybox.show).toHaveBeenCalledTimes(1);
@@ -82,6 +82,8 @@ describe('lightbox open facade', () => {
 		expect(shownSlides).toHaveLength(2);
 		expect(shownSlides[0].src).toBe('https://example.com/a.jpg');
 		expect(shownOpts.startIndex).toBe(1);
+		// Pointer opens skip placeFocusBack so :focus-within hover does not stick.
+		expect(shownOpts.placeFocusBack).toBe(false);
 
 		closeModulaLightbox();
 		expect(Fancybox.close).toHaveBeenCalled();
