@@ -54,6 +54,46 @@ function resolveLightboxDevices(openOn) {
 }
 
 /**
+ * Legacy Showcase clickBehavior → shared lightbox mode (expand–contract).
+ *
+ * @param {unknown} clickBehavior
+ * @returns {'fancybox'|'no-link'|'external-url'|null}
+ */
+export function mapShowcaseClickBehaviorToLightbox(clickBehavior) {
+	const click = String(clickBehavior || '').trim();
+	if (click === 'lightbox') {
+		return 'fancybox';
+	}
+	if (click === 'none') {
+		return 'no-link';
+	}
+	if (click === 'item-link') {
+		return 'external-url';
+	}
+	return null;
+}
+
+/**
+ * Showcase click mode: shared lightbox settings win; legacy clickBehavior
+ * maps only when the shared mode is missing (expand).
+ *
+ * @param {Object} lightbox
+ * @param {Object} showcase
+ * @returns {string}
+ */
+export function resolveShowcaseLightboxMode(lightbox = {}, showcase = {}) {
+	const shared =
+		typeof lightbox?.lightbox === 'string' ? lightbox.lightbox.trim() : '';
+	if (shared !== '') {
+		return shared;
+	}
+	return (
+		mapShowcaseClickBehaviorToLightbox(showcase?.clickBehavior) ||
+		'fancybox'
+	);
+}
+
+/**
  * Parallax overlay: on only when backend sends a clear “on” (missing/undefined = off).
  * @param raw
  */
@@ -220,14 +260,7 @@ export function settingsToConfig(settings, opts = {}) {
 
 	let lb = lightbox.lightbox || 'fancybox';
 	if (type === 'showcase') {
-		const click = String(showcase.clickBehavior || 'item-link').trim();
-		if (click === 'lightbox') {
-			lb = 'fancybox';
-		} else if (click === 'none') {
-			lb = 'no-link';
-		} else {
-			lb = 'external-url';
-		}
+		lb = resolveShowcaseLightboxMode(lightbox, showcase);
 	} else if (isGalleryTypeWithoutLightbox(type)) {
 		lb = 'no-link';
 	} else if (

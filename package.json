@@ -77,7 +77,8 @@
 		"test:grouped-field-write": "wp-scripts test-unit-js apps/gallery-editor/logic/groupedFieldWrite.test.js apps/albums-editor/logic/groupedFieldWrite.test.js --watchAll=false",
 		"test:layout-registry": "wp-scripts test-unit-js apps/gallery-shared/layouts/layoutRegistry.test.js --watchAll=false",
 		"test:lightbox-open-facade": "wp-scripts test-unit-js apps/gallery-shared/lightbox/lightboxOpenFacade.test.js apps/gallery-shared/utils/lightboxSettingsToFancyboxOpts.test.js --watchAll=false",
-		"test:item-tile": "wp-scripts test-unit-js apps/gallery-shared/utils/galleryItemViewModel.test.js --watchAll=false"
+		"test:item-tile": "wp-scripts test-unit-js apps/gallery-shared/utils/galleryItemViewModel.test.js --watchAll=false",
+		"test:showcase-shared-lightbox": "wp-scripts test-unit-js apps/gallery-shared/utils/settingsToConfig.showcaseLightbox.test.js --watchAll=false"
 	},
 	"stylelint": {
 		"extends": "@wordpress/stylelint-config/scss"
