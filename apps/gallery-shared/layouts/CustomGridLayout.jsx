@@ -36,6 +36,7 @@ import {
 import { galleryItemRowKey } from '../utils/galleryItemIdentity';
 import { usePreviewCatalogChunks } from '../hooks/usePreviewCatalogChunks';
 import { splitCustomGridDisplayChunks } from '../utils/customGridDisplayChunks';
+import { getCustomGridEditorDragCancelSelector } from '../utils/customGridEditorDrag';
 import { applyCustomGridLayoutSectionToStore } from '../utils/applyCustomGridLayoutSectionToStore';
 import { editorPreviewUsesNumberedPageBreakDividers } from '../utils/paginationFromSettings';
 import {
@@ -560,7 +561,7 @@ function CustomGridEditorRglLayout({
 										}
 										dragConfig={{
 											enabled: gridEditable,
-											cancel: '.modula-gallery-preview-item-admin, .modula-gallery-preview-item-admin *',
+											cancel: getCustomGridEditorDragCancelSelector(),
 										}}
 										resizeConfig={{
 											enabled: gridEditable,

@@ -369,16 +369,12 @@ export function resolveResponsiveGutterValue(config, opts = {}) {
 
 /**
  * Custom grid on tablet/mobile: N-column flow (masonry) instead of desktop grid pack / RGL.
+ * Settings-editor preview follows preview viewport only; visitor still uses measured width.
  *
  * @param {Object|null|undefined} config
  * @param {{ displayContext?: string }} [metadata]
- * @return {boolean}
- */
-/**
- * @param {Object|null|undefined} config
- * @param {{ displayContext?: string }} [metadata]
  * @param {number} [containerWidth] Measured gallery width (px); falls back to window.
- * @return {boolean}
+ * @return {boolean} True when Custom grid should mount column-flow instead of the packed grid.
  */
 export function shouldCustomGridUseColumnFlow(
 	config,
@@ -391,6 +387,9 @@ export function shouldCustomGridUseColumnFlow(
 	const forced = getForcedPreviewViewport(config);
 	if (forced === 'tablet' || forced === 'mobile') {
 		return true;
+	}
+	if (isSettingsEditorPreview(metadata)) {
+		return false;
 	}
 	if (!isTruthyResponsiveFlag(config?.enableResponsive)) {
 		return false;
