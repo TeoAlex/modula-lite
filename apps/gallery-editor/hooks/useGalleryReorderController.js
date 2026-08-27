@@ -1,4 +1,8 @@
 import {
+	asGalleryItemList,
+	normalizeGalleryItemLookupString,
+} from 'gallery-shared/preview';
+import {
 	useCallback,
 	useEffect,
 	useMemo,
@@ -7,10 +11,6 @@ import {
 } from '@wordpress/element';
 import { arrayMove } from '@dnd-kit/sortable';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-	asGalleryItemList,
-	normalizeGalleryItemLookupString,
-} from 'gallery-shared/utils/galleryItemIdentity';
 import {
 	galleryApplySortingAndOrder,
 	gallerySetSortingMode,

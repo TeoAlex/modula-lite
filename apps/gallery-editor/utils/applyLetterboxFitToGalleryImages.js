@@ -2,19 +2,19 @@
  * Apply custom-grid letterbox (`tile_image_fit: contain`) to gallery images.
  */
 
+import {
+	TILE_IMAGE_FIT_CONTAIN,
+	asGalleryItemList,
+	isEmbeddedGalleryItemRow,
+	modulaImagesRowIndexForPreviewWrite,
+	storeIndexToCoreIndex,
+} from 'gallery-shared/preview';
 import { __ } from '@wordpress/i18n';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
 import {
 	applyCoreItemsToPreviewStore,
 	mergeModulaRowIntoPreviewItem,
 } from './previewItemsCommit';
-import {
-	asGalleryItemList,
-	modulaImagesRowIndexForPreviewWrite,
-	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/galleryItemIdentity';
-import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
-import { TILE_IMAGE_FIT_CONTAIN } from 'gallery-shared/utils/customGridTileImageFit';
 import {
 	clearFocusCropAreaFromSession,
 	getFocusCropStorageKey,

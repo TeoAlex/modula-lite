@@ -7,10 +7,10 @@
 import {
 	DEFAULT_GALLERY_TYPE,
 	DEFAULT_MASONRY_GRID_TYPE,
-} from 'gallery-shared/constants/galleryLayoutDefaults';
-import { normalizeUniformGridColumnSetting } from 'gallery-shared/utils/uniformGridColumns';
-import { normalizeFitGridImageAlign } from 'gallery-shared/utils/fitGridImageAlign';
-import { clampMasonryGalleryWidth } from 'gallery-shared/utils/clampMasonryGalleryWidth';
+	clampMasonryGalleryWidth,
+	normalizeFitGridImageAlign,
+	normalizeUniformGridColumnSetting,
+} from 'gallery-shared/preview';
 import { normalizeCaptionsBelowImageDefaults } from './captionsBelowImageDefaults';
 import { normalizeLoadingEffectsEnables } from './loadingEffectsEnableSideEffects';
 import { normalizeSocialEnableFromNetworks } from './socialEnableSideEffects';

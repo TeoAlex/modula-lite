@@ -1,4 +1,6 @@
-import { resolveUniformGridTileAspect } from 'gallery-shared/utils/uniformGridTileAspect';
+import {
+	resolveUniformGridTileAspect,
+} from 'gallery-shared/preview';
 
 /**
  * Derive react-easy-crop `aspect` hints from gallery settings (v2 grouped form values).

@@ -2,26 +2,39 @@
 
 How the settings-editor **live preview** mounts the same React gallery stack as the public frontend (`apps/gallery-shared/`). Read this when preview behaviour diverges from the visitor site, or when adding layout/runtime features that must work in both contexts.
 
+## Public import surface
+
+Apps must not import deep paths under `gallery-shared/`. Use:
+
+| Entry                    | Consumers                         | Role                                                                                         |
+| ------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------- |
+| `gallery-shared/runtime` | `frontend-gallery`                | Visitor bootstrap: `Gallery`, store, data loader, layout registry loader, lightbox session   |
+| `gallery-shared/preview` | `gallery-editor`, `albums-editor` | Preview bridge: eager layouts, preview contexts, item helpers, filter/pagination preview CSS |
+
+See ADR 0007. Internal `gallery-shared` code keeps relative imports.
+
 ## Purpose
 
 Takeover preview is not a separate gallery implementation. It reuses `gallery-shared/components/Gallery.jsx`, Redux slices, layouts, lightbox, and `settingsToConfig`. Differences are limited to bootstrap metadata, eager layout loading, and admin-only chrome.
 
 ## Key files
 
-| File                                                             | Role                                                    |
-| ---------------------------------------------------------------- | ------------------------------------------------------- |
-| `utils/takeoverLivePreviewBootstrap.js`                          | Builds gallery JSON from bootstrap query + form values  |
-| `gallery-shared/utils/preloadState.js`                           | `buildPreloadedState()` — grouped settings → Redux      |
-| `gallery-shared/utils/settingsToConfig.js`                       | Grouped → flat `config` (same as frontend)              |
-| `gallery-shared/utils/mergeLegacyJsConfig.js`                    | Pro legacy `jsConfig` bridge when bootstrap includes it |
-| `utils/previewEagerGalleryLayouts.js`                            | Eager layout map to avoid Suspense flash in preview     |
-| `gallery-shared/context/GalleryPreviewEagerLayoutsContext.js`    | Provider for eager layouts                              |
-| `gallery-shared/context/GalleryPreviewCustomGridScaleContext.js` | Custom-grid zoom in preview chrome                      |
-| `gallery-shared/context/GalleryPreviewAdminActionsContext.js`    | Item toolbar → metadata/focus/content-block modals      |
-| `gallery-shared/utils/resolvePreviewViewport.js`                 | Desktop/tablet/mobile width simulation                  |
-| `gallery-shared/utils/editorPreviewPageBreaks.js`                | Fake page breaks for pagination QA in editor            |
-| `utils/previewItemsCommit.js`                                    | Merge REST item rows into preview store                 |
-| `gallery-shared/utils/applyCoreItemsToPreviewStore.js`           | Low-level store item merge                              |
+| File                                                             | Role                                                     |
+| ---------------------------------------------------------------- | -------------------------------------------------------- |
+| `utils/takeoverLivePreviewBootstrap.js`                          | Builds gallery JSON from bootstrap query + form values   |
+| `gallery-shared/utils/preloadState.js`                           | `buildPreloadedState()` — grouped settings → Redux       |
+| `gallery-shared/utils/settingsToConfig.js`                       | Grouped → flat `config` (same as frontend)               |
+| `gallery-shared/utils/mergeLegacyJsConfig.js`                    | Pro legacy `jsConfig` bridge when bootstrap includes it  |
+| `gallery-shared/layouts/eagerLayouts.js`                         | Sync layout map for preview (pairs with lazy registry)   |
+| `gallery-shared/context/GalleryPreviewEagerLayoutsContext.js`    | Provider for eager layouts                               |
+| `gallery-shared/context/GalleryPreviewCustomGridScaleContext.js` | Custom-grid zoom in preview chrome                       |
+| `gallery-shared/context/GalleryPreviewAdminActionsContext.js`    | Item toolbar → metadata/focus/content-block modals       |
+| `gallery-shared/utils/resolvePreviewViewport.js`                 | Desktop/tablet/mobile width simulation                   |
+| `gallery-shared/utils/previewCatalogPages.js`                    | Page groups for preview pagination (render-time only)    |
+| `gallery-shared/hooks/usePreviewCatalogChunks.js`                | Layout hook: catalog → page chunks                       |
+| `gallery-shared/components/EditorPreviewPageBreakDivider.jsx`    | Visual “next page” divider between chunks (preview only) |
+| `utils/previewItemsCommit.js`                                    | Merge REST item rows into preview store                  |
+| `gallery-shared/utils/applyCoreItemsToPreviewStore.js`           | Low-level store item merge (gallery items only)          |
 
 ## Data flow
 
@@ -31,16 +44,18 @@ useGalleryBootstrapQuery (items, legacyJsConfig)
   → takeoverLivePreviewBootstrap
   → buildPreloadedState({ settings, items, metadata: { displayContext: 'settings-editor-preview' } })
   → createGalleryStore
-  → <Gallery /> inside GalleryPreviewEagerLayoutsContext
+  → <Gallery /> inside GalleryPreviewEagerLayoutsContext (value from eagerLayouts.js)
 ```
 
 `metadata.displayContext === 'settings-editor-preview'` tells `Gallery.jsx` to **hide visitor chrome** (filter bar, pagination, lightbox, Image Guardian, inView) while still rendering layouts and dynamic styles.
 
+The Redux **preview catalog** holds gallery items only. Pagination boundaries are **not** fake rows in the store — layouts call `usePreviewCatalogChunks()` and paint `EditorPreviewPageBreakDivider` between page groups when preview pagination is enabled.
+
 ## Eager layouts
 
-Preview registers all layout types up front via `previewEagerGalleryLayouts.js` so switching gallery type in the sidebar does not flash an empty Suspense fallback. Types include: creative, justified, custom, masonry (`grid`), slider, story, uniform, video, bnb, parallax-masonry, polaroid.
+Preview registers all layout types up front via `gallery-shared/layouts/eagerLayouts.js` (see ADR 0002; preview bridge: ADR 0006) so switching gallery type in the sidebar does not flash an empty Suspense fallback. Keys come from `gallery-shared/layouts/layoutTypes.js` (`GALLERY_LAYOUT_TYPES`) — same list as lazy `layouts/index.js`.
 
-Frontend bundle uses lazy `getLayoutLoader()` only; preview may pass `EagerLayout` from context.
+Frontend bundle uses lazy `getLayoutLoader()` only; preview passes `EAGER_LAYOUTS` through `GalleryPreviewEagerLayoutsContext` from `GalleryTakeoverLivePreview.jsx`.
 
 ## Layout CSS (preview)
 
@@ -56,14 +71,14 @@ The preview shell uses `modula-gallery-initialized` so bootstrap rules that hide
 
 ## Preview-only vs visitor runtime
 
-| Feature                                | Visitor (`frontend-gallery`) | Settings-editor preview                      |
-| -------------------------------------- | ---------------------------- | -------------------------------------------- |
-| Filter bar / pagination                | On when settings enable      | Off (`hideVisitorChrome`)                    |
-| Fancybox lightbox                      | `useModulaGalleryLightbox`   | Disabled in preview                          |
-| Image Guardian / deeplink / zoom attrs | `useGalleryProRuntime`       | Partial (zoom attrs may apply; guardian off) |
-| Admin item toolbar                     | —                            | `GalleryPreviewItemAdminToolbar`             |
-| Viewport width                         | Real container               | `resolvePreviewViewport` + chrome dropdown   |
-| Page-break dividers                    | —                            | `EditorPreviewPageBreakDivider`              |
+| Feature                                | Visitor (`frontend-gallery`) | Settings-editor preview                                                           |
+| -------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------- |
+| Filter bar / pagination                | On when settings enable      | Off (`hideVisitorChrome`)                                                         |
+| Fancybox lightbox                      | `useModulaGalleryLightbox`   | Disabled in preview                                                               |
+| Image Guardian / deeplink / zoom attrs | `useGalleryProRuntime`       | Partial (zoom attrs may apply; guardian off)                                      |
+| Admin item toolbar                     | —                            | `GalleryPreviewItemAdminToolbar`                                                  |
+| Viewport width                         | Real container               | `resolvePreviewViewport` + chrome dropdown                                        |
+| Page-break dividers                    | —                            | Render-time chunks via `previewCatalogPages.js` + `EditorPreviewPageBreakDivider` |
 
 Category lightbox preview ([10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md)) is separate: Fancybox in the sidebar category, not the main preview column.
 
@@ -88,10 +103,9 @@ Frontend docs: [`.cursor/docs/frontend-gallery/README.md`](../../../frontend-gal
 ### New layout type (schema + preview + frontend)
 
 1. Add layout component under `gallery-shared/layouts/`.
-2. Register in `gallery-shared/layouts/index.js` (`LAYOUT_LOADERS`).
-3. Add eager import in `previewEagerGalleryLayouts.js`.
-4. Map settings in `settingsToConfig.js` + PHP v2 document.
-5. Regenerate settings schemas; smoke preview type switch + frontend shortcode.
+2. Register lazy loader in `gallery-shared/layouts/index.js` and sync component in `gallery-shared/layouts/eagerLayouts.js` (both validated against `layoutTypes.js`).
+3. Map settings in `settingsToConfig.js` + PHP v2 document.
+4. Regenerate settings schemas; smoke preview type switch + frontend shortcode.
 
 ### New preview admin action on items
 
@@ -104,3 +118,6 @@ Frontend docs: [`.cursor/docs/frontend-gallery/README.md`](../../../frontend-gal
 - [09-live-preview-and-takeover.md](./09-live-preview-and-takeover.md) — takeover shell and controller
 - [12-preview-item-modals.md](./12-preview-item-modals.md) — item edit modals
 - [18-hover-effect-builder.md](./18-hover-effect-builder.md) — hover CSS classes on items
+- [ADR 0002 — layout registry lazy vs eager](../../../../docs/adr/0002-layout-registry-lazy-vs-eager-split.md)
+- [ADR 0006 — settings-editor preview bridge](../../../../docs/adr/0006-settings-editor-preview-bridge.md)
+- [ADR 0007 — public gallery-shared interface](../../../../docs/adr/0007-gallery-shared-public-interface.md)

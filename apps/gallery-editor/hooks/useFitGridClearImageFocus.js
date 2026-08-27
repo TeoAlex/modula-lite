@@ -4,7 +4,9 @@
  * @package
  */
 
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+} from 'gallery-shared/preview';
 import { useEffect, useRef } from '@wordpress/element';
 import { clearAllGalleryImageFocus } from '../utils/clearAllGalleryImageFocus';
 import { itemHasImageFocusData } from '../utils/itemHasImageFocus';

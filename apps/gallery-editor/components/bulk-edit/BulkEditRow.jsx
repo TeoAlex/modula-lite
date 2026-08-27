@@ -1,3 +1,6 @@
+import {
+	modulaImagesRowIndexForPreviewWrite,
+} from 'gallery-shared/preview';
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
@@ -23,7 +26,6 @@ import {
 } from './bulkEditUtils';
 import { getModulaAiSettingsAdminUrl } from '../../utils/galleryAdminUrls';
 import { galleryRemoveImageByIndex } from '../../api/galleryUploadApi';
-import { modulaImagesRowIndexForPreviewWrite } from 'gallery-shared/utils/galleryItemIdentity';
 import { removePreviewItemAtStoreIndex } from '../../utils/previewItemsCommit';
 
 function SparkleIcon() {

@@ -2,6 +2,9 @@
  * Takeover Hover: preview card with gallery aspect ratio, free-position slots on the image (build),
  * and Build / Preview toggle to simulate hover.
  */
+import {
+	isCaptionBelowImage,
+} from 'gallery-shared/preview';
 import { useEffect, useId, useMemo, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { useHoverEffectBuilder } from '../../context/HoverEffectBuilderContext';
@@ -19,7 +22,6 @@ import {
 	chipPlainPreviewText,
 	getCaptionsTypographyStyle,
 } from './hoverBuilderUtils';
-import { isCaptionBelowImage } from '../../../gallery-shared/utils/captionPlacement';
 
 /**
  * @param {{

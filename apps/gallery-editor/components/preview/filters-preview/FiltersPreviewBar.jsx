@@ -3,6 +3,22 @@
  * Exactly one chip is current: All or the Selected-by-default filter.
  */
 import {
+	FILTER_SELECT_ALL_VALUE,
+	buildFilterBarContainerClasses,
+	buildFilterImageUsageCounts,
+	buildFilterSelectOptions,
+	buildFilteringFromSettings,
+	countFilterableGalleryImages,
+	isFilterBarDefaultAll,
+	isFilterBarPhoneViewport,
+	normalizeFilterBarEntry,
+	resolveFilterBarCollapsibleActionText,
+	resolveFilterBarDefaultActiveKey,
+	resolveFilterSelectValue,
+	shouldUseCollapsibleFilterBar,
+	shouldUseFilterDropdown,
+} from 'gallery-shared/preview';
+import {
 	useCallback,
 	useEffect,
 	useId,
@@ -10,24 +26,6 @@ import {
 	useState,
 } from '@wordpress/element';
 import { Select } from 'shared-ui';
-import {
-	buildFilterBarContainerClasses,
-	buildFilterSelectOptions,
-	buildFilteringFromSettings,
-	FILTER_SELECT_ALL_VALUE,
-	isFilterBarDefaultAll,
-	normalizeFilterBarEntry,
-	resolveFilterBarCollapsibleActionText,
-	resolveFilterBarDefaultActiveKey,
-	resolveFilterSelectValue,
-	shouldUseCollapsibleFilterBar,
-	shouldUseFilterDropdown,
-	isFilterBarPhoneViewport,
-} from 'gallery-shared/utils/filterBarModel';
-import {
-	buildFilterImageUsageCounts,
-	countFilterableGalleryImages,
-} from 'gallery-shared/utils/filterImageUsageCounts';
 import { usePreviewReduxStoreItems } from '../../../hooks/usePreviewReduxStoreItems';
 
 /**

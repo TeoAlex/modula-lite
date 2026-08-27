@@ -1,7 +1,9 @@
 /**
  * Selection-bar data: selected rows, filter tri-state, bulk filter persist.
  */
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+} from 'gallery-shared/preview';
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useGalleryPreviewTileSelection } from '../../../context/GalleryPreviewTileSelectionContext';

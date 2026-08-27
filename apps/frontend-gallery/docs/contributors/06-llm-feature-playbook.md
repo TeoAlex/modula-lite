@@ -18,7 +18,7 @@ Does it change grouped v2 settings consumed on frontend?
 │         ├─ Lightbox? → lightbox/* + lightboxSettingsToFancyboxOpts.js
 │         ├─ Captions/social/CSS? → GalleryDynamicStyle.jsx
 │         ├─ Pro-only / legacy? → mergeLegacyJsConfig.js + 05
-│         └─ Editor preview too? → settings-editor 20 + previewEagerGalleryLayouts.js
+│         └─ Editor preview too? → settings-editor [20](../../../gallery-editor/docs/contributors/20-gallery-shared-preview-bridge.md) + eagerLayouts.js
 └─ NO → item-level or infrastructure
           ├─ Item shape / image sizes? → PHP item processor (php-item)
           ├─ Server page of items? → galleryApi + REST items endpoint
@@ -68,15 +68,15 @@ Follow [03-layouts-and-components.md](./03-layouts-and-components.md) § new lay
 
 ## Grep hints
 
-| Looking for      | Pattern                                                      |
-| ---------------- | ------------------------------------------------------------ |
-| Config key usage | `rg 'config\\.yourKey' apps/gallery-shared`                  |
-| Settings mapping | `settingsToConfig.js`, parity matrix                         |
-| Layout by type   | `LAYOUT_LOADERS` in `layouts/index.js`                       |
-| Lightbox         | `useModulaGalleryLightbox`, `lightboxSettingsToFancyboxOpts` |
-| Bootstrap        | `buildPreloadedState`, `loadGalleryData`                     |
-| Preview parity   | `displayContext`, `previewEagerGalleryLayouts`               |
-| Pro DOM hooks    | `useGalleryProRuntime`                                       |
+| Looking for      | Pattern                                                       |
+| ---------------- | ------------------------------------------------------------- |
+| Config key usage | `rg 'config\\.yourKey' apps/gallery-shared`                   |
+| Settings mapping | `settingsToConfig.js`, parity matrix                          |
+| Layout by type   | `LAYOUT_LOADERS` in `layouts/index.js`                        |
+| Lightbox         | `useModulaGalleryLightbox`, `lightboxSettingsToFancyboxOpts`  |
+| Bootstrap        | `buildPreloadedState`, `loadGalleryData`                      |
+| Preview parity   | `displayContext`, `eagerLayouts.js`, `previewCatalogPages.js` |
+| Pro DOM hooks    | `useGalleryProRuntime`                                        |
 
 ## PR checklist
 

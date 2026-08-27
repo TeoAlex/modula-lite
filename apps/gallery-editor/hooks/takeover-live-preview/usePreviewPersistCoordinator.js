@@ -1,4 +1,6 @@
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+} from 'gallery-shared/preview';
 import { useCallback, useEffect, useMemo, useRef } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';

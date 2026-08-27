@@ -1,14 +1,14 @@
 /**
  * Modal: edit v2 content block (headline, optional subtitle & WYSIWYG, colors).
  */
+import {
+	contentBlockTextColorPaletteForBackground,
+	formatGoogleFontPresetDisplayName,
+	getContentBlockGoogleFontPresetKeys,
+} from 'gallery-shared/preview';
 import { useCallback, useMemo, useState } from '@wordpress/element';
 import '../../styles/takeover/preview/_content-block-edit.scss';
 import { __, sprintf } from '@wordpress/i18n';
-import { contentBlockTextColorPaletteForBackground } from 'gallery-shared/utils/contentBlockContrast';
-import {
-	formatGoogleFontPresetDisplayName,
-	getContentBlockGoogleFontPresetKeys,
-} from 'gallery-shared/utils/contentBlockLayout';
 import {
 	BaseControl,
 	Button,

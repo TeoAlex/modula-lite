@@ -2,18 +2,18 @@
  * Clear focal point + crop on every gallery image (REST), then sync Redux preview.
  */
 
+import {
+	asGalleryItemList,
+	findStoreIndexForItemId,
+	modulaImagesRowIndexForPreviewWrite,
+	storeIndexToCoreIndex,
+} from 'gallery-shared/preview';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
 import {
 	applyCoreItemsToPreviewStore,
 	mergeModulaRowIntoPreviewItem,
 	stripFocalDataAttributesFromPreviewItem,
 } from './previewItemsCommit';
-import {
-	asGalleryItemList,
-	findStoreIndexForItemId,
-	modulaImagesRowIndexForPreviewWrite,
-	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/galleryItemIdentity';
 import { itemHasImageFocusData } from './itemHasImageFocus';
 
 const CLEAR_FIELDS = {

@@ -1,12 +1,12 @@
 /**
  * Debounced autosave for content-block tiles in the settings-column panel.
  */
-import { useCallback, useEffect, useRef } from '@wordpress/element';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
 	asGalleryItemList,
 	normalizeGalleryItemLookupString,
-} from 'gallery-shared/utils/galleryItemIdentity';
+} from 'gallery-shared/preview';
+import { useCallback, useEffect, useRef } from '@wordpress/element';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import { syncPreviewCoreToStoreAndBootstrap } from '../utils/previewItemsCommit';
 import {

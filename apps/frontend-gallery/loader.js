@@ -1,5 +1,7 @@
+import {
+	getDeeplinkGalleryIdFromHash,
+} from 'gallery-shared/runtime';
 import './loader.scss';
-import { getDeeplinkGalleryIdFromHash } from 'gallery-shared/lightbox/modulaDeeplinkFromHash';
 
 const GALLERY_SELECTOR =
 	'.modula.modula-gallery:not(.modula-gallery-initialized)';

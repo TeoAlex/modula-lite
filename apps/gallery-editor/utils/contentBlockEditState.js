@@ -2,26 +2,22 @@
  * Shared content block edit form state (preview modal + reorder modal).
  */
 import {
-	DEFAULT_CONTENT_BLOCK_BACKGROUND,
-	contrastingForegroundForBackground,
-	solidContrastingForegroundForBackground,
-} from 'gallery-shared/utils/contentBlockContrast';
-import {
 	BLOCK_FONT_FAMILY_CSS,
-	DEFAULT_BLOCK_FONT_PRESET,
-	DEFAULT_BLOCK_PADDING_PRESET,
-} from 'gallery-shared/utils/contentBlockLayout';
-import {
 	DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY,
 	DEFAULT_BLOCK_BACKGROUND_POSITION,
 	DEFAULT_BLOCK_BACKGROUND_REPEAT,
 	DEFAULT_BLOCK_BACKGROUND_SIZE,
+	DEFAULT_BLOCK_FONT_PRESET,
+	DEFAULT_BLOCK_PADDING_PRESET,
+	DEFAULT_CONTENT_BLOCK_BACKGROUND,
+	contrastingForegroundForBackground,
 	normalizeBlockBackgroundImageId,
 	normalizeBlockBackgroundOverlayOpacity,
 	normalizeBlockBackgroundPosition,
 	normalizeBlockBackgroundRepeat,
 	normalizeBlockBackgroundSize,
-} from 'gallery-shared/utils/contentBlockBackground';
+	solidContrastingForegroundForBackground,
+} from 'gallery-shared/preview';
 import {
 	formatHexColor,
 	formatRgbaColor,

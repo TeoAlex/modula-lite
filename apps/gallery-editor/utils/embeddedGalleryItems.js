@@ -1,24 +1,20 @@
+import {
+	DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY,
+	DEFAULT_BLOCK_BACKGROUND_POSITION,
+	DEFAULT_BLOCK_BACKGROUND_REPEAT,
+	DEFAULT_BLOCK_BACKGROUND_SIZE,
+	DEFAULT_BLOCK_FONT_PRESET,
+	DEFAULT_BLOCK_PADDING_PRESET,
+	DEFAULT_CONTENT_BLOCK_BACKGROUND,
+	isContentBlockGalleryItemRow,
+	isEmbeddedGalleryItemRow,
+} from 'gallery-shared/preview';
 /**
  * V2-only embedded rows (content block / shortcode) in settings-editor preview + REST save-merged-items.
  *
  * @package
  */
 
-import { DEFAULT_CONTENT_BLOCK_BACKGROUND } from 'gallery-shared/utils/contentBlockContrast';
-import {
-	DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY,
-	DEFAULT_BLOCK_BACKGROUND_POSITION,
-	DEFAULT_BLOCK_BACKGROUND_REPEAT,
-	DEFAULT_BLOCK_BACKGROUND_SIZE,
-} from 'gallery-shared/utils/contentBlockBackground';
-import {
-	DEFAULT_BLOCK_FONT_PRESET,
-	DEFAULT_BLOCK_PADDING_PRESET,
-} from 'gallery-shared/utils/contentBlockLayout';
-import {
-	isContentBlockGalleryItemRow,
-	isEmbeddedGalleryItemRow,
-} from 'gallery-shared/utils/embeddedGalleryItemKinds';
 
 export { isContentBlockGalleryItemRow, isEmbeddedGalleryItemRow };
 

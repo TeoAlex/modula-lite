@@ -1,18 +1,18 @@
 /**
  * Takeover Filters category: isolated filter bar preview with real positioning.
  */
-import { useMemo } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
-import { buildFilterBarDynamicCss } from 'gallery-shared/utils/buildFilterBarDynamicCss';
-import { galleryRootSelector } from 'gallery-shared/utils/galleryRootSelector';
 import {
+	buildFilterBarDynamicCss,
 	buildFilteringFromSettings,
+	galleryRootSelector,
 	resolveFilterBarCollapsibleActionText,
 	resolveFilterBarPlacements,
 	resolveFilterLayoutShellClass,
 	resolveFilterPositioning,
 	shouldUseCollapsibleFilterBar,
-} from 'gallery-shared/utils/filterBarModel';
+} from 'gallery-shared/preview';
+import { useMemo } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 import FiltersPreviewFallback from './FiltersPreviewFallback';
 import FiltersPreviewGalleryStub from './FiltersPreviewGalleryStub';
 import FiltersPreviewBar from './FiltersPreviewBar';

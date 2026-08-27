@@ -1,6 +1,11 @@
 /**
  * Image edit sidebar panel — replaces metadata modal in settings column.
  */
+import {
+	getPreviewItemPageMoveAvailability,
+	isGridItemLocked,
+	isImageFocusSupportedForGalleryType,
+} from 'gallery-shared/preview';
 import { useEffect, useId, useMemo } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -16,9 +21,6 @@ import {
 	TextInput,
 } from 'shared-ui';
 import { isWpTruthy } from '../../logic/wpTruthy';
-import { isImageFocusSupportedForGalleryType } from 'gallery-shared/utils/imageFocusLayoutSupport';
-import { isGridItemLocked } from 'gallery-shared/utils/customGridLayout';
-import { getPreviewItemPageMoveAvailability } from 'gallery-shared/utils/customGridEditorPagedLayout';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { useImageMetadataForm } from '../../form/useImageMetadataForm';

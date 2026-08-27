@@ -5,12 +5,12 @@
  * @package
  */
 
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
 import {
+	asGalleryItemList,
 	getTemplateDefinition,
+	isEmbeddedGalleryItemRow,
 	isTemplateOwnedEmbeddedId,
-} from 'gallery-shared/layouts/template/templateDefinitions';
-import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
+} from 'gallery-shared/preview';
 import {
 	buildNewContentBlockRow,
 	previewCoreItemsToSaveMergedPayload,

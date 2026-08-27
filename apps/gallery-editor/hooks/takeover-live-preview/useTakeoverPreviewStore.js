@@ -1,4 +1,6 @@
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+} from 'gallery-shared/preview';
 import { useLayoutEffect, useRef } from '@wordpress/element';
 import { setGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
 import {

@@ -1,4 +1,7 @@
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+	markCustomGridRepackAfterGalleryTypeChange,
+} from 'gallery-shared/preview';
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -17,7 +20,6 @@ import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { stripRestPostMeta } from '../utils/applyRestPostStatus';
 import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
 import { applyGalleryTypeSideEffects } from '../logic/applyGalleryTypeSideEffects';
-import { markCustomGridRepackAfterGalleryTypeChange } from 'gallery-shared/utils/repackCustomGridPreviewItems';
 
 /**
  * Modal + PATCH flow when changing `general.type` while slide/image focus data exists.

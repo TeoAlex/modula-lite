@@ -1,6 +1,10 @@
 /**
  * Set per-image focal point (object-position) in settings-editor live preview using react-easy-crop.
  */
+import {
+	getCreativeGalleryItemFocusAspect,
+	itemUsesCustomGridLetterbox,
+} from 'gallery-shared/preview';
 import 'react-easy-crop/react-easy-crop.css';
 import '../../styles/takeover/preview/_focus-point-modal.scss';
 import {
@@ -22,10 +26,8 @@ import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 import { useFocusPointMutations } from '../../hooks/useFocusPointMutations';
 import { FOCUS_MATCH_LAYOUT_SESSION_KEY } from '../../utils/getFocusModalCropHints';
 import { getCustomGridItemFocusAspect } from '../../utils/getCustomGridItemFocusAspect';
-import { getCreativeGalleryItemFocusAspect } from 'gallery-shared/utils/creativeGalleryItemFocusAspect';
 import FocusPointLetterboxPreview from './FocusPointLetterboxPreview';
 import FocusPointLetterboxApplyConfirmModal from './FocusPointLetterboxApplyConfirmModal';
-import { itemUsesCustomGridLetterbox } from 'gallery-shared/utils/customGridTileImageFit';
 import { countOtherLetterboxEligibleImages } from '../../utils/applyLetterboxFitToGalleryImages';
 import {
 	computeFocusCropState,

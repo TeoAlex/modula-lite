@@ -3,7 +3,29 @@
  * Pro must call these (same module references) so React context / QueryClient match.
  */
 
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	FILTER_SELECT_ALL_VALUE,
+	asGalleryItemList,
+	buildFilterBarContainerClasses,
+	buildFilterBarDynamicCss,
+	buildFilterSelectOptions,
+	buildFilteringFromSettings,
+	buildPaginationDynamicCss,
+	buildPaginationLinkItems,
+	galleryRootSelector,
+	isFilterBarPhoneViewport,
+	normalizeFilterBarEntry,
+	paginationFromGroupedSettings,
+	resolveFilterBarCollapsibleActionText,
+	resolveFilterBarDefaultActiveKey,
+	resolveFilterBarPlacements,
+	resolveFilterLayoutShellClass,
+	resolveFilterPositioning,
+	resolveFilterSelectValue,
+	resolvePaginationNumber,
+	shouldUseCollapsibleFilterBar,
+	shouldUseFilterDropdown,
+} from 'gallery-shared/preview';
 import { useExtensionImportHost } from './ExtensionImportHostContext';
 import { createTakeoverImportModal } from './createTakeoverImportModal';
 import TakeoverImportDialogShell from '../components/import-dialog/TakeoverImportDialogShell';
@@ -43,30 +65,6 @@ import {
 	useGalleryBootstrapQuery,
 } from '../query/useGalleryBootstrapQuery';
 
-import { buildPaginationDynamicCss } from 'gallery-shared/utils/buildPaginationDynamicCss';
-import { galleryRootSelector } from 'gallery-shared/utils/galleryRootSelector';
-import {
-	buildPaginationLinkItems,
-	paginationFromGroupedSettings,
-	resolvePaginationNumber,
-} from 'gallery-shared/utils/paginationFromSettings';
-import { buildFilterBarDynamicCss } from 'gallery-shared/utils/buildFilterBarDynamicCss';
-import {
-	buildFilterBarContainerClasses,
-	buildFilterSelectOptions,
-	buildFilteringFromSettings,
-	FILTER_SELECT_ALL_VALUE,
-	normalizeFilterBarEntry,
-	resolveFilterBarPlacements,
-	resolveFilterLayoutShellClass,
-	resolveFilterPositioning,
-	resolveFilterSelectValue,
-	isFilterBarPhoneViewport,
-	shouldUseFilterDropdown,
-	shouldUseCollapsibleFilterBar,
-	resolveFilterBarCollapsibleActionText,
-	resolveFilterBarDefaultActiveKey,
-} from 'gallery-shared/utils/filterBarModel';
 import GalleryModal from '../components/gallery-modal/GalleryModal';
 import AppearanceToggle from '../components/shell/AppearanceToggle';
 import GalleryTakeoverTopBar from '../components/shell/GalleryTakeoverTopBar';

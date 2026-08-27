@@ -1,6 +1,11 @@
 /**
  * Active section fields for content block editing (settings sidebar panel).
  */
+import {
+	formatGoogleFontPresetDisplayName,
+	getContentBlockGoogleFontPresetKeys,
+	normalizeBlockBackgroundImageId,
+} from 'gallery-shared/preview';
 import '../../styles/takeover/preview/_image-metadata-modal.scss';
 import '../../styles/takeover/preview/_content-block-edit.scss';
 import { Fragment, useMemo } from '@wordpress/element';
@@ -13,11 +18,6 @@ import {
 	Textarea,
 	TextInput,
 } from 'shared-ui';
-import {
-	formatGoogleFontPresetDisplayName,
-	getContentBlockGoogleFontPresetKeys,
-} from 'gallery-shared/utils/contentBlockLayout';
-import { normalizeBlockBackgroundImageId } from 'gallery-shared/utils/contentBlockBackground';
 import { CONTENT_BLOCK_MODAL_SECTIONS } from '../../constants/contentBlockModalSections';
 import CompactColorControl from '../field/CompactColorControl';
 import WpClassicCaptionEditor from '../field/WpClassicCaptionEditor';

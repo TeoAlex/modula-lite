@@ -2,6 +2,13 @@
  * Unified gallery item edit modal (images + content blocks).
  */
 import {
+	asGalleryItemList,
+	isGalleryPreviewVideoItem,
+	modulaImagesRowIndexForPreviewWrite,
+	normalizeGalleryItemLookupString,
+	storeIndexToCoreIndex,
+} from 'gallery-shared/preview';
+import {
 	useCallback,
 	useEffect,
 	useLayoutEffect,
@@ -33,12 +40,6 @@ import {
 import { applyVideoTemplateDisplayFieldsToPreviewItem } from '../../utils/videoTemplateItems';
 import { patchBootstrapQueryItems } from '../../utils/patchBootstrapQueryItems';
 import {
-	asGalleryItemList,
-	modulaImagesRowIndexForPreviewWrite,
-	normalizeGalleryItemLookupString,
-	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/galleryItemIdentity';
-import {
 	defaultImageMetadataValuesFromItem,
 	useImageMetadataForm,
 } from '../../form/useImageMetadataForm';
@@ -65,7 +66,6 @@ import {
 	isImageMetadataEditDirty,
 	snapshotCaptionFromImageMetadataEditor,
 } from '../../utils/galleryItemEditDirtyState';
-import { isGalleryPreviewVideoItem } from 'gallery-shared/video/videoGalleryModel';
 
 /**
  * @param {Object}                                      props

@@ -1,8 +1,10 @@
+import {
+	TEMPLATE_DEFINITIONS,
+} from 'gallery-shared/preview';
 import { __ } from '@wordpress/i18n';
 import { MenuSelect } from 'shared-ui';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
 import { gateLockHint, resolveProGateLock } from '../../../logic/proGateLock';
-import { TEMPLATE_DEFINITIONS } from 'gallery-shared/layouts/template/templateDefinitions';
 import { TemplateLayoutPreviewIcon } from '../TemplateLayoutPreviewIcon';
 
 /**

@@ -2,13 +2,14 @@
  * Debounced autosave for gallery image metadata (sidebar panel).
  * Uses preview Redux store ref — panel mounts outside preview `<Provider>`.
  */
-import { useCallback, useEffect, useRef } from '@wordpress/element';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
 	asGalleryItemList,
+	isGalleryPreviewVideoItem,
 	modulaImagesRowIndexForPreviewWrite,
 	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/galleryItemIdentity';
+} from 'gallery-shared/preview';
+import { useCallback, useEffect, useRef } from '@wordpress/element';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
 import {
 	mergeModulaRowIntoPreviewItem,
@@ -27,7 +28,6 @@ import {
 	collectImageMetadataEditValues,
 	isImageMetadataEditDirty,
 } from '../utils/galleryItemEditDirtyState';
-import { isGalleryPreviewVideoItem } from 'gallery-shared/video/videoGalleryModel';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { getGalleryBootstrapQueryKey } from '../query/useGalleryBootstrapQuery';
 

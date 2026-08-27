@@ -3,26 +3,28 @@
  *
  * @package
  */
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
-import { createGalleryStore } from 'gallery-shared/store';
-import { setGallery } from 'gallery-shared/store/slices/gallerySlice';
 import {
+	applyCoreItemsToPreviewStore,
+	asGalleryItemList,
+	clampMasonryGalleryWidth,
+	getForcedPreviewViewport,
+	isEmbeddedGalleryItemRow,
+	markCustomGridRepackAfterGalleryTypeChange,
+	paginationFromGroupedSettings,
+	resolveGalleryWidthCss,
+	setFiltering,
+	setGallery,
 	setItems,
 	setOriginalItems,
-} from 'gallery-shared/store/slices/itemsSlice';
-import { setPagination } from 'gallery-shared/store/slices/paginationSlice';
-import { setFiltering } from 'gallery-shared/store/slices/filteringSlice';
-import { buildPreloadedState } from 'gallery-shared/utils/preloadState';
-import { applyCoreItemsToPreviewStore } from 'gallery-shared/utils/applyCoreItemsToPreviewStore';
-import { paginationFromGroupedSettings } from 'gallery-shared/utils/paginationFromSettings';
-import { getForcedPreviewViewport } from 'gallery-shared/utils/resolvePreviewViewport';
+	setPagination,
+} from 'gallery-shared/preview';
+import {
+	buildPreloadedState,
+	createGalleryStore,
+} from 'gallery-shared/runtime';
 import { mergeBootstrapItemsPreservingEmbedded } from './previewItemsCommit';
 import { cloneGroupedSettings } from '../form/useGallerySettingsForm';
 import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
-import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
-import { resolveGalleryWidthCss } from 'gallery-shared/utils/resolveGalleryWidthCss';
-import { clampMasonryGalleryWidth } from 'gallery-shared/utils/clampMasonryGalleryWidth';
-import { markCustomGridRepackAfterGalleryTypeChange } from 'gallery-shared/utils/repackCustomGridPreviewItems';
 
 /**
  * Refresh Redux pagination totals after pagination settings or viewport change.

@@ -1,4 +1,6 @@
-import { resolveUniformGridTileAspect } from 'gallery-shared/utils/uniformGridTileAspect';
+import {
+	resolveUniformGridTileAspect,
+} from 'gallery-shared/preview';
 
 /**
  * CSS `aspect-ratio` value for the Hover builder preview card, aligned with focal crop hints

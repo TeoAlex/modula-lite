@@ -1,10 +1,12 @@
 /**
  * Warn when title/caption use below-image placement — hover builder preview cannot show them.
  */
+import {
+	isCaptionBelowImage,
+} from 'gallery-shared/preview';
 import { useState } from '@wordpress/element';
 import { Notice } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { isCaptionBelowImage } from '../../../gallery-shared/utils/captionPlacement';
 
 const DISMISS_SESSION_KEY = 'modulaHoverBuilderBelowImageNoticeDismissed';
 

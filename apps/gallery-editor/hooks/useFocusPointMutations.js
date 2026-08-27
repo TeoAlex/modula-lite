@@ -1,3 +1,9 @@
+import {
+	TILE_IMAGE_FIT_CONTAIN,
+	asGalleryItemList,
+	modulaImagesRowIndexForPreviewWrite,
+	storeIndexToCoreIndex,
+} from 'gallery-shared/preview';
 import { useMutation } from '@tanstack/react-query';
 import { __ } from '@wordpress/i18n';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
@@ -7,11 +13,6 @@ import {
 } from '../utils/previewItemsCommit';
 import { patchBootstrapQueryItems } from '../utils/patchBootstrapQueryItems';
 import {
-	asGalleryItemList,
-	modulaImagesRowIndexForPreviewWrite,
-	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/galleryItemIdentity';
-import {
 	clearFocusCropAreaFromSession,
 	focalFromCroppedArea,
 	focalCropPercentagesFromItem,
@@ -20,7 +21,6 @@ import {
 	parseFocalFromItem,
 	writeFocusCropAreaToSession,
 } from '../utils/focusPointCrop';
-import { TILE_IMAGE_FIT_CONTAIN } from 'gallery-shared/utils/customGridTileImageFit';
 import {
 	applyLetterboxFitToOtherGalleryImages,
 	buildLetterboxPatchFields,

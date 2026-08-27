@@ -38,7 +38,7 @@ Modes (from settings): standard pages, infinite scroll, load-more.
 
 Server pagination: `galleryApi` fetch with `page` / `per_page`; bootstrap includes total counts when available.
 
-Editor preview inserts fake page breaks via `editorPreviewPageBreaks.js` (preview only).
+Editor preview paginates the **preview catalog** at render time: `previewCatalogPages.js` → `usePreviewCatalogChunks` → `EditorPreviewPageBreakDivider` between page groups. The store holds gallery items only (no fake page-break rows). Visitor galleries use normal `PaginationControls` / server fetch.
 
 ## Social share (tile + lightbox)
 

@@ -1,12 +1,12 @@
 /**
  * When custom-grid pagination is toggled, clear absolute coords and repack / reflow.
  */
-import { useLayoutEffect, useRef } from '@wordpress/element';
 import {
 	measureCustomGridPreviewWidth,
 	reflowCustomGridAfterPaginationDisable,
 	repackCustomGridAfterPaginationEnable,
-} from 'gallery-shared/utils/repackCustomGridPreviewItems';
+} from 'gallery-shared/preview';
+import { useLayoutEffect, useRef } from '@wordpress/element';
 
 /**
  * @param {unknown} value

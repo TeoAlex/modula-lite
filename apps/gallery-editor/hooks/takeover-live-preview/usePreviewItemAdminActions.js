@@ -1,21 +1,21 @@
-import { useCallback, useMemo } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
 import {
 	asGalleryItemList,
+	isGridItemLocked,
+	isImageFocusSupportedForGalleryType,
+	isTemplateProtectedEmbeddedRow,
 	modulaImagesRowIndexForPreviewWrite,
+	movePreviewItemToAdjacentPage,
 	normalizeGalleryItemLookupString,
 	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/galleryItemIdentity';
-import { isImageFocusSupportedForGalleryType } from 'gallery-shared/utils/imageFocusLayoutSupport';
-import { isTemplateProtectedEmbeddedRow } from 'gallery-shared/layouts/template/templateDefinitions';
+} from 'gallery-shared/preview';
+import { useCallback, useMemo } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import {
 	galleryRemoveImageByIndex,
 	galleryReplaceImageByIndex,
 	saveMergedGalleryItems,
 } from '../../api/galleryUploadApi';
 import { captionToPlainString } from '../../utils/captionToPlainString';
-import { isGridItemLocked } from 'gallery-shared/utils/customGridLayout';
-import { movePreviewItemToAdjacentPage } from 'gallery-shared/utils/customGridEditorPagedLayout';
 import {
 	applyCoreItemsToPreviewStore,
 	mergeModulaRowIntoPreviewItem,

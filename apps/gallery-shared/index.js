@@ -1,18 +1,10 @@
 /**
  * Shared gallery UI: layouts, Redux store, bootstrap helpers.
- * Import from `gallery-shared` or `gallery-shared/...` (webpack alias in react-apps + frontend-gallery).
+ *
+ * Public entry points (do not import deep paths from apps):
+ * - `gallery-shared/runtime` — visitor gallery bootstrap
+ * - `gallery-shared/preview` — settings-editor preview bridge
  *
  * @package
  */
-export { default as Gallery } from './components/Gallery';
-export { createGalleryStore } from './store';
-export { loadGalleryData, createDefaultData } from './utils/data-loader';
-export { buildPreloadedState } from './utils/preloadState';
-export { settingsToConfig } from './utils/settingsToConfig';
-export { getLayoutLoader } from './layouts';
-export { fetchGalleryBootstrap } from './utils/fetchGalleryBootstrap';
-export {
-	getBootstrapMode,
-	parseGalleryPostId,
-} from './utils/galleryBootstrapContext';
-export { GalleryPreviewAdminActionsContext } from './context/GalleryPreviewAdminActionsContext';
+export * from './runtime';

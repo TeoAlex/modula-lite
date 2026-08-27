@@ -1,15 +1,13 @@
 import {
+	POLAROID_DEFAULT_SHADOW_COLOR,
+	POLAROID_DEFAULT_SHADOW_SIZE,
+	clampMasonryGalleryWidth,
+	isGalleryTypeWithoutFilters,
+	isGalleryTypeWithoutPagination,
 	isPolaroidDefaultShadowColor,
 	isPolaroidPresetShadowColor,
 	isPolaroidPresetShadowSize,
-	POLAROID_DEFAULT_SHADOW_COLOR,
-	POLAROID_DEFAULT_SHADOW_SIZE,
-} from 'gallery-shared/utils/polaroidFrameShadow';
-import {
-	isGalleryTypeWithoutFilters,
-	isGalleryTypeWithoutPagination,
-} from 'gallery-shared/constants/galleryLayoutDefaults';
-import { clampMasonryGalleryWidth } from 'gallery-shared/utils/clampMasonryGalleryWidth';
+} from 'gallery-shared/preview';
 
 /** v2 style.shadowColor schema default — no tile shadow. */
 const STYLE_DEFAULT_SHADOW_COLOR = '#ffffff';

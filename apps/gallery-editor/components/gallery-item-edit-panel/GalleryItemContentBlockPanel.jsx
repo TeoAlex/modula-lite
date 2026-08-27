@@ -2,6 +2,9 @@
  * Content block edit sidebar panel — settings-column takeover (aligned with Image edit).
  */
 import {
+	isTemplateProtectedEmbeddedRow,
+} from 'gallery-shared/preview';
+import {
 	useCallback,
 	useEffect,
 	useMemo,
@@ -10,7 +13,6 @@ import {
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { ActionRow, Button } from 'shared-ui';
-import { isTemplateProtectedEmbeddedRow } from 'gallery-shared/layouts/template/templateDefinitions';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';

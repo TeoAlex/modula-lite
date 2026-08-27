@@ -1,13 +1,13 @@
 /**
  * Content block background image + size/position/repeat (shared by edit surfaces).
  */
-import { useEffect } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
-import { FieldStack, Select } from 'shared-ui';
 import {
 	DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY,
 	normalizeBlockBackgroundImageId,
-} from 'gallery-shared/utils/contentBlockBackground';
+} from 'gallery-shared/preview';
+import { useEffect } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import { FieldStack, Select } from 'shared-ui';
 import MediaAttachmentControl from '../field/MediaAttachmentControl';
 import { useWpMediaAttachmentQuery } from '../../query/useWpMediaAttachmentQuery';
 

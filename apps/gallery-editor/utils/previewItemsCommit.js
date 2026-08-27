@@ -3,19 +3,19 @@
  *
  * @package
  */
-import { applyCoreItemsToPreviewStore } from 'gallery-shared/utils/applyCoreItemsToPreviewStore';
-import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
-import { isTemplateOwnedEmbeddedId } from 'gallery-shared/layouts/template/templateDefinitions';
-import { getItemVideoUrl } from 'gallery-shared/video/videoGalleryModel';
+import {
+	applyCoreItemsToPreviewStore,
+	asGalleryItemList,
+	getItemVideoUrl,
+	isEmbeddedGalleryItemRow,
+	isTemplateOwnedEmbeddedId,
+	storeIndexToCoreIndex,
+} from 'gallery-shared/preview';
 import { captionToPlainString } from './captionToPlainString';
 import {
 	applyVideoTemplateDisplayFieldsToPreviewItem,
 	isVideoTemplateRow,
 } from './videoTemplateItems';
-import {
-	asGalleryItemList,
-	storeIndexToCoreIndex,
-} from 'gallery-shared/utils/galleryItemIdentity';
 import { patchBootstrapQueryItems } from './patchBootstrapQueryItems';
 
 export { applyCoreItemsToPreviewStore };

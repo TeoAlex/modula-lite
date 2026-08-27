@@ -1,7 +1,9 @@
 /**
  * Persist bulk-edit drafts via v2 REST (no Backbone).
  */
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+} from 'gallery-shared/preview';
 import { saveMergedGalleryItems } from '../../api/galleryUploadApi';
 import {
 	isEmbeddedGalleryItemRow,

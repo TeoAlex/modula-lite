@@ -8,7 +8,7 @@ import {
 	closeModulaLightbox,
 	getModulaLightboxPreviewInstance as getSharedLightboxPreviewInstance,
 	openModulaLightbox,
-} from 'gallery-shared/lightbox/lightboxOpenFacade.session';
+} from 'gallery-shared/preview';
 import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
 
 /**

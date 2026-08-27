@@ -4,24 +4,22 @@
  *
  * @package
  */
+import {
+	Gallery,
+	GalleryErrorBoundary,
+	buildPreloadedState,
+	closeModulaLightbox,
+	createGalleryStore,
+	fetchGalleryBootstrap,
+	getBootstrapMode,
+	isModulaLightboxActiveForGalleryElement,
+	parseGalleryPostId,
+	resolveGalleryDataFromDom,
+} from 'gallery-shared/runtime';
 import './index.scss';
 import { __ } from '@wordpress/i18n';
 import { createRoot } from '@wordpress/element';
 import { Provider } from 'react-redux';
-import { resolveGalleryDataFromDom } from 'gallery-shared/utils/data-loader';
-import { buildPreloadedState } from 'gallery-shared/utils/preloadState';
-import { createGalleryStore } from 'gallery-shared/store';
-import Gallery from 'gallery-shared/components/Gallery';
-import GalleryErrorBoundary from 'gallery-shared/components/GalleryErrorBoundary';
-import { fetchGalleryBootstrap } from 'gallery-shared/utils/fetchGalleryBootstrap';
-import {
-	getBootstrapMode,
-	parseGalleryPostId,
-} from 'gallery-shared/utils/galleryBootstrapContext';
-import {
-	closeModulaLightbox,
-	isModulaLightboxActiveForGalleryElement,
-} from 'gallery-shared/lightbox/lightboxOpenFacade.session';
 import {
 	clearGalleryShellInlineHide,
 	revealGalleryChrome,

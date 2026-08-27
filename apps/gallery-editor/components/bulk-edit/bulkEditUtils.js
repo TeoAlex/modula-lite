@@ -1,7 +1,9 @@
 /**
  * Helpers for bulk-edit rows and filter token parsing.
  */
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+} from 'gallery-shared/preview';
 import { isEmbeddedGalleryItemRow } from '../../utils/embeddedGalleryItems';
 import { captionToPlainString } from '../../utils/captionToPlainString';
 import { resolveProGateLock } from '../../logic/proGateLock';

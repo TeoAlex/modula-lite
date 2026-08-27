@@ -1,17 +1,19 @@
 /**
  * Live gallery preview: items from React Query bootstrap; settings from TanStack Form (reactive).
  */
+import {
+	EAGER_LAYOUTS,
+	Gallery,
+	GalleryPreviewAdminActionsContext,
+	GalleryPreviewEagerLayoutsContext,
+	isEmbeddedGalleryItemRow,
+	isVideoGalleryItem,
+} from 'gallery-shared/preview';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __, sprintf } from '@wordpress/i18n';
 import { Notice, Spinner } from '@wordpress/components';
 import { Provider } from 'react-redux';
-import Gallery from 'gallery-shared/components/Gallery';
-import { GalleryPreviewEagerLayoutsContext } from 'gallery-shared/context/GalleryPreviewEagerLayoutsContext';
-import { GalleryPreviewAdminActionsContext } from 'gallery-shared/context/GalleryPreviewAdminActionsContext';
-import { EAGER_LAYOUTS } from 'gallery-shared/layouts/eagerLayouts';
-import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
-import { isVideoGalleryItem } from 'gallery-shared/video/videoGalleryModel';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
 import { useWatermarkPreviewSelection } from '../../context/WatermarkPreviewSelectionContext';

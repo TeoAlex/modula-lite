@@ -1,10 +1,12 @@
+import {
+	clampMasonryGalleryWidth,
+} from 'gallery-shared/preview';
 /**
  * Coerce / clamp settings field values before writing into the form.
  *
  * @package
  */
 
-import { clampMasonryGalleryWidth } from 'gallery-shared/utils/clampMasonryGalleryWidth';
 
 /**
  * @param {import('@tanstack/react-form').FormApi} form

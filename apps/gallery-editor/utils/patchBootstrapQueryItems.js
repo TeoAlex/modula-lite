@@ -3,8 +3,10 @@
  *
  * @package
  */
+import {
+	applyVideoPosterFieldsToPreviewItem,
+} from 'gallery-shared/preview';
 import { getGalleryBootstrapQueryKey } from '../query/useGalleryBootstrapQuery';
-import { applyVideoPosterFieldsToPreviewItem } from 'gallery-shared/video/videoGalleryModel';
 import { cloneBootstrapItemsForPreviewStore } from './takeoverLivePreviewBootstrap';
 
 /**

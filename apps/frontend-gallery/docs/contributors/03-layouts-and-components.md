@@ -15,7 +15,9 @@ Responsibilities:
 
 Preview may pass **eager** layout components via `GalleryPreviewEagerLayoutsContext` (no Suspense).
 
-## Layout registry (`layouts/index.js`)
+## Layout registry (`layouts/index.js` + `eagerLayouts.js`)
+
+Lazy loaders live in `layouts/index.js`; sync eager components for preview live in `layouts/eagerLayouts.js`. Both validate keys against `layoutTypes.js` (`GALLERY_LAYOUT_TYPES`). See ADR 0002.
 
 | `config.type`      | Component                                                                                          |
 | ------------------ | -------------------------------------------------------------------------------------------------- |
@@ -26,11 +28,13 @@ Preview may pass **eager** layout components via `GalleryPreviewEagerLayoutsCont
 | `slider`           | `SliderLayout`                                                                                     |
 | `story`            | `StoryLayout`                                                                                      |
 | `uniform-grid`     | `UniformGridLayout`                                                                                |
+| `fit-grid`         | `FitGridLayout`                                                                                    |
 | `video`            | `VideoLayout`                                                                                      |
 | `bnb`              | `BnbLayout`                                                                                        |
 | `parallax-masonry` | `ParallaxMasonryLayout`                                                                            |
 | `polaroid`         | `PolaroidGalleryLayout`                                                                            |
 | `showcase`         | `ShowcaseLayout` (portfolio strip; item-tile VM + bespoke strip; shared lightbox via Gallery bind) |
+| `template`         | `TemplateLayout`                                                                                   |
 | unknown            | `BaseLayout` (fallback)                                                                            |
 
 Layout math helpers: `packeryLayout.js`, `justifiedLayout.js`, `customGridLayout.js`, `polaroidTransform.js`, parallax subfolder, `layouts/showcase/`.
@@ -73,11 +77,10 @@ Hover effect classes come from PHP item processor + hover builder schema ([hover
 ### New layout type
 
 1. Create `gallery-shared/layouts/YourLayout.jsx`.
-2. Register in `layouts/index.js`.
+2. Register lazy loader in `layouts/index.js` and sync component in `layouts/eagerLayouts.js` (add type to `layoutTypes.js` if new).
 3. Add `settingsToConfig` mapping for `general.type` enum (PHP schema).
 4. Add SCSS under `apps/frontend-gallery/` or shared partial if needed.
-5. Register eager loader in settings-editor `previewEagerGalleryLayouts.js`.
-6. Add row to manual QA matrix in README.
+5. Add row to manual QA matrix in README.
 
 ### Layout-specific setting
 

@@ -1,7 +1,6 @@
 /**
  * Social strip for hover builder preview — mirrors front markup/classes.
  */
-import { __ } from '@wordpress/i18n';
 import {
 	ModulaSocialSvgEmail,
 	ModulaSocialSvgFacebook,
@@ -10,7 +9,8 @@ import {
 	ModulaSocialSvgShare,
 	ModulaSocialSvgTwitter,
 	ModulaSocialSvgWhatsapp,
-} from 'gallery-shared/components/social/ModulaSocialIcons';
+} from 'gallery-shared/preview';
+import { __ } from '@wordpress/i18n';
 
 const SOCIAL_PREVIEW_DEFS = [
 	{

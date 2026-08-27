@@ -1,4 +1,6 @@
-import { asGalleryItemList } from 'gallery-shared/utils/galleryItemIdentity';
+import {
+	asGalleryItemList,
+} from 'gallery-shared/preview';
 import { useMemo } from '@wordpress/element';
 import {
 	buildNewContentBlockRow,

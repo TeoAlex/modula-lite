@@ -1,3 +1,8 @@
+import {
+	itemUsesCustomGridLetterbox,
+	parseItemFocalCrop,
+	parseItemFocalPoint,
+} from 'gallery-shared/preview';
 /**
  * Settings editor: detect *meaningful* per-image focus (focal crop or focal point) on a modula-images row.
  *
@@ -8,11 +13,6 @@
  * Otherwise every image looked “dirty” and the gallery-type change modal fired on every attempt.
  */
 
-import {
-	parseItemFocalCrop,
-	parseItemFocalPoint,
-} from 'gallery-shared/utils/galleryItemImage';
-import { itemUsesCustomGridLetterbox } from 'gallery-shared/utils/customGridTileImageFit';
 
 /** How close to 0.5 still counts as “default center” (float + UX). */
 const FOCAL_CENTER = 0.5;

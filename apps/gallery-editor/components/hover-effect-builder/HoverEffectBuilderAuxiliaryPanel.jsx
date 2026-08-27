@@ -5,6 +5,9 @@
  *
  * When `mode === 'customizeOnly'` (opened from panel Customize), skip Presets tab.
  */
+import {
+	isCaptionBelowImage,
+} from 'gallery-shared/preview';
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __ } from '@wordpress/i18n';
@@ -17,7 +20,6 @@ import HoverBuilderCanvasModeNav from './HoverBuilderCanvasModeNav';
 import HoverBuilderPresetsPanel from './HoverBuilderPresetsPanel';
 import HoverBuilderCustomizePanel from './HoverBuilderCustomizePanel';
 import HoverBuilderBelowImageNotice from './HoverBuilderBelowImageNotice';
-import { isCaptionBelowImage } from '../../../gallery-shared/utils/captionPlacement';
 
 const OVERLAY_SLOT_IDS = ['title', 'caption', 'social'];
 

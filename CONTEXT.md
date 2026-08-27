@@ -21,7 +21,7 @@ The React app that loads in wp-admin when you open a gallery (`gallery-editor`).
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
 **Settings-editor preview**:
-The live gallery canvas inside the gallery editor. It mounts the same shared `Gallery` as the visitor gallery; visitor chrome is off.
+The live gallery canvas inside the gallery editor. It mounts the same shared `Gallery` as the visitor gallery; visitor chrome is off. See ADR 0006.
 _Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas)
 
 **Visitor gallery**:
@@ -33,7 +33,7 @@ Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gal
 _Avoid_: Frontend UI, backend extras
 
 **Display context**:
-Whether the shared runtime is the visitor gallery or the settings-editor preview (`settings-editor-preview`).
+Whether the shared runtime is the visitor gallery or the settings-editor preview (`settings-editor-preview`). See ADR 0006.
 _Avoid_: Mode, environment, backend flag
 
 **Grouped field write**:
@@ -51,3 +51,7 @@ _Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept)
 **Item-tile view model**:
 The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that turns a raw gallery item + config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
+
+**Public gallery-shared interface**:
+The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview bridge). Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007.
+_Avoid_: gallery-shared/utils/\* (as a public API), importing every file under the alias

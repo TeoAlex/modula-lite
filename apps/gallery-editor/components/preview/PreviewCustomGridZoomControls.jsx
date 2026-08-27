@@ -1,13 +1,13 @@
 /**
  * Takeover preview toolbar: zoom out / in the custom-grid live preview.
  */
-import { __ } from '@wordpress/i18n';
 import {
 	CUSTOM_GRID_PREVIEW_SCALE_MAX,
 	CUSTOM_GRID_PREVIEW_SCALE_MIN,
 	CUSTOM_GRID_PREVIEW_SCALE_STEP,
 	useGalleryPreviewCustomGridScale,
-} from 'gallery-shared/context/GalleryPreviewCustomGridScaleContext';
+} from 'gallery-shared/preview';
+import { __ } from '@wordpress/i18n';
 
 /**
  * @param {{ galleryType?: string, previewViewport?: 'desktop'|'tablet'|'mobile' }} props

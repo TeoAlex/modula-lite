@@ -64,4 +64,45 @@ module.exports = {
 			version: 'detect',
 		},
 	},
+	overrides: [
+		{
+			files: [
+				'apps/gallery-editor/**/*.{js,jsx}',
+				'apps/frontend-gallery/**/*.{js,jsx}',
+				'apps/albums-editor/**/*.{js,jsx}',
+			],
+			rules: {
+				'no-restricted-imports': [
+					'error',
+					{
+						paths: [
+							{
+								name: 'gallery-shared',
+								message:
+									'Import from gallery-shared/runtime (visitor) or gallery-shared/preview (settings-editor).',
+							},
+						],
+						patterns: [
+							{
+								group: [
+									'gallery-shared/components/**',
+									'gallery-shared/utils/**',
+									'gallery-shared/store/**',
+									'gallery-shared/layouts/**',
+									'gallery-shared/context/**',
+									'gallery-shared/lightbox/**',
+									'gallery-shared/constants/**',
+									'gallery-shared/video/**',
+									'gallery-shared/hooks/**',
+									'gallery-shared/api/**',
+								],
+								message:
+									'Import from gallery-shared/runtime or gallery-shared/preview instead of deep paths.',
+							},
+						],
+					},
+				],
+			},
+		},
+	],
 };

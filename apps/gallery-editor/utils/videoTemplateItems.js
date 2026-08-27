@@ -1,10 +1,10 @@
-/**
- * Build modula-images rows for video template items (takeover Add New → Video / Playlist).
- */
 import {
 	applyVideoPosterFieldsToPreviewItem,
 	resolveVideoPosterDisplayUrl,
-} from 'gallery-shared/video/videoGalleryModel';
+} from 'gallery-shared/preview';
+/**
+ * Build modula-images rows for video template items (takeover Add New → Video / Playlist).
+ */
 
 /**
  * @param {unknown} row Bootstrap / Redux gallery row.

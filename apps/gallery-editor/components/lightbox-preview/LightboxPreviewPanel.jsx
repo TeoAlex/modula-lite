@@ -1,19 +1,21 @@
 /**
  * Takeover Lightbox category: auto-open Fancybox preview scoped to the preview column.
  */
-import { useEffect, useMemo, useRef } from '@wordpress/element';
-import '../../styles/takeover/preview/_lightbox-preview.scss';
-import { __ } from '@wordpress/i18n';
-import { collectGalleryImageRowsForLightboxPreview } from 'gallery-shared/utils/collectGalleryImageRowsForLightboxPreview';
-import { buildLightboxPreviewSlides } from 'gallery-shared/utils/buildLightboxPreviewSlides';
 import {
+	buildLightboxPreviewSlides,
+	collectGalleryImageRowsForLightboxPreview,
+	getLightboxCarouselToolbarSignature,
+	getLightboxPreviewStructuralSignature,
 	isLightboxOpenAllowedOnPreviewViewport,
 	lightboxCaptionPositionCssVars,
 	lightboxPreviewBackgroundColor,
 	lightboxPreviewDynamicStyles,
 	lightboxPreviewShowNavigation,
 	lightboxSettingsToFancyboxOpts,
-} from 'gallery-shared/utils/lightboxSettingsToFancyboxOpts';
+} from 'gallery-shared/preview';
+import { useEffect, useMemo, useRef } from '@wordpress/element';
+import '../../styles/takeover/preview/_lightbox-preview.scss';
+import { __ } from '@wordpress/i18n';
 import {
 	applyModulaLightboxPreviewPatch,
 	closeModulaLightboxPreview,
@@ -21,10 +23,6 @@ import {
 	getModulaLightboxPreviewSlideIndex,
 	openModulaLightboxPreview,
 } from '../../lib/modulaLightboxPreviewRuntime';
-import {
-	getLightboxCarouselToolbarSignature,
-	getLightboxPreviewStructuralSignature,
-} from 'gallery-shared/lightbox/lightboxPreviewLivePatch';
 
 const REOPEN_DEBOUNCE_MS = 120;
 

@@ -1,5 +1,7 @@
-import { isEmbeddedGalleryItemRow } from 'gallery-shared/utils/embeddedGalleryItemKinds';
-import { getItemVideoUrl } from 'gallery-shared/video/videoGalleryModel';
+import {
+	getItemVideoUrl,
+	isEmbeddedGalleryItemRow,
+} from 'gallery-shared/preview';
 import { isVideoTemplateRow } from './videoTemplateItems';
 
 /**

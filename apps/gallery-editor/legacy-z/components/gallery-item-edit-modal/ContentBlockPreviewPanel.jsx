@@ -1,13 +1,13 @@
 /**
  * Left preview column for content block editing.
  */
-import { __ } from '@wordpress/i18n';
-import { Notice } from '@wordpress/components';
-import { buildContentBlockBackgroundStyle } from 'gallery-shared/utils/contentBlockBackground';
 import {
 	blockFontFamilyCss,
 	blockPaddingToCss,
-} from 'gallery-shared/utils/contentBlockLayout';
+	buildContentBlockBackgroundStyle,
+} from 'gallery-shared/preview';
+import { __ } from '@wordpress/i18n';
+import { Notice } from '@wordpress/components';
 import { resolveContentBlockTextColor } from '../../utils/contentBlockEditState';
 
 /**
