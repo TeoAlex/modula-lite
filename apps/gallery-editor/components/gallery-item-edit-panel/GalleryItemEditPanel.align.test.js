@@ -1,0 +1,31 @@
+/**
+ * Image sidebar does not expose Horizontal / Vertical align dropdowns.
+ *
+ * @package
+ */
+
+import fs from 'fs';
+import path from 'path';
+
+const panelSrc = fs.readFileSync(
+	path.join(__dirname, 'GalleryItemEditPanel.jsx'),
+	'utf8'
+);
+
+describe('Image sidebar align selects', () => {
+	it('does not offer Horizontal or Vertical align dropdowns', () => {
+		expect(panelSrc).not.toMatch(/Horizontal align/);
+		expect(panelSrc).not.toMatch(/Vertical align/);
+		expect(panelSrc).not.toMatch(/\bhalign\b/);
+		expect(panelSrc).not.toMatch(/\bvalign\b/);
+	});
+
+	it('does not title a section Focus point', () => {
+		expect(panelSrc).not.toMatch(/Focus point/);
+	});
+
+	it('still offers Hide image from lightbox and Hide title', () => {
+		expect(panelSrc).toMatch(/Hide image from lightbox/);
+		expect(panelSrc).toMatch(/Hide title/);
+	});
+});

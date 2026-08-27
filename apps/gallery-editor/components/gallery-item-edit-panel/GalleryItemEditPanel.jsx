@@ -47,18 +47,6 @@ import ImageMetadataAiSparkleIcon from '../image-metadata-modal/ImageMetadataAiS
 const CLICK_INHERIT = 'inherit';
 const CLICK_CUSTOM = 'custom';
 
-const HALIGN_OPTIONS = [
-	{ value: 'left', label: __('Left', 'modula-best-grid-gallery') },
-	{ value: 'center', label: __('Center', 'modula-best-grid-gallery') },
-	{ value: 'right', label: __('Right', 'modula-best-grid-gallery') },
-];
-
-const VALIGN_OPTIONS = [
-	{ value: 'top', label: __('Top', 'modula-best-grid-gallery') },
-	{ value: 'middle', label: __('Middle', 'modula-best-grid-gallery') },
-	{ value: 'bottom', label: __('Bottom', 'modula-best-grid-gallery') },
-];
-
 const TRI_STATE_OPTIONS = [
 	{ value: 'inherit', label: __('Inherit', 'modula-best-grid-gallery') },
 	{ value: 'on', label: __('On', 'modula-best-grid-gallery') },
@@ -650,44 +638,8 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 				</SettingsPanelSection>
 
 				<SettingsPanelSection
-					label={__('Focus point', 'modula-best-grid-gallery')}
+					label={__('Display', 'modula-best-grid-gallery')}
 				>
-					<form.Field name="halign">
-						{(field) => (
-							<FieldStack
-								label={__(
-									'Horizontal align',
-									'modula-best-grid-gallery'
-								)}
-								htmlFor={`${baseId}-halign`}
-							>
-								<Select
-									id={`${baseId}-halign`}
-									options={HALIGN_OPTIONS}
-									value={field.state.value || 'center'}
-									onChange={(v) => field.handleChange(v)}
-								/>
-							</FieldStack>
-						)}
-					</form.Field>
-					<form.Field name="valign">
-						{(field) => (
-							<FieldStack
-								label={__(
-									'Vertical align',
-									'modula-best-grid-gallery'
-								)}
-								htmlFor={`${baseId}-valign`}
-							>
-								<Select
-									id={`${baseId}-valign`}
-									options={VALIGN_OPTIONS}
-									value={field.state.value || 'middle'}
-									onChange={(v) => field.handleChange(v)}
-								/>
-							</FieldStack>
-						)}
-					</form.Field>
 					<form.Field name="togglelightbox">
 						{(field) => (
 							<SettingsRow
