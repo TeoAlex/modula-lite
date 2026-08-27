@@ -11,6 +11,7 @@ import { refreshPreviewCatalogPaginationTotals } from './commitPreviewCatalog';
 import { createGalleryStore } from '../store';
 import { setGallery } from '../store/slices/gallerySlice';
 import { setFiltering } from '../store/slices/filteringSlice';
+import { galleryConfigExtrasFromPreloadData } from './deriveGalleryConfig';
 
 /**
  * @param {unknown}                     heightRaw General height setting.
@@ -124,6 +125,10 @@ function buildPreviewStorePreloadedState(args) {
 			: bootstrap.items;
 	}
 
+	const previewH = previewGalleryHeightPx(
+		groupedSettings?.general?.height,
+		previewViewport
+	);
 	const merged = {
 		...bootstrap,
 		settings: groupedSettings,
@@ -134,6 +139,7 @@ function buildPreviewStorePreloadedState(args) {
 		},
 		items,
 		previewViewport,
+		previewHeightPx: previewH,
 	};
 	if (
 		galleryType === 'story' ||
@@ -144,21 +150,7 @@ function buildPreviewStorePreloadedState(args) {
 		delete merged.metadata.staticStoryLayout;
 	}
 
-	const preloaded = buildPreloadedState(merged, null);
-	const previewH = previewGalleryHeightPx(
-		groupedSettings?.general?.height,
-		previewViewport
-	);
-	preloaded.gallery = {
-		...preloaded.gallery,
-		config: {
-			...preloaded.gallery.config,
-			previewViewport,
-			height: previewH,
-			desktopHeight: previewH,
-		},
-	};
-	return preloaded;
+	return buildPreloadedState(merged, null);
 }
 
 /**
@@ -211,8 +203,19 @@ export function updatePreviewStore(store, args) {
 	store.dispatch(
 		setGallery({
 			settings: preloaded.gallery.settings,
-			config: preloaded.gallery.config,
 			metadata: preloaded.gallery.metadata,
+			galleryId: preloaded.gallery.galleryId,
+			extras: galleryConfigExtrasFromPreloadData(
+				{
+					metadata: preloaded.gallery.metadata,
+					previewViewport,
+					previewHeightPx: previewGalleryHeightPx(
+						args.groupedSettings?.general?.height,
+						previewViewport
+					),
+				},
+				preloaded.gallery.galleryId
+			),
 		})
 	);
 	if (preloaded.filtering) {

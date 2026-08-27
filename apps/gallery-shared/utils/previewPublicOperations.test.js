@@ -71,6 +71,23 @@ describe('updatePreviewStore', () => {
 		expect(state.gallery.config.previewViewport).toBe('mobile');
 		expect(state.gallery.config.type).toBe('uniform-grid');
 	});
+
+	it('does not keep a stale gallery config type after grouped settings change', () => {
+		const store = createPreviewStore({
+			bootstrap: { items: catalogOf(2) },
+			groupedSettings: {
+				...paginationOnTen,
+				general: { ...paginationOnTen.general, type: 'story' },
+			},
+			previewViewport: 'desktop',
+		});
+		expect(store.getState().gallery.config.type).toBe('story');
+		updatePreviewStore(store, {
+			groupedSettings: paginationOnTen,
+			previewViewport: 'desktop',
+		});
+		expect(store.getState().gallery.config.type).toBe('grid');
+	});
 });
 
 describe('commitPreviewCatalog', () => {

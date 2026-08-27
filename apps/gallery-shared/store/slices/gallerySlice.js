@@ -1,16 +1,17 @@
 /**
  * Modula Gallery - Gallery slice
- * config, metadata, galleryId, fetchFunction
+ * grouped settings (source of truth), gallery config (derived), metadata, galleryId, fetchFunction
  *
  * @package
  */
 
 import { createSlice } from '@reduxjs/toolkit';
+import { deriveGalleryConfig } from '../../utils/deriveGalleryConfig';
 
 const initialState = {
 	/** Grouped settings (v2 JSON). Source of truth. */
 	settings: {},
-	/** Flat config derived from settings for layout/UI. */
+	/** Gallery config derived from grouped settings. */
 	config: {},
 	metadata: {},
 	galleryId: null,
@@ -22,22 +23,27 @@ const gallerySlice = createSlice({
 	initialState,
 	reducers: {
 		setGallery: (state, action) => {
-			const { settings, config, metadata, galleryId, fetchFunction } =
-				action.payload;
-			if (settings !== undefined) {
-				state.settings = settings;
-			}
-			if (config !== undefined) {
-				state.config = config;
+			const { settings, metadata, galleryId, fetchFunction, extras } =
+				action.payload || {};
+			if (galleryId !== undefined) {
+				state.galleryId = galleryId;
 			}
 			if (metadata !== undefined) {
 				state.metadata = metadata;
 			}
-			if (galleryId !== undefined) {
-				state.galleryId = galleryId;
-			}
 			if (fetchFunction !== undefined) {
 				state.fetchFunction = fetchFunction;
+			}
+			if (settings !== undefined) {
+				state.settings = settings;
+				const extraBag =
+					extras && typeof extras === 'object' ? extras : {};
+				state.config = deriveGalleryConfig(settings, {
+					...extraBag,
+					galleryId:
+						extraBag.galleryId ??
+						(galleryId !== undefined ? galleryId : state.galleryId),
+				});
 			}
 		},
 	},

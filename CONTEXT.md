@@ -36,6 +36,14 @@ _Avoid_: Frontend UI, backend extras
 Whether the shared runtime is the visitor gallery or the settings-editor preview (`settings-editor-preview`). See ADR 0006.
 _Avoid_: Mode, environment, backend flag
 
+**Grouped settings**:
+The v2 nested settings document for a gallery: what the gallery editor form edits and PHP persists. Source of truth for that gallery’s settings.
+_Avoid_: Config, flat settings, jsConfig (legacy Pro keys are an input to deriving gallery config)
+
+**Gallery config**:
+The runtime projection layouts and visitor chrome read. Derived from grouped settings plus runtime extras (preview viewport, gallery id, licenses); not a second copy in the database. See ADR 0009.
+_Avoid_: Flat config (as the name of the concept), dual-write, settings
+
 **Grouped field write**:
 Changing one field in the gallery editor’s grouped settings: coerce the value, set it on the form, and apply any couplings that belong with that field’s path.
 _Avoid_: Side effects (as the name of the write), settings mutation, setFieldValue (the form primitive alone)
@@ -61,7 +69,7 @@ The modern (beta) Fancybox entry surface: bind on a gallery host, open at an ind
 _Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept), Showcase clickBehavior (as the product path for click mode)
 
 **Item-tile view model**:
-The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that turns a raw gallery item + config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
+The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that turns a raw gallery item + gallery config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 
 **Public gallery-shared interface**:

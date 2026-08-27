@@ -15,7 +15,10 @@ import {
 	isGalleryTypeWithoutPagination,
 } from '../constants/galleryLayoutDefaults';
 import { normalizeGalleryDomId } from './galleryRootSelector';
-import { settingsToConfig } from './settingsToConfig';
+import {
+	deriveGalleryConfig,
+	galleryConfigExtrasFromPreloadData,
+} from './deriveGalleryConfig';
 import {
 	clientPaginationTotals,
 	getPageSlice,
@@ -148,59 +151,10 @@ export function buildPreloadedState(data, element) {
 				null
 		) || null;
 
-	// Derive flat config from grouped settings (v2). Fallback to legacy data.config if no settings.
-	let config;
-	if (Object.keys(settings).length > 0) {
-		config = settingsToConfig(settings, {
-			galleryId,
-			legacyJsConfig: data.legacyJsConfig || {},
-			galleryComments: metadata.galleryComments,
-			previewViewport:
-				data.previewViewport === 'desktop' ||
-				data.previewViewport === 'tablet' ||
-				data.previewViewport === 'mobile'
-					? data.previewViewport
-					: undefined,
-			imageSizeDimensions:
-				metadata.imageSizeDimensions &&
-				typeof metadata.imageSizeDimensions === 'object'
-					? metadata.imageSizeDimensions
-					: undefined,
-		});
-		if (galleryId && !config.galleryId) {
-			config.galleryId = galleryId;
-		}
-	} else {
-		config = { ...(data.config || {}) };
-	}
-
-	if (data.shareButtons && typeof data.shareButtons === 'object') {
-		try {
-			config.shareButtonsJson = JSON.stringify(data.shareButtons);
-		} catch {
-			// ignore malformed bootstrap share buttons
-		}
-	}
-
-	if (
-		metadata.licenseCatalog &&
-		typeof metadata.licenseCatalog === 'object'
-	) {
-		config.licenseCatalog = metadata.licenseCatalog;
-	}
-	if (metadata.imageLicensingExtensionActive !== undefined) {
-		config.imageLicensingExtensionActive =
-			metadata.imageLicensingExtensionActive;
-	}
-	if (
-		metadata.licensingGlobal &&
-		typeof metadata.licensingGlobal === 'object'
-	) {
-		config.licensingGlobal = metadata.licensingGlobal;
-	}
-	if (typeof metadata.hoverCustomCursorUrl === 'string') {
-		config.hoverCustomCursorUrl = metadata.hoverCustomCursorUrl.trim();
-	}
+	const config = deriveGalleryConfig(
+		settings,
+		galleryConfigExtrasFromPreloadData(data, galleryId)
+	);
 
 	const paginationMode = effectivePaginationBootstrap.mode || 'page';
 	const paginationType = effectivePaginationBootstrap.type || 'client';
