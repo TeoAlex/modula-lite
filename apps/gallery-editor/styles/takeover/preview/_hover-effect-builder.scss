@@ -403,6 +403,9 @@
  * (Overrides any gallery hover-v2 rules loaded in the editor.)
  */
 .modula-hover-builder-card-shell.is-build-mode {
+
+	.modula-hover-v2.modula-hover-card--zoom .modula-item-hover-media,
+	.modula-hover-v2.modula-hover-card--zoom .modula-showcase__hover-media,
 	.modula-hover-v2.modula-hover-card--zoom .modula-item-content img {
 		transform: scale(1) !important;
 		transition: none !important;

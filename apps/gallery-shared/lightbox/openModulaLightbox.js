@@ -27,6 +27,7 @@ import {
 	prepareModulaLightboxV6,
 	wireModulaLightboxShareToolbarClick,
 } from './prepareModulaLightboxV6';
+import { normalizeLightboxCaptionHtml } from '../utils/lightboxCaptionExtra';
 import {
 	attachModulaLightboxCompactToolbar,
 	detachModulaLightboxCompactToolbar,
@@ -358,18 +359,24 @@ function sanitizeSlides(links) {
 			};
 		}
 		if (typeof link.opts?.caption !== 'undefined') {
-			link.caption = DOMPurify.sanitize(String(link.opts.caption), {
-				ADD_TAGS: ['svg', 'path'],
-				ADD_ATTR: [
-					'target',
-					'viewBox',
-					'xmlns',
-					'width',
-					'height',
-					'fill',
-					'd',
-				],
-			});
+			link.caption = normalizeLightboxCaptionHtml(
+				DOMPurify.sanitize(String(link.opts.caption), {
+					ADD_TAGS: ['svg', 'path'],
+					ADD_ATTR: [
+						'target',
+						'viewBox',
+						'xmlns',
+						'width',
+						'height',
+						'fill',
+						'd',
+					],
+				})
+			);
+			link.opts = {
+				...(link.opts || {}),
+				caption: link.caption,
+			};
 		}
 		if (typeof link.opts?.thumb !== 'undefined') {
 			link.thumbSrc = link.opts.thumb;

@@ -120,7 +120,6 @@ export function isGalleryTypeWithoutLoadingEffects(type) {
 export const GALLERY_TYPES_WITHOUT_HOVER_EFFECTS = new Set([
 	'story',
 	'slider',
-	'showcase',
 ]);
 
 /**

@@ -1,6 +1,6 @@
 /**
- * Single Showcase strip slide — natural aspect image + optional link / lightbox hook.
- * Consumes the item-tile view model (strip policy: media + link + socials).
+ * Single Showcase strip slide — natural aspect image + hover chrome + socials.
+ * Consumes the item-tile view model (strip policy: media + link + overlay + socials).
  *
  * @package
  */
@@ -10,9 +10,44 @@ import { useSelector } from 'react-redux';
 import { isSimpleGalleryLinkMode } from '../../utils/resolveGalleryItemLink';
 import { isSettingsEditorPreview } from '../../utils/displayContext';
 import GalleryPreviewAdminToolbarSlot from '../../components/GalleryPreviewAdminToolbarSlot';
+import { GalleryItemTextContent } from '../../components/GalleryItemMarkup';
 import { getItemTileViewModel } from '../../utils/galleryItemViewModel';
 import { mergeReactClassNameProps } from '../../utils/attributeUtils';
 import GalleryItemExpandableSocials from '../../components/social/GalleryItemExpandableSocials';
+
+/**
+ * @param {unknown} styleValue
+ * @returns {Record<string, string>}
+ */
+function parseInlineStyle(styleValue) {
+	if (!styleValue) {
+		return {};
+	}
+	if (typeof styleValue === 'object' && !Array.isArray(styleValue)) {
+		return { ...styleValue };
+	}
+	if (typeof styleValue !== 'string') {
+		return {};
+	}
+	const out = {};
+	styleValue
+		.split(';')
+		.map((part) => part.trim())
+		.filter(Boolean)
+		.forEach((declaration) => {
+			const idx = declaration.indexOf(':');
+			if (idx <= 0) {
+				return;
+			}
+			const prop = declaration.slice(0, idx).trim();
+			const value = declaration.slice(idx + 1).trim();
+			if (!prop || !value) {
+				return;
+			}
+			out[prop] = value;
+		});
+	return out;
+}
 
 /**
  * @param {object} props
@@ -55,6 +90,8 @@ function ShowcaseSlide({
 				renderLinks: !isPreview || simpleLinkPreview,
 				forceLinkNewTab: simpleLinkPreview,
 				fillSlot: false,
+				stripHoverBuilderClasses: isPreview,
+				extraClassName: 'modula-showcase__slide',
 			}),
 		[itemData, config, isPreview, simpleLinkPreview]
 	);
@@ -69,13 +106,34 @@ function ShowcaseSlide({
 			? mergeReactClassNameProps(vm.linkAttrs || {}, vm.linkClasses || [])
 			: null;
 
-	/* Showcase has no figc overlay — always use the share FAB when socials are on. */
-	const showExpandableSocials =
+	const item = vm?.item;
+	const showTitle =
 		!isPreview &&
-		vm?.item &&
-		!vm.item.hideSocials &&
-		Array.isArray(vm.item.socials) &&
-		vm.item.socials.length > 0;
+		item &&
+		!item.hideTitle &&
+		String(item.title || '').trim() !== '';
+	const showDescription =
+		!isPreview &&
+		item &&
+		!item.hideDescription &&
+		String(item.description || '').trim() !== '';
+	const hasSocialNetworks =
+		!isPreview &&
+		item &&
+		!item.hideSocials &&
+		Array.isArray(item.socials) &&
+		item.socials.length > 0;
+	const socialDesktopCollapsed = !!item?.socialDesktopCollapsed;
+	const hasInlineSocials = hasSocialNetworks && !socialDesktopCollapsed;
+	const showExpandableSocials = hasSocialNetworks;
+	const hasHoverChrome =
+		!isPreview &&
+		Array.isArray(vm?.itemClasses) &&
+		vm.itemClasses.some((cls) =>
+			String(cls || '').startsWith('modula-hover-')
+		);
+	const hasOverlayChrome =
+		hasHoverChrome || showTitle || showDescription || hasInlineSocials;
 
 	const handleLoad = useCallback(
 		(e) => {
@@ -103,11 +161,17 @@ function ShowcaseSlide({
 		/>
 	) : null;
 
-	const inner =
+	/*
+	 * Match grid tile stacking: media is a sibling under an empty absolute
+	 * hit target. Putting the opaque <img> inside the link paints above the
+	 * dim overlay (z-index 1) and clips the hover tint to letterbox/gaps.
+	 */
+	const hitTarget =
 		showLink && linkProps ? (
 			<a
 				{...linkProps}
 				href={linkHref}
+				aria-label={alt || undefined}
 				onMouseDown={(e) => {
 					/* Avoid sticky focus ring after pointer drag/click. */
 					e.preventDefault();
@@ -120,9 +184,7 @@ function ShowcaseSlide({
 						e.preventDefault();
 					}
 				}}
-			>
-				{img}
-			</a>
+			/>
 		) : (
 			<button
 				type="button"
@@ -132,18 +194,29 @@ function ShowcaseSlide({
 				}}
 				onClick={() => onSelect?.()}
 				aria-label={alt || undefined}
-			>
-				{img}
-			</button>
+			/>
 		);
+
+	if (!vm) {
+		return null;
+	}
+
+	const { style: itemInlineStyle, ...itemAttrsSansStyle } =
+		vm.itemAttrs || {};
+	const rootInlineStyle = parseInlineStyle(itemInlineStyle);
+	const rootClass = [
+		itemAttrsSansStyle.className,
+		isActive ? 'is-active' : '',
+	]
+		.filter(Boolean)
+		.join(' ');
 
 	return (
 		<div
-			className={
-				'modula-item modula-showcase__slide' +
-				(isActive ? ' is-active' : '')
-			}
+			{...itemAttrsSansStyle}
+			className={rootClass}
 			style={{
+				...rootInlineStyle,
 				width: `${Math.round(width)}px`,
 				height: `${Math.round(height)}px`,
 				marginLeft:
@@ -154,17 +227,54 @@ function ShowcaseSlide({
 			data-width={Math.round(width)}
 			data-height={Math.round(height)}
 		>
-			{isPreview ? (
-				<GalleryPreviewAdminToolbarSlot itemData={itemData} />
-			) : null}
-			{inner}
-			{showExpandableSocials ? (
-				<GalleryItemExpandableSocials
-					itemId={vm.item.id}
-					socials={vm.item.socials}
-					desktopCollapsed
-				/>
-			) : null}
+			<div
+				className={
+					'modula-showcase__scale' + (isActive ? ' is-active' : '')
+				}
+			>
+				{isPreview ? (
+					<GalleryPreviewAdminToolbarSlot itemData={itemData} />
+				) : null}
+				<div className="modula-showcase__hover-media">
+					{img}
+					{hasOverlayChrome ? (
+						<>
+							<div
+								className="modula-item-overlay"
+								style={{ position: 'absolute', inset: 0 }}
+								aria-hidden="true"
+							/>
+							<div
+								className="modula-item-content"
+								style={{ position: 'absolute', inset: 0 }}
+							>
+								<div
+									className={`figc${showTitle ? '' : ' no-title'}${
+										showDescription ? '' : ' no-description'
+									}${hasInlineSocials ? '' : ' no-social'}`}
+								>
+									<div className="figc-inner">
+										<GalleryItemTextContent
+											item={item}
+											hasTitle={showTitle}
+											hasDescription={showDescription}
+											hasSocials={hasInlineSocials}
+										/>
+									</div>
+								</div>
+							</div>
+						</>
+					) : null}
+				</div>
+				{hitTarget}
+				{showExpandableSocials ? (
+					<GalleryItemExpandableSocials
+						itemId={item.id}
+						socials={item.socials}
+						desktopCollapsed={socialDesktopCollapsed}
+					/>
+				) : null}
+			</div>
 		</div>
 	);
 }

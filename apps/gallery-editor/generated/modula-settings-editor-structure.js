@@ -855,10 +855,6 @@ export default {
 									},
 									{
 										path: "general.type",
-										neq: "showcase"
-									},
-									{
-										path: "general.type",
 										neq: "slider"
 									}
 								]
@@ -920,10 +916,6 @@ export default {
 									{
 										path: "general.type",
 										neq: "story"
-									},
-									{
-										path: "general.type",
-										neq: "showcase"
 									},
 									{
 										path: "general.type",

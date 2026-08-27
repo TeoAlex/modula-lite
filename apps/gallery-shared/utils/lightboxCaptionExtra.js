@@ -6,6 +6,37 @@
  */
 
 /**
+ * True when caption HTML has no visible text (empty Pro title/description wrappers
+ * still create a padded `.f-caption` and pin the image to the top of the slide).
+ *
+ * @param {unknown} html
+ * @returns {boolean}
+ */
+export function lightboxCaptionHasVisibleText(html) {
+	const raw = typeof html === 'string' ? html.trim() : '';
+	if (!raw) {
+		return false;
+	}
+	if (typeof document === 'undefined') {
+		return raw.replace(/<[^>]*>/g, '').trim() !== '';
+	}
+	const el = document.createElement('div');
+	el.innerHTML = raw;
+	return (el.textContent || '').trim() !== '';
+}
+
+/**
+ * @param {unknown} html
+ * @returns {string}
+ */
+export function normalizeLightboxCaptionHtml(html) {
+	if (!lightboxCaptionHasVisibleText(html)) {
+		return '';
+	}
+	return typeof html === 'string' ? html : '';
+}
+
+/**
  * @param {string} caption Base caption HTML/text.
  * @param {string} extraHtml Opaque HTML fragment from an extension.
  * @returns {string}

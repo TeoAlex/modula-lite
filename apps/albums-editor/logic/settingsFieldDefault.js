@@ -96,11 +96,6 @@ export function isPresentationOnlyField(field) {
  * @param {Object|null|undefined} schema
  * @param {string} [groupedPath]
  */
-export function resetSettingsFieldValue(
-	form,
-	fieldName,
-	schema,
-	groupedPath
-) {
+export function resetSettingsFieldValue(form, fieldName, schema, groupedPath) {
 	resetGroupedFieldWrite(form, fieldName, schema, groupedPath);
 }

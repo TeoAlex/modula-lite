@@ -19,24 +19,36 @@
 	order: var(--modula-hover-ord-social, 2);
 }
 
-/* Card treatments (image area) — PHP nests img in `.modula-item-content`; React uses sibling `.modula-item-picture`. */
-.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom .modula-item-content img,
-.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom .modula-item-picture img {
+/*
+ * Card treatments (image area).
+ * React tiles scale `.modula-item-hover-media` / `.modula-showcase__hover-media`
+ * so dim overlay + figc stay aligned with the photo. Legacy PHP markup still
+ * zooms the img when no media shell is present.
+ */
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom .modula-item-hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom .modula-showcase__hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-content img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-picture img {
 	transition: transform var(--modula-hover-card-enter-duration, 350ms) ease;
 	transition-delay: 0ms;
 	transform: scale(1);
 }
 
-.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:hover .modula-item-content img,
-.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:hover .modula-item-picture img,
-.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:focus-within:has(:focus-visible) .modula-item-content img,
-.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:focus-within:has(:focus-visible) .modula-item-picture img {
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:hover .modula-item-hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:hover .modula-showcase__hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:focus-within:has(:focus-visible) .modula-item-hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:focus-within:has(:focus-visible) .modula-showcase__hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:hover:not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-content img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:hover:not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-picture img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:focus-within:has(:focus-visible):not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-content img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--zoom:focus-within:has(:focus-visible):not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-picture img {
 	transition-delay: var(--modula-hover-card-enter-delay, 0ms);
 	transform: scale(1.06);
 }
 
 .modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale .modula-item-content img,
-.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale .modula-item-picture img {
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale .modula-item-picture img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale .modula-showcase__img {
 	transition: filter var(--modula-hover-card-enter-duration, 350ms) ease;
 	transition-delay: 0ms;
 	filter: grayscale(0);
@@ -45,7 +57,9 @@
 .modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale:hover .modula-item-content img,
 .modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale:hover .modula-item-picture img,
 .modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale:focus-within:has(:focus-visible) .modula-item-content img,
-.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale:focus-within:has(:focus-visible) .modula-item-picture img {
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale:focus-within:has(:focus-visible) .modula-item-picture img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale:hover .modula-showcase__img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--grayscale:focus-within:has(:focus-visible) .modula-showcase__img {
 	transition-delay: var(--modula-hover-card-enter-delay, 0ms);
 	filter: grayscale(1);
 }

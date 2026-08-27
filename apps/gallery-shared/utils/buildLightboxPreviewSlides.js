@@ -31,16 +31,18 @@ export function buildLightboxPreviewCaption(row, lightboxSettings) {
 	const description =
 		typeof row.description === 'string' ? row.description.trim() : '';
 
-	if (showTitle && showCaption) {
-		return `<span class="modula-caption-title">${escapeHtml(title)}</span><br><span class="modula-caption-description">${escapeHtml(description)}</span>`;
+	const parts = [];
+	if (showTitle && title) {
+		parts.push(
+			`<span class="modula-caption-title">${escapeHtml(title)}</span>`
+		);
 	}
-	if (showTitle) {
-		return `<span class="modula-caption-title">${escapeHtml(title)}</span>`;
+	if (showCaption && description) {
+		parts.push(
+			`<span class="modula-caption-description">${escapeHtml(description)}</span>`
+		);
 	}
-	if (showCaption) {
-		return `<span class="modula-caption-description">${escapeHtml(description)}</span>`;
-	}
-	return '';
+	return parts.join('<br>');
 }
 
 /**

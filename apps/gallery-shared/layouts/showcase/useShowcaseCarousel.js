@@ -233,6 +233,15 @@ export function useShowcaseCarousel({
 			if (!enabled || e.button === 2) {
 				return;
 			}
+			const target = e.target;
+			if (
+				target instanceof Element &&
+				target.closest(
+					'.modula-social-expandable, .modula-social-expandable-icons, .figc .modula-social, .modula-showcase__arrow'
+				)
+			) {
+				return;
+			}
 			dragRef.current = {
 				active: true,
 				pointerId: e.pointerId,

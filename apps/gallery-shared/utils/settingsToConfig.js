@@ -588,9 +588,7 @@ export function settingsToConfig(settings, opts = {}) {
 							'corner-collage',
 							'portfolio-statement',
 							'editorial-cluster',
-						].includes(
-							String(template.templateLayout || '').trim()
-						)
+						].includes(String(template.templateLayout || '').trim())
 							? String(template.templateLayout).trim()
 							: 'split-stack',
 					}
@@ -607,7 +605,10 @@ export function settingsToConfig(settings, opts = {}) {
 		 * Omitted for story/slider (their own video UX).
 		 */
 		video:
-			type === 'story' || type === 'slider' || type === 'showcase' || type === 'template'
+			type === 'story' ||
+			type === 'slider' ||
+			type === 'showcase' ||
+			type === 'template'
 				? undefined
 				: {
 						playlistPosition:

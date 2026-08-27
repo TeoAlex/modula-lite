@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-GitHub Issues in this repository (`gh` CLI). See `docs/agents/issue-tracker.md`.
+Local markdown under `.scratch/` (gitignored). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

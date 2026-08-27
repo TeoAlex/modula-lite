@@ -29,6 +29,21 @@
 	}
 
 	/*
+	 * Empty Pro title/description wrappers still produce a padded caption box,
+	 * which eats Fancybox slide auto-margins and pins the image to the top.
+	 */
+	.f-caption:where(:has(.modula-caption-title),
+		:has(.modula-caption-description)):not(:has(.modula-caption-title:not(:empty))):not(:has(.modula-caption-description:not(:empty))) {
+		display: none;
+		padding: 0;
+		margin: 0;
+		height: 0;
+		overflow: hidden;
+		visibility: hidden;
+		pointer-events: none;
+	}
+
+	/*
 	 * Image Guardian right-click protection (legacy Fancybox Images.protected).
 	 * Overlay sits on the panzoom surface so “Save image as…” hits the shield.
 	 */

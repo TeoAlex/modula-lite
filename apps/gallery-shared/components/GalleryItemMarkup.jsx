@@ -149,7 +149,7 @@ function ModulaGalleryItemImage({ imgAttrs }) {
  * @param {boolean}                   props.hasDescription
  * @param {boolean}                   props.hasSocials
  */
-function GalleryItemTextContent({
+export function GalleryItemTextContent({
 	item,
 	hasTitle,
 	hasDescription,
@@ -566,34 +566,36 @@ export default function GalleryItemMarkup({
 							aria-label={lightboxLinkLabel}
 						/>
 					)}
-					{imageBlock}
-					{previewAdminMount}
-					<div
-						className="modula-item-overlay"
-						style={{ position: 'absolute', inset: 0 }}
-						aria-hidden="true"
-					/>
-					{hasInlineSocials ? (
+					<div className="modula-item-hover-media">
+						{imageBlock}
+						{previewAdminMount}
 						<div
-							className="modula-item-content"
+							className="modula-item-overlay"
 							style={{ position: 'absolute', inset: 0 }}
-						>
+							aria-hidden="true"
+						/>
+						{hasInlineSocials ? (
 							<div
-								className={`figc no-title no-description${
-									hasInlineSocials ? '' : ' no-social'
-								}`}
+								className="modula-item-content"
+								style={{ position: 'absolute', inset: 0 }}
 							>
-								<div className="figc-inner">
-									<GalleryItemTextContent
-										item={item}
-										hasTitle={false}
-										hasDescription={false}
-										hasSocials={hasInlineSocials}
-									/>
+								<div
+									className={`figc no-title no-description${
+										hasInlineSocials ? '' : ' no-social'
+									}`}
+								>
+									<div className="figc-inner">
+										<GalleryItemTextContent
+											item={item}
+											hasTitle={false}
+											hasDescription={false}
+											hasSocials={hasInlineSocials}
+										/>
+									</div>
 								</div>
 							</div>
-						</div>
-					) : null}
+						) : null}
+					</div>
 					{expandableSocials}
 				</div>
 				{captionPopover}
@@ -656,21 +658,20 @@ export default function GalleryItemMarkup({
 					aria-label={lightboxLinkLabel}
 				/>
 			) : null}
-			{/*
-			 * Fancyapps v6 adaptiveHeight: viewport = max lastElementChild height per
-			 * visible slide. Keep `.modula-slider-image-wrapper` last so measurement
-			 * follows the image, not absolute `.modula-item-content` chrome.
-			 */}
-			{isCarouselSlide ? null : imageBlock}
-			{!hoistSliderChromeIntoMedia && previewAdminMount
-				? previewAdminMount
-				: null}
-			{!hoistSliderChromeIntoMedia ? (
-				<>
-					{sliderOverlayBlock}
-					{sliderContentBlock}
-				</>
-			) : null}
+			{isCarouselSlide ? null : (
+				<div className="modula-item-hover-media">
+					{imageBlock}
+					{!hoistSliderChromeIntoMedia && previewAdminMount
+						? previewAdminMount
+						: null}
+					{!hoistSliderChromeIntoMedia ? (
+						<>
+							{sliderOverlayBlock}
+							{sliderContentBlock}
+						</>
+					) : null}
+				</div>
+			)}
 			{captionPopover}
 			{/*
 			 * Expandable FAB is absolute; keep before carousel imageBlock so Fancyapps

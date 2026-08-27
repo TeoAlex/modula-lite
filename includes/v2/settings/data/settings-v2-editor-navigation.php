@@ -890,10 +890,6 @@ return array(
 									),
 									array(
 										'path' => 'general.type',
-										'neq'  => 'showcase',
-									),
-									array(
-										'path' => 'general.type',
 										'neq'  => 'slider',
 									),
 								),
@@ -953,10 +949,6 @@ return array(
 									array(
 										'path' => 'general.type',
 										'neq'  => 'story',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'showcase',
 									),
 									array(
 										'path' => 'general.type',

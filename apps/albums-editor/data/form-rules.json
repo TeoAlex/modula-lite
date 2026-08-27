@@ -1603,10 +1603,6 @@
 					},
 					{
 						"path": "general.type",
-						"neq": "showcase"
-					},
-					{
-						"path": "general.type",
 						"neq": "slider"
 					}
 				]

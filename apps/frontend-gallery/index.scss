@@ -22,6 +22,18 @@
 	}
 
 	/*
+	 * React tiles: picture + dim overlay + figc share one shell so hover zoom
+	 * does not outgrow the tint layer.
+	 */
+	.modula-items .modula-item>.modula-item-hover-media {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		transform-origin: center center;
+		z-index: 0;
+	}
+
+	/*
 	 * Overlay chrome above the full-bleed lightbox hit target. pointer-events:none so
 	 * empty areas still open the lightbox; social / text links re-enable hits.
 	 */
