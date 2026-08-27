@@ -8,7 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { __ } from '@wordpress/i18n';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
 import {
-	applyCoreItemsToPreviewStore,
+	commitPreviewCatalog,
 	mergeModulaRowIntoPreviewItem,
 } from '../utils/previewItemsCommit';
 import { patchBootstrapQueryItems } from '../utils/patchBootstrapQueryItems';
@@ -128,9 +128,9 @@ export function useFocusPointMutations({
 					letterboxPatch,
 					item.id
 				);
-				applyCoreItemsToPreviewStore(store, merged);
+				commitPreviewCatalog(store, merged);
 			} else if (displayCoreIndex >= 0) {
-				applyCoreItemsToPreviewStore(store, core);
+				commitPreviewCatalog(store, core);
 			}
 			await runPersistTask(async () => {
 				const res = await galleryPatchImageByIndex(
@@ -154,7 +154,7 @@ export function useFocusPointMutations({
 					coreAfter[displayCoreIndex],
 					row
 				);
-				applyCoreItemsToPreviewStore(store, coreAfter);
+				commitPreviewCatalog(store, coreAfter);
 				if (letterboxFit && applyToAll) {
 					await applyLetterboxFitToOtherGalleryImages({
 						galleryId,
@@ -238,7 +238,7 @@ export function useFocusPointMutations({
 					core[displayCoreIndex],
 					row
 				);
-				applyCoreItemsToPreviewStore(store, core);
+				commitPreviewCatalog(store, core);
 			});
 		},
 		onSuccess: async () => {

@@ -10,7 +10,7 @@ import {
 	previewCoreItemsToSaveMergedPayload,
 	reanchorEmbeddedRowsInMergedList,
 } from '../../utils/embeddedGalleryItems';
-import { applyCoreItemsToPreviewStore } from '../../utils/previewItemsCommit';
+import { commitPreviewCatalog } from '../../utils/previewItemsCommit';
 import {
 	bulkEditRowKey,
 	filtersFieldToString,
@@ -239,7 +239,7 @@ export async function persistBulkEditDraft({
 		mergeTagsIntoGalleryFilterSettings(form, tags);
 	}
 
-	applyCoreItemsToPreviewStore(store, payload);
+	commitPreviewCatalog(store, payload);
 
 	return payload;
 }

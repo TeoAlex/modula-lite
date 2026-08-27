@@ -2,9 +2,9 @@
  * Image edit sidebar panel — replaces metadata modal in settings column.
  */
 import {
+	getLayoutPolicy,
 	getPreviewItemPageMoveAvailability,
 	isGridItemLocked,
-	isImageFocusSupportedForGalleryType,
 } from 'gallery-shared/preview';
 import { useEffect, useId, useMemo } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
@@ -216,7 +216,9 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 		gallerySettingsForm.state.values?.general?.type ||
 		gallerySettingsForm.state.values?.type ||
 		'';
-	const showImageFocus = isImageFocusSupportedForGalleryType(galleryType);
+	const showImageFocus = getLayoutPolicy({
+		general: { type: galleryType },
+	}).capabilities.imageFocus;
 	const showVideo = videoGate.allowed;
 	const showExif = exifGate.allowed && enableExif;
 	const showFilters = filtersGate.allowed;

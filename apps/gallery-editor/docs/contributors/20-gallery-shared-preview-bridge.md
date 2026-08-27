@@ -6,12 +6,25 @@ How the settings-editor **live preview** mounts the same React gallery stack as 
 
 Apps must not import deep paths under `gallery-shared/`. Use:
 
-| Entry                    | Consumers                         | Role                                                                                         |
-| ------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------- |
-| `gallery-shared/runtime` | `frontend-gallery`                | Visitor bootstrap: `Gallery`, store, data loader, layout registry loader, lightbox session   |
-| `gallery-shared/preview` | `gallery-editor`, `albums-editor` | Preview bridge: eager layouts, preview contexts, item helpers, filter/pagination preview CSS |
+| Entry                    | Consumers                         | Role                                                                                                                                        |
+| ------------------------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gallery-shared/runtime` | `frontend-gallery`                | Visitor bootstrap: `Gallery`, store, data loader, layout registry loader, lightbox session                                                  |
+| `gallery-shared/preview` | `gallery-editor`, `albums-editor` | Settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy. Remaining leaf `export *` (filter CSS, lightbox category preview, content-block helpers, identity, custom-grid, templates, social icons) stay until a later spec. |
 
-See ADR 0007. Internal `gallery-shared` code keeps relative imports.
+See ADR 0007 and ADR 0008. Internal `gallery-shared` code keeps relative imports.
+
+## Remaining public leaves (on purpose)
+
+After the preview store factory, preview catalog commit, and layout policy cutover, the barrel still re-exports leaves that later specs should migrate (do not treat these as the settings-editor preview interface):
+
+- Filter bar CSS and model (`buildFilterBarDynamicCss`, `filterBarModel`, `filterImageUsageCounts`)
+- Lightbox category preview (`collectGalleryImageRowsForLightboxPreview`, `buildLightboxPreviewSlides`, `lightboxSettingsToFancyboxOpts`, live patch, open-facade session)
+- Content-block helpers (contrast, background, layout)
+- Canvas mount: `Gallery`, eager layouts, preview contexts
+- Gallery-item identity, embedded kinds, video model, custom-grid packer/scale, uniform-grid columns/tile aspect (crop hints), pagination CSS, social icon SVGs, template definitions, `DEFAULT_GALLERY_TYPE`
+
+Width clamp, type-flag helpers, polaroid constants, image-focus support, caption-placement helpers, slice actions, `createGalleryStore`, `buildPreloadedState`, and the items-only catalog write are **not** public on this barrel; ask layout policy or the four preview operations instead.
+
 
 ## Purpose
 
@@ -21,7 +34,10 @@ Takeover preview is not a separate gallery implementation. It reuses `gallery-sh
 
 | File                                                             | Role                                                     |
 | ---------------------------------------------------------------- | -------------------------------------------------------- |
-| `utils/takeoverLivePreviewBootstrap.js`                          | Builds gallery JSON from bootstrap query + form values   |
+| `gallery-shared/utils/previewStoreFactory.js`                    | `createPreviewStore` / `updatePreviewStore`              |
+| `gallery-shared/utils/commitPreviewCatalog.js`                   | Preview catalog commit (items + pagination totals)       |
+| `gallery-shared/utils/getLayoutPolicy.js`                        | Layout policy query                                      |
+| `utils/takeoverLivePreviewBootstrap.js`                          | Editor normalize + host hydrate/merge on the factory     |
 | `gallery-shared/utils/preloadState.js`                           | `buildPreloadedState()` — grouped settings → Redux       |
 | `gallery-shared/utils/settingsToConfig.js`                       | Grouped → flat `config` (same as frontend)               |
 | `gallery-shared/utils/mergeLegacyJsConfig.js`                    | Pro legacy `jsConfig` bridge when bootstrap includes it  |
@@ -34,16 +50,14 @@ Takeover preview is not a separate gallery implementation. It reuses `gallery-sh
 | `gallery-shared/hooks/usePreviewCatalogChunks.js`                | Layout hook: catalog → page chunks                       |
 | `gallery-shared/components/EditorPreviewPageBreakDivider.jsx`    | Visual “next page” divider between chunks (preview only) |
 | `utils/previewItemsCommit.js`                                    | Merge REST item rows into preview store                  |
-| `gallery-shared/utils/applyCoreItemsToPreviewStore.js`           | Low-level store item merge (gallery items only)          |
+| `gallery-shared/utils/applyCoreItemsToPreviewStore.js`           | Low-level item write behind catalog commit               |
 
 ## Data flow
 
 ```text
 useGalleryBootstrapQuery (items, legacyJsConfig)
-  + form.values (grouped settings)
-  → takeoverLivePreviewBootstrap
-  → buildPreloadedState({ settings, items, metadata: { displayContext: 'settings-editor-preview' } })
-  → createGalleryStore
+  + form.values (grouped settings, normalized in the gallery editor)
+  → createPreviewStore / updatePreviewStore / commitPreviewCatalog
   → <Gallery /> inside GalleryPreviewEagerLayoutsContext (value from eagerLayouts.js)
 ```
 
@@ -121,3 +135,4 @@ Frontend docs: [`.cursor/docs/frontend-gallery/README.md`](../../../frontend-gal
 - [ADR 0002 — layout registry lazy vs eager](../../../../docs/adr/0002-layout-registry-lazy-vs-eager-split.md)
 - [ADR 0006 — settings-editor preview bridge](../../../../docs/adr/0006-settings-editor-preview-bridge.md)
 - [ADR 0007 — public gallery-shared interface](../../../../docs/adr/0007-gallery-shared-public-interface.md)
+- [ADR 0008 — preview public operations](../../../../docs/adr/0008-preview-public-operations.md)

@@ -10,7 +10,7 @@ import {
 } from 'gallery-shared/preview';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
 import {
-	applyCoreItemsToPreviewStore,
+	commitPreviewCatalog,
 	mergeModulaRowIntoPreviewItem,
 	stripFocalDataAttributesFromPreviewItem,
 } from './previewItemsCommit';
@@ -92,7 +92,7 @@ export async function clearAllGalleryImageFocus({ galleryId, store }) {
 		nextCore[displayCoreIndex] = stripFocalDataAttributesFromPreviewItem(
 			mergeModulaRowIntoPreviewItem(prevItem, patchRow)
 		);
-		applyCoreItemsToPreviewStore(store, nextCore);
+		commitPreviewCatalog(store, nextCore);
 		clearFocusCropSessionForItem(galleryId, prevItem);
 	}
 }

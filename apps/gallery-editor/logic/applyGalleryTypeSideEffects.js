@@ -1,23 +1,30 @@
-import {
-	POLAROID_DEFAULT_SHADOW_COLOR,
-	POLAROID_DEFAULT_SHADOW_SIZE,
-	clampMasonryGalleryWidth,
-	isGalleryTypeWithoutFilters,
-	isGalleryTypeWithoutPagination,
-	isPolaroidDefaultShadowColor,
-	isPolaroidPresetShadowColor,
-	isPolaroidPresetShadowSize,
-} from 'gallery-shared/preview';
+/**
+ * Apply style defaults when the gallery type changes (e.g. polaroid shadow preset).
+ *
+ * @package
+ */
+
+import { getLayoutPolicy } from 'gallery-shared/preview';
 
 /** v2 style.shadowColor schema default — no tile shadow. */
 const STYLE_DEFAULT_SHADOW_COLOR = '#ffffff';
 
 /**
- * Apply style defaults when the gallery type changes (e.g. polaroid shadow preset).
- *
+ * @param {unknown} color
+ * @return {boolean} True when the color is empty or the style schema white default.
+ */
+function isUnsetStyleShadowColor(color) {
+	const raw = String(color ?? '')
+		.trim()
+		.toLowerCase();
+	return !raw || raw === '#ffffff' || raw === '#fff';
+}
+
+/**
  * @param {import('@tanstack/react-form').ReactFormExtendedApi} form
- * @param {unknown} prevType
- * @param {unknown} nextType
+ * @param {unknown}                                             prevType
+ * @param {unknown}                                             nextType
+ * @return {void}
  */
 export function applyGalleryTypeSideEffects(form, prevType, nextType) {
 	const prev = String(prevType ?? '');
@@ -25,17 +32,20 @@ export function applyGalleryTypeSideEffects(form, prevType, nextType) {
 	const style = form.state.values?.style;
 
 	if (next === 'polaroid' && prev !== 'polaroid') {
+		const polaroidPolicy = getLayoutPolicy({
+			general: { type: 'polaroid' },
+		});
 		const shadowSize = parseInt(style?.shadowSize ?? 0, 10) || 0;
 		if (shadowSize === 0) {
 			form.setFieldValue(
 				'style.shadowSize',
-				POLAROID_DEFAULT_SHADOW_SIZE
+				polaroidPolicy.derived.polaroidShadowSize
 			);
 		}
-		if (isPolaroidDefaultShadowColor(style?.shadowColor)) {
+		if (isUnsetStyleShadowColor(style?.shadowColor)) {
 			form.setFieldValue(
 				'style.shadowColor',
-				POLAROID_DEFAULT_SHADOW_COLOR
+				polaroidPolicy.derived.polaroidShadowColor
 			);
 		}
 		form.setFieldValue('polaroid.uniformSize', true);
@@ -44,17 +54,28 @@ export function applyGalleryTypeSideEffects(form, prevType, nextType) {
 	}
 
 	if (prev === 'polaroid' && next !== 'polaroid') {
-		if (isPolaroidPresetShadowSize(style?.shadowSize)) {
+		const polaroidPolicy = getLayoutPolicy({
+			general: { type: 'polaroid' },
+		});
+		if (
+			(parseInt(style?.shadowSize, 10) || 0) ===
+			polaroidPolicy.derived.polaroidShadowSize
+		) {
 			form.setFieldValue('style.shadowSize', 0);
 		}
-		if (isPolaroidPresetShadowColor(style?.shadowColor)) {
+		if (
+			String(style?.shadowColor ?? '').trim() ===
+			polaroidPolicy.derived.polaroidShadowColor
+		) {
 			form.setFieldValue('style.shadowColor', STYLE_DEFAULT_SHADOW_COLOR);
 		}
 	}
 
+	const nextPolicy = getLayoutPolicy({ general: { type: next } });
+
 	if (next === 'grid') {
 		const width = form.state.values?.general?.width;
-		const clamped = clampMasonryGalleryWidth(width, 'grid');
+		const clamped = nextPolicy.clampWidth(width);
 		if (clamped !== width) {
 			form.setFieldValue('general.width', clamped);
 		}
@@ -70,13 +91,13 @@ export function applyGalleryTypeSideEffects(form, prevType, nextType) {
 	}
 
 	if (
-		isGalleryTypeWithoutPagination(next) &&
+		!nextPolicy.capabilities.pagination &&
 		form.state.values?.pagination?.enablePagination
 	) {
 		form.setFieldValue('pagination.enablePagination', false);
 	}
 
-	if (isGalleryTypeWithoutFilters(next)) {
+	if (!nextPolicy.capabilities.filters) {
 		const filters = form.state.values?.filters?.filters;
 		const hasFilters =
 			Array.isArray(filters) &&

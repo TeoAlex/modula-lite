@@ -4,6 +4,35 @@
  * @package
  */
 
+jest.mock('gallery-shared/preview', () => {
+	/**
+	 * Test stand-in for layout policy: known clamp literals.
+	 *
+	 * @param {Record<string, unknown>|null|undefined} grouped
+	 */
+	function getLayoutPolicy(grouped) {
+		const type = grouped?.general?.type || '';
+		return {
+			type,
+			clampWidth(raw) {
+				if (raw === undefined || raw === null) {
+					return raw;
+				}
+				const s = String(raw).trim();
+				if (!s || s.charAt(s.length - 1) !== '%') {
+					return raw;
+				}
+				const num = parseFloat(s.slice(0, -1).trim());
+				if (!Number.isFinite(num) || num <= 100) {
+					return raw;
+				}
+				return '100%';
+			},
+		};
+	}
+	return { getLayoutPolicy };
+});
+
 import {
 	applyGroupedFieldWrite,
 	resetGroupedFieldWrite,

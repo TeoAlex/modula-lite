@@ -4,9 +4,8 @@
  * @package
  */
 import {
-	applyCoreItemsToPreviewStore,
 	asGalleryItemList,
-	getItemVideoUrl,
+	commitPreviewCatalog,
 	isEmbeddedGalleryItemRow,
 	isTemplateOwnedEmbeddedId,
 	storeIndexToCoreIndex,
@@ -18,7 +17,7 @@ import {
 } from './videoTemplateItems';
 import { patchBootstrapQueryItems } from './patchBootstrapQueryItems';
 
-export { applyCoreItemsToPreviewStore };
+export { commitPreviewCatalog };
 
 /**
  * Drop stale `modulaRowIndex` from preview rows (see useGalleryReorderController).
@@ -62,7 +61,7 @@ export function syncPreviewCoreToStoreAndBootstrap(
 	const core = stripStaleModulaRowIndex(
 		Array.isArray(coreItems) ? coreItems : []
 	);
-	applyCoreItemsToPreviewStore(store, core);
+	commitPreviewCatalog(store, core);
 	if (queryClient && galleryId) {
 		patchBootstrapQueryItems(queryClient, galleryId, core);
 	}
@@ -381,7 +380,7 @@ export function removePreviewItemAtStoreIndex(store, storeIndex) {
 	}
 	const core = asGalleryItemList(items);
 	core.splice(coreIndex, 1);
-	applyCoreItemsToPreviewStore(store, core);
+	commitPreviewCatalog(store, core);
 }
 
 /**
@@ -398,7 +397,7 @@ export function replacePreviewItemAtStoreIndex(store, storeIndex, nextItem) {
 	}
 	const core = asGalleryItemList(items);
 	core[coreIndex] = nextItem;
-	applyCoreItemsToPreviewStore(store, core);
+	commitPreviewCatalog(store, core);
 }
 
 /**

@@ -5,9 +5,7 @@
  *
  * When `mode === 'customizeOnly'` (opened from panel Customize), skip Presets tab.
  */
-import {
-	isCaptionBelowImage,
-} from 'gallery-shared/preview';
+import { editorCaptionsAreBelowImage } from '../../utils/editorCaptionsAreBelowImage';
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __ } from '@wordpress/i18n';
@@ -169,7 +167,7 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 			})}
 		>
 			{({ captions, galleryType, social, hover }) => {
-				const captionBelowImage = isCaptionBelowImage(
+				const captionBelowImage = editorCaptionsAreBelowImage(
 					captions,
 					galleryType
 				);

@@ -4,6 +4,45 @@
  * @package
  */
 
+jest.mock('gallery-shared/preview', () => {
+	/**
+	 * Test stand-in for layout policy: known clamp and story/polaroid literals.
+	 *
+	 * @param {Record<string, unknown>|null|undefined} grouped
+	 */
+	function getLayoutPolicy(grouped) {
+		const type = grouped?.general?.type || '';
+		const withoutChrome = type === 'story';
+		return {
+			type,
+			capabilities: {
+				filters: !withoutChrome,
+				pagination: !withoutChrome,
+			},
+			derived: {
+				polaroidShadowSize: 10,
+				polaroidShadowColor: 'rgba(0, 0, 0, 0.14)',
+			},
+			clampWidth(raw) {
+				if (raw === undefined || raw === null) {
+					return raw;
+				}
+				const s = String(raw).trim();
+				if (!s || s.charAt(s.length - 1) !== '%') {
+					return raw;
+				}
+				const num = parseFloat(s.slice(0, -1).trim());
+				if (!Number.isFinite(num) || num <= 100) {
+					return raw;
+				}
+				return '100%';
+			},
+		};
+	}
+	return { getLayoutPolicy };
+});
+
+import { applyGalleryTypeSideEffects } from './applyGalleryTypeSideEffects';
 import {
 	applyGroupedFieldWrite,
 	resetGroupedFieldWrite,
@@ -179,6 +218,57 @@ describe('applyGroupedFieldWrite', () => {
 			groupedPath: 'general.width',
 			value: '140%',
 		});
+		expect(form.state.values.general.width).toBe('100%');
+	});
+});
+
+describe('applyGalleryTypeSideEffects', () => {
+	it('turns pagination off when switching to a type without pagination', () => {
+		const form = createForm({
+			general: { type: 'grid', width: '80%' },
+			pagination: { enablePagination: true },
+			filters: { filters: [''] },
+		});
+
+		applyGalleryTypeSideEffects(form, 'grid', 'story');
+
+		expect(form.state.values.pagination.enablePagination).toBe(false);
+	});
+
+	it('clears named filters when switching to a type without filters', () => {
+		const form = createForm({
+			general: { type: 'grid' },
+			pagination: { enablePagination: false },
+			filters: { filters: ['weddings'] },
+		});
+
+		applyGalleryTypeSideEffects(form, 'grid', 'story');
+
+		expect(form.state.values.filters.filters).toEqual(['']);
+	});
+
+	it('applies polaroid shadow defaults when switching to polaroid', () => {
+		const form = createForm({
+			general: { type: 'grid' },
+			style: { shadowSize: 0, shadowColor: '#ffffff' },
+			polaroid: { uniformSize: false, uniformColumns: 1 },
+		});
+
+		applyGalleryTypeSideEffects(form, 'grid', 'polaroid');
+
+		expect(form.state.values.style.shadowSize).toBe(10);
+		expect(form.state.values.style.shadowColor).toBe('rgba(0, 0, 0, 0.14)');
+		expect(form.state.values.polaroid.uniformSize).toBe(true);
+		expect(form.state.values.polaroid.uniformColumns).toBe(3);
+	});
+
+	it('clamps grid width percent when switching to grid', () => {
+		const form = createForm({
+			general: { type: 'creative-gallery', width: '130%' },
+		});
+
+		applyGalleryTypeSideEffects(form, 'creative-gallery', 'grid');
+
 		expect(form.state.values.general.width).toBe('100%');
 	});
 });

@@ -7,7 +7,7 @@ import {
 	previewCoreItemsToSaveMergedPayload,
 	reanchorEmbeddedRowsInMergedList,
 } from '../utils/embeddedGalleryItems';
-import { applyCoreItemsToPreviewStore } from '../utils/previewItemsCommit';
+import { commitPreviewCatalog } from '../utils/previewItemsCommit';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import {
@@ -144,7 +144,7 @@ export function useTakeoverPreviewAddNewMenu({
 				);
 			})
 				.then(() => {
-					applyCoreItemsToPreviewStore(st, reanchored);
+					commitPreviewCatalog(st, reanchored);
 					onLibraryAdded?.();
 				})
 				.catch((err) => {

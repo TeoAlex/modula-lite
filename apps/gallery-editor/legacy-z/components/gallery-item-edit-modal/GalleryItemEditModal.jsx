@@ -33,7 +33,7 @@ import {
 	saveMergedGalleryItems,
 } from '../../api/galleryUploadApi';
 import {
-	applyCoreItemsToPreviewStore,
+	commitPreviewCatalog,
 	mergeModulaRowIntoPreviewItem,
 	syncPreviewCoreToStoreAndBootstrap,
 } from '../../utils/previewItemsCommit';
@@ -293,7 +293,7 @@ export default function GalleryItemEditModal({
 						galleryId,
 						previewCoreItemsToSaveMergedPayload(reanchored)
 					);
-					applyCoreItemsToPreviewStore(store, reanchored);
+					commitPreviewCatalog(store, reanchored);
 				});
 				return null;
 			}

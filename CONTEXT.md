@@ -44,6 +44,18 @@ _Avoid_: Side effects (as the name of the write), settings mutation, setFieldVal
 The single source of which React layout component belongs to each gallery type — lazy loaders for the visitor gallery, sync components for the settings-editor preview.
 _Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the concept)
 
+**Layout policy**:
+What a gallery type (from grouped settings) may offer in the gallery editor and the settings-editor preview: capabilities (filters, pagination, lightbox, hover, image focus, captions, guardian) plus a few derived values (width clamp, tile aspect, fit-grid align, polaroid defaults). Not which React layout to mount.
+_Avoid_: Layout registry (that is the component map), type flags, layout map
+
+**Preview store factory**:
+The settings-editor preview store entry: create from bootstrap + grouped settings + viewport, and update settings/viewport on an existing store without replacing the preview catalog.
+_Avoid_: createGalleryStore as the preview entry (that is visitor/runtime), buildPreloadedState as a public preview operation, previewAdapter
+
+**Preview catalog commit**:
+Writing a core list of gallery items into the settings-editor preview store — preview catalog, originalItems, and pagination totals. Does not persist, patch the bootstrap query, or merge embedded rows from a refetch.
+_Avoid_: setItems (the slice primitive), applyCoreItemsToPreviewStore as the public name, hydrate-from-bootstrap
+
 **Lightbox open facade**:
 The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Bind/open-at-root live on `lightboxOpenFacade.js`; open/close/patch for hosts that load Fancybox live on `lightboxOpenFacade.session.js`. Settings map to Fancybox opts behind open; legacy jQuery Fancybox is a separate stack. Showcase uses this same facade and the shared lightbox settings (not a Showcase-only click-behavior path).
 _Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept), Showcase clickBehavior (as the product path for click mode)
@@ -53,5 +65,5 @@ The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that 
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 
 **Public gallery-shared interface**:
-The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview bridge). Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007.
-_Avoid_: gallery-shared/utils/\* (as a public API), importing every file under the alias
+The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy). Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007.
+_Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias

@@ -12,7 +12,7 @@ import {
 import { __ } from '@wordpress/i18n';
 import { galleryPatchImageByIndex } from '../api/galleryUploadApi';
 import {
-	applyCoreItemsToPreviewStore,
+	commitPreviewCatalog,
 	mergeModulaRowIntoPreviewItem,
 } from './previewItemsCommit';
 import {
@@ -164,7 +164,7 @@ export async function applyLetterboxFitToOtherGalleryImages({
 			prevItem,
 			patchRow
 		);
-		applyCoreItemsToPreviewStore(store, nextCore);
+		commitPreviewCatalog(store, nextCore);
 		clearLetterboxFocusSessionForItem(galleryId, prevItem);
 	}
 }

@@ -1,28 +1,12 @@
 /**
  * Warn when title/caption use below-image placement — hover builder preview cannot show them.
  */
-import {
-	isCaptionBelowImage,
-} from 'gallery-shared/preview';
 import { useState } from '@wordpress/element';
 import { Notice } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import { shouldShowHoverBuilderBelowImageNotice } from '../../utils/editorCaptionsAreBelowImage';
 
 const DISMISS_SESSION_KEY = 'modulaHoverBuilderBelowImageNoticeDismissed';
-
-/**
- * @param {Object|null|undefined} captions
- * @param {string|null|undefined} galleryType
- * @return {boolean}
- */
-export function shouldShowHoverBuilderBelowImageNotice(captions, galleryType) {
-	if (!isCaptionBelowImage(captions, galleryType)) {
-		return false;
-	}
-	const hideTitle = captions?.hideTitle === true;
-	const hideDescription = captions?.hideDescription === true;
-	return !hideTitle || !hideDescription;
-}
 
 /**
  * @return {boolean}

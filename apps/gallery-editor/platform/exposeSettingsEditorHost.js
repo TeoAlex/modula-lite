@@ -40,7 +40,7 @@ import {
 	previewCoreItemsToSaveMergedPayload,
 	reanchorEmbeddedRowsInMergedList,
 } from '../utils/embeddedGalleryItems';
-import { applyCoreItemsToPreviewStore } from '../utils/previewItemsCommit';
+import { commitPreviewCatalog } from '../utils/previewItemsCommit';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import {
 	buildVideoRowsFromPlaylistSnaps,
@@ -145,7 +145,9 @@ export function exposeSettingsEditorHost() {
 		saveMergedGalleryItems,
 		previewCoreItemsToSaveMergedPayload,
 		reanchorEmbeddedRowsInMergedList,
-		applyCoreItemsToPreviewStore,
+		commitPreviewCatalog,
+		/* Pro still calls this name; it is preview catalog commit. */
+		applyCoreItemsToPreviewStore: commitPreviewCatalog,
 		getGalleryPreviewReduxStore,
 		asGalleryItemList,
 		stripEditorPageBreaks: asGalleryItemList,

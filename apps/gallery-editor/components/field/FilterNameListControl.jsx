@@ -14,7 +14,7 @@ import { getGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
 import { resolveGalleryAdminPostId } from '../../utils/resolveGalleryAdminPostId';
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
-import { applyCoreItemsToPreviewStore } from '../../utils/previewItemsCommit';
+import { commitPreviewCatalog } from '../../utils/previewItemsCommit';
 import {
 	normalizeGalleryFilterNames,
 	stripOrphanedImageFiltersFromCoreItems,
@@ -91,7 +91,7 @@ export default function FilterNameListControl({
 		const { items: nextCore, changed } =
 			stripRemovedImageFiltersFromCoreItems(core, removedNames);
 		if (changed) {
-			applyCoreItemsToPreviewStore(store, nextCore);
+			commitPreviewCatalog(store, nextCore);
 		}
 	};
 
@@ -105,7 +105,7 @@ export default function FilterNameListControl({
 		const { items: nextCore, changed } =
 			stripOrphanedImageFiltersFromCoreItems(core, galleryFilterNames);
 		if (changed) {
-			applyCoreItemsToPreviewStore(store, nextCore);
+			commitPreviewCatalog(store, nextCore);
 		}
 	};
 

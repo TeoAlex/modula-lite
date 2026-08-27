@@ -7,8 +7,7 @@
 import {
 	DEFAULT_GALLERY_TYPE,
 	DEFAULT_MASONRY_GRID_TYPE,
-	clampMasonryGalleryWidth,
-	normalizeFitGridImageAlign,
+	getLayoutPolicy,
 	normalizeUniformGridColumnSetting,
 } from 'gallery-shared/preview';
 import { normalizeCaptionsBelowImageDefaults } from './captionsBelowImageDefaults';
@@ -71,9 +70,8 @@ export function normalizeGroupedDefaults(grouped) {
 		grouped.layout.gridType = normalizeUniformGridColumnSetting(
 			grouped.layout.gridType
 		);
-		grouped.layout.fitGridImageAlign = normalizeFitGridImageAlign(
-			grouped.layout.fitGridImageAlign
-		);
+		grouped.layout.fitGridImageAlign =
+			getLayoutPolicy(grouped).derived.fitGridAlign;
 		delete grouped.layout.uniformGridImageFit;
 		delete grouped.layout.uniformGridImageAlign;
 	}
@@ -82,9 +80,8 @@ export function normalizeGroupedDefaults(grouped) {
 		grouped.general = {};
 	}
 	if (Object.prototype.hasOwnProperty.call(grouped.general, 'width')) {
-		grouped.general.width = clampMasonryGalleryWidth(
-			grouped.general.width,
-			grouped.general.type
+		grouped.general.width = getLayoutPolicy(grouped).clampWidth(
+			grouped.general.width
 		);
 	}
 

@@ -1,7 +1,7 @@
 import {
 	asGalleryItemList,
+	getLayoutPolicy,
 	isGridItemLocked,
-	isImageFocusSupportedForGalleryType,
 	isTemplateProtectedEmbeddedRow,
 	modulaImagesRowIndexForPreviewWrite,
 	movePreviewItemToAdjacentPage,
@@ -17,7 +17,7 @@ import {
 } from '../../api/galleryUploadApi';
 import { captionToPlainString } from '../../utils/captionToPlainString';
 import {
-	applyCoreItemsToPreviewStore,
+	commitPreviewCatalog,
 	mergeModulaRowIntoPreviewItem,
 	removePreviewItemAtStoreIndex,
 	syncPreviewCoreToStoreAndBootstrap,
@@ -90,7 +90,7 @@ export function usePreviewItemAdminActions({
 							previewCoreItemsToSaveMergedPayload(core)
 						);
 					});
-					applyCoreItemsToPreviewStore(st, core);
+					commitPreviewCatalog(st, core);
 					if (wasEditingThis) {
 						itemEditSidebar.close();
 					}
@@ -325,7 +325,7 @@ export function usePreviewItemAdminActions({
 				...prev,
 				gridLocked: nextLocked ? 1 : 0,
 			};
-			applyCoreItemsToPreviewStore(st, core);
+			commitPreviewCatalog(st, core);
 			schedulePersistPreviewItems();
 		},
 		[schedulePersistPreviewItems, storeRef]
@@ -375,7 +375,7 @@ export function usePreviewItemAdminActions({
 					previewCoreItemsToSaveMergedPayload(reanchored)
 				);
 			});
-			applyCoreItemsToPreviewStore(st, reanchored);
+			commitPreviewCatalog(st, reanchored);
 			setContentBlockEdit(null);
 		},
 		[
@@ -428,7 +428,10 @@ export function usePreviewItemAdminActions({
 				}
 			},
 			openFocusPoint: (idx) => {
-				if (!isImageFocusSupportedForGalleryType(galleryType)) {
+				if (
+					!getLayoutPolicy({ general: { type: galleryType } })
+						.capabilities.imageFocus
+				) {
 					return;
 				}
 				itemEditSidebar?.openFocus?.(idx);

@@ -6,33 +6,31 @@
  */
 
 export { default as Gallery } from './components/Gallery';
-export { createGalleryStore } from './store';
-export * from './store/slices/gallerySlice';
-export * from './store/slices/itemsSlice';
-export * from './store/slices/paginationSlice';
-export * from './store/slices/filteringSlice';
-export * from './utils/preloadState';
-export * from './utils/applyCoreItemsToPreviewStore';
+export {
+	createPreviewStore,
+	updatePreviewStore,
+} from './utils/previewStoreFactory';
+export { commitPreviewCatalog } from './utils/commitPreviewCatalog';
+export { getLayoutPolicy } from './utils/getLayoutPolicy';
 export * from './context/GalleryPreviewEagerLayoutsContext';
 export * from './context/GalleryPreviewAdminActionsContext';
 export * from './context/GalleryPreviewCustomGridScaleContext';
 export * from './layouts/eagerLayouts';
 export * from './layouts/template/templateDefinitions';
-export * from './constants/galleryLayoutDefaults';
+export {
+	DEFAULT_GALLERY_TYPE,
+	DEFAULT_MASONRY_GRID_TYPE,
+} from './constants/galleryLayoutDefaults';
 export * from './utils/galleryItemIdentity';
 export * from './utils/embeddedGalleryItemKinds';
 export * from './video/videoGalleryModel';
-export * from './utils/clampMasonryGalleryWidth';
 export * from './utils/uniformGridColumns';
-export * from './utils/fitGridImageAlign';
 export * from './utils/uniformGridTileAspect';
 export * from './utils/creativeGalleryItemFocusAspect';
 export * from './utils/customGridTileImageFit';
-export * from './utils/imageFocusLayoutSupport';
 export * from './utils/customGridLayout';
 export * from './utils/customGridEditorPagedLayout';
 export * from './utils/repackCustomGridPreviewItems';
-export * from './utils/resolvePreviewViewport';
 export * from './utils/resolveGalleryWidthCss';
 export * from './utils/paginationFromSettings';
 export * from './utils/buildPaginationDynamicCss';
@@ -43,12 +41,10 @@ export * from './utils/filterImageUsageCounts';
 export * from './utils/contentBlockContrast';
 export * from './utils/contentBlockBackground';
 export * from './utils/contentBlockLayout';
-export * from './utils/captionPlacement';
 export * from './utils/collectGalleryImageRowsForLightboxPreview';
 export * from './utils/buildLightboxPreviewSlides';
 export * from './utils/lightboxSettingsToFancyboxOpts';
 export * from './lightbox/lightboxPreviewLivePatch';
 export * from './lightbox/lightboxOpenFacade.session';
 export * from './utils/galleryItemImage';
-export * from './utils/polaroidFrameShadow';
 export * from './components/social/ModulaSocialIcons';

@@ -1,11 +1,13 @@
 /**
- * Fit grid always shows the full image — clear stored focal crop/point when active.
+ * Fit grid always shows the full image — clear stored focal crop/point when the
+ * layout policy says image focus is not supported.
  *
  * @package
  */
 
 import {
 	asGalleryItemList,
+	getLayoutPolicy,
 } from 'gallery-shared/preview';
 import { useEffect, useRef } from '@wordpress/element';
 import { clearAllGalleryImageFocus } from '../utils/clearAllGalleryImageFocus';
@@ -26,18 +28,20 @@ export function useFitGridClearImageFocus({
 	runPersistTask,
 }) {
 	const clearingRef = useRef(false);
-	const wasFitGridRef = useRef(false);
+	const wasImageFocusSupportedRef = useRef(true);
 
 	useEffect(() => {
-		const isFitGrid = galleryType === 'fit-grid';
-		const wasFitGrid = wasFitGridRef.current;
-		wasFitGridRef.current = isFitGrid;
+		const supportsImageFocus = getLayoutPolicy({
+			general: { type: galleryType },
+		}).capabilities.imageFocus;
+		const wasSupported = wasImageFocusSupportedRef.current;
+		wasImageFocusSupportedRef.current = supportsImageFocus;
 
-		if (!isFitGrid || !galleryId || !storeRef.current) {
+		if (supportsImageFocus || !galleryId || !storeRef.current) {
 			return;
 		}
 
-		if (wasFitGrid) {
+		if (!wasSupported) {
 			return;
 		}
 

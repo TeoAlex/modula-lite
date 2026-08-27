@@ -4,27 +4,27 @@
  * @package
  */
 import {
-	applyCoreItemsToPreviewStore,
 	asGalleryItemList,
-	clampMasonryGalleryWidth,
-	getForcedPreviewViewport,
+	commitPreviewCatalog,
+	createPreviewStore,
+	getLayoutPolicy,
 	isEmbeddedGalleryItemRow,
-	markCustomGridRepackAfterGalleryTypeChange,
-	paginationFromGroupedSettings,
 	resolveGalleryWidthCss,
-	setFiltering,
-	setGallery,
-	setItems,
-	setOriginalItems,
-	setPagination,
+	updatePreviewStore,
 } from 'gallery-shared/preview';
-import {
-	buildPreloadedState,
-	createGalleryStore,
-} from 'gallery-shared/runtime';
 import { mergeBootstrapItemsPreservingEmbedded } from './previewItemsCommit';
 import { cloneGroupedSettings } from '../form/useGallerySettingsForm';
 import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
+
+/**
+ * @param {Object} groupedSettings Grouped v2 settings.
+ * @return {Object} Cloned settings after editor normalize.
+ */
+function normalizePreviewGroupedSettings(groupedSettings) {
+	const normalizedGrouped = cloneGroupedSettings(groupedSettings || {});
+	normalizeGroupedDefaults(normalizedGrouped);
+	return normalizedGrouped;
+}
 
 /**
  * Refresh Redux pagination totals after pagination settings or viewport change.
@@ -38,32 +38,12 @@ export function refreshPreviewCatalogPagination(store) {
 		return;
 	}
 	const core = asGalleryItemList(store.getState()?.items?.items ?? []);
-	applyCoreItemsToPreviewStore(store, core);
-
-	const state = store.getState();
-	const settings = state?.gallery?.settings || {};
-	const previewViewport = getForcedPreviewViewport(state?.gallery?.config);
-	const derived = paginationFromGroupedSettings(settings, {
-		totalItems: core.length,
-		serverCatalog: false,
-		...(previewViewport ? { previewViewport } : {}),
-	});
-	const currentPagination = state?.pagination || {};
-	store.dispatch(
-		setPagination({
-			...currentPagination,
-			perPage: derived.perPage,
-			totalItems: core.length,
-			totalPages: derived.enabled
-				? Math.max(1, Math.ceil(core.length / derived.perPage))
-				: 1,
-		})
-	);
+	commitPreviewCatalog(store, core);
 }
 
 /**
- * @param {unknown[]} [items]
- * @return {number}
+ * @param {unknown[]} [items] Preview catalog rows.
+ * @return {number} Count of embedded gallery items.
  */
 function countEmbeddedGalleryItems(items) {
 	if (!Array.isArray(items)) {
@@ -80,9 +60,12 @@ function countEmbeddedGalleryItems(items) {
  * @return {string} CSS width value, or 100% when unset or unsafe.
  */
 export function previewGalleryWidthCss(raw, galleryType) {
-	return resolveGalleryWidthCss(clampMasonryGalleryWidth(raw, galleryType), {
-		fallback: '100%',
-	});
+	return resolveGalleryWidthCss(
+		getLayoutPolicy({ general: { type: galleryType } }).clampWidth(raw),
+		{
+			fallback: '100%',
+		}
+	);
 }
 
 /**
@@ -152,71 +135,13 @@ export function cloneBootstrapItemsForPreviewStore(items) {
 /**
  * Build preloaded Redux state for the takeover live preview (same shape as createGalleryStore).
  *
- * @param {{ bootstrap: object, groupedSettings: object, previewViewport: 'desktop'|'tablet'|'mobile' }} args
+ * @param {{ bootstrap: object, groupedSettings: object, previewViewport: 'desktop'|'tablet'|'mobile', galleryTitle?: string }} args
  * @return {Object} Preloaded state object
  */
-export function buildTakeoverLivePreviewPreloadedState({
-	bootstrap,
-	groupedSettings,
-	previewViewport,
-	galleryTitle,
-}) {
-	const normalizedGrouped = cloneGroupedSettings(groupedSettings || {});
-	normalizeGroupedDefaults(normalizedGrouped);
-	const galleryType =
-		typeof normalizedGrouped.general?.type === 'string'
-			? normalizedGrouped.general.type
-			: '';
-	const merged = {
-		...bootstrap,
-		settings: normalizedGrouped,
-		metadata: {
-			...(bootstrap?.metadata && typeof bootstrap.metadata === 'object'
-				? bootstrap.metadata
-				: {}),
-			...(typeof galleryTitle === 'string' && galleryTitle.trim() !== ''
-				? { galleryTitle: galleryTitle.trim() }
-				: {}),
-			displayContext: 'settings-editor-preview',
-			...(galleryType === 'story' ||
-			bootstrap?.metadata?.staticStoryLayout === true
-				? { staticStoryLayout: true }
-				: {}),
-		},
-		items: Array.isArray(bootstrap?.items)
-			? cloneBootstrapItemsForPreviewStore(bootstrap.items)
-			: bootstrap?.items,
-		previewViewport,
-	};
-	const preloaded = buildPreloadedState(merged, null);
-	const previewH = previewGalleryHeightPx(
-		groupedSettings?.general?.height,
-		previewViewport
-	);
-	preloaded.gallery = {
-		...preloaded.gallery,
-		config: {
-			...preloaded.gallery.config,
-			previewViewport,
-			height: previewH,
-			desktopHeight: previewH,
-		},
-	};
-	return preloaded;
+export function buildTakeoverLivePreviewPreloadedState(args) {
+	return createTakeoverLivePreviewReduxStore(args).getState();
 }
 
-/**
- * Push latest bootstrap + form settings into an existing preview store without recreating it.
- * Keeps the same store instance when React Query refetches bootstrap so react-grid-layout does not remount.
- *
- * @param {import('@reduxjs/toolkit').Store}              store
- * @param {{
- *   bootstrap: object,
- *   groupedSettings: object,
- *   previewViewport: 'desktop'|'tablet'|'mobile',
- *   preserveItems?: boolean,
- * }} args
- */
 /**
  * Update only preview viewport + responsive height on an existing store (items unchanged).
  *
@@ -232,76 +157,69 @@ export function applyPreviewViewportToGalleryStore(
 	if (!store) {
 		return;
 	}
-	const previewH = previewGalleryHeightPx(
-		groupedSettings?.general?.height,
-		previewViewport
-	);
-	const current = store.getState()?.gallery ?? {};
-	const normalizedGrouped = cloneGroupedSettings(groupedSettings || {});
-	normalizeGroupedDefaults(normalizedGrouped);
-	const preloaded = buildPreloadedState(
-		{
-			...(current.metadata ? { metadata: current.metadata } : {}),
-			settings: normalizedGrouped,
-			items: store.getState()?.items?.items ?? [],
-			previewViewport,
-		},
-		null
-	);
-	const nextConfig = {
-		...(preloaded.gallery?.config || current.config || {}),
+	updatePreviewStore(store, {
+		groupedSettings: normalizePreviewGroupedSettings(groupedSettings),
 		previewViewport,
-		height: previewH,
-		desktopHeight: previewH,
-	};
-	markCustomGridRepackAfterGalleryTypeChange(
-		current.config?.type,
-		nextConfig.type,
-		store.getState()?.items?.items
-	);
-	store.dispatch(
-		setGallery({
-			settings: normalizedGrouped,
-			config: nextConfig,
-		})
-	);
-	refreshPreviewCatalogPagination(store);
+	});
 }
 
+/**
+ * Push latest bootstrap + form settings into an existing preview store without recreating it.
+ * Keeps the same store instance when React Query refetches bootstrap so react-grid-layout does not remount.
+ *
+ * @param {import('@reduxjs/toolkit').Store}              store Preview store.
+ * @param {{
+ *   bootstrap: Object,
+ *   groupedSettings: Object,
+ *   previewViewport: 'desktop'|'tablet'|'mobile',
+ *   galleryTitle?: string,
+ *   preserveItems?: boolean,
+ * }} args Bootstrap payload, settings, and preserve flag.
+ * @return {void} Nothing.
+ */
 export function hydrateTakeoverLivePreviewStore(store, args) {
-	if (!store) {
+	if (!store || !args) {
 		return;
 	}
-	const preloaded = buildTakeoverLivePreviewPreloadedState(args);
-	const incomingEmbedded = countEmbeddedGalleryItems(preloaded.items.items);
+	const groupedSettings = normalizePreviewGroupedSettings(
+		args.groupedSettings
+	);
+	updatePreviewStore(store, {
+		groupedSettings,
+		previewViewport: args.previewViewport,
+		galleryTitle: args.galleryTitle,
+	});
+
+	const incoming = cloneBootstrapItemsForPreviewStore(
+		Array.isArray(args.bootstrap?.items) ? args.bootstrap.items : []
+	);
+	const incomingEmbedded = countEmbeddedGalleryItems(incoming);
 	const currentEmbedded = countEmbeddedGalleryItems(
 		store.getState()?.items?.items
 	);
 	const wouldDropEmbedded = currentEmbedded > 0 && incomingEmbedded === 0;
 	const preserveItems = Boolean(args.preserveItems) || wouldDropEmbedded;
-	store.dispatch(setGallery(preloaded.gallery));
-	if (!preserveItems) {
-		const mergedItems = mergeBootstrapItemsPreservingEmbedded(
-			asGalleryItemList(store.getState()?.items?.items ?? []),
-			asGalleryItemList(preloaded.items.items)
-		);
-		store.dispatch(setItems(mergedItems));
-		store.dispatch(setOriginalItems(asGalleryItemList(mergedItems)));
-		refreshPreviewCatalogPagination(store);
-	} else {
-		refreshPreviewCatalogPagination(store);
+	if (preserveItems) {
+		return;
 	}
-	store.dispatch(setPagination(preloaded.pagination));
-	store.dispatch(setFiltering(preloaded.filtering));
+	const mergedItems = mergeBootstrapItemsPreservingEmbedded(
+		asGalleryItemList(store.getState()?.items?.items ?? []),
+		asGalleryItemList(incoming)
+	);
+	commitPreviewCatalog(store, mergedItems);
 }
 
 /**
  * Build the Redux store used by the takeover live preview.
  *
- * @param {{ bootstrap: object, groupedSettings: object, previewViewport: 'desktop'|'tablet'|'mobile' }} args
- * @return {*} Configured gallery preview store (createGalleryStore result).
+ * @param {{ bootstrap: object, groupedSettings: object, previewViewport: 'desktop'|'tablet'|'mobile', galleryTitle?: string }} args
+ * @return {*} Configured gallery preview store.
  */
 export function createTakeoverLivePreviewReduxStore(args) {
-	const preloaded = buildTakeoverLivePreviewPreloadedState(args);
-	return createGalleryStore(preloaded);
+	return createPreviewStore({
+		bootstrap: args?.bootstrap,
+		groupedSettings: normalizePreviewGroupedSettings(args?.groupedSettings),
+		previewViewport: args?.previewViewport,
+		galleryTitle: args?.galleryTitle,
+	});
 }

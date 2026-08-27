@@ -11,7 +11,7 @@ import { usePreviewReduxStoreItems } from '../../../hooks/usePreviewReduxStoreIt
 import { useTakeoverSaveStatus } from '../../../context/TakeoverSaveStatusContext';
 import { getGalleryPreviewReduxStore } from '../../../utils/previewReduxStoreRef';
 import { saveMergedGalleryItems } from '../../../api/galleryUploadApi';
-import { applyCoreItemsToPreviewStore } from '../../../utils/previewItemsCommit';
+import { commitPreviewCatalog } from '../../../utils/previewItemsCommit';
 import {
 	isEmbeddedGalleryItemRow,
 	previewCoreItemsToSaveMergedPayload,
@@ -198,7 +198,7 @@ export function useSelectionBarModel({
 					);
 					await saveMergedGalleryItems(galleryId, payload);
 					mergeTagsIntoGalleryFilterSettings(form, newTags);
-					applyCoreItemsToPreviewStore(store, payload);
+					commitPreviewCatalog(store, payload);
 				});
 			} finally {
 				setFilterBusy(false);
