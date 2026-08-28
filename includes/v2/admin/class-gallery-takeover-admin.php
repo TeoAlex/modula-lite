@@ -131,7 +131,7 @@ class Gallery_Takeover_Admin {
 	 * @return bool
 	 */
 	public static function should_use_takeover() {
-		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false ) ) {
+		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false, \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
 			return false;
 		}
 

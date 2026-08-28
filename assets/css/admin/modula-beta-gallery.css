@@ -1,0 +1,53 @@
+.modula-beta-create-modal {
+	display: none;
+}
+
+.modula-beta-create-modal.is-open {
+	display: block;
+}
+
+.modula-beta-create-modal__backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	background: rgba(0, 0, 0, 0.65);
+}
+
+.modula-beta-create-modal__dialog {
+	position: fixed;
+	z-index: 100001;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: min(28rem, calc(100vw - 2rem));
+	padding: 1.5rem;
+	background: #fff;
+	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+}
+
+.modula-beta-create-modal__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.modula-beta-badge {
+	display: inline-block;
+	padding: 0.15em 0.5em;
+	border-radius: 3px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+body.modula-awaiting-editor-choice #wpbody-content #poststuff,
+body.modula-awaiting-editor-choice .modula-settings-editor-root {
+	visibility: hidden;
+}
+
+.column-modula_beta {
+	width: 10%;
+}

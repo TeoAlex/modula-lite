@@ -25,7 +25,6 @@ class Modula_Settings {
 	const OPTION_VIMEO_CREDS     = 'modula_video_vimeo_creds';
 	const OPTION_SHORTCODES      = 'mas_gallery_link';
 	const OPTION_MODULA_AI       = 'use_modula_ai';
-	const OPTION_MODERN_BETA     = 'modula_modern_beta';
 	const OPTION_SETTINGS        = 'modula_settings';
 
 	/**
@@ -584,12 +583,6 @@ class Modula_Settings {
 				'locked' => false,
 				'config' => apply_filters( 'modula_ai_settings_tab', $this->get_modula_ai() ),
 			),
-			'modern_beta'     => array(
-				'label'  => esc_html__( 'Beta', 'modula-best-grid-gallery' ),
-				'badge'  => 'BETA',
-				'locked' => false,
-				'config' => apply_filters( 'modula_modern_beta_settings_tab', $this->get_modern_beta() ),
-			),
 		);
 
 		$subtabs = apply_filters( 'modula_admin_page_subtabs', $subtabs );
@@ -602,7 +595,6 @@ class Modula_Settings {
 					'standalone'      => $subtabs['standalone'],
 					'shortcodes'      => $subtabs['shortcodes'],
 					'image_licensing' => $subtabs['image_licensing'],
-					'modern_beta'     => $subtabs['modern_beta'],
 				),
 			),
 			array(
@@ -1357,39 +1349,6 @@ class Modula_Settings {
 							),
 						),
 					)
-				),
-			),
-		);
-	}
-
-	/**
-	 * Modula 3.0 beta (React frontend gallery + settings editor).
-	 *
-	 * @return array
-	 */
-	private function get_modern_beta() {
-		$enabled = (int) $this->get_option_value( self::OPTION_MODERN_BETA, null, 0 ) ? true : false;
-
-		return array(
-			'fields' => array(
-				$this->build_toggle_field(
-					self::OPTION_MODERN_BETA,
-					esc_html__( 'Enable Modula 3.0 beta', 'modula-best-grid-gallery' ),
-					$enabled,
-					array(
-						'description' => esc_html__(
-							'Use the new React gallery on the frontend and the modern gallery settings editor when editing galleries. Leave off to keep the classic experience.',
-							'modula-best-grid-gallery'
-						),
-					)
-				),
-				$this->build_paragraph_field(
-					'modula_modern_beta_notice',
-					'',
-					esc_html__(
-						'Beta features may change. Existing galleries keep their data; only the editor and front-end display are affected.',
-						'modula-best-grid-gallery'
-					),
 				),
 			),
 		);

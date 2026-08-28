@@ -232,6 +232,13 @@ class Settings_Controller {
 				array( 'status' => 403 )
 			);
 		}
+		if ( ! \Modula\V2\Beta_Settings::is_beta_gallery( $id ) ) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__( 'The modern gallery editor is only available for Beta galleries.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
 		return true;
 	}
 

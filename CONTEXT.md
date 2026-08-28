@@ -24,9 +24,17 @@ _Avoid_: Display items, items array, mixed list
 The visual “next page” line in the settings-editor preview that marks where visitor pagination would split the preview catalog.
 _Avoid_: Page-break, editorPageBreak, pagination (that is visitor chrome)
 
+**Beta gallery**:
+A gallery opted into the modern stack for itself only: gallery editor in wp-admin and visitor gallery on its shortcode. Not a site-wide setting.
+_Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate)
+
 **Gallery editor**:
-The React app that loads in wp-admin when you open a gallery (`gallery-editor`).
+The React app that loads in wp-admin when you open a Beta gallery (`gallery-editor`).
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
+
+**Classic gallery editor**:
+The wp-admin gallery screen for a gallery that is not a Beta gallery: metaboxes and Backbone grid, no React takeover.
+_Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
 
 **Albums editor**:
 The React app that loads in wp-admin when you open an album (`albums-editor`). Milestone 1 is a settings shell plus a placeholder canvas; it is not a settings-editor preview.

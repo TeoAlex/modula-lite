@@ -19,11 +19,16 @@ final class Modern_Gallery
 	public const OUTPUT_SCHEMA_VERSION = 2;
 
 	/**
-	 * Same hook as {@see Loader::register_shortcode()}: when false, legacy [modula] owns output.
+	 * Whether this gallery is a Beta gallery (visitor gallery / chunked storage).
+	 *
+	 * @param int $post_id Gallery post ID.
 	 */
-	public static function is_modern_stack_enabled(): bool
+	public static function is_modern_stack_enabled(int $post_id = 0): bool
 	{
-		return (bool) apply_filters('modula_use_modern_shortcode', false);
+		if ($post_id < 1) {
+			return false;
+		}
+		return (bool) apply_filters('modula_use_modern_shortcode', false, $post_id);
 	}
 
 	/**
@@ -43,7 +48,7 @@ final class Modern_Gallery
 	 */
 	public static function should_use_chunked_storage(int $post_id, int $row_count): bool
 	{
-		if (! self::is_modern_stack_enabled()) {
+		if (! self::is_modern_stack_enabled($post_id)) {
 			return false;
 		}
 		if (true !== apply_filters('modula_v2_use_chunked_image_storage', true, $post_id, $row_count)) {
@@ -117,7 +122,7 @@ final class Modern_Gallery
 	 */
 	public static function gallery_needs_server_item_catalog(int $post_id, int $image_count, array $flat): bool
 	{
-		if (! self::is_modern_stack_enabled() || $image_count < 1) {
+		if (! self::is_modern_stack_enabled($post_id) || $image_count < 1) {
 			return false;
 		}
 		if (Images\Chunked_Storage::has_manifest($post_id)) {
@@ -145,11 +150,8 @@ final class Modern_Gallery
 		if (! is_array($images) || ! is_array($settings)) {
 			return (bool) $skip;
 		}
-		if (! self::is_modern_stack_enabled()) {
-			return (bool) $skip;
-		}
 		$post_id = self::gallery_post_id_from_flat($settings);
-		if (! $post_id) {
+		if (! $post_id || ! self::is_modern_stack_enabled($post_id)) {
 			return (bool) $skip;
 		}
 		if (! self::is_pagination_mode_enabled($settings)) {

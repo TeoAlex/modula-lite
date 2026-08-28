@@ -1416,7 +1416,7 @@ class Modula_CPT
 			? $settings['last_visited_tab']
 			: '';
 
-		if (apply_filters('modula_enable_modern_settings_editor', false)) {
+		if (apply_filters('modula_enable_modern_settings_editor', false, $id)) {
 			$category = $this->settings_editor_hash_category($stored);
 		} else {
 			$category = $this->classic_settings_tab_hash($stored);

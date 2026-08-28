@@ -9,36 +9,46 @@ class Modula_Shortcode {
 	private $loader;
 
 	/**
+	 * @var self|null
+	 */
+	private static $instance = null;
+
+	/**
+	 * Whether a classic [modula] renderer has already output on this request.
+	 *
+	 * @var bool
+	 */
+	private static $classic_stack_rendered = false;
+
+	/**
 	 * Collected gallery CSS to be printed in the footer (keyed by gallery_id).
 	 *
 	 * @var array<string>
 	 */
 	private static $footer_css = array();
 
-	public function __construct() {
-		/**
-		 * Filter: modula_use_modern_shortcode
-		 *
-		 * Allow switching to modern shortcode renderer (minimal HTML + JSON)
-		 * Default: false (uses legacy template-based rendering)
-		 *
-		 * @param bool $use_modern Whether to use modern shortcode renderer
-		 * @param array $atts Shortcode attributes
-		 * @return bool
-		 */
-		// Modern shortcode lives in v2 (Modula\V2\Shortcode\Shortcode) and reads from modula_settings_v2 / modula_images_v2.
-		// When filter is true, skip registering classic shortcode so v2 can own [modula].
-		$use_modern = apply_filters( 'modula_use_modern_shortcode', false );
+	/**
+	 * @return self|null
+	 */
+	public static function get_instance() {
+		return self::$instance;
+	}
 
-		if ( $use_modern ) {
-			return;
-		}
+	/**
+	 * Classic stack already initiated on this request (classic-first mix).
+	 *
+	 * @return bool
+	 */
+	public static function classic_stack_has_rendered() {
+		return self::$classic_stack_rendered;
+	}
+
+	public function __construct() {
+		self::$instance = $this;
 
 		$this->loader = new Modula_Template_Loader();
 
-		add_shortcode( 'modula', array( $this, 'gallery_shortcode_handler' ) );
-		add_shortcode( 'Modula', array( $this, 'gallery_shortcode_handler' ) );
-
+		// [modula] / [Modula] are owned by Modula\V2\Shortcode\Dispatcher.
 		add_shortcode( 'modula-make-money', array( $this, 'affiliate_shortcode_handler' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'add_gallery_scripts' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_front_styles_early' ), 20 );
@@ -197,6 +207,8 @@ class Modula_Shortcode {
 
 			$atts['id'] = $gallery_posts[0]->ID;
 		}
+
+		self::$classic_stack_rendered = true;
 
 		/* Get gallery settings */
 		$settings = apply_filters( 'modula_backwards_compatibility_front', get_post_meta( $atts['id'], 'modula-settings', true ), $atts );

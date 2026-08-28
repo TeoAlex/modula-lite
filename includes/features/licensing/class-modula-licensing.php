@@ -50,8 +50,11 @@ class Modula_Licensing {
 	 * @since 2.7.5
 	 */
 	public function display_licensing_license( $settings ) {
-		if ( class_exists( '\Modula\V2\Modern_Gallery' ) && \Modula\V2\Modern_Gallery::is_modern_stack_enabled() ) {
-			return;
+		if ( class_exists( '\Modula\V2\Modern_Gallery' ) ) {
+			$post_id = isset( $settings['gallery_id'] ) ? \Modula\V2\Modern_Gallery::gallery_post_id_from_flat( $settings ) : 0;
+			if ( \Modula\V2\Modern_Gallery::is_modern_stack_enabled( $post_id ) ) {
+				return;
+			}
 		}
 
 		$image_attrib_options = $this->get_global_licensing_options();

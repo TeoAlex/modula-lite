@@ -42,6 +42,7 @@ class Loader {
 		// Admin: optional React settings shell (metabox + scripts); remove with v2 admin cleanup if abandoned.
 		Admin\Gallery_Takeover_Admin::init();
 		Admin\Settings_Editor_Metabox::init();
+		Admin\Beta_Gallery_Admin::init();
 
 		// REST: GET gallery settings v2 / images v2 (optional filter by group or key).
 		Rest\Settings_Controller::init();
@@ -55,13 +56,9 @@ class Loader {
 	}
 
 	/**
-	 * Register v2 shortcode only when modern shortcode is enabled.
-	 * When modula_use_modern_shortcode is false, the original Modula_Shortcode owns [modula].
+	 * Register the [modula] dispatcher (Beta gallery vs classic per gallery id).
 	 */
 	public static function register_shortcode() {
-		if ( ! apply_filters( 'modula_use_modern_shortcode', false ) ) {
-			return;
-		}
-		new Shortcode\Shortcode();
+		new Shortcode\Dispatcher();
 	}
 }

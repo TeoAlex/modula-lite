@@ -3,7 +3,7 @@
 /**
  * Experimental React settings editor: dedicated metabox and assets.
  *
- * Gated by {@see 'modula_enable_modern_settings_editor'}. Kept under v2 for straightforward removal later.
+ * Gated by {@see 'modula_enable_modern_settings_editor'} (second argument: gallery post ID).
  *
  * @package Modula
  */
@@ -154,7 +154,7 @@ class Settings_Editor_Metabox {
 	 * @return void
 	 */
 	public static function redirect_post_new_to_edit_screen( $screen ) {
-		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false ) ) {
+		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false, \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
 			return;
 		}
 
@@ -202,7 +202,7 @@ class Settings_Editor_Metabox {
 	 * @return void
 	 */
 	public static function register_metabox() {
-		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false ) ) {
+		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false, \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
 			return;
 		}
 
@@ -232,7 +232,7 @@ class Settings_Editor_Metabox {
 	 * @return void
 	 */
 	public static function enqueue_scripts( $hook_suffix = '' ) {
-		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false ) ) {
+		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false, \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
 			return;
 		}
 
