@@ -24,6 +24,7 @@ import {
 	isContentBlockGalleryItemRow,
 	isEmbeddedGalleryItemRow,
 } from '../utils/embeddedGalleryItemKinds';
+import { resolveEmbeddedCarouselSlideLayout } from '../utils/embeddedCarouselSlideLayout';
 import { useEmbeddedContentMount } from '../hooks/useEmbeddedContentMount';
 import { isCaptionBelowImage } from '../utils/captionPlacement';
 import { uniformGridCellAspectRatioFromConfig } from '../utils/uniformGridTileAspect';
@@ -97,6 +98,10 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 		!useStoryEditorStackTileBox;
 	const sliderAdaptiveHeight =
 		config?.type === 'slider' && !!config?.sliderCarousel?.adaptiveHeight;
+	const carouselSlideLayout = resolveEmbeddedCarouselSlideLayout(
+		config,
+		isCarouselSlide
+	);
 	const blockBodyHtml = isSettingsEditorPreview
 		? itemData?.blockBodyHtml
 		: (itemData?.blockBodyHtmlRendered ?? itemData?.blockBodyHtml ?? '');
@@ -122,7 +127,9 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 		config?.type === 'uniform-grid' || config?.type === 'fit-grid';
 
 	let rootFlexSizing = { width: '100%', height: '100%' };
-	if (useStoryEditorStackTileBox) {
+	if (carouselSlideLayout) {
+		rootFlexSizing = carouselSlideLayout.rootFlexSizing;
+	} else if (useStoryEditorStackTileBox) {
 		rootFlexSizing = {};
 	} else if (isTemplateGallery) {
 		/* Template content slots size to copy; absolute 100% height collapses in auto rows. */
@@ -154,6 +161,11 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 			minHeight: 'clamp(5.5rem, 16vw, 11rem)',
 		};
 	}
+
+	const contentUsesFlowLayout =
+		carouselSlideLayout?.contentUsesFlowLayout ||
+		sliderAdaptiveHeight ||
+		isTemplateGallery;
 
 	const inner =
 		kind === 'shortcode' ? (
@@ -246,17 +258,21 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 			<div
 				className="modula-item-content modula-item-content--embedded"
 				style={{
-					position:
-						sliderAdaptiveHeight || isTemplateGallery
-							? 'relative'
-							: 'absolute',
-					...(sliderAdaptiveHeight || isTemplateGallery
-						? {}
-						: { inset: 0 }),
+					position: contentUsesFlowLayout ? 'relative' : 'absolute',
+					...(contentUsesFlowLayout ? {} : { inset: 0 }),
 					zIndex: 2,
 					/* AdaptiveHeight viewport uses this node's height (slide lastElementChild). */
 					...(sliderAdaptiveHeight
 						? { minHeight: 'clamp(5.5rem, 16vw, 11rem)' }
+						: {}),
+					...(carouselSlideLayout?.contentUsesFlowLayout
+						? {
+								flex: '1 1 auto',
+								minHeight: 0,
+								height: '100%',
+								display: 'flex',
+								flexDirection: 'column',
+							}
 						: {}),
 					...(isContentBlock
 						? {

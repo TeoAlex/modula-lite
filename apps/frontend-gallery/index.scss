@@ -24,13 +24,26 @@
 	/*
 	 * React tiles: picture + dim overlay + figc share one shell so hover zoom
 	 * does not outgrow the tint layer.
+	 *
+	 * Natural-height layouts (masonry, parallax) size the tile from the image.
+	 * An absolute shell would collapse `.modula-item` to 0 height and
+	 * `overflow: hidden` would clip the photo. Fill-slot tiles already have a
+	 * definite box (uniform/fit/creative/custom); pin the shell to that box.
+	 * Flex column keeps `.modula-uniform-grid__media` (`flex: 1`) filling the tile.
 	 */
 	.modula-items .modula-item>.modula-item-hover-media {
-		position: absolute;
-		inset: 0;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
 		overflow: hidden;
 		transform-origin: center center;
 		z-index: 0;
+	}
+
+	.modula-items .modula-item>.modula-item-hover-media:has(.modula-item-picture-stack--fill-parent) {
+		position: absolute;
+		inset: 0;
 	}
 
 	/*
@@ -488,6 +501,32 @@
 	&.modula-slider--adaptive-height .modula-items.f-carousel .f-carousel__slide.modula-item--embedded,
 	&.modula-slider--adaptive-height .modula-items.f-carousel .f-carousel__slide.modula-item--embedded .modula-item-content--embedded {
 		min-height: clamp(5.5rem, 16vw, 11rem);
+	}
+
+	/*
+	 * Fixed-height slider: embedded slides share the same aspect box as image slides
+	 * (.modula-slider-image-wrapper). Without it the track height collapses and peek /
+	 * visible-at-once / advance-by break for content blocks.
+	 */
+	.modula-items.f-carousel .f-carousel__slide.modula-item--embedded {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	&.modula-slider--fixed-height .modula-items.f-carousel .f-carousel__slide.modula-item--embedded {
+		aspect-ratio: var(--modula-slider-slide-aspect, 16 / 9);
+		flex: 0 0 auto;
+		height: auto;
+	}
+
+	&.modula-slider--fixed-height .modula-items.f-carousel .f-carousel__slide.modula-item--embedded .modula-item-content--embedded {
+		position: relative;
+		inset: unset;
+		flex: 1 1 auto;
+		min-height: 0;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
 	}
 
 	&.modula-slider--adaptive-height .modula-items.f-carousel .f-carousel__slide .modula-item-picture-stack {
