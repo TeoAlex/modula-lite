@@ -157,10 +157,18 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 	} else if (isCarouselSlide && sliderAdaptiveHeight) {
 		/* Fancyapps measures lastElementChild — floor matches masonry embedded tiles. */
 		rootFlexSizing = {
-			width: '100%',
 			height: 'auto',
 			minHeight: 'clamp(5.5rem, 16vw, 11rem)',
 		};
+	}
+
+	/*
+	 * Fancyapps sets slide width via --f-carousel-slide-width on .f-carousel__slide;
+	 * inline width:100% overrides it and breaks peek / visible-at-once (GalleryItemMarkup parity).
+	 */
+	if (isCarouselSlide && rootFlexSizing.width) {
+		const { width: _slideWidth, ...withoutWidth } = rootFlexSizing;
+		rootFlexSizing = withoutWidth;
 	}
 
 	const contentUsesFlowLayout =

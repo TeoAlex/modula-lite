@@ -66,4 +66,15 @@ describe('content block tile overflow', () => {
 		expect(itemSrc).toMatch(/resolveContentBlockTileOverflow/);
 		expect(itemSrc).not.toMatch(/overflow:\s*['"]auto['"]/);
 	});
+
+	it('wires EmbeddedGalleryItem without inline carousel slide width', () => {
+		const itemSrc = fs.readFileSync(
+			path.join(__dirname, '../components/EmbeddedGalleryItem.jsx'),
+			'utf8'
+		);
+		expect(itemSrc).toMatch(
+			/inline width:100% overrides it and breaks peek/
+		);
+		expect(itemSrc).toMatch(/isCarouselSlide && rootFlexSizing\.width/);
+	});
 });

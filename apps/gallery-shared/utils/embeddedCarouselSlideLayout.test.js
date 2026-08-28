@@ -21,7 +21,6 @@ describe('embedded carousel slide layout (content block parity)', () => {
 		);
 		expect(layout).toEqual({
 			rootFlexSizing: {
-				width: '100%',
 				height: 'auto',
 				minWidth: 0,
 				minHeight: 0,
@@ -29,6 +28,17 @@ describe('embedded carousel slide layout (content block parity)', () => {
 			},
 			contentUsesFlowLayout: true,
 		});
+	});
+
+	it('does not set inline slide width (peek uses --f-carousel-slide-width)', () => {
+		const layout = resolveEmbeddedCarouselSlideLayout(
+			{
+				type: 'slider',
+				sliderCarousel: { adaptiveHeight: false, slideAspectRatio: '16 / 9' },
+			},
+			true
+		);
+		expect(layout?.rootFlexSizing).not.toHaveProperty('width');
 	});
 
 	it('adaptive-height slider leaves embedded layout to existing path', () => {
@@ -45,7 +55,10 @@ describe('embedded carousel slide layout (content block parity)', () => {
 
 	it('non-carousel contexts do not apply slider embedded sizing', () => {
 		expect(
-			resolveEmbeddedCarouselSlideLayout({ type: 'justified-grid' }, false)
+			resolveEmbeddedCarouselSlideLayout(
+				{ type: 'justified-grid' },
+				false
+			)
 		).toBeNull();
 	});
 });
@@ -86,8 +99,8 @@ describe('slider carousel settings (layout-agnostic catalog)', () => {
 	});
 
 	it('advance by exposes a navigation step when scroll differs from visible count', () => {
-		const { navigationSteps, navigationStepBySlide } = sliderSettingsToCarousel(
-			{
+		const { navigationSteps, navigationStepBySlide } =
+			sliderSettingsToCarousel({
 				general: { type: 'slider' },
 				slider: {
 					slidesToShow: 3,
@@ -95,8 +108,7 @@ describe('slider carousel settings (layout-agnostic catalog)', () => {
 					centerMode: false,
 				},
 				layout: { gutter: 10 },
-			}
-		);
+			});
 		expect(navigationStepBySlide).toBe(2);
 		expect(navigationSteps.desktop).toBe(2);
 	});

@@ -28,7 +28,7 @@ export function resolveEmbeddedCarouselSlideLayout(config, isCarouselSlide) {
 			: '16 / 9';
 	return {
 		rootFlexSizing: {
-			width: '100%',
+			/* Width omitted — Fancyapps sets --f-carousel-slide-width on the slide. */
 			height: 'auto',
 			minWidth: 0,
 			minHeight: 0,
