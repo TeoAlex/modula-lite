@@ -6,10 +6,11 @@ How the settings-editor **live preview** mounts the same React gallery stack as 
 
 Apps must not import deep paths under `gallery-shared/`. Use:
 
-| Entry                    | Consumers                         | Role                                                                                                                                        |
-| ------------------------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gallery-shared/runtime` | `frontend-gallery`                | Visitor bootstrap: `Gallery`, store, data loader, layout registry loader, lightbox session                                                  |
-| `gallery-shared/preview` | `gallery-editor`, `albums-editor` | Settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy. Remaining leaf `export *` (filter CSS, lightbox category preview, content-block helpers, identity, custom-grid, templates, social icons) stay until a later spec. |
+| Entry                    | Consumers          | Role                                                                                                                                                                                                                                                                   |
+| ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gallery-shared/runtime` | `frontend-gallery` | Visitor bootstrap: `Gallery`, store, data loader, layout registry loader, lightbox session                                                                                                                                                                             |
+| `gallery-shared/preview` | `gallery-editor`   | Settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy. Remaining leaf `export *` (filter CSS, lightbox category preview, content-block helpers, identity, custom-grid, templates, social icons) stay until a later spec. |
+| `gallery-shared/preview` | `albums-editor`    | Layout policy on album grouped settings writes (width clamp, fit-grid align). Milestone 1 has no settings-editor preview — placeholder canvas only. Do not treat albums-editor as a canvas host.                                                                       |
 
 See ADR 0007 and ADR 0008. Internal `gallery-shared` code keeps relative imports.
 
@@ -24,7 +25,6 @@ After the preview store factory, preview catalog commit, and layout policy cutov
 - Gallery-item identity, embedded kinds, video model, custom-grid packer/scale, uniform-grid columns/tile aspect (crop hints), pagination CSS, social icon SVGs, template definitions, `DEFAULT_GALLERY_TYPE`
 
 Width clamp, type-flag helpers, polaroid constants, image-focus support, caption-placement helpers, slice actions, `createGalleryStore`, `buildPreloadedState`, and the items-only catalog write are **not** public on this barrel; ask layout policy or the four preview operations instead.
-
 
 ## Purpose
 

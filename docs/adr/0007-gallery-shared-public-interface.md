@@ -4,4 +4,6 @@ Apps imported arbitrary deep paths under `apps/gallery-shared/` because the webp
 
 We split the legal import surface into two entry modules: `gallery-shared/runtime` (visitor bootstrap — `Gallery`, store, data loader, layout registry loader, lightbox session teardown) and `gallery-shared/preview` (settings-editor preview bridge — eager layouts, preview contexts, store slice actions, item identity, filter/pagination preview CSS, lightbox preview helpers). Gallery-editor, albums-editor, and frontend-gallery must import only those paths; ESLint `no-restricted-imports` blocks deep `gallery-shared/*` imports. Code inside `apps/gallery-shared/` keeps relative imports.
 
+The albums editor is a legal `gallery-shared/preview` consumer for layout policy on album grouped settings writes. It is not a settings-editor preview host: milestone 1 is a settings shell and placeholder canvas. Do not read this ADR as “albums-editor must mount `createPreviewStore`.”
+
 `index.js` re-exports `runtime` only (legacy alias safety); new code should not import bare `gallery-shared`.
