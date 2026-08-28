@@ -125,6 +125,8 @@
 		.modula-item-content--embedded {
 			display: flex;
 			align-items: stretch;
+			overflow-x: hidden;
+			overflow-y: auto;
 		}
 
 		.modula-embedded-block-inner {

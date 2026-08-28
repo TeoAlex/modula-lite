@@ -1,11 +1,13 @@
 import {
+	CONTENT_BLOCK_CREATE_DEFAULT_BACKGROUND,
+	CONTENT_BLOCK_CREATE_DEFAULT_HEIGHT,
+	CONTENT_BLOCK_CREATE_DEFAULT_WIDTH,
 	DEFAULT_BLOCK_BACKGROUND_OVERLAY_OPACITY,
 	DEFAULT_BLOCK_BACKGROUND_POSITION,
 	DEFAULT_BLOCK_BACKGROUND_REPEAT,
 	DEFAULT_BLOCK_BACKGROUND_SIZE,
 	DEFAULT_BLOCK_FONT_PRESET,
 	DEFAULT_BLOCK_PADDING_PRESET,
-	DEFAULT_CONTENT_BLOCK_BACKGROUND,
 	isContentBlockGalleryItemRow,
 	isEmbeddedGalleryItemRow,
 } from 'gallery-shared/preview';
@@ -107,10 +109,9 @@ export function buildNewContentBlockRow(coreItems, opts = {}) {
 				? opts.blockBodyHtml
 				: '<p></p>',
 		blockBackgroundColor:
-			typeof opts.blockBackgroundColor === 'string' &&
-			opts.blockBackgroundColor.trim() !== ''
-				? opts.blockBackgroundColor
-				: DEFAULT_CONTENT_BLOCK_BACKGROUND,
+			typeof opts.blockBackgroundColor === 'string'
+				? opts.blockBackgroundColor.trim()
+				: CONTENT_BLOCK_CREATE_DEFAULT_BACKGROUND,
 		blockTextColor:
 			typeof opts.blockTextColor === 'string' ? opts.blockTextColor : '',
 		blockPaddingPreset:
@@ -127,8 +128,8 @@ export function buildNewContentBlockRow(coreItems, opts = {}) {
 		blockBackgroundSize: DEFAULT_BLOCK_BACKGROUND_SIZE,
 		blockBackgroundPosition: DEFAULT_BLOCK_BACKGROUND_POSITION,
 		blockBackgroundRepeat: DEFAULT_BLOCK_BACKGROUND_REPEAT,
-		width: 2,
-		height: 2,
+		width: CONTENT_BLOCK_CREATE_DEFAULT_WIDTH,
+		height: CONTENT_BLOCK_CREATE_DEFAULT_HEIGHT,
 	};
 }
 

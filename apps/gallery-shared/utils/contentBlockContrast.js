@@ -7,6 +7,16 @@
 /** Cleared / transparent tile fill. Empty string is the stored form of “no solid tint”. */
 export const DEFAULT_CONTENT_BLOCK_BACKGROUND = '';
 
+/**
+ * Persisted create fill for Add new → Content block (not a migration of existing rows).
+ * Mid-tone rgba so a fresh block is visible on both light and dark editor chrome.
+ */
+export const CONTENT_BLOCK_CREATE_DEFAULT_BACKGROUND = 'rgba(232, 234, 237, 1)';
+
+/** Create span (custom-grid units / justified aspect) for Add new → Content block. */
+export const CONTENT_BLOCK_CREATE_DEFAULT_WIDTH = 4;
+export const CONTENT_BLOCK_CREATE_DEFAULT_HEIGHT = 2;
+
 /** @deprecated Kept for older call sites that still expect a solid demo yellow. Prefer ''. */
 export const LEGACY_CONTENT_BLOCK_DEMO_BACKGROUND = '#ffd43b';
 

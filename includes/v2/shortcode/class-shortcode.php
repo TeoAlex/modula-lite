@@ -1451,7 +1451,7 @@ class Shortcode {
 	private function embedded_tile_inline_style( array $json_item, string $kind ): string {
 		$pad_preset = isset( $json_item['blockPaddingPreset'] ) ? (string) $json_item['blockPaddingPreset'] : 'default';
 		$pad        = \Modula_Frontend_Adapter::content_block_padding_css( $pad_preset );
-		$parts      = array( 'box-sizing:border-box', 'width:100%', 'height:100%', 'padding:' . $pad, 'overflow:auto' );
+		$parts      = array( 'box-sizing:border-box', 'width:100%', 'height:100%', 'padding:' . $pad, 'overflow-x:hidden', 'overflow-y:auto' );
 		if ( \Modula\V2\Images\Adapter::ITEM_KIND_CONTENT_BLOCK === $kind ) {
 			$parts = array_merge(
 				$parts,

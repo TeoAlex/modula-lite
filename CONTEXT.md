@@ -8,6 +8,14 @@ WordPress gallery product: one shared gallery runtime mounted from two hosts —
 A real tile in a gallery: image, video, content block, or shortcode.
 _Avoid_: Photo (too narrow), row (ambiguous with store index)
 
+**Content block**:
+A gallery item that holds authored title, body, and optional background — not an attachment. It is a first-class slide/tile in every layout (including Slider peek, visible-at-once, and advance-by), same catalog as images.
+_Avoid_: Embedded tile (implementation nickname), HTML block, poster (too narrow)
+
+**Content block create defaults**:
+The persisted span and fill assigned when Add new creates a content block: `width`×`height` `4`×`2` (global, all gallery types) and a mid-tone `blockBackgroundColor` (rgba) that contrasts with both light and dark editor chrome. Only new rows get them — existing blocks are unchanged.
+_Avoid_: Editor paper surface (preview-only affordance), demo placeholder copy (when color alone suffices), layout-aware create spans
+
 **Preview catalog**:
 The list of gallery items the settings-editor preview shows. It contains only gallery items, never preview page dividers.
 _Avoid_: Display items, items array, mixed list
@@ -20,9 +28,17 @@ _Avoid_: Page-break, editorPageBreak, pagination (that is visitor chrome)
 The React app that loads in wp-admin when you open a gallery (`gallery-editor`).
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
+**Albums editor**:
+The React app that loads in wp-admin when you open an album (`albums-editor`). Milestone 1 is a settings shell plus a placeholder canvas; it is not a settings-editor preview.
+_Avoid_: Gallery editor, album preview (when you mean the placeholder)
+
+**Album grouped settings**:
+The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is `general.albumType` (`grid` or `custom-grid`), not a gallery type.
+_Avoid_: Grouped settings (that is a gallery), album config, general.type (gallery type)
+
 **Settings-editor preview**:
 The live gallery canvas inside the gallery editor. It mounts the same shared `Gallery` as the visitor gallery; visitor chrome is off. See ADR 0006.
-_Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas)
+_Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), albums-editor placeholder
 
 **Visitor gallery**:
 The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
@@ -45,7 +61,7 @@ The runtime projection layouts and visitor chrome read. Derived from grouped set
 _Avoid_: Flat config (as the name of the concept), dual-write, settings
 
 **Grouped field write**:
-Changing one field in the gallery editor’s grouped settings: coerce the value, set it on the form, and apply any couplings that belong with that field’s path.
+Changing one field in grouped settings (gallery editor) or album grouped settings (albums editor): coerce the value, set it on the form, and apply any couplings that belong with that field’s path.
 _Avoid_: Side effects (as the name of the write), settings mutation, setFieldValue (the form primitive alone)
 
 **Layout registry**:
@@ -73,5 +89,5 @@ The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that 
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 
 **Public gallery-shared interface**:
-The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy). Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007.
+The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy). The albums editor may import `gallery-shared/preview` for layout policy; it does not mount a settings-editor preview. Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007.
 _Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias

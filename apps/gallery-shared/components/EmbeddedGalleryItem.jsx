@@ -20,6 +20,7 @@ import {
 	blockFontFamilyCss,
 	blockPaddingToCss,
 } from '../utils/contentBlockLayout';
+import { resolveContentBlockTileOverflow } from '../utils/contentBlockTileOverflow';
 import {
 	isContentBlockGalleryItemRow,
 	isEmbeddedGalleryItemRow,
@@ -278,7 +279,7 @@ function EmbeddedGalleryItem({ itemData, config, style = null }) {
 						? {
 								boxSizing: 'border-box',
 								padding: padCss,
-								overflow: 'auto',
+								...resolveContentBlockTileOverflow(),
 							}
 						: {}),
 				}}

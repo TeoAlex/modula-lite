@@ -41,6 +41,7 @@ export * from './utils/filterImageUsageCounts';
 export * from './utils/contentBlockContrast';
 export * from './utils/contentBlockBackground';
 export * from './utils/contentBlockLayout';
+export * from './utils/contentBlockTileOverflow';
 export * from './utils/collectGalleryImageRowsForLightboxPreview';
 export * from './utils/buildLightboxPreviewSlides';
 export * from './utils/lightboxSettingsToFancyboxOpts';
