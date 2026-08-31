@@ -41,6 +41,23 @@
 	font-weight: 600;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
+	vertical-align: middle;
+}
+
+.post-type-modula-gallery
+	.wp-list-table
+	.column-title
+	.post-state:has(.modula-beta-badge),
+.post-type-modula-gallery
+	.wp-list-table
+	.column-title
+	.post-state:has(.modula-try-beta) {
+	font-weight: 400;
+	color: inherit;
+}
+
+.post-type-modula-gallery .wp-list-table .column-title .modula-try-beta {
+	vertical-align: middle;
 }
 
 body.modula-awaiting-editor-choice #wpbody-content #poststuff,

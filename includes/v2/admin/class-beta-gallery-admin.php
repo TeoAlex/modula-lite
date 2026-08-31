@@ -27,6 +27,8 @@ class Beta_Gallery_Admin {
 		add_action( 'admin_action_modula_try_beta_gallery', array( __CLASS__, 'handle_try_beta' ) );
 		add_action( 'admin_action_modula_gallery_editor_choice', array( __CLASS__, 'handle_editor_choice' ) );
 		add_action( 'current_screen', array( __CLASS__, 'apply_create_choice' ), 5 );
+		add_filter( 'post_row_actions', array( __CLASS__, 'filter_row_actions' ), 11, 2 );
+		add_filter( 'display_post_states', array( __CLASS__, 'filter_post_states' ), 10, 2 );
 		add_filter( 'admin_body_class', array( __CLASS__, 'filter_body_class' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'admin_footer', array( __CLASS__, 'render_create_modal' ) );
@@ -191,7 +193,7 @@ class Beta_Gallery_Admin {
 			true
 		);
 
-		$post_id = \Modula\V2\Beta_Settings::current_gallery_id();
+		$post_id    = \Modula\V2\Beta_Settings::current_gallery_id();
 		$choice_url = '';
 		if ( $post_id ) {
 			$choice_url = add_query_arg(
@@ -241,6 +243,77 @@ class Beta_Gallery_Admin {
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Always-visible control next to the gallery title (same place as Draft / Password protected).
+	 *
+	 * @param array<string, string> $post_states States after the title.
+	 * @param \WP_Post              $post        Current post.
+	 * @return array<string, string>
+	 */
+	public static function filter_post_states( $post_states, $post ) {
+		if ( ! $post instanceof \WP_Post || 'modula-gallery' !== $post->post_type ) {
+			return $post_states;
+		}
+
+		if ( \Modula\V2\Beta_Settings::is_beta_gallery( $post->ID ) ) {
+			$post_states['modula_beta'] = '<span class="modula-beta-badge">' . esc_html__( 'Beta', 'modula-best-grid-gallery' ) . '</span>';
+			return $post_states;
+		}
+
+		if ( current_user_can( 'edit_post', $post->ID ) ) {
+			$post_states['try_beta_modula'] = self::try_beta_link_html( $post->ID, 'button button-small modula-try-beta' );
+		}
+
+		return $post_states;
+	}
+
+	/**
+	 * Hover row action on classic galleries (same control as the Beta column).
+	 *
+	 * @param array<string, string> $actions Row actions.
+	 * @param \WP_Post              $post    Current post.
+	 * @return array<string, string>
+	 */
+	public static function filter_row_actions( $actions, $post ) {
+		if ( ! $post instanceof \WP_Post || 'modula-gallery' !== $post->post_type ) {
+			return $actions;
+		}
+		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+			return $actions;
+		}
+		if ( \Modula\V2\Beta_Settings::is_beta_gallery( $post->ID ) ) {
+			return $actions;
+		}
+
+		$link = self::try_beta_link_html( $post->ID );
+
+		if ( isset( $actions['duplicate_modula'] ) ) {
+			$out = array();
+			foreach ( $actions as $key => $html ) {
+				$out[ $key ] = $html;
+				if ( 'duplicate_modula' === $key ) {
+					$out['try_beta_modula'] = $link;
+				}
+			}
+			return $out;
+		}
+
+		$actions['try_beta_modula'] = $link;
+		return $actions;
+	}
+
+	/**
+	 * Anchored Try the beta control.
+	 *
+	 * @param int    $post_id Gallery post ID.
+	 * @param string $class   Optional extra class attribute.
+	 * @return string
+	 */
+	private static function try_beta_link_html( $post_id, $class = '' ) {
+		$class_attr = '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '';
+		return '<a href="' . esc_url( self::try_beta_url( $post_id ) ) . '"' . $class_attr . '>' . esc_html__( 'Try the beta', 'modula-best-grid-gallery' ) . '</a>';
 	}
 
 	/**
