@@ -56,6 +56,14 @@ _Avoid_: Frontend (ambiguous with CSS/JS bundles)
 Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gallery. Hidden in the settings-editor preview.
 _Avoid_: Frontend UI, backend extras
 
+**Modula comment**:
+A WordPress comment of type `modula_comment` on a gallery, tied to a gallery item. It shows in the visitor lightbox, not on the attachment page.
+_Avoid_: comments through Modula, WordPress comment (core comments on posts, pages, or attachments)
+
+**Guest comment**:
+A Modula comment from a visitor who is not logged in. Allowed when WordPress does not require registration to comment.
+_Avoid_: anonymous REST comment (that is the transport), unauthenticated spam
+
 **Display context**:
 Whether the shared runtime is the visitor gallery or the settings-editor preview (`settings-editor-preview`). See ADR 0006.
 _Avoid_: Mode, environment, backend flag
