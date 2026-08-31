@@ -18,6 +18,8 @@ class Listing_Controller {
 
 	const PAGE_SLUG = 'modula-gallery-listing';
 
+	const VIEW_META_KEY = 'modula_gallery_listing_view';
+
 	/**
 	 * @return void
 	 */
@@ -88,6 +90,43 @@ class Listing_Controller {
 						'default'           => 'desc',
 						'sanitize_callback' => 'sanitize_key',
 					),
+					'type'         => array(
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_key',
+					),
+					'hasProofing'  => array(
+						'required'          => false,
+						'type'              => 'boolean',
+						'default'           => false,
+					),
+					'hasPassword'  => array(
+						'required'          => false,
+						'type'              => 'boolean',
+						'default'           => false,
+					),
+					'hasVideos'    => array(
+						'required'          => false,
+						'type'              => 'boolean',
+						'default'           => false,
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/listing/view',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( __CLASS__, 'get_listing_view' ),
+					'permission_callback' => array( __CLASS__, 'check_list_access' ),
+				),
+				array(
+					'methods'             => \WP_REST_Server::EDITABLE,
+					'callback'            => array( __CLASS__, 'update_listing_view' ),
+					'permission_callback' => array( __CLASS__, 'check_list_access' ),
 				),
 			)
 		);
@@ -235,21 +274,44 @@ class Listing_Controller {
 	 * @return \WP_REST_Response
 	 */
 	public static function get_listing( $request ) {
-		$page     = max( 1, (int) $request->get_param( 'page' ) );
-		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
-		$orderby  = (string) $request->get_param( 'orderby' );
-		$order    = strtolower( (string) $request->get_param( 'order' ) ) === 'asc' ? 'ASC' : 'DESC';
-		$search   = (string) $request->get_param( 'search' );
-		$status   = (string) $request->get_param( 'status' );
+		$page          = max( 1, (int) $request->get_param( 'page' ) );
+		$per_page      = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$orderby       = (string) $request->get_param( 'orderby' );
+		$order         = strtolower( (string) $request->get_param( 'order' ) ) === 'asc' ? 'ASC' : 'DESC';
+		$search        = (string) $request->get_param( 'search' );
+		$status        = (string) $request->get_param( 'status' );
+		$row_type      = (string) $request->get_param( 'type' );
+		$has_proofing  = rest_sanitize_boolean( $request->get_param( 'hasProofing' ) );
+		$has_password  = rest_sanitize_boolean( $request->get_param( 'hasPassword' ) );
+		$has_videos    = rest_sanitize_boolean( $request->get_param( 'hasVideos' ) );
+
+		if ( 'album' === $row_type && ! post_type_exists( 'modula-album' ) ) {
+			return rest_ensure_response(
+				array(
+					'rows'       => array(),
+					'pagination' => array(
+						'total'   => 0,
+						'pages'   => 0,
+						'page'    => $page,
+						'perPage' => $per_page,
+					),
+					'totals'     => self::get_listing_totals(),
+				)
+			);
+		}
 
 		if ( ! in_array( $orderby, array( 'date', 'title', 'modified' ), true ) ) {
 			$orderby = 'modified';
 		}
 
 		$post_status = self::resolve_post_status( $status );
+		$post_type   = 'gallery' === $row_type ? 'modula-gallery' : 'modula-gallery';
+		if ( 'album' === $row_type ) {
+			$post_type = 'modula-album';
+		}
 
 		$query_args = array(
-			'post_type'              => 'modula-gallery',
+			'post_type'              => $post_type,
 			'post_status'            => $post_status,
 			'posts_per_page'         => $per_page,
 			'paged'                  => $page,
@@ -260,6 +322,24 @@ class Listing_Controller {
 			'update_post_meta_cache' => true,
 			'update_post_term_cache' => false,
 		);
+
+		if ( $has_password ) {
+			$query_args['modula_listing_has_password'] = true;
+			add_filter( 'posts_where', array( __CLASS__, 'filter_posts_where_has_password' ), 10, 2 );
+		}
+
+		if ( $has_videos ) {
+			$query_args['meta_query'][] = array(
+				'key'     => 'modula-images',
+				'value'   => 'video_',
+				'compare' => 'LIKE',
+			);
+		}
+
+		if ( $has_proofing ) {
+			$query_args['modula_listing_has_proofing'] = true;
+			add_filter( 'posts_clauses', array( __CLASS__, 'filter_posts_clauses_has_proofing' ), 10, 2 );
+		}
 
 		if ( '' !== $search ) {
 			$query_args['s'] = $search;
@@ -288,6 +368,13 @@ class Listing_Controller {
 
 		$query = new \WP_Query( $query_args );
 
+		if ( $has_password ) {
+			remove_filter( 'posts_where', array( __CLASS__, 'filter_posts_where_has_password' ), 10 );
+		}
+		if ( $has_proofing ) {
+			remove_filter( 'posts_clauses', array( __CLASS__, 'filter_posts_clauses_has_proofing' ), 10 );
+		}
+
 		$rows = array();
 		foreach ( $query->posts as $post ) {
 			$rows[] = self::build_gallery_row( $post );
@@ -307,6 +394,111 @@ class Listing_Controller {
 				'totals'     => $totals,
 			)
 		);
+	}
+
+	/**
+	 * GET persisted gallery listing view for the current user.
+	 *
+	 * @return \WP_REST_Response
+	 */
+	public static function get_listing_view() {
+		$user_id = get_current_user_id();
+		$stored  = get_user_meta( $user_id, self::VIEW_META_KEY, true );
+		if ( ! is_array( $stored ) ) {
+			$stored = array();
+		}
+		return rest_ensure_response( self::sanitize_persisted_view( $stored ) );
+	}
+
+	/**
+	 * PUT persisted gallery listing view for the current user.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public static function update_listing_view( $request ) {
+		$params    = $request->get_json_params();
+		$sanitized = self::sanitize_persisted_view( is_array( $params ) ? $params : array() );
+		update_user_meta( get_current_user_id(), self::VIEW_META_KEY, $sanitized );
+		return rest_ensure_response( $sanitized );
+	}
+
+	/**
+	 * @param array<string, mixed> $view Raw view payload.
+	 * @return array<string, mixed>
+	 */
+	private static function sanitize_persisted_view( $view ) {
+		$clean = array();
+
+		if ( isset( $view['type'] ) && in_array( $view['type'], array( 'table', 'grid' ), true ) ) {
+			$clean['type'] = $view['type'];
+		}
+
+		if ( isset( $view['fields'] ) && is_array( $view['fields'] ) ) {
+			$clean['fields'] = array_values(
+				array_filter(
+					array_map( 'sanitize_key', $view['fields'] )
+				)
+			);
+		}
+
+		if ( isset( $view['sort'] ) && is_array( $view['sort'] ) ) {
+			$field = isset( $view['sort']['field'] ) ? sanitize_key( $view['sort']['field'] ) : '';
+			$dir   = isset( $view['sort']['direction'] ) ? strtolower( (string) $view['sort']['direction'] ) : 'desc';
+			if ( '' !== $field ) {
+				$clean['sort'] = array(
+					'field'     => $field,
+					'direction' => 'asc' === $dir ? 'asc' : 'desc',
+				);
+			}
+		}
+
+		if ( isset( $view['perPage'] ) ) {
+			$clean['perPage'] = min( 100, max( 1, (int) $view['perPage'] ) );
+		}
+
+		if ( isset( $view['layout'] ) && is_array( $view['layout'] ) ) {
+			$clean['layout'] = $view['layout'];
+		}
+
+		if ( ! empty( $view['titleField'] ) ) {
+			$clean['titleField'] = sanitize_key( $view['titleField'] );
+		}
+
+		if ( ! empty( $view['mediaField'] ) ) {
+			$clean['mediaField'] = sanitize_key( $view['mediaField'] );
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * @param string    $where   WHERE clause.
+	 * @param \WP_Query $query   Query.
+	 * @return string
+	 */
+	public static function filter_posts_where_has_password( $where, $query ) {
+		if ( ! $query->get( 'modula_listing_has_password' ) ) {
+			return $where;
+		}
+		global $wpdb;
+		return $where . " AND {$wpdb->posts}.post_password != ''";
+	}
+
+	/**
+	 * @param array     $clauses Query clauses.
+	 * @param \WP_Query $query   Query.
+	 * @return array
+	 */
+	public static function filter_posts_clauses_has_proofing( $clauses, $query ) {
+		if ( ! $query->get( 'modula_listing_has_proofing' ) ) {
+			return $clauses;
+		}
+		global $wpdb;
+		$clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS modula_proofing_flat ON ({$wpdb->posts}.ID = modula_proofing_flat.post_id AND modula_proofing_flat.meta_key = 'modula-settings')";
+		$clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS modula_proofing_v2 ON ({$wpdb->posts}.ID = modula_proofing_v2.post_id AND modula_proofing_v2.meta_key = 'modula_settings_v2')";
+		$clauses['where'] .= " AND ( modula_proofing_flat.meta_value LIKE '%\"image_proofing\";i:1%' OR modula_proofing_flat.meta_value LIKE '%\"image_proofing\";s:1:\"1\"%' OR modula_proofing_v2.meta_value LIKE '%\"enabled\";b:1%' OR modula_proofing_v2.meta_value LIKE '%\"image_proofing\";b:1%' OR modula_proofing_v2.meta_value LIKE '%\"image_proofing\";i:1%' )";
+		return $clauses;
 	}
 
 	/**
@@ -391,7 +583,7 @@ class Listing_Controller {
 
 		$restore_status = '';
 		if ( 'trash' === $status ) {
-			$meta_status = get_post_meta( $id, '_wp_trash_meta_status', true );
+			$meta_status    = get_post_meta( $id, '_wp_trash_meta_status', true );
 			$restore_status = is_string( $meta_status ) && '' !== $meta_status
 				? sanitize_key( $meta_status )
 				: 'draft';

@@ -25,6 +25,7 @@ class Beta_Gallery_Admin {
 		}
 
 		add_action( 'admin_action_modula_try_beta_gallery', array( __CLASS__, 'handle_try_beta' ) );
+		add_action( 'admin_action_modula_convert_to_beta_gallery', array( __CLASS__, 'handle_convert_to_beta' ) );
 		add_action( 'admin_action_modula_gallery_editor_choice', array( __CLASS__, 'handle_editor_choice' ) );
 		add_action( 'current_screen', array( __CLASS__, 'apply_create_choice' ), 5 );
 		add_filter( 'post_row_actions', array( __CLASS__, 'filter_row_actions' ), 11, 2 );
@@ -69,6 +70,34 @@ class Beta_Gallery_Admin {
 		\Modula\V2\Beta_Settings::mark_as_beta_gallery( (int) $new_id );
 
 		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . (int) $new_id ) );
+		exit;
+	}
+
+	/**
+	 * Mark a classic gallery as Beta in place and open the gallery editor.
+	 *
+	 * @return void
+	 */
+	public static function handle_convert_to_beta() {
+		$post_id = isset( $_GET['post'] ) ? absint( wp_unslash( $_GET['post'] ) ) : 0;
+		if ( ! $post_id ) {
+			wp_die( esc_html__( 'No gallery to convert has been supplied!', 'modula-best-grid-gallery' ) );
+		}
+
+		check_admin_referer( 'convert-to-beta-gallery_' . $post_id );
+
+		if ( ! current_user_can( 'edit_post', $post_id ) || 'modula-gallery' !== get_post_type( $post_id ) ) {
+			wp_die( esc_html__( 'You are not allowed to convert this gallery.', 'modula-best-grid-gallery' ) );
+		}
+
+		if ( \Modula\V2\Beta_Settings::is_beta_gallery( $post_id ) ) {
+			wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $post_id ) );
+			exit;
+		}
+
+		\Modula\V2\Beta_Settings::mark_as_beta_gallery( $post_id );
+
+		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $post_id ) );
 		exit;
 	}
 
@@ -216,6 +245,7 @@ class Beta_Gallery_Admin {
 				'queryArg'       => self::QUERY_ARG,
 				'createNonce'    => wp_create_nonce( 'modula-gallery-create-choice' ),
 				'choiceUrl'      => $choice_url,
+				'convertConfirm' => __( 'Convert this gallery to the new editor? Its shortcode and URL stay the same.', 'modula-best-grid-gallery' ),
 			)
 		);
 	}
@@ -329,6 +359,20 @@ class Beta_Gallery_Admin {
 		return wp_nonce_url(
 			admin_url( 'admin.php?action=modula_try_beta_gallery&post=' . $post_id ),
 			'try-beta-gallery_' . $post_id
+		);
+	}
+
+	/**
+	 * Convert to beta URL for a listing row (in-place, same post ID).
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return string
+	 */
+	public static function convert_to_beta_url( $post_id ) {
+		$post_id = absint( $post_id );
+		return wp_nonce_url(
+			admin_url( 'admin.php?action=modula_convert_to_beta_gallery&post=' . $post_id ),
+			'convert-to-beta-gallery_' . $post_id
 		);
 	}
 }

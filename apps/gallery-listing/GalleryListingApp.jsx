@@ -1,19 +1,27 @@
-import { useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { DataViews } from '@wordpress/dataviews/wp';
 import { Button } from 'shared-ui/button/Button';
 import { getGalleryListingConfig } from './config';
 import { getListingActions } from './getListingActions';
 import { getListingFields } from './fields';
+import { mergePersistedListingView } from './listingViewPersistence';
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
 import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMutation';
+import { useListingViewMutation } from './query/useListingViewMutation';
+import { useListingViewQuery } from './query/useListingViewQuery';
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
 const DEFAULT_LAYOUTS = {
 	table: {
 		layout: {
 			primaryField: 'gallery',
+		},
+	},
+	grid: {
+		layout: {
+			previewSize: 200,
 		},
 	},
 };
@@ -23,8 +31,12 @@ const DEFAULT_LAYOUTS = {
  */
 export default function GalleryListingApp() {
 	const config = getGalleryListingConfig();
+	const viewQuery = useListingViewQuery();
+	const viewMutation = useListingViewMutation();
 	const [view, setView] = useState(DEFAULT_LISTING_VIEW);
+	const [viewReady, setViewReady] = useState(false);
 	const [selection, setSelection] = useState([]);
+	const saveTimerRef = useRef(null);
 	const { data, isLoading, isError, error } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
@@ -52,6 +64,35 @@ export default function GalleryListingApp() {
 		[duplicateMutation.mutateAsync, lifecycleMutation.mutateAsync]
 	);
 
+	useEffect(() => {
+		if (viewReady || viewQuery.isLoading) {
+			return;
+		}
+		setView(mergePersistedListingView(viewQuery.data));
+		setViewReady(true);
+	}, [viewQuery.data, viewQuery.isLoading, viewReady]);
+
+	useEffect(() => {
+		return () => {
+			if (saveTimerRef.current) {
+				window.clearTimeout(saveTimerRef.current);
+			}
+		};
+	}, []);
+
+	const handleChangeView = (nextView) => {
+		setView(nextView);
+		if (!viewReady) {
+			return;
+		}
+		if (saveTimerRef.current) {
+			window.clearTimeout(saveTimerRef.current);
+		}
+		saveTimerRef.current = window.setTimeout(() => {
+			viewMutation.mutate(nextView);
+		}, 400);
+	};
+
 	const rows = data?.rows || [];
 	const pagination = data?.pagination || {
 		total: 0,
@@ -62,6 +103,8 @@ export default function GalleryListingApp() {
 	const totals = data?.totals || { rows: 0, items: 0 };
 	const isMutating =
 		duplicateMutation.isPending || lifecycleMutation.isPending;
+	const listingBusy =
+		!viewReady || viewQuery.isLoading || isLoading || isMutating;
 
 	const hasActiveQuery =
 		Boolean(view.search && view.search.trim()) ||
@@ -97,7 +140,11 @@ export default function GalleryListingApp() {
 				</p>
 			) : null}
 
-			{!isLoading && !isError && rows.length === 0 && !hasActiveQuery ? (
+			{viewReady &&
+			!listingBusy &&
+			!isError &&
+			rows.length === 0 &&
+			!hasActiveQuery ? (
 				<div className="modula-gallery-listing__empty">
 					<p>{__('No galleries yet.', 'modula-best-grid-gallery')}</p>
 					{config.newGalleryUrl ? (
@@ -106,12 +153,12 @@ export default function GalleryListingApp() {
 						</Button>
 					) : null}
 				</div>
-			) : (
+			) : viewReady ? (
 				<DataViews
 					data={rows}
 					fields={fields}
 					view={view}
-					onChangeView={setView}
+					onChangeView={handleChangeView}
 					actions={actions}
 					selection={selection}
 					onChangeSelection={setSelection}
@@ -121,13 +168,13 @@ export default function GalleryListingApp() {
 					}}
 					defaultLayouts={DEFAULT_LAYOUTS}
 					getItemId={(item) => `${item.type}-${item.id}`}
-					isLoading={isLoading || isMutating}
+					isLoading={listingBusy}
 					searchLabel={__(
 						'Search galleries…',
 						'modula-best-grid-gallery'
 					)}
 				/>
-			)}
+			) : null}
 		</div>
 	);
 }

@@ -2,7 +2,7 @@
  * DataViews view ↔ GET modula/v2/listing query args.
  */
 
-/** @typedef {{ field: string, operator: string, value?: string|string[] }} ListingFilter */
+/** @typedef {{ field: string, operator: string, value?: string|string[]|boolean }} ListingFilter */
 
 /**
  * @typedef {Object} ListingView
@@ -13,10 +13,13 @@
  * @property {{ field: string, direction: 'asc'|'desc' }} [sort]
  * @property {ListingFilter[]} [filters]
  * @property {string[]} [fields]
+ * @property {string} [titleField]
+ * @property {string} [mediaField]
+ * @property {Record<string, unknown>} [layout]
  */
 
 /**
- * Default DataViews view for the gallery listing (ticket 01).
+ * Default DataViews view for the gallery listing.
  *
  * @type {ListingView}
  */
@@ -28,6 +31,8 @@ export const DEFAULT_LISTING_VIEW = {
 	sort: { field: 'updated', direction: 'desc' },
 	filters: [],
 	fields: ['gallery', 'items', 'shortcodes', 'status', 'updated'],
+	titleField: 'gallery',
+	mediaField: 'preview',
 };
 
 /** Status values that mean “everything” (non-trash library). */
@@ -83,6 +88,36 @@ function statusFromFilters(filters) {
 }
 
 /**
+ * @param {ListingFilter[]} filters
+ * @param {string} field
+ * @return {boolean|undefined}
+ */
+function isActiveOnlyShowFilter(filters, field) {
+	const match = filters.find((f) => f.field === field);
+	if (!match || match.value == null) {
+		return undefined;
+	}
+	const value = Array.isArray(match.value) ? match.value[0] : match.value;
+	return value === '1' || value === 1 || value === true || value === 'true';
+}
+
+/**
+ * @param {ListingFilter[]} filters
+ * @return {string|undefined}
+ */
+function rowTypeFromFilters(filters) {
+	const match = filters.find((f) => f.field === 'rowType');
+	if (!match || match.value == null) {
+		return undefined;
+	}
+	const value = Array.isArray(match.value) ? match.value[0] : match.value;
+	if (value === 'album' || value === 'gallery') {
+		return value;
+	}
+	return undefined;
+}
+
+/**
  * Map a DataViews view to listing REST query args.
  *
  * @param {ListingView} view
@@ -110,6 +145,21 @@ export function viewToListingQuery(view) {
 	const status = statusFromFilters(filters);
 	if (status) {
 		query.status = status;
+	}
+
+	const rowType = rowTypeFromFilters(filters);
+	if (rowType) {
+		query.type = rowType;
+	}
+
+	if (isActiveOnlyShowFilter(filters, 'hasProofing')) {
+		query.hasProofing = 1;
+	}
+	if (isActiveOnlyShowFilter(filters, 'hasPassword')) {
+		query.hasPassword = 1;
+	}
+	if (isActiveOnlyShowFilter(filters, 'hasVideos')) {
+		query.hasVideos = 1;
 	}
 
 	return query;

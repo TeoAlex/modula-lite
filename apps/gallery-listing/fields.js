@@ -17,6 +17,10 @@ const BADGE_LABELS = {
 	inAlbum: __('In Album', 'modula-best-grid-gallery'),
 };
 
+const ONLY_SHOW_ELEMENTS = [
+	{ value: '1', label: __('Yes', 'modula-best-grid-gallery') },
+];
+
 /**
  * @param {import('./listingRowToFields').ListingBadgeId[]} badges
  */
@@ -45,6 +49,25 @@ function RowBadges({ badges }) {
  */
 export function getListingFields() {
 	return [
+		{
+			id: 'preview',
+			label: __('Preview', 'modula-best-grid-gallery'),
+			enableSorting: false,
+			getValue: ({ item }) => item.thumbnailUrl || '',
+			render: ({ item }) =>
+				item.thumbnailUrl ? (
+					<img
+						className="modula-gallery-listing__thumb"
+						src={item.thumbnailUrl}
+						alt=""
+					/>
+				) : (
+					<span
+						className="modula-gallery-listing__thumb modula-gallery-listing__thumb--empty"
+						aria-hidden="true"
+					/>
+				),
+		},
 		{
 			id: 'gallery',
 			label: __('Gallery', 'modula-best-grid-gallery'),
@@ -180,6 +203,70 @@ export function getListingFields() {
 					return item.updatedAt;
 				}
 			},
+		},
+		{
+			id: 'created',
+			label: __('Created', 'modula-best-grid-gallery'),
+			enableSorting: true,
+			getValue: ({ item }) => item.createdAt,
+			render: ({ item }) => {
+				if (!item.createdAt) {
+					return '—';
+				}
+				try {
+					return humanTimeDiff(item.createdAt, Date.now());
+				} catch (e) {
+					return item.createdAt;
+				}
+			},
+		},
+		{
+			id: 'author',
+			label: __('Author', 'modula-best-grid-gallery'),
+			enableSorting: false,
+			getValue: ({ item }) => item.author?.name || '',
+			render: ({ item }) => item.author?.name || '—',
+		},
+		{
+			id: 'rowType',
+			label: __('Albums', 'modula-best-grid-gallery'),
+			enableSorting: false,
+			elements: [{ value: 'album', label: __('Albums', 'modula-best-grid-gallery') }],
+			filterBy: {
+				operators: ['is'],
+			},
+			getValue: ({ item }) => item.type,
+		},
+		{
+			id: 'hasProofing',
+			label: __('Proofing', 'modula-best-grid-gallery'),
+			enableSorting: false,
+			elements: ONLY_SHOW_ELEMENTS,
+			filterBy: {
+				operators: ['is'],
+			},
+			getValue: ({ item }) => (item.hasProofing ? '1' : '0'),
+		},
+		{
+			id: 'hasPassword',
+			label: __('Password protected', 'modula-best-grid-gallery'),
+			enableSorting: false,
+			elements: ONLY_SHOW_ELEMENTS,
+			filterBy: {
+				operators: ['is'],
+			},
+			getValue: ({ item }) => (item.hasPassword ? '1' : '0'),
+		},
+		{
+			id: 'hasVideos',
+			label: __('Videos', 'modula-best-grid-gallery'),
+			enableSorting: false,
+			elements: ONLY_SHOW_ELEMENTS,
+			filterBy: {
+				operators: ['is'],
+			},
+			getValue: ({ item }) =>
+				Number(item.items?.videos) > 0 ? '1' : '0',
 		},
 	];
 }

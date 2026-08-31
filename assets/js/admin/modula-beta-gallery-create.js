@@ -5,6 +5,19 @@
 	var modal = document.getElementById( 'modula-beta-create-modal' );
 	var pendingHref = '';
 
+	document.addEventListener( 'click', function ( event ) {
+		var convertLink = event.target.closest
+			? event.target.closest( 'a[data-modula-convert-beta]' )
+			: null;
+		if ( ! convertLink ) {
+			return;
+		}
+		var message = data.convertConfirm || '';
+		if ( message && ! window.confirm( message ) ) {
+			event.preventDefault();
+		}
+	} );
+
 	if ( ! modal ) {
 		return;
 	}

@@ -97,4 +97,20 @@ describe('viewToListingQuery', () => {
 		expect(query.orderby).toBe('modified');
 		expect(query.order).toBe('desc');
 	});
+
+	it('maps only-show filters to listing query args', () => {
+		const query = viewToListingQuery({
+			...DEFAULT_LISTING_VIEW,
+			filters: [
+				{ field: 'rowType', operator: 'is', value: 'album' },
+				{ field: 'hasProofing', operator: 'is', value: '1' },
+				{ field: 'hasPassword', operator: 'is', value: '1' },
+				{ field: 'hasVideos', operator: 'is', value: '1' },
+			],
+		});
+		expect(query.type).toBe('album');
+		expect(query.hasProofing).toBe(1);
+		expect(query.hasPassword).toBe(1);
+		expect(query.hasVideos).toBe(1);
+	});
 });

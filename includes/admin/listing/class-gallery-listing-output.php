@@ -77,7 +77,7 @@ class Gallery_Listing_Output {
 	}
 
 	/**
-	 * Beta column: Try the beta button or Beta badge.
+	 * Beta column: Convert to beta button or Beta badge.
 	 *
 	 * @param int $post_id Gallery post ID.
 	 * @return void
@@ -89,8 +89,12 @@ class Gallery_Listing_Output {
 			return;
 		}
 
-		$url = \Modula\V2\Admin\Beta_Gallery_Admin::try_beta_url( $post_id );
-		echo '<a class="button button-primary button-small" href="' . esc_url( $url ) . '">' . esc_html__( 'Try the beta', 'modula-best-grid-gallery' ) . '</a>';
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		$url = \Modula\V2\Admin\Beta_Gallery_Admin::convert_to_beta_url( $post_id );
+		echo '<a class="button button-primary button-small" href="' . esc_url( $url ) . '" data-modula-convert-beta>' . esc_html__( 'Convert to beta', 'modula-best-grid-gallery' ) . '</a>';
 	}
 
 	/**
