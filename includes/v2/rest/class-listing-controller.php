@@ -23,6 +23,23 @@ class Listing_Controller {
 	 */
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+		add_action( 'trashed_post', array( __CLASS__, 'clear_listing_totals_transient' ) );
+		add_action( 'untrashed_post', array( __CLASS__, 'clear_listing_totals_transient' ) );
+		add_action( 'before_delete_post', array( __CLASS__, 'clear_listing_totals_transient' ) );
+	}
+
+	/**
+	 * Drop cached header totals after trash/restore/delete.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return void
+	 */
+	public static function clear_listing_totals_transient( $post_id ) {
+		$post_type = get_post_type( $post_id );
+		if ( 'modula-gallery' !== $post_type && 'modula-album' !== $post_type ) {
+			return;
+		}
+		delete_transient( 'modula_v2_listing_totals' );
 	}
 
 	/**
@@ -372,24 +389,38 @@ class Listing_Controller {
 			$status = 'draft';
 		}
 
+		$restore_status = '';
+		if ( 'trash' === $status ) {
+			$meta_status = get_post_meta( $id, '_wp_trash_meta_status', true );
+			$restore_status = is_string( $meta_status ) && '' !== $meta_status
+				? sanitize_key( $meta_status )
+				: 'draft';
+			if ( ! in_array( $restore_status, array( 'publish', 'draft', 'private' ), true ) ) {
+				$restore_status = 'draft';
+			}
+		}
+
 		return array(
-			'id'           => $id,
-			'type'         => 'gallery',
-			'title'        => get_the_title( $post ) ? get_the_title( $post ) : __( '(no title)', 'modula-best-grid-gallery' ),
-			'status'       => $status,
-			'isBeta'       => \Modula\V2\Beta_Settings::is_beta_gallery( $id ),
-			'hasPassword'  => '' !== (string) $post->post_password,
-			'hasProofing'  => self::gallery_has_proofing( $id ),
-			'inAlbum'      => false,
-			'thumbnailUrl' => $thumbnail,
-			'layoutLabel'  => $layout_label,
-			'items'        => $item_counts,
-			'shortcode'    => sprintf( '[modula id="%d"]', $id ),
-			'updatedAt'    => gmdate( 'c', strtotime( $post->post_modified_gmt . ' UTC' ) ),
-			'createdAt'    => gmdate( 'c', strtotime( $post->post_date_gmt . ' UTC' ) ),
-			'author'       => $author,
-			'editUrl'      => get_edit_post_link( $id, 'raw' ) ? get_edit_post_link( $id, 'raw' ) : '',
-			'viewUrl'      => get_permalink( $id ) ? get_permalink( $id ) : '',
+			'id'            => $id,
+			'type'          => 'gallery',
+			'title'         => get_the_title( $post ) ? get_the_title( $post ) : __( '(no title)', 'modula-best-grid-gallery' ),
+			'status'        => $status,
+			'isBeta'        => \Modula\V2\Beta_Settings::is_beta_gallery( $id ),
+			'hasPassword'   => '' !== (string) $post->post_password,
+			'hasProofing'   => self::gallery_has_proofing( $id ),
+			'inAlbum'       => false,
+			'thumbnailUrl'  => $thumbnail,
+			'layoutLabel'   => $layout_label,
+			'items'         => $item_counts,
+			'shortcode'     => sprintf( '[modula id="%d"]', $id ),
+			'updatedAt'     => gmdate( 'c', strtotime( $post->post_modified_gmt . ' UTC' ) ),
+			'createdAt'     => gmdate( 'c', strtotime( $post->post_date_gmt . ' UTC' ) ),
+			'author'        => $author,
+			'editUrl'       => get_edit_post_link( $id, 'raw' ) ? get_edit_post_link( $id, 'raw' ) : '',
+			'viewUrl'       => get_permalink( $id ) ? get_permalink( $id ) : '',
+			'canEdit'       => current_user_can( 'edit_post', $id ),
+			'canDelete'     => current_user_can( 'delete_post', $id ),
+			'restoreStatus' => $restore_status,
 		);
 	}
 

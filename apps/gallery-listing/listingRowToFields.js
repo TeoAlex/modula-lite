@@ -31,6 +31,9 @@ import { _n, sprintf } from '@wordpress/i18n';
  * @property {{ name: string, initials: string }} author
  * @property {string} editUrl
  * @property {string} viewUrl
+ * @property {boolean} [canEdit]
+ * @property {boolean} [canDelete]
+ * @property {string} [restoreStatus]
  */
 
 /**

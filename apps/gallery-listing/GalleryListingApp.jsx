@@ -7,6 +7,7 @@ import { getListingActions } from './getListingActions';
 import { getListingFields } from './fields';
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
+import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMutation';
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
 const DEFAULT_LAYOUTS = {
@@ -23,18 +24,32 @@ const DEFAULT_LAYOUTS = {
 export default function GalleryListingApp() {
 	const config = getGalleryListingConfig();
 	const [view, setView] = useState(DEFAULT_LISTING_VIEW);
+	const [selection, setSelection] = useState([]);
 	const { data, isLoading, isError, error } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
+	const lifecycleMutation = useListingRowLifecycleMutation();
 	const fields = useMemo(() => getListingFields(), []);
 	const actions = useMemo(
 		() =>
 			getListingActions({
 				duplicateListingRow: (item) =>
 					duplicateMutation.mutateAsync(item),
+				trashListingRows: (items) =>
+					lifecycleMutation
+						.mutateAsync({ action: 'trash', items })
+						.then(() => setSelection([])),
+				restoreListingRows: (items) =>
+					lifecycleMutation
+						.mutateAsync({ action: 'restore', items })
+						.then(() => setSelection([])),
+				deleteListingRows: (items) =>
+					lifecycleMutation
+						.mutateAsync({ action: 'delete', items })
+						.then(() => setSelection([])),
 			}),
-		// mutateAsync is stable on the mutation result.
+		// mutateAsync identities are stable enough for this shell.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[duplicateMutation.mutateAsync]
+		[duplicateMutation.mutateAsync, lifecycleMutation.mutateAsync]
 	);
 
 	const rows = data?.rows || [];
@@ -45,6 +60,8 @@ export default function GalleryListingApp() {
 		perPage: view.perPage || 20,
 	};
 	const totals = data?.totals || { rows: 0, items: 0 };
+	const isMutating =
+		duplicateMutation.isPending || lifecycleMutation.isPending;
 
 	const hasActiveQuery =
 		Boolean(view.search && view.search.trim()) ||
@@ -96,13 +113,15 @@ export default function GalleryListingApp() {
 					view={view}
 					onChangeView={setView}
 					actions={actions}
+					selection={selection}
+					onChangeSelection={setSelection}
 					paginationInfo={{
 						totalItems: pagination.total,
 						totalPages: Math.max(1, pagination.pages),
 					}}
 					defaultLayouts={DEFAULT_LAYOUTS}
 					getItemId={(item) => `${item.type}-${item.id}`}
-					isLoading={isLoading || duplicateMutation.isPending}
+					isLoading={isLoading || isMutating}
 					searchLabel={__(
 						'Search galleries…',
 						'modula-best-grid-gallery'
