@@ -26,7 +26,9 @@ SECURITY.md
 /scripts
 .babelrc
 phpcs.xml
-/apps
+*.md
+*.test.js
+/docs
 webpack.config.notification-system.js
 !/includes/admin/wpchill/scripts/
 webpack.config.notification-system.js
