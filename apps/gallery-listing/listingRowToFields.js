@@ -13,6 +13,14 @@ import { _n, sprintf } from '@wordpress/i18n';
  */
 
 /**
+ * @typedef {Object} ListingShortcodeRow
+ * @property {string} id
+ * @property {string} label
+ * @property {string} code
+ * @property {string} [description]
+ */
+
+/**
  * @typedef {Object} ListingRow
  * @property {number} id
  * @property {'gallery'|'album'} type
@@ -27,6 +35,7 @@ import { _n, sprintf } from '@wordpress/i18n';
  * @property {string} layoutLabel
  * @property {ListingRowItems} items
  * @property {string} shortcode
+ * @property {{ rows?: ListingShortcodeRow[] }} [shortcodes]
  * @property {string} updatedAt
  * @property {string} createdAt
  * @property {{ name: string, initials: string }} author
@@ -44,6 +53,8 @@ import { _n, sprintf } from '@wordpress/i18n';
 /**
  * @typedef {Object} ListingRowFields
  * @property {string} shortcode
+ * @property {ListingShortcodeRow[]} shortcodeRows
+ * @property {boolean} hasExtraShortcodes
  * @property {ListingBadgeId[]} badges
  * @property {string} itemsPrimary
  * @property {string} itemsSecondary
@@ -114,6 +125,59 @@ function formatItems(items, type) {
 }
 
 /**
+ * Normalize shortcode rows for the shortcode cell.
+ *
+ * @param {ListingRow} row
+ * @return {{ shortcode: string, shortcodeRows: ListingShortcodeRow[], hasExtraShortcodes: boolean }}
+ */
+export function resolveListingShortcodes(row) {
+	const fallback =
+		typeof row?.shortcode === 'string' ? row.shortcode.trim() : '';
+	const rawRows = Array.isArray(row?.shortcodes?.rows)
+		? row.shortcodes.rows
+		: [];
+
+	/** @type {ListingShortcodeRow[]} */
+	const shortcodeRows = [];
+	for (const entry of rawRows) {
+		if (!entry || typeof entry !== 'object') {
+			continue;
+		}
+		const code = typeof entry.code === 'string' ? entry.code.trim() : '';
+		if (!code) {
+			continue;
+		}
+		shortcodeRows.push({
+			id:
+				typeof entry.id === 'string' && entry.id
+					? entry.id
+					: `row-${shortcodeRows.length}`,
+			label: typeof entry.label === 'string' ? entry.label : '',
+			code,
+			...(typeof entry.description === 'string'
+				? { description: entry.description }
+				: {}),
+		});
+	}
+
+	if (shortcodeRows.length === 0 && fallback) {
+		shortcodeRows.push({
+			id: 'primary',
+			label: '',
+			code: fallback,
+		});
+	}
+
+	const shortcode = shortcodeRows[0]?.code || fallback;
+
+	return {
+		shortcode,
+		shortcodeRows,
+		hasExtraShortcodes: shortcodeRows.length > 1,
+	};
+}
+
+/**
  * Map a listing row to column presentation fields.
  *
  * @param {ListingRow} row
@@ -136,9 +200,12 @@ export function listingRowToFields(row) {
 	}
 
 	const items = formatItems(row.items || {}, row.type || 'gallery');
+	const shortcodes = resolveListingShortcodes(row);
 
 	return {
-		shortcode: typeof row.shortcode === 'string' ? row.shortcode : '',
+		shortcode: shortcodes.shortcode,
+		shortcodeRows: shortcodes.shortcodeRows,
+		hasExtraShortcodes: shortcodes.hasExtraShortcodes,
 		badges,
 		itemsPrimary: items.primary,
 		itemsSecondary: items.secondary,

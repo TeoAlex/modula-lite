@@ -398,7 +398,7 @@ class Listing_Controller {
 			remove_filter( 'posts_clauses', array( __CLASS__, 'filter_posts_clauses_has_proofing' ), 10 );
 		}
 
-		$rows = array();
+		$rows         = array();
 		$in_album_map = array();
 		if ( post_type_exists( 'modula-album' ) ) {
 			$in_album_map = array_flip( self::get_gallery_ids_in_albums() );
@@ -703,6 +703,11 @@ class Listing_Controller {
 			}
 		}
 
+		$shortcode_rows = self::get_gallery_shortcode_rows( $id );
+		$shortcode      = ! empty( $shortcode_rows[0]['code'] )
+			? (string) $shortcode_rows[0]['code']
+			: sprintf( '[modula id="%d"]', $id );
+
 		return array(
 			'id'            => $id,
 			'type'          => 'gallery',
@@ -716,7 +721,10 @@ class Listing_Controller {
 			'thumbnailUrls' => $thumbnails,
 			'layoutLabel'   => $layout_label,
 			'items'         => $item_counts,
-			'shortcode'     => sprintf( '[modula id="%d"]', $id ),
+			'shortcode'     => $shortcode,
+			'shortcodes'    => array(
+				'rows' => $shortcode_rows,
+			),
 			'updatedAt'     => gmdate( 'c', strtotime( $post->post_modified_gmt . ' UTC' ) ),
 			'createdAt'     => gmdate( 'c', strtotime( $post->post_date_gmt . ' UTC' ) ),
 			'author'        => $author,
@@ -755,6 +763,16 @@ class Listing_Controller {
 			}
 		}
 
+		$shortcode = sprintf( '[modula-album id="%d"]', $id );
+		$shortcode_rows = array(
+			array(
+				'id'          => 'modula-album',
+				'label'       => __( 'Embed album', 'modula-best-grid-gallery' ),
+				'code'        => $shortcode,
+				'description' => '',
+			),
+		);
+
 		return array(
 			'id'            => $id,
 			'type'          => 'album',
@@ -768,7 +786,10 @@ class Listing_Controller {
 			'thumbnailUrls' => $thumbnails,
 			'layoutLabel'   => $layout_label,
 			'items'         => $item_counts,
-			'shortcode'     => sprintf( '[modula-album id="%d"]', $id ),
+			'shortcode'     => $shortcode,
+			'shortcodes'    => array(
+				'rows' => $shortcode_rows,
+			),
 			'updatedAt'     => gmdate( 'c', strtotime( $post->post_modified_gmt . ' UTC' ) ),
 			'createdAt'     => gmdate( 'c', strtotime( $post->post_date_gmt . ' UTC' ) ),
 			'author'        => $author,
@@ -777,6 +798,35 @@ class Listing_Controller {
 			'canEdit'       => current_user_can( 'edit_post', $id ),
 			'canDelete'     => current_user_can( 'delete_post', $id ),
 			'restoreStatus' => $restore_status,
+		);
+	}
+
+	/**
+	 * Gallery shortcode rows for the listing shortcode cell (same source as gallery editor).
+	 *
+	 * @param int $gallery_id Gallery ID.
+	 * @return list<array{id:string,label:string,code:string,description:string}>
+	 */
+	private static function get_gallery_shortcode_rows( $gallery_id ) {
+		$gallery_id = (int) $gallery_id;
+		if ( $gallery_id < 1 ) {
+			return array();
+		}
+
+		if ( class_exists( '\Modula\V2\Admin\Settings_Editor_Metabox', false ) ) {
+			$rows = \Modula\V2\Admin\Settings_Editor_Metabox::get_gallery_shortcode_rows_for_editor( $gallery_id );
+			if ( is_array( $rows ) && ! empty( $rows ) ) {
+				return array_values( $rows );
+			}
+		}
+
+		return array(
+			array(
+				'id'          => 'modula',
+				'label'       => __( 'Embed gallery', 'modula-best-grid-gallery' ),
+				'code'        => sprintf( '[modula id="%d"]', $gallery_id ),
+				'description' => '',
+			),
 		);
 	}
 

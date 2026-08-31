@@ -56,6 +56,10 @@ _Avoid_: WP list table, All galleries screen, dashboard, library, gallery editor
 One gallery or one album as it appears on the gallery listing.
 _Avoid_: Collection, library item, photo (a row is not a gallery item)
 
+**Shortcode cell**:
+The Shortcodes column control on a listing row: the primary embed shortcode with a copy affordance, and when more variants exist for that row, a menu to copy them. Same shortcode strings as the gallery editor; not a Pro-gated listing feature.
+_Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
+
 **Album grouped settings**:
 The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is `general.albumType` (`grid` or `custom-grid`), not a gallery type.
 _Avoid_: Grouped settings (that is a gallery), album config, general.type (gallery type)

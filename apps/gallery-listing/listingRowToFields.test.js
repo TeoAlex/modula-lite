@@ -138,4 +138,48 @@ describe('listingRowToFields', () => {
 			'draft'
 		);
 	});
+
+	it('uses shortcodes.rows[0].code as primary when rows exist', () => {
+		const fields = listingRowToFields(
+			galleryRow({
+				shortcode: '[modula id="stale"]',
+				shortcodes: {
+					rows: [
+						{
+							id: 'modula',
+							label: 'Embed gallery',
+							code: '[modula id="1975"]',
+						},
+						{
+							id: 'modula_link',
+							label: 'Link or image trigger',
+							code: '[modula-link id="1975"]',
+						},
+					],
+				},
+			})
+		);
+		expect(fields.shortcode).toBe('[modula id="1975"]');
+		expect(fields.shortcodeRows).toHaveLength(2);
+		expect(fields.shortcodeRows[1].code).toBe('[modula-link id="1975"]');
+		expect(fields.hasExtraShortcodes).toBe(true);
+	});
+
+	it('falls back to shortcode string when shortcodes.rows is empty', () => {
+		const fields = listingRowToFields(
+			galleryRow({
+				shortcode: '[modula-album id="88"]',
+				shortcodes: { rows: [] },
+			})
+		);
+		expect(fields.shortcode).toBe('[modula-album id="88"]');
+		expect(fields.shortcodeRows).toEqual([
+			{
+				id: 'primary',
+				label: '',
+				code: '[modula-album id="88"]',
+			},
+		]);
+		expect(fields.hasExtraShortcodes).toBe(false);
+	});
 });

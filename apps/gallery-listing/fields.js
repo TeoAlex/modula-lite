@@ -115,9 +115,7 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			label: __('Shortcodes', 'modula-best-grid-gallery'),
 			enableSorting: false,
 			getValue: ({ item }) => listingRowToFields(item).shortcode,
-			render: ({ item }) => (
-				<ShortcodeCell shortcode={listingRowToFields(item).shortcode} />
-			),
+			render: ({ item }) => <ShortcodeCell item={item} />,
 		},
 		{
 			id: 'status',

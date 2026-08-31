@@ -62,12 +62,12 @@ class Settings_Editor_Metabox {
 	}
 
 	/**
-	 * Shortcode rows for the gallery takeover sidebar (embed + Pro extras via filter).
+	 * Shortcode rows for the gallery takeover sidebar and gallery listing (embed + Pro extras via filter).
 	 *
 	 * @param int $post_id Gallery post ID.
 	 * @return list<array{id:string,label:string,code:string,description:string}>
 	 */
-	private static function get_gallery_shortcode_rows_for_editor( $post_id ) {
+	public static function get_gallery_shortcode_rows_for_editor( $post_id ) {
 		$post_id = (int) $post_id;
 		if ( $post_id <= 0 ) {
 			return array();
