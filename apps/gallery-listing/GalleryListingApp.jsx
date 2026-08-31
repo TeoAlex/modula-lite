@@ -1,0 +1,117 @@
+import { useMemo, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import { DataViews } from '@wordpress/dataviews/wp';
+import { Button } from 'shared-ui/button/Button';
+import { getGalleryListingConfig } from './config';
+import { getListingFields } from './fields';
+import { useListingQuery } from './query/useListingQuery';
+import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
+
+const DEFAULT_LAYOUTS = {
+	table: {
+		layout: {
+			primaryField: 'gallery',
+		},
+	},
+};
+
+/**
+ * Gallery listing app shell (ticket 01).
+ */
+export default function GalleryListingApp() {
+	const config = getGalleryListingConfig();
+	const [view, setView] = useState(DEFAULT_LISTING_VIEW);
+	const { data, isLoading, isError, error } = useListingQuery(view);
+	const fields = useMemo(() => getListingFields(), []);
+
+	const rows = data?.rows || [];
+	const pagination = data?.pagination || {
+		total: 0,
+		pages: 0,
+		page: 1,
+		perPage: view.perPage || 20,
+	};
+	const totals = data?.totals || { rows: 0, items: 0 };
+
+	const hasActiveQuery =
+		Boolean(view.search && view.search.trim()) ||
+		(Array.isArray(view.filters) && view.filters.length > 0);
+
+	return (
+		<div className="modula-gallery-listing">
+			<header className="modula-gallery-listing__header">
+				<div className="modula-gallery-listing__header-text">
+					<h1 className="modula-gallery-listing__title-heading">
+						{__('Galleries', 'modula-best-grid-gallery')}
+					</h1>
+					<p className="modula-gallery-listing__counts">
+						{formatListingCounts(totals.rows, totals.items)}
+					</p>
+				</div>
+				<div className="modula-gallery-listing__header-actions">
+					{config.newGalleryUrl ? (
+						<Button variant="primary" href={config.newGalleryUrl}>
+							{__('+ New gallery', 'modula-best-grid-gallery')}
+						</Button>
+					) : null}
+				</div>
+			</header>
+
+			{isError ? (
+				<p className="modula-gallery-listing__error" role="alert">
+					{error?.message ||
+						__(
+							'Could not load galleries.',
+							'modula-best-grid-gallery'
+						)}
+				</p>
+			) : null}
+
+			{!isLoading && !isError && rows.length === 0 && !hasActiveQuery ? (
+				<div className="modula-gallery-listing__empty">
+					<p>{__('No galleries yet.', 'modula-best-grid-gallery')}</p>
+					{config.newGalleryUrl ? (
+						<Button variant="primary" href={config.newGalleryUrl}>
+							{__('+ New gallery', 'modula-best-grid-gallery')}
+						</Button>
+					) : null}
+				</div>
+			) : (
+				<DataViews
+					data={rows}
+					fields={fields}
+					view={view}
+					onChangeView={setView}
+					paginationInfo={{
+						totalItems: pagination.total,
+						totalPages: Math.max(1, pagination.pages),
+					}}
+					defaultLayouts={DEFAULT_LAYOUTS}
+					getItemId={(item) => `${item.type}-${item.id}`}
+					isLoading={isLoading}
+					searchLabel={__(
+						'Search galleries…',
+						'modula-best-grid-gallery'
+					)}
+				/>
+			)}
+		</div>
+	);
+}
+
+/**
+ * @param {number} rows
+ * @param {number} items
+ * @return {string}
+ */
+function formatListingCounts(rows, items) {
+	const galleryLabel =
+		1 === rows
+			? __('1 gallery', 'modula-best-grid-gallery')
+			: `${rows} ${__('galleries', 'modula-best-grid-gallery')}`;
+	const itemLabel =
+		1 === items
+			? __('1 item', 'modula-best-grid-gallery')
+			: `${items} ${__('items', 'modula-best-grid-gallery')}`;
+	return `${galleryLabel} · ${itemLabel}`;
+}

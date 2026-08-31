@@ -1,7 +1,7 @@
 import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
 
 const DEFAULT_GALLERY_LIST_URL =
-	'/wp-admin/edit.php?post_type=modula-gallery';
+	'/wp-admin/edit.php?post_type=modula-gallery&page=modula-gallery-listing';
 
 /**
  * Gallery list admin URL from PHP bootstrap (`listUrl`).

@@ -462,7 +462,7 @@ class Settings_Editor_Metabox {
 			'sliderSyncingNavSizes'        => $slider_syncing_nav_size_labels,
 			'imageSizeDimensions'          => \Modula_Helper::get_image_sizes( false ),
 			'takeover'                     => $takeover,
-			'listUrl'                      => admin_url( 'edit.php?post_type=modula-gallery' ),
+			'listUrl'                      => \Modula\V2\Rest\Listing_Controller::admin_url(),
 			'adminUrl'                     => admin_url( 'index.php' ),
 			'postTitle'                    => $post_id ? get_the_title( $post_id ) : '',
 			'postStatus'                   => $post_status,

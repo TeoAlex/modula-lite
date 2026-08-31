@@ -1,0 +1,431 @@
+<?php
+/**
+ * Modula v2 REST: gallery listing index.
+ *
+ * @package Modula
+ */
+
+namespace Modula\V2\Rest;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Class Listing_Controller
+ */
+class Listing_Controller {
+
+	const NAMESPACE = 'modula/v2';
+
+	const PAGE_SLUG = 'modula-gallery-listing';
+
+	/**
+	 * @return void
+	 */
+	public static function init() {
+		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public static function register_routes() {
+		register_rest_route(
+			self::NAMESPACE,
+			'/listing',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_listing' ),
+				'permission_callback' => array( __CLASS__, 'check_list_access' ),
+				'args'                => array(
+					'search'   => array(
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'status'   => array(
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'page'     => array(
+						'required'          => false,
+						'type'              => 'integer',
+						'default'           => 1,
+						'sanitize_callback' => 'absint',
+					),
+					'per_page' => array(
+						'required'          => false,
+						'type'              => 'integer',
+						'default'           => 20,
+						'sanitize_callback' => 'absint',
+					),
+					'orderby'  => array(
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => 'modified',
+						'sanitize_callback' => 'sanitize_key',
+					),
+					'order'    => array(
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => 'desc',
+						'sanitize_callback' => 'sanitize_key',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Admin URL for the gallery listing screen.
+	 *
+	 * @return string
+	 */
+	public static function admin_url() {
+		return admin_url( 'edit.php?post_type=modula-gallery&page=' . self::PAGE_SLUG );
+	}
+
+	/**
+	 * @param \WP_REST_Request $request Request.
+	 * @return bool|\WP_Error
+	 */
+	public static function check_list_access( $request ) {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__( 'Sorry, you are not allowed to list galleries.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		return true;
+	}
+
+	/**
+	 * GET mixed listing document (galleries in ticket 01; albums when CPT exists later).
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public static function get_listing( $request ) {
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
+		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$orderby  = (string) $request->get_param( 'orderby' );
+		$order    = strtolower( (string) $request->get_param( 'order' ) ) === 'asc' ? 'ASC' : 'DESC';
+		$search   = (string) $request->get_param( 'search' );
+		$status   = (string) $request->get_param( 'status' );
+
+		if ( ! in_array( $orderby, array( 'date', 'title', 'modified' ), true ) ) {
+			$orderby = 'modified';
+		}
+
+		$post_status = self::resolve_post_status( $status );
+
+		$query_args = array(
+			'post_type'              => 'modula-gallery',
+			'post_status'            => $post_status,
+			'posts_per_page'         => $per_page,
+			'paged'                  => $page,
+			'orderby'                => $orderby,
+			'order'                  => $order,
+			'ignore_sticky_posts'    => true,
+			'no_found_rows'          => false,
+			'update_post_meta_cache' => true,
+			'update_post_term_cache' => false,
+		);
+
+		if ( '' !== $search ) {
+			$query_args['s'] = $search;
+			if ( ctype_digit( $search ) && (int) $search > 0 ) {
+				$id_search = (int) $search;
+				add_filter(
+					'posts_search',
+					static function ( $search_sql, $wp_query ) use ( $id_search ) {
+						global $wpdb;
+						if ( ! $wp_query->get( 'modula_listing_id_or' ) ) {
+							return $search_sql;
+						}
+						$id_clause = $wpdb->prepare( "{$wpdb->posts}.ID = %d", $id_search );
+						if ( '' === trim( (string) $search_sql ) ) {
+							return " AND ({$id_clause}) ";
+						}
+						$inner = preg_replace( '/^\s*AND\s+/i', '', (string) $search_sql, 1 );
+						return " AND ( ({$id_clause}) OR ({$inner}) ) ";
+					},
+					10,
+					2
+				);
+				$query_args['modula_listing_id_or'] = true;
+			}
+		}
+
+		$query = new \WP_Query( $query_args );
+
+		$rows = array();
+		foreach ( $query->posts as $post ) {
+			$rows[] = self::build_gallery_row( $post );
+		}
+
+		$totals = self::get_listing_totals();
+
+		return rest_ensure_response(
+			array(
+				'rows'       => $rows,
+				'pagination' => array(
+					'total'   => (int) $query->found_posts,
+					'pages'   => (int) $query->max_num_pages,
+					'page'    => $page,
+					'perPage' => $per_page,
+				),
+				'totals'     => $totals,
+			)
+		);
+	}
+
+	/**
+	 * @param string $status Request status (single or comma-separated).
+	 * @return string|string[]
+	 */
+	private static function resolve_post_status( $status ) {
+		if ( '' === $status ) {
+			return array( 'publish', 'draft', 'private' );
+		}
+		$parts   = array_filter( array_map( 'sanitize_key', explode( ',', $status ) ) );
+		$allowed = array( 'publish', 'draft', 'private', 'trash', 'pending', 'future' );
+		$parts   = array_values( array_intersect( $parts, $allowed ) );
+		if ( empty( $parts ) ) {
+			return array( 'publish', 'draft', 'private' );
+		}
+		if ( 1 === count( $parts ) ) {
+			return $parts[0];
+		}
+		return $parts;
+	}
+
+	/**
+	 * Non-trash listing totals for the header.
+	 *
+	 * @return array{rows: int, items: int}
+	 */
+	private static function get_listing_totals() {
+		$cached = get_transient( 'modula_v2_listing_totals' );
+		if ( is_array( $cached ) && isset( $cached['rows'], $cached['items'] ) ) {
+			return $cached;
+		}
+
+		$counts = wp_count_posts( 'modula-gallery' );
+		$rows   = 0;
+		foreach ( array( 'publish', 'draft', 'private', 'pending', 'future' ) as $st ) {
+			if ( isset( $counts->$st ) ) {
+				$rows += (int) $counts->$st;
+			}
+		}
+
+		$item_total = 0;
+		$ids        = get_posts(
+			array(
+				'post_type'              => 'modula-gallery',
+				'post_status'            => array( 'publish', 'draft', 'private', 'pending', 'future' ),
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => true,
+				'update_post_term_cache' => false,
+			)
+		);
+		foreach ( $ids as $id ) {
+			$counts_row  = self::count_gallery_items( (int) $id );
+			$item_total += $counts_row['total'];
+		}
+
+		$totals = array(
+			'rows'  => $rows,
+			'items' => $item_total,
+		);
+		set_transient( 'modula_v2_listing_totals', $totals, 2 * MINUTE_IN_SECONDS );
+
+		return $totals;
+	}
+
+	/**
+	 * @param \WP_Post $post Gallery post.
+	 * @return array<string, mixed>
+	 */
+	private static function build_gallery_row( $post ) {
+		$id           = (int) $post->ID;
+		$item_counts  = self::count_gallery_items( $id );
+		$thumbnail    = self::get_first_thumbnail_url( $id );
+		$layout_label = self::get_layout_label( $id );
+		$author       = self::get_author_payload( (int) $post->post_author );
+		$status       = $post->post_status;
+		if ( ! in_array( $status, array( 'publish', 'draft', 'private', 'trash' ), true ) ) {
+			$status = 'draft';
+		}
+
+		return array(
+			'id'           => $id,
+			'type'         => 'gallery',
+			'title'        => get_the_title( $post ) ? get_the_title( $post ) : __( '(no title)', 'modula-best-grid-gallery' ),
+			'status'       => $status,
+			'isBeta'       => \Modula\V2\Beta_Settings::is_beta_gallery( $id ),
+			'hasPassword'  => '' !== (string) $post->post_password,
+			'hasProofing'  => self::gallery_has_proofing( $id ),
+			'inAlbum'      => false,
+			'thumbnailUrl' => $thumbnail,
+			'layoutLabel'  => $layout_label,
+			'items'        => $item_counts,
+			'shortcode'    => sprintf( '[modula id="%d"]', $id ),
+			'updatedAt'    => gmdate( 'c', strtotime( $post->post_modified_gmt . ' UTC' ) ),
+			'createdAt'    => gmdate( 'c', strtotime( $post->post_date_gmt . ' UTC' ) ),
+			'author'       => $author,
+			'editUrl'      => get_edit_post_link( $id, 'raw' ) ? get_edit_post_link( $id, 'raw' ) : '',
+			'viewUrl'      => get_permalink( $id ) ? get_permalink( $id ) : '',
+		);
+	}
+
+	/**
+	 * @param int $gallery_id Gallery ID.
+	 * @return array{images: int, videos: int, galleries: int, total: int}
+	 */
+	private static function count_gallery_items( $gallery_id ) {
+		$images = get_post_meta( $gallery_id, 'modula-images', true );
+		if ( ! is_array( $images ) ) {
+			return array(
+				'images'    => 0,
+				'videos'    => 0,
+				'galleries' => 0,
+				'total'     => 0,
+			);
+		}
+		$image_count = 0;
+		$video_count = 0;
+		foreach ( $images as $row ) {
+			if ( ! is_array( $row ) || ! isset( $row['id'] ) ) {
+				continue;
+			}
+			$id = (string) $row['id'];
+			if ( 0 === strpos( $id, 'video_' ) ) {
+				++$video_count;
+			} else {
+				++$image_count;
+			}
+		}
+		return array(
+			'images'    => $image_count,
+			'videos'    => $video_count,
+			'galleries' => 0,
+			'total'     => $image_count + $video_count,
+		);
+	}
+
+	/**
+	 * @param int $gallery_id Gallery ID.
+	 * @return string
+	 */
+	private static function get_first_thumbnail_url( $gallery_id ) {
+		$images = get_post_meta( $gallery_id, 'modula-images', true );
+		if ( ! is_array( $images ) ) {
+			return '';
+		}
+		foreach ( $images as $row ) {
+			if ( ! is_array( $row ) || ! isset( $row['id'] ) ) {
+				continue;
+			}
+			$id = $row['id'];
+			if ( is_numeric( $id ) ) {
+				$src = wp_get_attachment_image_src( (int) $id, 'thumbnail' );
+				if ( $src && ! empty( $src[0] ) ) {
+					return $src[0];
+				}
+			}
+			if ( ! empty( $row['video_thumbnail'] ) && is_string( $row['video_thumbnail'] ) ) {
+				return $row['video_thumbnail'];
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * @param int $gallery_id Gallery ID.
+	 * @return string
+	 */
+	private static function get_layout_label( $gallery_id ) {
+		$type = '';
+		if ( class_exists( '\Modula\V2\Meta_Sync', false ) ) {
+			$v2 = \Modula\V2\Meta_Sync::get_settings_v2( $gallery_id );
+			if ( is_array( $v2 ) && isset( $v2['general']['type'] ) && is_string( $v2['general']['type'] ) ) {
+				$type = $v2['general']['type'];
+			}
+		}
+		if ( '' === $type ) {
+			$flat = get_post_meta( $gallery_id, 'modula-settings', true );
+			if ( is_array( $flat ) && isset( $flat['type'] ) ) {
+				$type = (string) $flat['type'];
+			}
+		}
+		if ( '' === $type ) {
+			return '';
+		}
+		$labels = array(
+			'creative-gallery' => __( 'Creative', 'modula-best-grid-gallery' ),
+			'custom-grid'      => __( 'Custom grid', 'modula-best-grid-gallery' ),
+			'grid'             => __( 'Grid', 'modula-best-grid-gallery' ),
+			'masonry'          => __( 'Masonry', 'modula-best-grid-gallery' ),
+			'slider'           => __( 'Slider', 'modula-best-grid-gallery' ),
+			'video'            => __( 'Video', 'modula-best-grid-gallery' ),
+			'bnb'              => __( 'BnB', 'modula-best-grid-gallery' ),
+			'showcase'         => __( 'Showcase', 'modula-best-grid-gallery' ),
+			'story'            => __( 'Story', 'modula-best-grid-gallery' ),
+			'polaroid'         => __( 'Polaroid', 'modula-best-grid-gallery' ),
+			'fit-grid'         => __( 'Fit grid', 'modula-best-grid-gallery' ),
+			'uniform-grid'     => __( 'Uniform grid', 'modula-best-grid-gallery' ),
+		);
+		return isset( $labels[ $type ] ) ? $labels[ $type ] : $type;
+	}
+
+	/**
+	 * @param int $gallery_id Gallery ID.
+	 * @return bool
+	 */
+	private static function gallery_has_proofing( $gallery_id ) {
+		$flat = get_post_meta( $gallery_id, 'modula-settings', true );
+		if ( is_array( $flat ) && ! empty( $flat['image_proofing'] ) ) {
+			return true;
+		}
+		if ( class_exists( '\Modula\V2\Meta_Sync', false ) ) {
+			$v2 = \Modula\V2\Meta_Sync::get_settings_v2( $gallery_id );
+			if ( is_array( $v2 ) && ! empty( $v2['imageProofing']['enabled'] ) ) {
+				return true;
+			}
+			if ( is_array( $v2 ) && isset( $v2['general']['image_proofing'] ) && $v2['general']['image_proofing'] ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * @param int $user_id Author ID.
+	 * @return array{name: string, initials: string}
+	 */
+	private static function get_author_payload( $user_id ) {
+		$user = get_userdata( $user_id );
+		if ( ! $user ) {
+			return array(
+				'name'     => '',
+				'initials' => '',
+			);
+		}
+		$name     = $user->display_name;
+		$parts    = preg_split( '/\s+/', trim( $name ) );
+		$initials = '';
+		if ( is_array( $parts ) ) {
+			foreach ( array_slice( $parts, 0, 2 ) as $part ) {
+				$initials .= strtoupper( substr( $part, 0, 1 ) );
+			}
+		}
+		return array(
+			'name'     => $name,
+			'initials' => $initials,
+		);
+	}
+}

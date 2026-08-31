@@ -210,7 +210,7 @@ class Beta_Gallery_Admin {
 			'modulaBetaGalleryCreate',
 			array(
 				'awaitingChoice' => self::is_awaiting_editor_choice(),
-				'listUrl'        => admin_url( 'edit.php?post_type=modula-gallery' ),
+				'listUrl'        => \Modula\V2\Rest\Listing_Controller::admin_url(),
 				'postNewBase'    => admin_url( 'post-new.php?post_type=modula-gallery' ),
 				'queryArg'       => self::QUERY_ARG,
 				'createNonce'    => wp_create_nonce( 'modula-gallery-create-choice' ),

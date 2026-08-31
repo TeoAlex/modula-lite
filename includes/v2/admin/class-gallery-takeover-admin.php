@@ -224,7 +224,7 @@ class Gallery_Takeover_Admin {
 	 * @return void
 	 */
 	private static function render_desktop_only_notice() {
-		$back_url = admin_url( 'edit.php?post_type=modula-gallery' );
+		$back_url = \Modula\V2\Rest\Listing_Controller::admin_url();
 		$title_id = 'modula-desktop-only-title';
 
 		echo '<div class="modula-gallery-takeover__desktop-only" role="region" aria-labelledby="' . esc_attr( $title_id ) . '">';

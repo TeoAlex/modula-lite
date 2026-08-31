@@ -28,6 +28,14 @@ _Avoid_: Page-break, editorPageBreak, pagination (that is visitor chrome)
 A gallery opted into the modern stack for itself only: gallery editor in wp-admin and visitor gallery on its shortcode. Not a site-wide setting.
 _Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate)
 
+**Try the beta**:
+A listing action that duplicates a classic gallery, marks the copy as a Beta gallery, and opens the gallery editor on the copy. The original stays classic.
+_Avoid_: Convert to beta (that is in-place), migrate, touch
+
+**Convert to beta**:
+A listing action that opts a classic gallery into being a Beta gallery in place. Same gallery, same shortcode; settings are unchanged — the adapter already projects them.
+_Avoid_: Try the beta (that is a duplicate), migrate (the one-shot last-writer probe), touch, remake
+
 **Gallery editor**:
 The React app that loads in wp-admin when you open a Beta gallery (`gallery-editor`).
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
@@ -38,7 +46,15 @@ _Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
 
 **Albums editor**:
 The Pro React app that loads in wp-admin when you open an album. Milestone 1 is a settings shell plus a placeholder canvas; it is not a settings-editor preview.
-_Avoid_: Gallery editor, album preview (when you mean the placeholder)
+_Avoid_: Gallery editor, album preview (when you mean the placeholder), gallery listing (that is the list of galleries and albums)
+
+**Gallery listing**:
+The React app that replaces the wp-admin posts list for Modula. Lite owns all of it: mount, REST index, DataViews UI. It is not a Pro-gated product. A listing row is a gallery or an album; badges (Beta, proofing, in an album, password) are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
+_Avoid_: WP list table, All galleries screen, dashboard, library, gallery editor (that is the edit takeover), gallery-listing-ai (that is the AI column widget on the old list), Pro listing app (there is none)
+
+**Listing row**:
+One gallery or one album as it appears on the gallery listing.
+_Avoid_: Collection, library item, photo (a row is not a gallery item)
 
 **Album grouped settings**:
 The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is `general.albumType` (`grid` or `custom-grid`), not a gallery type.

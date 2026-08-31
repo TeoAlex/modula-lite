@@ -43,9 +43,12 @@ class Loader {
 		Admin\Gallery_Takeover_Admin::init();
 		Admin\Settings_Editor_Metabox::init();
 		Admin\Beta_Gallery_Admin::init();
+		Admin\Gallery_Listing_Admin::init();
 
 		// REST: GET gallery settings v2 / images v2 (optional filter by group or key).
 		Rest\Settings_Controller::init();
+		// REST: gallery listing index.
+		Rest\Listing_Controller::init();
 		// REST: folder/ZIP import helpers (gallery upload browser — no admin-ajax).
 		Rest\Gallery_Upload_Controller::init();
 		// REST: AI-assisted custom CSS generation.
