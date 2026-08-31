@@ -3,7 +3,9 @@ import { __ } from '@wordpress/i18n';
 import { DataViews } from '@wordpress/dataviews/wp';
 import { Button } from 'shared-ui/button/Button';
 import { getGalleryListingConfig } from './config';
+import { getListingActions } from './getListingActions';
 import { getListingFields } from './fields';
+import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
@@ -16,13 +18,24 @@ const DEFAULT_LAYOUTS = {
 };
 
 /**
- * Gallery listing app shell (ticket 01).
+ * Gallery listing app shell.
  */
 export default function GalleryListingApp() {
 	const config = getGalleryListingConfig();
 	const [view, setView] = useState(DEFAULT_LISTING_VIEW);
 	const { data, isLoading, isError, error } = useListingQuery(view);
+	const duplicateMutation = useDuplicateListingRowMutation();
 	const fields = useMemo(() => getListingFields(), []);
+	const actions = useMemo(
+		() =>
+			getListingActions({
+				duplicateListingRow: (item) =>
+					duplicateMutation.mutateAsync(item),
+			}),
+		// mutateAsync is stable on the mutation result.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[duplicateMutation.mutateAsync]
+	);
 
 	const rows = data?.rows || [];
 	const pagination = data?.pagination || {
@@ -82,13 +95,14 @@ export default function GalleryListingApp() {
 					fields={fields}
 					view={view}
 					onChangeView={setView}
+					actions={actions}
 					paginationInfo={{
 						totalItems: pagination.total,
 						totalPages: Math.max(1, pagination.pages),
 					}}
 					defaultLayouts={DEFAULT_LAYOUTS}
 					getItemId={(item) => `${item.type}-${item.id}`}
-					isLoading={isLoading}
+					isLoading={isLoading || duplicateMutation.isPending}
 					searchLabel={__(
 						'Search galleries…',
 						'modula-best-grid-gallery'

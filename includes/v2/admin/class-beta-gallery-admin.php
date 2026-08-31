@@ -172,9 +172,10 @@ class Beta_Gallery_Admin {
 			return;
 		}
 
-		$on_list = ( 'edit.php' === $hook_suffix );
-		$on_new  = ( 'post-new.php' === $hook_suffix );
-		if ( ! $on_list && ! $on_new ) {
+		$on_list    = ( 'edit.php' === $hook_suffix );
+		$on_new     = ( 'post-new.php' === $hook_suffix );
+		$on_listing = ( 'modula-gallery_page_' . \Modula\V2\Rest\Listing_Controller::PAGE_SLUG === $hook_suffix );
+		if ( ! $on_list && ! $on_new && ! $on_listing ) {
 			return;
 		}
 
@@ -227,7 +228,8 @@ class Beta_Gallery_Admin {
 		if ( ! $screen || 'modula-gallery' !== $screen->post_type ) {
 			return;
 		}
-		if ( 'edit' !== $screen->base && 'post' !== $screen->base ) {
+		$on_listing = ( 'modula-gallery_page_' . \Modula\V2\Rest\Listing_Controller::PAGE_SLUG === $screen->id );
+		if ( 'edit' !== $screen->base && 'post' !== $screen->base && ! $on_listing ) {
 			return;
 		}
 		?>

@@ -74,6 +74,29 @@ class Listing_Controller {
 				),
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/listing/(?P<id>\d+)/duplicate',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'duplicate_row' ),
+				'permission_callback' => array( __CLASS__, 'check_duplicate_access' ),
+				'args'                => array(
+					'id'   => array(
+						'required'          => true,
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+					),
+					'type' => array(
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => 'gallery',
+						'sanitize_callback' => 'sanitize_key',
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -98,6 +121,94 @@ class Listing_Controller {
 			);
 		}
 		return true;
+	}
+
+	/**
+	 * @param \WP_REST_Request $request Request.
+	 * @return bool|\WP_Error
+	 */
+	public static function check_duplicate_access( $request ) {
+		$id = (int) $request['id'];
+		if ( $id < 1 ) {
+			return new \WP_Error(
+				'rest_invalid_id',
+				__( 'Invalid gallery.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+		if ( ! current_user_can( 'edit_post', $id ) ) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__( 'Sorry, you are not allowed to duplicate this gallery.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+		return true;
+	}
+
+	/**
+	 * Duplicate a listing row via the existing gallery duplicator.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function duplicate_row( $request ) {
+		$id   = (int) $request['id'];
+		$type = (string) $request->get_param( 'type' );
+		if ( '' === $type ) {
+			$type = 'gallery';
+		}
+
+		if ( 'gallery' !== $type ) {
+			return new \WP_Error(
+				'rest_not_found',
+				__( 'Only gallery duplicates are available on this endpoint for now.', 'modula-best-grid-gallery' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$post = get_post( $id );
+		if ( ! $post || 'modula-gallery' !== $post->post_type ) {
+			return new \WP_Error(
+				'rest_not_found',
+				__( 'Gallery not found.', 'modula-best-grid-gallery' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		if ( ! function_exists( 'modula_duplicate_gallery_create_duplicate' ) ) {
+			$functions = MODULA_PATH . 'includes/features/duplicator/modula-duplicator-functions.php';
+			if ( file_exists( $functions ) ) {
+				require_once $functions;
+			}
+		}
+		if ( ! function_exists( 'modula_duplicate_gallery_create_duplicate' ) ) {
+			return new \WP_Error(
+				'rest_duplicate_unavailable',
+				__( 'Gallery duplicator is not available.', 'modula-best-grid-gallery' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$new_id = modula_duplicate_gallery_create_duplicate( $post, '' );
+		if ( ! $new_id || is_wp_error( $new_id ) ) {
+			return new \WP_Error(
+				'rest_duplicate_failed',
+				__( 'Could not duplicate gallery.', 'modula-best-grid-gallery' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		delete_transient( 'modula_v2_listing_totals' );
+
+		$edit_url = get_edit_post_link( (int) $new_id, 'raw' );
+
+		return rest_ensure_response(
+			array(
+				'id'      => (int) $new_id,
+				'editUrl' => $edit_url ? $edit_url : '',
+			)
+		);
 	}
 
 	/**
