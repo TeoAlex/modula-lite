@@ -11,6 +11,18 @@
 }
 
 .modula-gallery-listing {
+	/* shared-ui Button tokens (listing is outside gallery-editor chrome). */
+	--mod-ui-accent: #2271b1;
+	--mod-ui-accent-ink: #135e96;
+	--mod-ui-accent-soft: rgba(34, 113, 177, 0.18);
+	--mod-ui-ink: #1e1e1e;
+	--mod-ui-ink-2: #50575e;
+	--mod-ui-ink-3: #757575;
+	--mod-ui-line: #c3c4c7;
+	--mod-ui-chrome-2: #f0f0f1;
+	--mod-ui-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.04);
+	--mod-ui-duration-fast: 0.12s;
+
 	padding: 24px 32px 40px;
 	max-width: 1400px;
 }
@@ -41,6 +53,11 @@
 	display: flex;
 	gap: 8px;
 	flex-shrink: 0;
+	align-items: center;
+}
+
+.modula-gallery-listing__header-actions a.modula-ui-button {
+	text-decoration: none;
 }
 
 .modula-gallery-listing__gallery-cell {
@@ -308,47 +325,11 @@
 	background: transparent;
 }
 
-/* DataViews chrome: one-row toolbar feel + gray thead. */
-.modula-gallery-listing .dataviews-wrapper {
-	gap: 0;
-}
-
+/* Keep DataViews default table header; avoid overrides that misalign columns. */
 .modula-gallery-listing .dataviews__view-actions,
 .modula-gallery-listing .dataviews-filters__container {
 	padding-left: 0;
 	padding-right: 0;
-}
-
-.modula-gallery-listing .dataviews__view-actions {
-	padding-bottom: 8px;
-}
-
-.modula-gallery-listing .dataviews-filters__container {
-	padding-top: 0;
-	padding-bottom: 12px;
-}
-
-.modula-gallery-listing .dataviews-view-table thead {
-	background-color: #f6f7f7;
-}
-
-.modula-gallery-listing .dataviews-view-table thead th {
-	background-color: #f6f7f7;
-	border-bottom: 1px solid #dcdcde;
-	color: #757575;
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-}
-
-.modula-gallery-listing .dataviews-view-table .dataviews-view-table-header-button {
-	color: #757575;
-	font-weight: 600;
-}
-
-.modula-gallery-listing .dataviews-view-table .dataviews-view-table-header-button:not(:hover) {
-	color: #757575;
 }
 
 .modula-gallery-listing__status-cell {

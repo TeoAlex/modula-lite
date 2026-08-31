@@ -131,7 +131,7 @@ export default function GalleryListingApp() {
 						</Button>
 					) : null}
 					{config.canCreateAlbum && config.newAlbumUrl ? (
-						<Button variant="secondary" href={config.newAlbumUrl}>
+						<Button variant="ghost" href={config.newAlbumUrl}>
 							{__('+ New album', 'modula-best-grid-gallery')}
 						</Button>
 					) : null}
@@ -171,7 +171,7 @@ export default function GalleryListingApp() {
 						</Button>
 					) : null}
 					{config.canCreateAlbum && config.newAlbumUrl ? (
-						<Button variant="secondary" href={config.newAlbumUrl}>
+						<Button variant="ghost" href={config.newAlbumUrl}>
 							{__('+ New album', 'modula-best-grid-gallery')}
 						</Button>
 					) : null}

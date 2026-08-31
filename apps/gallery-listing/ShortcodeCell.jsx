@@ -89,10 +89,16 @@ export function ShortcodeCell({ item }) {
 
 	const extraRows = hasExtraShortcodes ? shortcodeRows.slice(1) : [];
 
+	const stopRowSelect = (event) => {
+		event.stopPropagation();
+	};
+
 	return (
 		<div
 			ref={wrapRef}
 			className="modula-gallery-listing__shortcode-cell"
+			onClick={stopRowSelect}
+			onMouseDown={stopRowSelect}
 		>
 			<div className="modula-gallery-listing__shortcode">
 				<code className="modula-gallery-listing__shortcode-text">
