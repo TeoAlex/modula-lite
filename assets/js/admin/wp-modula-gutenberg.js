@@ -123,7 +123,8 @@ var react = __webpack_require__(540);
 ;// ./assets/src/js/components/ModulaGallerySearch.js
 
 const {
-  useEffect
+  useEffect,
+  useRef
 } = wp.element;
 const ModulaGallerySearch = props => {
   const {
@@ -132,6 +133,7 @@ const ModulaGallerySearch = props => {
     options,
     galleries
   } = props;
+  const inputRef = useRef(null);
   useEffect(() => {
     let galleriesArray = [];
     if (galleries != undefined && 0 == galleriesArray.length) {
@@ -142,7 +144,7 @@ const ModulaGallerySearch = props => {
         });
       });
     }
-    jQuery('.modula-gallery-input').selectize({
+    jQuery(inputRef.current).selectize({
       valueField: 'value',
       labelField: 'label',
       searchField: ['label', 'value'],
@@ -181,6 +183,7 @@ const ModulaGallerySearch = props => {
     });
   }, []);
   return /*#__PURE__*/React.createElement("input", {
+    ref: inputRef,
     className: "modula-gallery-input",
     defaultValue: '0' == id ? '' : id
   });
@@ -541,6 +544,8 @@ const ModulaGalleryImage = props => {
         "data-src": img.src,
         "data-valign": "middle",
         "data-halign": "center",
+        width: img.img_width,
+        height: img.img_height,
         src: img.src
       });
     } else if (img.video_template == '1' && 'undefined' != typeof img.video_thumbnail && '' != img.video_thumbnail) {
@@ -818,7 +823,7 @@ const ModulaItemsExtraComponent = props => {
 const {
   Fragment: ModulaGallery_Fragment,
   useEffect: ModulaGallery_useEffect,
-  useRef
+  useRef: ModulaGallery_useRef
 } = wp.element;
 
 
@@ -833,9 +838,10 @@ const ModulaGallery = props => {
     settings,
     checkHoverEffect,
     modulaRun,
-    modulaCarouselRun
+    modulaCarouselRun,
+    galleryElRef
   } = props;
-  const galleryRef = useRef(null);
+  const galleryRef = ModulaGallery_useRef(null);
   ModulaGallery_useEffect(() => {
     if (galleryRef.current) {
       galleryRef.current = true;
@@ -847,7 +853,7 @@ const ModulaGallery = props => {
     if ('slider' !== settings.type) {
       modulaRun(jsConfig);
     } else {
-      modulaCarouselRun(id);
+      modulaCarouselRun();
     }
   }, []);
   let galleryClassNames = 'modula modula-gallery ';
@@ -874,6 +880,7 @@ const ModulaGallery = props => {
     settings: settings
   }), /*#__PURE__*/React.createElement("div", {
     id: `modula-${id}`,
+    ref: galleryElRef,
     className: `${galleryClassNames} ${props.attributes.modulaDivClassName != undefined ? props.attributes.modulaDivClassName : ''}`,
     "data-config": JSON.stringify(jsConfig)
   }, settings.type == 'grid' && 'automatic' != settings.grid_type && /*#__PURE__*/React.createElement("div", {
@@ -2003,7 +2010,8 @@ const {
   ToolbarItem
 } = wp.components;
 const {
-  BlockControls
+  BlockControls,
+  useBlockProps
 } = wp.blockEditor;
 const {
   compose
@@ -2027,6 +2035,8 @@ const ModulaEdit = props => {
   const [alignmentCheck, setAlignment] = useState(props.attributes.align);
   const [idCheck, setIdCheck] = useState(id);
   const modulaInstanceRef = edit_useRef(null);
+  const galleryElRef = edit_useRef(null);
+  const blockProps = useBlockProps();
   edit_useEffect(() => {
     if (id !== 0) {
       onIdChange(id);
@@ -2103,32 +2113,32 @@ const ModulaEdit = props => {
     });
   };
   const modulaRun = checker => {
-    if (checker != undefined) {
+    if (checker != undefined && galleryElRef.current) {
       setAttributes({
         status: 'ready'
       });
-      const modulaGalleries = jQuery('.modula.modula-gallery');
-      jQuery.each(modulaGalleries, function () {
-        const modulaID = jQuery(this).attr('id'),
-          modulaSettings = jQuery(this).data('config');
-        modulaSettings.lazyLoad = 0;
-        jQuery(this).modulaGallery(modulaSettings);
-      });
+      const $gallery = jQuery(galleryElRef.current);
+      const modulaSettings = $gallery.data('config');
+      modulaSettings.lazyLoad = 0;
+      $gallery.modulaGallery(modulaSettings);
     }
   };
-  const modulaCarouselRun = id => {
-    id = `modula-${id}`;
+  const modulaCarouselRun = () => {
     setAttributes({
       status: 'ready'
     });
-    const modulaSliders = jQuery('.modula-slider');
-    if (modulaSliders.length > 0 && 'function' === typeof ModulaCarousel) {
-      const config = jQuery(`#${id}`).data('config'),
-        main = jQuery(`#${id}`).find('.modula-items');
+    if (!galleryElRef.current) {
+      return;
+    }
+    const $gallery = jQuery(galleryElRef.current);
+    if (!$gallery.hasClass('modula-slider')) {
+      return;
+    }
+    const config = $gallery.data('config'),
+      main = $gallery.find('.modula-items');
+    if ('function' === typeof ModulaCarousel) {
       new ModulaCarousel(main[0], config.slider_settings);
-    } else if (modulaSliders.length > 0 && 'undefined' !== typeof jQuery.fn.slick) {
-      const config = jQuery(`#${id}`).data('config'),
-        main = jQuery(`#${id}`).find('.modula-items');
+    } else if ('undefined' !== typeof jQuery.fn.slick) {
       main.slick(config.slider_settings);
     }
   };
@@ -2178,7 +2188,7 @@ const ModulaEdit = props => {
     target: "_blank"
   }))));
   if (id == 0 && 'none' === attributes.galleryType) {
-    return /*#__PURE__*/React.createElement(edit_Fragment, null, /*#__PURE__*/React.createElement("div", {
+    return /*#__PURE__*/React.createElement("div", blockProps, /*#__PURE__*/React.createElement("div", {
       className: "modula-block-preview"
     }, /*#__PURE__*/React.createElement("div", {
       className: "modula-block-preview__content"
@@ -2204,13 +2214,13 @@ const ModulaEdit = props => {
     }, edit_('Upgrade to PRO to create galleries using a preset ( fastest way )', 'modula-best-grid-gallery'))))));
   }
   if (status === 'loading') {
-    return /*#__PURE__*/React.createElement("div", {
+    return /*#__PURE__*/React.createElement("div", blockProps, /*#__PURE__*/React.createElement("div", {
       className: "modula-block-preview"
     }, /*#__PURE__*/React.createElement("div", {
       className: "modula-block-preview__content"
     }, /*#__PURE__*/React.createElement("div", {
       className: "modula-block-preview__logo"
-    }), /*#__PURE__*/React.createElement(Spinner, null)));
+    }), /*#__PURE__*/React.createElement(Spinner, null))));
   }
   if (id == 0 || images.length === 0) {
     return /*#__PURE__*/React.createElement(edit_Fragment, {
@@ -2218,7 +2228,7 @@ const ModulaEdit = props => {
     }, /*#__PURE__*/React.createElement(inspector, _extends({
       onIdChange: id => onIdChange(id),
       selectOptions: selectOptions
-    }, props)), /*#__PURE__*/React.createElement("div", {
+    }, props)), /*#__PURE__*/React.createElement("div", blockProps, /*#__PURE__*/React.createElement("div", {
       className: "modula-block-preview"
     }, /*#__PURE__*/React.createElement("div", {
       className: "modula-block-preview__content"
@@ -2235,7 +2245,7 @@ const ModulaEdit = props => {
       target: "_blank",
       href: modulaVars.adminURL + 'post.php?post=' + id + '&action=edit',
       isPrimary: true
-    }, edit_('Edit Gallery'))))));
+    }, edit_('Edit Gallery')))))));
   }
   if (settings) {
     return /*#__PURE__*/React.createElement(edit_Fragment, {
@@ -2244,14 +2254,15 @@ const ModulaEdit = props => {
       onIdChange: id => {
         onIdChange(id);
       }
-    }, props)), /*#__PURE__*/React.createElement(components_ModulaGallery, _extends({}, props, {
+    }, props)), /*#__PURE__*/React.createElement("div", blockProps, /*#__PURE__*/React.createElement(components_ModulaGallery, _extends({}, props, {
       settings: settings,
       jsConfig: jsConfig,
       modulaRun: modulaRun,
       modulaCarouselRun: modulaCarouselRun,
       checkHoverEffect: checkHoverEffect,
-      galleryId: galleryId
-    })));
+      galleryId: galleryId,
+      galleryElRef: galleryElRef
+    }))));
   }
   return null;
 };

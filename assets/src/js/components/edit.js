@@ -13,7 +13,7 @@ const { __ } = wp.i18n;
 const { Fragment, useEffect, useState, useRef } = wp.element;
 const { withSelect } = wp.data;
 const { Button, Spinner, ToolbarGroup, ToolbarItem } = wp.components;
-const { BlockControls } = wp.blockEditor;
+const { BlockControls, useBlockProps } = wp.blockEditor;
 const { compose } = wp.compose;
 
 export const ModulaEdit = (props) => {
@@ -34,6 +34,8 @@ export const ModulaEdit = (props) => {
 	const [idCheck, setIdCheck] = useState(id);
 
 	const modulaInstanceRef = useRef(null);
+	const galleryElRef = useRef(null);
+	const blockProps = useBlockProps();
 
 	useEffect(() => {
 		if (id !== 0) {
@@ -126,36 +128,31 @@ export const ModulaEdit = (props) => {
 	};
 
 	const modulaRun = (checker) => {
-		if (checker != undefined) {
+		if (checker != undefined && galleryElRef.current) {
 			setAttributes({ status: 'ready' });
-			const modulaGalleries = jQuery('.modula.modula-gallery');
+			const $gallery = jQuery(galleryElRef.current);
+			const modulaSettings = $gallery.data('config');
+			modulaSettings.lazyLoad = 0;
 
-			jQuery.each(modulaGalleries, function () {
-				const modulaID = jQuery(this).attr('id'),
-					modulaSettings = jQuery(this).data('config');
-				modulaSettings.lazyLoad = 0;
-
-				jQuery(this).modulaGallery(modulaSettings);
-			});
+			$gallery.modulaGallery(modulaSettings);
 		}
 	};
 
-	const modulaCarouselRun = (id) => {
-		id = `modula-${id}`;
+	const modulaCarouselRun = () => {
 		setAttributes({ status: 'ready' });
-		const modulaSliders = jQuery('.modula-slider');
-		if (modulaSliders.length > 0 && 'function' === typeof ModulaCarousel) {
-			const config = jQuery(`#${id}`).data('config'),
-				main = jQuery(`#${id}`).find('.modula-items');
+		if (!galleryElRef.current) {
+			return;
+		}
+		const $gallery = jQuery(galleryElRef.current);
+		if (!$gallery.hasClass('modula-slider')) {
+			return;
+		}
+		const config = $gallery.data('config'),
+			main = $gallery.find('.modula-items');
 
+		if ('function' === typeof ModulaCarousel) {
 			new ModulaCarousel(main[0], config.slider_settings);
-		} else if (
-			modulaSliders.length > 0 &&
-			'undefined' !== typeof jQuery.fn.slick
-		) {
-			const config = jQuery(`#${id}`).data('config'),
-				main = jQuery(`#${id}`).find('.modula-items');
-
+		} else if ('undefined' !== typeof jQuery.fn.slick) {
 			main.slick(config.slider_settings);
 		}
 	};
@@ -225,7 +222,7 @@ export const ModulaEdit = (props) => {
 
 	if (id == 0 && 'none' === attributes.galleryType) {
 		return (
-			<Fragment>
+			<div { ...blockProps }>
 				<div className="modula-block-preview">
 					<div className="modula-block-preview__content">
 						<div className="modula-block-preview__logo" />
@@ -275,16 +272,18 @@ export const ModulaEdit = (props) => {
 						</div>
 					</div>
 				</div>
-			</Fragment>
+			</div>
 		);
 	}
 
 	if (status === 'loading') {
 		return (
-			<div className="modula-block-preview">
-				<div className="modula-block-preview__content">
-					<div className="modula-block-preview__logo" />
-					<Spinner />
+			<div { ...blockProps }>
+				<div className="modula-block-preview">
+					<div className="modula-block-preview__content">
+						<div className="modula-block-preview__logo" />
+						<Spinner />
+					</div>
 				</div>
 			</div>
 		);
@@ -299,6 +298,7 @@ export const ModulaEdit = (props) => {
 					{...props}
 				/>
 
+				<div { ...blockProps }>
 				<div className="modula-block-preview">
 					<div className="modula-block-preview__content">
 						<div className="modula-block-preview__logo" />
@@ -331,6 +331,7 @@ export const ModulaEdit = (props) => {
 						)}
 					</div>
 				</div>
+			</div>
 			</Fragment>
 		);
 	}
@@ -344,15 +345,18 @@ export const ModulaEdit = (props) => {
 					}}
 					{...props}
 				/>
-				<ModulaGallery
-					{...props}
-					settings={settings}
-					jsConfig={jsConfig}
-					modulaRun={modulaRun}
-					modulaCarouselRun={modulaCarouselRun}
-					checkHoverEffect={checkHoverEffect}
-					galleryId={galleryId}
-				/>
+				<div {...blockProps}>
+					<ModulaGallery
+						{...props}
+						settings={settings}
+						jsConfig={jsConfig}
+						modulaRun={modulaRun}
+						modulaCarouselRun={modulaCarouselRun}
+						checkHoverEffect={checkHoverEffect}
+						galleryId={galleryId}
+						galleryElRef={galleryElRef}
+					/>
+				</div>
 			</Fragment>
 		);
 	}
