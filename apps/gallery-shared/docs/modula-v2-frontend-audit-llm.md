@@ -6,7 +6,7 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 
 | Path                                                     | Role                                                                                                                                                                             |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/gallery-editor/`                                  | Main v2 gallery editor (metabox or full-screen takeover): TanStack Form + Query, schema-driven fields, live preview.                                                             |
+| `apps/gallery-editor/`                                   | Main v2 gallery editor (metabox or full-screen takeover): TanStack Form + Query, schema-driven fields, live preview.                                                             |
 | `apps/shared-ui/`                                        | Design-system primitives plus WP admin page chrome (`PageHeader`, `PageNav`) used by extensions / insights / general settings.                                                   |
 | `apps/shared-styles/`                                    | SCSS tokens re-export (`_tokens.scss` forwards spacing + radii) for apps that should **not** pull in settings-editor-only variables.                                             |
 | **`apps/gallery-shared/`** (related, not in folder name) | Large shared library used by **live preview** and **front-end gallery** (layouts, items, `data-loader`, helpers). Prefer keeping editor preview logic aligned with this package. |
@@ -58,7 +58,7 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 
 ### 4) Schema and generated artifacts
 
-- **Do not hand-edit** `apps/gallery-editor/generated/*` (especially `modula-settings-form-schema.js`, `modula-settings-schema-v2.json`, `modula-settings-editor-structure.js`).
+- **Do not hand-edit** `apps/gallery-editor/generated/*` (gitignored; regenerate with `npm run generate:settings-schemas`).
 - Source of truth: PHP (`includes/v2/settings/data/settings-v2-document.php`, field registry, editor navigation). Regenerate via `npm run generate:settings-schemas` / `npm run build:gallery-editor` (PHP required).
 - Rich documentation for humans: `.cursor/skills/modula-gallery-editor/SKILL.md` (navigation, upsells, auxiliary panel, bootstrap keys).
 
@@ -96,7 +96,7 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 
 | Location                                                                                       | Why it exists                                                                                                                                          |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/gallery-editor/index.js`                                                                | Entry: `document.getElementById` mount + `DOMContentLoaded` — normal for WP bundles.                                                                   |
+| `apps/gallery-editor/index.js`                                                                 | Entry: `document.getElementById` mount + `DOMContentLoaded` — normal for WP bundles.                                                                   |
 | `components/WpClassicCaptionEditor.jsx`, `ContentBlockEditModal.jsx`, `ImageMetadataModal.jsx` | **`getElementById`** to sync with **WordPress classic editor** (`wp_editor`) / textarea instances — bridging until editor APIs are fully React-driven. |
 | `GalleryTypeChangeConfirmModal.jsx`                                                            | `createPortal(..., document.body)` for modal layering — standard.                                                                                      |
 
@@ -175,15 +175,15 @@ Largest files are **layouts** (`StoryLayout`, `SliderLayout`, `JustifiedGridLayo
 
 ## Key reference files
 
-| Topic                           | Path                                                                                   |
-| ------------------------------- | -------------------------------------------------------------------------------------- |
+| Topic                           | Path                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------- |
 | App entry + Query provider      | `apps/gallery-editor/index.js`                                                        |
-| Editor shell / routing          | `SettingsEditorApp.jsx`, `GalleryTakeoverShell.jsx`, `SettingsEditorShell.jsx`         |
+| Editor shell / routing          | `SettingsEditorApp.jsx`, `GalleryTakeoverShell.jsx`, `SettingsEditorShell.jsx`        |
 | Form context                    | `apps/gallery-editor/form/GallerySettingsFormContext.js`, `useGallerySettingsForm.js` |
 | Bootstrap query                 | `apps/gallery-editor/query/useGalleryBootstrapQuery.js`                               |
 | Human-oriented architecture doc | `.cursor/skills/modula-gallery-editor/SKILL.md`                                       |
-| Takeover PHP                    | `includes/v2/admin/class-gallery-takeover-admin.php`                                   |
-| Shortcode + v2/legacy           | `includes/v2/shortcode/class-shortcode.php`                                            |
+| Takeover PHP                    | `includes/v2/admin/class-gallery-takeover-admin.php`                                  |
+| Shortcode + v2/legacy           | `includes/v2/shortcode/class-shortcode.php`                                           |
 
 ---
 

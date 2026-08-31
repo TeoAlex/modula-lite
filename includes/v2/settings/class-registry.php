@@ -23,7 +23,8 @@ class Registry {
 	private static $schema = null;
 
 	/**
-	 * Path to committed schema JSON (generated artifact for tooling / React / docs — not the PHP runtime source).
+	 * Path to generated schema JSON (tooling / React / docs — not the PHP runtime source).
+	 * Created by `npm run generate:settings-schemas`; not tracked in git.
 	 *
 	 * @return string
 	 */

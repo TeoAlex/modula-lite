@@ -109,4 +109,4 @@ npm run generate:settings-schemas
 npm run build:gallery-editor
 ```
 
-This usually includes PHP-driven schema regeneration when configured in `package.json`. **PHP** must be available for `generated/` to stay in sync with the v2 document.
+`build:gallery-editor` regenerates `apps/gallery-editor/generated/` first (gitignored). **PHP** must be available locally and in CI.

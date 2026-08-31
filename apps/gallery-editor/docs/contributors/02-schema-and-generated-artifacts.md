@@ -14,7 +14,9 @@ The editor **does not** hand-author a giant per-setting React tree. It starts fr
 
 Presentation keys under `settings` in PHP (e.g. `editorLabel`, `editorDescription`, `editorControl`, `proEnhancements`, `editorSidebarNestedPanel`) are **editor-facing**; some are stripped from lean REST JSON but remain on the generated form schema consumed by React.
 
-## Artifacts in `generated/` (do not edit manually)
+## Artifacts in `generated/` (gitignored; do not edit manually)
+
+These files are **not in git**. Local `prestart:gallery-editor` / `build:gallery-editor` and the GitHub Actions release (`npm run plugin-zip`) regenerate them with PHP before webpack. Clone + start/build needs PHP. Albums schemas under `apps/albums-editor/generated/` stay tracked because they are generated from **modula-pro**.
 
 | File                                  | Purpose                                                                                                                           |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +36,7 @@ php scripts/generate-modula-settings-schemas.php
 
 or `npm run generate:settings-schemas`, then rebuild the editor bundle (`npm run build:gallery-editor`).
 
-**Note:** CI and local builds need **PHP** for this step; otherwise the bundle can ship with stale schemas.
+**Note:** CI and local builds need **PHP** for this step. Without it, webpack cannot resolve the gitignored `generated/` imports.
 
 ## Link to React UI
 
