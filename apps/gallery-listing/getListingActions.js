@@ -63,7 +63,7 @@ export function getListingActions({
 			id: 'duplicate',
 			label: __('Duplicate', 'modula-best-grid-gallery'),
 			isEligible: (item) =>
-				item.type === 'gallery' &&
+				(item.type === 'gallery' || item.type === 'album') &&
 				Boolean(item.editUrl) &&
 				item.status !== 'trash',
 			callback: async (items) => {

@@ -45,10 +45,11 @@ function RowBadges({ badges }) {
 /**
  * Field definitions for the gallery listing DataViews.
  *
+ * @param {{ hasAlbums?: boolean }} [options]
  * @return {import('@wordpress/dataviews').Field[]}
  */
-export function getListingFields() {
-	return [
+export function getListingFields({ hasAlbums = false } = {}) {
+	const fields = [
 		{
 			id: 'preview',
 			label: __('Preview', 'modula-best-grid-gallery'),
@@ -229,9 +230,18 @@ export function getListingFields() {
 		},
 		{
 			id: 'rowType',
-			label: __('Albums', 'modula-best-grid-gallery'),
+			label: __('Type', 'modula-best-grid-gallery'),
 			enableSorting: false,
-			elements: [{ value: 'album', label: __('Albums', 'modula-best-grid-gallery') }],
+			elements: [
+				{
+					value: 'gallery',
+					label: __('Galleries', 'modula-best-grid-gallery'),
+				},
+				{
+					value: 'album',
+					label: __('Albums', 'modula-best-grid-gallery'),
+				},
+			],
 			filterBy: {
 				operators: ['is'],
 			},
@@ -269,4 +279,10 @@ export function getListingFields() {
 				Number(item.items?.videos) > 0 ? '1' : '0',
 		},
 	];
+
+	if (!hasAlbums) {
+		return fields.filter((field) => field.id !== 'rowType');
+	}
+
+	return fields;
 }

@@ -26,10 +26,12 @@ class Gallery_Listing_Admin {
 
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ), 9 );
 		add_action( 'admin_menu', array( __CLASS__, 'remove_default_galleries_submenu' ), 999 );
+		add_action( 'admin_menu', array( __CLASS__, 'remove_albums_submenu' ), 999 );
 		add_action( 'load-edit.php', array( __CLASS__, 'redirect_cpt_list' ) );
 		add_filter( 'parent_file', array( __CLASS__, 'filter_parent_file' ) );
 		add_filter( 'submenu_file', array( __CLASS__, 'filter_submenu_file' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		add_filter( 'modula_albums_editor_config', array( __CLASS__, 'filter_albums_editor_config' ) );
 	}
 
 	/**
@@ -57,6 +59,43 @@ class Gallery_Listing_Admin {
 	}
 
 	/**
+	 * Drop the Albums CPT list submenu when the mixed listing owns navigation.
+	 *
+	 * @return void
+	 */
+	public static function remove_albums_submenu() {
+		if ( ! post_type_exists( 'modula-album' ) ) {
+			return;
+		}
+		remove_submenu_page( 'edit.php?post_type=modula-gallery', 'edit.php?post_type=modula-album' );
+	}
+
+	/**
+	 * Point albums editor “back to list” at the gallery listing.
+	 *
+	 * @param array<string, mixed> $config Editor bootstrap.
+	 * @return array<string, mixed>
+	 */
+	public static function filter_albums_editor_config( $config ) {
+		if ( ! is_array( $config ) ) {
+			return $config;
+		}
+		$config['listUrl'] = Listing_Controller::admin_url();
+		return $config;
+	}
+
+	/**
+	 * @return bool
+	 */
+	private static function can_create_album() {
+		if ( ! post_type_exists( 'modula-album' ) ) {
+			return false;
+		}
+		$post_type = get_post_type_object( 'modula-album' );
+		return $post_type && current_user_can( $post_type->cap->create_posts );
+	}
+
+	/**
 	 * Redirect the classic CPT list to the gallery listing.
 	 *
 	 * @return void
@@ -66,7 +105,7 @@ class Gallery_Listing_Admin {
 			return;
 		}
 		$post_type = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( 'modula-gallery' !== $post_type ) {
+		if ( ! in_array( $post_type, array( 'modula-gallery', 'modula-album' ), true ) ) {
 			return;
 		}
 		if ( ! current_user_can( 'edit_posts' ) ) {
@@ -140,9 +179,12 @@ class Gallery_Listing_Admin {
 			'modula-gallery-listing',
 			'modulaGalleryListing',
 			array(
-				'nonce'         => wp_create_nonce( 'wp_rest' ),
-				'listUrl'       => Listing_Controller::admin_url(),
-				'newGalleryUrl' => admin_url( 'post-new.php?post_type=modula-gallery' ),
+				'nonce'          => wp_create_nonce( 'wp_rest' ),
+				'listUrl'        => Listing_Controller::admin_url(),
+				'newGalleryUrl'  => admin_url( 'post-new.php?post_type=modula-gallery' ),
+				'hasAlbums'      => post_type_exists( 'modula-album' ),
+				'canCreateAlbum' => self::can_create_album(),
+				'newAlbumUrl'    => self::can_create_album() ? admin_url( 'post-new.php?post_type=modula-album' ) : '',
 			)
 		);
 	}

@@ -40,7 +40,10 @@ export default function GalleryListingApp() {
 	const { data, isLoading, isError, error } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
-	const fields = useMemo(() => getListingFields(), []);
+	const fields = useMemo(
+		() => getListingFields({ hasAlbums: config.hasAlbums }),
+		[config.hasAlbums]
+	);
 	const actions = useMemo(
 		() =>
 			getListingActions({
@@ -127,6 +130,11 @@ export default function GalleryListingApp() {
 							{__('+ New gallery', 'modula-best-grid-gallery')}
 						</Button>
 					) : null}
+					{config.canCreateAlbum && config.newAlbumUrl ? (
+						<Button variant="secondary" href={config.newAlbumUrl}>
+							{__('+ New album', 'modula-best-grid-gallery')}
+						</Button>
+					) : null}
 				</div>
 			</header>
 
@@ -146,10 +154,22 @@ export default function GalleryListingApp() {
 			rows.length === 0 &&
 			!hasActiveQuery ? (
 				<div className="modula-gallery-listing__empty">
-					<p>{__('No galleries yet.', 'modula-best-grid-gallery')}</p>
+					<p>
+						{config.hasAlbums
+							? __(
+									'No galleries or albums yet.',
+									'modula-best-grid-gallery'
+								)
+							: __('No galleries yet.', 'modula-best-grid-gallery')}
+					</p>
 					{config.newGalleryUrl ? (
 						<Button variant="primary" href={config.newGalleryUrl}>
 							{__('+ New gallery', 'modula-best-grid-gallery')}
+						</Button>
+					) : null}
+					{config.canCreateAlbum && config.newAlbumUrl ? (
+						<Button variant="secondary" href={config.newAlbumUrl}>
+							{__('+ New album', 'modula-best-grid-gallery')}
 						</Button>
 					) : null}
 				</div>

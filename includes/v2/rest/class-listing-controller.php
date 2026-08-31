@@ -195,11 +195,19 @@ class Listing_Controller {
 		if ( ! current_user_can( 'edit_post', $id ) ) {
 			return new \WP_Error(
 				'rest_forbidden',
-				__( 'Sorry, you are not allowed to duplicate this gallery.', 'modula-best-grid-gallery' ),
+				__( 'Sorry, you are not allowed to duplicate this item.', 'modula-best-grid-gallery' ),
 				array( 'status' => 403 )
 			);
 		}
 		return true;
+	}
+
+	/**
+	 * @param string $type Listing row type.
+	 * @return string
+	 */
+	private static function post_type_for_row_type( $type ) {
+		return 'album' === $type ? 'modula-album' : 'modula-gallery';
 	}
 
 	/**
@@ -215,19 +223,28 @@ class Listing_Controller {
 			$type = 'gallery';
 		}
 
-		if ( 'gallery' !== $type ) {
+		if ( ! in_array( $type, array( 'gallery', 'album' ), true ) ) {
 			return new \WP_Error(
 				'rest_not_found',
-				__( 'Only gallery duplicates are available on this endpoint for now.', 'modula-best-grid-gallery' ),
+				__( 'Unsupported listing row type.', 'modula-best-grid-gallery' ),
 				array( 'status' => 404 )
 			);
 		}
 
-		$post = get_post( $id );
-		if ( ! $post || 'modula-gallery' !== $post->post_type ) {
+		if ( 'album' === $type && ! post_type_exists( 'modula-album' ) ) {
 			return new \WP_Error(
 				'rest_not_found',
-				__( 'Gallery not found.', 'modula-best-grid-gallery' ),
+				__( 'Album duplicates are not available.', 'modula-best-grid-gallery' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$expected_post_type = self::post_type_for_row_type( $type );
+		$post               = get_post( $id );
+		if ( ! $post || $expected_post_type !== $post->post_type ) {
+			return new \WP_Error(
+				'rest_not_found',
+				__( 'Listing row not found.', 'modula-best-grid-gallery' ),
 				array( 'status' => 404 )
 			);
 		}
@@ -250,7 +267,7 @@ class Listing_Controller {
 		if ( ! $new_id || is_wp_error( $new_id ) ) {
 			return new \WP_Error(
 				'rest_duplicate_failed',
-				__( 'Could not duplicate gallery.', 'modula-best-grid-gallery' ),
+				__( 'Could not duplicate listing row.', 'modula-best-grid-gallery' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -305,13 +322,18 @@ class Listing_Controller {
 		}
 
 		$post_status = self::resolve_post_status( $status );
-		$post_type   = 'gallery' === $row_type ? 'modula-gallery' : 'modula-gallery';
 		if ( 'album' === $row_type ) {
-			$post_type = 'modula-album';
+			$post_types = 'modula-album';
+		} elseif ( 'gallery' === $row_type ) {
+			$post_types = 'modula-gallery';
+		} elseif ( post_type_exists( 'modula-album' ) ) {
+			$post_types = array( 'modula-gallery', 'modula-album' );
+		} else {
+			$post_types = 'modula-gallery';
 		}
 
 		$query_args = array(
-			'post_type'              => $post_type,
+			'post_type'              => $post_types,
 			'post_status'            => $post_status,
 			'posts_per_page'         => $per_page,
 			'paged'                  => $page,
@@ -377,6 +399,10 @@ class Listing_Controller {
 
 		$rows = array();
 		foreach ( $query->posts as $post ) {
+			if ( 'modula-album' === $post->post_type ) {
+				$rows[] = self::build_album_row( $post );
+				continue;
+			}
 			$rows[] = self::build_gallery_row( $post );
 		}
 
@@ -557,6 +583,30 @@ class Listing_Controller {
 			$item_total += $counts_row['total'];
 		}
 
+		if ( post_type_exists( 'modula-album' ) ) {
+			$album_counts = wp_count_posts( 'modula-album' );
+			foreach ( array( 'publish', 'draft', 'private', 'pending', 'future' ) as $st ) {
+				if ( isset( $album_counts->$st ) ) {
+					$rows += (int) $album_counts->$st;
+				}
+			}
+
+			$album_ids = get_posts(
+				array(
+					'post_type'              => 'modula-album',
+					'post_status'            => array( 'publish', 'draft', 'private', 'pending', 'future' ),
+					'posts_per_page'         => -1,
+					'fields'                 => 'ids',
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => true,
+					'update_post_term_cache' => false,
+				)
+			);
+			foreach ( $album_ids as $album_id ) {
+				$item_total += self::count_album_items( (int) $album_id )['total'];
+			}
+		}
+
 		$totals = array(
 			'rows'  => $rows,
 			'items' => $item_total,
@@ -614,6 +664,151 @@ class Listing_Controller {
 			'canDelete'     => current_user_can( 'delete_post', $id ),
 			'restoreStatus' => $restore_status,
 		);
+	}
+
+	/**
+	 * @param \WP_Post $post Album post.
+	 * @return array<string, mixed>
+	 */
+	private static function build_album_row( $post ) {
+		$id           = (int) $post->ID;
+		$item_counts  = self::count_album_items( $id );
+		$members      = get_post_meta( $id, 'modula-album-galleries', true );
+		$thumbnail    = self::get_album_thumbnail_url( $id, is_array( $members ) ? $members : array() );
+		$layout_label = self::get_album_layout_label( $id );
+		$author       = self::get_author_payload( (int) $post->post_author );
+		$status       = $post->post_status;
+		if ( ! in_array( $status, array( 'publish', 'draft', 'private', 'trash' ), true ) ) {
+			$status = 'draft';
+		}
+
+		$restore_status = '';
+		if ( 'trash' === $status ) {
+			$meta_status    = get_post_meta( $id, '_wp_trash_meta_status', true );
+			$restore_status = is_string( $meta_status ) && '' !== $meta_status
+				? sanitize_key( $meta_status )
+				: 'draft';
+			if ( ! in_array( $restore_status, array( 'publish', 'draft', 'private' ), true ) ) {
+				$restore_status = 'draft';
+			}
+		}
+
+		return array(
+			'id'            => $id,
+			'type'          => 'album',
+			'title'         => get_the_title( $post ) ? get_the_title( $post ) : __( '(no title)', 'modula-best-grid-gallery' ),
+			'status'        => $status,
+			'isBeta'        => false,
+			'hasPassword'   => '' !== (string) $post->post_password,
+			'hasProofing'   => false,
+			'inAlbum'       => false,
+			'thumbnailUrl'  => $thumbnail,
+			'layoutLabel'   => $layout_label,
+			'items'         => $item_counts,
+			'shortcode'     => sprintf( '[modula-album id="%d"]', $id ),
+			'updatedAt'     => gmdate( 'c', strtotime( $post->post_modified_gmt . ' UTC' ) ),
+			'createdAt'     => gmdate( 'c', strtotime( $post->post_date_gmt . ' UTC' ) ),
+			'author'        => $author,
+			'editUrl'       => get_edit_post_link( $id, 'raw' ) ? get_edit_post_link( $id, 'raw' ) : '',
+			'viewUrl'       => get_permalink( $id ) ? get_permalink( $id ) : '',
+			'canEdit'       => current_user_can( 'edit_post', $id ),
+			'canDelete'     => current_user_can( 'delete_post', $id ),
+			'restoreStatus' => $restore_status,
+		);
+	}
+
+	/**
+	 * @param int $album_id Album ID.
+	 * @return array{images: int, videos: int, galleries: int, total: int}
+	 */
+	private static function count_album_items( $album_id ) {
+		$members = get_post_meta( $album_id, 'modula-album-galleries', true );
+		if ( ! is_array( $members ) ) {
+			return array(
+				'images'    => 0,
+				'videos'    => 0,
+				'galleries' => 0,
+				'total'     => 0,
+			);
+		}
+
+		$galleries = 0;
+		foreach ( $members as $member ) {
+			if ( ! is_array( $member ) ) {
+				continue;
+			}
+			++$galleries;
+		}
+
+		return array(
+			'images'    => 0,
+			'videos'    => 0,
+			'galleries' => $galleries,
+			'total'     => $galleries,
+		);
+	}
+
+	/**
+	 * @param int                  $album_id Album ID.
+	 * @param array<int, mixed>    $members  Album members meta.
+	 * @return string
+	 */
+	private static function get_album_thumbnail_url( $album_id, $members ) {
+		$thumb_id = get_post_thumbnail_id( $album_id );
+		if ( $thumb_id ) {
+			$src = wp_get_attachment_image_src( (int) $thumb_id, 'thumbnail' );
+			if ( $src && ! empty( $src[0] ) ) {
+				return $src[0];
+			}
+		}
+
+		foreach ( $members as $member ) {
+			if ( ! is_array( $member ) ) {
+				continue;
+			}
+			if ( ! empty( $member['coverThumb'] ) && is_string( $member['coverThumb'] ) ) {
+				return $member['coverThumb'];
+			}
+			if ( ! empty( $member['thumb']['thumbnail'] ) && is_string( $member['thumb']['thumbnail'] ) ) {
+				return $member['thumb']['thumbnail'];
+			}
+			if ( ! empty( $member['id'] ) && is_numeric( $member['id'] ) ) {
+				$url = self::get_first_thumbnail_url( (int) $member['id'] );
+				if ( $url ) {
+					return $url;
+				}
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * @param int $album_id Album ID.
+	 * @return string
+	 */
+	private static function get_album_layout_label( $album_id ) {
+		$settings = get_post_meta( $album_id, 'modula-album-settings', true );
+		$type     = '';
+		if ( is_array( $settings ) ) {
+			if ( ! empty( $settings['album_type'] ) ) {
+				$type = (string) $settings['album_type'];
+			} elseif ( ! empty( $settings['type'] ) ) {
+				$type = (string) $settings['type'];
+			}
+		}
+
+		$labels = array(
+			'grid'        => __( 'Grid', 'modula-best-grid-gallery' ),
+			'custom-grid' => __( 'Custom grid', 'modula-best-grid-gallery' ),
+		);
+		if ( isset( $labels[ $type ] ) ) {
+			return $labels[ $type ];
+		}
+		if ( '' !== $type ) {
+			return $type;
+		}
+		return __( 'Album', 'modula-best-grid-gallery' );
 	}
 
 	/**

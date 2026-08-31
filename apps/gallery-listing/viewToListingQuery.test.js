@@ -113,4 +113,12 @@ describe('viewToListingQuery', () => {
 		expect(query.hasPassword).toBe(1);
 		expect(query.hasVideos).toBe(1);
 	});
+
+	it('maps gallery type filter', () => {
+		const query = viewToListingQuery({
+			...DEFAULT_LISTING_VIEW,
+			filters: [{ field: 'rowType', operator: 'is', value: 'gallery' }],
+		});
+		expect(query.type).toBe('gallery');
+	});
 });

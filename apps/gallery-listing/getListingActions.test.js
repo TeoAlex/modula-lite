@@ -53,10 +53,11 @@ describe('getListingActions eligibility', () => {
 		expect(byId.view.isEligible(row({ viewUrl: '' }))).toBe(false);
 	});
 
-	it('allows duplicate for editable galleries outside trash', () => {
+	it('allows duplicate for editable galleries and albums outside trash', () => {
 		expect(byId.duplicate.isEligible(row())).toBe(true);
-		expect(byId.duplicate.isEligible(row({ type: 'album' }))).toBe(false);
+		expect(byId.duplicate.isEligible(row({ type: 'album' }))).toBe(true);
 		expect(byId.duplicate.isEligible(row({ status: 'trash' }))).toBe(false);
+		expect(byId.duplicate.isEligible(row({ editUrl: '' }))).toBe(false);
 	});
 
 	it('allows copy-shortcode when the row has a shortcode', () => {

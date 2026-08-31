@@ -5,6 +5,9 @@
  *   nonce: string,
  *   listUrl: string,
  *   newGalleryUrl: string,
+ *   hasAlbums: boolean,
+ *   canCreateAlbum: boolean,
+ *   newAlbumUrl: string,
  * }}
  */
 export function getGalleryListingConfig() {
@@ -17,5 +20,9 @@ export function getGalleryListingConfig() {
 		listUrl: typeof raw.listUrl === 'string' ? raw.listUrl : '',
 		newGalleryUrl:
 			typeof raw.newGalleryUrl === 'string' ? raw.newGalleryUrl : '',
+		hasAlbums: Boolean(raw.hasAlbums),
+		canCreateAlbum: Boolean(raw.canCreateAlbum),
+		newAlbumUrl:
+			typeof raw.newAlbumUrl === 'string' ? raw.newAlbumUrl : '',
 	};
 }
