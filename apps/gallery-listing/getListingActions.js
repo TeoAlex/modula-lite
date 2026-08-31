@@ -125,10 +125,7 @@ export function getListingActions({
 			isEligible: (item) =>
 				item.status === 'trash' && item.canDelete === true,
 			callback: async (items) => {
-				if (
-					typeof deleteListingRows !== 'function' ||
-					!items?.length
-				) {
+				if (typeof deleteListingRows !== 'function' || !items?.length) {
 					return;
 				}
 				try {

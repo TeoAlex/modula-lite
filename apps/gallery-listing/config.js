@@ -22,7 +22,6 @@ export function getGalleryListingConfig() {
 			typeof raw.newGalleryUrl === 'string' ? raw.newGalleryUrl : '',
 		hasAlbums: Boolean(raw.hasAlbums),
 		canCreateAlbum: Boolean(raw.canCreateAlbum),
-		newAlbumUrl:
-			typeof raw.newAlbumUrl === 'string' ? raw.newAlbumUrl : '',
+		newAlbumUrl: typeof raw.newAlbumUrl === 'string' ? raw.newAlbumUrl : '',
 	};
 }

@@ -23,6 +23,7 @@ import { _n, sprintf } from '@wordpress/i18n';
  * @property {boolean} hasProofing
  * @property {boolean} inAlbum
  * @property {string} thumbnailUrl
+ * @property {string[]} [thumbnailUrls]
  * @property {string} layoutLabel
  * @property {ListingRowItems} items
  * @property {string} shortcode
@@ -76,11 +77,7 @@ function formatItems(items, type) {
 
 	if (galleries > 0 && (type === 'album' || images + videos === 0)) {
 		return {
-			primary: countLabel(
-				galleries,
-				'%d gallery',
-				'%d galleries'
-			),
+			primary: countLabel(galleries, '%d gallery', '%d galleries'),
 			secondary: '',
 		};
 	}

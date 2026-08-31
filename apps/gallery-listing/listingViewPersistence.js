@@ -43,18 +43,38 @@ export function pickPersistedView(view) {
  * @param {ListingView} [base]
  * @return {ListingView}
  */
+/**
+ * Drop primary/media fields from visible columns — DataViews renders those separately.
+ *
+ * @param {ListingView} view
+ * @return {string[]}
+ */
+export function normalizeListingViewFields(view) {
+	const titleField =
+		typeof view.titleField === 'string' ? view.titleField : 'gallery';
+	const mediaField =
+		typeof view.mediaField === 'string' ? view.mediaField : 'preview';
+	const fields = Array.isArray(view.fields) ? view.fields : [];
+
+	return fields.filter((id) => id !== titleField && id !== mediaField);
+}
+
 export function mergePersistedListingView(
 	persisted,
 	base = DEFAULT_LISTING_VIEW
 ) {
-	const picked =
-		persisted && typeof persisted === 'object' ? persisted : {};
+	const picked = persisted && typeof persisted === 'object' ? persisted : {};
 
-	return {
+	const merged = {
 		...base,
 		...pickPersistedView({ ...base, ...picked }),
 		search: '',
 		filters: [],
 		page: 1,
+	};
+
+	return {
+		...merged,
+		fields: normalizeListingViewFields(merged),
 	};
 }

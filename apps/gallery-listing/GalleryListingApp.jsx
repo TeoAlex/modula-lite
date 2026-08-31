@@ -160,7 +160,10 @@ export default function GalleryListingApp() {
 									'No galleries or albums yet.',
 									'modula-best-grid-gallery'
 								)
-							: __('No galleries yet.', 'modula-best-grid-gallery')}
+							: __(
+									'No galleries yet.',
+									'modula-best-grid-gallery'
+								)}
 					</p>
 					{config.newGalleryUrl ? (
 						<Button variant="primary" href={config.newGalleryUrl}>

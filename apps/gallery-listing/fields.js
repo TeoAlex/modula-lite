@@ -1,7 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { humanTimeDiff } from '@wordpress/date';
+import { getListingThumbnailUrls } from './getListingThumbnailUrls';
 import { listingRowToFields } from './listingRowToFields';
 import { ShortcodeCell } from './ShortcodeCell';
+import { StackedThumbnails } from './StackedThumbnails';
 
 const STATUS_LABELS = {
 	publish: __('Published', 'modula-best-grid-gallery'),
@@ -54,20 +56,8 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			id: 'preview',
 			label: __('Preview', 'modula-best-grid-gallery'),
 			enableSorting: false,
-			getValue: ({ item }) => item.thumbnailUrl || '',
-			render: ({ item }) =>
-				item.thumbnailUrl ? (
-					<img
-						className="modula-gallery-listing__thumb"
-						src={item.thumbnailUrl}
-						alt=""
-					/>
-				) : (
-					<span
-						className="modula-gallery-listing__thumb modula-gallery-listing__thumb--empty"
-						aria-hidden="true"
-					/>
-				),
+			getValue: ({ item }) => getListingThumbnailUrls(item)[0] || '',
+			render: ({ item }) => <StackedThumbnails item={item} />,
 		},
 		{
 			id: 'gallery',
@@ -79,35 +69,21 @@ export function getListingFields({ hasAlbums = false } = {}) {
 				const { badges } = listingRowToFields(item);
 				const titleBadges = badges.filter((id) => id !== 'password');
 				return (
-					<div className="modula-gallery-listing__gallery-cell">
-						{item.thumbnailUrl ? (
-							<img
-								className="modula-gallery-listing__thumb"
-								src={item.thumbnailUrl}
-								alt=""
-							/>
-						) : (
-							<span
-								className="modula-gallery-listing__thumb modula-gallery-listing__thumb--empty"
-								aria-hidden="true"
-							/>
-						)}
-						<div className="modula-gallery-listing__gallery-meta">
-							<div className="modula-gallery-listing__title-row">
-								<a
-									className="modula-gallery-listing__title"
-									href={item.editUrl || '#'}
-								>
-									{item.title}
-								</a>
-								<RowBadges badges={titleBadges} />
-							</div>
-							{item.layoutLabel ? (
-								<span className="modula-gallery-listing__layout">
-									{item.layoutLabel}
-								</span>
-							) : null}
+					<div className="modula-gallery-listing__gallery-meta">
+						<div className="modula-gallery-listing__title-row">
+							<a
+								className="modula-gallery-listing__title"
+								href={item.editUrl || '#'}
+							>
+								{item.title}
+							</a>
+							<RowBadges badges={titleBadges} />
 						</div>
+						{item.layoutLabel ? (
+							<span className="modula-gallery-listing__layout">
+								{item.layoutLabel}
+							</span>
+						) : null}
 					</div>
 				);
 			},

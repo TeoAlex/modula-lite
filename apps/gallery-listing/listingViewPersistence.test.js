@@ -7,6 +7,7 @@
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 import {
 	mergePersistedListingView,
+	normalizeListingViewFields,
 	pickPersistedView,
 } from './listingViewPersistence';
 
@@ -17,7 +18,9 @@ describe('listingViewPersistence', () => {
 				...DEFAULT_LISTING_VIEW,
 				type: 'grid',
 				search: 'Hansen',
-				filters: [{ field: 'status', operator: 'isAny', value: ['trash'] }],
+				filters: [
+					{ field: 'status', operator: 'isAny', value: ['trash'] },
+				],
 				perPage: 50,
 			})
 		).toEqual({
@@ -33,7 +36,14 @@ describe('listingViewPersistence', () => {
 	it('restores layout, fields, sort, and perPage without search or filters', () => {
 		const merged = mergePersistedListingView({
 			type: 'grid',
-			fields: ['gallery', 'items', 'preview', 'created', 'author', 'updated'],
+			fields: [
+				'gallery',
+				'items',
+				'preview',
+				'created',
+				'author',
+				'updated',
+			],
 			sort: { field: 'title', direction: 'asc' },
 			perPage: 10,
 			titleField: 'gallery',
@@ -42,9 +52,7 @@ describe('listingViewPersistence', () => {
 
 		expect(merged.type).toBe('grid');
 		expect(merged.fields).toEqual([
-			'gallery',
 			'items',
-			'preview',
 			'created',
 			'author',
 			'updated',
@@ -56,5 +64,15 @@ describe('listingViewPersistence', () => {
 		expect(merged.search).toBe('');
 		expect(merged.filters).toEqual([]);
 		expect(merged.page).toBe(1);
+	});
+
+	it('strips primary and media fields from visible columns', () => {
+		expect(
+			normalizeListingViewFields({
+				fields: ['gallery', 'preview', 'items', 'updated'],
+				titleField: 'gallery',
+				mediaField: 'preview',
+			})
+		).toEqual(['items', 'updated']);
 	});
 });

@@ -50,6 +50,19 @@
 	min-width: 0;
 }
 
+.modula-gallery-listing__thumb-stack {
+	position: relative;
+	display: inline-block;
+	width: 52px;
+	height: 48px;
+	flex-shrink: 0;
+}
+
+.modula-gallery-listing__thumb-stack--empty {
+	width: 44px;
+	height: 44px;
+}
+
 .modula-gallery-listing__thumb {
 	width: 44px;
 	height: 44px;
@@ -57,10 +70,56 @@
 	object-fit: cover;
 	flex-shrink: 0;
 	background: #f0f0f0;
+	border: 1px solid rgba(255, 255, 255, 0.9);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .modula-gallery-listing__thumb--empty {
 	display: inline-block;
+	box-shadow: none;
+	border-color: transparent;
+}
+
+.modula-gallery-listing__thumb-layer {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+}
+
+.modula-gallery-listing__thumb-layer--0 {
+	z-index: 3;
+	transform: none;
+}
+
+.modula-gallery-listing__thumb-layer--1 {
+	z-index: 2;
+	transform: translate(4px, -4px) rotate(4deg);
+	opacity: 0.95;
+}
+
+.modula-gallery-listing__thumb-layer--2 {
+	z-index: 1;
+	transform: translate(8px, -8px) rotate(8deg);
+	opacity: 0.85;
+}
+
+/* DataViews media cell clips/resizes images; keep room for the stack. */
+.modula-gallery-listing .dataviews-column-primary__media {
+	max-width: 64px;
+	width: 64px;
+	height: 52px;
+	overflow: visible;
+	background: transparent;
+	border-radius: 0;
+}
+
+.modula-gallery-listing .dataviews-column-primary__media::after {
+	display: none;
+}
+
+.modula-gallery-listing .dataviews-column-primary__media img.modula-gallery-listing__thumb {
+	width: 44px;
+	height: 44px;
 }
 
 .modula-gallery-listing__gallery-meta {

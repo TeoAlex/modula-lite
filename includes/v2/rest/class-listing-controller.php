@@ -42,6 +42,7 @@ class Listing_Controller {
 			return;
 		}
 		delete_transient( 'modula_v2_listing_totals' );
+		delete_transient( 'modula_v2_galleries_in_albums' );
 	}
 
 	/**
@@ -56,59 +57,59 @@ class Listing_Controller {
 				'callback'            => array( __CLASS__, 'get_listing' ),
 				'permission_callback' => array( __CLASS__, 'check_list_access' ),
 				'args'                => array(
-					'search'   => array(
+					'search'      => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'status'   => array(
+					'status'      => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'page'     => array(
+					'page'        => array(
 						'required'          => false,
 						'type'              => 'integer',
 						'default'           => 1,
 						'sanitize_callback' => 'absint',
 					),
-					'per_page' => array(
+					'per_page'    => array(
 						'required'          => false,
 						'type'              => 'integer',
 						'default'           => 20,
 						'sanitize_callback' => 'absint',
 					),
-					'orderby'  => array(
+					'orderby'     => array(
 						'required'          => false,
 						'type'              => 'string',
 						'default'           => 'modified',
 						'sanitize_callback' => 'sanitize_key',
 					),
-					'order'    => array(
+					'order'       => array(
 						'required'          => false,
 						'type'              => 'string',
 						'default'           => 'desc',
 						'sanitize_callback' => 'sanitize_key',
 					),
-					'type'         => array(
+					'type'        => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 					),
-					'hasProofing'  => array(
-						'required'          => false,
-						'type'              => 'boolean',
-						'default'           => false,
+					'hasProofing' => array(
+						'required' => false,
+						'type'     => 'boolean',
+						'default'  => false,
 					),
-					'hasPassword'  => array(
-						'required'          => false,
-						'type'              => 'boolean',
-						'default'           => false,
+					'hasPassword' => array(
+						'required' => false,
+						'type'     => 'boolean',
+						'default'  => false,
 					),
-					'hasVideos'    => array(
-						'required'          => false,
-						'type'              => 'boolean',
-						'default'           => false,
+					'hasVideos'   => array(
+						'required' => false,
+						'type'     => 'boolean',
+						'default'  => false,
 					),
 				),
 			)
@@ -291,16 +292,16 @@ class Listing_Controller {
 	 * @return \WP_REST_Response
 	 */
 	public static function get_listing( $request ) {
-		$page          = max( 1, (int) $request->get_param( 'page' ) );
-		$per_page      = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
-		$orderby       = (string) $request->get_param( 'orderby' );
-		$order         = strtolower( (string) $request->get_param( 'order' ) ) === 'asc' ? 'ASC' : 'DESC';
-		$search        = (string) $request->get_param( 'search' );
-		$status        = (string) $request->get_param( 'status' );
-		$row_type      = (string) $request->get_param( 'type' );
-		$has_proofing  = rest_sanitize_boolean( $request->get_param( 'hasProofing' ) );
-		$has_password  = rest_sanitize_boolean( $request->get_param( 'hasPassword' ) );
-		$has_videos    = rest_sanitize_boolean( $request->get_param( 'hasVideos' ) );
+		$page         = max( 1, (int) $request->get_param( 'page' ) );
+		$per_page     = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$orderby      = (string) $request->get_param( 'orderby' );
+		$order        = strtolower( (string) $request->get_param( 'order' ) ) === 'asc' ? 'ASC' : 'DESC';
+		$search       = (string) $request->get_param( 'search' );
+		$status       = (string) $request->get_param( 'status' );
+		$row_type     = (string) $request->get_param( 'type' );
+		$has_proofing = rest_sanitize_boolean( $request->get_param( 'hasProofing' ) );
+		$has_password = rest_sanitize_boolean( $request->get_param( 'hasPassword' ) );
+		$has_videos   = rest_sanitize_boolean( $request->get_param( 'hasVideos' ) );
 
 		if ( 'album' === $row_type && ! post_type_exists( 'modula-album' ) ) {
 			return rest_ensure_response(
@@ -398,12 +399,19 @@ class Listing_Controller {
 		}
 
 		$rows = array();
+		$in_album_map = array();
+		if ( post_type_exists( 'modula-album' ) ) {
+			$in_album_map = array_flip( self::get_gallery_ids_in_albums() );
+		}
 		foreach ( $query->posts as $post ) {
 			if ( 'modula-album' === $post->post_type ) {
 				$rows[] = self::build_album_row( $post );
 				continue;
 			}
-			$rows[] = self::build_gallery_row( $post );
+			$rows[] = self::build_gallery_row(
+				$post,
+				isset( $in_album_map[ (int) $post->ID ] )
+			);
 		}
 
 		$totals = self::get_listing_totals();
@@ -521,8 +529,8 @@ class Listing_Controller {
 			return $clauses;
 		}
 		global $wpdb;
-		$clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS modula_proofing_flat ON ({$wpdb->posts}.ID = modula_proofing_flat.post_id AND modula_proofing_flat.meta_key = 'modula-settings')";
-		$clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS modula_proofing_v2 ON ({$wpdb->posts}.ID = modula_proofing_v2.post_id AND modula_proofing_v2.meta_key = 'modula_settings_v2')";
+		$clauses['join']  .= " LEFT JOIN {$wpdb->postmeta} AS modula_proofing_flat ON ({$wpdb->posts}.ID = modula_proofing_flat.post_id AND modula_proofing_flat.meta_key = 'modula-settings')";
+		$clauses['join']  .= " LEFT JOIN {$wpdb->postmeta} AS modula_proofing_v2 ON ({$wpdb->posts}.ID = modula_proofing_v2.post_id AND modula_proofing_v2.meta_key = 'modula_settings_v2')";
 		$clauses['where'] .= " AND ( modula_proofing_flat.meta_value LIKE '%\"image_proofing\";i:1%' OR modula_proofing_flat.meta_value LIKE '%\"image_proofing\";s:1:\"1\"%' OR modula_proofing_v2.meta_value LIKE '%\"enabled\";b:1%' OR modula_proofing_v2.meta_value LIKE '%\"image_proofing\";b:1%' OR modula_proofing_v2.meta_value LIKE '%\"image_proofing\";i:1%' )";
 		return $clauses;
 	}
@@ -617,13 +625,66 @@ class Listing_Controller {
 	}
 
 	/**
-	 * @param \WP_Post $post Gallery post.
+	 * Gallery post IDs referenced by at least one album (non-trash albums).
+	 *
+	 * @return int[]
+	 */
+	private static function get_gallery_ids_in_albums() {
+		$cached = get_transient( 'modula_v2_galleries_in_albums' );
+		if ( is_array( $cached ) ) {
+			return array_map( 'intval', $cached );
+		}
+
+		$gallery_ids = array();
+		if ( ! post_type_exists( 'modula-album' ) ) {
+			set_transient( 'modula_v2_galleries_in_albums', $gallery_ids, 2 * MINUTE_IN_SECONDS );
+			return $gallery_ids;
+		}
+
+		$album_ids = get_posts(
+			array(
+				'post_type'              => 'modula-album',
+				'post_status'            => array( 'publish', 'draft', 'private' ),
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => true,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		foreach ( $album_ids as $album_id ) {
+			$members = get_post_meta( (int) $album_id, 'modula-album-galleries', true );
+			if ( ! is_array( $members ) ) {
+				continue;
+			}
+			foreach ( $members as $member ) {
+				if ( ! is_array( $member ) || empty( $member['id'] ) || ! is_numeric( $member['id'] ) ) {
+					continue;
+				}
+				$item_type = ! empty( $member['itemType'] ) ? (string) $member['itemType'] : 'modula-gallery';
+				if ( 'modula-album' === $item_type ) {
+					continue;
+				}
+				$gallery_ids[ (int) $member['id'] ] = true;
+			}
+		}
+
+		$result = array_map( 'intval', array_keys( $gallery_ids ) );
+		set_transient( 'modula_v2_galleries_in_albums', $result, 2 * MINUTE_IN_SECONDS );
+
+		return $result;
+	}
+
+	/**
+	 * @param \WP_Post $post     Gallery post.
+	 * @param bool     $in_album Whether the gallery is referenced by an album.
 	 * @return array<string, mixed>
 	 */
-	private static function build_gallery_row( $post ) {
+	private static function build_gallery_row( $post, $in_album = false ) {
 		$id           = (int) $post->ID;
 		$item_counts  = self::count_gallery_items( $id );
-		$thumbnail    = self::get_first_thumbnail_url( $id );
+		$thumbnails   = self::get_gallery_thumbnail_urls( $id, 3 );
 		$layout_label = self::get_layout_label( $id );
 		$author       = self::get_author_payload( (int) $post->post_author );
 		$status       = $post->post_status;
@@ -650,8 +711,9 @@ class Listing_Controller {
 			'isBeta'        => \Modula\V2\Beta_Settings::is_beta_gallery( $id ),
 			'hasPassword'   => '' !== (string) $post->post_password,
 			'hasProofing'   => self::gallery_has_proofing( $id ),
-			'inAlbum'       => false,
-			'thumbnailUrl'  => $thumbnail,
+			'inAlbum'       => (bool) $in_album,
+			'thumbnailUrl'  => ! empty( $thumbnails[0] ) ? $thumbnails[0] : '',
+			'thumbnailUrls' => $thumbnails,
 			'layoutLabel'   => $layout_label,
 			'items'         => $item_counts,
 			'shortcode'     => sprintf( '[modula id="%d"]', $id ),
@@ -674,7 +736,7 @@ class Listing_Controller {
 		$id           = (int) $post->ID;
 		$item_counts  = self::count_album_items( $id );
 		$members      = get_post_meta( $id, 'modula-album-galleries', true );
-		$thumbnail    = self::get_album_thumbnail_url( $id, is_array( $members ) ? $members : array() );
+		$thumbnails   = self::get_album_thumbnail_urls( $id, is_array( $members ) ? $members : array(), 3 );
 		$layout_label = self::get_album_layout_label( $id );
 		$author       = self::get_author_payload( (int) $post->post_author );
 		$status       = $post->post_status;
@@ -702,7 +764,8 @@ class Listing_Controller {
 			'hasPassword'   => '' !== (string) $post->post_password,
 			'hasProofing'   => false,
 			'inAlbum'       => false,
-			'thumbnailUrl'  => $thumbnail,
+			'thumbnailUrl'  => ! empty( $thumbnails[0] ) ? $thumbnails[0] : '',
+			'thumbnailUrls' => $thumbnails,
 			'layoutLabel'   => $layout_label,
 			'items'         => $item_counts,
 			'shortcode'     => sprintf( '[modula-album id="%d"]', $id ),
@@ -749,38 +812,139 @@ class Listing_Controller {
 	}
 
 	/**
-	 * @param int                  $album_id Album ID.
-	 * @param array<int, mixed>    $members  Album members meta.
-	 * @return string
+	 * @param int               $album_id Album ID.
+	 * @param array<int, mixed> $members  Album members meta.
+	 * @param int               $limit    Max URLs to return.
+	 * @return string[]
 	 */
-	private static function get_album_thumbnail_url( $album_id, $members ) {
+	private static function get_album_thumbnail_urls( $album_id, $members, $limit = 3 ) {
+		$limit = max( 1, (int) $limit );
+		$urls  = array();
+
 		$thumb_id = get_post_thumbnail_id( $album_id );
 		if ( $thumb_id ) {
 			$src = wp_get_attachment_image_src( (int) $thumb_id, 'thumbnail' );
 			if ( $src && ! empty( $src[0] ) ) {
-				return $src[0];
+				$urls[] = $src[0];
 			}
 		}
 
 		foreach ( $members as $member ) {
-			if ( ! is_array( $member ) ) {
-				continue;
+			if ( count( $urls ) >= $limit ) {
+				break;
 			}
-			if ( ! empty( $member['coverThumb'] ) && is_string( $member['coverThumb'] ) ) {
-				return $member['coverThumb'];
+			$url = self::get_album_member_thumbnail_url( $member );
+			if ( $url && ! in_array( $url, $urls, true ) ) {
+				$urls[] = $url;
 			}
-			if ( ! empty( $member['thumb']['thumbnail'] ) && is_string( $member['thumb']['thumbnail'] ) ) {
-				return $member['thumb']['thumbnail'];
-			}
-			if ( ! empty( $member['id'] ) && is_numeric( $member['id'] ) ) {
-				$url = self::get_first_thumbnail_url( (int) $member['id'] );
-				if ( $url ) {
-					return $url;
+		}
+
+		if ( count( $urls ) < $limit ) {
+			foreach ( $members as $member ) {
+				if ( count( $urls ) >= $limit ) {
+					break;
+				}
+				if ( ! is_array( $member ) || empty( $member['id'] ) || ! is_numeric( $member['id'] ) ) {
+					continue;
+				}
+				$item_type = ! empty( $member['itemType'] ) ? (string) $member['itemType'] : 'modula-gallery';
+				if ( 'modula-album' === $item_type ) {
+					continue;
+				}
+				$extra = self::get_gallery_thumbnail_urls( (int) $member['id'], $limit );
+				foreach ( $extra as $url ) {
+					if ( count( $urls ) >= $limit ) {
+						break;
+					}
+					if ( ! in_array( $url, $urls, true ) ) {
+						$urls[] = $url;
+					}
 				}
 			}
 		}
 
-		return '';
+		return array_values( array_slice( $urls, 0, $limit ) );
+	}
+
+	/**
+	 * @param int               $album_id Album ID.
+	 * @param array<int, mixed> $members  Album members meta.
+	 * @return string
+	 */
+	private static function get_album_thumbnail_url( $album_id, $members ) {
+		$urls = self::get_album_thumbnail_urls( $album_id, $members, 1 );
+		return ! empty( $urls[0] ) ? $urls[0] : '';
+	}
+
+	/**
+	 * Resolve a thumbnail for one album member (gallery or nested album).
+	 *
+	 * @param mixed $member Album member meta row.
+	 * @return string
+	 */
+	private static function get_album_member_thumbnail_url( $member ) {
+		if ( ! is_array( $member ) ) {
+			return '';
+		}
+
+		if ( ! empty( $member['coverThumb'] ) && is_string( $member['coverThumb'] ) ) {
+			return $member['coverThumb'];
+		}
+		if ( ! empty( $member['thumb']['thumbnail'] ) && is_string( $member['thumb']['thumbnail'] ) ) {
+			return $member['thumb']['thumbnail'];
+		}
+		if ( ! empty( $member['coverURL'] ) && is_string( $member['coverURL'] ) ) {
+			return $member['coverURL'];
+		}
+		if ( ! empty( $member['thumb']['full'] ) && is_string( $member['thumb']['full'] ) ) {
+			return $member['thumb']['full'];
+		}
+
+		if ( empty( $member['id'] ) || ! is_numeric( $member['id'] ) ) {
+			return '';
+		}
+
+		$member_id = (int) $member['id'];
+		$item_type = ! empty( $member['itemType'] ) ? (string) $member['itemType'] : 'modula-gallery';
+
+		if ( 'modula-album' === $item_type ) {
+			$nested_thumb_id = get_post_thumbnail_id( $member_id );
+			if ( $nested_thumb_id ) {
+				$src = wp_get_attachment_image_src( (int) $nested_thumb_id, 'thumbnail' );
+				if ( $src && ! empty( $src[0] ) ) {
+					return $src[0];
+				}
+			}
+
+			if ( function_exists( 'modula_get_ablum_images_recursive' ) ) {
+				$images = modula_get_ablum_images_recursive( $member_id );
+				if ( is_array( $images ) ) {
+					foreach ( $images as $row ) {
+						if ( ! is_array( $row ) || empty( $row['id'] ) || ! is_numeric( $row['id'] ) ) {
+							continue;
+						}
+						$src = wp_get_attachment_image_src( (int) $row['id'], 'thumbnail' );
+						if ( $src && ! empty( $src[0] ) ) {
+							return $src[0];
+						}
+					}
+				}
+			}
+
+			$nested_members = get_post_meta( $member_id, 'modula-album-galleries', true );
+			if ( is_array( $nested_members ) ) {
+				foreach ( $nested_members as $nested_member ) {
+					$url = self::get_album_member_thumbnail_url( $nested_member );
+					if ( $url ) {
+						return $url;
+					}
+				}
+			}
+
+			return '';
+		}
+
+		return self::get_first_thumbnail_url( $member_id );
 	}
 
 	/**
@@ -848,29 +1012,64 @@ class Listing_Controller {
 
 	/**
 	 * @param int $gallery_id Gallery ID.
-	 * @return string
+	 * @param int $limit      Max URLs to return.
+	 * @return string[]
 	 */
-	private static function get_first_thumbnail_url( $gallery_id ) {
-		$images = get_post_meta( $gallery_id, 'modula-images', true );
-		if ( ! is_array( $images ) ) {
-			return '';
+	private static function get_gallery_thumbnail_urls( $gallery_id, $limit = 3 ) {
+		$limit = max( 1, (int) $limit );
+		$urls  = array();
+
+		$featured_id = get_post_thumbnail_id( $gallery_id );
+		if ( $featured_id ) {
+			$src = wp_get_attachment_image_src( (int) $featured_id, 'thumbnail' );
+			if ( $src && ! empty( $src[0] ) ) {
+				$urls[] = $src[0];
+			}
 		}
+
+		$images = get_post_meta( $gallery_id, 'modula-images', true );
+		if ( ! is_array( $images ) || empty( $images ) ) {
+			if ( class_exists( '\Modula\V2\Meta_Sync', false ) ) {
+				$images = \Modula\V2\Meta_Sync::get_images_v2( $gallery_id );
+			}
+		}
+		if ( ! is_array( $images ) ) {
+			return array_values( array_slice( $urls, 0, $limit ) );
+		}
+
 		foreach ( $images as $row ) {
+			if ( count( $urls ) >= $limit ) {
+				break;
+			}
 			if ( ! is_array( $row ) || ! isset( $row['id'] ) ) {
 				continue;
 			}
 			$id = $row['id'];
 			if ( is_numeric( $id ) ) {
 				$src = wp_get_attachment_image_src( (int) $id, 'thumbnail' );
-				if ( $src && ! empty( $src[0] ) ) {
-					return $src[0];
+				if ( $src && ! empty( $src[0] ) && ! in_array( $src[0], $urls, true ) ) {
+					$urls[] = $src[0];
+					continue;
 				}
 			}
 			if ( ! empty( $row['video_thumbnail'] ) && is_string( $row['video_thumbnail'] ) ) {
-				return $row['video_thumbnail'];
+				$video_url = $row['video_thumbnail'];
+				if ( ! in_array( $video_url, $urls, true ) ) {
+					$urls[] = $video_url;
+				}
 			}
 		}
-		return '';
+
+		return array_values( array_slice( $urls, 0, $limit ) );
+	}
+
+	/**
+	 * @param int $gallery_id Gallery ID.
+	 * @return string
+	 */
+	private static function get_first_thumbnail_url( $gallery_id ) {
+		$urls = self::get_gallery_thumbnail_urls( $gallery_id, 1 );
+		return ! empty( $urls[0] ) ? $urls[0] : '';
 	}
 
 	/**

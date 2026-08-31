@@ -30,7 +30,7 @@ export const DEFAULT_LISTING_VIEW = {
 	perPage: 20,
 	sort: { field: 'updated', direction: 'desc' },
 	filters: [],
-	fields: ['gallery', 'items', 'shortcodes', 'status', 'updated'],
+	fields: ['items', 'shortcodes', 'status', 'updated'],
 	titleField: 'gallery',
 	mediaField: 'preview',
 };
