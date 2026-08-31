@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const APPS = ['gallery-editor', 'frontend-gallery', 'albums-editor'].map((d) =>
+const APPS = ['gallery-editor', 'frontend-gallery'].map((d) =>
 	path.join(ROOT, 'apps', d)
 );
 

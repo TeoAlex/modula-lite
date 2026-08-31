@@ -44,6 +44,19 @@ function shouldCopyPath(src) {
 		return false;
 	}
 
+	const leftoverAlbumsEditor = path.join(
+		'assets',
+		'js',
+		'admin',
+		'albums-editor'
+	);
+	if (
+		rel === leftoverAlbumsEditor ||
+		rel.startsWith(leftoverAlbumsEditor + path.sep)
+	) {
+		return false;
+	}
+
 	return !isReleaseExcluded(rel);
 }
 

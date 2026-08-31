@@ -1,6 +1,6 @@
 # Modula shared UI
 
-Design-system primitives for Modula admin React apps (settings editor, future albums editor).
+Design-system primitives for Modula admin React apps (gallery editor, Pro albums editor).
 
 ## Import
 
