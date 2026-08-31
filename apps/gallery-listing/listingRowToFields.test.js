@@ -1,0 +1,141 @@
+/**
+ * Seam: listing row → table field labels (badges, shortcode, items).
+ *
+ * @jest-environment node
+ */
+
+import { listingRowToFields } from './listingRowToFields';
+
+/**
+ * @param {Partial<import('./listingRowToFields').ListingRow>} [overrides]
+ */
+function galleryRow(overrides = {}) {
+	return {
+		id: 1975,
+		type: 'gallery',
+		title: 'Autumn engagement',
+		status: 'publish',
+		isBeta: false,
+		hasPassword: false,
+		hasProofing: false,
+		inAlbum: false,
+		thumbnailUrl: '',
+		layoutLabel: 'Masonry',
+		items: { images: 24, videos: 0, galleries: 0, total: 24 },
+		shortcode: '[modula id="1975"]',
+		updatedAt: '2026-08-01T12:00:00Z',
+		createdAt: '2026-07-01T12:00:00Z',
+		author: { name: 'Admin', initials: 'A' },
+		editUrl: '/wp-admin/post.php?post=1975&action=edit',
+		viewUrl: 'https://example.com/?p=1975',
+		...overrides,
+	};
+}
+
+describe('listingRowToFields', () => {
+	it('returns the shortcode from the listing row', () => {
+		expect(listingRowToFields(galleryRow()).shortcode).toBe(
+			'[modula id="1975"]'
+		);
+	});
+
+	it('returns album shortcode when the row is an album', () => {
+		const fields = listingRowToFields(
+			galleryRow({
+				type: 'album',
+				shortcode: '[modula-album id="88"]',
+			})
+		);
+		expect(fields.shortcode).toBe('[modula-album id="88"]');
+	});
+
+	it('omits all badges when flags are false', () => {
+		expect(listingRowToFields(galleryRow()).badges).toEqual([]);
+	});
+
+	it('includes Beta badge only when isBeta', () => {
+		expect(listingRowToFields(galleryRow({ isBeta: true })).badges).toEqual([
+			'beta',
+		]);
+		expect(listingRowToFields(galleryRow({ isBeta: false })).badges).not.toContain(
+			'beta'
+		);
+	});
+
+	it('includes proofing, password, and inAlbum badges only when true', () => {
+		expect(
+			listingRowToFields(
+				galleryRow({
+					hasProofing: true,
+					hasPassword: true,
+					inAlbum: true,
+				})
+			).badges
+		).toEqual(['proofing', 'password', 'inAlbum']);
+
+		expect(
+			listingRowToFields(
+				galleryRow({
+					hasProofing: false,
+					hasPassword: false,
+					inAlbum: false,
+				})
+			).badges
+		).toEqual([]);
+	});
+
+	it('formats items primary as photo count when only images', () => {
+		const fields = listingRowToFields(
+			galleryRow({
+				items: { images: 24, videos: 0, galleries: 0, total: 24 },
+			})
+		);
+		expect(fields.itemsPrimary).toBe('24 photos');
+		expect(fields.itemsSecondary).toBe('');
+	});
+
+	it('formats items primary as items with photo/video breakdown', () => {
+		const fields = listingRowToFields(
+			galleryRow({
+				items: { images: 44, videos: 4, galleries: 0, total: 48 },
+			})
+		);
+		expect(fields.itemsPrimary).toBe('48 items');
+		expect(fields.itemsSecondary).toBe('44 photos, 4 videos');
+	});
+
+	it('formats album gallery count as primary when galleries > 0', () => {
+		const fields = listingRowToFields(
+			galleryRow({
+				type: 'album',
+				items: { images: 0, videos: 0, galleries: 3, total: 3 },
+			})
+		);
+		expect(fields.itemsPrimary).toBe('3 galleries');
+		expect(fields.itemsSecondary).toBe('');
+	});
+
+	it('uses singular labels for one photo or one video', () => {
+		expect(
+			listingRowToFields(
+				galleryRow({
+					items: { images: 1, videos: 0, galleries: 0, total: 1 },
+				})
+			).itemsPrimary
+		).toBe('1 photo');
+
+		expect(
+			listingRowToFields(
+				galleryRow({
+					items: { images: 0, videos: 1, galleries: 0, total: 1 },
+				})
+			).itemsPrimary
+		).toBe('1 video');
+	});
+
+	it('exposes status for the status column', () => {
+		expect(listingRowToFields(galleryRow({ status: 'draft' })).status).toBe(
+			'draft'
+		);
+	});
+});

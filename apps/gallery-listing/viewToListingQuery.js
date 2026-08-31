@@ -27,7 +27,7 @@ export const DEFAULT_LISTING_VIEW = {
 	perPage: 20,
 	sort: { field: 'updated', direction: 'desc' },
 	filters: [],
-	fields: ['gallery', 'status', 'updated'],
+	fields: ['gallery', 'items', 'shortcodes', 'status', 'updated'],
 };
 
 /** Status values that mean “everything” (non-trash library). */
