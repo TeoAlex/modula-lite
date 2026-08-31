@@ -69,7 +69,6 @@ module.exports = {
 			files: [
 				'apps/gallery-editor/**/*.{js,jsx}',
 				'apps/frontend-gallery/**/*.{js,jsx}',
-				'apps/albums-editor/**/*.{js,jsx}',
 			],
 			rules: {
 				'no-restricted-imports': [

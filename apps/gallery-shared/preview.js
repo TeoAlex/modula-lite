@@ -1,6 +1,6 @@
 /**
  * Public settings-editor preview surface for `gallery-shared`.
- * Import from `gallery-shared/preview` in gallery-editor and albums-editor.
+ * Import from `gallery-shared/preview` in gallery-editor and the Pro albums editor.
  *
  * @package
  */

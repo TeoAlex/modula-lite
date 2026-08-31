@@ -37,7 +37,7 @@ The wp-admin gallery screen for a gallery that is not a Beta gallery: metaboxes 
 _Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
 
 **Albums editor**:
-The React app that loads in wp-admin when you open an album (`albums-editor`). Milestone 1 is a settings shell plus a placeholder canvas; it is not a settings-editor preview.
+The React app that loads in wp-admin when you open an album. Milestone 1 is a settings shell plus a placeholder canvas; it is not a settings-editor preview. Source lives in Pro (ADR 0012).
 _Avoid_: Gallery editor, album preview (when you mean the placeholder)
 
 **Album grouped settings**:

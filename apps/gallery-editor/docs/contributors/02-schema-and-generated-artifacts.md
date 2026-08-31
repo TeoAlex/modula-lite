@@ -16,7 +16,7 @@ Presentation keys under `settings` in PHP (e.g. `editorLabel`, `editorDescriptio
 
 ## Artifacts in `generated/` (gitignored; do not edit manually)
 
-These files are **not in git**. Local `prestart:gallery-editor` / `build:gallery-editor` and the GitHub Actions release (`npm run plugin-zip`) regenerate them with PHP before webpack. Clone + start/build needs PHP. Albums schemas under `apps/albums-editor/generated/` stay tracked because they are generated from **modula-pro**.
+These files are **not in git**. Local `prestart:gallery-editor` / `build:gallery-editor` and the GitHub Actions release (`npm run plugin-zip`) regenerate them with PHP before webpack. Clone + start/build needs PHP. Album schema codegen lives in Pro with the Albums editor (ADR 0012).
 
 | File                                  | Purpose                                                                                                                           |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
