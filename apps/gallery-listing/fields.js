@@ -141,7 +141,6 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			],
 			filterBy: {
 				operators: ['isAny'],
-				isPrimary: true,
 			},
 			getValue: ({ item }) => item.status,
 			render: ({ item }) => {

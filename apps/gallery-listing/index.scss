@@ -56,8 +56,60 @@
 	align-items: center;
 }
 
+.modula-gallery-listing__header-actions .modula-ui-button {
+	border-radius: 6px;
+}
+
 .modula-gallery-listing__header-actions a.modula-ui-button {
 	text-decoration: none;
+}
+
+.modula-gallery-listing__toolbar.dataviews__view-actions {
+	padding: 0 0 12px;
+	margin-bottom: 0;
+}
+
+.modula-gallery-listing__toolbar-primary {
+	flex-wrap: wrap;
+	min-width: 0;
+}
+
+.modula-gallery-listing__toolbar-select {
+	min-width: 148px;
+}
+
+.modula-gallery-listing__toolbar .dataviews-search {
+	flex: 1 1 220px;
+	max-width: 320px;
+	min-width: 180px;
+}
+
+.modula-gallery-listing__search-summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 0 0 12px;
+	margin-bottom: 4px;
+}
+
+.modula-gallery-listing__search-summary-text {
+	margin: 0;
+	font-size: 13px;
+	color: #50575e;
+}
+
+.modula-gallery-listing__search-summary-clear.components-button.is-link {
+	height: auto;
+	min-height: 0;
+	padding: 0;
+	font-size: 13px;
+	text-decoration: none;
+}
+
+/* Hide any legacy DataViews filter chrome if it appears. */
+.modula-gallery-listing .dataviews-filters__container {
+	display: none;
 }
 
 .modula-gallery-listing__gallery-cell {
@@ -326,8 +378,7 @@
 }
 
 /* Keep DataViews default table header; avoid overrides that misalign columns. */
-.modula-gallery-listing .dataviews__view-actions,
-.modula-gallery-listing .dataviews-filters__container {
+.modula-gallery-listing .dataviews__view-actions {
 	padding-left: 0;
 	padding-right: 0;
 }

@@ -5,7 +5,10 @@ import { Button } from 'shared-ui/button/Button';
 import { getGalleryListingConfig } from './config';
 import { getListingActions } from './getListingActions';
 import { getListingFields } from './fields';
+import { ListingSearchSummary } from './ListingSearchSummary';
+import { ListingToolbar } from './ListingToolbar';
 import { mergePersistedListingView } from './listingViewPersistence';
+import { getActiveListingSearch } from './listingToolbarView';
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
 import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMutation';
@@ -110,8 +113,9 @@ export default function GalleryListingApp() {
 		!viewReady || viewQuery.isLoading || isLoading || isMutating;
 
 	const hasActiveQuery =
-		Boolean(view.search && view.search.trim()) ||
+		Boolean(getActiveListingSearch(view)) ||
 		(Array.isArray(view.filters) && view.filters.length > 0);
+	const activeSearch = getActiveListingSearch(view);
 
 	return (
 		<div className="modula-gallery-listing">
@@ -192,11 +196,22 @@ export default function GalleryListingApp() {
 					defaultLayouts={DEFAULT_LAYOUTS}
 					getItemId={(item) => `${item.type}-${item.id}`}
 					isLoading={listingBusy}
-					searchLabel={__(
-						'Search galleries…',
-						'modula-best-grid-gallery'
-					)}
-				/>
+					search={false}
+				>
+					<ListingToolbar
+						view={view}
+						onChangeView={handleChangeView}
+					/>
+					{activeSearch ? (
+						<ListingSearchSummary
+							view={view}
+							total={pagination.total}
+							onChangeView={handleChangeView}
+						/>
+					) : null}
+					<DataViews.Layout />
+					<DataViews.Footer />
+				</DataViews>
 			) : null}
 		</div>
 	);

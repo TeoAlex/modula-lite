@@ -1,0 +1,149 @@
+/**
+ * Listing toolbar ↔ DataViews view helpers (status, sort, search summary).
+ */
+
+/** @typedef {import('./viewToListingQuery').ListingView} ListingView */
+
+export const LISTING_STATUS_ALL = 'all';
+
+/** @type {readonly ['publish', 'draft', 'private', 'trash']} */
+export const LISTING_STATUS_FILTER_VALUES = [
+	'publish',
+	'draft',
+	'private',
+	'trash',
+];
+
+export const LISTING_SORT_NEWEST = 'updated-desc';
+export const LISTING_SORT_OLDEST = 'updated-asc';
+
+const EVERYTHING_STATUSES = ['publish', 'draft', 'private'];
+
+/**
+ * @param {ListingView} view
+ * @return {string}
+ */
+export function getListingStatusValue(view) {
+	const filters = Array.isArray(view.filters) ? view.filters : [];
+	const statusFilter = filters.find((filter) => filter.field === 'status');
+	if (!statusFilter || statusFilter.value == null) {
+		return LISTING_STATUS_ALL;
+	}
+
+	const values = Array.isArray(statusFilter.value)
+		? statusFilter.value
+		: [statusFilter.value];
+
+	if (values.length === 0) {
+		return LISTING_STATUS_ALL;
+	}
+
+	if (
+		values.length >= EVERYTHING_STATUSES.length &&
+		EVERYTHING_STATUSES.every((status) => values.includes(status)) &&
+		!values.includes('trash')
+	) {
+		return LISTING_STATUS_ALL;
+	}
+
+	if (values.length === 1 && typeof values[0] === 'string') {
+		return values[0];
+	}
+
+	return LISTING_STATUS_ALL;
+}
+
+/**
+ * @param {ListingView} view
+ * @param {string} statusValue
+ * @return {ListingView}
+ */
+export function applyListingStatusFilter(view, statusValue) {
+	const otherFilters = (Array.isArray(view.filters) ? view.filters : []).filter(
+		(filter) => filter.field !== 'status'
+	);
+
+	if (statusValue === LISTING_STATUS_ALL || !statusValue) {
+		return {
+			...view,
+			page: 1,
+			filters: otherFilters,
+		};
+	}
+
+	return {
+		...view,
+		page: 1,
+		filters: [
+			...otherFilters,
+			{
+				field: 'status',
+				operator: 'isAny',
+				value: [statusValue],
+			},
+		],
+	};
+}
+
+/**
+ * @param {ListingView} view
+ * @return {string}
+ */
+export function getListingSortValue(view) {
+	const sort = view.sort || { field: 'updated', direction: 'desc' };
+	if (sort.field === 'updated' && sort.direction === 'asc') {
+		return LISTING_SORT_OLDEST;
+	}
+	return LISTING_SORT_NEWEST;
+}
+
+/**
+ * @param {ListingView} view
+ * @param {string} sortValue
+ * @return {ListingView}
+ */
+export function applyListingSort(view, sortValue) {
+	if (sortValue === LISTING_SORT_OLDEST) {
+		return {
+			...view,
+			page: 1,
+			sort: { field: 'updated', direction: 'asc' },
+		};
+	}
+
+	return {
+		...view,
+		page: 1,
+		sort: { field: 'updated', direction: 'desc' },
+	};
+}
+
+/**
+ * @param {ListingView} view
+ * @return {string}
+ */
+export function getActiveListingSearch(view) {
+	return typeof view.search === 'string' ? view.search.trim() : '';
+}
+
+/**
+ * @param {ListingView} view
+ * @return {ListingView}
+ */
+export function clearListingSearch(view) {
+	return {
+		...view,
+		page: 1,
+		search: '',
+	};
+}
+
+/**
+ * Whether the search-results summary row should show.
+ *
+ * @param {ListingView} view
+ * @return {boolean}
+ */
+export function shouldShowListingSearchSummary(view) {
+	return getActiveListingSearch(view) !== '';
+}

@@ -56,6 +56,14 @@ _Avoid_: WP list table, All galleries screen, dashboard, library, gallery editor
 One gallery or one album as it appears on the gallery listing.
 _Avoid_: Collection, library item, photo (a row is not a gallery item)
 
+**Listing header**:
+The page chrome above the listing toolbar: title “Galleries”, library counts, and New gallery / New album.
+_Avoid_: Table header (that is thead), DataViews toolbar
+
+**Listing toolbar**:
+The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row.
+_Avoid_: Table header, listing header (that is title + New buttons)
+
 **Shortcode cell**:
 The Shortcodes column control on a listing row: the primary embed shortcode with a copy affordance, and when more variants exist for that row, a menu to copy them. Same shortcode strings as the gallery editor; not a Pro-gated listing feature.
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
