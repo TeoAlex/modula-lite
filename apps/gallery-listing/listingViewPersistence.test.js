@@ -9,6 +9,7 @@ import {
 	mergePersistedListingView,
 	normalizeListingViewFields,
 	pickPersistedView,
+	withListingActionsField,
 } from './listingViewPersistence';
 
 describe('listingViewPersistence', () => {
@@ -52,6 +53,7 @@ describe('listingViewPersistence', () => {
 
 		expect(merged.type).toBe('grid');
 		expect(merged.fields).toEqual([
+			'listingActions',
 			'items',
 			'created',
 			'author',
@@ -74,5 +76,41 @@ describe('listingViewPersistence', () => {
 				mediaField: 'preview',
 			})
 		).toEqual(['items', 'updated']);
+	});
+
+	it('strips filter-only fields from visible columns', () => {
+		expect(
+			normalizeListingViewFields({
+				fields: [
+					'items',
+					'rowType',
+					'hasProofing',
+					'hasPassword',
+					'hasVideos',
+					'updated',
+				],
+				titleField: 'gallery',
+				mediaField: 'preview',
+			})
+		).toEqual(['items', 'updated']);
+	});
+
+	it('strips fixed listingActions column from persisted fields', () => {
+		expect(
+			normalizeListingViewFields({
+				fields: ['listingActions', 'items', 'updated'],
+				titleField: 'gallery',
+				mediaField: 'preview',
+			})
+		).toEqual(['items', 'updated']);
+	});
+
+	it('always injects listingActions as the first data column', () => {
+		expect(
+			withListingActionsField({
+				...DEFAULT_LISTING_VIEW,
+				fields: ['items', 'shortcodes', 'status', 'updated'],
+			}).fields
+		).toEqual(['listingActions', 'items', 'shortcodes', 'status', 'updated']);
 	});
 });

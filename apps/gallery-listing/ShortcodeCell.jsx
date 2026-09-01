@@ -5,6 +5,9 @@ import { Icon, check, chevronDown, copy } from '@wordpress/icons';
 import { copyText } from './copyText';
 import { listingRowToFields } from './listingRowToFields';
 
+/** Below this td width, show icon-only shortcode controls. */
+const SHORTCODE_COMPACT_WIDTH_PX = 144;
+
 /**
  * @param {Object} props
  * @param {string} props.code
@@ -57,6 +60,7 @@ export function ShortcodeCell({ item }) {
 		listingRowToFields(item);
 	const [open, setOpen] = useState(false);
 	const [copiedId, setCopiedId] = useState(/** @type {string|null} */ (null));
+	const [isCompact, setIsCompact] = useState(false);
 	const copiedTimerRef = useRef(0);
 	const wrapRef = useRef(null);
 
@@ -64,6 +68,30 @@ export function ShortcodeCell({ item }) {
 		return () => {
 			window.clearTimeout(copiedTimerRef.current);
 		};
+	}, []);
+
+	useEffect(() => {
+		const tableCell = wrapRef.current?.closest('td');
+		if (!tableCell || typeof ResizeObserver === 'undefined') {
+			return undefined;
+		}
+
+		const syncCompact = (width) => {
+			setIsCompact(width < SHORTCODE_COMPACT_WIDTH_PX);
+		};
+
+		const observer = new ResizeObserver((entries) => {
+			const entry = entries[0];
+			if (!entry) {
+				return;
+			}
+			syncCompact(entry.contentRect.width);
+		});
+
+		observer.observe(tableCell);
+		syncCompact(tableCell.getBoundingClientRect().width);
+
+		return () => observer.disconnect();
 	}, []);
 
 	if (!shortcode) {
@@ -96,7 +124,12 @@ export function ShortcodeCell({ item }) {
 	return (
 		<div
 			ref={wrapRef}
-			className="modula-gallery-listing__shortcode-cell"
+			className={[
+				'modula-gallery-listing__shortcode-cell',
+				isCompact ? 'is-compact' : '',
+			]
+				.filter(Boolean)
+				.join(' ')}
 			onClick={stopRowSelect}
 			onMouseDown={stopRowSelect}
 		>

@@ -8,7 +8,7 @@ import { getGalleryListingConfig } from './config';
 import { queryClient } from './query/client';
 import GalleryListingApp from './GalleryListingApp';
 import './dataviews.css';
-import 'shared-ui/button/_button.scss';
+import 'shared-ui/menu-select/_menu-select.scss';
 import './index.scss';
 
 const config = getGalleryListingConfig();

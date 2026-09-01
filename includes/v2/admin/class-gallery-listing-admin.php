@@ -181,6 +181,7 @@ class Gallery_Listing_Admin {
 			array(
 				'nonce'          => wp_create_nonce( 'wp_rest' ),
 				'listUrl'        => Listing_Controller::admin_url(),
+				'logoUrl'        => MODULA_URL . 'assets/images/modula-site-icon.png',
 				'newGalleryUrl'  => admin_url( 'post-new.php?post_type=modula-gallery' ),
 				'hasAlbums'      => post_type_exists( 'modula-album' ),
 				'canCreateAlbum' => self::can_create_album(),

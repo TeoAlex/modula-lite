@@ -1,7 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { humanTimeDiff } from '@wordpress/date';
+import { Icon, columns, lock } from '@wordpress/icons';
 import { getListingThumbnailUrls } from './getListingThumbnailUrls';
 import { listingRowToFields } from './listingRowToFields';
+import { ListingRowActionsMenu } from './ListingRowActionsMenu';
+import { proofingBadgeIcon } from './proofingBadgeIcon';
 import { ShortcodeCell } from './ShortcodeCell';
 import { StackedThumbnails } from './StackedThumbnails';
 
@@ -13,10 +16,10 @@ const STATUS_LABELS = {
 };
 
 const BADGE_LABELS = {
-	beta: __('Beta', 'modula-best-grid-gallery'),
+	beta: __('v3', 'modula-best-grid-gallery'),
+	album: __('Album', 'modula-best-grid-gallery'),
 	proofing: __('Proofing', 'modula-best-grid-gallery'),
-	password: __('Password', 'modula-best-grid-gallery'),
-	inAlbum: __('In Album', 'modula-best-grid-gallery'),
+	inAlbum: __('In album', 'modula-best-grid-gallery'),
 };
 
 const ONLY_SHOW_ELEMENTS = [
@@ -37,6 +40,20 @@ function RowBadges({ badges }) {
 					key={id}
 					className={`modula-gallery-listing__badge modula-gallery-listing__badge--${id}`}
 				>
+					{id === 'album' ? (
+						<Icon
+							className="modula-gallery-listing__badge-icon"
+							icon={columns}
+							size={12}
+						/>
+					) : null}
+					{id === 'proofing' ? (
+						<Icon
+							className="modula-gallery-listing__badge-icon"
+							icon={proofingBadgeIcon}
+							size={12}
+						/>
+					) : null}
 					{BADGE_LABELS[id] || id}
 				</span>
 			))}
@@ -47,11 +64,21 @@ function RowBadges({ badges }) {
 /**
  * Field definitions for the gallery listing DataViews.
  *
- * @param {{ hasAlbums?: boolean }} [options]
+ * @param {{ hasAlbums?: boolean, rowActionHandlers?: Object }} [options]
  * @return {import('@wordpress/dataviews').Field[]}
  */
-export function getListingFields({ hasAlbums = false } = {}) {
+export function getListingFields({ hasAlbums = false, rowActionHandlers = {} } = {}) {
 	const fields = [
+		{
+			id: 'listingActions',
+			label: __('Actions', 'modula-best-grid-gallery'),
+			enableSorting: false,
+			enableHiding: false,
+			getValue: () => '',
+			render: ({ item }) => (
+				<ListingRowActionsMenu item={item} {...rowActionHandlers} />
+			),
+		},
 		{
 			id: 'preview',
 			label: __('Preview', 'modula-best-grid-gallery'),
@@ -67,7 +94,6 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			getValue: ({ item }) => item.title,
 			render: ({ item }) => {
 				const { badges } = listingRowToFields(item);
-				const titleBadges = badges.filter((id) => id !== 'password');
 				return (
 					<div className="modula-gallery-listing__gallery-meta">
 						<div className="modula-gallery-listing__title-row">
@@ -77,7 +103,7 @@ export function getListingFields({ hasAlbums = false } = {}) {
 							>
 								{item.title}
 							</a>
-							<RowBadges badges={titleBadges} />
+							<RowBadges badges={badges} />
 						</div>
 						{item.layoutLabel ? (
 							<span className="modula-gallery-listing__layout">
@@ -144,17 +170,31 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			},
 			getValue: ({ item }) => item.status,
 			render: ({ item }) => {
-				const { status, badges } = listingRowToFields(item);
-				const showPassword = badges.includes('password');
+				const { status } = listingRowToFields(item);
 				return (
 					<div className="modula-gallery-listing__status-cell">
-						<span
-							className={`modula-gallery-listing__status modula-gallery-listing__status--${status}`}
-						>
+						<span className="modula-gallery-listing__status">
+							<span
+								className="modula-gallery-listing__status-leading"
+								aria-hidden
+							>
+								<span
+									className={`modula-gallery-listing__status-dot modula-gallery-listing__status-dot--${status}`}
+								/>
+							</span>
 							{STATUS_LABELS[status] || status}
 						</span>
-						{showPassword ? (
+						{item.hasPassword ? (
 							<span className="modula-gallery-listing__password-hint">
+								<span
+									className="modula-gallery-listing__status-leading"
+									aria-hidden
+								>
+									<Icon
+										className="modula-gallery-listing__password-hint-icon"
+										icon={lock}
+									/>
+								</span>
 								{__('Password', 'modula-best-grid-gallery')}
 							</span>
 						) : null}
@@ -205,6 +245,7 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			id: 'rowType',
 			label: __('Type', 'modula-best-grid-gallery'),
 			enableSorting: false,
+			enableHiding: false,
 			elements: [
 				{
 					value: 'gallery',
@@ -224,6 +265,7 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			id: 'hasProofing',
 			label: __('Proofing', 'modula-best-grid-gallery'),
 			enableSorting: false,
+			enableHiding: false,
 			elements: ONLY_SHOW_ELEMENTS,
 			filterBy: {
 				operators: ['is'],
@@ -234,6 +276,7 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			id: 'hasPassword',
 			label: __('Password protected', 'modula-best-grid-gallery'),
 			enableSorting: false,
+			enableHiding: false,
 			elements: ONLY_SHOW_ELEMENTS,
 			filterBy: {
 				operators: ['is'],
@@ -244,6 +287,7 @@ export function getListingFields({ hasAlbums = false } = {}) {
 			id: 'hasVideos',
 			label: __('Videos', 'modula-best-grid-gallery'),
 			enableSorting: false,
+			enableHiding: false,
 			elements: ONLY_SHOW_ELEMENTS,
 			filterBy: {
 				operators: ['is'],

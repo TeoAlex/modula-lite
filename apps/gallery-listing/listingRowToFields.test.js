@@ -53,16 +53,22 @@ describe('listingRowToFields', () => {
 		expect(listingRowToFields(galleryRow()).badges).toEqual([]);
 	});
 
-	it('includes Beta badge only when isBeta', () => {
-		expect(listingRowToFields(galleryRow({ isBeta: true })).badges).toEqual([
-			'beta',
-		]);
-		expect(listingRowToFields(galleryRow({ isBeta: false })).badges).not.toContain(
-			'beta'
+	it('includes v3 badge only when isBeta', () => {
+		expect(listingRowToFields(galleryRow({ isBeta: true })).badges).toEqual(
+			['beta']
 		);
+		expect(
+			listingRowToFields(galleryRow({ isBeta: false })).badges
+		).not.toContain('beta');
 	});
 
-	it('includes proofing, password, and inAlbum badges only when true', () => {
+	it('includes album badge when the row is an album', () => {
+		expect(
+			listingRowToFields(galleryRow({ type: 'album' })).badges
+		).toEqual(['album']);
+	});
+
+	it('includes proofing and inAlbum badges only when true', () => {
 		expect(
 			listingRowToFields(
 				galleryRow({
@@ -71,13 +77,13 @@ describe('listingRowToFields', () => {
 					inAlbum: true,
 				})
 			).badges
-		).toEqual(['proofing', 'password', 'inAlbum']);
+		).toEqual(['proofing', 'inAlbum']);
 
 		expect(
 			listingRowToFields(
 				galleryRow({
 					hasProofing: false,
-					hasPassword: false,
+					hasPassword: true,
 					inAlbum: false,
 				})
 			).badges
@@ -94,14 +100,14 @@ describe('listingRowToFields', () => {
 		expect(fields.itemsSecondary).toBe('');
 	});
 
-	it('formats items primary as items with photo/video breakdown', () => {
+	it('formats items as photos and videos on one line when both exist', () => {
 		const fields = listingRowToFields(
 			galleryRow({
 				items: { images: 44, videos: 4, galleries: 0, total: 48 },
 			})
 		);
-		expect(fields.itemsPrimary).toBe('48 items');
-		expect(fields.itemsSecondary).toBe('44 photos, 4 videos');
+		expect(fields.itemsPrimary).toBe('44 photos 4 videos');
+		expect(fields.itemsSecondary).toBe('');
 	});
 
 	it('formats album gallery count as primary when galleries > 0', () => {

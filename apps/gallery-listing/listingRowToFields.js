@@ -47,7 +47,7 @@ import { _n, sprintf } from '@wordpress/i18n';
  */
 
 /**
- * @typedef {'beta'|'proofing'|'password'|'inAlbum'} ListingBadgeId
+ * @typedef {'beta'|'album'|'proofing'|'inAlbum'} ListingBadgeId
  */
 
 /**
@@ -109,12 +109,12 @@ function formatItems(items, type) {
 
 	if (images > 0 && videos > 0) {
 		return {
-			primary: countLabel(total, '%d item', '%d items'),
-			secondary: `${countLabel(images, '%d photo', '%d photos')}, ${countLabel(
+			primary: `${countLabel(images, '%d photo', '%d photos')} ${countLabel(
 				videos,
 				'%d video',
 				'%d videos'
 			)}`,
+			secondary: '',
 		};
 	}
 
@@ -186,14 +186,14 @@ export function resolveListingShortcodes(row) {
 export function listingRowToFields(row) {
 	/** @type {ListingBadgeId[]} */
 	const badges = [];
+	if (row.type === 'album') {
+		badges.push('album');
+	}
 	if (row.isBeta) {
 		badges.push('beta');
 	}
 	if (row.hasProofing) {
 		badges.push('proofing');
-	}
-	if (row.hasPassword) {
-		badges.push('password');
 	}
 	if (row.inAlbum) {
 		badges.push('inAlbum');

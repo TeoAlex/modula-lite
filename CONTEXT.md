@@ -49,15 +49,23 @@ The Pro React app that loads in wp-admin when you open an album. Milestone 1 is 
 _Avoid_: Gallery editor, album preview (when you mean the placeholder), gallery listing (that is the list of galleries and albums)
 
 **Gallery listing**:
-The React app that replaces the wp-admin posts list for Modula. Lite owns all of it: mount, REST index, DataViews UI. It is not a Pro-gated product. A listing row is a gallery or an album; badges (Beta, proofing, in an album, password) are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
+The React app that replaces the wp-admin posts list for Modula. Lite owns all of it: mount, REST index, DataViews UI. It is not a Pro-gated product. A listing row is a gallery or an album; **listing row badges** on the title (Beta, proofing, in an album) and a **password hint** under Status are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
 _Avoid_: WP list table, All galleries screen, dashboard, library, gallery editor (that is the edit takeover), gallery-listing-ai (that is the AI column widget on the old list), Pro listing app (there is none)
 
+**Listing row badge**:
+A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), or In Album. Rendered only when the listing document flag is true. Not a table column.
+_Avoid_: Status badge (status is its own column), password badge (password is a hint under Status)
+
+**Password hint**:
+The second line under Status on a listing row when the post has a password: lock icon + label “Password”. Aligns under the status dot, not beside the title.
+_Avoid_: Password protected (UI copy), password badge, Password protected column
+
 **Listing row**:
-One gallery or one album as it appears on the gallery listing.
+One gallery or one album as it appears on the gallery listing. The **Items** column shows photo, video, or nested-gallery counts (`12 photos`, `12 photos 2 videos`, `3 galleries`) — not a separate Videos column.
 _Avoid_: Collection, library item, photo (a row is not a gallery item)
 
 **Listing header**:
-The page chrome above the listing toolbar: title “Galleries”, library counts, and New gallery / New album.
+The page chrome above the listing toolbar: title “Galleries”, library counts, and New gallery / New album. Uses WordPress `@wordpress/components` buttons (primary + secondary), not shared-ui chrome on wp-admin links.
 _Avoid_: Table header (that is thead), DataViews toolbar
 
 **Listing toolbar**:
@@ -67,6 +75,14 @@ _Avoid_: Table header, listing header (that is title + New buttons)
 **Shortcode cell**:
 The Shortcodes column control on a listing row: the primary embed shortcode with a copy affordance, and when more variants exist for that row, a menu to copy them. Same shortcode strings as the gallery editor; not a Pro-gated listing feature.
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
+
+**Listing row actions**:
+The ⋮ menu on a listing row. Live rows: Edit / Quick edit / View on site, then Copy shortcode / Duplicate / Export, then Move to trash (destructive). Trash rows: Restore and Delete permanently only. No checkbox selection or bulk actions. Quick edit and Export may appear as visible stubs (click no-op) until those products exist.
+_Avoid_: Bulk actions, WP list-table row actions, DataViews default plain menu (when you mean the mockup chrome)
+
+**Quick edit (listing)**:
+A listing row actions item for inline name / status / password. Stub IA on the gallery listing until a real editor ships; not WordPress core Quick Edit on `edit.php`.
+_Avoid_: Core Quick Edit, DataForm (until that is the implementation)
 
 **Album grouped settings**:
 The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is `general.albumType` (`grid` or `custom-grid`), not a gallery type.

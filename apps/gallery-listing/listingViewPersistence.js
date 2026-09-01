@@ -1,6 +1,15 @@
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
-/** @typedef {import('./viewToListingQuery').ListingView} ListingView */
+/** Fixed table column — always injected, never persisted or hideable. */
+export const LISTING_FIXED_COLUMN_FIELD_IDS = ['listingActions'];
+
+/** Field ids used for DataViews filters only — never table columns. */
+export const LISTING_FILTER_ONLY_FIELD_IDS = [
+	'rowType',
+	'hasProofing',
+	'hasPassword',
+	'hasVideos',
+];
 
 /**
  * Keys stored in user meta for the gallery listing view.
@@ -56,7 +65,31 @@ export function normalizeListingViewFields(view) {
 		typeof view.mediaField === 'string' ? view.mediaField : 'preview';
 	const fields = Array.isArray(view.fields) ? view.fields : [];
 
-	return fields.filter((id) => id !== titleField && id !== mediaField);
+	return fields.filter(
+		(id) =>
+			id !== titleField &&
+			id !== mediaField &&
+			!LISTING_FILTER_ONLY_FIELD_IDS.includes(id) &&
+			!LISTING_FIXED_COLUMN_FIELD_IDS.includes(id)
+	);
+}
+
+/**
+ * Ensure the actions column is always first among data columns.
+ *
+ * @param {ListingView} view
+ * @return {ListingView}
+ */
+export function withListingActionsField(view) {
+	const fields = normalizeListingViewFields(view);
+
+	return {
+		...view,
+		fields: [
+			'listingActions',
+			...fields.filter((id) => id !== 'listingActions'),
+		],
+	};
 }
 
 export function mergePersistedListingView(
@@ -73,8 +106,8 @@ export function mergePersistedListingView(
 		page: 1,
 	};
 
-	return {
+	return withListingActionsField({
 		...merged,
 		fields: normalizeListingViewFields(merged),
-	};
+	});
 }

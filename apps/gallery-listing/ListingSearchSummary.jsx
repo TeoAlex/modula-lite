@@ -1,4 +1,5 @@
 import { Button } from '@wordpress/components';
+import { Icon, search } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import { clearListingSearch } from './listingToolbarView';
 
@@ -17,31 +18,34 @@ export function ListingSearchSummary({ view, total, onChangeView }) {
 		return null;
 	}
 
-	const summary =
+	const countLabel =
 		1 === total
-			? sprintf(
-					/* translators: %s: search query */
-					__(
-						'1 result matching “%s” in gallery titles and IDs.',
-						'modula-best-grid-gallery'
-					),
-					query
-				)
+			? __('1 result for', 'modula-best-grid-gallery')
 			: sprintf(
-					/* translators: 1: result count, 2: search query */
-					__(
-						'%1$s results matching “%2$s” in gallery titles and IDs.',
-						'modula-best-grid-gallery'
-					),
-					total,
-					query
+					/* translators: %s: result count */
+					__('%s results for', 'modula-best-grid-gallery'),
+					total
 				);
 
 	return (
 		<div className="modula-gallery-listing__search-summary">
-			<p className="modula-gallery-listing__search-summary-text">
-				{summary}
-			</p>
+			<div className="modula-gallery-listing__search-summary-main">
+				<Icon
+					icon={search}
+					className="modula-gallery-listing__search-summary-icon"
+					size={16}
+				/>
+				<p className="modula-gallery-listing__search-summary-text">
+					{countLabel}{' '}
+					<strong className="modula-gallery-listing__search-summary-query">
+						&ldquo;{query}&rdquo;
+					</strong>
+					{__(
+						' · gallery titles and IDs.',
+						'modula-best-grid-gallery'
+					)}
+				</p>
+			</div>
 			<Button
 				variant="link"
 				className="modula-gallery-listing__search-summary-clear"

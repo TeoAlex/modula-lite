@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { Button } from '@wordpress/components';
 import { DataViews } from '@wordpress/dataviews/wp';
-import { Button } from 'shared-ui/button/Button';
 import { getGalleryListingConfig } from './config';
-import { getListingActions } from './getListingActions';
 import { getListingFields } from './fields';
 import { ListingSearchSummary } from './ListingSearchSummary';
 import { ListingToolbar } from './ListingToolbar';
-import { mergePersistedListingView } from './listingViewPersistence';
+import {
+	mergePersistedListingView,
+	normalizeListingViewFields,
+	withListingActionsField,
+} from './listingViewPersistence';
 import { getActiveListingSearch } from './listingToolbarView';
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
@@ -38,37 +41,33 @@ export default function GalleryListingApp() {
 	const viewMutation = useListingViewMutation();
 	const [view, setView] = useState(DEFAULT_LISTING_VIEW);
 	const [viewReady, setViewReady] = useState(false);
-	const [selection, setSelection] = useState([]);
 	const saveTimerRef = useRef(null);
 	const { data, isLoading, isError, error } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
-	const fields = useMemo(
-		() => getListingFields({ hasAlbums: config.hasAlbums }),
-		[config.hasAlbums]
-	);
-	const actions = useMemo(
-		() =>
-			getListingActions({
-				duplicateListingRow: (item) =>
-					duplicateMutation.mutateAsync(item),
-				trashListingRows: (items) =>
-					lifecycleMutation
-						.mutateAsync({ action: 'trash', items })
-						.then(() => setSelection([])),
-				restoreListingRows: (items) =>
-					lifecycleMutation
-						.mutateAsync({ action: 'restore', items })
-						.then(() => setSelection([])),
-				deleteListingRows: (items) =>
-					lifecycleMutation
-						.mutateAsync({ action: 'delete', items })
-						.then(() => setSelection([])),
-			}),
+	const rowActionHandlers = useMemo(
+		() => ({
+			duplicateListingRow: (item) => duplicateMutation.mutateAsync(item),
+			trashListingRows: (items) =>
+				lifecycleMutation.mutateAsync({ action: 'trash', items }),
+			restoreListingRows: (items) =>
+				lifecycleMutation.mutateAsync({ action: 'restore', items }),
+			deleteListingRows: (items) =>
+				lifecycleMutation.mutateAsync({ action: 'delete', items }),
+		}),
 		// mutateAsync identities are stable enough for this shell.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[duplicateMutation.mutateAsync, lifecycleMutation.mutateAsync]
 	);
+	const fields = useMemo(
+		() =>
+			getListingFields({
+				hasAlbums: config.hasAlbums,
+				rowActionHandlers,
+			}),
+		[config.hasAlbums, rowActionHandlers]
+	);
+	const listingView = useMemo(() => withListingActionsField(view), [view]);
 
 	useEffect(() => {
 		if (viewReady || viewQuery.isLoading) {
@@ -87,7 +86,11 @@ export default function GalleryListingApp() {
 	}, []);
 
 	const handleChangeView = (nextView) => {
-		setView(nextView);
+		const normalizedView = withListingActionsField({
+			...nextView,
+			fields: normalizeListingViewFields(nextView),
+		});
+		setView(normalizedView);
 		if (!viewReady) {
 			return;
 		}
@@ -95,7 +98,10 @@ export default function GalleryListingApp() {
 			window.clearTimeout(saveTimerRef.current);
 		}
 		saveTimerRef.current = window.setTimeout(() => {
-			viewMutation.mutate(nextView);
+			viewMutation.mutate({
+				...normalizedView,
+				fields: normalizeListingViewFields(normalizedView),
+			});
 		}, 400);
 	};
 
@@ -120,13 +126,25 @@ export default function GalleryListingApp() {
 	return (
 		<div className="modula-gallery-listing">
 			<header className="modula-gallery-listing__header">
-				<div className="modula-gallery-listing__header-text">
-					<h1 className="modula-gallery-listing__title-heading">
-						{__('Galleries', 'modula-best-grid-gallery')}
-					</h1>
-					<p className="modula-gallery-listing__counts">
-						{formatListingCounts(totals.rows, totals.items)}
-					</p>
+				<div className="modula-gallery-listing__header-brand">
+					{config.logoUrl ? (
+						<img
+							className="modula-gallery-listing__logo"
+							src={config.logoUrl}
+							alt={__('Modula', 'modula-best-grid-gallery')}
+							width={40}
+							height={40}
+							decoding="async"
+						/>
+					) : null}
+					<div className="modula-gallery-listing__header-text">
+						<h1 className="modula-gallery-listing__title-heading">
+							{__('Galleries', 'modula-best-grid-gallery')}
+						</h1>
+						<p className="modula-gallery-listing__counts">
+							{formatListingCounts(totals.rows, totals.items)}
+						</p>
+					</div>
 				</div>
 				<div className="modula-gallery-listing__header-actions">
 					{config.newGalleryUrl ? (
@@ -135,7 +153,7 @@ export default function GalleryListingApp() {
 						</Button>
 					) : null}
 					{config.canCreateAlbum && config.newAlbumUrl ? (
-						<Button variant="ghost" href={config.newAlbumUrl}>
+						<Button variant="secondary" href={config.newAlbumUrl}>
 							{__('+ New album', 'modula-best-grid-gallery')}
 						</Button>
 					) : null}
@@ -169,26 +187,34 @@ export default function GalleryListingApp() {
 									'modula-best-grid-gallery'
 								)}
 					</p>
-					{config.newGalleryUrl ? (
-						<Button variant="primary" href={config.newGalleryUrl}>
-							{__('+ New gallery', 'modula-best-grid-gallery')}
-						</Button>
-					) : null}
-					{config.canCreateAlbum && config.newAlbumUrl ? (
-						<Button variant="ghost" href={config.newAlbumUrl}>
-							{__('+ New album', 'modula-best-grid-gallery')}
-						</Button>
-					) : null}
+					<div className="modula-gallery-listing__empty-actions">
+						{config.newGalleryUrl ? (
+							<Button
+								variant="primary"
+								href={config.newGalleryUrl}
+							>
+								{__(
+									'+ New gallery',
+									'modula-best-grid-gallery'
+								)}
+							</Button>
+						) : null}
+						{config.canCreateAlbum && config.newAlbumUrl ? (
+							<Button
+								variant="secondary"
+								href={config.newAlbumUrl}
+							>
+								{__('+ New album', 'modula-best-grid-gallery')}
+							</Button>
+						) : null}
+					</div>
 				</div>
 			) : viewReady ? (
 				<DataViews
 					data={rows}
 					fields={fields}
-					view={view}
+					view={listingView}
 					onChangeView={handleChangeView}
-					actions={actions}
-					selection={selection}
-					onChangeSelection={setSelection}
 					paginationInfo={{
 						totalItems: pagination.total,
 						totalPages: Math.max(1, pagination.pages),
@@ -198,17 +224,19 @@ export default function GalleryListingApp() {
 					isLoading={listingBusy}
 					search={false}
 				>
-					<ListingToolbar
-						view={view}
-						onChangeView={handleChangeView}
-					/>
-					{activeSearch ? (
-						<ListingSearchSummary
+					<div className="modula-gallery-listing__controls">
+						<ListingToolbar
 							view={view}
-							total={pagination.total}
 							onChangeView={handleChangeView}
 						/>
-					) : null}
+						{activeSearch ? (
+							<ListingSearchSummary
+								view={view}
+								total={pagination.total}
+								onChangeView={handleChangeView}
+							/>
+						) : null}
+					</div>
 					<DataViews.Layout />
 					<DataViews.Footer />
 				</DataViews>
