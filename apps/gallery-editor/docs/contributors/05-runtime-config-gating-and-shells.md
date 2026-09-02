@@ -15,7 +15,7 @@ Useful fields (examples; the exact list may evolve in PHP):
 
 Modula Pro can strip Lite upsells via WordPress hooks (see `SKILL.md`).
 
-**Appearance (light/dark)** is **client-only** — not in PHP config. See **[19-appearance-light-dark.md](./19-appearance-light-dark.md)** (`SettingsEditorAppearanceProvider`, `localStorage` key `modula-settings-editor-appearance`, default `light`).
+**Editor appearance preference** is **client-only** — not in PHP config. See **[19-appearance-light-dark.md](./19-appearance-light-dark.md)**.
 
 ## Pro / extension gating
 

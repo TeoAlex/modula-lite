@@ -48,6 +48,14 @@ _Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
 The Pro React app that loads in wp-admin when you open an album. Milestone 1 is a settings shell plus a placeholder canvas; it is not a settings-editor preview.
 _Avoid_: Gallery editor, album preview (when you mean the placeholder), gallery listing (that is the list of galleries and albums)
 
+**Editor appearance preference**:
+The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
+_Avoid_: Mode, theme, color scheme (that is WP admin), dark mode (that is resolved editor appearance)
+
+**Resolved editor appearance**:
+Light or dark — what the gallery editor and albums editor paint. Derived from the editor appearance preference; system becomes the OS scheme at load. If the OS changes while the editor is open, the next load picks it up.
+_Avoid_: Preference (that is the stored choice), system (system is never painted), mode
+
 **Gallery listing**:
 The React app that replaces the wp-admin posts list for Modula. Lite owns all of it: mount, REST index, DataViews UI. It is not a Pro-gated product. A listing row is a gallery or an album; **listing row badges** on the title (Beta, proofing, in an album) and a **password hint** under Status are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
 _Avoid_: WP list table, All galleries screen, dashboard, library, gallery editor (that is the edit takeover), gallery-listing-ai (that is the AI column widget on the old list), Pro listing app (there is none)

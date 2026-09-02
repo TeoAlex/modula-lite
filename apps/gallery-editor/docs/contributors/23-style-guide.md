@@ -8,7 +8,7 @@
 | Redesign mockup    | Layout, IA, behaviour (see progressive migration notes) |
 | This file          | What to use in code (`--mod-se-*` only)                 |
 
-Runtime light/dark toggle: [19-appearance-light-dark.md](./19-appearance-light-dark.md). Token CSS: [`styles/shared/_appearance-vars.scss`](../../styles/shared/_appearance-vars.scss).
+Runtime editor appearance preference: [19-appearance-light-dark.md](./19-appearance-light-dark.md). Token CSS: [`styles/shared/_appearance-vars.scss`](../../styles/shared/_appearance-vars.scss).
 
 ---
 

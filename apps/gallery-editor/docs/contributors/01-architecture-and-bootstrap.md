@@ -79,7 +79,7 @@ When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeove
 | `ExtensionImportHostProvider`      | `platform/ExtensionImportHostContext.js`     | Import workflows: galleryId, persist, bootstrap invalidation       |
 | `ProofingModeContext`              | `context/ProofingModeContext.js`             | Switch between settings takeover and proofing takeover             |
 | `TakeoverSaveStatusContext`        | `context/TakeoverSaveStatusContext.js`       | Serializes concurrent persist tasks; saving/saved UI               |
-| `SettingsEditorAppearanceProvider` | `context/SettingsEditorAppearanceContext.js` | Light/dark appearance (`data-appearance` on `__app`, localStorage) |
+| `SettingsEditorAppearanceProvider` | `context/SettingsEditorAppearanceContext.js` | Editor appearance preference + resolved `data-appearance` on `__app` ([19](./19-appearance-light-dark.md)) |
 
 ## Load flow (summary)
 

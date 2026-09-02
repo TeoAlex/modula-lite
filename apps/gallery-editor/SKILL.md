@@ -31,7 +31,7 @@ React admin UI for **gallery settings v2**: schema-driven sidebar form bound to 
 16. [16-folder-and-zip-import.md](./docs/contributors/16-folder-and-zip-import.md)
 17. [17-llm-feature-playbook.md](./docs/contributors/17-llm-feature-playbook.md) — **decision tree + recipes**
 18. [18-hover-effect-builder.md](./docs/contributors/18-hover-effect-builder.md) — bridge to hover skill
-19. [19-appearance-light-dark.md](./docs/contributors/19-appearance-light-dark.md) — light/dark toggle, tokens, localStorage
+19. [19-appearance-light-dark.md](./docs/contributors/19-appearance-light-dark.md) — editor appearance preference, tokens, localStorage
 20. [20-gallery-shared-preview-bridge.md](./docs/contributors/20-gallery-shared-preview-bridge.md) — preview ↔ gallery-shared parity
 21. [23-style-guide.md](./docs/contributors/23-style-guide.md) — **design system** (scales, `--mod-se-*`, components, UX rules)
 
@@ -63,7 +63,7 @@ Extension imports: [06-extension-import-dialogs.md](./docs/contributors/06-exten
 | Folder / ZIP import (non-extension)                          | [16](./docs/contributors/16-folder-and-zip-import.md)                                                                                                                                  |
 | Instagram / Content Galleries / Video import                 | [06](./docs/contributors/06-extension-import-dialogs.md)                                                                                                                               |
 | Hover effect builder                                         | [18](./docs/contributors/18-hover-effect-builder.md) + [hover skill](./components/hover-effect-builder/SKILL.md)                                                                       |
-| Light / dark appearance toggle                               | [19](./docs/contributors/19-appearance-light-dark.md)                                                                                                                                  |
+| Editor appearance (light / dark / system)                    | [19](./docs/contributors/19-appearance-light-dark.md)                                                                                                                                  |
 | Preview ↔ gallery-shared parity                             | [20](./docs/contributors/20-gallery-shared-preview-bridge.md) → [frontend-gallery](../frontend-gallery/docs/contributors/README.md)                                                    |
 | UI / styling / redesign tokens / visual polish               | [23](./docs/contributors/23-style-guide.md) — **read before any visual change**                                                                                                        |
 | Shared UI primitives (Button, Switch, Slider, …)             | [`apps/shared-ui`](../shared-ui/README.md) — `import { Button } from 'shared-ui'`                                                                                                      |

@@ -87,7 +87,7 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 3. Prefer `var(--mod-se-*)` / bridged `var(--mod-ui-*)` from [19-appearance-light-dark.md](./19-appearance-light-dark.md) / `_appearance-vars.scss`. Use fixed `--mod-se-accent*`, not WP admin theme colour.
 4. If WP `@wordpress/components` need overrides (legacy), scope dark rules under `[data-appearance='dark']` and add light rules under `[data-appearance='light']`.
 5. Portaled UI (modals/palette): modifier class + duplicate token block on the portal root, not descendant selectors from `__app`.
-6. Verify in takeover top bar toggle and metabox header toggle; run `npm run build:gallery-editor`.
+6. Verify in takeover top bar and metabox appearance menus; run `npm run build:gallery-editor`.
 
 ## Grep hints
 
@@ -133,7 +133,7 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 | 16  | [Folder and ZIP import](./16-folder-and-zip-import.md)                     |
 | 17  | This playbook                                                              |
 | 18  | [Hover effect builder](./18-hover-effect-builder.md)                       |
-| 19  | [Light / dark appearance](./19-appearance-light-dark.md)                   |
+| 19  | [Editor appearance](./19-appearance-light-dark.md)                         |
 | 20  | [Gallery-shared preview bridge](./20-gallery-shared-preview-bridge.md)     |
 | 23  | [Style guide](./23-style-guide.md)                                         |
 

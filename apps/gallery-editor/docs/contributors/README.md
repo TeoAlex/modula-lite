@@ -43,7 +43,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [17-llm-feature-playbook.md](./17-llm-feature-playbook.md)                   | **Decision tree, recipes, PR checklist**                            |
 | [18-hover-effect-builder.md](./18-hover-effect-builder.md)                   | Hover builder overview → hover skill                                |
-| [19-appearance-light-dark.md](./19-appearance-light-dark.md)                 | Light/dark mode, CSS tokens, command palette portal                 |
+| [19-appearance-light-dark.md](./19-appearance-light-dark.md)                 | Editor appearance preference, CSS tokens, command palette portal    |
 | [20-gallery-shared-preview-bridge.md](./20-gallery-shared-preview-bridge.md) | Preview ↔ `gallery-shared` parity, eager layouts, `displayContext` |
 | [23-style-guide.md](./23-style-guide.md)                                     | **Design system** — scales, `--mod-se-*`, components, UX rules      |
 | [shared-ui README](../../../shared-ui/README.md)                             | Shared primitives (`Button`, `Switch`, …) for settings + albums     |

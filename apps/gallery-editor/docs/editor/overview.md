@@ -46,7 +46,7 @@ When client proofing is active and the gallery is locked, `ProofingTakeoverShell
 
 - Renders the gallery with `gallery-shared` (same layouts as on the site).
 - **Viewport switcher:** desktop / tablet / mobile — affects preview only, not a saved setting.
-- **Appearance toggle:** light/dark chrome around the preview (editor UI only).
+- **Editor appearance:** Light / Dark / System menu for editor chrome around the preview (not a gallery setting). See [19](../contributors/19-appearance-light-dark.md).
 - Drag-and-drop upload on the preview area (`GalleryTakeoverPreviewUploadDropZone`).
 
 ### Command Palette
