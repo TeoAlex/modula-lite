@@ -76,6 +76,7 @@
 		"min:css": "npm run min:css:frontend && npm run min:css:backend && npm run concat:css:frontend",
 		"makepot": "wp i18n make-pot . languages/modula-best-grid-gallery.pot",
 		"wpchill": "npm run min:css",
+		"test:editor-appearance": "wp-scripts test-unit-js apps/gallery-editor/constants/settingsEditorAppearance.test.js --watchAll=false",
 		"test:grouped-field-write": "wp-scripts test-unit-js apps/gallery-editor/logic/groupedFieldWrite.test.js --watchAll=false",
 		"test:layout-registry": "wp-scripts test-unit-js apps/gallery-shared/layouts/layoutRegistry.test.js --watchAll=false",
 		"test:lightbox-open-facade": "wp-scripts test-unit-js apps/gallery-shared/lightbox/lightboxOpenFacade.test.js apps/gallery-shared/utils/lightboxSettingsToFancyboxOpts.test.js --watchAll=false",
