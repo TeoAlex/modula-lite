@@ -3,7 +3,10 @@
  */
 import { __ } from '@wordpress/i18n';
 import { Spinner } from '@wordpress/components';
-import { readStoredAppearance } from '../../constants/settingsEditorAppearance';
+import {
+	resolveEditorAppearance,
+	readStoredPreference,
+} from '../../constants/settingsEditorAppearance';
 
 /**
  * @param {{ className?: string, message?: string }} [props]
@@ -12,7 +15,7 @@ export default function SettingsEditorShellFallback({
 	className = 'modula-settings-editor__shell-loading',
 	message,
 }) {
-	const appearance = readStoredAppearance();
+	const appearance = resolveEditorAppearance(readStoredPreference());
 
 	return (
 		<div

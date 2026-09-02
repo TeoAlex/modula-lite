@@ -1,5 +1,5 @@
 /**
- * Light / dark appearance for the settings editor (localStorage, default light).
+ * Editor appearance preference for the settings editor (localStorage, default system).
  */
 
 import {
@@ -12,48 +12,42 @@ import {
 import {
 	APPEARANCE_DARK,
 	APPEARANCE_LIGHT,
-	readStoredAppearance,
-	syncDocumentAppearance,
-	toggleAppearance,
-	writeStoredAppearance,
+	readStoredPreference,
+	resolveEditorAppearance,
+	syncResolvedDocumentAppearance,
+	writeStoredPreference,
 } from '../constants/settingsEditorAppearance';
 
 /** @type {import('react').Context<null | Record<string, unknown>>} */
 const SettingsEditorAppearanceContext = createContext(null);
 
 /**
- * @param {Object}      props
+ * @param {Object}                    props
  * @param {import('react').ReactNode} props.children
  */
 export function SettingsEditorAppearanceProvider({ children }) {
-	const [appearance, setAppearance] = useState(() => {
-		const initial = readStoredAppearance();
-		syncDocumentAppearance(initial);
+	const [preference, setPreferenceState] = useState(() => {
+		const initial = readStoredPreference();
+		syncResolvedDocumentAppearance(initial);
 		return initial;
 	});
 
-	const setAppearanceMode = useCallback((next) => {
-		setAppearance(next);
-		writeStoredAppearance(next);
-	}, []);
+	const appearance = resolveEditorAppearance(preference);
 
-	const toggleAppearanceMode = useCallback(() => {
-		setAppearance((current) => {
-			const next = toggleAppearance(current);
-			writeStoredAppearance(next);
-			return next;
-		});
+	const setPreference = useCallback((next) => {
+		setPreferenceState(next);
+		writeStoredPreference(next);
 	}, []);
 
 	const value = useMemo(
 		() => ({
+			preference,
 			appearance,
 			isDark: appearance === APPEARANCE_DARK,
 			isLight: appearance === APPEARANCE_LIGHT,
-			setAppearance: setAppearanceMode,
-			toggleAppearance: toggleAppearanceMode,
+			setPreference,
 		}),
-		[appearance, setAppearanceMode, toggleAppearanceMode]
+		[preference, appearance, setPreference]
 	);
 
 	return (

@@ -174,8 +174,9 @@ class Gallery_Takeover_Admin {
 	/**
 	 * Early paint: read appearance from localStorage before the React bundle loads.
 	 *
-	 * Sets `data-modula-se-appearance` on `<html>` so `gallery-takeover-admin.css`
-	 * can paint the mount in light/dark without waiting for JS chunks.
+	 * Sets resolved `data-modula-se-appearance` on `<html>` so `gallery-takeover-admin.css`
+	 * can paint the mount in light/dark without waiting for JS chunks. Missing storage
+	 * is treated as system and resolved with `prefers-color-scheme`.
 	 *
 	 * @return void
 	 */
@@ -187,7 +188,7 @@ class Gallery_Takeover_Admin {
 		$key = 'modula-settings-editor-appearance';
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded string key.
 		$json_key = wp_json_encode( $key );
-		echo '<script>(function(){try{var k=' . $json_key . ';var a=localStorage.getItem(k);if(a!=="dark"&&a!=="light"){a="light";}document.documentElement.setAttribute("data-modula-se-appearance",a);}catch(e){document.documentElement.setAttribute("data-modula-se-appearance","light");}})();</script>' . "\n";
+		echo '<script>(function(){function r(){try{if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){return"dark";}}catch(e2){}return"light";}try{var k=' . $json_key . ';var a=localStorage.getItem(k);if(a!=="dark"&&a!=="light"&&a!=="system"){a="system";}var v=a==="system"?r():a;document.documentElement.setAttribute("data-modula-se-appearance",v);}catch(e){document.documentElement.setAttribute("data-modula-se-appearance",r());}})();</script>' . "\n";
 	}
 
 	/**

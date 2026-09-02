@@ -14,6 +14,7 @@ import {
 	SETTINGS_EDITOR_APPEARANCE_DOCUMENT_ATTR,
 	SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY,
 	syncResolvedDocumentAppearance,
+	writeStoredPreference,
 } from './settingsEditorAppearance';
 
 describe('readStoredPreference', () => {
@@ -129,5 +130,28 @@ describe('syncResolvedDocumentAppearance', () => {
 				SETTINGS_EDITOR_APPEARANCE_DOCUMENT_ATTR
 			)
 		).toBe(APPEARANCE_LIGHT);
+	});
+});
+
+describe('writeStoredPreference', () => {
+	beforeEach(() => {
+		window.localStorage.removeItem(SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY);
+		document.documentElement.removeAttribute(
+			SETTINGS_EDITOR_APPEARANCE_DOCUMENT_ATTR
+		);
+	});
+
+	it('persists system so the next read is system', () => {
+		writeStoredPreference(APPEARANCE_SYSTEM, APPEARANCE_DARK);
+		expect(readStoredPreference()).toBe(APPEARANCE_SYSTEM);
+	});
+
+	it('paints resolved dark, never system, when storing system on a dark OS', () => {
+		writeStoredPreference(APPEARANCE_SYSTEM, APPEARANCE_DARK);
+		expect(
+			document.documentElement.getAttribute(
+				SETTINGS_EDITOR_APPEARANCE_DOCUMENT_ATTR
+			)
+		).toBe(APPEARANCE_DARK);
 	});
 });

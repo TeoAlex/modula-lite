@@ -118,27 +118,20 @@ export function readStoredAppearance() {
 }
 
 /**
- * @param {SettingsEditorAppearance} appearance
+ * @param {EditorAppearancePreference} preference
+ * @param {SettingsEditorAppearance}   [systemScheme]
  */
-export function writeStoredAppearance(appearance) {
-	if (typeof window === 'undefined' || !VALID_RESOLVED.has(appearance)) {
+export function writeStoredPreference(preference, systemScheme) {
+	if (typeof window === 'undefined' || !VALID_PREFERENCES.has(preference)) {
 		return;
 	}
 	try {
 		window.localStorage?.setItem(
 			SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY,
-			appearance
+			preference
 		);
 	} catch {
 		// Ignore quota / privacy errors.
 	}
-	syncDocumentAppearance(appearance);
-}
-
-/**
- * @param {SettingsEditorAppearance} appearance
- * @return {SettingsEditorAppearance} The opposite of the given appearance.
- */
-export function toggleAppearance(appearance) {
-	return appearance === APPEARANCE_DARK ? APPEARANCE_LIGHT : APPEARANCE_DARK;
+	syncResolvedDocumentAppearance(preference, systemScheme);
 }
