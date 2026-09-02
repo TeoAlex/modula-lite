@@ -69,6 +69,15 @@ class Modula_Admin {
 	public function register_submenus() {
 		$links = array();
 
+		$links['moduladefaults'] = array(
+			'page_title' => esc_html__( 'Gallery presets (legacy)', 'modula-best-grid-gallery' ),
+			'menu_title' => esc_html__( 'Gallery presets (legacy)', 'modula-best-grid-gallery' ),
+			'capability' => 'manage_options',
+			'menu_slug'  => '#gallery-defaults',
+			'function'   => '__return_null',
+			'priority'   => 1,
+		);
+
 		$links['modulaalbums'] = array(
 			'page_title' => esc_html__( 'Albums', 'modula-best-grid-gallery' ),
 			'menu_title' => esc_html__( 'Albums', 'modula-best-grid-gallery' ),
@@ -76,6 +85,15 @@ class Modula_Admin {
 			'menu_slug'  => '#modula-albums',
 			'function'   => '__return_null',
 			'priority'   => 3,
+		);
+
+		$links['albumsdefaults'] = array(
+			'page_title' => esc_html__( 'Album presets (legacy)', 'modula-best-grid-gallery' ),
+			'menu_title' => esc_html__( 'Album presets (legacy)', 'modula-best-grid-gallery' ),
+			'capability' => 'manage_options',
+			'menu_slug'  => '#albums-defaults',
+			'function'   => '__return_null',
+			'priority'   => 4,
 		);
 
 		if ( current_user_can( 'install_plugins' ) ) {

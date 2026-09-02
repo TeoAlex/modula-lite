@@ -48,6 +48,10 @@ _Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
 The Pro React app that loads in wp-admin when you open an album. Milestone 1 is a settings shell plus a placeholder canvas; it is not a settings-editor preview.
 _Avoid_: Gallery editor, album preview (when you mean the placeholder), gallery listing (that is the list of galleries and albums)
 
+**Preset**:
+A saved gallery or album settings template (CPT). Gallery presets and album presets are the product formerly called Defaults; the label is Presets. Persistence stays the CPT. There is no dedicated new presets editor — classic CPT list/edit is the presets admin. Until a later product decision removes them, the Modula sidebar shows temporary **Gallery presets (legacy)** / **Album presets (legacy)** entries (CPT when Defaults is installed; Lite upsells otherwise). “(legacy)” is menu discovery only, not the list screen title. Proofing is not a sidebar item.
+_Avoid_: Defaults (old product name; fine as internal/code names), default gallery (ambiguous with create defaults)
+
 **Editor appearance preference**:
 The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
 _Avoid_: Mode, theme, color scheme (that is WP admin), dark mode (that is resolved editor appearance)
