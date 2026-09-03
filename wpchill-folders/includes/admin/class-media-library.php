@@ -1,6 +1,6 @@
 <?php
 /**
- * Media Library (upload.php) sidebar browse + attachment query filter.
+ * Media Library sidebar browse, attachment query filter, and media-modal assets.
  *
  * @package WPChill_Folders
  */
@@ -29,6 +29,7 @@ final class Media_Library {
 	public static function register_hooks() {
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+			add_action( 'wp_enqueue_media', array( __CLASS__, 'enqueue_media_assets' ) );
 			add_action( 'pre_get_posts', array( __CLASS__, 'filter_main_attachment_query' ) );
 			add_action( 'restrict_manage_posts', array( __CLASS__, 'render_list_table_folder_field' ) );
 		}
@@ -68,6 +69,26 @@ final class Media_Library {
 			return;
 		}
 
+		self::enqueue_assets();
+	}
+
+	/**
+	 * Media modal (post/page editors, wp.media pickers).
+	 *
+	 * @return void
+	 */
+	public static function enqueue_media_assets() {
+		if ( function_exists( 'is_admin' ) && ! is_admin() ) {
+			return;
+		}
+
+		self::enqueue_assets();
+	}
+
+	/**
+	 * @return void
+	 */
+	private static function enqueue_assets() {
 		if ( ! self::current_user_can_manage() ) {
 			return;
 		}
@@ -95,13 +116,19 @@ final class Media_Library {
 			: array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-components' );
 		$version      = isset( $asset['version'] ) ? (string) $asset['version'] : WPCHILL_FOLDERS_VERSION;
 		$mode         = self::library_mode();
-
-		if ( 'grid' === $mode ) {
-			$dependencies[] = 'media-grid';
+		$is_upload    = false;
+		if ( function_exists( 'get_current_screen' ) ) {
+			$screen    = get_current_screen();
+			$is_upload = $screen && 'upload' === $screen->id;
 		}
 
+		if ( $is_upload && 'grid' === $mode ) {
+			$dependencies[] = 'media-grid';
+		}
+		$dependencies[] = 'media-views';
+
 		if ( function_exists( 'wp_enqueue_script' ) ) {
-			if ( 'grid' === $mode ) {
+			if ( $is_upload && 'grid' === $mode ) {
 				wp_enqueue_script( 'media-grid' );
 				self::prime_grid_query_vars();
 			}
@@ -109,7 +136,7 @@ final class Media_Library {
 			wp_enqueue_script(
 				'wpchill-folders-media-library',
 				$asset_url . 'media-library.js',
-				$dependencies,
+				array_values( array_unique( $dependencies ) ),
 				$version,
 				true
 			);

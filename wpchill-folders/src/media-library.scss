@@ -15,6 +15,30 @@
 	border-radius: 4px;
 }
 
+.wpchill-folders-sidebar--modal {
+	flex: 0 0 220px;
+	min-height: 0;
+	max-height: 100%;
+	overflow: auto;
+	border-radius: 0;
+	border-top: 0;
+	border-bottom: 0;
+	border-left: 0;
+}
+
+.attachments-browser:has(> .wpchill-folders-sidebar--modal) {
+	padding-left: 220px;
+}
+
+.attachments-browser > .wpchill-folders-sidebar--modal {
+	position: absolute;
+	top: 0;
+	left: 0;
+	bottom: 0;
+	width: 220px;
+	z-index: 75;
+}
+
 .wpchill-folders-media-content {
 	flex: 1;
 	min-width: 0;
@@ -92,6 +116,47 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.wpchill-folders-sidebar__toolbar {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0 4px 8px;
+}
+
+.wpchill-folders-name-dialog__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.wpchill-folders-sidebar__error {
+	margin: 0 8px 8px;
+	color: #d63638;
+	font-size: 12px;
+}
+
+.wpchill-folders-tree__row {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.wpchill-folders-tree__row .wpchill-folders-tree__button {
+	flex: 1;
+	min-width: 0;
+}
+
+.wpchill-folders-tree__menu {
+	flex: 0 0 auto;
+}
+
+.wpchill-folders-tree__button.is-drop-target,
+.wpchill-folders-special-views .wpchill-folders-tree__button.is-drop-target {
+	background: #e5f0fa;
+	box-shadow: inset 0 0 0 2px #2271b1;
 }
 
 .wpchill-folders-sidebar__status {

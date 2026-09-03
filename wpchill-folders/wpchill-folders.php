@@ -37,6 +37,7 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-objects-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-attachment-query-filter.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-media-library.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-upload-into-folder.php';
 
 	/**
 	 * Bootstrap the library. First successful call wins (singleton).

@@ -72,6 +72,25 @@ final class Membership_Service {
 	}
 
 	/**
+	 * Clear membership for an object (Uncategorized / single-folder UX).
+	 *
+	 * @param array $input object_id (required), object_type (optional, default attachment).
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function unassign( array $input ) {
+		$object_id   = isset( $input['object_id'] ) ? (int) $input['object_id'] : 0;
+		$object_type = isset( $input['object_type'] ) ? (string) $input['object_type'] : 'attachment';
+
+		if ( $object_id <= 0 ) {
+			return $this->error( 'wpchill_folders_invalid_membership', 'object_id is required.' );
+		}
+
+		$this->memberships->clear_for_object( $object_id, $object_type );
+
+		return $this->present( $object_id, $object_type, null );
+	}
+
+	/**
 	 * List objects for All, Uncategorized, or a folder id.
 	 *
 	 * @param string|int $folder    all|uncategorized|folder id.

@@ -1,6 +1,6 @@
 <?php
 /**
- * CLI tests: membership assign/list + delete-folder → Uncategorized.
+ * CLI tests: membership assign/list/unassign + delete-folder → Uncategorized.
  *
  * php wpchill-folders/tests/test-membership.php
  *
@@ -254,6 +254,100 @@ $rest_list = Objects_Controller::list_objects(
 wpchill_folders_membership_assert(
 	is_array( $rest_list ) && isset( $rest_list['objects'] ) && array( 102 ) === wpchill_folders_object_ids( $rest_list['objects'] ),
 	'REST list objects by folder id'
+);
+
+$unassigned = $membership_service->unassign(
+	array(
+		'object_id'   => 102,
+		'object_type' => 'attachment',
+	)
+);
+wpchill_folders_membership_assert(
+	is_array( $unassigned ) && 102 === (int) $unassigned['object_id'] && 'attachment' === $unassigned['object_type'] && null === $unassigned['folder_id'],
+	'unassign returns present row with folder_id null'
+);
+
+$uncategorized_after_unassign = $membership_service->list_objects( 'uncategorized' );
+wpchill_folders_membership_assert(
+	array( 101, 102, 103 ) === wpchill_folders_object_ids( $uncategorized_after_unassign ),
+	'unassign puts object in Uncategorized list'
+);
+
+$in_a_after_unassign = $membership_service->list_objects( $folder_a_id );
+wpchill_folders_membership_assert(
+	0 === count( $in_a_after_unassign ),
+	'unassign removes object from previous folder list'
+);
+
+$unassign_again = $membership_service->unassign(
+	array(
+		'object_id'   => 102,
+		'object_type' => 'attachment',
+	)
+);
+wpchill_folders_membership_assert(
+	is_array( $unassign_again ) && 102 === (int) $unassign_again['object_id'] && null === $unassign_again['folder_id'],
+	'unassign already-uncategorized object succeeds (idempotent)'
+);
+
+$unassign_default_type = $membership_service->unassign( array( 'object_id' => 103 ) );
+wpchill_folders_membership_assert(
+	is_array( $unassign_default_type ) && 'attachment' === $unassign_default_type['object_type'] && null === $unassign_default_type['folder_id'],
+	'unassign defaults object_type to attachment'
+);
+
+$unassign_missing_id = $membership_service->unassign( array() );
+wpchill_folders_membership_assert(
+	wpchill_folders_is_error_like( $unassign_missing_id ),
+	'unassign missing object_id fails'
+);
+
+$unassign_invalid_id = $membership_service->unassign( array( 'object_id' => 0 ) );
+wpchill_folders_membership_assert(
+	wpchill_folders_is_error_like( $unassign_invalid_id ),
+	'unassign invalid object_id fails'
+);
+
+$membership_service->assign(
+	array(
+		'folder_id'   => $folder_a_id,
+		'object_id'   => 102,
+		'object_type' => 'attachment',
+	)
+);
+
+$rest_unassign = Memberships_Controller::unassign_membership(
+	new class() {
+		/**
+		 * @param string $key Key.
+		 * @return mixed
+		 */
+		public function get_param( $key ) {
+			if ( 'object_id' === $key ) {
+				return 102;
+			}
+			if ( 'object_type' === $key ) {
+				return 'attachment';
+			}
+			return null;
+		}
+	}
+);
+wpchill_folders_membership_assert(
+	is_array( $rest_unassign ) && 102 === (int) $rest_unassign['object_id'] && null === $rest_unassign['folder_id'],
+	'REST unassign membership returns object row with folder_id null'
+);
+
+$rest_uncategorized = $membership_service->list_objects( 'uncategorized' );
+wpchill_folders_membership_assert(
+	in_array( 102, wpchill_folders_object_ids( $rest_uncategorized ), true ),
+	'REST unassign places object in Uncategorized'
+);
+
+$rest_in_a = $membership_service->list_objects( $folder_a_id );
+wpchill_folders_membership_assert(
+	! in_array( 102, wpchill_folders_object_ids( $rest_in_a ), true ),
+	'REST unassign removes object from previous folder list'
 );
 
 if ( $failures > 0 ) {

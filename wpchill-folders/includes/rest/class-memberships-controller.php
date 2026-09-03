@@ -1,6 +1,6 @@
 <?php
 /**
- * REST: assign/move object membership.
+ * REST: assign/move/unassign object membership.
  *
  * @package WPChill_Folders
  */
@@ -51,6 +51,20 @@ final class Memberships_Controller {
 			),
 		);
 
+		$unassign_args = array(
+			'object_id'   => array(
+				'required'          => true,
+				'type'              => 'integer',
+				'sanitize_callback' => 'absint',
+			),
+			'object_type' => array(
+				'required'          => false,
+				'type'              => 'string',
+				'default'           => 'attachment',
+				'sanitize_callback' => 'sanitize_key',
+			),
+		);
+
 		register_rest_route(
 			$namespace,
 			'/memberships',
@@ -66,6 +80,12 @@ final class Memberships_Controller {
 					'callback'            => array( __CLASS__, 'assign_membership' ),
 					'permission_callback' => array( __CLASS__, 'can_manage' ),
 					'args'                => $args,
+				),
+				array(
+					'methods'             => 'DELETE',
+					'callback'            => array( __CLASS__, 'unassign_membership' ),
+					'permission_callback' => array( __CLASS__, 'can_manage' ),
+					'args'                => $unassign_args,
 				),
 			)
 		);
@@ -108,6 +128,31 @@ final class Memberships_Controller {
 		$result = self::service()->assign(
 			array(
 				'folder_id'   => $request->get_param( 'folder_id' ),
+				'object_id'   => $request->get_param( 'object_id' ),
+				'object_type' => $request->get_param( 'object_type' ),
+			)
+		);
+
+		if ( self::is_service_error( $result ) ) {
+			return $result;
+		}
+
+		if ( function_exists( 'rest_ensure_response' ) ) {
+			return rest_ensure_response( $result );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Clear membership (Uncategorized).
+	 *
+	 * @param object $request REST request or test stub with get_param().
+	 * @return array|\WP_Error|\WP_REST_Response
+	 */
+	public static function unassign_membership( $request ) {
+		$result = self::service()->unassign(
+			array(
 				'object_id'   => $request->get_param( 'object_id' ),
 				'object_type' => $request->get_param( 'object_type' ),
 			)

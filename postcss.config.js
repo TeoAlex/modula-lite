@@ -9,6 +9,7 @@ module.exports = {
 				/apps\/.*/,
 				/.*\.module\.scss$/,
 				/assets\/css\/front\/fancybox\.css$/,
+				/wpchill-folders\/.*/,
 			],
 		} ),
 	],
