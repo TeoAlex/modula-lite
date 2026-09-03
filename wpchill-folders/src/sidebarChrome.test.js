@@ -12,6 +12,7 @@ import {
 	parseSidebarChrome,
 	readSidebarChrome,
 	sidebarChromeStorageKey,
+	shouldRenderExpandControl,
 	sidebarHostClassNames,
 	sidebarHostStyle,
 	writeSidebarChrome,
@@ -210,5 +211,28 @@ describe('mediaLayoutClassName', () => {
 		expect(mediaLayoutClassName(true)).toBe(
 			'wpchill-folders-media-layout is-sidebar-collapsed'
 		);
+	});
+});
+
+describe('shouldRenderExpandControl', () => {
+	it('renders expand only when the Media Library sidebar is collapsed', () => {
+		expect(
+			shouldRenderExpandControl({
+				collapsed: true,
+				libraryMode: 'grid',
+			})
+		).toBe(true);
+		expect(
+			shouldRenderExpandControl({
+				collapsed: false,
+				libraryMode: 'grid',
+			})
+		).toBe(false);
+		expect(
+			shouldRenderExpandControl({
+				collapsed: true,
+				libraryMode: 'modal',
+			})
+		).toBe(false);
 	});
 });

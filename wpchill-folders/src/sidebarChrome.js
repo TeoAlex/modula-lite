@@ -143,3 +143,14 @@ export function mediaLayoutClassName(collapsed) {
 	}
 	return classes.join(' ');
 }
+
+/**
+ * @param {{ collapsed: boolean, libraryMode: string }} args Chrome state.
+ * @return {boolean} Whether the expand control should mount.
+ */
+export function shouldRenderExpandControl({ collapsed, libraryMode } = {}) {
+	if (libraryMode === 'modal') {
+		return false;
+	}
+	return Boolean(collapsed);
+}

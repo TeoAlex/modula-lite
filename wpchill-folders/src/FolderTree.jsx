@@ -1,3 +1,4 @@
+import { useState } from '@wordpress/element';
 import { DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { moreVertical } from '@wordpress/icons';
@@ -6,6 +7,7 @@ import {
 	FOLDER_DRAG_TYPE,
 	dropPayloadKind,
 	folderDropPlacement,
+	folderTreeButtonClassName,
 } from './folderTreeDrag';
 
 /**
@@ -122,6 +124,8 @@ export default function FolderTree({
 	onDelete,
 	onMoveSelected,
 }) {
+	const [draggingId, setDraggingId] = useState(null);
+
 	if (!Array.isArray(nodes) || nodes.length === 0) {
 		return null;
 	}
@@ -142,13 +146,11 @@ export default function FolderTree({
 							<button
 								type="button"
 								draggable="true"
-								className={[
-									'wpchill-folders-tree__button',
-									isSelected ? 'is-selected' : '',
+								className={folderTreeButtonClassName({
+									selected: isSelected,
 									dropClass,
-								]
-									.filter(Boolean)
-									.join(' ')}
+									dragging: draggingId === id,
+								})}
 								aria-current={isSelected ? 'true' : undefined}
 								data-wpchill-folder={String(id)}
 								onClick={() => onSelect(id)}
@@ -162,6 +164,10 @@ export default function FolderTree({
 										`wpchill-folder:${id}`
 									);
 									event.dataTransfer.effectAllowed = 'move';
+									setDraggingId(id);
+								}}
+								onDragEnd={() => {
+									setDraggingId(null);
 								}}
 								onDragOver={(event) => {
 									event.preventDefault();

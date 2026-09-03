@@ -9,6 +9,7 @@ import {
 import { collectFolderAndDescendantIds } from './folderTreeCrud';
 
 export const FOLDER_DRAG_TYPE = 'application/x-wpchill-folder-id';
+export const INTERNAL_DRAG_BODY_CLASS = 'wpchill-folders-internal-drag';
 
 /**
  * @param {unknown} raw Candidate id.
@@ -46,6 +47,65 @@ export function dropPayloadKind(dataTransfer) {
 		return 'attachment';
 	}
 	return null;
+}
+
+/**
+ * @param {DataTransfer|null|undefined} dataTransfer Drag payload.
+ * @return {boolean} Whether core Drop files to upload should be hidden.
+ */
+export function shouldSuppressUploaderOverlay(dataTransfer) {
+	const types = transferTypes(dataTransfer);
+	if (types.includes('Files')) {
+		return false;
+	}
+	return dropPayloadKind(dataTransfer) !== null;
+}
+
+/**
+ * @param {Document|null|undefined} doc Document whose body gets the overlay class.
+ * @param {boolean} active Whether an internal library drag is in progress.
+ * @return {void}
+ */
+export function setInternalDragActive(doc, active) {
+	if (!doc || !doc.body || !doc.body.classList) {
+		return;
+	}
+	doc.body.classList.toggle(INTERNAL_DRAG_BODY_CLASS, Boolean(active));
+}
+
+/**
+ * @param {EventTarget|null} target Dragstart target.
+ * @return {boolean} Whether this node starts an internal library drag.
+ */
+export function isInternalDragSource(target) {
+	if (!target || typeof target.closest !== 'function') {
+		return false;
+	}
+	if (target.closest('.attachment[data-id]')) {
+		return true;
+	}
+	return Boolean(
+		target.closest('.wpchill-folders-tree__button[draggable="true"]')
+	);
+}
+
+/**
+ * @param {{ selected?: boolean, dropClass?: string, dragging?: boolean }} args Row chrome.
+ * @return {string} Class names for a media folder tree button.
+ */
+export function folderTreeButtonClassName({
+	selected,
+	dropClass,
+	dragging,
+} = {}) {
+	return [
+		'wpchill-folders-tree__button',
+		selected ? 'is-selected' : '',
+		dragging ? 'is-dragging' : '',
+		dropClass || '',
+	]
+		.filter(Boolean)
+		.join(' ');
 }
 
 /**

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import {
 	Button,
 	DropdownMenu,
@@ -8,11 +14,14 @@ import {
 	__experimentalConfirmDialog as ConfirmDialog,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { chevronLeft, chevronRight, moreVertical } from '@wordpress/icons';
+import { moreVertical } from '@wordpress/icons';
 import apiFetch from '@wordpress/api-fetch';
 import FolderTree from './FolderTree';
 import FolderNameDialog from './FolderNameDialog';
-import { applyFolderSelection, refreshFolderLibrary } from './applyFolderSelection';
+import {
+	applyFolderSelection,
+	refreshFolderLibrary,
+} from './applyFolderSelection';
 import {
 	dropTargetView,
 	isAssignableDropTarget,
@@ -32,8 +41,10 @@ import {
 } from './folderTreeCrud';
 import {
 	dropPayloadKind,
+	isInternalDragSource,
 	folderMoveRequests,
 	parseFolderDragId,
+	setInternalDragActive,
 } from './folderTreeDrag';
 import {
 	FOLDER_VIEW_ALL,
@@ -43,6 +54,7 @@ import {
 import {
 	nextWidthFromPointer,
 	readSidebarChrome,
+	shouldRenderExpandControl,
 	sidebarHostClassNames,
 	sidebarHostStyle,
 	writeSidebarChrome,
@@ -108,7 +120,9 @@ export default function MediaLibrarySidebar({
 			sidebarHostClassNames({
 				collapsed: chrome.collapsed,
 				libraryMode,
-			}).split(' ').includes('is-collapsed')
+			})
+				.split(' ')
+				.includes('is-collapsed')
 		);
 		if (layout) {
 			layout.classList.toggle('is-sidebar-collapsed', chrome.collapsed);
@@ -156,7 +170,10 @@ export default function MediaLibrarySidebar({
 					setError(
 						restErrorMessage(
 							err,
-							__('Could not load media folders.', 'wpchill-folders')
+							__(
+								'Could not load media folders.',
+								'wpchill-folders'
+							)
 						)
 					);
 				}
@@ -173,15 +190,24 @@ export default function MediaLibrarySidebar({
 		 */
 		function onDragStart(event) {
 			const attachment = event.target?.closest?.('.attachment');
-			if (!attachment) {
-				return;
+			if (attachment) {
+				attachment.setAttribute('draggable', 'true');
+				const id = attachment.getAttribute('data-id');
+				if (id && event.dataTransfer) {
+					event.dataTransfer.setData('text/plain', id);
+					event.dataTransfer.effectAllowed = 'move';
+				}
 			}
-			attachment.setAttribute('draggable', 'true');
-			const id = attachment.getAttribute('data-id');
-			if (id && event.dataTransfer) {
-				event.dataTransfer.setData('text/plain', id);
-				event.dataTransfer.effectAllowed = 'move';
+			if (isInternalDragSource(event.target)) {
+				setInternalDragActive(document, true);
 			}
+		}
+
+		/**
+		 * @return {void}
+		 */
+		function onDragEnd() {
+			setInternalDragActive(document, false);
 		}
 
 		/**
@@ -194,12 +220,15 @@ export default function MediaLibrarySidebar({
 		}
 
 		document.addEventListener('dragstart', onDragStart, true);
+		document.addEventListener('dragend', onDragEnd, true);
 		markDraggable();
 		const observer = new MutationObserver(markDraggable);
 		observer.observe(document.body, { childList: true, subtree: true });
 		return () => {
 			document.removeEventListener('dragstart', onDragStart, true);
+			document.removeEventListener('dragend', onDragEnd, true);
 			observer.disconnect();
+			setInternalDragActive(document, false);
 		};
 	}, []);
 
@@ -283,7 +312,10 @@ export default function MediaLibrarySidebar({
 				setError(
 					restErrorMessage(
 						err,
-						__('Could not move the media folder.', 'wpchill-folders')
+						__(
+							'Could not move the media folder.',
+							'wpchill-folders'
+						)
 					)
 				);
 			}
@@ -502,18 +534,26 @@ export default function MediaLibrarySidebar({
 
 	return (
 		<>
-			{chromeEnabled ? (
-				<Button
+			{shouldRenderExpandControl({
+				collapsed: chrome.collapsed,
+				libraryMode,
+			}) ? (
+				<button
+					type="button"
 					className="wpchill-folders-sidebar__expand"
-					icon={chevronRight}
-					label={__('Expand media folders', 'wpchill-folders')}
+					aria-label={__('Expand media folders', 'wpchill-folders')}
 					onClick={() =>
 						persistChrome({
 							width: chrome.width,
 							collapsed: false,
 						})
 					}
-				/>
+				>
+					<span
+						className="dashicons dashicons-arrow-right-alt2"
+						aria-hidden="true"
+					/>
+				</button>
 			) : null}
 			{chromeEnabled && !chrome.collapsed ? (
 				<button
@@ -537,17 +577,25 @@ export default function MediaLibrarySidebar({
 						{__('New folder', 'wpchill-folders')}
 					</Button>
 					{chromeEnabled ? (
-						<Button
-							icon={chevronLeft}
-							size="small"
-							label={__('Collapse media folders', 'wpchill-folders')}
+						<button
+							type="button"
+							className="wpchill-folders-sidebar__collapse"
+							aria-label={__(
+								'Collapse media folders',
+								'wpchill-folders'
+							)}
 							onClick={() =>
 								persistChrome({
 									width: chrome.width,
 									collapsed: true,
 								})
 							}
-						/>
+						>
+							<span
+								className="dashicons dashicons-arrow-left-alt2"
+								aria-hidden="true"
+							/>
+						</button>
 					) : null}
 				</div>
 
@@ -563,7 +611,9 @@ export default function MediaLibrarySidebar({
 							type="button"
 							className={specialButtonClass(FOLDER_VIEW_ALL)}
 							aria-current={
-								selected === FOLDER_VIEW_ALL ? 'true' : undefined
+								selected === FOLDER_VIEW_ALL
+									? 'true'
+									: undefined
 							}
 							onClick={() => onSelect(FOLDER_VIEW_ALL)}
 						>
@@ -591,7 +641,9 @@ export default function MediaLibrarySidebar({
 								onClick={() =>
 									onSelect(FOLDER_VIEW_UNCATEGORIZED)
 								}
-								{...specialDropHandlers(FOLDER_VIEW_UNCATEGORIZED)}
+								{...specialDropHandlers(
+									FOLDER_VIEW_UNCATEGORIZED
+								)}
 							>
 								<span
 									className="dashicons dashicons-category"
@@ -635,7 +687,10 @@ export default function MediaLibrarySidebar({
 				</ul>
 
 				{status === 'loading' ? (
-					<div className="wpchill-folders-sidebar__status" role="status">
+					<div
+						className="wpchill-folders-sidebar__status"
+						role="status"
+					>
 						<Spinner />
 						<span>
 							{__('Loading media folders…', 'wpchill-folders')}
@@ -666,7 +721,9 @@ export default function MediaLibrarySidebar({
 							onDropHint={setDropHint}
 							onCreateChild={openCreate}
 							onRename={openRename}
-							onDelete={(id, name) => setDeleteTarget({ id, name })}
+							onDelete={(id, name) =>
+								setDeleteTarget({ id, name })
+							}
 							onMoveSelected={onMoveSelected}
 						/>
 						<div

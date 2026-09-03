@@ -1,5 +1,7 @@
 /**
  * Media folder tree drag: drop kind, nest/reorder, cycle rejection.
+ *
+ * @jest-environment jsdom
  */
 
 import {
@@ -8,11 +10,16 @@ import {
 } from './mediaLibraryView';
 import {
 	FOLDER_DRAG_TYPE,
+	INTERNAL_DRAG_BODY_CLASS,
 	dropPayloadKind,
 	folderDropPlacement,
 	folderMoveRequests,
 	isFolderNestTarget,
+	folderTreeButtonClassName,
+	isInternalDragSource,
 	parseFolderDragId,
+	setInternalDragActive,
+	shouldSuppressUploaderOverlay,
 	wouldCreateFolderCycle,
 } from './folderTreeDrag';
 
@@ -274,5 +281,91 @@ describe('folderMoveRequests', () => {
 			reason: 'cycle',
 			requests: [],
 		});
+	});
+});
+
+describe('shouldSuppressUploaderOverlay', () => {
+	it('suppresses the overlay for attachment and media folder drags', () => {
+		expect(
+			shouldSuppressUploaderOverlay(fakeDataTransfer(['text/plain']))
+		).toBe(true);
+		expect(
+			shouldSuppressUploaderOverlay(
+				fakeDataTransfer([FOLDER_DRAG_TYPE, 'text/plain'])
+			)
+		).toBe(true);
+	});
+
+	it('does not suppress the overlay for OS file drags', () => {
+		expect(shouldSuppressUploaderOverlay(fakeDataTransfer(['Files']))).toBe(
+			false
+		);
+		expect(
+			shouldSuppressUploaderOverlay(
+				fakeDataTransfer(['Files', 'text/plain'])
+			)
+		).toBe(false);
+	});
+});
+
+describe('setInternalDragActive', () => {
+	it('toggles the body class used to hide the uploader overlay', () => {
+		const doc = document.implementation.createHTMLDocument('');
+		setInternalDragActive(doc, true);
+		expect(doc.body.classList.contains(INTERNAL_DRAG_BODY_CLASS)).toBe(
+			true
+		);
+		setInternalDragActive(doc, false);
+		expect(doc.body.classList.contains(INTERNAL_DRAG_BODY_CLASS)).toBe(
+			false
+		);
+	});
+});
+
+describe('isInternalDragSource', () => {
+	it('is true for grid attachments and draggable media folder rows', () => {
+		const doc = document.implementation.createHTMLDocument('');
+		doc.body.innerHTML = `
+			<li class="attachment" data-id="9"><img></li>
+			<button type="button" class="wpchill-folders-tree__button" draggable="true">Folder</button>
+			<button type="button" class="wpchill-folders-tree__button">All</button>
+		`;
+		expect(
+			isInternalDragSource(doc.querySelector('.attachment img'))
+		).toBe(true);
+		expect(
+			isInternalDragSource(
+				doc.querySelector('[draggable="true"]')
+			)
+		).toBe(true);
+		expect(
+			isInternalDragSource(
+				doc.querySelector('.wpchill-folders-tree__button:not([draggable])')
+			)
+		).toBe(false);
+	});
+});
+
+describe('folderTreeButtonClassName', () => {
+	it('keeps is-dragging when a drop hint class is also present', () => {
+		expect(
+			folderTreeButtonClassName({
+				selected: true,
+				dropClass: 'is-drop-before',
+				dragging: true,
+			})
+		).toBe(
+			'wpchill-folders-tree__button is-selected is-dragging is-drop-before'
+		);
+	});
+
+	it('omits is-dragging when the row is not the drag source', () => {
+		expect(
+			folderTreeButtonClassName({
+				selected: false,
+				dropClass: '',
+				dragging: false,
+			})
+		).toBe('wpchill-folders-tree__button');
 	});
 });
