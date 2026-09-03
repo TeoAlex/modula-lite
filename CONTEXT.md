@@ -49,8 +49,12 @@ The wp-admin gallery screen for a gallery that is not a Beta gallery: metaboxes 
 _Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
 
 **Albums editor**:
-The Pro React app that loads in wp-admin when you open a Beta album. Target shape: sidebar (album grouped settings) plus a settings-editor preview canvas that reacts to those settings (`general.albumType`: `grid` | `custom-grid`). Milestone 1 shipped settings + placeholder only.
-_Avoid_: Gallery editor, album preview (ambiguous: placeholder vs settings-editor preview), gallery listing (that is the list of galleries and albums)
+The Pro React app that loads in wp-admin when you open a Beta album. Sidebar edits album grouped settings; the albums editor canvas shows album members and reacts to `general.albumType` (`grid` | `custom-grid`).
+_Avoid_: Gallery editor, album preview (ambiguous: albums editor canvas vs visitor album), gallery listing (that is the list of galleries and albums), settings-editor preview (that is the gallery canvas)
+
+**Albums editor canvas**:
+The live members surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter`, and album width (`general.albumWidth` / `general.width`). Member edit, remove, and cover chrome stay on tiles. Captions, hover, and lightbox are off. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery.
+_Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin)
 
 **Preset**:
 A saved gallery or album settings template (CPT). Gallery presets and album presets are the product formerly called Defaults; the label is Presets. Persistence stays the CPT. There is no dedicated new presets editor — classic CPT list/edit is the presets admin. Until a later product decision removes them, the Modula sidebar shows temporary **Gallery presets (legacy)** / **Album presets (legacy)** entries (CPT when Defaults is installed; Lite upsells otherwise). “(legacy)” is menu discovery only, not the list screen title. Proofing is not a sidebar item.
@@ -105,8 +109,16 @@ A hover (or tap) popover on a live listing row that shows contextual content, no
 _Avoid_: Similar items, hover menu, row actions, listing dropdown
 
 **Album member**:
-A gallery (or nested album) referenced by an album. In the listing row preview v1, only gallery members appear; nested albums are omitted. An album must not reference itself or form a cycle through nested albums.
-_Avoid_: Child gallery, album child, nested gallery (when you mean the album membership list), membership (jargon for the set of album members)
+A gallery (or nested album) referenced by an album. In the listing row preview v1, only gallery members appear; nested albums are omitted. An album must not reference itself or form a cycle through nested albums. Each member has an album member span; on a custom-grid album it may also have an album member cell.
+_Avoid_: Child gallery, album child, nested gallery (when you mean the album membership list), membership (jargon for the set of album members), gallery item (that is a tile in a gallery)
+
+**Album member span**:
+The custom-grid size of an album member, in grid units (`width` × `height`). Floor is 2×2, same as a gallery custom-grid tile.
+_Avoid_: Pixel size, columns (that is `general.columns`)
+
+**Album member cell**:
+The saved custom-grid origin of an album member (`gridX`, `gridY`) on the album members document. The albums editor canvas writes it; the visitor album does not read it.
+_Avoid_: Position (ambiguous), Packery position
 
 **Gallery item preview**:
 A small set of gallery items (photos / videos) shown as thumbnails inside a gallery’s listing row preview. Decorative in v1 — click does not deep-link into the gallery editor.
@@ -149,16 +161,16 @@ A listing row actions item for inline name / status / password. Stub IA on the g
 _Avoid_: Core Quick Edit, DataForm (until that is the implementation)
 
 **Album grouped settings**:
-The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is `general.albumType` (`grid` or `custom-grid`), not a gallery type.
+The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is `general.albumType`: `grid` is CSS columns on the albums editor canvas; `custom-grid` is album member span plus album member cell on that canvas. Not a gallery type — album `grid` is not gallery-editor masonry `grid`.
 _Avoid_: Grouped settings (that is a gallery), album config, general.type (gallery type)
 
 **Album members document**:
-The v2 nested document for an album’s album members. The albums editor edits it; PHP syncs it to classic `modula-album-galleries` so the shortcode and listing keep working.
+The v2 nested document for an album’s album members. The albums editor edits it; PHP syncs it to classic `modula-album-galleries` so the shortcode and listing keep working. Album member span and album member cell are part of that member shape; the visitor album does not read the cell.
 _Avoid_: Grouped settings, album grouped settings, membership
 
 **Settings-editor preview**:
-The live gallery canvas inside the gallery editor. It mounts the same shared `Gallery` as the visitor gallery; visitor chrome is off. See ADR 0006.
-_Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), albums-editor placeholder
+The live gallery canvas inside the gallery editor. It mounts the same shared `Gallery` as the visitor gallery; visitor chrome is off. See ADR 0006. Not the albums editor canvas.
+_Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), albums editor canvas
 
 **Visitor gallery**:
 The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
@@ -217,8 +229,8 @@ The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that 
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 
 **Public gallery-shared interface**:
-The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy). The albums editor may import `gallery-shared/preview` for layout policy; it does not mount a settings-editor preview. Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007.
-_Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias
+The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math; it does not mount a settings-editor preview or the shared Gallery. Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007 and ADR 0017.
+_Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias, mounting CustomGridLayout on album members
 
 **Media folder**:
 A virtual folder that groups foldable objects. It does not create directories on disk or change attachment URLs.

@@ -1,0 +1,5 @@
+# Albums editor custom-grid uses gallery-shared math, not the gallery preview host
+
+The albums editor canvas must match the gallery editor’s custom-grid method without becoming a settings-editor preview (ADR 0006) or mapping album members onto gallery items. Custom-grid on that canvas is `react-grid-layout` in Pro, fed by `gallery-shared/preview` helpers (`buildCustomGridRglLayout`, cell size, min 2×2 span, vertical compact). It does not mount `CustomGridLayout` or `Gallery`. Column count and gutter come from album grouped settings (`general.columns`, `layout.gutter`), not a hardcoded 12. Album width (`general.albumWidth` / `general.width`) is layout and belongs on the canvas; captions, hover, and lightbox stay off. Album member cells (`gridX`, `gridY`) persist on the album members document and classic `modula-album-galleries`; the visitor album still Packery-places by order and span and ignores the cell. Album `grid` stays CSS columns — it is not gallery-editor masonry `grid`.
+
+**Considered options:** Packery like classic album admin and the visitor shortcode; mount `CustomGridLayout` on a fake preview catalog; persist span only and skip cells.

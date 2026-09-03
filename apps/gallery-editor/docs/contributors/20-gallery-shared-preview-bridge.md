@@ -10,7 +10,7 @@ Apps must not import deep paths under `gallery-shared/`. Use:
 | ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gallery-shared/runtime` | `frontend-gallery` | Visitor bootstrap: `Gallery`, store, data loader, layout registry loader, lightbox session                                                                                                                                                                             |
 | `gallery-shared/preview` | `gallery-editor`   | Settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy. Remaining leaf `export *` (filter CSS, lightbox category preview, content-block helpers, identity, custom-grid, templates, social icons) stay until a later spec. |
-| `gallery-shared/preview` | Albums editor (Pro) | Layout policy on album grouped settings writes (width clamp, fit-grid align). Milestone 1 has no settings-editor preview — placeholder canvas only. Source is in Pro (ADR 0012). |
+| `gallery-shared/preview` | Albums editor (Pro) | Layout policy on album grouped settings writes, and custom-grid layout math on the albums editor canvas (ADR 0017). Does not mount `Gallery`, `createPreviewStore`, or `CustomGridLayout`. Source is in Pro (ADR 0012). |
 
 See ADR 0007 and ADR 0008. Internal `gallery-shared` code keeps relative imports.
 
