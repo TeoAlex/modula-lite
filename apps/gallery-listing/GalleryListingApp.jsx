@@ -1,15 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import {
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	useCallback,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 import { DataViews } from '@wordpress/dataviews/wp';
 import { getGalleryListingConfig } from './config';
 import { getListingFields } from './fields';
+import { buildCreateGalleryUrl } from './listingCreateGalleryUrl';
+import { ListingPaginationFooter } from './ListingPaginationFooter';
 import { ListingSearchSummary } from './ListingSearchSummary';
 import { ListingToolbar } from './ListingToolbar';
+import { EditorChoiceModal } from './EditorChoiceModal';
+import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
+import { useClassicEditorPreferenceMutation } from './query/useClassicEditorPreferenceMutation';
+import { useTryBetaGalleryMutation } from './query/useTryBetaGalleryMutation';
+import { useConvertBetaGalleryMutation } from './query/useConvertBetaGalleryMutation';
 import {
 	mergePersistedListingView,
 	normalizeListingViewFields,
-	withListingActionsField,
 } from './listingViewPersistence';
 import { getActiveListingSearch } from './listingToolbarView';
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
@@ -41,10 +53,38 @@ export default function GalleryListingApp() {
 	const viewMutation = useListingViewMutation();
 	const [view, setView] = useState(DEFAULT_LISTING_VIEW);
 	const [viewReady, setViewReady] = useState(false);
+	const [editorChoiceMode, setEditorChoiceMode] = useState(
+		/** @type {'create'|'create-album'|'open'|null} */ (null)
+	);
+	const [pendingEditItem, setPendingEditItem] = useState(
+		/** @type {import('./listingRowToFields').ListingRow|null} */ (null)
+	);
 	const saveTimerRef = useRef(null);
 	const { data, isLoading, isError, error } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
+	const classicEditorPreferenceMutation =
+		useClassicEditorPreferenceMutation();
+	const tryBetaGalleryMutation = useTryBetaGalleryMutation();
+	const convertBetaGalleryMutation = useConvertBetaGalleryMutation();
+
+	const closeEditorChoice = useCallback(() => {
+		setEditorChoiceMode(null);
+		setPendingEditItem(null);
+	}, []);
+
+	const requestGalleryEdit = useCallback((item) => {
+		if (!item?.editUrl) {
+			return;
+		}
+		if (shouldShowBetaEditorPrompt(item)) {
+			setPendingEditItem(item);
+			setEditorChoiceMode('open');
+			return;
+		}
+		window.location.href = item.editUrl;
+	}, []);
+
 	const rowActionHandlers = useMemo(
 		() => ({
 			duplicateListingRow: (item) => duplicateMutation.mutateAsync(item),
@@ -54,20 +94,30 @@ export default function GalleryListingApp() {
 				lifecycleMutation.mutateAsync({ action: 'restore', items }),
 			deleteListingRows: (items) =>
 				lifecycleMutation.mutateAsync({ action: 'delete', items }),
+			requestGalleryEdit,
+			tryBetaGallery: (item) => tryBetaGalleryMutation.mutateAsync(item),
+			convertBetaGallery: (item) =>
+				convertBetaGalleryMutation.mutateAsync(item),
 		}),
 		// mutateAsync identities are stable enough for this shell.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[duplicateMutation.mutateAsync, lifecycleMutation.mutateAsync]
+		[
+			duplicateMutation.mutateAsync,
+			lifecycleMutation.mutateAsync,
+			requestGalleryEdit,
+			tryBetaGalleryMutation.mutateAsync,
+			convertBetaGalleryMutation.mutateAsync,
+		]
 	);
 	const fields = useMemo(
 		() =>
 			getListingFields({
 				hasAlbums: config.hasAlbums,
 				rowActionHandlers,
+				requestGalleryEdit,
 			}),
-		[config.hasAlbums, rowActionHandlers]
+		[config.hasAlbums, rowActionHandlers, requestGalleryEdit]
 	);
-	const listingView = useMemo(() => withListingActionsField(view), [view]);
 
 	useEffect(() => {
 		if (viewReady || viewQuery.isLoading) {
@@ -86,10 +136,10 @@ export default function GalleryListingApp() {
 	}, []);
 
 	const handleChangeView = (nextView) => {
-		const normalizedView = withListingActionsField({
+		const normalizedView = {
 			...nextView,
 			fields: normalizeListingViewFields(nextView),
-		});
+		};
 		setView(normalizedView);
 		if (!viewReady) {
 			return;
@@ -113,8 +163,13 @@ export default function GalleryListingApp() {
 		perPage: view.perPage || 20,
 	};
 	const totals = data?.totals || { rows: 0, items: 0 };
+	const statusCounts = data?.statusCounts || null;
 	const isMutating =
-		duplicateMutation.isPending || lifecycleMutation.isPending;
+		duplicateMutation.isPending ||
+		lifecycleMutation.isPending ||
+		classicEditorPreferenceMutation.isPending ||
+		tryBetaGalleryMutation.isPending ||
+		convertBetaGalleryMutation.isPending;
 	const listingBusy =
 		!viewReady || viewQuery.isLoading || isLoading || isMutating;
 
@@ -122,6 +177,101 @@ export default function GalleryListingApp() {
 		Boolean(getActiveListingSearch(view)) ||
 		(Array.isArray(view.filters) && view.filters.length > 0);
 	const activeSearch = getActiveListingSearch(view);
+
+	const openCreateEditorChoice = useCallback(() => {
+		if (!config.postNewUrl) {
+			return;
+		}
+		setPendingEditItem(null);
+		setEditorChoiceMode('create');
+	}, [config.postNewUrl]);
+
+	const openCreateAlbumEditorChoice = useCallback(() => {
+		if (!config.newAlbumUrl) {
+			return;
+		}
+		setPendingEditItem(null);
+		setEditorChoiceMode('create-album');
+	}, [config.newAlbumUrl]);
+
+	const chooseEditorAndCreate = useCallback(
+		(choice) => {
+			const creatingAlbum = 'create-album' === editorChoiceMode;
+			const href = buildCreateGalleryUrl({
+				postNewUrl: creatingAlbum
+					? config.newAlbumUrl
+					: config.postNewUrl,
+				queryArg: config.editorChoiceQueryArg,
+				createNonce: creatingAlbum
+					? config.createAlbumNonce
+					: config.createGalleryNonce,
+				choice,
+			});
+			if (!href) {
+				return;
+			}
+			window.location.href = href;
+		},
+		[
+			editorChoiceMode,
+			config.newAlbumUrl,
+			config.postNewUrl,
+			config.editorChoiceQueryArg,
+			config.createAlbumNonce,
+			config.createGalleryNonce,
+		]
+	);
+
+	const chooseEditorForOpen = useCallback(
+		async (choice) => {
+			const item = pendingEditItem;
+			if (!item?.editUrl) {
+				closeEditorChoice();
+				return;
+			}
+
+			if ('classic' === choice) {
+				try {
+					await classicEditorPreferenceMutation.mutateAsync(item);
+				} catch (e) {
+					closeEditorChoice();
+					return;
+				}
+				window.location.href = item.editUrl;
+				return;
+			}
+
+			try {
+				const result = await tryBetaGalleryMutation.mutateAsync(item);
+				if (result?.editUrl) {
+					window.location.href = result.editUrl;
+					return;
+				}
+			} catch (e) {
+				closeEditorChoice();
+				return;
+			}
+
+			closeEditorChoice();
+		},
+		[
+			pendingEditItem,
+			closeEditorChoice,
+			classicEditorPreferenceMutation,
+			tryBetaGalleryMutation,
+		]
+	);
+
+	const handleEditorChoice = useCallback(
+		(choice) => {
+			if ('open' === editorChoiceMode) {
+				void chooseEditorForOpen(choice);
+				return;
+			}
+			chooseEditorAndCreate(choice);
+		},
+		[editorChoiceMode, chooseEditorForOpen, chooseEditorAndCreate]
+	);
 
 	return (
 		<div className="modula-gallery-listing">
@@ -147,13 +297,19 @@ export default function GalleryListingApp() {
 					</div>
 				</div>
 				<div className="modula-gallery-listing__header-actions">
-					{config.newGalleryUrl ? (
-						<Button variant="primary" href={config.newGalleryUrl}>
+					{config.postNewUrl ? (
+						<Button
+							variant="primary"
+							onClick={openCreateEditorChoice}
+						>
 							{__('+ New gallery', 'modula-best-grid-gallery')}
 						</Button>
 					) : null}
 					{config.canCreateAlbum && config.newAlbumUrl ? (
-						<Button variant="secondary" href={config.newAlbumUrl}>
+						<Button
+							variant="secondary"
+							onClick={openCreateAlbumEditorChoice}
+						>
 							{__('+ New album', 'modula-best-grid-gallery')}
 						</Button>
 					) : null}
@@ -188,10 +344,10 @@ export default function GalleryListingApp() {
 								)}
 					</p>
 					<div className="modula-gallery-listing__empty-actions">
-						{config.newGalleryUrl ? (
+						{config.postNewUrl ? (
 							<Button
 								variant="primary"
-								href={config.newGalleryUrl}
+								onClick={openCreateEditorChoice}
 							>
 								{__(
 									'+ New gallery',
@@ -202,7 +358,7 @@ export default function GalleryListingApp() {
 						{config.canCreateAlbum && config.newAlbumUrl ? (
 							<Button
 								variant="secondary"
-								href={config.newAlbumUrl}
+								onClick={openCreateAlbumEditorChoice}
 							>
 								{__('+ New album', 'modula-best-grid-gallery')}
 							</Button>
@@ -213,7 +369,7 @@ export default function GalleryListingApp() {
 				<DataViews
 					data={rows}
 					fields={fields}
-					view={listingView}
+					view={view}
 					onChangeView={handleChangeView}
 					paginationInfo={{
 						totalItems: pagination.total,
@@ -228,6 +384,8 @@ export default function GalleryListingApp() {
 						<ListingToolbar
 							view={view}
 							onChangeView={handleChangeView}
+							statusCounts={statusCounts}
+							hasAlbums={config.hasAlbums}
 						/>
 						{activeSearch ? (
 							<ListingSearchSummary
@@ -238,9 +396,21 @@ export default function GalleryListingApp() {
 						) : null}
 					</div>
 					<DataViews.Layout />
-					<DataViews.Footer />
+					<ListingPaginationFooter
+						view={view}
+						onChangeView={handleChangeView}
+						totalItems={pagination.total}
+						totalPages={Math.max(1, pagination.pages)}
+					/>
 				</DataViews>
 			) : null}
+			<EditorChoiceModal
+				isOpen={editorChoiceMode !== null}
+				mode={editorChoiceMode === 'open' ? 'open' : 'create'}
+				heroUrl={config.editorChoiceHeroUrl}
+				onClose={closeEditorChoice}
+				onChoose={handleEditorChoice}
+			/>
 		</div>
 	);
 }

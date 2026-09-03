@@ -36,6 +36,144 @@ class Beta_Gallery_Admin {
 	}
 
 	/**
+	 * Duplicate a classic gallery as a Beta gallery.
+	 *
+	 * @param int $post_id Source gallery post ID.
+	 * @return int|\WP_Error New gallery post ID.
+	 */
+	public static function duplicate_as_beta_gallery( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 ) {
+			return new \WP_Error(
+				'modula_try_beta_invalid',
+				__( 'No gallery to duplicate has been supplied!', 'modula-best-grid-gallery' )
+			);
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) || 'modula-gallery' !== get_post_type( $post_id ) ) {
+			return new \WP_Error(
+				'modula_try_beta_forbidden',
+				__( 'You are not allowed to duplicate this gallery.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		if ( \Modula\V2\Beta_Settings::is_beta_gallery( $post_id ) ) {
+			return new \WP_Error(
+				'modula_try_beta_already_beta',
+				__( 'This gallery already uses the new editor.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return new \WP_Error(
+				'modula_try_beta_not_found',
+				__( 'Copy creation failed, could not find original:', 'modula-best-grid-gallery' ) . ' ' . (string) $post_id,
+				array( 'status' => 404 )
+			);
+		}
+
+		if ( ! function_exists( 'modula_duplicate_gallery_create_duplicate' ) ) {
+			$functions = MODULA_PATH . 'includes/features/duplicator/modula-duplicator-functions.php';
+			if ( file_exists( $functions ) ) {
+				require_once $functions;
+			}
+		}
+
+		if ( ! function_exists( 'modula_duplicate_gallery_create_duplicate' ) ) {
+			return new \WP_Error(
+				'modula_try_beta_unavailable',
+				__( 'Gallery duplicator is not available.', 'modula-best-grid-gallery' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$new_id = modula_duplicate_gallery_create_duplicate( $post, $post->post_status );
+		if ( ! $new_id || is_wp_error( $new_id ) ) {
+			return new \WP_Error(
+				'modula_try_beta_failed',
+				__( 'Copy creation failed, could not find original:', 'modula-best-grid-gallery' ) . ' ' . (string) $post_id,
+				array( 'status' => 500 )
+			);
+		}
+
+		\Modula\V2\Beta_Settings::mark_as_beta_gallery( (int) $new_id );
+
+		return (int) $new_id;
+	}
+
+	/**
+	 * Duplicate a classic album as a Beta album and return the new post ID.
+	 *
+	 * @param int $post_id Source album post ID.
+	 * @return int|\WP_Error New album post ID.
+	 */
+	public static function duplicate_as_beta_album( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 ) {
+			return new \WP_Error(
+				'modula_try_beta_invalid',
+				__( 'No album to duplicate has been supplied!', 'modula-best-grid-gallery' )
+			);
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) || 'modula-album' !== get_post_type( $post_id ) ) {
+			return new \WP_Error(
+				'modula_try_beta_forbidden',
+				__( 'You are not allowed to duplicate this album.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		if ( \Modula\V2\Beta_Settings::is_beta_album( $post_id ) ) {
+			return new \WP_Error(
+				'modula_try_beta_already_beta',
+				__( 'This album already uses the new editor.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return new \WP_Error(
+				'modula_try_beta_not_found',
+				__( 'Copy creation failed, could not find original:', 'modula-best-grid-gallery' ) . ' ' . (string) $post_id,
+				array( 'status' => 404 )
+			);
+		}
+
+		if ( ! function_exists( 'modula_duplicate_gallery_create_duplicate' ) ) {
+			$functions = MODULA_PATH . 'includes/features/duplicator/modula-duplicator-functions.php';
+			if ( file_exists( $functions ) ) {
+				require_once $functions;
+			}
+		}
+
+		if ( ! function_exists( 'modula_duplicate_gallery_create_duplicate' ) ) {
+			return new \WP_Error(
+				'modula_try_beta_unavailable',
+				__( 'Album duplicator is not available.', 'modula-best-grid-gallery' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$new_id = modula_duplicate_gallery_create_duplicate( $post, $post->post_status );
+		if ( ! $new_id || is_wp_error( $new_id ) ) {
+			return new \WP_Error(
+				'modula_try_beta_failed',
+				__( 'Copy creation failed, could not find original:', 'modula-best-grid-gallery' ) . ' ' . (string) $post_id,
+				array( 'status' => 500 )
+			);
+		}
+
+		\Modula\V2\Beta_Settings::mark_as_beta_album( (int) $new_id );
+
+		return (int) $new_id;
+	}
+
+	/**
 	 * Duplicate a classic gallery as a Beta gallery and open the gallery editor.
 	 *
 	 * @return void
@@ -48,29 +186,89 @@ class Beta_Gallery_Admin {
 
 		check_admin_referer( 'try-beta-gallery_' . $post_id );
 
+		$result = self::duplicate_as_beta_gallery( $post_id );
+		if ( is_wp_error( $result ) ) {
+			if ( 'modula_try_beta_already_beta' === $result->get_error_code() ) {
+				wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $post_id ) );
+				exit;
+			}
+			wp_die( esc_html( $result->get_error_message() ) );
+		}
+
+		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $result ) );
+		exit;
+	}
+
+	/**
+	 * Mark a classic gallery as Beta in place.
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return int|\WP_Error Same gallery post ID on success.
+	 */
+	public static function convert_to_beta_gallery( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 ) {
+			return new \WP_Error(
+				'modula_convert_beta_invalid',
+				__( 'No gallery to convert has been supplied!', 'modula-best-grid-gallery' )
+			);
+		}
+
 		if ( ! current_user_can( 'edit_post', $post_id ) || 'modula-gallery' !== get_post_type( $post_id ) ) {
-			wp_die( esc_html__( 'You are not allowed to duplicate this gallery.', 'modula-best-grid-gallery' ) );
+			return new \WP_Error(
+				'modula_convert_beta_forbidden',
+				__( 'You are not allowed to convert this gallery.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
 		}
 
 		if ( \Modula\V2\Beta_Settings::is_beta_gallery( $post_id ) ) {
-			wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $post_id ) );
-			exit;
+			return new \WP_Error(
+				'modula_convert_beta_already_beta',
+				__( 'This gallery already uses the new editor.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
 		}
 
-		$post = get_post( $post_id );
-		if ( ! $post ) {
-			wp_die( esc_html__( 'Copy creation failed, could not find original:', 'modula-best-grid-gallery' ) . ' ' . (string) $post_id );
+		\Modula\V2\Beta_Settings::mark_as_beta_gallery( $post_id );
+
+		return (int) $post_id;
+	}
+
+	/**
+	 * Mark a classic album as Beta in place.
+	 *
+	 * @param int $post_id Album post ID.
+	 * @return int|\WP_Error Same album post ID on success.
+	 */
+	public static function convert_to_beta_album( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 ) {
+			return new \WP_Error(
+				'modula_convert_beta_invalid',
+				__( 'No album to convert has been supplied!', 'modula-best-grid-gallery' )
+			);
 		}
 
-		$new_id = modula_duplicate_gallery_create_duplicate( $post, $post->post_status );
-		if ( ! $new_id || is_wp_error( $new_id ) ) {
-			wp_die( esc_html__( 'Copy creation failed, could not find original:', 'modula-best-grid-gallery' ) . ' ' . (string) $post_id );
+		if ( ! current_user_can( 'edit_post', $post_id ) || 'modula-album' !== get_post_type( $post_id ) ) {
+			return new \WP_Error(
+				'modula_convert_beta_forbidden',
+				__( 'You are not allowed to convert this album.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
 		}
 
-		\Modula\V2\Beta_Settings::mark_as_beta_gallery( (int) $new_id );
+		if ( \Modula\V2\Beta_Settings::is_beta_album( $post_id ) ) {
+			return new \WP_Error(
+				'modula_convert_beta_already_beta',
+				__( 'This album already uses the new editor.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
 
-		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . (int) $new_id ) );
-		exit;
+		\Modula\V2\Beta_Settings::mark_as_beta_album( $post_id );
+
+		return (int) $post_id;
 	}
 
 	/**
@@ -86,18 +284,16 @@ class Beta_Gallery_Admin {
 
 		check_admin_referer( 'convert-to-beta-gallery_' . $post_id );
 
-		if ( ! current_user_can( 'edit_post', $post_id ) || 'modula-gallery' !== get_post_type( $post_id ) ) {
-			wp_die( esc_html__( 'You are not allowed to convert this gallery.', 'modula-best-grid-gallery' ) );
+		$result = self::convert_to_beta_gallery( $post_id );
+		if ( is_wp_error( $result ) ) {
+			if ( 'modula_convert_beta_already_beta' === $result->get_error_code() ) {
+				wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $post_id ) );
+				exit;
+			}
+			wp_die( esc_html( $result->get_error_message() ) );
 		}
 
-		if ( \Modula\V2\Beta_Settings::is_beta_gallery( $post_id ) ) {
-			wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $post_id ) );
-			exit;
-		}
-
-		\Modula\V2\Beta_Settings::mark_as_beta_gallery( $post_id );
-
-		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $post_id ) );
+		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $result ) );
 		exit;
 	}
 
@@ -112,12 +308,21 @@ class Beta_Gallery_Admin {
 
 		check_admin_referer( 'modula-gallery-editor-choice_' . $post_id );
 
-		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) || 'modula-gallery' !== get_post_type( $post_id ) ) {
-			wp_die( esc_html__( 'You are not allowed to create this gallery.', 'modula-best-grid-gallery' ) );
+		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_die( esc_html__( 'You are not allowed to create this item.', 'modula-best-grid-gallery' ) );
 		}
 
-		if ( 'beta' === $choice ) {
-			\Modula\V2\Beta_Settings::mark_as_beta_gallery( $post_id );
+		$type = get_post_type( $post_id );
+		if ( 'modula-album' === $type ) {
+			if ( 'beta' === $choice ) {
+				\Modula\V2\Beta_Settings::mark_as_beta_album( $post_id );
+			}
+		} elseif ( 'modula-gallery' === $type ) {
+			if ( 'beta' === $choice ) {
+				\Modula\V2\Beta_Settings::mark_as_beta_gallery( $post_id );
+			}
+		} else {
+			wp_die( esc_html__( 'You are not allowed to create this item.', 'modula-best-grid-gallery' ) );
 		}
 
 		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $post_id ) );
@@ -134,11 +339,17 @@ class Beta_Gallery_Admin {
 		if ( ! $screen instanceof \WP_Screen ) {
 			return;
 		}
-		if ( 'post' !== $screen->base || 'add' !== $screen->action || 'modula-gallery' !== $screen->post_type ) {
+		if ( 'post' !== $screen->base || 'add' !== $screen->action ) {
+			return;
+		}
+		if ( 'modula-gallery' !== $screen->post_type && 'modula-album' !== $screen->post_type ) {
 			return;
 		}
 
-		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'modula-gallery-create-choice' ) ) {
+		$is_album = ( 'modula-album' === $screen->post_type );
+		$nonce_action = $is_album ? 'modula-album-create-choice' : 'modula-gallery-create-choice';
+
+		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), $nonce_action ) ) {
 			return;
 		}
 
@@ -148,11 +359,16 @@ class Beta_Gallery_Admin {
 		}
 
 		global $post;
-		if ( ! $post || empty( $post->ID ) || 'modula-gallery' !== $post->post_type ) {
+		if ( ! $post || empty( $post->ID ) || $screen->post_type !== $post->post_type ) {
 			return;
 		}
 
 		if ( ! current_user_can( 'edit_post', (int) $post->ID ) ) {
+			return;
+		}
+
+		if ( $is_album ) {
+			\Modula\V2\Beta_Settings::mark_as_beta_album( (int) $post->ID );
 			return;
 		}
 
@@ -171,21 +387,35 @@ class Beta_Gallery_Admin {
 	}
 
 	/**
-	 * post-new.php without a choice: block both editors.
+	 * post-new.php without a choice: block both editors (gallery or album).
 	 *
 	 * @return bool
 	 */
 	public static function is_awaiting_editor_choice() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || 'post' !== $screen->base || 'add' !== $screen->action || 'modula-gallery' !== $screen->post_type ) {
+		if ( ! $screen || 'post' !== $screen->base || 'add' !== $screen->action ) {
 			return false;
 		}
-		if ( \Modula\V2\Beta_Settings::is_beta_gallery( \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
+		if ( 'modula-gallery' !== $screen->post_type && 'modula-album' !== $screen->post_type ) {
 			return false;
 		}
+
+		$is_album = ( 'modula-album' === $screen->post_type );
+		if ( $is_album ) {
+			if ( \Modula\V2\Beta_Settings::is_beta_album( \Modula\V2\Beta_Settings::current_album_id() ) ) {
+				return false;
+			}
+			$nonce_action = 'modula-album-create-choice';
+		} else {
+			if ( \Modula\V2\Beta_Settings::is_beta_gallery( \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
+				return false;
+			}
+			$nonce_action = 'modula-gallery-create-choice';
+		}
+
 		$choice = isset( $_GET[ self::QUERY_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ self::QUERY_ARG ] ) ) : '';
 		$nonce  = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
-		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'modula-gallery-create-choice' ) ) {
+		if ( ! $nonce || ! wp_verify_nonce( $nonce, $nonce_action ) ) {
 			return true;
 		}
 		return 'classic' !== $choice && 'beta' !== $choice;
@@ -197,14 +427,16 @@ class Beta_Gallery_Admin {
 	 */
 	public static function enqueue( $hook_suffix ) {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || 'modula-gallery' !== $screen->post_type ) {
+		if ( ! $screen ) {
+			return;
+		}
+		if ( 'modula-gallery' !== $screen->post_type && 'modula-album' !== $screen->post_type ) {
 			return;
 		}
 
-		$on_list    = ( 'edit.php' === $hook_suffix );
-		$on_new     = ( 'post-new.php' === $hook_suffix );
-		$on_listing = ( 'modula-gallery_page_' . \Modula\V2\Rest\Listing_Controller::PAGE_SLUG === $hook_suffix );
-		if ( ! $on_list && ! $on_new && ! $on_listing ) {
+		$on_list = ( 'edit.php' === $hook_suffix && 'modula-gallery' === $screen->post_type );
+		$on_new  = ( 'post-new.php' === $hook_suffix );
+		if ( ! $on_list && ! $on_new ) {
 			return;
 		}
 
@@ -223,7 +455,10 @@ class Beta_Gallery_Admin {
 			true
 		);
 
-		$post_id    = \Modula\V2\Beta_Settings::current_gallery_id();
+		$is_album   = ( 'modula-album' === $screen->post_type );
+		$post_id    = $is_album
+			? \Modula\V2\Beta_Settings::current_album_id()
+			: \Modula\V2\Beta_Settings::current_gallery_id();
 		$choice_url = '';
 		if ( $post_id ) {
 			$choice_url = add_query_arg(
@@ -241,11 +476,19 @@ class Beta_Gallery_Admin {
 			array(
 				'awaitingChoice' => self::is_awaiting_editor_choice(),
 				'listUrl'        => \Modula\V2\Rest\Listing_Controller::admin_url(),
-				'postNewBase'    => admin_url( 'post-new.php?post_type=modula-gallery' ),
+				'postNewBase'    => admin_url(
+					$is_album
+						? 'post-new.php?post_type=modula-album'
+						: 'post-new.php?post_type=modula-gallery'
+				),
 				'queryArg'       => self::QUERY_ARG,
-				'createNonce'    => wp_create_nonce( 'modula-gallery-create-choice' ),
+				'createNonce'    => wp_create_nonce(
+					$is_album ? 'modula-album-create-choice' : 'modula-gallery-create-choice'
+				),
 				'choiceUrl'      => $choice_url,
-				'convertConfirm' => __( 'Convert this gallery to the new editor? Its shortcode and URL stay the same.', 'modula-best-grid-gallery' ),
+				'convertConfirm' => $is_album
+					? __( 'Convert this album to the new editor? Its shortcode and URL stay the same.', 'modula-best-grid-gallery' )
+					: __( 'Convert this gallery to the new editor? Its shortcode and URL stay the same.', 'modula-best-grid-gallery' ),
 			)
 		);
 	}
@@ -258,8 +501,7 @@ class Beta_Gallery_Admin {
 		if ( ! $screen || 'modula-gallery' !== $screen->post_type ) {
 			return;
 		}
-		$on_listing = ( 'modula-gallery_page_' . \Modula\V2\Rest\Listing_Controller::PAGE_SLUG === $screen->id );
-		if ( 'edit' !== $screen->base && 'post' !== $screen->base && ! $on_listing ) {
+		if ( 'edit' !== $screen->base && 'post' !== $screen->base ) {
 			return;
 		}
 		?>

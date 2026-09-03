@@ -1,7 +1,7 @@
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
-/** Fixed table column — always injected, never persisted or hideable. */
-export const LISTING_FIXED_COLUMN_FIELD_IDS = ['listingActions'];
+/** Legacy field ids removed from the table — strip from persisted views. */
+export const LISTING_LEGACY_FIELD_IDS = ['listingActions'];
 
 /** Field ids used for DataViews filters only — never table columns. */
 export const LISTING_FILTER_ONLY_FIELD_IDS = [
@@ -70,26 +70,8 @@ export function normalizeListingViewFields(view) {
 			id !== titleField &&
 			id !== mediaField &&
 			!LISTING_FILTER_ONLY_FIELD_IDS.includes(id) &&
-			!LISTING_FIXED_COLUMN_FIELD_IDS.includes(id)
+			!LISTING_LEGACY_FIELD_IDS.includes(id)
 	);
-}
-
-/**
- * Ensure the actions column is always first among data columns.
- *
- * @param {ListingView} view
- * @return {ListingView}
- */
-export function withListingActionsField(view) {
-	const fields = normalizeListingViewFields(view);
-
-	return {
-		...view,
-		fields: [
-			'listingActions',
-			...fields.filter((id) => id !== 'listingActions'),
-		],
-	};
 }
 
 export function mergePersistedListingView(
@@ -106,8 +88,8 @@ export function mergePersistedListingView(
 		page: 1,
 	};
 
-	return withListingActionsField({
+	return {
 		...merged,
 		fields: normalizeListingViewFields(merged),
-	});
+	};
 }

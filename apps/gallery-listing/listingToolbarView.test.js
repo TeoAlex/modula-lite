@@ -11,7 +11,10 @@ import {
 	clearListingSearch,
 	getActiveListingSearch,
 	getListingSortValue,
+	getListingStatusTriggerLabel,
 	getListingStatusValue,
+	isListingOnlyShowFilterActive,
+	setListingOnlyShowFilter,
 	shouldShowListingSearchSummary,
 } from './listingToolbarView';
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
@@ -58,7 +61,10 @@ describe('listingToolbarView', () => {
 	});
 
 	it('applies oldest-first sort', () => {
-		const next = applyListingSort(DEFAULT_LISTING_VIEW, LISTING_SORT_OLDEST);
+		const next = applyListingSort(
+			DEFAULT_LISTING_VIEW,
+			LISTING_SORT_OLDEST
+		);
 		expect(next.sort).toEqual({ field: 'updated', direction: 'asc' });
 	});
 
@@ -76,5 +82,44 @@ describe('listingToolbarView', () => {
 		expect(getActiveListingSearch(searching)).toBe('1975');
 		expect(shouldShowListingSearchSummary(searching)).toBe(true);
 		expect(clearListingSearch(searching).search).toBe('');
+	});
+
+	it('reads only-show filter state', () => {
+		const view = {
+			...DEFAULT_LISTING_VIEW,
+			filters: [
+				{ field: 'hasProofing', operator: 'is', value: '1' },
+				{ field: 'rowType', operator: 'is', value: 'album' },
+			],
+		};
+		expect(isListingOnlyShowFilterActive(view, 'hasProofing')).toBe(true);
+		expect(isListingOnlyShowFilterActive(view, 'hasVideos')).toBe(false);
+		expect(isListingOnlyShowFilterActive(view, 'rowType')).toBe(true);
+	});
+
+	it('toggles only-show filters on the view', () => {
+		const withProofing = setListingOnlyShowFilter(
+			DEFAULT_LISTING_VIEW,
+			'hasProofing',
+			true
+		);
+		expect(withProofing.filters).toEqual([
+			{ field: 'hasProofing', operator: 'is', value: '1' },
+		]);
+
+		const cleared = setListingOnlyShowFilter(
+			withProofing,
+			'hasProofing',
+			false
+		);
+		expect(cleared.filters).toEqual([]);
+	});
+
+	it('maps status trigger labels', () => {
+		expect(getListingStatusTriggerLabel(LISTING_STATUS_ALL)).toBe(
+			'All statuses'
+		);
+		expect(getListingStatusTriggerLabel('publish')).toBe('Published');
+		expect(getListingStatusTriggerLabel('trash')).toBe('In the trash');
 	});
 });

@@ -3,7 +3,9 @@ import { humanTimeDiff } from '@wordpress/date';
 import { Icon, columns, lock } from '@wordpress/icons';
 import { getListingThumbnailUrls } from './getListingThumbnailUrls';
 import { listingRowToFields } from './listingRowToFields';
+import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { ListingRowActionsMenu } from './ListingRowActionsMenu';
+import { ListingRowPreviewTrigger } from './ListingRowPreviewPopover';
 import { proofingBadgeIcon } from './proofingBadgeIcon';
 import { ShortcodeCell } from './ShortcodeCell';
 import { StackedThumbnails } from './StackedThumbnails';
@@ -64,27 +66,26 @@ function RowBadges({ badges }) {
 /**
  * Field definitions for the gallery listing DataViews.
  *
- * @param {{ hasAlbums?: boolean, rowActionHandlers?: Object }} [options]
+ * @param {{ hasAlbums?: boolean, rowActionHandlers?: Object, requestGalleryEdit?: (item: Object) => void }} [options]
  * @return {import('@wordpress/dataviews').Field[]}
  */
-export function getListingFields({ hasAlbums = false, rowActionHandlers = {} } = {}) {
+export function getListingFields({
+	hasAlbums = false,
+	rowActionHandlers = {},
+	requestGalleryEdit,
+} = {}) {
 	const fields = [
-		{
-			id: 'listingActions',
-			label: __('Actions', 'modula-best-grid-gallery'),
-			enableSorting: false,
-			enableHiding: false,
-			getValue: () => '',
-			render: ({ item }) => (
-				<ListingRowActionsMenu item={item} {...rowActionHandlers} />
-			),
-		},
 		{
 			id: 'preview',
 			label: __('Preview', 'modula-best-grid-gallery'),
 			enableSorting: false,
 			getValue: ({ item }) => getListingThumbnailUrls(item)[0] || '',
-			render: ({ item }) => <StackedThumbnails item={item} />,
+			render: ({ item }) => (
+				<div className="modula-gallery-listing__primary-media">
+					<ListingRowActionsMenu item={item} {...rowActionHandlers} />
+					<StackedThumbnails item={item} />
+				</div>
+			),
 		},
 		{
 			id: 'gallery',
@@ -94,12 +95,21 @@ export function getListingFields({ hasAlbums = false, rowActionHandlers = {} } =
 			getValue: ({ item }) => item.title,
 			render: ({ item }) => {
 				const { badges } = listingRowToFields(item);
-				return (
+				const showEditPrompt = shouldShowBetaEditorPrompt(item);
+				const onTitleClick = (event) => {
+					if (!showEditPrompt || !requestGalleryEdit) {
+						return;
+					}
+					event.preventDefault();
+					requestGalleryEdit(item);
+				};
+				const meta = (
 					<div className="modula-gallery-listing__gallery-meta">
 						<div className="modula-gallery-listing__title-row">
 							<a
 								className="modula-gallery-listing__title"
 								href={item.editUrl || '#'}
+								onClick={onTitleClick}
 							>
 								{item.title}
 							</a>
@@ -112,6 +122,22 @@ export function getListingFields({ hasAlbums = false, rowActionHandlers = {} } =
 						) : null}
 					</div>
 				);
+
+				if (
+					(item.type === 'gallery' || item.type === 'album') &&
+					item.status !== 'trash'
+				) {
+					return (
+						<ListingRowPreviewTrigger
+							item={item}
+							className="modula-gallery-listing__row-preview-trigger--title"
+						>
+							{meta}
+						</ListingRowPreviewTrigger>
+					);
+				}
+
+				return meta;
 			},
 		},
 		{

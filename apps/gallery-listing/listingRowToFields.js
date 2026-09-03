@@ -27,6 +27,7 @@ import { _n, sprintf } from '@wordpress/i18n';
  * @property {string} title
  * @property {string} status
  * @property {boolean} isBeta
+ * @property {boolean} [classicEditorPreferred]
  * @property {boolean} hasPassword
  * @property {boolean} hasProofing
  * @property {boolean} inAlbum

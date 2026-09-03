@@ -1,11 +1,11 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, Dropdown } from '@wordpress/components';
 import {
-	Icon,
+	arrowRight,
 	copy,
 	download,
 	edit,
+	layout,
 	moreVertical,
 	pages,
 	seen,
@@ -13,12 +13,20 @@ import {
 	undo,
 } from '@wordpress/icons';
 import { copyText } from './copyText';
+import {
+	ListingDropdown,
+	ListingDropdownActionItem,
+	ListingDropdownDivider,
+	ListingDropdownIconToggle,
+} from './ListingDropdown';
 import { getListingRowMenuGroups } from './listingRowActions';
 import { quickEditActionIcon } from './quickEditActionIcon';
 
 /** @type {Record<string, import('@wordpress/icons').IconType>} */
 const ACTION_ICONS = {
 	edit,
+	'try-new-editor': layout,
+	'convert-new-editor': arrowRight,
 	'quick-edit': quickEditActionIcon,
 	view: seen,
 	'copy-shortcode': copy,
@@ -36,6 +44,9 @@ const ACTION_ICONS = {
  * @param {(items: Object[]) => Promise<unknown>} [props.trashListingRows]
  * @param {(items: Object[]) => Promise<unknown>} [props.restoreListingRows]
  * @param {(items: Object[]) => Promise<unknown>} [props.deleteListingRows]
+ * @param {(item: Object) => void} [props.requestGalleryEdit]
+ * @param {(item: Object) => Promise<{ id: number, editUrl?: string }>} [props.tryBetaGallery]
+ * @param {(item: Object) => Promise<{ id: number, editUrl?: string }>} [props.convertBetaGallery]
  */
 export function ListingRowActionsMenu({
 	item,
@@ -43,6 +54,9 @@ export function ListingRowActionsMenu({
 	trashListingRows,
 	restoreListingRows,
 	deleteListingRows,
+	requestGalleryEdit,
+	tryBetaGallery,
+	convertBetaGallery,
 }) {
 	const [busyId, setBusyId] = useState(/** @type {string|null} */ (null));
 	const groups = getListingRowMenuGroups(item);
@@ -66,13 +80,35 @@ export function ListingRowActionsMenu({
 		try {
 			switch (actionId) {
 				case 'edit':
-					if (item.editUrl) {
+					if (typeof requestGalleryEdit === 'function') {
+						requestGalleryEdit(item);
+					} else if (item.editUrl) {
 						window.location.href = item.editUrl;
+					}
+					break;
+				case 'try-new-editor':
+					if (typeof tryBetaGallery === 'function') {
+						const result = await tryBetaGallery(item);
+						if (result?.editUrl) {
+							window.location.href = result.editUrl;
+						}
+					}
+					break;
+				case 'convert-new-editor':
+					if (typeof convertBetaGallery === 'function') {
+						const result = await convertBetaGallery(item);
+						if (result?.editUrl) {
+							window.location.href = result.editUrl;
+						}
 					}
 					break;
 				case 'view':
 					if (item.viewUrl) {
-						window.open(item.viewUrl, '_blank', 'noopener,noreferrer');
+						window.open(
+							item.viewUrl,
+							'_blank',
+							'noopener,noreferrer'
+						);
 					}
 					break;
 				case 'copy-shortcode':
@@ -120,87 +156,50 @@ export function ListingRowActionsMenu({
 			onClick={(event) => event.stopPropagation()}
 			onMouseDown={(event) => event.stopPropagation()}
 		>
-			<Dropdown
-				popoverProps={{
-					placement: 'bottom-start',
-					className: 'modula-gallery-listing__row-actions-popover',
-				}}
+			<ListingDropdown
+				className="modula-listing-dropdown__menu--actions"
+				placement="bottom-start"
 				renderToggle={({ isOpen, onToggle }) => (
-					<Button
+					<ListingDropdownIconToggle
 						className="modula-gallery-listing__row-actions-toggle"
 						icon={moreVertical}
 						label={__('Actions', 'modula-best-grid-gallery')}
-						onClick={onToggle}
-						aria-expanded={isOpen}
-						aria-haspopup="menu"
+						isOpen={isOpen}
+						onToggle={onToggle}
 					/>
 				)}
 				renderContent={({ onClose }) => (
-					<div
-						className="modula-gallery-listing__row-actions-menu"
-						role="menu"
-					>
+					<>
 						{groups.map((group, groupIndex) => (
 							<div
 								key={group.map((action) => action.id).join('-')}
-								className="modula-gallery-listing__row-actions-group"
 							>
 								{groupIndex > 0 ? (
-									<div
-										className="modula-gallery-listing__row-actions-divider"
-										role="separator"
-									/>
+									<ListingDropdownDivider />
 								) : null}
 								{group.map((action) => {
 									const icon = ACTION_ICONS[action.id];
-									const description = action.getDescription?.(
-										item
-									);
+									const description =
+										action.getDescription?.(item);
 									return (
-										<button
+										<ListingDropdownActionItem
 											key={action.id}
-											type="button"
-											role="menuitem"
-											className={[
-												'modula-gallery-listing__row-actions-item',
+											icon={icon}
+											label={action.getLabel(item)}
+											description={description}
+											isDestructive={Boolean(
 												action.isDestructive
-													? 'is-destructive'
-													: '',
-												busyId === action.id
-													? 'is-busy'
-													: '',
-											]
-												.filter(Boolean)
-												.join(' ')}
+											)}
 											disabled={Boolean(busyId)}
 											onClick={() =>
 												runAction(action.id, onClose)
 											}
-										>
-											{icon ? (
-												<span
-													className="modula-gallery-listing__row-actions-item-icon"
-													aria-hidden="true"
-												>
-													<Icon icon={icon} size={20} />
-												</span>
-											) : null}
-											<span className="modula-gallery-listing__row-actions-item-text">
-												<span className="modula-gallery-listing__row-actions-item-label">
-													{action.getLabel(item)}
-												</span>
-												{description ? (
-													<span className="modula-gallery-listing__row-actions-item-description">
-														{description}
-													</span>
-												) : null}
-											</span>
-										</button>
+										/>
 									);
 								})}
 							</div>
 						))}
-					</div>
+					</>
 				)}
 			/>
 		</div>

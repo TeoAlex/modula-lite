@@ -1,6 +1,6 @@
 <?php
 /**
- * Per-gallery Beta gallery opt-in (gallery editor + visitor gallery).
+ * Per-post Beta opt-in: Beta gallery (editor + visitor) or Beta album (Albums editor only).
  *
  * @package Modula
  */
@@ -15,9 +15,14 @@ defined( 'ABSPATH' ) || exit;
 final class Beta_Settings {
 
 	/**
-	 * Post meta identifier for a Beta gallery.
+	 * Post meta identifier for a Beta gallery or Beta album.
 	 */
 	public const META_KEY = '_modula_beta';
+
+	/**
+	 * User chose to stay on the classic editor for this gallery or album (suppress open prompt).
+	 */
+	public const CLASSIC_EDITOR_PREFERRED_META_KEY = '_modula_classic_editor_preferred';
 
 	/**
 	 * Legacy site option (removed after one-shot migration).
@@ -71,6 +76,75 @@ final class Beta_Settings {
 	}
 
 	/**
+	 * Whether this post is a Beta album (Albums editor takeover; classic visitor shortcode).
+	 *
+	 * @param int $post_id Album post ID.
+	 * @return bool
+	 */
+	public static function is_beta_album( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 ) {
+			return false;
+		}
+		if ( 'modula-album' !== get_post_type( $post_id ) ) {
+			return false;
+		}
+
+		return '1' === (string) get_post_meta( $post_id, self::META_KEY, true );
+	}
+
+	/**
+	 * Persist the Beta album identifier.
+	 *
+	 * @param int $post_id Album post ID.
+	 * @return void
+	 */
+	public static function mark_as_beta_album( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 || 'modula-album' !== get_post_type( $post_id ) ) {
+			return;
+		}
+		update_post_meta( $post_id, self::META_KEY, '1' );
+	}
+
+	/**
+	 * Whether the user dismissed the open editor prompt for this gallery or album.
+	 *
+	 * @param int $post_id Gallery or album post ID.
+	 * @return bool
+	 */
+	public static function has_classic_editor_preference( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 ) {
+			return false;
+		}
+		$type = get_post_type( $post_id );
+		if ( 'modula-gallery' !== $type && 'modula-album' !== $type ) {
+			return false;
+		}
+
+		return '1' === (string) get_post_meta( $post_id, self::CLASSIC_EDITOR_PREFERRED_META_KEY, true );
+	}
+
+	/**
+	 * Persist classic editor preference for a gallery or album (open prompt suppressed).
+	 *
+	 * @param int $post_id Gallery or album post ID.
+	 * @return void
+	 */
+	public static function mark_classic_editor_preference( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 ) {
+			return;
+		}
+		$type = get_post_type( $post_id );
+		if ( 'modula-gallery' !== $type && 'modula-album' !== $type ) {
+			return;
+		}
+		update_post_meta( $post_id, self::CLASSIC_EDITOR_PREFERRED_META_KEY, '1' );
+	}
+
+	/**
 	 * Gallery post ID for the current wp-admin gallery edit / create screen.
 	 *
 	 * @return int
@@ -94,8 +168,31 @@ final class Beta_Settings {
 	}
 
 	/**
+	 * Album post ID for the current wp-admin album edit / create screen.
+	 *
+	 * @return int
+	 */
+	public static function current_album_id() {
+		global $post;
+
+		if ( $post && isset( $post->ID ) && $post->ID && 'modula-album' === get_post_type( $post ) ) {
+			return (int) $post->ID;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin screen routing.
+		if ( isset( $_GET['post'] ) ) {
+			$id = absint( wp_unslash( $_GET['post'] ) );
+			if ( $id && 'modula-album' === get_post_type( $id ) ) {
+				return $id;
+			}
+		}
+
+		return 0;
+	}
+
+	/**
 	 * @param bool $enabled Unused prior value; identifier is the sole gate.
-	 * @param int  $post_id Gallery post ID.
+	 * @param int  $post_id Gallery post ID. Albums never enable the modern visitor shortcode.
 	 * @return bool
 	 */
 	public static function filter_modern_shortcode( $enabled, $post_id = 0 ) {
@@ -105,12 +202,13 @@ final class Beta_Settings {
 
 	/**
 	 * @param bool $enabled Unused prior value; identifier is the sole gate.
-	 * @param int  $post_id Gallery post ID.
+	 * @param int  $post_id Gallery or album post ID.
 	 * @return bool
 	 */
 	public static function filter_settings_editor( $enabled, $post_id = 0 ) {
 		unset( $enabled );
-		return self::is_beta_gallery( (int) $post_id );
+		$post_id = (int) $post_id;
+		return self::is_beta_gallery( $post_id ) || self::is_beta_album( $post_id );
 	}
 
 	/**

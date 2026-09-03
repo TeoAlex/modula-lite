@@ -6,6 +6,11 @@
  *   listUrl: string,
  *   logoUrl: string,
  *   newGalleryUrl: string,
+ *   postNewUrl: string,
+ *   editorChoiceQueryArg: string,
+ *   createGalleryNonce: string,
+ *   createAlbumNonce: string,
+ *   editorChoiceHeroUrl: string,
  *   hasAlbums: boolean,
  *   canCreateAlbum: boolean,
  *   newAlbumUrl: string,
@@ -16,12 +21,33 @@ export function getGalleryListingConfig() {
 		typeof window !== 'undefined' && window.modulaGalleryListing
 			? window.modulaGalleryListing
 			: {};
+	const postNewUrl =
+		typeof raw.postNewUrl === 'string'
+			? raw.postNewUrl
+			: typeof raw.newGalleryUrl === 'string'
+				? raw.newGalleryUrl
+				: '';
 	return {
 		nonce: typeof raw.nonce === 'string' ? raw.nonce : '',
 		listUrl: typeof raw.listUrl === 'string' ? raw.listUrl : '',
 		logoUrl: typeof raw.logoUrl === 'string' ? raw.logoUrl : '',
 		newGalleryUrl:
-			typeof raw.newGalleryUrl === 'string' ? raw.newGalleryUrl : '',
+			typeof raw.newGalleryUrl === 'string' ? raw.newGalleryUrl : postNewUrl,
+		postNewUrl,
+		editorChoiceQueryArg:
+			typeof raw.editorChoiceQueryArg === 'string'
+				? raw.editorChoiceQueryArg
+				: 'modula_editor',
+		createGalleryNonce:
+			typeof raw.createGalleryNonce === 'string'
+				? raw.createGalleryNonce
+				: '',
+		createAlbumNonce:
+			typeof raw.createAlbumNonce === 'string' ? raw.createAlbumNonce : '',
+		editorChoiceHeroUrl:
+			typeof raw.editorChoiceHeroUrl === 'string'
+				? raw.editorChoiceHeroUrl
+				: '',
 		hasAlbums: Boolean(raw.hasAlbums),
 		canCreateAlbum: Boolean(raw.canCreateAlbum),
 		newAlbumUrl: typeof raw.newAlbumUrl === 'string' ? raw.newAlbumUrl : '',

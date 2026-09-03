@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 
-/** @typedef {'edit'|'quick-edit'|'view'|'copy-shortcode'|'duplicate'|'export'|'trash'|'restore'|'delete-permanently'} ListingRowActionId */
+/** @typedef {'edit'|'try-new-editor'|'convert-new-editor'|'quick-edit'|'view'|'copy-shortcode'|'duplicate'|'export'|'trash'|'restore'|'delete-permanently'} ListingRowActionId */
 
 /**
  * @typedef {Object} ListingRowActionDef
@@ -26,12 +26,40 @@ export const LISTING_ROW_ACTION_DEFS = {
 						'Galleries, layout, everything',
 						'modula-best-grid-gallery'
 					)
+				: __('Photos, layout, everything', 'modula-best-grid-gallery'),
+		isEligible: (item) => Boolean(item.editUrl) && item.status !== 'trash',
+	},
+	'try-new-editor': {
+		id: 'try-new-editor',
+		getLabel: () => __('Try the new editor', 'modula-best-grid-gallery'),
+		getDescription: (item) =>
+			item.type === 'album'
+				? __(
+						'Beta copy — original album unchanged',
+						'modula-best-grid-gallery'
+					)
 				: __(
-						'Photos, layout, everything',
+						'Beta copy — original gallery unchanged',
 						'modula-best-grid-gallery'
 					),
 		isEligible: (item) =>
-			Boolean(item.editUrl) && item.status !== 'trash',
+			(item.type === 'gallery' || item.type === 'album') &&
+			!item.isBeta &&
+			Boolean(item.editUrl) &&
+			item.status !== 'trash',
+	},
+	'convert-new-editor': {
+		id: 'convert-new-editor',
+		getLabel: () => __('Convert to new editor', 'modula-best-grid-gallery'),
+		getDescription: (item) =>
+			item.type === 'album'
+				? __('Same album and shortcode', 'modula-best-grid-gallery')
+				: __('Same gallery and shortcode', 'modula-best-grid-gallery'),
+		isEligible: (item) =>
+			(item.type === 'gallery' || item.type === 'album') &&
+			!item.isBeta &&
+			Boolean(item.editUrl) &&
+			item.status !== 'trash',
 	},
 	'quick-edit': {
 		id: 'quick-edit',
@@ -82,13 +110,11 @@ export const LISTING_ROW_ACTION_DEFS = {
 	restore: {
 		id: 'restore',
 		getLabel: () => __('Restore', 'modula-best-grid-gallery'),
-		isEligible: (item) =>
-			item.status === 'trash' && item.canEdit === true,
+		isEligible: (item) => item.status === 'trash' && item.canEdit === true,
 	},
 	'delete-permanently': {
 		id: 'delete-permanently',
-		getLabel: () =>
-			__('Delete permanently', 'modula-best-grid-gallery'),
+		getLabel: () => __('Delete permanently', 'modula-best-grid-gallery'),
 		isEligible: (item) =>
 			item.status === 'trash' && item.canDelete === true,
 		isDestructive: true,
@@ -97,7 +123,7 @@ export const LISTING_ROW_ACTION_DEFS = {
 
 /** @type {ListingRowActionId[][]} */
 const LIVE_ROW_MENU_GROUPS = [
-	['edit', 'quick-edit', 'view'],
+	['edit', 'try-new-editor', 'convert-new-editor', 'quick-edit', 'view'],
 	['copy-shortcode', 'duplicate', 'export'],
 	['trash'],
 ];

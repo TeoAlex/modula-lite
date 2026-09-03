@@ -17,6 +17,13 @@ export const LISTING_STATUS_FILTER_VALUES = [
 export const LISTING_SORT_NEWEST = 'updated-desc';
 export const LISTING_SORT_OLDEST = 'updated-asc';
 
+/** @type {readonly ['hasProofing', 'hasPassword', 'hasVideos']} */
+export const LISTING_ONLY_SHOW_TOGGLE_FIELDS = [
+	'hasProofing',
+	'hasPassword',
+	'hasVideos',
+];
+
 const EVERYTHING_STATUSES = ['publish', 'draft', 'private'];
 
 /**
@@ -146,4 +153,82 @@ export function clearListingSearch(view) {
  */
 export function shouldShowListingSearchSummary(view) {
 	return getActiveListingSearch(view) !== '';
+}
+
+/**
+ * Toolbar trigger label for the status filter (not menu copy).
+ *
+ * @param {string} statusValue
+ * @return {string}
+ */
+export function getListingStatusTriggerLabel(statusValue) {
+	switch (statusValue) {
+		case 'publish':
+			return 'Published';
+		case 'draft':
+			return 'Drafts';
+		case 'private':
+			return 'Private';
+		case 'trash':
+			return 'In the trash';
+		case LISTING_STATUS_ALL:
+		default:
+			return 'All statuses';
+	}
+}
+
+/**
+ * @param {ListingView} view
+ * @param {string} field
+ * @return {boolean}
+ */
+export function isListingOnlyShowFilterActive(view, field) {
+	const filters = Array.isArray(view.filters) ? view.filters : [];
+	const match = filters.find((filter) => filter.field === field);
+	if (!match || match.value == null) {
+		return false;
+	}
+	if (field === 'rowType') {
+		const value = Array.isArray(match.value) ? match.value[0] : match.value;
+		return value === 'album';
+	}
+	const value = Array.isArray(match.value) ? match.value[0] : match.value;
+	return value === '1' || value === 1 || value === true || value === 'true';
+}
+
+/**
+ * @param {ListingView} view
+ * @param {string} field
+ * @param {boolean} active
+ * @return {ListingView}
+ */
+export function setListingOnlyShowFilter(view, field, active) {
+	const otherFilters = (Array.isArray(view.filters) ? view.filters : []).filter(
+		(filter) => filter.field !== field
+	);
+
+	if (!active) {
+		return {
+			...view,
+			page: 1,
+			filters: otherFilters,
+		};
+	}
+
+	if (field === 'rowType') {
+		return {
+			...view,
+			page: 1,
+			filters: [
+				...otherFilters,
+				{ field: 'rowType', operator: 'is', value: 'album' },
+			],
+		};
+	}
+
+	return {
+		...view,
+		page: 1,
+		filters: [...otherFilters, { field, operator: 'is', value: '1' }],
+	};
 }

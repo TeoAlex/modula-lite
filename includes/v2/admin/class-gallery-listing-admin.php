@@ -179,13 +179,18 @@ class Gallery_Listing_Admin {
 			'modula-gallery-listing',
 			'modulaGalleryListing',
 			array(
-				'nonce'          => wp_create_nonce( 'wp_rest' ),
-				'listUrl'        => Listing_Controller::admin_url(),
-				'logoUrl'        => MODULA_URL . 'assets/images/modula-site-icon.png',
-				'newGalleryUrl'  => admin_url( 'post-new.php?post_type=modula-gallery' ),
-				'hasAlbums'      => post_type_exists( 'modula-album' ),
-				'canCreateAlbum' => self::can_create_album(),
-				'newAlbumUrl'    => self::can_create_album() ? admin_url( 'post-new.php?post_type=modula-album' ) : '',
+				'nonce'                => wp_create_nonce( 'wp_rest' ),
+				'listUrl'              => Listing_Controller::admin_url(),
+				'logoUrl'              => MODULA_URL . 'assets/images/modula-site-icon.png',
+				'newGalleryUrl'        => admin_url( 'post-new.php?post_type=modula-gallery' ),
+				'postNewUrl'           => admin_url( 'post-new.php?post_type=modula-gallery' ),
+				'editorChoiceQueryArg' => Beta_Gallery_Admin::QUERY_ARG,
+				'createGalleryNonce'   => wp_create_nonce( 'modula-gallery-create-choice' ),
+				'createAlbumNonce'     => wp_create_nonce( 'modula-album-create-choice' ),
+				'editorChoiceHeroUrl'  => MODULA_URL . 'assets/images/admin/beta-editor-choice-hero.png',
+				'hasAlbums'            => post_type_exists( 'modula-album' ),
+				'canCreateAlbum'       => self::can_create_album(),
+				'newAlbumUrl'          => self::can_create_album() ? admin_url( 'post-new.php?post_type=modula-album' ) : '',
 			)
 		);
 	}
