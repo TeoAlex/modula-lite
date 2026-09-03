@@ -62,6 +62,31 @@ export function shouldSuppressUploaderOverlay(dataTransfer) {
 }
 
 /**
+ * Media Library grid uses document.body as the UploaderWindow dropzone
+ * (`media-grid.js`). Folder drops call stopPropagation, so core never gets
+ * dropzone:leave and `.uploader-window` stays display:block. Clearing our
+ * hide-class then reveals Drop files to upload.
+ *
+ * @param {Document} doc Document that hosts the overlay.
+ * @return {void}
+ */
+function releaseUploaderOverlay(doc) {
+	const overlay =
+		typeof doc.querySelector === 'function'
+			? doc.querySelector('.uploader-window')
+			: null;
+	if (overlay) {
+		overlay.classList.remove('drag-over');
+		if (overlay.style) {
+			overlay.style.display = 'none';
+			overlay.style.opacity = '0';
+		}
+	}
+	doc.body.classList.remove('drag-over');
+	doc.body.dispatchEvent(new Event('dragleave', { bubbles: true }));
+}
+
+/**
  * @param {Document|null|undefined} doc Document whose body gets the overlay class.
  * @param {boolean} active Whether an internal library drag is in progress.
  * @return {void}
@@ -70,7 +95,12 @@ export function setInternalDragActive(doc, active) {
 	if (!doc || !doc.body || !doc.body.classList) {
 		return;
 	}
+	const ending =
+		!active && doc.body.classList.contains(INTERNAL_DRAG_BODY_CLASS);
 	doc.body.classList.toggle(INTERNAL_DRAG_BODY_CLASS, Boolean(active));
+	if (ending) {
+		releaseUploaderOverlay(doc);
+	}
 }
 
 /**

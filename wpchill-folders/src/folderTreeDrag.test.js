@@ -320,6 +320,33 @@ describe('setInternalDragActive', () => {
 			false
 		);
 	});
+
+	it('releases a leftover Drop files to upload overlay when an internal drag ends', () => {
+		const doc = document.implementation.createHTMLDocument('');
+		const overlay = doc.createElement('div');
+		overlay.className = 'uploader-window drag-over';
+		overlay.style.display = 'block';
+		overlay.style.opacity = '1';
+		doc.body.appendChild(overlay);
+		doc.body.classList.add('drag-over');
+
+		let bodyLeft = 0;
+		doc.body.addEventListener('dragleave', () => {
+			bodyLeft += 1;
+		});
+
+		setInternalDragActive(doc, true);
+		setInternalDragActive(doc, false);
+
+		expect(doc.body.classList.contains(INTERNAL_DRAG_BODY_CLASS)).toBe(
+			false
+		);
+		expect(doc.body.classList.contains('drag-over')).toBe(false);
+		expect(overlay.classList.contains('drag-over')).toBe(false);
+		expect(overlay.style.display).toBe('none');
+		expect(overlay.style.opacity).toBe('0');
+		expect(bodyLeft).toBeGreaterThan(0);
+	});
 });
 
 describe('isInternalDragSource', () => {
