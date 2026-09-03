@@ -1,0 +1,117 @@
+.wpchill-folders-media-layout {
+	display: flex;
+	align-items: stretch;
+	gap: 16px;
+	margin-top: 8px;
+}
+
+.wpchill-folders-sidebar {
+	flex: 0 0 240px;
+	box-sizing: border-box;
+	min-height: 70vh;
+	padding: 12px 8px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+}
+
+.wpchill-folders-media-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.wpchill-folders-media-content > .wrap {
+	margin: 0;
+}
+
+.wpchill-folders-sidebar__nav {
+	margin: 0;
+}
+
+.wpchill-folders-special-views,
+.wpchill-folders-tree {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpchill-folders-tree {
+	margin-left: 12px;
+}
+
+.wpchill-folders-tree__node {
+	margin: 0;
+}
+
+.wpchill-folders-tree__button {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	margin: 0;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #1d2327;
+	font-size: 13px;
+	line-height: 1.4;
+	text-align: left;
+	cursor: pointer;
+}
+
+.wpchill-folders-tree__button:hover,
+.wpchill-folders-tree__button:focus {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.wpchill-folders-tree__button:focus {
+	box-shadow: 0 0 0 2px #2271b1;
+	outline: 0;
+}
+
+.wpchill-folders-tree__button.is-selected {
+	background: #f0f6fc;
+	color: #135e96;
+	font-weight: 600;
+}
+
+.wpchill-folders-tree__button .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+	color: #787c82;
+}
+
+.wpchill-folders-tree__button.is-selected .dashicons {
+	color: #2271b1;
+}
+
+.wpchill-folders-tree__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wpchill-folders-sidebar__status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 8px;
+	color: #646970;
+	font-size: 13px;
+}
+
+@media screen and (max-width: 782px) {
+	.wpchill-folders-media-layout {
+		flex-direction: column;
+	}
+
+	.wpchill-folders-sidebar {
+		flex: 0 0 auto;
+		min-height: 0;
+		max-height: 40vh;
+		overflow: auto;
+	}
+}

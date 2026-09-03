@@ -82,5 +82,6 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Rest\Folders_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Memberships_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Objects_Controller::class, 'register_routes' ) );
+		Admin\Media_Library::register_hooks();
 	}
 }

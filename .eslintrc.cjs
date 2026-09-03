@@ -29,7 +29,7 @@ module.exports = {
 			jsx: true,
 		},
 	},
-	ignorePatterns: ['node_modules/'],
+	ignorePatterns: ['node_modules/', 'wpchill-folders/build/'],
 	plugins: ['react', 'import', 'jsx-a11y', 'react-hooks', '@tanstack/query'],
 	rules: {
 		'babel/require-config-file': 'off',

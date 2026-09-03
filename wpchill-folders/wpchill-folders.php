@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! function_exists( 'wpchill_folders_init' ) ) {
 
 	define( 'WPCHILL_FOLDERS_VERSION', '0.1.0' );
-	define( 'WPCHILL_FOLDERS_PATH', dirname( __FILE__ ) . '/' );
+	define( 'WPCHILL_FOLDERS_PATH', __DIR__ . '/' );
 	define( 'WPCHILL_FOLDERS_REST_NAMESPACE', 'wpchill-folders/v1' );
 
 	require_once WPCHILL_FOLDERS_PATH . 'includes/class-config.php';
@@ -35,6 +35,8 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folders-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-memberships-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-objects-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-attachment-query-filter.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-media-library.php';
 
 	/**
 	 * Bootstrap the library. First successful call wins (singleton).
