@@ -76,6 +76,7 @@ class Modula_Dependency_Loader
 		),
 		'v2'                => array(
 			'v2/bootstrap.php',
+			'wpchill-folders-bootstrap.php',
 		),
 		'admin_conditional' => array(
 			'admin/importer/class-modula-readme-parser.php',

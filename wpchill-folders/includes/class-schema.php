@@ -1,0 +1,99 @@
+<?php
+/**
+ * Custom table installer for wpchill-folders.
+ *
+ * @package WPChill_Folders
+ */
+
+namespace WPChill\Folders;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Class Schema
+ */
+final class Schema {
+
+	const DB_VERSION = 1;
+
+	const OPTION_KEY = 'wpchill_folders_db_version';
+
+	/**
+	 * Create/upgrade tables when needed.
+	 *
+	 * @return void
+	 */
+	public static function maybe_install() {
+		if ( ! function_exists( 'get_option' ) || ! function_exists( 'update_option' ) ) {
+			return;
+		}
+
+		$installed = (int) get_option( self::OPTION_KEY, 0 );
+		if ( $installed >= self::DB_VERSION ) {
+			return;
+		}
+
+		self::install();
+		update_option( self::OPTION_KEY, self::DB_VERSION );
+	}
+
+	/**
+	 * @return void
+	 */
+	public static function install() {
+		global $wpdb;
+
+		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
+			return;
+		}
+
+		if ( ! function_exists( 'dbDelta' ) ) {
+			if ( ! defined( 'ABSPATH' ) || ! is_string( ABSPATH ) ) {
+				return;
+			}
+			$upgrade = ABSPATH . 'wp-admin/includes/upgrade.php';
+			if ( ! is_readable( $upgrade ) ) {
+				return;
+			}
+			require_once $upgrade;
+		}
+
+		if ( ! function_exists( 'dbDelta' ) ) {
+			return;
+		}
+
+		$charset = $wpdb->get_charset_collate();
+		$folders = $wpdb->prefix . 'wpchill_folders';
+		$members = $wpdb->prefix . 'wpchill_folder_memberships';
+
+		$sql_folders = "CREATE TABLE {$folders} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			parent_id bigint(20) unsigned DEFAULT NULL,
+			name varchar(191) NOT NULL,
+			slug varchar(191) NOT NULL,
+			menu_order int(11) NOT NULL DEFAULT 0,
+			owner_user_id bigint(20) unsigned DEFAULT NULL,
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			KEY parent_id (parent_id),
+			KEY owner_user_id (owner_user_id),
+			KEY menu_order (menu_order)
+		) {$charset};";
+
+		$sql_members = "CREATE TABLE {$members} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			folder_id bigint(20) unsigned NOT NULL,
+			object_id bigint(20) unsigned NOT NULL,
+			object_type varchar(32) NOT NULL DEFAULT 'attachment',
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY folder_object (folder_id, object_type, object_id),
+			KEY object_lookup (object_type, object_id),
+			KEY folder_id (folder_id)
+		) {$charset};";
+
+		dbDelta( $sql_folders );
+		dbDelta( $sql_members );
+	}
+}

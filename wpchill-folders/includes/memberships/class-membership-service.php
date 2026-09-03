@@ -1,0 +1,201 @@
+<?php
+/**
+ * Membership application service (REST façade).
+ *
+ * @package WPChill_Folders
+ */
+
+namespace WPChill\Folders\Memberships;
+
+use WPChill\Folders\Folders\Folder_Repository;
+use WPChill\Folders\Objects\Foldable_Object_Provider;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Class Membership_Service
+ */
+final class Membership_Service {
+
+	/**
+	 * @var Membership_Repository
+	 */
+	private $memberships;
+
+	/**
+	 * @var Folder_Repository
+	 */
+	private $folders;
+
+	/**
+	 * @var Foldable_Object_Provider
+	 */
+	private $objects;
+
+	/**
+	 * @param Membership_Repository    $memberships Membership store.
+	 * @param Folder_Repository        $folders     Folder store.
+	 * @param Foldable_Object_Provider $objects     Foldable object listing.
+	 */
+	public function __construct(
+		Membership_Repository $memberships,
+		Folder_Repository $folders,
+		Foldable_Object_Provider $objects
+	) {
+		$this->memberships = $memberships;
+		$this->folders     = $folders;
+		$this->objects     = $objects;
+	}
+
+	/**
+	 * Assign or move an object into a media folder (single-folder UX).
+	 *
+	 * @param array $input folder_id, object_id, object_type (optional).
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function assign( array $input ) {
+		$folder_id   = isset( $input['folder_id'] ) ? (int) $input['folder_id'] : 0;
+		$object_id   = isset( $input['object_id'] ) ? (int) $input['object_id'] : 0;
+		$object_type = isset( $input['object_type'] ) ? (string) $input['object_type'] : 'attachment';
+
+		if ( $folder_id <= 0 || $object_id <= 0 ) {
+			return $this->error( 'wpchill_folders_invalid_membership', 'folder_id and object_id are required.' );
+		}
+
+		if ( null === $this->folders->find( $folder_id ) ) {
+			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
+		}
+
+		$this->memberships->assign( $folder_id, $object_id, $object_type );
+
+		return $this->present( $object_id, $object_type, $folder_id );
+	}
+
+	/**
+	 * List objects for All, Uncategorized, or a folder id.
+	 *
+	 * @param string|int $folder    all|uncategorized|folder id.
+	 * @param string     $object_type Object type.
+	 * @return array[]
+	 */
+	public function list_objects( $folder, $object_type = 'attachment' ) {
+		$folder = is_string( $folder ) ? strtolower( trim( $folder ) ) : $folder;
+
+		if ( 'all' === $folder ) {
+			return $this->list_all( $object_type );
+		}
+
+		if ( 'uncategorized' === $folder ) {
+			return $this->list_uncategorized( $object_type );
+		}
+
+		$folder_id = (int) $folder;
+		if ( $folder_id <= 0 ) {
+			return array();
+		}
+
+		if ( null === $this->folders->find( $folder_id ) ) {
+			return array();
+		}
+
+		$ids = $this->memberships->object_ids_in_folder( $folder_id, $object_type );
+		$out = array();
+		foreach ( $ids as $object_id ) {
+			$out[] = $this->present( $object_id, $object_type, $folder_id );
+		}
+		return $out;
+	}
+
+	/**
+	 * Build REST list payload with folder filter echo.
+	 *
+	 * @param string|int $folder      all|uncategorized|folder id.
+	 * @param string     $object_type Object type.
+	 * @return array{folder:string|int,object_type:string,objects:array[]}
+	 */
+	public function list_payload( $folder, $object_type = 'attachment' ) {
+		$normalized = $this->normalize_folder_param( $folder );
+		return array(
+			'folder'      => $normalized,
+			'object_type' => (string) $object_type,
+			'objects'     => $this->list_objects( $normalized, $object_type ),
+		);
+	}
+
+	/**
+	 * @param string $object_type Object type.
+	 * @return array[]
+	 */
+	private function list_all( $object_type ) {
+		$map = $this->memberships->folder_map_for_type( $object_type );
+		$out = array();
+		foreach ( $this->objects->list_objects( $object_type ) as $row ) {
+			$object_id = (int) $row['object_id'];
+			$folder_id = isset( $map[ $object_id ] ) ? (int) $map[ $object_id ] : null;
+			$out[]       = $this->present( $object_id, $object_type, $folder_id );
+		}
+		return $out;
+	}
+
+	/**
+	 * @param string $object_type Object type.
+	 * @return array[]
+	 */
+	private function list_uncategorized( $object_type ) {
+		$map = $this->memberships->folder_map_for_type( $object_type );
+		$out = array();
+		foreach ( $this->objects->list_objects( $object_type ) as $row ) {
+			$object_id = (int) $row['object_id'];
+			if ( isset( $map[ $object_id ] ) ) {
+				continue;
+			}
+			$out[] = $this->present( $object_id, $object_type, null );
+		}
+		return $out;
+	}
+
+	/**
+	 * @param int         $object_id   Object id.
+	 * @param string      $object_type Object type.
+	 * @param int|null    $folder_id   Folder id or null.
+	 * @return array
+	 */
+	private function present( $object_id, $object_type, $folder_id ) {
+		return array(
+			'object_id'   => (int) $object_id,
+			'object_type' => (string) $object_type,
+			'folder_id'   => null === $folder_id ? null : (int) $folder_id,
+		);
+	}
+
+	/**
+	 * @param string|int $folder Folder param.
+	 * @return string|int
+	 */
+	private function normalize_folder_param( $folder ) {
+		if ( is_string( $folder ) ) {
+			$lower = strtolower( trim( $folder ) );
+			if ( 'all' === $lower || 'uncategorized' === $lower ) {
+				return $lower;
+			}
+		}
+		return (int) $folder;
+	}
+
+	/**
+	 * @param string $code    Error code.
+	 * @param string $message Message.
+	 * @param int    $status  HTTP status.
+	 * @return \WP_Error|array{code:string,message:string,data?:array}
+	 */
+	private function error( $code, $message, $status = 400 ) {
+		if ( class_exists( '\WP_Error', false ) ) {
+			return new \WP_Error( $code, $message, array( 'status' => $status ) );
+		}
+		return array(
+			'code'    => $code,
+			'message' => $message,
+			'data'    => array( 'status' => $status ),
+		);
+	}
+}

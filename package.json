@@ -48,6 +48,7 @@
 		"build": "npm run build:notification-system && npm run build:gallery-listing-ai && npm run build:gallery-listing && npm run build:general-settings && npm run build:extensions && npm run build:insights && npm run build:gallery-editor && npm run build:frontend-gallery && wp-scripts build",
 		"test:preview-catalog-pages": "wp-scripts test-unit-js apps/gallery-shared/utils/previewCatalogPages.test.js apps/gallery-shared/utils/customGridDisplayChunks.test.js apps/gallery-shared/utils/applyCoreItemsToPreviewStore.test.js apps/gallery-shared/utils/preloadState.test.js apps/gallery-shared/utils/previewPublicOperations.test.js apps/gallery-shared/utils/deriveGalleryConfig.test.js apps/gallery-shared/store/slices/gallerySlice.config.test.js apps/gallery-shared/utils/resolvePreviewViewport.test.js apps/gallery-shared/utils/customGridEditorDrag.test.js apps/gallery-editor/utils/getHoverBuilderPreviewAspectCss.test.js apps/gallery-editor/components/gallery-item-edit-panel/GalleryItemEditPanel.align.test.js --watchAll=false",
 		"test:beta-flat-match": "php scripts/test-beta-flat-documents-match.php",
+		"test:wpchill-folders": "php wpchill-folders/tests/test-init-singleton.php && php wpchill-folders/tests/test-folder-crud.php && php wpchill-folders/tests/test-folder-tree.php && php wpchill-folders/tests/test-membership.php",
 		"check-engines": "wp-scripts check-engines",
 		"check-licenses": "wp-scripts check-licenses",
 		"format": "wp-scripts format",
