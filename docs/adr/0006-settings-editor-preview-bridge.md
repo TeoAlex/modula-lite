@@ -8,4 +8,4 @@ The Redux **preview catalog** holds gallery items only. Preview pagination bound
 
 Item commits from the editor (`previewItemsCommit`, `applyCoreItemsToPreviewStore`) always sync a core item list; layouts own render-time paging. The retired `editorPreviewPageBreaks` fake-row path is not used.
 
-v1 does not add a single `previewAdapter.js` module. The bridge is the documented file set in `apps/gallery-editor/docs/contributors/20-gallery-shared-preview-bridge.md`. Category lightbox preview in the sidebar stays separate (Fancybox panel, ADR 0003 session facade).
+v1 does not add a single `previewAdapter.js` module. The bridge is the documented file set in `apps/gallery-editor/docs/contributors/20-gallery-shared-preview-bridge.md`. Category lightbox preview in the sidebar stays separate (Fancybox panel, ADR 0003 session facade). The albums editor canvas is not this bridge (ADR 0017).
