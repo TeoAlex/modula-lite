@@ -37,6 +37,7 @@ function renderSidebar(rootEl, libraryMode, frame) {
 			initialFolder={parseFolderView(config.initialFolder)}
 			libraryMode={libraryMode}
 			mediaFrame={frame}
+			userId={Number(config.userId) || 0}
 		/>
 	);
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from '@wordpress/element';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from '@wordpress/element';
 import {
 	Button,
 	DropdownMenu,
@@ -8,7 +8,7 @@ import {
 	__experimentalConfirmDialog as ConfirmDialog,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { moreVertical } from '@wordpress/icons';
+import { chevronLeft, chevronRight, moreVertical } from '@wordpress/icons';
 import apiFetch from '@wordpress/api-fetch';
 import FolderTree from './FolderTree';
 import FolderNameDialog from './FolderNameDialog';
@@ -31,30 +31,97 @@ import {
 	viewAfterDeletingFolder,
 } from './folderTreeCrud';
 import {
+	dropPayloadKind,
+	folderMoveRequests,
+	parseFolderDragId,
+} from './folderTreeDrag';
+import {
 	FOLDER_VIEW_ALL,
 	FOLDER_VIEW_UNCATEGORIZED,
 	resolveFolderView,
 } from './mediaLibraryView';
+import {
+	nextWidthFromPointer,
+	readSidebarChrome,
+	sidebarHostClassNames,
+	sidebarHostStyle,
+	writeSidebarChrome,
+} from './sidebarChrome';
 
 /**
  * @param {Object}                       props               Props.
  * @param {'all'|'uncategorized'|number} props.initialFolder Initial view.
  * @param {'grid'|'list'|'modal'}        props.libraryMode   Media Library or modal.
  * @param {Object}                       [props.mediaFrame]  wp.media frame (modal).
+ * @param {number}                       [props.userId]      Current WordPress user id.
  * @return {import('@wordpress/element').JSX.Element} Sidebar navigation.
  */
 export default function MediaLibrarySidebar({
 	initialFolder,
 	libraryMode,
 	mediaFrame,
+	userId = 0,
 }) {
+	const hostRef = useRef(null);
+	const chromeEnabled = libraryMode !== 'modal';
 	const [status, setStatus] = useState('loading');
 	const [tree, setTree] = useState([]);
 	const [selected, setSelected] = useState(initialFolder);
 	const [error, setError] = useState('');
-	const [dropTarget, setDropTarget] = useState(null);
+	const [dropHint, setDropHint] = useState(null);
 	const [nameDialog, setNameDialog] = useState(null);
 	const [deleteTarget, setDeleteTarget] = useState(null);
+	const [chrome, setChrome] = useState(() =>
+		readSidebarChrome(
+			typeof window !== 'undefined' ? window.localStorage : null,
+			userId
+		)
+	);
+
+	const persistChrome = (next) => {
+		const written = writeSidebarChrome(
+			typeof window !== 'undefined' ? window.localStorage : null,
+			userId,
+			next
+		);
+		setChrome(written);
+	};
+
+	useLayoutEffect(() => {
+		if (!chromeEnabled) {
+			return undefined;
+		}
+		const host = hostRef.current?.closest('aside');
+		const layout = host?.closest('.wpchill-folders-media-layout');
+		if (!host) {
+			return undefined;
+		}
+		const style = sidebarHostStyle({
+			collapsed: chrome.collapsed,
+			width: chrome.width,
+			libraryMode,
+		});
+		host.style.flexBasis = style.flexBasis || '';
+		host.style.width = style.width || '';
+		host.classList.toggle(
+			'is-collapsed',
+			sidebarHostClassNames({
+				collapsed: chrome.collapsed,
+				libraryMode,
+			}).split(' ').includes('is-collapsed')
+		);
+		if (layout) {
+			layout.classList.toggle('is-sidebar-collapsed', chrome.collapsed);
+		}
+		return () => {
+			host.classList.remove('is-collapsed');
+			host.style.flexBasis = '';
+			host.style.width = '';
+			if (layout) {
+				layout.classList.remove('is-sidebar-collapsed');
+			}
+		};
+	}, [chrome.collapsed, chrome.width, chromeEnabled, libraryMode]);
 
 	const applyView = useCallback(
 		(view) => {
@@ -63,18 +130,15 @@ export default function MediaLibrarySidebar({
 		[libraryMode, mediaFrame]
 	);
 
-	const loadTree = useCallback(
-		async (preferredView) => {
-			const data = await apiFetch(treeRequest());
-			const nextTree = Array.isArray(data) ? data : [];
-			const resolved = resolveFolderView(preferredView, nextTree);
-			setTree(nextTree);
-			setSelected(resolved);
-			setStatus('ready');
-			return { nextTree, resolved };
-		},
-		[]
-	);
+	const loadTree = useCallback(async (preferredView) => {
+		const data = await apiFetch(treeRequest());
+		const nextTree = Array.isArray(data) ? data : [];
+		const resolved = resolveFolderView(preferredView, nextTree);
+		setTree(nextTree);
+		setSelected(resolved);
+		setStatus('ready');
+		return { nextTree, resolved };
+	}, []);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -121,7 +185,6 @@ export default function MediaLibrarySidebar({
 		}
 
 		/**
-		 * @param {MutationRecord[]} _mutations Unused.
 		 * @return {void}
 		 */
 		function markDraggable() {
@@ -177,16 +240,78 @@ export default function MediaLibrarySidebar({
 		}
 	};
 
-	const onDrop = (targetView, extraId) => {
+	const runFolderMove = async (folderId, placement, targetId) => {
+		const result = folderMoveRequests({
+			tree,
+			folderId,
+			placement,
+			targetId,
+		});
+		if (result.reason === 'cycle') {
+			setError(
+				folderId === targetId
+					? __(
+							'A media folder cannot be its own parent.',
+							'wpchill-folders'
+						)
+					: __(
+							'Cannot move a media folder into one of its descendants.',
+							'wpchill-folders'
+						)
+			);
+			return;
+		}
+		if (result.requests.length === 0) {
+			return;
+		}
+		try {
+			for (const request of result.requests) {
+				await apiFetch(request);
+			}
+			setError('');
+			await loadTree(selected);
+		} catch (err) {
+			setError(
+				restErrorMessage(
+					err,
+					__('Could not move the media folder.', 'wpchill-folders')
+				)
+			);
+			try {
+				await loadTree(selected);
+			} catch (_reloadErr) {
+				setError(
+					restErrorMessage(
+						err,
+						__('Could not move the media folder.', 'wpchill-folders')
+					)
+				);
+			}
+		}
+	};
+
+	const onTreeDrop = (targetView, dataTransfer, placement) => {
+		const folderId = parseFolderDragId(dataTransfer);
+		if (folderId) {
+			runFolderMove(folderId, placement, targetView);
+			return;
+		}
 		if (!isAssignableDropTarget(targetView)) {
 			return;
 		}
-		const objectIds = parseAttachmentIds(document, extraId);
+		const objectIds = parseAttachmentIds(
+			document,
+			dataTransfer?.getData?.('text/plain')
+		);
 		runMembershipRequests(objectIds, targetView);
 	};
 
 	const onMoveSelected = (targetView) => {
-		onDrop(targetView);
+		if (!isAssignableDropTarget(targetView)) {
+			return;
+		}
+		const objectIds = parseAttachmentIds(document);
+		runMembershipRequests(objectIds, targetView);
 	};
 
 	useEffect(() => {
@@ -309,7 +434,7 @@ export default function MediaLibrarySidebar({
 		if (selected === view) {
 			classes.push('is-selected');
 		}
-		if (dropTarget === view) {
+		if (dropHint?.view === view) {
 			classes.push('is-drop-target');
 		}
 		return classes.join(' ');
@@ -322,170 +447,286 @@ export default function MediaLibrarySidebar({
 	const specialDropHandlers = (view) => ({
 		'data-wpchill-folder': view,
 		onDragOver: (event) => {
+			if (dropPayloadKind(event.dataTransfer) === 'folder') {
+				return;
+			}
 			if (!isAssignableDropTarget(view)) {
 				return;
 			}
 			event.preventDefault();
-			setDropTarget(dropTargetView(event.currentTarget.dataset.wpchillFolder));
+			setDropHint({
+				view: dropTargetView(event.currentTarget.dataset.wpchillFolder),
+				placement: 'on',
+			});
 		},
-		onDragLeave: () => setDropTarget(null),
+		onDragLeave: () => setDropHint(null),
 		onDrop: (event) => {
 			event.preventDefault();
-			setDropTarget(null);
-			onDrop(view, event.dataTransfer.getData('text/plain'));
+			setDropHint(null);
+			if (parseFolderDragId(event.dataTransfer)) {
+				return;
+			}
+			onTreeDrop(view, event.dataTransfer, 'on');
 		},
 	});
 
+	const onResizePointerDown = (event) => {
+		event.preventDefault();
+		const startX = event.clientX;
+		const startWidth = chrome.width;
+		const onMove = (moveEvent) => {
+			setChrome({
+				width: nextWidthFromPointer({
+					startWidth,
+					startX,
+					clientX: moveEvent.clientX,
+				}),
+				collapsed: false,
+			});
+		};
+		const onUp = (upEvent) => {
+			document.removeEventListener('mousemove', onMove);
+			document.removeEventListener('mouseup', onUp);
+			persistChrome({
+				width: nextWidthFromPointer({
+					startWidth,
+					startX,
+					clientX: upEvent.clientX,
+				}),
+				collapsed: false,
+			});
+		};
+		document.addEventListener('mousemove', onMove);
+		document.addEventListener('mouseup', onUp);
+	};
+
 	return (
-		<nav
-			className="wpchill-folders-sidebar__nav"
-			aria-label={__('Media folders', 'wpchill-folders')}
-		>
-			<div className="wpchill-folders-sidebar__toolbar">
-				<Button variant="secondary" size="small" onClick={() => openCreate()}>
-					{__('New folder', 'wpchill-folders')}
-				</Button>
-			</div>
-
-			{error ? (
-				<p className="wpchill-folders-sidebar__error" role="alert">
-					{error}
-				</p>
+		<>
+			{chromeEnabled ? (
+				<Button
+					className="wpchill-folders-sidebar__expand"
+					icon={chevronRight}
+					label={__('Expand media folders', 'wpchill-folders')}
+					onClick={() =>
+						persistChrome({
+							width: chrome.width,
+							collapsed: false,
+						})
+					}
+				/>
 			) : null}
-
-			<ul className="wpchill-folders-special-views">
-				<li>
-					<button
-						type="button"
-						className={specialButtonClass(FOLDER_VIEW_ALL)}
-						aria-current={
-							selected === FOLDER_VIEW_ALL ? 'true' : undefined
-						}
-						onClick={() => onSelect(FOLDER_VIEW_ALL)}
+			{chromeEnabled && !chrome.collapsed ? (
+				<button
+					type="button"
+					className="wpchill-folders-sidebar__resize"
+					aria-label={__('Resize media folders', 'wpchill-folders')}
+					onMouseDown={onResizePointerDown}
+				/>
+			) : null}
+			<nav
+				ref={hostRef}
+				className="wpchill-folders-sidebar__nav"
+				aria-label={__('Media folders', 'wpchill-folders')}
+			>
+				<div className="wpchill-folders-sidebar__toolbar">
+					<Button
+						variant="secondary"
+						size="small"
+						onClick={() => openCreate()}
 					>
-						<span
-							className="dashicons dashicons-admin-media"
-							aria-hidden="true"
+						{__('New folder', 'wpchill-folders')}
+					</Button>
+					{chromeEnabled ? (
+						<Button
+							icon={chevronLeft}
+							size="small"
+							label={__('Collapse media folders', 'wpchill-folders')}
+							onClick={() =>
+								persistChrome({
+									width: chrome.width,
+									collapsed: true,
+								})
+							}
 						/>
-						<span className="wpchill-folders-tree__label">
-							{__('All', 'wpchill-folders')}
-						</span>
-					</button>
-				</li>
-				<li>
-					<div className="wpchill-folders-tree__row">
+					) : null}
+				</div>
+
+				{error ? (
+					<p className="wpchill-folders-sidebar__error" role="alert">
+						{error}
+					</p>
+				) : null}
+
+				<ul className="wpchill-folders-special-views">
+					<li>
 						<button
 							type="button"
-							className={specialButtonClass(
-								FOLDER_VIEW_UNCATEGORIZED
-							)}
+							className={specialButtonClass(FOLDER_VIEW_ALL)}
 							aria-current={
-								selected === FOLDER_VIEW_UNCATEGORIZED
-									? 'true'
-									: undefined
+								selected === FOLDER_VIEW_ALL ? 'true' : undefined
 							}
-							onClick={() =>
-								onSelect(FOLDER_VIEW_UNCATEGORIZED)
-							}
-							{...specialDropHandlers(FOLDER_VIEW_UNCATEGORIZED)}
+							onClick={() => onSelect(FOLDER_VIEW_ALL)}
 						>
 							<span
-								className="dashicons dashicons-category"
+								className="dashicons dashicons-admin-media"
 								aria-hidden="true"
 							/>
 							<span className="wpchill-folders-tree__label">
-								{__('Uncategorized', 'wpchill-folders')}
+								{__('All', 'wpchill-folders')}
 							</span>
 						</button>
-						<DropdownMenu
-							icon={moreVertical}
-							label={__(
-								'Uncategorized actions',
-								'wpchill-folders'
-							)}
-							toggleProps={{
-								className: 'wpchill-folders-tree__menu',
-								size: 'small',
+					</li>
+					<li>
+						<div className="wpchill-folders-tree__row">
+							<button
+								type="button"
+								className={specialButtonClass(
+									FOLDER_VIEW_UNCATEGORIZED
+								)}
+								aria-current={
+									selected === FOLDER_VIEW_UNCATEGORIZED
+										? 'true'
+										: undefined
+								}
+								onClick={() =>
+									onSelect(FOLDER_VIEW_UNCATEGORIZED)
+								}
+								{...specialDropHandlers(FOLDER_VIEW_UNCATEGORIZED)}
+							>
+								<span
+									className="dashicons dashicons-category"
+									aria-hidden="true"
+								/>
+								<span className="wpchill-folders-tree__label">
+									{__('Uncategorized', 'wpchill-folders')}
+								</span>
+							</button>
+							<DropdownMenu
+								icon={moreVertical}
+								label={__(
+									'Uncategorized actions',
+									'wpchill-folders'
+								)}
+								toggleProps={{
+									className: 'wpchill-folders-tree__menu',
+									size: 'small',
+								}}
+							>
+								{({ onClose }) => (
+									<MenuGroup>
+										<MenuItem
+											onClick={() => {
+												onMoveSelected(
+													FOLDER_VIEW_UNCATEGORIZED
+												);
+												onClose();
+											}}
+										>
+											{__(
+												'Move selected here',
+												'wpchill-folders'
+											)}
+										</MenuItem>
+									</MenuGroup>
+								)}
+							</DropdownMenu>
+						</div>
+					</li>
+				</ul>
+
+				{status === 'loading' ? (
+					<div className="wpchill-folders-sidebar__status" role="status">
+						<Spinner />
+						<span>
+							{__('Loading media folders…', 'wpchill-folders')}
+						</span>
+					</div>
+				) : null}
+
+				{status === 'error' && !error ? (
+					<p className="wpchill-folders-sidebar__status" role="alert">
+						{__('Could not load media folders.', 'wpchill-folders')}
+					</p>
+				) : null}
+
+				{status === 'ready' && tree.length === 0 ? (
+					<p className="wpchill-folders-sidebar__status">
+						{__('No media folders yet.', 'wpchill-folders')}
+					</p>
+				) : null}
+
+				{status === 'ready' && tree.length > 0 ? (
+					<>
+						<FolderTree
+							nodes={tree}
+							selected={selected}
+							onSelect={onSelect}
+							onTreeDrop={onTreeDrop}
+							dropHint={dropHint}
+							onDropHint={setDropHint}
+							onCreateChild={openCreate}
+							onRename={openRename}
+							onDelete={(id, name) => setDeleteTarget({ id, name })}
+							onMoveSelected={onMoveSelected}
+						/>
+						<div
+							className={[
+								'wpchill-folders-tree__root-drop',
+								dropHint?.placement === 'root'
+									? 'is-drop-target'
+									: '',
+							]
+								.filter(Boolean)
+								.join(' ')}
+							onDragOver={(event) => {
+								event.preventDefault();
+								if (
+									dropPayloadKind(event.dataTransfer) ===
+									'attachment'
+								) {
+									return;
+								}
+								setDropHint({ view: null, placement: 'root' });
+							}}
+							onDragLeave={() => setDropHint(null)}
+							onDrop={(event) => {
+								event.preventDefault();
+								setDropHint(null);
+								const folderId = parseFolderDragId(
+									event.dataTransfer
+								);
+								if (!folderId) {
+									return;
+								}
+								runFolderMove(folderId, 'root', null);
 							}}
 						>
-							{({ onClose }) => (
-								<MenuGroup>
-									<MenuItem
-										onClick={() => {
-											onMoveSelected(
-												FOLDER_VIEW_UNCATEGORIZED
-											);
-											onClose();
-										}}
-									>
-										{__(
-											'Move selected here',
-											'wpchill-folders'
-										)}
-									</MenuItem>
-								</MenuGroup>
-							)}
-						</DropdownMenu>
-					</div>
-				</li>
-			</ul>
+							{__('Drop here to move to root', 'wpchill-folders')}
+						</div>
+					</>
+				) : null}
 
-			{status === 'loading' ? (
-				<div className="wpchill-folders-sidebar__status" role="status">
-					<Spinner />
-					<span>
-						{__('Loading media folders…', 'wpchill-folders')}
-					</span>
-				</div>
-			) : null}
+				{nameDialog ? (
+					<FolderNameDialog
+						title={nameDialog.title}
+						confirmLabel={nameDialog.confirmLabel}
+						initialName={nameDialog.initialName}
+						onSubmit={submitNameDialog}
+						onCancel={() => setNameDialog(null)}
+					/>
+				) : null}
 
-			{status === 'error' && !error ? (
-				<p className="wpchill-folders-sidebar__status" role="alert">
-					{__('Could not load media folders.', 'wpchill-folders')}
-				</p>
-			) : null}
-
-			{status === 'ready' && tree.length === 0 ? (
-				<p className="wpchill-folders-sidebar__status">
-					{__('No media folders yet.', 'wpchill-folders')}
-				</p>
-			) : null}
-
-			{status === 'ready' && tree.length > 0 ? (
-				<FolderTree
-					nodes={tree}
-					selected={selected}
-					onSelect={onSelect}
-					onDrop={onDrop}
-					dropTarget={dropTarget}
-					onDropTarget={setDropTarget}
-					onCreateChild={openCreate}
-					onRename={openRename}
-					onDelete={(id, name) => setDeleteTarget({ id, name })}
-					onMoveSelected={onMoveSelected}
-				/>
-			) : null}
-
-			{nameDialog ? (
-				<FolderNameDialog
-					title={nameDialog.title}
-					confirmLabel={nameDialog.confirmLabel}
-					initialName={nameDialog.initialName}
-					onSubmit={submitNameDialog}
-					onCancel={() => setNameDialog(null)}
-				/>
-			) : null}
-
-			<ConfirmDialog
-				isOpen={Boolean(deleteTarget)}
-				onConfirm={confirmDelete}
-				onCancel={() => setDeleteTarget(null)}
-			>
-				{__(
-					'Delete this media folder? Attachments stay in the Media Library under Uncategorized.',
-					'wpchill-folders'
-				)}
-			</ConfirmDialog>
-		</nav>
+				<ConfirmDialog
+					isOpen={Boolean(deleteTarget)}
+					onConfirm={confirmDelete}
+					onCancel={() => setDeleteTarget(null)}
+				>
+					{__(
+						'Delete this media folder? Attachments stay in the Media Library under Uncategorized.',
+						'wpchill-folders'
+					)}
+				</ConfirmDialog>
+			</nav>
+		</>
 	);
 }

@@ -151,6 +151,7 @@ final class Media_Library {
 					'restNonce'     => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '',
 					'initialFolder' => (string) self::folder_from_request(),
 					'libraryMode'   => $mode,
+					'userId'        => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0,
 				)
 			);
 		}

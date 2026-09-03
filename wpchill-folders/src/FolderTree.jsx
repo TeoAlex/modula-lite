@@ -2,6 +2,11 @@ import { DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { moreVertical } from '@wordpress/icons';
 import { dropTargetView } from './attachmentAssign';
+import {
+	FOLDER_DRAG_TYPE,
+	dropPayloadKind,
+	folderDropPlacement,
+} from './folderTreeDrag';
 
 /**
  * @param {Object}   props Props.
@@ -72,15 +77,33 @@ function FolderActions({
 }
 
 /**
+ * @param {{ view: 'all'|'uncategorized'|number|null, placement: string }|null} hint Drop hint.
+ * @param {number} id Media folder id.
+ * @return {string} Drop-target class, or empty.
+ */
+function rowDropClass(hint, id) {
+	if (!hint || hint.view !== id) {
+		return '';
+	}
+	if (hint.placement === 'before') {
+		return 'is-drop-before';
+	}
+	if (hint.placement === 'after') {
+		return 'is-drop-after';
+	}
+	return 'is-drop-target';
+}
+
+/**
  * Nested media folder tree from REST GET /folders/tree.
  *
  * @param {Object}                       props            Props.
  * @param {Array}                        props.nodes      Tree nodes.
  * @param {'all'|'uncategorized'|number} props.selected   Selected view.
  * @param {(view: number) => void}       props.onSelect   Select handler.
- * @param {(view: 'all'|'uncategorized'|number, extraId?: unknown) => void} props.onDrop Drop handler.
- * @param {'all'|'uncategorized'|number|null} [props.dropTarget] Highlighted drop view.
- * @param {(view: 'all'|'uncategorized'|number|null) => void} [props.onDropTarget] Drop-target highlight.
+ * @param {(view: number, dataTransfer: DataTransfer, placement: string) => void} props.onTreeDrop Drop handler.
+ * @param {{ view: 'all'|'uncategorized'|number|null, placement: string }|null} [props.dropHint] Highlighted drop.
+ * @param {(hint: { view: 'all'|'uncategorized'|number|null, placement: string }|null) => void} [props.onDropHint] Drop-target highlight.
  * @param {(id: number) => void}         [props.onCreateChild] Create subfolder.
  * @param {(id: number, name: string) => void} [props.onRename] Rename media folder.
  * @param {(id: number, name: string) => void} [props.onDelete] Delete media folder.
@@ -91,9 +114,9 @@ export default function FolderTree({
 	nodes,
 	selected,
 	onSelect,
-	onDrop,
-	dropTarget = null,
-	onDropTarget,
+	onTreeDrop,
+	dropHint = null,
+	onDropHint,
 	onCreateChild,
 	onRename,
 	onDelete,
@@ -111,47 +134,83 @@ export default function FolderTree({
 				const children = Array.isArray(node.children)
 					? node.children
 					: [];
-				const isDropTarget = dropTarget === id;
+				const dropClass = rowDropClass(dropHint, id);
 
 				return (
 					<li key={id} className="wpchill-folders-tree__node">
 						<div className="wpchill-folders-tree__row">
 							<button
 								type="button"
+								draggable="true"
 								className={[
 									'wpchill-folders-tree__button',
 									isSelected ? 'is-selected' : '',
-									isDropTarget ? 'is-drop-target' : '',
+									dropClass,
 								]
 									.filter(Boolean)
 									.join(' ')}
 								aria-current={isSelected ? 'true' : undefined}
 								data-wpchill-folder={String(id)}
 								onClick={() => onSelect(id)}
+								onDragStart={(event) => {
+									event.dataTransfer.setData(
+										FOLDER_DRAG_TYPE,
+										String(id)
+									);
+									event.dataTransfer.setData(
+										'text/plain',
+										`wpchill-folder:${id}`
+									);
+									event.dataTransfer.effectAllowed = 'move';
+								}}
 								onDragOver={(event) => {
 									event.preventDefault();
-									if (onDropTarget) {
-										onDropTarget(
-											dropTargetView(
-												event.currentTarget.dataset
-													.wpchillFolder
-											)
-										);
+									if (!onDropHint) {
+										return;
 									}
+									const kind = dropPayloadKind(
+										event.dataTransfer
+									);
+									const placement =
+										kind === 'folder'
+											? folderDropPlacement(
+													event.clientY,
+													event.currentTarget.getBoundingClientRect()
+												)
+											: 'on';
+									onDropHint({
+										view: dropTargetView(
+											event.currentTarget.dataset
+												.wpchillFolder
+										),
+										placement,
+									});
 								}}
 								onDragLeave={() => {
-									if (onDropTarget) {
-										onDropTarget(null);
+									if (onDropHint) {
+										onDropHint(null);
 									}
 								}}
 								onDrop={(event) => {
 									event.preventDefault();
-									if (onDropTarget) {
-										onDropTarget(null);
+									event.stopPropagation();
+									if (onDropHint) {
+										onDropHint(null);
 									}
-									onDrop(
+									const kind = dropPayloadKind(
+										event.dataTransfer
+									);
+									const placement =
+										kind === 'folder'
+											? folderDropPlacement(
+													event.clientY,
+													event.currentTarget.getBoundingClientRect()
+												)
+											: 'on';
+									onTreeDrop(
 										id,
-										event.dataTransfer.getData('text/plain')
+										event.dataTransfer,
+										placement
 									);
 								}}
 							>
@@ -177,9 +236,9 @@ export default function FolderTree({
 								nodes={children}
 								selected={selected}
 								onSelect={onSelect}
-								onDrop={onDrop}
-								dropTarget={dropTarget}
-								onDropTarget={onDropTarget}
+								onTreeDrop={onTreeDrop}
+								dropHint={dropHint}
+								onDropHint={onDropHint}
 								onCreateChild={onCreateChild}
 								onRename={onRename}
 								onDelete={onDelete}
