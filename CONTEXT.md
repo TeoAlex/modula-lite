@@ -113,7 +113,7 @@ A gallery (or nested album) referenced by an album. In the listing row preview v
 _Avoid_: Child gallery, album child, nested gallery (when you mean the album membership list), membership (jargon for the set of album members), gallery item (that is a tile in a gallery)
 
 **Album member span**:
-The custom-grid size of an album member, in grid units (`width` × `height`). Floor is 2×2, same as a gallery custom-grid tile.
+The custom-grid size of an album member, in grid units (`width` × `height`). Floor is 1×1 (classic one-cell parity). Gallery custom-grid tiles stay at a 2×2 floor.
 _Avoid_: Pixel size, columns (that is `general.columns`)
 
 **Album member cell**:

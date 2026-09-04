@@ -14,6 +14,38 @@ export const CUSTOM_GRID_MIN_TILE_W = 2;
 export const CUSTOM_GRID_MIN_TILE_H = 2;
 
 /**
+ * Resolve min tile span from an optional config bag. Gallery stays at 2×2;
+ * albums may pass `{ minTileW: 1, minTileH: 1 }`. Also accepts a resolved
+ * `{ minW, minH }` so callers can resolve once and reuse.
+ *
+ * @param {{ minTileW?: number, minTileH?: number, minW?: number, minH?: number }|null|undefined} [minOrConfig]
+ * @return {{ minW: number, minH: number }}
+ */
+export function resolveCustomGridMinTile(minOrConfig) {
+	if (
+		minOrConfig &&
+		typeof minOrConfig.minW === 'number' &&
+		typeof minOrConfig.minH === 'number'
+	) {
+		return {
+			minW: Math.max(1, Math.floor(minOrConfig.minW) || CUSTOM_GRID_MIN_TILE_W),
+			minH: Math.max(1, Math.floor(minOrConfig.minH) || CUSTOM_GRID_MIN_TILE_H),
+		};
+	}
+	const rawW = minOrConfig?.minTileW ?? CUSTOM_GRID_MIN_TILE_W;
+	const rawH = minOrConfig?.minTileH ?? CUSTOM_GRID_MIN_TILE_H;
+	const minW = Math.max(
+		1,
+		parseInt(rawW, 10) || CUSTOM_GRID_MIN_TILE_W
+	);
+	const minH = Math.max(
+		1,
+		parseInt(rawH, 10) || CUSTOM_GRID_MIN_TILE_H
+	);
+	return { minW, minH };
+}
+
+/**
  * Compute cell size (px) for one grid column.
  *
  * @param {number} containerWidth - Container width in px
@@ -50,23 +82,19 @@ export function getResponsiveForCustomGrid(config) {
 /**
  * Width / height of an item in grid column/row units (for react-grid-layout w, h).
  *
- * @param {Object} item    - Item with .width and .height (grid units)
- * @param {number} columns - Max columns
+ * @param {Object}                                                              item        - Item with .width and .height (grid units)
+ * @param {number}                                                              columns     - Max columns
+ * @param {{ minTileW?: number, minTileH?: number }|null|undefined} [minOrConfig] - Optional floor override (default 2×2)
  * @return {{ w: number, h: number }} Item span in grid column and row units.
  */
-export function getItemGridSpan(item, columns) {
+export function getItemGridSpan(item, columns, minOrConfig) {
 	const cols = Math.max(1, parseInt(columns, 10) || 12);
+	const { minW, minH } = resolveCustomGridMinTile(minOrConfig);
 	const w = Math.min(
 		cols,
-		Math.max(
-			CUSTOM_GRID_MIN_TILE_W,
-			parseInt(item?.width ?? CUSTOM_GRID_MIN_TILE_W, 10)
-		)
+		Math.max(minW, parseInt(item?.width ?? minW, 10))
 	);
-	const h = Math.max(
-		CUSTOM_GRID_MIN_TILE_H,
-		parseInt(item?.height ?? CUSTOM_GRID_MIN_TILE_H, 10)
-	);
+	const h = Math.max(minH, parseInt(item?.height ?? minH, 10));
 	return { w, h };
 }
 
@@ -161,21 +189,23 @@ export function chunkHasMixedExplicitAndImplicit(chunk) {
 /**
  * Clamp RGL cell spans and position to column bounds and minimum tile size.
  *
- * @param {{ i: string, x: number, y: number, w: number, h: number, static?: boolean }} item    - Layout cell from RGL.
- * @param {number}                                                                      columns - Column count for the section.
+ * @param {{ i: string, x: number, y: number, w: number, h: number, static?: boolean }} item         - Layout cell from RGL.
+ * @param {number}                                                                      columns      - Column count for the section.
+ * @param {{ minTileW?: number, minTileH?: number }|null|undefined}          [minOrConfig] - Optional floor override (default 2×2)
  * @return {{ i: string, x: number, y: number, w: number, h: number, minW: number, minH: number, static?: boolean }} Normalized cell including minW/minH for RGL.
  */
-export function finalizeCustomGridRglCell(item, columns) {
+export function finalizeCustomGridRglCell(item, columns, minOrConfig) {
 	const cols = Math.max(1, parseInt(columns, 10) || 12);
+	const { minW, minH } = resolveCustomGridMinTile(minOrConfig);
 	let x = Math.max(0, Number.parseInt(String(item.x), 10) || 0);
 	const y = Math.max(0, Number.parseInt(String(item.y), 10) || 0);
 	let w = Math.max(
-		CUSTOM_GRID_MIN_TILE_W,
-		Number.parseInt(String(item.w), 10) || CUSTOM_GRID_MIN_TILE_W
+		minW,
+		Number.parseInt(String(item.w), 10) || minW
 	);
 	const h = Math.max(
-		CUSTOM_GRID_MIN_TILE_H,
-		Number.parseInt(String(item.h), 10) || CUSTOM_GRID_MIN_TILE_H
+		minH,
+		Number.parseInt(String(item.h), 10) || minH
 	);
 	w = Math.min(cols, w);
 	if (x + w > cols) {
@@ -187,8 +217,8 @@ export function finalizeCustomGridRglCell(item, columns) {
 		y,
 		w,
 		h,
-		minW: CUSTOM_GRID_MIN_TILE_W,
-		minH: CUSTOM_GRID_MIN_TILE_H,
+		minW,
+		minH,
 		static: Boolean(item.static),
 	};
 }
@@ -318,6 +348,7 @@ export function normalizeCustomGridLayoutVerticalOrigin(layout) {
  * @param {number}   cellSize
  * @param {number}   rowHeight
  * @param {boolean}  enableResponsive
+ * @param {{ minTileW?: number, minTileH?: number }|null|undefined} [minOrConfig]
  * @return {Array<{ i: string, x: number, y: number, w: number, h: number, static?: boolean }>}
  */
 export function buildPackedCustomGridLayoutFromChunk(
@@ -328,7 +359,8 @@ export function buildPackedCustomGridLayoutFromChunk(
 	gutter,
 	cellSize,
 	rowHeight,
-	enableResponsive
+	enableResponsive,
+	minOrConfig
 ) {
 	const dimensionsList = chunk.map((item) =>
 		getItemPixelDimensions(
@@ -336,7 +368,8 @@ export function buildPackedCustomGridLayoutFromChunk(
 			cellSize,
 			columns,
 			gutter,
-			enableResponsive
+			enableResponsive,
+			minOrConfig
 		)
 	);
 	const tiles = packCustomGrid(containerWidth, dimensionsList, gutter);
@@ -365,12 +398,13 @@ export function buildPackedCustomGridLayoutFromChunk(
  *
  * @param {Object[]} chunk          Gallery items for this section.
  * @param {number}   containerWidth - Measured width (px)
- * @param {Object}   config         - Gallery config
+ * @param {Object}   config         - Gallery config (optional minTileW/minTileH; default 2×2)
  * @return {{ layout: Array<{ i: string, x: number, y: number, w: number, h: number, static?: boolean }>, gridConfig: object }} Layout array and grid config for ReactGridLayout.
  */
 export function buildCustomGridRglLayout(chunk, containerWidth, config) {
 	const { columns, gutter, enableResponsive } =
 		getResponsiveForCustomGrid(config);
+	const minTile = resolveCustomGridMinTile(config);
 	const cellSize = computeCellSize(containerWidth, columns, gutter);
 	const rowHeight = Math.round(cellSize);
 	const layoutKeys = buildCustomGridLayoutKeys(chunk);
@@ -383,7 +417,7 @@ export function buildCustomGridRglLayout(chunk, containerWidth, config) {
 	if (chunkHasExplicitGridPositions(chunk)) {
 		layoutBranch = 'explicit';
 		layout = chunk.map((item, idx) => {
-			const { w, h } = getItemGridSpan(item, columns);
+			const { w, h } = getItemGridSpan(item, columns, minTile);
 			let x = Math.max(0, parseInt(item.gridX, 10));
 			const y = Math.max(0, parseInt(item.gridY, 10));
 			if (x + w > columns) {
@@ -407,7 +441,7 @@ export function buildCustomGridRglLayout(chunk, containerWidth, config) {
 			if (!hasExplicitGridPosition(item)) {
 				continue;
 			}
-			const { w, h } = getItemGridSpan(item, columns);
+			const { w, h } = getItemGridSpan(item, columns, minTile);
 			let x = Math.max(0, parseInt(item.gridX, 10));
 			const y = Math.max(0, parseInt(item.gridY, 10));
 			if (x + w > columns) {
@@ -420,7 +454,7 @@ export function buildCustomGridRglLayout(chunk, containerWidth, config) {
 		layout = chunk.map((item, idx) => {
 			const key = layoutKeys[idx];
 			if (hasExplicitGridPosition(item)) {
-				const { w, h } = getItemGridSpan(item, columns);
+				const { w, h } = getItemGridSpan(item, columns, minTile);
 				let x = Math.max(0, parseInt(item.gridX, 10));
 				const y = Math.max(0, parseInt(item.gridY, 10));
 				if (x + w > columns) {
@@ -440,7 +474,8 @@ export function buildCustomGridRglLayout(chunk, containerWidth, config) {
 				cellSize,
 				columns,
 				gutter,
-				enableResponsive
+				enableResponsive,
+				minTile
 			);
 			const tile = placePixelBlockInPack(
 				dim,
@@ -473,7 +508,8 @@ export function buildCustomGridRglLayout(chunk, containerWidth, config) {
 			gutter,
 			cellSize,
 			rowHeight,
-			enableResponsive
+			enableResponsive,
+			minTile
 		);
 	}
 
@@ -491,7 +527,8 @@ export function buildCustomGridRglLayout(chunk, containerWidth, config) {
 				gutter,
 				cellSize,
 				rowHeight,
-				enableResponsive
+				enableResponsive,
+				minTile
 			);
 		} else {
 			// Page-local coords: keep left/right; collapse empty rows above.
@@ -502,7 +539,7 @@ export function buildCustomGridRglLayout(chunk, containerWidth, config) {
 	}
 
 	const finalizedLayout = layout.map((cell) =>
-		finalizeCustomGridRglCell(cell, columns)
+		finalizeCustomGridRglCell(cell, columns, minTile)
 	);
 
 	return {
@@ -569,6 +606,7 @@ export function buildCustomGridPackedTiles(chunk, containerWidth, config) {
  * @param {number}  columns          - Current columns (after responsive)
  * @param {number}  gutter           - Gutter in px
  * @param {boolean} enableResponsive - Whether to scale grid units by columns/12
+ * @param {{ minTileW?: number, minTileH?: number, minW?: number, minH?: number }|null|undefined} [minOrConfig]
  * @return {{ width: number, height: number }} Pixel width and height for the tile.
  */
 export function getItemPixelDimensions(
@@ -576,15 +614,17 @@ export function getItemPixelDimensions(
 	cellSize,
 	columns,
 	gutter,
-	enableResponsive
+	enableResponsive,
+	minOrConfig
 ) {
+	const { minW, minH } = resolveCustomGridMinTile(minOrConfig);
 	let widthColumns = Math.max(
-		CUSTOM_GRID_MIN_TILE_W,
-		parseInt(item?.width ?? CUSTOM_GRID_MIN_TILE_W, 10)
+		minW,
+		parseInt(item?.width ?? minW, 10)
 	);
 	let heightColumns = Math.max(
-		CUSTOM_GRID_MIN_TILE_H,
-		parseInt(item?.height ?? CUSTOM_GRID_MIN_TILE_H, 10)
+		minH,
+		parseInt(item?.height ?? minH, 10)
 	);
 
 	if (enableResponsive) {
