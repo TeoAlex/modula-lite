@@ -1,5 +1,6 @@
 import { Dropdown } from '@wordpress/components';
 import { Icon, check } from '@wordpress/icons';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Shared listing dropdown shell (row actions, toolbar filters).
@@ -256,6 +257,7 @@ export function ListingDropdownCheckboxItem({
  * @param {import('@wordpress/icons').IconType} [props.icon]
  * @param {string} props.label
  * @param {string} [props.description]
+ * @param {boolean} [props.showProBadge]
  * @param {boolean} [props.isDestructive]
  * @param {boolean} [props.disabled]
  * @param {() => void} props.onClick
@@ -264,6 +266,7 @@ export function ListingDropdownActionItem({
 	icon,
 	label,
 	description,
+	showProBadge = false,
 	isDestructive = false,
 	disabled = false,
 	onClick,
@@ -291,8 +294,15 @@ export function ListingDropdownActionItem({
 				</span>
 			) : null}
 			<span className="modula-listing-dropdown__action-item-text">
-				<span className="modula-listing-dropdown__action-item-label">
-					{label}
+				<span className="modula-listing-dropdown__action-item-label-row">
+					<span className="modula-listing-dropdown__action-item-label">
+						{label}
+					</span>
+					{showProBadge ? (
+						<span className="modula-listing-dropdown__pro-badge">
+							{__('Pro', 'modula-best-grid-gallery')}
+						</span>
+					) : null}
 				</span>
 				{description ? (
 					<span className="modula-listing-dropdown__action-item-description">

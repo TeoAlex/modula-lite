@@ -12,6 +12,7 @@ import { __ } from '@wordpress/i18n';
  *   onChangeView: (view: import('./viewToListingQuery').ListingView) => void,
  *   statusCounts?: import('./ListingStatusFilter').ListingStatusCounts|null,
  *   hasAlbums?: boolean,
+ *   isPro?: boolean,
  * }} props
  */
 export function ListingToolbar({
@@ -19,6 +20,7 @@ export function ListingToolbar({
 	onChangeView,
 	statusCounts = null,
 	hasAlbums = false,
+	isPro = false,
 }) {
 	const searchLabel = __('Search galleries…', 'modula-best-grid-gallery');
 
@@ -36,6 +38,7 @@ export function ListingToolbar({
 						onChangeView={onChangeView}
 						statusCounts={statusCounts}
 						hasAlbums={hasAlbums}
+						isPro={isPro}
 					/>
 					<ListingSortFilter
 						view={view}

@@ -27,6 +27,7 @@ class Gallery_Listing_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ), 9 );
 		add_action( 'admin_menu', array( __CLASS__, 'remove_default_galleries_submenu' ), 999 );
 		add_action( 'admin_menu', array( __CLASS__, 'remove_albums_submenu' ), 999 );
+		add_action( 'admin_menu', array( __CLASS__, 'reorder_modula_submenu' ), 1000 );
 		add_action( 'load-edit.php', array( __CLASS__, 'redirect_cpt_list' ) );
 		add_filter( 'parent_file', array( __CLASS__, 'filter_parent_file' ) );
 		add_filter( 'submenu_file', array( __CLASS__, 'filter_submenu_file' ) );
@@ -68,6 +69,81 @@ class Gallery_Listing_Admin {
 			return;
 		}
 		remove_submenu_page( 'edit.php?post_type=modula-gallery', 'edit.php?post_type=modula-album' );
+	}
+
+	/**
+	 * Galleries (listing) first, then Gallery presets, Albums, Album presets.
+	 * Do not share submenu position 1 with presets.
+	 *
+	 * @return void
+	 */
+	public static function reorder_modula_submenu() {
+		global $submenu;
+		$parent = 'edit.php?post_type=modula-gallery';
+		if ( empty( $submenu[ $parent ] ) || ! is_array( $submenu[ $parent ] ) ) {
+			return;
+		}
+
+		$items  = $submenu[ $parent ];
+		$picked = array();
+
+		$listing = self::take_submenu_item(
+			$items,
+			array( Listing_Controller::PAGE_SLUG )
+		);
+		if ( $listing ) {
+			$picked[] = $listing;
+		}
+
+		$gallery_presets = self::take_submenu_item(
+			$items,
+			array(
+				'#gallery-defaults',
+				'edit.php?post_type=modula-defaults',
+				'modula-defaults',
+			)
+		);
+		if ( $gallery_presets ) {
+			$picked[] = $gallery_presets;
+		}
+
+		$albums = self::take_submenu_item(
+			$items,
+			array( '#modula-albums' )
+		);
+		if ( $albums ) {
+			$picked[] = $albums;
+		}
+
+		$album_presets = self::take_submenu_item(
+			$items,
+			array(
+				'#albums-defaults',
+				'edit.php?post_type=defaults-albums',
+				'defaults-albums',
+			)
+		);
+		if ( $album_presets ) {
+			$picked[] = $album_presets;
+		}
+
+		$submenu[ $parent ] = array_merge( $picked, array_values( $items ) );
+	}
+
+	/**
+	 * @param array<int|string, array<int, mixed>> $items Submenu rows (by ref).
+	 * @param string[]                             $slugs Exact menu_slug matches.
+	 * @return array<int, mixed>|null
+	 */
+	private static function take_submenu_item( &$items, $slugs ) {
+		foreach ( $items as $key => $item ) {
+			$slug = isset( $item[2] ) ? (string) $item[2] : '';
+			if ( in_array( $slug, $slugs, true ) ) {
+				unset( $items[ $key ] );
+				return $item;
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -179,18 +255,23 @@ class Gallery_Listing_Admin {
 			'modula-gallery-listing',
 			'modulaGalleryListing',
 			array(
-				'nonce'                => wp_create_nonce( 'wp_rest' ),
-				'listUrl'              => Listing_Controller::admin_url(),
-				'logoUrl'              => MODULA_URL . 'assets/images/modula-site-icon.png',
-				'newGalleryUrl'        => admin_url( 'post-new.php?post_type=modula-gallery' ),
-				'postNewUrl'           => admin_url( 'post-new.php?post_type=modula-gallery' ),
-				'editorChoiceQueryArg' => Beta_Gallery_Admin::QUERY_ARG,
-				'createGalleryNonce'   => wp_create_nonce( 'modula-gallery-create-choice' ),
-				'createAlbumNonce'     => wp_create_nonce( 'modula-album-create-choice' ),
-				'editorChoiceHeroUrl'  => MODULA_URL . 'assets/images/admin/beta-editor-choice-hero.png',
-				'hasAlbums'            => post_type_exists( 'modula-album' ),
-				'canCreateAlbum'       => self::can_create_album(),
-				'newAlbumUrl'          => self::can_create_album() ? admin_url( 'post-new.php?post_type=modula-album' ) : '',
+				'nonce'                 => wp_create_nonce( 'wp_rest' ),
+				'listUrl'               => Listing_Controller::admin_url(),
+				'logoUrl'               => MODULA_URL . 'assets/images/modula-site-icon.png',
+				'newGalleryUrl'         => admin_url( 'post-new.php?post_type=modula-gallery' ),
+				'postNewUrl'            => admin_url( 'post-new.php?post_type=modula-gallery' ),
+				'editorChoiceQueryArg'  => Beta_Gallery_Admin::QUERY_ARG,
+				'createGalleryNonce'    => wp_create_nonce( 'modula-gallery-create-choice' ),
+				'createAlbumNonce'      => wp_create_nonce( 'modula-album-create-choice' ),
+				'editorChoiceHeroUrl'   => MODULA_URL . 'assets/images/admin/beta-editor-choice-hero.png',
+				'hasAlbums'             => post_type_exists( 'modula-album' ),
+				'canCreateAlbum'        => self::can_create_album(),
+				'newAlbumUrl'           => self::can_create_album() ? admin_url( 'post-new.php?post_type=modula-album' ) : '',
+				'isPro'                 => defined( 'MODULA_PRO_VERSION' ),
+				'extensionEntitlements' => Settings_Editor_Metabox::get_extension_entitlements_for_editor(),
+				'upgradeUrl'            => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
+				'standaloneUpsellUrl'   => 'https://wp-modula.com/pricing/?utm_source=modula-lite&utm_medium=listing&utm_campaign=modula-standalone',
+				'extensionsAdminUrl'    => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
 			)
 		);
 	}

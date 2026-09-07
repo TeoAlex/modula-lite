@@ -611,12 +611,33 @@
 	flex-direction: column;
 	gap: 2px;
 	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.modula-listing-dropdown__action-item-label-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
 }
 
 .modula-listing-dropdown__action-item-label {
 	font-size: 14px;
 	font-weight: 500;
 	line-height: 1.3;
+}
+
+.modula-listing-dropdown__pro-badge {
+	flex: 0 0 auto;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: #1e1e1e;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
 }
 
 .modula-listing-dropdown__action-item-description {
@@ -1032,8 +1053,13 @@
 	justify-content: center;
 	width: 28px;
 	height: 28px;
+	margin: 0;
+	padding: 0;
+	border: 0;
 	border-radius: 4px;
+	background: transparent;
 	color: #8c8f94;
+	cursor: pointer;
 	text-decoration: none;
 	outline: none;
 	-webkit-tap-highlight-color: transparent;
@@ -1083,12 +1109,19 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
+	width: 100%;
+	margin: 0;
 	padding: 12px 14px;
+	border: 0;
 	border-top: 1px solid #f0f0f0;
+	background: transparent;
+	font-family: inherit;
 	font-size: 13px;
 	font-weight: 600;
 	color: var(--mod-ui-accent, #2271b1);
+	text-align: left;
 	text-decoration: none;
+	cursor: pointer;
 	outline: none;
 	-webkit-tap-highlight-color: transparent;
 
@@ -1520,6 +1553,10 @@
 .modula-gallery-listing__error {
 	color: #b32d2e;
 	margin-bottom: 16px;
+}
+
+.modula-gallery-listing__mixed-stack-notice {
+	margin: 0 0 16px;
 }
 
 /* New gallery editor choice — portals to body. */

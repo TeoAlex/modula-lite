@@ -75,7 +75,7 @@ class Modula_Admin {
 			'capability' => 'manage_options',
 			'menu_slug'  => '#gallery-defaults',
 			'function'   => '__return_null',
-			'priority'   => 1,
+			'priority'   => 2,
 		);
 
 		$links['modulaalbums'] = array(

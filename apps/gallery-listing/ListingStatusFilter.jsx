@@ -13,6 +13,7 @@ import { proofingBadgeIcon } from './proofingBadgeIcon';
 import {
 	LISTING_STATUS_ALL,
 	applyListingStatusFilter,
+	getListingOnlyShowFields,
 	getListingStatusTriggerLabel,
 	getListingStatusValue,
 	isListingOnlyShowFilterActive,
@@ -36,6 +37,7 @@ import {
  *   onChangeView: (view: ListingView) => void,
  *   statusCounts?: ListingStatusCounts|null,
  *   hasAlbums?: boolean,
+ *   isPro?: boolean,
  * }} props
  */
 export function ListingStatusFilter({
@@ -43,6 +45,7 @@ export function ListingStatusFilter({
 	onChangeView,
 	statusCounts = null,
 	hasAlbums = false,
+	isPro = false,
 }) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const statusValue = getListingStatusValue(view);
@@ -90,34 +93,32 @@ export function ListingStatusFilter({
 	);
 
 	const onlyShowOptions = useMemo(() => {
-		/** @type {Array<{ field: string, label: string, icon: import('@wordpress/icons').IconType }>} */
-		const options = [];
-		if (hasAlbums) {
-			options.push({
-				field: 'rowType',
+		/** @type {Record<string, { label: string, icon: import('@wordpress/icons').IconType }>} */
+		const byField = {
+			rowType: {
 				label: __('Albums', 'modula-best-grid-gallery'),
 				icon: columns,
-			});
-		}
-		options.push(
-			{
-				field: 'hasProofing',
+			},
+			hasProofing: {
 				label: __('With proofing', 'modula-best-grid-gallery'),
 				icon: proofingBadgeIcon,
 			},
-			{
-				field: 'hasPassword',
+			hasPassword: {
 				label: __('Password protected', 'modula-best-grid-gallery'),
 				icon: lock,
 			},
-			{
-				field: 'hasVideos',
+			hasVideos: {
 				label: __('With videos', 'modula-best-grid-gallery'),
 				icon: video,
-			}
-		);
-		return options;
-	}, [hasAlbums]);
+			},
+		};
+		return getListingOnlyShowFields({ hasAlbums, isPro })
+			.map((field) => {
+				const meta = byField[field];
+				return meta ? { field, ...meta } : null;
+			})
+			.filter(Boolean);
+	}, [hasAlbums, isPro]);
 
 	return (
 		<ListingDropdown
@@ -157,33 +158,40 @@ export function ListingStatusFilter({
 							}}
 						/>
 					))}
-					<ListingDropdownDivider />
-					<ListingDropdownSectionLabel
-						label={__('Only show', 'modula-best-grid-gallery')}
-					/>
-					{onlyShowOptions.map((option) => (
-						<ListingDropdownCheckboxItem
-							key={option.field}
-							label={option.label}
-							icon={option.icon}
-							checked={isListingOnlyShowFilterActive(
-								view,
-								option.field
-							)}
-							onToggle={() =>
-								onChangeView(
-									setListingOnlyShowFilter(
+					{onlyShowOptions.length > 0 ? (
+						<>
+							<ListingDropdownDivider />
+							<ListingDropdownSectionLabel
+								label={__(
+									'Only show',
+									'modula-best-grid-gallery'
+								)}
+							/>
+							{onlyShowOptions.map((option) => (
+								<ListingDropdownCheckboxItem
+									key={option.field}
+									label={option.label}
+									icon={option.icon}
+									checked={isListingOnlyShowFilterActive(
 										view,
-										option.field,
-										!isListingOnlyShowFilterActive(
-											view,
-											option.field
+										option.field
+									)}
+									onToggle={() =>
+										onChangeView(
+											setListingOnlyShowFilter(
+												view,
+												option.field,
+												!isListingOnlyShowFilterActive(
+													view,
+													option.field
+												)
+											)
 										)
-									)
-								)
-							}
-						/>
-					))}
+									}
+								/>
+							))}
+						</>
+					) : null}
 				</>
 			)}
 		/>

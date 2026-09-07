@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 
-/** @typedef {'edit'|'try-new-editor'|'convert-new-editor'|'quick-edit'|'view'|'copy-shortcode'|'duplicate'|'export'|'trash'|'restore'|'delete-permanently'} ListingRowActionId */
+/** @typedef {'edit'|'try-new-editor'|'convert-new-editor'|'view'|'copy-shortcode'|'duplicate'|'trash'|'restore'|'delete-permanently'} ListingRowActionId */
 
 /**
  * @typedef {Object} ListingRowActionDef
@@ -9,7 +9,7 @@ import { __ } from '@wordpress/i18n';
  * @property {(item: Object) => string} [getDescription]
  * @property {(item: Object) => boolean} isEligible
  * @property {boolean} [isDestructive]
- * @property {boolean} [isStub]
+ * @property {boolean} [showProBadge]
  */
 
 /** @type {Record<ListingRowActionId, ListingRowActionDef>} */
@@ -61,14 +61,6 @@ export const LISTING_ROW_ACTION_DEFS = {
 			Boolean(item.editUrl) &&
 			item.status !== 'trash',
 	},
-	'quick-edit': {
-		id: 'quick-edit',
-		getLabel: () => __('Quick edit', 'modula-best-grid-gallery'),
-		getDescription: () =>
-			__('Name, status, password', 'modula-best-grid-gallery'),
-		isEligible: (item) => item.status !== 'trash',
-		isStub: true,
-	},
 	view: {
 		id: 'view',
 		getLabel: () => __('View on site', 'modula-best-grid-gallery'),
@@ -90,15 +82,6 @@ export const LISTING_ROW_ACTION_DEFS = {
 			(item.type === 'gallery' || item.type === 'album') &&
 			Boolean(item.editUrl) &&
 			item.status !== 'trash',
-	},
-	export: {
-		id: 'export',
-		getLabel: (item) =>
-			item.type === 'album'
-				? __('Export album', 'modula-best-grid-gallery')
-				: __('Export gallery', 'modula-best-grid-gallery'),
-		isEligible: (item) => item.status !== 'trash',
-		isStub: true,
 	},
 	trash: {
 		id: 'trash',
@@ -123,8 +106,8 @@ export const LISTING_ROW_ACTION_DEFS = {
 
 /** @type {ListingRowActionId[][]} */
 const LIVE_ROW_MENU_GROUPS = [
-	['edit', 'try-new-editor', 'convert-new-editor', 'quick-edit', 'view'],
-	['copy-shortcode', 'duplicate', 'export'],
+	['edit', 'try-new-editor', 'convert-new-editor', 'view'],
+	['copy-shortcode', 'duplicate'],
 	['trash'],
 ];
 
@@ -147,16 +130,35 @@ function filterMenuGroups(groups, item) {
 }
 
 /**
+ * @param {ListingRowActionDef} action
+ * @param {{ canUseStandalone?: boolean }} [options]
+ * @return {ListingRowActionDef}
+ */
+function decorateListingRowAction(action, options) {
+	if (action.id !== 'view') {
+		return action;
+	}
+	return {
+		...action,
+		showProBadge: options?.canUseStandalone !== true,
+	};
+}
+
+/**
  * Menu groups for a listing row (dividers between groups).
  *
  * @param {Object} item
+ * @param {{ canUseStandalone?: boolean }} [options]
  * @return {ListingRowActionDef[][]}
  */
-export function getListingRowMenuGroups(item) {
-	if (item?.status === 'trash') {
-		return filterMenuGroups(TRASH_ROW_MENU_GROUPS, item);
-	}
-	return filterMenuGroups(LIVE_ROW_MENU_GROUPS, item);
+export function getListingRowMenuGroups(item, options = {}) {
+	const groups =
+		item?.status === 'trash'
+			? filterMenuGroups(TRASH_ROW_MENU_GROUPS, item)
+			: filterMenuGroups(LIVE_ROW_MENU_GROUPS, item);
+	return groups.map((group) =>
+		group.map((action) => decorateListingRowAction(action, options))
+	);
 }
 
 /**

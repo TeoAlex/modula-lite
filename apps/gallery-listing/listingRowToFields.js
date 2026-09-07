@@ -2,7 +2,57 @@
  * Listing row → labels/badges for gallery listing columns.
  */
 
-import { _n, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
+
+const NAMED_HTML_ENTITIES = {
+	amp: '&',
+	lt: '<',
+	gt: '>',
+	quot: '"',
+	apos: "'",
+	nbsp: '\u00A0',
+};
+
+/**
+ * Decode HTML entities in a listing title (WordPress `the_title` / wptexturize output).
+ *
+ * @param {unknown} title
+ * @return {string}
+ */
+export function decodeListingTitle(title) {
+	if (typeof title !== 'string') {
+		return __('(no title)', 'modula-best-grid-gallery');
+	}
+
+	const decoded = title
+		.replace(
+			/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]+);/g,
+			(match, entity) => {
+				if (entity.charAt(0) === '#') {
+					const isHex =
+						entity.charAt(1) === 'x' || entity.charAt(1) === 'X';
+					const code = isHex
+						? parseInt(entity.slice(2), 16)
+						: parseInt(entity.slice(1), 10);
+					if (!Number.isFinite(code) || code < 0) {
+						return match;
+					}
+					try {
+						return String.fromCodePoint(code);
+					} catch (e) {
+						return match;
+					}
+				}
+				const named = NAMED_HTML_ENTITIES[entity.toLowerCase()];
+				return named !== undefined ? named : match;
+			}
+		)
+		.trim();
+
+	return decoded === ''
+		? __('(no title)', 'modula-best-grid-gallery')
+		: decoded;
+}
 
 /**
  * @typedef {Object} ListingRowItems
@@ -53,6 +103,7 @@ import { _n, sprintf } from '@wordpress/i18n';
 
 /**
  * @typedef {Object} ListingRowFields
+ * @property {string} title
  * @property {string} shortcode
  * @property {ListingShortcodeRow[]} shortcodeRows
  * @property {boolean} hasExtraShortcodes
@@ -204,6 +255,7 @@ export function listingRowToFields(row) {
 	const shortcodes = resolveListingShortcodes(row);
 
 	return {
+		title: decodeListingTitle(row.title),
 		shortcode: shortcodes.shortcode,
 		shortcodeRows: shortcodes.shortcodeRows,
 		hasExtraShortcodes: shortcodes.hasExtraShortcodes,

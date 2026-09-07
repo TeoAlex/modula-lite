@@ -1,4 +1,7 @@
-import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
+import {
+	listingRowFromPreviewMember,
+	shouldShowBetaEditorPrompt,
+} from './listingBetaEditorPrompt';
 
 describe('shouldShowBetaEditorPrompt', () => {
 	const baseItem = {
@@ -55,5 +58,31 @@ describe('shouldShowBetaEditorPrompt', () => {
 		expect(
 			shouldShowBetaEditorPrompt({ ...baseItem, editUrl: '' })
 		).toBe(false);
+	});
+});
+
+describe('listingRowFromPreviewMember', () => {
+	it('uses Open gallery editor choice for a classic member without preference', () => {
+		const row = listingRowFromPreviewMember({
+			id: 12,
+			type: 'gallery',
+			title: 'Member',
+			editUrl: 'https://example.com/wp-admin/post.php?post=12&action=edit',
+			isBeta: false,
+			classicEditorPreferred: false,
+			status: 'publish',
+		});
+		expect(shouldShowBetaEditorPrompt(row)).toBe(true);
+	});
+
+	it('skips the modal for a Beta member', () => {
+		const row = listingRowFromPreviewMember({
+			id: 12,
+			type: 'gallery',
+			editUrl: 'https://example.com/wp-admin/post.php?post=12&action=edit',
+			isBeta: true,
+			status: 'publish',
+		});
+		expect(shouldShowBetaEditorPrompt(row)).toBe(false);
 	});
 });

@@ -4,7 +4,7 @@
  * @jest-environment node
  */
 
-import { listingRowToFields } from './listingRowToFields';
+import { decodeListingTitle, listingRowToFields } from './listingRowToFields';
 
 /**
  * @param {Partial<import('./listingRowToFields').ListingRow>} [overrides]
@@ -32,7 +32,36 @@ function galleryRow(overrides = {}) {
 	};
 }
 
+describe('decodeListingTitle', () => {
+	it('decodes WordPress title entities to authored characters', () => {
+		expect(decodeListingTitle('Photos &#8211; Wedding')).toBe(
+			'Photos \u2013 Wedding'
+		);
+		expect(decodeListingTitle('O&#8217;Brien')).toBe('O\u2019Brien');
+	});
+
+	it('uses the no-title fallback when the title is empty', () => {
+		expect(decodeListingTitle('')).toBe('(no title)');
+		expect(decodeListingTitle('   ')).toBe('(no title)');
+		expect(decodeListingTitle(null)).toBe('(no title)');
+	});
+});
+
 describe('listingRowToFields', () => {
+	it('exposes a decoded listing row title', () => {
+		expect(
+			listingRowToFields(
+				galleryRow({ title: 'Photos &#8211; Wedding' })
+			).title
+		).toBe('Photos \u2013 Wedding');
+	});
+
+	it('uses the no-title fallback for an empty album title', () => {
+		expect(
+			listingRowToFields(galleryRow({ type: 'album', title: '' })).title
+		).toBe('(no title)');
+	});
+
 	it('returns the shortcode from the listing row', () => {
 		expect(listingRowToFields(galleryRow()).shortcode).toBe(
 			'[modula id="1975"]'

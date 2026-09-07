@@ -92,9 +92,9 @@ export function getListingFields({
 			label: __('Gallery', 'modula-best-grid-gallery'),
 			enableHiding: false,
 			enableSorting: true,
-			getValue: ({ item }) => item.title,
+			getValue: ({ item }) => listingRowToFields(item).title,
 			render: ({ item }) => {
-				const { badges } = listingRowToFields(item);
+				const { badges, title } = listingRowToFields(item);
 				const showEditPrompt = shouldShowBetaEditorPrompt(item);
 				const onTitleClick = (event) => {
 					if (!showEditPrompt || !requestGalleryEdit) {
@@ -111,7 +111,7 @@ export function getListingFields({
 								href={item.editUrl || '#'}
 								onClick={onTitleClick}
 							>
-								{item.title}
+								{title}
 							</a>
 							<RowBadges badges={badges} />
 						</div>
@@ -130,6 +130,7 @@ export function getListingFields({
 					return (
 						<ListingRowPreviewTrigger
 							item={item}
+							requestGalleryEdit={requestGalleryEdit}
 							className="modula-gallery-listing__row-preview-trigger--title"
 						>
 							{meta}

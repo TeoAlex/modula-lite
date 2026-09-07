@@ -24,6 +24,60 @@ export const LISTING_ONLY_SHOW_TOGGLE_FIELDS = [
 	'hasVideos',
 ];
 
+/** @type {readonly ['rowType', 'hasProofing', 'hasPassword', 'hasVideos']} */
+export const LISTING_ONLY_SHOW_FIELDS = [
+	'rowType',
+	...LISTING_ONLY_SHOW_TOGGLE_FIELDS,
+];
+
+/**
+ * Only show checkbox fields for the current listing bootstrap.
+ *
+ * @param {{ hasAlbums?: boolean, isPro?: boolean }} [options]
+ * @return {string[]}
+ */
+export function getListingOnlyShowFields({
+	hasAlbums = false,
+	isPro = false,
+} = {}) {
+	/** @type {string[]} */
+	const fields = [];
+	if (hasAlbums) {
+		fields.push('rowType');
+	}
+	if (isPro) {
+		fields.push(...LISTING_ONLY_SHOW_TOGGLE_FIELDS);
+	}
+	return fields;
+}
+
+/**
+ * Drop Only show filters the current site cannot offer (Lite paywalled, or no albums).
+ *
+ * @param {ListingView} view
+ * @param {{ hasAlbums?: boolean, isPro?: boolean }} [options]
+ * @return {ListingView}
+ */
+export function sanitizeListingOnlyShowFilters(view, options = {}) {
+	const allowed = new Set(getListingOnlyShowFields(options));
+	const filters = (Array.isArray(view?.filters) ? view.filters : []).filter(
+		(filter) => {
+			if (!filter || typeof filter !== 'object') {
+				return false;
+			}
+			if (!LISTING_ONLY_SHOW_FIELDS.includes(filter.field)) {
+				return true;
+			}
+			return allowed.has(filter.field);
+		}
+	);
+
+	return {
+		...view,
+		filters,
+	};
+}
+
 const EVERYTHING_STATUSES = ['publish', 'draft', 'private'];
 
 /**

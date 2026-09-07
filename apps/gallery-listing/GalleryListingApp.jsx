@@ -6,7 +6,7 @@ import {
 	useCallback,
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button } from '@wordpress/components';
+import { Button, Notice } from '@wordpress/components';
 import { DataViews } from '@wordpress/dataviews/wp';
 import { getGalleryListingConfig } from './config';
 import { getListingFields } from './fields';
@@ -16,6 +16,7 @@ import { ListingSearchSummary } from './ListingSearchSummary';
 import { ListingToolbar } from './ListingToolbar';
 import { EditorChoiceModal } from './EditorChoiceModal';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
+import { shouldShowMixedStackNotice } from './listingMixedStackNotice';
 import { useClassicEditorPreferenceMutation } from './query/useClassicEditorPreferenceMutation';
 import { useTryBetaGalleryMutation } from './query/useTryBetaGalleryMutation';
 import { useConvertBetaGalleryMutation } from './query/useConvertBetaGalleryMutation';
@@ -23,7 +24,10 @@ import {
 	mergePersistedListingView,
 	normalizeListingViewFields,
 } from './listingViewPersistence';
-import { getActiveListingSearch } from './listingToolbarView';
+import {
+	getActiveListingSearch,
+	sanitizeListingOnlyShowFilters,
+} from './listingToolbarView';
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
 import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMutation';
@@ -123,9 +127,14 @@ export default function GalleryListingApp() {
 		if (viewReady || viewQuery.isLoading) {
 			return;
 		}
-		setView(mergePersistedListingView(viewQuery.data));
+		setView(
+			sanitizeListingOnlyShowFilters(mergePersistedListingView(viewQuery.data), {
+				hasAlbums: config.hasAlbums,
+				isPro: config.isPro,
+			})
+		);
 		setViewReady(true);
-	}, [viewQuery.data, viewQuery.isLoading, viewReady]);
+	}, [viewQuery.data, viewQuery.isLoading, viewReady, config.hasAlbums, config.isPro]);
 
 	useEffect(() => {
 		return () => {
@@ -136,9 +145,13 @@ export default function GalleryListingApp() {
 	}, []);
 
 	const handleChangeView = (nextView) => {
+		const sanitizedView = sanitizeListingOnlyShowFilters(nextView, {
+			hasAlbums: config.hasAlbums,
+			isPro: config.isPro,
+		});
 		const normalizedView = {
-			...nextView,
-			fields: normalizeListingViewFields(nextView),
+			...sanitizedView,
+			fields: normalizeListingViewFields(sanitizedView),
 		};
 		setView(normalizedView);
 		if (!viewReady) {
@@ -316,6 +329,19 @@ export default function GalleryListingApp() {
 				</div>
 			</header>
 
+			{shouldShowMixedStackNotice(data?.stack) ? (
+				<Notice
+					className="modula-gallery-listing__mixed-stack-notice"
+					status="warning"
+					isDismissible={false}
+				>
+					{__(
+						'Galleries that use the new editor and galleries that use the classic editor cannot be displayed on the same page.',
+						'modula-best-grid-gallery'
+					)}
+				</Notice>
+			) : null}
+
 			{isError ? (
 				<p className="modula-gallery-listing__error" role="alert">
 					{error?.message ||
@@ -386,6 +412,7 @@ export default function GalleryListingApp() {
 							onChangeView={handleChangeView}
 							statusCounts={statusCounts}
 							hasAlbums={config.hasAlbums}
+							isPro={config.isPro}
 						/>
 						{activeSearch ? (
 							<ListingSearchSummary

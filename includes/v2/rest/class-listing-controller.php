@@ -533,16 +533,23 @@ class Listing_Controller {
 				continue;
 			}
 
-			$counts     = self::count_gallery_items( $gallery_id );
-			$thumbnails = self::get_gallery_thumbnail_urls( $gallery_id, 1 );
-			$edit_url   = get_edit_post_link( $gallery_id, 'raw' );
+			$counts        = self::count_gallery_items( $gallery_id );
+			$thumbnails    = self::get_gallery_thumbnail_urls( $gallery_id, 1 );
+			$edit_url      = get_edit_post_link( $gallery_id, 'raw' );
+			$member_status = $gallery->post_status;
+			if ( ! in_array( $member_status, array( 'publish', 'draft', 'private' ), true ) ) {
+				$member_status = 'draft';
+			}
 			$rows[]     = array(
-				'id'           => $gallery_id,
-				'type'         => 'gallery',
-				'title'        => get_the_title( $gallery ) ? get_the_title( $gallery ) : __( '(no title)', 'modula-best-grid-gallery' ),
-				'thumbnailUrl' => ! empty( $thumbnails[0] ) ? $thumbnails[0] : '',
-				'itemsLabel'   => self::format_gallery_items_label( $counts ),
-				'editUrl'      => $edit_url ? $edit_url : '',
+				'id'                     => $gallery_id,
+				'type'                   => 'gallery',
+				'title'                  => self::listing_display_title( $gallery ),
+				'thumbnailUrl'           => ! empty( $thumbnails[0] ) ? $thumbnails[0] : '',
+				'itemsLabel'             => self::format_gallery_items_label( $counts ),
+				'editUrl'                => $edit_url ? $edit_url : '',
+				'isBeta'                 => \Modula\V2\Beta_Settings::is_beta_gallery( $gallery_id ),
+				'classicEditorPreferred' => \Modula\V2\Beta_Settings::has_classic_editor_preference( $gallery_id ),
+				'status'                 => $member_status,
 			);
 		}
 
@@ -551,7 +558,7 @@ class Listing_Controller {
 		return array(
 			'type'    => 'album',
 			'id'      => $id,
-			'title'   => get_the_title( $post ) ? get_the_title( $post ) : __( '(no title)', 'modula-best-grid-gallery' ),
+			'title'   => self::listing_display_title( $post ),
 			'editUrl' => $edit_url ? $edit_url : '',
 			'total'   => $total,
 			'members' => $rows,
@@ -571,7 +578,7 @@ class Listing_Controller {
 		return array(
 			'type'    => 'gallery',
 			'id'      => $id,
-			'title'   => get_the_title( $post ) ? get_the_title( $post ) : __( '(no title)', 'modula-best-grid-gallery' ),
+			'title'   => self::listing_display_title( $post ),
 			'editUrl' => $edit ? $edit : '',
 			'total'   => (int) $counts['total'],
 			'items'   => $items,
@@ -771,6 +778,7 @@ class Listing_Controller {
 		$has_videos   = rest_sanitize_boolean( $request->get_param( 'hasVideos' ) );
 
 		if ( 'album' === $row_type && ! post_type_exists( 'modula-album' ) ) {
+			$meta = self::get_listing_index_meta();
 			return rest_ensure_response(
 				array(
 					'rows'         => array(),
@@ -780,7 +788,8 @@ class Listing_Controller {
 						'page'    => $page,
 						'perPage' => $per_page,
 					),
-					'totals'       => self::get_listing_totals(),
+					'totals'       => $meta['totals'],
+					'stack'        => $meta['stack'],
 					'statusCounts' => self::get_listing_status_counts(),
 				)
 			);
@@ -882,7 +891,7 @@ class Listing_Controller {
 			);
 		}
 
-		$totals = self::get_listing_totals();
+		$meta = self::get_listing_index_meta();
 
 		return rest_ensure_response(
 			array(
@@ -893,7 +902,8 @@ class Listing_Controller {
 					'page'    => $page,
 					'perPage' => $per_page,
 				),
-				'totals'       => $totals,
+				'totals'       => $meta['totals'],
+				'stack'        => $meta['stack'],
 				'statusCounts' => self::get_listing_status_counts(),
 			)
 		);
@@ -1025,13 +1035,35 @@ class Listing_Controller {
 	}
 
 	/**
+	 * Header totals plus mixed-stack flags for the listing index.
+	 *
+	 * @return array{totals: array{rows: int, items: int}, stack: array{hasClassicGalleries: bool, hasBetaGalleries: bool}}
+	 */
+	private static function get_listing_index_meta() {
+		$totals = self::get_listing_totals();
+		return array(
+			'totals' => array(
+				'rows'  => (int) $totals['rows'],
+				'items' => (int) $totals['items'],
+			),
+			'stack'  => array(
+				'hasClassicGalleries' => ! empty( $totals['hasClassicGalleries'] ),
+				'hasBetaGalleries'    => ! empty( $totals['hasBetaGalleries'] ),
+			),
+		);
+	}
+
+	/**
 	 * Non-trash listing totals for the header.
 	 *
-	 * @return array{rows: int, items: int}
+	 * @return array{rows: int, items: int, hasClassicGalleries: bool, hasBetaGalleries: bool}
 	 */
 	private static function get_listing_totals() {
 		$cached = get_transient( 'modula_v2_listing_totals' );
-		if ( is_array( $cached ) && isset( $cached['rows'], $cached['items'] ) ) {
+		if (
+			is_array( $cached )
+			&& isset( $cached['rows'], $cached['items'], $cached['hasClassicGalleries'], $cached['hasBetaGalleries'] )
+		) {
 			return $cached;
 		}
 
@@ -1043,8 +1075,10 @@ class Listing_Controller {
 			}
 		}
 
-		$item_total = 0;
-		$ids        = get_posts(
+		$item_total  = 0;
+		$has_classic = false;
+		$has_beta    = false;
+		$ids         = get_posts(
 			array(
 				'post_type'              => 'modula-gallery',
 				'post_status'            => array( 'publish', 'draft', 'private', 'pending', 'future' ),
@@ -1056,8 +1090,14 @@ class Listing_Controller {
 			)
 		);
 		foreach ( $ids as $id ) {
-			$counts_row  = self::count_gallery_items( (int) $id );
+			$gallery_id  = (int) $id;
+			$counts_row  = self::count_gallery_items( $gallery_id );
 			$item_total += $counts_row['total'];
+			if ( \Modula\V2\Beta_Settings::is_beta_gallery( $gallery_id ) ) {
+				$has_beta = true;
+			} else {
+				$has_classic = true;
+			}
 		}
 
 		if ( post_type_exists( 'modula-album' ) ) {
@@ -1085,8 +1125,10 @@ class Listing_Controller {
 		}
 
 		$totals = array(
-			'rows'  => $rows,
-			'items' => $item_total,
+			'rows'                => $rows,
+			'items'               => $item_total,
+			'hasClassicGalleries' => $has_classic,
+			'hasBetaGalleries'    => $has_beta,
 		);
 		set_transient( 'modula_v2_listing_totals', $totals, 2 * MINUTE_IN_SECONDS );
 
@@ -1186,6 +1228,22 @@ class Listing_Controller {
 	}
 
 	/**
+	 * Listing row / preview title: authored text, not wptexturize HTML entities.
+	 *
+	 * @param \WP_Post $post Gallery or album post.
+	 * @return string
+	 */
+	private static function listing_display_title( $post ) {
+		$raw   = ( $post instanceof \WP_Post ) ? (string) $post->post_title : '';
+		$title = html_entity_decode( $raw, ENT_QUOTES, 'UTF-8' );
+		$title = trim( wp_strip_all_tags( $title ) );
+		if ( '' === $title ) {
+			return __( '(no title)', 'modula-best-grid-gallery' );
+		}
+		return $title;
+	}
+
+	/**
 	 * @param \WP_Post $post     Gallery post.
 	 * @param bool     $in_album Whether the gallery is referenced by an album.
 	 * @return array<string, mixed>
@@ -1220,7 +1278,7 @@ class Listing_Controller {
 		return array(
 			'id'                     => $id,
 			'type'                   => 'gallery',
-			'title'                  => get_the_title( $post ) ? get_the_title( $post ) : __( '(no title)', 'modula-best-grid-gallery' ),
+			'title'                  => self::listing_display_title( $post ),
 			'status'                 => $status,
 			'isBeta'                 => \Modula\V2\Beta_Settings::is_beta_gallery( $id ),
 			'classicEditorPreferred' => \Modula\V2\Beta_Settings::has_classic_editor_preference( $id ),
@@ -1286,7 +1344,7 @@ class Listing_Controller {
 		return array(
 			'id'                     => $id,
 			'type'                   => 'album',
-			'title'                  => get_the_title( $post ) ? get_the_title( $post ) : __( '(no title)', 'modula-best-grid-gallery' ),
+			'title'                  => self::listing_display_title( $post ),
 			'status'                 => $status,
 			'isBeta'                 => \Modula\V2\Beta_Settings::is_beta_album( $id ),
 			'classicEditorPreferred' => \Modula\V2\Beta_Settings::has_classic_editor_preference( $id ),

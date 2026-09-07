@@ -19,3 +19,21 @@ export function shouldShowBetaEditorPrompt(item) {
 	}
 	return Boolean(item.editUrl);
 }
+
+/**
+ * Shape an album-preview member into a listing row for Open gallery editor choice.
+ *
+ * @param {Object} member
+ * @return {import('./listingRowToFields').ListingRow}
+ */
+export function listingRowFromPreviewMember(member) {
+	return {
+		id: Number(member?.id) || 0,
+		type: member?.type === 'album' ? 'album' : 'gallery',
+		title: typeof member?.title === 'string' ? member.title : '',
+		editUrl: typeof member?.editUrl === 'string' ? member.editUrl : '',
+		isBeta: Boolean(member?.isBeta),
+		classicEditorPreferred: Boolean(member?.classicEditorPreferred),
+		status: typeof member?.status === 'string' ? member.status : 'publish',
+	};
+}

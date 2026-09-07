@@ -3,7 +3,6 @@ import { __ } from '@wordpress/i18n';
 import {
 	arrowRight,
 	copy,
-	download,
 	edit,
 	layout,
 	moreVertical,
@@ -13,6 +12,7 @@ import {
 	undo,
 } from '@wordpress/icons';
 import { copyText } from './copyText';
+import { getGalleryListingConfig } from './config';
 import {
 	ListingDropdown,
 	ListingDropdownActionItem,
@@ -20,18 +20,16 @@ import {
 	ListingDropdownIconToggle,
 } from './ListingDropdown';
 import { getListingRowMenuGroups } from './listingRowActions';
-import { quickEditActionIcon } from './quickEditActionIcon';
+import { getViewOnSiteClickTarget, isStandaloneEntitled } from './listingStandaloneGate';
 
 /** @type {Record<string, import('@wordpress/icons').IconType>} */
 const ACTION_ICONS = {
 	edit,
 	'try-new-editor': layout,
 	'convert-new-editor': arrowRight,
-	'quick-edit': quickEditActionIcon,
 	view: seen,
 	'copy-shortcode': copy,
 	duplicate: pages,
-	export: download,
 	trash,
 	restore: undo,
 	'delete-permanently': trash,
@@ -59,7 +57,9 @@ export function ListingRowActionsMenu({
 	convertBetaGallery,
 }) {
 	const [busyId, setBusyId] = useState(/** @type {string|null} */ (null));
-	const groups = getListingRowMenuGroups(item);
+	const listingConfig = getGalleryListingConfig();
+	const canUseStandalone = isStandaloneEntitled(listingConfig);
+	const groups = getListingRowMenuGroups(item, { canUseStandalone });
 
 	if (groups.length === 0) {
 		return null;
@@ -71,7 +71,7 @@ export function ListingRowActionsMenu({
 		}
 
 		const def = groups.flat().find((entry) => entry.id === actionId);
-		if (def?.isStub) {
+		if (!def) {
 			onClose();
 			return;
 		}
@@ -102,15 +102,20 @@ export function ListingRowActionsMenu({
 						}
 					}
 					break;
-				case 'view':
-					if (item.viewUrl) {
+				case 'view': {
+					const target = getViewOnSiteClickTarget(
+						listingConfig,
+						item.viewUrl
+					);
+					if (target.url) {
 						window.open(
-							item.viewUrl,
+							target.url,
 							'_blank',
 							'noopener,noreferrer'
 						);
 					}
 					break;
+				}
 				case 'copy-shortcode':
 					if (item.shortcode) {
 						await copyText(item.shortcode);
@@ -118,10 +123,7 @@ export function ListingRowActionsMenu({
 					break;
 				case 'duplicate':
 					if (typeof duplicateListingRow === 'function') {
-						const result = await duplicateListingRow(item);
-						if (result?.editUrl) {
-							window.location.href = result.editUrl;
-						}
+						await duplicateListingRow(item);
 					}
 					break;
 				case 'trash':
@@ -187,6 +189,9 @@ export function ListingRowActionsMenu({
 											icon={icon}
 											label={action.getLabel(item)}
 											description={description}
+											showProBadge={Boolean(
+												action.showProBadge
+											)}
 											isDestructive={Boolean(
 												action.isDestructive
 											)}

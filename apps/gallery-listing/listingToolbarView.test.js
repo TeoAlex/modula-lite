@@ -14,6 +14,8 @@ import {
 	getListingStatusTriggerLabel,
 	getListingStatusValue,
 	isListingOnlyShowFilterActive,
+	getListingOnlyShowFields,
+	sanitizeListingOnlyShowFilters,
 	setListingOnlyShowFilter,
 	shouldShowListingSearchSummary,
 } from './listingToolbarView';
@@ -121,5 +123,53 @@ describe('listingToolbarView', () => {
 		);
 		expect(getListingStatusTriggerLabel('publish')).toBe('Published');
 		expect(getListingStatusTriggerLabel('trash')).toBe('In the trash');
+	});
+
+	it('offers no Only show fields on Lite without albums', () => {
+		expect(
+			getListingOnlyShowFields({ hasAlbums: false, isPro: false })
+		).toEqual([]);
+	});
+
+	it('offers Albums only on Lite when the album CPT exists', () => {
+		expect(
+			getListingOnlyShowFields({ hasAlbums: true, isPro: false })
+		).toEqual(['rowType']);
+	});
+
+	it('keeps proofing, password, and videos on Pro', () => {
+		expect(
+			getListingOnlyShowFields({ hasAlbums: true, isPro: true })
+		).toEqual(['rowType', 'hasProofing', 'hasPassword', 'hasVideos']);
+	});
+
+	it('strips stale Lite Only show filters from the view', () => {
+		const view = {
+			...DEFAULT_LISTING_VIEW,
+			filters: [
+				{ field: 'status', operator: 'isAny', value: ['draft'] },
+				{ field: 'hasProofing', operator: 'is', value: '1' },
+				{ field: 'hasPassword', operator: 'is', value: '1' },
+				{ field: 'hasVideos', operator: 'is', value: '1' },
+				{ field: 'rowType', operator: 'is', value: 'album' },
+			],
+		};
+		expect(
+			sanitizeListingOnlyShowFilters(view, {
+				hasAlbums: false,
+				isPro: false,
+			}).filters
+		).toEqual([
+			{ field: 'status', operator: 'isAny', value: ['draft'] },
+		]);
+		expect(
+			sanitizeListingOnlyShowFilters(view, {
+				hasAlbums: true,
+				isPro: false,
+			}).filters
+		).toEqual([
+			{ field: 'status', operator: 'isAny', value: ['draft'] },
+			{ field: 'rowType', operator: 'is', value: 'album' },
+		]);
 	});
 });

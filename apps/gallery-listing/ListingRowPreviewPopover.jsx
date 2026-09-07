@@ -9,6 +9,8 @@ import { Popover } from '@wordpress/components';
 import { Icon, arrowRight, chevronRight, columns } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import { canShowListingRowPreview } from './listingRowPreviewPath';
+import { listingRowFromPreviewMember } from './listingBetaEditorPrompt';
+import { decodeListingTitle } from './listingRowToFields';
 import { useListingRowPreviewQuery } from './query/useListingRowPreviewQuery';
 
 const OPEN_DELAY_MS = 300;
@@ -43,9 +45,15 @@ function releasePreview(closeFn) {
  *   item: Object,
  *   children: import('react').ReactNode,
  *   className?: string,
+ *   requestGalleryEdit?: (item: Object) => void,
  * }} props
  */
-export function ListingRowPreviewTrigger({ item, children, className = '' }) {
+export function ListingRowPreviewTrigger({
+	item,
+	children,
+	className = '',
+	requestGalleryEdit,
+}) {
 	const triggerId = useId();
 	const rootRef = useRef(/** @type {HTMLSpanElement|null} */ (null));
 	const openTimerRef = useRef(/** @type {number|null} */ (null));
@@ -185,10 +193,18 @@ export function ListingRowPreviewTrigger({ item, children, className = '' }) {
 							</p>
 						) : null}
 						{previewQuery.data?.type === 'album' ? (
-							<AlbumPreviewBody data={previewQuery.data} />
+							<AlbumPreviewBody
+								data={previewQuery.data}
+								item={item}
+								requestGalleryEdit={requestGalleryEdit}
+							/>
 						) : null}
 						{previewQuery.data?.type === 'gallery' ? (
-							<GalleryPreviewBody data={previewQuery.data} />
+							<GalleryPreviewBody
+								data={previewQuery.data}
+								item={item}
+								requestGalleryEdit={requestGalleryEdit}
+							/>
 						) : null}
 					</div>
 				</Popover>
@@ -198,11 +214,24 @@ export function ListingRowPreviewTrigger({ item, children, className = '' }) {
 }
 
 /**
- * @param {{ data: Object }} props
+ * @param {{
+ *   data: Object,
+ *   item: Object,
+ *   requestGalleryEdit?: (item: Object) => void,
+ * }} props
  */
-function AlbumPreviewBody({ data }) {
+function AlbumPreviewBody({ data, item, requestGalleryEdit }) {
 	const members = Array.isArray(data.members) ? data.members : [];
 	const total = Number(data.total) || members.length;
+	const openAlbum = () => {
+		if (typeof requestGalleryEdit === 'function') {
+			requestGalleryEdit(item);
+			return;
+		}
+		if (item?.editUrl) {
+			window.location.href = item.editUrl;
+		}
+	};
 
 	return (
 		<>
@@ -245,7 +274,7 @@ function AlbumPreviewBody({ data }) {
 							)}
 							<span className="modula-listing-row-preview__member-text">
 								<span className="modula-listing-row-preview__member-title">
-									{member.title}
+									{decodeListingTitle(member.title)}
 								</span>
 								{member.itemsLabel ? (
 									<span className="modula-listing-row-preview__member-meta">
@@ -254,44 +283,79 @@ function AlbumPreviewBody({ data }) {
 								) : null}
 							</span>
 							{member.editUrl ? (
-								<a
+								<button
+									type="button"
 									className="modula-listing-row-preview__member-link"
-									href={member.editUrl}
 									aria-label={sprintf(
 										/* translators: %s: gallery title */
 										__(
 											'Edit %s',
 											'modula-best-grid-gallery'
 										),
-										member.title
+										decodeListingTitle(member.title)
 									)}
+									onClick={(event) => {
+										event.preventDefault();
+										event.stopPropagation();
+										const memberRow =
+											listingRowFromPreviewMember(member);
+										if (
+											typeof requestGalleryEdit ===
+											'function'
+										) {
+											requestGalleryEdit(memberRow);
+											return;
+										}
+										if (memberRow.editUrl) {
+											window.location.href =
+												memberRow.editUrl;
+										}
+									}}
 								>
 									<Icon icon={chevronRight} size={18} />
-								</a>
+								</button>
 							) : null}
 						</li>
 					))}
 				</ul>
 			)}
-			{data.editUrl ? (
-				<a
+			{item?.editUrl ? (
+				<button
+					type="button"
 					className="modula-listing-row-preview__footer"
-					href={data.editUrl}
+					onClick={(event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						openAlbum();
+					}}
 				>
 					{__('Open album', 'modula-best-grid-gallery')}
 					<Icon icon={arrowRight} size={16} />
-				</a>
+				</button>
 			) : null}
 		</>
 	);
 }
 
 /**
- * @param {{ data: Object }} props
+ * @param {{
+ *   data: Object,
+ *   item: Object,
+ *   requestGalleryEdit?: (item: Object) => void,
+ * }} props
  */
-function GalleryPreviewBody({ data }) {
+function GalleryPreviewBody({ data, item, requestGalleryEdit }) {
 	const items = Array.isArray(data.items) ? data.items : [];
 	const total = Number(data.total) || items.length;
+	const openGallery = () => {
+		if (typeof requestGalleryEdit === 'function') {
+			requestGalleryEdit(item);
+			return;
+		}
+		if (item?.editUrl) {
+			window.location.href = item.editUrl;
+		}
+	};
 
 	return (
 		<>
@@ -332,14 +396,19 @@ function GalleryPreviewBody({ data }) {
 					)}
 				</div>
 			)}
-			{data.editUrl ? (
-				<a
+			{item?.editUrl ? (
+				<button
+					type="button"
 					className="modula-listing-row-preview__footer"
-					href={data.editUrl}
+					onClick={(event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						openGallery();
+					}}
 				>
 					{__('Open gallery', 'modula-best-grid-gallery')}
 					<Icon icon={arrowRight} size={16} />
-				</a>
+				</button>
 			) : null}
 		</>
 	);

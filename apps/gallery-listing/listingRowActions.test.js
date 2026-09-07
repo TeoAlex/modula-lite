@@ -29,14 +29,8 @@ describe('listingRowActions', () => {
 		const groups = getListingRowMenuGroups(row());
 		expect(groups.map((group) => group.map((action) => action.id))).toEqual(
 			[
-				[
-					'edit',
-					'try-new-editor',
-					'convert-new-editor',
-					'quick-edit',
-					'view',
-				],
-				['copy-shortcode', 'duplicate', 'export'],
+				['edit', 'try-new-editor', 'convert-new-editor', 'view'],
+				['copy-shortcode', 'duplicate'],
 				['trash'],
 			]
 		);
@@ -47,9 +41,6 @@ describe('listingRowActions', () => {
 		expect(getListingRowActionLabel('duplicate', row())).toBe(
 			'Duplicate gallery'
 		);
-		expect(getListingRowActionLabel('export', row())).toBe(
-			'Export gallery'
-		);
 	});
 
 	it('uses type-aware labels for album rows', () => {
@@ -58,18 +49,17 @@ describe('listingRowActions', () => {
 		expect(getListingRowActionLabel('duplicate', album)).toBe(
 			'Duplicate album'
 		);
-		expect(getListingRowActionLabel('export', album)).toBe('Export album');
 	});
 
-	it('marks quick edit and export as stubs on live rows', () => {
-		const groups = getListingRowMenuGroups(row());
-		const flat = groups.flat();
-		expect(flat.find((action) => action.id === 'quick-edit')?.isStub).toBe(
-			true
-		);
-		expect(flat.find((action) => action.id === 'export')?.isStub).toBe(
-			true
-		);
+	it('omits Quick edit and Export from live and trash menus', () => {
+		const live = getListingRowMenuGroups(row()).flat().map((action) => action.id);
+		const trashed = getListingRowMenuGroups(row({ status: 'trash' }))
+			.flat()
+			.map((action) => action.id);
+		expect(live).not.toContain('quick-edit');
+		expect(live).not.toContain('export');
+		expect(trashed).not.toContain('quick-edit');
+		expect(trashed).not.toContain('export');
 	});
 
 	it('allows view only for published rows with a view URL', () => {
@@ -77,9 +67,33 @@ describe('listingRowActions', () => {
 		expect(
 			isListingRowActionEligible('view', row({ status: 'draft' }))
 		).toBe(false);
+		expect(
+			isListingRowActionEligible('view', row({ status: 'private' }))
+		).toBe(false);
+		expect(
+			isListingRowActionEligible('view', row({ status: 'trash' }))
+		).toBe(false);
 		expect(isListingRowActionEligible('view', row({ viewUrl: '' }))).toBe(
 			false
 		);
+	});
+
+	it('marks View on site with a Pro badge when Standalone is not entitled', () => {
+		const groups = getListingRowMenuGroups(row(), {
+			canUseStandalone: false,
+		});
+		const view = groups.flat().find((action) => action.id === 'view');
+		expect(view).toBeDefined();
+		expect(view.showProBadge).toBe(true);
+	});
+
+	it('omits the Pro badge on View on site when Standalone is entitled', () => {
+		const groups = getListingRowMenuGroups(row(), {
+			canUseStandalone: true,
+		});
+		const view = groups.flat().find((action) => action.id === 'view');
+		expect(view).toBeDefined();
+		expect(view.showProBadge).toBe(false);
 	});
 
 	it('builds trash-row menu with restore and delete permanently only', () => {

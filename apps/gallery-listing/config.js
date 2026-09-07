@@ -14,6 +14,11 @@
  *   hasAlbums: boolean,
  *   canCreateAlbum: boolean,
  *   newAlbumUrl: string,
+ *   isPro: boolean,
+ *   extensionEntitlements: Record<string, { available?: boolean, enabled?: boolean }>,
+ *   upgradeUrl: string,
+ *   standaloneUpsellUrl: string,
+ *   extensionsAdminUrl: string,
  * }}
  */
 export function getGalleryListingConfig() {
@@ -51,5 +56,21 @@ export function getGalleryListingConfig() {
 		hasAlbums: Boolean(raw.hasAlbums),
 		canCreateAlbum: Boolean(raw.canCreateAlbum),
 		newAlbumUrl: typeof raw.newAlbumUrl === 'string' ? raw.newAlbumUrl : '',
+		isPro: Boolean(raw.isPro),
+		extensionEntitlements:
+			raw.extensionEntitlements &&
+			typeof raw.extensionEntitlements === 'object'
+				? raw.extensionEntitlements
+				: {},
+		upgradeUrl:
+			typeof raw.upgradeUrl === 'string' ? raw.upgradeUrl : '',
+		standaloneUpsellUrl:
+			typeof raw.standaloneUpsellUrl === 'string'
+				? raw.standaloneUpsellUrl
+				: '',
+		extensionsAdminUrl:
+			typeof raw.extensionsAdminUrl === 'string'
+				? raw.extensionsAdminUrl
+				: '',
 	};
 }

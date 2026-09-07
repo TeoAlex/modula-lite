@@ -25,7 +25,7 @@ class Settings_Editor_Metabox {
 	 *
 	 * @return array<string, array<string, bool>>
 	 */
-	private static function get_extension_entitlements_for_editor() {
+	public static function get_extension_entitlements_for_editor() {
 		$instance = class_exists( '\Modula_Pro\Extensions\Extensions' )
 			? \Modula_Pro\Extensions\Extensions::get_instance()
 			: \Modula_Extensions_Base::get_instance();
