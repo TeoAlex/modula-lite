@@ -11,6 +11,7 @@ import {
 	DropdownMenu,
 	MenuGroup,
 	MenuItem,
+	Notice,
 	SearchControl,
 	Spinner,
 	__experimentalConfirmDialog as ConfirmDialog,
@@ -88,6 +89,13 @@ import {
 	sourceGroupPrefixView,
 	visibleSourceGroups,
 } from './sourceGroups';
+import { enqueueFolderOffload } from './libraryOffload';
+import {
+	cancelFolderTransferRequest,
+	folderTransferBadgeVisible,
+	folderTransferFromPayload,
+	pollFolderTransferStatusRequest,
+} from './folderTransferStatus';
 import {
 	ROW_ACTION_SLOT_MEDIA_FOLDER,
 	ROW_ACTION_SLOT_REMOTE_PREFIX,
@@ -168,8 +176,33 @@ export default function MediaLibrarySidebar({
 	const [dropHint, setDropHint] = useState(null);
 	const [nameDialog, setNameDialog] = useState(null);
 	const [deleteTarget, setDeleteTarget] = useState(null);
+	const [folderTransfer, setFolderTransfer] = useState(null);
 	const [chrome, setChrome] = useState(boot.chrome);
 	const railWidth = isModal ? chrome.modalWidth : chrome.width;
+
+	const refreshFolderTransferStatus = useCallback(async () => {
+		if (storage !== true || extraSourceGroups.length === 0) {
+			setFolderTransfer(null);
+			return;
+		}
+		try {
+			const payload = await apiFetch(pollFolderTransferStatusRequest());
+			setFolderTransfer(folderTransferFromPayload(payload));
+		} catch (err) {
+			setFolderTransfer(null);
+		}
+	}, [extraSourceGroups.length, storage]);
+
+	useEffect(() => {
+		refreshFolderTransferStatus();
+		if (storage !== true || extraSourceGroups.length === 0) {
+			return undefined;
+		}
+		const timer = window.setInterval(() => {
+			refreshFolderTransferStatus();
+		}, 4000);
+		return () => window.clearInterval(timer);
+	}, [extraSourceGroups.length, refreshFolderTransferStatus, storage]);
 
 	const persistChrome = (next) => {
 		if (isModal) {
@@ -753,9 +786,7 @@ export default function MediaLibrarySidebar({
 
 	const openCreate = (parentId) => {
 		const nested = parentId !== undefined && parentId !== null;
-		const createParentId = nested
-			? parentId
-			: parentIdForCreate(selected);
+		const createParentId = nested ? parentId : parentIdForCreate(selected);
 		const selectedConnectionId = nested
 			? ''
 			: connectionIdForCreate({
@@ -910,6 +941,61 @@ export default function MediaLibrarySidebar({
 				restErrorMessage(
 					err,
 					__('Could not delete the media folder.', 'wpchill-folders')
+				)
+			);
+		}
+	};
+
+	const onOffloadFolder = async (folderId) => {
+		if (extraSourceGroups.length === 0) {
+			setError(__('Add a storage connection first.', 'wpchill-folders'));
+			return;
+		}
+		if (extraSourceGroups.length > 1) {
+			setError(
+				__(
+					'Select a storage connection under Library offload, then use Offload this view.',
+					'wpchill-folders'
+				)
+			);
+			return;
+		}
+		const connectionId = extraSourceGroups[0].id;
+		try {
+			setError('');
+			await enqueueFolderOffload(apiFetch, folderId, connectionId);
+			await loadTree(selected);
+			await refreshSourceGroupChildren(connectionId);
+			await refreshFolderTransferStatus();
+		} catch (err) {
+			setError(
+				restErrorMessage(
+					err,
+					__(
+						'Could not offload this media folder.',
+						'wpchill-folders'
+					)
+				)
+			);
+		}
+	};
+
+	const onCancelFolderTransfer = async () => {
+		try {
+			await apiFetch(cancelFolderTransferRequest());
+			await refreshFolderTransferStatus();
+			await loadTree(selected);
+			for (const group of extraSourceGroups) {
+				await refreshSourceGroupChildren(group.id);
+			}
+		} catch (err) {
+			setError(
+				restErrorMessage(
+					err,
+					__(
+						'Could not cancel the folder transfer.',
+						'wpchill-folders'
+					)
 				)
 			);
 		}
@@ -1228,6 +1314,7 @@ export default function MediaLibrarySidebar({
 											onDelete={(id, name) =>
 												setDeleteTarget({ id, name })
 											}
+											folderTransfer={folderTransfer}
 										/>
 									</li>
 								);
@@ -1283,6 +1370,12 @@ export default function MediaLibrarySidebar({
 									setDeleteTarget({ id, name })
 								}
 								onMoveSelected={onMoveSelected}
+								onOffload={
+									extraSourceGroups.length > 0
+										? onOffloadFolder
+										: undefined
+								}
+								folderTransfer={folderTransfer}
 								hostActions={mediaFolderHostActions}
 							/>
 							{visibleTree.length > 0 ? (
@@ -1337,7 +1430,32 @@ export default function MediaLibrarySidebar({
 					selected={selected}
 					libraryMode={libraryMode}
 					mediaFrame={mediaFrame}
+					onFolderOffloadQueued={async () => {
+						await loadTree(FOLDER_VIEW_ALL);
+						for (const group of extraSourceGroups) {
+							await refreshSourceGroupChildren(group.id);
+						}
+						await refreshFolderTransferStatus();
+					}}
 				/>
+
+				{folderTransfer && folderTransfer.status === 'running' ? (
+					<div className="wpchill-folders-sidebar__transfer-notice">
+						<Notice status="info" isDismissible={false}>
+							{__(
+								'Folder transfer running in the background. You can close this tab.',
+								'wpchill-folders'
+							)}{' '}
+							{`${folderTransfer.processed + folderTransfer.skipped + folderTransfer.failed}/${folderTransfer.total}`}
+						</Notice>
+						<Button
+							variant="secondary"
+							onClick={onCancelFolderTransfer}
+						>
+							{__('Cancel transfer', 'wpchill-folders')}
+						</Button>
+					</div>
+				) : null}
 
 				<CloudDeletePanel
 					sourceGroups={extraSourceGroups}

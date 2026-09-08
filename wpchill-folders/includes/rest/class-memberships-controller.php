@@ -10,6 +10,7 @@ namespace WPChill\Folders\Rest;
 use WPChill\Folders\Memberships\Membership_Service;
 use WPChill\Folders\Memberships\Wpdb_Membership_Repository;
 use WPChill\Folders\Objects\Wp_Attachment_Object_Provider;
+use WPChill\Folders\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -125,10 +126,18 @@ final class Memberships_Controller {
 	 * @return array|\WP_Error|\WP_REST_Response
 	 */
 	public static function assign_membership( $request ) {
+		$folder_id = (int) $request->get_param( 'folder_id' );
+		$object_id = (int) $request->get_param( 'object_id' );
+
+		$offloaded = self::maybe_offload_into_storage_folder( $folder_id, $object_id );
+		if ( self::is_service_error( $offloaded ) ) {
+			return $offloaded;
+		}
+
 		$result = self::service()->assign(
 			array(
-				'folder_id'   => $request->get_param( 'folder_id' ),
-				'object_id'   => $request->get_param( 'object_id' ),
+				'folder_id'   => $folder_id,
+				'object_id'   => $object_id,
 				'object_type' => $request->get_param( 'object_type' ),
 			)
 		);
@@ -142,6 +151,80 @@ final class Memberships_Controller {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Library offload a still-local attachment onto a storage-residence folder prefix.
+	 *
+	 * @param int $folder_id Media folder id.
+	 * @param int $object_id Attachment id.
+	 * @return true|\WP_Error|array{code:string,message:string}
+	 */
+	public static function maybe_offload_into_storage_folder( $folder_id, $object_id ) {
+		$folder_id = (int) $folder_id;
+		$object_id = (int) $object_id;
+		if ( $folder_id <= 0 || $object_id <= 0 || ! self::storage_enabled() ) {
+			return true;
+		}
+
+		$folder = null;
+		$svc    = Folders_Controller::service();
+		if ( method_exists( $svc, 'find' ) ) {
+			$folder = $svc->find( $folder_id );
+		}
+		if ( null === $folder ) {
+			return true;
+		}
+
+		$connection_id = isset( $folder['connection_id'] ) ? trim( (string) $folder['connection_id'] ) : '';
+		$remote_prefix = isset( $folder['remote_prefix'] ) ? trim( (string) $folder['remote_prefix'] ) : '';
+		if ( '' === $connection_id || '' === $remote_prefix ) {
+			return true;
+		}
+
+		$maps = Source_Groups_Controller::provider_maps();
+		if ( null !== $maps->find_by_attachment( $object_id ) ) {
+			return true;
+		}
+
+		$relative = '';
+		if ( function_exists( 'get_post_meta' ) ) {
+			$raw      = get_post_meta( $object_id, '_wp_attached_file', true );
+			$relative = ltrim( str_replace( '\\', '/', (string) $raw ), '/' );
+		}
+		if ( '' === $relative ) {
+			return true;
+		}
+
+		$basename = basename( $relative );
+		if ( function_exists( 'sanitize_file_name' ) ) {
+			$basename = sanitize_file_name( $basename );
+		}
+		if ( '' === $basename ) {
+			return true;
+		}
+
+		if ( '/' !== substr( $remote_prefix, -1 ) ) {
+			$remote_prefix .= '/';
+		}
+
+		$result = Source_Groups_Controller::transfer_service()->offload_existing(
+			$connection_id,
+			$object_id,
+			$remote_prefix . $basename
+		);
+		if ( self::is_service_error( $result ) ) {
+			return $result;
+		}
+
+		return true;
+	}
+
+	/**
+	 * @return bool
+	 */
+	private static function storage_enabled() {
+		return Plugin::is_loaded() && Plugin::instance()->config()->storage();
 	}
 
 	/**

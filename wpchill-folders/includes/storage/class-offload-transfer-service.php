@@ -120,11 +120,12 @@ final class Offload_Transfer_Service {
 	 * Reuses ingest (provider map on the same post) and size-push. After a
 	 * successful copy the local original is removed (industry default).
 	 *
-	 * @param string $connection_id Storage connection id.
-	 * @param int    $attachment_id Attachment id.
+	 * @param string      $connection_id    Storage connection id.
+	 * @param int         $attachment_id    Attachment id.
+	 * @param string|null $destination_key  Optional remote object key (folder offload / assign).
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
-	public function offload_existing( $connection_id, $attachment_id ) {
+	public function offload_existing( $connection_id, $attachment_id, $destination_key = null ) {
 		$connection_id = (string) $connection_id;
 		$attachment_id = (int) $attachment_id;
 
@@ -149,6 +150,14 @@ final class Offload_Transfer_Service {
 			return $this->error( 'wpchill_folders_offload_invalid', __( 'The attachment has no local file.', 'wpchill-folders' ) );
 		}
 
+		$key = $relative;
+		if ( null !== $destination_key && '' !== trim( (string) $destination_key ) ) {
+			$key = ltrim( str_replace( '\\', '/', (string) $destination_key ), '/' );
+			if ( '' === $key || '/' === substr( $key, -1 ) ) {
+				return $this->error( 'wpchill_folders_offload_invalid', __( 'A destination object key is required.', 'wpchill-folders' ) );
+			}
+		}
+
 		$source = function_exists( 'get_attached_file' ) ? get_attached_file( $attachment_id ) : false;
 		if ( ! is_string( $source ) || '' === $source || ! is_readable( $source ) ) {
 			return $this->error( 'wpchill_folders_offload_failed', __( 'Could not read the local original.', 'wpchill-folders' ) );
@@ -156,13 +165,13 @@ final class Offload_Transfer_Service {
 
 		$mime = function_exists( 'get_post_mime_type' ) ? get_post_mime_type( $attachment_id ) : '';
 		if ( ! is_string( $mime ) || '' === $mime ) {
-			$ft   = function_exists( 'wp_check_filetype' ) ? wp_check_filetype( basename( $relative ) ) : array();
+			$ft   = function_exists( 'wp_check_filetype' ) ? wp_check_filetype( basename( $key ) ) : array();
 			$mime = ! empty( $ft['type'] ) ? (string) $ft['type'] : '';
 		}
 
 		$staged = null;
 		try {
-			$staged = $this->working_copy( $source, basename( $relative ) );
+			$staged = $this->working_copy( $source, basename( $key ) );
 			if ( $this->is_error( $staged ) ) {
 				return $staged;
 			}
@@ -172,18 +181,18 @@ final class Offload_Transfer_Service {
 				return $this->error( 'wpchill_folders_offload_failed', __( 'Could not read the local original.', 'wpchill-folders' ) );
 			}
 
-			$put = $this->store->put( $connection, $relative, $body, (string) $mime );
+			$put = $this->store->put( $connection, $key, $body, (string) $mime );
 			if ( $this->is_error( $put ) ) {
 				return $put;
 			}
 
-			$ingested = $this->ingest->ingest_existing( $attachment_id, $connection_id, $relative );
+			$ingested = $this->ingest->ingest_existing( $attachment_id, $connection_id, $key );
 			if ( $this->is_error( $ingested ) ) {
 				return $ingested;
 			}
 
 			if ( 0 === strpos( (string) $mime, 'image/' ) ) {
-				$this->generate_and_push_sizes( $attachment_id, $staged['original'], $relative, $connection );
+				$this->generate_and_push_sizes( $attachment_id, $staged['original'], $key, $connection );
 			}
 
 			$this->delete_local_files( $attachment_id, $source );

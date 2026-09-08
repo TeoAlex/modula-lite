@@ -16,9 +16,11 @@ import { refreshFolderLibrary } from './applyFolderSelection';
 import { parseAttachmentIds } from './attachmentAssign';
 import { restErrorMessage } from './folderTreeCrud';
 import {
+	enqueueFolderOffload,
 	organizerSelectionOffloadAllowed,
 	organizerViewOffloadAllowed,
 	organizerViewOffloadNeedsConfirm,
+	organizerViewUsesFolderOffload,
 	runLibraryOffloadBatches,
 } from './libraryOffload';
 
@@ -28,6 +30,7 @@ import {
  * @param {'all'|'uncategorized'|number|string}  props.selected     Selected organizer view.
  * @param {'grid'|'list'|'modal'}                props.libraryMode  Media Library mode.
  * @param {Object}                               [props.mediaFrame] wp.media frame.
+ * @param {Function}                             [props.onFolderOffloadQueued] Refresh trees after enqueue.
  * @return {import('@wordpress/element').JSX.Element|null} Offload controls, or null when hidden.
  */
 export default function LibraryOffloadPanel({
@@ -35,6 +38,7 @@ export default function LibraryOffloadPanel({
 	selected,
 	libraryMode,
 	mediaFrame,
+	onFolderOffloadQueued,
 }) {
 	const groups = Array.isArray(sourceGroups) ? sourceGroups : [];
 	const [connectionId, setConnectionId] = useState(
@@ -64,6 +68,23 @@ export default function LibraryOffloadPanel({
 		setError('');
 		setNotice('');
 		try {
+			if (
+				args.scope === 'view' &&
+				organizerViewUsesFolderOffload(args.folder)
+			) {
+				await enqueueFolderOffload(apiFetch, args.folder, activeId);
+				setNotice(
+					__(
+						'Folder offload queued. You can close this tab; progress continues in the background.',
+						'wpchill-folders'
+					)
+				);
+				if (typeof onFolderOffloadQueued === 'function') {
+					onFolderOffloadQueued();
+				}
+				return;
+			}
+
 			const totals = await runLibraryOffloadBatches(
 				apiFetch,
 				activeId,

@@ -108,12 +108,12 @@ final class Attachment_Query_Filter {
 		}
 
 		if ( ! empty( $query_args['post__in'] ) ) {
-			$kept = array_values( array_diff( array_map( 'intval', (array) $query_args['post__in'] ), $assigned ) );
+			$kept                   = array_values( array_diff( array_map( 'intval', (array) $query_args['post__in'] ), $assigned ) );
 			$query_args['post__in'] = empty( $kept ) ? array( 0 ) : $kept;
 			return $query_args;
 		}
 
-		$existing = isset( $query_args['post__not_in'] ) ? array_map( 'intval', (array) $query_args['post__not_in'] ) : array();
+		$existing                   = isset( $query_args['post__not_in'] ) ? array_map( 'intval', (array) $query_args['post__not_in'] ) : array();
 		$query_args['post__not_in'] = array_values( array_unique( array_merge( $existing, $assigned ) ) );
 		return $query_args;
 	}

@@ -572,6 +572,7 @@ use WPChill\Folders\Storage\In_Memory_Provider_Map_Repository;
 use WPChill\Folders\Storage\Ingest_Service;
 use WPChill\Folders\Storage\Library_Offload_Service;
 use WPChill\Folders\Storage\Offload_Transfer_Service;
+use WPChill\Folders\Rest\Memberships_Controller;
 
 /**
  * @param int    $id       Attachment id.
@@ -798,6 +799,26 @@ wpchill_folders_offload_assert(
 	'folder view does not offload attachments outside the media folder'
 );
 
+$dest_local = wpchill_folders_offload_seed_attachment( 203, '2024/01/bird.jpg', 'BIRD' );
+$dest_key   = $xfer->offload_existing( $connection_id, 203, 'weddings/bird.jpg' );
+wpchill_folders_offload_assert( ! wpchill_folders_offload_is_error( $dest_key ), 'offload_existing accepts a destination key' );
+wpchill_folders_offload_assert(
+	isset( $store->objects['weddings/bird.jpg'] ) && 'BIRD' === $store->objects['weddings/bird.jpg']['body'],
+	'destination key stores the object under the folder prefix, not uploads/YYYY/MM'
+);
+wpchill_folders_offload_assert(
+	! isset( $store->objects['2024/01/bird.jpg'] ),
+	'destination key does not use the original attached-file path as the bucket key'
+);
+wpchill_folders_offload_assert(
+	'weddings/bird.jpg' === get_post_meta( 203, '_wp_attached_file', true ),
+	'destination key rewrites the attachment URL key'
+);
+wpchill_folders_offload_assert(
+	! is_file( $dest_local ),
+	'destination-key offload still removes the local original after a successful copy'
+);
+
 $empty = Source_Groups_Controller::offload_payload(
 	new WPChill_Folders_Offload_Test_Request(
 		array(
@@ -850,6 +871,70 @@ wpchill_folders_offload_assert(
 wpchill_folders_offload_assert(
 	isset( $library['done'] ) && true === $library['done'],
 	'entire-library offload reports done when the batch is complete'
+);
+
+$storage_folder = $folders->insert(
+	array(
+		'name'          => 'Weddings',
+		'slug'          => 'weddings',
+		'connection_id' => $connection_id,
+		'remote_prefix' => 'weddings/',
+	)
+);
+$storage_folder_id = (int) $storage_folder['id'];
+$assign_local      = wpchill_folders_offload_seed_attachment( 204, '2024/02/ring.jpg', 'RING' );
+
+$folder_service = new \WPChill\Folders\Folders\Folder_Service( $folders, $member_repo, $svc );
+Folders_Controller::set_service( $folder_service );
+Memberships_Controller::set_service( $memberships );
+
+class WPChill_Folders_Assign_Test_Request {
+	/**
+	 * @var array
+	 */
+	private $params;
+
+	/**
+	 * @param array $params Params.
+	 */
+	public function __construct( array $params = array() ) {
+		$this->params = $params;
+	}
+
+	/**
+	 * @param string $key Key.
+	 * @return mixed
+	 */
+	public function get_param( $key ) {
+		return array_key_exists( $key, $this->params ) ? $this->params[ $key ] : null;
+	}
+}
+
+$assigned = Memberships_Controller::assign_membership(
+	new WPChill_Folders_Assign_Test_Request(
+		array(
+			'folder_id'   => $storage_folder_id,
+			'object_id'   => 204,
+			'object_type' => 'attachment',
+		)
+	)
+);
+wpchill_folders_offload_assert( ! wpchill_folders_offload_is_error( $assigned ), 'assign into storage-residence folder succeeds' );
+wpchill_folders_offload_assert(
+	isset( $store->objects['weddings/ring.jpg'] ) && 'RING' === $store->objects['weddings/ring.jpg']['body'],
+	'assign of a local original copies onto the folder prefix destination key'
+);
+wpchill_folders_offload_assert(
+	! isset( $store->objects['2024/02/ring.jpg'] ),
+	'assign into storage-residence folder does not use uploads/YYYY/MM as the key'
+);
+wpchill_folders_offload_assert(
+	'weddings/ring.jpg' === get_post_meta( 204, '_wp_attached_file', true ),
+	'assign into storage-residence folder rewrites the attachment URL key'
+);
+wpchill_folders_offload_assert(
+	! is_file( $assign_local ),
+	'assign into storage-residence folder removes the local original after copy'
 );
 
 wpchill_folders_offload_rmdir( $GLOBALS['wpchill_folders_temp_dir'] );

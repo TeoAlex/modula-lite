@@ -16,6 +16,7 @@ import {
 	sourceGroupChildView,
 	sourceGroupPrefixView,
 } from './sourceGroups';
+import { folderTransferBadgeVisible } from './folderTransferStatus';
 
 /**
  * @param {Object}                                   props            Props.
@@ -237,6 +238,7 @@ function RemoteObjectActions({ groupId, objectKey, ingested, onIngest }) {
  * @param {Function}                               [props.onCreateChild] Create nested media folder.
  * @param {Function}                               [props.onRename]     Rename a storage-residence media folder.
  * @param {Function}                               [props.onDelete]     Delete a storage-residence media folder.
+ * @param {Object|null}                            [props.folderTransfer] Active folder transfer for badge.
  * @return {import('@wordpress/element').JSX.Element|null} Nested list, or null.
  */
 export default function SourceGroupTree({
@@ -254,6 +256,7 @@ export default function SourceGroupTree({
 	onCreateChild,
 	onRename,
 	onDelete,
+	folderTransfer = null,
 }) {
 	if (!Array.isArray(nodes) || nodes.length === 0) {
 		return null;
@@ -327,6 +330,18 @@ export default function SourceGroupTree({
 									<span className="wpchill-folders-tree__label">
 										{node.name}
 									</span>
+									{isFolder &&
+									folderTransferBadgeVisible(
+										folderTransfer,
+										node.folderId
+									) ? (
+										<span className="wpchill-folders-transfer-badge">
+											{__(
+												'Transferring',
+												'wpchill-folders'
+											)}
+										</span>
+									) : null}
 								</button>
 							) : (
 								<span
@@ -413,6 +428,7 @@ export default function SourceGroupTree({
 								onCreateChild={onCreateChild}
 								onRename={onRename}
 								onDelete={onDelete}
+								folderTransfer={folderTransfer}
 							/>
 						) : null}
 					</li>

@@ -6,6 +6,7 @@ import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
 import { isStorageOrganizerView } from './sourceGroups';
 
 const SOURCE_GROUPS_COLLECTION_PATH = '/wpchill-folders/v1/source-groups';
+const FOLDER_TRANSFERS_PATH = '/wpchill-folders/v1/folder-transfers';
 
 /**
  * @param {unknown}  groupId              Source group / connection id.
@@ -61,6 +62,55 @@ export function libraryOffloadRequest(
 }
 
 /**
+ * Folder offload enqueue (server queue; not the scope=view walker).
+ *
+ * @param {unknown} folderId     Local media folder id.
+ * @param {unknown} connectionId Storage connection id.
+ * @return {{ path: string, method: string, data: Object }} Enqueue request.
+ */
+export function folderOffloadEnqueueRequest(folderId, connectionId) {
+	return {
+		path: FOLDER_TRANSFERS_PATH,
+		method: 'POST',
+		data: {
+			type: 'folder_offload',
+			folder_id: Number(folderId),
+			connection_id: String(connectionId || ''),
+		},
+	};
+}
+
+/**
+ * @return {{ path: string, method: string }} Active folder transfer status.
+ */
+export function folderTransferStatusRequest() {
+	return {
+		path: FOLDER_TRANSFERS_PATH,
+		method: 'GET',
+	};
+}
+
+/**
+ * @return {{ path: string, method: string }} Cancel the active folder transfer.
+ */
+export function folderTransferCancelRequest() {
+	return {
+		path: `${FOLDER_TRANSFERS_PATH}/cancel`,
+		method: 'POST',
+	};
+}
+
+/**
+ * Whether Offload this view / Offload this folder should enqueue a folder transfer.
+ *
+ * @param {unknown} view Selected organizer view.
+ * @return {boolean} True for a local media folder id (not All).
+ */
+export function organizerViewUsesFolderOffload(view) {
+	return typeof view === 'number' && Number.isInteger(view) && view > 0;
+}
+
+/**
  * Walk library offload batches until the server reports done.
  *
  * @param {Function} fetcher apiFetch-like request runner.
@@ -103,6 +153,18 @@ export async function runLibraryOffloadBatches(fetcher, groupId, args) {
 	}
 
 	return totals;
+}
+
+/**
+ * Enqueue folder offload for a local media folder (tab may close).
+ *
+ * @param {Function} fetcher      apiFetch-like request runner.
+ * @param {unknown}  folderId     Media folder id.
+ * @param {unknown}  connectionId Storage connection id.
+ * @return {Promise<Object>} Transfer status payload.
+ */
+export async function enqueueFolderOffload(fetcher, folderId, connectionId) {
+	return fetcher(folderOffloadEnqueueRequest(folderId, connectionId));
 }
 
 /**

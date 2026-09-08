@@ -257,6 +257,25 @@ body.upload-php #wpbody-content:has(> .wpchill-folders-media-layout) {
 	line-height: 18px;
 }
 
+.wpchill-folders-transfer-badge {
+	flex: 0 0 auto;
+	margin-left: 6px;
+	padding: 0 6px;
+	border-radius: 9px;
+	background: #f0f6fc;
+	color: #2271b1;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+}
+
+.wpchill-folders-sidebar__transfer-notice {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 12px 12px;
+}
+
 .wpchill-folders-tree .wpchill-folders-tree {
 	margin: 2px 0 0 14px;
 }

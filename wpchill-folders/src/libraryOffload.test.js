@@ -4,10 +4,14 @@
 
 import {
 	entireLibraryOffloadSurface,
+	folderOffloadEnqueueRequest,
+	folderTransferCancelRequest,
+	folderTransferStatusRequest,
 	libraryOffloadRequest,
 	organizerSelectionOffloadAllowed,
 	organizerViewOffloadAllowed,
 	organizerViewOffloadNeedsConfirm,
+	organizerViewUsesFolderOffload,
 	runLibraryOffloadBatches,
 } from './libraryOffload';
 
@@ -71,6 +75,33 @@ describe('libraryOffloadRequest', () => {
 				scope: 'library',
 			},
 		});
+	});
+});
+
+describe('folderOffloadEnqueueRequest', () => {
+	it('enqueues folder offload instead of the scope=view walker', () => {
+		expect(folderOffloadEnqueueRequest(12, 'conn-1')).toEqual({
+			path: '/wpchill-folders/v1/folder-transfers',
+			method: 'POST',
+			data: {
+				type: 'folder_offload',
+				folder_id: 12,
+				connection_id: 'conn-1',
+			},
+		});
+		expect(folderTransferStatusRequest()).toEqual({
+			path: '/wpchill-folders/v1/folder-transfers',
+			method: 'GET',
+		});
+		expect(folderTransferCancelRequest()).toEqual({
+			path: '/wpchill-folders/v1/folder-transfers/cancel',
+			method: 'POST',
+		});
+	});
+
+	it('routes Offload this view on a media folder to folder offload', () => {
+		expect(organizerViewUsesFolderOffload(12)).toBe(true);
+		expect(organizerViewUsesFolderOffload('all')).toBe(false);
 	});
 });
 

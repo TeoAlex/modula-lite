@@ -84,17 +84,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', true );
 }
 
-$GLOBALS['wpchill_folders_test_actions']          = array();
-$GLOBALS['wpchill_folders_test_filters']          = array();
-$GLOBALS['wpchill_folders_test_options']          = array();
-$GLOBALS['wpchill_folders_insert_posts']          = 0;
-$GLOBALS['wpchill_folders_test_posts']            = array();
-$GLOBALS['wpchill_folders_test_postmeta']         = array();
-$GLOBALS['wpchill_folders_next_post_id']          = 100;
-$GLOBALS['wpchill_folders_media_handle_upload']   = 0;
-$GLOBALS['wpchill_folders_test_http']             = array();
-$GLOBALS['wpchill_folders_temp_dir']              = sys_get_temp_dir() . '/wpchill-offload-temp-' . uniqid( '', true );
-$GLOBALS['wpchill_folders_uploads_dir']           = sys_get_temp_dir() . '/wpchill-offload-uploads-' . uniqid( '', true );
+$GLOBALS['wpchill_folders_test_actions']        = array();
+$GLOBALS['wpchill_folders_test_filters']        = array();
+$GLOBALS['wpchill_folders_test_options']        = array();
+$GLOBALS['wpchill_folders_insert_posts']        = 0;
+$GLOBALS['wpchill_folders_test_posts']          = array();
+$GLOBALS['wpchill_folders_test_postmeta']       = array();
+$GLOBALS['wpchill_folders_next_post_id']        = 100;
+$GLOBALS['wpchill_folders_media_handle_upload'] = 0;
+$GLOBALS['wpchill_folders_test_http']           = array();
+$GLOBALS['wpchill_folders_temp_dir']            = sys_get_temp_dir() . '/wpchill-offload-temp-' . uniqid( '', true );
+$GLOBALS['wpchill_folders_uploads_dir']         = sys_get_temp_dir() . '/wpchill-offload-uploads-' . uniqid( '', true );
 
 mkdir( $GLOBALS['wpchill_folders_temp_dir'], 0700 );
 mkdir( $GLOBALS['wpchill_folders_uploads_dir'], 0700 );

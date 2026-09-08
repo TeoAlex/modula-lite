@@ -39,14 +39,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', true );
 }
 
-$GLOBALS['wpchill_folders_test_actions']       = array();
-$GLOBALS['wpchill_folders_test_http']          = array();
-$GLOBALS['wpchill_folders_test_http_body']     = '';
-$GLOBALS['wpchill_folders_test_http_code']     = 200;
-$GLOBALS['wpchill_folders_test_http_message']  = 'OK';
-$GLOBALS['wpchill_folders_test_http_handler']  = null;
-$GLOBALS['wpchill_folders_test_menus']         = array();
-$GLOBALS['wpchill_folders_test_options']       = array();
+$GLOBALS['wpchill_folders_test_actions']      = array();
+$GLOBALS['wpchill_folders_test_http']         = array();
+$GLOBALS['wpchill_folders_test_http_body']    = '';
+$GLOBALS['wpchill_folders_test_http_code']    = 200;
+$GLOBALS['wpchill_folders_test_http_message'] = 'OK';
+$GLOBALS['wpchill_folders_test_http_handler'] = null;
+$GLOBALS['wpchill_folders_test_menus']        = array();
+$GLOBALS['wpchill_folders_test_options']      = array();
 
 if ( ! function_exists( 'add_action' ) ) {
 	/**
@@ -266,16 +266,16 @@ $GLOBALS['wpchill_folders_test_http']         = array();
 $GLOBALS['wpchill_folders_test_http_code']    = 200;
 $GLOBALS['wpchill_folders_test_http_message'] = 'OK';
 $GLOBALS['wpchill_folders_test_http_body']    = '<not-xml';
-$list_garbage = $catalog->list_buckets( $credentials );
+$list_garbage                                 = $catalog->list_buckets( $credentials );
 wpchill_folders_bucket_assert(
 	wpchill_folders_bucket_is_error( $list_garbage ),
 	'unreadable ListBuckets body is an error so the UI can fall back to text'
 );
 
-$GLOBALS['wpchill_folders_test_http']      = array();
-$GLOBALS['wpchill_folders_test_http_code'] = 403;
+$GLOBALS['wpchill_folders_test_http']         = array();
+$GLOBALS['wpchill_folders_test_http_code']    = 403;
 $GLOBALS['wpchill_folders_test_http_message'] = 'Forbidden';
-$GLOBALS['wpchill_folders_test_http_body'] = '<?xml version="1.0" encoding="UTF-8"?>
+$GLOBALS['wpchill_folders_test_http_body']    = '<?xml version="1.0" encoding="UTF-8"?>
 <Error>
   <Code>AccessDenied</Code>
   <Message>Access Denied</Message>
@@ -317,7 +317,7 @@ wpchill_folders_bucket_assert(
 	'CreateBucket in us-east-1 has no LocationConstraint body'
 );
 
-$eu_credentials = array(
+$eu_credentials                            = array(
 	'endpoint'   => '',
 	'region'     => 'eu-west-1',
 	'access_key' => 'AKIA',
@@ -335,7 +335,7 @@ wpchill_folders_bucket_assert(
 	'CreateBucket outside us-east-1 sends LocationConstraint from the form region'
 );
 
-$custom_credentials = array(
+$custom_credentials                        = array(
 	'endpoint'   => 'https://s3.example.com',
 	'region'     => 'auto',
 	'access_key' => 'AKIA',
@@ -365,7 +365,7 @@ $GLOBALS['wpchill_folders_test_http_body']    = '<?xml version="1.0" encoding="U
   <Code>BucketAlreadyExists</Code>
   <Message>The requested bucket name is not available.</Message>
 </Error>';
-$create_denied = $catalog->create_bucket( $credentials, 'taken' );
+$create_denied                                = $catalog->create_bucket( $credentials, 'taken' );
 wpchill_folders_bucket_assert(
 	wpchill_folders_bucket_is_error( $create_denied ),
 	'CreateBucket name-taken is an error'
@@ -429,12 +429,12 @@ class WPChill_Folders_Bucket_Test_Request {
 	}
 }
 
-$memory_catalog = new In_Memory_Bucket_Catalog();
+$memory_catalog          = new In_Memory_Bucket_Catalog();
 $memory_catalog->buckets = array( 'archives', 'photos' );
 Connections_Controller::set_catalog( $memory_catalog );
 Connections_Controller::set_service( new Connection_Service( new In_Memory_Connection_Repository() ) );
 
-$list_req = new WPChill_Folders_Bucket_Test_Request(
+$list_req  = new WPChill_Folders_Bucket_Test_Request(
 	array(
 		'endpoint'   => '',
 		'region'     => 'us-east-1',
@@ -457,7 +457,7 @@ $create_req_rest = new WPChill_Folders_Bucket_Test_Request(
 		'bucket'     => 'brand-new',
 	)
 );
-$create_rest = Connections_Controller::create_bucket( $create_req_rest );
+$create_rest     = Connections_Controller::create_bucket( $create_req_rest );
 wpchill_folders_bucket_assert(
 	is_array( $create_rest ) && 'brand-new' === $create_rest['bucket'],
 	'connections REST create-bucket returns the created name'
@@ -471,7 +471,7 @@ $memory_catalog->list_error = array(
 	'code'    => 'wpchill_folders_list_buckets_failed',
 	'message' => 'Access Denied',
 );
-$list_fail = Connections_Controller::list_buckets( $list_req );
+$list_fail                  = Connections_Controller::list_buckets( $list_req );
 wpchill_folders_bucket_assert(
 	wpchill_folders_bucket_is_error( $list_fail ),
 	'connections REST list-buckets surfaces catalog errors'
@@ -482,7 +482,7 @@ $memory_catalog->create_error = array(
 	'code'    => 'wpchill_folders_create_bucket_failed',
 	'message' => 'The requested bucket name is not available.',
 );
-$create_fail = Connections_Controller::create_bucket( $create_req_rest );
+$create_fail                  = Connections_Controller::create_bucket( $create_req_rest );
 wpchill_folders_bucket_assert(
 	wpchill_folders_bucket_is_error( $create_fail ),
 	'connections REST create-bucket surfaces catalog errors'
@@ -504,9 +504,9 @@ $saved      = $saved_svc->create(
 	)
 );
 Connections_Controller::set_service( $saved_svc );
-$memory_catalog->create_error = null;
+$memory_catalog->create_error    = null;
 $memory_catalog->last_connection = null;
-$edit_list = Connections_Controller::list_buckets(
+$edit_list                       = Connections_Controller::list_buckets(
 	new WPChill_Folders_Bucket_Test_Request(
 		array(
 			'id'         => $saved['id'],

@@ -109,9 +109,15 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Rest\Memberships_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Objects_Controller::class, 'register_routes' ) );
 		if ( $this->config->storage() ) {
+			$this->maybe_load_action_scheduler();
 			add_action( 'rest_api_init', array( Rest\Source_Groups_Controller::class, 'register_routes' ) );
 			add_action( 'rest_api_init', array( Rest\Cloud_Delete_Controller::class, 'register_routes' ) );
 			add_action( 'rest_api_init', array( Rest\Connections_Controller::class, 'register_routes' ) );
+			add_action( 'rest_api_init', array( Rest\Folder_Transfers_Controller::class, 'register_routes' ) );
+			add_action(
+				Storage\Folder_Transfer_Service::HOOK_PROCESS,
+				array( Rest\Folder_Transfers_Controller::class, 'process_hook' )
+			);
 			Admin\Folders_Settings::register_hooks();
 			Storage\Attachment_Url_Rewriter::register(
 				Rest\Source_Groups_Controller::provider_maps(),
@@ -120,5 +126,24 @@ final class Plugin {
 		}
 		Admin\Media_Library::register_hooks();
 		Admin\Upload_Into_Folder::register_hooks();
+	}
+
+	/**
+	 * Vendor Action Scheduler inside the Folders copy unit (no Modula import).
+	 *
+	 * @return void
+	 */
+	private function maybe_load_action_scheduler() {
+		if ( function_exists( 'as_enqueue_async_action' ) ) {
+			return;
+		}
+		// Minimal CLI harnesses define ABSPATH as a non-path; skip until WordPress is real.
+		if ( ! defined( 'ABSPATH' ) || ! is_string( ABSPATH ) || ! is_dir( ABSPATH ) ) {
+			return;
+		}
+		$file = WPCHILL_FOLDERS_PATH . 'includes/libraries/action-scheduler/action-scheduler.php';
+		if ( is_readable( $file ) ) {
+			require_once $file;
+		}
 	}
 }

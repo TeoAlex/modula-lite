@@ -1,7 +1,4 @@
-import {
-	FOLDER_VIEW_ALL,
-	FOLDER_VIEW_UNCATEGORIZED,
-} from './mediaLibraryView';
+import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
 import {
 	nextUploaderMultipartParams,
 	nextUploaderSettings,
@@ -86,12 +83,7 @@ describe('nextUploaderSettings', () => {
 
 	it('points plupload at the transfer route when a remote prefix is selected', () => {
 		expect(
-			nextUploaderSettings(
-				wpDefaults,
-				'conn-1::photos/',
-				groups,
-				options
-			)
+			nextUploaderSettings(wpDefaults, 'conn-1::photos/', groups, options)
 		).toEqual({
 			url: 'https://example.test/wp-json/wpchill-folders/v1/source-groups/conn-1/transfer',
 			multipart_params: {
@@ -104,16 +96,16 @@ describe('nextUploaderSettings', () => {
 	});
 
 	it('points plupload at the transfer route when the source group root is selected', () => {
-		expect(nextUploaderSettings(wpDefaults, 'conn-1', groups, options)).toEqual(
-			{
-				url: 'https://example.test/wp-json/wpchill-folders/v1/source-groups/conn-1/transfer',
-				multipart_params: {
-					action: 'upload-attachment',
-					_wpnonce: 'media',
-				},
-				headers: { 'X-WP-Nonce': 'restnonce' },
-			}
-		);
+		expect(
+			nextUploaderSettings(wpDefaults, 'conn-1', groups, options)
+		).toEqual({
+			url: 'https://example.test/wp-json/wpchill-folders/v1/source-groups/conn-1/transfer',
+			multipart_params: {
+				action: 'upload-attachment',
+				_wpnonce: 'media',
+			},
+			headers: { 'X-WP-Nonce': 'restnonce' },
+		});
 	});
 
 	it('keeps WordPress async-upload when All is selected', () => {
@@ -156,7 +148,7 @@ describe('nextUploaderSettings', () => {
 		});
 	});
 
-	it('keeps WordPress async-upload when a media folder is selected', () => {
+	it('keeps WordPress async-upload when a local media folder is selected', () => {
 		expect(nextUploaderSettings(wpDefaults, 12, groups, options)).toEqual({
 			url: 'https://example.test/wp-admin/async-upload.php',
 			multipart_params: {
@@ -165,6 +157,37 @@ describe('nextUploaderSettings', () => {
 				wpchill_folder: '12',
 			},
 			headers: {},
+		});
+	});
+
+	it('points plupload at offload transfer for a storage-residence media folder', () => {
+		expect(
+			nextUploaderSettings(wpDefaults, 12, groups, {
+				...options,
+				sourceChildren: {
+					'conn-1': {
+						'': [
+							{
+								key: 'weddings/',
+								name: 'Weddings',
+								kind: 'folder',
+								folderId: 12,
+								ingested: false,
+							},
+						],
+					},
+				},
+			})
+		).toEqual({
+			url: 'https://example.test/wp-json/wpchill-folders/v1/source-groups/conn-1/transfer',
+			multipart_params: {
+				action: 'upload-attachment',
+				_wpnonce: 'media',
+				wpchill_folder: '12',
+				parent_key: 'weddings/',
+				folder_id: '12',
+			},
+			headers: { 'X-WP-Nonce': 'restnonce' },
 		});
 	});
 

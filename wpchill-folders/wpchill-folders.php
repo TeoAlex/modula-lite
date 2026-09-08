@@ -57,12 +57,16 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-s3-compatible-object-store.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-offload-transfer-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-library-offload-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-folder-transfer-copier.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-offload-folder-transfer-copier.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-folder-transfer-state.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-folder-transfer-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-attachment-url-rewriter.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-status-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-source-groups-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-cloud-delete-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-connections-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folder-transfers-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folders-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-memberships-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-objects-controller.php';

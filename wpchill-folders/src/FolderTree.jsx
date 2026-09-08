@@ -15,6 +15,7 @@ import {
 	ROW_ACTION_SLOT_MEDIA_FOLDER,
 	rowActionEventDetail,
 } from './rowActions';
+import { folderTransferBadgeVisible } from './folderTransferStatus';
 
 /**
  * @param {Object}   props Props.
@@ -149,6 +150,7 @@ function rowDropClass(hint, id) {
  * @param {(id: number, name: string) => void} [props.onDelete] Delete media folder.
  * @param {(view: number) => void}       [props.onMoveSelected] Move selected attachments into this folder.
  * @param {(id: number) => void}         [props.onOffload] Offload this folder onto a storage connection.
+ * @param {Object|null}                  [props.folderTransfer] Active folder transfer for badge.
  * @param {Array<{ id: string, label: string }>} [props.hostActions] Host-registered row actions.
  * @return {import('@wordpress/element').JSX.Element|null} Nested list, or null.
  */
@@ -164,6 +166,7 @@ export default function FolderTree({
 	onDelete,
 	onMoveSelected,
 	onOffload,
+	folderTransfer = null,
 	hostActions = [],
 }) {
 	const [draggingId, setDraggingId] = useState(null);
@@ -269,6 +272,14 @@ export default function FolderTree({
 								<span className="wpchill-folders-tree__label">
 									{node.name}
 								</span>
+								{folderTransferBadgeVisible(
+									folderTransfer,
+									id
+								) ? (
+									<span className="wpchill-folders-transfer-badge">
+										{__('Transferring', 'wpchill-folders')}
+									</span>
+								) : null}
 								<span className="wpchill-folders-tree__count">
 									{mediaFolderCount(node.object_count)}
 								</span>
@@ -297,6 +308,7 @@ export default function FolderTree({
 								onDelete={onDelete}
 								onMoveSelected={onMoveSelected}
 								onOffload={onOffload}
+								folderTransfer={folderTransfer}
 								hostActions={hostActions}
 							/>
 						) : null}

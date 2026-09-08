@@ -30,6 +30,7 @@ $skip = array(
 	'/build/',
 	'/node_modules/',
 	'/vendor/',
+	'/includes/libraries/action-scheduler/',
 );
 
 $iterator = new RecursiveIteratorIterator(

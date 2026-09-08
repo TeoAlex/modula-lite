@@ -12,6 +12,7 @@ import {
 	sourceGroupChildrenRequest,
 	sourceGroupChildView,
 	sourceGroupPrefixView,
+	storageResidenceTransferTarget,
 	usesOffloadTransfer,
 	visibleSourceGroups,
 } from './sourceGroups';
@@ -76,10 +77,48 @@ describe('usesOffloadTransfer', () => {
 		expect(usesOffloadTransfer('conn-1::photos/', groups)).toBe(true);
 	});
 
-	it('is not used for All, Uncategorized, or a media folder', () => {
+	it('is not used for All, Uncategorized, or a local media folder', () => {
 		expect(usesOffloadTransfer('all', groups)).toBe(false);
 		expect(usesOffloadTransfer('uncategorized', groups)).toBe(false);
 		expect(usesOffloadTransfer(12, groups)).toBe(false);
+	});
+
+	it('is used for a storage-residence media folder view', () => {
+		expect(
+			usesOffloadTransfer(12, groups, {
+				'conn-1': {
+					'': [
+						{
+							key: 'weddings/',
+							kind: 'folder',
+							folderId: 12,
+						},
+					],
+				},
+			})
+		).toBe(true);
+	});
+});
+
+describe('storageResidenceTransferTarget', () => {
+	it('resolves connection + remote prefix for a storage-residence folder id', () => {
+		expect(
+			storageResidenceTransferTarget(12, {
+				'conn-1': {
+					'': [
+						{
+							key: 'weddings/',
+							kind: 'folder',
+							folderId: 12,
+						},
+					],
+				},
+			})
+		).toEqual({
+			groupId: 'conn-1',
+			parentKey: 'weddings/',
+			folderId: 12,
+		});
 	});
 });
 

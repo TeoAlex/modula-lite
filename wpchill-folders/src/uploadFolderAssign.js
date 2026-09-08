@@ -7,7 +7,12 @@ import {
 	FOLDER_VIEW_UNCATEGORIZED,
 	parseFolderView,
 } from './mediaLibraryView';
-import { offloadTransferUrl, parseSourceGroupView, usesOffloadTransfer } from './sourceGroups';
+import {
+	offloadTransferUrl,
+	parseSourceGroupView,
+	storageResidenceTransferTarget,
+	usesOffloadTransfer,
+} from './sourceGroups';
 
 /**
  * @param {unknown} folderView Selected folder view.
@@ -56,33 +61,45 @@ function isTransferUploaderUrl(url) {
  * @param {Record<string, unknown>} existing Current uploader settings.
  * @param {unknown}                 view     Selected organizer view.
  * @param {Array<{ id: string }>}   groups   Visible source groups.
- * @param {{ restUrl?: unknown, restNonce?: unknown, wpUploadUrl?: unknown }} [options] REST + WP upload URL.
+ * @param {{ restUrl?: unknown, restNonce?: unknown, wpUploadUrl?: unknown, sourceChildren?: unknown }} [options] REST + WP upload URL.
  * @return {{ url: unknown, multipart_params: Record<string, unknown>, headers: Record<string, unknown> }}
  */
-export function nextUploaderSettings(
-	existing,
-	view,
-	groups,
-	options = {}
-) {
+export function nextUploaderSettings(existing, view, groups, options = {}) {
 	const current = existing && typeof existing === 'object' ? existing : {};
 	const groupsList = groups || [];
-	const offload = usesOffloadTransfer(view, groupsList);
+	const sourceChildren = options.sourceChildren;
+	const residence = storageResidenceTransferTarget(view, sourceChildren);
 	const parsed = parseSourceGroupView(view, groupsList);
-	const folderView = offload ? 'all' : view;
+	const offload = usesOffloadTransfer(view, groupsList, sourceChildren);
+	const folderView = residence ? residence.folderId : offload ? 'all' : view;
 	const multipart_params = nextUploaderMultipartParams(
 		current.multipart_params || {},
 		folderView
 	);
 
-	if (offload && parsed) {
-		if (parsed.parentKey !== '') {
-			multipart_params.parent_key = parsed.parentKey;
+	if (offload) {
+		const groupId = residence
+			? residence.groupId
+			: parsed
+				? parsed.groupId
+				: '';
+		const parentKey = residence
+			? residence.parentKey
+			: parsed
+				? parsed.parentKey
+				: '';
+		if (parentKey !== '') {
+			multipart_params.parent_key = parentKey;
 		} else {
 			delete multipart_params.parent_key;
 		}
+		if (residence) {
+			multipart_params.folder_id = String(residence.folderId);
+		} else {
+			delete multipart_params.folder_id;
+		}
 		return {
-			url: offloadTransferUrl(options.restUrl, parsed.groupId),
+			url: offloadTransferUrl(options.restUrl, groupId),
 			multipart_params,
 			headers: {
 				...(current.headers || {}),
@@ -92,6 +109,7 @@ export function nextUploaderSettings(
 	}
 
 	delete multipart_params.parent_key;
+	delete multipart_params.folder_id;
 	const headers = { ...(current.headers || {}) };
 	delete headers['X-WP-Nonce'];
 
