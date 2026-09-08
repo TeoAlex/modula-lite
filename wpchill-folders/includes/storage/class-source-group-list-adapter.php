@@ -18,7 +18,7 @@ interface Source_Group_List_Adapter {
 	 * List children under a remote prefix (empty string = group root).
 	 *
 	 * @param string $parent_key Remote prefix key, or empty for the group root.
-	 * @return array Rows the host or later tickets interpret.
+	 * @return array[] Rows with key, name, kind (prefix|object), and ingested (false until ingest).
 	 */
 	public function list_children( $parent_key = '' );
 }

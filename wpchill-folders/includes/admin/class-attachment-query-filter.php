@@ -9,6 +9,8 @@ namespace WPChill\Folders\Admin;
 
 use WPChill\Folders\Folders\Folder_Repository;
 use WPChill\Folders\Memberships\Membership_Repository;
+use WPChill\Folders\Plugin;
+use WPChill\Folders\Rest\Source_Groups_Controller;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,6 +48,11 @@ final class Attachment_Query_Filter {
 	 * @return array
 	 */
 	public function apply( array $query_args, $folder ) {
+		if ( $this->is_storage_organizer_view( $folder ) ) {
+			$query_args['post__in'] = array( 0 );
+			return $query_args;
+		}
+
 		$folder = $this->normalize_folder( $folder );
 
 		if ( 'all' === $folder ) {
@@ -132,5 +139,38 @@ final class Attachment_Query_Filter {
 		}
 
 		return 'all';
+	}
+
+	/**
+	 * Source group / remote prefix views are not media folders. Until ingest,
+	 * browsing them must not show the previous media-folder attachment query.
+	 *
+	 * @param mixed $folder Raw view.
+	 * @return bool
+	 */
+	private function is_storage_organizer_view( $folder ) {
+		if ( ! is_string( $folder ) || '' === $folder ) {
+			return false;
+		}
+		if ( ! class_exists( '\WPChill\Folders\Plugin', false ) || ! Plugin::is_loaded() ) {
+			return false;
+		}
+		if ( ! Plugin::instance()->config()->storage() ) {
+			return false;
+		}
+
+		$payload = Source_Groups_Controller::get_source_groups_payload();
+		$groups  = isset( $payload['groups'] ) && is_array( $payload['groups'] ) ? $payload['groups'] : array();
+		foreach ( $groups as $group ) {
+			$id = isset( $group['id'] ) ? (string) $group['id'] : '';
+			if ( '' === $id ) {
+				continue;
+			}
+			if ( $folder === $id || 0 === strpos( $folder, $id . '::' ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

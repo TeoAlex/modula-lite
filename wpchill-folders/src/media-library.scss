@@ -112,7 +112,7 @@ body.upload-php #wpbody-content:has(> .wpchill-folders-media-layout) {
 	--wpchill-folders-modal-sidebar-width: 240px;
 }
 
-.attachments-browser>.wpchill-folders-sidebar--modal {
+.attachments-browser > .wpchill-folders-sidebar--modal {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -129,10 +129,12 @@ body.upload-php #wpbody-content:has(> .wpchill-folders-media-layout) {
  * WP 6.x wraps the grid in `.attachments-wrapper`; older markup keeps
  * `.attachments` as a direct child — cover both.
  */
-.attachments-browser:has(> .wpchill-folders-sidebar--modal)>.media-toolbar,
-.attachments-browser:has(> .wpchill-folders-sidebar--modal)>.uploader-inline,
-.attachments-browser:has(> .wpchill-folders-sidebar--modal)>.attachments,
-.attachments-browser:has(> .wpchill-folders-sidebar--modal) .attachments-wrapper>.attachments {
+.attachments-browser:has(> .wpchill-folders-sidebar--modal) > .media-toolbar,
+.attachments-browser:has(> .wpchill-folders-sidebar--modal) > .uploader-inline,
+.attachments-browser:has(> .wpchill-folders-sidebar--modal) > .attachments,
+.attachments-browser:has(> .wpchill-folders-sidebar--modal)
+	.attachments-wrapper
+	> .attachments {
 	left: var(--wpchill-folders-modal-sidebar-width, 240px);
 }
 
@@ -157,7 +159,7 @@ body.upload-php #wpbody-content:has(> .wpchill-folders-media-layout) {
 	padding-bottom: 65px;
 }
 
-.wpchill-folders-media-content>.wrap {
+.wpchill-folders-media-content > .wrap {
 	margin: 0;
 }
 
@@ -165,7 +167,8 @@ body.upload-php #wpbody-content:has(> .wpchill-folders-media-layout) {
 	margin: 0;
 }
 
-.wpchill-folders-sidebar:not(.wpchill-folders-sidebar--modal) .wpchill-folders-sidebar__nav {
+.wpchill-folders-sidebar:not(.wpchill-folders-sidebar--modal)
+	.wpchill-folders-sidebar__nav {
 	flex: 1 1 auto;
 	min-height: 0;
 	display: flex;
@@ -173,11 +176,13 @@ body.upload-php #wpbody-content:has(> .wpchill-folders-media-layout) {
 	overflow: hidden;
 }
 
-.wpchill-folders-sidebar.is-collapsed:not(.wpchill-folders-sidebar--modal) .wpchill-folders-sidebar__nav {
+.wpchill-folders-sidebar.is-collapsed:not(.wpchill-folders-sidebar--modal)
+	.wpchill-folders-sidebar__nav {
 	display: none;
 }
 
-.wpchill-folders-sidebar:not(.wpchill-folders-sidebar--modal) .wpchill-folders-sidebar__scroll {
+.wpchill-folders-sidebar:not(.wpchill-folders-sidebar--modal)
+	.wpchill-folders-sidebar__scroll {
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: auto;
@@ -191,13 +196,65 @@ body.upload-php #wpbody-content:has(> .wpchill-folders-media-layout) {
 	list-style: none;
 }
 
-.wpchill-folders-special-views>li,
-.wpchill-folders-source-groups>li {
+.wpchill-folders-special-views > li,
+.wpchill-folders-source-groups > li {
 	margin: 0 0 4px;
 }
 
 .wpchill-folders-source-groups {
 	margin-bottom: 8px;
+}
+
+.wpchill-folders-source-groups .wpchill-folders-tree {
+	margin: 2px 0 8px 8px;
+}
+
+.wpchill-folders-tree__caret {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 20px;
+	width: 20px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #787c82;
+	cursor: pointer;
+}
+
+.wpchill-folders-tree__caret:hover,
+.wpchill-folders-tree__caret:focus {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.wpchill-folders-tree__caret .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+.wpchill-folders-tree__caret-spacer {
+	flex: 0 0 20px;
+	width: 20px;
+}
+
+.wpchill-folders-tree__object {
+	cursor: default;
+}
+
+.wpchill-folders-ingested-badge {
+	flex: 0 0 auto;
+	margin-left: auto;
+	padding: 0 6px;
+	border-radius: 9px;
+	background: #e2eef9;
+	color: #135e96;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
 }
 
 .wpchill-folders-tree .wpchill-folders-tree {
@@ -411,8 +468,10 @@ body.wpchill-folders-folder-drag .wpchill-folders-tree__root-drop {
 		width: 100%;
 	}
 
-	.wpchill-folders-sidebar:not(.wpchill-folders-sidebar--modal) .wpchill-folders-sidebar__nav,
-	.wpchill-folders-sidebar:not(.wpchill-folders-sidebar--modal) .wpchill-folders-sidebar__scroll {
+	.wpchill-folders-sidebar:not(.wpchill-folders-sidebar--modal)
+		.wpchill-folders-sidebar__nav,
+	.wpchill-folders-sidebar:not(.wpchill-folders-sidebar--modal)
+		.wpchill-folders-sidebar__scroll {
 		overflow: visible;
 		flex: 0 1 auto;
 		min-height: 0;

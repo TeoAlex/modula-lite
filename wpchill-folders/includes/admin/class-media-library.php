@@ -10,6 +10,7 @@ namespace WPChill\Folders\Admin;
 use WPChill\Folders\Memberships\Wpdb_Membership_Repository;
 use WPChill\Folders\Plugin;
 use WPChill\Folders\Rest\Folders_Controller;
+use WPChill\Folders\Rest\Source_Groups_Controller;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -175,7 +176,10 @@ final class Media_Library {
 			$plugin  = Plugin::instance();
 			$storage = $plugin->config()->storage();
 			if ( $storage ) {
-				$source_groups = $plugin->source_groups()->summaries();
+				$payload       = Source_Groups_Controller::get_source_groups_payload();
+				$source_groups = isset( $payload['groups'] ) && is_array( $payload['groups'] )
+					? $payload['groups']
+					: array();
 			}
 			$row_actions['media_folder']  = $plugin->row_actions()->for_slot( 'media_folder' );
 			$row_actions['remote_prefix'] = $plugin->row_actions()->for_slot( 'remote_prefix' );

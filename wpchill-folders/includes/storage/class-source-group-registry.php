@@ -70,6 +70,23 @@ final class Source_Group_Registry {
 	}
 
 	/**
+	 * @param string $id Source group id.
+	 * @return array{id:string,label:string,adapter:Source_Group_List_Adapter}|null
+	 */
+	public function find( $id ) {
+		if ( ! $this->entitled ) {
+			return null;
+		}
+
+		$id = sanitize_key( (string) $id );
+		if ( '' === $id || ! isset( $this->groups[ $id ] ) ) {
+			return null;
+		}
+
+		return $this->groups[ $id ];
+	}
+
+	/**
 	 * Public source-group rows (no list adapters).
 	 *
 	 * @return array[]

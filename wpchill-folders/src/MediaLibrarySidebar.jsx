@@ -69,9 +69,17 @@ import {
 	writeSidebarChrome,
 } from './sidebarChrome';
 import { filterFolderTreeByName } from './treeSearch';
-import { isSourceGroupView, visibleSourceGroups } from './sourceGroups';
+import SourceGroupTree from './SourceGroupTree';
+import {
+	childrenFromPayload,
+	isStorageOrganizerView,
+	sourceGroupChildrenRequest,
+	sourceGroupPrefixView,
+	visibleSourceGroups,
+} from './sourceGroups';
 import {
 	ROW_ACTION_SLOT_MEDIA_FOLDER,
+	ROW_ACTION_SLOT_REMOTE_PREFIX,
 	rowActionsForSlot,
 } from './rowActions';
 
@@ -138,6 +146,13 @@ export default function MediaLibrarySidebar({
 		() => rowActionsForSlot(rowActions, ROW_ACTION_SLOT_MEDIA_FOLDER),
 		[rowActions]
 	);
+	const remotePrefixHostActions = useMemo(
+		() => rowActionsForSlot(rowActions, ROW_ACTION_SLOT_REMOTE_PREFIX),
+		[rowActions]
+	);
+	const [sourceChildren, setSourceChildren] = useState({});
+	const [expandedPrefixes, setExpandedPrefixes] = useState({});
+	const sourceLoadRef = useRef({});
 	const [error, setError] = useState('');
 	const [dropHint, setDropHint] = useState(null);
 	const [nameDialog, setNameDialog] = useState(null);
@@ -232,7 +247,11 @@ export default function MediaLibrarySidebar({
 
 	const applyView = useCallback(
 		(view) => {
-			if (isSourceGroupView(view, extraSourceGroups)) {
+			if (isStorageOrganizerView(view, extraSourceGroups)) {
+				if (libraryMode === 'list') {
+					return;
+				}
+				applyFolderSelection(view, libraryMode, mediaFrame);
 				return;
 			}
 			applyFolderSelection(view, libraryMode, mediaFrame);
@@ -240,12 +259,44 @@ export default function MediaLibrarySidebar({
 		[extraSourceGroups, libraryMode, mediaFrame]
 	);
 
+	const loadSourceGroupChildren = useCallback(
+		async (groupId, parentKey = '') => {
+			const loadKey = sourceGroupPrefixView(groupId, parentKey);
+			if (sourceLoadRef.current[loadKey]) {
+				return;
+			}
+			sourceLoadRef.current[loadKey] = true;
+			try {
+				const data = await apiFetch(
+					sourceGroupChildrenRequest(groupId, parentKey)
+				);
+				const children = childrenFromPayload(data);
+				setSourceChildren((prev) => ({
+					...prev,
+					[groupId]: {
+						...(prev[groupId] || {}),
+						[parentKey]: children,
+					},
+				}));
+			} catch (err) {
+				sourceLoadRef.current[loadKey] = false;
+				setError(
+					restErrorMessage(
+						err,
+						__('Could not list storage objects.', 'wpchill-folders')
+					)
+				);
+			}
+		},
+		[]
+	);
+
 	const loadTree = useCallback(
 		async (preferredView) => {
 			const data = await apiFetch(treeRequest());
 			const unwrapped = unwrapTreeResponse(data);
 			const nextTree = unwrapped.tree;
-			const resolved = isSourceGroupView(
+			const resolved = isStorageOrganizerView(
 				preferredView,
 				extraSourceGroups
 			)
@@ -316,6 +367,12 @@ export default function MediaLibrarySidebar({
 	]);
 
 	useEffect(() => {
+		extraSourceGroups.forEach((group) => {
+			loadSourceGroupChildren(group.id, '');
+		});
+	}, [extraSourceGroups, loadSourceGroupChildren]);
+
+	useEffect(() => {
 		/**
 		 * @param {DragEvent} event Drag start.
 		 * @return {void}
@@ -371,13 +428,28 @@ export default function MediaLibrarySidebar({
 
 	const onSelect = (view) => {
 		setSelected(view);
-		if (isSourceGroupView(view, extraSourceGroups)) {
+		applyView(view);
+		if (isStorageOrganizerView(view, extraSourceGroups)) {
 			return;
 		}
-		applyView(view);
 		if (startupEnabled) {
 			persistChrome({ folderView: view });
 		}
+	};
+
+	const onTogglePrefix = (groupId, prefixKey) => {
+		setExpandedPrefixes((prev) => {
+			const groupExpanded = prev[groupId] || {};
+			const nextOpen = groupExpanded[prefixKey] !== true;
+			return {
+				...prev,
+				[groupId]: {
+					...groupExpanded,
+					[prefixKey]: nextOpen,
+				},
+			};
+		});
+		loadSourceGroupChildren(groupId, prefixKey);
 	};
 
 	const runMembershipRequests = async (objectIds, targetView) => {
@@ -868,30 +940,53 @@ export default function MediaLibrarySidebar({
 
 					{extraSourceGroups.length > 0 ? (
 						<ul className="wpchill-folders-source-groups">
-							{extraSourceGroups.map((group) => (
-								<li key={group.id}>
-									<button
-										type="button"
-										className={specialButtonClass(
-											group.id
-										)}
-										aria-current={
-											selected === group.id
-												? 'true'
-												: undefined
-										}
-										onClick={() => onSelect(group.id)}
-									>
-										<span
-											className="dashicons dashicons-cloud"
-											aria-hidden="true"
+							{extraSourceGroups.map((group) => {
+								const groupMap = sourceChildren[group.id] || {};
+								const rootNodes = groupMap[''] || [];
+								return (
+									<li key={group.id}>
+										<button
+											type="button"
+											className={specialButtonClass(
+												group.id
+											)}
+											aria-current={
+												selected === group.id
+													? 'true'
+													: undefined
+											}
+											onClick={() => onSelect(group.id)}
+										>
+											<span
+												className="dashicons dashicons-cloud"
+												aria-hidden="true"
+											/>
+											<span className="wpchill-folders-tree__label">
+												{group.label}
+											</span>
+										</button>
+										<SourceGroupTree
+											groupId={group.id}
+											nodes={rootNodes}
+											selected={selected}
+											onSelect={onSelect}
+											childrenByParent={groupMap}
+											expandedKeys={
+												expandedPrefixes[group.id] || {}
+											}
+											onTogglePrefix={(prefixKey) =>
+												onTogglePrefix(
+													group.id,
+													prefixKey
+												)
+											}
+											hostActions={
+												remotePrefixHostActions
+											}
 										/>
-										<span className="wpchill-folders-tree__label">
-											{group.label}
-										</span>
-									</button>
-								</li>
-							))}
+									</li>
+								);
+							})}
 						</ul>
 					) : null}
 

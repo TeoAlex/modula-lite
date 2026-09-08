@@ -3,7 +3,12 @@
  */
 
 import {
+	childrenFromPayload,
+	ingestedBadgeVisible,
+	isRemotePrefixView,
 	isSourceGroupView,
+	sourceGroupChildrenRequest,
+	sourceGroupPrefixView,
 	visibleSourceGroups,
 } from './sourceGroups';
 import {
@@ -17,9 +22,9 @@ describe('visibleSourceGroups', () => {
 	const dummy = [{ id: 'dummy', label: 'Dummy Drive' }];
 
 	it('hides source groups when storage entitlement is off', () => {
-		expect(visibleSourceGroups({ storage: false, sourceGroups: dummy })).toEqual(
-			[]
-		);
+		expect(
+			visibleSourceGroups({ storage: false, sourceGroups: dummy })
+		).toEqual([]);
 		expect(
 			visibleSourceGroups({ storage: undefined, sourceGroups: dummy })
 		).toEqual([]);
@@ -43,6 +48,101 @@ describe('isSourceGroupView', () => {
 		expect(isSourceGroupView('all', groups)).toBe(false);
 		expect(isSourceGroupView('uncategorized', groups)).toBe(false);
 		expect(isSourceGroupView(12, groups)).toBe(false);
+	});
+});
+
+describe('sourceGroupChildrenRequest', () => {
+	it('is prefix-scoped on wpchill-folders/v1', () => {
+		expect(sourceGroupChildrenRequest('dummy', '')).toEqual({
+			path: '/wpchill-folders/v1/source-groups/dummy/children',
+			method: 'GET',
+		});
+		expect(sourceGroupChildrenRequest('dummy', 'photos/')).toEqual({
+			path: '/wpchill-folders/v1/source-groups/dummy/children?parent_key=photos%2F',
+			method: 'GET',
+		});
+	});
+});
+
+describe('childrenFromPayload', () => {
+	it('keeps never-ingested prefixes and objects', () => {
+		expect(
+			childrenFromPayload({
+				children: [
+					{
+						key: 'photos/',
+						name: 'photos',
+						kind: 'prefix',
+						ingested: false,
+					},
+					{
+						key: 'readme.txt',
+						name: 'readme.txt',
+						kind: 'object',
+						ingested: false,
+					},
+				],
+			})
+		).toEqual([
+			{
+				key: 'photos/',
+				name: 'photos',
+				kind: 'prefix',
+				ingested: false,
+			},
+			{
+				key: 'readme.txt',
+				name: 'readme.txt',
+				kind: 'object',
+				ingested: false,
+			},
+		]);
+	});
+
+	it('treats missing ingested as empty badge', () => {
+		expect(
+			childrenFromPayload({
+				children: [{ key: 'a.jpg', name: 'a.jpg', kind: 'object' }],
+			})
+		).toEqual([
+			{
+				key: 'a.jpg',
+				name: 'a.jpg',
+				kind: 'object',
+				ingested: false,
+			},
+		]);
+	});
+});
+
+describe('sourceGroupPrefixView', () => {
+	it('encodes a remote prefix under a source group', () => {
+		expect(sourceGroupPrefixView('dummy', '')).toBe('dummy');
+		expect(sourceGroupPrefixView('dummy', 'photos/')).toBe(
+			'dummy::photos/'
+		);
+	});
+});
+
+describe('isRemotePrefixView', () => {
+	const groups = [{ id: 'dummy', label: 'Dummy Drive' }];
+
+	it('recognizes a remote prefix under a source group', () => {
+		expect(isRemotePrefixView('dummy::photos/', groups)).toBe(true);
+	});
+
+	it('rejects the source group root and media folder views', () => {
+		expect(isRemotePrefixView('dummy', groups)).toBe(false);
+		expect(isRemotePrefixView('all', groups)).toBe(false);
+		expect(isRemotePrefixView(12, groups)).toBe(false);
+	});
+});
+
+describe('ingestedBadgeVisible', () => {
+	it('is empty until ingest exists', () => {
+		expect(ingestedBadgeVisible(false)).toBe(false);
+		expect(ingestedBadgeVisible(undefined)).toBe(false);
+		expect(ingestedBadgeVisible(true)).toBe(true);
 	});
 });
 
