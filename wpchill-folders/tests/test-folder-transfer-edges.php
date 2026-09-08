@@ -508,11 +508,27 @@ $local_ceremony = $child_folders->create(
 wpchill_folders_xfer_edges_assert( is_array( $local_ceremony ), 'child-only: Ceremony creates under local Weddings' );
 $local_ceremony_id = (int) $local_ceremony['id'];
 
+$local_reception = $child_folders->create(
+	array(
+		'name'      => 'Reception',
+		'parent_id' => $local_ceremony_id,
+	)
+);
+wpchill_folders_xfer_edges_assert( is_array( $local_reception ), 'child-only: Reception creates under Ceremony' );
+$local_reception_id = (int) $local_reception['id'];
+
 update_post_meta( 401, '_wp_attached_file', '2024/02/aisle.jpg' );
+update_post_meta( 402, '_wp_attached_file', '2024/02/toast.jpg' );
 $child_memberships->assign(
 	array(
 		'folder_id' => $local_ceremony_id,
 		'object_id' => 401,
+	)
+);
+$child_memberships->assign(
+	array(
+		'folder_id' => $local_reception_id,
+		'object_id' => 402,
 	)
 );
 
@@ -528,6 +544,14 @@ wpchill_folders_xfer_edges_assert(
 		&& null === $ceremony_only['parent_id'],
 	'offloading Ceremony only uses ceremony/ at the connection root'
 );
+$reception_only = $child_folders->find( $local_reception_id );
+wpchill_folders_xfer_edges_assert(
+	is_array( $reception_only )
+		&& $child_connection_id === (string) $reception_only['connection_id']
+		&& 'ceremony/reception/' === (string) $reception_only['remote_prefix']
+		&& $local_ceremony_id === (int) $reception_only['parent_id'],
+	'child-only offload moves Ceremony descendants under ceremony/'
+);
 wpchill_folders_xfer_edges_assert(
 	is_array( $weddings_still )
 		&& null === $weddings_still['connection_id']
@@ -538,8 +562,9 @@ wpchill_folders_xfer_edges_assert(
 $child_tree     = $child_folders->list_tree();
 $weddings_node  = wpchill_folders_xfer_edges_tree_node( $child_tree, $local_weddings_id );
 $ceremony_local = wpchill_folders_xfer_edges_tree_node( $child_tree, $local_ceremony_id );
+$reception_local = wpchill_folders_xfer_edges_tree_node( $child_tree, $local_reception_id );
 wpchill_folders_xfer_edges_assert(
-	is_array( $weddings_node ) && null === $ceremony_local,
+	is_array( $weddings_node ) && null === $ceremony_local && null === $reception_local,
 	'local Weddings no longer lists Ceremony'
 );
 wpchill_folders_xfer_edges_assert(
@@ -552,8 +577,9 @@ $child_on_connection = $child_folders->list_for_connection( $child_connection_id
 $child_on_ids        = array_map( 'intval', array_column( $child_on_connection, 'id' ) );
 wpchill_folders_xfer_edges_assert(
 	in_array( $local_ceremony_id, $child_on_ids, true )
+		&& in_array( $local_reception_id, $child_on_ids, true )
 		&& ! in_array( $local_weddings_id, $child_on_ids, true ),
-	'Ceremony appears under the connection; Weddings does not'
+	'Ceremony and Reception appear under the connection; Weddings does not'
 );
 
 $child_batch = $child_transfer->process_next_batch( 25 );
@@ -561,9 +587,14 @@ wpchill_folders_xfer_edges_assert(
 	is_array( $child_batch ) && 'done' === $child_batch['status'],
 	'child-only process batch finishes'
 );
+$child_keys = array();
+foreach ( $child_copier->calls as $call ) {
+	$child_keys[ (int) $call['attachment_id'] ] = (string) $call['destination_key'];
+}
 wpchill_folders_xfer_edges_assert(
-	isset( $child_copier->calls[0]['destination_key'] )
-		&& 'ceremony/aisle.jpg' === $child_copier->calls[0]['destination_key'],
+	isset( $child_keys[401], $child_keys[402] )
+		&& 'ceremony/aisle.jpg' === $child_keys[401]
+		&& 'ceremony/reception/toast.jpg' === $child_keys[402],
 	'Ceremony members land under ceremony/, not weddings/ceremony/'
 );
 

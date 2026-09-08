@@ -604,9 +604,9 @@ final class Folder_Transfer_Service {
 	 * @return \WP_Error|array{code:string,message:string}|null
 	 */
 	private function destination_collision( $connection_id, array $nodes ) {
-		$moving = array();
+		$offload_ids = array();
 		foreach ( $nodes as $node ) {
-			$moving[ (int) $node['id'] ] = true;
+			$offload_ids[ (int) $node['id'] ] = true;
 		}
 
 		foreach ( $nodes as $node ) {
@@ -618,7 +618,7 @@ final class Folder_Transfer_Service {
 				if ( ! is_array( $row ) ) {
 					continue;
 				}
-				if ( isset( $moving[ (int) $row['id'] ] ) ) {
+				if ( isset( $offload_ids[ (int) $row['id'] ] ) ) {
 					continue;
 				}
 				if ( $prefix === (string) $row['remote_prefix'] ) {
