@@ -62,7 +62,7 @@ final class Connection_Service {
 	public function update( $id, array $input ) {
 		$existing = $this->repository->find( (string) $id );
 		if ( null === $existing ) {
-			return $this->error( 'wpchill_folders_connection_not_found', 'Storage connection not found.' );
+			return $this->error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ) );
 		}
 
 		$merged = array_merge( $existing, $input );
@@ -86,7 +86,7 @@ final class Connection_Service {
 	public function delete( $id ) {
 		$deleted = $this->repository->delete( (string) $id );
 		if ( ! $deleted ) {
-			return $this->error( 'wpchill_folders_connection_not_found', 'Storage connection not found.' );
+			return $this->error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ) );
 		}
 		return true;
 	}
@@ -104,16 +104,16 @@ final class Connection_Service {
 		$bucket     = isset( $input['bucket'] ) ? sanitize_text_field( (string) $input['bucket'] ) : '';
 
 		if ( '' === $bucket ) {
-			return $this->error( 'wpchill_folders_connection_invalid', 'Bucket is required.' );
+			return $this->error( 'wpchill_folders_connection_invalid', __( 'Bucket is required.', 'wpchill-folders' ) );
 		}
 		if ( '' === $region ) {
-			return $this->error( 'wpchill_folders_connection_invalid', 'Region is required.' );
+			return $this->error( 'wpchill_folders_connection_invalid', __( 'Region is required.', 'wpchill-folders' ) );
 		}
 		if ( '' === $access_key ) {
-			return $this->error( 'wpchill_folders_connection_invalid', 'Access key is required.' );
+			return $this->error( 'wpchill_folders_connection_invalid', __( 'Access key is required.', 'wpchill-folders' ) );
 		}
 		if ( $creating && '' === trim( $secret_key ) ) {
-			return $this->error( 'wpchill_folders_connection_invalid', 'Secret key is required.' );
+			return $this->error( 'wpchill_folders_connection_invalid', __( 'Secret key is required.', 'wpchill-folders' ) );
 		}
 
 		return array(

@@ -15,7 +15,7 @@ export function connectionsPath(restUrl, path = '') {
 
 /**
  * @param {unknown} connection Raw connection.
- * @return {{ id: string, endpoint: string, region: string, access_key: string, secret_key: string, bucket: string }|null}
+ * @return {{ id: string, endpoint: string, region: string, access_key: string, secret_key: string, bucket: string, has_secret: boolean }|null}
  */
 export function normalizeConnection(connection) {
 	if (!connection || typeof connection !== 'object') {
@@ -34,6 +34,7 @@ export function normalizeConnection(connection) {
 		secret_key:
 			typeof connection.secret_key === 'string' ? connection.secret_key : '',
 		bucket: typeof connection.bucket === 'string' ? connection.bucket : '',
+		has_secret: connection.has_secret === true,
 	};
 }
 

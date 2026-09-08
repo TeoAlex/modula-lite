@@ -419,9 +419,15 @@ $create_req = new WPChill_Folders_Test_Request(
 $created_rest = \WPChill\Folders\Rest\Connections_Controller::create_connection( $create_req );
 wpchill_folders_connections_assert( is_array( $created_rest ) && ! empty( $created_rest['id'] ), 'connections REST create returns connection' );
 wpchill_folders_connections_assert( 'rest-bucket' === $created_rest['bucket'], 'connections REST create keeps bucket' );
+wpchill_folders_connections_assert( ! isset( $created_rest['secret_key'] ), 'connections REST create does not return secret_key' );
+wpchill_folders_connections_assert( ! empty( $created_rest['has_secret'] ), 'connections REST create reports has_secret' );
 
 $list_payload = \WPChill\Folders\Rest\Connections_Controller::list_connections_payload();
 wpchill_folders_connections_assert( 1 === count( $list_payload['connections'] ), 'connections REST list has one after create' );
+wpchill_folders_connections_assert(
+	! isset( $list_payload['connections'][0]['secret_key'] ),
+	'connections REST list does not expose secret_key'
+);
 
 $patch_req = new WPChill_Folders_Test_Request(
 	array(

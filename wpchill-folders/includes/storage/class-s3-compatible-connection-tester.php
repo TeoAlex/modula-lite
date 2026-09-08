@@ -25,11 +25,11 @@ final class S3_Compatible_Connection_Tester implements Connection_Tester {
 		$bucket     = isset( $connection['bucket'] ) ? trim( (string) $connection['bucket'] ) : '';
 
 		if ( '' === $bucket || '' === $region || '' === $access_key || '' === $secret_key ) {
-			return $this->error( 'wpchill_folders_connection_invalid', 'Missing connection fields for test.' );
+			return $this->error( 'wpchill_folders_connection_invalid', __( 'Missing connection fields for test.', 'wpchill-folders' ) );
 		}
 
 		if ( ! function_exists( 'wp_remote_request' ) ) {
-			return $this->error( 'wpchill_folders_connection_test_unavailable', 'HTTP API unavailable.' );
+			return $this->error( 'wpchill_folders_connection_test_unavailable', __( 'HTTP API unavailable.', 'wpchill-folders' ) );
 		}
 
 		$target = $this->resolve_target( $endpoint, $bucket, $region );
@@ -77,7 +77,11 @@ final class S3_Compatible_Connection_Tester implements Connection_Tester {
 
 		$message = wp_remote_retrieve_response_message( $response );
 		if ( '' === $message ) {
-			$message = 'Connection test failed with HTTP ' . $code;
+			$message = sprintf(
+				/* translators: %d: HTTP status code */
+				__( 'Connection test failed with HTTP %d', 'wpchill-folders' ),
+				$code
+			);
 		}
 
 		return $this->error( 'wpchill_folders_connection_test_failed', $message );
@@ -91,7 +95,8 @@ final class S3_Compatible_Connection_Tester implements Connection_Tester {
 	 */
 	private function resolve_target( $endpoint, $bucket, $region ) {
 		if ( '' !== $endpoint ) {
-			$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $endpoint ) : parse_url( $endpoint );
+			$endpoint = $this->normalize_endpoint( $endpoint );
+			$parts    = function_exists( 'wp_parse_url' ) ? wp_parse_url( $endpoint ) : parse_url( $endpoint );
 			if ( is_array( $parts ) && ! empty( $parts['host'] ) ) {
 				$scheme = ! empty( $parts['scheme'] ) ? $parts['scheme'] : 'https';
 				$host   = $parts['host'];
@@ -122,6 +127,23 @@ final class S3_Compatible_Connection_Tester implements Connection_Tester {
 			'path' => '/',
 			'url'  => 'https://' . $host . '/',
 		);
+	}
+
+	/**
+	 * Ensure custom endpoints parse as URLs (hosts often omit the scheme).
+	 *
+	 * @param string $endpoint Endpoint.
+	 * @return string
+	 */
+	private function normalize_endpoint( $endpoint ) {
+		$endpoint = trim( (string) $endpoint );
+		if ( '' === $endpoint ) {
+			return '';
+		}
+		if ( ! preg_match( '#^[a-z][a-z0-9+.-]*://#i', $endpoint ) ) {
+			return 'https://' . $endpoint;
+		}
+		return $endpoint;
 	}
 	/**
 	 * @param string $secret     Secret key.

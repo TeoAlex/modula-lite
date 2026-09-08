@@ -23,23 +23,24 @@ describe('storageConnections', () => {
 		).toBe('https://example.com/wp-json/wpchill-folders/v1/connections/test');
 	});
 
-	test('normalizeConnection round-trips saved fields', () => {
+	test('normalizeConnection round-trips saved fields without requiring secret_key', () => {
 		expect(
 			normalizeConnection({
 				id: 'c1',
 				endpoint: 'https://s3.example.com',
 				region: 'auto',
 				access_key: 'AKIA',
-				secret_key: 'secret',
 				bucket: 'photos',
+				has_secret: true,
 			})
 		).toEqual({
 			id: 'c1',
 			endpoint: 'https://s3.example.com',
 			region: 'auto',
 			access_key: 'AKIA',
-			secret_key: 'secret',
+			secret_key: '',
 			bucket: 'photos',
+			has_secret: true,
 		});
 	});
 

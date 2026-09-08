@@ -172,11 +172,26 @@ final class Connections_Controller {
 	}
 
 	/**
+	 * @param array $row Stored connection.
+	 * @return array Public connection (secret redacted).
+	 */
+	public static function public_connection( array $row ) {
+		$has_secret = isset( $row['secret_key'] ) && '' !== (string) $row['secret_key'];
+		unset( $row['secret_key'] );
+		$row['has_secret'] = $has_secret;
+		return $row;
+	}
+
+	/**
 	 * @return array
 	 */
 	public static function list_connections_payload() {
+		$connections = array();
+		foreach ( self::service()->list_all() as $row ) {
+			$connections[] = self::public_connection( $row );
+		}
 		return array(
-			'connections' => self::service()->list_all(),
+			'connections' => $connections,
 		);
 	}
 
@@ -192,10 +207,10 @@ final class Connections_Controller {
 		$id   = (string) $request->get_param( 'id' );
 		$row  = self::service()->find( $id );
 		if ( null === $row ) {
-			return self::service_error( 'wpchill_folders_connection_not_found', 'Storage connection not found.' );
+			return self::service_error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ) );
 		}
 
-		return self::respond( $row );
+		return self::respond( self::public_connection( $row ) );
 	}
 
 	/**
@@ -212,7 +227,7 @@ final class Connections_Controller {
 			return $result;
 		}
 
-		return self::respond( $result, 201 );
+		return self::respond( self::public_connection( $result ), 201 );
 	}
 
 	/**
@@ -230,10 +245,10 @@ final class Connections_Controller {
 			return $result;
 		}
 		if ( null === $result ) {
-			return self::service_error( 'wpchill_folders_connection_not_found', 'Storage connection not found.' );
+			return self::service_error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ) );
 		}
 
-		return self::respond( $result );
+		return self::respond( self::public_connection( $result ) );
 	}
 
 	/**
@@ -268,7 +283,7 @@ final class Connections_Controller {
 		if ( '' !== $id ) {
 			$existing = self::service()->find( $id );
 			if ( null === $existing ) {
-				return self::service_error( 'wpchill_folders_connection_not_found', 'Storage connection not found.' );
+				return self::service_error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ) );
 			}
 			if ( empty( $params['secret_key'] ) ) {
 				$params['secret_key'] = $existing['secret_key'];
@@ -325,7 +340,7 @@ final class Connections_Controller {
 	 * @return \WP_Error|array{code:string,message:string}
 	 */
 	private static function storage_disabled_error() {
-		return self::service_error( 'wpchill_folders_storage_disabled', 'Storage is not enabled.', 404 );
+		return self::service_error( 'wpchill_folders_storage_disabled', __( 'Storage is not enabled.', 'wpchill-folders' ), 404 );
 	}
 
 	/**
