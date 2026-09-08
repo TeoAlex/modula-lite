@@ -3,7 +3,9 @@ import {
 	FOLDER_VIEW_UNCATEGORIZED,
 	nextMediaLibraryUrl,
 	parseFolderView,
+	preferredFolderViewFromUrlOrChrome,
 	resolveFolderView,
+	urlHasWpchillFolderParam,
 } from './mediaLibraryView';
 
 describe('parseFolderView', () => {
@@ -79,5 +81,59 @@ describe('nextMediaLibraryUrl', () => {
 				FOLDER_VIEW_ALL
 			)
 		).toBe('https://example.test/wp-admin/upload.php?mode=list');
+	});
+});
+
+describe('urlHasWpchillFolderParam', () => {
+	it('is true only when wpchill_folder is present in the query', () => {
+		expect(urlHasWpchillFolderParam('?mode=grid')).toBe(false);
+		expect(urlHasWpchillFolderParam('')).toBe(false);
+		expect(
+			urlHasWpchillFolderParam(
+				'https://example.test/wp-admin/upload.php?wpchill_folder=7'
+			)
+		).toBe(true);
+		expect(urlHasWpchillFolderParam('?wpchill_folder=all')).toBe(true);
+	});
+});
+
+describe('preferredFolderViewFromUrlOrChrome', () => {
+	it('lets wpchill_folder in the URL win over stored startup view', () => {
+		expect(
+			preferredFolderViewFromUrlOrChrome({
+				search: '?wpchill_folder=uncategorized',
+				chromeFolderView: 7,
+			})
+		).toBe(FOLDER_VIEW_UNCATEGORIZED);
+	});
+
+	it('restores chrome when the URL has no wpchill_folder', () => {
+		expect(
+			preferredFolderViewFromUrlOrChrome({
+				search: '?mode=grid',
+				chromeFolderView: 7,
+			})
+		).toBe(7);
+		expect(
+			preferredFolderViewFromUrlOrChrome({
+				search: '',
+				chromeFolderView: FOLDER_VIEW_UNCATEGORIZED,
+			})
+		).toBe(FOLDER_VIEW_UNCATEGORIZED);
+	});
+
+	it('opens All when chrome has no usable view', () => {
+		expect(
+			preferredFolderViewFromUrlOrChrome({
+				search: '',
+				chromeFolderView: undefined,
+			})
+		).toBe(FOLDER_VIEW_ALL);
+		expect(
+			preferredFolderViewFromUrlOrChrome({
+				search: '?mode=list',
+				chromeFolderView: 'nope',
+			})
+		).toBe(FOLDER_VIEW_ALL);
 	});
 });

@@ -38,6 +38,122 @@ class Modula_Helper {
 		return $return;
 	}
 
+	/**
+	 * WordPress / REST flags are 1 or '1'. Do not use boolval() — boolval( '0' ) is true.
+	 *
+	 * @param mixed $value Setting or item flag.
+	 * @return bool
+	 */
+	public static function is_truthy_flag( $value ) {
+		return true === $value || 1 === $value || '1' === $value;
+	}
+
+	/**
+	 * CSS id for a classic visitor gallery (no leading #).
+	 *
+	 * The shortcode stores `gallery_id` as `modula-{postId}`. Selectors must not
+	 * prefix `modula-` again.
+	 *
+	 * @param string $gallery_id Shortcode gallery_id or numeric post id.
+	 * @return string
+	 */
+	public static function classic_gallery_css_root_id( $gallery_id ) {
+		$gallery_id = (string) $gallery_id;
+		if ( 0 === strpos( $gallery_id, 'modula-' ) || 0 === strpos( $gallery_id, 'jtg-' ) ) {
+			return $gallery_id;
+		}
+		return 'modula-' . $gallery_id;
+	}
+
+	/**
+	 * CSS width value for the classic visitor gallery container.
+	 *
+	 * Gallery Width is a free-text field (`100%`, `800px`, `50`, `Auto`).
+	 *
+	 * @param mixed $width Saved width.
+	 * @return string
+	 */
+	public static function classic_gallery_css_width_value( $width ) {
+		$width = trim( (string) $width );
+		if ( '' === $width || 0 === strcasecmp( $width, 'auto' ) ) {
+			return '100%';
+		}
+		if ( preg_match( '/^-?\d+(\.\d+)?$/', $width ) ) {
+			return $width . 'px';
+		}
+		return $width;
+	}
+
+	/**
+	 * Classic Load-in-view reveal selector for image tile content.
+	 *
+	 * Must not nest the gallery root id twice. The root already carries
+	 * `.modula-loaded-scale` when the gallery is in the viewport.
+	 *
+	 * @param mixed $gallery_id Gallery id or existing root id.
+	 * @return string
+	 */
+	public static function classic_inview_reveal_selector( $gallery_id ) {
+		$css_id = self::classic_gallery_css_root_id( $gallery_id );
+		return "#{$css_id}.modula-loaded-scale .modula-item:not(.modula-item--embedded) .modula-item-content";
+	}
+
+	/**
+	 * Classic visitor CSS for hover overlay tint + image dim strength.
+	 *
+	 * Lite shortcode must emit this itself: Pro injects the same via
+	 * `modula_shortcode_css`, and admin preview uses effects.css + Gutenberg styles.
+	 *
+	 * @param mixed $gallery_id Gallery id or existing root id.
+	 * @param array $settings   Flat gallery settings.
+	 * @return string CSS rules (may be empty when effect is `none`).
+	 */
+	public static function classic_hover_overlay_css( $gallery_id, $settings ) {
+		if ( ! is_array( $settings ) ) {
+			return '';
+		}
+		if ( 'none' === self::classic_item_template_name( $settings ) ) {
+			return '';
+		}
+
+		$css_id = self::classic_gallery_css_root_id( $gallery_id );
+		$color  = '';
+		if ( isset( $settings['hoverColor'] ) && is_string( $settings['hoverColor'] ) ) {
+			$color = self::sanitize_rgba_colour( $settings['hoverColor'] );
+		}
+		if ( '' === $color ) {
+			$color = '#000000';
+		}
+
+		$css     = "#{$css_id} .modula-item .modula-item-overlay{background-color:{$color};}";
+		$opacity = isset( $settings['hoverOpacity'] ) ? absint( $settings['hoverOpacity'] ) : 50;
+		if ( $opacity <= 100 ) {
+			$css .= "#{$css_id} .modula-item:hover img{opacity:" . ( 1 - ( $opacity / 100 ) ) . ';}';
+		}
+
+		return $css;
+	}
+
+	/**
+	 * Classic item template name (`none` vs an effect slug).
+	 *
+	 * Hover builder is the Beta overlay. Classic still uses legacy `effect`
+	 * plus `items/item.php` (titles/captions). `items/item-none.php` has no overlay.
+	 *
+	 * @param array $settings Flat gallery settings.
+	 * @return string
+	 */
+	public static function classic_item_template_name( $settings ) {
+		if ( ! is_array( $settings ) ) {
+			return 'pufrobo';
+		}
+		$effect = isset( $settings['effect'] ) ? (string) $settings['effect'] : 'pufrobo';
+		if ( '' === $effect ) {
+			$effect = 'pufrobo';
+		}
+		return ( 'none' === $effect ) ? 'none' : $effect;
+	}
+
 	public static function get_icon( $icon ) {
 
 		switch ( $icon ) {

@@ -5,7 +5,7 @@ const srcDir = path.join(__dirname, '..');
 const buildDir = path.join(__dirname, '../build');
 
 // Define directories and files to copy
-const dirsToCopy = ['includes', 'assets', 'languages'];
+const dirsToCopy = ['includes', 'assets', 'languages', 'wpchill-folders'];
 const filesToCopy = [
 	'Modula.php',
 	'readme.md',
@@ -53,6 +53,19 @@ function shouldCopyPath(src) {
 	if (
 		rel === leftoverAlbumsEditor ||
 		rel.startsWith(leftoverAlbumsEditor + path.sep)
+	) {
+		return false;
+	}
+
+	const foldersSrc = path.join('wpchill-folders', 'src');
+	const foldersTests = path.join('wpchill-folders', 'tests');
+	const foldersWebpack = path.join('wpchill-folders', 'webpack.config.js');
+	if (
+		rel === foldersSrc ||
+		rel.startsWith(foldersSrc + path.sep) ||
+		rel === foldersTests ||
+		rel.startsWith(foldersTests + path.sep) ||
+		rel === foldersWebpack
 	) {
 		return false;
 	}

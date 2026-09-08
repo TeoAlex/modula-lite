@@ -34,5 +34,6 @@ import_file.txt
 
 # Local issue tracker (mattpocock skills) — never commit
 .scratch/
+.out-of-scope/ 
 
 modula-settings-schema.json

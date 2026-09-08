@@ -48,4 +48,30 @@ final class In_Memory_Foldable_Object_Provider implements Foldable_Object_Provid
 		);
 		return $out;
 	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function count_objects( $object_type = 'attachment' ) {
+		return count( $this->list_objects( $object_type ) );
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function count_objects_not_in( array $object_ids, $object_type = 'attachment' ) {
+		$excluded = array();
+		foreach ( $object_ids as $object_id ) {
+			$excluded[ (int) $object_id ] = true;
+		}
+
+		$count = 0;
+		foreach ( $this->list_objects( $object_type ) as $row ) {
+			if ( isset( $excluded[ (int) $row['object_id'] ] ) ) {
+				continue;
+			}
+			++$count;
+		}
+		return $count;
+	}
 }

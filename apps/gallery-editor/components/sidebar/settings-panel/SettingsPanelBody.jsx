@@ -7,9 +7,10 @@ import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormC
 import { GROUP_LABELS } from '../../../constants/editorStructure';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { useTakeoverSidebarStack } from '../../../context/TakeoverSidebarStackContext';
-import { evaluateWhen, isFieldVisible } from '../../../logic/fieldVisibility';
+import { isFieldVisible } from '../../../logic/fieldVisibility';
 import { getEnrichedFieldByGroupedPath } from '../../../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../../../utils/getGroupedPathsForHubDrillSection';
+import { shouldRenderHubSection } from '../../../logic/hubSectionVisibility';
 import SettingsPanelSection from './SettingsPanelSection';
 import SettingsPanelDrillRow from './SettingsPanelDrillRow';
 import SettingsPanelExitRow from './SettingsPanelExitRow';
@@ -28,46 +29,7 @@ import SchemaFieldRow from '../../schema/SchemaFieldRow';
  * @return {boolean}
  */
 function isHubSectionVisible(section, values) {
-	if (!section?.visibleWhen || typeof section.visibleWhen !== 'object') {
-		return true;
-	}
-	return evaluateWhen(section.visibleWhen, values);
-}
-
-/**
- * @param {string[]} paths
- * @param {Record<string, Record<string, unknown>>} values
- * @return {boolean}
- */
-function hubDrillHasVisiblePaths(paths, values) {
-	if (!Array.isArray(paths) || paths.length === 0) {
-		return false;
-	}
-	for (const p of paths) {
-		if (typeof p !== 'string') {
-			continue;
-		}
-		const hit = getEnrichedFieldByGroupedPath(p.trim());
-		if (hit && isFieldVisible(hit.field, values)) {
-			return true;
-		}
-	}
-	return false;
-}
-
-/**
- * @param {object} section
- * @return {boolean}
- */
-function hubDrillHasUpsellFallback(section) {
-	const path =
-		typeof section?.nestedUpsellGroupedPath === 'string'
-			? section.nestedUpsellGroupedPath.trim()
-			: '';
-	if (!path) {
-		return false;
-	}
-	return Boolean(getEnrichedFieldByGroupedPath(path));
+	return shouldRenderHubSection(section, values);
 }
 
 /**
@@ -306,21 +268,16 @@ export default function SettingsPanelBody({ category, onExitCategory }) {
 								}
 
 								if (item.type === 'drill') {
+									if (
+										!shouldRenderHubSection(item, values)
+									) {
+										return null;
+									}
 									const paths =
 										getGroupedPathsForHubDrillSection(
 											item,
 											values
 										);
-									if (
-										paths.length === 0 ||
-										(!hubDrillHasVisiblePaths(
-											paths,
-											values
-										) &&
-											!hubDrillHasUpsellFallback(item))
-									) {
-										return null;
-									}
 									let drillLabel = __(
 										'Options',
 										'modula-best-grid-gallery'

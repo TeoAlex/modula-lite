@@ -28,20 +28,20 @@ export function resolveCustomGridMinTile(minOrConfig) {
 		typeof minOrConfig.minH === 'number'
 	) {
 		return {
-			minW: Math.max(1, Math.floor(minOrConfig.minW) || CUSTOM_GRID_MIN_TILE_W),
-			minH: Math.max(1, Math.floor(minOrConfig.minH) || CUSTOM_GRID_MIN_TILE_H),
+			minW: Math.max(
+				1,
+				Math.floor(minOrConfig.minW) || CUSTOM_GRID_MIN_TILE_W
+			),
+			minH: Math.max(
+				1,
+				Math.floor(minOrConfig.minH) || CUSTOM_GRID_MIN_TILE_H
+			),
 		};
 	}
 	const rawW = minOrConfig?.minTileW ?? CUSTOM_GRID_MIN_TILE_W;
 	const rawH = minOrConfig?.minTileH ?? CUSTOM_GRID_MIN_TILE_H;
-	const minW = Math.max(
-		1,
-		parseInt(rawW, 10) || CUSTOM_GRID_MIN_TILE_W
-	);
-	const minH = Math.max(
-		1,
-		parseInt(rawH, 10) || CUSTOM_GRID_MIN_TILE_H
-	);
+	const minW = Math.max(1, parseInt(rawW, 10) || CUSTOM_GRID_MIN_TILE_W);
+	const minH = Math.max(1, parseInt(rawH, 10) || CUSTOM_GRID_MIN_TILE_H);
 	return { minW, minH };
 }
 
@@ -90,10 +90,7 @@ export function getResponsiveForCustomGrid(config) {
 export function getItemGridSpan(item, columns, minOrConfig) {
 	const cols = Math.max(1, parseInt(columns, 10) || 12);
 	const { minW, minH } = resolveCustomGridMinTile(minOrConfig);
-	const w = Math.min(
-		cols,
-		Math.max(minW, parseInt(item?.width ?? minW, 10))
-	);
+	const w = Math.min(cols, Math.max(minW, parseInt(item?.width ?? minW, 10)));
 	const h = Math.max(minH, parseInt(item?.height ?? minH, 10));
 	return { w, h };
 }
@@ -199,14 +196,8 @@ export function finalizeCustomGridRglCell(item, columns, minOrConfig) {
 	const { minW, minH } = resolveCustomGridMinTile(minOrConfig);
 	let x = Math.max(0, Number.parseInt(String(item.x), 10) || 0);
 	const y = Math.max(0, Number.parseInt(String(item.y), 10) || 0);
-	let w = Math.max(
-		minW,
-		Number.parseInt(String(item.w), 10) || minW
-	);
-	const h = Math.max(
-		minH,
-		Number.parseInt(String(item.h), 10) || minH
-	);
+	let w = Math.max(minW, Number.parseInt(String(item.w), 10) || minW);
+	const h = Math.max(minH, Number.parseInt(String(item.h), 10) || minH);
 	w = Math.min(cols, w);
 	if (x + w > cols) {
 		x = Math.max(0, cols - w);
@@ -618,14 +609,8 @@ export function getItemPixelDimensions(
 	minOrConfig
 ) {
 	const { minW, minH } = resolveCustomGridMinTile(minOrConfig);
-	let widthColumns = Math.max(
-		minW,
-		parseInt(item?.width ?? minW, 10)
-	);
-	let heightColumns = Math.max(
-		minH,
-		parseInt(item?.height ?? minH, 10)
-	);
+	let widthColumns = Math.max(minW, parseInt(item?.width ?? minW, 10));
+	let heightColumns = Math.max(minH, parseInt(item?.height ?? minH, 10));
 
 	if (enableResponsive) {
 		widthColumns = Math.min(12, widthColumns);

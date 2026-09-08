@@ -8,6 +8,7 @@ import {
 	getItemVideoUrl,
 	isProbableModulaVideoPlaybackUrl,
 } from '../video/videoGalleryModel';
+import { isGalleryItemHiddenFromLightbox } from './prepareItemData';
 
 /**
  * @param {unknown} itemData
@@ -130,6 +131,19 @@ export function resolveGalleryItemLink(itemData, config, ctx = {}) {
 			href: imageFull,
 			isSimpleLink: true,
 			...(forceNewTab ? { target: '_blank' } : {}),
+		};
+	}
+
+	/*
+	 * Hide image from lightbox: stay on the gallery, skip Fancybox.
+	 * PHP adds modula-simple-link + modula-no-follow and preventDefault.
+	 */
+	if (isGalleryItemHiddenFromLightbox(itemData)) {
+		return {
+			showLink: true,
+			href: '#',
+			isSimpleLink: true,
+			role: 'button',
 		};
 	}
 

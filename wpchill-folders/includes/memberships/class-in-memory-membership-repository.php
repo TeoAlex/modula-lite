@@ -117,4 +117,22 @@ final class In_Memory_Membership_Repository implements Membership_Repository {
 		}
 		return $map;
 	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function counts_by_folder( $object_type = 'attachment' ) {
+		$counts = array();
+		foreach ( $this->by_object as $row ) {
+			if ( $row['object_type'] !== $object_type ) {
+				continue;
+			}
+			$folder_id = (int) $row['folder_id'];
+			if ( ! isset( $counts[ $folder_id ] ) ) {
+				$counts[ $folder_id ] = 0;
+			}
+			++$counts[ $folder_id ];
+		}
+		return $counts;
+	}
 }

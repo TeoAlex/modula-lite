@@ -4,6 +4,30 @@
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
+	/* Global `.modula-item { overflow: hidden }` would clip title/caption below the photo. */
+	overflow: visible;
+}
+
+/*
+ * Overlay tiles pin `.modula-item-hover-media` as a direct child of `.modula-item`.
+ * Below-image wraps that shell in `.modula-item-image-area`. Without these rules the
+ * fill-parent picture stack is absolutely positioned in a 0-height in-flow shell
+ * and the gallery paints empty white cells.
+ */
+.modula .modula-items .modula-item.modula-caption-below-image .modula-item-image-area > .modula-item-hover-media {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	transform-origin: center center;
+	z-index: 0;
+}
+
+.modula .modula-items .modula-item.modula-caption-below-image .modula-item-image-area > .modula-item-hover-media:has(.modula-item-picture-stack--fill-parent) {
+	position: absolute;
+	inset: 0;
 }
 
 .modula .modula-items .modula-item.modula-caption-below-image .modula-item-image-area {

@@ -1,5 +1,54 @@
 /**
  * Wrap upload.php `.wrap` with a sidebar + content layout.
+ */
+
+import {
+	MEDIA_LAYOUT_STACKED_MAX_WIDTH,
+	syncMediaLayoutRemainingHeight,
+} from './sidebarChrome';
+
+const STACKED_MEDIA_QUERY = `(max-width: ${MEDIA_LAYOUT_STACKED_MAX_WIDTH}px)`;
+
+/**
+ * @param {Document}     doc    Document.
+ * @param {HTMLElement}  layout Media layout host.
+ * @return {void}
+ */
+function syncRemainingHeight(doc, layout) {
+	const footer = doc.getElementById('wpfooter');
+	const stacked =
+		doc.defaultView?.matchMedia?.(STACKED_MEDIA_QUERY)?.matches === true;
+	syncMediaLayoutRemainingHeight(layout, footer, stacked);
+}
+
+/**
+ * Keep the layout column filled to just above `#wpfooter` on desktop.
+ *
+ * @param {Document}    doc    Document.
+ * @param {HTMLElement} layout Media layout host.
+ * @return {void}
+ */
+function bindRemainingHeight(doc, layout) {
+	const sync = () => syncRemainingHeight(doc, layout);
+	sync();
+
+	const view = doc.defaultView;
+	if (view && typeof view.addEventListener === 'function') {
+		view.addEventListener('resize', sync);
+	}
+
+	if (typeof ResizeObserver === 'function') {
+		const observer = new ResizeObserver(sync);
+		observer.observe(layout);
+		const bodyContent = doc.getElementById('wpbody-content');
+		if (bodyContent) {
+			observer.observe(bodyContent);
+		}
+	}
+}
+
+/**
+ * Wrap upload.php `.wrap` with a sidebar + content layout.
  *
  * @param {Document} doc Document.
  * @return {HTMLElement|null} Sidebar mount node.
@@ -29,6 +78,8 @@ export function mountMediaLibraryLayout(doc = document) {
 	layout.appendChild(sidebar);
 	layout.appendChild(content);
 	content.appendChild(wrap);
+
+	bindRemainingHeight(doc, layout);
 
 	return sidebar;
 }

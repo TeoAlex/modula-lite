@@ -10,8 +10,9 @@ namespace WPChill\Folders\Rest;
 use WPChill\Folders\Folders\Folder_Service;
 use WPChill\Folders\Folders\Folder_Repository;
 use WPChill\Folders\Folders\Wpdb_Folder_Repository;
+use WPChill\Folders\Memberships\Membership_Service;
 use WPChill\Folders\Memberships\Wpdb_Membership_Repository;
-use WPChill\Folders\Plugin;
+use WPChill\Folders\Objects\Wp_Attachment_Object_Provider;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,6 +25,11 @@ final class Folders_Controller {
 	 * @var Folder_Service|null
 	 */
 	private static $service = null;
+
+	/**
+	 * @var Membership_Service|null
+	 */
+	private static $membership_service = null;
 
 	/**
 	 * @var Folder_Repository|null
@@ -156,6 +162,28 @@ final class Folders_Controller {
 	}
 
 	/**
+	 * @return Membership_Service
+	 */
+	public static function membership_service() {
+		if ( null === self::$membership_service ) {
+			self::$membership_service = new Membership_Service(
+				new Wpdb_Membership_Repository(),
+				self::folder_repository(),
+				new Wp_Attachment_Object_Provider()
+			);
+		}
+		return self::$membership_service;
+	}
+
+	/**
+	 * @param Membership_Service $service Service override (tests).
+	 * @return void
+	 */
+	public static function set_membership_service( Membership_Service $service ) {
+		self::$membership_service = $service;
+	}
+
+	/**
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function list_folders() {
@@ -163,10 +191,14 @@ final class Folders_Controller {
 	}
 
 	/**
-	 * @return \WP_REST_Response|\WP_Error
+	 * @return \WP_REST_Response|array{tree:array[],all_count:int,uncategorized_count:int}
 	 */
 	public static function list_folder_tree() {
-		return rest_ensure_response( self::service()->list_tree() );
+		$payload = self::membership_service()->tree_payload( self::service()->list_tree() );
+		if ( function_exists( 'rest_ensure_response' ) ) {
+			return rest_ensure_response( $payload );
+		}
+		return $payload;
 	}
 
 	/**

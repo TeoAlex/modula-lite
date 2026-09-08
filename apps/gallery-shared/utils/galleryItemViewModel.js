@@ -8,7 +8,10 @@
  * @package
  */
 
-import { prepareItemData } from './prepareItemData';
+import {
+	prepareItemData,
+	isGalleryItemHiddenFromLightbox,
+} from './prepareItemData';
 import {
 	mergeReactClassNameProps,
 	normalizeReactDomProps,
@@ -214,12 +217,17 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 	const itemClasses = [...(item.itemClasses || [])];
 	const cleanedItemClasses = (
 		stripHoverBuilderClasses
-			? itemClasses.filter(
-					(cls) =>
-						!String(cls || '').startsWith('modula-hover-v2') &&
-						!String(cls || '').startsWith('modula-hover-card--') &&
-						!String(cls || '').startsWith('modula-hover-enter--')
-				)
+			? itemClasses.filter((cls) => {
+					const name = String(cls || '');
+					return (
+						!name.startsWith('modula-hover-v2') &&
+						!name.startsWith('modula-hover-card--') &&
+						!name.startsWith('modula-hover-enter--') &&
+						!name.startsWith('modula-hover-exit--') &&
+						!name.startsWith('modula-hover-visibility--') &&
+						!name.startsWith('modula-hover-graphic')
+					);
+				})
 			: itemClasses
 	).filter(
 		(cls) =>
@@ -303,6 +311,13 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 	} else {
 		linkClasses = linkClasses.filter((cls) => cls !== 'modula-simple-link');
 	}
+	if (isGalleryItemHiddenFromLightbox(itemData)) {
+		if (!linkClasses.includes('modula-no-follow')) {
+			linkClasses.push('modula-no-follow');
+		}
+	} else {
+		linkClasses = linkClasses.filter((cls) => cls !== 'modula-no-follow');
+	}
 
 	const showLink =
 		renderLinks && linkResolution.showLink && Boolean(linkResolution.href);
@@ -382,6 +397,7 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 		tileHasFixedHeight,
 		slotWidth: Number(slotWidth) > 0 ? Number(slotWidth) : 0,
 		slotHeight: Number(slotHeight) > 0 ? Number(slotHeight) : 0,
+		stripHoverBuilderClasses,
 	};
 }
 

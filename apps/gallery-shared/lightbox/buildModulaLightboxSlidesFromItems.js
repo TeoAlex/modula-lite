@@ -7,6 +7,7 @@
 import { buildLightboxPreviewCaption } from '../utils/buildLightboxPreviewSlides';
 import { galleryRowToLightboxImageRow } from '../utils/collectGalleryImageRowsForLightboxPreview';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
+import { isGalleryItemHiddenFromLightbox } from '../utils/prepareItemData';
 import {
 	buildLicenseCaptionHtml,
 	getLicenseEntry,
@@ -60,6 +61,9 @@ function isLightboxSlideRow(row, config) {
 		return false;
 	}
 	if (isEmbeddedGalleryItemRow(row)) {
+		return false;
+	}
+	if (isGalleryItemHiddenFromLightbox(row)) {
 		return false;
 	}
 	const mode =

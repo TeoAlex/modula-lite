@@ -6,15 +6,15 @@ Glossary: **Editor appearance preference**, **Resolved editor appearance** in ro
 
 ## Runtime
 
-| Piece                  | Location                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------ |
-| Storage key            | `modula-settings-editor-appearance` — values `light` \| `dark` \| `system`                       |
-| Document attribute     | `data-modula-se-appearance` on `<html>` — **resolved** `light` \| `dark` only                    |
-| Constants / read/write | [`constants/settingsEditorAppearance.js`](../../constants/settingsEditorAppearance.js)           |
+| Piece                  | Location                                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storage key            | `modula-settings-editor-appearance` — values `light` \| `dark` \| `system`                                                                         |
+| Document attribute     | `data-modula-se-appearance` on `<html>` — **resolved** `light` \| `dark` only                                                                      |
+| Constants / read/write | [`constants/settingsEditorAppearance.js`](../../constants/settingsEditorAppearance.js)                                                             |
 | React state            | [`context/SettingsEditorAppearanceContext.js`](../../context/SettingsEditorAppearanceContext.js) — `preference` (stored) + `appearance` (resolved) |
-| Root attribute         | `data-appearance` on [`.modula-settings-editor__app`](../../SettingsEditorApp.jsx) — resolved only |
-| Switcher UI            | [`components/shell/AppearanceToggle.jsx`](../../components/shell/AppearanceToggle.jsx)           |
-| Menu chrome            | [`styles/shared/_appearance-menu.scss`](../../styles/shared/_appearance-menu.scss)               |
+| Root attribute         | `data-appearance` on [`.modula-settings-editor__app`](../../SettingsEditorApp.jsx) — resolved only                                                 |
+| Switcher UI            | [`components/shell/AppearanceToggle.jsx`](../../components/shell/AppearanceToggle.jsx)                                                             |
+| Menu chrome            | [`styles/shared/_appearance-menu.scss`](../../styles/shared/_appearance-menu.scss)                                                                 |
 
 **Default:** `system` when storage is missing or invalid. Stored `light` or `dark` is left alone.
 

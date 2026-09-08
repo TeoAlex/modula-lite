@@ -10,52 +10,14 @@ import SchemaFieldRow from '../schema/SchemaFieldRow';
 import { GROUP_LABELS } from '../../constants/editorStructure';
 import { hubSectionsNeedFormValues } from '../../logic/editorCategoryHub';
 import { getEnrichedFieldByGroupedPath } from '../../data/formSchema';
-import { evaluateWhen, isFieldVisible } from '../../logic/fieldVisibility';
+import { isFieldVisible } from '../../logic/fieldVisibility';
 import { getGroupedPathsForHubDrillSection } from '../../utils/getGroupedPathsForHubDrillSection';
+import { shouldRenderHubSection } from '../../logic/hubSectionVisibility';
 import { getSimpleLinkLightboxSidebarFootnote } from '../lightbox-preview/SimpleLinkLightboxPreviewNotice';
 
 /** @param {Object} section Hub section from editorNavigation. @param {Record<string, Record<string, unknown>>} values Grouped form values. @returns {boolean} */
 function isHubSectionVisible(section, values) {
-	if (!section?.visibleWhen || typeof section.visibleWhen !== 'object') {
-		return true;
-	}
-	return evaluateWhen(section.visibleWhen, values);
-}
-
-/**
- * @param {string[]} paths
- * @param {Record<string, Record<string, unknown>>} values
- * @return {boolean}
- */
-function hubDrillHasVisiblePaths(paths, values) {
-	if (!Array.isArray(paths) || paths.length === 0) {
-		return false;
-	}
-	for (const p of paths) {
-		if (typeof p !== 'string') {
-			continue;
-		}
-		const hit = getEnrichedFieldByGroupedPath(p.trim());
-		if (hit && isFieldVisible(hit.field, values)) {
-			return true;
-		}
-	}
-	return false;
-}
-
-/**
- * @param {object} section
- * @return {boolean}
- */
-function hubDrillHasUpsellFallback(section) {
-	const path =
-		typeof section?.nestedUpsellGroupedPath === 'string'
-			? section.nestedUpsellGroupedPath.trim()
-			: '';
-	if (!path) {
-		return false;
-	}
-	return Boolean(getEnrichedFieldByGroupedPath(path));
+	return shouldRenderHubSection(section, values);
 }
 
 /**
@@ -107,14 +69,10 @@ function renderHubSectionWithValues(section, groupLabel, values, reactKey) {
 		);
 	}
 	if (section.type === 'drill') {
-		const paths = getGroupedPathsForHubDrillSection(section, values);
-		if (
-			paths.length === 0 ||
-			(!hubDrillHasVisiblePaths(paths, values) &&
-				!hubDrillHasUpsellFallback(section))
-		) {
+		if (!shouldRenderHubSection(section, values)) {
 			return null;
 		}
+		const paths = getGroupedPathsForHubDrillSection(section, values);
 		let drillLabel = __('Options', 'modula-best-grid-gallery');
 		if (typeof section.label === 'string' && section.label.trim() !== '') {
 			drillLabel = section.label;
@@ -189,6 +147,9 @@ function renderHubSectionWithValues(section, groupLabel, values, reactKey) {
 		);
 	}
 	if (section.type === 'submenu' && Array.isArray(section.items)) {
+		if (!shouldRenderHubSection(section, values)) {
+			return null;
+		}
 		const submenuLabel =
 			typeof section.label === 'string' ? section.label.trim() : '';
 		const aria =

@@ -93,6 +93,49 @@ export function treeRequest() {
 }
 
 /**
+ * @param {unknown} value Raw count.
+ * @return {number} Non-negative integer media folder count.
+ */
+export function mediaFolderCount(value) {
+	const n = Number(value);
+	if (!Number.isFinite(n) || n < 0) {
+		return 0;
+	}
+
+	return Math.floor(n);
+}
+
+/**
+ * Unwrap GET /folders/tree. Sidebar state keeps a tree array.
+ *
+ * @param {unknown} data REST body.
+ * @return {{ tree: Array, allCount: number, uncategorizedCount: number }}
+ */
+export function unwrapTreeResponse(data) {
+	if (Array.isArray(data)) {
+		return {
+			tree: data,
+			allCount: 0,
+			uncategorizedCount: 0,
+		};
+	}
+
+	if (data && typeof data === 'object' && Array.isArray(data.tree)) {
+		return {
+			tree: data.tree,
+			allCount: mediaFolderCount(data.all_count),
+			uncategorizedCount: mediaFolderCount(data.uncategorized_count),
+		};
+	}
+
+	return {
+		tree: [],
+		allCount: 0,
+		uncategorizedCount: 0,
+	};
+}
+
+/**
  * @param {unknown} node     Tree node.
  * @param {number}  folderId Media folder id.
  * @return {unknown|null} Matching node, or null.

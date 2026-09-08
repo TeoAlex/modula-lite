@@ -3,6 +3,7 @@ import { DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { moreVertical } from '@wordpress/icons';
 import { dropTargetView } from './attachmentAssign';
+import { mediaFolderCount } from './folderTreeCrud';
 import {
 	FOLDER_DRAG_TYPE,
 	dropPayloadKind,
@@ -226,6 +227,9 @@ export default function FolderTree({
 								/>
 								<span className="wpchill-folders-tree__label">
 									{node.name}
+								</span>
+								<span className="wpchill-folders-tree__count">
+									{mediaFolderCount(node.object_count)}
 								</span>
 							</button>
 							<FolderActions

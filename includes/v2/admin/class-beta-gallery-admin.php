@@ -27,6 +27,7 @@ class Beta_Gallery_Admin {
 		add_action( 'admin_action_modula_try_beta_gallery', array( __CLASS__, 'handle_try_beta' ) );
 		add_action( 'admin_action_modula_convert_to_beta_gallery', array( __CLASS__, 'handle_convert_to_beta' ) );
 		add_action( 'admin_action_modula_gallery_editor_choice', array( __CLASS__, 'handle_editor_choice' ) );
+		add_action( 'wp_insert_post', array( __CLASS__, 'apply_create_choice_on_insert' ), 10, 3 );
 		add_action( 'current_screen', array( __CLASS__, 'apply_create_choice' ), 5 );
 		add_filter( 'post_row_actions', array( __CLASS__, 'filter_row_actions' ), 11, 2 );
 		add_filter( 'display_post_states', array( __CLASS__, 'filter_post_states' ), 10, 2 );
@@ -330,7 +331,70 @@ class Beta_Gallery_Admin {
 	}
 
 	/**
+	 * Consume listing create-choice query args when post-new.php inserts the auto-draft.
+	 *
+	 * WordPress 7.1 fires `current_screen` in admin.php before `get_default_post_to_edit()`,
+	 * and admin-header.php skips a second `set_current_screen()` when the screen is already set.
+	 * The insert action is the first moment the auto-draft ID exists.
+	 *
+	 * @param int               $post_id Post ID.
+	 * @param \WP_Post|object|null $post    Inserted post.
+	 * @param bool              $update  Whether this is an existing post being updated.
+	 * @return void
+	 */
+	public static function apply_create_choice_on_insert( $post_id, $post = null, $update = false ) {
+		if ( $update ) {
+			return;
+		}
+		self::apply_create_choice_to_post( $post );
+	}
+
+	/**
+	 * Apply listing create-choice query args onto a gallery or album auto-draft.
+	 *
+	 * @param \WP_Post|object|null $post Post just created.
+	 * @return void
+	 */
+	public static function apply_create_choice_to_post( $post ) {
+		if ( ! $post || empty( $post->ID ) ) {
+			return;
+		}
+
+		$post_id  = (int) $post->ID;
+		$type     = isset( $post->post_type ) ? (string) $post->post_type : get_post_type( $post_id );
+		$is_album = ( 'modula-album' === $type );
+		if ( 'modula-gallery' !== $type && ! $is_album ) {
+			return;
+		}
+
+		$nonce_action = $is_album ? 'modula-album-create-choice' : 'modula-gallery-create-choice';
+		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), $nonce_action ) ) {
+			return;
+		}
+
+		$choice = isset( $_GET[ self::QUERY_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ self::QUERY_ARG ] ) ) : '';
+		if ( 'beta' !== $choice ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		if ( $is_album ) {
+			\Modula\V2\Beta_Settings::mark_as_beta_album( $post_id );
+			return;
+		}
+
+		\Modula\V2\Beta_Settings::mark_as_beta_gallery( $post_id );
+	}
+
+	/**
 	 * Consume one-shot query arg from the listing modal onto the auto-draft.
+	 *
+	 * On WordPress 7.1 this is a no-op: `$post` is not created yet. Kept for
+	 * older admin.php / admin-header.php order where current_screen runs again
+	 * after get_default_post_to_edit().
 	 *
 	 * @param \WP_Screen $screen Current screen.
 	 * @return void
@@ -346,33 +410,12 @@ class Beta_Gallery_Admin {
 			return;
 		}
 
-		$is_album = ( 'modula-album' === $screen->post_type );
-		$nonce_action = $is_album ? 'modula-album-create-choice' : 'modula-gallery-create-choice';
-
-		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), $nonce_action ) ) {
-			return;
-		}
-
-		$choice = isset( $_GET[ self::QUERY_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ self::QUERY_ARG ] ) ) : '';
-		if ( 'beta' !== $choice ) {
-			return;
-		}
-
 		global $post;
 		if ( ! $post || empty( $post->ID ) || $screen->post_type !== $post->post_type ) {
 			return;
 		}
 
-		if ( ! current_user_can( 'edit_post', (int) $post->ID ) ) {
-			return;
-		}
-
-		if ( $is_album ) {
-			\Modula\V2\Beta_Settings::mark_as_beta_album( (int) $post->ID );
-			return;
-		}
-
-		\Modula\V2\Beta_Settings::mark_as_beta_gallery( (int) $post->ID );
+		self::apply_create_choice_to_post( $post );
 	}
 
 	/**

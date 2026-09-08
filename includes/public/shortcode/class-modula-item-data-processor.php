@@ -123,14 +123,15 @@ class Modula_Item_Data_Processor {
 			return array();
 		}
 
-		$should_hide_title = boolval( $settings['hide_title'] ) || ( isset( $image['hide_title'] ) && boolval( $image['hide_title'] ) );
+		$should_hide_title = Modula_Helper::is_truthy_flag( $settings['hide_title'] ?? false )
+			|| Modula_Helper::is_truthy_flag( $image['hide_title'] ?? false );
 
 		return array(
 			'title'                  => Modula_Helper::get_title( $image, 'title' ),
 			'description'            => Modula_Helper::get_description( $image, 'caption' ),
 			'lightbox'               => $settings['lightbox'],
 			'hide_title'             => $should_hide_title,
-			'hide_description'       => boolval( $settings['hide_description'] ),
+			'hide_description'       => Modula_Helper::is_truthy_flag( $settings['hide_description'] ?? false ),
 			'hide_socials'           => ! boolval( $settings['enableSocial'] ) || boolval( $settings['socialDesktopCollapsed'] ),
 			'enableTwitter'          => boolval( $settings['enableTwitter'] ),
 			'enableWhatsapp'         => boolval( $settings['enableWhatsapp'] ),

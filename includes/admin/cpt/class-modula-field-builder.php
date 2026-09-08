@@ -589,7 +589,17 @@ class Modula_Field_Builder {
 				}
 				break;
 			case 'custom_code':
-				$html  = '<div class="modula-code-editor" data-syntax="' . esc_attr( $field['syntax'] ) . '">';
+				$html = '';
+				if ( 'style' === $field['id'] ) {
+					$css_id = Modula_Helper::classic_gallery_css_root_id( $this->get_id() );
+					$html  .= '<div class="custom-css-gallery-id">';
+					$html  .= '<p class="description">';
+					$html  .= esc_html__( 'The ID of this gallery is:', 'modula-best-grid-gallery' );
+					$html  .= ' <code id="copyModulaGalleryId">#' . esc_html( $css_id ) . '</code>';
+					$html  .= '</p>';
+					$html  .= '</div>';
+				}
+				$html .= '<div class="modula-code-editor" data-syntax="' . esc_attr( $field['syntax'] ) . '">';
 				$html .= '<textarea data-setting="' . esc_attr( $field['id'] ) . '" name="modula-settings[' . esc_attr( $field['id'] ) . ']" id="modula-' . esc_attr( $field['id'] ) . '-customcode" class="large-text code modula-custom-editor-field"  rows="10" cols="50">' . wp_kses_post( $value ) . '</textarea>';
 				$html .= '</div>';
 
@@ -598,10 +608,7 @@ class Modula_Field_Builder {
 				}
 				break;
 			case 'hover-effect':
-				$html .= '<p class="description">' . esc_html__( 'Hover motion is configured in the full-screen gallery editor under Hover: card treatment plus entrance animations for the title, caption, and social row. Cursor and overlay color stay on this screen when available.', 'modula-best-grid-gallery' ) . '</p>';
-				if ( isset( $field['afterrow'] ) ) {
-					$html .= '<p class="description ' . esc_attr( $field['id'] ) . '-afterrow">' . esc_html( $field['afterrow'] ) . '</p>';
-				}
+				$html .= $this->render_hover_effect_field( $field, $value );
 				break;
 			case 'dimensions-select':
 				$sizes = Modula_Helper::get_image_sizes();
@@ -668,6 +675,155 @@ class Modula_Field_Builder {
 		}
 
 		return apply_filters( 'modula_render_field_type', $html, $field, $value );
+	}
+
+	/**
+	 * Classic hover-effect picker: Lite effects selectable, Pro effects preview-only.
+	 *
+	 * @param array  $field Field config.
+	 * @param string $value Saved effect slug.
+	 * @return string
+	 */
+	private function render_hover_effect_field( $field, $value ) {
+		$hovers     = apply_filters( 'modula_available_hover_effects', Modula_Helper::get_lite_hover_effects_defaults() );
+		$pro_hovers = apply_filters( 'modula_pro_hover_effects', Modula_Helper::get_pro_hover_effects_defaults() );
+
+		$html  = '<p class="description">' . esc_html__( 'Select one of the below hover effects.', 'modula-best-grid-gallery' ) . '</p>';
+		$html .= '<div class="modula-effects-preview modula modula-gallery">';
+		$html .= '<div class="modula-effects-wrapper">';
+
+		if ( $pro_hovers ) {
+			$hovers = array_merge( $hovers, $pro_hovers );
+		}
+
+		$effect_array  = array( 'tilt_1', 'tilt_3', 'tilt_7' );
+		$overlay_array = array( 'tilt_2', 'tilt_3', 'tilt_7' );
+		$svg_array     = array( 'tilt_1', 'tilt_7' );
+		$jtg_body      = array( 'lily', 'centered-bottom', 'sadie', 'ruby', 'bubba', 'dexter', 'chico', 'ming' );
+		$effects_html  = '';
+		$preview_src   = apply_filters( 'modula_hover_effect_preview_image', MODULA_URL . 'assets/images/effect.jpg' );
+
+		foreach ( $hovers as $key => $name ) {
+			$class   = array( 'modula-item' );
+			$class[] = 'effect-' . $key;
+			if ( $pro_hovers && array_key_exists( $key, $pro_hovers ) ) {
+				$class[] = 'modula-preview-upsell';
+			}
+
+			$effect_elements = Modula_Helper::hover_effects_elements( $key );
+			$effect          = '<div class="clearfix panel-pro-preview modula-hover-effect-item modula-items">';
+
+			if ( ! $pro_hovers || ! array_key_exists( $key, $pro_hovers ) ) {
+				$effect .= '<input type="radio" name="modula-settings[effect]" data-setting="effect" value="' . esc_attr( $key ) . '" ' . checked( $key, $value, false ) . '>';
+			}
+
+			$effect .= '<div class="modula-preview-item-container">';
+			if ( $pro_hovers && array_key_exists( $key, $pro_hovers ) ) {
+				$effect .= '<span class="modula-effects-badge modula-preview-badge">' . esc_html__( 'Premium', 'modula-best-grid-gallery' ) . '</span>';
+				$class[] = 'pro-only';
+			}
+			if ( $key === $value ) {
+				$effect .= '<span class="modula-effects-badge modula-selected-effect-badge">' . esc_html__( 'Currently Active', 'modula-best-grid-gallery' ) . '</span>';
+			}
+			$effect .= '<div class="' . esc_attr( implode( ' ', $class ) ) . '">';
+
+			if ( 'under' === $key ) {
+				$effect .= '<div class="modula-item-image-continer"><img src="' . esc_url( $preview_src ) . '" class="pic"></div>';
+			} else {
+				$effect .= '<img src="' . esc_url( $preview_src ) . '" class="pic">';
+			}
+
+			if ( in_array( $key, $effect_array, true ) ) {
+				$effect .= '<div class="tilter__deco tilter__deco--shine"><div></div></div>';
+				if ( in_array( $key, $overlay_array, true ) ) {
+					$effect .= '<div class="tilter__deco tilter__deco--overlay"></div>';
+				}
+				if ( in_array( $key, $svg_array, true ) ) {
+					$effect .= '<div class="tilter__deco tilter__deco--lines"></div>';
+				}
+			}
+
+			if ( 'none' !== $key ) {
+				$effect .= '<div class="figc"><div class="figc-inner">';
+
+				if ( $effect_elements['title'] ) {
+					$effect .= '<div class="jtg-title">Lorem ipsum</div>';
+				}
+
+				if ( in_array( $key, $jtg_body, true ) ) {
+					$effect .= '<div class="jtg-body">';
+				}
+
+				if ( $effect_elements['description'] ) {
+					$effect .= '<p class="description">Quisque diam erat, mollisvitae enim eget</p>';
+				} else {
+					$effect .= '<p class="description"></p>';
+				}
+
+				if ( $effect_elements['social'] ) {
+					$effect .= '<div class="jtg-social">';
+					$effect .= '<a href="#">' . Modula_Helper::get_icon( 'twitter' ) . '</a>';
+					$effect .= '<a href="#">' . Modula_Helper::get_icon( 'facebook' ) . '</a>';
+					$effect .= '<a href="#">' . Modula_Helper::get_icon( 'pinterest' ) . '</a>';
+					$effect .= '<a href="#">' . Modula_Helper::get_icon( 'linkedin' ) . '</a>';
+					$effect .= '</div>';
+				}
+
+				if ( in_array( $key, $jtg_body, true ) ) {
+					$effect .= '</div>';
+				}
+
+				$effect .= '</div></div>';
+			}
+
+			$effect .= '</div>';
+			$effect .= '<div class="modula-preview-item-content">';
+			$effect .= '<h4>' . esc_html( $name ) . '</h4>';
+			if ( $effect_elements['title'] || $effect_elements['description'] || $effect_elements['social'] || $effect_elements['scripts'] ) {
+				$effect .= '<div class="effect-compatibility">';
+				$effect .= '<p class="description">' . esc_html__( 'This effect is compatible with:', 'modula-best-grid-gallery' );
+
+				if ( $effect_elements['title'] ) {
+					$effect .= '<span><strong> ' . esc_html__( 'Title', 'modula-best-grid-gallery' ) . '</strong></span>,';
+				}
+
+				if ( $effect_elements['description'] ) {
+					$effect .= '<span><strong> ' . esc_html__( 'Caption', 'modula-best-grid-gallery' ) . '</strong></span>,';
+				}
+
+				if ( $effect_elements['social'] ) {
+					$effect .= '<span><strong> ' . esc_html__( 'Social Icons', 'modula-best-grid-gallery' ) . '</strong></span>';
+				}
+				$effect .= '</p>';
+
+				if ( $effect_elements['scripts'] ) {
+					$effect .= '<p class="description">' . esc_html__( 'This effect will add an extra js script to your gallery', 'modula-best-grid-gallery' ) . '</p>';
+				} else {
+					$effect .= '<p class="description">&nbsp;</p>';
+				}
+
+				$effect .= '</div>';
+			}
+
+			$effect .= '</div>';
+			$effect .= '</div>';
+			$effect .= '</div>';
+
+			if ( $key === $value ) {
+				$effects_html = $effect . $effects_html;
+			} else {
+				$effects_html .= $effect;
+			}
+		}
+
+		$html .= $effects_html . '</div></div>';
+		$html  = apply_filters( 'modula_render_hover_effect_field_type', $html, $field );
+
+		if ( isset( $field['afterrow'] ) ) {
+			$html .= '<p class="description ' . esc_attr( $field['id'] ) . '-afterrow">' . esc_html( $field['afterrow'] ) . '</p>';
+		}
+
+		return $html;
 	}
 
 	public function print_modula_templates() {

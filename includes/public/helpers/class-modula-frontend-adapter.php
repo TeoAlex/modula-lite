@@ -90,8 +90,8 @@ class Modula_Frontend_Adapter {
 			'socialDesktopCollapsed' => isset( $settings['socialDesktopCollapsed'] ) ? boolval( $settings['socialDesktopCollapsed'] ) : false,
 
 			// Display options
-			'hideTitle'              => isset( $settings['hide_title'] ) ? boolval( $settings['hide_title'] ) : false,
-			'hideDescription'        => isset( $settings['hide_description'] ) ? boolval( $settings['hide_description'] ) : false,
+			'hideTitle'              => isset( $settings['hide_title'] ) ? Modula_Helper::is_truthy_flag( $settings['hide_title'] ) : false,
+			'hideDescription'        => isset( $settings['hide_description'] ) ? Modula_Helper::is_truthy_flag( $settings['hide_description'] ) : false,
 			'lazyLoad'               => 1,
 
 			// Other settings
@@ -176,14 +176,17 @@ class Modula_Frontend_Adapter {
 		}
 
 		// Build item_data (same structure as template)
-		$should_hide_title = ( boolval( $settings['hide_title'] ) || ( isset( $image['hide_title'] ) && boolval( $image['hide_title'] ) ) );
+		$should_hide_title = (
+			Modula_Helper::is_truthy_flag( $settings['hide_title'] ?? false ) ||
+			Modula_Helper::is_truthy_flag( $image['hide_title'] ?? false )
+		);
 
 		$item_data = array(
 			'title'                  => Modula_Helper::get_title( $image, 'title' ),
 			'description'            => Modula_Helper::get_description( $image, 'caption' ),
 			'lightbox'               => $settings['lightbox'],
 			'hide_title'             => $should_hide_title,
-			'hide_description'       => boolval( $settings['hide_description'] ),
+			'hide_description'       => Modula_Helper::is_truthy_flag( $settings['hide_description'] ?? false ),
 			'hide_socials'           => ! boolval( $settings['enableSocial'] ) || boolval( $settings['socialDesktopCollapsed'] ),
 			'enableTwitter'          => boolval( $settings['enableTwitter'] ),
 			'enableWhatsapp'         => boolval( $settings['enableWhatsapp'] ),
@@ -250,8 +253,8 @@ class Modula_Frontend_Adapter {
 			'sizes'           => isset( $item_data['img_attributes']['sizes'] ) ? $item_data['img_attributes']['sizes'] : '',
 			'valign'          => isset( $item_data['img_attributes']['data-valign'] ) ? $item_data['img_attributes']['data-valign'] : 'center',
 			'halign'          => isset( $item_data['img_attributes']['data-halign'] ) ? $item_data['img_attributes']['data-halign'] : 'center',
-			'hideTitle'       => isset( $item_data['hide_title'] ) ? boolval( $item_data['hide_title'] ) : false,
-			'hideDescription' => isset( $item_data['hide_description'] ) ? boolval( $item_data['hide_description'] ) : false,
+			'hideTitle'       => Modula_Helper::is_truthy_flag( $item_data['hide_title'] ?? false ),
+			'hideDescription' => Modula_Helper::is_truthy_flag( $item_data['hide_description'] ?? false ),
 			'hideSocials'     => isset( $item_data['hide_socials'] ) ? boolval( $item_data['hide_socials'] ) : false,
 			'lazyLoad'        => 1,
 			'itemClasses'     => isset( $item_data['item_classes'] ) ? $item_data['item_classes'] : array( 'modula-item' ),
@@ -382,8 +385,8 @@ class Modula_Frontend_Adapter {
 			'sizes'           => isset( $item_data['img_attributes']['sizes'] ) ? $item_data['img_attributes']['sizes'] : '',
 			'valign'          => isset( $item_data['img_attributes']['data-valign'] ) ? $item_data['img_attributes']['data-valign'] : 'center',
 			'halign'          => isset( $item_data['img_attributes']['data-halign'] ) ? $item_data['img_attributes']['data-halign'] : 'center',
-			'hideTitle'       => isset( $item_data['hide_title'] ) ? (bool) $item_data['hide_title'] : false,
-			'hideDescription' => isset( $item_data['hide_description'] ) ? (bool) $item_data['hide_description'] : false,
+			'hideTitle'       => Modula_Helper::is_truthy_flag( $item_data['hide_title'] ?? false ),
+			'hideDescription' => Modula_Helper::is_truthy_flag( $item_data['hide_description'] ?? false ),
 			'hideSocials'     => isset( $item_data['hide_socials'] ) ? (bool) $item_data['hide_socials'] : false,
 			'lazyLoad'        => 1,
 			'itemClasses'     => isset( $item_data['item_classes'] ) ? $item_data['item_classes'] : array( 'modula-item' ),

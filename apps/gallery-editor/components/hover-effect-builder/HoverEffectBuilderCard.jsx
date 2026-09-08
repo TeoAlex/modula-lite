@@ -120,6 +120,7 @@ export default function HoverEffectBuilderCard({
 								buildHoverBuilderItemClassName({
 									...cardState,
 									captionBelowImage,
+									forceHover: previewMode,
 								});
 							const visualSlotOrder =
 								getSlotOrderFromPositions(positions);

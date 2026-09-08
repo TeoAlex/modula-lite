@@ -833,9 +833,9 @@ class Modula_CPT
 	}
 
 	/**
-	 * Preserve composable hover defaults when the classic metabox does not POST hover_builder.
+	 * Preserve an existing hover_builder on save. Do not inject Beta defaults on classic galleries.
 	 *
-	 * @param int   $post_id          Gallery post ID.
+	 * @param int                  $post_id          Gallery post ID.
 	 * @param array<string, mixed> $modula_settings Sanitized flat settings.
 	 * @return array<string, mixed>
 	 */
@@ -847,6 +847,9 @@ class Modula_CPT
 		$prev = get_post_meta($post_id, 'modula-settings', true);
 		if (is_array($prev) && isset($prev['hover_builder']) && is_array($prev['hover_builder'])) {
 			$modula_settings['hover_builder'] = $prev['hover_builder'];
+			return $modula_settings;
+		}
+		if (! \Modula\V2\Beta_Settings::is_beta_gallery($post_id)) {
 			return $modula_settings;
 		}
 		$modula_settings['hover_builder'] = \Modula\V2\Settings\Adapter::default_hover_builder();

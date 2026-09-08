@@ -2,14 +2,12 @@
  * Pure helpers for dragging media folders to nest, reorder, or move to root.
  */
 
-import {
-	FOLDER_VIEW_ALL,
-	FOLDER_VIEW_UNCATEGORIZED,
-} from './mediaLibraryView';
+import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
 import { collectFolderAndDescendantIds } from './folderTreeCrud';
 
 export const FOLDER_DRAG_TYPE = 'application/x-wpchill-folder-id';
 export const INTERNAL_DRAG_BODY_CLASS = 'wpchill-folders-internal-drag';
+export const FOLDER_DRAG_BODY_CLASS = 'wpchill-folders-folder-drag';
 
 /**
  * @param {unknown} raw Candidate id.
@@ -104,6 +102,18 @@ export function setInternalDragActive(doc, active) {
 }
 
 /**
+ * @param {Document|null|undefined} doc Document whose body gets the folder-drag class.
+ * @param {boolean} active Whether a media-folder tree drag is in progress.
+ * @return {void}
+ */
+export function setFolderDragActive(doc, active) {
+	if (!doc || !doc.body || !doc.body.classList) {
+		return;
+	}
+	doc.body.classList.toggle(FOLDER_DRAG_BODY_CLASS, Boolean(active));
+}
+
+/**
  * @param {EventTarget|null} target Dragstart target.
  * @return {boolean} Whether this node starts an internal library drag.
  */
@@ -113,6 +123,17 @@ export function isInternalDragSource(target) {
 	}
 	if (target.closest('.attachment[data-id]')) {
 		return true;
+	}
+	return isFolderTreeDragSource(target);
+}
+
+/**
+ * @param {EventTarget|null} target Dragstart target.
+ * @return {boolean} Whether this node starts a media-folder tree drag.
+ */
+export function isFolderTreeDragSource(target) {
+	if (!target || typeof target.closest !== 'function') {
+		return false;
 	}
 	return Boolean(
 		target.closest('.wpchill-folders-tree__button[draggable="true"]')
@@ -180,7 +201,11 @@ export function wouldCreateFolderCycle(tree, folderId, newParentId) {
 	if (id === null) {
 		return false;
 	}
-	if (newParentId === null || newParentId === undefined || newParentId === 0) {
+	if (
+		newParentId === null ||
+		newParentId === undefined ||
+		newParentId === 0
+	) {
 		return false;
 	}
 	const parent = positiveInt(newParentId);
@@ -273,8 +298,9 @@ export function folderMoveRequests({
 
 	if (placement === 'root') {
 		newParentId = null;
-		insertIndex = siblingIds(records, null).filter((sid) => sid !== id)
-			.length;
+		insertIndex = siblingIds(records, null).filter(
+			(sid) => sid !== id
+		).length;
 	} else if (placement === 'on') {
 		if (!isFolderNestTarget(targetId)) {
 			return { reason: 'invalid-target', requests: [] };
@@ -308,8 +334,7 @@ export function folderMoveRequests({
 		if (targetIndex === -1) {
 			return { reason: 'noop', requests: [] };
 		}
-		insertIndex =
-			placement === 'before' ? targetIndex : targetIndex + 1;
+		insertIndex = placement === 'before' ? targetIndex : targetIndex + 1;
 	} else {
 		return { reason: 'invalid-target', requests: [] };
 	}

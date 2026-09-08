@@ -66,4 +66,12 @@ interface Membership_Repository {
 	 * @return array<int,int> object_id => folder_id
 	 */
 	public function folder_map_for_type( $object_type = 'attachment' );
+
+	/**
+	 * Direct membership counts keyed by media folder id.
+	 *
+	 * @param string $object_type Object type.
+	 * @return array<int,int> folder_id => object_count
+	 */
+	public function counts_by_folder( $object_type = 'attachment' );
 }

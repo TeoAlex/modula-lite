@@ -4,11 +4,9 @@
  * @jest-environment jsdom
  */
 
+import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
 import {
-	FOLDER_VIEW_ALL,
-	FOLDER_VIEW_UNCATEGORIZED,
-} from './mediaLibraryView';
-import {
+	FOLDER_DRAG_BODY_CLASS,
 	FOLDER_DRAG_TYPE,
 	INTERNAL_DRAG_BODY_CLASS,
 	dropPayloadKind,
@@ -16,8 +14,10 @@ import {
 	folderMoveRequests,
 	isFolderNestTarget,
 	folderTreeButtonClassName,
+	isFolderTreeDragSource,
 	isInternalDragSource,
 	parseFolderDragId,
+	setFolderDragActive,
 	setInternalDragActive,
 	shouldSuppressUploaderOverlay,
 	wouldCreateFolderCycle,
@@ -54,9 +54,7 @@ function fakeDataTransfer(types, data = {}) {
 describe('dropPayloadKind', () => {
 	it('treats the media-folder MIME as a folder drag, even if text/plain is also set', () => {
 		expect(
-			dropPayloadKind(
-				fakeDataTransfer([FOLDER_DRAG_TYPE, 'text/plain'])
-			)
+			dropPayloadKind(fakeDataTransfer([FOLDER_DRAG_TYPE, 'text/plain']))
 		).toBe('folder');
 	});
 
@@ -94,9 +92,11 @@ describe('parseFolderDragId', () => {
 	});
 
 	it('returns null for missing or non-positive ids', () => {
-		expect(parseFolderDragId(fakeDataTransfer(['text/plain'], { 'text/plain': '9' }))).toBe(
-			null
-		);
+		expect(
+			parseFolderDragId(
+				fakeDataTransfer(['text/plain'], { 'text/plain': '9' })
+			)
+		).toBe(null);
 		expect(
 			parseFolderDragId(
 				fakeDataTransfer([FOLDER_DRAG_TYPE], {
@@ -357,19 +357,43 @@ describe('isInternalDragSource', () => {
 			<button type="button" class="wpchill-folders-tree__button" draggable="true">Folder</button>
 			<button type="button" class="wpchill-folders-tree__button">All</button>
 		`;
+		expect(isInternalDragSource(doc.querySelector('.attachment img'))).toBe(
+			true
+		);
 		expect(
-			isInternalDragSource(doc.querySelector('.attachment img'))
+			isInternalDragSource(doc.querySelector('[draggable="true"]'))
 		).toBe(true);
 		expect(
 			isInternalDragSource(
-				doc.querySelector('[draggable="true"]')
-			)
-		).toBe(true);
-		expect(
-			isInternalDragSource(
-				doc.querySelector('.wpchill-folders-tree__button:not([draggable])')
+				doc.querySelector(
+					'.wpchill-folders-tree__button:not([draggable])'
+				)
 			)
 		).toBe(false);
+	});
+});
+
+describe('isFolderTreeDragSource / setFolderDragActive', () => {
+	it('is true only for draggable media folder rows', () => {
+		const doc = document.implementation.createHTMLDocument('');
+		doc.body.innerHTML = `
+			<li class="attachment" data-id="9"><img></li>
+			<button type="button" class="wpchill-folders-tree__button" draggable="true">Folder</button>
+		`;
+		expect(isFolderTreeDragSource(doc.querySelector('.attachment'))).toBe(
+			false
+		);
+		expect(
+			isFolderTreeDragSource(doc.querySelector('[draggable="true"]'))
+		).toBe(true);
+	});
+
+	it('toggles the folder-drag body class used to reveal the root drop zone', () => {
+		const doc = document.implementation.createHTMLDocument('');
+		setFolderDragActive(doc, true);
+		expect(doc.body.classList.contains(FOLDER_DRAG_BODY_CLASS)).toBe(true);
+		setFolderDragActive(doc, false);
+		expect(doc.body.classList.contains(FOLDER_DRAG_BODY_CLASS)).toBe(false);
 	});
 });
 

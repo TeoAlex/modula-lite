@@ -78,9 +78,7 @@ describe('customGridLayout min tile', () => {
 	});
 
 	it('buildCustomGridRglLayout without minTile still refuses spans below 2×2', () => {
-		const members = [
-			{ id: 10, width: 1, height: 1, gridX: 0, gridY: 0 },
-		];
+		const members = [{ id: 10, width: 1, height: 1, gridX: 0, gridY: 0 }];
 		const { layout } = buildCustomGridRglLayout(members, 600, {
 			columns: 12,
 			gutter: 10,

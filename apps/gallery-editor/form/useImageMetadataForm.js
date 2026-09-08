@@ -1,7 +1,16 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from '@wordpress/element';
+import {
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+} from '@wordpress/element';
 import { useForm } from '@tanstack/react-form';
 import { captionToPlainString } from '../utils/captionToPlainString';
 import { useWpMediaAttachmentQuery } from '../query/useWpMediaAttachmentQuery';
+import {
+	focusedImageMetadataProtectedFieldName,
+	shouldApplyImageMetadataExternalReset,
+} from '../utils/imageMetadataAutosavePolicy';
 
 const EMPTY_VALUES = {
 	title: '',
@@ -111,9 +120,7 @@ function mergeWpMediaTitleAltDescription(prev, m, item) {
 		// Gallery row wins over cached WP attachment (per-gallery overrides).
 		alt: item?.alt ?? m.alt_text ?? '',
 		description:
-			descriptionFromItem ||
-			captionToPlainString(m.caption) ||
-			'',
+			descriptionFromItem || captionToPlainString(m.caption) || '',
 	};
 }
 
@@ -134,10 +141,7 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 	});
 
 	const itemFingerprint =
-		isOpen &&
-		item &&
-		storeIndex !== null &&
-		storeIndex !== undefined
+		isOpen && item && storeIndex !== null && storeIndex !== undefined
 			? `${storeIndex}:${item.id}`
 			: '';
 
@@ -153,6 +157,7 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 	});
 
 	const itemFingerprintRef = useRef(/** @type {string|null} */ (null));
+	const mediaHydratedFingerprintRef = useRef('');
 
 	useLayoutEffect(() => {
 		if (!itemFingerprint) {
@@ -177,6 +182,10 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 		) {
 			return;
 		}
+		if (!itemFingerprint) {
+			mediaHydratedFingerprintRef.current = '';
+			return;
+		}
 		// Base must come from the gallery row, not form.state: `reset` from the
 		// fingerprint effect may not have flushed before this effect runs, so
 		// `form.state.values` can still be EMPTY_VALUES and would wipe toggles.
@@ -186,6 +195,25 @@ export function useImageMetadataForm(isOpen, storeIndex, item, attachmentId) {
 			mediaQuery.data,
 			itemRef.current
 		);
+		const isNewRow =
+			itemFingerprint !== mediaHydratedFingerprintRef.current;
+		if (isNewRow) {
+			mediaHydratedFingerprintRef.current = itemFingerprint;
+			form.reset(merged);
+			return;
+		}
+		const focused = focusedImageMetadataProtectedFieldName(
+			typeof document !== 'undefined' ? document.activeElement : null
+		);
+		if (
+			!shouldApplyImageMetadataExternalReset({
+				focusedProtectedKey: focused,
+				currentValues: form.state.values,
+				incomingValues: merged,
+			})
+		) {
+			return;
+		}
 		form.reset(merged);
 		// `form` is stable from useForm; omit from deps to avoid redundant resets.
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- form.reset only

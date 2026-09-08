@@ -25,7 +25,10 @@ import {
 	useCompactCaptionTile,
 	useComposedCallbackRefs,
 } from '../hooks/useCompactCaptionTile';
-import { itemHasCaptionText } from '../utils/compactCaptionTile';
+import {
+	itemHasCaptionText,
+	resolveGalleryItemCaptionChrome,
+} from '../utils/compactCaptionTile';
 import {
 	isSliderCaptionInside,
 	isSliderCaptionTop,
@@ -230,6 +233,7 @@ export default function GalleryItemMarkup({
 		belowImageSpacing = 8,
 		belowImagePadding = 0,
 		polaroidCaptionInChin = false,
+		stripHoverBuilderClasses = false,
 	} = vm;
 	const showTitle = !item.hideTitle && String(item.title || '').trim() !== '';
 	const showDescription =
@@ -253,19 +257,19 @@ export default function GalleryItemMarkup({
 			minSize: compactCaptionMinSize,
 		});
 
-	// Overlay text is suppressed in settings-editor preview (admin toolbar replaces hover).
-	const hasOverlayTitle =
-		!previewAdminToolbar &&
-		!suppressOverlayText &&
-		showTitle &&
-		!useCaptionPopover;
-	const hasOverlayDescription =
-		!previewAdminToolbar &&
-		!suppressOverlayText &&
-		showDescription &&
-		!useCaptionPopover;
-	const hasBelowTitle = showTitle && !useCaptionPopover;
-	const hasBelowDescription = showDescription && !useCaptionPopover;
+	const {
+		hasOverlayTitle,
+		hasOverlayDescription,
+		hasBelowTitle,
+		hasBelowDescription,
+	} = resolveGalleryItemCaptionChrome({
+		showTitle,
+		showDescription,
+		suppressOverlayText,
+		useCaptionPopover,
+		stripHoverBuilderClasses,
+		previewAdminToolbar: Boolean(previewAdminToolbar),
+	});
 	const hasBelowText = hasBelowTitle || hasBelowDescription;
 	const hasSocialNetworks =
 		!previewAdminToolbar &&

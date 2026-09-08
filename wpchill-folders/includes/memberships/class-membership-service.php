@@ -142,6 +142,48 @@ final class Membership_Service {
 	}
 
 	/**
+	 * Wrap a nested media folder tree with media folder counts.
+	 *
+	 * Direct membership only. Does not list foldable objects.
+	 *
+	 * @param array[] $tree        Nested media folder nodes.
+	 * @param string  $object_type Object type.
+	 * @return array{tree:array[],all_count:int,uncategorized_count:int}
+	 */
+	public function tree_payload( array $tree, $object_type = 'attachment' ) {
+		$object_type = (string) $object_type;
+		$by_folder   = $this->memberships->counts_by_folder( $object_type );
+		$assigned    = array_map( 'intval', array_keys( $this->memberships->folder_map_for_type( $object_type ) ) );
+
+		return array(
+			'tree'                => $this->with_object_counts( $tree, $by_folder ),
+			'all_count'           => $this->objects->count_objects( $object_type ),
+			'uncategorized_count' => $this->objects->count_objects_not_in( $assigned, $object_type ),
+		);
+	}
+
+	/**
+	 * @param array[]          $nodes     Nested media folder nodes.
+	 * @param array<int,int>   $by_folder folder_id => direct membership count.
+	 * @return array[]
+	 */
+	private function with_object_counts( array $nodes, array $by_folder ) {
+		$out = array();
+		foreach ( $nodes as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$id                   = isset( $node['id'] ) ? (int) $node['id'] : 0;
+			$node['object_count'] = ( $id > 0 && isset( $by_folder[ $id ] ) ) ? (int) $by_folder[ $id ] : 0;
+			if ( isset( $node['children'] ) && is_array( $node['children'] ) ) {
+				$node['children'] = $this->with_object_counts( $node['children'], $by_folder );
+			}
+			$out[] = $node;
+		}
+		return $out;
+	}
+
+	/**
 	 * @param string $object_type Object type.
 	 * @return array[]
 	 */

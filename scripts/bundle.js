@@ -27,6 +27,7 @@ archive.pipe(output);
 
 archive.directory('build/includes/', `${pluginFolder}/includes`);
 archive.directory('build/assets/', `${pluginFolder}/assets`);
+archive.directory('build/wpchill-folders/', `${pluginFolder}/wpchill-folders`);
 archive.file('build/Modula.php', { name: `${pluginFolder}/Modula.php` });
 archive.file('build/readme.txt', { name: `${pluginFolder}/readme.md` });
 archive.file('build/changelog.txt', { name: `${pluginFolder}/changelog.txt` });

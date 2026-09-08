@@ -30,8 +30,12 @@ import {
 } from '../utils/galleryItemEditDirtyState';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { getGalleryBootstrapQueryKey } from '../query/useGalleryBootstrapQuery';
-
-const AUTOSAVE_MS = 450;
+import {
+	IMAGE_METADATA_AUTOSAVE_MS,
+	focusedImageMetadataProtectedFieldName,
+	mergeImageMetadataSnapshotPreservingLocalProtected,
+	shouldApplyImageMetadataExternalReset,
+} from '../utils/imageMetadataAutosavePolicy';
 
 /**
  * @param {{
@@ -59,6 +63,7 @@ export function useGalleryItemMetadataAutosave({
 		/** @type {ReturnType<typeof setTimeout>|null} */ (null)
 	);
 	const savingRef = useRef(false);
+	const pendingResaveRef = useRef(false);
 
 	const videoGate = resolveProGateLock(
 		{ kind: 'requiresExtension', extensionSlug: 'modula-video' },
@@ -161,16 +166,21 @@ export function useGalleryItemMetadataAutosave({
 					restRowIndex,
 					fields
 				);
-				const core = asGalleryItemList(
-					store.getState().items.items
-				);
+				const core = asGalleryItemList(store.getState().items.items);
 				const prevItem = core[displayCoreIndex];
 				if (!prevItem) {
 					return;
 				}
 				const row = res?.image ?? {};
+				const live = collectImageMetadataEditValues(
+					form,
+					storeIndex,
+					attachmentId
+				);
 				const mergedRow = mergeModulaRowIntoPreviewItem(prevItem, {
 					...row,
+					title: live.title,
+					description: live.description,
 					video_url: row.video_url ?? fields.video_url,
 					video_thumbnail:
 						row.video_thumbnail ?? fields.video_thumbnail,
@@ -201,7 +211,10 @@ export function useGalleryItemMetadataAutosave({
 			if (!result || !store) {
 				return;
 			}
-			if (attachmentId > 0) {
+			const focused = focusedImageMetadataProtectedFieldName(
+				typeof document !== 'undefined' ? document.activeElement : null
+			);
+			if (attachmentId > 0 && !focused) {
 				await queryClient.invalidateQueries({
 					queryKey: getWpMediaAttachmentQueryKey(attachmentId),
 				});
@@ -209,13 +222,36 @@ export function useGalleryItemMetadataAutosave({
 			const core = asGalleryItemList(store.getState().items.items);
 			patchBootstrapQueryItems(queryClient, galleryId, core);
 			const galleryType = store.getState().gallery?.config?.type;
-			if (isGalleryPreviewVideoItem(item, galleryType)) {
+			if (!focused && isGalleryPreviewVideoItem(item, galleryType)) {
 				await queryClient.refetchQueries({
 					queryKey: getGalleryBootstrapQueryKey(galleryId),
 				});
 			}
+			if (focused) {
+				return;
+			}
 			if (result?.savedImageValues) {
-				form.reset(result.savedImageValues);
+				const current = collectImageMetadataEditValues(
+					form,
+					storeIndex,
+					attachmentId
+				);
+				if (
+					shouldApplyImageMetadataExternalReset({
+						focusedProtectedKey: focused,
+						currentValues: current,
+						incomingValues: result.savedImageValues,
+					})
+				) {
+					form.reset(result.savedImageValues);
+				} else {
+					form.reset(
+						mergeImageMetadataSnapshotPreservingLocalProtected({
+							currentValues: current,
+							incomingValues: result.savedImageValues,
+						})
+					);
+				}
 			}
 		},
 		onError: (e) => {
@@ -223,6 +259,10 @@ export function useGalleryItemMetadataAutosave({
 			console.error(e);
 		},
 	});
+
+	const { mutate, mutateAsync, isPending } = saveMutation;
+	const isPendingRef = useRef(isPending);
+	isPendingRef.current = isPending;
 
 	const scheduleSave = useCallback(() => {
 		if (!enabled) {
@@ -233,17 +273,23 @@ export function useGalleryItemMetadataAutosave({
 		}
 		timerRef.current = setTimeout(() => {
 			timerRef.current = null;
-			if (savingRef.current || saveMutation.isPending) {
+			if (savingRef.current || isPendingRef.current) {
+				pendingResaveRef.current = true;
 				return;
 			}
 			savingRef.current = true;
-			saveMutation.mutate(undefined, {
+			mutate(undefined, {
 				onSettled: () => {
 					savingRef.current = false;
+					const needsResave = pendingResaveRef.current;
+					pendingResaveRef.current = false;
+					if (needsResave) {
+						scheduleSave();
+					}
 				},
 			});
-		}, AUTOSAVE_MS);
-	}, [enabled, saveMutation]);
+		}, IMAGE_METADATA_AUTOSAVE_MS);
+	}, [enabled, mutate]);
 
 	useEffect(() => {
 		if (!enabled) {
@@ -267,6 +313,7 @@ export function useGalleryItemMetadataAutosave({
 			clearTimeout(timerRef.current);
 			timerRef.current = null;
 		}
+		pendingResaveRef.current = false;
 		if (
 			!enabled ||
 			!item ||
@@ -274,8 +321,8 @@ export function useGalleryItemMetadataAutosave({
 		) {
 			return;
 		}
-		await saveMutation.mutateAsync();
-	}, [attachmentId, enabled, form, item, saveMutation, storeIndex]);
+		await mutateAsync();
+	}, [attachmentId, enabled, form, item, mutateAsync, storeIndex]);
 
 	return {
 		scheduleSave,

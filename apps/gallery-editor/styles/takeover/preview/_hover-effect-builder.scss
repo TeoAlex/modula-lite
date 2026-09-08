@@ -786,7 +786,8 @@
 }
 
 /*
- * Preview: real :hover / :focus-within (shared hover-v2 rules). Disable editing only on controls.
+ * Preview: simulate the hovered card via `.is-forced-hover` (Preview tab) plus real
+ * :hover / :focus-within. Disable editing only on controls.
  * Slot chips live in __image-slot (not .figc) — mirror entrance presets for that DOM.
  */
 .modula-hover-builder-card-shell.is-preview-mode {
@@ -803,6 +804,31 @@
 	.modula-hover-builder-card__select-card,
 	.modula-hover-builder-card__image-slot {
 		pointer-events: none;
+	}
+
+	/* Preview tab is the hovered card — dim + zoom without requiring a mouse hover. */
+	.modula-item.modula-hover-v2.modula-hover-card--dim .modula-item-overlay,
+	.modula-item.modula-hover-v2.modula-hover-card--dim-addon .modula-item-overlay {
+		background-color: var(--modula-hover-overlay-tint, rgba(0, 0, 0, 0.55));
+		opacity: 0;
+		transition: opacity var(--modula-hover-card-enter-duration, 300ms) ease;
+	}
+
+	.modula-item.modula-hover-v2.modula-hover-card--dim:is(:hover, .is-forced-hover) .modula-item-overlay,
+	.modula-item.modula-hover-v2.modula-hover-card--dim-addon:is(:hover, .is-forced-hover) .modula-item-overlay,
+	.modula-item.modula-hover-v2.modula-hover-card--dim:focus-within:has(:focus-visible) .modula-item-overlay,
+	.modula-item.modula-hover-v2.modula-hover-card--dim-addon:focus-within:has(:focus-visible) .modula-item-overlay {
+		opacity: var(--modula-hover-dim-active-opacity, 0.55);
+	}
+
+	.modula-item.modula-hover-v2.modula-hover-card--zoom .modula-hover-builder-card__media img {
+		transition: transform var(--modula-hover-card-enter-duration, 350ms) ease;
+		transform: scale(1);
+	}
+
+	.modula-item.modula-hover-v2.modula-hover-card--zoom:is(:hover, .is-forced-hover) .modula-hover-builder-card__media img,
+	.modula-item.modula-hover-v2.modula-hover-card--zoom:focus-within:has(:focus-visible) .modula-hover-builder-card__media img {
+		transform: scale(1.06);
 	}
 
 	/*
@@ -851,13 +877,13 @@
 		transform: translate(-50%, -50%) rotate(45deg) scale(0.92);
 	}
 
-	.modula-item.modula-hover-v2--free-slots.modula-hover-graphic--frame:hover .modula-hover-builder-card__media::before,
+	.modula-item.modula-hover-v2--free-slots.modula-hover-graphic--frame:is(:hover, .is-forced-hover) .modula-hover-builder-card__media::before,
 	.modula-item.modula-hover-v2--free-slots.modula-hover-graphic--frame:focus-within:has(:focus-visible) .modula-hover-builder-card__media::before {
 		opacity: 1;
 		transform: scale(1);
 	}
 
-	.modula-item.modula-hover-v2--free-slots.modula-hover-graphic--diamond:hover .modula-hover-builder-card__media::before,
+	.modula-item.modula-hover-v2--free-slots.modula-hover-graphic--diamond:is(:hover, .is-forced-hover) .modula-hover-builder-card__media::before,
 	.modula-item.modula-hover-v2--free-slots.modula-hover-graphic--diamond:focus-within:has(:focus-visible) .modula-hover-builder-card__media::before {
 		opacity: 1;
 		transform: translate(-50%, -50%) rotate(45deg) scale(1);
@@ -926,18 +952,18 @@
 	}
 
 	/* Show on hover in builder preview (matches frontend free-slots). */
-	#{$chip}.modula-hover-visibility--title--on-hover:not(:hover):not(:focus-within:has(:focus-visible)) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-visibility--caption--on-hover:not(:hover):not(:focus-within:has(:focus-visible)) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-visibility--social--on-hover:not(:hover):not(:focus-within:has(:focus-visible)) .modula-hover-builder-card__image-slot .modula-social {
+	#{$chip}.modula-hover-visibility--title--on-hover:not(:is(:hover, .is-forced-hover)):not(:focus-within:has(:focus-visible)) .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-visibility--caption--on-hover:not(:is(:hover, .is-forced-hover)):not(:focus-within:has(:focus-visible)) .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-visibility--social--on-hover:not(:is(:hover, .is-forced-hover)):not(:focus-within:has(:focus-visible)) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 		pointer-events: none;
 	}
 
-	#{$chip}.modula-hover-visibility--title--on-hover:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-visibility--title--on-hover:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-visibility--title--on-hover:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-visibility--caption--on-hover:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-visibility--caption--on-hover:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-visibility--caption--on-hover:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-visibility--social--on-hover:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-visibility--social--on-hover:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-visibility--social--on-hover:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 1;
 		pointer-events: auto;
@@ -949,11 +975,11 @@
 		opacity: 0;
 	}
 
-	#{$chip}.modula-hover-enter--title--fade:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-enter--title--fade:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-enter--title--fade:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-enter--caption--fade:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-enter--caption--fade:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-enter--caption--fade:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-enter--social--fade:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-enter--social--fade:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-enter--social--fade:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 1;
 	}
@@ -965,11 +991,11 @@
 		transform: translateY(12px);
 	}
 
-	#{$chip}.modula-hover-enter--title--slide-up:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-enter--title--slide-up:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-enter--title--slide-up:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-enter--caption--slide-up:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-enter--caption--slide-up:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-enter--caption--slide-up:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-enter--social--slide-up:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-enter--social--slide-up:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-enter--social--slide-up:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 1;
 		transform: translateY(0);
@@ -982,11 +1008,11 @@
 		transform: translateY(-12px);
 	}
 
-	#{$chip}.modula-hover-enter--title--slide-down:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-enter--title--slide-down:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-enter--title--slide-down:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-enter--caption--slide-down:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-enter--caption--slide-down:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-enter--caption--slide-down:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-enter--social--slide-down:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-enter--social--slide-down:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-enter--social--slide-down:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 1;
 		transform: translateY(0);
@@ -999,11 +1025,11 @@
 		transform: scale(0.94);
 	}
 
-	#{$chip}.modula-hover-enter--title--scale:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-enter--title--scale:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-enter--title--scale:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-enter--caption--scale:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-enter--caption--scale:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-enter--caption--scale:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-enter--social--scale:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-enter--social--scale:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-enter--social--scale:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 1;
 		transform: scale(1);
@@ -1016,11 +1042,11 @@
 		transform: translateX(16px);
 	}
 
-	#{$chip}.modula-hover-enter--title--slide-left:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-enter--title--slide-left:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-enter--title--slide-left:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-enter--caption--slide-left:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-enter--caption--slide-left:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-enter--caption--slide-left:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-enter--social--slide-left:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-enter--social--slide-left:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-enter--social--slide-left:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 1;
 		transform: translateX(0);
@@ -1033,11 +1059,11 @@
 		transform: translateX(-16px);
 	}
 
-	#{$chip}.modula-hover-enter--title--slide-right:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-enter--title--slide-right:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-enter--title--slide-right:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-enter--caption--slide-right:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-enter--caption--slide-right:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-enter--caption--slide-right:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-enter--social--slide-right:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-enter--social--slide-right:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-enter--social--slide-right:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 1;
 		transform: translateX(0);
@@ -1050,11 +1076,11 @@
 		filter: blur(5px);
 	}
 
-	#{$chip}.modula-hover-enter--title--blur-in:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-enter--title--blur-in:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-enter--title--blur-in:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-enter--caption--blur-in:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-enter--caption--blur-in:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-enter--caption--blur-in:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-enter--social--blur-in:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-enter--social--blur-in:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-enter--social--blur-in:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 1;
 		filter: blur(0);
@@ -1080,85 +1106,85 @@
 		opacity: 1;
 	}
 
-	#{$chip}.modula-hover-visibility--title--hide-on-hover:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-visibility--title--hide-on-hover:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-visibility--title--hide-on-hover:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-visibility--caption--hide-on-hover:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-visibility--caption--hide-on-hover:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-visibility--caption--hide-on-hover:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-visibility--social--hide-on-hover:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-visibility--social--hide-on-hover:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-visibility--social--hide-on-hover:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 	}
 
-	#{$chip}.modula-hover-exit--title--fade:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-exit--title--fade:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-exit--title--fade:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-exit--caption--fade:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-exit--caption--fade:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-exit--caption--fade:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-exit--social--fade:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-exit--social--fade:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-exit--social--fade:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 		transition-delay: 0ms;
 	}
 
-	#{$chip}.modula-hover-exit--title--slide-up:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-exit--title--slide-up:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-exit--title--slide-up:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-exit--caption--slide-up:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-exit--caption--slide-up:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-exit--caption--slide-up:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-exit--social--slide-up:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-exit--social--slide-up:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-exit--social--slide-up:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 		transform: translateY(-12px);
 		transition-delay: 0ms;
 	}
 
-	#{$chip}.modula-hover-exit--title--slide-down:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-exit--title--slide-down:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-exit--title--slide-down:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-exit--caption--slide-down:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-exit--caption--slide-down:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-exit--caption--slide-down:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-exit--social--slide-down:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-exit--social--slide-down:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-exit--social--slide-down:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 		transform: translateY(12px);
 		transition-delay: 0ms;
 	}
 
-	#{$chip}.modula-hover-exit--title--slide-left:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-exit--title--slide-left:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-exit--title--slide-left:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-exit--caption--slide-left:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-exit--caption--slide-left:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-exit--caption--slide-left:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-exit--social--slide-left:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-exit--social--slide-left:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-exit--social--slide-left:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 		transform: translateX(-16px);
 		transition-delay: 0ms;
 	}
 
-	#{$chip}.modula-hover-exit--title--slide-right:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-exit--title--slide-right:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-exit--title--slide-right:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-exit--caption--slide-right:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-exit--caption--slide-right:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-exit--caption--slide-right:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-exit--social--slide-right:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-exit--social--slide-right:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-exit--social--slide-right:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 		transform: translateX(16px);
 		transition-delay: 0ms;
 	}
 
-	#{$chip}.modula-hover-exit--title--blur-in:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-exit--title--blur-in:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-exit--title--blur-in:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-exit--caption--blur-in:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-exit--caption--blur-in:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-exit--caption--blur-in:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-exit--social--blur-in:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-exit--social--blur-in:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-exit--social--blur-in:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 		filter: blur(5px);
 		transition-delay: 0ms;
 	}
 
-	#{$chip}.modula-hover-exit--title--scale:hover .modula-hover-builder-card__image-slot .modula-title,
+	#{$chip}.modula-hover-exit--title--scale:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-title,
 	#{$chip}.modula-hover-exit--title--scale:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-title,
-	#{$chip}.modula-hover-exit--caption--scale:hover .modula-hover-builder-card__image-slot .jtg-description,
+	#{$chip}.modula-hover-exit--caption--scale:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .jtg-description,
 	#{$chip}.modula-hover-exit--caption--scale:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .jtg-description,
-	#{$chip}.modula-hover-exit--social--scale:hover .modula-hover-builder-card__image-slot .modula-social,
+	#{$chip}.modula-hover-exit--social--scale:is(:hover, .is-forced-hover) .modula-hover-builder-card__image-slot .modula-social,
 	#{$chip}.modula-hover-exit--social--scale:focus-within:has(:focus-visible) .modula-hover-builder-card__image-slot .modula-social {
 		opacity: 0;
 		transform: scale(0.94);

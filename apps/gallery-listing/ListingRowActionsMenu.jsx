@@ -1,4 +1,5 @@
 import { useState } from '@wordpress/element';
+import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import {
 	arrowRight,
@@ -19,8 +20,16 @@ import {
 	ListingDropdownDivider,
 	ListingDropdownIconToggle,
 } from './ListingDropdown';
+import {
+	getListingDestructiveConfirmButtonLabel,
+	getListingDestructiveConfirmMessage,
+	isListingDestructiveConfirmAction,
+} from './listingDestructiveConfirm';
 import { getListingRowMenuGroups } from './listingRowActions';
-import { getViewOnSiteClickTarget, isStandaloneEntitled } from './listingStandaloneGate';
+import {
+	getViewOnSiteClickTarget,
+	isStandaloneEntitled,
+} from './listingStandaloneGate';
 
 /** @type {Record<string, import('@wordpress/icons').IconType>} */
 const ACTION_ICONS = {
@@ -57,6 +66,10 @@ export function ListingRowActionsMenu({
 	convertBetaGallery,
 }) {
 	const [busyId, setBusyId] = useState(/** @type {string|null} */ (null));
+	const [pendingConfirm, setPendingConfirm] = useState(
+		/** @type {'trash'|'delete-permanently'|null} */ (null)
+	);
+	const [confirmBusy, setConfirmBusy] = useState(false);
 	const listingConfig = getGalleryListingConfig();
 	const canUseStandalone = isStandaloneEntitled(listingConfig);
 	const groups = getListingRowMenuGroups(item, { canUseStandalone });
@@ -66,13 +79,19 @@ export function ListingRowActionsMenu({
 	}
 
 	const runAction = async (actionId, onClose) => {
-		if (busyId) {
+		if (busyId || pendingConfirm || confirmBusy) {
 			return;
 		}
 
 		const def = groups.flat().find((entry) => entry.id === actionId);
 		if (!def) {
 			onClose();
+			return;
+		}
+
+		if (isListingDestructiveConfirmAction(actionId)) {
+			onClose();
+			setPendingConfirm(actionId);
 			return;
 		}
 
@@ -126,19 +145,9 @@ export function ListingRowActionsMenu({
 						await duplicateListingRow(item);
 					}
 					break;
-				case 'trash':
-					if (typeof trashListingRows === 'function') {
-						await trashListingRows([item]);
-					}
-					break;
 				case 'restore':
 					if (typeof restoreListingRows === 'function') {
 						await restoreListingRows([item]);
-					}
-					break;
-				case 'delete-permanently':
-					if (typeof deleteListingRows === 'function') {
-						await deleteListingRows([item]);
 					}
 					break;
 				default:
@@ -149,6 +158,35 @@ export function ListingRowActionsMenu({
 		} finally {
 			setBusyId(null);
 			onClose();
+		}
+	};
+
+	const cancelDestructiveConfirm = () => {
+		if (confirmBusy) {
+			return;
+		}
+		setPendingConfirm(null);
+	};
+
+	const confirmDestructiveAction = async () => {
+		if (!pendingConfirm || confirmBusy) {
+			return;
+		}
+
+		setConfirmBusy(true);
+		try {
+			if (pendingConfirm === 'trash') {
+				if (typeof trashListingRows === 'function') {
+					await trashListingRows([item]);
+				}
+			} else if (typeof deleteListingRows === 'function') {
+				await deleteListingRows([item]);
+			}
+			setPendingConfirm(null);
+		} catch (e) {
+			// Keep the dialog open; toast comes later.
+		} finally {
+			setConfirmBusy(false);
 		}
 	};
 
@@ -195,7 +233,9 @@ export function ListingRowActionsMenu({
 											isDestructive={Boolean(
 												action.isDestructive
 											)}
-											disabled={Boolean(busyId)}
+											disabled={Boolean(
+												busyId || pendingConfirm
+											)}
 											onClick={() =>
 												runAction(action.id, onClose)
 											}
@@ -207,6 +247,26 @@ export function ListingRowActionsMenu({
 					</>
 				)}
 			/>
+			<ConfirmDialog
+				isOpen={Boolean(pendingConfirm)}
+				isBusy={confirmBusy}
+				confirmButtonText={
+					pendingConfirm
+						? getListingDestructiveConfirmButtonLabel(
+								pendingConfirm,
+								item
+							)
+						: undefined
+				}
+				onConfirm={() => {
+					void confirmDestructiveAction();
+				}}
+				onCancel={cancelDestructiveConfirm}
+			>
+				{pendingConfirm
+					? getListingDestructiveConfirmMessage(pendingConfirm, item)
+					: null}
+			</ConfirmDialog>
 		</div>
 	);
 }

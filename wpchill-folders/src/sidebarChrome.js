@@ -1,11 +1,18 @@
 /**
- * Pure helpers for Media Library sidebar width, collapse, and persistence.
+ * Pure helpers for Media Library sidebar width, collapse, startup view, and persistence.
  */
+
+import { parseFolderView } from './mediaLibraryView';
 
 export const SIDEBAR_WIDTH_MIN = 180;
 export const SIDEBAR_WIDTH_MAX = 480;
 export const SIDEBAR_WIDTH_DEFAULT = 240;
 export const SIDEBAR_COLLAPSED_WIDTH = 36;
+
+/** WordPress admin stacked-layout breakpoint (`max-width: 782px`). */
+export const MEDIA_LAYOUT_STACKED_MAX_WIDTH = 782;
+
+const REMAINING_HEIGHT_PROPERTY = '--wpchill-folders-remaining-height';
 
 const STORAGE_PREFIX = 'wpchill-folders-sidebar-chrome';
 
@@ -46,25 +53,37 @@ export function sidebarChromeStorageKey(userId) {
 
 /**
  * @param {unknown} raw Stored chrome payload.
- * @return {{ width: number, collapsed: boolean }}
+ * @return {{ width: number, modalWidth: number, collapsed: boolean, folderView: 'all'|'uncategorized'|number }}
  */
 export function parseSidebarChrome(raw) {
 	if (!raw || typeof raw !== 'object') {
 		return {
 			width: SIDEBAR_WIDTH_DEFAULT,
+			modalWidth: SIDEBAR_WIDTH_DEFAULT,
 			collapsed: false,
+			folderView: parseFolderView(null),
 		};
 	}
 	return {
 		width: clampSidebarWidth(raw.width),
+		modalWidth: clampSidebarWidth(
+			Object.prototype.hasOwnProperty.call(raw, 'modalWidth')
+				? raw.modalWidth
+				: SIDEBAR_WIDTH_DEFAULT
+		),
 		collapsed: raw.collapsed === true,
+		folderView: parseFolderView(
+			Object.prototype.hasOwnProperty.call(raw, 'folderView')
+				? raw.folderView
+				: null
+		),
 	};
 }
 
 /**
  * @param {{ getItem?: Function }|null|undefined} storage Web storage.
  * @param {unknown} userId WordPress user id.
- * @return {{ width: number, collapsed: boolean }}
+ * @return {{ width: number, modalWidth: number, collapsed: boolean, folderView: 'all'|'uncategorized'|number }}
  */
 export function readSidebarChrome(storage, userId) {
 	if (!storage || typeof storage.getItem !== 'function') {
@@ -84,11 +103,26 @@ export function readSidebarChrome(storage, userId) {
 /**
  * @param {{ setItem?: Function }|null|undefined} storage Web storage.
  * @param {unknown} userId WordPress user id.
- * @param {{ width?: unknown, collapsed?: unknown }} chrome Chrome to persist.
- * @return {{ width: number, collapsed: boolean }} Parsed chrome that was written.
+ * @param {{ width?: unknown, modalWidth?: unknown, collapsed?: unknown, folderView?: unknown }} chrome Chrome to persist.
+ * @return {{ width: number, modalWidth: number, collapsed: boolean, folderView: 'all'|'uncategorized'|number }} Parsed chrome that was written.
  */
 export function writeSidebarChrome(storage, userId, chrome) {
-	const next = parseSidebarChrome(chrome);
+	const current = readSidebarChrome(storage, userId);
+	const patch = chrome && typeof chrome === 'object' ? chrome : {};
+	const next = parseSidebarChrome({
+		width: Object.prototype.hasOwnProperty.call(patch, 'width')
+			? patch.width
+			: current.width,
+		modalWidth: Object.prototype.hasOwnProperty.call(patch, 'modalWidth')
+			? patch.modalWidth
+			: current.modalWidth,
+		collapsed: Object.prototype.hasOwnProperty.call(patch, 'collapsed')
+			? patch.collapsed
+			: current.collapsed,
+		folderView: Object.prototype.hasOwnProperty.call(patch, 'folderView')
+			? patch.folderView
+			: current.folderView,
+	});
 	if (storage && typeof storage.setItem === 'function') {
 		storage.setItem(sidebarChromeStorageKey(userId), JSON.stringify(next));
 	}
@@ -112,12 +146,21 @@ export function sidebarHostClassNames({ collapsed, libraryMode } = {}) {
 }
 
 /**
- * @param {{ collapsed: boolean, width: unknown, libraryMode: string }} args Host state.
+ * @param {{ collapsed: boolean, width: unknown, modalWidth?: unknown, libraryMode: string }} args Host state.
  * @return {{ flexBasis?: string, width?: string }} Inline style for the host.
  */
-export function sidebarHostStyle({ collapsed, width, libraryMode } = {}) {
+export function sidebarHostStyle({
+	collapsed,
+	width,
+	modalWidth,
+	libraryMode,
+} = {}) {
 	if (libraryMode === 'modal') {
-		return {};
+		const clamped = clampSidebarWidth(modalWidth);
+		return {
+			flexBasis: `${clamped}px`,
+			width: `${clamped}px`,
+		};
 	}
 	if (collapsed) {
 		return {
@@ -130,6 +173,101 @@ export function sidebarHostStyle({ collapsed, width, libraryMode } = {}) {
 		flexBasis: `${clamped}px`,
 		width: `${clamped}px`,
 	};
+}
+
+/** CSS custom property for media-modal folder rail width + core offsets. */
+export const MODAL_SIDEBAR_WIDTH_PROPERTY =
+	'--wpchill-folders-modal-sidebar-width';
+
+/**
+ * Push the modal folder-rail width onto `.attachments-browser` so absolutely
+ * positioned core children (toolbar, attachments) clear the rail.
+ *
+ * @param {HTMLElement|null|undefined} browserEl Attachments-browser element.
+ * @param {unknown}                    width     Desired modal rail width.
+ * @return {number} Clamped width that was applied (0 when browserEl missing).
+ */
+export function syncModalBrowserSidebarWidth(browserEl, width) {
+	if (!browserEl || typeof browserEl.style?.setProperty !== 'function') {
+		return 0;
+	}
+	const clamped = clampSidebarWidth(width);
+	browserEl.style.setProperty(MODAL_SIDEBAR_WIDTH_PROPERTY, `${clamped}px`);
+	return clamped;
+}
+
+/**
+ * Remaining px from the media layout’s top edge to the WP footer top.
+ *
+ * @param {{ layoutTop?: unknown, footerTop?: unknown }} [args] Bounding-box tops.
+ * @return {number} Non-negative integer pixels.
+ */
+export function remainingAdminContentHeight({ layoutTop, footerTop } = {}) {
+	const top = Number(layoutTop);
+	const bottom = Number(footerTop);
+	if (!Number.isFinite(top) || !Number.isFinite(bottom)) {
+		return 0;
+	}
+	return Math.max(0, Math.round(bottom - top));
+}
+
+/**
+ * Inline custom property so desktop upload.php can fill remaining admin height.
+ * Stacked/narrow layout returns empty so CSS keeps the capped height.
+ *
+ * @param {{ remainingHeight?: unknown, stacked?: boolean }} [args] Measured height.
+ * @return {{ '--wpchill-folders-remaining-height'?: string }} Style patch.
+ */
+export function mediaLayoutRemainingHeightStyle({
+	remainingHeight,
+	stacked,
+} = {}) {
+	if (stacked) {
+		return {};
+	}
+	const value = Number(remainingHeight);
+	if (!Number.isFinite(value) || value <= 0) {
+		return {};
+	}
+	return {
+		[REMAINING_HEIGHT_PROPERTY]: `${Math.round(value)}px`,
+	};
+}
+
+/**
+ * Apply remaining-height fill to the upload.php layout host.
+ *
+ * @param {HTMLElement|null|undefined} layout  Media layout element.
+ * @param {HTMLElement|null|undefined} footer  `#wpfooter` element.
+ * @param {boolean}                    stacked Whether the stacked/narrow layout is active.
+ * @return {void}
+ */
+export function syncMediaLayoutRemainingHeight(layout, footer, stacked) {
+	if (!layout || typeof layout.style?.setProperty !== 'function') {
+		return;
+	}
+	const remaining = remainingAdminContentHeight({
+		layoutTop:
+			typeof layout.getBoundingClientRect === 'function'
+				? layout.getBoundingClientRect().top
+				: 0,
+		footerTop:
+			footer && typeof footer.getBoundingClientRect === 'function'
+				? footer.getBoundingClientRect().top
+				: 0,
+	});
+	const style = mediaLayoutRemainingHeightStyle({
+		remainingHeight: remaining,
+		stacked,
+	});
+	const value = style[REMAINING_HEIGHT_PROPERTY];
+	if (value) {
+		layout.style.setProperty(REMAINING_HEIGHT_PROPERTY, value);
+		return;
+	}
+	if (typeof layout.style.removeProperty === 'function') {
+		layout.style.removeProperty(REMAINING_HEIGHT_PROPERTY);
+	}
 }
 
 /**

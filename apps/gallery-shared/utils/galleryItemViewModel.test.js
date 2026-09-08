@@ -106,6 +106,8 @@ describe('item-tile view model', () => {
 					'modula-hover-v2',
 					'modula-hover-card--zoom',
 					'modula-hover-enter--fade',
+					'modula-hover-visibility--title--on-hover',
+					'modula-hover-graphic--frame',
 					'effect-1',
 				],
 			}),
@@ -117,6 +119,11 @@ describe('item-tile view model', () => {
 		expect(vm.itemClasses).not.toContain('modula-hover-v2');
 		expect(vm.itemClasses).not.toContain('modula-hover-card--zoom');
 		expect(vm.itemClasses).not.toContain('modula-hover-enter--fade');
+		expect(vm.itemClasses).not.toContain(
+			'modula-hover-visibility--title--on-hover'
+		);
+		expect(vm.itemClasses).not.toContain('modula-hover-graphic--frame');
+		expect(vm.stripHoverBuilderClasses).toBe(true);
 	});
 
 	it('returns null for unusable rows', async () => {
@@ -146,6 +153,70 @@ describe('item-tile view model', () => {
 		expect(shown.item.hideTitle).toBe(false);
 		expect(shown.item.hideSocials).toBe(false);
 		expect(shown.item.socials.length).toBeGreaterThan(0);
+	});
+
+	it('does not treat string zero as hideTitle or hideDescription', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+
+		const vm = getItemTileViewModel(
+			rawItem({ hideTitle: '0', hideDescription: '0', hide_title: '0' }),
+			baseConfig({ hideTitle: '0', hideDescription: '0' })
+		);
+		expect(vm.item.hideTitle).toBe(false);
+		expect(vm.item.hideDescription).toBe(false);
+	});
+
+	it('honors per-item hide_title and hideTitle truthy values', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+
+		const snake = getItemTileViewModel(
+			rawItem({ hide_title: 1 }),
+			baseConfig()
+		);
+		expect(snake.item.hideTitle).toBe(true);
+
+		const camel = getItemTileViewModel(
+			rawItem({ hideTitle: true }),
+			baseConfig()
+		);
+		expect(camel.item.hideTitle).toBe(true);
+
+		const off = getItemTileViewModel(
+			rawItem({ hide_title: '0', hideTitle: false }),
+			baseConfig()
+		);
+		expect(off.item.hideTitle).toBe(false);
+	});
+
+	it('treats togglelightbox as hide-from-lightbox (not a Fancybox slide link)', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+
+		const hidden = getItemTileViewModel(
+			rawItem({ togglelightbox: 1 }),
+			baseConfig(),
+			{ renderLinks: true }
+		);
+		expect(hidden.isSimpleLink).toBe(true);
+		expect(hidden.linkClasses).toEqual(
+			expect.arrayContaining(['modula-simple-link', 'modula-no-follow'])
+		);
+
+		const camel = getItemTileViewModel(
+			rawItem({ toggleLightbox: '1' }),
+			baseConfig(),
+			{ renderLinks: true }
+		);
+		expect(camel.isSimpleLink).toBe(true);
+		expect(camel.linkClasses).toContain('modula-simple-link');
+
+		const shown = getItemTileViewModel(
+			rawItem({ togglelightbox: 0 }),
+			baseConfig(),
+			{ renderLinks: true }
+		);
+		expect(shown.isSimpleLink).toBe(false);
+		expect(shown.linkClasses).not.toContain('modula-simple-link');
+		expect(shown.linkClasses).not.toContain('modula-no-follow');
 	});
 
 	it('strip-oriented options expose media, link, and socials without fillSlot', async () => {

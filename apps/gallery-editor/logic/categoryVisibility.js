@@ -34,6 +34,10 @@
  */
 
 import { evaluateWhen } from './fieldVisibility';
+import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
+import { resolveProGateLock } from './proGateLock';
+
+const VIDEO_EXTENSION_SLUG = 'modula-video';
 
 /**
  * @param {{ name: string, visibleWhen?: object }}  category
@@ -41,10 +45,22 @@ import { evaluateWhen } from './fieldVisibility';
  * @return {boolean}
  */
 export function isCategoryVisible(category, groupedValues) {
-	if (!category.visibleWhen) {
-		return true;
+	if (
+		category.visibleWhen &&
+		!evaluateWhen(category.visibleWhen, groupedValues)
+	) {
+		return false;
 	}
-	return evaluateWhen(category.visibleWhen, groupedValues);
+	if (category.name === 'video') {
+		const { allowed } = resolveProGateLock(
+			{ kind: 'requiresExtension', extensionSlug: VIDEO_EXTENSION_SLUG },
+			getModulaSettingsEditorConfig()
+		);
+		if (!allowed) {
+			return false;
+		}
+	}
+	return true;
 }
 
 /**

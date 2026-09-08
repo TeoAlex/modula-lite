@@ -26,6 +26,44 @@ const SOCIAL_TYPES = [
 	{ key: 'enableEmail', type: 'email', label: 'Share by Email' },
 ];
 
+/**
+ * WordPress / REST item flags are often 1 or '1'.
+ *
+ * @param {*} value
+ * @return {boolean}
+ */
+export function isGalleryItemFlagOn(value) {
+	return value === true || value === 1 || value === '1';
+}
+
+/**
+ * Per-item Hide title (`hide_title` / `hideTitle`) plus gallery-level hideTitle.
+ *
+ * @param {Object|null|undefined} itemData
+ * @param {Object|null|undefined} [config]
+ * @return {boolean}
+ */
+export function isGalleryItemTitleHidden(itemData, config = {}) {
+	return (
+		isGalleryItemFlagOn(itemData?.hideTitle) ||
+		isGalleryItemFlagOn(itemData?.hide_title) ||
+		isGalleryItemFlagOn(config?.hideTitle)
+	);
+}
+
+/**
+ * Per-item Hide image from lightbox (`togglelightbox` / `toggleLightbox`).
+ *
+ * @param {Object|null|undefined} itemData
+ * @return {boolean}
+ */
+export function isGalleryItemHiddenFromLightbox(itemData) {
+	return (
+		isGalleryItemFlagOn(itemData?.togglelightbox) ||
+		isGalleryItemFlagOn(itemData?.toggleLightbox)
+	);
+}
+
 function prepareSocials(itemData, config, options = {}) {
 	const socials = [];
 	const imageUrl =
@@ -130,9 +168,10 @@ export function prepareItemData(itemData, config, options = {}) {
 		description: itemData.description || itemData.caption || '',
 		alt: itemData.alt || itemData.title || '',
 		lightbox: config.lightbox || 'fancybox',
-		hideTitle: itemData.hideTitle || config.hideTitle || false,
+		hideTitle: isGalleryItemTitleHidden(itemData, config),
 		hideDescription:
-			itemData.hideDescription || config.hideDescription || false,
+			isGalleryItemFlagOn(itemData.hideDescription) ||
+			isGalleryItemFlagOn(config.hideDescription),
 		/*
 		 * PHP sets item.hideSocials when socialDesktopCollapsed (legacy = hide inline
 		 * .modula-social only; expandable FAB still renders). Do not treat that as a

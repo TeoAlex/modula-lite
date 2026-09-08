@@ -252,18 +252,30 @@ function modula_check_hover_effect( $item_data, $item, $settings ) {
 	// v2 settings use hover.builder; legacy flat `effect` may be absent after migration.
 	$effect = isset( $settings['effect'] ) ? (string) $settings['effect'] : 'none';
 
-	$hover_effect_elements = Modula_Helper::hover_effects_elements( $effect );
+	// Hover builder is the Beta overlay. Classic visitor still uses legacy `effect`.
+	$uses_hover_builder = false;
+	$captions_below     = isset( $settings['contentPlacement'] )
+		&& 'below-image' === $settings['contentPlacement'];
 
-	if ( ! $hover_effect_elements['title'] ) {
-		$item_data['hide_title'] = true;
-	}
+	/*
+	 * Legacy hover effects hide overlay slots that the preset does not paint.
+	 * The v2 hover builder owns those slots in CSS (on-hover / always). Mapping
+	 * a missing legacy `effect` onto hide_title also blanked below-image copy.
+	 */
+	if ( ! $uses_hover_builder && ! $captions_below ) {
+		$hover_effect_elements = Modula_Helper::hover_effects_elements( $effect );
 
-	if ( ! $hover_effect_elements['description'] ) {
-		$item_data['hide_description'] = true;
-	}
+		if ( ! $hover_effect_elements['title'] ) {
+			$item_data['hide_title'] = true;
+		}
 
-	if ( ! $hover_effect_elements['social'] ) {
-		$item_data['hide_socials'] = true;
+		if ( ! $hover_effect_elements['description'] ) {
+			$item_data['hide_description'] = true;
+		}
+
+		if ( ! $hover_effect_elements['social'] ) {
+			$item_data['hide_socials'] = true;
+		}
 	}
 
 	if ( 'none' !== $effect ) {
@@ -385,7 +397,7 @@ function modula_add_gallery_class( $template_data ) {
 		$template_data['gallery_container']['class'][] = 'modula-creative-gallery';
 	} elseif ( 'template' == $template_data['settings']['type'] ) {
 		$template_data['gallery_container']['class'][] = 'modula-template-gallery';
-		$layout_slug = '';
+		$layout_slug                                   = '';
 		if ( ! empty( $template_data['settings']['template'] ) && is_array( $template_data['settings']['template'] ) ) {
 			$layout_slug = isset( $template_data['settings']['template']['templateLayout'] )
 				? sanitize_key( $template_data['settings']['template']['templateLayout'] )
@@ -749,6 +761,10 @@ function modula_href_required() {
 }
 
 function modula_mobile_share( $data ) {
+
+	if ( isset( $data->enableSocial ) && ! Modula_Helper::is_truthy_flag( $data->enableSocial ) ) {
+		return;
+	}
 
 	$any_social = $data->enableTwitter || $data->enableFacebook || $data->enableWhatsapp || $data->enablePinterest || $data->enableLinkedin || $data->enableEmail || ! empty( $data->download['download_button'] );
 

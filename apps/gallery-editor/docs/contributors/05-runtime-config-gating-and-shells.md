@@ -28,9 +28,9 @@ Full guide: **[07-upsells-and-pro-gating.md](./07-upsells-and-pro-gating.md)**. 
 
 ## UI shells
 
-| Mode     | DOM root                        | Role                                                                                         |
-| -------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
-| Metabox  | `#modula-settings-editor-root`  | `SettingsEditorShell` — WordPress `TabPanel`, `CategoryPanelContent`, save bar               |
+| Mode     | DOM root                        | Role                                                                                                    |
+| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Metabox  | `#modula-settings-editor-root`  | `SettingsEditorShell` — WordPress `TabPanel`, `CategoryPanelContent`, save bar                          |
 | Takeover | `#modula-gallery-takeover-root` | Full-screen layout: **`GallerySidebarRail` + `SettingsPanel`**, optional auxiliary column, live preview |
 
 Both reuse the same form core after data is loaded in **`SettingsEditorApp`**.

@@ -4,6 +4,22 @@ html body .modula .modula-items .modula-item {
 	overflow: hidden;
 }
 
+/*
+ * Classic hover tint sits behind the image. On hover the image opacity drops
+ * (see shortcode hoverOpacity CSS) so this color shows through. Restored for
+ * Lite-only front: columns overlay was commented out in 2020 (Pro #280) and
+ * later removed from this sheet while admin effects.css kept it.
+ */
+html body .modula .modula-items .modula-item .modula-item-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: -1;
+	pointer-events: none;
+}
+
 html body .modula .modula-items .modula-item .modula-item-content {
 	transition:
 		transform 0.3s ease-out,
@@ -128,8 +144,11 @@ html
 html body .modula.modula-columns .modula-items .modula-item picture.pic,
 html body .modula.modula-columns .modula-items .modula-item img.pic {
 	position: relative;
+	display: block;
+	width: 100%;
 	max-width: 100%;
-	margin: 0 auto;
+	height: auto;
+	margin: 0;
 }
 
 html body .modula .modula-items .modula-item.tg-loaded picture.pic,
@@ -304,7 +323,8 @@ html body .modula .modula-item.effect-pufrobo .figc {
 }
 
 html body .modula .modula-item.effect-pufrobo .modula-title,
-html body .modula .modula-item.effect-pufrobo p {
+html body .modula .modula-item.effect-pufrobo p,
+html body .modula .modula-item.effect-pufrobo .jtg-description {
 	position: absolute;
 	right: 5%;
 	left: 5%;
@@ -376,7 +396,8 @@ html body .modula .modula-item.effect-pufrobo .modula-title::after {
 }
 
 html body .modula .modula-item.effect-pufrobo .modula-title::after,
-html body .modula .modula-item.effect-pufrobo p {
+html body .modula .modula-item.effect-pufrobo p,
+html body .modula .modula-item.effect-pufrobo .jtg-description {
 	opacity: 0;
 	-webkit-transition:
 		opacity 0.35s,
@@ -387,7 +408,8 @@ html body .modula .modula-item.effect-pufrobo p {
 }
 
 html body .modula .modula-item.effect-pufrobo:hover .modula-title::after,
-html body .modula .modula-item.effect-pufrobo:hover p {
+html body .modula .modula-item.effect-pufrobo:hover p,
+html body .modula .modula-item.effect-pufrobo:hover .jtg-description {
 	margin-top: 10px;
 	margin-bottom: 5px;
 	opacity: 1;
@@ -517,6 +539,7 @@ html body .modula.modula-columns .modula-item {
 
 html body .modula.modula-columns .modula-item .modula-item-content {
 	position: relative;
+	width: 100%;
 }
 
 html
@@ -834,7 +857,11 @@ html
 	display: none;
 }
 
-html body .modula-items .modula-item .modula-social-expandable-icons {
+html
+	body
+	.modula-items
+	.modula-item
+	.modula-social-expandable-icons.modula-show-socials {
 	padding: 10px 15px;
 	background-color: #000;
 	border-radius: 20px;
@@ -934,7 +961,11 @@ html
 }
 
 @media (max-width: 992px) {
-	html body .modula-items .modula-item .modula-social-expandable-icons {
+	html
+		body
+		.modula-items
+		.modula-item
+		.modula-social-expandable-icons.modula-show-socials {
 		padding: 10px 15px;
 		background-color: #000;
 		border-radius: 20px;

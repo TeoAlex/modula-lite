@@ -6,11 +6,13 @@ import {
 	collectFolderAndDescendantIds,
 	createFolderRequest,
 	deleteFolderRequest,
+	mediaFolderCount,
 	parentIdForCreate,
 	renameFolderRequest,
 	restErrorMessage,
 	treeRequest,
 	trimmedFolderName,
+	unwrapTreeResponse,
 	viewAfterDeletingFolder,
 } from './folderTreeCrud';
 
@@ -113,6 +115,58 @@ describe('treeRequest', () => {
 			path: '/wpchill-folders/v1/folders/tree',
 			method: 'GET',
 		});
+	});
+});
+
+describe('unwrapTreeResponse', () => {
+	it('unwraps tree, all_count, and uncategorized_count from the wrapped GET', () => {
+		expect(
+			unwrapTreeResponse({
+				tree,
+				all_count: 4,
+				uncategorized_count: 1,
+			})
+		).toEqual({
+			tree,
+			allCount: 4,
+			uncategorizedCount: 1,
+		});
+	});
+
+	it('keeps a bare tree array as sidebar tree state with zero view counts', () => {
+		expect(unwrapTreeResponse(tree)).toEqual({
+			tree,
+			allCount: 0,
+			uncategorizedCount: 0,
+		});
+	});
+
+	it('returns an empty tree when the body is not a tree payload', () => {
+		expect(unwrapTreeResponse(null)).toEqual({
+			tree: [],
+			allCount: 0,
+			uncategorizedCount: 0,
+		});
+		expect(unwrapTreeResponse({ all_count: 3 })).toEqual({
+			tree: [],
+			allCount: 0,
+			uncategorizedCount: 0,
+		});
+	});
+});
+
+describe('mediaFolderCount', () => {
+	it('coerces a usable count to a non-negative integer', () => {
+		expect(mediaFolderCount(0)).toBe(0);
+		expect(mediaFolderCount(12)).toBe(12);
+		expect(mediaFolderCount('3')).toBe(3);
+	});
+
+	it('returns 0 for missing or invalid counts', () => {
+		expect(mediaFolderCount(undefined)).toBe(0);
+		expect(mediaFolderCount(null)).toBe(0);
+		expect(mediaFolderCount(-1)).toBe(0);
+		expect(mediaFolderCount('nope')).toBe(0);
 	});
 });
 

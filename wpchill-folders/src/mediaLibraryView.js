@@ -91,3 +91,51 @@ export function nextMediaLibraryUrl(currentHref, folderView) {
 	}
 	return url.toString();
 }
+
+/**
+ * @param {unknown} hrefOrSearch Full href, `?…` search, or bare query string.
+ * @return {URLSearchParams} Parsed query params.
+ */
+function searchParamsFromHrefOrSearch(hrefOrSearch) {
+	const raw = hrefOrSearch === null || hrefOrSearch === undefined
+		? ''
+		: String(hrefOrSearch);
+	if (!raw) {
+		return new URLSearchParams();
+	}
+	try {
+		if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw)) {
+			return new URL(raw).searchParams;
+		}
+	} catch (err) {
+		return new URLSearchParams();
+	}
+	const query = raw.startsWith('?') ? raw.slice(1) : raw;
+	return new URLSearchParams(query);
+}
+
+/**
+ * @param {unknown} hrefOrSearch Full href or search string.
+ * @return {boolean} Whether `wpchill_folder` is present (even if empty).
+ */
+export function urlHasWpchillFolderParam(hrefOrSearch) {
+	return searchParamsFromHrefOrSearch(hrefOrSearch).has('wpchill_folder');
+}
+
+/**
+ * Startup view: URL query wins; otherwise chrome (missing/junk → All).
+ *
+ * @param {{ search?: unknown, chromeFolderView?: unknown }} args Inputs.
+ * @return {'all'|'uncategorized'|number} Preferred view before tree resolve.
+ */
+export function preferredFolderViewFromUrlOrChrome({
+	search,
+	chromeFolderView,
+} = {}) {
+	if (urlHasWpchillFolderParam(search)) {
+		return parseFolderView(
+			searchParamsFromHrefOrSearch(search).get('wpchill_folder')
+		);
+	}
+	return parseFolderView(chromeFolderView);
+}

@@ -89,6 +89,7 @@ export function getHoverBuilderCardState(builder) {
  *   captionVisibility: string,
  *   socialVisibility: string,
  *   captionBelowImage?: boolean,
+ *   forceHover?: boolean,
  * }} state
  * @returns {string}
  */
@@ -98,6 +99,9 @@ export function buildHoverBuilderItemClassName(state) {
 		'modula-hover-v2',
 		'modula-hover-v2--free-slots',
 	];
+	if (state.forceHover) {
+		itemClassParts.push('is-forced-hover');
+	}
 	if (state.cardTreatment && state.cardTreatment !== 'none') {
 		itemClassParts.push(`modula-hover-card--${state.cardTreatment}`);
 	}

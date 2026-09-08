@@ -91,14 +91,14 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 
 ## Grep hints
 
-| Looking for      | Pattern                                                                |
-| ---------------- | ---------------------------------------------------------------------- |
+| Looking for      | Pattern                                                               |
+| ---------------- | --------------------------------------------------------------------- |
 | Field path usage | `rg 'groupedPath.*your.key'` or `rg 'your\\.key' apps/gallery-editor` |
-| Layout metadata  | `EDITOR_UI_BY_PATH` in `editorFieldUi.js`                              |
-| Visibility       | `form-rules.json`, `isFieldVisible`, `visibleWhen`                     |
-| Pro gates        | `proGateLock`, `optionGates`, `editorShowInLite`                       |
-| Preview persist  | `previewItemsCommit`, `runPersistTask`                                 |
-| Query keys       | `getQueryKey`, `invalidateQueries` in `query/` and `hooks/`            |
+| Layout metadata  | `EDITOR_UI_BY_PATH` in `editorFieldUi.js`                             |
+| Visibility       | `form-rules.json`, `isFieldVisible`, `visibleWhen`                    |
+| Pro gates        | `proGateLock`, `optionGates`, `editorShowInLite`                      |
+| Preview persist  | `previewItemsCommit`, `runPersistTask`                                |
+| Query keys       | `getQueryKey`, `invalidateQueries` in `query/` and `hooks/`           |
 
 ## PR checklist
 

@@ -38,3 +38,6 @@ phpcs.xml
 .gitattributes
 jsconfig.json
 webpack.config.react-apps.js
+/wpchill-folders/src
+/wpchill-folders/tests
+/wpchill-folders/webpack.config.js

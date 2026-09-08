@@ -48,37 +48,37 @@ When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeove
 
 ## Useful folders (quick map)
 
-| Folder                             | Contents                                                                                      |
-| ---------------------------------- | --------------------------------------------------------------------------------------------- |
-| `components/`                      | UI: field rows, shell, takeover, modals, command palette                                      |
-| `components/sidebar/`              | Takeover rail (`GallerySidebarRail`, `TakeoverSidebarNavV2`, `settings-panel/*`)              |
-| `components/gallery-item-edit-panel/` | Image / content-block / focus settings-column panels                                       |
-| `legacy/`                          | Quarantined unused code after refactors — review then delete ([README](../../legacy/README.md)) |
-| `components/field/`                | Controls by kind (`FieldControl`, `kinds/*`)                                                  |
-| `data/`                            | `formSchema.js`, `editorFieldUi.js` — bridge between generated schema and editor layout       |
-| `logic/`                           | Category/field visibility, validation, hash, `enrichFormFields/` + patches                    |
-| `form/`                            | Form context, `useGallerySettingsForm` hook                                                   |
-| `query/`                           | React Query: v2 settings, bootstrap, mutations                                                |
-| `api/`                             | Thin `apiFetch` wrappers                                                                      |
-| `generated/`                       | PHP build output — **do not edit by hand**                                                    |
-| `hooks/`, `context/`, `utils/`     | Shared behaviour                                                                              |
-| `platform/`                        | Extension import registry + host context                                                      |
-| `components/lightbox-preview/`     | In-category Fancybox preview ([10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md)) |
-| `components/proofing-takeover/`    | Proofing shell when gallery is locked ([14-proofing-takeover.md](./14-proofing-takeover.md))  |
-| `components/hover-effect-builder/` | Hover builder aux + preview card ([18-hover-effect-builder.md](./18-hover-effect-builder.md)) |
+| Folder                                | Contents                                                                                        |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `components/`                         | UI: field rows, shell, takeover, modals, command palette                                        |
+| `components/sidebar/`                 | Takeover rail (`GallerySidebarRail`, `TakeoverSidebarNavV2`, `settings-panel/*`)                |
+| `components/gallery-item-edit-panel/` | Image / content-block / focus settings-column panels                                            |
+| `legacy/`                             | Quarantined unused code after refactors — review then delete ([README](../../legacy/README.md)) |
+| `components/field/`                   | Controls by kind (`FieldControl`, `kinds/*`)                                                    |
+| `data/`                               | `formSchema.js`, `editorFieldUi.js` — bridge between generated schema and editor layout         |
+| `logic/`                              | Category/field visibility, validation, hash, `enrichFormFields/` + patches                      |
+| `form/`                               | Form context, `useGallerySettingsForm` hook                                                     |
+| `query/`                              | React Query: v2 settings, bootstrap, mutations                                                  |
+| `api/`                                | Thin `apiFetch` wrappers                                                                        |
+| `generated/`                          | PHP build output — **do not edit by hand**                                                      |
+| `hooks/`, `context/`, `utils/`        | Shared behaviour                                                                                |
+| `platform/`                           | Extension import registry + host context                                                        |
+| `components/lightbox-preview/`        | In-category Fancybox preview ([10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md))   |
+| `components/proofing-takeover/`       | Proofing shell when gallery is locked ([14-proofing-takeover.md](./14-proofing-takeover.md))    |
+| `components/hover-effect-builder/`    | Hover builder aux + preview card ([18-hover-effect-builder.md](./18-hover-effect-builder.md))   |
 
 ## Context providers (quick reference)
 
-| Provider                           | File                                         | Purpose                                                            |
-| ---------------------------------- | -------------------------------------------- | ------------------------------------------------------------------ |
-| `GallerySettingsFormProvider`      | `form/GallerySettingsFormContext.js`         | Form API, PATCH mutation, undo/redo, client errors                 |
-| `TakeoverSidebarStackProvider`     | `context/TakeoverSidebarStackContext.js`     | Nested sidebar frames (toggle drill-in, hub drill)                 |
-| `TakeoverAuxiliaryPanelContext`    | `context/TakeoverAuxiliaryPanelContext.js`   | Middle column: reorder, form-field picker, hover builder           |
-| `HoverEffectBuilderContext`        | `context/HoverEffectBuilderContext.js`       | Selected preview item + builder mode for hover                     |
-| `BulkEditContext`                  | `context/BulkEditContext.js`                 | Bulk edit modal open/close from preview chrome                     |
-| `ExtensionImportHostProvider`      | `platform/ExtensionImportHostContext.js`     | Import workflows: galleryId, persist, bootstrap invalidation       |
-| `ProofingModeContext`              | `context/ProofingModeContext.js`             | Switch between settings takeover and proofing takeover             |
-| `TakeoverSaveStatusContext`        | `context/TakeoverSaveStatusContext.js`       | Serializes concurrent persist tasks; saving/saved UI               |
+| Provider                           | File                                         | Purpose                                                                                                    |
+| ---------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `GallerySettingsFormProvider`      | `form/GallerySettingsFormContext.js`         | Form API, PATCH mutation, undo/redo, client errors                                                         |
+| `TakeoverSidebarStackProvider`     | `context/TakeoverSidebarStackContext.js`     | Nested sidebar frames (toggle drill-in, hub drill)                                                         |
+| `TakeoverAuxiliaryPanelContext`    | `context/TakeoverAuxiliaryPanelContext.js`   | Middle column: reorder, form-field picker, hover builder                                                   |
+| `HoverEffectBuilderContext`        | `context/HoverEffectBuilderContext.js`       | Selected preview item + builder mode for hover                                                             |
+| `BulkEditContext`                  | `context/BulkEditContext.js`                 | Bulk edit modal open/close from preview chrome                                                             |
+| `ExtensionImportHostProvider`      | `platform/ExtensionImportHostContext.js`     | Import workflows: galleryId, persist, bootstrap invalidation                                               |
+| `ProofingModeContext`              | `context/ProofingModeContext.js`             | Switch between settings takeover and proofing takeover                                                     |
+| `TakeoverSaveStatusContext`        | `context/TakeoverSaveStatusContext.js`       | Serializes concurrent persist tasks; saving/saved UI                                                       |
 | `SettingsEditorAppearanceProvider` | `context/SettingsEditorAppearanceContext.js` | Editor appearance preference + resolved `data-appearance` on `__app` ([19](./19-appearance-light-dark.md)) |
 
 ## Load flow (summary)

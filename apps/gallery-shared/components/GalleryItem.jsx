@@ -10,6 +10,7 @@ import { useSelector } from 'react-redux';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { useSlotDimensions } from '../hooks/useSlotDimensions';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
+import { isGalleryItemHiddenFromLightbox } from '../utils/prepareItemData';
 import GalleryPreviewAdminToolbarSlot from './GalleryPreviewAdminToolbarSlot';
 import GalleryItemMarkup from './GalleryItemMarkup';
 import GalleryItemVideoPreview from './GalleryItemVideoPreview';
@@ -37,6 +38,9 @@ function resolveDeeplinkIndex(items, itemData, config) {
 	}
 	const lightboxItems = items.filter((row) => {
 		if (!row || isEmbeddedGalleryItemRow(row)) {
+			return false;
+		}
+		if (isGalleryItemHiddenFromLightbox(row)) {
 			return false;
 		}
 		const mode =

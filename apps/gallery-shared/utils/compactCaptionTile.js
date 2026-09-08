@@ -117,6 +117,42 @@ export function itemHasCaptionText(title, description, flags = {}) {
 }
 
 /**
+ * Which caption slots Markup should paint.
+ *
+ * Overlay title/caption belong on the visitor gallery and in Hover Effect
+ * Preview. The settings-editor canvas strips hover-builder classes (no
+ * on-hover CSS), so overlay copy must not paint there — it would sit on the
+ * image at rest. Below-image slots stay. `previewAdminToolbar` is not a
+ * title/caption gate (visitor socials still use it).
+ *
+ * @param {Object}  opts
+ * @param {boolean} opts.showTitle
+ * @param {boolean} opts.showDescription
+ * @param {boolean} [opts.suppressOverlayText] Story/slider owns caption chrome.
+ * @param {boolean} [opts.useCaptionPopover] Compact-tile popover owns the copy.
+ * @param {boolean} [opts.stripHoverBuilderClasses] Settings-editor canvas: hide overlay slots.
+ * @param {boolean} [opts.previewAdminToolbar] Ignored for title/caption slots.
+ * @return {{ hasOverlayTitle: boolean, hasOverlayDescription: boolean, hasBelowTitle: boolean, hasBelowDescription: boolean }}
+ */
+export function resolveGalleryItemCaptionChrome(opts = {}) {
+	const showTitle = Boolean(opts.showTitle);
+	const showDescription = Boolean(opts.showDescription);
+	const suppressOverlayText = Boolean(opts.suppressOverlayText);
+	const useCaptionPopover = Boolean(opts.useCaptionPopover);
+	const stripHoverBuilderClasses = Boolean(opts.stripHoverBuilderClasses);
+	const overlayOk =
+		!suppressOverlayText &&
+		!useCaptionPopover &&
+		!stripHoverBuilderClasses;
+	return {
+		hasOverlayTitle: overlayOk && showTitle,
+		hasOverlayDescription: overlayOk && showDescription,
+		hasBelowTitle: showTitle && !useCaptionPopover,
+		hasBelowDescription: showDescription && !useCaptionPopover,
+	};
+}
+
+/**
  * @param {Element|null|undefined} element
  * @return {{ width: number, height: number }}
  */

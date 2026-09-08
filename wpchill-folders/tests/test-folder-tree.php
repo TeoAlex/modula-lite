@@ -64,6 +64,10 @@ require dirname( __DIR__ ) . '/wpchill-folders.php';
 
 use WPChill\Folders\Folders\Folder_Service;
 use WPChill\Folders\Folders\In_Memory_Folder_Repository;
+use WPChill\Folders\Memberships\In_Memory_Membership_Repository;
+use WPChill\Folders\Memberships\Membership_Service;
+use WPChill\Folders\Objects\In_Memory_Foldable_Object_Provider;
+use WPChill\Folders\Rest\Folders_Controller;
 
 $repo    = new In_Memory_Folder_Repository();
 $service = new Folder_Service( $repo );
@@ -180,6 +184,125 @@ wpchill_folders_tree_assert( null === $repo->find( (int) $grandchild['id'] ), 'd
 $tree_after_delete = $service->list_tree();
 wpchill_folders_tree_assert( 1 === count( $tree_after_delete ), 'list_tree still has root after subtree delete' );
 wpchill_folders_tree_assert( 2 === count( $tree_after_delete[0]['children'] ), 'list_tree no longer lists deleted branch' );
+
+/**
+ * @param array[] $nodes Tree nodes.
+ * @param int     $id    Media folder id.
+ * @return array|null
+ */
+function wpchill_folders_tree_find_node( array $nodes, $id ) {
+	foreach ( $nodes as $node ) {
+		if ( (int) $node['id'] === (int) $id ) {
+			return $node;
+		}
+		if ( isset( $node['children'] ) && is_array( $node['children'] ) ) {
+			$found = wpchill_folders_tree_find_node( $node['children'], $id );
+			if ( null !== $found ) {
+				return $found;
+			}
+		}
+	}
+	return null;
+}
+
+$count_folder_repo     = new In_Memory_Folder_Repository();
+$count_membership_repo = new In_Memory_Membership_Repository();
+$count_objects         = new In_Memory_Foldable_Object_Provider(
+	array(
+		array( 'object_id' => 201, 'object_type' => 'attachment' ),
+		array( 'object_id' => 202, 'object_type' => 'attachment' ),
+		array( 'object_id' => 203, 'object_type' => 'attachment' ),
+		array( 'object_id' => 204, 'object_type' => 'attachment' ),
+	)
+);
+$count_folder_service     = new Folder_Service( $count_folder_repo, $count_membership_repo );
+$count_membership_service = new Membership_Service( $count_membership_repo, $count_folder_repo, $count_objects );
+
+$parent_folder = $count_folder_service->create( array( 'name' => 'Events' ) );
+$child_folder  = $count_folder_service->create(
+	array(
+		'name'      => 'Weddings',
+		'parent_id' => (int) $parent_folder['id'],
+	)
+);
+$empty_folder = $count_folder_service->create( array( 'name' => 'Unused' ) );
+
+$count_membership_service->assign(
+	array(
+		'folder_id'   => (int) $parent_folder['id'],
+		'object_id'   => 201,
+		'object_type' => 'attachment',
+	)
+);
+$count_membership_service->assign(
+	array(
+		'folder_id'   => (int) $child_folder['id'],
+		'object_id'   => 202,
+		'object_type' => 'attachment',
+	)
+);
+$count_membership_service->assign(
+	array(
+		'folder_id'   => (int) $child_folder['id'],
+		'object_id'   => 203,
+		'object_type' => 'attachment',
+	)
+);
+
+Folders_Controller::set_service( $count_folder_service );
+Folders_Controller::set_membership_service( $count_membership_service );
+
+$payload = Folders_Controller::list_folder_tree();
+wpchill_folders_tree_assert( is_array( $payload ), 'tree GET returns an array payload' );
+wpchill_folders_tree_assert( isset( $payload['tree'] ) && is_array( $payload['tree'] ), 'tree GET wraps nested nodes in tree' );
+wpchill_folders_tree_assert( isset( $payload['all_count'] ), 'tree GET includes all_count' );
+wpchill_folders_tree_assert( isset( $payload['uncategorized_count'] ), 'tree GET includes uncategorized_count' );
+
+$listed_all            = $count_membership_service->list_objects( 'all' );
+$listed_uncategorized  = $count_membership_service->list_objects( 'uncategorized' );
+$listed_parent         = $count_membership_service->list_objects( (int) $parent_folder['id'] );
+$listed_child          = $count_membership_service->list_objects( (int) $child_folder['id'] );
+$listed_empty          = $count_membership_service->list_objects( (int) $empty_folder['id'] );
+
+wpchill_folders_tree_assert(
+	count( $listed_all ) === (int) $payload['all_count'],
+	'all_count matches listing objects for All'
+);
+wpchill_folders_tree_assert(
+	count( $listed_uncategorized ) === (int) $payload['uncategorized_count'],
+	'uncategorized_count matches listing objects for Uncategorized'
+);
+wpchill_folders_tree_assert( 4 === (int) $payload['all_count'], 'all_count is four foldable objects' );
+wpchill_folders_tree_assert( 1 === (int) $payload['uncategorized_count'], 'uncategorized_count is the one unassigned object' );
+
+$parent_node = wpchill_folders_tree_find_node( $payload['tree'], (int) $parent_folder['id'] );
+$child_node  = wpchill_folders_tree_find_node( $payload['tree'], (int) $child_folder['id'] );
+$empty_node  = wpchill_folders_tree_find_node( $payload['tree'], (int) $empty_folder['id'] );
+
+wpchill_folders_tree_assert( is_array( $parent_node ) && isset( $parent_node['object_count'] ), 'parent node has object_count' );
+wpchill_folders_tree_assert(
+	count( $listed_parent ) === (int) $parent_node['object_count'],
+	'parent object_count matches listing objects for that media folder'
+);
+wpchill_folders_tree_assert(
+	1 === (int) $parent_node['object_count'],
+	'parent object_count is direct membership only'
+);
+wpchill_folders_tree_assert(
+	count( $listed_child ) === (int) $child_node['object_count'] && 2 === (int) $child_node['object_count'],
+	'child object_count matches its two direct memberships'
+);
+wpchill_folders_tree_assert(
+	count( $listed_empty ) === (int) $empty_node['object_count'] && 0 === (int) $empty_node['object_count'],
+	'empty media folder object_count is 0'
+);
+wpchill_folders_tree_assert(
+	1 === (int) $parent_node['object_count'] && 2 === (int) $child_node['object_count'],
+	'parent object_count does not include descendant memberships'
+);
+
+$bare_tree = $count_folder_service->list_tree();
+wpchill_folders_tree_assert( isset( $bare_tree[0]['id'] ) && ! isset( $bare_tree['tree'] ), 'list_tree remains a nested node array' );
 
 if ( $failures > 0 ) {
 	echo "\n{$failures} failure(s)\n";

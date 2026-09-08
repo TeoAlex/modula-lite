@@ -135,4 +135,27 @@ final class Wpdb_Membership_Repository implements Membership_Repository {
 		}
 		return $map;
 	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function counts_by_folder( $object_type = 'attachment' ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT folder_id, COUNT(*) AS object_count FROM ' . $this->table() . ' WHERE object_type = %s GROUP BY folder_id',
+				(string) $object_type
+			),
+			ARRAY_A
+		);
+		if ( ! is_array( $rows ) ) {
+			return array();
+		}
+		$counts = array();
+		foreach ( $rows as $row ) {
+			$counts[ (int) $row['folder_id'] ] = (int) $row['object_count'];
+		}
+		return $counts;
+	}
 }
