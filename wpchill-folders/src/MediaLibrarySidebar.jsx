@@ -36,6 +36,8 @@ import {
 	addAsMediaFolderRequest,
 	connectionIdForCreate,
 	connectionIdForStorageResidenceFolder,
+	connectionNewFolderHelpVisible,
+	createDialogFromConnectionKebab,
 	createFolderRequest,
 	deleteFolderRequest,
 	mediaFolderCount,
@@ -814,6 +816,22 @@ export default function MediaLibrarySidebar({
 					selectedView: selected,
 					sourceChildren,
 				}),
+			helpVisible: false,
+			title: __('New media folder', 'wpchill-folders'),
+			confirmLabel: __('Create', 'wpchill-folders'),
+			initialName: '',
+		});
+	};
+
+	const openCreateOnConnection = (connectionId) => {
+		const dialog = createDialogFromConnectionKebab(connectionId);
+		setNameDialog({
+			type: 'create',
+			parentId: dialog.parentId,
+			connectionId: dialog.connectionId,
+			refreshConnectionId: dialog.connectionId,
+			showConnectionPicker: dialog.showConnectionPicker,
+			helpVisible: dialog.helpVisible,
 			title: __('New media folder', 'wpchill-folders'),
 			confirmLabel: __('Create', 'wpchill-folders'),
 			initialName: '',
@@ -954,7 +972,7 @@ export default function MediaLibrarySidebar({
 		if (extraSourceGroups.length > 1) {
 			setError(
 				__(
-					'Select a storage connection under Library offload, then use Offload this view.',
+					'Select a storage connection under Library offload, then use Offload this folder.',
 					'wpchill-folders'
 				)
 			);
@@ -1282,26 +1300,60 @@ export default function MediaLibrarySidebar({
 								const rootNodes = groupMap[''] || [];
 								return (
 									<li key={group.id}>
-										<button
-											type="button"
-											className={specialButtonClass(
-												group.id
-											)}
-											aria-current={
-												selected === group.id
-													? 'true'
-													: undefined
-											}
-											onClick={() => onSelect(group.id)}
-										>
-											<span
-												className="dashicons dashicons-cloud"
-												aria-hidden="true"
-											/>
-											<span className="wpchill-folders-tree__label">
-												{group.label}
-											</span>
-										</button>
+										<div className="wpchill-folders-tree__row">
+											<button
+												type="button"
+												className={specialButtonClass(
+													group.id
+												)}
+												aria-current={
+													selected === group.id
+														? 'true'
+														: undefined
+												}
+												onClick={() =>
+													onSelect(group.id)
+												}
+											>
+												<span
+													className="dashicons dashicons-cloud"
+													aria-hidden="true"
+												/>
+												<span className="wpchill-folders-tree__label">
+													{group.label}
+												</span>
+											</button>
+											<DropdownMenu
+												icon={moreVertical}
+												label={__(
+													'Storage connection actions',
+													'wpchill-folders'
+												)}
+												toggleProps={{
+													className:
+														'wpchill-folders-tree__menu',
+													size: 'small',
+												}}
+											>
+												{({ onClose }) => (
+													<MenuGroup>
+														<MenuItem
+															onClick={() => {
+																openCreateOnConnection(
+																	group.id
+																);
+																onClose();
+															}}
+														>
+															{__(
+																'New folder',
+																'wpchill-folders'
+															)}
+														</MenuItem>
+													</MenuGroup>
+												)}
+											</DropdownMenu>
+										</div>
 										<SourceGroupTree
 											groupId={group.id}
 											nodes={rootNodes}
@@ -1337,7 +1389,9 @@ export default function MediaLibrarySidebar({
 												setDeleteTarget({ id, name })
 											}
 											onOnload={
-												storage ? onOnloadFolder : undefined
+												storage
+													? onOnloadFolder
+													: undefined
 											}
 											folderTransfer={folderTransfer}
 										/>
@@ -1502,6 +1556,15 @@ export default function MediaLibrarySidebar({
 								: []
 						}
 						initialConnectionId={nameDialog.connectionId || ''}
+						helpText={
+							nameDialog.type === 'create' &&
+							connectionNewFolderHelpVisible(nameDialog)
+								? __(
+										'This folder will live on this storage connection. It stays empty in WordPress until you upload into it.',
+										'wpchill-folders'
+									)
+								: ''
+						}
 						onSubmit={submitNameDialog}
 						onCancel={() => setNameDialog(null)}
 					/>

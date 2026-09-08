@@ -251,13 +251,120 @@ export function organizerViewOffloadAllowed(view, groups) {
 }
 
 /**
- * All view is the whole library — confirm before copying (not a sidebar one-click).
+ * Confirm before entire-library or folder offload (irreversible after a successful copy).
  *
  * @param {unknown} view Selected view.
- * @return {boolean} Whether Offload this view needs ConfirmDialog.
+ * @return {boolean} Whether the view offload action needs ConfirmDialog.
  */
 export function organizerViewOffloadNeedsConfirm(view) {
-	return view === FOLDER_VIEW_ALL;
+	return (
+		view === FOLDER_VIEW_ALL || organizerViewUsesFolderOffload(view)
+	);
+}
+
+/**
+ * Short label for the organizer view offload button.
+ *
+ * @param {unknown} view Selected view.
+ * @return {string} Button label (English; wrap with __ in UI).
+ */
+export function organizerViewOffloadLabel(view) {
+	if (view === FOLDER_VIEW_ALL) {
+		return 'Offload entire library';
+	}
+	if (organizerViewUsesFolderOffload(view)) {
+		return 'Offload this folder';
+	}
+	return 'Offload this view';
+}
+
+/**
+ * Section headings and which actions belong under each for the organizer panel.
+ *
+ * @param {unknown}               view   Selected view.
+ * @param {Array<{ id: string }>} groups Visible source groups.
+ * @return {Array<{ id: string, heading: string, actions: string[] }>} Section plan.
+ */
+export function libraryOffloadSectionPlan(view, groups) {
+	const sections = [];
+	const showSelection = organizerSelectionOffloadAllowed(view, groups);
+	const showView = organizerViewOffloadAllowed(view, groups);
+
+	if (showSelection || (showView && view === FOLDER_VIEW_ALL)) {
+		const actions = [];
+		if (showSelection) {
+			actions.push('selection');
+		}
+		if (showView && view === FOLDER_VIEW_ALL) {
+			actions.push('view');
+		}
+		sections.push({
+			id: 'library',
+			heading: 'Library offload',
+			actions,
+		});
+	}
+
+	if (showView && organizerViewUsesFolderOffload(view)) {
+		sections.push({
+			id: 'folder',
+			heading: 'Folder offload',
+			actions: ['view'],
+		});
+	}
+
+	return sections;
+}
+
+/**
+ * Offload selection always needs ConfirmDialog (local originals removed after copy).
+ *
+ * @return {boolean} Whether Offload selection needs ConfirmDialog.
+ */
+export function selectionOffloadNeedsConfirm() {
+	return true;
+}
+
+/**
+ * @return {string} Microcopy under Offload selection.
+ */
+export function selectionOffloadHelp() {
+	return 'Copy the checked attachments onto this storage connection. Local originals are removed after a successful copy. Media folders stay where they are.';
+}
+
+/**
+ * @return {string} ConfirmDialog body for Offload selection.
+ */
+export function selectionOffloadConfirmMessage() {
+	return 'Offload the selected attachments onto this storage connection? Local originals are removed after a successful copy.';
+}
+
+/**
+ * @return {string} Microcopy under Offload this folder.
+ */
+export function folderOffloadHelp() {
+	return 'Move this media folder onto the storage connection and copy its files, including subfolders. Local originals are removed after a successful copy.';
+}
+
+/**
+ * @return {string} ConfirmDialog body for Offload this folder.
+ */
+export function folderOffloadConfirmMessage() {
+	return 'Offload this folder onto the storage connection? The folder will live under that connection, including subfolders. Local originals are removed after a successful copy.';
+}
+
+/**
+ * @return {string} Microcopy under Offload entire library.
+ */
+export function entireLibraryOffloadHelp() {
+	return 'Copy every attachment onto this storage connection. Media folders stay local. Local originals are removed after a successful copy.';
+}
+
+/**
+ * @return {string} ConfirmDialog body for Offload entire library.
+ */
+export function entireLibraryOffloadConfirmMessage() {
+	return 'Offload every attachment in the Media Library onto this storage connection? Local originals are removed after a successful copy. Media folders stay local.';
 }
 
 /**
@@ -278,10 +385,10 @@ export function organizerSelectionOffloadAllowed(view, groups) {
 }
 
 /**
- * Entire-library offload lives on Folders settings with ConfirmDialog, never the sidebar.
+ * Entire-library offload: sidebar All and Folders settings (same enqueue).
  *
- * @return {'settings'} Surface that may show entire-library offload.
+ * @return {Array<'sidebar'|'settings'>} Surfaces that may show entire-library offload.
  */
 export function entireLibraryOffloadSurface() {
-	return 'settings';
+	return ['sidebar', 'settings'];
 }

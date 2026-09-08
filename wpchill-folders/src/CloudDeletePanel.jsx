@@ -1,12 +1,12 @@
 /**
- * Organizer un-ingest and delete-from-bucket for ingested attachments.
+ * Organizer uningest and cloud delete for ingested attachments.
  */
 
 import { useState } from '@wordpress/element';
 import {
 	Button,
 	Notice,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- ConfirmDialog for delete from bucket.
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- ConfirmDialog for irreversible actions.
 	__experimentalConfirmDialog as ConfirmDialog,
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
@@ -41,7 +41,7 @@ export default function CloudDeletePanel({
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
 	const [notice, setNotice] = useState('');
-	const [confirmOpen, setConfirmOpen] = useState(false);
+	const [confirmAction, setConfirmAction] = useState(null);
 
 	if (
 		!ingestedMediaActionsAllowed({
@@ -107,17 +107,45 @@ export default function CloudDeletePanel({
 		}
 	};
 
+	const requestAction = (action) => {
+		const ids = parseAttachmentIds(
+			typeof document !== 'undefined' ? document : null
+		);
+		if (ids.length === 0) {
+			setError(__('Select ingested attachments.', 'wpchill-folders'));
+			setNotice('');
+			return;
+		}
+		if (cloudDeleteNeedsConfirm(action)) {
+			setConfirmAction(action);
+			return;
+		}
+		run(action);
+	};
+
 	const onDefault = () => {
-		run(defaultIngestedDestructiveAction());
+		requestAction(defaultIngestedDestructiveAction());
 	};
 
 	const onBucket = () => {
-		if (cloudDeleteNeedsConfirm('delete-from-bucket')) {
-			setConfirmOpen(true);
-			return;
-		}
-		run('delete-from-bucket');
+		requestAction('delete-from-bucket');
 	};
+
+	const confirmLabel =
+		confirmAction === 'delete-from-bucket'
+			? __('Delete from bucket and WordPress', 'wpchill-folders')
+			: __('Remove from Media Library', 'wpchill-folders');
+
+	const confirmMessage =
+		confirmAction === 'delete-from-bucket'
+			? __(
+					'Delete the selected attachments from WordPress and from the bucket? This cannot be undone.',
+					'wpchill-folders'
+				)
+			: __(
+					'Remove the selected attachments from the Media Library? Files stay in the bucket. You can ingest them again later.',
+					'wpchill-folders'
+				);
 
 	return (
 		<div className="wpchill-folders-sidebar__cloud-delete">
@@ -143,37 +171,54 @@ export default function CloudDeletePanel({
 				</Notice>
 			) : null}
 			<div className="wpchill-folders-sidebar__cloud-delete-actions">
-				<Button
-					variant="secondary"
-					onClick={onDefault}
-					disabled={busy}
-					isBusy={busy}
-				>
-					{__('Remove from WordPress', 'wpchill-folders')}
-				</Button>
-				<Button
-					variant="secondary"
-					isDestructive
-					onClick={onBucket}
-					disabled={busy}
-					isBusy={busy}
-				>
-					{__('Delete from bucket', 'wpchill-folders')}
-				</Button>
+				<div className="wpchill-folders-sidebar__cloud-delete-action">
+					<Button
+						variant="secondary"
+						onClick={onDefault}
+						disabled={busy}
+						isBusy={busy}
+					>
+						{__('Remove from Media Library', 'wpchill-folders')}
+					</Button>
+					<p className="wpchill-folders-sidebar__cloud-delete-help">
+						{__(
+							'Remove the WordPress attachments. Files stay in the bucket.',
+							'wpchill-folders'
+						)}
+					</p>
+				</div>
+				<div className="wpchill-folders-sidebar__cloud-delete-action">
+					<Button
+						variant="secondary"
+						isDestructive
+						onClick={onBucket}
+						disabled={busy}
+						isBusy={busy}
+					>
+						{__(
+							'Delete from bucket and WordPress',
+							'wpchill-folders'
+						)}
+					</Button>
+					<p className="wpchill-folders-sidebar__cloud-delete-help">
+						{__(
+							'Delete the files from the bucket and from WordPress. This cannot be undone.',
+							'wpchill-folders'
+						)}
+					</p>
+				</div>
 			</div>
 			<ConfirmDialog
-				isOpen={confirmOpen}
-				confirmButtonText={__('Delete from bucket', 'wpchill-folders')}
+				isOpen={Boolean(confirmAction)}
+				confirmButtonText={confirmLabel}
 				onConfirm={async () => {
-					setConfirmOpen(false);
-					await run('delete-from-bucket');
+					const action = confirmAction;
+					setConfirmAction(null);
+					await run(action);
 				}}
-				onCancel={() => setConfirmOpen(false)}
+				onCancel={() => setConfirmAction(null)}
 			>
-				{__(
-					'Delete the selected ingested attachments from WordPress and remove their objects from the bucket? This cannot be undone.',
-					'wpchill-folders'
-				)}
+				{confirmMessage}
 			</ConfirmDialog>
 		</div>
 	);

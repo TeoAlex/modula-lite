@@ -1,11 +1,11 @@
-import {
-	FOLDER_VIEW_ALL,
-	FOLDER_VIEW_UNCATEGORIZED,
-} from './mediaLibraryView';
+import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
 import {
 	addAsMediaFolderRequest,
 	collectFolderAndDescendantIds,
 	connectionIdForCreate,
+	connectionNewFolderHelpText,
+	connectionNewFolderHelpVisible,
+	createDialogFromConnectionKebab,
 	createFolderRequest,
 	deleteFolderRequest,
 	mediaFolderCount,
@@ -198,7 +198,9 @@ describe('connectionIdForCreate', () => {
 				storage: true,
 				sourceChildren: {
 					'conn-1': {
-						'': [{ kind: 'folder', folderId: 12, key: 'weddings/' }],
+						'': [
+							{ kind: 'folder', folderId: 12, key: 'weddings/' },
+						],
 					},
 				},
 			})
@@ -254,6 +256,15 @@ describe('shouldShowConnectionPicker', () => {
 		).toBe(true);
 	});
 
+	it('shows the picker when wp_localize_script passed storage as "1"', () => {
+		expect(
+			shouldShowConnectionPicker({
+				storage: '1',
+				sourceGroups: groups,
+			})
+		).toBe(true);
+	});
+
 	it('hides the picker when nesting under a storage-residence media folder', () => {
 		expect(
 			shouldShowConnectionPicker({
@@ -262,9 +273,75 @@ describe('shouldShowConnectionPicker', () => {
 				selectedView: 12,
 				sourceChildren: {
 					'conn-1': {
-						'': [{ kind: 'folder', folderId: 12, key: 'weddings/' }],
+						'': [
+							{ kind: 'folder', folderId: 12, key: 'weddings/' },
+						],
 					},
 				},
+			})
+		).toBe(false);
+	});
+});
+
+describe('createDialogFromConnectionKebab', () => {
+	it('forces that connection with picker hidden and help visible', () => {
+		expect(createDialogFromConnectionKebab('conn-a')).toEqual({
+			connectionId: 'conn-a',
+			showConnectionPicker: false,
+			parentId: null,
+			helpVisible: true,
+		});
+	});
+
+	it('still forces connection A while the selected view is All', () => {
+		const dialog = createDialogFromConnectionKebab('conn-a');
+		expect(dialog.connectionId).toBe('conn-a');
+		expect(dialog.showConnectionPicker).toBe(false);
+		expect(dialog.parentId).toBe(null);
+	});
+
+	it('keeps the picker hidden even when other connections exist', () => {
+		const dialog = createDialogFromConnectionKebab('conn-a');
+		expect(dialog.showConnectionPicker).toBe(false);
+		expect(
+			shouldShowConnectionPicker({
+				storage: true,
+				sourceGroups: [
+					{ id: 'conn-a', label: 'A' },
+					{ id: 'conn-b', label: 'B' },
+				],
+			})
+		).toBe(true);
+	});
+});
+
+describe('connectionNewFolderHelpText', () => {
+	it('explains the folder lives on the connection and stays empty until upload', () => {
+		expect(connectionNewFolderHelpText()).toBe(
+			'This folder will live on this storage connection. It stays empty in WordPress until you upload into it.'
+		);
+	});
+});
+
+describe('connectionNewFolderHelpVisible', () => {
+	it('shows help only for a connection-locked create dialog', () => {
+		expect(
+			connectionNewFolderHelpVisible(
+				createDialogFromConnectionKebab('conn-1')
+			)
+		).toBe(true);
+		expect(
+			connectionNewFolderHelpVisible({
+				connectionId: 'conn-1',
+				showConnectionPicker: true,
+				helpVisible: false,
+			})
+		).toBe(false);
+		expect(
+			connectionNewFolderHelpVisible({
+				connectionId: '',
+				showConnectionPicker: false,
+				helpVisible: true,
 			})
 		).toBe(false);
 	});
@@ -405,9 +482,9 @@ describe('collectFolderAndDescendantIds', () => {
 
 describe('viewAfterDeletingFolder', () => {
 	it('keeps All and Uncategorized as-is', () => {
-		expect(
-			viewAfterDeletingFolder(FOLDER_VIEW_ALL, 1, tree)
-		).toBe(FOLDER_VIEW_ALL);
+		expect(viewAfterDeletingFolder(FOLDER_VIEW_ALL, 1, tree)).toBe(
+			FOLDER_VIEW_ALL
+		);
 		expect(
 			viewAfterDeletingFolder(FOLDER_VIEW_UNCATEGORIZED, 1, tree)
 		).toBe(FOLDER_VIEW_UNCATEGORIZED);

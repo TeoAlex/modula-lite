@@ -17,6 +17,7 @@ import { trimmedFolderName } from './folderTreeCrud';
  * @param {string}            [props.initialName] Starting name.
  * @param {Array<{ id: string, label: string }>} [props.connections] Storage connections for the optional picker.
  * @param {string}            [props.initialConnectionId] Preselected storage connection id.
+ * @param {string}            [props.helpText]   Optional help under the name field (connection-locked create).
  * @param {(name: string, connectionId: string) => void} props.onSubmit Submitted trimmed name and connection id.
  * @param {() => void}        props.onCancel     Dismiss handler.
  * @return {import('@wordpress/element').JSX.Element} Modal.
@@ -27,6 +28,7 @@ export default function FolderNameDialog({
 	initialName = '',
 	connections = [],
 	initialConnectionId = '',
+	helpText = '',
 	onSubmit,
 	onCancel,
 }) {
@@ -41,7 +43,7 @@ export default function FolderNameDialog({
 		if (!next) {
 			return;
 		}
-		onSubmit(next, showPicker ? connectionId : '');
+		onSubmit(next, connectionId);
 	};
 
 	return (
@@ -58,6 +60,9 @@ export default function FolderNameDialog({
 					}
 				}}
 			/>
+			{typeof helpText === 'string' && helpText !== '' ? (
+				<p className="wpchill-folders-name-dialog__help">{helpText}</p>
+			) : null}
 			{showPicker ? (
 				<div className="wpchill-folders-name-dialog__connection">
 					<SelectControl

@@ -3,12 +3,18 @@
  */
 
 import {
+	cloudDeleteButtonLabel,
+	cloudDeleteConfirmMessage,
+	cloudDeleteHelp,
 	cloudDeleteNeedsConfirm,
 	defaultIngestedDestructiveAction,
 	deleteFromBucketRequest,
 	ingestedMediaActionsAllowed,
 	remoteObjectDeleteFromBucketVisible,
 	runIngestedDestructiveAction,
+	uningestButtonLabel,
+	uningestConfirmMessage,
+	uningestHelp,
 	uningestRequest,
 } from './cloudDelete';
 
@@ -117,9 +123,36 @@ describe('defaultIngestedDestructiveAction', () => {
 });
 
 describe('cloudDeleteNeedsConfirm', () => {
-	it('requires ConfirmDialog only for delete from bucket', () => {
+	it('requires ConfirmDialog for uningest and delete from bucket', () => {
 		expect(cloudDeleteNeedsConfirm('delete-from-bucket')).toBe(true);
-		expect(cloudDeleteNeedsConfirm('uningest')).toBe(false);
+		expect(cloudDeleteNeedsConfirm('uningest')).toBe(true);
+	});
+});
+
+describe('ingested attachment labels and copy', () => {
+	it('uses Remove from Media Library and Delete from bucket and WordPress', () => {
+		expect(uningestButtonLabel()).toBe('Remove from Media Library');
+		expect(cloudDeleteButtonLabel()).toBe(
+			'Delete from bucket and WordPress'
+		);
+	});
+
+	it('uses the grill package for uningest and cloud delete microcopy', () => {
+		expect(uningestHelp()).toBe(
+			'Remove the WordPress attachments. Files stay in the bucket.'
+		);
+		expect(cloudDeleteHelp()).toBe(
+			'Delete the files from the bucket and from WordPress. This cannot be undone.'
+		);
+	});
+
+	it('uses the grill package for uningest and cloud delete confirms', () => {
+		expect(uningestConfirmMessage()).toBe(
+			'Remove the selected attachments from the Media Library? Files stay in the bucket. You can ingest them again later.'
+		);
+		expect(cloudDeleteConfirmMessage()).toBe(
+			'Delete the selected attachments from WordPress and from the bucket? This cannot be undone.'
+		);
 	});
 });
 

@@ -3,7 +3,7 @@
  */
 
 import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
-import { isStorageOrganizerView } from './sourceGroups';
+import { isStorageEnabled, isStorageOrganizerView } from './sourceGroups';
 
 const ATTACHMENTS_PATH = '/wpchill-folders/v1/attachments';
 
@@ -48,7 +48,7 @@ export function ingestedMediaActionsAllowed({
 	libraryMode,
 	storage,
 }) {
-	if (storage !== true) {
+	if (!isStorageEnabled(storage)) {
 		return false;
 	}
 	if (libraryMode === 'modal') {
@@ -77,7 +77,49 @@ export function defaultIngestedDestructiveAction() {
  * @return {boolean} Whether ConfirmDialog is required.
  */
 export function cloudDeleteNeedsConfirm(action) {
-	return action === 'delete-from-bucket';
+	return action === 'delete-from-bucket' || action === 'uningest';
+}
+
+/**
+ * @return {string} Uningest button label (English; wrap with __ in UI).
+ */
+export function uningestButtonLabel() {
+	return 'Remove from Media Library';
+}
+
+/**
+ * @return {string} Cloud delete button label (English; wrap with __ in UI).
+ */
+export function cloudDeleteButtonLabel() {
+	return 'Delete from bucket and WordPress';
+}
+
+/**
+ * @return {string} Microcopy under Remove from Media Library.
+ */
+export function uningestHelp() {
+	return 'Remove the WordPress attachments. Files stay in the bucket.';
+}
+
+/**
+ * @return {string} Microcopy under Delete from bucket and WordPress.
+ */
+export function cloudDeleteHelp() {
+	return 'Delete the files from the bucket and from WordPress. This cannot be undone.';
+}
+
+/**
+ * @return {string} ConfirmDialog body for uningest.
+ */
+export function uningestConfirmMessage() {
+	return 'Remove the selected attachments from the Media Library? Files stay in the bucket. You can ingest them again later.';
+}
+
+/**
+ * @return {string} ConfirmDialog body for cloud delete.
+ */
+export function cloudDeleteConfirmMessage() {
+	return 'Delete the selected attachments from WordPress and from the bucket? This cannot be undone.';
 }
 
 /**

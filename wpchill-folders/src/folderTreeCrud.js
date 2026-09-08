@@ -7,7 +7,12 @@ import {
 	FOLDER_VIEW_UNCATEGORIZED,
 	parseFolderView,
 } from './mediaLibraryView';
-import { parseSourceGroupView, isStorageResidenceFolderView, visibleSourceGroups } from './sourceGroups';
+import {
+	isStorageEnabled,
+	isStorageResidenceFolderView,
+	parseSourceGroupView,
+	visibleSourceGroups,
+} from './sourceGroups';
 
 const FOLDERS_COLLECTION_PATH = '/wpchill-folders/v1/folders';
 
@@ -90,7 +95,7 @@ export function connectionIdForCreate({
 	storage,
 	sourceChildren,
 } = {}) {
-	if (storage !== true) {
+	if (!isStorageEnabled(storage)) {
 		return null;
 	}
 
@@ -127,6 +132,54 @@ export function shouldShowConnectionPicker({
 }
 
 /**
+ * Dialog fields when New folder opens from a storage connection kebab.
+ * Forces that connection; picker stays hidden even if other connections exist.
+ *
+ * @param {unknown} connectionId Storage connection id.
+ * @return {{ connectionId: string, showConnectionPicker: false, parentId: null, helpVisible: true }}
+ */
+export function createDialogFromConnectionKebab(connectionId) {
+	return {
+		connectionId:
+			typeof connectionId === 'string' && connectionId !== ''
+				? connectionId
+				: '',
+		showConnectionPicker: false,
+		parentId: null,
+		helpVisible: true,
+	};
+}
+
+/**
+ * Help for a connection-locked New media folder dialog.
+ *
+ * @return {string} Exact help copy.
+ */
+export function connectionNewFolderHelpText() {
+	return 'This folder will live on this storage connection. It stays empty in WordPress until you upload into it.';
+}
+
+/**
+ * Whether the New media folder dialog shows connection-locked help.
+ *
+ * @param {Object}  [args]                       Dialog fields.
+ * @param {unknown} [args.connectionId]          Forced storage connection id.
+ * @param {boolean} [args.showConnectionPicker]  Whether the picker is shown.
+ * @param {boolean} [args.helpVisible]           Whether create requested help.
+ * @return {boolean} Whether help should render.
+ */
+export function connectionNewFolderHelpVisible({
+	connectionId,
+	showConnectionPicker,
+	helpVisible,
+} = {}) {
+	if (helpVisible !== true || showConnectionPicker === true) {
+		return false;
+	}
+	return typeof connectionId === 'string' && connectionId !== '';
+}
+
+/**
  * Label for Add as media folder from an unmanaged prefix key.
  *
  * @param {unknown} remotePrefix Remote prefix (e.g. Weddings/).
@@ -152,7 +205,7 @@ export function nameFromRemotePrefix(remotePrefix) {
  * @return {boolean} Whether the action is available.
  */
 export function shouldShowAddAsMediaFolder({ storage } = {}) {
-	return storage === true;
+	return isStorageEnabled(storage);
 }
 
 /**

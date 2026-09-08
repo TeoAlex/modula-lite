@@ -3,19 +3,28 @@
  */
 
 import {
+	entireLibraryOffloadConfirmMessage,
+	entireLibraryOffloadHelp,
 	entireLibraryOffloadSurface,
+	folderOffloadConfirmMessage,
+	folderOffloadHelp,
 	folderOffloadEnqueueRequest,
 	folderOnloadEnqueueRequest,
 	folderTransferCancelRequest,
 	folderTransferStatusRequest,
 	libraryOffloadRequest,
+	libraryOffloadSectionPlan,
 	libraryTransferEnqueueRequest,
 	organizerSelectionOffloadAllowed,
 	organizerViewOffloadAllowed,
+	organizerViewOffloadLabel,
 	organizerViewOffloadNeedsConfirm,
 	organizerViewUsesFolderOffload,
 	organizerViewUsesLibraryTransfer,
 	runLibraryOffloadBatches,
+	selectionOffloadConfirmMessage,
+	selectionOffloadHelp,
+	selectionOffloadNeedsConfirm,
 } from './libraryOffload';
 
 const groups = [{ id: 'conn-1', label: 'photos' }];
@@ -190,9 +199,89 @@ describe('organizerViewOffloadAllowed', () => {
 		);
 	});
 
-	it('requires confirm for All view, not for a media folder', () => {
+	it('requires confirm for All and for folder offload', () => {
 		expect(organizerViewOffloadNeedsConfirm('all')).toBe(true);
-		expect(organizerViewOffloadNeedsConfirm(12)).toBe(false);
+		expect(organizerViewOffloadNeedsConfirm(12)).toBe(true);
+		expect(organizerViewOffloadNeedsConfirm('uncategorized')).toBe(false);
+	});
+});
+
+describe('organizerViewOffloadLabel', () => {
+	it('labels All as Offload entire library and a media folder as Offload this folder', () => {
+		expect(organizerViewOffloadLabel('all')).toBe('Offload entire library');
+		expect(organizerViewOffloadLabel(12)).toBe('Offload this folder');
+	});
+});
+
+describe('libraryOffloadSectionPlan', () => {
+	it('splits Library offload and Folder offload on a local media folder', () => {
+		expect(libraryOffloadSectionPlan(12, groups)).toEqual([
+			{
+				id: 'library',
+				heading: 'Library offload',
+				actions: ['selection'],
+			},
+			{
+				id: 'folder',
+				heading: 'Folder offload',
+				actions: ['view'],
+			},
+		]);
+	});
+
+	it('keeps selection and entire-library under Library offload on All', () => {
+		expect(libraryOffloadSectionPlan('all', groups)).toEqual([
+			{
+				id: 'library',
+				heading: 'Library offload',
+				actions: ['selection', 'view'],
+			},
+		]);
+	});
+
+	it('shows only selection under Library offload on Uncategorized', () => {
+		expect(libraryOffloadSectionPlan('uncategorized', groups)).toEqual([
+			{
+				id: 'library',
+				heading: 'Library offload',
+				actions: ['selection'],
+			},
+		]);
+	});
+});
+
+describe('selectionOffloadNeedsConfirm', () => {
+	it('requires ConfirmDialog before Offload selection', () => {
+		expect(selectionOffloadNeedsConfirm()).toBe(true);
+	});
+});
+
+describe('offload microcopy and confirm messages', () => {
+	it('uses the grill package for Offload selection', () => {
+		expect(selectionOffloadHelp()).toBe(
+			'Copy the checked attachments onto this storage connection. Local originals are removed after a successful copy. Media folders stay where they are.'
+		);
+		expect(selectionOffloadConfirmMessage()).toBe(
+			'Offload the selected attachments onto this storage connection? Local originals are removed after a successful copy.'
+		);
+	});
+
+	it('uses the grill package for Offload this folder', () => {
+		expect(folderOffloadHelp()).toBe(
+			'Move this media folder onto the storage connection and copy its files, including subfolders. Local originals are removed after a successful copy.'
+		);
+		expect(folderOffloadConfirmMessage()).toBe(
+			'Offload this folder onto the storage connection? The folder will live under that connection, including subfolders. Local originals are removed after a successful copy.'
+		);
+	});
+
+	it('uses the grill package for Offload entire library', () => {
+		expect(entireLibraryOffloadHelp()).toBe(
+			'Copy every attachment onto this storage connection. Media folders stay local. Local originals are removed after a successful copy.'
+		);
+		expect(entireLibraryOffloadConfirmMessage()).toBe(
+			'Offload every attachment in the Media Library onto this storage connection? Local originals are removed after a successful copy. Media folders stay local.'
+		);
 	});
 });
 
@@ -214,7 +303,7 @@ describe('organizerSelectionOffloadAllowed', () => {
 });
 
 describe('entireLibraryOffloadSurface', () => {
-	it('belongs on Folders settings, not the organizer sidebar', () => {
-		expect(entireLibraryOffloadSurface()).toBe('settings');
+	it('belongs on both the organizer sidebar All view and Folders settings', () => {
+		expect(entireLibraryOffloadSurface()).toEqual(['sidebar', 'settings']);
 	});
 });

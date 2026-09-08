@@ -312,6 +312,14 @@ _Avoid_: Sync, import folder, auto-create on list
 Creating a WordPress attachment (metadata plus provider map, no local file required) from a remote object when it is used in WordPress.
 _Avoid_: Import From Folder (filesystem), sideload, sync (ambiguous with bound gallery)
 
+**Uningest**:
+The inverse of ingest: the WordPress attachment and provider map go away; the remote object stays on the storage connection.
+_Avoid_: Remove from WordPress (UI label), detach, un-offload, trash
+
+**Cloud delete**:
+Removing an ingested attachment’s remote object (including size keys) and the WordPress attachment together. Deleting a media folder never does this to a prefix.
+_Avoid_: Uningest (that leaves the object), Delete from bucket (UI label), prefix wipe
+
 **Bind target**:
 A media folder (any folder residence) or an unmanaged prefix that a bound gallery is bound to.
 _Avoid_: Source (that is the source group), location, folder
