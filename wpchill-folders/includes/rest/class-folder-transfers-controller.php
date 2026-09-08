@@ -127,19 +127,31 @@ final class Folder_Transfers_Controller {
 	 */
 	public static function enqueue( $request ) {
 		$type = (string) $request->get_param( 'type' );
-		if ( Folder_Transfer_Service::TYPE_FOLDER_OFFLOAD !== $type ) {
-			$message = function_exists( '__' )
-				? __( 'Unknown folder transfer type.', 'wpchill-folders' )
-				: 'Unknown folder transfer type.';
-			$error   = self::error( 'wpchill_folders_transfer_invalid', $message );
-			return self::respond( $error );
+		if ( Folder_Transfer_Service::TYPE_FOLDER_OFFLOAD === $type ) {
+			$result = self::service()->enqueue_folder_offload(
+				(int) $request->get_param( 'folder_id' ),
+				(string) $request->get_param( 'connection_id' )
+			);
+			return self::respond( $result );
+		}
+		if ( Folder_Transfer_Service::TYPE_FOLDER_ONLOAD === $type ) {
+			$result = self::service()->enqueue_folder_onload(
+				(int) $request->get_param( 'folder_id' )
+			);
+			return self::respond( $result );
+		}
+		if ( Folder_Transfer_Service::TYPE_LIBRARY === $type ) {
+			$result = self::service()->enqueue_library(
+				(string) $request->get_param( 'connection_id' )
+			);
+			return self::respond( $result );
 		}
 
-		$result = self::service()->enqueue_folder_offload(
-			(int) $request->get_param( 'folder_id' ),
-			(string) $request->get_param( 'connection_id' )
-		);
-		return self::respond( $result );
+		$message = function_exists( '__' )
+			? __( 'Unknown folder transfer type.', 'wpchill-folders' )
+			: 'Unknown folder transfer type.';
+		$error   = self::error( 'wpchill_folders_transfer_invalid', $message );
+		return self::respond( $error );
 	}
 
 	/**

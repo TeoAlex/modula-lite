@@ -241,6 +241,18 @@ final class WPChill_Folders_Recording_Transfer_Copier implements Folder_Transfer
 			'key'           => (string) $destination_key,
 		);
 	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function copy_onload( $connection_id, $attachment_id, $remote_key ) {
+		unset( $connection_id );
+		$this->maps->delete( (int) $attachment_id );
+		return array(
+			'attachment_id' => (int) $attachment_id,
+			'remote_key'    => (string) $remote_key,
+		);
+	}
 }
 
 $ref  = new ReflectionClass( \WPChill\Folders\Plugin::class );

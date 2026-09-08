@@ -5,13 +5,16 @@
 import {
 	entireLibraryOffloadSurface,
 	folderOffloadEnqueueRequest,
+	folderOnloadEnqueueRequest,
 	folderTransferCancelRequest,
 	folderTransferStatusRequest,
 	libraryOffloadRequest,
+	libraryTransferEnqueueRequest,
 	organizerSelectionOffloadAllowed,
 	organizerViewOffloadAllowed,
 	organizerViewOffloadNeedsConfirm,
 	organizerViewUsesFolderOffload,
+	organizerViewUsesLibraryTransfer,
 	runLibraryOffloadBatches,
 } from './libraryOffload';
 
@@ -105,6 +108,37 @@ describe('folderOffloadEnqueueRequest', () => {
 	});
 });
 
+describe('libraryTransferEnqueueRequest', () => {
+	it('enqueues entire-library as a folder transfer, not the REST walker', () => {
+		expect(libraryTransferEnqueueRequest('conn-1')).toEqual({
+			path: '/wpchill-folders/v1/folder-transfers',
+			method: 'POST',
+			data: {
+				type: 'library',
+				connection_id: 'conn-1',
+			},
+		});
+	});
+
+	it('routes Offload this view on All to the library folder transfer', () => {
+		expect(organizerViewUsesLibraryTransfer('all')).toBe(true);
+		expect(organizerViewUsesLibraryTransfer(12)).toBe(false);
+	});
+});
+
+describe('folderOnloadEnqueueRequest', () => {
+	it('enqueues folder onload for a storage-residence media folder', () => {
+		expect(folderOnloadEnqueueRequest(12)).toEqual({
+			path: '/wpchill-folders/v1/folder-transfers',
+			method: 'POST',
+			data: {
+				type: 'folder_onload',
+				folder_id: 12,
+			},
+		});
+	});
+});
+
 describe('runLibraryOffloadBatches', () => {
 	it('walks remaining batches using after until done', async () => {
 		const calls = [];
@@ -130,15 +164,16 @@ describe('runLibraryOffloadBatches', () => {
 
 		await expect(
 			runLibraryOffloadBatches(fetcher, 'conn-1', {
-				scope: 'library',
+				scope: 'selection',
+				attachmentIds: [1, 2, 3, 4],
 			})
 		).resolves.toEqual({
 			offloaded: 2,
 			skipped: 1,
 			failed: 1,
 		});
-		expect(calls[0].data).toEqual({ scope: 'library' });
-		expect(calls[1].data).toEqual({ scope: 'library', after: 2 });
+		expect(calls[0].data.scope).toBe('selection');
+		expect(calls[1].data.after).toBe(2);
 	});
 });
 

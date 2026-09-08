@@ -182,6 +182,24 @@ final class Ingest_Service {
 	}
 
 	/**
+	 * @param int $attachment_id Attachment id.
+	 * @return array|null Provider map row.
+	 */
+	public function find_map( $attachment_id ) {
+		return $this->maps->find_by_attachment( (int) $attachment_id );
+	}
+
+	/**
+	 * Drop the provider map so attachment URLs stop rewriting to storage.
+	 *
+	 * @param int $attachment_id Attachment id.
+	 * @return void
+	 */
+	public function drop_map( $attachment_id ) {
+		$this->maps->delete( (int) $attachment_id );
+	}
+
+	/**
 	 * @param int      $attachment_id Attachment id.
 	 * @param string   $connection_id Connection id.
 	 * @param string   $key           Remote key.

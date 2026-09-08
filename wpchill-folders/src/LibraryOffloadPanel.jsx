@@ -17,10 +17,12 @@ import { parseAttachmentIds } from './attachmentAssign';
 import { restErrorMessage } from './folderTreeCrud';
 import {
 	enqueueFolderOffload,
+	enqueueLibraryTransfer,
 	organizerSelectionOffloadAllowed,
 	organizerViewOffloadAllowed,
 	organizerViewOffloadNeedsConfirm,
 	organizerViewUsesFolderOffload,
+	organizerViewUsesLibraryTransfer,
 	runLibraryOffloadBatches,
 } from './libraryOffload';
 
@@ -76,6 +78,23 @@ export default function LibraryOffloadPanel({
 				setNotice(
 					__(
 						'Folder offload queued. You can close this tab; progress continues in the background.',
+						'wpchill-folders'
+					)
+				);
+				if (typeof onFolderOffloadQueued === 'function') {
+					onFolderOffloadQueued();
+				}
+				return;
+			}
+
+			if (
+				args.scope === 'view' &&
+				organizerViewUsesLibraryTransfer(args.folder)
+			) {
+				await enqueueLibraryTransfer(apiFetch, activeId);
+				setNotice(
+					__(
+						'Entire library offload queued. You can close this tab; progress continues in the background.',
 						'wpchill-folders'
 					)
 				);

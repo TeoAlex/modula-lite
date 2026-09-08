@@ -89,7 +89,7 @@ import {
 	sourceGroupPrefixView,
 	visibleSourceGroups,
 } from './sourceGroups';
-import { enqueueFolderOffload } from './libraryOffload';
+import { enqueueFolderOffload, enqueueFolderOnload } from './libraryOffload';
 import {
 	cancelFolderTransferRequest,
 	folderTransferBadgeVisible,
@@ -980,6 +980,28 @@ export default function MediaLibrarySidebar({
 		}
 	};
 
+	const onOnloadFolder = async (folderId) => {
+		try {
+			setError('');
+			await enqueueFolderOnload(apiFetch, folderId);
+			await loadTree(selected);
+			for (const group of extraSourceGroups) {
+				await refreshSourceGroupChildren(group.id);
+			}
+			await refreshFolderTransferStatus();
+		} catch (err) {
+			setError(
+				restErrorMessage(
+					err,
+					__(
+						'Could not onload this media folder.',
+						'wpchill-folders'
+					)
+				)
+			);
+		}
+	};
+
 	const onCancelFolderTransfer = async () => {
 		try {
 			await apiFetch(cancelFolderTransferRequest());
@@ -1313,6 +1335,9 @@ export default function MediaLibrarySidebar({
 											onRename={openRename}
 											onDelete={(id, name) =>
 												setDeleteTarget({ id, name })
+											}
+											onOnload={
+												storage ? onOnloadFolder : undefined
 											}
 											folderTransfer={folderTransfer}
 										/>

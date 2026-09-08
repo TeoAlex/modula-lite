@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import {
 	Button,
 	Notice,
@@ -24,7 +24,7 @@ import {
 	emptyConnectionForm,
 	validateConnectionFields,
 } from './storageConnections';
-import { runLibraryOffloadBatches } from './libraryOffload';
+import { enqueueLibraryTransfer } from './libraryOffload';
 
 /**
  * @param {{ restUrl: string }} props Props.
@@ -667,21 +667,14 @@ export default function StorageSettingsApp({ restUrl }) {
 							setError('');
 							setNotice('');
 							try {
-								const totals = await runLibraryOffloadBatches(
+								await enqueueLibraryTransfer(
 									apiFetch,
-									offloadConnectionId,
-									{ scope: 'library' }
+									offloadConnectionId
 								);
 								setNotice(
-									sprintf(
-										/* translators: 1: offloaded count, 2: skipped count, 3: failed count */
-										__(
-											'Offloaded %1$d. Skipped %2$d already on storage. %3$d failed.',
-											'wpchill-folders'
-										),
-										totals.offloaded,
-										totals.skipped,
-										totals.failed
+									__(
+										'Entire library offload queued. You can close this tab; progress continues in the background.',
+										'wpchill-folders'
 									)
 								);
 								setOffloadConfirmOpen(false);

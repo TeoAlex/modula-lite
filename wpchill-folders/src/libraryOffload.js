@@ -81,6 +81,40 @@ export function folderOffloadEnqueueRequest(folderId, connectionId) {
 }
 
 /**
+ * Folder onload enqueue (server queue).
+ *
+ * @param {unknown} folderId Storage-residence media folder id.
+ * @return {{ path: string, method: string, data: Object }} Enqueue request.
+ */
+export function folderOnloadEnqueueRequest(folderId) {
+	return {
+		path: FOLDER_TRANSFERS_PATH,
+		method: 'POST',
+		data: {
+			type: 'folder_onload',
+			folder_id: Number(folderId),
+		},
+	};
+}
+
+/**
+ * Entire-library offload as a folder transfer (bytes only; folders stay local).
+ *
+ * @param {unknown} connectionId Storage connection id.
+ * @return {{ path: string, method: string, data: Object }} Enqueue request.
+ */
+export function libraryTransferEnqueueRequest(connectionId) {
+	return {
+		path: FOLDER_TRANSFERS_PATH,
+		method: 'POST',
+		data: {
+			type: 'library',
+			connection_id: String(connectionId || ''),
+		},
+	};
+}
+
+/**
  * @return {{ path: string, method: string }} Active folder transfer status.
  */
 export function folderTransferStatusRequest() {
@@ -108,6 +142,16 @@ export function folderTransferCancelRequest() {
  */
 export function organizerViewUsesFolderOffload(view) {
 	return typeof view === 'number' && Number.isInteger(view) && view > 0;
+}
+
+/**
+ * Whether Offload this view on All should enqueue the entire-library folder transfer.
+ *
+ * @param {unknown} view Selected organizer view.
+ * @return {boolean} True for All.
+ */
+export function organizerViewUsesLibraryTransfer(view) {
+	return view === FOLDER_VIEW_ALL;
 }
 
 /**
@@ -165,6 +209,28 @@ export async function runLibraryOffloadBatches(fetcher, groupId, args) {
  */
 export async function enqueueFolderOffload(fetcher, folderId, connectionId) {
 	return fetcher(folderOffloadEnqueueRequest(folderId, connectionId));
+}
+
+/**
+ * Enqueue folder onload for a storage-residence media folder (tab may close).
+ *
+ * @param {Function} fetcher  apiFetch-like request runner.
+ * @param {unknown}  folderId Media folder id.
+ * @return {Promise<Object>} Transfer status payload.
+ */
+export async function enqueueFolderOnload(fetcher, folderId) {
+	return fetcher(folderOnloadEnqueueRequest(folderId));
+}
+
+/**
+ * Enqueue entire-library offload as a folder transfer (tab may close).
+ *
+ * @param {Function} fetcher      apiFetch-like request runner.
+ * @param {unknown}  connectionId Storage connection id.
+ * @return {Promise<Object>} Transfer status payload.
+ */
+export async function enqueueLibraryTransfer(fetcher, connectionId) {
+	return fetcher(libraryTransferEnqueueRequest(connectionId));
 }
 
 /**

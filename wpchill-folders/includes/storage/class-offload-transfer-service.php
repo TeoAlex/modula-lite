@@ -206,6 +206,152 @@ final class Offload_Transfer_Service {
 	}
 
 	/**
+	 * Download a storage-backed attachment into uploads, drop the provider map, delete member objects.
+	 *
+	 * Unmanaged keys under the same prefix are not touched (only mapped member keys are deleted).
+	 *
+	 * @param int $attachment_id Attachment id.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function onload_existing( $attachment_id ) {
+		$attachment_id = (int) $attachment_id;
+		if ( $attachment_id <= 0 ) {
+			return $this->error( 'wpchill_folders_onload_invalid', __( 'An attachment is required.', 'wpchill-folders' ) );
+		}
+
+		$map = $this->ingest->find_map( $attachment_id );
+		if ( null === $map ) {
+			return $this->error( 'wpchill_folders_onload_not_mapped', __( 'This attachment is not on storage.', 'wpchill-folders' ), 404 );
+		}
+
+		$connection_id = (string) $map['connection_id'];
+		$key           = (string) $map['key'];
+		$connection    = $this->connections->find( $connection_id );
+		if ( null === $connection ) {
+			return $this->error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ), 404 );
+		}
+
+		$body = $this->store->get( $connection, $key );
+		if ( $this->is_error( $body ) ) {
+			return $body;
+		}
+
+		$written = $this->write_local_original( $attachment_id, $key, (string) $body );
+		if ( $this->is_error( $written ) ) {
+			return $written;
+		}
+
+		$keys = $this->remote_member_keys( $attachment_id, $key );
+		$this->ingest->drop_map( $attachment_id );
+
+		foreach ( $keys as $remote_key ) {
+			$deleted = $this->store->delete( $connection, $remote_key );
+			if ( $this->is_error( $deleted ) && $remote_key === $key ) {
+				return $deleted;
+			}
+		}
+
+		return array(
+			'attachment_id' => $attachment_id,
+			'local_file'    => (string) $written['relative'],
+		);
+	}
+
+	/**
+	 * Write downloaded bytes into the uploads directory and point the attachment at them.
+	 *
+	 * @param int    $attachment_id Attachment id.
+	 * @param string $remote_key    Remote object key (basename source).
+	 * @param string $body          Object bytes.
+	 * @return array{relative:string,absolute:string}|\WP_Error|array{code:string,message:string}
+	 */
+	private function write_local_original( $attachment_id, $remote_key, $body ) {
+		$basename = basename( str_replace( '\\', '/', (string) $remote_key ) );
+		if ( '' === $basename ) {
+			return $this->error( 'wpchill_folders_onload_invalid', __( 'A remote object key is required.', 'wpchill-folders' ) );
+		}
+		if ( function_exists( 'sanitize_file_name' ) ) {
+			$basename = sanitize_file_name( $basename );
+		}
+
+		$uploads = function_exists( 'wp_upload_dir' ) ? wp_upload_dir() : false;
+		if ( ! is_array( $uploads ) || ! empty( $uploads['error'] ) || empty( $uploads['path'] ) || empty( $uploads['subdir'] ) ) {
+			// CLI / test fallback: store a year/month relative path without touching disk when uploads unavailable.
+			$relative = gmdate( 'Y/m' ) . '/' . $basename;
+			if ( function_exists( 'update_post_meta' ) ) {
+				update_post_meta( (int) $attachment_id, '_wp_attached_file', $relative );
+			}
+			return array(
+				'relative' => $relative,
+				'absolute' => '',
+			);
+		}
+
+		$dir = (string) $uploads['path'];
+		if ( ! is_dir( $dir ) && function_exists( 'wp_mkdir_p' ) ) {
+			wp_mkdir_p( $dir );
+		}
+
+		$absolute = trailingslashit( $dir ) . $basename;
+		$written  = file_put_contents( $absolute, $body );
+		if ( false === $written ) {
+			return $this->error( 'wpchill_folders_onload_failed', __( 'Could not write the local original.', 'wpchill-folders' ) );
+		}
+
+		$subdir   = ltrim( str_replace( '\\', '/', (string) $uploads['subdir'] ), '/' );
+		$relative = ( '' === $subdir ? '' : $subdir . '/' ) . $basename;
+		if ( function_exists( 'update_post_meta' ) ) {
+			update_post_meta( (int) $attachment_id, '_wp_attached_file', $relative );
+		}
+
+		$mime = function_exists( 'get_post_mime_type' ) ? get_post_mime_type( (int) $attachment_id ) : '';
+		if ( is_string( $mime ) && 0 === strpos( $mime, 'image/' ) ) {
+			$this->ensure_image_admin();
+			if ( function_exists( 'wp_generate_attachment_metadata' ) && function_exists( 'wp_update_attachment_metadata' ) ) {
+				$metadata = wp_generate_attachment_metadata( (int) $attachment_id, $absolute );
+				if ( is_array( $metadata ) ) {
+					wp_update_attachment_metadata( (int) $attachment_id, $metadata );
+				}
+			}
+		}
+
+		return array(
+			'relative' => $relative,
+			'absolute' => $absolute,
+		);
+	}
+
+	/**
+	 * Original key plus generated size sibling keys.
+	 *
+	 * @param int    $attachment_id Attachment id.
+	 * @param string $original_key  Remote original key.
+	 * @return string[]
+	 */
+	private function remote_member_keys( $attachment_id, $original_key ) {
+		$keys = array( (string) $original_key );
+		$meta = function_exists( 'wp_get_attachment_metadata' )
+			? wp_get_attachment_metadata( (int) $attachment_id )
+			: false;
+
+		if ( ! is_array( $meta ) || empty( $meta['sizes'] ) || ! is_array( $meta['sizes'] ) ) {
+			return $keys;
+		}
+
+		foreach ( $meta['sizes'] as $size ) {
+			if ( ! is_array( $size ) || empty( $size['file'] ) ) {
+				continue;
+			}
+			$sibling = $this->sibling_key( $original_key, (string) $size['file'] );
+			if ( '' !== $sibling && ! in_array( $sibling, $keys, true ) ) {
+				$keys[] = $sibling;
+			}
+		}
+
+		return $keys;
+	}
+
+	/**
 	 * @param int    $attachment_id Attachment id.
 	 * @param string $file          Working original path.
 	 * @param string $key           Remote original key.

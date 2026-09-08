@@ -61,13 +61,19 @@ final class Folder_Transfer_Service {
 	private $scheduler;
 
 	/**
-	 * @param Folder_Service          $folders     Folders.
-	 * @param Membership_Service      $memberships Memberships.
-	 * @param Connection_Service      $connections Connections.
-	 * @param Provider_Map_Repository $maps        Provider maps.
-	 * @param Folder_Transfer_Copier  $copier      Member copier.
-	 * @param Folder_Transfer_State   $state       Persisted transfer.
-	 * @param callable|null           $scheduler   Optional AS enqueue (hook, args).
+	 * @var callable|null
+	 */
+	private $list_adapter_factory;
+
+	/**
+	 * @param Folder_Service          $folders               Folders.
+	 * @param Membership_Service      $memberships           Memberships.
+	 * @param Connection_Service      $connections           Connections.
+	 * @param Provider_Map_Repository $maps                  Provider maps.
+	 * @param Folder_Transfer_Copier  $copier                Member copier.
+	 * @param Folder_Transfer_State   $state                 Persisted transfer.
+	 * @param callable|null           $scheduler             Optional AS enqueue (hook, args).
+	 * @param callable|null           $list_adapter_factory  Optional (connection_id) => list adapter.
 	 */
 	public function __construct(
 		Folder_Service $folders,
@@ -76,19 +82,21 @@ final class Folder_Transfer_Service {
 		Provider_Map_Repository $maps,
 		Folder_Transfer_Copier $copier,
 		Folder_Transfer_State $state,
-		$scheduler = null
+		$scheduler = null,
+		$list_adapter_factory = null
 	) {
-		$this->folders     = $folders;
-		$this->memberships = $memberships;
-		$this->connections = $connections;
-		$this->maps        = $maps;
-		$this->copier      = $copier;
-		$this->state       = $state;
-		$this->scheduler   = is_callable( $scheduler ) ? $scheduler : null;
+		$this->folders              = $folders;
+		$this->memberships          = $memberships;
+		$this->connections          = $connections;
+		$this->maps                 = $maps;
+		$this->copier               = $copier;
+		$this->state                = $state;
+		$this->scheduler            = is_callable( $scheduler ) ? $scheduler : null;
+		$this->list_adapter_factory = is_callable( $list_adapter_factory ) ? $list_adapter_factory : null;
 	}
 
 	/**
-	 * Enqueue a folder offload for a local media folder (happy path: this folder only).
+	 * Enqueue a folder offload for a local media folder and its descendants.
 	 *
 	 * @param int    $folder_id     Local media folder id.
 	 * @param string $connection_id Destination storage connection.
@@ -148,36 +156,241 @@ final class Folder_Transfer_Service {
 			$prefix = $existing_pref;
 		}
 
-		$members = $this->build_offload_members( $folder_id, $prefix );
+		$nodes = $this->plan_offload_nodes( $folder_id, $prefix );
+		if ( $retry ) {
+			foreach ( $nodes as $index => $node ) {
+				$existing = isset( $node['folder']['remote_prefix'] ) ? (string) $node['folder']['remote_prefix'] : '';
+				if ( '' !== $existing ) {
+					$nodes[ $index ]['prefix'] = $existing;
+				}
+			}
+		}
+
 		if ( ! $retry ) {
-			$flipped = $this->folders->set_residence(
-				$folder_id,
-				array(
+			$collision = $this->destination_collision( $connection_id, $nodes );
+			if ( null !== $collision ) {
+				return $collision;
+			}
+		}
+
+		$members = array();
+		$locked  = array();
+		foreach ( $nodes as $node ) {
+			$locked[] = (int) $node['id'];
+			$members  = array_merge( $members, $this->build_offload_members( (int) $node['id'], (string) $node['prefix'] ) );
+		}
+
+		if ( ! $retry ) {
+			foreach ( $nodes as $node ) {
+				$payload = array(
 					'connection_id' => $connection_id,
-					'remote_prefix' => $prefix,
-					'parent_id'     => null,
-				)
-			);
-			if ( $this->is_error( $flipped ) ) {
-				return $flipped;
+					'remote_prefix' => (string) $node['prefix'],
+				);
+				if ( ! empty( $node['is_root'] ) ) {
+					$payload['parent_id'] = null;
+				}
+				$flipped = $this->folders->set_residence( (int) $node['id'], $payload );
+				if ( $this->is_error( $flipped ) ) {
+					return $flipped;
+				}
 			}
 		}
 
 		$total  = count( $members );
 		$status = 0 === $total ? 'done' : 'running';
 		$row    = array(
-			'id'                 => $this->new_id(),
-			'type'               => self::TYPE_FOLDER_OFFLOAD,
-			'connection_id'      => $connection_id,
-			'folder_id'          => $folder_id,
-			'locked_folder_ids'  => array( $folder_id ),
-			'members'            => $members,
-			'cursor'             => 0,
-			'processed'          => 0,
-			'failed'             => 0,
-			'skipped'            => 0,
-			'total'              => $total,
-			'status'             => $status,
+			'id'                => $this->new_id(),
+			'type'              => self::TYPE_FOLDER_OFFLOAD,
+			'connection_id'     => $connection_id,
+			'folder_id'         => $folder_id,
+			'locked_folder_ids' => $locked,
+			'members'           => $members,
+			'cursor'            => 0,
+			'processed'         => 0,
+			'failed'            => 0,
+			'skipped'           => 0,
+			'total'             => $total,
+			'status'            => $status,
+		);
+
+		if ( 'done' === $status ) {
+			$this->state->clear();
+			return $this->present( $row );
+		}
+
+		$this->state->save( $row );
+		$this->schedule_next();
+
+		return $this->present( $row );
+	}
+
+	/**
+	 * Enqueue a folder onload for a storage-residence media folder (and descendants).
+	 *
+	 * @param int $folder_id Storage-residence media folder id.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function enqueue_folder_onload( $folder_id ) {
+		$folder_id = (int) $folder_id;
+
+		if ( $this->state->has_active() ) {
+			return $this->error(
+				'wpchill_folders_transfer_busy',
+				$this->translate( 'A folder transfer is already running on this site.' ),
+				409
+			);
+		}
+
+		if ( $folder_id <= 0 ) {
+			return $this->error(
+				'wpchill_folders_transfer_invalid',
+				$this->translate( 'A media folder is required.' )
+			);
+		}
+
+		$folder = $this->folders->find( $folder_id );
+		if ( null === $folder ) {
+			return $this->error(
+				'wpchill_folders_not_found',
+				$this->translate( 'Media folder not found.' ),
+				404
+			);
+		}
+
+		$retry = false;
+		if ( ! $this->folders->has_storage_residence( $folder ) ) {
+			$probe_subtree = $this->collect_subtree_ids( $folder_id );
+			$probe_members = $this->build_onload_members( $probe_subtree );
+			if ( array() === $probe_members ) {
+				return $this->error(
+					'wpchill_folders_transfer_invalid',
+					$this->translate( 'That media folder is not on a storage connection.' )
+				);
+			}
+			$retry = true;
+		}
+
+		$connection_id = $retry
+			? $this->connection_id_from_members( $folder_id )
+			: (string) $folder['connection_id'];
+		if ( '' === $connection_id && ! $retry ) {
+			return $this->error(
+				'wpchill_folders_transfer_invalid',
+				$this->translate( 'That media folder is not on a storage connection.' )
+			);
+		}
+
+		$subtree = $this->collect_subtree_ids( $folder_id );
+		$target_parent = $this->onload_target_parent( $folder, $subtree );
+
+		if ( ! $retry ) {
+			$collision = $this->local_name_collision( (string) $folder['name'], $target_parent, $subtree );
+			if ( null !== $collision ) {
+				return $collision;
+			}
+
+			foreach ( $subtree as $id ) {
+				$row = $this->folders->find( (int) $id );
+				if ( null === $row ) {
+					continue;
+				}
+				$new_parent = $this->onload_target_parent( $row, $subtree );
+				$flipped    = $this->folders->set_residence(
+					(int) $id,
+					array(
+						'connection_id' => null,
+						'remote_prefix' => null,
+						'parent_id'     => $new_parent,
+					)
+				);
+				if ( $this->is_error( $flipped ) ) {
+					return $flipped;
+				}
+			}
+		}
+
+		$members = $this->build_onload_members( $subtree );
+		if ( '' === $connection_id && ! empty( $members ) ) {
+			$connection_id = isset( $members[0]['connection_id'] ) ? (string) $members[0]['connection_id'] : '';
+		}
+
+		$total  = count( $members );
+		$status = 0 === $total ? 'done' : 'running';
+		$row    = array(
+			'id'                => $this->new_id(),
+			'type'              => self::TYPE_FOLDER_ONLOAD,
+			'connection_id'     => $connection_id,
+			'folder_id'         => $folder_id,
+			'locked_folder_ids' => $subtree,
+			'members'           => $members,
+			'cursor'            => 0,
+			'processed'         => 0,
+			'failed'            => 0,
+			'skipped'           => 0,
+			'total'             => $total,
+			'status'            => $status,
+		);
+
+		if ( 'done' === $status ) {
+			$this->state->clear();
+			return $this->present( $row );
+		}
+
+		$this->state->save( $row );
+		$this->schedule_next();
+
+		return $this->present( $row );
+	}
+
+	/**
+	 * Enqueue entire-library offload as a folder transfer (bytes only; folders stay local).
+	 *
+	 * @param string $connection_id Destination storage connection.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function enqueue_library( $connection_id ) {
+		$connection_id = (string) $connection_id;
+
+		if ( $this->state->has_active() ) {
+			return $this->error(
+				'wpchill_folders_transfer_busy',
+				$this->translate( 'A folder transfer is already running on this site.' ),
+				409
+			);
+		}
+
+		if ( '' === $connection_id ) {
+			return $this->error(
+				'wpchill_folders_transfer_invalid',
+				$this->translate( 'A storage connection is required.' )
+			);
+		}
+
+		$connection = $this->connections->find( $connection_id );
+		if ( null === $connection ) {
+			return $this->error(
+				'wpchill_folders_connection_not_found',
+				$this->translate( 'Storage connection not found.' ),
+				404
+			);
+		}
+
+		$members = $this->build_library_members();
+		$total   = count( $members );
+		$status  = 0 === $total ? 'done' : 'running';
+		$row     = array(
+			'id'                => $this->new_id(),
+			'type'              => self::TYPE_LIBRARY,
+			'connection_id'     => $connection_id,
+			'folder_id'         => null,
+			'locked_folder_ids' => array(),
+			'members'           => $members,
+			'cursor'            => 0,
+			'processed'         => 0,
+			'failed'            => 0,
+			'skipped'           => 0,
+			'total'             => $total,
+			'status'            => $status,
 		);
 
 		if ( 'done' === $status ) {
@@ -222,17 +435,38 @@ final class Folder_Transfer_Service {
 			$attachment_id = isset( $member['attachment_id'] ) ? (int) $member['attachment_id'] : 0;
 			$dest_key      = isset( $member['destination_key'] ) ? (string) $member['destination_key'] : '';
 
-			if ( $attachment_id <= 0 || '' === $dest_key ) {
+			if ( $attachment_id <= 0 ) {
 				$row['failed'] = isset( $row['failed'] ) ? (int) $row['failed'] + 1 : 1;
 				continue;
 			}
 
-			if ( self::TYPE_FOLDER_OFFLOAD === $type && null !== $this->maps->find_by_attachment( $attachment_id ) ) {
-				$row['skipped'] = isset( $row['skipped'] ) ? (int) $row['skipped'] + 1 : 1;
-				continue;
+			if ( self::TYPE_FOLDER_ONLOAD === $type ) {
+				if ( null === $this->maps->find_by_attachment( $attachment_id ) ) {
+					$row['skipped'] = isset( $row['skipped'] ) ? (int) $row['skipped'] + 1 : 1;
+					continue;
+				}
+				if ( '' === $dest_key ) {
+					$map = $this->maps->find_by_attachment( $attachment_id );
+					$dest_key = is_array( $map ) && isset( $map['key'] ) ? (string) $map['key'] : '';
+				}
+				if ( '' === $dest_key ) {
+					$row['failed'] = isset( $row['failed'] ) ? (int) $row['failed'] + 1 : 1;
+					continue;
+				}
+				$result = $this->copier->copy_onload( $conn, $attachment_id, $dest_key );
+			} else {
+				if ( '' === $dest_key ) {
+					$row['failed'] = isset( $row['failed'] ) ? (int) $row['failed'] + 1 : 1;
+					continue;
+				}
+				if ( ( self::TYPE_FOLDER_OFFLOAD === $type || self::TYPE_LIBRARY === $type )
+					&& null !== $this->maps->find_by_attachment( $attachment_id ) ) {
+					$row['skipped'] = isset( $row['skipped'] ) ? (int) $row['skipped'] + 1 : 1;
+					continue;
+				}
+				$result = $this->copier->copy_offload( $conn, $attachment_id, $dest_key );
 			}
 
-			$result = $this->copier->copy_offload( $conn, $attachment_id, $dest_key );
 			if ( $this->is_error( $result ) ) {
 				$row['failed'] = isset( $row['failed'] ) ? (int) $row['failed'] + 1 : 1;
 				continue;
@@ -291,6 +525,184 @@ final class Folder_Transfer_Service {
 	}
 
 	/**
+	 * Plan the offload root plus descendants with nested prefixes matching the tree.
+	 * The transfer root always sits at the connection root (no phantom parent prefix).
+	 *
+	 * @param int    $root_id     Transfer root folder id.
+	 * @param string $root_prefix Destination prefix for the root (ending with /).
+	 * @return array<int, array{id:int,prefix:string,is_root:bool,folder:array}>
+	 */
+	private function plan_offload_nodes( $root_id, $root_prefix ) {
+		$root_id     = (int) $root_id;
+		$root_prefix = (string) $root_prefix;
+		if ( '' !== $root_prefix && '/' !== substr( $root_prefix, -1 ) ) {
+			$root_prefix .= '/';
+		}
+
+		$by_parent = array();
+		$by_id     = array();
+		foreach ( $this->folders->list_flat() as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$id           = isset( $row['id'] ) ? (int) $row['id'] : 0;
+			$by_id[ $id ] = $row;
+			$parent       = isset( $row['parent_id'] ) && null !== $row['parent_id'] && '' !== $row['parent_id']
+				? (int) $row['parent_id']
+				: 0;
+			if ( ! isset( $by_parent[ $parent ] ) ) {
+				$by_parent[ $parent ] = array();
+			}
+			$by_parent[ $parent ][] = $id;
+		}
+
+		$nodes = array();
+		$queue = array(
+			array(
+				'id'      => $root_id,
+				'prefix'  => $root_prefix,
+				'is_root' => true,
+			),
+		);
+
+		while ( ! empty( $queue ) ) {
+			$current = array_shift( $queue );
+			$id      = (int) $current['id'];
+			if ( ! isset( $by_id[ $id ] ) ) {
+				continue;
+			}
+			$nodes[]  = array(
+				'id'      => $id,
+				'prefix'  => (string) $current['prefix'],
+				'is_root' => ! empty( $current['is_root'] ),
+				'folder'  => $by_id[ $id ],
+			);
+			$children = isset( $by_parent[ $id ] ) ? $by_parent[ $id ] : array();
+			foreach ( $children as $child_id ) {
+				$child_id = (int) $child_id;
+				if ( ! isset( $by_id[ $child_id ] ) ) {
+					continue;
+				}
+				$slug         = isset( $by_id[ $child_id ]['slug'] ) ? (string) $by_id[ $child_id ]['slug'] : '';
+				$child_prefix = (string) $current['prefix'] . ( '' !== $slug ? $slug . '/' : 'folder/' );
+				$queue[]      = array(
+					'id'      => $child_id,
+					'prefix'  => $child_prefix,
+					'is_root' => false,
+				);
+			}
+		}
+
+		return $nodes;
+	}
+
+	/**
+	 * Refuse when a planned destination prefix is unmanaged or owned by another folder.
+	 *
+	 * @param string $connection_id Storage connection id.
+	 * @param array  $nodes         Planned offload nodes.
+	 * @return \WP_Error|array{code:string,message:string}|null
+	 */
+	private function destination_collision( $connection_id, array $nodes ) {
+		$moving = array();
+		foreach ( $nodes as $node ) {
+			$moving[ (int) $node['id'] ] = true;
+		}
+
+		foreach ( $nodes as $node ) {
+			$prefix = isset( $node['prefix'] ) ? (string) $node['prefix'] : '';
+			if ( '' === $prefix ) {
+				continue;
+			}
+			foreach ( $this->folders->list_for_connection( $connection_id ) as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				if ( isset( $moving[ (int) $row['id'] ] ) ) {
+					continue;
+				}
+				if ( $prefix === (string) $row['remote_prefix'] ) {
+					return $this->prefix_exists_error();
+				}
+			}
+		}
+
+		$adapter = $this->list_adapter_for( $connection_id );
+		if ( null === $adapter ) {
+			return null;
+		}
+
+		foreach ( $nodes as $node ) {
+			$prefix = isset( $node['prefix'] ) ? (string) $node['prefix'] : '';
+			if ( '' === $prefix ) {
+				continue;
+			}
+			$children = $adapter->list_children( $this->parent_prefix( $prefix ) );
+			if ( ! is_array( $children ) ) {
+				continue;
+			}
+			foreach ( $children as $child ) {
+				if ( ! is_array( $child ) ) {
+					continue;
+				}
+				$kind = isset( $child['kind'] ) ? (string) $child['kind'] : '';
+				$key  = isset( $child['key'] ) ? (string) $child['key'] : '';
+				if ( 'prefix' === $kind && $prefix === $key ) {
+					return $this->prefix_exists_error();
+				}
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * @param string $connection_id Storage connection id.
+	 * @return Source_Group_List_Adapter|null
+	 */
+	private function list_adapter_for( $connection_id ) {
+		if ( is_callable( $this->list_adapter_factory ) ) {
+			$adapter = call_user_func( $this->list_adapter_factory, $connection_id );
+			return $adapter instanceof Source_Group_List_Adapter ? $adapter : null;
+		}
+
+		$connection = $this->connections->find( $connection_id );
+		if ( ! is_array( $connection ) ) {
+			return null;
+		}
+
+		return new S3_Compatible_Source_Group_List_Adapter( $connection );
+	}
+
+	/**
+	 * @param string $prefix Remote prefix ending with /.
+	 * @return string Parent prefix, or empty at the connection root.
+	 */
+	private function parent_prefix( $prefix ) {
+		$trimmed = trim( str_replace( '\\', '/', (string) $prefix ), '/' );
+		if ( '' === $trimmed || false === strpos( $trimmed, '/' ) ) {
+			return '';
+		}
+		$parts = explode( '/', $trimmed );
+		array_pop( $parts );
+		if ( array() === $parts ) {
+			return '';
+		}
+		return implode( '/', $parts ) . '/';
+	}
+
+	/**
+	 * @return \WP_Error|array{code:string,message:string}
+	 */
+	private function prefix_exists_error() {
+		return $this->error(
+			'wpchill_folders_prefix_exists',
+			$this->translate( 'That remote prefix already exists on this storage connection.' ),
+			409
+		);
+	}
+
+	/**
 	 * @param int    $folder_id Media folder id.
 	 * @param string $prefix    Remote prefix ending with /.
 	 * @return array<int, array{attachment_id:int,destination_key:string}>
@@ -322,6 +734,188 @@ final class Folder_Transfer_Service {
 			$out[] = array(
 				'attachment_id'   => $id,
 				'destination_key' => $prefix . $basename,
+			);
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Root folder id plus descendant folder ids.
+	 *
+	 * @param int $folder_id Media folder id.
+	 * @return int[]
+	 */
+	private function collect_subtree_ids( $folder_id ) {
+		$folder_id = (int) $folder_id;
+		$by_parent = array();
+		foreach ( $this->folders->list_flat() as $row ) {
+			if ( ! is_array( $row ) || ! isset( $row['id'] ) ) {
+				continue;
+			}
+			$parent_key = null === $row['parent_id'] ? 0 : (int) $row['parent_id'];
+			if ( ! isset( $by_parent[ $parent_key ] ) ) {
+				$by_parent[ $parent_key ] = array();
+			}
+			$by_parent[ $parent_key ][] = (int) $row['id'];
+		}
+
+		$out   = array( $folder_id );
+		$stack = isset( $by_parent[ $folder_id ] ) ? $by_parent[ $folder_id ] : array();
+		while ( ! empty( $stack ) ) {
+			$current = (int) array_pop( $stack );
+			$out[]   = $current;
+			if ( isset( $by_parent[ $current ] ) ) {
+				foreach ( $by_parent[ $current ] as $child_id ) {
+					$stack[] = (int) $child_id;
+				}
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Local parent after onload: keep parent when it is also onloaded or already local; else local root.
+	 *
+	 * @param array $folder  Presented folder row.
+	 * @param int[] $subtree Folder ids included in this onload.
+	 * @return int|null
+	 */
+	private function onload_target_parent( array $folder, array $subtree ) {
+		$parent_id = isset( $folder['parent_id'] ) && null !== $folder['parent_id']
+			? (int) $folder['parent_id']
+			: null;
+		if ( null === $parent_id || $parent_id <= 0 ) {
+			return null;
+		}
+		if ( in_array( $parent_id, $subtree, true ) ) {
+			return $parent_id;
+		}
+		$parent = $this->folders->find( $parent_id );
+		if ( null === $parent ) {
+			return null;
+		}
+		if ( $this->folders->has_storage_residence( $parent ) ) {
+			return null;
+		}
+		return $parent_id;
+	}
+
+	/**
+	 * @param string   $name          Folder name.
+	 * @param int|null $target_parent Destination local parent id (null = root).
+	 * @param int[]    $subtree       Folders being onloaded (excluded from collision).
+	 * @return \WP_Error|array{code:string,message:string}|null
+	 */
+	private function local_name_collision( $name, $target_parent, array $subtree ) {
+		$name = (string) $name;
+		foreach ( $this->folders->list_flat() as $row ) {
+			if ( ! is_array( $row ) || ! isset( $row['id'], $row['name'] ) ) {
+				continue;
+			}
+			$id = (int) $row['id'];
+			if ( in_array( $id, $subtree, true ) ) {
+				continue;
+			}
+			if ( $this->folders->has_storage_residence( $row ) ) {
+				continue;
+			}
+			$row_parent = isset( $row['parent_id'] ) && null !== $row['parent_id']
+				? (int) $row['parent_id']
+				: null;
+			if ( $row_parent !== $target_parent ) {
+				continue;
+			}
+			if ( (string) $row['name'] === $name ) {
+				return $this->error(
+					'wpchill_folders_transfer_name_collision',
+					$this->translate( 'A local media folder with that name already exists.' ),
+					409
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * @param int[] $subtree Folder ids.
+	 * @return array<int, array{attachment_id:int,destination_key:string,connection_id?:string}>
+	 */
+	private function build_onload_members( array $subtree ) {
+		$out = array();
+		$seen = array();
+		foreach ( $subtree as $folder_id ) {
+			$rows = $this->memberships->list_objects( (int) $folder_id );
+			if ( ! is_array( $rows ) ) {
+				continue;
+			}
+			foreach ( $rows as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$id = isset( $row['object_id'] ) ? (int) $row['object_id'] : 0;
+				if ( $id <= 0 || isset( $seen[ $id ] ) ) {
+					continue;
+				}
+				$map = $this->maps->find_by_attachment( $id );
+				if ( null === $map ) {
+					continue;
+				}
+				$seen[ $id ] = true;
+				$out[]       = array(
+					'attachment_id'   => $id,
+					'destination_key' => (string) $map['key'],
+					'connection_id'   => (string) $map['connection_id'],
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * @param int $folder_id Root folder id.
+	 * @return string
+	 */
+	private function connection_id_from_members( $folder_id ) {
+		$members = $this->build_onload_members( $this->collect_subtree_ids( (int) $folder_id ) );
+		if ( empty( $members ) ) {
+			return '';
+		}
+		return isset( $members[0]['connection_id'] ) ? (string) $members[0]['connection_id'] : '';
+	}
+
+	/**
+	 * Entire Media Library: destination keys stay the uploads-relative attached file path.
+	 *
+	 * @return array<int, array{attachment_id:int,destination_key:string}>
+	 */
+	private function build_library_members() {
+		$rows = $this->memberships->list_objects( 'all' );
+		$out  = array();
+		if ( ! is_array( $rows ) ) {
+			return $out;
+		}
+
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$id = isset( $row['object_id'] ) ? (int) $row['object_id'] : 0;
+			if ( $id <= 0 ) {
+				continue;
+			}
+			$relative = '';
+			if ( function_exists( 'get_post_meta' ) ) {
+				$raw      = get_post_meta( $id, '_wp_attached_file', true );
+				$relative = ltrim( str_replace( '\\', '/', (string) $raw ), '/' );
+			}
+			if ( '' === $relative || '/' === substr( $relative, -1 ) ) {
+				continue;
+			}
+			$out[] = array(
+				'attachment_id'   => $id,
+				'destination_key' => $relative,
 			);
 		}
 
@@ -373,11 +967,18 @@ final class Folder_Transfer_Service {
 	 * @return array
 	 */
 	private function present( array $row ) {
+		$folder_id = array_key_exists( 'folder_id', $row ) && null !== $row['folder_id']
+			? (int) $row['folder_id']
+			: null;
+		if ( null !== $folder_id && $folder_id <= 0 ) {
+			$folder_id = null;
+		}
+
 		return array(
 			'id'            => isset( $row['id'] ) ? (string) $row['id'] : '',
 			'type'          => isset( $row['type'] ) ? (string) $row['type'] : '',
 			'connection_id' => isset( $row['connection_id'] ) ? (string) $row['connection_id'] : '',
-			'folder_id'     => isset( $row['folder_id'] ) ? (int) $row['folder_id'] : null,
+			'folder_id'     => $folder_id,
 			'processed'     => isset( $row['processed'] ) ? (int) $row['processed'] : 0,
 			'failed'        => isset( $row['failed'] ) ? (int) $row['failed'] : 0,
 			'skipped'       => isset( $row['skipped'] ) ? (int) $row['skipped'] : 0,

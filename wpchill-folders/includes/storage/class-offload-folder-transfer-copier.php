@@ -32,4 +32,12 @@ final class Offload_Folder_Transfer_Copier implements Folder_Transfer_Copier {
 	public function copy_offload( $connection_id, $attachment_id, $destination_key ) {
 		return $this->transfer->offload_existing( $connection_id, $attachment_id, $destination_key );
 	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function copy_onload( $connection_id, $attachment_id, $remote_key ) {
+		unset( $connection_id, $remote_key );
+		return $this->transfer->onload_existing( $attachment_id );
+	}
 }

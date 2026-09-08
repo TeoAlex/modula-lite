@@ -105,6 +105,7 @@ function StorageResidenceFolderActions({
 	onCreateChild,
 	onRename,
 	onDelete,
+	onOnload,
 	hostActions = [],
 }) {
 	const hasHost = Array.isArray(hostActions) && hostActions.length > 0;
@@ -112,6 +113,7 @@ function StorageResidenceFolderActions({
 		typeof onCreateChild !== 'function' &&
 		typeof onRename !== 'function' &&
 		typeof onDelete !== 'function' &&
+		typeof onOnload !== 'function' &&
 		!hasHost
 	) {
 		return null;
@@ -128,6 +130,16 @@ function StorageResidenceFolderActions({
 		>
 			{({ onClose }) => (
 				<MenuGroup>
+					{typeof onOnload === 'function' ? (
+						<MenuItem
+							onClick={() => {
+								onOnload(id);
+								onClose();
+							}}
+						>
+							{__('Onload this folder', 'wpchill-folders')}
+						</MenuItem>
+					) : null}
 					{typeof onCreateChild === 'function' ? (
 						<MenuItem
 							onClick={() => {
@@ -238,6 +250,7 @@ function RemoteObjectActions({ groupId, objectKey, ingested, onIngest }) {
  * @param {Function}                               [props.onCreateChild] Create nested media folder.
  * @param {Function}                               [props.onRename]     Rename a storage-residence media folder.
  * @param {Function}                               [props.onDelete]     Delete a storage-residence media folder.
+ * @param {Function}                               [props.onOnload]     Onload this folder back to local.
  * @param {Object|null}                            [props.folderTransfer] Active folder transfer for badge.
  * @return {import('@wordpress/element').JSX.Element|null} Nested list, or null.
  */
@@ -256,6 +269,7 @@ export default function SourceGroupTree({
 	onCreateChild,
 	onRename,
 	onDelete,
+	onOnload,
 	folderTransfer = null,
 }) {
 	if (!Array.isArray(nodes) || nodes.length === 0) {
@@ -392,6 +406,7 @@ export default function SourceGroupTree({
 									onCreateChild={onCreateChild}
 									onRename={onRename}
 									onDelete={onDelete}
+									onOnload={onOnload}
 									hostActions={mediaFolderHostActions}
 								/>
 							) : isPrefix ? (
@@ -428,6 +443,7 @@ export default function SourceGroupTree({
 								onCreateChild={onCreateChild}
 								onRename={onRename}
 								onDelete={onDelete}
+								onOnload={onOnload}
 								folderTransfer={folderTransfer}
 							/>
 						) : null}

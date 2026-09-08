@@ -26,6 +26,13 @@ interface Object_Store {
 	/**
 	 * @param array  $connection Connection fields.
 	 * @param string $key        Remote object key.
+	 * @return string|\WP_Error|array{code:string,message:string} Object body, or error.
+	 */
+	public function get( array $connection, $key );
+
+	/**
+	 * @param array  $connection Connection fields.
+	 * @param string $key        Remote object key.
 	 * @return true|\WP_Error|array{code:string,message:string}
 	 */
 	public function delete( array $connection, $key );

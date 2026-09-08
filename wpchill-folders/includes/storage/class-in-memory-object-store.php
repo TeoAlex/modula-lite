@@ -34,6 +34,21 @@ final class In_Memory_Object_Store implements Object_Store {
 	/**
 	 * {@inheritdoc}
 	 */
+	public function get( array $connection, $key ) {
+		unset( $connection );
+		$key = (string) $key;
+		if ( ! isset( $this->objects[ $key ] ) ) {
+			return array(
+				'code'    => 'wpchill_folders_onload_failed',
+				'message' => 'Object not found.',
+			);
+		}
+		return (string) $this->objects[ $key ]['body'];
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
 	public function delete( array $connection, $key ) {
 		unset( $connection );
 		unset( $this->objects[ (string) $key ] );

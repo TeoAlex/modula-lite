@@ -109,6 +109,94 @@ final class S3_Compatible_Object_Store implements Object_Store {
 	/**
 	 * {@inheritdoc}
 	 */
+	public function get( array $connection, $key ) {
+		$key        = ltrim( str_replace( '\\', '/', (string) $key ), '/' );
+		$endpoint   = isset( $connection['endpoint'] ) ? trim( (string) $connection['endpoint'] ) : '';
+		$region     = isset( $connection['region'] ) ? trim( (string) $connection['region'] ) : '';
+		$access_key = isset( $connection['access_key'] ) ? (string) $connection['access_key'] : '';
+		$secret_key = isset( $connection['secret_key'] ) ? (string) $connection['secret_key'] : '';
+		$bucket     = isset( $connection['bucket'] ) ? trim( (string) $connection['bucket'] ) : '';
+
+		if ( '' === $bucket || '' === $region || '' === $access_key || '' === $secret_key || '' === $key ) {
+			return $this->error( 'wpchill_folders_onload_invalid', __( 'Missing connection fields for download.', 'wpchill-folders' ) );
+		}
+
+		if ( ! function_exists( 'wp_remote_request' ) ) {
+			return $this->error( 'wpchill_folders_onload_unavailable', __( 'HTTP API unavailable.', 'wpchill-folders' ) );
+		}
+
+		$url = S3_Compatible_Request::public_object_url(
+			array(
+				'endpoint' => $endpoint,
+				'region'   => $region,
+				'bucket'   => $bucket,
+			),
+			$key
+		);
+		if ( '' === $url ) {
+			return $this->error( 'wpchill_folders_onload_invalid', __( 'Could not build the object URL.', 'wpchill-folders' ) );
+		}
+
+		$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $url ) : parse_url( $url );
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) || empty( $parts['path'] ) ) {
+			return $this->error( 'wpchill_folders_onload_invalid', __( 'Could not build the object URL.', 'wpchill-folders' ) );
+		}
+
+		$host = (string) $parts['host'];
+		if ( ! empty( $parts['port'] ) ) {
+			$host .= ':' . $parts['port'];
+		}
+
+		$signed = S3_Compatible_Request::sign(
+			'GET',
+			$host,
+			(string) $parts['path'],
+			array(),
+			$access_key,
+			$secret_key,
+			$region
+		);
+
+		$response = wp_remote_request(
+			$url,
+			array(
+				'method'  => 'GET',
+				'timeout' => 60,
+				'headers' => $signed['headers'],
+			)
+		);
+
+		if ( function_exists( 'is_wp_error' ) && is_wp_error( $response ) ) {
+			return $this->error( 'wpchill_folders_onload_failed', $response->get_error_message() );
+		}
+
+		$code = function_exists( 'wp_remote_retrieve_response_code' )
+			? (int) wp_remote_retrieve_response_code( $response )
+			: 0;
+		if ( $code >= 200 && $code < 300 ) {
+			$body = function_exists( 'wp_remote_retrieve_body' )
+				? (string) wp_remote_retrieve_body( $response )
+				: '';
+			return $body;
+		}
+
+		$message = function_exists( 'wp_remote_retrieve_response_message' )
+			? (string) wp_remote_retrieve_response_message( $response )
+			: '';
+		if ( '' === $message ) {
+			$message = sprintf(
+				/* translators: %d: HTTP status code */
+				__( 'Object download failed with HTTP %d', 'wpchill-folders' ),
+				$code
+			);
+		}
+
+		return $this->error( 'wpchill_folders_onload_failed', $message );
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
 	public function delete( array $connection, $key ) {
 		$key        = ltrim( str_replace( '\\', '/', (string) $key ), '/' );
 		$endpoint   = isset( $connection['endpoint'] ) ? trim( (string) $connection['endpoint'] ) : '';
