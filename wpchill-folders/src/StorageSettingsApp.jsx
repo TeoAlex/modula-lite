@@ -1,0 +1,325 @@
+/**
+ * Folders settings — storage connections UI.
+ */
+
+import { useEffect, useState } from '@wordpress/element';
+import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
+import {
+	Button,
+	Notice,
+	Spinner,
+	TextControl,
+} from '@wordpress/components';
+import {
+	connectionsFromPayload,
+	connectionsPath,
+	emptyConnectionForm,
+	validateConnectionFields,
+} from './storageConnections';
+
+/**
+ * @param {{ restUrl: string }} props Props.
+ * @return {JSX.Element}
+ */
+export default function StorageSettingsApp({ restUrl }) {
+	const [connections, setConnections] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [saving, setSaving] = useState(false);
+	const [testing, setTesting] = useState(false);
+	const [error, setError] = useState('');
+	const [notice, setNotice] = useState('');
+	const [editingId, setEditingId] = useState(null);
+	const [form, setForm] = useState(emptyConnectionForm());
+	const [showForm, setShowForm] = useState(false);
+
+	const load = async () => {
+		setLoading(true);
+		setError('');
+		try {
+			const payload = await apiFetch({
+				url: connectionsPath(restUrl),
+				method: 'GET',
+			});
+			setConnections(connectionsFromPayload(payload));
+		} catch (err) {
+			setError(err?.message || __('Could not load storage connections.', 'wpchill-folders'));
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	useEffect(() => {
+		load();
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only load
+	}, []);
+
+	const openCreate = () => {
+		setEditingId(null);
+		setForm(emptyConnectionForm());
+		setShowForm(true);
+		setNotice('');
+		setError('');
+	};
+
+	const openEdit = (connection) => {
+		setEditingId(connection.id);
+		setForm(
+			emptyConnectionForm({
+				endpoint: connection.endpoint,
+				region: connection.region,
+				access_key: connection.access_key,
+				secret_key: '',
+				bucket: connection.bucket,
+			})
+		);
+		setShowForm(true);
+		setNotice('');
+		setError('');
+	};
+
+	const onChange = (key) => (value) => {
+		setForm((prev) => ({ ...prev, [key]: value }));
+	};
+
+	const onSave = async (event) => {
+		event.preventDefault();
+		const validation = validateConnectionFields(form, {
+			requireSecret: !editingId,
+		});
+		if (validation) {
+			setError(validation);
+			return;
+		}
+
+		setSaving(true);
+		setError('');
+		setNotice('');
+		try {
+			if (editingId) {
+				await apiFetch({
+					url: connectionsPath(restUrl, editingId),
+					method: 'PATCH',
+					data: form,
+				});
+				setNotice(__('Storage connection updated.', 'wpchill-folders'));
+			} else {
+				await apiFetch({
+					url: connectionsPath(restUrl),
+					method: 'POST',
+					data: form,
+				});
+				setNotice(__('Storage connection saved.', 'wpchill-folders'));
+			}
+			setShowForm(false);
+			setEditingId(null);
+			setForm(emptyConnectionForm());
+			await load();
+		} catch (err) {
+			setError(err?.message || __('Could not save storage connection.', 'wpchill-folders'));
+		} finally {
+			setSaving(false);
+		}
+	};
+
+	const onDelete = async (connection) => {
+		// eslint-disable-next-line no-alert -- intentional confirm before destructive delete
+		if (!window.confirm(__('Delete this storage connection?', 'wpchill-folders'))) {
+			return;
+		}
+		setError('');
+		setNotice('');
+		try {
+			await apiFetch({
+				url: connectionsPath(restUrl, connection.id),
+				method: 'DELETE',
+			});
+			setNotice(__('Storage connection deleted.', 'wpchill-folders'));
+			if (editingId === connection.id) {
+				setShowForm(false);
+				setEditingId(null);
+			}
+			await load();
+		} catch (err) {
+			setError(err?.message || __('Could not delete storage connection.', 'wpchill-folders'));
+		}
+	};
+
+	const onTest = async () => {
+		const validation = validateConnectionFields(form, {
+			requireSecret: !editingId,
+		});
+		if (validation) {
+			setError(validation);
+			return;
+		}
+
+		setTesting(true);
+		setError('');
+		setNotice('');
+		try {
+			const data = { ...form };
+			if (editingId) {
+				data.id = editingId;
+			}
+			await apiFetch({
+				url: connectionsPath(restUrl, 'test'),
+				method: 'POST',
+				data,
+			});
+			setNotice(__('Connection test succeeded.', 'wpchill-folders'));
+		} catch (err) {
+			setError(err?.message || __('Connection test failed.', 'wpchill-folders'));
+		} finally {
+			setTesting(false);
+		}
+	};
+
+	return (
+		<div className="wpchill-folders-storage-settings">
+			<p className="description">
+				{__(
+					'Connect S3-compatible storage. Credentials stay on this Folders screen.',
+					'wpchill-folders'
+				)}
+			</p>
+
+			{error ? (
+				<Notice status="error" isDismissible onRemove={() => setError('')}>
+					{error}
+				</Notice>
+			) : null}
+			{notice ? (
+				<Notice status="success" isDismissible onRemove={() => setNotice('')}>
+					{notice}
+				</Notice>
+			) : null}
+
+			{loading ? (
+				<Spinner />
+			) : (
+				<>
+					<table className="widefat striped wpchill-folders-storage-settings__table">
+						<thead>
+							<tr>
+								<th>{__('Bucket', 'wpchill-folders')}</th>
+								<th>{__('Region', 'wpchill-folders')}</th>
+								<th>{__('Endpoint', 'wpchill-folders')}</th>
+								<th>{__('Actions', 'wpchill-folders')}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{connections.length === 0 ? (
+								<tr>
+									<td colSpan={4}>
+										{__('No storage connections yet.', 'wpchill-folders')}
+									</td>
+								</tr>
+							) : (
+								connections.map((connection) => (
+									<tr key={connection.id}>
+										<td>{connection.bucket}</td>
+										<td>{connection.region}</td>
+										<td>{connection.endpoint || '—'}</td>
+										<td>
+											<Button
+												variant="link"
+												onClick={() => openEdit(connection)}
+											>
+												{__('Edit', 'wpchill-folders')}
+											</Button>
+											{' | '}
+											<Button
+												variant="link"
+												isDestructive
+												onClick={() => onDelete(connection)}
+											>
+												{__('Delete', 'wpchill-folders')}
+											</Button>
+										</td>
+									</tr>
+								))
+							)}
+						</tbody>
+					</table>
+
+					<p>
+						<Button variant="secondary" onClick={openCreate}>
+							{__('Add storage connection', 'wpchill-folders')}
+						</Button>
+					</p>
+				</>
+			)}
+
+			{showForm ? (
+				<form className="wpchill-folders-storage-settings__form" onSubmit={onSave}>
+					<h2>
+						{editingId
+							? __('Edit storage connection', 'wpchill-folders')
+							: __('Add storage connection', 'wpchill-folders')}
+					</h2>
+					<TextControl
+						label={__('Endpoint', 'wpchill-folders')}
+						help={__(
+							'Optional for AWS. Required for R2, Spaces, B2, MinIO, and other S3-compatible providers.',
+							'wpchill-folders'
+						)}
+						value={form.endpoint}
+						onChange={onChange('endpoint')}
+					/>
+					<TextControl
+						label={__('Region', 'wpchill-folders')}
+						value={form.region}
+						onChange={onChange('region')}
+					/>
+					<TextControl
+						label={__('Access key', 'wpchill-folders')}
+						value={form.access_key}
+						onChange={onChange('access_key')}
+						autoComplete="off"
+					/>
+					<TextControl
+						label={__('Secret key', 'wpchill-folders')}
+						type="password"
+						help={
+							editingId
+								? __('Leave blank to keep the current secret.', 'wpchill-folders')
+								: undefined
+						}
+						value={form.secret_key}
+						onChange={onChange('secret_key')}
+						autoComplete="new-password"
+					/>
+					<TextControl
+						label={__('Bucket', 'wpchill-folders')}
+						value={form.bucket}
+						onChange={onChange('bucket')}
+					/>
+					<p className="wpchill-folders-storage-settings__actions">
+						<Button variant="primary" type="submit" isBusy={saving} disabled={saving}>
+							{__('Save connection', 'wpchill-folders')}
+						</Button>
+						<Button
+							variant="secondary"
+							onClick={onTest}
+							isBusy={testing}
+							disabled={testing || saving}
+						>
+							{__('Test connection', 'wpchill-folders')}
+						</Button>
+						<Button
+							variant="tertiary"
+							onClick={() => {
+								setShowForm(false);
+								setEditingId(null);
+							}}
+							disabled={saving || testing}
+						>
+							{__('Cancel', 'wpchill-folders')}
+						</Button>
+					</p>
+				</form>
+			) : null}
+		</div>
+	);
+}

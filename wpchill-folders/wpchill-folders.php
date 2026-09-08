@@ -35,14 +35,23 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-source-group-registry.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-in-memory-source-group-list-adapter.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-row-action-registry.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-connection-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-in-memory-connection-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-option-connection-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-connection-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-connection-tester.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-always-ok-connection-tester.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-s3-compatible-connection-tester.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-status-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-source-groups-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-connections-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folders-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-memberships-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-objects-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-attachment-query-filter.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-media-library.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-upload-into-folder.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-folders-settings.php';
 
 	/**
 	 * Bootstrap the library. First successful call wins (singleton).
