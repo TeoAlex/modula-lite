@@ -25,10 +25,22 @@ final class Plugin {
 	private $config;
 
 	/**
+	 * @var Storage\Source_Group_Registry
+	 */
+	private $source_groups;
+
+	/**
+	 * @var Storage\Row_Action_Registry
+	 */
+	private $row_actions;
+
+	/**
 	 * @param Config $config Host config.
 	 */
 	private function __construct( Config $config ) {
-		$this->config = $config;
+		$this->config        = $config;
+		$this->source_groups = new Storage\Source_Group_Registry( $config->storage() );
+		$this->row_actions   = new Storage\Row_Action_Registry();
 	}
 
 	/**
@@ -70,6 +82,20 @@ final class Plugin {
 	}
 
 	/**
+	 * @return Storage\Source_Group_Registry
+	 */
+	public function source_groups() {
+		return $this->source_groups;
+	}
+
+	/**
+	 * @return Storage\Row_Action_Registry
+	 */
+	public function row_actions() {
+		return $this->row_actions;
+	}
+
+	/**
 	 * @return void
 	 */
 	private function register_hooks() {
@@ -82,6 +108,9 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Rest\Folders_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Memberships_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Objects_Controller::class, 'register_routes' ) );
+		if ( $this->config->storage() ) {
+			add_action( 'rest_api_init', array( Rest\Source_Groups_Controller::class, 'register_routes' ) );
+		}
 		Admin\Media_Library::register_hooks();
 		Admin\Upload_Into_Folder::register_hooks();
 	}

@@ -40,6 +40,11 @@ final class Config {
 	private $object_types;
 
 	/**
+	 * @var bool
+	 */
+	private $storage;
+
+	/**
 	 * @param array $config Raw host config.
 	 */
 	private function __construct( array $config ) {
@@ -50,6 +55,7 @@ final class Config {
 		$this->object_types = isset( $config['object_types'] ) && is_array( $config['object_types'] )
 			? $config['object_types']
 			: array( 'attachment' );
+		$this->storage      = ! empty( $config['storage'] );
 	}
 
 	/**
@@ -93,6 +99,15 @@ final class Config {
 	 */
 	public function object_types() {
 		return $this->object_types;
+	}
+
+	/**
+	 * Host storage entitlement. False: no extra source groups, storage settings, or transfer routes.
+	 *
+	 * @return bool
+	 */
+	public function storage() {
+		return $this->storage;
 	}
 
 	/**

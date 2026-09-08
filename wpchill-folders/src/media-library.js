@@ -38,6 +38,9 @@ function renderSidebar(rootEl, libraryMode, frame) {
 			libraryMode={libraryMode}
 			mediaFrame={frame}
 			userId={Number(config.userId) || 0}
+			storage={config.storage === true}
+			sourceGroups={config.sourceGroups}
+			rowActions={config.rowActions}
 		/>
 	);
 }

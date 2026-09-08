@@ -31,7 +31,12 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-foldable-object-provider.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-in-memory-foldable-object-provider.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-wp-attachment-object-provider.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-source-group-list-adapter.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-source-group-registry.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-in-memory-source-group-list-adapter.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-row-action-registry.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-status-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-source-groups-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folders-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-memberships-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-objects-controller.php';
@@ -50,10 +55,42 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	 *     @type string $asset_url   Base URL for built assets (optional until UI tickets).
 	 *     @type string $asset_path  Base filesystem path for assets (optional).
 	 *     @type array  $object_types Foldable object type registry (optional).
+	 *     @type bool   $storage     Storage entitlement (default false).
 	 * }
 	 * @return bool True if this call booted the library; false if already loaded.
 	 */
 	function wpchill_folders_init( array $config = array() ) {
 		return \WPChill\Folders\Plugin::init( $config );
+	}
+
+	/**
+	 * Register a source group. No-op when storage entitlement is false.
+	 *
+	 * @param string                                            $id      Source group id.
+	 * @param string                                            $label   Sidebar label.
+	 * @param \WPChill\Folders\Storage\Source_Group_List_Adapter $adapter List adapter.
+	 * @return bool
+	 */
+	function wpchill_folders_register_source_group( $id, $label, \WPChill\Folders\Storage\Source_Group_List_Adapter $adapter ) {
+		if ( ! \WPChill\Folders\Plugin::is_loaded() ) {
+			return false;
+		}
+
+		return \WPChill\Folders\Plugin::instance()->source_groups()->register( $id, $label, $adapter );
+	}
+
+	/**
+	 * Register a host action on a tree-row slot (media_folder or remote_prefix).
+	 *
+	 * @param string $slot   Slot name.
+	 * @param array  $action Action with id and label.
+	 * @return bool
+	 */
+	function wpchill_folders_register_row_action( $slot, array $action ) {
+		if ( ! \WPChill\Folders\Plugin::is_loaded() ) {
+			return false;
+		}
+
+		return \WPChill\Folders\Plugin::instance()->row_actions()->register( $slot, $action );
 	}
 }

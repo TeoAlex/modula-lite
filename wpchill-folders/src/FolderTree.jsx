@@ -10,6 +10,11 @@ import {
 	folderDropPlacement,
 	folderTreeButtonClassName,
 } from './folderTreeDrag';
+import {
+	ROW_ACTION_EVENT,
+	ROW_ACTION_SLOT_MEDIA_FOLDER,
+	rowActionEventDetail,
+} from './rowActions';
 
 /**
  * @param {Object}   props Props.
@@ -19,6 +24,7 @@ import {
  * @param {Function} [props.onRename] Rename.
  * @param {Function} [props.onDelete] Delete.
  * @param {Function} [props.onMoveSelected] Move selected.
+ * @param {Array<{ id: string, label: string }>} [props.hostActions] Host-registered row actions.
  * @return {import('@wordpress/element').JSX.Element} Overflow menu.
  */
 function FolderActions({
@@ -28,6 +34,7 @@ function FolderActions({
 	onRename,
 	onDelete,
 	onMoveSelected,
+	hostActions = [],
 }) {
 	return (
 		<DropdownMenu
@@ -64,6 +71,25 @@ function FolderActions({
 					>
 						{__('Move selected here', 'wpchill-folders')}
 					</MenuItem>
+					{hostActions.map((action) => (
+						<MenuItem
+							key={action.id}
+							onClick={() => {
+								window.dispatchEvent(
+									new CustomEvent(ROW_ACTION_EVENT, {
+										detail: rowActionEventDetail({
+											actionId: action.id,
+											slot: ROW_ACTION_SLOT_MEDIA_FOLDER,
+											targetId: id,
+										}),
+									})
+								);
+								onClose();
+							}}
+						>
+							{action.label}
+						</MenuItem>
+					))}
 					<MenuItem
 						isDestructive
 						onClick={() => {
@@ -111,6 +137,7 @@ function rowDropClass(hint, id) {
  * @param {(id: number, name: string) => void} [props.onRename] Rename media folder.
  * @param {(id: number, name: string) => void} [props.onDelete] Delete media folder.
  * @param {(view: number) => void}       [props.onMoveSelected] Move selected attachments into this folder.
+ * @param {Array<{ id: string, label: string }>} [props.hostActions] Host-registered row actions.
  * @return {import('@wordpress/element').JSX.Element|null} Nested list, or null.
  */
 export default function FolderTree({
@@ -124,6 +151,7 @@ export default function FolderTree({
 	onRename,
 	onDelete,
 	onMoveSelected,
+	hostActions = [],
 }) {
 	const [draggingId, setDraggingId] = useState(null);
 
@@ -239,6 +267,7 @@ export default function FolderTree({
 								onRename={onRename}
 								onDelete={onDelete}
 								onMoveSelected={onMoveSelected}
+								hostActions={hostActions}
 							/>
 						</div>
 						{children.length > 0 ? (
@@ -253,6 +282,7 @@ export default function FolderTree({
 								onRename={onRename}
 								onDelete={onDelete}
 								onMoveSelected={onMoveSelected}
+								hostActions={hostActions}
 							/>
 						) : null}
 					</li>

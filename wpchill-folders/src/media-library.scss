@@ -184,14 +184,20 @@ body.upload-php #wpbody-content:has(> .wpchill-folders-media-layout) {
 }
 
 .wpchill-folders-special-views,
+.wpchill-folders-source-groups,
 .wpchill-folders-tree {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.wpchill-folders-special-views>li {
+.wpchill-folders-special-views>li,
+.wpchill-folders-source-groups>li {
 	margin: 0 0 4px;
+}
+
+.wpchill-folders-source-groups {
+	margin-bottom: 8px;
 }
 
 .wpchill-folders-tree .wpchill-folders-tree {

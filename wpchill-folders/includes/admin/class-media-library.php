@@ -144,15 +144,7 @@ final class Media_Library {
 			wp_localize_script(
 				'wpchill-folders-media-library',
 				'wpchillFoldersMediaLibrary',
-				array(
-					'restUrl'       => function_exists( 'rest_url' )
-						? rest_url( WPCHILL_FOLDERS_REST_NAMESPACE . '/' )
-						: '/wp-json/' . WPCHILL_FOLDERS_REST_NAMESPACE . '/',
-					'restNonce'     => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '',
-					'initialFolder' => (string) self::folder_from_request(),
-					'libraryMode'   => $mode,
-					'userId'        => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0,
-				)
+				self::boot_data()
 			);
 		}
 
@@ -164,6 +156,45 @@ final class Media_Library {
 				$version
 			);
 		}
+	}
+
+	/**
+	 * Script data for the Media Library sidebar (localize + CLI tests).
+	 *
+	 * @return array
+	 */
+	public static function boot_data() {
+		$storage       = false;
+		$source_groups = array();
+		$row_actions   = array(
+			'media_folder'  => array(),
+			'remote_prefix' => array(),
+		);
+
+		if ( Plugin::is_loaded() ) {
+			$plugin  = Plugin::instance();
+			$storage = $plugin->config()->storage();
+			if ( $storage ) {
+				$source_groups = $plugin->source_groups()->summaries();
+			}
+			$row_actions['media_folder']  = $plugin->row_actions()->for_slot( 'media_folder' );
+			$row_actions['remote_prefix'] = $plugin->row_actions()->for_slot( 'remote_prefix' );
+		}
+
+		$mode = self::library_mode();
+
+		return array(
+			'restUrl'       => function_exists( 'rest_url' )
+				? rest_url( WPCHILL_FOLDERS_REST_NAMESPACE . '/' )
+				: '/wp-json/' . WPCHILL_FOLDERS_REST_NAMESPACE . '/',
+			'restNonce'     => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '',
+			'initialFolder' => (string) self::folder_from_request(),
+			'libraryMode'   => $mode,
+			'userId'        => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0,
+			'storage'       => $storage,
+			'sourceGroups'  => $source_groups,
+			'rowActions'    => $row_actions,
+		);
 	}
 
 	/**

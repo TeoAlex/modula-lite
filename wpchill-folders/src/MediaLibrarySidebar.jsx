@@ -2,6 +2,7 @@ import {
 	useCallback,
 	useEffect,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 } from '@wordpress/element';
@@ -68,6 +69,11 @@ import {
 	writeSidebarChrome,
 } from './sidebarChrome';
 import { filterFolderTreeByName } from './treeSearch';
+import { isSourceGroupView, visibleSourceGroups } from './sourceGroups';
+import {
+	ROW_ACTION_SLOT_MEDIA_FOLDER,
+	rowActionsForSlot,
+} from './rowActions';
 
 /**
  * @param {unknown} userId WordPress user id.
@@ -86,6 +92,9 @@ function readChrome(userId) {
  * @param {'grid'|'list'|'modal'}        props.libraryMode   Media Library or modal.
  * @param {Object}                       [props.mediaFrame]  wp.media frame (modal).
  * @param {number}                       [props.userId]      Current WordPress user id.
+ * @param {boolean}                      [props.storage]     Host storage entitlement.
+ * @param {Array<{ id: string, label: string }>} [props.sourceGroups] Registered source groups.
+ * @param {{ media_folder?: Array<{ id: string, label: string }>, remote_prefix?: Array<{ id: string, label: string }> }} [props.rowActions] Host row actions.
  * @return {import('@wordpress/element').JSX.Element} Sidebar navigation.
  */
 export default function MediaLibrarySidebar({
@@ -93,6 +102,9 @@ export default function MediaLibrarySidebar({
 	libraryMode,
 	mediaFrame,
 	userId = 0,
+	storage = false,
+	sourceGroups = [],
+	rowActions = {},
 }) {
 	const hostRef = useRef(null);
 	const isModal = libraryMode === 'modal';
@@ -118,6 +130,14 @@ export default function MediaLibrarySidebar({
 	});
 	const [selected, setSelected] = useState(boot.preferred);
 	const visibleTree = filterFolderTreeByName(tree, treeQuery, selected);
+	const extraSourceGroups = useMemo(
+		() => visibleSourceGroups({ storage, sourceGroups }),
+		[storage, sourceGroups]
+	);
+	const mediaFolderHostActions = useMemo(
+		() => rowActionsForSlot(rowActions, ROW_ACTION_SLOT_MEDIA_FOLDER),
+		[rowActions]
+	);
 	const [error, setError] = useState('');
 	const [dropHint, setDropHint] = useState(null);
 	const [nameDialog, setNameDialog] = useState(null);
@@ -212,23 +232,34 @@ export default function MediaLibrarySidebar({
 
 	const applyView = useCallback(
 		(view) => {
+			if (isSourceGroupView(view, extraSourceGroups)) {
+				return;
+			}
 			applyFolderSelection(view, libraryMode, mediaFrame);
 		},
-		[libraryMode, mediaFrame]
+		[extraSourceGroups, libraryMode, mediaFrame]
 	);
 
-	const loadTree = useCallback(async (preferredView) => {
-		const data = await apiFetch(treeRequest());
-		const unwrapped = unwrapTreeResponse(data);
-		const nextTree = unwrapped.tree;
-		const resolved = resolveFolderView(preferredView, nextTree);
-		setTree(nextTree);
-		setAllCount(unwrapped.allCount);
-		setUncategorizedCount(unwrapped.uncategorizedCount);
-		setSelected(resolved);
-		setStatus('ready');
-		return { nextTree, resolved };
-	}, []);
+	const loadTree = useCallback(
+		async (preferredView) => {
+			const data = await apiFetch(treeRequest());
+			const unwrapped = unwrapTreeResponse(data);
+			const nextTree = unwrapped.tree;
+			const resolved = isSourceGroupView(
+				preferredView,
+				extraSourceGroups
+			)
+				? preferredView
+				: resolveFolderView(preferredView, nextTree);
+			setTree(nextTree);
+			setAllCount(unwrapped.allCount);
+			setUncategorizedCount(unwrapped.uncategorizedCount);
+			setSelected(resolved);
+			setStatus('ready');
+			return { nextTree, resolved };
+		},
+		[extraSourceGroups]
+	);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -340,6 +371,9 @@ export default function MediaLibrarySidebar({
 
 	const onSelect = (view) => {
 		setSelected(view);
+		if (isSourceGroupView(view, extraSourceGroups)) {
+			return;
+		}
 		applyView(view);
 		if (startupEnabled) {
 			persistChrome({ folderView: view });
@@ -832,6 +866,35 @@ export default function MediaLibrarySidebar({
 						</li>
 					</ul>
 
+					{extraSourceGroups.length > 0 ? (
+						<ul className="wpchill-folders-source-groups">
+							{extraSourceGroups.map((group) => (
+								<li key={group.id}>
+									<button
+										type="button"
+										className={specialButtonClass(
+											group.id
+										)}
+										aria-current={
+											selected === group.id
+												? 'true'
+												: undefined
+										}
+										onClick={() => onSelect(group.id)}
+									>
+										<span
+											className="dashicons dashicons-cloud"
+											aria-hidden="true"
+										/>
+										<span className="wpchill-folders-tree__label">
+											{group.label}
+										</span>
+									</button>
+								</li>
+							))}
+						</ul>
+					) : null}
+
 					{status === 'loading' ? (
 						<div
 							className="wpchill-folders-sidebar__status"
@@ -880,6 +943,7 @@ export default function MediaLibrarySidebar({
 									setDeleteTarget({ id, name })
 								}
 								onMoveSelected={onMoveSelected}
+								hostActions={mediaFolderHostActions}
 							/>
 							{visibleTree.length > 0 ? (
 								<div
