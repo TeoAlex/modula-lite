@@ -40,4 +40,12 @@ interface Provider_Map_Repository {
 	 * @return array<string, true> Keys that have a map.
 	 */
 	public function ingested_keys( $connection_id, array $keys );
+
+	/**
+	 * Drop the provider map for an attachment (un-ingest).
+	 *
+	 * @param int $attachment_id Attachment id.
+	 * @return bool True when a map was removed.
+	 */
+	public function delete( $attachment_id );
 }

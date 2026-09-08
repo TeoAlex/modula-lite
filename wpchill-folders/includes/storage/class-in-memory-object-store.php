@@ -30,4 +30,13 @@ final class In_Memory_Object_Store implements Object_Store {
 		);
 		return true;
 	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function delete( array $connection, $key ) {
+		unset( $connection );
+		unset( $this->objects[ (string) $key ] );
+		return true;
+	}
 }

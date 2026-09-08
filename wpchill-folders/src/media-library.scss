@@ -469,6 +469,31 @@ body.wpchill-folders-folder-drag .wpchill-folders-tree__root-drop {
 	margin: 0 0 8px;
 }
 
+.wpchill-folders-sidebar__cloud-delete {
+	flex: 0 0 auto;
+	margin: 8px 8px 12px;
+	padding-top: 8px;
+	border-top: 1px solid #dcdcde;
+}
+
+.wpchill-folders-sidebar__cloud-delete-label {
+	margin: 0 0 8px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.wpchill-folders-sidebar__cloud-delete-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.wpchill-folders-sidebar__cloud-delete .components-notice {
+	margin: 0 0 8px;
+}
+
 @media screen and (max-width: 782px) {
 	.wpchill-folders-media-layout {
 		flex-direction: column;

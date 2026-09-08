@@ -90,4 +90,24 @@ final class In_Memory_Provider_Map_Repository implements Provider_Map_Repository
 		}
 		return $out;
 	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function delete( $attachment_id ) {
+		$attachment_id = (int) $attachment_id;
+		$row           = $this->find_by_attachment( $attachment_id );
+		if ( null === $row ) {
+			return false;
+		}
+
+		unset( $this->by_attachment[ $attachment_id ] );
+		unset( $this->by_key[ (string) $row['connection_id'] . "\0" . (string) $row['key'] ] );
+
+		if ( function_exists( 'delete_post_meta' ) ) {
+			delete_post_meta( $attachment_id, '_wpchill_storage' );
+		}
+
+		return true;
+	}
 }

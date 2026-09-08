@@ -48,6 +48,7 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-in-memory-provider-map-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-option-provider-map-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-ingest-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-cloud-delete-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-object-store.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-in-memory-object-store.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-s3-compatible-object-store.php';
@@ -56,6 +57,7 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-attachment-url-rewriter.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-status-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-source-groups-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-cloud-delete-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-connections-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folders-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-memberships-controller.php';

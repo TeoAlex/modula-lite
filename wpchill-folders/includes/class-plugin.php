@@ -110,6 +110,7 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Rest\Objects_Controller::class, 'register_routes' ) );
 		if ( $this->config->storage() ) {
 			add_action( 'rest_api_init', array( Rest\Source_Groups_Controller::class, 'register_routes' ) );
+			add_action( 'rest_api_init', array( Rest\Cloud_Delete_Controller::class, 'register_routes' ) );
 			add_action( 'rest_api_init', array( Rest\Connections_Controller::class, 'register_routes' ) );
 			Admin\Folders_Settings::register_hooks();
 			Storage\Attachment_Url_Rewriter::register(

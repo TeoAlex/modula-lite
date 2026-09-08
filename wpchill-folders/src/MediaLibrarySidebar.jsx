@@ -72,6 +72,7 @@ import {
 import { filterFolderTreeByName } from './treeSearch';
 import SourceGroupTree from './SourceGroupTree';
 import LibraryOffloadPanel from './LibraryOffloadPanel';
+import CloudDeletePanel from './CloudDeletePanel';
 import {
 	childrenFromPayload,
 	ingestRequest,
@@ -1224,6 +1225,14 @@ export default function MediaLibrarySidebar({
 					selected={selected}
 					libraryMode={libraryMode}
 					mediaFrame={mediaFrame}
+				/>
+
+				<CloudDeletePanel
+					sourceGroups={extraSourceGroups}
+					selected={selected}
+					libraryMode={libraryMode}
+					mediaFrame={mediaFrame}
+					storage={storage}
 				/>
 
 				{nameDialog ? (

@@ -22,4 +22,11 @@ interface Object_Store {
 	 * @return true|\WP_Error|array{code:string,message:string}
 	 */
 	public function put( array $connection, $key, $body, $content_type = '' );
+
+	/**
+	 * @param array  $connection Connection fields.
+	 * @param string $key        Remote object key.
+	 * @return true|\WP_Error|array{code:string,message:string}
+	 */
+	public function delete( array $connection, $key );
 }
