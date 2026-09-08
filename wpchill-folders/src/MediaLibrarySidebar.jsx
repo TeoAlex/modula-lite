@@ -49,6 +49,7 @@ import {
 	isInternalDragSource,
 	folderMoveRequests,
 	parseFolderDragId,
+	parseRemoteObjectDrag,
 	setFolderDragActive,
 	setInternalDragActive,
 } from './folderTreeDrag';
@@ -72,6 +73,7 @@ import { filterFolderTreeByName } from './treeSearch';
 import SourceGroupTree from './SourceGroupTree';
 import {
 	childrenFromPayload,
+	ingestRequest,
 	isStorageOrganizerView,
 	sourceGroupChildrenRequest,
 	sourceGroupPrefixView,
@@ -260,9 +262,9 @@ export default function MediaLibrarySidebar({
 	);
 
 	const loadSourceGroupChildren = useCallback(
-		async (groupId, parentKey = '') => {
+		async (groupId, parentKey = '', { force = false } = {}) => {
 			const loadKey = sourceGroupPrefixView(groupId, parentKey);
-			if (sourceLoadRef.current[loadKey]) {
+			if (!force && sourceLoadRef.current[loadKey]) {
 				return;
 			}
 			sourceLoadRef.current[loadKey] = true;
@@ -289,6 +291,87 @@ export default function MediaLibrarySidebar({
 			}
 		},
 		[]
+	);
+
+	const refreshSourceGroupChildren = useCallback(
+		async (groupId) => {
+			const groupMap = sourceChildren[groupId] || {};
+			const parents = Object.keys(groupMap);
+			if (parents.length === 0) {
+				parents.push('');
+			}
+			for (const parentKey of parents) {
+				const loadKey = sourceGroupPrefixView(groupId, parentKey);
+				sourceLoadRef.current[loadKey] = false;
+				await loadSourceGroupChildren(groupId, parentKey, {
+					force: true,
+				});
+			}
+		},
+		[loadSourceGroupChildren, sourceChildren]
+	);
+
+	const runIngest = useCallback(
+		async ({ groupId, key, folderId }) => {
+			if (
+				typeof groupId !== 'string' ||
+				groupId === '' ||
+				typeof key !== 'string' ||
+				key === '' ||
+				key.endsWith('/')
+			) {
+				return;
+			}
+			try {
+				await apiFetch(ingestRequest(groupId, key, folderId));
+				setError('');
+				await refreshSourceGroupChildren(groupId);
+				try {
+					await loadTree(selected);
+				} catch (reloadErr) {
+					setError(
+						restErrorMessage(
+							reloadErr,
+							__(
+								'Could not load media folders.',
+								'wpchill-folders'
+							)
+						)
+					);
+				}
+				if (
+					typeof folderId === 'number' &&
+					folderId > 0 &&
+					shouldRefreshAfterMove({
+						currentView: selected,
+						targetView: folderId,
+					})
+				) {
+					if (libraryMode === 'list') {
+						window.location.reload();
+						return;
+					}
+					refreshFolderLibrary(selected, mediaFrame);
+				}
+			} catch (err) {
+				setError(
+					restErrorMessage(
+						err,
+						__(
+							'Could not add the remote object to the Media Library.',
+							'wpchill-folders'
+						)
+					)
+				);
+			}
+		},
+		[
+			libraryMode,
+			loadTree,
+			mediaFrame,
+			refreshSourceGroupChildren,
+			selected,
+		]
 	);
 
 	const loadTree = useCallback(
@@ -551,6 +634,21 @@ export default function MediaLibrarySidebar({
 		const folderId = parseFolderDragId(dataTransfer);
 		if (folderId) {
 			runFolderMove(folderId, placement, targetView);
+			return;
+		}
+		if (dropPayloadKind(dataTransfer) === 'remote-object') {
+			const remote = parseRemoteObjectDrag(dataTransfer);
+			if (!remote || !isAssignableDropTarget(targetView)) {
+				return;
+			}
+			runIngest({
+				groupId: remote.groupId,
+				key: remote.key,
+				folderId:
+					targetView === FOLDER_VIEW_UNCATEGORIZED
+						? undefined
+						: targetView,
+			});
 			return;
 		}
 		if (!isAssignableDropTarget(targetView)) {
@@ -980,6 +1078,7 @@ export default function MediaLibrarySidebar({
 													prefixKey
 												)
 											}
+											onIngest={runIngest}
 											hostActions={
 												remotePrefixHostActions
 											}

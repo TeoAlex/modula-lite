@@ -112,6 +112,10 @@ final class Plugin {
 			add_action( 'rest_api_init', array( Rest\Source_Groups_Controller::class, 'register_routes' ) );
 			add_action( 'rest_api_init', array( Rest\Connections_Controller::class, 'register_routes' ) );
 			Admin\Folders_Settings::register_hooks();
+			Storage\Attachment_Url_Rewriter::register(
+				Rest\Source_Groups_Controller::provider_maps(),
+				Rest\Connections_Controller::service()
+			);
 		}
 		Admin\Media_Library::register_hooks();
 		Admin\Upload_Into_Folder::register_hooks();

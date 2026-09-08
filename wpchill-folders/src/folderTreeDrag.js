@@ -6,6 +6,7 @@ import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
 import { collectFolderAndDescendantIds } from './folderTreeCrud';
 
 export const FOLDER_DRAG_TYPE = 'application/x-wpchill-folder-id';
+export const REMOTE_OBJECT_DRAG_TYPE = 'application/x-wpchill-remote-object';
 export const INTERNAL_DRAG_BODY_CLASS = 'wpchill-folders-internal-drag';
 export const FOLDER_DRAG_BODY_CLASS = 'wpchill-folders-folder-drag';
 
@@ -34,12 +35,15 @@ function transferTypes(dataTransfer) {
 
 /**
  * @param {DataTransfer|null|undefined} dataTransfer Drag payload.
- * @return {'folder'|'attachment'|null} Which payload the drag carries.
+ * @return {'folder'|'remote-object'|'attachment'|null} Which payload the drag carries.
  */
 export function dropPayloadKind(dataTransfer) {
 	const types = transferTypes(dataTransfer);
 	if (types.includes(FOLDER_DRAG_TYPE)) {
 		return 'folder';
+	}
+	if (types.includes(REMOTE_OBJECT_DRAG_TYPE)) {
+		return 'remote-object';
 	}
 	if (types.includes('text/plain')) {
 		return 'attachment';
@@ -124,6 +128,9 @@ export function isInternalDragSource(target) {
 	if (target.closest('.attachment[data-id]')) {
 		return true;
 	}
+	if (isRemoteObjectDragSource(target)) {
+		return true;
+	}
 	return isFolderTreeDragSource(target);
 }
 
@@ -137,6 +144,21 @@ export function isFolderTreeDragSource(target) {
 	}
 	return Boolean(
 		target.closest('.wpchill-folders-tree__button[draggable="true"]')
+	);
+}
+
+/**
+ * @param {EventTarget|null} target Dragstart target.
+ * @return {boolean} Whether this node starts a remote-object drag.
+ */
+export function isRemoteObjectDragSource(target) {
+	if (!target || typeof target.closest !== 'function') {
+		return false;
+	}
+	return Boolean(
+		target.closest(
+			'.wpchill-folders-tree__object[draggable="true"][data-wpchill-remote-key]'
+		)
 	);
 }
 
@@ -157,6 +179,52 @@ export function folderTreeButtonClassName({
 	]
 		.filter(Boolean)
 		.join(' ');
+}
+
+/**
+ * @param {{ groupId: string, key: string }} args Remote object identity.
+ * @return {string} Serialized drag payload.
+ */
+export function serializeRemoteObjectDrag({ groupId, key } = {}) {
+	return JSON.stringify({
+		groupId: typeof groupId === 'string' ? groupId : '',
+		key: typeof key === 'string' ? key : '',
+	});
+}
+
+/**
+ * @param {DataTransfer|null|undefined} dataTransfer Drag payload.
+ * @return {{ groupId: string, key: string }|null} Remote object, or null.
+ */
+export function parseRemoteObjectDrag(dataTransfer) {
+	if (!dataTransfer || typeof dataTransfer.getData !== 'function') {
+		return null;
+	}
+	const raw =
+		dataTransfer.getData(REMOTE_OBJECT_DRAG_TYPE) ||
+		dataTransfer.getData('text/plain');
+	if (typeof raw !== 'string' || raw === '') {
+		return null;
+	}
+	try {
+		const parsed = JSON.parse(raw);
+		if (
+			!parsed ||
+			typeof parsed.groupId !== 'string' ||
+			parsed.groupId === '' ||
+			typeof parsed.key !== 'string' ||
+			parsed.key === '' ||
+			parsed.key.endsWith('/')
+		) {
+			return null;
+		}
+		return {
+			groupId: parsed.groupId,
+			key: parsed.key,
+		};
+	} catch (_err) {
+		return null;
+	}
 }
 
 /**

@@ -4,6 +4,7 @@
 
 import {
 	childrenFromPayload,
+	ingestRequest,
 	ingestedBadgeVisible,
 	isRemotePrefixView,
 	isSourceGroupView,
@@ -60,6 +61,24 @@ describe('sourceGroupChildrenRequest', () => {
 		expect(sourceGroupChildrenRequest('dummy', 'photos/')).toEqual({
 			path: '/wpchill-folders/v1/source-groups/dummy/children?parent_key=photos%2F',
 			method: 'GET',
+		});
+	});
+});
+
+describe('ingestRequest', () => {
+	it('posts to the source-group ingest route without a media folder', () => {
+		expect(ingestRequest('conn-1', 'cat.jpg')).toEqual({
+			path: '/wpchill-folders/v1/source-groups/conn-1/ingest',
+			method: 'POST',
+			data: { key: 'cat.jpg' },
+		});
+	});
+
+	it('includes folder_id when dragging onto a media folder', () => {
+		expect(ingestRequest('conn-1', 'album/dog.png', 12)).toEqual({
+			path: '/wpchill-folders/v1/source-groups/conn-1/ingest',
+			method: 'POST',
+			data: { key: 'album/dog.png', folder_id: 12 },
 		});
 	});
 });

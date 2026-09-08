@@ -8,6 +8,9 @@
 namespace WPChill\Folders\Rest;
 
 use WPChill\Folders\Plugin;
+use WPChill\Folders\Storage\Ingest_Service;
+use WPChill\Folders\Storage\Option_Provider_Map_Repository;
+use WPChill\Folders\Storage\Provider_Map_Repository;
 use WPChill\Folders\Storage\S3_Compatible_Source_Group_List_Adapter;
 use WPChill\Folders\Storage\Source_Group_List_Adapter;
 
@@ -17,6 +20,16 @@ defined( 'ABSPATH' ) || exit;
  * Class Source_Groups_Controller
  */
 final class Source_Groups_Controller {
+
+	/**
+	 * @var Ingest_Service|null
+	 */
+	private static $ingest_service = null;
+
+	/**
+	 * @var Provider_Map_Repository|null
+	 */
+	private static $provider_maps = null;
 
 	/**
 	 * @return void
@@ -56,6 +69,68 @@ final class Source_Groups_Controller {
 				),
 			)
 		);
+
+		register_rest_route(
+			WPCHILL_FOLDERS_REST_NAMESPACE,
+			'/source-groups/(?P<id>[a-zA-Z0-9\-]+)/ingest',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'ingest' ),
+				'permission_callback' => array( Status_Controller::class, 'can_view_status' ),
+				'args'                => array(
+					'key'       => array(
+						'required'          => true,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'folder_id' => array(
+						'required'          => false,
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * @param Ingest_Service $service Service override (tests).
+	 * @return void
+	 */
+	public static function set_ingest_service( Ingest_Service $service ) {
+		self::$ingest_service = $service;
+	}
+
+	/**
+	 * @param Provider_Map_Repository $maps Maps override (tests).
+	 * @return void
+	 */
+	public static function set_provider_maps( Provider_Map_Repository $maps ) {
+		self::$provider_maps = $maps;
+	}
+
+	/**
+	 * @return Ingest_Service
+	 */
+	public static function ingest_service() {
+		if ( null === self::$ingest_service ) {
+			self::$ingest_service = new Ingest_Service(
+				Connections_Controller::service(),
+				self::provider_maps(),
+				Folders_Controller::membership_service()
+			);
+		}
+		return self::$ingest_service;
+	}
+
+	/**
+	 * @return Provider_Map_Repository
+	 */
+	public static function provider_maps() {
+		if ( null === self::$provider_maps ) {
+			self::$provider_maps = new Option_Provider_Map_Repository();
+		}
+		return self::$provider_maps;
 	}
 
 	/**
@@ -186,9 +261,95 @@ final class Source_Groups_Controller {
 			$children = array();
 		}
 
+		$children = self::mark_ingested_children( $id, $children );
+
 		return array(
 			'children' => array_values( $children ),
 		);
+	}
+
+	/**
+	 * @param object $request Request with id, key, optional folder_id.
+	 * @return \WP_REST_Response|array|\WP_Error
+	 */
+	public static function ingest( $request ) {
+		if ( ! self::storage_enabled() ) {
+			return self::error(
+				'wpchill_folders_storage_disabled',
+				__( 'Storage is not enabled.', 'wpchill-folders' ),
+				404
+			);
+		}
+
+		$payload = self::ingest_payload( $request );
+		if ( self::is_error( $payload ) ) {
+			return $payload;
+		}
+
+		if ( class_exists( '\WP_REST_Response', false ) ) {
+			return new \WP_REST_Response( $payload, 200 );
+		}
+
+		return $payload;
+	}
+
+	/**
+	 * Lazy ingest seam (also used by CLI tests and later offload/bind callers).
+	 *
+	 * @param object $request Request with id, key, optional folder_id.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public static function ingest_payload( $request ) {
+		$id  = '';
+		$key = '';
+		$folder_id = null;
+
+		if ( is_object( $request ) && method_exists( $request, 'get_param' ) ) {
+			$id  = (string) $request->get_param( 'id' );
+			$key = (string) $request->get_param( 'key' );
+			$raw = $request->get_param( 'folder_id' );
+			if ( null !== $raw && '' !== $raw ) {
+				$folder_id = (int) $raw;
+			}
+		}
+
+		return self::ingest_service()->ingest( $id, $key, $folder_id );
+	}
+
+	/**
+	 * Flip ingested on object rows that already have a provider map.
+	 *
+	 * @param string  $connection_id Source group / connection id.
+	 * @param array[] $children      List rows.
+	 * @return array[]
+	 */
+	public static function mark_ingested_children( $connection_id, array $children ) {
+		$keys = array();
+		foreach ( $children as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( isset( $row['kind'], $row['key'] ) && 'object' === $row['kind'] ) {
+				$keys[] = (string) $row['key'];
+			}
+		}
+
+		$ingested = array() === $keys
+			? array()
+			: self::provider_maps()->ingested_keys( (string) $connection_id, $keys );
+
+		$out = array();
+		foreach ( $children as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$key = isset( $row['key'] ) ? (string) $row['key'] : '';
+			$kind = isset( $row['kind'] ) ? (string) $row['kind'] : '';
+			$row['ingested'] = ( 'object' === $kind && isset( $ingested[ $key ] ) );
+			$out[]           = $row;
+		}
+
+		return $out;
 	}
 
 	/**

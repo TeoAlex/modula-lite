@@ -9,6 +9,7 @@ import {
 	FOLDER_DRAG_BODY_CLASS,
 	FOLDER_DRAG_TYPE,
 	INTERNAL_DRAG_BODY_CLASS,
+	REMOTE_OBJECT_DRAG_TYPE,
 	dropPayloadKind,
 	folderDropPlacement,
 	folderMoveRequests,
@@ -16,7 +17,10 @@ import {
 	folderTreeButtonClassName,
 	isFolderTreeDragSource,
 	isInternalDragSource,
+	isRemoteObjectDragSource,
 	parseFolderDragId,
+	parseRemoteObjectDrag,
+	serializeRemoteObjectDrag,
 	setFolderDragActive,
 	setInternalDragActive,
 	shouldSuppressUploaderOverlay,
@@ -58,6 +62,14 @@ describe('dropPayloadKind', () => {
 		).toBe('folder');
 	});
 
+	it('treats the remote-object MIME as a remote-object drag', () => {
+		expect(
+			dropPayloadKind(
+				fakeDataTransfer([REMOTE_OBJECT_DRAG_TYPE, 'text/plain'])
+			)
+		).toBe('remote-object');
+	});
+
 	it('treats text/plain without the folder MIME as an attachment drag', () => {
 		expect(dropPayloadKind(fakeDataTransfer(['text/plain']))).toBe(
 			'attachment'
@@ -67,6 +79,46 @@ describe('dropPayloadKind', () => {
 	it('returns null when neither payload is present', () => {
 		expect(dropPayloadKind(fakeDataTransfer(['Files']))).toBe(null);
 		expect(dropPayloadKind(null)).toBe(null);
+	});
+});
+
+describe('parseRemoteObjectDrag', () => {
+	it('reads groupId and key from the remote-object MIME', () => {
+		const payload = serializeRemoteObjectDrag({
+			groupId: 'conn-1',
+			key: 'cat.jpg',
+		});
+		expect(
+			parseRemoteObjectDrag(
+				fakeDataTransfer([REMOTE_OBJECT_DRAG_TYPE], {
+					[REMOTE_OBJECT_DRAG_TYPE]: payload,
+				})
+			)
+		).toEqual({ groupId: 'conn-1', key: 'cat.jpg' });
+	});
+
+	it('rejects remote prefixes', () => {
+		expect(
+			parseRemoteObjectDrag(
+				fakeDataTransfer([REMOTE_OBJECT_DRAG_TYPE], {
+					[REMOTE_OBJECT_DRAG_TYPE]: serializeRemoteObjectDrag({
+						groupId: 'conn-1',
+						key: 'photos/',
+					}),
+				})
+			)
+		).toBe(null);
+	});
+});
+
+describe('isRemoteObjectDragSource', () => {
+	it('treats a remote object row as an internal drag source', () => {
+		const root = document.implementation.createHTMLDocument('');
+		root.body.innerHTML =
+			'<span class="wpchill-folders-tree__object" draggable="true" data-wpchill-remote-key="cat.jpg"></span>';
+		const node = root.body.firstElementChild;
+		expect(isRemoteObjectDragSource(node)).toBe(true);
+		expect(isInternalDragSource(node)).toBe(true);
 	});
 });
 

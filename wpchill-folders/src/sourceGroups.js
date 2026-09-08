@@ -123,6 +123,28 @@ export function sourceGroupChildrenRequest(groupId, parentKey = '') {
 }
 
 /**
+ * @param {unknown} groupId     Source group id.
+ * @param {unknown} key         Remote object key.
+ * @param {unknown} [folderId]  Optional media folder id.
+ * @return {{ path: string, method: string, data: Object }} Ingest request.
+ */
+export function ingestRequest(groupId, key, folderId) {
+	const id = encodeURIComponent(String(groupId || ''));
+	const data = {
+		key: typeof key === 'string' ? key : '',
+	};
+	const folder = Number(folderId);
+	if (Number.isInteger(folder) && folder > 0) {
+		data.folder_id = folder;
+	}
+	return {
+		path: `${SOURCE_GROUPS_COLLECTION_PATH}/${id}/ingest`,
+		method: 'POST',
+		data,
+	};
+}
+
+/**
  * @param {unknown} payload REST children body.
  * @return {Array<{ key: string, name: string, kind: 'prefix'|'object', ingested: boolean }>} Visible children.
  */

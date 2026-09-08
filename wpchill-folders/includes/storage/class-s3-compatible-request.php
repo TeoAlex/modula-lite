@@ -109,6 +109,44 @@ final class S3_Compatible_Request {
 	}
 
 	/**
+	 * Public-read object URL for an ingested key (no signing).
+	 *
+	 * @param array  $connection Connection fields.
+	 * @param string $key        Object key.
+	 * @return string Empty when bucket/key missing.
+	 */
+	public static function public_object_url( array $connection, $key ) {
+		$key        = ltrim( str_replace( '\\', '/', (string) $key ), '/' );
+		$endpoint   = isset( $connection['endpoint'] ) ? trim( (string) $connection['endpoint'] ) : '';
+		$region     = isset( $connection['region'] ) ? trim( (string) $connection['region'] ) : '';
+		$bucket     = isset( $connection['bucket'] ) ? trim( (string) $connection['bucket'] ) : '';
+
+		if ( '' === $bucket || '' === $key ) {
+			return '';
+		}
+
+		$target    = self::resolve_target( $endpoint, $bucket, $region );
+		$encoded   = implode(
+			'/',
+			array_map(
+				'rawurlencode',
+				explode( '/', $key )
+			)
+		);
+		$base_path = rtrim( (string) $target['path'], '/' );
+		if ( '/' === $base_path || '' === $base_path ) {
+			$path = '/' . $encoded;
+		} else {
+			$path = $base_path . '/' . $encoded;
+		}
+
+		$parts  = function_exists( 'wp_parse_url' ) ? wp_parse_url( $target['url'] ) : parse_url( $target['url'] );
+		$scheme = is_array( $parts ) && ! empty( $parts['scheme'] ) ? $parts['scheme'] : 'https';
+
+		return $scheme . '://' . $target['host'] . $path;
+	}
+
+	/**
 	 * Ensure custom endpoints parse as URLs (hosts often omit the scheme).
 	 *
 	 * @param string $endpoint Endpoint.
