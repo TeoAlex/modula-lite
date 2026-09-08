@@ -8,9 +8,11 @@
 namespace WPChill\Folders\Rest;
 
 use WPChill\Folders\Plugin;
+use WPChill\Folders\Storage\Bucket_Catalog;
 use WPChill\Folders\Storage\Connection_Service;
 use WPChill\Folders\Storage\Connection_Tester;
 use WPChill\Folders\Storage\Option_Connection_Repository;
+use WPChill\Folders\Storage\S3_Compatible_Bucket_Catalog;
 use WPChill\Folders\Storage\S3_Compatible_Connection_Tester;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,6 +31,11 @@ final class Connections_Controller {
 	 * @var Connection_Tester|null
 	 */
 	private static $tester = null;
+
+	/**
+	 * @var Bucket_Catalog|null
+	 */
+	private static $catalog = null;
 
 	/**
 	 * @return void
@@ -101,6 +108,28 @@ final class Connections_Controller {
 
 		register_rest_route(
 			$namespace,
+			'/connections/buckets',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'list_buckets' ),
+				'permission_callback' => array( Status_Controller::class, 'can_view_status' ),
+				'args'                => $fields,
+			)
+		);
+
+		register_rest_route(
+			$namespace,
+			'/connections/create-bucket',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'create_bucket' ),
+				'permission_callback' => array( Status_Controller::class, 'can_view_status' ),
+				'args'                => $fields,
+			)
+		);
+
+		register_rest_route(
+			$namespace,
 			'/connections/(?P<id>[a-zA-Z0-9\-]+)',
 			array(
 				array(
@@ -160,6 +189,24 @@ final class Connections_Controller {
 	}
 
 	/**
+	 * @param Bucket_Catalog $catalog Catalog override (tests).
+	 * @return void
+	 */
+	public static function set_catalog( Bucket_Catalog $catalog ) {
+		self::$catalog = $catalog;
+	}
+
+	/**
+	 * @return Bucket_Catalog
+	 */
+	public static function catalog() {
+		if ( null === self::$catalog ) {
+			self::$catalog = new S3_Compatible_Bucket_Catalog();
+		}
+		return self::$catalog;
+	}
+
+	/**
 	 * @return \WP_REST_Response|array|\WP_Error
 	 */
 	public static function list_connections() {
@@ -204,8 +251,8 @@ final class Connections_Controller {
 			return self::storage_disabled_error();
 		}
 
-		$id   = (string) $request->get_param( 'id' );
-		$row  = self::service()->find( $id );
+		$id  = (string) $request->get_param( 'id' );
+		$row = self::service()->find( $id );
 		if ( null === $row ) {
 			return self::service_error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ) );
 		}
@@ -278,17 +325,9 @@ final class Connections_Controller {
 			return self::storage_disabled_error();
 		}
 
-		$params = self::body_params( $request );
-		$id     = isset( $params['id'] ) ? (string) $params['id'] : '';
-		if ( '' !== $id ) {
-			$existing = self::service()->find( $id );
-			if ( null === $existing ) {
-				return self::service_error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ) );
-			}
-			if ( empty( $params['secret_key'] ) ) {
-				$params['secret_key'] = $existing['secret_key'];
-			}
-			$params = array_merge( $existing, $params );
+		$params = self::credentials_from_request( $request );
+		if ( self::is_error( $params ) ) {
+			return $params;
 		}
 
 		$result = self::tester()->test( $params );
@@ -297,6 +336,75 @@ final class Connections_Controller {
 		}
 
 		return self::respond( array( 'ok' => true ) );
+	}
+
+	/**
+	 * @param object $request Request.
+	 * @return \WP_REST_Response|array|\WP_Error
+	 */
+	public static function list_buckets( $request ) {
+		if ( ! self::storage_enabled() ) {
+			return self::storage_disabled_error();
+		}
+
+		$params = self::credentials_from_request( $request );
+		if ( self::is_error( $params ) ) {
+			return $params;
+		}
+
+		$result = self::catalog()->list_buckets( $params );
+		if ( self::is_error( $result ) ) {
+			return $result;
+		}
+
+		return self::respond( array( 'buckets' => array_values( $result ) ) );
+	}
+
+	/**
+	 * @param object $request Request.
+	 * @return \WP_REST_Response|array|\WP_Error
+	 */
+	public static function create_bucket( $request ) {
+		if ( ! self::storage_enabled() ) {
+			return self::storage_disabled_error();
+		}
+
+		$params = self::credentials_from_request( $request );
+		if ( self::is_error( $params ) ) {
+			return $params;
+		}
+
+		$name   = isset( $params['bucket'] ) ? (string) $params['bucket'] : '';
+		$result = self::catalog()->create_bucket( $params, $name );
+		if ( self::is_error( $result ) ) {
+			return $result;
+		}
+
+		return self::respond( array( 'bucket' => (string) $result ) );
+	}
+
+	/**
+	 * Merge unsaved form fields with a stored connection (blank secret keeps the stored secret).
+	 *
+	 * @param object $request Request.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	private static function credentials_from_request( $request ) {
+		$params = self::body_params( $request );
+		$id     = isset( $params['id'] ) ? (string) $params['id'] : '';
+		if ( '' === $id ) {
+			return $params;
+		}
+
+		$existing = self::service()->find( $id );
+		if ( null === $existing ) {
+			return self::service_error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ) );
+		}
+		if ( empty( $params['secret_key'] ) ) {
+			$params['secret_key'] = $existing['secret_key'];
+		}
+
+		return array_merge( $existing, $params );
 	}
 
 	/**

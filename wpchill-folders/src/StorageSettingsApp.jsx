@@ -15,6 +15,10 @@ import {
 	__experimentalConfirmDialog as ConfirmDialog,
 } from '@wordpress/components';
 import {
+	CREATE_BUCKET_VALUE,
+	applyBucketSelection,
+	bucketDropdownOptions,
+	bucketsFromPayload,
 	connectionsFromPayload,
 	connectionsPath,
 	emptyConnectionForm,
@@ -39,6 +43,38 @@ export default function StorageSettingsApp({ restUrl }) {
 	const [offloadConnectionId, setOffloadConnectionId] = useState('');
 	const [offloadConfirmOpen, setOffloadConfirmOpen] = useState(false);
 	const [offloading, setOffloading] = useState(false);
+	const [buckets, setBuckets] = useState([]);
+	const [bucketsLoaded, setBucketsLoaded] = useState(false);
+	const [bucketsError, setBucketsError] = useState('');
+	const [loadingBuckets, setLoadingBuckets] = useState(false);
+	const [creating, setCreating] = useState(false);
+	const [createName, setCreateName] = useState('');
+	const [createError, setCreateError] = useState('');
+	const [creatingBucket, setCreatingBucket] = useState(false);
+
+	const resetBucketPicker = (seedBucket = '') => {
+		setBuckets(seedBucket ? [seedBucket] : []);
+		setBucketsLoaded(false);
+		setBucketsError('');
+		setLoadingBuckets(false);
+		setCreating(false);
+		setCreateName('');
+		setCreateError('');
+		setCreatingBucket(false);
+	};
+
+	const credentialData = () => {
+		const data = {
+			endpoint: form.endpoint,
+			region: form.region,
+			access_key: form.access_key,
+			secret_key: form.secret_key,
+		};
+		if (editingId) {
+			data.id = editingId;
+		}
+		return data;
+	};
 
 	const load = async () => {
 		setLoading(true);
@@ -74,6 +110,7 @@ export default function StorageSettingsApp({ restUrl }) {
 	const openCreate = () => {
 		setEditingId(null);
 		setForm(emptyConnectionForm());
+		resetBucketPicker();
 		setShowForm(true);
 		setNotice('');
 		setError('');
@@ -90,6 +127,7 @@ export default function StorageSettingsApp({ restUrl }) {
 				bucket: connection.bucket,
 			})
 		);
+		resetBucketPicker(connection.bucket);
 		setShowForm(true);
 		setNotice('');
 		setError('');
@@ -97,6 +135,18 @@ export default function StorageSettingsApp({ restUrl }) {
 
 	const onChange = (key) => (value) => {
 		setForm((prev) => ({ ...prev, [key]: value }));
+		if (
+			key === 'endpoint' ||
+			key === 'region' ||
+			key === 'access_key' ||
+			key === 'secret_key'
+		) {
+			setBuckets(form.bucket ? [form.bucket] : []);
+			setBucketsLoaded(false);
+			setBucketsError('');
+			setCreating(false);
+			setCreateError('');
+		}
 	};
 
 	const onSave = async (event) => {
@@ -131,6 +181,7 @@ export default function StorageSettingsApp({ restUrl }) {
 			setShowForm(false);
 			setEditingId(null);
 			setForm(emptyConnectionForm());
+			resetBucketPicker();
 			await load();
 		} catch (err) {
 			setError(
@@ -206,6 +257,106 @@ export default function StorageSettingsApp({ restUrl }) {
 			setTesting(false);
 		}
 	};
+
+	const onLoadBuckets = async () => {
+		const validation = validateConnectionFields(form, {
+			requireSecret: !editingId,
+			requireBucket: false,
+		});
+		if (validation) {
+			setError(validation);
+			return;
+		}
+
+		setLoadingBuckets(true);
+		setBucketsError('');
+		setCreateError('');
+		try {
+			const payload = await apiFetch({
+				url: connectionsPath(restUrl, 'buckets'),
+				method: 'POST',
+				data: credentialData(),
+			});
+			setBuckets(bucketsFromPayload(payload));
+			setBucketsLoaded(true);
+			setBucketsError('');
+			setCreating(false);
+		} catch (err) {
+			setBucketsError(
+				err?.message || __('Could not list buckets.', 'wpchill-folders')
+			);
+			setBucketsLoaded(true);
+		} finally {
+			setLoadingBuckets(false);
+		}
+	};
+
+	const onCreateBucket = async () => {
+		const name = String(createName || '').trim();
+		if (!name) {
+			setCreateError(__('Bucket name is required.', 'wpchill-folders'));
+			return;
+		}
+
+		const validation = validateConnectionFields(form, {
+			requireSecret: !editingId,
+			requireBucket: false,
+		});
+		if (validation) {
+			setCreateError(validation);
+			return;
+		}
+
+		setCreatingBucket(true);
+		setCreateError('');
+		try {
+			const payload = await apiFetch({
+				url: connectionsPath(restUrl, 'create-bucket'),
+				method: 'POST',
+				data: {
+					...credentialData(),
+					bucket: name,
+				},
+			});
+			const created =
+				payload && typeof payload.bucket === 'string'
+					? payload.bucket
+					: name;
+			setBuckets((prev) =>
+				prev.includes(created) ? prev : [...prev, created]
+			);
+			setForm((prev) => ({ ...prev, bucket: created }));
+			setCreating(false);
+			setCreateName('');
+			setCreateError('');
+			setBucketsError('');
+			setBucketsLoaded(true);
+		} catch (err) {
+			setCreateError(
+				err?.message ||
+					__('Could not create bucket.', 'wpchill-folders')
+			);
+		} finally {
+			setCreatingBucket(false);
+		}
+	};
+
+	const hasBucket = String(form.bucket || '').trim() !== '';
+	const showBucketDropdown = !bucketsError && (editingId || bucketsLoaded);
+	const listedOptions = bucketDropdownOptions(buckets, {
+		storedBucket: form.bucket,
+		createLabel: __('Create bucket', 'wpchill-folders'),
+	});
+	const bucketOptions =
+		!hasBucket && !creating
+			? [
+					{
+						label: __('Select a bucket', 'wpchill-folders'),
+						value: '',
+					},
+					...listedOptions,
+				]
+			: listedOptions;
 
 	return (
 		<div className="wpchill-folders-storage-settings">
@@ -346,17 +497,103 @@ export default function StorageSettingsApp({ restUrl }) {
 						onChange={onChange('secret_key')}
 						autoComplete="new-password"
 					/>
-					<TextControl
-						label={__('Bucket', 'wpchill-folders')}
-						value={form.bucket}
-						onChange={onChange('bucket')}
-					/>
+					<p className="wpchill-folders-storage-settings__actions">
+						<Button
+							variant="secondary"
+							onClick={onLoadBuckets}
+							isBusy={loadingBuckets}
+							disabled={
+								loadingBuckets || saving || creatingBucket
+							}
+						>
+							{__('Load buckets', 'wpchill-folders')}
+						</Button>
+					</p>
+					<p className="description">
+						{__(
+							'Load buckets after entering credentials to choose an existing bucket or create one.',
+							'wpchill-folders'
+						)}
+					</p>
+					{bucketsError ? (
+						<>
+							<Notice status="error" isDismissible={false}>
+								{bucketsError}
+							</Notice>
+							<TextControl
+								label={__('Bucket name', 'wpchill-folders')}
+								help={__(
+									'Listing buckets failed. Enter a bucket name to save anyway.',
+									'wpchill-folders'
+								)}
+								value={form.bucket}
+								onChange={onChange('bucket')}
+							/>
+						</>
+					) : null}
+					{showBucketDropdown ? (
+						<>
+							<SelectControl
+								label={__('Bucket', 'wpchill-folders')}
+								value={
+									creating ? CREATE_BUCKET_VALUE : form.bucket
+								}
+								options={bucketOptions}
+								onChange={(value) => {
+									const next = applyBucketSelection(value, {
+										bucket: form.bucket,
+									});
+									setCreating(next.creating);
+									setCreateError('');
+									if (!next.creating) {
+										setForm((prev) => ({
+											...prev,
+											bucket: next.bucket,
+										}));
+									}
+								}}
+								__nextHasNoMarginBottom
+							/>
+							{creating ? (
+								<div className="wpchill-folders-storage-settings__create-bucket">
+									{createError ? (
+										<Notice
+											status="error"
+											isDismissible={false}
+										>
+											{createError}
+										</Notice>
+									) : null}
+									<TextControl
+										label={__(
+											'New bucket name',
+											'wpchill-folders'
+										)}
+										value={createName}
+										onChange={setCreateName}
+									/>
+									<Button
+										variant="secondary"
+										onClick={onCreateBucket}
+										isBusy={creatingBucket}
+										disabled={
+											creatingBucket ||
+											saving ||
+											loadingBuckets
+										}
+									>
+										{__('Create bucket', 'wpchill-folders')}
+									</Button>
+								</div>
+							) : null}
+						</>
+					) : null}
 					<p className="wpchill-folders-storage-settings__actions">
 						<Button
 							variant="primary"
 							type="submit"
 							isBusy={saving}
-							disabled={saving}
+							disabled={saving || !hasBucket}
 						>
 							{__('Save connection', 'wpchill-folders')}
 						</Button>
@@ -364,7 +601,7 @@ export default function StorageSettingsApp({ restUrl }) {
 							variant="secondary"
 							onClick={onTest}
 							isBusy={testing}
-							disabled={testing || saving}
+							disabled={testing || saving || !hasBucket}
 						>
 							{__('Test connection', 'wpchill-folders')}
 						</Button>
@@ -373,8 +610,9 @@ export default function StorageSettingsApp({ restUrl }) {
 							onClick={() => {
 								setShowForm(false);
 								setEditingId(null);
+								resetBucketPicker();
 							}}
-							disabled={saving || testing}
+							disabled={saving || testing || creatingBucket}
 						>
 							{__('Cancel', 'wpchill-folders')}
 						</Button>

@@ -57,6 +57,56 @@ final class S3_Compatible_Request {
 	}
 
 	/**
+	 * Account-level target for ListBuckets (no bucket in host or path).
+	 *
+	 * Empty endpoint is AWS: s3.amazonaws.com (us-east-1) or s3.{region}.amazonaws.com.
+	 *
+	 * @param string $endpoint Custom endpoint URL.
+	 * @param string $region   Region.
+	 * @return array{host:string,path:string,url:string}
+	 */
+	public static function resolve_account_target( $endpoint, $region ) {
+		$endpoint = trim( (string) $endpoint );
+		$region   = trim( (string) $region );
+
+		if ( '' !== $endpoint ) {
+			$endpoint = self::normalize_endpoint( $endpoint );
+			$parts    = function_exists( 'wp_parse_url' ) ? wp_parse_url( $endpoint ) : parse_url( $endpoint );
+			if ( is_array( $parts ) && ! empty( $parts['host'] ) ) {
+				$scheme = ! empty( $parts['scheme'] ) ? $parts['scheme'] : 'https';
+				$host   = $parts['host'];
+				if ( ! empty( $parts['port'] ) ) {
+					$host .= ':' . $parts['port'];
+				}
+				$path = isset( $parts['path'] ) ? rtrim( (string) $parts['path'], '/' ) : '';
+				if ( '' === $path ) {
+					$path = '/';
+				} elseif ( '/' !== $path[0] ) {
+					$path = '/' . $path;
+				}
+				$url_path = '/' === $path ? '/' : $path . '/';
+				return array(
+					'host' => $host,
+					'path' => $path,
+					'url'  => $scheme . '://' . $host . $url_path,
+				);
+			}
+		}
+
+		if ( 'us-east-1' === $region ) {
+			$host = 's3.amazonaws.com';
+		} else {
+			$host = 's3.' . $region . '.amazonaws.com';
+		}
+
+		return array(
+			'host' => $host,
+			'path' => '/',
+			'url'  => 'https://' . $host . '/',
+		);
+	}
+
+	/**
 	 * @param array<string, string> $query Query pairs.
 	 * @return string Canonical / URL query string.
 	 */
@@ -117,10 +167,10 @@ final class S3_Compatible_Request {
 	 * @return string Empty when bucket/key missing.
 	 */
 	public static function public_object_url( array $connection, $key ) {
-		$key        = ltrim( str_replace( '\\', '/', (string) $key ), '/' );
-		$endpoint   = isset( $connection['endpoint'] ) ? trim( (string) $connection['endpoint'] ) : '';
-		$region     = isset( $connection['region'] ) ? trim( (string) $connection['region'] ) : '';
-		$bucket     = isset( $connection['bucket'] ) ? trim( (string) $connection['bucket'] ) : '';
+		$key      = ltrim( str_replace( '\\', '/', (string) $key ), '/' );
+		$endpoint = isset( $connection['endpoint'] ) ? trim( (string) $connection['endpoint'] ) : '';
+		$region   = isset( $connection['region'] ) ? trim( (string) $connection['region'] ) : '';
+		$bucket   = isset( $connection['bucket'] ) ? trim( (string) $connection['bucket'] ) : '';
 
 		if ( '' === $bucket || '' === $key ) {
 			return '';
