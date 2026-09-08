@@ -439,6 +439,9 @@ class Gallery_Upload_Controller {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private static function get_modula_images_list( $gallery_id ) {
+		if ( class_exists( '\Modula\Bound_Gallery\Bound_Gallery', false ) ) {
+			return \Modula\Bound_Gallery\Bound_Gallery::get_image_rows( $gallery_id );
+		}
 		$raw = get_post_meta( $gallery_id, 'modula-images', true );
 		return is_array( $raw ) ? $raw : array();
 	}
@@ -492,6 +495,11 @@ class Gallery_Upload_Controller {
 				__( 'Invalid image index.', 'modula-best-grid-gallery' ),
 				array( 'status' => 400 )
 			);
+		}
+		$removed       = isset( $images[ $index ] ) && is_array( $images[ $index ] ) ? $images[ $index ] : array();
+		$attachment_id = isset( $removed['id'] ) ? absint( $removed['id'] ) : 0;
+		if ( $attachment_id && class_exists( '\Modula\Bound_Gallery\Bound_Gallery', false ) ) {
+			\Modula\Bound_Gallery\Bound_Gallery::exclude_attachment( $gallery_id, $attachment_id );
 		}
 		array_splice( $images, $index, 1 );
 		self::persist_modula_images_list( $gallery_id, $images );

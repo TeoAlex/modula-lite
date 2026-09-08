@@ -269,7 +269,15 @@ class Shortcode {
 			$images = \Modula\V2\Meta_Sync::ensure_embedded_rows_in_gallery_images_list( $gallery_id, $images );
 		}
 
-		if ( empty( $images ) || ! is_array( $images ) ) {
+		if ( ! is_array( $images ) ) {
+			$images = array();
+		}
+
+		if ( class_exists( '\Modula\Bound_Gallery\Bound_Gallery', false ) ) {
+			$images = \Modula\Bound_Gallery\Bound_Gallery::apply_derived_catalog( $gallery_id, $images );
+		}
+
+		if ( empty( $images ) ) {
 			return array();
 		}
 
@@ -658,8 +666,13 @@ class Shortcode {
 			return $gallery_data;
 		}
 
-		$canonical_rows = get_post_meta( $gallery_id, 'modula-images', true );
-		if ( ! is_array( $canonical_rows ) || count( $canonical_rows ) < 1 ) {
+		$canonical_rows = class_exists( '\Modula\Bound_Gallery\Bound_Gallery', false )
+			? \Modula\Bound_Gallery\Bound_Gallery::get_image_rows( $gallery_id )
+			: get_post_meta( $gallery_id, 'modula-images', true );
+		if ( ! is_array( $canonical_rows ) ) {
+			$canonical_rows = array();
+		}
+		if ( count( $canonical_rows ) < 1 ) {
 			return $gallery_data;
 		}
 

@@ -442,6 +442,12 @@ class Settings_Controller {
 	public static function get_images( $request ) {
 		$id   = (int) $request['id'];
 		$data = \Modula\V2\Meta_Sync::get_images_v2( $id );
+		if ( ! is_array( $data ) ) {
+			$data = array();
+		}
+		if ( class_exists( '\Modula\Bound_Gallery\Bound_Gallery', false ) ) {
+			$data = \Modula\Bound_Gallery\Bound_Gallery::apply_derived_catalog( $id, $data );
+		}
 		return new \WP_REST_Response( $data, 200 );
 	}
 
