@@ -53,7 +53,7 @@ The Pro React app that loads in wp-admin when you open a Beta album. Sidebar edi
 _Avoid_: Gallery editor, album preview (ambiguous: albums editor canvas vs visitor album), gallery listing (that is the list of galleries and albums), settings-editor preview (that is the gallery canvas)
 
 **Albums editor canvas**:
-The live members surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter`, and album width (`general.albumWidth` / `general.width`). Member edit, remove, and cover chrome stay on tiles. Captions, hover, and lightbox are off. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery.
+The live members surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter`, and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings column; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox are off. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery.
 _Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin)
 
 **Preset**:
