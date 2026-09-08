@@ -14,8 +14,14 @@ export default function ImportCheckboxGroupField({
 	const selectedValues = fieldState.state.value || [];
 	const [loading, setLoading] = useState(false);
 	const [importResults, setImportResults] = useState({});
+	const [justImported, setJustImported] = useState([]);
+	const [search, setSearch] = useState('');
 	const { state } = useStateContext();
 	const doAjaxCall = useAjaxCall();
+
+	const visibleOptions = options.filter((opt) =>
+		opt.label.toLowerCase().includes(search.toLowerCase())
+	);
 
 	const source = state.options?.gallery_source || 'core';
 	const deleteSource = state.options?.gallery_delete_source || 'keep';
@@ -33,6 +39,7 @@ export default function ImportCheckboxGroupField({
 	const handleClick = async () => {
 		setLoading(true);
 		const importedGalleries = [];
+		let remaining = [...selectedValues];
 		for (const id of selectedValues) {
 			let chunk = 0;
 			let attachments = [];
@@ -67,7 +74,7 @@ export default function ImportCheckboxGroupField({
 				source,
 			};
 
-			const importedGallery = await doAjaxCall(importData, true);
+			const importedGallery = await doAjaxCall(importData);
 
 			setImportResults((prev) => ({
 				...prev,
@@ -81,6 +88,9 @@ export default function ImportCheckboxGroupField({
 
 			if (importedGallery.success) {
 				importedGalleries[id] = importedGallery.modula_gallery_id;
+				setJustImported((prev) => [...prev, id]);
+				remaining = remaining.filter((v) => v !== id);
+				handleChange(remaining);
 			}
 		}
 
@@ -93,13 +103,15 @@ export default function ImportCheckboxGroupField({
 				galleries: importedGalleries,
 				source,
 			};
-			doAjaxCall(updateData);
+			doAjaxCall(updateData, true);
 		}
 		setLoading(false);
 	};
 
 	const selectAll = useCallback(() => {
-		const allValues = options.map((opt) => opt.value);
+		const allValues = options
+			.filter((opt) => !opt.imported)
+			.map((opt) => opt.value);
 		handleChange(allValues);
 	}, [options, handleChange]);
 
@@ -127,38 +139,63 @@ export default function ImportCheckboxGroupField({
 					</button>
 				</div>
 
+				<input
+					type="text"
+					className={styles.searchInput}
+					placeholder={__(
+						'Search galleries…',
+						'modula-best-grid-gallery'
+					)}
+					value={search}
+					onChange={(e) => setSearch(e.target.value)}
+				/>
+
 				<div className={styles.modulaCheckboxGroupOptions}>
-					{options.map((option) => (
+					{visibleOptions.map((option) => (
 						/* eslint-disable jsx-a11y/label-has-associated-control */
 						<label
 							key={option.value}
 							className={styles.checkboxOption}
 						>
-							<input
-								type="checkbox"
-								name={`${name}[]`}
-								value={option.value}
-								checked={isSelected(option.value)}
-								onChange={() => toggleCheckbox(option.value)}
-							/>
+							{option.imported ||
+							justImported.includes(option.value) ? (
+								<span
+									className={styles.importedCheckmark}
+									title={__(
+										'Already imported',
+										'modula-best-grid-gallery'
+									)}
+								>
+									✓
+								</span>
+							) : (
+								<input
+									type="checkbox"
+									name={`${name}[]`}
+									value={option.value}
+									checked={isSelected(option.value)}
+									onChange={() =>
+										toggleCheckbox(option.value)
+									}
+								/>
+							)}
 							<span
 								dangerouslySetInnerHTML={{
 									__html: option.label,
 								}}
 							/>
-							{importResults[option.value] && (
-								<span
-									className={
-										importResults[option.value].success
-											? styles.modulaCheckboxGroupSuccess
-											: styles.modulaCheckboxGroupFail
-									}
-									dangerouslySetInnerHTML={{
-										__html: importResults[option.value]
-											.message,
-									}}
-								/>
-							)}
+							{importResults[option.value] &&
+								!importResults[option.value].success && (
+									<span
+										className={
+											styles.modulaCheckboxGroupFail
+										}
+										dangerouslySetInnerHTML={{
+											__html: importResults[option.value]
+												.message,
+										}}
+									/>
+								)}
 						</label>
 					))}
 				</div>

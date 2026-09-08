@@ -33,6 +33,9 @@ class Modula_Ajax_Migrator {
 	 */
 	public function ajax_import_images() {
 
+		ini_set( 'max_execution_time', 0 );
+		set_time_limit( 0 );
+
 		check_ajax_referer( 'modula-importer', 'nonce' );
 
 		// Exit if no id
@@ -117,7 +120,7 @@ class Modula_Ajax_Migrator {
 
 		$source_hash = md5_file( $source_file_path );
 
-		// Filename match is only a pre-filter; content hash decides if it's actually the same image.
+		// Filename match is only a pre-filter; content hash decides if it's the same image already in the library.
 		$sql = $wpdb->prepare(
 			"SELECT ID FROM $wpdb->posts WHERE post_type = 'attachment' AND guid LIKE %s",
 			'%/' . str_replace( '-scaled', '', $source_file )
@@ -188,7 +191,7 @@ class Modula_Ajax_Migrator {
 		// Update attachment metadata
 		if ( ! is_wp_error( $attachmentID ) ) {
 			$metadata = wp_generate_attachment_metadata( $attachmentID, $destination_file_path );
-			wp_update_attachment_metadata( $attachmentID, wp_generate_attachment_metadata( $attachmentID, $destination_file_path ) );
+			wp_update_attachment_metadata( $attachmentID, $metadata );
 		}
 
 		update_post_meta( $attachmentID, '_wp_attachment_image_alt', $alt );
