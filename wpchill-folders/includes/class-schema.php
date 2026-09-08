@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Schema {
 
-	const DB_VERSION = 1;
+	const DB_VERSION = 2;
 
 	const OPTION_KEY = 'wpchill_folders_db_version';
 
@@ -73,12 +73,16 @@ final class Schema {
 			slug varchar(191) NOT NULL,
 			menu_order int(11) NOT NULL DEFAULT 0,
 			owner_user_id bigint(20) unsigned DEFAULT NULL,
+			connection_id varchar(36) DEFAULT NULL,
+			remote_prefix varchar(191) DEFAULT NULL,
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			KEY parent_id (parent_id),
 			KEY owner_user_id (owner_user_id),
-			KEY menu_order (menu_order)
+			KEY menu_order (menu_order),
+			KEY connection_id (connection_id),
+			UNIQUE KEY connection_prefix (connection_id, remote_prefix)
 		) {$charset};";
 
 		$sql_members = "CREATE TABLE {$members} (

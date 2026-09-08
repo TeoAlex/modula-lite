@@ -1,5 +1,10 @@
 import { useState } from '@wordpress/element';
-import { Button, Modal, TextControl } from '@wordpress/components';
+import {
+	Button,
+	Modal,
+	SelectControl,
+	TextControl,
+} from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { trimmedFolderName } from './folderTreeCrud';
 
@@ -10,7 +15,9 @@ import { trimmedFolderName } from './folderTreeCrud';
  * @param {string}            props.title        Modal title.
  * @param {string}            props.confirmLabel Confirm button label.
  * @param {string}            [props.initialName] Starting name.
- * @param {(name: string) => void} props.onSubmit Submitted trimmed name.
+ * @param {Array<{ id: string, label: string }>} [props.connections] Storage connections for the optional picker.
+ * @param {string}            [props.initialConnectionId] Preselected storage connection id.
+ * @param {(name: string, connectionId: string) => void} props.onSubmit Submitted trimmed name and connection id.
  * @param {() => void}        props.onCancel     Dismiss handler.
  * @return {import('@wordpress/element').JSX.Element} Modal.
  */
@@ -18,17 +25,23 @@ export default function FolderNameDialog({
 	title,
 	confirmLabel,
 	initialName = '',
+	connections = [],
+	initialConnectionId = '',
 	onSubmit,
 	onCancel,
 }) {
 	const [name, setName] = useState(initialName);
+	const [connectionId, setConnectionId] = useState(
+		typeof initialConnectionId === 'string' ? initialConnectionId : ''
+	);
+	const showPicker = Array.isArray(connections) && connections.length > 0;
 
 	const submit = () => {
 		const next = trimmedFolderName(name);
 		if (!next) {
 			return;
 		}
-		onSubmit(next);
+		onSubmit(next, showPicker ? connectionId : '');
 	};
 
 	return (
@@ -45,6 +58,26 @@ export default function FolderNameDialog({
 					}
 				}}
 			/>
+			{showPicker ? (
+				<div className="wpchill-folders-name-dialog__connection">
+					<SelectControl
+						label={__('Storage connection', 'wpchill-folders')}
+						value={connectionId}
+						options={[
+							{
+								label: __('Local WordPress', 'wpchill-folders'),
+								value: '',
+							},
+							...connections.map((connection) => ({
+								label: connection.label,
+								value: connection.id,
+							})),
+						]}
+						onChange={setConnectionId}
+						__nextHasNoMarginBottom
+					/>
+				</div>
+			) : null}
 			<div className="wpchill-folders-name-dialog__actions">
 				<Button variant="tertiary" onClick={onCancel}>
 					{__('Cancel', 'wpchill-folders')}

@@ -3,13 +3,18 @@ import {
 	FOLDER_VIEW_UNCATEGORIZED,
 } from './mediaLibraryView';
 import {
+	addAsMediaFolderRequest,
 	collectFolderAndDescendantIds,
+	connectionIdForCreate,
 	createFolderRequest,
 	deleteFolderRequest,
 	mediaFolderCount,
+	nameFromRemotePrefix,
 	parentIdForCreate,
 	renameFolderRequest,
 	restErrorMessage,
+	shouldShowAddAsMediaFolder,
+	shouldShowConnectionPicker,
 	treeRequest,
 	trimmedFolderName,
 	unwrapTreeResponse,
@@ -74,6 +79,66 @@ describe('createFolderRequest', () => {
 			parent_id: 12,
 		});
 	});
+
+	it('includes connection_id when creating on a storage connection', () => {
+		expect(
+			createFolderRequest({
+				name: 'Weddings',
+				connectionId: 'conn-1',
+			}).data
+		).toEqual({
+			name: 'Weddings',
+			connection_id: 'conn-1',
+		});
+	});
+
+	it('omits parent_id when a connection is set so the folder is a connection root', () => {
+		expect(
+			createFolderRequest({
+				name: 'Weddings',
+				parentId: 12,
+				connectionId: 'conn-1',
+			}).data
+		).toEqual({
+			name: 'Weddings',
+			connection_id: 'conn-1',
+		});
+	});
+
+	it('nests under a storage-residence parent with parent_id and no connection field', () => {
+		expect(
+			createFolderRequest({
+				name: 'Summer',
+				parentId: 12,
+			}).data
+		).toEqual({
+			name: 'Summer',
+			parent_id: 12,
+		});
+	});
+
+	it('claims an unmanaged prefix with connection_id and remote_prefix', () => {
+		expect(
+			createFolderRequest({
+				name: 'Weddings',
+				connectionId: 'conn-1',
+				remotePrefix: 'Weddings/',
+			}).data
+		).toEqual({
+			name: 'Weddings',
+			connection_id: 'conn-1',
+			remote_prefix: 'Weddings/',
+		});
+	});
+
+	it('omits empty or non-string connection_id', () => {
+		expect(
+			createFolderRequest({ name: 'Root', connectionId: '' }).data
+		).toEqual({ name: 'Root' });
+		expect(
+			createFolderRequest({ name: 'Root', connectionId: null }).data
+		).toEqual({ name: 'Root' });
+	});
 });
 
 describe('parentIdForCreate', () => {
@@ -87,6 +152,161 @@ describe('parentIdForCreate', () => {
 	it('returns the media folder id when creating a child', () => {
 		expect(parentIdForCreate(12)).toBe(12);
 		expect(parentIdForCreate('12')).toBe(12);
+	});
+
+	it('nests under a storage-residence media folder', () => {
+		expect(parentIdForCreate(12)).toBe(12);
+		expect(parentIdForCreate('12')).toBe(12);
+	});
+});
+
+describe('connectionIdForCreate', () => {
+	const groups = [{ id: 'conn-1', label: 'photos' }];
+
+	it('returns null when storage entitlement is off', () => {
+		expect(
+			connectionIdForCreate({
+				selectedView: 'conn-1',
+				sourceGroups: groups,
+				storage: false,
+			})
+		).toBe(null);
+	});
+
+	it('preselects the current connection when the view is that source group', () => {
+		expect(
+			connectionIdForCreate({
+				selectedView: 'conn-1',
+				sourceGroups: groups,
+				storage: true,
+			})
+		).toBe('conn-1');
+		expect(
+			connectionIdForCreate({
+				selectedView: 'conn-1::photos/',
+				sourceGroups: groups,
+				storage: true,
+			})
+		).toBe('conn-1');
+	});
+
+	it('omits connection when nesting under a storage-residence media folder', () => {
+		expect(
+			connectionIdForCreate({
+				selectedView: 12,
+				sourceGroups: groups,
+				storage: true,
+				sourceChildren: {
+					'conn-1': {
+						'': [{ kind: 'folder', folderId: 12, key: 'weddings/' }],
+					},
+				},
+			})
+		).toBe(null);
+	});
+
+	it('returns null for All, Uncategorized, and local media folders', () => {
+		expect(
+			connectionIdForCreate({
+				selectedView: FOLDER_VIEW_ALL,
+				sourceGroups: groups,
+				storage: true,
+			})
+		).toBe(null);
+		expect(
+			connectionIdForCreate({
+				selectedView: FOLDER_VIEW_UNCATEGORIZED,
+				sourceGroups: groups,
+				storage: true,
+			})
+		).toBe(null);
+		expect(
+			connectionIdForCreate({
+				selectedView: 12,
+				sourceGroups: groups,
+				storage: true,
+			})
+		).toBe(null);
+	});
+});
+
+describe('shouldShowConnectionPicker', () => {
+	const groups = [{ id: 'conn-1', label: 'photos' }];
+
+	it('hides the picker when storage entitlement is off', () => {
+		expect(
+			shouldShowConnectionPicker({ storage: false, sourceGroups: groups })
+		).toBe(false);
+	});
+
+	it('hides the picker when there are no source groups', () => {
+		expect(
+			shouldShowConnectionPicker({ storage: true, sourceGroups: [] })
+		).toBe(false);
+	});
+
+	it('shows the picker when storage is on and connections exist', () => {
+		expect(
+			shouldShowConnectionPicker({
+				storage: true,
+				sourceGroups: groups,
+			})
+		).toBe(true);
+	});
+
+	it('hides the picker when nesting under a storage-residence media folder', () => {
+		expect(
+			shouldShowConnectionPicker({
+				storage: true,
+				sourceGroups: groups,
+				selectedView: 12,
+				sourceChildren: {
+					'conn-1': {
+						'': [{ kind: 'folder', folderId: 12, key: 'weddings/' }],
+					},
+				},
+			})
+		).toBe(false);
+	});
+});
+
+describe('nameFromRemotePrefix', () => {
+	it('uses the last segment of an unmanaged prefix', () => {
+		expect(nameFromRemotePrefix('Weddings/')).toBe('Weddings');
+		expect(nameFromRemotePrefix('photos/2024/')).toBe('2024');
+	});
+
+	it('returns empty when the prefix is unusable', () => {
+		expect(nameFromRemotePrefix('')).toBe('');
+		expect(nameFromRemotePrefix('/')).toBe('');
+		expect(nameFromRemotePrefix(null)).toBe('');
+	});
+});
+
+describe('shouldShowAddAsMediaFolder', () => {
+	it('shows only when storage entitlement is on', () => {
+		expect(shouldShowAddAsMediaFolder({ storage: true })).toBe(true);
+		expect(shouldShowAddAsMediaFolder({ storage: false })).toBe(false);
+		expect(shouldShowAddAsMediaFolder({})).toBe(false);
+	});
+});
+
+describe('addAsMediaFolderRequest', () => {
+	it('posts connection_id and remote_prefix without ingest fields', () => {
+		expect(
+			addAsMediaFolderRequest({
+				connectionId: 'conn-1',
+				remotePrefix: 'Weddings/',
+			})
+		).toEqual({
+			path: '/wpchill-folders/v1/folders',
+			method: 'POST',
+			data: {
+				name: 'Weddings',
+				connection_id: 'conn-1',
+				remote_prefix: 'Weddings/',
+			},
+		});
 	});
 });
 
@@ -195,6 +415,10 @@ describe('viewAfterDeletingFolder', () => {
 
 	it('returns All when the selected view is the deleted media folder', () => {
 		expect(viewAfterDeletingFolder(2, 2, tree)).toBe(FOLDER_VIEW_ALL);
+	});
+
+	it('returns All when the deleted media folder is not in the local tree', () => {
+		expect(viewAfterDeletingFolder(12, 12, tree)).toBe(FOLDER_VIEW_ALL);
 	});
 
 	it('returns All when the selected view is a descendant of the deleted media folder', () => {

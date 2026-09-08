@@ -34,6 +34,7 @@ function FolderActions({
 	onRename,
 	onDelete,
 	onMoveSelected,
+	onOffload,
 	hostActions = [],
 }) {
 	return (
@@ -71,6 +72,16 @@ function FolderActions({
 					>
 						{__('Move selected here', 'wpchill-folders')}
 					</MenuItem>
+					{typeof onOffload === 'function' ? (
+						<MenuItem
+							onClick={() => {
+								onOffload(id);
+								onClose();
+							}}
+						>
+							{__('Offload this folder', 'wpchill-folders')}
+						</MenuItem>
+					) : null}
 					{hostActions.map((action) => (
 						<MenuItem
 							key={action.id}
@@ -137,6 +148,7 @@ function rowDropClass(hint, id) {
  * @param {(id: number, name: string) => void} [props.onRename] Rename media folder.
  * @param {(id: number, name: string) => void} [props.onDelete] Delete media folder.
  * @param {(view: number) => void}       [props.onMoveSelected] Move selected attachments into this folder.
+ * @param {(id: number) => void}         [props.onOffload] Offload this folder onto a storage connection.
  * @param {Array<{ id: string, label: string }>} [props.hostActions] Host-registered row actions.
  * @return {import('@wordpress/element').JSX.Element|null} Nested list, or null.
  */
@@ -151,6 +163,7 @@ export default function FolderTree({
 	onRename,
 	onDelete,
 	onMoveSelected,
+	onOffload,
 	hostActions = [],
 }) {
 	const [draggingId, setDraggingId] = useState(null);
@@ -267,6 +280,7 @@ export default function FolderTree({
 								onRename={onRename}
 								onDelete={onDelete}
 								onMoveSelected={onMoveSelected}
+								onOffload={onOffload}
 								hostActions={hostActions}
 							/>
 						</div>
@@ -282,6 +296,7 @@ export default function FolderTree({
 								onRename={onRename}
 								onDelete={onDelete}
 								onMoveSelected={onMoveSelected}
+								onOffload={onOffload}
 								hostActions={hostActions}
 							/>
 						) : null}

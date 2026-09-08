@@ -45,6 +45,16 @@ final class Wpdb_Folder_Repository implements Folder_Repository {
 			$formats[]             = '%d';
 		}
 
+		if ( array_key_exists( 'connection_id', $row ) && null !== $row['connection_id'] && '' !== (string) $row['connection_id'] ) {
+			$data['connection_id'] = (string) $row['connection_id'];
+			$formats[]             = '%s';
+		}
+
+		if ( array_key_exists( 'remote_prefix', $row ) && null !== $row['remote_prefix'] && '' !== (string) $row['remote_prefix'] ) {
+			$data['remote_prefix'] = (string) $row['remote_prefix'];
+			$formats[]             = '%s';
+		}
+
 		$wpdb->insert( $this->table(), $data, $formats );
 
 		$id = (int) $wpdb->insert_id;
@@ -109,6 +119,14 @@ final class Wpdb_Folder_Repository implements Folder_Repository {
 			$fields['owner_user_id'] = $data['owner_user_id'];
 			$formats[]               = '%d';
 		}
+		if ( array_key_exists( 'connection_id', $data ) ) {
+			$fields['connection_id'] = $data['connection_id'];
+			$formats[]               = '%s';
+		}
+		if ( array_key_exists( 'remote_prefix', $data ) ) {
+			$fields['remote_prefix'] = $data['remote_prefix'];
+			$formats[]               = '%s';
+		}
 
 		if ( empty( $fields ) ) {
 			return $this->find( $id );
@@ -140,6 +158,8 @@ final class Wpdb_Folder_Repository implements Folder_Repository {
 			'parent_id'     => null === $row['parent_id'] ? null : (int) $row['parent_id'],
 			'menu_order'    => (int) $row['menu_order'],
 			'owner_user_id' => null === $row['owner_user_id'] ? null : (int) $row['owner_user_id'],
+			'connection_id' => empty( $row['connection_id'] ) ? null : (string) $row['connection_id'],
+			'remote_prefix' => empty( $row['remote_prefix'] ) ? null : (string) $row['remote_prefix'],
 		);
 	}
 }

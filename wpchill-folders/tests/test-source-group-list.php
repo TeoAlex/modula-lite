@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', true );
 }
 
-$GLOBALS['wpchill_folders_test_actions']     = array();
+$GLOBALS['wpchill_folders_test_actions']   = array();
 $GLOBALS['wpchill_folders_insert_posts']   = 0;
 $GLOBALS['wpchill_folders_test_http']      = array();
 $GLOBALS['wpchill_folders_test_http_body'] = '';
@@ -70,6 +70,18 @@ if ( ! function_exists( 'sanitize_text_field' ) ) {
 	 */
 	function sanitize_text_field( $str ) {
 		return trim( strip_tags( (string) $str ) );
+	}
+}
+
+if ( ! function_exists( 'sanitize_title' ) ) {
+	/**
+	 * @param string $title Title.
+	 * @return string
+	 */
+	function sanitize_title( $title ) {
+		$title = strtolower( trim( $title ) );
+		$title = preg_replace( '/[^a-z0-9]+/', '-', $title );
+		return trim( (string) $title, '-' );
 	}
 }
 
@@ -171,6 +183,8 @@ if ( ! function_exists( 'is_wp_error' ) ) {
 
 require dirname( __DIR__ ) . '/wpchill-folders.php';
 
+use WPChill\Folders\Folders\Folder_Service;
+use WPChill\Folders\Folders\In_Memory_Folder_Repository;
 use WPChill\Folders\Rest\Connections_Controller;
 use WPChill\Folders\Rest\Source_Groups_Controller;
 use WPChill\Folders\Storage\Connection_Service;
@@ -231,7 +245,7 @@ wpchill_folders_list_assert(
 
 $dummy = new In_Memory_Source_Group_List_Adapter(
 	array(
-		'' => array(
+		''        => array(
 			array(
 				'key'      => 'photos/',
 				'name'     => 'photos',
@@ -450,7 +464,7 @@ $GLOBALS['wpchill_folders_test_http_body'] = '<?xml version="1.0" encoding="UTF-
     <Prefix>photos/</Prefix>
   </CommonPrefixes>
 </ListBucketResult>';
-$GLOBALS['wpchill_folders_insert_posts'] = 0;
+$GLOBALS['wpchill_folders_insert_posts']   = 0;
 
 $connection_children = Source_Groups_Controller::get_children_payload(
 	new WPChill_Folders_List_Test_Request(
@@ -476,7 +490,7 @@ wpchill_folders_list_assert(
 	'listing a connection source group does not create attachment posts'
 );
 
-$query_filter = new \WPChill\Folders\Admin\Attachment_Query_Filter(
+$query_filter  = new \WPChill\Folders\Admin\Attachment_Query_Filter(
 	new \WPChill\Folders\Memberships\In_Memory_Membership_Repository(),
 	new \WPChill\Folders\Folders\In_Memory_Folder_Repository()
 );
@@ -489,6 +503,200 @@ $prefix_query = $query_filter->apply( array(), $created['id'] . '::photos/' );
 wpchill_folders_list_assert(
 	isset( $prefix_query['post__in'] ) && array( 0 ) === $prefix_query['post__in'],
 	'browsing a remote prefix does not list media-folder attachments'
+);
+
+$folder_repo     = new In_Memory_Folder_Repository();
+$folder_service  = new Folder_Service( $folder_repo, null, $svc );
+Source_Groups_Controller::set_folder_service( $folder_service );
+
+$http_before_create = count( $GLOBALS['wpchill_folders_test_http'] );
+$weddings           = $folder_service->create(
+	array(
+		'name'          => 'Weddings',
+		'connection_id' => $created['id'],
+	)
+);
+wpchill_folders_list_assert( is_array( $weddings ) && ! empty( $weddings['id'] ), 'create a media folder on the connection' );
+wpchill_folders_list_assert(
+	count( $GLOBALS['wpchill_folders_test_http'] ) === $http_before_create,
+	'creating an empty storage-residence folder does not Put an object'
+);
+
+$GLOBALS['wpchill_folders_test_http_body'] = '<?xml version="1.0" encoding="UTF-8"?>
+<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+  <Name>photos</Name>
+  <Prefix></Prefix>
+  <Delimiter>/</Delimiter>
+  <IsTruncated>false</IsTruncated>
+</ListBucketResult>';
+
+$empty_live = Source_Groups_Controller::get_children_payload(
+	new WPChill_Folders_List_Test_Request(
+		array(
+			'id'         => $created['id'],
+			'parent_key' => '',
+		)
+	)
+);
+wpchill_folders_list_assert(
+	isset( $empty_live['children'] ) && array(
+		array(
+			'key'       => 'weddings/',
+			'name'      => 'Weddings',
+			'kind'      => 'folder',
+			'folder_id' => (int) $weddings['id'],
+			'ingested'  => false,
+		),
+	) === $empty_live['children'],
+	'empty storage-residence folder appears under the source group as a WordPress row'
+);
+
+$GLOBALS['wpchill_folders_test_http_body'] = '<?xml version="1.0" encoding="UTF-8"?>
+<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+  <Name>photos</Name>
+  <Prefix></Prefix>
+  <Delimiter>/</Delimiter>
+  <IsTruncated>false</IsTruncated>
+  <CommonPrefixes>
+    <Prefix>photos/</Prefix>
+  </CommonPrefixes>
+</ListBucketResult>';
+
+$mixed = Source_Groups_Controller::get_children_payload(
+	new WPChill_Folders_List_Test_Request(
+		array(
+			'id'         => $created['id'],
+			'parent_key' => '',
+		)
+	)
+);
+wpchill_folders_list_assert(
+	isset( $mixed['children'] ) && array(
+		array(
+			'key'      => 'photos/',
+			'name'     => 'photos',
+			'kind'     => 'prefix',
+			'ingested' => false,
+		),
+		array(
+			'key'       => 'weddings/',
+			'name'      => 'Weddings',
+			'kind'      => 'folder',
+			'folder_id' => (int) $weddings['id'],
+			'ingested'  => false,
+		),
+	) === $mixed['children'],
+	'a live prefix without a media folder still lists as an unmanaged prefix'
+);
+
+$photos_folder = $folder_service->create(
+	array(
+		'name'          => 'Photos',
+		'connection_id' => $created['id'],
+	)
+);
+wpchill_folders_list_assert( is_array( $photos_folder ), 'create a media folder whose remote prefix matches a live prefix' );
+
+$claimed = Source_Groups_Controller::get_children_payload(
+	new WPChill_Folders_List_Test_Request(
+		array(
+			'id'         => $created['id'],
+			'parent_key' => '',
+		)
+	)
+);
+wpchill_folders_list_assert(
+	isset( $claimed['children'] ) && array(
+		array(
+			'key'       => 'photos/',
+			'name'      => 'Photos',
+			'kind'      => 'folder',
+			'folder_id' => (int) $photos_folder['id'],
+			'ingested'  => false,
+		),
+		array(
+			'key'       => 'weddings/',
+			'name'      => 'Weddings',
+			'kind'      => 'folder',
+			'folder_id' => (int) $weddings['id'],
+			'ingested'  => false,
+		),
+	) === $claimed['children'],
+	'a live prefix that matches a media folder is that folder, not a second unmanaged row'
+);
+
+$nested_summer = $folder_service->create(
+	array(
+		'name'      => 'Summer',
+		'parent_id' => (int) $weddings['id'],
+	)
+);
+wpchill_folders_list_assert(
+	is_array( $nested_summer ) && ! ( isset( $nested_summer['code'] ) && isset( $nested_summer['message'] ) ),
+	'nested create under a storage-residence folder returns a media folder'
+);
+wpchill_folders_list_assert(
+	is_array( $nested_summer ) && 'weddings/summer/' === $nested_summer['remote_prefix'],
+	'nested create stores a nested remote prefix'
+);
+
+$GLOBALS['wpchill_folders_test_http']      = array();
+$GLOBALS['wpchill_folders_test_http_body'] = '<?xml version="1.0" encoding="UTF-8"?>
+<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+  <Name>photos</Name>
+  <Prefix>weddings/</Prefix>
+  <Delimiter>/</Delimiter>
+  <CommonPrefixes>
+    <Prefix>weddings/summer/</Prefix>
+  </CommonPrefixes>
+  <Contents>
+    <Key>weddings/live.jpg</Key>
+    <Size>12</Size>
+  </Contents>
+</ListBucketResult>';
+
+$under_weddings = Source_Groups_Controller::get_children_payload(
+	new WPChill_Folders_List_Test_Request(
+		array(
+			'id'         => $created['id'],
+			'parent_key' => 'weddings/',
+		)
+	)
+);
+wpchill_folders_list_assert(
+	isset( $under_weddings['children'] ) && array(
+		array(
+			'key'       => 'weddings/summer/',
+			'name'      => 'Summer',
+			'kind'      => 'folder',
+			'folder_id' => (int) $nested_summer['id'],
+			'ingested'  => false,
+		),
+		array(
+			'key'      => 'weddings/live.jpg',
+			'name'     => 'live.jpg',
+			'kind'     => 'object',
+			'ingested' => false,
+		),
+	) === $under_weddings['children'],
+	'nested media folder paints under its parent prefix; live keys stay unmanaged children'
+);
+
+$claim_http_before = count( $GLOBALS['wpchill_folders_test_http'] );
+$claimed_prefix    = $folder_service->create(
+	array(
+		'name'          => 'Archives',
+		'connection_id' => $created['id'],
+		'remote_prefix' => 'archives/',
+	)
+);
+wpchill_folders_list_assert(
+	is_array( $claimed_prefix ) && ! ( isset( $claimed_prefix['code'] ) && isset( $claimed_prefix['message'] ) ),
+	'Add as media folder creates a row for an unmanaged prefix'
+);
+wpchill_folders_list_assert(
+	$claim_http_before === count( $GLOBALS['wpchill_folders_test_http'] ),
+	'Add as media folder does not list or ingest keys'
 );
 
 if ( $failures > 0 ) {

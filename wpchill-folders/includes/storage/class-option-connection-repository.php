@@ -20,10 +20,10 @@ final class Option_Connection_Repository implements Connection_Repository {
 	 * {@inheritdoc}
 	 */
 	public function insert( array $row ) {
-		$rows             = $this->load();
-		$id               = isset( $row['id'] ) ? (string) $row['id'] : wp_generate_uuid4();
-		$row['id']        = $id;
-		$rows[ $id ]      = $row;
+		$rows        = $this->load();
+		$id          = isset( $row['id'] ) ? (string) $row['id'] : wp_generate_uuid4();
+		$row['id']   = $id;
+		$rows[ $id ] = $row;
 		$this->save( $rows );
 		return $row;
 	}

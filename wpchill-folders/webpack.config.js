@@ -1,9 +1,7 @@
 const path = require('path');
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 
-const configs = Array.isArray(defaultConfig)
-	? defaultConfig
-	: [defaultConfig];
+const configs = Array.isArray(defaultConfig) ? defaultConfig : [defaultConfig];
 
 module.exports = configs.map((config) => ({
 	...config,

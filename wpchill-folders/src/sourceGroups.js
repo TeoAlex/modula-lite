@@ -123,14 +123,61 @@ export function sourceGroupChildrenRequest(groupId, parentKey = '') {
 }
 
 /**
- * Source group root or remote prefix uses offload transfer instead of media_handle_upload.
+ * @param {unknown} view           Selected view.
+ * @param {unknown} sourceChildren Loaded source-group children by group id.
+ * @return {{ groupId: string, parentKey: string, folderId: number }|null} Transfer target.
+ */
+export function storageResidenceTransferTarget(view, sourceChildren) {
+	const folderId = Number(view);
+	if (!Number.isInteger(folderId) || folderId <= 0) {
+		return null;
+	}
+	if (!sourceChildren || typeof sourceChildren !== 'object') {
+		return null;
+	}
+
+	for (const [groupId, groupMap] of Object.entries(sourceChildren)) {
+		if (!groupMap || typeof groupMap !== 'object' || groupId === '') {
+			continue;
+		}
+		for (const nodes of Object.values(groupMap)) {
+			if (!Array.isArray(nodes)) {
+				continue;
+			}
+			const match = nodes.find(
+				(node) =>
+					node &&
+					node.kind === 'folder' &&
+					Number(node.folderId) === folderId &&
+					typeof node.key === 'string' &&
+					node.key !== ''
+			);
+			if (match) {
+				return {
+					groupId,
+					parentKey: match.key,
+					folderId,
+				};
+			}
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Source group root, remote prefix, or storage-residence media folder uses offload transfer.
  *
- * @param {unknown}               view   Selected view.
- * @param {Array<{ id: string }>} groups Visible source groups.
+ * @param {unknown}               view           Selected view.
+ * @param {Array<{ id: string }>} groups         Visible source groups.
+ * @param {unknown}               [sourceChildren] Loaded source-group children.
  * @return {boolean} Whether upload should go to the provider.
  */
-export function usesOffloadTransfer(view, groups) {
-	return parseSourceGroupView(view, groups) !== null;
+export function usesOffloadTransfer(view, groups, sourceChildren) {
+	if (parseSourceGroupView(view, groups) !== null) {
+		return true;
+	}
+	return storageResidenceTransferTarget(view, sourceChildren) !== null;
 }
 
 /**
@@ -192,7 +239,7 @@ export function ingestRequest(groupId, key, folderId) {
 
 /**
  * @param {unknown} payload REST children body.
- * @return {Array<{ key: string, name: string, kind: 'prefix'|'object', ingested: boolean }>} Visible children.
+ * @return {Array<{ key: string, name: string, kind: 'prefix'|'object'|'folder', ingested: boolean, folderId?: number }>} Visible children.
  */
 export function childrenFromPayload(payload) {
 	if (
@@ -209,17 +256,30 @@ export function childrenFromPayload(payload) {
 				row &&
 				typeof row.key === 'string' &&
 				row.key !== '' &&
-				(row.kind === 'prefix' || row.kind === 'object')
+				(row.kind === 'prefix' ||
+					row.kind === 'object' ||
+					row.kind === 'folder')
 		)
-		.map((row) => ({
-			key: row.key,
-			name:
-				typeof row.name === 'string' && row.name !== ''
-					? row.name
-					: row.key,
-			kind: row.kind,
-			ingested: row.ingested === true,
-		}));
+		.map((row) => {
+			const folderId = Number(row.folder_id);
+			const child = {
+				key: row.key,
+				name:
+					typeof row.name === 'string' && row.name !== ''
+						? row.name
+						: row.key,
+				kind: row.kind,
+				ingested: row.ingested === true,
+			};
+			if (
+				row.kind === 'folder' &&
+				Number.isInteger(folderId) &&
+				folderId > 0
+			) {
+				child.folderId = folderId;
+			}
+			return child;
+		});
 }
 
 /**
@@ -228,4 +288,63 @@ export function childrenFromPayload(payload) {
  */
 export function ingestedBadgeVisible(ingested) {
 	return ingested === true;
+}
+
+/**
+ * @param {unknown} groupId Source group id.
+ * @param {unknown} node    Source-group child row.
+ * @return {string|number} Selected view for that child.
+ */
+export function sourceGroupChildView(groupId, node) {
+	if (!node || typeof node !== 'object') {
+		return '';
+	}
+	if (node.kind === 'folder') {
+		const folderId = Number(node.folderId);
+		if (Number.isInteger(folderId) && folderId > 0) {
+			return folderId;
+		}
+	}
+	if (node.kind === 'prefix') {
+		return sourceGroupPrefixView(groupId, node.key);
+	}
+	return '';
+}
+
+/**
+ * @param {unknown} view           Selected view.
+ * @param {unknown} sourceChildren Loaded source-group children by group id.
+ * @return {boolean} Whether the view is a storage-residence media folder.
+ */
+export function isStorageResidenceFolderView(view, sourceChildren) {
+	const folderId = Number(view);
+	if (!Number.isInteger(folderId) || folderId <= 0) {
+		return false;
+	}
+	if (!sourceChildren || typeof sourceChildren !== 'object') {
+		return false;
+	}
+
+	for (const groupMap of Object.values(sourceChildren)) {
+		if (!groupMap || typeof groupMap !== 'object') {
+			continue;
+		}
+		for (const nodes of Object.values(groupMap)) {
+			if (!Array.isArray(nodes)) {
+				continue;
+			}
+			if (
+				nodes.some(
+					(node) =>
+						node &&
+						node.kind === 'folder' &&
+						Number(node.folderId) === folderId
+				)
+			) {
+				return true;
+			}
+		}
+	}
+
+	return false;
 }

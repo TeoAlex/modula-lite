@@ -25,10 +25,15 @@ function applyUploaderSettings(settings, folderView, options) {
 	if (remembered && !wpUploadUrl) {
 		wpUploadUrl = remembered;
 	}
-	const next = nextUploaderSettings(settings, folderView, options.sourceGroups, {
-		...options,
-		wpUploadUrl: options.wpUploadUrl || wpUploadUrl,
-	});
+	const next = nextUploaderSettings(
+		settings,
+		folderView,
+		options.sourceGroups,
+		{
+			...options,
+			wpUploadUrl: options.wpUploadUrl || wpUploadUrl,
+		}
+	);
 	settings.multipart_params = next.multipart_params;
 	if (next.url) {
 		settings.url = next.url;
@@ -111,7 +116,12 @@ export function refreshFolderLibrary(folderView, frame) {
  * @param {Object}                       [frame]     Optional wp.media frame.
  * @return {void}
  */
-export function applyFolderSelection(folderView, libraryMode, frame, options = {}) {
+export function applyFolderSelection(
+	folderView,
+	libraryMode,
+	frame,
+	options = {}
+) {
 	syncUploaderFolder(folderView, frame, options);
 
 	if (libraryMode === 'modal') {

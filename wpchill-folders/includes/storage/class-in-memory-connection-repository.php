@@ -23,8 +23,8 @@ final class In_Memory_Connection_Repository implements Connection_Repository {
 	 * {@inheritdoc}
 	 */
 	public function insert( array $row ) {
-		$id               = isset( $row['id'] ) ? (string) $row['id'] : wp_generate_uuid4();
-		$row['id']        = $id;
+		$id                = isset( $row['id'] ) ? (string) $row['id'] : wp_generate_uuid4();
+		$row['id']         = $id;
 		$this->rows[ $id ] = $row;
 		return $this->rows[ $id ];
 	}

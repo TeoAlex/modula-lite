@@ -245,8 +245,12 @@ The two legal import entry points for apps outside `gallery-shared`: `gallery-sh
 _Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias, mounting CustomGridLayout on album members
 
 **Media folder**:
-A virtual folder that groups foldable objects. It does not create directories on disk or change attachment URLs.
-_Avoid_: Folder (that is filesystem import / From Folder), category, directory, library folder, remote prefix (that is a storage connection tree)
+A virtual folder that groups foldable objects. It has a **folder residence**: local, or on a storage connection (backed by a remote prefix). It does not create local filesystem directories. Attachment URLs still follow storage rewrite after ingest or library offload, not the folder row.
+_Avoid_: Folder (that is filesystem import / From Folder), category, directory, library folder, bucket (that is the storage connection)
+
+**Folder residence**:
+Where a media folder lives: local WordPress, or a storage connection as a remote prefix. Exclusive — one or the other. The organizer tree shows the row under the media-folder list or under that connection.
+_Avoid_: Offload connection, location (that is media folder location: which folder an object belongs to), path, hybrid local+cloud folder
 
 **Foldable object**:
 An attachment or a registered post/CPT (or plugin row, when enabled) that can be assigned to media folders.
@@ -277,19 +281,39 @@ A root in the organizer sidebar: All, Uncategorized, the media folder tree, and 
 _Avoid_: Cloud drive, bucket root (implementation), library section
 
 **Storage connection**:
-A configured external store (S3 or S3-compatible) that paints one source group. Bytes live on the provider; WordPress still has attachments after ingest.
-_Avoid_: Offload plugin (the WP Offload Media product), CDN (that is SpeedUp), media folder
+A configured external store (S3 or S3-compatible) that paints one source group. It is a container (bucket root), not a media folder. Bytes live on the provider; WordPress still has attachments after ingest.
+_Avoid_: Offload plugin (the WP Offload Media product), CDN (that is SpeedUp), media folder, offload connection
 
 **Remote prefix**:
-An S3-style key prefix shown as a folder under a storage connection. Not a media folder.
-_Avoid_: Media folder, bucket folder, directory
+An S3-style key prefix under a storage connection. A media folder with storage residence is backed by one. A prefix with no media folder is an **unmanaged prefix** and still appears in that connection’s live listing.
+_Avoid_: Directory, bucket folder, media folder (that is the organizer row)
+
+**Unmanaged prefix**:
+A remote prefix listed live under a storage connection that has no media folder yet. Browsing it does not create a media folder or attachments.
+_Avoid_: Imported folder, synced folder, media folder
+
+**Folder offload**:
+Moving a local media folder’s residence onto a storage connection, including descendant media folders, and copying those members onto the connection under matching nested prefixes.
+_Avoid_: Offload this view as bytes-only (on a media folder that is the same action), Offload selection / Offload entire library (those copy attachments only), offload transfer (new upload into a prefix), ingest, cloud delete of a prefix
+
+**Folder onload**:
+Moving an offloaded media folder’s residence back to local WordPress, including descendant media folders, and downloading those members’ originals into WordPress uploads.
+_Avoid_: Un-offload as a second concept, sync back, ingest, Offload this view
+
+**Folder transfer**:
+The in-progress stretch after a folder offload, folder onload, or entire-library offload is queued: residence (when it changes) is already the destination, members are still copying, the affected rows are locked. One transfer at a time; cancel stops the rest without rollback.
+_Avoid_: Browser batch (that is Offload selection), sync, migration, Action Scheduler (how it runs)
+
+**Add as media folder**:
+An explicit action on an unmanaged prefix that creates a media folder with storage residence on that prefix. It does not ingest keys and does not run on browse.
+_Avoid_: Sync, import folder, auto-create on list
 
 **Ingest**:
 Creating a WordPress attachment (metadata plus provider map, no local file required) from a remote object when it is used in WordPress.
 _Avoid_: Import From Folder (filesystem), sideload, sync (ambiguous with bound gallery)
 
 **Bind target**:
-A media folder or a remote prefix that a bound gallery is bound to.
+A media folder (any folder residence) or an unmanaged prefix that a bound gallery is bound to.
 _Avoid_: Source (that is the source group), location, folder
 
 **Bound gallery**:

@@ -8,6 +8,8 @@
 namespace WPChill\Folders\Folders;
 
 use WPChill\Folders\Memberships\Membership_Repository;
+use WPChill\Folders\Storage\Connection_Service;
+use WPChill\Folders\Storage\Folder_Transfer_State;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,16 +29,96 @@ final class Folder_Service {
 	private $memberships;
 
 	/**
-	 * @param Folder_Repository              $repository  Repository.
-	 * @param Membership_Repository|null $memberships Optional membership store.
+	 * @var Connection_Service|null
 	 */
-	public function __construct( Folder_Repository $repository, ?Membership_Repository $memberships = null ) {
-		$this->repository  = $repository;
-		$this->memberships = $memberships;
+	private $connections;
+
+	/**
+	 * @var Folder_Transfer_State|null
+	 */
+	private $transfer_state;
+
+	/**
+	 * @param Folder_Repository          $repository     Repository.
+	 * @param Membership_Repository|null $memberships    Optional membership store.
+	 * @param Connection_Service|null    $connections    Optional storage connections.
+	 * @param Folder_Transfer_State|null $transfer_state Optional active folder transfer.
+	 */
+	public function __construct(
+		Folder_Repository $repository,
+		?Membership_Repository $memberships = null,
+		?Connection_Service $connections = null,
+		?Folder_Transfer_State $transfer_state = null
+	) {
+		$this->repository     = $repository;
+		$this->memberships    = $memberships;
+		$this->connections    = $connections;
+		$this->transfer_state = $transfer_state;
 	}
 
 	/**
-	 * @param array $input Input with name and optional parent_id, menu_order.
+	 * @param int $id Folder id.
+	 * @return array|null Presented folder, or null.
+	 */
+	public function find( $id ) {
+		$row = $this->repository->find( (int) $id );
+		return null === $row ? null : $this->present( $row );
+	}
+
+	/**
+	 * @param array $row Presented or raw folder row.
+	 * @return bool
+	 */
+	public function has_storage_residence( array $row ) {
+		$connection_id = isset( $row['connection_id'] ) ? trim( (string) $row['connection_id'] ) : '';
+		$remote_prefix = isset( $row['remote_prefix'] ) ? trim( (string) $row['remote_prefix'] ) : '';
+		return '' !== $connection_id && '' !== $remote_prefix;
+	}
+
+	/**
+	 * Flip or clear folder residence (folder transfer enqueue).
+	 *
+	 * @param int   $id    Folder id.
+	 * @param array $input connection_id, remote_prefix, optional parent_id.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function set_residence( $id, array $input ) {
+		$id = (int) $id;
+		if ( null === $this->repository->find( $id ) ) {
+			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
+		}
+
+		$locked = $this->locked_error( $id );
+		if ( null !== $locked ) {
+			return $locked;
+		}
+
+		$connection_id = array_key_exists( 'connection_id', $input ) ? $input['connection_id'] : null;
+		$remote_prefix = array_key_exists( 'remote_prefix', $input ) ? $input['remote_prefix'] : null;
+
+		$data = array(
+			'connection_id' => null === $connection_id || '' === (string) $connection_id ? null : (string) $connection_id,
+			'remote_prefix' => null === $remote_prefix || '' === (string) $remote_prefix ? null : (string) $remote_prefix,
+		);
+
+		if ( array_key_exists( 'parent_id', $input ) ) {
+			$parent_id = $this->normalize_parent_id( $input['parent_id'] );
+			if ( is_array( $parent_id ) || ( is_object( $parent_id ) && is_a( $parent_id, 'WP_Error' ) ) ) {
+				return $parent_id;
+			}
+			$data['parent_id'] = $parent_id;
+		}
+
+		$updated = $this->repository->update( $id, $data );
+		if ( null === $updated ) {
+			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
+		}
+
+		return $this->present( $updated );
+	}
+
+	/**
+	 * @param array $input Input with name and optional parent_id, menu_order, connection_id, remote_prefix.
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
 	public function create( array $input ) {
@@ -57,6 +139,23 @@ final class Folder_Service {
 			$slug = 'folder';
 		}
 
+		$parent_row = null;
+		if ( null !== $parent_id ) {
+			$parent_row = $this->present( $this->repository->find( $parent_id ) );
+		}
+
+		$residence = $this->normalize_create_residence( $input, $slug, $parent_row );
+		if ( is_array( $residence ) && isset( $residence['code'], $residence['message'] ) ) {
+			return $residence;
+		}
+		if ( is_object( $residence ) && is_a( $residence, 'WP_Error' ) ) {
+			return $residence;
+		}
+
+		if ( null !== $residence['connection_id'] && empty( $residence['inherited_from_parent'] ) ) {
+			$parent_id = null;
+		}
+
 		$row = $this->repository->insert(
 			array(
 				'name'          => $name,
@@ -64,6 +163,8 @@ final class Folder_Service {
 				'parent_id'     => $parent_id,
 				'menu_order'    => isset( $input['menu_order'] ) ? (int) $input['menu_order'] : 0,
 				'owner_user_id' => null,
+				'connection_id' => $residence['connection_id'],
+				'remote_prefix' => $residence['remote_prefix'],
 			)
 		);
 
@@ -88,7 +189,10 @@ final class Folder_Service {
 		$by_parent = array();
 		foreach ( $this->repository->all_flat() as $row ) {
 			$presented = $this->present( $row );
-			$key       = null === $presented['parent_id'] ? 0 : (int) $presented['parent_id'];
+			if ( $this->has_storage_residence( $presented ) ) {
+				continue;
+			}
+			$key = null === $presented['parent_id'] ? 0 : (int) $presented['parent_id'];
 			if ( ! isset( $by_parent[ $key ] ) ) {
 				$by_parent[ $key ] = array();
 			}
@@ -96,6 +200,24 @@ final class Folder_Service {
 		}
 
 		return $this->build_tree_nodes( $by_parent, 0 );
+	}
+
+	/**
+	 * Media folders with storage residence on this connection.
+	 *
+	 * @param string $connection_id Storage connection id.
+	 * @return array[]
+	 */
+	public function list_for_connection( $connection_id ) {
+		$connection_id = (string) $connection_id;
+		$out           = array();
+		foreach ( $this->repository->all_flat() as $row ) {
+			$presented = $this->present( $row );
+			if ( $connection_id === (string) $presented['connection_id'] ) {
+				$out[] = $presented;
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -118,6 +240,11 @@ final class Folder_Service {
 		$existing = $this->repository->find( $id );
 		if ( null === $existing ) {
 			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
+		}
+
+		$locked = $this->locked_error( $id );
+		if ( null !== $locked ) {
+			return $locked;
 		}
 
 		$data = array();
@@ -175,8 +302,20 @@ final class Folder_Service {
 			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
 		}
 
-		$ids = $this->collect_descendant_ids( $id );
+		$locked = $this->locked_error( $id );
+		if ( null !== $locked ) {
+			return $locked;
+		}
+
+		$ids   = $this->collect_descendant_ids( $id );
 		$ids[] = $id;
+
+		foreach ( $ids as $folder_id ) {
+			$child_locked = $this->locked_error( (int) $folder_id );
+			if ( null !== $child_locked ) {
+				return $child_locked;
+			}
+		}
 
 		foreach ( $ids as $folder_id ) {
 			if ( null !== $this->memberships ) {
@@ -195,7 +334,7 @@ final class Folder_Service {
 	 * @return int[]
 	 */
 	private function collect_descendant_ids( $id ) {
-		$id      = (int) $id;
+		$id        = (int) $id;
 		$by_parent = array();
 		foreach ( $this->repository->all_flat() as $row ) {
 			$parent_key = null === $row['parent_id'] || '' === $row['parent_id'] ? 0 : (int) $row['parent_id'];
@@ -225,6 +364,9 @@ final class Folder_Service {
 	 * @return array
 	 */
 	private function present( array $row ) {
+		$connection_id = isset( $row['connection_id'] ) ? trim( (string) $row['connection_id'] ) : '';
+		$remote_prefix = isset( $row['remote_prefix'] ) ? trim( (string) $row['remote_prefix'] ) : '';
+
 		return array(
 			'id'            => (int) $row['id'],
 			'name'          => (string) $row['name'],
@@ -232,7 +374,118 @@ final class Folder_Service {
 			'parent_id'     => null === $row['parent_id'] || '' === $row['parent_id'] ? null : (int) $row['parent_id'],
 			'menu_order'    => (int) $row['menu_order'],
 			'owner_user_id' => null === $row['owner_user_id'] || '' === $row['owner_user_id'] ? null : (int) $row['owner_user_id'],
+			'connection_id' => '' === $connection_id ? null : $connection_id,
+			'remote_prefix' => '' === $remote_prefix ? null : $remote_prefix,
 		);
+	}
+
+	/**
+	 * @param int $folder_id Media folder id.
+	 * @return \WP_Error|array{code:string,message:string}|null
+	 */
+	private function locked_error( $folder_id ) {
+		if ( null === $this->transfer_state || ! $this->transfer_state->is_folder_locked( (int) $folder_id ) ) {
+			return null;
+		}
+		return $this->error(
+			'wpchill_folders_folder_locked',
+			$this->translate( 'This media folder is locked while a folder transfer is running.' ),
+			409
+		);
+	}
+
+	/**
+	 * @param array      $input      Create input.
+	 * @param string     $slug       Folder slug.
+	 * @param array|null $parent_row Presented parent row when creating under a parent.
+	 * @return array{connection_id:?string,remote_prefix:?string,inherited_from_parent?:bool}|\WP_Error|array{code:string,message:string}
+	 */
+	private function normalize_create_residence( array $input, $slug, $parent_row = null ) {
+		$connection_id = isset( $input['connection_id'] ) ? trim( (string) $input['connection_id'] ) : '';
+		$remote_prefix_input = isset( $input['remote_prefix'] ) ? trim( (string) $input['remote_prefix'] ) : '';
+
+		if ( '' === $connection_id ) {
+			if ( '' !== $remote_prefix_input ) {
+				return $this->error(
+					'wpchill_folders_invalid_residence',
+					$this->translate( 'A remote prefix requires a storage connection.' )
+				);
+			}
+			if ( is_array( $parent_row ) && $this->has_storage_residence( $parent_row ) ) {
+				$parent_prefix = (string) $parent_row['remote_prefix'];
+				$remote_prefix = $parent_prefix . (string) $slug . '/';
+				$taken         = $this->residence_taken( (string) $parent_row['connection_id'], $remote_prefix );
+				if ( null !== $taken ) {
+					return $taken;
+				}
+				return array(
+					'connection_id'         => (string) $parent_row['connection_id'],
+					'remote_prefix'         => $remote_prefix,
+					'inherited_from_parent' => true,
+				);
+			}
+
+			return array(
+				'connection_id' => null,
+				'remote_prefix' => null,
+			);
+		}
+
+		if ( null === $this->connections || null === $this->connections->find( $connection_id ) ) {
+			return $this->error( 'wpchill_folders_connection_not_found', $this->translate( 'Storage connection not found.' ), 404 );
+		}
+
+		if ( '' !== $remote_prefix_input ) {
+			$remote_prefix = $this->normalize_remote_prefix( $remote_prefix_input );
+			if ( is_array( $remote_prefix ) || ( is_object( $remote_prefix ) && is_a( $remote_prefix, 'WP_Error' ) ) ) {
+				return $remote_prefix;
+			}
+		} else {
+			$remote_prefix = (string) $slug . '/';
+		}
+
+		$taken = $this->residence_taken( $connection_id, $remote_prefix );
+		if ( null !== $taken ) {
+			return $taken;
+		}
+
+		return array(
+			'connection_id' => $connection_id,
+			'remote_prefix' => $remote_prefix,
+		);
+	}
+
+	/**
+	 * @param string $connection_id Storage connection id.
+	 * @param string $remote_prefix Remote prefix.
+	 * @return array{code:string,message:string}|\WP_Error|null
+	 */
+	private function residence_taken( $connection_id, $remote_prefix ) {
+		foreach ( $this->repository->all_flat() as $row ) {
+			$presented = $this->present( $row );
+			if ( (string) $connection_id === (string) $presented['connection_id'] && (string) $remote_prefix === (string) $presented['remote_prefix'] ) {
+				return $this->error( 'wpchill_folders_residence_taken', $this->translate( 'A media folder already has that remote prefix on this storage connection.' ) );
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * @param string $prefix Raw remote prefix.
+	 * @return string|array{code:string,message:string}|\WP_Error
+	 */
+	private function normalize_remote_prefix( $prefix ) {
+		$prefix = trim( str_replace( '\\', '/', (string) $prefix ), '/' );
+		if ( '' === $prefix || false !== strpos( $prefix, '//' ) ) {
+			return $this->error( 'wpchill_folders_invalid_prefix', $this->translate( 'Remote prefix is invalid.' ) );
+		}
+		$segments = explode( '/', $prefix );
+		foreach ( $segments as $segment ) {
+			if ( '' === $segment || '.' === $segment || '..' === $segment ) {
+				return $this->error( 'wpchill_folders_invalid_prefix', $this->translate( 'Remote prefix is invalid.' ) );
+			}
+		}
+		return $prefix . '/';
 	}
 
 	/**
@@ -322,5 +575,13 @@ final class Folder_Service {
 			'message' => $message,
 			'data'    => array( 'status' => $status ),
 		);
+	}
+
+	/**
+	 * @param string $text Text.
+	 * @return string
+	 */
+	private function translate( $text ) {
+		return function_exists( '__' ) ? __( $text, 'wpchill-folders' ) : $text;
 	}
 }

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 interface Folder_Repository {
 
 	/**
-	 * @param array $row Folder row to insert (name, slug, parent_id, menu_order, owner_user_id).
+	 * @param array $row Folder row to insert (name, slug, parent_id, menu_order, owner_user_id, connection_id, remote_prefix).
 	 * @return array Created folder row with id.
 	 */
 	public function insert( array $row );

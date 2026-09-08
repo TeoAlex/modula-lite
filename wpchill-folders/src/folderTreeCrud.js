@@ -7,6 +7,7 @@ import {
 	FOLDER_VIEW_UNCATEGORIZED,
 	parseFolderView,
 } from './mediaLibraryView';
+import { parseSourceGroupView, isStorageResidenceFolderView, visibleSourceGroups } from './sourceGroups';
 
 const FOLDERS_COLLECTION_PATH = '/wpchill-folders/v1/folders';
 
@@ -36,13 +37,160 @@ export function parentIdForCreate(selectedView) {
 }
 
 /**
- * @param {Object}          args          Create args.
- * @param {unknown}         args.name     Media folder name.
- * @param {unknown}         [args.parentId] Parent media folder id or view.
+ * @param {unknown} selectedView   Current organizer view.
+ * @param {unknown} sourceChildren Loaded source-group children by group id.
+ * @return {string|null} Connection id that owns a storage-residence folder view.
+ */
+export function connectionIdForStorageResidenceFolder(
+	selectedView,
+	sourceChildren
+) {
+	const folderId = Number(selectedView);
+	if (!Number.isInteger(folderId) || folderId <= 0) {
+		return null;
+	}
+	if (!sourceChildren || typeof sourceChildren !== 'object') {
+		return null;
+	}
+
+	for (const [groupId, groupMap] of Object.entries(sourceChildren)) {
+		if (!groupMap || typeof groupMap !== 'object') {
+			continue;
+		}
+		for (const nodes of Object.values(groupMap)) {
+			if (!Array.isArray(nodes)) {
+				continue;
+			}
+			if (
+				nodes.some(
+					(node) =>
+						node &&
+						node.kind === 'folder' &&
+						Number(node.folderId) === folderId
+				)
+			) {
+				return groupId;
+			}
+		}
+	}
+
+	return null;
+}
+
+/**
+ * @param {Object}                          [args]               View + entitlement.
+ * @param {unknown}                         [args.selectedView]  Current organizer view.
+ * @param {Array<{ id: string }>}           [args.sourceGroups]  Visible source groups.
+ * @param {unknown}                         [args.storage]       Host storage entitlement.
+ * @return {string|null} Connection id to preselect, or null for local / nested inherit.
+ */
+export function connectionIdForCreate({
+	selectedView,
+	sourceGroups,
+	storage,
+	sourceChildren,
+} = {}) {
+	if (storage !== true) {
+		return null;
+	}
+
+	if (isStorageResidenceFolderView(selectedView, sourceChildren)) {
+		return null;
+	}
+
+	const parsed = parseSourceGroupView(selectedView, sourceGroups);
+	if (parsed) {
+		return parsed.groupId;
+	}
+
+	return null;
+}
+
+/**
+ * @param {Object}                          [args]               Boot data.
+ * @param {unknown}                         [args.storage]       Host storage entitlement.
+ * @param {Array<{ id: string }>}           [args.sourceGroups]  Registered source groups.
+ * @param {unknown}                         [args.selectedView]  Current organizer view.
+ * @param {unknown}                         [args.sourceChildren] Loaded source-group children.
+ * @return {boolean} Whether New folder shows a connection picker.
+ */
+export function shouldShowConnectionPicker({
+	storage,
+	sourceGroups,
+	selectedView,
+	sourceChildren,
+} = {}) {
+	if (isStorageResidenceFolderView(selectedView, sourceChildren)) {
+		return false;
+	}
+	return visibleSourceGroups({ storage, sourceGroups }).length > 0;
+}
+
+/**
+ * Label for Add as media folder from an unmanaged prefix key.
+ *
+ * @param {unknown} remotePrefix Remote prefix (e.g. Weddings/).
+ * @return {string} Last path segment, or empty.
+ */
+export function nameFromRemotePrefix(remotePrefix) {
+	if (typeof remotePrefix !== 'string') {
+		return '';
+	}
+	const trimmed = remotePrefix.replace(/^\/+|\/+$/g, '');
+	if (trimmed === '') {
+		return '';
+	}
+	const parts = trimmed.split('/');
+	return parts[parts.length - 1] || '';
+}
+
+/**
+ * Whether the unmanaged-prefix kebab shows Add as media folder.
+ *
+ * @param {Object}  [args]         Boot data.
+ * @param {unknown} [args.storage] Host storage entitlement.
+ * @return {boolean} Whether the action is available.
+ */
+export function shouldShowAddAsMediaFolder({ storage } = {}) {
+	return storage === true;
+}
+
+/**
+ * @param {Object}          args               Create args.
+ * @param {unknown}         args.name          Media folder name.
+ * @param {unknown}         [args.parentId]    Parent media folder id or view.
+ * @param {unknown}         [args.connectionId] Storage connection id.
+ * @param {unknown}         [args.remotePrefix] Explicit remote prefix (Add as media folder).
  * @return {{path: string, method: string, data: Object}} apiFetch request.
  */
-export function createFolderRequest({ name, parentId } = {}) {
+export function createFolderRequest({
+	name,
+	parentId,
+	connectionId,
+	remotePrefix,
+} = {}) {
 	const data = { name: trimmedFolderName(name) };
+	const connection =
+		typeof connectionId === 'string' && connectionId !== ''
+			? connectionId
+			: '';
+	const prefix =
+		typeof remotePrefix === 'string' && remotePrefix !== ''
+			? remotePrefix
+			: '';
+
+	if (connection !== '') {
+		data.connection_id = connection;
+		if (prefix !== '') {
+			data.remote_prefix = prefix;
+		}
+		return {
+			path: FOLDERS_COLLECTION_PATH,
+			method: 'POST',
+			data,
+		};
+	}
+
 	const parent = parentIdForCreate(parentId);
 
 	if (parent !== null) {
@@ -54,6 +202,31 @@ export function createFolderRequest({ name, parentId } = {}) {
 		method: 'POST',
 		data,
 	};
+}
+
+/**
+ * Add an unmanaged prefix as a media folder (no ingest).
+ *
+ * @param {Object}  args               Args.
+ * @param {unknown} args.connectionId  Storage connection id.
+ * @param {unknown} args.remotePrefix  Unmanaged remote prefix.
+ * @param {unknown} [args.name]        Optional display name; defaults from the prefix.
+ * @return {{path: string, method: string, data: Object}} apiFetch request.
+ */
+export function addAsMediaFolderRequest({
+	connectionId,
+	remotePrefix,
+	name,
+} = {}) {
+	const label =
+		typeof name === 'string' && trimmedFolderName(name) !== ''
+			? trimmedFolderName(name)
+			: nameFromRemotePrefix(remotePrefix);
+	return createFolderRequest({
+		name: label,
+		connectionId,
+		remotePrefix,
+	});
 }
 
 /**
@@ -210,6 +383,10 @@ export function viewAfterDeletingFolder(selectedView, deletedId, tree) {
 	const parsed = parseFolderView(selectedView);
 	if (parsed === FOLDER_VIEW_ALL || parsed === FOLDER_VIEW_UNCATEGORIZED) {
 		return parsed;
+	}
+
+	if (Number(parsed) === Number(deletedId)) {
+		return FOLDER_VIEW_ALL;
 	}
 
 	const removed = collectFolderAndDescendantIds(tree, deletedId);

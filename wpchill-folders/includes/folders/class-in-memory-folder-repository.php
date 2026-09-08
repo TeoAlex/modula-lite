@@ -28,12 +28,18 @@ final class In_Memory_Folder_Repository implements Folder_Repository {
 	 * {@inheritdoc}
 	 */
 	public function insert( array $row ) {
-		$id                 = $this->next_id++;
-		$row['id']          = $id;
-		$row['parent_id']   = array_key_exists( 'parent_id', $row ) ? $row['parent_id'] : null;
-		$row['menu_order']  = isset( $row['menu_order'] ) ? (int) $row['menu_order'] : 0;
+		$id                   = $this->next_id++;
+		$row['id']            = $id;
+		$row['parent_id']     = array_key_exists( 'parent_id', $row ) ? $row['parent_id'] : null;
+		$row['menu_order']    = isset( $row['menu_order'] ) ? (int) $row['menu_order'] : 0;
 		$row['owner_user_id'] = array_key_exists( 'owner_user_id', $row ) ? $row['owner_user_id'] : null;
-		$this->rows[ $id ]  = $row;
+		$row['connection_id'] = array_key_exists( 'connection_id', $row ) && null !== $row['connection_id'] && '' !== (string) $row['connection_id']
+			? (string) $row['connection_id']
+			: null;
+		$row['remote_prefix'] = array_key_exists( 'remote_prefix', $row ) && null !== $row['remote_prefix'] && '' !== (string) $row['remote_prefix']
+			? (string) $row['remote_prefix']
+			: null;
+		$this->rows[ $id ]    = $row;
 		return $this->rows[ $id ];
 	}
 

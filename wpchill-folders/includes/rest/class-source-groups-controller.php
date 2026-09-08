@@ -7,6 +7,7 @@
 
 namespace WPChill\Folders\Rest;
 
+use WPChill\Folders\Folders\Folder_Service;
 use WPChill\Folders\Plugin;
 use WPChill\Folders\Storage\Ingest_Service;
 use WPChill\Folders\Storage\Library_Offload_Service;
@@ -43,6 +44,11 @@ final class Source_Groups_Controller {
 	 * @var Library_Offload_Service|null
 	 */
 	private static $offload_service = null;
+
+	/**
+	 * @var Folder_Service|null
+	 */
+	private static $folder_service = null;
 
 	/**
 	 * @return void
@@ -189,6 +195,14 @@ final class Source_Groups_Controller {
 	 */
 	public static function set_offload_service( Library_Offload_Service $service ) {
 		self::$offload_service = $service;
+	}
+
+	/**
+	 * @param Folder_Service $service Folder service override (tests).
+	 * @return void
+	 */
+	public static function set_folder_service( Folder_Service $service ) {
+		self::$folder_service = $service;
 	}
 
 	/**
@@ -374,9 +388,74 @@ final class Source_Groups_Controller {
 
 		$children = self::mark_ingested_children( $id, $children );
 
+		$folder_service = self::folder_service();
+		if ( null !== $folder_service ) {
+			$children = self::merge_folder_residence_children(
+				$parent_key,
+				$children,
+				$folder_service->list_for_connection( $id )
+			);
+		}
+
 		return array(
 			'children' => array_values( $children ),
 		);
+	}
+
+	/**
+	 * Paint storage-residence media folders in place of matching live prefixes.
+	 *
+	 * Empty folders (WordPress rows with no marker object) still appear. A live
+	 * prefix with no media folder stays an unmanaged prefix.
+	 *
+	 * @param string  $parent_key    Remote prefix of the listing, empty at connection root.
+	 * @param array[] $live_children Live delimiter children.
+	 * @param array[] $folders       Media folders with storage residence on this connection.
+	 * @return array[]
+	 */
+	public static function merge_folder_residence_children( $parent_key, array $live_children, array $folders ) {
+		$folders_here = array();
+		foreach ( $folders as $folder ) {
+			if ( ! is_array( $folder ) ) {
+				continue;
+			}
+			$prefix = isset( $folder['remote_prefix'] ) ? (string) $folder['remote_prefix'] : '';
+			if ( ! self::is_direct_child_prefix( (string) $parent_key, $prefix ) ) {
+				continue;
+			}
+			$folders_here[ $prefix ] = $folder;
+		}
+
+		$emitted  = array();
+		$prefixes = array();
+		$objects  = array();
+
+		foreach ( $live_children as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$kind = isset( $row['kind'] ) ? (string) $row['kind'] : '';
+			$key  = isset( $row['key'] ) ? (string) $row['key'] : '';
+			if ( 'object' === $kind ) {
+				$objects[] = $row;
+				continue;
+			}
+			if ( 'prefix' === $kind && isset( $folders_here[ $key ] ) ) {
+				$prefixes[]      = self::present_residence_child( $folders_here[ $key ] );
+				$emitted[ $key ] = true;
+				continue;
+			}
+			$prefixes[] = $row;
+		}
+
+		foreach ( $folders_here as $key => $folder ) {
+			if ( isset( $emitted[ $key ] ) ) {
+				continue;
+			}
+			$prefixes[] = self::present_residence_child( $folder );
+		}
+
+		return array_merge( $prefixes, $objects );
 	}
 
 	/**
@@ -463,6 +542,7 @@ final class Source_Groups_Controller {
 	public static function transfer_payload( $request ) {
 		$id         = '';
 		$parent_key = '';
+		$folder_id  = null;
 
 		if ( is_object( $request ) && method_exists( $request, 'get_param' ) ) {
 			$id  = (string) $request->get_param( 'id' );
@@ -470,9 +550,32 @@ final class Source_Groups_Controller {
 			if ( null !== $raw ) {
 				$parent_key = (string) $raw;
 			}
+			$folder_raw = $request->get_param( 'folder_id' );
+			if ( null !== $folder_raw && '' !== $folder_raw ) {
+				$folder_id = (int) $folder_raw;
+			}
 		}
 
-		return self::transfer_service()->transfer( $id, $parent_key, self::file_from_request( $request ) );
+		$result = self::transfer_service()->transfer( $id, $parent_key, self::file_from_request( $request ) );
+		if ( self::is_error( $result ) ) {
+			return $result;
+		}
+
+		if ( null !== $folder_id && $folder_id > 0 && isset( $result['attachment_id'] ) ) {
+			$assigned = Folders_Controller::membership_service()->assign(
+				array(
+					'folder_id'   => $folder_id,
+					'object_id'   => (int) $result['attachment_id'],
+					'object_type' => 'attachment',
+				)
+			);
+			if ( self::is_error( $assigned ) ) {
+				return $assigned;
+			}
+			$result['folder_id'] = $folder_id;
+		}
+
+		return $result;
 	}
 
 	/**
@@ -712,6 +815,61 @@ final class Source_Groups_Controller {
 			return true;
 		}
 		return is_array( $value ) && isset( $value['code'], $value['message'] );
+	}
+
+	/**
+	 * @return Folder_Service|null
+	 */
+	private static function folder_service() {
+		if ( null !== self::$folder_service ) {
+			return self::$folder_service;
+		}
+
+		if ( isset( $GLOBALS['wpdb'] ) && is_object( $GLOBALS['wpdb'] ) ) {
+			return Folders_Controller::service();
+		}
+
+		return null;
+	}
+
+	/**
+	 * @param array $folder Presented media folder row.
+	 * @return array
+	 */
+	private static function present_residence_child( array $folder ) {
+		return array(
+			'key'       => (string) $folder['remote_prefix'],
+			'name'      => (string) $folder['name'],
+			'kind'      => 'folder',
+			'folder_id' => (int) $folder['id'],
+			'ingested'  => false,
+		);
+	}
+
+	/**
+	 * Whether $prefix is a direct child of $parent_key (one extra slug segment).
+	 *
+	 * @param string $parent_key Parent remote prefix, empty at connection root.
+	 * @param string $prefix     Candidate remote prefix.
+	 * @return bool
+	 */
+	private static function is_direct_child_prefix( $parent_key, $prefix ) {
+		$parent_key = (string) $parent_key;
+		$prefix     = (string) $prefix;
+		if ( '' === $prefix || $parent_key === $prefix ) {
+			return false;
+		}
+		if ( '/' !== substr( $prefix, -1 ) ) {
+			return false;
+		}
+		if ( '' !== $parent_key ) {
+			if ( 0 !== strpos( $prefix, $parent_key ) ) {
+				return false;
+			}
+			$prefix = substr( $prefix, strlen( $parent_key ) );
+		}
+		$slug = substr( $prefix, 0, -1 );
+		return '' !== $slug && false === strpos( $slug, '/' );
 	}
 
 	/**

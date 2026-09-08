@@ -32,12 +32,17 @@ import {
 	shouldRefreshAfterMove,
 } from './attachmentAssign';
 import {
+	addAsMediaFolderRequest,
+	connectionIdForCreate,
+	connectionIdForStorageResidenceFolder,
 	createFolderRequest,
 	deleteFolderRequest,
 	mediaFolderCount,
 	parentIdForCreate,
 	renameFolderRequest,
 	restErrorMessage,
+	shouldShowAddAsMediaFolder,
+	shouldShowConnectionPicker,
 	treeRequest,
 	trimmedFolderName,
 	unwrapTreeResponse,
@@ -77,6 +82,7 @@ import {
 	childrenFromPayload,
 	ingestRequest,
 	isStorageOrganizerView,
+	isStorageResidenceFolderView,
 	parseSourceGroupView,
 	sourceGroupChildrenRequest,
 	sourceGroupPrefixView,
@@ -254,6 +260,7 @@ export default function MediaLibrarySidebar({
 		(view) => {
 			const uploaderOptions = {
 				sourceGroups: extraSourceGroups,
+				sourceChildren,
 				restUrl:
 					typeof window !== 'undefined'
 						? window.wpchillFoldersMediaLibrary?.restUrl
@@ -282,7 +289,7 @@ export default function MediaLibrarySidebar({
 				uploaderOptions
 			);
 		},
-		[extraSourceGroups, libraryMode, mediaFrame]
+		[extraSourceGroups, sourceChildren, libraryMode, mediaFrame]
 	);
 
 	const loadSourceGroupChildren = useCallback(
@@ -333,6 +340,29 @@ export default function MediaLibrarySidebar({
 			}
 		},
 		[loadSourceGroupChildren, sourceChildren]
+	);
+
+	const loadTree = useCallback(
+		async (preferredView) => {
+			const data = await apiFetch(treeRequest());
+			const unwrapped = unwrapTreeResponse(data);
+			const nextTree = unwrapped.tree;
+			const resolved = isStorageOrganizerView(
+				preferredView,
+				extraSourceGroups
+			)
+				? preferredView
+				: isStorageResidenceFolderView(preferredView, sourceChildren)
+					? preferredView
+					: resolveFolderView(preferredView, nextTree);
+			setTree(nextTree);
+			setAllCount(unwrapped.allCount);
+			setUncategorizedCount(unwrapped.uncategorizedCount);
+			setSelected(resolved);
+			setStatus('ready');
+			return { nextTree, resolved };
+		},
+		[extraSourceGroups, sourceChildren]
 	);
 
 	const runIngest = useCallback(
@@ -396,27 +426,6 @@ export default function MediaLibrarySidebar({
 			refreshSourceGroupChildren,
 			selected,
 		]
-	);
-
-	const loadTree = useCallback(
-		async (preferredView) => {
-			const data = await apiFetch(treeRequest());
-			const unwrapped = unwrapTreeResponse(data);
-			const nextTree = unwrapped.tree;
-			const resolved = isStorageOrganizerView(
-				preferredView,
-				extraSourceGroups
-			)
-				? preferredView
-				: resolveFolderView(preferredView, nextTree);
-			setTree(nextTree);
-			setAllCount(unwrapped.allCount);
-			setUncategorizedCount(unwrapped.uncategorizedCount);
-			setSelected(resolved);
-			setStatus('ready');
-			return { nextTree, resolved };
-		},
-		[extraSourceGroups]
 	);
 
 	useEffect(() => {
@@ -743,14 +752,69 @@ export default function MediaLibrarySidebar({
 	}, [extraSourceGroups, refreshSourceGroupChildren, selected]);
 
 	const openCreate = (parentId) => {
+		const nested = parentId !== undefined && parentId !== null;
+		const createParentId = nested
+			? parentId
+			: parentIdForCreate(selected);
+		const selectedConnectionId = nested
+			? ''
+			: connectionIdForCreate({
+					selectedView: selected,
+					sourceGroups: extraSourceGroups,
+					storage,
+					sourceChildren,
+				}) || '';
 		setNameDialog({
 			type: 'create',
-			parentId: parentId ?? parentIdForCreate(selected),
+			parentId: createParentId,
+			connectionId: selectedConnectionId,
+			refreshConnectionId:
+				selectedConnectionId ||
+				connectionIdForStorageResidenceFolder(
+					createParentId,
+					sourceChildren
+				) ||
+				'',
+			showConnectionPicker:
+				!nested &&
+				shouldShowConnectionPicker({
+					storage,
+					sourceGroups: extraSourceGroups,
+					selectedView: selected,
+					sourceChildren,
+				}),
 			title: __('New media folder', 'wpchill-folders'),
 			confirmLabel: __('Create', 'wpchill-folders'),
 			initialName: '',
 		});
 	};
+
+	const runAddAsMediaFolder = useCallback(
+		async (groupId, prefixKey) => {
+			try {
+				await apiFetch(
+					addAsMediaFolderRequest({
+						connectionId: groupId,
+						remotePrefix: prefixKey,
+					})
+				);
+				setError('');
+				await loadTree(selected);
+				await refreshSourceGroupChildren(groupId);
+			} catch (err) {
+				setError(
+					restErrorMessage(
+						err,
+						__(
+							'Could not add that prefix as a media folder.',
+							'wpchill-folders'
+						)
+					)
+				);
+			}
+		},
+		[loadTree, refreshSourceGroupChildren, selected]
+	);
 
 	const openRename = (id, name) => {
 		setNameDialog({
@@ -762,7 +826,7 @@ export default function MediaLibrarySidebar({
 		});
 	};
 
-	const submitNameDialog = async (rawName) => {
+	const submitNameDialog = async (rawName, connectionId = '') => {
 		const name = trimmedFolderName(rawName);
 		if (!name || !nameDialog) {
 			return;
@@ -773,6 +837,10 @@ export default function MediaLibrarySidebar({
 					createFolderRequest({
 						name,
 						parentId: nameDialog.parentId,
+						connectionId:
+							typeof connectionId === 'string'
+								? connectionId
+								: '',
 					})
 				);
 			} else {
@@ -783,6 +851,32 @@ export default function MediaLibrarySidebar({
 			setNameDialog(null);
 			setError('');
 			await loadTree(selected);
+			const refreshId =
+				(typeof connectionId === 'string' && connectionId !== ''
+					? connectionId
+					: '') ||
+				(typeof nameDialog.refreshConnectionId === 'string'
+					? nameDialog.refreshConnectionId
+					: '');
+			if (nameDialog.type === 'create' && refreshId !== '') {
+				await refreshSourceGroupChildren(refreshId);
+			} else if (isStorageOrganizerView(selected, extraSourceGroups)) {
+				const parsed = parseSourceGroupView(
+					selected,
+					extraSourceGroups
+				);
+				if (parsed) {
+					await refreshSourceGroupChildren(parsed.groupId);
+				}
+			} else if (isStorageResidenceFolderView(selected, sourceChildren)) {
+				const groupId = connectionIdForStorageResidenceFolder(
+					selected,
+					sourceChildren
+				);
+				if (groupId) {
+					await refreshSourceGroupChildren(groupId);
+				}
+			}
 		} catch (err) {
 			setError(
 				restErrorMessage(
@@ -806,6 +900,9 @@ export default function MediaLibrarySidebar({
 			await apiFetch(deleteFolderRequest({ id: deleteTarget.id }));
 			setDeleteTarget(null);
 			setError('');
+			for (const group of extraSourceGroups) {
+				await refreshSourceGroupChildren(group.id);
+			}
 			const { resolved } = await loadTree(nextView);
 			onSelect(resolved);
 		} catch (err) {
@@ -1113,8 +1210,23 @@ export default function MediaLibrarySidebar({
 												)
 											}
 											onIngest={runIngest}
+											onAddAsMediaFolder={
+												shouldShowAddAsMediaFolder({
+													storage,
+												})
+													? runAddAsMediaFolder
+													: undefined
+											}
 											hostActions={
 												remotePrefixHostActions
+											}
+											mediaFolderHostActions={
+												mediaFolderHostActions
+											}
+											onCreateChild={openCreate}
+											onRename={openRename}
+											onDelete={(id, name) =>
+												setDeleteTarget({ id, name })
 											}
 										/>
 									</li>
@@ -1240,6 +1352,13 @@ export default function MediaLibrarySidebar({
 						title={nameDialog.title}
 						confirmLabel={nameDialog.confirmLabel}
 						initialName={nameDialog.initialName}
+						connections={
+							nameDialog.type === 'create' &&
+							nameDialog.showConnectionPicker
+								? extraSourceGroups
+								: []
+						}
+						initialConnectionId={nameDialog.connectionId || ''}
 						onSubmit={submitNameDialog}
 						onCancel={() => setNameDialog(null)}
 					/>

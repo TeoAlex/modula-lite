@@ -13,6 +13,8 @@ use WPChill\Folders\Folders\Wpdb_Folder_Repository;
 use WPChill\Folders\Memberships\Membership_Service;
 use WPChill\Folders\Memberships\Wpdb_Membership_Repository;
 use WPChill\Folders\Objects\Wp_Attachment_Object_Provider;
+use WPChill\Folders\Plugin;
+use WPChill\Folders\Storage\Folder_Transfer_State;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -70,18 +72,28 @@ final class Folders_Controller {
 					'callback'            => array( __CLASS__, 'create_folder' ),
 					'permission_callback' => array( __CLASS__, 'can_manage' ),
 					'args'                => array(
-						'name' => array(
+						'name'          => array(
 							'required'          => true,
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_text_field',
 						),
-						'parent_id'  => array(
+						'parent_id'     => array(
 							'required' => false,
 							'type'     => 'integer',
 						),
-						'menu_order' => array(
+						'menu_order'    => array(
 							'required' => false,
 							'type'     => 'integer',
+						),
+						'connection_id' => array(
+							'required'          => false,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'remote_prefix' => array(
+							'required'          => false,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
 						),
 					),
 				),
@@ -109,7 +121,7 @@ final class Folders_Controller {
 					'callback'            => array( __CLASS__, 'update_folder' ),
 					'permission_callback' => array( __CLASS__, 'can_manage' ),
 					'args'                => array(
-						'name' => array(
+						'name'       => array(
 							'required'          => false,
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_text_field',
@@ -145,9 +157,17 @@ final class Folders_Controller {
 	 */
 	public static function service() {
 		if ( null === self::$service ) {
+			$connections    = null;
+			$transfer_state = null;
+			if ( self::storage_enabled() ) {
+				$connections    = Connections_Controller::service();
+				$transfer_state = new Folder_Transfer_State();
+			}
 			self::$service = new Folder_Service(
 				self::folder_repository(),
-				new Wpdb_Membership_Repository()
+				new Wpdb_Membership_Repository(),
+				$connections,
+				$transfer_state
 			);
 		}
 		return self::$service;
@@ -215,6 +235,34 @@ final class Folders_Controller {
 		if ( null !== $request->get_param( 'menu_order' ) ) {
 			$input['menu_order'] = $request->get_param( 'menu_order' );
 		}
+		$connection_id = $request->get_param( 'connection_id' );
+		if ( null !== $connection_id && '' !== trim( (string) $connection_id ) ) {
+			if ( ! self::storage_enabled() ) {
+				$message = function_exists( '__' )
+					? __( 'Storage is not enabled.', 'wpchill-folders' )
+					: 'Storage is not enabled.';
+				return new \WP_Error(
+					'wpchill_folders_storage_disabled',
+					$message,
+					array( 'status' => 404 )
+				);
+			}
+			$input['connection_id'] = $connection_id;
+		}
+		$remote_prefix = $request->get_param( 'remote_prefix' );
+		if ( null !== $remote_prefix && '' !== trim( (string) $remote_prefix ) ) {
+			if ( ! self::storage_enabled() ) {
+				$message = function_exists( '__' )
+					? __( 'Storage is not enabled.', 'wpchill-folders' )
+					: 'Storage is not enabled.';
+				return new \WP_Error(
+					'wpchill_folders_storage_disabled',
+					$message,
+					array( 'status' => 404 )
+				);
+			}
+			$input['remote_prefix'] = $remote_prefix;
+		}
 
 		$result = self::service()->create( $input );
 		if ( self::is_service_error( $result ) ) {
@@ -280,5 +328,12 @@ final class Folders_Controller {
 			return true;
 		}
 		return is_array( $result ) && isset( $result['code'], $result['message'] );
+	}
+
+	/**
+	 * @return bool
+	 */
+	private static function storage_enabled() {
+		return Plugin::is_loaded() && Plugin::instance()->config()->storage();
 	}
 }

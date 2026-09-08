@@ -407,7 +407,7 @@ wpchill_folders_connections_assert(
 	'connections REST list starts empty'
 );
 
-$create_req = new WPChill_Folders_Test_Request(
+$create_req   = new WPChill_Folders_Test_Request(
 	array(
 		'endpoint'   => 'https://s3.example.com',
 		'region'     => 'auto',
@@ -435,7 +435,7 @@ $patch_req = new WPChill_Folders_Test_Request(
 		'bucket' => 'rest-bucket-2',
 	)
 );
-$patched = \WPChill\Folders\Rest\Connections_Controller::update_connection( $patch_req );
+$patched   = \WPChill\Folders\Rest\Connections_Controller::update_connection( $patch_req );
 wpchill_folders_connections_assert(
 	is_array( $patched ) && 'rest-bucket-2' === $patched['bucket'],
 	'connections REST update changes bucket'
@@ -450,7 +450,7 @@ $test_req = new WPChill_Folders_Test_Request(
 		'bucket'     => 'rest-bucket-2',
 	)
 );
-$tested = \WPChill\Folders\Rest\Connections_Controller::test_connection( $test_req );
+$tested   = \WPChill\Folders\Rest\Connections_Controller::test_connection( $test_req );
 wpchill_folders_connections_assert(
 	is_array( $tested ) && ! empty( $tested['ok'] ),
 	'connections REST test-connection reports ok via injectable tester'

@@ -10,6 +10,7 @@ import {
 	isSourceGroupView,
 	offloadTransferRequest,
 	sourceGroupChildrenRequest,
+	sourceGroupChildView,
 	sourceGroupPrefixView,
 	usesOffloadTransfer,
 	visibleSourceGroups,
@@ -163,6 +164,63 @@ describe('childrenFromPayload', () => {
 				ingested: false,
 			},
 		]);
+	});
+
+	it('keeps a storage-residence media folder in place of a matching prefix', () => {
+		expect(
+			childrenFromPayload({
+				children: [
+					{
+						key: 'weddings/',
+						name: 'Weddings',
+						kind: 'folder',
+						folder_id: 12,
+						ingested: false,
+					},
+					{
+						key: 'photos/',
+						name: 'photos',
+						kind: 'prefix',
+						ingested: false,
+					},
+				],
+			})
+		).toEqual([
+			{
+				key: 'weddings/',
+				name: 'Weddings',
+				kind: 'folder',
+				folderId: 12,
+				ingested: false,
+			},
+			{
+				key: 'photos/',
+				name: 'photos',
+				kind: 'prefix',
+				ingested: false,
+			},
+		]);
+	});
+});
+
+describe('sourceGroupChildView', () => {
+	it('selects a storage-residence media folder by id', () => {
+		expect(
+			sourceGroupChildView('conn-1', {
+				key: 'weddings/',
+				kind: 'folder',
+				folderId: 12,
+			})
+		).toBe(12);
+	});
+
+	it('selects an unmanaged prefix by source-group view token', () => {
+		expect(
+			sourceGroupChildView('conn-1', {
+				key: 'photos/',
+				kind: 'prefix',
+			})
+		).toBe('conn-1::photos/');
 	});
 });
 
