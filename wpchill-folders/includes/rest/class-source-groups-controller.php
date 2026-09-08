@@ -9,8 +9,10 @@ namespace WPChill\Folders\Rest;
 
 use WPChill\Folders\Plugin;
 use WPChill\Folders\Storage\Ingest_Service;
+use WPChill\Folders\Storage\Offload_Transfer_Service;
 use WPChill\Folders\Storage\Option_Provider_Map_Repository;
 use WPChill\Folders\Storage\Provider_Map_Repository;
+use WPChill\Folders\Storage\S3_Compatible_Object_Store;
 use WPChill\Folders\Storage\S3_Compatible_Source_Group_List_Adapter;
 use WPChill\Folders\Storage\Source_Group_List_Adapter;
 
@@ -30,6 +32,11 @@ final class Source_Groups_Controller {
 	 * @var Provider_Map_Repository|null
 	 */
 	private static $provider_maps = null;
+
+	/**
+	 * @var Offload_Transfer_Service|null
+	 */
+	private static $transfer_service = null;
 
 	/**
 	 * @return void
@@ -91,6 +98,23 @@ final class Source_Groups_Controller {
 				),
 			)
 		);
+
+		register_rest_route(
+			WPCHILL_FOLDERS_REST_NAMESPACE,
+			'/source-groups/(?P<id>[a-zA-Z0-9\-]+)/transfer',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'transfer' ),
+				'permission_callback' => array( Status_Controller::class, 'can_view_status' ),
+				'args'                => array(
+					'parent_key' => array(
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -107,6 +131,14 @@ final class Source_Groups_Controller {
 	 */
 	public static function set_provider_maps( Provider_Map_Repository $maps ) {
 		self::$provider_maps = $maps;
+	}
+
+	/**
+	 * @param Offload_Transfer_Service $service Service override (tests).
+	 * @return void
+	 */
+	public static function set_transfer_service( Offload_Transfer_Service $service ) {
+		self::$transfer_service = $service;
 	}
 
 	/**
@@ -131,6 +163,20 @@ final class Source_Groups_Controller {
 			self::$provider_maps = new Option_Provider_Map_Repository();
 		}
 		return self::$provider_maps;
+	}
+
+	/**
+	 * @return Offload_Transfer_Service
+	 */
+	public static function transfer_service() {
+		if ( null === self::$transfer_service ) {
+			self::$transfer_service = new Offload_Transfer_Service(
+				self::ingest_service(),
+				new S3_Compatible_Object_Store(),
+				Connections_Controller::service()
+			);
+		}
+		return self::$transfer_service;
 	}
 
 	/**
@@ -314,6 +360,112 @@ final class Source_Groups_Controller {
 		}
 
 		return self::ingest_service()->ingest( $id, $key, $folder_id );
+	}
+
+	/**
+	 * @param object $request Request with id, optional parent_key, and a file.
+	 * @return \WP_REST_Response|array|\WP_Error
+	 */
+	public static function transfer( $request ) {
+		if ( ! self::storage_enabled() ) {
+			return self::error(
+				'wpchill_folders_storage_disabled',
+				__( 'Storage is not enabled.', 'wpchill-folders' ),
+				404
+			);
+		}
+
+		$payload = self::transfer_payload( $request );
+		if ( self::is_error( $payload ) ) {
+			return $payload;
+		}
+
+		$prepared = self::prepare_upload_response( $payload );
+
+		if ( class_exists( '\WP_REST_Response', false ) ) {
+			return new \WP_REST_Response( $prepared, 200 );
+		}
+
+		return $prepared;
+	}
+
+	/**
+	 * Offload transfer seam (CLI tests and REST). Reuses ingest after the file is on the provider.
+	 *
+	 * @param object $request Request with id, optional parent_key, and a file.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public static function transfer_payload( $request ) {
+		$id         = '';
+		$parent_key = '';
+
+		if ( is_object( $request ) && method_exists( $request, 'get_param' ) ) {
+			$id  = (string) $request->get_param( 'id' );
+			$raw = $request->get_param( 'parent_key' );
+			if ( null !== $raw ) {
+				$parent_key = (string) $raw;
+			}
+		}
+
+		return self::transfer_service()->transfer( $id, $parent_key, self::file_from_request( $request ) );
+	}
+
+	/**
+	 * Shape WordPress media uploader (plupload) expects after FileUploaded.
+	 *
+	 * @param array $payload Transfer result.
+	 * @return array{success:bool,data:array}
+	 */
+	private static function prepare_upload_response( array $payload ) {
+		$id = isset( $payload['attachment_id'] ) ? (int) $payload['attachment_id'] : 0;
+		if ( $id > 0 && function_exists( 'wp_prepare_attachment_for_js' ) ) {
+			$data = wp_prepare_attachment_for_js( $id );
+			if ( is_array( $data ) ) {
+				return array(
+					'success' => true,
+					'data'    => $data,
+				);
+			}
+		}
+
+		$url = '';
+		if ( $id > 0 && function_exists( 'wp_get_attachment_url' ) ) {
+			$found = wp_get_attachment_url( $id );
+			$url   = is_string( $found ) ? $found : '';
+		}
+
+		$filename = isset( $payload['key'] ) ? basename( (string) $payload['key'] ) : '';
+
+		return array(
+			'success' => true,
+			'data'    => array(
+				'id'       => $id,
+				'url'      => $url,
+				'filename' => $filename,
+			),
+		);
+	}
+
+	/**
+	 * @param object $request Request.
+	 * @return array|null
+	 */
+	private static function file_from_request( $request ) {
+		$files = array();
+		if ( is_object( $request ) && method_exists( $request, 'get_file_params' ) ) {
+			$raw = $request->get_file_params();
+			if ( is_array( $raw ) ) {
+				$files = $raw;
+			}
+		}
+
+		foreach ( array( 'file', 'async-upload' ) as $key ) {
+			if ( isset( $files[ $key ] ) && is_array( $files[ $key ] ) ) {
+				return $files[ $key ];
+			}
+		}
+
+		return null;
 	}
 
 	/**

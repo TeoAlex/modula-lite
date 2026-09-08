@@ -4,22 +4,50 @@
 
 import { nextMediaLibraryUrl } from './mediaLibraryView';
 import { modalLibraryProps } from './mediaModalFolders';
-import { nextUploaderMultipartParams } from './uploadFolderAssign';
+import {
+	nextUploaderSettings,
+	rememberWpUploadUrl,
+} from './uploadFolderAssign';
+
+let wpUploadUrl = '';
 
 /**
- * Keep plupload multipart_params in sync with the selected media folder.
+ * @param {unknown} settings Uploader settings object.
+ * @param {unknown} folderView Selected view.
+ * @param {Object}  options    REST + source groups.
+ * @return {void}
+ */
+function applyUploaderSettings(settings, folderView, options) {
+	if (!settings || typeof settings !== 'object') {
+		return;
+	}
+	const remembered = rememberWpUploadUrl(settings.url);
+	if (remembered && !wpUploadUrl) {
+		wpUploadUrl = remembered;
+	}
+	const next = nextUploaderSettings(settings, folderView, options.sourceGroups, {
+		...options,
+		wpUploadUrl: options.wpUploadUrl || wpUploadUrl,
+	});
+	settings.multipart_params = next.multipart_params;
+	if (next.url) {
+		settings.url = next.url;
+	}
+	settings.headers = next.headers;
+}
+
+/**
+ * Keep plupload pointed at core WP upload or offload transfer.
  *
  * @param {unknown} folderView Resolved folder view.
  * @param {Object}  [frame]    Optional wp.media frame.
+ * @param {Object}  [options]  REST + source groups.
  * @return {void}
  */
-export function syncUploaderFolder(folderView, frame) {
+export function syncUploaderFolder(folderView, frame, options = {}) {
 	const defaults = window.wp?.Uploader?.defaults;
 	if (defaults && typeof defaults === 'object') {
-		defaults.multipart_params = nextUploaderMultipartParams(
-			defaults.multipart_params || {},
-			folderView
-		);
+		applyUploaderSettings(defaults, folderView, options);
 	}
 
 	const instances = [
@@ -28,10 +56,7 @@ export function syncUploaderFolder(folderView, frame) {
 	];
 	instances.forEach((uploader) => {
 		if (uploader?.settings) {
-			uploader.settings.multipart_params = nextUploaderMultipartParams(
-				uploader.settings.multipart_params || {},
-				folderView
-			);
+			applyUploaderSettings(uploader.settings, folderView, options);
 		}
 	});
 }
@@ -86,8 +111,8 @@ export function refreshFolderLibrary(folderView, frame) {
  * @param {Object}                       [frame]     Optional wp.media frame.
  * @return {void}
  */
-export function applyFolderSelection(folderView, libraryMode, frame) {
-	syncUploaderFolder(folderView, frame);
+export function applyFolderSelection(folderView, libraryMode, frame, options = {}) {
+	syncUploaderFolder(folderView, frame, options);
 
 	if (libraryMode === 'modal') {
 		const library =

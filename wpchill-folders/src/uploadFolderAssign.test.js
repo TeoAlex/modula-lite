@@ -4,6 +4,7 @@ import {
 } from './mediaLibraryView';
 import {
 	nextUploaderMultipartParams,
+	nextUploaderSettings,
 	uploadFolderParam,
 } from './uploadFolderAssign';
 
@@ -67,5 +68,117 @@ describe('nextUploaderMultipartParams', () => {
 		expect(
 			nextUploaderMultipartParams({ wpchill_folder: '7' }, 'nope')
 		).toEqual({});
+	});
+});
+
+describe('nextUploaderSettings', () => {
+	const groups = [{ id: 'conn-1', label: 'photos' }];
+	const options = {
+		restUrl: 'https://example.test/wp-json/wpchill-folders/v1/',
+		restNonce: 'restnonce',
+		wpUploadUrl: 'https://example.test/wp-admin/async-upload.php',
+	};
+	const wpDefaults = {
+		url: 'https://example.test/wp-admin/async-upload.php',
+		multipart_params: { action: 'upload-attachment', _wpnonce: 'media' },
+		headers: {},
+	};
+
+	it('points plupload at the transfer route when a remote prefix is selected', () => {
+		expect(
+			nextUploaderSettings(
+				wpDefaults,
+				'conn-1::photos/',
+				groups,
+				options
+			)
+		).toEqual({
+			url: 'https://example.test/wp-json/wpchill-folders/v1/source-groups/conn-1/transfer',
+			multipart_params: {
+				action: 'upload-attachment',
+				_wpnonce: 'media',
+				parent_key: 'photos/',
+			},
+			headers: { 'X-WP-Nonce': 'restnonce' },
+		});
+	});
+
+	it('points plupload at the transfer route when the source group root is selected', () => {
+		expect(nextUploaderSettings(wpDefaults, 'conn-1', groups, options)).toEqual(
+			{
+				url: 'https://example.test/wp-json/wpchill-folders/v1/source-groups/conn-1/transfer',
+				multipart_params: {
+					action: 'upload-attachment',
+					_wpnonce: 'media',
+				},
+				headers: { 'X-WP-Nonce': 'restnonce' },
+			}
+		);
+	});
+
+	it('keeps WordPress async-upload when All is selected', () => {
+		expect(
+			nextUploaderSettings(
+				{
+					url: 'https://example.test/wp-json/wpchill-folders/v1/source-groups/conn-1/transfer',
+					multipart_params: {
+						action: 'upload-attachment',
+						parent_key: 'photos/',
+					},
+					headers: { 'X-WP-Nonce': 'restnonce' },
+				},
+				FOLDER_VIEW_ALL,
+				groups,
+				options
+			)
+		).toEqual({
+			url: 'https://example.test/wp-admin/async-upload.php',
+			multipart_params: { action: 'upload-attachment' },
+			headers: {},
+		});
+	});
+
+	it('keeps WordPress async-upload when Uncategorized is selected', () => {
+		expect(
+			nextUploaderSettings(
+				wpDefaults,
+				FOLDER_VIEW_UNCATEGORIZED,
+				groups,
+				options
+			)
+		).toEqual({
+			url: 'https://example.test/wp-admin/async-upload.php',
+			multipart_params: {
+				action: 'upload-attachment',
+				_wpnonce: 'media',
+			},
+			headers: {},
+		});
+	});
+
+	it('keeps WordPress async-upload when a media folder is selected', () => {
+		expect(nextUploaderSettings(wpDefaults, 12, groups, options)).toEqual({
+			url: 'https://example.test/wp-admin/async-upload.php',
+			multipart_params: {
+				action: 'upload-attachment',
+				_wpnonce: 'media',
+				wpchill_folder: '12',
+			},
+			headers: {},
+		});
+	});
+
+	it('does not mutate the existing settings object', () => {
+		const existing = {
+			url: 'https://example.test/wp-admin/async-upload.php',
+			multipart_params: { action: 'upload-attachment' },
+			headers: {},
+		};
+		nextUploaderSettings(existing, 'conn-1', groups, options);
+		expect(existing).toEqual({
+			url: 'https://example.test/wp-admin/async-upload.php',
+			multipart_params: { action: 'upload-attachment' },
+			headers: {},
+		});
 	});
 });

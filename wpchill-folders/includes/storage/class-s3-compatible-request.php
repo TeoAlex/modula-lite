@@ -78,12 +78,13 @@ final class S3_Compatible_Request {
 	 * @param string                $access_key Access key.
 	 * @param string                $secret_key Secret key.
 	 * @param string                $region     Region.
+	 * @param string                $payload    Request body (empty for GET/HEAD).
 	 * @return array{headers:array<string,string>,query:string}
 	 */
-	public static function sign( $method, $host, $path, array $query, $access_key, $secret_key, $region ) {
+	public static function sign( $method, $host, $path, array $query, $access_key, $secret_key, $region, $payload = '' ) {
 		$amz_date     = gmdate( 'Ymd\THis\Z' );
 		$date_stamp   = gmdate( 'Ymd' );
-		$payload_hash = hash( 'sha256', '' );
+		$payload_hash = hash( 'sha256', (string) $payload );
 		$query_string = self::canonical_query( $query );
 
 		$canonical_headers = "host:{$host}\n" . "x-amz-content-sha256:{$payload_hash}\n" . "x-amz-date:{$amz_date}\n";

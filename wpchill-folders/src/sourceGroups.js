@@ -123,6 +123,52 @@ export function sourceGroupChildrenRequest(groupId, parentKey = '') {
 }
 
 /**
+ * Source group root or remote prefix uses offload transfer instead of media_handle_upload.
+ *
+ * @param {unknown}               view   Selected view.
+ * @param {Array<{ id: string }>} groups Visible source groups.
+ * @return {boolean} Whether upload should go to the provider.
+ */
+export function usesOffloadTransfer(view, groups) {
+	return parseSourceGroupView(view, groups) !== null;
+}
+
+/**
+ * @param {unknown} groupId     Source group id.
+ * @param {unknown} [parentKey] Remote prefix.
+ * @return {{ path: string, method: string, data: Object }} Transfer request.
+ */
+export function offloadTransferRequest(groupId, parentKey = '') {
+	const id = encodeURIComponent(String(groupId || ''));
+	const data = {};
+	if (typeof parentKey === 'string' && parentKey !== '') {
+		data.parent_key = parentKey;
+	}
+	return {
+		path: `${SOURCE_GROUPS_COLLECTION_PATH}/${id}/transfer`,
+		method: 'POST',
+		data,
+	};
+}
+
+/**
+ * @param {unknown} restUrl REST collection base (`…/wpchill-folders/v1/`).
+ * @param {unknown} groupId Source group id.
+ * @return {string} Absolute or rooted transfer URL for plupload.
+ */
+export function offloadTransferUrl(restUrl, groupId) {
+	const { path } = offloadTransferRequest(groupId, '');
+	const suffix = path.replace(/^\/wpchill-folders\/v1\//, '');
+	const base = typeof restUrl === 'string' ? restUrl : '';
+	try {
+		const root = base.endsWith('/') ? base : `${base}/`;
+		return new URL(suffix, root).toString();
+	} catch (err) {
+		return `${base.replace(/\/$/, '')}/${suffix}`;
+	}
+}
+
+/**
  * @param {unknown} groupId     Source group id.
  * @param {unknown} key         Remote object key.
  * @param {unknown} [folderId]  Optional media folder id.

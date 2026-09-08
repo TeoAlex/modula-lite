@@ -75,6 +75,7 @@ import {
 	childrenFromPayload,
 	ingestRequest,
 	isStorageOrganizerView,
+	parseSourceGroupView,
 	sourceGroupChildrenRequest,
 	sourceGroupPrefixView,
 	visibleSourceGroups,
@@ -249,14 +250,30 @@ export default function MediaLibrarySidebar({
 
 	const applyView = useCallback(
 		(view) => {
+			const uploaderOptions = {
+				sourceGroups: extraSourceGroups,
+				restUrl:
+					typeof window !== 'undefined'
+						? window.wpchillFoldersMediaLibrary?.restUrl
+						: '',
+				restNonce:
+					typeof window !== 'undefined'
+						? window.wpchillFoldersMediaLibrary?.restNonce
+						: '',
+			};
 			if (isStorageOrganizerView(view, extraSourceGroups)) {
 				if (libraryMode === 'list') {
 					return;
 				}
-				applyFolderSelection(view, libraryMode, mediaFrame);
+				applyFolderSelection(
+					view,
+					libraryMode,
+					mediaFrame,
+					uploaderOptions
+				);
 				return;
 			}
-			applyFolderSelection(view, libraryMode, mediaFrame);
+			applyFolderSelection(view, libraryMode, mediaFrame, uploaderOptions);
 		},
 		[extraSourceGroups, libraryMode, mediaFrame]
 	);
@@ -696,6 +713,16 @@ export default function MediaLibrarySidebar({
 		 * @return {void}
 		 */
 		function onUploaded(event) {
+			if (isStorageOrganizerView(selected, extraSourceGroups)) {
+				const parsed = parseSourceGroupView(
+					selected,
+					extraSourceGroups
+				);
+				if (parsed) {
+					refreshSourceGroupChildren(parsed.groupId);
+				}
+				return;
+			}
 			const id = Number(event.detail?.id);
 			if (typeof selected === 'number' && selected > 0 && id > 0) {
 				runMembershipRequests([id], selected);
@@ -706,7 +733,7 @@ export default function MediaLibrarySidebar({
 		return () => {
 			window.removeEventListener('wpchill-folders-uploaded', onUploaded);
 		};
-	}, [selected]);
+	}, [extraSourceGroups, refreshSourceGroupChildren, selected]);
 
 	const openCreate = (parentId) => {
 		setNameDialog({

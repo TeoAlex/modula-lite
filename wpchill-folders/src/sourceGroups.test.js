@@ -8,8 +8,10 @@ import {
 	ingestedBadgeVisible,
 	isRemotePrefixView,
 	isSourceGroupView,
+	offloadTransferRequest,
 	sourceGroupChildrenRequest,
 	sourceGroupPrefixView,
+	usesOffloadTransfer,
 	visibleSourceGroups,
 } from './sourceGroups';
 import {
@@ -61,6 +63,36 @@ describe('sourceGroupChildrenRequest', () => {
 		expect(sourceGroupChildrenRequest('dummy', 'photos/')).toEqual({
 			path: '/wpchill-folders/v1/source-groups/dummy/children?parent_key=photos%2F',
 			method: 'GET',
+		});
+	});
+});
+
+describe('usesOffloadTransfer', () => {
+	const groups = [{ id: 'conn-1', label: 'photos' }];
+
+	it('is used when a storage source group or remote prefix is selected', () => {
+		expect(usesOffloadTransfer('conn-1', groups)).toBe(true);
+		expect(usesOffloadTransfer('conn-1::photos/', groups)).toBe(true);
+	});
+
+	it('is not used for All, Uncategorized, or a media folder', () => {
+		expect(usesOffloadTransfer('all', groups)).toBe(false);
+		expect(usesOffloadTransfer('uncategorized', groups)).toBe(false);
+		expect(usesOffloadTransfer(12, groups)).toBe(false);
+	});
+});
+
+describe('offloadTransferRequest', () => {
+	it('posts the file to the source-group transfer route', () => {
+		expect(offloadTransferRequest('conn-1', '')).toEqual({
+			path: '/wpchill-folders/v1/source-groups/conn-1/transfer',
+			method: 'POST',
+			data: {},
+		});
+		expect(offloadTransferRequest('conn-1', 'photos/')).toEqual({
+			path: '/wpchill-folders/v1/source-groups/conn-1/transfer',
+			method: 'POST',
+			data: { parent_key: 'photos/' },
 		});
 	});
 });
