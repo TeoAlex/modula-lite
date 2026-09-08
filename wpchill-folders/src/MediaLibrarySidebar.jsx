@@ -71,6 +71,7 @@ import {
 } from './sidebarChrome';
 import { filterFolderTreeByName } from './treeSearch';
 import SourceGroupTree from './SourceGroupTree';
+import LibraryOffloadPanel from './LibraryOffloadPanel';
 import {
 	childrenFromPayload,
 	ingestRequest,
@@ -273,7 +274,12 @@ export default function MediaLibrarySidebar({
 				);
 				return;
 			}
-			applyFolderSelection(view, libraryMode, mediaFrame, uploaderOptions);
+			applyFolderSelection(
+				view,
+				libraryMode,
+				mediaFrame,
+				uploaderOptions
+			);
 		},
 		[extraSourceGroups, libraryMode, mediaFrame]
 	);
@@ -1212,6 +1218,13 @@ export default function MediaLibrarySidebar({
 						</>
 					) : null}
 				</div>
+
+				<LibraryOffloadPanel
+					sourceGroups={extraSourceGroups}
+					selected={selected}
+					libraryMode={libraryMode}
+					mediaFrame={mediaFrame}
+				/>
 
 				{nameDialog ? (
 					<FolderNameDialog

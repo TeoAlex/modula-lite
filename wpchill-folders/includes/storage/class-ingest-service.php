@@ -117,6 +117,71 @@ final class Ingest_Service {
 	}
 
 	/**
+	 * Map an existing Media Library attachment onto a remote object key.
+	 *
+	 * Does not create a post. Membership is unchanged.
+	 *
+	 * @param int    $attachment_id Attachment id.
+	 * @param string $connection_id Storage connection id.
+	 * @param string $key           Remote object key.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function ingest_existing( $attachment_id, $connection_id, $key ) {
+		$attachment_id = (int) $attachment_id;
+		$connection_id = (string) $connection_id;
+		$key           = (string) $key;
+
+		if ( $attachment_id <= 0 ) {
+			return $this->error( 'wpchill_folders_ingest_invalid', __( 'An attachment is required.', 'wpchill-folders' ) );
+		}
+		if ( '' === $connection_id ) {
+			return $this->error( 'wpchill_folders_ingest_invalid', __( 'Storage connection is required.', 'wpchill-folders' ) );
+		}
+		if ( '' === $key || '/' === substr( $key, -1 ) ) {
+			return $this->error( 'wpchill_folders_ingest_invalid', __( 'A remote object key is required.', 'wpchill-folders' ) );
+		}
+
+		$connection = $this->connections->find( $connection_id );
+		if ( null === $connection ) {
+			return $this->error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ), 404 );
+		}
+
+		if ( function_exists( 'get_post' ) ) {
+			$post = get_post( $attachment_id );
+			if ( ! $post || ( isset( $post->post_type ) && 'attachment' !== $post->post_type ) ) {
+				return $this->error( 'wpchill_folders_offload_invalid', __( 'Attachment not found.', 'wpchill-folders' ), 404 );
+			}
+		}
+
+		$existing = $this->maps->find_by_attachment( $attachment_id );
+		if ( null !== $existing ) {
+			return $this->present(
+				$attachment_id,
+				(string) $existing['connection_id'],
+				(string) $existing['key'],
+				null
+			);
+		}
+
+		$relative = $this->local_looking_path( $key );
+		if ( function_exists( 'update_post_meta' ) ) {
+			update_post_meta( $attachment_id, '_wp_attached_file', $relative );
+		}
+
+		$this->maps->save(
+			$attachment_id,
+			array(
+				'connection_id' => $connection_id,
+				'bucket'        => isset( $connection['bucket'] ) ? (string) $connection['bucket'] : '',
+				'key'           => $key,
+				'provider'      => 's3',
+			)
+		);
+
+		return $this->present( $attachment_id, $connection_id, $key, null );
+	}
+
+	/**
 	 * @param int      $attachment_id Attachment id.
 	 * @param string   $connection_id Connection id.
 	 * @param string   $key           Remote key.

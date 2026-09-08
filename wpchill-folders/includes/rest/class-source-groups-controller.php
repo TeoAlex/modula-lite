@@ -9,6 +9,7 @@ namespace WPChill\Folders\Rest;
 
 use WPChill\Folders\Plugin;
 use WPChill\Folders\Storage\Ingest_Service;
+use WPChill\Folders\Storage\Library_Offload_Service;
 use WPChill\Folders\Storage\Offload_Transfer_Service;
 use WPChill\Folders\Storage\Option_Provider_Map_Repository;
 use WPChill\Folders\Storage\Provider_Map_Repository;
@@ -37,6 +38,11 @@ final class Source_Groups_Controller {
 	 * @var Offload_Transfer_Service|null
 	 */
 	private static $transfer_service = null;
+
+	/**
+	 * @var Library_Offload_Service|null
+	 */
+	private static $offload_service = null;
 
 	/**
 	 * @return void
@@ -115,6 +121,42 @@ final class Source_Groups_Controller {
 				),
 			)
 		);
+
+		register_rest_route(
+			WPCHILL_FOLDERS_REST_NAMESPACE,
+			'/source-groups/(?P<id>[a-zA-Z0-9\-]+)/offload',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'offload' ),
+				'permission_callback' => array( Status_Controller::class, 'can_view_status' ),
+				'args'                => array(
+					'scope'          => array(
+						'required'          => true,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'attachment_ids' => array(
+						'required'          => false,
+						'type'              => 'array',
+						'sanitize_callback' => array( __CLASS__, 'sanitize_attachment_ids' ),
+					),
+					'folder'         => array(
+						'required'          => false,
+						'sanitize_callback' => array( __CLASS__, 'sanitize_offload_folder' ),
+					),
+					'after'          => array(
+						'required'          => false,
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+					),
+					'limit'          => array(
+						'required'          => false,
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -139,6 +181,14 @@ final class Source_Groups_Controller {
 	 */
 	public static function set_transfer_service( Offload_Transfer_Service $service ) {
 		self::$transfer_service = $service;
+	}
+
+	/**
+	 * @param Library_Offload_Service $service Service override (tests).
+	 * @return void
+	 */
+	public static function set_offload_service( Library_Offload_Service $service ) {
+		self::$offload_service = $service;
 	}
 
 	/**
@@ -177,6 +227,21 @@ final class Source_Groups_Controller {
 			);
 		}
 		return self::$transfer_service;
+	}
+
+	/**
+	 * @return Library_Offload_Service
+	 */
+	public static function offload_service() {
+		if ( null === self::$offload_service ) {
+			self::$offload_service = new Library_Offload_Service(
+				self::transfer_service(),
+				self::provider_maps(),
+				Folders_Controller::membership_service(),
+				Connections_Controller::service()
+			);
+		}
+		return self::$offload_service;
 	}
 
 	/**
@@ -220,7 +285,7 @@ final class Source_Groups_Controller {
 
 		if ( Plugin::is_loaded() && Plugin::instance()->config()->storage() ) {
 			foreach ( Connections_Controller::service()->list_all() as $row ) {
-				$id    = isset( $row['id'] ) ? (string) $row['id'] : '';
+				$id = isset( $row['id'] ) ? (string) $row['id'] : '';
 				if ( '' === $id || isset( $seen[ $id ] ) ) {
 					continue;
 				}
@@ -346,8 +411,8 @@ final class Source_Groups_Controller {
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
 	public static function ingest_payload( $request ) {
-		$id  = '';
-		$key = '';
+		$id        = '';
+		$key       = '';
 		$folder_id = null;
 
 		if ( is_object( $request ) && method_exists( $request, 'get_param' ) ) {
@@ -408,6 +473,70 @@ final class Source_Groups_Controller {
 		}
 
 		return self::transfer_service()->transfer( $id, $parent_key, self::file_from_request( $request ) );
+	}
+
+	/**
+	 * @param object $request Request with id, scope, optional attachment_ids/folder/after/limit.
+	 * @return \WP_REST_Response|array|\WP_Error
+	 */
+	public static function offload( $request ) {
+		if ( ! self::storage_enabled() ) {
+			return self::error(
+				'wpchill_folders_storage_disabled',
+				__( 'Storage is not enabled.', 'wpchill-folders' ),
+				404
+			);
+		}
+
+		$payload = self::offload_payload( $request );
+		if ( self::is_error( $payload ) ) {
+			return $payload;
+		}
+
+		if ( class_exists( '\WP_REST_Response', false ) ) {
+			return new \WP_REST_Response( $payload, 200 );
+		}
+
+		return $payload;
+	}
+
+	/**
+	 * Library offload seam (CLI tests and REST). Reuses transfer put, ingest, and size-push.
+	 *
+	 * @param object $request Request with id, scope, optional attachment_ids/folder/after/limit.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public static function offload_payload( $request ) {
+		$id    = '';
+		$scope = '';
+		$args  = array();
+
+		if ( is_object( $request ) && method_exists( $request, 'get_param' ) ) {
+			$id    = (string) $request->get_param( 'id' );
+			$scope = (string) $request->get_param( 'scope' );
+
+			$ids = $request->get_param( 'attachment_ids' );
+			if ( is_array( $ids ) ) {
+				$args['attachment_ids'] = $ids;
+			}
+
+			$folder = $request->get_param( 'folder' );
+			if ( null !== $folder && '' !== $folder ) {
+				$args['folder'] = $folder;
+			}
+
+			$after = $request->get_param( 'after' );
+			if ( null !== $after && '' !== $after ) {
+				$args['after'] = (int) $after;
+			}
+
+			$limit = $request->get_param( 'limit' );
+			if ( null !== $limit && '' !== $limit ) {
+				$args['limit'] = (int) $limit;
+			}
+		}
+
+		return self::offload_service()->offload( $id, $scope, $args );
 	}
 
 	/**
@@ -495,8 +624,8 @@ final class Source_Groups_Controller {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$key = isset( $row['key'] ) ? (string) $row['key'] : '';
-			$kind = isset( $row['kind'] ) ? (string) $row['kind'] : '';
+			$key             = isset( $row['key'] ) ? (string) $row['key'] : '';
+			$kind            = isset( $row['kind'] ) ? (string) $row['kind'] : '';
 			$row['ingested'] = ( 'object' === $kind && isset( $ingested[ $key ] ) );
 			$out[]           = $row;
 		}
@@ -524,6 +653,38 @@ final class Source_Groups_Controller {
 		}
 
 		return null;
+	}
+
+	/**
+	 * @param mixed $value Raw attachment ids.
+	 * @return int[]
+	 */
+	public static function sanitize_attachment_ids( $value ) {
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+		$ids = array();
+		foreach ( $value as $id ) {
+			$id = absint( $id );
+			if ( $id > 0 ) {
+				$ids[] = $id;
+			}
+		}
+		return $ids;
+	}
+
+	/**
+	 * @param mixed $value Raw folder view.
+	 * @return string|int
+	 */
+	public static function sanitize_offload_folder( $value ) {
+		if ( is_string( $value ) ) {
+			$lower = strtolower( trim( $value ) );
+			if ( 'all' === $lower || 'uncategorized' === $lower ) {
+				return $lower;
+			}
+		}
+		return absint( $value );
 	}
 
 	/**

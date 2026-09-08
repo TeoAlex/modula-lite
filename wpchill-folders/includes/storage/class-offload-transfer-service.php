@@ -73,9 +73,9 @@ final class Offload_Transfer_Service {
 			return $this->error( 'wpchill_folders_transfer_invalid', __( 'A file name is required.', 'wpchill-folders' ) );
 		}
 
-		$key     = $this->object_key( $parent_key, $filename );
-		$source  = (string) $file['tmp_name'];
-		$staged  = null;
+		$key    = $this->object_key( $parent_key, $filename );
+		$source = (string) $file['tmp_name'];
+		$staged = null;
 
 		try {
 			$staged = $this->working_copy( $source, $filename );
@@ -110,6 +110,88 @@ final class Offload_Transfer_Service {
 			}
 			if ( '' !== $source && is_file( $source ) ) {
 				unlink( $source );
+			}
+		}
+	}
+
+	/**
+	 * Copy an existing Media Library attachment onto a storage connection.
+	 *
+	 * Reuses ingest (provider map on the same post) and size-push. After a
+	 * successful copy the local original is removed (industry default).
+	 *
+	 * @param string $connection_id Storage connection id.
+	 * @param int    $attachment_id Attachment id.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function offload_existing( $connection_id, $attachment_id ) {
+		$connection_id = (string) $connection_id;
+		$attachment_id = (int) $attachment_id;
+
+		if ( '' === $connection_id ) {
+			return $this->error( 'wpchill_folders_offload_invalid', __( 'Storage connection is required.', 'wpchill-folders' ) );
+		}
+		if ( $attachment_id <= 0 ) {
+			return $this->error( 'wpchill_folders_offload_invalid', __( 'An attachment is required.', 'wpchill-folders' ) );
+		}
+
+		$connection = $this->connections->find( $connection_id );
+		if ( null === $connection ) {
+			return $this->error( 'wpchill_folders_connection_not_found', __( 'Storage connection not found.', 'wpchill-folders' ), 404 );
+		}
+
+		$relative = '';
+		if ( function_exists( 'get_post_meta' ) ) {
+			$raw      = get_post_meta( $attachment_id, '_wp_attached_file', true );
+			$relative = ltrim( str_replace( '\\', '/', (string) $raw ), '/' );
+		}
+		if ( '' === $relative ) {
+			return $this->error( 'wpchill_folders_offload_invalid', __( 'The attachment has no local file.', 'wpchill-folders' ) );
+		}
+
+		$source = function_exists( 'get_attached_file' ) ? get_attached_file( $attachment_id ) : false;
+		if ( ! is_string( $source ) || '' === $source || ! is_readable( $source ) ) {
+			return $this->error( 'wpchill_folders_offload_failed', __( 'Could not read the local original.', 'wpchill-folders' ) );
+		}
+
+		$mime = function_exists( 'get_post_mime_type' ) ? get_post_mime_type( $attachment_id ) : '';
+		if ( ! is_string( $mime ) || '' === $mime ) {
+			$ft   = function_exists( 'wp_check_filetype' ) ? wp_check_filetype( basename( $relative ) ) : array();
+			$mime = ! empty( $ft['type'] ) ? (string) $ft['type'] : '';
+		}
+
+		$staged = null;
+		try {
+			$staged = $this->working_copy( $source, basename( $relative ) );
+			if ( $this->is_error( $staged ) ) {
+				return $staged;
+			}
+
+			$body = file_get_contents( $staged['original'] );
+			if ( false === $body ) {
+				return $this->error( 'wpchill_folders_offload_failed', __( 'Could not read the local original.', 'wpchill-folders' ) );
+			}
+
+			$put = $this->store->put( $connection, $relative, $body, (string) $mime );
+			if ( $this->is_error( $put ) ) {
+				return $put;
+			}
+
+			$ingested = $this->ingest->ingest_existing( $attachment_id, $connection_id, $relative );
+			if ( $this->is_error( $ingested ) ) {
+				return $ingested;
+			}
+
+			if ( 0 === strpos( (string) $mime, 'image/' ) ) {
+				$this->generate_and_push_sizes( $attachment_id, $staged['original'], $relative, $connection );
+			}
+
+			$this->delete_local_files( $attachment_id, $source );
+
+			return $ingested;
+		} finally {
+			if ( is_array( $staged ) && isset( $staged['dir'] ) ) {
+				$this->cleanup_dir( (string) $staged['dir'] );
 			}
 		}
 	}
@@ -286,6 +368,48 @@ final class Offload_Transfer_Service {
 			'dir'      => $dir,
 			'original' => $dest,
 		);
+	}
+
+	/**
+	 * Remove the local original and intermediate sizes after a successful copy.
+	 *
+	 * @param int    $attachment_id Attachment id.
+	 * @param string $original_path Absolute local original.
+	 * @return void
+	 */
+	private function delete_local_files( $attachment_id, $original_path ) {
+		$dir  = dirname( (string) $original_path );
+		$meta = function_exists( 'wp_get_attachment_metadata' )
+			? wp_get_attachment_metadata( (int) $attachment_id )
+			: false;
+
+		if ( is_array( $meta ) && isset( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
+			foreach ( $meta['sizes'] as $size ) {
+				if ( ! is_array( $size ) || empty( $size['file'] ) ) {
+					continue;
+				}
+				$this->delete_file( $dir . '/' . (string) $size['file'] );
+			}
+		}
+
+		$this->delete_file( (string) $original_path );
+	}
+
+	/**
+	 * @param string $path Absolute path.
+	 * @return void
+	 */
+	private function delete_file( $path ) {
+		if ( '' === $path ) {
+			return;
+		}
+		if ( function_exists( 'wp_delete_file' ) ) {
+			wp_delete_file( $path );
+			return;
+		}
+		if ( is_file( $path ) ) {
+			unlink( $path );
+		}
 	}
 
 	/**

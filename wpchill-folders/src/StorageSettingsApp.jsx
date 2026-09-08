@@ -4,12 +4,15 @@
 
 import { useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	Button,
 	Notice,
+	SelectControl,
 	Spinner,
 	TextControl,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- ConfirmDialog is required for entire-library offload.
+	__experimentalConfirmDialog as ConfirmDialog,
 } from '@wordpress/components';
 import {
 	connectionsFromPayload,
@@ -17,10 +20,11 @@ import {
 	emptyConnectionForm,
 	validateConnectionFields,
 } from './storageConnections';
+import { runLibraryOffloadBatches } from './libraryOffload';
 
 /**
  * @param {{ restUrl: string }} props Props.
- * @return {JSX.Element}
+ * @return {JSX.Element} Folders storage settings screen.
  */
 export default function StorageSettingsApp({ restUrl }) {
 	const [connections, setConnections] = useState([]);
@@ -32,6 +36,9 @@ export default function StorageSettingsApp({ restUrl }) {
 	const [editingId, setEditingId] = useState(null);
 	const [form, setForm] = useState(emptyConnectionForm());
 	const [showForm, setShowForm] = useState(false);
+	const [offloadConnectionId, setOffloadConnectionId] = useState('');
+	const [offloadConfirmOpen, setOffloadConfirmOpen] = useState(false);
+	const [offloading, setOffloading] = useState(false);
 
 	const load = async () => {
 		setLoading(true);
@@ -41,9 +48,19 @@ export default function StorageSettingsApp({ restUrl }) {
 				url: connectionsPath(restUrl),
 				method: 'GET',
 			});
-			setConnections(connectionsFromPayload(payload));
+			const next = connectionsFromPayload(payload);
+			setConnections(next);
+			setOffloadConnectionId((current) => {
+				if (next.some((row) => row.id === current)) {
+					return current;
+				}
+				return next[0] ? next[0].id : '';
+			});
 		} catch (err) {
-			setError(err?.message || __('Could not load storage connections.', 'wpchill-folders'));
+			setError(
+				err?.message ||
+					__('Could not load storage connections.', 'wpchill-folders')
+			);
 		} finally {
 			setLoading(false);
 		}
@@ -116,7 +133,10 @@ export default function StorageSettingsApp({ restUrl }) {
 			setForm(emptyConnectionForm());
 			await load();
 		} catch (err) {
-			setError(err?.message || __('Could not save storage connection.', 'wpchill-folders'));
+			setError(
+				err?.message ||
+					__('Could not save storage connection.', 'wpchill-folders')
+			);
 		} finally {
 			setSaving(false);
 		}
@@ -124,7 +144,11 @@ export default function StorageSettingsApp({ restUrl }) {
 
 	const onDelete = async (connection) => {
 		// eslint-disable-next-line no-alert -- intentional confirm before destructive delete
-		if (!window.confirm(__('Delete this storage connection?', 'wpchill-folders'))) {
+		if (
+			!window.confirm(
+				__('Delete this storage connection?', 'wpchill-folders')
+			)
+		) {
 			return;
 		}
 		setError('');
@@ -141,7 +165,13 @@ export default function StorageSettingsApp({ restUrl }) {
 			}
 			await load();
 		} catch (err) {
-			setError(err?.message || __('Could not delete storage connection.', 'wpchill-folders'));
+			setError(
+				err?.message ||
+					__(
+						'Could not delete storage connection.',
+						'wpchill-folders'
+					)
+			);
 		}
 	};
 
@@ -169,7 +199,9 @@ export default function StorageSettingsApp({ restUrl }) {
 			});
 			setNotice(__('Connection test succeeded.', 'wpchill-folders'));
 		} catch (err) {
-			setError(err?.message || __('Connection test failed.', 'wpchill-folders'));
+			setError(
+				err?.message || __('Connection test failed.', 'wpchill-folders')
+			);
 		} finally {
 			setTesting(false);
 		}
@@ -185,12 +217,20 @@ export default function StorageSettingsApp({ restUrl }) {
 			</p>
 
 			{error ? (
-				<Notice status="error" isDismissible onRemove={() => setError('')}>
+				<Notice
+					status="error"
+					isDismissible
+					onRemove={() => setError('')}
+				>
 					{error}
 				</Notice>
 			) : null}
 			{notice ? (
-				<Notice status="success" isDismissible onRemove={() => setNotice('')}>
+				<Notice
+					status="success"
+					isDismissible
+					onRemove={() => setNotice('')}
+				>
 					{notice}
 				</Notice>
 			) : null}
@@ -212,7 +252,10 @@ export default function StorageSettingsApp({ restUrl }) {
 							{connections.length === 0 ? (
 								<tr>
 									<td colSpan={4}>
-										{__('No storage connections yet.', 'wpchill-folders')}
+										{__(
+											'No storage connections yet.',
+											'wpchill-folders'
+										)}
 									</td>
 								</tr>
 							) : (
@@ -224,7 +267,9 @@ export default function StorageSettingsApp({ restUrl }) {
 										<td>
 											<Button
 												variant="link"
-												onClick={() => openEdit(connection)}
+												onClick={() =>
+													openEdit(connection)
+												}
 											>
 												{__('Edit', 'wpchill-folders')}
 											</Button>
@@ -232,9 +277,14 @@ export default function StorageSettingsApp({ restUrl }) {
 											<Button
 												variant="link"
 												isDestructive
-												onClick={() => onDelete(connection)}
+												onClick={() =>
+													onDelete(connection)
+												}
 											>
-												{__('Delete', 'wpchill-folders')}
+												{__(
+													'Delete',
+													'wpchill-folders'
+												)}
 											</Button>
 										</td>
 									</tr>
@@ -252,7 +302,10 @@ export default function StorageSettingsApp({ restUrl }) {
 			)}
 
 			{showForm ? (
-				<form className="wpchill-folders-storage-settings__form" onSubmit={onSave}>
+				<form
+					className="wpchill-folders-storage-settings__form"
+					onSubmit={onSave}
+				>
 					<h2>
 						{editingId
 							? __('Edit storage connection', 'wpchill-folders')
@@ -283,7 +336,10 @@ export default function StorageSettingsApp({ restUrl }) {
 						type="password"
 						help={
 							editingId
-								? __('Leave blank to keep the current secret.', 'wpchill-folders')
+								? __(
+										'Leave blank to keep the current secret.',
+										'wpchill-folders'
+									)
 								: undefined
 						}
 						value={form.secret_key}
@@ -296,7 +352,12 @@ export default function StorageSettingsApp({ restUrl }) {
 						onChange={onChange('bucket')}
 					/>
 					<p className="wpchill-folders-storage-settings__actions">
-						<Button variant="primary" type="submit" isBusy={saving} disabled={saving}>
+						<Button
+							variant="primary"
+							type="submit"
+							isBusy={saving}
+							disabled={saving}
+						>
 							{__('Save connection', 'wpchill-folders')}
 						</Button>
 						<Button
@@ -319,6 +380,94 @@ export default function StorageSettingsApp({ restUrl }) {
 						</Button>
 					</p>
 				</form>
+			) : null}
+
+			{!loading && connections.length > 0 ? (
+				<section className="wpchill-folders-storage-settings__offload">
+					<h2>{__('Library offload', 'wpchill-folders')}</h2>
+					<p className="description">
+						{__(
+							'Copy existing Media Library attachments onto a storage connection. Local originals are removed after a successful copy.',
+							'wpchill-folders'
+						)}
+					</p>
+					{connections.length > 1 ? (
+						<SelectControl
+							label={__('Storage connection', 'wpchill-folders')}
+							value={offloadConnectionId}
+							options={connections.map((connection) => ({
+								label: connection.bucket || connection.id,
+								value: connection.id,
+							}))}
+							onChange={setOffloadConnectionId}
+							disabled={offloading}
+							__nextHasNoMarginBottom
+						/>
+					) : null}
+					<p className="wpchill-folders-storage-settings__actions">
+						<Button
+							variant="secondary"
+							onClick={() => setOffloadConfirmOpen(true)}
+							disabled={!offloadConnectionId || offloading}
+							isBusy={offloading}
+						>
+							{__('Offload entire library', 'wpchill-folders')}
+						</Button>
+					</p>
+					<ConfirmDialog
+						isOpen={offloadConfirmOpen}
+						confirmButtonText={__(
+							'Offload entire library',
+							'wpchill-folders'
+						)}
+						onConfirm={async () => {
+							if (!offloadConnectionId) {
+								setOffloadConfirmOpen(false);
+								return;
+							}
+							setOffloading(true);
+							setError('');
+							setNotice('');
+							try {
+								const totals = await runLibraryOffloadBatches(
+									apiFetch,
+									offloadConnectionId,
+									{ scope: 'library' }
+								);
+								setNotice(
+									sprintf(
+										/* translators: 1: offloaded count, 2: skipped count, 3: failed count */
+										__(
+											'Offloaded %1$d. Skipped %2$d already on storage. %3$d failed.',
+											'wpchill-folders'
+										),
+										totals.offloaded,
+										totals.skipped,
+										totals.failed
+									)
+								);
+								setOffloadConfirmOpen(false);
+							} catch (err) {
+								setError(
+									err?.message ||
+										__(
+											'Could not offload the Media Library.',
+											'wpchill-folders'
+										)
+								);
+								setOffloadConfirmOpen(false);
+							} finally {
+								setOffloading(false);
+							}
+						}}
+						onCancel={() => setOffloadConfirmOpen(false)}
+					>
+						{__(
+							'Offload the entire Media Library onto this storage connection? Local originals are removed after a successful copy. This cannot be undone from the organizer.',
+							'wpchill-folders'
+						)}
+					</ConfirmDialog>
+				</section>
 			) : null}
 		</div>
 	);
