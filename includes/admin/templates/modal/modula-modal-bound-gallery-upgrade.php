@@ -25,13 +25,13 @@ $settings = array(
 						</h2>
 						<h4 class="modula-upsell-description-modal">
 							<?php
-							esc_html_e( 'Upgrade to Modula Pro to create a Beta gallery bound to a media folder. Start from that folder’s attachments and edit the gallery with Modula’s settings and layout tools.', 'modula-best-grid-gallery' );
+							esc_html_e( 'Upgrade to Modula Pro to create a Beta gallery bound to a media folder or a remote prefix. Start from those files and edit the gallery with Modula’s settings and layout tools.', 'modula-best-grid-gallery' );
 							?>
 						</h4>
 						<ul class="modula-upsells-list-modal">
 							<li>
 								<?php
-								esc_html_e( 'Create a gallery from a media folder in one click.', 'modula-best-grid-gallery' );
+								esc_html_e( 'Create a gallery from a media folder or a remote prefix in one click.', 'modula-best-grid-gallery' );
 								?>
 							</li>
 							<li>

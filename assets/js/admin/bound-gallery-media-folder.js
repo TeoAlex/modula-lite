@@ -1,6 +1,6 @@
 /**
- * Listen for the folders media-folder host action and create a bound gallery (Pro)
- * or open the Pro upsell modal (Lite).
+ * Listen for the folders host action and create a bound gallery (Pro)
+ * or open the Pro upsell modal (Lite). Media folder and remote prefix slots.
  */
 (function ($) {
 	'use strict';
@@ -36,49 +36,64 @@
 	}
 
 	/**
-	 * @param {number|string} folderId Media folder id.
+	 * @param {Object} response AJAX response.
 	 * @return {void}
 	 */
-	function createBoundGallery(folderId) {
+	function handleCreateResponse(response) {
+		var editUrl =
+			response &&
+			response.success &&
+			response.data &&
+			response.data.editUrl
+				? response.data.editUrl
+				: '';
+		if (editUrl) {
+			window.location.href = editUrl;
+			return;
+		}
+		if (
+			response &&
+			!response.success &&
+			response.data &&
+			response.data.upsell
+		) {
+			openUpsellModal('bound-gallery');
+		}
+	}
+
+	/**
+	 * @param {JQuery.jqXHR} xhr Failed request.
+	 * @return {void}
+	 */
+	function handleCreateFail(xhr) {
+		var data = xhr && xhr.responseJSON && xhr.responseJSON.data;
+		if (data && data.upsell) {
+			openUpsellModal('bound-gallery');
+		}
+	}
+
+	/**
+	 * @param {string} action AJAX action.
+	 * @param {Object} extra  Extra POST fields.
+	 * @return {void}
+	 */
+	function postCreate(action, extra) {
 		if (!config.ajaxUrl) {
 			return;
 		}
 
 		$.post(
 			config.ajaxUrl,
-			{
-				action: 'modula_bound_gallery_create_from_media_folder',
-				nonce: config.nonce,
-				folder_id: folderId,
-			}
+			$.extend(
+				{
+					action: action,
+					nonce: config.nonce,
+				},
+				extra
+			)
 		)
-			.done(function (response) {
-				var editUrl =
-					response &&
-					response.success &&
-					response.data &&
-					response.data.editUrl
-						? response.data.editUrl
-						: '';
-				if (editUrl) {
-					window.location.href = editUrl;
-					return;
-				}
-				if (
-					response &&
-					!response.success &&
-					response.data &&
-					response.data.upsell
-				) {
-					openUpsellModal('bound-gallery');
-				}
-			})
-			.fail(function (xhr) {
-				var data = xhr && xhr.responseJSON && xhr.responseJSON.data;
-				if (data && data.upsell) {
-					openUpsellModal('bound-gallery');
-				}
-			});
+			.done(handleCreateResponse)
+			.fail(handleCreateFail);
 	}
 
 	window.addEventListener(ROW_ACTION_EVENT, function (event) {
@@ -86,7 +101,7 @@
 		if (detail.actionId !== config.actionId) {
 			return;
 		}
-		if (detail.slot !== 'media_folder') {
+		if (detail.slot !== 'media_folder' && detail.slot !== 'remote_prefix') {
 			return;
 		}
 
@@ -95,6 +110,15 @@
 			return;
 		}
 
-		createBoundGallery(detail.targetId);
+		if (detail.slot === 'remote_prefix') {
+			postCreate('modula_bound_gallery_create_from_remote_prefix', {
+				target_id: detail.targetId,
+			});
+			return;
+		}
+
+		postCreate('modula_bound_gallery_create_from_media_folder', {
+			folder_id: detail.targetId,
+		});
 	});
 })(window.jQuery);

@@ -1,6 +1,6 @@
 <?php
 /**
- * Host wiring: register the media-folder row action and handle create / Lite upsell.
+ * Host wiring: register organizer row actions and handle create / Lite upsell.
  *
  * @package Modula
  */
@@ -22,6 +22,7 @@ final class Host {
 			add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 			add_action( 'wp_enqueue_media', array( __CLASS__, 'enqueue_media_assets' ) );
 			add_action( 'wp_ajax_modula_bound_gallery_create_from_media_folder', array( __CLASS__, 'ajax_create_from_media_folder' ) );
+			add_action( 'wp_ajax_modula_bound_gallery_create_from_remote_prefix', array( __CLASS__, 'ajax_create_from_remote_prefix' ) );
 		}
 
 		if ( function_exists( 'did_action' ) && did_action( 'plugins_loaded' ) ) {
@@ -38,7 +39,7 @@ final class Host {
 	}
 
 	/**
-	 * Register Create bound gallery on the media_folder action slot.
+	 * Register Create bound gallery on media_folder and remote_prefix action slots.
 	 *
 	 * @return bool
 	 */
@@ -47,13 +48,15 @@ final class Host {
 			return false;
 		}
 
-		return wpchill_folders_register_row_action(
-			'media_folder',
-			array(
-				'id'    => Bound_Gallery::ACTION_ID,
-				'label' => __( 'Create bound gallery', 'modula-best-grid-gallery' ),
-			)
+		$action = array(
+			'id'    => Bound_Gallery::ACTION_ID,
+			'label' => __( 'Create bound gallery', 'modula-best-grid-gallery' ),
 		);
+
+		$media  = wpchill_folders_register_row_action( 'media_folder', $action );
+		$prefix = wpchill_folders_register_row_action( 'remote_prefix', $action );
+
+		return $media || $prefix;
 	}
 
 	/**
@@ -125,18 +128,61 @@ final class Host {
 		check_ajax_referer( 'modula_bound_gallery_create', 'nonce' );
 
 		if ( ! Bound_Gallery::is_entitled() ) {
-			wp_send_json_error(
-				array(
-					'code'    => 'modula_bound_gallery_pro_required',
-					'message' => __( 'Creating a bound gallery requires Modula Pro.', 'modula-best-grid-gallery' ),
-					'upsell'  => true,
-				),
-				403
-			);
+			self::send_pro_required();
 		}
 
 		$folder_id = isset( $_POST['folder_id'] ) ? absint( wp_unslash( $_POST['folder_id'] ) ) : 0;
-		$result    = Bound_Gallery::create_from_media_folder( $folder_id );
+		self::send_create_result( Bound_Gallery::create_from_media_folder( $folder_id ) );
+	}
+
+	/**
+	 * AJAX: Pro ingests missing direct keys and creates or opens the bound gallery.
+	 *
+	 * @return void
+	 */
+	public static function ajax_create_from_remote_prefix() {
+		check_ajax_referer( 'modula_bound_gallery_create', 'nonce' );
+
+		if ( ! Bound_Gallery::is_entitled() ) {
+			self::send_pro_required();
+		}
+
+		$target_id = isset( $_POST['target_id'] ) ? sanitize_text_field( wp_unslash( $_POST['target_id'] ) ) : '';
+		$parsed    = Bound_Gallery::parse_remote_prefix_target( $target_id );
+		if ( null === $parsed ) {
+			wp_send_json_error(
+				array(
+					'code'    => 'modula_bound_gallery_invalid_prefix',
+					'message' => __( 'A remote prefix is required.', 'modula-best-grid-gallery' ),
+				),
+				400
+			);
+		}
+
+		self::send_create_result(
+			Bound_Gallery::create_from_remote_prefix( $parsed['connection_id'], $parsed['prefix'] )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	private static function send_pro_required() {
+		wp_send_json_error(
+			array(
+				'code'    => 'modula_bound_gallery_pro_required',
+				'message' => __( 'Creating a bound gallery requires Modula Pro.', 'modula-best-grid-gallery' ),
+				'upsell'  => true,
+			),
+			403
+		);
+	}
+
+	/**
+	 * @param int|\WP_Error $result Create result.
+	 * @return void
+	 */
+	private static function send_create_result( $result ) {
 		if ( is_wp_error( $result ) ) {
 			$data   = $result->get_error_data();
 			$status = ( is_array( $data ) && isset( $data['status'] ) ) ? (int) $data['status'] : 500;

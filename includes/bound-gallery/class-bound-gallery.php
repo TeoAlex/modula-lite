@@ -10,8 +10,10 @@ namespace Modula\Bound_Gallery;
 use Modula\V2\Beta_Settings;
 use WPChill\Folders\Folders\Folder_Repository;
 use WPChill\Folders\Memberships\Membership_Service;
+use WPChill\Folders\Rest\Connections_Controller;
 use WPChill\Folders\Rest\Folders_Controller;
 use WPChill\Folders\Rest\Memberships_Controller;
+use WPChill\Folders\Rest\Source_Groups_Controller;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -39,6 +41,11 @@ final class Bound_Gallery {
 	 * Media folder bind target type.
 	 */
 	const TARGET_TYPE_MEDIA_FOLDER = 'media_folder';
+
+	/**
+	 * Remote prefix bind target type.
+	 */
+	const TARGET_TYPE_REMOTE_PREFIX = 'remote_prefix';
 
 	/**
 	 * Per-gallery hidden source attachments (bound-gallery exclusions).
@@ -128,49 +135,83 @@ final class Bound_Gallery {
 			$title = sprintf( __( 'Bound gallery #%d', 'modula-best-grid-gallery' ), $folder_id );
 		}
 
-		$gallery_id = wp_insert_post(
-			array(
-				'post_type'   => 'modula-gallery',
-				'post_status' => 'publish',
-				'post_title'  => $title,
-			),
-			true
+		return self::insert_bound_gallery(
+			$title,
+			self::TARGET_TYPE_MEDIA_FOLDER,
+			(string) $folder_id,
+			$attachment_ids
 		);
+	}
 
-		if ( is_wp_error( $gallery_id ) ) {
-			return $gallery_id;
-		}
-
-		$gallery_id = (int) $gallery_id;
-		if ( $gallery_id < 1 ) {
+	/**
+	 * Ingest missing direct keys in a remote prefix, then create or open the Beta bound gallery.
+	 *
+	 * @param string $connection_id Storage connection id.
+	 * @param string $prefix        Remote prefix key (required; not the bucket root).
+	 * @return int|\WP_Error Gallery post ID on success.
+	 */
+	public static function create_from_remote_prefix( $connection_id, $prefix ) {
+		if ( ! self::is_entitled() ) {
 			return new \WP_Error(
-				'modula_bound_gallery_create_failed',
-				__( 'Could not create the bound gallery.', 'modula-best-grid-gallery' ),
-				array( 'status' => 500 )
+				'modula_bound_gallery_pro_required',
+				__( 'Creating a bound gallery requires Modula Pro.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
 			);
 		}
 
-		Beta_Settings::mark_as_beta_gallery( $gallery_id );
-		update_post_meta( $gallery_id, self::META_TARGET_TYPE, self::TARGET_TYPE_MEDIA_FOLDER );
-		update_post_meta( $gallery_id, self::META_TARGET_ID, (string) $folder_id );
-
-		$defaults = array();
-		if ( class_exists( 'Modula_CPT_Fields_Helper', false ) ) {
-			$defaults = \Modula_CPT_Fields_Helper::get_defaults();
-			if ( ! is_array( $defaults ) ) {
-				$defaults = array();
-			}
-		}
-		update_post_meta( $gallery_id, 'modula-settings', $defaults );
-		$image_rows = self::build_image_rows( $attachment_ids );
-		update_post_meta( $gallery_id, 'modula-images', $image_rows );
-
-		if ( class_exists( '\Modula\V2\Meta_Sync', false ) ) {
-			\Modula\V2\Meta_Sync::ensure_default_settings( $gallery_id );
-			\Modula\V2\Meta_Sync::sync_modula_images_v2_from_list( $gallery_id, $image_rows );
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return new \WP_Error(
+				'modula_bound_gallery_forbidden',
+				__( 'You are not allowed to create galleries.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
 		}
 
-		return $gallery_id;
+		$connection_id = (string) $connection_id;
+		$prefix        = (string) $prefix;
+		if ( '' === $connection_id || '' === $prefix ) {
+			return new \WP_Error(
+				'modula_bound_gallery_invalid_prefix',
+				__( 'A remote prefix is required.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! class_exists( Connections_Controller::class, false ) ) {
+			return new \WP_Error(
+				'modula_bound_gallery_storage_unavailable',
+				__( 'Storage is not available.', 'modula-best-grid-gallery' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$connection = Connections_Controller::service()->find( $connection_id );
+		if ( null === $connection ) {
+			return new \WP_Error(
+				'modula_bound_gallery_connection_not_found',
+				__( 'Storage connection not found.', 'modula-best-grid-gallery' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$attachment_ids = self::ingest_direct_prefix_keys( $connection_id, $prefix );
+		if ( is_wp_error( $attachment_ids ) ) {
+			return $attachment_ids;
+		}
+
+		$target_id = self::remote_prefix_target_id( $connection_id, $prefix );
+		$existing  = self::find_existing_bound_gallery( self::TARGET_TYPE_REMOTE_PREFIX, $target_id );
+		if ( $existing > 0 ) {
+			self::refresh_bound_image_rows( $existing, $attachment_ids );
+			return $existing;
+		}
+
+		return self::insert_bound_gallery(
+			self::title_from_prefix( $prefix ),
+			self::TARGET_TYPE_REMOTE_PREFIX,
+			$target_id,
+			$attachment_ids
+		);
 	}
 
 	/**
@@ -196,7 +237,7 @@ final class Bound_Gallery {
 	}
 
 	/**
-	 * Whether the bind target is a media folder. Remote-prefix catalog is not derived here.
+	 * Whether the bind target is a media folder.
 	 *
 	 * @param int $gallery_id Gallery post ID.
 	 * @return bool
@@ -210,6 +251,59 @@ final class Bound_Gallery {
 		$id   = absint( get_post_meta( $gallery_id, self::META_TARGET_ID, true ) );
 
 		return self::TARGET_TYPE_MEDIA_FOLDER === $type && $id > 0;
+	}
+
+	/**
+	 * Whether the bind target is a remote prefix.
+	 *
+	 * @param int $gallery_id Gallery post ID.
+	 * @return bool
+	 */
+	public static function is_remote_prefix_bound( $gallery_id ) {
+		if ( ! self::is_bound( $gallery_id ) ) {
+			return false;
+		}
+
+		$type = (string) get_post_meta( $gallery_id, self::META_TARGET_TYPE, true );
+		if ( self::TARGET_TYPE_REMOTE_PREFIX !== $type ) {
+			return false;
+		}
+
+		return null !== self::parse_remote_prefix_target( (string) get_post_meta( $gallery_id, self::META_TARGET_ID, true ) );
+	}
+
+	/**
+	 * Bind-target id stored on the gallery (connection id + prefix view token).
+	 *
+	 * @param string $connection_id Storage connection id.
+	 * @param string $prefix        Remote prefix key.
+	 * @return string
+	 */
+	public static function remote_prefix_target_id( $connection_id, $prefix ) {
+		return (string) $connection_id . '::' . (string) $prefix;
+	}
+
+	/**
+	 * @param string $target_id Stored bind target id.
+	 * @return array{connection_id:string,prefix:string}|null
+	 */
+	public static function parse_remote_prefix_target( $target_id ) {
+		$target_id = (string) $target_id;
+		$pos       = strpos( $target_id, '::' );
+		if ( false === $pos ) {
+			return null;
+		}
+
+		$connection_id = substr( $target_id, 0, $pos );
+		$prefix        = substr( $target_id, $pos + 2 );
+		if ( '' === $connection_id || '' === $prefix ) {
+			return null;
+		}
+
+		return array(
+			'connection_id' => $connection_id,
+			'prefix'        => $prefix,
+		);
 	}
 
 	/**
@@ -265,7 +359,7 @@ final class Bound_Gallery {
 
 	/**
 	 * Derive the bound catalog: source ids − exclusions + gallery-local chrome, overlay attachment text.
-	 * Unbound / classic galleries and remote-prefix binds are returned unchanged.
+	 * Unbound / classic galleries are returned unchanged.
 	 *
 	 * @param int   $gallery_id  Gallery post ID.
 	 * @param array $stored_rows Stored gallery items (modula-images and/or v2 mixed rows).
@@ -277,13 +371,26 @@ final class Bound_Gallery {
 		}
 
 		$gallery_id = absint( $gallery_id );
-		if ( ! self::is_media_folder_bound( $gallery_id ) ) {
+		$source_ids = null;
+		if ( self::is_media_folder_bound( $gallery_id ) ) {
+			$folder_id  = absint( get_post_meta( $gallery_id, self::META_TARGET_ID, true ) );
+			$source_ids = self::direct_attachment_ids( $folder_id );
+		} elseif ( self::is_remote_prefix_bound( $gallery_id ) ) {
+			$parsed = self::parse_remote_prefix_target( (string) get_post_meta( $gallery_id, self::META_TARGET_ID, true ) );
+			if ( null === $parsed ) {
+				return $stored_rows;
+			}
+			$source_ids = self::direct_prefix_attachment_ids( $parsed['connection_id'], $parsed['prefix'] );
+			if ( is_wp_error( $source_ids ) ) {
+				return $stored_rows;
+			}
+		}
+
+		if ( ! is_array( $source_ids ) ) {
 			return $stored_rows;
 		}
 
-		$folder_id  = absint( get_post_meta( $gallery_id, self::META_TARGET_ID, true ) );
-		$source_ids = self::direct_attachment_ids( $folder_id );
-		$derived    = self::merge_source_with_gallery_rows(
+		$derived = self::merge_source_with_gallery_rows(
 			$stored_rows,
 			$source_ids,
 			self::get_exclusions( $gallery_id )
@@ -335,7 +442,40 @@ final class Bound_Gallery {
 	}
 
 	/**
-	 * @param int[] $attachment_ids Attachment ids in append order.
+	 * Ingested attachments for direct object keys in a remote prefix (no nested prefixes).
+	 *
+	 * @param string $connection_id Storage connection id.
+	 * @param string $prefix        Remote prefix key.
+	 * @return int[]|\WP_Error
+	 */
+	public static function direct_prefix_attachment_ids( $connection_id, $prefix ) {
+		$children = self::list_prefix_children( $connection_id, $prefix );
+		if ( is_wp_error( $children ) ) {
+			return $children;
+		}
+
+		if ( ! class_exists( Source_Groups_Controller::class, false ) ) {
+			return array();
+		}
+
+		$maps = Source_Groups_Controller::provider_maps();
+		$ids  = array();
+		foreach ( $children as $row ) {
+			if ( ! self::is_direct_object_row( $row ) ) {
+				continue;
+			}
+			$id = $maps->find_attachment_id( $connection_id, (string) $row['key'] );
+			$id = absint( $id );
+			if ( $id > 0 ) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}
+
+	/**
+	 * @param int[]  $attachment_ids Attachment ids in append order.
 	 * @return array[]
 	 */
 	private static function build_image_rows( array $attachment_ids ) {
@@ -493,6 +633,273 @@ final class Bound_Gallery {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Create the Beta gallery post and seed settings / image rows.
+	 *
+	 * @param string $title           Gallery title.
+	 * @param string $target_type     Bind target type.
+	 * @param string $target_id       Bind target id.
+	 * @param int[]  $attachment_ids  Direct source attachment ids.
+	 * @return int|\WP_Error
+	 */
+	private static function insert_bound_gallery( $title, $target_type, $target_id, array $attachment_ids ) {
+		$gallery_id = wp_insert_post(
+			array(
+				'post_type'   => 'modula-gallery',
+				'post_status' => 'publish',
+				'post_title'  => $title,
+			),
+			true
+		);
+
+		if ( is_wp_error( $gallery_id ) ) {
+			return $gallery_id;
+		}
+
+		$gallery_id = (int) $gallery_id;
+		if ( $gallery_id < 1 ) {
+			return new \WP_Error(
+				'modula_bound_gallery_create_failed',
+				__( 'Could not create the bound gallery.', 'modula-best-grid-gallery' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		Beta_Settings::mark_as_beta_gallery( $gallery_id );
+		update_post_meta( $gallery_id, self::META_TARGET_TYPE, $target_type );
+		update_post_meta( $gallery_id, self::META_TARGET_ID, (string) $target_id );
+
+		$defaults = array();
+		if ( class_exists( 'Modula_CPT_Fields_Helper', false ) ) {
+			$defaults = \Modula_CPT_Fields_Helper::get_defaults();
+			if ( ! is_array( $defaults ) ) {
+				$defaults = array();
+			}
+		}
+		update_post_meta( $gallery_id, 'modula-settings', $defaults );
+		$image_rows = self::build_image_rows( $attachment_ids );
+		update_post_meta( $gallery_id, 'modula-images', $image_rows );
+
+		if ( class_exists( '\Modula\V2\Meta_Sync', false ) ) {
+			\Modula\V2\Meta_Sync::ensure_default_settings( $gallery_id );
+			\Modula\V2\Meta_Sync::sync_modula_images_v2_from_list( $gallery_id, $image_rows );
+		}
+
+		return $gallery_id;
+	}
+
+	/**
+	 * Ingest missing direct object keys in a remote prefix (not descendants).
+	 *
+	 * @param string $connection_id Storage connection id.
+	 * @param string $prefix        Remote prefix key.
+	 * @return int[]|\WP_Error
+	 */
+	private static function ingest_direct_prefix_keys( $connection_id, $prefix ) {
+		$children = self::list_prefix_children( $connection_id, $prefix );
+		if ( is_wp_error( $children ) ) {
+			return $children;
+		}
+
+		$ids = array();
+		foreach ( $children as $row ) {
+			if ( ! self::is_direct_object_row( $row ) ) {
+				continue;
+			}
+
+			$result = Source_Groups_Controller::ingest_service()->ingest( $connection_id, (string) $row['key'] );
+			if ( self::is_folders_error( $result ) ) {
+				return self::folders_value_to_wp_error( $result );
+			}
+
+			$id = isset( $result['attachment_id'] ) ? absint( $result['attachment_id'] ) : 0;
+			if ( $id > 0 ) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}
+
+	/**
+	 * Direct children of a remote prefix (prefixes and objects). Does not ingest.
+	 *
+	 * @param string $connection_id Storage connection id.
+	 * @param string $prefix        Remote prefix key.
+	 * @return array[]|\WP_Error
+	 */
+	private static function list_prefix_children( $connection_id, $prefix ) {
+		if ( ! class_exists( Source_Groups_Controller::class, false ) ) {
+			return new \WP_Error(
+				'modula_bound_gallery_storage_unavailable',
+				__( 'Storage is not available.', 'modula-best-grid-gallery' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$payload = Source_Groups_Controller::get_children_payload(
+			self::folders_request(
+				array(
+					'id'         => $connection_id,
+					'parent_key' => $prefix,
+				)
+			)
+		);
+		if ( self::is_folders_error( $payload ) ) {
+			return self::folders_value_to_wp_error( $payload );
+		}
+
+		$children = isset( $payload['children'] ) && is_array( $payload['children'] ) ? $payload['children'] : array();
+		return $children;
+	}
+
+	/**
+	 * @param string $type      Bind target type.
+	 * @param string $target_id Bind target id.
+	 * @return int Existing gallery id, or 0.
+	 */
+	private static function find_existing_bound_gallery( $type, $target_id ) {
+		if ( ! function_exists( 'get_posts' ) ) {
+			return 0;
+		}
+
+		$found = get_posts(
+			array(
+				'post_type'      => 'modula-gallery',
+				'post_status'    => 'any',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_query'     => array(
+					'relation' => 'AND',
+					array(
+						'key'   => self::META_TARGET_TYPE,
+						'value' => (string) $type,
+					),
+					array(
+						'key'   => self::META_TARGET_ID,
+						'value' => (string) $target_id,
+					),
+				),
+			)
+		);
+
+		if ( ! is_array( $found ) || array() === $found ) {
+			return 0;
+		}
+
+		$id = absint( $found[0] );
+		return $id > 0 ? $id : 0;
+	}
+
+	/**
+	 * Persist ingested source ids onto stored catalog rows (create/open path).
+	 *
+	 * @param int   $gallery_id      Gallery post ID.
+	 * @param int[] $attachment_ids  Direct prefix attachment ids.
+	 * @return void
+	 */
+	private static function refresh_bound_image_rows( $gallery_id, array $attachment_ids ) {
+		$gallery_id = absint( $gallery_id );
+		if ( $gallery_id < 1 ) {
+			return;
+		}
+
+		$stored = get_post_meta( $gallery_id, 'modula-images', true );
+		if ( ! is_array( $stored ) ) {
+			$stored = array();
+		}
+
+		$merged = self::merge_source_with_gallery_rows(
+			$stored,
+			$attachment_ids,
+			self::get_exclusions( $gallery_id )
+		);
+		update_post_meta( $gallery_id, 'modula-images', $merged );
+
+		if ( class_exists( '\Modula\V2\Meta_Sync', false ) ) {
+			\Modula\V2\Meta_Sync::sync_modula_images_v2_from_list( $gallery_id, $merged );
+		}
+	}
+
+	/**
+	 * @param mixed $row List child row.
+	 * @return bool
+	 */
+	private static function is_direct_object_row( $row ) {
+		return is_array( $row ) && isset( $row['kind'], $row['key'] ) && 'object' === $row['kind'] && '' !== (string) $row['key'];
+	}
+
+	/**
+	 * @param string $prefix Remote prefix key.
+	 * @return string
+	 */
+	private static function title_from_prefix( $prefix ) {
+		$relative = trim( str_replace( '\\', '/', (string) $prefix ), '/' );
+		$parts    = explode( '/', $relative );
+		$name     = end( $parts );
+		$title    = sanitize_text_field( false === $name ? (string) $prefix : (string) $name );
+		if ( '' === $title ) {
+			$title = __( 'Bound gallery', 'modula-best-grid-gallery' );
+		}
+
+		return $title;
+	}
+
+	/**
+	 * @param array $params Request params.
+	 * @return object Request with get_param().
+	 */
+	private static function folders_request( array $params ) {
+		return new class( $params ) {
+			/**
+			 * @var array
+			 */
+			private $params;
+
+			/**
+			 * @param array $params Params.
+			 */
+			public function __construct( array $params ) {
+				$this->params = $params;
+			}
+
+			/**
+			 * @param string $key Key.
+			 * @return mixed
+			 */
+			public function get_param( $key ) {
+				return array_key_exists( $key, $this->params ) ? $this->params[ $key ] : null;
+			}
+		};
+	}
+
+	/**
+	 * @param mixed $value Folders seam return.
+	 * @return bool
+	 */
+	private static function is_folders_error( $value ) {
+		if ( is_object( $value ) && is_a( $value, 'WP_Error' ) ) {
+			return true;
+		}
+
+		return is_array( $value ) && isset( $value['code'], $value['message'] );
+	}
+
+	/**
+	 * @param mixed $value Folders error.
+	 * @return \WP_Error
+	 */
+	private static function folders_value_to_wp_error( $value ) {
+		if ( is_object( $value ) && is_a( $value, 'WP_Error' ) ) {
+			return $value;
+		}
+
+		$code    = is_array( $value ) && isset( $value['code'] ) ? (string) $value['code'] : 'modula_bound_gallery_storage_error';
+		$message = is_array( $value ) && isset( $value['message'] ) ? (string) $value['message'] : __( 'Storage request failed.', 'modula-best-grid-gallery' );
+
+		return new \WP_Error( $code, $message, array( 'status' => 400 ) );
 	}
 
 	/**
