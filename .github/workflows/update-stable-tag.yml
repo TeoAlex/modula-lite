@@ -1,0 +1,39 @@
+name: Update WordPress.org Stable Tag
+
+# Pushes git readme.txt to SVN trunk + the Stable tag folder.
+# Does not create a new plugin version. Requires tags/<version> to already exist.
+on:
+    workflow_dispatch:
+        inputs:
+            branch:
+                description: 'Git branch that has the readme.txt to publish (usually master)'
+                required: false
+                default: 'master'
+
+jobs:
+    update-stable-tag:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@master
+              with:
+                  ref: ${{ github.event.inputs.branch || github.ref }}
+
+            - name: Confirm Stable tag in readme.txt
+              id: readme
+              run: |
+                  TAG=$(grep -i '^Stable tag:' readme.txt | awk '{print $NF}' | tr -d '\r')
+                  echo "Stable tag in git readme.txt: ${TAG}"
+                  if [[ -z "$TAG" ]]; then
+                    echo "Could not parse Stable tag from readme.txt"
+                    exit 1
+                  fi
+                  echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+            - name: Push readme to WordPress.org trunk and tags
+              uses: 10up/action-wordpress-plugin-asset-update@stable
+              env:
+                  SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+                  SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+                  SLUG: modula-best-grid-gallery
+                  SKIP_ASSETS: true
+                  IGNORE_OTHER_FILES: true
