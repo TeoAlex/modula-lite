@@ -55,7 +55,7 @@ if ( ! defined( 'MODULA_URL' ) ) {
 }
 
 if ( ! defined( 'MODULA_PRO_VERSION' ) ) {
-	define( 'MODULA_PRO_VERSION', '2.0.0-test' );
+	define( 'MODULA_PRO_VERSION', '3.0.0' );
 }
 
 $GLOBALS['modula_test_posts']               = array();

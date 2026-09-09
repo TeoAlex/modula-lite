@@ -4,6 +4,10 @@ WordPress gallery product: one shared gallery runtime mounted from two hosts —
 
 ## Language
 
+**Compatible Pro**:
+Modula Pro active at version 3.0.0 or newer. Lite treats only this as Pro. Absence of Pro, or Pro below that floor, is not Compatible Pro.
+_Avoid_: Entitled Pro (that is license or extension gates), Pro installed (presence without a version floor), isPro (the editor/listing flag for this)
+
 **Gallery item**:
 A real tile in a gallery: image, video, content block, or shortcode.
 _Avoid_: Photo (too narrow), row (ambiguous with store index)
@@ -329,7 +333,7 @@ A Beta gallery whose image tiles follow a bind target. Title, alt, and caption s
 _Avoid_: FileBird Gallery (no Modula CPT), snapshot gallery, live folder (vague), classic gallery (bound gallery is Beta-only), synced gallery
 
 **Bound gallery badge**:
-Top-bar chrome on a bound gallery in the gallery editor: label Bound to {bind target name}, bind-target type, and Open in Media Library. Opens a popover that also hosts the hidden-from-gallery list. If the bind target is missing: Bound target missing, no Open link. Pro-entitled: live. Without Pro: locked + upsell; derive-merge and exclusions still apply.
+Top-bar chrome on a bound gallery in the gallery editor: label Bound to {bind target name}, bind-target type, and Open in Media Library. Opens a popover that also hosts the hidden-from-gallery list. If the bind target is missing: Bound target missing, no Open link. Compatible Pro: live. Without Compatible Pro: locked + upsell; derive-merge and exclusions still apply.
 _Avoid_: Bound banner, sync indicator, folder chip, unbind control (out of v1), listing row badge (out of v1)
 
 **Bound-gallery exclusion**:

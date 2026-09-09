@@ -656,7 +656,7 @@ modula_bound_prefix_assert(
 );
 
 // --- Pro: ingest direct keys, create Beta bound gallery ---
-define( 'MODULA_PRO_VERSION', '2.0.0-test' );
+define( 'MODULA_PRO_VERSION', '3.0.0' );
 
 $empty_root = \Modula\Bound_Gallery\Bound_Gallery::create_from_remote_prefix( $connection_id, '' );
 modula_bound_prefix_assert( is_wp_error( $empty_root ), 'bucket root without a prefix is rejected' );

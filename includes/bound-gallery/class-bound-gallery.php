@@ -17,6 +17,8 @@ use WPChill\Folders\Rest\Source_Groups_Controller;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/core/helpers/modula-compatible-pro.php';
+
 /**
  * Class Bound_Gallery
  */
@@ -92,7 +94,7 @@ final class Bound_Gallery {
 	}
 
 	/**
-	 * Whether Modula Pro is present (bound gallery is Pro-only).
+	 * Whether Compatible Pro is active (bound gallery is Pro-only).
 	 *
 	 * @return bool
 	 */
@@ -101,7 +103,7 @@ final class Bound_Gallery {
 			return self::$entitled_override;
 		}
 
-		return defined( 'MODULA_PRO_VERSION' );
+		return modula_is_compatible_pro();
 	}
 
 	/**

@@ -267,7 +267,7 @@ class Gallery_Listing_Admin {
 				'hasAlbums'             => post_type_exists( 'modula-album' ),
 				'canCreateAlbum'        => self::can_create_album(),
 				'newAlbumUrl'           => self::can_create_album() ? admin_url( 'post-new.php?post_type=modula-album' ) : '',
-				'isPro'                 => defined( 'MODULA_PRO_VERSION' ),
+				'isPro'                 => modula_is_compatible_pro(),
 				'extensionEntitlements' => Settings_Editor_Metabox::get_extension_entitlements_for_editor(),
 				'upgradeUrl'            => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
 				'standaloneUpsellUrl'   => 'https://wp-modula.com/pricing/?utm_source=modula-lite&utm_medium=listing&utm_campaign=modula-standalone',

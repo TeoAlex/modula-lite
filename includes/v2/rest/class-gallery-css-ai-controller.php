@@ -80,7 +80,7 @@ class Gallery_Css_Ai_Controller {
 
 		$gallery_context = Gallery_Css_Context::build( $gallery_id, $settings );
 		$capabilities    = array(
-			'isPro' => defined( 'MODULA_PRO_VERSION' ),
+			'isPro' => modula_is_compatible_pro(),
 		);
 
 		$response = wp_remote_post(

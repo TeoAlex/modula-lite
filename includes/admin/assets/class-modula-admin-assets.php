@@ -258,7 +258,7 @@ class Modula_Admin_Assets {
 			'modula-extensions',
 			'extensionsStrings',
 			array(
-				'proExists' => defined( 'MODULA_PRO_VERSION' ),
+				'proExists' => modula_is_compatible_pro(),
 				'offer'     => apply_filters( 'modula_extensions_offer', new \stdClass() ),
 			),
 			'before'
@@ -291,7 +291,7 @@ class Modula_Admin_Assets {
 			'modula-insights',
 			'insightsStrings',
 			array(
-				'proExists' => defined( 'MODULA_PRO_VERSION' ),
+				'proExists' => modula_is_compatible_pro(),
 				'offer'     => apply_filters( 'modula_extensions_offer', new \stdClass() ),
 			),
 			'before'

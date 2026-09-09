@@ -668,7 +668,7 @@ class Modula_Extensions_Base {
 			$current_plan = 'free';
 		}
 
-		if ( ! defined( 'MODULA_PRO_VERSION' ) ) {
+		if ( ! modula_is_compatible_pro() ) {
 			return true;
 		}
 

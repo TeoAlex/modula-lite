@@ -452,7 +452,7 @@ class Settings_Editor_Metabox {
 		$editor_config = array(
 			'galleryId'                    => $post_id,
 			'nonce'                        => wp_create_nonce( 'wp_rest' ),
-			'isPro'                        => defined( 'MODULA_PRO_VERSION' ),
+			'isPro'                        => modula_is_compatible_pro(),
 			'activeExtensionSlugs'         => $active_extension_slugs,
 			'extensionEntitlements'        => $extension_entitlements,
 			'upgradeUrl'                   => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
@@ -486,11 +486,11 @@ class Settings_Editor_Metabox {
 			'lightboxShareButtons'         => \Modula_Helper::render_lightbox_share_template(),
 			'hoverBuilderEntitlements'     => array(
 				'freePresetCount'     => 5,
-				'customizeTabEnabled' => defined( 'MODULA_PRO_VERSION' ),
+				'customizeTabEnabled' => modula_is_compatible_pro(),
 			),
 			'addNewEntitlements'           => array(
-				'folderImport' => defined( 'MODULA_PRO_VERSION' ),
-				'zipImport'    => defined( 'MODULA_PRO_VERSION' ),
+				'folderImport' => modula_is_compatible_pro(),
+				'zipImport'    => modula_is_compatible_pro(),
 			),
 			'galleryDefaults'              => array(
 				'restNamespace'  => '',

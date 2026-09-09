@@ -432,7 +432,7 @@ modula_bound_gallery_assert(
 );
 
 // --- Pro: create Beta bound gallery, direct members only ---
-define( 'MODULA_PRO_VERSION', '2.0.0-test' );
+define( 'MODULA_PRO_VERSION', '3.0.0' );
 
 $pro_result = \Modula\Bound_Gallery\Bound_Gallery::create_from_media_folder( (int) $parent['id'] );
 modula_bound_gallery_assert( ! is_wp_error( $pro_result ) && is_int( $pro_result ), 'Pro create_from_media_folder returns gallery id' );
