@@ -1,0 +1,84 @@
+# Category hubs and visibility
+
+Sidebar **categories** come from PHP `editorNavigation`. Some categories use flat **`groups[]`** lists; others use **`hubSections`** (group, drill, submenu, field, note) for denser navigation. Field and category visibility uses **`visibleWhen`** rules and **`form-rules.json`**.
+
+## Purpose
+
+Hub categories (Layout, Lightbox, Interaction, …) group many schema groups behind drill rows and submenus without flattening the entire sidebar. Visibility hides irrelevant fields per gallery type or toggle state.
+
+## Takeover sidebar vs metabox
+
+Takeover and metabox share the same PHP navigation structure and stack context, but **different React shells**.
+
+| Concern             | Takeover                                                                                          | Metabox                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Shell               | `GalleryTakeoverShell` → `GallerySidebarRail`                                                     | `SettingsEditorShell` → WordPress `TabPanel`              |
+| Category list       | `TakeoverSidebarNavV2` — left rail (icon, title, docs, appearance)                                | `TabPanel` tabs from `getVisibleCategories`               |
+| Settings column     | `settings-panel/SettingsPanel` — hub / nested drill / item-edit / reorder takeovers               | `CategoryPanelContent` + `CategoryHubPanel`               |
+| Nested Back + title | `SettingsPanelHeader` / nested frames via `TakeoverSidebarStackContext`                           | Inside `CategoryPanelContent` nested branch               |
+| Hub / nav copy      | PHP `settings-v2-editor-sidebar-copy.php` → structure JS; resolvers in `sidebarV2Meta.js`         | Category `description` from PHP only                      |
+| Main SCSS           | `styles/takeover/_sidebar-v2.scss` + settings-panel styles                                        | `styles/metabox/*` + shared `core.scss` field rows        |
+
+**Takeover layout:** rail (nav) + settings column. The settings column shows the category hub until a drill, toggle-nested frame, image/content-block edit, or Sort takeover is open.
+
+When adding hub UI or copy, implement under **`components/sidebar/settings-panel/`** for takeover; keep metabox on `CategoryHub*` / `CategoryPanelContent` unless you intentionally port both shells.
+
+Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` files were removed. Quarantined modal leftovers live under [`legacy/`](../../legacy/README.md).
+
+## Key files
+
+| File                                                          | Role                                                                |
+| ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `includes/v2/settings/data/settings-v2-editor-navigation.php` | Categories, `hubSections`, `visibleWhen`, `auxiliaryPanel`          |
+| `includes/v2/settings/data/settings-v2-editor-sidebar-copy.php` | **Single source** for V2 `navHelp` / `panelDescription` / `hubHelp` |
+| `constants/editorStructure.js`                                | Re-exports generated `SETTINGS_EDITOR_CATEGORIES`                   |
+| `constants/sidebarV2Meta.js`                                  | Resolvers only — read copy from generated structure                 |
+| `constants/takeoverCategoryIcons.js`                          | Category icons for `TakeoverSidebarNavV2`                           |
+| `logic/editorCategoryHub.js`                                  | Parses hub sections; collects group keys                            |
+| **Takeover**                                                  |                                                                     |
+| `components/sidebar/GallerySidebarRail.jsx`                   | Rail + settings column host                                         |
+| `components/sidebar/TakeoverSidebarNavV2.jsx`                 | Left nav list                                                       |
+| `components/sidebar/SidebarRailFooter.jsx`                    | Docs / appearance in rail footer                                    |
+| `components/sidebar/settings-panel/SettingsPanel.jsx`         | Hub body, nested stack, item-edit / reorder branches                |
+| `components/sidebar/settings-panel/SettingsPanelBody.jsx`     | Renders hub sections into panel rows                                |
+| `components/sidebar/settings-panel/SettingsPanelDrillRow.jsx` | Drill row → `pushFrame`                                             |
+| `components/sidebar/HubV2FieldControl.jsx`                    | Compact controls inside hub rows                                    |
+| **Metabox**                                                   |                                                                     |
+| `components/sidebar/CategoryHubPanel.jsx`                     | Hub: inline groups, drill rows, submenus                            |
+| `components/sidebar/CategoryHubDrillRow.jsx`                  | Drill row → `pushFrame`                                             |
+| `components/sidebar/CategoryPanelContent.jsx`                 | Flat category body + nested stack                                   |
+| **Shared**                                                    |                                                                     |
+| `context/TakeoverSidebarStackContext.js`                      | Nested frames: `{ title, groupedPaths, hubHelp?, auxiliaryPanel? }` |
+| `data/form-rules.json`                                        | Declarative field visibility (`pathPattern` + `when`)               |
+| `logic/fieldVisibility.js`                                    | `evaluateWhen`, `isFieldVisible`                                    |
+| `logic/categoryVisibility.js`                                 | `isCategoryVisible` for category `visibleWhen`                      |
+| `utils/settingsCommandPaletteFilter.js`                       | Palette index aligned with visibility                               |
+| `utils/getGroupedPathsForHubDrillSection.js`                  | Paths for a hub drill section                                       |
+| `utils/commandPaletteHubNavigation.js`                        | Palette → hub drill targets                                         |
+
+## Hub section types
+
+| `type`    | Behaviour                                                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `group`   | Renders `SettingsGroupCard` for one schema group inline                                                                    |
+| `drill`   | Row opens nested sidebar with `groupedPaths` or whole `group`                                                              |
+| `submenu` | Container of nested `group` / `drill` / `field` / `note` items                                                             |
+| `field`   | Single field row in hub; use `fieldPresentation: 'embedded'` for a featured card with inline control                       |
+| `note`    | Static section: heading (`label`) + caption (`text`); no chevron — e.g. Protection **Honesty**                             |
+
+Hub **`visibleWhen`** uses the same shape as form-rules (`path`, `eq`, `in`, `truthy`, `all`, …).
+
+### Hub field presentation (takeover)
+
+`SettingsPanelBody` / drill rows branch on `section.type === 'field'`:
+
+| Field control                                             | Panel component                                      | Notes                                           |
+| --------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------- |
+| `embedded` (`fieldPresentation` / `hubFieldPresentation`) | `SettingsPanelEmbeddedField`                         | Large inline control (e.g. gallery type select) |
+| `toggleWithNested`                                        | Toggle row that opens nested stack                   | Whole row opens nested panel                    |
+| `toggle`                                                  | `SettingsPanelToggleRow`                             | Label + helper left, switch right               |
+| default                                                   | `SettingsPanelDrillRow` / select / color / segmented | Summary + chevron or compact control            |
+
+## Visibility
+
+See `data/form-rules.json` and `logic/fieldVisibility.js`. Category-level `visibleWhen` uses `logic/categoryVisibility.js`.

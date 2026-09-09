@@ -1,0 +1,3 @@
+# Beta gallery is per gallery, not a site option
+
+The modern stack (gallery editor + visitor gallery) used to follow the site option `modula_modern_beta`. That made every gallery on the site jump together, so “try the new editor” was not a safe experiment. A **Beta gallery** is now a per-gallery opt-in (`_modula_beta` post meta). Classic galleries keep the classic gallery editor and the classic shortcode. We migrate only galleries whose last settings writer was the gallery editor REST path (`to_flat(stored v2)` matches `modula-settings`) and only while the old option is still on, then delete the option — so galleries never opened in the gallery editor snap back to classic on purpose, rather than silently staying on the React visitor gallery.

@@ -1,0 +1,75 @@
+# Form state, save, and undo
+
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Takeover uses **debounced autosave**; metabox uses **explicit Save**.
+
+## Purpose
+
+Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.type`, `lightbox.enabled`. Fields bind as `` `${groupKey}.${groupedKey}` `` in `SchemaFieldRow`.
+
+## Key files
+
+| File | Role |
+|------|------|
+| `form/useGallerySettingsForm.js` | TanStack `useForm`, baseline ref, submit → PATCH |
+| `form/GallerySettingsFormContext.js` | Provider exposing form bundle |
+| `form/useGallerySettingsUndoRedo.js` | Debounced history (400ms, max 50 steps) |
+| `logic/buildPatchPayload.js` | Minimal diff vs `baselineRef` |
+| `logic/collectPatchValidationErrors.js` | Validates patch keys only; skips hidden fields |
+| `logic/validateFieldValue.js` | Per-field schema validation |
+| `logic/groupedSettingsNormalize.js` | Coerce empty performance strings before compare |
+| `query/usePatchGallerySettingsV2Mutation.js` | `PATCH modula/v2/gallery/{id}/settings` |
+| `query/useGallerySettingsV2Query.js` | `GET` same route for initial load |
+| `components/TakeoverSettingsAutosave.jsx` | 700ms debounced autosave in takeover |
+| `components/EditorSaveBar.jsx` | Manual save + undo/redo in metabox |
+| `context/TakeoverSaveStatusContext.js` | Serializes concurrent persist tasks |
+| `components/SettingsUndoRedoControls.jsx` | Undo/redo UI |
+| `hooks/useGallerySettingsUndoRedoShortcuts.js` | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z |
+
+## Data flow
+
+```text
+GET settings → useGallerySettingsForm(initial)
+  → user edits → form.setFieldValue
+  → buildPatchPayload(values, baselineRef)
+  → collectPatchValidationErrors(patch, fullValues)
+  → PATCH (partial grouped object)
+  → onSuccess: update query cache, baselineRef = response, optional form.reset + undoRedo.adoptCheckpointFromForm()
+```
+
+### Dirty tracking (two mechanisms)
+
+| Mechanism | Used for |
+|-----------|----------|
+| TanStack `isDirty` | Metabox Save button enablement |
+| `buildPatchPayload` vs baseline | Takeover autosave (does not rely on `isDirty`) |
+
+### Save paths
+
+**Metabox:** `EditorSaveBar` → `form.handleSubmit()` → PATCH.
+
+**Takeover:** `TakeoverSettingsAutosave` subscribes to `form.values`, debounces 700ms, runs PATCH via `runPersistTask` when patch non-empty and valid.
+
+**Undo/redo:** Client-only stack; does not PATCH until the next autosave or manual save.
+
+## Server (PHP)
+
+`includes/v2/rest/class-settings-controller.php`: merge PATCH groups → `Sanitizer::sanitize_grouped()` → `modula_settings_v2` meta + flat sync.
+
+## How to extend
+
+1. New validation rule: extend `validateFieldValue.js` for the JSON Schema subset, or add sanitizer rules in PHP (server is authoritative).
+2. New save side-effect after PATCH: prefer mutation `onSuccess` in `usePatchGallerySettingsV2Mutation.js` or caller hook — avoid duplicate PATCH calls.
+3. New persist path in preview (items, not settings): use upload API via `runPersistTask` / `TakeoverSaveStatusContext`, not settings PATCH.
+
+## Related docs
+
+- [01-architecture-and-bootstrap.md](./01-architecture-and-bootstrap.md)
+- [11-category-hubs-and-visibility.md](./11-category-hubs-and-visibility.md) — hidden fields skipped in patch validation
+- [15-rest-query-and-cache.md](./15-rest-query-and-cache.md)
+
+## Manual test checklist
+
+- [ ] Metabox: Save disabled when clean; enabled after edit; errors show in save bar
+- [ ] Takeover: autosave after edit; "Saving… / Saved" status; no lost edits on rapid changes
+- [ ] Undo/redo restores form; autosave persists undone state when debounce fires
+- [ ] Invalid value blocks PATCH with client error message

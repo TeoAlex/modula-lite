@@ -3,8 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './query/client';
 import './index.scss';
 import Insights from './insights';
-import Header from '../shared-components/header';
-import Navigation from '../shared-components/navigation';
+import { PageHeader, PageNav, adminPageTabs } from 'shared-ui';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const insightsPage = document.getElementById('modula-insights');
@@ -16,8 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	root.render(
 		<QueryClientProvider client={queryClient}>
-			<Header />
-			<Navigation activeTab="insights" />
+			<PageHeader />
+			<PageNav items={adminPageTabs} activeTab="insights" />
 			<Insights />
 		</QueryClientProvider>
 	);

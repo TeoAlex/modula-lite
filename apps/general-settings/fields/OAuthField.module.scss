@@ -1,8 +1,11 @@
+@use '../../shared-styles/spacing' as *;
+@use '../../shared-styles/radii' as *;
+
 .card {
     padding: var(--theme-content-spacing);
     background: #f9fafb;
     border: 1px solid var(--theme-border-color);
-    border-radius: 8px;
+    border-radius: $mod-radius-8;
     box-shadow: none;
     display: flex;
     flex-direction: column;
@@ -29,9 +32,9 @@
 }
 
 .icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
+    width: $mod-space-44;
+    height: $mod-space-44;
+    border-radius: $mod-radius-12;
     background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
     display: flex;
     align-items: center;
@@ -52,15 +55,15 @@
 }
 
 .description {
-    margin: 4px 0 0;
+    margin: $mod-space-4 0 0;
     color: var(--theme-text-color);
     font-size: 13px;
     line-height: 1.5;
 }
 
 .status {
-    border-radius: 999px;
-    padding: 6px 10px;
+    border-radius: $mod-radius-pill;
+    padding: $mod-space-6 $mod-space-10;
     font-size: 12px;
     font-weight: 600;
     border: 1px solid transparent;

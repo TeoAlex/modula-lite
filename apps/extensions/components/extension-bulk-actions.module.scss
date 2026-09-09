@@ -1,3 +1,6 @@
+@use '../../shared-styles/spacing' as *;
+@use '../../shared-styles/radii' as *;
+
 .bulkActionsBar {
 	display: flex;
 	justify-content: space-between;
@@ -6,13 +9,13 @@
 	background: var(--theme-palette-color-7);
 	border: 1px solid var(--theme-border-color);
 	border-bottom: 1px solid var(--theme-border-color);
-	border-radius: 10px 10px 0 0;
+	border-radius: $mod-radius-10 $mod-radius-10 0 0;
 }
 
 .bulkActionsSelect {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: $mod-space-10;
 
 	>div>div {
 		margin-bottom: 0 !important;

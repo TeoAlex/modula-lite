@@ -1,3 +1,5 @@
+@use '../../shared-styles/spacing' as *;
+
 .roleFieldCard {
     height: 100%;
     margin-bottom: var(--theme-content-spacing);
@@ -18,7 +20,7 @@
 .roleFieldCardBody {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px 20px;
+    gap: $mod-space-10 $mod-space-20;
 }
 
 .roleBodyToggle {

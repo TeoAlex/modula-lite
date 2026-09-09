@@ -1,0 +1,357 @@
+# Modula gallery
+
+WordPress gallery product: one shared gallery runtime mounted from two hosts — the gallery editor in wp-admin, and the visitor gallery from a shortcode.
+
+## Language
+
+**Compatible Pro**:
+Modula Pro active at version 3.0.0 or newer. Lite treats only this as Pro. Absence of Pro, or Pro below that floor, is not Compatible Pro.
+_Avoid_: Entitled Pro (that is license or extension gates), Pro installed (presence without a version floor), isPro (the editor/listing flag for this)
+
+**Gallery item**:
+A real tile in a gallery: image, video, content block, or shortcode.
+_Avoid_: Photo (too narrow), row (ambiguous with store index)
+
+**Content block**:
+A gallery item that holds authored title, body, and optional background — not an attachment. It is a first-class slide/tile in every layout (including Slider peek, visible-at-once, and advance-by), same catalog as images.
+_Avoid_: Embedded tile (implementation nickname), HTML block, poster (too narrow)
+
+**Content block create defaults**:
+The persisted span and fill assigned when Add new creates a content block: `width`×`height` `4`×`2` (global, all gallery types) and a mid-tone `blockBackgroundColor` (rgba) that contrasts with both light and dark editor chrome. Only new rows get them — existing blocks are unchanged.
+_Avoid_: Editor paper surface (preview-only affordance), demo placeholder copy (when color alone suffices), layout-aware create spans
+
+**Preview catalog**:
+The list of gallery items the settings-editor preview shows. It contains only gallery items, never preview page dividers.
+_Avoid_: Display items, items array, mixed list
+
+**Preview page divider**:
+The visual “next page” line in the settings-editor preview that marks where visitor pagination would split the preview catalog.
+_Avoid_: Page-break, editorPageBreak, pagination (that is visitor chrome)
+
+**Beta gallery**:
+A gallery opted into the modern stack for itself only: gallery editor in wp-admin and visitor gallery on its shortcode. Not a site-wide setting. Flag: `_modula_beta` on `modula-gallery`.
+_Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate), Beta album (album uses the same meta key with different meaning)
+
+**Beta album**:
+An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Visitor shortcode stays the classic PHP/JS album. Not a site-wide setting. Not a React visitor album. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`.
+_Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
+
+**Try the beta**:
+A listing action that duplicates a classic gallery or classic album, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic.
+_Avoid_: Convert to beta (that is in-place), migrate, touch
+
+**Convert to beta**:
+A listing action that opts a classic gallery or classic album into `_modula_beta` in place. Same post, same shortcode; settings and members are unchanged — adapters project them.
+_Avoid_: Try the beta (that is a duplicate), migrate (the one-shot last-writer probe), touch, remake
+
+**Gallery editor**:
+The React app that loads in wp-admin when you open a Beta gallery (`gallery-editor`).
+_Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
+
+**Classic gallery editor**:
+The wp-admin gallery screen for a gallery that is not a Beta gallery: metaboxes and Backbone grid, no React takeover.
+_Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
+
+**Albums editor**:
+The Pro React app that loads in wp-admin when you open a Beta album. Sidebar edits album grouped settings; the albums editor canvas shows album members and reacts to `general.albumType` (`grid` | `custom-grid`).
+_Avoid_: Gallery editor, album preview (ambiguous: albums editor canvas vs visitor album), gallery listing (that is the list of galleries and albums), settings-editor preview (that is the gallery canvas)
+
+**Albums editor canvas**:
+The live members surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter`, and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings column; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox are off. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery.
+_Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin)
+
+**Preset**:
+A saved gallery or album settings template (CPT). Gallery presets and album presets are the product formerly called Defaults; the label is Presets. Persistence stays the CPT. There is no dedicated new presets editor — classic CPT list/edit is the presets admin. Until a later product decision removes them, the Modula sidebar shows temporary **Gallery presets (legacy)** / **Album presets (legacy)** entries (CPT when Defaults is installed; Lite upsells otherwise), after Galleries (and after Albums for album presets). “(legacy)” is menu discovery only, not the list screen title. Proofing is not a sidebar item.
+_Avoid_: Defaults (old product name; fine as internal/code names), default gallery (ambiguous with create defaults)
+
+**Editor appearance preference**:
+The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
+_Avoid_: Mode, theme, color scheme (that is WP admin), dark mode (that is resolved editor appearance)
+
+**Resolved editor appearance**:
+Light or dark — what the gallery editor and albums editor paint. Derived from the editor appearance preference; system becomes the OS scheme at load. If the OS changes while the editor is open, the next load picks it up.
+_Avoid_: Preference (that is the stored choice), system (system is never painted), mode
+
+**Gallery listing**:
+The React app that replaces the wp-admin posts list for Modula. Lite owns all of it: mount, REST index, DataViews UI. It is not a Pro-gated product. A listing row is a gallery or an album; **listing row badges** on the title (Beta, proofing, in an album) and a **password hint** under Status are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
+_Avoid_: WP list table, All galleries screen, dashboard, library, gallery editor (that is the edit takeover), gallery-listing-ai (that is the AI column widget on the old list), Pro listing app (there is none)
+
+**New gallery editor choice**:
+The modal on the gallery listing when you click New gallery. It introduces the Beta 3.0 gallery editor and asks whether to create in the gallery editor (Try the new editor) or the classic gallery editor (Not now). Dismiss without choosing does not create a gallery. Shown every time; no remembered preference.
+_Avoid_: Beta editor announcement (that is marketing copy inside the modal, not the feature name), Choose an editor (legacy modal title on edit.php), Convert to beta, Try the beta, New album editor choice
+
+**New album editor choice**:
+The modal on the gallery listing when you click New album. Same shape as New gallery editor choice: create a Beta album (Albums editor) or a classic album (Not now). Dismiss without choosing does not create an album. Shown every time; no remembered preference.
+_Avoid_: New gallery editor choice, Open gallery editor choice
+
+**Open gallery editor choice**:
+The same Beta 3.0 editor choice modal when you click a classic gallery or classic album title or Edit on the listing, and when you use Open gallery / Open album on a listing row preview. Not now persists classic editor preference and opens the classic editor. Try the new editor runs Try the beta (duplicate, mark copy with `_modula_beta`, open copy); the original and shortcode stay classic. Close without choosing leaves the listing unchanged and does not set preference. Beta galleries and Beta albums skip the modal. From the row ⋮ menu, Try the new editor and Convert to new editor offer the same two paths without the modal.
+_Avoid_: New gallery editor choice (create flow), New album editor choice, preview Open gallery link (that footer is this modal, not a raw edit URL)
+
+**Classic editor preference**:
+Per-post meta (`_modula_classic_editor_preferred`) set when you choose Not now on the open editor choice modal for a gallery or album. Suppresses that modal on later title or Edit clicks for the same post; navigation goes straight to the classic editor. Not set by the New gallery / New album flows.
+_Avoid_: New gallery editor choice (no persistence there), New album editor choice, Convert to beta, Try the beta (that is the duplicate-and-open path when you choose Try the new editor on open)
+
+**Convert to new editor**:
+In-place switch of a classic gallery or classic album to `_modula_beta` on the listing: same post, same shortcode. Listing row action under ⋮. Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
+_Avoid_: Try the beta (duplicate), Convert to beta (legacy admin label on edit.php list table)
+
+**Listing row badge**:
+A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), or In Album. Rendered only when the listing document flag is true. Not a table column. The Album badge is the hover trigger for an album’s **listing row preview**.
+_Avoid_: Status badge (status is its own column), password badge (password is a hint under Status)
+
+**Password hint**:
+The second line under Status on a listing row when the post has a password: lock icon + label “Password”. Aligns under the status dot, not beside the title.
+_Avoid_: Password protected (UI copy), password badge, Password protected column
+
+**Listing row**:
+One gallery or one album as it appears on the gallery listing. The **Items** column shows photo, video, or nested-gallery counts (`12 photos`, `12 photos 2 videos`, `3 galleries`) — not a separate Videos column.
+_Avoid_: Collection, library item, photo (a row is not a gallery item)
+
+**Listing row preview**:
+A hover (or tap) popover on a live listing row that shows contextual content, not actions. Album: **album members** (galleries only in v1) with edit chevrons and an “Open album” footer. Gallery: **gallery item previews** as thumbnails. Open gallery / Open album use Open gallery editor choice (same as title / Edit), not a raw edit URL. Trash rows have no preview. Not the listing dropdown (that is filters / row actions).
+_Avoid_: Similar items, hover menu, row actions, listing dropdown
+
+**Album member**:
+A gallery (or nested album) referenced by an album. In the listing row preview v1, only gallery members appear; nested albums are omitted. An album must not reference itself or form a cycle through nested albums. Each member has an album member span; on a custom-grid album it may also have an album member cell.
+_Avoid_: Child gallery, album child, nested gallery (when you mean the album membership list), membership (jargon for the set of album members), gallery item (that is a tile in a gallery)
+
+**Album member span**:
+The custom-grid size of an album member, in grid units (`width` × `height`). Floor is 1×1 (classic one-cell parity). Gallery custom-grid tiles stay at a 2×2 floor.
+_Avoid_: Pixel size, columns (that is `general.columns`)
+
+**Album member cell**:
+The saved custom-grid origin of an album member (`gridX`, `gridY`) on the album members document. The albums editor canvas writes it; the visitor album does not read it.
+_Avoid_: Position (ambiguous), Packery position
+
+**Gallery item preview**:
+A small set of gallery items (photos / videos) shown as thumbnails inside a gallery’s listing row preview. Decorative in v1 — click does not deep-link into the gallery editor.
+_Avoid_: Similar items, related galleries, media strip
+
+**Listing header**:
+The page chrome above the listing toolbar: title “Galleries”, library counts, and New gallery / New album. Uses WordPress `@wordpress/components` buttons (primary + secondary), not shared-ui chrome on wp-admin links.
+_Avoid_: Table header (that is thead), DataViews toolbar
+
+**Listing toolbar**:
+The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row.
+_Avoid_: Table header, listing header (that is title + New buttons)
+
+**Listing filter menu**:
+The status dropdown on the listing toolbar. Two sections: **SHOW filter** (radio: Everything, Published, Drafts, Private, In the trash, with row counts) and **ONLY SHOW filter** when any checkbox applies. Trigger label stays “All statuses” until a single status is chosen.
+_Avoid_: DataViews filter chips, WordPress list-table views, MenuSelect (legacy toolbar control)
+
+**SHOW filter**:
+The radio section inside the listing filter menu — one post status at a time, including Everything (non-trash rows).
+_Avoid_: ONLY SHOW filter, status column
+
+**ONLY SHOW filter**:
+The checkbox section inside the listing filter menu — narrows the listing without changing the SHOW status selection. Filters combine with AND. Lite: Albums only, and only when the album CPT exists. Proofing, password protect, and videos are omitted on Lite. If no checkbox applies, the section is omitted.
+_Avoid_: SHOW filter, table column filters, Password protected (that is Pro; not a Lite filter)
+
+**Listing dropdown**:
+Shared popover menu shell for listing row actions and toolbar filters (trigger, panel, radio/checkbox/action items).
+_Avoid_: MenuSelect, DataViews default row menu, `@wordpress/components` SelectControl
+
+**Shortcode cell**:
+The Shortcodes column control on a listing row: the primary embed shortcode with a copy affordance, and when more variants exist for that row, a menu to copy them. Same shortcode strings as the gallery editor; not a Pro-gated listing feature.
+_Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
+
+**Listing row actions**:
+The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries only) / View on site, then Copy shortcode / Duplicate, then Move to trash (destructive). Try the new editor duplicates as Beta and opens the copy. Convert to new editor switches the same gallery in place (shortcode unchanged). Duplicate creates a copy and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; Restore does not. No checkbox selection or bulk actions. No Quick edit. No Export.
+_Avoid_: Bulk actions, WP list-table row actions, DataViews default plain menu (when you mean the mockup chrome), Quick edit (listing), Export gallery
+
+**Listing destructive confirm**:
+The ConfirmDialog that follows Move to trash or Delete permanently from listing row actions. The menu closes first. Soft trash asks a short type-aware question; permanent delete names the row and warns it cannot be undone. Buttons are Cancel plus the same action verb as the menu. The dialog stays open with confirm busy until the request finishes; Escape and outside click cancel.
+_Avoid_: Quick edit confirm, bulk trash confirm (listing has no bulk actions), Editor choice modal
+
+**View on site (listing)**:
+A listing row action (eye icon) for a published gallery or album. When Standalone is not entitled, it stays visible with a Pro badge and opens the Standalone upsell instead of the permalink. When Standalone is entitled, no Pro badge; it opens the public permalink.
+_Avoid_: Standalone (that is the Pro product), preview Open gallery (that is Open gallery editor choice)
+
+**Quick edit (listing)**:
+Inline name / status / password on a listing row. Not shown on the gallery listing until a real editor ships; not WordPress core Quick Edit on `edit.php`.
+_Avoid_: Core Quick Edit, DataForm (until that is the implementation), listing row actions (it is not in the menu)
+
+**Mixed-stack listing notice**:
+A listing notice when the library contains both classic galleries and Beta galleries. It tells the site admin those two stacks cannot display on the same page. Hidden when only one stack is present.
+_Avoid_: Visitor mix error (that is the shortcode error on the page), Convert to beta
+
+**Album grouped settings**:
+The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is `general.albumType`: `grid` is CSS columns on the albums editor canvas; `custom-grid` is album member span plus album member cell on that canvas. Not a gallery type — album `grid` is not gallery-editor masonry `grid`.
+_Avoid_: Grouped settings (that is a gallery), album config, general.type (gallery type)
+
+**Album members document**:
+The v2 nested document for an album’s album members. The albums editor edits it; PHP syncs it to classic `modula-album-galleries` so the shortcode and listing keep working. Album member span and album member cell are part of that member shape; the visitor album does not read the cell.
+_Avoid_: Grouped settings, album grouped settings, membership
+
+**Settings-editor preview**:
+The live gallery canvas inside the gallery editor. It mounts the same shared `Gallery` as the visitor gallery; visitor chrome is off. See ADR 0006. Not the albums editor canvas.
+_Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), albums editor canvas
+
+**Visitor gallery**:
+The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
+_Avoid_: Frontend (ambiguous with CSS/JS bundles)
+
+**Visitor chrome**:
+Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gallery. Hidden in the settings-editor preview.
+_Avoid_: Frontend UI, backend extras
+
+**Modula comment**:
+A WordPress comment of type `modula_comment` on a gallery, tied to a gallery item. It shows in the visitor lightbox, not on the attachment page.
+_Avoid_: comments through Modula, WordPress comment (core comments on posts, pages, or attachments)
+
+**Guest comment**:
+A Modula comment from a visitor who is not logged in. Allowed when WordPress does not require registration to comment.
+_Avoid_: anonymous REST comment (that is the transport), unauthenticated spam
+
+**Display context**:
+Whether the shared runtime is the visitor gallery or the settings-editor preview (`settings-editor-preview`). See ADR 0006.
+_Avoid_: Mode, environment, backend flag
+
+**Grouped settings**:
+The v2 nested settings document for a gallery: what the gallery editor form edits and PHP persists. Source of truth for that gallery’s settings.
+_Avoid_: Config, flat settings, jsConfig (legacy Pro keys are an input to deriving gallery config)
+
+**Gallery config**:
+The runtime projection layouts and visitor chrome read. Derived from grouped settings plus runtime extras (preview viewport, gallery id, licenses); not a second copy in the database. See ADR 0009.
+_Avoid_: Flat config (as the name of the concept), dual-write, settings
+
+**Grouped field write**:
+Changing one field in grouped settings (gallery editor) or album grouped settings (albums editor): coerce the value, set it on the form, and apply any couplings that belong with that field’s path.
+_Avoid_: Side effects (as the name of the write), settings mutation, setFieldValue (the form primitive alone)
+
+**Layout registry**:
+The single source of which React layout component belongs to each gallery type — lazy loaders for the visitor gallery, sync components for the settings-editor preview.
+_Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the concept)
+
+**Layout policy**:
+What a gallery type (from grouped settings) may offer in the gallery editor and the settings-editor preview: capabilities (filters, pagination, lightbox, hover, image focus, captions, guardian) plus a few derived values (width clamp, tile aspect, fit-grid align, polaroid defaults). Not which React layout to mount.
+_Avoid_: Layout registry (that is the component map), type flags, layout map
+
+**Preview store factory**:
+The settings-editor preview store entry: create from bootstrap + grouped settings + viewport, and update settings/viewport on an existing store without replacing the preview catalog.
+_Avoid_: createGalleryStore as the preview entry (that is visitor/runtime), buildPreloadedState as a public preview operation, previewAdapter
+
+**Preview catalog commit**:
+Writing a core list of gallery items into the settings-editor preview store — preview catalog, originalItems, and pagination totals. Does not persist, patch the bootstrap query, or merge embedded rows from a refetch.
+_Avoid_: setItems (the slice primitive), applyCoreItemsToPreviewStore as the public name, hydrate-from-bootstrap
+
+**Lightbox open facade**:
+The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Bind/open-at-root live on `lightboxOpenFacade.js`; open/close/patch for hosts that load Fancybox live on `lightboxOpenFacade.session.js`. Settings map to Fancybox opts behind open; legacy jQuery Fancybox is a separate stack. Showcase uses this same facade and the shared lightbox settings (not a Showcase-only click-behavior path).
+_Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept), Showcase clickBehavior (as the product path for click mode)
+
+**Item-tile view model**:
+The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that turns a raw gallery item + gallery config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
+_Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
+
+**Public gallery-shared interface**:
+The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math; it does not mount a settings-editor preview or the shared Gallery. Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007 and ADR 0017.
+_Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias, mounting CustomGridLayout on album members
+
+**Media folder**:
+A virtual folder that groups foldable objects. It has a **folder residence**: local, or on a storage connection (backed by a remote prefix). It does not create local filesystem directories. Attachment URLs still follow storage rewrite after ingest or library offload, not the folder row.
+_Avoid_: Folder (that is filesystem import / From Folder), category, directory, library folder, bucket (that is the storage connection)
+
+**Folder residence**:
+Where a media folder lives: local WordPress, or a storage connection as a remote prefix. Exclusive — one or the other. The organizer tree shows the row under the media-folder list or under that connection.
+_Avoid_: Offload connection, location (that is media folder location: which folder an object belongs to), path, hybrid local+cloud folder
+
+**Foldable object**:
+An attachment or a registered post/CPT (or plugin row, when enabled) that can be assigned to media folders.
+_Avoid_: Media file (too narrow once CPTs are included), library item, gallery item (that is a tile in a gallery)
+
+**Uncategorized**:
+The empty membership state: a foldable object with no media folder assignment. Deleting a media folder returns its objects here; it does not delete the objects.
+_Avoid_: Trash, unassigned folder (as a real media folder row), Uncategorised (spelling)
+
+**Startup view**:
+The All, Uncategorized, or media folder restored when that user opens the Media Library (`upload.php`) in this browser. It is last selected, not a pinned default. If that media folder no longer exists, All. The media modal does not restore it.
+_Avoid_: Startup folder (FileBird), default folder, pin
+
+**Media folder count**:
+How many foldable objects sit in that view: direct membership for a media folder, every foldable object for All, none assigned for Uncategorized. Not descendants.
+_Avoid_: Folder counter, include children, file count (too narrow once CPTs exist)
+
+**Tree search**:
+Filtering the media folder tree by name in the sidebar. A match nested under a non-match still shows the ancestor media folders. Not the Media Library attachment search.
+_Avoid_: Folder search, media search
+
+**Media folder location**:
+Which media folder a foldable object belongs to, shown and changeable from attachment details (media modal and attachment edit). Empty means Uncategorized.
+_Avoid_: File location (FileBird), path, directory, filesystem location
+
+**Source group**:
+A root in the organizer sidebar: All, Uncategorized, the media folder tree, and each storage connection.
+_Avoid_: Cloud drive, bucket root (implementation), library section
+
+**Storage connection**:
+A configured external store (S3 or S3-compatible) that paints one source group. It is a container (bucket root), not a media folder. Bytes live on the provider; WordPress still has attachments after ingest.
+_Avoid_: Offload plugin (the WP Offload Media product), CDN (that is SpeedUp), media folder, offload connection
+
+**Remote prefix**:
+An S3-style key prefix under a storage connection. A media folder with storage residence is backed by one. A prefix with no media folder is an **unmanaged prefix** and still appears in that connection’s live listing.
+_Avoid_: Directory, bucket folder, media folder (that is the organizer row)
+
+**Unmanaged prefix**:
+A remote prefix listed live under a storage connection that has no media folder yet. Browsing it does not create a media folder or attachments.
+_Avoid_: Imported folder, synced folder, media folder
+
+**Folder offload**:
+Moving a local media folder’s residence onto a storage connection, including descendant media folders, and copying those members onto the connection under matching nested prefixes.
+_Avoid_: Offload this view as bytes-only (on a media folder that is the same action), Offload selection / Offload entire library (those copy attachments only), offload transfer (new upload into a prefix), ingest, cloud delete of a prefix
+
+**Folder onload**:
+Moving an offloaded media folder’s residence back to local WordPress, including descendant media folders, and downloading those members’ originals into WordPress uploads.
+_Avoid_: Un-offload as a second concept, sync back, ingest, Offload this view
+
+**Folder transfer**:
+The in-progress stretch after a folder offload, folder onload, or entire-library offload is queued: residence (when it changes) is already the destination, members are still copying, the affected rows are locked. One transfer at a time; cancel stops the rest without rollback.
+_Avoid_: Browser batch (that is Offload selection), sync, migration, Action Scheduler (how it runs)
+
+**Add as media folder**:
+An explicit action on an unmanaged prefix that creates a media folder with storage residence on that prefix. It does not ingest keys and does not run on browse.
+_Avoid_: Sync, import folder, auto-create on list
+
+**Ingest**:
+Creating a WordPress attachment (metadata plus provider map, no local file required) from a remote object when it is used in WordPress.
+_Avoid_: Import From Folder (filesystem), sideload, sync (ambiguous with bound gallery)
+
+**Uningest**:
+The inverse of ingest: the WordPress attachment and provider map go away; the remote object stays on the storage connection.
+_Avoid_: Remove from WordPress (UI label), detach, un-offload, trash
+
+**Cloud delete**:
+Removing an ingested attachment’s remote object (including size keys) and the WordPress attachment together. Deleting a media folder never does this to a prefix.
+_Avoid_: Uningest (that leaves the object), Delete from bucket (UI label), prefix wipe
+
+**Bind target**:
+A media folder (any folder residence) or an unmanaged prefix that a bound gallery is bound to.
+_Avoid_: Source (that is the source group), location, folder
+
+**Bound gallery**:
+A Beta gallery whose image tiles follow a bind target. Title, alt, and caption stay on the attachment; order, spans, content blocks, and other tile chrome stay on the gallery. New objects on the bind target become tiles; removing a tile is a bound-gallery exclusion. In the gallery editor (Pro chrome): bound gallery badge; attachment add paths, canvas file drop, and Replace are off; primary Add new opens a content block; caret still offers content block, video, video playlist, Instagram, and another gallery. v1 does not change or clear the bind target from the editor; create stays on the Media Library organizer row action.
+_Avoid_: FileBird Gallery (no Modula CPT), snapshot gallery, live folder (vague), classic gallery (bound gallery is Beta-only), synced gallery
+
+**Bound gallery badge**:
+Top-bar chrome on a bound gallery in the gallery editor: label Bound to {bind target name}, bind-target type, and Open in Media Library. Opens a popover that also hosts the hidden-from-gallery list. If the bind target is missing: Bound target missing, no Open link. Compatible Pro: live. Without Compatible Pro: locked + upsell; derive-merge and exclusions still apply.
+_Avoid_: Bound banner, sync indicator, folder chip, unbind control (out of v1), listing row badge (out of v1)
+
+**Bound-gallery exclusion**:
+A per-gallery hide of an image that still exists on the bind target. It does not unassign a media folder or delete a remote object. In the gallery editor the action label is **Hide from this gallery** (not Remove). Hidden tiles are managed in a Pro **hidden-from-gallery** list with Restore.
+_Avoid_: Remove from gallery (ambiguous with delete; unbound galleries still say Remove), unassign, trash, block sync
+
+**Hidden-from-gallery list**:
+Pro gallery-editor surface listing bound-gallery exclusions for this gallery, with Restore (clears that exclusion). Not the Media Library, not Uncategorized.
+_Avoid_: Hidden folder, exclusion manager (jargon), trash
+
+**Attachment text**:
+Title, alt, and caption on the attachment. Shared by every gallery that uses that file.
+_Avoid_: Per-gallery caption, item description (the cached `modula-images` copy)
+
+**Offload transfer**:
+The first-party upload path from the browser to a storage connection. Not WordPress `media_handle_upload`. After upload, WordPress may use a temp file to generate and push image sizes, then delete the temp.
+_Avoid_: WP upload, From Folder, SpeedUp
+
+**Library offload**:
+Copying attachments that already exist in the Media Library onto a storage connection (button in the organizer). Distinct from offload transfer (new files) and from ingest (remote key → attachment).
+_Avoid_: Sync, migrate, import from bucket (that is ingest of keys not yet in WordPress)
