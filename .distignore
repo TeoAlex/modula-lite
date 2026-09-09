@@ -22,11 +22,11 @@ package-lock.json
 .standard.json
 README.md
 .php-cs-fixer.cache
-SECURITY.md
 /scripts
 .babelrc
 phpcs.xml
 *.md
+!SECURITY.md
 *.test.js
 /docs
 webpack.config.notification-system.js
@@ -38,6 +38,4 @@ phpcs.xml
 .gitattributes
 jsconfig.json
 webpack.config.react-apps.js
-/wpchill-folders/src
-/wpchill-folders/tests
-/wpchill-folders/webpack.config.js
+/wpchill-folders
