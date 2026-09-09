@@ -80,8 +80,8 @@ class Gallery_Upload_Controller {
 			require_once MODULA_PATH . 'includes/admin/helpers/class-modula-gallery-upload.php';
 		}
 
-		$base     = '/gallery/(?P<id>\d+)/upload';
-		$id_args  = self::gallery_id_args();
+		$base      = '/gallery/(?P<id>\d+)/upload';
+		$id_args   = self::gallery_id_args();
 		$edit_perm = array( Settings_Controller::class, 'check_gallery_edit' );
 
 		register_rest_route(
@@ -620,7 +620,7 @@ class Gallery_Upload_Controller {
 					$gallery_id,
 					$index
 				);
-				$synced = $upload->apply_modula_media_fields_to_attachment( $attachment_id, $media_subset );
+				$synced       = $upload->apply_modula_media_fields_to_attachment( $attachment_id, $media_subset );
 				if ( is_wp_error( $synced ) ) {
 					return $synced;
 				}
@@ -773,7 +773,13 @@ class Gallery_Upload_Controller {
 				self::persist_modula_images_list( $gallery_id, $new_rows );
 			}
 			update_post_meta( $gallery_id, 'modulaSorting', 'manual' );
-			return self::write_response( $gallery_id, array( 'ok' => true, 'sorting' => 'manual' ) );
+			return self::write_response(
+				$gallery_id,
+				array(
+					'ok'      => true,
+					'sorting' => 'manual',
+				)
+			);
 		}
 
 		$order = isset( $params['order'] ) && is_array( $params['order'] ) ? $params['order'] : null;
@@ -790,7 +796,13 @@ class Gallery_Upload_Controller {
 		}
 		self::persist_modula_images_list( $gallery_id, $new_rows );
 		update_post_meta( $gallery_id, 'modulaSorting', $sorting );
-		return self::write_response( $gallery_id, array( 'ok' => true, 'sorting' => $sorting ) );
+		return self::write_response(
+			$gallery_id,
+			array(
+				'ok'      => true,
+				'sorting' => $sorting,
+			)
+		);
 	}
 
 	/**
@@ -823,7 +835,13 @@ class Gallery_Upload_Controller {
 			);
 		}
 		update_post_meta( $gallery_id, 'modulaSorting', $sorting );
-		return self::write_response( $gallery_id, array( 'ok' => true, 'sorting' => $sorting ) );
+		return self::write_response(
+			$gallery_id,
+			array(
+				'ok'      => true,
+				'sorting' => $sorting,
+			)
+		);
 	}
 
 	/**

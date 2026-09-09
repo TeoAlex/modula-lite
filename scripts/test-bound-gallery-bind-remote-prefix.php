@@ -540,7 +540,7 @@ modula_bound_prefix_assert( is_array( $created ) && ! empty( $created['id'] ), '
 $connection_id = $created['id'];
 
 $prefix_children = array(
-	''            => array(
+	''                 => array(
 		array(
 			'key'      => 'vacation/',
 			'name'     => 'vacation',
@@ -548,7 +548,7 @@ $prefix_children = array(
 			'ingested' => false,
 		),
 	),
-	'vacation/'   => array(
+	'vacation/'        => array(
 		array(
 			'key'      => 'vacation/beach.jpg',
 			'name'     => 'beach.jpg',
@@ -687,8 +687,8 @@ $tile_ids = modula_bound_prefix_tile_ids( is_array( $images ) ? $images : array(
 modula_bound_prefix_assert( 2 === $GLOBALS['modula_test_attachment_inserts'], 'bind ingests the two direct object keys' );
 modula_bound_prefix_assert( 2 === count( $tile_ids ), 'tiles match ingested direct keys only' );
 
-$beach = $maps->find_attachment_id( $connection_id, 'vacation/beach.jpg' );
-$pier  = $maps->find_attachment_id( $connection_id, 'vacation/pier.jpg' );
+$beach  = $maps->find_attachment_id( $connection_id, 'vacation/beach.jpg' );
+$pier   = $maps->find_attachment_id( $connection_id, 'vacation/pier.jpg' );
 $nested = $maps->find_attachment_id( $connection_id, 'vacation/nested/hidden.jpg' );
 modula_bound_prefix_assert( is_int( $beach ) && $beach > 0, 'direct key vacation/beach.jpg was ingested' );
 modula_bound_prefix_assert( is_int( $pier ) && $pier > 0, 'direct key vacation/pier.jpg was ingested' );

@@ -25,13 +25,13 @@ final class Host {
 			add_action( 'wp_ajax_modula_bound_gallery_create_from_remote_prefix', array( __CLASS__, 'ajax_create_from_remote_prefix' ) );
 		}
 
-		if ( function_exists( 'did_action' ) && did_action( 'plugins_loaded' ) ) {
+		if ( function_exists( 'did_action' ) && did_action( 'init' ) ) {
 			self::register_row_action();
 			return;
 		}
 
 		if ( function_exists( 'add_action' ) ) {
-			add_action( 'plugins_loaded', array( __CLASS__, 'register_row_action' ), 20 );
+			add_action( 'init', array( __CLASS__, 'register_row_action' ) );
 			return;
 		}
 

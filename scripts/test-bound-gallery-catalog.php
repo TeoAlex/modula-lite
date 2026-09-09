@@ -58,12 +58,12 @@ if ( ! defined( 'MODULA_PRO_VERSION' ) ) {
 	define( 'MODULA_PRO_VERSION', '2.0.0-test' );
 }
 
-$GLOBALS['modula_test_posts']             = array();
-$GLOBALS['modula_test_post_meta']         = array();
-$GLOBALS['modula_test_next_post']         = 100;
-$GLOBALS['modula_test_actions']           = array();
+$GLOBALS['modula_test_posts']               = array();
+$GLOBALS['modula_test_post_meta']           = array();
+$GLOBALS['modula_test_next_post']           = 100;
+$GLOBALS['modula_test_actions']             = array();
 $GLOBALS['modula_test_deleted_attachments'] = array();
-$GLOBALS['modula_test_unassign_calls']    = array();
+$GLOBALS['modula_test_unassign_calls']      = array();
 
 if ( ! function_exists( 'absint' ) ) {
 	/**
@@ -405,7 +405,7 @@ $membership_service = new \WPChill\Folders\Memberships\Membership_Service(
 );
 
 foreach ( array( 10, 20, 40 ) as $attachment_id ) {
-	$GLOBALS['modula_test_posts'][ $attachment_id ] = array(
+	$GLOBALS['modula_test_posts'][ $attachment_id ]                                 = array(
 		'ID'           => $attachment_id,
 		'post_type'    => 'attachment',
 		'post_status'  => 'inherit',
@@ -458,8 +458,8 @@ modula_bound_catalog_assert(
 );
 
 // --- Attachment text is canonical on the attachment ---
-$GLOBALS['modula_test_posts'][20]['post_title']   = 'Shared title';
-$GLOBALS['modula_test_posts'][20]['post_content'] = 'Shared caption body';
+$GLOBALS['modula_test_posts'][20]['post_title']                   = 'Shared title';
+$GLOBALS['modula_test_posts'][20]['post_content']                 = 'Shared caption body';
 $GLOBALS['modula_test_post_meta'][20]['_wp_attachment_image_alt'] = 'Shared alt';
 
 $gallery_b = \Modula\Bound_Gallery\Bound_Gallery::create_from_media_folder( (int) $parent['id'] );
@@ -505,28 +505,28 @@ modula_bound_catalog_assert(
 
 // --- Gallery-local chrome stays per gallery (order, spans, links, content blocks) ---
 $content_block = array(
-	'id'        => 'block-1',
-	'itemKind'  => 'content_block',
-	'embeddedId'=> 'block-1',
-	'title'     => 'Only on gallery A',
+	'id'         => 'block-1',
+	'itemKind'   => 'content_block',
+	'embeddedId' => 'block-1',
+	'title'      => 'Only on gallery A',
 );
 $chrome_a      = array(
 	array(
-		'id'     => 20,
-		'title'  => 'ignored',
-		'width'  => 4,
-		'height' => 3,
-		'link'   => 'https://example.test/a',
-		'halign' => 'left',
-		'filters'=> 'red',
+		'id'      => 20,
+		'title'   => 'ignored',
+		'width'   => 4,
+		'height'  => 3,
+		'link'    => 'https://example.test/a',
+		'halign'  => 'left',
+		'filters' => 'red',
 	),
 	$content_block,
 	array(
-		'id'    => 40,
-		'title' => 'ignored',
-		'width' => 2,
-		'height'=> 2,
-		'link'  => '',
+		'id'     => 40,
+		'title'  => 'ignored',
+		'width'  => 2,
+		'height' => 2,
+		'link'   => '',
 	),
 );
 update_post_meta( $gallery_id, 'modula-images', $chrome_a );
@@ -548,11 +548,11 @@ modula_bound_catalog_assert(
 	'gallery A keeps spans, link, focus, and filters on the gallery row'
 );
 
-$local_b = \Modula\Bound_Gallery\Bound_Gallery::apply_derived_catalog(
+$local_b     = \Modula\Bound_Gallery\Bound_Gallery::apply_derived_catalog(
 	$gallery_b,
 	get_post_meta( $gallery_b, 'modula-images', true )
 );
-$b_ids   = modula_bound_catalog_tile_ids( $local_b );
+$b_ids       = modula_bound_catalog_tile_ids( $local_b );
 $b_has_block = false;
 foreach ( $local_b as $row ) {
 	if ( is_array( $row ) && isset( $row['itemKind'] ) && 'content_block' === $row['itemKind'] ) {

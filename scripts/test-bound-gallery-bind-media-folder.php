@@ -330,9 +330,9 @@ if ( ! class_exists( 'Modula\\V2\\Beta_Settings', false ) ) {
 
 require MODULA_PATH . 'wpchill-folders/wpchill-folders.php';
 
-$folder_repo      = new \WPChill\Folders\Folders\In_Memory_Folder_Repository();
-$membership_repo  = new \WPChill\Folders\Memberships\In_Memory_Membership_Repository();
-$parent           = $folder_repo->insert(
+$folder_repo     = new \WPChill\Folders\Folders\In_Memory_Folder_Repository();
+$membership_repo = new \WPChill\Folders\Memberships\In_Memory_Membership_Repository();
+$parent          = $folder_repo->insert(
 	array(
 		'name'       => 'Weddings',
 		'slug'       => 'weddings',
@@ -340,7 +340,7 @@ $parent           = $folder_repo->insert(
 		'menu_order' => 0,
 	)
 );
-$child            = $folder_repo->insert(
+$child           = $folder_repo->insert(
 	array(
 		'name'       => 'Reception',
 		'slug'       => 'reception',
@@ -385,6 +385,21 @@ foreach ( array( 10, 20, 30 ) as $attachment_id ) {
 }
 
 require MODULA_PATH . 'includes/bound-gallery/bootstrap.php';
+
+$scheduled_on_init = false;
+foreach ( $GLOBALS['modula_test_actions'] as $action ) {
+	if ( 'init' !== $action['hook'] || ! is_array( $action['callback'] ) ) {
+		continue;
+	}
+	if ( 'register_row_action' === $action['callback'][1] ) {
+		$scheduled_on_init = true;
+		break;
+	}
+}
+modula_bound_gallery_assert(
+	$scheduled_on_init,
+	'bound gallery row action registration waits for init so translations are not loaded too early'
+);
 
 \Modula\Bound_Gallery\Bound_Gallery::set_folder_repository( $folder_repo );
 \Modula\Bound_Gallery\Bound_Gallery::set_membership_service( $membership_service );
@@ -471,7 +486,7 @@ wpchill_folders_init(
 
 \Modula\Bound_Gallery\Host::register_row_action();
 
-$boot = \WPChill\Folders\Admin\Media_Library::boot_data();
+$boot          = \WPChill\Folders\Admin\Media_Library::boot_data();
 $media_actions = isset( $boot['rowActions']['media_folder'] ) ? $boot['rowActions']['media_folder'] : array();
 $found         = false;
 foreach ( $media_actions as $action ) {
