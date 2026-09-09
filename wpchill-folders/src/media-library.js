@@ -12,6 +12,7 @@ import {
 	mountModalFolderSidebar,
 } from './mediaModalFolders';
 import { parseFolderView } from './mediaLibraryView';
+import { isStorageEnabled } from './sourceGroups';
 import './media-library.scss';
 
 const config = window.wpchillFoldersMediaLibrary || {};
@@ -38,7 +39,7 @@ function renderSidebar(rootEl, libraryMode, frame) {
 			libraryMode={libraryMode}
 			mediaFrame={frame}
 			userId={Number(config.userId) || 0}
-			storage={config.storage === true}
+			storage={isStorageEnabled(config.storage)}
 			sourceGroups={config.sourceGroups}
 			rowActions={config.rowActions}
 		/>

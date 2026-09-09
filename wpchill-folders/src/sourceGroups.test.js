@@ -40,6 +40,12 @@ describe('visibleSourceGroups', () => {
 			visibleSourceGroups({ storage: true, sourceGroups: dummy })
 		).toEqual(dummy);
 	});
+
+	it('treats wp_localize_script string "1" as storage entitlement on', () => {
+		expect(
+			visibleSourceGroups({ storage: '1', sourceGroups: dummy })
+		).toEqual(dummy);
+	});
 });
 
 describe('isSourceGroupView', () => {

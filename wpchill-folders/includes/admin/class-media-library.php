@@ -142,11 +142,19 @@ final class Media_Library {
 				true
 			);
 
-			wp_localize_script(
-				'wpchill-folders-media-library',
-				'wpchillFoldersMediaLibrary',
-				self::boot_data()
-			);
+			if ( function_exists( 'wp_add_inline_script' ) && function_exists( 'wp_json_encode' ) ) {
+				wp_add_inline_script(
+					'wpchill-folders-media-library',
+					'window.wpchillFoldersMediaLibrary = ' . wp_json_encode( self::boot_data() ) . ';',
+					'before'
+				);
+			} elseif ( function_exists( 'wp_localize_script' ) ) {
+				wp_localize_script(
+					'wpchill-folders-media-library',
+					'wpchillFoldersMediaLibrary',
+					self::boot_data()
+				);
+			}
 		}
 
 		if ( function_exists( 'wp_enqueue_style' ) && is_readable( $asset_path . 'media-library.css' ) ) {

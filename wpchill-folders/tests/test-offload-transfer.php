@@ -717,6 +717,20 @@ wpchill_folders_transfer_assert(
 	false !== strpos( $put_url, 'vacation/cat.jpg' ) || false !== strpos( $put_url, 'vacation%2Fcat.jpg' ),
 	'S3 PUT targets the remote object key'
 );
+$put_headers = isset( $GLOBALS['wpchill_folders_test_http'][0]['args']['headers'] )
+	? $GLOBALS['wpchill_folders_test_http'][0]['args']['headers']
+	: array();
+$put_acl = '';
+foreach ( $put_headers as $header_name => $header_value ) {
+	if ( 'x-amz-acl' === strtolower( (string) $header_name ) ) {
+		$put_acl = (string) $header_value;
+		break;
+	}
+}
+wpchill_folders_transfer_assert(
+	'public-read' === $put_acl,
+	'S3 PUT sends public-read ACL so unsigned object URLs work in the browser'
+);
 
 wpchill_folders_transfer_rmdir( $GLOBALS['wpchill_folders_temp_dir'] );
 wpchill_folders_transfer_rmdir( $GLOBALS['wpchill_folders_uploads_dir'] );

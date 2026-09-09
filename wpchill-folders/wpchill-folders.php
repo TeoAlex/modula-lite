@@ -42,6 +42,7 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-connection-tester.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-always-ok-connection-tester.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-s3-compatible-request.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-s3-compatible-public-read.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-s3-compatible-connection-tester.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-bucket-catalog.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-in-memory-bucket-catalog.php';

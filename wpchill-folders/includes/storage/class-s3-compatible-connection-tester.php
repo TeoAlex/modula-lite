@@ -58,6 +58,10 @@ final class S3_Compatible_Connection_Tester implements Connection_Tester {
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( $code >= 200 && $code < 300 ) {
+			$opened = S3_Compatible_Public_Read::apply( $connection );
+			if ( $this->is_apply_error( $opened ) && '' === $endpoint ) {
+				return $opened;
+			}
 			return true;
 		}
 
@@ -71,6 +75,17 @@ final class S3_Compatible_Connection_Tester implements Connection_Tester {
 		}
 
 		return $this->error( 'wpchill_folders_connection_test_failed', $message );
+	}
+
+	/**
+	 * @param mixed $value Apply result.
+	 * @return bool
+	 */
+	private function is_apply_error( $value ) {
+		if ( is_object( $value ) && is_a( $value, 'WP_Error' ) ) {
+			return true;
+		}
+		return is_array( $value ) && isset( $value['code'], $value['message'] );
 	}
 
 	/**

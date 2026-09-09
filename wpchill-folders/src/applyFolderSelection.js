@@ -67,6 +67,32 @@ export function syncUploaderFolder(folderView, frame, options = {}) {
 }
 
 /**
+ * Retarget the grid and bust WP's Query cache so attachment URLs are fetched again.
+ *
+ * After folder offload the local files are gone; cached Backbone models still hold
+ * those URLs until query-attachments runs with cache:false (_requery(true)).
+ *
+ * @param {Object|undefined} library    wp.media attachments collection.
+ * @param {unknown}          folderView Resolved folder view.
+ * @return {boolean} Whether the library props were reachable.
+ */
+function retargetLibraryFolder(library, folderView) {
+	if (!library?.props) {
+		return false;
+	}
+	if (typeof library.props.unset === 'function') {
+		library.props.unset('wpchill_folder', { silent: true });
+	}
+	if (typeof library.props.set === 'function') {
+		library.props.set({ wpchill_folder: String(folderView) });
+	}
+	if (typeof library._requery === 'function') {
+		library._requery(true);
+	}
+	return true;
+}
+
+/**
  * @param {unknown} folderView Resolved folder view.
  * @param {number}  attempt    Retry count.
  * @param {Object}  [frame]    Optional wp.media frame.
@@ -76,8 +102,7 @@ function setGridLibraryFolder(folderView, attempt = 0, frame) {
 	const library =
 		frame?.state?.()?.get?.('library') ||
 		window.wp?.media?.frame?.state?.()?.get?.('library');
-	if (library?.props?.set) {
-		library.props.set({ wpchill_folder: String(folderView) });
+	if (retargetLibraryFolder(library, folderView)) {
 		return;
 	}
 	if (attempt < 20) {
@@ -99,15 +124,7 @@ export function refreshFolderLibrary(folderView, frame) {
 	const library =
 		frame?.state?.()?.get?.('library') ||
 		window.wp?.media?.frame?.state?.()?.get?.('library');
-	if (!library?.props) {
-		return;
-	}
-	if (typeof library.props.unset === 'function') {
-		library.props.unset('wpchill_folder', { silent: true });
-	}
-	if (typeof library.props.set === 'function') {
-		library.props.set({ wpchill_folder: String(folderView) });
-	}
+	retargetLibraryFolder(library, folderView);
 }
 
 /**

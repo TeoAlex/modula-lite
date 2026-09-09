@@ -129,16 +129,32 @@ final class S3_Compatible_Request {
 	 * @param string                $secret_key Secret key.
 	 * @param string                $region     Region.
 	 * @param string                $payload    Request body (empty for GET/HEAD).
+	 * @param array<string,string> $extra_headers Extra signed headers (e.g. x-amz-acl).
 	 * @return array{headers:array<string,string>,query:string}
 	 */
-	public static function sign( $method, $host, $path, array $query, $access_key, $secret_key, $region, $payload = '' ) {
+	public static function sign( $method, $host, $path, array $query, $access_key, $secret_key, $region, $payload = '', array $extra_headers = array() ) {
 		$amz_date     = gmdate( 'Ymd\THis\Z' );
 		$date_stamp   = gmdate( 'Ymd' );
 		$payload_hash = hash( 'sha256', (string) $payload );
 		$query_string = self::canonical_query( $query );
 
-		$canonical_headers = "host:{$host}\n" . "x-amz-content-sha256:{$payload_hash}\n" . "x-amz-date:{$amz_date}\n";
-		$signed_headers    = 'host;x-amz-content-sha256;x-amz-date';
+		$canonical = array(
+			'host'                 => $host,
+			'x-amz-content-sha256' => $payload_hash,
+			'x-amz-date'           => $amz_date,
+		);
+		foreach ( $extra_headers as $name => $value ) {
+			$canonical[ strtolower( (string) $name ) ] = trim( (string) $value );
+		}
+		ksort( $canonical );
+
+		$canonical_headers = '';
+		$signed_names      = array();
+		foreach ( $canonical as $name => $value ) {
+			$canonical_headers .= $name . ':' . $value . "\n";
+			$signed_names[]     = $name;
+		}
+		$signed_headers    = implode( ';', $signed_names );
 		$canonical_request = strtoupper( (string) $method ) . "\n{$path}\n{$query_string}\n{$canonical_headers}\n{$signed_headers}\n{$payload_hash}";
 
 		$algorithm        = 'AWS4-HMAC-SHA256';
@@ -148,13 +164,18 @@ final class S3_Compatible_Request {
 		$signature        = hash_hmac( 'sha256', $string_to_sign, $signing_key );
 		$authorization    = "{$algorithm} Credential={$access_key}/{$credential_scope}, SignedHeaders={$signed_headers}, Signature={$signature}";
 
+		$headers = array(
+			'Host'                 => $host,
+			'X-Amz-Content-Sha256' => $payload_hash,
+			'X-Amz-Date'           => $amz_date,
+			'Authorization'        => $authorization,
+		);
+		foreach ( $extra_headers as $name => $value ) {
+			$headers[ (string) $name ] = (string) $value;
+		}
+
 		return array(
-			'headers' => array(
-				'Host'                 => $host,
-				'X-Amz-Content-Sha256' => $payload_hash,
-				'X-Amz-Date'           => $amz_date,
-				'Authorization'        => $authorization,
-			),
+			'headers' => $headers,
 			'query'   => $query_string,
 		);
 	}

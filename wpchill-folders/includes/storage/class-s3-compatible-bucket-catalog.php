@@ -131,6 +131,15 @@ final class S3_Compatible_Bucket_Catalog implements Bucket_Catalog {
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( $code >= 200 && $code < 300 ) {
+			S3_Compatible_Public_Read::apply(
+				array(
+					'endpoint'   => $parsed['endpoint'],
+					'region'     => $parsed['region'],
+					'access_key' => $parsed['access_key'],
+					'secret_key' => $parsed['secret_key'],
+					'bucket'     => $name,
+				)
+			);
 			return $name;
 		}
 

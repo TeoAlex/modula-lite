@@ -63,7 +63,10 @@ final class S3_Compatible_Object_Store implements Object_Store {
 			$access_key,
 			$secret_key,
 			$region,
-			(string) $body
+			(string) $body,
+			array(
+				'x-amz-acl' => 'public-read',
+			)
 		);
 
 		$headers = $signed['headers'];
@@ -90,6 +93,20 @@ final class S3_Compatible_Object_Store implements Object_Store {
 			: 0;
 		if ( $code >= 200 && $code < 300 ) {
 			return true;
+		}
+
+		$body_text = function_exists( 'wp_remote_retrieve_body' ) ? (string) wp_remote_retrieve_body( $response ) : '';
+		if ( $code >= 400 && $code < 500 && false !== stripos( $body_text, 'AccessControlListNotSupported' ) ) {
+			return $this->put_without_acl(
+				$url,
+				$host,
+				(string) $parts['path'],
+				$access_key,
+				$secret_key,
+				$region,
+				(string) $body,
+				(string) $content_type
+			);
 		}
 
 		$message = function_exists( 'wp_remote_retrieve_response_message' )
@@ -277,6 +294,71 @@ final class S3_Compatible_Object_Store implements Object_Store {
 		}
 
 		return $this->error( 'wpchill_folders_cloud_delete_failed', $message );
+	}
+
+	/**
+	 * Retry PutObject without ACL when the bucket uses Object Ownership (ACLs disabled).
+	 *
+	 * @param string $url          Object URL.
+	 * @param string $host         Host.
+	 * @param string $path         Canonical path.
+	 * @param string $access_key   Access key.
+	 * @param string $secret_key   Secret key.
+	 * @param string $region       Region.
+	 * @param string $body         Object body.
+	 * @param string $content_type Content type.
+	 * @return true|\WP_Error|array{code:string,message:string}
+	 */
+	private function put_without_acl( $url, $host, $path, $access_key, $secret_key, $region, $body, $content_type ) {
+		$signed = S3_Compatible_Request::sign(
+			'PUT',
+			$host,
+			$path,
+			array(),
+			$access_key,
+			$secret_key,
+			$region,
+			$body
+		);
+
+		$headers = $signed['headers'];
+		if ( '' !== $content_type ) {
+			$headers['Content-Type'] = $content_type;
+		}
+
+		$response = wp_remote_request(
+			$url,
+			array(
+				'method'  => 'PUT',
+				'timeout' => 60,
+				'headers' => $headers,
+				'body'    => $body,
+			)
+		);
+
+		if ( function_exists( 'is_wp_error' ) && is_wp_error( $response ) ) {
+			return $this->error( 'wpchill_folders_transfer_failed', $response->get_error_message() );
+		}
+
+		$code = function_exists( 'wp_remote_retrieve_response_code' )
+			? (int) wp_remote_retrieve_response_code( $response )
+			: 0;
+		if ( $code >= 200 && $code < 300 ) {
+			return true;
+		}
+
+		$message = function_exists( 'wp_remote_retrieve_response_message' )
+			? (string) wp_remote_retrieve_response_message( $response )
+			: '';
+		if ( '' === $message ) {
+			$message = sprintf(
+				/* translators: %d: HTTP status code */
+				__( 'Object upload failed with HTTP %d', 'wpchill-folders' ),
+				$code
+			);
+		}
+
+		return $this->error( 'wpchill_folders_transfer_failed', $message );
 	}
 
 	/**

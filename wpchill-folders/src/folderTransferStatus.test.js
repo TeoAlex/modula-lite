@@ -7,6 +7,7 @@ import {
 	folderTransferBadgeVisible,
 	folderTransferFromPayload,
 	pollFolderTransferStatusRequest,
+	shouldRefreshLibraryForFolderTransfer,
 } from './folderTransferStatus';
 
 describe('folderTransferFromPayload', () => {
@@ -59,6 +60,75 @@ describe('folderTransferBadgeVisible', () => {
 		expect(
 			folderTransferBadgeVisible({ status: 'done', folderId: 12 }, 12)
 		).toBe(false);
+	});
+});
+
+describe('shouldRefreshLibraryForFolderTransfer', () => {
+	it('refreshes when more members have been copied', () => {
+		expect(
+			shouldRefreshLibraryForFolderTransfer(
+				{
+					status: 'running',
+					processed: 1,
+					skipped: 0,
+					failed: 0,
+				},
+				{
+					status: 'running',
+					processed: 2,
+					skipped: 0,
+					failed: 0,
+				}
+			)
+		).toBe(true);
+	});
+
+	it('refreshes when the transfer finishes so stale local URLs are dropped', () => {
+		expect(
+			shouldRefreshLibraryForFolderTransfer(
+				{
+					status: 'running',
+					processed: 3,
+					skipped: 0,
+					failed: 0,
+				},
+				null
+			)
+		).toBe(true);
+	});
+
+	it('refreshes when opening onto an in-flight transfer', () => {
+		expect(
+			shouldRefreshLibraryForFolderTransfer(null, {
+				status: 'running',
+				processed: 1,
+				skipped: 0,
+				failed: 0,
+			})
+		).toBe(true);
+	});
+
+	it('does not refresh while counters are unchanged', () => {
+		expect(
+			shouldRefreshLibraryForFolderTransfer(
+				{
+					status: 'running',
+					processed: 1,
+					skipped: 0,
+					failed: 0,
+				},
+				{
+					status: 'running',
+					processed: 1,
+					skipped: 0,
+					failed: 0,
+				}
+			)
+		).toBe(false);
+	});
+
+	it('does not refresh when idle stays idle', () => {
+		expect(shouldRefreshLibraryForFolderTransfer(null, null)).toBe(false);
 	});
 });
 

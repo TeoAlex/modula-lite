@@ -6,11 +6,22 @@
 const SOURCE_GROUPS_COLLECTION_PATH = '/wpchill-folders/v1/source-groups';
 
 /**
+ * Host storage entitlement from boot data.
+ * wp_localize_script stringifies PHP true to "1".
+ *
+ * @param {unknown} storage Boot storage flag.
+ * @return {boolean} Whether storage UI and source groups are on.
+ */
+export function isStorageEnabled(storage) {
+	return storage === true || storage === 1 || storage === '1';
+}
+
+/**
  * @param {{ storage?: unknown, sourceGroups?: unknown }} [args] Boot data.
  * @return {Array<{ id: string, label: string }>} Groups shown in the sidebar.
  */
 export function visibleSourceGroups({ storage, sourceGroups } = {}) {
-	if (storage !== true) {
+	if (!isStorageEnabled(storage)) {
 		return [];
 	}
 	if (!Array.isArray(sourceGroups)) {

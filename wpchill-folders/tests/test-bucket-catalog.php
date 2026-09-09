@@ -190,6 +190,7 @@ use WPChill\Folders\Storage\Connection_Service;
 use WPChill\Folders\Storage\In_Memory_Bucket_Catalog;
 use WPChill\Folders\Storage\In_Memory_Connection_Repository;
 use WPChill\Folders\Storage\S3_Compatible_Bucket_Catalog;
+use WPChill\Folders\Storage\S3_Compatible_Connection_Tester;
 use WPChill\Folders\Storage\S3_Compatible_Request;
 
 // --- Seam: S3_Compatible_Request account-level target (ListBuckets, empty endpoint = AWS) ---
@@ -315,6 +316,29 @@ wpchill_folders_bucket_assert(
 wpchill_folders_bucket_assert(
 	! isset( $create_req['args']['body'] ) || '' === (string) $create_req['args']['body'],
 	'CreateBucket in us-east-1 has no LocationConstraint body'
+);
+
+$public_block  = null;
+$public_policy = null;
+foreach ( $GLOBALS['wpchill_folders_test_http'] as $http_row ) {
+	$url = isset( $http_row['url'] ) ? (string) $http_row['url'] : '';
+	if ( false !== strpos( $url, 'publicAccessBlock' ) ) {
+		$public_block = $http_row;
+	}
+	if ( false !== strpos( $url, 'policy' ) ) {
+		$public_policy = $http_row;
+	}
+}
+wpchill_folders_bucket_assert(
+	null !== $public_block && isset( $public_block['args']['method'] ) && 'PUT' === $public_block['args']['method'],
+	'CreateBucket turns off Block Public Access so GetObject can be public'
+);
+wpchill_folders_bucket_assert(
+	null !== $public_policy
+		&& isset( $public_policy['args']['body'] )
+		&& false !== strpos( (string) $public_policy['args']['body'], 's3:GetObject' )
+		&& false !== strpos( (string) $public_policy['args']['body'], 'new-photos' ),
+	'CreateBucket puts a public GetObject bucket policy'
 );
 
 $eu_credentials                            = array(
@@ -543,6 +567,37 @@ $disabled_create = Connections_Controller::create_bucket( $create_req_rest );
 wpchill_folders_bucket_assert(
 	wpchill_folders_bucket_is_error( $disabled_create ),
 	'create-bucket is disabled when storage entitlement is false'
+);
+
+$GLOBALS['wpchill_folders_test_http']         = array();
+$GLOBALS['wpchill_folders_test_http_code']    = 200;
+$GLOBALS['wpchill_folders_test_http_message'] = 'OK';
+$GLOBALS['wpchill_folders_test_http_body']    = '';
+$tester                                       = new S3_Compatible_Connection_Tester();
+$tested                                       = $tester->test(
+	array(
+		'endpoint'   => '',
+		'region'     => 'us-west-2',
+		'access_key' => 'AKIA',
+		'secret_key' => 'secret',
+		'bucket'     => 'test-modula-offload',
+	)
+);
+wpchill_folders_bucket_assert( true === $tested, 'connection test succeeds after opening public read' );
+$test_block  = null;
+$test_policy = null;
+foreach ( $GLOBALS['wpchill_folders_test_http'] as $http_row ) {
+	$url = isset( $http_row['url'] ) ? (string) $http_row['url'] : '';
+	if ( false !== strpos( $url, 'publicAccessBlock' ) ) {
+		$test_block = $http_row;
+	}
+	if ( false !== strpos( $url, 'policy' ) ) {
+		$test_policy = $http_row;
+	}
+}
+wpchill_folders_bucket_assert(
+	null !== $test_block && null !== $test_policy,
+	'connection test opens Block Public Access and puts a public GetObject policy'
 );
 
 if ( $failures > 0 ) {
