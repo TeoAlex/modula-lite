@@ -17,6 +17,7 @@ use WPChill\Folders\Storage\Provider_Map_Repository;
 use WPChill\Folders\Storage\S3_Compatible_Object_Store;
 use WPChill\Folders\Storage\S3_Compatible_Source_Group_List_Adapter;
 use WPChill\Folders\Storage\Source_Group_List_Adapter;
+use WPChill\Folders\Storage\WordPress_Image_Size_Key;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -386,6 +387,7 @@ final class Source_Groups_Controller {
 			$children = array();
 		}
 
+		$children = WordPress_Image_Size_Key::omit_from_children( $children );
 		$children = self::mark_ingested_children( $id, $children );
 
 		$folder_service = self::folder_service();

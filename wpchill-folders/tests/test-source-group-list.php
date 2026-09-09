@@ -190,6 +190,7 @@ use WPChill\Folders\Rest\Source_Groups_Controller;
 use WPChill\Folders\Storage\Connection_Service;
 use WPChill\Folders\Storage\In_Memory_Connection_Repository;
 use WPChill\Folders\Storage\In_Memory_Source_Group_List_Adapter;
+use WPChill\Folders\Storage\WordPress_Image_Size_Key;
 
 $ref  = new ReflectionClass( \WPChill\Folders\Plugin::class );
 $prop = $ref->getProperty( 'instance' );
@@ -505,8 +506,8 @@ wpchill_folders_list_assert(
 	'browsing a remote prefix does not list media-folder attachments'
 );
 
-$folder_repo     = new In_Memory_Folder_Repository();
-$folder_service  = new Folder_Service( $folder_repo, null, $svc );
+$folder_repo    = new In_Memory_Folder_Repository();
+$folder_service = new Folder_Service( $folder_repo, null, $svc );
 Source_Groups_Controller::set_folder_service( $folder_service );
 
 $http_before_create = count( $GLOBALS['wpchill_folders_test_http'] );
@@ -697,6 +698,110 @@ wpchill_folders_list_assert(
 wpchill_folders_list_assert(
 	$claim_http_before === count( $GLOBALS['wpchill_folders_test_http'] ),
 	'Add as media folder does not list or ingest keys'
+);
+
+wpchill_folders_list_assert(
+	false === WordPress_Image_Size_Key::matches( 'Hero Shots/image-6.jpg' ),
+	'original object key is not a WordPress image size key'
+);
+wpchill_folders_list_assert(
+	true === WordPress_Image_Size_Key::matches( 'Hero Shots/image-6-150x150.jpg' ),
+	'WxH intermediate basename is a WordPress image size key'
+);
+wpchill_folders_list_assert(
+	true === WordPress_Image_Size_Key::matches( 'Hero Shots/image-6-300x169.jpg' ),
+	'non-square WxH intermediate is a WordPress image size key'
+);
+wpchill_folders_list_assert(
+	true === WordPress_Image_Size_Key::matches( 'big-scaled.jpg' ),
+	'-scaled basename is a WordPress image size key'
+);
+wpchill_folders_list_assert(
+	false === WordPress_Image_Size_Key::matches( 'notes-150x150-backup.jpg' ),
+	'WxH only matches when it is the last suffix before the extension'
+);
+wpchill_folders_list_assert(
+	false === WordPress_Image_Size_Key::matches( 'vacation/' ),
+	'prefix keys are never treated as image size keys'
+);
+
+$size_tree = new In_Memory_Source_Group_List_Adapter(
+	array(
+		'Hero Shots/' => array(
+			array(
+				'key'      => 'Hero Shots/ceremony/',
+				'name'     => 'ceremony',
+				'kind'     => 'prefix',
+				'ingested' => false,
+			),
+			array(
+				'key'      => 'Hero Shots/image-6.jpg',
+				'name'     => 'image-6.jpg',
+				'kind'     => 'object',
+				'ingested' => false,
+			),
+			array(
+				'key'      => 'Hero Shots/image-6-150x150.jpg',
+				'name'     => 'image-6-150x150.jpg',
+				'kind'     => 'object',
+				'ingested' => false,
+			),
+			array(
+				'key'      => 'Hero Shots/image-6-300x169.jpg',
+				'name'     => 'image-6-300x169.jpg',
+				'kind'     => 'object',
+				'ingested' => false,
+			),
+			array(
+				'key'      => 'Hero Shots/image-6-scaled.jpg',
+				'name'     => 'image-6-scaled.jpg',
+				'kind'     => 'object',
+				'ingested' => false,
+			),
+			array(
+				'key'      => 'Hero Shots/readme.txt',
+				'name'     => 'readme.txt',
+				'kind'     => 'object',
+				'ingested' => false,
+			),
+		),
+	)
+);
+wpchill_folders_list_assert(
+	true === wpchill_folders_register_source_group( 'size-filter', 'Size Filter', $size_tree ),
+	'registers a source group with original plus size sibling keys'
+);
+
+$size_children = Source_Groups_Controller::get_children_payload(
+	new WPChill_Folders_List_Test_Request(
+		array(
+			'id'         => 'size-filter',
+			'parent_key' => 'Hero Shots/',
+		)
+	)
+);
+wpchill_folders_list_assert(
+	isset( $size_children['children'] ) && array(
+		array(
+			'key'      => 'Hero Shots/ceremony/',
+			'name'     => 'ceremony',
+			'kind'     => 'prefix',
+			'ingested' => false,
+		),
+		array(
+			'key'      => 'Hero Shots/image-6.jpg',
+			'name'     => 'image-6.jpg',
+			'kind'     => 'object',
+			'ingested' => false,
+		),
+		array(
+			'key'      => 'Hero Shots/readme.txt',
+			'name'     => 'readme.txt',
+			'kind'     => 'object',
+			'ingested' => false,
+		),
+	) === $size_children['children'],
+	'children payload omits WordPress size keys; originals and prefixes stay'
 );
 
 if ( $failures > 0 ) {
