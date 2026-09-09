@@ -196,3 +196,20 @@ export function isSimpleGalleryLinkMode(lightbox) {
 		mode === ''
 	);
 }
+
+/**
+ * Tile link overlay options for gallery-shared hosts.
+ *
+ * Settings-editor preview must never render a navigable tile `<a>` (Direct /
+ * External URL / attachment-page included) so click opens Image edit.
+ * Visitor galleries still render those links.
+ *
+ * @param {boolean} isPreviewContext Settings-editor preview display context.
+ * @returns {{ renderLinks: boolean, forceLinkNewTab: boolean }}
+ */
+export function getTileLinkRenderOptions(isPreviewContext) {
+	return {
+		renderLinks: !isPreviewContext,
+		forceLinkNewTab: false,
+	};
+}

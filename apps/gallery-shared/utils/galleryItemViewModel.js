@@ -58,7 +58,7 @@ import { getItemVideoUrl } from '../video/videoGalleryModel';
  * @property {number}      [slotHeight]      - Tile height for legacy placement.
  * @property {boolean}     [fillSlot]        - When true, image covers the slot.
  * @property {boolean}     [renderLinks]   - Output tile link overlay on the public frontend.
- * @property {boolean}     [forceLinkNewTab] - Force target=_blank on simple links (settings-editor preview).
+ * @property {boolean}     [forceLinkNewTab] - Force target=_blank on simple links (visitor hosts may set).
  * @property {boolean}     [stripHoverBuilderClasses] - Remove hover-builder runtime classes from tile.
  * @property {number}      [deeplinkIndex] - 0-based index among lightbox slides for social deeplink URLs.
  */

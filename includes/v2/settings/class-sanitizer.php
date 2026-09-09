@@ -70,8 +70,74 @@ class Sanitizer {
 		}
 
 		self::sync_social_enable_from_networks( $out );
+		self::hydrate_loading_effects_enables_in_grouped( $out );
 
 		return $out;
+	}
+
+	/**
+	 * Hydrate loadingEffects.enable* from classic numerics after schema defaults fill Off.
+	 *
+	 * Classic never stored enable flags. Sanitizer emits schema default false for missing
+	 * keys, which would hide Amount and skip motion even when loadedScale (etc.) is active.
+	 * Off + non-neutral numeric means the flag was never authored (authored Off resets the
+	 * numeric). Mutates $grouped in place.
+	 *
+	 * @param array<string, array<string, mixed>> $grouped Sanitized grouped settings.
+	 */
+	private static function hydrate_loading_effects_enables_in_grouped( array &$grouped ) {
+		if ( ! isset( $grouped['loadingEffects'] ) || ! is_array( $grouped['loadingEffects'] ) ) {
+			$grouped['loadingEffects'] = array();
+		}
+		self::hydrate_loading_effects_enables( $grouped['loadingEffects'] );
+	}
+
+	/**
+	 * Hydrate enableScale / enableRotate / enableSlide from loaded* numerics.
+	 *
+	 * Public for CLI seam tests. Mutates $loading in place.
+	 *
+	 * @param array<string, mixed> $loading loadingEffects group.
+	 */
+	public static function hydrate_loading_effects_enables( array &$loading ) {
+		$scale  = isset( $loading['loadedScale'] ) && is_numeric( $loading['loadedScale'] )
+			? (int) $loading['loadedScale']
+			: 100;
+		$rotate = isset( $loading['loadedRotate'] ) && is_numeric( $loading['loadedRotate'] )
+			? (int) $loading['loadedRotate']
+			: 0;
+		$h_slide = isset( $loading['loadedHSlide'] ) && is_numeric( $loading['loadedHSlide'] )
+			? (int) $loading['loadedHSlide']
+			: 0;
+		$v_slide = isset( $loading['loadedVSlide'] ) && is_numeric( $loading['loadedVSlide'] )
+			? (int) $loading['loadedVSlide']
+			: 0;
+
+		if ( self::should_hydrate_loading_effect_enable( $loading, 'enableScale' ) ) {
+			$loading['enableScale'] = ( 100 !== $scale );
+		}
+		if ( self::should_hydrate_loading_effect_enable( $loading, 'enableRotate' ) ) {
+			$loading['enableRotate'] = ( 0 !== $rotate );
+		}
+		if ( self::should_hydrate_loading_effect_enable( $loading, 'enableSlide' ) ) {
+			$loading['enableSlide'] = ( 0 !== $h_slide || 0 !== $v_slide );
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $loading loadingEffects group.
+	 * @param string               $key     enableScale|enableRotate|enableSlide.
+	 * @return bool
+	 */
+	private static function should_hydrate_loading_effect_enable( array $loading, $key ) {
+		if ( ! array_key_exists( $key, $loading ) ) {
+			return true;
+		}
+		$flag = $loading[ $key ];
+		if ( null === $flag || '' === $flag ) {
+			return true;
+		}
+		return false === $flag || 0 === $flag || '0' === $flag;
 	}
 
 	/**

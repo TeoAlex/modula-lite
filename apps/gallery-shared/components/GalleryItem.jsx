@@ -19,7 +19,7 @@ import {
 	isSettingsEditorPreview,
 	isStaticStoryPreview,
 } from '../utils/displayContext';
-import { isSimpleGalleryLinkMode } from '../utils/resolveGalleryItemLink';
+import { getTileLinkRenderOptions } from '../utils/resolveGalleryItemLink';
 import { isVideoGalleryItem } from '../video/videoGalleryModel';
 import VideoGalleryPlayIcon, {
 	resolveVideoPlayIconAttachmentId,
@@ -111,12 +111,11 @@ function GalleryItem({
 		Number(slotHeight) > 0 ? slotHeight : measuredH || undefined;
 
 	/*
-	 * Settings-editor preview hides Fancybox tile links (dedicated lightbox panel).
-	 * Direct / External URL must still render real <a> overlays so click behavior
-	 * is testable; open in a new tab so the editor is not left.
+	 * Settings-editor preview never renders navigable tile links (including
+	 * Direct / External URL / attachment-page) so click opens Image edit.
+	 * Visitor galleries still get those overlays via renderLinks: true.
 	 */
-	const simpleLinkPreview =
-		isPreviewContext && isSimpleGalleryLinkMode(config?.lightbox);
+	const linkRender = getTileLinkRenderOptions(isPreviewContext);
 
 	const vm = getGalleryItemViewModel(itemData, config, {
 		style,
@@ -124,8 +123,8 @@ function GalleryItem({
 		slotWidth: resolvedSlotWidth,
 		slotHeight: resolvedSlotHeight,
 		fillSlot,
-		renderLinks: !isPreviewContext || simpleLinkPreview,
-		forceLinkNewTab: simpleLinkPreview,
+		renderLinks: linkRender.renderLinks,
+		forceLinkNewTab: linkRender.forceLinkNewTab,
 		stripHoverBuilderClasses: isPreviewContext,
 		deeplinkIndex: deeplinkIndex >= 0 ? deeplinkIndex : undefined,
 	});

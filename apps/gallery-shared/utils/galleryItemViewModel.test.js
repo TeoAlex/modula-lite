@@ -249,13 +249,39 @@ describe('item-tile view model', () => {
 			expect.stringContaining('modula-item')
 		);
 
-		const direct = getItemTileViewModel(
+		/*
+		 * Visitor: Direct / External URL still render a navigable simple link.
+		 * Settings-editor preview hosts pass renderLinks: false for every lightbox
+		 * mode so tile click opens Image edit instead of navigating away.
+		 */
+		const visitorExternal = getItemTileViewModel(
 			rawItem({ link: 'https://example.com/out' }),
 			baseConfig({ type: 'showcase', lightbox: 'external-url' }),
-			{ renderLinks: true, fillSlot: false, forceLinkNewTab: true }
+			{ renderLinks: true, fillSlot: false }
 		);
-		expect(direct.isSimpleLink).toBe(true);
-		expect(direct.linkAttrs.target).toBe('_blank');
-		expect(direct.linkAttrs.rel).toBe('noopener noreferrer');
+		expect(visitorExternal.showLink).toBe(true);
+		expect(visitorExternal.isSimpleLink).toBe(true);
+		expect(visitorExternal.linkHref).toBe('https://example.com/out');
+
+		const previewExternal = getItemTileViewModel(
+			rawItem({ link: 'https://example.com/out' }),
+			baseConfig({ type: 'showcase', lightbox: 'external-url' }),
+			{ renderLinks: false, fillSlot: false }
+		);
+		expect(previewExternal.showLink).toBe(false);
+
+		const previewDirect = getItemTileViewModel(
+			rawItem({ url: 'https://example.com/a-full.jpg' }),
+			baseConfig({ type: 'showcase', lightbox: 'direct' }),
+			{ renderLinks: false, fillSlot: false }
+		);
+		expect(previewDirect.showLink).toBe(false);
+
+		const previewAttachment = getItemTileViewModel(
+			rawItem({ link: 'https://example.com/attachment/42' }),
+			baseConfig({ type: 'showcase', lightbox: 'attachment-page' }),
+			{ renderLinks: false, fillSlot: false }
+		);
+		expect(previewAttachment.showLink).toBe(false);
 	});
 });

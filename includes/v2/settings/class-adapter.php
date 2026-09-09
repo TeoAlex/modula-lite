@@ -191,6 +191,10 @@ class Adapter {
 		self::normalize_equal_cell_gallery_layouts( $grouped );
 		self::clamp_masonry_gallery_width( $grouped );
 		self::enrich_video_media_urls( $grouped );
+		if ( ! isset( $grouped['loadingEffects'] ) || ! is_array( $grouped['loadingEffects'] ) ) {
+			$grouped['loadingEffects'] = array();
+		}
+		Sanitizer::hydrate_loading_effects_enables( $grouped['loadingEffects'] );
 		return $grouped;
 	}
 

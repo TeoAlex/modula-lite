@@ -7,7 +7,7 @@
 
 import { memo, useCallback, useMemo } from '@wordpress/element';
 import { useSelector } from 'react-redux';
-import { isSimpleGalleryLinkMode } from '../../utils/resolveGalleryItemLink';
+import { getTileLinkRenderOptions } from '../../utils/resolveGalleryItemLink';
 import { isSettingsEditorPreview } from '../../utils/displayContext';
 import GalleryPreviewAdminToolbarSlot from '../../components/GalleryPreviewAdminToolbarSlot';
 import { GalleryItemTextContent } from '../../components/GalleryItemMarkup';
@@ -77,24 +77,16 @@ function ShowcaseSlide({
 	const isPreview = useSelector((s) =>
 		isSettingsEditorPreview(s.gallery.metadata)
 	);
-	/*
-	 * Settings-editor preview hides Fancybox tile links. Direct / External URL
-	 * must still render real <a> overlays; open in a new tab so the editor stays.
-	 */
-	const simpleLinkPreview =
-		isPreview && isSimpleGalleryLinkMode(config?.lightbox);
-
-	const vm = useMemo(
-		() =>
-			getItemTileViewModel(itemData, config, {
-				renderLinks: !isPreview || simpleLinkPreview,
-				forceLinkNewTab: simpleLinkPreview,
-				fillSlot: false,
-				stripHoverBuilderClasses: isPreview,
-				extraClassName: 'modula-showcase__slide',
-			}),
-		[itemData, config, isPreview, simpleLinkPreview]
-	);
+	const vm = useMemo(() => {
+		const linkRender = getTileLinkRenderOptions(isPreview);
+		return getItemTileViewModel(itemData, config, {
+			renderLinks: linkRender.renderLinks,
+			forceLinkNewTab: linkRender.forceLinkNewTab,
+			fillSlot: false,
+			stripHoverBuilderClasses: isPreview,
+			extraClassName: 'modula-showcase__slide',
+		});
+	}, [itemData, config, isPreview]);
 
 	const src = typeof vm?.imageSrc === 'string' ? vm.imageSrc.trim() : '';
 	const alt = typeof vm?.item?.alt === 'string' ? vm.item.alt : '';

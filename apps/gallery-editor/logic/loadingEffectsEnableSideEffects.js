@@ -17,7 +17,27 @@ function toNumber(value, fallback) {
 }
 
 /**
- * Hydrate missing enable* flags from stored numerics (existing galleries).
+ * True when an enable* flag was never authored (missing / null / empty), or when
+ * schema/sanitize filled Off while the related numeric may still be non-neutral.
+ * Authored Off resets numerics to neutral, so Off + non-neutral means unauthored.
+ *
+ * @param {Record<string, unknown>} loadingEffects
+ * @param {string}                  key
+ * @return {boolean}
+ */
+function shouldHydrateLoadingEffectEnable(loadingEffects, key) {
+	if (!Object.prototype.hasOwnProperty.call(loadingEffects, key)) {
+		return true;
+	}
+	const flag = loadingEffects[key];
+	if (flag === null || flag === '') {
+		return true;
+	}
+	return flag === false || flag === 0 || flag === '0';
+}
+
+/**
+ * Hydrate enable* flags from stored numerics (classic galleries / convert).
  *
  * @param {Record<string, unknown>|undefined|null} loadingEffects
  */
@@ -31,25 +51,13 @@ export function normalizeLoadingEffectsEnables(loadingEffects) {
 	const hSlide = toNumber(loadingEffects.loadedHSlide, 0);
 	const vSlide = toNumber(loadingEffects.loadedVSlide, 0);
 
-	if (
-		!Object.prototype.hasOwnProperty.call(loadingEffects, 'enableScale') ||
-		loadingEffects.enableScale === null ||
-		loadingEffects.enableScale === ''
-	) {
+	if (shouldHydrateLoadingEffectEnable(loadingEffects, 'enableScale')) {
 		loadingEffects.enableScale = scale !== 100;
 	}
-	if (
-		!Object.prototype.hasOwnProperty.call(loadingEffects, 'enableRotate') ||
-		loadingEffects.enableRotate === null ||
-		loadingEffects.enableRotate === ''
-	) {
+	if (shouldHydrateLoadingEffectEnable(loadingEffects, 'enableRotate')) {
 		loadingEffects.enableRotate = rotate !== 0;
 	}
-	if (
-		!Object.prototype.hasOwnProperty.call(loadingEffects, 'enableSlide') ||
-		loadingEffects.enableSlide === null ||
-		loadingEffects.enableSlide === ''
-	) {
+	if (shouldHydrateLoadingEffectEnable(loadingEffects, 'enableSlide')) {
 		loadingEffects.enableSlide = hSlide !== 0 || vSlide !== 0;
 	}
 }
