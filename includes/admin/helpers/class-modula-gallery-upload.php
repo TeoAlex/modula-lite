@@ -553,7 +553,6 @@ class Modula_Gallery_Upload
 				'width'       => $def_w,
 				'height'      => $def_h,
 				'filters'     => '',
-				'url'         => wp_get_attachment_image_url($image_id, 'full'),
 			);
 			$modula_images[$image_id] = $this->sanitize_image($image);
 		}
@@ -635,7 +634,6 @@ class Modula_Gallery_Upload
 			'width'       => $def_w,
 			'height'      => $def_h,
 			'filters'     => '',
-			'url'         => wp_get_attachment_image_url($image_id, 'full'),
 		);
 		return $this->sanitize_image($image);
 	}
@@ -1334,7 +1332,6 @@ class Modula_Gallery_Upload
 				'gridLocked',
 				'togglelightbox',
 				'hide_title',
-				'url',
 				'focal_x',
 				'focal_y',
 				'focal_crop_x',

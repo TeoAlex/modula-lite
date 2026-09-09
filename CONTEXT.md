@@ -348,6 +348,10 @@ _Avoid_: Hidden folder, exclusion manager (jargon), trash
 Title, alt, and caption on the attachment. Shared by every gallery that uses that file.
 _Avoid_: Per-gallery caption, item description (the cached `modula-images` copy)
 
+**Gallery item file URL**:
+The public address of a gallery item's attachment bytes. It belongs to the attachment, same as attachment text: every gallery that uses that file sees the current address after library offload or folder offload.
+_Avoid_: url on the gallery item, src as stored identity, cached attachment URL (the `modula-images` copy)
+
 **Offload transfer**:
 The first-party upload path from the browser to a storage connection. Not WordPress `media_handle_upload`. After upload, WordPress may use a temp file to generate and push image sizes, then delete the temp.
 _Avoid_: WP upload, From Folder, SpeedUp

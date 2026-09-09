@@ -572,6 +572,22 @@ wpchill_folders_ingest_assert(
 	'provider URL replaces the local uploads URL'
 );
 
+$downsize = apply_filters( 'image_downsize', false, $attachment_id, 'full' );
+wpchill_folders_ingest_assert(
+	is_array( $downsize )
+		&& isset( $downsize[0] )
+		&& is_string( $downsize[0] )
+		&& false !== strpos( $downsize[0], 's3.example.com' )
+		&& false !== strpos( $downsize[0], 'cat.jpg' ),
+	'image_downsize returns the provider URL for an ingested attachment'
+);
+
+$original = apply_filters( 'wp_get_original_image_url', 'https://example.test/wp-content/uploads/cat.jpg', $attachment_id );
+wpchill_folders_ingest_assert(
+	is_string( $original ) && false !== strpos( $original, 's3.example.com' ),
+	'wp_get_original_image_url rewrites to the provider URL'
+);
+
 $with_folder = Source_Groups_Controller::ingest_payload(
 	new WPChill_Folders_Ingest_Test_Request(
 		array(
