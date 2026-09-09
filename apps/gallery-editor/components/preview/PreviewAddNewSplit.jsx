@@ -38,10 +38,6 @@ export default function PreviewAddNewSplit({
 
 	const closeMenu = () => setMenuOpen(false);
 
-	const openUpload = () => {
-		onTakeoverOpenUpload?.();
-	};
-
 	useEffect(() => {
 		if (!menuOpen) {
 			return undefined;
@@ -66,18 +62,19 @@ export default function PreviewAddNewSplit({
 	}, [menuOpen]);
 
 	const editor = getModulaSettingsEditorConfig();
-	const { rows, handleRowAction } = useTakeoverPreviewAddNewMenu({
-		editor,
-		galleryId,
-		galleryType,
-		uploadPosition,
-		onOpenPreviewImport,
-		onTakeoverOpenUpload,
-		onLibraryAdded,
-		onLibraryError,
-		runPersistTask,
-		closeMenu,
-	});
+	const { rows, handleRowAction, handlePrimaryAddNew } =
+		useTakeoverPreviewAddNewMenu({
+			editor,
+			galleryId,
+			galleryType,
+			uploadPosition,
+			onOpenPreviewImport,
+			onTakeoverOpenUpload,
+			onLibraryAdded,
+			onLibraryError,
+			runPersistTask,
+			closeMenu,
+		});
 
 	const menuGroups = useMemo(() => {
 		if (!editor.takeover) {
@@ -101,7 +98,7 @@ export default function PreviewAddNewSplit({
 				<button
 					type="button"
 					className="modula-gallery-takeover__preview-add-split-main"
-					onClick={openUpload}
+					onClick={handlePrimaryAddNew}
 				>
 					<Icon icon={plus} size={16} />
 					<span>

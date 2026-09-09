@@ -6,6 +6,7 @@ import { __ } from '@wordpress/i18n';
 import { Icon, chevronLeft, pencil } from '@wordpress/icons';
 import TakeoverTopBarShortcodes from './TakeoverTopBarShortcodes';
 import TakeoverTopBarSaveStatus from './TakeoverTopBarSaveStatus';
+import BoundGalleryBadge from './BoundGalleryBadge';
 
 /**
  * @param {Object}                                   props
@@ -53,6 +54,7 @@ export default function GalleryTakeoverTopBar({
 							</span>
 						</a>
 						{undoRedoControls}
+						<BoundGalleryBadge />
 					</div>
 				</div>
 

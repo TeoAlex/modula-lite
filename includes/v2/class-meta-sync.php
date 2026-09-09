@@ -243,6 +243,17 @@ class Meta_Sync {
 			return new \WP_Error( 'modula_invalid_gallery', __( 'Invalid gallery.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
 		}
 
+		if ( class_exists( '\Modula\Bound_Gallery\Bound_Gallery', false ) ) {
+			$previous = get_post_meta( $post_id, 'modula-images', true );
+			if ( ! is_array( $previous ) ) {
+				$previous = array();
+			}
+			// Compare against the derived catalog so newly appended bind-target
+			// tiles (not yet in stored modula-images) still get exclusions when omitted.
+			$previous = \Modula\Bound_Gallery\Bound_Gallery::apply_derived_catalog( $post_id, $previous );
+			\Modula\Bound_Gallery\Bound_Gallery::exclude_omitted_source_attachments( $post_id, $previous, $items );
+		}
+
 		$items = self::sync_merged_items_attachment_text_fields( $items, $post_id );
 		if ( is_wp_error( $items ) ) {
 			return $items;

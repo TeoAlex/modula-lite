@@ -23,6 +23,10 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { useInvalidateGalleryBootstrap } from '../../hooks/useInvalidateGalleryBootstrap';
 import { useModulaAiDescriptorSettingsQuery } from '../../query/useModulaAiDescriptorSettingsQuery';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
+import {
+	getBoundGalleryRemoveCopy,
+	getBoundGallerySummaryFromEditor,
+} from '../../utils/boundGalleryChromePolicy';
 import { getGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
 import GalleryModal from '../gallery-modal/GalleryModal';
 import {
@@ -38,8 +42,12 @@ import BulkEditTable, { buildBulkEditRowsWithIndices } from './BulkEditTable';
  * Fullscreen bulk metadata editor for takeover preview.
  */
 export default function BulkEditModal() {
-	const { isOpen, closeBulkEdit } = useBulkEdit();
 	const config = useModulaSettingsEditorConfig();
+	const hideCopy = getBoundGalleryRemoveCopy(
+		getBoundGallerySummaryFromEditor(config),
+		{ isSourceImage: true }
+	);
+	const { isOpen, closeBulkEdit } = useBulkEdit();
 	const galleryId = config.galleryId ? Number(config.galleryId) : 0;
 	const postTitle = config.postTitle || '';
 	const { form } = useGallerySettingsFormBundle();
@@ -195,7 +203,12 @@ export default function BulkEditModal() {
 			invalidateBootstrap();
 			draft.resetDraft();
 			addNotice(
-				__('Selected images deleted.', 'modula-best-grid-gallery'),
+				hideCopy.isHide
+					? __(
+							'Selected images hidden from this gallery.',
+							'modula-best-grid-gallery'
+						)
+					: __('Selected images deleted.', 'modula-best-grid-gallery'),
 				'success'
 			);
 		} catch (err) {
@@ -215,6 +228,7 @@ export default function BulkEditModal() {
 		draft,
 		form,
 		galleryId,
+		hideCopy.isHide,
 		invalidateBootstrap,
 		previewStore,
 		runPersistTask,
@@ -394,10 +408,15 @@ export default function BulkEditModal() {
 				}}
 				onCancel={() => setConfirmKind(null)}
 			>
-				{__(
-					'Delete selected images from this gallery?',
-					'modula-best-grid-gallery'
-				)}
+				{hideCopy.isHide
+					? __(
+							'Hide selected images from this gallery?',
+							'modula-best-grid-gallery'
+						)
+					: __(
+							'Delete selected images from this gallery?',
+							'modula-best-grid-gallery'
+						)}
 			</ConfirmDialog>
 		</>
 	);

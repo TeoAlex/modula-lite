@@ -27,6 +27,11 @@ import {
 import { getModulaAiSettingsAdminUrl } from '../../utils/galleryAdminUrls';
 import { galleryRemoveImageByIndex } from '../../api/galleryUploadApi';
 import { removePreviewItemAtStoreIndex } from '../../utils/previewItemsCommit';
+import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
+import {
+	getBoundGalleryRemoveCopy,
+	getBoundGallerySummaryFromEditor,
+} from '../../utils/boundGalleryChromePolicy';
 
 function SparkleIcon() {
 	return (
@@ -394,10 +399,14 @@ export default function BulkEditRow({
 					<div className="modula-bulk-edit__col modula-bulk-edit__col--actions">
 						<Button
 							icon={trash}
-							label={__(
-								'Remove image',
-								'modula-best-grid-gallery'
-							)}
+							label={
+								getBoundGalleryRemoveCopy(
+									getBoundGallerySummaryFromEditor(
+										getModulaSettingsEditorConfig()
+									),
+									{ isSourceImage: true }
+								).actionLabel
+							}
 							showTooltip
 							size="small"
 							variant="tertiary"
@@ -415,10 +424,14 @@ export default function BulkEditRow({
 				}}
 				onCancel={() => setConfirmDeleteOpen(false)}
 			>
-				{__(
-					'Remove this image from the gallery?',
-					'modula-best-grid-gallery'
-				)}
+				{
+					getBoundGalleryRemoveCopy(
+						getBoundGallerySummaryFromEditor(
+							getModulaSettingsEditorConfig()
+						),
+						{ isSourceImage: true }
+					).confirmBody
+				}
 			</ConfirmDialog>
 		</>
 	);

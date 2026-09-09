@@ -22,6 +22,11 @@ import {
 } from 'shared-ui';
 import { isWpTruthy } from '../../logic/wpTruthy';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
+import {
+	boundGalleryAllowsReplace,
+	getBoundGalleryRemoveCopy,
+	getBoundGallerySummaryFromEditor,
+} from '../../utils/boundGalleryChromePolicy';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { useImageMetadataForm } from '../../form/useImageMetadataForm';
 import { useGalleryItemMetadataAutosave } from '../../hooks/useGalleryItemMetadataAutosave';
@@ -70,6 +75,11 @@ const CLICK_OPTIONS = [
  */
 export default function GalleryItemEditPanel({ storeIndex }) {
 	const editor = useModulaSettingsEditorConfig();
+	const boundSummary = getBoundGallerySummaryFromEditor(editor);
+	const sourceRemoveCopy = getBoundGalleryRemoveCopy(boundSummary, {
+		isSourceImage: true,
+	});
+	const allowReplace = boundGalleryAllowsReplace(boundSummary);
 	const galleryId = resolveGalleryAdminPostId(editor);
 	const { close, openFocus } = useGalleryItemEditSidebar() || {
 		close: () => {},
@@ -337,35 +347,50 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 						</div>
 					) : null}
 					<ActionRow>
-						<Button
-							variant="ghost"
-							disabled={!adminActions?.openReplaceMedia}
-							onClick={() =>
-								adminActions?.openReplaceMedia?.(storeIndex)
-							}
-						>
-							{__('Replace image', 'modula-best-grid-gallery')}
-						</Button>
+						{allowReplace ? (
+							<Button
+								variant="ghost"
+								disabled={!adminActions?.openReplaceMedia}
+								onClick={() =>
+									adminActions?.openReplaceMedia?.(storeIndex)
+								}
+							>
+								{__(
+									'Replace image',
+									'modula-best-grid-gallery'
+								)}
+							</Button>
+						) : null}
 						<Button
 							variant="ghost"
 							className="modula-gallery-item-edit-panel__danger"
 							disabled={!adminActions?.removeItem}
-							confirm={__(
-								'Confirm deletion?',
-								'modula-best-grid-gallery'
-							)}
+							confirm={sourceRemoveCopy.confirmLabel}
 							onClick={() =>
 								adminActions?.removeItem?.(storeIndex)
 							}
 						>
-							{__('Delete image', 'modula-best-grid-gallery')}
+							{sourceRemoveCopy.isHide
+								? __(
+										'Hide from this gallery',
+										'modula-best-grid-gallery'
+									)
+								: __(
+										'Delete image',
+										'modula-best-grid-gallery'
+									)}
 						</Button>
 					</ActionRow>
 					<p className="modula-gallery-item-edit-panel__file-help">
-						{__(
-							'Deleting it here leaves the file in the media library.',
-							'modula-best-grid-gallery'
-						)}
+						{sourceRemoveCopy.isHide
+							? __(
+									'Hiding it here leaves the file on the bind target.',
+									'modula-best-grid-gallery'
+								)
+							: __(
+									'Deleting it here leaves the file in the media library.',
+									'modula-best-grid-gallery'
+								)}
 					</p>
 					{showPageMove ? (
 						<ActionRow>

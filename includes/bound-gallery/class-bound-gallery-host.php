@@ -23,6 +23,11 @@ final class Host {
 			add_action( 'wp_enqueue_media', array( __CLASS__, 'enqueue_media_assets' ) );
 			add_action( 'wp_ajax_modula_bound_gallery_create_from_media_folder', array( __CLASS__, 'ajax_create_from_media_folder' ) );
 			add_action( 'wp_ajax_modula_bound_gallery_create_from_remote_prefix', array( __CLASS__, 'ajax_create_from_remote_prefix' ) );
+			add_action( 'wp_ajax_modula_bound_gallery_restore_exclusion', array( __CLASS__, 'ajax_restore_exclusion' ) );
+		}
+
+		if ( function_exists( 'add_filter' ) ) {
+			add_filter( 'modula_settings_editor_config', array( __CLASS__, 'filter_settings_editor_config' ), 10, 2 );
 		}
 
 		if ( function_exists( 'did_action' ) && did_action( 'init' ) ) {
@@ -36,6 +41,39 @@ final class Host {
 		}
 
 		self::register_row_action();
+	}
+
+	/**
+	 * Attach compact bind summary for the gallery editor badge / Hide gates.
+	 *
+	 * @param array<string, mixed> $editor_config Localized editor config.
+	 * @param int                  $post_id       Gallery post ID.
+	 * @return array<string, mixed>
+	 */
+	public static function filter_settings_editor_config( $editor_config, $post_id = 0 ) {
+		if ( ! is_array( $editor_config ) ) {
+			$editor_config = array();
+		}
+
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 && isset( $editor_config['galleryId'] ) ) {
+			$post_id = absint( $editor_config['galleryId'] );
+		}
+
+		$summary = $post_id > 0 ? Bound_Gallery::get_bind_summary( $post_id ) : null;
+		if ( null === $summary ) {
+			$editor_config['boundGallery'] = null;
+			return $editor_config;
+		}
+
+		$editor_config['boundGallery'] = $summary;
+		if ( function_exists( 'admin_url' ) ) {
+			$editor_config['ajaxUrl'] = admin_url( 'admin-ajax.php' );
+		}
+		if ( function_exists( 'wp_create_nonce' ) ) {
+			$editor_config['boundGalleryRestoreNonce'] = wp_create_nonce( 'modula_bound_gallery_restore' );
+		}
+		return $editor_config;
 	}
 
 	/**
@@ -203,6 +241,60 @@ final class Host {
 			array(
 				'id'      => (int) $result,
 				'editUrl' => $edit_url ? $edit_url : '',
+			)
+		);
+	}
+
+	/**
+	 * AJAX: Pro clears one bound-gallery exclusion (Restore).
+	 *
+	 * @return void
+	 */
+	public static function ajax_restore_exclusion() {
+		check_ajax_referer( 'modula_bound_gallery_restore', 'nonce' );
+
+		if ( ! Bound_Gallery::is_entitled() ) {
+			self::send_pro_required();
+		}
+
+		$gallery_id    = isset( $_POST['gallery_id'] ) ? absint( wp_unslash( $_POST['gallery_id'] ) ) : 0;
+		$attachment_id = isset( $_POST['attachment_id'] ) ? absint( wp_unslash( $_POST['attachment_id'] ) ) : 0;
+
+		if ( $gallery_id < 1 || ! current_user_can( 'edit_post', $gallery_id ) ) {
+			wp_send_json_error(
+				array(
+					'code'    => 'modula_bound_gallery_forbidden',
+					'message' => __( 'You are not allowed to edit this gallery.', 'modula-best-grid-gallery' ),
+				),
+				403
+			);
+		}
+
+		if ( ! Bound_Gallery::is_bound( $gallery_id ) ) {
+			wp_send_json_error(
+				array(
+					'code'    => 'modula_bound_gallery_not_bound',
+					'message' => __( 'This gallery is not bound.', 'modula-best-grid-gallery' ),
+				),
+				400
+			);
+		}
+
+		if ( ! Bound_Gallery::restore_attachment( $gallery_id, $attachment_id ) ) {
+			wp_send_json_error(
+				array(
+					'code'    => 'modula_bound_gallery_restore_failed',
+					'message' => __( 'Could not restore that attachment.', 'modula-best-grid-gallery' ),
+				),
+				400
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'galleryId'    => $gallery_id,
+				'attachmentId' => $attachment_id,
+				'hiddenItems'  => Bound_Gallery::get_hidden_from_gallery_items( $gallery_id ),
 			)
 		);
 	}

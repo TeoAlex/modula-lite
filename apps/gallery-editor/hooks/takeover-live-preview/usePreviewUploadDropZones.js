@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { uploadBrowserImageFilesToGallery } from '../../api/galleryUploadApi';
+import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
+import {
+	boundGalleryAllowsCanvasDrop,
+	getBoundGallerySummaryFromEditor,
+} from '../../utils/boundGalleryChromePolicy';
 
 const IDLE_UPLOAD_UI = { status: 'idle', current: 1, total: 1 };
 
@@ -31,6 +36,9 @@ export function usePreviewUploadDropZones({
 	const [dropZoneError, setDropZoneError] = useState('');
 	const completeTimerStartRef = useRef(null);
 	const completeTimerEndRef = useRef(null);
+	const dropZoneInteractive = boundGalleryAllowsCanvasDrop(
+		getBoundGallerySummaryFromEditor(getModulaSettingsEditorConfig())
+	);
 
 	useEffect(() => {
 		return () => {
@@ -47,7 +55,7 @@ export function usePreviewUploadDropZones({
 
 	const handleDropZoneFiles = useCallback(
 		async (placement, fileList) => {
-			if (!galleryId || !fileList?.length) {
+			if (!dropZoneInteractive || !galleryId || !fileList?.length) {
 				return;
 			}
 			const setUi = placement === 'start' ? setStartLiveUi : setEndLiveUi;
@@ -119,7 +127,7 @@ export function usePreviewUploadDropZones({
 				setUi(IDLE_UPLOAD_UI);
 			}
 		},
-		[galleryId, runPreviewItemMutation, invalidateBootstrap]
+		[dropZoneInteractive, galleryId, runPreviewItemMutation, invalidateBootstrap]
 	);
 
 	return {
@@ -135,7 +143,7 @@ export function usePreviewUploadDropZones({
 			current: endLiveUi.current,
 			total: endLiveUi.total,
 		},
-		dropZoneInteractive: true,
+		dropZoneInteractive,
 		handleDropZoneFiles,
 	};
 }

@@ -31,6 +31,11 @@ import {
 } from '../../utils/embeddedGalleryItems';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { getNextImageStoreIndexAfterRemove } from '../../utils/galleryItemEditNavigation';
+import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
+import {
+	boundGalleryAllowsReplace,
+	getBoundGallerySummaryFromEditor,
+} from '../../utils/boundGalleryChromePolicy';
 
 /**
  * Preview item admin actions (remove, replace, content blocks) and context value.
@@ -149,6 +154,15 @@ export function usePreviewItemAdminActions({
 		(storeIndexOrIndices) => {
 			const st = storeRef.current;
 			if (!st || !galleryId || typeof window === 'undefined') {
+				return Promise.resolve(false);
+			}
+			if (
+				!boundGalleryAllowsReplace(
+					getBoundGallerySummaryFromEditor(
+						getModulaSettingsEditorConfig()
+					)
+				)
+			) {
 				return Promise.resolve(false);
 			}
 			const wp = window.wp;

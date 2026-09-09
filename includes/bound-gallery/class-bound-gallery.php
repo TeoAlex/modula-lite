@@ -63,6 +63,11 @@ final class Bound_Gallery {
 	private static $membership_service = null;
 
 	/**
+	 * @var bool|null Test override for is_entitled().
+	 */
+	private static $entitled_override = null;
+
+	/**
 	 * @param Folder_Repository $repository Folder store override (tests).
 	 * @return void
 	 */
@@ -79,11 +84,23 @@ final class Bound_Gallery {
 	}
 
 	/**
+	 * @param bool|null $entitled Entitlement override for tests; null clears.
+	 * @return void
+	 */
+	public static function set_entitled_override( $entitled ) {
+		self::$entitled_override = null === $entitled ? null : (bool) $entitled;
+	}
+
+	/**
 	 * Whether Modula Pro is present (bound gallery is Pro-only).
 	 *
 	 * @return bool
 	 */
 	public static function is_entitled() {
+		if ( null !== self::$entitled_override ) {
+			return self::$entitled_override;
+		}
+
 		return defined( 'MODULA_PRO_VERSION' );
 	}
 
@@ -358,6 +375,203 @@ final class Bound_Gallery {
 	}
 
 	/**
+	 * Write bound-gallery exclusions for source attachment ids present in $previous_items but omitted from $kept_items.
+	 * Used by save-merged (bulk Hide). Gallery-local rows are ignored. Unbound galleries are a no-op.
+	 *
+	 * @param int   $gallery_id      Gallery post ID.
+	 * @param array $previous_items  Catalog rows before the omit (modula-images / merged).
+	 * @param array $kept_items      Catalog rows being persisted.
+	 * @return int[] Newly written exclusion attachment ids.
+	 */
+	public static function exclude_omitted_source_attachments( $gallery_id, array $previous_items, array $kept_items ) {
+		$gallery_id = absint( $gallery_id );
+		if ( $gallery_id < 1 || ! self::is_bound( $gallery_id ) ) {
+			return array();
+		}
+
+		$previous_ids = self::source_attachment_ids_from_rows( $previous_items );
+		$kept_ids     = self::source_attachment_ids_from_rows( $kept_items );
+		$kept_lookup  = array();
+		foreach ( $kept_ids as $id ) {
+			$kept_lookup[ $id ] = true;
+		}
+
+		$written = array();
+		foreach ( $previous_ids as $id ) {
+			if ( isset( $kept_lookup[ $id ] ) ) {
+				continue;
+			}
+			if ( self::exclude_attachment( $gallery_id, $id ) ) {
+				$written[] = $id;
+			}
+		}
+
+		return $written;
+	}
+
+	/**
+	 * Clear one bound-gallery exclusion for this gallery only.
+	 *
+	 * @param int $gallery_id    Gallery post ID.
+	 * @param int $attachment_id Attachment ID.
+	 * @return bool True when the exclusion was cleared or was already absent on a bound gallery.
+	 */
+	public static function restore_attachment( $gallery_id, $attachment_id ) {
+		$gallery_id    = absint( $gallery_id );
+		$attachment_id = absint( $attachment_id );
+		if ( $gallery_id < 1 || $attachment_id < 1 || ! self::is_bound( $gallery_id ) ) {
+			return false;
+		}
+
+		$exclusions = self::get_exclusions( $gallery_id );
+		$next       = array();
+		foreach ( $exclusions as $id ) {
+			if ( $id !== $attachment_id ) {
+				$next[] = $id;
+			}
+		}
+
+		if ( count( $next ) === count( $exclusions ) ) {
+			return true;
+		}
+
+		if ( array() === $next ) {
+			delete_post_meta( $gallery_id, self::META_EXCLUSIONS );
+		} else {
+			update_post_meta( $gallery_id, self::META_EXCLUSIONS, $next );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Hidden-from-gallery list rows for the badge popover (identity only).
+	 *
+	 * @param int $gallery_id Gallery post ID.
+	 * @return array<int, array{id:int,title:string,thumbnailUrl:string}>
+	 */
+	public static function get_hidden_from_gallery_items( $gallery_id ) {
+		$gallery_id = absint( $gallery_id );
+		if ( $gallery_id < 1 || ! self::is_bound( $gallery_id ) ) {
+			return array();
+		}
+
+		$items = array();
+		foreach ( self::get_exclusions( $gallery_id ) as $attachment_id ) {
+			$attachment = get_post( $attachment_id );
+			$title      = '';
+			if ( $attachment && isset( $attachment->post_title ) ) {
+				$title = sanitize_text_field( (string) $attachment->post_title );
+			}
+			if ( '' === $title ) {
+				/* translators: %d: attachment id */
+				$title = sprintf( __( 'Attachment #%d', 'modula-best-grid-gallery' ), $attachment_id );
+			}
+
+			$thumb = '';
+			if ( function_exists( 'wp_get_attachment_image_url' ) ) {
+				$thumb = (string) wp_get_attachment_image_url( $attachment_id, 'thumbnail' );
+				if ( '' === $thumb ) {
+					$thumb = (string) wp_get_attachment_image_url( $attachment_id, 'full' );
+				}
+			}
+
+			$items[] = array(
+				'id'           => $attachment_id,
+				'title'        => $title,
+				'thumbnailUrl' => $thumb,
+			);
+		}
+
+		return $items;
+	}
+
+	/**
+	 * Compact bind summary for gallery editor bootstrap (badge + Hide gates).
+	 * Null when the gallery is not bound.
+	 *
+	 * @param int $gallery_id Gallery post ID.
+	 * @return array{
+	 *   bound:bool,
+	 *   entitled:bool,
+	 *   targetType:string,
+	 *   displayName:string,
+	 *   missing:bool,
+	 *   openInMediaLibraryUrl:?string,
+	 *   hiddenItems:array
+	 * }|null
+	 */
+	public static function get_bind_summary( $gallery_id ) {
+		$gallery_id = absint( $gallery_id );
+		if ( $gallery_id < 1 || ! self::is_bound( $gallery_id ) ) {
+			return null;
+		}
+
+		$type    = (string) get_post_meta( $gallery_id, self::META_TARGET_TYPE, true );
+		$id_raw  = (string) get_post_meta( $gallery_id, self::META_TARGET_ID, true );
+		$missing = true;
+		$name    = '';
+		$open    = null;
+
+		if ( self::TARGET_TYPE_MEDIA_FOLDER === $type ) {
+			$folder_id = absint( $id_raw );
+			$folder    = $folder_id > 0 ? self::folder_repository()->find( $folder_id ) : null;
+			if ( is_array( $folder ) ) {
+				$missing = false;
+				$name    = isset( $folder['name'] ) ? sanitize_text_field( (string) $folder['name'] ) : '';
+				if ( function_exists( 'admin_url' ) && function_exists( 'add_query_arg' ) ) {
+					$open = add_query_arg(
+						'wpchill_folder',
+						(string) $folder_id,
+						admin_url( 'upload.php' )
+					);
+				}
+			}
+		} elseif ( self::TARGET_TYPE_REMOTE_PREFIX === $type ) {
+			$parsed = self::parse_remote_prefix_target( $id_raw );
+			if ( null !== $parsed ) {
+				$name = self::title_from_prefix( $parsed['prefix'] );
+				if ( class_exists( Connections_Controller::class, false ) ) {
+					$connection = Connections_Controller::service()->find( $parsed['connection_id'] );
+					if ( null !== $connection ) {
+						$missing = false;
+						if ( function_exists( 'admin_url' ) && function_exists( 'add_query_arg' ) ) {
+							$view = self::remote_prefix_target_id( $parsed['connection_id'], $parsed['prefix'] );
+							$open = add_query_arg(
+								'wpchill_folder',
+								$view,
+								admin_url( 'upload.php' )
+							);
+						}
+					}
+				} else {
+					// Storage unavailable in this process — treat as missing for Open link only.
+					$missing = true;
+				}
+			}
+		}
+
+		if ( '' === $name && ! $missing ) {
+			$name = __( 'Bound target', 'modula-best-grid-gallery' );
+		}
+		if ( '' === $name && $missing ) {
+			$name = __( 'Bound target missing', 'modula-best-grid-gallery' );
+		}
+
+		$entitled = self::is_entitled();
+
+		return array(
+			'bound'                  => true,
+			'entitled'               => $entitled,
+			'targetType'             => $type,
+			'displayName'            => $name,
+			'missing'                => $missing,
+			'openInMediaLibraryUrl'  => ( $missing || ! $entitled ) ? null : $open,
+			'hiddenItems'            => $entitled ? self::get_hidden_from_gallery_items( $gallery_id ) : array(),
+		);
+	}
+
+	/**
 	 * Derive the bound catalog: source ids − exclusions + gallery-local chrome, overlay attachment text.
 	 * Unbound / classic galleries are returned unchanged.
 	 *
@@ -604,6 +818,27 @@ final class Bound_Gallery {
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * Source attachment ids from catalog rows (skips gallery-local chrome).
+	 *
+	 * @param array $rows Catalog rows.
+	 * @return int[]
+	 */
+	private static function source_attachment_ids_from_rows( array $rows ) {
+		$ids = array();
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) || self::is_gallery_local_row( $row ) ) {
+				continue;
+			}
+			$id = isset( $row['id'] ) ? absint( $row['id'] ) : 0;
+			if ( $id > 0 ) {
+				$ids[ $id ] = $id;
+			}
+		}
+
+		return array_values( $ids );
 	}
 
 	/**

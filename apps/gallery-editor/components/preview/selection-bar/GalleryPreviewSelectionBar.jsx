@@ -6,6 +6,11 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { Icon } from '@wordpress/icons';
 import { Button, TextInput } from 'shared-ui';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
+import {
+	boundGalleryAllowsReplace,
+	getBoundGalleryRemoveCopy,
+	getBoundGallerySummaryFromEditor,
+} from '../../../utils/boundGalleryChromePolicy';
 import { useGalleryPreviewAdminActionsOptional } from '../../../hooks/useGalleryPreviewAdminActionsOptional';
 import { useWatermarkRegistration } from '../../../hooks/useWatermarkRegistration';
 import { resolveProGateLock } from '../../../logic/proGateLock';
@@ -95,7 +100,15 @@ export default function GalleryPreviewSelectionBar({
 		model.selectedCount
 	);
 
-	const replaceEnabled = model.selectedCount >= 1;
+	const replaceEnabled =
+		model.selectedCount >= 1 &&
+		boundGalleryAllowsReplace(
+			getBoundGallerySummaryFromEditor(editor)
+		);
+	const removeCopy = getBoundGalleryRemoveCopy(
+		getBoundGallerySummaryFromEditor(editor),
+		{ isSourceImage: true }
+	);
 
 	const onReplaceFromLibrary = async () => {
 		if (!replaceEnabled || !adminActions?.openReplaceMedia) {
@@ -365,6 +378,7 @@ export default function GalleryPreviewSelectionBar({
 				</div>
 			) : null}
 
+			{replaceEnabled ? (
 			<div className="modula-gallery-takeover__selection-bar-menu-wrap">
 				<SelectionBarActionButton
 					icon={selectionBarReplaceIcon}
@@ -407,19 +421,19 @@ export default function GalleryPreviewSelectionBar({
 					/>
 				</SelectionBarMenu>
 			</div>
+			) : null}
 
 			<SelectionBarActionButton
 				icon={selectionBarTrashIcon}
 				danger
 				disabled={removeBusy || !adminActions?.removeItem}
-				confirm={__('Confirm remove?', 'modula-best-grid-gallery')}
-				title={__(
-					'Remove the selected images from the gallery',
-					'modula-best-grid-gallery'
-				)}
+				confirm={removeCopy.confirmLabel}
+				title={removeCopy.actionLabel}
 				onClick={onRemove}
 			>
-				{__('Remove', 'modula-best-grid-gallery')}
+				{removeCopy.isHide
+					? __('Hide', 'modula-best-grid-gallery')
+					: __('Remove', 'modula-best-grid-gallery')}
 			</SelectionBarActionButton>
 
 			<span

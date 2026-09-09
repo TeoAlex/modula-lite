@@ -16,6 +16,11 @@ import {
 	getTakeoverVideoGalleryAddNewMenuDefinition,
 	triggerAddNewRow,
 } from '../utils/takeoverAddNewMenuModel';
+import {
+	boundGalleryPrimaryAddNewAction,
+	filterAddNewRowsForBoundGallery,
+	getBoundGallerySummaryFromEditor,
+} from '../utils/boundGalleryChromePolicy';
 import { getTakeoverPreviewLibraryAttachmentIds } from '../utils/getTakeoverPreviewLibraryAttachmentIds';
 import { openTakeoverMediaLibrary } from '../utils/openTakeoverMediaLibrary';
 import { openTakeoverVideoMediaLibrary } from '../utils/openTakeoverVideoMediaLibrary';
@@ -58,17 +63,21 @@ export function useTakeoverPreviewAddNewMenu({
 	galleryType = '',
 }) {
 	const isVideoGallery = galleryType === 'video';
+	const boundSummary = getBoundGallerySummaryFromEditor(editor);
 
 	const rows = useMemo(() => {
+		let next;
 		if (!editor.takeover) {
-			return getAddNewMenuDefinition().filter(
+			next = getAddNewMenuDefinition().filter(
 				(row) => row.reactFlow !== 'content-block' || editor.takeover
 			);
+		} else {
+			next = isVideoGallery
+				? getTakeoverVideoGalleryAddNewMenuDefinition()
+				: getTakeoverAddNewMenuDefinition();
 		}
-		return isVideoGallery
-			? getTakeoverVideoGalleryAddNewMenuDefinition()
-			: getTakeoverAddNewMenuDefinition();
-	}, [editor, isVideoGallery]);
+		return filterAddNewRowsForBoundGallery(next, boundSummary);
+	}, [boundSummary, editor, isVideoGallery]);
 
 	const openVideoLibraryPicker = () => {
 		if (!galleryId) {
@@ -81,6 +90,47 @@ export function useTakeoverPreviewAddNewMenu({
 			onSuccess: () => onLibraryAdded?.(),
 			onError: (msg) => onLibraryError?.(msg),
 		});
+	};
+
+	const createContentBlock = () => {
+		if (!galleryId) {
+			return;
+		}
+		const st = getGalleryPreviewReduxStore();
+		if (!st) {
+			return;
+		}
+		const core = asGalleryItemList(st.getState().items.items);
+		const insertStart = uploadPosition === 'start';
+		const newRow = buildNewContentBlockRow(core, {
+			position: insertStart ? 'start' : 'end',
+		});
+		const next = insertStart ? [newRow, ...core] : [...core, newRow];
+		const reanchored = reanchorEmbeddedRowsInMergedList(next);
+		void runPersistTask(async () => {
+			return saveMergedGalleryItems(
+				galleryId,
+				previewCoreItemsToSaveMergedPayload(reanchored)
+			);
+		})
+			.then(() => {
+				commitPreviewCatalog(st, reanchored);
+				onLibraryAdded?.();
+			})
+			.catch((err) => {
+				const msg = err?.message || err?.data?.message || String(err);
+				onLibraryError?.(msg);
+			});
+	};
+
+	const handlePrimaryAddNew = () => {
+		if (boundGalleryPrimaryAddNewAction(boundSummary) === 'content-block') {
+			createContentBlock();
+			return;
+		}
+		if (typeof onTakeoverOpenUpload === 'function') {
+			onTakeoverOpenUpload();
+		}
 	};
 
 	const handleRowAction = (row) => {
@@ -126,32 +176,7 @@ export function useTakeoverPreviewAddNewMenu({
 		}
 		if (editor.takeover && row.reactFlow === 'content-block' && galleryId) {
 			closeMenu();
-			const st = getGalleryPreviewReduxStore();
-			if (!st) {
-				return;
-			}
-			const core = asGalleryItemList(st.getState().items.items);
-			const insertStart = uploadPosition === 'start';
-			const newRow = buildNewContentBlockRow(core, {
-				position: insertStart ? 'start' : 'end',
-			});
-			const next = insertStart ? [newRow, ...core] : [...core, newRow];
-			const reanchored = reanchorEmbeddedRowsInMergedList(next);
-			void runPersistTask(async () => {
-				return saveMergedGalleryItems(
-					galleryId,
-					previewCoreItemsToSaveMergedPayload(reanchored)
-				);
-			})
-				.then(() => {
-					commitPreviewCatalog(st, reanchored);
-					onLibraryAdded?.();
-				})
-				.catch((err) => {
-					const msg =
-						err?.message || err?.data?.message || String(err);
-					onLibraryError?.(msg);
-				});
+			createContentBlock();
 			return;
 		}
 		if (!editor.takeover) {
@@ -163,5 +188,6 @@ export function useTakeoverPreviewAddNewMenu({
 	return {
 		rows,
 		handleRowAction,
+		handlePrimaryAddNew,
 	};
 }

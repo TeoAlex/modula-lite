@@ -325,12 +325,20 @@ A media folder (any folder residence) or an unmanaged prefix that a bound galler
 _Avoid_: Source (that is the source group), location, folder
 
 **Bound gallery**:
-A Beta gallery whose image tiles follow a bind target. Title, alt, and caption stay on the attachment; order, spans, content blocks, and other tile chrome stay on the gallery. New objects on the bind target become tiles; removing a tile is a bound-gallery exclusion.
-_Avoid_: FileBird Gallery (no Modula CPT), snapshot gallery, live folder (vague), classic gallery (bound gallery is Beta-only)
+A Beta gallery whose image tiles follow a bind target. Title, alt, and caption stay on the attachment; order, spans, content blocks, and other tile chrome stay on the gallery. New objects on the bind target become tiles; removing a tile is a bound-gallery exclusion. In the gallery editor (Pro chrome): bound gallery badge; attachment add paths, canvas file drop, and Replace are off; primary Add new opens a content block; caret still offers content block, video, video playlist, Instagram, and another gallery. v1 does not change or clear the bind target from the editor; create stays on the Media Library organizer row action.
+_Avoid_: FileBird Gallery (no Modula CPT), snapshot gallery, live folder (vague), classic gallery (bound gallery is Beta-only), synced gallery
+
+**Bound gallery badge**:
+Top-bar chrome on a bound gallery in the gallery editor: label Bound to {bind target name}, bind-target type, and Open in Media Library. Opens a popover that also hosts the hidden-from-gallery list. If the bind target is missing: Bound target missing, no Open link. Pro-entitled: live. Without Pro: locked + upsell; derive-merge and exclusions still apply.
+_Avoid_: Bound banner, sync indicator, folder chip, unbind control (out of v1), listing row badge (out of v1)
 
 **Bound-gallery exclusion**:
-A per-gallery hide of an image that still exists on the bind target. It does not unassign a media folder or delete a remote object.
-_Avoid_: Remove from gallery (ambiguous with delete), unassign, trash
+A per-gallery hide of an image that still exists on the bind target. It does not unassign a media folder or delete a remote object. In the gallery editor the action label is **Hide from this gallery** (not Remove). Hidden tiles are managed in a Pro **hidden-from-gallery** list with Restore.
+_Avoid_: Remove from gallery (ambiguous with delete; unbound galleries still say Remove), unassign, trash, block sync
+
+**Hidden-from-gallery list**:
+Pro gallery-editor surface listing bound-gallery exclusions for this gallery, with Restore (clears that exclusion). Not the Media Library, not Uncategorized.
+_Avoid_: Hidden folder, exclusion manager (jargon), trash
 
 **Attachment text**:
 Title, alt, and caption on the attachment. Shared by every gallery that uses that file.
