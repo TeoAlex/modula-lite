@@ -391,11 +391,13 @@ class Listing_Controller {
 		self::clear_listing_totals_transient( $id );
 
 		$edit_url = get_edit_post_link( $result, 'raw' );
+		$status   = get_post_status( $result );
 
 		return rest_ensure_response(
 			array(
 				'id'      => $result,
 				'editUrl' => $edit_url ? $edit_url : '',
+				'status'  => $status ? $status : 'draft',
 			)
 		);
 	}

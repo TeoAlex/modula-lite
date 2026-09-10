@@ -91,7 +91,8 @@ class Beta_Gallery_Admin {
 			);
 		}
 
-		$new_id = modula_duplicate_gallery_create_duplicate( $post, $post->post_status );
+		// ADR 0023: Try the beta copy is always draft so the experiment stays off the public site.
+		$new_id = modula_duplicate_gallery_create_duplicate( $post, 'draft' );
 		if ( ! $new_id || is_wp_error( $new_id ) ) {
 			return new \WP_Error(
 				'modula_try_beta_failed',
@@ -160,7 +161,8 @@ class Beta_Gallery_Admin {
 			);
 		}
 
-		$new_id = modula_duplicate_gallery_create_duplicate( $post, $post->post_status );
+		// ADR 0023: Try the beta copy is always draft so the experiment stays off the public site.
+		$new_id = modula_duplicate_gallery_create_duplicate( $post, 'draft' );
 		if ( ! $new_id || is_wp_error( $new_id ) ) {
 			return new \WP_Error(
 				'modula_try_beta_failed',

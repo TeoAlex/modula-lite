@@ -25,10 +25,11 @@ describe('listing editor choice REST requests', () => {
 		});
 	});
 
-	it('posts try-beta for the gallery id', async () => {
+	it('posts try-beta for the gallery id and receives a draft copy contract (ADR 0023)', async () => {
 		apiFetch.mockResolvedValue({
 			id: 99,
 			editUrl: 'https://example.com/edit/99',
+			status: 'draft',
 		});
 
 		const response = await postTryBetaGallery({ id: 7, type: 'gallery' });
@@ -40,6 +41,7 @@ describe('listing editor choice REST requests', () => {
 		expect(response).toEqual({
 			id: 99,
 			editUrl: 'https://example.com/edit/99',
+			status: 'draft',
 		});
 	});
 

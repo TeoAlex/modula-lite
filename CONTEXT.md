@@ -37,7 +37,7 @@ An album opted into the Albums editor takeover for itself only (`_modula_beta` o
 _Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
 
 **Try the beta**:
-A listing action that duplicates a classic gallery or classic album, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic.
+A listing action that duplicates a classic gallery or classic album as a **draft**, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic with its status unchanged. Distinct from Duplicate, which keeps the source status.
 _Avoid_: Convert to beta (that is in-place), migrate, touch
 
 **Convert to beta**:
