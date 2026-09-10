@@ -1,7 +1,7 @@
 /**
  * Quick edit (listing) — eligibility and row identity.
  *
- * Inline expand-in-row editor for title / status / slug. Opening is via
+ * Modal editor for title / status / slug. Opening is via
  * listing row hover actions (Quick Edit); not the ⋮ menu.
  */
 
@@ -30,7 +30,7 @@ export function isListingQuickEditEligible(item) {
  * @return {string|null}
  */
 export function listingQuickEditItemKey(item) {
-	if (!item?.type || item.id == null) {
+	if (!item?.type || item.id === null || item.id === undefined) {
 		return null;
 	}
 	return `${item.type}-${item.id}`;

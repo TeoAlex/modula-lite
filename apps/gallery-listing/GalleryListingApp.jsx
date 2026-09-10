@@ -15,6 +15,7 @@ import { ListingPaginationFooter } from './ListingPaginationFooter';
 import { ListingSearchSummary } from './ListingSearchSummary';
 import { ListingToolbar } from './ListingToolbar';
 import { EditorChoiceModal } from './EditorChoiceModal';
+import { ListingQuickEditModal } from './ListingQuickEditModal';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { shouldShowMixedStackNotice } from './listingMixedStackNotice';
 import { useClassicEditorPreferenceMutation } from './query/useClassicEditorPreferenceMutation';
@@ -34,10 +35,7 @@ import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMu
 import { useListingRowPostDocumentMutation } from './query/useListingRowPostDocumentMutation';
 import { useListingViewMutation } from './query/useListingViewMutation';
 import { useListingViewQuery } from './query/useListingViewQuery';
-import {
-	isListingQuickEditEligible,
-	listingQuickEditItemKey,
-} from './listingQuickEdit';
+import { isListingQuickEditEligible } from './listingQuickEdit';
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
 const DEFAULT_LAYOUTS = {
@@ -68,14 +66,15 @@ export default function GalleryListingApp() {
 	const [pendingEditItem, setPendingEditItem] = useState(
 		/** @type {import('./listingRowToFields').ListingRow|null} */ (null)
 	);
-	const [quickEditItemKey, setQuickEditItemKey] = useState(
-		/** @type {string|null} */ (null)
+	const [quickEditItem, setQuickEditItem] = useState(
+		/** @type {import('./listingRowToFields').ListingRow|null} */ (null)
 	);
 	const saveTimerRef = useRef(null);
 	const { data, isLoading, isError, error } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
-	const postDocumentMutation = useListingRowPostDocumentMutation();
+	const { mutateAsync: savePostDocument } =
+		useListingRowPostDocumentMutation();
 	const classicEditorPreferenceMutation =
 		useClassicEditorPreferenceMutation();
 	const tryBetaGalleryMutation = useTryBetaGalleryMutation();
@@ -99,26 +98,23 @@ export default function GalleryListingApp() {
 	}, []);
 
 	const cancelQuickEdit = useCallback(() => {
-		setQuickEditItemKey(null);
+		setQuickEditItem(null);
 	}, []);
 
 	const requestQuickEdit = useCallback((item) => {
 		if (!isListingQuickEditEligible(item)) {
 			return;
 		}
-		const key = listingQuickEditItemKey(item);
-		if (!key) {
-			return;
-		}
-		setQuickEditItemKey(key);
+		// Capture the edit session; query refreshes must not replace its draft.
+		setQuickEditItem(item);
 	}, []);
 
 	const saveQuickEdit = useCallback(
 		async (item, document) => {
-			await postDocumentMutation.mutateAsync({ item, document });
-			setQuickEditItemKey(null);
+			await savePostDocument({ item, document });
+			setQuickEditItem(null);
 		},
-		[postDocumentMutation.mutateAsync]
+		[savePostDocument]
 	);
 
 	const rowActionHandlers = useMemo(
@@ -152,22 +148,14 @@ export default function GalleryListingApp() {
 				canUseBulkEditor: config.canUseBulkEditor,
 				rowActionHandlers,
 				requestGalleryEdit,
-				quickEditItemKey,
 				requestQuickEdit,
-				cancelQuickEdit,
-				saveQuickEdit,
-				isQuickEditBusy: postDocumentMutation.isPending,
 			}),
 		[
 			config.hasAlbums,
 			config.canUseBulkEditor,
 			rowActionHandlers,
 			requestGalleryEdit,
-			quickEditItemKey,
 			requestQuickEdit,
-			cancelQuickEdit,
-			saveQuickEdit,
-			postDocumentMutation.isPending,
 		]
 	);
 
@@ -176,13 +164,22 @@ export default function GalleryListingApp() {
 			return;
 		}
 		setView(
-			sanitizeListingOnlyShowFilters(mergePersistedListingView(viewQuery.data), {
-				hasAlbums: config.hasAlbums,
-				isPro: config.isPro,
-			})
+			sanitizeListingOnlyShowFilters(
+				mergePersistedListingView(viewQuery.data),
+				{
+					hasAlbums: config.hasAlbums,
+					isPro: config.isPro,
+				}
+			)
 		);
 		setViewReady(true);
-	}, [viewQuery.data, viewQuery.isLoading, viewReady, config.hasAlbums, config.isPro]);
+	}, [
+		viewQuery.data,
+		viewQuery.isLoading,
+		viewReady,
+		config.hasAlbums,
+		config.isPro,
+	]);
 
 	useEffect(() => {
 		return () => {
@@ -478,6 +475,15 @@ export default function GalleryListingApp() {
 						totalPages={Math.max(1, pagination.pages)}
 					/>
 				</DataViews>
+			) : null}
+			{quickEditItem ? (
+				<ListingQuickEditModal
+					item={quickEditItem}
+					onCancel={cancelQuickEdit}
+					onSave={(document) =>
+						saveQuickEdit(quickEditItem, document)
+					}
+				/>
 			) : null}
 			<EditorChoiceModal
 				isOpen={editorChoiceMode !== null}

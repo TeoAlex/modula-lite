@@ -4,11 +4,9 @@ import { Icon, columns, lock } from '@wordpress/icons';
 import { getListingThumbnailUrls } from './getListingThumbnailUrls';
 import { listingRowToFields } from './listingRowToFields';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
-import { ListingQuickEditPanel } from './ListingQuickEditPanel';
 import { ListingRowActionsMenu } from './ListingRowActionsMenu';
 import { ListingRowHoverActions } from './ListingRowHoverActions';
 import { ListingRowPreviewTrigger } from './ListingRowPreviewPopover';
-import { listingQuickEditItemKey } from './listingQuickEdit';
 import { proofingBadgeIcon } from './proofingBadgeIcon';
 import { ShortcodeCell } from './ShortcodeCell';
 import { StackedThumbnails } from './StackedThumbnails';
@@ -74,11 +72,7 @@ function RowBadges({ badges }) {
  *   canUseBulkEditor?: boolean,
  *   rowActionHandlers?: Object,
  *   requestGalleryEdit?: (item: Object) => void,
- *   quickEditItemKey?: string|null,
  *   requestQuickEdit?: (item: Object) => void,
- *   cancelQuickEdit?: () => void,
- *   saveQuickEdit?: (item: Object, document: { title: string, status: string, slug: string }) => Promise<unknown>,
- *   isQuickEditBusy?: boolean,
  * }} [options]
  * @return {import('@wordpress/dataviews').Field[]}
  */
@@ -87,11 +81,7 @@ export function getListingFields({
 	canUseBulkEditor = false,
 	rowActionHandlers = {},
 	requestGalleryEdit,
-	quickEditItemKey = null,
 	requestQuickEdit,
-	cancelQuickEdit,
-	saveQuickEdit,
-	isQuickEditBusy = false,
 } = {}) {
 	const { trashListingRows } = rowActionHandlers;
 	const fields = [
@@ -114,27 +104,6 @@ export function getListingFields({
 			enableSorting: true,
 			getValue: ({ item }) => listingRowToFields(item).title,
 			render: ({ item }) => {
-				const itemKey = listingQuickEditItemKey(item);
-				const isQuickEditing =
-					quickEditItemKey !== null &&
-					itemKey !== null &&
-					quickEditItemKey === itemKey;
-
-				if (isQuickEditing) {
-					return (
-						<ListingQuickEditPanel
-							item={item}
-							isBusy={isQuickEditBusy}
-							onCancel={cancelQuickEdit}
-							onSave={(document) =>
-								saveQuickEdit
-									? saveQuickEdit(item, document)
-									: Promise.resolve()
-							}
-						/>
-					);
-				}
-
 				const { badges, title } = listingRowToFields(item);
 				const showEditPrompt = shouldShowBetaEditorPrompt(item);
 				const onTitleClick = (event) => {

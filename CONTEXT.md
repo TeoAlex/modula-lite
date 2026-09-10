@@ -173,7 +173,7 @@ The Shortcodes column control on a listing row: the primary embed shortcode with
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
 
 **Listing row hover actions**:
-The links that appear under a live listing row title on hover (classic list-table muscle memory). Galleries: Edit / Quick Edit / Bulk Editor / Trash. Albums: Edit / Quick Edit / Trash (no Bulk Editor). Edit is the same path as listing row actions Edit (including Open gallery editor choice). Hover and the ⋮ menu both stay; they are not mutually exclusive.
+The shortcuts in a permanently reserved space under a live listing row title and layout, revealed on hover or keyboard focus without moving the row. Galleries: Edit / Quick Edit / Bulk Editor / Trash. Albums: Edit / Quick Edit / Trash (no Bulk Editor). Edit is the same path as listing row actions Edit (including Open gallery editor choice). Hover and the ⋮ menu both stay; they are not mutually exclusive.
 _Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit)
 
 **Listing row actions**:
@@ -189,7 +189,7 @@ A listing row action (eye icon) for a published gallery or album. When Standalon
 _Avoid_: Standalone (that is the Pro product), preview Open gallery (that is Open gallery editor choice), editor permalink (that is the editable slug under the title)
 
 **Quick edit (listing)**:
-Inline editor on a listing row for title, status (`publish` | `draft` | `private`), and slug with a classic-style permalink control (prefix + editable slug + view). Galleries and albums. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
+Modal editor opened from a listing row for title, status (`publish` | `draft` | `private`), and slug, using the listing's visual language. Galleries and albums; the listing row stays intact behind it. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
 _Avoid_: Core Quick Edit, listing row actions, listing row hover actions, password hint (display-only under Status)
 
 **Bulk Editor (listing)**:

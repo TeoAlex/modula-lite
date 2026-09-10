@@ -8,7 +8,7 @@ import { openListingBulkEditor } from './listingBulkEditor';
 import { getListingRowHoverActions } from './listingHoverActions';
 
 /**
- * Classic hover links under a listing row title
+ * Shortcuts in the reserved area under a listing row title
  * (Edit / Quick Edit / Bulk Editor / Trash).
  *
  * @param {Object}                                props
@@ -91,35 +91,23 @@ export function ListingRowHoverActions({
 		<>
 			{actions.length > 0 ? (
 				<div className="modula-gallery-listing__row-hover-actions">
-					{actions.map((action, index) => (
-						<span
+					{actions.map((action) => (
+						<button
 							key={action.id}
-							className="modula-gallery-listing__row-hover-action-wrap"
+							type="button"
+							className={
+								action.isDestructive
+									? 'modula-gallery-listing__row-hover-action is-destructive'
+									: 'modula-gallery-listing__row-hover-action'
+							}
+							onClick={(event) => {
+								event.preventDefault();
+								event.stopPropagation();
+								runAction(action.id);
+							}}
 						>
-							{index > 0 ? (
-								<span
-									className="modula-gallery-listing__row-hover-separator"
-									aria-hidden="true"
-								>
-									{' | '}
-								</span>
-							) : null}
-							<button
-								type="button"
-								className={
-									action.isDestructive
-										? 'modula-gallery-listing__row-hover-action is-destructive'
-										: 'modula-gallery-listing__row-hover-action'
-								}
-								onClick={(event) => {
-									event.preventDefault();
-									event.stopPropagation();
-									runAction(action.id);
-								}}
-							>
-								{action.label}
-							</button>
-						</span>
+							{action.label}
+						</button>
 					))}
 				</div>
 			) : null}

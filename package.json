@@ -32,6 +32,7 @@
 		"start:gallery-listing": "wp-scripts start apps/gallery-listing/index.js --output-path=./assets/js/admin/gallery-listing --config webpack.config.react-apps.js",
 		"build:gallery-listing": "wp-scripts build apps/gallery-listing/index.js --output-path=./assets/js/admin/gallery-listing --config webpack.config.react-apps.js",
 		"test:gallery-listing": "wp-scripts test-unit-js apps/gallery-listing --watchAll=false",
+		"test:gallery-listing-browser": "playwright test --config apps/gallery-listing/e2e/playwright.config.cjs",
 		"start:general-settings": "wp-scripts start apps/general-settings/index.js --output-path=./assets/js/admin/general-settings --config webpack.config.react-apps.js",
 		"build:general-settings": "wp-scripts build apps/general-settings/index.js --output-path=./assets/js/admin/general-settings --config webpack.config.react-apps.js",
 		"start:extensions": "wp-scripts start apps/extensions/index.js --output-path=./assets/js/admin/extensions --config webpack.config.react-apps.js",
