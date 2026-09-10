@@ -6,11 +6,9 @@ import { listingRowToFields } from './listingRowToFields';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { ListingQuickEditPanel } from './ListingQuickEditPanel';
 import { ListingRowActionsMenu } from './ListingRowActionsMenu';
+import { ListingRowHoverActions } from './ListingRowHoverActions';
 import { ListingRowPreviewTrigger } from './ListingRowPreviewPopover';
-import {
-	isListingQuickEditEligible,
-	listingQuickEditItemKey,
-} from './listingQuickEdit';
+import { listingQuickEditItemKey } from './listingQuickEdit';
 import { proofingBadgeIcon } from './proofingBadgeIcon';
 import { ShortcodeCell } from './ShortcodeCell';
 import { StackedThumbnails } from './StackedThumbnails';
@@ -93,6 +91,7 @@ export function getListingFields({
 	saveQuickEdit,
 	isQuickEditBusy = false,
 } = {}) {
+	const { trashListingRows } = rowActionHandlers;
 	const fields = [
 		{
 			id: 'preview',
@@ -143,7 +142,6 @@ export function getListingFields({
 					event.preventDefault();
 					requestGalleryEdit(item);
 				};
-				const canQuickEdit = isListingQuickEditEligible(item);
 				const titleBlock = (
 					<>
 						<div className="modula-gallery-listing__title-row">
@@ -166,22 +164,6 @@ export function getListingFields({
 				const previewable =
 					(item.type === 'gallery' || item.type === 'album') &&
 					item.status !== 'trash';
-				const hoverActions =
-					canQuickEdit && requestQuickEdit ? (
-						<div className="modula-gallery-listing__row-hover-actions">
-							<button
-								type="button"
-								className="modula-gallery-listing__row-hover-action"
-								onClick={(event) => {
-									event.preventDefault();
-									event.stopPropagation();
-									requestQuickEdit(item);
-								}}
-							>
-								{__('Quick Edit', 'modula-best-grid-gallery')}
-							</button>
-						</div>
-					) : null;
 
 				return (
 					<div className="modula-gallery-listing__gallery-meta">
@@ -196,7 +178,12 @@ export function getListingFields({
 						) : (
 							titleBlock
 						)}
-						{hoverActions}
+						<ListingRowHoverActions
+							item={item}
+							requestGalleryEdit={requestGalleryEdit}
+							requestQuickEdit={requestQuickEdit}
+							trashListingRows={trashListingRows}
+						/>
 					</div>
 				);
 			},

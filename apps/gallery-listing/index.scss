@@ -927,7 +927,7 @@
 	width: 100%;
 }
 
-/* Listing row hover actions (Quick Edit now; Edit / Trash / Bulk Editor in later tickets). */
+/* Listing row hover actions (Edit / Quick Edit / Trash; Bulk Editor in a later ticket). */
 .modula-gallery-listing__row-hover-actions {
 	display: none;
 	flex-wrap: wrap;
@@ -942,6 +942,11 @@
 .modula-gallery-listing .dataviews-view-table tbody tr:focus-within .modula-gallery-listing__row-hover-actions,
 .modula-gallery-listing__row-hover-actions:focus-within {
 	display: flex;
+}
+
+.modula-gallery-listing__row-hover-separator {
+	color: #a7aaad;
+	font-size: 12px;
 }
 
 .modula-gallery-listing__row-hover-action {
@@ -970,6 +975,19 @@
 		outline: 2px solid #2271b1;
 		outline-offset: 2px;
 		border-radius: 2px;
+	}
+
+	&.is-destructive {
+		color: #b32d2e;
+
+		&:hover,
+		&:focus-visible {
+			color: #8a2424;
+		}
+
+		&:focus-visible {
+			outline-color: #b32d2e;
+		}
 	}
 }
 
