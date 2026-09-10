@@ -62,13 +62,6 @@ export default function GalleryTakeoverShell() {
 		handlePostStatusChange,
 		statusBusy,
 		applyPostStatusFromServer,
-		liveSlug,
-		setLiveSlug,
-		commitPostSlug,
-		slugBusy,
-		permalinkPrefix,
-		permalinkSuffix,
-		viewUrl,
 	} = useTakeoverPostMeta({
 		galleryId,
 		initialTitle: config.postTitle || '',
@@ -146,14 +139,6 @@ export default function GalleryTakeoverShell() {
 						postTitle={liveTitle}
 						onPostTitleChange={setLiveTitle}
 						onPostTitleCommit={commitPostTitle}
-						postSlug={liveSlug}
-						onPostSlugChange={setLiveSlug}
-						onPostSlugCommit={commitPostSlug}
-						permalinkPrefix={permalinkPrefix}
-						permalinkSuffix={permalinkSuffix}
-						viewUrl={viewUrl}
-						postStatus={livePostStatus}
-						slugBusy={slugBusy}
 						adminUrl={adminUrl}
 					/>
 					<div

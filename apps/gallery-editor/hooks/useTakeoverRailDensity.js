@@ -1,9 +1,8 @@
 /**
  * Automatic sidebar rail density for the takeover workspace.
  *
- * Reads `--mod-se-canvas-min-leftover` (and related layout tokens) from the
- * workspace. Change the leftover var in the inspector, then resize, to try
- * other floors.
+ * Compact floor is `RAIL_DENSITY_FALLBACKS.minLeftover` in resolveRailDensity.js.
+ * Rail / panel / gap still follow CSS tokens when present.
  */
 import { useLayoutEffect, useState } from '@wordpress/element';
 import {
@@ -62,11 +61,6 @@ function measureRailDensity(workspaceEl) {
 		'--mod-se-panel-w',
 		RAIL_DENSITY_FALLBACKS.panelWidth
 	);
-	const minLeftover = readPxVar(
-		workspaceEl,
-		'--mod-se-canvas-min-leftover',
-		RAIL_DENSITY_FALLBACKS.minLeftover
-	);
 	const gap = readPxVar(
 		workspaceEl,
 		'--mod-se-canvas-gap',
@@ -79,7 +73,7 @@ function measureRailDensity(workspaceEl) {
 		panelWidth,
 		auxWidth: measureAuxWidth(workspaceEl),
 		stagePaddingX: gap * 2,
-		minLeftover,
+		minLeftover: RAIL_DENSITY_FALLBACKS.minLeftover,
 	});
 }
 

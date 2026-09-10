@@ -170,18 +170,18 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 
 ## Layout tokens
 
-| Token / value             | What it sets                                                                                                                                                                        |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--mod-se-gut: 20px`      | Panel horizontal gutter                                                                                                                                                             |
-| `--mod-se-rail-w: 232px`  | Section rail width (comfortable)                                                                                                                                                    |
-| `--mod-se-rail-compact-w: 140px` | Compact sidebar rail (icon + title, no helper)                                                                                                                               |
-| `--mod-se-panel-w: 404px` | Settings panel width (fixed)                                                                                                                                                        |
-| `--mod-se-canvas-min-leftover: 720px` | Inspector knob: compact the rail when hypothetical canvas leftover (workspace − comfortable sidebar − aux − stage padding) is below this. Resize after changing it.  |
-| `--mod-se-canvas-gap: 12px` | Stage horizontal inset (both sides) and gap between aux + preview                                                                                                                |
-| `min-width: 1060px`       | App scrolls sideways below this instead of crushing the canvas                                                                                                                      |
-| Artboard max-width        | Redesign: full stage width + `18px` inset. Device frames (`960` / `768` / `390`) are for viewport preview modes only — not `general.width` (gallery width sits inside the artboard) |
-| `max-width: 64ch`         | Running prose                                                                                                                                                                       |
-| Canvas CQ steps           | `720` / `600` / `560px` — bars shed detail                                                                                                                                          |
+| Token / value                        | What it sets                                                                                                                                                                        |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--mod-se-gut: 20px`                 | Panel horizontal gutter                                                                                                                                                             |
+| `--mod-se-rail-w: 232px`             | Section rail width (comfortable)                                                                                                                                                    |
+| `--mod-se-rail-compact-w: 140px`     | Compact sidebar rail (icon + title, no helper)                                                                                                                                      |
+| `--mod-se-panel-w: 404px`            | Settings panel width (fixed)                                                                                                                                                        |
+| `--mod-se-canvas-gap: 12px`          | Stage horizontal inset (both sides) and gap between aux + preview                                                                                                                   |
+| `RAIL_DENSITY_FALLBACKS.minLeftover` | Compact leftover floor in px (`apps/gallery-editor/utils/resolveRailDensity.js`). Not a CSS var.                                                                                    |
+| `min-width: 1060px`                  | App scrolls sideways below this instead of crushing the canvas                                                                                                                      |
+| Artboard max-width                   | Redesign: full stage width + `18px` inset. Device frames (`960` / `768` / `390`) are for viewport preview modes only — not `general.width` (gallery width sits inside the artboard) |
+| `max-width: 64ch`                    | Running prose                                                                                                                                                                       |
+| Canvas CQ steps                      | `720` / `600` / `560px` — bars shed detail                                                                                                                                          |
 
 ---
 

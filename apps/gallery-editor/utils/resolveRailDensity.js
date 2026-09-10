@@ -5,12 +5,13 @@
  * the rail does not change the measurement (no oscillation).
  */
 
-/** Fallbacks when CSS custom properties are missing. Keep in sync with `_takeover-theme.scss`. */
+/** Layout fallbacks plus the compact leftover floor (`minLeftover`). */
 export const RAIL_DENSITY_FALLBACKS = {
 	railWidth: 232,
 	panelWidth: 404,
 	stagePaddingX: 24,
-	minLeftover: 720,
+	/** Compact when hypothetical canvas leftover is below this (px). */
+	minLeftover: 1020,
 };
 
 /**
