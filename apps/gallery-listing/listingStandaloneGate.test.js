@@ -59,13 +59,13 @@ describe('listingStandaloneGate', () => {
 				{
 					isPro: false,
 					upgradeUrl: UPGRADE_URL,
-					standaloneUpsellUrl: `${UPGRADE_URL}?utm_campaign=modula-standalone`,
+					standaloneUpsellUrl: `${UPGRADE_URL}?utm_campaign=modula-standalone&utm_content=v3`,
 				},
 				VIEW_URL
 			)
 		).toEqual({
 			type: 'upsell',
-			url: `${UPGRADE_URL}?utm_campaign=modula-standalone`,
+			url: `${UPGRADE_URL}?utm_campaign=modula-standalone&utm_content=v3`,
 		});
 	});
 
