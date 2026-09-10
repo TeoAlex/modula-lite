@@ -172,21 +172,37 @@ _Avoid_: MenuSelect, DataViews default row menu, `@wordpress/components` SelectC
 The Shortcodes column control on a listing row: the primary embed shortcode with a copy affordance, and when more variants exist for that row, a menu to copy them. Same shortcode strings as the gallery editor; not a Pro-gated listing feature.
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
 
+**Listing row hover actions**:
+The links that appear under a live listing row title on hover (classic list-table muscle memory). Galleries: Edit / Quick Edit / Bulk Editor / Trash. Albums: Edit / Quick Edit / Trash (no Bulk Editor). Edit is the same path as listing row actions Edit (including Open gallery editor choice). Hover and the ⋮ menu both stay; they are not mutually exclusive.
+_Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit)
+
 **Listing row actions**:
-The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries only) / View on site, then Copy shortcode / Duplicate, then Move to trash (destructive). Try the new editor duplicates as Beta and opens the copy. Convert to new editor switches the same gallery in place (shortcode unchanged). Duplicate creates a copy and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; Restore does not. No checkbox selection or bulk actions. No Quick edit. No Export.
-_Avoid_: Bulk actions, WP list-table row actions, DataViews default plain menu (when you mean the mockup chrome), Quick edit (listing), Export gallery
+The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries or albums only) / View on site, then Copy shortcode / Duplicate, then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged). Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; Restore does not. No checkbox selection of many galleries or albums. No Export.
+_Avoid_: Bulk actions (multi-row CPT bulk), WP list-table row actions (when you mean this menu alone), listing row hover actions, Quick edit (listing), Bulk Editor (listing), Export gallery
 
 **Listing destructive confirm**:
-The ConfirmDialog that follows Move to trash or Delete permanently from listing row actions. The menu closes first. Soft trash asks a short type-aware question; permanent delete names the row and warns it cannot be undone. Buttons are Cancel plus the same action verb as the menu. The dialog stays open with confirm busy until the request finishes; Escape and outside click cancel.
-_Avoid_: Quick edit confirm, bulk trash confirm (listing has no bulk actions), Editor choice modal
+The ConfirmDialog that follows Move to trash or Delete permanently from listing row actions or listing row hover actions. The menu closes first. Soft trash asks a short type-aware question; permanent delete names the row and warns it cannot be undone. Buttons are Cancel plus the same action verb as the menu. The dialog stays open with confirm busy until the request finishes; Escape and outside click cancel.
+_Avoid_: Quick edit confirm, bulk trash confirm (listing has no multi-row bulk), Editor choice modal
 
 **View on site (listing)**:
 A listing row action (eye icon) for a published gallery or album. When Standalone is not entitled, it stays visible with a Pro badge and opens the Standalone upsell instead of the permalink. When Standalone is entitled, no Pro badge; it opens the public permalink.
-_Avoid_: Standalone (that is the Pro product), preview Open gallery (that is Open gallery editor choice)
+_Avoid_: Standalone (that is the Pro product), preview Open gallery (that is Open gallery editor choice), editor permalink (that is the editable slug under the title)
 
 **Quick edit (listing)**:
-Inline name / status / password on a listing row. Not shown on the gallery listing until a real editor ships; not WordPress core Quick Edit on `edit.php`.
-_Avoid_: Core Quick Edit, DataForm (until that is the implementation), listing row actions (it is not in the menu)
+Inline editor on a listing row for title, status (`publish` | `draft` | `private`), and slug with a classic-style permalink control (prefix + editable slug + view). Galleries and albums. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
+_Avoid_: Core Quick Edit, listing row actions, listing row hover actions, password hint (display-only under Status)
+
+**Bulk Editor (listing)**:
+A per-gallery hover (and entitled) action that opens the Pro classic Bulk Editor for that gallery’s images only (title, caption, alt, filters, delete). Classic and Beta galleries. Hidden when Pro Bulk Editor is not entitled. Never on albums. Not multi-select of listing rows. Distinct from gallery-editor bulk edit inside the takeover.
+_Avoid_: Bulk edit (gallery editor), multi-row listing bulk, Quick edit (listing), album Bulk Editor (there is none)
+
+**Editor permalink**:
+The classic-style slug control under the title in the gallery editor or Albums editor: site prefix, editable `post_name`, and view when published. Same fields Quick edit (listing) can change.
+_Avoid_: View on site (listing), deeplink custom link name, standalone permalink shortcode row
+
+**Editor document status**:
+The publish status control in the gallery editor or Albums editor document panel: `publish` | `draft` | `private`. Same statuses Quick edit (listing) can set.
+_Avoid_: SHOW filter (that only filters the listing), password hint
 
 **Mixed-stack listing notice**:
 A listing notice when the library contains both classic galleries and Beta galleries. It tells the site admin those two stacks cannot display on the same page. Hidden when only one stack is present.

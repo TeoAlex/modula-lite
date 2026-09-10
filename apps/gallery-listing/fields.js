@@ -71,6 +71,7 @@ function RowBadges({ badges }) {
  *
  * @param {{
  *   hasAlbums?: boolean,
+ *   canUseBulkEditor?: boolean,
  *   rowActionHandlers?: Object,
  *   requestGalleryEdit?: (item: Object) => void,
  *   quickEditItemKey?: string|null,
@@ -83,6 +84,7 @@ function RowBadges({ badges }) {
  */
 export function getListingFields({
 	hasAlbums = false,
+	canUseBulkEditor = false,
 	rowActionHandlers = {},
 	requestGalleryEdit,
 	quickEditItemKey = null,
@@ -180,6 +182,7 @@ export function getListingFields({
 						)}
 						<ListingRowHoverActions
 							item={item}
+							canUseBulkEditor={canUseBulkEditor}
 							requestGalleryEdit={requestGalleryEdit}
 							requestQuickEdit={requestQuickEdit}
 							trashListingRows={trashListingRows}

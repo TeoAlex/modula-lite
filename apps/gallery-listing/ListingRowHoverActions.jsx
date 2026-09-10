@@ -4,26 +4,30 @@ import {
 	getListingDestructiveConfirmButtonLabel,
 	getListingDestructiveConfirmMessage,
 } from './listingDestructiveConfirm';
+import { openListingBulkEditor } from './listingBulkEditor';
 import { getListingRowHoverActions } from './listingHoverActions';
 
 /**
- * Classic hover links under a listing row title (Edit / Quick Edit / Trash).
+ * Classic hover links under a listing row title
+ * (Edit / Quick Edit / Bulk Editor / Trash).
  *
  * @param {Object}                                props
  * @param {Object}                                props.item
+ * @param {boolean}                               [props.canUseBulkEditor]
  * @param {(item: Object) => void}                [props.requestGalleryEdit]
  * @param {(item: Object) => void}                [props.requestQuickEdit]
  * @param {(items: Object[]) => Promise<unknown>} [props.trashListingRows]
  */
 export function ListingRowHoverActions({
 	item,
+	canUseBulkEditor = false,
 	requestGalleryEdit,
 	requestQuickEdit,
 	trashListingRows,
 }) {
 	const [pendingTrash, setPendingTrash] = useState(false);
 	const [confirmBusy, setConfirmBusy] = useState(false);
-	const actions = getListingRowHoverActions(item);
+	const actions = getListingRowHoverActions(item, { canUseBulkEditor });
 
 	if (actions.length === 0 && !pendingTrash) {
 		return null;
@@ -46,6 +50,9 @@ export function ListingRowHoverActions({
 				if (typeof requestQuickEdit === 'function') {
 					requestQuickEdit(item);
 				}
+				break;
+			case 'bulk-editor':
+				openListingBulkEditor(item.id);
 				break;
 			case 'trash':
 				setPendingTrash(true);

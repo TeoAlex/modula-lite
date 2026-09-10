@@ -1,14 +1,15 @@
 /**
- * Listing row hover actions — Edit / Quick Edit / Trash under the title.
+ * Listing row hover actions — Edit / Quick Edit / Bulk Editor / Trash under the title.
  *
- * Bulk Editor (listing) is issued separately. Hover is a shortcut; the ⋮ menu stays complete.
+ * Hover is a shortcut; the ⋮ menu stays complete.
  */
 
 import { __ } from '@wordpress/i18n';
+import { isListingBulkEditorEligible } from './listingBulkEditor';
 import { isListingQuickEditEligible } from './listingQuickEdit';
 import { isListingRowActionEligible } from './listingRowActions';
 
-/** @typedef {'edit'|'quick-edit'|'trash'} ListingRowHoverActionId */
+/** @typedef {'edit'|'quick-edit'|'bulk-editor'|'trash'} ListingRowHoverActionId */
 
 /**
  * @typedef {Object} ListingRowHoverAction
@@ -22,7 +23,7 @@ import { isListingRowActionEligible } from './listingRowActions';
  * @property {ListingRowHoverActionId}   id              Action id.
  * @property {string}                    label           Visible hover link label.
  * @property {boolean}                   [isDestructive] Whether the action is destructive.
- * @property {(item: Object) => boolean} isEligible      Whether the action applies to the row.
+ * @property {(item: Object, options?: { canUseBulkEditor?: boolean }) => boolean} isEligible Whether the action applies to the row.
  */
 
 /** @type {ListingRowHoverActionDef[]} */
@@ -38,6 +39,12 @@ const LIVE_ROW_HOVER_ACTIONS = [
 		isEligible: (item) => isListingQuickEditEligible(item),
 	},
 	{
+		id: 'bulk-editor',
+		label: __('Bulk Editor', 'modula-best-grid-gallery'),
+		isEligible: (item, options) =>
+			isListingBulkEditorEligible(item, options),
+	},
+	{
 		id: 'trash',
 		label: __('Trash', 'modula-best-grid-gallery'),
 		isDestructive: true,
@@ -49,11 +56,13 @@ const LIVE_ROW_HOVER_ACTIONS = [
  * Ordered hover actions for a live gallery or album row.
  *
  * Trash rows and non-gallery/album rows get none.
+ * Bulk Editor (listing) only when entitled (galleries only; never albums).
  *
- * @param {Object|null|undefined} item Listing row.
+ * @param {Object|null|undefined}                                    item Listing row.
+ * @param {{ canUseBulkEditor?: boolean }}                  [options]
  * @return {ListingRowHoverAction[]} Eligible hover actions in display order.
  */
-export function getListingRowHoverActions(item) {
+export function getListingRowHoverActions(item, options = {}) {
 	if (!item || (item.type !== 'gallery' && item.type !== 'album')) {
 		return [];
 	}
@@ -62,7 +71,7 @@ export function getListingRowHoverActions(item) {
 	}
 
 	return LIVE_ROW_HOVER_ACTIONS.filter((action) =>
-		action.isEligible(item)
+		action.isEligible(item, options)
 	).map(({ id, label, isDestructive }) =>
 		isDestructive ? { id, label, isDestructive } : { id, label }
 	);

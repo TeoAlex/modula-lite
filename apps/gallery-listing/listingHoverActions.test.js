@@ -22,22 +22,41 @@ function row(overrides = {}) {
 }
 
 describe('getListingRowHoverActions', () => {
-	it('returns Edit | Quick Edit | Trash for live gallery and album rows', () => {
-		expect(getListingRowHoverActions(row()).map((action) => action.id)).toEqual(
-			['edit', 'quick-edit', 'trash']
-		);
+	it('returns Edit | Quick Edit | Bulk Editor | Trash for entitled live gallery rows', () => {
 		expect(
-			getListingRowHoverActions(row({ type: 'album' })).map(
+			getListingRowHoverActions(row(), { canUseBulkEditor: true }).map(
 				(action) => action.id
 			)
+		).toEqual(['edit', 'quick-edit', 'bulk-editor', 'trash']);
+	});
+
+	it('returns Edit | Quick Edit | Trash for live album rows (never Bulk Editor)', () => {
+		expect(
+			getListingRowHoverActions(row({ type: 'album' }), {
+				canUseBulkEditor: true,
+			}).map((action) => action.id)
+		).toEqual(['edit', 'quick-edit', 'trash']);
+	});
+
+	it('hides Bulk Editor when not entitled', () => {
+		expect(
+			getListingRowHoverActions(row(), { canUseBulkEditor: false }).map(
+				(action) => action.id
+			)
+		).toEqual(['edit', 'quick-edit', 'trash']);
+		expect(
+			getListingRowHoverActions(row()).map((action) => action.id)
 		).toEqual(['edit', 'quick-edit', 'trash']);
 	});
 
 	it('uses short classic hover labels', () => {
-		const actions = getListingRowHoverActions(row());
+		const actions = getListingRowHoverActions(row(), {
+			canUseBulkEditor: true,
+		});
 		expect(actions.map((action) => action.label)).toEqual([
 			'Edit',
 			'Quick Edit',
+			'Bulk Editor',
 			'Trash',
 		]);
 	});
@@ -61,20 +80,20 @@ describe('getListingRowHoverActions', () => {
 		).toEqual(['quick-edit', 'trash']);
 	});
 
-	it('omits Quick Edit when the admin cannot edit', () => {
+	it('omits Quick Edit and Bulk Editor when the admin cannot edit', () => {
 		expect(
-			getListingRowHoverActions(row({ canEdit: false })).map(
-				(action) => action.id
-			)
+			getListingRowHoverActions(row({ canEdit: false }), {
+				canUseBulkEditor: true,
+			}).map((action) => action.id)
 		).toEqual(['edit', 'trash']);
 	});
 
 	it('omits Trash when the admin cannot delete', () => {
 		expect(
-			getListingRowHoverActions(row({ canDelete: false })).map(
-				(action) => action.id
-			)
-		).toEqual(['edit', 'quick-edit']);
+			getListingRowHoverActions(row({ canDelete: false }), {
+				canUseBulkEditor: true,
+			}).map((action) => action.id)
+		).toEqual(['edit', 'quick-edit', 'bulk-editor']);
 	});
 
 	it('returns an empty list for unknown or empty items', () => {

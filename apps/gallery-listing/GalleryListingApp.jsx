@@ -149,6 +149,7 @@ export default function GalleryListingApp() {
 		() =>
 			getListingFields({
 				hasAlbums: config.hasAlbums,
+				canUseBulkEditor: config.canUseBulkEditor,
 				rowActionHandlers,
 				requestGalleryEdit,
 				quickEditItemKey,
@@ -159,6 +160,7 @@ export default function GalleryListingApp() {
 			}),
 		[
 			config.hasAlbums,
+			config.canUseBulkEditor,
 			rowActionHandlers,
 			requestGalleryEdit,
 			quickEditItemKey,
