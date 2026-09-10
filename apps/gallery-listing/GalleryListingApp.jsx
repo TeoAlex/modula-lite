@@ -35,8 +35,11 @@ import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMu
 import { useListingRowPostDocumentMutation } from './query/useListingRowPostDocumentMutation';
 import { useListingViewMutation } from './query/useListingViewMutation';
 import { useListingViewQuery } from './query/useListingViewQuery';
-import { isListingQuickEditEligible } from './listingQuickEdit';
-import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
+import {
+	isListingQuickEditEligible,
+	listingQuickEditItemKey,
+} from './listingQuickEdit';
+import { DEFAULT_LISTING_VIEW, viewToListingQuery } from './viewToListingQuery';
 
 const DEFAULT_LAYOUTS = {
 	table: {
@@ -70,11 +73,16 @@ export default function GalleryListingApp() {
 		/** @type {import('./listingRowToFields').ListingRow|null} */ (null)
 	);
 	const saveTimerRef = useRef(null);
-	const { data, isLoading, isError, error } = useListingQuery(view);
+	const listingRef = useRef(null);
+	const [saveResult, setSaveResult] = useState(null);
+	const [refreshBusy, setRefreshBusy] = useState(false);
+	const [focusKey, setFocusKey] = useState(null);
+	const { data, isLoading, isError, error, refetch } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
-	const { mutateAsync: savePostDocument } =
-		useListingRowPostDocumentMutation();
+	const { mutateAsync: savePostDocument } = useListingRowPostDocumentMutation(
+		{ refreshListing: false }
+	);
 	const classicEditorPreferenceMutation =
 		useClassicEditorPreferenceMutation();
 	const tryBetaGalleryMutation = useTryBetaGalleryMutation();
@@ -98,24 +106,99 @@ export default function GalleryListingApp() {
 	}, []);
 
 	const cancelQuickEdit = useCallback(() => {
+		setFocusKey(listingQuickEditItemKey(quickEditItem));
 		setQuickEditItem(null);
-	}, []);
+	}, [quickEditItem]);
 
 	const requestQuickEdit = useCallback((item) => {
 		if (!isListingQuickEditEligible(item)) {
 			return;
 		}
+		setSaveResult(null);
 		// Capture the edit session; query refreshes must not replace its draft.
 		setQuickEditItem(item);
 	}, []);
 
+	const refreshSavedListing = useCallback(
+		async (item, saved) => {
+			setRefreshBusy(true);
+			try {
+				const result = await refetch({ throwOnError: true });
+				const present = result.data?.rows?.some(
+					(row) =>
+						listingQuickEditItemKey(row) ===
+						listingQuickEditItemKey(item)
+				);
+				const statusFilter = viewToListingQuery(view).status;
+				const excluded =
+					!present &&
+					typeof saved?.status === 'string' &&
+					typeof statusFilter === 'string' &&
+					!statusFilter.split(',').includes(saved.status);
+				setSaveResult({
+					item,
+					saved,
+					failed: false,
+					message: excluded
+						? __(
+								'Changes saved. This item no longer matches the status filter.',
+								'modula-best-grid-gallery'
+							)
+						: present
+							? __('Changes saved.', 'modula-best-grid-gallery')
+							: __(
+									'Changes saved. This item is not visible in the current listing view.',
+									'modula-best-grid-gallery'
+								),
+				});
+			} catch (refreshError) {
+				setSaveResult({
+					item,
+					saved,
+					failed: true,
+					message: __(
+						'Changes saved, but the listing could not be refreshed. Refresh the listing to see the saved values.',
+						'modula-best-grid-gallery'
+					),
+				});
+			} finally {
+				setRefreshBusy(false);
+				setFocusKey(listingQuickEditItemKey(item));
+			}
+		},
+		[refetch, view]
+	);
+
 	const saveQuickEdit = useCallback(
 		async (item, document) => {
-			await savePostDocument({ item, document });
+			const saved = await savePostDocument({ item, document });
+			await refreshSavedListing(item, saved);
 			setQuickEditItem(null);
 		},
-		[savePostDocument]
+		[savePostDocument, refreshSavedListing]
 	);
+
+	useEffect(() => {
+		if (quickEditItem || !focusKey) {
+			return;
+		}
+		const frame = window.requestAnimationFrame(() => {
+			const root = listingRef.current;
+			const shortcut = Array.from(
+				root?.querySelectorAll('[data-quick-edit-key]') || []
+			).find(
+				(element) =>
+					element.getAttribute('data-quick-edit-key') === focusKey
+			);
+			const target =
+				shortcut || root?.querySelector('input[type="search"]') || root;
+			if (target?.isConnected) {
+				target.focus();
+			}
+			setFocusKey(null);
+		});
+		return () => window.cancelAnimationFrame(frame);
+	}, [quickEditItem, focusKey, data]);
 
 	const rowActionHandlers = useMemo(
 		() => ({
@@ -332,7 +415,7 @@ export default function GalleryListingApp() {
 	);
 
 	return (
-		<div className="modula-gallery-listing">
+		<div className="modula-gallery-listing" ref={listingRef} tabIndex={-1}>
 			<header className="modula-gallery-listing__header">
 				<div className="modula-gallery-listing__header-brand">
 					{config.logoUrl ? (
@@ -387,7 +470,30 @@ export default function GalleryListingApp() {
 				</Notice>
 			) : null}
 
-			{isError ? (
+			{saveResult ? (
+				<Notice
+					status={saveResult.failed ? 'warning' : 'success'}
+					spokenMessage={saveResult.message}
+					isDismissible={false}
+				>
+					<span>{saveResult.message}</span>
+					{saveResult.failed ? (
+						<Button
+							variant="secondary"
+							disabled={refreshBusy}
+							onClick={() =>
+								refreshSavedListing(
+									saveResult.item,
+									saveResult.saved
+								)
+							}
+						>
+							{__('Refresh listing', 'modula-best-grid-gallery')}
+						</Button>
+					) : null}
+				</Notice>
+			) : null}
+			{isError && !saveResult?.failed ? (
 				<p className="modula-gallery-listing__error" role="alert">
 					{error?.message ||
 						__(

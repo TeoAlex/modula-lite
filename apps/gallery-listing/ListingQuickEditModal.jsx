@@ -2,7 +2,10 @@ import { useEffect, useId, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button, Modal } from '@wordpress/components';
 import { Icon, close, external, lock } from '@wordpress/icons';
-import { listingRowToPostDocumentSeed } from './listingRowPostDocument';
+import {
+	isAllowedListingRowPostDocumentStatus,
+	listingRowToPostDocumentSeed,
+} from './listingRowPostDocument';
 import { decodeListingTitle } from './listingRowToFields';
 import { getListingThumbnailUrls } from './getListingThumbnailUrls';
 import { getGalleryListingConfig } from './config';
@@ -19,7 +22,7 @@ const STATUS_OPTIONS = [
  *
  * @param {Object} props
  * @param {import('./listingRowToFields').ListingRow} props.item
- * @param {(document: { title: string, status: string, slug: string }) => Promise<unknown>} props.onSave
+ * @param {(document: { title: string, status?: string, slug: string }) => Promise<unknown>} props.onSave
  * @param {() => void} props.onCancel
  */
 export function ListingQuickEditModal({ item, onSave, onCancel }) {
@@ -34,6 +37,7 @@ export function ListingQuickEditModal({ item, onSave, onCancel }) {
 		};
 	});
 	const [form, setForm] = useState(seed);
+	const canChangeStatus = isAllowedListingRowPostDocumentStatus(seed.status);
 	const [isSaving, setIsSaving] = useState(false);
 	const savingRef = useRef(false);
 	const [errorMessage, setErrorMessage] = useState('');
@@ -78,7 +82,7 @@ export function ListingQuickEditModal({ item, onSave, onCancel }) {
 		try {
 			await onSave({
 				title: form.title,
-				status: form.status,
+				...(canChangeStatus ? { status: form.status } : {}),
 				slug: form.slug,
 			});
 		} catch (error) {
@@ -205,26 +209,46 @@ export function ListingQuickEditModal({ item, onSave, onCancel }) {
 							<label htmlFor={`${id}-status`}>
 								{__('Status', 'modula-best-grid-gallery')}
 							</label>
-							<select
-								id={`${id}-status`}
-								value={form.status}
-								onChange={(event) =>
-									setForm({
-										...form,
-										status: event.target.value,
-									})
-								}
-								disabled={isSaving}
-							>
-								{STATUS_OPTIONS.map((option) => (
-									<option
-										key={option.value}
-										value={option.value}
-									>
-										{option.label}
-									</option>
-								))}
-							</select>
+							{canChangeStatus ? (
+								<select
+									id={`${id}-status`}
+									value={form.status}
+									onChange={(event) =>
+										setForm({
+											...form,
+											status: event.target.value,
+										})
+									}
+									disabled={isSaving}
+								>
+									{STATUS_OPTIONS.map((option) => (
+										<option
+											key={option.value}
+											value={option.value}
+										>
+											{option.label}
+										</option>
+									))}
+								</select>
+							) : (
+								<input
+									id={`${id}-status`}
+									value={seed.status}
+									readOnly
+									aria-describedby={`${id}-status-hint`}
+								/>
+							)}
+							{!canChangeStatus ? (
+								<span
+									id={`${id}-status-hint`}
+									className="modula-listing-quick-edit__hint"
+								>
+									{__(
+										'This status is preserved when you save.',
+										'modula-best-grid-gallery'
+									)}
+								</span>
+							) : null}
 							{item.hasPassword ? (
 								<span className="modula-listing-quick-edit__hint">
 									<Icon icon={lock} size={14} />

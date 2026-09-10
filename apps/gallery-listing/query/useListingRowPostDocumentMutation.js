@@ -8,14 +8,19 @@ import {
  * Save a listing row’s post document (title / status / slug) via CPT REST.
  * Invalidates the listing query so refreshed rows show the new values.
  */
-export function useListingRowPostDocumentMutation() {
+export function useListingRowPostDocumentMutation({
+	refreshListing = true,
+} = {}) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
 		mutationFn: async ({ item, document }) =>
 			putListingRowPostDocument(item, document),
 		onSuccess: () => {
-			queryClient.invalidateQueries(LISTING_ROW_POST_DOCUMENT_INVALIDATE);
+			return queryClient.invalidateQueries({
+				...LISTING_ROW_POST_DOCUMENT_INVALIDATE,
+				...(refreshListing ? {} : { refetchType: 'none' }),
+			});
 		},
 	});
 }

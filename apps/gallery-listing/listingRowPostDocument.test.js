@@ -104,6 +104,17 @@ describe('listingRowToPostDocumentSeed', () => {
 });
 
 describe('buildListingRowPostDocumentPayload', () => {
+	it('omits status when editing a document without choosing a new status', async () => {
+		await putListingRowPostDocument(galleryRow({ status: 'pending' }), {
+			title: 'Renamed',
+			slug: 'renamed',
+		});
+		expect(apiFetch).toHaveBeenLastCalledWith({
+			path: '/wp/v2/modula-gallery/42',
+			method: 'PUT',
+			data: { title: 'Renamed', slug: 'renamed' },
+		});
+	});
 	it('builds a CPT REST body for title, status, and slug', () => {
 		expect(
 			buildListingRowPostDocumentPayload({

@@ -21,7 +21,14 @@ async function capture(page, name) {
 
 async function openListing(
 	page,
-	{ save, config = {}, firstRow = {}, locale = {} } = {}
+	{
+		save,
+		listing,
+		config = {},
+		firstRow = {},
+		secondRow = {},
+		locale = {},
+	} = {}
 ) {
 	const rows = [
 		{
@@ -57,6 +64,7 @@ async function openListing(
 		},
 	];
 	Object.assign(rows[0], firstRow);
+	Object.assign(rows[1], secondRow);
 	await page.route('https://modula.test/**', async (route) => {
 		const url = new URL(route.request().url());
 		if (url.pathname === '/wp-components.css') {
@@ -81,6 +89,9 @@ async function openListing(
 			return route.fulfill({ json: {} });
 		}
 		if (url.pathname === '/wp-json/modula/v2/listing') {
+			if (listing && (await listing(route, rows, url))) {
+				return;
+			}
 			return route.fulfill({
 				json: {
 					rows,
@@ -549,4 +560,192 @@ test('long translated shortcuts wrap without hover shifts', async ({
 	).toBeVisible();
 	expect(await row.boundingBox()).toEqual(before);
 	await capture(page, 'listing-translated');
+});
+
+for (const name of ['City lights', 'Summer collection']) {
+	test(`03: filtered saved ${name} is removed with useful focus`, async ({
+		page,
+	}) => {
+		await openListing(page, {
+			secondRow: { status: 'publish' },
+			listing: async (route, rows, url) => {
+				const visible = rows.filter(
+					(row) =>
+						!url.searchParams.get('status') ||
+						row.status === url.searchParams.get('status')
+				);
+				await route.fulfill({
+					json: {
+						rows: visible,
+						pagination: {
+							total: visible.length,
+							pages: 1,
+							page: 1,
+							perPage: 20,
+						},
+						totals: { rows: visible.length, items: 6 },
+					},
+				});
+				return true;
+			},
+		});
+		await page
+			.getByRole('button', { name: 'All statuses', exact: true })
+			.click();
+		await page
+			.getByRole('menuitemradio', { name: 'Published', exact: true })
+			.click();
+		const row = page
+			.getByRole('row')
+			.filter({ has: page.getByRole('link', { name, exact: true }) });
+		await row.hover();
+		await row
+			.getByRole('button', { name: 'Quick Edit', exact: true })
+			.click();
+		await page
+			.getByRole('combobox', { name: 'Status', exact: true })
+			.selectOption('draft');
+		await page.getByRole('button', { name: 'Save changes' }).click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(page.getByRole('link', { name, exact: true })).toHaveCount(
+			0
+		);
+		await expect(
+			page
+				.locator('.components-notice__content')
+				.getByText(
+					'Changes saved. This item no longer matches the status filter.',
+					{ exact: true }
+				)
+		).toBeVisible();
+		await expect(page.getByRole('searchbox')).toBeFocused();
+	});
+}
+
+test('03: unsupported status is preserved and canonical server values determine sorted rows and saved URL', async ({
+	page,
+}) => {
+	let writes = 0;
+	await openListing(page, {
+		firstRow: { status: 'pending' },
+		save: async (route, changes) => {
+			expect(changes).not.toHaveProperty('status');
+			writes++;
+			changes.title = 'Canonical title';
+			changes.slug = 'canonical-slug';
+			changes.viewUrl = 'https://modula.test/gallery/canonical-slug/';
+			return false;
+		},
+		listing: async (route, rows) => {
+			if (!writes) return false;
+			await route.fulfill({
+				json: {
+					rows: [...rows].reverse(),
+					pagination: { total: 2, pages: 1, page: 1, perPage: 20 },
+					totals: { rows: 2, items: 6 },
+				},
+			});
+			return true;
+		},
+	});
+	await page.getByRole('link', { name: 'City lights', exact: true }).focus();
+	await page
+		.getByRole('button', { name: 'Quick Edit', exact: true })
+		.first()
+		.click();
+	await expect(
+		page.getByRole('textbox', { name: 'Status', exact: true })
+	).toHaveValue('pending');
+	await expect(
+		page.getByRole('textbox', { name: 'Status', exact: true })
+	).toHaveAttribute('readonly', '');
+	await page
+		.getByRole('textbox', { name: 'Title', exact: true })
+		.fill('Draft input');
+	await page.getByRole('button', { name: 'Save changes' }).click();
+	const row = page.getByRole('row').filter({
+		has: page.getByRole('link', {
+			name: 'Canonical title',
+			exact: true,
+		}),
+	});
+	await expect(
+		row.getByRole('button', { name: 'Quick Edit', exact: true })
+	).toBeFocused();
+	await expect(page.getByRole('row').last()).toContainText('Canonical title');
+	await row.getByRole('button', { name: 'Quick Edit', exact: true }).click();
+	await expect(
+		page.getByRole('textbox', { name: 'URL slug', exact: true })
+	).toHaveValue('canonical-slug');
+	await expect(
+		page.getByText('Saved URL:', { exact: false })
+	).toContainText('/gallery/canonical-slug/');
+	await expect(
+		page.getByRole('link', { name: /View saved page/ })
+	).toHaveCount(0);
+});
+
+test('03: refresh failure retries only the read and page movement is not blamed on filters', async ({
+	page,
+}) => {
+	let writes = 0;
+	let failRefresh = true;
+	await openListing(page, {
+		save: async () => {
+			writes++;
+			return false;
+		},
+		listing: async (route, rows) => {
+			if (!writes) return false;
+			await route.fulfill(
+				failRefresh
+					? { status: 500, json: { message: 'Refresh unavailable' } }
+					: {
+							json: {
+								rows: rows.slice(1),
+								pagination: {
+									total: 2,
+									pages: 2,
+									page: 1,
+									perPage: 1,
+								},
+								totals: { rows: 2, items: 6 },
+							},
+						}
+			);
+			return true;
+		},
+	});
+	await page.getByRole('link', { name: 'City lights', exact: true }).focus();
+	await page
+		.getByRole('button', { name: 'Quick Edit', exact: true })
+		.first()
+		.click();
+	await page
+		.getByRole('textbox', { name: 'Title', exact: true })
+		.fill('Moved title');
+	await page.getByRole('button', { name: 'Save changes' }).click();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(
+		page
+			.locator('.components-notice__content')
+			.getByText(
+				'Changes saved, but the listing could not be refreshed. Refresh the listing to see the saved values.',
+				{ exact: true }
+			)
+	).toBeVisible();
+	failRefresh = false;
+	await page
+		.getByRole('button', { name: 'Refresh listing', exact: true })
+		.click();
+	await expect(
+		page
+			.locator('.components-notice__content')
+			.getByText(
+				'Changes saved. This item is not visible in the current listing view.',
+				{ exact: true }
+			)
+	).toBeVisible();
+	await expect(page.getByRole('searchbox')).toBeFocused();
+	expect(writes).toBe(1);
 });

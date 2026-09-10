@@ -75,15 +75,18 @@ export function listingRowToPostDocumentSeed(row) {
 }
 
 /**
- * @param {{ title: string, status: string, slug: string }} document
- * @return {{ title: string, status: string, slug: string }}
+ * @param {{ title: string, status?: string, slug: string }} document
+ * @return {{ title: string, status?: string, slug: string }}
  */
 export function buildListingRowPostDocumentPayload(document) {
 	const title = typeof document?.title === 'string' ? document.title : '';
 	const status = typeof document?.status === 'string' ? document.status : '';
 	const slug = typeof document?.slug === 'string' ? document.slug : '';
 
-	if (!isAllowedListingRowPostDocumentStatus(status)) {
+	if (
+		Object.prototype.hasOwnProperty.call(document, 'status') &&
+		!isAllowedListingRowPostDocumentStatus(status)
+	) {
 		throw new Error(
 			`Listing row post document status must be one of: ${LISTING_ROW_POST_DOCUMENT_STATUSES.join(
 				', '
@@ -91,14 +94,20 @@ export function buildListingRowPostDocumentPayload(document) {
 		);
 	}
 
-	return { title, status, slug };
+	return {
+		title,
+		slug,
+		...(Object.prototype.hasOwnProperty.call(document, 'status')
+			? { status }
+			: {}),
+	};
 }
 
 /**
  * Persist a listing row’s post document via WordPress CPT REST.
  *
  * @param {{ type?: string, id?: number }} item
- * @param {{ title: string, status: string, slug: string }} document
+ * @param {{ title: string, status?: string, slug: string }} document
  * @return {Promise<unknown>}
  */
 export async function putListingRowPostDocument(item, document) {

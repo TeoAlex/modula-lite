@@ -94,6 +94,11 @@ export function ListingRowHoverActions({
 					{actions.map((action) => (
 						<button
 							key={action.id}
+							data-quick-edit-key={
+								action.id === 'quick-edit'
+									? `${item.type}-${item.id}`
+									: undefined
+							}
 							type="button"
 							className={
 								action.isDestructive
