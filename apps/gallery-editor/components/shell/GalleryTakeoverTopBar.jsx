@@ -1,5 +1,5 @@
 /**
- * Full-width editor chrome: back to galleries, centered title, save status, shortcodes.
+ * Full-width editor chrome: back to galleries, centered title + permalink, save status, shortcodes.
  */
 import { useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -7,6 +7,7 @@ import { Icon, chevronLeft, pencil } from '@wordpress/icons';
 import TakeoverTopBarShortcodes from './TakeoverTopBarShortcodes';
 import TakeoverTopBarSaveStatus from './TakeoverTopBarSaveStatus';
 import BoundGalleryBadge from './BoundGalleryBadge';
+import EditorPermalink from './EditorPermalink';
 
 /**
  * @param {Object}                                   props
@@ -14,6 +15,14 @@ import BoundGalleryBadge from './BoundGalleryBadge';
  * @param {string}                                   props.postTitle
  * @param {(title: string) => void}                  props.onPostTitleChange
  * @param {(value?: string) => void}                 props.onPostTitleCommit
+ * @param {string}                                   [props.postSlug]
+ * @param {(slug: string) => void}                   [props.onPostSlugChange]
+ * @param {(value?: string) => void}                 [props.onPostSlugCommit]
+ * @param {string}                                   [props.permalinkPrefix]
+ * @param {string}                                   [props.permalinkSuffix]
+ * @param {string}                                   [props.viewUrl]
+ * @param {string}                                   [props.postStatus]
+ * @param {boolean}                                  [props.slugBusy]
  * @param {boolean}                                  props.titleDisabled
  * @param {string}                                   props.adminUrl
  * @param {import('react').ReactNode}                [props.undoRedoControls]
@@ -23,12 +32,25 @@ export default function GalleryTakeoverTopBar({
 	postTitle,
 	onPostTitleChange,
 	onPostTitleCommit,
+	postSlug = '',
+	onPostSlugChange,
+	onPostSlugCommit,
+	permalinkPrefix = '',
+	permalinkSuffix = '',
+	viewUrl = '',
+	postStatus = '',
+	slugBusy = false,
 	titleDisabled = false,
 	adminUrl,
 	undoRedoControls = null,
 }) {
 	const titleInputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
 	const backLabel = __('Galleries', 'modula-best-grid-gallery');
+	const showPermalink =
+		Boolean(galleryId) &&
+		!titleDisabled &&
+		typeof onPostSlugChange === 'function' &&
+		typeof onPostSlugCommit === 'function';
 
 	return (
 		<header className="modula-gallery-takeover__topbar" role="banner">
@@ -112,6 +134,18 @@ export default function GalleryTakeoverTopBar({
 								</button>
 							) : null}
 						</div>
+						{showPermalink ? (
+							<EditorPermalink
+								slug={postSlug}
+								onSlugChange={onPostSlugChange}
+								onSlugCommit={onPostSlugCommit}
+								permalinkPrefix={permalinkPrefix}
+								permalinkSuffix={permalinkSuffix}
+								viewUrl={viewUrl}
+								status={postStatus}
+								busy={slugBusy}
+							/>
+						) : null}
 					</div>
 				</div>
 

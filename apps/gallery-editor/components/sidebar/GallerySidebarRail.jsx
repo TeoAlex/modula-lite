@@ -18,12 +18,24 @@ import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackConte
  * @param {(name: string) => void}  props.setActiveCategory
  * @param {string}                  [props.docsUrl]
  * @param {'comfortable'|'compact'} [props.railDensity]
+ * @param {string}                  [props.documentStatus]
+ * @param {string}                  [props.documentStatusLabel]
+ * @param {Array<{ value?: string, label?: string }>} [props.documentStatusChoices]
+ * @param {(status: string, label: string) => void} [props.onDocumentStatusChange]
+ * @param {boolean}                 [props.documentStatusBusy]
+ * @param {boolean}                 [props.canEditDocumentStatus]
  */
 export default function GallerySidebarRail({
 	activeCategory,
 	setActiveCategory,
 	docsUrl = '',
 	railDensity = 'comfortable',
+	documentStatus = '',
+	documentStatusLabel = '',
+	documentStatusChoices = [],
+	onDocumentStatusChange,
+	documentStatusBusy = false,
+	canEditDocumentStatus = false,
 }) {
 	const itemEdit = useGalleryItemEditSidebar();
 	const reorderSidebar = useGalleryReorderSidebar();
@@ -67,6 +79,12 @@ export default function GallerySidebarRail({
 						<SettingsPanel
 							activeCategory={activeCategory}
 							setActiveCategory={selectCategory}
+							documentStatus={documentStatus}
+							documentStatusLabel={documentStatusLabel}
+							documentStatusChoices={documentStatusChoices}
+							onDocumentStatusChange={onDocumentStatusChange}
+							documentStatusBusy={documentStatusBusy}
+							canEditDocumentStatus={canEditDocumentStatus}
 						/>
 					</div>
 				</div>

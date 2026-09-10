@@ -4,7 +4,7 @@
  * Full takeover shell with live preview is preserved under `legacy/GalleryTakeoverShell.full.jsx`
  * (quarantine — delete the whole `legacy/` folder when no longer needed).
  */
-import { useRef, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { AuxiliaryPanel } from 'shared-ui';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
@@ -41,7 +41,7 @@ export default function GalleryTakeoverShell() {
 	const config = useModulaSettingsEditorConfig();
 	const galleryId = resolveGalleryAdminPostId(config);
 	const { form } = useGallerySettingsFormBundle();
-	const { runPersistTask } = useTakeoverSaveStatus();
+	const { runPersistTask, registerPostStatusSync } = useTakeoverSaveStatus();
 	const { auxiliary, isAuxiliaryOpen, openFromCategory, closePanel } =
 		useTakeoverAuxiliaryPanel();
 	const { stack } = useTakeoverSidebarStack();
@@ -53,13 +53,38 @@ export default function GalleryTakeoverShell() {
 	);
 	const adminUrl = getGalleryListUrl(config);
 	const docsUrl = config.modulaDocsBaseUrl || '';
-	const { liveTitle, setLiveTitle, commitPostTitle } = useTakeoverPostMeta({
+	const {
+		liveTitle,
+		setLiveTitle,
+		commitPostTitle,
+		livePostStatus,
+		livePostStatusLabel,
+		handlePostStatusChange,
+		statusBusy,
+		applyPostStatusFromServer,
+		liveSlug,
+		setLiveSlug,
+		commitPostSlug,
+		slugBusy,
+		permalinkPrefix,
+		permalinkSuffix,
+		viewUrl,
+	} = useTakeoverPostMeta({
 		galleryId,
 		initialTitle: config.postTitle || '',
 		initialStatus: config.postStatus || '',
 		initialStatusLabel: config.postStatusLabel || '',
+		initialSlug: config.postSlug || '',
+		initialPermalinkPrefix: config.permalinkPrefix || '',
+		initialPermalinkSuffix: config.permalinkSuffix || '',
+		initialViewUrl: config.viewUrl || '',
 		runPersistTask,
 	});
+
+	useEffect(() => {
+		registerPostStatusSync(applyPostStatusFromServer);
+		return () => registerPostStatusSync(null);
+	}, [applyPostStatusFromServer, registerPostStatusSync]);
 
 	const showAuxColumn = isAuxiliaryOpen;
 	const workspaceRef = useRef(null);
@@ -121,6 +146,14 @@ export default function GalleryTakeoverShell() {
 						postTitle={liveTitle}
 						onPostTitleChange={setLiveTitle}
 						onPostTitleCommit={commitPostTitle}
+						postSlug={liveSlug}
+						onPostSlugChange={setLiveSlug}
+						onPostSlugCommit={commitPostSlug}
+						permalinkPrefix={permalinkPrefix}
+						permalinkSuffix={permalinkSuffix}
+						viewUrl={viewUrl}
+						postStatus={livePostStatus}
+						slugBusy={slugBusy}
 						adminUrl={adminUrl}
 					/>
 					<div
@@ -132,6 +165,16 @@ export default function GalleryTakeoverShell() {
 							setActiveCategory={setActiveCategory}
 							docsUrl={docsUrl}
 							railDensity={railDensity}
+							documentStatus={livePostStatus}
+							documentStatusLabel={livePostStatusLabel}
+							documentStatusChoices={
+								config.postStatusChoices || []
+							}
+							onDocumentStatusChange={handlePostStatusChange}
+							documentStatusBusy={statusBusy}
+							canEditDocumentStatus={Boolean(
+								config.canEditGalleryStatus
+							)}
 						/>
 						{/*
 						 * Canvas column: toolbar is secondary chrome under the app topbar
