@@ -13,15 +13,17 @@ import { useGalleryReorderSidebar } from '../../context/GalleryReorderSidebarCon
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
 
 /**
- * @param {Object}                 props
- * @param {string}                 props.activeCategory
- * @param {(name: string) => void} props.setActiveCategory
- * @param {string}                 [props.docsUrl]
+ * @param {Object}                  props
+ * @param {string}                  props.activeCategory
+ * @param {(name: string) => void}  props.setActiveCategory
+ * @param {string}                  [props.docsUrl]
+ * @param {'comfortable'|'compact'} [props.railDensity]
  */
 export default function GallerySidebarRail({
 	activeCategory,
 	setActiveCategory,
 	docsUrl = '',
+	railDensity = 'comfortable',
 }) {
 	const itemEdit = useGalleryItemEditSidebar();
 	const reorderSidebar = useGalleryReorderSidebar();
@@ -43,7 +45,12 @@ export default function GallerySidebarRail({
 
 	return (
 		<aside
-			className="modula-gallery-takeover__sidebar modula-gallery-takeover__sidebar--v2"
+			className={`modula-gallery-takeover__sidebar modula-gallery-takeover__sidebar--v2${
+				railDensity === 'compact'
+					? ' modula-gallery-takeover__sidebar--rail-compact'
+					: ''
+			}`}
+			data-rail-density={railDensity}
 			aria-label={__('Settings', 'modula-best-grid-gallery')}
 		>
 			<div className="modula-gallery-takeover__sidebar-body modula-gallery-takeover__sidebar-body--v2">

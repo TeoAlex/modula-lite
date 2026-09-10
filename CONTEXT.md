@@ -57,8 +57,24 @@ The Pro React app that loads in wp-admin when you open a Beta album. Sidebar edi
 _Avoid_: Gallery editor, album preview (ambiguous: albums editor canvas vs visitor album), gallery listing (that is the list of galleries and albums), settings-editor preview (that is the gallery canvas)
 
 **Albums editor canvas**:
-The live members surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter`, and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings column; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox are off. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery.
-_Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin)
+The live members surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter`, and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings panel; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox are off. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery.
+_Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin), previewer
+
+**Takeover sidebar**:
+The combined left chrome of the gallery editor or albums editor: sidebar rail plus settings panel.
+_Avoid_: Two sidebars, first sidebar + second sidebar
+
+**Sidebar rail**:
+The left column of the takeover sidebar — the category list (Layout, Lightbox, Filters, …).
+_Avoid_: First sidebar, nav view, section rail (that is the CSS token nickname)
+
+**Settings panel**:
+The right column of the takeover sidebar — the fields for the active category.
+_Avoid_: Second sidebar, settings column (when you mean this chrome)
+
+**Rail density**:
+How much copy the sidebar rail shows: comfortable (title + helper) or compact (title only). Chosen automatically so the settings-editor preview or albums editor canvas keeps leftover space.
+_Avoid_: Sidebar view, rail state, collapsed sidebar (that hides the settings panel), rail-only
 
 **Preset**:
 A saved gallery or album settings template (CPT). Gallery presets and album presets are the product formerly called Defaults; the label is Presets. Persistence stays the CPT. There is no dedicated new presets editor — classic CPT list/edit is the presets admin. Until a later product decision removes them, the Modula sidebar shows temporary **Gallery presets (legacy)** / **Album presets (legacy)** entries (CPT when Defaults is installed; Lite upsells otherwise), after Galleries (and after Albums for album presets). “(legacy)” is menu discovery only, not the list screen title. Proofing is not a sidebar item.
@@ -186,7 +202,7 @@ _Avoid_: Grouped settings, album grouped settings, membership
 
 **Settings-editor preview**:
 The live gallery canvas inside the gallery editor. It mounts the same shared `Gallery` as the visitor gallery; visitor chrome is off. See ADR 0006. Not the albums editor canvas.
-_Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), albums editor canvas
+_Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), albums editor canvas, previewer
 
 **Visitor gallery**:
 The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
