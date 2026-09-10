@@ -927,6 +927,168 @@
 	width: 100%;
 }
 
+/* Listing row hover actions (Quick Edit now; Edit / Trash / Bulk Editor in later tickets). */
+.modula-gallery-listing__row-hover-actions {
+	display: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0;
+	margin-top: 2px;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.modula-gallery-listing .dataviews-view-table tbody tr:hover .modula-gallery-listing__row-hover-actions,
+.modula-gallery-listing .dataviews-view-table tbody tr:focus-within .modula-gallery-listing__row-hover-actions,
+.modula-gallery-listing__row-hover-actions:focus-within {
+	display: flex;
+}
+
+.modula-gallery-listing__row-hover-action {
+	appearance: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #2271b1;
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+	text-decoration: none;
+
+	&:hover,
+	&:focus-visible {
+		color: #135e96;
+		text-decoration: underline;
+	}
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #2271b1;
+		outline-offset: 2px;
+		border-radius: 2px;
+	}
+}
+
+/* Quick edit (listing) inline expand-in-row panel. */
+.modula-gallery-listing__quick-edit {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: min(100%, 420px);
+	max-width: 560px;
+	padding: 12px 0 8px;
+}
+
+.modula-gallery-listing__quick-edit-heading {
+	font-size: 13px;
+	font-weight: 600;
+	color: #1e1e1e;
+}
+
+.modula-gallery-listing__quick-edit-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.modula-gallery-listing__quick-edit-status {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.modula-gallery-listing__quick-edit-password-hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	line-height: 1.4;
+	color: #757575;
+}
+
+.modula-gallery-listing__quick-edit-permalink-label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+	text-transform: uppercase;
+	color: #1e1e1e;
+}
+
+.modula-gallery-listing__quick-edit-permalink-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	min-width: 0;
+}
+
+.modula-gallery-listing__quick-edit-permalink-prefix,
+.modula-gallery-listing__quick-edit-permalink-suffix {
+	font-size: 12px;
+	color: #757575;
+	word-break: break-all;
+}
+
+.modula-gallery-listing-wrap .modula-gallery-listing input.modula-gallery-listing__quick-edit-slug {
+	width: auto;
+	min-width: 8ch;
+	max-width: 16rem;
+	flex: 1 1 8ch;
+	margin: 0;
+	padding: 4px 8px;
+	border: 1px solid #c3c4c7;
+	border-radius: 2px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: #1e1e1e;
+	background: #fff;
+
+	&:focus {
+		border-color: #2271b1;
+		box-shadow: 0 0 0 1px #2271b1;
+		outline: none;
+	}
+
+	&:disabled {
+		opacity: 0.6;
+	}
+}
+
+.modula-gallery-listing__quick-edit-view {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: 4px;
+	color: #2271b1;
+	font-size: 12px;
+	text-decoration: none;
+	white-space: nowrap;
+
+	&:hover {
+		color: #135e96;
+		text-decoration: underline;
+	}
+}
+
+.modula-gallery-listing__quick-edit-error {
+	margin: 0;
+	color: #b32d2e;
+	font-size: 12px;
+}
+
+.modula-gallery-listing__quick-edit-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
 .modula-listing-row-preview__popover.components-popover {
 	--mod-ui-accent: #2271b1;
 	--mod-ui-accent-ink: #135e96;

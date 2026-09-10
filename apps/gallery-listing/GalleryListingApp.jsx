@@ -31,8 +31,13 @@ import {
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
 import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMutation';
+import { useListingRowPostDocumentMutation } from './query/useListingRowPostDocumentMutation';
 import { useListingViewMutation } from './query/useListingViewMutation';
 import { useListingViewQuery } from './query/useListingViewQuery';
+import {
+	isListingQuickEditEligible,
+	listingQuickEditItemKey,
+} from './listingQuickEdit';
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
 const DEFAULT_LAYOUTS = {
@@ -63,10 +68,14 @@ export default function GalleryListingApp() {
 	const [pendingEditItem, setPendingEditItem] = useState(
 		/** @type {import('./listingRowToFields').ListingRow|null} */ (null)
 	);
+	const [quickEditItemKey, setQuickEditItemKey] = useState(
+		/** @type {string|null} */ (null)
+	);
 	const saveTimerRef = useRef(null);
 	const { data, isLoading, isError, error } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
+	const postDocumentMutation = useListingRowPostDocumentMutation();
 	const classicEditorPreferenceMutation =
 		useClassicEditorPreferenceMutation();
 	const tryBetaGalleryMutation = useTryBetaGalleryMutation();
@@ -88,6 +97,29 @@ export default function GalleryListingApp() {
 		}
 		window.location.href = item.editUrl;
 	}, []);
+
+	const cancelQuickEdit = useCallback(() => {
+		setQuickEditItemKey(null);
+	}, []);
+
+	const requestQuickEdit = useCallback((item) => {
+		if (!isListingQuickEditEligible(item)) {
+			return;
+		}
+		const key = listingQuickEditItemKey(item);
+		if (!key) {
+			return;
+		}
+		setQuickEditItemKey(key);
+	}, []);
+
+	const saveQuickEdit = useCallback(
+		async (item, document) => {
+			await postDocumentMutation.mutateAsync({ item, document });
+			setQuickEditItemKey(null);
+		},
+		[postDocumentMutation.mutateAsync]
+	);
 
 	const rowActionHandlers = useMemo(
 		() => ({
@@ -119,8 +151,22 @@ export default function GalleryListingApp() {
 				hasAlbums: config.hasAlbums,
 				rowActionHandlers,
 				requestGalleryEdit,
+				quickEditItemKey,
+				requestQuickEdit,
+				cancelQuickEdit,
+				saveQuickEdit,
+				isQuickEditBusy: postDocumentMutation.isPending,
 			}),
-		[config.hasAlbums, rowActionHandlers, requestGalleryEdit]
+		[
+			config.hasAlbums,
+			rowActionHandlers,
+			requestGalleryEdit,
+			quickEditItemKey,
+			requestQuickEdit,
+			cancelQuickEdit,
+			saveQuickEdit,
+			postDocumentMutation.isPending,
+		]
 	);
 
 	useEffect(() => {

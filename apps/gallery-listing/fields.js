@@ -4,8 +4,13 @@ import { Icon, columns, lock } from '@wordpress/icons';
 import { getListingThumbnailUrls } from './getListingThumbnailUrls';
 import { listingRowToFields } from './listingRowToFields';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
+import { ListingQuickEditPanel } from './ListingQuickEditPanel';
 import { ListingRowActionsMenu } from './ListingRowActionsMenu';
 import { ListingRowPreviewTrigger } from './ListingRowPreviewPopover';
+import {
+	isListingQuickEditEligible,
+	listingQuickEditItemKey,
+} from './listingQuickEdit';
 import { proofingBadgeIcon } from './proofingBadgeIcon';
 import { ShortcodeCell } from './ShortcodeCell';
 import { StackedThumbnails } from './StackedThumbnails';
@@ -66,13 +71,27 @@ function RowBadges({ badges }) {
 /**
  * Field definitions for the gallery listing DataViews.
  *
- * @param {{ hasAlbums?: boolean, rowActionHandlers?: Object, requestGalleryEdit?: (item: Object) => void }} [options]
+ * @param {{
+ *   hasAlbums?: boolean,
+ *   rowActionHandlers?: Object,
+ *   requestGalleryEdit?: (item: Object) => void,
+ *   quickEditItemKey?: string|null,
+ *   requestQuickEdit?: (item: Object) => void,
+ *   cancelQuickEdit?: () => void,
+ *   saveQuickEdit?: (item: Object, document: { title: string, status: string, slug: string }) => Promise<unknown>,
+ *   isQuickEditBusy?: boolean,
+ * }} [options]
  * @return {import('@wordpress/dataviews').Field[]}
  */
 export function getListingFields({
 	hasAlbums = false,
 	rowActionHandlers = {},
 	requestGalleryEdit,
+	quickEditItemKey = null,
+	requestQuickEdit,
+	cancelQuickEdit,
+	saveQuickEdit,
+	isQuickEditBusy = false,
 } = {}) {
 	const fields = [
 		{
@@ -94,6 +113,27 @@ export function getListingFields({
 			enableSorting: true,
 			getValue: ({ item }) => listingRowToFields(item).title,
 			render: ({ item }) => {
+				const itemKey = listingQuickEditItemKey(item);
+				const isQuickEditing =
+					quickEditItemKey !== null &&
+					itemKey !== null &&
+					quickEditItemKey === itemKey;
+
+				if (isQuickEditing) {
+					return (
+						<ListingQuickEditPanel
+							item={item}
+							isBusy={isQuickEditBusy}
+							onCancel={cancelQuickEdit}
+							onSave={(document) =>
+								saveQuickEdit
+									? saveQuickEdit(item, document)
+									: Promise.resolve()
+							}
+						/>
+					);
+				}
+
 				const { badges, title } = listingRowToFields(item);
 				const showEditPrompt = shouldShowBetaEditorPrompt(item);
 				const onTitleClick = (event) => {
@@ -103,8 +143,9 @@ export function getListingFields({
 					event.preventDefault();
 					requestGalleryEdit(item);
 				};
-				const meta = (
-					<div className="modula-gallery-listing__gallery-meta">
+				const canQuickEdit = isListingQuickEditEligible(item);
+				const titleBlock = (
+					<>
 						<div className="modula-gallery-listing__title-row">
 							<a
 								className="modula-gallery-listing__title"
@@ -120,25 +161,44 @@ export function getListingFields({
 								{item.layoutLabel}
 							</span>
 						) : null}
+					</>
+				);
+				const previewable =
+					(item.type === 'gallery' || item.type === 'album') &&
+					item.status !== 'trash';
+				const hoverActions =
+					canQuickEdit && requestQuickEdit ? (
+						<div className="modula-gallery-listing__row-hover-actions">
+							<button
+								type="button"
+								className="modula-gallery-listing__row-hover-action"
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
+									requestQuickEdit(item);
+								}}
+							>
+								{__('Quick Edit', 'modula-best-grid-gallery')}
+							</button>
+						</div>
+					) : null;
+
+				return (
+					<div className="modula-gallery-listing__gallery-meta">
+						{previewable ? (
+							<ListingRowPreviewTrigger
+								item={item}
+								requestGalleryEdit={requestGalleryEdit}
+								className="modula-gallery-listing__row-preview-trigger--title"
+							>
+								{titleBlock}
+							</ListingRowPreviewTrigger>
+						) : (
+							titleBlock
+						)}
+						{hoverActions}
 					</div>
 				);
-
-				if (
-					(item.type === 'gallery' || item.type === 'album') &&
-					item.status !== 'trash'
-				) {
-					return (
-						<ListingRowPreviewTrigger
-							item={item}
-							requestGalleryEdit={requestGalleryEdit}
-							className="modula-gallery-listing__row-preview-trigger--title"
-						>
-							{meta}
-						</ListingRowPreviewTrigger>
-					);
-				}
-
-				return meta;
 			},
 		},
 		{
