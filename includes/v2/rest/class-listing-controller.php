@@ -1244,6 +1244,49 @@ class Listing_Controller {
 	}
 
 	/**
+	 * Slug + classic-style permalink pieces for Quick edit (listing) seeding.
+	 *
+	 * @param \WP_Post $post Gallery or album post.
+	 * @return array{slug:string,permalinkPrefix:string,permalinkSuffix:string}
+	 */
+	private static function listing_permalink_pieces( $post ) {
+		$slug = ( $post instanceof \WP_Post ) ? (string) $post->post_name : '';
+		$prefix = '';
+		$suffix = '';
+
+		if ( ! ( $post instanceof \WP_Post ) || (int) $post->ID < 1 ) {
+			return array(
+				'slug'            => $slug,
+				'permalinkPrefix' => $prefix,
+				'permalinkSuffix' => $suffix,
+			);
+		}
+
+		if ( ! function_exists( 'get_sample_permalink' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/post.php';
+		}
+
+		$sample = get_sample_permalink( (int) $post->ID );
+		if ( is_array( $sample ) ) {
+			$template = isset( $sample[0] ) ? (string) $sample[0] : '';
+			if ( '' === $slug && isset( $sample[1] ) && is_string( $sample[1] ) ) {
+				$slug = (string) $sample[1];
+			}
+			$parts = preg_split( '/%(?:postname|pagename)%/', $template, 2 );
+			if ( is_array( $parts ) ) {
+				$prefix = isset( $parts[0] ) ? (string) $parts[0] : '';
+				$suffix = isset( $parts[1] ) ? (string) $parts[1] : '';
+			}
+		}
+
+		return array(
+			'slug'            => $slug,
+			'permalinkPrefix' => $prefix,
+			'permalinkSuffix' => $suffix,
+		);
+	}
+
+	/**
 	 * @param \WP_Post $post     Gallery post.
 	 * @param bool     $in_album Whether the gallery is referenced by an album.
 	 * @return array<string, mixed>
@@ -1274,12 +1317,16 @@ class Listing_Controller {
 		$shortcode      = ! empty( $shortcode_rows[0]['code'] )
 			? (string) $shortcode_rows[0]['code']
 			: sprintf( '[modula id="%d"]', $id );
+		$permalink      = self::listing_permalink_pieces( $post );
 
 		return array(
 			'id'                     => $id,
 			'type'                   => 'gallery',
 			'title'                  => self::listing_display_title( $post ),
 			'status'                 => $status,
+			'slug'                   => $permalink['slug'],
+			'permalinkPrefix'        => $permalink['permalinkPrefix'],
+			'permalinkSuffix'        => $permalink['permalinkSuffix'],
 			'isBeta'                 => \Modula\V2\Beta_Settings::is_beta_gallery( $id ),
 			'classicEditorPreferred' => \Modula\V2\Beta_Settings::has_classic_editor_preference( $id ),
 			'hasPassword'            => '' !== (string) $post->post_password,
@@ -1340,12 +1387,16 @@ class Listing_Controller {
 				'description' => '',
 			),
 		);
+		$permalink      = self::listing_permalink_pieces( $post );
 
 		return array(
 			'id'                     => $id,
 			'type'                   => 'album',
 			'title'                  => self::listing_display_title( $post ),
 			'status'                 => $status,
+			'slug'                   => $permalink['slug'],
+			'permalinkPrefix'        => $permalink['permalinkPrefix'],
+			'permalinkSuffix'        => $permalink['permalinkSuffix'],
 			'isBeta'                 => \Modula\V2\Beta_Settings::is_beta_album( $id ),
 			'classicEditorPreferred' => \Modula\V2\Beta_Settings::has_classic_editor_preference( $id ),
 			'hasPassword'            => '' !== (string) $post->post_password,
