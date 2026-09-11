@@ -3,6 +3,7 @@ Fixed: Standalone settings save can deep-merge options before store (album/galle
 
 = 3.0.0 - 09.09.2026 =
 Added: New beta gallery editor.
+Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
 
 = 2.14.39 - 08.09.2026 =
 Fixed: Gutenberg gallery block could display as raw, unrendered shortcode text on the frontend with some themes.
