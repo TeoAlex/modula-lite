@@ -1,7 +1,9 @@
 import { DataViews } from '@wordpress/dataviews/wp';
+import { ListingClearTrashButton } from './ListingClearTrashButton';
 import { ListingSearch } from './ListingSearch';
 import { ListingSortFilter } from './ListingSortFilter';
 import { ListingStatusFilter } from './ListingStatusFilter';
+import { shouldShowClearTrashForView } from './listingClearTrash';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -13,6 +15,7 @@ import { __ } from '@wordpress/i18n';
  *   statusCounts?: import('./ListingStatusFilter').ListingStatusCounts|null,
  *   hasAlbums?: boolean,
  *   isPro?: boolean,
+ *   deleteListingRows?: (items: Object[]) => Promise<unknown>,
  * }} props
  */
 export function ListingToolbar({
@@ -21,8 +24,10 @@ export function ListingToolbar({
 	statusCounts = null,
 	hasAlbums = false,
 	isPro = false,
+	deleteListingRows,
 }) {
 	const searchLabel = __('Search galleries…', 'modula-best-grid-gallery');
+	const showClearTrash = shouldShowClearTrashForView(view, statusCounts);
 
 	return (
 		<div className="modula-gallery-listing__toolbar">
@@ -32,6 +37,11 @@ export function ListingToolbar({
 					onChangeView={onChangeView}
 					placeholder={searchLabel}
 				/>
+				{showClearTrash && typeof deleteListingRows === 'function' ? (
+					<ListingClearTrashButton
+						deleteListingRows={deleteListingRows}
+					/>
+				) : null}
 				<div className="modula-gallery-listing__toolbar-actions">
 					<ListingStatusFilter
 						view={view}

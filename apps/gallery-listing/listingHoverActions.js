@@ -1,5 +1,5 @@
 /**
- * Listing row hover actions — Edit / Quick Edit / Bulk Editor / Trash under the title.
+ * Listing row hover actions — shortcuts under the title.
  *
  * Hover is a shortcut; the ⋮ menu stays complete.
  */
@@ -9,7 +9,7 @@ import { isListingBulkEditorEligible } from './listingBulkEditor';
 import { isListingQuickEditEligible } from './listingQuickEdit';
 import { isListingRowActionEligible } from './listingRowActions';
 
-/** @typedef {'edit'|'quick-edit'|'bulk-editor'|'trash'} ListingRowHoverActionId */
+/** @typedef {'edit'|'quick-edit'|'bulk-editor'|'trash'|'restore'|'delete-permanently'} ListingRowHoverActionId */
 
 /**
  * @typedef {Object} ListingRowHoverAction
@@ -52,10 +52,27 @@ const LIVE_ROW_HOVER_ACTIONS = [
 	},
 ];
 
+/** @type {ListingRowHoverActionDef[]} */
+const TRASH_ROW_HOVER_ACTIONS = [
+	{
+		id: 'restore',
+		label: __('Restore', 'modula-best-grid-gallery'),
+		isEligible: (item) => isListingRowActionEligible('restore', item),
+	},
+	{
+		id: 'delete-permanently',
+		label: __('Delete permanently', 'modula-best-grid-gallery'),
+		isDestructive: true,
+		isEligible: (item) =>
+			isListingRowActionEligible('delete-permanently', item),
+	},
+];
+
 /**
- * Ordered hover actions for a live gallery or album row.
+ * Ordered hover actions for a gallery or album listing row.
  *
- * Trash rows and non-gallery/album rows get none.
+ * Live rows: Edit / Quick Edit / Bulk Editor / Trash.
+ * Trash rows: Restore / Delete permanently.
  * Bulk Editor (listing) only when entitled (galleries only; never albums).
  *
  * @param {Object|null|undefined}                                    item Listing row.
@@ -66,13 +83,13 @@ export function getListingRowHoverActions(item, options = {}) {
 	if (!item || (item.type !== 'gallery' && item.type !== 'album')) {
 		return [];
 	}
-	if (item.status === 'trash') {
-		return [];
-	}
 
-	return LIVE_ROW_HOVER_ACTIONS.filter((action) =>
-		action.isEligible(item, options)
-	).map(({ id, label, isDestructive }) =>
-		isDestructive ? { id, label, isDestructive } : { id, label }
-	);
+	const defs =
+		item.status === 'trash' ? TRASH_ROW_HOVER_ACTIONS : LIVE_ROW_HOVER_ACTIONS;
+
+	return defs
+		.filter((action) => action.isEligible(item, options))
+		.map(({ id, label, isDestructive }) =>
+			isDestructive ? { id, label, isDestructive } : { id, label }
+		);
 }

@@ -3,13 +3,16 @@ import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/compone
 import {
 	getListingDestructiveConfirmButtonLabel,
 	getListingDestructiveConfirmMessage,
+	isListingDestructiveConfirmAction,
 } from './listingDestructiveConfirm';
 import { openListingBulkEditor } from './listingBulkEditor';
 import { getListingRowHoverActions } from './listingHoverActions';
 
 /**
- * Shortcuts in the reserved area under a listing row title
- * (Edit / Quick Edit / Bulk Editor / Trash).
+ * Shortcuts in the reserved area under a listing row title.
+ *
+ * Live: Edit / Quick Edit / Bulk Editor / Trash.
+ * Trash: Restore / Delete permanently.
  *
  * @param {Object}                                props
  * @param {Object}                                props.item
@@ -17,6 +20,8 @@ import { getListingRowHoverActions } from './listingHoverActions';
  * @param {(item: Object) => void}                [props.requestGalleryEdit]
  * @param {(item: Object) => void}                [props.requestQuickEdit]
  * @param {(items: Object[]) => Promise<unknown>} [props.trashListingRows]
+ * @param {(items: Object[]) => Promise<unknown>} [props.restoreListingRows]
+ * @param {(items: Object[]) => Promise<unknown>} [props.deleteListingRows]
  */
 export function ListingRowHoverActions({
 	item,
@@ -24,17 +29,26 @@ export function ListingRowHoverActions({
 	requestGalleryEdit,
 	requestQuickEdit,
 	trashListingRows,
+	restoreListingRows,
+	deleteListingRows,
 }) {
-	const [pendingTrash, setPendingTrash] = useState(false);
+	const [pendingConfirm, setPendingConfirm] = useState(
+		/** @type {'trash'|'delete-permanently'|null} */ (null)
+	);
 	const [confirmBusy, setConfirmBusy] = useState(false);
 	const actions = getListingRowHoverActions(item, { canUseBulkEditor });
 
-	if (actions.length === 0 && !pendingTrash) {
+	if (actions.length === 0 && !pendingConfirm) {
 		return null;
 	}
 
 	const runAction = (actionId) => {
-		if (pendingTrash || confirmBusy) {
+		if (pendingConfirm || confirmBusy) {
+			return;
+		}
+
+		if (isListingDestructiveConfirmAction(actionId)) {
+			setPendingConfirm(actionId);
 			return;
 		}
 
@@ -54,32 +68,38 @@ export function ListingRowHoverActions({
 			case 'bulk-editor':
 				openListingBulkEditor(item.id);
 				break;
-			case 'trash':
-				setPendingTrash(true);
+			case 'restore':
+				if (typeof restoreListingRows === 'function') {
+					void restoreListingRows([item]);
+				}
 				break;
 			default:
 				break;
 		}
 	};
 
-	const cancelTrashConfirm = () => {
+	const cancelDestructiveConfirm = () => {
 		if (confirmBusy) {
 			return;
 		}
-		setPendingTrash(false);
+		setPendingConfirm(null);
 	};
 
-	const confirmTrash = async () => {
-		if (!pendingTrash || confirmBusy) {
+	const confirmDestructiveAction = async () => {
+		if (!pendingConfirm || confirmBusy) {
 			return;
 		}
 
 		setConfirmBusy(true);
 		try {
-			if (typeof trashListingRows === 'function') {
-				await trashListingRows([item]);
+			if (pendingConfirm === 'trash') {
+				if (typeof trashListingRows === 'function') {
+					await trashListingRows([item]);
+				}
+			} else if (typeof deleteListingRows === 'function') {
+				await deleteListingRows([item]);
 			}
-			setPendingTrash(false);
+			setPendingConfirm(null);
 		} catch (e) {
 			// Keep the dialog open; toast comes later.
 		} finally {
@@ -117,18 +137,24 @@ export function ListingRowHoverActions({
 				</div>
 			) : null}
 			<ConfirmDialog
-				isOpen={pendingTrash}
+				isOpen={Boolean(pendingConfirm)}
 				isBusy={confirmBusy}
-				confirmButtonText={getListingDestructiveConfirmButtonLabel(
-					'trash',
-					item
-				)}
+				confirmButtonText={
+					pendingConfirm
+						? getListingDestructiveConfirmButtonLabel(
+								pendingConfirm,
+								item
+							)
+						: undefined
+				}
 				onConfirm={() => {
-					void confirmTrash();
+					void confirmDestructiveAction();
 				}}
-				onCancel={cancelTrashConfirm}
+				onCancel={cancelDestructiveConfirm}
 			>
-				{getListingDestructiveConfirmMessage('trash', item)}
+				{pendingConfirm
+					? getListingDestructiveConfirmMessage(pendingConfirm, item)
+					: null}
 			</ConfirmDialog>
 		</>
 	);
