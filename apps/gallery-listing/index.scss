@@ -1665,11 +1665,23 @@
 	background: transparent;
 }
 
-/* Table/footer padding aligned with panel chrome (not thead styling). */
-.modula-gallery-listing .dataviews-view-table__checkbox-column,
+/* Actions column stays hidden (⋮ lives in preview). Bulk footer is not product chrome. */
 .modula-gallery-listing .dataviews-view-table__actions-column,
 .modula-gallery-listing .dataviews-bulk-actions-footer__container {
 	display: none !important;
+}
+
+/* Mixed unlocked page: header select-all unavailable until a type is locked. */
+.modula-gallery-listing--select-all-unavailable
+	.dataviews-view-table
+	thead
+	.dataviews-view-table-selection-checkbox {
+	display: none;
+}
+
+.modula-gallery-listing .dataviews-view-table__checkbox-column {
+	width: 40px;
+	padding-left: 20px !important;
 }
 
 .modula-gallery-listing .dataviews-view-table tr td:first-child,

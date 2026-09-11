@@ -149,12 +149,20 @@ The page chrome above the listing toolbar: title “Galleries”, library counts
 _Avoid_: Table header (that is thead), DataViews toolbar
 
 **Listing toolbar**:
-The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row. When SHOW is In the trash and the trash count is greater than zero, Clear trash sits beside search.
-_Avoid_: Table header, listing header (that is title + New buttons)
+The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row. When SHOW is In the trash and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too — not the DataViews bulk-actions footer.
+_Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer
+
+**Listing selection**:
+Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). A selection is homogeneous: all galleries or all albums — never mixed; the first checked row locks the type, and select-all means every row of that locked type on the page (no header select-all while the page is mixed and unlocked). Does not replace listing row actions or listing row hover actions.
+_Avoid_: DataViews default selection alone (product chrome is ours), cross-page select-all (v1 is current page only), mixed gallery+album selection
+
+**Listing bulk bar**:
+Custom actions in the listing toolbar for the current listing selection. Live (non-trash): Move to trash; when Defaults-entitled, Apply preset. Trash view: Restore and Delete permanently — no Apply preset. Uses listing destructive confirm with a count for trash / permanent delete. Not Clear trash (that wipes all deletable trash without selection).
+_Avoid_: DataViews bulk-actions footer, Bulk Editor (listing) (that is per-gallery images), classic CPT bulk dropdown
 
 **Clear trash (listing)**:
-A listing toolbar action that permanently deletes every trashed gallery and album the current user can delete. Shown only when SHOW is In the trash and the trash count is greater than zero. Sits immediately after search as a destructive secondary control labeled Clear trash. ConfirmDialog uses the deletable count (“Permanently delete N items from the trash? This cannot be undone.”) and the verb Clear trash; busy until finished. Ignores search and ONLY SHOW — those only change what the table lists. After success, SHOW stays In the trash (survivors remain if any; button hides when the trash count is zero). Not multi-row selection. Not soft trash.
-_Avoid_: Delete permanently (that is one row), Empty Trash (WP core posts list label), bulk actions
+A listing toolbar action that permanently deletes every trashed gallery and album the current user can delete. Shown only when SHOW is In the trash and the trash count is greater than zero. Sits immediately after search as a destructive secondary control labeled Clear trash. ConfirmDialog uses the deletable count (“Permanently delete N items from the trash? This cannot be undone.”) and the verb Clear trash; busy until finished. Ignores search and ONLY SHOW — those only change what the table lists. After success, SHOW stays In the trash (survivors remain if any; button hides when the trash count is zero). Not listing selection. Not soft trash.
+_Avoid_: Delete permanently (that is one row or listing selection), Empty Trash (WP core posts list label), listing bulk bar
 
 **Listing filter menu**:
 The status dropdown on the listing toolbar. Two sections: **SHOW filter** (radio: Everything, Published, Drafts, Private, In the trash, with row counts) and **ONLY SHOW filter** when any checkbox applies. Trigger label stays “All statuses” until a single status is chosen.
@@ -177,16 +185,20 @@ The Shortcodes column control on a listing row: the primary embed shortcode with
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
 
 **Listing row hover actions**:
-The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Hover and the ⋮ menu both stay; they are not mutually exclusive.
-_Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal)
+The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
+_Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal), Apply preset (listing)
 
 **Listing row actions**:
-The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries or albums only) / View on site, then Copy shortcode / Duplicate, then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged). Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; Restore does not. No checkbox selection of many galleries or albums. No Export.
-_Avoid_: Bulk actions (multi-row CPT bulk), WP list-table row actions (when you mean this menu alone), listing row hover actions, Quick edit (listing), Bulk Editor (listing), Export gallery
+The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries or albums only) / View on site, then Copy shortcode / Duplicate, then Apply preset when Defaults-entitled (not on trash), then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged). Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; Restore does not. Listing selection is separate (checkboxes). No Export.
+_Avoid_: Listing bulk bar (that is multi-row), WP list-table row actions (when you mean this menu alone), listing row hover actions, Quick edit (listing), Bulk Editor (listing), Export gallery
+
+**Apply preset (listing)**:
+Applying a Preset’s settings (and gallery sorting) to one or many live listing rows of the same type — galleries get gallery presets, albums get album presets. Same overwrite semantics as Apply preset in the gallery editor / Albums editor (v2 replace of grouped settings; images / album members untouched). Single-row: listing row actions only. Multi-row: listing bulk bar when Defaults-entitled. Modal: pick an existing Preset, then overwrite confirm. Best-effort across the selection; toast with applied / failed counts; clear listing selection and soft-refresh. Not on trash rows. Lite owns selection chrome; Pro Defaults injects this action, modal, and apply APIs (including album apply).
+_Avoid_: Classic list-table Apply preset (orphaned by listing redirect), classic flat merge apply, Bulk Editor (listing), Save as preset
 
 **Listing destructive confirm**:
-The ConfirmDialog that follows Move to trash or Delete permanently from listing row actions or listing row hover actions, and Clear trash from the listing toolbar. The menu closes first when the source was a menu. Soft trash asks a short type-aware question; permanent delete names the row and warns it cannot be undone; Clear trash uses the trash count and warns it cannot be undone. Buttons are Cancel plus the same action verb as the control. The dialog stays open with confirm busy until the request finishes; Escape and outside click cancel. Restore never uses this dialog.
-_Avoid_: Quick edit confirm, bulk trash confirm (checkbox multi-select; listing has none), Editor choice modal
+The ConfirmDialog that follows Move to trash or Delete permanently from listing row actions, listing row hover actions, or the listing bulk bar, and Clear trash from the listing toolbar. The menu closes first when the source was a menu. Soft trash asks a short type-aware question (bulk uses the selection count); permanent delete names the row or the count and warns it cannot be undone; Clear trash uses the trash count and warns it cannot be undone. Buttons are Cancel plus the same action verb as the control. The dialog stays open with confirm busy until the request finishes; Escape and outside click cancel. Restore never uses this dialog.
+_Avoid_: Quick edit confirm, Apply preset overwrite confirm (that is the Preset apply step), Editor choice modal
 
 **View on site (listing)**:
 A listing row action (eye icon) for a published gallery or album. When Standalone is not entitled, it stays visible with a Pro badge and opens the Standalone upsell instead of the permalink. When Standalone is entitled, no Pro badge; it opens the public permalink.

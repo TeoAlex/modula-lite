@@ -18,6 +18,13 @@ import { EditorChoiceModal } from './EditorChoiceModal';
 import { ListingQuickEditModal } from './ListingQuickEditModal';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { shouldShowMixedStackNotice } from './listingMixedStackNotice';
+import {
+	applyListingSelectionChange,
+	canUseListingSelectAll,
+	getListingSelectionBulkActions,
+	getListingSelectionLockedType,
+	listingSelectionItemId,
+} from './listingSelection';
 import { useClassicEditorPreferenceMutation } from './query/useClassicEditorPreferenceMutation';
 import { useTryBetaGalleryMutation } from './query/useTryBetaGalleryMutation';
 import { useConvertBetaGalleryMutation } from './query/useConvertBetaGalleryMutation';
@@ -77,6 +84,10 @@ export default function GalleryListingApp() {
 	const [saveResult, setSaveResult] = useState(null);
 	const [refreshBusy, setRefreshBusy] = useState(false);
 	const [focusKey, setFocusKey] = useState(null);
+	const [selection, setSelection] = useState(/** @type {string[]} */ ([]));
+	const [selectionNotice, setSelectionNotice] = useState(
+		/** @type {string|null} */ (null)
+	);
 	const { data, isLoading, isError, error, refetch } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
@@ -296,7 +307,7 @@ export default function GalleryListingApp() {
 		}, 400);
 	};
 
-	const rows = data?.rows || [];
+	const rows = useMemo(() => data?.rows || [], [data?.rows]);
 	const pagination = data?.pagination || {
 		total: 0,
 		pages: 0,
@@ -305,6 +316,44 @@ export default function GalleryListingApp() {
 	};
 	const totals = data?.totals || { rows: 0, items: 0 };
 	const statusCounts = data?.statusCounts || null;
+	const selectionBulkActions = useMemo(
+		() => getListingSelectionBulkActions(),
+		[]
+	);
+	const lockedSelectionType = useMemo(
+		() => getListingSelectionLockedType(selection, rows),
+		[selection, rows]
+	);
+	const selectAllAvailable = canUseListingSelectAll(
+		rows,
+		lockedSelectionType
+	);
+
+	const handleChangeSelection = useCallback(
+		(nextSelection) => {
+			const result = applyListingSelectionChange({
+				currentSelection: selection,
+				nextSelection,
+				pageRows: rows,
+			});
+			setSelection(result.selection);
+			setSelectionNotice(result.notice);
+		},
+		[selection, rows]
+	);
+
+	useEffect(() => {
+		setSelection([]);
+		setSelectionNotice(null);
+	}, [
+		view.page,
+		view.perPage,
+		view.search,
+		view.filters,
+		view.sort?.field,
+		view.sort?.direction,
+	]);
+
 	const isMutating =
 		duplicateMutation.isPending ||
 		lifecycleMutation.isPending ||
@@ -415,7 +464,15 @@ export default function GalleryListingApp() {
 	);
 
 	return (
-		<div className="modula-gallery-listing" ref={listingRef} tabIndex={-1}>
+		<div
+			className={
+				selectAllAvailable
+					? 'modula-gallery-listing'
+					: 'modula-gallery-listing modula-gallery-listing--select-all-unavailable'
+			}
+			ref={listingRef}
+			tabIndex={-1}
+		>
 			<header className="modula-gallery-listing__header">
 				<div className="modula-gallery-listing__header-brand">
 					{config.logoUrl ? (
@@ -467,6 +524,17 @@ export default function GalleryListingApp() {
 						'Galleries that use the new editor and galleries that use the classic editor cannot be displayed on the same page.',
 						'modula-best-grid-gallery'
 					)}
+				</Notice>
+			) : null}
+
+			{selectionNotice ? (
+				<Notice
+					className="modula-gallery-listing__selection-notice"
+					status="warning"
+					isDismissible
+					onRemove={() => setSelectionNotice(null)}
+				>
+					{selectionNotice}
 				</Notice>
 			) : null}
 
@@ -553,9 +621,12 @@ export default function GalleryListingApp() {
 						totalPages: Math.max(1, pagination.pages),
 					}}
 					defaultLayouts={DEFAULT_LAYOUTS}
-					getItemId={(item) => `${item.type}-${item.id}`}
+					getItemId={(item) => listingSelectionItemId(item) || ''}
 					isLoading={listingBusy}
 					search={false}
+					selection={selection}
+					onChangeSelection={handleChangeSelection}
+					actions={selectionBulkActions}
 				>
 					<div className="modula-gallery-listing__controls">
 						<ListingToolbar

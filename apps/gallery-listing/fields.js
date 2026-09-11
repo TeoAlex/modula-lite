@@ -108,6 +108,7 @@ export function getListingFields({
 				const { badges, title } = listingRowToFields(item);
 				const showEditPrompt = shouldShowBetaEditorPrompt(item);
 				const onTitleClick = (event) => {
+					event.stopPropagation();
 					if (!showEditPrompt || !requestGalleryEdit) {
 						return;
 					}
