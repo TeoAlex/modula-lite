@@ -37,11 +37,11 @@ An album opted into the Albums editor takeover for itself only (`_modula_beta` o
 _Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
 
 **Try the beta**:
-A listing action that duplicates a classic gallery or classic album as a **draft**, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic with its status unchanged. Distinct from Duplicate, which keeps the source status.
+A listing action that duplicates a classic gallery or classic album as a **draft**, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic with its status unchanged. For albums, offered only when Albums editor takeover is available. Distinct from Duplicate, which keeps the source status.
 _Avoid_: Convert to beta (that is in-place), migrate, touch
 
 **Convert to beta**:
-A listing action that opts a classic gallery or classic album into `_modula_beta` in place. Same post, same shortcode; settings and members are unchanged — adapters project them.
+A listing action that opts a classic gallery or classic album into `_modula_beta` in place. Same post, same shortcode; settings and members are unchanged — adapters project them. For albums, offered only when Albums editor takeover is available.
 _Avoid_: Try the beta (that is a duplicate), migrate (the one-shot last-writer probe), touch, remake
 
 **Gallery editor**:
@@ -97,11 +97,11 @@ The modal on the gallery listing when you click New gallery. It introduces the B
 _Avoid_: Beta editor announcement (that is marketing copy inside the modal, not the feature name), Choose an editor (legacy modal title on edit.php), Convert to beta, Try the beta, New album editor choice
 
 **New album editor choice**:
-The modal on the gallery listing when you click New album. Same shape as New gallery editor choice: create a Beta album (Albums editor) or a classic album (Not now). Dismiss without choosing does not create an album. Shown every time; no remembered preference.
+The modal on the gallery listing when you click New album, only when Albums editor takeover is available site-wide. Same shape as New gallery editor choice: create a Beta album (Albums editor) or a classic album (Not now). Dismiss without choosing does not create an album. When takeover is force-OFF, New album creates a classic album with no modal. No remembered preference.
 _Avoid_: New gallery editor choice, Open gallery editor choice
 
 **Open gallery editor choice**:
-The same Beta 3.0 editor choice modal when you click a classic gallery or classic album title or Edit on the listing, and when you use Open gallery / Open album on a listing row preview. Not now persists classic editor preference and opens the classic editor. Try the new editor runs Try the beta (duplicate, mark copy with `_modula_beta`, open copy); the original and shortcode stay classic. Close without choosing leaves the listing unchanged and does not set preference. Beta galleries and Beta albums skip the modal. From the row ⋮ menu, Try the new editor and Convert to new editor offer the same two paths without the modal.
+The same Beta 3.0 editor choice modal when you click a classic gallery or classic album title or Edit on the listing, and when you use Open gallery / Open album on a listing row preview — for albums, only when Albums editor takeover is available. When album takeover is force-OFF, classic albums skip this modal and open the classic album editor. Not now persists classic editor preference and opens the classic editor. Try the new editor runs Try the beta (duplicate, mark copy with `_modula_beta`, open copy); the original and shortcode stay classic. Close without choosing leaves the listing unchanged and does not set preference. Beta galleries and Beta albums skip the modal. From the row ⋮ menu, Try the new editor and Convert to new editor offer the same two paths without the modal for galleries always, and for albums only when takeover is available.
 _Avoid_: New gallery editor choice (create flow), New album editor choice, preview Open gallery link (that footer is this modal, not a raw edit URL)
 
 **Classic editor preference**:
@@ -109,11 +109,19 @@ Per-post meta (`_modula_classic_editor_preferred`) set when you choose Not now o
 _Avoid_: New gallery editor choice (no persistence there), New album editor choice, Convert to beta, Try the beta (that is the duplicate-and-open path when you choose Try the new editor on open)
 
 **Convert to new editor**:
-In-place switch of a classic gallery or classic album to `_modula_beta` on the listing: same post, same shortcode. Listing row action under ⋮. Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
-_Avoid_: Try the beta (duplicate), Convert to beta (legacy admin label on edit.php list table)
+In-place switch of a classic gallery or classic album to `_modula_beta` on the listing: same post, same shortcode. Listing row action under ⋮. For albums, offered only when Albums editor takeover is available. For galleries, writing **classic settings backup** from current flat `modula-settings` (replaces any previous backup). Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
+_Avoid_: Try the beta (duplicate), Convert to beta (legacy admin label on edit.php list table), Restore classic editor
+
+**Classic settings backup**:
+A copy of a gallery’s flat `modula-settings` stored in `_modula_classic_settings_backup` when the admin runs Convert to new editor from the listing. Written only for galleries (not albums in v1). Replaced on each Convert from classic. Used by Restore classic editor. Not a full site backup; images are not included.
+_Avoid_: Pre-beta snapshot (vague), classic editor preference, Try the beta (that keeps a whole classic post)
+
+**Restore classic editor**:
+Listing row action under ⋮ on a Beta gallery that has a classic settings backup. Confirms, restores flat `modula-settings` from the backup, clears `_modula_beta`, deletes `modula_settings_v2`, keeps the backup meta, same shortcode. Hidden when no backup exists (e.g. galleries created as Beta or converted before backups). Not on albums in v1. Not on listing row hover actions.
+_Avoid_: Convert to new editor, Convert to classic, Switch to old editor, flag-only clear of `_modula_beta`
 
 **Listing row badge**:
-A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), or In Album. Rendered only when the listing document flag is true. Not a table column. The Album badge is the hover trigger for an album’s **listing row preview**.
+A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), or In Album. Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
 _Avoid_: Status badge (status is its own column), password badge (password is a hint under Status)
 
 **Password hint**:
@@ -121,15 +129,15 @@ The second line under Status on a listing row when the post has a password: lock
 _Avoid_: Password protected (UI copy), password badge, Password protected column
 
 **Listing row**:
-One gallery or one album as it appears on the gallery listing. The **Items** column shows photo, video, or nested-gallery counts (`12 photos`, `12 photos 2 videos`, `3 galleries`) — not a separate Videos column.
+One gallery or one album as it appears on the gallery listing. The **Items** column shows photo, video, or nested-gallery counts (`12 photos`, `12 photos 2 videos`, `3 galleries`) — not a separate Videos column. For albums, the gallery count is live **album members** only (trashed and missing galleries omitted).
 _Avoid_: Collection, library item, photo (a row is not a gallery item)
 
 **Listing row preview**:
-A hover (or tap) popover on a live listing row that shows contextual content, not actions. Album: **album members** (galleries only in v1) with edit chevrons and an “Open album” footer. Gallery: **gallery item previews** as thumbnails. Open gallery / Open album use Open gallery editor choice (same as title / Edit), not a raw edit URL. Trash rows have no preview. Not the listing dropdown (that is filters / row actions).
+A hover (or tap) popover opened only from the listing row’s stacked thumbnails (not the title, badges, or the rest of the row). Shows contextual content, not actions. Album: live **album members** (galleries only in v1) with edit chevrons and an “Open album” footer. Gallery: **gallery item previews** as thumbnails. Open gallery / Open album use Open gallery editor choice (same as title / Edit), not a raw edit URL. Closes or stays closed when the pointer moves onto **listing row hover actions**. Trash rows have no preview. Not the listing dropdown (that is filters / row actions).
 _Avoid_: Similar items, hover menu, row actions, listing dropdown
 
 **Album member**:
-A gallery (or nested album) referenced by an album. In the listing row preview v1, only gallery members appear; nested albums are omitted. An album must not reference itself or form a cycle through nested albums. Each member has an album member span; on a custom-grid album it may also have an album member cell.
+A gallery (or nested album) referenced by an album. In the listing row preview v1, only gallery members appear; nested albums are omitted. An album must not reference itself or form a cycle through nested albums. Each member has an album member span; on a custom-grid album it may also have an album member cell. A trashed gallery stays in album membership but is soft-hidden from the visitor album, listing counts, listing row preview, and the Albums editor until restored. Permanent delete of that gallery (from the listing, Clear trash, or any other WP delete) removes it from every album that referenced it.
 _Avoid_: Child gallery, album child, nested gallery (when you mean the album membership list), membership (jargon for the set of album members), gallery item (that is a tile in a gallery)
 
 **Album member span**:
@@ -153,8 +161,8 @@ The search, status, and sort controls above the table (custom chrome over DataVi
 _Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer
 
 **Listing selection**:
-Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). Row checks are type-locked: the first checked row locks gallery or album, and incompatible checks are refused. Header select-all is always available; with an empty selection on a mixed page it opens a chooser (Galleries / Albums / All — only types that have selectable rows, plus All when both exist); on a homogeneous page it selects that type directly; with a non-empty selection it clears. **All** yields a mixed selection for lifecycle bulk only. Does not replace listing row actions or listing row hover actions.
-_Avoid_: DataViews default selection alone (product chrome is ours), cross-page select-all (v1 is current page only), mixed selection via row checks (mixed only via header All)
+Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). Selection changes only from the row checkbox or header select-all — not from clicking the rest of the row, listing row hover actions, or their confirm dialogs. Row checks are type-locked: the first checked row locks gallery or album, and incompatible checks are refused. Header select-all is always available; with an empty selection on a mixed page it opens a chooser (Galleries / Albums / All — only types that have selectable rows, plus All when both exist); on a homogeneous page it selects that type directly; with a non-empty selection it clears. **All** yields a mixed selection for lifecycle bulk only. Does not replace listing row actions or listing row hover actions.
+_Avoid_: DataViews default selection alone (product chrome is ours), cross-page select-all (v1 is current page only), mixed selection via row checks (mixed only via header All), row-click selection (DataViews table default)
 
 **Listing bulk bar**:
 Custom actions in the listing toolbar for the current listing selection. Live homogeneous: Move to trash; when Defaults-entitled, Apply preset. Live mixed: Move to trash; Apply preset is shown disabled when entitled (select galleries or albums only). Trash view: Restore and Delete permanently — no Apply preset. Uses listing destructive confirm with a count for trash / permanent delete. Not Clear trash (that wipes all deletable trash without selection).
@@ -185,15 +193,15 @@ The Shortcodes column control on a listing row: the primary embed shortcode with
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
 
 **Listing row hover actions**:
-The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
+The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
 _Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal), Apply preset (listing)
 
 **Listing row actions**:
-The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries or albums only) / View on site, then Copy shortcode / Duplicate, then Apply preset when Defaults-entitled (not on trash), then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged). Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; Restore does not. Listing selection is separate (checkboxes). No Export.
+The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries always; classic albums only when Albums editor takeover is available) / Restore classic editor (Beta galleries with a classic settings backup only) / View on site, then Copy shortcode / Duplicate, then Apply preset when Defaults-entitled (not on trash), then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged) and writes classic settings backup for galleries. Restore classic editor confirms, restores the backup into flat settings, clears `_modula_beta`, and deletes `modula_settings_v2`. Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; trash Restore does not. Restore classic editor requires a ConfirmDialog. Listing selection is separate (checkboxes). No Export.
 _Avoid_: Listing bulk bar (that is multi-row), WP list-table row actions (when you mean this menu alone), listing row hover actions, Quick edit (listing), Bulk Editor (listing), Export gallery
 
 **Apply preset (listing)**:
-Applying a Preset’s settings (and gallery sorting) to one or many live listing rows of the same type — galleries get gallery presets, albums get album presets. Same overwrite semantics as Apply preset in the gallery editor / Albums editor (v2 replace of grouped settings; images / album members untouched). Single-row: listing row actions only. Multi-row: listing bulk bar when Defaults-entitled. Modal: pick an existing Preset, then overwrite confirm. Best-effort across the selection; toast with applied / failed counts; clear listing selection and soft-refresh. Not on trash rows. Lite owns selection chrome; Pro Defaults injects this action, modal, and apply APIs (including album apply).
+Applying a Preset’s settings (and gallery sorting) to one or many live listing rows of the same type — galleries get gallery presets, albums get album presets. Same overwrite semantics as Apply preset in the gallery editor / Albums editor (v2 replace of grouped settings; images / album members untouched). Single-row: listing row actions only. Multi-row: listing bulk bar when Defaults-entitled. Modal: pick an existing Preset, then overwrite confirm. Best-effort across the selection; always toast with applied / failed counts (including zero applied or host/REST errors — never silent); clear listing selection and soft-refresh when any apply succeeded. Not on trash rows. Lite owns selection chrome; Pro Defaults injects this action, modal, and apply APIs (including album apply).
 _Avoid_: Classic list-table Apply preset (orphaned by listing redirect), classic flat merge apply, Bulk Editor (listing), Save as preset
 
 **Listing destructive confirm**:
@@ -217,7 +225,7 @@ The classic-style slug control under the title in the gallery editor or Albums e
 _Avoid_: View on site (listing), deeplink custom link name, standalone permalink shortcode row
 
 **Editor document status**:
-The publish status control in the gallery editor or Albums editor document panel: `publish` | `draft` | `private`. Same statuses Quick edit (listing) can set.
+The publish status control in the gallery editor or Albums editor document panel: `publish` | `draft` | `private`. Same statuses Quick edit (listing) can set. Shown once with the document chrome, not repeated under every settings category (Layout, Lightbox, …).
 _Avoid_: SHOW filter (that only filters the listing), password hint
 
 **Mixed-stack listing notice**:

@@ -1,14 +1,14 @@
 import { __ } from '@wordpress/i18n';
 import { isListingApplyPresetEligible } from './listingApplyPreset';
 
-/** @typedef {'edit'|'try-new-editor'|'convert-new-editor'|'view'|'copy-shortcode'|'duplicate'|'apply-preset'|'trash'|'restore'|'delete-permanently'} ListingRowActionId */
+/** @typedef {'edit'|'try-new-editor'|'convert-new-editor'|'restore-classic-editor'|'view'|'copy-shortcode'|'duplicate'|'apply-preset'|'trash'|'restore'|'delete-permanently'} ListingRowActionId */
 
 /**
  * @typedef {Object} ListingRowActionDef
  * @property {ListingRowActionId} id
  * @property {(item: Object) => string} getLabel
  * @property {(item: Object) => string} [getDescription]
- * @property {(item: Object, options?: { canUseApplyPreset?: boolean }) => boolean} isEligible
+ * @property {(item: Object, options?: { canUseApplyPreset?: boolean, albumTakeoverAvailable?: boolean }) => boolean} isEligible
  * @property {boolean} [isDestructive]
  * @property {boolean} [showProBadge]
  */
@@ -43,11 +43,17 @@ export const LISTING_ROW_ACTION_DEFS = {
 						'Beta copy — original gallery unchanged',
 						'modula-best-grid-gallery'
 					),
-		isEligible: (item) =>
-			(item.type === 'gallery' || item.type === 'album') &&
-			!item.isBeta &&
-			Boolean(item.editUrl) &&
-			item.status !== 'trash',
+		isEligible: (item, options = {}) => {
+			if (item.type === 'album' && options.albumTakeoverAvailable !== true) {
+				return false;
+			}
+			return (
+				(item.type === 'gallery' || item.type === 'album') &&
+				!item.isBeta &&
+				Boolean(item.editUrl) &&
+				item.status !== 'trash'
+			);
+		},
 	},
 	'convert-new-editor': {
 		id: 'convert-new-editor',
@@ -56,11 +62,32 @@ export const LISTING_ROW_ACTION_DEFS = {
 			item.type === 'album'
 				? __('Same album and shortcode', 'modula-best-grid-gallery')
 				: __('Same gallery and shortcode', 'modula-best-grid-gallery'),
+		isEligible: (item, options = {}) => {
+			if (item.type === 'album' && options.albumTakeoverAvailable !== true) {
+				return false;
+			}
+			return (
+				(item.type === 'gallery' || item.type === 'album') &&
+				!item.isBeta &&
+				Boolean(item.editUrl) &&
+				item.status !== 'trash'
+			);
+		},
+	},
+	'restore-classic-editor': {
+		id: 'restore-classic-editor',
+		getLabel: () => __('Restore classic editor', 'modula-best-grid-gallery'),
+		getDescription: () =>
+			__(
+				'Restore classic settings from the Convert backup',
+				'modula-best-grid-gallery'
+			),
 		isEligible: (item) =>
-			(item.type === 'gallery' || item.type === 'album') &&
-			!item.isBeta &&
-			Boolean(item.editUrl) &&
-			item.status !== 'trash',
+			item.type === 'gallery' &&
+			item.isBeta === true &&
+			item.hasClassicSettingsBackup === true &&
+			item.status !== 'trash' &&
+			Boolean(item.editUrl),
 	},
 	view: {
 		id: 'view',
@@ -123,7 +150,13 @@ export const LISTING_ROW_ACTION_DEFS = {
 
 /** @type {ListingRowActionId[][]} */
 const LIVE_ROW_MENU_GROUPS = [
-	['edit', 'try-new-editor', 'convert-new-editor', 'view'],
+	[
+		'edit',
+		'try-new-editor',
+		'convert-new-editor',
+		'restore-classic-editor',
+		'view',
+	],
 	['copy-shortcode', 'duplicate'],
 	['apply-preset'],
 	['trash'],
@@ -135,7 +168,7 @@ const TRASH_ROW_MENU_GROUPS = [['restore', 'delete-permanently']];
 /**
  * @param {ListingRowActionId[][]} groups
  * @param {Object} item
- * @param {{ canUseApplyPreset?: boolean }} [options]
+ * @param {{ canUseStandalone?: boolean, canUseApplyPreset?: boolean, albumTakeoverAvailable?: boolean }} [options]
  * @return {ListingRowActionDef[][]}
  */
 function filterMenuGroups(groups, item, options = {}) {
@@ -167,7 +200,7 @@ function decorateListingRowAction(action, options) {
  * Menu groups for a listing row (dividers between groups).
  *
  * @param {Object} item
- * @param {{ canUseStandalone?: boolean, canUseApplyPreset?: boolean }} [options]
+ * @param {{ canUseStandalone?: boolean, canUseApplyPreset?: boolean, albumTakeoverAvailable?: boolean }} [options]
  * @return {ListingRowActionDef[][]}
  */
 export function getListingRowMenuGroups(item, options = {}) {

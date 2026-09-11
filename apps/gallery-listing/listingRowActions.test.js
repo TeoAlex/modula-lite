@@ -135,18 +135,26 @@ describe('listingRowActions', () => {
 		);
 	});
 
-	it('shows try the new editor for classic gallery and album rows', () => {
+	it('shows try the new editor for classic galleries; albums need takeover', () => {
 		expect(isListingRowActionEligible('try-new-editor', row())).toBe(true);
 		expect(
 			isListingRowActionEligible('try-new-editor', row({ isBeta: true }))
 		).toBe(false);
 		expect(
 			isListingRowActionEligible('try-new-editor', row({ type: 'album' }))
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'try-new-editor',
+				row({ type: 'album' }),
+				{ albumTakeoverAvailable: true }
+			)
 		).toBe(true);
 		expect(
 			isListingRowActionEligible(
 				'try-new-editor',
-				row({ type: 'album', isBeta: true })
+				row({ type: 'album', isBeta: true }),
+				{ albumTakeoverAvailable: true }
 			)
 		).toBe(false);
 		expect(
@@ -157,7 +165,7 @@ describe('listingRowActions', () => {
 		).toBe(false);
 	});
 
-	it('shows convert to new editor for classic gallery and album rows', () => {
+	it('shows convert to new editor for classic galleries; albums need takeover', () => {
 		expect(isListingRowActionEligible('convert-new-editor', row())).toBe(
 			true
 		);
@@ -172,7 +180,68 @@ describe('listingRowActions', () => {
 				'convert-new-editor',
 				row({ type: 'album' })
 			)
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'convert-new-editor',
+				row({ type: 'album' }),
+				{ albumTakeoverAvailable: true }
+			)
 		).toBe(true);
+	});
+
+	it('shows Restore classic editor only for live Beta galleries with a backup', () => {
+		expect(
+			isListingRowActionEligible('restore-classic-editor', row())
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'restore-classic-editor',
+				row({ isBeta: true })
+			)
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'restore-classic-editor',
+				row({
+					isBeta: true,
+					hasClassicSettingsBackup: true,
+				})
+			)
+		).toBe(true);
+		expect(
+			isListingRowActionEligible(
+				'restore-classic-editor',
+				row({
+					type: 'album',
+					isBeta: true,
+					hasClassicSettingsBackup: true,
+				})
+			)
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'restore-classic-editor',
+				row({
+					isBeta: true,
+					hasClassicSettingsBackup: true,
+					status: 'trash',
+				})
+			)
+		).toBe(false);
+		expect(
+			getListingRowMenuGroups(
+				row({
+					isBeta: true,
+					hasClassicSettingsBackup: true,
+				})
+			)
+				.flat()
+				.map((action) => action.id)
+		).toContain('restore-classic-editor');
+		expect(getListingRowActionLabel('restore-classic-editor', row())).toBe(
+			'Restore classic editor'
+		);
 	});
 
 	it('omits ineligible actions from groups', () => {

@@ -3,6 +3,7 @@ import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/compone
 import { __ } from '@wordpress/i18n';
 import {
 	arrowRight,
+	backup,
 	copy,
 	edit,
 	layout,
@@ -37,6 +38,7 @@ const ACTION_ICONS = {
 	edit,
 	'try-new-editor': layout,
 	'convert-new-editor': arrowRight,
+	'restore-classic-editor': backup,
 	view: seen,
 	'copy-shortcode': copy,
 	duplicate: pages,
@@ -57,6 +59,7 @@ const ACTION_ICONS = {
  * @param {(item: Object) => void} [props.requestGalleryEdit]
  * @param {(item: Object) => Promise<{ id: number, editUrl?: string }>} [props.tryBetaGallery]
  * @param {(item: Object) => Promise<{ id: number, editUrl?: string }>} [props.convertBetaGallery]
+ * @param {(item: Object) => Promise<{ id: number, editUrl?: string }>} [props.restoreClassicEditor]
  */
 export function ListingRowActionsMenu({
 	item,
@@ -68,10 +71,13 @@ export function ListingRowActionsMenu({
 	requestGalleryEdit,
 	tryBetaGallery,
 	convertBetaGallery,
+	restoreClassicEditor,
 }) {
 	const [busyId, setBusyId] = useState(/** @type {string|null} */ (null));
 	const [pendingConfirm, setPendingConfirm] = useState(
-		/** @type {'trash'|'delete-permanently'|null} */ (null)
+		/** @type {'trash'|'delete-permanently'|'restore-classic-editor'|null} */ (
+			null
+		)
 	);
 	const [confirmBusy, setConfirmBusy] = useState(false);
 	const listingConfig = getGalleryListingConfig();
@@ -79,6 +85,7 @@ export function ListingRowActionsMenu({
 	const groups = getListingRowMenuGroups(item, {
 		canUseStandalone,
 		canUseApplyPreset: listingConfig.canUseApplyPreset,
+		albumTakeoverAvailable: listingConfig.albumTakeoverAvailable,
 	});
 
 	if (groups.length === 0) {
@@ -154,7 +161,15 @@ export function ListingRowActionsMenu({
 					break;
 				case 'apply-preset':
 					if (typeof applyListingPreset === 'function') {
+						// Close the ⋮ before opening the modal so outside-click
+						// from menu teardown does not cancel Apply preset.
+						setBusyId(null);
+						onClose();
+						await new Promise((resolve) => {
+							window.setTimeout(resolve, 0);
+						});
 						await applyListingPreset([item]);
+						return;
 					}
 					break;
 				case 'restore':
@@ -190,6 +205,10 @@ export function ListingRowActionsMenu({
 			if (pendingConfirm === 'trash') {
 				if (typeof trashListingRows === 'function') {
 					await trashListingRows([item]);
+				}
+			} else if (pendingConfirm === 'restore-classic-editor') {
+				if (typeof restoreClassicEditor === 'function') {
+					await restoreClassicEditor(item);
 				}
 			} else if (typeof deleteListingRows === 'function') {
 				await deleteListingRows([item]);

@@ -3,7 +3,8 @@
  *
  * Pure helpers for checkbox multi-select on the current listing page.
  * Product chrome (checkboxes + listing bulk bar) lives in the gallery listing app;
- * DataViews bulk footer stays hidden.
+ * DataViews bulk footer stays hidden. Row clicks do not change selection — only
+ * the checkbox column (and header select-all) may.
  */
 
 import { __ } from '@wordpress/i18n';
@@ -12,6 +13,25 @@ import { __ } from '@wordpress/i18n';
  * @typedef {'gallery'|'album'|'all'} ListingSelectAllChoice
  * @typedef {'gallery'|'album'|'mixed'|null} ListingSelectionMode
  */
+
+/**
+ * Whether a DOM event target is inside the listing selection checkbox column.
+ *
+ * DataViews toggles selection on the whole table row click; we only accept
+ * changes that originated from the checkbox chrome.
+ *
+ * @param {EventTarget|null|undefined} target
+ * @return {boolean}
+ */
+export function isListingSelectionCheckboxTarget(target) {
+	if (!target || typeof target.closest !== 'function') {
+		return false;
+	}
+	return Boolean(
+		target.closest('.dataviews-view-table__checkbox-column') ||
+			target.closest('.dataviews-selection-checkbox')
+	);
+}
 
 /**
  * Stable key matching DataViews `getItemId`.

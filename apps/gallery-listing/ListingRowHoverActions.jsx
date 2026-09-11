@@ -7,6 +7,7 @@ import {
 } from './listingDestructiveConfirm';
 import { openListingBulkEditor } from './listingBulkEditor';
 import { getListingRowHoverActions } from './listingHoverActions';
+import { closeListingRowPreview } from './ListingRowPreviewPopover';
 
 /**
  * Shortcuts in the reserved area under a listing row title.
@@ -107,10 +108,24 @@ export function ListingRowHoverActions({
 		}
 	};
 
+	const stopRowSelect = (event) => {
+		event.stopPropagation();
+	};
+
 	return (
 		<>
 			{actions.length > 0 ? (
-				<div className="modula-gallery-listing__row-hover-actions">
+				<div
+					className="modula-gallery-listing__row-hover-actions"
+					onClick={stopRowSelect}
+					onMouseDown={stopRowSelect}
+					onMouseEnter={() => {
+						closeListingRowPreview();
+					}}
+					onFocus={() => {
+						closeListingRowPreview();
+					}}
+				>
 					{actions.map((action) => (
 						<button
 							key={action.id}
@@ -130,6 +145,7 @@ export function ListingRowHoverActions({
 								event.stopPropagation();
 								runAction(action.id);
 							}}
+							onMouseDown={stopRowSelect}
 						>
 							{action.label}
 						</button>

@@ -70,6 +70,7 @@ function RowBadges({ badges }) {
  * @param {{
  *   hasAlbums?: boolean,
  *   canUseBulkEditor?: boolean,
+ *   albumTakeoverAvailable?: boolean,
  *   rowActionHandlers?: Object,
  *   requestGalleryEdit?: (item: Object) => void,
  *   requestQuickEdit?: (item: Object) => void,
@@ -79,6 +80,7 @@ function RowBadges({ badges }) {
 export function getListingFields({
 	hasAlbums = false,
 	canUseBulkEditor = false,
+	albumTakeoverAvailable = false,
 	rowActionHandlers = {},
 	requestGalleryEdit,
 	requestQuickEdit,
@@ -91,12 +93,29 @@ export function getListingFields({
 			label: __('Preview', 'modula-best-grid-gallery'),
 			enableSorting: false,
 			getValue: ({ item }) => getListingThumbnailUrls(item)[0] || '',
-			render: ({ item }) => (
-				<div className="modula-gallery-listing__primary-media">
-					<ListingRowActionsMenu item={item} {...rowActionHandlers} />
-					<StackedThumbnails item={item} />
-				</div>
-			),
+			render: ({ item }) => {
+				const previewable =
+					(item.type === 'gallery' || item.type === 'album') &&
+					item.status !== 'trash';
+				const thumbs = <StackedThumbnails item={item} />;
+
+				return (
+					<div className="modula-gallery-listing__primary-media">
+						<ListingRowActionsMenu item={item} {...rowActionHandlers} />
+						{previewable ? (
+							<ListingRowPreviewTrigger
+								item={item}
+								requestGalleryEdit={requestGalleryEdit}
+								className="modula-gallery-listing__row-preview-trigger--thumbs"
+							>
+								{thumbs}
+							</ListingRowPreviewTrigger>
+						) : (
+							thumbs
+						)}
+					</div>
+				);
+			},
 		},
 		{
 			id: 'gallery',
@@ -106,7 +125,9 @@ export function getListingFields({
 			getValue: ({ item }) => listingRowToFields(item).title,
 			render: ({ item }) => {
 				const { badges, title } = listingRowToFields(item);
-				const showEditPrompt = shouldShowBetaEditorPrompt(item);
+				const showEditPrompt = shouldShowBetaEditorPrompt(item, {
+					albumTakeoverAvailable,
+				});
 				const onTitleClick = (event) => {
 					event.stopPropagation();
 					if (!showEditPrompt || !requestGalleryEdit) {
@@ -115,8 +136,9 @@ export function getListingFields({
 					event.preventDefault();
 					requestGalleryEdit(item);
 				};
-				const titleBlock = (
-					<>
+
+				return (
+					<div className="modula-gallery-listing__gallery-meta">
 						<div className="modula-gallery-listing__title-row">
 							<a
 								className="modula-gallery-listing__title"
@@ -132,25 +154,6 @@ export function getListingFields({
 								{item.layoutLabel}
 							</span>
 						) : null}
-					</>
-				);
-				const previewable =
-					(item.type === 'gallery' || item.type === 'album') &&
-					item.status !== 'trash';
-
-				return (
-					<div className="modula-gallery-listing__gallery-meta">
-						{previewable ? (
-							<ListingRowPreviewTrigger
-								item={item}
-								requestGalleryEdit={requestGalleryEdit}
-								className="modula-gallery-listing__row-preview-trigger--title"
-							>
-								{titleBlock}
-							</ListingRowPreviewTrigger>
-						) : (
-							titleBlock
-						)}
 						<ListingRowHoverActions
 							item={item}
 							canUseBulkEditor={canUseBulkEditor}

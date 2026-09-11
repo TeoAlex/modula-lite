@@ -80,6 +80,7 @@ export function decodeListingTitle(title) {
  * @property {string} [permalinkPrefix]
  * @property {string} [permalinkSuffix]
  * @property {boolean} isBeta
+ * @property {boolean} [hasClassicSettingsBackup]
  * @property {boolean} [classicEditorPreferred]
  * @property {boolean} hasPassword
  * @property {boolean} hasProofing

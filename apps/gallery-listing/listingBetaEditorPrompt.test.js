@@ -17,10 +17,25 @@ describe('shouldShowBetaEditorPrompt', () => {
 		expect(shouldShowBetaEditorPrompt(baseItem)).toBe(true);
 	});
 
-	it('returns true for a classic published album with editUrl', () => {
+	it('returns true for a classic published album with editUrl when takeover is available', () => {
+		expect(
+			shouldShowBetaEditorPrompt(
+				{ ...baseItem, type: 'album' },
+				{ albumTakeoverAvailable: true }
+			)
+		).toBe(true);
+	});
+
+	it('returns false for classic albums when album takeover is force-OFF', () => {
 		expect(
 			shouldShowBetaEditorPrompt({ ...baseItem, type: 'album' })
-		).toBe(true);
+		).toBe(false);
+		expect(
+			shouldShowBetaEditorPrompt(
+				{ ...baseItem, type: 'album' },
+				{ albumTakeoverAvailable: false }
+			)
+		).toBe(false);
 	});
 
 	it('returns false for Beta albums', () => {
@@ -73,6 +88,18 @@ describe('listingRowFromPreviewMember', () => {
 			status: 'publish',
 		});
 		expect(shouldShowBetaEditorPrompt(row)).toBe(true);
+	});
+
+	it('skips the modal for album members when takeover is force-OFF', () => {
+		const row = listingRowFromPreviewMember({
+			id: 12,
+			type: 'album',
+			editUrl: 'https://example.com/wp-admin/post.php?post=12&action=edit',
+			isBeta: false,
+			classicEditorPreferred: false,
+			status: 'publish',
+		});
+		expect(shouldShowBetaEditorPrompt(row)).toBe(false);
 	});
 
 	it('skips the modal for a Beta member', () => {

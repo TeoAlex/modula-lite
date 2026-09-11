@@ -23,6 +23,7 @@ import { openListingApplyPreset } from './listingApplyPreset';
 import { ListingSelectAllChooserDialog } from './ListingSelectAllChooserDialog';
 import {
 	getListingSelectionBulkActions,
+	isListingSelectionCheckboxTarget,
 	listingSelectionItemId,
 	resolveListingSelectionChange,
 	selectListingRowsByChoice,
@@ -30,6 +31,7 @@ import {
 import { useClassicEditorPreferenceMutation } from './query/useClassicEditorPreferenceMutation';
 import { useTryBetaGalleryMutation } from './query/useTryBetaGalleryMutation';
 import { useConvertBetaGalleryMutation } from './query/useConvertBetaGalleryMutation';
+import { useRestoreClassicEditorMutation } from './query/useRestoreClassicEditorMutation';
 import {
 	mergePersistedListingView,
 	normalizeListingViewFields,
@@ -84,6 +86,8 @@ export default function GalleryListingApp() {
 	);
 	const saveTimerRef = useRef(null);
 	const listingRef = useRef(null);
+	/** Only checkbox-column interactions may change listing selection (not row clicks). */
+	const selectionFromCheckboxRef = useRef(false);
 	const [saveResult, setSaveResult] = useState(null);
 	const [refreshBusy, setRefreshBusy] = useState(false);
 	const [focusKey, setFocusKey] = useState(null);
@@ -106,23 +110,31 @@ export default function GalleryListingApp() {
 		useClassicEditorPreferenceMutation();
 	const tryBetaGalleryMutation = useTryBetaGalleryMutation();
 	const convertBetaGalleryMutation = useConvertBetaGalleryMutation();
+	const restoreClassicEditorMutation = useRestoreClassicEditorMutation();
 
 	const closeEditorChoice = useCallback(() => {
 		setEditorChoiceMode(null);
 		setPendingEditItem(null);
 	}, []);
 
-	const requestGalleryEdit = useCallback((item) => {
-		if (!item?.editUrl) {
-			return;
-		}
-		if (shouldShowBetaEditorPrompt(item)) {
-			setPendingEditItem(item);
-			setEditorChoiceMode('open');
-			return;
-		}
-		window.location.href = item.editUrl;
-	}, []);
+	const requestGalleryEdit = useCallback(
+		(item) => {
+			if (!item?.editUrl) {
+				return;
+			}
+			if (
+				shouldShowBetaEditorPrompt(item, {
+					albumTakeoverAvailable: config.albumTakeoverAvailable,
+				})
+			) {
+				setPendingEditItem(item);
+				setEditorChoiceMode('open');
+				return;
+			}
+			window.location.href = item.editUrl;
+		},
+		[config.albumTakeoverAvailable]
+	);
 
 	const cancelQuickEdit = useCallback(() => {
 		setFocusKey(listingQuickEditItemKey(quickEditItem));
@@ -232,8 +244,19 @@ export default function GalleryListingApp() {
 			tryBetaGallery: (item) => tryBetaGalleryMutation.mutateAsync(item),
 			convertBetaGallery: (item) =>
 				convertBetaGalleryMutation.mutateAsync(item),
+			restoreClassicEditor: (item) =>
+				restoreClassicEditorMutation.mutateAsync(item),
 			applyListingPreset: async (items) => {
 				const result = await openListingApplyPreset(items);
+				if (result?.unavailable) {
+					setSelectionNotice(
+						__(
+							'Apply preset is unavailable right now. Refresh the page and try again.',
+							'modula-best-grid-gallery'
+						)
+					);
+					return result;
+				}
 				if (!result || !(result.applied > 0)) {
 					return result;
 				}
@@ -253,6 +276,7 @@ export default function GalleryListingApp() {
 			requestGalleryEdit,
 			tryBetaGalleryMutation.mutateAsync,
 			convertBetaGalleryMutation.mutateAsync,
+			restoreClassicEditorMutation.mutateAsync,
 			queryClient,
 		]
 	);
@@ -261,6 +285,7 @@ export default function GalleryListingApp() {
 			getListingFields({
 				hasAlbums: config.hasAlbums,
 				canUseBulkEditor: config.canUseBulkEditor,
+				albumTakeoverAvailable: config.albumTakeoverAvailable,
 				rowActionHandlers,
 				requestGalleryEdit,
 				requestQuickEdit,
@@ -268,6 +293,7 @@ export default function GalleryListingApp() {
 		[
 			config.hasAlbums,
 			config.canUseBulkEditor,
+			config.albumTakeoverAvailable,
 			rowActionHandlers,
 			requestGalleryEdit,
 			requestQuickEdit,
@@ -343,6 +369,12 @@ export default function GalleryListingApp() {
 	);
 	const handleChangeSelection = useCallback(
 		(nextSelection) => {
+			// DataViews toggles selection on the whole <tr> click. Product rule:
+			// listing selection is checkbox-only (and header select-all).
+			if (!selectionFromCheckboxRef.current) {
+				return;
+			}
+			selectionFromCheckboxRef.current = false;
 			const result = resolveListingSelectionChange({
 				currentSelection: selection,
 				nextSelection,
@@ -354,6 +386,29 @@ export default function GalleryListingApp() {
 		},
 		[selection, rows]
 	);
+
+	useEffect(() => {
+		const root = listingRef.current;
+		if (!root) {
+			return undefined;
+		}
+		const markCheckboxSource = (event) => {
+			selectionFromCheckboxRef.current =
+				isListingSelectionCheckboxTarget(event.target);
+		};
+		const markCheckboxKey = (event) => {
+			if (event.key !== ' ' && event.key !== 'Enter') {
+				return;
+			}
+			markCheckboxSource(event);
+		};
+		root.addEventListener('pointerdown', markCheckboxSource, true);
+		root.addEventListener('keydown', markCheckboxKey, true);
+		return () => {
+			root.removeEventListener('pointerdown', markCheckboxSource, true);
+			root.removeEventListener('keydown', markCheckboxKey, true);
+		};
+	}, [viewReady]);
 
 	const cancelSelectAllChooser = useCallback(() => {
 		setSelectAllChooserOptions(null);
@@ -386,7 +441,8 @@ export default function GalleryListingApp() {
 		lifecycleMutation.isPending ||
 		classicEditorPreferenceMutation.isPending ||
 		tryBetaGalleryMutation.isPending ||
-		convertBetaGalleryMutation.isPending;
+		convertBetaGalleryMutation.isPending ||
+		restoreClassicEditorMutation.isPending;
 	const listingBusy =
 		!viewReady || viewQuery.isLoading || isLoading || isMutating;
 
@@ -407,9 +463,13 @@ export default function GalleryListingApp() {
 		if (!config.newAlbumUrl) {
 			return;
 		}
+		if (!config.albumTakeoverAvailable) {
+			window.location.href = config.newAlbumUrl;
+			return;
+		}
 		setPendingEditItem(null);
 		setEditorChoiceMode('create-album');
-	}, [config.newAlbumUrl]);
+	}, [config.newAlbumUrl, config.albumTakeoverAvailable]);
 
 	const chooseEditorAndCreate = useCallback(
 		(choice) => {
