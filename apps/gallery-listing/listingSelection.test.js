@@ -6,11 +6,14 @@
 
 import {
 	applyListingSelectionChange,
-	canUseListingSelectAll,
+	getListingSelectAllChooserOptions,
 	getListingSelectionIncompatibleNotice,
 	getListingSelectionLockedType,
+	getListingSelectionMode,
 	isListingRowSelectable,
 	listingSelectionItemId,
+	resolveListingSelectionChange,
+	selectListingRowsByChoice,
 } from './listingSelection';
 
 /**
@@ -92,58 +95,79 @@ describe('getListingSelectionLockedType', () => {
 	});
 });
 
-describe('canUseListingSelectAll', () => {
-	it('is false on a mixed unlocked page', () => {
+describe('getListingSelectionMode', () => {
+	it('is null when empty, gallery/album when homogeneous, mixed when both', () => {
+		const page = [
+			row({ id: 1, type: 'gallery' }),
+			row({ id: 2, type: 'album' }),
+		];
+		expect(getListingSelectionMode([], page)).toBe(null);
+		expect(getListingSelectionMode(['gallery-1'], page)).toBe('gallery');
+		expect(getListingSelectionMode(['album-2'], page)).toBe('album');
+		expect(getListingSelectionMode(['gallery-1', 'album-2'], page)).toBe(
+			'mixed'
+		);
+	});
+});
+
+describe('getListingSelectAllChooserOptions', () => {
+	it('is empty on a homogeneous page (no chooser)', () => {
 		expect(
-			canUseListingSelectAll(
-				[
-					row({ id: 1, type: 'gallery' }),
-					row({ id: 2, type: 'album' }),
-				],
-				null
-			)
-		).toBe(false);
+			getListingSelectAllChooserOptions([
+				row({ id: 1, type: 'gallery' }),
+				row({ id: 2, type: 'gallery' }),
+			])
+		).toEqual([]);
 	});
 
-	it('is true once a type is locked on a mixed page', () => {
+	it('offers present types plus All on a mixed page', () => {
 		expect(
-			canUseListingSelectAll(
-				[
-					row({ id: 1, type: 'gallery' }),
-					row({ id: 2, type: 'album' }),
-				],
-				'gallery'
-			)
-		).toBe(true);
+			getListingSelectAllChooserOptions([
+				row({ id: 1, type: 'gallery' }),
+				row({ id: 2, type: 'album' }),
+			])
+		).toEqual(['gallery', 'album', 'all']);
 	});
 
-	it('is true on a homogeneous page even when unlocked', () => {
+	it('omits types with no selectable rows', () => {
 		expect(
-			canUseListingSelectAll(
-				[
-					row({ id: 1, type: 'gallery' }),
-					row({ id: 2, type: 'gallery' }),
-				],
-				null
-			)
-		).toBe(true);
+			getListingSelectAllChooserOptions([
+				row({ id: 1, type: 'gallery' }),
+				row({
+					id: 2,
+					type: 'album',
+					canEdit: false,
+					canDelete: false,
+				}),
+			])
+		).toEqual([]);
 	});
+});
 
-	it('ignores non-selectable rows when judging mixed pages', () => {
-		expect(
-			canUseListingSelectAll(
-				[
-					row({ id: 1, type: 'gallery' }),
-					row({
-						id: 2,
-						type: 'album',
-						canEdit: false,
-						canDelete: false,
-					}),
-				],
-				null
-			)
-		).toBe(true);
+describe('selectListingRowsByChoice', () => {
+	const page = [
+		row({ id: 1, type: 'gallery' }),
+		row({ id: 2, type: 'album' }),
+		row({ id: 3, type: 'gallery' }),
+		row({
+			id: 4,
+			type: 'gallery',
+			canEdit: false,
+			canDelete: false,
+		}),
+	];
+
+	it('selects all selectable galleries, albums, or both', () => {
+		expect(selectListingRowsByChoice('gallery', page)).toEqual([
+			'gallery-1',
+			'gallery-3',
+		]);
+		expect(selectListingRowsByChoice('album', page)).toEqual(['album-2']);
+		expect(selectListingRowsByChoice('all', page)).toEqual([
+			'gallery-1',
+			'album-2',
+			'gallery-3',
+		]);
 	});
 });
 
@@ -212,20 +236,15 @@ describe('applyListingSelectionChange', () => {
 		});
 	});
 
-	it('select-all with a locked type keeps only that type on the page', () => {
+	it('lets a mixed selection shrink without re-locking to one type', () => {
 		expect(
 			applyListingSelectionChange({
-				currentSelection: ['gallery-1'],
-				nextSelection: [
-					'gallery-1',
-					'album-2',
-					'gallery-3',
-					'gallery-4',
-				],
+				currentSelection: ['gallery-1', 'album-2', 'gallery-3'],
+				nextSelection: ['gallery-1', 'album-2'],
 				pageRows: page,
 			})
 		).toEqual({
-			selection: ['gallery-1', 'gallery-3'],
+			selection: ['gallery-1', 'album-2'],
 			notice: null,
 		});
 	});
@@ -244,8 +263,90 @@ describe('applyListingSelectionChange', () => {
 	});
 });
 
+describe('resolveListingSelectionChange', () => {
+	const mixedPage = [
+		row({ id: 1, type: 'gallery' }),
+		row({ id: 2, type: 'album' }),
+		row({ id: 3, type: 'gallery' }),
+	];
+	const galleryPage = [
+		row({ id: 1, type: 'gallery' }),
+		row({ id: 3, type: 'gallery' }),
+	];
+
+	it('clears when next is empty', () => {
+		expect(
+			resolveListingSelectionChange({
+				currentSelection: ['gallery-1'],
+				nextSelection: [],
+				pageRows: mixedPage,
+			})
+		).toEqual({
+			selection: [],
+			notice: null,
+			chooserOptions: null,
+		});
+	});
+
+	it('clears when a non-empty selection receives a select-all proposal', () => {
+		expect(
+			resolveListingSelectionChange({
+				currentSelection: ['gallery-1'],
+				nextSelection: ['gallery-1', 'album-2', 'gallery-3'],
+				pageRows: mixedPage,
+			})
+		).toEqual({
+			selection: [],
+			notice: null,
+			chooserOptions: null,
+		});
+	});
+
+	it('opens the chooser on empty mixed select-all without changing selection', () => {
+		expect(
+			resolveListingSelectionChange({
+				currentSelection: [],
+				nextSelection: ['gallery-1', 'album-2', 'gallery-3'],
+				pageRows: mixedPage,
+			})
+		).toEqual({
+			selection: [],
+			notice: null,
+			chooserOptions: ['gallery', 'album', 'all'],
+		});
+	});
+
+	it('selects the only type on empty homogeneous select-all', () => {
+		expect(
+			resolveListingSelectionChange({
+				currentSelection: [],
+				nextSelection: ['gallery-1', 'gallery-3'],
+				pageRows: galleryPage,
+			})
+		).toEqual({
+			selection: ['gallery-1', 'gallery-3'],
+			notice: null,
+			chooserOptions: null,
+		});
+	});
+
+	it('delegates single-row checks to the type-lock policy', () => {
+		expect(
+			resolveListingSelectionChange({
+				currentSelection: ['gallery-1'],
+				nextSelection: ['gallery-1', 'album-2'],
+				pageRows: mixedPage,
+			})
+		).toEqual({
+			selection: ['gallery-1'],
+			notice: getListingSelectionIncompatibleNotice(),
+			chooserOptions: null,
+		});
+	});
+});
+
 describe('getListingSelectionIncompatibleNotice', () => {
-	it('explains that galleries and albums cannot mix', () => {
+	it('explains that galleries and albums cannot mix via row checks', () => {
 		expect(getListingSelectionIncompatibleNotice()).toBe(
 			'Select galleries or albums, not both.'
 		);

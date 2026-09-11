@@ -1,5 +1,5 @@
 /**
- * Listing selection policy — homogeneous type lock, select-all, eligibility.
+ * Listing selection policy — type lock, select-all chooser, eligibility.
  *
  * Pure helpers for checkbox multi-select on the current listing page.
  * Product chrome (checkboxes + listing bulk bar) lives in the gallery listing app;
@@ -7,6 +7,11 @@
  */
 
 import { __ } from '@wordpress/i18n';
+
+/**
+ * @typedef {'gallery'|'album'|'all'} ListingSelectAllChoice
+ * @typedef {'gallery'|'album'|'mixed'|null} ListingSelectionMode
+ */
 
 /**
  * Stable key matching DataViews `getItemId`.
@@ -42,44 +47,89 @@ export function isListingRowSelectable(item) {
  * @return {'gallery'|'album'|null} Locked type, or null when empty.
  */
 export function getListingSelectionLockedType(selection, pageRows) {
-	if (!Array.isArray(selection) || selection.length === 0) {
-		return null;
-	}
-	const rowsById = indexPageRows(pageRows);
-	for (const id of selection) {
-		const row = rowsById.get(id);
-		if (row?.type === 'gallery' || row?.type === 'album') {
-			return row.type;
-		}
+	const mode = getListingSelectionMode(selection, pageRows);
+	if (mode === 'gallery' || mode === 'album') {
+		return mode;
 	}
 	return null;
 }
 
 /**
- * Header select-all is unavailable on a mixed unlocked page.
- *
- * @param {Object[]|null|undefined}          pageRows
- * @param {'gallery'|'album'|null|undefined} lockedType
- * @return {boolean} Whether header select-all may run.
+ * @param {string[]|null|undefined} selection
+ * @param {Object[]|null|undefined} pageRows
+ * @return {ListingSelectionMode} Selection mode.
  */
-export function canUseListingSelectAll(pageRows, lockedType = null) {
-	if (lockedType === 'gallery' || lockedType === 'album') {
-		return true;
+export function getListingSelectionMode(selection, pageRows) {
+	if (!Array.isArray(selection) || selection.length === 0) {
+		return null;
 	}
+	const rowsById = indexPageRows(pageRows);
+	/** @type {Set<'gallery'|'album'>} */
 	const types = new Set();
+	for (const id of selection) {
+		const row = rowsById.get(id);
+		if (row?.type === 'gallery' || row?.type === 'album') {
+			types.add(row.type);
+		}
+	}
+	if (types.size === 0) {
+		return null;
+	}
+	if (types.size > 1) {
+		return 'mixed';
+	}
+	return types.has('album') ? 'album' : 'gallery';
+}
+
+/**
+ * Chooser choices for an empty mixed page. Empty when the page is homogeneous
+ * (header select-all selects that type directly).
+ *
+ * @param {Object[]|null|undefined} pageRows
+ * @return {ListingSelectAllChoice[]} Chooser options.
+ */
+export function getListingSelectAllChooserOptions(pageRows) {
+	const types = getSelectableListingTypes(pageRows);
+	if (types.length <= 1) {
+		return [];
+	}
+	/** @type {ListingSelectAllChoice[]} */
+	const options = [...types];
+	options.push('all');
+	return options;
+}
+
+/**
+ * @param {ListingSelectAllChoice}  choice
+ * @param {Object[]|null|undefined} pageRows
+ * @return {string[]} Selection ids for the choice on this page.
+ */
+export function selectListingRowsByChoice(choice, pageRows) {
+	/** @type {string[]} */
+	const ids = [];
 	for (const row of Array.isArray(pageRows) ? pageRows : []) {
 		if (!isListingRowSelectable(row)) {
 			continue;
 		}
-		if (row.type === 'gallery' || row.type === 'album') {
-			types.add(row.type);
+		if (choice === 'all') {
+			const id = listingSelectionItemId(row);
+			if (id) {
+				ids.push(id);
+			}
+			continue;
+		}
+		if (row.type === choice) {
+			const id = listingSelectionItemId(row);
+			if (id) {
+				ids.push(id);
+			}
 		}
 	}
-	return types.size <= 1;
+	return ids;
 }
 
 /**
- * @return {string} Short notice for mixed gallery/album selection.
+ * @return {string} Short notice for mixed gallery/album selection via row checks.
  */
 export function getListingSelectionIncompatibleNotice() {
 	return __(
@@ -89,10 +139,10 @@ export function getListingSelectionIncompatibleNotice() {
 }
 
 /**
- * Apply a proposed selection change under listing selection rules.
+ * Apply a proposed selection change under listing selection row-check rules.
  *
- * Current-page scope is the caller's responsibility (pass this page's rows).
  * Homogeneous lock: first selected type wins; incompatible adds are refused.
+ * Mixed selections (from header All) may shrink without re-locking.
  *
  * @param {{
  *   currentSelection?: string[],
@@ -129,7 +179,12 @@ export function applyListingSelectionChange({
 		return { selection: [], notice: null };
 	}
 
-	const lockedType = getListingSelectionLockedType(current, pageRows);
+	const mode = getListingSelectionMode(current, pageRows);
+	if (mode === 'mixed') {
+		return { selection: candidates, notice: null };
+	}
+
+	const lockedType = mode;
 	const preferredType =
 		lockedType || rowsById.get(candidates[0])?.type || null;
 
@@ -165,6 +220,70 @@ export function applyListingSelectionChange({
 }
 
 /**
+ * Resolve a DataViews selection change, including header select-all.
+ *
+ * Non-empty + select-all proposal → clear. Empty + mixed select-all → chooser.
+ * Empty + homogeneous select-all → select that type. Otherwise row-check policy.
+ *
+ * @param {{
+ *   currentSelection?: string[],
+ *   nextSelection?: string[],
+ *   pageRows?: Object[],
+ * }} options
+ * @return {{ selection: string[], notice: string|null, chooserOptions: ListingSelectAllChoice[]|null }} Resolved selection change.
+ */
+export function resolveListingSelectionChange({
+	currentSelection = [],
+	nextSelection = [],
+	pageRows = [],
+} = {}) {
+	const current = Array.isArray(currentSelection) ? currentSelection : [];
+	const next = Array.isArray(nextSelection) ? nextSelection : [];
+
+	if (next.length === 0) {
+		return { selection: [], notice: null, chooserOptions: null };
+	}
+
+	const selectAllProposal = isListingSelectAllProposal(next, pageRows);
+
+	if (current.length > 0 && selectAllProposal) {
+		return { selection: [], notice: null, chooserOptions: null };
+	}
+
+	if (current.length === 0 && selectAllProposal) {
+		const chooserOptions = getListingSelectAllChooserOptions(pageRows);
+		if (chooserOptions.length > 0) {
+			return {
+				selection: [],
+				notice: null,
+				chooserOptions,
+			};
+		}
+		const types = getSelectableListingTypes(pageRows);
+		const only = types[0] || null;
+		if (!only) {
+			return { selection: [], notice: null, chooserOptions: null };
+		}
+		return {
+			selection: selectListingRowsByChoice(only, pageRows),
+			notice: null,
+			chooserOptions: null,
+		};
+	}
+
+	const rowResult = applyListingSelectionChange({
+		currentSelection: current,
+		nextSelection: next,
+		pageRows,
+	});
+	return {
+		selection: rowResult.selection,
+		notice: rowResult.notice,
+		chooserOptions: null,
+	};
+}
+
+/**
  * DataViews bulk action that only enables the checkbox column.
  * Product bulk UI is the listing bulk bar (ticket 02+); footer stays hidden.
  *
@@ -180,6 +299,48 @@ export function getListingSelectionBulkActions() {
 			callback: () => {},
 		},
 	];
+}
+
+/**
+ * @param {Object[]|null|undefined} pageRows
+ * @return {('gallery'|'album')[]} Selectable types present on the page.
+ */
+function getSelectableListingTypes(pageRows) {
+	/** @type {Set<'gallery'|'album'>} */
+	const types = new Set();
+	for (const row of Array.isArray(pageRows) ? pageRows : []) {
+		if (!isListingRowSelectable(row)) {
+			continue;
+		}
+		if (row.type === 'gallery' || row.type === 'album') {
+			types.add(row.type);
+		}
+	}
+	/** @type {('gallery'|'album')[]} */
+	const ordered = [];
+	if (types.has('gallery')) {
+		ordered.push('gallery');
+	}
+	if (types.has('album')) {
+		ordered.push('album');
+	}
+	return ordered;
+}
+
+/**
+ * True when nextSelection covers every selectable row on the page (header select-all).
+ *
+ * @param {string[]}                nextSelection
+ * @param {Object[]|null|undefined} pageRows
+ * @return {boolean} Whether nextSelection is a select-all proposal.
+ */
+function isListingSelectAllProposal(nextSelection, pageRows) {
+	const selectable = selectListingRowsByChoice('all', pageRows);
+	if (selectable.length === 0) {
+		return false;
+	}
+	const nextSet = new Set(nextSelection);
+	return selectable.every((id) => nextSet.has(id));
 }
 
 /**

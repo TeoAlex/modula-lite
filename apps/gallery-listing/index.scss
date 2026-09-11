@@ -1697,17 +1697,35 @@
 	display: none !important;
 }
 
-/* Mixed unlocked page: header select-all unavailable until a type is locked. */
-.modula-gallery-listing--select-all-unavailable
-	.dataviews-view-table
-	thead
-	.dataviews-view-table-selection-checkbox {
-	display: none;
-}
+/* Header select-all is always visible; chooser handles mixed empty pages. */
 
 .modula-gallery-listing .dataviews-view-table__checkbox-column {
 	width: 40px;
 	padding-left: 20px !important;
+	vertical-align: middle;
+}
+
+.modula-gallery-listing .dataviews-view-table tbody td.dataviews-view-table__checkbox-column {
+	vertical-align: middle;
+}
+
+.modula-gallery-listing .dataviews-view-table-selection-checkbox {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	min-height: 2.5rem;
+}
+
+.modula-gallery-listing__select-all-chooser-copy {
+	margin: 0 0 16px;
+}
+
+.modula-gallery-listing__select-all-chooser-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
 }
 
 .modula-gallery-listing .dataviews-view-table tr td:first-child,

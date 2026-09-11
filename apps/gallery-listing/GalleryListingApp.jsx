@@ -20,12 +20,12 @@ import { ListingQuickEditModal } from './ListingQuickEditModal';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { shouldShowMixedStackNotice } from './listingMixedStackNotice';
 import { openListingApplyPreset } from './listingApplyPreset';
+import { ListingSelectAllChooserDialog } from './ListingSelectAllChooserDialog';
 import {
-	applyListingSelectionChange,
-	canUseListingSelectAll,
 	getListingSelectionBulkActions,
-	getListingSelectionLockedType,
 	listingSelectionItemId,
+	resolveListingSelectionChange,
+	selectListingRowsByChoice,
 } from './listingSelection';
 import { useClassicEditorPreferenceMutation } from './query/useClassicEditorPreferenceMutation';
 import { useTryBetaGalleryMutation } from './query/useTryBetaGalleryMutation';
@@ -90,6 +90,11 @@ export default function GalleryListingApp() {
 	const [selection, setSelection] = useState(/** @type {string[]} */ ([]));
 	const [selectionNotice, setSelectionNotice] = useState(
 		/** @type {string|null} */ (null)
+	);
+	const [selectAllChooserOptions, setSelectAllChooserOptions] = useState(
+		/** @type {import('./listingSelection').ListingSelectAllChoice[]|null} */ (
+			null
+		)
 	);
 	const { data, isLoading, isError, error, refetch } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
@@ -336,31 +341,37 @@ export default function GalleryListingApp() {
 		() => getListingSelectionBulkActions(),
 		[]
 	);
-	const lockedSelectionType = useMemo(
-		() => getListingSelectionLockedType(selection, rows),
-		[selection, rows]
-	);
-	const selectAllAvailable = canUseListingSelectAll(
-		rows,
-		lockedSelectionType
-	);
-
 	const handleChangeSelection = useCallback(
 		(nextSelection) => {
-			const result = applyListingSelectionChange({
+			const result = resolveListingSelectionChange({
 				currentSelection: selection,
 				nextSelection,
 				pageRows: rows,
 			});
 			setSelection(result.selection);
 			setSelectionNotice(result.notice);
+			setSelectAllChooserOptions(result.chooserOptions);
 		},
 		[selection, rows]
+	);
+
+	const cancelSelectAllChooser = useCallback(() => {
+		setSelectAllChooserOptions(null);
+	}, []);
+
+	const chooseSelectAll = useCallback(
+		(choice) => {
+			setSelection(selectListingRowsByChoice(choice, rows));
+			setSelectionNotice(null);
+			setSelectAllChooserOptions(null);
+		},
+		[rows]
 	);
 
 	useEffect(() => {
 		setSelection([]);
 		setSelectionNotice(null);
+		setSelectAllChooserOptions(null);
 	}, [
 		view.page,
 		view.perPage,
@@ -480,15 +491,7 @@ export default function GalleryListingApp() {
 	);
 
 	return (
-		<div
-			className={
-				selectAllAvailable
-					? 'modula-gallery-listing'
-					: 'modula-gallery-listing modula-gallery-listing--select-all-unavailable'
-			}
-			ref={listingRef}
-			tabIndex={-1}
-		>
+		<div className="modula-gallery-listing" ref={listingRef} tabIndex={-1}>
 			<header className="modula-gallery-listing__header">
 				<div className="modula-gallery-listing__header-brand">
 					{config.logoUrl ? (
@@ -671,6 +674,7 @@ export default function GalleryListingApp() {
 							onSelectionCleared={() => {
 								setSelection([]);
 								setSelectionNotice(null);
+								setSelectAllChooserOptions(null);
 							}}
 						/>
 						{activeSearch ? (
@@ -705,6 +709,11 @@ export default function GalleryListingApp() {
 				heroUrl={config.editorChoiceHeroUrl}
 				onClose={closeEditorChoice}
 				onChoose={handleEditorChoice}
+			/>
+			<ListingSelectAllChooserDialog
+				options={selectAllChooserOptions}
+				onChoose={chooseSelectAll}
+				onCancel={cancelSelectAllChooser}
 			/>
 		</div>
 	);

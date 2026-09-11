@@ -89,6 +89,21 @@ describe('getListingBulkDestructiveConfirmMessage', () => {
 			})
 		).toBe('Delete 2 albums permanently? This cannot be undone.');
 	});
+
+	it('uses neutral item copy for mixed selections', () => {
+		expect(
+			getListingBulkDestructiveConfirmMessage('trash', {
+				count: 3,
+				type: 'mixed',
+			})
+		).toBe('Move 3 items to the trash?');
+		expect(
+			getListingBulkDestructiveConfirmMessage('delete-permanently', {
+				count: 2,
+				type: 'mixed',
+			})
+		).toBe('Delete 2 items permanently? This cannot be undone.');
+	});
 });
 
 describe('getListingBulkDestructiveConfirmButtonLabel', () => {
@@ -218,6 +233,7 @@ describe('getListingBulkBarActions', () => {
 			id: 'apply-preset',
 			label: 'Apply preset',
 			requiresConfirm: false,
+			disabled: false,
 		});
 
 		const trash = getListingBulkBarActions({
@@ -245,6 +261,47 @@ describe('getListingBulkBarActions', () => {
 		expect(
 			notEditable.find((action) => action.id === 'apply-preset')?.items
 		).toEqual([expect.objectContaining({ id: 1 })]);
+	});
+
+	it('shows Apply preset disabled for entitled live mixed selections', () => {
+		const actions = getListingBulkBarActions({
+			selection: ['gallery-1', 'album-2'],
+			pageRows: [
+				row({ id: 1, type: 'gallery' }),
+				row({ id: 2, type: 'album' }),
+			],
+			canUseApplyPreset: true,
+		});
+		expect(actions.map((action) => action.id)).toEqual([
+			'apply-preset',
+			'trash',
+		]);
+		expect(actions[0]).toMatchObject({
+			id: 'apply-preset',
+			disabled: true,
+			requiresConfirm: false,
+			items: [],
+		});
+		expect(actions[0].disabledReason).toMatch(/galleries or albums/i);
+		expect(actions[1].confirmMessage).toBe('Move 2 items to the trash?');
+	});
+
+	it('offers Restore and Delete permanently for mixed trash selections', () => {
+		const actions = getListingBulkBarActions({
+			selection: ['gallery-1', 'album-2'],
+			pageRows: [
+				row({ id: 1, type: 'gallery', status: 'trash' }),
+				row({ id: 2, type: 'album', status: 'trash' }),
+			],
+			canUseApplyPreset: true,
+		});
+		expect(actions.map((action) => action.id)).toEqual([
+			'restore',
+			'delete-permanently',
+		]);
+		expect(
+			actions.find((a) => a.id === 'delete-permanently')?.confirmMessage
+		).toBe('Delete 2 items permanently? This cannot be undone.');
 	});
 
 	it('scopes each action to the rows eligible for that action', () => {

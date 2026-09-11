@@ -153,11 +153,11 @@ The search, status, and sort controls above the table (custom chrome over DataVi
 _Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer
 
 **Listing selection**:
-Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). A selection is homogeneous: all galleries or all albums — never mixed; the first checked row locks the type, and select-all means every row of that locked type on the page (no header select-all while the page is mixed and unlocked). Does not replace listing row actions or listing row hover actions.
-_Avoid_: DataViews default selection alone (product chrome is ours), cross-page select-all (v1 is current page only), mixed gallery+album selection
+Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). Row checks are type-locked: the first checked row locks gallery or album, and incompatible checks are refused. Header select-all is always available; with an empty selection on a mixed page it opens a chooser (Galleries / Albums / All — only types that have selectable rows, plus All when both exist); on a homogeneous page it selects that type directly; with a non-empty selection it clears. **All** yields a mixed selection for lifecycle bulk only. Does not replace listing row actions or listing row hover actions.
+_Avoid_: DataViews default selection alone (product chrome is ours), cross-page select-all (v1 is current page only), mixed selection via row checks (mixed only via header All)
 
 **Listing bulk bar**:
-Custom actions in the listing toolbar for the current listing selection. Live (non-trash): Move to trash; when Defaults-entitled, Apply preset. Trash view: Restore and Delete permanently — no Apply preset. Uses listing destructive confirm with a count for trash / permanent delete. Not Clear trash (that wipes all deletable trash without selection).
+Custom actions in the listing toolbar for the current listing selection. Live homogeneous: Move to trash; when Defaults-entitled, Apply preset. Live mixed: Move to trash; Apply preset is shown disabled when entitled (select galleries or albums only). Trash view: Restore and Delete permanently — no Apply preset. Uses listing destructive confirm with a count for trash / permanent delete. Not Clear trash (that wipes all deletable trash without selection).
 _Avoid_: DataViews bulk-actions footer, Bulk Editor (listing) (that is per-gallery images), classic CPT bulk dropdown
 
 **Clear trash (listing)**:
@@ -407,3 +407,19 @@ _Avoid_: WP upload, From Folder, SpeedUp
 **Library offload**:
 Copying attachments that already exist in the Media Library onto a storage connection (button in the organizer). Distinct from offload transfer (new files) and from ingest (remote key → attachment).
 _Avoid_: Sync, migrate, import from bucket (that is ingest of keys not yet in WordPress)
+
+**Modula Settings**:
+The site-wide Modula admin settings screen (menu Settings / `page=modula`). Not per-gallery or per-album configuration.
+_Avoid_: Settings panel (editor chrome), Grouped settings, Album grouped settings, troubleshooting options (legacy misc toggles)
+
+**Diagnostics**:
+The Modula Settings tab that hosts Modula Debug Log controls: enable toggle, status (active until, size), Download, and Clear. Not the legacy troubleshooting misc toggles.
+_Avoid_: Debug tab (unless used as synonym in UI copy), Troubleshooting, Site Health
+
+**Modula Debug Log**:
+A site-wide, support-facing record of instrumented Modula failures and errors, enabled from Diagnostics. Owned by Lite; Pro may add channels. Stored as a protected uploads file (JSON Lines), downloaded only via authenticated admin actions — not WordPress core `debug.log`, Site Health, or AI optimizer debug options. Default off; auto-disables after a fixed window but keeps the file until Clear; size-capped with truncate. No clipboard Copy in v1. Browser JS capture is out of v1.
+_Avoid_: WP_DEBUG log, troubleshooting, Site Health, AI debug, console.log
+
+**Debug log entry**:
+One JSON Lines object in the Modula Debug Log: timestamp, level, channel, message, and optional technical context (ids, route, error code) — never raw request bodies, tokens, or passwords. v1 writes only failures on core channels (REST settings, gallery/album persist, shortcode/bootstrap PHP), not success breadcrumbs or full request traces.
+_Avoid_: Log line (vague), telemetry event, Site Health field

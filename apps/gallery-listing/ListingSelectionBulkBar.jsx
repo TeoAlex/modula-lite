@@ -62,7 +62,7 @@ export function ListingSelectionBulkBar({
 	}
 
 	const runWithoutConfirm = async (action) => {
-		if (actionBusyId || pendingAction) {
+		if (actionBusyId || pendingAction || action.disabled) {
 			return;
 		}
 		setActionBusyId(action.id);
@@ -90,7 +90,7 @@ export function ListingSelectionBulkBar({
 	};
 
 	const openConfirm = (action) => {
-		if (actionBusyId || pendingAction || confirmBusy) {
+		if (actionBusyId || pendingAction || confirmBusy || action.disabled) {
 			return;
 		}
 		setPendingAction(action);
@@ -147,8 +147,16 @@ export function ListingSelectionBulkBar({
 						variant="secondary"
 						isDestructive={Boolean(action.isDestructive)}
 						isBusy={actionBusyId === action.id}
-						disabled={busy}
+						disabled={busy || Boolean(action.disabled)}
+						title={
+							action.disabled && action.disabledReason
+								? action.disabledReason
+								: undefined
+						}
 						onClick={() => {
+							if (action.disabled) {
+								return;
+							}
 							if (action.requiresConfirm) {
 								openConfirm(action);
 								return;

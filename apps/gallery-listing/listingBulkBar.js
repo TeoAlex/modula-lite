@@ -11,7 +11,10 @@ import {
 	getListingRowActionLabel,
 	isListingRowActionEligible,
 } from './listingRowActions';
-import { listingSelectionItemId } from './listingSelection';
+import {
+	getListingSelectionMode,
+	listingSelectionItemId,
+} from './listingSelection';
 
 /** @typedef {'trash'|'restore'|'delete-permanently'|'apply-preset'} ListingBulkBarActionId */
 /** @typedef {'trash'|'delete-permanently'} ListingBulkDestructiveConfirmAction */
@@ -25,6 +28,8 @@ import { listingSelectionItemId } from './listingSelection';
  * @property {string}                 [confirmMessage]     Count-based confirm copy.
  * @property {string}                 [confirmButtonLabel] Confirm button verb.
  * @property {Object[]}               items                Eligible rows for this action.
+ * @property {boolean}                [disabled]           Whether the control is disabled.
+ * @property {string}                 [disabledReason]     Reason shown when disabled.
  */
 
 /**
@@ -56,8 +61,8 @@ export function resolveListingSelectionRows(selection, pageRows) {
 }
 
 /**
- * @param {ListingBulkDestructiveConfirmAction}               actionId Action id.
- * @param {{ count?: number, type?: 'gallery'|'album'|null }} options  Count and locked type.
+ * @param {ListingBulkDestructiveConfirmAction}                       actionId Action id.
+ * @param {{ count?: number, type?: 'gallery'|'album'|'mixed'|null }} options  Count and selection mode.
  * @return {string} Confirm message.
  */
 export function getListingBulkDestructiveConfirmMessage(
@@ -65,9 +70,22 @@ export function getListingBulkDestructiveConfirmMessage(
 	{ count = 0, type = 'gallery' } = {}
 ) {
 	const n = Math.max(0, Number(count) || 0);
+	const isMixed = type === 'mixed';
 	const isAlbum = type === 'album';
 
 	if (actionId === 'trash') {
+		if (isMixed) {
+			return sprintf(
+				/* translators: %d: number of selected items */
+				_n(
+					'Move %d item to the trash?',
+					'Move %d items to the trash?',
+					n,
+					'modula-best-grid-gallery'
+				),
+				n
+			);
+		}
 		if (isAlbum) {
 			return sprintf(
 				/* translators: %d: number of albums */
@@ -85,6 +103,19 @@ export function getListingBulkDestructiveConfirmMessage(
 			_n(
 				'Move %d gallery to the trash?',
 				'Move %d galleries to the trash?',
+				n,
+				'modula-best-grid-gallery'
+			),
+			n
+		);
+	}
+
+	if (isMixed) {
+		return sprintf(
+			/* translators: %d: number of selected items */
+			_n(
+				'Delete %d item permanently? This cannot be undone.',
+				'Delete %d items permanently? This cannot be undone.',
 				n,
 				'modula-best-grid-gallery'
 			),
@@ -128,7 +159,8 @@ export function getListingBulkDestructiveConfirmButtonLabel(actionId) {
 /**
  * Bulk actions for the current listing selection.
  *
- * Live: Move to trash; Apply preset when Defaults-entitled.
+ * Live homogeneous: Move to trash; Apply preset when Defaults-entitled.
+ * Live mixed: Move to trash; Apply preset shown disabled when entitled.
  * Trash: Restore (no confirm) and Delete permanently (confirm with count).
  *
  * @param {{
@@ -148,28 +180,49 @@ export function getListingBulkBarActions({
 		return [];
 	}
 
-	const lockedType =
-		selected[0]?.type === 'album' || selected[0]?.type === 'gallery'
-			? selected[0].type
-			: null;
+	const mode = getListingSelectionMode(selection, pageRows);
+	const confirmType =
+		mode === 'gallery' || mode === 'album' || mode === 'mixed'
+			? mode
+			: 'gallery';
 	const isTrashSelection = selected.every((row) => row.status === 'trash');
 	/** @type {ListingBulkBarAction[]} */
 	const actions = [];
 
 	if (!isTrashSelection) {
 		const liveItems = selected.filter((row) => row.status !== 'trash');
+		const isMixed = mode === 'mixed';
 		const liveHomogeneous =
-			lockedType &&
+			!isMixed &&
+			(mode === 'gallery' || mode === 'album') &&
 			liveItems.length > 0 &&
-			liveItems.every((row) => row.type === lockedType);
-		if (canUseApplyPreset && liveHomogeneous) {
-			const applyItems = liveItems.filter((row) => row.canEdit === true);
-			if (applyItems.length > 0) {
+			liveItems.every((row) => row.type === mode);
+
+		if (canUseApplyPreset && liveItems.length > 0) {
+			if (liveHomogeneous) {
+				const applyItems = liveItems.filter(
+					(row) => row.canEdit === true
+				);
+				if (applyItems.length > 0) {
+					actions.push({
+						id: 'apply-preset',
+						label: __('Apply preset', 'modula-best-grid-gallery'),
+						requiresConfirm: false,
+						disabled: false,
+						items: applyItems,
+					});
+				}
+			} else if (isMixed) {
 				actions.push({
 					id: 'apply-preset',
 					label: __('Apply preset', 'modula-best-grid-gallery'),
 					requiresConfirm: false,
-					items: applyItems,
+					disabled: true,
+					disabledReason: __(
+						'Select galleries or albums only to apply a preset.',
+						'modula-best-grid-gallery'
+					),
+					items: [],
 				});
 			}
 		}
@@ -185,7 +238,7 @@ export function getListingBulkBarActions({
 				requiresConfirm: true,
 				confirmMessage: getListingBulkDestructiveConfirmMessage(
 					'trash',
-					{ count: trashItems.length, type: lockedType }
+					{ count: trashItems.length, type: confirmType }
 				),
 				confirmButtonLabel:
 					getListingBulkDestructiveConfirmButtonLabel('trash'),
@@ -218,7 +271,7 @@ export function getListingBulkBarActions({
 			requiresConfirm: true,
 			confirmMessage: getListingBulkDestructiveConfirmMessage(
 				'delete-permanently',
-				{ count: deleteItems.length, type: lockedType }
+				{ count: deleteItems.length, type: confirmType }
 			),
 			confirmButtonLabel:
 				getListingBulkDestructiveConfirmButtonLabel(
