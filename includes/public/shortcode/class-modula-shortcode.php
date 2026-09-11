@@ -188,14 +188,6 @@ class Modula_Shortcode {
 		$gallery = get_post( $atts['id'] );
 
 		if ( null === $gallery || 'private' === $gallery->post_status && ! is_user_logged_in() ) {
-			Modula_Debug_Log::log_failure(
-				Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
-				'classic shortcode gallery unavailable',
-				array(
-					'gallery_id' => absint( $atts['id'] ),
-					'error_code' => 'classic_unavailable',
-				)
-			);
 			return;
 		}
 

@@ -253,28 +253,10 @@ class Modula_Rest_Api {
 		return new \WP_REST_Response( true, 200 );
 	}
 
-	public function settings_permissions_check( $request = null ) {
+	public function settings_permissions_check() {
 
 		// Check if the user has the capability to manage options
-		if ( current_user_can( 'manage_options' ) ) {
-			return true;
-		}
-
-		if ( $request instanceof \WP_REST_Request ) {
-			$route = (string) $request->get_route();
-			if ( false !== strpos( $route, '/general-settings' ) ) {
-				Modula_Debug_Log::log_failure(
-					Modula_Debug_Log::CHANNEL_SETTINGS_REST,
-					'general-settings permission denied',
-					array(
-						'route'      => $route,
-						'error_code' => 'rest_forbidden',
-					)
-				);
-			}
-		}
-
-		return false;
+		return current_user_can( 'manage_options' );
 	}
 
 	/**
