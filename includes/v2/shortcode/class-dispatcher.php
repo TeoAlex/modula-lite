@@ -51,6 +51,14 @@ class Dispatcher {
 		if ( $gallery_id && \Modula\V2\Beta_Settings::is_beta_gallery( $gallery_id ) ) {
 			// Classic-first mix: another [modula] already ran the classic renderer this request.
 			if ( class_exists( 'Modula_Shortcode', false ) && \Modula_Shortcode::classic_stack_has_rendered() ) {
+				\Modula_Debug_Log::log_failure(
+					\Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+					'beta gallery blocked by classic stack on page',
+					array(
+						'gallery_id' => $gallery_id,
+						'error_code' => 'mixed_stack',
+					)
+				);
 				return self::mixed_stack_error_html();
 			}
 			return $this->visitor_gallery->render( $atts );

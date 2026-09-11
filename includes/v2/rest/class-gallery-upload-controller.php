@@ -907,6 +907,14 @@ class Gallery_Upload_Controller {
 	public static function save_merged_items( $request ) {
 		$upload = \Modula_Gallery_Upload::get_instance();
 		if ( ! $upload->check_user_upload_rights() ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_GALLERY_PERSIST,
+				'gallery items merge save forbidden',
+				array(
+					'gallery_id' => (int) $request['id'],
+					'error_code' => 'modula_forbidden',
+				)
+			);
 			return new \WP_Error(
 				'modula_forbidden',
 				__( 'You do not have the rights to upload files.', 'modula-best-grid-gallery' ),
@@ -915,11 +923,27 @@ class Gallery_Upload_Controller {
 		}
 		$prepared = self::prepare_gallery_write( $request );
 		if ( is_wp_error( $prepared ) ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_GALLERY_PERSIST,
+				'gallery items merge prepare failed',
+				array(
+					'gallery_id' => (int) $request['id'],
+					'error_code' => $prepared->get_error_code(),
+				)
+			);
 			return $prepared;
 		}
 		$gallery_id = $prepared;
 		$params     = $request->get_json_params();
 		if ( ! is_array( $params ) || ! isset( $params['items'] ) || ! is_array( $params['items'] ) ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_GALLERY_PERSIST,
+				'gallery items merge save rejected: invalid items',
+				array(
+					'gallery_id' => (int) $gallery_id,
+					'error_code' => 'modula_bad_request',
+				)
+			);
 			return new \WP_Error(
 				'modula_bad_request',
 				__( 'Invalid items payload.', 'modula-best-grid-gallery' ),
@@ -928,6 +952,14 @@ class Gallery_Upload_Controller {
 		}
 		$result = \Modula\V2\Meta_Sync::persist_merged_gallery_items( $gallery_id, $params['items'] );
 		if ( is_wp_error( $result ) ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_GALLERY_PERSIST,
+				'gallery items merge save failed',
+				array(
+					'gallery_id' => (int) $gallery_id,
+					'error_code' => $result->get_error_code(),
+				)
+			);
 			return $result;
 		}
 		return self::write_response( $gallery_id, array( 'ok' => true ) );

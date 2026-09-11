@@ -43,6 +43,21 @@ class Modula_Debug_Log {
 	const TTL_DAYS = 7;
 
 	/**
+	 * Failure channel: general-settings REST.
+	 */
+	const CHANNEL_SETTINGS_REST = 'settings.rest';
+
+	/**
+	 * Failure channel: gallery settings / items persist.
+	 */
+	const CHANNEL_GALLERY_PERSIST = 'gallery.persist';
+
+	/**
+	 * Failure channel: shortcode / visitor bootstrap.
+	 */
+	const CHANNEL_SHORTCODE_BOOTSTRAP = 'shortcode.bootstrap';
+
+	/**
 	 * Context keys that must never be stored.
 	 *
 	 * @var string[]
@@ -86,6 +101,18 @@ class Modula_Debug_Log {
 	 */
 	public static function reset_instance_for_tests() {
 		self::$instance = null;
+	}
+
+	/**
+	 * Thin failure write for call sites (no-op when inactive).
+	 *
+	 * @param string               $channel Channel id.
+	 * @param string               $message Message.
+	 * @param array<string, mixed> $context Optional context.
+	 * @return void
+	 */
+	public static function log_failure( $channel, $message, $context = array() ) {
+		self::get_instance()->write( 'error', $channel, $message, $context );
 	}
 
 	/**

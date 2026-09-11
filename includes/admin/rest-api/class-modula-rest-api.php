@@ -169,6 +169,15 @@ class Modula_Rest_Api {
 		$settings = $request->get_json_params();
 
 		if ( empty( $settings ) || ! is_array( $settings ) ) {
+			Modula_Debug_Log::log_failure(
+				Modula_Debug_Log::CHANNEL_SETTINGS_REST,
+				'general-settings save rejected: empty body',
+				array(
+					'route'      => '/modula-best-grid-gallery/v1/general-settings',
+					'error_code' => 'empty_body',
+					'status'     => 400,
+				)
+			);
 			return new \WP_REST_Response( 'No settings to save.', 400 );
 		}
 
@@ -244,10 +253,28 @@ class Modula_Rest_Api {
 		return new \WP_REST_Response( true, 200 );
 	}
 
-	public function settings_permissions_check() {
+	public function settings_permissions_check( $request = null ) {
 
 		// Check if the user has the capability to manage options
-		return current_user_can( 'manage_options' );
+		if ( current_user_can( 'manage_options' ) ) {
+			return true;
+		}
+
+		if ( $request instanceof \WP_REST_Request ) {
+			$route = (string) $request->get_route();
+			if ( false !== strpos( $route, '/general-settings' ) ) {
+				Modula_Debug_Log::log_failure(
+					Modula_Debug_Log::CHANNEL_SETTINGS_REST,
+					'general-settings permission denied',
+					array(
+						'route'      => $route,
+						'error_code' => 'rest_forbidden',
+					)
+				);
+			}
+		}
+
+		return false;
 	}
 
 	/**

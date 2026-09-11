@@ -339,6 +339,27 @@ modula_debug_log_assert( ! $threw, 'unwritable write does not throw' );
 // --- Option key constant for uninstall ---
 modula_debug_log_assert( 'modula_debug_log' === Modula_Debug_Log::OPTION_KEY, 'option key is modula_debug_log' );
 
+// --- Channel constants + log_failure helper ---
+modula_debug_log_assert( 'settings.rest' === Modula_Debug_Log::CHANNEL_SETTINGS_REST, 'settings.rest channel' );
+modula_debug_log_assert( 'gallery.persist' === Modula_Debug_Log::CHANNEL_GALLERY_PERSIST, 'gallery.persist channel' );
+modula_debug_log_assert( 'shortcode.bootstrap' === Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP, 'shortcode.bootstrap channel' );
+modula_debug_log_reset_harness();
+Modula_Debug_Log::log_failure( Modula_Debug_Log::CHANNEL_SETTINGS_REST, 'should not write when inactive', array() );
+modula_debug_log_assert( empty( Modula_Debug_Log::get_instance()->get_status()['has_file'] ), 'log_failure no-op when inactive' );
+Modula_Debug_Log::get_instance()->enable();
+Modula_Debug_Log::log_failure(
+	Modula_Debug_Log::CHANNEL_GALLERY_PERSIST,
+	'instrumented failure',
+	array(
+		'gallery_id' => 9,
+		'error_code' => 'rest_empty_request',
+	)
+);
+$payload = Modula_Debug_Log::get_instance()->get_download_payload();
+$entry   = json_decode( trim( $payload['body'] ), true );
+modula_debug_log_assert( 'gallery.persist' === ( $entry['channel'] ?? '' ), 'log_failure writes channel' );
+modula_debug_log_assert( 'instrumented failure' === ( $entry['message'] ?? '' ), 'log_failure writes message' );
+
 // Cleanup temp dir.
 if ( is_dir( $GLOBALS['modula_test_upload_basedir'] ) ) {
 	modula_debug_log_rrmdir( $GLOBALS['modula_test_upload_basedir'] );

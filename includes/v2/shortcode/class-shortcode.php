@@ -78,16 +78,37 @@ class Shortcode {
 
 		$gallery_id = $this->validate_gallery_id( $atts['id'] );
 		if ( ! $gallery_id ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+				'shortcode missing gallery id',
+				array( 'error_code' => 'missing_id' )
+			);
 			return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 		}
 
 		$gallery = $this->get_gallery_post( $gallery_id );
 		if ( ! $gallery ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+				'gallery post unavailable',
+				array(
+					'gallery_id' => $gallery_id,
+					'error_code' => 'gallery_unavailable',
+				)
+			);
 			return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 		}
 
 		$settings = $this->get_gallery_settings( $gallery_id, $atts['align'] );
 		if ( empty( $settings ) ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+				'gallery settings unavailable',
+				array(
+					'gallery_id' => $gallery_id,
+					'error_code' => 'settings_unavailable',
+				)
+			);
 			return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 		}
 
@@ -99,6 +120,14 @@ class Shortcode {
 		$shuffle_seed = null;
 		$images       = $this->get_gallery_images( $gallery_id, $settings['flat'], 'public', $shuffle_seed );
 		if ( empty( $images ) ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+				'gallery has no images',
+				array(
+					'gallery_id' => $gallery_id,
+					'error_code' => 'empty_catalog',
+				)
+			);
 			return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 		}
 

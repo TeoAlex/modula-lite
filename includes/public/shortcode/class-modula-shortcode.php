@@ -171,6 +171,11 @@ class Modula_Shortcode {
 		$atts     = wp_parse_args( $raw_atts, $default_atts );
 
 		if ( ! $atts['id'] ) {
+			Modula_Debug_Log::log_failure(
+				Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+				'classic shortcode missing gallery id',
+				array( 'error_code' => 'classic_missing_id' )
+			);
 			return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 		}
 
@@ -183,6 +188,14 @@ class Modula_Shortcode {
 		$gallery = get_post( $atts['id'] );
 
 		if ( null === $gallery || 'private' === $gallery->post_status && ! is_user_logged_in() ) {
+			Modula_Debug_Log::log_failure(
+				Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+				'classic shortcode gallery unavailable',
+				array(
+					'gallery_id' => absint( $atts['id'] ),
+					'error_code' => 'classic_unavailable',
+				)
+			);
 			return;
 		}
 
@@ -202,6 +215,14 @@ class Modula_Shortcode {
 			);
 
 			if ( empty( $gallery_posts ) ) {
+				Modula_Debug_Log::log_failure(
+					Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+					'classic shortcode gallery not found',
+					array(
+						'gallery_id' => absint( $atts['id'] ),
+						'error_code' => 'classic_not_found',
+					)
+				);
 				return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 			}
 
@@ -270,6 +291,14 @@ class Modula_Shortcode {
 		$images = apply_filters( 'modula_gallery_images', $images, $settings );
 
 		if ( empty( $settings ) || empty( $images ) ) {
+			Modula_Debug_Log::log_failure(
+				Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+				'classic shortcode empty settings or images',
+				array(
+					'gallery_id' => absint( $atts['id'] ),
+					'error_code' => 'classic_empty',
+				)
+			);
 			return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 		}
 
