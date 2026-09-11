@@ -130,9 +130,7 @@
 	max-width: none;
 }
 
-.modula-gallery-listing-wrap
-	.modula-gallery-listing
-	.modula-gallery-listing__clear-trash.components-button.is-secondary.is-destructive {
+.modula-gallery-listing-wrap .modula-gallery-listing .modula-gallery-listing__clear-trash.components-button.is-secondary.is-destructive {
 	flex-shrink: 0;
 	height: var(--listing-control-height);
 	min-height: var(--listing-control-height);
@@ -151,9 +149,7 @@
 	flex-shrink: 0;
 }
 
-.modula-gallery-listing-wrap
-	.modula-gallery-listing
-	.modula-gallery-listing__bulk-bar-action.components-button.is-secondary {
+.modula-gallery-listing-wrap .modula-gallery-listing .modula-gallery-listing__bulk-bar-action.components-button.is-secondary {
 	flex-shrink: 0;
 	height: var(--listing-control-height);
 	min-height: var(--listing-control-height);
@@ -164,9 +160,7 @@
 	line-height: 1;
 }
 
-.modula-gallery-listing-wrap
-	.modula-gallery-listing
-	.modula-gallery-listing__bulk-bar-action.components-button.is-secondary.is-destructive {
+.modula-gallery-listing-wrap .modula-gallery-listing .modula-gallery-listing__bulk-bar-action.components-button.is-secondary.is-destructive {
 	box-shadow: inset 0 0 0 1px currentColor;
 }
 
@@ -978,8 +972,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 2px 8px;
-	margin-top: 4px;
+	gap: 0 12px;
+	margin-top: 2px;
 	font-size: 12px;
 	line-height: 1.4;
 	opacity: 0;
@@ -997,20 +991,22 @@
 .modula-gallery-listing__row-hover-action {
 	appearance: none;
 	margin: 0;
-	padding: 3px 4px;
-	min-height: 24px;
+	/* No horizontal padding — keeps “Edit” flush with the title/layout above. */
+	padding: 0;
+	min-height: 0;
 	border: 0;
-	border-radius: 4px;
+	border-radius: 2px;
 	background: transparent;
 	color: var(--mod-ui-ink-2);
 	font: inherit;
+	line-height: inherit;
 	cursor: pointer;
 	text-decoration: none;
 
 	&:hover,
 	&:focus-visible {
-		background: var(--mod-ui-chrome-2);
 		color: var(--mod-ui-ink);
+		text-decoration: underline;
 	}
 
 	&:focus-visible {
@@ -1023,13 +1019,14 @@
 
 		&:hover,
 		&:focus-visible {
-			background: #fcf0f1;
 			color: #8a2424;
+			background: transparent;
 		}
 	}
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (hover: none),
+(pointer: coarse) {
 
 	.modula-gallery-listing__row-hover-actions {
 		opacity: 1;
@@ -1290,7 +1287,8 @@
 	}
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (hover: none),
+(pointer: coarse) {
 
 	.components-modal__frame.modula-listing-quick-edit {
 		--listing-control-height: 44px;
