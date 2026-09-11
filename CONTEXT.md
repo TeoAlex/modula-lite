@@ -109,8 +109,16 @@ Per-post meta (`_modula_classic_editor_preferred`) set when you choose Not now o
 _Avoid_: New gallery editor choice (no persistence there), New album editor choice, Convert to beta, Try the beta (that is the duplicate-and-open path when you choose Try the new editor on open)
 
 **Convert to new editor**:
-In-place switch of a classic gallery or classic album to `_modula_beta` on the listing: same post, same shortcode. Listing row action under ⋮. For albums, offered only when Albums editor takeover is available. Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
-_Avoid_: Try the beta (duplicate), Convert to beta (legacy admin label on edit.php list table)
+In-place switch of a classic gallery or classic album to `_modula_beta` on the listing: same post, same shortcode. Listing row action under ⋮. For albums, offered only when Albums editor takeover is available. For galleries, writing **classic settings backup** from current flat `modula-settings` (replaces any previous backup). Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
+_Avoid_: Try the beta (duplicate), Convert to beta (legacy admin label on edit.php list table), Restore classic editor
+
+**Classic settings backup**:
+A copy of a gallery’s flat `modula-settings` stored in `_modula_classic_settings_backup` when the admin runs Convert to new editor from the listing. Written only for galleries (not albums in v1). Replaced on each Convert from classic. Used by Restore classic editor. Not a full site backup; images are not included.
+_Avoid_: Pre-beta snapshot (vague), classic editor preference, Try the beta (that keeps a whole classic post)
+
+**Restore classic editor**:
+Listing row action under ⋮ on a Beta gallery that has a classic settings backup. Confirms, restores flat `modula-settings` from the backup, clears `_modula_beta`, deletes `modula_settings_v2`, keeps the backup meta, same shortcode. Hidden when no backup exists (e.g. galleries created as Beta or converted before backups). Not on albums in v1. Not on listing row hover actions.
+_Avoid_: Convert to new editor, Convert to classic, Switch to old editor, flag-only clear of `_modula_beta`
 
 **Listing row badge**:
 A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), or In Album. Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
@@ -189,7 +197,7 @@ The shortcuts in a permanently reserved space under a listing row title and layo
 _Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal), Apply preset (listing)
 
 **Listing row actions**:
-The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries always; classic albums only when Albums editor takeover is available) / View on site, then Copy shortcode / Duplicate, then Apply preset when Defaults-entitled (not on trash), then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged). Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; Restore does not. Listing selection is separate (checkboxes). No Export.
+The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries always; classic albums only when Albums editor takeover is available) / Restore classic editor (Beta galleries with a classic settings backup only) / View on site, then Copy shortcode / Duplicate, then Apply preset when Defaults-entitled (not on trash), then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged) and writes classic settings backup for galleries. Restore classic editor confirms, restores the backup into flat settings, clears `_modula_beta`, and deletes `modula_settings_v2`. Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; trash Restore does not. Restore classic editor requires a ConfirmDialog. Listing selection is separate (checkboxes). No Export.
 _Avoid_: Listing bulk bar (that is multi-row), WP list-table row actions (when you mean this menu alone), listing row hover actions, Quick edit (listing), Bulk Editor (listing), Export gallery
 
 **Apply preset (listing)**:
