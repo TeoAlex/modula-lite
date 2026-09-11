@@ -635,9 +635,21 @@ export default function GalleryListingApp() {
 							statusCounts={statusCounts}
 							hasAlbums={config.hasAlbums}
 							isPro={config.isPro}
+							selection={selection}
+							pageRows={rows}
+							trashListingRows={
+								rowActionHandlers.trashListingRows
+							}
+							restoreListingRows={
+								rowActionHandlers.restoreListingRows
+							}
 							deleteListingRows={
 								rowActionHandlers.deleteListingRows
 							}
+							onSelectionCleared={() => {
+								setSelection([]);
+								setSelectionNotice(null);
+							}}
 						/>
 						{activeSearch ? (
 							<ListingSearchSummary
