@@ -68,8 +68,48 @@ describe('getListingRowHoverActions', () => {
 		expect(trash?.isDestructive).toBe(true);
 	});
 
-	it('returns no hover actions for trash rows', () => {
-		expect(getListingRowHoverActions(row({ status: 'trash' }))).toEqual([]);
+	it('returns Restore | Delete permanently for trash rows', () => {
+		expect(
+			getListingRowHoverActions(row({ status: 'trash' })).map(
+				(action) => action.id
+			)
+		).toEqual(['restore', 'delete-permanently']);
+	});
+
+	it('uses Restore and Delete permanently labels on trash rows', () => {
+		const actions = getListingRowHoverActions(row({ status: 'trash' }));
+		expect(actions.map((action) => action.label)).toEqual([
+			'Restore',
+			'Delete permanently',
+		]);
+		expect(
+			actions.find((action) => action.id === 'delete-permanently')
+				?.isDestructive
+		).toBe(true);
+	});
+
+	it('omits Restore when the admin cannot edit a trash row', () => {
+		expect(
+			getListingRowHoverActions(
+				row({ status: 'trash', canEdit: false })
+			).map((action) => action.id)
+		).toEqual(['delete-permanently']);
+	});
+
+	it('omits Delete permanently when the admin cannot delete a trash row', () => {
+		expect(
+			getListingRowHoverActions(
+				row({ status: 'trash', canDelete: false })
+			).map((action) => action.id)
+		).toEqual(['restore']);
+	});
+
+	it('returns no hover actions for trash rows the admin cannot restore or delete', () => {
+		expect(
+			getListingRowHoverActions(
+				row({ status: 'trash', canEdit: false, canDelete: false })
+			)
+		).toEqual([]);
 	});
 
 	it('omits Edit when there is no edit URL', () => {

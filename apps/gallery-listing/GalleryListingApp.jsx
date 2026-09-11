@@ -564,6 +564,9 @@ export default function GalleryListingApp() {
 							statusCounts={statusCounts}
 							hasAlbums={config.hasAlbums}
 							isPro={config.isPro}
+							deleteListingRows={
+								rowActionHandlers.deleteListingRows
+							}
 						/>
 						{activeSearch ? (
 							<ListingSearchSummary

@@ -83,7 +83,8 @@ export function getListingFields({
 	requestGalleryEdit,
 	requestQuickEdit,
 } = {}) {
-	const { trashListingRows } = rowActionHandlers;
+	const { trashListingRows, restoreListingRows, deleteListingRows } =
+		rowActionHandlers;
 	const fields = [
 		{
 			id: 'preview',
@@ -155,6 +156,8 @@ export function getListingFields({
 							requestGalleryEdit={requestGalleryEdit}
 							requestQuickEdit={requestQuickEdit}
 							trashListingRows={trashListingRows}
+							restoreListingRows={restoreListingRows}
+							deleteListingRows={deleteListingRows}
 						/>
 					</div>
 				);
