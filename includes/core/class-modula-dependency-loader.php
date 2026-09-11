@@ -28,6 +28,7 @@ class Modula_Dependency_Loader
 			'core/assets/class-modula-script-manager.php',
 			'public/helpers/modula-helper-functions.php',
 			'features/troubleshoot/class-modula-troubleshooting.php',
+			'features/debug-log/class-modula-debug-log.php',
 			'features/grid/class-modula-grid.php',
 			'core/assets/class-modula-scripts.php',
 		),
