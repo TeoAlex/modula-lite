@@ -156,8 +156,8 @@ class Modula_Debug_Log {
 			$entry = array(
 				'ts'      => gmdate( 'c', $this->now() ),
 				'level'   => sanitize_key( (string) $level ),
-				'channel' => (string) $channel,
-				'message' => (string) $message,
+				'channel' => $this->sanitize_channel( $channel ),
+				'message' => $this->sanitize_message( $message ),
 			);
 
 			$clean = $this->sanitize_context( $context );
@@ -324,6 +324,62 @@ class Modula_Debug_Log {
 	}
 
 	/**
+	 * @param mixed $channel Channel.
+	 * @return string
+	 */
+	private function sanitize_channel( $channel ) {
+		$channel = sanitize_text_field( (string) $channel );
+		if ( strlen( $channel ) > 100 ) {
+			$channel = substr( $channel, 0, 100 );
+		}
+		return $channel;
+	}
+
+	/**
+	 * @param mixed $message Message.
+	 * @return string
+	 */
+	private function sanitize_message( $message ) {
+		$message = sanitize_text_field( (string) $message );
+		if ( strlen( $message ) > 1000 ) {
+			$message = substr( $message, 0, 1000 );
+		}
+		return $message;
+	}
+
+	/**
+	 * @param string $key Normalized context key.
+	 * @return bool
+	 */
+	private function is_forbidden_context_key( $key ) {
+		if ( in_array( $key, self::FORBIDDEN_CONTEXT_KEYS, true ) ) {
+			return true;
+		}
+		foreach ( array( 'password', 'passwd', 'token', 'secret', 'authorization', 'cookie' ) as $needle ) {
+			if ( false !== strpos( $key, $needle ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Heuristic: drop values that look like embedded secrets.
+	 *
+	 * @param string $value Value.
+	 * @return bool
+	 */
+	private function string_looks_like_secret( $value ) {
+		if ( preg_match( '/(password|passwd|secret|access_token|refresh_token)\s*[:=]/i', $value ) ) {
+			return true;
+		}
+		if ( preg_match( '/^Bearer\s+\S+/i', $value ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
 	 * @param array<string, mixed> $context Context.
 	 * @return array<string, mixed>
 	 */
@@ -333,17 +389,22 @@ class Modula_Debug_Log {
 		}
 		$out = array();
 		foreach ( $context as $key => $value ) {
-			$key_s = is_string( $key ) ? strtolower( $key ) : (string) $key;
-			if ( in_array( $key_s, self::FORBIDDEN_CONTEXT_KEYS, true ) ) {
+			$normalized_key = is_string( $key ) ? strtolower( $key ) : (string) $key;
+			if ( $this->is_forbidden_context_key( $normalized_key ) ) {
 				continue;
 			}
 			if ( is_array( $value ) || is_object( $value ) ) {
 				continue;
 			}
-			if ( is_string( $value ) && strlen( $value ) > 500 ) {
-				$value = substr( $value, 0, 500 );
+			if ( is_string( $value ) ) {
+				if ( $this->string_looks_like_secret( $value ) ) {
+					continue;
+				}
+				if ( strlen( $value ) > 500 ) {
+					$value = substr( $value, 0, 500 );
+				}
 			}
-			$out[ $key_s ] = $value;
+			$out[ $normalized_key ] = $value;
 		}
 		return $out;
 	}

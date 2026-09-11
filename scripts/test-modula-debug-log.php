@@ -186,6 +186,19 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sanitize_text_field' ) ) {
+	/**
+	 * @param mixed $value Value.
+	 * @return string
+	 */
+	function sanitize_text_field( $value ) {
+		$value = (string) $value;
+		$value = strip_tags( $value );
+		$value = preg_replace( '/[\r\n\t]+/', ' ', $value );
+		return trim( $value );
+	}
+}
+
 if ( ! function_exists( 'wp_json_encode' ) ) {
 	/**
 	 * @param mixed $data Data.
@@ -300,14 +313,14 @@ modula_debug_log_assert( is_file( $dir . '/.htaccess' ), '.htaccess deny present
 modula_debug_log_reset_harness();
 $log = Modula_Debug_Log::get_instance();
 $log->enable();
-$big = str_repeat( 'x', 80000 );
-for ( $i = 0; $i < 40; $i++ ) {
-	$log->write( 'error', 'settings.rest', 'bulk-' . $i . '-' . $big, array( 'n' => $i ) );
+$chunk = str_repeat( 'x', 400 );
+for ( $i = 0; $i < 6000; $i++ ) {
+	$log->write( 'error', 'settings.rest', 'bulk-' . $i . '-' . $chunk, array( 'n' => $i ) );
 }
 $status = $log->get_status();
 modula_debug_log_assert( (int) $status['size'] <= Modula_Debug_Log::MAX_BYTES, 'size under cap' );
 $payload = $log->get_download_payload();
-modula_debug_log_assert( false !== strpos( $payload['body'], 'bulk-39-' ), 'newest entries retained' );
+modula_debug_log_assert( false !== strpos( $payload['body'], 'bulk-5999-' ), 'newest entries retained' );
 
 // --- Unwritable uploads: write does not throw ---
 modula_debug_log_reset_harness();
