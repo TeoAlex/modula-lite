@@ -131,6 +131,26 @@ class Modula_Rest_Api {
 				'permission_callback' => array( $this, 'settings_permissions_check' ),
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'/debug-log',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'debug_log_action' ),
+				'permission_callback' => array( 'Modula_Debug_Log_Rest', 'permissions_check' ),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/debug-log/download',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'debug_log_download' ),
+				'permission_callback' => array( 'Modula_Debug_Log_Rest', 'permissions_check' ),
+			)
+		);
 	}
 
 	public function get_settings() {
@@ -220,6 +240,29 @@ class Modula_Rest_Api {
 
 		// Check if the user has the capability to manage options
 		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * Diagnostics: enable / disable / clear Modula Debug Log.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function debug_log_action( $request ) {
+		$data   = $request->get_json_params();
+		$action = is_array( $data ) && isset( $data['action'] ) ? $data['action'] : '';
+		return Modula_Debug_Log_Rest::handle_action( $action );
+	}
+
+	/**
+	 * Diagnostics: download Modula Debug Log payload.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function debug_log_download( $request ) {
+		unset( $request );
+		return Modula_Debug_Log_Rest::handle_download();
 	}
 
 	public function license_action( $request ) {
