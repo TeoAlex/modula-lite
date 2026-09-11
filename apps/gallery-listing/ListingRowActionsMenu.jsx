@@ -8,6 +8,7 @@ import {
 	layout,
 	moreVertical,
 	pages,
+	reusableBlock,
 	seen,
 	trash,
 	undo,
@@ -39,6 +40,7 @@ const ACTION_ICONS = {
 	view: seen,
 	'copy-shortcode': copy,
 	duplicate: pages,
+	'apply-preset': reusableBlock,
 	trash,
 	restore: undo,
 	'delete-permanently': trash,
@@ -51,6 +53,7 @@ const ACTION_ICONS = {
  * @param {(items: Object[]) => Promise<unknown>} [props.trashListingRows]
  * @param {(items: Object[]) => Promise<unknown>} [props.restoreListingRows]
  * @param {(items: Object[]) => Promise<unknown>} [props.deleteListingRows]
+ * @param {(items: Object[]) => Promise<unknown>} [props.applyListingPreset]
  * @param {(item: Object) => void} [props.requestGalleryEdit]
  * @param {(item: Object) => Promise<{ id: number, editUrl?: string }>} [props.tryBetaGallery]
  * @param {(item: Object) => Promise<{ id: number, editUrl?: string }>} [props.convertBetaGallery]
@@ -61,6 +64,7 @@ export function ListingRowActionsMenu({
 	trashListingRows,
 	restoreListingRows,
 	deleteListingRows,
+	applyListingPreset,
 	requestGalleryEdit,
 	tryBetaGallery,
 	convertBetaGallery,
@@ -72,7 +76,10 @@ export function ListingRowActionsMenu({
 	const [confirmBusy, setConfirmBusy] = useState(false);
 	const listingConfig = getGalleryListingConfig();
 	const canUseStandalone = isStandaloneEntitled(listingConfig);
-	const groups = getListingRowMenuGroups(item, { canUseStandalone });
+	const groups = getListingRowMenuGroups(item, {
+		canUseStandalone,
+		canUseApplyPreset: listingConfig.canUseApplyPreset,
+	});
 
 	if (groups.length === 0) {
 		return null;
@@ -143,6 +150,11 @@ export function ListingRowActionsMenu({
 				case 'duplicate':
 					if (typeof duplicateListingRow === 'function') {
 						await duplicateListingRow(item);
+					}
+					break;
+				case 'apply-preset':
+					if (typeof applyListingPreset === 'function') {
+						await applyListingPreset([item]);
 					}
 					break;
 				case 'restore':

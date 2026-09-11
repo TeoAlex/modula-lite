@@ -233,6 +233,18 @@ describe('getListingBulkBarActions', () => {
 			canUseApplyPreset: false,
 		});
 		expect(notEntitled.map((action) => action.id)).toEqual(['trash']);
+
+		const notEditable = getListingBulkBarActions({
+			selection: ['gallery-1', 'gallery-2'],
+			pageRows: [
+				row({ id: 1, canEdit: true }),
+				row({ id: 2, canEdit: false }),
+			],
+			canUseApplyPreset: true,
+		});
+		expect(
+			notEditable.find((action) => action.id === 'apply-preset')?.items
+		).toEqual([expect.objectContaining({ id: 1 })]);
 	});
 
 	it('scopes each action to the rows eligible for that action', () => {

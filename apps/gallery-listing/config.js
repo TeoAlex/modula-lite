@@ -16,6 +16,7 @@
  *   newAlbumUrl: string,
  *   isPro: boolean,
  *   canUseBulkEditor: boolean,
+ *   canUseApplyPreset: boolean,
  *   extensionEntitlements: Record<string, { available?: boolean, enabled?: boolean }>,
  *   upgradeUrl: string,
  *   standaloneUpsellUrl: string,
@@ -59,6 +60,7 @@ export function getGalleryListingConfig() {
 		newAlbumUrl: typeof raw.newAlbumUrl === 'string' ? raw.newAlbumUrl : '',
 		isPro: Boolean(raw.isPro),
 		canUseBulkEditor: Boolean(raw.canUseBulkEditor),
+		canUseApplyPreset: Boolean(raw.canUseApplyPreset),
 		extensionEntitlements:
 			raw.extensionEntitlements &&
 			typeof raw.extensionEntitlements === 'object'

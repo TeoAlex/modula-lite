@@ -8,6 +8,7 @@ import {
 import { __ } from '@wordpress/i18n';
 import { Button, Notice } from '@wordpress/components';
 import { DataViews } from '@wordpress/dataviews/wp';
+import { useQueryClient } from '@tanstack/react-query';
 import { getGalleryListingConfig } from './config';
 import { getListingFields } from './fields';
 import { buildCreateGalleryUrl } from './listingCreateGalleryUrl';
@@ -18,6 +19,7 @@ import { EditorChoiceModal } from './EditorChoiceModal';
 import { ListingQuickEditModal } from './ListingQuickEditModal';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { shouldShowMixedStackNotice } from './listingMixedStackNotice';
+import { openListingApplyPreset } from './listingApplyPreset';
 import {
 	applyListingSelectionChange,
 	canUseListingSelectAll,
@@ -66,6 +68,7 @@ const DEFAULT_LAYOUTS = {
  */
 export default function GalleryListingApp() {
 	const config = getGalleryListingConfig();
+	const queryClient = useQueryClient();
 	const viewQuery = useListingViewQuery();
 	const viewMutation = useListingViewMutation();
 	const [view, setView] = useState(DEFAULT_LISTING_VIEW);
@@ -224,6 +227,18 @@ export default function GalleryListingApp() {
 			tryBetaGallery: (item) => tryBetaGalleryMutation.mutateAsync(item),
 			convertBetaGallery: (item) =>
 				convertBetaGalleryMutation.mutateAsync(item),
+			applyListingPreset: async (items) => {
+				const result = await openListingApplyPreset(items);
+				if (!result || !(result.applied > 0)) {
+					return result;
+				}
+				setSelection([]);
+				setSelectionNotice(null);
+				await queryClient.invalidateQueries({
+					queryKey: ['modula-listing'],
+				});
+				return result;
+			},
 		}),
 		// mutateAsync identities are stable enough for this shell.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -233,6 +248,7 @@ export default function GalleryListingApp() {
 			requestGalleryEdit,
 			tryBetaGalleryMutation.mutateAsync,
 			convertBetaGalleryMutation.mutateAsync,
+			queryClient,
 		]
 	);
 	const fields = useMemo(
@@ -637,6 +653,12 @@ export default function GalleryListingApp() {
 							isPro={config.isPro}
 							selection={selection}
 							pageRows={rows}
+							canUseApplyPreset={config.canUseApplyPreset}
+							onApplyPreset={
+								config.canUseApplyPreset
+									? rowActionHandlers.applyListingPreset
+									: undefined
+							}
 							trashListingRows={
 								rowActionHandlers.trashListingRows
 							}

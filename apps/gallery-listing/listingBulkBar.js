@@ -163,12 +163,15 @@ export function getListingBulkBarActions({
 			liveItems.length > 0 &&
 			liveItems.every((row) => row.type === lockedType);
 		if (canUseApplyPreset && liveHomogeneous) {
-			actions.push({
-				id: 'apply-preset',
-				label: __('Apply preset', 'modula-best-grid-gallery'),
-				requiresConfirm: false,
-				items: liveItems,
-			});
+			const applyItems = liveItems.filter((row) => row.canEdit === true);
+			if (applyItems.length > 0) {
+				actions.push({
+					id: 'apply-preset',
+					label: __('Apply preset', 'modula-best-grid-gallery'),
+					requiresConfirm: false,
+					items: applyItems,
+				});
+			}
 		}
 
 		const trashItems = selected.filter((row) =>

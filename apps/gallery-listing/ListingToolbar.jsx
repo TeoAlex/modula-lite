@@ -21,6 +21,8 @@ import { __ } from '@wordpress/i18n';
  *   trashListingRows?: (items: Object[]) => Promise<unknown>,
  *   restoreListingRows?: (items: Object[]) => Promise<unknown>,
  *   deleteListingRows?: (items: Object[]) => Promise<unknown>,
+ *   canUseApplyPreset?: boolean,
+ *   onApplyPreset?: (items: Object[]) => void|Promise<unknown>,
  *   onSelectionCleared?: () => void,
  * }} props
  */
@@ -35,6 +37,8 @@ export function ListingToolbar({
 	trashListingRows,
 	restoreListingRows,
 	deleteListingRows,
+	canUseApplyPreset = false,
+	onApplyPreset,
 	onSelectionCleared,
 }) {
 	const searchLabel = __('Search galleries…', 'modula-best-grid-gallery');
@@ -58,9 +62,11 @@ export function ListingToolbar({
 					<ListingSelectionBulkBar
 						selection={selection}
 						pageRows={pageRows}
+						canUseApplyPreset={canUseApplyPreset}
 						trashListingRows={trashListingRows}
 						restoreListingRows={restoreListingRows}
 						deleteListingRows={deleteListingRows}
+						onApplyPreset={onApplyPreset}
 						onSelectionCleared={onSelectionCleared}
 					/>
 				) : null}

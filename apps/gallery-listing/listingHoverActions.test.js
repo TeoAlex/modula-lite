@@ -49,6 +49,21 @@ describe('getListingRowHoverActions', () => {
 		).toEqual(['edit', 'quick-edit', 'trash']);
 	});
 
+	it('never includes Apply preset on hover (⋮ / bulk only)', () => {
+		const live = getListingRowHoverActions(row(), {
+			canUseBulkEditor: true,
+		}).map((action) => action.id);
+		const album = getListingRowHoverActions(row({ type: 'album' }), {
+			canUseBulkEditor: true,
+		}).map((action) => action.id);
+		const trash = getListingRowHoverActions(row({ status: 'trash' })).map(
+			(action) => action.id
+		);
+		expect(live).not.toContain('apply-preset');
+		expect(album).not.toContain('apply-preset');
+		expect(trash).not.toContain('apply-preset');
+	});
+
 	it('uses short classic hover labels', () => {
 		const actions = getListingRowHoverActions(row(), {
 			canUseBulkEditor: true,

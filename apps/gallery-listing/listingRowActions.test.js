@@ -36,6 +36,38 @@ describe('listingRowActions', () => {
 		);
 	});
 
+	it('inserts Apply preset before trash when Defaults-entitled', () => {
+		const groups = getListingRowMenuGroups(row(), {
+			canUseApplyPreset: true,
+		});
+		expect(groups.map((group) => group.map((action) => action.id))).toEqual(
+			[
+				['edit', 'try-new-editor', 'convert-new-editor', 'view'],
+				['copy-shortcode', 'duplicate'],
+				['apply-preset'],
+				['trash'],
+			]
+		);
+	});
+
+	it('omits Apply preset on trash rows even when entitled', () => {
+		const groups = getListingRowMenuGroups(row({ status: 'trash' }), {
+			canUseApplyPreset: true,
+		});
+		expect(groups.flat().map((action) => action.id)).not.toContain(
+			'apply-preset'
+		);
+	});
+
+	it('omits Apply preset for non-editable live rows when entitled', () => {
+		const groups = getListingRowMenuGroups(row({ canEdit: false }), {
+			canUseApplyPreset: true,
+		});
+		expect(groups.flat().map((action) => action.id)).not.toContain(
+			'apply-preset'
+		);
+	});
+
 	it('uses type-aware labels for gallery rows', () => {
 		expect(getListingRowActionLabel('edit', row())).toBe('Edit gallery');
 		expect(getListingRowActionLabel('duplicate', row())).toBe(
