@@ -11,6 +11,7 @@ import {
 	getListingSelectionLockedType,
 	getListingSelectionMode,
 	isListingRowSelectable,
+	isListingSelectionCheckboxTarget,
 	listingSelectionItemId,
 	resolveListingSelectionChange,
 	selectListingRowsByChoice,
@@ -29,6 +30,34 @@ function row(overrides = {}) {
 		...overrides,
 	};
 }
+
+describe('isListingSelectionCheckboxTarget', () => {
+	it('accepts targets inside the DataViews checkbox column', () => {
+		const column = {
+			closest: (selector) =>
+				selector === '.dataviews-view-table__checkbox-column'
+					? column
+					: null,
+		};
+		expect(isListingSelectionCheckboxTarget(column)).toBe(true);
+	});
+
+	it('accepts targets inside the selection checkbox control', () => {
+		const control = {
+			closest: (selector) =>
+				selector === '.dataviews-selection-checkbox' ? control : null,
+		};
+		expect(isListingSelectionCheckboxTarget(control)).toBe(true);
+	});
+
+	it('rejects row body / hover action targets', () => {
+		const cell = {
+			closest: () => null,
+		};
+		expect(isListingSelectionCheckboxTarget(cell)).toBe(false);
+		expect(isListingSelectionCheckboxTarget(null)).toBe(false);
+	});
+});
 
 describe('listingSelectionItemId', () => {
 	it('matches DataViews getItemId for gallery and album rows', () => {

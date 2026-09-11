@@ -23,6 +23,7 @@ import { openListingApplyPreset } from './listingApplyPreset';
 import { ListingSelectAllChooserDialog } from './ListingSelectAllChooserDialog';
 import {
 	getListingSelectionBulkActions,
+	isListingSelectionCheckboxTarget,
 	listingSelectionItemId,
 	resolveListingSelectionChange,
 	selectListingRowsByChoice,
@@ -84,6 +85,8 @@ export default function GalleryListingApp() {
 	);
 	const saveTimerRef = useRef(null);
 	const listingRef = useRef(null);
+	/** Only checkbox-column interactions may change listing selection (not row clicks). */
+	const selectionFromCheckboxRef = useRef(false);
 	const [saveResult, setSaveResult] = useState(null);
 	const [refreshBusy, setRefreshBusy] = useState(false);
 	const [focusKey, setFocusKey] = useState(null);
@@ -361,6 +364,12 @@ export default function GalleryListingApp() {
 	);
 	const handleChangeSelection = useCallback(
 		(nextSelection) => {
+			// DataViews toggles selection on the whole <tr> click. Product rule:
+			// listing selection is checkbox-only (and header select-all).
+			if (!selectionFromCheckboxRef.current) {
+				return;
+			}
+			selectionFromCheckboxRef.current = false;
 			const result = resolveListingSelectionChange({
 				currentSelection: selection,
 				nextSelection,
@@ -372,6 +381,29 @@ export default function GalleryListingApp() {
 		},
 		[selection, rows]
 	);
+
+	useEffect(() => {
+		const root = listingRef.current;
+		if (!root) {
+			return undefined;
+		}
+		const markCheckboxSource = (event) => {
+			selectionFromCheckboxRef.current =
+				isListingSelectionCheckboxTarget(event.target);
+		};
+		const markCheckboxKey = (event) => {
+			if (event.key !== ' ' && event.key !== 'Enter') {
+				return;
+			}
+			markCheckboxSource(event);
+		};
+		root.addEventListener('pointerdown', markCheckboxSource, true);
+		root.addEventListener('keydown', markCheckboxKey, true);
+		return () => {
+			root.removeEventListener('pointerdown', markCheckboxSource, true);
+			root.removeEventListener('keydown', markCheckboxKey, true);
+		};
+	}, [viewReady]);
 
 	const cancelSelectAllChooser = useCallback(() => {
 		setSelectAllChooserOptions(null);
