@@ -1,3 +1,6 @@
+= 3.0.1 - 10.09.2026 =
+Fixed: Standalone settings save can deep-merge options before store (album/gallery toggles).
+
 = 3.0.0 - 09.09.2026 =
 Added: New beta gallery editor.
 

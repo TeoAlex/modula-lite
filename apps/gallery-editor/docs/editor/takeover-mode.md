@@ -60,7 +60,8 @@ Controlled from the footer (not a saved setting):
 
 - `TakeoverSettingsAutosave` — persists `modula_settings_v2` on interval / blur.
 - `TakeoverSaveStatusContext` — status indicator (saving, saved, error).
-- Post publish status — planned for the sidebar document panel (not in top bar, by Gutenberg parity design).
+- Post publish status — editor document status in the sidebar document panel (`publish` | `draft` | `private`).
+- Editor permalink — classic-style slug control under the title in the top bar.
 
 ## Undo / Redo
 
