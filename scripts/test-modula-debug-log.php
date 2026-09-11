@@ -227,7 +227,15 @@ $log->enable();
 modula_debug_log_assert( $log->is_active(), 'active after enable' );
 $status = $log->get_status();
 modula_debug_log_assert( ( 1_700_000_000 + ( 7 * DAY_IN_SECONDS ) ) === (int) $status['expires_at'], 'enable sets ~7 day expiry' );
-$log->write( 'error', 'settings.rest', 'save failed', array( 'route' => '/general-settings', 'gallery_id' => 12 ) );
+$log->write(
+	'error',
+	'settings.rest',
+	'save failed',
+	array(
+		'route'      => '/general-settings',
+		'gallery_id' => 12,
+	)
+);
 $status = $log->get_status();
 modula_debug_log_assert( ! empty( $status['has_file'] ), 'active write creates file' );
 $payload = $log->get_download_payload();
@@ -327,7 +335,7 @@ modula_debug_log_reset_harness();
 $log = Modula_Debug_Log::get_instance();
 $log->enable();
 $GLOBALS['modula_test_upload_error'] = 'fail';
-$threw = false;
+$threw                               = false;
 try {
 	$log->write( 'error', 'settings.rest', 'should swallow', array() );
 } catch ( Throwable $e ) {
@@ -343,6 +351,7 @@ modula_debug_log_assert( 'modula_debug_log' === Modula_Debug_Log::OPTION_KEY, 'o
 modula_debug_log_assert( 'settings.rest' === Modula_Debug_Log::CHANNEL_SETTINGS_REST, 'settings.rest channel' );
 modula_debug_log_assert( 'gallery.persist' === Modula_Debug_Log::CHANNEL_GALLERY_PERSIST, 'gallery.persist channel' );
 modula_debug_log_assert( 'shortcode.bootstrap' === Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP, 'shortcode.bootstrap channel' );
+modula_debug_log_assert( 'album.persist' === Modula_Debug_Log::CHANNEL_ALBUM_PERSIST, 'album.persist channel' );
 modula_debug_log_reset_harness();
 Modula_Debug_Log::log_failure( Modula_Debug_Log::CHANNEL_SETTINGS_REST, 'should not write when inactive', array() );
 modula_debug_log_assert( empty( Modula_Debug_Log::get_instance()->get_status()['has_file'] ), 'log_failure no-op when inactive' );

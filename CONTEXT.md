@@ -421,5 +421,5 @@ A site-wide, support-facing record of instrumented Modula failures and errors, e
 _Avoid_: WP_DEBUG log, troubleshooting, Site Health, AI debug, console.log
 
 **Debug log entry**:
-One JSON Lines object in the Modula Debug Log: timestamp, level, channel, message, and optional technical context (ids, route, error code) — never raw request bodies, tokens, or passwords. v1 writes only failures on core channels (REST settings, gallery/album persist, shortcode/bootstrap PHP), not success breadcrumbs or full request traces.
+One JSON Lines object in the Modula Debug Log: timestamp, level, channel, message, and optional technical context (ids, route, error code) — never raw request bodies, tokens, or passwords. v1 writes only failures on core channels (REST settings, gallery/album persist, shortcode/bootstrap PHP), not success breadcrumbs or full request traces. Album persist failures are written by Compatible Pro through the same Lite service (`album.persist`).
 _Avoid_: Log line (vague), telemetry event, Site Health field

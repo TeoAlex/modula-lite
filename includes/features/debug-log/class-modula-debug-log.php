@@ -58,6 +58,11 @@ class Modula_Debug_Log {
 	const CHANNEL_SHORTCODE_BOOTSTRAP = 'shortcode.bootstrap';
 
 	/**
+	 * Failure channel: album settings / members persist (Pro).
+	 */
+	const CHANNEL_ALBUM_PERSIST = 'album.persist';
+
+	/**
 	 * Context keys that must never be stored.
 	 *
 	 * @var string[]
