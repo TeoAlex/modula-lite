@@ -64,6 +64,14 @@ describe('getListingRowHoverActions', () => {
 		expect(trash).not.toContain('apply-preset');
 	});
 
+	it('never includes Restore classic editor on hover (⋮ only)', () => {
+		const live = getListingRowHoverActions(
+			row({ isBeta: true, hasClassicSettingsBackup: true }),
+			{ canUseBulkEditor: true }
+		).map((action) => action.id);
+		expect(live).not.toContain('restore-classic-editor');
+	});
+
 	it('uses short classic hover labels', () => {
 		const actions = getListingRowHoverActions(row(), {
 			canUseBulkEditor: true,

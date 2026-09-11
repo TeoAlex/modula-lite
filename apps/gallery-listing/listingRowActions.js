@@ -1,14 +1,14 @@
 import { __ } from '@wordpress/i18n';
 import { isListingApplyPresetEligible } from './listingApplyPreset';
 
-/** @typedef {'edit'|'try-new-editor'|'convert-new-editor'|'view'|'copy-shortcode'|'duplicate'|'apply-preset'|'trash'|'restore'|'delete-permanently'} ListingRowActionId */
+/** @typedef {'edit'|'try-new-editor'|'convert-new-editor'|'restore-classic-editor'|'view'|'copy-shortcode'|'duplicate'|'apply-preset'|'trash'|'restore'|'delete-permanently'} ListingRowActionId */
 
 /**
  * @typedef {Object} ListingRowActionDef
  * @property {ListingRowActionId} id
  * @property {(item: Object) => string} getLabel
  * @property {(item: Object) => string} [getDescription]
- * @property {(item: Object, options?: { canUseApplyPreset?: boolean }) => boolean} isEligible
+ * @property {(item: Object, options?: { canUseApplyPreset?: boolean, albumTakeoverAvailable?: boolean }) => boolean} isEligible
  * @property {boolean} [isDestructive]
  * @property {boolean} [showProBadge]
  */
@@ -74,6 +74,21 @@ export const LISTING_ROW_ACTION_DEFS = {
 			);
 		},
 	},
+	'restore-classic-editor': {
+		id: 'restore-classic-editor',
+		getLabel: () => __('Restore classic editor', 'modula-best-grid-gallery'),
+		getDescription: () =>
+			__(
+				'Restore classic settings from the Convert backup',
+				'modula-best-grid-gallery'
+			),
+		isEligible: (item) =>
+			item.type === 'gallery' &&
+			item.isBeta === true &&
+			item.hasClassicSettingsBackup === true &&
+			item.status !== 'trash' &&
+			Boolean(item.editUrl),
+	},
 	view: {
 		id: 'view',
 		getLabel: () => __('View on site', 'modula-best-grid-gallery'),
@@ -135,7 +150,13 @@ export const LISTING_ROW_ACTION_DEFS = {
 
 /** @type {ListingRowActionId[][]} */
 const LIVE_ROW_MENU_GROUPS = [
-	['edit', 'try-new-editor', 'convert-new-editor', 'view'],
+	[
+		'edit',
+		'try-new-editor',
+		'convert-new-editor',
+		'restore-classic-editor',
+		'view',
+	],
 	['copy-shortcode', 'duplicate'],
 	['apply-preset'],
 	['trash'],

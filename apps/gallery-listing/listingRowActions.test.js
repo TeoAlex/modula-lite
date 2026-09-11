@@ -190,6 +190,60 @@ describe('listingRowActions', () => {
 		).toBe(true);
 	});
 
+	it('shows Restore classic editor only for live Beta galleries with a backup', () => {
+		expect(
+			isListingRowActionEligible('restore-classic-editor', row())
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'restore-classic-editor',
+				row({ isBeta: true })
+			)
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'restore-classic-editor',
+				row({
+					isBeta: true,
+					hasClassicSettingsBackup: true,
+				})
+			)
+		).toBe(true);
+		expect(
+			isListingRowActionEligible(
+				'restore-classic-editor',
+				row({
+					type: 'album',
+					isBeta: true,
+					hasClassicSettingsBackup: true,
+				})
+			)
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'restore-classic-editor',
+				row({
+					isBeta: true,
+					hasClassicSettingsBackup: true,
+					status: 'trash',
+				})
+			)
+		).toBe(false);
+		expect(
+			getListingRowMenuGroups(
+				row({
+					isBeta: true,
+					hasClassicSettingsBackup: true,
+				})
+			)
+				.flat()
+				.map((action) => action.id)
+		).toContain('restore-classic-editor');
+		expect(getListingRowActionLabel('restore-classic-editor', row())).toBe(
+			'Restore classic editor'
+		);
+	});
+
 	it('omits ineligible actions from groups', () => {
 		const groups = getListingRowMenuGroups(
 			row({ status: 'draft', viewUrl: 'https://example.com/?p=10' })

@@ -31,6 +31,7 @@ import {
 import { useClassicEditorPreferenceMutation } from './query/useClassicEditorPreferenceMutation';
 import { useTryBetaGalleryMutation } from './query/useTryBetaGalleryMutation';
 import { useConvertBetaGalleryMutation } from './query/useConvertBetaGalleryMutation';
+import { useRestoreClassicEditorMutation } from './query/useRestoreClassicEditorMutation';
 import {
 	mergePersistedListingView,
 	normalizeListingViewFields,
@@ -109,6 +110,7 @@ export default function GalleryListingApp() {
 		useClassicEditorPreferenceMutation();
 	const tryBetaGalleryMutation = useTryBetaGalleryMutation();
 	const convertBetaGalleryMutation = useConvertBetaGalleryMutation();
+	const restoreClassicEditorMutation = useRestoreClassicEditorMutation();
 
 	const closeEditorChoice = useCallback(() => {
 		setEditorChoiceMode(null);
@@ -242,6 +244,8 @@ export default function GalleryListingApp() {
 			tryBetaGallery: (item) => tryBetaGalleryMutation.mutateAsync(item),
 			convertBetaGallery: (item) =>
 				convertBetaGalleryMutation.mutateAsync(item),
+			restoreClassicEditor: (item) =>
+				restoreClassicEditorMutation.mutateAsync(item),
 			applyListingPreset: async (items) => {
 				const result = await openListingApplyPreset(items);
 				if (result?.unavailable) {
@@ -272,6 +276,7 @@ export default function GalleryListingApp() {
 			requestGalleryEdit,
 			tryBetaGalleryMutation.mutateAsync,
 			convertBetaGalleryMutation.mutateAsync,
+			restoreClassicEditorMutation.mutateAsync,
 			queryClient,
 		]
 	);
@@ -436,7 +441,8 @@ export default function GalleryListingApp() {
 		lifecycleMutation.isPending ||
 		classicEditorPreferenceMutation.isPending ||
 		tryBetaGalleryMutation.isPending ||
-		convertBetaGalleryMutation.isPending;
+		convertBetaGalleryMutation.isPending ||
+		restoreClassicEditorMutation.isPending;
 	const listingBusy =
 		!viewReady || viewQuery.isLoading || isLoading || isMutating;
 

@@ -22,12 +22,26 @@ function row(overrides = {}) {
 }
 
 describe('listingDestructiveConfirm', () => {
-	it('recognizes trash and delete-permanently only', () => {
+	it('recognizes trash, delete-permanently, and restore-classic-editor', () => {
 		expect(isListingDestructiveConfirmAction('trash')).toBe(true);
 		expect(isListingDestructiveConfirmAction('delete-permanently')).toBe(
 			true
 		);
+		expect(
+			isListingDestructiveConfirmAction('restore-classic-editor')
+		).toBe(true);
 		expect(isListingDestructiveConfirmAction('restore')).toBe(false);
+	});
+
+	it('warns that Restore classic editor discards Beta settings', () => {
+		expect(
+			getListingDestructiveConfirmMessage(
+				'restore-classic-editor',
+				row()
+			)
+		).toBe(
+			'Restore classic editor settings from the Convert backup? Beta editor settings for this gallery will be discarded. The shortcode stays the same.'
+		);
 	});
 
 	it('asks a short type-aware trash question', () => {
@@ -75,5 +89,11 @@ describe('listingDestructiveConfirm', () => {
 				row({ status: 'trash' })
 			)
 		).toBe('Delete permanently');
+		expect(
+			getListingDestructiveConfirmButtonLabel(
+				'restore-classic-editor',
+				row({ isBeta: true, hasClassicSettingsBackup: true })
+			)
+		).toBe('Restore classic editor');
 	});
 });
