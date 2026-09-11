@@ -43,11 +43,17 @@ export const LISTING_ROW_ACTION_DEFS = {
 						'Beta copy — original gallery unchanged',
 						'modula-best-grid-gallery'
 					),
-		isEligible: (item) =>
-			(item.type === 'gallery' || item.type === 'album') &&
-			!item.isBeta &&
-			Boolean(item.editUrl) &&
-			item.status !== 'trash',
+		isEligible: (item, options = {}) => {
+			if (item.type === 'album' && options.albumTakeoverAvailable !== true) {
+				return false;
+			}
+			return (
+				(item.type === 'gallery' || item.type === 'album') &&
+				!item.isBeta &&
+				Boolean(item.editUrl) &&
+				item.status !== 'trash'
+			);
+		},
 	},
 	'convert-new-editor': {
 		id: 'convert-new-editor',
@@ -56,11 +62,17 @@ export const LISTING_ROW_ACTION_DEFS = {
 			item.type === 'album'
 				? __('Same album and shortcode', 'modula-best-grid-gallery')
 				: __('Same gallery and shortcode', 'modula-best-grid-gallery'),
-		isEligible: (item) =>
-			(item.type === 'gallery' || item.type === 'album') &&
-			!item.isBeta &&
-			Boolean(item.editUrl) &&
-			item.status !== 'trash',
+		isEligible: (item, options = {}) => {
+			if (item.type === 'album' && options.albumTakeoverAvailable !== true) {
+				return false;
+			}
+			return (
+				(item.type === 'gallery' || item.type === 'album') &&
+				!item.isBeta &&
+				Boolean(item.editUrl) &&
+				item.status !== 'trash'
+			);
+		},
 	},
 	view: {
 		id: 'view',
@@ -135,7 +147,7 @@ const TRASH_ROW_MENU_GROUPS = [['restore', 'delete-permanently']];
 /**
  * @param {ListingRowActionId[][]} groups
  * @param {Object} item
- * @param {{ canUseApplyPreset?: boolean }} [options]
+ * @param {{ canUseStandalone?: boolean, canUseApplyPreset?: boolean, albumTakeoverAvailable?: boolean }} [options]
  * @return {ListingRowActionDef[][]}
  */
 function filterMenuGroups(groups, item, options = {}) {
@@ -167,7 +179,7 @@ function decorateListingRowAction(action, options) {
  * Menu groups for a listing row (dividers between groups).
  *
  * @param {Object} item
- * @param {{ canUseStandalone?: boolean, canUseApplyPreset?: boolean }} [options]
+ * @param {{ canUseStandalone?: boolean, canUseApplyPreset?: boolean, albumTakeoverAvailable?: boolean }} [options]
  * @return {ListingRowActionDef[][]}
  */
 export function getListingRowMenuGroups(item, options = {}) {

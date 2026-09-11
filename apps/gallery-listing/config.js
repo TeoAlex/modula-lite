@@ -17,6 +17,7 @@
  *   isPro: boolean,
  *   canUseBulkEditor: boolean,
  *   canUseApplyPreset: boolean,
+ *   albumTakeoverAvailable: boolean,
  *   extensionEntitlements: Record<string, { available?: boolean, enabled?: boolean }>,
  *   upgradeUrl: string,
  *   standaloneUpsellUrl: string,
@@ -61,6 +62,7 @@ export function getGalleryListingConfig() {
 		isPro: Boolean(raw.isPro),
 		canUseBulkEditor: Boolean(raw.canUseBulkEditor),
 		canUseApplyPreset: Boolean(raw.canUseApplyPreset),
+		albumTakeoverAvailable: Boolean(raw.albumTakeoverAvailable),
 		extensionEntitlements:
 			raw.extensionEntitlements &&
 			typeof raw.extensionEntitlements === 'object'

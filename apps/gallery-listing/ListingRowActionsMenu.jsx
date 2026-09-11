@@ -79,6 +79,7 @@ export function ListingRowActionsMenu({
 	const groups = getListingRowMenuGroups(item, {
 		canUseStandalone,
 		canUseApplyPreset: listingConfig.canUseApplyPreset,
+		albumTakeoverAvailable: listingConfig.albumTakeoverAvailable,
 	});
 
 	if (groups.length === 0) {
@@ -154,7 +155,15 @@ export function ListingRowActionsMenu({
 					break;
 				case 'apply-preset':
 					if (typeof applyListingPreset === 'function') {
+						// Close the ⋮ before opening the modal so outside-click
+						// from menu teardown does not cancel Apply preset.
+						setBusyId(null);
+						onClose();
+						await new Promise((resolve) => {
+							window.setTimeout(resolve, 0);
+						});
 						await applyListingPreset([item]);
+						return;
 					}
 					break;
 				case 'restore':

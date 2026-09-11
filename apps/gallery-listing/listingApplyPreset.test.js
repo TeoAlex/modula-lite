@@ -131,10 +131,14 @@ describe('openListingApplyPreset', () => {
 		expect(open).toHaveBeenCalledWith(items);
 	});
 
-	it('returns null when the Pro open API is missing', async () => {
+	it('returns unavailable when the Pro open API is missing', async () => {
 		global.window = global.window || {};
 		global.window.modula = {};
 
-		await expect(openListingApplyPreset([row()])).resolves.toBe(null);
+		await expect(openListingApplyPreset([row(), row({ id: 2 })])).resolves.toEqual({
+			applied: 0,
+			failed: 2,
+			unavailable: true,
+		});
 	});
 });

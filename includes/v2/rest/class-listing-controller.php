@@ -1453,6 +1453,30 @@ class Listing_Controller {
 	}
 
 	/**
+	 * Whether a classic album-galleries meta entry is a live gallery member.
+	 *
+	 * Soft-hides trash and missing posts (ADR 0026). Nested albums are not
+	 * counted as gallery members on the listing.
+	 *
+	 * @param mixed $member Meta entry.
+	 * @return bool
+	 */
+	private static function is_live_album_gallery_member( $member ) {
+		if ( ! is_array( $member ) || empty( $member['id'] ) || ! is_numeric( $member['id'] ) ) {
+			return false;
+		}
+		$item_type = ! empty( $member['itemType'] ) ? (string) $member['itemType'] : 'modula-gallery';
+		if ( 'modula-album' === $item_type ) {
+			return false;
+		}
+		$gallery_id = (int) $member['id'];
+		$gallery    = get_post( $gallery_id );
+		return $gallery
+			&& 'modula-gallery' === $gallery->post_type
+			&& 'trash' !== $gallery->post_status;
+	}
+
+	/**
 	 * @param int $album_id Album ID.
 	 * @return array{images: int, videos: int, galleries: int, total: int}
 	 */
@@ -1469,10 +1493,9 @@ class Listing_Controller {
 
 		$galleries = 0;
 		foreach ( $members as $member ) {
-			if ( ! is_array( $member ) ) {
-				continue;
+			if ( self::is_live_album_gallery_member( $member ) ) {
+				++$galleries;
 			}
-			++$galleries;
 		}
 
 		return array(
@@ -1505,6 +1528,9 @@ class Listing_Controller {
 			if ( count( $urls ) >= $limit ) {
 				break;
 			}
+			if ( ! self::is_live_album_gallery_member( $member ) ) {
+				continue;
+			}
 			$url = self::get_album_member_thumbnail_url( $member );
 			if ( $url && ! in_array( $url, $urls, true ) ) {
 				$urls[] = $url;
@@ -1515,6 +1541,9 @@ class Listing_Controller {
 			foreach ( $members as $member ) {
 				if ( count( $urls ) >= $limit ) {
 					break;
+				}
+				if ( ! self::is_live_album_gallery_member( $member ) ) {
+					continue;
 				}
 				if ( ! is_array( $member ) || empty( $member['id'] ) || ! is_numeric( $member['id'] ) ) {
 					continue;

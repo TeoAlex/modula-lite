@@ -112,17 +112,24 @@ export default function GalleryListingApp() {
 		setPendingEditItem(null);
 	}, []);
 
-	const requestGalleryEdit = useCallback((item) => {
-		if (!item?.editUrl) {
-			return;
-		}
-		if (shouldShowBetaEditorPrompt(item)) {
-			setPendingEditItem(item);
-			setEditorChoiceMode('open');
-			return;
-		}
-		window.location.href = item.editUrl;
-	}, []);
+	const requestGalleryEdit = useCallback(
+		(item) => {
+			if (!item?.editUrl) {
+				return;
+			}
+			if (
+				shouldShowBetaEditorPrompt(item, {
+					albumTakeoverAvailable: config.albumTakeoverAvailable,
+				})
+			) {
+				setPendingEditItem(item);
+				setEditorChoiceMode('open');
+				return;
+			}
+			window.location.href = item.editUrl;
+		},
+		[config.albumTakeoverAvailable]
+	);
 
 	const cancelQuickEdit = useCallback(() => {
 		setFocusKey(listingQuickEditItemKey(quickEditItem));
@@ -234,6 +241,15 @@ export default function GalleryListingApp() {
 				convertBetaGalleryMutation.mutateAsync(item),
 			applyListingPreset: async (items) => {
 				const result = await openListingApplyPreset(items);
+				if (result?.unavailable) {
+					setSelectionNotice(
+						__(
+							'Apply preset is unavailable right now. Refresh the page and try again.',
+							'modula-best-grid-gallery'
+						)
+					);
+					return result;
+				}
 				if (!result || !(result.applied > 0)) {
 					return result;
 				}
@@ -261,6 +277,7 @@ export default function GalleryListingApp() {
 			getListingFields({
 				hasAlbums: config.hasAlbums,
 				canUseBulkEditor: config.canUseBulkEditor,
+				albumTakeoverAvailable: config.albumTakeoverAvailable,
 				rowActionHandlers,
 				requestGalleryEdit,
 				requestQuickEdit,
@@ -268,6 +285,7 @@ export default function GalleryListingApp() {
 		[
 			config.hasAlbums,
 			config.canUseBulkEditor,
+			config.albumTakeoverAvailable,
 			rowActionHandlers,
 			requestGalleryEdit,
 			requestQuickEdit,
@@ -407,9 +425,13 @@ export default function GalleryListingApp() {
 		if (!config.newAlbumUrl) {
 			return;
 		}
+		if (!config.albumTakeoverAvailable) {
+			window.location.href = config.newAlbumUrl;
+			return;
+		}
 		setPendingEditItem(null);
 		setEditorChoiceMode('create-album');
-	}, [config.newAlbumUrl]);
+	}, [config.newAlbumUrl, config.albumTakeoverAvailable]);
 
 	const chooseEditorAndCreate = useCallback(
 		(choice) => {

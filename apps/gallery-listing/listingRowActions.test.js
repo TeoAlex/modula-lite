@@ -135,18 +135,26 @@ describe('listingRowActions', () => {
 		);
 	});
 
-	it('shows try the new editor for classic gallery and album rows', () => {
+	it('shows try the new editor for classic galleries; albums need takeover', () => {
 		expect(isListingRowActionEligible('try-new-editor', row())).toBe(true);
 		expect(
 			isListingRowActionEligible('try-new-editor', row({ isBeta: true }))
 		).toBe(false);
 		expect(
 			isListingRowActionEligible('try-new-editor', row({ type: 'album' }))
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'try-new-editor',
+				row({ type: 'album' }),
+				{ albumTakeoverAvailable: true }
+			)
 		).toBe(true);
 		expect(
 			isListingRowActionEligible(
 				'try-new-editor',
-				row({ type: 'album', isBeta: true })
+				row({ type: 'album', isBeta: true }),
+				{ albumTakeoverAvailable: true }
 			)
 		).toBe(false);
 		expect(
@@ -157,7 +165,7 @@ describe('listingRowActions', () => {
 		).toBe(false);
 	});
 
-	it('shows convert to new editor for classic gallery and album rows', () => {
+	it('shows convert to new editor for classic galleries; albums need takeover', () => {
 		expect(isListingRowActionEligible('convert-new-editor', row())).toBe(
 			true
 		);
@@ -171,6 +179,13 @@ describe('listingRowActions', () => {
 			isListingRowActionEligible(
 				'convert-new-editor',
 				row({ type: 'album' })
+			)
+		).toBe(false);
+		expect(
+			isListingRowActionEligible(
+				'convert-new-editor',
+				row({ type: 'album' }),
+				{ albumTakeoverAvailable: true }
 			)
 		).toBe(true);
 	});

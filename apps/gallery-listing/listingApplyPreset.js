@@ -39,15 +39,20 @@ export function isListingApplyPresetEligible(item, options = {}) {
  * Ask Pro to open Apply preset for listing rows.
  *
  * @param {Object[]} items Homogeneous live listing rows.
- * @return {Promise<{ applied: number, failed: number }|null>} Result when the flow finishes, or null if unavailable / cancelled.
+ * @return {Promise<{ applied: number, failed: number, unavailable?: boolean }|null>} Result when the flow finishes, null if cancelled.
  */
 export async function openListingApplyPreset(items) {
+	const list = Array.isArray(items) ? items : [];
 	const open =
 		typeof window !== 'undefined'
 			? window.modula?.applyPreset?.open
 			: undefined;
 	if (typeof open !== 'function') {
-		return null;
+		return {
+			applied: 0,
+			failed: list.length,
+			unavailable: true,
+		};
 	}
-	return open(items);
+	return open(list);
 }
