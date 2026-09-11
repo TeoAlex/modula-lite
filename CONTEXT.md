@@ -407,19 +407,3 @@ _Avoid_: WP upload, From Folder, SpeedUp
 **Library offload**:
 Copying attachments that already exist in the Media Library onto a storage connection (button in the organizer). Distinct from offload transfer (new files) and from ingest (remote key → attachment).
 _Avoid_: Sync, migrate, import from bucket (that is ingest of keys not yet in WordPress)
-
-**Modula Settings**:
-The site-wide Modula admin settings screen (menu Settings / `page=modula`). Not per-gallery or per-album configuration.
-_Avoid_: Settings panel (editor chrome), Grouped settings, Album grouped settings, troubleshooting options (legacy misc toggles)
-
-**Diagnostics**:
-The Modula Settings tab that hosts Modula Debug Log controls: enable toggle, status (active until, size), Download, and Clear. Not the legacy troubleshooting misc toggles.
-_Avoid_: Debug tab (unless used as synonym in UI copy), Troubleshooting, Site Health
-
-**Modula Debug Log**:
-A site-wide, support-facing record of instrumented Modula failures and errors, enabled from Diagnostics. Owned by Lite; Pro may add channels. Stored as a protected uploads file (JSON Lines), downloaded only via authenticated admin actions — not WordPress core `debug.log`, Site Health, or AI optimizer debug options. Default off; auto-disables after a fixed window but keeps the file until Clear; size-capped with truncate. No clipboard Copy in v1. Browser JS capture is out of v1.
-_Avoid_: WP_DEBUG log, troubleshooting, Site Health, AI debug, console.log
-
-**Debug log entry**:
-One JSON Lines object in the Modula Debug Log: timestamp, level, channel, message, and optional technical context (ids, route, error code) — never raw request bodies, tokens, or passwords. v1 writes only failures on core channels (REST settings, gallery/album persist, shortcode/bootstrap PHP), not success breadcrumbs or full request traces.
-_Avoid_: Log line (vague), telemetry event, Site Health field
