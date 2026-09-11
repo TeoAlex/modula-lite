@@ -139,6 +139,14 @@ class Modula_Rest_Api {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'debug_log_action' ),
 				'permission_callback' => array( 'Modula_Debug_Log_Rest', 'permissions_check' ),
+				'args'                => array(
+					'action' => array(
+						'required'          => true,
+						'type'              => 'string',
+						'enum'              => array( 'enable', 'disable', 'clear' ),
+						'sanitize_callback' => 'sanitize_key',
+					),
+				),
 			)
 		);
 
@@ -249,8 +257,11 @@ class Modula_Rest_Api {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function debug_log_action( $request ) {
-		$data   = $request->get_json_params();
-		$action = is_array( $data ) && isset( $data['action'] ) ? $data['action'] : '';
+		$action = $request->get_param( 'action' );
+		if ( empty( $action ) ) {
+			$data   = $request->get_json_params();
+			$action = is_array( $data ) && isset( $data['action'] ) ? $data['action'] : '';
+		}
 		return Modula_Debug_Log_Rest::handle_action( $action );
 	}
 

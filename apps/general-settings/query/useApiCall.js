@@ -1,5 +1,6 @@
 import apiFetch from '@wordpress/api-fetch';
 import { useQueryClient } from '@tanstack/react-query';
+import { __ } from '@wordpress/i18n';
 
 export const useApiCall = () => {
 	const queryClient = useQueryClient();
@@ -27,10 +28,12 @@ export const useApiCall = () => {
 			});
 
 			if (options.download && (!response || response.body == null)) {
-				const err = new Error(
-					response?.message || 'Download payload missing'
+				throw new Error(
+					__(
+						'Modula Debug Log download payload was missing.',
+						'modula-best-grid-gallery'
+					)
 				);
-				throw err;
 			}
 
 			return response;

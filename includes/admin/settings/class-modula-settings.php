@@ -1475,6 +1475,7 @@ class Modula_Settings {
 					'errorMessage'   => esc_html__( 'Could not clear the Modula Debug Log.', 'modula-best-grid-gallery' ),
 					'variant'        => 'secondary',
 					'disabled'       => empty( $status['has_file'] ),
+					'reload'         => true,
 					'api'            => array(
 						'path'   => '/modula-best-grid-gallery/v1/debug-log',
 						'method' => 'POST',
