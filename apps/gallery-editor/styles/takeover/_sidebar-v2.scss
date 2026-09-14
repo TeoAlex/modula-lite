@@ -116,7 +116,8 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 		.modula-gallery-takeover__sidebar-v2-nav-btn {
 			background: var(--mod-se-accent-soft, #{$modula-takeover-accent-soft});
 
-			.modula-gallery-takeover__sidebar-v2-nav-icon-wrap {
+			.modula-gallery-takeover__sidebar-v2-nav-icon-wrap,
+			.modula-gallery-takeover__sidebar-v2-nav-title {
 				color: var(--mod-se-accent-ink, #{$modula-takeover-accent});
 			}
 		}
@@ -125,14 +126,15 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 
 .modula-gallery-takeover__sidebar-v2-nav-btn {
 	display: flex;
-	flex-direction: row;
+	flex-direction: column;
 	align-items: center;
 	justify-content: center;
+	gap: $mod-space-4;
 	width: 100%;
 	box-sizing: border-box;
 	margin: 0;
-	min-height: $mod-space-44;
-	padding: $mod-sidebar-v2-nav-pad-y $mod-sidebar-v2-nav-pad-x;
+	min-height: $mod-space-52;
+	padding: $mod-space-8 $mod-space-2;
 	border: none;
 	border-radius: 0;
 	background: transparent;
@@ -169,6 +171,21 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 	fill: currentColor;
 }
 
+.modula-gallery-takeover__sidebar-v2-nav-title {
+	display: block;
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
+	font-size: 10px;
+	line-height: 1.15;
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	color: var(--mod-se-chrome-ink, #{$mod-takeover-ink-on-dark});
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .modula-gallery-takeover__sidebar-v2-item:not(.is-active) {
 	.modula-gallery-takeover__sidebar-v2-nav-btn {
 		@media (hover: hover) {
@@ -187,7 +204,7 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 	align-items: center;
 	justify-content: flex-start;
 	gap: $mod-space-8;
-	padding: $mod-space-12 $mod-space-8;
+	padding: $mod-space-12 $mod-space-4;
 	border-top: 1px solid var(--mod-se-chrome-border, #{$mod-takeover-chrome-border});
 	background: var(--mod-se-sidebar-nav-bg,
 		var(--mod-se-sidebar-bg, #{$mod-takeover-sidebar-bg}));
@@ -207,14 +224,17 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 
 .modula-gallery-takeover__sidebar-rail-footer-docs {
 	display: inline-flex;
+	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	width: $mod-space-28;
-	height: $mod-space-28;
+	gap: $mod-space-4;
+	width: 100%;
+	min-height: $mod-space-44;
 	box-sizing: border-box;
+	padding: $mod-space-4;
 	color: var(--mod-se-accent-ink, var(--mod-se-accent));
 	text-decoration: none;
-	border: 1px solid var(--mod-se-line, var(--mod-se-chrome-border));
+	border: none;
 	border-radius: 0;
 	background: transparent;
 
@@ -239,6 +259,17 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 		height: $mod-space-16;
 		fill: currentColor;
 	}
+}
+
+.modula-gallery-takeover__sidebar-rail-footer-docs-label {
+	display: block;
+	max-width: 100%;
+	font-size: 10px;
+	line-height: 1.2;
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .modula-gallery-takeover__sidebar-rail-footer {
@@ -765,7 +796,8 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 		.modula-gallery-takeover__sidebar-v2-nav-btn {
 			background: var(--mod-se-accent-soft);
 
-			.modula-gallery-takeover__sidebar-v2-nav-icon-wrap {
+			.modula-gallery-takeover__sidebar-v2-nav-icon-wrap,
+			.modula-gallery-takeover__sidebar-v2-nav-title {
 				color: var(--mod-se-accent-ink);
 			}
 		}
@@ -773,6 +805,10 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 
 	.modula-gallery-takeover__sidebar-v2-nav-icon-wrap {
 		color: var(--mod-se-ink-3);
+	}
+
+	.modula-gallery-takeover__sidebar-v2-nav-title {
+		color: var(--mod-se-ink);
 	}
 
 	.modula-gallery-takeover__sidebar-rail-footer {
@@ -868,7 +904,8 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 		.modula-gallery-takeover__sidebar-v2-nav-btn {
 			background: var(--mod-se-accent-soft);
 
-			.modula-gallery-takeover__sidebar-v2-nav-icon-wrap {
+			.modula-gallery-takeover__sidebar-v2-nav-icon-wrap,
+			.modula-gallery-takeover__sidebar-v2-nav-title {
 				color: var(--mod-se-accent-ink);
 			}
 		}
@@ -876,6 +913,10 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 
 	.modula-gallery-takeover__sidebar-v2-nav-icon-wrap {
 		color: var(--mod-se-sidebar-ink-muted);
+	}
+
+	.modula-gallery-takeover__sidebar-v2-nav-title {
+		color: var(--mod-se-chrome-ink);
 	}
 
 	.modula-gallery-takeover__sidebar-rail-footer {

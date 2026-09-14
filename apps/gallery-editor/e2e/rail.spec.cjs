@@ -47,9 +47,7 @@ async function openRail(page, { width = 1440, height = 1000 } = {}) {
 		return route.fulfill({
 			contentType: 'text/html',
 			body: `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/wp-components.css">${css
-				.map(
-					(name) => `<link rel="stylesheet" href="/assets/${name}">`
-				)
+				.map((name) => `<link rel="stylesheet" href="/assets/${name}">`)
 				.join(
 					''
 				)}<style>html,body,#modula-gallery-editor-rail-root{height:100%;margin:0}body{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.modula-gallery-takeover__shell{display:flex;flex-direction:column;height:100%}</style></head><body><div id="modula-gallery-editor-rail-root"></div><script src="/assets/rail.js"></script></body></html>`,
@@ -83,12 +81,15 @@ test.describe('Gallery editor compact sidebar rail', () => {
 				width - navBox.width - panelBox.width - 40
 			);
 			await expect(
-				page.locator('.modula-gallery-takeover__sidebar-v2-nav-title')
-			).toHaveCount(0);
+				page
+					.locator('.modula-gallery-takeover__sidebar-v2-nav-title')
+					.first()
+			).toBeVisible();
 			await expect(
-				page.locator(
-					'.modula-gallery-takeover__sidebar--rail-compact'
-				)
+				page.getByText('Layout', { exact: true }).first()
+			).toBeVisible();
+			await expect(
+				page.locator('.modula-gallery-takeover__sidebar--rail-compact')
 			).toHaveCount(0);
 			await capture(page, `gallery-rail-${width}`);
 		});

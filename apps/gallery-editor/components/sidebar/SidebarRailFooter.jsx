@@ -1,5 +1,5 @@
 /**
- * Rail footer — Documentation link + appearance toggle (icon-only).
+ * Rail footer — Documentation link + appearance toggle (icon + short label).
  */
 import { __ } from '@wordpress/i18n';
 import { Tooltip } from '@wordpress/components';
@@ -12,6 +12,7 @@ import AppearanceToggle from '../shell/AppearanceToggle';
  */
 export default function SidebarRailFooter({ docsUrl = '' }) {
 	const docsLabel = __('Documentation', 'modula-best-grid-gallery');
+	const docsShortLabel = __('Help', 'modula-best-grid-gallery');
 
 	return (
 		<div className="modula-gallery-takeover__sidebar-rail-footer">
@@ -25,6 +26,12 @@ export default function SidebarRailFooter({ docsUrl = '' }) {
 						aria-label={docsLabel}
 					>
 						<Icon icon={external} size={16} aria-hidden="true" />
+						<span
+							className="modula-gallery-takeover__sidebar-rail-footer-docs-label"
+							aria-hidden="true"
+						>
+							{docsShortLabel}
+						</span>
 					</a>
 				</Tooltip>
 			) : (

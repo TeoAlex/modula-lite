@@ -1,5 +1,5 @@
 /**
- * Top-level category list for sidebar layout V2 — fixed icon-only rail.
+ * Top-level category list for sidebar layout V2 — fixed icon + short label rail.
  */
 
 import { useLayoutEffect, useMemo } from '@wordpress/element';
@@ -10,6 +10,7 @@ import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
 import { TAKEOVER_CATEGORY_ICONS } from '../../constants/takeoverCategoryIcons';
 import { getVisibleCategories } from '../../logic/categoryVisibility';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
+import { getSidebarRailNavLabel } from '../../constants/sidebarRailLabels';
 import SidebarRailFooter from './SidebarRailFooter';
 
 /**
@@ -120,6 +121,12 @@ function TakeoverSidebarNavV2Inner({
 													className="modula-gallery-takeover__sidebar-v2-nav-icon"
 												/>
 											) : null}
+										</span>
+										<span
+											className="modula-gallery-takeover__sidebar-v2-nav-title"
+											aria-hidden="true"
+										>
+											{getSidebarRailNavLabel(cat)}
 										</span>
 									</button>
 								</Tooltip>

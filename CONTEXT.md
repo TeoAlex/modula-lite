@@ -109,16 +109,20 @@ Per-post meta (`_modula_classic_editor_preferred`) set when you choose Not now o
 _Avoid_: New gallery editor choice (no persistence there), New album editor choice, Convert to beta, Try the beta (that is the duplicate-and-open path when you choose Try the new editor on open)
 
 **Convert to new editor**:
-In-place switch of a classic gallery or classic album to `_modula_beta` on the listing: same post, same shortcode. Listing row action under ⋮. For albums, offered only when Albums editor takeover is available. For galleries, writing **classic settings backup** from current flat `modula-settings` (replaces any previous backup). Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
-_Avoid_: Try the beta (duplicate), Convert to beta (legacy admin label on edit.php list table), Restore classic editor
+In-place switch of a classic gallery or classic album to `_modula_beta`: same post, same shortcode. Offered on the listing (⋮) and via **Gallery WP-CLI** (`wp modula gallery convert`) for galleries. For albums, offered only when Albums editor takeover is available. For galleries, writing **classic settings backup** from current flat `modula-settings` (replaces any previous backup). Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
+_Avoid_: Try the beta (duplicate), Convert to beta (legacy admin label on edit.php list table), Convert to v3, Restore classic editor
 
 **Classic settings backup**:
-A copy of a gallery’s flat `modula-settings` stored in `_modula_classic_settings_backup` when the admin runs Convert to new editor from the listing. Written only for galleries (not albums in v1). Replaced on each Convert from classic. Used by Restore classic editor. Not a full site backup; images are not included.
+A copy of a gallery’s flat `modula-settings` stored in `_modula_classic_settings_backup` when Convert to new editor runs (listing or Gallery WP-CLI). Written only for galleries (not albums in v1). Replaced on each Convert from classic. Used by Restore classic editor. Not a full site backup; images are not included.
 _Avoid_: Pre-beta snapshot (vague), classic editor preference, Try the beta (that keeps a whole classic post)
 
 **Restore classic editor**:
-Listing row action under ⋮ on a Beta gallery that has a classic settings backup. Confirms, restores flat `modula-settings` from the backup, clears `_modula_beta`, deletes `modula_settings_v2`, keeps the backup meta, same shortcode. Hidden when no backup exists (e.g. galleries created as Beta or converted before backups). Not on albums in v1. Not on listing row hover actions.
+Restore of a Beta gallery that has a classic settings backup: restores flat `modula-settings` from the backup, clears `_modula_beta`, deletes `modula_settings_v2`, keeps the backup meta, same shortcode. Offered on the listing (⋮) and via **Gallery WP-CLI** (`wp modula gallery restore`). Hidden on the listing when no backup exists (e.g. galleries created as Beta or converted before backups). Not on albums in v1. Not on listing row hover actions.
 _Avoid_: Convert to new editor, Convert to classic, Switch to old editor, flag-only clear of `_modula_beta`
+
+**Gallery WP-CLI**:
+WP-CLI group `wp modula gallery` for galleries only: list classic vs Beta, and run Convert to new editor / Restore classic editor through the same PHP seams as the listing. Not Try the beta. Not albums in v1.
+_Avoid_: Convert to v3, migrate galleries, wp modula convert-beta
 
 **Listing row badge**:
 A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), or In Album. Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
