@@ -131,6 +131,18 @@ class Shortcode {
 			return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 		}
 
+		if ( ! \Modula\V2\Modern_Gallery::visitor_renderer_assets_available() ) {
+			\Modula_Debug_Log::log_failure(
+				\Modula_Debug_Log::CHANNEL_SHORTCODE_BOOTSTRAP,
+				'modern visitor renderer assets missing',
+				array(
+					'gallery_id' => $gallery_id,
+					'error_code' => 'renderer_assets_missing',
+				)
+			);
+			return \Modula\V2\Modern_Gallery::missing_visitor_renderer_html();
+		}
+
 		$this->enqueue_assets( $settings['flat'], $images );
 		$this->enqueue_content_block_google_fonts_for_images( $images );
 		\Modula_Frontend_Adapter::prime_embedded_content_block_assets( $images );
@@ -447,44 +459,10 @@ class Shortcode {
 	 * @param array<int, array<string, mixed>> $images   Gallery rows (for Pro extension scripts).
 	 */
 	private function enqueue_assets( $settings, $images = array() ) {
-		$css_handle = 'modula-gallery';
-		$css_path   = MODULA_URL . 'assets/css/front/modula-gallery.css';
-		$css_file   = MODULA_PATH . 'assets/css/front/modula-gallery.css';
-
-		if ( file_exists( $css_file ) && ! wp_style_is( $css_handle, 'enqueued' ) ) {
-			wp_enqueue_style( $css_handle, $css_path, array(), MODULA_LITE_VERSION );
-			\Modula\V2\Modern_Gallery::attach_gallery_chrome_inline_style( $css_handle );
-		}
-
-		$script_handle = 'modula-gallery';
-		$script_path   = MODULA_URL . 'assets/js/front/modula-gallery.js';
-		$script_file   = MODULA_PATH . 'assets/js/front/modula-gallery.js';
-
-		if ( file_exists( $script_file ) && ! wp_script_is( $script_handle, 'enqueued' ) ) {
-			wp_enqueue_script( $script_handle, $script_path, array(), MODULA_LITE_VERSION, true );
-			wp_localize_script(
-				$script_handle,
-				'modulaGallery',
-				array(
-					'publicPath' => trailingslashit( MODULA_URL . 'assets/' ),
-					'strings'    => array(
-						'loadingGallery' => esc_html__( 'Loading gallery…', 'modula-best-grid-gallery' ),
-						'loadingFailed'  => esc_html__( 'Could not load gallery.', 'modula-best-grid-gallery' ),
-					),
-				)
-			);
-		}
-
-		\Modula\V2\Modern_Gallery::enqueue_bootstrap_stylesheet();
-		\Modula\V2\Modern_Gallery::attach_gallery_chrome_inline_style( 'modula-gallery-bootstrap' );
-		\Modula\V2\Modern_Gallery::preload_bootstrap_stylesheet();
-
-		/**
-		 * Legacy shortcode fires this after enqueue; v2 must too so Pro extensions (e.g. image licensing CSS) load.
-		 *
-		 * @hook modula_extra_scripts
-		 */
-		do_action( 'modula_extra_scripts', $settings, is_array( $images ) ? $images : array() );
+		\Modula\V2\Modern_Gallery::enqueue_visitor_renderer_assets(
+			is_array( $settings ) ? $settings : array(),
+			is_array( $images ) ? $images : array()
+		);
 	}
 
 	/**
@@ -1362,6 +1340,18 @@ class Shortcode {
 		do_action( 'modula_before_gallery', $settings['flat'] );
 		$shell_style = \Modula\V2\Modern_Gallery::gallery_shell_inline_style( $hover_dim_style );
 		?>
+		<noscript>
+			<style>
+				.modula.modula-gallery{opacity:1!important;visibility:visible!important}
+				.modula.modula-gallery:not(.modula-gallery-initialized) .modula-items,
+				.modula.modula-gallery:not(.modula-gallery-initialized) .filters,
+				.modula.modula-gallery:not(.modula-gallery-initialized) .modula-pagination,
+				.modula.modula-gallery:not(.modula-gallery-initialized) a.post-edit-link{
+					visibility:visible!important;position:static!important;width:auto!important;height:auto!important;
+					overflow:visible!important;clip:auto!important;white-space:normal!important;pointer-events:auto!important
+				}
+			</style>
+		</noscript>
 		<div id="modula-<?php echo esc_attr( $gallery_id ); ?>" class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" style="<?php echo esc_attr( $shell_style ); ?>">
 			<?php do_action( 'modula_shortcode_before_items', $settings['flat'] ); ?>
 			<div class="modula-items">
