@@ -1,3 +1,8 @@
+= 3.0.2 - 11.09.2026 =
+Added: Modula Debug Log in Settings → Diagnostics (opt-in failure log for support).
+Fixed: Security issue — social share meta and visitor shortcode no longer expose non-visitor-readable galleries (private/draft) to unauthorized requests.
+Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
+
 = 3.0.1 - 10.09.2026 =
 Fixed: Standalone settings save can deep-merge options before store (album/gallery toggles).
 

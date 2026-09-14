@@ -174,10 +174,6 @@ class Shortcode {
 			return null;
 		}
 
-		if ( 'private' === $gallery->post_status && ! is_user_logged_in() ) {
-			return null;
-		}
-
 		if ( 'modula-gallery' !== get_post_type( $gallery ) ) {
 			$gallery_posts = get_posts(
 				array(
@@ -199,7 +195,11 @@ class Shortcode {
 				return null;
 			}
 
-			return get_post( $gallery_posts[0] );
+			$gallery = get_post( $gallery_posts[0] );
+		}
+
+		if ( ! \Modula_Helper::is_visitor_readable_gallery( $gallery ) ) {
+			return null;
 		}
 
 		return $gallery;

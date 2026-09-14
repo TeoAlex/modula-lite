@@ -187,7 +187,7 @@ class Modula_Shortcode {
 		// Check if is an old Modula post or new.
 		$gallery = get_post( $atts['id'] );
 
-		if ( null === $gallery || 'private' === $gallery->post_status && ! is_user_logged_in() ) {
+		if ( null === $gallery ) {
 			return;
 		}
 
@@ -219,6 +219,11 @@ class Modula_Shortcode {
 			}
 
 			$atts['id'] = $gallery_posts[0]->ID;
+			$gallery    = $gallery_posts[0];
+		}
+
+		if ( ! Modula_Helper::is_visitor_readable_gallery( $gallery ) ) {
+			return;
 		}
 
 		self::$classic_stack_rendered = true;

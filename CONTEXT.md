@@ -248,6 +248,10 @@ _Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), al
 The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
 _Avoid_: Frontend (ambiguous with CSS/JS bundles)
 
+**Visitor-readable gallery**:
+A `modula-gallery` the current request is allowed to expose on the front end: `post_status` is `publish`, or the current user can `read_post` for that gallery. Governs the visitor shortcode and social share meta. Not REST bootstrap access (that stays `edit_post`). Not Password Protect.
+_Avoid_: Publicly viewable, publicly readable, can show gallery (ambiguous with REST / Pro password)
+
 **Visitor chrome**:
 Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gallery. Hidden in the settings-editor preview.
 _Avoid_: Frontend UI, backend extras
