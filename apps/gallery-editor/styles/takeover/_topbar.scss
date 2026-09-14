@@ -448,16 +448,7 @@
 	min-width: 0;
 
 	.modula-ui-select {
-		min-width: 7.5rem;
-	}
-
-	.modula-ui-select__field {
-		font-size: 12px;
-		font-weight: 600;
-		line-height: 1.2;
-		height: $mod-space-28;
-		min-height: $mod-space-28;
-		padding-block: 0;
+		min-width: 120px;
 	}
 }
 

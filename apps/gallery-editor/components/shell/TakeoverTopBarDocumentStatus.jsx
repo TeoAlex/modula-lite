@@ -11,7 +11,6 @@ import { buildEditorDocumentStatusSelectOptions } from '../../utils/editorPostDo
  * @param {string} [props.statusLabel]
  * @param {Array<{ value?: string, label?: string }>} [props.statusChoices]
  * @param {(status: string, label: string) => void} props.onStatusChange
- * @param {boolean} [props.disabled]
  * @param {boolean} [props.busy]
  */
 export default function TakeoverTopBarDocumentStatus({
@@ -19,7 +18,6 @@ export default function TakeoverTopBarDocumentStatus({
 	statusLabel = '',
 	statusChoices = [],
 	onStatusChange,
-	disabled = false,
 	busy = false,
 }) {
 	const options = buildEditorDocumentStatusSelectOptions({
@@ -42,10 +40,9 @@ export default function TakeoverTopBarDocumentStatus({
 		>
 			<Select
 				id="modula-editor-document-status"
-				className="modula-gallery-takeover__topbar-document-status-select"
 				options={options}
 				value={value}
-				disabled={disabled || busy}
+				disabled={busy}
 				aria-label={__('Status', 'modula-best-grid-gallery')}
 				onChange={(next) => {
 					const slug = String(next || '').trim();
