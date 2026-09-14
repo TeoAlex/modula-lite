@@ -649,12 +649,16 @@ class Modula_CPT
 		}
 
 		if (isset($_POST['modula-images'])) {
-			// Legacy metabox submits an empty hidden field; v2 editor persists via REST — never wipe images.
+			/*
+			 * Classic editor: blank / invalid / accidental-empty payloads must not
+			 * wipe a non-empty gallery. Beta / REST persists images separately.
+			 */
 			$raw_images = wp_unslash($_POST['modula-images']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			if (! is_string($raw_images) || '' === trim($raw_images)) {
-				// Skip images meta write only (settings above may still have been saved).
-			} else {
-				$modula_images = $this->sanitize_images($raw_images);
+			$existing   = get_post_meta($post_id, 'modula-images', true);
+			$decoded    = modula_resolve_classic_images_save($raw_images, $existing);
+			// null = skip images meta write (settings above may still have been saved).
+			if (null !== $decoded) {
+				$modula_images = $this->sanitize_images($decoded);
 
 				// Use the batch update method instead of individual updates
 				$this->batch_update_images($modula_images, $post_id);
