@@ -279,7 +279,7 @@ Implementation: [`shared-ui/auxiliary-panel`](../../../shared-ui/auxiliary-panel
 - Dirty/default-diff **square**: **6×6px**, radius **0**, `--mod-se-accent` (`DirtyMark`), in the **20px** gutter — layout must not shift when it appears.
 - When the value is off default, a reset-to-default icon (`ResetToDefaultButton`) sits beside the label. On interactive drill rows the reset is a **sibling** of the row hit target (never a nested button) and must not navigate.
 - **One target per row:** chevron = navigate; switch = toggle here. Never both.
-- Value column always shows the current setting summary (spec sheet).
+- Value column on hub drill rows is currently hidden (`shouldShowDrillRowValueSummary`); summary resolvers remain available. Other settings rows still show the current value when present.
 
 ### Supporting / dependency text
 
@@ -374,7 +374,7 @@ When migrating a zone: match this guide first; then behaviour from the redesign 
 
 Structural moves still to do in follow-up PRs (do not invent UI; follow the redesign mockup):
 
-- Settings row **value summaries** for every drill row (spec-sheet copy).
+- Settings row **value summaries** for every drill row (resolvers remain; hub presentation currently gated off).
 - Positive toggle phrasing (no “Hide …” double negatives).
 - Dependency dimming + unlock line on every gated control.
 - Filters as chips with live counts; selection bar actions; undo-named status.
