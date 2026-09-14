@@ -283,7 +283,8 @@ Implementation: [`shared-ui/auxiliary-panel`](../../../shared-ui/auxiliary-panel
 
 ### Supporting / dependency text
 
-- Help: **12px**, `--mod-se-ink-3`. No ⓘ tooltips — fix the label instead.
+- Help: **12px**, `--mod-se-ink-3`. In the compact 300px settings panel, supplementary `editorDescription` copy lives in the existing ⓘ tip (with `editorTooltip`, without duplication). Do not use ⓘ for copy that should be a clearer control label; keep validation, warnings and action-critical guidance inline.
+- Dependency / unlock line: **12px**, same ink, under the control.
 - Disabled/dependent: opacity **0.45**, `pointer-events: none`, plus a line naming the setting that unlocks it.
 
 ---

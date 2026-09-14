@@ -146,7 +146,7 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 	}
 
 	&:focus-visible {
-		outline: $mod-space-focus-ring solid #9ec2e6;
+		outline: $mod-space-focus-ring solid #{$mod-takeover-focus-ring-neutral};
 		outline-offset: (-$mod-space-2);
 	}
 }
@@ -228,7 +228,7 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 	}
 
 	&:focus-visible {
-		outline: $mod-space-focus-ring solid #9ec2e6;
+		outline: $mod-space-focus-ring solid #{$mod-takeover-focus-ring-neutral};
 		outline-offset: (-$mod-space-2);
 	}
 
@@ -340,7 +340,7 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 	}
 
 	&:focus-visible {
-		outline: $mod-space-focus-ring solid #9ec2e6;
+		outline: $mod-space-focus-ring solid #{$mod-takeover-focus-ring-neutral};
 		outline-offset: (-$mod-space-2);
 	}
 }
@@ -557,7 +557,7 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 	}
 
 	&:focus-visible {
-		outline: $mod-space-focus-ring solid #9ec2e6;
+		outline: $mod-space-focus-ring solid #{$mod-takeover-focus-ring-neutral};
 		outline-offset: (-$mod-space-2);
 	}
 }

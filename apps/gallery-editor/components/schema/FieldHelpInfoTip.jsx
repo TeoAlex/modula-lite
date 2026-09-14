@@ -5,6 +5,7 @@
  */
 
 import { Tooltip } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 import { Icon, info } from '@wordpress/icons';
 import { resolveFieldHelpTipText } from '../field/fieldControlHelp';
 
@@ -18,12 +19,13 @@ export default function FieldHelpInfoTip({ field }) {
 	if (!tipText) {
 		return null;
 	}
+	const tipName = __('More information', 'modula-best-grid-gallery');
 	return (
 		<Tooltip text={tipText} delay={0} hideOnClick={false}>
 			<button
 				type="button"
 				className="modula-settings-editor__field-path-tip"
-				aria-label={tipText}
+				aria-label={tipName}
 			>
 				<Icon icon={info} size={16} />
 			</button>
