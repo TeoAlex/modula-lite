@@ -1792,9 +1792,11 @@ class Shortcode {
 
 			$sizes = modula_resolve_image_sizes_attr(
 				array(
-					'settings'      => array(
-						'type' => isset( $data->gallery_type ) ? $data->gallery_type : '',
-					),
+					'settings'      => ( isset( $data->settings ) && is_array( $data->settings ) )
+						? $data->settings
+						: array(
+							'type' => isset( $data->gallery_type ) ? $data->gallery_type : '',
+						),
 					'size_array'    => $size_array,
 					'image_src'     => $image_src,
 					'image_meta'    => $image_meta,

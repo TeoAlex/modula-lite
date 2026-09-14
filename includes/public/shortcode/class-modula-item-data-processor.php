@@ -141,6 +141,9 @@ class Modula_Item_Data_Processor {
 			'enableEmail'            => boolval( $settings['enableEmail'] ),
 			'socialDesktopCollapsed' => boolval( $settings['socialDesktopCollapsed'] ),
 			'lazyLoad'               => boolval( $settings['lazy_load'] ),
+			/* Full gallery settings for HTML sizes estimate (add_responsive_attributes). */
+			'settings'               => $settings,
+			'gallery_type'           => isset( $settings['type'] ) ? $settings['type'] : 'creative-gallery',
 			'item_classes'           => array( 'modula-item' ),
 			'item_attributes'        => array(),
 			'link_classes'           => array( 'tile-inner', 'modula-item-link' ),
