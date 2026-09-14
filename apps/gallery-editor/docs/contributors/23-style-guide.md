@@ -44,10 +44,10 @@ Every number in new or redesigned UI comes from one of these lists. If a value i
 | 4px   | Icon↔label, switch↔value, chip↔count                       |
 | 8px   | Field label ↔ control                                        |
 | 12px  | Between buttons in a row, inside menu items                   |
-| 16px  | Between cards, page gutters                                   |
-| 20px  | Panel gutter (`--mod-se-gut`) and vertical padding of a field |
+| 16px  | Panel gutter (`--mod-se-gut`), between cards, page gutters   |
+| 20px  | Vertical padding of a field / above a section heading         |
 | 24px  | Above a group heading                                         |
-| 28px  | Above a section heading (largest gap inside a panel)          |
+| 28px  | Legacy large section gap (prefer 20px in compact panel)       |
 | 40px  | Below the last field so a pane never ends flush               |
 
 ### Size jobs
@@ -172,12 +172,11 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 
 | Token / value                        | What it sets                                                                                                                                                                        |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--mod-se-gut: 20px`                 | Panel horizontal gutter                                                                                                                                                             |
-| `--mod-se-rail-w: 232px`             | Section rail width (comfortable)                                                                                                                                                    |
-| `--mod-se-rail-compact-w: 140px`     | Compact sidebar rail (icon + title, no helper)                                                                                                                                      |
-| `--mod-se-panel-w: 404px`            | Settings panel width (fixed)                                                                                                                                                        |
+| `--mod-se-gut: 16px`                 | Panel horizontal gutter                                                                                                                                                             |
+| `--mod-se-rail-w: 72px`              | Fixed icon-only sidebar rail width                                                                                                                                                  |
+| `--mod-se-panel-w: 300px`            | Settings panel width (fixed)                                                                                                                                                        |
 | `--mod-se-canvas-gap: 12px`          | Stage horizontal inset (both sides) and gap between aux + preview                                                                                                                   |
-| `RAIL_DENSITY_FALLBACKS.minLeftover` | Compact leftover floor in px (`apps/gallery-editor/utils/resolveRailDensity.js`). Not a CSS var.                                                                                    |
+| `RAIL_LAYOUT_FALLBACKS.railWidth`    | Measurement fallback for the fixed rail (`apps/gallery-editor/utils/resolveRailDensity.js`). Not a CSS var.                                                                         |
 | `min-width: 1060px`                  | App scrolls sideways below this instead of crushing the canvas                                                                                                                      |
 | Artboard max-width                   | Redesign: full stage width + `18px` inset. Device frames (`960` / `768` / `390`) are for viewport preview modes only — not `general.width` (gallery width sits inside the artboard) |
 | `max-width: 64ch`                    | Running prose                                                                                                                                                                       |

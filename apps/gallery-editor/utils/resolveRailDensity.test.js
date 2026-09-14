@@ -1,10 +1,14 @@
 /**
- * Seam: takeover sidebar rail density from hypothetical canvas leftover.
+ * Seam: takeover sidebar layout measurement helpers.
+ *
+ * Automatic comfortable/compact rail switching is retired; the rail is a fixed
+ * 72 CSS px icon-only column. These helpers only parse CSS lengths and expose
+ * measurement fallbacks that must stay aligned with theme tokens.
  *
  * @package
  */
 
-import { parseCssPx, resolveRailDensity } from './resolveRailDensity';
+import { parseCssPx, RAIL_LAYOUT_FALLBACKS } from './resolveRailDensity';
 
 describe('parseCssPx', () => {
 	it('reads a pixel CSS custom property', () => {
@@ -17,81 +21,13 @@ describe('parseCssPx', () => {
 	});
 });
 
-const COMFORTABLE = {
-	railWidth: 232,
-	panelWidth: 404,
-	stagePaddingX: 24,
-	minLeftover: 720,
-};
-
-describe('resolveRailDensity', () => {
-	it('is compact when hypothetical leftover is below the canvas floor', () => {
-		expect(
-			resolveRailDensity({
-				...COMFORTABLE,
-				mountWidth: 1280,
-				auxWidth: 0,
-			})
-		).toBe('compact');
+describe('RAIL_LAYOUT_FALLBACKS', () => {
+	it('uses the fixed icon-only rail width for measurement fallbacks', () => {
+		expect(RAIL_LAYOUT_FALLBACKS.railWidth).toBe(72);
 	});
 
-	it('is comfortable when leftover meets the canvas floor', () => {
-		expect(
-			resolveRailDensity({
-				...COMFORTABLE,
-				mountWidth: 1440,
-				auxWidth: 0,
-			})
-		).toBe('comfortable');
-	});
-
-	it('is comfortable when leftover equals the canvas floor', () => {
-		expect(
-			resolveRailDensity({
-				...COMFORTABLE,
-				mountWidth: 1380,
-				auxWidth: 0,
-			})
-		).toBe('comfortable');
-	});
-
-	it('counts the auxiliary column against leftover', () => {
-		expect(
-			resolveRailDensity({
-				...COMFORTABLE,
-				mountWidth: 1440,
-				auxWidth: 320,
-			})
-		).toBe('compact');
-	});
-
-	it('stays comfortable on a wide mount even with aux open', () => {
-		expect(
-			resolveRailDensity({
-				...COMFORTABLE,
-				mountWidth: 1920,
-				auxWidth: 320,
-			})
-		).toBe('comfortable');
-	});
-
-	it('is compact at the desktop editor minimum width', () => {
-		expect(
-			resolveRailDensity({
-				...COMFORTABLE,
-				mountWidth: 1025,
-				auxWidth: 0,
-			})
-		).toBe('compact');
-	});
-
-	it('stays comfortable when mount width is not a positive number', () => {
-		expect(
-			resolveRailDensity({
-				...COMFORTABLE,
-				mountWidth: 0,
-				auxWidth: 0,
-			})
-		).toBe('comfortable');
+	it('keeps the compact settings panel width for leftover math', () => {
+		expect(RAIL_LAYOUT_FALLBACKS.panelWidth).toBe(300);
+		expect(RAIL_LAYOUT_FALLBACKS.stagePaddingX).toBeGreaterThan(0);
 	});
 });
