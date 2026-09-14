@@ -266,9 +266,9 @@ modula_adapter_lazy_assert(
 	'convert_item_from_item_data: item lazyLoad false → 0'
 );
 
-$item_data_on               = $item_data_off;
-$item_data_on['lazyLoad']   = true;
-$converted_on               = Modula_Frontend_Adapter::convert_item_from_item_data(
+$item_data_on             = $item_data_off;
+$item_data_on['lazyLoad'] = true;
+$converted_on             = Modula_Frontend_Adapter::convert_item_from_item_data(
 	$item_data_on,
 	array( 'id' => 42 ),
 	array(
