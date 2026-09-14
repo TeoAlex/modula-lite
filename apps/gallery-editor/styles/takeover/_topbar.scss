@@ -449,6 +449,25 @@
 
 	.modula-ui-select {
 		min-width: 120px;
+		width: auto;
+	}
+
+	/* Match topbar shortcode field height (28px), not settings-panel 34px select. */
+	.modula-ui-select__field {
+		height: $mod-space-28 !important;
+		min-height: $mod-space-28 !important;
+		max-height: $mod-space-28 !important;
+		padding: 0 28px 0 $mod-space-10 !important;
+		line-height: #{ $mod-space-28 - 2 } !important;
+		font-size: 12px !important;
+		font-weight: 400 !important;
+		border-color: var(--mod-se-topbar-input-border, var(--mod-se-line)) !important;
+		background: var(--mod-se-topbar-input-bg, var(--mod-se-chrome-2)) !important;
+		color: var(--mod-se-ink-2, var(--mod-se-flyout-ink)) !important;
+	}
+
+	.modula-ui-select__caret {
+		right: $mod-space-10;
 	}
 }
 
@@ -891,6 +910,7 @@
 .modula-gallery-takeover__advanced-toggle .components-base-control__field {
 	margin-bottom: 0;
 }
+
 /* Bound gallery badge (editor chrome) */
 .modula-gallery-takeover__bound-badge {
 	position: relative;

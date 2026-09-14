@@ -11,16 +11,69 @@
 	background: var(--mod-se-chrome-2);
 	color: var(--mod-se-ink);
 
-	/* Compact 300px panel: long labels wrap beside controls instead of clipping. */
+	/*
+	 * Compact tip cluster (option B): label text wraps; ⓘ stays first-line,
+	 * never wraps onto its own row.
+	 */
 	.modula-settings-editor__field-label-with-tip {
-		flex-wrap: wrap;
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: flex-start;
+		gap: $mod-space-4;
+		min-width: 0;
+		width: 100%;
+		flex: 1 1 auto;
 	}
 
+	.modula-settings-editor__field-label-with-tip>.modula-settings-editor__field-label {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.modula-settings-editor__field-label-with-tip>.modula-settings-editor__field-path-tip {
+		flex: 0 0 auto;
+		align-self: flex-start;
+	}
+
+	/* Compact density: field labels step down from the 14px settings-row default. */
 	.modula-settings-editor__field-label,
 	.modula-settings-editor__inline-field-label,
 	.modula-ui-settings-row__label {
 		overflow-wrap: anywhere;
 		hyphens: auto;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	/*
+	 * Reserve the switch/end column: base SettingsRow uses a 32px end track,
+	 * but status toggles are wider — use auto so labels cannot paint over them.
+	 * Keep align-items: center here so DirtyMark (top: 50%) stays on the label
+	 * midline for drill rows; toggles opt into start below.
+	 */
+	.modula-ui-settings-row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.modula-ui-settings-row__copy {
+		flex-wrap: nowrap;
+		min-width: 0;
+	}
+
+	.modula-ui-settings-row__label-cluster {
+		flex: 1 1 auto;
+		min-width: 0;
+		width: 100%;
+	}
+
+	.modula-ui-settings-row__label {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.modula-ui-settings-row__end {
+		flex-shrink: 0;
 	}
 }
 
@@ -107,10 +160,10 @@
 
 .modula-settings-panel__title {
 	margin: 0;
-	font-size: 20px;
+	font-size: 16px;
 	font-weight: 600;
-	letter-spacing: -0.02em;
-	line-height: 1.2;
+	letter-spacing: -0.01em;
+	line-height: 1.25;
 	color: var(--mod-se-ink);
 	text-align: left;
 }
@@ -123,9 +176,9 @@
 .modula-settings-panel__desc {
 	/* Tight to title — design keeps ~2px optical gap, not a second rhythm step. */
 	margin: $mod-space-2 0 0;
-	font-size: 13px;
+	font-size: 12px;
 	font-weight: 400;
-	line-height: 1.35;
+	line-height: 1.4;
 	color: var(--mod-se-ink-2);
 }
 
@@ -291,9 +344,9 @@
 		}
 
 		.modula-settings-editor__field-label {
-			font-size: 14px;
+			font-size: 13px;
 			font-weight: 500;
-			line-height: 1.5;
+			line-height: 1.4;
 			color: var(--mod-se-ink);
 		}
 	}
@@ -312,7 +365,7 @@
 		grid-template-rows: auto;
 		column-gap: $mod-space-16;
 		row-gap: 0;
-		align-items: center;
+		align-items: start;
 		/* Match hub `.modula-ui-settings-row` — 52px / 12×20, not the airy 20/16 stack. */
 		box-sizing: border-box;
 		min-height: 52px;
@@ -332,7 +385,7 @@
 		>.modula-settings-editor__field-label-col {
 			grid-column: 1;
 			grid-row: 1;
-			align-self: center;
+			align-self: start;
 			min-width: 0;
 			width: auto;
 			max-width: none;
@@ -353,7 +406,7 @@
 			grid-column: 2;
 			grid-row: 1;
 			justify-self: end;
-			align-self: center;
+			align-self: start;
 		}
 
 		.modula-ui-switch__help {
@@ -372,9 +425,9 @@
 		}
 
 		.modula-settings-editor__field-label {
-			font-size: 14px;
+			font-size: 13px;
 			font-weight: 500;
-			line-height: 1.5;
+			line-height: 1.4;
 			color: var(--mod-se-ink);
 		}
 	}
@@ -710,9 +763,9 @@
 }
 
 .modula-settings-panel__embedded-label {
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 500;
-	line-height: 1.5;
+	line-height: 1.4;
 	color: var(--mod-se-ink);
 }
 
@@ -763,6 +816,22 @@
 .modula-settings-panel__toggle-row {
 	padding-left: $mod-se-gut;
 	padding-right: $mod-se-gut;
+	align-items: start;
+
+	/* First-line dirty: row is start-aligned, so 50% would sit below the label. */
+	.modula-ui-settings-row__dirty {
+		top: calc(#{$mod-space-12} + 0.7em);
+		margin-top: 0;
+		transform: translateY(-50%);
+	}
+
+	.modula-ui-settings-row__copy {
+		align-items: flex-start;
+	}
+
+	.modula-ui-settings-row__label-cluster {
+		align-items: flex-start;
+	}
 
 	/* Beat `__app[data-appearance=dark] .field-label` (metabox secondary ink). */
 	.modula-settings-editor__app[data-appearance] & .modula-settings-editor__field-label {
@@ -778,6 +847,8 @@
 		height: auto;
 		justify-content: flex-end;
 		gap: 0;
+		flex-shrink: 0;
+		align-self: start;
 	}
 
 	.modula-settings-panel__switch {
@@ -1097,7 +1168,7 @@
 
 .modula-settings-editor__settings-preview-label {
 	margin: 0;
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 600;
 	line-height: 1.4;
 	color: var(--mod-se-ink);
@@ -1144,7 +1215,7 @@
 
 .modula-settings-editor__instagram-account-status {
 	margin: 0 0 $mod-space-6;
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 500;
 	line-height: 1.4;
 	color: var(--mod-se-ink);
@@ -1167,9 +1238,9 @@
 }
 
 .modula-settings-panel__toggle-upsell-label {
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 500;
-	line-height: 1.5;
+	line-height: 1.4;
 	color: var(--mod-se-ink);
 }
 
@@ -1208,9 +1279,9 @@
 }
 
 .modula-settings-panel__exit-row-label {
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 500;
-	line-height: 1.5;
+	line-height: 1.4;
 	color: var(--mod-se-ink);
 	min-width: 0;
 }

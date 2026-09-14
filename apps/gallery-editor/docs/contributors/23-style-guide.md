@@ -38,17 +38,17 @@ Every number in new or redesigned UI comes from one of these lists. If a value i
 
 ### Space jobs
 
-| Value | Job                                                           |
-| ----- | ------------------------------------------------------------- |
-| 2px   | Segmented track inset only                                    |
-| 4px   | Icon↔label, switch↔value, chip↔count                       |
-| 8px   | Field label ↔ control                                        |
-| 12px  | Between buttons in a row, inside menu items                   |
-| 16px  | Panel gutter (`--mod-se-gut`), between cards, page gutters   |
-| 20px  | Vertical padding of a field / above a section heading         |
-| 24px  | Above a group heading                                         |
-| 28px  | Legacy large section gap (prefer 20px in compact panel)       |
-| 40px  | Below the last field so a pane never ends flush               |
+| Value | Job                                                        |
+| ----- | ---------------------------------------------------------- |
+| 2px   | Segmented track inset only                                 |
+| 4px   | Icon↔label, switch↔value, chip↔count                    |
+| 8px   | Field label ↔ control                                     |
+| 12px  | Between buttons in a row, inside menu items                |
+| 16px  | Panel gutter (`--mod-se-gut`), between cards, page gutters |
+| 20px  | Vertical padding of a field / above a section heading      |
+| 24px  | Above a group heading                                      |
+| 28px  | Legacy large section gap (prefer 20px in compact panel)    |
+| 40px  | Below the last field so a pane never ends flush            |
 
 ### Size jobs
 
@@ -148,39 +148,39 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 
 ### Sizes and jobs
 
-| Size | Job                                        | Weight / tracking / leading |
-| ---- | ------------------------------------------ | --------------------------- |
-| 20px | Pane title                                 | 600 · `-0.02em` · 1.2       |
-| 16px | Gallery name in top bar                    | 600 · `-0.01em`             |
-| 14px | Row label, field label, body               | 400 or 500 · 1.5            |
-| 13px | Values, buttons, inputs, chips, menu items | 500 · tabular on numbers    |
-| 12px | Help, status bar, second lines             | 400 · 1.5                   |
-| 11px | Section headings and counts                | 600 · `0.1em` · uppercase   |
+| Size | Job                                                                    | Weight / tracking / leading |
+| ---- | ---------------------------------------------------------------------- | --------------------------- |
+| 20px | Pane title (wide chrome)                                               | 600 · `-0.02em` · 1.2       |
+| 16px | Gallery name in top bar; compact pane title                            | 600 · `-0.01em`             |
+| 14px | Row label / field label outside compact panel                          | 400 or 500 · 1.5            |
+| 13px | Values, buttons, inputs, chips, menu items; compact panel field labels | 500 · tabular on numbers    |
+| 12px | Help, status bar, second lines; compact pane description               | 400 · 1.5                   |
+| 11px | Section headings and counts                                            | 600 · `0.1em` · uppercase   |
 
 ### Letter spacing
 
-| Value     | Use                         |
-| --------- | --------------------------- |
-| `0.1em`   | All uppercase headings      |
-| `0`       | Default for 11–14px body/UI |
-| `-0.01em` | Gallery name (16px)         |
-| `-0.02em` | Pane titles (20px)          |
+| Value     | Use                                      |
+| --------- | ---------------------------------------- |
+| `0.1em`   | All uppercase headings                   |
+| `0`       | Default for 11–14px body/UI              |
+| `-0.01em` | Gallery name / compact pane title (16px) |
+| `-0.02em` | Wide pane titles (20px)                  |
 
 ---
 
 ## Layout tokens
 
-| Token / value                        | What it sets                                                                                                                                                                        |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--mod-se-gut: 16px`                 | Panel horizontal gutter                                                                                                                                                             |
-| `--mod-se-rail-w: 72px`              | Fixed icon-only sidebar rail width                                                                                                                                                  |
-| `--mod-se-panel-w: 300px`            | Settings panel width (fixed)                                                                                                                                                        |
-| `--mod-se-canvas-gap: 12px`          | Stage horizontal inset (both sides) and gap between aux + preview                                                                                                                   |
-| `RAIL_LAYOUT_FALLBACKS.railWidth`    | Measurement fallback for the fixed rail (`apps/gallery-editor/utils/resolveRailDensity.js`). Not a CSS var.                                                                         |
-| `min-width: 1060px`                  | App scrolls sideways below this instead of crushing the canvas                                                                                                                      |
-| Artboard max-width                   | Redesign: full stage width + `18px` inset. Device frames (`960` / `768` / `390`) are for viewport preview modes only — not `general.width` (gallery width sits inside the artboard) |
-| `max-width: 64ch`                    | Running prose                                                                                                                                                                       |
-| Canvas CQ steps                      | `720` / `600` / `560px` — bars shed detail                                                                                                                                          |
+| Token / value                     | What it sets                                                                                                                                                                        |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--mod-se-gut: 16px`              | Panel horizontal gutter                                                                                                                                                             |
+| `--mod-se-rail-w: 72px`           | Fixed icon-only sidebar rail width                                                                                                                                                  |
+| `--mod-se-panel-w: 300px`         | Settings panel width (fixed)                                                                                                                                                        |
+| `--mod-se-canvas-gap: 12px`       | Stage horizontal inset (both sides) and gap between aux + preview                                                                                                                   |
+| `RAIL_LAYOUT_FALLBACKS.railWidth` | Measurement fallback for the fixed rail (`apps/gallery-editor/utils/resolveRailDensity.js`). Not a CSS var.                                                                         |
+| `min-width: 1060px`               | App scrolls sideways below this instead of crushing the canvas                                                                                                                      |
+| Artboard max-width                | Redesign: full stage width + `18px` inset. Device frames (`960` / `768` / `390`) are for viewport preview modes only — not `general.width` (gallery width sits inside the artboard) |
+| `max-width: 64ch`                 | Running prose                                                                                                                                                                       |
+| Canvas CQ steps                   | `720` / `600` / `560px` — bars shed detail                                                                                                                                          |
 
 ---
 
@@ -275,11 +275,12 @@ Implementation: [`shared-ui/auxiliary-panel`](../../../shared-ui/auxiliary-panel
 
 - Min height **52px**.
 - Columns: **label · value · end cell**.
-- End cell is **32px** (chevron or switch) so values share one right edge.
+- End cell is **32px** for chevron-only rows. In the compact 300px panel, status toggles use an **auto** end track so Off/On + switch never collide with the label.
 - Dirty/default-diff **square**: **6×6px**, radius **0**, `--mod-se-accent` (`DirtyMark`), in the **20px** gutter — layout must not shift when it appears.
 - When the value is off default, a reset-to-default icon (`ResetToDefaultButton`) sits beside the label. On interactive drill rows the reset is a **sibling** of the row hit target (never a nested button) and must not navigate.
 - **One target per row:** chevron = navigate; switch = toggle here. Never both.
 - Value column on hub drill rows is currently hidden (`shouldShowDrillRowValueSummary`); summary resolvers remain available. Other settings rows still show the current value when present.
+- Compact panel ⓘ tip: stays on the **first line** of the label column (`flex-shrink: 0`); label text wraps; tip does not wrap onto its own row.
 
 ### Supporting / dependency text
 

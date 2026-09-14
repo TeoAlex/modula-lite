@@ -131,6 +131,8 @@ export default function GalleryTakeoverTopBar({
 				</div>
 
 				<div className="modula-gallery-takeover__topbar-right">
+					<TakeoverTopBarSaveStatus />
+					<TakeoverTopBarShortcodes galleryId={galleryId} />
 					{showDocumentStatus ? (
 						<TakeoverTopBarDocumentStatus
 							status={documentStatus}
@@ -140,8 +142,6 @@ export default function GalleryTakeoverTopBar({
 							busy={documentStatusBusy}
 						/>
 					) : null}
-					<TakeoverTopBarSaveStatus />
-					<TakeoverTopBarShortcodes galleryId={galleryId} />
 				</div>
 			</div>
 		</header>
