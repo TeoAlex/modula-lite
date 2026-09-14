@@ -221,12 +221,12 @@ A per-gallery hover (and entitled) action that opens the Pro classic Bulk Editor
 _Avoid_: Bulk edit (gallery editor), multi-row listing bulk, Quick edit (listing), album Bulk Editor (there is none)
 
 **Editor permalink**:
-The classic-style slug control under the title in the gallery editor or Albums editor: site prefix, editable `post_name`, and view when published. Same fields Quick edit (listing) can change.
+The classic-style slug control for a gallery or album in takeover: site prefix, editable `post_name`, and view when published. Same fields Quick edit (listing) can change. Not currently shown in the gallery editor or Albums editor; listing covers slug and view until remounted.
 _Avoid_: View on site (listing), deeplink custom link name, standalone permalink shortcode row
 
 **Editor document status**:
-The publish status control in the gallery editor or Albums editor document panel: `publish` | `draft` | `private`. Same statuses Quick edit (listing) can set. Shown once with the document chrome, not repeated under every settings category (Layout, Lightbox, …).
-_Avoid_: SHOW filter (that only filters the listing), password hint
+The publish status control in the gallery editor or Albums editor takeover topbar: `publish` | `draft` | `private`. Same statuses Quick edit (listing) can set. Shown once in topbar chrome, not in the settings panel and not repeated under every settings category (Layout, Lightbox, …).
+_Avoid_: SHOW filter (that only filters the listing), password hint, save status (that is dirty/saving chrome)
 
 **Mixed-stack listing notice**:
 A listing notice when the library contains both classic galleries and Beta galleries. It tells the site admin those two stacks cannot display on the same page. Hidden when only one stack is present.

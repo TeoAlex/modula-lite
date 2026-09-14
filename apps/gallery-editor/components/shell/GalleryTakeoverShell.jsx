@@ -66,10 +66,6 @@ export default function GalleryTakeoverShell() {
 		initialTitle: config.postTitle || '',
 		initialStatus: config.postStatus || '',
 		initialStatusLabel: config.postStatusLabel || '',
-		initialSlug: config.postSlug || '',
-		initialPermalinkPrefix: config.permalinkPrefix || '',
-		initialPermalinkSuffix: config.permalinkSuffix || '',
-		initialViewUrl: config.viewUrl || '',
 		runPersistTask,
 	});
 
@@ -134,22 +130,20 @@ export default function GalleryTakeoverShell() {
 						onPostTitleChange={setLiveTitle}
 						onPostTitleCommit={commitPostTitle}
 						adminUrl={adminUrl}
+						documentStatus={livePostStatus}
+						documentStatusLabel={livePostStatusLabel}
+						documentStatusChoices={config.postStatusChoices || []}
+						onDocumentStatusChange={handlePostStatusChange}
+						documentStatusBusy={statusBusy}
+						canEditDocumentStatus={Boolean(
+							config.canEditGalleryStatus
+						)}
 					/>
 					<div className="modula-gallery-takeover__workspace">
 						<GallerySidebarRail
 							activeCategory={activeCategory}
 							setActiveCategory={setActiveCategory}
 							docsUrl={docsUrl}
-							documentStatus={livePostStatus}
-							documentStatusLabel={livePostStatusLabel}
-							documentStatusChoices={
-								config.postStatusChoices || []
-							}
-							onDocumentStatusChange={handlePostStatusChange}
-							documentStatusBusy={statusBusy}
-							canEditDocumentStatus={Boolean(
-								config.canEditGalleryStatus
-							)}
 						/>
 						{/*
 						 * Canvas column: toolbar is secondary chrome under the app topbar
