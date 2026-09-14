@@ -3,6 +3,7 @@
  * CLI seam tests: non-destructive attachment text sync policy.
  *
  * Empty gallery sync values must not overwrite non-empty Media Library fields.
+ * Explicit gallery clears must still persist '' on the gallery row (ticket 05).
  *
  * php scripts/test-attachment-text-write-policy.php
  *
@@ -67,6 +68,56 @@ modula_attachment_text_write_assert(
 modula_attachment_text_write_assert(
 	'same' === modula_resolve_attachment_text_write( 'same', 'same' ),
 	'identical non-empty returns the value'
+);
+
+// Gallery clear + ML protect: intentional '' on the gallery row must stick even when
+// Media Library still holds non-empty text (because empty sync skipped the ML write).
+modula_attachment_text_write_assert(
+	function_exists( 'modula_resolve_gallery_row_attachment_text_after_sync' ),
+	'modula_resolve_gallery_row_attachment_text_after_sync is loadable'
+);
+
+modula_attachment_text_write_assert(
+	'' === modula_resolve_gallery_row_attachment_text_after_sync( 'stored alt', true ),
+	'explicit gallery clear keeps empty despite non-empty ML alt'
+);
+modula_attachment_text_write_assert(
+	'' === modula_resolve_gallery_row_attachment_text_after_sync( 'A title', true ),
+	'explicit gallery clear keeps empty despite non-empty ML title'
+);
+modula_attachment_text_write_assert(
+	'' === modula_resolve_gallery_row_attachment_text_after_sync( 'A caption', true ),
+	'explicit gallery clear keeps empty despite non-empty ML description'
+);
+
+// Without an explicit clear, overlay mirrors attachment text onto the gallery row.
+modula_attachment_text_write_assert(
+	'stored alt' === modula_resolve_gallery_row_attachment_text_after_sync( 'stored alt', false ),
+	'without explicit clear, gallery row takes attachment text'
+);
+
+// Collecting explicit-clear keys from a media sync subset.
+modula_attachment_text_write_assert(
+	function_exists( 'modula_attachment_text_keys_explicitly_cleared' ),
+	'modula_attachment_text_keys_explicitly_cleared is loadable'
+);
+modula_attachment_text_write_assert(
+	array( 'alt', 'description' ) === modula_attachment_text_keys_explicitly_cleared(
+		array(
+			'title'       => 'keep',
+			'alt'         => '',
+			'description' => '',
+		)
+	),
+	'cleared-keys helper lists only empty title/alt/description entries'
+);
+modula_attachment_text_write_assert(
+	array() === modula_attachment_text_keys_explicitly_cleared(
+		array(
+			'alt' => 'one char',
+		)
+	),
+	'non-empty sync values are not treated as clears'
 );
 
 if ( $failures > 0 ) {

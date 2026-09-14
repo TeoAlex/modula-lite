@@ -616,8 +616,9 @@ class Gallery_Upload_Controller {
 		}
 		$current = isset( $images[ $index ] ) && is_array( $images[ $index ] ) ? $images[ $index ] : array();
 
-		$attachment_id = isset( $current['id'] ) ? absint( $current['id'] ) : 0;
-		$media_keys    = array( 'title', 'alt', 'description' );
+		$attachment_id       = isset( $current['id'] ) ? absint( $current['id'] ) : 0;
+		$media_keys          = array( 'title', 'alt', 'description' );
+		$explicit_clear_keys = array();
 
 		// Title / alt / caption-description live on the attachment; sync there first, then mirror into modula-images.
 		if ( $attachment_id && get_post( $attachment_id ) && 'attachment' === get_post_type( $attachment_id ) ) {
@@ -643,7 +644,8 @@ class Gallery_Upload_Controller {
 					$gallery_id,
 					$index
 				);
-				$synced       = $upload->apply_modula_media_fields_to_attachment( $attachment_id, $media_subset );
+				$explicit_clear_keys = modula_attachment_text_keys_explicitly_cleared( $media_subset );
+				$synced              = $upload->apply_modula_media_fields_to_attachment( $attachment_id, $media_subset );
 				if ( is_wp_error( $synced ) ) {
 					return $synced;
 				}
@@ -658,7 +660,11 @@ class Gallery_Upload_Controller {
 			$merged['id'] = $current['id'];
 		}
 		if ( $attachment_id && get_post( $attachment_id ) && 'attachment' === get_post_type( $attachment_id ) ) {
-			$merged = $upload->overlay_modula_row_attachment_text_from_post( $merged, $attachment_id );
+			$merged = $upload->overlay_modula_row_attachment_text_from_post(
+				$merged,
+				$attachment_id,
+				$explicit_clear_keys
+			);
 		}
 		$sanitized = $upload->sanitize_modula_image_row( $merged );
 		// Sanitize whitelists every key; missing `id` becomes ''. Restore from the row we merged so the client never gets an empty id (would drop the tile).
