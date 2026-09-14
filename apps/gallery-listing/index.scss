@@ -1989,6 +1989,7 @@
 
 .modula-editor-choice-modal__dialog {
 	position: relative;
+	z-index: 1;
 	box-sizing: border-box;
 	width: min(920px, 100%);
 	max-height: calc(100vh - 48px);

@@ -1,6 +1,19 @@
 = 3.0.2 - 11.09.2026 =
-Added: Modula Debug Log in Settings → Diagnostics (opt-in failure log for support).
+Fixed: New gallery editor choice no longer stays stuck when a View Transition aborts; each choice and dismiss finishes (Beta gallery, classic gallery editor, or back to the listing).
+Added: Modula Debug Log in Settings → Diagnostics — opt-in JSONL failure log (enable, status, Download, Clear) for support, without requiring WP_DEBUG.
+Added: Debug Log instrumentation for settings REST, gallery persist, and shortcode bootstrap failures (plus album.persist channel for Compatible Pro).
+Added: WP-CLI gallery helpers to list, convert, and restore galleries from the command line.
+Added: Compact Beta gallery editor chrome — fixed 72px icon-only sidebar rail with accessible names/tooltips and short rail labels.
+Added: Gallery document status (publish / draft / private) in the takeover topbar, ahead of save status.
+Changed: Gallery settings panel narrowed to 300px; supplementary field help moved into accessible info tips for a denser, cleaner canvas.
+Changed: Hub drill-row secondary value summaries hidden so nested settings navigation stays scannable.
+Changed: Takeover topbar layout cleaned up (shared select sizing, style-guide spacing/typography).
 Fixed: Security issue — social share meta and visitor shortcode no longer expose non-visitor-readable galleries (private/draft) to unauthorized requests.
+Fixed: Classic Update Gallery no longer wipes stored images when the modula-images payload is blank, invalid, or an empty array.
+Fixed: Classic gallery items now sync into the hidden field on Update Gallery (including after bootstrap and before submit).
+Fixed: Clearing Alt / Title / Caption completely in the Beta item panel now persists after autosave (Media Library non-empty text is still not wiped by empty sync).
+Fixed: Lazy load gallery setting honored on modern visitor bootstrap (turning Lazy load off actually reaches the frontend).
+Fixed: Gallery `sizes` attribute matches column breakpoints so eager thumbnails no longer default to undersized srcset candidates.
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
 
 = 3.0.1 - 10.09.2026 =

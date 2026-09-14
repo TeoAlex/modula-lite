@@ -604,6 +604,9 @@ class Beta_Gallery_Admin {
 		<div id="modula-beta-create-modal" class="modula-beta-create-modal" hidden>
 			<div class="modula-beta-create-modal__backdrop" data-modula-beta-dismiss></div>
 			<div class="modula-beta-create-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modula-beta-create-modal-title">
+				<button type="button" class="modula-beta-create-modal__close" data-modula-beta-dismiss aria-label="<?php esc_attr_e( 'Close', 'modula-best-grid-gallery' ); ?>">
+					<span aria-hidden="true">&times;</span>
+				</button>
 				<h2 id="modula-beta-create-modal-title"><?php esc_html_e( 'Choose an editor', 'modula-best-grid-gallery' ); ?></h2>
 				<p><?php esc_html_e( 'Use the new editor for the modern gallery experience, or the classic editor.', 'modula-best-grid-gallery' ); ?></p>
 				<p class="modula-beta-create-modal__actions">

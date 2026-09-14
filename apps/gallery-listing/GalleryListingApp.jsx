@@ -11,12 +11,17 @@ import { DataViews } from '@wordpress/dataviews/wp';
 import { useQueryClient } from '@tanstack/react-query';
 import { getGalleryListingConfig } from './config';
 import { getListingFields } from './fields';
-import { buildCreateGalleryUrl } from './listingCreateGalleryUrl';
 import { ListingPaginationFooter } from './ListingPaginationFooter';
 import { ListingSearchSummary } from './ListingSearchSummary';
 import { ListingToolbar } from './ListingToolbar';
 import { EditorChoiceModal } from './EditorChoiceModal';
 import { ListingQuickEditModal } from './ListingQuickEditModal';
+import {
+	completeCreateEditorChoice,
+	completeDismissEditorChoice,
+	navigateAdminHref,
+	skipActiveViewTransition,
+} from './completeEditorChoice';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { shouldShowMixedStackNotice } from './listingMixedStackNotice';
 import { openListingApplyPreset } from './listingApplyPreset';
@@ -113,9 +118,21 @@ export default function GalleryListingApp() {
 	const restoreClassicEditorMutation = useRestoreClassicEditorMutation();
 
 	const closeEditorChoice = useCallback(() => {
+		skipActiveViewTransition(
+			typeof document !== 'undefined' ? document : undefined
+		);
 		setEditorChoiceMode(null);
 		setPendingEditItem(null);
+		if (listingRef.current) {
+			listingRef.current.focus();
+		}
 	}, []);
+
+	const dismissEditorChoice = useCallback(() => {
+		completeDismissEditorChoice({
+			close: closeEditorChoice,
+		});
+	}, [closeEditorChoice]);
 
 	const requestGalleryEdit = useCallback(
 		(item) => {
@@ -127,11 +144,14 @@ export default function GalleryListingApp() {
 					albumTakeoverAvailable: config.albumTakeoverAvailable,
 				})
 			) {
+				skipActiveViewTransition(
+					typeof document !== 'undefined' ? document : undefined
+				);
 				setPendingEditItem(item);
 				setEditorChoiceMode('open');
 				return;
 			}
-			window.location.href = item.editUrl;
+			navigateAdminHref(item.editUrl);
 		},
 		[config.albumTakeoverAvailable]
 	);
@@ -455,6 +475,9 @@ export default function GalleryListingApp() {
 		if (!config.postNewUrl) {
 			return;
 		}
+		skipActiveViewTransition(
+			typeof document !== 'undefined' ? document : undefined
+		);
 		setPendingEditItem(null);
 		setEditorChoiceMode('create');
 	}, [config.postNewUrl]);
@@ -463,8 +486,11 @@ export default function GalleryListingApp() {
 		if (!config.newAlbumUrl) {
 			return;
 		}
+		skipActiveViewTransition(
+			typeof document !== 'undefined' ? document : undefined
+		);
 		if (!config.albumTakeoverAvailable) {
-			window.location.href = config.newAlbumUrl;
+			navigateAdminHref(config.newAlbumUrl);
 			return;
 		}
 		setPendingEditItem(null);
@@ -473,63 +499,45 @@ export default function GalleryListingApp() {
 
 	const chooseEditorAndCreate = useCallback(
 		(choice) => {
-			const creatingAlbum = 'create-album' === editorChoiceMode;
-			const href = buildCreateGalleryUrl({
-				postNewUrl: creatingAlbum
-					? config.newAlbumUrl
-					: config.postNewUrl,
-				queryArg: config.editorChoiceQueryArg,
-				createNonce: creatingAlbum
-					? config.createAlbumNonce
-					: config.createGalleryNonce,
+			completeCreateEditorChoice({
 				choice,
+				mode: editorChoiceMode,
+				config,
+				close: closeEditorChoice,
 			});
-			if (!href) {
-				return;
-			}
-			window.location.href = href;
 		},
-		[
-			editorChoiceMode,
-			config.newAlbumUrl,
-			config.postNewUrl,
-			config.editorChoiceQueryArg,
-			config.createAlbumNonce,
-			config.createGalleryNonce,
-		]
+		[editorChoiceMode, config, closeEditorChoice]
 	);
 
 	const chooseEditorForOpen = useCallback(
 		async (choice) => {
 			const item = pendingEditItem;
+			skipActiveViewTransition(
+				typeof document !== 'undefined' ? document : undefined
+			);
+			closeEditorChoice();
 			if (!item?.editUrl) {
-				closeEditorChoice();
 				return;
 			}
 
 			if ('classic' === choice) {
 				try {
 					await classicEditorPreferenceMutation.mutateAsync(item);
-				} catch (e) {
-					closeEditorChoice();
+				} catch {
 					return;
 				}
-				window.location.href = item.editUrl;
+				navigateAdminHref(item.editUrl);
 				return;
 			}
 
 			try {
 				const result = await tryBetaGalleryMutation.mutateAsync(item);
 				if (result?.editUrl) {
-					window.location.href = result.editUrl;
-					return;
+					navigateAdminHref(result.editUrl);
 				}
-			} catch (e) {
-				closeEditorChoice();
-				return;
+			} catch {
+				// Listing is already usable; the modal was closed first.
 			}
-
-			closeEditorChoice();
 		},
 		[
 			pendingEditItem,
@@ -767,7 +775,7 @@ export default function GalleryListingApp() {
 				isOpen={editorChoiceMode !== null}
 				mode={editorChoiceMode === 'open' ? 'open' : 'create'}
 				heroUrl={config.editorChoiceHeroUrl}
-				onClose={closeEditorChoice}
+				onClose={dismissEditorChoice}
 				onChoose={handleEditorChoice}
 			/>
 			<ListingSelectAllChooserDialog
