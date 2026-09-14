@@ -315,7 +315,7 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 
 ## UX rules that outrank taste
 
-1. **Every row shows its value** — right column reads as a gallery spec sheet.
+1. **Every interactive control row shows its value when one exists** — hub drill rows currently omit the secondary value summary (`shouldShowDrillRowValueSummary`); resolvers remain. Other rows still read as a gallery spec sheet where a value is shown.
 2. **One target per row** — chevron XOR switch.
 3. **Eyebrow is always the parent** — same slot = way back at every depth.
 4. **A setting lives in exactly one place** — cross-links use an exit arrow, not a chevron.
