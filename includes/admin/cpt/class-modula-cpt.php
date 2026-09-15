@@ -851,8 +851,18 @@ class Modula_CPT {
 		return $modula_settings;
 	}
 	private function sanitize_images( $images ) {
-		$sane_images = is_string( $images ) ? json_decode( stripslashes( $images ), true ) : $images;
-		$new_images  = array();
+		/*
+		 * Strings are expected already wp_unslash()'d. Do not stripslashes()
+		 * again — that breaks JSON when captions contain quote characters and
+		 * used to persist an empty gallery items list on classic Save.
+		 */
+		if ( is_string( $images ) ) {
+			$decoded     = modula_decode_classic_images_json( $images );
+			$sane_images = is_array( $decoded ) ? $decoded : array();
+		} else {
+			$sane_images = $images;
+		}
+		$new_images = array();
 
 		if ( ! is_array( $sane_images ) ) {
 			return array();
