@@ -1,13 +1,16 @@
 /**
  * Effective grouped settings value: stored when not empty, else schema default.
  *
- * Shared by show/hide (`evaluateWhen`) and dirty chrome.
+ * Shared by show/hide (`evaluateWhen`), dirty chrome, and init/reset hydrate.
  *
  * @package
  */
 
-import { findFieldByGroupedPath } from '../data/formSchema';
-import { getByPath } from './getByPath';
+import {
+	findFieldByGroupedPath,
+	getFormSchemaGroupsById,
+} from '../data/formSchema';
+import { getByPath, setByPath } from './getByPath';
 import { isNil } from './isNil';
 
 /**
@@ -62,4 +65,38 @@ export function getEffectiveGroupedPathValue(grouped, path) {
 	}
 	const hit = findFieldByGroupedPath(path);
 	return resolveEffectiveSettingsValue(stored, hit?.field?.schema);
+}
+
+/**
+ * Write schema defaults into missing/empty grouped paths (init/reset hydrate).
+ * Reuses {@link resolveEffectiveSettingsValue}; does not overwrite authored values.
+ *
+ * @param {Record<string, Record<string, unknown>>} grouped Grouped settings (mutated).
+ */
+export function hydrateEmptyGroupedPathsFromSchemaDefaults(grouped) {
+	if (!grouped || typeof grouped !== 'object') {
+		return;
+	}
+	for (const group of getFormSchemaGroupsById().values()) {
+		const fields = group?.fields;
+		if (!Array.isArray(fields)) {
+			continue;
+		}
+		for (const field of fields) {
+			const path = field?.groupedPath;
+			if (typeof path !== 'string' || path.trim() === '') {
+				continue;
+			}
+			const schema = field.schema;
+			if (schemaDefault(schema) === undefined) {
+				continue;
+			}
+			const stored = getByPath(grouped, path);
+			const effective = resolveEffectiveSettingsValue(stored, schema);
+			if (Object.is(effective, stored)) {
+				continue;
+			}
+			setByPath(grouped, path, effective);
+		}
+	}
 }
