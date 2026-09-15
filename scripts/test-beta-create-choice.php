@@ -2,6 +2,7 @@
 /**
  * CLI seam test: New gallery editor choice must mark the auto-draft as Beta
  * even when current_screen fires before the post exists (WordPress 7.1).
+ * Album create awaiting-editor-choice must follow Albums editor takeover availability.
  *
  * php scripts/test-beta-create-choice.php
  *
@@ -10,6 +11,8 @@
 
 $GLOBALS['modula_test_post_types'] = array();
 $GLOBALS['modula_test_post_meta']  = array();
+$GLOBALS['modula_test_filters']    = array();
+$GLOBALS['modula_test_screen']     = null;
 $GLOBALS['post']                   = null;
 
 /**
@@ -17,6 +20,9 @@ $GLOBALS['post']                   = null;
  * @return string|false
  */
 function get_post_type( $post_id ) {
+	if ( is_object( $post_id ) && isset( $post_id->ID ) ) {
+		$post_id = $post_id->ID;
+	}
 	$post_id = (int) $post_id;
 	return $GLOBALS['modula_test_post_types'][ $post_id ] ?? false;
 }
@@ -100,6 +106,40 @@ function wp_verify_nonce( $nonce, $action ) {
 function current_user_can( $cap, $post_id = 0 ) {
 	unset( $cap, $post_id );
 	return true;
+}
+
+/**
+ * @return \WP_Screen|null
+ */
+function get_current_screen() {
+	return $GLOBALS['modula_test_screen'] ?? null;
+}
+
+/**
+ * @param string $hook  Hook.
+ * @param mixed  $value Default value.
+ * @return mixed
+ */
+function apply_filters( $hook, $value, ...$unused ) {
+	unset( $unused );
+	$filters = $GLOBALS['modula_test_filters'] ?? array();
+	if ( array_key_exists( $hook, $filters ) ) {
+		return $filters[ $hook ];
+	}
+	return $value;
+}
+
+/**
+ * @param string $post_type CPT.
+ * @return \WP_Screen
+ */
+function modula_beta_create_choice_set_screen( $post_type ) {
+	$screen                        = new WP_Screen();
+	$screen->base                  = 'post';
+	$screen->action                = 'add';
+	$screen->post_type             = $post_type;
+	$GLOBALS['modula_test_screen'] = $screen;
+	return $screen;
 }
 
 if ( ! class_exists( 'WP_Screen', false ) ) {
@@ -203,6 +243,82 @@ Beta_Gallery_Admin::apply_create_choice_on_insert( 50, $classic, false );
 modula_beta_create_choice_assert(
 	! Beta_Settings::is_beta_gallery( 50 ),
 	'classic choice does not mark Beta gallery'
+);
+
+$GLOBALS['modula_test_post_types'][60] = 'modula-album';
+$album_create                          = new stdClass();
+$album_create->ID                      = 60;
+$album_create->post_type               = 'modula-album';
+
+$_GET                           = array();
+$GLOBALS['modula_test_filters'] = array();
+$GLOBALS['post']                = $album_create;
+modula_beta_create_choice_set_screen( 'modula-album' );
+modula_beta_create_choice_assert(
+	! Beta_Gallery_Admin::is_awaiting_editor_choice(),
+	'album post-new without create-choice args does not await when takeover is force-OFF'
+);
+modula_beta_create_choice_assert(
+	false === strpos( Beta_Gallery_Admin::filter_body_class( '' ), 'modula-awaiting-editor-choice' ),
+	'album post-new without create-choice args does not add awaiting body class when takeover is force-OFF'
+);
+
+$GLOBALS['modula_test_filters'] = array(
+	'modula_enable_modern_settings_editor' => true,
+	'modula_album_takeover_ui'             => false,
+);
+modula_beta_create_choice_assert(
+	! Beta_Gallery_Admin::is_awaiting_editor_choice(),
+	'album post-new does not await when only modern settings editor is on'
+);
+
+$GLOBALS['modula_test_filters'] = array(
+	'modula_enable_modern_settings_editor' => false,
+	'modula_album_takeover_ui'             => true,
+);
+modula_beta_create_choice_assert(
+	! Beta_Gallery_Admin::is_awaiting_editor_choice(),
+	'album post-new does not await when only album takeover UI is on'
+);
+
+$GLOBALS['modula_test_filters'] = array(
+	'modula_enable_modern_settings_editor' => true,
+	'modula_album_takeover_ui'             => true,
+);
+modula_beta_create_choice_assert(
+	Beta_Gallery_Admin::is_awaiting_editor_choice(),
+	'album post-new without create-choice args awaits when takeover is available'
+);
+
+$_GET = array(
+	Beta_Gallery_Admin::QUERY_ARG => 'classic',
+	'_wpnonce'                    => 'valid-nonce',
+);
+modula_beta_create_choice_assert(
+	! Beta_Gallery_Admin::is_awaiting_editor_choice(),
+	'album post-new with classic create-choice args does not await when takeover is available'
+);
+
+$_GET                           = array();
+$GLOBALS['modula_test_filters'] = array();
+$GLOBALS['post']                = null;
+modula_beta_create_choice_set_screen( 'modula-gallery' );
+modula_beta_create_choice_assert(
+	Beta_Gallery_Admin::is_awaiting_editor_choice(),
+	'gallery post-new without create-choice args still awaits editor choice'
+);
+modula_beta_create_choice_assert(
+	false !== strpos( Beta_Gallery_Admin::filter_body_class( '' ), 'modula-awaiting-editor-choice' ),
+	'gallery post-new without create-choice args still adds awaiting body class'
+);
+
+$GLOBALS['modula_test_filters'] = array(
+	'modula_enable_modern_settings_editor' => true,
+	'modula_album_takeover_ui'             => true,
+);
+modula_beta_create_choice_assert(
+	Beta_Gallery_Admin::is_awaiting_editor_choice(),
+	'gallery post-new without create-choice args still awaits when album takeover is available'
 );
 
 exit( $failures > 0 ? 1 : 0 );
