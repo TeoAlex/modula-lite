@@ -89,7 +89,8 @@
 		"test:item-tile": "wp-scripts test-unit-js apps/gallery-shared/utils/galleryItemViewModel.test.js --watchAll=false",
 		"test:showcase-shared-lightbox": "wp-scripts test-unit-js apps/gallery-shared/utils/settingsToConfig.showcaseLightbox.test.js apps/gallery-editor/logic/showcaseLightboxHubVisibility.test.js apps/gallery-shared/lightbox/resolveModulaLightboxClickLink.test.js --watchAll=false",
 		"test:slider-content-block": "wp-scripts test-unit-js apps/gallery-shared/utils/embeddedCarouselSlideLayout.test.js --watchAll=false",
-		"test:content-block-create-defaults": "wp-scripts test-unit-js apps/gallery-shared/utils/contentBlockCreateDefaults.test.js --watchAll=false"
+		"test:content-block-create-defaults": "wp-scripts test-unit-js apps/gallery-shared/utils/contentBlockCreateDefaults.test.js --watchAll=false",
+		"test:slider-number-commit": "wp-scripts test-unit-js apps/shared-ui/slider/sliderNumberCommitPolicy.test.js --watchAll=false"
 	},
 	"stylelint": {
 		"extends": "@wordpress/stylelint-config/scss"
