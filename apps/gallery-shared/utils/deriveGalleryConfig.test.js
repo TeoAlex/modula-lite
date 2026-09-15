@@ -9,6 +9,29 @@ import path from 'path';
 import { deriveGalleryConfig } from './deriveGalleryConfig';
 
 describe('deriveGalleryConfig', () => {
+	it('uses masonry 3 columns when gridType is omitted, not justified automatic', () => {
+		const config = deriveGalleryConfig({
+			general: { type: 'grid' },
+		});
+		expect(config.grid_type).toBe('3');
+		expect(config.columns).toBe(3);
+	});
+
+	it('uses masonry 3 columns when type and gridType are omitted', () => {
+		const config = deriveGalleryConfig({ general: {} });
+		expect(config.type).toBe('grid');
+		expect(config.grid_type).toBe('3');
+		expect(config.columns).toBe(3);
+	});
+
+	it('keeps authored automatic gridType for justified masonry', () => {
+		const config = deriveGalleryConfig({
+			general: { type: 'grid' },
+			layout: { gridType: 'automatic' },
+		});
+		expect(config.grid_type).toBe('automatic');
+	});
+
 	it('puts gallery type from grouped settings on gallery config', () => {
 		const config = deriveGalleryConfig({
 			general: { type: 'uniform-grid' },
