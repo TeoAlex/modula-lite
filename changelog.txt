@@ -19,7 +19,9 @@ Fixed: Clearing Alt / Title / Caption completely in the Beta item panel now pers
 Fixed: Lazy load gallery setting honored on modern visitor bootstrap (turning Lazy load off actually reaches the frontend).
 Fixed: Gallery `sizes` attribute matches column breakpoints so eager thumbnails no longer default to undersized srcset candidates.
 Fixed: Admin gallery listing and Beta editor status bar no longer show “0 images” when the gallery catalog has items (classic and/or v2).
+Fixed: Gallery editor Captions & Titles Size number input no longer snaps to the minimum on each keystroke, so multi-digit sizes (e.g. 16) can be typed; the value clamps after a short pause or when leaving the field.
 Compat: Beta gallery pagination dual-classes legacy hooks (.modula-navigation, .page-numbers, .current) alongside .modula-pagination* so shallow custom CSS keeps working; deep selectors (a.page-numbers, list wrappers, sibling #gallery + .modula-navigation) still need updating to the Beta markup.
+Compat: Item chrome dual-classes Justified Grid Gallery hooks (.jtg-title, .jtg-description, .jtg-social) alongside .modula-title / .modula-description / .modula-social so theme and Defaults CSS keep matching; nested .jtg-body wrappers and #jtg-* root ids are unchanged (see ADR 0029).
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
 
 = 3.0.1 - 10.09.2026 =

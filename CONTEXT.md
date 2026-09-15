@@ -8,6 +8,10 @@ WordPress gallery product: one shared gallery runtime mounted from two hosts —
 Modula Pro active at version 3.0.0 or newer. Lite treats only this as Pro. Absence of Pro, or Pro below that floor, is not Compatible Pro.
 _Avoid_: Entitled Pro (that is license or extension gates), Pro installed (presence without a version floor), isPro (the editor/listing flag for this)
 
+**JTG legacy CSS aliases**:
+Dual classes on visitor/preview item chrome so Justified Grid Gallery–era selectors still match: `.modula-title` + `.jtg-title`, `.jtg-description` + `.modula-description`, `.modula-social` + `.jtg-social`. We keep emitting `jtg-*` because customer CSS, Compatible Pro Defaults CSS, and much of our own hover/caption CSS still target those hooks; dropping them breaks styling silently. Helpers live in `itemChromeLegacyCssAliases.js` (ADR 0029). Pagination has a separate dual-class seam. Not a restore of nested `.jtg-body` DOM or `#jtg-*` gallery root ids.
+_Avoid_: Full JTG markup restore, jtg-only class names (new code should dual-class), silent rename to modula-\* alone
+
 **Gallery item**:
 A real tile in a gallery: image, video, content block, or shortcode.
 _Avoid_: Photo (too narrow), row (ambiguous with store index)
