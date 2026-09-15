@@ -328,6 +328,8 @@ The simplest way to install is to click on 'Plugins' then 'Add' and type 'Modula
 
 = 3.0.2 - 11.09.2026 =
 Added: Modula Debug Log in Settings → Diagnostics (opt-in failure log for support).
+Added: Image click behavior “Lightbox, or link when set” for hybrid lightbox/URL tiles (no automatic migration).
+Changed: Renamed Image click behavior “External URL” to “Go to URL”.
 Fixed: Security issue — social share meta and visitor shortcode no longer expose non-visitor-readable galleries (private/draft) to unauthorized requests.
 Compat: Beta gallery pagination dual-classes legacy hooks (.modula-navigation, .page-numbers, .current) alongside .modula-pagination* so shallow custom CSS keeps working; deep selectors still need updating to the Beta markup.
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/

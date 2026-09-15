@@ -6,9 +6,11 @@ Added: Debug Log instrumentation for settings REST, gallery persist, and shortco
 Added: WP-CLI gallery helpers to list, convert, and restore galleries from the command line.
 Added: Compact Beta gallery editor chrome — fixed 72px icon-only sidebar rail with accessible names/tooltips and short rail labels.
 Added: Gallery document status (publish / draft / private) in the takeover topbar, ahead of save status.
+Added: Image click behavior “Lightbox, or link when set” — tile opens the lightbox when an image has no custom URL, or goes to that URL when one is set (pre-3.0 Pro hybrid; no automatic migration).
 Changed: Gallery settings panel narrowed to 300px; supplementary field help moved into accessible info tips for a denser, cleaner canvas.
 Changed: Hub drill-row secondary value summaries hidden so nested settings navigation stays scannable.
 Changed: Takeover topbar layout cleaned up (shared select sizing, style-guide spacing/typography).
+Changed: Renamed Image click behavior “External URL” to “Go to URL” (same `external-url` mode).
 Fixed: Security issue — social share meta and visitor shortcode no longer expose non-visitor-readable galleries (private/draft) to unauthorized requests.
 Fixed: Classic Update Gallery no longer wipes stored images when the modula-images payload is blank, invalid, or an empty array.
 Fixed: Classic gallery items now sync into the hidden field on Update Gallery (including after bootstrap and before submit).
