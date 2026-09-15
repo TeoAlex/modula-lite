@@ -1,6 +1,4 @@
-import {
-	getDeeplinkGalleryIdFromHash,
-} from 'gallery-shared/runtime';
+import { getDeeplinkGalleryIdFromHash } from 'gallery-shared/runtime';
 import {
 	BOOTSTRAP_FORCE_GRACE_MS,
 	BOOTSTRAP_STALL_MS,
@@ -178,7 +176,9 @@ async function onStallTick(element) {
 		now: Date.now(),
 		scheduledAt: state.scheduledAt,
 		initialized: element.classList.contains('modula-gallery-initialized'),
-		pending: element.classList.contains('modula-gallery--bootstrap-pending'),
+		pending: element.classList.contains(
+			'modula-gallery--bootstrap-pending'
+		),
 		forceMountAttempted: state.forceMountAttempted,
 	});
 
