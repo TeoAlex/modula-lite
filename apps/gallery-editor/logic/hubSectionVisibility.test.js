@@ -7,6 +7,7 @@
 
 jest.mock('../data/formSchema', () => ({
 	getEnrichedFieldByGroupedPath: () => null,
+	findFieldByGroupedPath: () => null,
 }));
 
 jest.mock('../utils/getGroupedPathsForHubDrillSection', () => ({
