@@ -689,7 +689,7 @@ class Modula_CPT {
 					}
 
 					// Values for selects
-					$lightbox_values = apply_filters( 'modula_lightbox_values', array( 'no-link', 'direct', 'fancybox', 'external-url' ) );
+					$lightbox_values = apply_filters( 'modula_lightbox_values', array( 'no-link', 'direct', 'fancybox', 'lightbox-prefer-url', 'external-url' ) );
 
 					switch ( $field_id ) {
 						case 'type':

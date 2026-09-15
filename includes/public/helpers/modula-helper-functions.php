@@ -229,6 +229,17 @@ function modula_check_lightboxes_and_links( $item_data, $item, $settings ) {
 			$fallback                             = isset( $item_data['image_full'] ) ? (string) $item_data['image_full'] : '';
 			$item_data['link_attributes']['href'] = modula_resolve_simple_link_href( $item, $fallback );
 		}
+	} elseif ( 'lightbox-prefer-url' === $settings['lightbox'] && isset( $item['link'] ) && '' !== $item['link'] ) {
+		$item_data['link_attributes']['class'][]    = 'modula-simple-link';
+		$item_data['item_classes'][]                = 'modula-simple-link';
+		$item_data['link_attributes']['aria-label'] = esc_html__( 'Open external link', 'modula-best-grid-gallery' );
+		$item_data['link_attributes']['href']       = $item['link'];
+		if ( isset( $item['target'] ) && '1' == $item['target'] ) {
+			$item_data['link_attributes']['target'] = '_blank';
+		}
+		if ( isset( $item_data['link_attributes']['role'] ) ) {
+			unset( $item_data['link_attributes']['role'] );
+		}
 	} elseif ( 'direct' === $settings['lightbox'] ) {
 		$item_data['link_attributes']['href']       = $item_data['image_full'];
 		$item_data['link_attributes']['class'][]    = 'modula-simple-link';
@@ -434,7 +445,7 @@ function modula_add_scripts( $scripts, $settings ) {
 		$needed_scripts[] = 'modula-isotope-packery';
 	}
 
-	if ( 'fancybox' === $settings['lightbox'] ) {
+	if ( 'fancybox' === $settings['lightbox'] || 'lightbox-prefer-url' === $settings['lightbox'] ) {
 		$needed_scripts[] = 'modula-fancybox';
 		$needed_scripts[] = 'modulaFancybox';
 	}

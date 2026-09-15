@@ -20,8 +20,9 @@ Per-image links in the editor can still open a URL instead of the lightbox.
 - **Direct link to image file** — Opens the image file directly in the browser.
 - **External URL** — Uses the custom URL set on each image.
 - **Open in lightbox** — Opens the Modula lightbox viewer. If an image has a custom URL, the lightbox opens first; clicking the image inside the lightbox follows that URL.
+- **Lightbox, or link when set** — Opens the lightbox when an image has no custom URL. If an image has a custom URL, clicking the tile goes to that URL (like older Modula Pro).
 
-When click is **not** Open in lightbox, Opening / Controls / Appearance stay hidden. An info callout explains that Direct link and External URL are set per photo with **Edit** on that image.
+When click is **not** Open in lightbox or Lightbox, or link when set, Opening / Controls / Appearance stay hidden. An info callout explains that Direct link and External URL are set per photo with **Edit** on that image.
 
 ---
 

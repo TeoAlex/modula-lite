@@ -279,7 +279,9 @@ export function settingsToConfig(settings, opts = {}) {
 	if (
 		typeof window !== 'undefined' &&
 		window.ModulaDisableLightboxes &&
-		!['no-link', 'direct', 'external-url', 'attachment-page'].includes(lb)
+		!['no-link', 'direct', 'external-url', 'attachment-page', 'lightbox-prefer-url'].includes(
+			lb
+		)
 	) {
 		lb = 'fancybox';
 	}

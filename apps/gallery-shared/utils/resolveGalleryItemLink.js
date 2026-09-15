@@ -121,6 +121,21 @@ export function resolveGalleryItemLink(itemData, config, ctx = {}) {
 		};
 	}
 
+	/*
+	 * Pre-3.0 Pro hybrid: custom URL skips Fancybox on that tile; otherwise
+	 * open lightbox. Distinct from external-url (no lightbox for URL-less items).
+	 */
+	if (lightbox === 'lightbox-prefer-url' && itemLink) {
+		return {
+			showLink: true,
+			href: itemLink,
+			isSimpleLink: true,
+			...(forceNewTab || opensInNewTab(itemData)
+				? { target: '_blank' }
+				: {}),
+		};
+	}
+
 	if (lightbox === 'direct') {
 		const imageFull = resolveDirectImageHref(itemData, ctx);
 		if (!imageFull) {
@@ -182,6 +197,7 @@ export function resolveGalleryItemLink(itemData, config, ctx = {}) {
 
 /**
  * Lightbox modes that use a plain `<a href>` (no Fancybox open).
+ * Hybrid `lightbox-prefer-url` is not always-simple (per-item).
  *
  * @param {unknown} lightbox
  * @returns {boolean}
@@ -195,6 +211,18 @@ export function isSimpleGalleryLinkMode(lightbox) {
 		mode === 'no-link' ||
 		mode === ''
 	);
+}
+
+/**
+ * Whether the gallery lightbox stack (Fancybox bind, scripts, editor Opening/
+ * Controls) should be active for this click mode.
+ *
+ * @param {unknown} lightbox
+ * @returns {boolean}
+ */
+export function galleryUsesFancyboxLightbox(lightbox) {
+	const mode = typeof lightbox === 'string' ? lightbox.trim() : '';
+	return mode === 'fancybox' || mode === 'lightbox-prefer-url';
 }
 
 /**

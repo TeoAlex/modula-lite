@@ -283,5 +283,25 @@ describe('item-tile view model', () => {
 			{ renderLinks: false, fillSlot: false }
 		);
 		expect(previewAttachment.showLink).toBe(false);
+
+		const visitorHybrid = getItemTileViewModel(
+			rawItem({ link: 'https://example.com/out' }),
+			baseConfig({ lightbox: 'lightbox-prefer-url' }),
+			{ renderLinks: true }
+		);
+		expect(visitorHybrid.showLink).toBe(true);
+		expect(visitorHybrid.isSimpleLink).toBe(true);
+		expect(visitorHybrid.linkHref).toBe('https://example.com/out');
+		expect(visitorHybrid.linkClasses).toContain('modula-simple-link');
+
+		const visitorHybridNoUrl = getItemTileViewModel(
+			rawItem({ url: 'https://example.com/a-full.jpg' }),
+			baseConfig({ lightbox: 'lightbox-prefer-url' }),
+			{ renderLinks: true }
+		);
+		expect(visitorHybridNoUrl.isSimpleLink).toBe(false);
+		expect(visitorHybridNoUrl.linkClasses).not.toContain(
+			'modula-simple-link'
+		);
 	});
 });

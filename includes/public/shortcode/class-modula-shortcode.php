@@ -414,7 +414,7 @@ class Modula_Shortcode {
 
 		// Check for lightbox
 		$js_config['lightbox'] = $settings['lightbox'];
-		if ( apply_filters( 'modula_disable_lightboxes', true ) && ! in_array( $settings['lightbox'], array( 'no-link', 'direct', 'external-url', 'attachment-page' ) ) ) {
+		if ( apply_filters( 'modula_disable_lightboxes', true ) && ! in_array( $settings['lightbox'], array( 'no-link', 'direct', 'external-url', 'attachment-page', 'lightbox-prefer-url' ), true ) ) {
 			$js_config['lightbox'] = 'fancybox';
 		}
 
