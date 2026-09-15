@@ -250,7 +250,7 @@ describe('item-tile view model', () => {
 		);
 
 		/*
-		 * Visitor: Direct / External URL still render a navigable simple link.
+		 * Visitor: Direct / Go to URL still render a navigable simple link.
 		 * Settings-editor preview hosts pass renderLinks: false for every lightbox
 		 * mode so tile click opens Image edit instead of navigating away.
 		 */

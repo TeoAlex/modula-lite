@@ -485,7 +485,7 @@ return array(
 				array(
 					'no-link'              => 'No link',
 					'direct'               => 'Direct link to image file',
-					'external-url'         => 'External URL',
+					'external-url'         => 'Go to URL',
 					'fancybox'             => 'Open in lightbox',
 					'lightbox-prefer-url'  => 'Lightbox, or link when set',
 				),
@@ -502,7 +502,7 @@ return array(
 				'type'                    => 'string',
 				'default'                 => '',
 				'editorLabel'             => 'Click behavior hint',
-				'editorDescription'       => 'Opening and lightbox controls only apply when click opens the lightbox (including Lightbox, or link when set). For Direct link or External URL, set each photo’s link with Edit on that image.',
+				'editorDescription'       => 'Opening and lightbox controls only apply when click opens the lightbox (including Lightbox, or link when set). For Direct link or Go to URL, set each photo’s link with Edit on that image.',
 				'editorControl'           =>
 				array(
 					'kind' => 'infoCallout',

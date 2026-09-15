@@ -94,7 +94,7 @@ export function resolveGalleryItemLink(itemData, config, ctx = {}) {
 
 	/*
 	 * Gallery “No link”: tiles are not clickable. Per-image URLs are ignored on
-	 * the tile (they only matter for External URL mode, or inside the lightbox
+	 * the tile (they only matter for Go to URL mode, or inside the lightbox
 	 * when Open in lightbox is selected).
 	 */
 	if (lightbox === '' || lightbox === 'no-link') {
@@ -229,7 +229,7 @@ export function galleryUsesFancyboxLightbox(lightbox) {
  * Tile link overlay options for gallery-shared hosts.
  *
  * Settings-editor preview must never render a navigable tile `<a>` (Direct /
- * External URL / attachment-page included) so click opens Image edit.
+ * Go to URL / attachment-page included) so click opens Image edit.
  * Visitor galleries still render those links.
  *
  * @param {boolean} isPreviewContext Settings-editor preview display context.
