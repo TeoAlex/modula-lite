@@ -164,6 +164,14 @@
 	box-shadow: inset 0 0 0 1px currentColor;
 }
 
+.modula-gallery-listing__convert-toast {
+	position: fixed;
+	z-index: 100000;
+	bottom: 40px;
+	left: 50%;
+	transform: translateX(-50%);
+}
+
 .modula-gallery-listing__toolbar-actions {
 	display: flex;
 	align-items: center;

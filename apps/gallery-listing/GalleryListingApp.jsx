@@ -6,7 +6,7 @@ import {
 	useCallback,
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, Notice } from '@wordpress/components';
+import { Button, Notice, Snackbar } from '@wordpress/components';
 import { DataViews } from '@wordpress/dataviews/wp';
 import { useQueryClient } from '@tanstack/react-query';
 import { getGalleryListingConfig } from './config';
@@ -25,6 +25,10 @@ import {
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { shouldShowMixedStackNotice } from './listingMixedStackNotice';
 import { openListingApplyPreset } from './listingApplyPreset';
+import {
+	formatListingBulkConvertToast,
+	runListingBulkConvert,
+} from './listingBulkConvert';
 import { ListingSelectAllChooserDialog } from './ListingSelectAllChooserDialog';
 import {
 	getListingSelectionBulkActions,
@@ -35,7 +39,10 @@ import {
 } from './listingSelection';
 import { useClassicEditorPreferenceMutation } from './query/useClassicEditorPreferenceMutation';
 import { useTryBetaGalleryMutation } from './query/useTryBetaGalleryMutation';
-import { useConvertBetaGalleryMutation } from './query/useConvertBetaGalleryMutation';
+import {
+	postConvertBetaGallery,
+	useConvertBetaGalleryMutation,
+} from './query/useConvertBetaGalleryMutation';
 import { useRestoreClassicEditorMutation } from './query/useRestoreClassicEditorMutation';
 import {
 	mergePersistedListingView,
@@ -105,6 +112,7 @@ export default function GalleryListingApp() {
 			null
 		)
 	);
+	const [convertNotice, setConvertNotice] = useState('');
 	const { data, isLoading, isError, error, refetch } = useListingQuery(view);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
@@ -287,6 +295,23 @@ export default function GalleryListingApp() {
 				});
 				return result;
 			},
+			convertListingGalleries: async (items) => {
+				const result = await runListingBulkConvert(
+					items,
+					postConvertBetaGallery
+				);
+				setConvertNotice(formatListingBulkConvertToast(result));
+				if (!(result.converted > 0)) {
+					return result;
+				}
+				setSelection([]);
+				setSelectionNotice(null);
+				setSelectAllChooserOptions(null);
+				await queryClient.invalidateQueries({
+					queryKey: ['modula-listing'],
+				});
+				return result;
+			},
 		}),
 		// mutateAsync identities are stable enough for this shell.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -413,8 +438,9 @@ export default function GalleryListingApp() {
 			return undefined;
 		}
 		const markCheckboxSource = (event) => {
-			selectionFromCheckboxRef.current =
-				isListingSelectionCheckboxTarget(event.target);
+			selectionFromCheckboxRef.current = isListingSelectionCheckboxTarget(
+				event.target
+			);
 		};
 		const markCheckboxKey = (event) => {
 			if (event.key !== ' ' && event.key !== 'Enter') {
@@ -730,6 +756,9 @@ export default function GalleryListingApp() {
 									? rowActionHandlers.applyListingPreset
 									: undefined
 							}
+							onConvertToNewEditor={
+								rowActionHandlers.convertListingGalleries
+							}
 							trashListingRows={
 								rowActionHandlers.trashListingRows
 							}
@@ -783,6 +812,14 @@ export default function GalleryListingApp() {
 				onChoose={chooseSelectAll}
 				onCancel={cancelSelectAllChooser}
 			/>
+			{convertNotice ? (
+				<Snackbar
+					className="modula-gallery-listing__convert-toast"
+					onRemove={() => setConvertNotice('')}
+				>
+					{convertNotice}
+				</Snackbar>
+			) : null}
 		</div>
 	);
 }

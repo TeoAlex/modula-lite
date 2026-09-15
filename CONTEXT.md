@@ -109,7 +109,7 @@ Per-post meta (`_modula_classic_editor_preferred`) set when you choose Not now o
 _Avoid_: New gallery editor choice (no persistence there), New album editor choice, Convert to beta, Try the beta (that is the duplicate-and-open path when you choose Try the new editor on open)
 
 **Convert to new editor**:
-In-place switch of a classic gallery or classic album to `_modula_beta`: same post, same shortcode. Offered on the listing (⋮) and via **Gallery WP-CLI** (`wp modula gallery convert`) for galleries. For albums, offered only when Albums editor takeover is available. For galleries, writing **classic settings backup** from current flat `modula-settings` (replaces any previous backup). Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
+In-place switch of a classic gallery or classic album to `_modula_beta`: same post, same shortcode. Offered on the listing (⋮, and the listing bulk bar for galleries) and via **Gallery WP-CLI** (`wp modula gallery convert`) for galleries. For albums, offered only when Albums editor takeover is available (row action only in v1). For galleries, writing **classic settings backup** from current flat `modula-settings` (replaces any previous backup). Distinct from Try the new editor (duplicate copy) and from the legacy wp-list-table “Convert to beta” chrome.
 _Avoid_: Try the beta (duplicate), Convert to beta (legacy admin label on edit.php list table), Convert to v3, Restore classic editor
 
 **Classic settings backup**:
@@ -169,7 +169,7 @@ Checkbox multi-select of listing rows on the current page. Always available (not
 _Avoid_: DataViews default selection alone (product chrome is ours), cross-page select-all (v1 is current page only), mixed selection via row checks (mixed only via header All), row-click selection (DataViews table default)
 
 **Listing bulk bar**:
-Custom actions in the listing toolbar for the current listing selection. Live homogeneous: Move to trash; when Defaults-entitled, Apply preset. Live mixed: Move to trash; Apply preset is shown disabled when entitled (select galleries or albums only). Trash view: Restore and Delete permanently — no Apply preset. Uses listing destructive confirm with a count for trash / permanent delete. Not Clear trash (that wipes all deletable trash without selection).
+Custom actions in the listing toolbar for the current listing selection. Live homogeneous galleries: Convert to new editor when at least one selected row is classic and convertible; Move to trash; when Defaults-entitled, Apply preset. Live homogeneous albums: Move to trash; Apply preset when entitled (no bulk Convert). Live mixed: Move to trash; Apply preset is shown disabled when entitled (select galleries or albums only). Trash view: Restore and Delete permanently — no Apply preset, no Convert. Convert confirms before writes (classic settings backup, same shortcode). Uses listing destructive confirm with a count for trash / permanent delete. Not Clear trash (that wipes all deletable trash without selection).
 _Avoid_: DataViews bulk-actions footer, Bulk Editor (listing) (that is per-gallery images), classic CPT bulk dropdown
 
 **Clear trash (listing)**:

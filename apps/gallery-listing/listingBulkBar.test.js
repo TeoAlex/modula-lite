@@ -263,6 +263,24 @@ describe('getListingBulkBarActions', () => {
 		).toEqual([expect.objectContaining({ id: 1 })]);
 	});
 
+	it('offers Convert to new editor alongside Apply preset when both apply', () => {
+		const actions = getListingBulkBarActions({
+			selection: ['gallery-1'],
+			pageRows: [
+				row({
+					id: 1,
+					editUrl: '/wp-admin/post.php?post=1&action=edit',
+				}),
+			],
+			canUseApplyPreset: true,
+		});
+		expect(actions.map((action) => action.id)).toEqual([
+			'apply-preset',
+			'convert-new-editor',
+			'trash',
+		]);
+	});
+
 	it('shows Apply preset disabled for entitled live mixed selections', () => {
 		const actions = getListingBulkBarActions({
 			selection: ['gallery-1', 'album-2'],
@@ -302,6 +320,101 @@ describe('getListingBulkBarActions', () => {
 		expect(
 			actions.find((a) => a.id === 'delete-permanently')?.confirmMessage
 		).toBe('Delete 2 items permanently? This cannot be undone.');
+	});
+
+	it('offers Convert to new editor for live gallery selections with a classic convertible row', () => {
+		const page = [
+			row({
+				id: 1,
+				editUrl: '/wp-admin/post.php?post=1&action=edit',
+			}),
+			row({
+				id: 2,
+				isBeta: true,
+				editUrl: '/wp-admin/post.php?post=2&action=edit',
+			}),
+		];
+		const actions = getListingBulkBarActions({
+			selection: ['gallery-1', 'gallery-2'],
+			pageRows: page,
+		});
+		expect(actions.map((action) => action.id)).toEqual([
+			'convert-new-editor',
+			'trash',
+		]);
+		expect(actions[0]).toMatchObject({
+			id: 'convert-new-editor',
+			label: 'Convert to new editor',
+			requiresConfirm: true,
+			confirmMessage:
+				'Convert 1 gallery to the new editor? Classic settings are backed up. The shortcode stays the same.',
+			confirmButtonLabel: 'Convert to new editor',
+		});
+		expect(actions[0].items.map((item) => item.id)).toEqual([1]);
+	});
+
+	it('omits Convert to new editor for trash, albums, mixed, and all-Beta selections', () => {
+		expect(
+			getListingBulkBarActions({
+				selection: ['gallery-1'],
+				pageRows: [
+					row({
+						id: 1,
+						status: 'trash',
+						editUrl: '/wp-admin/post.php?post=1&action=edit',
+					}),
+				],
+			}).map((action) => action.id)
+		).not.toContain('convert-new-editor');
+
+		expect(
+			getListingBulkBarActions({
+				selection: ['album-1'],
+				pageRows: [
+					row({
+						id: 1,
+						type: 'album',
+						editUrl: '/wp-admin/post.php?post=1&action=edit',
+					}),
+				],
+			}).map((action) => action.id)
+		).not.toContain('convert-new-editor');
+
+		expect(
+			getListingBulkBarActions({
+				selection: ['gallery-1', 'album-2'],
+				pageRows: [
+					row({
+						id: 1,
+						type: 'gallery',
+						editUrl: '/wp-admin/post.php?post=1&action=edit',
+					}),
+					row({
+						id: 2,
+						type: 'album',
+						editUrl: '/wp-admin/post.php?post=2&action=edit',
+					}),
+				],
+			}).map((action) => action.id)
+		).not.toContain('convert-new-editor');
+
+		expect(
+			getListingBulkBarActions({
+				selection: ['gallery-1', 'gallery-2'],
+				pageRows: [
+					row({
+						id: 1,
+						isBeta: true,
+						editUrl: '/wp-admin/post.php?post=1&action=edit',
+					}),
+					row({
+						id: 2,
+						isBeta: true,
+						editUrl: '/wp-admin/post.php?post=2&action=edit',
+					}),
+				],
+			}).map((action) => action.id)
+		).not.toContain('convert-new-editor');
 	});
 
 	it('scopes each action to the rows eligible for that action', () => {
