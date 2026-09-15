@@ -112,4 +112,28 @@ describe('slider carousel settings (layout-agnostic catalog)', () => {
 		expect(navigationStepBySlide).toBe(2);
 		expect(navigationSteps.desktop).toBe(2);
 	});
+
+	it('keeps multi-slide packing when autoplay is enabled', () => {
+		const { carouselOptions, useAutoplayPlugin } = sliderSettingsToCarousel({
+			general: { type: 'slider' },
+			slider: {
+				slidesToShow: 3,
+				slidesToScroll: 1,
+				autoplay: true,
+				autoplaySpeed: 2500,
+				pauseOnHover: true,
+			},
+			layout: { gutter: 10 },
+		});
+		expect(useAutoplayPlugin).toBe(true);
+		expect(carouselOptions.slidesPerPage).toBe('auto');
+		expect(carouselOptions.Autoplay).toEqual({
+			autoStart: true,
+			timeout: 2500,
+			pauseOnHover: true,
+		});
+		expect(carouselOptions.style['--f-carousel-slide-width']).toBe(
+			'calc((100% - var(--f-carousel-gap, 0px) * (3 - 1)) / 3)'
+		);
+	});
 });

@@ -1,6 +1,7 @@
 <?php
 /**
  * WP integration seam: empty gallery sync must not wipe Media Library text.
+ * Explicit gallery clears must persist '' on the gallery row after overlay.
  *
  * Run via Local / wp-cli:
  *   wp eval-file scripts/test-attachment-text-write-writers.php
@@ -132,6 +133,55 @@ $upload->apply_modula_media_fields_to_attachment(
 modula_attachment_writers_assert(
 	get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) === 'WRITER_NEW_ALT',
 	'v2 writer still applies non-empty alt'
+);
+
+// Gallery clear + ML protect: empty sync leaves ML, overlay keeps gallery row empty.
+$clear_marker_alt  = 'CLEAR_ALT_' . time();
+$clear_marker_desc = 'CLEAR_DESC_' . time();
+update_post_meta( $attachment_id, '_wp_attachment_image_alt', $clear_marker_alt );
+wp_update_post(
+	array(
+		'ID'           => $attachment_id,
+		'post_content' => $clear_marker_desc,
+	)
+);
+
+$media_subset = array(
+	'title'       => '',
+	'alt'         => '',
+	'description' => '',
+);
+$upload->apply_modula_media_fields_to_attachment( $attachment_id, $media_subset );
+$row = $upload->overlay_modula_row_attachment_text_from_post(
+	array(
+		'id'          => $attachment_id,
+		'title'       => 'stale',
+		'alt'         => 'stale',
+		'description' => 'stale',
+	),
+	$attachment_id,
+	modula_attachment_text_keys_explicitly_cleared( $media_subset )
+);
+
+modula_attachment_writers_assert(
+	get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) === $clear_marker_alt,
+	'gallery clear leaves non-empty ML alt intact'
+);
+modula_attachment_writers_assert(
+	get_post_field( 'post_content', $attachment_id ) === $clear_marker_desc,
+	'gallery clear leaves non-empty ML description intact'
+);
+modula_attachment_writers_assert(
+	isset( $row['title'] ) && '' === $row['title'],
+	'overlay keeps explicit empty gallery title'
+);
+modula_attachment_writers_assert(
+	isset( $row['alt'] ) && '' === $row['alt'],
+	'overlay keeps explicit empty gallery alt'
+);
+modula_attachment_writers_assert(
+	isset( $row['description'] ) && '' === $row['description'],
+	'overlay keeps explicit empty gallery description'
 );
 
 update_post_meta( $attachment_id, '_wp_attachment_image_alt', $orig_alt );

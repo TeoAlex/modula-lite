@@ -1,14 +1,16 @@
 /**
  * Seam: listing row post document field contract — editor status / slug writes.
  *
- * Gallery editor document panel + permalink use the same CPT fields and
- * allowed statuses as listing Quick edit (`publish` | `draft` | `private`).
+ * Gallery editor document status (takeover topbar) + deferred permalink use the
+ * same CPT fields and allowed statuses as listing Quick edit
+ * (`publish` | `draft` | `private`).
  *
  * @jest-environment node
  */
 
 import {
 	EDITOR_DOCUMENT_STATUSES,
+	buildEditorDocumentStatusSelectOptions,
 	buildGalleryPostDocumentPatch,
 	editorConfigToPermalinkSeed,
 	filterEditorDocumentStatusChoices,
@@ -50,6 +52,45 @@ describe('filterEditorDocumentStatusChoices', () => {
 	it('returns an empty list when choices are missing', () => {
 		expect(filterEditorDocumentStatusChoices(null)).toEqual([]);
 		expect(filterEditorDocumentStatusChoices(undefined)).toEqual([]);
+	});
+});
+
+describe('buildEditorDocumentStatusSelectOptions', () => {
+	const choices = [
+		{ value: 'publish', label: 'Published' },
+		{ value: 'draft', label: 'Draft' },
+		{ value: 'private', label: 'Private' },
+	];
+
+	it('returns filtered choices when current status is allowed', () => {
+		expect(
+			buildEditorDocumentStatusSelectOptions({
+				status: 'draft',
+				statusChoices: choices,
+			})
+		).toEqual(choices);
+	});
+
+	it('prepends a disabled current status when it is outside the allowlist', () => {
+		expect(
+			buildEditorDocumentStatusSelectOptions({
+				status: 'pending',
+				statusLabel: 'Pending Review',
+				statusChoices: choices,
+			})
+		).toEqual([
+			{ value: 'pending', label: 'Pending Review', disabled: true },
+			...choices,
+		]);
+	});
+
+	it('returns an empty list when there are no allowed choices', () => {
+		expect(
+			buildEditorDocumentStatusSelectOptions({
+				status: 'publish',
+				statusChoices: [{ value: 'pending', label: 'Pending' }],
+			})
+		).toEqual([]);
 	});
 });
 

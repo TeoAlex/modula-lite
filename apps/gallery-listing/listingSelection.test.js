@@ -1,5 +1,5 @@
 /**
- * Seam: listing selection policy (eligibility / lock / select-all).
+ * Seam: listing selection policy (eligibility / accumulate / select-all).
  *
  * @jest-environment node
  */
@@ -7,11 +7,11 @@
 import {
 	applyListingSelectionChange,
 	getListingSelectAllChooserOptions,
-	getListingSelectionIncompatibleNotice,
 	getListingSelectionLockedType,
 	getListingSelectionMode,
 	isListingRowSelectable,
 	isListingSelectionCheckboxTarget,
+	isListingSelectionHeaderTarget,
 	listingSelectionItemId,
 	resolveListingSelectionChange,
 	selectListingRowsByChoice,
@@ -56,6 +56,39 @@ describe('isListingSelectionCheckboxTarget', () => {
 		};
 		expect(isListingSelectionCheckboxTarget(cell)).toBe(false);
 		expect(isListingSelectionCheckboxTarget(null)).toBe(false);
+	});
+});
+
+describe('isListingSelectionHeaderTarget', () => {
+	it('accepts the header checkbox column', () => {
+		const header = {
+			closest: (selector) =>
+				selector === 'th.dataviews-view-table__checkbox-column'
+					? header
+					: null,
+		};
+		expect(isListingSelectionHeaderTarget(header)).toBe(true);
+	});
+
+	it('accepts the DataViews header select-all control', () => {
+		const control = {
+			closest: (selector) =>
+				selector === '.dataviews-view-table-selection-checkbox'
+					? control
+					: null,
+		};
+		expect(isListingSelectionHeaderTarget(control)).toBe(true);
+	});
+
+	it('rejects row checkbox column targets', () => {
+		const rowCell = {
+			closest: (selector) =>
+				selector === '.dataviews-view-table__checkbox-column'
+					? rowCell
+					: null,
+		};
+		expect(isListingSelectionHeaderTarget(rowCell)).toBe(false);
+		expect(isListingSelectionHeaderTarget(null)).toBe(false);
 	});
 });
 
@@ -213,7 +246,7 @@ describe('applyListingSelectionChange', () => {
 		}),
 	];
 
-	it('accepts the first check and locks that type', () => {
+	it('accepts the first check', () => {
 		expect(
 			applyListingSelectionChange({
 				currentSelection: [],
@@ -226,7 +259,7 @@ describe('applyListingSelectionChange', () => {
 		});
 	});
 
-	it('keeps adding rows of the locked type', () => {
+	it('accumulates same-type row checks', () => {
 		expect(
 			applyListingSelectionChange({
 				currentSelection: ['gallery-1'],
@@ -239,7 +272,7 @@ describe('applyListingSelectionChange', () => {
 		});
 	});
 
-	it('refuses an incompatible check and keeps the current selection', () => {
+	it('accumulates mixed gallery and album checks from rows', () => {
 		expect(
 			applyListingSelectionChange({
 				currentSelection: ['gallery-1'],
@@ -247,8 +280,47 @@ describe('applyListingSelectionChange', () => {
 				pageRows: page,
 			})
 		).toEqual({
-			selection: ['gallery-1'],
-			notice: getListingSelectionIncompatibleNotice(),
+			selection: ['gallery-1', 'album-2'],
+			notice: null,
+		});
+	});
+
+	it('accumulates mixed album then gallery checks from rows', () => {
+		expect(
+			applyListingSelectionChange({
+				currentSelection: ['album-2'],
+				nextSelection: ['album-2', 'gallery-1'],
+				pageRows: page,
+			})
+		).toEqual({
+			selection: ['album-2', 'gallery-1'],
+			notice: null,
+		});
+	});
+
+	it('does not collapse a checkbox add into a single-id replace', () => {
+		expect(
+			applyListingSelectionChange({
+				currentSelection: ['gallery-1'],
+				nextSelection: ['gallery-3'],
+				pageRows: page,
+			})
+		).toEqual({
+			selection: ['gallery-1', 'gallery-3'],
+			notice: null,
+		});
+	});
+
+	it('does not collapse a mixed checkbox add into a single-id replace', () => {
+		expect(
+			applyListingSelectionChange({
+				currentSelection: ['gallery-1'],
+				nextSelection: ['album-2'],
+				pageRows: page,
+			})
+		).toEqual({
+			selection: ['gallery-1', 'album-2'],
+			notice: null,
 		});
 	});
 
@@ -265,7 +337,7 @@ describe('applyListingSelectionChange', () => {
 		});
 	});
 
-	it('lets a mixed selection shrink without re-locking to one type', () => {
+	it('lets a mixed selection shrink', () => {
 		expect(
 			applyListingSelectionChange({
 				currentSelection: ['gallery-1', 'album-2', 'gallery-3'],
@@ -359,7 +431,7 @@ describe('resolveListingSelectionChange', () => {
 		});
 	});
 
-	it('delegates single-row checks to the type-lock policy', () => {
+	it('accumulates mixed row checks without an incompatible notice', () => {
 		expect(
 			resolveListingSelectionChange({
 				currentSelection: ['gallery-1'],
@@ -367,17 +439,47 @@ describe('resolveListingSelectionChange', () => {
 				pageRows: mixedPage,
 			})
 		).toEqual({
-			selection: ['gallery-1'],
-			notice: getListingSelectionIncompatibleNotice(),
+			selection: ['gallery-1', 'album-2'],
+			notice: null,
 			chooserOptions: null,
 		});
 	});
-});
 
-describe('getListingSelectionIncompatibleNotice', () => {
-	it('explains that galleries and albums cannot mix via row checks', () => {
-		expect(getListingSelectionIncompatibleNotice()).toBe(
-			'Select galleries or albums, not both.'
-		);
+	it('accumulates a row check that completes the page', () => {
+		const twoRows = [
+			row({ id: 1, type: 'gallery' }),
+			row({ id: 2, type: 'album' }),
+		];
+		expect(
+			resolveListingSelectionChange({
+				currentSelection: ['gallery-1'],
+				nextSelection: ['gallery-1', 'album-2'],
+				pageRows: twoRows,
+				fromHeader: false,
+			})
+		).toEqual({
+			selection: ['gallery-1', 'album-2'],
+			notice: null,
+			chooserOptions: null,
+		});
+	});
+
+	it('still clears from the header when a non-empty selection covers the page', () => {
+		const twoRows = [
+			row({ id: 1, type: 'gallery' }),
+			row({ id: 2, type: 'album' }),
+		];
+		expect(
+			resolveListingSelectionChange({
+				currentSelection: ['gallery-1'],
+				nextSelection: ['gallery-1', 'album-2'],
+				pageRows: twoRows,
+				fromHeader: true,
+			})
+		).toEqual({
+			selection: [],
+			notice: null,
+			chooserOptions: null,
+		});
 	});
 });

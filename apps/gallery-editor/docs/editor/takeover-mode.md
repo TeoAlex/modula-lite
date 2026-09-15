@@ -60,8 +60,8 @@ Controlled from the footer (not a saved setting):
 
 - `TakeoverSettingsAutosave` — persists `modula_settings_v2` on interval / blur.
 - `TakeoverSaveStatusContext` — status indicator (saving, saved, error).
-- Post publish status — editor document status in the sidebar document panel (`publish` | `draft` | `private`).
-- Editor permalink — classic-style slug control under the title in the top bar.
+- Post publish status — editor document status in the takeover topbar (`publish` | `draft` | `private`).
+- Editor permalink — deferred; not currently shown in takeover (slug/view via listing Quick edit / View on site until remounted).
 
 ## Undo / Redo
 
