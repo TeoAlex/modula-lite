@@ -33,6 +33,7 @@ import { ListingSelectAllChooserDialog } from './ListingSelectAllChooserDialog';
 import {
 	getListingSelectionBulkActions,
 	isListingSelectionCheckboxTarget,
+	isListingSelectionHeaderTarget,
 	listingSelectionItemId,
 	resolveListingSelectionChange,
 	selectListingRowsByChoice,
@@ -100,6 +101,8 @@ export default function GalleryListingApp() {
 	const listingRef = useRef(null);
 	/** Only checkbox-column interactions may change listing selection (not row clicks). */
 	const selectionFromCheckboxRef = useRef(false);
+	/** Header select-all vs row checkbox — last-row checks must not clear. */
+	const selectionFromHeaderRef = useRef(false);
 	const [saveResult, setSaveResult] = useState(null);
 	const [refreshBusy, setRefreshBusy] = useState(false);
 	const [focusKey, setFocusKey] = useState(null);
@@ -419,11 +422,14 @@ export default function GalleryListingApp() {
 			if (!selectionFromCheckboxRef.current) {
 				return;
 			}
+			const fromHeader = selectionFromHeaderRef.current;
 			selectionFromCheckboxRef.current = false;
+			selectionFromHeaderRef.current = false;
 			const result = resolveListingSelectionChange({
 				currentSelection: selection,
 				nextSelection,
 				pageRows: rows,
+				fromHeader,
 			});
 			setSelection(result.selection);
 			setSelectionNotice(result.notice);
@@ -439,6 +445,9 @@ export default function GalleryListingApp() {
 		}
 		const markCheckboxSource = (event) => {
 			selectionFromCheckboxRef.current = isListingSelectionCheckboxTarget(
+				event.target
+			);
+			selectionFromHeaderRef.current = isListingSelectionHeaderTarget(
 				event.target
 			);
 		};
