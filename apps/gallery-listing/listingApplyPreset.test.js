@@ -5,6 +5,7 @@
  */
 
 import {
+	getListingApplyPresetFeedback,
 	isListingApplyPresetEligible,
 	isListingApplyPresetEntitled,
 	openListingApplyPreset,
@@ -139,6 +140,50 @@ describe('openListingApplyPreset', () => {
 			applied: 0,
 			failed: 2,
 			unavailable: true,
+		});
+	});
+});
+
+describe('getListingApplyPresetFeedback', () => {
+	it('returns no feedback when the flow was cancelled', () => {
+		expect(getListingApplyPresetFeedback(null)).toBe(null);
+		expect(getListingApplyPresetFeedback(undefined)).toBe(null);
+	});
+
+	it('returns an error notice when the Pro host is unavailable', () => {
+		expect(
+			getListingApplyPresetFeedback({
+				applied: 0,
+				failed: 2,
+				unavailable: true,
+			})
+		).toEqual({
+			type: 'notice',
+			message:
+				'Apply preset is unavailable right now. Refresh the page and try again.',
+		});
+	});
+
+	it('returns a toast for completed applies including zero applied', () => {
+		expect(
+			getListingApplyPresetFeedback({
+				applied: 2,
+				failed: 0,
+				message: 'Preset applied to 2 galleries.',
+			})
+		).toEqual({
+			type: 'toast',
+			message: 'Preset applied to 2 galleries.',
+		});
+		expect(
+			getListingApplyPresetFeedback({
+				applied: 0,
+				failed: 2,
+				message: 'Could not apply preset to 2 galleries.',
+			})
+		).toEqual({
+			type: 'toast',
+			message: 'Could not apply preset to 2 galleries.',
 		});
 	});
 });
