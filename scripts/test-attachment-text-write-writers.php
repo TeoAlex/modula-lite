@@ -2,6 +2,7 @@
 /**
  * WP integration seam: empty gallery sync must not wipe Media Library text.
  * Explicit gallery clears must persist '' on the gallery row after overlay.
+ * Quoted descriptions must store in post_content without leftover \".
  *
  * Run via Local / wp-cli:
  *   wp eval-file scripts/test-attachment-text-write-writers.php
@@ -14,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit( 1 );
 }
 
-$failures = 0;
+$GLOBALS['failures'] = 0;
 
 /**
  * @param bool   $ok  Assertion.
@@ -22,12 +23,11 @@ $failures = 0;
  * @return void
  */
 function modula_attachment_writers_assert( $ok, $msg ) {
-	global $failures;
 	if ( $ok ) {
 		echo "ok - {$msg}\n";
 		return;
 	}
-	++$failures;
+	++$GLOBALS['failures'];
 	echo "FAIL - {$msg}\n";
 }
 
@@ -65,7 +65,7 @@ $attachment_id = (int) $ids[0];
 $orig_alt      = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
 $orig_excerpt  = get_post_field( 'post_excerpt', $attachment_id );
 $orig_content  = get_post_field( 'post_content', $attachment_id );
-$orig_title    = get_the_title( $attachment_id );
+$orig_title    = get_post_field( 'post_title', $attachment_id );
 
 $marker_alt     = 'WRITER_ALT_' . time();
 $marker_caption = 'WRITER_CAP_' . time();
@@ -135,6 +135,43 @@ modula_attachment_writers_assert(
 	'v2 writer still applies non-empty alt'
 );
 
+$quoted_description = 'Caption with "quotes" and <strong>html</strong>';
+$quoted_title       = 'Title with "quotes"';
+$quoted_alt         = 'Alt with "quotes"';
+$upload->apply_modula_media_fields_to_attachment(
+	$attachment_id,
+	array(
+		'title'       => $quoted_title,
+		'alt'         => $quoted_alt,
+		'description' => $quoted_description,
+	)
+);
+$stored_description = get_post_field( 'post_content', $attachment_id );
+modula_attachment_writers_assert(
+	$quoted_description === $stored_description,
+	'v2 writer stores quoted description without leftover backslashes'
+);
+modula_attachment_writers_assert(
+	false === strpos( (string) $stored_description, '\\"' ),
+	'stored post_content has no literal backslash-quote sequences'
+);
+modula_attachment_writers_assert(
+	false !== strpos( (string) $stored_description, '<strong>html</strong>' ),
+	'stored post_content keeps allowed strong markup'
+);
+modula_attachment_writers_assert(
+	$quoted_title === get_post_field( 'post_title', $attachment_id ),
+	'v2 writer still round-trips quoted title'
+);
+modula_attachment_writers_assert(
+	$quoted_alt === get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
+	'v2 writer still round-trips quoted alt'
+);
+modula_attachment_writers_assert(
+	$quoted_description === $stored_description && false === strpos( (string) $stored_description, '\\"' ),
+	'V2 bootstrap description source (attachment post_content) shows clean quotes'
+);
+
 // Gallery clear + ML protect: empty sync leaves ML, overlay keeps gallery row empty.
 $clear_marker_alt  = 'CLEAR_ALT_' . time();
 $clear_marker_desc = 'CLEAR_DESC_' . time();
@@ -188,13 +225,14 @@ update_post_meta( $attachment_id, '_wp_attachment_image_alt', $orig_alt );
 wp_update_post(
 	array(
 		'ID'           => $attachment_id,
+		'post_title'   => $orig_title,
 		'post_excerpt' => $orig_excerpt,
 		'post_content' => $orig_content,
 	)
 );
 
-if ( $failures > 0 ) {
-	echo "\n{$failures} failure(s)\n";
+if ( $GLOBALS['failures'] > 0 ) {
+	echo "\n{$GLOBALS['failures']} failure(s)\n";
 	exit( 1 );
 }
 

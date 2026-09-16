@@ -685,7 +685,7 @@ class Modula_Gallery_Upload
 		}
 		if (array_key_exists('description', $fields)) {
 			$description_write = modula_resolve_attachment_text_write(
-				wp_slash(wp_filter_post_kses(wp_unslash($fields['description']))),
+				modula_sanitize_attachment_description_for_write($fields['description']),
 				(string) $attachment->post_content
 			);
 			if (null !== $description_write) {
