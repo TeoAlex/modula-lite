@@ -7,7 +7,7 @@
 import { buildHoverBuilderItemClassName } from './hoverBuilderCardHelpers';
 
 describe('buildHoverBuilderItemClassName', () => {
-	it('adds is-forced-hover when Preview should simulate the hovered card', () => {
+	it('adds is-forced-hover only when forceHover is true', () => {
 		const className = buildHoverBuilderItemClassName({
 			cardTreatment: 'zoom',
 			dimOverlayOn: true,
@@ -25,7 +25,7 @@ describe('buildHoverBuilderItemClassName', () => {
 		expect(className.split(' ')).toContain('is-forced-hover');
 	});
 
-	it('does not force hover in Build mode', () => {
+	it('does not force hover at rest (Preview matches visitor until pointer hover)', () => {
 		const className = buildHoverBuilderItemClassName({
 			cardTreatment: 'zoom',
 			dimOverlayOn: false,
