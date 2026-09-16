@@ -232,6 +232,21 @@ function modula_apply_per_image_link_for_no_link_mode( $item_data, $item ) {
 	return modula_apply_per_item_redirect_link( $item_data, $item );
 }
 
+/**
+ * Coerce retired lightbox click modes to their replacements.
+ * Legacy `direct` (Direct link to image file) becomes Fancybox.
+ *
+ * @param mixed $mode Raw click mode.
+ * @return string
+ */
+function modula_coerce_lightbox_click_mode( $mode ) {
+	$trimmed = is_string( $mode ) ? trim( $mode ) : '';
+	if ( 'direct' === $trimmed ) {
+		return 'fancybox';
+	}
+	return $trimmed;
+}
+
 function modula_check_lightboxes_and_links( $item_data, $item, $settings ) {
 
 	// Create link attributes like : title/rel
@@ -246,11 +261,13 @@ function modula_check_lightboxes_and_links( $item_data, $item, $settings ) {
 
 	$item_data['img_attributes']['data-caption'] = $caption;
 
-	if ( '' === $settings['lightbox'] || 'no-link' === $settings['lightbox'] ) {
+	$lightbox = modula_coerce_lightbox_click_mode( isset( $settings['lightbox'] ) ? $settings['lightbox'] : '' );
+
+	if ( '' === $lightbox || 'no-link' === $lightbox ) {
 		return modula_apply_per_image_link_for_no_link_mode( $item_data, $item );
 	}
 
-	if ( 'external-url' === $settings['lightbox'] || 'attachment-page' === $settings['lightbox'] ) {
+	if ( 'external-url' === $lightbox || 'attachment-page' === $lightbox ) {
 		$item_data['link_attributes']['class'][]    = 'modula-simple-link';
 		$item_data['item_classes'][]                = 'modula-simple-link';
 		$item_data['link_attributes']['aria-label'] = esc_html__( 'Open external link', 'modula-best-grid-gallery' );
@@ -264,15 +281,10 @@ function modula_check_lightboxes_and_links( $item_data, $item, $settings ) {
 			$item_data['link_attributes']['href'] = modula_resolve_simple_link_href( $item, $fallback );
 		}
 	} elseif (
-		( 'fancybox' === $settings['lightbox'] || 'lightbox-prefer-url' === $settings['lightbox'] )
+		( 'fancybox' === $lightbox || 'lightbox-prefer-url' === $lightbox )
 		&& '' !== modula_item_redirect_url( $item )
 	) {
 		$item_data = modula_apply_per_item_redirect_link( $item_data, $item );
-	} elseif ( 'direct' === $settings['lightbox'] ) {
-		$item_data['link_attributes']['href']       = $item_data['image_full'];
-		$item_data['link_attributes']['class'][]    = 'modula-simple-link';
-		$item_data['item_classes'][]                = 'modula-simple-link';
-		$item_data['link_attributes']['aria-label'] = esc_html__( 'Open image', 'modula-best-grid-gallery' );
 	} else {
 		if ( modula_href_required() ) {
 			$item_data['link_attributes']['href'] = $item_data['image_full'];

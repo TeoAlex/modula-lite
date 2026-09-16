@@ -446,7 +446,9 @@ class Modula_Item_Data_Processor {
 		$item_data['img_attributes']['data-caption'] = $caption;
 
 		// Handle different lightbox types
-		$lightbox = $settings['lightbox'] ?? '';
+		$lightbox = function_exists( 'modula_coerce_lightbox_click_mode' )
+			? modula_coerce_lightbox_click_mode( $settings['lightbox'] ?? '' )
+			: ( $settings['lightbox'] ?? '' );
 
 		if ( '' === $lightbox || 'no-link' === $lightbox ) {
 			return modula_apply_per_image_link_for_no_link_mode( $item_data, $image );
@@ -473,11 +475,6 @@ class Modula_Item_Data_Processor {
 			&& '' !== modula_item_redirect_url( $image )
 		) {
 			$item_data = modula_apply_per_item_redirect_link( $item_data, $image );
-		} elseif ( 'direct' === $lightbox ) {
-			$item_data['link_attributes']['href']       = $item_data['image_full'];
-			$item_data['link_classes'][]                = 'modula-simple-link';
-			$item_data['item_classes'][]                = 'modula-simple-link';
-			$item_data['link_attributes']['aria-label'] = esc_html__( 'Open image', 'modula-best-grid-gallery' );
 		} else {
 			// Standard lightbox
 			if ( modula_href_required() ) {

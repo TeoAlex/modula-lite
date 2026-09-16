@@ -696,8 +696,20 @@ class Meta_Sync {
 				$lb['showThumbnails'] = $lb['thumbsAutoStart'];
 			}
 			unset( $lb['thumbsAutoStart'] );
+			if ( array_key_exists( 'lightbox', $lb ) && function_exists( 'modula_coerce_lightbox_click_mode' ) ) {
+				$lb['lightbox'] = modula_coerce_lightbox_click_mode( $lb['lightbox'] );
+			} elseif ( isset( $lb['lightbox'] ) && 'direct' === $lb['lightbox'] ) {
+				$lb['lightbox'] = 'fancybox';
+			}
 			if ( ! array_key_exists( 'share', $lb ) && ! empty( $v2['social']['enableSocial'] ) ) {
 				$lb['share'] = true;
+			}
+		}
+		if ( isset( $v2['slider'] ) && is_array( $v2['slider'] ) && array_key_exists( 'lightbox', $v2['slider'] ) ) {
+			if ( function_exists( 'modula_coerce_lightbox_click_mode' ) ) {
+				$v2['slider']['lightbox'] = modula_coerce_lightbox_click_mode( $v2['slider']['lightbox'] );
+			} elseif ( 'direct' === $v2['slider']['lightbox'] ) {
+				$v2['slider']['lightbox'] = 'fancybox';
 			}
 		}
 		if ( isset( $v2['captions'] ) && is_array( $v2['captions'] ) ) {

@@ -413,8 +413,10 @@ class Modula_Shortcode {
 		);
 
 		// Check for lightbox
-		$js_config['lightbox'] = $settings['lightbox'];
-		if ( apply_filters( 'modula_disable_lightboxes', true ) && ! in_array( $settings['lightbox'], array( 'no-link', 'direct', 'external-url', 'attachment-page', 'lightbox-prefer-url' ), true ) ) {
+		$js_config['lightbox'] = function_exists( 'modula_coerce_lightbox_click_mode' )
+			? modula_coerce_lightbox_click_mode( $settings['lightbox'] )
+			: $settings['lightbox'];
+		if ( apply_filters( 'modula_disable_lightboxes', true ) && ! in_array( $js_config['lightbox'], array( 'no-link', 'external-url', 'attachment-page', 'lightbox-prefer-url' ), true ) ) {
 			$js_config['lightbox'] = 'fancybox';
 		}
 
