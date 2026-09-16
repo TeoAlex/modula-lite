@@ -1,3 +1,5 @@
 # Visitor-readable gallery for shortcode and social meta
 
 Social share meta (`Modula_Meta`) and the visitor shortcode must share one front-end exposure rule: a gallery is a **visitor-readable gallery** when it is `publish`, or the current user can `read_post` for it. That closes unauthenticated private-gallery meta disclosure and retires the shortcode’s weaker checks (block only `private` when logged out; allow any logged-in user; allow anonymous drafts). REST bootstrap/items stay on `publish || edit_post` — intentional, not the same helper. Page-containment of share query args is deferred; Password Protect / `post_password` stay out of this helper; public upload URLs remain fetchable once known (accepted residual of meta disclosure).
+
+When a gallery exists but fails the visitor-readable check, classic / modern / v2 shortcodes return a shared unpublished message (`Modula_Helper::visitor_unpublished_gallery_message()`), not “Gallery not found.” Missing or wrong-type ids keep the not-found path. Exposure is unchanged; this is copy only.

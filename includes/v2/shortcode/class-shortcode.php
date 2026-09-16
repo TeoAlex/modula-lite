@@ -99,6 +99,10 @@ class Shortcode {
 			return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
 		}
 
+		if ( ! \Modula_Helper::is_visitor_readable_gallery( $gallery ) ) {
+			return \Modula_Helper::visitor_shortcode_unavailable_message( $gallery );
+		}
+
 		$settings = $this->get_gallery_settings( $gallery_id, $atts['align'] );
 		if ( empty( $settings ) ) {
 			\Modula_Debug_Log::log_failure(
@@ -208,10 +212,6 @@ class Shortcode {
 			}
 
 			$gallery = get_post( $gallery_posts[0] );
-		}
-
-		if ( ! \Modula_Helper::is_visitor_readable_gallery( $gallery ) ) {
-			return null;
 		}
 
 		return $gallery;

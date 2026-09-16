@@ -77,6 +77,47 @@ class Modula_Helper {
 	}
 
 	/**
+	 * Escaped message when a gallery exists but is not visitor-readable.
+	 *
+	 * Shared by classic, modern, and v2 shortcodes. Does not disclose title or
+	 * admin URLs. Exposure rule stays ADR 0028; this is copy only.
+	 *
+	 * @since 3.0.3
+	 *
+	 * @return string
+	 */
+	public static function visitor_unpublished_gallery_message() {
+		return esc_html__( 'This gallery is not published.', 'modula-best-grid-gallery' );
+	}
+
+	/**
+	 * Escaped shortcode message when the visitor cannot see a gallery.
+	 *
+	 * Distinguishes a real modula-gallery that fails the visitor-readable check
+	 * (draft/private without read_post) from missing / wrong-type galleries.
+	 *
+	 * @since 3.0.3
+	 *
+	 * @param int|WP_Post|null $gallery Gallery post or ID when known.
+	 * @return string
+	 */
+	public static function visitor_shortcode_unavailable_message( $gallery = null ) {
+		if ( ! $gallery instanceof WP_Post ) {
+			$gallery = get_post( $gallery );
+		}
+
+		if (
+			$gallery
+			&& 'modula-gallery' === $gallery->post_type
+			&& ! self::is_visitor_readable_gallery( $gallery )
+		) {
+			return self::visitor_unpublished_gallery_message();
+		}
+
+		return esc_html__( 'Gallery not found.', 'modula-best-grid-gallery' );
+	}
+
+	/**
 	 * CSS id for a classic visitor gallery (no leading #).
 	 *
 	 * The shortcode stores `gallery_id` as `modula-{postId}`. Selectors must not

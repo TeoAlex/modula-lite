@@ -261,7 +261,7 @@ The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
 _Avoid_: Frontend (ambiguous with CSS/JS bundles)
 
 **Visitor-readable gallery**:
-A `modula-gallery` the current request is allowed to expose on the front end: `post_status` is `publish`, or the current user can `read_post` for that gallery. Governs the visitor shortcode and social share meta. Not REST bootstrap access (that stays `edit_post`). Not Password Protect.
+A `modula-gallery` the current request is allowed to expose on the front end: `post_status` is `publish`, or the current user can `read_post` for that gallery. Governs the visitor shortcode and social share meta. Not REST bootstrap access (that stays `edit_post`). Not Password Protect. When the gallery exists but is not visitor-readable, shortcodes return a specific unpublished message (`This gallery is not published.`), not “Gallery not found.”
 _Avoid_: Publicly viewable, publicly readable, can show gallery (ambiguous with REST / Pro password)
 
 **Visitor chrome**:

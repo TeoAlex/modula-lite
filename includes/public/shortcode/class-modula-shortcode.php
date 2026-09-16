@@ -223,7 +223,7 @@ class Modula_Shortcode {
 		}
 
 		if ( ! Modula_Helper::is_visitor_readable_gallery( $gallery ) ) {
-			return;
+			return Modula_Helper::visitor_shortcode_unavailable_message( $gallery );
 		}
 
 		self::$classic_stack_rendered = true;
