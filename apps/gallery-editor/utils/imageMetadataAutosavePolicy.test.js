@@ -31,6 +31,21 @@ describe('image metadata autosave policy', () => {
 		).toBe('description');
 	});
 
+	it('treats classic caption editor ids (textarea and TinyMCE iframe) as protected', () => {
+		expect(
+			focusedImageMetadataProtectedFieldName({
+				id: 'modula-img-meta-caption-0-42',
+				getAttribute: () => null,
+			})
+		).toBe('description');
+		expect(
+			focusedImageMetadataProtectedFieldName({
+				id: 'modula-img-meta-caption-0-42_ifr',
+				getAttribute: () => null,
+			})
+		).toBe('description');
+	});
+
 	it('does not apply a save or media snapshot while title or caption is focused', () => {
 		expect(
 			shouldApplyImageMetadataExternalReset({

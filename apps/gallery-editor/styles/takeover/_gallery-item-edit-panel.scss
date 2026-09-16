@@ -206,6 +206,37 @@
 	}
 }
 
+/* Classic caption WYSIWYG (same TinyMCE contract as bulk-edit description). */
+.modula-gallery-item-edit-panel {
+	.modula-image-metadata-modal__wp-caption-editor {
+		min-height: 120px;
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.wp-editor-wrap {
+		box-sizing: border-box;
+		width: 100%;
+		border: 1px solid var(--mod-se-line);
+		overflow: hidden;
+		background: var(--mod-se-chrome-1, #fff);
+	}
+
+	.wp-editor-tabs,
+	.quicktags-toolbar {
+		display: none;
+	}
+
+	.mce-toolbar-grp {
+		border-bottom: 1px solid var(--mod-se-line) !important;
+		background: var(--mod-se-chrome-2) !important;
+	}
+
+	.mce-edit-area iframe {
+		min-height: 100px !important;
+	}
+}
+
 /* Image focus nested view in settings column */
 .modula-gallery-item-focus-panel {
 	display: flex;
