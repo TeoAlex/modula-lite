@@ -6,6 +6,7 @@ import {
 	LISTING_SORT_NEWEST,
 	LISTING_SORT_OLDEST,
 	LISTING_STATUS_ALL,
+	LISTING_STATUS_FILTER_VALUES,
 	applyListingSort,
 	applyListingStatusFilter,
 	clearListingSearch,
@@ -66,10 +67,14 @@ describe('listingToolbarView', () => {
 		]);
 	});
 
-	it('reads all statuses when no status filter is set', () => {
-		expect(getListingStatusValue(DEFAULT_LISTING_VIEW)).toBe(
-			LISTING_STATUS_ALL
-		);
+	it('defaults SHOW to Published when no status filter is set', () => {
+		expect(
+			getListingStatusValue({ ...DEFAULT_LISTING_VIEW, filters: [] })
+		).toBe('publish');
+	});
+
+	it('defaults SHOW to Published on the default listing view', () => {
+		expect(getListingStatusValue(DEFAULT_LISTING_VIEW)).toBe('publish');
 	});
 
 	it('reads single status filter values', () => {
@@ -81,6 +86,14 @@ describe('listingToolbarView', () => {
 				],
 			})
 		).toBe('draft');
+		expect(
+			getListingStatusValue({
+				...DEFAULT_LISTING_VIEW,
+				filters: [
+					{ field: 'status', operator: 'isAny', value: ['private'] },
+				],
+			})
+		).toBe('private');
 	});
 
 	it('applies status filter to the view', () => {
@@ -91,13 +104,16 @@ describe('listingToolbarView', () => {
 		expect(next.page).toBe(1);
 	});
 
-	it('clears status filter for all statuses', () => {
+	it('applies Published when clearing the former Everything status', () => {
 		const filtered = applyListingStatusFilter(
 			DEFAULT_LISTING_VIEW,
-			'publish'
+			'draft'
 		);
 		const next = applyListingStatusFilter(filtered, LISTING_STATUS_ALL);
-		expect(next.filters).toEqual([]);
+		expect(next.filters).toEqual([
+			{ field: 'status', operator: 'isAny', value: ['publish'] },
+		]);
+		expect(getListingStatusValue(next)).toBe('publish');
 	});
 
 	it('defaults sort to newest first', () => {
@@ -163,10 +179,22 @@ describe('listingToolbarView', () => {
 
 	it('maps status trigger labels', () => {
 		expect(getListingStatusTriggerLabel(LISTING_STATUS_ALL)).toBe(
-			'All statuses'
+			'Published'
 		);
 		expect(getListingStatusTriggerLabel('publish')).toBe('Published');
+		expect(getListingStatusTriggerLabel('draft')).toBe('Drafts');
+		expect(getListingStatusTriggerLabel('private')).toBe('Private');
 		expect(getListingStatusTriggerLabel('trash')).toBe('In the trash');
+	});
+
+	it('offers SHOW statuses without Everything', () => {
+		expect(LISTING_STATUS_FILTER_VALUES).toEqual([
+			'publish',
+			'draft',
+			'private',
+			'trash',
+		]);
+		expect(LISTING_STATUS_FILTER_VALUES).not.toContain(LISTING_STATUS_ALL);
 	});
 
 	it('offers no Only show fields on Lite without albums', () => {
@@ -203,9 +231,7 @@ describe('listingToolbarView', () => {
 				hasAlbums: false,
 				isPro: false,
 			}).filters
-		).toEqual([
-			{ field: 'status', operator: 'isAny', value: ['draft'] },
-		]);
+		).toEqual([{ field: 'status', operator: 'isAny', value: ['draft'] }]);
 		expect(
 			sanitizeListingOnlyShowFilters(view, {
 				hasAlbums: true,

@@ -185,12 +185,12 @@ A listing toolbar action that permanently deletes every trashed gallery and albu
 _Avoid_: Delete permanently (that is one row or listing selection), Empty Trash (WP core posts list label), listing bulk bar
 
 **Listing filter menu**:
-The status dropdown on the listing toolbar. Two sections: **SHOW filter** (radio: Everything, Published, Drafts, Private, In the trash, with row counts) and **ONLY SHOW filter** when any checkbox applies. Trigger label stays “All statuses” until a single status is chosen.
-_Avoid_: DataViews filter chips, WordPress list-table views, MenuSelect (legacy toolbar control)
+The status dropdown on the listing toolbar. Two sections: **SHOW filter** (radio: Published, Drafts, Private, In the trash, with row counts) and **ONLY SHOW filter** when any checkbox applies. Default SHOW is **Published**. Trigger label follows the selected status.
+_Avoid_: DataViews filter chips, WordPress list-table views, MenuSelect (legacy toolbar control), Everything (removed; was non-trash combined)
 
 **SHOW filter**:
-The radio section inside the listing filter menu — one post status at a time, including Everything (non-trash rows).
-_Avoid_: ONLY SHOW filter, status column
+The radio section inside the listing filter menu — one post status at a time: Published, Drafts, Private, or In the trash. Default is Published. There is no combined “Everything” / all-live option.
+_Avoid_: ONLY SHOW filter, status column, Everything
 
 **ONLY SHOW filter**:
 The checkbox section inside the listing filter menu — narrows the listing without changing the SHOW status selection. Filters combine with AND. Lite: Albums only, and only when the album CPT exists. Proofing, password protect, and videos are omitted on Lite. If no checkbox applies, the section is omitted.

@@ -7,12 +7,13 @@
 import { DEFAULT_LISTING_VIEW, viewToListingQuery } from './viewToListingQuery';
 
 describe('viewToListingQuery', () => {
-	it('maps default view to newest-first page 1', () => {
+	it('maps default view to newest-first published page 1', () => {
 		expect(viewToListingQuery(DEFAULT_LISTING_VIEW)).toEqual({
 			page: 1,
 			per_page: 20,
 			orderby: 'modified',
 			order: 'desc',
+			status: 'publish',
 		});
 	});
 
@@ -33,11 +34,22 @@ describe('viewToListingQuery', () => {
 	});
 
 	it('maps status filter isAny to status query arg', () => {
-		const query = viewToListingQuery({
-			...DEFAULT_LISTING_VIEW,
-			filters: [{ field: 'status', operator: 'isAny', value: ['draft'] }],
-		});
-		expect(query.status).toBe('draft');
+		expect(
+			viewToListingQuery({
+				...DEFAULT_LISTING_VIEW,
+				filters: [
+					{ field: 'status', operator: 'isAny', value: ['draft'] },
+				],
+			}).status
+		).toBe('draft');
+		expect(
+			viewToListingQuery({
+				...DEFAULT_LISTING_VIEW,
+				filters: [
+					{ field: 'status', operator: 'isAny', value: ['private'] },
+				],
+			}).status
+		).toBe('private');
 	});
 
 	it('maps trash status filter', () => {
@@ -48,13 +60,13 @@ describe('viewToListingQuery', () => {
 		expect(query.status).toBe('trash');
 	});
 
-	it('omits status when filter is empty or everything', () => {
+	it('maps empty or former Everything filters to published status', () => {
 		expect(
 			viewToListingQuery({
 				...DEFAULT_LISTING_VIEW,
 				filters: [],
 			}).status
-		).toBeUndefined();
+		).toBe('publish');
 
 		expect(
 			viewToListingQuery({
@@ -67,7 +79,7 @@ describe('viewToListingQuery', () => {
 					},
 				],
 			}).status
-		).toBeUndefined();
+		).toBe('publish');
 	});
 
 	it('maps page and perPage', () => {
