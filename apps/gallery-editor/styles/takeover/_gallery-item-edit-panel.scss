@@ -222,9 +222,45 @@
 		background: var(--mod-se-chrome-1, #fff);
 	}
 
-	.wp-editor-tabs,
+	/* Visual | Text tabs (enableCodeView) — Text shows generated HTML. */
+	.wp-editor-tabs {
+		float: none;
+		display: flex;
+		justify-content: flex-end;
+		gap: 0;
+		padding: 0 $mod-space-8;
+		background: var(--mod-se-chrome-2);
+		border-bottom: 1px solid var(--mod-se-line);
+	}
+
+	.wp-switch-editor {
+		float: none;
+		margin: 0;
+		padding: 6px 10px;
+		border: none;
+		border-radius: 0;
+		background: transparent;
+		color: var(--mod-se-ink-3);
+		font-size: 12px;
+		line-height: 1.2;
+		cursor: pointer;
+
+		&:hover {
+			color: var(--mod-se-ink);
+			background: transparent;
+		}
+	}
+
+	.wp-editor-wrap.html-active .switch-html,
+	.wp-editor-wrap.tmce-active .switch-tmce {
+		color: var(--mod-se-ink);
+		background: var(--mod-se-chrome-1, #fff);
+		box-shadow: inset 0 -1px 0 var(--mod-se-chrome-1, #fff);
+	}
+
 	.quicktags-toolbar {
-		display: none;
+		border-bottom: 1px solid var(--mod-se-line);
+		background: var(--mod-se-chrome-2);
 	}
 
 	.mce-toolbar-grp {
@@ -234,6 +270,18 @@
 
 	.mce-edit-area iframe {
 		min-height: 100px !important;
+	}
+
+	.wp-editor-area {
+		min-height: 120px;
+		box-sizing: border-box;
+		width: 100% !important;
+		padding: $mod-space-8;
+		border: none;
+		font-family: Menlo, Consolas, monaco, monospace;
+		font-size: 12px;
+		line-height: 1.45;
+		resize: vertical;
 	}
 }
 

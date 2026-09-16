@@ -35,6 +35,7 @@ describe('Image sidebar align selects', () => {
 		);
 		expect(panelSrc).toMatch(/<WpClassicCaptionEditor[\s\S]*editorInstanceKey=\{`\$\{storeIndex\}-\$\{attachmentId\}`\}/);
 		expect(panelSrc).toMatch(/name="description"[\s\S]*<WpClassicCaptionEditor/);
+		expect(panelSrc).toMatch(/enableCodeView/);
 		expect(panelSrc).not.toMatch(
 			/name="description"[\s\S]*<Textarea[\s\S]*name="title"/
 		);

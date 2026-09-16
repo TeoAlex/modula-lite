@@ -532,6 +532,7 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 									)}
 									rows={4}
 									preventInitFocus
+									enableCodeView
 								/>
 							</FieldStack>
 						)}

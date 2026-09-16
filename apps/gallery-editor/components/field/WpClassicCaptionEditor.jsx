@@ -92,6 +92,7 @@ function setTinyMceReadOnly(editor, readOnly) {
  * @param {Record<string, unknown>} [props.tinymceOptions] Merged into default TinyMCE config.
  * @param {boolean}             [props.preventInitFocus] When true, blur TinyMCE after init and call `onAfterInit` (modal keeps focus on another field).
  * @param {boolean}             [props.autoFocusOnInit]  When true, focus TinyMCE after init (bulk-edit inline description).
+ * @param {boolean}             [props.enableCodeView]   When true, enable Quicktags + Visual/Text tabs so authors can inspect/edit HTML source.
  * @param {() => void}          [props.onAfterInit]      Run after init when `preventInitFocus` is set.
  * @param {() => void}          [props.onEscape]         Called when Escape is pressed in the caption field (textarea or TinyMCE).
  */
@@ -106,14 +107,19 @@ export default function WpClassicCaptionEditor({
 	tinymceOptions,
 	preventInitFocus = false,
 	autoFocusOnInit = false,
+	enableCodeView = false,
 	onAfterInit,
 	onEscape,
 }) {
 	const editorId = `modula-img-meta-caption-${editorInstanceKey}`;
 	const mergedTinymceOptions = tinymceOptions ?? EMPTY_TINYMCE_OPTIONS;
 	const tinymceOptionsKey = useMemo(
-		() => JSON.stringify(mergedTinymceOptions),
-		[mergedTinymceOptions]
+		() =>
+			JSON.stringify({
+				tinymce: mergedTinymceOptions,
+				enableCodeView,
+			}),
+		[mergedTinymceOptions, enableCodeView]
 	);
 
 	const onChangeRef = useRef(onChange);
@@ -123,6 +129,7 @@ export default function WpClassicCaptionEditor({
 	const onAfterInitRef = useRef(onAfterInit);
 	const preventInitFocusRef = useRef(preventInitFocus);
 	const autoFocusOnInitRef = useRef(autoFocusOnInit);
+	const enableCodeViewRef = useRef(enableCodeView);
 	const suppressChangeRef = useRef(false);
 	const tinymceOptionsRef = useRef(mergedTinymceOptions);
 	onChangeRef.current = onChange;
@@ -132,6 +139,7 @@ export default function WpClassicCaptionEditor({
 	onAfterInitRef.current = onAfterInit;
 	preventInitFocusRef.current = preventInitFocus;
 	autoFocusOnInitRef.current = autoFocusOnInit;
+	enableCodeViewRef.current = enableCodeView;
 	tinymceOptionsRef.current = mergedTinymceOptions;
 
 	const setEditorContentSilently = (editor, html) => {
@@ -240,8 +248,13 @@ export default function WpClassicCaptionEditor({
 					},
 				},
 				// Quicktags assumes a visible editor canvas; TabPanel keeps inactive tabs hidden, which
-				// breaks QTags._init (undefined 'canvas'). Visual mode (TinyMCE) is enough for captions here.
-				quicktags: false,
+				// breaks QTags._init (undefined 'canvas'). Opt in via enableCodeView for sidebar panels.
+				quicktags: enableCodeViewRef.current
+					? {
+							buttons:
+								'strong,em,link,block,del,ins,ul,ol,li,code,close',
+						}
+					: false,
 				mediaButtons: false,
 			});
 
@@ -255,10 +268,14 @@ export default function WpClassicCaptionEditor({
 	}, [editorId, tinymceOptionsKey]);
 
 	useEffect(() => {
+		const next = typeof value === 'string' ? value : '';
+		const wrap = document.getElementById(`wp-${editorId}-wrap`);
+		const htmlActive =
+			wrap instanceof HTMLElement &&
+			wrap.classList.contains('html-active');
 		const ed = window.tinymce?.get(editorId);
-		if (!ed || ed.removed) {
+		if (htmlActive || !ed || ed.removed) {
 			const ta = document.getElementById(editorId);
-			const next = typeof value === 'string' ? value : '';
 			if (ta && ta.value !== next) {
 				suppressChangeRef.current = true;
 				ta.value = next;
@@ -268,7 +285,6 @@ export default function WpClassicCaptionEditor({
 			}
 			return;
 		}
-		const next = typeof value === 'string' ? value : '';
 		if (ed.getContent() !== next) {
 			setEditorContentSilently(ed, next);
 		}
