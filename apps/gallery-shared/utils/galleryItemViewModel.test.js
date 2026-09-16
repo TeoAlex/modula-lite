@@ -303,5 +303,31 @@ describe('item-tile view model', () => {
 		expect(visitorHybridNoUrl.linkClasses).not.toContain(
 			'modula-simple-link'
 		);
+
+		const visitorFancyboxRedirect = getItemTileViewModel(
+			rawItem({
+				link: 'https://example.com/out',
+			}),
+			baseConfig({ lightbox: 'fancybox' }),
+			{ renderLinks: true }
+		);
+		expect(visitorFancyboxRedirect.showLink).toBe(true);
+		expect(visitorFancyboxRedirect.isSimpleLink).toBe(true);
+		expect(visitorFancyboxRedirect.linkHref).toBe(
+			'https://example.com/out'
+		);
+		expect(visitorFancyboxRedirect.linkClasses).toContain(
+			'modula-simple-link'
+		);
+
+		const visitorFancyboxFollow = getItemTileViewModel(
+			rawItem({ url: 'https://example.com/a-full.jpg' }),
+			baseConfig({ lightbox: 'fancybox' }),
+			{ renderLinks: true }
+		);
+		expect(visitorFancyboxFollow.isSimpleLink).toBe(false);
+		expect(visitorFancyboxFollow.linkClasses).not.toContain(
+			'modula-simple-link'
+		);
 	});
 });

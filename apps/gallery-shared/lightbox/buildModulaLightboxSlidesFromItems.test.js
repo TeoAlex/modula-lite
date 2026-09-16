@@ -70,4 +70,39 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 		expect(slides).toHaveLength(1);
 		expect(slides[0].src).toBe('https://example.com/keep-full.jpg');
 	});
+
+	it('omits fancybox rows with a per-item Redirect URL and keeps neighbors', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({
+					id: 1,
+					src: 'https://example.com/a.jpg',
+					url: 'https://example.com/a.jpg',
+				}),
+				row({
+					id: 2,
+					src: 'https://example.com/b.jpg',
+					url: 'https://example.com/b.jpg',
+					link: 'https://example.com/out',
+				}),
+				row({
+					id: 3,
+					src: 'https://example.com/c.jpg',
+					url: 'https://example.com/c.jpg',
+					link: '   ',
+				}),
+			],
+			{ lightbox: { showTitle: true, showCaption: true } },
+			{ lightbox: 'fancybox' }
+		);
+
+		expect(slides.map((slide) => slide.src)).toEqual([
+			'https://example.com/a.jpg',
+			'https://example.com/c.jpg',
+		]);
+	});
 });

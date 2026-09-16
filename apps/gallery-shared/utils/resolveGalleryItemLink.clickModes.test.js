@@ -39,7 +39,7 @@ describe('resolveGalleryItemLink', () => {
 		expect(result.role).toBe('button');
 	});
 
-	it('fancybox with custom URL still opens Fancybox (lightbox-first)', async () => {
+	it('fancybox with per-item Redirect URL navigates as a simple link', async () => {
 		const { resolveGalleryItemLink } = await import(
 			'./resolveGalleryItemLink'
 		);
@@ -48,6 +48,28 @@ describe('resolveGalleryItemLink', () => {
 			{
 				link: 'https://example.com/out',
 				url: 'https://cdn.example.com/full.jpg',
+				target: '1',
+			},
+			{ lightbox: 'fancybox' }
+		);
+
+		expect(result).toEqual({
+			showLink: true,
+			href: 'https://example.com/out',
+			isSimpleLink: true,
+			target: '_blank',
+		});
+	});
+
+	it('fancybox with empty per-item URL still opens Fancybox', async () => {
+		const { resolveGalleryItemLink } = await import(
+			'./resolveGalleryItemLink'
+		);
+
+		const result = resolveGalleryItemLink(
+			{
+				link: '   ',
+				url: 'https://cdn.example.com/full.jpg',
 			},
 			{ lightbox: 'fancybox' }
 		);
@@ -55,6 +77,7 @@ describe('resolveGalleryItemLink', () => {
 		expect(result.showLink).toBe(true);
 		expect(result.isSimpleLink).toBe(false);
 		expect(result.href).toBe('https://cdn.example.com/full.jpg');
+		expect(result.role).toBe('button');
 	});
 });
 

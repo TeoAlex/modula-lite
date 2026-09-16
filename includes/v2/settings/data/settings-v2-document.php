@@ -479,7 +479,7 @@ return array(
 				),
 				'default'                  => 'fancybox',
 				'editorLabel'              => 'What happens when an image is clicked',
-				'editorDescription'        => 'Per-image links in the editor can still open a URL instead of the lightbox.',
+				'editorDescription'        => 'Per-image Redirect to URL skips the lightbox on that tile even when Open in lightbox is selected. An empty address follows the gallery setting.',
 				'description'              => 'Further lightbox options apply when click behavior opens the lightbox.',
 				'enumOptionLabels'         =>
 				array(

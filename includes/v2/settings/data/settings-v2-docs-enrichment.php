@@ -150,7 +150,7 @@ return array(
 		'lightbox.lightbox::no-link'                  => 'Clicking the image does nothing.',
 		'lightbox.lightbox::direct'                   => 'Opens the image file directly in the browser.',
 		'lightbox.lightbox::external-url'             => 'Uses the custom URL set on each image.',
-		'lightbox.lightbox::fancybox'                 => 'Opens the Modula lightbox viewer. If an image has a custom URL, the lightbox opens first; clicking the image inside the lightbox follows that URL.',
+		'lightbox.lightbox::fancybox'                 => 'Opens the Modula lightbox viewer. If an image uses Redirect to URL (a custom address), clicking the tile goes to that URL instead of opening the lightbox.',
 		'lightbox.lightbox::lightbox-prefer-url'      => 'Opens the lightbox when an image has no custom URL. If an image has a custom URL, clicking the tile goes to that URL (like older Modula Pro).',
 		'performance.thumbnailOptimization::lossless' => 'Smaller files with no visible quality loss.',
 		'performance.thumbnailOptimization::lossy'    => 'Balanced compression — good for most galleries.',

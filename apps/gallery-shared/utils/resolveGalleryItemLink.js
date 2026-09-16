@@ -122,10 +122,15 @@ export function resolveGalleryItemLink(itemData, config, ctx = {}) {
 	}
 
 	/*
-	 * Pre-3.0 Pro hybrid: custom URL skips Fancybox on that tile; otherwise
-	 * open lightbox. Distinct from external-url (no lightbox for URL-less items).
+	 * Per-item Redirect (“Opens this address”) and hybrid lightbox-prefer-url:
+	 * a non-empty custom URL skips the lightbox on that tile. Follow-gallery
+	 * items (empty URL) still open the lightbox. Distinct from external-url
+	 * (no lightbox for URL-less items).
 	 */
-	if (lightbox === 'lightbox-prefer-url' && itemLink) {
+	if (
+		(lightbox === 'fancybox' || lightbox === 'lightbox-prefer-url') &&
+		itemLink
+	) {
 		return {
 			showLink: true,
 			href: itemLink,

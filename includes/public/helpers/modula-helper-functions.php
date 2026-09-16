@@ -170,16 +170,39 @@ function modula_resolve_item_caption( $item ) {
 }
 
 /**
- * Apply a per-image custom URL when the gallery click mode is "no link".
+ * Trimmed per-item Redirect URL, or empty when the item follows the gallery click mode.
+ *
+ * @param array<string, mixed> $item Image row.
+ * @return string
+ */
+function modula_item_redirect_url( $item ) {
+	return isset( $item['link'] ) ? trim( (string) $item['link'] ) : '';
+}
+
+/**
+ * Apply a per-item Redirect URL as a simple tile link (no lightbox).
+ *
+ * Used for gallery “no link” (when a URL is set) and for Open in lightbox /
+ * hybrid when the item click override is Redirect to URL.
  *
  * @param array<string, mixed> $item_data Item data.
  * @param array<string, mixed> $item      Image row.
  * @return array<string, mixed>
  */
-function modula_apply_per_image_link_for_no_link_mode( $item_data, $item ) {
-	$item_link = isset( $item['link'] ) ? trim( (string) $item['link'] ) : '';
+function modula_apply_per_item_redirect_link( $item_data, $item ) {
+	$item_link = modula_item_redirect_url( $item );
 	if ( '' === $item_link ) {
 		return $item_data;
+	}
+
+	if ( ! isset( $item_data['link_classes'] ) || ! is_array( $item_data['link_classes'] ) ) {
+		$item_data['link_classes'] = array();
+	}
+	if ( ! isset( $item_data['item_classes'] ) || ! is_array( $item_data['item_classes'] ) ) {
+		$item_data['item_classes'] = array();
+	}
+	if ( ! isset( $item_data['link_attributes'] ) || ! is_array( $item_data['link_attributes'] ) ) {
+		$item_data['link_attributes'] = array();
 	}
 
 	$item_data['link_attributes']['href']       = $item_link;
@@ -196,6 +219,17 @@ function modula_apply_per_image_link_for_no_link_mode( $item_data, $item ) {
 	}
 
 	return $item_data;
+}
+
+/**
+ * Apply a per-image custom URL when the gallery click mode is "no link".
+ *
+ * @param array<string, mixed> $item_data Item data.
+ * @param array<string, mixed> $item      Image row.
+ * @return array<string, mixed>
+ */
+function modula_apply_per_image_link_for_no_link_mode( $item_data, $item ) {
+	return modula_apply_per_item_redirect_link( $item_data, $item );
 }
 
 function modula_check_lightboxes_and_links( $item_data, $item, $settings ) {
@@ -229,17 +263,11 @@ function modula_check_lightboxes_and_links( $item_data, $item, $settings ) {
 			$fallback                             = isset( $item_data['image_full'] ) ? (string) $item_data['image_full'] : '';
 			$item_data['link_attributes']['href'] = modula_resolve_simple_link_href( $item, $fallback );
 		}
-	} elseif ( 'lightbox-prefer-url' === $settings['lightbox'] && isset( $item['link'] ) && '' !== $item['link'] ) {
-		$item_data['link_attributes']['class'][]    = 'modula-simple-link';
-		$item_data['item_classes'][]                = 'modula-simple-link';
-		$item_data['link_attributes']['aria-label'] = esc_html__( 'Open external link', 'modula-best-grid-gallery' );
-		$item_data['link_attributes']['href']       = $item['link'];
-		if ( isset( $item['target'] ) && '1' == $item['target'] ) {
-			$item_data['link_attributes']['target'] = '_blank';
-		}
-		if ( isset( $item_data['link_attributes']['role'] ) ) {
-			unset( $item_data['link_attributes']['role'] );
-		}
+	} elseif (
+		( 'fancybox' === $settings['lightbox'] || 'lightbox-prefer-url' === $settings['lightbox'] )
+		&& '' !== modula_item_redirect_url( $item )
+	) {
+		$item_data = modula_apply_per_item_redirect_link( $item_data, $item );
 	} elseif ( 'direct' === $settings['lightbox'] ) {
 		$item_data['link_attributes']['href']       = $item_data['image_full'];
 		$item_data['link_attributes']['class'][]    = 'modula-simple-link';
