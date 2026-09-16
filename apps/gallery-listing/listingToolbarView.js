@@ -147,6 +147,30 @@ export function applyListingStatusFilter(view, statusValue) {
 }
 
 /**
+ * Whether SHOW is In the trash (Trash filter control active).
+ *
+ * @param {ListingView} view
+ * @return {boolean}
+ */
+export function isListingTrashFilterActive(view) {
+	return getListingStatusValue(view) === 'trash';
+}
+
+/**
+ * Toggle the listing toolbar Trash filter control.
+ * Off → SHOW In the trash. On → SHOW Published (default after removing Everything).
+ *
+ * @param {ListingView} view
+ * @return {ListingView}
+ */
+export function toggleListingTrashFilter(view) {
+	if (isListingTrashFilterActive(view)) {
+		return applyListingStatusFilter(view, 'publish');
+	}
+	return applyListingStatusFilter(view, 'trash');
+}
+
+/**
  * @param {ListingView} view
  * @return {string}
  */

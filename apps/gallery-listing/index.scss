@@ -180,6 +180,50 @@
 	margin-left: auto;
 }
 
+.modula-gallery-listing__trash-filter {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	min-width: var(--listing-control-height);
+	width: var(--listing-control-height);
+	height: var(--listing-control-height);
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--listing-control-border);
+	border-radius: var(--listing-control-radius);
+	background: #fff;
+	color: var(--listing-toolbar-icon-color);
+	cursor: pointer;
+	box-shadow: none;
+
+	svg {
+		display: block;
+		width: var(--listing-control-icon-size);
+		height: var(--listing-control-icon-size);
+		fill: currentColor;
+	}
+
+	&:hover {
+		border-color: var(--listing-control-border-hover);
+		color: var(--mod-ui-ink);
+	}
+
+	&:focus,
+	&:focus-visible {
+		border-color: var(--listing-control-focus-border);
+		box-shadow: var(--listing-control-focus-ring);
+		outline: none;
+	}
+
+	&.is-active {
+		border-color: var(--listing-control-focus-border);
+		color: var(--mod-ui-accent);
+		box-shadow: var(--listing-control-focus-ring);
+	}
+}
+
 .modula-gallery-listing__search-icon-wrap {
 	position: absolute;
 	left: 0;

@@ -165,8 +165,12 @@ The page chrome above the listing toolbar: title “Galleries”, library counts
 _Avoid_: Table header (that is thead), DataViews toolbar
 
 **Listing toolbar**:
-The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row. When SHOW is In the trash and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too — not the DataViews bulk-actions footer.
+The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row. Includes a **Trash filter control** (icon) that sets SHOW to In the trash. When SHOW is In the trash and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too — not the DataViews bulk-actions footer.
 _Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer
+
+**Trash filter control**:
+A listing toolbar icon that applies the SHOW filter **In the trash** (same state as choosing that radio in the listing filter menu). When SHOW is already In the trash, the control is active (`aria-pressed`); clicking again toggles SHOW back to **Published**. Not Move to trash / soft-trash on a row. Not Clear trash.
+_Avoid_: Listing row hover Trash, Move to trash (⋮), Clear trash (listing)
 
 **Listing selection**:
 Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). Selection changes only from the row checkbox or header select-all — not from clicking the rest of the row, listing row hover actions, or their confirm dialogs. Row checks accumulate: galleries and albums may both be selected (mixed). Header select-all is unchanged — always available; with an empty selection on a mixed page it opens a chooser (Galleries / Albums / All — only types that have selectable rows, plus All when both exist); on a homogeneous page it selects that type directly; with a non-empty selection it clears. **All** still yields a mixed selection for the whole page. Does not replace listing row actions or listing row hover actions.

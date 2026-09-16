@@ -14,14 +14,58 @@ import {
 	getListingStatusTriggerLabel,
 	getListingStatusValue,
 	isListingOnlyShowFilterActive,
+	isListingTrashFilterActive,
 	getListingOnlyShowFields,
 	sanitizeListingOnlyShowFilters,
 	setListingOnlyShowFilter,
 	shouldShowListingSearchSummary,
+	toggleListingTrashFilter,
 } from './listingToolbarView';
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
 describe('listingToolbarView', () => {
+	it('reads trash filter active only for SHOW In the trash', () => {
+		expect(isListingTrashFilterActive(DEFAULT_LISTING_VIEW)).toBe(false);
+		expect(
+			isListingTrashFilterActive(
+				applyListingStatusFilter(DEFAULT_LISTING_VIEW, 'draft')
+			)
+		).toBe(false);
+		expect(
+			isListingTrashFilterActive(
+				applyListingStatusFilter(DEFAULT_LISTING_VIEW, 'trash')
+			)
+		).toBe(true);
+	});
+
+	it('toggles the Trash filter control between In the trash and Published', () => {
+		const intoTrash = toggleListingTrashFilter(DEFAULT_LISTING_VIEW);
+		expect(getListingStatusValue(intoTrash)).toBe('trash');
+		expect(intoTrash.page).toBe(1);
+
+		const backToPublished = toggleListingTrashFilter(intoTrash);
+		expect(getListingStatusValue(backToPublished)).toBe('publish');
+	});
+
+	it('keeps Only show filters when toggling the Trash filter control', () => {
+		const withAlbums = setListingOnlyShowFilter(
+			DEFAULT_LISTING_VIEW,
+			'rowType',
+			true
+		);
+		const intoTrash = toggleListingTrashFilter(withAlbums);
+		expect(intoTrash.filters).toEqual([
+			{ field: 'rowType', operator: 'is', value: 'album' },
+			{ field: 'status', operator: 'isAny', value: ['trash'] },
+		]);
+
+		const backToPublished = toggleListingTrashFilter(intoTrash);
+		expect(backToPublished.filters).toEqual([
+			{ field: 'rowType', operator: 'is', value: 'album' },
+			{ field: 'status', operator: 'isAny', value: ['publish'] },
+		]);
+	});
+
 	it('reads all statuses when no status filter is set', () => {
 		expect(getListingStatusValue(DEFAULT_LISTING_VIEW)).toBe(
 			LISTING_STATUS_ALL
