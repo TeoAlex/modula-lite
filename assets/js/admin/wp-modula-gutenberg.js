@@ -1977,12 +1977,27 @@ function withFilters(hookName) {
 
 //# sourceMappingURL=index.js.map
 
+;// ./assets/src/js/utils/modulaGalleryPickerQuery.js
+/**
+ * REST query used by the Gutenberg gallery picker preload.
+ *
+ * WordPress REST `per_page` max is 100; -1 is rejected.
+ *
+ * @return {{ post_status: string, per_page: number }} Query for getEntityRecords.
+ */
+function getModulaGalleryPickerQuery() {
+  return {
+    post_status: 'publish',
+    per_page: 100
+  };
+}
 ;// ./assets/src/js/components/edit.js
 
 
 /**
  * Internal dependencies
  */
+
 
 
 
@@ -2270,10 +2285,7 @@ const applyWithSelect = withSelect((select, props) => {
   const {
     getEntityRecords
   } = select('core');
-  const query = {
-    post_status: 'publish',
-    per_page: 5
-  };
+  const query = getModulaGalleryPickerQuery();
   return {
     galleries: getEntityRecords('postType', 'modula-gallery', query) || []
   };
