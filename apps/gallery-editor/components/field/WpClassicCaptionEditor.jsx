@@ -9,12 +9,58 @@ const TINYMCE_OPTIONS = {
 	forced_root_block: false,
 	forced_br_newlines: true,
 	force_p_newlines: false,
+	statusbar: false,
 	plugins: 'lists link textcolor colorpicker',
 	toolbar1:
 		'bold italic underline strikethrough | bullist numlist | link unlink | forecolor backcolor',
 	content_style:
-		'a[data-mce-selected]{box-shadow:none!important;background-color:transparent!important;}',
+		'body{background:transparent;color:inherit;}a[data-mce-selected]{box-shadow:none!important;background-color:transparent!important;}',
 };
+
+/**
+ * @return {{ background: string, color: string }|null}
+ */
+function readEditorAppearanceColors() {
+	if (typeof document === 'undefined') {
+		return null;
+	}
+	const app = document.querySelector('.modula-settings-editor__app');
+	if (!(app instanceof HTMLElement)) {
+		return null;
+	}
+	const styles = window.getComputedStyle(app);
+	return {
+		background: styles.getPropertyValue('--mod-se-surface').trim() || '#202126',
+		color: styles.getPropertyValue('--mod-se-ink').trim() || '#ececef',
+	};
+}
+
+/**
+ * @param {{ getBody?: () => HTMLElement|null, getDoc?: () => Document|null }} editor
+ */
+function applyTinyMceAppearanceColors(editor) {
+	const colors = readEditorAppearanceColors();
+	if (!colors) {
+		return;
+	}
+	try {
+		const body = editor.getBody?.();
+		if (body) {
+			body.style.backgroundColor = colors.background;
+			body.style.color = colors.color;
+		}
+		const doc = editor.getDoc?.();
+		if (doc?.documentElement) {
+			doc.documentElement.style.backgroundColor = colors.background;
+		}
+		if (doc?.body && doc.body !== body) {
+			doc.body.style.backgroundColor = colors.background;
+			doc.body.style.color = colors.color;
+		}
+	} catch {
+		// Non-fatal: iframe may not be ready yet.
+	}
+}
 
 /** Stable fallback — never use `tinymceOptions = {}` in props (new object every render). */
 const EMPTY_TINYMCE_OPTIONS = Object.freeze({});
@@ -194,18 +240,19 @@ export default function WpClassicCaptionEditor({
 		delete extraOptions.setup;
 
 		window.wp.oldEditor.initialize(editorId, {
-				tinymce: {
-					...TINYMCE_OPTIONS,
-					...extraOptions,
-					auto_focus: false,
-					setup: (editor) => {
-						parentSetup?.(editor);
+			tinymce: {
+				...TINYMCE_OPTIONS,
+				...extraOptions,
+				auto_focus: false,
+				setup: (editor) => {
+					parentSetup?.(editor);
 						editor.on('init', () => {
 							const html =
 								typeof valueRef.current === 'string'
 									? valueRef.current
 									: '';
 							setEditorContentSilently(editor, html);
+							applyTinyMceAppearanceColors(editor);
 							if (disabledRef.current) {
 								setTinyMceReadOnly(editor, true);
 							}
@@ -225,38 +272,32 @@ export default function WpClassicCaptionEditor({
 								});
 							}
 						});
-						editor.on('change keyup paste input NodeChange', () => {
-							if (
-								suppressChangeRef.current ||
-								disabledRef.current
-							) {
-								return;
-							}
-							onChangeRef.current(editor.getContent());
-						});
-						editor.on('keydown', (event) => {
-							if (
-								event.key !== 'Escape' ||
-								!onEscapeRef.current
-							) {
-								return;
-							}
-							event.preventDefault();
-							event.stopPropagation();
-							onEscapeRef.current();
-						});
-					},
-				},
-				// Quicktags assumes a visible editor canvas; TabPanel keeps inactive tabs hidden, which
-				// breaks QTags._init (undefined 'canvas'). Opt in via enableCodeView for sidebar panels.
-				quicktags: enableCodeViewRef.current
-					? {
-							buttons:
-								'strong,em,link,block,del,ins,ul,ol,li,code,close',
+					editor.on('change keyup paste input NodeChange', () => {
+						if (suppressChangeRef.current || disabledRef.current) {
+							return;
 						}
-					: false,
-				mediaButtons: false,
-			});
+						onChangeRef.current(editor.getContent());
+					});
+					editor.on('keydown', (event) => {
+						if (event.key !== 'Escape' || !onEscapeRef.current) {
+							return;
+						}
+						event.preventDefault();
+						event.stopPropagation();
+						onEscapeRef.current();
+					});
+				},
+			},
+			// Quicktags assumes a visible editor canvas; TabPanel keeps inactive tabs hidden, which
+			// breaks QTags._init (undefined 'canvas'). Opt in via enableCodeView for sidebar panels.
+			quicktags: enableCodeViewRef.current
+				? {
+						buttons:
+							'strong,em,link,block,del,ins,ul,ol,li,code,close',
+					}
+				: false,
+			mediaButtons: false,
+		});
 
 		return () => {
 			textarea.removeEventListener('input', onQuickTagsInput);
