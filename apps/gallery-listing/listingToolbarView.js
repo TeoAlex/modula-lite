@@ -158,7 +158,7 @@ export function isListingTrashFilterActive(view) {
 
 /**
  * Toggle the listing toolbar Trash filter control.
- * Off → SHOW In the trash. On → SHOW Published (default after removing Everything).
+ * Off → SHOW In the trash. On → SHOW Published (listing default).
  *
  * @param {ListingView} view
  * @return {ListingView}
