@@ -12,6 +12,7 @@ Fixed: Gutenberg Modula Gallery block chooser is no longer capped at five galler
 Fixed: Syncing a gallery item description with quotes no longer stores leftover backslashes in the attachment (allowed HTML is kept).
 Fixed: New Beta galleries paint phones-and-tablets / Masonry column controls from schema defaults on first open (empty grouped settings no longer hide them).
 Fixed: Omitted Masonry grid type on new Beta galleries defaults to 3 columns, not justified automatic.
+Fixed: Visitor filter bar counts on large/chunked catalogs no longer cap at the first page size; with pagination off, applying a filter shows every matching image instead of a silent 12-image slice.
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
 
 = 3.0.2 - 11.09.2026 =

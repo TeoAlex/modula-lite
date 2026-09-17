@@ -34,11 +34,26 @@ require_once $root . '/includes/v2/images/class-catalog-service.php';
 use Modula\V2\Images\Catalog_Service;
 
 $rows = array(
-	array( 'id' => 1, 'filters' => 'hello world' ),
-	array( 'id' => 2, 'filters' => 'hello world' ),
-	array( 'id' => 3, 'filters' => 'landscape' ),
-	array( 'id' => 4, 'filters' => '' ),
-	array( 'id' => 5, 'filters' => 'hello world,landscape' ),
+	array(
+		'id'      => 1,
+		'filters' => 'hello world',
+	),
+	array(
+		'id'      => 2,
+		'filters' => 'hello world',
+	),
+	array(
+		'id'      => 3,
+		'filters' => 'landscape',
+	),
+	array(
+		'id'      => 4,
+		'filters' => '',
+	),
+	array(
+		'id'      => 5,
+		'filters' => 'hello world,landscape',
+	),
 	array(
 		'id'         => 'cb-1',
 		'itemKind'   => 'content-block',
@@ -53,7 +68,7 @@ modula_filter_usage_assert( 5 === $stats['filterableImageCount'], 'filterable co
 modula_filter_usage_assert( 3 === $stats['usageCounts']['hello world'], 'hello world usage across full catalog' );
 modula_filter_usage_assert( 2 === $stats['usageCounts']['landscape'], 'landscape usage across full catalog' );
 
-$page_slice = array_slice( $rows, 0, 2 );
+$page_slice  = array_slice( $rows, 0, 2 );
 $slice_stats = Catalog_Service::build_filter_usage_stats( $page_slice );
 modula_filter_usage_assert( 2 === $slice_stats['usageCounts']['hello world'], 'page slice alone undercounts (control)' );
 modula_filter_usage_assert(

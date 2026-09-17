@@ -1244,12 +1244,12 @@ class Shortcode {
 		$stats = \Modula\V2\Images\Catalog_Service::build_filter_usage_stats( $images );
 
 		return array(
-			'enabled'               => $enabled,
-			'type'                  => $type,
-			'activeFilters'         => array(),
-			'availableFilters'      => $available,
-			'usageCounts'           => $stats['usageCounts'],
-			'filterableImageCount'  => $stats['filterableImageCount'],
+			'enabled'              => $enabled,
+			'type'                 => $type,
+			'activeFilters'        => array(),
+			'availableFilters'     => $available,
+			'usageCounts'          => $stats['usageCounts'],
+			'filterableImageCount' => $stats['filterableImageCount'],
 		);
 	}
 

@@ -56,7 +56,11 @@ describe('buildPreloadedState', () => {
 					enabled: true,
 					type: 'server',
 					availableFilters: [
-						{ key: 'category', label: 'hello world', value: 'hello world' },
+						{
+							key: 'category',
+							label: 'hello world',
+							value: 'hello world',
+						},
 					],
 					usageCounts: { 'hello world': 40 },
 					filterableImageCount: 326,
