@@ -320,9 +320,21 @@ _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math; it does not mount a settings-editor preview or the shared Gallery. Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007 and ADR 0017.
 _Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias, mounting CustomGridLayout on album members
 
+**Folder import**:
+Path-based Add New that brings image files from a server directory into the Media Library and the gallery (From Folder in the gallery editor). Distinct from picking an existing attachment in the Media Library and from **ingest** (remote object → attachment).
+_Avoid_: From Folder (UI label only), filesystem import (vague), Media folder (organizer), library offload
+
+**Folder import browse root**:
+The server directory the folder browser is allowed to list for Folder import. Default is a dedicated staging subdirectory under uploads (not the whole uploads tree); filter-overridable. Listing also omits paths that resolve to attachments the current user cannot edit or delete.
+_Avoid_: uploads basedir (too wide), folderBrowseRoot (implementation), Media folder
+
+**Delete after import**:
+Optional Folder import behavior: after a successful Media Library sideload, remove the source filesystem file when the user requested it and is authorized (attachment-mapped paths need the matching attachment capability; unregistered orphans under uploads may still be removed).
+_Avoid_: delete_files (request flag), media_handle_sideload tmp_name (implementation), trash attachment
+
 **Media folder**:
 A virtual folder that groups foldable objects. It has a **folder residence**: local, or on a storage connection (backed by a remote prefix). It does not create local filesystem directories. Attachment URLs still follow storage rewrite after ingest or library offload, not the folder row.
-_Avoid_: Folder (that is filesystem import / From Folder), category, directory, library folder, bucket (that is the storage connection)
+_Avoid_: Folder (that is Folder import / From Folder), category, directory, library folder, bucket (that is the storage connection)
 
 **Folder residence**:
 Where a media folder lives: local WordPress, or a storage connection as a remote prefix. Exclusive — one or the other. The organizer tree shows the row under the media-folder list or under that connection.
@@ -386,7 +398,7 @@ _Avoid_: Sync, import folder, auto-create on list
 
 **Ingest**:
 Creating a WordPress attachment (metadata plus provider map, no local file required) from a remote object when it is used in WordPress.
-_Avoid_: Import From Folder (filesystem), sideload, sync (ambiguous with bound gallery)
+_Avoid_: Folder import (filesystem path → Media Library), sideload, sync (ambiguous with bound gallery)
 
 **Uningest**:
 The inverse of ingest: the WordPress attachment and provider map go away; the remote object stays on the storage connection.
