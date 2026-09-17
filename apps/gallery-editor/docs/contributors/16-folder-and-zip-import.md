@@ -31,6 +31,8 @@ Add New → openFlow = 'folder' | 'zip'
 
 Upload position (`start` | `end`) comes from **`ExtensionImportHostProvider`** / preview chrome context.
 
+Folder import browse root is a staging subdirectory under uploads (`modula_folder_import`), not the whole uploads tree. The editor localizes that path as `folderBrowseRoot`; `list-folders` refuses paths outside it so Authors cannot browse typical `YYYY/MM` media trees unless a site widens the root via `modula_gallery_upload_default_dir`. `check-files` is shared with ZIP extract dirs (orphans under uploads, often outside the staging root), so it stays uploads-bound: it omits attachment-backed files the current user cannot edit, but does not require the browse root. `import-file` still allows any path under uploads, but attachment-mapped files need `edit_post` to copy and `delete_post` to Delete after import (`403` / `modula_cannot_import_file`). Sideload always copies to a temp file first.
+
 ## Pro gating
 
 Folder import typically requires Pro; menu model and entitlements hide or disable entries in Lite. ZIP availability may differ — check `takeoverAddNewMenuModel.js` and localized config.
