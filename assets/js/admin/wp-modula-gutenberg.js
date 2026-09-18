@@ -135,6 +135,9 @@ const ModulaGallerySearch = props => {
   } = props;
   const inputRef = useRef(null);
   useEffect(() => {
+    if (!inputRef.current) {
+      return undefined;
+    }
     let galleriesArray = [];
     if (galleries != undefined && 0 == galleriesArray.length) {
       galleries.forEach(gallery => {
@@ -144,7 +147,8 @@ const ModulaGallerySearch = props => {
         });
       });
     }
-    jQuery(inputRef.current).selectize({
+    const $input = jQuery(inputRef.current);
+    $input.selectize({
       valueField: 'value',
       labelField: 'label',
       searchField: ['label', 'value'],
@@ -154,6 +158,10 @@ const ModulaGallerySearch = props => {
       preload: true,
       allowEmptyOptions: true,
       closeAfterSelect: true,
+      // Portal outside `.modula-block-preview { overflow: hidden }` so the
+      // list can scroll without clipping or closing on scrollbar click.
+      dropdownParent: 'body',
+      dropdownClass: 'selectize-dropdown modula-gallery-picker-dropdown',
       options: options.concat(galleriesArray),
       render: {
         option: function (item, escape) {
@@ -181,6 +189,11 @@ const ModulaGallerySearch = props => {
         onIdChange(value);
       }
     });
+    return () => {
+      if ($input[0] && $input[0].selectize) {
+        $input[0].selectize.destroy();
+      }
+    };
   }, []);
   return /*#__PURE__*/React.createElement("input", {
     ref: inputRef,
