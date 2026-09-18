@@ -15,7 +15,7 @@ Canonical helpers: `apps/gallery-shared/utils/itemChromeLegacyCssAliases.js`. Pa
 ## Limits
 
 - Shallow class hooks only — not old DOM trees (e.g. nested `.jtg-body`, classic pagination list markup).
-- Gallery root id prefixes (`#jtg-…` vs `#modula-…`) and filter hash `#jtg-filter-…` stay as separate seams; this ADR does not require rewriting every historical id.
+- Gallery root ids are a separate seam: **classic** shortcode root is `#jtg-{id}`; **Beta / modern** root is `#modula-{id}`. Filter hash `#jtg-filter-…` stays as its own seam. This ADR does not merge those contracts.
 
 ## Consequences
 

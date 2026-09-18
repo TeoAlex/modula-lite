@@ -1,5 +1,6 @@
 = 3.0.4 - 18.09.2026 =
-Compat: Custom CSS and theme selectors that targeted the gallery root as `#jtg-{id}` (or `jtg-{id}`) must use `#modula-{id}`; the visitor root is a single `id="modula-{id}"`.
+Changed: Classic visitor shortcode gallery root is `id="jtg-{id}"` again; `#modula-{id}` is only the Beta / modern renderer root.
+Compat: Classic Custom CSS and theme root selectors stay `#jtg-{id}`. Beta / modern galleries use `#modula-{id}`.
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
 
 = 3.0.3 - 17.09.2026 =

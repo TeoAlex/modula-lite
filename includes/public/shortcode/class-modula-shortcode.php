@@ -181,8 +181,8 @@ class Modula_Shortcode {
 
 		$script_manager = Modula_Script_Manager::get_instance();
 
-		/* Generate uniq id for this gallery */
-		$gallery_id = 'modula-' . $atts['id'];
+		/* Generate uniq id for this gallery (classic root; modern stack uses modula-{id}). */
+		$gallery_id = 'jtg-' . $atts['id'];
 
 		// Check if is an old Modula post or new.
 		$gallery = get_post( $atts['id'] );
