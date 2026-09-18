@@ -147,10 +147,36 @@ define( 'MODULA_PATH', dirname( __DIR__ ) . '/' );
 
 if ( ! class_exists( '\Modula\V2\Meta_Sync', false ) ) {
 	/**
-	 * Minimal Meta_Sync stub for SETTINGS_V2_META_KEY.
+	 * Minimal Meta_Sync stub for SETTINGS_V2_META_KEY + convert seeding hooks.
 	 */
 	class Modula_Test_Meta_Sync_Stub {
 		const SETTINGS_V2_META_KEY = 'modula_settings_v2';
+
+		/**
+		 * @param int $post_id Post ID.
+		 * @return void
+		 */
+		public static function ensure_settings_v2_from_flat( $post_id ) {
+			unset( $post_id );
+		}
+
+		/**
+		 * @param int $post_id Post ID.
+		 * @return array
+		 */
+		public static function get_images_v2( $post_id ) {
+			unset( $post_id );
+			return array();
+		}
+
+		/**
+		 * @param int   $post_id Post ID.
+		 * @param array $images  Images.
+		 * @return void
+		 */
+		public static function sync_modula_images_v2_from_list( $post_id, array $images ) {
+			unset( $post_id, $images );
+		}
 	}
 	class_alias( 'Modula_Test_Meta_Sync_Stub', 'Modula\\V2\\Meta_Sync' );
 }
@@ -178,7 +204,7 @@ function modula_classic_backup_assert( $ok, $msg ) {
 	echo "FAIL  $msg\n";
 }
 
-$gallery_id = 42;
+$gallery_id                                       = 42;
 $GLOBALS['modula_test_post_types'][ $gallery_id ] = 'modula-gallery';
 $classic_settings                                 = array(
 	'type'   => 'creative-gallery',
@@ -238,7 +264,7 @@ modula_classic_backup_assert(
 	'second convert replaces backup with current classic flat settings'
 );
 
-$album_id = 99;
+$album_id                                       = 99;
 $GLOBALS['modula_test_post_types'][ $album_id ] = 'modula-album';
 update_post_meta( $album_id, 'modula-settings', array( 'type' => 'creative-gallery' ) );
 $album_convert = Beta_Gallery_Admin::convert_to_beta_album( $album_id );
@@ -253,7 +279,7 @@ modula_classic_backup_assert(
 	'album restore classic editor is rejected'
 );
 
-$no_backup_id = 77;
+$no_backup_id                                       = 77;
 $GLOBALS['modula_test_post_types'][ $no_backup_id ] = 'modula-gallery';
 Beta_Settings::mark_as_beta_gallery( $no_backup_id );
 $no_backup_restore = Beta_Gallery_Admin::restore_classic_editor_gallery( $no_backup_id );

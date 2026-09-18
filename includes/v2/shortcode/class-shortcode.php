@@ -228,7 +228,7 @@ class Shortcode {
 	private function get_gallery_settings( $gallery_id, $align ) {
 		$grouped = \Modula\V2\Meta_Sync::get_settings_v2( $gallery_id );
 
-		if ( ! empty( $grouped ) && is_array( $grouped ) ) {
+		if ( \Modula\V2\Meta_Sync::settings_v2_is_usable( $grouped ) ) {
 			\Modula\V2\Settings\Adapter::enrich_video_media_urls( $grouped );
 			$flat = \Modula\V2\Settings\Adapter::to_flat( $grouped );
 			$flat = $this->normalize_flat( $flat, $gallery_id, $align );

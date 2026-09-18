@@ -370,8 +370,13 @@ function modula_check_custom_grid( $item_data, $item, $settings ) {
 		return $item_data;
 	}
 
-	$item_data['item_attributes']['data-width']  = $item['width'];
-	$item_data['item_attributes']['data-height'] = $item['height'];
+	$span_w = isset( $item['width'] ) ? absint( $item['width'] ) : 2;
+	$span_h = isset( $item['height'] ) ? absint( $item['height'] ) : 2;
+
+	$item_data['width']                          = $span_w;
+	$item_data['height']                         = $span_h;
+	$item_data['item_attributes']['data-width']  = $span_w;
+	$item_data['item_attributes']['data-height'] = $span_h;
 
 	return $item_data;
 }
@@ -544,6 +549,124 @@ function modula_get_setting_value( $settings, $legacy_key, $camel_key, $default 
 }
 
 /**
+ * Build a responsive `sizes` string from three vw terms + breakpoints.
+ *
+ * @param array  $settings Gallery settings (flat legacy and/or camelCase).
+ * @param string $mobile_vw Mobile sizes term (e.g. "100vw").
+ * @param string $tablet_vw Tablet sizes term.
+ * @param string $desktop_vw Desktop sizes term.
+ * @return string
+ */
+function modula_format_responsive_image_sizes( $settings, $mobile_vw, $tablet_vw, $desktop_vw ) {
+	$phone_under  = absint( modula_get_setting_value( $settings, 'treat_as_phone_under', 'treatAsPhoneUnder', 600 ) );
+	$tablet_under = absint( modula_get_setting_value( $settings, 'treat_as_tablet_under', 'treatAsTabletUnder', 1024 ) );
+	$phone_under  = $phone_under > 0 ? $phone_under : 600;
+	$tablet_under = $tablet_under > 0 ? $tablet_under : 1024;
+	if ( $tablet_under <= $phone_under ) {
+		$tablet_under = $phone_under + 1;
+	}
+
+	return sprintf(
+		'(max-width: %1$dpx) %2$s, (max-width: %3$dpx) %4$s, %5$s',
+		$phone_under,
+		$mobile_vw,
+		$tablet_under,
+		$tablet_vw,
+		$desktop_vw
+	);
+}
+
+/**
+ * Convert a column count into a vw sizes term (100/cols).
+ *
+ * @param int $cols Column count.
+ * @return string
+ */
+function modula_columns_to_vw_term( $cols ) {
+	$cols = max( 1, (int) $cols );
+	return (string) ( round( 100 / $cols, 2 ) ) . 'vw';
+}
+
+/**
+ * Convert a custom-grid 12-unit span into a vw sizes term.
+ *
+ * Custom-grid `data-width` is stored on a fixed 12-unit base. Packery remaps
+ * spans when responsive columns change, but the visual fraction stays ≈ span/12
+ * (except forced full-bleed when mobile columns === 1).
+ *
+ * @param int $span Span width in 12-unit grid cells.
+ * @return string
+ */
+function modula_custom_grid_span_to_vw_term( $span ) {
+	$span = max( 1, min( 12, (int) $span ) );
+	return (string) ( round( ( 100 * $span ) / 12, 2 ) ) . 'vw';
+}
+
+/**
+ * Read the custom-grid 12-unit span width from item template / JSON data.
+ *
+ * @param object|array|null $data Item data.
+ * @return int|false Positive span, or false when unavailable.
+ */
+function modula_get_custom_grid_span_width( $data ) {
+	if ( null === $data ) {
+		return false;
+	}
+
+	$candidates = array();
+
+	if ( is_array( $data ) ) {
+		if ( isset( $data['width'] ) ) {
+			$candidates[] = $data['width'];
+		}
+		if ( isset( $data['item_attributes']['data-width'] ) ) {
+			$candidates[] = $data['item_attributes']['data-width'];
+		}
+		if ( isset( $data['itemAttributes']['data-width'] ) ) {
+			$candidates[] = $data['itemAttributes']['data-width'];
+		}
+	} elseif ( is_object( $data ) ) {
+		if ( isset( $data->width ) ) {
+			$candidates[] = $data->width;
+		}
+		if ( isset( $data->item_attributes ) && is_array( $data->item_attributes ) && isset( $data->item_attributes['data-width'] ) ) {
+			$candidates[] = $data->item_attributes['data-width'];
+		}
+		if ( isset( $data->itemAttributes ) && is_array( $data->itemAttributes ) && isset( $data->itemAttributes['data-width'] ) ) {
+			$candidates[] = $data->itemAttributes['data-width'];
+		}
+	}
+
+	foreach ( $candidates as $candidate ) {
+		$span = absint( $candidate );
+		if ( $span > 0 ) {
+			return max( 1, min( 12, $span ) );
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Estimate `sizes` for a custom-grid tile from its 12-unit span.
+ *
+ * @param array $settings Gallery settings.
+ * @param int   $span     Span width (1–12).
+ * @return string
+ */
+function modula_estimate_custom_grid_span_sizes( $settings, $span ) {
+	$span_vw = modula_custom_grid_span_to_vw_term( $span );
+
+	$enable_responsive = (bool) modula_get_setting_value( $settings, 'enable_responsive', 'enableResponsive', false );
+	$cols_mobile       = $enable_responsive
+		? absint( modula_get_setting_value( $settings, 'mobile_columns', 'mobileColumns', 1 ) )
+		: 0;
+	$mobile_vw         = ( $enable_responsive && 1 === max( 1, $cols_mobile ) ) ? '100vw' : $span_vw;
+
+	return modula_format_responsive_image_sizes( $settings, $mobile_vw, $span_vw, $span_vw );
+}
+
+/**
  * Estimate a `sizes` attribute from gallery column breakpoints.
  *
  * Used when the image is not lazy-loaded (sizes="auto" only applies with
@@ -570,6 +693,21 @@ function modula_estimate_gallery_image_sizes( $settings ) {
 
 	if ( 'template' === $type ) {
 		return '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw';
+	}
+
+	/*
+	 * Custom-grid packing `columns` is the grid resolution (often 6–12), not
+	 * “images across”. Without a per-tile span, prefer a conservative half-width
+	 * estimate over 100/columns (which under-fetches and blurs).
+	 */
+	if ( 'custom-grid' === $type ) {
+		$enable_responsive = (bool) modula_get_setting_value( $settings, 'enable_responsive', 'enableResponsive', false );
+		$cols_mobile       = $enable_responsive
+			? absint( modula_get_setting_value( $settings, 'mobile_columns', 'mobileColumns', 1 ) )
+			: 0;
+		$mobile_vw         = ( $enable_responsive && 1 === max( 1, $cols_mobile ) ) ? '100vw' : '50vw';
+
+		return modula_format_responsive_image_sizes( $settings, $mobile_vw, '50vw', '50vw' );
 	}
 
 	/*
@@ -608,26 +746,11 @@ function modula_estimate_gallery_image_sizes( $settings ) {
 		: $cols_desktop;
 	$cols_mobile = max( 1, min( 12, $cols_mobile ? $cols_mobile : $cols_desktop ) );
 
-	$phone_under  = absint( modula_get_setting_value( $settings, 'treat_as_phone_under', 'treatAsPhoneUnder', 600 ) );
-	$tablet_under = absint( modula_get_setting_value( $settings, 'treat_as_tablet_under', 'treatAsTabletUnder', 1024 ) );
-	$phone_under  = $phone_under > 0 ? $phone_under : 600;
-	$tablet_under = $tablet_under > 0 ? $tablet_under : 1024;
-	if ( $tablet_under <= $phone_under ) {
-		$tablet_under = $phone_under + 1;
-	}
-
-	$vw = static function ( $cols ) {
-		$cols = max( 1, (int) $cols );
-		return (string) ( round( 100 / $cols, 2 ) ) . 'vw';
-	};
-
-	return sprintf(
-		'(max-width: %1$dpx) %2$s, (max-width: %3$dpx) %4$s, %5$s',
-		$phone_under,
-		$vw( $cols_mobile ),
-		$tablet_under,
-		$vw( $cols_tablet ),
-		$vw( $cols_desktop )
+	return modula_format_responsive_image_sizes(
+		$settings,
+		modula_columns_to_vw_term( $cols_mobile ),
+		modula_columns_to_vw_term( $cols_tablet ),
+		modula_columns_to_vw_term( $cols_desktop )
 	);
 }
 
@@ -667,7 +790,13 @@ function modula_resolve_image_sizes_attr( $args ) {
 		 */
 		$sizes = 'auto';
 	} else {
-		$sizes = modula_estimate_gallery_image_sizes( $settings );
+		$type = (string) modula_get_setting_value( $settings, 'type', 'type', 'creative-gallery' );
+		$span = modula_get_custom_grid_span_width( $data );
+		if ( 'custom-grid' === $type && false !== $span ) {
+			$sizes = modula_estimate_custom_grid_span_sizes( $settings, $span );
+		} else {
+			$sizes = modula_estimate_gallery_image_sizes( $settings );
+		}
 	}
 
 	if ( ! $sizes && ! empty( $args['size_array'] ) && is_array( $args['size_array'] ) && function_exists( 'wp_calculate_image_sizes' ) ) {

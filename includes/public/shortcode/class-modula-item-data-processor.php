@@ -38,10 +38,11 @@ class Modula_Item_Data_Processor {
 
 		// Apply transformations in order
 		$item_data = $this->process_image_sizes( $item_data, $image, $settings );
+		// Custom-grid span must exist before srcset/sizes so eager sizes can use it.
+		$item_data = $this->process_custom_grid( $item_data, $image, $settings );
 		$item_data = $this->process_srcset_sizes( $item_data, $image, $settings );
 		$item_data = $this->process_lightbox_and_links( $item_data, $image, $settings );
 		$item_data = $this->process_hover_effects( $item_data, $settings );
-		$item_data = $this->process_custom_grid( $item_data, $image, $settings );
 		$item_data = $this->process_grid_settings( $item_data, $image, $settings );
 
 		return $item_data;
@@ -742,8 +743,13 @@ class Modula_Item_Data_Processor {
 			return $item_data;
 		}
 
-		$item_data['item_attributes']['data-width']  = isset( $image['width'] ) ? absint( $image['width'] ) : 2;
-		$item_data['item_attributes']['data-height'] = isset( $image['height'] ) ? absint( $image['height'] ) : 2;
+		$span_w = isset( $image['width'] ) ? absint( $image['width'] ) : 2;
+		$span_h = isset( $image['height'] ) ? absint( $image['height'] ) : 2;
+
+		$item_data['width']                          = $span_w;
+		$item_data['height']                         = $span_h;
+		$item_data['item_attributes']['data-width']  = $span_w;
+		$item_data['item_attributes']['data-height'] = $span_h;
 
 		return $item_data;
 	}

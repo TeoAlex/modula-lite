@@ -153,11 +153,18 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 	const imageSrcset = itemData?.srcset || '';
 	const imageSizes = itemData?.sizes || '';
 
+	const spanWidth =
+		itemData?.width ??
+		item?.itemAttributes?.['data-width'] ??
+		item?.width ??
+		null;
+
 	const effectiveSizes = getEffectiveSizes({
 		slotWidth,
 		imageSizes,
 		lazyLoad: item.lazyLoad ?? config?.lazyLoad,
 		config,
+		spanWidth,
 	});
 
 	const valign =
