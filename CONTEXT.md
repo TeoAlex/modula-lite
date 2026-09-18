@@ -205,7 +205,7 @@ The Shortcodes column control on a listing row: the primary embed shortcode with
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
 
 **Listing row hover actions**:
-The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
+The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Duplicate / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Duplicate / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Duplicate is the same action as in the ⋮ menu (same status, stay on listing); the hover label is the short verb Duplicate. Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
 _Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal), Apply preset (listing)
 
 **Listing row actions**:

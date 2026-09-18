@@ -22,20 +22,20 @@ function row(overrides = {}) {
 }
 
 describe('getListingRowHoverActions', () => {
-	it('returns Edit | Quick Edit | Bulk Editor | Trash for entitled live gallery rows', () => {
+	it('returns Edit | Quick Edit | Duplicate | Bulk Editor | Trash for entitled live gallery rows', () => {
 		expect(
 			getListingRowHoverActions(row(), { canUseBulkEditor: true }).map(
 				(action) => action.id
 			)
-		).toEqual(['edit', 'quick-edit', 'bulk-editor', 'trash']);
+		).toEqual(['edit', 'quick-edit', 'duplicate', 'bulk-editor', 'trash']);
 	});
 
-	it('returns Edit | Quick Edit | Trash for live album rows (never Bulk Editor)', () => {
+	it('returns Edit | Quick Edit | Duplicate | Trash for live album rows (never Bulk Editor)', () => {
 		expect(
 			getListingRowHoverActions(row({ type: 'album' }), {
 				canUseBulkEditor: true,
 			}).map((action) => action.id)
-		).toEqual(['edit', 'quick-edit', 'trash']);
+		).toEqual(['edit', 'quick-edit', 'duplicate', 'trash']);
 	});
 
 	it('hides Bulk Editor when not entitled', () => {
@@ -43,10 +43,10 @@ describe('getListingRowHoverActions', () => {
 			getListingRowHoverActions(row(), { canUseBulkEditor: false }).map(
 				(action) => action.id
 			)
-		).toEqual(['edit', 'quick-edit', 'trash']);
+		).toEqual(['edit', 'quick-edit', 'duplicate', 'trash']);
 		expect(
 			getListingRowHoverActions(row()).map((action) => action.id)
-		).toEqual(['edit', 'quick-edit', 'trash']);
+		).toEqual(['edit', 'quick-edit', 'duplicate', 'trash']);
 	});
 
 	it('never includes Apply preset on hover (⋮ / bulk only)', () => {
@@ -72,16 +72,24 @@ describe('getListingRowHoverActions', () => {
 		expect(live).not.toContain('restore-classic-editor');
 	});
 
-	it('uses short classic hover labels', () => {
+	it('uses short classic hover labels including Duplicate', () => {
 		const actions = getListingRowHoverActions(row(), {
 			canUseBulkEditor: true,
 		});
 		expect(actions.map((action) => action.label)).toEqual([
 			'Edit',
 			'Quick Edit',
+			'Duplicate',
 			'Bulk Editor',
 			'Trash',
 		]);
+	});
+
+	it('uses the short Duplicate label for albums (not Duplicate album)', () => {
+		const duplicate = getListingRowHoverActions(
+			row({ type: 'album' })
+		).find((action) => action.id === 'duplicate');
+		expect(duplicate?.label).toBe('Duplicate');
 	});
 
 	it('marks Trash as destructive', () => {
@@ -135,7 +143,7 @@ describe('getListingRowHoverActions', () => {
 		).toEqual([]);
 	});
 
-	it('omits Edit when there is no edit URL', () => {
+	it('omits Edit and Duplicate when there is no edit URL', () => {
 		expect(
 			getListingRowHoverActions(row({ editUrl: '' })).map(
 				(action) => action.id
@@ -148,7 +156,7 @@ describe('getListingRowHoverActions', () => {
 			getListingRowHoverActions(row({ canEdit: false }), {
 				canUseBulkEditor: true,
 			}).map((action) => action.id)
-		).toEqual(['edit', 'trash']);
+		).toEqual(['edit', 'duplicate', 'trash']);
 	});
 
 	it('omits Trash when the admin cannot delete', () => {
@@ -156,7 +164,15 @@ describe('getListingRowHoverActions', () => {
 			getListingRowHoverActions(row({ canDelete: false }), {
 				canUseBulkEditor: true,
 			}).map((action) => action.id)
-		).toEqual(['edit', 'quick-edit', 'bulk-editor']);
+		).toEqual(['edit', 'quick-edit', 'duplicate', 'bulk-editor']);
+	});
+
+	it('never includes Duplicate on trash rows', () => {
+		expect(
+			getListingRowHoverActions(row({ status: 'trash' })).map(
+				(action) => action.id
+			)
+		).not.toContain('duplicate');
 	});
 
 	it('returns an empty list for unknown or empty items', () => {
