@@ -312,6 +312,14 @@ _Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the conce
 What a gallery type (from grouped settings) may offer in the gallery editor and the settings-editor preview: capabilities (filters, pagination, lightbox, hover, image focus, captions, guardian) plus a few derived values (width clamp, tile aspect, fit-grid align, polaroid defaults). Not which React layout to mount.
 _Avoid_: Layout registry (that is the component map), type flags, layout map
 
+**Dim images with overlay**:
+The Parallax Masonry dimming layer over the photo wall. Its dim color is gated on this toggle. Not Hover Effect Builder dim overlay.
+_Avoid_: Hover dim overlay, tile overlay
+
+**Caption on the overlay**:
+Optional gallery-level text centered on the Parallax Masonry photo wall. Independent of Dim images with overlay. Not a gallery item caption and not the Captions category.
+_Avoid_: Center caption, photo-wall title, attachment caption
+
 **Preview store factory**:
 The settings-editor preview store entry: create from bootstrap + grouped settings + viewport, and update settings/viewport on an existing store without replacing the preview catalog.
 _Avoid_: createGalleryStore as the preview entry (that is visitor/runtime), buildPreloadedState as a public preview operation, previewAdapter
