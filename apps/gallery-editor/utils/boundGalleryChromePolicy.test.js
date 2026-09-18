@@ -46,7 +46,7 @@ describe('bound gallery Add New policy', () => {
 
 	it('makes primary Add new a content block when bound', () => {
 		expect(boundGalleryPrimaryAddNewAction(BOUND)).toBe('content-block');
-		expect(boundGalleryPrimaryAddNewAction(null)).toBe('upload');
+		expect(boundGalleryPrimaryAddNewAction(null)).toBe('library');
 	});
 
 	it('keeps caret rows for content block / video / playlist / Instagram / another gallery', () => {
