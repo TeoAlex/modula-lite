@@ -27,7 +27,6 @@ jobs:
             - name: Build Stage
               run: |
                   npm install
-                  npm run generate:settings-schemas
                   npm run plugin-zip
 
             - name: Get version from package.json

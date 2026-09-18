@@ -1,0 +1,3 @@
+# ADR 0032 — Approximate classic hover effects via Hover Effect Builder families
+
+Classic galleries store a single `effect` slug (`pufrobo`, `lily`, …). Beta uses a composable Hover Effect Builder. We map each slug to a **hover effect family** and stamp `sourcePresetId` as `legacy-{slug}` so convert / flat→v2 gets an editable starting point, not pixel parity. Empty `sourcePresetId` means “generic — migrate once”; stamps are sticky. Flat `effect` stays in meta for classic restore; when `hover_builder` has slot positions, visitor chrome must not stack `effect-*` or legacy hide flags on top of `modula-hover-v2`.

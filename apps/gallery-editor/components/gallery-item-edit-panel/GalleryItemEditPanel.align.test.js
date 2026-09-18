@@ -28,4 +28,17 @@ describe('Image sidebar align selects', () => {
 		expect(panelSrc).toMatch(/Hide image from lightbox/);
 		expect(panelSrc).toMatch(/Hide title/);
 	});
+
+	it('uses the classic WYSIWYG for Caption, not a source-only textarea', () => {
+		expect(panelSrc).toMatch(
+			/import WpClassicCaptionEditor from '\.\.\/field\/WpClassicCaptionEditor'/
+		);
+		expect(panelSrc).toMatch(/<WpClassicCaptionEditor[\s\S]*editorInstanceKey=\{`\$\{storeIndex\}-\$\{attachmentId\}`\}/);
+		expect(panelSrc).toMatch(/name="description"[\s\S]*<WpClassicCaptionEditor/);
+		expect(panelSrc).toMatch(/enableCodeView/);
+		expect(panelSrc).not.toMatch(
+			/name="description"[\s\S]*<Textarea[\s\S]*name="title"/
+		);
+		expect(panelSrc).toMatch(/name="title"[\s\S]*<TextInput/);
+	});
 });

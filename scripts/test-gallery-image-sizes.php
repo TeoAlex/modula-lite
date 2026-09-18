@@ -54,12 +54,12 @@ require_once dirname( __DIR__ ) . '/includes/public/helpers/modula-helper-functi
  */
 $masonry_sizes = modula_estimate_gallery_image_sizes(
 	array(
-		'type'             => 'grid',
-		'grid_type'        => '3',
-		'columns'          => 6,
+		'type'              => 'grid',
+		'grid_type'         => '3',
+		'columns'           => 6,
 		'enable_responsive' => true,
-		'tablet_columns'   => 2,
-		'mobile_columns'   => 1,
+		'tablet_columns'    => 2,
+		'mobile_columns'    => 1,
 	)
 );
 modula_sizes_assert(
@@ -112,6 +112,71 @@ $creative_sizes = modula_estimate_gallery_image_sizes(
 modula_sizes_assert(
 	'(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 25vw' === $creative_sizes,
 	'creative-gallery uses columns with responsive'
+);
+
+/*
+ * Custom-grid without span: packing columns must NOT drive sizes (would under-fetch).
+ */
+$custom_fallback = modula_estimate_gallery_image_sizes(
+	array(
+		'type'              => 'custom-grid',
+		'columns'           => 12,
+		'enable_responsive' => true,
+		'tablet_columns'    => 2,
+		'mobile_columns'    => 1,
+	)
+);
+modula_sizes_assert(
+	'(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 50vw' === $custom_fallback,
+	'custom-grid gallery-level fallback is conservative 50vw'
+);
+
+/*
+ * Custom-grid with span 3 of 12 → 25vw desktop.
+ */
+$custom_span = modula_estimate_custom_grid_span_sizes(
+	array(
+		'type'              => 'custom-grid',
+		'enable_responsive' => true,
+		'mobile_columns'    => 1,
+	),
+	3
+);
+modula_sizes_assert(
+	'(max-width: 600px) 100vw, (max-width: 1024px) 25vw, 25vw' === $custom_span,
+	'custom-grid span 3 → 25vw'
+);
+
+$custom_full = modula_estimate_custom_grid_span_sizes(
+	array(
+		'type'              => 'custom-grid',
+		'enable_responsive' => true,
+		'mobile_columns'    => 1,
+	),
+	12
+);
+modula_sizes_assert(
+	'(max-width: 600px) 100vw, (max-width: 1024px) 100vw, 100vw' === $custom_full,
+	'custom-grid span 12 → 100vw'
+);
+
+$resolved_span = modula_resolve_image_sizes_attr(
+	array(
+		'lazy'     => false,
+		'settings' => array(
+			'type'              => 'custom-grid',
+			'columns'           => 12,
+			'enable_responsive' => true,
+			'mobile_columns'    => 1,
+		),
+		'data'     => array(
+			'width' => 3,
+		),
+	)
+);
+modula_sizes_assert(
+	'(max-width: 600px) 100vw, (max-width: 1024px) 25vw, 25vw' === $resolved_span,
+	'resolve uses custom-grid item span over packing columns'
 );
 
 /*

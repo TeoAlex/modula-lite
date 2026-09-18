@@ -4,6 +4,8 @@
  *
  * Empty gallery sync values must not overwrite non-empty Media Library fields.
  * Explicit gallery clears must still persist '' on the gallery row (ticket 05).
+ * Description writes must use a single kses/slash contract so quotes survive
+ * wp_update_post()'s unslash (ticket 09).
  *
  * php scripts/test-attachment-text-write-policy.php
  *
@@ -29,6 +31,62 @@ function modula_attachment_text_write_assert( $ok, $msg ) {
 
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', true );
+}
+
+if ( ! function_exists( 'wp_slash' ) ) {
+	/**
+	 * @param mixed $value Value.
+	 * @return mixed
+	 */
+	function wp_slash( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( 'wp_slash', $value );
+		}
+		if ( is_string( $value ) ) {
+			return addslashes( $value );
+		}
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'wp_unslash' ) ) {
+	/**
+	 * @param mixed $value Value.
+	 * @return mixed
+	 */
+	function wp_unslash( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( 'wp_unslash', $value );
+		}
+		if ( is_string( $value ) ) {
+			return stripslashes( $value );
+		}
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'wp_kses_post' ) ) {
+	/**
+	 * Identity stand-in: keep authored HTML so this seam tests slash stacking, not kses.
+	 *
+	 * @param string $data Content.
+	 * @return string
+	 */
+	function wp_kses_post( $data ) {
+		return (string) $data;
+	}
+}
+
+if ( ! function_exists( 'wp_filter_post_kses' ) ) {
+	/**
+	 * WordPress contract: expects slashed data and returns slashed data.
+	 *
+	 * @param string $data Content.
+	 * @return string
+	 */
+	function wp_filter_post_kses( $data ) {
+		return wp_slash( wp_kses_post( wp_unslash( $data ) ) );
+	}
 }
 
 require_once dirname( __DIR__ ) . '/includes/core/helpers/modula-attachment-text-write.php';
@@ -118,6 +176,32 @@ modula_attachment_text_write_assert(
 		)
 	),
 	'non-empty sync values are not treated as clears'
+);
+
+// Description slash/kses contract (ticket 09).
+$authored = 'Caption with "quotes" and <strong>html</strong>';
+
+$legacy_prepared = wp_slash( wp_filter_post_kses( wp_unslash( $authored ) ) );
+$legacy_stored   = wp_unslash( $legacy_prepared );
+modula_attachment_text_write_assert(
+	false !== strpos( $legacy_stored, '\\"' ),
+	'stacked wp_slash(wp_filter_post_kses()) leaves literal backslash-quotes after wp_update_post unslash'
+);
+
+$prepared = modula_sanitize_attachment_description_for_write( $authored );
+$stored   = wp_unslash( $prepared );
+
+modula_attachment_text_write_assert(
+	$authored === $stored,
+	'description write stores authored quotes and allowed HTML after wp_update_post unslash'
+);
+modula_attachment_text_write_assert(
+	false === strpos( $stored, '\\"' ),
+	'stored description has no leftover magic-quote backslashes before quotes'
+);
+modula_attachment_text_write_assert(
+	false !== strpos( $stored, '<strong>html</strong>' ),
+	'stored description keeps allowed strong markup'
 );
 
 if ( $failures > 0 ) {

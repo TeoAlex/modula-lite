@@ -58,12 +58,15 @@ describe('Showcase shared lightbox (settings→config)', () => {
 		expect(config.lightbox).toBe('no-link');
 	});
 
-	it('uses shared direct / external-url / attachment-page for Showcase', () => {
+	it('coerces legacy direct to fancybox for Showcase', () => {
 		expect(
 			settingsToConfig(
 				showcaseSettings({ lightbox: { lightbox: 'direct' } })
 			).lightbox
-		).toBe('direct');
+		).toBe('fancybox');
+	});
+
+	it('uses shared external-url / attachment-page for Showcase', () => {
 		expect(
 			settingsToConfig(
 				showcaseSettings({ lightbox: { lightbox: 'external-url' } })

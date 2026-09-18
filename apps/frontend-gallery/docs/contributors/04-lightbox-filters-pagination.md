@@ -15,7 +15,7 @@ Visitor interactions layered on top of layouts.
 | `utils/lightboxSidebarThumbs.js`          | Thumbnail strip                                     |
 | `lightbox/_modula-fancybox-v6.scss`       | Fancybox skin (imported from frontend `index.scss`) |
 
-Lightbox runs when `config.lightbox` mode is fancybox (not direct link / attachment page). Disabled when `metadata.displayContext === 'settings-editor-preview'`.
+Lightbox runs when `config.lightbox` mode is fancybox or hybrid lightbox-prefer-url (not Go to URL / attachment page). Disabled when `metadata.displayContext === 'settings-editor-preview'`.
 
 Prefer the **lightbox open facade** (`lightbox/lightboxOpenFacade.js`) as the public bind / open-at-root surface. Showcase uses the same shared lightbox settings and facade as other tile layouts — not a Showcase-only click-behavior control.
 

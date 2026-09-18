@@ -27,6 +27,13 @@ apps/gallery-editor/generated/
 assets/js/front/*modula-gallery*
 assets/css/front/*modula-gallery*
 
+# Uglify / clean-css outputs from `npm run min:js` / `min:css` (plugin-zip / release).
+# Sources stay tracked; regenerate locally when SCRIPT_DEBUG is off.
+assets/**/*.min.js
+assets/**/*.min.css
+!assets/js/front/purify.min.js
+assets/css/front.css
+
 stubs
 import_file.txt
 # Cursor — local only (never commit)

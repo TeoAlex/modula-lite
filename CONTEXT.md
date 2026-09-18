@@ -165,8 +165,12 @@ The page chrome above the listing toolbar: title “Galleries”, library counts
 _Avoid_: Table header (that is thead), DataViews toolbar
 
 **Listing toolbar**:
-The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row. When SHOW is In the trash and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too — not the DataViews bulk-actions footer.
+The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row. Includes a **Trash filter control** (icon) that sets SHOW to In the trash. When SHOW is In the trash and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too — not the DataViews bulk-actions footer.
 _Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer
+
+**Trash filter control**:
+A listing toolbar icon that applies the SHOW filter **In the trash** (same state as choosing that radio in the listing filter menu). When SHOW is already In the trash, the control is active (`aria-pressed`); clicking again toggles SHOW back to **Published**. Not Move to trash / soft-trash on a row. Not Clear trash.
+_Avoid_: Listing row hover Trash, Move to trash (⋮), Clear trash (listing)
 
 **Listing selection**:
 Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). Selection changes only from the row checkbox or header select-all — not from clicking the rest of the row, listing row hover actions, or their confirm dialogs. Row checks accumulate: galleries and albums may both be selected (mixed). Header select-all is unchanged — always available; with an empty selection on a mixed page it opens a chooser (Galleries / Albums / All — only types that have selectable rows, plus All when both exist); on a homogeneous page it selects that type directly; with a non-empty selection it clears. **All** still yields a mixed selection for the whole page. Does not replace listing row actions or listing row hover actions.
@@ -181,12 +185,12 @@ A listing toolbar action that permanently deletes every trashed gallery and albu
 _Avoid_: Delete permanently (that is one row or listing selection), Empty Trash (WP core posts list label), listing bulk bar
 
 **Listing filter menu**:
-The status dropdown on the listing toolbar. Two sections: **SHOW filter** (radio: Everything, Published, Drafts, Private, In the trash, with row counts) and **ONLY SHOW filter** when any checkbox applies. Trigger label stays “All statuses” until a single status is chosen.
-_Avoid_: DataViews filter chips, WordPress list-table views, MenuSelect (legacy toolbar control)
+The status dropdown on the listing toolbar. Two sections: **SHOW filter** (radio: Published, Drafts, Private, In the trash, with row counts) and **ONLY SHOW filter** when any checkbox applies. Default SHOW is **Published**. Trigger label follows the selected status.
+_Avoid_: DataViews filter chips, WordPress list-table views, MenuSelect (legacy toolbar control), Everything (removed; was non-trash combined)
 
 **SHOW filter**:
-The radio section inside the listing filter menu — one post status at a time, including Everything (non-trash rows).
-_Avoid_: ONLY SHOW filter, status column
+The radio section inside the listing filter menu — one post status at a time: Published, Drafts, Private, or In the trash. Default is Published. There is no combined “Everything” / all-live option.
+_Avoid_: ONLY SHOW filter, status column, Everything
 
 **ONLY SHOW filter**:
 The checkbox section inside the listing filter menu — narrows the listing without changing the SHOW status selection. Filters combine with AND. Lite: Albums only, and only when the album CPT exists. Proofing, password protect, and videos are omitted on Lite. If no checkbox applies, the section is omitted.
@@ -257,7 +261,7 @@ The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
 _Avoid_: Frontend (ambiguous with CSS/JS bundles)
 
 **Visitor-readable gallery**:
-A `modula-gallery` the current request is allowed to expose on the front end: `post_status` is `publish`, or the current user can `read_post` for that gallery. Governs the visitor shortcode and social share meta. Not REST bootstrap access (that stays `edit_post`). Not Password Protect.
+A `modula-gallery` the current request is allowed to expose on the front end: `post_status` is `publish`, or the current user can `read_post` for that gallery. Governs the visitor shortcode and social share meta. Not REST bootstrap access (that stays `edit_post`). Not Password Protect. When the gallery exists but is not visitor-readable, shortcodes return a specific unpublished message (`This gallery is not published.`), not “Gallery not found.”
 _Avoid_: Publicly viewable, publicly readable, can show gallery (ambiguous with REST / Pro password)
 
 **Visitor chrome**:
@@ -279,6 +283,18 @@ _Avoid_: Mode, environment, backend flag
 **Grouped settings**:
 The v2 nested settings document for a gallery: what the gallery editor form edits and PHP persists. Source of truth for that gallery’s settings.
 _Avoid_: Config, flat settings, jsConfig (legacy Pro keys are an input to deriving gallery config)
+
+**Classic hover effect**:
+A single named hover look on gallery items (`pufrobo`, `lily`, `none`, …). Classic visitor applies it as one effect; slot paint (title / caption / social) follows that name. Not the Hover Effect Builder.
+_Avoid_: Hover preset (that is a Hover Effect Builder starting template), hover builder, effect CSS class name alone
+
+**Hover Effect Builder**:
+The composable Beta hover model: card treatment, overlay, and per-slot visibility, enter motion, timing, and position. Edited in the gallery editor; visitor chrome follows it when present. Not a pixel port of a classic hover effect.
+_Avoid_: Classic hover effect, hover effect (ambiguous), effect slug
+
+**Hover effect family**:
+A bucket of classic hover effect names that share one approximate Hover Effect Builder starting point when a gallery moves to Beta. Approximate means editable starting point, not visual parity.
+_Avoid_: Hover preset (UI templates inside the builder), 1:1 effect map
 
 **Gallery config**:
 The runtime projection layouts and visitor chrome read. Derived from grouped settings plus runtime extras (preview viewport, gallery id, licenses); not a second copy in the database. See ADR 0009.
@@ -316,9 +332,21 @@ _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math; it does not mount a settings-editor preview or the shared Gallery. Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007 and ADR 0017.
 _Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias, mounting CustomGridLayout on album members
 
+**Folder import**:
+Path-based Add New that brings image files from a server directory into the Media Library and the gallery (From Folder in the gallery editor). Distinct from picking an existing attachment in the Media Library and from **ingest** (remote object → attachment).
+_Avoid_: From Folder (UI label only), filesystem import (vague), Media folder (organizer), library offload
+
+**Folder import browse root**:
+The server directory the folder browser is allowed to list for Folder import. Default is a dedicated staging subdirectory under uploads (not the whole uploads tree); filter-overridable. Listing also omits paths that resolve to attachments the current user cannot edit or delete.
+_Avoid_: uploads basedir (too wide), folderBrowseRoot (implementation), Media folder
+
+**Delete after import**:
+Optional Folder import behavior: after a successful Media Library sideload, remove the source filesystem file when the user requested it and is authorized (attachment-mapped paths need the matching attachment capability; unregistered orphans under uploads may still be removed).
+_Avoid_: delete_files (request flag), media_handle_sideload tmp_name (implementation), trash attachment
+
 **Media folder**:
 A virtual folder that groups foldable objects. It has a **folder residence**: local, or on a storage connection (backed by a remote prefix). It does not create local filesystem directories. Attachment URLs still follow storage rewrite after ingest or library offload, not the folder row.
-_Avoid_: Folder (that is filesystem import / From Folder), category, directory, library folder, bucket (that is the storage connection)
+_Avoid_: Folder (that is Folder import / From Folder), category, directory, library folder, bucket (that is the storage connection)
 
 **Folder residence**:
 Where a media folder lives: local WordPress, or a storage connection as a remote prefix. Exclusive — one or the other. The organizer tree shows the row under the media-folder list or under that connection.
@@ -382,7 +410,7 @@ _Avoid_: Sync, import folder, auto-create on list
 
 **Ingest**:
 Creating a WordPress attachment (metadata plus provider map, no local file required) from a remote object when it is used in WordPress.
-_Avoid_: Import From Folder (filesystem), sideload, sync (ambiguous with bound gallery)
+_Avoid_: Folder import (filesystem path → Media Library), sideload, sync (ambiguous with bound gallery)
 
 **Uningest**:
 The inverse of ingest: the WordPress attachment and provider map go away; the remote object stays on the storage connection.

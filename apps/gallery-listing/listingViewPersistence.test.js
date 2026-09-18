@@ -4,7 +4,8 @@
  * @jest-environment node
  */
 
-import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
+import { DEFAULT_LISTING_VIEW, viewToListingQuery } from './viewToListingQuery';
+import { getListingStatusValue } from './listingToolbarView';
 import {
 	mergePersistedListingView,
 	normalizeListingViewFields,
@@ -63,6 +64,8 @@ describe('listingViewPersistence', () => {
 		expect(merged.mediaField).toBe('preview');
 		expect(merged.search).toBe('');
 		expect(merged.filters).toEqual([]);
+		expect(getListingStatusValue(merged)).toBe('publish');
+		expect(viewToListingQuery(merged).status).toBe('publish');
 		expect(merged.page).toBe(1);
 	});
 

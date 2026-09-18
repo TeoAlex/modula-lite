@@ -54,6 +54,45 @@ describe('estimateGalleryImageSizes', () => {
 			})
 		).toBe('(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 25vw');
 	});
+
+	it('uses conservative fallback for custom-grid without span', () => {
+		expect(
+			estimateGalleryImageSizes({
+				type: 'custom-grid',
+				columns: 12,
+				enableResponsive: true,
+				tabletColumns: 2,
+				mobileColumns: 1,
+			})
+		).toBe('(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 50vw');
+	});
+
+	it('uses 12-unit span for custom-grid tiles', () => {
+		expect(
+			estimateGalleryImageSizes(
+				{
+					type: 'custom-grid',
+					columns: 12,
+					enableResponsive: true,
+					mobileColumns: 1,
+				},
+				3
+			)
+		).toBe('(max-width: 600px) 100vw, (max-width: 1024px) 25vw, 25vw');
+	});
+
+	it('uses 100vw for full-span custom-grid tiles', () => {
+		expect(
+			estimateGalleryImageSizes(
+				{
+					type: 'custom-grid',
+					enableResponsive: true,
+					mobileColumns: 1,
+				},
+				12
+			)
+		).toBe('(max-width: 600px) 100vw, (max-width: 1024px) 100vw, 100vw');
+	});
 });
 
 describe('getEffectiveSizes', () => {
@@ -94,5 +133,22 @@ describe('getEffectiveSizes', () => {
 				},
 			})
 		).toBe('(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33.33vw');
+	});
+
+	it('uses custom-grid span when eager and no slot', () => {
+		expect(
+			getEffectiveSizes({
+				slotWidth: null,
+				imageSizes: '8.33vw',
+				lazyLoad: false,
+				config: {
+					type: 'custom-grid',
+					columns: 12,
+					enableResponsive: true,
+					mobileColumns: 1,
+				},
+				spanWidth: 3,
+			})
+		).toBe('(max-width: 600px) 100vw, (max-width: 1024px) 25vw, 25vw');
 	});
 });

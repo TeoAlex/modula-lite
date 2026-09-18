@@ -45,4 +45,38 @@ describe('buildPreloadedState', () => {
 		expect(state.pagination.enabled).toBe(true);
 		expect(state.pagination.totalItems).toBe(25);
 	});
+
+	it('passes through full-catalog filter usage counts from bootstrap filtering', () => {
+		const state = buildPreloadedState(
+			{
+				items: catalogOf(12),
+				settings: paginationOnTen,
+				metadata: { catalogPaged: true },
+				filtering: {
+					enabled: true,
+					type: 'server',
+					availableFilters: [
+						{
+							key: 'category',
+							label: 'hello world',
+							value: 'hello world',
+						},
+					],
+					usageCounts: { 'hello world': 40 },
+					filterableImageCount: 326,
+				},
+				pagination: {
+					enabled: true,
+					type: 'server',
+					perPage: 12,
+					totalItems: 326,
+					totalPages: 28,
+				},
+			},
+			null
+		);
+		expect(state.filtering.usageCounts).toEqual({ 'hello world': 40 });
+		expect(state.filtering.filterableImageCount).toBe(326);
+		expect(state.filtering.type).toBe('server');
+	});
 });
