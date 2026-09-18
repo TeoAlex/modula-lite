@@ -467,7 +467,11 @@ function modula_edit_gallery( $settings ) {
 		return;
 	}
 
-	$gallery_id = absint( explode( 'modula-', $settings['gallery_id'] )[1] );
+	$gallery_id = isset( $settings['gallery_id'] ) ? Modula_Helper::classic_gallery_post_id( $settings['gallery_id'] ) : 0;
+	if ( $gallery_id < 1 ) {
+		return;
+	}
+
 	edit_post_link( __( 'Edit gallery', 'modula-best-grid-gallery' ), '', '', $gallery_id, 'post-edit-link' );
 }
 

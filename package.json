@@ -1,6 +1,6 @@
 {
 	"name": "modula-best-grid-gallery",
-	"version": "3.0.4",
+	"version": "3.0.5",
 	"description": "Modula Image Gallery build tools",
 	"author": "WPChill",
 	"license": "GPL-2.0-or-later",
@@ -75,7 +75,7 @@
 		"scss": "sass --watch assets/scss:assets/css",
 		"min:js:clean-webpack-dupes": "node scripts/clean-webpack-min-dupes.js",
 		"premin:js": "npm run min:js:clean-webpack-dupes",
-		"min:js": "uglifyjs-folder \"./assets/js/\" -eo \"./assets/js/\" --pattern \"**/*.js,!**/*min.js,!**/*modula-gallery*.js,!**/gallery-editor/**,!**/general-settings/**,!**/extensions/**,!**/insights/**,!**/gallery-listing/**,!**/gallery-listing-ai/**,!**/notification-system/**,!**/wp-modula-gutenberg.js\"",
+		"min:js": "uglifyjs-folder \"./assets/js/\" -eo \"./assets/js/\" --pattern \"**/*.js,!**/*min.js,!**/front/*modula-gallery*.js,!**/gallery-editor/**,!**/general-settings/**,!**/extensions/**,!**/insights/**,!**/gallery-listing/**,!**/gallery-listing-ai/**,!**/notification-system/**,!**/wp-modula-gutenberg.js\"",
 		"prefix-css": "postcss \"./assets/css/front/fancybox.css\" -o \"./assets/css/front/fancybox.css\"",
 		"min:css:backend": "cleancss --batch --batch-suffix \".min\" \"./assets/css/admin/*.css\" !\"./assets/css/admin/*.min.css\" ",
 		"min:css:frontend": "cleancss --batch --batch-suffix \".min\" \"./assets/css/front/*.css\" !\"./assets/css/front/*.min.css\" ",

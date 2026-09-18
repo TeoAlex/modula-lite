@@ -1,3 +1,9 @@
+= 3.0.5 - 18.09.2026 =
+Fixed: Frontend Edit gallery link no longer triggers an undefined array key warning on classic (`jtg-`) galleries.
+Fixed: Gallery listing shows gallery type product names from the settings schema (Masonry for type `grid`, not Grid).
+Fixed: Release zip again includes classic admin `modula-gallery-upload.min.js` and `wp-modula-gallery.min.js` (uglify no longer skips them).
+Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
+
 = 3.0.4 - 18.09.2026 =
 Added: Duplicate on gallery listing row hover actions (same as ⋮; short label).
 Changed: Classic visitor shortcode gallery root is `id="jtg-{id}"` again; `#modula-{id}` is only the Beta / modern renderer root.
