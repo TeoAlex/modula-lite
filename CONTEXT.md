@@ -284,6 +284,18 @@ _Avoid_: Mode, environment, backend flag
 The v2 nested settings document for a gallery: what the gallery editor form edits and PHP persists. Source of truth for that gallery’s settings.
 _Avoid_: Config, flat settings, jsConfig (legacy Pro keys are an input to deriving gallery config)
 
+**Classic hover effect**:
+A single named hover look on gallery items (`pufrobo`, `lily`, `none`, …). Classic visitor applies it as one effect; slot paint (title / caption / social) follows that name. Not the Hover Effect Builder.
+_Avoid_: Hover preset (that is a Hover Effect Builder starting template), hover builder, effect CSS class name alone
+
+**Hover Effect Builder**:
+The composable Beta hover model: card treatment, overlay, and per-slot visibility, enter motion, timing, and position. Edited in the gallery editor; visitor chrome follows it when present. Not a pixel port of a classic hover effect.
+_Avoid_: Classic hover effect, hover effect (ambiguous), effect slug
+
+**Hover effect family**:
+A bucket of classic hover effect names that share one approximate Hover Effect Builder starting point when a gallery moves to Beta. Approximate means editable starting point, not visual parity.
+_Avoid_: Hover preset (UI templates inside the builder), 1:1 effect map
+
 **Gallery config**:
 The runtime projection layouts and visitor chrome read. Derived from grouped settings plus runtime extras (preview viewport, gallery id, licenses); not a second copy in the database. See ADR 0009.
 _Avoid_: Flat config (as the name of the concept), dual-write, settings

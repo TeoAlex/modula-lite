@@ -298,13 +298,41 @@ function modula_check_lightboxes_and_links( $item_data, $item, $settings ) {
 	return $item_data;
 }
 
+/**
+ * Whether flat visitor settings carry a Hover Effect Builder with slot positions.
+ *
+ * When true, classic `effect-*` classes and legacy slot hide flags must not apply.
+ *
+ * @param array<string, mixed> $settings Flat gallery settings.
+ * @return bool
+ */
+function modula_settings_use_hover_builder( $settings ) {
+	if ( ! is_array( $settings ) ) {
+		return false;
+	}
+	$builder = null;
+	if ( isset( $settings['hover_builder'] ) && is_array( $settings['hover_builder'] ) ) {
+		$builder = $settings['hover_builder'];
+	}
+	if ( ! is_array( $builder ) ) {
+		return false;
+	}
+	$positions = null;
+	if ( isset( $builder['slotPositions'] ) && is_array( $builder['slotPositions'] ) ) {
+		$positions = $builder['slotPositions'];
+	} elseif ( isset( $builder['slotpositions'] ) && is_array( $builder['slotpositions'] ) ) {
+		$positions = $builder['slotpositions'];
+	}
+	return is_array( $positions ) && count( $positions ) > 0;
+}
+
 function modula_check_hover_effect( $item_data, $item, $settings ) {
 
 	// v2 settings use hover.builder; legacy flat `effect` may be absent after migration.
 	$effect = isset( $settings['effect'] ) ? (string) $settings['effect'] : 'none';
 
-	// Hover builder is the Beta overlay. Classic visitor still uses legacy `effect`.
-	$uses_hover_builder = false;
+	// Hover builder owns Beta item hover when slot positions exist.
+	$uses_hover_builder = modula_settings_use_hover_builder( $settings );
 	$captions_below     = isset( $settings['contentPlacement'] )
 		&& 'below-image' === $settings['contentPlacement'];
 
@@ -329,7 +357,7 @@ function modula_check_hover_effect( $item_data, $item, $settings ) {
 		}
 	}
 
-	if ( 'none' !== $effect ) {
+	if ( ! $uses_hover_builder && 'none' !== $effect ) {
 		$item_data['item_classes'][] = 'effect-' . $effect;
 	}
 
