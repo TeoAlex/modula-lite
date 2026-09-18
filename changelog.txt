@@ -1,3 +1,7 @@
+= 3.0.4 - 18.09.2026 =
+Compat: Custom CSS and theme selectors that targeted the gallery root as `#jtg-{id}` (or `jtg-{id}`) must use `#modula-{id}`; the visitor root is a single `id="modula-{id}"`.
+Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
+
 = 3.0.3 - 17.09.2026 =
 Added: Listing toolbar Trash icon that switches SHOW to In the trash (and toggles back to Published).
 Added: Classic WYSIWYG Caption editor on the gallery item edit panel (same TinyMCE toolbar as bulk-edit captions).
