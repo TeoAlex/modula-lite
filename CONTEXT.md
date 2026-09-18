@@ -9,8 +9,8 @@ Modula Pro active at version 3.0.0 or newer. Lite treats only this as Pro. Absen
 _Avoid_: Entitled Pro (that is license or extension gates), Pro installed (presence without a version floor), isPro (the editor/listing flag for this)
 
 **JTG legacy CSS aliases**:
-Dual classes on visitor/preview item chrome so Justified Grid Gallery–era selectors still match: `.modula-title` + `.jtg-title`, `.jtg-description` + `.modula-description`, `.modula-social` + `.jtg-social`. We keep emitting `jtg-*` because customer CSS, Compatible Pro Defaults CSS, and much of our own hover/caption CSS still target those hooks; dropping them breaks styling silently. Helpers live in `itemChromeLegacyCssAliases.js` (ADR 0029). Pagination has a separate dual-class seam. Not a restore of nested `.jtg-body` DOM or `#jtg-*` gallery root ids.
-_Avoid_: Full JTG markup restore, jtg-only class names (new code should dual-class), silent rename to modula-\* alone
+Dual classes on visitor/preview item chrome so Justified Grid Gallery–era selectors still match: `.modula-title` + `.jtg-title`, `.jtg-description` + `.modula-description`, `.modula-social` + `.jtg-social`. We keep emitting `jtg-*` because customer CSS, Compatible Pro Defaults CSS, and much of our own hover/caption CSS still target those hooks; dropping them breaks styling silently. Helpers live in `itemChromeLegacyCssAliases.js` (ADR 0029). Pagination has a separate dual-class seam. Classic visitor **gallery root** stays `id="jtg-{id}"`; Beta / modern root is `id="modula-{id}"`. Not a restore of nested `.jtg-body` DOM.
+_Avoid_: Full JTG markup restore, jtg-only class names on new item chrome (dual-class), forcing `#modula-{id}` on classic roots, silent rename of item hooks to modula-\* alone
 
 **Gallery item**:
 A real tile in a gallery: image, video, content block, or shortcode.
@@ -205,7 +205,7 @@ The Shortcodes column control on a listing row: the primary embed shortcode with
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
 
 **Listing row hover actions**:
-The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
+The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Duplicate / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Duplicate / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Duplicate is the same action as in the ⋮ menu (same status, stay on listing); the hover label is the short verb Duplicate. Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
 _Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal), Apply preset (listing)
 
 **Listing row actions**:
@@ -311,6 +311,14 @@ _Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the conce
 **Layout policy**:
 What a gallery type (from grouped settings) may offer in the gallery editor and the settings-editor preview: capabilities (filters, pagination, lightbox, hover, image focus, captions, guardian) plus a few derived values (width clamp, tile aspect, fit-grid align, polaroid defaults). Not which React layout to mount.
 _Avoid_: Layout registry (that is the component map), type flags, layout map
+
+**Dim images with overlay**:
+The Parallax Masonry dimming layer over the photo wall. Its dim color is gated on this toggle. Not Hover Effect Builder dim overlay.
+_Avoid_: Hover dim overlay, tile overlay
+
+**Caption on the overlay**:
+Optional gallery-level text centered on the Parallax Masonry photo wall. Independent of Dim images with overlay. Not a gallery item caption and not the Captions category.
+_Avoid_: Center caption, photo-wall title, attachment caption
 
 **Preview store factory**:
 The settings-editor preview store entry: create from bootstrap + grouped settings + viewport, and update settings/viewport on an existing store without replacing the preview catalog.

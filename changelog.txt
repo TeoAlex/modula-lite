@@ -1,3 +1,9 @@
+= 3.0.4 - 18.09.2026 =
+Added: Duplicate on gallery listing row hover actions (same as ⋮; short label).
+Changed: Classic visitor shortcode gallery root is `id="jtg-{id}"` again; `#modula-{id}` is only the Beta / modern renderer root.
+Compat: Classic Custom CSS and theme root selectors stay `#jtg-{id}`. Beta / modern galleries use `#modula-{id}`.
+Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
+
 = 3.0.3 - 17.09.2026 =
 Added: Listing toolbar Trash icon that switches SHOW to In the trash (and toggles back to Published).
 Added: Classic WYSIWYG Caption editor on the gallery item edit panel (same TinyMCE toolbar as bulk-edit captions).

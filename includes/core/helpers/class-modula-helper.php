@@ -120,8 +120,9 @@ class Modula_Helper {
 	/**
 	 * CSS id for a classic visitor gallery (no leading #).
 	 *
-	 * The shortcode stores `gallery_id` as `modula-{postId}`. Selectors must not
-	 * prefix `modula-` again.
+	 * The classic shortcode stores `gallery_id` as `jtg-{postId}`. The modern
+	 * stack uses `modula-{postId}` instead. Selectors must not prefix again when
+	 * either form is already present (transition / mistaken callers).
 	 *
 	 * @param string $gallery_id Shortcode gallery_id or numeric post id.
 	 * @return string
@@ -131,7 +132,28 @@ class Modula_Helper {
 		if ( 0 === strpos( $gallery_id, 'modula-' ) || 0 === strpos( $gallery_id, 'jtg-' ) ) {
 			return $gallery_id;
 		}
-		return 'modula-' . $gallery_id;
+		return 'jtg-' . $gallery_id;
+	}
+
+	/**
+	 * Numeric gallery post ID from a classic visitor gallery_id.
+	 *
+	 * Classic shortcode stores `gallery_id` as `jtg-{postId}`. Callers may also
+	 * pass `modula-{postId}` (modern / transition) or a bare numeric id.
+	 *
+	 * @param mixed $gallery_id Shortcode gallery_id or numeric post id.
+	 * @return int
+	 */
+	public static function classic_gallery_post_id( $gallery_id ) {
+		if ( is_int( $gallery_id ) || ( is_string( $gallery_id ) && ctype_digit( $gallery_id ) ) ) {
+			return absint( $gallery_id );
+		}
+
+		$gallery_id = (string) $gallery_id;
+		$parts      = explode( '-', $gallery_id );
+		$tail       = end( $parts );
+
+		return absint( $tail );
 	}
 
 	/**

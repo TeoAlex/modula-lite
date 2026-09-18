@@ -83,15 +83,32 @@ function modula_classic_style_assert( $ok, $message ) {
 
 modula_classic_style_assert(
 	'modula-1989' === Modula_Helper::classic_gallery_css_root_id( 'modula-1989' ),
-	'prefixed gallery_id is not prefixed again'
+	'modula- gallery_id is not prefixed again'
 );
 modula_classic_style_assert(
 	'jtg-1989' === Modula_Helper::classic_gallery_css_root_id( 'jtg-1989' ),
-	'legacy jtg- gallery_id is unchanged'
+	'jtg- gallery_id is unchanged'
 );
 modula_classic_style_assert(
-	'modula-1989' === Modula_Helper::classic_gallery_css_root_id( '1989' ),
-	'numeric id gets modula- prefix'
+	'jtg-1989' === Modula_Helper::classic_gallery_css_root_id( '1989' ),
+	'numeric id gets classic jtg- prefix'
+);
+
+modula_classic_style_assert(
+	123 === Modula_Helper::classic_gallery_post_id( 'modula-123' ),
+	'modula- prefix resolves to numeric post id'
+);
+modula_classic_style_assert(
+	123 === Modula_Helper::classic_gallery_post_id( 'jtg-123' ),
+	'legacy jtg- prefix resolves to numeric post id'
+);
+modula_classic_style_assert(
+	123 === Modula_Helper::classic_gallery_post_id( '123' ),
+	'bare numeric gallery_id resolves to post id'
+);
+modula_classic_style_assert(
+	123 === Modula_Helper::classic_gallery_post_id( 123 ),
+	'integer gallery_id resolves to post id'
 );
 
 modula_classic_style_assert(
@@ -142,7 +159,7 @@ modula_classic_style_assert(
 );
 
 modula_classic_style_assert(
-	'#modula-1989.modula-loaded-scale .modula-item:not(.modula-item--embedded) .modula-item-content'
+	'#jtg-1989.modula-loaded-scale .modula-item:not(.modula-item--embedded) .modula-item-content'
 		=== Modula_Helper::classic_inview_reveal_selector( '1989' ),
 	'inView reveal selector does not nest the gallery root id'
 );
@@ -164,7 +181,7 @@ modula_classic_style_assert(
 				'hoverOpacity' => 50,
 			)
 		),
-		'#modula-1989 .modula-item .modula-item-overlay{background-color:#000000;}'
+		'#jtg-1989 .modula-item .modula-item-overlay{background-color:#000000;}'
 	),
 	'classic hover overlay emits background-color'
 );
@@ -178,7 +195,7 @@ modula_classic_style_assert(
 				'hoverOpacity' => 50,
 			)
 		),
-		'#modula-1989 .modula-item:hover img{opacity:0.5;}'
+		'#jtg-1989 .modula-item:hover img{opacity:0.5;}'
 	),
 	'classic hover overlay emits image dim from hoverOpacity'
 );
