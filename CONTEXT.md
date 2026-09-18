@@ -137,7 +137,7 @@ The second line under Status on a listing row when the post has a password: lock
 _Avoid_: Password protected (UI copy), password badge, Password protected column
 
 **Listing row**:
-One gallery or one album as it appears on the gallery listing. The **Items** column shows photo, video, or nested-gallery counts (`12 photos`, `12 photos 2 videos`, `3 galleries`) — not a separate Videos column. For albums, the gallery count is live **album members** only (trashed and missing galleries omitted).
+One gallery or one album as it appears on the gallery listing. Under the title, a gallery shows the **gallery type** product name and an album shows the **album type** product name — not a table column, and not the **Type** column (that is Galleries vs Albums). The **Items** column shows photo, video, or nested-gallery counts (`12 photos`, `12 photos 2 videos`, `3 galleries`) — not a separate Videos column. For albums, the gallery count is live **album members** only (trashed and missing galleries omitted).
 _Avoid_: Collection, library item, photo (a row is not a gallery item)
 
 **Listing row preview**:
@@ -245,8 +245,16 @@ A listing notice when the library contains both classic galleries and Beta galle
 _Avoid_: Visitor mix error (that is the shortcode error on the page), Convert to beta
 
 **Album grouped settings**:
-The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is `general.albumType`: `grid` is CSS columns on the albums editor canvas; `custom-grid` is album member span plus album member cell on that canvas. Not a gallery type — album `grid` is not gallery-editor masonry `grid`.
+The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is **album type**. Not grouped settings (that is a gallery).
 _Avoid_: Grouped settings (that is a gallery), album config, general.type (gallery type)
+
+**Album type**:
+The persisted layout choice on an album (`general.albumType`). `grid` is CSS columns on the albums editor canvas; `custom-grid` is album member span plus album member cell on that canvas; `slider` is the slider layout. Not a gallery type — album `grid` is not masonry. Product names come from the albums schema option labels (Grid, Custom grid, Slider).
+_Avoid_: Gallery type, general.type
+
+**Gallery type**:
+The persisted layout choice on a gallery (`general.type`). The product name is the gallery schema option label (`grid` is Masonry). Not listing row type (gallery vs album) and not album type.
+_Avoid_: layout (when you mean this choice), Grid (as the name of masonry), masonry (as the stored slug — that is `grid`)
 
 **Album members document**:
 The v2 nested document for an album’s album members. The albums editor edits it; PHP syncs it to classic `modula-album-galleries` so the shortcode and listing keep working. Album member span and album member cell are part of that member shape; the visitor album does not read the cell.
@@ -305,7 +313,7 @@ Changing one field in grouped settings (gallery editor) or album grouped setting
 _Avoid_: Side effects (as the name of the write), settings mutation, setFieldValue (the form primitive alone)
 
 **Layout registry**:
-The single source of which React layout component belongs to each gallery type — lazy loaders for the visitor gallery, sync components for the settings-editor preview.
+The single source of which React layout component belongs to each **gallery type** — lazy loaders for the visitor gallery, sync components for the settings-editor preview. Not the product-name map (that is schema option labels).
 _Avoid_: Layout map, LAYOUT_LOADERS, eager layouts map (as the name of the concept)
 
 **Layout policy**:

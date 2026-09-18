@@ -1831,21 +1831,7 @@ class Listing_Controller {
 		if ( '' === $type ) {
 			return '';
 		}
-		$labels = array(
-			'creative-gallery' => __( 'Creative', 'modula-best-grid-gallery' ),
-			'custom-grid'      => __( 'Custom grid', 'modula-best-grid-gallery' ),
-			'grid'             => __( 'Grid', 'modula-best-grid-gallery' ),
-			'masonry'          => __( 'Masonry', 'modula-best-grid-gallery' ),
-			'slider'           => __( 'Slider', 'modula-best-grid-gallery' ),
-			'video'            => __( 'Video', 'modula-best-grid-gallery' ),
-			'bnb'              => __( 'BnB', 'modula-best-grid-gallery' ),
-			'showcase'         => __( 'Showcase', 'modula-best-grid-gallery' ),
-			'story'            => __( 'Story', 'modula-best-grid-gallery' ),
-			'polaroid'         => __( 'Polaroid', 'modula-best-grid-gallery' ),
-			'fit-grid'         => __( 'Fit grid', 'modula-best-grid-gallery' ),
-			'uniform-grid'     => __( 'Uniform grid', 'modula-best-grid-gallery' ),
-		);
-		return isset( $labels[ $type ] ) ? $labels[ $type ] : $type;
+		return \Modula\V2\Settings\Gallery_Type_Labels::label_for( $type );
 	}
 
 	/**
