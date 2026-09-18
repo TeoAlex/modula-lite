@@ -95,6 +95,23 @@ modula_classic_style_assert(
 );
 
 modula_classic_style_assert(
+	123 === Modula_Helper::classic_gallery_post_id( 'modula-123' ),
+	'modula- prefix resolves to numeric post id'
+);
+modula_classic_style_assert(
+	123 === Modula_Helper::classic_gallery_post_id( 'jtg-123' ),
+	'legacy jtg- prefix resolves to numeric post id'
+);
+modula_classic_style_assert(
+	123 === Modula_Helper::classic_gallery_post_id( '123' ),
+	'bare numeric gallery_id resolves to post id'
+);
+modula_classic_style_assert(
+	123 === Modula_Helper::classic_gallery_post_id( 123 ),
+	'integer gallery_id resolves to post id'
+);
+
+modula_classic_style_assert(
 	'100%' === Modula_Helper::classic_gallery_css_width_value( '100%' ),
 	'percent width is not given a px suffix'
 );

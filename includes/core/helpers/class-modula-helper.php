@@ -135,6 +135,27 @@ class Modula_Helper {
 	}
 
 	/**
+	 * Numeric gallery post ID from a classic visitor gallery_id.
+	 *
+	 * Classic shortcode stores `gallery_id` as `modula-{postId}`; legacy
+	 * installs may still use `jtg-{postId}` or a bare numeric id.
+	 *
+	 * @param mixed $gallery_id Shortcode gallery_id or numeric post id.
+	 * @return int
+	 */
+	public static function classic_gallery_post_id( $gallery_id ) {
+		if ( is_int( $gallery_id ) || ( is_string( $gallery_id ) && ctype_digit( $gallery_id ) ) ) {
+			return absint( $gallery_id );
+		}
+
+		$gallery_id = (string) $gallery_id;
+		$parts      = explode( '-', $gallery_id );
+		$tail       = end( $parts );
+
+		return absint( $tail );
+	}
+
+	/**
 	 * CSS width value for the classic visitor gallery container.
 	 *
 	 * Gallery Width is a free-text field (`100%`, `800px`, `50`, `Auto`).
