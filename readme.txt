@@ -328,6 +328,7 @@ The simplest way to install is to click on 'Plugins' then 'Add' and type 'Modula
 
 = 3.0.8 - 21.09.2026 =
 Changed: Zoom on hover is a Lite Interact control for gallery-tile soft scale (Hover card treatment); new galleries default it off. Modula ZOOM (lightbox magnify) and its upsell live under Lightbox → Lightbox zoom.
+Fixed: Classic galleries again emit legacy hover `effect-*` classes when CPT defaults fill in a Hover Effect Builder; Under Image captions return below the image on columns layouts.
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
 
 = 3.0.7 - 21.09.2026 =
