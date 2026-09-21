@@ -327,7 +327,7 @@ The simplest way to install is to click on 'Plugins' then 'Add' and type 'Modula
 == Changelog ==
 
 = 3.0.7 - 21.09.2026 =
-Fixed: Modern lightbox stays visible when another plugin styles shared Fancybox container classes (e.g. Easy FancyBox opacity hide).
+Fixed: Modern lightbox vendor CSS is scoped under the body Modula host class, and open-state opacity is protected when another plugin styles shared Fancybox container classes (e.g. Easy FancyBox).
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
 
 = 3.0.6 - 18.09.2026 =

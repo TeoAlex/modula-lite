@@ -340,9 +340,13 @@ _Avoid_: setItems (the slice primitive), applyCoreItemsToPreviewStore as the pub
 The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Bind/open-at-root live on `lightboxOpenFacade.js`; open/close/patch for hosts that load Fancybox live on `lightboxOpenFacade.session.js`. Settings map to Fancybox opts behind open; legacy jQuery Fancybox is a separate stack. Showcase uses this same facade and the shared lightbox settings (not a Showcase-only click-behavior path).
 _Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept), Showcase clickBehavior (as the product path for click mode)
 
+**Lightbox CSS host**:
+The class that scopes modern Fancybox vendor CSS as an ancestor: `.modula-best-grid-gallery` on the front `body` (and on the settings-editor lightbox preview wrap). Same host idea as classic prefixed `fancybox.css`. Not the gallery root.
+_Avoid_: Gallery root `.modula` as Fancybox ancestor, assuming the body class alone styles an unprefixed sheet
+
 **Lightbox instance class**:
-The Modula-owned class on the modern visitor lightbox container (`.modula-fancybox-container`), distinct from the shared Fancybox vendor container class. It is how modern Modula scopes open-state styles when other plugins also style `.fancybox__container`. Not the gallery root, not the body CSS host (`modula-best-grid-gallery`).
-_Avoid_: Nesting under `.modula` gallery root (lightbox mounts outside it), Fancybox 5 `aria-hidden` hide contract as the modern coexistence story, classic `fancybox.css` prefix as the modern fix
+The Modula-owned class on the modern visitor lightbox container (`.modula-fancybox-container`), distinct from the shared Fancybox vendor container class. Used for open-state overrides when other plugins style `.fancybox__container` (e.g. opacity). Complements the lightbox CSS host; does not replace it.
+_Avoid_: Nesting under `.modula` gallery root (lightbox mounts outside it), Fancybox 5 `aria-hidden` hide contract as the modern coexistence story, classic `fancybox.css` prefix alone as the modern fix
 
 **Item-tile view model**:
 The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that turns a raw gallery item + gallery config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
