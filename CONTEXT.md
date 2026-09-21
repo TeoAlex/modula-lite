@@ -240,10 +240,6 @@ _Avoid_: View on site (listing), deeplink custom link name, standalone permalink
 The publish status control in the gallery editor or Albums editor takeover topbar: `publish` | `draft` | `private`. Same statuses Quick edit (listing) can set. Shown once in topbar chrome, not in the settings panel and not repeated under every settings category (Layout, Lightbox, …).
 _Avoid_: SHOW filter (that only filters the listing), password hint, save status (that is dirty/saving chrome)
 
-**Mixed-stack listing notice**:
-A listing notice when the library contains both classic galleries and Beta galleries. It tells the site admin those two stacks cannot display on the same page. Hidden when only one stack is present.
-_Avoid_: Visitor mix error (that is the shortcode error on the page), Convert to beta
-
 **Album grouped settings**:
 The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is **album type**. Not grouped settings (that is a gallery).
 _Avoid_: Grouped settings (that is a gallery), album config, general.type (gallery type)
@@ -267,6 +263,10 @@ _Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), al
 **Visitor gallery**:
 The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
 _Avoid_: Frontend (ambiguous with CSS/JS bundles)
+
+**Same-page classic and Beta**:
+A visitor page that includes both a classic gallery shortcode and a Beta gallery shortcode. Allowed for gradual migration at layout-paint quality; lightbox and Compatible Pro visitor chrome on that page are best-effort (ADR 0033).
+_Avoid_: Visitor mix error (retired shortcode gate), Mixed-stack listing notice (retired “cannot share a page” banner), mixed-stack as a product prohibition
 
 **Visitor-readable gallery**:
 A `modula-gallery` the current request is allowed to expose on the front end: `post_status` is `publish`, or the current user can `read_post` for that gallery. Governs the visitor shortcode and social share meta. Not REST bootstrap access (that stays `edit_post`). Not Password Protect. When the gallery exists but is not visitor-readable, shortcodes return a specific unpublished message (`This gallery is not published.`), not “Gallery not found.”
@@ -339,6 +339,14 @@ _Avoid_: setItems (the slice primitive), applyCoreItemsToPreviewStore as the pub
 **Lightbox open facade**:
 The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Bind/open-at-root live on `lightboxOpenFacade.js`; open/close/patch for hosts that load Fancybox live on `lightboxOpenFacade.session.js`. Settings map to Fancybox opts behind open; legacy jQuery Fancybox is a separate stack. Showcase uses this same facade and the shared lightbox settings (not a Showcase-only click-behavior path).
 _Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept), Showcase clickBehavior (as the product path for click mode)
+
+**Lightbox CSS host**:
+The class that scopes modern Fancybox vendor CSS as an ancestor: `.modula-best-grid-gallery` on the front `body` (and on the settings-editor lightbox preview wrap). Same host idea as classic prefixed `fancybox.css`. Not the gallery root.
+_Avoid_: Gallery root `.modula` as Fancybox ancestor, assuming the body class alone styles an unprefixed sheet
+
+**Lightbox instance class**:
+The Modula-owned class on the modern visitor lightbox container (`.modula-fancybox-container`), distinct from the shared Fancybox vendor container class. Used for open-state overrides when other plugins style `.fancybox__container` (e.g. opacity). Complements the lightbox CSS host; does not replace it.
+_Avoid_: Nesting under `.modula` gallery root (lightbox mounts outside it), Fancybox 5 `aria-hidden` hide contract as the modern coexistence story, classic `fancybox.css` prefix alone as the modern fix
 
 **Item-tile view model**:
 The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that turns a raw gallery item + gallery config into a ready render model for thin hosts (GalleryItem, SliderItem, StoryItem) and for Showcase’s strip. Prep and image math stay behind it; Markup stays a separate presentational step.
