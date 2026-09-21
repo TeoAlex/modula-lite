@@ -199,7 +199,7 @@ modula_legacy_hover_assert(
 	'stamped builder is sticky when flat effect changes'
 );
 
-// Visitor helper: builder with slots suppresses classic effect class path.
+// Visitor helper: stamped builder with slots owns chrome (suppresses classic effect-* path).
 require_once $root . '/includes/public/helpers/modula-helper-functions.php';
 
 modula_legacy_hover_assert(
@@ -209,7 +209,7 @@ modula_legacy_hover_assert(
 			'effect'        => 'pufrobo',
 		)
 	),
-	'settings with builder slots use hover builder'
+	'stamped builder with slots owns Hover Effect Builder chrome'
 );
 modula_legacy_hover_assert(
 	! modula_settings_use_hover_builder(
@@ -238,8 +238,8 @@ foreach ( $out['item_classes'] as $class ) {
 		break;
 	}
 }
-modula_legacy_hover_assert( ! $has_effect_class, 'builder present: no effect-* class stacked' );
-modula_legacy_hover_assert( empty( $out['hide_title'] ), 'builder present: no legacy hide_title' );
+modula_legacy_hover_assert( ! $has_effect_class, 'stamped builder-owned: no effect-* class stacked' );
+modula_legacy_hover_assert( empty( $out['hide_title'] ), 'stamped builder-owned: no legacy hide_title' );
 
 $classic_out = modula_check_hover_effect(
 	array( 'item_classes' => array( 'modula-item' ) ),
@@ -249,6 +249,46 @@ $classic_out = modula_check_hover_effect(
 modula_legacy_hover_assert(
 	in_array( 'effect-pufrobo', $classic_out['item_classes'], true ),
 	'classic without builder still gets effect-pufrobo'
+);
+
+/*
+ * Classic shortcode merges CPT defaults (hover_builder with slot positions, no ownership stamp)
+ * onto meta that only had flat effect. That fill-in must not own visitor chrome.
+ */
+$defaults_merged_under = array(
+	'effect'        => 'under',
+	'hover_builder' => Adapter::default_hover_builder(),
+);
+modula_legacy_hover_assert(
+	! modula_settings_use_hover_builder( $defaults_merged_under ),
+	'defaults-merged classic under: hover_builder slots alone do not own chrome'
+);
+$under_out = modula_check_hover_effect(
+	array( 'item_classes' => array( 'modula-item' ) ),
+	array(),
+	$defaults_merged_under
+);
+modula_legacy_hover_assert(
+	in_array( 'effect-under', $under_out['item_classes'], true ),
+	'defaults-merged classic under still gets effect-under'
+);
+
+$defaults_merged_pufrobo = array(
+	'effect'        => 'pufrobo',
+	'hover_builder' => Adapter::default_hover_builder(),
+);
+modula_legacy_hover_assert(
+	! modula_settings_use_hover_builder( $defaults_merged_pufrobo ),
+	'defaults-merged classic pufrobo: hover_builder slots alone do not own chrome'
+);
+$pufrobo_defaults_out = modula_check_hover_effect(
+	array( 'item_classes' => array( 'modula-item' ) ),
+	array(),
+	$defaults_merged_pufrobo
+);
+modula_legacy_hover_assert(
+	in_array( 'effect-pufrobo', $pufrobo_defaults_out['item_classes'], true ),
+	'defaults-merged classic pufrobo still gets effect-pufrobo'
 );
 
 if ( $failures > 0 ) {
