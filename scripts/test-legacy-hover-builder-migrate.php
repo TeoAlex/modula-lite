@@ -251,6 +251,28 @@ modula_legacy_hover_assert(
 	'classic without builder still gets effect-pufrobo'
 );
 
+/*
+ * Classic shortcode merges CPT defaults (hover_builder with slot positions, no ownership stamp)
+ * onto meta that only had flat effect. That fill-in must not own visitor chrome.
+ */
+$defaults_merged_under = array(
+	'effect'        => 'under',
+	'hover_builder' => Adapter::default_hover_builder(),
+);
+modula_legacy_hover_assert(
+	! modula_settings_use_hover_builder( $defaults_merged_under ),
+	'defaults-merged classic under: hover_builder slots alone do not own chrome'
+);
+$under_out = modula_check_hover_effect(
+	array( 'item_classes' => array( 'modula-item' ) ),
+	array(),
+	$defaults_merged_under
+);
+modula_legacy_hover_assert(
+	in_array( 'effect-under', $under_out['item_classes'], true ),
+	'defaults-merged classic under still gets effect-under'
+);
+
 if ( $failures > 0 ) {
 	echo "\n{$failures} failure(s)\n";
 	exit( 1 );
