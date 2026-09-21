@@ -300,6 +300,18 @@ _Avoid_: Hover preset (that is a Hover Effect Builder starting template), hover 
 The composable Beta hover model: card treatment, overlay, and per-slot visibility, enter motion, timing, and position. Edited in the gallery editor; visitor chrome follows it when present. Not a pixel port of a classic hover effect.
 _Avoid_: Classic hover effect, hover effect (ambiguous), effect slug
 
+**Hover card treatment**:
+How Hover Effect Builder paints the item media on hover: `none`, `zoom`, `lift`, or `grayscale`. Stored on the builder document; visitor chrome follows the class `modula-hover-card--{treatment}`.
+_Avoid_: Zoom on hover (that is the product name for the zoom treatment control), enableZoom
+
+**Zoom on hover**:
+Soft scale of the gallery-item image on pointer hover — the Hover card treatment value `zoom`. Controlled from Interact → On Hover in the gallery editor (Lite core). Not lightbox magnify and not the Modula ZOOM add-on.
+_Avoid_: enableZoom, Zoom options, lightbox zoom, Modula ZOOM
+
+**Modula ZOOM**:
+The optional add-on that magnifies inside the lightbox (window / lens / inner, tint, motion). Gated by `zoom.enableZoom` and edited under Lightbox when entitled. Not Zoom on hover on the gallery wall.
+_Avoid_: Zoom on hover, Hover card treatment, lightbox.zoom (that is the built-in Fancybox toolbar zoom)
+
 **Hover effect family**:
 A bucket of classic hover effect names that share one approximate Hover Effect Builder starting point when a gallery moves to Beta. Approximate means editable starting point, not visual parity.
 _Avoid_: Hover preset (UI templates inside the builder), 1:1 effect map
