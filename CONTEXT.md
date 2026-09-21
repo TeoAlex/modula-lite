@@ -240,10 +240,6 @@ _Avoid_: View on site (listing), deeplink custom link name, standalone permalink
 The publish status control in the gallery editor or Albums editor takeover topbar: `publish` | `draft` | `private`. Same statuses Quick edit (listing) can set. Shown once in topbar chrome, not in the settings panel and not repeated under every settings category (Layout, Lightbox, …).
 _Avoid_: SHOW filter (that only filters the listing), password hint, save status (that is dirty/saving chrome)
 
-**Mixed-stack listing notice**:
-A listing notice when the library contains both classic galleries and Beta galleries. It tells the site admin those two stacks cannot display on the same page. Hidden when only one stack is present.
-_Avoid_: Visitor mix error (that is the shortcode error on the page), Convert to beta
-
 **Album grouped settings**:
 The v2 nested settings document for an album: what the albums editor form edits and PHP persists. The layout choice is **album type**. Not grouped settings (that is a gallery).
 _Avoid_: Grouped settings (that is a gallery), album config, general.type (gallery type)
@@ -267,6 +263,10 @@ _Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), al
 **Visitor gallery**:
 The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
 _Avoid_: Frontend (ambiguous with CSS/JS bundles)
+
+**Same-page classic and Beta**:
+A visitor page that includes both a classic gallery shortcode and a Beta gallery shortcode. Allowed for gradual migration at layout-paint quality; lightbox and Compatible Pro visitor chrome on that page are best-effort (ADR 0033).
+_Avoid_: Visitor mix error (retired shortcode gate), Mixed-stack listing notice (retired “cannot share a page” banner), mixed-stack as a product prohibition
 
 **Visitor-readable gallery**:
 A `modula-gallery` the current request is allowed to expose on the front end: `post_status` is `publish`, or the current user can `read_post` for that gallery. Governs the visitor shortcode and social share meta. Not REST bootstrap access (that stays `edit_post`). Not Password Protect. When the gallery exists but is not visitor-readable, shortcodes return a specific unpublished message (`This gallery is not published.`), not “Gallery not found.”
