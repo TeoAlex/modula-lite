@@ -20,6 +20,9 @@ export const MODERN_VISITOR_ROOT_SELECTOR = `${VISITOR_GALLERY_ROOT_SELECTOR}.${
 /** Classic roots only (excludes modern). */
 export const CLASSIC_VISITOR_ROOT_SELECTOR = `${VISITOR_GALLERY_ROOT_SELECTOR}:not(.${MODERN_VISITOR_ROOT_CLASS})`;
 
+/** Uninitialized modern / Beta roots — modern loader and bootstrap claim only these. */
+export const MODERN_VISITOR_ROOT_PENDING_SELECTOR = `${MODERN_VISITOR_ROOT_SELECTOR}:not(.modula-gallery-initialized)`;
+
 /**
  * @param {{ classList?: { contains?: (name: string) => boolean } }|null|undefined} root
  * @return {boolean}

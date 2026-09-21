@@ -1,12 +1,13 @@
 /**
  * Seam: visitor root stack classification (classic vs modern / Beta).
  *
- * @jest-environment node
+ * @jest-environment jsdom
  */
 
 import {
 	CLASSIC_VISITOR_ROOT_SELECTOR,
 	MODERN_VISITOR_ROOT_CLASS,
+	MODERN_VISITOR_ROOT_PENDING_SELECTOR,
 	MODERN_VISITOR_ROOT_SELECTOR,
 	VISITOR_GALLERY_ROOT_SELECTOR,
 	isClassicVisitorRoot,
@@ -95,5 +96,26 @@ describe('visitor root classification', () => {
 				rootWithClasses(['modula', 'modula-gallery-modern'])
 			)
 		).toBe(false);
+	});
+
+	it('classic mount ignores modern roots; modern pending mount ignores classic and already-mounted roots', () => {
+		document.body.innerHTML = `
+			<div id="jtg-1" class="modula modula-gallery"></div>
+			<div id="modula-2" class="modula modula-gallery modula-gallery-modern"></div>
+			<div id="modula-3" class="modula modula-gallery modula-gallery-modern modula-gallery-initialized"></div>
+		`;
+
+		expect(
+			[...document.querySelectorAll(CLASSIC_VISITOR_ROOT_SELECTOR)].map(
+				(el) => el.id
+			)
+		).toEqual(['jtg-1']);
+		expect(
+			[
+				...document.querySelectorAll(
+					MODERN_VISITOR_ROOT_PENDING_SELECTOR
+				),
+			].map((el) => el.id)
+		).toEqual(['modula-2']);
 	});
 });
