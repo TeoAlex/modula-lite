@@ -12,9 +12,10 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 |------|------|
 | `form/useGallerySettingsForm.js` | TanStack `useForm`, baseline ref, submit → PATCH |
 | `form/GallerySettingsFormContext.js` | Provider exposing form bundle |
-| `form/useGallerySettingsUndoRedo.js` | Debounced settings commits into gallery editor history (400ms) |
+| `form/useGallerySettingsUndoRedo.js` | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier |
 | `utils/galleryEditorHistory.js` | Typed client-side stack (`settings` \| `layout`), max 50 steps, drop layout, history jump |
 | `utils/customGridItemCells.js` | Snapshot/merge custom-grid item cells by gallery item id |
+| `utils/customGridLayoutHistory.js` | Drag/resize step labels + commit/restore helpers for layout history |
 | `logic/buildPatchPayload.js` | Minimal diff vs `baselineRef` |
 | `logic/collectPatchValidationErrors.js` | Validates patch keys only; skips hidden fields |
 | `logic/validateFieldValue.js` | Per-field schema validation |
@@ -51,7 +52,7 @@ GET settings → useGallerySettingsForm(initial)
 
 **Takeover:** `TakeoverSettingsAutosave` subscribes to `form.values`, debounces 700ms, runs PATCH via `runPersistTask` when patch non-empty and valid.
 
-**Undo/redo:** Client-only **gallery editor history** stack (settings steps today; layout steps are typed on the same stack but the canvas does not record them yet). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it (popover UI is separate).
+**Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it (popover UI is separate).
 
 ## Server (PHP)
 

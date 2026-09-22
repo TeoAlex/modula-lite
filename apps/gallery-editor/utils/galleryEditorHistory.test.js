@@ -173,6 +173,42 @@ describe('gallery editor history layout steps', () => {
 			10: { gridX: 4, gridY: 1, width: 2, height: 2 },
 		});
 	});
+
+	it('adopts a layout baseline before the first layout step', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'custom-grid' } },
+		});
+		history.adoptLayoutCheckpoint({
+			10: { gridX: 0, gridY: 0, width: 2, height: 2 },
+		});
+		history.commitLayoutStep({
+			label: 'Move tile',
+			layout: {
+				10: { gridX: 4, gridY: 1, width: 2, height: 2 },
+			},
+		});
+
+		expect(history.undo().layout).toEqual({
+			10: { gridX: 0, gridY: 0, width: 2, height: 2 },
+		});
+	});
+
+	it('skips a layout commit that matches the current cells', () => {
+		const history = createGalleryEditorHistory({
+			initialLayout: {
+				10: { gridX: 0, gridY: 0, width: 2, height: 2 },
+			},
+		});
+		expect(
+			history.commitLayoutStep({
+				label: 'Move tile',
+				layout: {
+					10: { gridX: 0, gridY: 0, width: 2, height: 2 },
+				},
+			})
+		).toBe(false);
+		expect(history.canUndo()).toBe(false);
+	});
 });
 
 describe('gallery editor history jump', () => {

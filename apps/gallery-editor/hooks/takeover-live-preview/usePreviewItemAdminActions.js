@@ -8,7 +8,7 @@ import {
 	normalizeGalleryItemLookupString,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/preview';
-import { useCallback, useMemo } from '@wordpress/element';
+import { useCallback, useEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
 	galleryRemoveImageByIndex,
@@ -36,6 +36,12 @@ import {
 	boundGalleryAllowsReplace,
 	getBoundGallerySummaryFromEditor,
 } from '../../utils/boundGalleryChromePolicy';
+import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
+import { snapshotCustomGridItemCells } from '../../utils/customGridItemCells';
+import {
+	commitCustomGridLayoutHistoryStep,
+	restoreCatalogFromLayoutHistory,
+} from '../../utils/customGridLayoutHistory';
 
 /**
  * Preview item admin actions (remove, replace, content blocks) and context value.
@@ -66,6 +72,54 @@ export function usePreviewItemAdminActions({
 	schedulePersistPreviewItems,
 }) {
 	const itemEditSidebar = useGalleryItemEditSidebar();
+	const { undoRedo } = useGallerySettingsFormBundle();
+	const {
+		adoptLayoutCheckpoint,
+		commitLayoutStep,
+		registerLayoutApplier,
+	} = undoRedo;
+
+	useEffect(() => {
+		return registerLayoutApplier((layout) => {
+			const st = storeRef.current;
+			if (!st) {
+				return;
+			}
+			const core = asGalleryItemList(st.getState().items.items);
+			commitPreviewCatalog(
+				st,
+				restoreCatalogFromLayoutHistory(core, layout)
+			);
+			schedulePersistPreviewItems();
+		});
+	}, [registerLayoutApplier, schedulePersistPreviewItems, storeRef]);
+
+	const onCustomGridLayoutInteractionStart = useCallback(
+		(_args) => {
+			const st = storeRef.current;
+			if (!st) {
+				return;
+			}
+			const core = asGalleryItemList(st.getState().items.items);
+			adoptLayoutCheckpoint(snapshotCustomGridItemCells(core));
+		},
+		[adoptLayoutCheckpoint, storeRef]
+	);
+
+	const onCustomGridLayoutCommit = useCallback(
+		({ kind }) => {
+			const st = storeRef.current;
+			if (!st) {
+				return;
+			}
+			const core = asGalleryItemList(st.getState().items.items);
+			commitCustomGridLayoutHistoryStep(
+				{ commitLayoutStep },
+				{ kind, catalog: core }
+			);
+		},
+		[commitLayoutStep, storeRef]
+	);
 
 	const performRemoveItem = useCallback(
 		async (storeIndex) => {
@@ -458,6 +512,14 @@ export function usePreviewItemAdminActions({
 			moveItemToPreviousPage,
 			moveItemToNextPage,
 			schedulePersistPreviewItems,
+			onCustomGridLayoutInteractionStart:
+				galleryType === 'custom-grid'
+					? onCustomGridLayoutInteractionStart
+					: undefined,
+			onCustomGridLayoutCommit:
+				galleryType === 'custom-grid'
+					? onCustomGridLayoutCommit
+					: undefined,
 			selectedEditStoreIndex: itemEditSidebar?.storeIndex ?? null,
 			isItemEditSelected: (idx) =>
 				itemEditSidebar?.storeIndex !== null &&
@@ -472,6 +534,8 @@ export function usePreviewItemAdminActions({
 			moveItemToPreviousPage,
 			moveItemToNextPage,
 			schedulePersistPreviewItems,
+			onCustomGridLayoutInteractionStart,
+			onCustomGridLayoutCommit,
 			saveMetaModalReturnFocus,
 			itemEditSidebar,
 		]

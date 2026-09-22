@@ -45,6 +45,8 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 		canonicalSerialize(form.store.state.values)
 	);
 	const ghostEchoUntilRef = useRef(0);
+	/** @type {import('react').MutableRefObject<((layout: Record<string, unknown>) => void)|null>} */
+	const layoutApplierRef = useRef(null);
 	const [stackVersion, setStackVersion] = useState(0);
 
 	const bump = useCallback(() => {
@@ -204,6 +206,26 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 		clearDebounce,
 	]);
 
+	/**
+	 * Preview host registers how to apply a layout slice to the catalog + persist.
+	 *
+	 * @param {((layout: Record<string, unknown>) => void)|null} applyLayout
+	 * @return {() => void} Unsubscribe.
+	 */
+	const registerLayoutApplier = useCallback((applyLayout) => {
+		layoutApplierRef.current =
+			typeof applyLayout === 'function' ? applyLayout : null;
+		return () => {
+			if (layoutApplierRef.current === applyLayout) {
+				layoutApplierRef.current = null;
+			}
+		};
+	}, []);
+
+	const applyLayoutSnapshot = useCallback((layout) => {
+		layoutApplierRef.current?.(layout);
+	}, []);
+
 	const undo = useCallback(() => {
 		clearDebounce();
 		const snap = historyRef.current.undo();
@@ -213,9 +235,17 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 		armGhostEchoWindow();
 		if (snap.type === 'settings') {
 			applySettingsSnapshot(snap);
+		} else if (snap.type === 'layout') {
+			applyLayoutSnapshot(snap.layout);
 		}
 		bump();
-	}, [bump, armGhostEchoWindow, applySettingsSnapshot, clearDebounce]);
+	}, [
+		bump,
+		armGhostEchoWindow,
+		applySettingsSnapshot,
+		applyLayoutSnapshot,
+		clearDebounce,
+	]);
 
 	const redo = useCallback(() => {
 		clearDebounce();
@@ -226,9 +256,17 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 		armGhostEchoWindow();
 		if (snap.type === 'settings') {
 			applySettingsSnapshot(snap);
+		} else if (snap.type === 'layout') {
+			applyLayoutSnapshot(snap.layout);
 		}
 		bump();
-	}, [bump, armGhostEchoWindow, applySettingsSnapshot, clearDebounce]);
+	}, [
+		bump,
+		armGhostEchoWindow,
+		applySettingsSnapshot,
+		applyLayoutSnapshot,
+		clearDebounce,
+	]);
 
 	/**
 	 * Restore the snapshot at `index` and truncate every step after it.
@@ -244,10 +282,17 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 			}
 			armGhostEchoWindow();
 			applySettingsSnapshot(snap);
+			applyLayoutSnapshot(snap.layout);
 			bump();
 			return snap;
 		},
-		[bump, armGhostEchoWindow, applySettingsSnapshot, clearDebounce]
+		[
+			bump,
+			armGhostEchoWindow,
+			applySettingsSnapshot,
+			applyLayoutSnapshot,
+			clearDebounce,
+		]
 	);
 
 	/**
@@ -255,11 +300,20 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 	 */
 	const commitLayoutStep = useCallback(
 		(args) => {
-			historyRef.current.commitLayoutStep(args);
+			if (historyRef.current.commitLayoutStep(args) === false) {
+				return;
+			}
 			bump();
 		},
 		[bump]
 	);
+
+	/**
+	 * @param {Record<string, unknown>|null|undefined} layout
+	 */
+	const adoptLayoutCheckpoint = useCallback((layout) => {
+		historyRef.current.adoptLayoutCheckpoint(layout);
+	}, []);
 
 	const dropLayoutSteps = useCallback(() => {
 		historyRef.current.dropLayoutSteps();
@@ -282,7 +336,9 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 			historyEntries: history.listEntries(),
 			jumpTo,
 			commitLayoutStep,
+			adoptLayoutCheckpoint,
 			dropLayoutSteps,
+			registerLayoutApplier,
 		};
 	}, [
 		undo,
@@ -292,6 +348,8 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 		stackVersion,
 		jumpTo,
 		commitLayoutStep,
+		adoptLayoutCheckpoint,
 		dropLayoutSteps,
+		registerLayoutApplier,
 	]);
 }

@@ -151,13 +151,24 @@ export function createGalleryEditorHistory(opts = {}) {
 		},
 		/**
 		 * @param {{ label: string, layout: Record<string, unknown> }} args
+		 * @return {boolean} False when the slice matches the current layout (no step).
 		 */
 		commitLayoutStep(args) {
+			const layout = cloneJson(args?.layout ?? {});
+			const current = snapshotAt(cursor).layout;
+			try {
+				if (JSON.stringify(current) === JSON.stringify(layout)) {
+					return false;
+				}
+			} catch {
+				// Fall through and commit when serialization fails.
+			}
 			commit({
 				type: 'layout',
 				label: args?.label,
-				layout: args?.layout,
+				layout,
 			});
+			return true;
 		},
 		undo() {
 			if (cursor < 0) {
@@ -264,6 +275,18 @@ export function createGalleryEditorHistory(opts = {}) {
 					initialSettings = cloneJson(args.settings);
 				}
 			}
+		},
+		/**
+		 * Seed the layout baseline before the first layout step (e.g. drag start).
+		 * No-op once any layout step exists — the stack owns the cell chain.
+		 *
+		 * @param {Record<string, unknown>|null|undefined} layout
+		 */
+		adoptLayoutCheckpoint(layout) {
+			if (steps.some((step) => step.type === 'layout')) {
+				return;
+			}
+			initialLayout = cloneJson(layout ?? {});
 		},
 	};
 }
