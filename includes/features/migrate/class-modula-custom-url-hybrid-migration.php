@@ -66,13 +66,14 @@ class Modula_Custom_Url_Hybrid_Migration {
 	 * Constructor.
 	 */
 	private function __construct() {
+		// Settings tabs load over REST where is_admin() is false — keep this filter always on.
+		add_filter( 'modula_diagnostics_settings_tab', array( $this, 'filter_diagnostics_tab' ) );
+		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
+
 		if ( is_admin() ) {
 			add_action( 'admin_init', array( $this, 'maybe_add_notice' ), 25 );
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_notice_script' ), 22 );
-			add_filter( 'modula_diagnostics_settings_tab', array( $this, 'filter_diagnostics_tab' ) );
 		}
-
-		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 	}
 
 	/**
