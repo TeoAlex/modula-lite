@@ -47,7 +47,7 @@ export function createGalleryEditorHistory(opts = {}) {
 
 	let initialSettings = cloneJson(opts.initialSettings ?? {});
 	let initialLayout = cloneJson(opts.initialLayout ?? {});
-	/** @type {Array<{ type: 'settings'|'layout', label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown> }>} */
+	/** @type {Array<{ type: 'settings'|'layout', label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, committedAt: number, change?: unknown }>} */
 	let steps = [];
 	let cursor = -1;
 
@@ -106,10 +106,15 @@ export function createGalleryEditorHistory(opts = {}) {
 	}
 
 	/**
-	 * @param {{ type: 'settings'|'layout', label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown> }} step
+	 * @param {{ type: 'settings'|'layout', label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, committedAt?: number, change?: unknown }} step
 	 */
 	function commit(step) {
 		steps = steps.slice(0, cursor + 1);
+		const committedAt =
+			typeof step.committedAt === 'number' &&
+			Number.isFinite(step.committedAt)
+				? step.committedAt
+				: Date.now();
 		steps.push({
 			type: step.type,
 			label: String(step.label || ''),
@@ -121,6 +126,8 @@ export function createGalleryEditorHistory(opts = {}) {
 				step.type === 'layout'
 					? cloneJson(step.layout ?? {})
 					: undefined,
+			committedAt,
+			change: step.type === 'settings' ? step.change : undefined,
 		});
 		cursor = steps.length - 1;
 		trimPast();
@@ -140,17 +147,19 @@ export function createGalleryEditorHistory(opts = {}) {
 
 	return {
 		/**
-		 * @param {{ label: string, settings: Record<string, Record<string, unknown>> }} args
+		 * @param {{ label: string, settings: Record<string, Record<string, unknown>>, committedAt?: number, change?: unknown }} args
 		 */
 		commitSettingsStep(args) {
 			commit({
 				type: 'settings',
 				label: args?.label,
 				settings: args?.settings,
+				committedAt: args?.committedAt,
+				change: args?.change,
 			});
 		},
 		/**
-		 * @param {{ label: string, layout: Record<string, unknown> }} args
+		 * @param {{ label: string, layout: Record<string, unknown>, committedAt?: number }} args
 		 * @return {boolean} False when the slice matches the current layout (no step).
 		 */
 		commitLayoutStep(args) {
@@ -167,6 +176,7 @@ export function createGalleryEditorHistory(opts = {}) {
 				type: 'layout',
 				label: args?.label,
 				layout,
+				committedAt: args?.committedAt,
 			});
 			return true;
 		},
@@ -229,13 +239,34 @@ export function createGalleryEditorHistory(opts = {}) {
 				type: step.type,
 				label: step.label,
 				position: stepPosition(index, cursor),
+				committedAt: step.committedAt,
+				change: step.change,
 			}));
+		},
+		/**
+		 * Empty the stack while keeping the current document as the sole checkpoint.
+		 * Does not mutate form or preview by itself.
+		 */
+		clear() {
+			const snap = snapshotAt(cursor);
+			initialSettings = cloneJson(snap.settings);
+			initialLayout = cloneJson(snap.layout);
+			steps = [];
+			cursor = -1;
 		},
 		canUndo() {
 			return cursor >= 0;
 		},
 		canRedo() {
 			return cursor + 1 < steps.length;
+		},
+		/**
+		 * Undoable step count (status-bar / popover subtitle `N changes`).
+		 *
+		 * @return {number}
+		 */
+		undoableCount() {
+			return cursor + 1;
 		},
 		lastStepLabel() {
 			return labelAtCursor();
@@ -285,8 +316,7 @@ export function createGalleryEditorHistory(opts = {}) {
 		 * @param {Record<string, unknown>|null|undefined} layout
 		 */
 		adoptLayoutCheckpoint(layout) {
-			const incoming =
-				layout && typeof layout === 'object' ? layout : {};
+			const incoming = layout && typeof layout === 'object' ? layout : {};
 			if (!steps.some((step) => step.type === 'layout')) {
 				initialLayout = cloneJson(incoming);
 				return;

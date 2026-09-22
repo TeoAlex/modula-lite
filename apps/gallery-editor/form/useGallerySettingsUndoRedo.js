@@ -7,6 +7,7 @@ import {
 	useSyncExternalStore,
 } from '@wordpress/element';
 import { describeSettingsChange } from '../utils/describeSettingsChange';
+import { buildSettingsHistoryChange } from '../utils/galleryEditorHistoryPresentation';
 import { applyGroupedSettingsToForm } from '../utils/applyGroupedSettingsToForm';
 import { createGalleryEditorHistory } from '../utils/galleryEditorHistory';
 
@@ -186,6 +187,7 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 			historyRef.current.commitSettingsStep({
 				label: stepLabel,
 				settings: next,
+				change: buildSettingsHistoryChange(previous, next),
 			});
 			lastSnapshotRef.current = next;
 			pendingSerializedRef.current = snapSerCanon;
@@ -320,6 +322,12 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 		bump();
 	}, [bump]);
 
+	const clearHistory = useCallback(() => {
+		clearDebounce();
+		historyRef.current.clear();
+		bump();
+	}, [bump, clearDebounce]);
+
 	return useMemo(() => {
 		const history = historyRef.current;
 		return {
@@ -327,6 +335,7 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 			redo,
 			canUndo: history.canUndo(),
 			canRedo: history.canRedo(),
+			undoableCount: history.undoableCount(),
 			lastStepLabel: history.lastStepLabel(),
 			undoStepLabel: history.undoStepLabel(),
 			redoStepLabel: history.redoStepLabel(),
@@ -335,6 +344,7 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 			stackVersion,
 			historyEntries: history.listEntries(),
 			jumpTo,
+			clearHistory,
 			commitLayoutStep,
 			adoptLayoutCheckpoint,
 			dropLayoutSteps,
@@ -347,6 +357,7 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 		adoptCheckpointFromForm,
 		stackVersion,
 		jumpTo,
+		clearHistory,
 		commitLayoutStep,
 		adoptLayoutCheckpoint,
 		dropLayoutSteps,

@@ -33,6 +33,8 @@ export default function GalleryPreviewStatusBar({
 		stackVersion,
 		historyEntries,
 		jumpTo,
+		undoableCount,
+		clearHistory,
 	} = undoRedo;
 	const items = usePreviewReduxStoreItems();
 
@@ -104,6 +106,14 @@ export default function GalleryPreviewStatusBar({
 					stackVersion={stackVersion}
 					historyEntries={historyEntries}
 					jumpTo={jumpTo}
+					undo={undo}
+					redo={redo}
+					canUndo={canUndo}
+					canRedo={canRedo}
+					undoStepLabel={undoStepLabel}
+					redoStepLabel={redoStepLabel}
+					undoableCount={undoableCount}
+					clearHistory={clearHistory}
 				/>
 				<button
 					type="button"

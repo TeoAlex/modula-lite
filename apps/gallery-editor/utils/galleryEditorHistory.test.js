@@ -265,24 +265,24 @@ describe('gallery editor history jump', () => {
 		history.undo();
 
 		expect(history.listEntries()).toEqual([
-			{
+			expect.objectContaining({
 				index: 0,
 				type: 'settings',
 				label: 'Type → Custom grid',
 				position: 'past',
-			},
-			{
+			}),
+			expect.objectContaining({
 				index: 1,
 				type: 'layout',
 				label: 'Move tile',
 				position: 'current',
-			},
-			{
+			}),
+			expect.objectContaining({
 				index: 2,
 				type: 'settings',
 				label: 'Gutter → 20',
 				position: 'future',
-			},
+			}),
 		]);
 	});
 
@@ -371,6 +371,113 @@ describe('gallery editor history jump', () => {
 		expect(history.listEntries().map((entry) => entry.position)).toEqual([
 			'past',
 			'current',
+		]);
+	});
+});
+
+describe('gallery editor history clear', () => {
+	it('empties the stack while keeping the current checkpoint', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'grid' } },
+			initialLayout: {
+				10: { gridX: 0, gridY: 0, width: 2, height: 2 },
+			},
+		});
+		history.commitSettingsStep({
+			label: 'Type → Custom grid',
+			settings: { general: { type: 'custom-grid' } },
+			committedAt: 1000,
+			change: { mode: 'single', fieldLabel: 'Type' },
+		});
+		history.commitLayoutStep({
+			label: 'Move tile',
+			layout: { 10: { gridX: 1, gridY: 0, width: 2, height: 2 } },
+			committedAt: 2000,
+		});
+		history.undo();
+
+		history.clear();
+
+		expect(history.canUndo()).toBe(false);
+		expect(history.canRedo()).toBe(false);
+		expect(history.undoableCount()).toBe(0);
+		expect(history.listEntries()).toEqual([]);
+		expect(history.lastStepLabel()).toBe('');
+
+		history.commitSettingsStep({
+			label: 'Columns → 4',
+			settings: { general: { type: 'custom-grid', columns: 4 } },
+			committedAt: 3000,
+		});
+		const undone = history.undo();
+		expect(undone).toEqual({
+			type: 'settings',
+			settings: { general: { type: 'custom-grid' } },
+			layout: {
+				10: { gridX: 0, gridY: 0, width: 2, height: 2 },
+			},
+		});
+	});
+
+	it('reports undoable step count for the subtitle', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'grid' } },
+		});
+		expect(history.undoableCount()).toBe(0);
+		history.commitSettingsStep({
+			label: 'A',
+			settings: { general: { type: 'a' } },
+			committedAt: 1,
+		});
+		history.commitSettingsStep({
+			label: 'B',
+			settings: { general: { type: 'b' } },
+			committedAt: 2,
+		});
+		expect(history.undoableCount()).toBe(2);
+		history.undo();
+		expect(history.undoableCount()).toBe(1);
+	});
+
+	it('lists committedAt and settings change on entries', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'grid' } },
+		});
+		const change = {
+			mode: 'single',
+			fieldLabel: 'Type',
+			from: { kind: 'text', text: 'grid' },
+			to: { kind: 'text', text: 'custom-grid' },
+		};
+		history.commitSettingsStep({
+			label: 'Type → Custom grid',
+			settings: { general: { type: 'custom-grid' } },
+			committedAt: 42,
+			change,
+		});
+		history.commitLayoutStep({
+			label: 'Move tile',
+			layout: { 10: { gridX: 1, gridY: 0, width: 2, height: 2 } },
+			committedAt: 99,
+		});
+
+		expect(history.listEntries()).toEqual([
+			{
+				index: 0,
+				type: 'settings',
+				label: 'Type → Custom grid',
+				position: 'past',
+				committedAt: 42,
+				change,
+			},
+			{
+				index: 1,
+				type: 'layout',
+				label: 'Move tile',
+				position: 'current',
+				committedAt: 99,
+				change: undefined,
+			},
 		]);
 	});
 });

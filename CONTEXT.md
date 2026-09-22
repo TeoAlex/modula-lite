@@ -52,6 +52,22 @@ _Avoid_: Try the beta (that is a duplicate), migrate (the one-shot last-writer p
 The React app that loads in wp-admin when you open a Beta gallery (`gallery-editor`).
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
+**Gallery editor history**:
+The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps and custom-grid layout steps on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
+_Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (there is none)
+
+**History jump**:
+Restoring a gallery editor history entry and truncating every step after it. Past and future entries are both jump targets; it is not N× undo with redo preserved.
+_Avoid_: Multi-undo, scrub, time-travel with redo
+
+**History clear**:
+Emptying gallery editor history while keeping the current document as the sole checkpoint. Does not change form or preview content by itself. Confirm before clearing.
+_Avoid_: Reset gallery, discard unsaved, sync checkpoint (that is the save/refetch path)
+
+**Custom-grid item cell**:
+The custom-grid placement of a gallery item on the settings-editor preview: origin (`gridX`, `gridY`), span (`width` × `height`), and lock (`gridLocked`). Floor for gallery tiles stays 2×2. Not an album member cell.
+_Avoid_: Album member cell, Packery position, RGL layout row (implementation)
+
 **Classic gallery editor**:
 The wp-admin gallery screen for a gallery that is not a Beta gallery: metaboxes and Backbone grid, no React takeover.
 _Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
