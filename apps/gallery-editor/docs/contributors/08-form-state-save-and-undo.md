@@ -27,6 +27,7 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `components/EditorSaveBar.jsx`                 | Manual save + undo/redo in metabox                                                                                    |
 | `context/TakeoverSaveStatusContext.js`         | Serializes concurrent persist tasks                                                                                   |
 | `components/SettingsUndoRedoControls.jsx`      | Undo/redo UI                                                                                                          |
+| `components/preview/GalleryEditorHistoryJumpControl.jsx` | Status-bar last-step → history jump popover (truncate after chosen entry)                                      |
 | `hooks/useGallerySettingsUndoRedoShortcuts.js` | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z                                                                                          |
 
 ## Data flow
@@ -53,7 +54,7 @@ GET settings → useGallerySettingsForm(initial)
 
 **Takeover:** `TakeoverSettingsAutosave` subscribes to `form.values`, debounces 700ms, runs PATCH via `runPersistTask` when patch non-empty and valid.
 
-**Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it (popover UI is separate).
+**Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it — status-bar last-step label opens the jump popover (`GalleryEditorHistoryJumpControl`).
 
 Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
 
@@ -79,4 +80,5 @@ Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped
 - [ ] Metabox: Save disabled when clean; enabled after edit; errors show in save bar
 - [ ] Takeover: autosave after edit; "Saving… / Saved" status; no lost edits on rapid changes
 - [ ] Undo/redo restores form; autosave persists undone state when debounce fires
+- [ ] Status-bar last-step opens history popover; jump restores that snapshot and drops redo future
 - [ ] Invalid value blocks PATCH with client error message
