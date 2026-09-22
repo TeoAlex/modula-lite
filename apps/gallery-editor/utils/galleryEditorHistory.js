@@ -1,0 +1,269 @@
+/**
+ * Gallery editor history: typed settings and layout steps on one stack.
+ *
+ * @package
+ */
+
+export const GALLERY_EDITOR_HISTORY_MAX_PAST = 50;
+
+/**
+ * @param {unknown} value
+ * @return {any} Deep clone, or undefined.
+ */
+function cloneJson(value) {
+	if (value === undefined) {
+		return undefined;
+	}
+	return JSON.parse(JSON.stringify(value));
+}
+
+/**
+ * @param {number} index
+ * @param {number} cursor
+ * @return {'past'|'current'|'future'} Position relative to the current cursor.
+ */
+function stepPosition(index, cursor) {
+	if (index < cursor) {
+		return 'past';
+	}
+	if (index === cursor) {
+		return 'current';
+	}
+	return 'future';
+}
+
+/**
+ * @param {{
+ *   maxPast?: number,
+ *   initialSettings?: Record<string, Record<string, unknown>>,
+ *   initialLayout?: Record<string, unknown>,
+ * }} [opts]
+ */
+export function createGalleryEditorHistory(opts = {}) {
+	const maxPast =
+		typeof opts.maxPast === 'number' && opts.maxPast > 0
+			? opts.maxPast
+			: GALLERY_EDITOR_HISTORY_MAX_PAST;
+
+	let initialSettings = cloneJson(opts.initialSettings ?? {});
+	let initialLayout = cloneJson(opts.initialLayout ?? {});
+	/** @type {Array<{ type: 'settings'|'layout', label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown> }>} */
+	let steps = [];
+	let cursor = -1;
+
+	/**
+	 * @param {number} index Step index, or -1 for the initial checkpoint.
+	 */
+	function snapshotAt(index) {
+		let settings = cloneJson(initialSettings);
+		let layout = cloneJson(initialLayout);
+		const last = Math.min(index, steps.length - 1);
+		let type = /** @type {'settings'|'layout'|null} */ (null);
+		for (let i = 0; i <= last; i++) {
+			const step = steps[i];
+			type = step.type;
+			if (step.type === 'settings' && step.settings) {
+				settings = cloneJson(step.settings);
+			}
+			if (step.type === 'layout' && step.layout) {
+				layout = { ...layout, ...cloneJson(step.layout) };
+			}
+		}
+		return { type, settings, layout };
+	}
+
+	function labelAtCursor() {
+		if (cursor < 0) {
+			return '';
+		}
+		return steps[cursor]?.label || '';
+	}
+
+	function currentType() {
+		if (cursor < 0) {
+			return null;
+		}
+		return steps[cursor]?.type ?? null;
+	}
+
+	function trimPast() {
+		while (steps.length > maxPast) {
+			const dropped = steps.shift();
+			if (dropped?.type === 'settings' && dropped.settings) {
+				initialSettings = cloneJson(dropped.settings);
+			}
+			if (dropped?.type === 'layout' && dropped.layout) {
+				initialLayout = {
+					...initialLayout,
+					...cloneJson(dropped.layout),
+				};
+			}
+			cursor -= 1;
+		}
+		if (cursor < -1) {
+			cursor = -1;
+		}
+	}
+
+	/**
+	 * @param {{ type: 'settings'|'layout', label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown> }} step
+	 */
+	function commit(step) {
+		steps = steps.slice(0, cursor + 1);
+		steps.push({
+			type: step.type,
+			label: String(step.label || ''),
+			settings:
+				step.type === 'settings'
+					? cloneJson(step.settings ?? {})
+					: undefined,
+			layout:
+				step.type === 'layout'
+					? cloneJson(step.layout ?? {})
+					: undefined,
+		});
+		cursor = steps.length - 1;
+		trimPast();
+	}
+
+	/**
+	 * @param {'settings'|'layout'|null} type
+	 * @param {{ settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }} snap
+	 */
+	function restoreResult(type, snap) {
+		return {
+			type,
+			settings: cloneJson(snap.settings),
+			layout: cloneJson(snap.layout),
+		};
+	}
+
+	return {
+		/**
+		 * @param {{ label: string, settings: Record<string, Record<string, unknown>> }} args
+		 */
+		commitSettingsStep(args) {
+			commit({
+				type: 'settings',
+				label: args?.label,
+				settings: args?.settings,
+			});
+		},
+		/**
+		 * @param {{ label: string, layout: Record<string, unknown> }} args
+		 */
+		commitLayoutStep(args) {
+			commit({
+				type: 'layout',
+				label: args?.label,
+				layout: args?.layout,
+			});
+		},
+		undo() {
+			if (cursor < 0) {
+				return null;
+			}
+			const type = currentType();
+			cursor -= 1;
+			return restoreResult(type, snapshotAt(cursor));
+		},
+		redo() {
+			if (cursor + 1 >= steps.length) {
+				return null;
+			}
+			cursor += 1;
+			return restoreResult(steps[cursor].type, snapshotAt(cursor));
+		},
+		/**
+		 * Restore the snapshot at `index` and drop every step after it.
+		 *
+		 * @param {number} index
+		 * @return {{ type: 'settings'|'layout', settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }|null} Restored world, or null when the index is current or invalid.
+		 */
+		jumpTo(index) {
+			if (
+				!Number.isInteger(index) ||
+				index < 0 ||
+				index >= steps.length
+			) {
+				return null;
+			}
+			if (index === cursor) {
+				return null;
+			}
+			steps = steps.slice(0, index + 1);
+			cursor = index;
+			return restoreResult(steps[cursor].type, snapshotAt(cursor));
+		},
+		dropLayoutSteps() {
+			const atCursor = snapshotAt(cursor);
+			initialLayout = cloneJson(atCursor.layout);
+			const kept = [];
+			let newCursor = -1;
+			for (let i = 0; i < steps.length; i++) {
+				if (steps[i].type === 'layout') {
+					continue;
+				}
+				kept.push(steps[i]);
+				if (i <= cursor) {
+					newCursor = kept.length - 1;
+				}
+			}
+			steps = kept;
+			cursor = newCursor;
+		},
+		listEntries() {
+			return steps.map((step, index) => ({
+				index,
+				type: step.type,
+				label: step.label,
+				position: stepPosition(index, cursor),
+			}));
+		},
+		canUndo() {
+			return cursor >= 0;
+		},
+		canRedo() {
+			return cursor + 1 < steps.length;
+		},
+		lastStepLabel() {
+			return labelAtCursor();
+		},
+		undoStepLabel() {
+			return labelAtCursor();
+		},
+		redoStepLabel() {
+			return steps[cursor + 1]?.label || '';
+		},
+		/**
+		 * @param {{ settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown> }} [args]
+		 */
+		syncCheckpoint(args = {}) {
+			initialSettings = cloneJson(args.settings ?? {});
+			initialLayout = cloneJson(args.layout ?? {});
+			steps = [];
+			cursor = -1;
+		},
+		/**
+		 * @param {{ settings?: Record<string, Record<string, unknown>> }} [args]
+		 */
+		adoptCheckpoint(args = {}) {
+			if (args.settings !== undefined) {
+				let folded = false;
+				for (let i = cursor; i >= 0; i--) {
+					if (steps[i].type === 'settings') {
+						steps[i] = {
+							...steps[i],
+							settings: cloneJson(args.settings),
+						};
+						folded = true;
+						break;
+					}
+				}
+				if (!folded) {
+					initialSettings = cloneJson(args.settings);
+				}
+			}
+		},
+	};
+}
