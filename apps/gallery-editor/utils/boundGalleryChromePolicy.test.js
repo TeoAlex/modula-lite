@@ -49,7 +49,7 @@ describe('bound gallery Add New policy', () => {
 		expect(boundGalleryPrimaryAddNewAction(null)).toBe('library');
 	});
 
-	it('keeps caret rows for content block / video / playlist / Instagram / another gallery', () => {
+	it('keeps caret rows for content block / video / playlist / Instagram / Content Galleries', () => {
 		const rows = [
 			{ id: 'upload' },
 			{ id: 'zip' },

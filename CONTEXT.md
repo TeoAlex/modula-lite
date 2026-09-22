@@ -477,7 +477,7 @@ A media folder (any folder residence) or an unmanaged prefix that a bound galler
 _Avoid_: Source (that is the source group), location, folder
 
 **Bound gallery**:
-A Beta gallery whose image tiles follow a bind target. Title, alt, and caption stay on the attachment; order, spans, content blocks, and other tile chrome stay on the gallery. New objects on the bind target become tiles; removing a tile is a bound-gallery exclusion. In the gallery editor (Pro chrome): bound gallery badge; attachment add paths, canvas file drop, and Replace are off; primary Add new opens a content block; caret still offers content block, video, video playlist, Instagram, and another gallery. v1 does not change or clear the bind target from the editor; create stays on the Media Library organizer row action.
+A Beta gallery whose image tiles follow a bind target. Title, alt, and caption stay on the attachment; order, spans, content blocks, and other tile chrome stay on the gallery. New objects on the bind target become tiles; removing a tile is a bound-gallery exclusion. In the gallery editor (Pro chrome): bound gallery badge; attachment add paths, canvas file drop, and Replace are off; primary Add new opens a content block; caret still offers content block, video, video playlist, Instagram, and Content Galleries. v1 does not change or clear the bind target from the editor; create stays on the Media Library organizer row action.
 _Avoid_: FileBird Gallery (no Modula CPT), snapshot gallery, live folder (vague), classic gallery (bound gallery is Beta-only), synced gallery
 
 **Bound gallery badge**:

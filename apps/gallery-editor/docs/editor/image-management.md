@@ -31,7 +31,7 @@ Sidebar settings control the gallery globally. **Each image** has its own metada
 | **Content block**     | Insert HTML/text block in grid     | Lite                     |
 | **Video**             | Insert video item                  | Video add-on             |
 | **Video Playlist**    | Video playlist                     | Video add-on             |
-| **Content Galleries** | Import from another Modula gallery | Content Galleries add-on |
+| **Content Galleries** | Generate tiles from posts, pages, or custom post types | Content Galleries add-on |
 | **Connect Instagram** | Instagram sync                     | Instagram add-on         |
 | **From Folder**       | Import from server folder          | Pro                      |
 | **From ZIP**          | Import ZIP archive                 | Pro                      |
