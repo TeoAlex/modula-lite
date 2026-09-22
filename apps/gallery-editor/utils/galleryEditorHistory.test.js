@@ -193,6 +193,37 @@ describe('gallery editor history layout steps', () => {
 		});
 	});
 
+	it('seeds missing layout ids after layout steps already exist', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'custom-grid' } },
+		});
+		history.adoptLayoutCheckpoint({
+			10: { gridX: 0, gridY: 0, width: 2, height: 2, gridLocked: 0 },
+		});
+		history.commitLayoutStep({
+			label: 'Lock tile',
+			layout: {
+				10: { gridX: 0, gridY: 0, width: 2, height: 2, gridLocked: 1 },
+			},
+		});
+
+		history.adoptLayoutCheckpoint({
+			10: { gridX: 9, gridY: 9, width: 9, height: 9, gridLocked: 0 },
+			11: { gridX: 2, gridY: 0, width: 2, height: 2, gridLocked: 0 },
+		});
+		history.commitLayoutStep({
+			label: 'Lock tile',
+			layout: {
+				11: { gridX: 2, gridY: 0, width: 2, height: 2, gridLocked: 1 },
+			},
+		});
+
+		expect(history.undo().layout).toEqual({
+			10: { gridX: 0, gridY: 0, width: 2, height: 2, gridLocked: 1 },
+			11: { gridX: 2, gridY: 0, width: 2, height: 2, gridLocked: 0 },
+		});
+	});
+
 	it('skips a layout commit that matches the current cells', () => {
 		const history = createGalleryEditorHistory({
 			initialLayout: {

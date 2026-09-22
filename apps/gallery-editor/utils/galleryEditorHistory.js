@@ -277,16 +277,32 @@ export function createGalleryEditorHistory(opts = {}) {
 			}
 		},
 		/**
-		 * Seed the layout baseline before the first layout step (e.g. drag start).
-		 * No-op once any layout step exists — the stack owns the cell chain.
+		 * Seed the layout baseline before a canvas change.
+		 * Before any layout step: replace the baseline.
+		 * After layout steps exist: only add ids missing from the cumulative layout
+		 * (so single-id lock steps can undo a second item).
 		 *
 		 * @param {Record<string, unknown>|null|undefined} layout
 		 */
 		adoptLayoutCheckpoint(layout) {
-			if (steps.some((step) => step.type === 'layout')) {
+			const incoming =
+				layout && typeof layout === 'object' ? layout : {};
+			if (!steps.some((step) => step.type === 'layout')) {
+				initialLayout = cloneJson(incoming);
 				return;
 			}
-			initialLayout = cloneJson(layout ?? {});
+			const current = snapshotAt(cursor).layout;
+			/** @type {Record<string, unknown>} */
+			const missingCells = {};
+			for (const [id, cell] of Object.entries(incoming)) {
+				if (!Object.prototype.hasOwnProperty.call(current, id)) {
+					missingCells[id] = cell;
+				}
+			}
+			if (Object.keys(missingCells).length === 0) {
+				return;
+			}
+			initialLayout = { ...initialLayout, ...cloneJson(missingCells) };
 		},
 	};
 }

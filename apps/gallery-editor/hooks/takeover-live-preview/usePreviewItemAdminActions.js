@@ -6,6 +6,7 @@ import {
 	modulaImagesRowIndexForPreviewWrite,
 	movePreviewItemToAdjacentPage,
 	normalizeGalleryItemLookupString,
+	previewItemRowLookupKey,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/preview';
 import { useCallback, useEffect, useMemo } from '@wordpress/element';
@@ -40,6 +41,7 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { snapshotCustomGridItemCells } from '../../utils/customGridItemCells';
 import {
 	commitCustomGridLayoutHistoryStep,
+	commitCustomGridLockHistoryStep,
 	restoreCatalogFromLayoutHistory,
 } from '../../utils/customGridLayoutHistory';
 
@@ -73,11 +75,8 @@ export function usePreviewItemAdminActions({
 }) {
 	const itemEditSidebar = useGalleryItemEditSidebar();
 	const { undoRedo } = useGallerySettingsFormBundle();
-	const {
-		adoptLayoutCheckpoint,
-		commitLayoutStep,
-		registerLayoutApplier,
-	} = undoRedo;
+	const { adoptLayoutCheckpoint, commitLayoutStep, registerLayoutApplier } =
+		undoRedo;
 
 	useEffect(() => {
 		return registerLayoutApplier((layout) => {
@@ -388,15 +387,33 @@ export function usePreviewItemAdminActions({
 			if (!prev) {
 				return;
 			}
+			const beforeCells = snapshotCustomGridItemCells([prev]);
+			adoptLayoutCheckpoint(beforeCells);
 			const nextLocked = !isGridItemLocked(prev);
 			core[coreIndex] = {
 				...prev,
 				gridLocked: nextLocked ? 1 : 0,
 			};
 			commitPreviewCatalog(st, core);
+			const galleryItemId = previewItemRowLookupKey(prev);
+			if (galleryItemId !== undefined && galleryItemId !== null) {
+				commitCustomGridLockHistoryStep(
+					{ commitLayoutStep },
+					{
+						locked: nextLocked,
+						galleryItemId,
+						catalog: core,
+					}
+				);
+			}
 			schedulePersistPreviewItems();
 		},
-		[schedulePersistPreviewItems, storeRef]
+		[
+			adoptLayoutCheckpoint,
+			commitLayoutStep,
+			schedulePersistPreviewItems,
+			storeRef,
+		]
 	);
 
 	const openEditContentBlock = useCallback(

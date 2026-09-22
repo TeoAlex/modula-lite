@@ -23,7 +23,9 @@ jest.mock('gallery-shared/preview', () => ({
 import { createGalleryEditorHistory } from './galleryEditorHistory';
 import {
 	commitCustomGridLayoutHistoryStep,
+	commitCustomGridLockHistoryStep,
 	describeCustomGridLayoutStep,
+	describeCustomGridLockStep,
 	restoreCatalogFromLayoutHistory,
 } from './customGridLayoutHistory';
 
@@ -31,6 +33,13 @@ describe('describeCustomGridLayoutStep', () => {
 	it('labels drag vs resize briefly', () => {
 		expect(describeCustomGridLayoutStep('drag')).toBe('Move tile');
 		expect(describeCustomGridLayoutStep('resize')).toBe('Resize tile');
+	});
+});
+
+describe('describeCustomGridLockStep', () => {
+	it('labels lock vs unlock briefly', () => {
+		expect(describeCustomGridLockStep(true)).toBe('Lock tile');
+		expect(describeCustomGridLockStep(false)).toBe('Unlock tile');
 	});
 });
 
@@ -141,5 +150,139 @@ describe('custom-grid layout history commit → undo → redo', () => {
 		expect(settingsUndone.settings).toEqual({
 			general: { type: 'grid' },
 		});
+	});
+});
+
+describe('custom-grid lock history commit → undo → redo', () => {
+	const unlockedCatalog = [
+		{
+			id: 10,
+			gridX: 0,
+			gridY: 0,
+			width: 2,
+			height: 2,
+			gridLocked: 0,
+			title: 'A',
+		},
+		{
+			id: 11,
+			gridX: 2,
+			gridY: 0,
+			width: 2,
+			height: 2,
+			gridLocked: 0,
+			title: 'B',
+		},
+	];
+	const lockedCatalog = [
+		{
+			id: 10,
+			gridX: 0,
+			gridY: 0,
+			width: 2,
+			height: 2,
+			gridLocked: 1,
+			title: 'A',
+		},
+		{
+			id: 11,
+			gridX: 2,
+			gridY: 0,
+			width: 2,
+			height: 2,
+			gridLocked: 0,
+			title: 'B',
+		},
+	];
+
+	it('pushes one single-id layout step and restores lock on undo/redo', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'custom-grid' } },
+		});
+		history.adoptLayoutCheckpoint({
+			10: {
+				gridX: 0,
+				gridY: 0,
+				width: 2,
+				height: 2,
+				gridLocked: 0,
+			},
+		});
+
+		const committed = commitCustomGridLockHistoryStep(history, {
+			locked: true,
+			galleryItemId: 10,
+			catalog: lockedCatalog,
+		});
+
+		expect(committed).toEqual({
+			10: {
+				gridX: 0,
+				gridY: 0,
+				width: 2,
+				height: 2,
+				gridLocked: 1,
+			},
+		});
+		expect(history.lastStepLabel()).toBe('Lock tile');
+		expect(history.canUndo()).toBe(true);
+
+		const undone = history.undo();
+		expect(undone.type).toBe('layout');
+		expect(
+			restoreCatalogFromLayoutHistory(lockedCatalog, undone.layout)
+		).toEqual(unlockedCatalog);
+
+		const redone = history.redo();
+		expect(redone.type).toBe('layout');
+		expect(
+			restoreCatalogFromLayoutHistory(unlockedCatalog, redone.layout)
+		).toEqual(lockedCatalog);
+	});
+
+	it('seeds a second item before-state so unlock undo still restores', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'custom-grid' } },
+		});
+		history.adoptLayoutCheckpoint({
+			10: {
+				gridX: 0,
+				gridY: 0,
+				width: 2,
+				height: 2,
+				gridLocked: 0,
+			},
+		});
+		commitCustomGridLockHistoryStep(history, {
+			locked: true,
+			galleryItemId: 10,
+			catalog: lockedCatalog,
+		});
+
+		history.adoptLayoutCheckpoint({
+			11: {
+				gridX: 2,
+				gridY: 0,
+				width: 2,
+				height: 2,
+				gridLocked: 0,
+			},
+		});
+		const bothLocked = [
+			{ ...lockedCatalog[0] },
+			{ ...lockedCatalog[1], gridLocked: 1 },
+		];
+		commitCustomGridLockHistoryStep(history, {
+			locked: true,
+			galleryItemId: 11,
+			catalog: bothLocked,
+		});
+
+		expect(history.lastStepLabel()).toBe('Lock tile');
+
+		const undoneB = history.undo();
+		expect(
+			restoreCatalogFromLayoutHistory(bothLocked, undoneB.layout)
+		).toEqual(lockedCatalog);
 	});
 });

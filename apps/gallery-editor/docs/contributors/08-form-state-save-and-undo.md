@@ -8,25 +8,25 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 
 ## Key files
 
-| File | Role |
-|------|------|
-| `form/useGallerySettingsForm.js` | TanStack `useForm`, baseline ref, submit → PATCH |
-| `form/GallerySettingsFormContext.js` | Provider exposing form bundle |
-| `form/useGallerySettingsUndoRedo.js` | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier |
-| `utils/galleryEditorHistory.js` | Typed client-side stack (`settings` \| `layout`), max 50 steps, drop layout, history jump |
-| `utils/customGridItemCells.js` | Snapshot/merge custom-grid item cells by gallery item id |
-| `utils/customGridLayoutHistory.js` | Drag/resize step labels + commit/restore helpers for layout history |
-| `logic/buildPatchPayload.js` | Minimal diff vs `baselineRef` |
-| `logic/collectPatchValidationErrors.js` | Validates patch keys only; skips hidden fields |
-| `logic/validateFieldValue.js` | Per-field schema validation |
-| `logic/groupedSettingsNormalize.js` | Coerce empty performance strings before compare |
-| `query/usePatchGallerySettingsV2Mutation.js` | `PATCH modula/v2/gallery/{id}/settings` |
-| `query/useGallerySettingsV2Query.js` | `GET` same route for initial load |
-| `components/TakeoverSettingsAutosave.jsx` | 700ms debounced autosave in takeover |
-| `components/EditorSaveBar.jsx` | Manual save + undo/redo in metabox |
-| `context/TakeoverSaveStatusContext.js` | Serializes concurrent persist tasks |
-| `components/SettingsUndoRedoControls.jsx` | Undo/redo UI |
-| `hooks/useGallerySettingsUndoRedoShortcuts.js` | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z |
+| File                                           | Role                                                                                                                  |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `form/useGallerySettingsForm.js`               | TanStack `useForm`, baseline ref, submit → PATCH                                                                      |
+| `form/GallerySettingsFormContext.js`           | Provider exposing form bundle                                                                                         |
+| `form/useGallerySettingsUndoRedo.js`           | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier |
+| `utils/galleryEditorHistory.js`                | Typed client-side stack (`settings` \| `layout`), max 50 steps, drop layout, history jump                             |
+| `utils/customGridItemCells.js`                 | Snapshot/merge custom-grid item cells by gallery item id                                                              |
+| `utils/customGridLayoutHistory.js`             | Drag/resize/lock step labels + commit/restore helpers for layout history                                              |
+| `logic/buildPatchPayload.js`                   | Minimal diff vs `baselineRef`                                                                                         |
+| `logic/collectPatchValidationErrors.js`        | Validates patch keys only; skips hidden fields                                                                        |
+| `logic/validateFieldValue.js`                  | Per-field schema validation                                                                                           |
+| `logic/groupedSettingsNormalize.js`            | Coerce empty performance strings before compare                                                                       |
+| `query/usePatchGallerySettingsV2Mutation.js`   | `PATCH modula/v2/gallery/{id}/settings`                                                                               |
+| `query/useGallerySettingsV2Query.js`           | `GET` same route for initial load                                                                                     |
+| `components/TakeoverSettingsAutosave.jsx`      | 700ms debounced autosave in takeover                                                                                  |
+| `components/EditorSaveBar.jsx`                 | Manual save + undo/redo in metabox                                                                                    |
+| `context/TakeoverSaveStatusContext.js`         | Serializes concurrent persist tasks                                                                                   |
+| `components/SettingsUndoRedoControls.jsx`      | Undo/redo UI                                                                                                          |
+| `hooks/useGallerySettingsUndoRedoShortcuts.js` | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z                                                                                          |
 
 ## Data flow
 
@@ -41,9 +41,9 @@ GET settings → useGallerySettingsForm(initial)
 
 ### Dirty tracking (two mechanisms)
 
-| Mechanism | Used for |
-|-----------|----------|
-| TanStack `isDirty` | Metabox Save button enablement |
+| Mechanism                       | Used for                                       |
+| ------------------------------- | ---------------------------------------------- |
+| TanStack `isDirty`              | Metabox Save button enablement                 |
 | `buildPatchPayload` vs baseline | Takeover autosave (does not rely on `isDirty`) |
 
 ### Save paths

@@ -22,6 +22,17 @@ export function describeCustomGridLayoutStep(kind) {
 }
 
 /**
+ * @param {boolean} locked Whether the step locked the tile (true) or unlocked it.
+ * @return {string} Brief status-bar / tooltip label.
+ */
+export function describeCustomGridLockStep(locked) {
+	if (locked) {
+		return __('Lock tile', 'modula-best-grid-gallery');
+	}
+	return __('Unlock tile', 'modula-best-grid-gallery');
+}
+
+/**
  * After a live drag/resize has updated the preview catalog, push one layout step
  * with a full-catalog custom-grid item cell slice (includes compact-moved tiles).
  *
@@ -37,6 +48,39 @@ export function commitCustomGridLayoutHistoryStep(history, args) {
 	const layout = snapshotCustomGridItemCells(args?.catalog);
 	history.commitLayoutStep({
 		label: describeCustomGridLayoutStep(args?.kind),
+		layout,
+	});
+	return layout;
+}
+
+/**
+ * After a lock toggle has updated the preview catalog, push one layout step for
+ * that gallery item id only.
+ *
+ * Seed the pre-change cell with `history.adoptLayoutCheckpoint` before mutating.
+ *
+ * @param {{
+ *   commitLayoutStep: (args: { label: string, layout: Record<string, unknown> }) => void,
+ * }} history
+ * @param {{
+ *   locked: boolean,
+ *   galleryItemId: string|number,
+ *   catalog: unknown,
+ * }} args
+ * @return {Record<string, unknown>|null} Committed single-id slice, or null when the id is missing.
+ */
+export function commitCustomGridLockHistoryStep(history, args) {
+	const id = String(args?.galleryItemId ?? '').trim();
+	if (id === '') {
+		return null;
+	}
+	const full = snapshotCustomGridItemCells(args?.catalog);
+	if (!Object.prototype.hasOwnProperty.call(full, id)) {
+		return null;
+	}
+	const layout = { [id]: full[id] };
+	history.commitLayoutStep({
+		label: describeCustomGridLockStep(Boolean(args?.locked)),
 		layout,
 	});
 	return layout;
