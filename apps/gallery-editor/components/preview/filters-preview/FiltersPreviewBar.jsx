@@ -9,6 +9,7 @@ import {
 	buildFilterSelectOptions,
 	buildFilteringFromSettings,
 	countFilterableGalleryImages,
+	formatFilterCountToken,
 	isFilterBarDefaultAll,
 	isFilterBarPhoneViewport,
 	normalizeFilterBarEntry,
@@ -40,7 +41,9 @@ function FilterPreviewLabel({ label, count, showCount }) {
 	return (
 		<>
 			{label}{' '}
-			<span className="modula_menu__count">{Number(count) || 0}</span>
+			<span className="modula_menu__count">
+				{formatFilterCountToken(count)}
+			</span>
 		</>
 	);
 }
