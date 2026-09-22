@@ -16,6 +16,7 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `utils/galleryEditorHistory.js`                | Typed client-side stack (`settings` \| `layout`), max 50 steps, drop layout, history jump                             |
 | `utils/customGridItemCells.js`                 | Snapshot/merge custom-grid item cells by gallery item id                                                              |
 | `utils/customGridLayoutHistory.js`             | Drag/resize/lock step labels + commit/restore helpers for layout history                                              |
+| `utils/galleryEditorLayoutHistoryHygiene.js`   | Drop layout steps when leaving custom-grid or when a settings/effect repack mutates cells                             |
 | `logic/buildPatchPayload.js`                   | Minimal diff vs `baselineRef`                                                                                         |
 | `logic/collectPatchValidationErrors.js`        | Validates patch keys only; skips hidden fields                                                                        |
 | `logic/validateFieldValue.js`                  | Per-field schema validation                                                                                           |
@@ -54,6 +55,8 @@ GET settings → useGallerySettingsForm(initial)
 
 **Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it (popover UI is separate).
 
+Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
+
 ## Server (PHP)
 
 `includes/v2/rest/class-settings-controller.php`: merge PATCH groups → `Sanitizer::sanitize_grouped()` → `modula_settings_v2` meta + flat sync.
@@ -63,6 +66,7 @@ GET settings → useGallerySettingsForm(initial)
 1. New validation rule: extend `validateFieldValue.js` for the JSON Schema subset, or add sanitizer rules in PHP (server is authoritative).
 2. New save side-effect after PATCH: prefer mutation `onSuccess` in `usePatchGallerySettingsV2Mutation.js` or caller hook — avoid duplicate PATCH calls.
 3. New persist path in preview (items, not settings): use upload API via `runPersistTask` / `TakeoverSaveStatusContext`, not settings PATCH.
+4. New settings/effect path that mutates custom-grid item cells while type stays custom-grid: call `dropGalleryEditorLayoutStepsIfNeeded`. Do not couple cell coords into a settings step.
 
 ## Related docs
 
