@@ -116,7 +116,11 @@ class Modula_Custom_Url_Hybrid_Migration {
 		}
 
 		$result = $this->migrate_all_eligible();
-		$this->dismiss_notice_permanently();
+
+		// Clear the notice option only (not a permanent block). Dismiss alone permanently hides.
+		if ( class_exists( 'WPChill_Notifications' ) ) {
+			WPChill_Notifications::remove_notification( self::NOTICE_KEY );
+		}
 
 		return new WP_REST_Response(
 			array(
@@ -323,7 +327,7 @@ class Modula_Custom_Url_Hybrid_Migration {
 			return;
 		}
 
-		$count = $this->count_eligible_galleries();
+		$count = $this->count_eligible_galleries( true );
 		if ( $count < 1 ) {
 			if ( class_exists( 'WPChill_Notifications' ) ) {
 				WPChill_Notifications::remove_notification( self::NOTICE_KEY );
@@ -396,7 +400,7 @@ class Modula_Custom_Url_Hybrid_Migration {
 			return;
 		}
 
-		$inline = "window.modulaCustomUrlHybridFixLinks=function(action,id){if(!window.wp||!wp.apiFetch){return;}wp.apiFetch({path:'/modula-best-grid-gallery/v1/custom-url-hybrid-migrate',method:'POST',data:{}}).then(function(){if(window.wp&&wp.apiFetch){wp.apiFetch({path:'/wpchill/v1/notifications/'+encodeURIComponent(id),method:'DELETE',data:{permanent:true}});}}).then(function(){window.location.reload();}).catch(function(){});};";
+		$inline = "window.modulaCustomUrlHybridFixLinks=function(action,id){if(!window.wp||!wp.apiFetch){return;}wp.apiFetch({path:'/modula-best-grid-gallery/v1/custom-url-hybrid-migrate',method:'POST',data:{}}).then(function(){window.location.reload();}).catch(function(){});};";
 
 		wp_register_script( 'modula-custom-url-hybrid-notice', false, array( 'wp-api-fetch' ), MODULA_LITE_VERSION, true );
 		wp_enqueue_script( 'modula-custom-url-hybrid-notice' );
