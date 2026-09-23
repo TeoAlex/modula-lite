@@ -39,7 +39,7 @@ describe('resolveGalleryItemLink', () => {
 		expect(result.role).toBe('button');
 	});
 
-	it('fancybox with per-item Redirect URL navigates as a simple link', async () => {
+	it('fancybox with Custom URL stays lightbox-first (not a simple tile link)', async () => {
 		const { resolveGalleryItemLink } = await import(
 			'./resolveGalleryItemLink'
 		);
@@ -53,12 +53,10 @@ describe('resolveGalleryItemLink', () => {
 			{ lightbox: 'fancybox' }
 		);
 
-		expect(result).toEqual({
-			showLink: true,
-			href: 'https://example.com/out',
-			isSimpleLink: true,
-			target: '_blank',
-		});
+		expect(result.showLink).toBe(true);
+		expect(result.isSimpleLink).toBe(false);
+		expect(result.href).toBe('https://cdn.example.com/full.jpg');
+		expect(result.role).toBe('button');
 	});
 
 	it('fancybox with empty per-item URL still opens Fancybox', async () => {

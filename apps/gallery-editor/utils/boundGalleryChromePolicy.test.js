@@ -21,7 +21,8 @@ const BOUND = {
 	targetType: 'media_folder',
 	displayName: 'Weddings',
 	missing: false,
-	openInMediaLibraryUrl: 'https://example.test/wp-admin/upload.php?wpchill_folder=1',
+	openInMediaLibraryUrl:
+		'https://example.test/wp-admin/upload.php?wpchill_folder=1',
 	hiddenItems: [],
 };
 

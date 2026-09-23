@@ -24,17 +24,17 @@ Sidebar settings control the gallery globally. **Each image** has its own metada
 
 ## "Add new" menu (Takeover)
 
-| Action                | Description                        | Requirements             |
-| --------------------- | ---------------------------------- | ------------------------ |
-| **Upload**            | Upload new files from computer     | Lite                     |
-| **From Library**      | Pick from WP Media Library         | Lite                     |
-| **Content block**     | Insert HTML/text block in grid     | Lite                     |
-| **Video**             | Insert video item                  | Video add-on             |
-| **Video Playlist**    | Video playlist                     | Video add-on             |
+| Action                | Description                                            | Requirements             |
+| --------------------- | ------------------------------------------------------ | ------------------------ |
+| **Upload**            | Upload new files from computer                         | Lite                     |
+| **From Library**      | Pick from WP Media Library                             | Lite                     |
+| **Content block**     | Insert HTML/text block in grid                         | Lite                     |
+| **Video**             | Insert video item                                      | Video add-on             |
+| **Video Playlist**    | Video playlist                                         | Video add-on             |
 | **Content Galleries** | Generate tiles from posts, pages, or custom post types | Content Galleries add-on |
-| **Connect Instagram** | Instagram sync                     | Instagram add-on         |
-| **From Folder**       | Import from server folder          | Pro                      |
-| **From ZIP**          | Import ZIP archive                 | Pro                      |
+| **Connect Instagram** | Instagram sync                                         | Instagram add-on         |
+| **From Folder**       | Import from server folder                              | Pro                      |
+| **From ZIP**          | Import ZIP archive                                     | Pro                      |
 
 New upload position: `general.uploadPosition` (`start` / `end`) — hidden from sidebar, controlled from preview chrome.
 

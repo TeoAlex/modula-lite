@@ -114,7 +114,9 @@ export default function FilterBar() {
 		filtersSettings.hideAllFilter ?? config.hideAllFilter
 	);
 	const showFilterCount = !!(
-		filtersSettings.showFilterCount ?? config.showFilterCount ?? true
+		filtersSettings.showFilterCount ??
+		config.showFilterCount ??
+		true
 	);
 	const allLabel =
 		(typeof filtersSettings.allFilterLabel === 'string' &&

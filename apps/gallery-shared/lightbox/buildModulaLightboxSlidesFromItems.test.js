@@ -71,7 +71,46 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 		expect(slides[0].src).toBe('https://example.com/keep-full.jpg');
 	});
 
-	it('omits fancybox rows with a per-item Redirect URL and keeps neighbors', async () => {
+	it('keeps fancybox rows with Custom URL in the lightbox and exposes follow URL', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({
+					id: 1,
+					src: 'https://example.com/a.jpg',
+					url: 'https://example.com/a.jpg',
+				}),
+				row({
+					id: 2,
+					src: 'https://example.com/b.jpg',
+					url: 'https://example.com/b.jpg',
+					link: 'https://example.com/out',
+					target: '1',
+				}),
+				row({
+					id: 3,
+					src: 'https://example.com/c.jpg',
+					url: 'https://example.com/c.jpg',
+					link: '   ',
+				}),
+			],
+			{ lightbox: { showTitle: true, showCaption: true } },
+			{ lightbox: 'fancybox' }
+		);
+
+		expect(slides.map((slide) => slide.src)).toEqual([
+			'https://example.com/a.jpg',
+			'https://example.com/b.jpg',
+			'https://example.com/c.jpg',
+		]);
+		expect(slides[1].opts.modulaItemUrl).toBe('https://example.com/out');
+		expect(slides[1].opts.modulaItemUrlTarget).toBe('_blank');
+	});
+
+	it('omits hybrid lightbox-prefer-url rows with Custom URL and keeps neighbors', async () => {
 		const { buildModulaLightboxSlidesFromItems } = await import(
 			'./buildModulaLightboxSlidesFromItems'
 		);
@@ -89,20 +128,13 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 					url: 'https://example.com/b.jpg',
 					link: 'https://example.com/out',
 				}),
-				row({
-					id: 3,
-					src: 'https://example.com/c.jpg',
-					url: 'https://example.com/c.jpg',
-					link: '   ',
-				}),
 			],
 			{ lightbox: { showTitle: true, showCaption: true } },
-			{ lightbox: 'fancybox' }
+			{ lightbox: 'lightbox-prefer-url' }
 		);
 
 		expect(slides.map((slide) => slide.src)).toEqual([
 			'https://example.com/a.jpg',
-			'https://example.com/c.jpg',
 		]);
 	});
 });

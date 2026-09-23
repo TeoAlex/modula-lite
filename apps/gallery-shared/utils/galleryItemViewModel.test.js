@@ -304,21 +304,25 @@ describe('item-tile view model', () => {
 			'modula-simple-link'
 		);
 
-		const visitorFancyboxRedirect = getItemTileViewModel(
+		const visitorFancyboxWithUrl = getItemTileViewModel(
 			rawItem({
 				link: 'https://example.com/out',
+				target: '1',
 			}),
 			baseConfig({ lightbox: 'fancybox' }),
 			{ renderLinks: true }
 		);
-		expect(visitorFancyboxRedirect.showLink).toBe(true);
-		expect(visitorFancyboxRedirect.isSimpleLink).toBe(true);
-		expect(visitorFancyboxRedirect.linkHref).toBe(
-			'https://example.com/out'
-		);
-		expect(visitorFancyboxRedirect.linkClasses).toContain(
+		expect(visitorFancyboxWithUrl.showLink).toBe(true);
+		expect(visitorFancyboxWithUrl.isSimpleLink).toBe(false);
+		expect(visitorFancyboxWithUrl.linkClasses).not.toContain(
 			'modula-simple-link'
 		);
+		expect(visitorFancyboxWithUrl.linkAttrs['data-modula-item-url']).toBe(
+			'https://example.com/out'
+		);
+		expect(
+			visitorFancyboxWithUrl.linkAttrs['data-modula-item-url-target']
+		).toBe('_blank');
 
 		const visitorFancyboxFollow = getItemTileViewModel(
 			rawItem({ url: 'https://example.com/a-full.jpg' }),

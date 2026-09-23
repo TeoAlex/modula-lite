@@ -140,7 +140,10 @@ export default function VideoGalleryMainPlayer({
 								typeof event.target.mute === 'function'
 							) {
 								event.target.mute();
-							} else if (autoplay && userHasInteractedRef.current) {
+							} else if (
+								autoplay &&
+								userHasInteractedRef.current
+							) {
 								playVideoGalleryPlayer({
 									kind: 'youtube',
 									player: event.target,
