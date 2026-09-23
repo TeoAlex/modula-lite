@@ -1,4 +1,4 @@
-= 3.0.9 - xx.xx.2026 =
+= 3.0.9 - 23.09.2026 =
 Fixed: Beta Video gallery main player starts on the first poster click (marking user interaction no longer remounts the provider mid-gesture).
 Fixed: Classic gallery drag reorder no longer shifts items off-by-one on Update.
 Fixed: Gallery listing keeps search/status/Trash toolbar when another SHOW status still has items (empty Published no longer hides trash).
