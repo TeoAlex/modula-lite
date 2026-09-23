@@ -7,8 +7,31 @@
 import {
 	buildFilterImageUsageCounts,
 	countFilterableGalleryImages,
+	formatFilterCountToken,
+	formatFilterLabelWithCount,
 	resolveFilterBarUsageCounts,
 } from './filterImageUsageCounts';
+
+describe('formatFilterLabelWithCount', () => {
+	it('wraps the usage count in parentheses when counts are shown', () => {
+		expect(formatFilterLabelWithCount('All', 48, true)).toBe('All (48)');
+		expect(formatFilterLabelWithCount('Nature', 12, true)).toBe(
+			'Nature (12)'
+		);
+	});
+
+	it('omits the count when showCount is off', () => {
+		expect(formatFilterLabelWithCount('All', 48, false)).toBe('All');
+		expect(formatFilterLabelWithCount('Nature', 12, false)).toBe('Nature');
+	});
+});
+
+describe('formatFilterCountToken', () => {
+	it('wraps the number in parentheses', () => {
+		expect(formatFilterCountToken(48)).toBe('(48)');
+		expect(formatFilterCountToken(0)).toBe('(0)');
+	});
+});
 
 describe('resolveFilterBarUsageCounts', () => {
 	it('prefers bootstrap catalog usage counts over the first-page item slice', () => {

@@ -52,6 +52,22 @@ _Avoid_: Try the beta (that is a duplicate), migrate (the one-shot last-writer p
 The React app that loads in wp-admin when you open a Beta gallery (`gallery-editor`).
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
+**Gallery editor history**:
+The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps and custom-grid layout steps on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
+_Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (there is none)
+
+**History jump**:
+Restoring a gallery editor history entry and truncating every step after it. Past and future entries are both jump targets; it is not N× undo with redo preserved.
+_Avoid_: Multi-undo, scrub, time-travel with redo
+
+**History clear**:
+Emptying gallery editor history while keeping the current document as the sole checkpoint. Does not change form or preview content by itself. Confirm before clearing.
+_Avoid_: Reset gallery, discard unsaved, sync checkpoint (that is the save/refetch path)
+
+**Custom-grid item cell**:
+The custom-grid placement of a gallery item on the settings-editor preview: origin (`gridX`, `gridY`), span (`width` × `height`), and lock (`gridLocked`). Floor for gallery tiles stays 2×2. Not an album member cell.
+_Avoid_: Album member cell, Packery position, RGL layout row (implementation)
+
 **Classic gallery editor**:
 The wp-admin gallery screen for a gallery that is not a Beta gallery: metaboxes and Backbone grid, no React takeover.
 _Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
@@ -125,7 +141,7 @@ Restore of a Beta gallery that has a classic settings backup: restores flat `mod
 _Avoid_: Convert to new editor, Convert to classic, Switch to old editor, flag-only clear of `_modula_beta`
 
 **Gallery WP-CLI**:
-WP-CLI group `wp modula gallery` for galleries only: list classic vs Beta, and run Convert to new editor / Restore classic editor through the same PHP seams as the listing. Not Try the beta. Not albums in v1.
+WP-CLI group `wp modula gallery` for galleries only: list classic vs Beta, and run Convert to new editor / Restore classic editor through the same PHP seams as the listing. Not Try the beta. Not albums in v1. Usage: `includes/v2/cli/README.md`.
 _Avoid_: Convert to v3, migrate galleries, wp modula convert-beta
 
 **Listing row badge**:
@@ -276,6 +292,10 @@ _Avoid_: Publicly viewable, publicly readable, can show gallery (ambiguous with 
 Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gallery. Hidden in the settings-editor preview.
 _Avoid_: Frontend UI, backend extras
 
+**Theme-inherited visitor controls**:
+Beta setting: when on, Modula does not paint opinionated skins on pagination controls and filter-bar controls so the active theme can style them. Layout/position chrome and user-set control colors still apply. Default on for newly created Beta galleries; existing galleries keep plugin paint until enabled. Classic stack out of scope.
+_Avoid_: Unstyled controls (implies no layout), remove all Modula CSS, classic Load more theme inherit
+
 **Modula comment**:
 A WordPress comment of type `modula_comment` on a gallery, tied to a gallery item. It shows in the visitor lightbox, not on the attachment page.
 _Avoid_: comments through Modula, WordPress comment (core comments on posts, pages, or attachments)
@@ -389,12 +409,36 @@ Where a media folder lives: local WordPress, or a storage connection as a remote
 _Avoid_: Offload connection, location (that is media folder location: which folder an object belongs to), path, hybrid local+cloud folder
 
 **Foldable object**:
-An attachment or a registered post/CPT (or plugin row, when enabled) that can be assigned to media folders.
+An attachment or a registered post/CPT (or plugin row, when enabled) that can be assigned to media folders and collections.
 _Avoid_: Media file (too narrow once CPTs are included), library item, gallery item (that is a tile in a gallery)
 
 **Uncategorized**:
-The empty membership state: a foldable object with no media folder assignment. Deleting a media folder returns its objects here; it does not delete the objects.
+The empty membership state: a foldable object with no media folder assignment. Deleting a media folder returns its objects here; it does not delete the objects. Collections are unrelated.
 _Avoid_: Trash, unassigned folder (as a real media folder row), Uncategorised (spelling)
+
+**Collection**:
+A coloured label on foldable objects for cross-cutting organization. An object has 0..1 media folder location and 0..N collections. A collection is not a media folder: no nesting, no folder residence, no storage prefix. Deleting a collection removes only that label.
+_Avoid_: Multi-folder filing, tag (too generic), category, album (Modula CPT)
+
+**Folders workspace**:
+The dedicated wp-admin app for organizing foldable objects (own shell: views, grid/list, discovery). Distinct from the Media Library sidebar and media modal folder column, which stay available wherever WordPress picks media.
+_Avoid_: Filorium clone, Media Library replacement, upload.php takeover only
+
+**Folders entitlement**:
+Host-gated unlock of paid folders features (Collections, colors, discovery, ZIP, etc.), passed into `wpchill-folders` the same way storage is — typically Compatible Pro. Not a separate Folders Pro plugin.
+_Avoid_: Filorium Pro, wpchill-folders Pro, Lite lock inside the library without a host flag
+
+**Favorite**:
+A per-site star on a foldable object for quick access in the Folders workspace. Shared for everyone on the site (not a private per-user pin). Not a media folder and not a collection.
+_Avoid_: Bookmark, pin, startup view
+
+**Attachment usage**:
+Known references to an attachment in post and page content and featured images, maintained as content is saved. Shown as a count before delete; Empty Trash must not permanently remove attachments that still have known usage. Not a guarantee for theme, widget, or third-party option references.
+_Avoid_: Used-in panel (that is the Pro UI on top of this index), dependency scan, media health
+
+**Folders importer**:
+A one-way read of another media-folder plugin’s tree into media folders and memberships, without changing the source plugin’s data. Wave 1 targets FileBird, HappyFiles, and Real Media Library.
+_Avoid_: Folder import (filesystem → Media Library), Folder offload, sync
 
 **Startup view**:
 The All, Uncategorized, or media folder restored when that user opens the Media Library (`upload.php`) in this browser. It is last selected, not a pinned default. If that media folder no longer exists, All. The media modal does not restore it.
@@ -409,8 +453,8 @@ Filtering the media folder tree by name in the sidebar. A match nested under a n
 _Avoid_: Folder search, media search
 
 **Media folder location**:
-Which media folder a foldable object belongs to, shown and changeable from attachment details (media modal and attachment edit). Empty means Uncategorized.
-_Avoid_: File location (FileBird), path, directory, filesystem location
+Which media folder a foldable object belongs to, shown and changeable from attachment details (media modal and attachment edit). Empty means Uncategorized. Exclusive — one media folder or none; collections are separate.
+_Avoid_: File location (FileBird), path, directory, filesystem location, multi-folder filing
 
 **Source group**:
 A root in the organizer sidebar: All, Uncategorized, the media folder tree, and each storage connection.
@@ -461,7 +505,7 @@ A media folder (any folder residence) or an unmanaged prefix that a bound galler
 _Avoid_: Source (that is the source group), location, folder
 
 **Bound gallery**:
-A Beta gallery whose image tiles follow a bind target. Title, alt, and caption stay on the attachment; order, spans, content blocks, and other tile chrome stay on the gallery. New objects on the bind target become tiles; removing a tile is a bound-gallery exclusion. In the gallery editor (Pro chrome): bound gallery badge; attachment add paths, canvas file drop, and Replace are off; primary Add new opens a content block; caret still offers content block, video, video playlist, Instagram, and another gallery. v1 does not change or clear the bind target from the editor; create stays on the Media Library organizer row action.
+A Beta gallery whose image tiles follow a bind target. Title, alt, and caption stay on the attachment; order, spans, content blocks, and other tile chrome stay on the gallery. New objects on the bind target become tiles; removing a tile is a bound-gallery exclusion. In the gallery editor (Pro chrome): bound gallery badge; attachment add paths, canvas file drop, and Replace are off; primary Add new opens a content block; caret still offers content block, video, video playlist, Instagram, and Content Galleries. v1 does not change or clear the bind target from the editor; create stays on the Media Library organizer row action.
 _Avoid_: FileBird Gallery (no Modula CPT), snapshot gallery, live folder (vague), classic gallery (bound gallery is Beta-only), synced gallery
 
 **Bound gallery badge**:

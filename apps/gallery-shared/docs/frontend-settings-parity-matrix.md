@@ -107,6 +107,7 @@ Legend:
 | enablePagination / infinite / loadMore             | paging mode | yes | paginationFromSettings                   | done   |
 | maxImagesCount\*                                   | per page    | yes | pagination slice                         | done   |
 | paginationColor / activePaginationColor / position | chrome CSS  | yes | GalleryDynamicStyle + PaginationControls | done   |
+| themeInheritControls                               | —           | yes | root class + chrome CSS gate            | done   |
 
 ## filters
 

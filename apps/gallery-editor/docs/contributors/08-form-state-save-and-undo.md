@@ -8,22 +8,28 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 
 ## Key files
 
-| File | Role |
-|------|------|
-| `form/useGallerySettingsForm.js` | TanStack `useForm`, baseline ref, submit → PATCH |
-| `form/GallerySettingsFormContext.js` | Provider exposing form bundle |
-| `form/useGallerySettingsUndoRedo.js` | Debounced history (400ms, max 50 steps) |
-| `logic/buildPatchPayload.js` | Minimal diff vs `baselineRef` |
-| `logic/collectPatchValidationErrors.js` | Validates patch keys only; skips hidden fields |
-| `logic/validateFieldValue.js` | Per-field schema validation |
-| `logic/groupedSettingsNormalize.js` | Coerce empty performance strings before compare |
-| `query/usePatchGallerySettingsV2Mutation.js` | `PATCH modula/v2/gallery/{id}/settings` |
-| `query/useGallerySettingsV2Query.js` | `GET` same route for initial load |
-| `components/TakeoverSettingsAutosave.jsx` | 700ms debounced autosave in takeover |
-| `components/EditorSaveBar.jsx` | Manual save + undo/redo in metabox |
-| `context/TakeoverSaveStatusContext.js` | Serializes concurrent persist tasks |
-| `components/SettingsUndoRedoControls.jsx` | Undo/redo UI |
-| `hooks/useGallerySettingsUndoRedoShortcuts.js` | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z |
+| File                                                     | Role                                                                                                                  |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `form/useGallerySettingsForm.js`                         | TanStack `useForm`, baseline ref, submit → PATCH                                                                      |
+| `form/GallerySettingsFormContext.js`                     | Provider exposing form bundle                                                                                         |
+| `form/useGallerySettingsUndoRedo.js`                     | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier |
+| `utils/galleryEditorHistory.js`                          | Typed client-side stack (`settings` \| `layout`), max 50 steps, drop layout, history jump, history clear               |
+| `utils/galleryEditorHistoryPresentation.js`              | Timeline helpers: settings from→to diffs, relative time, JUST NOW / EARLIER groups                                    |
+| `utils/customGridItemCells.js`                           | Snapshot/merge custom-grid item cells by gallery item id                                                              |
+| `utils/customGridLayoutHistory.js`                       | Drag/resize/lock step labels + commit/restore helpers for layout history                                              |
+| `utils/galleryEditorLayoutHistoryHygiene.js`             | Drop layout steps when leaving custom-grid or when a settings/effect repack mutates cells                             |
+| `logic/buildPatchPayload.js`                             | Minimal diff vs `baselineRef`                                                                                         |
+| `logic/collectPatchValidationErrors.js`                  | Validates patch keys only; skips hidden fields                                                                        |
+| `logic/validateFieldValue.js`                            | Per-field schema validation                                                                                           |
+| `logic/groupedSettingsNormalize.js`                      | Coerce empty performance strings before compare                                                                       |
+| `query/usePatchGallerySettingsV2Mutation.js`             | `PATCH modula/v2/gallery/{id}/settings`                                                                               |
+| `query/useGallerySettingsV2Query.js`                     | `GET` same route for initial load                                                                                     |
+| `components/TakeoverSettingsAutosave.jsx`                | 700ms debounced autosave in takeover                                                                                  |
+| `components/EditorSaveBar.jsx`                           | Manual save + undo/redo in metabox                                                                                    |
+| `context/TakeoverSaveStatusContext.js`                   | Serializes concurrent persist tasks                                                                                   |
+| `components/SettingsUndoRedoControls.jsx`                | Undo/redo UI                                                                                                          |
+| `components/preview/GalleryEditorHistoryJumpControl.jsx` | Status-bar last-step → Settings history timeline popover (jump truncate + clear)                                      |
+| `hooks/useGallerySettingsUndoRedoShortcuts.js`           | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z                                                                                          |
 
 ## Data flow
 
@@ -38,9 +44,9 @@ GET settings → useGallerySettingsForm(initial)
 
 ### Dirty tracking (two mechanisms)
 
-| Mechanism | Used for |
-|-----------|----------|
-| TanStack `isDirty` | Metabox Save button enablement |
+| Mechanism                       | Used for                                       |
+| ------------------------------- | ---------------------------------------------- |
+| TanStack `isDirty`              | Metabox Save button enablement                 |
 | `buildPatchPayload` vs baseline | Takeover autosave (does not rely on `isDirty`) |
 
 ### Save paths
@@ -49,7 +55,9 @@ GET settings → useGallerySettingsForm(initial)
 
 **Takeover:** `TakeoverSettingsAutosave` subscribes to `form.values`, debounces 700ms, runs PATCH via `runPersistTask` when patch non-empty and valid.
 
-**Undo/redo:** Client-only stack; does not PATCH until the next autosave or manual save.
+**Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it — status-bar last-step label opens the Settings history timeline popover (`GalleryEditorHistoryJumpControl`). History clear empties the stack to the current checkpoint (ConfirmDialog) without changing form/preview content.
+
+Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
 
 ## Server (PHP)
 
@@ -60,6 +68,7 @@ GET settings → useGallerySettingsForm(initial)
 1. New validation rule: extend `validateFieldValue.js` for the JSON Schema subset, or add sanitizer rules in PHP (server is authoritative).
 2. New save side-effect after PATCH: prefer mutation `onSuccess` in `usePatchGallerySettingsV2Mutation.js` or caller hook — avoid duplicate PATCH calls.
 3. New persist path in preview (items, not settings): use upload API via `runPersistTask` / `TakeoverSaveStatusContext`, not settings PATCH.
+4. New settings/effect path that mutates custom-grid item cells while type stays custom-grid: call `dropGalleryEditorLayoutStepsIfNeeded`. Do not couple cell coords into a settings step.
 
 ## Related docs
 
@@ -72,4 +81,7 @@ GET settings → useGallerySettingsForm(initial)
 - [ ] Metabox: Save disabled when clean; enabled after edit; errors show in save bar
 - [ ] Takeover: autosave after edit; "Saving… / Saved" status; no lost edits on rapid changes
 - [ ] Undo/redo restores form; autosave persists undone state when debounce fires
+- [ ] Status-bar last-step opens history timeline; jump restores that snapshot and drops redo future
+- [ ] Popover Undo/Redo keep the panel open; Clear history confirms then empties the stack
+- [ ] Light and dark resolved appearance both paint the timeline via flyout tokens
 - [ ] Invalid value blocks PATCH with client error message

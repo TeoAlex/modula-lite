@@ -21,7 +21,8 @@ const BOUND = {
 	targetType: 'media_folder',
 	displayName: 'Weddings',
 	missing: false,
-	openInMediaLibraryUrl: 'https://example.test/wp-admin/upload.php?wpchill_folder=1',
+	openInMediaLibraryUrl:
+		'https://example.test/wp-admin/upload.php?wpchill_folder=1',
 	hiddenItems: [],
 };
 
@@ -49,7 +50,7 @@ describe('bound gallery Add New policy', () => {
 		expect(boundGalleryPrimaryAddNewAction(null)).toBe('library');
 	});
 
-	it('keeps caret rows for content block / video / playlist / Instagram / another gallery', () => {
+	it('keeps caret rows for content block / video / playlist / Instagram / Content Galleries', () => {
 		const rows = [
 			{ id: 'upload' },
 			{ id: 'zip' },

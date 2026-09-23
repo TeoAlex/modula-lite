@@ -138,7 +138,7 @@ const ModulaGallerySearch = props => {
     if (!inputRef.current) {
       return undefined;
     }
-    let galleriesArray = [];
+    const galleriesArray = [];
     if (galleries != undefined && 0 == galleriesArray.length) {
       galleries.forEach(gallery => {
         galleriesArray.push({
@@ -164,11 +164,11 @@ const ModulaGallerySearch = props => {
       dropdownClass: 'selectize-dropdown modula-gallery-picker-dropdown',
       options: options.concat(galleriesArray),
       render: {
-        option: function (item, escape) {
+        option(item, escape) {
           return '<div>' + '<span className="title">' + item.label + '<span className="name"> (#' + escape(item.value) + ')</span>' + '</div>';
         }
       },
-      load: function (query, callback) {
+      load(query, callback) {
         if (!query.length) {
           return callback();
         }
