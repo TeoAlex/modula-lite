@@ -9,7 +9,7 @@
 import { shouldShowCreateOnlyEmptyState } from './listingEmptyState';
 
 describe('listingEmptyState', () => {
-	it('reserves the create-only empty state for a library with no SHOW rows', () => {
+	it('reserves the create-only empty state for a listing with no SHOW rows', () => {
 		expect(
 			shouldShowCreateOnlyEmptyState({
 				publish: 0,
