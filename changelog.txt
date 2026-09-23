@@ -1,4 +1,5 @@
 = 3.0.9 - xx.xx.2026 =
+Fixed: Beta Video gallery main player starts on the first poster click (marking user interaction no longer remounts the provider mid-gesture).
 Added: Beta setting “Let the theme style pagination and filters” — when on, Modula skips opinionated skins on pagination and filter-bar controls so the active theme can style them (colors still apply). On by default for newly created Beta galleries; existing galleries keep today’s plugin paint until enabled.
 Compat: Admin notice and Settings → Diagnostics “Fix Custom URL links” opt-in tool switches Fancybox galleries that still have Custom URLs to Image click “Lightbox, or link when set” (hybrid), restoring pre-3.0 tile `href` / modula-simple-link behavior. No silent meta rewrite on upgrade; dismiss hides the notice permanently while Diagnostics stays available to re-run.
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
