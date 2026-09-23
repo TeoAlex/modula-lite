@@ -292,6 +292,10 @@ _Avoid_: Publicly viewable, publicly readable, can show gallery (ambiguous with 
 Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gallery. Hidden in the settings-editor preview.
 _Avoid_: Frontend UI, backend extras
 
+**Theme-inherited visitor controls**:
+Beta setting: when on, Modula does not paint opinionated skins on pagination controls and filter-bar controls so the active theme can style them. Layout/position chrome and user-set control colors still apply. Default on for newly created Beta galleries; existing galleries keep plugin paint until enabled. Classic stack out of scope.
+_Avoid_: Unstyled controls (implies no layout), remove all Modula CSS, classic Load more theme inherit
+
 **Modula comment**:
 A WordPress comment of type `modula_comment` on a gallery, tied to a gallery item. It shows in the visitor lightbox, not on the attachment page.
 _Avoid_: comments through Modula, WordPress comment (core comments on posts, pages, or attachments)
