@@ -165,6 +165,7 @@ return array(
 		'filters.filterPositioning::top_bottom'       => 'Duplicate filter bars above and below.',
 		'filters.filterPositioning::left_right'       => 'Duplicate filter bars on left and right.',
 		'video.showPlaylistScrollbar'               => 'When off, the playlist scrollbar stays hidden and visitors can drag the thumb strip to scroll. When on, the native scrollbar is shown and drag is off.',
+		'video.maxHeight'                           => 'Caps player and playlist height together. Prefer vh for viewport fit, or px for a fixed cap. With playlist below, the player shrinks so thumbs stay visible.',
 	),
 	'toggleOnOff'        => array(
 		'video.showPlaylistScrollbar' => array(

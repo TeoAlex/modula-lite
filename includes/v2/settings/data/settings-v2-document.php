@@ -3622,6 +3622,13 @@ return array(
 				'editorLabel'       => 'Show playlist scrollbar',
 				'editorDescription' => 'When off, the scrollbar stays hidden and visitors can drag the thumb strip to scroll.',
 			),
+			'maxHeight'            =>
+			array(
+				'type'              => 'string',
+				'default'           => '100vh',
+				'editorLabel'       => 'Max height',
+				'editorDescription' => 'Caps the height of the player and playlist together. Use vh (viewport height) or px, for example 100vh or 800px. With the playlist below, the player shrinks so the thumbs stay in view.',
+			),
 			'autoplayVideos'       =>
 			array(
 				'type'          => 'boolean',

@@ -369,6 +369,7 @@ export const EDITOR_UI_BY_PATH = {
 
 	'video.playlistPosition': { sortIndex: 10 },
 	'video.showPlaylistScrollbar': { sortIndex: 15 },
+	'video.maxHeight': { sortIndex: 18 },
 	'video.autoplayVideos': { sortIndex: 20 },
 	'video.loopVideos': { sortIndex: 30 },
 	'video.showVideoIcon': { sortIndex: 40 },

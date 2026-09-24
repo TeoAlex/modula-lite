@@ -32,6 +32,7 @@ import { buildFilterBarDynamicCss } from '../utils/buildFilterBarDynamicCss';
 import { buildPaginationDynamicCss } from '../utils/buildPaginationDynamicCss';
 import { resolveGalleryWidthCss } from '../utils/resolveGalleryWidthCss';
 import { resolveGalleryAlignmentCss } from '../utils/resolveGalleryAlignmentCss';
+import { resolveVideoMaxHeightCss } from '../utils/resolveVideoMaxHeightCss';
 import { clampMasonryGalleryWidth } from '../utils/clampMasonryGalleryWidth';
 
 function safeNumber(value) {
@@ -669,6 +670,10 @@ export default function GalleryDynamicStyle() {
 		css += `${root} .modula-video-tile-preview.is-active ~ .modula-video-icon,${root} .modula-video-tile-preview.is-autoplay ~ .modula-video-icon{opacity:0;}`;
 
 		if (config.type === 'video') {
+			const videoMaxHeight = resolveVideoMaxHeightCss(
+				config.video?.maxHeight ?? groupedVideo.maxHeight
+			);
+			css += `${root}{--modula-video-max-height:${videoMaxHeight};}`;
 			/*
 			 * Style frame chrome for Video layout: main player + every playlist
 			 * thumb (not only `.current-item`). Classic Pro only framed the active

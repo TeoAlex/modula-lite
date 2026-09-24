@@ -1600,6 +1600,15 @@ return array(
 							),
 						),
 						array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.maxHeight',
+							'fieldPresentation' => 'embedded',
+							'visibleWhen'       => array(
+								'path' => 'general.type',
+								'eq'   => 'video',
+							),
+						),
+						array(
 							'type'        => 'field',
 							'groupedPath' => 'video.autoplayVideos',
 							'icon'        => 'next',

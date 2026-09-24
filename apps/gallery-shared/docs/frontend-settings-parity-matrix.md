@@ -101,6 +101,7 @@ Legend:
 | story.\*           | story carousel     | yes | StoryLayout           | done   |
 | showcase.\*        | portfolio strip    | yes | ShowcaseLayout        | done   |
 | video.showPlaylistScrollbar | playlist chrome | yes | VideoLayout + drag scroll | done |
+| video.maxHeight | Video wrap max-height | yes | GalleryDynamicStyle CSS var + SCSS | done |
 
 ## pagination
 

@@ -220,6 +220,13 @@
 			}
 		},
 		{
+			"pathPattern": "^video\\.maxHeight$",
+			"when": {
+				"path": "general.type",
+				"eq": "video"
+			}
+		},
+		{
 			"pathPattern": "^video\\.autoplayVideos$",
 			"when": {
 				"all": [

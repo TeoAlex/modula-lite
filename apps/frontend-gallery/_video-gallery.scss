@@ -1,6 +1,9 @@
 .modula .modula-video {
 	.modula-video-player-wrap {
 		position: relative;
+		max-height: var(--modula-video-max-height, 100vh);
+		overflow: hidden;
+		box-sizing: border-box;
 	}
 
 	.modula-video-player-wrap.playlist_right {
@@ -12,6 +15,8 @@
 	.modula-video-player-wrap.playlist_right .modula-video-main-item {
 		width: 80%;
 		position: relative;
+		max-height: 100%;
+		min-height: 0;
 	}
 
 	.modula-video-player-wrap.playlist_right .modula-video-items-wrap {
@@ -25,6 +30,9 @@
 	 * Without min/max-width containment, the horizontal flex strip's
 	 * min-content (and shared item `width: 100%`) expands past the viewport
 	 * at gallery width 100%. Extra thumbs scroll inside the strip.
+	 *
+	 * Max-height cap: player flex-shrinks so the playlist strip stays inside
+	 * the wrap (no page scroll solely from uncapped player+playlist height).
 	 */
 	.modula-video-player-wrap.playlist_bottom {
 		display: flex;
@@ -33,12 +41,29 @@
 		min-width: 0;
 	}
 
-	.modula-video-player-wrap.playlist_bottom .modula-video-main-item,
+	.modula-video-player-wrap.playlist_bottom .modula-video-main-item {
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		min-height: 0;
+		position: relative;
+		flex: 1 1 auto;
+	}
+
 	.modula-video-player-wrap.playlist_bottom .modula-video-items-wrap {
 		width: 100%;
 		max-width: 100%;
 		min-width: 0;
 		position: relative;
+		flex: 0 0 auto;
+	}
+
+	.modula-video-player-wrap.playlist_bottom .modula-video-main-item-aspect {
+		padding-top: 0;
+		aspect-ratio: 16 / 9;
+		width: 100%;
+		height: auto;
+		max-height: 100%;
 	}
 
 	.modula-video-player-wrap.playlist_right .modula-video-items {

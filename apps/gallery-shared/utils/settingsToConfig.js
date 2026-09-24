@@ -39,6 +39,7 @@ import {
 } from './mergeLegacyJsConfig';
 import { clampMasonryGalleryWidth } from './clampMasonryGalleryWidth';
 import { normalizeGalleryAlignment } from './resolveGalleryAlignmentCss';
+import { resolveVideoMaxHeightCss } from './resolveVideoMaxHeightCss';
 import { coerceLightboxClickMode } from './resolveGalleryItemLink';
 
 /**
@@ -634,6 +635,7 @@ export function settingsToConfig(settings, opts = {}) {
 							video.playlistPosition === 'bottom'
 								? 'bottom'
 								: 'right',
+						maxHeight: resolveVideoMaxHeightCss(video.maxHeight),
 						showPlaylistScrollbar:
 							video.showPlaylistScrollbar === true ||
 							video.showPlaylistScrollbar === 1 ||
