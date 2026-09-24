@@ -76,6 +76,24 @@
 		margin-top: 10px;
 	}
 
+	/*
+	 * Playlist chrome: scrollbar hidden by default (see showPlaylistScrollbar).
+	 * Drag-to-scroll is wired in JS when this modifier is present.
+	 */
+	.modula-video-items--scrollbar-hidden {
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+		cursor: grab;
+
+		&:active {
+			cursor: grabbing;
+		}
+	}
+
+	.modula-video-items--scrollbar-hidden::-webkit-scrollbar {
+		display: none;
+	}
+
 	.modula-video-main-item-content,
 	.modula-video-main-item-aspect {
 		position: relative;

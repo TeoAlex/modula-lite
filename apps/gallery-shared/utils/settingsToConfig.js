@@ -634,6 +634,10 @@ export function settingsToConfig(settings, opts = {}) {
 							video.playlistPosition === 'bottom'
 								? 'bottom'
 								: 'right',
+						showPlaylistScrollbar:
+							video.showPlaylistScrollbar === true ||
+							video.showPlaylistScrollbar === 1 ||
+							video.showPlaylistScrollbar === '1',
 						autoplayVideos:
 							video.autoplayVideos === true ||
 							video.autoplayVideos === 1 ||

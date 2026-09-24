@@ -276,6 +276,7 @@ class Field_Registry {
 		'autoplay_thumbnail' => array( 'group' => 'video', 'key' => 'autoplayThumbnail' ),
 		'preview_video_off_hint' => array( 'group' => 'video', 'key' => 'previewVideoOffHint' ),
 		'playlist_position' => array( 'group' => 'video', 'key' => 'playlistPosition' ),
+		'show_playlist_scrollbar' => array( 'group' => 'video', 'key' => 'showPlaylistScrollbar' ),
 		'protection' => array( 'group' => 'protection', 'key' => 'protection' ),
 		'protection_section_basics' => array( 'group' => 'protection', 'key' => 'sectionBasics' ),
 		'right_click_message' => array( 'group' => 'protection', 'key' => 'rightClickMessage' ),

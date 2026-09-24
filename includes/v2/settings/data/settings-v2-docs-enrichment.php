@@ -163,8 +163,13 @@ return array(
 		'filters.filterPositioning::right'            => 'Filter bar along the right side.',
 		'filters.filterPositioning::top_bottom'       => 'Duplicate filter bars above and below.',
 		'filters.filterPositioning::left_right'       => 'Duplicate filter bars on left and right.',
+		'video.showPlaylistScrollbar'               => 'When off, the playlist scrollbar stays hidden and visitors can drag the thumb strip to scroll. When on, the native scrollbar is shown and drag is off.',
 	),
 	'toggleOnOff'        => array(
+		'video.showPlaylistScrollbar' => array(
+			'on'  => 'The native playlist scrollbar is visible; drag-to-scroll is off.',
+			'off' => 'The scrollbar is hidden; visitors can drag the thumb strip to scroll.',
+		),
 		'story.infinite'              => array(
 			'on'  => 'After the last image, the story starts again from the beginning.',
 			'off' => 'Playback stops after the last image.',

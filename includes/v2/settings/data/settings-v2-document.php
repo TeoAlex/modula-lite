@@ -3615,6 +3615,13 @@ return array(
 					'bottom' => 'Bottom',
 				),
 			),
+			'showPlaylistScrollbar' =>
+			array(
+				'type'              => 'boolean',
+				'default'           => false,
+				'editorLabel'       => 'Show playlist scrollbar',
+				'editorDescription' => 'When off, the scrollbar stays hidden and visitors can drag the thumb strip to scroll.',
+			),
 			'autoplayVideos'       =>
 			array(
 				'type'          => 'boolean',

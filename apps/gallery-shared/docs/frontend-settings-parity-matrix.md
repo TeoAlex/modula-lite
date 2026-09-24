@@ -100,6 +100,7 @@ Legend:
 | slider.\* carousel | Fancyapps carousel | yes | SliderLayout          | done   |
 | story.\*           | story carousel     | yes | StoryLayout           | done   |
 | showcase.\*        | portfolio strip    | yes | ShowcaseLayout        | done   |
+| video.showPlaylistScrollbar | playlist chrome | yes | VideoLayout + drag scroll | done |
 
 ## pagination
 

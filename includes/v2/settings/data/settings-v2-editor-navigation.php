@@ -1591,6 +1591,15 @@ return array(
 							),
 						),
 						array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.showPlaylistScrollbar',
+							'fieldPresentation' => 'embedded',
+							'visibleWhen'       => array(
+								'path' => 'general.type',
+								'eq'   => 'video',
+							),
+						),
+						array(
 							'type'        => 'field',
 							'groupedPath' => 'video.autoplayVideos',
 							'icon'        => 'next',
