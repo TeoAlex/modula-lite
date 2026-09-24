@@ -1625,10 +1625,56 @@ return array(
 					'items' =>
 					array(
 						array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.showVideoIcon',
+							'fieldPresentation' => 'embedded',
+							'visibleWhen'       => array(
+								'path' => 'general.type',
+								'eq'   => 'video',
+							),
+						),
+						array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.videoIconColor',
+							'fieldPresentation' => 'embedded',
+							'visibleWhen'       => array(
+								'path' => 'general.type',
+								'eq'   => 'video',
+							),
+						),
+						array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.playIconSize',
+							'fieldPresentation' => 'embedded',
+							'visibleWhen'       => array(
+								'path' => 'general.type',
+								'eq'   => 'video',
+							),
+						),
+						array(
 							'type'         => 'drill',
 							'label'        => 'Play badge',
 							'icon'         => 'image',
 							'summaryKind'  => 'playBadge',
+							'visibleWhen'  => array(
+								'path' => 'general.type',
+								'eq'   => 'video',
+							),
+							'groupedPaths' =>
+							array(
+								0 => 'video.videoIconIcon',
+								1 => 'video.customVideoIcon',
+							),
+						),
+						array(
+							'type'         => 'drill',
+							'label'        => 'Play badge',
+							'icon'         => 'image',
+							'summaryKind'  => 'playBadge',
+							'visibleWhen'  => array(
+								'path' => 'general.type',
+								'neq'  => 'video',
+							),
 							'groupedPaths' =>
 							array(
 								0 => 'video.showVideoIcon',

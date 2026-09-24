@@ -51,17 +51,35 @@ Hidden when Gallery type is **Video**.
 
 ## In the grid
 
-### Play badge
-
-The mark that tells a visitor a tile is a video, not a photo.
-
-#### Show the play badge
+### Show the play badge
 
 Displays a play badge on items detected as video.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
+
+On **Video** galleries these controls sit on the Video sidebar surface. On other gallery types they live inside the Play badge drill.
+
+### Colour
+
+Colour of the built-in play badge.
+
+On **Video** galleries this sits on the Video sidebar surface (when the play badge is on). On other gallery types it lives inside the Play badge drill.
+
+### Size
+
+0 scales the badge with the tile. Anything else pins it to that many pixels.
+
+Enter three values: **desktop**, then **tablet**, then **mobile**.
+
+On **Video** galleries this sits on the Video sidebar surface (when the play badge is on). On other gallery types it lives inside the Play badge drill.
+
+### Play badge
+
+The mark that tells a visitor a tile is a video, not a photo.
+
+On **Video** galleries this drill holds only the badge icon and custom image; show, colour, and size are on the surface above. On other gallery types the full play-badge set lives here.
 
 #### Badge
 
@@ -70,16 +88,6 @@ Built-in badge style when not using a custom image.
 #### Image file
 
 A square PNG with transparency works best. When set, this image is used instead of the Badge preset.
-
-#### Colour
-
-Colour of the built-in play badge.
-
-#### Size
-
-0 scales the badge with the tile. Anything else pins it to that many pixels.
-
-Enter three values: **desktop**, then **tablet**, then **mobile**.
 
 ---
 

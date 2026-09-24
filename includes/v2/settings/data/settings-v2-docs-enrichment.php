@@ -61,7 +61,7 @@ return array(
 		'advanced::Performance'          => 'Lazy loading and image compression for faster pages.',
 		'advanced::Image proofing'       => 'Let clients select and approve images privately.',
 		'video::Playlist position'       => 'Where the video list appears relative to the main player.',
-		'video::Play badge'              => 'The mark that tells a visitor a tile is a video, not a photo.',
+		'video::Play badge'              => 'The mark that tells a visitor a tile is a video, not a photo. On Video galleries this drill holds badge icon and custom image; show, colour, and size sit on the surface above.',
 		'video::Hover preview'           => 'A short silent clip that plays in the tile while the pointer is on it.',
 	),
 	'sectionVisibility'  => array(
@@ -72,6 +72,7 @@ return array(
 		'lightbox'               => 'Hidden when Gallery type is **Slider**, **Story**, or **Video**.',
 		'filters'                => 'Hidden for Slider, Story, Video, BnB, and Parallax masonry galleries.',
 		'video'                  => 'Shown for galleries that can include videos (hidden for **Story** and **Slider**).',
+		'video::Play badge'      => 'On **Video** galleries: icon and custom image only. On other types: full play-badge set (show, icon, image, colour, size).',
 	),
 	'fieldDescriptions'  => array(
 		'general.type'                        => 'Chooses the overall layout style — masonry grid, uniform tiles, slider, story, video player, and more.',
