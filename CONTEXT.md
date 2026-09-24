@@ -316,6 +316,18 @@ _Avoid_: Mode, environment, backend flag
 The v2 nested settings document for a gallery: what the gallery editor form edits and PHP persists. Source of truth for that gallery’s settings.
 _Avoid_: Config, flat settings, jsConfig (legacy Pro keys are an input to deriving gallery config)
 
+**Gallery alignment**:
+Horizontal placement of a Beta gallery when its width is less than the content area: Left, Center, or Right. Lives next to gallery width in grouped settings. Default Center (including when the key is missing on existing Beta galleries). Gutenberg / shortcode `align*` wins when set; otherwise gallery alignment applies. Classic (non-Beta) galleries are unchanged.
+_Avoid_: Block alignment alone (that is the shortcode/block attribute), text alignment, image alignment (tile focal / last-row justify)
+
+**Video gallery max-height**:
+A max-height **cap** on the Beta Video gallery wrap (main player + playlist), not a fixed height. Default `100vh`; author can use `vh` or `px`. With playlist below, the player shrinks so the playlist stays in the viewport without page scroll. Classic video gallery unchanged.
+_Avoid_: general.height (creative/polaroid minimum height), fixed video height, lightbox size
+
+**Video playlist chrome**:
+Beta Video playlist overflow UX: scrollbar hidden by default; when hidden, drag-to-scroll is always on (no separate drag toggle); when the scrollbar is shown, drag is off. Classic video playlist unchanged.
+_Avoid_: Lightbox scrollbar, slider drag
+
 **Classic hover effect**:
 A single named hover look on gallery items (`pufrobo`, `lily`, `none`, …). Classic visitor applies it as one effect; slot paint (title / caption / social) follows that name. Not the Hover Effect Builder.
 _Avoid_: Hover preset (that is a Hover Effect Builder starting template), hover builder, effect CSS class name alone

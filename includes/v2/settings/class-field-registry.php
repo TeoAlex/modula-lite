@@ -229,6 +229,7 @@ class Field_Registry {
 		'pagination_color' => array( 'group' => 'pagination', 'key' => 'paginationColor' ),
 		'active_pagination_color' => array( 'group' => 'pagination', 'key' => 'activePaginationColor' ),
 		'pagination_position' => array( 'group' => 'pagination', 'key' => 'paginationPosition' ),
+		'theme_inherit_controls' => array( 'group' => 'pagination', 'key' => 'themeInheritControls' ),
 		'filters' => array( 'group' => 'filters', 'key' => 'filters' ),
 		'show_filter_bar' => array( 'group' => 'filters', 'key' => 'showFilterBar' ),
 		'filters_section_filters_list' => array( 'group' => 'filters', 'key' => 'sectionFiltersList' ),
