@@ -290,7 +290,11 @@ _Avoid_: Publicly viewable, publicly readable, can show gallery (ambiguous with 
 
 **Visitor chrome**:
 Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gallery. Hidden in the settings-editor preview.
-_Avoid_: Frontend UI, backend extras
+_Avoid_: Frontend UI, backend extras, visitor edit gallery link (editors only; not chrome for visitors)
+
+**Visitor edit gallery link**:
+Logged-in admin affordance on the visitor gallery: the “Edit gallery” link (`post-edit-link`) to that gallery’s admin edit screen. Shown above and below the gallery when the viewer can edit it. Not visitor chrome. Hidden in the settings-editor preview. Not on albums.
+_Avoid_: Edit Gallery button, Gutenberg Edit gallery control, visitor chrome
 
 **Theme-inherited visitor controls**:
 Beta setting: when on, Modula does not paint opinionated skins on pagination controls and filter-bar controls so the active theme can style them. Layout/position chrome and user-set control colors still apply. Default on for newly created Beta galleries; existing galleries keep plugin paint until enabled. Classic stack out of scope.
