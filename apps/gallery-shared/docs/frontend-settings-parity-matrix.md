@@ -14,6 +14,7 @@ Legend:
 | -------------- | ----------------- | --- | --------------------- | ---------- |
 | type           | layout routing    | yes | Gallery.jsx           | done       |
 | width          | gallery width CSS | yes | GalleryDynamicStyle   | done       |
+| alignment      | gallery horizontal placement | yes | GalleryDynamicStyle   | done       |
 | height [d,t,m] | creative height   | yes | layouts               | done       |
 | randomFactor   | packery           | yes | CreativeGalleryLayout | done       |
 | shuffle        | item order        | —   | —                     | php-item   |

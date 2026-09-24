@@ -76,6 +76,7 @@ return array(
 	'fieldDescriptions'  => array(
 		'general.type'                        => 'Chooses the overall layout style — masonry grid, uniform tiles, slider, story, video player, and more.',
 		'general.width'                       => 'How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.',
+		'general.alignment'                   => 'Where the gallery sits when it is narrower than the content area: Left, Center, or Right. Gutenberg or shortcode alignment overrides this when set.',
 		'general.height'                      => 'Packery canvas height for creative-gallery (and polaroid when Uniform size is off): desktop, tablet, and mobile. Values of 0 fall back to 800px. Not used when polaroid Uniform size is on.',
 		'general.randomFactor'                => 'Adds variety to tile sizes in Creative gallery. Higher values mean more uneven splits; 0 keeps a strict half-and-half look.',
 		'general.shuffle'                     => 'Shows images in a random order every time someone loads the page.',

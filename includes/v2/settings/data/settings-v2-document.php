@@ -151,6 +151,29 @@ return array(
 				'editorLabel'       => 'How wide the gallery is',
 				'editorDescription' => 'How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.',
 			),
+			'alignment'      =>
+			array(
+				'type'             => 'string',
+				'enum'             =>
+				array(
+					0 => 'left',
+					1 => 'center',
+					2 => 'right',
+				),
+				'default'          => 'center',
+				'editorLabel'      => 'Alignment',
+				'editorDescription' => 'Where the gallery sits when it is narrower than the content area. Gutenberg or shortcode alignment overrides this when set.',
+				'enumOptionLabels' =>
+				array(
+					'left'   => 'Left',
+					'center' => 'Center',
+					'right'  => 'Right',
+				),
+				'editorControl'    =>
+				array(
+					'kind' => 'segmentedEnum',
+				),
+			),
 			'height'         =>
 			array(
 				'type'              => 'array',

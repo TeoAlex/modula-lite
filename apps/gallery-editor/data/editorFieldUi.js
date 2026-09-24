@@ -21,7 +21,20 @@ export const EDITOR_UI_COMPOSITE_EQUAL_PAIR = {
 export const EDITOR_UI_BY_PATH = {
 	'general.type': { sortIndex: 10 },
 	'template.templateLayout': { sortIndex: 11 },
-	'general.width': { sortIndex: 20 },
+	'general.width': {
+		sortIndex: 20,
+		row: 'gen-width-align',
+		slot: 0,
+		compositeHeading: true,
+		compositeStackTitle: __('Width & alignment', 'modula-best-grid-gallery'),
+		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
+	},
+	'general.alignment': {
+		sortIndex: 20,
+		row: 'gen-width-align',
+		slot: 1,
+		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
+	},
 	'general.height': { sortIndex: 21 },
 	'general.shuffle': { sortIndex: 99 },
 	'general.uploadPosition': { sortIndex: 31 },

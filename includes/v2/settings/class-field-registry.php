@@ -26,6 +26,7 @@ class Field_Registry {
 		'type' => array( 'group' => 'general', 'key' => 'type' ),
 		'upload_position' => array( 'group' => 'general', 'key' => 'uploadPosition' ),
 		'width' => array( 'group' => 'general', 'key' => 'width' ),
+		'alignment' => array( 'group' => 'general', 'key' => 'alignment' ),
 		'height' => array( 'group' => 'general', 'key' => 'height' ),
 		'randomFactor' => array( 'group' => 'general', 'key' => 'randomFactor' ),
 		'shuffle' => array( 'group' => 'general', 'key' => 'shuffle' ),
