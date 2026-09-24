@@ -39,6 +39,13 @@
 		flex-direction: column;
 		max-width: 100%;
 		min-width: 0;
+		/*
+		 * Definite height so flex can allocate the player slot; max-height alone
+		 * left the 16:9 iframe taller than the slot (and iframes paint through
+		 * overflow:hidden), so thumbs sat on top of the video.
+		 */
+		height: var(--modula-video-max-height, 100vh);
+		max-height: var(--modula-video-max-height, 100vh);
 	}
 
 	.modula-video-player-wrap.playlist_bottom .modula-video-main-item {
@@ -47,7 +54,21 @@
 		min-width: 0;
 		min-height: 0;
 		position: relative;
-		flex: 1 1 auto;
+		flex: 1 1 0;
+		overflow: clip;
+		contain: paint;
+	}
+
+	.modula-video-player-wrap.playlist_bottom .modula-video-main-item-content,
+	.modula-video-player-wrap.playlist_bottom .modula-video-main-item-aspect {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-height: none;
+		padding-top: 0;
+		aspect-ratio: auto;
+		overflow: hidden;
 	}
 
 	.modula-video-player-wrap.playlist_bottom .modula-video-items-wrap {
@@ -56,14 +77,8 @@
 		min-width: 0;
 		position: relative;
 		flex: 0 0 auto;
-	}
-
-	.modula-video-player-wrap.playlist_bottom .modula-video-main-item-aspect {
-		padding-top: 0;
-		aspect-ratio: 16 / 9;
-		width: 100%;
-		height: auto;
-		max-height: 100%;
+		margin-top: 10px;
+		z-index: 1;
 	}
 
 	.modula-video-player-wrap.playlist_right .modula-video-items {
@@ -95,10 +110,6 @@
 		min-width: 0;
 		box-sizing: border-box;
 		margin-bottom: 10px;
-	}
-
-	.modula-video-player-wrap.playlist_bottom .modula-video-items-wrap {
-		margin-top: 10px;
 	}
 
 	/*

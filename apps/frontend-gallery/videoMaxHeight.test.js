@@ -24,24 +24,36 @@ describe('Beta Video gallery max-height', () => {
 	});
 
 	it('lets the main player shrink when the playlist is below', () => {
+		const wrapRule =
+			/\.modula-video-player-wrap\.playlist_bottom\s*\{[^}]+\}/s;
+		expect(videoGalleryScss).toMatch(wrapRule);
+		const wrapBody = videoGalleryScss.match(wrapRule)[0];
+		expect(wrapBody).toMatch(
+			/height:\s*var\(--modula-video-max-height,\s*100vh\)/
+		);
+
 		const mainRule =
 			/\.modula-video-player-wrap\.playlist_bottom \.modula-video-main-item\s*\{[^}]+\}/s;
 		expect(videoGalleryScss).toMatch(mainRule);
 		const mainBody = videoGalleryScss.match(mainRule)[0];
-		expect(mainBody).toMatch(/flex:\s*1\s+1\s+auto/);
+		expect(mainBody).toMatch(/flex:\s*1\s+1\s+0/);
 		expect(mainBody).toMatch(/min-height:\s*0/);
+		expect(mainBody).toMatch(/overflow:\s*clip/);
 
 		const aspectRule =
 			/\.modula-video-player-wrap\.playlist_bottom \.modula-video-main-item-aspect\s*\{[^}]+\}/s;
 		expect(videoGalleryScss).toMatch(aspectRule);
 		const aspectBody = videoGalleryScss.match(aspectRule)[0];
+		expect(aspectBody).toMatch(/position:\s*absolute/);
+		expect(aspectBody).toMatch(/inset:\s*0/);
 		expect(aspectBody).toMatch(/padding-top:\s*0/);
-		expect(aspectBody).toMatch(/max-height:\s*100%/);
-		expect(aspectBody).toMatch(/aspect-ratio:\s*16\s*\/\s*9/);
 
 		const itemsWrapRule =
-			/\.modula-video-player-wrap\.playlist_bottom \.modula-video-items-wrap\s*\{[^}]*flex:\s*0\s+0\s+auto/s;
+			/\.modula-video-player-wrap\.playlist_bottom \.modula-video-items-wrap\s*\{[^}]+\}/s;
 		expect(videoGalleryScss).toMatch(itemsWrapRule);
+		const itemsWrapBody = videoGalleryScss.match(itemsWrapRule)[0];
+		expect(itemsWrapBody).toMatch(/flex:\s*0\s+0\s+auto/);
+		expect(itemsWrapBody).toMatch(/z-index:\s*1/);
 	});
 
 	it('keeps playlist_right side thumbs scrollable inside the capped wrap', () => {
