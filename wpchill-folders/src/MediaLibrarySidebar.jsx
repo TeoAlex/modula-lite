@@ -97,6 +97,7 @@ import {
 	folderTransferBadgeVisible,
 	folderTransferFromPayload,
 	pollFolderTransferStatusRequest,
+	shouldRefreshLibraryForFolderTransfer,
 } from './folderTransferStatus';
 import {
 	ROW_ACTION_SLOT_MEDIA_FOLDER,
@@ -189,11 +190,26 @@ export default function MediaLibrarySidebar({
 		}
 		try {
 			const payload = await apiFetch(pollFolderTransferStatusRequest());
-			setFolderTransfer(folderTransferFromPayload(payload));
+			const next = folderTransferFromPayload(payload);
+			setFolderTransfer((previous) => {
+				if (
+					shouldRefreshLibraryForFolderTransfer(previous, next) &&
+					libraryMode !== 'list'
+				) {
+					refreshFolderLibrary(selected, mediaFrame);
+				}
+				return next;
+			});
 		} catch (err) {
 			setFolderTransfer(null);
 		}
-	}, [extraSourceGroups.length, storage]);
+	}, [
+		extraSourceGroups.length,
+		libraryMode,
+		mediaFrame,
+		selected,
+		storage,
+	]);
 
 	useEffect(() => {
 		refreshFolderTransferStatus();
@@ -985,6 +1001,7 @@ export default function MediaLibrarySidebar({
 			await loadTree(selected);
 			await refreshSourceGroupChildren(connectionId);
 			await refreshFolderTransferStatus();
+			refreshFolderLibrary(selected, mediaFrame);
 		} catch (err) {
 			setError(
 				restErrorMessage(
@@ -1007,6 +1024,7 @@ export default function MediaLibrarySidebar({
 				await refreshSourceGroupChildren(group.id);
 			}
 			await refreshFolderTransferStatus();
+			refreshFolderLibrary(selected, mediaFrame);
 		} catch (err) {
 			setError(
 				restErrorMessage(

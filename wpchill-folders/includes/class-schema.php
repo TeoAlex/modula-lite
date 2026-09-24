@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Schema {
 
-	const DB_VERSION = 2;
+	const DB_VERSION = 3;
 
 	const OPTION_KEY = 'wpchill_folders_db_version';
 
@@ -63,8 +63,9 @@ final class Schema {
 		}
 
 		$charset = $wpdb->get_charset_collate();
-		$folders = $wpdb->prefix . 'wpchill_folders';
-		$members = $wpdb->prefix . 'wpchill_folder_memberships';
+		$folders    = $wpdb->prefix . 'wpchill_folders';
+		$members    = $wpdb->prefix . 'wpchill_folder_memberships';
+		$favorites  = $wpdb->prefix . 'wpchill_favorites';
 
 		$sql_folders = "CREATE TABLE {$folders} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -97,7 +98,18 @@ final class Schema {
 			KEY folder_id (folder_id)
 		) {$charset};";
 
+		$sql_favorites = "CREATE TABLE {$favorites} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			object_id bigint(20) unsigned NOT NULL,
+			object_type varchar(32) NOT NULL DEFAULT 'attachment',
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY object_lookup (object_type, object_id),
+			KEY object_id (object_id)
+		) {$charset};";
+
 		dbDelta( $sql_folders );
 		dbDelta( $sql_members );
+		dbDelta( $sql_favorites );
 	}
 }

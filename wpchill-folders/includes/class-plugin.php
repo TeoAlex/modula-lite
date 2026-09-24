@@ -107,6 +107,7 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Rest\Status_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Folders_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Memberships_Controller::class, 'register_routes' ) );
+		add_action( 'rest_api_init', array( Rest\Favorites_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Objects_Controller::class, 'register_routes' ) );
 		if ( $this->config->storage() ) {
 			$this->maybe_load_action_scheduler();
@@ -124,8 +125,10 @@ final class Plugin {
 				Rest\Connections_Controller::service()
 			);
 		}
+		Admin\Folders_Workspace::register_hooks();
 		Admin\Media_Library::register_hooks();
 		Admin\Upload_Into_Folder::register_hooks();
+		Admin\Attachment_Location::register_hooks();
 	}
 
 	/**
