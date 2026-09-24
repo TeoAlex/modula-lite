@@ -15,12 +15,12 @@ export function resolveGalleryAlignmentCss(raw, opts = {}) {
 	const alignment = normalizeGalleryAlignment(raw);
 
 	if (alignment === 'left') {
-		return 'margin-left:0;margin-right:auto;';
+		return 'margin-left:0!important;margin-right:auto!important;';
 	}
 	if (alignment === 'right') {
-		return 'margin-left:auto;margin-right:0;';
+		return 'margin-left:auto!important;margin-right:0!important;';
 	}
-	return 'margin-left:auto;margin-right:auto;';
+	return 'margin-left:auto!important;margin-right:auto!important;';
 }
 
 /**
