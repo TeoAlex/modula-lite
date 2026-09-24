@@ -1537,6 +1537,27 @@ return array(
 			'hubSections' =>
 			array(
 				array(
+					'type'        => 'submenu',
+					'label'       => 'Playback',
+					'visibleWhen' => array(
+						'path' => 'general.type',
+						'eq'   => 'video',
+					),
+					'items'       =>
+					array(
+						array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.autoplayThumbnail',
+							'fieldPresentation' => 'embedded',
+						),
+						array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.loopVideos',
+							'fieldPresentation' => 'embedded',
+						),
+					),
+				),
+				array(
 					'type'  => 'submenu',
 					'label' => 'In the lightbox',
 					'items' =>
@@ -1594,6 +1615,10 @@ return array(
 							'label'        => 'Hover preview',
 							'icon'         => 'search',
 							'summaryKind'  => 'hoverPreview',
+							'visibleWhen'  => array(
+								'path' => 'general.type',
+								'neq'  => 'video',
+							),
 							'groupedPaths' =>
 							array(
 								0 => 'video.previewVideo',

@@ -3713,8 +3713,17 @@ return array(
 				'editorLabel'        => 'Start playing by itself',
 				'editorDisabledWhen' =>
 				array(
-					'path' => 'video.previewVideo',
-					'eq'   => false,
+					'all' =>
+					array(
+						array(
+							'path' => 'general.type',
+							'neq'  => 'video',
+						),
+						array(
+							'path' => 'video.previewVideo',
+							'eq'   => false,
+						),
+					),
 				),
 			),
 			'previewVideoDuration' =>
