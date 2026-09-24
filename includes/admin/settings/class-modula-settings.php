@@ -1413,19 +1413,21 @@ class Modula_Settings {
 	}
 
 	/**
-	 * Explain that Modula AI is unavailable because the site URL host is local.
+	 * Explain that Modula AI is disabled because the site URL host is local.
 	 *
-	 * Host gate only. Does not mention WordPress environment type.
+	 * Same sentence as the compression environment notice. The highlighted word
+	 * is the literal "local" (the host gate), not wp_get_environment_type().
 	 *
 	 * @return array Paragraph field.
 	 */
 	private function build_modula_ai_localhost_notice() {
 		$message = sprintf(
-			/* translators: %1$s and %2$s: opening and closing <strong> tags. %3$s and %4$s: opening and closing <a> tags for the support email. */
-			esc_html__( 'We\'ve detected that your site is on a %1$slocal host%2$s, so Modula AI features are unavailable. The AI cloud cannot reach a local site. If you have questions, please contact us at %3$shello@wp-modula.com%4$s.', 'modula-best-grid-gallery' ),
+			// translators: %1$s and %3$s = <strong>, </strong>; %2$s = local; %4$s and %5$s = <a href="mailto:...">, </a>
+			esc_html__( 'We\'ve detected that your site is running in a %1$s %2$s environment%3$s, and as a result, Modula AI features have been disabled. If you have questions, please contact us at %4$shello@wp-modula.com%5$s', 'modula-best-grid-gallery' ),
 			'<strong>',
+			'local',
 			'</strong>',
-			'<a target="_blank" href="mailto:support@wpchill.com">',
+			'<a target="_BLANK" href="mailto:support@wpchill.com">',
 			'</a>'
 		);
 

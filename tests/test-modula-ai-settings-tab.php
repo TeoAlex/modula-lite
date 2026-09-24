@@ -125,7 +125,7 @@ require dirname( __DIR__ ) . '/includes/features/ai/class-ai-helper.php';
 require dirname( __DIR__ ) . '/includes/admin/settings/class-modula-settings.php';
 
 /**
- * Paragraph whose copy explains AI is unavailable on a local host.
+ * Paragraph whose copy matches the compression environment notice.
  *
  * @param array $config Settings tab config.
  * @return bool
@@ -140,7 +140,7 @@ function modula_ai_settings_test_has_localhost_notice( $config ) {
 			continue;
 		}
 		$text = (string) ( $field['description'] ?? '' );
-		if ( false !== stripos( $text, 'local host' ) && false !== stripos( $text, 'unavailable' ) ) {
+		if ( false !== stripos( $text, 'running in a' ) && false !== stripos( $text, 'local' ) && false !== stripos( $text, 'environment' ) && false !== stripos( $text, 'Modula AI features have been disabled' ) ) {
 			return true;
 		}
 	}
