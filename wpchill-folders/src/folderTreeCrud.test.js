@@ -422,11 +422,13 @@ describe('unwrapTreeResponse', () => {
 				tree,
 				all_count: 4,
 				uncategorized_count: 1,
+				favorites_count: 2,
 			})
 		).toEqual({
 			tree,
 			allCount: 4,
 			uncategorizedCount: 1,
+			favoritesCount: 2,
 		});
 	});
 
@@ -435,6 +437,7 @@ describe('unwrapTreeResponse', () => {
 			tree,
 			allCount: 0,
 			uncategorizedCount: 0,
+			favoritesCount: 0,
 		});
 	});
 
@@ -443,11 +446,13 @@ describe('unwrapTreeResponse', () => {
 			tree: [],
 			allCount: 0,
 			uncategorizedCount: 0,
+			favoritesCount: 0,
 		});
 		expect(unwrapTreeResponse({ all_count: 3 })).toEqual({
 			tree: [],
 			allCount: 0,
 			uncategorizedCount: 0,
+			favoritesCount: 0,
 		});
 	});
 });

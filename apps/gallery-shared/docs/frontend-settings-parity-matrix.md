@@ -14,6 +14,7 @@ Legend:
 | -------------- | ----------------- | --- | --------------------- | ---------- |
 | type           | layout routing    | yes | Gallery.jsx           | done       |
 | width          | gallery width CSS | yes | GalleryDynamicStyle   | done       |
+| alignment      | gallery horizontal placement | yes | GalleryDynamicStyle   | done       |
 | height [d,t,m] | creative height   | yes | layouts               | done       |
 | randomFactor   | packery           | yes | CreativeGalleryLayout | done       |
 | shuffle        | item order        | —   | —                     | php-item   |
@@ -99,6 +100,8 @@ Legend:
 | slider.\* carousel | Fancyapps carousel | yes | SliderLayout          | done   |
 | story.\*           | story carousel     | yes | StoryLayout           | done   |
 | showcase.\*        | portfolio strip    | yes | ShowcaseLayout        | done   |
+| video.showPlaylistScrollbar | playlist chrome | yes | VideoLayout + drag scroll | done |
+| video.maxHeight | Video wrap max-height | yes | GalleryDynamicStyle CSS var + SCSS | done |
 
 ## pagination
 

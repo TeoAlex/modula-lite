@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Folders_Settings {
 
-	const MENU_SLUG = 'wpchill-folders';
+	const MENU_SLUG = 'wpchill-folders-storage';
 
 	/**
 	 * @return void
@@ -26,7 +26,7 @@ final class Folders_Settings {
 			return;
 		}
 
-		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
+		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ), 20 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 	}
 
@@ -47,8 +47,8 @@ final class Folders_Settings {
 
 		add_submenu_page(
 			'upload.php',
-			__( 'Folders', 'wpchill-folders' ),
-			__( 'Folders', 'wpchill-folders' ),
+			__( 'Folders Storage', 'wpchill-folders' ),
+			__( 'Folders Storage', 'wpchill-folders' ),
 			$capability,
 			self::MENU_SLUG,
 			array( __CLASS__, 'render' )
@@ -138,7 +138,7 @@ final class Folders_Settings {
 		}
 
 		echo '<div class="wrap">';
-		echo '<h1>' . esc_html__( 'Folders', 'wpchill-folders' ) . '</h1>';
+		echo '<h1>' . esc_html__( 'Folders Storage', 'wpchill-folders' ) . '</h1>';
 		echo '<div id="wpchill-folders-storage-settings"></div>';
 		echo '</div>';
 	}

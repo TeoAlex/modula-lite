@@ -13,6 +13,7 @@ import {
 } from './mediaModalFolders';
 import { parseFolderView } from './mediaLibraryView';
 import { isStorageEnabled } from './sourceGroups';
+import { isFoldersEnabled } from './foldersEntitlement';
 import './media-library.scss';
 
 const config = window.wpchillFoldersMediaLibrary || {};
@@ -42,6 +43,10 @@ function renderSidebar(rootEl, libraryMode, frame) {
 			storage={isStorageEnabled(config.storage)}
 			sourceGroups={config.sourceGroups}
 			rowActions={config.rowActions}
+			uploadUrl={config.uploadUrl}
+			uploadNonce={config.uploadNonce}
+			folders={isFoldersEnabled(config.folders)}
+			foldersUpsellUrl={config.foldersUpsellUrl || ''}
 		/>
 	);
 }

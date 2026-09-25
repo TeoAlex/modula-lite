@@ -33,13 +33,19 @@ Chooses the overall layout style — masonry grid, uniform tiles, slider, story,
 
 ## Gallery layout
 
-Columns, spacing, image sizes, and layout-specific options for grid-style galleries.
+Columns, spacing, image sizes, and layout-specific options for grid-style galleries. When Gallery type is **Video**, Max height sits here next to width.
 
 *Hidden when Gallery type is **Slider** or **Story**.*
 
 ### How wide the gallery is
 
 How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.
+
+### Max height
+
+Caps the height of the player and playlist together. Use **vh** (viewport height) or **px**, for example `100vh` or `800px`. Default is `100vh`. With the playlist below, the player shrinks so the thumbs stay in view.
+
+Only when Gallery type is **Video**. Edited here next to width (not on the Video hub).
 
 ### Heights by breakpoint
 

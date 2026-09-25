@@ -39,6 +39,9 @@ final class In_Memory_Folder_Repository implements Folder_Repository {
 		$row['remote_prefix'] = array_key_exists( 'remote_prefix', $row ) && null !== $row['remote_prefix'] && '' !== (string) $row['remote_prefix']
 			? (string) $row['remote_prefix']
 			: null;
+		$row['color']         = array_key_exists( 'color', $row ) && null !== $row['color'] && '' !== (string) $row['color']
+			? (string) $row['color']
+			: null;
 		$this->rows[ $id ]    = $row;
 		return $this->rows[ $id ];
 	}

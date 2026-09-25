@@ -174,6 +174,8 @@ final class Media_Library {
 	 */
 	public static function boot_data() {
 		$storage       = false;
+		$folders       = false;
+		$folders_url   = '';
 		$source_groups = array();
 		$row_actions   = array(
 			'media_folder'  => array(),
@@ -183,6 +185,8 @@ final class Media_Library {
 		if ( Plugin::is_loaded() ) {
 			$plugin  = Plugin::instance();
 			$storage = $plugin->config()->storage();
+			$folders = $plugin->config()->folders();
+			$folders_url = $plugin->config()->folders_upsell_url();
 			if ( $storage ) {
 				$payload       = Source_Groups_Controller::get_source_groups_payload();
 				$source_groups = isset( $payload['groups'] ) && is_array( $payload['groups'] )
@@ -200,11 +204,15 @@ final class Media_Library {
 				? rest_url( WPCHILL_FOLDERS_REST_NAMESPACE . '/' )
 				: '/wp-json/' . WPCHILL_FOLDERS_REST_NAMESPACE . '/',
 			'restNonce'     => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '',
+			'uploadUrl'     => function_exists( 'admin_url' ) ? admin_url( 'async-upload.php' ) : '',
+			'uploadNonce'   => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'media-form' ) : '',
 			'initialFolder' => (string) self::folder_from_request(),
 			'libraryMode'   => $mode,
 			'userId'        => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0,
-			'storage'       => $storage,
-			'sourceGroups'  => $source_groups,
+			'storage'          => $storage,
+			'folders'          => $folders,
+			'foldersUpsellUrl' => $folders_url,
+			'sourceGroups'     => $source_groups,
 			'rowActions'    => $row_actions,
 		);
 	}

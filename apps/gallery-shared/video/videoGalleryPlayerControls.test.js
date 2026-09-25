@@ -10,6 +10,7 @@ import {
 	getVideoGalleryPlayerRemountInputs,
 	playVideoGalleryPlayer,
 	resolveVideoGalleryStartMuted,
+	shouldAdvancePlaylistOnVideoEnd,
 } from './videoGalleryPlayerControls';
 
 describe('getVideoGalleryPlayerRemountInputs', () => {
@@ -20,6 +21,7 @@ describe('getVideoGalleryPlayerRemountInputs', () => {
 			vimeoId: null,
 			kind: 'html5',
 			autoplayThumbnail: false,
+			loopVideos: false,
 			poster: 'https://cdn.example/a.jpg',
 		};
 
@@ -29,6 +31,7 @@ describe('getVideoGalleryPlayerRemountInputs', () => {
 			vimeoId: null,
 			kind: 'html5',
 			autoplayThumbnail: false,
+			loopVideos: false,
 			poster: 'https://cdn.example/a.jpg',
 		});
 		expect(
@@ -41,15 +44,45 @@ describe('getVideoGalleryPlayerRemountInputs', () => {
 			playbackUrl: 'https://cdn.example/a.mp4',
 			kind: 'html5',
 			autoplayThumbnail: false,
+			loopVideos: false,
 			poster: 'https://cdn.example/a.jpg',
 		});
 		const b = getVideoGalleryPlayerRemountInputs({
 			playbackUrl: 'https://cdn.example/b.mp4',
 			kind: 'html5',
 			autoplayThumbnail: false,
+			loopVideos: false,
 			poster: 'https://cdn.example/b.jpg',
 		});
 		expect(a).not.toEqual(b);
+	});
+
+	it('changes when loop-on-end toggles', () => {
+		const off = getVideoGalleryPlayerRemountInputs({
+			playbackUrl: 'https://cdn.example/a.mp4',
+			kind: 'html5',
+			autoplayThumbnail: false,
+			loopVideos: false,
+			poster: null,
+		});
+		const on = getVideoGalleryPlayerRemountInputs({
+			playbackUrl: 'https://cdn.example/a.mp4',
+			kind: 'html5',
+			autoplayThumbnail: false,
+			loopVideos: true,
+			poster: null,
+		});
+		expect(off).not.toEqual(on);
+	});
+});
+
+describe('shouldAdvancePlaylistOnVideoEnd', () => {
+	it('advances the playlist when loop is off', () => {
+		expect(shouldAdvancePlaylistOnVideoEnd(false)).toBe(true);
+	});
+
+	it('keeps the active clip when loop is on', () => {
+		expect(shouldAdvancePlaylistOnVideoEnd(true)).toBe(false);
 	});
 });
 

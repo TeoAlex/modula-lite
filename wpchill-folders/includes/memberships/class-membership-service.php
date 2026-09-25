@@ -7,6 +7,7 @@
 
 namespace WPChill\Folders\Memberships;
 
+use WPChill\Folders\Favorites\Favorite_Repository;
 use WPChill\Folders\Folders\Folder_Repository;
 use WPChill\Folders\Objects\Foldable_Object_Provider;
 
@@ -33,6 +34,11 @@ final class Membership_Service {
 	private $objects;
 
 	/**
+	 * @var Favorite_Repository|null
+	 */
+	private $favorites = null;
+
+	/**
 	 * @param Membership_Repository    $memberships Membership store.
 	 * @param Folder_Repository        $folders     Folder store.
 	 * @param Foldable_Object_Provider $objects     Foldable object listing.
@@ -45,6 +51,16 @@ final class Membership_Service {
 		$this->memberships = $memberships;
 		$this->folders     = $folders;
 		$this->objects     = $objects;
+	}
+
+	/**
+	 * Optional favorites store for Favorites view and is_favorite flags.
+	 *
+	 * @param Favorite_Repository $favorites Favorites store.
+	 * @return void
+	 */
+	public function set_favorites( Favorite_Repository $favorites ) {
+		$this->favorites = $favorites;
 	}
 
 	/**
@@ -91,9 +107,9 @@ final class Membership_Service {
 	}
 
 	/**
-	 * List objects for All, Uncategorized, or a folder id.
+	 * List objects for All, Uncategorized, Favorites, or a folder id.
 	 *
-	 * @param string|int $folder    all|uncategorized|folder id.
+	 * @param string|int $folder      all|uncategorized|favorites|folder id.
 	 * @param string     $object_type Object type.
 	 * @return array[]
 	 */
@@ -106,6 +122,10 @@ final class Membership_Service {
 
 		if ( 'uncategorized' === $folder ) {
 			return $this->list_uncategorized( $object_type );
+		}
+
+		if ( 'favorites' === $folder ) {
+			return $this->list_favorites( $object_type );
 		}
 
 		$folder_id = (int) $folder;
@@ -126,19 +146,42 @@ final class Membership_Service {
 	}
 
 	/**
-	 * Build REST list payload with folder filter echo.
+	 * Build REST list payload with folder filter echo and optional pagination.
 	 *
-	 * @param string|int $folder      all|uncategorized|folder id.
+	 * @param string|int $folder      all|uncategorized|favorites|folder id.
 	 * @param string     $object_type Object type.
-	 * @return array{folder:string|int,object_type:string,objects:array[]}
+	 * @param int        $page        1-based page (0 = return all, no paging meta).
+	 * @param int        $per_page    Page size when page >= 1.
+	 * @return array{folder:string|int,object_type:string,objects:array[],total?:int,page?:int,per_page?:int}
 	 */
-	public function list_payload( $folder, $object_type = 'attachment' ) {
+	public function list_payload( $folder, $object_type = 'attachment', $page = 0, $per_page = 40 ) {
 		$normalized = $this->normalize_folder_param( $folder );
-		return array(
+		$objects    = $this->list_objects( $normalized, $object_type );
+		$total      = count( $objects );
+		$page       = (int) $page;
+		$per_page   = (int) $per_page;
+
+		$payload = array(
 			'folder'      => $normalized,
 			'object_type' => (string) $object_type,
-			'objects'     => $this->list_objects( $normalized, $object_type ),
+			'objects'     => $objects,
 		);
+
+		if ( $page >= 1 ) {
+			if ( $per_page < 1 ) {
+				$per_page = 40;
+			}
+			if ( $per_page > 200 ) {
+				$per_page = 200;
+			}
+			$offset             = ( $page - 1 ) * $per_page;
+			$payload['objects'] = array_slice( $objects, $offset, $per_page );
+			$payload['total']   = $total;
+			$payload['page']    = $page;
+			$payload['per_page'] = $per_page;
+		}
+
+		return $payload;
 	}
 
 	/**
@@ -155,11 +198,17 @@ final class Membership_Service {
 		$by_folder   = $this->memberships->counts_by_folder( $object_type );
 		$assigned    = array_map( 'intval', array_keys( $this->memberships->folder_map_for_type( $object_type ) ) );
 
-		return array(
+		$payload = array(
 			'tree'                => $this->with_object_counts( $tree, $by_folder ),
 			'all_count'           => $this->objects->count_objects( $object_type ),
 			'uncategorized_count' => $this->objects->count_objects_not_in( $assigned, $object_type ),
 		);
+
+		if ( null !== $this->favorites ) {
+			$payload['favorites_count'] = $this->favorites->count( $object_type );
+		}
+
+		return $payload;
 	}
 
 	/**
@@ -216,17 +265,41 @@ final class Membership_Service {
 	}
 
 	/**
+	 * @param string $object_type Object type.
+	 * @return array[]
+	 */
+	private function list_favorites( $object_type ) {
+		if ( null === $this->favorites ) {
+			return array();
+		}
+
+		$map = $this->memberships->folder_map_for_type( $object_type );
+		$out = array();
+		foreach ( $this->favorites->object_ids( $object_type ) as $object_id ) {
+			$folder_id = isset( $map[ $object_id ] ) ? (int) $map[ $object_id ] : null;
+			$out[]     = $this->present( $object_id, $object_type, $folder_id );
+		}
+		return $out;
+	}
+
+	/**
 	 * @param int         $object_id   Object id.
 	 * @param string      $object_type Object type.
 	 * @param int|null    $folder_id   Folder id or null.
 	 * @return array
 	 */
 	private function present( $object_id, $object_type, $folder_id ) {
-		return array(
+		$row = array(
 			'object_id'   => (int) $object_id,
 			'object_type' => (string) $object_type,
 			'folder_id'   => null === $folder_id ? null : (int) $folder_id,
 		);
+
+		if ( null !== $this->favorites ) {
+			$row['is_favorite'] = $this->favorites->is_favorite( $object_id, $object_type );
+		}
+
+		return $row;
 	}
 
 	/**
@@ -236,7 +309,7 @@ final class Membership_Service {
 	private function normalize_folder_param( $folder ) {
 		if ( is_string( $folder ) ) {
 			$lower = strtolower( trim( $folder ) );
-			if ( 'all' === $lower || 'uncategorized' === $lower ) {
+			if ( 'all' === $lower || 'uncategorized' === $lower || 'favorites' === $lower ) {
 				return $lower;
 			}
 		}

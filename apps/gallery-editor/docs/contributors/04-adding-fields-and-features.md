@@ -20,7 +20,7 @@ Full PHP checklist (adapter, REST, extensions): [22-php-register-new-setting.md]
 3. Add an entry for that path:
     - **`sortIndex`** — lower = higher in the list;
     - **`row`** + **`slot`** — for two+ fields on one row (composite);
-    - on the first slot of a composite: **`compositeHeading`**, **`compositeStackTitle`**, optional **`compositeEqualColumns`**.
+    - on the first slot of a composite: **`compositeHeading`**, **`compositeStackTitle`**, optional **`compositeEqualColumns`** (side-by-side) or **`compositeStackColumns`** (full-width stacked rows);
 
 Composite rendering: **`components/SchemaCompositeRow.jsx`**.
 

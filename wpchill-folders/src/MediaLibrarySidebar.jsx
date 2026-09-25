@@ -20,6 +20,12 @@ import { __ } from '@wordpress/i18n';
 import { moreVertical } from '@wordpress/icons';
 import apiFetch from '@wordpress/api-fetch';
 import FolderTree from './FolderTree';
+import CollectionsPanel from './CollectionsPanel';
+import {
+	duplicateFolderTreeRequest,
+	isFoldersEnabled,
+	setFolderColorRequest,
+} from './foldersEntitlement';
 import FolderNameDialog from './FolderNameDialog';
 import {
 	applyFolderSelection,
@@ -78,6 +84,10 @@ import {
 	writeSidebarChrome,
 } from './sidebarChrome';
 import { filterFolderTreeByName } from './treeSearch';
+import {
+	importDesktopFolderDrop,
+	isDesktopFolderDrop,
+} from './desktopImport';
 import SourceGroupTree from './SourceGroupTree';
 import LibraryOffloadPanel from './LibraryOffloadPanel';
 import CloudDeletePanel from './CloudDeletePanel';
@@ -97,6 +107,7 @@ import {
 	folderTransferBadgeVisible,
 	folderTransferFromPayload,
 	pollFolderTransferStatusRequest,
+	shouldRefreshLibraryForFolderTransfer,
 } from './folderTransferStatus';
 import {
 	ROW_ACTION_SLOT_MEDIA_FOLDER,
@@ -134,6 +145,10 @@ export default function MediaLibrarySidebar({
 	storage = false,
 	sourceGroups = [],
 	rowActions = {},
+	uploadUrl = '',
+	uploadNonce = '',
+	folders = false,
+	foldersUpsellUrl = '',
 }) {
 	const hostRef = useRef(null);
 	const isModal = libraryMode === 'modal';
@@ -163,6 +178,7 @@ export default function MediaLibrarySidebar({
 		() => visibleSourceGroups({ storage, sourceGroups }),
 		[storage, sourceGroups]
 	);
+	const foldersOn = isFoldersEnabled(folders);
 	const mediaFolderHostActions = useMemo(
 		() => rowActionsForSlot(rowActions, ROW_ACTION_SLOT_MEDIA_FOLDER),
 		[rowActions]
@@ -189,11 +205,26 @@ export default function MediaLibrarySidebar({
 		}
 		try {
 			const payload = await apiFetch(pollFolderTransferStatusRequest());
-			setFolderTransfer(folderTransferFromPayload(payload));
+			const next = folderTransferFromPayload(payload);
+			setFolderTransfer((previous) => {
+				if (
+					shouldRefreshLibraryForFolderTransfer(previous, next) &&
+					libraryMode !== 'list'
+				) {
+					refreshFolderLibrary(selected, mediaFrame);
+				}
+				return next;
+			});
 		} catch (err) {
 			setFolderTransfer(null);
 		}
-	}, [extraSourceGroups.length, storage]);
+	}, [
+		extraSourceGroups.length,
+		libraryMode,
+		mediaFrame,
+		selected,
+		storage,
+	]);
 
 	useEffect(() => {
 		refreshFolderTransferStatus();
@@ -205,6 +236,68 @@ export default function MediaLibrarySidebar({
 		}, 4000);
 		return () => window.clearInterval(timer);
 	}, [extraSourceGroups.length, refreshFolderTransferStatus, storage]);
+
+	useEffect(() => {
+		if (libraryMode === 'modal' || !uploadUrl || !uploadNonce) {
+			return undefined;
+		}
+
+		let busy = false;
+		const onDrop = async (event) => {
+			const files = event.dataTransfer?.files;
+			if (!isDesktopFolderDrop(files) || busy) {
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			busy = true;
+			try {
+				const parentId = typeof selected === 'number' ? selected : null;
+				await importDesktopFolderDrop(files, {
+					parentId,
+					uploadUrl,
+					uploadNonce,
+					apiFetch,
+				});
+				refreshFolderLibrary(libraryMode, mediaFrame);
+				const payload = unwrapTreeResponse(await apiFetch(treeRequest()));
+				setTree(payload.tree);
+				setAllCount(payload.allCount);
+				setUncategorizedCount(payload.uncategorizedCount);
+			} catch (err) {
+				setError(
+					restErrorMessage(
+						err,
+						__('Could not import the desktop folder.', 'wpchill-folders')
+					)
+				);
+			} finally {
+				busy = false;
+			}
+		};
+
+		const onDragOver = (event) => {
+			if (
+				event.dataTransfer?.types &&
+				Array.from(event.dataTransfer.types).includes('Files')
+			) {
+				event.preventDefault();
+			}
+		};
+
+		document.addEventListener('drop', onDrop, true);
+		document.addEventListener('dragover', onDragOver, true);
+		return () => {
+			document.removeEventListener('drop', onDrop, true);
+			document.removeEventListener('dragover', onDragOver, true);
+		};
+	}, [
+		libraryMode,
+		uploadUrl,
+		uploadNonce,
+		selected,
+		mediaFrame,
+	]);
 
 	const persistChrome = (next) => {
 		if (isModal) {
@@ -398,6 +491,36 @@ export default function MediaLibrarySidebar({
 			return { nextTree, resolved };
 		},
 		[extraSourceGroups, sourceChildren]
+	);
+
+	const onSetFolderColor = useCallback(
+		async (id, color) => {
+			try {
+				await apiFetch(setFolderColorRequest(id, color));
+				await loadTree(selected);
+			} catch (err) {
+				setError(
+					err?.message ||
+						__('Could not set folder color.', 'wpchill-folders')
+				);
+			}
+		},
+		[loadTree, selected]
+	);
+
+	const onDuplicateFolder = useCallback(
+		async (id) => {
+			try {
+				await apiFetch(duplicateFolderTreeRequest(id));
+				await loadTree(selected);
+			} catch (err) {
+				setError(
+					err?.message ||
+						__('Could not duplicate folder.', 'wpchill-folders')
+				);
+			}
+		},
+		[loadTree, selected]
 	);
 
 	const runIngest = useCallback(
@@ -985,6 +1108,7 @@ export default function MediaLibrarySidebar({
 			await loadTree(selected);
 			await refreshSourceGroupChildren(connectionId);
 			await refreshFolderTransferStatus();
+			refreshFolderLibrary(selected, mediaFrame);
 		} catch (err) {
 			setError(
 				restErrorMessage(
@@ -1007,6 +1131,7 @@ export default function MediaLibrarySidebar({
 				await refreshSourceGroupChildren(group.id);
 			}
 			await refreshFolderTransferStatus();
+			refreshFolderLibrary(selected, mediaFrame);
 		} catch (err) {
 			setError(
 				restErrorMessage(
@@ -1198,6 +1323,14 @@ export default function MediaLibrarySidebar({
 						__nextHasNoMarginBottom
 					/>
 				</div>
+
+				{!foldersOn ? (
+					<CollectionsPanel
+						folders={false}
+						upsellUrl={foldersUpsellUrl}
+						onSelect={() => {}}
+					/>
+				) : null}
 
 				{error ? (
 					<p className="wpchill-folders-sidebar__error" role="alert">
@@ -1456,6 +1589,8 @@ export default function MediaLibrarySidebar({
 								}
 								folderTransfer={folderTransfer}
 								hostActions={mediaFolderHostActions}
+								onSetColor={foldersOn ? onSetFolderColor : undefined}
+								onDuplicate={foldersOn ? onDuplicateFolder : undefined}
 							/>
 							{visibleTree.length > 0 ? (
 								<div

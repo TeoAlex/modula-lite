@@ -2,7 +2,7 @@
 
 _Playback and in-gallery preview_
 
-Video playback, play badges, and in-gallery preview settings.
+Video playback, play icons, and in-gallery preview settings.
 
 > **When you see this tab:** For galleries that can include videos (hidden when Gallery type is **Story** or **Slider**).
 
@@ -51,35 +51,47 @@ Hidden when Gallery type is **Video**.
 
 ## In the grid
 
-### Play badge
+### Show the play icon
 
-The mark that tells a visitor a tile is a video, not a photo.
-
-#### Show the play badge
-
-Displays a play badge on items detected as video.
+Displays a play icon on items detected as video.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-#### Badge
+On **Video** galleries these controls sit flat on the Video sidebar surface (when the play icon is on). On other gallery types they live inside the Play icon drill.
 
-Built-in badge style when not using a custom image.
+### Colour
 
-#### Image file
+Colour of the built-in play icon.
 
-A square PNG with transparency works best. When set, this image is used instead of the Badge preset.
+On **Video** galleries this sits on the Video sidebar surface (when the play icon is on). On other gallery types it lives inside the Play icon drill.
 
-#### Colour
+### Size
 
-Colour of the built-in play badge.
-
-#### Size
-
-0 scales the badge with the tile. Anything else pins it to that many pixels.
+0 scales the icon with the tile. Anything else pins it to that many pixels.
 
 Enter three values: **desktop**, then **tablet**, then **mobile**.
+
+On **Video** galleries this sits on the Video sidebar surface (when the play icon is on). On other gallery types it lives inside the Play icon drill.
+
+### Icon
+
+Built-in play icon style when not using a custom image.
+
+On **Video** galleries this sits on the Video sidebar surface (when the play icon is on). On other gallery types it lives inside the Play icon drill.
+
+### Image file
+
+A square PNG with transparency works best. When set, this image is used instead of the Icon preset.
+
+On **Video** galleries this sits on the Video sidebar surface (when the play icon is on). On other gallery types it lives inside the Play icon drill.
+
+### Play icon
+
+The mark that tells a visitor a tile is a video, not a photo.
+
+Hidden when Gallery type is **Video** (show, colour, size, icon, and custom image sit flat on the hub). On other gallery types the full play-icon set lives in this drill.
 
 ---
 

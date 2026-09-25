@@ -26,9 +26,19 @@ final class Wpdb_Membership_Repository implements Membership_Repository {
 	 * {@inheritdoc}
 	 */
 	public function assign( $folder_id, $object_id, $object_type = 'attachment' ) {
-		global $wpdb;
-
 		$this->clear_for_object( $object_id, $object_type );
+
+		return $this->insert_row( (int) $folder_id, (int) $object_id, (string) $object_type );
+	}
+
+	/**
+	 * @param int    $folder_id   Folder id.
+	 * @param int    $object_id   Object id.
+	 * @param string $object_type Object type.
+	 * @return array
+	 */
+	private function insert_row( $folder_id, $object_id, $object_type ) {
+		global $wpdb;
 
 		$wpdb->insert(
 			$this->table(),
@@ -40,9 +50,8 @@ final class Wpdb_Membership_Repository implements Membership_Repository {
 			array( '%d', '%d', '%s' )
 		);
 
-		$id = (int) $wpdb->insert_id;
 		return array(
-			'id'          => $id,
+			'id'          => (int) $wpdb->insert_id,
 			'folder_id'   => (int) $folder_id,
 			'object_id'   => (int) $object_id,
 			'object_type' => (string) $object_type,
@@ -81,12 +90,35 @@ final class Wpdb_Membership_Repository implements Membership_Repository {
 	/**
 	 * {@inheritdoc}
 	 */
+	public function copy_members( $from_folder_id, $to_folder_id, $object_type = 'attachment' ) {
+		$from_folder_id = (int) $from_folder_id;
+		$to_folder_id   = (int) $to_folder_id;
+		$object_type    = (string) $object_type;
+		if ( $from_folder_id <= 0 || $to_folder_id <= 0 || $from_folder_id === $to_folder_id ) {
+			return 0;
+		}
+
+		$already = array_fill_keys( $this->object_ids_in_folder( $to_folder_id, $object_type ), true );
+		$copied  = 0;
+		foreach ( $this->object_ids_in_folder( $from_folder_id, $object_type ) as $object_id ) {
+			if ( isset( $already[ $object_id ] ) ) {
+				continue;
+			}
+			$this->insert_row( $to_folder_id, (int) $object_id, $object_type );
+			++$copied;
+		}
+		return $copied;
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
 	public function folder_for_object( $object_id, $object_type = 'attachment' ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is fixed prefix + constant.
 		$folder_id = $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT folder_id FROM ' . $this->table() . ' WHERE object_id = %d AND object_type = %s LIMIT 1',
+				'SELECT folder_id FROM ' . $this->table() . ' WHERE object_id = %d AND object_type = %s ORDER BY id ASC LIMIT 1',
 				(int) $object_id,
 				(string) $object_type
 			)
@@ -121,7 +153,7 @@ final class Wpdb_Membership_Repository implements Membership_Repository {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT object_id, folder_id FROM ' . $this->table() . ' WHERE object_type = %s',
+				'SELECT object_id, folder_id FROM ' . $this->table() . ' WHERE object_type = %s ORDER BY id ASC',
 				(string) $object_type
 			),
 			ARRAY_A
@@ -131,7 +163,10 @@ final class Wpdb_Membership_Repository implements Membership_Repository {
 		}
 		$map = array();
 		foreach ( $rows as $row ) {
-			$map[ (int) $row['object_id'] ] = (int) $row['folder_id'];
+			$object_id = (int) $row['object_id'];
+			if ( ! isset( $map[ $object_id ] ) ) {
+				$map[ $object_id ] = (int) $row['folder_id'];
+			}
 		}
 		return $map;
 	}

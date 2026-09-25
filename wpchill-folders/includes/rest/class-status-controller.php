@@ -78,8 +78,10 @@ final class Status_Controller {
 	public static function get_status_payload() {
 		$version = defined( 'WPCHILL_FOLDERS_VERSION' ) ? WPCHILL_FOLDERS_VERSION : '0.0.0';
 		$storage = false;
+		$folders = false;
 		if ( Plugin::is_loaded() ) {
 			$storage = Plugin::instance()->config()->storage();
+			$folders = Plugin::instance()->config()->folders();
 		}
 
 		return array(
@@ -87,6 +89,7 @@ final class Status_Controller {
 			'namespace' => WPCHILL_FOLDERS_REST_NAMESPACE,
 			'version'   => $version,
 			'storage'   => $storage,
+			'folders'   => $folders,
 		);
 	}
 }

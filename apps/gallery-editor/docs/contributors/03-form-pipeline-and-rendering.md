@@ -45,6 +45,7 @@ All are optional per path. Common keys (see `EDITOR_UI_BY_PATH` JSDoc and usages
 | **`slot`**                                         | Order left-to-right within the same `row` (after global sort ties are broken by slot).                              |
 | **`compositeHeading`** / **`compositeStackTitle`** | First cell of a composite row can show a stack title (e.g. “Gutter”, “Border”).                                     |
 | **`compositeEqualColumns`**                        | Even column widths for control+control pairs (`EDITOR_UI_COMPOSITE_EQUAL_PAIR`).                                    |
+| **`compositeStackColumns`**                        | Stack composite cells as full-width rows (one column) instead of a horizontal multi-column grid.                    |
 | **`compactStack`**                                 | Tighter vertical stacking where used.                                                                               |
 | **`suppressFieldControlHelp`**                     | Hides inline help for that cell in composite rows.                                                                  |
 | **`omitFromSchemaGroupDrill`**                     | Hub/drill navigation hints (when category hub omits paths from a drill section).                                    |

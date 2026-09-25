@@ -290,7 +290,11 @@ _Avoid_: Publicly viewable, publicly readable, can show gallery (ambiguous with 
 
 **Visitor chrome**:
 Filter bar, pagination controls, lightbox, and Image Guardian on the visitor gallery. Hidden in the settings-editor preview.
-_Avoid_: Frontend UI, backend extras
+_Avoid_: Frontend UI, backend extras, visitor edit gallery link (editors only; not chrome for visitors)
+
+**Visitor edit gallery link**:
+Logged-in admin affordance on the visitor gallery: the “Edit gallery” link (`post-edit-link`) to that gallery’s admin edit screen. Shown above and below the gallery when the viewer can edit it. Not visitor chrome. Hidden in the settings-editor preview. Not on albums.
+_Avoid_: Edit Gallery button, Gutenberg Edit gallery control, visitor chrome
 
 **Theme-inherited visitor controls**:
 Beta setting: when on, Modula does not paint opinionated skins on pagination controls and filter-bar controls so the active theme can style them. Layout/position chrome and user-set control colors still apply. Default on for newly created Beta galleries; existing galleries keep plugin paint until enabled. Classic stack out of scope.
@@ -311,6 +315,22 @@ _Avoid_: Mode, environment, backend flag
 **Grouped settings**:
 The v2 nested settings document for a gallery: what the gallery editor form edits and PHP persists. Source of truth for that gallery’s settings.
 _Avoid_: Config, flat settings, jsConfig (legacy Pro keys are an input to deriving gallery config)
+
+**Gallery alignment**:
+Horizontal placement of a Beta gallery when its width is less than the content area: Left, Center, or Right. Authored with gallery width in the Layout size group (Width on one row, Alignment on the row below in the same composite — not crushed onto one horizontal rail). Default Center (including when the key is missing on existing Beta galleries). Gutenberg / shortcode `align*` wins when set; otherwise gallery alignment applies. Classic (non-Beta) galleries are unchanged.
+_Avoid_: Block alignment alone (that is the shortcode/block attribute), text alignment, image alignment (tile focal / last-row justify)
+
+**Play icon**:
+The mark on a gallery tile or Video player that tells visitors the media is a video (show, colour, size, icon choice, optional custom image). Author-facing name is Play icon — not badge. On Beta Video galleries these controls sit flat on the Video hub when show is on; other gallery types keep them in a Play icon drill.
+_Avoid_: Play badge, badge (for this mark), video badge
+
+**Video gallery max-height**:
+A max-height **cap** on the Beta Video gallery wrap (main player + playlist), not a fixed height. Default `100vh`; author can use `vh` or `px`. Authored in Layout below the Width & alignment composite when the gallery type is Video — not on the Video hub and not inside that composite title. With playlist below, the main player stays ~16:9 under the cap; when the composition would exceed the cap the player shrinks so the playlist stays in the viewport without page scroll. Classic video gallery unchanged.
+_Avoid_: general.height (creative/polaroid minimum height), fixed video height, lightbox size
+
+**Video playlist chrome**:
+Beta Video playlist overflow UX: scrollbar hidden by default; when hidden, drag-to-scroll is always on (no separate drag toggle); when the scrollbar is shown, drag is off. Classic video playlist unchanged.
+_Avoid_: Lightbox scrollbar, slider drag
 
 **Classic hover effect**:
 A single named hover look on gallery items (`pufrobo`, `lily`, `none`, …). Classic visitor applies it as one effect; slot paint (title / caption / social) follows that name. Not the Hover Effect Builder.

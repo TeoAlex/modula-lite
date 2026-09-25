@@ -15,6 +15,7 @@ import {
 	ROW_ACTION_SLOT_MEDIA_FOLDER,
 	rowActionEventDetail,
 } from './rowActions';
+import { FOLDER_COLOR_PALETTE } from './foldersEntitlement';
 import { folderTransferBadgeVisible } from './folderTransferStatus';
 
 /**
@@ -25,6 +26,9 @@ import { folderTransferBadgeVisible } from './folderTransferStatus';
  * @param {Function} [props.onRename] Rename.
  * @param {Function} [props.onDelete] Delete.
  * @param {Function} [props.onMoveSelected] Move selected.
+ * @param {Function} [props.onOffload] Offload this folder.
+ * @param {Function} [props.onSetColor] Set or clear the folder colour.
+ * @param {Function} [props.onDuplicate] Duplicate this folder tree.
  * @param {Array<{ id: string, label: string }>} [props.hostActions] Host-registered row actions.
  * @return {import('@wordpress/element').JSX.Element} Overflow menu.
  */
@@ -36,6 +40,8 @@ function FolderActions({
 	onDelete,
 	onMoveSelected,
 	onOffload,
+	onSetColor,
+	onDuplicate,
 	hostActions = [],
 }) {
 	return (
@@ -81,6 +87,44 @@ function FolderActions({
 							}}
 						>
 							{__('Offload this folder', 'wpchill-folders')}
+						</MenuItem>
+					) : null}
+					{typeof onSetColor === 'function'
+						? FOLDER_COLOR_PALETTE.map((color) => (
+								<MenuItem
+									key={color}
+									onClick={() => {
+										onSetColor(id, color);
+										onClose();
+									}}
+								>
+									<span
+										className="wpchill-folders-color-swatch"
+										style={{ backgroundColor: color }}
+										aria-hidden="true"
+									/>
+									{color}
+								</MenuItem>
+							))
+						: null}
+					{typeof onSetColor === 'function' ? (
+						<MenuItem
+							onClick={() => {
+								onSetColor(id, '');
+								onClose();
+							}}
+						>
+							{__('Default color', 'wpchill-folders')}
+						</MenuItem>
+					) : null}
+					{typeof onDuplicate === 'function' ? (
+						<MenuItem
+							onClick={() => {
+								onDuplicate(id);
+								onClose();
+							}}
+						>
+							{__('Duplicate folder', 'wpchill-folders')}
 						</MenuItem>
 					) : null}
 					{hostActions.map((action) => (
@@ -150,6 +194,8 @@ function rowDropClass(hint, id) {
  * @param {(id: number, name: string) => void} [props.onDelete] Delete media folder.
  * @param {(view: number) => void}       [props.onMoveSelected] Move selected attachments into this folder.
  * @param {(id: number) => void}         [props.onOffload] Offload this folder onto a storage connection.
+ * @param {(id: number, color: string) => void} [props.onSetColor] Set or clear the folder colour.
+ * @param {(id: number) => void}         [props.onDuplicate] Duplicate this folder tree.
  * @param {Object|null}                  [props.folderTransfer] Active folder transfer for badge.
  * @param {Array<{ id: string, label: string }>} [props.hostActions] Host-registered row actions.
  * @return {import('@wordpress/element').JSX.Element|null} Nested list, or null.
@@ -166,6 +212,8 @@ export default function FolderTree({
 	onDelete,
 	onMoveSelected,
 	onOffload,
+	onSetColor,
+	onDuplicate,
 	folderTransfer = null,
 	hostActions = [],
 }) {
@@ -269,6 +317,13 @@ export default function FolderTree({
 									className="dashicons dashicons-category"
 									aria-hidden="true"
 								/>
+								{node.color ? (
+									<span
+										className="wpchill-folders-color-swatch"
+										style={{ backgroundColor: node.color }}
+										aria-hidden="true"
+									/>
+								) : null}
 								<span className="wpchill-folders-tree__label">
 									{node.name}
 								</span>
@@ -292,6 +347,8 @@ export default function FolderTree({
 								onDelete={onDelete}
 								onMoveSelected={onMoveSelected}
 								onOffload={onOffload}
+								onSetColor={onSetColor}
+								onDuplicate={onDuplicate}
 								hostActions={hostActions}
 							/>
 						</div>
@@ -308,6 +365,8 @@ export default function FolderTree({
 								onDelete={onDelete}
 								onMoveSelected={onMoveSelected}
 								onOffload={onOffload}
+								onSetColor={onSetColor}
+								onDuplicate={onDuplicate}
 								folderTransfer={folderTransfer}
 								hostActions={hostActions}
 							/>

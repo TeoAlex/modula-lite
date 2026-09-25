@@ -335,7 +335,7 @@ export function mediaFolderCount(value) {
  * Unwrap GET /folders/tree. Sidebar state keeps a tree array.
  *
  * @param {unknown} data REST body.
- * @return {{ tree: Array, allCount: number, uncategorizedCount: number }}
+ * @return {{ tree: Array, allCount: number, uncategorizedCount: number, favoritesCount: number }}
  */
 export function unwrapTreeResponse(data) {
 	if (Array.isArray(data)) {
@@ -343,6 +343,7 @@ export function unwrapTreeResponse(data) {
 			tree: data,
 			allCount: 0,
 			uncategorizedCount: 0,
+			favoritesCount: 0,
 		};
 	}
 
@@ -351,6 +352,7 @@ export function unwrapTreeResponse(data) {
 			tree: data.tree,
 			allCount: mediaFolderCount(data.all_count),
 			uncategorizedCount: mediaFolderCount(data.uncategorized_count),
+			favoritesCount: mediaFolderCount(data.favorites_count),
 		};
 	}
 
@@ -358,6 +360,7 @@ export function unwrapTreeResponse(data) {
 		tree: [],
 		allCount: 0,
 		uncategorizedCount: 0,
+		favoritesCount: 0,
 	};
 }
 
