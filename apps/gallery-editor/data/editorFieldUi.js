@@ -30,13 +30,13 @@ export const EDITOR_UI_BY_PATH = {
 			'Width & alignment',
 			'modula-best-grid-gallery'
 		),
-		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
+		compositeStackColumns: true,
 	},
 	'general.alignment': {
 		sortIndex: 20,
 		row: 'gen-width-align',
 		slot: 1,
-		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
+		compositeStackColumns: true,
 	},
 	'general.height': { sortIndex: 22 },
 	'video.maxHeight': { sortIndex: 21 },

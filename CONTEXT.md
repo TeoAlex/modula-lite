@@ -317,7 +317,7 @@ The v2 nested settings document for a gallery: what the gallery editor form edit
 _Avoid_: Config, flat settings, jsConfig (legacy Pro keys are an input to deriving gallery config)
 
 **Gallery alignment**:
-Horizontal placement of a Beta gallery when its width is less than the content area: Left, Center, or Right. Lives next to gallery width in grouped settings. Default Center (including when the key is missing on existing Beta galleries). Gutenberg / shortcode `align*` wins when set; otherwise gallery alignment applies. Classic (non-Beta) galleries are unchanged.
+Horizontal placement of a Beta gallery when its width is less than the content area: Left, Center, or Right. Authored with gallery width in the Layout size group (Width on one row, Alignment on the row below in the same composite — not crushed onto one horizontal rail). Default Center (including when the key is missing on existing Beta galleries). Gutenberg / shortcode `align*` wins when set; otherwise gallery alignment applies. Classic (non-Beta) galleries are unchanged.
 _Avoid_: Block alignment alone (that is the shortcode/block attribute), text alignment, image alignment (tile focal / last-row justify)
 
 **Play icon**:
@@ -325,7 +325,7 @@ The mark on a gallery tile or Video player that tells visitors the media is a vi
 _Avoid_: Play badge, badge (for this mark), video badge
 
 **Video gallery max-height**:
-A max-height **cap** on the Beta Video gallery wrap (main player + playlist), not a fixed height. Default `100vh`; author can use `vh` or `px`. Authored in Layout next to gallery width (and alignment) when the gallery type is Video — not on the Video hub. With playlist below, the player shrinks so the playlist stays in the viewport without page scroll. Classic video gallery unchanged.
+A max-height **cap** on the Beta Video gallery wrap (main player + playlist), not a fixed height. Default `100vh`; author can use `vh` or `px`. Authored in Layout below the Width & alignment composite when the gallery type is Video — not on the Video hub and not inside that composite title. With playlist below, the player shrinks so the playlist stays in the viewport without page scroll. Classic video gallery unchanged.
 _Avoid_: general.height (creative/polaroid minimum height), fixed video height, lightbox size
 
 **Video playlist chrome**:
