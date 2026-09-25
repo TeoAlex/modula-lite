@@ -32,6 +32,7 @@
 		"start:gallery-listing": "wp-scripts start apps/gallery-listing/index.js --output-path=./assets/js/admin/gallery-listing --config webpack.config.react-apps.js",
 		"build:gallery-listing": "wp-scripts build apps/gallery-listing/index.js --output-path=./assets/js/admin/gallery-listing --config webpack.config.react-apps.js",
 		"test:gallery-listing": "wp-scripts test-unit-js apps/gallery-listing --watchAll=false",
+		"test:wordpress-browser": "node apps/frontend-gallery/e2e/run.cjs",
 		"test:gallery-listing-browser": "playwright test --config apps/gallery-listing/e2e/playwright.config.cjs",
 		"test:gallery-editor-rail-browser": "playwright test --config apps/gallery-editor/e2e/playwright.config.cjs",
 		"test:rail-layout": "wp-scripts test-unit-js apps/gallery-editor/utils/resolveRailDensity.test.js --watchAll=false",

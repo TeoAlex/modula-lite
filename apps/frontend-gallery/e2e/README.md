@@ -1,0 +1,113 @@
+# Real WordPress gallery browser checks
+
+Run `npm run test:wordpress-browser` from the Lite repository with the existing
+Local site **dev** running at **http://localhost:10003**. This suite deliberately
+supports that installation only. Its plugin directories must resolve to this
+Lite checkout and the sibling `modula-pro` checkout, with Lite already active
+and Compatible Pro (3.0.0+) installed. It requires macOS Local, its PHP/WP-CLI
+runtime, Google Chrome, and the existing npm dependencies in both repositories.
+The browser runner comes from the locked WordPress scripts dependencies.
+
+The command rebuilds both plugins, including the editor, visitor, and classic
+assets, then runs the same tests sequentially in Lite-only and Compatible Pro
+modes. It records the previous activation list and restores it after **each**
+mode, including failures. Leave the shared site and both build directories idle
+during a run; do not toggle plugins or run a second build alongside it. A
+WordPress option acquired atomically prevents overlapping fixture runners.
+Unrelated plugins and site options are preserved.
+
+For quick iteration after building, use
+`npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records
+that builds were reused; use the default command for completion evidence.
+Unavailable WordPress, login failures, build errors, and failed assertions exit
+nonzero. There is no mocked-success fallback.
+
+## Fixtures and authentication
+
+Each run gets a random `modula-e2e-…` identifier. It creates a temporary
+administrator, six deterministic JPEG attachments and their WordPress-generated
+derivatives, five published galleries, and four shortcode pages. Post/user meta
+marks ownership; originals and derivatives live in a run-specific uploads folder.
+Cleanup deletes only that run's content. No existing credentials are needed or
+changed, and no database reset or site replacement is performed.
+
+The login uses the real WordPress login form before tracing starts. Session state
+is stored only in the gitignored run directory and removed at exit. Visitor
+contexts explicitly use empty storage state and verify they are anonymous.
+
+`catalog.json` is the shared fixture catalog for later audit tickets:
+
+| Entry                                 | Purpose                                         |
+| ------------------------------------- | ----------------------------------------------- |
+| `galleries.visible` / `pages.visible` | Beta masonry editor-to-visitor journey          |
+| `galleries.farOffscreen`              | Gallery below a 6,000px spacer                  |
+| `galleries.hiddenTab`                 | Gallery inside an initially hidden tab panel    |
+| `galleries.hiddenSlider`              | Slider inside a separate initially hidden panel |
+| `pages.catalog`                       | All four visibility cases, with reveal buttons  |
+| `galleries.classic` / `pages.classic` | Classic editor and visitor smoke                |
+| `pages.mixed`                         | Same-page classic and Beta layout-paint check   |
+
+The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seeded
+settings, so its geometry does not depend on a preceding save test. The authoring
+journey deliberately keeps the same `visible` gallery across Lite and Pro and
+checks the previous mode's saved values before making another edit.
+
+The fixed originals are 1600×1200. Additional named derivatives are 320×240,
+640×480 and 1280×960; the catalog records all actual metadata and grouped
+settings. Seed operations use WordPress attachment metadata generation and
+gallery save hooks. The tested edits use the supported editor controls and real
+WordPress saves, followed by reopening and public shortcode rendering.
+
+The failed-save scenario intercepts only the test gallery's settings write and
+returns a 503. It verifies retained controls/preview and the displayed failure,
+then removes the interception. Takeover currently retries on the **next edit**;
+changing spacing retries the retained column change. The retry must receive a
+real WordPress response, survive reopening, and appear to anonymous visitors.
+
+## Evidence and recovery
+
+Outputs live under `.scratch/wordpress-e2e/<run>/`:
+
+- `environment.json`, `browser.json`, `assets.json`: revisions, dirty-tree
+  fingerprint, runtime versions, activation state, and local script/style hashes.
+  Browser checks compare served Lite/Pro scripts and styles with those hashes.
+- `catalog.json`: fixture IDs, URLs, settings, and image metadata. These URLs are
+  intentionally removed at cleanup; rerun to recreate equivalent fixtures.
+- `lite/` and `pro/`: Playwright JSON reports, screenshots, traces, network and
+  console attachments, and each mode's activation/restoration records.
+- `cleanup.json`: final cleanup and activation restoration result.
+- Build logs: compiler output from both repositories.
+
+Use `npx playwright show-trace <path-to-trace.zip>` to inspect a failure. Traces
+include editor requests and local session information; keep the ignored evidence
+private. They contain no login password, and cleanup deletes the temporary user.
+
+Normal failure, Ctrl-C, and termination run cleanup. If the process or machine
+is forcibly killed, the persistent site lock prevents another run from hiding
+the unfinished state. Recover using the identifier printed by the runner:
+
+```sh
+npm run test:wordpress-browser -- --cleanup modula-e2e-0123456789abcdef
+```
+
+Recovery refuses any identifier that does not own the lock. Do not remove the
+lock by hand: recovery restores the saved activation list and deletes only the
+matching fixtures. A new run reseeds the same catalog with new IDs.
+
+## Scope of the baseline
+
+The suite checks desktop/mobile layout and image content, real save/reopen and
+retry behavior, Lite/Pro capability gating, classic persistence, and mixed-stack
+layout paint. Mixed-stack lightbox and Pro visitor chrome remain best-effort per
+ADR 0033. Their behavior is not promoted to a stronger compatibility guarantee.
+
+The catalog test records hidden/offscreen behavior after 12 seconds, beyond the
+current recovery timeout. It does **not** require performance fixes from later
+tickets. Console failures and network activity remain in the evidence. These
+local correctness checks are neither homepage Lighthouse scores nor real-user
+Web Vitals, and introduce no performance-budget claims.
+
+Add feature-specific scenarios to this directory and reuse `catalog.json` and
+`evidence.cjs`. Keep positive saves and visitor HTML real; scope any intentional
+failure interception to a single fixture operation. Keep tests serialized while
+plugin activation is global to the shared site.
