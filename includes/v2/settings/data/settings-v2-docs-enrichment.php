@@ -15,7 +15,7 @@ return array(
 		'interaction' => 'Configure downloads, social sharing, and visitor comments.',
 		'protection'  => 'Watermark, password protection, licensing, and image guardian.',
 		'advanced'    => 'EXIF, performance, integrations and technical options.',
-		'video'       => 'Video playback, play badges, and in-gallery preview settings.',
+		'video'       => 'Video playback, play icons, and in-gallery preview settings.',
 	),
 	'categoryNavHelp'    => array(
 		'layout'      => 'Structure and image sizing',
@@ -61,7 +61,7 @@ return array(
 		'advanced::Performance'          => 'Lazy loading and image compression for faster pages.',
 		'advanced::Image proofing'       => 'Let clients select and approve images privately.',
 		'video::Playlist position'       => 'Where the video list appears relative to the main player.',
-		'video::Play badge'              => 'The mark that tells a visitor a tile is a video, not a photo. On Video galleries this drill holds badge icon and custom image; show, colour, and size sit on the surface above.',
+		'video::Play icon'               => 'The mark that tells a visitor a tile is a video, not a photo. On non-Video galleries the full play-icon set lives in this drill. On Video galleries show, colour, size, icon, and custom image sit flat on the hub.',
 		'video::Hover preview'           => 'A short silent clip that plays in the tile while the pointer is on it.',
 	),
 	'sectionVisibility'  => array(
@@ -72,7 +72,7 @@ return array(
 		'lightbox'               => 'Hidden when Gallery type is **Slider**, **Story**, or **Video**.',
 		'filters'                => 'Hidden for Slider, Story, Video, BnB, and Parallax masonry galleries.',
 		'video'                  => 'Shown for galleries that can include videos (hidden for **Story** and **Slider**).',
-		'video::Play badge'      => 'On **Video** galleries: icon and custom image only. On other types: full play-badge set (show, icon, image, colour, size).',
+		'video::Play icon'       => 'Hidden when Gallery type is **Video** (those controls sit flat on the Video hub). On other types: full play-icon set (show, icon, image, colour, size).',
 	),
 	'fieldDescriptions'  => array(
 		'general.type'                        => 'Chooses the overall layout style — masonry grid, uniform tiles, slider, story, video player, and more.',

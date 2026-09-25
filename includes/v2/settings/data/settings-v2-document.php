@@ -3647,7 +3647,7 @@ return array(
 			array(
 				'type'        => 'boolean',
 				'default'     => true,
-				'editorLabel' => 'Show the play badge',
+				'editorLabel' => 'Show the play icon',
 			),
 			'useCustomIcon'        =>
 			array(
@@ -3674,7 +3674,7 @@ return array(
 					10 => 'solid_circle_fill',
 					11 => 'simple_solid_reverse',
 				),
-				'editorLabel'      => 'Badge',
+				'editorLabel'      => 'Icon',
 				'enumOptionLabels' =>
 				array(
 					'default'              => 'Default',
@@ -3705,7 +3705,7 @@ return array(
 				array(
 					'kind'               => 'mediaAttachment',
 					'libraryType'        => 'image',
-					'mediaFrameTitle'    => 'Choose play badge image',
+					'mediaFrameTitle'    => 'Choose play icon image',
 					'selectButtonLabel'  => 'Choose from the media library',
 					'replaceButtonLabel' => 'Replace image',
 					'removeButtonLabel'  => 'Remove',
@@ -3735,7 +3735,7 @@ return array(
 					2 => 32,
 				),
 				'editorLabel'       => 'Size',
-				'editorDescription' => '0 scales the badge with the tile. Anything else pins it to that many pixels.',
+				'editorDescription' => '0 scales the icon with the tile. Anything else pins it to that many pixels.',
 			),
 			'previewVideo'         =>
 			array(

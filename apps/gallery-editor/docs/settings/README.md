@@ -10,7 +10,7 @@ Open a gallery → pick a sidebar tab (Layout, Interaction, …) → open a sect
 - [Interaction](./interaction.md) — 39 options
 - [Protection](./protection.md) — 20 options
 - [Advanced](./advanced.md) — 34 options
-- [Video](./video.md) — 12 options
+- [Video](./video.md) — 14 options
 
 ---
 

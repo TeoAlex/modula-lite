@@ -320,6 +320,10 @@ _Avoid_: Config, flat settings, jsConfig (legacy Pro keys are an input to derivi
 Horizontal placement of a Beta gallery when its width is less than the content area: Left, Center, or Right. Lives next to gallery width in grouped settings. Default Center (including when the key is missing on existing Beta galleries). Gutenberg / shortcode `align*` wins when set; otherwise gallery alignment applies. Classic (non-Beta) galleries are unchanged.
 _Avoid_: Block alignment alone (that is the shortcode/block attribute), text alignment, image alignment (tile focal / last-row justify)
 
+**Play icon**:
+The mark on a gallery tile or Video player that tells visitors the media is a video (show, colour, size, icon choice, optional custom image). Author-facing name is Play icon — not badge. On Beta Video galleries these controls sit flat on the Video hub when show is on; other gallery types keep them in a Play icon drill.
+_Avoid_: Play badge, badge (for this mark), video badge
+
 **Video gallery max-height**:
 A max-height **cap** on the Beta Video gallery wrap (main player + playlist), not a fixed height. Default `100vh`; author can use `vh` or `px`. With playlist below, the player shrinks so the playlist stays in the viewport without page scroll. Classic video gallery unchanged.
 _Avoid_: general.height (creative/polaroid minimum height), fixed video height, lightbox size

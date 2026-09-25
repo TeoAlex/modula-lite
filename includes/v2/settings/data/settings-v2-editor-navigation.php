@@ -1532,7 +1532,7 @@ return array(
 		array(
 			'name'        => 'video',
 			'title'       => 'Video',
-			'description' => 'Video playback, play badges, lightbox autoplay, and hover preview for Video galleries and mixed image galleries that include videos.',
+			'description' => 'Video playback, play icons, lightbox autoplay, and hover preview for Video galleries and mixed image galleries that include videos.',
 			'visibleWhen' => array(
 				'all' => array(
 					array(
@@ -1661,25 +1661,28 @@ return array(
 							),
 						),
 						array(
-							'type'         => 'drill',
-							'label'        => 'Play badge',
-							'icon'         => 'image',
-							'summaryKind'  => 'playBadge',
-							'visibleWhen'  => array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.videoIconIcon',
+							'fieldPresentation' => 'embedded',
+							'visibleWhen'       => array(
 								'path' => 'general.type',
 								'eq'   => 'video',
 							),
-							'groupedPaths' =>
-							array(
-								0 => 'video.videoIconIcon',
-								1 => 'video.customVideoIcon',
+						),
+						array(
+							'type'              => 'field',
+							'groupedPath'       => 'video.customVideoIcon',
+							'fieldPresentation' => 'embedded',
+							'visibleWhen'       => array(
+								'path' => 'general.type',
+								'eq'   => 'video',
 							),
 						),
 						array(
 							'type'         => 'drill',
-							'label'        => 'Play badge',
+							'label'        => 'Play icon',
 							'icon'         => 'image',
-							'summaryKind'  => 'playBadge',
+							'summaryKind'  => 'playIcon',
 							'visibleWhen'  => array(
 								'path' => 'general.type',
 								'neq'  => 'video',
