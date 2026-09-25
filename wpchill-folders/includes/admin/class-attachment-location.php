@@ -11,6 +11,7 @@ use WPChill\Folders\Memberships\Wpdb_Membership_Repository;
 use WPChill\Folders\Plugin;
 use WPChill\Folders\Rest\Folders_Controller;
 use WPChill\Folders\Rest\Memberships_Controller;
+use WPChill\Folders\Usage\Usage_Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -63,6 +64,23 @@ final class Attachment_Location {
 				$options
 			),
 			'helps' => __( 'Which media folder this file belongs to. Empty means Uncategorized.', 'wpchill-folders' ),
+		);
+
+		$usage_count = Usage_Service::service()->count( $attachment_id );
+		$form_fields['wpchill_attachment_usage'] = array(
+			'label' => __( 'Attachment usage', 'wpchill-folders' ),
+			'input' => 'html',
+			'html'  => sprintf(
+				'<span class="wpchill-folders-usage-count">%s</span>',
+				esc_html(
+					sprintf(
+						/* translators: %d: number of posts/pages using this attachment */
+						_n( '%d place', '%d places', $usage_count, 'wpchill-folders' ),
+						$usage_count
+					)
+				)
+			),
+			'helps' => __( 'Known references in posts and pages (content and featured images). Empty Trash will not permanently delete files that still have usage.', 'wpchill-folders' ),
 		);
 
 		return $form_fields;

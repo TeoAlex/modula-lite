@@ -32,6 +32,15 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/favorites/class-in-memory-favorite-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/favorites/class-wpdb-favorite-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/favorites/class-favorite-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-usage-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-in-memory-usage-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-wpdb-usage-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-usage-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-attachment-gateway.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-in-memory-attachment-gateway.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-wp-attachment-gateway.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-file-ops-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-clipboard-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-foldable-object-provider.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-in-memory-foldable-object-provider.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-wp-attachment-object-provider.php';
@@ -76,6 +85,8 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folders-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-memberships-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-favorites-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-usage-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-file-ops-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-objects-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-attachment-query-filter.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-media-library.php';

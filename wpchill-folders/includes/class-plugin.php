@@ -104,11 +104,14 @@ final class Plugin {
 		}
 
 		add_action( 'init', array( Schema::class, 'maybe_install' ), 5 );
+		Usage\Usage_Service::register_hooks();
 		add_action( 'rest_api_init', array( Rest\Status_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Folders_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Memberships_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Favorites_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Objects_Controller::class, 'register_routes' ) );
+		add_action( 'rest_api_init', array( Rest\Usage_Controller::class, 'register_routes' ) );
+		add_action( 'rest_api_init', array( Rest\File_Ops_Controller::class, 'register_routes' ) );
 		if ( $this->config->storage() ) {
 			$this->maybe_load_action_scheduler();
 			add_action( 'rest_api_init', array( Rest\Source_Groups_Controller::class, 'register_routes' ) );

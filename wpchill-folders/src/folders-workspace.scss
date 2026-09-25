@@ -193,7 +193,7 @@
 	flex-direction: column;
 	gap: 2px;
 	min-width: 0;
-	padding-right: 28px;
+	padding-right: 8px;
 }
 
 .wpchill-folders-workspace-card__title {
@@ -203,15 +203,51 @@
 	font-size: 13px;
 }
 
-.wpchill-folders-workspace-card__mime {
+.wpchill-folders-workspace-card__mime,
+.wpchill-folders-workspace-card__usage {
 	color: #646970;
 	font-size: 11px;
 }
 
-.wpchill-folders-workspace-card__star {
+.wpchill-folders-workspace-card__usage {
+	color: #996800;
+}
+
+.wpchill-folders-workspace-card__select {
 	position: absolute;
 	top: 8px;
-	right: 8px;
+	left: 8px;
+	z-index: 1;
+	background: rgba(255, 255, 255, 0.9);
+	border-radius: 3px;
+	padding: 2px;
+}
+
+.wpchill-folders-workspace-card.is-selected {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+.wpchill-folders-workspace-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+}
+
+.wpchill-folders-workspace-card__star {
+	margin-left: auto;
+}
+
+.wpchill-folders-workspace-main__file-ops {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
 }
 
 .wpchill-folders-workspace-pager {

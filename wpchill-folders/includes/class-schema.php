@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Schema {
 
-	const DB_VERSION = 3;
+	const DB_VERSION = 4;
 
 	const OPTION_KEY = 'wpchill_folders_db_version';
 
@@ -66,6 +66,7 @@ final class Schema {
 		$folders    = $wpdb->prefix . 'wpchill_folders';
 		$members    = $wpdb->prefix . 'wpchill_folder_memberships';
 		$favorites  = $wpdb->prefix . 'wpchill_favorites';
+		$usage      = $wpdb->prefix . 'wpchill_attachment_usage';
 
 		$sql_folders = "CREATE TABLE {$folders} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -108,8 +109,21 @@ final class Schema {
 			KEY object_id (object_id)
 		) {$charset};";
 
+		$sql_usage = "CREATE TABLE {$usage} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			attachment_id bigint(20) unsigned NOT NULL,
+			post_id bigint(20) unsigned NOT NULL,
+			context varchar(32) NOT NULL DEFAULT 'content',
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY attachment_post_context (attachment_id, post_id, context),
+			KEY post_id (post_id),
+			KEY attachment_id (attachment_id)
+		) {$charset};";
+
 		dbDelta( $sql_folders );
 		dbDelta( $sql_members );
 		dbDelta( $sql_favorites );
+		dbDelta( $sql_usage );
 	}
 }

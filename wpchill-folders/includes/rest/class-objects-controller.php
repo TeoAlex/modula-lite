@@ -11,6 +11,7 @@ use WPChill\Folders\Favorites\Wpdb_Favorite_Repository;
 use WPChill\Folders\Memberships\Membership_Service;
 use WPChill\Folders\Memberships\Wpdb_Membership_Repository;
 use WPChill\Folders\Objects\Wp_Attachment_Object_Provider;
+use WPChill\Folders\Usage\Usage_Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -178,6 +179,7 @@ final class Objects_Controller {
 			$row['mime_type']     = $mime;
 			$row['thumbnail_url'] = $thumb ? $thumb : $url;
 			$row['url']           = $url;
+			$row['usage_count']   = Usage_Service::service()->count( $object_id );
 			$out[]                = $row;
 		}
 		return $out;

@@ -8,6 +8,7 @@ import {
 	Notice,
 	SearchControl,
 	Spinner,
+	TextControl,
 	__experimentalConfirmDialog as ConfirmDialog,
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
@@ -31,6 +32,14 @@ import {
 	viewAfterDeletingFolder,
 } from './folderTreeCrud';
 import { toggleFavoriteRequest } from './favorites';
+import {
+	clipboardRequest,
+	duplicateAttachmentRequest,
+	getClipboardRequest,
+	pasteFolderIdFromView,
+	renameAttachmentRequest,
+	replaceAttachmentRequest,
+} from './fileOps';
 import {
 	FOLDER_VIEW_ALL,
 	FOLDER_VIEW_FAVORITES,
@@ -96,6 +105,12 @@ export default function FoldersWorkspaceApp({
 	const [nameDialog, setNameDialog] = useState(null);
 	const [deleteTarget, setDeleteTarget] = useState(null);
 	const [busyId, setBusyId] = useState(0);
+	const [selectedIds, setSelectedIds] = useState([]);
+	const [clipboard, setClipboard] = useState({ mode: 'idle', attachment_ids: [] });
+	const [renameTarget, setRenameTarget] = useState(null);
+	const [renameValue, setRenameValue] = useState('');
+	const replaceInputRef = useRef(null);
+	const [replaceTargetId, setReplaceTargetId] = useState(0);
 	const [sourceChildren, setSourceChildren] = useState({});
 	const [expandedPrefixes, setExpandedPrefixes] = useState({});
 	const sourceLoadRef = useRef({});
@@ -140,6 +155,7 @@ export default function FoldersWorkspaceApp({
 			setObjects(Array.isArray(payload?.objects) ? payload.objects : []);
 			setTotal(Number(payload?.total) || 0);
 			setPage(Number(payload?.page) || pageNum);
+			setSelectedIds([]);
 			if (folderView === FOLDER_VIEW_FAVORITES && payload?.total != null) {
 				setFavoritesCount(Number(payload.total) || 0);
 			}
@@ -188,6 +204,28 @@ export default function FoldersWorkspaceApp({
 	useEffect(() => {
 		loadTree();
 	}, [loadTree]);
+
+	useEffect(() => {
+		let cancelled = false;
+		(async () => {
+			try {
+				const state = await apiFetch(getClipboardRequest());
+				if (!cancelled && state) {
+					setClipboard({
+						mode: state.mode || 'idle',
+						attachment_ids: Array.isArray(state.attachment_ids)
+							? state.attachment_ids
+							: [],
+					});
+				}
+			} catch (err) {
+				// Clipboard hydrate is best-effort.
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, []);
 
 	useEffect(() => {
 		if (isStorageOrganizerView(view, extraSourceGroups)) {
@@ -336,6 +374,144 @@ export default function FoldersWorkspaceApp({
 			);
 		} finally {
 			setBusyId(0);
+		}
+	};
+
+	const toggleSelected = (objectId) => {
+		const id = Number(objectId);
+		setSelectedIds((current) =>
+			current.includes(id)
+				? current.filter((row) => row !== id)
+				: [...current, id]
+		);
+	};
+
+	const runClipboard = async (action, attachmentIds = selectedIds) => {
+		const pasteFolderId = pasteFolderIdFromView(view);
+		if (action === 'paste' && !pasteFolderId) {
+			setError(
+				__(
+					'Select a media folder to paste into.',
+					'wpchill-folders'
+				)
+			);
+			return;
+		}
+		try {
+			const result = await apiFetch(
+				clipboardRequest(action, {
+					attachmentIds,
+					folderId: pasteFolderId || undefined,
+				})
+			);
+			if (action === 'cut' || action === 'copy' || action === 'clear') {
+				setClipboard({
+					mode: result?.mode || 'idle',
+					attachment_ids: Array.isArray(result?.attachment_ids)
+						? result.attachment_ids
+						: [],
+				});
+			}
+			if (action === 'paste') {
+				setClipboard({ mode: 'idle', attachment_ids: [] });
+				await loadTree();
+				await loadObjects(view, page);
+			}
+			setError('');
+		} catch (err) {
+			setError(
+				restErrorMessage(err, __('Clipboard action failed.', 'wpchill-folders'))
+			);
+		}
+	};
+
+	const onDuplicateSelected = async () => {
+		const ids = selectedIds.length ? selectedIds : [];
+		if (!ids.length) {
+			return;
+		}
+		const folderId = pasteFolderIdFromView(view) || undefined;
+		try {
+			await Promise.all(
+				ids.map((attachmentId) =>
+					apiFetch(
+						duplicateAttachmentRequest({
+							attachmentId,
+							folderId,
+						})
+					)
+				)
+			);
+			await loadTree();
+			await loadObjects(view, page);
+		} catch (err) {
+			setError(
+				restErrorMessage(err, __('Could not duplicate files.', 'wpchill-folders'))
+			);
+		}
+	};
+
+	const openRenameAttachment = (object) => {
+		const id = Number(object.object_id);
+		if (!id) {
+			return;
+		}
+		const fromUrl = object.url ? String(object.url).split('/').pop() : '';
+		setRenameTarget(object);
+		setRenameValue(fromUrl || `${object.title || id}.jpg`);
+	};
+
+	const submitRenameAttachment = async () => {
+		if (!renameTarget || !renameValue.trim()) {
+			return;
+		}
+		const attachmentId = Number(renameTarget.object_id);
+		try {
+			await apiFetch(
+				renameAttachmentRequest({
+					attachmentId,
+					filename: renameValue.trim(),
+				})
+			);
+			setRenameTarget(null);
+			setRenameValue('');
+			await loadObjects(view, page);
+		} catch (err) {
+			setError(
+				restErrorMessage(err, __('Could not rename file.', 'wpchill-folders'))
+			);
+		}
+	};
+
+	const openReplaceAttachment = (object) => {
+		const id = Number(object.object_id);
+		if (!id || !replaceInputRef.current) {
+			return;
+		}
+		setReplaceTargetId(id);
+		replaceInputRef.current.value = '';
+		replaceInputRef.current.click();
+	};
+
+	const onReplaceFileChosen = async (event) => {
+		const file = event.target.files?.[0];
+		const attachmentId = replaceTargetId;
+		setReplaceTargetId(0);
+		if (!file || !attachmentId) {
+			return;
+		}
+		try {
+			await apiFetch(
+				replaceAttachmentRequest({
+					attachmentId,
+					file,
+				})
+			);
+			await loadObjects(view, page);
+		} catch (err) {
+			setError(
+				restErrorMessage(err, __('Could not replace file.', 'wpchill-folders'))
+			);
 		}
 	};
 
@@ -594,6 +770,69 @@ export default function FoldersWorkspaceApp({
 					</div>
 				</header>
 
+				{selectedIds.length > 0 || clipboard.mode !== 'idle' ? (
+					<div className="wpchill-folders-workspace-main__file-ops">
+						{selectedIds.length > 0 ? (
+							<>
+								<span>
+									{sprintf(
+										/* translators: %d: selected file count */
+										__('%d selected', 'wpchill-folders'),
+										selectedIds.length
+									)}
+								</span>
+								<Button
+									variant="secondary"
+									onClick={() => runClipboard('cut', selectedIds)}
+								>
+									{__('Cut', 'wpchill-folders')}
+								</Button>
+								<Button
+									variant="secondary"
+									onClick={() => runClipboard('copy', selectedIds)}
+								>
+									{__('Copy', 'wpchill-folders')}
+								</Button>
+								<Button variant="secondary" onClick={onDuplicateSelected}>
+									{__('Duplicate', 'wpchill-folders')}
+								</Button>
+							</>
+						) : null}
+						{clipboard.mode !== 'idle' ? (
+							<>
+								<span>
+									{sprintf(
+										/* translators: 1: cut or copy, 2: count */
+										__('Clipboard: %1$s (%2$d)', 'wpchill-folders'),
+										clipboard.mode,
+										clipboard.attachment_ids?.length || 0
+									)}
+								</span>
+								<Button
+									variant="primary"
+									onClick={() => runClipboard('paste')}
+									disabled={!pasteFolderIdFromView(view)}
+								>
+									{__('Paste', 'wpchill-folders')}
+								</Button>
+								<Button
+									variant="tertiary"
+									onClick={() => runClipboard('clear')}
+								>
+									{__('Clear', 'wpchill-folders')}
+								</Button>
+							</>
+						) : null}
+					</div>
+				) : null}
+
+				<input
+					ref={replaceInputRef}
+					type="file"
+					hidden
+					onChange={onReplaceFileChosen}
+				/>
+
 				{error ? (
 					<Notice status="error" isDismissible onRemove={() => setError('')}>
 						{error}
@@ -624,16 +863,32 @@ export default function FoldersWorkspaceApp({
 						{objects.map((object) => {
 							const id = Number(object.object_id);
 							const favorite = Boolean(object.is_favorite);
+							const selected = selectedIds.includes(id);
+							const usageCount = Number(object.usage_count) || 0;
 							return (
 								<li
 									key={`${object.object_type}-${id}`}
-									className="wpchill-folders-workspace-card"
+									className={
+										selected
+											? 'wpchill-folders-workspace-card is-selected'
+											: 'wpchill-folders-workspace-card'
+									}
 									draggable
 									onDragStart={(event) => {
 										event.dataTransfer.setData('text/plain', String(id));
 										event.dataTransfer.effectAllowed = 'move';
 									}}
 								>
+									<label className="wpchill-folders-workspace-card__select">
+										<input
+											type="checkbox"
+											checked={selected}
+											onChange={() => toggleSelected(id)}
+										/>
+										<span className="screen-reader-text">
+											{__('Select file', 'wpchill-folders')}
+										</span>
+									</label>
 									<div className="wpchill-folders-workspace-card__media">
 										{object.thumbnail_url ? (
 											<img
@@ -658,18 +913,41 @@ export default function FoldersWorkspaceApp({
 												{object.mime_type}
 											</span>
 										) : null}
+										{usageCount > 0 ? (
+											<span className="wpchill-folders-workspace-card__usage">
+												{sprintf(
+													/* translators: %d: known usage count */
+													__('Used in %d place(s)', 'wpchill-folders'),
+													usageCount
+												)}
+											</span>
+										) : null}
 									</div>
-									<Button
-										className="wpchill-folders-workspace-card__star"
-										icon={favorite ? starFilled : starEmpty}
-										label={
-											favorite
-												? __('Remove favorite', 'wpchill-folders')
-												: __('Add favorite', 'wpchill-folders')
-										}
-										onClick={() => onToggleFavorite(object)}
-										disabled={busyId === id}
-									/>
+									<div className="wpchill-folders-workspace-card__actions">
+										<Button
+											variant="tertiary"
+											onClick={() => openRenameAttachment(object)}
+										>
+											{__('Rename', 'wpchill-folders')}
+										</Button>
+										<Button
+											variant="tertiary"
+											onClick={() => openReplaceAttachment(object)}
+										>
+											{__('Replace', 'wpchill-folders')}
+										</Button>
+										<Button
+											className="wpchill-folders-workspace-card__star"
+											icon={favorite ? starFilled : starEmpty}
+											label={
+												favorite
+													? __('Remove favorite', 'wpchill-folders')
+													: __('Add favorite', 'wpchill-folders')
+											}
+											onClick={() => onToggleFavorite(object)}
+											disabled={busyId === id}
+										/>
+									</div>
 								</li>
 							);
 						})}
@@ -731,6 +1009,25 @@ export default function FoldersWorkspaceApp({
 							deleteTarget.name
 						)
 					: ''}
+			</ConfirmDialog>
+
+			<ConfirmDialog
+				isOpen={Boolean(renameTarget)}
+				confirmButtonText={__('Rename', 'wpchill-folders')}
+				onConfirm={submitRenameAttachment}
+				onCancel={() => {
+					setRenameTarget(null);
+					setRenameValue('');
+				}}
+			>
+				{renameTarget ? (
+					<TextControl
+						label={__('Filename', 'wpchill-folders')}
+						value={renameValue}
+						onChange={setRenameValue}
+						__nextHasNoMarginBottom
+					/>
+				) : null}
 			</ConfirmDialog>
 		</div>
 	);
