@@ -173,6 +173,8 @@ final class Folders_Workspace {
 				? rest_url( WPCHILL_FOLDERS_REST_NAMESPACE . '/' )
 				: '/wp-json/' . WPCHILL_FOLDERS_REST_NAMESPACE . '/',
 			'restNonce'    => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '',
+			'uploadUrl'    => function_exists( 'admin_url' ) ? admin_url( 'async-upload.php' ) : '',
+			'uploadNonce'  => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'media-form' ) : '',
 			'storage'      => $storage,
 			'sourceGroups' => $source_groups,
 			'rowActions'   => $row_actions,

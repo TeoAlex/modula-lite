@@ -78,6 +78,10 @@ import {
 	writeSidebarChrome,
 } from './sidebarChrome';
 import { filterFolderTreeByName } from './treeSearch';
+import {
+	importDesktopFolderDrop,
+	isDesktopFolderDrop,
+} from './desktopImport';
 import SourceGroupTree from './SourceGroupTree';
 import LibraryOffloadPanel from './LibraryOffloadPanel';
 import CloudDeletePanel from './CloudDeletePanel';
@@ -135,6 +139,8 @@ export default function MediaLibrarySidebar({
 	storage = false,
 	sourceGroups = [],
 	rowActions = {},
+	uploadUrl = '',
+	uploadNonce = '',
 }) {
 	const hostRef = useRef(null);
 	const isModal = libraryMode === 'modal';
@@ -221,6 +227,68 @@ export default function MediaLibrarySidebar({
 		}, 4000);
 		return () => window.clearInterval(timer);
 	}, [extraSourceGroups.length, refreshFolderTransferStatus, storage]);
+
+	useEffect(() => {
+		if (libraryMode === 'modal' || !uploadUrl || !uploadNonce) {
+			return undefined;
+		}
+
+		let busy = false;
+		const onDrop = async (event) => {
+			const files = event.dataTransfer?.files;
+			if (!isDesktopFolderDrop(files) || busy) {
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			busy = true;
+			try {
+				const parentId = typeof selected === 'number' ? selected : null;
+				await importDesktopFolderDrop(files, {
+					parentId,
+					uploadUrl,
+					uploadNonce,
+					apiFetch,
+				});
+				refreshFolderLibrary(libraryMode, mediaFrame);
+				const payload = unwrapTreeResponse(await apiFetch(treeRequest()));
+				setTree(payload.tree);
+				setAllCount(payload.allCount);
+				setUncategorizedCount(payload.uncategorizedCount);
+			} catch (err) {
+				setError(
+					restErrorMessage(
+						err,
+						__('Could not import the desktop folder.', 'wpchill-folders')
+					)
+				);
+			} finally {
+				busy = false;
+			}
+		};
+
+		const onDragOver = (event) => {
+			if (
+				event.dataTransfer?.types &&
+				Array.from(event.dataTransfer.types).includes('Files')
+			) {
+				event.preventDefault();
+			}
+		};
+
+		document.addEventListener('drop', onDrop, true);
+		document.addEventListener('dragover', onDragOver, true);
+		return () => {
+			document.removeEventListener('drop', onDrop, true);
+			document.removeEventListener('dragover', onDragOver, true);
+		};
+	}, [
+		libraryMode,
+		uploadUrl,
+		uploadNonce,
+		selected,
+		mediaFrame,
+	]);
 
 	const persistChrome = (next) => {
 		if (isModal) {

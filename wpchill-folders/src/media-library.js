@@ -42,6 +42,8 @@ function renderSidebar(rootEl, libraryMode, frame) {
 			storage={isStorageEnabled(config.storage)}
 			sourceGroups={config.sourceGroups}
 			rowActions={config.rowActions}
+			uploadUrl={config.uploadUrl}
+			uploadNonce={config.uploadNonce}
 		/>
 	);
 }

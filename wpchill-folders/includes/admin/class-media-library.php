@@ -200,6 +200,8 @@ final class Media_Library {
 				? rest_url( WPCHILL_FOLDERS_REST_NAMESPACE . '/' )
 				: '/wp-json/' . WPCHILL_FOLDERS_REST_NAMESPACE . '/',
 			'restNonce'     => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '',
+			'uploadUrl'     => function_exists( 'admin_url' ) ? admin_url( 'async-upload.php' ) : '',
+			'uploadNonce'   => function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'media-form' ) : '',
 			'initialFolder' => (string) self::folder_from_request(),
 			'libraryMode'   => $mode,
 			'userId'        => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0,

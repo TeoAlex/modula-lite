@@ -21,6 +21,8 @@ if (rootEl) {
 			rowActions={config.rowActions}
 			storageUrl={config.storageUrl}
 			mediaUrl={config.mediaUrl}
+			uploadUrl={config.uploadUrl}
+			uploadNonce={config.uploadNonce}
 		/>
 	);
 }

@@ -258,6 +258,59 @@
 	padding-top: 8px;
 }
 
+.wpchill-folders-import-panel {
+	margin-top: 8px;
+	padding-top: 12px;
+	border-top: 1px solid #dcdcde;
+}
+
+.wpchill-folders-import-panel h3 {
+	margin: 0 0 6px;
+	font-size: 13px;
+}
+
+.wpchill-folders-import-panel__help {
+	margin: 0 0 8px;
+	color: #646970;
+	font-size: 12px;
+}
+
+.wpchill-folders-import-panel__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.wpchill-folders-import-panel__list li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.wpchill-folders-import-panel__preview {
+	margin-top: 10px;
+	padding: 10px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+.wpchill-folders-import-panel__preview ul {
+	margin: 0 0 8px;
+	padding-left: 18px;
+	max-height: 140px;
+	overflow: auto;
+}
+
+.wpchill-folders-import-panel__actions {
+	display: flex;
+	gap: 8px;
+}
+
 @media (max-width: 782px) {
 	.wpchill-folders-workspace-wrap {
 		margin-left: -10px;

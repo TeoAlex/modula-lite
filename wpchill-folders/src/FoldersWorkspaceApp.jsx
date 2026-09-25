@@ -62,6 +62,11 @@ import {
 	visibleSourceGroups,
 } from './sourceGroups';
 import { filterFolderTreeByName } from './treeSearch';
+import FoldersImportPanel from './FoldersImportPanel';
+import {
+	importDesktopFolderDrop,
+	isDesktopFolderDrop,
+} from './desktopImport';
 import './folders-workspace.scss';
 
 const PER_PAGE = 40;
@@ -76,6 +81,8 @@ export default function FoldersWorkspaceApp({
 	rowActions = {},
 	storageUrl = '',
 	mediaUrl = '',
+	uploadUrl = '',
+	uploadNonce = '',
 }) {
 	const storageOn = isStorageEnabled(storage);
 	const extraSourceGroups = useMemo(
@@ -110,7 +117,9 @@ export default function FoldersWorkspaceApp({
 	const [renameTarget, setRenameTarget] = useState(null);
 	const [renameValue, setRenameValue] = useState('');
 	const replaceInputRef = useRef(null);
+	const folderInputRef = useRef(null);
 	const [replaceTargetId, setReplaceTargetId] = useState(0);
+	const [importingDesktop, setImportingDesktop] = useState(false);
 	const [sourceChildren, setSourceChildren] = useState({});
 	const [expandedPrefixes, setExpandedPrefixes] = useState({});
 	const sourceLoadRef = useRef({});
@@ -168,6 +177,49 @@ export default function FoldersWorkspaceApp({
 			setLoadingObjects(false);
 		}
 	}, []);
+
+	const importDesktopFiles = useCallback(
+		async (fileList) => {
+			if (!isDesktopFolderDrop(fileList) || importingDesktop) {
+				return;
+			}
+			setImportingDesktop(true);
+			setError('');
+			try {
+				const parentId = typeof view === 'number' ? view : null;
+				const result = await importDesktopFolderDrop(fileList, {
+					parentId,
+					uploadUrl,
+					uploadNonce,
+					apiFetch,
+				});
+				await loadTree();
+				await loadObjects(view, 1);
+				setError('');
+				window.console?.info?.(
+					sprintf(
+						/* translators: 1: folders created, 2: files uploaded */
+						__(
+							'Desktop import: %1$d media folders, %2$d files.',
+							'wpchill-folders'
+						),
+						result.created,
+						result.uploaded
+					)
+				);
+			} catch (err) {
+				setError(
+					restErrorMessage(
+						err,
+						__('Could not import the desktop folder.', 'wpchill-folders')
+					)
+				);
+			} finally {
+				setImportingDesktop(false);
+			}
+		},
+		[importingDesktop, view, uploadUrl, uploadNonce, loadTree, loadObjects]
+	);
 
 	const loadSourceGroupChildren = useCallback(
 		async (groupId, parentKey = '', { force = false } = {}) => {
@@ -620,6 +672,27 @@ export default function FoldersWorkspaceApp({
 							{__('Storage', 'wpchill-folders')}
 						</Button>
 					) : null}
+					<Button
+						variant="secondary"
+						disabled={importingDesktop}
+						onClick={() => folderInputRef.current?.click()}
+					>
+						{__('Import folder', 'wpchill-folders')}
+					</Button>
+					<input
+						ref={folderInputRef}
+						type="file"
+						multiple
+						{...{ webkitdirectory: '', directory: '' }}
+						style={{ display: 'none' }}
+						onChange={(event) => {
+							const files = event.target.files;
+							if (files?.length) {
+								importDesktopFiles(files);
+							}
+							event.target.value = '';
+						}}
+					/>
 				</div>
 
 				<SearchControl
@@ -736,9 +809,35 @@ export default function FoldersWorkspaceApp({
 						})}
 					</ul>
 				) : null}
+
+				<FoldersImportPanel
+					onApplied={() => {
+						loadTree();
+						loadObjects(view, 1);
+					}}
+				/>
 			</aside>
 
-			<section className="wpchill-folders-workspace-main">
+			<section
+				className="wpchill-folders-workspace-main"
+				onDragOver={(event) => {
+					if (
+						event.dataTransfer?.types &&
+						Array.from(event.dataTransfer.types).includes('Files')
+					) {
+						event.preventDefault();
+					}
+				}}
+				onDrop={(event) => {
+					const files = event.dataTransfer?.files;
+					if (!isDesktopFolderDrop(files)) {
+						return;
+					}
+					event.preventDefault();
+					event.stopPropagation();
+					importDesktopFiles(files);
+				}}
+			>
 				<header className="wpchill-folders-workspace-main__header">
 					<div>
 						<h2>{viewTitle}</h2>
