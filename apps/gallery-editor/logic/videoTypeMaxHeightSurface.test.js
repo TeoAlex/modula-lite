@@ -1,11 +1,13 @@
 /**
- * Seam: Video-type hub exposes max-height only when type is video.
+ * Seam: Video max-height lives in Layout next to width (Video type only);
+ * not on the Video hub.
  *
  * @jest-environment node
  */
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
-import { evaluateWhen } from './fieldVisibility';
+import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
+import { evaluateWhen, isFieldVisible } from './fieldVisibility';
 import { shouldRenderHubSection } from './hubSectionVisibility';
 
 /**
@@ -45,24 +47,78 @@ function sectionVisibleFor(section, values) {
 	return shouldRenderHubSection(section, values);
 }
 
+/**
+ * @param {object} drill
+ * @return {string[]}
+ */
+function drillPaths(drill) {
+	const prepend = Array.isArray(drill?.prependGroupedPaths)
+		? drill.prependGroupedPaths
+		: [];
+	const paths = Array.isArray(drill?.groupedPaths) ? drill.groupedPaths : [];
+	return [...prepend, ...paths];
+}
+
+const layoutCategory = SETTINGS_EDITOR_CATEGORIES.find(
+	(c) => c.name === 'layout'
+);
 const videoCategory = SETTINGS_EDITOR_CATEGORIES.find(
 	(c) => c.name === 'video'
 );
 
 describe('Video max-height editor surface', () => {
-	it('embeds video.maxHeight on the Video hub only when type is video', () => {
+	const videoValues = { general: { type: 'video' } };
+	const gridValues = { general: { type: 'creative-gallery' } };
+
+	it('lists video.maxHeight in the Layout Gallery layout drill with width', () => {
+		const drills = collectHubSections(
+			layoutCategory?.hubSections,
+			(s) =>
+				s?.type === 'drill' &&
+				drillPaths(s).includes('general.width') &&
+				sectionVisibleFor(s, videoValues)
+		);
+
+		expect(drills.length).toBeGreaterThan(0);
+
+		const withMaxHeight = drills.find((s) =>
+			drillPaths(s).includes('video.maxHeight')
+		);
+		expect(withMaxHeight).toBeTruthy();
+
+		const paths = drillPaths(withMaxHeight);
+		const widthIdx = paths.indexOf('general.width');
+		const alignIdx = paths.indexOf('general.alignment');
+		const maxIdx = paths.indexOf('video.maxHeight');
+		expect(widthIdx).toBeGreaterThanOrEqual(0);
+		expect(alignIdx).toBeGreaterThanOrEqual(0);
+		expect(maxIdx).toBeGreaterThanOrEqual(0);
+		expect(Math.abs(maxIdx - widthIdx)).toBeLessThanOrEqual(2);
+		expect(maxIdx).toBeGreaterThan(alignIdx);
+		expect(Math.abs(alignIdx - widthIdx)).toBe(1);
+	});
+
+	it('hides video.maxHeight for non-Video gallery types', () => {
+		const hit = getEnrichedFieldByGroupedPath('video.maxHeight');
+		expect(hit?.field).toBeTruthy();
+		expect(isFieldVisible(hit.field, videoValues)).toBe(true);
+		expect(isFieldVisible(hit.field, gridValues)).toBe(false);
+	});
+
+	it('removes video.maxHeight from the Video hub', () => {
 		const fields = collectHubSections(
 			videoCategory?.hubSections,
 			(s) =>
 				s?.type === 'field' && s?.groupedPath === 'video.maxHeight'
 		);
-		expect(fields).toHaveLength(1);
-		expect(fields[0].fieldPresentation).toBe('embedded');
+		expect(fields).toHaveLength(0);
 
-		const videoValues = { general: { type: 'video' } };
-		const gridValues = { general: { type: 'creative-gallery' } };
-
-		expect(sectionVisibleFor(fields[0], videoValues)).toBe(true);
-		expect(sectionVisibleFor(fields[0], gridValues)).toBe(false);
+		const drills = collectHubSections(
+			videoCategory?.hubSections,
+			(s) =>
+				s?.type === 'drill' &&
+				drillPaths(s).includes('video.maxHeight')
+		);
+		expect(drills).toHaveLength(0);
 	});
 });

@@ -26,7 +26,10 @@ export const EDITOR_UI_BY_PATH = {
 		row: 'gen-width-align',
 		slot: 0,
 		compositeHeading: true,
-		compositeStackTitle: __('Width & alignment', 'modula-best-grid-gallery'),
+		compositeStackTitle: __(
+			'Width & alignment',
+			'modula-best-grid-gallery'
+		),
 		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
 	},
 	'general.alignment': {
@@ -35,7 +38,8 @@ export const EDITOR_UI_BY_PATH = {
 		slot: 1,
 		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
 	},
-	'general.height': { sortIndex: 21 },
+	'general.height': { sortIndex: 22 },
+	'video.maxHeight': { sortIndex: 21 },
 	'general.shuffle': { sortIndex: 99 },
 	'general.uploadPosition': { sortIndex: 31 },
 	'general.randomFactor': {
@@ -369,7 +373,6 @@ export const EDITOR_UI_BY_PATH = {
 
 	'video.playlistPosition': { sortIndex: 10 },
 	'video.showPlaylistScrollbar': { sortIndex: 15 },
-	'video.maxHeight': { sortIndex: 18 },
 	'video.autoplayVideos': { sortIndex: 20 },
 	'video.loopVideos': { sortIndex: 30 },
 	'video.showVideoIcon': { sortIndex: 40 },

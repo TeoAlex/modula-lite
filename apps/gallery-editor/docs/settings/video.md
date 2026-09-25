@@ -25,14 +25,6 @@ Only when Gallery type is **Video**.
 
 ---
 
-### Max height
-
-Caps the height of the player and playlist together. Use **vh** (viewport height) or **px**, for example `100vh` or `800px`. Default is `100vh`. With the playlist below, the player shrinks so the thumbs stay in view.
-
-Only when Gallery type is **Video**.
-
----
-
 ### Start playing on open
 
 On iOS, autoplay is limited: self-hosted video and muted playback per Apple/Web policy.

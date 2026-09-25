@@ -28,7 +28,7 @@ return array(
 	),
 	'sectionIntros'      => array(
 		'layout::Gallery type'           => 'Pick the overall layout for this gallery. The options below change depending on what you select here.',
-		'layout::Gallery layout'         => 'Columns, spacing, image sizes, and layout-specific options for grid-style galleries.',
+		'layout::Gallery layout'         => 'Columns, spacing, image sizes, and layout-specific options for grid-style galleries. When Gallery type is **Video**, Max height sits here next to width.',
 		'layout::Slider'                 => 'Carousel settings when Gallery type is Slider.',
 		'layout::Story'                  => 'Options for the fullscreen Story layout (similar to social media stories).',
 		'layout::Pagination'             => 'Split large galleries into pages, or load more images as visitors scroll.',
@@ -111,6 +111,7 @@ return array(
 		'responsive.treatAsTabletUnder'       => 'Screens narrower than this width (in pixels) use tablet layout. A typical tablet breakpoint is about 1024.',
 		'responsive.treatAsPhoneUnder'        => 'Screens narrower than this width (in pixels) use phone layout. A typical phone breakpoint is about 600.',
 		'story.infinite'                      => 'After the last story, playback continues from the first — like Instagram stories.',
+		'video.maxHeight'                     => 'Caps player and playlist height together. Prefer vh for viewport fit, or px for a fixed cap. With playlist below, the player shrinks so thumbs stay visible. Edited under Layout → Gallery layout when Gallery type is **Video** (not on the Video hub).',
 		'pagination.maxImagesCount'           => 'Maximum images per page on desktop. Use 0 for no limit (defaults to 12 when Pagination is on).',
 		'pagination.maxImagesCountMobile'     => 'Maximum images per page on mobile. Use 0 to match desktop (defaults to 12 when Pagination is on).',
 		'pagination.enableInfiniteScroll'     => 'Loads the next page automatically when the visitor scrolls down. Not available for creative-gallery, or for polaroid when Uniform size is off (fixed packery height).',
@@ -165,7 +166,6 @@ return array(
 		'filters.filterPositioning::top_bottom'       => 'Duplicate filter bars above and below.',
 		'filters.filterPositioning::left_right'       => 'Duplicate filter bars on left and right.',
 		'video.showPlaylistScrollbar'               => 'When off, the playlist scrollbar stays hidden and visitors can drag the thumb strip to scroll. When on, the native scrollbar is shown and drag is off.',
-		'video.maxHeight'                           => 'Caps player and playlist height together. Prefer vh for viewport fit, or px for a fixed cap. With playlist below, the player shrinks so thumbs stay visible.',
 	),
 	'toggleOnOff'        => array(
 		'video.showPlaylistScrollbar' => array(

@@ -325,7 +325,7 @@ The mark on a gallery tile or Video player that tells visitors the media is a vi
 _Avoid_: Play badge, badge (for this mark), video badge
 
 **Video gallery max-height**:
-A max-height **cap** on the Beta Video gallery wrap (main player + playlist), not a fixed height. Default `100vh`; author can use `vh` or `px`. With playlist below, the player shrinks so the playlist stays in the viewport without page scroll. Classic video gallery unchanged.
+A max-height **cap** on the Beta Video gallery wrap (main player + playlist), not a fixed height. Default `100vh`; author can use `vh` or `px`. Authored in Layout next to gallery width (and alignment) when the gallery type is Video — not on the Video hub. With playlist below, the player shrinks so the playlist stays in the viewport without page scroll. Classic video gallery unchanged.
 _Avoid_: general.height (creative/polaroid minimum height), fixed video height, lightbox size
 
 **Video playlist chrome**:
