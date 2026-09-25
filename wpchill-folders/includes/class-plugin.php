@@ -116,6 +116,7 @@ final class Plugin {
 		if ( $this->config->folders() ) {
 			add_action( 'rest_api_init', array( Rest\Collections_Controller::class, 'register_routes' ) );
 			add_action( 'rest_api_init', array( Rest\Folder_Parity_Controller::class, 'register_routes' ) );
+			add_action( 'rest_api_init', array( Rest\Discovery_Controller::class, 'register_routes' ) );
 		}
 		if ( $this->config->storage() ) {
 			$this->maybe_load_action_scheduler();

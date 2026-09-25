@@ -140,12 +140,14 @@ foreach ( $GLOBALS['wpchill_folders_test_actions'] as $action ) {
 	if ( 'WPChill\Folders\Rest\Collections_Controller' === $callback_class
 		|| '\WPChill\Folders\Rest\Collections_Controller' === $callback_class
 		|| 'WPChill\Folders\Rest\Folder_Parity_Controller' === $callback_class
-		|| '\WPChill\Folders\Rest\Folder_Parity_Controller' === $callback_class ) {
+		|| '\WPChill\Folders\Rest\Folder_Parity_Controller' === $callback_class
+		|| 'WPChill\Folders\Rest\Discovery_Controller' === $callback_class
+		|| '\WPChill\Folders\Rest\Discovery_Controller' === $callback_class ) {
 		$folders_rest_hooked = true;
 		break;
 	}
 }
-wpchill_folders_test_assert( false === $folders_rest_hooked, 'collection and folder-parity REST are not registered when Folders entitlement is false' );
+wpchill_folders_test_assert( false === $folders_rest_hooked, 'Folders entitlement REST (collections, parity, discovery) is not registered when off' );
 
 $dummy_adapter = new \WPChill\Folders\Storage\In_Memory_Source_Group_List_Adapter( array() );
 wpchill_folders_test_assert(

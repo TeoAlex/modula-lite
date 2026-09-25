@@ -41,6 +41,10 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-in-memory-usage-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-wpdb-usage-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-usage-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/discovery/class-attachment-content-hasher.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/discovery/class-in-memory-attachment-content-hasher.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/discovery/class-wp-attachment-content-hasher.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/discovery/class-discovery-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-attachment-gateway.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-in-memory-attachment-gateway.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-wp-attachment-gateway.php';
@@ -108,6 +112,7 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-import-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-collections-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folder-parity-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-discovery-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-objects-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-attachment-query-filter.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-media-library.php';

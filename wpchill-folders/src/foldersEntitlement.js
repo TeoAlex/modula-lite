@@ -1,5 +1,5 @@
 /**
- * Folders entitlement (collections, folder colors, duplicate folder tree).
+ * Folders entitlement (collections, folder colors, duplicate folder tree, discovery).
  *
  * Palette hex values match Folders\Folder_Color::palette().
  */

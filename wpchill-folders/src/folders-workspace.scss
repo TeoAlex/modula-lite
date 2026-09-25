@@ -142,6 +142,68 @@
 	color: #646970;
 }
 
+.wpchill-folders-discovery {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 8px;
+	border-top: 1px solid #dcdcde;
+}
+
+.wpchill-folders-discovery h2 {
+	margin: 0;
+	font-size: 13px;
+}
+
+.wpchill-folders-discovery ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpchill-folders-discovery li > button {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #1d2327;
+	text-align: left;
+	cursor: pointer;
+}
+
+.wpchill-folders-discovery li > button:hover,
+.wpchill-folders-discovery li > button.is-active {
+	background: #f0f6fc;
+	color: #135e96;
+}
+
+.wpchill-folders-discovery--locked p {
+	margin: 0;
+	color: #646970;
+}
+
+.wpchill-folders-discovery-groups {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.wpchill-folders-discovery-group__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.wpchill-folders-discovery-group__hash {
+	font-size: 11px;
+	color: #646970;
+}
+
 .wpchill-folders-workspace-nav__storage > li > button .dashicons {
 	margin-right: 6px;
 	color: #646970;

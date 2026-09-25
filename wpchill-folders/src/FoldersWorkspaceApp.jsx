@@ -65,6 +65,14 @@ import { filterFolderTreeByName } from './treeSearch';
 import FoldersImportPanel from './FoldersImportPanel';
 import CollectionsPanel from './CollectionsPanel';
 import { collectionObjectsRequest } from './collections';
+import DiscoveryPanel, {
+	DISCOVERY_VIEW_DUPLICATES,
+	DISCOVERY_VIEW_UNUSED,
+} from './DiscoveryPanel';
+import {
+	duplicateGroupsRequest,
+	unusedObjectsRequest,
+} from './discovery';
 import {
 	duplicateFolderTreeRequest,
 	isFoldersEnabled,
@@ -132,6 +140,8 @@ export default function FoldersWorkspaceApp({
 	const [importingDesktop, setImportingDesktop] = useState(false);
 	const [collectionId, setCollectionId] = useState(0);
 	const [collectionName, setCollectionName] = useState('');
+	const [discoveryView, setDiscoveryView] = useState('');
+	const [duplicateGroups, setDuplicateGroups] = useState([]);
 	const [sourceChildren, setSourceChildren] = useState({});
 	const [expandedPrefixes, setExpandedPrefixes] = useState({});
 	const sourceLoadRef = useRef({});
@@ -174,6 +184,7 @@ export default function FoldersWorkspaceApp({
 				})
 			);
 			setObjects(Array.isArray(payload?.objects) ? payload.objects : []);
+			setDuplicateGroups([]);
 			setTotal(Number(payload?.total) || 0);
 			setPage(Number(payload?.page) || pageNum);
 			setSelectedIds([]);
@@ -201,6 +212,7 @@ export default function FoldersWorkspaceApp({
 				})
 			);
 			setObjects(Array.isArray(payload?.objects) ? payload.objects : []);
+			setDuplicateGroups([]);
 			setTotal(Number(payload?.total) || 0);
 			setPage(Number(payload?.page) || pageNum);
 			setSelectedIds([]);
@@ -217,14 +229,75 @@ export default function FoldersWorkspaceApp({
 		}
 	}, []);
 
+	const loadUnused = useCallback(async (pageNum = 1) => {
+		setLoadingObjects(true);
+		try {
+			const payload = await apiFetch(
+				unusedObjectsRequest({ page: pageNum, perPage: PER_PAGE })
+			);
+			setObjects(Array.isArray(payload?.objects) ? payload.objects : []);
+			setDuplicateGroups([]);
+			setTotal(Number(payload?.total) || 0);
+			setPage(Number(payload?.page) || pageNum);
+			setSelectedIds([]);
+			setError('');
+		} catch (err) {
+			setError(
+				restErrorMessage(
+					err,
+					__('Could not load unused files.', 'wpchill-folders')
+				)
+			);
+		} finally {
+			setLoadingObjects(false);
+		}
+	}, []);
+
+	const loadDuplicates = useCallback(async () => {
+		setLoadingObjects(true);
+		try {
+			const payload = await apiFetch(duplicateGroupsRequest());
+			const groups = Array.isArray(payload?.groups) ? payload.groups : [];
+			setDuplicateGroups(groups);
+			setObjects([]);
+			setTotal(Number(payload?.total) || groups.length);
+			setPage(1);
+			setSelectedIds([]);
+			setError('');
+		} catch (err) {
+			setError(
+				restErrorMessage(
+					err,
+					__('Could not load duplicates.', 'wpchill-folders')
+				)
+			);
+		} finally {
+			setLoadingObjects(false);
+		}
+	}, []);
+
 	const refreshGrid = useCallback(
 		(pageNum = 1) => {
+			if (discoveryView === DISCOVERY_VIEW_UNUSED) {
+				return loadUnused(pageNum);
+			}
+			if (discoveryView === DISCOVERY_VIEW_DUPLICATES) {
+				return loadDuplicates();
+			}
 			if (collectionId > 0) {
 				return loadCollection(collectionId, pageNum);
 			}
 			return loadObjects(view, pageNum);
 		},
-		[collectionId, loadCollection, loadObjects, view]
+		[
+			collectionId,
+			discoveryView,
+			loadCollection,
+			loadDuplicates,
+			loadObjects,
+			loadUnused,
+			view,
+		]
 	);
 
 	const importDesktopFiles = useCallback(
@@ -329,18 +402,36 @@ export default function FoldersWorkspaceApp({
 	}, []);
 
 	useEffect(() => {
+		if (discoveryView === DISCOVERY_VIEW_UNUSED) {
+			loadUnused(1);
+			return;
+		}
+		if (discoveryView === DISCOVERY_VIEW_DUPLICATES) {
+			loadDuplicates();
+			return;
+		}
 		if (collectionId > 0) {
 			loadCollection(collectionId, 1);
 			return;
 		}
 		if (isStorageOrganizerView(view, extraSourceGroups)) {
 			setObjects([]);
+			setDuplicateGroups([]);
 			setTotal(0);
 			setLoadingObjects(false);
 			return;
 		}
 		loadObjects(view, 1);
-	}, [view, collectionId, loadObjects, loadCollection, extraSourceGroups]);
+	}, [
+		view,
+		collectionId,
+		discoveryView,
+		loadObjects,
+		loadCollection,
+		loadUnused,
+		loadDuplicates,
+		extraSourceGroups,
+	]);
 
 	useEffect(() => {
 		extraSourceGroups.forEach((group) => {
@@ -358,6 +449,7 @@ export default function FoldersWorkspaceApp({
 	const selectView = (next) => {
 		setCollectionId(0);
 		setCollectionName('');
+		setDiscoveryView('');
 		if (
 			typeof next === 'string' &&
 			extraSourceGroups.some((group) => group.id === next)
@@ -369,6 +461,7 @@ export default function FoldersWorkspaceApp({
 	};
 
 	const selectCollection = (id, name) => {
+		setDiscoveryView('');
 		if (collectionId === id) {
 			setCollectionId(0);
 			setCollectionName('');
@@ -376,6 +469,16 @@ export default function FoldersWorkspaceApp({
 		}
 		setCollectionId(id);
 		setCollectionName(name);
+	};
+
+	const selectDiscovery = (next) => {
+		setCollectionId(0);
+		setCollectionName('');
+		if (discoveryView === next) {
+			setDiscoveryView('');
+			return;
+		}
+		setDiscoveryView(next);
 	};
 
 	const onSetFolderColor = async (id, color) => {
@@ -735,21 +838,25 @@ export default function FoldersWorkspaceApp({
 	};
 
 	const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
-	const viewTitle = collectionId
-		? collectionName || __('Collection', 'wpchill-folders')
-		: view === FOLDER_VIEW_ALL
-			? __('All files', 'wpchill-folders')
-			: view === FOLDER_VIEW_UNCATEGORIZED
-				? __('Uncategorized', 'wpchill-folders')
-				: view === FOLDER_VIEW_FAVORITES
-					? __('Favorites', 'wpchill-folders')
-					: typeof view === 'string'
-						? view
-						: sprintf(
-								/* translators: %d: media folder id */
-								__('Media folder #%d', 'wpchill-folders'),
-								view
-							);
+	const viewTitle = discoveryView === DISCOVERY_VIEW_UNUSED
+		? __('Unused', 'wpchill-folders')
+		: discoveryView === DISCOVERY_VIEW_DUPLICATES
+			? __('Duplicates', 'wpchill-folders')
+			: collectionId
+				? collectionName || __('Collection', 'wpchill-folders')
+				: view === FOLDER_VIEW_ALL
+					? __('All files', 'wpchill-folders')
+					: view === FOLDER_VIEW_UNCATEGORIZED
+						? __('Uncategorized', 'wpchill-folders')
+						: view === FOLDER_VIEW_FAVORITES
+							? __('Favorites', 'wpchill-folders')
+							: typeof view === 'string'
+								? view
+								: sprintf(
+										/* translators: %d: media folder id */
+										__('Media folder #%d', 'wpchill-folders'),
+										view
+									);
 
 	return (
 		<div className="wpchill-folders-workspace-shell">
@@ -923,6 +1030,13 @@ export default function FoldersWorkspaceApp({
 					onLabeled={() => refreshGrid(page)}
 				/>
 
+				<DiscoveryPanel
+					folders={foldersOn}
+					upsellUrl={foldersUpsellUrl}
+					activeView={discoveryView}
+					onSelect={selectDiscovery}
+				/>
+
 				<FoldersImportPanel
 					onApplied={() => {
 						loadTree();
@@ -955,11 +1069,17 @@ export default function FoldersWorkspaceApp({
 					<div>
 						<h2>{viewTitle}</h2>
 						<p className="wpchill-folders-workspace-main__meta">
-							{sprintf(
-								/* translators: %d: number of files in the current view */
-								__('%d files', 'wpchill-folders'),
-								total
-							)}
+							{discoveryView === DISCOVERY_VIEW_DUPLICATES
+								? sprintf(
+										/* translators: %d: number of duplicate content-hash groups */
+										__('%d groups', 'wpchill-folders'),
+										total
+									)
+								: sprintf(
+										/* translators: %d: number of files in the current view */
+										__('%d files', 'wpchill-folders'),
+										total
+									)}
 						</p>
 					</div>
 					<div
@@ -1055,14 +1175,95 @@ export default function FoldersWorkspaceApp({
 					<div className="wpchill-folders-workspace-main__loading">
 						<Spinner />
 					</div>
+				) : discoveryView === DISCOVERY_VIEW_DUPLICATES ? (
+					duplicateGroups.length === 0 ? (
+						<p className="wpchill-folders-workspace-main__empty">
+							{__('No duplicate files found.', 'wpchill-folders')}
+						</p>
+					) : (
+						<div className="wpchill-folders-discovery-groups">
+							{duplicateGroups.map((group) => (
+								<section
+									key={group.hash}
+									className="wpchill-folders-discovery-group"
+								>
+									<header className="wpchill-folders-discovery-group__header">
+										<strong>
+											{sprintf(
+												/* translators: %d: number of duplicate attachments */
+												__('%d duplicates', 'wpchill-folders'),
+												Array.isArray(group.object_ids)
+													? group.object_ids.length
+													: 0
+											)}
+										</strong>
+										<code className="wpchill-folders-discovery-group__hash">
+											{String(group.hash).slice(0, 12)}
+										</code>
+									</header>
+									<ul
+										className={
+											viewMode === 'list'
+												? 'wpchill-folders-workspace-list'
+												: 'wpchill-folders-workspace-grid'
+										}
+									>
+										{(Array.isArray(group.objects)
+											? group.objects
+											: []
+										).map((object) => {
+											const id = Number(object.object_id);
+											return (
+												<li
+													key={`${group.hash}-${id}`}
+													className="wpchill-folders-workspace-card"
+												>
+													<div className="wpchill-folders-workspace-card__media">
+														{object.thumbnail_url ? (
+															<img
+																src={object.thumbnail_url}
+																alt={object.title || ''}
+															/>
+														) : (
+															<span className="dashicons dashicons-media-default" />
+														)}
+													</div>
+													<div className="wpchill-folders-workspace-card__body">
+														<strong className="wpchill-folders-workspace-card__title">
+															{object.title ||
+																sprintf(
+																	/* translators: %d: attachment id */
+																	__(
+																		'Attachment #%d',
+																		'wpchill-folders'
+																	),
+																	id
+																)}
+														</strong>
+														{object.mime_type ? (
+															<span className="wpchill-folders-workspace-card__mime">
+																{object.mime_type}
+															</span>
+														) : null}
+													</div>
+												</li>
+											);
+										})}
+									</ul>
+								</section>
+							))}
+						</div>
+					)
 				) : objects.length === 0 ? (
 					<p className="wpchill-folders-workspace-main__empty">
-						{isStorageOrganizerView(view, extraSourceGroups)
-							? __(
-									'Browse this storage connection in the sidebar. Ingested files appear under All, Uncategorized, Favorites, or a media folder.',
-									'wpchill-folders'
-								)
-							: __('No files in this view.', 'wpchill-folders')}
+						{discoveryView === DISCOVERY_VIEW_UNUSED
+							? __('No unused files found.', 'wpchill-folders')
+							: isStorageOrganizerView(view, extraSourceGroups)
+								? __(
+										'Browse this storage connection in the sidebar. Ingested files appear under All, Uncategorized, Favorites, or a media folder.',
+										'wpchill-folders'
+									)
+								: __('No files in this view.', 'wpchill-folders')}
 					</p>
 				) : (
 					<ul
@@ -1166,7 +1367,7 @@ export default function FoldersWorkspaceApp({
 					</ul>
 				)}
 
-				{totalPages > 1 ? (
+				{discoveryView !== DISCOVERY_VIEW_DUPLICATES && totalPages > 1 ? (
 					<div className="wpchill-folders-workspace-pager">
 						<Button
 							disabled={page <= 1}

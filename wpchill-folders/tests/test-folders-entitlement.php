@@ -1,6 +1,6 @@
 <?php
 /**
- * CLI tests: Folders entitlement unlocks collections, colors, and tree copy.
+ * CLI tests: Folders entitlement unlocks collections, colors, tree copy, and discovery.
  *
  * php wpchill-folders/tests/test-folders-entitlement.php
  *
@@ -87,6 +87,10 @@ wpchill_folders_entitlement_assert(
 wpchill_folders_entitlement_assert(
 	in_array( 'WPChill\Folders\Rest\Folder_Parity_Controller', $hooked, true ),
 	'folder color and duplicate REST is registered when entitlement is on'
+);
+wpchill_folders_entitlement_assert(
+	in_array( 'WPChill\Folders\Rest\Discovery_Controller', $hooked, true ),
+	'discovery REST is registered when entitlement is on'
 );
 
 $boot = \WPChill\Folders\Admin\Media_Library::boot_data();

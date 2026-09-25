@@ -15,6 +15,10 @@ import {
 	labelCollectionRequest,
 	unlabelCollectionRequest,
 } from './collections';
+import {
+	duplicateGroupsRequest,
+	unusedObjectsRequest,
+} from './discovery';
 
 describe('isFoldersEnabled', () => {
 	it('is off unless the host flag is true', () => {
@@ -28,7 +32,7 @@ describe('isFoldersEnabled', () => {
 });
 
 describe('foldersUpsell', () => {
-	it('locks collections, colors, and tree copy when entitlement is off', () => {
+	it('locks collections, colors, tree copy, and discovery when entitlement is off', () => {
 		expect(
 			foldersUpsell({
 				folders: false,
@@ -100,6 +104,20 @@ describe('collection requests', () => {
 			collectionObjectsRequest({ collectionId: 4, page: 2, perPage: 40 })
 		).toEqual({
 			path: '/wpchill-folders/v1/collections/4/objects?page=2&per_page=40&enrich=1',
+		});
+	});
+});
+
+describe('discovery requests', () => {
+	it('lists unused objects', () => {
+		expect(unusedObjectsRequest({ page: 2, perPage: 40 })).toEqual({
+			path: '/wpchill-folders/v1/discovery/unused?page=2&per_page=40&enrich=1',
+		});
+	});
+
+	it('lists duplicate groups by content hash', () => {
+		expect(duplicateGroupsRequest()).toEqual({
+			path: '/wpchill-folders/v1/discovery/duplicates?enrich=1',
 		});
 	});
 });
