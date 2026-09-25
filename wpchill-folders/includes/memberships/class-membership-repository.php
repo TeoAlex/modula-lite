@@ -42,13 +42,28 @@ interface Membership_Repository {
 	public function clear_for_folder( $folder_id );
 
 	/**
-	 * Folder id for object, or null when uncategorized.
+	 * Exclusive media folder location, or null when uncategorized.
+	 *
+	 * When a tree copy also lists the object, this is the earliest membership.
+	 * assign() still clears every membership for the object first.
 	 *
 	 * @param int    $object_id   Object id.
 	 * @param string $object_type Object type.
 	 * @return int|null
 	 */
 	public function folder_for_object( $object_id, $object_type = 'attachment' );
+
+	/**
+	 * Copy direct memberships onto another media folder without moving them.
+	 *
+	 * Does not clear the source. assign() remains the single-folder filing path.
+	 *
+	 * @param int    $from_folder_id Source media folder id.
+	 * @param int    $to_folder_id   Destination media folder id.
+	 * @param string $object_type    Object type.
+	 * @return int Rows copied.
+	 */
+	public function copy_members( $from_folder_id, $to_folder_id, $object_type = 'attachment' );
 
 	/**
 	 * Object ids assigned to a folder.

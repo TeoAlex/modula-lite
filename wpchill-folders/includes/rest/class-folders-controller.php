@@ -186,11 +186,13 @@ final class Folders_Controller {
 	 */
 	public static function membership_service() {
 		if ( null === self::$membership_service ) {
-			self::$membership_service = new Membership_Service(
+			$service = new Membership_Service(
 				new Wpdb_Membership_Repository(),
 				self::folder_repository(),
 				new Wp_Attachment_Object_Provider()
 			);
+			$service->set_favorites( Favorites_Controller::service()->repository() );
+			self::$membership_service = $service;
 		}
 		return self::$membership_service;
 	}

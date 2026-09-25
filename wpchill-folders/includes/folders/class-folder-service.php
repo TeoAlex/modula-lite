@@ -293,6 +293,105 @@ final class Folder_Service {
 	}
 
 	/**
+	 * Set or clear a media folder colour. Empty clears it.
+	 *
+	 * @param int        $id    Folder id.
+	 * @param string|null $color Palette colour, or empty to clear.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function set_color( $id, $color ) {
+		$id = (int) $id;
+		if ( null === $this->repository->find( $id ) ) {
+			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
+		}
+
+		$locked = $this->locked_error( $id );
+		if ( null !== $locked ) {
+			return $locked;
+		}
+
+		$sanitized = Folder_Color::sanitize( $color, true );
+		if ( is_array( $sanitized ) || ( is_object( $sanitized ) && is_a( $sanitized, 'WP_Error' ) ) ) {
+			return $sanitized;
+		}
+
+		$updated = $this->repository->update( $id, array( 'color' => $sanitized ) );
+		if ( null === $updated ) {
+			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
+		}
+
+		return $this->present( $updated );
+	}
+
+	/**
+	 * Copy a media folder subtree: structure, colours, and memberships.
+	 *
+	 * The copy is local (no folder residence). Membership rows are mirrored
+	 * onto the new folders. assign() still replaces every membership for an object.
+	 *
+	 * @param int $id Root media folder id.
+	 * @return array|\WP_Error|array{code:string,message:string}
+	 */
+	public function duplicate_tree( $id ) {
+		$id   = (int) $id;
+		$root = $this->repository->find( $id );
+		if ( null === $root ) {
+			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
+		}
+
+		$ids = $this->subtree_preorder( $id );
+		foreach ( $ids as $folder_id ) {
+			$locked = $this->locked_error( (int) $folder_id );
+			if ( null !== $locked ) {
+				return $locked;
+			}
+		}
+
+		$map      = array();
+		$new_root = null;
+		foreach ( $ids as $folder_id ) {
+			$row     = $this->present( $this->repository->find( (int) $folder_id ) );
+			$is_root = (int) $folder_id === $id;
+			$name    = $is_root ? $row['name'] . ' ' . $this->translate( 'copy' ) : $row['name'];
+			$slug    = function_exists( 'sanitize_title' ) ? sanitize_title( $name ) : strtolower( $name );
+			if ( '' === $slug ) {
+				$slug = 'folder';
+			}
+
+			if ( $is_root ) {
+				$parent_id = $row['parent_id'];
+			} else {
+				$source_parent = $row['parent_id'];
+				$parent_id     = null !== $source_parent && isset( $map[ (int) $source_parent ] )
+					? (int) $map[ (int) $source_parent ]
+					: null;
+			}
+
+			$inserted = $this->repository->insert(
+				array(
+					'name'          => $name,
+					'slug'          => $slug,
+					'parent_id'     => $parent_id,
+					'menu_order'    => (int) $row['menu_order'],
+					'owner_user_id' => null,
+					'connection_id' => null,
+					'remote_prefix' => null,
+					'color'         => $row['color'],
+				)
+			);
+			$map[ (int) $folder_id ] = (int) $inserted['id'];
+			if ( $is_root ) {
+				$new_root = $inserted;
+			}
+			if ( null !== $this->memberships ) {
+				$this->memberships->copy_members( (int) $folder_id, (int) $inserted['id'] );
+			}
+		}
+
+		return $this->present( $new_root );
+	}
+
+	/**
 	 * @param int $id Folder id.
 	 * @return true|\WP_Error|array{code:string,message:string}
 	 */
@@ -360,12 +459,45 @@ final class Folder_Service {
 	}
 
 	/**
+	 * Parent-before-child ids for a media folder subtree, including $id.
+	 *
+	 * @param int $id Root folder id.
+	 * @return int[]
+	 */
+	private function subtree_preorder( $id ) {
+		$by_parent = array();
+		foreach ( $this->repository->all_flat() as $row ) {
+			$parent_key = null === $row['parent_id'] || '' === $row['parent_id'] ? 0 : (int) $row['parent_id'];
+			if ( ! isset( $by_parent[ $parent_key ] ) ) {
+				$by_parent[ $parent_key ] = array();
+			}
+			$by_parent[ $parent_key ][] = (int) $row['id'];
+		}
+
+		$out   = array();
+		$queue = array( (int) $id );
+		while ( ! empty( $queue ) ) {
+			$current = (int) array_shift( $queue );
+			$out[]   = $current;
+			if ( isset( $by_parent[ $current ] ) ) {
+				foreach ( $by_parent[ $current ] as $child_id ) {
+					$queue[] = (int) $child_id;
+				}
+			}
+		}
+
+		return $out;
+	}
+
+	/**
 	 * @param array $row Raw row.
 	 * @return array
 	 */
 	private function present( array $row ) {
 		$connection_id = isset( $row['connection_id'] ) ? trim( (string) $row['connection_id'] ) : '';
 		$remote_prefix = isset( $row['remote_prefix'] ) ? trim( (string) $row['remote_prefix'] ) : '';
+
+		$color = isset( $row['color'] ) ? trim( (string) $row['color'] ) : '';
 
 		return array(
 			'id'            => (int) $row['id'],
@@ -376,6 +508,7 @@ final class Folder_Service {
 			'owner_user_id' => null === $row['owner_user_id'] || '' === $row['owner_user_id'] ? null : (int) $row['owner_user_id'],
 			'connection_id' => '' === $connection_id ? null : $connection_id,
 			'remote_prefix' => '' === $remote_prefix ? null : $remote_prefix,
+			'color'         => '' === $color ? null : $color,
 		);
 	}
 

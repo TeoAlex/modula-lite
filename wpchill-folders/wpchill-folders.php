@@ -20,6 +20,7 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/class-config.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/class-plugin.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/class-schema.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/folders/class-folder-color.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/folders/class-folder-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/folders/class-in-memory-folder-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/folders/class-wpdb-folder-repository.php';
@@ -28,6 +29,40 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/memberships/class-in-memory-membership-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/memberships/class-wpdb-membership-repository.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/memberships/class-membership-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/collections/class-collection-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/collections/class-in-memory-collection-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/collections/class-wpdb-collection-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/collections/class-collection-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/favorites/class-favorite-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/favorites/class-in-memory-favorite-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/favorites/class-wpdb-favorite-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/favorites/class-favorite-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-usage-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-in-memory-usage-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-wpdb-usage-repository.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/usage/class-usage-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/discovery/class-attachment-content-hasher.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/discovery/class-in-memory-attachment-content-hasher.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/discovery/class-wp-attachment-content-hasher.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/discovery/class-discovery-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-attachment-gateway.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-in-memory-attachment-gateway.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-wp-attachment-gateway.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-file-ops-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-clipboard-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-desktop-tree-planner.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-desktop-import-service.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-importer-table-reader.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-in-memory-importer-table-reader.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-wpdb-importer-table-reader.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-importer-term-reader.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-in-memory-importer-term-reader.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-wp-importer-term-reader.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-folders-importer.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-filebird-folders-importer.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-happyfiles-folders-importer.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-rml-folders-importer.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-folders-import-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-foldable-object-provider.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-in-memory-foldable-object-provider.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/objects/class-wp-attachment-object-provider.php';
@@ -71,10 +106,19 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folder-transfers-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folders-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-memberships-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-favorites-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-usage-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-file-ops-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-import-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-collections-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-folder-parity-controller.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-discovery-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/rest/class-objects-controller.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-attachment-query-filter.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-media-library.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-upload-into-folder.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-attachment-location.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-folders-workspace.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/admin/class-folders-settings.php';
 
 	/**
@@ -89,6 +133,8 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	 *     @type string $asset_path  Base filesystem path for assets (optional).
 	 *     @type array  $object_types Foldable object type registry (optional).
 	 *     @type bool   $storage     Storage entitlement (default false).
+	 *     @type bool   $folders     Folders entitlement for collections, colors, and tree copy (default false).
+	 *     @type string $folders_upsell_url Optional URL shown when Folders entitlement is off.
 	 * }
 	 * @return bool True if this call booted the library; false if already loaded.
 	 */

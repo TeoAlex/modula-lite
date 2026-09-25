@@ -389,7 +389,7 @@ wpchill_folders_connections_assert( true === $connections_rest_on, 'connections 
 wpchill_folders_connections_assert( 1 === count( $GLOBALS['wpchill_folders_test_menus'] ), 'Folders settings adds one submenu' );
 $menu = $GLOBALS['wpchill_folders_test_menus'][0];
 wpchill_folders_connections_assert( 'upload.php' === $menu['parent'], 'Folders settings lives under Media' );
-wpchill_folders_connections_assert( 'wpchill-folders' === $menu['menu_slug'], 'Folders settings slug is wpchill-folders not Modula' );
+wpchill_folders_connections_assert( 'wpchill-folders-storage' === $menu['menu_slug'], 'Folders storage slug is wpchill-folders-storage (workspace owns Folders)' );
 wpchill_folders_connections_assert( 'upload_files' === $menu['capability'], 'Folders settings uses folders manage capability' );
 
 // --- Seam: REST connections controller (wpchill-folders/v1) ---
