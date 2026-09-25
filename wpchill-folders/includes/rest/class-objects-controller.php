@@ -136,6 +136,16 @@ final class Objects_Controller {
 	}
 
 	/**
+	 * Display fields for workspace cards (title, thumb, mime).
+	 *
+	 * @param array[] $objects Object rows.
+	 * @return array[]
+	 */
+	public static function with_display_fields( array $objects ) {
+		return self::enrich_objects( $objects );
+	}
+
+	/**
 	 * Add display fields for Folders workspace cards (title, thumb, mime).
 	 *
 	 * @param array[] $objects Object rows.

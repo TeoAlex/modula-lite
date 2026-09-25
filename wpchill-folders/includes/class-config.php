@@ -45,6 +45,16 @@ final class Config {
 	private $storage;
 
 	/**
+	 * @var bool
+	 */
+	private $folders;
+
+	/**
+	 * @var string
+	 */
+	private $folders_upsell_url;
+
+	/**
 	 * @param array $config Raw host config.
 	 */
 	private function __construct( array $config ) {
@@ -55,7 +65,10 @@ final class Config {
 		$this->object_types = isset( $config['object_types'] ) && is_array( $config['object_types'] )
 			? $config['object_types']
 			: array( 'attachment' );
-		$this->storage      = ! empty( $config['storage'] );
+		$this->storage            = ! empty( $config['storage'] );
+		$this->folders            = ! empty( $config['folders'] );
+		$upsell_url               = isset( $config['folders_upsell_url'] ) ? trim( (string) $config['folders_upsell_url'] ) : '';
+		$this->folders_upsell_url = function_exists( 'esc_url_raw' ) ? (string) esc_url_raw( $upsell_url ) : $upsell_url;
 	}
 
 	/**
@@ -108,6 +121,24 @@ final class Config {
 	 */
 	public function storage() {
 		return $this->storage;
+	}
+
+	/**
+	 * Host Folders entitlement. False: collections, folder colors, and tree copy stay locked.
+	 *
+	 * @return bool
+	 */
+	public function folders() {
+		return $this->folders;
+	}
+
+	/**
+	 * Optional host URL for the locked Folders entitlement upsell.
+	 *
+	 * @return string
+	 */
+	public function folders_upsell_url() {
+		return $this->folders_upsell_url;
 	}
 
 	/**

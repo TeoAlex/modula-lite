@@ -113,6 +113,10 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Rest\Usage_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\File_Ops_Controller::class, 'register_routes' ) );
 		add_action( 'rest_api_init', array( Rest\Import_Controller::class, 'register_routes' ) );
+		if ( $this->config->folders() ) {
+			add_action( 'rest_api_init', array( Rest\Collections_Controller::class, 'register_routes' ) );
+			add_action( 'rest_api_init', array( Rest\Folder_Parity_Controller::class, 'register_routes' ) );
+		}
 		if ( $this->config->storage() ) {
 			$this->maybe_load_action_scheduler();
 			add_action( 'rest_api_init', array( Rest\Source_Groups_Controller::class, 'register_routes' ) );

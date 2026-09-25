@@ -15,9 +15,9 @@ defined( 'ABSPATH' ) || exit;
 final class In_Memory_Membership_Repository implements Membership_Repository {
 
 	/**
-	 * @var array<string, array>
+	 * @var array<int, array>
 	 */
-	private $by_object = array();
+	private $rows = array();
 
 	/**
 	 * @var int
@@ -25,42 +25,50 @@ final class In_Memory_Membership_Repository implements Membership_Repository {
 	private $next_id = 1;
 
 	/**
-	 * @param int    $object_id   Object id.
-	 * @param string $object_type Object type.
-	 * @return string
+	 * {@inheritdoc}
 	 */
-	private function object_key( $object_id, $object_type ) {
-		return $object_type . ':' . (int) $object_id;
+	public function assign( $folder_id, $object_id, $object_type = 'attachment' ) {
+		$this->clear_for_object( $object_id, $object_type );
+		return $this->insert_row( (int) $folder_id, (int) $object_id, (string) $object_type );
 	}
 
 	/**
 	 * {@inheritdoc}
 	 */
-	public function assign( $folder_id, $object_id, $object_type = 'attachment' ) {
-		$this->clear_for_object( $object_id, $object_type );
+	public function copy_members( $from_folder_id, $to_folder_id, $object_type = 'attachment' ) {
+		$from_folder_id = (int) $from_folder_id;
+		$to_folder_id   = (int) $to_folder_id;
+		$object_type    = (string) $object_type;
+		if ( $from_folder_id <= 0 || $to_folder_id <= 0 || $from_folder_id === $to_folder_id ) {
+			return 0;
+		}
 
-		$key = $this->object_key( $object_id, $object_type );
-		$row = array(
-			'id'          => $this->next_id++,
-			'folder_id'   => (int) $folder_id,
-			'object_id'   => (int) $object_id,
-			'object_type' => (string) $object_type,
-		);
-
-		$this->by_object[ $key ] = $row;
-		return $row;
+		$already = array_fill_keys( $this->object_ids_in_folder( $to_folder_id, $object_type ), true );
+		$copied  = 0;
+		foreach ( $this->object_ids_in_folder( $from_folder_id, $object_type ) as $object_id ) {
+			if ( isset( $already[ $object_id ] ) ) {
+				continue;
+			}
+			$this->insert_row( $to_folder_id, (int) $object_id, $object_type );
+			++$copied;
+		}
+		return $copied;
 	}
 
 	/**
 	 * {@inheritdoc}
 	 */
 	public function clear_for_object( $object_id, $object_type = 'attachment' ) {
-		$key = $this->object_key( $object_id, $object_type );
-		if ( ! isset( $this->by_object[ $key ] ) ) {
-			return 0;
+		$object_id   = (int) $object_id;
+		$object_type = (string) $object_type;
+		$removed     = 0;
+		foreach ( $this->rows as $id => $row ) {
+			if ( (int) $row['object_id'] === $object_id && $row['object_type'] === $object_type ) {
+				unset( $this->rows[ $id ] );
+				++$removed;
+			}
 		}
-		unset( $this->by_object[ $key ] );
-		return 1;
+		return $removed;
 	}
 
 	/**
@@ -69,9 +77,9 @@ final class In_Memory_Membership_Repository implements Membership_Repository {
 	public function clear_for_folder( $folder_id ) {
 		$folder_id = (int) $folder_id;
 		$removed   = 0;
-		foreach ( $this->by_object as $key => $row ) {
+		foreach ( $this->rows as $id => $row ) {
 			if ( (int) $row['folder_id'] === $folder_id ) {
-				unset( $this->by_object[ $key ] );
+				unset( $this->rows[ $id ] );
 				++$removed;
 			}
 		}
@@ -82,24 +90,23 @@ final class In_Memory_Membership_Repository implements Membership_Repository {
 	 * {@inheritdoc}
 	 */
 	public function folder_for_object( $object_id, $object_type = 'attachment' ) {
-		$key = $this->object_key( $object_id, $object_type );
-		if ( ! isset( $this->by_object[ $key ] ) ) {
-			return null;
-		}
-		return (int) $this->by_object[ $key ]['folder_id'];
+		$row = $this->earliest_row( (int) $object_id, (string) $object_type );
+		return null === $row ? null : (int) $row['folder_id'];
 	}
 
 	/**
 	 * {@inheritdoc}
 	 */
 	public function object_ids_in_folder( $folder_id, $object_type = 'attachment' ) {
-		$folder_id = (int) $folder_id;
-		$ids       = array();
-		foreach ( $this->by_object as $row ) {
+		$folder_id   = (int) $folder_id;
+		$object_type = (string) $object_type;
+		$ids         = array();
+		foreach ( $this->rows as $row ) {
 			if ( (int) $row['folder_id'] === $folder_id && $row['object_type'] === $object_type ) {
 				$ids[] = (int) $row['object_id'];
 			}
 		}
+		$ids = array_values( array_unique( $ids ) );
 		sort( $ids );
 		return $ids;
 	}
@@ -109,11 +116,14 @@ final class In_Memory_Membership_Repository implements Membership_Repository {
 	 */
 	public function folder_map_for_type( $object_type = 'attachment' ) {
 		$map = array();
-		foreach ( $this->by_object as $row ) {
-			if ( $row['object_type'] !== $object_type ) {
+		foreach ( $this->ordered_rows() as $row ) {
+			if ( $row['object_type'] !== (string) $object_type ) {
 				continue;
 			}
-			$map[ (int) $row['object_id'] ] = (int) $row['folder_id'];
+			$object_id = (int) $row['object_id'];
+			if ( ! isset( $map[ $object_id ] ) ) {
+				$map[ $object_id ] = (int) $row['folder_id'];
+			}
 		}
 		return $map;
 	}
@@ -123,8 +133,8 @@ final class In_Memory_Membership_Repository implements Membership_Repository {
 	 */
 	public function counts_by_folder( $object_type = 'attachment' ) {
 		$counts = array();
-		foreach ( $this->by_object as $row ) {
-			if ( $row['object_type'] !== $object_type ) {
+		foreach ( $this->rows as $row ) {
+			if ( $row['object_type'] !== (string) $object_type ) {
 				continue;
 			}
 			$folder_id = (int) $row['folder_id'];
@@ -134,5 +144,52 @@ final class In_Memory_Membership_Repository implements Membership_Repository {
 			++$counts[ $folder_id ];
 		}
 		return $counts;
+	}
+
+	/**
+	 * @param int    $folder_id   Folder id.
+	 * @param int    $object_id   Object id.
+	 * @param string $object_type Object type.
+	 * @return array
+	 */
+	private function insert_row( $folder_id, $object_id, $object_type ) {
+		$id                 = $this->next_id++;
+		$this->rows[ $id ]  = array(
+			'id'          => $id,
+			'folder_id'   => (int) $folder_id,
+			'object_id'   => (int) $object_id,
+			'object_type' => (string) $object_type,
+		);
+		return $this->rows[ $id ];
+	}
+
+	/**
+	 * @param int    $object_id   Object id.
+	 * @param string $object_type Object type.
+	 * @return array|null
+	 */
+	private function earliest_row( $object_id, $object_type ) {
+		$found = null;
+		foreach ( $this->ordered_rows() as $row ) {
+			if ( (int) $row['object_id'] === $object_id && $row['object_type'] === $object_type ) {
+				$found = $row;
+				break;
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * @return array[]
+	 */
+	private function ordered_rows() {
+		$rows = array_values( $this->rows );
+		usort(
+			$rows,
+			static function ( $a, $b ) {
+				return ( (int) $a['id'] ) <=> ( (int) $b['id'] );
+			}
+		);
+		return $rows;
 	}
 }

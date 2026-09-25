@@ -63,6 +63,13 @@ import {
 } from './sourceGroups';
 import { filterFolderTreeByName } from './treeSearch';
 import FoldersImportPanel from './FoldersImportPanel';
+import CollectionsPanel from './CollectionsPanel';
+import { collectionObjectsRequest } from './collections';
+import {
+	duplicateFolderTreeRequest,
+	isFoldersEnabled,
+	setFolderColorRequest,
+} from './foldersEntitlement';
 import {
 	importDesktopFolderDrop,
 	isDesktopFolderDrop,
@@ -83,8 +90,11 @@ export default function FoldersWorkspaceApp({
 	mediaUrl = '',
 	uploadUrl = '',
 	uploadNonce = '',
+	folders = false,
+	foldersUpsellUrl = '',
 }) {
 	const storageOn = isStorageEnabled(storage);
+	const foldersOn = isFoldersEnabled(folders);
 	const extraSourceGroups = useMemo(
 		() => visibleSourceGroups({ storage: storageOn, sourceGroups }),
 		[storageOn, sourceGroups]
@@ -120,6 +130,8 @@ export default function FoldersWorkspaceApp({
 	const folderInputRef = useRef(null);
 	const [replaceTargetId, setReplaceTargetId] = useState(0);
 	const [importingDesktop, setImportingDesktop] = useState(false);
+	const [collectionId, setCollectionId] = useState(0);
+	const [collectionName, setCollectionName] = useState('');
 	const [sourceChildren, setSourceChildren] = useState({});
 	const [expandedPrefixes, setExpandedPrefixes] = useState({});
 	const sourceLoadRef = useRef({});
@@ -178,6 +190,43 @@ export default function FoldersWorkspaceApp({
 		}
 	}, []);
 
+	const loadCollection = useCallback(async (id, pageNum = 1) => {
+		setLoadingObjects(true);
+		try {
+			const payload = await apiFetch(
+				collectionObjectsRequest({
+					collectionId: id,
+					page: pageNum,
+					perPage: PER_PAGE,
+				})
+			);
+			setObjects(Array.isArray(payload?.objects) ? payload.objects : []);
+			setTotal(Number(payload?.total) || 0);
+			setPage(Number(payload?.page) || pageNum);
+			setSelectedIds([]);
+			setError('');
+		} catch (err) {
+			setError(
+				restErrorMessage(
+					err,
+					__('Could not load collection.', 'wpchill-folders')
+				)
+			);
+		} finally {
+			setLoadingObjects(false);
+		}
+	}, []);
+
+	const refreshGrid = useCallback(
+		(pageNum = 1) => {
+			if (collectionId > 0) {
+				return loadCollection(collectionId, pageNum);
+			}
+			return loadObjects(view, pageNum);
+		},
+		[collectionId, loadCollection, loadObjects, view]
+	);
+
 	const importDesktopFiles = useCallback(
 		async (fileList) => {
 			if (!isDesktopFolderDrop(fileList) || importingDesktop) {
@@ -194,7 +243,7 @@ export default function FoldersWorkspaceApp({
 					apiFetch,
 				});
 				await loadTree();
-				await loadObjects(view, 1);
+				await refreshGrid(1);
 				setError('');
 				window.console?.info?.(
 					sprintf(
@@ -218,7 +267,7 @@ export default function FoldersWorkspaceApp({
 				setImportingDesktop(false);
 			}
 		},
-		[importingDesktop, view, uploadUrl, uploadNonce, loadTree, loadObjects]
+		[importingDesktop, view, uploadUrl, uploadNonce, loadTree, refreshGrid]
 	);
 
 	const loadSourceGroupChildren = useCallback(
@@ -280,6 +329,10 @@ export default function FoldersWorkspaceApp({
 	}, []);
 
 	useEffect(() => {
+		if (collectionId > 0) {
+			loadCollection(collectionId, 1);
+			return;
+		}
 		if (isStorageOrganizerView(view, extraSourceGroups)) {
 			setObjects([]);
 			setTotal(0);
@@ -287,7 +340,7 @@ export default function FoldersWorkspaceApp({
 			return;
 		}
 		loadObjects(view, 1);
-	}, [view, loadObjects, extraSourceGroups]);
+	}, [view, collectionId, loadObjects, loadCollection, extraSourceGroups]);
 
 	useEffect(() => {
 		extraSourceGroups.forEach((group) => {
@@ -303,6 +356,8 @@ export default function FoldersWorkspaceApp({
 	}, [viewMode]);
 
 	const selectView = (next) => {
+		setCollectionId(0);
+		setCollectionName('');
 		if (
 			typeof next === 'string' &&
 			extraSourceGroups.some((group) => group.id === next)
@@ -311,6 +366,46 @@ export default function FoldersWorkspaceApp({
 			return;
 		}
 		setView(resolveWorkspaceView(next, tree));
+	};
+
+	const selectCollection = (id, name) => {
+		if (collectionId === id) {
+			setCollectionId(0);
+			setCollectionName('');
+			return;
+		}
+		setCollectionId(id);
+		setCollectionName(name);
+	};
+
+	const onSetFolderColor = async (id, color) => {
+		try {
+			await apiFetch(setFolderColorRequest(id, color));
+			await loadTree();
+		} catch (err) {
+			setError(
+				restErrorMessage(err, __('Could not set folder color.', 'wpchill-folders'))
+			);
+		}
+	};
+
+	const onDuplicateFolder = async (id) => {
+		try {
+			const copied = await apiFetch(duplicateFolderTreeRequest(id));
+			await loadTree();
+			if (copied?.id) {
+				setCollectionId(0);
+				setCollectionName('');
+				setView(Number(copied.id));
+			}
+		} catch (err) {
+			setError(
+				restErrorMessage(
+					err,
+					__('Could not duplicate folder.', 'wpchill-folders')
+				)
+			);
+		}
 	};
 
 	const openCreate = (parentId = null) => {
@@ -467,7 +562,7 @@ export default function FoldersWorkspaceApp({
 			if (action === 'paste') {
 				setClipboard({ mode: 'idle', attachment_ids: [] });
 				await loadTree();
-				await loadObjects(view, page);
+				await refreshGrid(page);
 			}
 			setError('');
 		} catch (err) {
@@ -495,7 +590,7 @@ export default function FoldersWorkspaceApp({
 				)
 			);
 			await loadTree();
-			await loadObjects(view, page);
+			await refreshGrid(page);
 		} catch (err) {
 			setError(
 				restErrorMessage(err, __('Could not duplicate files.', 'wpchill-folders'))
@@ -527,7 +622,7 @@ export default function FoldersWorkspaceApp({
 			);
 			setRenameTarget(null);
 			setRenameValue('');
-			await loadObjects(view, page);
+			await refreshGrid(page);
 		} catch (err) {
 			setError(
 				restErrorMessage(err, __('Could not rename file.', 'wpchill-folders'))
@@ -559,7 +654,7 @@ export default function FoldersWorkspaceApp({
 					file,
 				})
 			);
-			await loadObjects(view, page);
+			await refreshGrid(page);
 		} catch (err) {
 			setError(
 				restErrorMessage(err, __('Could not replace file.', 'wpchill-folders'))
@@ -585,7 +680,7 @@ export default function FoldersWorkspaceApp({
 				)
 			);
 			await loadTree();
-			await loadObjects(view, page);
+			await refreshGrid(page);
 		} catch (err) {
 			setError(
 				restErrorMessage(err, __('Could not move files.', 'wpchill-folders'))
@@ -640,8 +735,9 @@ export default function FoldersWorkspaceApp({
 	};
 
 	const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
-	const viewTitle =
-		view === FOLDER_VIEW_ALL
+	const viewTitle = collectionId
+		? collectionName || __('Collection', 'wpchill-folders')
+		: view === FOLDER_VIEW_ALL
 			? __('All files', 'wpchill-folders')
 			: view === FOLDER_VIEW_UNCATEGORIZED
 				? __('Uncategorized', 'wpchill-folders')
@@ -739,7 +835,13 @@ export default function FoldersWorkspaceApp({
 					) : (
 						<FolderTree
 							nodes={filteredTree}
-							selected={typeof view === 'number' ? view : null}
+							selected={
+								collectionId
+									? null
+									: typeof view === 'number'
+										? view
+										: null
+							}
 							onSelect={(id) => selectView(id)}
 							onTreeDrop={onTreeDrop}
 							onCreateChild={(parentId) => openCreate(parentId)}
@@ -751,6 +853,8 @@ export default function FoldersWorkspaceApp({
 									getData: () => String(ids[0] || ''),
 								});
 							}}
+							onSetColor={foldersOn ? onSetFolderColor : undefined}
+							onDuplicate={foldersOn ? onDuplicateFolder : undefined}
 							hostActions={
 								Array.isArray(rowActions?.media_folder)
 									? rowActions.media_folder
@@ -810,10 +914,19 @@ export default function FoldersWorkspaceApp({
 					</ul>
 				) : null}
 
+				<CollectionsPanel
+					folders={foldersOn}
+					upsellUrl={foldersUpsellUrl}
+					activeId={collectionId}
+					selectedObjectIds={selectedIds}
+					onSelect={selectCollection}
+					onLabeled={() => refreshGrid(page)}
+				/>
+
 				<FoldersImportPanel
 					onApplied={() => {
 						loadTree();
-						loadObjects(view, 1);
+						refreshGrid(1);
 					}}
 				/>
 			</aside>
@@ -1057,7 +1170,7 @@ export default function FoldersWorkspaceApp({
 					<div className="wpchill-folders-workspace-pager">
 						<Button
 							disabled={page <= 1}
-							onClick={() => loadObjects(view, page - 1)}
+							onClick={() => refreshGrid(page - 1)}
 						>
 							{__('Previous', 'wpchill-folders')}
 						</Button>
@@ -1071,7 +1184,7 @@ export default function FoldersWorkspaceApp({
 						</span>
 						<Button
 							disabled={page >= totalPages}
-							onClick={() => loadObjects(view, page + 1)}
+							onClick={() => refreshGrid(page + 1)}
 						>
 							{__('Next', 'wpchill-folders')}
 						</Button>

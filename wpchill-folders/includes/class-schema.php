@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Schema {
 
-	const DB_VERSION = 4;
+	const DB_VERSION = 5;
 
 	const OPTION_KEY = 'wpchill_folders_db_version';
 
@@ -63,10 +63,12 @@ final class Schema {
 		}
 
 		$charset = $wpdb->get_charset_collate();
-		$folders    = $wpdb->prefix . 'wpchill_folders';
-		$members    = $wpdb->prefix . 'wpchill_folder_memberships';
-		$favorites  = $wpdb->prefix . 'wpchill_favorites';
-		$usage      = $wpdb->prefix . 'wpchill_attachment_usage';
+		$folders     = $wpdb->prefix . 'wpchill_folders';
+		$members     = $wpdb->prefix . 'wpchill_folder_memberships';
+		$favorites   = $wpdb->prefix . 'wpchill_favorites';
+		$usage       = $wpdb->prefix . 'wpchill_attachment_usage';
+		$collections = $wpdb->prefix . 'wpchill_collections';
+		$labels      = $wpdb->prefix . 'wpchill_collection_labels';
 
 		$sql_folders = "CREATE TABLE {$folders} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -77,6 +79,7 @@ final class Schema {
 			owner_user_id bigint(20) unsigned DEFAULT NULL,
 			connection_id varchar(36) DEFAULT NULL,
 			remote_prefix varchar(191) DEFAULT NULL,
+			color varchar(32) DEFAULT NULL,
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
@@ -121,9 +124,34 @@ final class Schema {
 			KEY attachment_id (attachment_id)
 		) {$charset};";
 
+		$sql_collections = "CREATE TABLE {$collections} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			name varchar(191) NOT NULL,
+			slug varchar(191) NOT NULL,
+			color varchar(32) NOT NULL DEFAULT '',
+			menu_order int(11) NOT NULL DEFAULT 0,
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			KEY menu_order (menu_order)
+		) {$charset};";
+
+		$sql_labels = "CREATE TABLE {$labels} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			collection_id bigint(20) unsigned NOT NULL,
+			object_id bigint(20) unsigned NOT NULL,
+			object_type varchar(32) NOT NULL DEFAULT 'attachment',
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY collection_object (collection_id, object_type, object_id),
+			KEY object_lookup (object_type, object_id)
+		) {$charset};";
+
 		dbDelta( $sql_folders );
 		dbDelta( $sql_members );
 		dbDelta( $sql_favorites );
 		dbDelta( $sql_usage );
+		dbDelta( $sql_collections );
+		dbDelta( $sql_labels );
 	}
 }

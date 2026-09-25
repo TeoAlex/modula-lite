@@ -23,6 +23,8 @@ if (rootEl) {
 			mediaUrl={config.mediaUrl}
 			uploadUrl={config.uploadUrl}
 			uploadNonce={config.uploadNonce}
+			folders={config.folders}
+			foldersUpsellUrl={config.foldersUpsellUrl}
 		/>
 	);
 }

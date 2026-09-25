@@ -107,9 +107,14 @@ wpchill_folders_test_assert(
 
 $config = \WPChill\Folders\Plugin::instance()->config();
 wpchill_folders_test_assert( false === $config->storage(), 'omitted storage entitlement is false' );
+wpchill_folders_test_assert( false === $config->folders(), 'omitted Folders entitlement is false' );
 wpchill_folders_test_assert(
 	isset( $status['storage'] ) && false === $status['storage'],
 	'status payload storage is false when entitlement is off'
+);
+wpchill_folders_test_assert(
+	isset( $status['folders'] ) && false === $status['folders'],
+	'status payload folders is false when entitlement is off'
 );
 
 $storage_rest_hooked = false;
@@ -125,6 +130,22 @@ foreach ( $GLOBALS['wpchill_folders_test_actions'] as $action ) {
 	}
 }
 wpchill_folders_test_assert( false === $storage_rest_hooked, 'storage REST routes are not registered when entitlement is false' );
+
+$folders_rest_hooked = false;
+foreach ( $GLOBALS['wpchill_folders_test_actions'] as $action ) {
+	if ( 'rest_api_init' !== $action['hook'] || ! is_array( $action['callback'] ) ) {
+		continue;
+	}
+	$callback_class = $action['callback'][0];
+	if ( 'WPChill\Folders\Rest\Collections_Controller' === $callback_class
+		|| '\WPChill\Folders\Rest\Collections_Controller' === $callback_class
+		|| 'WPChill\Folders\Rest\Folder_Parity_Controller' === $callback_class
+		|| '\WPChill\Folders\Rest\Folder_Parity_Controller' === $callback_class ) {
+		$folders_rest_hooked = true;
+		break;
+	}
+}
+wpchill_folders_test_assert( false === $folders_rest_hooked, 'collection and folder-parity REST are not registered when Folders entitlement is false' );
 
 $dummy_adapter = new \WPChill\Folders\Storage\In_Memory_Source_Group_List_Adapter( array() );
 wpchill_folders_test_assert(
@@ -154,6 +175,7 @@ wpchill_folders_test_assert(
 $boot = \WPChill\Folders\Admin\Media_Library::boot_data();
 wpchill_folders_test_assert( is_array( $boot ), 'media library boot data is an array' );
 wpchill_folders_test_assert( isset( $boot['storage'] ) && false === $boot['storage'], 'boot data storage is false when entitlement is off' );
+wpchill_folders_test_assert( isset( $boot['folders'] ) && false === $boot['folders'], 'boot data folders is false when entitlement is off' );
 wpchill_folders_test_assert(
 	isset( $boot['sourceGroups'] ) && array() === $boot['sourceGroups'],
 	'boot data source groups are empty when entitlement is off'

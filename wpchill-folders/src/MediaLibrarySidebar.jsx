@@ -20,6 +20,12 @@ import { __ } from '@wordpress/i18n';
 import { moreVertical } from '@wordpress/icons';
 import apiFetch from '@wordpress/api-fetch';
 import FolderTree from './FolderTree';
+import CollectionsPanel from './CollectionsPanel';
+import {
+	duplicateFolderTreeRequest,
+	isFoldersEnabled,
+	setFolderColorRequest,
+} from './foldersEntitlement';
 import FolderNameDialog from './FolderNameDialog';
 import {
 	applyFolderSelection,
@@ -141,6 +147,8 @@ export default function MediaLibrarySidebar({
 	rowActions = {},
 	uploadUrl = '',
 	uploadNonce = '',
+	folders = false,
+	foldersUpsellUrl = '',
 }) {
 	const hostRef = useRef(null);
 	const isModal = libraryMode === 'modal';
@@ -170,6 +178,7 @@ export default function MediaLibrarySidebar({
 		() => visibleSourceGroups({ storage, sourceGroups }),
 		[storage, sourceGroups]
 	);
+	const foldersOn = isFoldersEnabled(folders);
 	const mediaFolderHostActions = useMemo(
 		() => rowActionsForSlot(rowActions, ROW_ACTION_SLOT_MEDIA_FOLDER),
 		[rowActions]
@@ -482,6 +491,36 @@ export default function MediaLibrarySidebar({
 			return { nextTree, resolved };
 		},
 		[extraSourceGroups, sourceChildren]
+	);
+
+	const onSetFolderColor = useCallback(
+		async (id, color) => {
+			try {
+				await apiFetch(setFolderColorRequest(id, color));
+				await loadTree(selected);
+			} catch (err) {
+				setError(
+					err?.message ||
+						__('Could not set folder color.', 'wpchill-folders')
+				);
+			}
+		},
+		[loadTree, selected]
+	);
+
+	const onDuplicateFolder = useCallback(
+		async (id) => {
+			try {
+				await apiFetch(duplicateFolderTreeRequest(id));
+				await loadTree(selected);
+			} catch (err) {
+				setError(
+					err?.message ||
+						__('Could not duplicate folder.', 'wpchill-folders')
+				);
+			}
+		},
+		[loadTree, selected]
 	);
 
 	const runIngest = useCallback(
@@ -1285,6 +1324,14 @@ export default function MediaLibrarySidebar({
 					/>
 				</div>
 
+				{!foldersOn ? (
+					<CollectionsPanel
+						folders={false}
+						upsellUrl={foldersUpsellUrl}
+						onSelect={() => {}}
+					/>
+				) : null}
+
 				{error ? (
 					<p className="wpchill-folders-sidebar__error" role="alert">
 						{error}
@@ -1542,6 +1589,8 @@ export default function MediaLibrarySidebar({
 								}
 								folderTransfer={folderTransfer}
 								hostActions={mediaFolderHostActions}
+								onSetColor={foldersOn ? onSetFolderColor : undefined}
+								onDuplicate={foldersOn ? onDuplicateFolder : undefined}
 							/>
 							{visibleTree.length > 0 ? (
 								<div

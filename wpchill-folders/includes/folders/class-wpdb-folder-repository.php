@@ -55,6 +55,11 @@ final class Wpdb_Folder_Repository implements Folder_Repository {
 			$formats[]             = '%s';
 		}
 
+		if ( array_key_exists( 'color', $row ) && null !== $row['color'] && '' !== (string) $row['color'] ) {
+			$data['color'] = (string) $row['color'];
+			$formats[]     = '%s';
+		}
+
 		$wpdb->insert( $this->table(), $data, $formats );
 
 		$id = (int) $wpdb->insert_id;
@@ -127,6 +132,15 @@ final class Wpdb_Folder_Repository implements Folder_Repository {
 			$fields['remote_prefix'] = $data['remote_prefix'];
 			$formats[]               = '%s';
 		}
+		if ( array_key_exists( 'color', $data ) ) {
+			if ( null === $data['color'] || '' === (string) $data['color'] ) {
+				$fields['color'] = null;
+				$formats[]       = null;
+			} else {
+				$fields['color'] = (string) $data['color'];
+				$formats[]       = '%s';
+			}
+		}
 
 		if ( empty( $fields ) ) {
 			return $this->find( $id );
@@ -160,6 +174,7 @@ final class Wpdb_Folder_Repository implements Folder_Repository {
 			'owner_user_id' => null === $row['owner_user_id'] ? null : (int) $row['owner_user_id'],
 			'connection_id' => empty( $row['connection_id'] ) ? null : (string) $row['connection_id'],
 			'remote_prefix' => empty( $row['remote_prefix'] ) ? null : (string) $row['remote_prefix'],
+			'color'         => empty( $row['color'] ) ? null : (string) $row['color'],
 		);
 	}
 }
