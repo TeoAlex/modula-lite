@@ -31,20 +31,17 @@
 	 * min-content (and shared item `width: 100%`) expands past the viewport
 	 * at gallery width 100%. Extra thumbs scroll inside the strip.
 	 *
-	 * Max-height cap: player flex-shrinks so the playlist strip stays inside
-	 * the wrap (no page scroll solely from uncapped player+playlist height).
+	 * Max-height is a cap only (not a forced wrap height). Under the cap the
+	 * main player keeps 16:9; when the composition would exceed the cap the
+	 * player flex-shrinks so the playlist strip stays inside the wrap.
+	 * (Previously height matched the max-height token so Bottom looked like a
+	 * tall square player while Right stayed 16:9.)
 	 */
 	.modula-video-player-wrap.playlist_bottom {
 		display: flex;
 		flex-direction: column;
 		max-width: 100%;
 		min-width: 0;
-		/*
-		 * Definite height so flex can allocate the player slot; max-height alone
-		 * left the 16:9 iframe taller than the slot (and iframes paint through
-		 * overflow:hidden), so thumbs sat on top of the video.
-		 */
-		height: var(--modula-video-max-height, 100vh);
 		max-height: var(--modula-video-max-height, 100vh);
 	}
 
@@ -54,7 +51,8 @@
 		min-width: 0;
 		min-height: 0;
 		position: relative;
-		flex: 1 1 0;
+		aspect-ratio: 16 / 9;
+		flex: 0 1 auto;
 		overflow: clip;
 		contain: paint;
 	}

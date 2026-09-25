@@ -1,6 +1,7 @@
 /**
- * Seam: Beta Video wrap max-height CSS — cap player+playlist; shrink player when
- * playlist is below so the strip stays inside the capped wrap.
+ * Seam: Beta Video wrap max-height CSS — cap player+playlist; keep ~16:9 when
+ * under the cap; shrink the player when playlist is below and the composition
+ * would exceed the cap (do not force wrap height to the max-height token).
  *
  * @jest-environment node
  */
@@ -23,20 +24,28 @@ describe('Beta Video gallery max-height', () => {
 		);
 	});
 
-	it('lets the main player shrink when the playlist is below', () => {
+	it('does not force playlist_bottom wrap height to the max-height token', () => {
 		const wrapRule =
 			/\.modula-video-player-wrap\.playlist_bottom\s*\{[^}]+\}/s;
 		expect(videoGalleryScss).toMatch(wrapRule);
 		const wrapBody = videoGalleryScss.match(wrapRule)[0];
 		expect(wrapBody).toMatch(
-			/height:\s*var\(--modula-video-max-height,\s*100vh\)/
+			/max-height:\s*var\(--modula-video-max-height,\s*100vh\)/
 		);
+		// Cap only — do not force wrap height to the max-height token (that made
+		// Bottom a viewport-tall square vs Right's natural 16:9).
+		expect(wrapBody).not.toMatch(
+			/[^-\w]height:\s*var\(--modula-video-max-height,\s*100vh\)/
+		);
+	});
 
+	it('keeps a 16:9 main player under the cap and lets it shrink when capped', () => {
 		const mainRule =
 			/\.modula-video-player-wrap\.playlist_bottom \.modula-video-main-item\s*\{[^}]+\}/s;
 		expect(videoGalleryScss).toMatch(mainRule);
 		const mainBody = videoGalleryScss.match(mainRule)[0];
-		expect(mainBody).toMatch(/flex:\s*1\s+1\s+0/);
+		expect(mainBody).toMatch(/aspect-ratio:\s*16\s*\/\s*9/);
+		expect(mainBody).toMatch(/flex:\s*0\s+1\s+auto/);
 		expect(mainBody).toMatch(/min-height:\s*0/);
 		expect(mainBody).toMatch(/overflow:\s*clip/);
 
