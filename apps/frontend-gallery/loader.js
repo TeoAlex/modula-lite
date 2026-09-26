@@ -10,6 +10,7 @@ import {
 import './loader.scss';
 import { waitForGalleryLoad } from './waitForGalleryLoad';
 import { loadGalleryStylesheet } from './loadGalleryStylesheet';
+import { loadReactDependencies } from './loadReactDependencies';
 
 const ROOT_MARGIN = '200px 0px';
 
@@ -259,8 +260,11 @@ function loadBootstrap(signal) {
 	if (!bootstrapPromise) {
 		bootstrapPromise = Promise.all([
 			loadGalleryStylesheet(window.modulaGallery?.bootstrapStylesheet),
-			import(
-				/* webpackChunkName: "modula-gallery-bootstrap" */ './bootstrap'
+			loadReactDependencies().then(
+				() =>
+					import(
+						/* webpackChunkName: "modula-gallery-bootstrap" */ './bootstrap'
+					)
 			),
 		])
 			.then(([, mod]) => {

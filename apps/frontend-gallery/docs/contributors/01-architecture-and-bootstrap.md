@@ -54,6 +54,39 @@ a fresh attempt while reusing successfully loaded shared assets.
 
 SCSS: `index.scss` imports gallery-shared lightbox/hover/video partials.
 
+### Visitor React dependency selection
+
+Before evaluating the bootstrap, `loadReactDependencies.js` selects a matching
+React/ReactDOM 18 pair already loaded by the host (normally WordPress, including
+Compatible Pro comments). Both version strings must match, and the pair must
+provide `useSyncExternalStore` and `createRoot`. The visitor webpack externals
+read this selected pair from `window.ModulaGalleryReact`; the bundled JSX runtime
+also consumes the selected React. No host `React`, `ReactDOM` or `wp.element`
+global is replaced. This selection is shared by every Beta gallery on the page.
+
+Lite still declares WordPress 5.3 as its minimum, so React 18 cannot be assumed
+on every host. If the pair is missing, older, mismatched, or from another major,
+the detector loads the bundled React 18.3.1 and then its renderer in separate
+async chunks. These chunks stay outside the bootstrap vendor group, so a page
+using a compatible host pair does not download them. Dependency selection and
+fallback loading start only when a gallery requests mounting; failed downloads
+use the existing gallery retry flow. The detector never enqueues WordPress React
+just to detect hidden galleries.
+
+This is a visitor-only build contract. Admin builds continue to use WordPress
+dependency extraction, Pro comments retain their current enqueue/timing, and
+classic galleries retain their existing runtime. A host's incompatible React
+may coexist with the isolated fallback; deduplication is deliberately limited to
+compatible pairs. Late third-party replacement/loading of host globals after
+selection is not merged into an already mounted gallery. When updating the
+bundled React major, revisit this compatibility check, JSX runtime, fallback
+chunks and browser coverage together.
+
+Async JavaScript filenames include their content hash. PHP still versions the
+entry script; the entry's chunk map then requests the matching dependency build,
+so an upgraded gallery cannot reuse an old vendor chunk with different React
+bindings. Bootstrap CSS retains its separate existing identity mechanism.
+
 ## Bootstrap modes
 
 ### DOM JSON (default)
