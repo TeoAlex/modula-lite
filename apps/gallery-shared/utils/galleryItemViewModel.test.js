@@ -68,6 +68,23 @@ describe('item-tile view model', () => {
 		);
 	});
 
+	it('keeps CDN transformation commas inside the progressive placeholder URL', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+		const full =
+			'https://cdn.example/spai/q_lossless,ret_img,w_640,h_480/https://example.com/a.jpg';
+		const small =
+			'https://cdn.example/spai/q_lossless,ret_img,w_160,h_120/https://example.com/a-small.jpg';
+		const vm = getItemTileViewModel(
+			rawItem({
+				src: full,
+				thumbnail: full,
+				srcset: `${full} 640w, ${small} 160w`,
+			}),
+			baseConfig()
+		);
+		expect(vm.placeholderSrc).toBe(small);
+	});
+
 	it('fillSlot marks the tile for cover sizing; deeplinkIndex feeds social URLs', async () => {
 		const { getItemTileViewModel } = await import('./galleryItemViewModel');
 

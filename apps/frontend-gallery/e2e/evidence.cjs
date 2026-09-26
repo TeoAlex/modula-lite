@@ -59,6 +59,7 @@ const test = base.extend({
 						url: response.url(),
 						status: response.status(),
 						resource: request.resourceType(),
+						contentType: response.headers()['content-type'] || null,
 					};
 					records.push(record);
 					pending.push(

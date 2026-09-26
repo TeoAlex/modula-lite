@@ -142,7 +142,7 @@ add_image_size( 'modula-e2e-large', 1280, 960, true );
 add_image_size( 'modula-e2e-left-crop', 300, 300, array( 'left', 'top' ) );
 $images      = array();
 $attachments = array();
-for ( $i = 1; $i <= 7; $i++ ) {
+for ( $i = 1; $i <= 8; $i++ ) {
 	$file   = $folder . '/image-' . $i . '.jpg';
 	$canvas = imagecreatetruecolor( 1600, 1200 );
 	$color  = imagecolorallocate( $canvas, 30 + $i * 25, 50 + $i * 15, 180 - $i * 15 );
@@ -164,26 +164,60 @@ for ( $i = 1; $i <= 7; $i++ ) {
 		}
 	}
 	update_post_meta( $id, '_wp_attachment_image_alt', 'E2E image ' . $i );
+	if ( 8 === $i ) {
+		// A real edited attachment retains a stale pre-edit derivative and the original download.
+		$editor = wp_get_image_editor( $file );
+		if ( is_wp_error( $editor ) || is_wp_error( $editor->crop( 400, 300, 800, 600 ) ) ) {
+			WP_CLI::error( 'Could not crop the edited attachment fixture.' );
+		}
+		$edited = $editor->save( $folder . '/image-8-e1234567890123.jpg' );
+		if ( is_wp_error( $edited ) ) {
+			WP_CLI::error( $edited );
+		}
+		$stale = $metadata['sizes']['medium'];
+		update_attached_file( $id, $edited['path'] );
+		$metadata = wp_generate_attachment_metadata( $id, $edited['path'] );
+		$metadata['sizes']['stale-before-edit'] = $stale;
+		$metadata['original_image'] = basename( $file );
+		// WordPress also permits a thumbnail-only edit with a separate crop/edit token.
+		$thumbnail_editor = wp_get_image_editor( $edited['path'] );
+		if ( is_wp_error( $thumbnail_editor ) || is_wp_error( $thumbnail_editor->crop( 50, 40, 150, 150 ) ) ) {
+			WP_CLI::error( 'Could not crop the thumbnail-only edit fixture.' );
+		}
+		$thumbnail = $thumbnail_editor->save( $folder . '/image-8-e1234567890999-150x150.jpg' );
+		if ( is_wp_error( $thumbnail ) ) {
+			WP_CLI::error( $thumbnail );
+		}
+		$metadata['sizes']['thumbnail'] = array( 'file' => basename( $thumbnail['path'] ), 'width' => 150, 'height' => 150, 'mime-type' => 'image/jpeg' );
+		wp_update_attachment_metadata( $id, $metadata );
+	}
 	$attachments[] = array( 'id' => $id, 'metadata' => $metadata, 'url' => wp_get_attachment_url( $id ) );
 	if ( 7 === $i ) {
 		// A separate attachment with no derivatives: never conflate its fallback with the normal case.
 		$metadata['sizes'] = array();
 		wp_update_attachment_metadata( $id, $metadata );
 		$attachments[6]['metadata'] = $metadata;
-	} else {
+	} elseif ( $i < 7 ) {
 		$images[] = array( 'id' => $id, 'title' => 'E2E image ' . $i, 'alt' => 'E2E image ' . $i, 'description' => 'Deterministic fixture ' . $i, 'width' => 4, 'height' => 3, 'link' => '', 'halign' => 'center', 'valign' => 'middle' );
 	}
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'hiddenSlider' === $name ) {
 		$flat['type'] = 'slider';
 	}
+	if ( in_array( $name, array( 'responsive', 'responsiveCrop', 'editedResponsive' ), true ) ) {
+		$flat['enable_optimization'] = 'disabled';
+		$flat['thumbnail_optimization'] = 'lossless';
+		$flat['lightbox_optimization'] = 'disabled';
+		$flat['lightbox_download'] = '1';
+	}
 	update_post_meta( $id, 'modula-settings', $flat );
-	update_post_meta( $id, 'modula-images', $images );
+	$rows = 'editedResponsive' === $name ? array( array_merge( $images[0], array( 'id' => $attachments[7]['id'] ) ) ) : $images;
+	update_post_meta( $id, 'modula-images', $rows );
 	wp_update_post( array( 'ID' => $id ) ); // Run the normal gallery save hooks.
 	if ( 'classic' !== $name ) {
 		update_post_meta( $id, '_modula_beta', 1 );
@@ -218,6 +252,9 @@ update_post_meta( $album_id, 'modula-album-galleries', $members );
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
 $contents = array(
 	'visible' => $shortcode( 'visible' ),
+	'responsive' => $shortcode( 'responsive' ),
+	'responsiveCrop' => $shortcode( 'responsiveCrop' ),
+	'editedResponsive' => $shortcode( 'editedResponsive' ),
 	'classic' => $shortcode( 'classic' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
 	'catalog' => '<h2>Visible gallery</h2>' . $shortcode( 'visible' ) . '<button type="button" onclick="document.getElementById(\'e2e-hidden-tab\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show gallery tab</button><section id="e2e-hidden-tab" hidden>' . $shortcode( 'hiddenTab' ) . '</section><button type="button" onclick="document.getElementById(\'e2e-hidden-slider\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show Slider tab</button><section id="e2e-hidden-slider" hidden>' . $shortcode( 'hiddenSlider' ) . '</section><div style="height:6000px" aria-hidden="true"></div><h2>Far-offscreen gallery</h2>' . $shortcode( 'farOffscreen' ),

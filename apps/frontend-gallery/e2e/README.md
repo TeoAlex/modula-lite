@@ -20,15 +20,18 @@ For quick iteration after building, use
 `npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records
 that builds were reused; use the default command for completion evidence.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
+Use `--spec responsive-images.spec.cjs` for saved SpeedUp and responsive delivery.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, seven deterministic JPEG attachments, a tiny local video, nine
-published galleries, one album, and ten shortcode pages. Six attachments keep
-their WordPress-generated derivatives; one deliberately lacks them. Post/user meta
+administrator, eight deterministic JPEG attachments, a tiny local video, twelve
+published galleries, one album, and thirteen shortcode pages. Six attachments keep
+their WordPress-generated derivatives; one deliberately lacks them; one has a real
+WordPress image edit, separate thumbnail-only crop, retained original, and stale
+pre-edit derivative. Post/user meta
 marks ownership; originals and derivatives live in a run-specific uploads folder.
 Cleanup deletes only that run's content. No existing credentials are needed or
 changed, and no database reset or site replacement is performed.
@@ -48,6 +51,9 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `pages.catalog`                       | All four visibility cases, with reveal buttons  |
 | `galleries.classic` / `pages.classic` | Classic editor and visitor smoke                |
 | `pages.mixed`                         | Same-page classic and Beta layout-paint check   |
+| `galleries.responsive`                | SpeedUp, compression and lazy-loading saves    |
+| `galleries.responsiveCrop`            | Crop composition, DPR, Parallax, Slider and BnB |
+| `galleries.editedResponsive`          | Current edited image and original download     |
 
 The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seeded
 settings, so its geometry does not depend on a preceding save test. The authoring
@@ -77,6 +83,23 @@ missing derivatives, video posters, no-JavaScript output, and initial HTML with
 scripts held back. The initial-HTML network attachment isolates duplicate
 navigation requests from later main-slide loads. Classic Slider and album
 checks only confirm unchanged legacy output; their files are not optimized.
+
+## Beta responsive delivery
+
+The responsive journey saves SpeedUp and lazy-loading choices, reopens the editor,
+and compares preview, initial HTML, bootstrap attributes, picture candidates and
+mounted visitor selections. Desktop DPR 1 and mobile DPR 2 retain requested URLs,
+transfer sizes and response MIME types. Crop checks inspect both the selected
+file's actual dimensions and pixels, so a different crop cannot pass as a sharper
+version of the selected composition. Edited attachments must use the current file
+while downloads retain the original.
+
+The external CDN cannot retrieve this localhost site. This journey intercepts only
+`https://wp-modula.b-cdn.net/**` and serves the actual local WordPress fixture file
+identified by the SpeedUp URL. It validates the source belongs to this run's upload
+folder. Saves, PHP hooks, HTML and browser selection remain real. This tests URL
+policy and duplicate delivery; its JPEG bytes and MIME types do **not** measure live
+CDN compression or format negotiation.
 
 ## Evidence and recovery
 
