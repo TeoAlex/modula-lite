@@ -571,6 +571,7 @@ function buildEventHandlers(v6Opts, context, userOn = {}, modulaSlides = []) {
  * @param {string} [context.previewBackgroundColor]
  * @param {string} [context.shareButtonsJson]
  * @param {boolean} [context.openedViaKeyboard] When false, skip Fancybox placeFocusBack (avoids stuck hover :focus-within).
+ * @param {HTMLElement} [context.triggerEl] Original activation target, retained across loading and retry.
  * @param {HTMLElement} [context.galleryHostEl] Gallery host for hover-state refresh on close.
  * @param {HTMLElement} [context.clickedTileEl] Tile that opened the lightbox.
  * @param {Object} [context.settings] Grouped settings — when set, remap wins over lightboxOpts.
@@ -618,6 +619,9 @@ export function openModulaLightbox(links, lightboxOpts, index, context = {}) {
 	// leaves the hover effect stuck until the user clicks elsewhere.
 	if (!context.editorPreview && context.openedViaKeyboard === false) {
 		v6Opts.placeFocusBack = false;
+	}
+	if (!context.editorPreview && context.triggerEl instanceof HTMLElement) {
+		v6Opts.triggerEl = context.triggerEl;
 	}
 
 	if (v6Opts.Hash && v6Opts.Hash !== false) {

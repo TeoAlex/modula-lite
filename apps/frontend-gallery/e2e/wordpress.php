@@ -203,7 +203,7 @@ for ( $i = 1; $i <= 8; $i++ ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive', 'automatic' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive', 'automatic', 'lightboxCatalog' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'hiddenSlider' === $name ) {
@@ -212,10 +212,17 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	if ( 'automatic' === $name ) {
 		$flat['grid_type'] = 'automatic';
 	}
-	if ( 'farOffscreen' === $name ) {
+	if ( in_array( $name, array( 'farOffscreen', 'lightboxCatalog' ), true ) ) {
 		$flat['lightbox'] = 'fancybox';
 		$flat['modula_deeplink'] = 1;
 		$flat['customLinkName'] = 'e2egallery';
+	}
+	if ( 'lightboxCatalog' === $name ) {
+		$flat['showAllOnLightbox'] = 1;
+		$flat['enable_pagination'] = 1;
+		$flat['maxImagesCount'] = 2;
+		$flat['enable_infinite_scroll'] = 0;
+		$flat['enable_load_more'] = 0;
 	}
 	if ( in_array( $name, array( 'responsive', 'responsiveCrop', 'editedResponsive' ), true ) ) {
 		$flat['enable_optimization'] = 'disabled';
@@ -260,6 +267,7 @@ update_post_meta( $album_id, 'modula-album-galleries', $members );
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
 $contents = array(
 	'visible' => $shortcode( 'visible' ),
+	'lightboxCatalog' => $shortcode( 'lightboxCatalog' ),
 	'automatic' => $shortcode( 'visible' ) . '<button type="button" onclick="document.getElementById(\'e2e-hidden-automatic\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show gallery tab</button><section id="e2e-hidden-automatic" hidden>' . $shortcode( 'automatic' ) . '</section>',
 	'responsive' => $shortcode( 'responsive' ),
 	'responsiveCrop' => $shortcode( 'responsiveCrop' ),

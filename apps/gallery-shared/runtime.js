@@ -17,6 +17,7 @@ export * from './utils/galleryBootstrapContext';
 export {
 	closeModulaLightbox,
 	isModulaLightboxActiveForGalleryElement,
-} from './lightbox/lightboxOpenFacade.session';
+	cancelModulaGalleryLightboxOpen,
+} from './lightbox/lightboxOpenFacade';
 export * from './lightbox/modulaDeeplinkFromHash';
 export * from './utils/visitorRootClassification';

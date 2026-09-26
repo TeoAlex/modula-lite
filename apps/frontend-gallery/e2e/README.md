@@ -25,14 +25,18 @@ Use `--spec visibility-recovery.spec.cjs` for saved lazy loading, dormant galler
 activation, manual initialization, deeplinks, and loading recovery.
 Use `--spec small-loader.spec.cjs` for the detector's compressed-size budget,
 dormant-only and visible-hero requests, and the Parallax save/reopen journey.
+Use `--spec lightbox-on-demand.spec.cjs` for cold and warm lightbox actions,
+failed-download retry, pending-action cancellation, keyboard focus, and the
+lightbox editor save/reopen/visitor journey. Pro also checks delayed full-catalog
+deeplinks into a paginated gallery, including destruction before the response.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, eight deterministic JPEG attachments, a tiny local video, thirteen
-published galleries, one album, and fourteen shortcode pages. Six attachments keep
+administrator, eight deterministic JPEG attachments, a tiny local video, fourteen
+published galleries, one album, and fifteen shortcode pages. Six attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -59,6 +63,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `galleries.responsive`                | SpeedUp, compression and lazy-loading saves    |
 | `galleries.responsiveCrop`            | Crop composition, DPR, Parallax, Slider and BnB |
 | `galleries.editedResponsive`          | Current edited image and original download     |
+| `galleries.lightboxCatalog`          | Paginated gallery with off-page item deeplinks |
 
 The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seeded
 settings, so its geometry does not depend on a preceding save test. The authoring

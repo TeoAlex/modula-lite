@@ -18,7 +18,9 @@ when visibility, an authored eager setting or intentional activation needs it.
 ESLint restricts the detector to this shared entry; mounting continues to use
 `runtime`, and the settings-editor preview continues to use `preview`.
 
-The runtime barrel remains compatible for existing consumers. Its static
-lightbox session belongs to the mounting chunk, not the detector. Deferring
-that session beyond mounting is separate work under ADR 0003. Lazy visitor
-layouts, eager preview layouts and the unknown-type fallback retain ADR 0002.
+The runtime barrel remains compatible for existing consumers. Its lightbox
+teardown and active-session queries use the lightweight facade and do not
+load the session. First-use loading and pending-open cancellation follow
+ADR 0003. The preview entry retains synchronous session operations. Lazy
+visitor layouts, eager preview layouts and the unknown-type fallback retain
+ADR 0002.

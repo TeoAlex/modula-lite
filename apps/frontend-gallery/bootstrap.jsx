@@ -9,6 +9,7 @@ import {
 	GalleryErrorBoundary,
 	buildPreloadedState,
 	closeModulaLightbox,
+	cancelModulaGalleryLightboxOpen,
 	createGalleryStore,
 	fetchGalleryBootstrap,
 	getBootstrapMode,
@@ -369,6 +370,7 @@ function destroyGallery(identifier) {
 	}
 	const galleryId = targetEl.dataset?.modulaInstanceId || targetEl.id;
 	destroyedElements.add(targetEl);
+	cancelModulaGalleryLightboxOpen(targetEl);
 
 	if (targetEl && isModulaLightboxActiveForGalleryElement(targetEl)) {
 		closeModulaLightbox();

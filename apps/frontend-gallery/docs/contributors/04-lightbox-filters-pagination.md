@@ -7,7 +7,9 @@ Visitor interactions layered on top of layouts.
 | File                                      | Role                                                |
 | ----------------------------------------- | --------------------------------------------------- |
 | `lightbox/useModulaGalleryLightbox.js`    | Hook: bind click handlers on gallery host           |
-| `lightbox/modulaGalleryLightbox.js`       | Fancybox instance lifecycle                         |
+| `lightbox/modulaGalleryLightbox.js`       | Host binding and selected-slide resolution          |
+| `lightbox/lightboxSessionLifecycle.js`   | First pending action, cancellation, retry and teardown |
+| `lightbox/openModulaLightbox.js`         | Lazy Fancybox session and active instance            |
 | `lightbox/prepareModulaLightboxV6.js`     | Slide preparation from DOM rows                     |
 | `lightbox/buildLightboxV6Opts.js`         | Merge config + per-gallery opts                     |
 | `utils/lightboxSettingsToFancyboxOpts.js` | Grouped `lightbox.*` → Fancybox options             |
@@ -18,6 +20,13 @@ Visitor interactions layered on top of layouts.
 Lightbox runs when `config.lightbox` mode is fancybox or hybrid lightbox-prefer-url (not Go to URL / attachment page). Disabled when `metadata.displayContext === 'settings-editor-preview'`.
 
 Prefer the **lightbox open facade** (`lightbox/lightboxOpenFacade.js`) as the public bind / open-at-root surface. Showcase uses the same shared lightbox settings and facade as other tile layouts — not a Showcase-only click-behavior control.
+
+Mounting and teardown do not fetch the session. First pointer, keyboard, touch,
+or deeplink activation loads the session and vendor styles, retaining the first
+selected item while concurrent requests share that action. Failed imports can
+retry from the gallery's error notice. Close, unbind, or gallery destruction
+invalidates pending work; loaded assets remain reusable. Bootstrap imports
+these operations through `gallery-shared/runtime` (ADRs 0003 and 0007).
 
 Settings-editor category preview uses a separate runtime: `gallery-editor/lib/modulaLightboxPreviewRuntime.js` ([10](../../../gallery-editor/docs/contributors/10-lightbox-preview-panel.md)).
 
