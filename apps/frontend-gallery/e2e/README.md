@@ -23,6 +23,8 @@ Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec responsive-images.spec.cjs` for saved SpeedUp and responsive delivery.
 Use `--spec visibility-recovery.spec.cjs` for saved lazy loading, dormant galleries,
 activation, manual initialization, deeplinks, and loading recovery.
+Use `--spec small-loader.spec.cjs` for the detector's compressed-size budget,
+dormant-only and visible-hero requests, and the Parallax save/reopen journey.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 

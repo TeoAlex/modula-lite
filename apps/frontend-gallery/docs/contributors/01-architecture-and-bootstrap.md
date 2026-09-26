@@ -22,6 +22,11 @@ PHP shortcode (includes/v2/)
 
 ## Detection and requested loading (`loader.js`)
 
+The detector imports only `gallery-shared/loader`, the public entry for pending
+root classification and deeplink parsing. The React bootstrap imports
+`gallery-shared/runtime` after a gallery requests loading. This keeps React,
+layouts and the lightbox session outside the initial detection script.
+
 On `DOMContentLoaded` (or immediately if document ready):
 
 1. Find pending modern visitor roots. Waiting for visibility has no recovery timer.

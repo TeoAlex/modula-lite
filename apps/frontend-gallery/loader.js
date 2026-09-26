@@ -1,7 +1,7 @@
 import {
 	getDeeplinkGalleryIdFromHash,
 	MODERN_VISITOR_ROOT_PENDING_SELECTOR,
-} from 'gallery-shared/runtime';
+} from 'gallery-shared/loader';
 import {
 	BOOTSTRAP_FORCE_GRACE_MS,
 	BOOTSTRAP_STALL_MS,
