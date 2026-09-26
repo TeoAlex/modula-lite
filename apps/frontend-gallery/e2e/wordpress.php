@@ -203,11 +203,19 @@ for ( $i = 1; $i <= 8; $i++ ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive', 'automatic' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'hiddenSlider' === $name ) {
 		$flat['type'] = 'slider';
+	}
+	if ( 'automatic' === $name ) {
+		$flat['grid_type'] = 'automatic';
+	}
+	if ( 'farOffscreen' === $name ) {
+		$flat['lightbox'] = 'fancybox';
+		$flat['modula_deeplink'] = 1;
+		$flat['customLinkName'] = 'e2egallery';
 	}
 	if ( in_array( $name, array( 'responsive', 'responsiveCrop', 'editedResponsive' ), true ) ) {
 		$flat['enable_optimization'] = 'disabled';
@@ -231,7 +239,7 @@ foreach ( array( 'classicSlider', 'fallbackSlider', 'videoSlider', 'customSlider
 	if ( 'fallbackSlider' === $name ) {
 		$rows = array( array_merge( $images[0], array( 'id' => $attachments[6]['id'] ) ), $images[1] );
 	} elseif ( 'videoSlider' === $name ) {
-		$rows[0] = array_merge( $images[0], array( 'id' => 'video_e2e', 'video_template' => 1, 'video_url' => $uploads['baseurl'] . '/' . $run . '/sample.mp4', 'video_thumbnail' => $attachments[0]['url'] ) );
+		$rows[0] = array_merge( $images[0], array( 'id' => 'video_e2e', 'video_template' => 1, 'video_width' => 160, 'video_height' => 120, 'video_url' => $uploads['baseurl'] . '/' . $run . '/sample.mp4', 'video_thumbnail' => $attachments[0]['url'] ) );
 	}
 	update_post_meta( $id, 'modula-settings', $slider_settings );
 	update_post_meta( $id, 'modula-images', $rows );
@@ -252,6 +260,7 @@ update_post_meta( $album_id, 'modula-album-galleries', $members );
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
 $contents = array(
 	'visible' => $shortcode( 'visible' ),
+	'automatic' => $shortcode( 'visible' ) . '<button type="button" onclick="document.getElementById(\'e2e-hidden-automatic\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show gallery tab</button><section id="e2e-hidden-automatic" hidden>' . $shortcode( 'automatic' ) . '</section>',
 	'responsive' => $shortcode( 'responsive' ),
 	'responsiveCrop' => $shortcode( 'responsiveCrop' ),
 	'editedResponsive' => $shortcode( 'editedResponsive' ),

@@ -370,6 +370,9 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		try {
 			const page = await visitor.newPage();
 			await page.goto(catalog.pages.fallbackSlider);
+			await page
+				.locator(`#modula-${catalog.galleries.fallbackSlider.id}`)
+				.scrollIntoViewIfNeeded();
 			const fallback = page.locator('.f-thumbs img').first();
 			await expect(fallback).toHaveAttribute(
 				'data-thumbnail-source',
@@ -391,6 +394,9 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				contentType: 'text/html',
 			});
 			await page.goto(catalog.pages.videoSlider);
+			await page
+				.locator(`#modula-${catalog.galleries.videoSlider.id}`)
+				.scrollIntoViewIfNeeded();
 			await expect(page.locator('.f-thumbs img')).toHaveCount(6);
 			const poster = page.locator('.f-thumbs img').first();
 			await poster.scrollIntoViewIfNeeded();
@@ -405,6 +411,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					)
 				)
 				.toBe(true);
+			await evidence.capture(page, 'video-poster-fallback');
 		} finally {
 			await evidence.closeVisitor(visitor);
 		}
@@ -417,6 +424,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			await page.goto(catalog.pages.fallbackSlider);
 			const images = page.locator('.modula-items img');
 			await expect(images).toHaveCount(2);
+			await images.first().scrollIntoViewIfNeeded();
 			await expect(images.first()).toBeVisible();
 			await expect
 				.poll(() =>

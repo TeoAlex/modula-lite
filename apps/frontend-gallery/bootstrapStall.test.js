@@ -13,17 +13,27 @@ import {
 describe('resolveBootstrapStallAction', () => {
 	const base = {
 		now: 10_000,
-		scheduledAt: 10_000,
+		loadRequestedAt: 10_000,
 		initialized: false,
 		pending: true,
 		forceMountAttempted: false,
 	};
 
+	it('leaves galleries waiting for visibility dormant beyond the stall window', () => {
+		expect(
+			resolveBootstrapStallAction({
+				...base,
+				loadRequestedAt: null,
+				now: 30_000,
+			})
+		).toBe('none');
+	});
+
 	it('waits while pending before the stall window', () => {
 		expect(
 			resolveBootstrapStallAction({
 				...base,
-				now: base.scheduledAt + BOOTSTRAP_STALL_MS - 1,
+				now: base.loadRequestedAt + BOOTSTRAP_STALL_MS - 1,
 			})
 		).toBe('wait');
 	});
@@ -32,7 +42,7 @@ describe('resolveBootstrapStallAction', () => {
 		expect(
 			resolveBootstrapStallAction({
 				...base,
-				now: base.scheduledAt + BOOTSTRAP_STALL_MS,
+				now: base.loadRequestedAt + BOOTSTRAP_STALL_MS,
 			})
 		).toBe('force-mount');
 	});
@@ -43,7 +53,7 @@ describe('resolveBootstrapStallAction', () => {
 				...base,
 				forceMountAttempted: true,
 				now:
-					base.scheduledAt +
+					base.loadRequestedAt +
 					BOOTSTRAP_STALL_MS +
 					BOOTSTRAP_FORCE_GRACE_MS,
 			})
@@ -56,7 +66,7 @@ describe('resolveBootstrapStallAction', () => {
 				...base,
 				initialized: true,
 				pending: false,
-				now: base.scheduledAt + BOOTSTRAP_STALL_MS * 2,
+				now: base.loadRequestedAt + BOOTSTRAP_STALL_MS * 2,
 			})
 		).toBe('none');
 	});

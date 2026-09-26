@@ -21,14 +21,16 @@ For quick iteration after building, use
 that builds were reused; use the default command for completion evidence.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec responsive-images.spec.cjs` for saved SpeedUp and responsive delivery.
+Use `--spec visibility-recovery.spec.cjs` for saved lazy loading, dormant galleries,
+activation, manual initialization, deeplinks, and loading recovery.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, eight deterministic JPEG attachments, a tiny local video, twelve
-published galleries, one album, and thirteen shortcode pages. Six attachments keep
+administrator, eight deterministic JPEG attachments, a tiny local video, thirteen
+published galleries, one album, and fourteen shortcode pages. Six attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -48,6 +50,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `galleries.farOffscreen`              | Gallery below a 6,000px spacer                  |
 | `galleries.hiddenTab`                 | Gallery inside an initially hidden tab panel    |
 | `galleries.hiddenSlider`              | Slider inside a separate initially hidden panel |
+| `galleries.automatic` / `pages.automatic` | Justified layout and compatible automatic-grid payload |
 | `pages.catalog`                       | All four visibility cases, with reveal buttons  |
 | `galleries.classic` / `pages.classic` | Classic editor and visitor smoke                |
 | `pages.mixed`                         | Same-page classic and Beta layout-paint check   |
@@ -102,6 +105,18 @@ policy and duplicate delivery; its JPEG bytes and MIME types do **not** measure 
 CDN compression or format negotiation.
 
 ## Evidence and recovery
+
+The visibility journey saves lazy loading off and on, inspects the settings-editor
+preview, reopens the controls, and checks the anonymous visitor. Desktop and mobile
+catalog checks leave the page idle for 15 seconds, then activate the tab and scroll
+to the far-offscreen gallery. Navigation, idle, and activation requests are retained
+separately. Initial HTML requests and shared hero assets are not attributed to the
+watchdog. Deliberately held or failed chunk requests exercise the retry UI; late
+completions and destruction must not create another instance. These checks cover
+the real production chunks, whose filenames may be numeric. Layout recovery covers
+DOM bootstrap, a successful protected REST response followed by a stalled layout,
+and the compatible `grid` + `automatic` DOM payload. The last case adapts the
+fixture's public JSON because PHP normalizes new saves to `justified-grid`.
 
 Outputs live under `.scratch/wordpress-e2e/<run>/`:
 

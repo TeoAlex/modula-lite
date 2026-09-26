@@ -1373,7 +1373,7 @@ class Shortcode {
 				}
 			</style>
 		</noscript>
-		<div id="modula-<?php echo esc_attr( $gallery_id ); ?>" class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" style="<?php echo esc_attr( $shell_style ); ?>">
+		<div id="modula-<?php echo esc_attr( $gallery_id ); ?>" class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" style="<?php echo esc_attr( $shell_style ); ?>" data-modula-lazy-load="<?php echo false === ( $settings['grouped']['performance']['lazyLoad'] ?? true ) ? '0' : '1'; ?>">
 			<?php do_action( 'modula_shortcode_before_items', $settings['flat'] ); ?>
 			<div class="modula-items">
 				<?php $this->render_items( $images, $settings['flat'], $gallery_id ); ?>

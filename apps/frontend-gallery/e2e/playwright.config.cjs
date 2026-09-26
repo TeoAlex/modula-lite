@@ -14,7 +14,7 @@ module.exports = defineConfig({
 	fullyParallel: false,
 	retries: 0,
 	timeout: 90000,
-	globalTimeout: 240000,
+	globalTimeout: 420000,
 	expect: { timeout: 15000 },
 	outputDir: path.join(
 		process.env.MODULA_E2E_RUN_DIR,
