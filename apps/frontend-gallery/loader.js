@@ -8,6 +8,7 @@ import {
 	resolveBootstrapStallAction,
 } from './bootstrapStall';
 import './loader.scss';
+import { loadGalleryStylesheet } from './loadGalleryStylesheet';
 
 const ROOT_MARGIN = '200px 0px';
 
@@ -239,10 +240,13 @@ function armStallWatchdog(element) {
  */
 function loadBootstrap() {
 	if (!bootstrapPromise) {
-		bootstrapPromise = import(
-			/* webpackChunkName: "modula-gallery-bootstrap" */ './bootstrap'
-		)
-			.then((mod) => {
+		bootstrapPromise = Promise.all([
+			loadGalleryStylesheet(window.modulaGallery?.bootstrapStylesheet),
+			import(
+				/* webpackChunkName: "modula-gallery-bootstrap" */ './bootstrap'
+			),
+		])
+			.then(([, mod]) => {
 				const api = mod.default ?? mod;
 				if (typeof window !== 'undefined') {
 					window.ModulaGallery = api;

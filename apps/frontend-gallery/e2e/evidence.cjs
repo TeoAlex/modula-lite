@@ -102,6 +102,37 @@ const test = base.extend({
 			};
 			observe(context);
 			await use({
+				async withBootstrapStylesheetBuild(css, check) {
+					await Promise.all(pending);
+					const file =
+						'assets/css/front/modula-gallery-bootstrap.modula-gallery.css';
+					const location = path.join(
+						process.env.MODULA_E2E_LITE_ROOT,
+						file
+					);
+					const original = fs.readFileSync(location);
+					const originalHash = assets.lite[file];
+					try {
+						fs.writeFileSync(location, css);
+						assets.lite[file] = crypto
+							.createHash('sha256')
+							.update(css)
+							.digest('hex');
+						await testInfo.attach('temporary-bootstrap-build', {
+							body: JSON.stringify({
+								file,
+								originalHash,
+								changedHash: assets.lite[file],
+							}),
+							contentType: 'application/json',
+						});
+						await check();
+					} finally {
+						await Promise.all(pending);
+						fs.writeFileSync(location, original);
+						assets.lite[file] = originalHash;
+					}
+				},
 				async anonymous(
 					viewport = { width: 1440, height: 1000 },
 					options = {}
