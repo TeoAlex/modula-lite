@@ -85,7 +85,7 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
-		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
+		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
 		foreach ( $ids as $id ) {
 			if ( 'attachment' === get_post_type( $id ) ) {
 				$deleted = wp_delete_attachment( $id, true );
@@ -132,12 +132,17 @@ wp_set_current_user( $user_id );
 $uploads = wp_upload_dir();
 $folder  = $uploads['basedir'] . '/' . $run;
 wp_mkdir_p( $folder );
+if ( ! copy( __DIR__ . '/fixtures/slider.mp4', $folder . '/sample.mp4' ) ) {
+	WP_CLI::error( 'Could not create the local video fixture.' );
+}
 add_image_size( 'modula-e2e-small', 320, 240, true );
 add_image_size( 'modula-e2e-medium', 640, 480, true );
 add_image_size( 'modula-e2e-large', 1280, 960, true );
+// Same ratio as the standard thumbnail, but a different crop origin.
+add_image_size( 'modula-e2e-left-crop', 300, 300, array( 'left', 'top' ) );
 $images      = array();
 $attachments = array();
-for ( $i = 1; $i <= 6; $i++ ) {
+for ( $i = 1; $i <= 7; $i++ ) {
 	$file   = $folder . '/image-' . $i . '.jpg';
 	$canvas = imagecreatetruecolor( 1600, 1200 );
 	$color  = imagecolorallocate( $canvas, 30 + $i * 25, 50 + $i * 15, 180 - $i * 15 );
@@ -160,9 +165,15 @@ for ( $i = 1; $i <= 6; $i++ ) {
 	}
 	update_post_meta( $id, '_wp_attachment_image_alt', 'E2E image ' . $i );
 	$attachments[] = array( 'id' => $id, 'metadata' => $metadata, 'url' => wp_get_attachment_url( $id ) );
-	$images[] = array( 'id' => $id, 'title' => 'E2E image ' . $i, 'alt' => 'E2E image ' . $i, 'description' => 'Deterministic fixture ' . $i, 'width' => 4, 'height' => 3, 'link' => '', 'halign' => 'center', 'valign' => 'middle' );
+	if ( 7 === $i ) {
+		// A separate attachment with no derivatives: never conflate its fallback with the normal case.
+		$metadata['sizes'] = array();
+		wp_update_attachment_metadata( $id, $metadata );
+		$attachments[6]['metadata'] = $metadata;
+	} else {
+		$images[] = array( 'id' => $id, 'title' => 'E2E image ' . $i, 'alt' => 'E2E image ' . $i, 'description' => 'Deterministic fixture ' . $i, 'width' => 4, 'height' => 3, 'link' => '', 'halign' => 'center', 'valign' => 'middle' );
+	}
 }
-
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
 foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic' ) as $name ) {
@@ -179,12 +190,43 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	}
 	$galleries[ $name ] = array( 'id' => $id, 'editor' => admin_url( 'post.php?post=' . $id . '&action=edit' ), 'settings' => Modula\V2\Meta_Sync::get_settings_v2( $id ) );
 }
+$slider_settings = array_merge( $settings, array( 'type' => 'slider', 'slider_slidesToShow' => 1, 'slider_syncing' => 1, 'slider_syncing_nav_size' => 'auto', 'slider_syncing_nav_thumbnails_number' => 6, 'slider_syncing_nav_thumbnails_gutter' => 10, 'slider_image_size' => 'large', 'slider_lightbox' => 'no-link' ) );
+foreach ( array( 'classicSlider', 'fallbackSlider', 'videoSlider', 'customSlider' ) as $name ) {
+	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => $name ) );
+	$rows = $images;
+	if ( 'fallbackSlider' === $name ) {
+		$rows = array( array_merge( $images[0], array( 'id' => $attachments[6]['id'] ) ), $images[1] );
+	} elseif ( 'videoSlider' === $name ) {
+		$rows[0] = array_merge( $images[0], array( 'id' => 'video_e2e', 'video_template' => 1, 'video_url' => $uploads['baseurl'] . '/' . $run . '/sample.mp4', 'video_thumbnail' => $attachments[0]['url'] ) );
+	}
+	update_post_meta( $id, 'modula-settings', $slider_settings );
+	update_post_meta( $id, 'modula-images', $rows );
+	wp_update_post( array( 'ID' => $id ) );
+	if ( 'classicSlider' !== $name ) {
+		update_post_meta( $id, '_modula_beta', 1 );
+	}
+	$galleries[ $name ] = array( 'id' => $id, 'editor' => admin_url( 'post.php?post=' . $id . '&action=edit' ) );
+}
+$album_id = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => 'Slider album' ) );
+update_post_meta( $album_id, 'modula-album-settings', array_merge( $slider_settings, array( 'album_type' => 'slider', 'type' => 'all' ) ) );
+$members = array();
+foreach ( array_slice( array_values( $galleries ), 0, 6 ) as $index => $member ) {
+	$members[] = array( 'id' => $member['id'], 'itemType' => 'modula-gallery', 'cover' => $attachments[ $index ]['id'], 'width' => 4, 'height' => 3 );
+}
+update_post_meta( $album_id, 'modula-album-galleries', $members );
+
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
 $contents = array(
 	'visible' => $shortcode( 'visible' ),
 	'classic' => $shortcode( 'classic' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
 	'catalog' => '<h2>Visible gallery</h2>' . $shortcode( 'visible' ) . '<button type="button" onclick="document.getElementById(\'e2e-hidden-tab\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show gallery tab</button><section id="e2e-hidden-tab" hidden>' . $shortcode( 'hiddenTab' ) . '</section><button type="button" onclick="document.getElementById(\'e2e-hidden-slider\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show Slider tab</button><section id="e2e-hidden-slider" hidden>' . $shortcode( 'hiddenSlider' ) . '</section><div style="height:6000px" aria-hidden="true"></div><h2>Far-offscreen gallery</h2>' . $shortcode( 'farOffscreen' ),
+	'slider' => '<button type="button" onclick="document.getElementById(\'e2e-hidden-slider\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show Slider tab</button><section id="e2e-hidden-slider" hidden>' . $shortcode( 'hiddenSlider' ) . '</section>',
+	'classicSlider' => $shortcode( 'classicSlider' ),
+	'fallbackSlider' => $shortcode( 'fallbackSlider' ),
+	'videoSlider' => $shortcode( 'videoSlider' ),
+	'customSlider' => $shortcode( 'customSlider' ),
+	'albumSlider' => '[modula-album id="' . $album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
@@ -193,4 +235,4 @@ foreach ( $contents as $name => $content ) {
 	$pages[ $name ] = get_permalink( $id );
 	$page_ids[ $name ] = $id;
 }
-modula_e2e_output( array( 'run' => $run, 'galleries' => $galleries, 'pages' => $pages, 'page_ids' => $page_ids, 'attachments' => $attachments ) );
+modula_e2e_output( array( 'run' => $run, 'galleries' => $galleries, 'album_id' => $album_id, 'pages' => $pages, 'page_ids' => $page_ids, 'attachments' => $attachments ) );

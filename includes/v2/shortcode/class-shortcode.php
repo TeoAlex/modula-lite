@@ -769,6 +769,7 @@ class Shortcode {
 	 * @return array<int, mixed>
 	 */
 	private function build_converted_items_list( $gallery_id, array $flat, array $rows_to_convert, array $full_images, $context = 'public' ) {
+		$flat['modula_display_context'] = $context;
 		$skip_image_guardian = is_string( $context ) && 'settings_editor' === $context;
 		$items               = array();
 
@@ -890,6 +891,12 @@ class Shortcode {
 	 * @return array<string, mixed>
 	 */
 	private function append_cache_bust_to_bootstrap_item( array $item, $bust ) {
+		if ( ! empty( $item['sliderThumbnail'] ) && is_array( $item['sliderThumbnail'] ) ) {
+			$item['sliderThumbnail'] = $this->append_cache_bust_to_bootstrap_item( $item['sliderThumbnail'], $bust );
+		}
+		foreach ( ( $item['sliderThumbnailChoices'] ?? array() ) as $size => $thumbnail ) {
+			$item['sliderThumbnailChoices'][ $size ] = $this->append_cache_bust_to_bootstrap_item( $thumbnail, $bust );
+		}
 		$url_keys = array( 'src', 'url', 'thumbnail', 'image_full' );
 		foreach ( $url_keys as $key ) {
 			if ( ! empty( $item[ $key ] ) && is_string( $item[ $key ] ) ) {
@@ -1377,7 +1384,7 @@ class Shortcode {
 			<div class="modula-items">
 				<?php $this->render_items( $images, $settings['flat'], $gallery_id ); ?>
 			</div>
-			<?php do_action( 'modula_shortcode_after_items', $settings['flat'], null, $images ); ?>
+			<?php do_action( 'modula_shortcode_after_items', $settings['flat'], null, $images, 'beta' ); ?>
 		</div>
 		<script type="application/json" data-modula-gallery-id="modula-<?php echo esc_attr( $gallery_id ); ?>" data-modula-gallery>
 			<?php

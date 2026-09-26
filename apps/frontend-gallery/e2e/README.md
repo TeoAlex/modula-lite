@@ -19,14 +19,16 @@ Unrelated plugins and site options are preserved.
 For quick iteration after building, use
 `npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records
 that builds were reused; use the default command for completion evidence.
+Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, six deterministic JPEG attachments and their WordPress-generated
-derivatives, five published galleries, and four shortcode pages. Post/user meta
+administrator, seven deterministic JPEG attachments, a tiny local video, nine
+published galleries, one album, and ten shortcode pages. Six attachments keep
+their WordPress-generated derivatives; one deliberately lacks them. Post/user meta
 marks ownership; originals and derivatives live in a run-specific uploads folder.
 Cleanup deletes only that run's content. No existing credentials are needed or
 changed, and no database reset or site replacement is performed.
@@ -53,8 +55,9 @@ journey deliberately keeps the same `visible` gallery across Lite and Pro and
 checks the previous mode's saved values before making another edit.
 
 The fixed originals are 1600×1200. Additional named derivatives are 320×240,
-640×480 and 1280×960; the catalog records all actual metadata and grouped
-settings. Seed operations use WordPress attachment metadata generation and
+640×480 and 1280×960. A 300×300 top-left crop guards against replacing
+the selected centered thumbnail with a differently cropped DPR candidate. The
+catalog records all actual metadata and grouped settings. Seed operations use WordPress attachment metadata generation and
 gallery save hooks. The tested edits use the supported editor controls and real
 WordPress saves, followed by reopening and public shortcode rendering.
 
@@ -63,6 +66,17 @@ returns a 503. It verifies retained controls/preview and the displayed failure,
 then removes the interception. Takeover currently retries on the **next edit**;
 changing spacing retries the retained column change. The retry must receive a
 real WordPress response, survive reopening, and appear to anonymous visitors.
+
+## Beta Slider navigation
+
+The Slider journey edits automatic, named, and custom cropped thumbnails in
+the editor, saves and reopens them, then checks the anonymous Beta visitor.
+Desktop DPR 1 and mobile DPR 2 runs inspect actual responsive files and exercise
+pointer, keyboard, touch, and virtualized navigation. Separate fixtures cover
+missing derivatives, video posters, no-JavaScript output, and initial HTML with
+scripts held back. The initial-HTML network attachment isolates duplicate
+navigation requests from later main-slide loads. Classic Slider and album
+checks only confirm unchanged legacy output; their files are not optimized.
 
 ## Evidence and recovery
 

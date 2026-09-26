@@ -101,13 +101,17 @@ const test = base.extend({
 			};
 			observe(context);
 			await use({
-				async anonymous(viewport = { width: 1440, height: 1000 }) {
+				async anonymous(
+					viewport = { width: 1440, height: 1000 },
+					options = {}
+				) {
 					// Explicitly override Playwright's configured editor storage state.
 					const visitor = await browser.newContext({
 						viewport,
 						storageState: { cookies: [], origins: [] },
 						deviceScaleFactor: 1,
 						reducedMotion: 'reduce',
+						...options,
 					});
 					observe(visitor);
 					return visitor;

@@ -32,6 +32,18 @@ const wpCli =
 	'/Applications/Local.app/Contents/Resources/extraResources/bin/wp-cli/wp-cli.phar';
 const wpPath = path.join(site.path.replace(/^~/, os.homedir()), 'app/public');
 const recovery = process.argv[2] === '--cleanup' ? process.argv[3] : null;
+const specIndex = process.argv.indexOf('--spec');
+const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
+if (
+	specIndex >= 0 &&
+	(!selectedSpec ||
+		!/^[a-z-]+\.spec\.cjs$/.test(selectedSpec) ||
+		!fs.existsSync(path.join(__dirname, selectedSpec)))
+) {
+	throw new Error(
+		'--spec requires an existing spec filename from this directory.'
+	);
+}
 if (process.argv[2] === '--cleanup' && !recovery) {
 	throw new Error(
 		'--cleanup requires the identifier of the interrupted run.'
@@ -248,6 +260,7 @@ async function main() {
 						'test',
 						'--config',
 						path.join(__dirname, 'playwright.config.cjs'),
+						...(selectedSpec ? [selectedSpec] : []),
 					],
 					liteRoot,
 					null,
