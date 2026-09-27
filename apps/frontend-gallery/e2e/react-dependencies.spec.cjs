@@ -217,6 +217,11 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			const visitor = await evidence.anonymous();
 			try {
 				const publicPage = await visitor.newPage();
+				const commentAssets = [];
+				publicPage.on('request', (request) => {
+					if (/gallery-comments/.test(request.url()))
+						commentAssets.push(request.url());
+				});
 				await publicPage.goto(catalog.pages.comments);
 				const root = publicPage.locator(`#modula-${gallery.id}`);
 				await root.scrollIntoViewIfNeeded();
@@ -230,6 +235,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				await expect(
 					publicPage.locator('.modula-comments-header')
 				).toHaveCount(enabled ? 1 : 0);
+				if (!enabled) expect(commentAssets).toEqual([]);
 				await evidence.capture(
 					publicPage,
 					`comments-enabled-${enabled}`

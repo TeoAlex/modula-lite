@@ -22,7 +22,7 @@ const DOWNLOAD_ALL_BUTTON_TPL =
 	'</svg></a>';
 
 const COMMENTS_TOGGLE_BUTTON_TPL =
-	'<button class="modula-fancybox-button f-button" id="modula-comments-toggle" title="Comments"><span class="dashicons dashicons-admin-comments"></span></button>';
+	'<button class="modula-fancybox-button f-button" id="modula-comments-toggle" title="Comments"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l2.5-4A8.5 8.5 0 1 1 21 11.5Z"/></svg></button>';
 
 const ELEVATE_ZOOM_BUTTON_TPL =
 	'<button title="Enable zoom" class="modula-fancybox-elevatezoom-button f-button"><svg tabindex="-1" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="7.5"></circle><path d="m21 21-4.35-4.35M11 8v6M8 11h6"></path></svg></button>';

@@ -87,6 +87,11 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	if ( 'cleanup' === $action ) {
 		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
 		foreach ( $ids as $id ) {
+			if ( 'modula-gallery' === get_post_type( $id ) ) {
+				foreach ( get_comments( array( 'post_id' => $id, 'status' => 'all', 'fields' => 'ids' ) ) as $comment_id ) {
+					WPChill_Notifications::remove_notification( "modula-$id-new-comment-$comment_id" );
+				}
+			}
 			if ( 'attachment' === get_post_type( $id ) ) {
 				$deleted = wp_delete_attachment( $id, true );
 			} else {

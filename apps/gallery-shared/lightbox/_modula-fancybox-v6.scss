@@ -86,9 +86,13 @@
 
 /* Pro Comments: Fancybox v6 sidebar grid + full-height panel (not a floating bar). */
 .fancybox__container.has-modula-comments {
-	--sidebar-width: min(400px, 38vw);
 	--modula-comments-panel-padding-x: 24px;
 	--modula-comments-panel-padding-y: 20px;
+
+	/* Comments CSS can arrive last; the modern host owns the media/sidebar split. */
+	&.modula-fancybox-container {
+		--sidebar-width: min(400px, 38vw);
+	}
 
 	.fancybox__carousel {
 		min-height: 0;

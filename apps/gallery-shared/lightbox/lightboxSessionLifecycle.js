@@ -69,7 +69,12 @@ export function requestModulaLightboxOpen(host, prepare) {
 			if (!args || pendingOpen !== request || !host.isConnected) {
 				return false;
 			}
-			const session = await loadModulaLightboxModule();
+			// Pro installs a lightweight loader; await it before the first slide events.
+			const [session] = await Promise.all([
+				loadModulaLightboxModule(),
+				(args[3]?.galleryComments || args[1]?.galleryComments) &&
+					window.modulaLoadGalleryComments?.(),
+			]);
 			if (pendingOpen !== request || !host.isConnected) {
 				return false;
 			}

@@ -170,3 +170,19 @@ Add feature-specific scenarios to this directory and reuse `catalog.json` and
 `evidence.cjs`. Keep positive saves and visitor HTML real; scope any intentional
 failure interception to a single fixture operation. Keep tests serialized while
 plugin activation is global to the shared site.
+
+## Comments on first use
+
+`--spec comments-on-demand.spec.cjs` checks deferred Beta comments on desktop
+and mobile, keyboard focus, selected-image recovery after JS/CSS failures,
+pending-open cancellation, isolated guest submissions and moderator-only API
+access. `react-dependencies.spec.cjs` covers enable/disable in the editor,
+save/reopen, cached navigation and reuse of one React renderer.
+
+Pro builds a small Beta loader plus content-hashed runtime/style chunks alongside
+the unchanged eager classic entry. The visitor lightbox waits for comments before
+its first slide event; loaded resources are reused and failed loads can retry.
+Shared WordPress dependencies remain registered through the asset manifest.
+Mixed pages reuse an already initialized classic comments integration. The Beta
+toggle uses SVG, without adding Dashicons. Fixture cleanup also removes comment
+notifications belonging to the run's galleries.
