@@ -48,7 +48,7 @@ const V6_MAIN_TPL =
 
 const V6_SIDEBAR_MAIN_TPL = (position) =>
 	'<dialog class="fancybox__dialog">\n' +
-	`  <div class="fancybox__container has-sidebar" tabindex="0" aria-label="{{MODAL}}">\n` +
+	`  <div class="fancybox__container has-sidebar has-thumbs-sidebar" tabindex="0" aria-label="{{MODAL}}">\n` +
 	'    <div class="fancybox__backdrop"></div>\n' +
 	'    <div class="fancybox__carousel"></div>\n' +
 	`    <div class="fancybox__sidebar ${position}" data-modula-thumbs-sidebar="${position}"></div>\n` +

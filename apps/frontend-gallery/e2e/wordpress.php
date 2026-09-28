@@ -276,6 +276,10 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 		$flat['modula_deeplink'] = 1;
 		$flat['customLinkName'] = 'e2egallery';
 	}
+	if ( 'farOffscreen' === $name ) {
+		// Non-Slider gallery with enough images for a multi-thumb strip (Lite + Pro visitor).
+		$flat['lightbox_thumbsAutoStart'] = 1;
+	}
 	if ( 'lightboxCatalog' === $name ) {
 		$flat['showAllOnLightbox'] = 1;
 		$flat['enable_pagination'] = 1;

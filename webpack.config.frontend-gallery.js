@@ -72,7 +72,38 @@ const config = {
 				},
 			},
 			{
+				// Fancybox vendor sheet: prefix under the lightbox CSS host with
+				// :root → host and document-level html/body left unscoped.
+				test: /[/\\]lightbox[/\\]_fancybox-v6-vendor-scoped\.scss$/,
+				use: [
+					MiniCssExtractPlugin.loader,
+					'css-loader',
+					{
+						loader: 'postcss-loader',
+						options: {
+							postcssOptions: {
+								plugins: [
+									require('./apps/gallery-shared/lightbox/prefixFancyboxVendorCss.js')
+										.createFancyboxVendorPrefixPlugin(),
+								],
+							},
+						},
+					},
+					{
+						loader: 'sass-loader',
+						options: {
+							sassOptions: {
+								outputStyle: isProduction
+									? 'compressed'
+									: 'expanded',
+							},
+						},
+					},
+				],
+			},
+			{
 				test: /\.(scss|css)$/,
+				exclude: /[/\\]lightbox[/\\]_fancybox-v6-vendor-scoped\.scss$/,
 				use: [
 					MiniCssExtractPlugin.loader,
 					'css-loader',

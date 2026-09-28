@@ -38,8 +38,11 @@ intentional transforms and record paint/image/font/style timing. These are
 controlled local measurements; production Lighthouse comparisons still require
 a separately authorized upload.
 Use `--spec lightbox-on-demand.spec.cjs` for cold and warm lightbox actions,
-failed-download retry, pending-action cancellation, keyboard focus, and the
-lightbox editor save/reopen/visitor journey. Pro also checks delayed full-catalog
+failed-download retry, pending-action cancellation, keyboard focus, the
+lightbox editor save/reopen/visitor journey, and thumbnail-strip geometry
+(Below cold/warm desktop/mobile; Left desktop sidebar + Left mobile layout
+integrity via REST-saved position). Pro also checks Show thumbnail strip
+save/reopen, comments-open/closed strip geometry, and delayed full-catalog
 deeplinks into a paginated gallery, including destruction before the response.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
