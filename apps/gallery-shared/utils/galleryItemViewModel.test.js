@@ -172,6 +172,81 @@ describe('item-tile view model', () => {
 		expect(shown.item.socials.length).toBeGreaterThan(0);
 	});
 
+	it('includes Pro per-image download in tile socials when download_button is on', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+		const downloadUrl = 'https://example.com/sized/a.jpg';
+
+		const withDownload = getItemTileViewModel(
+			rawItem({
+				download: {
+					download_button: 1,
+					image_url: downloadUrl,
+				},
+			}),
+			baseConfig({ enableTwitter: false })
+		);
+		expect(withDownload.item.socials).toEqual([
+			{
+				type: 'download',
+				label: 'Download image',
+				url: downloadUrl,
+			},
+		]);
+
+		const stringFlag = getItemTileViewModel(
+			rawItem({
+				download: {
+					download_button: '1',
+					image_url: downloadUrl,
+				},
+			}),
+			baseConfig({ enableTwitter: true })
+		);
+		const downloadEntry = stringFlag.item.socials.find(
+			(s) => s.type === 'download'
+		);
+		expect(downloadEntry).toEqual({
+			type: 'download',
+			label: 'Download image',
+			url: downloadUrl,
+		});
+		expect(stringFlag.item.socials.some((s) => s.type === 'twitter')).toBe(
+			true
+		);
+	});
+
+	it('omits tile download when download_button is off or image_url is missing', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+
+		const off = getItemTileViewModel(
+			rawItem({
+				download: {
+					download_button: 0,
+					image_url: 'https://example.com/a.jpg',
+				},
+			}),
+			baseConfig({ enableTwitter: false })
+		);
+		expect(off.item.socials).toEqual([]);
+
+		const noUrl = getItemTileViewModel(
+			rawItem({
+				download: {
+					download_button: 1,
+					image_url: '',
+				},
+			}),
+			baseConfig({ enableTwitter: false })
+		);
+		expect(noUrl.item.socials).toEqual([]);
+
+		const absent = getItemTileViewModel(
+			rawItem(),
+			baseConfig({ enableTwitter: false })
+		);
+		expect(absent.item.socials).toEqual([]);
+	});
+
 	it('does not treat string zero as hideTitle or hideDescription', async () => {
 		const { getItemTileViewModel } = await import('./galleryItemViewModel');
 
