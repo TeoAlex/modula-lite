@@ -21,6 +21,10 @@ For quick iteration after building, use
 that builds were reused; use the default command for completion evidence.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec responsive-images.spec.cjs` for saved SpeedUp and responsive delivery.
+Use `--spec mobile-crop-delivery.spec.cjs` for custom 600px crops, native encoding,
+mobile DPR 1.75/2, and controlled CDN redirects with hidden-tab activation.
+Its lazy-image handoff also uses 4× CPU slowdown to expose premature fallback
+requests while React constructs a responsive picture.
 Use `--spec visibility-recovery.spec.cjs` for saved lazy loading, dormant galleries,
 activation, manual initialization, deeplinks, and loading recovery.
 Use `--spec small-loader.spec.cjs` for the detector's compressed-size budget,
@@ -35,8 +39,8 @@ nonzero. There is no mocked-success fallback.
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, eight deterministic JPEG attachments, a tiny local video, seventeen
-galleries (including one private gallery), one album, and nineteen shortcode pages. Six attachments keep
+administrator, nine deterministic JPEG attachments, a tiny local video, eighteen
+galleries (including one private gallery), one album, and twenty-one shortcode pages. Six attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -65,6 +69,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `pages.mixed`                         | Same-page classic and Beta layout-paint check   |
 | `galleries.responsive`                | SpeedUp, compression and lazy-loading saves    |
 | `galleries.responsiveCrop`            | Crop composition, DPR, Parallax, Slider and BnB |
+| `galleries.mobileCrop`                | Custom 600px crop, native encoding and CDN redirects |
 | `galleries.editedResponsive`          | Current edited image and original download     |
 | `galleries.lightboxCatalog`          | Paginated gallery with off-page item deeplinks |
 
@@ -113,6 +118,17 @@ identified by the SpeedUp URL. It validates the source belongs to this run's upl
 folder. Saves, PHP hooks, HTML and browser selection remain real. This tests URL
 policy and duplicate delivery; its JPEG bytes and MIME types do **not** measure live
 CDN compression or format negotiation.
+
+The mobile crop journey uses a separate textured attachment with a visible crop
+marker, native WordPress reference files, and pre-existing quality-100 crop files.
+It compares the actual decoded candidate and transferred bytes with the same-size
+native reference, not a fixed global byte budget. Image Guardian is off on this
+fixture, matching the affected live hover galleries. The normal responsive and
+protection journeys retain their original configurations. Redirect scenarios
+serve an empty 307 followed by the real origin image; redirects and complete image
+transfers are counted separately. These controlled responses do not establish
+real CDN availability or compression. Initial HTML, reopened preview, bootstrap,
+candidate pixels, requests and response sizes are saved with the test results.
 
 ## Evidence and recovery
 

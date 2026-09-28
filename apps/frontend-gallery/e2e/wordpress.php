@@ -149,12 +149,22 @@ add_image_size( 'modula-e2e-large', 1280, 960, true );
 add_image_size( 'modula-e2e-left-crop', 300, 300, array( 'left', 'top' ) );
 $images      = array();
 $attachments = array();
-for ( $i = 1; $i <= 8; $i++ ) {
+for ( $i = 1; $i <= 9; $i++ ) {
 	$file   = $folder . '/image-' . $i . '.jpg';
 	$canvas = imagecreatetruecolor( 1600, 1200 );
 	$color  = imagecolorallocate( $canvas, 30 + $i * 25, 50 + $i * 15, 180 - $i * 15 );
 	imagefill( $canvas, 0, 0, $color );
 	imagefilledrectangle( $canvas, 80, 80, 600 + $i * 80, 1000, imagecolorallocate( $canvas, 220, 220, 210 ) );
+	if ( 9 === $i ) {
+		// Detailed, deterministic image for transfer comparisons, independent of remote photos.
+		for ( $y = 0; $y < 1200; $y++ ) {
+			for ( $x = 0; $x < 1600; $x++ ) {
+				$detail = ( $x * 13 + $y * 7 + ( $x * $y ) % 31 ) % 35;
+				imagesetpixel( $canvas, $x, $y, imagecolorallocate( $canvas, 70 + (int) ( $x / 16 ) + $detail, 60 + (int) ( $y / 12 ) + $detail, 90 + $detail ) );
+			}
+		}
+		imagefilledrectangle( $canvas, 200, 480, 320, 720, imagecolorallocate( $canvas, 230, 40, 30 ) );
+	}
 	imagestring( $canvas, 5, 100, 100, 'Modula E2E image ' . $i, imagecolorallocate( $canvas, 10, 10, 10 ) );
 	imagejpeg( $canvas, $file, 85 );
 	imagedestroy( $canvas );
@@ -164,6 +174,21 @@ for ( $i = 1; $i <= 8; $i++ ) {
 	}
 	$metadata = wp_generate_attachment_metadata( $id, $file );
 	wp_update_attachment_metadata( $id, $metadata );
+	if ( 9 === $i ) {
+		// Independent WordPress reference, plus an existing pre-fix crop cache.
+		$references = array();
+		foreach ( array( 640, 960, 1200 ) as $edge ) {
+			$reference = wp_get_image_editor( $file );
+			$quality = $reference->get_quality();
+			$reference->resize( $edge, $edge, true );
+			$saved_reference = $reference->save( $folder . '/reference-' . $edge . '.jpg' );
+			$references[ $edge ] = array( 'url' => $uploads['baseurl'] . '/' . $run . '/' . basename( $saved_reference['path'] ), 'bytes' => filesize( $saved_reference['path'] ), 'quality' => $quality );
+			$old = wp_get_image_editor( $file );
+			$old->resize( $edge, $edge, true );
+			$old->set_quality( 100 );
+			$old->save( $folder . '/image-9-' . $edge . 'x' . $edge . '_c.jpg' );
+		}
+	}
 	foreach ( array( 'small' => 320, 'medium' => 640, 'large' => 1280 ) as $size => $width ) {
 		$derivative = $metadata['sizes'][ 'modula-e2e-' . $size ] ?? array();
 		if ( ( $derivative['width'] ?? 0 ) !== $width || ( $derivative['height'] ?? 0 ) !== (int) ( $width * 3 / 4 ) || ! is_file( $folder . '/' . ( $derivative['file'] ?? '' ) ) ) {
@@ -199,6 +224,9 @@ for ( $i = 1; $i <= 8; $i++ ) {
 		wp_update_attachment_metadata( $id, $metadata );
 	}
 	$attachments[] = array( 'id' => $id, 'metadata' => $metadata, 'url' => wp_get_attachment_url( $id ) );
+	if ( 9 === $i ) {
+		$attachments[8]['references'] = $references;
+	}
 	if ( 7 === $i ) {
 		// A separate attachment with no derivatives: never conflate its fallback with the normal case.
 		$metadata['sizes'] = array();
@@ -210,7 +238,7 @@ for ( $i = 1; $i <= 8; $i++ ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'download' === $name ) {
@@ -235,17 +263,26 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 		$flat['enable_infinite_scroll'] = 0;
 		$flat['enable_load_more'] = 0;
 	}
-	if ( in_array( $name, array( 'responsive', 'responsiveCrop', 'editedResponsive' ), true ) ) {
+	if ( in_array( $name, array( 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive' ), true ) ) {
 		$flat['enable_optimization'] = 'disabled';
 		$flat['thumbnail_optimization'] = 'lossless';
 		$flat['lightbox_optimization'] = 'disabled';
 		$flat['lightbox_download'] = '1';
+	}
+	if ( 'mobileCrop' === $name ) {
+		// Match the live hover galleries, which have Image Guardian disabled.
+		$flat['protection'] = false;
+		$flat['blur_protection'] = false;
+		$flat['url_protection'] = false;
 	}
 	if ( 'compactControls' === $name ) {
 		$flat = array_merge( $flat, array( 'lightbox' => 'fancybox', 'enable_pagination' => 1, 'maxImagesCount' => 2, 'enable_infinite_scroll' => 0, 'enable_load_more' => 0, 'filters' => array( 'Landscape', 'Portrait' ), 'show_filter_bar' => 1, 'showFilterCount' => 1, 'enable_exif' => 1, 'exif_camera' => 1, 'url_protection' => 1, 'lightbox_download' => '1' ) );
 	}
 	update_post_meta( $id, 'modula-settings', $flat );
 	$rows = 'editedResponsive' === $name ? array( array_merge( $images[0], array( 'id' => $attachments[7]['id'] ) ) ) : $images;
+	if ( 'mobileCrop' === $name ) {
+		$rows = array( array_merge( $images[0], array( 'id' => $attachments[8]['id'] ) ) );
+	}
 	if ( 'compactControls' === $name ) {
 		foreach ( $rows as $index => &$row ) {
 			$row['filters'] = $index < 3 ? 'Landscape' : 'Portrait';
@@ -296,6 +333,8 @@ $contents = array(
 	'automatic' => $shortcode( 'visible' ) . '<button type="button" onclick="document.getElementById(\'e2e-hidden-automatic\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show gallery tab</button><section id="e2e-hidden-automatic" hidden>' . $shortcode( 'automatic' ) . '</section>',
 	'responsive' => $shortcode( 'responsive' ),
 	'responsiveCrop' => $shortcode( 'responsiveCrop' ),
+	'mobileCrop' => $shortcode( 'mobileCrop' ),
+	'mobileCropHidden' => '<button type="button" onclick="document.getElementById(\'e2e-hidden-crop\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show crop tab</button><section id="e2e-hidden-crop" hidden>' . $shortcode( 'mobileCrop' ) . '</section>',
 	'editedResponsive' => $shortcode( 'editedResponsive' ),
 	'classic' => $shortcode( 'classic' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),

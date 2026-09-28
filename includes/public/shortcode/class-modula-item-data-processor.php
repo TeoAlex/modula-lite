@@ -465,8 +465,10 @@ class Modula_Item_Data_Processor {
 			if ( $candidate_width <= $width ) {
 				continue;
 			}
+			// These extra Beta candidates follow the site's native encoding policy.
+			// Forcing quality 100 here inflates origin delivery when SpeedUp redirects.
 			$resized = $resizer->resize_image(
-				$item_data['image_full'], $candidate_width, (int) round( $candidate_width * $height / $width ), true, $align
+				$item_data['image_full'], $candidate_width, (int) round( $candidate_width * $height / $width ), true, $align, null
 			);
 			if ( ! is_wp_error( $resized ) && ! empty( $resized['resized_url'] ) ) {
 				$srcset[] = $resized['resized_url'] . ' ' . $candidate_width . 'w';
