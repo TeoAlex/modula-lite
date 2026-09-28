@@ -35,14 +35,17 @@ nonzero. There is no mocked-success fallback.
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, eight deterministic JPEG attachments, a tiny local video, fifteen
-published galleries, one album, and seventeen shortcode pages. Six attachments keep
+administrator, eight deterministic JPEG attachments, a tiny local video, seventeen
+galleries (including one private gallery), one album, and nineteen shortcode pages. Six attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
 marks ownership; originals and derivatives live in a run-specific uploads folder.
 Cleanup deletes only that run's content. No existing credentials are needed or
 changed, and no database reset or site replacement is performed.
+Visible fixture titles are stable across runs; unique slugs retain the random
+identifier. This also stabilizes the theme's automatic page-navigation text for
+matched performance measurements.
 
 The login uses the real WordPress login form before tracing starts. Session state
 is stored only in the gitignored run directory and removed at exit. Visitor
@@ -206,6 +209,43 @@ continues to load. No additional request, shared cache or persisted schema is us
 The isolated `compactControls` gallery saves/reopens page size and filter-count
 settings, checks preview page boundaries, then exercises server pagination and
 filtering, signed Image Guardian URLs, EXIF captions and the toolbar-selected original-file
-download response. Chrome cancels saving that protected download on both the old
-and compact builds; the test records this pre-existing limitation and compares
-the selected endpoint response byte-for-byte with the original fixture image.
+download. The actual browser-saved file must match the original fixture image.
+Direct access without Referer, unsigned downloads, and navigation without the
+download marker remain denied. The modern lightbox marks signed Guardian
+downloads, and Guardian accepts Chrome's explicit `empty` Fetch destination.
+
+## Integrated acceptance and lab measurements
+
+`--spec integrated.spec.cjs` adds authorized/anonymous private-gallery access,
+ordinary browser-saved downloads and saved/reopened video lightbox playback with
+reduced motion. The full suite combines this with every per-ticket authoring and
+visitor journey above. All temporary comments, files and settings belong to the
+run's fixtures.
+
+For an idle-machine lab run, point `MODULA_LIGHTHOUSE_CLI` at an installed
+`lighthouse/cli/index.js` from **13.5.0**, then run:
+
+```sh
+npm run test:wordpress-browser -- --performance
+```
+
+The normal build/fixture/cleanup lifecycle still applies. Use `--skip-build` only
+with already verified build artifacts. The optional `MODULA_PERFORMANCE_BUILD`
+label records the source condition; environment and asset hashes identify what
+was actually served. `--performance` measures the build in place and does not
+check out historical revisions. Keep both build directories and the site idle;
+never overlap benchmarks with compilation, tests or other audits.
+
+Each Lite/Pro mode gets three sequential mobile and three desktop Lighthouse
+navigations on `pages.catalog`. JSON/HTML reports, trace/devtools logs, exact
+browser/throttling/cache settings and raw metrics are retained. Errors, warnings
+and fixture recorder activity fail the run. Each condition needs its own run;
+compare medians and ranges, including regressions. Do not substitute the old
+public homepage for a matched fixture baseline.
+
+Separate unthrottled traces record navigation, 15-second idle, tab activation,
+scroll, first lightbox and resource reuse at 1440/DPR1 and 390/DPR2. Document
+HTML, inline JSON and detector gzip bytes are retained; transfer and decoded
+bytes have distinct fields. These local results are not field Web Vitals or INP
+and do not authorize a release. Detailed ticket evidence lives in the local
+`.scratch/frontend-performance-audit-2026-09-25/` tracker.

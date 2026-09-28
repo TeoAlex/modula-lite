@@ -301,9 +301,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			const downloading = publicPage.waitForEvent('download');
 			await lightbox.getByTitle('Download', { exact: true }).click();
 			const download = await downloading;
-			// Chrome cancels this protected download on both the original and
-			// compact builds. Keep that diagnostic, and verify the actual toolbar
-			// action still selects an endpoint serving the exact original image.
+			// Verify the actual saved bytes, not just a successful endpoint fetch.
 			await testInfo.attach('download-action.json', {
 				body: JSON.stringify({
 					url: download.url(),
@@ -311,6 +309,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				}),
 				contentType: 'application/json',
 			});
+			expect(await download.failure()).toBeNull();
 			const direct = await visitor.request.get(download.url());
 			expect(direct.status()).toBe(403);
 			const selected = await visitor.request.get(download.url(), {
@@ -322,9 +321,58 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				catalog.attachments[3].url
 			);
 			expect(original.ok()).toBe(true);
+			const downloadedFile = testInfo.outputPath(
+				'protected-download.jpg'
+			);
+			await download.saveAs(downloadedFile);
+			expect(
+				fs.readFileSync(downloadedFile).equals(await original.body())
+			).toBe(true);
 			expect((await selected.body()).equals(await original.body())).toBe(
 				true
 			);
+			const navigationHeaders = {
+				Referer: publicPage.url(),
+				'Sec-Fetch-Dest': 'empty',
+				'Sec-Fetch-Mode': 'navigate',
+			};
+			const withoutDownload = new URL(download.url());
+			withoutDownload.searchParams.delete('dl');
+			expect(
+				(
+					await visitor.request.get(withoutDownload.href, {
+						headers: navigationHeaders,
+					})
+				).status()
+			).toBe(403);
+			const badSignature = new URL(download.url());
+			badSignature.searchParams.set('key', 'invalid');
+			expect(
+				(
+					await visitor.request.get(badSignature.href, {
+						headers: navigationHeaders,
+					})
+				).status()
+			).toBe(403);
+			const classicMarker = new URL(download.url());
+			classicMarker.searchParams.set('dl', 'abcde');
+			expect(
+				(
+					await visitor.request.get(classicMarker.href, {
+						headers: navigationHeaders,
+					})
+				).status()
+			).toBe(403);
+			expect(
+				(
+					await visitor.request.get(classicMarker.href, {
+						headers: {
+							...navigationHeaders,
+							'Sec-Fetch-Dest': 'document',
+						},
+					})
+				).ok()
+			).toBe(true);
 			await evidence.capture(publicPage, 'protected-filtered-lightbox');
 			await publicPage.keyboard.press('Escape');
 		} finally {

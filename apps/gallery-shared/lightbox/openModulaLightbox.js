@@ -384,6 +384,24 @@ function sanitizeSlides(links) {
 		if (link.thumb && !link.thumbSrc) {
 			link.thumbSrc = link.thumb;
 		}
+		// Guardian distinguishes an image fetch from an explicit browser download.
+		// Keep its signed URL and access checks; only mark the download request.
+		if (!link.downloadSrc && typeof link.src === 'string') {
+			try {
+				const url = new URL(link.src, window.location.href);
+				if (
+					url.origin === window.location.origin &&
+					/\/modula-image\/\d+\/?$/.test(url.pathname) &&
+					url.searchParams.has('key') &&
+					url.searchParams.has('t')
+				) {
+					url.searchParams.set('dl', '1');
+					link.downloadSrc = url.href;
+				}
+			} catch {
+				// Other slide sources retain Fancybox's normal download behavior.
+			}
+		}
 		return link;
 	});
 }

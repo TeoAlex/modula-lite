@@ -28,8 +28,10 @@ function modula_e2e_output( $value ) {
 function modula_e2e_insert( $data ) {
 	$run = getenv( 'MODULA_E2E_RUN' );
 	$marker = '_modula_wordpress_e2e_run';
-	$data['post_title'] = $run . ' ' . $data['post_title'];
-	$data['post_name']  = sanitize_title( $data['post_title'] );
+	// Stable visible text also keeps the theme's automatic page menu comparable.
+	// Ownership and unique URLs continue to use the random run identifier.
+	$data['post_name']  = sanitize_title( $run . ' ' . $data['post_title'] );
+	$data['post_title'] = 'Modula E2E ' . $data['post_title'];
 	$data['meta_input'][ $marker ] = $run;
 	$id = wp_insert_post( $data, true );
 	if ( is_wp_error( $id ) ) {
@@ -208,9 +210,13 @@ for ( $i = 1; $i <= 8; $i++ ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls' ) as $name ) {
-	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => $name ) );
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download' ) as $name ) {
+	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
+	if ( 'download' === $name ) {
+		$flat['lightbox'] = 'fancybox';
+		$flat['lightbox_download'] = '1';
+	}
 	if ( 'hiddenSlider' === $name ) {
 		$flat['type'] = 'slider';
 	}
@@ -285,6 +291,8 @@ $contents = array(
 	'comments' => $shortcode( 'farOffscreen' ),
 	'lightboxCatalog' => $shortcode( 'lightboxCatalog' ),
 	'compactControls' => $shortcode( 'compactControls' ),
+	'privateAccess' => $shortcode( 'privateAccess' ),
+	'download' => $shortcode( 'download' ),
 	'automatic' => $shortcode( 'visible' ) . '<button type="button" onclick="document.getElementById(\'e2e-hidden-automatic\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show gallery tab</button><section id="e2e-hidden-automatic" hidden>' . $shortcode( 'automatic' ) . '</section>',
 	'responsive' => $shortcode( 'responsive' ),
 	'responsiveCrop' => $shortcode( 'responsiveCrop' ),

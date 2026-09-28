@@ -191,6 +191,12 @@ async function main() {
 			startedAt: new Date().toISOString(),
 			node: process.version,
 			playwright: require('@playwright/test/package.json').version,
+			measurementBuild:
+				process.env.MODULA_PERFORMANCE_BUILD || 'working-tree',
+			fixtureSha256: crypto
+				.createHash('sha256')
+				.update(fs.readFileSync(path.join(__dirname, 'wordpress.php')))
+				.digest('hex'),
 			lite: revision(liteRoot),
 			pro: revision(proRoot),
 		});
@@ -255,13 +261,15 @@ async function main() {
 				);
 				await command(
 					process.execPath,
-					[
-						require.resolve('@playwright/test/cli'),
-						'test',
-						'--config',
-						path.join(__dirname, 'playwright.config.cjs'),
-						...(selectedSpec ? [selectedSpec] : []),
-					],
+					process.argv.includes('--performance')
+						? [path.join(__dirname, 'performance.cjs')]
+						: [
+								require.resolve('@playwright/test/cli'),
+								'test',
+								'--config',
+								path.join(__dirname, 'playwright.config.cjs'),
+								...(selectedSpec ? [selectedSpec] : []),
+							],
 					liteRoot,
 					null,
 					{ MODULA_E2E_MODE: mode }
