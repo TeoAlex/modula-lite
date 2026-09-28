@@ -29,6 +29,14 @@ Use `--spec visibility-recovery.spec.cjs` for saved lazy loading, dormant galler
 activation, manual initialization, deeplinks, and loading recovery.
 Use `--spec small-loader.spec.cjs` for the detector's compressed-size budget,
 dormant-only and visible-hero requests, and the Parallax save/reopen journey.
+Use `--spec layout-stability.spec.cjs` for Parallax's first-paint geometry,
+portrait image reservation, cold/warm cache, delayed images/CSS, mobile DPR
+1.75/2 and desktop DPR1, motion preferences, resize, lightbox, shuffle, eager
+hidden tabs and lazy dormancy. Browser-only observers and the retained trace
+filmstrips separate layout shifts (including recent-input exclusions) from
+intentional transforms and record paint/image/font/style timing. These are
+controlled local measurements; production Lighthouse comparisons still require
+a separately authorized upload.
 Use `--spec lightbox-on-demand.spec.cjs` for cold and warm lightbox actions,
 failed-download retry, pending-action cancellation, keyboard focus, and the
 lightbox editor save/reopen/visitor journey. Pro also checks delayed full-catalog
@@ -39,8 +47,8 @@ nonzero. There is no mocked-success fallback.
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, nine deterministic JPEG attachments, a tiny local video, eighteen
-galleries (including one private gallery), one album, and twenty-one shortcode pages. Six attachments keep
+administrator, fifteen deterministic JPEG attachments, a tiny local video, nineteen
+galleries (including one private gallery), one album, and twenty-four shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -70,6 +78,8 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `galleries.responsive`                | SpeedUp, compression and lazy-loading saves    |
 | `galleries.responsiveCrop`            | Crop composition, DPR, Parallax, Slider and BnB |
 | `galleries.mobileCrop`                | Custom 600px crop, native encoding and CDN redirects |
+| `galleries.layoutStability`           | Six portraits, stable order, Parallax first-paint geometry |
+| `pages.layoutStability{,Hidden,Offscreen}` | Visible hero, hidden tab and offscreen Parallax |
 | `galleries.editedResponsive`          | Current edited image and original download     |
 | `galleries.lightboxCatalog`          | Paginated gallery with off-page item deeplinks |
 
@@ -84,6 +94,13 @@ the selected centered thumbnail with a differently cropped DPR candidate. The
 catalog records all actual metadata and grouped settings. Seed operations use WordPress attachment metadata generation and
 gallery save hooks. The tested edits use the supported editor controls and real
 WordPress saves, followed by reopening and public shortcode rendering.
+
+The layout-stability portraits are 1200×1500/1650/1800, so delayed image
+mounting cannot hide behind uniform landscape geometry. Its visible stage uses
+the live hero's 60px horizontal inset, four/two/one responsive columns and 10px
+gaps. Test-owned page CSS removes the theme header for attribution; the theme
+footer and all its resource timing remain observable. Production settings,
+fonts and header are never changed by this fixture.
 
 The failed-save scenario intercepts only the test gallery's settings write and
 returns a 503. It verifies retained controls/preview and the displayed failure,

@@ -1404,12 +1404,18 @@ class Shortcode {
 			isset( $settings['flat'] ) && is_array( $settings['flat'] ) ? $settings['flat'] : array(),
 			isset( $settings['grouped'] ) && is_array( $settings['grouped'] ) ? $settings['grouped'] : array()
 		);
-		$hover_dim_style = $this->gallery_hover_dim_style_value( $settings['flat'] );
+		$shell_declarations = $this->gallery_hover_dim_style_value( $settings['flat'] );
+		// Parallax's viewfinder is viewport-height even before its lazy layout mounts.
+		// Reserve that space in the HTML so loading the detector/CSS cannot move
+		// the content below the gallery. Keep other layouts' sizing unchanged.
+		if ( 'parallax-masonry' === ( $settings['grouped']['general']['type'] ?? '' ) ) {
+			$shell_declarations .= ';min-height:max(400px,100vh)';
+		}
 
 		ob_start();
 
 		do_action( 'modula_before_gallery', $settings['flat'] );
-		$shell_style = \Modula\V2\Modern_Gallery::gallery_shell_inline_style( $hover_dim_style );
+		$shell_style = \Modula\V2\Modern_Gallery::gallery_shell_inline_style( $shell_declarations );
 		?>
 		<noscript>
 			<style>

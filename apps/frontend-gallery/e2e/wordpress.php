@@ -236,11 +236,31 @@ for ( $i = 1; $i <= 9; $i++ ) {
 		$images[] = array( 'id' => $id, 'title' => 'E2E image ' . $i, 'alt' => 'E2E image ' . $i, 'description' => 'Deterministic fixture ' . $i, 'width' => 4, 'height' => 3, 'link' => '', 'halign' => 'center', 'valign' => 'middle' );
 	}
 }
+$portrait_images = array();
+foreach ( $images as $index => $image ) {
+	$file = $folder . '/portrait-' . $index . '.jpg';
+	$source = imagecreatefromjpeg( get_attached_file( $image['id'] ) );
+	$height = 1500 + ( $index % 3 ) * 150;
+	$canvas = imagecreatetruecolor( 1200, $height );
+	imagecopyresampled( $canvas, $source, 0, 0, 0, 0, 1200, $height, 1600, 1200 );
+	imagejpeg( $canvas, $file, 85 );
+	imagedestroy( $source );
+	imagedestroy( $canvas );
+	$id = wp_insert_attachment( array( 'post_title' => 'Layout portrait ' . $index, 'post_status' => 'inherit', 'post_mime_type' => 'image/jpeg', 'meta_input' => array( $marker => $run ) ), $file, 0, true );
+	if ( is_wp_error( $id ) ) {
+		WP_CLI::error( $id );
+	}
+	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $file ) );
+	$portrait_images[] = array_merge( $image, array( 'id' => $id, 'width' => 1200, 'height' => $height ) );
+}
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
+	if ( 'layoutStability' === $name ) {
+		$flat = array_merge( $flat, array( 'grid_type' => '4', 'gutter' => 10, 'tablet_gutter' => 10, 'mobile_gutter' => 10, 'grid_image_size' => 'large', 'lightbox' => 'fancybox' ) );
+	}
 	if ( 'download' === $name ) {
 		$flat['lightbox'] = 'fancybox';
 		$flat['lightbox_download'] = '1';
@@ -280,6 +300,9 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	}
 	update_post_meta( $id, 'modula-settings', $flat );
 	$rows = 'editedResponsive' === $name ? array( array_merge( $images[0], array( 'id' => $attachments[7]['id'] ) ) ) : $images;
+	if ( 'layoutStability' === $name ) {
+		$rows = $portrait_images;
+	}
 	if ( 'mobileCrop' === $name ) {
 		$rows = array( array_merge( $images[0], array( 'id' => $attachments[8]['id'] ) ) );
 	}
@@ -338,6 +361,9 @@ $contents = array(
 	'editedResponsive' => $shortcode( 'editedResponsive' ),
 	'classic' => $shortcode( 'classic' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
+	'layoutStability' => '<style>body:has(#e2e-layout-stage) { margin:0; } body:has(#e2e-layout-stage) header, body:has(#e2e-layout-stage) .entry-header { display:none; } #e2e-layout-stage { width:calc(100vw - 120px); max-width:1230px; margin:0 auto; font-family:Arial,sans-serif; } #e2e-layout-after { height:100px; background:#ddd; }</style><div id="e2e-layout-stage">' . $shortcode( 'layoutStability' ) . '<p id="e2e-layout-after">Content after the gallery</p></div>',
+	'layoutStabilityOffscreen' => '<div style="height:6000px" aria-hidden="true"></div>' . $shortcode( 'layoutStability' ),
+	'layoutStabilityHidden' => '<button type="button" onclick="document.getElementById(\'e2e-layout-hidden\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show Parallax tab</button><section id="e2e-layout-hidden" hidden>' . $shortcode( 'layoutStability' ) . '</section>',
 	'catalog' => '<h2>Visible gallery</h2>' . $shortcode( 'visible' ) . '<button type="button" onclick="document.getElementById(\'e2e-hidden-tab\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show gallery tab</button><section id="e2e-hidden-tab" hidden>' . $shortcode( 'hiddenTab' ) . '</section><button type="button" onclick="document.getElementById(\'e2e-hidden-slider\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show Slider tab</button><section id="e2e-hidden-slider" hidden>' . $shortcode( 'hiddenSlider' ) . '</section><div style="height:6000px" aria-hidden="true"></div><h2>Far-offscreen gallery</h2>' . $shortcode( 'farOffscreen' ),
 	'slider' => '<button type="button" onclick="document.getElementById(\'e2e-hidden-slider\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show Slider tab</button><section id="e2e-hidden-slider" hidden>' . $shortcode( 'hiddenSlider' ) . '</section>',
 	'classicSlider' => $shortcode( 'classicSlider' ),

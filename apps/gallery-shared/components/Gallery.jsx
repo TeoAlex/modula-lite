@@ -193,7 +193,7 @@ export default function Gallery() {
 				<LazyGalleryDownloadAllButton placement="below" />
 			</Suspense>
 			{!hideVisitorChrome && (
-				<Suspense fallback={<GalleryChunkLoadingFallback />}>
+				<Suspense fallback={null}>
 					<LazyGalleryLicensingBox />
 				</Suspense>
 			)}
