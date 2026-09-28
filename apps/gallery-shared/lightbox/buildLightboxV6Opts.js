@@ -586,9 +586,16 @@ function applySidebarThumbsCarouselConfig(carousel, thumbsPosition) {
  * @param {string} thumbsPosition
  */
 function applyBottomModernThumbsCarouselConfig(carousel, thumbsPosition) {
+	// Narrow / mobile paths fall through here while the saved setting may still
+	// be left/right — never keep a sidebar position on the modern bottom strip.
+	const position = isModulaLightboxSidebarThumbsPosition({
+		Thumbs: { position: thumbsPosition },
+	})
+		? 'bottom'
+		: thumbsPosition || 'bottom';
 	carousel.Thumbs = {
 		...(typeof carousel.Thumbs === 'object' ? carousel.Thumbs : {}),
-		position: thumbsPosition,
+		position,
 		type: 'modern',
 	};
 	delete carousel.Thumbs.parentEl;
@@ -646,12 +653,15 @@ export function finalizeLightboxV6Runtime(v6Opts, context = {}) {
 	const commentsEnabled =
 		next.galleryComments && typeof next.galleryComments === 'object';
 	const thumbsConfigured = carousel.Thumbs !== false;
+	// Match compact-toolbar detection (UA + ≤768px): sidebar strips overlap
+	// media/nav on narrow viewports when Left/Right stays active.
 	const useSidebarThumbs =
 		thumbsConfigured &&
 		isModulaLightboxSidebarThumbsPosition({
 			Thumbs: { position: thumbsPosition },
 		}) &&
-		!context.isMobile;
+		!context.isMobile &&
+		!compactToolbar;
 
 	if (commentsEnabled) {
 		next.mainTpl = V6_COMMENTS_MAIN_TPL(

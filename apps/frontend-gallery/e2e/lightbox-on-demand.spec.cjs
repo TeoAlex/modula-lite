@@ -519,53 +519,87 @@ test('left thumbnail position stays usable on desktop and keeps mobile lightbox 
 		await evidence.closeVisitor(visitorDesktop);
 	}
 
-	const visitorMobile = await evidence.anonymous(
-		{ width: 390, height: 1000 },
-		{ hasTouch: true }
-	);
-	try {
-		const publicPage = await visitorMobile.newPage();
-		await publicPage.goto(catalog.pages.catalog);
-		const root = publicPage.locator(`#modula-${gallery.id}`);
-		await root.scrollIntoViewIfNeeded();
-		await imageLink(root, 0).tap();
-		const lightbox = publicPage.locator('.modula-fancybox-container');
-		await expect(lightbox).toBeVisible();
-		const geometry = await publicPage.evaluate(() => {
-			const container = document.querySelector(
-				'.modula-fancybox-container'
-			);
-			const slide = container?.querySelector(
-				'.fancybox__slide.is-selected img:not(.is-clone)'
-			);
-			const box = container?.getBoundingClientRect();
-			const slideBox = slide?.getBoundingClientRect();
-			return {
-				containerTop: box?.top ?? -1,
-				containerHeight: box?.height ?? 0,
-				viewportHeight: window.innerHeight,
-				slideInContainer:
-					!!slideBox &&
-					!!box &&
-					slideBox.top >= box.top - 1 &&
-					slideBox.bottom <= box.bottom + 1,
-			};
-		});
-		expect(geometry.containerTop).toBeLessThanOrEqual(1);
-		expect(geometry.containerHeight).toBeGreaterThan(
-			geometry.viewportHeight * 0.8
+		const visitorMobile = await evidence.anonymous(
+			{ width: 390, height: 1000 },
+			{ hasTouch: true }
 		);
-		expect(geometry.slideInContainer).toBe(true);
-		await expect(
-			lightbox.locator(
-				'.fancybox__slide.is-selected img:not(.is-clone)'
-			)
-		).toBeVisible();
-		await evidence.capture(publicPage, 'thumb-strip-left-mobile');
-		await publicPage.keyboard.press('Escape');
-	} finally {
-		await evidence.closeVisitor(visitorMobile);
-	}
+		try {
+			const publicPage = await visitorMobile.newPage();
+			await publicPage.goto(catalog.pages.catalog);
+			const root = publicPage.locator(`#modula-${gallery.id}`);
+			await root.scrollIntoViewIfNeeded();
+			await imageLink(root, 0).tap();
+			const lightbox = publicPage.locator('.modula-fancybox-container');
+			await expect(lightbox).toBeVisible();
+			// Narrow viewport must not keep a left sidebar strip (overlaps media/nav).
+			await expect(
+				lightbox.locator('[data-modula-thumbs-sidebar="left"]')
+			).toHaveCount(0);
+			await expect(
+				lightbox.locator('.fancybox__sidebar.left')
+			).toHaveCount(0);
+			const geometry = await publicPage.evaluate(() => {
+				const container = document.querySelector(
+					'.modula-fancybox-container'
+				);
+				const slide = container?.querySelector(
+					'.fancybox__slide.is-selected img:not(.is-clone)'
+				);
+				const prev = container?.querySelector(
+					'.f-button.is-arrow.is-prev'
+				);
+				const box = container?.getBoundingClientRect();
+				const slideBox = slide?.getBoundingClientRect();
+				const prevBox = prev?.getBoundingClientRect();
+				const strip = container?.querySelector(
+					'.fancybox__thumbs, .f-thumbs'
+				);
+				const stripBox = strip?.getBoundingClientRect();
+				const overlaps = (a, b) =>
+					!!a &&
+					!!b &&
+					a.right > b.left &&
+					a.left < b.right &&
+					a.bottom > b.top &&
+					a.top < b.bottom;
+				return {
+					containerTop: box?.top ?? -1,
+					containerHeight: box?.height ?? 0,
+					viewportHeight: window.innerHeight,
+					slideInContainer:
+						!!slideBox &&
+						!!box &&
+						slideBox.top >= box.top - 1 &&
+						slideBox.bottom <= box.bottom + 1,
+					stripOverlapsSlide: overlaps(stripBox, slideBox),
+					stripOverlapsPrev: overlaps(stripBox, prevBox),
+					bottomStrip:
+						!!stripBox &&
+						!!box &&
+						stripBox.top > (box.top + box.height) * 0.55,
+				};
+			});
+			expect(geometry.containerTop).toBeLessThanOrEqual(1);
+			expect(geometry.containerHeight).toBeGreaterThan(
+				geometry.viewportHeight * 0.8
+			);
+			expect(geometry.slideInContainer).toBe(true);
+			expect(geometry.stripOverlapsSlide).toBe(false);
+			expect(geometry.stripOverlapsPrev).toBe(false);
+			expect(geometry.bottomStrip).toBe(true);
+			await expect
+				.poll(async () => (await thumbStripGeometry(publicPage)).visible)
+				.toBeGreaterThan(1);
+			await expect(
+				lightbox.locator(
+					'.fancybox__slide.is-selected img:not(.is-clone)'
+				)
+			).toBeVisible();
+			await evidence.capture(publicPage, 'thumb-strip-left-mobile');
+			await publicPage.keyboard.press('Escape');
+		} finally {
+			await evidence.closeVisitor(visitorMobile);
+		}
 
 	await page.evaluate(async (galleryId) => {
 		await window.wp.apiFetch({

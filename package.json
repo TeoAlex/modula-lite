@@ -85,7 +85,7 @@
 		"test:editor-appearance": "wp-scripts test-unit-js apps/gallery-editor/constants/settingsEditorAppearance.test.js --watchAll=false",
 		"test:grouped-field-write": "wp-scripts test-unit-js apps/gallery-editor/logic/groupedFieldWrite.test.js --watchAll=false",
 		"test:layout-registry": "wp-scripts test-unit-js apps/gallery-shared/layouts/layoutRegistry.test.js --watchAll=false",
-		"test:lightbox-open-facade": "wp-scripts test-unit-js apps/gallery-shared/lightbox/lightboxOpenFacade.test.js apps/gallery-shared/utils/lightboxSettingsToFancyboxOpts.test.js apps/gallery-shared/lightbox/prefixFancyboxVendorCss.test.js --watchAll=false",
+		"test:lightbox-open-facade": "wp-scripts test-unit-js apps/gallery-shared/lightbox/lightboxOpenFacade.test.js apps/gallery-shared/utils/lightboxSettingsToFancyboxOpts.test.js apps/gallery-shared/lightbox/prefixFancyboxVendorCss.test.js apps/gallery-shared/lightbox/finalizeLightboxV6Runtime.thumbs.test.js --watchAll=false",
 		"test:item-tile": "wp-scripts test-unit-js apps/gallery-shared/utils/galleryItemViewModel.test.js --watchAll=false",
 		"test:showcase-shared-lightbox": "wp-scripts test-unit-js apps/gallery-shared/utils/settingsToConfig.showcaseLightbox.test.js apps/gallery-editor/logic/showcaseLightboxHubVisibility.test.js apps/gallery-shared/lightbox/resolveModulaLightboxClickLink.test.js --watchAll=false",
 		"test:slider-content-block": "wp-scripts test-unit-js apps/gallery-shared/utils/embeddedCarouselSlideLayout.test.js --watchAll=false",
