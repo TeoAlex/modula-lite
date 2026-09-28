@@ -208,7 +208,7 @@ for ( $i = 1; $i <= 8; $i++ ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive', 'automatic', 'lightboxCatalog' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'hiddenSlider' === $name ) {
@@ -235,8 +235,18 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 		$flat['lightbox_optimization'] = 'disabled';
 		$flat['lightbox_download'] = '1';
 	}
+	if ( 'compactControls' === $name ) {
+		$flat = array_merge( $flat, array( 'lightbox' => 'fancybox', 'enable_pagination' => 1, 'maxImagesCount' => 2, 'enable_infinite_scroll' => 0, 'enable_load_more' => 0, 'filters' => array( 'Landscape', 'Portrait' ), 'show_filter_bar' => 1, 'showFilterCount' => 1, 'enable_exif' => 1, 'exif_camera' => 1, 'url_protection' => 1, 'lightbox_download' => '1' ) );
+	}
 	update_post_meta( $id, 'modula-settings', $flat );
 	$rows = 'editedResponsive' === $name ? array( array_merge( $images[0], array( 'id' => $attachments[7]['id'] ) ) ) : $images;
+	if ( 'compactControls' === $name ) {
+		foreach ( $rows as $index => &$row ) {
+			$row['filters'] = $index < 3 ? 'Landscape' : 'Portrait';
+			$row['exif_camera'] = 'E2E Camera';
+		}
+		unset( $row );
+	}
 	update_post_meta( $id, 'modula-images', $rows );
 	wp_update_post( array( 'ID' => $id ) ); // Run the normal gallery save hooks.
 	if ( 'classic' !== $name ) {
@@ -274,6 +284,7 @@ $contents = array(
 	'visible' => $shortcode( 'visible' ),
 	'comments' => $shortcode( 'farOffscreen' ),
 	'lightboxCatalog' => $shortcode( 'lightboxCatalog' ),
+	'compactControls' => $shortcode( 'compactControls' ),
 	'automatic' => $shortcode( 'visible' ) . '<button type="button" onclick="document.getElementById(\'e2e-hidden-automatic\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show gallery tab</button><section id="e2e-hidden-automatic" hidden>' . $shortcode( 'automatic' ) . '</section>',
 	'responsive' => $shortcode( 'responsive' ),
 	'responsiveCrop' => $shortcode( 'responsiveCrop' ),

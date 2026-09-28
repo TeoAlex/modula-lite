@@ -35,8 +35,8 @@ nonzero. There is no mocked-success fallback.
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, eight deterministic JPEG attachments, a tiny local video, fourteen
-published galleries, one album, and fifteen shortcode pages. Six attachments keep
+administrator, eight deterministic JPEG attachments, a tiny local video, fifteen
+published galleries, one album, and seventeen shortcode pages. Six attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -186,3 +186,26 @@ Shared WordPress dependencies remain registered through the asset manifest.
 Mixed pages reuse an already initialized classic comments integration. The Beta
 toggle uses SVG, without adding Dashicons. Fixture cleanup also removes comment
 notifications belonging to the run's galleries.
+
+## Compact initial Beta data
+
+`--spec compact-data.spec.cjs` checks inline payload repetition, restored tile
+presentation and useful no-JavaScript output across ordinary gallery pages.
+Measurements distinguish decoded JSON/HTML from the actual encoded response body
+and HTTP transfer. The browser benchmark calls the real DOM data loader for both
+complete and compact representations, including default expansion; it is a small
+fixture microbenchmark, not a Web Vitals result.
+
+Only identical tile classes and item/link attributes move to `itemDefaults` in
+inline Beta JSON. The DOM loader restores complete items before gallery config,
+store and item-tile preparation. Extension filters, editor preview, REST catalog
+pages, media URLs/crops, optional interaction data and fallback HTML retain their
+existing contracts. A one-item gallery stays unchanged; older full inline data
+continues to load. No additional request, shared cache or persisted schema is used.
+
+The isolated `compactControls` gallery saves/reopens page size and filter-count
+settings, checks preview page boundaries, then exercises server pagination and
+filtering, signed Image Guardian URLs, EXIF captions and the toolbar-selected original-file
+download response. Chrome cancels saving that protected download on both the old
+and compact builds; the test records this pre-existing limitation and compares
+the selected endpoint response byte-for-byte with the original fixture image.

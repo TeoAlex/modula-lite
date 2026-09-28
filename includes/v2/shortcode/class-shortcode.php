@@ -1348,6 +1348,56 @@ class Shortcode {
 		return null;
 	}
 
+	/**
+	 * Factor identical tile presentation out of the inline Beta payload only.
+	 * REST, extension filters and no-JavaScript markup keep complete items.
+	 * The DOM data loader restores the item shape before runtime preparation.
+	 *
+	 * @param array $data Complete gallery bootstrap.
+	 * @return array Compact inline bootstrap.
+	 */
+	private function compact_inline_items( array $data ): array {
+		$items = $data['items'] ?? array();
+		if ( ! is_array( $items ) || count( $items ) < 2 || isset( $data['itemDefaults'] ) ) {
+			return $data;
+		}
+		$defaults = array();
+		foreach ( array( 'itemClasses', 'linkClasses', 'itemAttributes', 'linkAttributes' ) as $field ) {
+			$first = reset( $items );
+			if ( ! is_array( $first ) || ! isset( $first[ $field ] ) || ! is_array( $first[ $field ] ) ) {
+				continue;
+			}
+			$is_attributes = in_array( $field, array( 'itemAttributes', 'linkAttributes' ), true );
+			$candidates    = $is_attributes ? $first[ $field ] : array( $field => $first[ $field ] );
+			foreach ( $candidates as $key => $value ) {
+				foreach ( $items as $item ) {
+					$container = $is_attributes ? ( $item[ $field ] ?? null ) : $item;
+					if ( ! is_array( $container ) || ! array_key_exists( $key, $container ) || $value !== $container[ $key ] ) {
+						continue 2;
+					}
+				}
+				if ( $is_attributes ) {
+					$defaults[ $field ][ $key ] = $value;
+				} else {
+					$defaults[ $field ] = $value;
+				}
+				foreach ( $items as &$item ) {
+					if ( $is_attributes ) {
+						unset( $item[ $field ][ $key ] );
+					} else {
+						unset( $item[ $field ] );
+					}
+				}
+				unset( $item );
+			}
+		}
+		if ( $defaults ) {
+			$data['itemDefaults'] = $defaults;
+			$data['items']        = $items;
+		}
+		return $data;
+	}
+
 	private function render_output( $gallery_id, $settings, $gallery_data, $images ) {
 		$classes         = $this->get_container_classes(
 			$settings['align'],
@@ -1384,7 +1434,7 @@ class Shortcode {
 			<?php
 			// HEX_TAG: shortcode-rendered bodies (e.g. KaliForms) may contain literal </script> — without this,
 			// the HTML parser closes this tag early and dumps the rest of the bootstrap JSON as visible page text.
-			echo wp_json_encode( $gallery_data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo wp_json_encode( $this->compact_inline_items( $gallery_data ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			?>
 		</script>
 		<?php
