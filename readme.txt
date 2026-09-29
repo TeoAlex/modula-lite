@@ -326,7 +326,7 @@ The simplest way to install is to click on 'Plugins' then 'Add' and type 'Modula
 
 == Changelog ==
 
-= 3.0.11 - TBD =
+= 3.0.11 - 29.09.2026 =
 Changed: Beta galleries use a smaller initial loader and load gallery rendering, lightbox sessions, and comments when needed.
 Changed: Beta galleries reuse compatible React dependencies and send less repeated presentation data in their initial payload.
 Fixed: Hidden and offscreen Beta galleries no longer initialize just because a recovery timer expires; attempted loads retain useful retry behavior.
@@ -335,6 +335,8 @@ Fixed: Beta Slider navigation uses appropriately sized thumbnails and avoids red
 Fixed: Beta responsive images keep SpeedUp sources, edited images, and selected crops consistent, including sharp mobile delivery without premature fallback requests.
 Fixed: Beta Parallax galleries reserve their initial layout and image geometry to reduce visible shifts while loading.
 Fixed: Modern lightbox downloads preserve signed Image Guardian download behavior with Compatible Pro.
+Fixed: Beta lightbox thumbnail strip shows a normal strip of small thumbs again (Below and Left), including on phones where Left falls back to a bottom strip instead of pushing the image off-screen.
+Fixed: With Compatible Pro Download enabled, Beta galleries show the per-image download control on tiles and in the collapsible share menu again.
 Info: Read more about Modula 3.0 Beta: https://wp-modula.com/modula-3-0-beta/
 
 = 3.0.8 - 21.09.2026 =
