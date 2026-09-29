@@ -366,6 +366,43 @@ update_post_meta(
 		'integration_partner_flag' => 'keep-me',
 	)
 );
+// Beta album with WordPress post_password for title/status preserve journey.
+$beta_protected_album_id = modula_e2e_insert(
+	array(
+		'post_type'     => 'modula-album',
+		'post_status'   => 'publish',
+		'post_title'    => 'Beta protected album',
+		'post_password' => 'e2e-album-gate',
+	)
+);
+update_post_meta( $beta_protected_album_id, '_modula_beta', 1 );
+update_post_meta( $beta_protected_album_id, 'modula-album-galleries', array_slice( $members, 0, 2 ) );
+update_post_meta(
+	$beta_protected_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'      => 'grid',
+		'merge_items'     => '1',
+		'gutter'          => 12,
+		'type'            => '4',
+		'enable_password' => '1',
+		'password'        => 'e2e-album-gate',
+	)
+);
+
+// Real WP post update without classic modula-settings: password callback must not clear the gate.
+if ( class_exists( '\Modula_Pro\Extensions\Password_Protect\Albums\Password_Protect' ) ) {
+	$protect = \Modula_Pro\Extensions\Password_Protect\Albums\Password_Protect::get_instance();
+	$prior_post = $_POST;
+	$_POST      = array();
+	$protect->save_extra_fields( $beta_protected_album_id, get_post( $beta_protected_album_id ) );
+	$_POST = $prior_post;
+	$after_probe = get_post( $beta_protected_album_id );
+	if ( ! $after_probe || 'e2e-album-gate' !== (string) $after_probe->post_password ) {
+		WP_CLI::error( 'Album password callback cleared post_password when modula-settings was omitted.' );
+	}
+}
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -378,6 +415,11 @@ $albums = array(
 			'ext_download_size'        => 'full',
 			'integration_partner_flag' => 'keep-me',
 		),
+	),
+	'betaProtected' => array(
+		'id'       => $beta_protected_album_id,
+		'editor'   => admin_url( 'post.php?post=' . $beta_protected_album_id . '&action=edit' ),
+		'password' => 'e2e-album-gate',
 	),
 );
 
@@ -408,6 +450,7 @@ $contents = array(
 	'customSlider' => $shortcode( 'customSlider' ),
 	'albumSlider' => '[modula-album id="' . $album_id . '"]',
 	'albumBetaMerge' => '[modula-album id="' . $beta_album_id . '"]',
+	'albumBetaProtected' => '[modula-album id="' . $beta_protected_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
