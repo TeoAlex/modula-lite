@@ -54,6 +54,9 @@ the anonymous visitor gate.
 Use `--spec album-migrate-existing.spec.cjs` (Compatible Pro) for classic sparse
 open/migrate legacy defaults, Try the beta draft copy, Convert identity/members,
 and protected Convert preserving the anonymous password gate.
+Use `--spec album-layout-responsive.spec.cjs` (Compatible Pro) for distinct
+desktop/tablet/mobile album CSS after a settings PATCH, custom width only in
+custom mode, and nested-album navigation position.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -61,7 +64,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, nineteen
-galleries (including one private gallery), seven albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), ten albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -101,6 +104,8 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.classicSparse` / `pages.albumClassicSparse` | Classic sparse open/migrate + Try the beta |
 | `albums.classicConvert` / `pages.albumClassicConvert` | Classic in-place Convert to beta |
 | `albums.classicProtected` / `pages.albumClassicProtected` | Classic protected Convert preserves gate |
+| `albums.betaLayout` / `pages.albumBetaLayout` | Beta layout parent: responsive CSS and custom width |
+| `pages.albumBetaLayoutChild` | Nested child: album navigation position |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 
 The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seeded

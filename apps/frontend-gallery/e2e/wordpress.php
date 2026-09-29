@@ -482,6 +482,88 @@ update_post_meta(
 	)
 );
 
+// Beta parent plus two nested albums: responsive CSS on the parent, sibling navigation on the second child.
+$layout_parent_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta layout album',
+	)
+);
+update_post_meta( $layout_parent_id, '_modula_beta', 1 );
+$layout_child_a_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Layout child A',
+		'post_parent' => $layout_parent_id,
+	)
+);
+$layout_child_b_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Layout child B',
+		'post_parent' => $layout_parent_id,
+	)
+);
+update_post_meta( $layout_child_a_id, 'modula-album-galleries', array_slice( $members, 0, 1 ) );
+update_post_meta( $layout_child_b_id, 'modula-album-galleries', array_slice( $members, 1, 1 ) );
+update_post_meta(
+	$layout_child_a_id,
+	'modula-album-settings',
+	array(
+		'album_type' => 'grid',
+		'type'       => '2',
+		'gutter'     => 10,
+	)
+);
+update_post_meta(
+	$layout_child_b_id,
+	'modula-album-settings',
+	array(
+		'album_type' => 'grid',
+		'type'       => '2',
+		'gutter'     => 10,
+	)
+);
+update_post_meta(
+	$layout_parent_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'       => $layout_child_a_id,
+			'itemType' => 'modula-album',
+			'width'    => 1,
+			'height'   => 1,
+		),
+		array(
+			'id'       => $layout_child_b_id,
+			'itemType' => 'modula-album',
+			'width'    => 2,
+			'height'   => 2,
+		),
+	)
+);
+update_post_meta(
+	$layout_parent_id,
+	'modula-album-settings',
+	array(
+		'album_type'        => 'grid',
+		'type'              => '3',
+		'gutter'            => 10,
+		'tablet_gutter'     => 10,
+		'mobile_gutter'     => 10,
+		'tablet_columns'    => 2,
+		'mobile_columns'    => 1,
+		'enable_responsive' => '1',
+		'album_width'       => 'auto',
+		'width'             => '100%',
+		'albums_navigation' => 'below',
+		'merge_items'       => '0',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -518,6 +600,12 @@ $albums = array(
 		'editor'   => admin_url( 'post.php?post=' . $classic_protected_album_id . '&action=edit' ),
 		'password' => 'e2e-classic-gate',
 	),
+	'betaLayout' => array(
+		'id'      => $layout_parent_id,
+		'editor'  => admin_url( 'post.php?post=' . $layout_parent_id . '&action=edit' ),
+		'childId' => $layout_child_b_id,
+		'childA'  => $layout_child_a_id,
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -552,6 +640,8 @@ $contents = array(
 	'albumClassicSparse' => '[modula-album id="' . $classic_sparse_album_id . '"]',
 	'albumClassicConvert' => '[modula-album id="' . $classic_convert_album_id . '"]',
 	'albumClassicProtected' => '[modula-album id="' . $classic_protected_album_id . '"]',
+	'albumBetaLayout' => '[modula-album id="' . $layout_parent_id . '"]',
+	'albumBetaLayoutChild' => '[modula-album id="' . $layout_child_b_id . '"]',
 );
 $pages = array();
 $page_ids = array();
