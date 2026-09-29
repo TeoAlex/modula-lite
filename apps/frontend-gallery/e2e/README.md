@@ -46,6 +46,8 @@ save/reopen, comments-open/closed strip geometry, and delayed full-catalog
 deeplinks into a paginated gallery, including destruction before the response.
 Use `--spec album-settings-preserve.spec.cjs` (Compatible Pro) for Beta album
 `mergeItems` REST PATCH, reopen, members identity, and public shortcode smoke.
+Use `--spec album-typed-settings.spec.cjs` (Compatible Pro) for Beta album
+`gutter=1` and `lazyLoad` REST PATCH, reopen, and anonymous visitor config/lazy markup.
 Use `--spec album-password-preserve.spec.cjs` (Compatible Pro) for a password-
 protected Beta album whose title/status REST updates keep `post_password` and
 the anonymous visitor gate.
@@ -56,7 +58,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, nineteen
-galleries (including one private gallery), three albums (classic Slider, Beta merge, Beta password-protected), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), four albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta

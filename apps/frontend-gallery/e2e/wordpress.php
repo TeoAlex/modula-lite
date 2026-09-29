@@ -366,6 +366,22 @@ update_post_meta(
 		'integration_partner_flag' => 'keep-me',
 	)
 );
+// Beta album for typed numeric/boolean round-trip (gutter=1, lazy_load ON).
+$beta_typed_album_id = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => 'Beta typed album' ) );
+update_post_meta( $beta_typed_album_id, '_modula_beta', 1 );
+update_post_meta( $beta_typed_album_id, 'modula-album-galleries', array_slice( $members, 0, 3 ) );
+update_post_meta(
+	$beta_typed_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'  => 'grid',
+		'merge_items' => '1',
+		'gutter'      => 20,
+		'type'        => '4',
+		'lazy_load'   => '0',
+	)
+);
+
 // Beta album with WordPress post_password for title/status preserve journey.
 $beta_protected_album_id = modula_e2e_insert(
 	array(
@@ -416,6 +432,10 @@ $albums = array(
 			'integration_partner_flag' => 'keep-me',
 		),
 	),
+	'betaTyped' => array(
+		'id'     => $beta_typed_album_id,
+		'editor' => admin_url( 'post.php?post=' . $beta_typed_album_id . '&action=edit' ),
+	),
 	'betaProtected' => array(
 		'id'       => $beta_protected_album_id,
 		'editor'   => admin_url( 'post.php?post=' . $beta_protected_album_id . '&action=edit' ),
@@ -450,6 +470,7 @@ $contents = array(
 	'customSlider' => $shortcode( 'customSlider' ),
 	'albumSlider' => '[modula-album id="' . $album_id . '"]',
 	'albumBetaMerge' => '[modula-album id="' . $beta_album_id . '"]',
+	'albumBetaTyped' => '[modula-album id="' . $beta_typed_album_id . '"]',
 	'albumBetaProtected' => '[modula-album id="' . $beta_protected_album_id . '"]',
 );
 $pages = array();
