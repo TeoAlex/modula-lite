@@ -63,6 +63,9 @@ derivative.
 Use `--spec album-lightbox-controls.spec.cjs` (Compatible Pro) for core Albums
 Lightbox settings PATCH → reopen → anonymous open/navigate/close/caption/thumbs,
 Play/share/slideshow value preservation, and a member gallery with supported video.
+Use `--spec album-lightbox-slideshow-sharing.spec.cjs` (Compatible Pro) for Play
+toolbar, autoplay start, slideshow duration timeout, share networks/email text,
+and preservation when share/slideshow are switched off.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -112,7 +115,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.classicProtected` / `pages.albumClassicProtected` | Classic protected Convert preserves gate |
 | `albums.betaLayout` / `pages.albumBetaLayout` | Beta layout parent: responsive CSS and custom width |
 | `albums.betaImageSize` / `pages.albumBetaImageSize` | Beta album image size/crop and member covers |
-| `albums.betaLightbox` / `pages.albumBetaLightbox` | Beta album core Lightbox + video member journey |
+| `albums.betaLightbox` / `pages.albumBetaLightbox` | Beta album core Lightbox + Play/share/slideshow journeys |
 | `pages.albumBetaLayoutChild` | Nested child: album navigation position |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 

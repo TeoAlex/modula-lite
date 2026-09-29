@@ -45,6 +45,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		expect(before?.lightbox?.lightboxFacebook).toBe(true);
 		expect(before?.lightbox?.enableSlideshow).toBe(true);
 		expect(before?.lightbox?.slideshowDuration).toBe(4500);
+		expect(before?.lightbox?.enablePlay).toBe(true);
 
 		const patched = await page.evaluate(async (albumId) => {
 			return window.wp.apiFetch({
@@ -86,6 +87,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		expect(patched?.lightbox?.lightboxFacebook).toBe(true);
 		expect(patched?.lightbox?.enableSlideshow).toBe(true);
 		expect(patched?.lightbox?.slideshowDuration).toBe(4500);
+		expect(patched?.lightbox?.enablePlay).toBe(true);
 
 		const reopened = await page.evaluate(async (albumId) => {
 			return window.wp.apiFetch({
@@ -106,6 +108,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		expect(reopened?.lightbox?.lightboxFacebook).toBe(true);
 		expect(reopened?.lightbox?.enableSlideshow).toBe(true);
 		expect(reopened?.lightbox?.slideshowDuration).toBe(4500);
+		expect(reopened?.lightbox?.enablePlay).toBe(true);
 
 		const visitor = await evidence.anonymous();
 		try {
