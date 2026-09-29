@@ -78,7 +78,7 @@ module.exports = {
 							{
 								name: 'gallery-shared',
 								message:
-									'Import from gallery-shared/runtime (visitor) or gallery-shared/preview (settings-editor).',
+									'Import from gallery-shared/loader (detection), gallery-shared/runtime (visitor) or gallery-shared/preview (settings-editor).',
 							},
 						],
 						patterns: [
@@ -96,7 +96,28 @@ module.exports = {
 									'gallery-shared/api/**',
 								],
 								message:
-									'Import from gallery-shared/runtime or gallery-shared/preview instead of deep paths.',
+									'Import from gallery-shared/loader, gallery-shared/runtime or gallery-shared/preview instead of deep paths.',
+							},
+						],
+					},
+				],
+			},
+		},
+		{
+			files: ['apps/frontend-gallery/loader.js'],
+			rules: {
+				'no-restricted-imports': [
+					'error',
+					{
+						paths: ['gallery-shared'],
+						patterns: [
+							{
+								group: [
+									'gallery-shared/**',
+									'!gallery-shared/loader',
+								],
+								message:
+									'The detector must use gallery-shared/loader; load the mounting runtime through the asynchronous bootstrap.',
 							},
 						],
 					},

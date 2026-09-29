@@ -127,4 +127,80 @@ describe('lightbox open facade', () => {
 		closeModulaLightbox();
 		expect(isModulaLightboxActiveForGalleryElement(gallery)).toBe(false);
 	});
+
+	it('preserves the first selected item across concurrent galleries', async () => {
+		const { openModulaGalleryLightboxAtRoot } = await import(
+			'./lightboxOpenFacade'
+		);
+		const host = document.createElement('div');
+		host.className = 'modula modula-gallery';
+		host.innerHTML = [1, 2]
+			.map(
+				(index) =>
+					`<div class="modula-item"><a class="modula-item-link"><img class="pic" src="https://example.com/${index}.jpg"></a></div>`
+			)
+			.join('');
+		document.body.appendChild(host);
+		let resolveItems;
+		const items = new Promise((resolve) => {
+			resolveItems = resolve;
+		});
+		const config = { lightbox: 'fancybox' };
+		const first = openModulaGalleryLightboxAtRoot(host, config, 1, {
+			resolveItems: () => items,
+			settings: { lightbox: { toolbar: false, showNavigation: false } },
+		});
+		const other = host.cloneNode(true);
+		document.body.appendChild(other);
+		const repeated = openModulaGalleryLightboxAtRoot(other, config, 0);
+		resolveItems([]);
+		await Promise.all([first, repeated]);
+		expect(Fancybox.show).toHaveBeenCalledTimes(1);
+		expect(Fancybox.show.mock.calls[0][1].startIndex).toBe(1);
+		expect(Fancybox.show.mock.calls[0][1].Carousel.Toolbar.enabled).toBe(
+			false
+		);
+		host.remove();
+		other.remove();
+	});
+
+	it.each(['close', 'unbind', 'destroy'])(
+		'cancels a pending action on %s without opening a stale session',
+		async (action) => {
+			const facade = await import('./lightboxOpenFacade');
+			const host = document.createElement('div');
+			host.className = 'modula modula-gallery';
+			host.innerHTML =
+				'<div class="modula-item"><a class="modula-item-link"><img class="pic" src="https://example.com/1.jpg"></a></div>';
+			document.body.appendChild(host);
+			let release;
+			const items = new Promise((resolve) => {
+				release = resolve;
+			});
+			const config = { lightbox: 'fancybox' };
+			const child = document.createElement('div');
+			host.appendChild(child);
+			const unbind = facade.bindModulaGalleryLightbox(child, config);
+			const opening = facade.openModulaGalleryLightboxAtRoot(
+				host,
+				config,
+				0,
+				{ resolveItems: () => items }
+			);
+			if (action === 'close') {
+				facade.closeModulaLightbox();
+			}
+			if (action === 'unbind') {
+				unbind();
+			}
+			if (action === 'destroy') {
+				facade.cancelModulaGalleryLightboxOpen(host);
+			}
+			release([]);
+			expect(await opening).toBe(false);
+			expect(Fancybox.show).not.toHaveBeenCalled();
+			unbind();
+			host.remove();
+		}
+	);
 });

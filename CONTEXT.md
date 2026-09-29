@@ -389,7 +389,7 @@ Writing a core list of gallery items into the settings-editor preview store — 
 _Avoid_: setItems (the slice primitive), applyCoreItemsToPreviewStore as the public name, hydrate-from-bootstrap
 
 **Lightbox open facade**:
-The modern (beta) Fancybox entry surface: bind on a gallery host, open at an index or root, close, and ask whether that gallery has an active lightbox. Bind/open-at-root live on `lightboxOpenFacade.js`; open/close/patch for hosts that load Fancybox live on `lightboxOpenFacade.session.js`. Settings map to Fancybox opts behind open; legacy jQuery Fancybox is a separate stack. Showcase uses this same facade and the shared lightbox settings (not a Showcase-only click-behavior path).
+The modern (beta) entry surface for binding, opening, closing, and querying a gallery lightbox, with first-use loading, retry of the selected action, and cancellation on close or destruction. Visitor galleries, Showcase, and the settings-editor lightbox preview share its settings and session behavior; legacy jQuery Fancybox is a separate stack.
 _Avoid_: Fancybox, lightboxOpts, openModulaLightbox (as the name of the concept), Showcase clickBehavior (as the product path for click mode)
 
 **Lightbox CSS host**:
@@ -405,7 +405,7 @@ The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that 
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 
 **Public gallery-shared interface**:
-The two legal import entry points for apps outside `gallery-shared`: `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math; it does not mount a settings-editor preview or the shared Gallery. Deep paths under the folder are internal; ESLint enforces the boundary in editor and frontend apps. See ADR 0007 and ADR 0017.
+The three legal import entry points for apps outside `gallery-shared`: `gallery-shared/loader` (visitor detection and deeplink parsing), `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math; it does not mount a settings-editor preview or the shared Gallery. Deep paths under the folder are internal. See ADR 0007 and ADR 0017.
 _Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias, mounting CustomGridLayout on album members
 
 **Folder import**:

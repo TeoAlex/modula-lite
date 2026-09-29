@@ -68,6 +68,23 @@ describe('item-tile view model', () => {
 		);
 	});
 
+	it('keeps CDN transformation commas inside the progressive placeholder URL', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+		const full =
+			'https://cdn.example/spai/q_lossless,ret_img,w_640,h_480/https://example.com/a.jpg';
+		const small =
+			'https://cdn.example/spai/q_lossless,ret_img,w_160,h_120/https://example.com/a-small.jpg';
+		const vm = getItemTileViewModel(
+			rawItem({
+				src: full,
+				thumbnail: full,
+				srcset: `${full} 640w, ${small} 160w`,
+			}),
+			baseConfig()
+		);
+		expect(vm.placeholderSrc).toBe(small);
+	});
+
 	it('fillSlot marks the tile for cover sizing; deeplinkIndex feeds social URLs', async () => {
 		const { getItemTileViewModel } = await import('./galleryItemViewModel');
 
@@ -153,6 +170,81 @@ describe('item-tile view model', () => {
 		expect(shown.item.hideTitle).toBe(false);
 		expect(shown.item.hideSocials).toBe(false);
 		expect(shown.item.socials.length).toBeGreaterThan(0);
+	});
+
+	it('includes Pro per-image download in tile socials when download_button is on', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+		const downloadUrl = 'https://example.com/sized/a.jpg';
+
+		const withDownload = getItemTileViewModel(
+			rawItem({
+				download: {
+					download_button: 1,
+					image_url: downloadUrl,
+				},
+			}),
+			baseConfig({ enableTwitter: false })
+		);
+		expect(withDownload.item.socials).toEqual([
+			{
+				type: 'download',
+				label: 'Download image',
+				url: downloadUrl,
+			},
+		]);
+
+		const stringFlag = getItemTileViewModel(
+			rawItem({
+				download: {
+					download_button: '1',
+					image_url: downloadUrl,
+				},
+			}),
+			baseConfig({ enableTwitter: true })
+		);
+		const downloadEntry = stringFlag.item.socials.find(
+			(s) => s.type === 'download'
+		);
+		expect(downloadEntry).toEqual({
+			type: 'download',
+			label: 'Download image',
+			url: downloadUrl,
+		});
+		expect(stringFlag.item.socials.some((s) => s.type === 'twitter')).toBe(
+			true
+		);
+	});
+
+	it('omits tile download when download_button is off or image_url is missing', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+
+		const off = getItemTileViewModel(
+			rawItem({
+				download: {
+					download_button: 0,
+					image_url: 'https://example.com/a.jpg',
+				},
+			}),
+			baseConfig({ enableTwitter: false })
+		);
+		expect(off.item.socials).toEqual([]);
+
+		const noUrl = getItemTileViewModel(
+			rawItem({
+				download: {
+					download_button: 1,
+					image_url: '',
+				},
+			}),
+			baseConfig({ enableTwitter: false })
+		);
+		expect(noUrl.item.socials).toEqual([]);
+
+		const absent = getItemTileViewModel(
+			rawItem(),
+			baseConfig({ enableTwitter: false })
+		);
+		expect(absent.item.socials).toEqual([]);
 	});
 
 	it('does not treat string zero as hideTitle or hideDescription', async () => {

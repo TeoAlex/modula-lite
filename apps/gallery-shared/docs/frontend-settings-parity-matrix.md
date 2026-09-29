@@ -53,6 +53,7 @@ Legend:
 | Field                        | Legacy                | STC | React                               | Status |
 | ---------------------------- | --------------------- | --- | ----------------------------------- | ------ |
 | enableSocial + networks      | tile + LB share       | yes | prepareItemData / lightbox          | done   |
+| Pro tile download (one image)| modula_extra_socials  | —   | prepareItemData + item download     | done   |
 | emailSubject / emailMessage  | share templates       | yes | socialShareUrls                     | done   |
 | socialDesktopCollapsed       | hide on desktop       | yes | prepareItemData                     | done   |
 | socialIconColor/Size/Padding | dynamic CSS           | yes | GalleryDynamicStyle                 | done   |
@@ -125,7 +126,7 @@ Legend:
 | Group      | STC                                     | React                           | Status                                                  |
 | ---------- | --------------------------------------- | ------------------------------- | ------------------------------------------------------- |
 | deeplink   | yes + legacyJsConfig                    | useGalleryProRuntime            | done                                                    |
-| download   | yes                                     | lightbox + items                | partial                                                 |
+| download   | yes                                     | lightbox + tile socials + download-all | partial (no-socials hover placement still classic-only) |
 | zoom       | yes                                     | useGalleryProRuntime            | partial                                                 |
 | protection | yes                                     | useGalleryProRuntime            | done                                                    |
 | exif       | yes                                     | lightbox captionExtraHtml (Pro) | done (HTML in Pro; Lite merges opaque captionExtraHtml) |
