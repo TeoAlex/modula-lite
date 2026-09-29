@@ -636,6 +636,139 @@ update_post_meta(
 	)
 );
 
+// Beta album for core Lightbox controls: image gallery + video-capable member.
+$lightbox_image_gallery_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Album lightbox images',
+	)
+);
+update_post_meta(
+	$lightbox_image_gallery_id,
+	'modula-settings',
+	array_merge(
+		$settings,
+		array(
+			'lightbox' => 'fancybox',
+		)
+	)
+);
+$lightbox_image_rows = $images;
+foreach ( $lightbox_image_rows as $index => &$lightbox_row ) {
+	$lightbox_row['id'] = $attachments[ $index ]['id'];
+}
+unset( $lightbox_row );
+wp_update_post(
+	array(
+		'ID'           => $attachments[0]['id'],
+		'post_excerpt' => 'E2E album lightbox caption',
+	)
+);
+update_post_meta( $lightbox_image_gallery_id, 'modula-images', $lightbox_image_rows );
+wp_update_post( array( 'ID' => $lightbox_image_gallery_id ) );
+update_post_meta( $lightbox_image_gallery_id, '_modula_beta', 1 );
+
+$lightbox_video_gallery_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Album lightbox video',
+	)
+);
+update_post_meta(
+	$lightbox_video_gallery_id,
+	'modula-settings',
+	array_merge(
+		$settings,
+		array(
+			'lightbox' => 'fancybox',
+		)
+	)
+);
+// Real attachment id so album lightbox src resolves; Video filter swaps src to video_url.
+$lightbox_video_rows = array(
+	array_merge(
+		$images[0],
+		array(
+			'id'              => $attachments[0]['id'],
+			'video_template'  => 1,
+			'video_width'     => 160,
+			'video_height'    => 120,
+			'video_url'       => $uploads['baseurl'] . '/' . $run . '/sample.mp4',
+			'video_thumbnail' => $attachments[0]['url'],
+		)
+	),
+	array_merge( $images[1], array( 'id' => $attachments[1]['id'] ) ),
+);
+update_post_meta( $lightbox_video_gallery_id, 'modula-images', $lightbox_video_rows );
+wp_update_post( array( 'ID' => $lightbox_video_gallery_id ) );
+update_post_meta( $lightbox_video_gallery_id, '_modula_beta', 1 );
+
+$beta_lightbox_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta lightbox album',
+	)
+);
+update_post_meta( $beta_lightbox_album_id, '_modula_beta', 1 );
+update_post_meta(
+	$beta_lightbox_album_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'           => $lightbox_image_gallery_id,
+			'itemType'     => 'modula-gallery',
+			'cover'        => $attachments[0]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+		array(
+			'id'           => $lightbox_video_gallery_id,
+			'itemType'     => 'modula-gallery',
+			'cover'        => $attachments[1]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+	)
+);
+update_post_meta(
+	$beta_lightbox_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'                => 'grid',
+		'type'                      => '4',
+		'gutter'                    => 10,
+		'merge_items'               => '1',
+		'enable_lightbox'           => '1',
+		'enable_navigation'         => '1',
+		'loop_lightbox'             => '0',
+		'show_image_title'          => '0',
+		'show_image_caption'        => '0',
+		'captionPosition'           => 'left',
+		'lightbox_toolbar'          => '1',
+		'lightbox_close'            => '1',
+		'enable_thumbs'             => '0',
+		'autostart_thumbs'          => '0',
+		'lightbox_thumbsPosition'   => 'bottom',
+		'enable_download'           => '0',
+		'enable_zoom'               => '0',
+		'enable_share'              => '1',
+		'lightbox_facebook'         => '1',
+		'enable_play'               => '1',
+		'enable_slideshow'          => '1',
+		'slideshow_duration'        => 4500,
+		'animation_effect'          => 'fade',
+		'transition_effect'         => 'slide',
+		'lightbox_background_color' => 'rgba(10,20,30,0.9)',
+		'doubleClick'               => '0',
+		'lightbox_infobar'          => '1',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -687,6 +820,13 @@ $albums = array(
 		'galleryA'        => $members[0]['id'],
 		'galleryB'        => $members[1]['id'],
 	),
+	'betaLightbox' => array(
+		'id'             => $beta_lightbox_album_id,
+		'editor'         => admin_url( 'post.php?post=' . $beta_lightbox_album_id . '&action=edit' ),
+		'imageGalleryId' => $lightbox_image_gallery_id,
+		'videoGalleryId' => $lightbox_video_gallery_id,
+		'captionHint'    => 'E2E album lightbox caption',
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -724,6 +864,7 @@ $contents = array(
 	'albumBetaLayout' => '[modula-album id="' . $layout_parent_id . '"]',
 	'albumBetaLayoutChild' => '[modula-album id="' . $layout_child_b_id . '"]',
 	'albumBetaImageSize' => '[modula-album id="' . $beta_image_size_album_id . '"]',
+	'albumBetaLightbox' => '[modula-album id="' . $beta_lightbox_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();

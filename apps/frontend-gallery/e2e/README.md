@@ -60,14 +60,17 @@ custom mode, and nested-album navigation position.
 Use `--spec album-image-size-crop.spec.cjs` (Compatible Pro) for custom album
 image size/dimensions/crop and member cover PATCH → reopen → anonymous cover
 derivative.
+Use `--spec album-lightbox-controls.spec.cjs` (Compatible Pro) for core Albums
+Lightbox settings PATCH → reopen → anonymous open/navigate/close/caption/thumbs,
+Play/share/slideshow value preservation, and a member gallery with supported video.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
 ## Fixtures and authentication
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
-administrator, fifteen deterministic JPEG attachments, a tiny local video, nineteen
-galleries (including one private gallery), twelve albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child), and shortcode pages. Six landscape attachments keep
+administrator, fifteen deterministic JPEG attachments, a tiny local video, twenty-one
+galleries (including one private gallery), thirteen albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -108,6 +111,8 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.classicConvert` / `pages.albumClassicConvert` | Classic in-place Convert to beta |
 | `albums.classicProtected` / `pages.albumClassicProtected` | Classic protected Convert preserves gate |
 | `albums.betaLayout` / `pages.albumBetaLayout` | Beta layout parent: responsive CSS and custom width |
+| `albums.betaImageSize` / `pages.albumBetaImageSize` | Beta album image size/crop and member covers |
+| `albums.betaLightbox` / `pages.albumBetaLightbox` | Beta album core Lightbox + video member journey |
 | `pages.albumBetaLayoutChild` | Nested child: album navigation position |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 
