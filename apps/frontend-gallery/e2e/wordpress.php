@@ -774,6 +774,75 @@ update_post_meta(
 	)
 );
 
+$captions_gallery_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'E2E album tile title',
+	)
+);
+update_post_meta(
+	$captions_gallery_id,
+	'modula-settings',
+	array_merge( $settings, array( 'lightbox' => 'no-link' ) )
+);
+$captions_gallery_rows = $images;
+foreach ( $captions_gallery_rows as $index => &$captions_row ) {
+	$captions_row['id'] = $attachments[ $index ]['id'];
+}
+unset( $captions_row );
+update_post_meta( $captions_gallery_id, 'modula-images', $captions_gallery_rows );
+wp_update_post( array( 'ID' => $captions_gallery_id ) );
+update_post_meta( $captions_gallery_id, '_modula_beta', 1 );
+
+$beta_captions_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta captions album',
+	)
+);
+update_post_meta( $beta_captions_album_id, '_modula_beta', 1 );
+update_post_meta(
+	$beta_captions_album_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'           => $captions_gallery_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E album tile title',
+			'caption'      => 'E2E album tile caption',
+			'cover'        => $attachments[0]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+	)
+);
+update_post_meta(
+	$beta_captions_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'            => 'grid',
+		'type'                  => '2',
+		'gutter'                => 12,
+		'effect'                => 'under',
+		'hide_title'            => '0',
+		'hide_description'      => '0',
+		'titleColor'            => '#112233',
+		'titleFontSize'         => 18,
+		'mobileTitleFontSize'   => 11,
+		'captionColor'          => '#445566',
+		'captionFontSize'       => 15,
+		'mobileCaptionFontSize' => 9,
+		'enable_lightbox'       => '1',
+		'show_image_title'      => '1',
+		'show_image_caption'    => '0',
+		'captionPosition'       => 'right',
+		'display_image_count'   => '0',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -832,6 +901,13 @@ $albums = array(
 		'videoGalleryId' => $lightbox_video_gallery_id,
 		'captionHint'    => 'E2E album lightbox caption',
 	),
+	'betaCaptions' => array(
+		'id'           => $beta_captions_album_id,
+		'editor'       => admin_url( 'post.php?post=' . $beta_captions_album_id . '&action=edit' ),
+		'galleryId'    => $captions_gallery_id,
+		'tileTitle'    => 'E2E album tile title',
+		'tileCaption'  => 'E2E album tile caption',
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -870,6 +946,7 @@ $contents = array(
 	'albumBetaLayoutChild' => '[modula-album id="' . $layout_child_b_id . '"]',
 	'albumBetaImageSize' => '[modula-album id="' . $beta_image_size_album_id . '"]',
 	'albumBetaLightbox' => '[modula-album id="' . $beta_lightbox_album_id . '"]',
+	'albumBetaCaptions' => '[modula-album id="' . $beta_captions_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
