@@ -57,6 +57,9 @@ and protected Convert preserving the anonymous password gate.
 Use `--spec album-layout-responsive.spec.cjs` (Compatible Pro) for distinct
 desktop/tablet/mobile album CSS after a settings PATCH, custom width only in
 custom mode, and nested-album navigation position.
+Use `--spec album-image-size-crop.spec.cjs` (Compatible Pro) for custom album
+image size/dimensions/crop and member cover PATCH → reopen → anonymous cover
+derivative.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -64,7 +67,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, nineteen
-galleries (including one private gallery), ten albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), twelve albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta

@@ -564,6 +564,78 @@ update_post_meta(
 	)
 );
 
+// Beta album for image size / crop / member cover journeys.
+$image_size_nested_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Image size nested',
+	)
+);
+update_post_meta(
+	$image_size_nested_id,
+	'modula-album-galleries',
+	array_slice( $members, 0, 1 )
+);
+update_post_meta(
+	$image_size_nested_id,
+	'modula-album-settings',
+	array(
+		'album_type' => 'grid',
+		'type'       => '2',
+		'gutter'     => 10,
+	)
+);
+$beta_image_size_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta image size album',
+	)
+);
+update_post_meta( $beta_image_size_album_id, '_modula_beta', 1 );
+$image_size_members = array(
+	array(
+		'id'           => $members[0]['id'],
+		'itemType'     => 'modula-gallery',
+		'cover'        => $attachments[0]['id'],
+		'shuffleCover' => '0',
+		'width'        => 4,
+		'height'       => 3,
+	),
+	array(
+		'id'           => $members[1]['id'],
+		'itemType'     => 'modula-gallery',
+		'cover'        => $attachments[1]['id'],
+		'shuffleCover' => '1',
+		'width'        => 4,
+		'height'       => 3,
+	),
+	array(
+		'id'       => $image_size_nested_id,
+		'itemType' => 'modula-album',
+		'width'    => 2,
+		'height'   => 2,
+	),
+);
+update_post_meta( $beta_image_size_album_id, 'modula-album-galleries', $image_size_members );
+update_post_meta(
+	$beta_image_size_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'       => 'grid',
+		'type'             => '4',
+		'gutter'           => 10,
+		'merge_items'      => '1',
+		'image_size'       => 'medium',
+		'image_dimensions' => array(
+			'width'  => 0,
+			'height' => 0,
+		),
+		'crop_images'      => '0',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -606,6 +678,15 @@ $albums = array(
 		'childId' => $layout_child_b_id,
 		'childA'  => $layout_child_a_id,
 	),
+	'betaImageSize' => array(
+		'id'              => $beta_image_size_album_id,
+		'editor'          => admin_url( 'post.php?post=' . $beta_image_size_album_id . '&action=edit' ),
+		'nestedId'        => $image_size_nested_id,
+		'coverAttachment' => $attachments[0]['id'],
+		'altCover'        => $attachments[3]['id'],
+		'galleryA'        => $members[0]['id'],
+		'galleryB'        => $members[1]['id'],
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -642,6 +723,7 @@ $contents = array(
 	'albumClassicProtected' => '[modula-album id="' . $classic_protected_album_id . '"]',
 	'albumBetaLayout' => '[modula-album id="' . $layout_parent_id . '"]',
 	'albumBetaLayoutChild' => '[modula-album id="' . $layout_child_b_id . '"]',
+	'albumBetaImageSize' => '[modula-album id="' . $beta_image_size_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
