@@ -44,6 +44,8 @@ lightbox editor save/reopen/visitor journey, and thumbnail-strip geometry
 integrity via REST-saved position). Pro also checks Show thumbnail strip
 save/reopen, comments-open/closed strip geometry, and delayed full-catalog
 deeplinks into a paginated gallery, including destruction before the response.
+Use `--spec album-settings-preserve.spec.cjs` (Compatible Pro) for Beta album
+`mergeItems` REST PATCH, reopen, members identity, and public shortcode smoke.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -51,7 +53,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, nineteen
-galleries (including one private gallery), one album, and twenty-four shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), two albums (classic Slider + Beta merge), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -85,6 +87,8 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `pages.layoutStability{,Hidden,Offscreen}` | Visible hero, hidden tab and offscreen Parallax |
 | `galleries.editedResponsive`          | Current edited image and original download     |
 | `galleries.lightboxCatalog`          | Paginated gallery with off-page item deeplinks |
+| `albums.betaMerge` / `pages.albumBetaMerge` | Beta album mergeItems PATCH preserve journey |
+| `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 
 The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seeded
 settings, so its geometry does not depend on a preceding save test. The authoring

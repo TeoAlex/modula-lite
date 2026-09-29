@@ -349,6 +349,38 @@ foreach ( array_slice( array_values( $galleries ), 0, 6 ) as $index => $member )
 }
 update_post_meta( $album_id, 'modula-album-galleries', $members );
 
+// Beta album for settings PATCH preserve (merge + opaque flat keys). Classic slider album stays untouched.
+$beta_album_id = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => 'Beta merge album' ) );
+update_post_meta( $beta_album_id, '_modula_beta', 1 );
+$beta_album_members = array_slice( $members, 0, 3 );
+update_post_meta( $beta_album_id, 'modula-album-galleries', $beta_album_members );
+update_post_meta(
+	$beta_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'               => 'grid',
+		'merge_items'              => '1',
+		'gutter'                   => 18,
+		'type'                     => '4',
+		'ext_download_size'        => 'full',
+		'integration_partner_flag' => 'keep-me',
+	)
+);
+$albums = array(
+	'slider' => array(
+		'id'     => $album_id,
+		'editor' => admin_url( 'post.php?post=' . $album_id . '&action=edit' ),
+	),
+	'betaMerge' => array(
+		'id'     => $beta_album_id,
+		'editor' => admin_url( 'post.php?post=' . $beta_album_id . '&action=edit' ),
+		'opaque' => array(
+			'ext_download_size'        => 'full',
+			'integration_partner_flag' => 'keep-me',
+		),
+	),
+);
+
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
 $contents = array(
 	'visible' => $shortcode( 'visible' ),
@@ -375,6 +407,7 @@ $contents = array(
 	'videoSlider' => $shortcode( 'videoSlider' ),
 	'customSlider' => $shortcode( 'customSlider' ),
 	'albumSlider' => '[modula-album id="' . $album_id . '"]',
+	'albumBetaMerge' => '[modula-album id="' . $beta_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
@@ -383,4 +416,4 @@ foreach ( $contents as $name => $content ) {
 	$pages[ $name ] = get_permalink( $id );
 	$page_ids[ $name ] = $id;
 }
-modula_e2e_output( array( 'run' => $run, 'galleries' => $galleries, 'album_id' => $album_id, 'pages' => $pages, 'page_ids' => $page_ids, 'attachments' => $attachments ) );
+modula_e2e_output( array( 'run' => $run, 'galleries' => $galleries, 'album_id' => $album_id, 'albums' => $albums, 'pages' => $pages, 'page_ids' => $page_ids, 'attachments' => $attachments ) );
