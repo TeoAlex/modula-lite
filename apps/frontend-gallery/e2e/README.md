@@ -51,6 +51,9 @@ Use `--spec album-typed-settings.spec.cjs` (Compatible Pro) for Beta album
 Use `--spec album-password-preserve.spec.cjs` (Compatible Pro) for a password-
 protected Beta album whose title/status REST updates keep `post_password` and
 the anonymous visitor gate.
+Use `--spec album-migrate-existing.spec.cjs` (Compatible Pro) for classic sparse
+open/migrate legacy defaults, Try the beta draft copy, Convert identity/members,
+and protected Convert preserving the anonymous password gate.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -58,7 +61,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, nineteen
-galleries (including one private gallery), four albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), seven albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -93,7 +96,11 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `galleries.editedResponsive`          | Current edited image and original download     |
 | `galleries.lightboxCatalog`          | Paginated gallery with off-page item deeplinks |
 | `albums.betaMerge` / `pages.albumBetaMerge` | Beta album mergeItems PATCH preserve journey |
+| `albums.betaTyped` / `pages.albumBetaTyped` | Beta album gutter/lazyLoad typed round-trip |
 | `albums.betaProtected` / `pages.albumBetaProtected` | Password-protected Beta album title/status preserve |
+| `albums.classicSparse` / `pages.albumClassicSparse` | Classic sparse open/migrate + Try the beta |
+| `albums.classicConvert` / `pages.albumClassicConvert` | Classic in-place Convert to beta |
+| `albums.classicProtected` / `pages.albumClassicProtected` | Classic protected Convert preserves gate |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 
 The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seeded

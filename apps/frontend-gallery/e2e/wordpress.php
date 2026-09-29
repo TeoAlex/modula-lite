@@ -419,6 +419,69 @@ if ( class_exists( '\Modula_Pro\Extensions\Password_Protect\Albums\Password_Prot
 	}
 }
 
+// Classic sparse album (not Beta): Try the beta + open/migrate legacy defaults.
+$classic_sparse_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Classic sparse album',
+	)
+);
+update_post_meta( $classic_sparse_album_id, 'modula-album-galleries', array_slice( $members, 0, 3 ) );
+update_post_meta(
+	$classic_sparse_album_id,
+	'modula-album-settings',
+	array(
+		'album_type' => 'grid',
+		'gutter'     => 20,
+		'type'       => '4',
+	)
+);
+
+// Classic album for in-place Convert to beta (identity/shortcode/members).
+$classic_convert_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Classic convert album',
+	)
+);
+$classic_convert_members = array_slice( $members, 0, 2 );
+update_post_meta( $classic_convert_album_id, 'modula-album-galleries', $classic_convert_members );
+update_post_meta(
+	$classic_convert_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'  => 'grid',
+		'merge_items' => '1',
+		'gutter'      => 14,
+		'type'        => '3',
+		'cursor'      => 'crosshair',
+	)
+);
+
+// Classic password-protected album for Convert preserving WordPress post_password.
+$classic_protected_album_id = modula_e2e_insert(
+	array(
+		'post_type'     => 'modula-album',
+		'post_status'   => 'publish',
+		'post_title'    => 'Classic protected album',
+		'post_password' => 'e2e-classic-gate',
+	)
+);
+update_post_meta( $classic_protected_album_id, 'modula-album-galleries', array_slice( $members, 0, 2 ) );
+update_post_meta(
+	$classic_protected_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'      => 'grid',
+		'gutter'          => 16,
+		'type'            => '4',
+		'enable_password' => '1',
+		'password'        => 'e2e-classic-gate',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -440,6 +503,20 @@ $albums = array(
 		'id'       => $beta_protected_album_id,
 		'editor'   => admin_url( 'post.php?post=' . $beta_protected_album_id . '&action=edit' ),
 		'password' => 'e2e-album-gate',
+	),
+	'classicSparse' => array(
+		'id'     => $classic_sparse_album_id,
+		'editor' => admin_url( 'post.php?post=' . $classic_sparse_album_id . '&action=edit' ),
+	),
+	'classicConvert' => array(
+		'id'     => $classic_convert_album_id,
+		'editor' => admin_url( 'post.php?post=' . $classic_convert_album_id . '&action=edit' ),
+		'members' => count( $classic_convert_members ),
+	),
+	'classicProtected' => array(
+		'id'       => $classic_protected_album_id,
+		'editor'   => admin_url( 'post.php?post=' . $classic_protected_album_id . '&action=edit' ),
+		'password' => 'e2e-classic-gate',
 	),
 );
 
@@ -472,6 +549,9 @@ $contents = array(
 	'albumBetaMerge' => '[modula-album id="' . $beta_album_id . '"]',
 	'albumBetaTyped' => '[modula-album id="' . $beta_typed_album_id . '"]',
 	'albumBetaProtected' => '[modula-album id="' . $beta_protected_album_id . '"]',
+	'albumClassicSparse' => '[modula-album id="' . $classic_sparse_album_id . '"]',
+	'albumClassicConvert' => '[modula-album id="' . $classic_convert_album_id . '"]',
+	'albumClassicProtected' => '[modula-album id="' . $classic_protected_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
