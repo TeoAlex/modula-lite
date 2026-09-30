@@ -89,6 +89,9 @@ Use `--spec album-public-result-grid-preview.spec.cjs` (Compatible Pro) for
 Albums editor public-result inspection ↔ anonymous visitor (captions, hover,
 Lightbox), custom-grid placement notice, dirty last-saved notice, and protected
 album inspect-vs-anonymous gate.
+Use `--spec album-unified-editor-history.spec.cjs` (Compatible Pro) for settings
+plus custom-grid undo/redo, history jump/clear, autosave echo retention, and
+member cell reopen after a restored layout.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
