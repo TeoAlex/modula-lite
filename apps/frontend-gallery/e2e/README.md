@@ -147,6 +147,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.betaExif` / `pages.albumBetaExif` | Beta album EXIF displayExif on/off/default captions |
 | `albums.betaGuardian` / `pages.albumBetaGuardian` | Beta album Image Guardian right-click / blur / URL |
 | `albums.betaPublicResult` / `pages.albumBetaPublicResult` | Beta custom-grid public-result inspection ↔ visitor |
+| `albums.betaSlider` / `pages.albumBetaSlider` | Beta album Slider editor save ↔ inspection ↔ visitor |
 | `pages.albumBetaLayoutChild` | Nested child: album navigation position |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 

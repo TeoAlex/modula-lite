@@ -1298,6 +1298,130 @@ update_post_meta(
 	)
 );
 
+// Beta Grid album converted to Slider for editor ↔ inspection ↔ visitor parity.
+$beta_slider_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta slider album',
+	)
+);
+update_post_meta( $beta_slider_album_id, '_modula_beta', 1 );
+
+$slider_gallery_a_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Slider album gallery A',
+	)
+);
+update_post_meta(
+	$slider_gallery_a_id,
+	'modula-settings',
+	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
+);
+update_post_meta(
+	$slider_gallery_a_id,
+	'modula-images',
+	array(
+		array_merge( $images[0], array( 'id' => $attachments[0]['id'] ) ),
+		array_merge( $images[1], array( 'id' => $attachments[1]['id'] ) ),
+	)
+);
+wp_update_post( array( 'ID' => $slider_gallery_a_id ) );
+update_post_meta( $slider_gallery_a_id, '_modula_beta', 1 );
+
+$slider_gallery_b_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Slider album gallery B',
+	)
+);
+update_post_meta(
+	$slider_gallery_b_id,
+	'modula-settings',
+	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
+);
+update_post_meta(
+	$slider_gallery_b_id,
+	'modula-images',
+	array(
+		array_merge( $images[2], array( 'id' => $attachments[2]['id'] ) ),
+	)
+);
+wp_update_post( array( 'ID' => $slider_gallery_b_id ) );
+update_post_meta( $slider_gallery_b_id, '_modula_beta', 1 );
+
+$slider_gallery_c_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Slider album gallery C',
+	)
+);
+update_post_meta(
+	$slider_gallery_c_id,
+	'modula-settings',
+	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
+);
+update_post_meta(
+	$slider_gallery_c_id,
+	'modula-images',
+	array(
+		array_merge( $images[3], array( 'id' => $attachments[3]['id'] ) ),
+	)
+);
+wp_update_post( array( 'ID' => $slider_gallery_c_id ) );
+update_post_meta( $slider_gallery_c_id, '_modula_beta', 1 );
+
+update_post_meta(
+	$beta_slider_album_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'           => $slider_gallery_a_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E slider tile A',
+			'caption'      => 'E2E slider caption A',
+			'cover'        => $attachments[0]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+		array(
+			'id'           => $slider_gallery_b_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E slider tile B',
+			'caption'      => 'E2E slider caption B',
+			'cover'        => $attachments[2]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+		array(
+			'id'           => $slider_gallery_c_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E slider tile C',
+			'caption'      => 'E2E slider caption C',
+			'cover'        => $attachments[3]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+	)
+);
+update_post_meta(
+	$beta_slider_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'  => 'grid',
+		'type'        => '5',
+		'gutter'      => 12,
+		'merge_items' => '0',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -1404,6 +1528,14 @@ $albums = array(
 		'galleryB'  => $public_result_gallery_b_id,
 		'tileTitle' => 'E2E public result tile A',
 	),
+	'betaSlider' => array(
+		'id'        => $beta_slider_album_id,
+		'editor'    => admin_url( 'post.php?post=' . $beta_slider_album_id . '&action=edit' ),
+		'galleryA'  => $slider_gallery_a_id,
+		'galleryB'  => $slider_gallery_b_id,
+		'galleryC'  => $slider_gallery_c_id,
+		'tileTitle' => 'E2E slider tile A',
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -1450,6 +1582,7 @@ $contents = array(
 	'albumBetaExif' => '[modula-album id="' . $beta_exif_album_id . '"]',
 	'albumBetaGuardian' => '[modula-album id="' . $beta_guardian_album_id . '"]',
 	'albumBetaPublicResult' => '[modula-album id="' . $beta_public_result_album_id . '"]',
+	'albumBetaSlider' => '[modula-album id="' . $beta_slider_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
