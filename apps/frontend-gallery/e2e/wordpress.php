@@ -1190,6 +1190,114 @@ update_post_meta(
 	)
 );
 
+// Beta custom-grid album for public-result inspection (editor ↔ anonymous).
+$beta_public_result_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta public result album',
+	)
+);
+update_post_meta( $beta_public_result_album_id, '_modula_beta', 1 );
+
+$public_result_gallery_a_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Public result gallery A',
+	)
+);
+update_post_meta(
+	$public_result_gallery_a_id,
+	'modula-settings',
+	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
+);
+$public_result_gallery_a_rows = array(
+	array_merge( $images[0], array( 'id' => $attachments[0]['id'] ) ),
+	array_merge( $images[1], array( 'id' => $attachments[1]['id'] ) ),
+);
+update_post_meta( $public_result_gallery_a_id, 'modula-images', $public_result_gallery_a_rows );
+wp_update_post( array( 'ID' => $public_result_gallery_a_id ) );
+update_post_meta( $public_result_gallery_a_id, '_modula_beta', 1 );
+
+$public_result_gallery_b_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Public result gallery B',
+	)
+);
+update_post_meta(
+	$public_result_gallery_b_id,
+	'modula-settings',
+	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
+);
+$public_result_gallery_b_rows = array(
+	array_merge( $images[2], array( 'id' => $attachments[2]['id'] ) ),
+);
+update_post_meta( $public_result_gallery_b_id, 'modula-images', $public_result_gallery_b_rows );
+wp_update_post( array( 'ID' => $public_result_gallery_b_id ) );
+update_post_meta( $public_result_gallery_b_id, '_modula_beta', 1 );
+
+update_post_meta(
+	$beta_public_result_album_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'           => $public_result_gallery_a_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E public result tile A',
+			'caption'      => 'E2E public result caption A',
+			'cover'        => $attachments[0]['id'],
+			'shuffleCover' => '0',
+			'width'        => 1,
+			'height'       => 1,
+			// Editor-only cells: visitor Packery ignores these coordinates.
+			'gridX'        => 3,
+			'gridY'        => 2,
+		),
+		array(
+			'id'           => $public_result_gallery_b_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E public result tile B',
+			'caption'      => 'E2E public result caption B',
+			'cover'        => $attachments[2]['id'],
+			'shuffleCover' => '0',
+			'width'        => 2,
+			'height'       => 2,
+			'gridX'        => 0,
+			'gridY'        => 0,
+		),
+	)
+);
+update_post_meta(
+	$beta_public_result_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'         => 'custom-grid',
+		'type'               => '4',
+		'gutter'             => 14,
+		'merge_items'        => '0',
+		'image_size'         => 'medium',
+		'crop_images'        => '1',
+		'effect'             => 'lily',
+		'hoverColor'         => '#aa1122',
+		'hoverOpacity'       => 65,
+		'hide_title'         => '0',
+		'hide_description'   => '0',
+		'titleColor'         => '#00aabb',
+		'titleFontSize'      => 17,
+		'captionColor'       => '#bb6600',
+		'captionFontSize'    => 13,
+		'enable_lightbox'    => '1',
+		'lightbox_toolbar'   => '1',
+		'enable_thumbs'      => '0',
+		'show_image_title'   => '1',
+		'show_image_caption' => '0',
+		'captionPosition'    => 'left',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -1289,6 +1397,13 @@ $albums = array(
 		'editor'         => admin_url( 'post.php?post=' . $beta_guardian_album_id . '&action=edit' ),
 		'imageGalleryId' => $guardian_gallery_id,
 	),
+	'betaPublicResult' => array(
+		'id'        => $beta_public_result_album_id,
+		'editor'    => admin_url( 'post.php?post=' . $beta_public_result_album_id . '&action=edit' ),
+		'galleryA'  => $public_result_gallery_a_id,
+		'galleryB'  => $public_result_gallery_b_id,
+		'tileTitle' => 'E2E public result tile A',
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -1334,6 +1449,7 @@ $contents = array(
 	'albumBetaPasswordSettings' => '[modula-album id="' . $beta_password_settings_album_id . '"]',
 	'albumBetaExif' => '[modula-album id="' . $beta_exif_album_id . '"]',
 	'albumBetaGuardian' => '[modula-album id="' . $beta_guardian_album_id . '"]',
+	'albumBetaPublicResult' => '[modula-album id="' . $beta_public_result_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();

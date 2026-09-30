@@ -83,6 +83,12 @@ unrelated edits, and anonymous wrong/correct password checks.
 Use `--spec album-exif-settings.spec.cjs` (Compatible Pro) for Albums EXIF
 `displayExif` (default/on/off) PATCH → reopen and anonymous Lightbox caption
 metadata (distinct from gallery `enable_exif` toggles).
+Use `--spec album-guardian-settings.spec.cjs` (Compatible Pro) for Albums Image
+Guardian registration/settings and anonymous protection/blur/URL consumers.
+Use `--spec album-public-result-grid-preview.spec.cjs` (Compatible Pro) for
+Albums editor public-result inspection ↔ anonymous visitor (captions, hover,
+Lightbox), custom-grid placement notice, dirty last-saved notice, and protected
+album inspect-vs-anonymous gate.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -90,7 +96,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, twenty-one
-galleries (including one private gallery), nineteen albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension, Beta Zoom extension, Beta Password Protect settings, Beta EXIF displayExif), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), twenty-one albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension, Beta Zoom extension, Beta Password Protect settings, Beta EXIF displayExif, Beta Image Guardian, Beta public-result custom-grid), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -140,6 +146,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.betaPasswordSettings` / `pages.albumBetaPasswordSettings` | Beta album Password Protect enable/change/disable |
 | `albums.betaExif` / `pages.albumBetaExif` | Beta album EXIF displayExif on/off/default captions |
 | `albums.betaGuardian` / `pages.albumBetaGuardian` | Beta album Image Guardian right-click / blur / URL |
+| `albums.betaPublicResult` / `pages.albumBetaPublicResult` | Beta custom-grid public-result inspection ↔ visitor |
 | `pages.albumBetaLayoutChild` | Nested child: album navigation position |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 
