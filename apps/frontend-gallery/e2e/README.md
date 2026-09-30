@@ -80,6 +80,9 @@ Zoom switch).
 Use `--spec album-password-settings.spec.cjs` (Compatible Pro) for Password Protect
 settings PATCH enable/change/disable syncing `post_password`, omit-preserving
 unrelated edits, and anonymous wrong/correct password checks.
+Use `--spec album-exif-settings.spec.cjs` (Compatible Pro) for Albums EXIF
+`displayExif` (default/on/off) PATCH → reopen and anonymous Lightbox caption
+metadata (distinct from gallery `enable_exif` toggles).
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -87,7 +90,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, twenty-one
-galleries (including one private gallery), eighteen albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension, Beta Zoom extension, Beta Password Protect settings), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), nineteen albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension, Beta Zoom extension, Beta Password Protect settings, Beta EXIF displayExif), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta

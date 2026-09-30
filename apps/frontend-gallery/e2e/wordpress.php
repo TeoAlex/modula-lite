@@ -1052,6 +1052,83 @@ update_post_meta(
 	)
 );
 
+// Beta album for EXIF displayExif enum (default|on|off) in Lightbox captions.
+$beta_exif_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta EXIF album',
+	)
+);
+update_post_meta( $beta_exif_album_id, '_modula_beta', 1 );
+
+$exif_gallery_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Album EXIF images',
+	)
+);
+update_post_meta(
+	$exif_gallery_id,
+	'modula-settings',
+	array_merge(
+		$settings,
+		array(
+			'lightbox'     => 'fancybox',
+			'enable_exif'  => 1,
+			'exif_camera'  => 1,
+			'exif_lens'    => 1,
+			'exif_aperture'=> 1,
+			'exif_iso'     => 1,
+			'exif_date'    => 1,
+			'exif_shutter_speed' => 1,
+			'exif_focal_length'  => 1,
+		)
+	)
+);
+$exif_gallery_rows = array(
+	array_merge(
+		$images[0],
+		array(
+			'id'          => $attachments[0]['id'],
+			'exif_camera' => 'E2E Album Camera',
+		)
+	),
+);
+update_post_meta( $exif_gallery_id, 'modula-images', $exif_gallery_rows );
+wp_update_post( array( 'ID' => $exif_gallery_id ) );
+update_post_meta( $exif_gallery_id, '_modula_beta', 1 );
+
+update_post_meta(
+	$beta_exif_album_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'           => $exif_gallery_id,
+			'itemType'     => 'modula-gallery',
+			'cover'        => $attachments[0]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+	)
+);
+update_post_meta(
+	$beta_exif_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'         => 'grid',
+		'type'               => '2',
+		'gutter'             => 16,
+		'merge_items'        => '0',
+		'enable_lightbox'    => '1',
+		'show_image_caption' => '1',
+		'show_image_title'   => '0',
+		'displayExif'        => 'default',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -1140,6 +1217,12 @@ $albums = array(
 		'editor'   => admin_url( 'post.php?post=' . $beta_password_settings_album_id . '&action=edit' ),
 		'password' => 'e2e-album-settings-gate',
 	),
+	'betaExif' => array(
+		'id'             => $beta_exif_album_id,
+		'editor'         => admin_url( 'post.php?post=' . $beta_exif_album_id . '&action=edit' ),
+		'imageGalleryId' => $exif_gallery_id,
+		'cameraHint'     => 'E2E Album Camera',
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -1183,6 +1266,7 @@ $contents = array(
 	'albumBetaDownload' => '[modula-album id="' . $beta_download_album_id . '"]',
 	'albumBetaZoom' => '[modula-album id="' . $beta_zoom_album_id . '"]',
 	'albumBetaPasswordSettings' => '[modula-album id="' . $beta_password_settings_album_id . '"]',
+	'albumBetaExif' => '[modula-album id="' . $beta_exif_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
