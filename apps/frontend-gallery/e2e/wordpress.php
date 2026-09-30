@@ -1025,6 +1025,33 @@ update_post_meta(
 	)
 );
 
+// Beta album for Password Protect settings enable/change/disable (starts open).
+$beta_password_settings_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta password settings album',
+	)
+);
+update_post_meta( $beta_password_settings_album_id, '_modula_beta', 1 );
+update_post_meta(
+	$beta_password_settings_album_id,
+	'modula-album-galleries',
+	array_slice( $members, 0, 2 )
+);
+update_post_meta(
+	$beta_password_settings_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'      => 'grid',
+		'type'            => '2',
+		'gutter'          => 16,
+		'merge_items'     => '0',
+		'enable_password' => '0',
+		'password'        => '',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -1108,6 +1135,11 @@ $albums = array(
 		'editor'    => admin_url( 'post.php?post=' . $beta_zoom_album_id . '&action=edit' ),
 		'galleryId' => $zoom_gallery_id,
 	),
+	'betaPasswordSettings' => array(
+		'id'       => $beta_password_settings_album_id,
+		'editor'   => admin_url( 'post.php?post=' . $beta_password_settings_album_id . '&action=edit' ),
+		'password' => 'e2e-album-settings-gate',
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -1150,6 +1182,7 @@ $contents = array(
 	'albumBetaHover' => '[modula-album id="' . $beta_hover_album_id . '"]',
 	'albumBetaDownload' => '[modula-album id="' . $beta_download_album_id . '"]',
 	'albumBetaZoom' => '[modula-album id="' . $beta_zoom_album_id . '"]',
+	'albumBetaPasswordSettings' => '[modula-album id="' . $beta_password_settings_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
