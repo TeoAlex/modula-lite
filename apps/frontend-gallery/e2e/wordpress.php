@@ -843,6 +843,53 @@ update_post_meta(
 	)
 );
 
+$beta_hover_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta hover album',
+	)
+);
+update_post_meta( $beta_hover_album_id, '_modula_beta', 1 );
+update_post_meta(
+	$beta_hover_album_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'           => $captions_gallery_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E hover tile',
+			'caption'      => 'E2E hover caption',
+			'alt'          => 'E2E hover cover',
+			'cover'        => $attachments[0]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+	)
+);
+update_post_meta(
+	$beta_hover_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'          => 'grid',
+		'type'                => '2',
+		'gutter'              => 14,
+		'effect'              => 'under',
+		'cursor'              => 'pointer',
+		'uploadCursor'        => '0',
+		'display_image_count' => '0',
+		'imageCountColor'     => '#ffffff',
+		'imageCountFontSize'  => 14,
+		'hoverColor'          => '#112233',
+		'backgroundColor'     => '#334455',
+		'hoverOpacity'        => 40,
+		'hoverPadding'        => 8,
+		'hide_title'          => '0',
+		'titleColor'          => '#aabbcc',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -908,6 +955,12 @@ $albums = array(
 		'tileTitle'    => 'E2E album tile title',
 		'tileCaption'  => 'E2E album tile caption',
 	),
+	'betaHover' => array(
+		'id'               => $beta_hover_album_id,
+		'editor'           => admin_url( 'post.php?post=' . $beta_hover_album_id . '&action=edit' ),
+		'galleryId'        => $captions_gallery_id,
+		'cursorAttachment' => $attachments[1]['id'],
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -947,6 +1000,7 @@ $contents = array(
 	'albumBetaImageSize' => '[modula-album id="' . $beta_image_size_album_id . '"]',
 	'albumBetaLightbox' => '[modula-album id="' . $beta_lightbox_album_id . '"]',
 	'albumBetaCaptions' => '[modula-album id="' . $beta_captions_album_id . '"]',
+	'albumBetaHover' => '[modula-album id="' . $beta_hover_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();

@@ -68,6 +68,9 @@ toolbar, autoplay start, slideshow duration timeout, share networks/email text,
 and preservation when share/slideshow are switched off.
 Use `--spec album-captions-titles.spec.cjs` (Compatible Pro) for album tile title
 and caption visibility, colors, and desktop/mobile font sizes.
+Use `--spec album-hover-cursor.spec.cjs` (Compatible Pro) for hover effect,
+colors/opacity/padding, image-count styling, custom cursor asset round-trip, and
+preservation of uploadCursor when switching cursor modes.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -75,7 +78,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, twenty-one
-galleries (including one private gallery), fourteen albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), fifteen albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
