@@ -1422,6 +1422,76 @@ update_post_meta(
 	)
 );
 
+// Legacy album preset (flat-only, no password keys) for Apply preset journeys.
+// defaults-albums CPT registers in admin only; WP-CLI seed still stores the type.
+$album_layout_preset_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'defaults-albums',
+		'post_status' => 'publish',
+		'post_title'  => 'E2E album layout preset',
+	)
+);
+update_post_meta(
+	$album_layout_preset_id,
+	'modula-album-settings',
+	array(
+		'album_type' => 'grid',
+		'type'       => '3',
+		'gutter'     => 28,
+	)
+);
+
+// Unprotected Beta album for Apply preset overwrite + members preserve.
+$beta_apply_preset_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta apply preset album',
+	)
+);
+update_post_meta( $beta_apply_preset_album_id, '_modula_beta', 1 );
+$apply_preset_members = array_slice( $members, 0, 2 );
+update_post_meta( $beta_apply_preset_album_id, 'modula-album-galleries', $apply_preset_members );
+update_post_meta(
+	$beta_apply_preset_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'               => 'custom-grid',
+		'type'                     => '4',
+		'gutter'                   => 99,
+		'merge_items'              => '1',
+		'integration_partner_flag' => 'keep-me',
+	)
+);
+
+// Protected Beta album: Apply preset omitting protection must keep the gate.
+$beta_apply_preset_protected_album_id = modula_e2e_insert(
+	array(
+		'post_type'     => 'modula-album',
+		'post_status'   => 'publish',
+		'post_title'    => 'Beta apply preset protected album',
+		'post_password' => 'e2e-apply-preset-gate',
+	)
+);
+update_post_meta( $beta_apply_preset_protected_album_id, '_modula_beta', 1 );
+update_post_meta(
+	$beta_apply_preset_protected_album_id,
+	'modula-album-galleries',
+	array_slice( $members, 0, 2 )
+);
+update_post_meta(
+	$beta_apply_preset_protected_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'      => 'grid',
+		'type'            => '4',
+		'gutter'          => 40,
+		'merge_items'     => '0',
+		'enable_password' => '1',
+		'password'        => 'e2e-apply-preset-gate',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -1536,6 +1606,22 @@ $albums = array(
 		'galleryC'  => $slider_gallery_c_id,
 		'tileTitle' => 'E2E slider tile A',
 	),
+	'betaApplyPreset' => array(
+		'id'       => $beta_apply_preset_album_id,
+		'editor'   => admin_url( 'post.php?post=' . $beta_apply_preset_album_id . '&action=edit' ),
+		'members'  => count( $apply_preset_members ),
+		'presetId' => $album_layout_preset_id,
+		'opaque'   => 'keep-me',
+	),
+	'betaApplyPresetProtected' => array(
+		'id'       => $beta_apply_preset_protected_album_id,
+		'editor'   => admin_url( 'post.php?post=' . $beta_apply_preset_protected_album_id . '&action=edit' ),
+		'password' => 'e2e-apply-preset-gate',
+		'presetId' => $album_layout_preset_id,
+	),
+	'albumLayoutPreset' => array(
+		'id' => $album_layout_preset_id,
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -1583,6 +1669,8 @@ $contents = array(
 	'albumBetaGuardian' => '[modula-album id="' . $beta_guardian_album_id . '"]',
 	'albumBetaPublicResult' => '[modula-album id="' . $beta_public_result_album_id . '"]',
 	'albumBetaSlider' => '[modula-album id="' . $beta_slider_album_id . '"]',
+	'albumBetaApplyPreset' => '[modula-album id="' . $beta_apply_preset_album_id . '"]',
+	'albumBetaApplyPresetProtected' => '[modula-album id="' . $beta_apply_preset_protected_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
