@@ -890,6 +890,73 @@ update_post_meta(
 	)
 );
 
+$beta_download_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta download album',
+	)
+);
+update_post_meta( $beta_download_album_id, '_modula_beta', 1 );
+
+$download_gallery_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Album download images',
+	)
+);
+update_post_meta(
+	$download_gallery_id,
+	'modula-settings',
+	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
+);
+$download_gallery_rows = array(
+	array_merge( $images[0], array( 'id' => $attachments[0]['id'] ) ),
+);
+update_post_meta( $download_gallery_id, 'modula-images', $download_gallery_rows );
+wp_update_post( array( 'ID' => $download_gallery_id ) );
+update_post_meta( $download_gallery_id, '_modula_beta', 1 );
+
+update_post_meta(
+	$beta_download_album_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'           => $download_gallery_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E download tile',
+			'caption'      => 'E2E download caption',
+			'alt'          => 'E2E download cover',
+			'cover'        => $attachments[0]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+	)
+);
+update_post_meta(
+	$beta_download_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'                             => 'grid',
+		'type'                                   => '2',
+		'gutter'                                 => 16,
+		'merge_items'                            => '0',
+		'enable_lightbox'                        => '1',
+		'enable_download'                        => '1',
+		'enable_download_albums'                 => '0',
+		'download_gallery_button_albums'         => '1',
+		'download_all_gallery_button_albums'     => '1',
+		'download_all_lightbox_button_albums'    => '0',
+		'download_image_sizes_albums'            => 'full',
+		'download_all_label_albums'              => 'Download All Images',
+		'download_all_position_albums'           => 'below_gallery',
+		'download_all_hposition_albums'          => 'center',
+		'custom_zip_name_albums'                 => '%%album_title%%',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -961,6 +1028,13 @@ $albums = array(
 		'galleryId'        => $captions_gallery_id,
 		'cursorAttachment' => $attachments[1]['id'],
 	),
+	'betaDownload' => array(
+		'id'             => $beta_download_album_id,
+		'editor'         => admin_url( 'post.php?post=' . $beta_download_album_id . '&action=edit' ),
+		'imageGalleryId' => $download_gallery_id,
+		'label'          => 'E2E Album Bundle',
+		'zipHint'        => 'Beta download album',
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -1001,6 +1075,7 @@ $contents = array(
 	'albumBetaLightbox' => '[modula-album id="' . $beta_lightbox_album_id . '"]',
 	'albumBetaCaptions' => '[modula-album id="' . $beta_captions_album_id . '"]',
 	'albumBetaHover' => '[modula-album id="' . $beta_hover_album_id . '"]',
+	'albumBetaDownload' => '[modula-album id="' . $beta_download_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();

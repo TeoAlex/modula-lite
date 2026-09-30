@@ -71,6 +71,9 @@ and caption visibility, colors, and desktop/mobile font sizes.
 Use `--spec album-hover-cursor.spec.cjs` (Compatible Pro) for hover effect,
 colors/opacity/padding, image-count styling, custom cursor asset round-trip, and
 preservation of uploadCursor when switching cursor modes.
+Use `--spec album-download-settings.spec.cjs` (Compatible Pro) for Albums Download
+extension controls, public download-all chrome, Lightbox download-all, and authorized
+ZIP download (distinct from the Lightbox toolbar Download switch).
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
@@ -78,7 +81,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, twenty-one
-galleries (including one private gallery), fifteen albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), sixteen albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -122,6 +125,8 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.betaImageSize` / `pages.albumBetaImageSize` | Beta album image size/crop and member covers |
 | `albums.betaLightbox` / `pages.albumBetaLightbox` | Beta album core Lightbox + Play/share/slideshow journeys |
 | `albums.betaCaptions` / `pages.albumBetaCaptions` | Beta album tile title/caption colors, sizes, hide |
+| `albums.betaHover` / `pages.albumBetaHover` | Beta album hover effect and custom cursor |
+| `albums.betaDownload` / `pages.albumBetaDownload` | Beta album Download extension chrome and ZIP |
 | `pages.albumBetaLayoutChild` | Nested child: album navigation position |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 
