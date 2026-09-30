@@ -92,6 +92,9 @@ album inspect-vs-anonymous gate.
 Use `--spec album-unified-editor-history.spec.cjs` (Compatible Pro) for settings
 plus custom-grid undo/redo, history jump/clear, autosave echo retention, and
 member cell reopen after a restored layout.
+Use `--spec album-autosave-recovery.spec.cjs` (Compatible Pro) for Albums editor
+failed settings PATCH retention, retry via a further edit, reopen + anonymous
+visitor gutter, and rapid mixed settings + members updates without cross-clobber.
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 
