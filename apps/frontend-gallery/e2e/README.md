@@ -127,6 +127,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.betaCaptions` / `pages.albumBetaCaptions` | Beta album tile title/caption colors, sizes, hide |
 | `albums.betaHover` / `pages.albumBetaHover` | Beta album hover effect and custom cursor |
 | `albums.betaDownload` / `pages.albumBetaDownload` | Beta album Download extension chrome and ZIP |
+| `albums.betaZoom` / `pages.albumBetaZoom` | Beta album Zoom extension Lightbox mzoom |
 | `pages.albumBetaLayoutChild` | Nested child: album navigation position |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 
