@@ -138,6 +138,8 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.betaDownload` / `pages.albumBetaDownload` | Beta album Download extension chrome and ZIP |
 | `albums.betaZoom` / `pages.albumBetaZoom` | Beta album Zoom extension Lightbox mzoom |
 | `albums.betaPasswordSettings` / `pages.albumBetaPasswordSettings` | Beta album Password Protect enable/change/disable |
+| `albums.betaExif` / `pages.albumBetaExif` | Beta album EXIF displayExif on/off/default captions |
+| `albums.betaGuardian` / `pages.albumBetaGuardian` | Beta album Image Guardian right-click / blur / URL |
 | `pages.albumBetaLayoutChild` | Nested child: album navigation position |
 | `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
 

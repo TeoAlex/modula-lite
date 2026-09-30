@@ -1129,6 +1129,67 @@ update_post_meta(
 	)
 );
 
+// Beta album for Image Guardian (right-click / blur / URL protection).
+$beta_guardian_album_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-album',
+		'post_status' => 'publish',
+		'post_title'  => 'Beta Guardian album',
+	)
+);
+update_post_meta( $beta_guardian_album_id, '_modula_beta', 1 );
+
+$guardian_gallery_id = modula_e2e_insert(
+	array(
+		'post_type'   => 'modula-gallery',
+		'post_status' => 'publish',
+		'post_title'  => 'Album Guardian images',
+	)
+);
+update_post_meta(
+	$guardian_gallery_id,
+	'modula-settings',
+	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
+);
+$guardian_gallery_rows = array(
+	array_merge( $images[0], array( 'id' => $attachments[0]['id'] ) ),
+);
+update_post_meta( $guardian_gallery_id, 'modula-images', $guardian_gallery_rows );
+wp_update_post( array( 'ID' => $guardian_gallery_id ) );
+update_post_meta( $guardian_gallery_id, '_modula_beta', 1 );
+
+update_post_meta(
+	$beta_guardian_album_id,
+	'modula-album-galleries',
+	array(
+		array(
+			'id'           => $guardian_gallery_id,
+			'itemType'     => 'modula-gallery',
+			'title'        => 'E2E guardian tile',
+			'caption'      => 'E2E guardian caption',
+			'alt'          => 'E2E guardian cover',
+			'cover'        => $attachments[0]['id'],
+			'shuffleCover' => '0',
+			'width'        => 4,
+			'height'       => 3,
+		),
+	)
+);
+update_post_meta(
+	$beta_guardian_album_id,
+	'modula-album-settings',
+	array(
+		'album_type'      => 'grid',
+		'type'            => '2',
+		'gutter'          => 16,
+		'merge_items'     => '0',
+		'enable_lightbox' => '1',
+		'protection'      => '0',
+		'url_protection'  => '0',
+		'blur_protection' => '0',
+	)
+);
+
 $albums = array(
 	'slider' => array(
 		'id'     => $album_id,
@@ -1223,6 +1284,11 @@ $albums = array(
 		'imageGalleryId' => $exif_gallery_id,
 		'cameraHint'     => 'E2E Album Camera',
 	),
+	'betaGuardian' => array(
+		'id'             => $beta_guardian_album_id,
+		'editor'         => admin_url( 'post.php?post=' . $beta_guardian_album_id . '&action=edit' ),
+		'imageGalleryId' => $guardian_gallery_id,
+	),
 );
 
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
@@ -1267,6 +1333,7 @@ $contents = array(
 	'albumBetaZoom' => '[modula-album id="' . $beta_zoom_album_id . '"]',
 	'albumBetaPasswordSettings' => '[modula-album id="' . $beta_password_settings_album_id . '"]',
 	'albumBetaExif' => '[modula-album id="' . $beta_exif_album_id . '"]',
+	'albumBetaGuardian' => '[modula-album id="' . $beta_guardian_album_id . '"]',
 );
 $pages = array();
 $page_ids = array();
