@@ -22,7 +22,7 @@ Modula does not bundle a transport or create credentials.
 | `modula/recover-request` | Required `request_id`                                      | Read the same actor/site request outcome with current permissions.                        |
 | `modula/read-gallery`    | Required integer `id`, `page`, `per_page`                  | Gallery summary, safe grouped settings, and a page of permitted stored items. Read only.  |
 
-Discovery/list/read responses have `schema_version: "1"`, `page`, `per_page`, `total`, and
+Gallery discovery/list/read responses and album/preset listing responses have `schema_version: "1"`, `page`, `per_page`, `total`, and
 `total_pages`. Pages start at 1, default to 1 and are limited to 1,000,000.
 `per_page` defaults to 20 and accepts integers from 1 to 100. An out-of-range
 page returns an empty result page. Unknown input fields and invalid input types
@@ -39,11 +39,11 @@ declare all stored values to be currently usable in Lite.
 
 `operations` entries contain `name`, `status`, `description`, and `readonly`.
 Registered operations additionally contain their `input_schema` and
-`output_schema`. `available` means the named ability is registered on this site;
+`output_schema`. `available` means the named ability is registered and, for albums/presets, its owning Pro extension is enabled and entitled;
 execution still checks the actor and target. `unavailable` identifies an absent
 operation or excluded classic mutations. `planned` entries identify semantic
 families with no executable ability or promised future stable ability name:
-gallery mutations, albums, presets, media organization, storage, Proofing, AI,
+remaining gallery mutations, album members/lifecycle, album presets, media organization, storage, Proofing, AI,
 and site administration. Creation, selected gallery patches and request recovery have stable executable names. A Pro extension being available or
 enabled does not make a planned operation executable.
 
@@ -518,4 +518,67 @@ target returns only its supplied identity and a `forbidden` result, preserving
 other accessible results without exposing saved titles, settings or links.
 The same actor/site isolation, 30-day terminal retention and expiry behavior apply.
 The progress envelope and child identities are reusable by later operation
-families; this release exposes only gallery metadata/settings batches.
+families; this release exposes gallery metadata/settings batches and gallery
+preset application batches.
+
+## Beta albums and gallery presets
+
+These abilities retain contract version 1. All are registered when core Abilities
+API is present, but Albums requires enabled/entitled `modula-albums` and Defaults
+requires enabled/entitled `modula-defaults`. Read and recovery permissions use the
+actual album/preset CPT capabilities, including current target access and explicit
+publication rights. Discovery also permits actors who administer albums or presets
+without gallery administration rights. No external license refresh occurs.
+
+| Ability | Required input | Result / effect |
+| --- | --- | --- |
+| `modula/list-albums` | none; optional pagination, `search` (100 characters), `status` | Accessible Beta `albums`, increasing ID, with access-filtered totals. |
+| `modula/read-album` | `id` | `schema_version`, `album` summary, `revision`, safe grouped `settings`. No member repair, migration or write. |
+| `modula/create-album` | `request_id`, `title`, `status` | Empty Beta album with creation defaults; optional grouped `settings`. |
+| `modula/update-album` | `request_id`, `id`, `revision`; `metadata` and/or `settings` | Patch `metadata.title/status` and supplied grouped fields, preserving members, passwords, and omitted/opaque configuration. |
+| `modula/list-gallery-presets` | none; optional pagination | Accessible `presets`, increasing ID, with access-filtered totals. |
+| `modula/read-gallery-preset` | `id` | `schema_version`, `preset` summary, `revision`, safe grouped `settings`, `sorting`. No read repair. |
+| `modula/create-gallery-preset` | `request_id`, `title`, `status`, `settings`, `sorting` | New preset using the existing storage service and editor. |
+| `modula/update-gallery-preset` | `request_id`, `id`, `revision`; at least one of `title/status/settings/sorting` | Supplied settings replace the preset document; omitted fields retain their values. |
+| `modula/delete-gallery-preset` | `request_id`, `id`, `revision` | Permanent deletion; `deleted_id` and recovery remain usable after the post is gone, subject to retained/current capabilities. |
+| `modula/apply-gallery-preset` | `request_id`, `id`, `revision`, `preset_id`, `preset_revision` | Replace target settings and sorting through existing Apply preset semantics. |
+| `modula/apply-gallery-presets` | `request_id`, `preset_id`, `preset_revision`, `targets` | Apply to 1–25 distinct `{id,revision}` targets; individual success/conflict/rejection/uncertainty outcomes. |
+
+Titles are 1–200 characters with visible text. Album/preset creation requires
+explicit `draft` or `publish`; album metadata and preset status updates support
+those same values. Album listing accepts `any`, `draft`, `publish`, `private`,
+`pending`, `trash`. Preset listing covers `draft`, `publish`, `private`.
+Pagination uses the common 1–100 page size. Sorting accepts `manual`,
+`dateCreatedNew`, `dateCreatedOld`, `dateModifiedFirst`, `dateModifiedLast`,
+`titleAZ`, `titleZA`, `random` (case-sensitive canonical keys).
+
+Mutation results share the request outcome envelope, with `album` or `preset`
+for their corresponding object and `gallery` for an application. Album summaries
+include the real editor URL, status, `[modula-album id="…"]`, and revision. No
+standalone album public URL or containing page is invented. Preset summaries
+have editor URLs, never gallery shortcodes. Album/preset reads return one document,
+not pagination metadata. Passwords and credentials are excluded from schemas,
+reads and durable outcomes, and cannot be entered through these abilities.
+
+Settings schemas are derived from the existing editor documents and current
+extension gates. Generated inert defaults in stored full presets are accepted;
+active unavailable, unknown, secret-bearing or noncanonical configuration rejects
+application before target writes. A malformed preset can still be deleted.
+Apply follows existing overwrite semantics (including omitted-setting defaults),
+not a PATCH. It does not replace gallery items, change attachment text/bytes,
+create album members, convert classic targets, or support bound galleries.
+
+Album/preset revisions hash their own post and complete stored metadata plus
+feature configuration. Album members and password changes invalidate an album
+revision without applying gallery-specific attachment/relation assumptions.
+Application locks/checks the source preset and target gallery revisions in the same
+transaction. Terminal outcomes are saved with the mutation. The common 30-day
+retention, identity mismatch, expiry, output-failure and access-redaction rules apply.
+Arbitrary third-party external hook effects are not promised transactional rollback.
+
+Preset batches reuse the existing per-target journal and worker lock. Replaying
+unchanged input resumes only pending targets; completed/uncertain children are not
+re-executed. If the source changes during interruption, pending targets conflict
+rather than receiving a different preset version. Retry refused targets explicitly
+with current source/target revisions and a new parent identity. A batch is not an
+atomic transaction across galleries.

@@ -2,7 +2,7 @@
 /** Temporary MU fixture: faults are confined to this run's actor and exact request. */
 // This file is copied only by the locked Local runner and removed during cleanup.
 add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
-	if ( ! in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items' ), true ) ) {
+	if ( ! in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/create-album', 'modula/update-album', 'modula/create-gallery-preset', 'modula/update-gallery-preset', 'modula/apply-gallery-preset' ), true ) ) {
 		return $args;
 	}
 	$callback = $args['execute_callback'];
@@ -11,8 +11,11 @@ add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
 		$result = call_user_func( $callback, $input );
 		unset( $GLOBALS['modula_e2e_ability_input'] );
 		$lock = get_option( 'modula_wordpress_e2e_lock' );
-		if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-http-output', $lock['run'] . '-pro-http-output', $lock['run'] . '-lite-settings-http-output', $lock['run'] . '-pro-settings-http-output', $lock['run'] . '-lite-composition-http-output', $lock['run'] . '-pro-composition-http-output', $lock['run'] . '-lite-embedded-http-output', $lock['run'] . '-pro-embedded-http-output' ), true ) && is_array( $result ) && 'succeeded' === $result['status'] ) {
-			unset( $result['gallery']['shortcode'] ); // Real core output-schema rejection after a real save.
+		if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-http-output', $lock['run'] . '-pro-http-output', $lock['run'] . '-lite-settings-http-output', $lock['run'] . '-pro-settings-http-output', $lock['run'] . '-lite-composition-http-output', $lock['run'] . '-pro-composition-http-output', $lock['run'] . '-lite-embedded-http-output', $lock['run'] . '-pro-embedded-http-output', $lock['run'] . '-pro-album-http-output', $lock['run'] . '-pro-preset-http-output' ), true ) && is_array( $result ) && 'succeeded' === $result['status'] ) {
+			// Real core output-schema rejection after a real save.
+			if ( isset( $result['album'] ) ) { unset( $result['album']['shortcode'] ); }
+			elseif ( isset( $result['preset'] ) ) { unset( $result['preset']['title'] ); }
+			else { unset( $result['gallery']['shortcode'] ); }
 		}
 		return $result;
 	};

@@ -7,32 +7,34 @@ final class Batch {
 	public static function schema(): array {
 		return Contract::object( array( 'request_id' => Contract::request_id_schema(), 'targets' => array( 'type' => 'array', 'minItems' => 1, 'maxItems' => 25, 'items' => array( 'type' => 'object', 'properties' => array( 'id' => array( 'type' => 'integer', 'minimum' => 1 ) ), 'required' => array( 'id' ), 'additionalProperties' => true ) ) ), array( 'request_id', 'targets' ) );
 	}
-	public static function execute( array $input ): array {
+	public static function execute( array $input, string $operation = self::OPERATION ): array {
+		$child_operation = Presets::BATCH === $operation ? Presets::APPLY : Update::OPERATION;
 		$request = $input['request_id'];
-		$existing = Requests::existing( $input, self::OPERATION );
+		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing && 'in_progress' !== $existing['status'] ) { return $existing; }
 		$ids = array_column( $input['targets'], 'id' );
-		if ( count( $ids ) !== count( array_unique( $ids ) ) ) { return Requests::outcome( $request, 'rejected', 'duplicate_target', 'Each gallery may occur once per batch.', self::OPERATION ); }
+		if ( count( $ids ) !== count( array_unique( $ids ) ) ) { return Requests::outcome( $request, 'rejected', 'duplicate_target', 'Each gallery may occur once per batch.', $operation ); }
 		global $wpdb;
 		// Serialize resumptions without stealing a live worker's claim. Connection close releases it.
 		$lock = 'modula_batch_' . substr( hash( 'sha256', get_current_blog_id() . ':' . get_current_user_id() . ':' . $request ), 0, 48 );
-		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { return Requests::outcome( $request, 'in_progress', 'batch_active', 'Recover this request while its worker finishes.', self::OPERATION ); }
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { return Requests::outcome( $request, 'in_progress', 'batch_active', 'Recover this request while its worker finishes.', $operation ); }
 		try {
-			$existing = Requests::existing( $input, self::OPERATION );
+			$existing = Requests::existing( $input, $operation );
 			if ( null !== $existing && 'in_progress' !== $existing['status'] ) { return $existing; }
 			if ( null === $existing ) {
-				$claimed = Requests::claim( $input, self::OPERATION );
+				$claimed = Requests::claim( $input, $operation );
 				if ( null !== $claimed ) { return $claimed; }
 			}
 			foreach ( $input['targets'] as $index => $target ) {
 				$target['request_id'] = self::child_id( $request, $index );
-				$previous = Requests::existing( $target, Update::OPERATION );
+				if ( Presets::BATCH === $operation ) { $target['preset_id'] = $input['preset_id']; $target['preset_revision'] = $input['preset_revision']; }
+				$previous = Requests::existing( $target, $child_operation );
 				if ( null !== $previous ) { continue; }
-				$out = wp_get_ability( Update::OPERATION )->execute( $target );
-				if ( is_wp_error( $out ) ) { $out = Requests::outcome( $target['request_id'], 'forbidden', 'current_permission_denied', 'Current permissions are required.', Update::OPERATION ); }
+				$out = wp_get_ability( $child_operation )->execute( $target );
+				if ( is_wp_error( $out ) ) { $out = Requests::outcome( $target['request_id'], 'forbidden', 'current_permission_denied', 'Current permissions are required.', $child_operation ); }
 				// Validation refusals also become terminal child results; they must not change on replay.
-				if ( null === Requests::existing( $target, Update::OPERATION ) ) {
-					$claimed = Requests::claim( $target, Update::OPERATION );
+				if ( null === Requests::existing( $target, $child_operation ) ) {
+					$claimed = Requests::claim( $target, $child_operation );
 					if ( null === $claimed ) { Requests::finish( $target['request_id'], $out ); }
 				}
 				// An observable boundary for interruption tests and integrations; no input payload is retained.
@@ -45,22 +47,24 @@ final class Batch {
 			return Requests::finish( $request, $out );
 		} catch ( \Throwable $error ) {
 			$record = Requests::record( $request );
-			return $record ? self::recover( $request, $record ) : Requests::outcome( $request, 'uncertain', 'batch_unconfirmed', 'Admission could not be confirmed; recover this identity.', self::OPERATION );
+			return $record ? self::recover( $request, $record ) : Requests::outcome( $request, 'uncertain', 'batch_unconfirmed', 'Admission could not be confirmed; recover this identity.', $operation );
 		} finally { $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); }
 	}
 	public static function child_id( string $request, int $index ): string { return 'batch_' . hash( 'sha256', $request . ':' . $index ); }
 	public static function recover( string $request, array $record ): array {
-		$out = Requests::outcome( $request, $record['status'], '', '', self::OPERATION );
+		$operation = $record['operation'];
+		$child_operation = Presets::BATCH === $operation ? Presets::APPLY : Update::OPERATION;
+		$out = Requests::outcome( $request, $record['status'], '', '', $operation );
 		$out['targets'] = array();
 		foreach ( $record['targets'] as $index => $target ) {
 			$id = $target['id'];
 			$child = self::child_id( $request, $index );
 			// Access failures expose only the caller-supplied identity, never saved title/settings/links.
 			if ( ! Update::can_update( $id, $target['publication'] ) ) {
-				$result = Requests::outcome( $child, 'forbidden', 'current_permission_denied', 'Current target permissions are required.', Update::OPERATION );
+				$result = Requests::outcome( $child, 'forbidden', 'current_permission_denied', 'Current target permissions are required.', $child_operation );
 			} else {
 				$result = Requests::recover( array( 'request_id' => $child ) );
-				if ( 'not_found' === $result['status'] ) { $result = Requests::outcome( $child, 'pending', 'target_pending', 'This target has not started. Resume with the unchanged batch input.', Update::OPERATION ); }
+				if ( 'not_found' === $result['status'] ) { $result = Requests::outcome( $child, 'pending', 'target_pending', 'This target has not started. Resume with the unchanged batch input.', $child_operation ); }
 			}
 			$result['id'] = $id;
 			$out['targets'][] = $result;

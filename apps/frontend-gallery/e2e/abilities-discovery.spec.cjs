@@ -94,7 +94,10 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 				'tools/call',
 				{
 					name: 'mcp-adapter-execute-ability',
-					arguments: { ability_name: names[0], parameters: {} },
+					arguments: {
+						ability_name: names[0],
+						parameters: { per_page: 100 },
+					},
 				},
 				session
 			)

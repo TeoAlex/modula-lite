@@ -519,3 +519,23 @@ reuse the same owned fixtures and site lock. Interrupted input/progress and
 outcomes are retained under the mode directory. Every admitted parent/child
 request has an individual test ownership marker, removed with its recovery
 result by the ordinary cleanup path, including after interruption.
+
+### Album and gallery preset abilities
+
+Use `--spec abilities-albums.spec.cjs` for native/MCP album discovery, creation,
+metadata/settings patches, revision conflicts, recovery and permission redaction.
+The native checks execute in Lite and Pro, with and without the official adapter.
+The browser reopens the Albums editor, preserves members and existing password
+protection, verifies anonymous output, races revisions and exercises a real saved
+mutation whose confirmation fails output validation. Pair with the existing album
+settings/password suites for the shared writer's ordinary REST behavior.
+
+Use `--spec abilities-presets.spec.cjs` for gallery preset CRUD, source/target
+revisions, single/batch Apply preset and recovery after permanent deletion.
+Native interruption at the committed-target boundary demonstrates pending progress,
+preserves a later edit to a completed target and rejects a changed source on resume.
+The MCP journey creates/updates a preset, applies a mixed-result batch, reopens the
+gallery and checks anonymous membership, then deletes and recovers the preset.
+Unavailable source fields, Lite refusal and current permission checks use the same
+owned actor/site lifecycle. Cleanup includes gallery presets and album/preset posts
+created by the temporary actor, as well as the common request/result ownership keys.

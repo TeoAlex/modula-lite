@@ -91,8 +91,8 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
 		$owned_actors = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
-		$actor_posts = $owned_actors ? get_posts( array( 'post_type' => 'modula-gallery', 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'author__in' => $owned_actors ) ) : array();
-		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'defaults-albums', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
+		$actor_posts = $owned_actors ? get_posts( array( 'post_type' => array( 'modula-gallery', 'modula-album', 'modula-defaults' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'author__in' => $owned_actors ) ) : array();
+		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'modula-defaults', 'defaults-albums', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
 		$ids = array_unique( array_merge( $ids, $actor_posts ) );
 		global $wpdb;
 		$deleted_folders = array();
@@ -199,6 +199,16 @@ if ( 'abilities-native-without-mcp' === $action ) {
 if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash', 'abilities-creation-native-only', 'abilities-creation-prepare' ), true ) ) {
 	require __DIR__ . '/abilities-creation.php';
 	return;
+}
+
+if ( in_array( $action, array( 'abilities-presets', 'abilities-presets-native-only' ), true ) ) {
+	require __DIR__ . '/abilities-presets.php';
+	exit;
+}
+
+if ( in_array( $action, array( 'abilities-albums', 'abilities-albums-native-only' ), true ) ) {
+	require __DIR__ . '/abilities-albums.php';
+	exit;
 }
 
 if ( in_array( $action, array( 'abilities-batch', 'abilities-batch-native-only', 'abilities-batch-crash' ), true ) ) {

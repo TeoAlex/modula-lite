@@ -5,10 +5,10 @@ use Modula\V2\Settings\Registry;
 use Modula\V2\Settings\Settings_Schema_Document;
 defined( 'ABSPATH' ) || exit;
 final class Settings_Contract {
-	public static function schema(): array {
-		$read = Contract::settings_schema();
-		$raw = Settings_Schema_Document::get_settings_tree_raw();
-		$schema = Registry::get_schema();
+	public static function schema( bool $album = false ): array {
+		$schema = $album ? \Modula_Pro\Extensions\Albums\V2\Registry::get_schema() : Registry::get_schema();
+		$read = Contract::settings_schema( $schema );
+		$raw = $album ? \Modula_Pro\Extensions\Albums\V2\Settings_Schema_Document::get_settings_tree_raw() : Settings_Schema_Document::get_settings_tree_raw();
 		$groups = array();
 		foreach ( $read['properties'] as $group => $definition ) {
 			// Dedicated effects and credential configuration belong to their own operations.
@@ -61,7 +61,7 @@ final class Settings_Contract {
 	private static function pro(): bool {
 		return function_exists( 'modula_is_compatible_pro' ) && modula_is_compatible_pro();
 	}
-	private static function extension( string $slug ): bool {
+	public static function extension( string $slug ): bool {
 		if ( ! self::pro() || ! class_exists( '\Modula_Pro\Extensions\Extensions' ) ) {
 			return false;
 		}

@@ -302,6 +302,8 @@ async function main() {
 						'abilities-embedded.spec.cjs',
 						'abilities-lifecycle.spec.cjs',
 						'abilities-batch.spec.cjs',
+						'abilities-albums.spec.cjs',
+						'abilities-presets.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -429,6 +431,42 @@ async function main() {
 						`${mode}/abilities-lifecycle-native-only.json`,
 						wordpress(
 							'abilities-lifecycle-native-only',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-presets.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-presets.json`,
+						wordpress('abilities-presets', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-presets-native-only.json`,
+						wordpress(
+							'abilities-presets-native-only',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-albums.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-albums.json`,
+						wordpress('abilities-albums', { MODULA_E2E_MODE: mode })
+					);
+					write(
+						`${mode}/abilities-albums-native-only.json`,
+						wordpress(
+							'abilities-albums-native-only',
 							{ MODULA_E2E_MODE: mode },
 							['--skip-plugins=mcp-adapter']
 						)

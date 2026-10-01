@@ -78,6 +78,18 @@ final class Revision {
 		if ( $lock ) { self::track( array_column( $relations, 'id' ) ); }
 		return hash( 'sha256', wp_json_encode( array( $posts, $metadata, $terms, $library, $config, $relations ) ) );
 	}
+	/** Album/preset metadata operations depend on their own document, not gallery relations or media. */
+	public static function document( int $id, bool $lock = false ): string {
+		global $wpdb;
+		$suffix = $lock ? ' FOR UPDATE' : '';
+		$post = self::query( $wpdb->prepare( "SELECT * FROM {$wpdb->posts} WHERE ID = %d" . $suffix, $id ) );
+		$meta = self::query( $wpdb->prepare( "SELECT meta_key,meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key NOT IN ('_edit_lock','_edit_last') ORDER BY meta_id" . $suffix, $id ) );
+		$config = self::query( "SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name IN ('modula_pro_active_extensions','modula_pro_current_plan','modula_pro_license_data') ORDER BY option_name" . $suffix );
+		if ( $lock ) { self::track( array( $id ) ); }
+		wp_cache_delete( $id, 'posts' );
+		wp_cache_delete( $id, 'post_meta' );
+		return hash( 'sha256', wp_json_encode( array( $post, $meta, $config ) ) );
+	}
 	/** Newly added media is not part of the old revision, but must remain stable during the write. */
 	public static function lock_attachments( array $ids ): void {
 		global $wpdb;

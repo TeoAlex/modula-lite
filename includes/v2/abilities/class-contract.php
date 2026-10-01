@@ -77,9 +77,9 @@ final class Contract {
 		return $out;
 	}
 
-	public static function settings_schema(): array {
+	public static function settings_schema( ?array $schema = null ): array {
 		$properties = array();
-		foreach ( Registry::get_schema() as $group => $definitions ) {
+		foreach ( $schema ?? Registry::get_schema() as $group => $definitions ) {
 			if ( is_string( $group ) && is_array( $definitions ) && ! self::is_secret_key( $group ) ) {
 				$properties[ $group ] = self::object( self::safe_properties( $definitions ) );
 			}
@@ -148,7 +148,7 @@ final class Contract {
 	}
 
 	public static function is_mutation( string $name ): bool {
-		return in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', Batch::OPERATION, Composition::OPERATION, Embedded::OPERATION ), true ) || in_array( $name, Lifecycle::operations(), true );
+		return in_array( $name, Presets::mutations(), true ) || in_array( $name, Albums::mutations(), true ) || in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', Batch::OPERATION, Composition::OPERATION, Embedded::OPERATION ), true ) || in_array( $name, Lifecycle::operations(), true );
 	}
 
 	public static function revision_schema(): array {
@@ -173,6 +173,8 @@ final class Contract {
 			'reconciliation' => array( 'type' => 'string' ),
 			'expires_at' => array( 'type' => 'integer' ),
 			'gallery' => $gallery,
+			'album' => $gallery,
+			'preset' => Presets::summary_schema(),
 			'deleted_id' => array( 'type' => 'integer' ),
 		), array( 'schema_version', 'request_id', 'operation', 'status', 'code', 'message', 'reconciliation' ) );
 	}
@@ -205,7 +207,7 @@ final class Contract {
 		foreach ( Lifecycle::operations() as $name ) {
 			$lifecycle[ $name ] = array( 'label' => str_replace( array( 'modula/', '-' ), array( '', ' ' ), $name ), 'description' => 'Explicit Beta gallery lifecycle with revision protection, 30-day recovery and shared-media preservation. Duplicate and restore require draft/publish intent. Classic or unavailable album dependencies are refused.', 'input_schema' => Lifecycle::schema( $name ), 'output_schema' => self::outcome_schema() );
 		}
-		return $lifecycle + array(
+		return Presets::definitions() + Albums::definitions() + $lifecycle + array(
 			Batch::OPERATION => array( 'label' => 'Update Beta galleries in a batch', 'description' => 'Update 1–25 distinct targets with individual revisions and outcomes. Resume the identical input to finish pending targets; completed or uncertain targets never execute again. Retry refused targets with current revisions in a new batch identity.', 'input_schema' => Batch::schema(), 'output_schema' => self::outcome_schema() ),
 			Embedded::OPERATION => array( 'label' => 'Patch Beta gallery content items', 'description' => 'Author content blocks and shortcode items and their mixed order in Lite and Compatible Pro. Preserves shared media; requires a revision and recoverable request identity.', 'input_schema' => Embedded::schema(), 'output_schema' => self::outcome_schema() ),
 			Composition::OPERATION => array( 'label' => 'Patch Beta gallery images', 'description' => 'Apply 1–100 ordered image changes against a revision. Preserve omitted and embedded items and shared media text/files. Bound galleries are unsupported. Recover the original outcome for 30 days.', 'input_schema' => Composition::schema(), 'output_schema' => self::outcome_schema() ),

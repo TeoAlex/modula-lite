@@ -14,7 +14,7 @@ final class Requests {
 			'schema_version' => Contract::VERSION, 'request_id' => $request, 'operation' => $operation,
 			'status' => $status, 'code' => $code, 'message' => $message,
 			'reconciliation' => in_array( $status, array( 'uncertain', 'in_progress' ), true )
-				? 'Recover this same request identity. Inspect the gallery in the editor if supplied, or reconcile owned galleries with an administrator. Do not repeat the effect with a new identity.' : '',
+				? 'Recover this same request identity. Inspect the resource in its editor if supplied, or reconcile owned resources with an administrator. Do not repeat the effect with a new identity.' : '',
 		);
 	}
 
@@ -81,11 +81,15 @@ final class Requests {
 			return self::replay( $input, $record, $operation );
 		}
 		$record = array( 'operation' => $operation, 'fingerprint' => self::fingerprint( $input, $operation ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => Embedded::OPERATION === $operation ? Embedded::referenced_attachment_ids( $input['item_changes'] ) : ( 'modula/create-gallery' === $operation ? $input['attachment_ids'] : ( Composition::OPERATION === $operation ? Composition::referenced_attachment_ids( $input['changes'] ) : array() ) ), 'publication' => is_string( $input['status'] ?? ( $input['metadata']['status'] ?? null ) ) ? ( $input['status'] ?? $input['metadata']['status'] ) : '', 'target' => $input['id'] ?? 0 );
-		if ( Batch::OPERATION === $operation ) {
+		if ( in_array( $operation, array( Batch::OPERATION, Presets::BATCH ), true ) ) {
 			$record['targets'] = array_map( static function ( $target ) { return array( 'id' => $target['id'], 'publication' => is_string( $target['metadata']['status'] ?? null ) ? $target['metadata']['status'] : '' ); }, $input['targets'] );
 		}
 		if ( in_array( $operation, Lifecycle::operations(), true ) ) {
 			$record['required_caps'] = array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) );
+		}
+		if ( in_array( $operation, Presets::mutations(), true ) ) {
+			$record['preset_id'] = $input['preset_id'] ?? 0;
+			$record['required_caps'] = 'modula/delete-gallery-preset' === $operation ? array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) ) : array();
 		}
 		// The unique option_name is the cross-process admission lock. Never steal it.
 		if ( add_option( self::key( $request ), $record, '', false ) ) {
@@ -150,14 +154,15 @@ final class Requests {
 		if ( ! $record ) {
 			return self::outcome( $request, 'not_found', 'request_not_found', 'No request exists for this actor and site.' );
 		}
-		if ( Batch::OPERATION === $record['operation'] ) {
+		if ( in_array( $record['operation'], array( Batch::OPERATION, Presets::BATCH ), true ) ) {
 			if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) { return self::outcome( $request, 'expired', 'request_expired', 'This batch identity cannot execute again.', $record['operation'] ); }
 			return Batch::recover( $request, $record );
 		}
 		// Identity is never an access token. Recheck the original operation and every target.
-		$lifecycle = in_array( $record['operation'], Lifecycle::operations(), true );
-		if ( $lifecycle ? ! Lifecycle::can_recover( $record ) : ( ( in_array( $record['operation'], array( 'modula/update-gallery', Composition::OPERATION, Embedded::OPERATION ), true ) ? ! Update::can_update( $record['target'], $record['publication'] ) : ! Creation::can_create( $record['publication'] ) ) || ( $record['target'] && ! Integration::can_read_post( $record['target'] ) ) || ! Creation::can_use_attachments( $record['attachment_ids'] ) ) ) {
-			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, gallery and attachment permissions are required.', $record['operation'] );
+		$preset = in_array( $record['operation'], Presets::mutations(), true );
+		$album = in_array( $record['operation'], Albums::mutations(), true );
+		if ( ! self::can_recover_record( $record ) ) {
+			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, resource and attachment permissions are required.', $record['operation'] );
 		}
 
 		if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) {
@@ -176,9 +181,20 @@ final class Requests {
 		$interrupted = self::now() - $record['started'] >= self::INTERRUPTED_AFTER;
 		$outcome = self::outcome( $request, $interrupted ? 'uncertain' : 'in_progress', $interrupted ? 'request_interrupted' : 'request_active', $interrupted ? 'Execution confirmation is missing; the effect may have occurred.' : 'This request is already executing.', $record['operation'] );
 		if ( $record['target'] ) {
-			$outcome['gallery'] = Integration::gallery( get_post( $record['target'] ) );
+			$kind = $album ? 'album' : ( $preset && Presets::APPLY !== $record['operation'] ? 'preset' : 'gallery' );
+			if ( get_post( $record['target'] ) ) { $outcome[ $kind ] = $album ? Albums::summary( $record['target'] ) : ( 'preset' === $kind ? Presets::summary( $record['target'] ) : Integration::gallery( get_post( $record['target'] ) ) ); }
 		}
 		return $outcome;
+	}
+
+	private static function can_recover_record( array $record ): bool {
+		$operation = $record['operation'];
+		if ( in_array( $operation, Presets::mutations(), true ) ) { return Presets::can_recover( $record ); }
+		if ( in_array( $operation, Albums::mutations(), true ) ) { return Albums::can_recover( $record ); }
+		if ( in_array( $operation, Lifecycle::operations(), true ) ) { return Lifecycle::can_recover( $record ); }
+		$permitted = in_array( $operation, array( Update::OPERATION, Composition::OPERATION, Embedded::OPERATION ), true )
+			? Update::can_update( $record['target'], $record['publication'] ) : Creation::can_create( $record['publication'] );
+		return $permitted && ( ! $record['target'] || Integration::can_read_post( $record['target'] ) ) && Creation::can_use_attachments( $record['attachment_ids'] );
 	}
 
 	public static function output_failure( array $input ): array {
@@ -190,10 +206,8 @@ final class Requests {
 		if ( in_array( $current['status'], array( 'forbidden', 'not_found', 'expired' ), true ) ) {
 			return $current;
 		}
-		$outcome = self::outcome( $request, 'uncertain', 'output_validation_failed', 'Execution returned an invalid confirmation. Reconcile the saved gallery before any new action.', $current['operation'] );
-		if ( isset( $current['gallery'] ) ) {
-			$outcome['gallery'] = $current['gallery'];
-		}
+		$outcome = self::outcome( $request, 'uncertain', 'output_validation_failed', 'Execution returned an invalid confirmation. Reconcile the saved resource before any new action.', $current['operation'] );
+		foreach ( array( 'gallery', 'album', 'preset' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
 		return self::finish( $request, $outcome );
 	}
 }

@@ -61,7 +61,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		const visitor = await evidence.anonymous();
 		try {
 			const publicPage = await visitor.newPage();
-			const response = await publicPage.goto(catalog.pages.albumBetaTyped);
+			const response = await publicPage.goto(
+				catalog.pages.albumBetaTyped
+			);
 			expect(response.ok()).toBe(true);
 
 			const albumRoot = publicPage.locator(`#jtg-album-${album.id}`);
@@ -74,9 +76,29 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			// Classic album JS compares with == '1'; a boolean true would fail.
 			expect(config.lazyLoad).toBe('1');
 
-			await expect(
-				publicPage.locator(`#jtg-album-${album.id} .lazyload`).first()
-			).toBeAttached();
+			// The loader removes .lazyload after decoding; inspect the server
+			// markup separately from the final, successfully loaded image.
+			const initialLazyImages = await publicPage.evaluate(
+				({ html, id }) =>
+					new DOMParser()
+						.parseFromString(html, 'text/html')
+						.querySelectorAll(
+							`#jtg-album-${id} img.lazyload[data-source="modula-album"]`
+						).length,
+				{ html: await response.text(), id: album.id }
+			);
+			expect(initialLazyImages).toBeGreaterThan(0);
+			const cover = albumRoot
+				.locator('img[data-source="modula-album"]')
+				.first();
+			await expect(cover).toHaveClass(/(?:^|\s)lazyloaded(?:\s|$)/);
+			await expect
+				.poll(() =>
+					cover.evaluate(
+						(img) => img.complete && img.naturalWidth > 0
+					)
+				)
+				.toBe(true);
 
 			await evidence.capture(publicPage, 'album-beta-typed-visitor');
 		} finally {
