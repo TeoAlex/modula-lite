@@ -1,0 +1,51 @@
+<?php
+/** Preserve structured outcome details through the official adapter's WP_Error simplification. */
+namespace Modula\V2\Abilities;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Outcome_Ability extends \WP_Ability {
+	private $output_failed = false;
+
+	public function validate_input( $input = null ) {
+		if ( is_array( $input ) && array_key_exists( 'attachment_ids', $input ) ) {
+			if ( ! is_array( $input['attachment_ids'] ) || array_values( $input['attachment_ids'] ) !== $input['attachment_ids'] ) {
+				return new \WP_Error( 'ability_invalid_input', 'input.attachment_ids must be a JSON list of integer identities.' );
+			}
+			foreach ( $input['attachment_ids'] as $index => $id ) {
+				if ( ! is_int( $id ) ) {
+					return new \WP_Error( 'ability_invalid_input', 'input.attachment_ids[' . $index . '] must be an integer JSON identity.' );
+				}
+			}
+		}
+		return parent::validate_input( $input );
+	}
+
+	protected function validate_output( $output ) {
+		$valid = parent::validate_output( $output );
+		$this->output_failed = is_wp_error( $valid );
+		return $valid;
+	}
+
+	public function execute( $input = null ) {
+		$this->output_failed = false;
+		try {
+			$result = parent::execute( $input );
+		} catch ( \Throwable $error ) {
+			if ( Integration::can_discover() && 'modula/create-gallery' === $this->get_name() ) {
+				return Requests::output_failure( is_array( $input ) ? $input : array() );
+			}
+			return new \WP_Error( 'modula_execution_interrupted', 'Execution could not be confirmed.' );
+		}
+		if ( ! is_wp_error( $result ) || ! Integration::can_discover() ) {
+			return $result;
+		}
+		if ( $this->output_failed && 'modula/create-gallery' === $this->get_name() ) {
+			return Requests::output_failure( is_array( $input ) ? $input : array() );
+		}
+		if ( 'ability_invalid_input' === $result->get_error_code() ) {
+			return Requests::outcome( is_array( $input ) && is_string( $input['request_id'] ?? null ) ? $input['request_id'] : '', 'rejected', 'invalid_input', $result->get_error_message(), $this->get_name() );
+		}
+		return $result;
+	}
+}

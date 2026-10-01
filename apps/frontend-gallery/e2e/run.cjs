@@ -130,6 +130,26 @@ function hashAssets(root, directory, output = {}) {
 	return output;
 }
 
+const debugFile = path.join(wpPath, 'wp-content/debug.log');
+const debugBefore = fs.existsSync(debugFile) ? fs.statSync(debugFile).size : 0;
+function debugEvidence() {
+	const after = fs.existsSync(debugFile) ? fs.statSync(debugFile).size : 0;
+	const delta = fs.existsSync(debugFile)
+		? fs
+				.readFileSync(debugFile)
+				.subarray(after >= debugBefore ? debugBefore : 0)
+				.toString()
+		: '';
+	write('debug-log.json', {
+		beforeBytes: debugBefore,
+		afterBytes: after,
+		truncatedExternally: after < debugBefore,
+		addedBytes: Buffer.byteLength(delta),
+		warnings: (delta.match(/PHP Warning:/g) || []).length,
+		fatals: (delta.match(/PHP Fatal error:/g) || []).length,
+	});
+}
+
 let child;
 let interrupted = false;
 let ownsLock = false;
@@ -174,6 +194,7 @@ async function main() {
 	console.log(`WordPress E2E artifacts: ${runDir}`);
 	if (recovery) {
 		write('cleanup.json', wordpress('cleanup'));
+		debugEvidence();
 		fs.rmSync(path.join(runDir, 'auth.json'), { force: true });
 		return;
 	}
@@ -273,6 +294,17 @@ async function main() {
 				}
 				if (
 					!selectedSpec ||
+					[
+						'abilities-discovery.spec.cjs',
+						'abilities-creation.spec.cjs',
+					].includes(selectedSpec)
+				) {
+					wordpress('abilities-transport-prepare', {
+						MODULA_E2E_MODE: mode,
+					});
+				}
+				if (
+					!selectedSpec ||
 					selectedSpec === 'abilities-discovery.spec.cjs'
 				) {
 					write(
@@ -285,6 +317,37 @@ async function main() {
 						`${mode}/abilities-native-without-mcp.json`,
 						wordpress(
 							'abilities-native-without-mcp',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-creation.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-creation-prepare.json`,
+						wordpress('abilities-creation-prepare', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-creation-crash.json`,
+						wordpress('abilities-creation-crash', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-creation.json`,
+						wordpress('abilities-creation', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-creation-native-only.json`,
+						wordpress(
+							'abilities-creation-native-only',
 							{ MODULA_E2E_MODE: mode },
 							['--skip-plugins=mcp-adapter']
 						)
@@ -312,6 +375,7 @@ async function main() {
 	} finally {
 		try {
 			write('cleanup.json', wordpress('cleanup'));
+			debugEvidence();
 			ownsLock = false;
 		} finally {
 			fs.rmSync(path.join(runDir, 'auth.json'), { force: true });

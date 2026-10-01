@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { native, mcp, toolData } = require('./abilities-client.cjs');
 const { test, expect } = require('./evidence.cjs');
 const runDir = process.env.MODULA_E2E_RUN_DIR;
 const result = JSON.parse(
@@ -22,54 +23,6 @@ async function openEditor(page) {
 	await expect(
 		page.getByRole('navigation', { name: 'Settings sections' })
 	).toBeVisible();
-}
-async function native(page, name, input) {
-	return page.evaluate(
-		async ({ name, input }) =>
-			window.wp.apiFetch({
-				path: `/wp-abilities/v1/abilities/${name}/run?${new URLSearchParams(Object.entries(input).map(([key, value]) => [`input[${key}]`, String(value)]))}`,
-			}),
-		{ name, input }
-	);
-}
-async function mcp(page, method, params, session) {
-	return page.evaluate(
-		async ({ method, params, session }) => {
-			const response = await fetch(
-				'/wp-json/mcp/mcp-adapter-default-server',
-				{
-					method: 'POST',
-					signal: AbortSignal.timeout(15000),
-					headers: {
-						'Content-Type': 'application/json',
-						'X-WP-Nonce': window.wpApiSettings.nonce,
-						...(session ? { 'Mcp-Session-Id': session } : {}),
-					},
-					body: JSON.stringify({
-						jsonrpc: '2.0',
-						id: 1,
-						method,
-						params,
-					}),
-				}
-			);
-			return {
-				status: response.status,
-				session: response.headers.get('Mcp-Session-Id'),
-				body: await response.json(),
-			};
-		},
-		{ method, params, session }
-	);
-}
-function toolData(response) {
-	expect(response.status).toBe(200);
-	expect(response.body.error).toBeUndefined();
-	expect(response.body.result.isError).not.toBe(true);
-	return (
-		response.body.result.structuredContent ||
-		JSON.parse(response.body.result.content[0].text)
-	);
 }
 test('native discovery and Beta reads are bounded, pure and permission-aware', async ({
 	page,
@@ -155,7 +108,7 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 				(row) => row.status === 'planned'
 			)
 		).toBe(true);
-		expect(discovered.abilities.map((row) => row.name)).not.toContain(
+		expect(discovered.abilities.map((row) => row.name)).toContain(
 			'modula/create-gallery'
 		);
 		const info = toolData(
@@ -243,6 +196,7 @@ test('anonymous callers cannot obtain protected native or MCP results', async ({
 		const mcpDenied = await visitor.request.post(
 			'/wp-json/mcp/mcp-adapter-default-server',
 			{
+				headers: { 'X-Modula-E2E-Run': catalog.run },
 				data: {
 					jsonrpc: '2.0',
 					id: 1,

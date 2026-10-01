@@ -615,6 +615,11 @@ class Modula_Gallery_Upload {
 				array( 'status' => 400 )
 			);
 		}
+		return $this->build_attachment_image_row( $gallery_id, $image_id );
+	}
+
+	/** Build a row without controller permissions or effects; caller owns authorization. */
+	public function build_attachment_image_row( $gallery_id, $image_id ) {
 		$attachment = get_post( $image_id );
 		if ( ! $attachment ) {
 			return new \WP_Error(

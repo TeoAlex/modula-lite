@@ -1,4 +1,4 @@
-# Modula read abilities (contract version 1)
+# Modula abilities (contract version 1)
 
 WordPress 6.9 introduced the native Abilities API. Modula registers this optional
 integration only when WordPress supplies the API. Normal gallery administration
@@ -7,13 +7,15 @@ Modula does not bundle a transport or create credentials.
 
 ## Registered operations
 
-| Stable ability name | Input | Output and effect |
-| --- | --- | --- |
-| `modula/discover` | `page`, `per_page` | A page of operation contracts plus stored Lite/Compatible Pro/extension state. Read only. |
-| `modula/list-galleries` | `page`, `per_page`, optional `search` and `status` | A page of accessible Beta gallery summaries. Read only. |
-| `modula/read-gallery` | Required integer `id`, `page`, `per_page` | Gallery summary, safe grouped settings, and a page of permitted stored items. Read only. |
+| Stable ability name      | Input                                                      | Output and effect                                                                         |
+| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `modula/discover`        | `page`, `per_page`                                         | A page of operation contracts plus stored Lite/Compatible Pro/extension state. Read only. |
+| `modula/list-galleries`  | `page`, `per_page`, optional `search` and `status`         | A page of accessible Beta gallery summaries. Read only.                                   |
+| `modula/create-gallery`  | Required `request_id`, `title`, `status`, `attachment_ids` | Create exactly one Beta gallery with explicit publication; recoverable outcome.           |
+| `modula/recover-request` | Required `request_id`                                      | Read the same actor/site request outcome with current permissions.                        |
+| `modula/read-gallery`    | Required integer `id`, `page`, `per_page`                  | Gallery summary, safe grouped settings, and a page of permitted stored items. Read only.  |
 
-Every response has `schema_version: "1"`, `page`, `per_page`, `total`, and
+Discovery/list/read responses have `schema_version: "1"`, `page`, `per_page`, `total`, and
 `total_pages`. Pages start at 1, default to 1 and are limited to 1,000,000.
 `per_page` defaults to 20 and accepts integers from 1 to 100. An out-of-range
 page returns an empty result page. Unknown input fields and invalid input types
@@ -29,13 +31,13 @@ declare all stored values to be currently usable in Lite.
 ### Discovery
 
 `operations` entries contain `name`, `status`, `description`, and `readonly`.
-Registered read operations additionally contain their `input_schema` and
+Registered operations additionally contain their `input_schema` and
 `output_schema`. `available` means the named ability is registered on this site;
 execution still checks the actor and target. `unavailable` identifies an absent
 operation or excluded classic mutations. `planned` entries identify semantic
 families with no executable ability or promised future stable ability name:
 gallery mutations, albums, presets, media organization, storage, Proofing, AI,
-site administration, and request recovery. A Pro extension being available or
+and site administration. Creation and request recovery have stable executable names. A Pro extension being available or
 enabled does not make a planned operation executable.
 
 `features` contains Lite/Pro versions, `compatible_pro`, `license_status`,
@@ -84,7 +86,7 @@ bootstrap and raw provider/license payloads are never general read outputs.
 
 ## Permissions
 
-All three operations require an authenticated WordPress actor with the current
+All operations require an authenticated WordPress actor with the current
 gallery CPT's `edit_posts` capability. This uses the registered capability,
 including Roles customization, rather than a hard-coded administrator role.
 Every gallery needs `edit_post` for that exact target; private galleries also
@@ -103,6 +105,85 @@ Successful reads share exactly the same domain projection through native calls
 and MCP. Native failures use WordPress errors; the official adapter can wrap or
 simplify the error message. Callers must inspect transport errors and the
 adapter's `success` result before treating a response as a gallery result.
+
+## Creation and recovery
+
+`modula/create-gallery` requires all four fields, with no implicit defaults:
+
+- `request_id`: 16–128 ASCII letters, digits, underscores or hyphens. Generate
+  a fresh unpredictable identity for a new intended action; persist it before
+  calling. It is an identity, not a credential.
+- `title`: 1–200 characters and nonempty after WordPress text sanitization.
+- `status`: exactly `draft` or `publish`. Publication requires the current
+  gallery CPT's `publish_posts` capability.
+- `attachment_ids`: an ordered list of 1–100 unique positive JSON integers.
+  Each must be an existing WordPress image attachment the actor can currently
+  read and edit. Numeric strings, duplicate identities and unknown fields are
+  rejected before creating a gallery.
+
+Creation additionally requires the registered CPT's `create_posts` capability
+and `upload_files`, preserving Roles customization. It uses the existing new
+Beta defaults and item normalization/persistence, with attachment-text sync off.
+Shared media text and files are preserved. Assembly starts in draft and only
+publishes after items/defaults have been saved and checked. An interruption may
+leave a draft or a saved gallery; no cross-hook transaction or rollback is
+promised. No containing WordPress page, upload, provider call or notification is
+created implicitly by this operation.
+
+The result is a closed version-1 outcome object: `schema_version`, `request_id`,
+`operation`, `status`, `code`, `message`, and `reconciliation`. Confirmed and
+retained uncertain results also contain Unix-seconds `expires_at`. A permitted
+known target appears as `gallery` with actual saved `id`, `title`, `status`,
+`editor_url` and `shortcode`. `public_url` is optional and is returned at creation
+only for published galleries when Compatible Pro's Standalone is entitled,
+enabled and configured for gallery public URLs. The authenticated editor link
+is not a public viewing URL. Other configuration belongs to later mutation
+operations; creation does not accept grouped-settings or media-text patches.
+
+| Outcome `status` | Caller action                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| `succeeded`      | Use the confirmed original result.                                                                    |
+| `rejected`       | Fix the indicated validation issue. No creation was admitted.                                         |
+| `forbidden`      | Restore the required current permissions; no protected result is returned.                            |
+| `conflict`       | This identity belongs to different input; do not reinterpret it.                                      |
+| `in_progress`    | Recover the same identity; another invocation has already admitted it.                                |
+| `uncertain`      | Follow `reconciliation`; inspect existing state before any new action.                                |
+| `expired`        | The retained outcome has expired; this identity cannot execute again.                                 |
+| `not_found`      | No request exists for this actor/site; this is not proof that another actor/site performed no effect. |
+
+Accepted identities are bound to site, actor, operation and exact original
+input. Object-property order does not matter; attachment order does. The unique
+non-autoloaded WordPress option atomically admits one executor across processes.
+Matching concurrent callers receive the retained outcome or `in_progress`;
+changed input conflicts. Repeating an identity after response loss never creates
+another gallery. Validation rejections before admission have no retained request.
+
+`modula/recover-request` takes only `request_id`, is read-only, and rechecks
+current creation/publication/media and target-gallery/attachment permissions.
+It does not act as another actor, reveal another site's result or treat the ID
+as authorization. It returns the original outcome, not a fresh gallery snapshot;
+read the gallery separately to inspect subsequent editor changes. Missing or
+inaccessible targets do not disclose retained gallery content.
+
+Outcomes are stored durably for 30 days without raw input, credentials or image
+bytes. Compact identity records hold hashes, target/attachment IDs, requested
+publication, timestamps and status; they are never automatically removed or
+reused. Hourly cleanup examines up to 200 outcome records per pass using a
+persisted cursor, deleting expired results but preserving identity records.
+Expiration is enforced on reads even if WP-Cron has not run. Interrupted active
+records survive cleanup: after five minutes without confirmation they report
+`uncertain`, and they can never be stolen or admitted again. An executor may
+still finish later; five minutes is a reconciliation threshold, not a retry lease.
+A missing retained result before its deadline also reports uncertainty.
+
+WordPress output validation happens after effects. The native outcome ability
+preserves a structured `uncertain` / `output_validation_failed` result when
+creation confirmation fails validation; recovery retains that uncertainty and
+its permitted known gallery. The official adapter's top-level `success: true`
+means it transported this outcome: **inspect `data.status`**, not only `success`.
+Malformed input retains `rejected` / `invalid_input` with the validation reason
+through MCP. Authentication/permission transport errors remain WordPress errors.
+Never generate a new identity automatically after an uncertain confirmation.
 
 ## Native WordPress connection
 
@@ -141,8 +222,8 @@ Initialize the MCP session, then use the adapter's default server tools:
 
 ```json
 {
-  "ability_name": "modula/read-gallery",
-  "parameters": { "id": 123, "page": 1, "per_page": 20 }
+	"ability_name": "modula/read-gallery",
+	"parameters": { "id": 123, "page": 1, "per_page": 20 }
 }
 ```
 

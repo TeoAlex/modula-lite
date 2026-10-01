@@ -408,3 +408,35 @@ supplies translation/charset context. Its output includes source/plugin hashes
 and exact limits; it does not prove a full installed 6.9 site, authenticated
 actors, successful data reads or full plugin operation without the API. Keep
 these limits distinct from the real current-core native/MCP journey above.
+
+### Creation, publication and durable recovery
+
+Use `--spec abilities-creation.spec.cjs` for native/MCP Beta creation from existing
+attachments, strict validation, explicit publication, replay and changed-input
+conflicts, current permission checks, editor reopen and anonymous shortcode/draft
+access. Compatible Pro also exercises an actual configured Standalone URL. The
+runner temporarily enables the already entitled/enabled local gallery Standalone
+rewrite, preserving and restoring the original option and rewrite rules.
+
+The same owned actor, site lock, Lite/Pro modes, built asset hashes, evidence and
+cleanup are reused. A fresh process skips MCP and invokes native creation/recovery.
+An abrupt PHP exit after a real insert retains admission; time advancement is
+confined to the system-clock seam for interrupted/30-day expiration assertions.
+Only the owned result is removed to exercise expiration after retention cleanup.
+A different actor is tested on the installed site; site-key isolation is a
+component assertion at the database boundary, not a second installed multisite.
+
+The browser sends simultaneous authenticated HTTP requests and discards an actual
+completed creation response at the client boundary. A temporary, run-owned MU
+fixture keeps the concurrent claim active and corrupts one exact MCP request's
+confirmation after a real save, exercising core output validation and recovery.
+It never substitutes a successful save. Cleanup verifies/removes that exact file,
+owned requests/outcomes, galleries (including partial inserts without fixture
+metadata), users, pages and uploads, and restores activation/site settings.
+
+The installed MCP 0.4.1 wrapper's missing `data.type` schema generates known core
+warnings. The temporary fixture counts only those exact warnings for the owned
+actor and expected anonymous MCP permission-denial logs in cleanup evidence;
+validation uses the installed schema unchanged. Unexpected warnings/errors still
+reach `debug.log`. `debug-log.json` records log size before/after, new bytes and
+warning/fatal counts. No test clears the user's log or changes debug configuration.

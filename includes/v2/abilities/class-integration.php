@@ -13,23 +13,28 @@ final class Integration {
 		if ( ! function_exists( 'wp_register_ability' ) || ! function_exists( 'wp_register_ability_category' ) || ! function_exists( 'wp_get_ability' ) ) {
 			return;
 		}
+		add_action( 'modula_abilities_cleanup', array( Requests::class, 'cleanup' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
 	}
 
 	public static function register_category(): void {
-		wp_register_ability_category( 'modula', array( 'label' => __( 'Modula', 'modula-best-grid-gallery' ), 'description' => __( 'Read and discover Beta gallery administration.', 'modula-best-grid-gallery' ) ) );
+		wp_register_ability_category( 'modula', array( 'label' => __( 'Modula', 'modula-best-grid-gallery' ), 'description' => __( 'Discover and administer Beta galleries.', 'modula-best-grid-gallery' ) ) );
 	}
 
 	public static function register_abilities(): void {
-		$callbacks = array( 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
+		$callbacks = array( 'modula/create-gallery' => array( Creation::class, 'execute' ), 'modula/recover-request' => array( Requests::class, 'recover' ), 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$definition['category'] = 'modula';
-			$definition['execute_callback'] = array( __CLASS__, $callbacks[ $name ] );
+			$definition['execute_callback'] = is_array( $callbacks[ $name ] ) ? $callbacks[ $name ] : array( __CLASS__, $callbacks[ $name ] );
+			$readonly = 'modula/create-gallery' !== $name;
+			if ( in_array( $name, array( 'modula/create-gallery', 'modula/recover-request' ), true ) ) {
+				$definition['ability_class'] = Outcome_Ability::class;
+			}
 			$definition['permission_callback'] = array( __CLASS__, 'modula/read-gallery' === $name ? 'can_read_gallery' : 'can_discover' );
 			$definition['meta'] = array(
 				'mcp' => array( 'public' => true, 'type' => 'tool' ),
-				'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+				'annotations' => array( 'readonly' => $readonly, 'destructive' => false, 'idempotent' => true ),
 				'show_in_rest' => true,
 			);
 			wp_register_ability( $name, $definition );
@@ -47,7 +52,7 @@ final class Integration {
 		return self::can_discover() && self::can_read_post( $id );
 	}
 
-	private static function can_read_post( int $id ): bool {
+	public static function can_read_post( int $id ): bool {
 		$post = get_post( $id );
 		return $post && 'modula-gallery' === $post->post_type && current_user_can( 'edit_post', $id ) && ( 'private' !== $post->post_status || current_user_can( 'read_post', $id ) );
 	}
@@ -62,7 +67,7 @@ final class Integration {
 		return array( 'schema_version' => Contract::VERSION, 'page' => $page, 'per_page' => $size, 'total' => $total, 'total_pages' => (int) ceil( $total / $size ) );
 	}
 
-	private static function gallery( \WP_Post $post ): array {
+	public static function gallery( \WP_Post $post ): array {
 		return array(
 			'id' => (int) $post->ID, 'title' => (string) $post->post_title, 'status' => (string) $post->post_status,
 			'editor_url' => admin_url( 'post.php?post=' . $post->ID . '&action=edit' ),
@@ -99,12 +104,12 @@ final class Integration {
 			$ability = wp_get_ability( $name );
 			$operations[] = array(
 				'name' => $name, 'status' => $ability ? 'available' : 'unavailable',
-				'description' => $definition['description'], 'readonly' => true,
+				'description' => $definition['description'], 'readonly' => 'modula/create-gallery' !== $name,
 				'input_schema' => $definition['input_schema'], 'output_schema' => $definition['output_schema'],
 			);
 		}
 		// Semantic families deliberately have no registered or promised future ability name.
-		foreach ( array( 'gallery-mutations', 'albums', 'presets', 'media-organization', 'storage', 'proofing', 'ai', 'site-administration', 'request-recovery' ) as $family ) {
+		foreach ( array( 'gallery-mutations', 'albums', 'presets', 'media-organization', 'storage', 'proofing', 'ai', 'site-administration' ) as $family ) {
 			$operations[] = array( 'name' => $family, 'status' => 'planned', 'description' => 'Planned operation family; no executable ability is registered.', 'readonly' => false );
 		}
 		$operations[] = array( 'name' => 'classic-mutations', 'status' => 'unavailable', 'description' => 'Classic editing and automatic conversion are outside this integration.', 'readonly' => false );

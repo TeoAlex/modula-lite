@@ -55,7 +55,7 @@ if ( 'begin' === $action ) {
 	if ( count( $owned ) !== 2 || ! is_plugin_active( $owned['lite'] ) || version_compare( $plugins[ $owned['pro'] ]['Version'], '3.0.0', '<' ) ) {
 		WP_CLI::error( 'Expected active workspace Lite and installed Compatible Pro symlinks.' );
 	}
-	$state = array( 'run' => $run, 'active_plugins' => get_option( 'active_plugins' ), 'plugins' => $owned );
+	$state = array( 'run' => $run, 'active_plugins' => get_option( 'active_plugins' ), 'plugins' => $owned, 'ability_cleanup_event' => wp_next_scheduled( 'modula_abilities_cleanup' ), 'ability_cleanup_cursor' => get_option( 'modula_ability_cleanup_cursor', null ) );
 	if ( ! add_option( $key, $state, '', false ) ) {
 		WP_CLI::error( 'Another run owns the site lock. Recover that run before starting another.' );
 	}
@@ -84,10 +84,38 @@ if ( 'mode' === $action ) {
 }
 
 if ( 'restore' === $action || 'cleanup' === $action ) {
+	foreach ( $state['ability_site_options'] ?? array() as $option => $original ) {
+		if ( $original['exists'] ) { update_option( $option, $original['value'] ); } else { delete_option( $option ); }
+	}
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
+		$owned_actors = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
+		$actor_posts = $owned_actors ? get_posts( array( 'post_type' => 'modula-gallery', 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'author__in' => $owned_actors ) ) : array();
 		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
+		$ids = array_unique( array_merge( $ids, $actor_posts ) );
+		global $wpdb;
+		foreach ( $owned_actors as $actor ) {
+			// Test request ids all start with the owned run; derive exact actor/site keys.
+				foreach ( get_option( 'modula_e2e_ability_requests_' . $run, array() ) as $request ) {
+					$digest = hash( 'sha256', get_current_blog_id() . ':' . $actor . ':' . $request );
+					delete_option( \Modula\V2\Abilities\Requests::PREFIX . $digest );
+					delete_option( 'modula_ability_result_' . $digest );
+				}
+		}
+		delete_option( 'modula_e2e_ability_requests_' . $run );
+		$observed_adapter_warnings = (int) get_option( 'modula_e2e_adapter_warnings_' . $run, 0 );
+		$observed_adapter_denials = (int) get_option( 'modula_e2e_adapter_denials_' . $run, 0 );
+		delete_option( 'modula_e2e_adapter_warnings_' . $run );
+		delete_option( 'modula_e2e_adapter_denials_' . $run );
+		$fault_file = WPMU_PLUGIN_DIR . '/' . $run . '-abilities.php';
+		if ( is_file( $fault_file ) ) {
+			if ( hash_file( 'sha256', $fault_file ) !== hash_file( 'sha256', __DIR__ . '/abilities-faults.php' ) || ! unlink( $fault_file ) ) {
+				WP_CLI::error( 'Owned ability fault file could not be verified/removed; preserving recovery lock.' );
+			}
+		}
+		if ( empty( $state['ability_cleanup_event'] ) ) { wp_clear_scheduled_hook( 'modula_abilities_cleanup' ); }
+		if ( null === ( $state['ability_cleanup_cursor'] ?? null ) ) { delete_option( 'modula_ability_cleanup_cursor' ); } else { update_option( 'modula_ability_cleanup_cursor', $state['ability_cleanup_cursor'], false ); }
 		foreach ( $ids as $id ) {
 			if ( 'modula-gallery' === get_post_type( $id ) ) {
 				foreach ( get_comments( array( 'post_id' => $id, 'status' => 'all', 'fields' => 'ids' ) ) as $comment_id ) {
@@ -122,7 +150,16 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		}
 		delete_option( $key );
 	}
-	modula_e2e_output( array( 'active_plugins' => get_option( 'active_plugins' ), 'restored' => get_option( 'active_plugins' ) === $state['active_plugins'], 'cleaned' => 'cleanup' === $action, 'deleted_posts' => $ids ?? array(), 'deleted_users' => $users ?? array() ) );
+	modula_e2e_output( array( 'active_plugins' => get_option( 'active_plugins' ), 'restored' => get_option( 'active_plugins' ) === $state['active_plugins'], 'cleaned' => 'cleanup' === $action, 'observed_adapter_schema_warnings' => $observed_adapter_warnings ?? 0, 'observed_adapter_expected_denials' => $observed_adapter_denials ?? 0, 'deleted_posts' => $ids ?? array(), 'deleted_users' => $users ?? array() ) );
+	return;
+}
+
+if ( 'abilities-transport-prepare' === $action ) {
+	$fault_file = WPMU_PLUGIN_DIR . '/' . $run . '-abilities.php';
+	if ( ! is_file( $fault_file ) && ( ! wp_mkdir_p( WPMU_PLUGIN_DIR ) || ! copy( __DIR__ . '/abilities-faults.php', $fault_file ) ) ) {
+		WP_CLI::error( 'Owned ability transport fixture could not be installed.' );
+	}
+	modula_e2e_output( array( 'prepared' => true ) );
 	return;
 }
 
@@ -138,6 +175,11 @@ if ( 'abilities-native-without-mcp' === $action ) {
 		WP_CLI::error( 'Native discovery must work without the adapter loaded.' );
 	}
 	modula_e2e_output( array( 'adapter_loaded' => false, 'native' => $result ) );
+	return;
+}
+
+if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash', 'abilities-creation-native-only', 'abilities-creation-prepare' ), true ) ) {
+	require __DIR__ . '/abilities-creation.php';
 	return;
 }
 

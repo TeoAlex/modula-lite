@@ -1,0 +1,58 @@
+<?php
+/** Temporary MU fixture: faults are confined to this run's actor and exact request. */
+// This file is copied only by the locked Local runner and removed during cleanup.
+add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
+	if ( 'modula/create-gallery' !== $name ) {
+		return $args;
+	}
+	$callback = $args['execute_callback'];
+	$args['execute_callback'] = static function ( $input ) use ( $callback ) {
+		$result = call_user_func( $callback, $input );
+		$lock = get_option( 'modula_wordpress_e2e_lock' );
+		if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-http-output', $lock['run'] . '-pro-http-output' ), true ) && is_array( $result ) && 'succeeded' === $result['status'] ) {
+			unset( $result['gallery']['shortcode'] ); // Real core output-schema rejection after a real save.
+		}
+		return $result;
+	};
+	return $args;
+}, 10, 2 );
+add_action( 'wp_insert_post', static function ( $id, $post, $update ) {
+	$lock = get_option( 'modula_wordpress_e2e_lock' );
+	if ( ! $update && is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && in_array( $post->post_title, array( $lock['run'] . '-lite-concurrent', $lock['run'] . '-pro-concurrent' ), true ) ) {
+		usleep( 800000 ); // Keep the actual claim active while other HTTP workers enter.
+	}
+}, 999, 3 );
+
+// Observe the installed adapter defect without duplicating known warnings into
+// the user's debug.log. The real schema/validation remains unchanged.
+$modula_e2e_previous_handler = null;
+$modula_e2e_previous_handler = set_error_handler( static function ( $level, $message, $file, $line ) use ( &$modula_e2e_previous_handler ) {
+	$lock = function_exists( 'get_option' ) ? get_option( 'modula_wordpress_e2e_lock' ) : null;
+	if ( ( ( E_WARNING === $level && 'Undefined array key "type"' === $message && ABSPATH . 'wp-includes/rest-api.php' === $file ) || ( E_USER_NOTICE === $level && false !== strpos( $message, 'rest_validate_value_from_schema' ) && false !== strpos( $message, 'schema keyword for output[data]' ) ) ) && is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] ) {
+		foreach ( debug_backtrace( DEBUG_BACKTRACE_PROVIDE_OBJECT | DEBUG_BACKTRACE_IGNORE_ARGS, 16 ) as $frame ) {
+			if ( isset( $frame['object'] ) && $frame['object'] instanceof WP_Ability && 'mcp-adapter/execute-ability' === $frame['object']->get_name() ) {
+				$key = 'modula_e2e_adapter_warnings_' . $lock['run'];
+				update_option( $key, (int) get_option( $key, 0 ) + 1, false );
+				return true;
+			}
+		}
+	}
+	return $modula_e2e_previous_handler ? call_user_func( $modula_e2e_previous_handler, $level, $message, $file, $line ) : false;
+}, E_WARNING | E_USER_NOTICE );
+add_filter( 'mcp_adapter_default_server_config', static function ( $config ) {
+	if ( ! class_exists( 'Modula_E2E_Expected_Access_Log', false ) ) {
+		class Modula_E2E_Expected_Access_Log extends \WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler {
+			public function log( string $message, array $context = array(), string $type = 'error' ): void {
+				$lock = get_option( 'modula_wordpress_e2e_lock' );
+				if ( is_array( $lock ) && ( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' ) === $lock['run'] && 0 === get_current_user_id() && 0 === strpos( $message, 'Permission denied for MCP API access.' ) && array( 'HttpTransport::check_permission' ) === $context ) {
+					$key = 'modula_e2e_adapter_denials_' . $lock['run'];
+					update_option( $key, (int) get_option( $key, 0 ) + 1, false );
+					return;
+				}
+				parent::log( $message, $context, $type );
+			}
+		}
+	}
+	$config['error_handler'] = Modula_E2E_Expected_Access_Log::class;
+	return $config;
+} );

@@ -1,5 +1,5 @@
 <?php
-/** Native read contracts and closed projections, shared by every transport. */
+/** Native operation contracts and closed projections, shared by every transport. */
 namespace Modula\V2\Abilities;
 
 use Modula\V2\Settings\Registry;
@@ -147,6 +147,25 @@ final class Contract {
 		return 'number' === $type && ( is_int( $value ) || is_float( $value ) ) ? $value : null;
 	}
 
+	public static function request_id_schema(): array {
+		return array( 'type' => 'string', 'minLength' => 16, 'maxLength' => 128, 'pattern' => '^[A-Za-z0-9_-]+$' );
+	}
+
+	public static function outcome_schema(): array {
+		$gallery = self::gallery_schema();
+		$gallery['properties']['public_url'] = array( 'type' => 'string' );
+		return self::object( array(
+			'schema_version' => array( 'type' => 'string', 'enum' => array( self::VERSION ) ),
+			'request_id' => array( 'type' => 'string' ),
+			'operation' => array( 'type' => 'string' ),
+			'status' => array( 'type' => 'string', 'enum' => array( 'succeeded', 'rejected', 'in_progress', 'uncertain', 'expired', 'not_found', 'conflict', 'forbidden' ) ),
+			'code' => array( 'type' => 'string' ), 'message' => array( 'type' => 'string' ),
+			'reconciliation' => array( 'type' => 'string' ),
+			'expires_at' => array( 'type' => 'integer' ),
+			'gallery' => $gallery,
+		), array( 'schema_version', 'request_id', 'operation', 'status', 'code', 'message', 'reconciliation' ) );
+	}
+
 	public static function definitions(): array {
 		$page = self::pagination();
 		$list_input = $page + array(
@@ -170,6 +189,11 @@ final class Contract {
 			'extensions' => array( 'type' => 'object', 'additionalProperties' => $feature ),
 		), array( 'lite_version', 'pro_version', 'compatible_pro', 'license_status', 'license_source', 'extensions' ) );
 		return array(
+			'modula/create-gallery' => array( 'label' => 'Create a Beta gallery', 'description' => 'Create one Beta gallery from 1–100 existing image attachments with explicit draft/publish intent. Recover the same request for 30 days; never retry uncertain effects with a new identity.',
+				'input_schema' => self::object( array( 'request_id' => self::request_id_schema(), 'title' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 200 ), 'status' => array( 'type' => 'string', 'enum' => array( 'draft', 'publish' ) ), 'attachment_ids' => array( 'type' => 'array', 'minItems' => 1, 'maxItems' => 100, 'uniqueItems' => true, 'items' => array( 'type' => 'integer', 'minimum' => 1 ) ) ), array( 'request_id', 'title', 'status', 'attachment_ids' ) ),
+				'output_schema' => self::outcome_schema() ),
+			'modula/recover-request' => array( 'label' => 'Recover a Modula request', 'description' => 'Read an actor/site-isolated request outcome with current permissions. Expired and interrupted identities cannot execute anew.',
+				'input_schema' => self::object( array( 'request_id' => self::request_id_schema() ), array( 'request_id' ) ), 'output_schema' => self::outcome_schema() ),
 			'modula/discover' => array( 'label' => 'Discover Modula operations', 'description' => 'Read operation contracts and stored feature availability. Discovery does not authorize a target.',
 				'input_schema' => self::object( $page ) + array( 'default' => array( 'page' => 1, 'per_page' => 20 ) ), 'output_schema' => self::object( self::page_output() + array( 'operations' => array( 'type' => 'array', 'items' => $operation ), 'features' => $features ), array_merge( array_keys( self::page_output() ), array( 'operations', 'features' ) ) ) ),
 			'modula/list-galleries' => array( 'label' => 'List Beta galleries', 'description' => 'List Beta galleries the actor can administer, with access-filtered totals and pagination.',
