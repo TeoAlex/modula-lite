@@ -15,12 +15,39 @@ $id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' =
 $ids = array_column( $catalog['attachments'], 'id' );
 $rows = array(
  array( 'itemKind' => 'content_block', 'embeddedId' => 'composition-block', 'blockTitle' => 'Preserved block', 'blockBodyHtml' => '<p>Unchanged body</p>', 'width' => 2, 'height' => 2, 'gridX' => 0, 'gridY' => 0 ),
- array( 'id' => $ids[0], 'link' => '', 'target' => 0, 'width' => 2, 'height' => 2, 'gridX' => 4, 'gridY' => 0 ),
+ array( 'id' => $ids[0], 'width' => 2, 'height' => 2, 'gridX' => 4, 'gridY' => 0 ),
  array( 'id' => $ids[1], 'link' => '', 'target' => 0, 'width' => 2, 'height' => 2 ),
  array( 'itemKind' => 'shortcode', 'embeddedId' => 'composition-shortcode', 'shortcodeRaw' => '[caption]Retained shortcode[/caption]', 'width' => 2, 'height' => 2, 'gridX' => 8, 'gridY' => 0 ),
- array( 'id' => $ids[2], 'link' => '', 'target' => 0, 'width' => 2, 'height' => 2, 'gridX' => 10, 'gridY' => 0 ),
+ array( 'id' => $ids[2], 'width' => 2, 'height' => 2, 'gridX' => 10, 'gridY' => 0 ),
 );
 \Modula\V2\Meta_Sync::persist_merged_gallery_items( $id, $rows, false );
+// Keep sparse image rows: rendering must supply the attachment link without PHP warnings.
+$classical = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => $prefix . 'sparse-classic', 'post_author' => $users[0], 'meta_input' => array( 'modula-images' => array( $rows[1], $rows[4] ), 'modula-settings' => get_post_meta( $id, 'modula-settings', true ) ) ) );
+$link_warnings = array();
+set_error_handler( static function ( $severity, $message, $file ) use ( &$link_warnings ) {
+ if ( E_WARNING === $severity && 'Undefined array key "link"' === $message && 'modula-helper-functions.php' === basename( $file ) ) {
+  $link_warnings[] = $message;
+  return true;
+ }
+ return false;
+} );
+try {
+ foreach ( array( $id, $classical ) as $render_id ) {
+  $html = do_shortcode( '[modula id="' . $render_id . '"]' );
+  modula_composition_assert( '' !== $html, 'Sparse Beta and classic shortcode output must render.' );
+ }
+ foreach ( array( 'external-url', 'attachment-page' ) as $click_mode ) {
+  foreach ( array( array(), array( 'link' => null ), array( 'link' => '' ), array( 'link' => 'https://example.invalid/composition', 'target' => 1 ) ) as $link_fields ) {
+   $link_data = modula_check_lightboxes_and_links( array(), array_merge( array( 'id' => $ids[0] ), $link_fields ), array( 'lightbox' => $click_mode ) );
+   $expected_href = ! empty( $link_fields['link'] ) ? $link_fields['link'] : get_attachment_link( $ids[0] );
+   modula_composition_assert( $expected_href === $link_data['link_attributes']['href'], 'Missing, null and empty links use the attachment fallback; explicit links are preserved.' );
+   if ( ! empty( $link_fields['target'] ) ) { modula_composition_assert( '_blank' === $link_data['link_attributes']['target'], 'Custom link target is preserved.' ); }
+  }
+ }
+} finally {
+ restore_error_handler();
+}
+modula_composition_assert( array() === $link_warnings, 'Sparse image rendering must not emit undefined link warnings: ' . count( $link_warnings ) );
 $page_id = modula_e2e_insert( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $prefix . 'page', 'post_content' => '[modula id="' . $id . '"]' ) );
 $reference = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => $prefix . 'shared', 'post_author' => $users[0], 'meta_input' => array( '_modula_beta' => '1' ) ) );
 \Modula\V2\Meta_Sync::apply_new_beta_gallery_create_defaults( $reference );
@@ -119,4 +146,4 @@ $sparse_added = $ability->execute( array( 'request_id' => $prefix . 'sparse', 'i
 modula_composition_assert( 'succeeded' === $sparse_added['status'], 'Image add supports sparse existing Beta galleries.' );
 modula_composition_assert( $grouped_before === get_post_meta( $sparse_id, 'modula_settings_v2', true ) && $flat_before === get_post_meta( $sparse_id, 'modula-settings', true ), 'Image preparation must not repair or replace unrelated gallery settings.' );
 if ( 'abilities-composition-native-only' === $action ) { modula_composition_assert( ! class_exists( '\WP\MCP\Core\McpAdapter' ), 'MCP must be absent.' ); }
-modula_e2e_output( array( 'input' => $input, 'outcome' => $out, 'final' => $final, 'page' => get_permalink( $page_id ), 'reference_id' => $reference, 'reference_page' => get_permalink( $reference_page ), 'shared' => $shared_before, 'adapter_loaded' => class_exists( '\WP\MCP\Core\McpAdapter' ) ) );
+modula_e2e_output( array( 'input' => $input, 'outcome' => $out, 'final' => $final, 'page' => get_permalink( $page_id ), 'reference_id' => $reference, 'reference_page' => get_permalink( $reference_page ), 'shared' => $shared_before, 'fallback_links' => array( get_attachment_link( $ids[0] ), get_attachment_link( $ids[2] ) ), 'adapter_loaded' => class_exists( '\WP\MCP\Core\McpAdapter' ) ) );

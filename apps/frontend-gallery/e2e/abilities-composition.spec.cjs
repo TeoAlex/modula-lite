@@ -114,6 +114,11 @@ test('native image add survives editor reopen and is visible anonymously', async
 				`#modula-${id} a[href="https://example.invalid/composition"]`
 			)
 		).toHaveAttribute('target', '_blank');
+		for (const href of result.fallback_links) {
+			await expect(
+				publicPage.locator(`#modula-${id} a[href="${href}"]`)
+			).toHaveCount(1);
+		}
 		await evidence.capture(publicPage, 'composition-custom-grid');
 		await publicPage.goto(result.reference_page);
 		await expect(
