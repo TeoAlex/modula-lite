@@ -298,6 +298,7 @@ async function main() {
 						'abilities-discovery.spec.cjs',
 						'abilities-creation.spec.cjs',
 						'abilities-settings.spec.cjs',
+						'abilities-composition.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -368,6 +369,25 @@ async function main() {
 						`${mode}/abilities-settings-native-only.json`,
 						wordpress(
 							'abilities-settings-native-only',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-composition.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-composition.json`,
+						wordpress('abilities-composition', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-composition-native-only.json`,
+						wordpress(
+							'abilities-composition-native-only',
 							{ MODULA_E2E_MODE: mode },
 							['--skip-plugins=mcp-adapter']
 						)

@@ -12,6 +12,7 @@ Modula does not bundle a transport or create credentials.
 | `modula/discover`        | `page`, `per_page`                                         | A page of operation contracts plus stored Lite/Compatible Pro/extension state. Read only. |
 | `modula/list-galleries`  | `page`, `per_page`, optional `search` and `status`         | A page of accessible Beta gallery summaries. Read only.                                   |
 | `modula/create-gallery`  | Required `request_id`, `title`, `status`, `attachment_ids` | Create exactly one Beta gallery with explicit publication; recoverable outcome.           |
+| `modula/update-gallery-images` | Required `request_id`, integer `id`, `revision`, ordered `changes` | Patch image membership, presentation and custom-grid cells; preserve other rows and shared media. |
 | `modula/update-gallery` | Required `request_id`, integer `id`, `revision`; `metadata` and/or `settings` | Patch selected Beta gallery fields, rejecting stale or invalid targets; recoverable outcome. |
 | `modula/recover-request` | Required `request_id`                                      | Read the same actor/site request outcome with current permissions.                        |
 | `modula/read-gallery`    | Required integer `id`, `page`, `per_page`                  | Gallery summary, safe grouped settings, and a page of permitted stored items. Read only.  |
@@ -319,3 +320,64 @@ under the same identity returns `request_payload_mismatch`. The shared 30-day
 recovery, permission rechecks, expiry tombstones and post-effect output-validation
 uncertainty rules also apply to patches. Recovery is an outcome lookup, so obtain
 a new read before making another edit.
+
+## Image composition patches
+
+`modula/update-gallery-images` requires `request_id`, positive integer gallery
+`id`, the opaque `revision` from `modula/read-gallery`, and an ordered `changes`
+list containing 1–100 entries. The whole proposal is validated before target
+writes. This is a patch against the complete stored catalog, never a replacement
+of the caller's read page. Omitted rows and unrequested fields remain intact,
+including stored content blocks, shortcode rows and items outside the read page.
+
+Each change has `action` and positive integer attachment `id`:
+
+- `add`: the attachment must not already occur in the gallery. Optional `fields`
+  customize the new image. Append by default, or insert immediately before the
+  image identified by optional `before_id`.
+- `update`: patch the named image with required, nonempty `fields`.
+- `remove`: remove only that gallery membership; accepts no fields or anchor.
+- `move`: move the named image immediately before optional `before_id`, or append
+  it to the complete mixed catalog when omitted. Accepts no fields.
+
+Changes execute in list order against the proposed catalog. Existing duplicates
+are never resolved by guessing: targeting an ambiguous identity is rejected.
+`before_id` must identify one other accessible existing image at that step;
+embedded rows are preserved but cannot be targets or anchors in this operation.
+Every changed image and anchor must be an existing WordPress image attachment
+with the actor's current read/edit capability. Current gallery object permissions
+(including Roles customization) are required for execution, replay and recovery.
+No creation or publication capability is required to edit existing composition.
+
+`fields` supports only the following closed set:
+
+| Fields | Accepted values |
+| --- | --- |
+| `width`, `height` | Integer custom-grid spans: width 2–12, height 2–1000. |
+| `gridX`, `gridY` | Integer zero-based origins: X 0–10, Y 0–100000. The resulting row needs both coordinates and `gridX + width <= 12`. |
+| `gridLocked` | Integer 0 or 1. |
+| `halign`, `valign` | `left`/`center`/`right`; `top`/`middle`/`bottom`. |
+| `tile_image_fit` | `cover` or `contain`. |
+| `link`, `target` | Safe URL up to 2000 characters (http, https, mailto, tel or an unchanged safe relative URL); target integer `0` (same tab) or `1` (new tab). Empty link clears it. |
+
+Custom-grid uses its existing 12-column canvas. Changed cells may not overlap
+another explicitly placed image or embedded item in the final proposal; unplaced
+items retain the existing automatic packing behavior. Cells can be swapped in a
+single request because collision checks use the final proposal. Other gallery
+types keep their normal layout behavior while retaining saved custom-grid cells.
+Numeric strings, unknown fields, invalid action/field combinations and invalid
+cells reject the complete target. Shared `title`, `description`, `caption` and
+`alt` and focal/crop metadata are not writable here. Add derives current media text; composition never
+writes attachment text, deletes attachment posts/bytes, sends email, applies
+watermarks or invokes providers. Bound galleries are rejected with
+`unsupported_bound_target`; their source/exclusion semantics belong to later
+bound operations. Classic galleries and trash are unsupported.
+
+The output uses the existing version-1 recoverable outcome schema, with operation
+`modula/update-gallery-images` and a confirmed gallery revision on success.
+Replay returns the original outcome even after later edits, without repeating
+add/remove/move. Changed input under one request identity conflicts. Current
+permissions on the gallery and originally referenced media apply to recovery.
+Gallery, composition, relevant attachment and provider/organization state changes
+invalidate the read revision. The same transaction/admission/30-day retention and
+uncertain-output contracts used by metadata/settings patches apply here.

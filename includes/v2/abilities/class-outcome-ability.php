@@ -18,7 +18,7 @@ final class Outcome_Ability extends \WP_Ability {
 				}
 			}
 		}
-		if ( 'modula/update-gallery' === $this->get_name() && ! Settings_Contract::strict_types( $input, Contract::definitions()['modula/update-gallery']['input_schema'] ) ) {
+		if ( in_array( $this->get_name(), array( 'modula/update-gallery', Composition::OPERATION ), true ) && ! Settings_Contract::strict_types( $input, Contract::definitions()[ $this->get_name() ]['input_schema'] ) ) {
 			return new \WP_Error( 'ability_invalid_input', 'Patch fields require their declared JSON types and current feature availability.' );
 		}
 		return parent::validate_input( $input );

@@ -195,6 +195,11 @@ if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash',
 	return;
 }
 
+if ( in_array( $action, array( 'abilities-composition', 'abilities-composition-native-only' ), true ) ) {
+	require __DIR__ . '/abilities-composition.php';
+	return;
+}
+
 if ( in_array( $action, array( 'abilities-settings', 'abilities-settings-native-only' ), true ) ) {
 	require __DIR__ . '/abilities-settings.php';
 	return;

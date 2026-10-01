@@ -467,3 +467,18 @@ owned folders are tracked by their fresh test actor and removed during shared
 cleanup, including interrupted setup. These checks do not prove remote transfers.
 The runner's lock, asset hashes, activation restoration, request cleanup,
 exact MU-file removal and debug evidence apply to this scenario.
+
+
+### Image composition patches
+
+Use `--spec abilities-composition.spec.cjs` for `modula/update-gallery-images`.
+It reuses the shared lock, owned actors/content, native and authenticated MCP
+clients, Lite/Pro modes, served asset checks and cleanup. Native checks cover
+ordered add/update/remove/move, whole-target rejection, embedded preservation,
+shared attachment text/bytes, stale gallery/media revisions, current permissions,
+bound/classic refusal, no implicit settings repair and replay after later changes. A fresh process skips MCP.
+The browser reopens the editor, checks custom-grid geometry anonymously and media
+text shared by a second gallery, the rendered custom-URL target, executes MCP patches from a partial read,
+recovers post-save output-schema failure and exercises simultaneous patches and
+an ordinary editor composition save. The existing exact-request MU fixture only
+corrupts confirmation after a real write; successful persistence remains real.

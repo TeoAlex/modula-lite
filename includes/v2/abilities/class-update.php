@@ -12,10 +12,11 @@ final class Update {
 		return Integration::can_discover() && Integration::can_read_post( $id ) && $type && ( 'publish' !== $status && 'private' !== $status || current_user_can( $type->cap->publish_posts ) );
 	}
 	private static function outcome( array $input, string $status, string $code = '', string $message = '' ): array {
-		return Requests::outcome( $input['request_id'], $status, $code, $message, self::OPERATION );
+		return Requests::outcome( $input['request_id'], $status, $code, $message, isset( $input['changes'] ) ? Composition::OPERATION : self::OPERATION );
 	}
 	public static function execute( array $input ): array {
-		$existing = Requests::existing( $input, self::OPERATION );
+		$operation = isset( $input['changes'] ) ? Composition::OPERATION : self::OPERATION;
+		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing;
 		}
@@ -29,7 +30,7 @@ final class Update {
 		if ( get_post_meta( $id, '_modula_bind_target_type', true ) ) {
 			return self::outcome( $input, 'rejected', 'unsupported_bound_target', 'Bound gallery mutations require the source-aware bound operations in their own delivery stage.' );
 		}
-		if ( empty( $input['metadata'] ) && empty( $input['settings'] ) ) {
+		if ( empty( $input['metadata'] ) && empty( $input['settings'] ) && empty( $input['changes'] ) ) {
 			return self::outcome( $input, 'rejected', 'empty_patch', 'Provide metadata or settings to change.' );
 		}
 		if ( isset( $input['metadata']['title'] ) && '' === trim( sanitize_text_field( $input['metadata']['title'] ) ) ) {
@@ -47,7 +48,7 @@ final class Update {
 				return self::outcome( $input, 'rejected', 'invalid_settings', $valid->get_error_message() );
 			}
 		}
-		$existing = Requests::claim( $input, self::OPERATION );
+		$existing = Requests::claim( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing;
 		}
@@ -64,6 +65,20 @@ final class Update {
 			}
 			if ( ! self::can_update( $id, $input['metadata']['status'] ?? '' ) || ! Beta_Settings::is_beta_gallery( $id ) ) {
 				throw new \RuntimeException( 'Access changed.' );
+			}
+			if ( isset( $input['changes'] ) ) {
+				Revision::lock_attachments( Composition::referenced_attachment_ids( $input['changes'] ) );
+				$items = Composition::prepare( $id, $input['changes'] );
+				if ( is_wp_error( $items ) ) {
+					Revision::end( false );
+					$transaction = false;
+					return Requests::finish( $input['request_id'], self::outcome( $input, 'rejected', $items->get_error_code(), $items->get_error_message() ) );
+				}
+				Meta_Sync::persist_prepared_gallery_items( $id, $items );
+				Revision::clear_cache();
+				if ( Meta_Sync::get_images_v2( $id ) !== $items ) {
+					throw new \RuntimeException( 'Composition differs from requested values.' );
+				}
 			}
 			Meta_Sync::with_canonical_gallery_write( $id, static function () use ( $id, $settings, $input ) {
 				if ( $settings ) {

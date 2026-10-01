@@ -80,7 +80,7 @@ final class Requests {
 		if ( $record ) {
 			return self::replay( $input, $record, $operation );
 		}
-		$record = array( 'operation' => $operation, 'fingerprint' => self::fingerprint( $input, $operation ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => $input['attachment_ids'] ?? array(), 'publication' => $input['status'] ?? ( $input['metadata']['status'] ?? '' ), 'target' => $input['id'] ?? 0 );
+		$record = array( 'operation' => $operation, 'fingerprint' => self::fingerprint( $input, $operation ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => $input['attachment_ids'] ?? ( isset( $input['changes'] ) ? Composition::referenced_attachment_ids( $input['changes'] ) : array() ), 'publication' => $input['status'] ?? ( $input['metadata']['status'] ?? '' ), 'target' => $input['id'] ?? 0 );
 		// The unique option_name is the cross-process admission lock. Never steal it.
 		if ( add_option( self::key( $request ), $record, '', false ) ) {
 			if ( ! wp_next_scheduled( 'modula_abilities_cleanup' ) ) {
@@ -140,7 +140,7 @@ final class Requests {
 			return self::outcome( $request, 'not_found', 'request_not_found', 'No request exists for this actor and site.' );
 		}
 		// Identity is never an access token. Recheck the original operation and every target.
-		if ( ( 'modula/update-gallery' === $record['operation'] ? ! Update::can_update( $record['target'], $record['publication'] ) : ! Creation::can_create( $record['publication'] ) ) || ( $record['target'] && ! Integration::can_read_post( $record['target'] ) ) || ! Creation::can_use_attachments( $record['attachment_ids'] ) ) {
+		if ( ( in_array( $record['operation'], array( 'modula/update-gallery', Composition::OPERATION ), true ) ? ! Update::can_update( $record['target'], $record['publication'] ) : ! Creation::can_create( $record['publication'] ) ) || ( $record['target'] && ! Integration::can_read_post( $record['target'] ) ) || ! Creation::can_use_attachments( $record['attachment_ids'] ) ) {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, gallery and attachment permissions are required.', $record['operation'] );
 		}
 		if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) {

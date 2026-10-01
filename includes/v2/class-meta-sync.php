@@ -374,7 +374,12 @@ class Meta_Sync {
 		}
 
 		$normalized = Images\Adapter::normalize_mixed_items_for_v2_storage( $items );
-		$v1_rows    = Images\Adapter::extract_v1_image_rows_from_mixed( $normalized );
+		return self::persist_prepared_gallery_items( $post_id, $normalized );
+	}
+
+	/** Persist an already prepared full catalog, preserving untouched rows and attachment text. */
+	public static function persist_prepared_gallery_items( int $post_id, array $normalized ) {
+		$v1_rows = Images\Adapter::extract_v1_image_rows_from_mixed( $normalized );
 
 		if ( class_exists( 'Modula_Gallery_Upload', false ) ) {
 			$upload = \Modula_Gallery_Upload::get_instance();

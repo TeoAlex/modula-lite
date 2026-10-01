@@ -76,6 +76,17 @@ final class Revision {
 		$config = self::query( "SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name IN ('wpchill_folders_storage_connections','wpchill_folders_storage_maps','modula_pro_active_extensions','modula_pro_current_plan','modula_pro_license_data') ORDER BY option_name" . $suffix );
 		return hash( 'sha256', wp_json_encode( array( $posts, $metadata, $terms, $library, $config ) ) );
 	}
+	/** Newly added media is not part of the old revision, but must remain stable during the write. */
+	public static function lock_attachments( array $ids ): void {
+		global $wpdb;
+		$ids = array_unique( array_map( 'absint', $ids ) );
+		sort( $ids );
+		$list = implode( ',', $ids );
+		self::query( "SELECT ID FROM {$wpdb->posts} WHERE ID IN ($list) ORDER BY ID FOR UPDATE" );
+		self::query( "SELECT meta_id FROM {$wpdb->postmeta} WHERE post_id IN ($list) ORDER BY post_id,meta_id FOR UPDATE" );
+		self::$locked_ids = array_unique( array_merge( self::$locked_ids, $ids ) );
+		self::clear_cache();
+	}
 	private static function require_transactional_table( string $table ): void {
 		global $wpdb;
 		$engine = $wpdb->get_row( $wpdb->prepare( 'SHOW TABLE STATUS WHERE Name = %s', $table ), ARRAY_A );

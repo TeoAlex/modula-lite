@@ -23,12 +23,12 @@ final class Integration {
 	}
 
 	public static function register_abilities(): void {
-		$callbacks = array( 'modula/update-gallery' => array( Update::class, 'execute' ), 'modula/create-gallery' => array( Creation::class, 'execute' ), 'modula/recover-request' => array( Requests::class, 'recover' ), 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
+		$callbacks = array( Composition::OPERATION => array( Composition::class, 'execute' ), 'modula/update-gallery' => array( Update::class, 'execute' ), 'modula/create-gallery' => array( Creation::class, 'execute' ), 'modula/recover-request' => array( Requests::class, 'recover' ), 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$definition['category'] = 'modula';
 			$definition['execute_callback'] = is_array( $callbacks[ $name ] ) ? $callbacks[ $name ] : array( __CLASS__, $callbacks[ $name ] );
 			$readonly = ! Contract::is_mutation( $name );
-			if ( in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', 'modula/recover-request' ), true ) ) {
+			if ( in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', Composition::OPERATION, 'modula/recover-request' ), true ) ) {
 				$definition['ability_class'] = Outcome_Ability::class;
 			}
 			$definition['permission_callback'] = array( __CLASS__, 'modula/read-gallery' === $name ? 'can_read_gallery' : 'can_discover' );
