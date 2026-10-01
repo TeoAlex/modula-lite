@@ -12,6 +12,7 @@ Modula does not bundle a transport or create credentials.
 | `modula/discover`        | `page`, `per_page`                                         | A page of operation contracts plus stored Lite/Compatible Pro/extension state. Read only. |
 | `modula/list-galleries`  | `page`, `per_page`, optional `search` and `status`         | A page of accessible Beta gallery summaries. Read only.                                   |
 | `modula/create-gallery`  | Required `request_id`, `title`, `status`, `attachment_ids` | Create exactly one Beta gallery with explicit publication; recoverable outcome.           |
+| `modula/update-gallery-items` | Required `request_id`, integer `id`, `revision`, ordered `item_changes` | Author content blocks/shortcode items and mixed order, preserving image membership and shared media. |
 | `modula/update-gallery-images` | Required `request_id`, integer `id`, `revision`, ordered `changes` | Patch image membership, presentation and custom-grid cells; preserve other rows and shared media. |
 | `modula/update-gallery` | Required `request_id`, integer `id`, `revision`; `metadata` and/or `settings` | Patch selected Beta gallery fields, rejecting stale or invalid targets; recoverable outcome. |
 | `modula/recover-request` | Required `request_id`                                      | Read the same actor/site request outcome with current permissions.                        |
@@ -381,3 +382,69 @@ permissions on the gallery and originally referenced media apply to recovery.
 Gallery, composition, relevant attachment and provider/organization state changes
 invalidate the read revision. The same transaction/admission/30-day retention and
 uncertain-output contracts used by metadata/settings patches apply here.
+
+
+## Content blocks and shortcode items
+
+`modula/update-gallery-items` is available in Lite and Compatible Pro, matching
+the gallery editor. Content Galleries intake and Advanced Shortcodes are separate
+features, not prerequisites for these gallery items. No extension is enabled or
+installed by the operation. Existing authored items remain readable through
+`modula/read-gallery`, which returns stored source without rendering shortcodes,
+repairing metadata or loading external content.
+
+Input is `{ request_id, id, revision, item_changes }`. The gallery ID is an actual
+JSON integer. `item_changes` contains 1–100 ordered changes against the complete
+stored catalog, including items outside the caller's read page. Unknown fields,
+wrong JSON types, invalid kind-specific fields and invalid proposals reject the
+whole target. The output is the same recoverable outcome schema as
+`modula/update-gallery`, with `operation: "modula/update-gallery-items"` and the
+saved gallery/revision on success. The standard 30-day recovery, actor/site
+isolation, current target permissions, stale revision and uncertain-output rules
+apply. Classic, trashed and bound galleries are unsupported. Editing an existing
+gallery does not require creation or publication permission.
+
+| Action | Required and optional fields | Effect |
+| --- | --- | --- |
+| `add` | String `id`, `kind` (`content_block` or `shortcode`); optional `fields`, `before_id` | Insert one new authored item, before an existing item or at the end. |
+| `update` | Existing string `id`, nonempty `fields` | Patch only selected content/presentation fields. |
+| `remove` | Existing string `id` | Remove only that content block or shortcode item. |
+| `move` | Existing string or integer `id`; optional `before_id` | Move an authored item or image before another item, or to the end. |
+
+String identities are caller-assigned, stable and gallery-local: 1–100 ASCII
+letters, digits, underscores or hyphens, starting with a letter or digit. Numeric
+strings and the reserved `video_template_` prefix are rejected. An integer is an
+image attachment identity; images can only move here. Use
+`modula/update-gallery-images` to add/remove/update images. Kinds and identities
+cannot be changed. Duplicate or ambiguous identities, self/missing anchors and
+video-template targets are rejected. Changes run sequentially, so a later change
+can refer to an item added earlier in the same proposal. Mixed-order persistence
+also updates the existing attachment-occurrence anchors used by ordinary editor
+saves; it does not edit unrelated authored content.
+
+Both kinds support `width`, `height`, `gridX`, `gridY`, `gridLocked`, with the same
+bounds and final-proposal overlap rules as image patches. New content blocks
+start at 4×2 with `rgba(232, 234, 237, 1)` background; new shortcode items start at
+2×2. Omitted origins stay unplaced. Existing omitted fields are preserved.
+
+Content block fields are `title` (200 characters), `description` (5,000),
+`blockBodyHtml` (50,000), `blockBackgroundColor` (80), `blockTextColor` (empty or
+3/6-digit hex), `blockPaddingPreset` (`tight`, `default`, `medium`, `generous`),
+`blockFontPreset` (existing editor font keys), `blockBackgroundImageId` (accessible
+image attachment or 0 to clear), `blockBackgroundOverlayOpacity` (integer 0–100),
+`blockBackgroundSize` (`cover`, `contain`, `auto`), `blockBackgroundPosition`
+(`center`, `top`, `bottom`, `left`, `right`, or corner names separated by a space),
+and `blockBackgroundRepeat` (`no-repeat`, `repeat`, `repeat-x`, `repeat-y`).
+Background colors use the existing hex/rgb/rgba/transparent sanitizer. Unsupported
+colors are rejected. Title, description and body reuse the editor's sanitizers,
+including supported body HTML and preserved shortcode tokens. Empty text clears
+that field. Shortcode items accept `shortcodeRaw` (10,000 characters), sanitized
+as existing textarea source. No render callback executes during these writes or
+administrative reads; normal editor preview and visitor rendering can execute
+stored shortcodes through the existing rendering path.
+
+Image targets/anchors and explicitly supplied background images require current
+attachment read/edit permission. Recovery rechecks those recorded references.
+Existing gallery/media revisions include background attachment state. These
+patches never synchronize authored text onto shared attachments, replace files,
+change image membership, publish the gallery, or render the source during a read.

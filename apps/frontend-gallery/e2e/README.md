@@ -482,3 +482,20 @@ text shared by a second gallery, the rendered custom-URL target, executes MCP pa
 recovers post-save output-schema failure and exercises simultaneous patches and
 an ordinary editor composition save. The existing exact-request MU fixture only
 corrupts confirmation after a real write; successful persistence remains real.
+
+
+### Content blocks and shortcode items
+
+Use `--spec abilities-embedded.spec.cjs` for `modula/update-gallery-items` in Lite
+and Compatible Pro. It reuses the shared runner/lock, owned fixtures, native and
+authenticated official MCP clients, asset identities, cleanup and debug-log
+evidence. Native checks run with and without MCP and cover stable authored
+identities, mixed image/content/shortcode order, kind-specific sanitization,
+whole-target rejection, permissions, replay/conflicts, shared attachment text and
+bytes, background references and administrative reads that never render shortcodes.
+The browser saves/reopens the real editor, checks anonymous custom-grid content,
+order and presentation, authors via MCP from a partial read, recovers a real
+post-save output failure and races native requests with an ordinary editor save.
+The existing exact-request MU fixture pauses the real write/corrupts confirmation;
+it never substitutes successful persistence. Content items have no dedicated Pro
+extension gate; their current Lite availability is intentional.

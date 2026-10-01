@@ -99,6 +99,12 @@ final class Settings_Contract {
 	/** Core accepts numeric strings; mutations require actual JSON types recursively. */
 	public static function strict_types( $value, array $schema ): bool {
 		$type = $schema['type'];
+		if ( is_array( $type ) ) {
+			foreach ( $type as $candidate ) {
+				if ( self::strict_types( $value, array_replace( $schema, array( 'type' => $candidate ) ) ) ) { return true; }
+			}
+			return false;
+		}
 		if ( 'object' === $type ) {
 			if ( ! is_array( $value ) || ( $value && array_values( $value ) === $value ) ) {
 				return false;

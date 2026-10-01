@@ -2,7 +2,7 @@
 /** Temporary MU fixture: faults are confined to this run's actor and exact request. */
 // This file is copied only by the locked Local runner and removed during cleanup.
 add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
-	if ( ! in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images' ), true ) ) {
+	if ( ! in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items' ), true ) ) {
 		return $args;
 	}
 	$callback = $args['execute_callback'];
@@ -11,7 +11,7 @@ add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
 		$result = call_user_func( $callback, $input );
 		unset( $GLOBALS['modula_e2e_ability_input'] );
 		$lock = get_option( 'modula_wordpress_e2e_lock' );
-		if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-http-output', $lock['run'] . '-pro-http-output', $lock['run'] . '-lite-settings-http-output', $lock['run'] . '-pro-settings-http-output', $lock['run'] . '-lite-composition-http-output', $lock['run'] . '-pro-composition-http-output' ), true ) && is_array( $result ) && 'succeeded' === $result['status'] ) {
+		if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-http-output', $lock['run'] . '-pro-http-output', $lock['run'] . '-lite-settings-http-output', $lock['run'] . '-pro-settings-http-output', $lock['run'] . '-lite-composition-http-output', $lock['run'] . '-pro-composition-http-output', $lock['run'] . '-lite-embedded-http-output', $lock['run'] . '-pro-embedded-http-output' ), true ) && is_array( $result ) && 'succeeded' === $result['status'] ) {
 			unset( $result['gallery']['shortcode'] ); // Real core output-schema rejection after a real save.
 		}
 		return $result;
@@ -30,7 +30,7 @@ add_filter( 'update_post_metadata', static function ( $check, $id, $key ) {
  $lock = get_option( 'modula_wordpress_e2e_lock' );
  $input = $GLOBALS['modula_e2e_ability_input'] ?? array();
  if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && 'modula_settings_v2' === $key && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-settings-race-api', $lock['run'] . '-pro-settings-race-api' ), true ) ) { usleep( 900000 ); }
- if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && 'modula-images' === $key && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-composition-race-api', $lock['run'] . '-pro-composition-race-api' ), true ) ) { usleep( 900000 ); }
+ if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && 'modula-images' === $key && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-composition-race-api', $lock['run'] . '-pro-composition-race-api', $lock['run'] . '-lite-embedded-race-api', $lock['run'] . '-pro-embedded-race-api' ), true ) ) { usleep( 900000 ); }
  return $check;
 }, 10, 3 );
 

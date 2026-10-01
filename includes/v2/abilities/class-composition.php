@@ -10,14 +10,20 @@ defined( 'ABSPATH' ) || exit;
 final class Composition {
 	public const OPERATION = 'modula/update-gallery-images';
 
-	public static function schema(): array {
-		$identity = array( 'type' => 'integer', 'minimum' => 1 );
-		$fields = array(
+	/** Shared custom-grid contract for image and authored gallery items. */
+	public static function layout_fields(): array {
+		return array(
 			'width' => array( 'type' => 'integer', 'minimum' => 2, 'maximum' => 12 ),
 			'height' => array( 'type' => 'integer', 'minimum' => 2, 'maximum' => 1000 ),
 			'gridX' => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 10 ),
 			'gridY' => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 100000 ),
 			'gridLocked' => array( 'type' => 'integer', 'enum' => array( 0, 1 ) ),
+		);
+	}
+
+	public static function schema(): array {
+		$identity = array( 'type' => 'integer', 'minimum' => 1 );
+		$fields = self::layout_fields() + array(
 			'halign' => array( 'type' => 'string', 'enum' => array( 'left', 'center', 'right' ) ),
 			'valign' => array( 'type' => 'string', 'enum' => array( 'top', 'middle', 'bottom' ) ),
 			'tile_image_fit' => array( 'type' => 'string', 'enum' => array( 'cover', 'contain' ) ),
@@ -118,6 +124,11 @@ final class Composition {
 			}
 			array_splice( $items, $before, 0, array( $row ) );
 		}
+		return self::validate_cells( $items, $placed );
+	}
+
+	/** Validate changed cells against the complete final mixed catalog. */
+	public static function validate_cells( array $items, array $placed ) {
 		foreach ( $items as $index => $row ) {
 			if ( empty( $placed[ $row['id'] ] ) ) { continue; }
 			$w = (int) ( $row['width'] ?? 2 );

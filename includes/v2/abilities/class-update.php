@@ -11,11 +11,14 @@ final class Update {
 		$type = get_post_type_object( 'modula-gallery' );
 		return Integration::can_discover() && Integration::can_read_post( $id ) && $type && ( 'publish' !== $status && 'private' !== $status || current_user_can( $type->cap->publish_posts ) );
 	}
+	private static function operation( array $input ): string {
+		return isset( $input['item_changes'] ) ? Embedded::OPERATION : ( isset( $input['changes'] ) ? Composition::OPERATION : self::OPERATION );
+	}
 	private static function outcome( array $input, string $status, string $code = '', string $message = '' ): array {
-		return Requests::outcome( $input['request_id'], $status, $code, $message, isset( $input['changes'] ) ? Composition::OPERATION : self::OPERATION );
+		return Requests::outcome( $input['request_id'], $status, $code, $message, self::operation( $input ) );
 	}
 	public static function execute( array $input ): array {
-		$operation = isset( $input['changes'] ) ? Composition::OPERATION : self::OPERATION;
+		$operation = self::operation( $input );
 		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing;
@@ -30,7 +33,7 @@ final class Update {
 		if ( get_post_meta( $id, '_modula_bind_target_type', true ) ) {
 			return self::outcome( $input, 'rejected', 'unsupported_bound_target', 'Bound gallery mutations require the source-aware bound operations in their own delivery stage.' );
 		}
-		if ( empty( $input['metadata'] ) && empty( $input['settings'] ) && empty( $input['changes'] ) ) {
+		if ( empty( $input['metadata'] ) && empty( $input['settings'] ) && empty( $input['changes'] ) && empty( $input['item_changes'] ) ) {
 			return self::outcome( $input, 'rejected', 'empty_patch', 'Provide metadata or settings to change.' );
 		}
 		if ( isset( $input['metadata']['title'] ) && '' === trim( sanitize_text_field( $input['metadata']['title'] ) ) ) {
@@ -47,6 +50,9 @@ final class Update {
 			if ( is_wp_error( $valid ) ) {
 				return self::outcome( $input, 'rejected', 'invalid_settings', $valid->get_error_message() );
 			}
+		}
+		if ( isset( $input['item_changes'] ) && ! Creation::can_use_attachments( Embedded::referenced_attachment_ids( $input['item_changes'] ) ) ) {
+			return self::outcome( $input, 'rejected', 'invalid_attachments', 'Image references require accessible existing image attachments.' );
 		}
 		$existing = Requests::claim( $input, $operation );
 		if ( null !== $existing ) {
@@ -66,9 +72,12 @@ final class Update {
 			if ( ! self::can_update( $id, $input['metadata']['status'] ?? '' ) || ! Beta_Settings::is_beta_gallery( $id ) ) {
 				throw new \RuntimeException( 'Access changed.' );
 			}
-			if ( isset( $input['changes'] ) ) {
-				Revision::lock_attachments( Composition::referenced_attachment_ids( $input['changes'] ) );
-				$items = Composition::prepare( $id, $input['changes'] );
+			if ( isset( $input['changes'] ) || isset( $input['item_changes'] ) ) {
+				$composition = isset( $input['item_changes'] ) ? Embedded::class : Composition::class;
+				$changes = $input['item_changes'] ?? $input['changes'];
+				$attachments = $composition::referenced_attachment_ids( $changes );
+				if ( $attachments ) { Revision::lock_attachments( $attachments ); }
+				$items = $composition::prepare( $id, $changes );
 				if ( is_wp_error( $items ) ) {
 					Revision::end( false );
 					$transaction = false;
