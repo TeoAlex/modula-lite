@@ -98,7 +98,7 @@ $denied = $reader->execute( array( 'id' => $id ) );
 $hidden = $lister->execute( array( 'search' => 'abilities pure read ' . getenv( 'MODULA_E2E_MODE' ) ) );
 remove_filter( 'map_meta_cap', $deny_target, 100 );
 modula_e2e_ability_assert( is_wp_error( $denied ) && ! is_wp_error( $hidden ) && empty( $hidden['galleries'] ), 'Current object capabilities must deny reads and remove list rows.' );
-$subscriber = wp_insert_user( array( 'user_login' => $run . '-' . getenv( 'MODULA_E2E_MODE' ), 'user_email' => $run . '-' . getenv( 'MODULA_E2E_MODE' ) . '@example.invalid', 'role' => 'subscriber', 'meta_input' => array( $marker => $run ) ) );
+$subscriber = wp_insert_user( array( 'user_login' => $run . '-' . getenv( 'MODULA_E2E_MODE' ), 'user_pass' => wp_generate_password( 32, true, true ), 'user_email' => $run . '-' . getenv( 'MODULA_E2E_MODE' ) . '@example.invalid', 'role' => 'subscriber', 'meta_input' => array( $marker => $run ) ) );
 modula_e2e_ability_assert( ! is_wp_error( $subscriber ), 'Could not create the owned restricted actor.' );
 wp_set_current_user( $subscriber );
 $restricted = $reader->execute( array( 'id' => $catalog['galleries']['privateAccess']['id'] ) );
