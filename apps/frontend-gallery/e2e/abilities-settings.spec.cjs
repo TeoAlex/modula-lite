@@ -95,7 +95,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
-		await publicPage.goto(catalog.pages.visible);
+		await publicPage.goto(catalog.pages.abilitySettings);
 		await expect(
 			publicPage.locator(`#modula-${id} .modula-masonry-react`)
 		).toHaveCSS('gap', '29px');
@@ -115,6 +115,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 		await evidence.closeVisitor(visitor);
 	}
 });
+
 test('simultaneous ability patches reject stale writers and serialize the editor across check/write', async ({
 	page,
 }, testInfo) => {
@@ -251,7 +252,7 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 			const visitor = await evidence.anonymous();
 			try {
 				const publicPage = await visitor.newPage();
-				await publicPage.goto(catalog.pages.visible);
+				await publicPage.goto(catalog.pages.abilitySettings);
 				await expect(
 					publicPage.locator(`#modula-${id} .modula-parallax-masonry`)
 				).toBeVisible();
@@ -301,7 +302,7 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 		const visitor = await evidence.anonymous();
 		try {
 			const publicPage = await visitor.newPage();
-			await publicPage.goto(catalog.pages.visible);
+			await publicPage.goto(catalog.pages.abilitySettings);
 			await expect(publicPage.locator(`#modula-${id}`)).toHaveCount(0);
 		} finally {
 			await evidence.closeVisitor(visitor);
@@ -320,5 +321,38 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 			}
 		);
 		expect(terminated.ok()).toBe(true);
+	}
+});
+
+test('settings mutations leave the shared visitor and editor baseline intact', async ({
+	page,
+	evidence,
+}) => {
+	await open(page);
+	const baseline = catalog.galleries.visible;
+	const current = await native(page, 'modula/read-gallery', {
+		id: baseline.id,
+	});
+	expect.soft(current.gallery.status).toBe('publish');
+	// Capture each mode's baseline: the editor journey intentionally continues
+	// its saved Lite state in Pro when running the complete suite.
+	expect
+		.soft(current.gallery.settings.layout.gutter)
+		.toBe(result.shared_baseline.gallery.settings.layout.gutter);
+	expect
+		.soft(current.gallery.settings.general.type)
+		.toBe(result.shared_baseline.gallery.settings.general.type);
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		await publicPage.goto(catalog.pages.visible);
+		await expect(
+			publicPage.locator(`#modula-${baseline.id} .modula-masonry-react`)
+		).toBeVisible();
+		await expect(
+			publicPage.locator(`#modula-${baseline.id} .modula-item`)
+		).toHaveCount(6);
+	} finally {
+		await evidence.closeVisitor(visitor);
 	}
 });

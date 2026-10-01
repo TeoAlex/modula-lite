@@ -27,8 +27,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		page,
 		evidence,
 	}, testInfo) => {
-		const album = catalog.albums?.betaLayout;
-		const membersAlbum = catalog.albums?.betaPublicResult;
+		const album = catalog.albums?.autosaveLayout;
+		const membersAlbum = catalog.albums?.autosaveMembers;
 		expect(album?.id).toBeTruthy();
 		expect(album?.editor).toBeTruthy();
 		expect(membersAlbum?.id).toBeTruthy();
@@ -42,6 +42,22 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await expect(
 			page.locator('.modula-album-takeover__shell').first()
 		).toBeVisible({ timeout: 60000 });
+		const sharedState = () =>
+			page.evaluate(
+				async ({ layout, members }) => ({
+					settings: await window.wp.apiFetch({
+						path: `/modula/v2/album/${layout}/settings`,
+					}),
+					members: await window.wp.apiFetch({
+						path: `/modula/v2/album/${members}/members`,
+					}),
+				}),
+				{
+					layout: catalog.albums.betaLayout.id,
+					members: catalog.albums.betaPublicResult.id,
+				}
+			);
+		const sharedBefore = await sharedState();
 
 		await page
 			.getByRole('button', { name: 'Open Layout settings' })
@@ -129,7 +145,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		const visitor = await evidence.anonymous();
 		try {
 			const publicPage = await visitor.newPage();
-			const nav = await publicPage.goto(catalog.pages.albumBetaLayout);
+			const nav = await publicPage.goto(
+				catalog.pages.albumAutosaveLayout
+			);
 			expect(nav.ok()).toBe(true);
 			const css = (
 				await publicPage.locator('style').allTextContents()
@@ -150,9 +168,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			page.locator('.modula-album-takeover__shell').first()
 		).toBeVisible({ timeout: 60000 });
 		await expect(
-			page.locator(
-				'[data-modula-album-canvas-layout="custom-grid"]'
-			).first()
+			page
+				.locator('[data-modula-album-canvas-layout="custom-grid"]')
+				.first()
 		).toBeVisible({ timeout: 60000 });
 
 		const membersBefore = await page.evaluate(async (albumId) => {
@@ -160,10 +178,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				path: `/modula/v2/album/${albumId}/members`,
 			});
 		}, membersAlbum.id);
-		const cellBefore = cellFor(
-			membersBefore,
-			membersAlbum.galleryA
-		);
+		const cellBefore = cellFor(membersBefore, membersAlbum.galleryA);
 		expect(cellBefore).toBeTruthy();
 
 		await page
@@ -196,7 +211,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		const dragTarget =
 			(await tile.count()) > 0
 				? tile
-				: page.locator('.modula-album-takeover__member-rgl-item').nth(1);
+				: page
+						.locator('.modula-album-takeover__member-rgl-item')
+						.nth(1);
 		await expect(dragTarget).toBeVisible();
 		const box = await dragTarget.boundingBox();
 		expect(box).toBeTruthy();
@@ -239,6 +256,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		expect(cellFor(membersReopen, membersAlbum.galleryA)).toEqual(
 			cellAfter
 		);
+		expect(await sharedState()).toEqual(sharedBefore);
 		await testInfo.attach('mixed-settings-members-after-save', {
 			body: JSON.stringify(
 				{ settings: settingsReopen, members: membersReopen },

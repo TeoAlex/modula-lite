@@ -14,7 +14,7 @@ function modula_e2e_gallery_assert( $condition, $message ) {
 	}
 }
 
-$users = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
+$users = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'login__in' => array( $run ), 'fields' => 'ID' ) );
 modula_e2e_gallery_assert( 1 === count( $users ), 'Expected one test-owned actor.' );
 wp_set_current_user( $users[0] );
 // Register the real REST routes, which load the editor's upload/text service.

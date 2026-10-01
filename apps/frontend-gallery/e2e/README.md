@@ -15,6 +15,22 @@ mode, including failures. Leave the shared site and both build directories idle
 during a run; do not toggle plugins or run a second build alongside it. A
 WordPress option acquired atomically prevents overlapping fixture runners.
 Unrelated plugins and site options are preserved.
+The serial matrix has a 20-minute total deadline per mode; individual test,
+assertion and navigation deadlines remain configured separately.
+
+The run owns a primary administrator whose login is the run identifier and may
+also own secondary users for permission tests. Native checks that require the
+browser's actor must select that primary login as well as the ownership marker;
+the ownership marker alone does not imply a single user. Cleanup removes all
+run-owned users.
+
+The runner also installs an owned temporary visitor fixture. On run-owned pages
+only, it removes run-owned pages from `get_pages` results used by automatic theme
+navigation. This keeps the initial viewport stable as native and browser cases
+create more pages, without disabling gallery lazy loading or changing ordinary
+site pages. Cleanup verifies and removes the fixture file. Use
+`--spec fixture-isolation.spec.cjs` to check both the isolated navigation and the
+unchanged navigation on the ordinary home page.
 
 For quick iteration after building, use
 `npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records
@@ -254,6 +270,12 @@ Outputs live under `.scratch/wordpress-e2e/<run>/`:
 - `environment.json`, `browser.json`, `assets.json`: revisions, dirty-tree
   fingerprint, runtime versions, activation state, and local script/style hashes.
   Browser checks compare served Lite/Pro scripts and styles with those hashes.
+- Response evidence collection has a 15-second deadline across completion,
+  sizes and body hashing. Incomplete document/media metadata is recorded as a
+  `captureError`; an unverifiable plugin script/style still fails the test.
+  Late completion cannot clear that failure. Run
+  `--spec evidence-lifecycle.spec.cjs` for the controlled unfinished-document
+  regression; its temporary local server closes all connections during cleanup.
 - `catalog.json`: fixture IDs, URLs, settings, and image metadata. These URLs are
   intentionally removed at cleanup; rerun to recreate equivalent fixtures.
 - `lite/` and `pro/`: Playwright JSON reports, screenshots, traces, network and
@@ -439,7 +461,9 @@ warnings. The temporary fixture counts only those exact warnings for the owned
 actor and expected anonymous MCP permission-denial logs in cleanup evidence;
 validation uses the installed schema unchanged. Unexpected warnings/errors still
 reach `debug.log`. `debug-log.json` records log size before/after, new bytes and
-warning/fatal counts. No test clears the user's log or changes debug configuration.
+warning/fatal/notice/deprecation counts. New PHP diagnostics fail the run after
+owned cleanup and activation restoration; ordinary log messages are recorded
+without failing. No test clears the user's log or changes debug configuration.
 
 
 ### Metadata/settings patches and revision conflicts
@@ -449,6 +473,10 @@ native/MCP settings and publication, strict whole-target validation, Lite/Pro
 and disabled-extension gates, sparse/grouped/flat preservation, password and
 shared-item preservation, current object/publication permissions, request replay
 and actor isolation, editor save/reopen and anonymous appearance/draft access.
+These mutations use the dedicated `abilitySettings` gallery and page. The shared
+`visible` gallery remains available to the editor and visitor suites, including
+the intentional Lite-to-Pro editor continuation. A trailing regression checks
+its saved appearance and anonymous rendering after the publication tests.
 A fresh native process skips the MCP adapter. A real post-effect output-schema
 failure remains recoverable and cannot re-execute the write.
 
@@ -540,6 +568,13 @@ Unavailable source fields, Lite refusal and current permission checks use the sa
 owned actor/site lifecycle. Cleanup includes gallery presets and album/preset posts
 created by the temporary actor, as well as the common request/result ownership keys.
 
+
+The album mutation journey uses its own `abilityAlbum` fixture and page, preserving
+the separate merge-settings fixture. Member-span assertions explicitly use
+custom-grid; uniform grid computes widths from its columns instead of member spans.
+The autosave recovery journey likewise owns `autosaveLayout` and `autosaveMembers`;
+its settings and drag edits must not change the layout or history fixtures. It
+compares the shared settings/member documents before and after its mutations.
 
 The `abilities-albums.spec.cjs` journey also covers tickets 10 and 13: native
 membership and album-preset CRUD with/without the adapter, classic-reference

@@ -132,6 +132,10 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 				WP_CLI::error( 'Owned ability fault file could not be verified/removed; preserving recovery lock.' );
 			}
 		}
+		$visitor_file = WPMU_PLUGIN_DIR . '/' . $run . '-visitor.php';
+		if ( is_file( $visitor_file ) && ( hash_file( 'sha256', $visitor_file ) !== hash_file( 'sha256', __DIR__ . '/visitor-fixtures.php' ) || ! unlink( $visitor_file ) ) ) {
+			WP_CLI::error( 'Owned visitor fixture could not be verified/removed; preserving recovery lock.' );
+		}
 		if ( empty( $state['ability_cleanup_event'] ) ) { wp_clear_scheduled_hook( 'modula_abilities_cleanup' ); }
 		if ( null === ( $state['ability_cleanup_cursor'] ?? null ) ) { delete_option( 'modula_ability_cleanup_cursor' ); } else { update_option( 'modula_ability_cleanup_cursor', $state['ability_cleanup_cursor'], false ); }
 		foreach ( $ids as $id ) {
@@ -248,6 +252,11 @@ if ( 'gallery-business-operations' === $action ) {
 
 if ( 'seed' !== $action ) {
 	WP_CLI::error( 'Unknown fixture action.' );
+}
+
+$visitor_file = WPMU_PLUGIN_DIR . '/' . $run . '-visitor.php';
+if ( ! wp_mkdir_p( WPMU_PLUGIN_DIR ) || ! copy( __DIR__ . '/visitor-fixtures.php', $visitor_file ) ) {
+	WP_CLI::error( 'Owned visitor fixture could not be installed.' );
 }
 
 $user_id = wp_insert_user( array( 'user_login' => $run, 'user_pass' => getenv( 'MODULA_E2E_PASSWORD' ), 'role' => 'administrator', 'user_email' => $run . '@example.invalid', 'meta_input' => array( $marker => $run ) ) );
@@ -375,7 +384,7 @@ foreach ( $images as $index => $image ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -486,6 +495,15 @@ update_post_meta(
 		'integration_partner_flag' => 'keep-me',
 	)
 );
+// Abilities mutate a dedicated album; the merge-settings journey keeps its seed.
+$ability_album_id = modula_e2e_insert( array(
+	'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => 'Abilities album',
+	'meta_input' => array(
+		'_modula_beta' => 1,
+		'modula-album-galleries' => $beta_album_members,
+		'modula-album-settings' => get_post_meta( $beta_album_id, 'modula-album-settings', true ),
+	),
+) );
 // Beta album for typed numeric/boolean round-trip (gutter=1, lazy_load ON).
 $beta_typed_album_id = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => 'Beta typed album' ) );
 update_post_meta( $beta_typed_album_id, '_modula_beta', 1 );
@@ -1418,6 +1436,21 @@ update_post_meta(
 	)
 );
 
+// Autosave deliberately changes settings and member cells; later layout/history
+// journeys must still see their original seeds.
+$autosave_albums = array();
+foreach ( array( 'autosaveLayout' => $layout_parent_id, 'autosaveMembers' => $beta_public_result_album_id ) as $name => $source_id ) {
+	$id = modula_e2e_insert( array(
+		'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => $name,
+		'meta_input' => array(
+			'_modula_beta' => 1,
+			'modula-album-settings' => get_post_meta( $source_id, 'modula-album-settings', true ),
+			'modula-album-galleries' => 'autosaveLayout' === $name ? $beta_album_members : get_post_meta( $source_id, 'modula-album-galleries', true ),
+		),
+	) );
+	$autosave_albums[ $name ] = array( 'id' => $id, 'editor' => admin_url( 'post.php?post=' . $id . '&action=edit' ), 'galleryA' => $public_result_gallery_a_id );
+}
+
 // Beta Grid album converted to Slider for editor ↔ inspection ↔ visitor parity.
 $beta_slider_album_id = modula_e2e_insert(
 	array(
@@ -1625,6 +1658,7 @@ $albums = array(
 			'integration_partner_flag' => 'keep-me',
 		),
 	),
+	'abilityAlbum' => array( 'id' => $ability_album_id ),
 	'betaTyped' => array(
 		'id'     => $beta_typed_album_id,
 		'editor' => admin_url( 'post.php?post=' . $beta_typed_album_id . '&action=edit' ),
@@ -1711,6 +1745,8 @@ $albums = array(
 		'editor'         => admin_url( 'post.php?post=' . $beta_guardian_album_id . '&action=edit' ),
 		'imageGalleryId' => $guardian_gallery_id,
 	),
+	'autosaveLayout' => $autosave_albums['autosaveLayout'],
+	'autosaveMembers' => $autosave_albums['autosaveMembers'],
 	'betaPublicResult' => array(
 		'id'        => $beta_public_result_album_id,
 		'editor'    => admin_url( 'post.php?post=' . $beta_public_result_album_id . '&action=edit' ),
@@ -1747,6 +1783,7 @@ $albums = array(
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
 $contents = array(
 	'visible' => $shortcode( 'visible' ),
+	'abilitySettings' => $shortcode( 'abilitySettings' ),
 	'comments' => $shortcode( 'farOffscreen' ),
 	'lightboxCatalog' => $shortcode( 'lightboxCatalog' ),
 	'compactControls' => $shortcode( 'compactControls' ),
@@ -1771,6 +1808,7 @@ $contents = array(
 	'customSlider' => $shortcode( 'customSlider' ),
 	'albumSlider' => '[modula-album id="' . $album_id . '"]',
 	'albumBetaMerge' => '[modula-album id="' . $beta_album_id . '"]',
+	'abilityAlbum' => '[modula-album id="' . $ability_album_id . '"]',
 	'albumBetaTyped' => '[modula-album id="' . $beta_typed_album_id . '"]',
 	'albumBetaProtected' => '[modula-album id="' . $beta_protected_album_id . '"]',
 	'albumClassicSparse' => '[modula-album id="' . $classic_sparse_album_id . '"]',
@@ -1788,6 +1826,7 @@ $contents = array(
 	'albumBetaExif' => '[modula-album id="' . $beta_exif_album_id . '"]',
 	'albumBetaGuardian' => '[modula-album id="' . $beta_guardian_album_id . '"]',
 	'albumBetaPublicResult' => '[modula-album id="' . $beta_public_result_album_id . '"]',
+	'albumAutosaveLayout' => '[modula-album id="' . $autosave_albums['autosaveLayout']['id'] . '"]',
 	'albumBetaSlider' => '[modula-album id="' . $beta_slider_album_id . '"]',
 	'albumBetaApplyPreset' => '[modula-album id="' . $beta_apply_preset_album_id . '"]',
 	'albumBetaApplyPresetProtected' => '[modula-album id="' . $beta_apply_preset_protected_album_id . '"]',

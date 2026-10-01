@@ -53,7 +53,7 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 		expect(unavailable.album).toBeUndefined();
 		return;
 	}
-	const id = catalog.albums.betaMerge.id;
+	const id = catalog.albums.abilityAlbum.id;
 	const api = (route, method = 'GET', data) =>
 		page.evaluate(
 			async ({ route, method, data }) =>
@@ -61,13 +61,20 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 			{ route, method, data }
 		);
 	const members = await api(`/modula/v2/album/${id}/members`);
+	const sharedSettings = await api(
+		`/modula/v2/album/${catalog.albums.betaMerge.id}/settings`
+	);
+	expect(sharedSettings.general.mergeItems).toBe(true);
 	const read = await call(page, 'modula/read-album', { id }, session);
 	const input = {
 		request_id: process.env.MODULA_E2E_RUN + '-album-mcp-update',
 		id,
 		revision: read.album.revision,
 		metadata: { title: 'MCP configured album' },
-		settings: { layout: { gutter: 37 }, general: { mergeItems: false } },
+		settings: {
+			layout: { gutter: 37 },
+			general: { mergeItems: false, albumType: 'custom-grid' },
+		},
 	};
 	const out = await call(page, 'modula/update-album', input, session);
 	expect(out.status).toBe('succeeded');
@@ -87,6 +94,7 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 	const saved = await api(`/modula/v2/album/${id}/settings`);
 	expect(saved.layout.gutter).toBe(37);
 	expect(saved.general.mergeItems).toBe(false);
+	expect(saved.general.albumType).toBe('custom-grid');
 	expect(await api(`/modula/v2/album/${id}/members`)).toEqual(members);
 	const current = await native(page, 'modula/read-album', { id });
 	await api(`/modula/v2/album/${id}/settings`, 'PATCH', {
@@ -402,8 +410,11 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 
 	const visitor = await evidence.anonymous();
 	try {
+		expect(
+			await api(`/modula/v2/album/${catalog.albums.betaMerge.id}/settings`)
+		).toEqual(sharedSettings);
 		const publicPage = await visitor.newPage();
-		await publicPage.goto(catalog.pages.albumBetaMerge);
+		await publicPage.goto(catalog.pages.abilityAlbum);
 		await expect(publicPage.locator(`#jtg-album-${id}`)).toBeVisible();
 		expect(
 			JSON.parse(

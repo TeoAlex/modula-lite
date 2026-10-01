@@ -140,14 +140,18 @@ function debugEvidence() {
 				.subarray(after >= debugBefore ? debugBefore : 0)
 				.toString()
 		: '';
-	write('debug-log.json', {
+	const evidence = {
 		beforeBytes: debugBefore,
 		afterBytes: after,
 		truncatedExternally: after < debugBefore,
 		addedBytes: Buffer.byteLength(delta),
 		warnings: (delta.match(/PHP Warning:/g) || []).length,
 		fatals: (delta.match(/PHP Fatal error:/g) || []).length,
-	});
+		notices: (delta.match(/PHP Notice:/g) || []).length,
+		deprecated: (delta.match(/PHP Deprecated:/g) || []).length,
+	};
+	write('debug-log.json', evidence);
+	return evidence;
 }
 
 let child;
@@ -519,8 +523,18 @@ async function main() {
 	} finally {
 		try {
 			write('cleanup.json', wordpress('cleanup'));
-			debugEvidence();
+			const debug = debugEvidence();
 			ownsLock = false;
+			if (
+				debug.warnings ||
+				debug.fatals ||
+				debug.notices ||
+				debug.deprecated
+			) {
+				throw new Error(
+					`New PHP diagnostics in debug.log; see ${runDir}/debug-log.json`
+				);
+			}
 		} finally {
 			fs.rmSync(path.join(runDir, 'auth.json'), { force: true });
 		}
