@@ -68,7 +68,7 @@ function write(name, data) {
 		mode: 0o600,
 	});
 }
-function wordpress(action, extra = {}) {
+function wordpress(action, extra = {}, cliArgs = []) {
 	const output = execFileSync(
 		php,
 		[
@@ -76,6 +76,7 @@ function wordpress(action, extra = {}) {
 			path.join(localRoot, 'run', site.id, 'conf/php/php.ini'),
 			wpCli,
 			`--path=${wpPath}`,
+			...cliArgs,
 			'eval-file',
 			path.join(__dirname, 'wordpress.php'),
 		],
@@ -268,6 +269,25 @@ async function main() {
 						wordpress('gallery-business-operations', {
 							MODULA_E2E_MODE: mode,
 						})
+					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-discovery.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-discovery.json`,
+						wordpress('abilities-discovery', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-native-without-mcp.json`,
+						wordpress(
+							'abilities-native-without-mcp',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
 					);
 				}
 				await command(

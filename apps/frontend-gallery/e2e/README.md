@@ -370,3 +370,41 @@ HTML, inline JSON and detector gzip bytes are retained; transfer and decoded
 bytes have distinct fields. These local results are not field Web Vitals or INP
 and do not authorize a release. Detailed ticket evidence lives in the local
 `.scratch/frontend-performance-audit-2026-09-25/` tracker.
+
+## Native abilities and the official MCP adapter
+
+Use `--spec abilities-discovery.spec.cjs` for the three optional Modula read
+abilities. The separately installed official `mcp-adapter` plugin must be active
+on the designated Local dev site. The runner creates test-owned Beta targets
+and uses the existing lock, temporary actor, Lite/Compatible Pro modes, production
+asset identity, evidence and cleanup. It exercises native registration/execution,
+input bounds, discovery/item pagination, current object and attachment capability
+denial, private/subscriber and anonymous denial, classic refusal, closed secret
+projections, missing-settings/no-repair reads and stored-only feature inspection.
+The browser initializes a real authenticated official MCP HTTP session, discovers
+abilities and schemas, executes the same reads and terminates its own session.
+The runner also invokes native discovery in a fresh process with the MCP plugin
+skipped; `abilities-native-without-mcp.json` records that the adapter is not loaded.
+No passwords or credentials are written to these result JSON files.
+
+Discovery's database-write observer retains only SQL operation verbs while the
+public ability executes. It avoids attributing unrelated background cron writes
+to discovery. Gallery state snapshots independently check unchanged persisted
+metadata and publication. No license refresh, remote provider or media ingest is
+substituted by a successful result.
+
+A separate **component-only** compatibility probe can load official WordPress
+6.9 source without an installation, database or shared-site changes:
+
+```sh
+node apps/frontend-gallery/e2e/abilities-compatibility.cjs \
+  --php /absolute/path/to/php \
+  --core /absolute/path/to/wordpress-6.9
+```
+
+It validates actual core registration/schema/input rejection and a fresh v2
+bootstrap with the API absent. It skips the database migration callback and
+supplies translation/charset context. Its output includes source/plugin hashes
+and exact limits; it does not prove a full installed 6.9 site, authenticated
+actors, successful data reads or full plugin operation without the API. Keep
+these limits distinct from the real current-core native/MCP journey above.

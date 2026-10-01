@@ -126,6 +126,26 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	return;
 }
 
+if ( 'abilities-native-without-mcp' === $action ) {
+	$users = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
+	wp_set_current_user( $users[0] );
+	if ( class_exists( '\WP\MCP\Core\McpAdapter' ) ) {
+		WP_CLI::error( 'Adapter must actually be absent from native-only process.' );
+	}
+	$native = wp_get_ability( 'modula/discover' );
+	$result = $native ? $native->execute( array() ) : null;
+	if ( null === $result || is_wp_error( $result ) ) {
+		WP_CLI::error( 'Native discovery must work without the adapter loaded.' );
+	}
+	modula_e2e_output( array( 'adapter_loaded' => false, 'native' => $result ) );
+	return;
+}
+
+if ( 'abilities-discovery' === $action ) {
+	require __DIR__ . '/abilities-discovery.php';
+	return;
+}
+
 if ( 'gallery-business-operations' === $action ) {
 	require __DIR__ . '/gallery-business-operations.php';
 	return;

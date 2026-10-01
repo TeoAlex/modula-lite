@@ -1,0 +1,187 @@
+<?php
+/** Optional WordPress Abilities API integration; MCP remains a separate transport. */
+namespace Modula\V2\Abilities;
+
+use Modula\V2\Beta_Settings;
+use Modula\V2\Meta_Sync;
+use Modula\V2\Images\Adapter;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Integration {
+	public static function init(): void {
+		if ( ! function_exists( 'wp_register_ability' ) || ! function_exists( 'wp_register_ability_category' ) || ! function_exists( 'wp_get_ability' ) ) {
+			return;
+		}
+		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
+		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
+	}
+
+	public static function register_category(): void {
+		wp_register_ability_category( 'modula', array( 'label' => __( 'Modula', 'modula-best-grid-gallery' ), 'description' => __( 'Read and discover Beta gallery administration.', 'modula-best-grid-gallery' ) ) );
+	}
+
+	public static function register_abilities(): void {
+		$callbacks = array( 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
+		foreach ( Contract::definitions() as $name => $definition ) {
+			$definition['category'] = 'modula';
+			$definition['execute_callback'] = array( __CLASS__, $callbacks[ $name ] );
+			$definition['permission_callback'] = array( __CLASS__, 'modula/read-gallery' === $name ? 'can_read_gallery' : 'can_discover' );
+			$definition['meta'] = array(
+				'mcp' => array( 'public' => true, 'type' => 'tool' ),
+				'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+				'show_in_rest' => true,
+			);
+			wp_register_ability( $name, $definition );
+		}
+	}
+
+	/** Dynamic CPT primitive follows Roles customizations instead of assuming a role name. */
+	public static function can_discover( $input = array() ): bool {
+		$type = get_post_type_object( 'modula-gallery' );
+		return get_current_user_id() > 0 && $type && isset( $type->cap->edit_posts ) && current_user_can( $type->cap->edit_posts );
+	}
+
+	public static function can_read_gallery( $input ): bool {
+		$id = is_array( $input ) && isset( $input['id'] ) ? (int) $input['id'] : 0;
+		return self::can_discover() && self::can_read_post( $id );
+	}
+
+	private static function can_read_post( int $id ): bool {
+		$post = get_post( $id );
+		return $post && 'modula-gallery' === $post->post_type && current_user_can( 'edit_post', $id ) && ( 'private' !== $post->post_status || current_user_can( 'read_post', $id ) );
+	}
+
+	private static function denied(): \WP_Error {
+		return new \WP_Error( 'modula_forbidden', __( 'You are not allowed to read this Modula resource.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
+	}
+
+	private static function page( array $input, int $total ): array {
+		$page = isset( $input['page'] ) ? (int) $input['page'] : 1;
+		$size = isset( $input['per_page'] ) ? (int) $input['per_page'] : 20;
+		return array( 'schema_version' => Contract::VERSION, 'page' => $page, 'per_page' => $size, 'total' => $total, 'total_pages' => (int) ceil( $total / $size ) );
+	}
+
+	private static function gallery( \WP_Post $post ): array {
+		return array(
+			'id' => (int) $post->ID, 'title' => (string) $post->post_title, 'status' => (string) $post->post_status,
+			'editor_url' => admin_url( 'post.php?post=' . $post->ID . '&action=edit' ),
+			'shortcode' => '[modula id="' . $post->ID . '"]',
+		);
+	}
+
+	/** Pure inspection of the Compatible Pro seam; no editor bootstrap or license checks. */
+	private static function features(): array {
+		$compatible = function_exists( 'modula_is_compatible_pro' ) && modula_is_compatible_pro();
+		$extensions = array();
+		$status = 'unknown';
+		if ( $compatible && class_exists( '\Modula_Pro\Extensions\Extensions' ) && method_exists( '\Modula_Pro\Extensions\Extensions', 'get_read_only_extension_status' ) ) {
+			$extensions = \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status();
+			$license = \Modula_Pro\Extensions\Licensing::get_instance()->get_read_only_status();
+			$status = $license['status'];
+		} elseif ( ! $compatible ) {
+			$status = 'unavailable';
+		}
+		return array(
+			'lite_version' => defined( 'MODULA_LITE_VERSION' ) ? (string) MODULA_LITE_VERSION : '',
+			'pro_version' => defined( 'MODULA_PRO_VERSION' ) ? (string) MODULA_PRO_VERSION : '',
+			'compatible_pro' => $compatible, 'license_status' => $status, 'license_source' => 'stored',
+			'extensions' => empty( $extensions ) ? new \stdClass() : $extensions,
+		);
+	}
+
+	public static function discover( array $input ) {
+		if ( ! self::can_discover() ) {
+			return self::denied();
+		}
+		$operations = array();
+		foreach ( Contract::definitions() as $name => $definition ) {
+			$ability = wp_get_ability( $name );
+			$operations[] = array(
+				'name' => $name, 'status' => $ability ? 'available' : 'unavailable',
+				'description' => $definition['description'], 'readonly' => true,
+				'input_schema' => $definition['input_schema'], 'output_schema' => $definition['output_schema'],
+			);
+		}
+		// Semantic families deliberately have no registered or promised future ability name.
+		foreach ( array( 'gallery-mutations', 'albums', 'presets', 'media-organization', 'storage', 'proofing', 'ai', 'site-administration', 'request-recovery' ) as $family ) {
+			$operations[] = array( 'name' => $family, 'status' => 'planned', 'description' => 'Planned operation family; no executable ability is registered.', 'readonly' => false );
+		}
+		$operations[] = array( 'name' => 'classic-mutations', 'status' => 'unavailable', 'description' => 'Classic editing and automatic conversion are outside this integration.', 'readonly' => false );
+		$page = self::page( $input, count( $operations ) );
+		return $page + array( 'operations' => array_slice( $operations, ( $page['page'] - 1 ) * $page['per_page'], $page['per_page'] ), 'features' => self::features() );
+	}
+
+	public static function list_galleries( array $input ) {
+		if ( ! self::can_discover() ) {
+			return self::denied();
+		}
+		$status = $input['status'] ?? 'any';
+		$statuses = 'any' === $status ? array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' ) : array( $status );
+		$accessible = array();
+		// Fetch only IDs in bounded database pages; totals never count inaccessible targets.
+		$scan_page = 1;
+		do {
+			$query = new \WP_Query( array(
+				'post_type' => 'modula-gallery', 'post_status' => $statuses, 'posts_per_page' => 200, 'paged' => $scan_page++,
+				'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC', 'no_found_rows' => true,
+				'update_post_meta_cache' => false, 'update_post_term_cache' => false,
+				's' => $input['search'] ?? '',
+				'meta_key' => Beta_Settings::META_KEY, 'meta_value' => '1',
+			) );
+			foreach ( $query->posts as $id ) {
+				if ( self::can_read_post( (int) $id ) && Beta_Settings::is_beta_gallery( $id ) ) {
+					$accessible[] = (int) $id;
+				}
+			}
+		} while ( 200 === count( $query->posts ) );
+		$page = self::page( $input, count( $accessible ) );
+		$galleries = array();
+		foreach ( array_slice( $accessible, ( $page['page'] - 1 ) * $page['per_page'], $page['per_page'] ) as $id ) {
+			// Recheck the target immediately before projecting content.
+			if ( self::can_read_post( $id ) ) {
+				$galleries[] = self::gallery( get_post( $id ) );
+			}
+		}
+		return $page + array( 'galleries' => $galleries );
+	}
+
+	public static function read_gallery( array $input ) {
+		if ( ! self::can_read_gallery( $input ) ) {
+			return self::denied();
+		}
+		$id = (int) $input['id'];
+		if ( ! Beta_Settings::is_beta_gallery( $id ) ) {
+			return new \WP_Error( 'modula_classic_unsupported', __( 'This operation supports Beta galleries only.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
+		}
+		$items = array();
+		$schema = Contract::item_schema();
+		foreach ( Meta_Sync::get_images_v2( $id ) as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$kind = Adapter::get_item_kind( $row );
+			if ( 'image' === $kind && ! Adapter::is_video_template_row( $row ) ) {
+				$attachment_id = isset( $row['id'] ) ? absint( $row['id'] ) : 0;
+				if ( ! $attachment_id || 'attachment' !== get_post_type( $attachment_id ) || ! current_user_can( 'edit_post', $attachment_id ) ) {
+					continue;
+				}
+				$row['id'] = $attachment_id;
+			}
+			$row['itemKind'] = $kind;
+			foreach ( array( 'blockBackgroundImageId', 'afterAttachmentId' ) as $reference ) {
+				if ( ! empty( $row[ $reference ] ) && ( 'attachment' !== get_post_type( (int) $row[ $reference ] ) || ! current_user_can( 'edit_post', (int) $row[ $reference ] ) ) ) {
+					unset( $row[ $reference ] );
+				}
+			}
+			if ( ! isset( $row['id'] ) || ( ! is_int( $row['id'] ) && ! is_string( $row['id'] ) ) ) {
+				continue;
+			}
+			$items[] = Contract::project( $row, $schema );
+		}
+		$gallery = self::gallery( get_post( $id ) );
+		$gallery['settings'] = Contract::project( Meta_Sync::get_settings_v2( $id, false ), Contract::settings_schema() );
+		$page = self::page( $input, count( $items ) );
+		return $page + array( 'gallery' => $gallery, 'items' => array_slice( $items, ( $page['page'] - 1 ) * $page['per_page'], $page['per_page'] ) );
+	}
+}
