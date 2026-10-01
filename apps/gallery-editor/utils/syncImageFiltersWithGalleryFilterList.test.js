@@ -59,4 +59,17 @@ describe('stripRemovedImageFiltersFromCoreItems', () => {
 		expect(changed).toBe(true);
 		expect(next[0].filters).toBe('hello');
 	});
+
+	it('clears every tag when all gallery filter names are dismissed', () => {
+		const { items: next, changed } = stripRemovedImageFiltersFromCoreItems(
+			[
+				{ id: 1, filters: 'alpha,beta' },
+				{ id: 2, filters: 'beta' },
+			],
+			['alpha', 'beta']
+		);
+		expect(changed).toBe(true);
+		expect(next[0].filters).toBe('');
+		expect(next[1].filters).toBe('');
+	});
 });

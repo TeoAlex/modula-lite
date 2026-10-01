@@ -27,6 +27,7 @@ test('gallery operations preserve stored data during an explicit no-repair read'
 	expect(operations.read_without_repair).toBe(true);
 	expect(operations.composition_preserves_attachment_text).toBe(true);
 	expect(operations.settings_patch_preserves_unrequested_fields).toBe(true);
+	expect(operations.filter_dismiss_strips_image_tags).toBe(true);
 	await testInfo.attach('gallery-business-operations', {
 		body: JSON.stringify(operations, null, 2),
 		contentType: 'application/json',

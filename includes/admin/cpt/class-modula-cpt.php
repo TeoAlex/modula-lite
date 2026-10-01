@@ -863,7 +863,17 @@ class Modula_CPT {
 			? $modula_settings['filters']
 			: null;
 
-		$modula_settings['filters'] = modula_resolve_gallery_filter_list_save( $incoming, $existing, $key_present );
+		$resolved = modula_resolve_gallery_filter_list_save( $incoming, $existing, $key_present );
+		$modula_settings['filters'] = $resolved;
+
+		if ( $key_present
+			&& function_exists( 'modula_gallery_filter_list_removed_names' )
+			&& class_exists( '\Modula\V2\Meta_Sync' ) ) {
+			$removed = modula_gallery_filter_list_removed_names( $existing, $resolved );
+			if ( ! empty( $removed ) ) {
+				\Modula\V2\Meta_Sync::strip_gallery_filter_names_from_images( $post_id, $removed );
+			}
+		}
 
 		return $modula_settings;
 	}

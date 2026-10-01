@@ -124,6 +124,72 @@ modula_e2e_gallery_assert( 400 === $invalid_response->get_status() && $settings_
 $reopened_settings = \Modula\V2\Meta_Sync::get_settings_v2( $gallery_id, false );
 modula_e2e_gallery_assert( 26 === $reopened_settings['layout']['gutter'] && 72 === $reopened_settings['general']['randomFactor'], 'Reusable settings writes must survive reopening.' );
 
+// Intentional filter dismiss/clear must strip matching image tags so repair-on-read
+// cannot refill the cleared gallery filter name list.
+$filter_gallery_id = modula_e2e_insert( array(
+	'post_type'   => 'modula-gallery',
+	'post_status' => 'publish',
+	'post_title'  => 'filter dismiss persist ' . getenv( 'MODULA_E2E_MODE' ),
+	'post_author' => $users[0],
+	'meta_input'  => array( '_modula_beta' => '1' ),
+) );
+\Modula\V2\Meta_Sync::ensure_default_settings( $filter_gallery_id );
+// Seed image tags via raw meta — Lite sanitize_modula_images_list omits `filters`
+// (Pro adds it via modula_gallery_image_attributes).
+$filter_seed_images = array(
+	array(
+		'id'      => $shared_id,
+		'filters' => 'Keep me,Drop me',
+	),
+);
+update_post_meta( $filter_gallery_id, 'modula-images', $filter_seed_images );
+\Modula\V2\Meta_Sync::sync_modula_images_v2_from_list( $filter_gallery_id, $filter_seed_images );
+$seeded_images = get_post_meta( $filter_gallery_id, 'modula-images', true );
+modula_e2e_gallery_assert(
+	is_array( $seeded_images ) && isset( $seeded_images[0]['filters'] ) && 'Keep me,Drop me' === $seeded_images[0]['filters'],
+	'Filter dismiss fixture must seed per-image tags.'
+);
+$named = \Modula\V2\Settings\Writer::patch(
+	$filter_gallery_id,
+	array(
+		'filters' => array(
+			'filters' => array( 'Keep me', 'Drop me' ),
+		),
+	)
+);
+modula_e2e_gallery_assert( ! is_wp_error( $named ) && array( 'Keep me', 'Drop me' ) === $named['filters']['filters'], 'Filter list seed must persist named filters.' );
+$partial = \Modula\V2\Settings\Writer::patch(
+	$filter_gallery_id,
+	array(
+		'filters' => array(
+			'filters' => array( 'Keep me' ),
+		),
+	)
+);
+modula_e2e_gallery_assert( ! is_wp_error( $partial ) && array( 'Keep me' ) === $partial['filters']['filters'], 'Partial dismiss must keep remaining filter names.' );
+$partial_images = get_post_meta( $filter_gallery_id, 'modula-images', true );
+modula_e2e_gallery_assert( is_array( $partial_images ) && isset( $partial_images[0]['filters'] ), 'Partial dismiss must leave gallery images readable.' );
+modula_e2e_gallery_assert( 'Keep me' === $partial_images[0]['filters'], 'Partial dismiss must strip only the removed image tag.' );
+$cleared_filters = \Modula\V2\Settings\Writer::patch(
+	$filter_gallery_id,
+	array(
+		'filters' => array(
+			'filters' => array(),
+		),
+	)
+);
+modula_e2e_gallery_assert( ! is_wp_error( $cleared_filters ) && array() === $cleared_filters['filters']['filters'], 'Intentional clear must persist an empty gallery filter list.' );
+$cleared_images = get_post_meta( $filter_gallery_id, 'modula-images', true );
+modula_e2e_gallery_assert( is_array( $cleared_images ) && '' === (string) $cleared_images[0]['filters'], 'Intentional clear must strip matching tags from gallery images.' );
+$repaired_after_clear = \Modula\V2\Meta_Sync::get_settings_v2( $filter_gallery_id );
+$repaired_names       = isset( $repaired_after_clear['filters']['filters'] ) ? $repaired_after_clear['filters']['filters'] : null;
+modula_e2e_gallery_assert(
+	array() === $repaired_names
+		&& ! in_array( 'Keep me', (array) $repaired_names, true )
+		&& ! in_array( 'Drop me', (array) $repaired_names, true ),
+	'Repair-on-read must not refill an intentionally cleared filter list.'
+);
+
 modula_e2e_output( array(
 	'gallery_id' => $gallery_id,
 	'read_without_repair' => true,
@@ -133,5 +199,6 @@ modula_e2e_output( array(
 	'reference_page' => get_permalink( $page_id ),
 	'attachment_id' => $shared_id,
 	'settings_patch_preserves_unrequested_fields' => true,
+	'filter_dismiss_strips_image_tags' => true,
 	'editor_url' => admin_url( 'post.php?post=' . $composition_id . '&action=edit' ),
 ) );

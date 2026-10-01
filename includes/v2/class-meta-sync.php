@@ -281,6 +281,18 @@ class Meta_Sync {
 		$grouped   = Settings\Adapter::to_grouped( $flat, $options );
 		$sanitized = Settings\Sanitizer::sanitize_grouped( $grouped );
 
+		/*
+		 * Schema sanitize maps empty filter arrays to default `['']`. Preserve an
+		 * intentional empty list from flat so repair-on-read stays placeholder-only
+		 * without inventing a blank chip after clear.
+		 */
+		if ( array_key_exists( 'filters', $flat ) && is_array( $flat['filters'] ) && array() === $flat['filters'] ) {
+			if ( ! isset( $sanitized['filters'] ) || ! is_array( $sanitized['filters'] ) ) {
+				$sanitized['filters'] = array();
+			}
+			$sanitized['filters']['filters'] = array();
+		}
+
 		$json = wp_json_encode( $sanitized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		self::update_json_post_meta( $post_id, self::SETTINGS_V2_META_KEY, false !== $json ? $json : '{}' );
 	}
@@ -811,6 +823,54 @@ class Meta_Sync {
 		} finally {
 			self::$internal_filter_list_repair = false;
 		}
+
+		return true;
+	}
+
+	/**
+	 * Strip dismissed gallery filter names from persisted gallery items.
+	 *
+	 * Used when an intentional filter-list save removes names so read-time
+	 * repair cannot refill them from leftover per-image tags.
+	 *
+	 * @param int      $post_id       Gallery post ID.
+	 * @param string[] $removed_names Filter names removed from the gallery list.
+	 * @return bool True when items were updated.
+	 */
+	public static function strip_gallery_filter_names_from_images( $post_id, array $removed_names ) {
+		if ( ! function_exists( 'modula_gallery_filter_list_strip_names_from_images' ) ) {
+			return false;
+		}
+
+		$post_id = absint( $post_id );
+		if ( ! $post_id || empty( $removed_names ) ) {
+			return false;
+		}
+
+		/*
+		 * Mutate flat modula-images directly. Do not round-trip through
+		 * persist_merged_gallery_items / sanitize_modula_images_list — that
+		 * whitelist omits `filters` on Lite (Pro adds it via filter), which
+		 * would drop tags instead of stripping only the dismissed names.
+		 */
+		$images = get_post_meta( $post_id, 'modula-images', true );
+		if ( ! is_array( $images ) || empty( $images ) ) {
+			return false;
+		}
+
+		$result = modula_gallery_filter_list_strip_names_from_images( $images, $removed_names );
+		if ( empty( $result['changed'] ) || ! is_array( $result['images'] ) ) {
+			return false;
+		}
+
+		self::$internal_modula_images_write = true;
+		try {
+			update_post_meta( $post_id, 'modula-images', $result['images'] );
+		} finally {
+			self::$internal_modula_images_write = false;
+		}
+
+		self::sync_modula_images_v2_from_list( $post_id, $result['images'] );
 
 		return true;
 	}

@@ -73,6 +73,7 @@ class Writer {
 		$merged    = self::merge_grouped_settings( $existing, $incoming );
 		$sanitized = Sanitizer::sanitize_grouped( $merged );
 		$sanitized = self::protect_gallery_filter_list_on_save( $existing, $incoming, $sanitized );
+		self::strip_removed_gallery_filter_names_from_images( $id, $existing, $incoming, $sanitized );
 
 		$json = wp_json_encode( $sanitized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		update_post_meta( $id, Meta_Sync::SETTINGS_V2_META_KEY, wp_slash( false !== $json ? $json : '{}' ) );
@@ -166,5 +167,46 @@ class Writer {
 		$sanitized['filters']['filters'] = $resolved;
 
 		return $sanitized;
+	}
+
+	/**
+	 * Persist image-tag strip for names removed by an intentional filter-list save.
+	 *
+	 * Runs before settings meta write so a subsequent repair-on-read cannot refill
+	 * dismissed names from leftover per-image tags.
+	 *
+	 * @param int                                 $id        Gallery post ID.
+	 * @param array<string, array<string, mixed>> $existing  Grouped settings before merge.
+	 * @param array<string, array<string, mixed>> $incoming  Raw PATCH body.
+	 * @param array<string, array<string, mixed>> $sanitized Sanitized settings after protect.
+	 * @return void
+	 */
+	private static function strip_removed_gallery_filter_names_from_images( $id, array $existing, array $incoming, array $sanitized ) {
+		if ( ! function_exists( 'modula_gallery_filter_list_removed_names' ) ) {
+			return;
+		}
+
+		$key_present = isset( $incoming['filters'] ) && is_array( $incoming['filters'] )
+			&& array_key_exists( 'filters', $incoming['filters'] );
+		if ( ! $key_present ) {
+			return;
+		}
+
+		$existing_list = ( isset( $existing['filters'] ) && is_array( $existing['filters'] )
+			&& array_key_exists( 'filters', $existing['filters'] ) )
+			? $existing['filters']['filters']
+			: array( '' );
+
+		$resolved_list = ( isset( $sanitized['filters'] ) && is_array( $sanitized['filters'] )
+			&& array_key_exists( 'filters', $sanitized['filters'] ) )
+			? $sanitized['filters']['filters']
+			: array( '' );
+
+		$removed = modula_gallery_filter_list_removed_names( $existing_list, $resolved_list );
+		if ( empty( $removed ) ) {
+			return;
+		}
+
+		Meta_Sync::strip_gallery_filter_names_from_images( $id, $removed );
 	}
 }
