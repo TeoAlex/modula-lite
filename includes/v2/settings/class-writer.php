@@ -49,15 +49,33 @@ class Writer {
 		return true;
 	}
 
+	/** Validate that requested values already use canonical sanitizer forms before any effects. */
+	public static function validate_strict_patch( int $id, array $incoming ) {
+		$existing = json_decode( (string) get_post_meta( $id, Meta_Sync::SETTINGS_V2_META_KEY, true ), true ) ?: array();
+		$sanitized = Sanitizer::sanitize_grouped( self::merge_grouped_settings( $existing, $incoming ) );
+		foreach ( $incoming as $group => $keys ) {
+			foreach ( $keys as $key => $value ) {
+				if ( 'filters' === $group && 'filters' === $key && array() === $value ) {
+					continue;
+				}
+				if ( ! array_key_exists( $key, $sanitized[ $group ] ?? array() ) || $sanitized[ $group ][ $key ] !== $value ) {
+					return new \WP_Error( 'modula_noncanonical_setting', 'Requested values must use the canonical setting form: ' . $group . '.' . $key );
+				}
+			}
+		}
+		return true;
+	}
+
 	/**
 	 * Merge, normalize and save a grouped patch, including existing Pro sync hooks.
 	 * Does not promote the gallery or infer publication intent.
 	 *
 	 * @param int                  $id       Gallery post ID, authorized by the caller.
 	 * @param array<string, mixed> $incoming Grouped overrides.
+	 * @param bool $preserve_unrequested Preserve canonical/flat fields and suppress unrelated post sync. Caller owns canonical write context.
 	 * @return array<string, array<string, mixed>>|\WP_Error Saved grouped settings.
 	 */
-	public static function patch( $id, array $incoming ) {
+	public static function patch( $id, array $incoming, bool $preserve_unrequested = false ) {
 		$id = absint( $id );
 		if ( ! $id || 'modula-gallery' !== get_post_type( $id ) ) {
 			return new \WP_Error( 'modula_invalid_gallery', __( 'Invalid gallery.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
@@ -67,18 +85,61 @@ class Writer {
 			return $valid;
 		}
 
-		Meta_Sync::ensure_settings_v2_from_flat( $id );
+		if ( ! $preserve_unrequested ) {
+			Meta_Sync::ensure_settings_v2_from_flat( $id );
+		}
 
-		$existing  = Meta_Sync::get_settings_v2( $id );
+		$existing = $preserve_unrequested
+			? ( json_decode( (string) get_post_meta( $id, Meta_Sync::SETTINGS_V2_META_KEY, true ), true ) ?: array() )
+			: Meta_Sync::get_settings_v2( $id );
 		$merged    = self::merge_grouped_settings( $existing, $incoming );
 		$sanitized = Sanitizer::sanitize_grouped( $merged );
-		$sanitized = self::protect_gallery_filter_list_on_save( $existing, $incoming, $sanitized );
-		self::strip_removed_gallery_filter_names_from_images( $id, $existing, $incoming, $sanitized );
+		if ( $preserve_unrequested ) {
+			// Normalize requested fields only; unknown, dormant and sparse stored settings survive.
+			$selected = $existing;
+			foreach ( $incoming as $group => $keys ) {
+				foreach ( $keys as $key => $value ) {
+					$selected[ $group ][ $key ] = $sanitized[ $group ][ $key ];
+				}
+			}
+			$sanitized = $selected;
+		}
+		if ( ! $preserve_unrequested || isset( $incoming['filters']['filters'] ) ) {
+			$sanitized = self::protect_gallery_filter_list_on_save( $existing, $incoming, $sanitized );
+		}
+		if ( ! $preserve_unrequested ) {
+			self::strip_removed_gallery_filter_names_from_images( $id, $existing, $incoming, $sanitized );
+		}
 
 		$json = wp_json_encode( $sanitized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		update_post_meta( $id, Meta_Sync::SETTINGS_V2_META_KEY, wp_slash( false !== $json ? $json : '{}' ) );
 
 		$flat = Adapter::to_flat( $sanitized );
+		if ( $preserve_unrequested ) {
+			$original_flat = get_post_meta( $id, 'modula-settings', true );
+			$original_flat = is_array( $original_flat ) ? $original_flat : array();
+			$before_flat = Adapter::to_flat( $existing );
+			$requested_flat = array();
+			foreach ( Adapter::get_flat_to_grouped_mapping() as $key => $field ) {
+				if ( array_key_exists( $field['key'], $incoming[ $field['group'] ] ?? array() ) ) {
+					$requested_flat[ $key ] = true;
+				}
+			}
+			if ( isset( $incoming['hover']['builder'] ) ) {
+				$requested_flat['effect'] = true;
+			}
+			foreach ( $flat as $key => $value ) {
+				// Explicit no-op patches also repair their own mismatched flat counterpart.
+				if ( isset( $requested_flat[ $key ] ) || ! array_key_exists( $key, $before_flat ) || $before_flat[ $key ] !== $value ) {
+					$original_flat[ $key ] = $value;
+				}
+			}
+			$flat = $original_flat;
+			if ( isset( $incoming['filters']['filters'] ) ) {
+				// Explicit list changes must survive reopen without changing per-image tags.
+				update_post_meta( $id, '_modula_filter_list_image_revision', hash( 'sha256', wp_json_encode( get_post_meta( $id, 'modula-images', true ) ) ) );
+			}
+		}
 		update_post_meta( $id, 'modula-settings', $flat );
 
 		/**
@@ -93,7 +154,9 @@ class Writer {
 		 * @param array<string, array<string, mixed>> $sanitized Grouped v2 settings.
 		 * @param array<string, mixed>                $flat      Flat modula-settings.
 		 */
-		do_action( 'modula_gallery_settings_v2_updated', $id, $sanitized, $flat );
+		if ( ! $preserve_unrequested || isset( $incoming['passwordProtect'] ) ) {
+			do_action( 'modula_gallery_settings_v2_updated', $id, $sanitized, $flat );
+		}
 
 		return $sanitized;
 	}

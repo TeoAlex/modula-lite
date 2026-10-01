@@ -23,12 +23,12 @@ final class Integration {
 	}
 
 	public static function register_abilities(): void {
-		$callbacks = array( 'modula/create-gallery' => array( Creation::class, 'execute' ), 'modula/recover-request' => array( Requests::class, 'recover' ), 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
+		$callbacks = array( 'modula/update-gallery' => array( Update::class, 'execute' ), 'modula/create-gallery' => array( Creation::class, 'execute' ), 'modula/recover-request' => array( Requests::class, 'recover' ), 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$definition['category'] = 'modula';
 			$definition['execute_callback'] = is_array( $callbacks[ $name ] ) ? $callbacks[ $name ] : array( __CLASS__, $callbacks[ $name ] );
-			$readonly = 'modula/create-gallery' !== $name;
-			if ( in_array( $name, array( 'modula/create-gallery', 'modula/recover-request' ), true ) ) {
+			$readonly = ! Contract::is_mutation( $name );
+			if ( in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', 'modula/recover-request' ), true ) ) {
 				$definition['ability_class'] = Outcome_Ability::class;
 			}
 			$definition['permission_callback'] = array( __CLASS__, 'modula/read-gallery' === $name ? 'can_read_gallery' : 'can_discover' );
@@ -104,7 +104,7 @@ final class Integration {
 			$ability = wp_get_ability( $name );
 			$operations[] = array(
 				'name' => $name, 'status' => $ability ? 'available' : 'unavailable',
-				'description' => $definition['description'], 'readonly' => 'modula/create-gallery' !== $name,
+				'description' => $definition['description'], 'readonly' => ! Contract::is_mutation( $name ),
 				'input_schema' => $definition['input_schema'], 'output_schema' => $definition['output_schema'],
 			);
 		}
@@ -159,6 +159,7 @@ final class Integration {
 		if ( ! Beta_Settings::is_beta_gallery( $id ) ) {
 			return new \WP_Error( 'modula_classic_unsupported', __( 'This operation supports Beta galleries only.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
 		}
+		$revision = Revision::state( $id );
 		$items = array();
 		$schema = Contract::item_schema();
 		foreach ( Meta_Sync::get_images_v2( $id ) as $row ) {
@@ -186,6 +187,10 @@ final class Integration {
 		}
 		$gallery = self::gallery( get_post( $id ) );
 		$gallery['settings'] = Contract::project( Meta_Sync::get_settings_v2( $id, false ), Contract::settings_schema() );
+		$gallery['revision'] = Revision::state( $id );
+		if ( ! hash_equals( $revision, $gallery['revision'] ) ) {
+			return new \WP_Error( 'modula_read_conflict', 'Gallery state changed during inspection. Read again.', array( 'status' => 409 ) );
+		}
 		$page = self::page( $input, count( $items ) );
 		return $page + array( 'gallery' => $gallery, 'items' => array_slice( $items, ( $page['page'] - 1 ) * $page['per_page'], $page['per_page'] ) );
 	}

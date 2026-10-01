@@ -440,3 +440,30 @@ actor and expected anonymous MCP permission-denial logs in cleanup evidence;
 validation uses the installed schema unchanged. Unexpected warnings/errors still
 reach `debug.log`. `debug-log.json` records log size before/after, new bytes and
 warning/fatal counts. No test clears the user's log or changes debug configuration.
+
+
+### Metadata/settings patches and revision conflicts
+
+Use `--spec abilities-settings.spec.cjs` for `modula/update-gallery`: selected
+native/MCP settings and publication, strict whole-target validation, Lite/Pro
+and disabled-extension gates, sparse/grouped/flat preservation, password and
+shared-item preservation, current object/publication permissions, request replay
+and actor isolation, editor save/reopen and anonymous appearance/draft access.
+A fresh native process skips the MCP adapter. A real post-effect output-schema
+failure remains recoverable and cannot re-execute the write.
+
+Two simultaneous HTTP patches using one revision produce one success and one
+conflict. The owned MU fixture pauses a settings SQL write **after** the ability
+checks the revision, while its transaction holds the relevant rows. An ordinary
+editor REST PATCH enters concurrently and survives as the later save. No successful
+save is substituted. A metadata filter changes the requested title to exercise
+local rollback and unconfirmed recovery. Extension disablement is supplied at
+the stored-option read seam in the native fixture; it does not reconfigure the
+user's installed extension list. Bound mutations remain in their later family.
+Native checks additionally change an owned attachment's folder membership,
+folder name and provider mapping through the existing repositories. Old revisions
+are rejected without invoking a remote provider. Storage-map options are restored;
+owned folders are tracked by their fresh test actor and removed during shared
+cleanup, including interrupted setup. These checks do not prove remote transfers.
+The runner's lock, asset hashes, activation restoration, request cleanup,
+exact MU-file removal and debug evidence apply to this scenario.

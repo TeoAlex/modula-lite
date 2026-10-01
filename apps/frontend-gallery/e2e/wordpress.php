@@ -95,6 +95,18 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
 		$ids = array_unique( array_merge( $ids, $actor_posts ) );
 		global $wpdb;
+		$deleted_folders = array();
+		if ( $owned_actors ) {
+			$actors_sql = implode( ',', array_map( 'absint', $owned_actors ) );
+			$deleted_folders = $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}wpchill_folders WHERE owner_user_id IN ($actors_sql)" );
+			if ( $wpdb->last_error ) { WP_CLI::error( 'Owned folder lookup failed; preserving recovery lock.' ); }
+			foreach ( $deleted_folders as $folder_id ) {
+				// Ownership is the fresh test actor, including interrupted fixture setup.
+				if ( false === $wpdb->delete( $wpdb->prefix . 'wpchill_folder_memberships', array( 'folder_id' => $folder_id ), array( '%d' ) ) || false === $wpdb->delete( $wpdb->prefix . 'wpchill_folders', array( 'id' => $folder_id ), array( '%d' ) ) ) {
+					WP_CLI::error( 'Owned folder cleanup failed; preserving recovery lock.' );
+				}
+			}
+		}
 		foreach ( $owned_actors as $actor ) {
 			// Test request ids all start with the owned run; derive exact actor/site keys.
 				foreach ( get_option( 'modula_e2e_ability_requests_' . $run, array() ) as $request ) {
@@ -150,7 +162,7 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		}
 		delete_option( $key );
 	}
-	modula_e2e_output( array( 'active_plugins' => get_option( 'active_plugins' ), 'restored' => get_option( 'active_plugins' ) === $state['active_plugins'], 'cleaned' => 'cleanup' === $action, 'observed_adapter_schema_warnings' => $observed_adapter_warnings ?? 0, 'observed_adapter_expected_denials' => $observed_adapter_denials ?? 0, 'deleted_posts' => $ids ?? array(), 'deleted_users' => $users ?? array() ) );
+	modula_e2e_output( array( 'active_plugins' => get_option( 'active_plugins' ), 'restored' => get_option( 'active_plugins' ) === $state['active_plugins'], 'cleaned' => 'cleanup' === $action, 'observed_adapter_schema_warnings' => $observed_adapter_warnings ?? 0, 'observed_adapter_expected_denials' => $observed_adapter_denials ?? 0, 'deleted_posts' => $ids ?? array(), 'deleted_users' => $users ?? array(), 'deleted_folders' => $deleted_folders ?? array() ) );
 	return;
 }
 
@@ -180,6 +192,11 @@ if ( 'abilities-native-without-mcp' === $action ) {
 
 if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash', 'abilities-creation-native-only', 'abilities-creation-prepare' ), true ) ) {
 	require __DIR__ . '/abilities-creation.php';
+	return;
+}
+
+if ( in_array( $action, array( 'abilities-settings', 'abilities-settings-native-only' ), true ) ) {
+	require __DIR__ . '/abilities-settings.php';
 	return;
 }
 

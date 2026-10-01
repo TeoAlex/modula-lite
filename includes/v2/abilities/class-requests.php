@@ -52,9 +52,9 @@ final class Requests {
 		return 'modula_ability_result_' . substr( self::key( $request ), strlen( self::PREFIX ) );
 	}
 
-	public static function existing( array $input ): ?array {
+	public static function existing( array $input, string $operation = 'modula/create-gallery' ): ?array {
 		$record = self::record( $input['request_id'] );
-		return $record ? self::replay( $input, $record ) : null;
+		return $record ? self::replay( $input, $record, $operation ) : null;
 	}
 
 	private static function save( string $request, array $record ): bool {
@@ -62,20 +62,25 @@ final class Requests {
 		return self::record( $request ) === $record;
 	}
 
-	public static function fingerprint( array $input ): string {
+	public static function fingerprint( array $input, string $operation = 'modula/create-gallery' ): string {
 		// Object property order is irrelevant; attachment order is significant.
-		ksort( $input );
-		return hash( 'sha256', 'modula/create-gallery:' . wp_json_encode( $input ) );
+		self::sort_objects( $input );
+		return hash( 'sha256', $operation . ':' . wp_json_encode( $input ) );
+	}
+
+	private static function sort_objects( array &$value ): void {
+		if ( array_values( $value ) !== $value ) { ksort( $value ); }
+		foreach ( $value as &$child ) { if ( is_array( $child ) ) { self::sort_objects( $child ); } }
 	}
 
 	/** null means admitted; any outcome means the caller must not execute. */
-	public static function claim( array $input ): ?array {
+	public static function claim( array $input, string $operation = 'modula/create-gallery' ): ?array {
 		$request = $input['request_id'];
 		$record = self::record( $request );
 		if ( $record ) {
-			return self::replay( $input, $record );
+			return self::replay( $input, $record, $operation );
 		}
-		$record = array( 'operation' => 'modula/create-gallery', 'fingerprint' => self::fingerprint( $input ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => $input['attachment_ids'], 'publication' => $input['status'], 'target' => 0 );
+		$record = array( 'operation' => $operation, 'fingerprint' => self::fingerprint( $input, $operation ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => $input['attachment_ids'] ?? array(), 'publication' => $input['status'] ?? ( $input['metadata']['status'] ?? '' ), 'target' => $input['id'] ?? 0 );
 		// The unique option_name is the cross-process admission lock. Never steal it.
 		if ( add_option( self::key( $request ), $record, '', false ) ) {
 			if ( ! wp_next_scheduled( 'modula_abilities_cleanup' ) ) {
@@ -84,12 +89,12 @@ final class Requests {
 			return null;
 		}
 		$existing = self::record( $request );
-		return $existing ? self::replay( $input, $existing ) : self::outcome( $request, 'uncertain', 'admission_unconfirmed', 'Request admission could not be confirmed. No new execution is allowed.' );
+		return $existing ? self::replay( $input, $existing, $operation ) : self::outcome( $request, 'uncertain', 'admission_unconfirmed', 'Request admission could not be confirmed. No new execution is allowed.', $operation );
 	}
 
-	private static function replay( array $input, array $record ): array {
-		if ( ! hash_equals( $record['fingerprint'], self::fingerprint( $input ) ) ) {
-			return self::outcome( $input['request_id'], 'conflict', 'request_payload_mismatch', 'This identity is already bound to a different operation or input.' );
+	private static function replay( array $input, array $record, string $operation ): array {
+		if ( ! hash_equals( $record['fingerprint'], self::fingerprint( $input, $operation ) ) ) {
+			return self::outcome( $input['request_id'], 'conflict', 'request_payload_mismatch', 'This identity is already bound to a different operation or input.', $operation );
 		}
 		return self::recover( array( 'request_id' => $input['request_id'] ) );
 	}
@@ -107,7 +112,7 @@ final class Requests {
 	public static function finish( string $request, array $outcome ): array {
 		$record = self::record( $request );
 		if ( ! $record ) {
-			return self::outcome( $request, 'uncertain', 'result_unconfirmed', 'The effect may have occurred, but its durable outcome could not be confirmed.' );
+			return self::outcome( $request, 'uncertain', 'result_unconfirmed', 'The effect may have occurred, but its durable outcome could not be confirmed.', $outcome['operation'] );
 		}
 		$outcome['expires_at'] = $record['expires_at'] ?? ( self::now() + self::RETENTION );
 		$result_key = self::result_key( $request );
@@ -115,12 +120,12 @@ final class Requests {
 		global $wpdb;
 		$stored = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $result_key ) );
 		if ( maybe_unserialize( $stored ) !== $outcome ) {
-			return self::outcome( $request, 'uncertain', 'result_unconfirmed', 'The effect may have occurred, but its durable outcome could not be confirmed.' );
+			return self::outcome( $request, 'uncertain', 'result_unconfirmed', 'The effect may have occurred, but its durable outcome could not be confirmed.', $outcome['operation'] );
 		}
 		$record['status'] = $outcome['status'];
 		$record['expires_at'] = $outcome['expires_at'];
 		if ( ! self::save( $request, $record ) ) {
-			return self::outcome( $request, 'uncertain', 'result_unconfirmed', 'The effect may have occurred, but its durable outcome could not be confirmed.' );
+			return self::outcome( $request, 'uncertain', 'result_unconfirmed', 'The effect may have occurred, but its durable outcome could not be confirmed.', $outcome['operation'] );
 		}
 		return self::recover( array( 'request_id' => $request ) );
 	}
@@ -135,11 +140,11 @@ final class Requests {
 			return self::outcome( $request, 'not_found', 'request_not_found', 'No request exists for this actor and site.' );
 		}
 		// Identity is never an access token. Recheck the original operation and every target.
-		if ( ! Creation::can_create( $record['publication'] ) || ( $record['target'] && ! Integration::can_read_post( $record['target'] ) ) || ! Creation::can_use_attachments( $record['attachment_ids'] ) ) {
-			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, gallery and attachment permissions are required.' );
+		if ( ( 'modula/update-gallery' === $record['operation'] ? ! Update::can_update( $record['target'], $record['publication'] ) : ! Creation::can_create( $record['publication'] ) ) || ( $record['target'] && ! Integration::can_read_post( $record['target'] ) ) || ! Creation::can_use_attachments( $record['attachment_ids'] ) ) {
+			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, gallery and attachment permissions are required.', $record['operation'] );
 		}
 		if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) {
-			return self::outcome( $request, 'expired', 'request_expired', 'The 30-day result retention has elapsed. This identity cannot execute again.' );
+			return self::outcome( $request, 'expired', 'request_expired', 'The 30-day result retention has elapsed. This identity cannot execute again.', $record['operation'] );
 		}
 		if ( 'in_progress' !== $record['status'] ) {
 			global $wpdb;
@@ -149,10 +154,10 @@ final class Requests {
 				return $outcome;
 			}
 			// A missing durable result must never make this a new request or imply confirmed success.
-			return self::outcome( $request, 'uncertain', 'result_unavailable', 'The retained result is unavailable; reconcile the existing effect.' );
+			return self::outcome( $request, 'uncertain', 'result_unavailable', 'The retained result is unavailable; reconcile the existing effect.', $record['operation'] );
 		}
 		$interrupted = self::now() - $record['started'] >= self::INTERRUPTED_AFTER;
-		$outcome = self::outcome( $request, $interrupted ? 'uncertain' : 'in_progress', $interrupted ? 'request_interrupted' : 'request_active', $interrupted ? 'Execution confirmation is missing; the effect may have occurred.' : 'This request is already executing.' );
+		$outcome = self::outcome( $request, $interrupted ? 'uncertain' : 'in_progress', $interrupted ? 'request_interrupted' : 'request_active', $interrupted ? 'Execution confirmation is missing; the effect may have occurred.' : 'This request is already executing.', $record['operation'] );
 		if ( $record['target'] ) {
 			$outcome['gallery'] = Integration::gallery( get_post( $record['target'] ) );
 		}
@@ -168,7 +173,7 @@ final class Requests {
 		if ( in_array( $current['status'], array( 'forbidden', 'not_found', 'expired' ), true ) ) {
 			return $current;
 		}
-		$outcome = self::outcome( $request, 'uncertain', 'output_validation_failed', 'Execution returned an invalid confirmation. Reconcile the saved gallery before any new action.' );
+		$outcome = self::outcome( $request, 'uncertain', 'output_validation_failed', 'Execution returned an invalid confirmation. Reconcile the saved gallery before any new action.', $current['operation'] );
 		if ( isset( $current['gallery'] ) ) {
 			$outcome['gallery'] = $current['gallery'];
 		}

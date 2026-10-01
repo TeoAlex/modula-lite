@@ -18,6 +18,9 @@ final class Outcome_Ability extends \WP_Ability {
 				}
 			}
 		}
+		if ( 'modula/update-gallery' === $this->get_name() && ! Settings_Contract::strict_types( $input, Contract::definitions()['modula/update-gallery']['input_schema'] ) ) {
+			return new \WP_Error( 'ability_invalid_input', 'Patch fields require their declared JSON types and current feature availability.' );
+		}
 		return parent::validate_input( $input );
 	}
 
@@ -32,7 +35,7 @@ final class Outcome_Ability extends \WP_Ability {
 		try {
 			$result = parent::execute( $input );
 		} catch ( \Throwable $error ) {
-			if ( Integration::can_discover() && 'modula/create-gallery' === $this->get_name() ) {
+			if ( Integration::can_discover() && Contract::is_mutation( $this->get_name() ) ) {
 				return Requests::output_failure( is_array( $input ) ? $input : array() );
 			}
 			return new \WP_Error( 'modula_execution_interrupted', 'Execution could not be confirmed.' );
@@ -40,7 +43,7 @@ final class Outcome_Ability extends \WP_Ability {
 		if ( ! is_wp_error( $result ) || ! Integration::can_discover() ) {
 			return $result;
 		}
-		if ( $this->output_failed && 'modula/create-gallery' === $this->get_name() ) {
+		if ( $this->output_failed && Contract::is_mutation( $this->get_name() ) ) {
 			return Requests::output_failure( is_array( $input ) ? $input : array() );
 		}
 		if ( 'ability_invalid_input' === $result->get_error_code() ) {

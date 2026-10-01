@@ -12,6 +12,7 @@ Modula does not bundle a transport or create credentials.
 | `modula/discover`        | `page`, `per_page`                                         | A page of operation contracts plus stored Lite/Compatible Pro/extension state. Read only. |
 | `modula/list-galleries`  | `page`, `per_page`, optional `search` and `status`         | A page of accessible Beta gallery summaries. Read only.                                   |
 | `modula/create-gallery`  | Required `request_id`, `title`, `status`, `attachment_ids` | Create exactly one Beta gallery with explicit publication; recoverable outcome.           |
+| `modula/update-gallery` | Required `request_id`, integer `id`, `revision`; `metadata` and/or `settings` | Patch selected Beta gallery fields, rejecting stale or invalid targets; recoverable outcome. |
 | `modula/recover-request` | Required `request_id`                                      | Read the same actor/site request outcome with current permissions.                        |
 | `modula/read-gallery`    | Required integer `id`, `page`, `per_page`                  | Gallery summary, safe grouped settings, and a page of permitted stored items. Read only.  |
 
@@ -37,7 +38,7 @@ execution still checks the actor and target. `unavailable` identifies an absent
 operation or excluded classic mutations. `planned` entries identify semantic
 families with no executable ability or promised future stable ability name:
 gallery mutations, albums, presets, media organization, storage, Proofing, AI,
-and site administration. Creation and request recovery have stable executable names. A Pro extension being available or
+and site administration. Creation, selected gallery patches and request recovery have stable executable names. A Pro extension being available or
 enabled does not make a planned operation executable.
 
 `features` contains Lite/Pro versions, `compatible_pro`, `license_status`,
@@ -61,7 +62,7 @@ auto-drafts are omitted. Each summary contains `id`, `title`, `status`,
 `editor_url`, and `shortcode`. An editor URL is an authenticated administration
 link. This contract does not return a guessed public URL.
 
-Reading returns `gallery` (the summary plus `settings`) and `items`. Its paging
+Reading returns `gallery` (the summary plus `settings` and `revision`) and `items`. Its paging
 fields describe permitted items, not settings. `items[].id` is the attachment
 integer identity or the existing embedded/video-template string identity;
 `itemKind` is `image`, `content_block`, or `shortcode` (video templates retain
@@ -159,7 +160,7 @@ changed input conflicts. Repeating an identity after response loss never creates
 another gallery. Validation rejections before admission have no retained request.
 
 `modula/recover-request` takes only `request_id`, is read-only, and rechecks
-current creation/publication/media and target-gallery/attachment permissions.
+current original-operation/publication and target permissions (plus attachment access for creation).
 It does not act as another actor, reveal another site's result or treat the ID
 as authorization. It returns the original outcome, not a fresh gallery snapshot;
 read the gallery separately to inspect subsequent editor changes. Missing or
@@ -247,3 +248,74 @@ WordPress/PHP/adapter versions, Lite/Compatible Pro builds, native/MCP results,
 API-absent boot boundary, cleanup, and any verification gaps. Component-level
 baseline checks and a full installed-site run are distinct evidence. Do not infer
 compatibility with an untested version or transport from registration alone.
+
+
+### Selected metadata and settings patches
+
+`modula/update-gallery` takes a 16–128-character `request_id` (the creation
+identity rules apply), a positive integer `id`, a 64-character lowercase SHA-256
+`revision` from `modula/read-gallery`, and at least one non-empty patch:
+
+```json
+{
+  "request_id": "my-gallery-patch-0001",
+  "id": 123,
+  "revision": "<revision from the latest read>",
+  "metadata": { "title": "Client portfolio", "status": "publish" },
+  "settings": { "layout": { "gutter": 24 } }
+}
+```
+
+`metadata` accepts `title` (1–200 characters, sanitized visible text) and explicit
+`status` (`draft`, `publish`, `pending`, `private`). Publication/private status
+requires the CPT publication capability; every patch and recovered result also
+requires current object edit access, including Roles customizations. Classic,
+trashed and bound galleries are refused. Bound mutations remain in their
+source-aware operation family, scheduled separately.
+
+`settings` uses the current canonical editor types, enum values, bounds and
+Lite/Pro/extension gates. Discovery omits currently unavailable fields/values;
+execution independently checks availability again. Upsell visibility does not
+make a field editable. Unknown fields, numeric strings for numeric fields,
+incorrect JSON shapes and noncanonical sanitizer forms reject the entire target
+before saving. Object-valued setting fields are complete values with all declared
+properties; they replace that selected field. Responsive arrays retain their
+canonical lengths. Strings are limited to 65,536 characters and arrays to 1,000
+entries unless the canonical field has a tighter bound. Proofing, Instagram,
+preset actions, UI-only fields and secret fields are excluded. No email,
+attachment text, watermark, media intake or provider call is initiated.
+
+Unrequested grouped and flat extension configuration, gallery items and an
+existing post password survive patches, including sparse stored configuration.
+An explicit filter-list clear remains authoritative while its per-image tags are
+unchanged; composition edits can make normal filter repair applicable again.
+The settings patch does not remove image tags. Ordinary editor writers retain
+their existing behavior.
+
+The revision hashes authoritative post fields, canonical/flat/item/chunk metadata,
+referenced attachments and their metadata, taxonomy relationships, relevant
+folder/collection membership and parent rows, stored storage maps/connections,
+and stored extension/plan/license state. Secret-bearing values contribute only
+to the hash and never to outputs or recovery records. `_edit_lock` / `_edit_last`
+are excluded. Shared storage configuration changes conservatively invalidate
+revisions even when they concern another attachment. Reads reject state changing
+during projection rather than pairing mismatched values with a revision.
+
+A transaction locks the parent gallery, its metadata ranges, relevant attachments
+and organization/configuration rows **before** comparing the revision. This
+protects the check/write interval against ordinary SQL writers without requiring
+an abilities-only lock. Local database state and its durable confirmation commit
+together. SQL errors, detected connection changes and hooks attempting to end the
+transaction abort further protected SQL operations.
+InnoDB tables and a fresh transaction are required; an unavailable boundary is
+reported as unconfirmed, never as a successful unprotected write. This does not
+promise rollback of arbitrary third-party hooks or external effects.
+
+Success contains the saved gallery summary and its new `revision`. A stale token
+returns `conflict` / `stale_revision`, with no target write; read again and reconcile
+before using a new request identity. Identical replay returns the original outcome,
+including its original revision, even after later editor changes. Changed input
+under the same identity returns `request_payload_mismatch`. The shared 30-day
+recovery, permission rechecks, expiry tombstones and post-effect output-validation
+uncertainty rules also apply to patches. Recovery is an outcome lookup, so obtain
+a new read before making another edit.

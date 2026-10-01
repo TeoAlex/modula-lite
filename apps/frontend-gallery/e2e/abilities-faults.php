@@ -2,14 +2,16 @@
 /** Temporary MU fixture: faults are confined to this run's actor and exact request. */
 // This file is copied only by the locked Local runner and removed during cleanup.
 add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
-	if ( 'modula/create-gallery' !== $name ) {
+	if ( ! in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery' ), true ) ) {
 		return $args;
 	}
 	$callback = $args['execute_callback'];
 	$args['execute_callback'] = static function ( $input ) use ( $callback ) {
+		$GLOBALS['modula_e2e_ability_input'] = $input;
 		$result = call_user_func( $callback, $input );
+		unset( $GLOBALS['modula_e2e_ability_input'] );
 		$lock = get_option( 'modula_wordpress_e2e_lock' );
-		if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-http-output', $lock['run'] . '-pro-http-output' ), true ) && is_array( $result ) && 'succeeded' === $result['status'] ) {
+		if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-http-output', $lock['run'] . '-pro-http-output', $lock['run'] . '-lite-settings-http-output', $lock['run'] . '-pro-settings-http-output' ), true ) && is_array( $result ) && 'succeeded' === $result['status'] ) {
 			unset( $result['gallery']['shortcode'] ); // Real core output-schema rejection after a real save.
 		}
 		return $result;
@@ -22,6 +24,14 @@ add_action( 'wp_insert_post', static function ( $id, $post, $update ) {
 		usleep( 800000 ); // Keep the actual claim active while other HTTP workers enter.
 	}
 }, 999, 3 );
+
+// Pause precisely after revision checking, before the real settings SQL write.
+add_filter( 'update_post_metadata', static function ( $check, $id, $key ) {
+ $lock = get_option( 'modula_wordpress_e2e_lock' );
+ $input = $GLOBALS['modula_e2e_ability_input'] ?? array();
+ if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] && 'modula_settings_v2' === $key && in_array( $input['request_id'] ?? '', array( $lock['run'] . '-lite-settings-race-api', $lock['run'] . '-pro-settings-race-api' ), true ) ) { usleep( 900000 ); }
+ return $check;
+}, 10, 3 );
 
 // Observe the installed adapter defect without duplicating known warnings into
 // the user's debug.log. The real schema/validation remains unchanged.

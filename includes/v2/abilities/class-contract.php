@@ -147,12 +147,21 @@ final class Contract {
 		return 'number' === $type && ( is_int( $value ) || is_float( $value ) ) ? $value : null;
 	}
 
+	public static function is_mutation( string $name ): bool {
+		return in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery' ), true );
+	}
+
+	public static function revision_schema(): array {
+		return array( 'type' => 'string', 'pattern' => '^[a-f0-9]{64}$' );
+	}
+
 	public static function request_id_schema(): array {
 		return array( 'type' => 'string', 'minLength' => 16, 'maxLength' => 128, 'pattern' => '^[A-Za-z0-9_-]+$' );
 	}
 
 	public static function outcome_schema(): array {
 		$gallery = self::gallery_schema();
+		$gallery['properties']['revision'] = self::revision_schema();
 		$gallery['properties']['public_url'] = array( 'type' => 'string' );
 		return self::object( array(
 			'schema_version' => array( 'type' => 'string', 'enum' => array( self::VERSION ) ),
@@ -175,6 +184,8 @@ final class Contract {
 		$read_gallery = self::gallery_schema();
 		$read_gallery['properties']['settings'] = self::settings_schema();
 		$read_gallery['required'][] = 'settings';
+		$read_gallery['properties']['revision'] = self::revision_schema();
+		$read_gallery['required'][] = 'revision';
 		$operation = self::object( array(
 			'name' => array( 'type' => 'string' ), 'status' => array( 'type' => 'string', 'enum' => array( 'available', 'planned', 'unavailable' ) ),
 			'description' => array( 'type' => 'string' ), 'readonly' => array( 'type' => 'boolean' ),
@@ -189,6 +200,9 @@ final class Contract {
 			'extensions' => array( 'type' => 'object', 'additionalProperties' => $feature ),
 		), array( 'lite_version', 'pro_version', 'compatible_pro', 'license_status', 'license_source', 'extensions' ) );
 		return array(
+			'modula/update-gallery' => array( 'label' => 'Update a Beta gallery', 'description' => 'Patch selected metadata and grouped settings against a read revision. Invalid or unavailable fields reject the target. Preserve other settings and items; no attachment text, email, watermark, import or provider effects. Recover identical requests for 30 days.',
+				'input_schema' => self::object( array( 'request_id' => self::request_id_schema(), 'id' => array( 'type' => 'integer', 'minimum' => 1 ), 'revision' => self::revision_schema(), 'metadata' => self::object( array( 'title' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 200 ), 'status' => array( 'type' => 'string', 'enum' => array( 'draft', 'publish', 'pending', 'private' ) ) ) ) + array( 'minProperties' => 1 ), 'settings' => Settings_Contract::schema() ), array( 'request_id', 'id', 'revision' ) ),
+				'output_schema' => self::outcome_schema() ),
 			'modula/create-gallery' => array( 'label' => 'Create a Beta gallery', 'description' => 'Create one Beta gallery from 1–100 existing image attachments with explicit draft/publish intent. Recover the same request for 30 days; never retry uncertain effects with a new identity.',
 				'input_schema' => self::object( array( 'request_id' => self::request_id_schema(), 'title' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 200 ), 'status' => array( 'type' => 'string', 'enum' => array( 'draft', 'publish' ) ), 'attachment_ids' => array( 'type' => 'array', 'minItems' => 1, 'maxItems' => 100, 'uniqueItems' => true, 'items' => array( 'type' => 'integer', 'minimum' => 1 ) ) ), array( 'request_id', 'title', 'status', 'attachment_ids' ) ),
 				'output_schema' => self::outcome_schema() ),

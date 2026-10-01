@@ -60,10 +60,10 @@ if ( 'absent' === $mode ) {
 } else {
 	$names = array_keys( wp_get_abilities() );
 	sort( $names );
-	compatibility_assert( array( 'modula/create-gallery', 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/recover-request' ) === $names, 'All five public abilities registered on core 6.9.' );
+	compatibility_assert( array( 'modula/create-gallery', 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/recover-request', 'modula/update-gallery' ) === $names, 'All six public abilities registered on core 6.9.' );
 	foreach ( $names as $name ) {
 		$ability = wp_get_ability( $name );
-		compatibility_assert( ( 'modula/create-gallery' !== $name ) === $ability->get_meta()['annotations']['readonly'], 'Read-only metadata is available through core.' );
+		compatibility_assert( ( ! in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery' ), true ) ) === $ability->get_meta()['annotations']['readonly'], 'Read-only metadata is available through core.' );
 		compatibility_assert( true === $ability->get_meta()['show_in_rest'], 'Public REST exposure is available through core.' );
 		compatibility_assert( ! empty( $ability->get_output_schema() ), 'Public output contract is available through core.' );
 	}

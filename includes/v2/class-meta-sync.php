@@ -192,6 +192,24 @@ class Meta_Sync {
 		self::stamp_theme_inherit_controls_create_default( $post_id );
 	}
 
+	/** Targets whose canonical grouped/items state is already owned by a domain write. */
+	private static $canonical_writes = array();
+
+	/** Keep flat compatibility writes and metadata saves from rebuilding canonical state. */
+	public static function with_canonical_gallery_write( int $id, callable $write ) {
+		$previous = self::$canonical_writes[ $id ] ?? false;
+		self::$canonical_writes[ $id ] = true;
+		try {
+			return $write();
+		} finally {
+			if ( $previous ) {
+				self::$canonical_writes[ $id ] = true;
+			} else {
+				unset( self::$canonical_writes[ $id ] );
+			}
+		}
+	}
+
 	/**
 	 * On gallery save (after meta boxes). Sync both v2 metas from current modula-settings and modula-images.
 	 * This runs every time the gallery is saved, so v2 stays in sync even when WordPress skips updated_post_meta (unchanged value).
@@ -200,6 +218,9 @@ class Meta_Sync {
 	 * @param WP_Post $post    Post object.
 	 */
 	public static function on_save_gallery( $post_id, $post ) {
+		if ( ! empty( self::$canonical_writes[ $post_id ] ) ) {
+			return;
+		}
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 			return;
 		}
@@ -225,6 +246,9 @@ class Meta_Sync {
 	 * @param mixed  $meta_value Meta value that was just saved.
 	 */
 	public static function on_updated_post_meta( $meta_id, $post_id, $meta_key, $meta_value ) {
+		if ( ! empty( self::$canonical_writes[ $post_id ] ) ) {
+			return;
+		}
 		if ( self::$internal_filter_list_repair ) {
 			return;
 		}
@@ -798,6 +822,10 @@ class Meta_Sync {
 		$stored = array_key_exists( 'filters', $flat ) ? $flat['filters'] : array( '' );
 
 		$images = get_post_meta( $post_id, 'modula-images', true );
+		$explicit_revision = get_post_meta( $post_id, '_modula_filter_list_image_revision', true );
+		if ( is_string( $explicit_revision ) && hash_equals( $explicit_revision, hash( 'sha256', wp_json_encode( $images ) ) ) ) {
+			return false;
+		}
 		$result = modula_maybe_repair_gallery_filter_list(
 			$stored,
 			is_array( $images ) ? $images : array()
