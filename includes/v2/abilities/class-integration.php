@@ -24,7 +24,7 @@ final class Integration {
 
 	public static function register_abilities(): void {
 		$callbacks = array( Batch::OPERATION => array( Batch::class, 'execute' ), Embedded::OPERATION => array( Embedded::class, 'execute' ), Composition::OPERATION => array( Composition::class, 'execute' ), 'modula/update-gallery' => array( Update::class, 'execute' ), 'modula/create-gallery' => array( Creation::class, 'execute' ), 'modula/recover-request' => array( Requests::class, 'recover' ), 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
-		$callbacks = array_merge( $callbacks, Albums::callbacks(), Presets::callbacks() );
+		$callbacks = array_merge( $callbacks, Album_Members::callbacks(), Albums::callbacks(), Presets::callbacks(), Album_Presets::callbacks() );
 		foreach ( Lifecycle::operations() as $name ) { $callbacks[ $name ] = array( Lifecycle::class, explode( '-', substr( $name, 7 ) )[0] ); }
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$definition['category'] = 'modula';
@@ -36,7 +36,7 @@ final class Integration {
 			$definition['permission_callback'] = array( __CLASS__, 'modula/read-gallery' === $name ? 'can_read_gallery' : 'can_discover' );
 			$definition['meta'] = array(
 				'mcp' => array( 'public' => true, 'type' => 'tool' ),
-				'annotations' => array( 'readonly' => $readonly, 'destructive' => in_array( $name, array( 'modula/trash-gallery', 'modula/delete-gallery', 'modula/delete-gallery-preset' ), true ), 'idempotent' => true ),
+				'annotations' => array( 'readonly' => $readonly, 'destructive' => in_array( $name, array( 'modula/trash-gallery', 'modula/delete-gallery', 'modula/delete-gallery-preset', 'modula/delete-album-preset' ), true ), 'idempotent' => true ),
 				'show_in_rest' => true,
 			);
 			wp_register_ability( $name, $definition );
@@ -48,6 +48,7 @@ final class Integration {
 		if ( ! get_current_user_id() ) { return false; }
 		$types = array( 'modula-gallery' );
 		if ( Albums::available() ) { $types[] = 'modula-album'; }
+		if ( Album_Presets::available() ) { $types[] = 'defaults-albums'; }
 		if ( Presets::available() ) { $types[] = 'modula-defaults'; }
 		foreach ( $types as $name ) {
 			$type = get_post_type_object( $name );
@@ -112,13 +113,13 @@ final class Integration {
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$ability = wp_get_ability( $name );
 			$operations[] = array(
-				'name' => $name, 'status' => $ability && ( ! isset( Albums::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Presets::callbacks()[ $name ] ) || Presets::available() ) ? 'available' : 'unavailable',
+				'name' => $name, 'status' => $ability && ( ! isset( Album_Members::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Presets::callbacks()[ $name ] ) || Album_Presets::available() ) && ( ! isset( Albums::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Presets::callbacks()[ $name ] ) || Presets::available() ) ? 'available' : 'unavailable',
 				'description' => $definition['description'], 'readonly' => ! Contract::is_mutation( $name ),
 				'input_schema' => $definition['input_schema'], 'output_schema' => $definition['output_schema'],
 			);
 		}
 		// Semantic families deliberately have no registered or promised future ability name.
-		foreach ( array( 'gallery-mutations', 'album-members-and-lifecycle', 'album-presets', 'media-organization', 'storage', 'proofing', 'ai', 'site-administration' ) as $family ) {
+		foreach ( array( 'gallery-mutations', 'album-members-and-lifecycle', 'media-organization', 'storage', 'proofing', 'ai', 'site-administration' ) as $family ) {
 			$operations[] = array( 'name' => $family, 'status' => 'planned', 'description' => 'Planned operation family; no executable ability is registered.', 'readonly' => false );
 		}
 		$operations[] = array( 'name' => 'classic-mutations', 'status' => 'unavailable', 'description' => 'Classic editing and automatic conversion are outside this integration.', 'readonly' => false );

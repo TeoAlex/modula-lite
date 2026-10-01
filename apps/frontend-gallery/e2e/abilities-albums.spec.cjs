@@ -186,6 +186,220 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 		'conflict',
 		'succeeded',
 	]);
+	// The member order and spans must reach both the existing editor and visitor.
+	const composition = await call(
+		page,
+		'modula/read-album-members',
+		{ id },
+		session
+	);
+	const memberRows = [...composition.members].reverse().map((row, index) => ({
+		id: row.id,
+		itemType: row.itemType || 'modula-gallery',
+		width: index ? 1 : 3,
+		height: 2,
+		gridX: index ? 3 : 0,
+		gridY: 0,
+	}));
+	const memberInput = {
+		request_id: process.env.MODULA_E2E_RUN + '-mcp-members',
+		id,
+		revision: composition.revision,
+		members: memberRows,
+	};
+	const memberOut = await call(
+		page,
+		'modula/update-album-members',
+		memberInput,
+		session
+	);
+	expect(memberOut.status).toBe('succeeded');
+	expect(
+		await call(page, 'modula/update-album-members', memberInput, session)
+	).toEqual(memberOut);
+	expect(
+		await call(
+			page,
+			'modula/recover-request',
+			{ request_id: memberInput.request_id },
+			session
+		)
+	).toEqual(memberOut);
+	await page.reload();
+	await expect(page.locator('#modula-album-takeover-root')).toBeVisible();
+	const editorMembers = await api(`/modula/v2/album/${id}/members`);
+	expect(editorMembers.members.map((row) => row.id)).toEqual(
+		memberRows.map((row) => row.id)
+	);
+	expect(editorMembers.members[0].width).toBe(3);
+	expect((await api(`/modula/v2/album/${id}/settings`)).layout.gutter).toBe(
+		39
+	);
+	const candidateList = await call(
+		page,
+		'modula/list-album-member-candidates',
+		{ id, page: 1, per_page: 100 },
+		session
+	);
+	expect(candidateList.candidates.some((row) => row.id === id)).toBe(false);
+	expect(
+		candidateList.candidates.some((row) =>
+			memberRows.some((member) => member.id === row.id)
+		)
+	).toBe(false);
+	await page.goto(catalog.galleries.visible.editor);
+	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+	const staleComposition = await call(
+		page,
+		'modula/read-album-members',
+		{ id },
+		session
+	);
+	await api(`/modula/v2/album/${id}/members`, 'PUT', editorMembers);
+	// Real editor layout write changes the graph revision.
+	const editedMembers = {
+		members: editorMembers.members.map((row, index) => ({
+			...row,
+			width: index ? row.width : 4,
+		})),
+	};
+	await api(`/modula/v2/album/${id}/members`, 'PUT', editedMembers);
+	expect(
+		(
+			await call(
+				page,
+				'modula/update-album-members',
+				{
+					...memberInput,
+					request_id: memberInput.request_id + '-stale',
+					revision: staleComposition.revision,
+				},
+				session
+			)
+		).status
+	).toBe('conflict');
+	const freshMembers = await call(
+		page,
+		'modula/read-album-members',
+		{ id },
+		session
+	);
+	const memberRace = await Promise.all(
+		[2, 3].map((width) =>
+			call(
+				page,
+				'modula/update-album-members',
+				{
+					...memberInput,
+					request_id: memberInput.request_id + '-race-' + width,
+					revision: freshMembers.revision,
+					members: memberRows.map((row, index) => ({
+						...row,
+						width: index ? row.width : width,
+					})),
+				},
+				session
+			)
+		)
+	);
+	expect(memberRace.map((row) => row.status).sort()).toEqual([
+		'conflict',
+		'succeeded',
+	]);
+	const savedMemberRows = (await api(`/modula/v2/album/${id}/members`))
+		.members;
+
+	const presetInput = {
+		request_id: process.env.MODULA_E2E_RUN + '-mcp-album-preset',
+		title: 'MCP album preset',
+		status: 'publish',
+		settings: { layout: { gutter: 26 } },
+		sorting: 'manual',
+	};
+	const albumPreset = await call(
+		page,
+		'modula/create-album-preset',
+		presetInput,
+		session
+	);
+	expect(albumPreset.status).toBe('succeeded');
+	expect(
+		await call(page, 'modula/create-album-preset', presetInput, session)
+	).toEqual(albumPreset);
+	const presetId = albumPreset.preset.id;
+	const presetRead = await call(
+		page,
+		'modula/read-album-preset',
+		{ id: presetId },
+		session
+	);
+	expect(presetRead.preset.settings.layout.gutter).toBe(26);
+	const presetChanged = await call(
+		page,
+		'modula/update-album-preset',
+		{
+			request_id: presetInput.request_id + '-update',
+			id: presetId,
+			revision: presetRead.preset.revision,
+			settings: { layout: { gutter: 32 } },
+		},
+		session
+	);
+	expect(presetChanged.status).toBe('succeeded');
+	expect(
+		(await api('/modula-defaults/v1/album-presets')).presets.some(
+			(row) => row.id === presetId
+		)
+	).toBe(true);
+	const listedPresets = await call(
+		page,
+		'modula/list-album-presets',
+		{ page: 1, per_page: 100 },
+		session
+	);
+	const lastPresetPage =
+		listedPresets.total_pages > 1
+			? await call(
+					page,
+					'modula/list-album-presets',
+					{ page: listedPresets.total_pages, per_page: 100 },
+					session
+				)
+			: listedPresets;
+	expect(lastPresetPage.presets.some((row) => row.id === presetId)).toBe(
+		true
+	);
+
+	expect((await api(`/modula/v2/album/${id}/settings`)).layout.gutter).toBe(
+		39
+	);
+	expect((await api(`/modula/v2/album/${id}/members`)).members).toEqual(
+		savedMemberRows
+	);
+	const deletionInput = {
+		request_id: presetInput.request_id + '-delete',
+		id: presetId,
+		revision: presetChanged.preset.revision,
+	};
+	const presetDeleted = await call(
+		page,
+		'modula/delete-album-preset',
+		deletionInput,
+		session
+	);
+	expect(presetDeleted.status).toBe('succeeded');
+	expect(
+		await call(
+			page,
+			'modula/recover-request',
+			{ request_id: deletionInput.request_id },
+			session
+		)
+	).toEqual(presetDeleted);
+	expect(
+		await call(page, 'modula/delete-album-preset', deletionInput, session)
+	).toEqual(presetDeleted);
+
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
@@ -198,6 +412,17 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 					.getAttribute('data-config')
 			).gutter
 		).toBe(39);
+		const publicMembers = publicPage.locator(
+			`#jtg-album-${id} .modula-item a[data-gallery-id]`
+		);
+		expect(
+			await publicMembers.evaluateAll((nodes) =>
+				nodes.map((node) => Number(node.dataset.galleryId))
+			)
+		).toEqual(savedMemberRows.map((row) => row.id));
+		await expect(
+			publicPage.locator(`#jtg-album-${id} .modula-item`).first()
+		).toHaveAttribute('data-width', String(savedMemberRows[0].width));
 		await evidence.capture(publicPage, 'abilities-album-public');
 		await publicPage.goto(catalog.pages.albumBetaProtected);
 		await expect(

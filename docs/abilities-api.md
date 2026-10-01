@@ -43,7 +43,7 @@ Registered operations additionally contain their `input_schema` and
 execution still checks the actor and target. `unavailable` identifies an absent
 operation or excluded classic mutations. `planned` entries identify semantic
 families with no executable ability or promised future stable ability name:
-remaining gallery mutations, album members/lifecycle, album presets, media organization, storage, Proofing, AI,
+remaining gallery mutations, album lifecycle, media organization, storage, Proofing, AI,
 and site administration. Creation, selected gallery patches and request recovery have stable executable names. A Pro extension being available or
 enabled does not make a planned operation executable.
 
@@ -582,3 +582,54 @@ re-executed. If the source changes during interruption, pending targets conflict
 rather than receiving a different preset version. Retry refused targets explicitly
 with current source/target revisions and a new parent identity. A batch is not an
 atomic transaction across galleries.
+
+
+### Album membership and layout (ticket 10)
+
+`modula/read-album-members` takes `id` and returns `schema_version`, `id`,
+`revision`, and the ordered `members` identities and layout fields. Reads do not
+backfill storage. All referenced objects must be accessible to the actor.
+`modula/list-album-member-candidates` takes `id`, optional `search` (100 characters),
+`page` and `per_page` and returns paginated `candidates` (`id`, `itemType`, `title`).
+It excludes existing members, inaccessible objects and invalid nested additions.
+
+`modula/update-album-members` takes `request_id`, `id`, the revision from
+**read-album-members**, and a complete ordered `members` list (0–500 entries).
+Each entry requires integer `id` and `itemType` (`modula-gallery` or
+`modula-album`). Optional `width` (1–12), `height` (1–100), `gridX` (0–11), and
+`gridY` (0–100000) change that reference's layout. Omitted attributes on retained
+members remain unchanged. New members default to a 1×1 span. Missing identities
+are removed; their posts and files are never deleted. Existing classic references
+can be retained without changing the classic object. Adding or removing a nested
+reference that would change a classic child's parent is rejected.
+
+Reparenting a Beta child also removes its reference from its previous Beta parent;
+both parents and the child need current access. Cycles are checked across stored
+membership and `post_parent`, including classic nodes. The token conservatively
+covers the entire album graph: unrelated album changes can also require a fresh
+read. Writes lock album rows and metadata ranges, hierarchy insertion gaps and
+referenced galleries while validating and persisting. Settings, passwords and
+member post identities remain intact. The standard outcome contains an `album`
+summary; read members again for the next **membership** revision. Replay and
+recovery recheck current access to affected children and previous parents.
+
+### Album preset lifecycle (ticket 13)
+
+`modula/list-album-presets`, `modula/read-album-preset`,
+`modula/create-album-preset`, `modula/update-album-preset`, and
+`modula/delete-album-preset` share the gallery preset CRUD contract and outcome
+shape. They require both enabled/entitled Albums and Defaults, plus current
+`defaults-albums` post-type/object capabilities. Create requires `request_id`,
+`title`, explicit `status` (`draft` or `publish`), `settings`, and `sorting`.
+Update/delete require `request_id`, `id`, and `revision`; update accepts title,
+status, settings and/or sorting. Titles are 1–200 characters. Sorting uses the
+same eight documented preset sort identifiers. Lists use standard 1–100 pagination.
+
+Supplied album settings replace the preset configuration and are strictly
+validated against the available album schema before saving; omitted top-level
+fields remain unchanged. The existing grouped/flat storage and apply chooser can
+read these presets. Omitted protection stays omitted. Safe read schemas and
+recovery outcomes exclude passwords and credentials. Permanent deletion retains
+its recoverable outcome and rechecks the original required capabilities even
+once the preset no longer exists. CRUD never applies a preset or changes existing
+album settings or members. Album-preset application/batches remain ticket 14.

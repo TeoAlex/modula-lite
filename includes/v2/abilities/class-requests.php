@@ -87,9 +87,9 @@ final class Requests {
 		if ( in_array( $operation, Lifecycle::operations(), true ) ) {
 			$record['required_caps'] = array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) );
 		}
-		if ( in_array( $operation, Presets::mutations(), true ) ) {
+		if ( in_array( $operation, array_merge( Presets::mutations(), Album_Presets::mutations() ), true ) ) {
 			$record['preset_id'] = $input['preset_id'] ?? 0;
-			$record['required_caps'] = 'modula/delete-gallery-preset' === $operation ? array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) ) : array();
+			$record['required_caps'] = in_array( $operation, array( 'modula/delete-gallery-preset', 'modula/delete-album-preset' ), true ) ? array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) ) : array();
 		}
 		// The unique option_name is the cross-process admission lock. Never steal it.
 		if ( add_option( self::key( $request ), $record, '', false ) ) {
@@ -159,8 +159,8 @@ final class Requests {
 			return Batch::recover( $request, $record );
 		}
 		// Identity is never an access token. Recheck the original operation and every target.
-		$preset = in_array( $record['operation'], Presets::mutations(), true );
-		$album = in_array( $record['operation'], Albums::mutations(), true );
+		$preset = in_array( $record['operation'], array_merge( Presets::mutations(), Album_Presets::mutations() ), true );
+		$album = Album_Members::OPERATION === $record['operation'] || in_array( $record['operation'], Albums::mutations(), true );
 		if ( ! self::can_recover_record( $record ) ) {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, resource and attachment permissions are required.', $record['operation'] );
 		}
@@ -189,6 +189,8 @@ final class Requests {
 
 	private static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
+		if ( Album_Members::OPERATION === $operation ) { return Album_Members::can_recover( $record ); }
+		if ( in_array( $operation, Album_Presets::mutations(), true ) ) { return Album_Presets::can_recover( $record ); }
 		if ( in_array( $operation, Presets::mutations(), true ) ) { return Presets::can_recover( $record ); }
 		if ( in_array( $operation, Albums::mutations(), true ) ) { return Albums::can_recover( $record ); }
 		if ( in_array( $operation, Lifecycle::operations(), true ) ) { return Lifecycle::can_recover( $record ); }

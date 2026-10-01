@@ -539,3 +539,12 @@ gallery and checks anonymous membership, then deletes and recovers the preset.
 Unavailable source fields, Lite refusal and current permission checks use the same
 owned actor/site lifecycle. Cleanup includes gallery presets and album/preset posts
 created by the temporary actor, as well as the common request/result ownership keys.
+
+
+The `abilities-albums.spec.cjs` journey also covers tickets 10 and 13: native
+membership and album-preset CRUD with/without the adapter, classic-reference
+preservation, cycle and previous-parent authorization, replay/recovery, preset
+chooser compatibility, MCP composition and concurrent stale-write rejection,
+editor reopen and anonymous member order/spans. Album presets created by the
+owned actor are included in cleanup even when HTTP creation loses its response.
+The runner records the `debug.log` byte delta and warning/fatal counts per run.
