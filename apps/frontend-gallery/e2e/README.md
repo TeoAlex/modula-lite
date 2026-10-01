@@ -44,6 +44,16 @@ lightbox editor save/reopen/visitor journey, and thumbnail-strip geometry
 integrity via REST-saved position). Pro also checks Show thumbnail strip
 save/reopen, comments-open/closed strip geometry, and delayed full-catalog
 deeplinks into a paginated gallery, including destruction before the response.
+Use `--spec gallery-business-operations.spec.cjs` for the reusable grouped-settings
+writer, no-repair reads, mixed-item/custom-grid persistence, composition without
+shared attachment-text writes, the editor's explicit attachment-text sync, and
+Pro Password Protect synchronization. The runner executes the matching PHP
+service checks after activating each mode and before the browser spec. These
+checks use the same site lock, temporary actor, owned content and cleanup; their
+results are retained in `<mode>/gallery-business-operations.json`. The browser
+reopens the editor, checks the supported REST interfaces and views the second
+gallery sharing the attachment anonymously. Pair with `journey.spec.cjs` for
+the real settings controls/save/retry/reopen/visitor and classic smoke journeys.
 Use `--spec album-settings-preserve.spec.cjs` (Compatible Pro) for Beta album
 `mergeItems` REST PATCH, reopen, members identity, and public shortcode smoke.
 Use `--spec album-typed-settings.spec.cjs` (Compatible Pro) for Beta album

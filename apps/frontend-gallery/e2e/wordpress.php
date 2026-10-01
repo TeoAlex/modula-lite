@@ -59,7 +59,7 @@ if ( 'begin' === $action ) {
 	if ( ! add_option( $key, $state, '', false ) ) {
 		WP_CLI::error( 'Another run owns the site lock. Recover that run before starting another.' );
 	}
-	modula_e2e_output( array_merge( $state, array( 'wordpress' => get_bloginfo( 'version' ), 'php' => PHP_VERSION, 'plugin_versions' => array_map( function ( $file ) use ( $plugins ) { return $plugins[ $file ]['Version']; }, $owned ) ) ) );
+	modula_e2e_output( array_merge( $state, array( 'wordpress' => get_bloginfo( 'version' ), 'php' => PHP_VERSION, 'mcp_adapter_version' => $plugins['mcp-adapter/mcp-adapter.php']['Version'] ?? null, 'plugin_versions' => array_map( function ( $file ) use ( $plugins ) { return $plugins[ $file ]['Version']; }, $owned ) ) ) );
 	return;
 }
 
@@ -123,6 +123,11 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		delete_option( $key );
 	}
 	modula_e2e_output( array( 'active_plugins' => get_option( 'active_plugins' ), 'restored' => get_option( 'active_plugins' ) === $state['active_plugins'], 'cleaned' => 'cleanup' === $action, 'deleted_posts' => $ids ?? array(), 'deleted_users' => $users ?? array() ) );
+	return;
+}
+
+if ( 'gallery-business-operations' === $action ) {
+	require __DIR__ . '/gallery-business-operations.php';
 	return;
 }
 

@@ -259,6 +259,17 @@ async function main() {
 					`${mode}/activation.json`,
 					wordpress('mode', { MODULA_E2E_MODE: mode })
 				);
+				if (
+					!selectedSpec ||
+					selectedSpec === 'gallery-business-operations.spec.cjs'
+				) {
+					write(
+						`${mode}/gallery-business-operations.json`,
+						wordpress('gallery-business-operations', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+				}
 				await command(
 					process.execPath,
 					process.argv.includes('--performance')

@@ -305,11 +305,15 @@ class Meta_Sync {
 	 * Persist a full merged item list (images + v2-only embedded rows): updates modula-images (images only)
 	 * and modula_images_v2 in one shot. Used by the settings editor / REST.
 	 *
-	 * @param int                              $post_id Gallery post ID.
-	 * @param array<int, array<string, mixed>> $items   Mixed rows (order = display order).
+	 * The caller authorizes the gallery write. Attachment text is a separate shared
+	 * effect; existing editor callers retain it by default and may opt out explicitly.
+	 *
+	 * @param int                              $post_id              Gallery post ID.
+	 * @param array<int, array<string, mixed>> $items                Mixed rows (order = display order).
+	 * @param bool                             $sync_attachment_text Write shared attachment text (editor default).
 	 * @return true|\WP_Error
 	 */
-	public static function persist_merged_gallery_items( $post_id, array $items ) {
+	public static function persist_merged_gallery_items( $post_id, array $items, $sync_attachment_text = true ) {
 		$post_id = absint( $post_id );
 		if ( ! $post_id || 'modula-gallery' !== get_post_type( $post_id ) ) {
 			return new \WP_Error( 'modula_invalid_gallery', __( 'Invalid gallery.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
@@ -326,9 +330,11 @@ class Meta_Sync {
 			\Modula\Bound_Gallery\Bound_Gallery::exclude_omitted_source_attachments( $post_id, $previous, $items );
 		}
 
-		$items = self::sync_merged_items_attachment_text_fields( $items, $post_id );
-		if ( is_wp_error( $items ) ) {
-			return $items;
+		if ( $sync_attachment_text ) {
+			$items = self::sync_merged_items_attachment_text_fields( $items, $post_id );
+			if ( is_wp_error( $items ) ) {
+				return $items;
+			}
 		}
 
 		$normalized = Images\Adapter::normalize_mixed_items_for_v2_storage( $items );
@@ -741,20 +747,16 @@ class Meta_Sync {
 	/**
 	 * Get settings v2 as array. Decodes JSON; supports legacy serialized meta.
 	 *
-	 * @param int $post_id Gallery post ID.
+	 * @param int  $post_id Gallery post ID.
+	 * @param bool $repair  Allow persisted filter-list repair (legacy/editor default).
 	 * @return array<string, array<string, mixed>>
 	 */
-	public static function get_settings_v2( $post_id ) {
-		self::maybe_repair_gallery_filter_list( $post_id );
-
-		$raw = get_post_meta( $post_id, self::SETTINGS_V2_META_KEY, true );
-		if ( is_string( $raw ) ) {
-			$decoded = json_decode( $raw, true );
-			$out     = is_array( $decoded ) ? $decoded : array();
-		} else {
-			$out = is_array( $raw ) ? $raw : array();
+	public static function get_settings_v2( $post_id, $repair = true ) {
+		if ( $repair ) {
+			self::maybe_repair_gallery_filter_list( $post_id );
 		}
-		return self::normalize_settings_v2_read( $out );
+
+		return self::normalize_settings_v2_read( self::read_settings_v2_raw( $post_id ) );
 	}
 
 	/**
