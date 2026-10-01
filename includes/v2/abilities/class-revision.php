@@ -39,7 +39,7 @@ final class Revision {
 		$ids = array_unique( $ids );
 		sort( $ids );
 		if ( $lock ) {
-			self::$locked_ids = $ids;
+			self::$locked_ids = array_unique( array_merge( self::$locked_ids, $ids ) );
 		}
 		foreach ( $ids as $post_id ) {
 			wp_cache_delete( $post_id, 'posts' );
@@ -74,7 +74,9 @@ final class Revision {
 			}
 		}
 		$config = self::query( "SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name IN ('wpchill_folders_storage_connections','wpchill_folders_storage_maps','modula_pro_active_extensions','modula_pro_current_plan','modula_pro_license_data') ORDER BY option_name" . $suffix );
-		return hash( 'sha256', wp_json_encode( array( $posts, $metadata, $terms, $library, $config ) ) );
+		$relations = Gallery_Relations::state( $id, $lock );
+		if ( $lock ) { self::track( array_column( $relations, 'id' ) ); }
+		return hash( 'sha256', wp_json_encode( array( $posts, $metadata, $terms, $library, $config, $relations ) ) );
 	}
 	/** Newly added media is not part of the old revision, but must remain stable during the write. */
 	public static function lock_attachments( array $ids ): void {
@@ -134,6 +136,7 @@ final class Revision {
 		self::clear_cache();
 		self::$locked_ids = array();
 	}
+	public static function track( array $ids ): void { self::$locked_ids = array_unique( array_merge( self::$locked_ids, $ids ) ); }
 	public static function clear_cache(): void {
 		foreach ( self::$locked_ids as $id ) {
 			clean_post_cache( $id );

@@ -9,6 +9,10 @@ Modula does not bundle a transport or create credentials.
 
 | Stable ability name      | Input                                                      | Output and effect                                                                         |
 | ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `modula/duplicate-gallery` | `request_id`, `id`, `revision`, `status` | Copy with explicit draft/publish intent and shared attachments. |
+| `modula/trash-gallery` / `modula/delete-gallery` | `request_id`, `id`, `revision` | Distinct reversible trash and permanent deletion, including validated album effects. |
+| `modula/restore-gallery` | `request_id`, `id`, `revision`, `status` | Restore with explicit draft/publish intent. |
+| `modula/update-galleries` | `request_id`, `targets` | 1–25 independently validated and recoverable gallery patches. |
 | `modula/discover`        | `page`, `per_page`                                         | A page of operation contracts plus stored Lite/Compatible Pro/extension state. Read only. |
 | `modula/list-galleries`  | `page`, `per_page`, optional `search` and `status`         | A page of accessible Beta gallery summaries. Read only.                                   |
 | `modula/create-gallery`  | Required `request_id`, `title`, `status`, `attachment_ids` | Create exactly one Beta gallery with explicit publication; recoverable outcome.           |
@@ -448,3 +452,70 @@ attachment read/edit permission. Recovery rechecks those recorded references.
 Existing gallery/media revisions include background attachment state. These
 patches never synchronize authored text onto shared attachments, replace files,
 change image membership, publish the gallery, or render the source during a read.
+
+## Gallery lifecycle (ticket 07)
+
+`modula/duplicate-gallery`, `modula/trash-gallery`, `modula/restore-gallery` and
+`modula/delete-gallery` take `request_id`, `id` and `revision` from a fresh gallery
+read. Duplicate and restore additionally require `status: "draft" | "publish"`.
+There is no implicit restore-to-previous-publication choice. Trash refuses when
+WordPress trash is disabled; it never falls through to permanent deletion.
+Duplication retains the canonical settings, mixed items and post password in a
+new gallery owned by the actor, sharing existing attachments. It copies the full
+stored catalog, regardless of read pagination. It does not copy
+invitations, client associations, comments, source bindings or unrelated metadata.
+The resulting gallery includes its actual editor link and shortcode; duplication
+includes a public URL only when Standalone actually provides one.
+
+All four require editable, unbound Beta targets; lifecycle removal/restoration
+also requires `delete_post`. Creation/media/publication permissions apply to a
+copy, and publication permission applies to a published restore. Trash/restore
+preserve album membership, which is hidden/restored by the existing album reader.
+Permanent deletion prunes membership, including in trashed albums, without
+reparenting nested albums or initializing unrelated classic documents. Affected
+albums must be editable Beta albums with the Albums implementation loaded;
+classic or unavailable dependencies reject the operation before effects.
+Gallery revisions include relevant album state, and the check/write transaction
+locks the album membership range against concurrent references.
+
+Results use the shared envelope, with `gallery` for duplicate/trash/restore and
+`deleted_id` for confirmed permanent deletion. Current permissions are rechecked
+on replay, including affected albums and a copy's shared image attachments.
+Deleted outcomes remain recoverable by the same actor using the retained original
+primitive capabilities; the deleted post itself is not required. There is no
+attachment or byte deletion. Hooks outside the database are not transactional;
+unconfirmed effects return `uncertain` and must be reconciled.
+
+Annotations mark trash/delete as destructive and idempotent. On the installed
+core REST controller they use **DELETE with `input[...]` query parameters**;
+duplicate/restore use POST with JSON `{ "input": ... }`. Native and MCP calls
+use the same named operations regardless of the REST method. Recovery retains
+outcomes for 30 days and preserves expired identity tombstones.
+
+## Batch gallery updates (ticket 08)
+
+`modula/update-galleries` takes `{ request_id, targets: [...] }`, with **1–25
+distinct galleries**. Each target supplies the `id`, `revision`, optional
+`metadata` and optional `settings` of `modula/update-gallery`, without its own
+request identity. Validation is per target: an unavailable setting on one target
+does not prevent a valid target from saving. The envelope's `targets` array keeps
+input order and contains `id`, a stable derived `request_id`, and the complete
+individual outcome. Aggregate status is `succeeded` only when every target
+succeeded, otherwise `partial`; an interrupted batch remains `in_progress`.
+A `pending` target has not been admitted, whereas `uncertain` requires inspection.
+
+Each child outcome is durable independently, including refusals. Recovery never
+writes target content. Resubmitting the unchanged batch resumes only unstarted
+targets under a connection-owned batch lock; completed, rejected, conflicted and
+uncertain children are never executed again. This covers process termination
+and caught interruptions between targets. A deliberate retry sends only selected
+failed targets, with refreshed revisions and corrected values, in a **new** batch
+identity. Prior outcomes remain recoverable. Changed input under an existing
+identity is a conflict; no global transaction or rollback of successes is implied.
+
+Current access is checked independently for every recovered target. A revoked
+target returns only its supplied identity and a `forbidden` result, preserving
+other accessible results without exposing saved titles, settings or links.
+The same actor/site isolation, 30-day terminal retention and expiry behavior apply.
+The progress envelope and child identities are reusable by later operation
+families; this release exposes only gallery metadata/settings batches.

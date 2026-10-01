@@ -60,10 +60,10 @@ if ( 'absent' === $mode ) {
 } else {
 	$names = array_keys( wp_get_abilities() );
 	sort( $names );
-	compatibility_assert( array( 'modula/create-gallery', 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/recover-request', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items' ) === $names, 'All eight public abilities registered on core 6.9.' );
+	compatibility_assert( array( 'modula/create-gallery', 'modula/delete-gallery', 'modula/discover', 'modula/duplicate-gallery', 'modula/list-galleries', 'modula/read-gallery', 'modula/recover-request', 'modula/restore-gallery', 'modula/trash-gallery', 'modula/update-galleries', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items' ) === $names, 'All thirteen public abilities registered on core 6.9.' );
 	foreach ( $names as $name ) {
 		$ability = wp_get_ability( $name );
-		compatibility_assert( ( ! in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items' ), true ) ) === $ability->get_meta()['annotations']['readonly'], 'Read-only metadata is available through core.' );
+		compatibility_assert( ( ! \Modula\V2\Abilities\Contract::is_mutation( $name ) ) === $ability->get_meta()['annotations']['readonly'], 'Read-only metadata is available through core.' );
 		compatibility_assert( true === $ability->get_meta()['show_in_rest'], 'Public REST exposure is available through core.' );
 		compatibility_assert( ! empty( $ability->get_output_schema() ), 'Public output contract is available through core.' );
 	}

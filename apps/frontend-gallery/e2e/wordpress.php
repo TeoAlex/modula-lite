@@ -92,7 +92,7 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	if ( 'cleanup' === $action ) {
 		$owned_actors = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
 		$actor_posts = $owned_actors ? get_posts( array( 'post_type' => 'modula-gallery', 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'author__in' => $owned_actors ) ) : array();
-		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
+		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'defaults-albums', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
 		$ids = array_unique( array_merge( $ids, $actor_posts ) );
 		global $wpdb;
 		$deleted_folders = array();
@@ -114,6 +114,12 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 					delete_option( \Modula\V2\Abilities\Requests::PREFIX . $digest );
 					delete_option( 'modula_ability_result_' . $digest );
 				}
+		}
+		$owned_requests = $wpdb->get_results( $wpdb->prepare( "SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'modula_e2e_owned_request_' . $run . '_' ) . '%' ), ARRAY_A );
+		foreach ( $owned_requests as $owned ) {
+			$request_key = $owned['option_value'];
+			if ( preg_match( '/^modula_ability_request_[a-f0-9]{64}$/', $request_key ) ) { delete_option( $request_key ); delete_option( str_replace( 'modula_ability_request_', 'modula_ability_result_', $request_key ) ); }
+			delete_option( $owned['option_name'] );
 		}
 		delete_option( 'modula_e2e_ability_requests_' . $run );
 		$observed_adapter_warnings = (int) get_option( 'modula_e2e_adapter_warnings_' . $run, 0 );
@@ -192,6 +198,16 @@ if ( 'abilities-native-without-mcp' === $action ) {
 
 if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash', 'abilities-creation-native-only', 'abilities-creation-prepare' ), true ) ) {
 	require __DIR__ . '/abilities-creation.php';
+	return;
+}
+
+if ( in_array( $action, array( 'abilities-batch', 'abilities-batch-native-only', 'abilities-batch-crash' ), true ) ) {
+	require __DIR__ . '/abilities-batch.php';
+	return;
+}
+
+if ( in_array( $action, array( 'abilities-lifecycle', 'abilities-lifecycle-native-only' ), true ) ) {
+	require __DIR__ . '/abilities-lifecycle.php';
 	return;
 }
 

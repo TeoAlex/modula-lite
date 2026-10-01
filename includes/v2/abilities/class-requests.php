@@ -28,7 +28,7 @@ final class Requests {
 	}
 
 	/** Read the authoritative database, avoiding cached misses in concurrent processes. */
-	private static function record( string $request ): ?array {
+	public static function record( string $request ): ?array {
 		global $wpdb;
 		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::key( $request ) ) );
 		$value = null === $value ? null : maybe_unserialize( $value );
@@ -80,7 +80,13 @@ final class Requests {
 		if ( $record ) {
 			return self::replay( $input, $record, $operation );
 		}
-		$record = array( 'operation' => $operation, 'fingerprint' => self::fingerprint( $input, $operation ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => isset( $input['item_changes'] ) ? Embedded::referenced_attachment_ids( $input['item_changes'] ) : ( $input['attachment_ids'] ?? ( isset( $input['changes'] ) ? Composition::referenced_attachment_ids( $input['changes'] ) : array() ) ), 'publication' => $input['status'] ?? ( $input['metadata']['status'] ?? '' ), 'target' => $input['id'] ?? 0 );
+		$record = array( 'operation' => $operation, 'fingerprint' => self::fingerprint( $input, $operation ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => Embedded::OPERATION === $operation ? Embedded::referenced_attachment_ids( $input['item_changes'] ) : ( 'modula/create-gallery' === $operation ? $input['attachment_ids'] : ( Composition::OPERATION === $operation ? Composition::referenced_attachment_ids( $input['changes'] ) : array() ) ), 'publication' => is_string( $input['status'] ?? ( $input['metadata']['status'] ?? null ) ) ? ( $input['status'] ?? $input['metadata']['status'] ) : '', 'target' => $input['id'] ?? 0 );
+		if ( Batch::OPERATION === $operation ) {
+			$record['targets'] = array_map( static function ( $target ) { return array( 'id' => $target['id'], 'publication' => is_string( $target['metadata']['status'] ?? null ) ? $target['metadata']['status'] : '' ); }, $input['targets'] );
+		}
+		if ( in_array( $operation, Lifecycle::operations(), true ) ) {
+			$record['required_caps'] = array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) );
+		}
 		// The unique option_name is the cross-process admission lock. Never steal it.
 		if ( add_option( self::key( $request ), $record, '', false ) ) {
 			if ( ! wp_next_scheduled( 'modula_abilities_cleanup' ) ) {
@@ -97,6 +103,11 @@ final class Requests {
 			return self::outcome( $input['request_id'], 'conflict', 'request_payload_mismatch', 'This identity is already bound to a different operation or input.', $operation );
 		}
 		return self::recover( array( 'request_id' => $input['request_id'] ) );
+	}
+
+	public static function context( string $request, array $context ): void {
+		$record = self::record( $request );
+		if ( ! $record || ! self::save( $request, array_merge( $record, $context ) ) ) { throw new \RuntimeException( 'Request context unconfirmed.' ); }
 	}
 
 	public static function target( string $request, int $id ): bool {
@@ -139,10 +150,16 @@ final class Requests {
 		if ( ! $record ) {
 			return self::outcome( $request, 'not_found', 'request_not_found', 'No request exists for this actor and site.' );
 		}
+		if ( Batch::OPERATION === $record['operation'] ) {
+			if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) { return self::outcome( $request, 'expired', 'request_expired', 'This batch identity cannot execute again.', $record['operation'] ); }
+			return Batch::recover( $request, $record );
+		}
 		// Identity is never an access token. Recheck the original operation and every target.
-		if ( ( in_array( $record['operation'], array( 'modula/update-gallery', Composition::OPERATION, Embedded::OPERATION ), true ) ? ! Update::can_update( $record['target'], $record['publication'] ) : ! Creation::can_create( $record['publication'] ) ) || ( $record['target'] && ! Integration::can_read_post( $record['target'] ) ) || ! Creation::can_use_attachments( $record['attachment_ids'] ) ) {
+		$lifecycle = in_array( $record['operation'], Lifecycle::operations(), true );
+		if ( $lifecycle ? ! Lifecycle::can_recover( $record ) : ( ( in_array( $record['operation'], array( 'modula/update-gallery', Composition::OPERATION, Embedded::OPERATION ), true ) ? ! Update::can_update( $record['target'], $record['publication'] ) : ! Creation::can_create( $record['publication'] ) ) || ( $record['target'] && ! Integration::can_read_post( $record['target'] ) ) || ! Creation::can_use_attachments( $record['attachment_ids'] ) ) ) {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, gallery and attachment permissions are required.', $record['operation'] );
 		}
+
 		if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) {
 			return self::outcome( $request, 'expired', 'request_expired', 'The 30-day result retention has elapsed. This identity cannot execute again.', $record['operation'] );
 		}

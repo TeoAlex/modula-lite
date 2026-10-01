@@ -499,3 +499,23 @@ post-save output failure and races native requests with an ordinary editor save.
 The existing exact-request MU fixture pauses the real write/corrupts confirmation;
 it never substitutes successful persistence. Content items have no dedicated Pro
 extension gate; their current Lite availability is intentional.
+
+### Gallery lifecycle and recoverable batches
+
+Use `--spec abilities-lifecycle.spec.cjs` for revision-protected duplicate,
+trash, explicit draft/publish restore and permanent deletion. Native checks run
+with and without MCP in Lite/Compatible Pro. The browser uses the official MCP
+adapter, reopens the copied gallery and checks anonymous gallery/album output,
+soft-hide/restore/prune, shared bytes and recovery after deletion. Classic album
+dependencies are refused; unrelated classic albums are not initialized.
+
+Use `--spec abilities-batch.spec.cjs` for 1–25-target updates with distinct success,
+rejection and conflict results. Before normal native checks, the runner exits a
+separate PHP worker immediately after its first committed target. The next phase
+recovers progress, changes that completed gallery and resumes pending targets,
+proving completed writes are not repeated. Native-only checks, deliberate retry,
+permission redaction, official MCP replay, editor reopen and anonymous output
+reuse the same owned fixtures and site lock. Interrupted input/progress and
+outcomes are retained under the mode directory. Every admitted parent/child
+request has an individual test ownership marker, removed with its recovery
+result by the ordinary cleanup path, including after interruption.

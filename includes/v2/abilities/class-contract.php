@@ -148,7 +148,7 @@ final class Contract {
 	}
 
 	public static function is_mutation( string $name ): bool {
-		return in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', Composition::OPERATION, Embedded::OPERATION ), true );
+		return in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', Batch::OPERATION, Composition::OPERATION, Embedded::OPERATION ), true ) || in_array( $name, Lifecycle::operations(), true );
 	}
 
 	public static function revision_schema(): array {
@@ -159,19 +159,21 @@ final class Contract {
 		return array( 'type' => 'string', 'minLength' => 16, 'maxLength' => 128, 'pattern' => '^[A-Za-z0-9_-]+$' );
 	}
 
-	public static function outcome_schema(): array {
+	public static function outcome_schema( bool $child = false ): array {
 		$gallery = self::gallery_schema();
 		$gallery['properties']['revision'] = self::revision_schema();
 		$gallery['properties']['public_url'] = array( 'type' => 'string' );
-		return self::object( array(
+		$extra = $child ? array( 'id' => array( 'type' => 'integer' ) ) : array( 'targets' => array( 'type' => 'array', 'maxItems' => 25, 'items' => self::outcome_schema( true ) ) );
+		return self::object( $extra + array(
 			'schema_version' => array( 'type' => 'string', 'enum' => array( self::VERSION ) ),
 			'request_id' => array( 'type' => 'string' ),
 			'operation' => array( 'type' => 'string' ),
-			'status' => array( 'type' => 'string', 'enum' => array( 'succeeded', 'rejected', 'in_progress', 'uncertain', 'expired', 'not_found', 'conflict', 'forbidden' ) ),
+			'status' => array( 'type' => 'string', 'enum' => array( 'succeeded', 'rejected', 'in_progress', 'uncertain', 'expired', 'not_found', 'conflict', 'forbidden', 'partial', 'pending' ) ),
 			'code' => array( 'type' => 'string' ), 'message' => array( 'type' => 'string' ),
 			'reconciliation' => array( 'type' => 'string' ),
 			'expires_at' => array( 'type' => 'integer' ),
 			'gallery' => $gallery,
+			'deleted_id' => array( 'type' => 'integer' ),
 		), array( 'schema_version', 'request_id', 'operation', 'status', 'code', 'message', 'reconciliation' ) );
 	}
 
@@ -199,7 +201,12 @@ final class Contract {
 			'license_source' => array( 'type' => 'string', 'enum' => array( 'stored' ) ),
 			'extensions' => array( 'type' => 'object', 'additionalProperties' => $feature ),
 		), array( 'lite_version', 'pro_version', 'compatible_pro', 'license_status', 'license_source', 'extensions' ) );
-		return array(
+		$lifecycle = array();
+		foreach ( Lifecycle::operations() as $name ) {
+			$lifecycle[ $name ] = array( 'label' => str_replace( array( 'modula/', '-' ), array( '', ' ' ), $name ), 'description' => 'Explicit Beta gallery lifecycle with revision protection, 30-day recovery and shared-media preservation. Duplicate and restore require draft/publish intent. Classic or unavailable album dependencies are refused.', 'input_schema' => Lifecycle::schema( $name ), 'output_schema' => self::outcome_schema() );
+		}
+		return $lifecycle + array(
+			Batch::OPERATION => array( 'label' => 'Update Beta galleries in a batch', 'description' => 'Update 1–25 distinct targets with individual revisions and outcomes. Resume the identical input to finish pending targets; completed or uncertain targets never execute again. Retry refused targets with current revisions in a new batch identity.', 'input_schema' => Batch::schema(), 'output_schema' => self::outcome_schema() ),
 			Embedded::OPERATION => array( 'label' => 'Patch Beta gallery content items', 'description' => 'Author content blocks and shortcode items and their mixed order in Lite and Compatible Pro. Preserves shared media; requires a revision and recoverable request identity.', 'input_schema' => Embedded::schema(), 'output_schema' => self::outcome_schema() ),
 			Composition::OPERATION => array( 'label' => 'Patch Beta gallery images', 'description' => 'Apply 1–100 ordered image changes against a revision. Preserve omitted and embedded items and shared media text/files. Bound galleries are unsupported. Recover the original outcome for 30 days.', 'input_schema' => Composition::schema(), 'output_schema' => self::outcome_schema() ),
 			'modula/update-gallery' => array( 'label' => 'Update a Beta gallery', 'description' => 'Patch selected metadata and grouped settings against a read revision. Invalid or unavailable fields reject the target. Preserve other settings and items; no attachment text, email, watermark, import or provider effects. Recover identical requests for 30 days.',

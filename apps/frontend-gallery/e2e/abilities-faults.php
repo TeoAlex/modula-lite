@@ -67,3 +67,12 @@ add_filter( 'mcp_adapter_default_server_config', static function ( $config ) {
 	$config['error_handler'] = Modula_E2E_Expected_Access_Log::class;
 	return $config;
 } );
+
+// Each successful admission gets its own ownership marker; concurrent callers cannot
+// overwrite a shared array. Only the locked runner's temporary actor is eligible.
+add_action( 'added_option', static function ( $name, $value ) {
+ if ( 0 !== strpos( $name, 'modula_ability_request_' ) ) { return; }
+ $lock = get_option( 'modula_wordpress_e2e_lock' );
+ if ( ! is_array( $lock ) || get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) !== $lock['run'] ) { return; }
+ add_option( 'modula_e2e_owned_request_' . $lock['run'] . '_' . substr( $name, strlen( 'modula_ability_request_' ) ), $name, '', false );
+}, 10, 2 );

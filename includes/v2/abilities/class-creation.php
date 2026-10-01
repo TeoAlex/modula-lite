@@ -96,7 +96,7 @@ final class Creation {
 		}
 	}
 
-	private static function public_url( int $id ): string {
+	public static function public_url( int $id ): string {
 		if ( 'publish' !== get_post_status( $id ) || ! function_exists( 'modula_is_compatible_pro' ) || ! modula_is_compatible_pro() || ! class_exists( '\Modula_Pro\Extensions\Standalone\Standalone' ) ) {
 			return '';
 		}
