@@ -406,8 +406,7 @@ final class Folder_Service {
 			return $locked;
 		}
 
-		$ids   = $this->collect_descendant_ids( $id );
-		$ids[] = $id;
+		$ids = $this->subtree_ids( $id );
 
 		foreach ( $ids as $folder_id ) {
 			$child_locked = $this->locked_error( (int) $folder_id );
@@ -424,6 +423,19 @@ final class Folder_Service {
 		}
 
 		return true;
+	}
+
+	/**
+	 * IDs affected by subtree deletion, including the root. No writes.
+	 * Hosts may authorize this scope before invoking delete().
+	 *
+	 * @param int $id Root media folder id.
+	 * @return int[]
+	 */
+	public function subtree_ids( $id ) {
+		$ids = $this->collect_descendant_ids( (int) $id );
+		$ids[] = (int) $id;
+		return $ids;
 	}
 
 	/**

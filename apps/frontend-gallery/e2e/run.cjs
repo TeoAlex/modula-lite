@@ -145,6 +145,7 @@ function debugEvidence() {
 		afterBytes: after,
 		truncatedExternally: after < debugBefore,
 		addedBytes: Buffer.byteLength(delta),
+		databaseErrors: (delta.match(/WordPress database error/g) || []).length,
 		warnings: (delta.match(/PHP Warning:/g) || []).length,
 		fatals: (delta.match(/PHP Fatal error:/g) || []).length,
 		notices: (delta.match(/PHP Notice:/g) || []).length,
@@ -308,6 +309,7 @@ async function main() {
 						'abilities-batch.spec.cjs',
 						'abilities-albums.spec.cjs',
 						'abilities-presets.spec.cjs',
+						'abilities-media.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -442,6 +444,23 @@ async function main() {
 				}
 				if (
 					!selectedSpec ||
+					selectedSpec === 'abilities-media.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-media.json`,
+						wordpress('abilities-media', { MODULA_E2E_MODE: mode })
+					);
+					write(
+						`${mode}/abilities-media-native-only.json`,
+						wordpress(
+							'abilities-media-native-only',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+				}
+				if (
+					!selectedSpec ||
 					selectedSpec === 'abilities-presets.spec.cjs'
 				) {
 					write(
@@ -526,13 +545,14 @@ async function main() {
 			const debug = debugEvidence();
 			ownsLock = false;
 			if (
+				debug.databaseErrors ||
 				debug.warnings ||
 				debug.fatals ||
 				debug.notices ||
 				debug.deprecated
 			) {
 				throw new Error(
-					`New PHP diagnostics in debug.log; see ${runDir}/debug-log.json`
+					`New PHP or database diagnostics in debug.log; see ${runDir}/debug-log.json`
 				);
 			}
 		} finally {

@@ -38,12 +38,12 @@ final class Outcome_Ability extends \WP_Ability {
 		try {
 			$result = parent::execute( $input );
 		} catch ( \Throwable $error ) {
-			if ( Integration::can_discover() && Contract::is_mutation( $this->get_name() ) ) {
+			if ( Integration::can_recover() && Contract::is_mutation( $this->get_name() ) ) {
 				return Requests::output_failure( is_array( $input ) ? $input : array() );
 			}
 			return new \WP_Error( 'modula_execution_interrupted', 'Execution could not be confirmed.' );
 		}
-		if ( ! is_wp_error( $result ) || ! Integration::can_discover() ) {
+		if ( ! is_wp_error( $result ) || ! Integration::can_recover() ) {
 			return $result;
 		}
 		if ( $this->output_failed && Contract::is_mutation( $this->get_name() ) ) {

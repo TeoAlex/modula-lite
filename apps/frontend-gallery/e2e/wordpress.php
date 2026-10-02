@@ -98,7 +98,7 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		$deleted_folders = array();
 		if ( $owned_actors ) {
 			$actors_sql = implode( ',', array_map( 'absint', $owned_actors ) );
-			$deleted_folders = $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}wpchill_folders WHERE owner_user_id IN ($actors_sql)" );
+			$deleted_folders = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}wpchill_folders WHERE owner_user_id IN ($actors_sql) OR name LIKE %s", $wpdb->esc_like( $run . '-' ) . '%' ) );
 			if ( $wpdb->last_error ) { WP_CLI::error( 'Owned folder lookup failed; preserving recovery lock.' ); }
 			foreach ( $deleted_folders as $folder_id ) {
 				// Ownership is the fresh test actor, including interrupted fixture setup.
@@ -138,6 +138,8 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		}
 		if ( empty( $state['ability_cleanup_event'] ) ) { wp_clear_scheduled_hook( 'modula_abilities_cleanup' ); }
 		if ( null === ( $state['ability_cleanup_cursor'] ?? null ) ) { delete_option( 'modula_ability_cleanup_cursor' ); } else { update_option( 'modula_ability_cleanup_cursor', $state['ability_cleanup_cursor'], false ); }
+		// Remove referring fixture documents before attachments; honor the real usage guard.
+		usort( $ids, static function ( $a, $b ) { return (int) ( 'attachment' === get_post_type( $a ) ) <=> (int) ( 'attachment' === get_post_type( $b ) ); } );
 		foreach ( $ids as $id ) {
 			if ( 'modula-gallery' === get_post_type( $id ) ) {
 				foreach ( get_comments( array( 'post_id' => $id, 'status' => 'all', 'fields' => 'ids' ) ) as $comment_id ) {
@@ -203,6 +205,11 @@ if ( 'abilities-native-without-mcp' === $action ) {
 if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash', 'abilities-creation-native-only', 'abilities-creation-prepare' ), true ) ) {
 	require __DIR__ . '/abilities-creation.php';
 	return;
+}
+
+if ( in_array( $action, array( 'abilities-media', 'abilities-media-native-only' ), true ) ) {
+	require __DIR__ . '/abilities-media.php';
+	exit;
 }
 
 if ( in_array( $action, array( 'abilities-presets', 'abilities-presets-native-only' ), true ) ) {

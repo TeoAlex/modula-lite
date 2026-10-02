@@ -78,6 +78,18 @@ final class Revision {
 		if ( $lock ) { self::track( array_column( $relations, 'id' ) ); }
 		return hash( 'sha256', wp_json_encode( array( $posts, $metadata, $terms, $library, $config, $relations ) ) );
 	}
+	/** Conservative site-wide organizer revision; row/gap locks include ordinary REST writers. */
+	public static function organization( bool $lock = false ): string {
+		global $wpdb;
+		$rows = array(); $suffix = $lock ? ' FOR UPDATE' : '';
+		foreach ( array( 'wpchill_folders', 'wpchill_folder_memberships' ) as $name ) {
+			$table = $wpdb->prefix . $name;
+			if ( $lock ) { self::require_transactional_table( $table ); }
+			$rows[] = self::query( "SELECT * FROM $table ORDER BY id" . $suffix );
+		}
+		$rows[] = self::query( "SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name IN ('wpchill_folders_folder_transfer','wpchill_folders_storage_maps','wpchill_folders_storage_connections','modula_pro_active_extensions','modula_pro_current_plan','modula_pro_license_data') ORDER BY option_name" . $suffix );
+		return hash( 'sha256', wp_json_encode( $rows ) );
+	}
 	/** Album/preset metadata operations depend on their own document, not gallery relations or media. */
 	public static function document( int $id, bool $lock = false ): string {
 		global $wpdb;

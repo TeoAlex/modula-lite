@@ -147,7 +147,7 @@ final class Requests {
 
 	public static function recover( array $input ): array {
 		$request = $input['request_id'];
-		if ( ! Integration::can_discover() ) {
+		if ( ! Integration::can_recover() ) {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current Modula permissions are required.' );
 		}
 		$record = self::record( $request );
@@ -180,7 +180,7 @@ final class Requests {
 		}
 		$interrupted = self::now() - $record['started'] >= self::INTERRUPTED_AFTER;
 		$outcome = self::outcome( $request, $interrupted ? 'uncertain' : 'in_progress', $interrupted ? 'request_interrupted' : 'request_active', $interrupted ? 'Execution confirmation is missing; the effect may have occurred.' : 'This request is already executing.', $record['operation'] );
-		if ( $record['target'] ) {
+		if ( $record['target'] && Attachments::UPDATE !== $record['operation'] && ! in_array( $record['operation'], Media_Folders::mutations(), true ) ) {
 			$kind = $album ? 'album' : ( $preset && Presets::APPLY !== $record['operation'] ? 'preset' : 'gallery' );
 			if ( get_post( $record['target'] ) ) { $outcome[ $kind ] = $album ? Albums::summary( $record['target'] ) : ( 'preset' === $kind ? Presets::summary( $record['target'] ) : Integration::gallery( get_post( $record['target'] ) ) ); }
 		}
@@ -189,6 +189,8 @@ final class Requests {
 
 	private static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
+		if ( Attachments::UPDATE === $operation ) { return Attachments::can_read( $record['target'] ); }
+		if ( in_array( $operation, Media_Folders::mutations(), true ) ) { return Media_Folders::can_recover( $record ); }
 		if ( in_array( $operation, Album_Lifecycle::operations(), true ) ) { return Album_Lifecycle::can_recover( $record ); }
 		if ( Album_Members::OPERATION === $operation ) { return Album_Members::can_recover( $record ); }
 		if ( in_array( $operation, Album_Presets::mutations(), true ) ) { return Album_Presets::can_recover( $record ); }

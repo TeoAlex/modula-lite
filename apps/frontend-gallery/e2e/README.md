@@ -615,3 +615,75 @@ Albums editor, verify anonymous composition/settings and lifecycle visibility,
 replay deletion after the target disappears, and exercise Lite/permission denial.
 The normal fixture ownership, site lock, asset hashes, cleanup and debug-log
 checks apply. These checks do not authorize or prove production behavior.
+
+### Media folders and explicit shared attachment text
+
+`abilities-media.spec.cjs` covers tickets 15 and 17 through native abilities with
+and without the adapter, authenticated official MCP, the existing Folders
+workspace, both sharing gallery editors (including a real settings autosave),
+and an anonymous page displaying both galleries. Fixtures own separate copied
+attachments and gallery documents. Cleanup removes referring documents before
+attachments so the real usage guard remains enabled, and removes folders owned
+by the temporary actor or named with the exact random run prefix. Do not edit
+the temporary MU fixture source during a run: cleanup verifies its checksum.
+
+| Ability | Input beyond pagination/search | Result/effect |
+| --- | --- | --- |
+| `modula/list-media-folders` | Optional `search` | Accessible folders and site organization `revision` |
+| `modula/create-media-folder` | `request_id`, `revision`, `name`; optional `parent_id`, `menu_order` | Creates one folder in the existing organizer |
+| `modula/update-media-folder` | `request_id`, `revision`, `id`, `changes` | Patches name, parent and/or menu order |
+| `modula/delete-media-folder` | `request_id`, `revision`, `id` | Deletes the subtree and clears assignments; preserves members and bytes |
+| `modula/assign-media-folder` | `request_id`, `revision`, attachment `id`, `object_type: "attachment"`, `folder_id` | Moves the attachment's media folder location; `folder_id: 0` makes it Uncategorized |
+| `modula/list-attachments` | Optional `folder_id`, `search` | Accessible attachment summaries; omission means all, `0` means Uncategorized |
+| `modula/read-attachment` | `id` | Shared text, attachment revision and visible media folder location |
+| `modula/read-attachment-usage` | `id` | Permission-filtered known references and an explicit coverage statement |
+| `modula/update-attachment-text` | `request_id`, `id`, attachment `revision`, `text` | Explicit sparse change to `title`, `description`, `caption`, `alt` |
+
+Pagination is 1-based, defaults to 20, and permits 1–100 results. Supply
+`page: 1` for a parameter-free list through the installed MCP adapter (0.4.1
+otherwise passes an empty parameter object as null). Search is limited to 200
+characters. Folder names are at most 191 characters; parent `0` is root. The
+supported foldable object type is explicitly `attachment`. Folders are shared
+site organization, with current actor/object permissions checked on every call;
+basic folders are available in Lite. Storage residence also requires the host's
+storage entitlement. Active folder-transfer locks are respected.
+
+Folder mutations use a conservative site-wide organization revision, covering
+folders, memberships, provider configuration/maps and transfer state. Reads
+return a digest only; secrets never leave the server. InnoDB row/gap locks
+protect validation and persistence against ordinary organizer writers. A stale
+revision returns `conflict/stale_revision`. Renaming a storage folder changes
+only its organizer label. Storage hierarchy moves and assignments that would
+require offload/onload are refused with no byte operations; those use the
+separate storage delivery stage. Creation under an accessible storage parent
+inherits its existing residence using the library service.
+
+Text input limits are title 200, alt 2,000, description/caption 65,536 characters.
+Read responses preserve existing longer text; a sparse update does not rewrite
+omitted fields. Empty strings explicitly clear fields. Description maps to
+WordPress `post_content`, caption to `post_excerpt`; the gallery visitor/editor
+bootstrap reads current attachment text while raw catalog rows remain intact.
+A revision detects Media Library and editor writes. Replaying an old request
+returns its saved outcome and never overwrites a newer edit.
+
+Usage reads include the existing post/page content and featured-image index,
+stored Modula gallery references, effective local bound-folder members and
+exclusions, and known provider maps for bound remote prefixes. They do not
+repair metadata, ingest objects, refresh remote objects or claim complete
+coverage of themes, widgets, other plugins or external references. Protected
+references are excluded from both rows and totals.
+
+All mutations use the shared actor/site/input-bound 30-day recovery journal and
+`modula/recover-request`, with current permissions rechecked before returning
+results. Native regressions cover invalid trees, stale ordinary-writer edits,
+revoked access, long pre-existing text, explicit clearing, known bound usage,
+storage gates and transfer locks. MCP exercises duplicate admission and two
+writers using the same revision. The owned MU fixture holds selected media SQL
+writes for 900 ms after the revision lock, allowing ordinary organizer and
+Media Library REST requests to overlap the protected interval. No live provider
+operation, production deployment or external OAuth connection is exercised.
+
+The shared debug-log evidence also counts `databaseErrors` (WordPress SQL error
+entries) and fails a run on those, alongside PHP warnings/fatals/notices. A zero
+PHP warning count alone does not establish a clean log. Existing log bytes are
+preserved.

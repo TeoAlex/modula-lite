@@ -2,7 +2,7 @@
 /** Temporary MU fixture: faults are confined to this run's actor and exact request. */
 // This file is copied only by the locked Local runner and removed during cleanup.
 add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
-	if ( ! in_array( $name, array( 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/create-album', 'modula/update-album', 'modula/create-gallery-preset', 'modula/update-gallery-preset', 'modula/apply-gallery-preset' ), true ) ) {
+	if ( ! in_array( $name, array( 'modula/update-media-folder', 'modula/update-attachment-text', 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/create-album', 'modula/update-album', 'modula/create-gallery-preset', 'modula/update-gallery-preset', 'modula/apply-gallery-preset' ), true ) ) {
 		return $args;
 	}
 	$callback = $args['execute_callback'];
@@ -79,3 +79,19 @@ add_action( 'added_option', static function ( $name, $value ) {
  if ( ! is_array( $lock ) || get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) !== $lock['run'] ) { return; }
  add_option( 'modula_e2e_owned_request_' . $lock['run'] . '_' . substr( $name, strlen( 'modula_ability_request_' ) ), $name, '', false );
 }, 10, 2 );
+
+// Hold a real media write after its revision/row lock, so an ordinary REST writer overlaps.
+add_filter( 'query', static function ( $query ) {
+ $input = $GLOBALS['modula_e2e_ability_input'] ?? array();
+ if ( empty( $input['request_id'] ) || ! preg_match( '/-media-mcp-(folder|text)-race$/', $input['request_id'] ) || 0 !== strpos( $query, 'UPDATE ' ) ) { return $query; }
+ $lock = get_option( 'modula_wordpress_e2e_lock' );
+ if ( ! is_array( $lock ) || get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) !== $lock['run'] ) { return $query; }
+ $prefix = $lock['run'];
+ global $wpdb;
+ foreach ( array( 'lite', 'pro' ) as $mode ) {
+  $request = $input['request_id'] ?? '';
+  if ( $prefix . '-' . $mode . '-media-mcp-folder-race' === $request && 0 === strpos( $query, 'UPDATE `' . $wpdb->prefix . 'wpchill_folders`' ) ) { usleep( 900000 ); }
+  if ( $prefix . '-' . $mode . '-media-mcp-text-race' === $request && 0 === strpos( $query, 'UPDATE `' . $wpdb->posts . '`' ) ) { usleep( 900000 ); }
+ }
+ return $query;
+}, 999 );
