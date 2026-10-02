@@ -59,6 +59,10 @@ const runDir = path.join(artifacts, run);
 fs.mkdirSync(runDir, { recursive: true, mode: 0o700 });
 const env = {
 	...process.env,
+	MAGICK_CODER_MODULE_PATH: path.join(
+		path.dirname(path.dirname(php)),
+		'ImageMagick/modules-Q16/coders'
+	),
 	MODULA_E2E_RUN: run,
 	MODULA_E2E_RUN_DIR: runDir,
 	MODULA_E2E_LITE_ROOT: liteRoot,
@@ -351,6 +355,7 @@ async function main() {
 						'abilities-administration.spec.cjs',
 						'abilities-storage.spec.cjs',
 						'abilities-cloud-jobs.spec.cjs',
+						'abilities-watermark-video.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -482,6 +487,33 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-watermark-video.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-watermark-video.json`,
+						wordpress('abilities-watermark-video', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-watermark-video-native.json`,
+						wordpress(
+							'abilities-watermark-video-native',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+					await require('./abilities-watermark-video.cjs')({
+						write,
+						env,
+						mode,
+						password: operationsPassword,
+						runDir,
+						wordpress,
+					});
 				}
 				if (
 					!selectedSpec ||

@@ -174,6 +174,16 @@ function resolveLightboxStartIndex(clickedLink, slides, rootEl) {
 		return 0;
 	}
 
+	// Video item identities are not numeric attachment IDs. Layout columns can
+	// reorder DOM nodes, so match the catalog identity before falling back.
+	const itemId = clickedLink.getAttribute('data-image-id');
+	if (itemId) {
+		const byItemId = slides.findIndex((slide) => slide.item_id === itemId);
+		if (byItemId >= 0) {
+			return byItemId;
+		}
+	}
+
 	const imageId = normalizeGalleryItemImageId(
 		clickedLink.getAttribute('data-image-id')
 	);
@@ -330,6 +340,7 @@ export function buildModulaLightboxSlideFromItemElement(itemEl, config) {
 		: null;
 	return {
 		src: playbackSrc,
+		item_id: link.getAttribute('data-image-id') || '',
 		image_id: imageIdStr,
 		/*
 		 * Fancybox Video plugin: slide.autoplay ?? Carousel.Video.autoplay.

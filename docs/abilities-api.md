@@ -1029,3 +1029,68 @@ away; recovery rechecks the captured required capabilities. Concurrent identical
 requests admit only one deletion. An uncertain outcome remains uncertain and
 never retries remote DELETEs automatically. Credentials and raw provider errors
 are excluded from outcomes.
+
+## Watermark files and video sources (tickets 27–28)
+
+`modula/read-watermark-state` reads one explicit `{ id: gallery_id,
+attachment_id }` without writing files or metadata. `watermark.revision` covers
+the Beta gallery, attachment, actual original/derivative/backup bytes and stored
+watermark settings. `sha256` identifies the current attached image;
+`original_sha256` identifies its retained full-size original, which can differ
+when WordPress generates a scaled image. No local paths or bytes are returned.
+
+Configure the non-secret `watermark` group separately using
+`modula/update-gallery`; configuration does not burn files. Then call
+`modula/apply-watermark` or `modula/remove-watermark` with the same explicit IDs,
+that watermark revision and a new `request_id`. These require Compatible Pro's
+available, enabled Watermark extension, current gallery edit rights and current
+read/edit/upload rights for the affected attachment (and the watermark image
+when applying an image mark). Only editable, non-trash, unbound Beta galleries
+and local JPEG/PNG/GIF/WebP images up to 80 MiB and 40 million pixels are
+supported. Remote-mapped media and unsafe or colliding destinations are refused.
+
+The existing Pro service rewrites shared image bytes and regenerates WordPress
+derivatives; all galleries sharing the attachment see the change. Composition
+and shared attachment text are preserved. Removal and reapplication require an
+existing safe backup. A restored full-size original is checked against backup
+bytes, independently from WordPress's scaled attachment. Settings alone never
+apply or remove a mark. Results identify the file phase, confirmed original
+hash, backup availability and derivative outcome. Partial effects remain
+`uncertain`, with no automatic rollback or retry. File bytes are not part of the
+SQL transaction, so confirmed metadata must remain consistent with file effects.
+The same request identity only recovers its retained outcome for 30 days.
+
+`modula/resolve-video-source` explicitly queries the existing configured
+YouTube/Vimeo workflow. Supply gallery `id`, current gallery `revision`,
+`request_id`, `kind: video|playlist` and a supported HTTPS provider `url`.
+Local gallery reads never resolve providers. Resolution holds the gallery's
+revision protection while querying, creates no attachments or gallery items,
+and retains at most 100 sanitized source descriptions. Provider pagination is
+bounded; requests use 5-second connection and 15-second response deadlines.
+Partial results identify the confirmed source entries; loss of confirmation
+remains uncertain. Replays never query the provider again. Provider credentials
+are neither accepted nor returned. This is not an arbitrary remote downloader.
+The existing single-YouTube fallback can supply a public poster URL without a
+metadata API response; playlist resolution requires an existing provider account.
+
+`modula/update-gallery-videos` applies 1–100 ordered `video_changes` to an
+editable, unbound Beta gallery using its current revision and a request identity.
+It requires the available, enabled Video extension. Every change contains
+`action: add|update|move|remove` and `item_id: video_template_N`. The item ID is a
+gallery identity, distinct from its Media Library attachment ID. An add supplies
+exactly one local video `attachment_id` or a retained `source_request_id` plus
+zero-based `source_index` from a successful/partial resolution belonging to the
+same actor and gallery. No provider calls occur during composition. Newly
+referenced videos/posters and existing targeted local media require current
+read/edit/upload rights. Their state participates in gallery revision checks.
+
+Optional `before_id` on add/move places an item before another gallery item;
+omission appends it. Add/update `fields` support `video_title`, `video_alt`,
+`video_description`, custom-grid fields, and `autoplay_thumbnail`,
+`autoplay_lightbox`, `loop_video` with `inherit|on|off`. Other source fields on
+update/remove/move are rejected. Remaining items, ordering, settings and shared
+attachment content are preserved. Local settings such as player appearance stay
+in `update-gallery`. All five abilities use the same native and official MCP
+schemas and current-permission recovery contract.
+
+Video source resolution accepts optional `max_sources` (1–100, default 100). A playlist longer than this bound returns `partial`, `complete: false`, and the retained source rows; replay returns that exact result without fetching the provider again. Video lightbox selection uses stable item identities even when column layouts reorder DOM nodes.

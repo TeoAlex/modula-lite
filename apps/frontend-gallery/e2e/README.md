@@ -889,3 +889,41 @@ HTTP races identical starts/deletes, processes only owned jobs through the
 existing worker, reads Media Library and remote catalog, reconnects to deletion
 recovery and verifies anonymous denial. These are Local/provider checks, not
 external ChatGPT OAuth or production deployment evidence.
+
+### Watermark and video sources (tickets 27/28)
+
+Use `--skip-build --spec abilities-watermark-video.spec.cjs` for the focused
+native checks with/without MCP, authenticated HTTP MCP, editor save/reopen and
+anonymous file/player journey in Lite and Compatible Pro. The native-only option
+retains native and authenticated HTTP checks. Rebuild first when changing the
+shared lightbox selection code; column layouts must open the selected video
+identity even when DOM order differs from catalog order. Native CLI processes
+receive Local's ImageMagick coder
+module directory so the existing watermark service can decode real JPEG files.
+
+This selection owns a 3000px JPEG and its WordPress scaled image/derivatives, two
+sharing galleries, a local video attachment using the existing owned sample,
+an additional partial-effect fixture and exact per-gallery backup folders.
+Backup cleanup requires the gallery ownership marker and run-prefixed filenames.
+No user media or historical debug.log contents are modified by fixtures.
+
+Native/HTTP checks cover separate settings-only saves, actual apply/remove/apply
+and original-byte restoration, shared text/composition preservation, stale
+revisions, replay/current permissions, missing backups, reapply destination
+collisions, and a deliberate metadata-confirmation failure after real bytes were
+written. Interrupted provider recovery is a controlled durable-checkpoint fixture,
+not an operating-system process kill. Partial effects cannot auto-retry.
+
+The existing configured YouTube account resolves the public Blender Open Movies
+playlist (`PL6B3937A5D230E335`) over the real provider API. At least one source
+must resolve in native checks; unavailable provider/account fails the selection.
+Both native and HTTP also request `max_sources: 2`, assert a partial result with
+two retained rows, and replay the identical result. No provider success is
+simulated. HTTP retains and applies selected source
+indexes, alongside local video add/update/move/remove and independent item/media
+identities. Browser evidence saves/reopens both sharing galleries, decodes real
+watermark pixels and full-file hashes, opens the local player and the imported
+YouTube player. Embedded-player display is not proof that YouTube allows playback
+for every visitor/region or that Vimeo was exercised. Artifacts use
+`abilities-watermark-video{,-native,-http}.json`, plus the normal build hashes,
+screenshots, cleanup/restoration and strict debug-log delta files.

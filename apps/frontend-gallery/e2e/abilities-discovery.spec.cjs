@@ -18,6 +18,16 @@ const names = [
 	'modula/list-galleries',
 	'modula/read-gallery',
 ];
+function expectRetainedReadPayload(read) {
+	// Other suite journeys change shared storage/extension state, which is part
+	// of a gallery revision. Compare retained content, then prove current native
+	// and MCP revisions agree instead of freezing the pre-suite revision.
+	expect(read.gallery.revision).toMatch(/^[a-f0-9]{64}$/);
+	expect(read).toEqual({
+		...result.read,
+		gallery: { ...result.read.gallery, revision: read.gallery.revision },
+	});
+}
 async function openEditor(page) {
 	await page.goto(catalog.galleries.visible.editor);
 	await expect(
@@ -57,7 +67,10 @@ test('native discovery and Beta reads are bounded, pure and permission-aware', a
 	});
 	expect(listed.galleries.map((row) => row.id)).toContain(result.id);
 	const read = await native(page, names[2], { id: result.id, per_page: 1 });
-	expect(read).toEqual(result.read);
+	expectRetainedReadPayload(read);
+	expect(await native(page, names[2], { id: result.id, per_page: 1 })).toEqual(
+		read
+	);
 	expect(JSON.stringify(read)).not.toContain('ability-secret');
 	await testInfo.attach('native-ability-contracts', {
 		body: JSON.stringify(result, null, 2),
@@ -141,7 +154,10 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 			)
 		);
 		expect(executed.success).toBe(true);
-		expect(executed.data).toEqual(result.read);
+		expectRetainedReadPayload(executed.data);
+		expect(executed.data).toEqual(
+			await native(page, names[2], { id: result.id, per_page: 1 })
+		);
 		const classic = await mcp(
 			page,
 			'tools/call',

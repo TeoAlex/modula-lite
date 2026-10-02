@@ -204,6 +204,12 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		}
 		if ( empty( $state['ability_cleanup_event'] ) ) { wp_clear_scheduled_hook( 'modula_abilities_cleanup' ); }
 		if ( null === ( $state['ability_cleanup_cursor'] ?? null ) ) { delete_option( 'modula_ability_cleanup_cursor' ); } else { update_option( 'modula_ability_cleanup_cursor', $state['ability_cleanup_cursor'], false ); }
+		foreach ( $state['watermark_galleries'] ?? array() as $gallery_id ) {
+			if ( get_post_meta( $gallery_id, $marker, true ) !== $run ) { WP_CLI::error( 'Watermark cleanup ownership changed.' ); }
+			$directory = wp_get_upload_dir()['basedir'] . '/modula/gallery-' . $gallery_id;
+			foreach ( glob( $directory . '/' . $run . '-*' ) ?: array() as $owned_file ) { if ( is_file( $owned_file ) && ! is_link( $owned_file ) ) { wp_delete_file( $owned_file ); } }
+			if ( is_dir( $directory ) && ! rmdir( $directory ) ) { WP_CLI::error( 'Owned watermark backup cleanup failed.' ); }
+		}
 		// Remove referring fixture documents before attachments; honor the real usage guard.
 		usort( $ids, static function ( $a, $b ) { return (int) ( 'attachment' === get_post_type( $a ) ) <=> (int) ( 'attachment' === get_post_type( $b ) ); } );
 		foreach ( $ids as $id ) {
@@ -312,6 +318,8 @@ if ( 'abilities-cloud-jobs-process' === $action ) {
 	foreach ( $transfer['members'] as $member ) { if ( get_post_meta( $member['attachment_id'], $marker, true ) !== $run || 0 !== strpos( $member['destination_key'], $run . '/' ) ) { WP_CLI::error( 'Owned transfer member required.' ); } }
 	modula_e2e_output( \WPChill\Folders\Rest\Folder_Transfers_Controller::service()->process_next_batch() ); exit;
 }
+
+if ( in_array( $action, array( 'abilities-watermark-video', 'abilities-watermark-video-native' ), true ) ) { require __DIR__ . '/abilities-watermark-video.php'; exit; }
 
 if ( in_array( $action, array( 'abilities-cloud-jobs', 'abilities-cloud-jobs-native-only' ), true ) ) { require __DIR__ . '/abilities-cloud-jobs.php'; exit; }
 

@@ -28,6 +28,9 @@ final class Revision {
 			if ( 0 === strpos( $row['meta_key'], 'modula_images_v2' ) && 'modula_images_v2_manifest' !== $row['meta_key'] ) {
 				$decoded = json_decode( $row['meta_value'], true ) ?: array();
 				foreach ( \Modula\V2\Images\Adapter::unwrap_items_lenient( $decoded ) as $item ) {
+					foreach ( array( 'video_url', 'video_thumbnail' ) as $video_field ) {
+						if ( ! empty( $item[ $video_field ] ) ) { $video_id = attachment_url_to_postid( $item[ $video_field ] ); if ( $video_id ) { $ids[] = $video_id; } }
+					}
 					foreach ( array( 'id', 'blockBackgroundImageId' ) as $key ) {
 						if ( ! empty( $item[ $key ] ) && is_numeric( $item[ $key ] ) ) {
 							$ids[] = absint( $item[ $key ] );

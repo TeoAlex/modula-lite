@@ -170,6 +170,7 @@ export function buildModulaLightboxSlidesFromItems(
 
 		slides.push({
 			src: playbackSrc,
+			item_id: String(sourceRow.id ?? ''),
 			image_id: imageIdStr,
 			/*
 			 * Fancybox Video plugin: slide.autoplay ?? Carousel.Video.autoplay.

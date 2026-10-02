@@ -41,16 +41,20 @@ test('native-created galleries reopen with ordered images and explicit publicati
 	expect(nativeOnly.native).toEqual(result.draft);
 	for (const outcome of [result.draft, result.published]) {
 		await openEditor(page, outcome.gallery);
+		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
 		const rows = await page.evaluate(
 			async (id) =>
 				window.wp.apiFetch({ path: `/modula/v2/gallery/${id}/images` }),
 			outcome.gallery.id
 		);
 		expect(rows.map((row) => row.id)).toEqual(result.input.attachment_ids);
+		await evidence.flush();
 		await page.reload();
 		await expect(
 			page.getByRole('navigation', { name: 'Settings sections' })
 		).toBeVisible();
+		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+		await evidence.flush();
 	}
 	expect(result.draft.gallery.public_url).toBeUndefined();
 	if (mode === 'pro')

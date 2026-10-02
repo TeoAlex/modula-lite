@@ -96,6 +96,47 @@ describe('lightbox open facade', () => {
 		expect(Fancybox.close).toHaveBeenCalled();
 	});
 
+	it('opens the selected video identity when column DOM order differs from catalog order', async () => {
+		const { openModulaGalleryLightboxFromClick } = await import(
+			'./modulaGalleryLightbox'
+		);
+		const host = document.createElement('div');
+		host.className = 'modula modula-gallery';
+		// Masonry columns may expose the third catalog item second in the DOM.
+		host.innerHTML = [
+			'video_template_1',
+			'video_template_3',
+			'video_template_2',
+		]
+			.map(
+				(id) =>
+					`<div class="modula-item"><a class="modula-item-link" data-image-id="${id}"><img class="pic" src="https://example.com/poster.jpg"></a></div>`
+			)
+			.join('');
+		document.body.appendChild(host);
+		try {
+			await openModulaGalleryLightboxFromClick({
+				rootEl: host,
+				clickedLink: host.querySelector(
+					'[data-image-id="video_template_3"]'
+				),
+				config: { lightbox: 'fancybox' },
+				items: [1, 2, 3].map((id) => ({
+					id: `video_template_${id}`,
+					video_template: 1,
+					video_url: `https://example.com/${id}.mp4`,
+					src: 'https://example.com/poster.jpg',
+				})),
+			});
+			const [slides, options] = Fancybox.show.mock.calls[0];
+			expect(slides[options.startIndex].src).toBe(
+				'https://example.com/3.mp4'
+			);
+		} finally {
+			host.remove();
+		}
+	});
+
 	it('tracks active gallery host until close', async () => {
 		const {
 			openModulaLightbox,
