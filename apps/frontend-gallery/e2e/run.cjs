@@ -326,6 +326,17 @@ async function main() {
 				}
 				if (
 					!selectedSpec ||
+					selectedSpec === 'legacy-rest-credentials.spec.cjs'
+				) {
+					write(
+						`${mode}/legacy-rest-credentials.json`,
+						wordpress('legacy-rest-credentials', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+				}
+				if (
+					!selectedSpec ||
 					[
 						'abilities-discovery.spec.cjs',
 						'abilities-creation.spec.cjs',

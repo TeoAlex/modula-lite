@@ -206,7 +206,14 @@ class Modula_CPT {
 	}
 
 	public function get_gallery_settings( $post_arr ) {
-		return get_post_meta( $post_arr['id'], 'modula-settings', true );
+		$settings = get_post_meta( $post_arr['id'], 'modula-settings', true );
+
+		// Published galleries are REST-readable, but their access credentials are not public.
+		if ( is_array( $settings ) && ! current_user_can( 'edit_post', $post_arr['id'] ) ) {
+			unset( $settings['password'], $settings['password_protect_username'] );
+		}
+
+		return $settings;
 	}
 
 	public function get_gallery_images( $post_arr ) {

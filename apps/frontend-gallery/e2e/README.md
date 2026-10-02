@@ -70,6 +70,17 @@ results are retained in `<mode>/gallery-business-operations.json`. The browser
 reopens the editor, checks the supported REST interfaces and views the second
 gallery sharing the attachment anonymously. Pair with `journey.spec.cjs` for
 the real settings controls/save/retry/reopen/visitor and classic smoke journeys.
+Use `--spec legacy-rest-credentials.spec.cjs` for anonymous and authenticated
+non-editor credential redaction on the core gallery REST field: individual and
+collection responses, view/embed contexts, `_fields`, per-gallery author access,
+disabled protection with retained credentials, and sparse legacy meta. It also
+checks v2 password redaction and unpublished access, Gutenberg block rendering,
+real Beta editor save/reopen, and Pro classic save plus wrong/correct visitor
+credentials. The runner seeds
+separate owned galleries and a secondary author per mode through the shared
+fixture action. Its private mode manifest contains an owned session cookie/nonce;
+normal cleanup deletes that actor and invalidates the session. Evidence records
+credential presence and access outcomes; gallery password values are synthetic.
 Use `--spec album-settings-preserve.spec.cjs` (Compatible Pro) for Beta album
 `mergeItems` REST PATCH, reopen, members identity, and public shortcode smoke.
 Use `--spec album-typed-settings.spec.cjs` (Compatible Pro) for Beta album

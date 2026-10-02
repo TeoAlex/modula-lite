@@ -375,6 +375,11 @@ if ( 'abilities-discovery' === $action ) {
 	return;
 }
 
+if ( 'legacy-rest-credentials' === $action ) {
+	require __DIR__ . '/legacy-rest-credentials.php';
+	exit;
+}
+
 if ( 'gallery-business-operations' === $action ) {
 	require __DIR__ . '/gallery-business-operations.php';
 	return;
