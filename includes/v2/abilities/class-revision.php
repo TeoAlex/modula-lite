@@ -90,6 +90,31 @@ final class Revision {
 		$rows[] = self::query( "SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name IN ('wpchill_folders_folder_transfer','wpchill_folders_storage_maps','wpchill_folders_storage_connections','modula_pro_active_extensions','modula_pro_current_plan','modula_pro_license_data') ORDER BY option_name" . $suffix );
 		return hash( 'sha256', wp_json_encode( $rows ) );
 	}
+	/** Serialize known reference writes during irreversible local media operations. */
+	public static function attachment_usage(): void {
+		global $wpdb;
+		$posts = self::query( "SELECT ID FROM {$wpdb->posts} ORDER BY ID FOR UPDATE" );
+		self::query( "SELECT meta_id FROM {$wpdb->postmeta} ORDER BY meta_id FOR UPDATE" );
+		self::track( array_column( $posts, 'ID' ) );
+		self::clear_cache();
+		self::organization( true );
+		$table = $wpdb->prefix . 'wpchill_attachment_usage';
+		self::require_transactional_table( $table );
+		self::query( "SELECT * FROM $table FOR UPDATE" );
+		wp_cache_delete( 'wpchill_folders_storage_maps', 'options' );
+	}
+	/** Shared site collections/favorites, including ordinary organizer writes and insertion gaps. */
+	public static function collections( bool $lock = false ): string {
+		global $wpdb;
+		$rows = array(); $suffix = $lock ? ' FOR UPDATE' : '';
+		foreach ( array( 'wpchill_collections', 'wpchill_collection_labels', 'wpchill_favorites' ) as $name ) {
+			$table = $wpdb->prefix . $name;
+			if ( $lock ) { self::require_transactional_table( $table ); }
+			$rows[] = self::query( "SELECT * FROM $table ORDER BY id" . $suffix );
+		}
+		$rows[] = self::query( "SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name IN ('modula_pro_active_extensions','modula_pro_current_plan','modula_pro_license_data') ORDER BY option_name" . $suffix );
+		return hash( 'sha256', wp_json_encode( $rows ) );
+	}
 	/** Album/preset metadata operations depend on their own document, not gallery relations or media. */
 	public static function document( int $id, bool $lock = false ): string {
 		global $wpdb;

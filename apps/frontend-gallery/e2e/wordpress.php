@@ -68,6 +68,30 @@ if ( ! is_array( $state ) || $state['run'] !== $run ) {
 	WP_CLI::error( 'This run does not own the site lock; refusing to mutate the site.' );
 }
 
+/** Atomic config edits keep Local bootable if the process is interrupted. */
+function modula_e2e_write_config( $path, $contents, $run ) {
+	$temp = dirname( $path ) . '/.' . $run . '-config.php';
+	$mode = fileperms( $path ) & 0777;
+	if ( strlen( $contents ) !== file_put_contents( $temp, $contents, LOCK_EX ) || file_get_contents( $temp ) !== $contents || ! chmod( $temp, $mode ) || ! rename( $temp, $path ) ) {
+		@unlink( $temp );
+		WP_CLI::error( 'Could not atomically update the owned configuration fixture; recovery lock retained.' );
+	}
+}
+
+if ( 'media-trash-prepare' === $action ) {
+	$config_path = ABSPATH . 'wp-config.php';
+	$config = file_get_contents( $config_path );
+	if ( false === $config || false !== strpos( $config, 'MEDIA_TRASH' ) ) { WP_CLI::error( 'Media trash fixture requires the existing default configuration.' ); }
+	$block = "\n// Begin owned media trash fixture {$run}\nif ( ( \$_SERVER['HTTP_X_MODULA_E2E_MEDIA_TRASH'] ?? '' ) === '{$run}' ) { define( 'MEDIA_TRASH', true ); }\n// End owned media trash fixture {$run}\n";
+	$state['media_trash_config_block'] = $block;
+	update_option( $key, $state, false );
+	$patched = preg_replace( '/<\?php/', '<?php' . $block, $config, 1, $count );
+	if ( 1 !== $count ) { WP_CLI::error( 'Could not prepare owned media trash fixture.' ); }
+	modula_e2e_write_config( $config_path, $patched, $run );
+	modula_e2e_output( array( 'prepared' => true ) );
+	return;
+}
+
 if ( 'mode' === $action ) {
 	if ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ) {
 		deactivate_plugins( $state['plugins']['pro'], true );
@@ -90,6 +114,19 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
+		if ( isset( $state['media_trash_config_block'] ) ) {
+			$config_path = ABSPATH . 'wp-config.php';
+			$config = file_get_contents( $config_path );
+			if ( false === $config ) { WP_CLI::error( 'Could not read Local config; recovery lock retained.' ); }
+			$clean = str_replace( $state['media_trash_config_block'], '', $config, $removed );
+			if ( $removed > 1 || false !== strpos( $clean, $run ) ) { WP_CLI::error( 'Owned media trash fixture changed; preserving recovery lock.' ); }
+			if ( 1 === $removed ) { modula_e2e_write_config( $config_path, $clean, $run ); }
+			// Both interruption windows (before insertion/after removal) are recoverable.
+			$temp = ABSPATH . '.' . $run . '-config.php';
+			if ( is_file( $temp ) && ! unlink( $temp ) ) { WP_CLI::error( 'Owned config temporary file could not be removed.' ); }
+			unset( $state['media_trash_config_block'] );
+			update_option( $key, $state, false );
+		}
 		$owned_actors = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
 		$actor_posts = $owned_actors ? get_posts( array( 'post_type' => array( 'modula-gallery', 'modula-album', 'modula-defaults', 'defaults-albums' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'author__in' => $owned_actors ) ) : array();
 		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'modula-defaults', 'defaults-albums', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
@@ -106,6 +143,14 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 					WP_CLI::error( 'Owned folder cleanup failed; preserving recovery lock.' );
 				}
 			}
+		}
+		$collection_ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}wpchill_collections WHERE name LIKE %s", $wpdb->esc_like( $run . '-' ) . '%' ) );
+		foreach ( $collection_ids as $collection_id ) {
+			\WPChill\Folders\Rest\Collections_Controller::service()->delete( (int) $collection_id );
+		}
+		foreach ( $ids as $owned_id ) {
+			$wpdb->delete( $wpdb->prefix . 'wpchill_favorites', array( 'object_id' => $owned_id, 'object_type' => 'attachment' ) );
+			$wpdb->delete( $wpdb->prefix . 'wpchill_collection_labels', array( 'object_id' => $owned_id, 'object_type' => 'attachment' ) );
 		}
 		foreach ( $owned_actors as $actor ) {
 			// Test request ids all start with the owned run; derive exact actor/site keys.

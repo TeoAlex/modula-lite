@@ -4,6 +4,9 @@ namespace Modula\V2\Abilities;
 defined( 'ABSPATH' ) || exit;
 final class Batch {
 	public const OPERATION = 'modula/update-galleries';
+	public const MEDIA = 'modula/update-media-batch';
+	public static function media( array $input ): array { return self::execute( $input, self::MEDIA ); }
+	public static function media_operations(): array { return array_values( array_diff( array_merge( Collections::mutations(), Attachment_Lifecycle::operations() ), array( 'modula/create-collection' ) ) ); }
 	private static function child_operation( string $operation ): string { return Album_Presets::BATCH === $operation ? Album_Presets::APPLY : ( Presets::BATCH === $operation ? Presets::APPLY : Update::OPERATION ); }
 	public static function schema(): array {
 		return Contract::object( array( 'request_id' => Contract::request_id_schema(), 'targets' => array( 'type' => 'array', 'minItems' => 1, 'maxItems' => 25, 'items' => array( 'type' => 'object', 'properties' => array( 'id' => array( 'type' => 'integer', 'minimum' => 1 ) ), 'required' => array( 'id' ), 'additionalProperties' => true ) ) ), array( 'request_id', 'targets' ) );
@@ -27,11 +30,14 @@ final class Batch {
 				if ( null !== $claimed ) { return $claimed; }
 			}
 			foreach ( $input['targets'] as $index => $target ) {
+				if ( self::MEDIA === $operation ) { $child_operation = is_string( $target['operation'] ?? null ) ? $target['operation'] : ''; unset( $target['operation'] ); }
 				$target['request_id'] = self::child_id( $request, $index );
 				if ( in_array( $operation, array( Presets::BATCH, Album_Presets::BATCH ), true ) ) { $target['preset_id'] = $input['preset_id']; $target['preset_revision'] = $input['preset_revision']; }
 				$previous = Requests::existing( $target, $child_operation );
 				if ( null !== $previous ) { continue; }
-				$out = wp_get_ability( $child_operation )->execute( $target );
+				if ( self::MEDIA === $operation && ! in_array( $child_operation, self::media_operations(), true ) ) {
+					$out = Requests::outcome( $target['request_id'], 'rejected', 'unsupported_operation', 'Use a supported collection, favorite or local attachment mutation.', $child_operation );
+				} else { $out = wp_get_ability( $child_operation )->execute( $target ); }
 				if ( is_wp_error( $out ) ) { $out = Requests::outcome( $target['request_id'], 'forbidden', 'current_permission_denied', 'Current permissions are required.', $child_operation ); }
 				// Validation refusals also become terminal child results; they must not change on replay.
 				if ( null === Requests::existing( $target, $child_operation ) ) {
@@ -59,9 +65,12 @@ final class Batch {
 		$out['targets'] = array();
 		foreach ( $record['targets'] as $index => $target ) {
 			$id = $target['id'];
+			if ( self::MEDIA === $operation ) { $child_operation = $target['operation']; }
 			$child = self::child_id( $request, $index );
 			// Access failures expose only the caller-supplied identity, never saved title/settings/links.
-			if ( ! ( Album_Presets::BATCH === $operation ? Albums::can_access( $id ) : Update::can_update( $id, $target['publication'] ) ) ) {
+			if ( self::MEDIA === $operation && ! in_array( $child_operation, self::media_operations(), true ) ) {
+				$result = Requests::outcome( $child, 'rejected', 'unsupported_operation', 'Use a supported collection, favorite or local attachment mutation.', $child_operation );
+			} elseif ( ! ( self::MEDIA === $operation ? Media_Folders::can_manage() : ( Album_Presets::BATCH === $operation ? Albums::can_access( $id ) : Update::can_update( $id, $target['publication'] ) ) ) ) {
 				$result = Requests::outcome( $child, 'forbidden', 'current_permission_denied', 'Current target permissions are required.', $child_operation );
 			} else {
 				$result = Requests::recover( array( 'request_id' => $child ) );

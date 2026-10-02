@@ -8,7 +8,7 @@ const result = JSON.parse(
 	fs.readFileSync(path.join(dir, mode, 'abilities-media.json'))
 );
 const prefix = `${process.env.MODULA_E2E_RUN}-${mode}-media-mcp`;
-async function call(page, name, input, session) {
+async function call(page, name, input, session, mediaTrash = false) {
 	return toolData(
 		await mcp(
 			page,
@@ -20,7 +20,8 @@ async function call(page, name, input, session) {
 					parameters: input,
 				},
 			},
-			session
+			session,
+			mediaTrash
 		)
 	).data;
 }
@@ -417,4 +418,299 @@ test('MCP shared attachment text survives both gallery editors and anonymous ren
 		(await call(page, 'read-attachment', { id }, session)).attachment.text
 			.title
 	).toBe(`Later human ${mode}`);
+});
+
+test('MCP collections and site favorites survive organizer reopen without moving media', async ({
+	page,
+	evidence,
+}) => {
+	await page.goto(result.galleries[0].editor_url);
+	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+	const session = (
+		await mcp(page, 'initialize', {
+			protocolVersion: '2025-06-18',
+			capabilities: {},
+			clientInfo: { name: 'Organization E2E', version: '1' },
+		})
+	).session;
+	const id = result.attachment_id;
+	const before = (await call(page, 'read-attachment', { id }, session))
+		.attachment;
+	const revision = async () =>
+		(await call(page, 'list-favorites', { page: 1 }, session)).revision;
+	const star = {
+		request_id: `${prefix}-star`,
+		id,
+		revision: await revision(),
+	};
+	const starred = await call(page, 'add-favorite', star, session);
+	expect(starred.status).toBe('succeeded');
+	expect(await call(page, 'add-favorite', star, session)).toEqual(starred);
+	await page.goto('/wp-admin/upload.php?page=wpchill-folders');
+	await page.getByRole('button', { name: /^Favorites/ }).click();
+	await expect(
+		page.getByText(before.text.title, { exact: true })
+	).toBeVisible();
+	await page.reload();
+	await page.getByRole('button', { name: /^Favorites/ }).click();
+	await expect(
+		page.getByText(before.text.title, { exact: true })
+	).toBeVisible();
+	await evidence.capture(page, 'favorite-reopened');
+	await page.goto(result.galleries[0].editor_url);
+	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+	if (mode === 'pro') {
+		const create = {
+			request_id: `${prefix}-collection`,
+			name: `${prefix}-collection`,
+			color: '#2271b1',
+			revision: await revision(),
+		};
+		const created = await call(page, 'create-collection', create, session);
+		expect(created.status).toBe('succeeded');
+		const collectionId = created.collection.id;
+		const recolored = await call(
+			page,
+			'update-collection',
+			{
+				request_id: `${prefix}-recolor`,
+				id: collectionId,
+				revision: await revision(),
+				changes: { color: '#dba617' },
+			},
+			session
+		);
+		expect(recolored.status).toBe('succeeded');
+		expect(recolored.collection.color).toBe('#dba617');
+		const add = {
+			request_id: `${prefix}-label`,
+			id,
+			collection_id: collectionId,
+			revision: await revision(),
+		};
+		const concurrent = await Promise.all([
+			call(page, 'add-collection-member', add, session),
+			call(page, 'add-collection-member', add, session),
+		]);
+		expect(concurrent.map((row) => row.status)).toContain('succeeded');
+		const members = await call(
+			page,
+			'list-collection-members',
+			{ id: collectionId, per_page: 1 },
+			session
+		);
+		expect(members.total).toBe(1);
+		expect(members.attachments[0].id).toBe(id);
+		await page.goto('/wp-admin/upload.php?page=wpchill-folders');
+		await page
+			.locator('.wpchill-folders-collections button')
+			.filter({ hasText: create.name })
+			.click();
+		await expect(
+			page.getByText(before.text.title, { exact: true })
+		).toBeVisible();
+		await page.reload();
+		await expect(
+			page
+				.locator('.wpchill-folders-collections button')
+				.filter({ hasText: create.name })
+		).toBeVisible();
+		await page
+			.locator('.wpchill-folders-collections button')
+			.filter({ hasText: create.name })
+			.click();
+		await expect(
+			page.getByText(before.text.title, { exact: true })
+		).toBeVisible();
+		await evidence.capture(page, 'collection-reopened');
+		await page.goto(result.galleries[0].editor_url);
+		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+		const staleRevision = await revision();
+		await rest(
+			page,
+			`/wpchill-folders/v1/collections/${collectionId}`,
+			'PATCH',
+			{ name: `${prefix}-human-collection` }
+		);
+		expect(
+			(
+				await call(
+					page,
+					'update-collection',
+					{
+						request_id: `${prefix}-stale-collection`,
+						id: collectionId,
+						revision: staleRevision,
+						changes: { name: `${prefix}-lost` },
+					},
+					session
+				)
+			).status
+		).toBe('conflict');
+		const removed = await call(
+			page,
+			'remove-collection-member',
+			{
+				...add,
+				request_id: `${prefix}-unlabel`,
+				revision: await revision(),
+			},
+			session
+		);
+		expect(removed.status).toBe('succeeded');
+		expect(
+			(
+				await call(
+					page,
+					'list-collection-members',
+					{ id: collectionId },
+					session
+				)
+			).total
+		).toBe(0);
+		const remove = {
+			request_id: `${prefix}-delete-collection`,
+			id: collectionId,
+			revision: await revision(),
+		};
+		const deleted = await call(page, 'delete-collection', remove, session);
+		expect(deleted.status).toBe('succeeded');
+		expect(
+			await call(
+				page,
+				'recover-request',
+				{ request_id: remove.request_id },
+				session
+			)
+		).toEqual(deleted);
+	}
+	const removedStar = await call(
+		page,
+		'remove-favorite',
+		{ ...star, request_id: `${prefix}-unstar`, revision: await revision() },
+		session
+	);
+	expect(removedStar.status).toBe('succeeded');
+	expect(
+		(await call(page, 'read-attachment', { id }, session)).attachment
+	).toEqual(before);
+	const visitor = await evidence.anonymous();
+	try {
+		const response = await visitor.request.get(
+			'/wp-json/wp-abilities/v1/abilities/modula/list-favorites/run?input[page]=1'
+		);
+		expect([401, 403]).toContain(response.status());
+	} finally {
+		await visitor.close();
+	}
+});
+
+test('MCP local deletion reports each target and recovers after Media Library removal', async ({
+	page,
+	evidence,
+}) => {
+	await page.goto(result.galleries[0].editor_url);
+	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+	const session = (
+		await mcp(page, 'initialize', {
+			protocolVersion: '2025-06-18',
+			capabilities: {},
+			clientInfo: { name: 'Lifecycle E2E', version: '1' },
+		})
+	).session;
+	const id = result.lifecycle.id;
+	const current = (await call(page, 'read-attachment', { id }, session))
+		.attachment;
+	const trash = await call(
+		page,
+		'trash-attachment',
+		{
+			request_id: `${prefix}-trash-disabled`,
+			id,
+			revision: current.revision,
+		},
+		session
+	);
+	expect(trash.code).toBe('media_trash_disabled');
+	const enabledTrash = await call(
+		page,
+		'trash-attachment',
+		{
+			request_id: `${prefix}-trash-enabled`,
+			id,
+			revision: current.revision,
+		},
+		session,
+		true
+	);
+	expect(enabledTrash.status).toBe('succeeded');
+	expect(enabledTrash.attachment.status).toBe('trash');
+	const restored = await call(
+		page,
+		'restore-attachment',
+		{
+			request_id: `${prefix}-restore-enabled`,
+			id,
+			revision: enabledTrash.attachment.revision,
+		},
+		session,
+		true
+	);
+	expect(restored.status).toBe('succeeded');
+	expect(restored.attachment.status).toBe('inherit');
+	current.revision = restored.attachment.revision;
+	await page.goto(
+		`/wp-admin/upload.php?mode=list&s=${encodeURIComponent(current.text.title)}`
+	);
+	await expect(page.locator(`#post-${id}`)).toBeVisible();
+	await page.goto(result.galleries[0].editor_url);
+	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+	const inUse = (
+		await call(
+			page,
+			'read-attachment',
+			{ id: result.attachment_id },
+			session
+		)
+	).attachment;
+	const batch = {
+		request_id: `${prefix}-delete-batch`,
+		targets: [
+			{
+				operation: 'modula/delete-attachment',
+				id,
+				revision: current.revision,
+			},
+			{
+				operation: 'modula/delete-attachment',
+				id: inUse.id,
+				revision: inUse.revision,
+			},
+		],
+	};
+	const deleted = await call(page, 'update-media-batch', batch, session);
+	expect(deleted.status).toBe('partial');
+	expect(deleted.targets[0].status).toBe('succeeded');
+	expect(deleted.targets[1].code).toBe('attachment_in_use');
+	expect(fs.existsSync(result.lifecycle.file)).toBe(false);
+	expect(await call(page, 'update-media-batch', batch, session)).toEqual(
+		deleted
+	);
+	expect(
+		await call(
+			page,
+			'recover-request',
+			{ request_id: batch.request_id },
+			session
+		)
+	).toEqual(deleted);
+	expect(
+		(await call(page, 'read-attachment', { id: inUse.id }, session))
+			.attachment.id
+	).toBe(inUse.id);
+	await page.goto(
+		`/wp-admin/upload.php?mode=list&s=${encodeURIComponent(current.text.title)}`
+	);
+	await expect(page.locator(`#post-${id}`)).toHaveCount(0);
+	await evidence.capture(page, 'media-library-deletion');
 });

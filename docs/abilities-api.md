@@ -686,3 +686,55 @@ resuming identical input executes only pending targets. A changed source conflic
 for pending targets. Retry unsuccessful targets explicitly with new identities and
 current revisions. Current source and target access is checked again on recovery,
 and retained results cannot be used after disabling the required extensions.
+
+### Collections, favorites and local attachment lifecycle
+
+Collections retain the organizer's Folders entitlement; favorites retain its
+existing **site-wide** scope and media capability. There is no `user_id` override
+or separate personal-favorites store. Member identities are attachments. All
+operations recheck current object access, including every member affected by a
+collection deletion. Reads omit inaccessible members and counts.
+
+| Ability | Input | Result/effect |
+| --- | --- | --- |
+| `modula/list-collections` | Pagination | Collection `id`, `name`, `color`, organization `revision` |
+| `modula/list-collection-members` | Collection `id`, pagination | Accessible attachment summaries and organization revision |
+| `modula/list-favorites` | Pagination | Accessible site favorites and organization revision |
+| `modula/create-collection` | `request_id`, `revision`, `name`, optional `color` | One existing-organizer collection |
+| `modula/update-collection` | `request_id`, `revision`, collection `id`, `changes` | Patch `name` and/or `color` |
+| `modula/delete-collection` | `request_id`, `revision`, collection `id` | Remove collection and labels, preserving member objects/files |
+| `modula/add-collection-member`, `modula/remove-collection-member` | `request_id`, `revision`, attachment `id`, `collection_id` | Add/remove label; no media-folder move |
+| `modula/add-favorite`, `modula/remove-favorite` | `request_id`, `revision`, attachment `id` | Set/clear site favorite |
+| `modula/trash-attachment`, `modula/restore-attachment`, `modula/delete-attachment` | `request_id`, attachment `id`, revision from `read-attachment` | Explicit supported local lifecycle action |
+| `modula/update-media-batch` | `request_id`, 1–25 `targets` with unique `id`, `operation` and that operation's fields | Durable individual outcomes; creation excluded |
+
+Collection names contain 1–191 characters. Colors use the existing palette:
+`#d63638`, `#e26f56`, `#dba617`, `#00a32a`, `#2271b1`, `#3858e9`, `#9b51e0`,
+`#787c82`. Pagination is 1–100, default 20; supply `page: 1` through the installed
+MCP adapter for a list without other parameters. Collections/favorites share a
+conservative revision over their existing tables; ordinary organizer writes
+invalidate it. A batch does not refresh submitted revisions: later organization
+targets can conflict after an earlier target changes shared state. Reconcile
+those outcomes explicitly with new identities. Completed targets never rerun.
+
+Trash/restore require WordPress `MEDIA_TRASH` and nonzero `EMPTY_TRASH_DAYS`.
+Discovery marks unsupported reversible operations unavailable, and execution
+refuses them without falling back to permanent deletion. Lifecycle requires
+current read/edit/delete permission. Known indexed post/page content, featured
+images, gallery items (including bound membership), album member covers and
+shared original-file references block trash/delete regardless of actor visibility.
+Refusals disclose no referring-object identities. Unknown external, theme,
+widget and third-party references are outside the known-usage guarantee.
+Provider-mapped or storage-resident media is refused; uningest and cloud deletion
+remain separate operations.
+
+Lifecycle temporarily takes conservative site post/metadata and organizer locks
+while checking known relations. This favors correctness and may contend with
+ordinary writes on large libraries. WordPress performs its normal object
+lifecycle and file filters; approved local file deletions are staged until the
+object transaction commits. Only then are bytes removed and their absence
+verified. Outcome-persistence or file failures yield `uncertain`, with no replay
+of irreversible effects. A crash can leave retained local files; reconcile an
+uncertain request rather than resubmitting with a new identity. Saved deletion
+outcomes remain actor/site scoped and recheck captured primitive capabilities
+when the attachment no longer exists. The common 30-day retention applies.

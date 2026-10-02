@@ -618,7 +618,7 @@ checks apply. These checks do not authorize or prove production behavior.
 
 ### Media folders and explicit shared attachment text
 
-`abilities-media.spec.cjs` covers tickets 15 and 17 through native abilities with
+`abilities-media.spec.cjs` covers tickets 15–18 through native abilities with
 and without the adapter, authenticated official MCP, the existing Folders
 workspace, both sharing gallery editors (including a real settings autosave),
 and an anonymous page displaying both galleries. Fixtures own separate copied
@@ -687,3 +687,32 @@ The shared debug-log evidence also counts `databaseErrors` (WordPress SQL error
 entries) and fails a run on those, alongside PHP warnings/fatals/notices. A zero
 PHP warning count alone does not establish a clean log. Existing log bytes are
 preserved.
+
+### Collections/favorites and guarded local attachment lifecycle
+
+The shared `abilities-media.spec.cjs` also covers tickets 16/18. Native checks
+verify Folders entitlement, real labels/site favorites, pagination, stale writes,
+revoked member/recovery/delete permission, hidden gallery usage, media batches,
+provider-map refusal and original/derivative deletion. Controlled WordPress
+file/service and outcome-persistence failures must retain refusal/uncertainty;
+these are bounded fault injections, not external provider simulations. Browser
+checks invoke authenticated official MCP and reopen Collections, Favorites and
+Media Library, including deletion recovery after the target disappears.
+
+The site's default media trash remains disabled. Native-only execution sets
+`MEDIA_TRASH=true` through WP-CLI `--exec` for that process only. To prove the
+same enabled lifecycle through real HTTP MCP, the runner inserts a temporary
+block at the start of the existing Local `wp-config.php`; only requests carrying
+`X-Modula-E2E-Media-Trash` equal to the random owned run ID enable trash. Normal
+requests retain their existing configuration. The fixture refuses an existing
+explicit `MEDIA_TRASH` configuration rather than overwriting it. Both enabled
+trash/restore and default disabled-trash refusal are tested. Shared cleanup
+removes exactly the recorded block, preserving other configuration content; a
+failed removal retains the recovery lock. The normal `--cleanup <run>` command
+also removes it after interruption.
+
+Cleanup additionally removes collections named with the exact run prefix and
+labels/favorites on owned attachments. It never clears site-wide favorite data.
+All diagnostics still use the preserved `debug.log` byte delta, including SQL
+errors. API names, limits, effects and recovery are documented in
+[`docs/abilities-api.md`](../../../docs/abilities-api.md).

@@ -81,10 +81,10 @@ final class Requests {
 			return self::replay( $input, $record, $operation );
 		}
 		$record = array( 'operation' => $operation, 'fingerprint' => self::fingerprint( $input, $operation ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => Embedded::OPERATION === $operation ? Embedded::referenced_attachment_ids( $input['item_changes'] ) : ( 'modula/create-gallery' === $operation ? $input['attachment_ids'] : ( Composition::OPERATION === $operation ? Composition::referenced_attachment_ids( $input['changes'] ) : array() ) ), 'publication' => is_string( $input['status'] ?? ( $input['metadata']['status'] ?? null ) ) ? ( $input['status'] ?? $input['metadata']['status'] ) : '', 'target' => $input['id'] ?? 0 );
-		if ( in_array( $operation, array( Batch::OPERATION, Presets::BATCH, Album_Presets::BATCH ), true ) ) {
-			$record['targets'] = array_map( static function ( $target ) { return array( 'id' => $target['id'], 'publication' => is_string( $target['metadata']['status'] ?? null ) ? $target['metadata']['status'] : '' ); }, $input['targets'] );
+		if ( in_array( $operation, array( Batch::OPERATION, Batch::MEDIA, Presets::BATCH, Album_Presets::BATCH ), true ) ) {
+			$record['targets'] = array_map( static function ( $target ) { return array( 'id' => $target['id'], 'operation' => is_string( $target['operation'] ?? null ) ? $target['operation'] : '', 'publication' => is_string( $target['metadata']['status'] ?? null ) ? $target['metadata']['status'] : '' ); }, $input['targets'] );
 		}
-		if ( in_array( $operation, array_merge( Lifecycle::operations(), Album_Lifecycle::operations() ), true ) ) {
+		if ( in_array( $operation, array_merge( Lifecycle::operations(), Album_Lifecycle::operations(), Attachment_Lifecycle::operations() ), true ) ) {
 			$record['required_caps'] = array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) );
 		}
 		if ( in_array( $operation, array_merge( Presets::mutations(), Album_Presets::mutations() ), true ) ) {
@@ -154,7 +154,7 @@ final class Requests {
 		if ( ! $record ) {
 			return self::outcome( $request, 'not_found', 'request_not_found', 'No request exists for this actor and site.' );
 		}
-		if ( in_array( $record['operation'], array( Batch::OPERATION, Presets::BATCH, Album_Presets::BATCH ), true ) ) {
+		if ( in_array( $record['operation'], array( Batch::OPERATION, Batch::MEDIA, Presets::BATCH, Album_Presets::BATCH ), true ) ) {
 			if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) { return self::outcome( $request, 'expired', 'request_expired', 'This batch identity cannot execute again.', $record['operation'] ); }
 			return Batch::recover( $request, $record );
 		}
@@ -180,7 +180,7 @@ final class Requests {
 		}
 		$interrupted = self::now() - $record['started'] >= self::INTERRUPTED_AFTER;
 		$outcome = self::outcome( $request, $interrupted ? 'uncertain' : 'in_progress', $interrupted ? 'request_interrupted' : 'request_active', $interrupted ? 'Execution confirmation is missing; the effect may have occurred.' : 'This request is already executing.', $record['operation'] );
-		if ( $record['target'] && Attachments::UPDATE !== $record['operation'] && ! in_array( $record['operation'], Media_Folders::mutations(), true ) ) {
+		if ( $record['target'] && ! in_array( $record['operation'], Attachment_Lifecycle::operations(), true ) && ! in_array( $record['operation'], Collections::mutations(), true ) && Attachments::UPDATE !== $record['operation'] && ! in_array( $record['operation'], Media_Folders::mutations(), true ) ) {
 			$kind = $album ? 'album' : ( $preset && Presets::APPLY !== $record['operation'] ? 'preset' : 'gallery' );
 			if ( get_post( $record['target'] ) ) { $outcome[ $kind ] = $album ? Albums::summary( $record['target'] ) : ( 'preset' === $kind ? Presets::summary( $record['target'] ) : Integration::gallery( get_post( $record['target'] ) ) ); }
 		}
@@ -189,6 +189,8 @@ final class Requests {
 
 	private static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
+		if ( in_array( $operation, Attachment_Lifecycle::operations(), true ) ) { return Attachment_Lifecycle::can_recover( $record ); }
+		if ( in_array( $operation, Collections::mutations(), true ) ) { return Collections::can_recover( $record ); }
 		if ( Attachments::UPDATE === $operation ) { return Attachments::can_read( $record['target'] ); }
 		if ( in_array( $operation, Media_Folders::mutations(), true ) ) { return Media_Folders::can_recover( $record ); }
 		if ( in_array( $operation, Album_Lifecycle::operations(), true ) ) { return Album_Lifecycle::can_recover( $record ); }

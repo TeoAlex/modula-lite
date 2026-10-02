@@ -255,6 +255,9 @@ async function main() {
 				...hashAssets(proRoot, 'includes/extensions'),
 			},
 		});
+		if (!selectedSpec || selectedSpec === 'abilities-media.spec.cjs') {
+			write('media-trash-fixture.json', wordpress('media-trash-prepare'));
+		}
 		const catalog = wordpress('seed');
 		write('catalog.json', catalog);
 		const browser = await chromium.launch({ channel: 'chrome' });
@@ -455,7 +458,10 @@ async function main() {
 						wordpress(
 							'abilities-media-native-only',
 							{ MODULA_E2E_MODE: mode },
-							['--skip-plugins=mcp-adapter']
+							[
+								'--skip-plugins=mcp-adapter',
+								'--exec=define("MEDIA_TRASH", true);',
+							]
 						)
 					);
 				}

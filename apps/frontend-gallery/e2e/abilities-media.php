@@ -362,9 +362,12 @@ if ( null === $prior_transfer ) {
 wp_set_current_user( 0 );
 modula_media_assert( is_wp_error( modula_media_call( 'read-attachment', array( 'id' => $attachment ) ) ), 'Anonymous attachment reads denied.' );
 wp_set_current_user( $actor->ID );
+require __DIR__ . '/abilities-collections.php';
+require __DIR__ . '/abilities-attachment-lifecycle.php';
 modula_e2e_output(
 	array(
 		'folder_id'      => $child_id,
+		'lifecycle' => $lifecycle_fixture,
 		'attachment_id'  => $attachment,
 		'galleries'      => $galleries,
 		'page'           => get_permalink( $page_id ),

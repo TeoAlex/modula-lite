@@ -2,24 +2,30 @@ const path = require('path');
 const { expect } = require('./evidence.cjs');
 async function native(page, name, input, method = 'GET') {
 	return page.evaluate(
-		async ({ name, input, method }) =>
+		async ({ name: abilityName, input: payload, method: httpMethod }) =>
 			window.wp.apiFetch(
-				method === 'POST'
+				httpMethod === 'POST'
 					? {
-							path: `/wp-abilities/v1/abilities/${name}/run`,
-							method,
-							data: { input },
+							path: `/wp-abilities/v1/abilities/${abilityName}/run`,
+							method: httpMethod,
+							data: { input: payload },
 						}
 					: {
-							path: `/wp-abilities/v1/abilities/${name}/run?${new URLSearchParams(Object.entries(input).map(([key, value]) => [`input[${key}]`, String(value)]))}`,
+							path: `/wp-abilities/v1/abilities/${abilityName}/run?${new URLSearchParams(Object.entries(payload).map(([key, value]) => [`input[${key}]`, String(value)]))}`,
 						}
 			),
 		{ name, input, method }
 	);
 }
-async function mcp(page, method, params, session) {
+async function mcp(page, method, params, session, mediaTrash = false) {
 	return page.evaluate(
-		async ({ method, params, session, run }) => {
+		async ({
+			method: rpcMethod,
+			params: rpcParams,
+			session: sessionId,
+			run,
+			mediaTrash: enableTrash,
+		}) => {
 			const response = await fetch(
 				'/wp-json/mcp/mcp-adapter-default-server',
 				{
@@ -29,13 +35,16 @@ async function mcp(page, method, params, session) {
 						'Content-Type': 'application/json',
 						'X-WP-Nonce': window.wpApiSettings.nonce,
 						'X-Modula-E2E-Run': run,
-						...(session ? { 'Mcp-Session-Id': session } : {}),
+						...(enableTrash
+							? { 'X-Modula-E2E-Media-Trash': run }
+							: {}),
+						...(sessionId ? { 'Mcp-Session-Id': sessionId } : {}),
 					},
 					body: JSON.stringify({
 						jsonrpc: '2.0',
 						id: 1,
-						method,
-						params,
+						method: rpcMethod,
+						params: rpcParams,
 					}),
 				}
 			);
@@ -49,6 +58,7 @@ async function mcp(page, method, params, session) {
 			method,
 			params,
 			session,
+			mediaTrash,
 			run: path.basename(process.env.MODULA_E2E_RUN_DIR),
 		}
 	);
