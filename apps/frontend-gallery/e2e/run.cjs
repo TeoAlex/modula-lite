@@ -356,6 +356,7 @@ async function main() {
 						'abilities-storage.spec.cjs',
 						'abilities-cloud-jobs.spec.cjs',
 						'abilities-watermark-video.spec.cjs',
+						'abilities-instagram-ai.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -487,6 +488,32 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-instagram-ai.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-instagram-ai.json`,
+						wordpress('abilities-instagram-ai', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-instagram-ai-native.json`,
+						wordpress(
+							'abilities-instagram-ai-native',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+					await require('./abilities-instagram-ai.cjs')({
+						write,
+						env,
+						mode,
+						password: operationsPassword,
+						runDir,
+					});
 				}
 				if (
 					!selectedSpec ||

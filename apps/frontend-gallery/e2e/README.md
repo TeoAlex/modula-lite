@@ -927,3 +927,34 @@ YouTube player. Embedded-player display is not proof that YouTube allows playbac
 for every visitor/region or that Vimeo was exercised. Artifacts use
 `abilities-watermark-video{,-native,-http}.json`, plus the normal build hashes,
 screenshots, cleanup/restoration and strict debug-log delta files.
+
+### Instagram intake and AI proposals (tickets 29/35)
+
+Use `--skip-build --spec abilities-instagram-ai.spec.cjs` for focused native
+abilities with/without MCP installed, authenticated HTTP MCP and two sharing galleries' editor save/reopen
+and anonymous image/alt journey in Lite and Compatible Pro. The native-only option
+keeps native and HTTP checks and skips browsers. No frontend rebuild or unrelated
+JS/frontend matrix is needed for these PHP changes.
+
+The selection reuses the shared site lock, owned actor, synthetic files, media
+ownership hook, activation restoration, strict debug-log delta and cleanup.
+Native cache fixtures cover explicit proposal generation without text application,
+stale writes, revoked recovery access, Instagram attachment reuse/composition,
+partial pages and redacted provider failures. HTTP recovers the proposal, applies
+selected title/alt through the existing attachment writer and verifies replay and
+stale refusal. Browser checks reopen both sharing galleries and assert decoded
+public images and the selected alt text.
+
+Owned cached reports/media are cache-path evidence, **not live provider success**.
+A process-local public hostname/configuration enables only cache admission and
+controlled failure probes; credentials and site settings are never changed.
+AI generation remains intentionally unavailable on Local; live paid generation
+and credit consumption are explicit verification gaps. When an existing Instagram
+account is configured, native checks inspect at most five fresh one-item provider pages, stopping at
+the first supported image imported into an owned gallery, retain its actual status and artifacts, and use the shared
+attachment insertion marker for cleanup. HTTP repeats the bounded live source
+with replay protection, and a separate editor/anonymous journey verifies it. No account configuration changes or
+shared cache clearing occurs. A provider refusal is recorded as a live verification
+gap, never replaced with simulated success. Artifacts are
+`abilities-instagram-ai{,-http}.json`, normal browser evidence and
+`debug-log.json`. External ChatGPT OAuth remains outside this Local proof.
