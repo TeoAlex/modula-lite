@@ -180,8 +180,10 @@ final class Requests {
 		}
 		$interrupted = self::now() - $record['started'] >= self::INTERRUPTED_AFTER;
 		$outcome = self::outcome( $request, $interrupted ? 'uncertain' : 'in_progress', $interrupted ? 'request_interrupted' : 'request_active', $interrupted ? 'Execution confirmation is missing; the effect may have occurred.' : 'This request is already executing.', $record['operation'] );
+		if ( isset( $record['storage'] ) ) { $outcome['storage'] = $record['storage']; }
+		if ( isset( $record['file'] ) ) { $outcome['file'] = $record['file']; }
 		if ( isset( $record['intake'] ) ) { $outcome['intake'] = $record['intake']; }
-		if ( $record['target'] && ! in_array( $record['operation'], Attachment_Lifecycle::operations(), true ) && ! in_array( $record['operation'], Collections::mutations(), true ) && Attachments::UPDATE !== $record['operation'] && ! in_array( $record['operation'], Media_Folders::mutations(), true ) ) {
+		if ( $record['target'] && ! in_array( $record['operation'], Storage::mutations(), true ) && Replacement::WRITE !== $record['operation'] && ! in_array( $record['operation'], Attachment_Lifecycle::operations(), true ) && ! in_array( $record['operation'], Collections::mutations(), true ) && Attachments::UPDATE !== $record['operation'] && ! in_array( $record['operation'], Media_Folders::mutations(), true ) ) {
 			$kind = $album ? 'album' : ( $preset && Presets::APPLY !== $record['operation'] ? 'preset' : 'gallery' );
 			if ( get_post( $record['target'] ) ) { $outcome[ $kind ] = $album ? Albums::summary( $record['target'] ) : ( 'preset' === $kind ? Presets::summary( $record['target'] ) : Integration::gallery( get_post( $record['target'] ) ) ); }
 		}
@@ -190,6 +192,8 @@ final class Requests {
 
 	private static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
+		if ( in_array( $operation, Storage::mutations(), true ) ) { return Storage::can_recover( $record ); }
+		if ( Replacement::WRITE === $operation ) { return Replacement::can_recover( $record ); }
 		if ( in_array( $operation, Diagnostics::mutations(), true ) ) { return Diagnostics::can_manage(); }
 		if ( in_array( $operation, Intake::operations(), true ) ) { return Intake::can_recover( $record ); }
 		if ( in_array( $operation, Site_Settings::mutations(), true ) ) { return Site_Settings::EXTENSION === $operation ? Site_Settings::can_extend() : Site_Settings::can_manage(); }
@@ -218,7 +222,7 @@ final class Requests {
 			return $current;
 		}
 		$outcome = self::outcome( $request, 'uncertain', 'output_validation_failed', 'Execution returned an invalid confirmation. Reconcile the saved resource before any new action.', $current['operation'] );
-		foreach ( array( 'gallery', 'album', 'preset', 'intake', 'diagnostics' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
+		foreach ( array( 'gallery', 'album', 'preset', 'intake', 'diagnostics', 'file', 'storage' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
 		return self::finish( $request, $outcome );
 	}
 }

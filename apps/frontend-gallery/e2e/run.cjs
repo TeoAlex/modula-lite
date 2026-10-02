@@ -338,6 +338,7 @@ async function main() {
 						'abilities-presets.spec.cjs',
 						'abilities-media.spec.cjs',
 						'abilities-administration.spec.cjs',
+						'abilities-storage.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -469,6 +470,32 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-storage.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-storage.json`,
+						wordpress('abilities-storage', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-storage-native-only.json`,
+						wordpress(
+							'abilities-storage-native-only',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+					await require('./abilities-storage.cjs')({
+						write,
+						env,
+						mode,
+						password: operationsPassword,
+						runDir,
+					});
 				}
 				if (
 					!selectedSpec ||

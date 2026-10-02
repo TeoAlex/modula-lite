@@ -55,6 +55,9 @@ final class Ingest_Service {
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
 	public function ingest( $connection_id, $key, $folder_id = null ) {
+		return \WPChill\Folders\Mutation_Lock::run( 'storage', function () use ( $connection_id, $key, $folder_id ) { return $this->ingest_locked( $connection_id, $key, $folder_id ); } );
+	}
+	private function ingest_locked( $connection_id, $key, $folder_id = null ) {
 		$connection_id = (string) $connection_id;
 		$key           = (string) $key;
 

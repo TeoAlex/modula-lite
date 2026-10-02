@@ -173,12 +173,12 @@ final class Wp_Attachment_Gateway implements Attachment_Gateway {
 		}
 		$file = get_attached_file( $attachment_id );
 		if ( ! $file ) {
-			return;
+			return false;
 		}
 		$meta = wp_generate_attachment_metadata( $attachment_id, $file );
-		if ( $meta ) {
-			wp_update_attachment_metadata( $attachment_id, $meta );
-		}
+		if ( ! is_array( $meta ) || ! $meta ) { return false; }
+		wp_update_attachment_metadata( $attachment_id, $meta );
+		return wp_get_attachment_metadata( $attachment_id, true ) === $meta;
 	}
 
 	/**

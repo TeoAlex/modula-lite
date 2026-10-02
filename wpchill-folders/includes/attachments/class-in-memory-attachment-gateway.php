@@ -121,7 +121,7 @@ final class In_Memory_Attachment_Gateway implements Attachment_Gateway {
 	 * {@inheritdoc}
 	 */
 	public function regenerate_metadata( $attachment_id ) {
-		// No-op in memory.
+		return true;
 	}
 
 	/**

@@ -14,6 +14,17 @@ defined( 'ABSPATH' ) || exit;
  */
 final class S3_Compatible_Object_Store implements Object_Store {
 
+	/** Verify a remote object without downloading or changing its bytes. */
+	public function head( array $connection, string $key ) {
+		$url = S3_Compatible_Request::public_object_url( $connection, $key );
+		$parts = wp_parse_url( $url );
+		if ( ! $parts || empty( $parts['host'] ) || empty( $parts['path'] ) ) { return new \WP_Error( 'storage_head_failed', 'Remote object unavailable.' ); }
+		$host = $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
+		$signed = S3_Compatible_Request::sign( 'HEAD', $host, $parts['path'], array(), $connection['access_key'], $connection['secret_key'], $connection['region'] );
+		$response = wp_remote_request( $url, array( 'method' => 'HEAD', 'timeout' => 20, 'redirection' => 0, 'headers' => $signed['headers'] ) );
+		return ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ? true : new \WP_Error( 'storage_head_failed', 'Remote object unavailable.' );
+	}
+
 	/**
 	 * {@inheritdoc}
 	 */

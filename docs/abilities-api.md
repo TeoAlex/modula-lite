@@ -878,3 +878,45 @@ projection in the shared outcome. Same-identity replay returns its retained
 30-day result without extending collection or clearing later entries. Permission
 changes refuse recovery; invalid input has no effect; unconfirmed effects are
 reported as uncertain with fixed, secret-free messages. Reads create no storage.
+
+### Existing storage and shared-file replacement
+
+Storage operations require the available Folders services, current organizer /
+upload rights and the host storage entitlement (Compatible Pro). Connections
+remain manually configured. `modula/list-storage-connections` returns only
+connection IDs and names, ordinary 1-based pagination (1–100), and an organization
+`revision`. `modula/browse-storage` accepts `connection_id`, optional `prefix`,
+`per_page` (1–100), and opaque `cursor`; use its `next_cursor` until empty. Reads
+never ingest or reconfigure. Provider failures are explicit and contain no raw
+provider diagnostics, credentials, endpoints, bucket configuration or signed URLs.
+
+`modula/ingest-storage-object` takes `request_id`, `connection_id`, `key`, and the
+listing/browse `revision`. It checks remote existence, then creates or reuses the
+WordPress representation and provider mapping without downloading or writing
+remote bytes. No folder assignment is inferred. `modula/uningest-storage-object`
+takes `request_id`, attachment `id`, its `read-attachment` `revision`, and
+`storage_revision` from the connection listing. It requires delete permission,
+refuses known usage (including inaccessible referring galleries) and active
+transfers, and removes the representation/mapping while preserving remote and
+local bytes. This is not cloud delete. Outcomes contain `storage` with the
+attachment ID and representation/mapping phases. No operation manages credentials.
+
+`modula/read-attachment-file` takes `id` and returns a file `revision` covering
+actual original/known derivative hashes, attachment metadata and organization.
+`modula/replace-attachment-file` takes that `revision`, `id`, `request_id`,
+`filename` and canonical `content_base64`. Limits match image upload: min(8 MiB,
+WordPress upload limit) and 40 million pixels. Only a local image with the same
+MIME as the current filename is supported; storage mappings, unsafe/missing
+paths and trash are refused. The existing file service preserves attachment ID,
+URL, text and gallery composition, regenerates current WordPress derivatives,
+and the ability invalidates recorded Modula crops for lazy regeneration. Previous
+unreferenced derivatives and backups are retained as in the existing service.
+`file` reports the known original and derivative state. An interrupted byte effect
+is uncertain; database rollback is not a rollback of bytes.
+
+All three mutations use the actor/site/input-bound 30-day request journal.
+Identical replays return the retained outcome without repeating effects, even
+after a later edit. Recovery rechecks current permissions. Ordinary Folders
+replacement/rename, Modula crop generation and ingest/uningest share the operation locks; SQL locks
+protect the revision-check/write interval against supported database writers.
+Raw bytes and credentials never enter the recovery journal.

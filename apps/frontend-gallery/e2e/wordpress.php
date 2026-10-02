@@ -114,6 +114,14 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
+		foreach ( $state['storage_objects'] ?? array() as $object ) {
+			if ( 0 !== strpos( $object['key'], $run . '/' ) ) { WP_CLI::error( 'Remote fixture ownership mismatch.' ); }
+			$connection = \WPChill\Folders\Rest\Connections_Controller::service()->find( $object['connection_id'] );
+			if ( ! $connection || is_wp_error( ( new \WPChill\Folders\Storage\S3_Compatible_Object_Store() )->delete( $connection, $object['key'] ) ) ) { WP_CLI::error( 'Owned remote fixture cleanup failed; recovery lock retained.' ); }
+			$id = ( new \WPChill\Folders\Storage\Option_Provider_Map_Repository() )->find_attachment_id( $object['connection_id'], $object['key'] );
+			if ( $id ) { ( new \WPChill\Folders\Storage\Option_Provider_Map_Repository() )->delete( $id ); }
+		}
+
 		if ( isset( $state['media_trash_config_block'] ) ) {
 			$config_path = ABSPATH . 'wp-config.php';
 			$config = file_get_contents( $config_path );
@@ -258,6 +266,11 @@ if ( 'abilities-native-without-mcp' === $action ) {
 
 if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash', 'abilities-creation-native-only', 'abilities-creation-prepare' ), true ) ) {
 	require __DIR__ . '/abilities-creation.php';
+	return;
+}
+
+if ( in_array( $action, array( 'abilities-storage', 'abilities-storage-native-only', 'abilities-storage-http-prepare' ), true ) ) {
+	require __DIR__ . '/abilities-storage.php';
 	return;
 }
 

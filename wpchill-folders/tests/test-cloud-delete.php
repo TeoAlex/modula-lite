@@ -87,6 +87,10 @@ if ( ! function_exists( 'add_filter' ) ) {
 	}
 }
 
+function remove_filter( $hook, $callback, $priority = 10 ) {
+	$GLOBALS['wpchill_folders_test_filters'] = array_values( array_filter( $GLOBALS['wpchill_folders_test_filters'], static function ( $row ) use ( $hook, $callback, $priority ) { return $row['hook'] !== $hook || $row['callback'] !== $callback || $row['priority'] !== $priority; } ) );
+}
+
 if ( ! function_exists( 'sanitize_key' ) ) {
 	/**
 	 * @param string $key Key.

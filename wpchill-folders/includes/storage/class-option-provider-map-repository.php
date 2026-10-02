@@ -111,25 +111,16 @@ final class Option_Provider_Map_Repository implements Provider_Map_Repository {
 	 */
 	public function delete( $attachment_id ) {
 		$attachment_id = (int) $attachment_id;
-		$row           = $this->find_by_attachment( $attachment_id );
-		if ( null === $row ) {
-			return false;
-		}
-
-		if ( function_exists( 'delete_post_meta' ) ) {
-			delete_post_meta( $attachment_id, self::META_KEY );
-		}
-
-		$connection_id = (string) $row['connection_id'];
-		$key           = (string) $row['key'];
-		$index         = $this->load_index();
-		if ( isset( $index[ $connection_id ][ $key ] ) ) {
-			unset( $index[ $connection_id ][ $key ] );
-			if ( array() === $index[ $connection_id ] ) {
-				unset( $index[ $connection_id ] );
+		// WordPress may already have removed post metadata; clear only this ID's index rows.
+		if ( function_exists( 'delete_post_meta' ) ) { delete_post_meta( $attachment_id, self::META_KEY ); }
+		$index = $this->load_index();
+		foreach ( $index as $connection_id => $objects ) {
+			foreach ( $objects as $key => $mapped_id ) {
+				if ( (int) $mapped_id === $attachment_id ) { unset( $index[ $connection_id ][ $key ] ); }
 			}
-			$this->save_index( $index );
+			if ( array() === $index[ $connection_id ] ) { unset( $index[ $connection_id ] ); }
 		}
+		$this->save_index( $index );
 
 		return true;
 	}

@@ -54,6 +54,9 @@ final class File_Ops_Service {
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
 	public function rename( array $input ) {
+		return \WPChill\Folders\Mutation_Lock::run( 'attachment:' . (int) ( $input['attachment_id'] ?? 0 ), function () use ( $input ) { return $this->rename_locked( $input ); } );
+	}
+	private function rename_locked( array $input ) {
 		$attachment_id = isset( $input['attachment_id'] ) ? (int) $input['attachment_id'] : 0;
 		$filename      = isset( $input['filename'] ) ? (string) $input['filename'] : '';
 
@@ -126,6 +129,9 @@ final class File_Ops_Service {
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
 	public function replace( array $input ) {
+		return \WPChill\Folders\Mutation_Lock::run( 'attachment:' . (int) ( $input['attachment_id'] ?? 0 ), function () use ( $input ) { return $this->replace_locked( $input ); } );
+	}
+	private function replace_locked( array $input ) {
 		$attachment_id = isset( $input['attachment_id'] ) ? (int) $input['attachment_id'] : 0;
 		$contents      = isset( $input['contents'] ) ? (string) $input['contents'] : '';
 		$mime          = isset( $input['mime'] ) ? (string) $input['mime'] : '';
@@ -146,7 +152,9 @@ final class File_Ops_Service {
 		if ( ! $this->gateway->replace_bytes( $attachment_id, $contents, $mime ) ) {
 			return $this->error( 'wpchill_folders_replace_failed', 'Could not replace attachment file.', 500 );
 		}
-		$this->gateway->regenerate_metadata( $attachment_id );
+		if ( false === $this->gateway->regenerate_metadata( $attachment_id ) ) {
+			return $this->error( 'wpchill_folders_metadata_failed', 'File bytes changed but derivative generation could not be confirmed.', 500 );
+		}
 
 		return array(
 			'attachment_id' => $attachment_id,

@@ -155,3 +155,14 @@ add_filter( 'upload_dir', static function ( $data ) {
  }
  return $data;
 } );
+
+// Local macOS PHP-FPM's DNS resolver aborts after fork. Resolve in the native
+// fixture, retaining real cURL, provider signing, TLS hostname and certificate checks.
+add_action( 'http_api_curl', static function ( $handle, $args, $url ) {
+	$lock = get_option( 'modula_wordpress_e2e_lock' );
+	$host = wp_parse_url( $url, PHP_URL_HOST );
+	if ( is_array( $lock ) && isset( $lock['storage_dns'][ $host ] ) && ( $_SERVER['HTTP_X_MODULA_E2E_STORAGE'] ?? '' ) === $lock['run'] && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] ) {
+		$port = wp_parse_url( $url, PHP_URL_PORT ) ?: ( 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) ? 443 : 80 );
+		curl_setopt( $handle, CURLOPT_RESOLVE, array( $host . ':' . $port . ':' . $lock['storage_dns'][ $host ] ) );
+	}
+}, 10, 3 );

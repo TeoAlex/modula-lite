@@ -48,6 +48,7 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-attachment-gateway.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-in-memory-attachment-gateway.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-wp-attachment-gateway.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/class-mutation-lock.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-file-ops-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/attachments/class-clipboard-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/import/class-desktop-tree-planner.php';

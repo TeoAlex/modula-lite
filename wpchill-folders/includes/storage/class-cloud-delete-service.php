@@ -61,6 +61,9 @@ final class Cloud_Delete_Service {
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
 	public function uningest( $attachment_id ) {
+		return \WPChill\Folders\Mutation_Lock::run( 'storage', function () use ( $attachment_id ) { return $this->uningest_locked( $attachment_id ); } );
+	}
+	private function uningest_locked( $attachment_id ) {
 		$attachment_id = (int) $attachment_id;
 		if ( $attachment_id <= 0 ) {
 			return $this->error( 'wpchill_folders_cloud_delete_invalid', __( 'An attachment is required.', 'wpchill-folders' ) );
@@ -163,20 +166,17 @@ final class Cloud_Delete_Service {
 	 * @return array
 	 */
 	private function remove_from_wordpress( $attachment_id, array $map, $object_deleted ) {
+		// Keep the mapping and membership when WordPress's usage guard refuses deletion.
+		// Uningest never removes local bytes that happen to share the remote-looking path.
+		$preserve = static function ( $path ) { return ''; };
+		if ( ! $object_deleted ) { add_filter( 'wp_delete_file', $preserve, PHP_INT_MAX ); }
+		try { $deleted = function_exists( 'wp_delete_attachment' ) ? wp_delete_attachment( $attachment_id, true ) : false; }
+		finally { if ( ! $object_deleted ) { remove_filter( 'wp_delete_file', $preserve, PHP_INT_MAX ); } }
+		if ( ! $deleted ) { return $this->error( 'wpchill_folders_uningest_refused', 'WordPress refused attachment deletion.' ); }
 		if ( null !== $this->memberships ) {
-			$this->memberships->unassign(
-				array(
-					'object_id'   => $attachment_id,
-					'object_type' => 'attachment',
-				)
-			);
+			$this->memberships->unassign( array( 'object_id' => $attachment_id, 'object_type' => 'attachment' ) );
 		}
-
 		$this->maps->delete( $attachment_id );
-
-		if ( function_exists( 'wp_delete_attachment' ) ) {
-			wp_delete_attachment( $attachment_id, true );
-		}
 
 		return array(
 			'attachment_id'  => (int) $attachment_id,

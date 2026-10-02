@@ -60,7 +60,7 @@ final class Attachment_Lifecycle {
 		return true;
 	}
 	/** Guard all known uses, without leaking referring objects or filtering by actor access. */
-	private static function used( int $id ): bool {
+	public static function used( int $id ): bool {
 		if ( Usage_Service::service()->repository()->has_usage( $id ) ) {
 			return true; }
 		$page = 1;

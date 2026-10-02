@@ -780,3 +780,32 @@ owned MU fixture restricts HTTP path/log overrides to the run token and actor.
 Diagnostics storage is isolated below the run's uploads directory; the original
 option is saved in the shared lock and restored. Cleanup removes only this owned
 subtree, never the user's Modula Debug Log or WordPress debug.log.
+
+### Storage and shared-file replacement (tickets 19/26)
+
+`--skip-build --spec abilities-storage.spec.cjs` runs native checks with/without
+MCP, real authenticated HTTP MCP and focused Media Library / two sharing gallery
+editor/visitor checks. `--abilities-native-only --spec abilities-storage.spec.cjs`
+skips the browser but retains native and HTTP MCP checks. The full native matrix
+includes this selection. No frontend rebuild is required for PHP-only changes.
+
+Compatible Pro requires an existing working storage connection with object
+read/write/delete and prefix listing access. The first configured connection is
+used exclusively below a fresh random `modula-e2e-.../` prefix. Uploaded JPEGs
+are synthetic solid-color images, never existing user media.
+Remote keys are recorded in the shared recovery lock before PUT. Cleanup deletes
+only those keys and removes their mappings; failure retains the lock for the
+normal `--cleanup <run>` recovery command. Connections and credentials are never
+changed. An unavailable provider fails the test; there is no simulated-success
+fallback. Native failure injections are bounded to individual WordPress/provider
+calls. Native successes use real SQL, files and remote objects.
+
+Artifacts include `abilities-storage.json`, `abilities-storage-native-only.json`,
+`abilities-storage-http.json`, usual screenshots/network/served-asset hashes,
+activation restoration, cleanup and preserved `debug-log.json` deltas. Gallery
+checks compare decoded replacement pixels, not only image visibility. Local's
+macOS PHP-FPM DNS resolver can abort in Objective-C after fork: only HTTP requests
+carrying the owned run's storage header and owned actor use the provider address
+resolved by the native fixture via cURL's CURLOPT_RESOLVE. Normal cURL, signing,
+TLS verification and real provider calls remain in use. This is not proof of
+external ChatGPT OAuth or production.
