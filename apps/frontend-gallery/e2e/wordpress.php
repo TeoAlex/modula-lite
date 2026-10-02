@@ -208,6 +208,10 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		}
 		$upload = wp_upload_dir();
 		$folder = $upload['basedir'] . '/' . $run;
+		// Only the Diagnostics fixture subtree belongs to this run; never touch the user's log.
+		$debug_root = $folder . '/operations-debug';
+		foreach ( array( '/modula/debug/modula-debug.jsonl', '/modula/debug/index.php', '/modula/debug/.htaccess' ) as $suffix ) { if ( is_file( $debug_root . $suffix ) ) { unlink( $debug_root . $suffix ); } }
+		foreach ( array( '/modula/debug', '/modula', '' ) as $suffix ) { if ( is_dir( $debug_root . $suffix ) ) { rmdir( $debug_root . $suffix ); } }
 		// Also remove files left if attachment creation failed mid-seed.
 		foreach ( glob( $folder . '/*' ) ?: array() as $file ) {
 			if ( is_file( $file ) && ! is_link( $file ) ) {
@@ -254,6 +258,11 @@ if ( 'abilities-native-without-mcp' === $action ) {
 
 if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash', 'abilities-creation-native-only', 'abilities-creation-prepare' ), true ) ) {
 	require __DIR__ . '/abilities-creation.php';
+	return;
+}
+
+if ( in_array( $action, array( 'abilities-operations', 'abilities-operations-native-only', 'abilities-operations-http-prepare', 'abilities-operations-http-inspect' ), true ) ) {
+	require __DIR__ . '/abilities-operations.php';
 	return;
 }
 

@@ -52,6 +52,15 @@ final class Intake_Files {
 		}
 		return array( 'name' => $name, 'tmp_name' => $path, 'type' => $mime, 'size' => strlen( $bytes ), 'error' => 0 );
 	}
+	/** Copy bounded server bytes into owned staging; never move the original source. */
+	public function prepare_server( string $path, string $name ): array {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		$bytes = file_get_contents( $path, false, null, 0, self::MAX_BYTES + 1 );
+		if ( false === $bytes ) { throw new \InvalidArgumentException( 'source_unreadable' ); }
+		return $this->image( $bytes, $name );
+	}
 	public function prepare( array $input, bool $archive ): array {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';

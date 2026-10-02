@@ -304,6 +304,7 @@ async function main() {
 				await browser.close();
 			}
 		}
+		const operationsPassword = env.MODULA_E2E_PASSWORD;
 		delete env.MODULA_E2E_PASSWORD;
 		for (const mode of ['lite', 'pro']) {
 			fs.mkdirSync(path.join(runDir, mode), { recursive: true });
@@ -473,6 +474,28 @@ async function main() {
 					!selectedSpec ||
 					selectedSpec === 'abilities-administration.spec.cjs'
 				) {
+					write(
+						`${mode}/abilities-operations.json`,
+						wordpress('abilities-operations', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-operations-native-only.json`,
+						wordpress(
+							'abilities-operations-native-only',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+					await require('./abilities-operations.cjs')({
+						password: operationsPassword,
+						wordpress,
+						write,
+						env,
+						runDir,
+						mode,
+					});
 					write(
 						`${mode}/abilities-administration.json`,
 						wordpress('abilities-administration', {

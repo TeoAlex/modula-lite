@@ -980,10 +980,11 @@ class Modula_Gallery_Upload {
 	/**
 	 * Folder import browse root (staging subdirectory under uploads by default; filter-overridable).
 	 *
+	 * @param bool $create Whether the default staging directory may be created.
 	 * @return string
 	 */
-	public function get_folder_import_browse_root() {
-		$uploads = wp_upload_dir();
+	public function get_folder_import_browse_root( $create = true ) {
+		$uploads = wp_upload_dir( null, $create );
 		$basedir = isset( $uploads['basedir'] ) ? (string) $uploads['basedir'] : '';
 		$default = Modula_Folder_Import_Path::default_browse_root( $basedir );
 		/**
@@ -992,7 +993,7 @@ class Modula_Gallery_Upload {
 		 * @param string $default Staging path under `wp_upload_dir()['basedir']`.
 		 */
 		$root = (string) apply_filters( 'modula_gallery_upload_default_dir', $default );
-		if ( '' !== $default && wp_normalize_path( untrailingslashit( $root ) ) === wp_normalize_path( untrailingslashit( $default ) ) ) {
+		if ( $create && '' !== $default && wp_normalize_path( untrailingslashit( $root ) ) === wp_normalize_path( untrailingslashit( $default ) ) ) {
 			wp_mkdir_p( $default );
 		}
 		return $root;
@@ -1885,8 +1886,8 @@ class Modula_Gallery_Upload {
 	 * @param string $real_path Absolute path already confirmed under uploads.
 	 * @return int|string|null
 	 */
-	private function resolve_folder_import_attachment( $real_path ) {
-		$uploads = wp_upload_dir();
+	public function resolve_folder_import_attachment( $real_path ) {
+		$uploads = wp_upload_dir( null, false );
 		$base    = isset( $uploads['basedir'] ) ? realpath( $uploads['basedir'] ) : false;
 		if ( false === $base ) {
 			return 'ambiguous';

@@ -7,10 +7,10 @@ final class Intake {
 	public const UPLOAD = 'modula/upload-image';
 	public const ZIP = 'modula/import-zip';
 	public static function operations(): array {
-		return array( self::UPLOAD, self::ZIP );
+		return array( self::UPLOAD, self::ZIP, Server_Import::IMPORT );
 	}
 	public static function callbacks(): array {
-		return array( self::UPLOAD => array( self::class, 'upload' ), self::ZIP => array( self::class, 'zip' ) );
+		return array( Server_Import::BROWSE => array( Server_Import::class, 'browse' ), Server_Import::IMPORT => array( self::class, 'server' ), self::UPLOAD => array( self::class, 'upload' ), self::ZIP => array( self::class, 'zip' ) );
 	}
 	public static function can_upload(): bool {
 		return get_current_user_id() && current_user_can( 'upload_files' );
@@ -19,7 +19,7 @@ final class Intake {
 		return Contract::object( array(
 		'phase' => array( 'type' => 'string', 'enum' => array( 'validation', 'import', 'composition', 'completed' ) ),
 		'attachment_ids' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ),
-		'objects' => array( 'type' => 'array', 'items' => Contract::object( array( 'filename' => array( 'type' => 'string' ), 'attachment_id' => array( 'type' => 'integer' ), 'status' => array( 'type' => 'string' ), 'code' => array( 'type' => 'string' ) ), array( 'filename', 'attachment_id', 'status', 'code' ) ) ),
+		'objects' => array( 'type' => 'array', 'items' => Contract::object( array( 'filename' => array( 'type' => 'string' ), 'attachment_id' => array( 'type' => 'integer' ), 'status' => array( 'type' => 'string' ), 'code' => array( 'type' => 'string' ), 'source' => array( 'type' => 'string' ), 'source_status' => array( 'type' => 'string', 'enum' => array( 'retained', 'deleted', 'delete_failed', 'uncertain' ) ) ), array( 'filename', 'attachment_id', 'status', 'code' ) ) ),
 		'composition_request_id' => array( 'type' => 'string' ), 'composition_status' => array( 'type' => 'string' ),
 		), array( 'phase', 'attachment_ids', 'objects' ) );
 	}
@@ -35,6 +35,7 @@ final class Intake {
 		);
 	}
 	public static function can_recover( array $record ): bool {
+		if ( Server_Import::IMPORT === $record['operation'] && ! Server_Import::can_recover( $record ) ) { return false; }
 		if ( ! self::can_upload() || $record['target'] && ! Update::can_update( (int) $record['target'] ) ) {
 			return false;
 		}
@@ -51,15 +52,19 @@ final class Intake {
 	public static function zip( array $input ): array {
 		return self::execute( $input, self::ZIP );
 	}
+	public static function server( array $input ): array {
+		return self::execute( $input, Server_Import::IMPORT );
+	}
 	private static function execute( array $input, string $operation ): array {
 		$out = static function ( $status, $code = '', $message = '' ) use ( $input, $operation ) {
 			return Requests::outcome( $input['request_id'], $status, $code, $message, $operation );
 		};
+		$server = Server_Import::IMPORT === $operation;
 		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing;
 		}
-		if ( ! self::can_upload() || isset( $input['id'] ) && ! Update::can_update( $input['id'] ) ) {
+		if ( ! self::can_upload() || $server && ! Server_Import::can_import() || isset( $input['id'] ) && ! Update::can_update( $input['id'] ) ) {
 			return $out( 'forbidden', 'current_permission_denied', 'Current upload and requested gallery permissions are required.' );
 		}
 		if ( isset( $input['id'] ) !== isset( $input['revision'] ) ) {
@@ -73,7 +78,7 @@ final class Intake {
 		}
 		$staging = new Intake_Files();
 		try {
-			$files = $staging->prepare( $input, self::ZIP === $operation );
+			$files = $server ? Server_Import::prepare( $input, $staging ) : $staging->prepare( $input, self::ZIP === $operation );
 		} catch ( \InvalidArgumentException $error ) {
 			$staging->cleanup();
 			return $out( 'rejected', $error->getMessage(), 'Invalid media or archive. No attachments were imported.' );
@@ -89,13 +94,30 @@ final class Intake {
 		$progress = array( 'phase' => 'import', 'attachment_ids' => array(), 'objects' => array() );
 		$capture = null;
 		try {
+			if ( $server ) {
+				Requests::context( $input['request_id'], array( 'source_root' => $input['root'], 'source_owners' => array_values( array_unique( array_filter( array_column( array_column( $files, 'source' ), 'owner' ) ) ) ), 'delete_sources' => $input['delete_after_import'] ) );
+				foreach ( $files as $file ) {
+					$progress['objects'][] = array( 'filename' => $file['name'], 'attachment_id' => 0, 'status' => 'not_started', 'code' => '', 'source' => $file['source']['path'], 'source_status' => 'retained' );
+				}
+			}
 			Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-			foreach ( $files as $file ) {
+			foreach ( $files as $file_index => $file ) {
 				if ( ! self::can_upload() ) {
 					throw new \RuntimeException( 'Access changed.' );
 				}
-				$index = count( $progress['objects'] );
-				$progress['objects'][] = array( 'filename' => $file['name'], 'attachment_id' => 0, 'status' => 'in_progress', 'code' => '' );
+				$index = $server ? $file_index : count( $progress['objects'] );
+				if ( $server ) {
+					try { Server_Import::revalidate( $file['source'], $input['delete_after_import'] ); }
+					catch ( \InvalidArgumentException $error ) {
+						$progress['objects'][ $index ]['status'] = 'rejected';
+						$progress['objects'][ $index ]['code'] = $error->getMessage();
+						Requests::context( $input['request_id'], array( 'intake' => $progress ) );
+						continue;
+					}
+					$progress['objects'][ $index ]['status'] = 'in_progress';
+				} else {
+					$progress['objects'][] = array( 'filename' => $file['name'], 'attachment_id' => 0, 'status' => 'in_progress', 'code' => '' );
+				}
 				Requests::context( $input['request_id'], array( 'intake' => $progress ) );
 				// Record the identity before metadata generation/hooks can fail or the response can be lost.
 				$capture = static function ( $id ) use ( &$progress, $index, $input ) {
@@ -147,6 +169,23 @@ final class Intake {
 						throw new \RuntimeException( 'Identity not recorded.' );
 					}
 					$progress['objects'][ $index ]['status'] = 'succeeded';
+					if ( $server && $input['delete_after_import'] ) {
+						// Persist uncertainty before removal, so interruption never implies a retained source.
+						$progress['objects'][ $index ]['source_status'] = 'uncertain';
+						Requests::context( $input['request_id'], array( 'intake' => $progress ) );
+						try {
+							$source_path = Server_Import::revalidate( $file['source'], true );
+							wp_delete_file( $source_path );
+							clearstatcache( true, $source_path );
+							$progress['objects'][ $index ]['source_status'] = file_exists( $source_path ) || is_link( $source_path ) ? 'delete_failed' : 'deleted';
+						} catch ( \InvalidArgumentException $error ) {
+							$progress['objects'][ $index ]['source_status'] = 'delete_failed';
+						}
+						if ( 'deleted' !== $progress['objects'][ $index ]['source_status'] ) {
+							$progress['objects'][ $index ]['status'] = 'partial';
+							$progress['objects'][ $index ]['code'] = 'source_removal_unconfirmed';
+						}
+					}
 				}
 				Requests::context( $input['request_id'], array( 'intake' => $progress ) );
 			}

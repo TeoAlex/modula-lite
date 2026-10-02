@@ -812,3 +812,69 @@ and reconcile retained attachments with a separate composition request if needed
 do not resubmit the same bytes under a new identity. The journal stores neither
 image bytes nor local filesystem paths. Recovery requires current upload, target
 and retained-attachment permissions. Request retention remains 30 days.
+
+## Server folder intake (ticket 25)
+
+`modula/browse-server-folder` reads direct children of the existing Folder import
+browse root (`modula_gallery_upload_default_dir`, staging under uploads by
+default). It never creates the root. It requires the existing `upload_files` +
+`edit_posts` gate, and omits files mapped to attachments the actor cannot edit.
+Only roots inside uploads are supported, matching existing import rules. Input:
+optional root-relative `path` (default empty), opaque `root`, `page` (default 1),
+`per_page` (1–100, default 20). Output: schema version, root identity, path, page,
+total and entries (`path`, `kind`, `size`). Absolute paths stay private. A directory
+is limited to 10,000 entries; links, traversal and prefix-sibling paths are refused.
+
+`modula/import-server-files` requires `request_id`, the browse `root` identity,
+1–25 unique relative `paths`, and an explicit boolean `delete_after_import`.
+Optional `id` + `revision` append imports through the existing Beta composition
+operation; publication is unchanged. The entire selection is authorized and
+staged before admission, using the upload/ZIP MIME and dimension checks: 8 MiB
+(or the lower WordPress upload limit) and 40 million pixels per image, 32 MiB
+total and multisite quota. Sources are copied into owned staging and imported
+through WordPress sideload; this does not infer deduplication or modify shared
+attachment text. Existing attachment-mapped sources require edit permission,
+and are never deleted by intake, even for an actor with delete permission.
+Registered originals/derivatives belong to the guarded attachment lifecycle;
+Delete after import applies only to unregistered source files.
+
+The shared `intake` outcome retains attachment IDs, every selected file including
+`not_started` files, the failed phase and optional composition status. Server rows
+add `source` (relative path) and `source_status`: `retained`, `deleted`,
+`delete_failed`, or `uncertain`. Deletion only follows successful import and a
+fresh root/path/ownership/file-identity/content check. A deletion failure is a
+partial result with the imported attachment preserved. Interrupted deletion is
+uncertain, never assumed successful. Same-identity replay and 30-day recovery do
+not reimport or redelete, even if another file later appears at the same path.
+Recovery rechecks current root, source ownership, upload and target permissions.
+No absolute path, image bytes or raw exception enters the request journal.
+
+## Diagnostics and Modula Debug Log (ticket 38)
+
+All five operations require current `manage_options`, including recovery. These
+operate on the existing Modula Debug Log service; they do not read or clear
+WordPress `debug.log` or perform network/provider calls.
+
+- `modula/read-diagnostics`: optional `scope: "status"`; returns schema version,
+  revision, active/enabled flags, expiry timestamp, size and nonempty-file flag.
+- `modula/read-debug-log`: optional `page`, `per_page` (1–100, default 20) and
+  `revision`; page > 1 requires the current revision. Reads at most 2 MiB.
+  Returns schema version, revision, page, total and redacted entries. Only valid
+  timestamps, known levels and the four existing core channels are retained.
+  Free-form messages and all context are replaced by fixed channel summaries
+  with `redacted: true`; malformed/unknown entries are omitted. This conservative
+  projection also protects historic messages containing secrets. The existing
+  manual authenticated download remains the place to inspect original details.
+- `modula/enable-debug-log`: explicit `request_id` and current `revision`; starts
+  the service's existing seven-day collection window and protected storage.
+- `modula/disable-debug-log`: same input; disables collection and keeps history.
+- `modula/clear-debug-log`: same input; permanently removes the log file and
+  preserves collection state. Marked destructive.
+
+Commands use the existing service, serialized with ordinary admin actions and
+instrumented log writers. The revision includes current state and log content,
+so new entries invalidate a pending clear. Success returns a `diagnostics`
+projection in the shared outcome. Same-identity replay returns its retained
+30-day result without extending collection or clearing later entries. Permission
+changes refuse recovery; invalid input has no effect; unconfirmed effects are
+reported as uncertain with fixed, secret-free messages. Reads create no storage.

@@ -139,3 +139,19 @@ add_action( 'add_attachment', static function ( $id ) {
   update_post_meta( $id, '_modula_wordpress_e2e_run', $lock['run'] );
  }
 }, -1000 );
+
+// Server-import and Diagnostics probes use only the runner's owned uploads directory.
+add_filter( 'modula_gallery_upload_default_dir', static function ( $root ) {
+ $lock = get_option( 'modula_wordpress_e2e_lock' );
+ if ( is_array( $lock ) && ( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' ) === $lock['run'] && 'server' === ( $_SERVER['HTTP_X_MODULA_E2E_OPERATIONS'] ?? '' ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] ) {
+  return wp_upload_dir( null, false )['basedir'] . '/' . $lock['run'];
+ }
+ return $root;
+} );
+add_filter( 'upload_dir', static function ( $data ) {
+ $lock = get_option( 'modula_wordpress_e2e_lock' );
+ if ( is_array( $lock ) && ( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' ) === $lock['run'] && 'diagnostics' === ( $_SERVER['HTTP_X_MODULA_E2E_OPERATIONS'] ?? '' ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] ) {
+  $data['basedir'] .= '/' . $lock['run'] . '/operations-debug'; $data['error'] = false;
+ }
+ return $data;
+} );

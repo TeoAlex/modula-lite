@@ -760,3 +760,23 @@ Pro, with no browser, frontend specs or build. This reuses the same seed, site l
 ownership, transport fixture and cleanup. Use it for shared PHP contract changes
 alongside the relevant focused HTTP/browser scenario; it does not claim frontend
 coverage. `--spec` can narrow native selection in the same way as normal runs.
+
+### Server import and Diagnostics (PHP / HTTP MCP)
+
+The administration selection also runs `abilities-operations.php` and
+`abilities-operations.cjs` for tickets 25/38. Use
+`node apps/frontend-gallery/e2e/run.cjs --abilities-native-only --spec abilities-administration.spec.cjs`
+for native checks (with and without the adapter) plus authenticated HTTP MCP in
+Lite and Compatible Pro. The HTTP client does not launch a browser. No frontend
+build is needed. The complete `--abilities-native-only` matrix includes these
+checks once, alongside the existing PHP business and ability contracts.
+
+Coverage includes allowed/forbidden paths, symlink escape, explicit source
+retention/deletion, interrupted metadata, failed deletion, retained pending files,
+optional gallery composition, duplicate admission, recovery, current permissions,
+bounded redacted log reads, stale clears, replay after new log entries, and the
+existing authenticated Diagnostics REST actions / Media Library readback. The
+owned MU fixture restricts HTTP path/log overrides to the run token and actor.
+Diagnostics storage is isolated below the run's uploads directory; the original
+option is saved in the shared lock and restored. Cleanup removes only this owned
+subtree, never the user's Modula Debug Log or WordPress debug.log.

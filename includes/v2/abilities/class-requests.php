@@ -190,6 +190,7 @@ final class Requests {
 
 	private static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
+		if ( in_array( $operation, Diagnostics::mutations(), true ) ) { return Diagnostics::can_manage(); }
 		if ( in_array( $operation, Intake::operations(), true ) ) { return Intake::can_recover( $record ); }
 		if ( in_array( $operation, Site_Settings::mutations(), true ) ) { return Site_Settings::EXTENSION === $operation ? Site_Settings::can_extend() : Site_Settings::can_manage(); }
 		if ( in_array( $operation, Attachment_Lifecycle::operations(), true ) ) { return Attachment_Lifecycle::can_recover( $record ); }
@@ -217,7 +218,7 @@ final class Requests {
 			return $current;
 		}
 		$outcome = self::outcome( $request, 'uncertain', 'output_validation_failed', 'Execution returned an invalid confirmation. Reconcile the saved resource before any new action.', $current['operation'] );
-		foreach ( array( 'gallery', 'album', 'preset', 'intake' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
+		foreach ( array( 'gallery', 'album', 'preset', 'intake', 'diagnostics' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
 		return self::finish( $request, $outcome );
 	}
 }
