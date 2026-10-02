@@ -169,6 +169,13 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		foreach ( $collection_ids as $collection_id ) {
 			\WPChill\Folders\Rest\Collections_Controller::service()->delete( (int) $collection_id );
 		}
+		// Proofing records have no post foreign key; remove only rows for owned galleries.
+		foreach ( array( 'modula_image_proofing_invitations', 'modula_image_proofing_selections' ) as $suffix ) {
+			$table = $wpdb->prefix . $suffix;
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
+				foreach ( $ids as $owned_id ) { if ( false === $wpdb->delete( $table, array( 'gallery_id' => $owned_id ), array( '%d' ) ) ) { WP_CLI::error( 'Owned Proofing cleanup failed; preserving recovery lock.' ); } }
+			}
+		}
 		foreach ( $ids as $owned_id ) {
 			$wpdb->delete( $wpdb->prefix . 'wpchill_favorites', array( 'object_id' => $owned_id, 'object_type' => 'attachment' ) );
 			$wpdb->delete( $wpdb->prefix . 'wpchill_collection_labels', array( 'object_id' => $owned_id, 'object_type' => 'attachment' ) );
@@ -319,6 +326,7 @@ if ( 'abilities-cloud-jobs-process' === $action ) {
 	modula_e2e_output( \WPChill\Folders\Rest\Folder_Transfers_Controller::service()->process_next_batch() ); exit;
 }
 
+if ( 'abilities-proofing' === $action ) { require __DIR__ . '/abilities-proofing.php'; exit; }
 if ( 'abilities-css-ai' === $action ) { require __DIR__ . '/abilities-css-ai.php'; exit; }
 if ( in_array( $action, array( 'abilities-instagram-ai', 'abilities-instagram-ai-native' ), true ) ) { require __DIR__ . '/abilities-instagram-ai.php'; exit; }
 if ( in_array( $action, array( 'abilities-watermark-video', 'abilities-watermark-video-native' ), true ) ) { require __DIR__ . '/abilities-watermark-video.php'; exit; }

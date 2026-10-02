@@ -358,6 +358,7 @@ async function main() {
 						'abilities-watermark-video.spec.cjs',
 						'abilities-instagram-ai.spec.cjs',
 						'abilities-css-ai.spec.cjs',
+						'abilities-proofing.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -489,6 +490,26 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-proofing.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-proofing.json`,
+						wordpress(
+							'abilities-proofing',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+					await require('./abilities-proofing.cjs')({
+						write,
+						env,
+						mode,
+						password: operationsPassword,
+						runDir,
+					});
 				}
 				if (
 					!selectedSpec ||

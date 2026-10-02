@@ -1178,3 +1178,49 @@ revision. Ordinary settings validation and availability still apply. An editor
 save after generation makes the original revision stale: application conflicts
 without replacing newer settings. Read and review the new state before submitting
 a fresh application. Proposal generation and application are two distinct effects.
+
+## Proofing administration and clients (tickets 30/31)
+
+All operations require eligible, enabled `modula-image-proofing` in Compatible
+Pro. Gallery operations accept only editable, non-bound Beta galleries outside
+trash. They act as administrators, never as a client submitting a selection.
+
+| Operation | Input | Result/effect |
+| --- | --- | --- |
+| `modula/read-proofing` | `id` | `proofing`: gallery ID, settings, locked, accessible invitations and revision. |
+| `modula/update-proofing` | `id`, `revision`, `request_id`, `settings` and/or `locked` | Patch canonical grouped Proofing fields. Lock also sets `imageProofing` to the same boolean, matching existing administration; conflicting values are rejected. |
+| `modula/create-proofing-invitation` | `id`, `revision`, `request_id`, exactly one `user_id` or `guest_identifier` | Create one invitation record, or return the existing pair without reactivation. Numeric user must already have `modula_client`; no role changes. |
+| `modula/update-proofing-invitation` | `id`, `revision`, `request_id`, `invitation_id`, `expired` | Expire or reactivate a record belonging to this gallery. |
+| `modula/delete-proofing-invitation` | `id`, `revision`, `request_id`, `invitation_id` | Delete only this invitation; preserve existing selections. |
+| `modula/read-proofing-client` | `user_id` | `client`: ID, current association, revision; no contact details or credentials. |
+| `modula/create-proofing-client` | `request_id`, `username`, `email`, mandatory `send_password_email` | New account with random password and `modula_client`; accessible existing email returns the existing ID without role changes or email. |
+| `modula/associate-proofing-client` | `request_id`, `user_id`, `revision` | Add only `modula_client`, preserving other roles. No email or enrollment. |
+
+Proofing revisions include gallery state and invitation rows, including changes
+from existing administration. Reads return at most 1000 records; larger sets
+are refused before effects. Numeric invitation records require `edit_user`
+access and inaccessible records are omitted. Guest identifiers are protected
+invitation data: 1–100 ASCII letters/digits/underscores/hyphens, starting with a
+letter. Creation and expiry/deletion never send mail, create accounts, change
+roles or globally enable extensions.
+
+Settings use the editor schema (selection limits 0–100, zero maximum means
+unlimited). A nonzero maximum cannot be below the minimum. An update preserves
+all unspecified grouped fields and existing invitation/selection records.
+
+Client administration requires `create_users`, `list_users` and target
+`edit_user`; creation additionally requires `promote_users`, and association
+requires target `promote_user`. Username is at most 60 characters; email at most
+100. A creation request must specify the password-email choice even when the
+email already exists. Account creation commits before optional WordPress
+password notification. `client.created`, `client.associated` and
+`client.email_status` distinguish the effects. Email status is `not_requested`,
+`succeeded`, `failed` or `uncertain`; succeeded means accepted by the WordPress
+mail layer, not inbox delivery. Failure/uncertainty retains the created account
+and returns an uncertain overall outcome; a new account or resend is never
+inferred. No reset key, password or message body enters the journal/output.
+
+All writes retain outcomes for 30 days. Identical replay and `recover-request`
+recheck current extension/resource/user access and never repeat email or account
+effects. Expired identities never execute again. Interrupted notification keeps
+the durable account checkpoint and an uncertain email state.

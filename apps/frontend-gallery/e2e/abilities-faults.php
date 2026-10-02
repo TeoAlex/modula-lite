@@ -181,3 +181,13 @@ add_action( 'pre_get_posts', static function ( $query ) {
 		}
 	}
 } );
+
+// HTTP-created Proofing accounts belong to the same owned actor and run as native fixtures.
+add_action( 'user_register', static function ( $id ) {
+	$lock = get_option( 'modula_wordpress_e2e_lock' );
+	$run = $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '';
+	$user = get_userdata( $id );
+	if ( is_array( $lock ) && $run === $lock['run'] && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $run && $user && 0 === strpos( $user->user_login, $run . '-' ) ) {
+		update_user_meta( $id, '_modula_wordpress_e2e_run', $run );
+	}
+} );

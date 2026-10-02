@@ -151,7 +151,7 @@ final class Revision {
 		self::$locked_ids = array_unique( array_merge( self::$locked_ids, $ids ) );
 		self::clear_cache();
 	}
-	private static function require_transactional_table( string $table ): void {
+	public static function require_transactional_table( string $table ): void {
 		global $wpdb;
 		$engine = $wpdb->get_row( $wpdb->prepare( 'SHOW TABLE STATUS WHERE Name = %s', $table ), ARRAY_A );
 		if ( 'InnoDB' !== ( $engine['Engine'] ?? '' ) ) {

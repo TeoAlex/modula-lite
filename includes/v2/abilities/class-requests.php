@@ -93,6 +93,7 @@ final class Requests {
 		}
 		if ( in_array( $operation, Watermark::mutations(), true ) ) { $record['attachment_ids'] = Watermark::referenced_attachment_ids( $input, $operation ); }
 		if ( Video::UPDATE === $operation ) { $record['attachment_ids'] = Video::referenced_attachment_ids( $input['video_changes'], $input['id'] ); }
+		if ( Proofing_Clients::ASSOCIATE === $operation ) { $record['client_id'] = $input['user_id']; }
 		// The unique option_name is the cross-process admission lock. Never steal it.
 		if ( add_option( self::key( $request ), $record, '', false ) ) {
 			if ( ! wp_next_scheduled( 'modula_abilities_cleanup' ) ) {
@@ -184,7 +185,7 @@ final class Requests {
 		$interrupted = self::now() - $record['started'] >= self::INTERRUPTED_AFTER;
 		$outcome = self::outcome( $request, $interrupted ? 'uncertain' : 'in_progress', $interrupted ? 'request_interrupted' : 'request_active', $interrupted ? 'Execution confirmation is missing; the effect may have occurred.' : 'This request is already executing.', $record['operation'] );
 		if ( isset( $record['storage'] ) ) { $outcome['storage'] = $record['storage']; }
-		foreach ( array( 'watermark', 'video', 'instagram', 'ai', 'css' ) as $kind ) { if ( isset( $record[ $kind ] ) ) { $outcome[ $kind ] = $record[ $kind ]; } }
+		foreach ( array( 'watermark', 'video', 'instagram', 'ai', 'css', 'proofing', 'client' ) as $kind ) { if ( isset( $record[ $kind ] ) ) { $outcome[ $kind ] = $record[ $kind ]; } }
 		if ( isset( $record['file'] ) ) { $outcome['file'] = $record['file']; }
 		if ( isset( $record['intake'] ) ) { $outcome['intake'] = $record['intake']; }
 		if ( $record['target'] && Ai_Text::GENERATE !== $record['operation'] && ! in_array( $record['operation'], Storage::mutations(), true ) && Replacement::WRITE !== $record['operation'] && ! in_array( $record['operation'], Attachment_Lifecycle::operations(), true ) && ! in_array( $record['operation'], Collections::mutations(), true ) && Attachments::UPDATE !== $record['operation'] && ! in_array( $record['operation'], Media_Folders::mutations(), true ) ) {
@@ -196,6 +197,8 @@ final class Requests {
 
 	private static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
+		if ( in_array( $operation, Proofing::mutations(), true ) ) { return Proofing::can_recover( $record ); }
+		if ( in_array( $operation, Proofing_Clients::mutations(), true ) ) { return Proofing_Clients::can_recover( $record ); }
 		if ( Ai_Css::GENERATE === $operation ) { return Ai_Css::can_recover( $record ); }
 		if ( Instagram::SYNC === $operation ) { return Instagram::can_recover( $record ); }
 		if ( Ai_Text::GENERATE === $operation ) { return Ai_Text::can_recover( $record ); }
@@ -233,7 +236,7 @@ final class Requests {
 			return $current;
 		}
 		$outcome = self::outcome( $request, 'uncertain', 'output_validation_failed', 'Execution returned an invalid confirmation. Reconcile the saved resource before any new action.', $current['operation'] );
-		foreach ( array( 'gallery', 'album', 'preset', 'intake', 'diagnostics', 'file', 'watermark', 'video', 'instagram', 'ai', 'css', 'storage', 'transfer' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
+		foreach ( array( 'gallery', 'album', 'preset', 'intake', 'diagnostics', 'file', 'watermark', 'video', 'instagram', 'ai', 'css', 'proofing', 'client', 'storage', 'transfer' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
 		return self::finish( $request, $outcome );
 	}
 }

@@ -987,3 +987,23 @@ the shared editor/visitor screenshots and diagnostics. Without the live flag,
 provider-success acceptance remains unverified even when the local scenario
 passes. All synthetic content and request journals belong to the normal runner
 cleanup; user content and historical `debug.log` remain preserved.
+
+### Proofing administration and clients (tickets 30/31)
+
+`--skip-build --spec abilities-proofing.spec.cjs` runs native abilities without
+the adapter, authenticated official HTTP MCP, and the Pro editor/admin to
+anonymous/invited visitor journey. Lite native/MCP verify unavailable-extension
+refusal; the Pro-only browser journey is skipped in Lite. PHP-only changes reuse
+recorded current builds. `--abilities-native-only --spec abilities-proofing.spec.cjs`
+selects the same native/MCP checks without browser work.
+
+Owned users and galleries exercise explicit email choice, existing-email role
+preservation, separate association, stale state, invitation create/expire/delete,
+selection preservation, current-rights recovery, and successful/failed/interrupted
+notification outcomes. Native password emails pass through WordPress notification
+construction and are captured at `pre_wp_mail`, never sent to an external mailbox.
+This proves mail-layer behavior, not delivery. HTTP fixture accounts are marked
+at registration only for the run-owned actor/header/login prefix. Shared cleanup
+also removes Proofing invitations/selections belonging to owned gallery IDs.
+Artifacts: `abilities-proofing.json`, `abilities-proofing-http.json`, browser
+trace/screenshots, `cleanup.json`, and `debug-log.json`.
