@@ -128,11 +128,11 @@ final class Proofing {
 		}
 		return true;
 	}
-	private static function eligible( int $id ): bool {
+	public static function eligible( int $id ): bool {
 		return self::available() && Update::can_update( $id ) && Beta_Settings::is_beta_gallery( $id ) && 'trash' !== get_post_status( $id ) && ! get_post_meta( $id, '_modula_bind_target_type', true );
 	}
 	/** Raw rows are hashed, but only authorized records are returned. Lock gaps cover ordinary inserts. */
-	private static function inspect( int $id, bool $lock = false ): array {
+	public static function inspect( int $id, bool $lock = false ): array {
 		if ( ! self::eligible( $id ) ) {
 			throw new \DomainException( 'unsupported_proofing_target' ); }
 		$revision = Revision::state( $id, $lock );

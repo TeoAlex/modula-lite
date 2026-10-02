@@ -220,6 +220,96 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 			).status,
 			'succeeded'
 		);
+		const mail = require('./proofing-mail.cjs');
+		assert.equal(
+			(await mail(run)).length,
+			2,
+			'Two native SMTP messages: accepted and post-send interruption, with no replay'
+		);
+		const send = {
+			...target,
+			invitation_id: fixture.invitation_id,
+			revision: (await read()).revision,
+			recipient: fixture.moderation.recipient,
+			request_id: `${run}-http-invitation-email`,
+		};
+		const sends = await Promise.all([
+			call('send-proofing-invitation', send),
+			call('send-proofing-invitation', send),
+		]);
+		assert.ok(sends.some((value) => value.status === 'succeeded'));
+		assert.ok(
+			sends.every((value) =>
+				['succeeded', 'in_progress'].includes(value.status)
+			)
+		);
+		const recovered = await call('recover-request', {
+			request_id: send.request_id,
+		});
+		assert.equal(recovered.proofing_email.email_status, 'accepted');
+		assert.deepEqual(
+			await call('send-proofing-invitation', send),
+			recovered
+		);
+		const messages = await mail(run);
+		assert.equal(
+			messages.length,
+			3,
+			'Concurrent requests produce exactly one additional SMTP message'
+		);
+		assert.ok(
+			messages.every((message) => message.recipient === send.recipient)
+		);
+		const selectionTarget = {
+			...target,
+			selection_id: fixture.moderation.selection_id,
+		};
+		const selected = (
+			await call('read-proofing-selection', selectionTarget)
+		).selection;
+		const unlock = {
+			...selectionTarget,
+			revision: selected.revision,
+			request_id: `${run}-http-unlock`,
+		};
+		const unlocked = await call('unlock-proofing-selection', unlock);
+		assert.equal(unlocked.status, 'succeeded', JSON.stringify(unlocked));
+		assert.equal(unlocked.selection.submitted, false);
+		assert.deepEqual(
+			unlocked.selection.image_ids,
+			fixture.moderation.image_ids
+		);
+		assert.equal(unlocked.selection.notes, fixture.moderation.notes);
+		assert.deepEqual(
+			await call('unlock-proofing-selection', unlock),
+			unlocked
+		);
+		const selections = await call('list-proofing-selections', target);
+		const other = selections.selections.find(
+			(selection) => selection.id !== selected.id
+		);
+		assert.ok(other);
+		const deletion = {
+			...target,
+			selection_id: other.id,
+			revision: other.revision,
+			request_id: `${run}-http-delete-selection`,
+		};
+		const deleted = await call('delete-proofing-selection', deletion);
+		assert.equal(deleted.status, 'succeeded');
+		assert.deepEqual(
+			await call('delete-proofing-selection', deletion),
+			deleted
+		);
+		assert.equal(
+			(await call('list-proofing-selections', target)).selections.length,
+			1
+		);
+		write(`${mode}/proofing-moderation-http.json`, {
+			messages: messages.length,
+			selected: unlocked.selection,
+			deleted: other.id,
+		});
 		const anonymous = await request.newContext({
 			baseURL: 'http://localhost:10003',
 		});

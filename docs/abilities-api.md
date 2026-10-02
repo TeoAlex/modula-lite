@@ -1224,3 +1224,43 @@ All writes retain outcomes for 30 days. Identical replay and `recover-request`
 recheck current extension/resource/user access and never repeat email or account
 effects. Expired identities never execute again. Interrupted notification keeps
 the durable account checkpoint and an uncertain email state.
+
+
+### Explicit Proofing email and selection moderation (32/33)
+
+- `modula/send-proofing-invitation`: required `id` (gallery), `invitation_id`,
+  `recipient` (email, max 100 characters), `revision` from `read-proofing` and
+  `request_id`. Requires current eligible editable non-bound Beta gallery and
+  active invitation. Registered clients additionally require `edit_user`, the
+  client role and a recipient matching the current account. Guest invitations
+  use the explicitly supplied address. The current existing email template is
+  used. No account, invitation or selection is implicitly created or submitted.
+  A durable checkpoint precedes mail. `proofing_email` returns only gallery and
+  invitation IDs plus `email_status`: `accepted`, `failed`, or `uncertain`.
+  Accepted means WordPress mail transport acceptance, never inbox delivery.
+  Missing confirmation, false return or interruption retains an uncertain
+  operation; no automatic retry or resend under the same identity is allowed.
+- `modula/list-proofing-selections`: required gallery `id`; optional `after_id`
+  (default 0), `per_page` (default 25, 1–100). Scans an ordered bounded page and
+  filters inaccessible numeric clients. `next_after_id: 0` ends pagination; an
+  empty filtered page can still have a nonzero next cursor. No total count or
+  data of inaccessible clients is returned.
+- `modula/read-proofing-selection`: gallery `id` and `selection_id`. Returns
+  `selection` with IDs, client identifier, opaque revision, original `image_ids`,
+  notes, submitted and deleted flags. Maximum 10,000 IDs and 65,535 bytes of notes;
+  malformed/oversized records fail instead of truncating client data.
+- `modula/unlock-proofing-selection` and `modula/delete-proofing-selection`:
+  required `id`, `selection_id`, the selection `revision`, and `request_id`.
+  Transactional locks compare gallery and exact selection state against ordinary
+  writers. Unlock changes only `submitted` to false; deletion removes only that
+  row. Neither operation rewrites chosen image IDs/notes, submits as the client,
+  sends notifications, or changes an invitation/account. The result retains the
+  authorized selection snapshot (`deleted: true` for deletion). Replay reports
+  the original outcome without unlocking/deleting a later client submission.
+
+All five operations require active eligible Proofing. Numeric client access is
+checked with `edit_user`; guest records require gallery administration rights.
+Request outcomes remain available for 30 days to the original actor/site with
+current target/client rights; expiry does not free an identity for reuse. Email
+addresses, invitation links and message bodies are absent from the journal and
+results. These abilities share native WordPress and authenticated MCP contracts.

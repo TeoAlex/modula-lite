@@ -32,7 +32,7 @@ function modula_proof_call( $name, $input ) {
 	};
 	add_filter( 'pre_wp_mail', $capture, 10, 2 );
 	try {
-		foreach ( array( 'read-proofing', 'update-proofing', 'create-proofing-invitation', 'update-proofing-invitation', 'delete-proofing-invitation', 'read-proofing-client', 'create-proofing-client', 'associate-proofing-client' ) as $name ) {
+		foreach ( array( 'read-proofing', 'update-proofing', 'create-proofing-invitation', 'update-proofing-invitation', 'delete-proofing-invitation', 'read-proofing-client', 'create-proofing-client', 'associate-proofing-client', 'send-proofing-invitation', 'list-proofing-selections', 'read-proofing-selection', 'unlock-proofing-selection', 'delete-proofing-selection' ) as $name ) {
 			modula_proof_assert( (bool) wp_get_ability( 'modula/' . $name ), 'Missing ability: ' . $name ); }
 		$id = modula_e2e_insert(
 			array(
@@ -188,7 +188,8 @@ function modula_proof_call( $name, $input ) {
 				'selections' => wp_json_encode( array( $catalog['attachments'][0]['id'] ) ),
 				'notes'      => 'Preserve this selection',
 				'submitted'  => 1,
-			)
+			),
+			array( '%d', '%s', '%s', '%s', '%d' )
 		);
 		$selection = $service->get_selection_by_user( $id, $guest_row['client'] );
 		$deleted   = modula_proof_call(
@@ -259,6 +260,7 @@ function modula_proof_call( $name, $input ) {
 		modula_proof_assert( is_wp_error( wp_get_ability( 'modula/read-proofing' )->execute( array( 'id' => $id ) ) ), 'Client cannot administer.' );
 		modula_proof_assert( is_wp_error( wp_get_ability( 'modula/create-proofing-client' )->execute( $create ) ), 'Client cannot create users.' );
 		wp_set_current_user( $actor );
+		require __DIR__ . '/abilities-proofing-moderation.php';
 		$page = modula_e2e_insert(
 			array(
 				'post_type'    => 'page',
@@ -279,6 +281,7 @@ function modula_proof_call( $name, $input ) {
 				'client_id'     => $uid,
 				'invitation_id' => $invitation,
 				'captured_mail' => count( $mail ),
+				'moderation' => $moderation,
 			)
 		);
 	} catch ( Throwable $error ) {

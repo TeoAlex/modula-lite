@@ -1007,3 +1007,25 @@ at registration only for the run-owned actor/header/login prefix. Shared cleanup
 also removes Proofing invitations/selections belonging to owned gallery IDs.
 Artifacts: `abilities-proofing.json`, `abilities-proofing-http.json`, browser
 trace/screenshots, `cleanup.json`, and `debug-log.json`.
+
+
+### Proofing invitation email and selection moderation (tickets 32/33)
+
+The same `--skip-build --spec abilities-proofing.spec.cjs` scenario additionally
+checks real invitations through dev's existing Mailpit sink (SMTP 10001, HTTP
+10000). Native success uses the configured Local sendmail transport; HTTP races
+identical request identities. Mailpit must contain exactly two native messages
+(accepted and a post-acceptance exception) and one additional HTTP message, all to an owned `@example.test` recipient.
+The runner deletes only messages whose sole To address has this run's prefix,
+including after failed scenarios and `--cleanup` recovery, and records `proofing-mail-cleanup.json`.
+No external mailbox or existing customer is contacted. This demonstrates real
+local transport acceptance, not production inbox delivery. Failed and interrupted
+mail probes alone use bounded `pre_wp_mail` failure substitutes.
+
+Native checks create a selection through the real invited-client service, inspect
+pagination/current rights, unlock without changing images/notes, resubmit as the
+owned client and reject stale deletion, retain replay outcomes, and preserve
+another client's history. HTTP exercises all new operations and the existing
+admin REST view confirms the retained unlocked selection after reopening.
+`proofing-moderation-http.json` retains message counts and moderation evidence.
+No frontend build or unrelated JS/browser matrix is needed for these PHP changes.

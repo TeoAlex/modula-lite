@@ -201,12 +201,25 @@ async function command(bin, args, cwd, log, extraEnv = {}) {
 	}
 }
 
+async function cleanupProofingMail() {
+	if (fs.existsSync(path.join(runDir, 'proofing-mail-enabled.json'))) {
+		write(
+			'proofing-mail-cleanup.json',
+			await require('./proofing-mail.cjs')(run, true)
+		);
+	}
+}
+
 async function main() {
 	console.log(`WordPress E2E artifacts: ${runDir}`);
 	if (recovery) {
 		write('cleanup.json', wordpress('cleanup'));
-		debugEvidence();
-		fs.rmSync(path.join(runDir, 'auth.json'), { force: true });
+		try {
+			await cleanupProofingMail();
+		} finally {
+			debugEvidence();
+			fs.rmSync(path.join(runDir, 'auth.json'), { force: true });
+		}
 		return;
 	}
 	const response = await fetch('http://localhost:10003/wp-login.php', {
@@ -495,6 +508,7 @@ async function main() {
 					!selectedSpec ||
 					selectedSpec === 'abilities-proofing.spec.cjs'
 				) {
+					write('proofing-mail-enabled.json', { run });
 					write(
 						`${mode}/abilities-proofing.json`,
 						wordpress(
@@ -793,7 +807,12 @@ async function main() {
 	} finally {
 		try {
 			write('cleanup.json', wordpress('cleanup'));
-			const debug = debugEvidence();
+			let debug;
+			try {
+				await cleanupProofingMail();
+			} finally {
+				debug = debugEvidence();
+			}
 			ownsLock = false;
 			if (
 				debug.databaseErrors ||

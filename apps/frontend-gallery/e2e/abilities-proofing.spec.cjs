@@ -57,6 +57,17 @@ test('Proofing administration persists and invitation controls visitor access', 
 		page.getByText('Proofing mode', { exact: true })
 	).toBeVisible();
 	expect(Number((await config()).max_selection)).toBe(3);
+	const selections = await page.evaluate(
+		(id) =>
+			window.wp.apiFetch({
+				path: `/modula-image-proofing/v1/gallery-selections/${id}`,
+			}),
+		fixture.gallery.id
+	);
+	expect(selections).toHaveLength(1);
+	expect(Number(selections[0].id)).toBe(fixture.moderation.selection_id);
+	expect(Boolean(Number(selections[0].submitted))).toBe(false);
+	expect(selections[0].notes).toBe(fixture.moderation.notes);
 	await evidence.capture(page, 'proofing-admin-reopened');
 	const visitor = await evidence.anonymous();
 	try {
