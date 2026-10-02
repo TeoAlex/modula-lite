@@ -357,6 +357,7 @@ async function main() {
 						'abilities-cloud-jobs.spec.cjs',
 						'abilities-watermark-video.spec.cjs',
 						'abilities-instagram-ai.spec.cjs',
+						'abilities-css-ai.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -488,6 +489,33 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-css-ai.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-css-ai.json`,
+						wordpress(
+							'abilities-css-ai',
+							{
+								MODULA_E2E_MODE: mode,
+								MODULA_E2E_CSS_LIVE: process.argv.includes(
+									'--css-ai-live'
+								)
+									? '1'
+									: '0',
+							},
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+					await require('./abilities-css-ai.cjs')({
+						write,
+						env,
+						mode,
+						password: operationsPassword,
+						runDir,
+					});
 				}
 				if (
 					!selectedSpec ||

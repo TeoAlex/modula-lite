@@ -958,3 +958,32 @@ shared cache clearing occurs. A provider refusal is recorded as a live verificat
 gap, never replaced with simulated success. Artifacts are
 `abilities-instagram-ai{,-http}.json`, normal browser evidence and
 `debug-log.json`. External ChatGPT OAuth remains outside this Local proof.
+
+### Gallery CSS AI proposals (ticket 36)
+
+Run `node apps/frontend-gallery/e2e/run.cjs --skip-build --spec abilities-css-ai.spec.cjs`
+for the focused Lite/Compatible Pro scenario. It reuses the shared site lock,
+owned actor/gallery/image fixtures, MCP authentication, evidence and cleanup.
+PHP-only changes reuse the current verified editor/frontend builds. Native
+abilities execute with the MCP plugin skipped; authenticated HTTP uses the
+installed official adapter. The scenario checks permissions, stale revisions,
+retained provider failures, interrupted recovery, explicit settings application,
+editor save/reopen and the anonymous gallery's computed CSS.
+
+The default makes **no live CSS provider calls**. It injects only bounded external
+failures and applies explicitly authored fixture CSS through the real settings
+writer. These checks do not prove successful AI generation. To verify generation,
+add `--css-ai-live` only with authorization for external calls. This makes at most
+four generation calls: one native and one HTTP MCP request in each of Lite and
+Compatible Pro. It sends an owned gallery's CSS/layout context and a prompt for a
+7px colored outline to `https://ai.wpchill.com/gallery-css-contract/generate`.
+External resources or credits may be consumed. Replay/recovery uses the same
+identities. Provider refusal, timeout or malformed confirmation fails the live
+scenario; do not repeat it automatically with fresh identities.
+
+Artifacts are `<run>/<mode>/abilities-css-ai.json` (native result and
+`live_provider` flag), `abilities-css-ai-http.json` (MCP/application result), and
+the shared editor/visitor screenshots and diagnostics. Without the live flag,
+provider-success acceptance remains unverified even when the local scenario
+passes. All synthetic content and request journals belong to the normal runner
+cleanup; user content and historical `debug.log` remain preserved.

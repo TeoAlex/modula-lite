@@ -319,6 +319,7 @@ if ( 'abilities-cloud-jobs-process' === $action ) {
 	modula_e2e_output( \WPChill\Folders\Rest\Folder_Transfers_Controller::service()->process_next_batch() ); exit;
 }
 
+if ( 'abilities-css-ai' === $action ) { require __DIR__ . '/abilities-css-ai.php'; exit; }
 if ( in_array( $action, array( 'abilities-instagram-ai', 'abilities-instagram-ai-native' ), true ) ) { require __DIR__ . '/abilities-instagram-ai.php'; exit; }
 if ( in_array( $action, array( 'abilities-watermark-video', 'abilities-watermark-video-native' ), true ) ) { require __DIR__ . '/abilities-watermark-video.php'; exit; }
 

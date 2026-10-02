@@ -1143,3 +1143,38 @@ reads the retained result without generating or consuming credits again, includi
 on localhost. Both families use actor/site/input-bound 30-day recovery, current
 permissions on replay, terminal payload mismatch rejection and non-reusable
 expired identities. Lost AI provider confirmation remains uncertain.
+
+## Recoverable gallery CSS proposals (ticket 36)
+
+`modula/generate-gallery-css` requires `id`, the current `read-gallery`
+`gallery.revision`, `request_id` and a `prompt` of 1–4000 characters. It is an
+explicit external provider operation for an editable, non-bound, non-trashed Beta
+gallery. It uses the editor's existing CSS service in Lite and Compatible Pro.
+The CSS service has no image-AI account, credit preflight or localhost gate;
+this does not imply that an external generation is free.
+
+The shared service sends the prompt, gallery ID/root selector, existing
+layout/features/style snapshot, current custom CSS and the Pro capability to
+`https://ai.wpchill.com/gallery-css-contract/generate`. It does not send arbitrary
+post metadata or attachment files. Generation never saves settings or publishes
+content. The proposal strips the same unsafe constructs as the editor and is
+bounded to 65536 characters. Provider summaries and raw error bodies are not
+retained or exposed by the ability.
+
+The normal mutation envelope includes `css`: `gallery_id`, source `revision`,
+`phase` (`provider_request`, `proposal`, `rejected`, `unconfirmed`), optional
+`provider_status` and, on a confirmed proposal, `code`. Explicit client refusals
+and a confirmed empty string are rejected. Timeouts, server failures, malformed
+or missing confirmation and interrupted execution remain uncertain. Replaying
+the same request or `modula/recover-request` returns the retained outcome without
+calling the provider; recovery is actor/site bound and checks current gallery
+permissions. The shared journal retains full results for 30 days and preserves
+request identity after expiry. Never automatically retry an uncertain effect
+with a new identity.
+
+Apply reviewed CSS separately through `modula/update-gallery`:
+`settings.style.customCss`, a distinct `request_id` and the reviewed gallery
+revision. Ordinary settings validation and availability still apply. An editor
+save after generation makes the original revision stale: application conflicts
+without replacing newer settings. Read and review the new state before submitting
+a fresh application. Proposal generation and application are two distinct effects.
