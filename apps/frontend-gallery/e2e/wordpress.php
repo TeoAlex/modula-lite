@@ -257,6 +257,11 @@ if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash',
 	return;
 }
 
+if ( in_array( $action, array( 'abilities-administration', 'abilities-administration-native-only' ), true ) ) {
+	require __DIR__ . '/abilities-administration.php';
+	return;
+}
+
 if ( in_array( $action, array( 'abilities-media', 'abilities-media-native-only' ), true ) ) {
 	require __DIR__ . '/abilities-media.php';
 	exit;

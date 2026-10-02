@@ -737,3 +737,26 @@ folder and batch requests are retained across profiles and replayed after recove
 
 `php apps/frontend-gallery/e2e/abilities-folders-probe.php` is the separate
 no-database schema regression. It does not load WordPress or the Local debug log.
+
+### Site administration and byte intake
+
+`--skip-build --spec abilities-administration.spec.cjs` verifies tickets 37/24
+through native WordPress abilities (also with the MCP plugin skipped), real
+HTTP MCP, Modula Settings reopen, Media Library, a real gallery editor save/reopen
+and anonymous decoded images in Lite and Compatible Pro. It covers sparse global
+settings, secret exclusion, stale revisions, current capabilities, extension
+state, upload/ZIP replay, invalid archives, retained attachments after gallery
+conflicts, cleanup after an attachment-insertion refusal, byte preservation on an early post-insert hook failure, and a controlled metadata-generation interruption. The latter is an
+in-process failure probe, not a hard process-kill or production provider test.
+
+Native setup preserves original site options in the runner's durable recovery
+state. Uploaded attachments are marked at insertion for normal owned cleanup.
+Media bytes are fixture data in the private run directory, never request outcomes.
+The usual debug.log delta, asset identity and activation restoration apply.
+
+`node apps/frontend-gallery/e2e/run.cjs --abilities-native-only` executes the
+complete existing native gallery/business/Abilities matrix in Lite and Compatible
+Pro, with no browser, frontend specs or build. This reuses the same seed, site lock,
+ownership, transport fixture and cleanup. Use it for shared PHP contract changes
+alongside the relevant focused HTTP/browser scenario; it does not claim frontend
+coverage. `--spec` can narrow native selection in the same way as normal runs.

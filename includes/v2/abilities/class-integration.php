@@ -24,7 +24,7 @@ final class Integration {
 
 	public static function register_abilities(): void {
 		$callbacks = array( Batch::MEDIA => array( Batch::class, 'media' ), Batch::OPERATION => array( Batch::class, 'execute' ), Embedded::OPERATION => array( Embedded::class, 'execute' ), Composition::OPERATION => array( Composition::class, 'execute' ), 'modula/update-gallery' => array( Update::class, 'execute' ), 'modula/create-gallery' => array( Creation::class, 'execute' ), 'modula/recover-request' => array( Requests::class, 'recover' ), 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
-		$callbacks = array_merge( $callbacks, Attachment_Lifecycle::callbacks(), Collections::callbacks(), Attachments::callbacks(), Media_Folders::callbacks(), Album_Lifecycle::callbacks(), Album_Members::callbacks(), Albums::callbacks(), Presets::callbacks(), Album_Presets::callbacks() );
+		$callbacks = array_merge( $callbacks, Intake::callbacks(), Site_Settings::callbacks(), Attachment_Lifecycle::callbacks(), Collections::callbacks(), Attachments::callbacks(), Media_Folders::callbacks(), Album_Lifecycle::callbacks(), Album_Members::callbacks(), Albums::callbacks(), Presets::callbacks(), Album_Presets::callbacks() );
 		foreach ( Lifecycle::operations() as $name ) { $callbacks[ $name ] = array( Lifecycle::class, explode( '-', substr( $name, 7 ) )[0] ); }
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$definition['category'] = 'modula';
@@ -39,6 +39,8 @@ final class Integration {
 			if ( isset( Collections::callbacks()[ $name ] ) ) { $definition['permission_callback'] = static function () use ( $name ) { return Collections::available( $name ); }; }
 			if ( 'modula/read-attachment-usage' === $name ) { $definition['permission_callback'] = static function () { return Media_Folders::can_manage() && Folders_Dependency::available( 'usage' ); }; }
 			if ( isset( Attachment_Lifecycle::callbacks()[ $name ] ) ) { $definition['permission_callback'] = static function () use ( $name ) { return Media_Folders::can_manage() && Folders_Dependency::available( 'usage' ); }; }
+			if ( isset( Intake::callbacks()[ $name ] ) ) { $definition['permission_callback'] = array( Intake::class, 'can_upload' ); }
+			if ( isset( Site_Settings::callbacks()[ $name ] ) ) { $definition['permission_callback'] = array( Site_Settings::class, Site_Settings::EXTENSION === $name ? 'can_extend' : 'can_manage' ); }
 			if ( 'modula/recover-request' === $name ) { $definition['permission_callback'] = array( __CLASS__, 'can_recover' ); }
 			$definition['meta'] = array(
 				'mcp' => array( 'public' => Folders_Dependency::operation_available( $name ), 'type' => 'tool' ),
@@ -49,10 +51,11 @@ final class Integration {
 		}
 	}
 
-	public static function can_recover(): bool { return self::can_discover() || Media_Folders::can_manage(); }
+	public static function can_recover(): bool { return self::can_discover() || Media_Folders::can_manage() || Site_Settings::can_manage() || Intake::can_upload(); }
 	/** Dynamic CPT primitive follows Roles customizations instead of assuming a role name. */
 	public static function can_discover( $input = array() ): bool {
 		if ( ! get_current_user_id() ) { return false; }
+		if ( Site_Settings::can_manage() ) { return true; }
 		$types = array( 'modula-gallery' );
 		if ( Albums::available() ) { $types[] = 'modula-album'; }
 		if ( Album_Presets::available() ) { $types[] = 'defaults-albums'; }
@@ -120,7 +123,7 @@ final class Integration {
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$ability = wp_get_ability( $name );
 			$operations[] = array(
-				'name' => $name, 'status' => $ability && ( 'modula/read-attachment-usage' !== $name || Folders_Dependency::available( 'usage' ) ) && ( Batch::MEDIA !== $name || Media_Folders::can_manage() ) && ( ! isset( Attachment_Lifecycle::callbacks()[ $name ] ) || Attachment_Lifecycle::available( $name ) ) && ( ! isset( Collections::callbacks()[ $name ] ) || Collections::available( $name ) ) && ( ! isset( Media_Folders::callbacks()[ $name ] ) && ! isset( Attachments::callbacks()[ $name ] ) || Media_Folders::can_manage() ) && ( ! isset( Album_Lifecycle::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Members::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Presets::callbacks()[ $name ] ) || Album_Presets::available() ) && ( ! isset( Albums::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Presets::callbacks()[ $name ] ) || Presets::available() ) ? 'available' : 'unavailable',
+				'name' => $name, 'status' => $ability && ( ! isset( Intake::callbacks()[ $name ] ) || Intake::can_upload() ) && ( ! isset( Site_Settings::callbacks()[ $name ] ) || ( Site_Settings::EXTENSION === $name ? Site_Settings::can_extend() : Site_Settings::can_manage() ) ) && ( 'modula/read-attachment-usage' !== $name || Folders_Dependency::available( 'usage' ) ) && ( Batch::MEDIA !== $name || Media_Folders::can_manage() ) && ( ! isset( Attachment_Lifecycle::callbacks()[ $name ] ) || Attachment_Lifecycle::available( $name ) ) && ( ! isset( Collections::callbacks()[ $name ] ) || Collections::available( $name ) ) && ( ! isset( Media_Folders::callbacks()[ $name ] ) && ! isset( Attachments::callbacks()[ $name ] ) || Media_Folders::can_manage() ) && ( ! isset( Album_Lifecycle::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Members::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Presets::callbacks()[ $name ] ) || Album_Presets::available() ) && ( ! isset( Albums::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Presets::callbacks()[ $name ] ) || Presets::available() ) ? 'available' : 'unavailable',
 				'description' => $definition['description'], 'readonly' => ! Contract::is_mutation( $name ),
 				'input_schema' => $definition['input_schema'], 'output_schema' => $definition['output_schema'],
 			);

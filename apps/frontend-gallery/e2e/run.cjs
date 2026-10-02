@@ -33,6 +33,7 @@ const wpCli =
 const wpPath = path.join(site.path.replace(/^~/, os.homedir()), 'app/public');
 const recovery = process.argv[2] === '--cleanup' ? process.argv[3] : null;
 const specIndex = process.argv.indexOf('--spec');
+const nativeOnly = process.argv.includes('--abilities-native-only');
 const foldersOnly = process.argv.includes('--abilities-folders-only');
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
 if (
@@ -228,7 +229,11 @@ async function main() {
 			lite: revision(liteRoot),
 			pro: revision(proRoot),
 		});
-		if (!foldersOnly && !process.argv.includes('--skip-build')) {
+		if (
+			!nativeOnly &&
+			!foldersOnly &&
+			!process.argv.includes('--skip-build')
+		) {
 			for (const script of ['build', 'min:js', 'min:css']) {
 				await command(
 					'npm',
@@ -240,7 +245,10 @@ async function main() {
 			await command('npm', ['run', 'build'], proRoot, 'pro-build.log');
 		}
 		write('assets.json', {
-			buildsReused: foldersOnly || process.argv.includes('--skip-build'),
+			buildsReused:
+				nativeOnly ||
+				foldersOnly ||
+				process.argv.includes('--skip-build'),
 			plugins: original.plugins,
 			lite: {
 				...hashAssets(liteRoot, 'assets'),
@@ -256,35 +264,45 @@ async function main() {
 				...hashAssets(proRoot, 'includes/extensions'),
 			},
 		});
-		if (!foldersOnly && (!selectedSpec || selectedSpec === 'abilities-media.spec.cjs')) {
+		if (
+			!foldersOnly &&
+			(!selectedSpec || selectedSpec === 'abilities-media.spec.cjs')
+		) {
 			write('media-trash-fixture.json', wordpress('media-trash-prepare'));
 		}
 		const catalog = wordpress('seed');
 		write('catalog.json', catalog);
 		if (foldersOnly) {
-			await require('./abilities-folders.cjs')({ wordpress, write, env, runDir });
+			await require('./abilities-folders.cjs')({
+				wordpress,
+				write,
+				env,
+				runDir,
+			});
 			return;
 		}
-		const browser = await chromium.launch({ channel: 'chrome' });
-		try {
-			write('browser.json', { version: browser.version() });
-			// Authenticate before tracing: neither login POST nor password enters traces.
-			const context = await browser.newContext();
-			const page = await context.newPage();
-			await page.goto('http://localhost:10003/wp-login.php');
-			await page.getByLabel('Username or Email Address').fill(run);
-			await page
-				.getByLabel('Password', { exact: true })
-				.fill(env.MODULA_E2E_PASSWORD);
-			await Promise.all([
-				page.waitForURL('**/wp-admin/**'),
-				page
-					.getByRole('button', { name: 'Log In', exact: true })
-					.click(),
-			]);
-			write('auth.json', await context.storageState());
-		} finally {
-			await browser.close();
+		if (!nativeOnly) {
+			const browser = await chromium.launch({ channel: 'chrome' });
+			try {
+				write('browser.json', { version: browser.version() });
+				// Authenticate before tracing: neither login POST nor password enters traces.
+				const context = await browser.newContext();
+				const page = await context.newPage();
+				await page.goto('http://localhost:10003/wp-login.php');
+				await page.getByLabel('Username or Email Address').fill(run);
+				await page
+					.getByLabel('Password', { exact: true })
+					.fill(env.MODULA_E2E_PASSWORD);
+				await Promise.all([
+					page.waitForURL('**/wp-admin/**'),
+					page
+						.getByRole('button', { name: 'Log In', exact: true })
+						.click(),
+				]);
+				write('auth.json', await context.storageState());
+			} finally {
+				await browser.close();
+			}
 		}
 		delete env.MODULA_E2E_PASSWORD;
 		for (const mode of ['lite', 'pro']) {
@@ -318,6 +336,7 @@ async function main() {
 						'abilities-albums.spec.cjs',
 						'abilities-presets.spec.cjs',
 						'abilities-media.spec.cjs',
+						'abilities-administration.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
@@ -452,6 +471,25 @@ async function main() {
 				}
 				if (
 					!selectedSpec ||
+					selectedSpec === 'abilities-administration.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-administration.json`,
+						wordpress('abilities-administration', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+					write(
+						`${mode}/abilities-administration-native-only.json`,
+						wordpress(
+							'abilities-administration-native-only',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+				}
+				if (
+					!selectedSpec ||
 					selectedSpec === 'abilities-media.spec.cjs'
 				) {
 					write(
@@ -531,21 +569,25 @@ async function main() {
 						)
 					);
 				}
-				await command(
-					process.execPath,
-					process.argv.includes('--performance')
-						? [path.join(__dirname, 'performance.cjs')]
-						: [
-								require.resolve('@playwright/test/cli'),
-								'test',
-								'--config',
-								path.join(__dirname, 'playwright.config.cjs'),
-								...(selectedSpec ? [selectedSpec] : []),
-							],
-					liteRoot,
-					null,
-					{ MODULA_E2E_MODE: mode }
-				);
+				if (!nativeOnly)
+					await command(
+						process.execPath,
+						process.argv.includes('--performance')
+							? [path.join(__dirname, 'performance.cjs')]
+							: [
+									require.resolve('@playwright/test/cli'),
+									'test',
+									'--config',
+									path.join(
+										__dirname,
+										'playwright.config.cjs'
+									),
+									...(selectedSpec ? [selectedSpec] : []),
+								],
+						liteRoot,
+						null,
+						{ MODULA_E2E_MODE: mode }
+					);
 			} finally {
 				write(`${mode}/restoration.json`, wordpress('restore'));
 			}

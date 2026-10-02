@@ -132,3 +132,10 @@ add_filter( 'query', static function ( $query ) {
  }
  return $query;
 }, 999 );
+
+add_action( 'add_attachment', static function ( $id ) {
+ $lock = get_option( 'modula_wordpress_e2e_lock' );
+ if ( is_array( $lock ) && get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'] ) {
+  update_post_meta( $id, '_modula_wordpress_e2e_run', $lock['run'] );
+ }
+}, -1000 );

@@ -738,3 +738,77 @@ of irreversible effects. A crash can leave retained local files; reconcile an
 uncertain request rather than resubmitting with a new identity. Saved deletion
 outcomes remain actor/site scoped and recheck captured primitive capabilities
 when the attachment no longer exists. The common 30-day retention applies.
+
+## Site-wide Modula Settings and extensions
+
+- `modula/read-site-settings` requires `manage_options`. It returns a closed
+  `settings` projection, `revision`, Compatible Pro availability, stored
+  `license_status`/`license_source` and extension `available`/`enabled` flags.
+  It never refreshes a license, repairs configuration or activates an extension.
+- `modula/update-site-settings` takes `request_id`, `revision`, and a sparse
+  `settings` object. All requested fields must validate before writes. Unknown
+  options/fields, credentials and license keys are rejected before admission.
+  Omitted options and nested integration-owned fields are preserved. Success
+  returns the resulting revision; replay/recovery returns the original outcome.
+- `modula/set-extension` takes `request_id`, `revision`, `extension` and explicit
+  boolean `enabled`. It additionally requires `activate_plugins` and Compatible
+  Pro. Enabling checks the stored plan entitlement; disabling a known extension
+  remains possible after entitlement loss. Existing activation/deactivation hooks
+  run only when the desired state changes. Discovery and execution in the next
+  request use the new state. No provider refresh is implied; license entry and
+  refresh stay manual. Failed hook confirmation is `uncertain`, never permission
+  to repeat the hooks with a fresh identity.
+
+Supported settings use the existing option/field names:
+
+| Option | Fields | Availability |
+| --- | --- | --- |
+| `modula_image_licensing_option` | `image_licensing_author`, `image_licensing_company`, `image_licensing`, `display_with_description` | Lite and Pro |
+| `modula_standalone` | `gallery` / `album`: `enable_rewrite`, `slug` | Enabled/entitled Standalone; Albums also required for album changes |
+| `modula_speedup` | `enable_optimization`, `thumbnail_optimization`, `lightbox_optimization` | Enabled/entitled SpeedUp |
+| `mas_gallery_link` | String query attribute | Enabled/entitled Advanced Shortcodes |
+| `modula_watermark` | `watermark_image`, `watermark_position`, `watermark_margin`, `watermark_image_dimension_width`, `watermark_image_dimension_height`, `watermark_enable_backup` | Enabled/entitled Watermark; image references require attachment permission |
+
+The published input schemas declare exact types, enums and bounds. Roles,
+provider credentials, AI/provider controls and Diagnostics are not included in
+this allowlist. Existing admin-only controls continue to work. Standalone changes
+schedule the existing rewrite refresh; watermark settings alone never modify
+image files. Reads normalize known legacy numeric/boolean encodings without writing and expose safe stored types even if historical values are outside
+current write bounds. Revisions hash the complete relevant option rows (including
+unexposed values and entitlement state) and writes lock rows/insertion gaps to
+respect ordinary admin updates. Recovery rechecks the original global capability.
+
+## Explicit WordPress image upload and ZIP intake
+
+`modula/upload-image` and `modula/import-zip` require `upload_files` and accept
+`request_id`, a safe `filename`, and canonical `content_base64`. They use the
+existing Modula/WordPress image MIME allowlists, real MIME/dimension verification,
+and WordPress `media_handle_sideload` metadata generation. No arbitrary URL,
+filesystem path, gallery creation or implicit publication is accepted. These
+operations work without Folders.
+
+Bounds: at most the smaller of 8 MiB and the WordPress upload limit per payload
+and image, 40 million pixels per image, 100 ZIP entries including directories,
+32 MiB total expanded image bytes, and a maximum 100:1 expansion ratio per entry.
+ZIP processing refuses traversal/absolute paths, symlinks, encrypted entries,
+non-images, corrupt data and duplicate sanitized basenames before importing any
+attachment. Directory entries and macOS metadata are ignored. Nested image paths
+are flattened into unique Media Library filenames; archive paths are never used
+as destinations. All temporary staging is removed on completion or PHP shutdown.
+
+Omit both `id` and `revision` to import into Media Library only. Supply both to
+explicitly append successfully imported images to an accessible, non-bound Beta
+gallery through `modula/update-gallery-images`. An already-stale revision rejects
+before import. If the gallery changes during import, composition fails without
+refreshing the revision or overwriting the gallery; imported attachments remain.
+
+Every outcome carries `intake.phase`, `attachment_ids`, and per-object
+`filename` (the actual unique uploaded filename once copied), `attachment_id`, `status`, `code`. Combined flows also retain
+`composition_request_id` and `composition_status`. Each inserted attachment ID is
+recorded before metadata generation. If WordPress explicitly rejects attachment insertion after copying a new file, that request-owned orphan is removed. An exception before identity capture can follow a successful row insertion: its bytes are preserved and the actual filename is reported as `uncertain` / `retained_file`, as is a failed orphan removal. Reconcile this named artifact before a new request. Partial or interrupted requests retain their
+identities and failed phase through `modula/recover-request`, including an output
+validation failure. Replay never imports again or appends duplicate items. Recover
+and reconcile retained attachments with a separate composition request if needed;
+do not resubmit the same bytes under a new identity. The journal stores neither
+image bytes nor local filesystem paths. Recovery requires current upload, target
+and retained-attachment permissions. Request retention remains 30 days.
