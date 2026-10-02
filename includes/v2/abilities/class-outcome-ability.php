@@ -18,10 +18,10 @@ final class Outcome_Ability extends \WP_Ability {
 				}
 			}
 		}
-		if ( ! in_array( $this->get_name(), array( Batch::OPERATION, Presets::BATCH ), true ) && 'modula/delete-gallery-preset' !== $this->get_name() && ! in_array( $this->get_name(), Lifecycle::operations(), true ) && Contract::is_mutation( $this->get_name() ) && ! Settings_Contract::strict_types( $input, Contract::definitions()[ $this->get_name() ]['input_schema'] ) ) {
+		if ( ! in_array( $this->get_name(), array( Batch::OPERATION, Presets::BATCH, Album_Presets::BATCH ), true ) && 'modula/delete-gallery-preset' !== $this->get_name() && ! in_array( $this->get_name(), array_merge( Lifecycle::operations(), Album_Lifecycle::operations() ), true ) && Contract::is_mutation( $this->get_name() ) && ! Settings_Contract::strict_types( $input, Contract::definitions()[ $this->get_name() ]['input_schema'] ) ) {
 			return new \WP_Error( 'ability_invalid_input', 'Patch fields require their declared JSON types and current feature availability.' );
 		}
-		if ( in_array( $this->get_name(), array( Batch::OPERATION, Presets::BATCH ), true ) && is_array( $input['targets'] ?? null ) ) {
+		if ( in_array( $this->get_name(), array( Batch::OPERATION, Presets::BATCH, Album_Presets::BATCH ), true ) && is_array( $input['targets'] ?? null ) ) {
 			foreach ( $input['targets'] as $target ) { if ( ! is_int( $target['id'] ?? null ) ) { return new \WP_Error( 'ability_invalid_input', 'Each batch target needs an integer gallery identity.' ); } }
 		}
 		return parent::validate_input( $input );

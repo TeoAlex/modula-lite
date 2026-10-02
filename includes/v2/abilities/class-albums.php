@@ -13,6 +13,23 @@ final class Albums {
 	public static function available(): bool {
 		return Settings_Contract::extension( 'modula-albums' ) && class_exists( Meta_Sync::class );
 	}
+	/** Validate active stored settings without treating dormant defaults as feature use. */
+	public static function validate_configuration( array $settings ) {
+		$defaults = Sanitizer::sanitize_grouped( array() );
+		$normalized_defaults = Sanitizer::sanitize_grouped( $defaults );
+		$active = array();
+		$readable = Contract::settings_schema( \Modula_Pro\Extensions\Albums\V2\Registry::get_schema() );
+		foreach ( $settings as $group => $fields ) {
+			if ( ! is_array( $fields ) ) { return new \WP_Error( 'invalid_album_settings', 'Invalid stored album settings.' ); }
+			foreach ( $fields as $key => $value ) {
+				// Opaque integration-owned keys are preserved, never interpreted as features.
+				if ( ! isset( $readable['properties'][$group]['properties'][$key] ) || ! array_key_exists( $key, $defaults[$group] ?? array() ) ) { continue; }
+				if ( $value === $defaults[$group][$key] || $value === $normalized_defaults[$group][$key] ) { continue; }
+				$active[$group][$key] = $value;
+			}
+		}
+		return $active ? \Modula_Pro\Extensions\Albums\V2\Settings_Writer::validate_patch( 0, $active ) : true;
+	}
 	public static function mutations(): array { return array( 'modula/create-album', 'modula/update-album' ); }
 	public static function callbacks(): array {
 		return array( 'modula/list-albums' => array( self::class, 'listing' ), 'modula/read-album' => array( self::class, 'read' ), 'modula/create-album' => array( self::class, 'create' ), 'modula/update-album' => array( self::class, 'update' ) );

@@ -1,10 +1,11 @@
 <?php
 /** Album abilities through the real native API and owned fixture lifecycle. */
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI || ! isset( $state['run'] ) || $state['run'] !== getenv( 'MODULA_E2E_RUN' ) ) { exit( 1 ); }
-$users = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
-wp_set_current_user( $users[0] );
+$actor = get_user_by( 'login', $run );
+wp_set_current_user( $actor->ID );
 function modula_album_assert( $ok, $message ) { if ( ! $ok ) { WP_CLI::error( $message ); } }
 $abilities = wp_get_abilities();
+modula_album_assert( isset( $abilities['modula/duplicate-album'] ), 'Native album lifecycle must be registered.' );
 modula_album_assert( isset( $abilities['modula/update-album-members'] ), 'Native album membership operation must be registered.' );
 modula_album_assert( isset( $abilities['modula/create-album-preset'] ), 'Native album preset lifecycle must be registered.' );
 modula_album_assert( isset( $abilities['modula/create-album'] ), 'Native create-album must be registered.' );
@@ -174,4 +175,7 @@ set_error_handler( static function ( $level, $message ) use ( &$read_warnings ) 
 try { $vanished_read = $abilities['modula/read-album-members']->execute( array( 'id' => $vanishing ) ); }
 finally { restore_error_handler(); remove_filter( 'query', $delete_during_read ); }
 modula_album_assert( ! $armed && is_wp_error( $vanished_read ) && 'modula_read_conflict' === $vanished_read->get_error_code() && ! $read_warnings, 'Deletion during member read returns a conflict without warnings.' );
+require __DIR__ . '/abilities-album-lifecycle.php';
+modula_album_assert( isset( $abilities['modula/apply-album-preset'] ), 'Native album preset application must be registered.' );
+require __DIR__ . '/abilities-album-application.php';
 modula_e2e_output( array( 'input' => $input, 'outcome' => $out, 'patch' => $patched, 'page' => get_permalink( $page ), 'adapter_loaded' => class_exists( '\WP\MCP\Core\McpAdapter' ) ) );

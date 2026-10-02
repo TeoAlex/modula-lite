@@ -24,7 +24,7 @@ final class Integration {
 
 	public static function register_abilities(): void {
 		$callbacks = array( Batch::OPERATION => array( Batch::class, 'execute' ), Embedded::OPERATION => array( Embedded::class, 'execute' ), Composition::OPERATION => array( Composition::class, 'execute' ), 'modula/update-gallery' => array( Update::class, 'execute' ), 'modula/create-gallery' => array( Creation::class, 'execute' ), 'modula/recover-request' => array( Requests::class, 'recover' ), 'modula/discover' => 'discover', 'modula/list-galleries' => 'list_galleries', 'modula/read-gallery' => 'read_gallery' );
-		$callbacks = array_merge( $callbacks, Album_Members::callbacks(), Albums::callbacks(), Presets::callbacks(), Album_Presets::callbacks() );
+		$callbacks = array_merge( $callbacks, Album_Lifecycle::callbacks(), Album_Members::callbacks(), Albums::callbacks(), Presets::callbacks(), Album_Presets::callbacks() );
 		foreach ( Lifecycle::operations() as $name ) { $callbacks[ $name ] = array( Lifecycle::class, explode( '-', substr( $name, 7 ) )[0] ); }
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$definition['category'] = 'modula';
@@ -36,7 +36,7 @@ final class Integration {
 			$definition['permission_callback'] = array( __CLASS__, 'modula/read-gallery' === $name ? 'can_read_gallery' : 'can_discover' );
 			$definition['meta'] = array(
 				'mcp' => array( 'public' => true, 'type' => 'tool' ),
-				'annotations' => array( 'readonly' => $readonly, 'destructive' => in_array( $name, array( 'modula/trash-gallery', 'modula/delete-gallery', 'modula/delete-gallery-preset', 'modula/delete-album-preset' ), true ), 'idempotent' => true ),
+				'annotations' => array( 'readonly' => $readonly, 'destructive' => in_array( $name, array( 'modula/trash-album', 'modula/delete-album', 'modula/trash-gallery', 'modula/delete-gallery', 'modula/delete-gallery-preset', 'modula/delete-album-preset' ), true ), 'idempotent' => true ),
 				'show_in_rest' => true,
 			);
 			wp_register_ability( $name, $definition );
@@ -113,7 +113,7 @@ final class Integration {
 		foreach ( Contract::definitions() as $name => $definition ) {
 			$ability = wp_get_ability( $name );
 			$operations[] = array(
-				'name' => $name, 'status' => $ability && ( ! isset( Album_Members::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Presets::callbacks()[ $name ] ) || Album_Presets::available() ) && ( ! isset( Albums::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Presets::callbacks()[ $name ] ) || Presets::available() ) ? 'available' : 'unavailable',
+				'name' => $name, 'status' => $ability && ( ! isset( Album_Lifecycle::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Members::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Presets::callbacks()[ $name ] ) || Album_Presets::available() ) && ( ! isset( Albums::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Presets::callbacks()[ $name ] ) || Presets::available() ) ? 'available' : 'unavailable',
 				'description' => $definition['description'], 'readonly' => ! Contract::is_mutation( $name ),
 				'input_schema' => $definition['input_schema'], 'output_schema' => $definition['output_schema'],
 			);

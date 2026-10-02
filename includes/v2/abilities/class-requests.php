@@ -81,10 +81,10 @@ final class Requests {
 			return self::replay( $input, $record, $operation );
 		}
 		$record = array( 'operation' => $operation, 'fingerprint' => self::fingerprint( $input, $operation ), 'started' => self::now(), 'status' => 'in_progress', 'attachment_ids' => Embedded::OPERATION === $operation ? Embedded::referenced_attachment_ids( $input['item_changes'] ) : ( 'modula/create-gallery' === $operation ? $input['attachment_ids'] : ( Composition::OPERATION === $operation ? Composition::referenced_attachment_ids( $input['changes'] ) : array() ) ), 'publication' => is_string( $input['status'] ?? ( $input['metadata']['status'] ?? null ) ) ? ( $input['status'] ?? $input['metadata']['status'] ) : '', 'target' => $input['id'] ?? 0 );
-		if ( in_array( $operation, array( Batch::OPERATION, Presets::BATCH ), true ) ) {
+		if ( in_array( $operation, array( Batch::OPERATION, Presets::BATCH, Album_Presets::BATCH ), true ) ) {
 			$record['targets'] = array_map( static function ( $target ) { return array( 'id' => $target['id'], 'publication' => is_string( $target['metadata']['status'] ?? null ) ? $target['metadata']['status'] : '' ); }, $input['targets'] );
 		}
-		if ( in_array( $operation, Lifecycle::operations(), true ) ) {
+		if ( in_array( $operation, array_merge( Lifecycle::operations(), Album_Lifecycle::operations() ), true ) ) {
 			$record['required_caps'] = array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) );
 		}
 		if ( in_array( $operation, array_merge( Presets::mutations(), Album_Presets::mutations() ), true ) ) {
@@ -154,13 +154,13 @@ final class Requests {
 		if ( ! $record ) {
 			return self::outcome( $request, 'not_found', 'request_not_found', 'No request exists for this actor and site.' );
 		}
-		if ( in_array( $record['operation'], array( Batch::OPERATION, Presets::BATCH ), true ) ) {
+		if ( in_array( $record['operation'], array( Batch::OPERATION, Presets::BATCH, Album_Presets::BATCH ), true ) ) {
 			if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) { return self::outcome( $request, 'expired', 'request_expired', 'This batch identity cannot execute again.', $record['operation'] ); }
 			return Batch::recover( $request, $record );
 		}
 		// Identity is never an access token. Recheck the original operation and every target.
 		$preset = in_array( $record['operation'], array_merge( Presets::mutations(), Album_Presets::mutations() ), true );
-		$album = Album_Members::OPERATION === $record['operation'] || in_array( $record['operation'], Albums::mutations(), true );
+		$album = Album_Presets::APPLY === $record['operation'] || in_array( $record['operation'], Album_Lifecycle::operations(), true ) || Album_Members::OPERATION === $record['operation'] || in_array( $record['operation'], Albums::mutations(), true );
 		if ( ! self::can_recover_record( $record ) ) {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, resource and attachment permissions are required.', $record['operation'] );
 		}
@@ -189,6 +189,7 @@ final class Requests {
 
 	private static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
+		if ( in_array( $operation, Album_Lifecycle::operations(), true ) ) { return Album_Lifecycle::can_recover( $record ); }
 		if ( Album_Members::OPERATION === $operation ) { return Album_Members::can_recover( $record ); }
 		if ( in_array( $operation, Album_Presets::mutations(), true ) ) { return Album_Presets::can_recover( $record ); }
 		if ( in_array( $operation, Presets::mutations(), true ) ) { return Presets::can_recover( $record ); }

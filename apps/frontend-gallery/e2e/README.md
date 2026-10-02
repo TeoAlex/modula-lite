@@ -583,3 +583,35 @@ chooser compatibility, MCP composition and concurrent stale-write rejection,
 editor reopen and anonymous member order/spans. Album presets created by the
 owned actor are included in cleanup even when HTTP creation loses its response.
 The runner records the `debug.log` byte delta and warning/fatal counts per run.
+
+### Album lifecycle and album preset application
+
+`abilities-albums.spec.cjs` also covers `read-album-lifecycle`, `duplicate-album`,
+`trash-album`, `restore-album`, `delete-album`, `apply-album-preset` and
+`apply-album-presets` through native and authenticated official MCP calls.
+Lifecycle writes use the graph revision from `read-album-lifecycle`, which works
+for trashed albums too. Copies are root albums containing the same member
+references and configuration; nested children keep their original parent.
+Trash/restore retain references. Permanent deletion prunes references from Beta
+albums and detaches Beta children to root, refusing changes to classic objects.
+Member objects and media bytes are never deleted by these operations.
+
+Preset application uses source preset and target album document revisions from
+`read-album-preset` and `read-album`. Single-target input includes `request_id`,
+`id`, `revision`, `preset_id` and `preset_revision`. Batch input includes the same
+source identity/revision and 1–25 distinct `targets` with `id` and `revision`.
+Replacement keeps member order/spans, classic references, parentage and omitted
+password protection. Sorting follows the preset. Unavailable active source
+configuration is refused. Each target has a retained result: resubmit the exact
+batch input to resume pending work; retry rejected/conflicted targets with fresh
+revisions and a new identity. Successful targets are never automatically applied
+again. Recovery rechecks current resource permissions and extension availability.
+
+The native journey interrupts a real batch at its committed-target hook, edits
+that completed target through the editor REST interface and changes the source,
+then proves resumption preserves the edit and refuses the changed source. It
+uses a controlled exception, not process termination. Browser checks reopen the
+Albums editor, verify anonymous composition/settings and lifecycle visibility,
+replay deletion after the target disappears, and exercise Lite/permission denial.
+The normal fixture ownership, site lock, asset hashes, cleanup and debug-log
+checks apply. These checks do not authorize or prove production behavior.

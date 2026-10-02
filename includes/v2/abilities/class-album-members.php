@@ -40,7 +40,7 @@ final class Album_Members {
 		return Members_Document::sanitize_members_list( is_array( $classic ) ? $classic : array() );
 	}
 	/** Conservative graph token locks all album rows, metadata ranges, and hierarchy insertion gaps. */
-	private static function graph( bool $lock = false ): array {
+	public static function graph( bool $lock = false ): array {
 		global $wpdb;
 		$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'modula-album' ORDER BY ID" . ( $lock ? ' FOR UPDATE' : '' ) );
 		if ( $wpdb->last_error ) { throw new \RuntimeException( 'Album graph unavailable.' ); }
@@ -53,7 +53,7 @@ final class Album_Members {
 		}
 		return $graph;
 	}
-	private static function token( array $graph ): string { return hash( 'sha256', wp_json_encode( $graph ) ); }
+	public static function token( array $graph ): string { return hash( 'sha256', wp_json_encode( $graph ) ); }
 	public static function read( array $input ) {
 		$id = $input['id'];
 		if ( ! self::target( $id ) ) { return new \WP_Error( 'modula_forbidden', 'An accessible Beta album outside trash is required.' ); }

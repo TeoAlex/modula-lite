@@ -5,9 +5,6 @@ const path = require('path');
 const dir = process.env.MODULA_E2E_RUN_DIR;
 const mode = process.env.MODULA_E2E_MODE;
 const catalog = JSON.parse(fs.readFileSync(path.join(dir, 'catalog.json')));
-const result = JSON.parse(
-	fs.readFileSync(path.join(dir, mode, 'abilities-albums.json'))
-);
 const nativeOnly = JSON.parse(
 	fs.readFileSync(path.join(dir, mode, 'abilities-albums-native-only.json'))
 );
@@ -56,8 +53,12 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 	const id = catalog.albums.abilityAlbum.id;
 	const api = (route, method = 'GET', data) =>
 		page.evaluate(
-			async ({ route, method, data }) =>
-				window.wp.apiFetch({ path: route, method, data }),
+			async ({ route: apiRoute, method: apiMethod, data: apiData }) =>
+				window.wp.apiFetch({
+					path: apiRoute,
+					method: apiMethod,
+					data: apiData,
+				}),
 			{ route, method, data }
 		);
 	const members = await api(`/modula/v2/album/${id}/members`);
@@ -411,7 +412,9 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 	const visitor = await evidence.anonymous();
 	try {
 		expect(
-			await api(`/modula/v2/album/${catalog.albums.betaMerge.id}/settings`)
+			await api(
+				`/modula/v2/album/${catalog.albums.betaMerge.id}/settings`
+			)
 		).toEqual(sharedSettings);
 		const publicPage = await visitor.newPage();
 		await publicPage.goto(catalog.pages.abilityAlbum);
@@ -450,6 +453,214 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 		await evidence.capture(page, 'abilities-album-editor');
 		await testInfo.attach('album-mcp-outcome', {
 			body: JSON.stringify(out, null, 2),
+			contentType: 'application/json',
+		});
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('Album lifecycle and preset application through MCP preserve public composition', async ({
+	page,
+	evidence,
+}, testInfo) => {
+	await page.goto(catalog.galleries.visible.editor);
+	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+	const session = (
+		await mcp(page, 'initialize', {
+			protocolVersion: '2025-06-18',
+			capabilities: {},
+			clientInfo: { name: 'Album lifecycle E2E', version: '1' },
+		})
+	).session;
+	const prefix = process.env.MODULA_E2E_RUN + '-mcp-life';
+	const id = catalog.albums?.abilityAlbum?.id || catalog.galleries.visible.id;
+	if (mode === 'lite') {
+		for (const name of [
+			'modula/duplicate-album',
+			'modula/apply-album-preset',
+		]) {
+			const input = {
+				request_id: prefix + name.split('/')[1],
+				id,
+				revision: '0'.repeat(64),
+				...(name.includes('duplicate')
+					? { status: 'draft' }
+					: { preset_id: id, preset_revision: '0'.repeat(64) }),
+			};
+			expect((await call(page, name, input, session)).status).toBe(
+				'forbidden'
+			);
+		}
+		return;
+	}
+	const api = (route) =>
+		page.evaluate(
+			(apiPath) => window.wp.apiFetch({ path: apiPath }),
+			route
+		);
+	const originalMembers = (
+		await call(page, 'modula/read-album-members', { id }, session)
+	).members;
+	const lifeRead = await call(
+		page,
+		'modula/read-album-lifecycle',
+		{ id },
+		session
+	);
+	const duplicateInput = {
+		request_id: prefix + '-duplicate',
+		id,
+		revision: lifeRead.revision,
+		status: 'draft',
+	};
+	const concurrentCopies = await Promise.all(
+		[0, 1].map(() =>
+			call(page, 'modula/duplicate-album', duplicateInput, session)
+		)
+	);
+	expect(concurrentCopies.map((row) => row.status)).toContain('succeeded');
+	for (const row of concurrentCopies) {
+		expect(['succeeded', 'in_progress']).toContain(row.status);
+	}
+	const duplicate = await call(
+		page,
+		'modula/duplicate-album',
+		duplicateInput,
+		session
+	);
+	for (const row of concurrentCopies.filter(
+		(entry) => entry.status === 'succeeded'
+	)) {
+		expect(row.album.id).toBe(duplicate.album.id);
+	}
+	expect(duplicate.status).toBe('succeeded');
+	expect(
+		await call(page, 'modula/duplicate-album', duplicateInput, session)
+	).toEqual(duplicate);
+	const copyId = duplicate.album.id;
+	await page.goto(duplicate.album.editor_url);
+	await expect(page.locator('#modula-album-takeover-root')).toBeVisible();
+	expect(
+		(await call(page, 'modula/read-album-members', { id: copyId }, session))
+			.members
+	).toEqual(originalMembers);
+	const preset = await call(
+		page,
+		'modula/create-album-preset',
+		{
+			request_id: prefix + '-preset',
+			title: 'MCP apply album',
+			status: 'publish',
+			sorting: 'manual',
+			settings: { layout: { gutter: 43 } },
+		},
+		session
+	);
+	expect(preset.status).toBe('succeeded');
+	const source = {
+		preset_id: preset.preset.id,
+		preset_revision: preset.preset.revision,
+	};
+	const read = await call(page, 'modula/read-album', { id }, session);
+	const batch = {
+		request_id: prefix + '-batch',
+		...source,
+		targets: [
+			{ id, revision: read.album.revision },
+			{ id: copyId, revision: '0'.repeat(64) },
+		],
+	};
+	const applied = await call(
+		page,
+		'modula/apply-album-presets',
+		batch,
+		session
+	);
+	expect(applied.status).toBe('partial');
+	expect(applied.targets.map((row) => row.status)).toEqual([
+		'succeeded',
+		'conflict',
+	]);
+	expect(
+		await call(page, 'modula/apply-album-presets', batch, session)
+	).toEqual(applied);
+	await page.goto(applied.targets[0].album.editor_url);
+	await expect(page.locator('#modula-album-takeover-root')).toBeVisible();
+	expect((await api(`/modula/v2/album/${id}/settings`)).layout.gutter).toBe(
+		43
+	);
+	expect(
+		(await call(page, 'modula/read-album-members', { id }, session)).members
+	).toEqual(originalMembers);
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		const publicCheck = async (visible) => {
+			await publicPage.goto(catalog.pages.abilityAlbum);
+			const root = publicPage.locator(`#jtg-album-${id}`);
+			if (!visible) {
+				await expect(root).toHaveCount(0);
+				return;
+			}
+			await expect(root).toBeVisible();
+			expect(
+				JSON.parse(await root.getAttribute('data-config')).gutter
+			).toBe(43);
+			expect(
+				await root
+					.locator('.modula-item a[data-gallery-id]')
+					.evaluateAll((nodes) =>
+						nodes.map((node) => Number(node.dataset.galleryId))
+					)
+			).toEqual(originalMembers.map((row) => row.id));
+		};
+		await publicCheck(true);
+		const mutate = async (verb, status) => {
+			const current = await call(
+				page,
+				'modula/read-album-lifecycle',
+				{ id },
+				session
+			);
+			const input = {
+				request_id: prefix + '-' + verb,
+				id,
+				revision: current.revision,
+				...(status ? { status } : {}),
+			};
+			const result = await call(
+				page,
+				`modula/${verb}-album`,
+				input,
+				session
+			);
+			expect(result.status).toBe('succeeded');
+			expect(
+				await call(page, `modula/${verb}-album`, input, session)
+			).toEqual(result);
+			return result;
+		};
+		await mutate('trash');
+		await publicCheck(false);
+		const restored = await mutate('restore', 'publish');
+		await publicCheck(true);
+		await page.goto(restored.album.editor_url);
+		await expect(page.locator('#modula-album-takeover-root')).toBeVisible();
+		expect(
+			(await call(page, 'modula/read-album-members', { id }, session))
+				.members
+		).toEqual(originalMembers);
+		await evidence.capture(publicPage, 'album-lifecycle-restored');
+		await mutate('delete');
+		await publicCheck(false);
+		const denied = await visitor.request.get(
+			'/wp-json/wp-abilities/v1/abilities/modula/recover-request/run?' +
+				new URLSearchParams({ 'input[request_id]': prefix + '-delete' })
+		);
+		expect([401, 403]).toContain(denied.status());
+		await testInfo.attach('album-lifecycle-and-application', {
+			body: JSON.stringify({ duplicate, applied }),
 			contentType: 'application/json',
 		});
 	} finally {

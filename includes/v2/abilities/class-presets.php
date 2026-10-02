@@ -16,11 +16,11 @@ class Presets {
 	public const BATCH = 'modula/apply-gallery-presets';
 	protected static function name( string $verb ): string { return 'modula/' . $verb . '-' . static::FAMILY . '-preset' . ( 'list' === $verb ? 's' : '' ); }
 	public static function available(): bool { return Settings_Contract::extension( 'modula-defaults' ) && class_exists( Preset_Storage::class ); }
-	public static function mutations(): array { return array( static::name( 'create' ), static::name( 'update' ), static::name( 'delete' )) + ( 'gallery' === static::FAMILY ? array( 3 => static::APPLY, 4 => static::BATCH ) : array() ); }
+	public static function mutations(): array { return array( static::name( 'create' ), static::name( 'update' ), static::name( 'delete' ), static::APPLY, static::BATCH ); }
 	public static function callbacks(): array {
 		$out = array();
 		foreach ( array( 'list' => 'listing', 'read' => 'read', 'create' => 'create', 'update' => 'update', 'delete' => 'delete' ) as $verb => $method ) { $out[ 'modula/' . $verb . '-' . static::FAMILY . '-preset' . ( 'list' === $verb ? 's' : '' ) ] = array( static::class, $method ); }
-		return $out + ( 'gallery' === static::FAMILY ? array( static::APPLY => array( static::class, 'apply' ), static::BATCH => array( static::class, 'batch' ) ) : array() );
+		return $out + array( static::APPLY => array( static::class, 'apply' ), static::BATCH => array( static::class, 'batch' ) );
 	}
 	public static function summary_schema(): array {
 		return Contract::object( array( 'id' => array( 'type' => 'integer' ), 'title' => array( 'type' => 'string' ), 'status' => array( 'type' => 'string' ), 'editor_url' => array( 'type' => 'string' ), 'revision' => Contract::revision_schema() ), array( 'id', 'title', 'status', 'editor_url', 'revision' ) );
@@ -41,7 +41,6 @@ class Presets {
 			static::APPLY => Contract::object( $identity + $source, array_keys( $identity + $source ) ),
 			static::BATCH => $batch,
 		);
-		if ( 'album' === static::FAMILY ) { unset( $inputs[static::APPLY], $inputs[static::BATCH] ); }
 		$out = array();
 		foreach ( $inputs as $name => $input ) {
 			$output = Contract::outcome_schema();
@@ -50,7 +49,7 @@ class Presets {
 				$preset = static::summary_schema(); $preset['properties'] += array( 'settings' => static::read_settings_schema(), 'sorting' => array( 'type' => 'string' ) );
 				$output = Contract::object( array( 'schema_version' => array( 'type' => 'string' ), 'preset' => $preset ), array( 'schema_version', 'preset' ) );
 			}
-			$out[ $name ] = array( 'label' => str_replace( array( 'modula/', '-' ), array( '', ' ' ), $name ), 'description' => 'album' === static::FAMILY ? 'Requires enabled, entitled Defaults and Albums and current preset permissions. Paginated pure reads; explicit draft/publish creation. Supplied settings replace preset configuration; omitted fields and sorting are preserved. Revision-protected CRUD with 30-day recovery. Does not apply presets or change album members.' : 'Requires enabled, entitled Defaults and current preset permissions. Pure paginated reads. Explicit draft/publish creation; updates replace supplied settings and preserve omitted sorting. Application replaces gallery settings/sorting while keeping membership and attachment text. Source and target revisions are mandatory. 1–25 batch targets retain individual 30-day outcomes; resume unchanged input for pending targets only.', 'input_schema' => $input, 'output_schema' => $output );
+			$out[ $name ] = array( 'label' => str_replace( array( 'modula/', '-' ), array( '', ' ' ), $name ), 'description' => 'album' === static::FAMILY ? 'Requires enabled, entitled Defaults and Albums and current preset permissions. Paginated pure reads; explicit draft/publish creation. Supplied settings replace preset configuration; omitted fields and sorting are preserved. Revision-protected CRUD with 30-day recovery. Application replaces settings and sorting while preserving members, hierarchy and omitted protection. Source and target document revisions required. Batches accept 1–25 targets with per-target recovery; resume unchanged input for pending targets only.' : 'Requires enabled, entitled Defaults and current preset permissions. Pure paginated reads. Explicit draft/publish creation; updates replace supplied settings and preserve omitted sorting. Application replaces gallery settings/sorting while keeping membership and attachment text. Source and target revisions are mandatory. 1–25 batch targets retain individual 30-day outcomes; resume unchanged input for pending targets only.', 'input_schema' => $input, 'output_schema' => $output );
 		}
 		return $out;
 	}
@@ -62,7 +61,7 @@ class Presets {
 	}
 	public static function can_recover( array $record ): bool {
 		if ( ! static::can_access() ) { return false; }
-		if ( static::APPLY === $record['operation'] ) { return static::can_access( $record['preset_id'] ) && Update::can_update( $record['target'] ); }
+		if ( static::APPLY === $record['operation'] ) { return static::can_access( $record['preset_id'] ) && static::target_access( $record['target'] ); }
 		if ( static::name( 'delete' ) === $record['operation'] ) {
 			foreach ( $record['required_caps'] as $cap ) { if ( ! current_user_can( $cap ) ) { return false; } }
 			return ! get_post( $record['target'] ) || ( static::can_access( $record['target'] ) && current_user_can( 'delete_post', $record['target'] ) );
@@ -117,6 +116,18 @@ class Presets {
 	protected static function save_settings( int $id, array $settings, string $sorting ) { return Preset_Storage::save_preset_grouped( $id, $settings, $sorting ); }
 	protected static function settings_confirmed( int $id, array $settings ): bool { return Sanitizer::sanitize_grouped( $settings ) === json_decode( (string) get_post_meta( $id, Meta_Sync::SETTINGS_V2_META_KEY, true ), true ); }
 
+
+	protected static function target_access( int $id ): bool { return Update::can_update( $id ); }
+	protected static function eligible_target( int $id ): bool { return Beta_Settings::is_beta_gallery( $id ) && 'trash' !== get_post_status( $id ) && ! get_post_meta( $id, '_modula_bind_target_type', true ); }
+	protected static function target_revision( int $id, bool $lock = false ): string { return Revision::state( $id, $lock ); }
+	protected static function target_summary( int $id ): array { return Integration::gallery( get_post( $id ) ) + array( 'revision' => Revision::state( $id ) ); }
+	protected static function apply_settings( int $id, int $source ) {
+		$members = get_post_meta( $id, 'modula-images', true );
+		$saved = Meta_Sync::with_canonical_gallery_write( $id, static function () use ( $id, $source ) { return Preset_Storage::apply_preset_to_gallery( $id, $source, false ); } );
+		return $members !== get_post_meta( $id, 'modula-images', true ) ? new \WP_Error( 'members_changed', 'Preset changed member composition.' ) : $saved;
+	}
+	protected static function application_confirmed( int $id, array $settings, $saved ): bool { return static::settings_confirmed( $id, $settings ); }
+
 	public static function create( array $input ): array { return static::write( $input, 'create' ); }
 	public static function update( array $input ): array { return static::write( $input, 'update' ); }
 	public static function delete( array $input ): array { $input['id'] = (int) $input['id']; return static::write( $input, 'delete' ); }
@@ -131,8 +142,8 @@ class Presets {
 		$apply = 'apply' === $verb; $create = 'create' === $verb;
 		$source = $apply ? $input['preset_id'] : $id;
 		$outcome = static function ( $status, $code = '', $message = '' ) use ( $request, $operation ) { return Requests::outcome( $request, $status, $code, $message, $operation ); };
-		if ( ! static::can_access( $source, $input['status'] ?? '', $create ) || ( $apply && ! Update::can_update( $id ) ) || ( 'delete' === $verb && ! current_user_can( 'delete_post', $id ) ) ) { return $outcome( 'forbidden', 'current_permission_denied', 'Current preset, target and operation permissions are required.' ); }
-		if ( $apply && ( ! Beta_Settings::is_beta_gallery( $id ) || 'trash' === get_post_status( $id ) || get_post_meta( $id, '_modula_bind_target_type', true ) ) ) { return $outcome( 'rejected', 'unsupported_target', 'Preset application requires a Beta gallery outside trash without a bind target.' ); }
+		if ( ! static::can_access( $source, $input['status'] ?? '', $create ) || ( $apply && ! static::target_access( $id ) ) || ( 'delete' === $verb && ! current_user_can( 'delete_post', $id ) ) ) { return $outcome( 'forbidden', 'current_permission_denied', 'Current preset, target and operation permissions are required.' ); }
+		if ( $apply && ! static::eligible_target( $id ) ) { return $outcome( 'rejected', 'unsupported_target', 'Preset application requires an eligible Beta target outside trash.' ); }
 		if ( isset( $input['title'] ) && '' === trim( sanitize_text_field( $input['title'] ) ) ) { return $outcome( 'rejected', 'invalid_title', 'Provide a nonempty title.' ); }
 		if ( 'update' === $verb && ! array_intersect( array_keys( $input ), array( 'title', 'status', 'settings', 'sorting' ) ) ) { return $outcome( 'rejected', 'empty_patch', 'Provide preset fields to change.' ); }
 		$existing = Requests::claim( $input, $operation );
@@ -141,13 +152,13 @@ class Presets {
 		try {
 			Revision::begin(); $transaction = true;
 			if ( $create ) { Revision::document( 0, true ); }
-			$revision = $create ? '' : ( $apply ? Revision::state( $id, true ) : Revision::document( $id, true ) );
+			$revision = $create ? '' : ( $apply ? static::target_revision( $id, true ) : Revision::document( $id, true ) );
 			$source_revision = $apply ? Revision::document( $source, true ) : '';
 			if ( ! $create && ( ! hash_equals( $revision, $input['revision'] ) || ( $apply && ! hash_equals( $source_revision, $input['preset_revision'] ) ) ) ) {
 				Revision::end( false ); $transaction = false;
 				return Requests::finish( $request, $outcome( 'conflict', 'stale_revision', 'Read and reconcile both the source preset and target before a new request.' ) );
 			}
-			if ( ! static::can_access( $source, $input['status'] ?? '', $create ) || ( $apply && ! Update::can_update( $id ) ) || ( 'delete' === $verb && ! current_user_can( 'delete_post', $id ) ) ) { throw new \RuntimeException( 'Access changed.' ); }
+			if ( ! static::can_access( $source, $input['status'] ?? '', $create ) || ( $apply && ! static::target_access( $id ) ) || ( 'delete' === $verb && ! current_user_can( 'delete_post', $id ) ) ) { throw new \RuntimeException( 'Access changed.' ); }
 			$settings = $apply ? static::get_settings( $source ) : ( $input['settings'] ?? null );
 			$sorting = $apply ? Preset_Storage::get_preset_sorting( $source ) : ( $input['sorting'] ?? ( $id ? Preset_Storage::get_preset_sorting( $id ) : 'manual' ) );
 			$valid = null !== $settings ? static::validate_settings( $settings ) : true;
@@ -164,9 +175,8 @@ class Presets {
 			if ( 'delete' === $verb ) {
 				if ( ! wp_delete_post( $id, true ) || get_post( $id ) ) { throw new \RuntimeException( 'Deletion unconfirmed.' ); }
 			} elseif ( $apply ) {
-				$members = get_post_meta( $id, 'modula-images', true );
-				$saved = Meta_Sync::with_canonical_gallery_write( $id, static function () use ( $id, $source ) { return Preset_Storage::apply_preset_to_gallery( $id, $source, false ); } );
-				if ( is_wp_error( $saved ) || $members !== get_post_meta( $id, 'modula-images', true ) || ! hash_equals( $source_revision, Revision::document( $source ) ) ) { throw new \RuntimeException( 'Application unconfirmed.' ); }
+				$saved = static::apply_settings( $id, $source );
+				if ( is_wp_error( $saved ) || ! hash_equals( $source_revision, Revision::document( $source ) ) ) { throw new \RuntimeException( 'Application unconfirmed.' ); }
 			} else {
 				if ( null !== $settings ) {
 					if ( is_wp_error( static::save_settings( $id, $settings, $sorting ) ) ) { throw new \RuntimeException( 'Settings unconfirmed.' ); }
@@ -177,13 +187,13 @@ class Presets {
 			}
 			Revision::clear_cache();
 			if ( 'delete' !== $verb ) {
-				if ( null !== $settings && ! static::settings_confirmed( $id, $settings ) ) { throw new \RuntimeException( 'Settings confirmation differs.' ); }
+				if ( null !== $settings && ! ( $apply ? static::application_confirmed( $id, $settings, $saved ) : static::settings_confirmed( $id, $settings ) ) ) { throw new \RuntimeException( 'Settings confirmation differs.' ); }
 				if ( $sorting !== Preset_Storage::get_preset_sorting( $id ) ) { throw new \RuntimeException( 'Sorting confirmation differs.' ); }
 				foreach ( array( 'title' => 'post_title', 'status' => 'post_status' ) as $key => $field ) { if ( isset( $input[ $key ] ) && get_post( $id )->$field !== ( 'title' === $key ? sanitize_text_field( $input[ $key ] ) : $input[ $key ] ) ) { throw new \RuntimeException( 'Metadata confirmation differs.' ); } }
 			}
 			$out = $outcome( 'succeeded' );
 			if ( 'delete' === $verb ) { $out['deleted_id'] = $id; }
-			elseif ( $apply ) { $out['gallery'] = Integration::gallery( get_post( $id ) ); $out['gallery']['revision'] = Revision::state( $id ); }
+			elseif ( $apply ) { $out[static::FAMILY] = static::target_summary( $id ); }
 			else { $out['preset'] = static::summary( $id ); }
 			$out = Requests::finish( $request, $out );
 			if ( 'succeeded' !== $out['status'] ) { throw new \RuntimeException( 'Outcome unconfirmed.' ); }

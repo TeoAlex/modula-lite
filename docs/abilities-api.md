@@ -632,4 +632,57 @@ read these presets. Omitted protection stays omitted. Safe read schemas and
 recovery outcomes exclude passwords and credentials. Permanent deletion retains
 its recoverable outcome and rechecks the original required capabilities even
 once the preset no longer exists. CRUD never applies a preset or changes existing
-album settings or members. Album-preset application/batches remain ticket 14.
+album settings or members. Application/batches are described below.
+
+### Album lifecycle (ticket 11)
+
+`modula/read-album-lifecycle` takes `id` and returns `id`, `status` and the
+64-character graph `revision`, including while the album is in trash. It requires
+an accessible Beta album and enabled/entitled Albums. It does not migrate data.
+
+`modula/duplicate-album`, `modula/trash-album`, `modula/restore-album` and
+`modula/delete-album` require `request_id`, `id` and the revision from that lifecycle
+read. Duplicate/restore additionally require explicit `status: draft|publish`.
+Duplicate requires create access; trash/restore/delete require delete access;
+publication also requires the album post type's publish capability. Trash must
+be enabled. Duplicate/trash reject trashed sources; restore requires trash.
+
+Duplicate creates a root album with copied settings, protection, sorting, cover
+and stored member documents. Members (including existing classic references) remain
+references to the same posts; child albums retain their original parent. No files
+or member objects are copied. Active unavailable configuration is refused. Trash
+preserves membership and parentage, and restore restores visibility according to
+its explicit status. Delete removes references to the target from other albums
+and detaches its direct Beta children to root. Every modified related album must
+be accessible and Beta; any required classic mutation rejects the entire action.
+Member objects and their files remain intact.
+
+These operations lock the album graph and reject stale graph revisions. The graph
+is conservative: unrelated album changes can also conflict. Successful mutations
+return the common envelope with `album`, or `deleted_id` for permanent deletion.
+Replay returns the original copy/deletion result rather than executing again;
+recovery checks current access to involved objects, required deletion capabilities
+and current Albums availability. The common 30-day recovery contract applies.
+
+### Album preset application (ticket 14)
+
+`modula/apply-album-preset` requires `request_id`, `id`, `revision`, `preset_id`
+and `preset_revision`. Read source revision through `read-album-preset` and target
+revision through `read-album`. It requires enabled/entitled Albums and Defaults
+and current edit access to both resources. Only Beta targets outside trash are
+eligible. The source's complete settings are validated against current feature
+availability before the existing preset replacement service runs.
+
+Replacement resets schema-owned settings according to the preset, sets its sorting
+mode, and preserves member identity/order/spans, classic references, parentage,
+opaque flat settings and password protection omitted by the preset. It never
+reparents or edits member objects. Its successful outcome contains `album`.
+
+`modula/apply-album-presets` takes `request_id`, `preset_id`, `preset_revision` and
+1–25 distinct `targets`, each with `id` and `revision`. Results use the common
+`targets` outcome array. Malformed, stale or forbidden targets do not prevent
+other eligible targets from completing. Completed targets are journaled separately;
+resuming identical input executes only pending targets. A changed source conflicts
+for pending targets. Retry unsuccessful targets explicitly with new identities and
+current revisions. Current source and target access is checked again on recovery,
+and retained results cannot be used after disabling the required extensions.

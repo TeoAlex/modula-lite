@@ -4,16 +4,17 @@ namespace Modula\V2\Abilities;
 defined( 'ABSPATH' ) || exit;
 final class Batch {
 	public const OPERATION = 'modula/update-galleries';
+	private static function child_operation( string $operation ): string { return Album_Presets::BATCH === $operation ? Album_Presets::APPLY : ( Presets::BATCH === $operation ? Presets::APPLY : Update::OPERATION ); }
 	public static function schema(): array {
 		return Contract::object( array( 'request_id' => Contract::request_id_schema(), 'targets' => array( 'type' => 'array', 'minItems' => 1, 'maxItems' => 25, 'items' => array( 'type' => 'object', 'properties' => array( 'id' => array( 'type' => 'integer', 'minimum' => 1 ) ), 'required' => array( 'id' ), 'additionalProperties' => true ) ) ), array( 'request_id', 'targets' ) );
 	}
 	public static function execute( array $input, string $operation = self::OPERATION ): array {
-		$child_operation = Presets::BATCH === $operation ? Presets::APPLY : Update::OPERATION;
+		$child_operation = self::child_operation( $operation );
 		$request = $input['request_id'];
 		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing && 'in_progress' !== $existing['status'] ) { return $existing; }
 		$ids = array_column( $input['targets'], 'id' );
-		if ( count( $ids ) !== count( array_unique( $ids ) ) ) { return Requests::outcome( $request, 'rejected', 'duplicate_target', 'Each gallery may occur once per batch.', $operation ); }
+		if ( count( $ids ) !== count( array_unique( $ids ) ) ) { return Requests::outcome( $request, 'rejected', 'duplicate_target', 'Each target may occur once per batch.', $operation ); }
 		global $wpdb;
 		// Serialize resumptions without stealing a live worker's claim. Connection close releases it.
 		$lock = 'modula_batch_' . substr( hash( 'sha256', get_current_blog_id() . ':' . get_current_user_id() . ':' . $request ), 0, 48 );
@@ -27,7 +28,7 @@ final class Batch {
 			}
 			foreach ( $input['targets'] as $index => $target ) {
 				$target['request_id'] = self::child_id( $request, $index );
-				if ( Presets::BATCH === $operation ) { $target['preset_id'] = $input['preset_id']; $target['preset_revision'] = $input['preset_revision']; }
+				if ( in_array( $operation, array( Presets::BATCH, Album_Presets::BATCH ), true ) ) { $target['preset_id'] = $input['preset_id']; $target['preset_revision'] = $input['preset_revision']; }
 				$previous = Requests::existing( $target, $child_operation );
 				if ( null !== $previous ) { continue; }
 				$out = wp_get_ability( $child_operation )->execute( $target );
@@ -53,14 +54,14 @@ final class Batch {
 	public static function child_id( string $request, int $index ): string { return 'batch_' . hash( 'sha256', $request . ':' . $index ); }
 	public static function recover( string $request, array $record ): array {
 		$operation = $record['operation'];
-		$child_operation = Presets::BATCH === $operation ? Presets::APPLY : Update::OPERATION;
+		$child_operation = self::child_operation( $operation );
 		$out = Requests::outcome( $request, $record['status'], '', '', $operation );
 		$out['targets'] = array();
 		foreach ( $record['targets'] as $index => $target ) {
 			$id = $target['id'];
 			$child = self::child_id( $request, $index );
 			// Access failures expose only the caller-supplied identity, never saved title/settings/links.
-			if ( ! Update::can_update( $id, $target['publication'] ) ) {
+			if ( ! ( Album_Presets::BATCH === $operation ? Albums::can_access( $id ) : Update::can_update( $id, $target['publication'] ) ) ) {
 				$result = Requests::outcome( $child, 'forbidden', 'current_permission_denied', 'Current target permissions are required.', $child_operation );
 			} else {
 				$result = Requests::recover( array( 'request_id' => $child ) );
