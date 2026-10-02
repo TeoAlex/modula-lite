@@ -8,14 +8,16 @@ use WPChill\Folders\Storage\Folder_Transfer_State;
 
 defined( 'ABSPATH' ) || exit;
 final class Transfers {
+	public const LIBRARY = 'modula/start-library-offload';
 	public const START  = 'modula/start-folder-transfer';
 	public const READ   = 'modula/read-folder-transfer';
 	public const CANCEL = 'modula/cancel-folder-transfer';
 	public static function mutations(): array {
-		return array( self::START, self::CANCEL ); }
+		return array( self::START, self::LIBRARY, self::CANCEL ); }
 	public static function callbacks(): array {
 		return array(
 			self::START  => array( self::class, 'start' ),
+			self::LIBRARY => array( self::class, 'library' ),
 			self::READ   => array( self::class, 'read' ),
 			self::CANCEL => array( self::class, 'cancel' ),
 		); }
@@ -48,6 +50,12 @@ final class Transfers {
 			'pattern' => '^[a-f0-9-]{36}$',
 		);
 		$defs = array(
+			self::LIBRARY => array(
+				'request_id' => Contract::request_id_schema(),
+				'revision' => Contract::revision_schema(),
+				'connection_id' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 100 ),
+				'scope' => array( 'type' => 'string', 'enum' => array( 'entire_library' ) ),
+			),
 			self::START  => array(
 				'request_id'    => Contract::request_id_schema(),
 				'revision'      => Contract::revision_schema(),
@@ -76,7 +84,7 @@ final class Transfers {
 				$required = array_diff( $required, array( 'connection_id' ) ); }
 			$defs[ $name ] = array(
 				'label'         => str_replace( '-', ' ', substr( $name, 7 ) ),
-				'description'   => 'Explicit folder offload/onload; revision from list-storage-connections. Offload requires connection_id; onload infers it and refuses connection_id. One site-wide queue shared with UI. Stable job_id, actor/current media permissions, per-item results, cancellation without rollback, terminal retention 30 days. Interrupted effects never auto-retry. No credentials or raw provider errors.',
+				'description'   => 'Explicit folder offload/onload or library offload with required scope=entire_library (all inherit attachments with a file path, including already mapped skips); library copies bytes only and preserves folder residence. No implicit selection expansion; revision from list-storage-connections. Offload requires connection_id; onload infers it and refuses connection_id. One site-wide queue shared with UI. Stable job_id, actor/current media permissions, per-item results, cancellation without rollback, terminal retention 30 days. Interrupted effects never auto-retry. No credentials or raw provider errors.',
 				'input_schema'  => Contract::object( $props, array_values( $required ) ),
 				'output_schema' => self::READ === $name ? Contract::object(
 					array(
@@ -130,23 +138,29 @@ final class Transfers {
 		return Requests::outcome( $request, $status, '', 'Cancellation is not rollback. Inspect per-item results and remaining work.', $record['operation'] ) + array( 'transfer' => $job );
 	}
 	public static function start( array $input ): array {
-		$existing = Requests::existing( $input, self::START );
+		return self::enqueue( $input, self::START );
+	}
+	public static function library( array $input ): array {
+		return self::enqueue( $input, self::LIBRARY );
+	}
+	private static function enqueue( array $input, string $operation ): array {
+		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing; }
-		$out = static function ( $status, $code = '' ) use ( $input ) {
-			return Requests::outcome( $input['request_id'], $status, $code, '', self::START );
+		$out = static function ( $status, $code = '' ) use ( $input, $operation ) {
+			return Requests::outcome( $input['request_id'], $status, $code, '', $operation );
 		};
 		if ( ! self::available() ) {
 			return $out( 'forbidden', 'current_permission_denied' ); }
-		if ( ( 'offload' === $input['direction'] && empty( $input['connection_id'] ) ) || ( 'onload' === $input['direction'] && isset( $input['connection_id'] ) ) ) {
+		if ( self::LIBRARY !== $operation && ( ( 'offload' === $input['direction'] && empty( $input['connection_id'] ) ) || ( 'onload' === $input['direction'] && isset( $input['connection_id'] ) ) ) ) {
 			return $out( 'rejected', 'invalid_connection' ); }
-		$existing = Requests::claim( $input, self::START );
+		$existing = Requests::claim( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing; }
 		try {
 			$result = Mutation_Lock::run(
 				'storage',
-				static function () use ( $input, $out ) {
+				static function () use ( $input, $operation, $out ) {
 					$active = false;
 					try {
 						Revision::begin();
@@ -158,7 +172,7 @@ final class Transfers {
 						$job_id = wp_generate_uuid4();
 						Requests::context( $input['request_id'], array( 'job_id' => $job_id ) );
 						$service = Folder_Transfers_Controller::service();
-						$job     = 'offload' === $input['direction'] ? $service->enqueue_folder_offload( $input['folder_id'], $input['connection_id'], array( 'id' => $job_id ) ) : $service->enqueue_folder_onload( $input['folder_id'], array( 'id' => $job_id ) );
+						$job     = self::LIBRARY === $operation ? $service->enqueue_library( $input['connection_id'], array( 'id' => $job_id ) ) : ( 'offload' === $input['direction'] ? $service->enqueue_folder_offload( $input['folder_id'], $input['connection_id'], array( 'id' => $job_id ) ) : $service->enqueue_folder_onload( $input['folder_id'], array( 'id' => $job_id ) ) );
 						if ( is_wp_error( $job ) ) {
 							throw new \DomainException( $job->get_error_code() ); }
 						if ( ! self::authorized( $job_id ) ) {

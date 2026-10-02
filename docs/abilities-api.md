@@ -972,3 +972,60 @@ Regular ability creation/exclusion results retain the existing 30-day recovery
 and expired-request protection. Bound revisions include organization/mappings,
 source attachment state, gallery state and live direct remote keys; exclusions
 recheck the source before commit.
+
+### Library offload and guarded cloud deletion
+
+`modula/start-library-offload` requires `request_id`, the organizer `revision`
+from `list-storage-connections`, an existing `connection_id` (1–100 characters),
+and the explicit `scope: "entire_library"`. Its domain matches the existing
+organizer operation: all `inherit` attachments with an attached-file path,
+including categorized and Uncategorized media. It accepts no implicit folder or
+attachment selection. Already mapped items are reported as skipped. Keys retain
+the uploads-relative path and media folders keep their residence and membership.
+
+Library jobs share admission, workers, cancellation, actor authorization and
+30-day terminal retention with folder jobs. Use `modula/read-folder-transfer`,
+`modula/cancel-folder-transfer` and `modula/recover-request` with the original
+identity. Each queued source has a fingerprint; an intervening source change is
+a per-item failure. Mixed failures produce `partial`, uncertain provider effects
+produce `uncertain`, and neither replay nor reconnect starts another job. A job
+whose source permissions are no longer available is protected, even after one
+of its attachments is deleted by a separate operation.
+
+`modula/delete-storage-object` requires `request_id`, attachment `id`, its
+`read-attachment` `revision`, the organizer `storage_revision`, and the exact
+mapped `connection_id` and `key` (1–1024 characters). It requires Compatible Pro
+storage, upload/organizer rights and current read/edit/delete rights. Known
+content, gallery/bound-source, album-cover and shared-path usage blocks deletion,
+including references hidden from the actor. Active transfers and stale revisions
+also refuse before effects. Unknown theme/plugin/external references are outside
+the existing usage index's coverage.
+
+The existing cloud-delete service now runs the actual WordPress deletion,
+including its refusal hooks, before the first remote DELETE. The host supplies
+its gallery/bound/album usage guard to this portable service, so the ordinary
+organizer route gets the same pre-delete protection. Original and generated
+size DELETE failures all count; a failed size is never silently treated as
+success. Local files are preserved because a remote key may overlap a local
+uploads path. This operation deletes the WordPress representation and remote
+objects, not unrelated local paths.
+
+Ability execution locks known reference writers through validation and the
+actual WordPress deletion. It commits that successful deletion together with
+the first remote checkpoint before contacting the provider. Every confirmed
+DELETE is then durably recorded, so process death preserves completed progress.
+Remote effects and committed WordPress deletion cannot be rolled back. The
+`storage` result reports `attachment_id`, `phase`, `representation`, `mapping`,
+`remote_bytes`, and (once cloud validation finishes) `remote_deleted` and
+`remote_total`. For example, a failed size DELETE after a confirmed original
+DELETE returns `uncertain`, one confirmed deletion, an absent WordPress
+representation and `mapping: index_retained` (the reverse key index remains;
+WordPress removed the attachment metadata). Inspect that index and provider
+objects before reconciliation. The ordinary service reports the same phase
+information in its error. Neither surface reports success for that failure.
+
+Request identity is retained for 30 days, including after the attachment goes
+away; recovery rechecks the captured required capabilities. Concurrent identical
+requests admit only one deletion. An uncertain outcome remains uncertain and
+never retries remote DELETEs automatically. Credentials and raw provider errors
+are excluded from outcomes.

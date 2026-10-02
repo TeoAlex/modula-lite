@@ -165,7 +165,7 @@ final class Requests {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, resource and attachment permissions are required.', $record['operation'] );
 		}
 
-		if ( Transfers::START === $record['operation'] && 'in_progress' === $record['status'] && isset( $record['job_id'] ) ) { return Transfers::recover( $request, $record ); }
+		if ( in_array( $record['operation'], array( Transfers::START, Transfers::LIBRARY ), true ) && 'in_progress' === $record['status'] && isset( $record['job_id'] ) ) { return Transfers::recover( $request, $record ); }
 		if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) {
 			return self::outcome( $request, 'expired', 'request_expired', 'The 30-day result retention has elapsed. This identity cannot execute again.', $record['operation'] );
 		}

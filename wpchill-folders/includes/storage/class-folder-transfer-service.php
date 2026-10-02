@@ -989,6 +989,7 @@ final class Folder_Transfer_Service {
 			$out[] = array(
 				'attachment_id'   => $id,
 				'destination_key' => $relative,
+				'source_fingerprint' => $this->member_fingerprint( $id ),
 			);
 		}
 

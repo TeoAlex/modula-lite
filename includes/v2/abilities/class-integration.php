@@ -50,7 +50,7 @@ final class Integration {
 			if ( 'modula/recover-request' === $name ) { $definition['permission_callback'] = array( __CLASS__, 'can_recover' ); }
 			$definition['meta'] = array(
 				'mcp' => array( 'public' => Folders_Dependency::operation_available( $name ), 'type' => 'tool' ),
-				'annotations' => array( 'readonly' => $readonly, 'destructive' => in_array( $name, array( Transfers::START, Transfers::CANCEL, Storage::UNINGEST, Replacement::WRITE, Diagnostics::CLEAR, Server_Import::IMPORT, Batch::MEDIA, 'modula/delete-attachment', 'modula/trash-attachment', 'modula/delete-collection', 'modula/delete-media-folder', 'modula/trash-album', 'modula/delete-album', 'modula/trash-gallery', 'modula/delete-gallery', 'modula/delete-gallery-preset', 'modula/delete-album-preset' ), true ), 'idempotent' => true ),
+				'annotations' => array( 'readonly' => $readonly, 'destructive' => in_array( $name, array( Transfers::START, Transfers::LIBRARY, Transfers::CANCEL, Storage::UNINGEST, Storage::DELETE, Replacement::WRITE, Diagnostics::CLEAR, Server_Import::IMPORT, Batch::MEDIA, 'modula/delete-attachment', 'modula/trash-attachment', 'modula/delete-collection', 'modula/delete-media-folder', 'modula/trash-album', 'modula/delete-album', 'modula/trash-gallery', 'modula/delete-gallery', 'modula/delete-gallery-preset', 'modula/delete-album-preset' ), true ), 'idempotent' => true ),
 				'show_in_rest' => true,
 			);
 			wp_register_ability( $name, $definition );

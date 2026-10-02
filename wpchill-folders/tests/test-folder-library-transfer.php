@@ -430,6 +430,16 @@ wpchill_folders_libxfer_assert(
 	'a running folder offload causes entire-library enqueue to fail with the one-transfer error'
 );
 
+// A later source edit must fail that member rather than silently copying newer bytes.
+$state->clear();
+$fresh_maps = new In_Memory_Provider_Map_Repository();
+$fresh_copier = new WPChill_Folders_Library_Recording_Copier( $fresh_maps );
+$fresh_transfer = new Folder_Transfer_Service( $folders, $memberships, $connections, $fresh_maps, $fresh_copier, $state, $scheduler );
+$fresh_transfer->enqueue_library( $connection_id );
+update_post_meta( 701, '_wp_attached_file', '2024/01/intervening.jpg' );
+$conflict = $fresh_transfer->process_next_batch();
+wpchill_folders_libxfer_assert( 1 === $conflict['failed'] && 2 === $conflict['processed'] && 'source_changed' === $conflict['results'][0]['code'], 'library detects a source change after admission and reports partial per-item results' );
+
 if ( $failures > 0 ) {
 	echo "\n{$failures} failure(s)\n";
 	exit( 1 );

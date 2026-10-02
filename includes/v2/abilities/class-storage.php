@@ -15,9 +15,10 @@ final class Storage {
 	public const LISTING  = 'modula/list-storage-connections';
 	public const BROWSE   = 'modula/browse-storage';
 	public const INGEST   = 'modula/ingest-storage-object';
+	public const DELETE = 'modula/delete-storage-object';
 	public const UNINGEST = 'modula/uningest-storage-object';
 	public static function mutations(): array {
-		return array( self::INGEST, self::UNINGEST ); }
+		return array( self::INGEST, self::UNINGEST, self::DELETE ); }
 	public static function available(): bool {
 		return Media_Folders::can_manage() && Folders_Dependency::available( 'usage' ) && class_exists( Connections_Controller::class ) && class_exists( Mutation_Lock::class ) && method_exists( S3_Compatible_Source_Group_List_Adapter::class, 'list_page' ) && method_exists( '\WPChill\Folders\Storage\S3_Compatible_Object_Store', 'head' ) && \WPChill\Folders\Plugin::instance()->config()->storage();
 	}
@@ -27,6 +28,7 @@ final class Storage {
 			self::BROWSE   => array( self::class, 'browse' ),
 			self::INGEST   => array( self::class, 'ingest' ),
 			self::UNINGEST => array( self::class, 'uningest' ),
+			self::DELETE => array( self::class, 'delete' ),
 		); }
 	public static function result_schema(): array {
 		return Contract::object(
@@ -36,6 +38,8 @@ final class Storage {
 				'representation' => array( 'type' => 'string' ),
 				'mapping'        => array( 'type' => 'string' ),
 				'remote_bytes'   => array( 'type' => 'string' ),
+				'remote_deleted' => array( 'type' => 'integer', 'minimum' => 0 ),
+				'remote_total' => array( 'type' => 'integer', 'minimum' => 0 ),
 			),
 			array( 'attachment_id', 'phase', 'representation', 'mapping', 'remote_bytes' )
 		);
@@ -142,10 +146,15 @@ final class Storage {
 				'output_schema' => Contract::outcome_schema(),
 			),
 		);
+		$names[ self::DELETE ] = $names[ self::UNINGEST ];
+		$names[ self::DELETE ]['input_schema']['properties']['connection_id'] = $connection;
+		$names[ self::DELETE ]['input_schema']['properties']['key'] = $string + array( 'minLength' => 1 );
+		$names[ self::DELETE ]['input_schema']['required'] = array_merge( $names[ self::DELETE ]['input_schema']['required'], array( 'connection_id', 'key' ) );
 		foreach ( $names as $name => &$definition ) {
 			$definition['label']       = str_replace( array( 'modula/', '-' ), array( '', ' ' ), $name );
 			$definition['description'] = 'Existing entitled storage only; current upload/organizer rights. Read-only connections expose id/name, never credentials, bucket, endpoint or signed URLs. Browse uses provider pagination, 1–100 entries, opaque next_cursor; errors are explicit. Reads never ingest or reconfigure. Ingest requires the current listing/browse organization revision and reuses an existing authorized mapping; no folder assignment. Uningest requires read-attachment revision plus listing/browse storage_revision, delete permission and no known usage; removes only the WordPress representation, preserving remote and local bytes. Active transfers refused. Mutations retain phases and IDs for 30 days; replay/uncertainty never repeats effects.';
 		}
+		$names[ self::DELETE ]['description'] = 'Explicit guarded cloud delete of one ingested attachment and its original/generated remote objects. Requires exact connection_id/key, read-attachment revision, storage_revision, current read/edit/delete/upload/organizer permissions and no known usage or active transfer. Actual WordPress refusal occurs before any provider DELETE. Local files are preserved. Each failed or uncertain phase reports retained representation/mapping/remote state. Same request never repeats effects; recover for 30 days.';
 		return $names;
 	}
 	public static function listing( array $input ) {
@@ -189,8 +198,8 @@ final class Storage {
 		if ( ! $id ) {
 			return true; }
 		if ( get_post( $id ) ) {
-			return Attachments::can_read( $id ) && ( self::UNINGEST !== $record['operation'] || current_user_can( 'delete_post', $id ) ); }
-		if ( self::UNINGEST !== $record['operation'] || empty( $record['required_caps'] ) ) {
+			return Attachments::can_read( $id ) && ( ! in_array( $record['operation'], array( self::UNINGEST, self::DELETE ), true ) || current_user_can( 'delete_post', $id ) ); }
+		if ( ! in_array( $record['operation'], array( self::UNINGEST, self::DELETE ), true ) || empty( $record['required_caps'] ) ) {
 			return false; }
 		foreach ( $record['required_caps'] as $cap ) {
 			if ( ! current_user_can( $cap ) ) {
@@ -202,6 +211,8 @@ final class Storage {
 		return self::execute( $input, self::INGEST ); }
 	public static function uningest( array $input ): array {
 		return self::execute( $input, self::UNINGEST ); }
+	public static function delete( array $input ): array {
+		return self::execute( $input, self::DELETE ); }
 	private static function execute( array $input, string $operation ): array {
 		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing ) {
@@ -209,7 +220,7 @@ final class Storage {
 		$out    = static function ( $status, $code = '' ) use ( $input, $operation ) {
 			return Requests::outcome( $input['request_id'], $status, $code, $code ? 'Inspect retained phases and representation before a new request.' : '', $operation );
 		};
-		$remove = self::UNINGEST === $operation;
+		$remove = in_array( $operation, array( self::UNINGEST, self::DELETE ), true );
 		if ( ! self::available() || ( $remove && ( ! Attachments::can_read( $input['id'] ) || ! current_user_can( 'delete_post', $input['id'] ) ) ) ) {
 			return $out( 'forbidden', 'current_permission_denied' ); }
 		$existing = Requests::claim( $input, $operation );
@@ -220,14 +231,14 @@ final class Storage {
 			'phase'          => 'validation',
 			'representation' => 'uncertain',
 			'mapping'        => 'uncertain',
-			'remote_bytes'   => 'unchanged',
+			'remote_bytes'   => self::DELETE === $operation ? 'uncertain' : 'unchanged',
 		);
 		try {
 			Requests::context(
 				$input['request_id'],
 				array(
 					'storage'       => $progress,
-					'required_caps' => $remove ? map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) : array(),
+					'required_caps' => ! $remove ? array() : ( self::DELETE === $operation ? array_values( array_unique( array_merge( map_meta_cap( 'read_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) ) ) : map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ),
 				)
 			);
 			$locked_result = Mutation_Lock::run(
@@ -238,6 +249,7 @@ final class Storage {
 					try {
 						Revision::begin();
 						$active = true;
+						$progress['remote_bytes'] = 'unchanged';
 						Revision::attachment_usage();
 						if ( ! hash_equals( Revision::organization( true ), $remove ? $input['storage_revision'] : $input['revision'] ) || ( $remove && ! hash_equals( Revision::document( $input['id'], true ), $input['revision'] ) ) ) {
 							throw new \DomainException( 'stale_revision' ); }
@@ -252,10 +264,26 @@ final class Storage {
 								throw new \DomainException( 'not_ingested' ); }
 							if ( Attachment_Lifecycle::used( $input['id'] ) ) {
 								throw new \DomainException( 'attachment_in_use' ); }
-							$progress['phase'] = 'uningest';
-							$result            = ( new Cloud_Delete_Service( $maps, Folders_Controller::membership_service() ) )->uningest( $input['id'] );
-							if ( is_wp_error( $result ) || get_post( $input['id'] ) || $maps->find_by_attachment( $input['id'] ) || $maps->find_attachment_id( $map['connection_id'], $map['key'] ) ) {
-								throw new \DomainException( 'uningest_refused' ); }
+							if ( self::DELETE === $operation ) {
+								if ( $map['connection_id'] !== $input['connection_id'] || $map['key'] !== $input['key'] ) { throw new \DomainException( 'storage_target_mismatch' ); }
+								$result = ( new Cloud_Delete_Service( $maps, Folders_Controller::membership_service(), new \WPChill\Folders\Storage\S3_Compatible_Object_Store(), Connections_Controller::service() ) )->delete_from_bucket( $input['id'], static function ( $phase ) use ( &$progress, &$active, $input ) {
+									$progress = array_merge( $progress, $phase );
+									Requests::context( $input['request_id'], array( 'storage' => $progress ) );
+									// Commit WordPress's successful deletion and the first remote
+									// checkpoint together, before any irreversible provider call.
+									// Subsequent progress is autocommitted and survives process death.
+									if ( $active && 'remote' === $phase['phase'] ) { Revision::end( true ); $active = false; }
+								} );
+								if ( is_wp_error( $result ) ) {
+									if ( 'unchanged' === $progress['remote_bytes'] ) { throw new \DomainException( 'cloud_delete_refused' ); }
+									throw new \RuntimeException( 'Cloud effects unconfirmed.' );
+								}
+							} else {
+								$progress['phase'] = 'uningest';
+								$result = ( new Cloud_Delete_Service( $maps, Folders_Controller::membership_service() ) )->uningest( $input['id'] );
+								if ( is_wp_error( $result ) ) { throw new \DomainException( 'uningest_refused' ); }
+							}
+							if ( is_wp_error( $result ) || get_post( $input['id'] ) || $maps->find_by_attachment( $input['id'] ) || $maps->find_attachment_id( $map['connection_id'], $map['key'] ) ) { throw new \RuntimeException( 'Representation removal unconfirmed.' ); }
 							$progress['representation'] = 'removed';
 							$progress['mapping']        = 'removed';
 						} else {
@@ -292,7 +320,7 @@ final class Storage {
 						// Retain identities in the same commit as the representation and mapping.
 						Requests::context( $input['request_id'], array( 'storage' => $progress ) );
 						$response = Requests::finish( $input['request_id'], $out( 'succeeded' ) + array( 'storage' => $progress ) );
-						Revision::end( true );
+						if ( $active ) { Revision::end( true ); }
 						$active = false;
 						return $response;
 					} catch ( \Throwable $error ) {
@@ -307,7 +335,7 @@ final class Storage {
 						if ( $id ) {
 							clean_post_cache( $id ); }
 						$progress['representation'] = $id && get_post( $id ) ? 'retained' : 'absent';
-						$progress['mapping']        = $id && ( new Option_Provider_Map_Repository() )->find_by_attachment( $id ) ? 'present' : 'absent';
+						$progress['mapping']        = $id && ( new Option_Provider_Map_Repository() )->find_by_attachment( $id ) ? 'present' : ( ! empty( $map ) && ( new Option_Provider_Map_Repository() )->find_attachment_id( $map['connection_id'], $map['key'] ) ? 'index_retained' : 'absent' );
 						$code                       = $error instanceof \DomainException ? $error->getMessage() : 'storage_effect_unconfirmed';
 						return Requests::finish( $input['request_id'], $out( 'stale_revision' === $code ? 'conflict' : ( $error instanceof \DomainException ? 'rejected' : 'uncertain' ), $code ) + array( 'storage' => $progress ) );
 					}

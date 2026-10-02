@@ -166,3 +166,18 @@ add_action( 'http_api_curl', static function ( $handle, $args, $url ) {
 		curl_setopt( $handle, CURLOPT_RESOLVE, array( $host . ':' . $port . ':' . $lock['storage_dns'][ $host ] ) );
 	}
 }, 10, 3 );
+
+// Entire-library fixture isolation only at the existing attachment-provider query.
+// Ordinary queries, permissions, SQL writes and all provider requests remain real.
+add_action( 'pre_get_posts', static function ( $query ) {
+	$lock = get_option( 'modula_wordpress_e2e_lock' );
+	$token = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_RUN' ) : ( $_SERVER['HTTP_X_MODULA_E2E_STORAGE'] ?? '' );
+	if ( ! is_array( $lock ) || $token !== $lock['run'] || ! isset( $lock['cloud_library_ids'] ) || get_user_meta( get_current_user_id(), '_modula_wordpress_e2e_run', true ) !== $lock['run'] ) { return; }
+	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 15 ) as $frame ) {
+		if ( 'WPChill\\Folders\\Objects\\Wp_Attachment_Object_Provider' === ( $frame['class'] ?? '' ) && 'list_objects' === $frame['function'] ) {
+			foreach ( $lock['cloud_library_ids'] as $id ) { if ( get_post_meta( $id, '_modula_wordpress_e2e_run', true ) !== $lock['run'] ) { throw new RuntimeException( 'Library fixture ownership mismatch.' ); } }
+			$query->set( 'post__in', $lock['cloud_library_ids'] ?: array( 0 ) );
+			return;
+		}
+	}
+} );

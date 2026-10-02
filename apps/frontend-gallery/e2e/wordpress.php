@@ -282,6 +282,39 @@ if ( in_array( $action, array( 'abilities-creation', 'abilities-creation-crash',
 	return;
 }
 
+if ( in_array( $action, array( 'abilities-cloud-jobs-interrupt', 'abilities-cloud-jobs-interrupted-read' ), true ) ) {
+	wp_set_current_user( get_user_by( 'login', $run )->ID );
+	$fixture = json_decode( file_get_contents( getenv( 'MODULA_E2E_RUN_DIR' ) . '/pro/abilities-cloud-jobs-native-only.json' ), true );
+	$item = $fixture['crash_item'];
+	$request_id = $run . '-cloud-interruption';
+	if ( 'abilities-cloud-jobs-interrupted-read' === $action ) {
+		add_filter( 'modula_abilities_time', static function ( $time ) { return $time + 301; } );
+		$outcome = wp_get_ability( 'modula/recover-request' )->execute( array( 'request_id' => $request_id ) );
+		if ( 'uncertain' !== $outcome['status'] || 1 !== $outcome['storage']['remote_deleted'] || 'remote' !== $outcome['storage']['phase'] || get_post( $item['id'] ) ) { WP_CLI::error( 'Interrupted cloud checkpoint not recovered.' ); }
+		modula_e2e_output( $outcome ); exit;
+	}
+	if ( get_post_meta( $item['id'], $marker, true ) !== $run ) { WP_CLI::error( 'Owned cloud interruption target required.' ); }
+	$input = array( 'request_id' => $request_id, 'id' => $item['id'], 'connection_id' => $fixture['connection_id'], 'key' => $item['key'], 'revision' => \Modula\V2\Abilities\Revision::document( $item['id'] ), 'storage_revision' => \Modula\V2\Abilities\Revision::organization() );
+	add_action( 'updated_option', static function ( $option, $old, $value ) use ( $request_id ) {
+		if ( 0 === strpos( $option, \Modula\V2\Abilities\Requests::PREFIX ) && is_array( $value ) && 'modula/delete-storage-object' === ( $value['operation'] ?? '' ) && 1 === ( $value['storage']['remote_deleted'] ?? 0 ) ) {
+			modula_e2e_output( array( 'terminated_after_first_delete' => true, 'request_id' => $request_id ) );
+			exit; // End this owned CLI process before final outcome persistence or next DELETE.
+		}
+	}, 10, 3 );
+	wp_get_ability( 'modula/delete-storage-object' )->execute( $input );
+	WP_CLI::error( 'Interruption checkpoint was not reached.' );
+}
+
+if ( 'abilities-cloud-jobs-process' === $action ) {
+	wp_set_current_user( get_user_by( 'login', $run )->ID );
+	$transfer = ( new \WPChill\Folders\Storage\Folder_Transfer_State() )->get();
+	if ( ! $transfer || (int) $transfer['actor_id'] !== get_current_user_id() ) { WP_CLI::error( 'Owned transfer required.' ); }
+	foreach ( $transfer['members'] as $member ) { if ( get_post_meta( $member['attachment_id'], $marker, true ) !== $run || 0 !== strpos( $member['destination_key'], $run . '/' ) ) { WP_CLI::error( 'Owned transfer member required.' ); } }
+	modula_e2e_output( \WPChill\Folders\Rest\Folder_Transfers_Controller::service()->process_next_batch() ); exit;
+}
+
+if ( in_array( $action, array( 'abilities-cloud-jobs', 'abilities-cloud-jobs-native-only' ), true ) ) { require __DIR__ . '/abilities-cloud-jobs.php'; exit; }
+
 if ( in_array( $action, array( 'abilities-storage', 'abilities-storage-native-only', 'abilities-storage-http-prepare' ), true ) ) {
 	require __DIR__ . '/abilities-storage.php';
 	return;

@@ -846,3 +846,35 @@ The focused library transfer script additionally covers interrupted initializati
 abandoned in-flight cancellation and expired terminal results. Those are controlled
 checkpoint fixtures, not a hard OS process-kill test. Normal WordPress debug.log
 is preserved and measured with the existing strict delta checks.
+
+### Library offload and guarded cloud delete (tickets 21/23)
+
+Use `--abilities-native-only --spec abilities-cloud-jobs.spec.cjs` for the
+focused native checks with/without the adapter and authenticated HTTP MCP in
+Lite and Compatible Pro. Use `--skip-build --spec abilities-cloud-jobs.spec.cjs`
+to add the offloaded gallery's editor reopen and anonymous remote-image journey.
+No unrelated storage replacement, bound creation, frontend suite or rebuild is
+selected. PHP scripts `test-cloud-delete.php`, `test-folder-library-transfer.php`
+and `test-folder-transfer.php` cover the service refusal order, source conflicts
+and shared queue lifecycle.
+
+This selection uses the existing site lock, catalog, actor, transport fixture,
+provider connection, remote-key recovery inventory, activation restoration and
+cleanup. The temporary MU fixture restricts only the library object-provider's
+query to this run's explicitly owned attachment IDs, requiring the run token and
+owned actor. It leaves actual SQL writes, permissions, metadata, provider
+transfers and outcomes real; existing user media never enters the offload job.
+Remote keys are registered before PUT and are strictly under the run prefix.
+HTTP uses the same DNS workaround as the existing storage checks.
+
+Native coverage includes explicit scope/connection, shared admission, partial
+cancellation, mapped skips, replay, terminal retention, changed sources, revoked
+access, real remote bytes/local absence, private gallery usage, the ordinary
+cloud-delete service, actual WordPress refusal, exact target, stale revision and
+partial remote deletion after a successful original DELETE. Only the failing
+size request is intercepted. Its original is really deleted, its derivative
+really remains, committed WordPress removal and the retained reverse mapping index are verified, and replay does not retry it. An owned CLI process also exits after its first confirmed DELETE; a fresh process and HTTP client recover the durable counter and phase, while the remaining derivative stays remote.
+HTTP races identical starts/deletes, processes only owned jobs through the
+existing worker, reads Media Library and remote catalog, reconnects to deletion
+recovery and verifies anonymous denial. These are Local/provider checks, not
+external ChatGPT OAuth or production deployment evidence.
