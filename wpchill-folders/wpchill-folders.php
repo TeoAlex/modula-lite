@@ -93,6 +93,7 @@ if ( ! function_exists( 'wpchill_folders_init' ) ) {
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-object-store.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-in-memory-object-store.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-s3-compatible-object-store.php';
+	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-conditional-object-store.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-offload-transfer-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-library-offload-service.php';
 	require_once WPCHILL_FOLDERS_PATH . 'includes/storage/class-folder-transfer-copier.php';

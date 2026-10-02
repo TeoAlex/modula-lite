@@ -63,6 +63,11 @@ final class Membership_Service {
 		$this->favorites = $favorites;
 	}
 
+	/** Current single media folder location, without scanning the organizer. */
+	public function folder_for_object( $object_id, $object_type = 'attachment' ) {
+		return $this->memberships->folder_for_object( $object_id, $object_type );
+	}
+
 	/**
 	 * Assign or move an object into a media folder (single-folder UX).
 	 *

@@ -268,6 +268,7 @@ try {
 		$output['remote_key']    = $remote_key;
 		$output['remote_prefix'] = $remote_prefix;
 	}
+	require __DIR__ . '/abilities-bound-transfers.php';
 	modula_e2e_output( $output );
 } catch ( Throwable $error ) {
 	WP_CLI::error( basename( $error->getFile() ) . ':' . $error->getLine() . ' ' . $error->getMessage() ); }

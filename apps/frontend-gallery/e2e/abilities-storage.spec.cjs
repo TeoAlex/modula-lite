@@ -100,3 +100,65 @@ test('shared file replacement survives both editors, Media Library and anonymous
 		await evidence.closeVisitor(visitor);
 	}
 });
+
+if (fixture.bound) {
+	test('MCP bound gallery preserves source identity through editor save, reopen and anonymous display', async ({
+		page,
+		evidence,
+	}) => {
+		const bound = fixture.bound;
+		await page.goto(bound.editor_url);
+		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+		const before = await page.evaluate(
+			(id) =>
+				window.wp.apiFetch({
+					path: `/modula/v2/gallery/${id}/bootstrap?context=settings_editor`,
+				}),
+			bound.id
+		);
+		expect(JSON.stringify(before)).toContain('Bound shared title');
+		const result = await page.evaluate(
+			(id) =>
+				window.wp.apiFetch({
+					path: `/modula/v2/gallery/${id}/settings`,
+					method: 'PATCH',
+					data: { layout: { gutter: 17 } },
+				}),
+			bound.id
+		);
+		expect(result).toBeTruthy();
+		await page.reload();
+		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+		const after = await page.evaluate(
+			(id) =>
+				window.wp.apiFetch({
+					path: `/modula/v2/gallery/${id}/bootstrap?context=settings_editor`,
+				}),
+			bound.id
+		);
+		expect(JSON.stringify(after)).toContain('Bound shared title');
+		await evidence.capture(page, 'bound-editor-reopen');
+		const visitor = await evidence.anonymous();
+		try {
+			const publicPage = await visitor.newPage();
+			await publicPage.goto(bound.page);
+			const root = publicPage.locator(`#modula-${bound.id}`);
+			await root.scrollIntoViewIfNeeded();
+			await expect(root.locator('img')).toHaveCount(2);
+			for (const img of await root.locator('img').all()) {
+				await expect(img).toBeVisible();
+				await expect
+					.poll(() =>
+						img.evaluate((el) => el.complete && el.naturalWidth > 0)
+					)
+					.toBe(true);
+			}
+			await evidence.capture(
+				publicPage,
+				'bound-anonymous-source-members'
+			);
+		} finally {
+			await evidence.closeVisitor(visitor);
+		}
+	});
+}

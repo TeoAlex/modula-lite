@@ -165,6 +165,7 @@ final class Requests {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, resource and attachment permissions are required.', $record['operation'] );
 		}
 
+		if ( Transfers::START === $record['operation'] && 'in_progress' === $record['status'] && isset( $record['job_id'] ) ) { return Transfers::recover( $request, $record ); }
 		if ( isset( $record['expires_at'] ) && self::now() >= $record['expires_at'] ) {
 			return self::outcome( $request, 'expired', 'request_expired', 'The 30-day result retention has elapsed. This identity cannot execute again.', $record['operation'] );
 		}
@@ -192,6 +193,8 @@ final class Requests {
 
 	private static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
+		if ( in_array( $operation, Transfers::mutations(), true ) ) { return Transfers::can_recover( $record ); }
+		if ( in_array( $operation, Bound::mutations(), true ) ) { return Bound::can_recover( $record ); }
 		if ( in_array( $operation, Storage::mutations(), true ) ) { return Storage::can_recover( $record ); }
 		if ( Replacement::WRITE === $operation ) { return Replacement::can_recover( $record ); }
 		if ( in_array( $operation, Diagnostics::mutations(), true ) ) { return Diagnostics::can_manage(); }
@@ -222,7 +225,7 @@ final class Requests {
 			return $current;
 		}
 		$outcome = self::outcome( $request, 'uncertain', 'output_validation_failed', 'Execution returned an invalid confirmation. Reconcile the saved resource before any new action.', $current['operation'] );
-		foreach ( array( 'gallery', 'album', 'preset', 'intake', 'diagnostics', 'file', 'storage' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
+		foreach ( array( 'gallery', 'album', 'preset', 'intake', 'diagnostics', 'file', 'storage', 'transfer' ) as $kind ) { if ( isset( $current[ $kind ] ) ) { $outcome[ $kind ] = $current[ $kind ]; } }
 		return self::finish( $request, $outcome );
 	}
 }

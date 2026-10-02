@@ -920,3 +920,55 @@ after a later edit. Recovery rechecks current permissions. Ordinary Folders
 replacement/rename, Modula crop generation and ingest/uningest share the operation locks; SQL locks
 protect the revision-check/write interval against supported database writers.
 Raw bytes and credentials never enter the recovery journal.
+
+## Folder transfers and bound galleries (tickets 20/22)
+
+All operations below share native WordPress and authenticated official MCP
+contracts. Folders must be initialized; transfer operations also require entitled
+storage, and bound galleries require Compatible Pro. Current organizer, upload,
+source-image and gallery rights are checked again on execution/recovery. Job IDs
+are actor-scoped references, never access tokens. Only existing connections are
+used; credentials, endpoints and raw provider errors are never returned.
+
+| Operation | Required input | Result / effects |
+| --- | --- | --- |
+| `modula/start-folder-transfer` | `request_id`, organizer `revision` from `list-storage-connections`, `folder_id`, `direction: offload/onload`; `connection_id` required only for offload | Original request recovers the same `transfer.id`; residence changes at admission, bytes copy through the existing server queue. Onload infers its connection. |
+| `modula/read-folder-transfer` | `job_id` (UUID) | `transfer`: identity/type/folder/connection, status, code, processed/failed/skipped/total/remaining, per-attachment results, lock state and expiry. |
+| `modula/cancel-folder-transfer` | New `request_id`, `job_id` | Stops remaining work under the same worker mutex; preserves completed/uncertain effects and residence, without rollback. A terminal job stays terminal. |
+| `modula/read-bind-target` | `target` | Pure source `revision`, authorized `attachment_ids`, and count of unknown direct remote objects. No ingest or repair. |
+| `modula/create-bound-gallery` | `request_id`, source `revision`, `target`, `title` (1–200 characters), explicit `status: draft/publish` | Creates a Beta gallery bound to the source; explicit remote creation ingests missing direct images. No existing gallery is silently reused or published. |
+| `modula/read-bound-gallery` | Gallery `id` | Pure derived `items`, gallery identity, target, exclusions and source-aware `revision`. |
+| `modula/update-bound-exclusions` | `request_id`, gallery `id`, bound-read `revision`, `action: hide/restore`, 1–100 unique `attachment_ids` | Changes only this gallery's exclusion set. Stored order/spans/local items, source assignment/residence, attachment text and bytes are preserved. |
+
+A `target` is either `{type: "media_folder", folder_id}` or
+`{type: "remote_prefix", connection_id, prefix}`. Prefixes must be non-root,
+relative, trailing-slash keys of at most 1024 characters without traversal or
+control characters. Direct source catalogs are bounded to 1000 images and 100
+provider pages; nested members are excluded. The existing WordPress image-size
+sibling filter applies. A source with inaccessible/non-image attachments, a
+missing source, disabled entitlement or failed live listing is refused. Reads
+never ingest unknown remote keys. There is no rebind/unbind operation.
+
+Transfer admission, UI initiation, workers and cancellation share a site storage
+mutex. Folder rows and organizer revisions are locked during ability admission.
+Workers preserve a durable checkpoint before each effect; an abandoned checkpoint
+is reported as uncertain and is never automatically copied again. Current actor
+permissions, local file identity, mapping, membership and connection state are
+rechecked before each item. Remote onload keys retain ETags; conditional GET and
+DELETE enforce them. Offload PUT uses `If-None-Match: *`, including size siblings,
+so an intervening remote object cannot be overwritten. Onload reserves the local
+destination exclusively and refuses an existing file without changing its bytes.
+Unsupported/failed
+conditional provider operations remain failures or uncertainty, never an
+unconditional fallback. Conditional-copy failures can leave partial bytes/maps;
+inspect results before an explicitly new operation.
+
+Terminal transfer results are retained separately from the active slot for 30
+days, then become explicit expired tombstones. Active identity is never deleted
+by request-result cleanup. Job results remain recoverable after a later transfer
+starts. Cancellation after interrupted initialization reports uncertain residence;
+cancellation after an interrupted item retains that item's uncertain result.
+Regular ability creation/exclusion results retain the existing 30-day recovery
+and expired-request protection. Bound revisions include organization/mappings,
+source attachment state, gallery state and live direct remote keys; exclusions
+recheck the source before commit.

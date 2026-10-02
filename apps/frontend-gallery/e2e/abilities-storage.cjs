@@ -58,8 +58,14 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 				name: 'mcp-adapter-execute-ability',
 				arguments: { ability_name: `modula/${name}`, parameters },
 			});
-			const body =
-				result.structuredContent || JSON.parse(result.content[0].text);
+			let body = result.structuredContent;
+			if (!body) {
+				try {
+					body = JSON.parse(result.content[0].text);
+				} catch {
+					throw new Error(`${name}: ${result.content[0].text}`);
+				}
+			}
 			assert.notEqual(result.isError, true, JSON.stringify(body));
 			assert.notEqual(body.success, false, JSON.stringify(body));
 			return body.data;
@@ -206,6 +212,93 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 			);
 			output.storage = { ingested, removed, remote_preserved: true };
 		}
+		if (mode === 'pro') {
+			const source = await call('read-bind-target', {
+				target: fixture.bound.target,
+			});
+			const create = {
+				request_id: `${run}-${mode}-bound-http`,
+				revision: source.revision,
+				target: fixture.bound.target,
+				title: 'Bound HTTP gallery',
+				status: 'publish',
+			};
+			const created = await call('create-bound-gallery', create);
+			assert.equal(created.status, 'succeeded', JSON.stringify(created));
+			assert.deepEqual(
+				await call('create-bound-gallery', create),
+				created
+			);
+			const id = created.gallery.id;
+			const boundRead = await call('read-bound-gallery', { id });
+			assert.deepEqual(
+				boundRead.items.map((item) => item.id),
+				fixture.bound.attachment_ids
+			);
+			const hide = {
+				request_id: `${run}-${mode}-bound-hide-http`,
+				id,
+				revision: boundRead.revision,
+				action: 'hide',
+				attachment_ids: [fixture.bound.attachment_ids[0]],
+			};
+			const hidden = await call('update-bound-exclusions', hide);
+			assert.equal(hidden.status, 'succeeded');
+			assert.deepEqual(
+				await call('update-bound-exclusions', hide),
+				hidden
+			);
+			const afterHide = await call('read-bound-gallery', { id });
+			assert.equal(afterHide.items.length, 1);
+			const restored = await call('update-bound-exclusions', {
+				...hide,
+				request_id: `${run}-${mode}-bound-restore-http`,
+				revision: afterHide.revision,
+				action: 'restore',
+			});
+			assert.equal(restored.status, 'succeeded');
+			const pageUpdate = await http.post(
+				`/wp-json/wp/v2/pages/${fixture.bound.page_id}`,
+				{ headers: headers(), data: { content: `[modula id="${id}"]` } }
+			);
+			assert.equal(pageUpdate.status(), 200);
+			const terminal = await call('read-folder-transfer', {
+				job_id: fixture.transfer.id,
+			});
+			assert.equal(terminal.transfer.status, 'done');
+			assert.equal(terminal.transfer.processed, 2);
+			const folder = await call('create-media-folder', {
+				request_id: `${run}-${mode}-empty-transfer-folder`,
+				revision: (await call('list-media-folders', { page: 1 }))
+					.revision,
+				name: `${run}-http-empty`,
+			});
+			assert.equal(folder.status, 'succeeded', JSON.stringify(folder));
+			const start = {
+				request_id: `${run}-${mode}-empty-transfer`,
+				folder_id: folder.folder.id,
+				revision: (await call('list-storage-connections', { page: 1 }))
+					.revision,
+				direction: 'offload',
+				connection_id: fixture.connection_id,
+			};
+			const job = await call('start-folder-transfer', start);
+			assert.equal(job.status, 'succeeded', JSON.stringify(job));
+			assert.equal(job.transfer.total, 0);
+			assert.deepEqual(await call('start-folder-transfer', start), job);
+			const cancelled = await call('cancel-folder-transfer', {
+				request_id: `${run}-${mode}-terminal-cancel`,
+				job_id: job.transfer.id,
+			});
+			assert.equal(cancelled.transfer.status, 'done');
+			output.bound = {
+				...fixture.bound,
+				id,
+				editor_url: created.gallery.editor_url,
+			};
+			output.transfer = terminal.transfer;
+		}
+
 		write(`${mode}/abilities-storage-http.json`, output);
 	} finally {
 		await http.dispose();

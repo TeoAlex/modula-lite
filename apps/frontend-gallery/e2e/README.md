@@ -809,3 +809,40 @@ carrying the owned run's storage header and owned actor use the provider address
 resolved by the native fixture via cURL's CURLOPT_RESOLVE. Normal cURL, signing,
 TLS verification and real provider calls remain in use. This is not proof of
 external ChatGPT OAuth or production.
+
+### Folder transfers and bound galleries (tickets 20/22)
+
+The storage selection also includes `abilities-bound-transfers.php`. Reuse
+`--skip-build --spec abilities-storage.spec.cjs` for native/HTTP MCP plus the
+bound editor save/reopen and anonymous visitor journey. The native-only variant
+retains native and authenticated HTTP checks without launching a browser.
+No frontend rebuild is needed for these PHP changes.
+
+The test owns local 20-pixel JPEGs, an 800×600 derivative fixture, and fresh folders whose slugs begin with the
+run identifier. Folder offload necessarily creates keys at that folder's root
+prefix, rather than the separate storage test's `run/` prefix. Exact keys are
+recorded before any PUT; cleanup accepts only `run/` or `run-` prefixes and clears
+only owned actors' active/terminal jobs and expiry events. Other transfer state
+is preserved. Cleanup must finish before starting another run.
+
+Native checks compare original hashes, real provider bytes, local absence/return,
+mappings and residence through offload, partial cancellation and onload. Real
+provider replacements between admission and copy must fail conditional GET/PUT
+while preserving intervening bytes. Bound checks cover pure source reads,
+explicit remote ingest, size-sibling filtering, membership-only stale conflicts,
+hide/restore/replay and shared text/layout preservation. HTTP checks create a
+bound gallery, hide/restore, reconnect to a completed native job, and admit/replay
+an empty folder transfer. Browser coverage opens that MCP-created gallery,
+saves settings through the editor REST interface, reopens, and decodes anonymous
+source images. This is Local/provider proof, not external ChatGPT OAuth.
+
+Additional native checks reserve a colliding local destination, revoke the actor's
+source read permission after admission, cancel an abandoned checkpoint through
+the ability, and force a real conditional derivative PUT conflict. They verify
+preserved destination bytes, zero unauthorized copies, released active state and
+canonical attachment metadata after the derivative error.
+
+The focused library transfer script additionally covers interrupted initialization,
+abandoned in-flight cancellation and expired terminal results. Those are controlled
+checkpoint fixtures, not a hard OS process-kill test. Normal WordPress debug.log
+is preserved and measured with the existing strict delta checks.

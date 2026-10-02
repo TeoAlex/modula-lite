@@ -114,12 +114,26 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
+		$owned_actors = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
+		global $wpdb;
+		$transfer_state = new \WPChill\Folders\Storage\Folder_Transfer_State();
+		$active_transfer = $transfer_state->get();
+		if ( $active_transfer && in_array( (string) ( $active_transfer['actor_id'] ?? 0 ), array_map( 'strval', $owned_actors ), true ) ) { $transfer_state->clear(); }
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'wpchill_folders_transfer_result_' ) . '%' ), ARRAY_A ) as $transfer_option ) {
+			$transfer_row = maybe_unserialize( $transfer_option['option_value'] );
+			if ( is_array( $transfer_row ) && in_array( (string) ( $transfer_row['actor_id'] ?? 0 ), array_map( 'strval', $owned_actors ), true ) ) { delete_option( $transfer_option['option_name'] ); wp_clear_scheduled_hook( 'wpchill_folders_expire_transfer', array( $transfer_row['id'] ) ); }
+		}
 		foreach ( $state['storage_objects'] ?? array() as $object ) {
-			if ( 0 !== strpos( $object['key'], $run . '/' ) ) { WP_CLI::error( 'Remote fixture ownership mismatch.' ); }
+			if ( 0 !== strpos( $object['key'], $run . '/' ) && 0 !== strpos( $object['key'], $run . '-' ) ) { WP_CLI::error( 'Remote fixture ownership mismatch.' ); }
 			$connection = \WPChill\Folders\Rest\Connections_Controller::service()->find( $object['connection_id'] );
 			if ( ! $connection || is_wp_error( ( new \WPChill\Folders\Storage\S3_Compatible_Object_Store() )->delete( $connection, $object['key'] ) ) ) { WP_CLI::error( 'Owned remote fixture cleanup failed; recovery lock retained.' ); }
 			$id = ( new \WPChill\Folders\Storage\Option_Provider_Map_Repository() )->find_attachment_id( $object['connection_id'], $object['key'] );
 			if ( $id ) { ( new \WPChill\Folders\Storage\Option_Provider_Map_Repository() )->delete( $id ); }
+		}
+
+		foreach ( $state['transfer_local_files'] ?? array() as $owned_file ) {
+			if ( 0 !== strpos( basename( $owned_file ), $run . '-' ) ) { WP_CLI::error( 'Local transfer fixture ownership mismatch.' ); }
+			if ( is_file( $owned_file ) && ! unlink( $owned_file ) ) { WP_CLI::error( 'Owned local transfer fixture cleanup failed.' ); }
 		}
 
 		if ( isset( $state['media_trash_config_block'] ) ) {
@@ -135,7 +149,6 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 			unset( $state['media_trash_config_block'] );
 			update_option( $key, $state, false );
 		}
-		$owned_actors = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
 		$actor_posts = $owned_actors ? get_posts( array( 'post_type' => array( 'modula-gallery', 'modula-album', 'modula-defaults', 'defaults-albums' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'author__in' => $owned_actors ) ) : array();
 		$ids = get_posts( array( 'post_type' => array( 'page', 'modula-gallery', 'modula-album', 'modula-defaults', 'defaults-albums', 'attachment' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => $marker, 'meta_value' => $run ) );
 		$ids = array_unique( array_merge( $ids, $actor_posts ) );

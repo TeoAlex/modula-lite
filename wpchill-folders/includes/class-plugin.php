@@ -118,6 +118,7 @@ final class Plugin {
 			add_action( 'rest_api_init', array( Rest\Folder_Parity_Controller::class, 'register_routes' ) );
 			add_action( 'rest_api_init', array( Rest\Discovery_Controller::class, 'register_routes' ) );
 		}
+		add_action( 'wpchill_folders_expire_transfer', array( Storage\Folder_Transfer_State::class, 'expire' ) );
 		if ( $this->config->storage() ) {
 			$this->maybe_load_action_scheduler();
 			add_action( 'rest_api_init', array( Rest\Source_Groups_Controller::class, 'register_routes' ) );

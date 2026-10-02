@@ -13,6 +13,8 @@ final class Folders_Dependency {
 
 	/** MCP discovery has no per-operation permission filter; omit unavailable tools. */
 	public static function operation_available( string $name ): bool {
+		if ( isset( Transfers::callbacks()[ $name ] ) ) { return self::available( 'usage' ) && method_exists( '\WPChill\Folders\Storage\Folder_Transfer_State', 'retained' ); }
+		if ( isset( Bound::callbacks()[ $name ] ) ) { return self::available(); }
 		if ( isset( Storage::callbacks()[ $name ] ) ) { return self::available( 'usage' ); }
 		if ( isset( Replacement::callbacks()[ $name ] ) ) { return self::available(); }
 		if ( isset( Collections::callbacks()[ $name ] ) ) {
