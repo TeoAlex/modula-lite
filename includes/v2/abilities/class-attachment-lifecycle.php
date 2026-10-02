@@ -14,7 +14,7 @@ final class Attachment_Lifecycle {
 	public static function operations(): array {
 		return array( 'modula/trash-attachment', 'modula/restore-attachment', 'modula/delete-attachment' ); }
 	public static function available( string $operation ): bool {
-		return Media_Folders::can_manage() && ( 'modula/delete-attachment' === $operation || ( defined( 'MEDIA_TRASH' ) && MEDIA_TRASH && EMPTY_TRASH_DAYS ) );
+		return Media_Folders::can_manage() && Folders_Dependency::available( 'usage' ) && ( 'modula/delete-attachment' === $operation || ( defined( 'MEDIA_TRASH' ) && MEDIA_TRASH && EMPTY_TRASH_DAYS ) );
 	}
 	public static function callbacks(): array {
 		$out = array();
@@ -47,7 +47,7 @@ final class Attachment_Lifecycle {
 		return $out;
 	}
 	public static function can_recover( array $record ): bool {
-		if ( ! Media_Folders::can_manage() ) {
+		if ( ! Media_Folders::can_manage() || ! Folders_Dependency::available( 'usage' ) ) {
 			return false; }
 		if ( get_post( $record['target'] ) ) {
 			return Attachments::can_read( $record['target'] ) && current_user_can( 'delete_post', $record['target'] ); }

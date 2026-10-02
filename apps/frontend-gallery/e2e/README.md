@@ -716,3 +716,24 @@ labels/favorites on owned attachments. It never clears site-wide favorite data.
 All diagnostics still use the preserved `debug.log` byte delta, including SQL
 errors. API names, limits, effects and recovery are documented in
 [`docs/abilities-api.md`](../../../docs/abilities-api.md).
+
+### Optional Folders dependency (PHP and HTTP MCP only)
+
+`node apps/frontend-gallery/e2e/run.cjs --abilities-folders-only` reuses the
+site lock, seed catalog, owned administrator, temporary transport fixture,
+activation restoration, request ownership and cleanup. It skips builds, browser
+launch and all frontend specs. It runs native WordPress checks and authenticated
+HTTP requests to the official MCP adapter in Lite and Compatible Pro, followed
+by the existing native media/collections/attachment lifecycle checks.
+
+Profiles cover absent classes, loaded but uninitialized classes, missing tables,
+a missing usage index, and the normal initialized library. Absence is confined
+to the owned CLI process or HTTP request: a no-op library bootstrap prevents
+classes from loading; the uninitialized profile removes the two host init hooks.
+Missing storage uses real SQL in an absent table namespace only for Abilities
+queries; live tables are never renamed or removed. These are controlled Local
+integration faults, not proof of a separately packaged distribution. Successful
+folder and batch requests are retained across profiles and replayed after recovery.
+
+`php apps/frontend-gallery/e2e/abilities-folders-probe.php` is the separate
+no-database schema regression. It does not load WordPress or the Local debug log.

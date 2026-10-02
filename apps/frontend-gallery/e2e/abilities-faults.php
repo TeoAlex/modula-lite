@@ -1,5 +1,42 @@
 <?php
 /** Temporary MU fixture: faults are confined to this run's actor and exact request. */
+// Optional-dependency profiles are request scoped and require the owned runner token.
+$folders_lock = get_option( 'modula_wordpress_e2e_lock' );
+$folders_token = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_RUN' ) : ( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' );
+$folders_profile = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_FOLDERS' ) : ( $_SERVER['HTTP_X_MODULA_E2E_FOLDERS'] ?? '' );
+if ( is_array( $folders_lock ) && $folders_token === $folders_lock['run'] ) {
+	if ( 'absent' === $folders_profile && ! function_exists( 'wpchill_folders_init' ) ) {
+		// The library entry intentionally does not load a second copy when this exists.
+		function wpchill_folders_init( $config ) { return false; }
+	}
+	if ( 'uninitialized' === $folders_profile ) {
+		add_action( 'plugins_loaded', static function () {
+			remove_action( 'plugins_loaded', 'modula_init_wpchill_folders', 10 );
+			remove_action( 'plugins_loaded', 'modula_pro_init_wpchill_folders', 5 );
+		}, -999 );
+	}
+	if ( in_array( $folders_profile, array( 'missing-tables', 'missing-usage' ), true ) ) {
+		// Real SQL against an absent request-local table namespace, never rename live tables.
+		add_filter( 'query', static function ( $sql ) use ( $folders_profile ) {
+			$names = 'missing-usage' === $folders_profile ? array( 'attachment_usage' ) : array( 'folders', 'folder_memberships', 'collections', 'collection_labels', 'favorites', 'attachment_usage' );
+			global $wpdb;
+			foreach ( $names as $name ) {
+				$table = $wpdb->prefix . 'wpchill_' . $name;
+				// Scope to Abilities so unrelated library hooks remain real and undisturbed.
+				$ability_query = false;
+				foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 20 ) as $frame ) {
+					if ( 0 === strpos( $frame['class'] ?? '', 'Modula\\V2\\Abilities\\' ) ) { $ability_query = true; break; }
+				}
+				if ( $ability_query ) {
+					$sql = str_replace( array( $table, addslashes( $wpdb->esc_like( $table ) ) ), array( $table . '_e2e_absent', addslashes( $wpdb->esc_like( $table . '_e2e_absent' ) ) ), $sql );
+				}
+			}
+			return $sql;
+		} );
+	}
+}
+unset( $folders_lock, $folders_token, $folders_profile );
+
 // This file is copied only by the locked Local runner and removed during cleanup.
 add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
 	if ( ! in_array( $name, array( 'modula/update-media-folder', 'modula/update-attachment-text', 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/create-album', 'modula/update-album', 'modula/create-gallery-preset', 'modula/update-gallery-preset', 'modula/apply-gallery-preset' ), true ) ) {

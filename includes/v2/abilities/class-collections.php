@@ -9,7 +9,7 @@ use WPChill\Folders\Rest\Favorites_Controller;
 defined( 'ABSPATH' ) || exit;
 final class Collections {
 	public static function available( string $operation ): bool {
-		return Media_Folders::can_manage() && ( false !== strpos( $operation, 'favorite' ) || Plugin::instance()->config()->folders() );
+		return Media_Folders::can_manage() && Folders_Dependency::available( 'collections' ) && ( false !== strpos( $operation, 'favorite' ) || Plugin::instance()->config()->folders() );
 	}
 	public static function mutations(): array {
 		return array( 'modula/create-collection', 'modula/update-collection', 'modula/delete-collection', 'modula/add-collection-member', 'modula/remove-collection-member', 'modula/add-favorite', 'modula/remove-favorite' );
@@ -46,9 +46,11 @@ final class Collections {
 			),
 			'color' => array(
 				'type' => 'string',
-				'enum' => \WPChill\Folders\Folders\Folder_Color::palette(),
 			),
 		);
+		if ( Folders_Dependency::available( 'collections' ) ) {
+			$fields['color']['enum'] = \WPChill\Folders\Folders\Folder_Color::palette();
+		}
 		$out    = array();
 		foreach ( array_keys( self::callbacks() ) as $name ) {
 			$write    = in_array( $name, self::mutations(), true );

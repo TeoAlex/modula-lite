@@ -11,7 +11,7 @@ use WPChill\Folders\Storage\Folder_Transfer_State;
 defined( 'ABSPATH' ) || exit;
 final class Media_Folders {
 	public static function can_manage(): bool {
-		return get_current_user_id() && class_exists( Plugin::class ) && Plugin::is_loaded() && true === Status_Controller::can_view_status();
+		return get_current_user_id() && Folders_Dependency::available() && true === Status_Controller::can_view_status();
 	}
 	public static function mutations(): array {
 		return array( 'modula/create-media-folder', 'modula/update-media-folder', 'modula/delete-media-folder', 'modula/assign-media-folder' );

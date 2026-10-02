@@ -16,6 +16,7 @@ final class Batch {
 		$request = $input['request_id'];
 		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing && 'in_progress' !== $existing['status'] ) { return $existing; }
+		if ( self::MEDIA === $operation && ! Media_Folders::can_manage() ) { return Requests::outcome( $request, 'forbidden', 'current_permission_denied', 'Media organization is unavailable.', $operation ); }
 		$ids = array_column( $input['targets'], 'id' );
 		if ( count( $ids ) !== count( array_unique( $ids ) ) ) { return Requests::outcome( $request, 'rejected', 'duplicate_target', 'Each target may occur once per batch.', $operation ); }
 		global $wpdb;

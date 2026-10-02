@@ -231,6 +231,9 @@ final class Attachments {
 		return $result;
 	}
 	public static function usage( array $input ) {
+		if ( ! Folders_Dependency::available( 'usage' ) ) {
+			return new \WP_Error( 'modula_forbidden', 'Attachment usage is unavailable.', array( 'status' => 403 ) );
+		}
 		$id = $input['id'];
 		if ( ! self::can_read( $id ) ) {
 			return new \WP_Error( 'modula_forbidden', 'An accessible attachment is required.' );

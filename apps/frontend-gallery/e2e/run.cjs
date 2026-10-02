@@ -33,6 +33,7 @@ const wpCli =
 const wpPath = path.join(site.path.replace(/^~/, os.homedir()), 'app/public');
 const recovery = process.argv[2] === '--cleanup' ? process.argv[3] : null;
 const specIndex = process.argv.indexOf('--spec');
+const foldersOnly = process.argv.includes('--abilities-folders-only');
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
 if (
 	specIndex >= 0 &&
@@ -227,7 +228,7 @@ async function main() {
 			lite: revision(liteRoot),
 			pro: revision(proRoot),
 		});
-		if (!process.argv.includes('--skip-build')) {
+		if (!foldersOnly && !process.argv.includes('--skip-build')) {
 			for (const script of ['build', 'min:js', 'min:css']) {
 				await command(
 					'npm',
@@ -239,7 +240,7 @@ async function main() {
 			await command('npm', ['run', 'build'], proRoot, 'pro-build.log');
 		}
 		write('assets.json', {
-			buildsReused: process.argv.includes('--skip-build'),
+			buildsReused: foldersOnly || process.argv.includes('--skip-build'),
 			plugins: original.plugins,
 			lite: {
 				...hashAssets(liteRoot, 'assets'),
@@ -255,11 +256,15 @@ async function main() {
 				...hashAssets(proRoot, 'includes/extensions'),
 			},
 		});
-		if (!selectedSpec || selectedSpec === 'abilities-media.spec.cjs') {
+		if (!foldersOnly && (!selectedSpec || selectedSpec === 'abilities-media.spec.cjs')) {
 			write('media-trash-fixture.json', wordpress('media-trash-prepare'));
 		}
 		const catalog = wordpress('seed');
 		write('catalog.json', catalog);
+		if (foldersOnly) {
+			await require('./abilities-folders.cjs')({ wordpress, write, env, runDir });
+			return;
+		}
 		const browser = await chromium.launch({ channel: 'chrome' });
 		try {
 			write('browser.json', { version: browser.version() });

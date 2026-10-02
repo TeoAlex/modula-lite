@@ -53,6 +53,7 @@ final class Revision {
 		$library = array();
 		$organization_ids = array( 'wpchill_folders' => array(), 'wpchill_collections' => array() );
 		foreach ( array( 'wpchill_folder_memberships' => 'folder_id', 'wpchill_collection_labels' => 'collection_id' ) as $name => $parent ) {
+			if ( ! Folders_Dependency::loaded() ) { continue; }
 			$table = $wpdb->prefix . $name;
 			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
 				if ( $lock ) {
@@ -80,6 +81,9 @@ final class Revision {
 	}
 	/** Conservative site-wide organizer revision; row/gap locks include ordinary REST writers. */
 	public static function organization( bool $lock = false ): string {
+		if ( ! Folders_Dependency::available( 'folders' ) ) {
+			throw new \RuntimeException( 'Folders dependency unavailable.' );
+		}
 		global $wpdb;
 		$rows = array(); $suffix = $lock ? ' FOR UPDATE' : '';
 		foreach ( array( 'wpchill_folders', 'wpchill_folder_memberships' ) as $name ) {
@@ -92,6 +96,9 @@ final class Revision {
 	}
 	/** Serialize known reference writes during irreversible local media operations. */
 	public static function attachment_usage(): void {
+		if ( ! Folders_Dependency::available( 'usage' ) ) {
+			throw new \RuntimeException( 'Folders dependency unavailable.' );
+		}
 		global $wpdb;
 		$posts = self::query( "SELECT ID FROM {$wpdb->posts} ORDER BY ID FOR UPDATE" );
 		self::query( "SELECT meta_id FROM {$wpdb->postmeta} ORDER BY meta_id FOR UPDATE" );
@@ -105,6 +112,9 @@ final class Revision {
 	}
 	/** Shared site collections/favorites, including ordinary organizer writes and insertion gaps. */
 	public static function collections( bool $lock = false ): string {
+		if ( ! Folders_Dependency::available( 'collections' ) ) {
+			throw new \RuntimeException( 'Folders dependency unavailable.' );
+		}
 		global $wpdb;
 		$rows = array(); $suffix = $lock ? ' FOR UPDATE' : '';
 		foreach ( array( 'wpchill_collections', 'wpchill_collection_labels', 'wpchill_favorites' ) as $name ) {

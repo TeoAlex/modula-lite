@@ -232,6 +232,11 @@ if ( 'abilities-transport-prepare' === $action ) {
 	return;
 }
 
+if ( 'abilities-folders' === $action ) {
+	require __DIR__ . '/abilities-folders.php';
+	return;
+}
+
 if ( 'abilities-native-without-mcp' === $action ) {
 	$users = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
 	wp_set_current_user( $users[0] );
