@@ -185,43 +185,43 @@ contexts explicitly use empty storage state and verify they are anonymous.
 
 `catalog.json` is the shared fixture catalog for later audit tickets:
 
-| Entry                                 | Purpose                                         |
-| ------------------------------------- | ----------------------------------------------- |
-| `galleries.visible` / `pages.visible` | Beta masonry editor-to-visitor journey          |
-| `galleries.farOffscreen`              | Gallery below a 6,000px spacer                  |
-| `galleries.hiddenTab`                 | Gallery inside an initially hidden tab panel    |
-| `galleries.hiddenSlider`              | Slider inside a separate initially hidden panel |
-| `galleries.automatic` / `pages.automatic` | Justified layout and compatible automatic-grid payload |
-| `pages.catalog`                       | All four visibility cases, with reveal buttons  |
-| `galleries.classic` / `pages.classic` | Classic editor and visitor smoke                |
-| `pages.mixed`                         | Same-page classic and Beta layout-paint check   |
-| `galleries.responsive`                | SpeedUp, compression and lazy-loading saves    |
-| `galleries.responsiveCrop`            | Crop composition, DPR, Parallax, Slider and BnB |
-| `galleries.mobileCrop`                | Custom 600px crop, native encoding and CDN redirects |
-| `galleries.layoutStability`           | Six portraits, stable order, Parallax first-paint geometry |
-| `pages.layoutStability{,Hidden,Offscreen}` | Visible hero, hidden tab and offscreen Parallax |
-| `galleries.editedResponsive`          | Current edited image and original download     |
-| `galleries.lightboxCatalog`          | Paginated gallery with off-page item deeplinks |
-| `albums.betaMerge` / `pages.albumBetaMerge` | Beta album mergeItems PATCH preserve journey |
-| `albums.betaTyped` / `pages.albumBetaTyped` | Beta album gutter/lazyLoad typed round-trip |
-| `albums.betaProtected` / `pages.albumBetaProtected` | Password-protected Beta album title/status preserve |
-| `albums.classicSparse` / `pages.albumClassicSparse` | Classic sparse open/migrate + Try the beta |
-| `albums.classicConvert` / `pages.albumClassicConvert` | Classic in-place Convert to beta |
-| `albums.classicProtected` / `pages.albumClassicProtected` | Classic protected Convert preserves gate |
-| `albums.betaLayout` / `pages.albumBetaLayout` | Beta layout parent: responsive CSS and custom width |
-| `albums.betaImageSize` / `pages.albumBetaImageSize` | Beta album image size/crop and member covers |
-| `albums.betaLightbox` / `pages.albumBetaLightbox` | Beta album core Lightbox + Play/share/slideshow journeys |
-| `albums.betaCaptions` / `pages.albumBetaCaptions` | Beta album tile title/caption colors, sizes, hide |
-| `albums.betaHover` / `pages.albumBetaHover` | Beta album hover effect and custom cursor |
-| `albums.betaDownload` / `pages.albumBetaDownload` | Beta album Download extension chrome and ZIP |
-| `albums.betaZoom` / `pages.albumBetaZoom` | Beta album Zoom extension Lightbox mzoom |
-| `albums.betaPasswordSettings` / `pages.albumBetaPasswordSettings` | Beta album Password Protect enable/change/disable |
-| `albums.betaExif` / `pages.albumBetaExif` | Beta album EXIF displayExif on/off/default captions |
-| `albums.betaGuardian` / `pages.albumBetaGuardian` | Beta album Image Guardian right-click / blur / URL |
-| `albums.betaPublicResult` / `pages.albumBetaPublicResult` | Beta custom-grid public-result inspection ↔ visitor |
-| `albums.betaSlider` / `pages.albumBetaSlider` | Beta album Slider editor save ↔ inspection ↔ visitor |
-| `pages.albumBetaLayoutChild` | Nested child: album navigation position |
-| `album_id` / `pages.albumSlider`     | Classic Slider album visitor smoke           |
+| Entry                                                             | Purpose                                                    |
+| ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| `galleries.visible` / `pages.visible`                             | Beta masonry editor-to-visitor journey                     |
+| `galleries.farOffscreen`                                          | Gallery below a 6,000px spacer                             |
+| `galleries.hiddenTab`                                             | Gallery inside an initially hidden tab panel               |
+| `galleries.hiddenSlider`                                          | Slider inside a separate initially hidden panel            |
+| `galleries.automatic` / `pages.automatic`                         | Justified layout and compatible automatic-grid payload     |
+| `pages.catalog`                                                   | All four visibility cases, with reveal buttons             |
+| `galleries.classic` / `pages.classic`                             | Classic editor and visitor smoke                           |
+| `pages.mixed`                                                     | Same-page classic and Beta layout-paint check              |
+| `galleries.responsive`                                            | SpeedUp, compression and lazy-loading saves                |
+| `galleries.responsiveCrop`                                        | Crop composition, DPR, Parallax, Slider and BnB            |
+| `galleries.mobileCrop`                                            | Custom 600px crop, native encoding and CDN redirects       |
+| `galleries.layoutStability`                                       | Six portraits, stable order, Parallax first-paint geometry |
+| `pages.layoutStability{,Hidden,Offscreen}`                        | Visible hero, hidden tab and offscreen Parallax            |
+| `galleries.editedResponsive`                                      | Current edited image and original download                 |
+| `galleries.lightboxCatalog`                                       | Paginated gallery with off-page item deeplinks             |
+| `albums.betaMerge` / `pages.albumBetaMerge`                       | Beta album mergeItems PATCH preserve journey               |
+| `albums.betaTyped` / `pages.albumBetaTyped`                       | Beta album gutter/lazyLoad typed round-trip                |
+| `albums.betaProtected` / `pages.albumBetaProtected`               | Password-protected Beta album title/status preserve        |
+| `albums.classicSparse` / `pages.albumClassicSparse`               | Classic sparse open/migrate + Try the beta                 |
+| `albums.classicConvert` / `pages.albumClassicConvert`             | Classic in-place Convert to beta                           |
+| `albums.classicProtected` / `pages.albumClassicProtected`         | Classic protected Convert preserves gate                   |
+| `albums.betaLayout` / `pages.albumBetaLayout`                     | Beta layout parent: responsive CSS and custom width        |
+| `albums.betaImageSize` / `pages.albumBetaImageSize`               | Beta album image size/crop and member covers               |
+| `albums.betaLightbox` / `pages.albumBetaLightbox`                 | Beta album core Lightbox + Play/share/slideshow journeys   |
+| `albums.betaCaptions` / `pages.albumBetaCaptions`                 | Beta album tile title/caption colors, sizes, hide          |
+| `albums.betaHover` / `pages.albumBetaHover`                       | Beta album hover effect and custom cursor                  |
+| `albums.betaDownload` / `pages.albumBetaDownload`                 | Beta album Download extension chrome and ZIP               |
+| `albums.betaZoom` / `pages.albumBetaZoom`                         | Beta album Zoom extension Lightbox mzoom                   |
+| `albums.betaPasswordSettings` / `pages.albumBetaPasswordSettings` | Beta album Password Protect enable/change/disable          |
+| `albums.betaExif` / `pages.albumBetaExif`                         | Beta album EXIF displayExif on/off/default captions        |
+| `albums.betaGuardian` / `pages.albumBetaGuardian`                 | Beta album Image Guardian right-click / blur / URL         |
+| `albums.betaPublicResult` / `pages.albumBetaPublicResult`         | Beta custom-grid public-result inspection ↔ visitor       |
+| `albums.betaSlider` / `pages.albumBetaSlider`                     | Beta album Slider editor save ↔ inspection ↔ visitor     |
+| `pages.albumBetaLayoutChild`                                      | Nested child: album navigation position                    |
+| `album_id` / `pages.albumSlider`                                  | Classic Slider album visitor smoke                         |
 
 The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seeded
 settings, so its geometry does not depend on a preceding save test. The authoring
@@ -501,7 +501,6 @@ warning/fatal/notice/deprecation counts. New PHP diagnostics fail the run after
 owned cleanup and activation restoration; ordinary log messages are recorded
 without failing. No test clears the user's log or changes debug configuration.
 
-
 ### Metadata/settings patches and revision conflicts
 
 Use `--spec abilities-settings.spec.cjs` for `modula/update-gallery`: selected
@@ -532,7 +531,6 @@ cleanup, including interrupted setup. These checks do not prove remote transfers
 The runner's lock, asset hashes, activation restoration, request cleanup,
 exact MU-file removal and debug evidence apply to this scenario.
 
-
 ### Image composition patches
 
 Use `--spec abilities-composition.spec.cjs` for `modula/update-gallery-images`.
@@ -546,7 +544,6 @@ text shared by a second gallery, the rendered custom-URL target, executes MCP pa
 recovers post-save output-schema failure and exercises simultaneous patches and
 an ordinary editor composition save. The existing exact-request MU fixture only
 corrupts confirmation after a real write; successful persistence remains real.
-
 
 ### Content blocks and shortcode items
 
@@ -603,7 +600,6 @@ gallery and checks anonymous membership, then deletes and recovers the preset.
 Unavailable source fields, Lite refusal and current permission checks use the same
 owned actor/site lifecycle. Cleanup includes gallery presets and album/preset posts
 created by the temporary actor, as well as the common request/result ownership keys.
-
 
 The album mutation journey uses its own `abilityAlbum` fixture and page, preserving
 the separate merge-settings fixture. Member-span assertions explicitly use
@@ -663,17 +659,17 @@ attachments so the real usage guard remains enabled, and removes folders owned
 by the temporary actor or named with the exact random run prefix. Do not edit
 the temporary MU fixture source during a run: cleanup verifies its checksum.
 
-| Ability | Input beyond pagination/search | Result/effect |
-| --- | --- | --- |
-| `modula/list-media-folders` | Optional `search` | Accessible folders and site organization `revision` |
-| `modula/create-media-folder` | `request_id`, `revision`, `name`; optional `parent_id`, `menu_order` | Creates one folder in the existing organizer |
-| `modula/update-media-folder` | `request_id`, `revision`, `id`, `changes` | Patches name, parent and/or menu order |
-| `modula/delete-media-folder` | `request_id`, `revision`, `id` | Deletes the subtree and clears assignments; preserves members and bytes |
-| `modula/assign-media-folder` | `request_id`, `revision`, attachment `id`, `object_type: "attachment"`, `folder_id` | Moves the attachment's media folder location; `folder_id: 0` makes it Uncategorized |
-| `modula/list-attachments` | Optional `folder_id`, `search` | Accessible attachment summaries; omission means all, `0` means Uncategorized |
-| `modula/read-attachment` | `id` | Shared text, attachment revision and visible media folder location |
-| `modula/read-attachment-usage` | `id` | Permission-filtered known references and an explicit coverage statement |
-| `modula/update-attachment-text` | `request_id`, `id`, attachment `revision`, `text` | Explicit sparse change to `title`, `description`, `caption`, `alt` |
+| Ability                         | Input beyond pagination/search                                                      | Result/effect                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `modula/list-media-folders`     | Optional `search`                                                                   | Accessible folders and site organization `revision`                                 |
+| `modula/create-media-folder`    | `request_id`, `revision`, `name`; optional `parent_id`, `menu_order`                | Creates one folder in the existing organizer                                        |
+| `modula/update-media-folder`    | `request_id`, `revision`, `id`, `changes`                                           | Patches name, parent and/or menu order                                              |
+| `modula/delete-media-folder`    | `request_id`, `revision`, `id`                                                      | Deletes the subtree and clears assignments; preserves members and bytes             |
+| `modula/assign-media-folder`    | `request_id`, `revision`, attachment `id`, `object_type: "attachment"`, `folder_id` | Moves the attachment's media folder location; `folder_id: 0` makes it Uncategorized |
+| `modula/list-attachments`       | Optional `folder_id`, `search`                                                      | Accessible attachment summaries; omission means all, `0` means Uncategorized        |
+| `modula/read-attachment`        | `id`                                                                                | Shared text, attachment revision and visible media folder location                  |
+| `modula/read-attachment-usage`  | `id`                                                                                | Permission-filtered known references and an explicit coverage statement             |
+| `modula/update-attachment-text` | `request_id`, `id`, attachment `revision`, `text`                                   | Explicit sparse change to `title`, `description`, `caption`, `alt`                  |
 
 Pagination is 1-based, defaults to 20, and permits 1–100 results. Supply
 `page: 1` for a parameter-free list through the installed MCP adapter (0.4.1
@@ -1049,7 +1045,6 @@ also removes Proofing invitations/selections belonging to owned gallery IDs.
 Artifacts: `abilities-proofing.json`, `abilities-proofing-http.json`, browser
 trace/screenshots, `cleanup.json`, and `debug-log.json`.
 
-
 ### Proofing invitation email and selection moderation (tickets 32/33)
 
 The same `--skip-build --spec abilities-proofing.spec.cjs` scenario additionally
@@ -1070,7 +1065,6 @@ another client's history. HTTP exercises all new operations and the existing
 admin REST view confirms the retained unlocked selection after reopening.
 `proofing-moderation-http.json` retains message counts and moderation evidence.
 No frontend build or unrelated JS/browser matrix is needed for these PHP changes.
-
 
 ### Revision-bound image inspection and shared text (image-text ticket 02)
 
@@ -1145,14 +1139,15 @@ profile preserves Pro's own internal bootstrap calls under its renamed method.
 A synthetic below-floor version exercises Lite's existing compatibility gate;
 it does not claim coverage of a particular historical 2.x package.
 
-Native checks initialize `wp_get_abilities()` without MCP, inspect all discovery
-pages and site settings without network refresh, refuse unsupported writes before
-admission, create a published Lite gallery, preserve an existing gallery read,
-and update an independent Lite setting. Authenticated official MCP discovery and
-gallery reads agree with native results. Anonymous public and authenticated admin
-requests verify bootstrap and administrator-only update notices. Current and
-absent Pro are included. Public checks cover rendered HTML, not the complete
-historical JavaScript asset/runtime matrix.
+Abilities register only when the loaded Pro version is 3.0.12 or newer. Lite
+alone, the 3.0.10 snapshot, and the synthetic below-floor package boot without
+registering Modula abilities and without an administrator notice. Native checks
+for an eligible Pro initialize `wp_get_abilities()` without MCP, inspect all
+discovery pages and site settings without network refresh, refuse unsupported
+writes before admission, create a published gallery, preserve an existing gallery
+read, and update an independent Lite setting. Authenticated official MCP
+discovery and gallery reads agree with those native results. Public checks cover
+rendered HTML, not the complete historical JavaScript asset/runtime matrix.
 
 Inspect `pro-package.json`, `<profile>-native.json`, `<profile>-http.json`,
 `assets.json`, `cleanup.json`, and `debug-log.json`. Historical debug.log is retained;

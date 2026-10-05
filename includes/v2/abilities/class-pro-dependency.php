@@ -5,6 +5,14 @@ namespace Modula\V2\Abilities;
 defined( 'ABSPATH' ) || exit;
 
 final class Pro_Dependency {
+	/** Abilities register only with this Pro release or a newer one. */
+	public const MIN_VERSION = '3.0.12';
+
+	/** Lite without Pro, and any older Pro, leave the Abilities API unregistered. */
+	public static function activates(): bool {
+		return defined( 'MODULA_PRO_VERSION' ) && version_compare( (string) MODULA_PRO_VERSION, self::MIN_VERSION, '>=' );
+	}
+
 	/** Inspect declarations without constructing services or refreshing licensing. */
 	public static function methods( string $class, array $methods, bool $static = true ): bool {
 		if ( ! class_exists( $class ) ) {
@@ -140,21 +148,5 @@ final class Pro_Dependency {
 				return false; }
 		}
 		return true;
-	}
-	public static function admin_notice(): void {
-		if ( ! current_user_can( 'update_plugins' ) || ! function_exists( 'modula_is_compatible_pro' ) || ! modula_is_compatible_pro() ) {
-			return; }
-		$ready = self::available() && self::can_toggle();
-		if ( $ready ) {
-			// Use Pro's raw enabled flag; do not treat plan entitlement `available` as the service contract.
-			foreach ( \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status() as $slug => $status ) {
-				if ( ! empty( $status['enabled'] ) && ! self::extension_contract( $slug ) ) {
-					$ready = false;
-					break; }
-			}
-		}
-		if ( $ready ) {
-			return; }
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Update Modula PRO to use its integrations with the WordPress Abilities API. The installed PRO package is missing required services; dependent automation is unavailable. Existing galleries remain available.', 'modula-best-grid-gallery' ) . ' <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Manage plugins', 'modula-best-grid-gallery' ) . '</a></p></div>';
 	}
 }

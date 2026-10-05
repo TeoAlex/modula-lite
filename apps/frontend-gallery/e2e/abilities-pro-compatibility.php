@@ -25,6 +25,38 @@ $deny_network = static function () use ( &$network ) {
 };
 add_filter( 'pre_http_request', $deny_network );
 $names     = array_keys( wp_get_abilities() );
+$activates = \Modula\V2\Abilities\Pro_Dependency::activates();
+$modula    = array_values(
+	array_filter(
+		$names,
+		static function ( $name ) {
+			return 0 === strpos( $name, 'modula/' );
+		}
+	)
+);
+if ( ! $activates ) {
+	remove_filter( 'pre_http_request', $deny_network );
+	compatibility_check( array() === $modula, 'Abilities stay unregistered unless Pro is 3.0.12 or newer.' );
+	$catalog = json_decode( file_get_contents( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json' ), true );
+	$id      = $catalog['galleries']['visible']['id'];
+	$before  = get_post_meta( $id );
+	compatibility_check( $before === get_post_meta( $id ) && 0 === $network, 'Existing gallery stays unchanged and boot makes no provider calls.' );
+	$package = defined( 'MODULA_PRO_PATH' ) ? MODULA_PRO_PATH : '';
+	modula_e2e_output(
+		array(
+			'profile'           => $profile,
+			'pro_version'       => defined( 'MODULA_PRO_VERSION' ) ? MODULA_PRO_VERSION : '',
+			'package_path'      => $package,
+			'extensions_source' => class_exists( '\Modula_Pro\Extensions\Extensions' ) ? ( new ReflectionClass( '\Modula_Pro\Extensions\Extensions' ) )->getFileName() : '',
+			'abilities_active'  => false,
+			'registry_count'    => count( $names ),
+			'notice'            => false,
+			'network_calls'     => $network,
+			'checks'            => array( 'abilities_unregistered', 'existing_gallery_preserved', 'no_provider_calls' ),
+		)
+	);
+	return;
+}
 $discovery = compatibility_call( 'discover', array( 'per_page' => 100 ) );
 $settings  = compatibility_call( 'read-site-settings' );
 remove_filter( 'pre_http_request', $deny_network );
@@ -76,16 +108,6 @@ if ( 'current' === $profile ) {
 		}
 	}
 }
-$notice_expected = ! in_array( $profile, array( 'current', 'absent', 'below-floor' ), true );
-ob_start();
-\Modula\V2\Abilities\Pro_Dependency::admin_notice();
-$notice = ob_get_clean();
-compatibility_check( $notice_expected === ( false !== strpos( $notice, 'Update Modula PRO' ) ), 'Update notice matches installed service contract.' );
-wp_set_current_user( 0 );
-ob_start();
-\Modula\V2\Abilities\Pro_Dependency::admin_notice();
-compatibility_check( '' === ob_get_clean(), 'Visitor never receives administrator notice.' );
-wp_set_current_user( $actor->ID );
 if ( $unsupported || 'missing-cache' === $profile ) {
 	$before = get_option( 'modula_pro_active_extensions' );
 	$input  = array(
@@ -143,12 +165,13 @@ modula_e2e_output(
 		'pro_version'       => defined( 'MODULA_PRO_VERSION' ) ? MODULA_PRO_VERSION : '',
 		'package_path'      => $package,
 		'extensions_source' => class_exists( '\Modula_Pro\Extensions\Extensions' ) ? ( new ReflectionClass( '\Modula_Pro\Extensions\Extensions' ) )->getFileName() : '',
+		'abilities_active'  => true,
 		'registry_count'    => count( $names ),
 		'features'          => $discovery['features'],
 		'operations'        => $operations,
-		'notice'            => $notice_expected,
+		'notice'            => false,
 		'created'           => $created['gallery']['id'],
 		'network_calls'     => $network,
-		'checks'            => array( 'registry', 'discovery', 'site_read', 'lite_create', 'lite_settings_write', 'existing_gallery_preserved', 'notice_permissions', 'unavailable_write_admission' ),
+		'checks'            => array( 'registry', 'discovery', 'site_read', 'lite_create', 'lite_settings_write', 'existing_gallery_preserved', 'unavailable_write_admission' ),
 	)
 );

@@ -18,12 +18,18 @@ define( 'MODULA_LITE_VERSION', '3.0.12' );
 define( 'MODULA_CPT_NAME', 'modula-gallery' );
 
 // Context substitute only: no translation subsystem or DB.
-function __( $text, $domain = 'default' ) { return $text; }
+function __( $text, $domain = 'default' ) {
+	return $text; }
 
 foreach ( array( 'version.php', 'compat.php', 'utf8.php', 'load.php', 'plugin.php', 'functions.php', 'formatting.php', 'shortcodes.php', 'class-wp-error.php', 'rest-api.php' ) as $file ) {
 	require $core . WPINC . '/' . $file;
 }
-add_filter( 'pre_option_blog_charset', function () { return 'UTF-8'; } );
+add_filter(
+	'pre_option_blog_charset',
+	function () {
+		return 'UTF-8';
+	}
+);
 function compatibility_assert( $condition, $message ) {
 	if ( ! $condition ) {
 		throw new RuntimeException( $message );
@@ -58,25 +64,27 @@ if ( 'absent' === $mode ) {
 	compatibility_assert( false === has_action( 'wp_abilities_api_categories_init' ), 'Absent API must not register category initialization.' );
 	$checks[] = 'api_absent_no_ability_hooks';
 } else {
-	$names = array_keys( wp_get_abilities() );
-	sort( $names );
-	compatibility_assert( array( 'modula/apply-gallery-preset', 'modula/apply-gallery-presets', 'modula/create-album', 'modula/create-gallery', 'modula/create-gallery-preset', 'modula/delete-gallery', 'modula/delete-gallery-preset', 'modula/discover', 'modula/duplicate-gallery', 'modula/list-albums', 'modula/list-galleries', 'modula/list-gallery-presets', 'modula/read-album', 'modula/read-gallery', 'modula/read-gallery-preset', 'modula/recover-request', 'modula/restore-gallery', 'modula/trash-gallery', 'modula/update-album', 'modula/update-galleries', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/update-gallery-preset' ) === $names, 'All twenty-four public abilities registered on core 6.9.' );
-	foreach ( $names as $name ) {
-		$ability = wp_get_ability( $name );
-		compatibility_assert( ( ! \Modula\V2\Abilities\Contract::is_mutation( $name ) ) === $ability->get_meta()['annotations']['readonly'], 'Read-only metadata is available through core.' );
-		compatibility_assert( true === $ability->get_meta()['show_in_rest'], 'Public REST exposure is available through core.' );
-		compatibility_assert( ! empty( $ability->get_output_schema() ), 'Public output contract is available through core.' );
-	}
-	foreach ( array( array( 'modula/list-galleries', array( 'per_page' => 101 ) ), array( 'modula/read-gallery', array() ), array( 'modula/discover', array( 'unknown' => true ) ) ) as $case ) {
-		$result = wp_get_ability( $case[0] )->execute( $case[1] );
-		compatibility_assert( is_wp_error( $result ) && 'ability_invalid_input' === $result->get_error_code(), 'Core 6.9 rejected invalid public input before accessing DB or identity.' );
-	}
-	$checks[] = 'core_69_public_registration_contracts';
-	$checks[] = 'core_69_public_execution_input_rejection';
+	compatibility_assert( ! defined( 'MODULA_PRO_VERSION' ), 'This probe boots Lite without Pro.' );
+	$modula = array_values(
+		array_filter(
+			array_keys( wp_get_abilities() ),
+			static function ( $name ) {
+				return 0 === strpos( $name, 'modula/' );
+			}
+		)
+	);
+	compatibility_assert( array() === $modula, 'Lite without Pro 3.0.12 does not register Modula abilities.' );
+	compatibility_assert( false === has_action( 'wp_abilities_api_init', array( 'Modula\\V2\\Abilities\\Integration', 'register_abilities' ) ), 'Lite without Pro does not hook ability registration.' );
+	$checks[] = 'lite_without_pro_leaves_abilities_inactive';
 }
 
-echo json_encode( array(
-	'mode' => $mode, 'core_source_version' => $wp_version, 'php' => PHP_VERSION,
-	'checks' => $checks, 'database_loaded' => false,
-	'limits' => array( 'Component boot only; wp-config.php and database are never loaded.', 'Translation and UTF-8 charset context are supplied; this is a non-admin request.', 'Database migration callback is skipped.', 'No installed WordPress 6.9 site, MCP transport, successful gallery read or authenticated actor is proven by this probe.' ),
-) );
+echo json_encode(
+	array(
+		'mode'                => $mode,
+		'core_source_version' => $wp_version,
+		'php'                 => PHP_VERSION,
+		'checks'              => $checks,
+		'database_loaded'     => false,
+		'limits'              => array( 'Component boot only; wp-config.php and database are never loaded.', 'Translation and UTF-8 charset context are supplied; this is a non-admin request.', 'Database migration callback is skipped.', 'No installed WordPress 6.9 site, MCP transport, successful gallery read or authenticated actor is proven by this probe.' ),
+	)
+);

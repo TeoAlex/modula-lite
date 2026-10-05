@@ -65,9 +65,9 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 				withFileTypes: true,
 			})) {
 				const relative = path.join(directory, entry.name);
-				if (entry.isDirectory() && entry.name !== 'vendor')
+				if (entry.isDirectory() && entry.name !== 'vendor') {
 					copyManifests(relative);
-				else if (
+				} else if (
 					entry.isFile() &&
 					entry.name.endsWith('.asset.php') &&
 					!fs.existsSync(path.join(root, relative))
@@ -139,7 +139,7 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 			],
 			'below-floor': [
 				'bootstrap.php',
-				"define( 'MODULA_PRO_VERSION', '3.0.11' );",
+				"define( 'MODULA_PRO_VERSION', '3.0.12' );",
 				'// Version supplied by the owned below-floor fixture.',
 			],
 		};
@@ -154,11 +154,12 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 			let edited = text.replace(before, after);
 			// Keep unrelated internal Pro bootstrap calls functional while the public
 			// service entry point is absent from this controlled partial package.
-			if (profile === 'missing-cache')
+			if (profile === 'missing-cache') {
 				edited = edited.replaceAll(
 					'->clear_active_extensions_cache()',
 					'->unavailable_cache()'
 				);
+			}
 			fs.writeFileSync(target, edited);
 		}
 	}
@@ -213,13 +214,14 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 				['--skip-plugins=mcp-adapter']
 			);
 			write(`${profile}-native.json`, native);
-			if (profile === 'old')
+			if (profile === 'old') {
 				assert.ok(
 					native.extensions_source.startsWith(
 						path.join(runDir, 'packages/old/')
 					),
 					'Actual old class must be loaded from the snapshot.'
 				);
+			}
 			const admin = await http.get('/wp-admin/index.php', { headers });
 			assert.equal(admin.status(), 200);
 			const adminText = await admin.text();
@@ -229,8 +231,8 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 			);
 			assert.equal(
 				adminText.includes('Update Modula PRO to use its integrations'),
-				native.notice,
-				profile + ' administrator notice'
+				false,
+				profile + ' does not explain Abilities to administrators'
 			);
 			const visitor = await request.newContext({
 				baseURL: 'http://localhost:10003',
@@ -270,6 +272,17 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 				);
 			} finally {
 				await visitor.dispose();
+			}
+			if (!native.abilities_active) {
+				write(`${profile}-http.json`, {
+					public_status: 200,
+					admin_status: 200,
+					administrator_notice: false,
+					abilities_active: false,
+					mcp_discovery: false,
+					mcp_gallery_read: false,
+				});
+				continue;
 			}
 			let session;
 			async function rpc(method, params) {

@@ -869,13 +869,13 @@ class Modula_CPT {
 			return $modula_settings;
 		}
 
-		$existing = array_key_exists( 'filters', $prev ) ? $prev['filters'] : array( '' );
+		$existing          = array_key_exists( 'filters', $prev ) ? $prev['filters'] : array( '' );
 		$sanitized_filters = array_key_exists( 'filters', $modula_settings )
 			? $modula_settings['filters']
 			: null;
-		$args = modula_classic_gallery_filter_list_save_args( $settings, $sanitized_filters );
+		$args              = modula_classic_gallery_filter_list_save_args( $settings, $sanitized_filters );
 
-		$resolved = modula_resolve_gallery_filter_list_save(
+		$resolved                   = modula_resolve_gallery_filter_list_save(
 			$args['incoming'],
 			$existing,
 			$args['key_present']
@@ -1089,6 +1089,10 @@ class Modula_CPT {
 			} else {
 				$new_image[ $attribute ] = '';
 			}
+		}
+
+		if ( function_exists( 'modula_repair_video_custom_grid_spans' ) ) {
+			$new_image = modula_repair_video_custom_grid_spans( $new_image );
 		}
 
 		return $new_image;
