@@ -541,11 +541,6 @@ async function main() {
 							'abilities-css-ai',
 							{
 								MODULA_E2E_MODE: mode,
-								MODULA_E2E_CSS_LIVE: process.argv.includes(
-									'--css-ai-live'
-								)
-									? '1'
-									: '0',
 							},
 							['--skip-plugins=mcp-adapter']
 						)

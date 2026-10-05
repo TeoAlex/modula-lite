@@ -30,10 +30,11 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 		assert.match(nonce, /^[a-f0-9]{10}$/);
 		const headers = () => ({
 			'X-WP-Nonce': nonce,
+			'MCP-Protocol-Version': '2025-06-18',
 			'X-Modula-E2E-Run': run,
 			...(session ? { 'Mcp-Session-Id': session } : {}),
 		});
-		const rpc = async (method, params) => {
+		const rpc = async (method, params, allowError = false) => {
 			const response = await http.post(
 				'/wp-json/mcp/mcp-adapter-default-server',
 				{
@@ -48,6 +49,9 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 			);
 			session = response.headers()['mcp-session-id'] || session;
 			const body = await response.json();
+			if (allowError) {
+				return body;
+			}
 			assert.equal(body.error, undefined, JSON.stringify(body));
 			return body.result;
 		};
@@ -77,48 +81,66 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 		const target = { id: fixture.gallery.id };
 		const read = () => call('read-gallery', target);
 		const before = await read();
-		let proposal = fixture.proposal;
-		if (fixture.live_provider) {
-			const input = {
-				...target,
-				revision: before.gallery.revision,
-				request_id: `${run}-${mode}-http-css`,
-				prompt: fixture.prompt,
-			};
-			proposal = await call('generate-gallery-css', input);
-			assert.equal(
-				proposal.status,
-				'succeeded',
-				JSON.stringify(proposal)
+		const discovery = await call('discover', {});
+		assert.ok(
+			!JSON.stringify(discovery).includes('modula/generate-gallery-css')
+		);
+		for (const params of [
+			{
+				name: 'mcp-adapter-execute-ability',
+				arguments: {
+					ability_name: 'modula/generate-gallery-css',
+					parameters: {
+						...target,
+						revision: before.gallery.revision,
+						request_id: `${run}-${mode}-retired-css`,
+						prompt: fixture.prompt,
+					},
+				},
+			},
+			{
+				name: 'modula-generate-gallery-css',
+				arguments: { ...target, prompt: fixture.prompt },
+			},
+		]) {
+			const denied = await rpc('tools/call', params, true);
+			assert.ok(
+				denied.error || denied.result?.isError,
+				JSON.stringify(denied)
 			);
-			assert.equal(typeof proposal.css.code, 'string');
-			assert.deepEqual(
-				await read(),
-				before,
-				'HTTP generation does not apply'
-			);
-			assert.deepEqual(
-				proposal,
-				await call('generate-gallery-css', input)
-			);
-			assert.deepEqual(
-				proposal,
-				await call('recover-request', { request_id: input.request_id })
-			);
-		} else {
-			const retained = await call('recover-request', {
-				request_id: fixture.failure_request,
-			});
-			assert.equal(retained.status, 'rejected');
-			const stale = await call('generate-gallery-css', {
-				...target,
-				revision: 'a'.repeat(64),
-				request_id: `${run}-${mode}-http-css-stale`,
-				prompt: fixture.prompt,
-			});
-			assert.equal(stale.status, 'conflict');
 		}
-		const code = proposal ? proposal.css.code : fixture.code;
+		const retained = await call('recover-request', {
+			request_id: fixture.proposal_request,
+		});
+		assert.deepEqual(retained, fixture.proposal);
+		assert.deepEqual(
+			retained,
+			await call('recover-request', {
+				request_id: fixture.proposal_request,
+			})
+		);
+		assert.equal(
+			(
+				await call('recover-request', {
+					request_id: fixture.failure_request,
+				})
+			).status,
+			'rejected'
+		);
+		assert.equal(
+			(
+				await call('recover-request', {
+					request_id: fixture.interrupted_request,
+				})
+			).status,
+			'uncertain'
+		);
+		assert.deepEqual(
+			await read(),
+			before,
+			'Refused generation and recovery do not mutate gallery'
+		);
+		const code = fixture.code;
 		const changed = await http.patch(
 			`/wp-json/modula/v2/gallery/${target.id}/settings`,
 			{ headers: headers(), data: { layout: { gutter: 27 } } }
@@ -168,7 +190,8 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 			...fixture,
 			code,
 			anonymous_denied: true,
-			http_live_calls: fixture.live_provider ? 1 : 0,
+			http_live_calls: 0,
+			retired_invocation_denied: true,
 		});
 	} finally {
 		await http.dispose();

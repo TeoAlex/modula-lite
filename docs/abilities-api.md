@@ -1127,7 +1127,7 @@ is reported as an incomplete entry instead of creating a duplicate.
 retired and are not registered as native abilities or MCP tools. Invoking their
 old names through native REST, generic MCP execution or a direct tool is refused.
 Modula AI image-text generation, configuration, report caching and credit behavior
-remain in the existing website interface. AI CSS is outside this change.
+remain in the existing website interface. AI CSS generation is also retired from abilities; the website CSS UI remains available.
 This supersedes ticket 35's agent exposure decision; its earlier evidence remains
 historical, not a claim that those operations are still callable.
 
@@ -1144,40 +1144,22 @@ visual read and optional source precondition are available for local images
 (see below). External-client vision support remains client-specific; JSON
 containing base64 is not advertised as a usable vision tool.
 
-## Recoverable gallery CSS proposals (ticket 36)
+## Retired gallery CSS generation (former ticket 36)
 
-`modula/generate-gallery-css` requires `id`, the current `read-gallery`
-`gallery.revision`, `request_id` and a `prompt` of 1–4000 characters. It is an
-explicit external provider operation for an editable, non-bound, non-trashed Beta
-gallery. It uses the editor's existing CSS service in Lite and Compatible Pro.
-The CSS service has no image-AI account, credit preflight or localhost gate;
-this does not imply that an external generation is free.
+`modula/generate-gallery-css` is no longer registered or exposed through native
+Abilities API, discovery, or MCP. Calls using the old name are refused. The
+website's existing CSS generation UI and REST handler remain available; their
+provider, configuration and behavior have not been replaced.
 
-The shared service sends the prompt, gallery ID/root selector, existing
-layout/features/style snapshot, current custom CSS and the Pro capability to
-`https://ai.wpchill.com/gallery-css-contract/generate`. It does not send arbitrary
-post metadata or attachment files. Generation never saves settings or publishes
-content. The proposal strips the same unsafe constructs as the editor and is
-bounded to 65536 characters. Provider summaries and raw error bodies are not
-retained or exposed by the ability.
+Historical CSS outcomes remain available through `modula/recover-request`, under
+current gallery permissions and the existing 30-day retention/expiry rules.
+Retained proposals, failures and interrupted requests are read-only: recovery
+never recontacts the provider or applies CSS. The historical `css` result shape
+is retained for compatibility, not as a discoverable generation operation.
 
-The normal mutation envelope includes `css`: `gallery_id`, source `revision`,
-`phase` (`provider_request`, `proposal`, `rejected`, `unconfirmed`), optional
-`provider_status` and, on a confirmed proposal, `code`. Explicit client refusals
-and a confirmed empty string are rejected. Timeouts, server failures, malformed
-or missing confirmation and interrupted execution remain uncertain. Replaying
-the same request or `modula/recover-request` returns the retained outcome without
-calling the provider; recovery is actor/site bound and checks current gallery
-permissions. The shared journal retains full results for 30 days and preserves
-request identity after expiry. Never automatically retry an uncertain effect
-with a new identity.
-
-Apply reviewed CSS separately through `modula/update-gallery`:
-`settings.style.customCss`, a distinct `request_id` and the reviewed gallery
-revision. Ordinary settings validation and availability still apply. An editor
-save after generation makes the original revision stale: application conflicts
-without replacing newer settings. Read and review the new state before submitting
-a fresh application. Proposal generation and application are two distinct effects.
+Explicit CSS editing remains supported through `modula/update-gallery`, using
+`settings.style.customCss`, a request identity and the current gallery revision.
+Existing validation, stale-write protection and replay behavior still apply.
 
 ## Proofing administration and clients (tickets 30/31)
 
