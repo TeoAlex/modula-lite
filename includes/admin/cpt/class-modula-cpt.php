@@ -851,29 +851,38 @@ class Modula_CPT {
 	 * @return array<string, mixed>
 	 */
 	private function ensure_gallery_filter_list_on_classic_save( $post_id, $settings, array $modula_settings ) {
-		if ( ! function_exists( 'modula_resolve_gallery_filter_list_save' ) ) {
+		if ( ! function_exists( 'modula_resolve_gallery_filter_list_save' )
+			|| ! function_exists( 'modula_classic_gallery_filter_list_save_args' ) ) {
 			return $modula_settings;
 		}
 
 		$prev = get_post_meta( $post_id, 'modula-settings', true );
 		$prev = is_array( $prev ) ? $prev : array();
 
+		$raw_has_filters = is_array( $settings ) && array_key_exists( 'filters', $settings );
+		$raw_submitted   = is_array( $settings ) && ! empty( $settings['filters_submitted'] );
+
 		if ( ! array_key_exists( 'filters', $modula_settings )
-			&& ! ( is_array( $settings ) && array_key_exists( 'filters', $settings ) )
+			&& ! $raw_has_filters
+			&& ! $raw_submitted
 			&& ! array_key_exists( 'filters', $prev ) ) {
 			return $modula_settings;
 		}
 
-		$existing    = array_key_exists( 'filters', $prev ) ? $prev['filters'] : array( '' );
-		$key_present = is_array( $settings ) && array_key_exists( 'filters', $settings );
-		$incoming    = $key_present && array_key_exists( 'filters', $modula_settings )
+		$existing = array_key_exists( 'filters', $prev ) ? $prev['filters'] : array( '' );
+		$sanitized_filters = array_key_exists( 'filters', $modula_settings )
 			? $modula_settings['filters']
 			: null;
+		$args = modula_classic_gallery_filter_list_save_args( $settings, $sanitized_filters );
 
-		$resolved = modula_resolve_gallery_filter_list_save( $incoming, $existing, $key_present );
+		$resolved = modula_resolve_gallery_filter_list_save(
+			$args['incoming'],
+			$existing,
+			$args['key_present']
+		);
 		$modula_settings['filters'] = $resolved;
 
-		if ( $key_present
+		if ( $args['key_present']
 			&& function_exists( 'modula_gallery_filter_list_removed_names' )
 			&& class_exists( '\Modula\V2\Meta_Sync' ) ) {
 			$removed = modula_gallery_filter_list_removed_names( $existing, $resolved );

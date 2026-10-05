@@ -78,4 +78,83 @@ modula_filter_list_test_assert(
 	'after strip, repair must not revive dismissed beta'
 );
 
+modula_filter_list_test_assert(
+	function_exists( 'modula_classic_gallery_filter_list_save_args' ),
+	'classic filter list save args helper exists'
+);
+
+$classic_clear = modula_classic_gallery_filter_list_save_args(
+	array(
+		'filters_submitted' => '1',
+		'dropdownFilters'   => '0',
+	),
+	''
+);
+modula_filter_list_test_assert(
+	true === $classic_clear['key_present'] && array() === $classic_clear['incoming'],
+	'classic submitted UI with no filters rows is intentional clear'
+);
+
+$classic_missing = modula_classic_gallery_filter_list_save_args(
+	array(
+		'dropdownFilters' => '0',
+	),
+	null
+);
+modula_filter_list_test_assert(
+	false === $classic_missing['key_present'] && null === $classic_missing['incoming'],
+	'classic missing filters without submit signal keeps wipe protection'
+);
+
+$classic_partial = modula_classic_gallery_filter_list_save_args(
+	array(
+		'filters_submitted' => '1',
+		'filters'           => array( 'hello' ),
+	),
+	array( 'hello' )
+);
+modula_filter_list_test_assert(
+	true === $classic_partial['key_present'] && array( 'hello' ) === $classic_partial['incoming'],
+	'classic submitted UI with remaining rows uses those values'
+);
+
+$classic_resolved = modula_resolve_gallery_filter_list_save(
+	$classic_clear['incoming'],
+	array( 'asd', 'hello' ),
+	$classic_clear['key_present']
+);
+modula_filter_list_test_assert(
+	array() === $classic_resolved,
+	'classic intentional clear resolves to empty list'
+);
+
+$classic_preserved = modula_resolve_gallery_filter_list_save(
+	$classic_missing['incoming'],
+	array( 'asd', 'hello' ),
+	$classic_missing['key_present']
+);
+modula_filter_list_test_assert(
+	array( 'asd', 'hello' ) === $classic_preserved,
+	'classic missing-key save still preserves existing list'
+);
+
+$classic_clear_images = array(
+	array( 'id' => 1, 'filters' => 'asd,hello' ),
+	array( 'id' => 2, 'filters' => 'hello' ),
+);
+$classic_removed = modula_gallery_filter_list_removed_names( array( 'asd', 'hello' ), $classic_resolved );
+$classic_stripped = modula_gallery_filter_list_strip_names_from_images( $classic_clear_images, $classic_removed );
+modula_filter_list_test_assert(
+	array( 'asd', 'hello' ) === $classic_removed
+		&& true === $classic_stripped['changed']
+		&& '' === $classic_stripped['images'][0]['filters']
+		&& '' === $classic_stripped['images'][1]['filters'],
+	'classic clear-all strips matching image tags'
+);
+$classic_repair = modula_maybe_repair_gallery_filter_list( array(), $classic_stripped['images'] );
+modula_filter_list_test_assert(
+	false === $classic_repair['repaired'],
+	'after classic clear-all strip, repair does not refill'
+);
+
 exit( $failures > 0 ? 1 : 0 );

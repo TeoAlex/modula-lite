@@ -244,6 +244,36 @@ function modula_gallery_filter_list_from_images( $images ) {
 }
 
 /**
+ * Map classic Filters POST into resolve args for gallery filter list save.
+ *
+ * Classic clear-all removes every `filters[]` input, so the `filters` key is
+ * absent. The Filters field posts `filters_submitted` while that UI is present;
+ * submitted + missing `filters` means intentional empty list. Missing both keeps
+ * wipe protection (do not treat as clear).
+ *
+ * @param mixed $raw_settings       Raw `modula-settings` POST (pre-sanitize).
+ * @param mixed $sanitized_filters  Sanitized filters value when `filters` was in POST.
+ * @return array{key_present: bool, incoming: mixed}
+ */
+function modula_classic_gallery_filter_list_save_args( $raw_settings, $sanitized_filters = null ) {
+	$raw = is_array( $raw_settings ) ? $raw_settings : array();
+	$submitted       = ! empty( $raw['filters_submitted'] );
+	$has_filters_key = array_key_exists( 'filters', $raw );
+
+	if ( $submitted && ! $has_filters_key ) {
+		return array(
+			'key_present' => true,
+			'incoming'    => array(),
+		);
+	}
+
+	return array(
+		'key_present' => $has_filters_key,
+		'incoming'    => $has_filters_key ? $sanitized_filters : null,
+	);
+}
+
+/**
  * Resolve whether a save should replace the stored gallery filter name list.
  *
  * Missing key, or placeholder-only overwrite of a non-empty list, keeps existing.
