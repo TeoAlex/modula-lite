@@ -87,6 +87,10 @@ if ( ! function_exists( 'add_filter' ) ) {
 	}
 }
 
+function remove_filter( $hook, $callback, $priority = 10 ) {
+	$GLOBALS['wpchill_folders_test_filters'] = array_values( array_filter( $GLOBALS['wpchill_folders_test_filters'], static function ( $row ) use ( $hook, $callback, $priority ) { return $row['hook'] !== $hook || $row['callback'] !== $callback || $row['priority'] !== $priority; } ) );
+}
+
 if ( ! function_exists( 'sanitize_key' ) ) {
 	/**
 	 * @param string $key Key.
@@ -181,6 +185,7 @@ if ( ! function_exists( 'wp_delete_attachment' ) ) {
 	 */
 	function wp_delete_attachment( $attachment_id, $force_delete = false ) {
 		$attachment_id = (int) $attachment_id;
+		if ( ! empty( $GLOBALS['cloud_delete_refuse'] ) ) { return false; }
 		$GLOBALS['wpchill_folders_deleted_posts'][] = $attachment_id;
 		unset( $GLOBALS['wpchill_folders_test_posts'][ $attachment_id ] );
 		unset( $GLOBALS['wpchill_folders_test_postmeta'][ $attachment_id ] );
@@ -520,6 +525,14 @@ wpchill_folders_cloud_delete_assert(
 	! isset( $store->objects['album/bird.jpg'] ) && ! isset( $store->objects['album/bird-150x150.jpg'] ),
 	'delete from bucket removes the original and generated size keys'
 );
+
+// A WordPress refusal must happen before any provider bytes disappear.
+$store->put( $connection, 'refused.jpg', 'retained', 'image/jpeg' );
+$refused = $ingest->ingest( $connection_id, 'refused.jpg' );
+$GLOBALS['cloud_delete_refuse'] = true;
+$refusal = Cloud_Delete_Controller::delete_from_bucket_payload( new WPChill_Folders_Cloud_Delete_Test_Request( array( 'id' => $refused['attachment_id'] ) ) );
+$GLOBALS['cloud_delete_refuse'] = false;
+wpchill_folders_cloud_delete_assert( wpchill_folders_cloud_delete_is_error( $refusal ) && isset( $store->objects['refused.jpg'] ) && $maps->find_by_attachment( $refused['attachment_id'] ) && isset( $GLOBALS['wpchill_folders_test_posts'][ $refused['attachment_id'] ] ), 'WordPress refusal preserves remote bytes, mapping and attachment' );
 
 if ( $failures > 0 ) {
 	echo "\n{$failures} failure(s)\n";

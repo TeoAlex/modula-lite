@@ -425,5 +425,22 @@ describe('item-tile view model', () => {
 		expect(visitorFancyboxFollow.linkClasses).not.toContain(
 			'modula-simple-link'
 		);
+
+		const visitorVideoLoop = getItemTileViewModel(
+			rawItem({
+				video_url: 'https://cdn.example.com/clip.mp4',
+				loop_video: '1',
+			}),
+			baseConfig({
+				lightbox: 'fancybox',
+				video: { loopVideos: false, autoplayVideos: true },
+			}),
+			{ renderLinks: true }
+		);
+		expect(visitorVideoLoop.linkAttrs['data-video-url']).toBe(
+			'https://cdn.example.com/clip.mp4'
+		);
+		expect(visitorVideoLoop.linkAttrs['data-loop']).toBe('1');
+		expect(visitorVideoLoop.linkAttrs['data-autolight']).toBe('1');
 	});
 });

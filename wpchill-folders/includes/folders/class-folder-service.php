@@ -82,13 +82,15 @@ final class Folder_Service {
 	 * @param array $input connection_id, remote_prefix, optional parent_id.
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
-	public function set_residence( $id, array $input ) {
+	public function set_residence( $id, array $input, $transfer_id = null ) {
 		$id = (int) $id;
 		if ( null === $this->repository->find( $id ) ) {
 			return $this->error( 'wpchill_folders_not_found', 'Media folder not found.', 404 );
 		}
 
-		$locked = $this->locked_error( $id );
+		$active = $this->transfer_state ? $this->transfer_state->get() : null;
+		$initializing = $transfer_id && is_array( $active ) && $active['id'] === $transfer_id && 'initializing' === $active['status'];
+		$locked = $initializing ? null : $this->locked_error( $id );
 		if ( null !== $locked ) {
 			return $locked;
 		}
@@ -406,8 +408,7 @@ final class Folder_Service {
 			return $locked;
 		}
 
-		$ids   = $this->collect_descendant_ids( $id );
-		$ids[] = $id;
+		$ids = $this->subtree_ids( $id );
 
 		foreach ( $ids as $folder_id ) {
 			$child_locked = $this->locked_error( (int) $folder_id );
@@ -424,6 +425,19 @@ final class Folder_Service {
 		}
 
 		return true;
+	}
+
+	/**
+	 * IDs affected by subtree deletion, including the root. No writes.
+	 * Hosts may authorize this scope before invoking delete().
+	 *
+	 * @param int $id Root media folder id.
+	 * @return int[]
+	 */
+	public function subtree_ids( $id ) {
+		$ids = $this->collect_descendant_ids( (int) $id );
+		$ids[] = (int) $id;
+		return $ids;
 	}
 
 	/**

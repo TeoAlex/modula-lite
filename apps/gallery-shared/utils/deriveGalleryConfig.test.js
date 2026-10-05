@@ -6,7 +6,10 @@
 
 import fs from 'fs';
 import path from 'path';
-import { deriveGalleryConfig } from './deriveGalleryConfig';
+import {
+	deriveGalleryConfig,
+	galleryConfigExtrasFromPreloadData,
+} from './deriveGalleryConfig';
 
 describe('deriveGalleryConfig', () => {
 	it('uses masonry 3 columns when gridType is omitted, not justified automatic', () => {
@@ -46,6 +49,27 @@ describe('deriveGalleryConfig', () => {
 		);
 		expect(config.previewViewport).toBe('mobile');
 	});
+
+	it.each([false, true])(
+		'carries zoom availability %p from bootstrap through settings derivation',
+		(active) => {
+			const data = {
+				settings: {
+					lightbox: { toolbar: true, zoom: true },
+					zoom: { enableZoom: false },
+				},
+				metadata: { zoomExtensionActive: active },
+			};
+			const config = deriveGalleryConfig(
+				data.settings,
+				galleryConfigExtrasFromPreloadData(data, 42)
+			);
+			expect(config.lightboxOpts.modulaZoomExtensionActive).toBe(active);
+			expect(
+				config.lightboxOpts.Carousel.Zoomable.Panzoom.gestures === false
+			).toBe(active);
+		}
+	);
 
 	it('uses legacy config when grouped settings are empty', () => {
 		const config = deriveGalleryConfig(

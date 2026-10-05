@@ -104,6 +104,45 @@ describe('listingRowToPostDocumentSeed', () => {
 });
 
 describe('buildListingRowPostDocumentPayload', () => {
+	it('changes only the date without resending unrelated post fields', () => {
+		expect(
+			buildListingRowPostDocumentPayload({ date: '1950-01-01T14:30' })
+		).toEqual({ date: '1950-01-01T14:30:00' });
+	});
+
+	it('sends an archival site-local date unchanged and rejects impossible dates', async () => {
+		await putListingRowPostDocument(galleryRow(), {
+			title: 'Autumn engagement',
+			slug: 'autumn-engagement',
+			date: '1942-08-17T13:24:37',
+		});
+		expect(apiFetch).toHaveBeenLastCalledWith({
+			path: '/wp/v2/modula-gallery/42',
+			method: 'PUT',
+			data: {
+				title: 'Autumn engagement',
+				slug: 'autumn-engagement',
+				date: '1942-08-17T13:24:37',
+			},
+		});
+		for (const date of [
+			'1942-02-30T12:00:00',
+			'2026-13-01T12:00:00',
+			'2026-01-01T25:00:00',
+			'invalid',
+			'',
+			'2026-01-01T12:00:00Z',
+		]) {
+			expect(() =>
+				buildListingRowPostDocumentPayload({
+					title: 'X',
+					slug: 'x',
+					date,
+				})
+			).toThrow(/date/i);
+		}
+	});
+
 	it('omits status when editing a document without choosing a new status', async () => {
 		await putListingRowPostDocument(galleryRow({ status: 'pending' }), {
 			title: 'Renamed',

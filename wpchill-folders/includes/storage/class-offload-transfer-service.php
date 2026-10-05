@@ -40,6 +40,27 @@ final class Offload_Transfer_Service {
 		$this->connections = $connections;
 	}
 
+	/** Snapshot every mapped remote key before enqueue; unknown objects cannot be deleted. */
+	public function remote_snapshot( $type, $connection_id, $attachment_id, $key ) {
+		if ( 'folder_onload' !== $type ) { return array(); }
+		$connection = $this->connections->find( $connection_id );
+		if ( ! $connection ) { return $this->error( 'remote_identity_unconfirmed', 'Source connection unavailable.' ); }
+		$expected = array();
+		foreach ( $this->remote_member_keys( $attachment_id, $key ) as $remote_key ) {
+			$identity = Conditional_Object_Store::identity( $connection, $remote_key );
+			if ( $this->is_error( $identity ) || ( $key === $remote_key && ! $identity['exists'] ) ) { return $this->error( 'remote_identity_unconfirmed', 'Source object identity unavailable.' ); }
+			$expected[$remote_key] = $identity;
+		}
+		return $expected;
+	}
+
+	/** Scope conditional writes to queued transfers, leaving ordinary explicit file operations intact. */
+	public function copy_guarded( $type, $connection_id, $attachment_id, $key, array $expected ) {
+		$copy = clone $this;
+		$copy->store = new Conditional_Object_Store( $expected );
+		return 'folder_onload' === $type ? $copy->onload_existing( $attachment_id ) : $copy->offload_existing( $connection_id, $attachment_id, $key );
+	}
+
 	/**
 	 * Upload a browser file onto a storage connection, then ingest and push sizes.
 	 *
@@ -236,21 +257,21 @@ final class Offload_Transfer_Service {
 			return $body;
 		}
 
+		$keys = $this->remote_member_keys( $attachment_id, $key );
 		$written = $this->write_local_original( $attachment_id, $key, (string) $body );
 		if ( $this->is_error( $written ) ) {
 			return $written;
 		}
 
-		$keys = $this->remote_member_keys( $attachment_id, $key );
-		$this->ingest->drop_map( $attachment_id );
 
 		foreach ( $keys as $remote_key ) {
 			$deleted = $this->store->delete( $connection, $remote_key );
-			if ( $this->is_error( $deleted ) && $remote_key === $key ) {
+			if ( $this->is_error( $deleted ) ) {
 				return $deleted;
 			}
 		}
 
+		$this->ingest->drop_map( $attachment_id );
 		return array(
 			'attachment_id' => $attachment_id,
 			'local_file'    => (string) $written['relative'],
@@ -293,8 +314,15 @@ final class Offload_Transfer_Service {
 		}
 
 		$absolute = trailingslashit( $dir ) . $basename;
-		$written  = file_put_contents( $absolute, $body );
-		if ( false === $written ) {
+		if ( $this->store instanceof Conditional_Object_Store ) {
+			// O_EXCL reserves the destination atomically; never truncate somebody else's upload.
+			$handle = @fopen( $absolute, 'x' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- An existing destination is an expected conflict.
+			if ( false === $handle ) { throw new \DomainException( 'local_destination_conflict' ); }
+			try { $written = fwrite( $handle, $body ); } finally { fclose( $handle ); }
+		} else {
+			$written = file_put_contents( $absolute, $body );
+		}
+		if ( false === $written || strlen( $body ) !== $written ) {
 			return $this->error( 'wpchill_folders_onload_failed', __( 'Could not write the local original.', 'wpchill-folders' ) );
 		}
 
@@ -359,50 +387,55 @@ final class Offload_Transfer_Service {
 	 * @return void
 	 */
 	private function generate_and_push_sizes( $attachment_id, $file, $key, array $connection ) {
-		$this->ensure_image_admin();
-		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
-			return;
-		}
-
-		$metadata = wp_generate_attachment_metadata( (int) $attachment_id, $file );
-		if ( ! is_array( $metadata ) ) {
-			$this->restore_attached_file( $attachment_id, $key );
-			return;
-		}
-
-		$metadata['file'] = $key;
-		$dir              = dirname( $file );
-		$kept_sizes       = array();
-
-		if ( isset( $metadata['sizes'] ) && is_array( $metadata['sizes'] ) ) {
-			foreach ( $metadata['sizes'] as $name => $size ) {
-				if ( ! is_array( $size ) || empty( $size['file'] ) ) {
-					continue;
-				}
-				$size_file = (string) $size['file'];
-				$size_path = $dir . '/' . $size_file;
-				if ( ! is_readable( $size_path ) ) {
-					continue;
-				}
-				$size_body = file_get_contents( $size_path );
-				if ( false === $size_body ) {
-					continue;
-				}
-				$mime = isset( $size['mime-type'] ) ? (string) $size['mime-type'] : 'image/jpeg';
-				$put  = $this->store->put( $connection, $this->sibling_key( $key, $size_file ), $size_body, $mime );
-				if ( $this->is_error( $put ) ) {
-					continue;
-				}
-				$kept_sizes[ $name ] = $size;
+		try {
+			$this->ensure_image_admin();
+			if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+				return;
 			}
+
+			$metadata = wp_generate_attachment_metadata( (int) $attachment_id, $file );
+			if ( ! is_array( $metadata ) ) {
+				$this->restore_attached_file( $attachment_id, $key );
+				return;
+			}
+
+			$metadata['file'] = $key;
+			$dir              = dirname( $file );
+			$kept_sizes       = array();
+
+			if ( isset( $metadata['sizes'] ) && is_array( $metadata['sizes'] ) ) {
+				foreach ( $metadata['sizes'] as $name => $size ) {
+					if ( ! is_array( $size ) || empty( $size['file'] ) ) {
+						continue;
+					}
+					$size_file = (string) $size['file'];
+					$size_path = $dir . '/' . $size_file;
+					if ( ! is_readable( $size_path ) ) {
+						continue;
+					}
+					$size_body = file_get_contents( $size_path );
+					if ( false === $size_body ) {
+						continue;
+					}
+					$mime = isset( $size['mime-type'] ) ? (string) $size['mime-type'] : 'image/jpeg';
+					$put  = $this->store->put( $connection, $this->sibling_key( $key, $size_file ), $size_body, $mime );
+					if ( $this->is_error( $put ) ) {
+						continue;
+					}
+					$kept_sizes[ $name ] = $size;
+				}
+			}
+
+			$metadata['sizes'] = $kept_sizes;
+			$this->restore_attached_file( $attachment_id, $key );
+
+			if ( function_exists( 'wp_update_attachment_metadata' ) ) {
+				wp_update_attachment_metadata( (int) $attachment_id, $metadata );
+			}
+		} finally {
+			$this->restore_attached_file( $attachment_id, $key );
 		}
 
-		$metadata['sizes'] = $kept_sizes;
-		$this->restore_attached_file( $attachment_id, $key );
-
-		if ( function_exists( 'wp_update_attachment_metadata' ) ) {
-			wp_update_attachment_metadata( (int) $attachment_id, $metadata );
-		}
 	}
 
 	/**

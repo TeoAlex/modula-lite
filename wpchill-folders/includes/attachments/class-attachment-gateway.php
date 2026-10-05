@@ -49,7 +49,7 @@ interface Attachment_Gateway {
 
 	/**
 	 * @param int $attachment_id Attachment id.
-	 * @return void
+	 * @return bool Whether metadata generation and persistence were confirmed.
 	 */
 	public function regenerate_metadata( $attachment_id );
 

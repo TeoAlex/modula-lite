@@ -91,6 +91,31 @@ final class S3_Compatible_Source_Group_List_Adapter implements Source_Group_List
 		return $this->rows_from_list_xml( $body, $parent_key );
 	}
 
+	/** One bounded provider page. Pure read; errors are distinct from an empty prefix. */
+	public function list_page( string $prefix = '', string $cursor = '', int $limit = 20 ) {
+		$c = $this->connection;
+		foreach ( array( 'bucket', 'region', 'access_key', 'secret_key' ) as $field ) {
+			if ( empty( $c[ $field ] ) ) { return new \WP_Error( 'storage_unavailable', 'Storage connection unavailable.' ); }
+		}
+		$target = S3_Compatible_Request::resolve_target( $c['endpoint'] ?? '', $c['bucket'], $c['region'] );
+		$query = array( 'list-type' => '2', 'delimiter' => '/', 'prefix' => $prefix, 'max-keys' => max( 1, min( 100, $limit ) ) );
+		if ( '' !== $cursor ) { $query['continuation-token'] = $cursor; }
+		$signed = S3_Compatible_Request::sign( 'GET', $target['host'], $target['path'], $query, $c['access_key'], $c['secret_key'], $c['region'] );
+		$response = wp_remote_request( $target['url'] . '?' . $signed['query'], array( 'method' => 'GET', 'timeout' => 20, 'redirection' => 0, 'limit_response_size' => 1048576, 'headers' => $signed['headers'] ) );
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) { return new \WP_Error( 'storage_read_failed', 'Remote listing could not be confirmed.' ); }
+		$body = wp_remote_retrieve_body( $response );
+		$previous = libxml_use_internal_errors( true );
+		$xml = simplexml_load_string( $body, 'SimpleXMLElement', LIBXML_NONET );
+		libxml_clear_errors(); libxml_use_internal_errors( $previous );
+		if ( false === $xml || 'ListBucketResult' !== $xml->getName() ) { return new \WP_Error( 'storage_read_failed', 'Remote listing could not be confirmed.' ); }
+		$token = $xml->xpath( '//*[local-name()="NextContinuationToken"]' );
+		$truncated = $xml->xpath( '//*[local-name()="IsTruncated"]' );
+		$more = isset( $truncated[0] ) && 'true' === (string) $truncated[0];
+		$next = $more && isset( $token[0] ) ? (string) $token[0] : '';
+		if ( $more && ( '' === $next || strlen( $next ) > 4096 ) ) { return new \WP_Error( 'storage_read_failed', 'Remote pagination could not be confirmed.' ); }
+		return array( 'entries' => $this->rows_from_list_xml( $body, $prefix ), 'next_cursor' => $next );
+	}
+
 	/**
 	 * @param string $body       ListBucketResult XML.
 	 * @param string $parent_key Requested remote prefix.

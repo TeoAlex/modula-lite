@@ -438,14 +438,12 @@ wpchill_folders_xfer_assert(
 	'lock lifts when the transfer completes'
 );
 
+wpchill_folders_xfer_assert( method_exists( $transfer, 'retained_status' ) && 'done' === $transfer->retained_status( $enqueue['id'] )['status'], 'completed transfer is recoverable by its original id' );
+
 $maps->delete( 301 );
 $maps->delete( 303 );
 $copier->calls    = array();
 $copier->fail_ids = array();
-
-$again = $transfer->enqueue_folder_offload( $weddings_id, $connection_id );
-wpchill_folders_xfer_assert( ! wpchill_folders_xfer_is_error( $again ), 'retry enqueue is allowed after completion' );
-wpchill_folders_xfer_assert( 'running' === $again['status'], 'retry starts a running transfer' );
 
 $maps->save(
 	301,
@@ -455,6 +453,10 @@ $maps->save(
 		'key'           => 'weddings/a.jpg',
 	)
 );
+
+$again = $transfer->enqueue_folder_offload( $weddings_id, $connection_id );
+wpchill_folders_xfer_assert( ! wpchill_folders_xfer_is_error( $again ), 'retry enqueue is allowed after completion' );
+wpchill_folders_xfer_assert( 'running' === $again['status'], 'retry starts a running transfer' );
 
 $partial = $transfer->process_next_batch( 1 );
 wpchill_folders_xfer_assert(
@@ -482,6 +484,23 @@ wpchill_folders_xfer_assert(
 	is_array( $weddings_still ) && $connection_id === (string) $weddings_still['connection_id'],
 	'cancel does not roll back residence or already-copied members'
 );
+
+
+// An acquired storage mutex means the prior worker is no longer performing this item.
+$abandoned = array( 'id' => 'abandoned-copy', 'status' => 'running', 'type' => 'folder_offload', 'folder_id' => $weddings_id, 'locked_folder_ids' => array( $weddings_id ), 'members' => array( array( 'attachment_id' => 302 ) ), 'cursor' => 0, 'in_flight' => 0, 'processed' => 0, 'failed' => 0, 'skipped' => 0, 'total' => 1, 'results' => array() );
+$state->save( $abandoned );
+$interrupted = $transfer->cancel( 'abandoned-copy' );
+wpchill_folders_xfer_assert( 'uncertain' === $interrupted['results'][0]['status'] && 0 === $interrupted['remaining'], 'cancel retains the uncertain copied member rather than reporting untouched work' );
+$abandoned['id'] = 'abandoned-initialization';
+$abandoned['status'] = 'initializing';
+unset( $abandoned['in_flight'] );
+$state->save( $abandoned );
+$interrupted = $transfer->cancel( 'abandoned-initialization' );
+wpchill_folders_xfer_assert( 'cancelled' === $interrupted['status'] && ! $state->has_active(), 'interrupted initialization can cancel without permanently blocking the queue' );
+$archive = get_option( 'wpchill_folders_transfer_result_abandoned-copy' );
+$archive['expires_at'] = time() - 1;
+update_option( 'wpchill_folders_transfer_result_abandoned-copy', $archive );
+wpchill_folders_xfer_assert( 'expired' === $transfer->retained_status( 'abandoned-copy' )['status'], 'expired results retain an explicit tombstone' );
 
 if ( $failures > 0 ) {
 	echo "\n{$failures} failure(s)\n";

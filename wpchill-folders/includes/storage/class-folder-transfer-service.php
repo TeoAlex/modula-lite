@@ -8,6 +8,7 @@
 namespace WPChill\Folders\Storage;
 
 use WPChill\Folders\Folders\Folder_Service;
+use WPChill\Folders\Mutation_Lock;
 use WPChill\Folders\Memberships\Membership_Service;
 
 defined( 'ABSPATH' ) || exit;
@@ -102,7 +103,11 @@ final class Folder_Transfer_Service {
 	 * @param string $connection_id Destination storage connection.
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
-	public function enqueue_folder_offload( $folder_id, $connection_id ) {
+	public function enqueue_folder_offload( $folder_id, $connection_id, array $context = array() ) {
+		return Mutation_Lock::run( 'storage', function () use ( $folder_id, $connection_id, $context ) { return $this->enqueue_folder_offload_locked( $folder_id, $connection_id, $context ); } );
+	}
+
+	private function enqueue_folder_offload_locked( $folder_id, $connection_id, array $context = array() ) {
 		$folder_id     = (int) $folder_id;
 		$connection_id = (string) $connection_id;
 
@@ -180,6 +185,7 @@ final class Folder_Transfer_Service {
 			$members  = array_merge( $members, $this->build_offload_members( (int) $node['id'], (string) $node['prefix'] ) );
 		}
 
+		$residences = array();
 		if ( ! $retry ) {
 			foreach ( $nodes as $node ) {
 				$payload = array(
@@ -189,19 +195,21 @@ final class Folder_Transfer_Service {
 				if ( ! empty( $node['is_root'] ) ) {
 					$payload['parent_id'] = null;
 				}
-				$flipped = $this->folders->set_residence( (int) $node['id'], $payload );
-				if ( $this->is_error( $flipped ) ) {
-					return $flipped;
-				}
+				$residences[ (int) $node['id'] ] = $payload;
 			}
 		}
 
+		foreach ( $members as &$member ) { $member['source_fingerprint'] = $this->member_fingerprint( (int) $member['attachment_id'] ); }
+		unset( $member );
 		$total  = count( $members );
 		$status = 0 === $total ? 'done' : 'running';
 		$row    = array(
-			'id'                => $this->new_id(),
+			'id'                => $context['id'] ?? $this->new_id(),
+			'actor_id'          => function_exists( 'get_current_user_id' ) ? get_current_user_id() : 0,
+			'results'           => array(),
 			'type'              => self::TYPE_FOLDER_OFFLOAD,
 			'connection_id'     => $connection_id,
+			'connection_fingerprint' => hash( 'sha256', serialize( $this->connections->find( $connection_id ) ) ),
 			'folder_id'         => $folder_id,
 			'locked_folder_ids' => $locked,
 			'members'           => $members,
@@ -213,15 +221,7 @@ final class Folder_Transfer_Service {
 			'status'            => $status,
 		);
 
-		if ( 'done' === $status ) {
-			$this->state->clear();
-			return $this->present( $row );
-		}
-
-		$this->state->save( $row );
-		$this->schedule_next();
-
-		return $this->present( $row );
+		return $this->admit( $row, $residences ?? array() );
 	}
 
 	/**
@@ -230,7 +230,11 @@ final class Folder_Transfer_Service {
 	 * @param int $folder_id Storage-residence media folder id.
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
-	public function enqueue_folder_onload( $folder_id ) {
+	public function enqueue_folder_onload( $folder_id, array $context = array() ) {
+		return Mutation_Lock::run( 'storage', function () use ( $folder_id, $context ) { return $this->enqueue_folder_onload_locked( $folder_id, $context ); } );
+	}
+
+	private function enqueue_folder_onload_locked( $folder_id, array $context = array() ) {
 		$folder_id = (int) $folder_id;
 
 		if ( $this->state->has_active() ) {
@@ -283,6 +287,7 @@ final class Folder_Transfer_Service {
 		$subtree = $this->collect_subtree_ids( $folder_id );
 		$target_parent = $this->onload_target_parent( $folder, $subtree );
 
+		$residences = array();
 		if ( ! $retry ) {
 			$collision = $this->local_name_collision( (string) $folder['name'], $target_parent, $subtree );
 			if ( null !== $collision ) {
@@ -295,17 +300,7 @@ final class Folder_Transfer_Service {
 					continue;
 				}
 				$new_parent = $this->onload_target_parent( $row, $subtree );
-				$flipped    = $this->folders->set_residence(
-					(int) $id,
-					array(
-						'connection_id' => null,
-						'remote_prefix' => null,
-						'parent_id'     => $new_parent,
-					)
-				);
-				if ( $this->is_error( $flipped ) ) {
-					return $flipped;
-				}
+				$residences[ (int) $id ] = array( 'connection_id' => null, 'remote_prefix' => null, 'parent_id' => $new_parent );
 			}
 		}
 
@@ -314,12 +309,17 @@ final class Folder_Transfer_Service {
 			$connection_id = isset( $members[0]['connection_id'] ) ? (string) $members[0]['connection_id'] : '';
 		}
 
+		foreach ( $members as &$member ) { $member['source_fingerprint'] = $this->member_fingerprint( (int) $member['attachment_id'] ); }
+		unset( $member );
 		$total  = count( $members );
 		$status = 0 === $total ? 'done' : 'running';
 		$row    = array(
-			'id'                => $this->new_id(),
+			'id'                => $context['id'] ?? $this->new_id(),
+			'actor_id'          => function_exists( 'get_current_user_id' ) ? get_current_user_id() : 0,
+			'results'           => array(),
 			'type'              => self::TYPE_FOLDER_ONLOAD,
 			'connection_id'     => $connection_id,
+			'connection_fingerprint' => hash( 'sha256', serialize( $this->connections->find( $connection_id ) ) ),
 			'folder_id'         => $folder_id,
 			'locked_folder_ids' => $subtree,
 			'members'           => $members,
@@ -331,15 +331,7 @@ final class Folder_Transfer_Service {
 			'status'            => $status,
 		);
 
-		if ( 'done' === $status ) {
-			$this->state->clear();
-			return $this->present( $row );
-		}
-
-		$this->state->save( $row );
-		$this->schedule_next();
-
-		return $this->present( $row );
+		return $this->admit( $row, $residences ?? array() );
 	}
 
 	/**
@@ -348,7 +340,11 @@ final class Folder_Transfer_Service {
 	 * @param string $connection_id Destination storage connection.
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
-	public function enqueue_library( $connection_id ) {
+	public function enqueue_library( $connection_id, array $context = array() ) {
+		return Mutation_Lock::run( 'storage', function () use ( $connection_id, $context ) { return $this->enqueue_library_locked( $connection_id, $context ); } );
+	}
+
+	private function enqueue_library_locked( $connection_id, array $context = array() ) {
 		$connection_id = (string) $connection_id;
 
 		if ( $this->state->has_active() ) {
@@ -379,9 +375,12 @@ final class Folder_Transfer_Service {
 		$total   = count( $members );
 		$status  = 0 === $total ? 'done' : 'running';
 		$row     = array(
-			'id'                => $this->new_id(),
+			'id'                => $context['id'] ?? $this->new_id(),
+			'actor_id'          => function_exists( 'get_current_user_id' ) ? get_current_user_id() : 0,
+			'results'           => array(),
 			'type'              => self::TYPE_LIBRARY,
 			'connection_id'     => $connection_id,
+			'connection_fingerprint' => hash( 'sha256', serialize( $this->connections->find( $connection_id ) ) ),
 			'folder_id'         => null,
 			'locked_folder_ids' => array(),
 			'members'           => $members,
@@ -393,15 +392,7 @@ final class Folder_Transfer_Service {
 			'status'            => $status,
 		);
 
-		if ( 'done' === $status ) {
-			$this->state->clear();
-			return $this->present( $row );
-		}
-
-		$this->state->save( $row );
-		$this->schedule_next();
-
-		return $this->present( $row );
+		return $this->admit( $row, $residences ?? array() );
 	}
 
 	/**
@@ -411,6 +402,10 @@ final class Folder_Transfer_Service {
 	 * @return array|null Present status, or null when idle.
 	 */
 	public function process_next_batch( $limit = 0 ) {
+		return Mutation_Lock::run( 'storage', function () use ( $limit ) { return $this->process_next_batch_locked( $limit ); } );
+	}
+
+	private function process_next_batch_locked( $limit = 0 ) {
 		$limit = (int) $limit;
 		if ( $limit <= 0 ) {
 			$limit = self::DEFAULT_LIMIT;
@@ -429,56 +424,57 @@ final class Folder_Transfer_Service {
 
 		for ( $i = $cursor; $i < $end; $i++ ) {
 			$member = $members[ $i ];
-			if ( ! is_array( $member ) ) {
-				continue;
+			$attachment_id = (int) ( $member['attachment_id'] ?? 0 );
+			// A persisted in-flight item is uncertain after process death; never copy it again.
+			if ( isset( $row['in_flight'] ) ) {
+				$this->record_interrupted_item( $row );
+				$row['status'] = 'uncertain';
+				return $this->present( $this->state->complete( $row ) );
 			}
-			$attachment_id = isset( $member['attachment_id'] ) ? (int) $member['attachment_id'] : 0;
-			$dest_key      = isset( $member['destination_key'] ) ? (string) $member['destination_key'] : '';
-
-			if ( $attachment_id <= 0 ) {
-				$row['failed'] = isset( $row['failed'] ) ? (int) $row['failed'] + 1 : 1;
-				continue;
+			$result = Mutation_Lock::run( 'attachment:' . $attachment_id, function () use ( &$row, $member, $attachment_id, $conn, $type, $i ) {
+				$actor = (int) ( $row['actor_id'] ?? 0 );
+				if ( $actor && ( ! user_can( $actor, \WPChill\Folders\Plugin::instance()->config()->capability() ) || ! user_can( $actor, 'upload_files' ) || ! user_can( $actor, 'edit_post', $attachment_id ) || ! user_can( $actor, 'read_post', $attachment_id ) || ( self::TYPE_FOLDER_ONLOAD === $type && ! user_can( $actor, 'delete_post', $attachment_id ) ) || ! \WPChill\Folders\Plugin::instance()->config()->storage() ) ) {
+					return array( 'status' => 'failed', 'code' => 'current_permission_denied' );
+				}
+				if ( function_exists( 'clean_post_cache' ) ) { clean_post_cache( $attachment_id ); wp_cache_delete( 'wpchill_folders_storage_maps', 'options' ); wp_cache_delete( 'wpchill_folders_storage_connections', 'options' ); }
+				$map = $this->maps->find_by_attachment( $attachment_id );
+				if ( isset( $member['source_fingerprint'] ) && $member['source_fingerprint'] !== $this->member_fingerprint( $attachment_id ) ) {
+					return array( 'status' => 'failed', 'code' => 'source_changed' );
+				}
+				if ( isset( $row['connection_fingerprint'] ) && $row['connection_fingerprint'] !== hash( 'sha256', serialize( $this->connections->find( $conn ) ) ) ) {
+					return array( 'status' => 'failed', 'code' => 'connection_changed' );
+				}
+				if ( ( self::TYPE_FOLDER_ONLOAD === $type && null === $map ) || ( self::TYPE_FOLDER_ONLOAD !== $type && null !== $map ) ) {
+					return array( 'status' => 'skipped', 'code' => 'already_mapped_or_local' );
+				}
+				$key = (string) ( $member['destination_key'] ?? ( $map['key'] ?? '' ) );
+				if ( ! $attachment_id || '' === $key ) { return array( 'status' => 'failed', 'code' => 'invalid_member' ); }
+				$row['in_flight'] = $i;
+				$this->state->save( $row );
+				try {
+					$copied = method_exists( $this->copier, 'copy_guarded' ) ? $this->copier->copy_guarded( $type, $conn, $attachment_id, $key, $member['remote_snapshot'] ?? array() ) : ( self::TYPE_FOLDER_ONLOAD === $type ? $this->copier->copy_onload( $conn, $attachment_id, $key ) : $this->copier->copy_offload( $conn, $attachment_id, $key ) );
+					return $this->is_error( $copied ) ? array( 'status' => 'failed', 'code' => 'copy_failed_inspect_effects' ) : array( 'status' => 'succeeded', 'code' => '' );
+				} catch ( \Throwable $error ) {
+					return array( 'status' => 'uncertain', 'code' => $error instanceof \DomainException ? ( 'local_destination_conflict' === $error->getMessage() ? 'local_destination_conflict' : 'remote_revision_conflict_inspect_effects' ) : 'copy_interrupted' );
+				}
+			} );
+			if ( $this->is_error( $result ) ) { $result = array( 'status' => 'failed', 'code' => 'member_busy' ); }
+			$row['results'][] = array( 'attachment_id' => $attachment_id ) + $result;
+			unset( $row['in_flight'] );
+			$row['cursor'] = $i + 1;
+			$counter = 'succeeded' === $result['status'] ? 'processed' : ( 'skipped' === $result['status'] ? 'skipped' : 'failed' );
+			++$row[ $counter ];
+			if ( 'uncertain' === $result['status'] ) {
+				$row['status'] = 'uncertain';
+				return $this->present( $this->state->complete( $row ) );
 			}
-
-			if ( self::TYPE_FOLDER_ONLOAD === $type ) {
-				if ( null === $this->maps->find_by_attachment( $attachment_id ) ) {
-					$row['skipped'] = isset( $row['skipped'] ) ? (int) $row['skipped'] + 1 : 1;
-					continue;
-				}
-				if ( '' === $dest_key ) {
-					$map = $this->maps->find_by_attachment( $attachment_id );
-					$dest_key = is_array( $map ) && isset( $map['key'] ) ? (string) $map['key'] : '';
-				}
-				if ( '' === $dest_key ) {
-					$row['failed'] = isset( $row['failed'] ) ? (int) $row['failed'] + 1 : 1;
-					continue;
-				}
-				$result = $this->copier->copy_onload( $conn, $attachment_id, $dest_key );
-			} else {
-				if ( '' === $dest_key ) {
-					$row['failed'] = isset( $row['failed'] ) ? (int) $row['failed'] + 1 : 1;
-					continue;
-				}
-				if ( ( self::TYPE_FOLDER_OFFLOAD === $type || self::TYPE_LIBRARY === $type )
-					&& null !== $this->maps->find_by_attachment( $attachment_id ) ) {
-					$row['skipped'] = isset( $row['skipped'] ) ? (int) $row['skipped'] + 1 : 1;
-					continue;
-				}
-				$result = $this->copier->copy_offload( $conn, $attachment_id, $dest_key );
-			}
-
-			if ( $this->is_error( $result ) ) {
-				$row['failed'] = isset( $row['failed'] ) ? (int) $row['failed'] + 1 : 1;
-				continue;
-			}
-
-			$row['processed'] = isset( $row['processed'] ) ? (int) $row['processed'] + 1 : 1;
+			$this->state->save( $row );
 		}
 
 		$row['cursor'] = $end;
 		if ( $end >= count( $members ) ) {
 			$row['status'] = 'done';
-			$this->state->clear();
+			$row = $this->state->complete( $row );
 			return $this->present( $row );
 		}
 
@@ -493,17 +489,24 @@ final class Folder_Transfer_Service {
 	 *
 	 * @return array|\WP_Error|array{code:string,message:string}
 	 */
-	public function cancel() {
+	public function cancel( $id = '' ) {
+		return Mutation_Lock::run( 'storage', function () use ( $id ) { return $this->cancel_locked( $id ); } );
+	}
+
+	private function cancel_locked( $id = '' ) {
 		$row = $this->state->get();
-		if ( ! is_array( $row ) || ! isset( $row['status'] ) || 'running' !== $row['status'] ) {
+		if ( ! is_array( $row ) || ! isset( $row['status'] ) || ! in_array( $row['status'], array( 'running', 'initializing' ), true ) ) {
 			return $this->error(
 				'wpchill_folders_transfer_idle',
 				$this->translate( 'No folder transfer is running.' )
 			);
 		}
 
+		if ( '' !== $id && $id !== $row['id'] ) { return $this->error( 'wpchill_folders_transfer_mismatch', 'The active transfer has a different identity.' ); }
+		$this->record_interrupted_item( $row );
+		if ( 'initializing' === $row['status'] ) { $row['code'] = 'initialization_interrupted_residence_uncertain'; }
 		$row['status'] = 'cancelled';
-		$this->state->clear();
+		$row = $this->state->complete( $row );
 
 		return $this->present( $row );
 	}
@@ -514,6 +517,70 @@ final class Folder_Transfer_Service {
 	public function status() {
 		$row = $this->state->get();
 		return is_array( $row ) ? $this->present( $row ) : null;
+	}
+
+	/** Persist identity before the first residence effect; interrupted setup cannot run bytes. */
+	private function admit( array $row, array $residences ) {
+		$actor = (int) ( $row['actor_id'] ?? 0 );
+		foreach ( $row['members'] as $member ) {
+			$id = (int) $member['attachment_id'];
+			if ( $actor && ( ! user_can( $actor, \WPChill\Folders\Plugin::instance()->config()->capability() ) || ! user_can( $actor, 'upload_files' ) || ! user_can( $actor, 'edit_post', $id ) || ! user_can( $actor, 'read_post', $id ) || ( self::TYPE_FOLDER_ONLOAD === $row['type'] && ! user_can( $actor, 'delete_post', $id ) ) ) ) {
+				return $this->error( 'wpchill_folders_transfer_forbidden', 'Current permissions for all transfer members are required.', 403 );
+			}
+			if ( self::TYPE_FOLDER_ONLOAD === $row['type'] && ( $member['connection_id'] ?? '' ) !== $row['connection_id'] ) {
+				return $this->error( 'wpchill_folders_transfer_mixed_sources', 'Onload members must use the source connection.' );
+			}
+		}
+		if ( method_exists( $this->copier, 'remote_snapshot' ) ) {
+			foreach ( $row['members'] as &$member ) {
+				$member['remote_snapshot'] = $this->copier->remote_snapshot( $row['type'], $row['connection_id'], $member['attachment_id'], $member['destination_key'] );
+				if ( $this->is_error( $member['remote_snapshot'] ) ) { return $member['remote_snapshot']; }
+			}
+			unset( $member );
+		}
+		$destination_status = $row['status'];
+		$row['status'] = 'initializing';
+		$this->state->save( $row );
+		try {
+			foreach ( $residences as $id => $payload ) {
+				if ( $this->is_error( $this->folders->set_residence( $id, $payload, $row['id'] ) ) ) {
+					throw new \RuntimeException( 'Residence update unconfirmed.' );
+				}
+			}
+			$row['status'] = $destination_status;
+			if ( 'done' === $destination_status ) { return $this->present( $this->state->complete( $row ) ); }
+			$this->state->save( $row );
+			$this->schedule_next();
+			return $this->present( $row );
+		} catch ( \Throwable $error ) {
+			$row['status'] = 'uncertain';
+			return $this->present( $this->state->complete( $row ) );
+		}
+	}
+
+	private function record_interrupted_item( array &$row ) {
+		if ( ! isset( $row['in_flight'] ) ) { return; }
+		$index = (int) $row['in_flight'];
+		$row['results'][] = array( 'attachment_id' => (int) ( $row['members'][$index]['attachment_id'] ?? 0 ), 'status' => 'uncertain', 'code' => 'interrupted_effect' );
+		$row['cursor'] = max( (int) $row['cursor'], $index + 1 );
+		++$row['failed'];
+		unset( $row['in_flight'] );
+	}
+
+	public function retained_status( $id ) {
+		return Mutation_Lock::run( 'storage', function () use ( $id ) {
+			$row = $this->state->retained( $id );
+			if ( ! is_array( $row ) ) { return null; }
+			// Holding the worker mutex proves an in-flight checkpoint was abandoned.
+			if ( isset( $row['in_flight'] ) ) { $this->record_interrupted_item( $row ); $row['status'] = 'uncertain'; }
+			return $this->present( $row );
+		} );
+	}
+
+	private function member_fingerprint( $id ) {
+		$file = function_exists( 'get_attached_file' ) ? get_attached_file( $id, true ) : '';
+		$locations = $this->memberships->folder_for_object( $id );
+		return hash( 'sha256', serialize( array( get_post_meta( $id, '_wp_attached_file', true ), $file && is_file( $file ) ? hash_file( 'sha256', $file ) : '', $this->maps->find_by_attachment( $id ), $locations ) ) );
 	}
 
 	/**
@@ -635,6 +702,12 @@ final class Folder_Transfer_Service {
 		foreach ( $nodes as $node ) {
 			$prefix = isset( $node['prefix'] ) ? (string) $node['prefix'] : '';
 			if ( '' === $prefix ) {
+				continue;
+			}
+			if ( method_exists( $adapter, 'list_page' ) && ( null !== $this->list_adapter_factory || function_exists( 'wp_remote_request' ) ) ) {
+				$page = $adapter->list_page( $prefix, '', 1 );
+				if ( $this->is_error( $page ) ) { return $this->error( 'wpchill_folders_transfer_destination_unconfirmed', 'Destination prefix could not be inspected.' ); }
+				if ( ! empty( $page['entries'] ) ) { return $this->prefix_exists_error(); }
 				continue;
 			}
 			$children = $adapter->list_children( $this->parent_prefix( $prefix ) );
@@ -916,6 +989,7 @@ final class Folder_Transfer_Service {
 			$out[] = array(
 				'attachment_id'   => $id,
 				'destination_key' => $relative,
+				'source_fingerprint' => $this->member_fingerprint( $id ),
 			);
 		}
 
@@ -984,6 +1058,10 @@ final class Folder_Transfer_Service {
 			'skipped'       => isset( $row['skipped'] ) ? (int) $row['skipped'] : 0,
 			'total'         => isset( $row['total'] ) ? (int) $row['total'] : 0,
 			'status'        => isset( $row['status'] ) ? (string) $row['status'] : '',
+			'code'          => $row['code'] ?? '',
+			'results'       => $row['results'] ?? array(),
+			'remaining'     => max( 0, (int) ( $row['total'] ?? 0 ) - (int) ( $row['cursor'] ?? 0 ) ),
+			'expires_at'    => (int) ( $row['expires_at'] ?? 0 ),
 			'locked'        => 'running' === ( isset( $row['status'] ) ? (string) $row['status'] : '' ),
 		);
 	}

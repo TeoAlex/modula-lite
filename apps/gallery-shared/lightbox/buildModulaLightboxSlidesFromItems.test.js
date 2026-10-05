@@ -137,4 +137,98 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 			'https://example.com/a.jpg',
 		]);
 	});
+
+	it('applies gallery loopVideos to youtube and hosted lightbox slides', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({
+					id: 1,
+					video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+					src: 'https://example.com/poster.jpg',
+				}),
+				row({
+					id: 2,
+					video_url: 'https://cdn.example.com/clip.mp4',
+					src: 'https://example.com/poster2.jpg',
+				}),
+			],
+			{},
+			{
+				lightbox: 'fancybox',
+				video: { loopVideos: true, autoplayVideos: false },
+			}
+		);
+
+		expect(slides).toHaveLength(2);
+		expect(slides[0].src).toContain('loop=1');
+		expect(slides[0].src).toContain('playlist=dQw4w9WgXcQ');
+		expect(slides[0].modulaVideoLoop).toBe(1);
+		expect(slides[0].opts.modulaVideoLoop).toBe(1);
+		expect(slides[0].youtube).toEqual(
+			expect.objectContaining({ loop: '1', playlist: 'dQw4w9WgXcQ' })
+		);
+		expect(slides[1].src).toBe('https://cdn.example.com/clip.mp4');
+		expect(slides[1].modulaVideoLoop).toBe(1);
+		expect(slides[1].opts.modulaVideoLoop).toBe(1);
+	});
+
+	it('honors per-item loop_video On when gallery loopVideos is off', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({
+					id: 1,
+					video_url: 'https://player.vimeo.com/video/123456789',
+					src: 'https://example.com/poster.jpg',
+					loop_video: '1',
+				}),
+			],
+			{},
+			{
+				lightbox: 'fancybox',
+				video: { loopVideos: false },
+			}
+		);
+
+		expect(slides).toHaveLength(1);
+		expect(slides[0].src).toContain('loop=1');
+		expect(slides[0].modulaVideoLoop).toBe(1);
+		expect(slides[0].vimeo).toEqual(
+			expect.objectContaining({ loop: '1' })
+		);
+	});
+
+	it('honors per-item loop_video Off when gallery loopVideos is on', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({
+					id: 1,
+					video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+					src: 'https://example.com/poster.jpg',
+					loop_video: '0',
+				}),
+			],
+			{},
+			{
+				lightbox: 'fancybox',
+				video: { loopVideos: true },
+			}
+		);
+
+		expect(slides).toHaveLength(1);
+		expect(slides[0].src).not.toContain('loop=1');
+		expect(slides[0].modulaVideoLoop).toBe(0);
+		expect(slides[0].youtube?.loop).toBeUndefined();
+	});
 });

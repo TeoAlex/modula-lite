@@ -26,6 +26,13 @@ final class Offload_Folder_Transfer_Copier implements Folder_Transfer_Copier {
 		$this->transfer = $transfer;
 	}
 
+	public function remote_snapshot( $type, $connection_id, $attachment_id, $key ) {
+		return $this->transfer->remote_snapshot( $type, $connection_id, $attachment_id, $key );
+	}
+	public function copy_guarded( $type, $connection_id, $attachment_id, $key, array $expected ) {
+		return $this->transfer->copy_guarded( $type, $connection_id, $attachment_id, $key, $expected );
+	}
+
 	/**
 	 * {@inheritdoc}
 	 */

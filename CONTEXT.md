@@ -4,6 +4,14 @@ WordPress gallery product: one shared gallery runtime mounted from two hosts —
 
 ## Language
 
+**Modula ability catalog**:
+The description of Modula operations an automation caller can discover, including premium operations that are currently locked. A locked operation can explain why it is unavailable without performing its requested effect.
+_Avoid_: Enabled extensions, executable tools (both are narrower)
+
+**Modula upgrade suggestion**:
+A commercial recommendation accompanying a Modula operation result, either to unlock a requested premium feature or to suggest a premium feature after a successful free operation. Distinct from instructions to enable an owned extension, update an incompatible plugin, or obtain user permissions.
+_Avoid_: Availability error, activation notice, permission error
+
 **Compatible Pro**:
 Modula Pro active at version 3.0.0 or newer. Lite treats only this as Pro. Absence of Pro, or Pro below that floor, is not Compatible Pro.
 _Avoid_: Entitled Pro (that is license or extension gates), Pro installed (presence without a version floor), isPro (the editor/listing flag for this)
@@ -37,7 +45,7 @@ A gallery opted into the modern stack for itself only: gallery editor in wp-admi
 _Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate), Beta album (album uses the same meta key with different meaning)
 
 **Beta album**:
-An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Visitor shortcode stays the classic PHP/JS album. Not a site-wide setting. Not a React visitor album. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`.
+An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Visitor shortcode stays the classic PHP/JS album. Not a site-wide setting. Not a React visitor album. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`. While `modula_album_takeover_ui` is true, every album is a Beta album: the edit screen opens the takeover with no editor-choice prompt and no manual `_modula_beta`.
 _Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
 
 **Try the beta**:
@@ -77,8 +85,8 @@ The Pro React app that loads in wp-admin when you open a Beta album. Sidebar edi
 _Avoid_: Gallery editor, album preview (ambiguous: albums editor canvas vs visitor album), gallery listing (that is the list of galleries and albums), settings-editor preview (that is the gallery canvas)
 
 **Albums editor canvas**:
-The live members surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter`, and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings panel; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox are off. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery.
-_Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin), previewer
+The live members authoring surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter` (and tablet/mobile when responsive is on), and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings panel; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox stay off this authoring surface. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery. A separate **public-result inspection** mode renders the classic visitor `[modula-album]` shortcode (covers, captions, hover, Lightbox, Packery order/span) for the last saved document; it is not the gallery preview host (ADR 0017).
+_Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin / public-result inspection), previewer
 
 **Takeover sidebar**:
 The combined left chrome of the gallery editor or albums editor: sidebar rail plus settings panel.
@@ -261,7 +269,7 @@ The v2 nested settings document for an album: what the albums editor form edits 
 _Avoid_: Grouped settings (that is a gallery), album config, general.type (gallery type)
 
 **Album type**:
-The persisted layout choice on an album (`general.albumType`). `grid` is CSS columns on the albums editor canvas; `custom-grid` is album member span plus album member cell on that canvas; `slider` is the slider layout. Not a gallery type — album `grid` is not masonry. Product names come from the albums schema option labels (Grid, Custom grid, Slider).
+The persisted layout choice on an album (`general.albumType`). `grid` is CSS/display-grid columns on the albums editor canvas; `custom-grid` is album member span plus album member cell on that canvas; `slider` is the slider layout. Not a gallery type — album `grid` is not masonry. Product names come from the albums schema option labels (Grid, Custom grid, Slider).
 _Avoid_: Gallery type, general.type
 
 **Gallery type**:
@@ -405,7 +413,7 @@ The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that 
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 
 **Public gallery-shared interface**:
-The three legal import entry points for apps outside `gallery-shared`: `gallery-shared/loader` (visitor detection and deeplink parsing), `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math; it does not mount a settings-editor preview or the shared Gallery. Deep paths under the folder are internal. See ADR 0007 and ADR 0017.
+The three legal import entry points for apps outside `gallery-shared`: `gallery-shared/loader` (visitor detection and deeplink parsing), `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math on the authoring canvas; it does not mount a settings-editor preview or the shared Gallery. Public-result inspection uses the classic album shortcode, not this preview entry. Deep paths under the folder are internal. See ADR 0007 and ADR 0017.
 _Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias, mounting CustomGridLayout on album members
 
 **Folder import**:
