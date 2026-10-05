@@ -30,6 +30,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 		assert.match(nonce, /^[a-f0-9]{10}$/);
 		const headers = () => ({
 			'X-WP-Nonce': nonce,
+			'MCP-Protocol-Version': '2025-06-18',
 			'X-Modula-E2E-Run': run,
 			...(session ? { 'Mcp-Session-Id': session } : {}),
 		});
@@ -75,22 +76,126 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 		});
 
 		const output = { ...fixture };
+		if (fixture.retirement_only) {
+			const shapes = {};
+			for (const shape of ['image', 'blocks']) {
+				const response = await http.post(
+					'/wp-json/mcp/mcp-adapter-default-server',
+					{
+						headers: {
+							...headers(),
+							'X-Modula-E2E-Visual-Probe': run,
+						},
+						data: {
+							jsonrpc: '2.0',
+							id: 1,
+							method: 'tools/call',
+							params: {
+								name: 'modula-e2e-visual-probe',
+								arguments: { shape },
+							},
+						},
+					}
+				);
+				const body = await response.json();
+				assert.equal(body.error, undefined, JSON.stringify(body));
+				assert.notEqual(
+					body.result.isError,
+					true,
+					JSON.stringify(body)
+				);
+				shapes[shape] = body.result;
+			}
+			const image = shapes.image.content.find(
+				(item) => item.type === 'image'
+			);
+			assert.ok(image, JSON.stringify(shapes));
+			assert.equal(Buffer.from(image.data, 'base64').readUInt32BE(16), 1);
+			assert.equal(image._meta.snapshot, 'owned-snapshot');
+			output.visual_transport_probe = {
+				image_content_types: shapes.image.content.map(
+					(item) => item.type
+				),
+				image_structured_content: Boolean(
+					shapes.image.structuredContent
+				),
+				blocks_content_types: shapes.blocks.content.map(
+					(item) => item.type
+				),
+				paired_text: shapes.image.content.some(
+					(item) => item.type === 'text'
+				),
+			};
+			write(
+				`${mode}/visual-transport-probe.json`,
+				output.visual_transport_probe
+			);
+		}
+
 		const target = { id: fixture.attachment_id };
-		const state = await call('read-ai-attachment-state', target);
-		assert.equal(state.available, false);
-		assert.equal(state.ai.text.alt, 'Cached proposed alt');
+		const original = await call('read-attachment', target);
+		const retiredNames = [
+			'read-ai-attachment-state',
+			'generate-attachment-text',
+		];
+		const discovery = await call('discover', {});
+		const toolsList = await rpc('tools/list', {});
+		const adapterDiscovery = await rpc('tools/call', {
+			name: 'mcp-adapter-discover-abilities',
+			arguments: {},
+		});
+		for (const name of retiredNames) {
+			assert.ok(!JSON.stringify(discovery).includes(`modula/${name}`));
+			assert.ok(
+				!JSON.stringify(adapterDiscovery).includes(`modula/${name}`)
+			);
+			assert.ok(!JSON.stringify(toolsList).includes(`modula-${name}`));
+			const refused = await rpc('tools/call', {
+				name: 'mcp-adapter-execute-ability',
+				arguments: {
+					ability_name: `modula/${name}`,
+					parameters:
+						name === 'generate-attachment-text'
+							? {
+									...target,
+									request_id: run + '-' + mode + '-retired',
+									revision: original.attachment.revision,
+								}
+							: target,
+				},
+			});
+			assert.equal(refused.isError, true, JSON.stringify(refused));
+			const direct = await http.post(
+				'/wp-json/mcp/mcp-adapter-default-server',
+				{
+					headers: headers(),
+					data: {
+						jsonrpc: '2.0',
+						id: 1,
+						method: 'tools/call',
+						params: { name: `modula-${name}`, arguments: target },
+					},
+				}
+			);
+			const denied = await direct.json();
+			assert.ok(
+				denied.error || denied.result?.isError,
+				JSON.stringify(denied)
+			);
+		}
 		const proposal = await call('recover-request', {
 			request_id: fixture.proposal_request,
 		});
 		assert.equal(proposal.status, 'succeeded');
-		const original = await call('read-attachment', target);
+		assert.equal(
+			(
+				await call('recover-request', {
+					request_id: fixture.proposal_request + '-lost',
+				})
+			).status,
+			'uncertain'
+		);
 		assert.equal(original.attachment.text.alt, 'Original shared alt');
-		const unavailable = await call('generate-attachment-text', {
-			...target,
-			revision: state.revision,
-			request_id: run + '-' + mode + '-http-ai',
-		});
-		assert.equal(unavailable.code, 'ai_unavailable');
 		const apply = {
 			...target,
 			revision: original.attachment.revision,
@@ -110,7 +215,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 			text: { alt: 'Must not overwrite' },
 		});
 		assert.equal(stale.status, 'conflict');
-		if (mode === 'pro') {
+		if (mode === 'pro' && !fixture.retirement_only) {
 			if (fixture.live_gallery) {
 				const liveState = await call('read-instagram-state', {
 					id: fixture.live_gallery.id,
@@ -121,7 +226,9 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 					request_id: run + '-http-live-instagram',
 					max_items: 1,
 				};
-				if (fixture.live_cursor) liveInput.after = fixture.live_cursor;
+				if (fixture.live_cursor) {
+					liveInput.after = fixture.live_cursor;
+				}
 				const live = await call('sync-instagram-gallery', liveInput);
 				assert.ok(
 					['succeeded', 'partial'].includes(live.status),
@@ -177,7 +284,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 						params: {
 							name: 'mcp-adapter-execute-ability',
 							arguments: {
-								ability_name: 'modula/read-ai-attachment-state',
+								ability_name: 'modula/read-attachment',
 								parameters: { id: fixture.attachment_id },
 							},
 						},

@@ -64,6 +64,8 @@ const env = {
 		'ImageMagick/modules-Q16/coders'
 	),
 	MODULA_E2E_RUN: run,
+	MODULA_E2E_AI_RETIREMENT:
+		selectedSpec === 'abilities-ai-retirement.spec.cjs' ? '1' : '',
 	MODULA_E2E_RUN_DIR: runDir,
 	MODULA_E2E_LITE_ROOT: liteRoot,
 	MODULA_E2E_PRO_ROOT: proRoot,
@@ -370,6 +372,7 @@ async function main() {
 						'abilities-cloud-jobs.spec.cjs',
 						'abilities-watermark-video.spec.cjs',
 						'abilities-instagram-ai.spec.cjs',
+						'abilities-ai-retirement.spec.cjs',
 						'abilities-css-ai.spec.cjs',
 						'abilities-proofing.spec.cjs',
 					].includes(selectedSpec)
@@ -554,7 +557,10 @@ async function main() {
 				}
 				if (
 					!selectedSpec ||
-					selectedSpec === 'abilities-instagram-ai.spec.cjs'
+					[
+						'abilities-instagram-ai.spec.cjs',
+						'abilities-ai-retirement.spec.cjs',
+					].includes(selectedSpec)
 				) {
 					write(
 						`${mode}/abilities-instagram-ai.json`,

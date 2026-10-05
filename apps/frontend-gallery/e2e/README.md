@@ -928,7 +928,7 @@ for every visitor/region or that Vimeo was exercised. Artifacts use
 `abilities-watermark-video{,-native,-http}.json`, plus the normal build hashes,
 screenshots, cleanup/restoration and strict debug-log delta files.
 
-### Instagram intake and AI proposals (tickets 29/35)
+### Instagram intake and historical AI recovery (ticket 29 / successor image-text 01)
 
 Use `--skip-build --spec abilities-instagram-ai.spec.cjs` for focused native
 abilities with/without MCP installed, authenticated HTTP MCP and two sharing galleries' editor save/reopen
@@ -938,8 +938,9 @@ JS/frontend matrix is needed for these PHP changes.
 
 The selection reuses the shared site lock, owned actor, synthetic files, media
 ownership hook, activation restoration, strict debug-log delta and cleanup.
-Native cache fixtures cover explicit proposal generation without text application,
-stale writes, revoked recovery access, Instagram attachment reuse/composition,
+Native fixtures seed historical AI success/uncertainty records and verify recovery,
+30-day expiration, revoked access, native refusal of retired ability names, website
+cache handling, Instagram attachment reuse/composition,
 partial pages and redacted provider failures. HTTP recovers the proposal, applies
 selected title/alt through the existing attachment writer and verifies replay and
 stale refusal. Browser checks reopen both sharing galleries and assert decoded
@@ -948,8 +949,8 @@ public images and the selected alt text.
 Owned cached reports/media are cache-path evidence, **not live provider success**.
 A process-local public hostname/configuration enables only cache admission and
 controlled failure probes; credentials and site settings are never changed.
-AI generation remains intentionally unavailable on Local; live paid generation
-and credit consumption are explicit verification gaps. When an existing Instagram
+Provider-backed image-text abilities are retired; the website feature retains its
+Local restriction. No new live AI generation or credit-consumption proof is claimed. When an existing Instagram
 account is configured, native checks inspect at most five fresh one-item provider pages, stopping at
 the first supported image imported into an owned gallery, retain its actual status and artifacts, and use the shared
 attachment insertion marker for cleanup. HTTP repeats the bounded live source
@@ -958,6 +959,30 @@ shared cache clearing occurs. A provider refusal is recorded as a live verificat
 gap, never replaced with simulated success. Artifacts are
 `abilities-instagram-ai{,-http}.json`, normal browser evidence and
 `debug-log.json`. External ChatGPT OAuth remains outside this Local proof.
+
+### Website-only image-text AI retirement and visual transport prerequisite
+
+Use `--skip-build --spec abilities-ai-retirement.spec.cjs` for the complete focused
+Lite/Compatible Pro matrix, or add `--abilities-native-only` to skip browsers.
+It reuses the Instagram/AI fixtures and shared text browser journey but excludes
+Instagram provider work. Native and authenticated MCP checks prove the retired
+image-text names are absent from catalogs and cannot execute, historical outcomes
+remain recoverable, and the shared attachment writer still persists/replays.
+The HTTP client supplies the protocol-version header required by adapter 0.7.0.
+
+The website browser case controls only the AI availability GET response so the
+real Generate button is enabled. The real POST reaches the unchanged handler and
+its Local refusal. Native REST checks the existing cached-report path using a
+process-local host filter. No live AI success or paid credits are claimed.
+`abilities-shared-text-browser.cjs` registers the reused two-gallery journey;
+entry specs never import another collected spec.
+
+An opt-in owned-actor transport probe uses documented adapter server-config and
+result filters. Inspect `<mode>/visual-transport-probe.json`: adapter 0.7.0 emits
+image-only (with `_meta`) or text containing JSON, not paired text plus image.
+This records a prerequisite blocker for image-text ticket 02, not a passing
+visual-read feature test. The probe reads no attachment files. Its temporary MU
+fixture is installed/removed by the same site lock and cleanup lifecycle.
 
 ### Gallery CSS AI proposals (ticket 36)
 

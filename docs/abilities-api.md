@@ -1095,14 +1095,12 @@ schemas and current-permission recovery contract.
 
 Video source resolution accepts optional `max_sources` (1–100, default 100). A playlist longer than this bound returns `partial`, `complete: false`, and the retained source rows; replay returns that exact result without fetching the provider again. Video lightbox selection uses stable item identities even when column layouts reorder DOM nodes.
 
-## Explicit Instagram intake and AI attachment proposals (tickets 29, 35)
+## Explicit Instagram intake (ticket 29)
 
 | Ability | Input | Result / effect |
 | --- | --- | --- |
 | `modula/read-instagram-state` | Beta gallery `id` | Local account configured/expired flag and account/gallery revision; no provider query or token disclosure |
 | `modula/sync-instagram-gallery` | `id`, state `revision`, `request_id`; optional `max_items` (1–50, default 20), `refresh` (default true), `after` | One page through the existing account and Instagram media services; retains attachment identities, saves new gallery members at the configured upload position |
-| `modula/read-ai-attachment-state` | Attachment `id` | Local availability, current attachment revision and sanitized cached proposal; never checks credits or generates |
-| `modula/generate-attachment-text` | Attachment `id`, `revision`, `request_id`; optional `refresh` (default false) | Explicit title/alt proposal, using the existing valid report cache unless refresh is requested; provider credit check, generation and report persistence when needed |
 
 Instagram requires the active eligible extension, an editable Beta gallery,
 media permissions and the existing configured account. Classic, trashed and bound
@@ -1123,26 +1121,28 @@ never automatically repeated. The shared Instagram importer serializes identity 
 abilities, ordinary editor imports and background synchronization. A busy identity
 is reported as an incomplete entry instead of creating a duplicate.
 
-AI uses the existing administrator permission plus current attachment permissions,
-enabled/configured AI and the product's public-host restriction. Localhost cannot
-generate. AI revisions include enablement, account credentials (digest only),
-language and site host; their rows remain locked through generation and report
-persistence. On cache misses, the existing account API must confirm at least one
-remaining credit; the provider remains authoritative for concurrent credit usage.
-Only bounded `title` and `alt` fields are retained in the proposal, with no raw
-provider errors, credentials or account data. Generating writes the report cache
-and may consume provider credits; it is not a read-only operation. Existing report
-cache entries have the existing product's freshness semantics; use explicit
-`refresh=true` when a fresh proposal is required.
+### Website-only Modula AI image text (agent-image-text ticket 01)
 
-Generation never applies attachment text. Select proposal fields and call
-`modula/update-attachment-text` separately using a freshly read attachment
-revision. This changes shared media text in all galleries using that attachment.
-The generation `request_id` identifies the proposal; `modula/recover-request`
-reads the retained result without generating or consuming credits again, including
-on localhost. Both families use actor/site/input-bound 30-day recovery, current
-permissions on replay, terminal payload mismatch rejection and non-reusable
-expired identities. Lost AI provider confirmation remains uncertain.
+`modula/generate-attachment-text` and `modula/read-ai-attachment-state` are
+retired and are not registered as native abilities or MCP tools. Invoking their
+old names through native REST, generic MCP execution or a direct tool is refused.
+Modula AI image-text generation, configuration, report caching and credit behavior
+remain in the existing website interface. AI CSS is outside this change.
+This supersedes ticket 35's agent exposure decision; its earlier evidence remains
+historical, not a claim that those operations are still callable.
+
+Retained historical generation outcomes can still be read using
+`modula/recover-request` by their original actor with current administrator and
+attachment permissions. Recovery is read-only, retains the existing 30-day expiry,
+and never generates again, checks credits or updates the AI report. Uncertain
+outcomes remain uncertain; expired identities are not reusable.
+
+Agents compose image text with their own visual model and apply only requested
+fields through `modula/update-attachment-text`. That writer changes shared Media
+Library text, affecting every gallery that reuses the attachment. A visual read
+and source-revision precondition are planned in agent-image-text ticket 02 and
+are not yet available. Until the paired image/text MCP transport is verified,
+JSON containing base64 is not advertised as a usable vision tool.
 
 ## Recoverable gallery CSS proposals (ticket 36)
 
