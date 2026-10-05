@@ -369,9 +369,11 @@ modula_media_assert( is_wp_error( modula_media_call( 'read-attachment', array( '
 wp_set_current_user( $actor->ID );
 require __DIR__ . '/abilities-collections.php';
 require __DIR__ . '/abilities-attachment-lifecycle.php';
+require __DIR__ . '/abilities-image-selection.php';
 modula_e2e_output(
 	array(
 		'visual_checks' => $visual_checks,
+		'selection_checks' => $selection_checks,
 		'folder_id'      => $child_id,
 		'lifecycle' => $lifecycle_fixture,
 		'attachment_id'  => $attachment,

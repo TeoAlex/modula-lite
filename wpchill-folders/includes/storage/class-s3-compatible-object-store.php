@@ -14,6 +14,68 @@ defined( 'ABSPATH' ) || exit;
  */
 final class S3_Compatible_Object_Store implements Object_Store {
 
+	/**
+	 * Read a bounded, conditionally fetched object snapshot without publishing it.
+	 * ETags are opaque validators, never assumed to be content checksums.
+	 */
+	public function read_snapshot( array $connection, string $key, int $max_bytes ) {
+		$url   = S3_Compatible_Request::public_object_url( $connection, $key );
+		$parts = wp_parse_url( $url );
+		if ( ! $parts || empty( $parts['host'] ) || empty( $parts['path'] ) || $max_bytes < 1 ) {
+			return new \WP_Error( 'storage_unavailable', 'Storage image unavailable.' );
+		}
+		foreach ( array( 'access_key', 'secret_key', 'region', 'bucket' ) as $field ) {
+			if ( empty( $connection[ $field ] ) ) {
+				return new \WP_Error( 'storage_unavailable', 'Storage image unavailable.' );
+			}
+		}
+		$host    = $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
+		$request = static function ( $method, $headers = array() ) use ( $connection, $url, $parts, $host, $max_bytes ) {
+			$signed = S3_Compatible_Request::sign( $method, $host, $parts['path'], array(), $connection['access_key'], $connection['secret_key'], $connection['region'], '', $headers );
+			return wp_remote_request(
+				$url,
+				array(
+					'method'              => $method,
+					'headers'             => $signed['headers'],
+					'timeout'             => 15,
+					'redirection'         => 0,
+					'limit_response_size' => 'HEAD' === $method ? 1024 : $max_bytes + 1,
+					'decompress'          => false,
+				)
+			);
+		};
+		$head = $request( 'HEAD' );
+		if ( is_wp_error( $head ) || 200 !== (int) wp_remote_retrieve_response_code( $head ) ) {
+			return new \WP_Error( 'storage_unavailable', 'Storage object missing, denied or timed out.' );
+		}
+		$length = (string) wp_remote_retrieve_header( $head, 'content-length' );
+		$etag   = (string) wp_remote_retrieve_header( $head, 'etag' );
+		if ( ! ctype_digit( $length ) || '' === $etag || ! preg_match( '/^"[^"\r\n]+"$/D', $etag ) ) {
+			return new \WP_Error( 'storage_unverifiable', 'Storage source has no verifiable size or strong validator.' );
+		}
+		if ( (float) $length > $max_bytes ) {
+			return new \WP_Error( 'storage_over_limit', 'Storage image exceeds the source byte limit.' );
+		}
+		$get = $request( 'GET', array( 'If-Match' => $etag ) );
+		if ( is_wp_error( $get ) ) {
+			return new \WP_Error( 'storage_unavailable', 'Storage image read failed or timed out.' );
+		}
+		if ( 412 === (int) wp_remote_retrieve_response_code( $get ) ) {
+			return new \WP_Error( 'storage_conflict', 'Storage image changed during inspection.' );
+		}
+		if ( 200 !== (int) wp_remote_retrieve_response_code( $get ) ) {
+			return new \WP_Error( 'storage_unavailable', 'Storage image read was refused.' );
+		}
+		$bytes = wp_remote_retrieve_body( $get );
+		if ( strlen( $bytes ) > $max_bytes ) {
+			return new \WP_Error( 'storage_over_limit', 'Storage image exceeds the source byte limit.' );
+		}
+		if ( strlen( $bytes ) !== (int) $length || $etag !== (string) wp_remote_retrieve_header( $get, 'etag' ) ) {
+			return new \WP_Error( 'storage_conflict', 'Storage image changed or was truncated during inspection.' );
+		}
+		return array( 'bytes' => $bytes, 'etag' => $etag );
+	}
+
 	/** Verify a remote object without downloading or changing its bytes. */
 	public function head( array $connection, string $key ) {
 		$url = S3_Compatible_Request::public_object_url( $connection, $key );

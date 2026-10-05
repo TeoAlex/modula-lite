@@ -174,6 +174,9 @@ try {
 	$listing = modula_storage_call( 'list-storage-connections', array( 'page' => 1 ) );
 	if ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ) {
 		modula_storage_assert( is_wp_error( $listing ), 'Storage requires Compatible Pro entitlement.' );
+		update_post_meta( $id, '_wpchill_storage', array( 'connection_id' => 'unavailable', 'key' => 'private.jpg', 'bucket' => 'private' ) );
+		modula_storage_assert( is_wp_error( modula_storage_call( 'read-attachment-image-context', array( 'id' => $id ) ) ), 'Mapped image cannot bypass storage entitlement using its local copy.' );
+		delete_post_meta( $id, '_wpchill_storage' );
 	} else {
 		modula_storage_assert( ! is_wp_error( $listing ) && count( $listing['connections'] ) > 0, 'Configured storage is required for live integration.' );
 		$connection_id = $listing['connections'][0]['id'];
@@ -227,6 +230,9 @@ try {
 		$reuse['revision']    = modula_storage_call( 'list-storage-connections', array( 'page' => 1 ) )['revision'];
 		$reused               = modula_storage_call( 'ingest-storage-object', $reuse );
 		modula_storage_assert( 'succeeded' === $reused['status'] && $remote_id === $reused['storage']['attachment_id'], 'Existing mapping reused.' );
+		$cloud_visual = modula_storage_call( 'read-attachment-image-context', array( 'id' => $remote_id ) );
+		modula_storage_assert( ! is_wp_error( $cloud_visual ), 'Storage image context succeeds without local original: ' . wp_json_encode( $cloud_visual ) );
+		require __DIR__ . '/abilities-cloud-image.php';
 		$remove = array(
 			'request_id'       => $prefix . '-uningest',
 			'id'               => $remote_id,
@@ -268,7 +274,7 @@ try {
 		$output['remote_key']    = $remote_key;
 		$output['remote_prefix'] = $remote_prefix;
 	}
-	require __DIR__ . '/abilities-bound-transfers.php';
+	if ( ! getenv( 'MODULA_E2E_CLOUD_IMAGE_ONLY' ) ) { require __DIR__ . '/abilities-bound-transfers.php'; }
 	modula_e2e_output( $output );
 } catch ( Throwable $error ) {
 	WP_CLI::error( basename( $error->getFile() ) . ':' . $error->getLine() . ' ' . $error->getMessage() ); }

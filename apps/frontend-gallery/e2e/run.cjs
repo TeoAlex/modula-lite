@@ -63,6 +63,8 @@ const env = {
 		path.dirname(path.dirname(php)),
 		'ImageMagick/modules-Q16/coders'
 	),
+	MODULA_E2E_CLOUD_IMAGE_ONLY:
+		selectedSpec === 'abilities-cloud-image.spec.cjs' ? '1' : '',
 	MODULA_E2E_RUN: run,
 	MODULA_E2E_AI_RETIREMENT:
 		selectedSpec === 'abilities-ai-retirement.spec.cjs' ? '1' : '',
@@ -369,6 +371,7 @@ async function main() {
 						'abilities-media.spec.cjs',
 						'abilities-administration.spec.cjs',
 						'abilities-storage.spec.cjs',
+						'abilities-cloud-image.spec.cjs',
 						'abilities-cloud-jobs.spec.cjs',
 						'abilities-watermark-video.spec.cjs',
 						'abilities-instagram-ai.spec.cjs',
@@ -641,7 +644,10 @@ async function main() {
 
 				if (
 					!selectedSpec ||
-					selectedSpec === 'abilities-storage.spec.cjs'
+					[
+						'abilities-storage.spec.cjs',
+						'abilities-cloud-image.spec.cjs',
+					].includes(selectedSpec)
 				) {
 					write(
 						`${mode}/abilities-storage.json`,

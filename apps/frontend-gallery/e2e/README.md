@@ -1080,3 +1080,31 @@ Inspect `visual_checks` in each mode's `abilities-media*.json`, browser results,
 `debug-log.json`, cleanup and restoration artifacts. Image bytes are not copied
 into diagnostic JSON. Fixtures verify transport and shared persistence; generated
 prose is deterministic test data, not evidence of a connected model's vision.
+
+### Cloud images and agent selections (image-text tickets 03/04)
+
+Use `--skip-build --spec abilities-cloud-image.spec.cjs` for the complete affected
+cloud matrix. It reuses storage setup, actor, native/HTTP MCP checks, DNS handling,
+provider-object ledger and cleanup, but omits unrelated bound/transfer tests.
+Compatible Pro requests a private ACL for an owned synthetic object on the existing
+connection and records `private_verified` plus `anonymous_status`. A public bucket
+policy may override the ACL; absent anonymous denial is an explicit private-access
+verification gap, not private-provider proof. The fixture inspects signed pixels without a local original,
+changes that owned source to prove stale-write refusal, and saves shared text.
+Provider fault substitutions cover unknown/oversized sources, missing validators,
+timeouts, denied reads, conditional conflicts and truncation. They are distinct
+from real signed private reads. MCP returns real image content; Media Library,
+two editor reopens and public alt markup confirm persistence. The read never alters access policy; this visitor check does not require
+anonymous pixel delivery. Lite
+proves mapped sources cannot use stale local copies to bypass entitlement.
+
+`--skip-build --spec abilities-media.spec.cjs` includes
+`abilities-image-selection.php`: a deterministic demonstration of the documented
+assistant loop through existing native operations, with gallery/folder/library
+pages, direct vs requested descendant membership, repeated references, frozen
+IDs, mixed fill-only fields, a denied target, a concurrent human edit and lost
+response recovery. Per-target counts must sum to the frozen selection. The
+existing shared-text MCP/browser journey verifies the same writer and visual
+contract. `selection_checks` records orchestration proof, not model vision proof.
+No selection service, text batch operation, background queue or new runner is
+introduced. No frontend build/typecheck is needed for these PHP/docs changes.

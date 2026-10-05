@@ -31,6 +31,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 		assert.match(nonce, /^[a-f0-9]{10}$/);
 		const headers = () => ({
 			'X-WP-Nonce': nonce,
+			'MCP-Protocol-Version': '2025-06-18',
 			'X-Modula-E2E-Run': run,
 			'X-Modula-E2E-Storage': run,
 			...(session ? { 'Mcp-Session-Id': session } : {}),
@@ -212,7 +213,46 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 			);
 			output.storage = { ingested, removed, remote_preserved: true };
 		}
-		if (mode === 'pro') {
+		if (fixture.cloud_image) {
+			const id = fixture.cloud_image.id;
+			const context = await call('read-attachment-image-context', { id });
+			const visual = {
+				id,
+				revision: context.revision,
+				visual_revision: context.visual_revision,
+			};
+			const pixels = await rpc('tools/call', {
+				name: 'modula-read-attachment-image',
+				arguments: visual,
+			});
+			assert.notEqual(pixels.isError, true);
+			assert.equal(pixels.content[0].type, 'image');
+			assert.ok(
+				Buffer.from(pixels.content[0].data, 'base64').length > 100
+			);
+			const writeInput = {
+				...visual,
+				request_id: `${run}-cloud-visual-http`,
+				text: { alt: 'Private cloud MCP alt' },
+			};
+			const savedText = await call('update-attachment-text', writeInput);
+			assert.equal(savedText.status, 'succeeded');
+			assert.deepEqual(
+				await call('recover-request', {
+					request_id: writeInput.request_id,
+				}),
+				savedText
+			);
+			const cloudMedia = await http.get(
+				`/wp-json/wp/v2/media/${id}?context=edit`,
+				{ headers: headers() }
+			);
+			const row = await cloudMedia.json();
+			assert.equal(row.alt_text, 'Private cloud MCP alt');
+			assert.equal(row.title.raw, 'Private shared image');
+			output.cloud_image = fixture.cloud_image;
+		}
+		if (fixture.bound) {
 			const source = await call('read-bind-target', {
 				target: fixture.bound.target,
 			});

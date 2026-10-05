@@ -1266,7 +1266,7 @@ addresses, invitation links and message bodies are absent from the journal and
 results. These abilities share native WordPress and authenticated MCP contracts.
 
 
-### Agent-authored image text from local pixels
+### Agent-authored image text from attachment pixels
 
 `modula/read-attachment-image-context` accepts `{id}` and returns the shared
 `text` fields, site `language`, output `mime_type`, `width`, `height`, and the
@@ -1302,7 +1302,7 @@ the source is checked again before commit. Old nonvisual clients may omit
 pixel inspection. Recover a lost response with the same request identity; never
 repeat the mutation with a new identity over subsequent human edits.
 
-Local still JPEG, PNG and WebP sources are supported. Input accepts attachment
+Local and authorized storage-resident still JPEG, PNG and WebP sources are supported. Input accepts attachment
 identity only, never arbitrary paths or URLs. Current attachment permissions
 are rechecked; trash, unavailable files and unsupported/animated/corrupt images
 return classified errors. There is no Modula AI configuration, credit check,
@@ -1324,7 +1324,21 @@ attachment source rather than risk returning a stale thumbnail after replacement
 The visual revision hashes actual source bytes with the attachment identity;
 same-path/same-size replacements invalidate it. The two reads and pre/post-write
 checks detect observed changes; database transactions cannot make arbitrary
-out-of-band filesystem replacements atomic with a text commit. Storage-resident
-sources and external-client vision verification belong to subsequent tickets.
+out-of-band filesystem replacements atomic with a text commit. For storage mappings, the provider source is authoritative even if a local copy
+remains. Existing storage entitlement, connection and attachment permissions apply.
+The reader uses a signed HEAD to require a known size and strong ETag, followed
+by a signed If-Match GET limited to 8 MiB plus one detection byte, with a 15-second
+timeout per request and no redirects/decompression. Missing size/validator,
+refused reads, timeouts, truncation and changed objects are explicit failures.
+It never changes ACLs, ingests, offloads or returns provider URLs/credentials.
+The opaque visual revision binds mapping, connection location, ETag and actual
+bytes. Each subsequent read/write rechecks the source. This detects observed
+provider changes, but cannot provide an atomic transaction between WordPress and
+an external object store; a change after the last check remains possible. A
+provider without a usable validator is refused rather than claimed protected.
+External-client vision verification remains a separate ticket.
 Local native/MCP tests prove transport and persistence, not that every client
 routes tool images to its model. Clients must support MCP image content.
+
+Selection orchestration, scope boundaries, per-target policy and recovery are
+documented in [the agent image-text workflow](agent-image-text-workflow.md).

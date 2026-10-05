@@ -86,7 +86,7 @@ final class Attachments {
 		return array(
 			'modula/list-attachments'      => array(
 				'label'         => 'List accessible attachments',
-				'description'   => 'Search accessible Media Library attachments, 1–100 per page. folder_id 0 means Uncategorized; omission means all. Attachment is the supported foldable object type. No file paths, provider secrets or internal metadata are exposed.',
+				'description'   => 'Search accessible Media Library attachments, 1–100 per page. folder_id 0 means Uncategorized; direct membership only, enumerate descendants separately only when requested. Omission means all and is appropriate only for an explicitly requested whole-library selection. Page completely, retain image MIME types outside trash, deduplicate and freeze IDs before individual revision-bound visual reads/text writes. Report incomplete enumeration; do not silently expand scope. Attachment is the supported foldable object type. No file paths, provider secrets or internal metadata are exposed.',
 				'input_schema'  => Contract::object(
 					Contract::pagination() + array(
 						'search'    => array(
