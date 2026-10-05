@@ -138,12 +138,13 @@ final class Attachments {
 			),
 			self::UPDATE                   => array(
 				'label'         => 'Update shared attachment text',
-				'description'   => 'Explicit shared change to requested title, description, caption and alt only. Empty strings clear text. Preserves file bytes and gallery composition. Requires current attachment permission, revision and recoverable request identity; replay returns the retained result without overwriting later edits.',
+				'description'   => 'Explicit shared change to requested title, description, caption and alt only. Empty strings clear text. Preserves file bytes and gallery composition. Visual workflows must supply visual_revision from read-attachment-image-context after inspecting its revision-bound pixels; omitted visual_revision preserves compatibility for nonvisual clients. Requires current attachment permission, revision and recoverable request identity; replay returns the retained result without overwriting later edits.',
 				'input_schema'  => Contract::object(
 					$id + array(
-						'request_id' => Contract::request_id_schema(),
-						'revision'   => Contract::revision_schema(),
-						'text'       => self::text_schema() + array( 'minProperties' => 1 ),
+						'request_id'      => Contract::request_id_schema(),
+						'revision'        => Contract::revision_schema(),
+						'visual_revision' => Contract::revision_schema(),
+						'text'            => self::text_schema() + array( 'minProperties' => 1 ),
 					),
 					array( 'id', 'request_id', 'revision', 'text' )
 				),
@@ -321,6 +322,14 @@ final class Attachments {
 				$transaction = false;
 				return Requests::finish( $input['request_id'], $out( 'rejected', 'unsupported_target', 'An accessible attachment outside trash is required.' ) );
 			}
+			if ( isset( $input['visual_revision'] ) ) {
+				$visual = Attachment_Image::visual_revision( $id );
+				if ( is_wp_error( $visual ) || ! hash_equals( $visual, $input['visual_revision'] ) ) {
+					Revision::end( false );
+					$transaction = false;
+					return Requests::finish( $input['request_id'], $out( 'conflict', 'stale_visual_revision', 'Image source changed or is unavailable. Read context and inspect again before saving.' ) );
+				}
+			}
 			$post = array( 'ID' => $id );
 			foreach ( array(
 				'title'       => 'post_title',
@@ -342,6 +351,14 @@ final class Attachments {
 			foreach ( $text as $key => $value ) {
 				if ( $saved[ $key ] !== $value ) {
 					throw new \RuntimeException( 'Text confirmation failed.' );
+				}
+			}
+			if ( isset( $input['visual_revision'] ) ) {
+				$visual = Attachment_Image::visual_revision( $id );
+				if ( is_wp_error( $visual ) || ! hash_equals( $visual, $input['visual_revision'] ) ) {
+					Revision::end( false );
+					$transaction = false;
+					return Requests::finish( $input['request_id'], $out( 'conflict', 'stale_visual_revision', 'Image source changed or is unavailable. Read context and inspect again before saving.' ) );
 				}
 			}
 			$response               = $out( 'succeeded' );

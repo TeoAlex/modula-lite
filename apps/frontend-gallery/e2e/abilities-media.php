@@ -60,6 +60,11 @@ $attachment = wp_insert_attachment(
 );
 wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $file ) );
 $hash  = hash_file( 'sha256', $file );
+modula_media_assert( wp_has_ability( 'modula/read-attachment-image-context' ), 'Visual context ability is registered.' );
+$visual = modula_media_call( 'read-attachment-image-context', array( 'id' => $attachment ) );
+modula_media_assert( ! is_wp_error( $visual ) && $attachment === $visual['id'], 'Visual context identifies the attachment.' );
+
+$visual_checks = require __DIR__ . '/abilities-image-text.php';
 $read  = modula_media_call( 'read-attachment', array( 'id' => $attachment ) );
 $patch = array(
 	'request_id' => $prefix . '-text',
@@ -366,6 +371,7 @@ require __DIR__ . '/abilities-collections.php';
 require __DIR__ . '/abilities-attachment-lifecycle.php';
 modula_e2e_output(
 	array(
+		'visual_checks' => $visual_checks,
 		'folder_id'      => $child_id,
 		'lifecycle' => $lifecycle_fixture,
 		'attachment_id'  => $attachment,

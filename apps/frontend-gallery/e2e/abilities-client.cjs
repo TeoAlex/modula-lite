@@ -33,6 +33,7 @@ async function mcp(page, method, params, session, mediaTrash = false) {
 					signal: AbortSignal.timeout(15000),
 					headers: {
 						'Content-Type': 'application/json',
+						'MCP-Protocol-Version': '2025-06-18',
 						'X-WP-Nonce': window.wpApiSettings.nonce,
 						'X-Modula-E2E-Run': run,
 						...(enableTrash

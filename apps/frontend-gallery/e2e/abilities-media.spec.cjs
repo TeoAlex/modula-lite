@@ -244,6 +244,70 @@ test('MCP shared attachment text survives both gallery editors and anonymous ren
 		);
 	}
 	const id = result.attachment_id;
+	const tools = await mcp(page, 'tools/list', {}, session);
+	const imageTool = tools.body.result.tools.find(
+		(tool) => tool.name === 'modula-read-attachment-image'
+	);
+	expect(imageTool).toBeDefined();
+	expect(imageTool.outputSchema).toBeUndefined();
+	expect(imageTool.inputSchema.required).toEqual([
+		'id',
+		'revision',
+		'visual_revision',
+	]);
+	const visual = await call(
+		page,
+		'read-attachment-image-context',
+		{ id },
+		session
+	);
+	const visualInput = {
+		id,
+		revision: visual.revision,
+		visual_revision: visual.visual_revision,
+	};
+	const pixels = await mcp(
+		page,
+		'tools/call',
+		{
+			name: 'modula-read-attachment-image',
+			arguments: visualInput,
+		},
+		session
+	);
+	expect(pixels.body.error).toBeUndefined();
+	expect(pixels.body.result.isError).toBe(false);
+	expect(pixels.body.result.content.map((block) => block.type)).toEqual([
+		'image',
+	]);
+	const image = pixels.body.result.content[0];
+	expect(image._meta.modula).toEqual(visualInput);
+	const dimensions = await page.evaluate(async ({ data, mimeType }) => {
+		const img = new Image();
+		img.src = `data:${mimeType};base64,${data}`;
+		await img.decode();
+		return [img.naturalWidth, img.naturalHeight];
+	}, image);
+	expect(dimensions).toEqual([visual.width, visual.height]);
+	expect(Buffer.from(image.data, 'base64').length).toBeLessThanOrEqual(
+		2097152
+	);
+	const generic = await mcp(
+		page,
+		'tools/call',
+		{
+			name: 'mcp-adapter-execute-ability',
+			arguments: {
+				ability_name: 'modula/read-attachment-image',
+				parameters: visualInput,
+			},
+		},
+		session
+	);
+	expect(generic.body.result.content.map((block) => block.type)).toEqual([
+		'text',
+	]);
+	expect(toolData(generic).data.visual_revision).toBe(visual.visual_revision);
 	const read = await call(page, 'read-attachment', { id }, session);
 	const text = {
 		title: `MCP shared title ${mode}`,
@@ -253,6 +317,7 @@ test('MCP shared attachment text survives both gallery editors and anonymous ren
 	};
 	const input = {
 		request_id: `${prefix}-text`,
+		visual_revision: visual.visual_revision,
 		id,
 		revision: read.attachment.revision,
 		text,
@@ -260,6 +325,16 @@ test('MCP shared attachment text survives both gallery editors and anonymous ren
 	const saved = await call(page, 'update-attachment-text', input, session);
 	expect(saved.status).toBe('succeeded');
 	expect(saved.attachment.text).toEqual(text);
+	const stalePixels = await mcp(
+		page,
+		'tools/call',
+		{ name: 'modula-read-attachment-image', arguments: visualInput },
+		session
+	);
+	expect(stalePixels.body.result.isError).toBe(true);
+	expect(
+		stalePixels.body.result.content.every((block) => block.type === 'text')
+	).toBe(true);
 	expect(
 		await call(
 			page,

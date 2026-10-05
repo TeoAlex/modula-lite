@@ -980,8 +980,9 @@ entry specs never import another collected spec.
 An opt-in owned-actor transport probe uses documented adapter server-config and
 result filters. Inspect `<mode>/visual-transport-probe.json`: adapter 0.7.0 emits
 image-only (with `_meta`) or text containing JSON, not paired text plus image.
-This records a prerequisite blocker for image-text ticket 02, not a passing
-visual-read feature test. The probe reads no attachment files. Its temporary MU
+This is historical evidence for the original paired-response blocker. Ticket 02
+now uses the explicitly approved two-call contract; the probe remains a transport
+regression, not a passing visual-read feature test. The probe reads no attachment files. Its temporary MU
 fixture is installed/removed by the same site lock and cleanup lifecycle.
 
 ### Gallery CSS AI proposals (ticket 36)
@@ -1054,3 +1055,28 @@ another client's history. HTTP exercises all new operations and the existing
 admin REST view confirms the retained unlocked selection after reopening.
 `proofing-moderation-http.json` retains message counts and moderation evidence.
 No frontend build or unrelated JS/browser matrix is needed for these PHP changes.
+
+
+### Revision-bound image inspection and shared text (image-text ticket 02)
+
+Run `node apps/frontend-gallery/e2e/run.cjs --skip-build --spec abilities-media.spec.cjs`.
+This extends the existing media suite: `abilities-image-text.php` is included by
+its owned native fixture, with/without MCP and in Lite/Compatible Pro. Native
+checks cover bounded decoding, source/text conflicts, private access, permission
+revocation, trash/missing/corrupt/animated inputs, EXIF orientation, full-image
+edges, shared sparse writes and replay. Failure cases mutate only run-owned
+bytes and the runner removes them. Language fixtures use process-local option
+filters, not persistent site-language changes.
+
+The existing shared-text browser scenario first obtains context, calls the
+actual direct MCP image tool using both revisions, decodes its image content,
+and verifies the generic wrapper remains text JSON. It then uses the same
+visual revision for the existing real write, editor reopen and two-gallery
+anonymous-rendering checks. The shared MCP client supplies the 2025-06-18
+protocol header required by adapter 0.7.0. Existing media/lifecycle scenarios
+also protect old callers omitting the new optional visual precondition.
+
+Inspect `visual_checks` in each mode's `abilities-media*.json`, browser results,
+`debug-log.json`, cleanup and restoration artifacts. Image bytes are not copied
+into diagnostic JSON. Fixtures verify transport and shared persistence; generated
+prose is deterministic test data, not evidence of a connected model's vision.

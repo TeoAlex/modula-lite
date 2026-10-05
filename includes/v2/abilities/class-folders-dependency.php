@@ -23,7 +23,7 @@ final class Folders_Dependency {
 		if ( isset( Attachment_Lifecycle::callbacks()[ $name ] ) || 'modula/read-attachment-usage' === $name ) {
 			return self::available( 'usage' );
 		}
-		if ( Batch::MEDIA === $name || isset( Media_Folders::callbacks()[ $name ] ) || isset( Attachments::callbacks()[ $name ] ) ) {
+		if ( Batch::MEDIA === $name || isset( Media_Folders::callbacks()[ $name ] ) || isset( Attachment_Image::callbacks()[ $name ] ) || isset( Attachments::callbacks()[ $name ] ) ) {
 			return self::available();
 		}
 		return true;
