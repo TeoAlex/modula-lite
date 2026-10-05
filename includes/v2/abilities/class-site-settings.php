@@ -19,7 +19,7 @@ final class Site_Settings {
 		return get_current_user_id() && current_user_can( 'manage_options' );
 	}
 	public static function can_extend(): bool {
-		return self::can_manage() && current_user_can( 'activate_plugins' ) && self::pro();
+		return self::can_manage() && current_user_can( 'activate_plugins' ) && Pro_Dependency::can_toggle();
 	}
 	/** Explicit allowlist: never derive it from secret-bearing admin defaults or plugin filters. */
 	public static function schema(): array {
@@ -92,7 +92,7 @@ final class Site_Settings {
 		}
 		wp_cache_delete( 'alloptions', 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
-		if ( self::pro() ) {
+		if ( Pro_Dependency::available() && Pro_Dependency::methods( '\Modula_Pro\Extensions\Extensions', array( 'clear_active_extensions_cache' => 0 ), false ) ) {
 			\Modula_Pro\Extensions\Extensions::get_instance()->clear_active_extensions_cache();
 		}
 	}
@@ -112,8 +112,8 @@ final class Site_Settings {
 			}
 		}
 		$pro = self::pro();
-		$extensions = $pro ? \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status() : array();
-		$status = $pro ? \Modula_Pro\Extensions\Licensing::get_instance()->get_read_only_status()['status'] : 'unavailable';
+		$extensions = Pro_Dependency::extensions();
+		$status = Pro_Dependency::license_status();
 		if ( ! hash_equals( $revision, self::revision() ) ) {
 			return new \WP_Error( 'modula_read_conflict', 'Settings changed during inspection; read again.' );
 		}

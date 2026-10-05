@@ -59,14 +59,11 @@ final class Settings_Contract {
 		return $shape;
 	}
 	private static function pro(): bool {
-		return function_exists( 'modula_is_compatible_pro' ) && modula_is_compatible_pro();
+		return Pro_Dependency::available();
 	}
 	public static function extension( string $slug ): bool {
-		if ( ! self::pro() || ! class_exists( '\Modula_Pro\Extensions\Extensions' ) ) {
-			return false;
-		}
-		$status = \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status();
-		return ! empty( $status[ $slug ]['available'] ) && ! empty( $status[ $slug ]['enabled'] );
+		$status = Pro_Dependency::extensions();
+		return ! empty( $status[ $slug ]['available'] ) && ! empty( $status[ $slug ]['enabled'] ) && Pro_Dependency::extension_contract( $slug );
 	}
 	private static function available( string $group, array $field, array $raw ): bool {
 		if ( ! self::pro() && ! empty( $field['editorOmitControlInLite'] ) ) {

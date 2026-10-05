@@ -1105,3 +1105,37 @@ existing shared-text MCP/browser journey verifies the same writer and visual
 contract. `selection_checks` records orchestration proof, not model vision proof.
 No selection service, text batch operation, background queue or new runner is
 introduced. No frontend build/typecheck is needed for these PHP/docs changes.
+
+### Older and partial Pro packages during Abilities bootstrap
+
+Run `node apps/frontend-gallery/e2e/run.cjs --skip-build --abilities-pro-compatibility-only`.
+This focused PHP/native/HTTP matrix uses the same Local site lock, actor, catalog,
+activation restoration and cleanup as the browser suite; it does not rebuild UI
+or run unrelated frontend scenarios. Recover an interrupted run using the normal
+`--cleanup <run-id>` command. Cleanup also verifies/removes the owned package
+substitution MU fixture. The snapshot packages remain in private run artifacts.
+
+The old package is Pro 3.0.10 Git snapshot
+`bff39529d5233afabae6d283a20790be5b507ba2`, with installed Composer dependencies
+reused only after confirming unchanged composer.json/lock. Autoload maps resolve
+inside the snapshot and omit nonexistent classes. This is an actual historical
+source package, not verification of a downloaded release ZIP. Ignored built PHP
+asset manifests are reused where needed for bootstrap. Partial current-source
+packages remove Extensions/Licensing reads, the extension cache entry point,
+the album writer, Instagram uploader or Watermark remover, and add an incompatible required argument. The cache
+profile preserves Pro's own internal bootstrap calls under its renamed method.
+A synthetic below-floor version exercises Lite's existing compatibility gate;
+it does not claim coverage of a particular historical 2.x package.
+
+Native checks initialize `wp_get_abilities()` without MCP, inspect all discovery
+pages and site settings without network refresh, refuse unsupported writes before
+admission, create a published Lite gallery, preserve an existing gallery read,
+and update an independent Lite setting. Authenticated official MCP discovery and
+gallery reads agree with native results. Anonymous public and authenticated admin
+requests verify bootstrap and administrator-only update notices. Current and
+absent Pro are included. Public checks cover rendered HTML, not the complete
+historical JavaScript asset/runtime matrix.
+
+Inspect `pro-package.json`, `<profile>-native.json`, `<profile>-http.json`,
+`assets.json`, `cleanup.json`, and `debug-log.json`. Historical debug.log is retained;
+deliberate red reproduction is recorded separately from passing final runs.

@@ -205,6 +205,8 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 				WP_CLI::error( 'Owned ability fault file could not be verified/removed; preserving recovery lock.' );
 			}
 		}
+		$compatibility_file = WPMU_PLUGIN_DIR . '/' . $run . '-pro-compatibility.php';
+		if ( is_file( $compatibility_file ) && ( hash_file( 'sha256', $compatibility_file ) !== hash_file( 'sha256', __DIR__ . '/abilities-pro-compatibility-bootstrap.php' ) || ! unlink( $compatibility_file ) ) ) { WP_CLI::error( 'Owned Pro compatibility fixture could not be removed.' ); }
 		$visitor_file = WPMU_PLUGIN_DIR . '/' . $run . '-visitor.php';
 		if ( is_file( $visitor_file ) && ( hash_file( 'sha256', $visitor_file ) !== hash_file( 'sha256', __DIR__ . '/visitor-fixtures.php' ) || ! unlink( $visitor_file ) ) ) {
 			WP_CLI::error( 'Owned visitor fixture could not be verified/removed; preserving recovery lock.' );
@@ -267,6 +269,23 @@ if ( 'abilities-transport-prepare' === $action ) {
 		WP_CLI::error( 'Owned ability transport fixture could not be installed.' );
 	}
 	modula_e2e_output( array( 'prepared' => true ) );
+	return;
+}
+
+if ( 'abilities-pro-compatibility-prepare' === $action ) {
+	$state['pro_compatibility_root'] = getenv( 'MODULA_E2E_RUN_DIR' );
+	foreach ( array( 'modula_image_licensing_option', 'modula_pro_active_extensions', 'modula_pro_current_plan', 'modula_pro_license_data' ) as $option ) {
+		$value = get_option( $option, null );
+		$state['ability_site_options'][ $option ] = array( 'exists' => null !== $value, 'value' => $value );
+	}
+
+	update_option( $key, $state, false );
+	if ( ! copy( __DIR__ . '/abilities-pro-compatibility-bootstrap.php', WPMU_PLUGIN_DIR . '/' . $run . '-pro-compatibility.php' ) ) { WP_CLI::error( 'Compatibility fixture could not be installed.' ); }
+	modula_e2e_output( array( 'prepared' => true ) );
+	return;
+}
+if ( 'abilities-pro-compatibility' === $action ) {
+	require __DIR__ . '/abilities-pro-compatibility.php';
 	return;
 }
 

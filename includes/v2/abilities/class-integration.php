@@ -13,6 +13,7 @@ final class Integration {
 		if ( ! function_exists( 'wp_register_ability' ) || ! function_exists( 'wp_register_ability_category' ) || ! function_exists( 'wp_get_ability' ) ) {
 			return;
 		}
+		add_action( 'admin_notices', array( Pro_Dependency::class, 'admin_notice' ) );
 		Attachment_Image::init();
 		add_action( 'modula_abilities_cleanup', array( Requests::class, 'cleanup' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
@@ -110,15 +111,8 @@ final class Integration {
 	/** Pure inspection of the Compatible Pro seam; no editor bootstrap or license checks. */
 	private static function features(): array {
 		$compatible = function_exists( 'modula_is_compatible_pro' ) && modula_is_compatible_pro();
-		$extensions = array();
-		$status = 'unknown';
-		if ( $compatible && class_exists( '\Modula_Pro\Extensions\Extensions' ) && method_exists( '\Modula_Pro\Extensions\Extensions', 'get_read_only_extension_status' ) ) {
-			$extensions = \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status();
-			$license = \Modula_Pro\Extensions\Licensing::get_instance()->get_read_only_status();
-			$status = $license['status'];
-		} elseif ( ! $compatible ) {
-			$status = 'unavailable';
-		}
+		$extensions = Pro_Dependency::extensions();
+		$status = Pro_Dependency::license_status();
 		return array(
 			'lite_version' => defined( 'MODULA_LITE_VERSION' ) ? (string) MODULA_LITE_VERSION : '',
 			'pro_version' => defined( 'MODULA_PRO_VERSION' ) ? (string) MODULA_PRO_VERSION : '',

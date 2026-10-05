@@ -34,6 +34,9 @@ const wpPath = path.join(site.path.replace(/^~/, os.homedir()), 'app/public');
 const recovery = process.argv[2] === '--cleanup' ? process.argv[3] : null;
 const specIndex = process.argv.indexOf('--spec');
 const nativeOnly = process.argv.includes('--abilities-native-only');
+const proCompatibilityOnly = process.argv.includes(
+	'--abilities-pro-compatibility-only'
+);
 const foldersOnly = process.argv.includes('--abilities-folders-only');
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
 if (
@@ -253,6 +256,7 @@ async function main() {
 		if (
 			!nativeOnly &&
 			!foldersOnly &&
+			!proCompatibilityOnly &&
 			!process.argv.includes('--skip-build')
 		) {
 			for (const script of ['build', 'min:js', 'min:css']) {
@@ -269,6 +273,7 @@ async function main() {
 			buildsReused:
 				nativeOnly ||
 				foldersOnly ||
+				proCompatibilityOnly ||
 				process.argv.includes('--skip-build'),
 			plugins: original.plugins,
 			lite: {
@@ -287,12 +292,23 @@ async function main() {
 		});
 		if (
 			!foldersOnly &&
+			!proCompatibilityOnly &&
 			(!selectedSpec || selectedSpec === 'abilities-media.spec.cjs')
 		) {
 			write('media-trash-fixture.json', wordpress('media-trash-prepare'));
 		}
 		const catalog = wordpress('seed');
 		write('catalog.json', catalog);
+		if (proCompatibilityOnly) {
+			await require('./abilities-pro-compatibility.cjs')({
+				wordpress,
+				write,
+				env,
+				runDir,
+				proRoot,
+			});
+			return;
+		}
 		if (foldersOnly) {
 			await require('./abilities-folders.cjs')({
 				wordpress,

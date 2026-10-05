@@ -13,7 +13,7 @@ final class Album_Presets extends Presets {
 	public const APPLY = 'modula/apply-album-preset';
 	public const BATCH = 'modula/apply-album-presets';
 	protected const POST_TYPE = 'defaults-albums';
-	public static function available(): bool { return Presets::available() && Albums::available() && method_exists( Preset_Storage::class, 'save_album_preset_grouped' ); }
+	public static function available(): bool { return Presets::available() && Albums::available() && Pro_Dependency::methods( Preset_Storage::class, array( 'save_album_preset_grouped' => 3, 'album_preset_flat' => 1, 'get_album_preset_grouped' => 1, 'apply_preset_to_album' => 2 ) ); }
 	protected static function settings_schema(): array { return self::available() ? Settings_Contract::schema( true ) : Contract::object( array() ); }
 	protected static function read_settings_schema(): array { return self::available() ? Contract::settings_schema( \Modula_Pro\Extensions\Albums\V2\Registry::get_schema() ) : Contract::object( array() ); }
 	protected static function get_settings( int $id ): array { return Preset_Storage::get_album_preset_grouped( $id ); }

@@ -52,11 +52,19 @@ enabled does not make a planned operation executable.
 `available` (existing plan entitlement) and `enabled` (current extension toggle).
 The Pro version floor is 3.0.0. Extension state is provided by Compatible Pro's
 pure inspection seam; without that seam the extension map is empty and license
-status is `unknown`. Without Compatible Pro, the map is empty and license status
-is `unavailable`. Stored license status is `active`, `inactive`, or `unknown`;
+status is `unavailable`. Without Compatible Pro, the map is also empty and license
+status is `unavailable`. Stored license status is `active`, `inactive`, or `unknown`;
 it is not a fresh provider verification. No license key or license payload is
 returned. Reading a missing plan derives the normal plan fallback in memory and
 does not save or refresh it.
+
+Abilities also check the installed Pro service methods and safety-significant
+arguments before constructing schemas and admitting dependent operations. An
+older or partial Pro package can still meet the existing version floor while
+its dependent automation is unavailable. Discovery reports those operations as
+`unavailable`; execution rechecks the contract before admission. Independent Lite
+operations remain available. Administrators allowed to update plugins receive
+an update notice. These checks do not deactivate Pro or rewrite existing galleries.
 
 ### Gallery listing and reading
 
