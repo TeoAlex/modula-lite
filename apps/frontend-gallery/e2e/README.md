@@ -67,6 +67,24 @@ lightbox editor save/reopen/visitor journey, and thumbnail-strip geometry
 integrity via REST-saved position). Pro also checks Show thumbnail strip
 save/reopen, comments-open/closed strip geometry, and delayed full-catalog
 deeplinks into a paginated gallery, including destruction before the response.
+Use `--spec lightbox-zoom.spec.cjs` for the visible Pro zoom master Off/On,
+editor save/reopen, fitted-image mouse/touch gestures, toolbar overflow,
+navigation, close-on-click and add-on magnification. Lite verifies that an
+unavailable Pro control does not disable its existing native zoom. The scenario
+reuses the owned offscreen gallery and requires an image larger than its viewport.
+Use `--spec listing-publication-date.spec.cjs` for classic/Beta gallery Quick
+Edit publication dates, sparse saves, identity/content preservation, date ordering
+and explicit Scheduled status. A run-owned actor/header scopes the test site's
+Europe/Bucharest timezone while the browser uses America/Los_Angeles; existing
+site options are not overwritten. Winter and summer dates exercise UTC conversion.
+Use `--spec vimeo-showcase.spec.cjs` for Showcase URL/error handling, real
+modern import/save/reopen, legacy AJAX, native ability and authenticated MCP
+bounded resolution/replay. The temporary visitor fixture substitutes only Vimeo
+transport for its owned actor/header; gallery persistence remains real. Provider
+pages and visitor iframe handoff are controlled evidence, not proof of live Vimeo
+API access or playback. Record an existing live test connection separately; do not
+copy customer credentials into fixtures. The runner prepares the normal MCP
+adapter transport for this focused spec and cleans it through the shared lifecycle.
 Use `--spec gallery-business-operations.spec.cjs` for the reusable grouped-settings
 writer, no-repair reads, mixed-item/custom-grid persistence, composition without
 shared attachment-text writes, the editor's explicit attachment-text sync, and

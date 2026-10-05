@@ -120,7 +120,13 @@ function revision(root) {
 		}),
 		diffSha256: crypto
 			.createHash('sha256')
-			.update(execFileSync('git', ['diff', 'HEAD'], { cwd: root }))
+			.update(
+				execFileSync('git', ['diff', 'HEAD'], {
+					cwd: root,
+					// Tracked editor bundles can exceed Node's default 1 MiB buffer.
+					maxBuffer: 64 * 1024 * 1024,
+				})
+			)
 			.digest('hex'),
 	};
 }
@@ -390,6 +396,7 @@ async function main() {
 						'abilities-cloud-image.spec.cjs',
 						'abilities-cloud-jobs.spec.cjs',
 						'abilities-watermark-video.spec.cjs',
+						'vimeo-showcase.spec.cjs',
 						'abilities-instagram-ai.spec.cjs',
 						'abilities-ai-retirement.spec.cjs',
 						'abilities-css-ai.spec.cjs',

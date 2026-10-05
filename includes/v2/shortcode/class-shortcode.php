@@ -559,6 +559,7 @@ class Shortcode {
 			'outputSchema'         => \Modula\V2\Modern_Gallery::OUTPUT_SCHEMA_VERSION,
 			'catalogPaged'         => $effective_catalog,
 			'imageSizeDimensions'  => \Modula_Helper::get_image_sizes( false ),
+			'zoomExtensionActive'  => $this->is_zoom_extension_active(),
 			'blockAlign'           => is_string( $settings['align'] ?? null ) ? (string) $settings['align'] : '',
 		);
 		if ( ! $editor_preview && null !== $shuffle_seed && (int) $shuffle_seed > 0 ) {
@@ -1087,6 +1088,19 @@ class Shortcode {
 			return false;
 		}
 		return (bool) $extensions->extension_enabled( 'modula-image-licensing' );
+	}
+
+	/**
+	 * Whether the visible lightbox zoom master is available to this gallery.
+	 *
+	 * @return bool
+	 */
+	private function is_zoom_extension_active() {
+		if ( ! modula_is_compatible_pro() || ! class_exists( 'Modula_Extensions_Base' ) ) {
+			return false;
+		}
+		$extensions = \Modula_Extensions_Base::get_instance();
+		return method_exists( $extensions, 'extension_enabled' ) && $extensions->extension_enabled( 'modula-zoom' );
 	}
 
 	/**

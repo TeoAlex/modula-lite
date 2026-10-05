@@ -182,6 +182,7 @@ describe('listingToolbarView', () => {
 			'Published'
 		);
 		expect(getListingStatusTriggerLabel('publish')).toBe('Published');
+		expect(getListingStatusTriggerLabel('future')).toBe('Scheduled');
 		expect(getListingStatusTriggerLabel('draft')).toBe('Drafts');
 		expect(getListingStatusTriggerLabel('private')).toBe('Private');
 		expect(getListingStatusTriggerLabel('trash')).toBe('In the trash');
@@ -190,6 +191,7 @@ describe('listingToolbarView', () => {
 	it('offers SHOW statuses without Everything', () => {
 		expect(LISTING_STATUS_FILTER_VALUES).toEqual([
 			'publish',
+			'future',
 			'draft',
 			'private',
 			'trash',

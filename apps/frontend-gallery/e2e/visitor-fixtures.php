@@ -44,3 +44,19 @@ if ( is_string( $probe_run ) && preg_match( '/^modula-e2e-[a-f0-9]{16}$/', $prob
 		return array( 'content' => $content, 'structuredContent' => $result );
 	}, 10, 3 );
 }
+
+// A non-UTC timezone only for the locked test actor's opt-in requests.
+add_action( 'init', static function () {
+	$run = $_SERVER['HTTP_X_MODULA_E2E_PUBLICATION_DATE'] ?? '';
+	$lock = get_option( 'modula_wordpress_e2e_lock' );
+	if ( ! is_string( $run ) || ! preg_match( '/^modula-e2e-[a-f0-9]{16}$/', $run ) || ( $lock['run'] ?? '' ) !== $run || wp_get_current_user()->user_login !== $run ) {
+		return;
+	}
+	add_filter( 'pre_option_timezone_string', static function () { return 'Europe/Bucharest'; } );
+} );
+
+add_action( 'plugins_loaded', static function () {
+	if ( defined( 'MODULA_PATH' ) && is_file( MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php' ) ) {
+		require MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php';
+	}
+} );

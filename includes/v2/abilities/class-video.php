@@ -58,6 +58,9 @@ final class Video {
 			}
 			return ! array_diff( array_keys( $query ), array( 'v' ) ) && (bool) Service::get_youtube_video_id( $url );
 		}
+		if ( $playlist && method_exists( Service::class, 'vimeo_collection_path' ) ) {
+			return false !== Service::vimeo_collection_path( $url );
+		}
 		return in_array( $host, array( 'vimeo.com', 'www.vimeo.com' ), true ) && ! $query && (bool) preg_match( $playlist ? '~^/channels/[A-Za-z0-9_-]+/?$~D' : '~^/[0-9]+/?$~D', $path );
 	}
 	private static function clean_source( array $snap, string $url ): array {

@@ -49,6 +49,89 @@ describe('resolveModulaLightboxFancyboxOpts', () => {
 		expect(opts.Carousel?.Arrows).not.toBe(false);
 	});
 
+	it.each([false, 0, '0'])(
+		'explicit zoom master %p prevents native zoom even with the toolbar flag on',
+		async (enableZoom) => {
+			const { lightboxSettingsToFancyboxOpts } = await import(
+				'./lightboxSettingsToFancyboxOpts'
+			);
+			const opts = lightboxSettingsToFancyboxOpts({
+				lightbox: {
+					toolbar: true,
+					zoom: true,
+					close: true,
+					showNavigation: true,
+				},
+				zoom: { enableZoom },
+			});
+			expect(opts.Carousel.Zoomable.Panzoom).toMatchObject({
+				maxScale: 'base',
+				gestures: false,
+				clickAction: false,
+				dblClickAction: false,
+				wheelAction: false,
+			});
+			expect(opts.Carousel.Toolbar.display.right).toEqual(['close']);
+			expect(opts.Carousel.Arrows).not.toBe(false);
+			expect(opts.mzoom).toBeUndefined();
+		}
+	);
+
+	it.each([undefined, true])(
+		'preserves native zoom for an omitted or enabled master (%p), independently of toolbar visibility',
+		async (enableZoom) => {
+			const { lightboxSettingsToFancyboxOpts } = await import(
+				'./lightboxSettingsToFancyboxOpts'
+			);
+			const opts = lightboxSettingsToFancyboxOpts({
+				lightbox: { toolbar: true, zoom: false },
+				...(enableZoom === undefined ? {} : { zoom: { enableZoom } }),
+			});
+			expect(opts.Carousel.Zoomable.Panzoom.maxScale).not.toBe('base');
+			expect(opts.Carousel.Zoomable.Panzoom.gestures).not.toBe(false);
+			expect(opts.Carousel.Toolbar.display.right).not.toContain(
+				'toggleFull'
+			);
+			expect(Boolean(opts.mzoom)).toBe(enableZoom === true);
+		}
+	);
+
+	it.each([false, true])(
+		'unavailable zoom extension does not gate native zoom or activate add-on from saved master %p',
+		async (enableZoom) => {
+			const {
+				lightboxSettingsToFancyboxOpts,
+				resolveModulaLightboxFancyboxOpts,
+			} = await import('./lightboxSettingsToFancyboxOpts');
+			const settings = {
+				lightbox: { toolbar: true, zoom: true },
+				zoom: { enableZoom },
+			};
+			const initial = lightboxSettingsToFancyboxOpts(settings, {
+				zoomExtensionActive: false,
+			});
+			const opts = resolveModulaLightboxFancyboxOpts({
+				settings,
+				lightboxOpts: initial,
+			});
+			expect(opts.Carousel.Zoomable.Panzoom.gestures).not.toBe(false);
+			expect(opts.Carousel.Toolbar.display.right).toContain('toggleFull');
+			expect(opts.mzoom).toBeUndefined();
+		}
+	);
+
+	it('keeps close-on-click ahead of native zoom with the master enabled', async () => {
+		const { lightboxSettingsToFancyboxOpts } = await import(
+			'./lightboxSettingsToFancyboxOpts'
+		);
+		const opts = lightboxSettingsToFancyboxOpts({
+			lightbox: { clickSlide: true },
+			zoom: { enableZoom: true },
+		});
+		expect(opts.Carousel.Zoomable.Panzoom.clickAction).toBe(false);
+		expect(opts.modulaCloseOnContentClick).toBe(true);
+	});
+
 	it('editorPreview suppresses Hash even when deeplink is on', async () => {
 		const { resolveModulaLightboxFancyboxOpts } = await import(
 			'./lightboxSettingsToFancyboxOpts'
@@ -82,7 +165,10 @@ describe('resolveModulaLightboxFancyboxOpts', () => {
 
 		const staleLightboxOpts = {
 			Carousel: {
-				Toolbar: { enabled: true, display: { left: [], right: ['zoom'] } },
+				Toolbar: {
+					enabled: true,
+					display: { left: [], right: ['zoom'] },
+				},
 				Arrows: true,
 			},
 			modulaCloseOnContentClick: false,
@@ -118,9 +204,9 @@ describe('resolveModulaLightboxFancyboxOpts', () => {
 			placeFocusBack: true,
 		};
 
-		expect(
-			resolveModulaLightboxFancyboxOpts({ lightboxOpts })
-		).toBe(lightboxOpts);
+		expect(resolveModulaLightboxFancyboxOpts({ lightboxOpts })).toBe(
+			lightboxOpts
+		);
 		expect(resolveModulaLightboxFancyboxOpts({})).toEqual({});
 	});
 

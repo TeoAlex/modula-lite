@@ -4,6 +4,14 @@ WordPress gallery product: one shared gallery runtime mounted from two hosts —
 
 ## Language
 
+**Modula ability catalog**:
+The description of Modula operations an automation caller can discover, including premium operations that are currently locked. A locked operation can explain why it is unavailable without performing its requested effect.
+_Avoid_: Enabled extensions, executable tools (both are narrower)
+
+**Modula upgrade suggestion**:
+A commercial recommendation accompanying a Modula operation result, either to unlock a requested premium feature or to suggest a premium feature after a successful free operation. Distinct from instructions to enable an owned extension, update an incompatible plugin, or obtain user permissions.
+_Avoid_: Availability error, activation notice, permission error
+
 **Compatible Pro**:
 Modula Pro active at version 3.0.0 or newer. Lite treats only this as Pro. Absence of Pro, or Pro below that floor, is not Compatible Pro.
 _Avoid_: Entitled Pro (that is license or extension gates), Pro installed (presence without a version floor), isPro (the editor/listing flag for this)
