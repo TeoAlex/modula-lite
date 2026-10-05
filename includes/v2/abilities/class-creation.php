@@ -23,7 +23,7 @@ final class Creation {
 	}
 
 	public static function execute( array $input ): array {
-		$request = $input['request_id'];
+		$request  = $input['request_id'];
 		$existing = Requests::existing( $input );
 		if ( null !== $existing ) {
 			return $existing;
@@ -46,7 +46,18 @@ final class Creation {
 		}
 		try {
 			// Assemble in draft so a partially persisted gallery cannot become public.
-			$id = wp_insert_post( wp_slash( array( 'post_type' => 'modula-gallery', 'post_status' => 'draft', 'post_title' => sanitize_text_field( $input['title'] ), 'post_author' => get_current_user_id(), 'meta_input' => array( Beta_Settings::META_KEY => 1 ) ) ), true );
+			$id = wp_insert_post(
+				wp_slash(
+					array(
+						'post_type'   => 'modula-gallery',
+						'post_status' => 'draft',
+						'post_title'  => sanitize_text_field( $input['title'] ),
+						'post_author' => get_current_user_id(),
+						'meta_input'  => array( Beta_Settings::META_KEY => 1 ),
+					)
+				),
+				true
+			);
 			if ( is_wp_error( $id ) || ! $id ) {
 				return Requests::finish( $request, Requests::outcome( $request, 'uncertain', 'creation_unconfirmed', 'WordPress did not confirm creation; reconcile before retrying.' ) );
 			}
@@ -71,7 +82,13 @@ final class Creation {
 				throw new \RuntimeException( 'Permission changed during creation.' );
 			}
 			if ( 'publish' === $input['status'] ) {
-				$published = wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ), true );
+				$published = wp_update_post(
+					array(
+						'ID'          => $id,
+						'post_status' => 'publish',
+					),
+					true
+				);
 				if ( is_wp_error( $published ) ) {
 					throw new \RuntimeException( 'Publication was not confirmed.' );
 				}
@@ -79,9 +96,9 @@ final class Creation {
 			if ( get_post_status( $id ) !== $input['status'] ) {
 				throw new \RuntimeException( 'Saved status differs from requested status.' );
 			}
-			$outcome = Requests::outcome( $request, 'succeeded' );
+			$outcome            = Requests::outcome( $request, 'succeeded' );
 			$outcome['gallery'] = Integration::gallery( get_post( $id ) );
-			$url = self::public_url( $id );
+			$url                = self::public_url( $id );
 			if ( '' !== $url ) {
 				$outcome['gallery']['public_url'] = $url;
 			}

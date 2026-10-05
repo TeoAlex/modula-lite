@@ -1,0 +1,7 @@
+# Lite owns the abilities infrastructure; Pro owns premium executors
+
+Lite keeps the shared Modula abilities infrastructure and free operations, while exclusively premium operation implementations live physically in Pro. A common descriptive catalog remains available in Lite so callers can identify premium capabilities and receive an accurate explanation even when Pro is absent. This restores the ownership boundary already required by the abilities specification without making paid execution code part of the free plugin.
+
+Keeping every executor in Lite behind runtime gates was considered and rejected in the 2026-10-05 design interview. Known blocked operations remain registered as explanatory tools backed by Lite-owned descriptors and a common rejection handler; only an available Pro provider supplies premium execution. This preserves discoverability and actionable upgrade/enable/update guidance without shipping premium executors in Lite. Provider compatibility, historical recovery and recommendation details are specified in `.scratch/abilities-editions/spec.md`, with the interview retained in `design.md` alongside it. This decision authorizes the design boundary, not implementation.
+
+Disabling Pro or changing entitlement does not by itself remove read-only access to already retained outcomes within the existing 30-day window. Current result/resource authorization still applies; if it cannot be safely evaluated, recovery refuses access. Recovering a result never repeats a premium effect.
