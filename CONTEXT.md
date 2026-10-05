@@ -45,7 +45,7 @@ A gallery opted into the modern stack for itself only: gallery editor in wp-admi
 _Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate), Beta album (album uses the same meta key with different meaning)
 
 **Beta album**:
-An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Visitor shortcode stays the classic PHP/JS album. Not a site-wide setting. Not a React visitor album. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`.
+An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Visitor shortcode stays the classic PHP/JS album. Not a site-wide setting. Not a React visitor album. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`. While `modula_album_takeover_ui` is true, every album is a Beta album: the edit screen opens the takeover with no editor-choice prompt and no manual `_modula_beta`.
 _Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
 
 **Try the beta**:
