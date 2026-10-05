@@ -36,6 +36,13 @@ For quick iteration after building, use
 `npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records
 that builds were reused; use the default command for completion evidence.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
+Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
+first visitor results, server filter pages/load-more, All/unavailable fallbacks (including
+hidden-All dropdowns), independent
+galleries, and classic controls alone or in either mixed classic/Beta order.
+It owns six small filtered galleries in the shared catalog. Compatible Pro
+exercises authoring and classic filters; Lite verifies the unfiltered fallback.
+The mixed cases also exercise modern pagination readiness and independent actions.
 Use `--spec responsive-images.spec.cjs` for saved SpeedUp and responsive delivery.
 Use `--spec mobile-crop-delivery.spec.cjs` for custom 600px crops, native encoding,
 mobile DPR 1.75/2, and controlled CDN redirects with hidden-tab activation.

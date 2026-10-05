@@ -537,7 +537,7 @@ foreach ( $images as $index => $image ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -584,6 +584,18 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	if ( 'compactControls' === $name ) {
 		$flat = array_merge( $flat, array( 'lightbox' => 'fancybox', 'enable_pagination' => 1, 'maxImagesCount' => 2, 'enable_infinite_scroll' => 0, 'enable_load_more' => 0, 'filters' => array( 'Landscape', 'Portrait' ), 'show_filter_bar' => 1, 'showFilterCount' => 1, 'enable_exif' => 1, 'exif_camera' => 1, 'url_protection' => 1, 'lightbox_download' => '1' ) );
 	}
+	if ( 0 === strpos( $name, 'filter' ) ) {
+		$flat = array_merge( $flat, array( 'filters' => array( 'Red', 'Blue' ), 'show_filter_bar' => 1, 'showFilterCount' => 0, 'defaultActiveFilter' => 'All', 'lazy_load' => 0 ) );
+		if ( in_array( $name, array( 'filterServer', 'filterAppend' ), true ) ) {
+			$flat = array_merge( $flat, array( 'defaultActiveFilter' => 'Red', 'enable_pagination' => 1, 'maxImagesCount' => 1, 'enable_infinite_scroll' => 0, 'enable_load_more' => 'filterAppend' === $name ? 1 : 0 ) );
+		} elseif ( in_array( $name, array( 'filterFallback', 'filterDropdown' ), true ) ) {
+			$flat['defaultActiveFilter'] = 'Unavailable';
+			if ( 'filterDropdown' === $name ) {
+				$flat['dropdownFilters'] = 1;
+				$flat['hideAllFilter'] = 1;
+			}
+		}
+	}
 	update_post_meta( $id, 'modula-settings', $flat );
 	$rows = 'editedResponsive' === $name ? array( array_merge( $images[0], array( 'id' => $attachments[7]['id'] ) ) ) : $images;
 	if ( 'layoutStability' === $name ) {
@@ -599,9 +611,16 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 		}
 		unset( $row );
 	}
+	if ( 0 === strpos( $name, 'filter' ) ) {
+		$rows = array_slice( $rows, 0, 4 );
+		foreach ( $rows as $index => &$row ) {
+			$row['filters'] = $index % 2 ? 'Red' : 'Blue';
+		}
+		unset( $row );
+	}
 	update_post_meta( $id, 'modula-images', $rows );
 	wp_update_post( array( 'ID' => $id ) ); // Run the normal gallery save hooks.
-	if ( 'classic' !== $name ) {
+	if ( ! in_array( $name, array( 'classic', 'filterClassic' ), true ) ) {
 		update_post_meta( $id, '_modula_beta', 1 );
 	}
 	$galleries[ $name ] = array( 'id' => $id, 'editor' => admin_url( 'post.php?post=' . $id . '&action=edit' ), 'settings' => Modula\V2\Meta_Sync::get_settings_v2( $id ) );
@@ -1950,6 +1969,13 @@ $contents = array(
 	'editedResponsive' => $shortcode( 'editedResponsive' ),
 	'classic' => $shortcode( 'classic' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
+	'filterDefault' => $shortcode( 'filterDefault' ) . $shortcode( 'filterFallback' ),
+	'filterServer' => $shortcode( 'filterServer' ),
+	'filterAppend' => $shortcode( 'filterAppend' ),
+	'filterDropdown' => $shortcode( 'filterDropdown' ),
+	'filterClassic' => $shortcode( 'filterClassic' ),
+	'filterClassicFirst' => $shortcode( 'filterClassic' ) . $shortcode( 'filterServer' ),
+	'filterBetaFirst' => $shortcode( 'filterServer' ) . $shortcode( 'filterClassic' ),
 	'layoutStability' => '<style>body:has(#e2e-layout-stage) { margin:0; } body:has(#e2e-layout-stage) header, body:has(#e2e-layout-stage) .entry-header { display:none; } #e2e-layout-stage { width:calc(100vw - 120px); max-width:1230px; margin:0 auto; font-family:Arial,sans-serif; } #e2e-layout-after { height:100px; background:#ddd; }</style><div id="e2e-layout-stage">' . $shortcode( 'layoutStability' ) . '<p id="e2e-layout-after">Content after the gallery</p></div>',
 	'layoutStabilityOffscreen' => '<div style="height:6000px" aria-hidden="true"></div>' . $shortcode( 'layoutStability' ),
 	'layoutStabilityHidden' => '<button type="button" onclick="document.getElementById(\'e2e-layout-hidden\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show Parallax tab</button><section id="e2e-layout-hidden" hidden>' . $shortcode( 'layoutStability' ) . '</section>',
