@@ -97,9 +97,7 @@ final class Creation {
 	}
 
 	public static function public_url( int $id ): string {
-		if ( 'publish' !== get_post_status( $id ) || ! Settings_Contract::extension( 'modula-standalone' )
-			|| ! Pro_Dependency::methods( '\Modula_Pro\Extensions\Standalone\Standalone', array( 'get_instance' => 0, 'get_standalone_public_url' => 1 ), false )
-			|| ! Pro_Dependency::methods( '\Modula_Pro\Extensions\Standalone\Standalone_Rewrite', array( 'merge_settings' => 1, 'is_enabled' => 2 ) ) ) {
+		if ( 'publish' !== get_post_status( $id ) || ! Settings_Contract::extension( 'modula-standalone' ) ) {
 			return '';
 		}
 		$settings = \Modula_Pro\Extensions\Standalone\Standalone_Rewrite::merge_settings( get_option( 'modula_standalone', array() ) );

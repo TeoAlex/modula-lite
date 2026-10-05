@@ -22,7 +22,17 @@ final class Pro_Dependency {
 	}
 	/** Extension reads internally call Licensing, so both contracts are required. */
 	public static function extensions(): array {
-		return self::available() ? \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status() : array();
+		if ( ! self::available() ) {
+			return array();
+		}
+		$status = \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status();
+		foreach ( $status as $slug => $row ) {
+			// Discovery/features must agree with operation admission: incomplete service contracts are not Abilities-available.
+			if ( ! self::extension_contract( $slug ) ) {
+				$status[ $slug ]['available'] = false;
+			}
+		}
+		return $status;
 	}
 	public static function license_status(): string {
 		return self::available() ? \Modula_Pro\Extensions\Licensing::get_instance()->get_read_only_status()['status'] : 'unavailable';
@@ -44,18 +54,23 @@ final class Pro_Dependency {
 			'modula-video' => array( '\Modula_Pro\Extensions\Video\Video' => array( 'get_video_snap' => 2, 'get_video_playlist_snap' => 3, 'get_video_snap_from_attachment' => 1, 'get_youtube_video_id' => 1 ) ),
 			'modula-instagram' => array( '\Modula_Pro\Extensions\Instagram\Instagram_Api_Client' => array( 'get_instance' => 0, 'get_image_list' => 3 ), '\Modula_Pro\Extensions\Instagram\Instagram_Sync' => array( 'get_instance' => 0, 'add_items_to_gallery' => 3 ), '\Modula_Pro\Extensions\Instagram\Image_Handler' => array( 'get_instance' => 0, 'upload_item_from_url' => 1 ) ),
 			'modula-watermark' => array( '\Modula_Pro\Extensions\Watermark\Watermark' => array( 'get_instance' => 0, 'apply_watermark_to_image' => 2, 'remove_watermark_from_image' => 2 ) ),
+			'modula-standalone' => array( '\Modula_Pro\Extensions\Standalone\Standalone' => array( 'get_instance' => 0, 'get_standalone_public_url' => 1 ), '\Modula_Pro\Extensions\Standalone\Standalone_Rewrite' => array( 'merge_settings' => 1, 'is_enabled' => 2 ) ),
 			'modula-image-proofing' => array( '\Modula_Pro\Extensions\Image_Proofing\Data_Handler' => array( 'create_invitation' => 2 ),  '\Modula_Pro\Extensions\Image_Proofing\Email_Handler' => array( 'send_client_invitation_email' => 3, 'send_invitation_email' => 3 ) ),
 		);
+		$instance = array( 'modula-instagram', 'modula-image-proofing', 'modula-watermark', 'modula-standalone' );
 		foreach ( $contracts[ $slug ] ?? array() as $class => $methods ) {
-			if ( ! self::methods( $class, $methods, ! in_array( $slug, array( 'modula-instagram', 'modula-image-proofing', 'modula-watermark' ), true ) ) ) { return false; }
+			if ( ! self::methods( $class, $methods, ! in_array( $slug, $instance, true ) ) ) { return false; }
 		}
 		return true;
 	}
 	public static function admin_notice(): void {
 		if ( ! current_user_can( 'update_plugins' ) || ! function_exists( 'modula_is_compatible_pro' ) || ! modula_is_compatible_pro() ) { return; }
-		$ready = self::can_toggle();
-		foreach ( self::extensions() as $slug => $status ) {
-			if ( ! empty( $status['enabled'] ) && ! self::extension_contract( $slug ) ) { $ready = false; }
+		$ready = self::available() && self::can_toggle();
+		if ( $ready ) {
+			// Use Pro's raw enabled flag; do not treat plan entitlement `available` as the service contract.
+			foreach ( \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status() as $slug => $status ) {
+				if ( ! empty( $status['enabled'] ) && ! self::extension_contract( $slug ) ) { $ready = false; break; }
+			}
 		}
 		if ( $ready ) { return; }
 		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Update Modula PRO to use its integrations with the WordPress Abilities API. The installed PRO package is missing required services; dependent automation is unavailable. Existing galleries remain available.', 'modula-best-grid-gallery' ) . ' <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Manage plugins', 'modula-best-grid-gallery' ) . '</a></p></div>';

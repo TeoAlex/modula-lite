@@ -36,12 +36,15 @@ $unsupported = in_array( $profile, array( 'old', 'missing-extensions', 'missing-
 if ( $unsupported ) {
 	compatibility_check( 'unavailable' === $settings['license_status'] && 'unavailable' === $operations['modula/create-album'] && 'unavailable' === $operations['modula/set-extension'], 'Unsupported Pro operations are advertised unavailable.' );
 }
+$feature_extensions = (array) ( $discovery['features']['extensions'] ?? array() );
 if ( 'missing-writer' === $profile ) {
 	compatibility_check( 'unavailable' === $operations['modula/create-album'], 'Partial album writer cannot be advertised available.' );
+	compatibility_check( empty( $feature_extensions['modula-albums']['available'] ), 'Discovery features agree with album service contract.' );
 }
-foreach ( array( 'missing-uploader' => 'modula/sync-instagram-gallery', 'missing-watermark' => 'modula/remove-watermark' ) as $missing => $operation ) {
+foreach ( array( 'missing-uploader' => array( 'modula/sync-instagram-gallery', 'modula-instagram' ), 'missing-watermark' => array( 'modula/remove-watermark', 'modula-watermark' ) ) as $missing => $pair ) {
 	if ( $profile === $missing ) {
-		compatibility_check( 'unavailable' === ( $operations[ $operation ] ?? '' ), 'Incomplete effect services cannot be admitted.' );
+		compatibility_check( 'unavailable' === ( $operations[ $pair[0] ] ?? '' ), 'Incomplete effect services cannot be admitted.' );
+		compatibility_check( empty( $feature_extensions[ $pair[1] ]['available'] ), 'Discovery features agree with effect service contract: ' . $pair[1] );
 	}
 }
 if ( 'current' === $profile ) {
