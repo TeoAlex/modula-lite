@@ -20,6 +20,16 @@ final class Video {
 			self::UPDATE  => array( Update::class, 'execute' ),
 		);
 	}
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission' => array( self::class, 'available' ),
+				'available'  => array( self::class, 'available' ),
+				'features'   => array( 'modula-video' ),
+			)
+		);
+	}
 	public static function result_schema(): array {
 		return Contract::object(
 			array(

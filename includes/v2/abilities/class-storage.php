@@ -15,7 +15,7 @@ final class Storage {
 	public const LISTING  = 'modula/list-storage-connections';
 	public const BROWSE   = 'modula/browse-storage';
 	public const INGEST   = 'modula/ingest-storage-object';
-	public const DELETE = 'modula/delete-storage-object';
+	public const DELETE   = 'modula/delete-storage-object';
 	public const UNINGEST = 'modula/uningest-storage-object';
 	public static function mutations(): array {
 		return array( self::INGEST, self::UNINGEST, self::DELETE ); }
@@ -28,8 +28,24 @@ final class Storage {
 			self::BROWSE   => array( self::class, 'browse' ),
 			self::INGEST   => array( self::class, 'ingest' ),
 			self::UNINGEST => array( self::class, 'uningest' ),
-			self::DELETE => array( self::class, 'delete' ),
+			self::DELETE   => array( self::class, 'delete' ),
 		); }
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission'   => array( self::class, 'available' ),
+				'available'    => array( self::class, 'available' ),
+				'requires_pro' => true,
+				'dependency'   => 'folders',
+				'mcp_public'   => array( Folders_Dependency::class, 'mcp_usage' ),
+			),
+			array(
+				self::UNINGEST => array( 'destructive' => true ),
+				self::DELETE   => array( 'destructive' => true ),
+			)
+		);
+	}
 	public static function result_schema(): array {
 		return Contract::object(
 			array(
@@ -38,24 +54,30 @@ final class Storage {
 				'representation' => array( 'type' => 'string' ),
 				'mapping'        => array( 'type' => 'string' ),
 				'remote_bytes'   => array( 'type' => 'string' ),
-				'remote_deleted' => array( 'type' => 'integer', 'minimum' => 0 ),
-				'remote_total' => array( 'type' => 'integer', 'minimum' => 0 ),
+				'remote_deleted' => array(
+					'type'    => 'integer',
+					'minimum' => 0,
+				),
+				'remote_total'   => array(
+					'type'    => 'integer',
+					'minimum' => 0,
+				),
 			),
 			array( 'attachment_id', 'phase', 'representation', 'mapping', 'remote_bytes' )
 		);
 	}
 	public static function definitions(): array {
-		$string     = array(
+		$string                = array(
 			'type'      => 'string',
 			'maxLength' => 1024,
 		);
-		$connection = array(
+		$connection            = array(
 			'type'      => 'string',
 			'minLength' => 1,
 			'maxLength' => 100,
 			'pattern'   => '^[A-Za-z0-9-]+$',
 		);
-		$entry      = Contract::object(
+		$entry                 = Contract::object(
 			array(
 				'key'           => $string,
 				'name'          => $string,
@@ -67,11 +89,11 @@ final class Storage {
 			),
 			array( 'key', 'name', 'kind', 'attachment_id' )
 		);
-		$common     = array(
+		$common                = array(
 			'schema_version' => array( 'type' => 'string' ),
 			'revision'       => Contract::revision_schema(),
 		);
-		$names      = array(
+		$names                 = array(
 			self::LISTING  => array(
 				'input_schema'  => Contract::object( Contract::pagination() ) + array( 'default' => array() ),
 				'output_schema' => Contract::object(
@@ -148,8 +170,8 @@ final class Storage {
 		);
 		$names[ self::DELETE ] = $names[ self::UNINGEST ];
 		$names[ self::DELETE ]['input_schema']['properties']['connection_id'] = $connection;
-		$names[ self::DELETE ]['input_schema']['properties']['key'] = $string + array( 'minLength' => 1 );
-		$names[ self::DELETE ]['input_schema']['required'] = array_merge( $names[ self::DELETE ]['input_schema']['required'], array( 'connection_id', 'key' ) );
+		$names[ self::DELETE ]['input_schema']['properties']['key']           = $string + array( 'minLength' => 1 );
+		$names[ self::DELETE ]['input_schema']['required']                    = array_merge( $names[ self::DELETE ]['input_schema']['required'], array( 'connection_id', 'key' ) );
 		foreach ( $names as $name => &$definition ) {
 			$definition['label']       = str_replace( array( 'modula/', '-' ), array( '', ' ' ), $name );
 			$definition['description'] = 'Existing entitled storage only; current upload/organizer rights. Read-only connections expose id/name, never credentials, bucket, endpoint or signed URLs. Browse uses provider pagination, 1–100 entries, opaque next_cursor; errors are explicit. Reads never ingest or reconfigure. Ingest requires the current listing/browse organization revision and reuses an existing authorized mapping; no folder assignment. Uningest requires read-attachment revision plus listing/browse storage_revision, delete permission and no known usage; removes only the WordPress representation, preserving remote and local bytes. Active transfers refused. Mutations retain phases and IDs for 30 days; replay/uncertainty never repeats effects.';
@@ -248,7 +270,7 @@ final class Storage {
 					$capture = null;
 					try {
 						Revision::begin();
-						$active = true;
+						$active                   = true;
 						$progress['remote_bytes'] = 'unchanged';
 						Revision::attachment_usage();
 						if ( ! hash_equals( Revision::organization( true ), $remove ? $input['storage_revision'] : $input['revision'] ) || ( $remove && ! hash_equals( Revision::document( $input['id'], true ), $input['revision'] ) ) ) {
@@ -265,25 +287,34 @@ final class Storage {
 							if ( Attachment_Lifecycle::used( $input['id'] ) ) {
 								throw new \DomainException( 'attachment_in_use' ); }
 							if ( self::DELETE === $operation ) {
-								if ( $map['connection_id'] !== $input['connection_id'] || $map['key'] !== $input['key'] ) { throw new \DomainException( 'storage_target_mismatch' ); }
-								$result = ( new Cloud_Delete_Service( $maps, Folders_Controller::membership_service(), new \WPChill\Folders\Storage\S3_Compatible_Object_Store(), Connections_Controller::service() ) )->delete_from_bucket( $input['id'], static function ( $phase ) use ( &$progress, &$active, $input ) {
-									$progress = array_merge( $progress, $phase );
-									Requests::context( $input['request_id'], array( 'storage' => $progress ) );
-									// Commit WordPress's successful deletion and the first remote
-									// checkpoint together, before any irreversible provider call.
-									// Subsequent progress is autocommitted and survives process death.
-									if ( $active && 'remote' === $phase['phase'] ) { Revision::end( true ); $active = false; }
-								} );
+								if ( $map['connection_id'] !== $input['connection_id'] || $map['key'] !== $input['key'] ) {
+									throw new \DomainException( 'storage_target_mismatch' ); }
+								$result = ( new Cloud_Delete_Service( $maps, Folders_Controller::membership_service(), new \WPChill\Folders\Storage\S3_Compatible_Object_Store(), Connections_Controller::service() ) )->delete_from_bucket(
+									$input['id'],
+									static function ( $phase ) use ( &$progress, &$active, $input ) {
+										$progress = array_merge( $progress, $phase );
+										Requests::context( $input['request_id'], array( 'storage' => $progress ) );
+										// Commit WordPress's successful deletion and the first remote
+										// checkpoint together, before any irreversible provider call.
+										// Subsequent progress is autocommitted and survives process death.
+										if ( $active && 'remote' === $phase['phase'] ) {
+											Revision::end( true );
+											$active = false; }
+									}
+								);
 								if ( is_wp_error( $result ) ) {
-									if ( 'unchanged' === $progress['remote_bytes'] ) { throw new \DomainException( 'cloud_delete_refused' ); }
+									if ( 'unchanged' === $progress['remote_bytes'] ) {
+										throw new \DomainException( 'cloud_delete_refused' ); }
 									throw new \RuntimeException( 'Cloud effects unconfirmed.' );
 								}
 							} else {
 								$progress['phase'] = 'uningest';
-								$result = ( new Cloud_Delete_Service( $maps, Folders_Controller::membership_service() ) )->uningest( $input['id'] );
-								if ( is_wp_error( $result ) ) { throw new \DomainException( 'uningest_refused' ); }
+								$result            = ( new Cloud_Delete_Service( $maps, Folders_Controller::membership_service() ) )->uningest( $input['id'] );
+								if ( is_wp_error( $result ) ) {
+									throw new \DomainException( 'uningest_refused' ); }
 							}
-							if ( is_wp_error( $result ) || get_post( $input['id'] ) || $maps->find_by_attachment( $input['id'] ) || $maps->find_attachment_id( $map['connection_id'], $map['key'] ) ) { throw new \RuntimeException( 'Representation removal unconfirmed.' ); }
+							if ( is_wp_error( $result ) || get_post( $input['id'] ) || $maps->find_by_attachment( $input['id'] ) || $maps->find_attachment_id( $map['connection_id'], $map['key'] ) ) {
+								throw new \RuntimeException( 'Representation removal unconfirmed.' ); }
 							$progress['representation'] = 'removed';
 							$progress['mapping']        = 'removed';
 						} else {
@@ -320,7 +351,8 @@ final class Storage {
 						// Retain identities in the same commit as the representation and mapping.
 						Requests::context( $input['request_id'], array( 'storage' => $progress ) );
 						$response = Requests::finish( $input['request_id'], $out( 'succeeded' ) + array( 'storage' => $progress ) );
-						if ( $active ) { Revision::end( true ); }
+						if ( $active ) {
+							Revision::end( true ); }
 						$active = false;
 						return $response;
 					} catch ( \Throwable $error ) {

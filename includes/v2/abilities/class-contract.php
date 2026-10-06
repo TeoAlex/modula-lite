@@ -14,6 +14,13 @@ final class Contract {
 		return array( 'type' => 'object', 'properties' => $properties, 'required' => $required, 'additionalProperties' => false );
 	}
 
+	/** Success payload or a blocked explanation. The two shapes do not overlap. */
+	public static function admitting( array $success ): array {
+		return array(
+			'oneOf' => array( $success, self::outcome_schema() ),
+		);
+	}
+
 	public static function pagination(): array {
 		return array(
 			'page'     => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 1000000, 'default' => 1 ),

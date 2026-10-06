@@ -27,6 +27,19 @@ final class Proofing {
 			}; }
 		return $callbacks;
 	}
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission' => array( self::class, 'available' ),
+				'available'  => array( self::class, 'available' ),
+				'features'   => array( 'modula-image-proofing' ),
+			),
+			array(
+				self::DELETE => array( 'destructive' => true ),
+			)
+		);
+	}
 	public static function settings_schema(): array {
 		$source = \Modula\V2\Settings\Registry::get_schema();
 		$fields = Contract::settings_schema( $source )['properties']['proofing']['properties'];

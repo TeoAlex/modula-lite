@@ -21,6 +21,16 @@ final class Instagram {
 			self::SYNC => array( self::class, 'sync' ),
 		);
 	}
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission' => array( self::class, 'available' ),
+				'available'  => array( self::class, 'available' ),
+				'features'   => array( 'modula-instagram' ),
+			)
+		);
+	}
 	public static function can_recover( array $record ): bool {
 		if ( ! self::available() || ! Update::can_update( (int) $record['target'] ) || ! current_user_can( 'upload_files' ) ) {
 			return false; }

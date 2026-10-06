@@ -10,6 +10,16 @@ final class Proofing_Email {
 	public static function callbacks(): array {
 		return array( self::SEND => array( self::class, 'execute' ) );
 	}
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission' => array( Proofing::class, 'available' ),
+				'available'  => array( Proofing::class, 'available' ),
+				'features'   => array( 'modula-image-proofing' ),
+			)
+		);
+	}
 	public static function result_schema(): array {
 		return Contract::object(
 			array(

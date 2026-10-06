@@ -9,18 +9,35 @@ use WPChill\Folders\Storage\Folder_Transfer_State;
 defined( 'ABSPATH' ) || exit;
 final class Transfers {
 	public const LIBRARY = 'modula/start-library-offload';
-	public const START  = 'modula/start-folder-transfer';
-	public const READ   = 'modula/read-folder-transfer';
-	public const CANCEL = 'modula/cancel-folder-transfer';
+	public const START   = 'modula/start-folder-transfer';
+	public const READ    = 'modula/read-folder-transfer';
+	public const CANCEL  = 'modula/cancel-folder-transfer';
 	public static function mutations(): array {
 		return array( self::START, self::LIBRARY, self::CANCEL ); }
 	public static function callbacks(): array {
 		return array(
-			self::START  => array( self::class, 'start' ),
+			self::START   => array( self::class, 'start' ),
 			self::LIBRARY => array( self::class, 'library' ),
-			self::READ   => array( self::class, 'read' ),
-			self::CANCEL => array( self::class, 'cancel' ),
+			self::READ    => array( self::class, 'read' ),
+			self::CANCEL  => array( self::class, 'cancel' ),
 		); }
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission'   => array( self::class, 'available' ),
+				'available'    => array( self::class, 'available' ),
+				'requires_pro' => true,
+				'dependency'   => 'folders',
+				'mcp_public'   => array( Folders_Dependency::class, 'mcp_transfers' ),
+			),
+			array(
+				self::START   => array( 'destructive' => true ),
+				self::LIBRARY => array( 'destructive' => true ),
+				self::CANCEL  => array( 'destructive' => true ),
+			)
+		);
+	}
 	public static function available(): bool {
 		return Storage::available() && method_exists( Folder_Transfer_State::class, 'retained' ); }
 	public static function result_schema(): array {
@@ -51,12 +68,19 @@ final class Transfers {
 		);
 		$defs = array(
 			self::LIBRARY => array(
-				'request_id' => Contract::request_id_schema(),
-				'revision' => Contract::revision_schema(),
-				'connection_id' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 100 ),
-				'scope' => array( 'type' => 'string', 'enum' => array( 'entire_library' ) ),
+				'request_id'    => Contract::request_id_schema(),
+				'revision'      => Contract::revision_schema(),
+				'connection_id' => array(
+					'type'      => 'string',
+					'minLength' => 1,
+					'maxLength' => 100,
+				),
+				'scope'         => array(
+					'type' => 'string',
+					'enum' => array( 'entire_library' ),
+				),
 			),
-			self::START  => array(
+			self::START   => array(
 				'request_id'    => Contract::request_id_schema(),
 				'revision'      => Contract::revision_schema(),
 				'folder_id'     => array(
@@ -72,8 +96,8 @@ final class Transfers {
 					'maxLength' => 100,
 				),
 			),
-			self::READ   => array( 'job_id' => $job ),
-			self::CANCEL => array(
+			self::READ    => array( 'job_id' => $job ),
+			self::CANCEL  => array(
 				'request_id' => Contract::request_id_schema(),
 				'job_id'     => $job,
 			),

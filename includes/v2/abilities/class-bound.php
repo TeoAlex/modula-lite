@@ -25,6 +25,18 @@ final class Bound {
 			self::CREATE  => array( self::class, 'create' ),
 			self::EXCLUDE => array( self::class, 'exclude' ),
 		); }
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission'   => array( self::class, 'available' ),
+				'available'    => array( self::class, 'available' ),
+				'requires_pro' => true,
+				'dependency'   => 'folders',
+				'mcp_public'   => array( Folders_Dependency::class, 'mcp_folders' ),
+			)
+		);
+	}
 	public static function available(): bool {
 		return Media_Folders::can_manage() && class_exists( Bound_Gallery::class ) && Bound_Gallery::is_entitled() && class_exists( Mutation_Lock::class ); }
 	private static function target_schema(): array {

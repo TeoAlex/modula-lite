@@ -8,11 +8,12 @@ use WPChill\Folders\Rest\Favorites_Controller;
 
 defined( 'ABSPATH' ) || exit;
 final class Collections {
+	public const DELETE = 'modula/delete-collection';
 	public static function available( string $operation ): bool {
 		return Media_Folders::can_manage() && Folders_Dependency::available( 'collections' ) && ( false !== strpos( $operation, 'favorite' ) || Plugin::instance()->config()->folders() );
 	}
 	public static function mutations(): array {
-		return array( 'modula/create-collection', 'modula/update-collection', 'modula/delete-collection', 'modula/add-collection-member', 'modula/remove-collection-member', 'modula/add-favorite', 'modula/remove-favorite' );
+		return array( 'modula/create-collection', 'modula/update-collection', self::DELETE, 'modula/add-collection-member', 'modula/remove-collection-member', 'modula/add-favorite', 'modula/remove-favorite' );
 	}
 	public static function callbacks(): array {
 		$out = array();
@@ -22,6 +23,31 @@ final class Collections {
 			};
 		}
 		return $out;
+	}
+	public static function abilities(): array {
+		$by_name = array(
+			self::DELETE => array( 'destructive' => true ),
+		);
+		foreach ( array_keys( self::callbacks() ) as $name ) {
+			if ( false !== strpos( $name, 'favorite' ) ) {
+				continue;
+			}
+			$by_name[ $name ] = array_merge(
+				array( 'requires_pro' => true ),
+				isset( $by_name[ $name ] ) ? $by_name[ $name ] : array()
+			);
+		}
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission'            => array( self::class, 'available' ),
+				'available'             => array( self::class, 'available' ),
+				'permission_needs_name' => true,
+				'dependency'            => 'folders',
+				'mcp_public'            => array( Folders_Dependency::class, 'mcp_collections' ),
+			),
+			$by_name
+		);
 	}
 	public static function collection_schema(): array {
 		return Contract::object(
@@ -51,7 +77,7 @@ final class Collections {
 		if ( Folders_Dependency::available( 'collections' ) ) {
 			$fields['color']['enum'] = \WPChill\Folders\Folders\Folder_Color::palette();
 		}
-		$out    = array();
+		$out = array();
 		foreach ( array_keys( self::callbacks() ) as $name ) {
 			$write    = in_array( $name, self::mutations(), true );
 			$props    = $write ? array(

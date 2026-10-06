@@ -23,6 +23,19 @@ final class Proofing_Selections {
 		}
 		return $result;
 	}
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission' => array( Proofing::class, 'available' ),
+				'available'  => array( Proofing::class, 'available' ),
+				'features'   => array( 'modula-image-proofing' ),
+			),
+			array(
+				self::DELETE => array( 'destructive' => true ),
+			)
+		);
+	}
 	public static function result_schema(): array {
 		return Contract::object(
 			array(

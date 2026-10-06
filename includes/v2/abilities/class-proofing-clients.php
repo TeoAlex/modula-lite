@@ -22,6 +22,16 @@ final class Proofing_Clients {
 			},
 		);
 	}
+	public static function abilities(): array {
+		return Operation_Table::from_callbacks(
+			self::callbacks(),
+			array(
+				'permission' => array( self::class, 'can_manage' ),
+				'available'  => array( self::class, 'can_manage' ),
+				'features'   => array( 'modula-image-proofing' ),
+			)
+		);
+	}
 	public static function result_schema(): array {
 		return Contract::object(
 			array(

@@ -7,12 +7,20 @@ use Modula\V2\Settings\Writer;
 defined( 'ABSPATH' ) || exit;
 final class Update {
 	public const OPERATION = 'modula/update-gallery';
+	public static function abilities(): array {
+		return array(
+			self::OPERATION => array(
+				'execute' => array( self::class, 'execute' ),
+			),
+		);
+	}
 	public static function can_update( int $id, string $status = '' ): bool {
 		$type = get_post_type_object( 'modula-gallery' );
 		return Integration::can_discover() && Integration::can_read_post( $id ) && $type && ( 'publish' !== $status && 'private' !== $status || current_user_can( $type->cap->publish_posts ) );
 	}
 	private static function operation( array $input ): string {
-		if ( isset( $input['video_changes'] ) ) { return Video::UPDATE; }
+		if ( isset( $input['video_changes'] ) ) {
+			return Video::UPDATE; }
 		return isset( $input['item_changes'] ) ? Embedded::OPERATION : ( isset( $input['changes'] ) ? Composition::OPERATION : self::OPERATION );
 	}
 	private static function outcome( array $input, string $status, string $code = '', string $message = '' ): array {
@@ -30,7 +38,7 @@ final class Update {
 	}
 	public static function execute( array $input ): array {
 		$operation = self::operation( $input );
-		$existing = Requests::existing( $input, $operation );
+		$existing  = Requests::existing( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing;
 		}
@@ -53,7 +61,7 @@ final class Update {
 		$settings = $input['settings'] ?? array();
 		if ( $settings ) {
 			$schema = Settings_Contract::recognized();
-			$valid = rest_validate_value_from_schema( $settings, $schema, 'settings' );
+			$valid  = rest_validate_value_from_schema( $settings, $schema, 'settings' );
 			if ( is_wp_error( $valid ) || ! Settings_Contract::strict_types( $settings, $schema ) ) {
 				return self::outcome( $input, 'rejected', 'invalid_settings', 'A requested setting is invalid or has the wrong JSON type.' );
 			}
@@ -73,7 +81,7 @@ final class Update {
 		try {
 			Revision::begin();
 			$transaction = true;
-			$current = Revision::state( $id, true );
+			$current     = Revision::state( $id, true );
 			Revision::clear_cache();
 			if ( ! hash_equals( $current, $input['revision'] ) ) {
 				Revision::end( false );
@@ -93,9 +101,10 @@ final class Update {
 			}
 			if ( isset( $input['changes'] ) || isset( $input['item_changes'] ) || isset( $input['video_changes'] ) ) {
 				$composition = isset( $input['video_changes'] ) ? Video::class : ( isset( $input['item_changes'] ) ? Embedded::class : Composition::class );
-				$changes = $input['video_changes'] ?? $input['item_changes'] ?? $input['changes'];
+				$changes     = $input['video_changes'] ?? $input['item_changes'] ?? $input['changes'];
 				$attachments = Video::class === $composition ? Video::referenced_attachment_ids( $changes, $id ) : $composition::referenced_attachment_ids( $changes );
-				if ( $attachments ) { Revision::lock_attachments( $attachments ); }
+				if ( $attachments ) {
+					Revision::lock_attachments( $attachments ); }
 				$items = $composition::prepare( $id, $changes );
 				if ( is_wp_error( $items ) ) {
 					Revision::end( false );
@@ -108,25 +117,30 @@ final class Update {
 					throw new \RuntimeException( 'Composition differs from requested values.' );
 				}
 			}
-			Meta_Sync::with_canonical_gallery_write( $id, static function () use ( $id, $settings, $input ) {
-				if ( $settings ) {
-					$saved = Writer::patch( $id, $settings, true );
-					if ( is_wp_error( $saved ) ) {
-						throw new \RuntimeException( 'Settings not confirmed.' );
-					}
-				}
-				if ( ! empty( $input['metadata'] ) ) {
-					$post = array( 'ID' => $id );
-					foreach ( array( 'title' => 'post_title', 'status' => 'post_status' ) as $key => $field ) {
-						if ( isset( $input['metadata'][ $key ] ) ) {
-							$post[ $field ] = 'title' === $key ? sanitize_text_field( $input['metadata'][ $key ] ) : $input['metadata'][ $key ];
+			Meta_Sync::with_canonical_gallery_write(
+				$id,
+				static function () use ( $id, $settings, $input ) {
+					if ( $settings ) {
+						$saved = Writer::patch( $id, $settings, true );
+						if ( is_wp_error( $saved ) ) {
+							throw new \RuntimeException( 'Settings not confirmed.' );
 						}
 					}
-					if ( is_wp_error( wp_update_post( wp_slash( $post ), true ) ) ) {
-						throw new \RuntimeException( 'Metadata not confirmed.' );
+					if ( ! empty( $input['metadata'] ) ) {
+						$post = array( 'ID' => $id );
+						foreach ( array(
+							'title'  => 'post_title',
+							'status' => 'post_status',
+						) as $key => $field ) {
+							if ( isset( $input['metadata'][ $key ] ) ) {
+								$post[ $field ] = 'title' === $key ? sanitize_text_field( $input['metadata'][ $key ] ) : $input['metadata'][ $key ];
+							}
+						}
+						if ( is_wp_error( wp_update_post( wp_slash( $post ), true ) ) ) {
+							throw new \RuntimeException( 'Metadata not confirmed.' );
+						}
 					}
 				}
-			}
 			);
 			global $wpdb;
 			if ( $wpdb->last_error ) {
@@ -142,21 +156,23 @@ final class Update {
 				}
 			}
 			$post = get_post( $id );
-			foreach ( array( 'title' => 'post_title', 'status' => 'post_status' ) as $key => $field ) {
+			foreach ( array(
+				'title'  => 'post_title',
+				'status' => 'post_status',
+			) as $key => $field ) {
 				if ( isset( $input['metadata'][ $key ] ) && $post->$field !== ( 'title' === $key ? sanitize_text_field( $input['metadata'][ $key ] ) : $input['metadata'][ $key ] ) ) {
 					throw new \RuntimeException( 'Metadata differs from requested values.' );
 				}
 			}
-			$out = self::outcome( $input, 'succeeded' );
-			$out['gallery'] = Integration::gallery( get_post( $id ) );
+			$out                        = self::outcome( $input, 'succeeded' );
+			$out['gallery']             = Integration::gallery( get_post( $id ) );
 			$out['gallery']['revision'] = Revision::state( $id );
 			// Store confirmation inside the same DB transaction as the gallery patch.
 			$out = Requests::finish( $input['request_id'], $out );
 			Revision::end( true );
 			$transaction = false;
 			return $out;
-		}
-		catch ( \Throwable $error ) {
+		} catch ( \Throwable $error ) {
 			if ( $transaction ) {
 				Revision::end( false );
 			}

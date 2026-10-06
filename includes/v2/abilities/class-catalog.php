@@ -1,5 +1,5 @@
 <?php
-/** Supported operation inventory derived from existing families and the Lite plan authority. */
+/** Supported operation inventory derived from family-owned rows and the Lite plan authority. */
 namespace Modula\V2\Abilities;
 
 defined( 'ABSPATH' ) || exit;
@@ -14,48 +14,17 @@ final class Catalog {
 	}
 
 	public static function features( string $name ): array {
-		if ( isset( Albums::callbacks()[ $name ] ) || isset( Album_Lifecycle::callbacks()[ $name ] ) || isset( Album_Members::callbacks()[ $name ] ) ) {
-			return array( 'modula-albums' );
-		}
-		if ( isset( Album_Presets::callbacks()[ $name ] ) ) {
-			return array( 'modula-defaults', 'modula-albums' );
-		}
-		if ( isset( Presets::callbacks()[ $name ] ) ) {
-			return array( 'modula-defaults' );
-		}
-		if ( isset( Video::callbacks()[ $name ] ) ) {
-			return array( 'modula-video' );
-		}
-		if ( isset( Instagram::callbacks()[ $name ] ) ) {
-			return array( 'modula-instagram' );
-		}
-		if ( isset( Watermark::callbacks()[ $name ] ) ) {
-			return array( 'modula-watermark' );
-		}
-		if ( isset( Proofing::callbacks()[ $name ] ) || isset( Proofing_Email::callbacks()[ $name ] ) || isset( Proofing_Selections::callbacks()[ $name ] ) || isset( Proofing_Clients::callbacks()[ $name ] ) ) {
-			return array( 'modula-image-proofing' );
-		}
-		return array();
+		return Integration::operation( $name )['features'] ?? array();
 	}
 
 	public static function requires_compatible_pro( string $name ): bool {
-		if ( self::features( $name ) || Site_Settings::EXTENSION === $name ) {
-			return true;
-		}
-		if ( isset( Bound::callbacks()[ $name ] ) || isset( Storage::callbacks()[ $name ] ) || isset( Transfers::callbacks()[ $name ] ) ) {
-			return true;
-		}
-		if ( in_array( $name, array( Intake::ZIP, Server_Import::BROWSE, Server_Import::IMPORT ), true ) ) {
-			return true;
-		}
-		return isset( Collections::callbacks()[ $name ] ) && false === strpos( $name, 'favorite' );
+		$row = Integration::operation( $name );
+		return ! empty( $row['requires_pro'] ) || ! empty( $row['features'] );
 	}
 
 	public static function dependency( string $name ): string {
-		if ( ! Folders_Dependency::operation_available( $name ) || isset( Collections::callbacks()[ $name ] ) || isset( Media_Folders::callbacks()[ $name ] ) || isset( Attachments::callbacks()[ $name ] ) || isset( Attachment_Image::callbacks()[ $name ] ) || isset( Attachment_Lifecycle::callbacks()[ $name ] ) || Batch::MEDIA === $name || isset( Replacement::callbacks()[ $name ] ) || isset( Bound::callbacks()[ $name ] ) || isset( Storage::callbacks()[ $name ] ) || isset( Transfers::callbacks()[ $name ] ) ) {
-			return ( isset( Media_Folders::callbacks()[ $name ] ) || isset( Attachments::callbacks()[ $name ] ) || isset( Attachment_Image::callbacks()[ $name ] ) || isset( Attachment_Lifecycle::callbacks()[ $name ] ) || isset( Collections::callbacks()[ $name ] ) || isset( Replacement::callbacks()[ $name ] ) || isset( Bound::callbacks()[ $name ] ) || isset( Storage::callbacks()[ $name ] ) || isset( Transfers::callbacks()[ $name ] ) || Batch::MEDIA === $name || 'modula/read-attachment-usage' === $name ) ? 'folders' : '';
-		}
-		return '';
+		$dependency = Integration::operation( $name )['dependency'] ?? '';
+		return is_string( $dependency ) ? $dependency : '';
 	}
 
 	public static function plans_for( array $features ): array {

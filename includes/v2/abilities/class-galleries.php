@@ -9,7 +9,7 @@ final class Galleries {
 
 	public static function names(): array {
 		return array_merge(
-			array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request', Update::OPERATION, Composition::OPERATION, Embedded::OPERATION, Batch::OPERATION ),
+			array( Integration::DISCOVER, Integration::LIST_GALLERIES, Integration::READ_GALLERY, Creation::OPERATION, Requests::RECOVER, Update::OPERATION, Composition::OPERATION, Embedded::OPERATION, Batch::OPERATION ),
 			Lifecycle::operations()
 		);
 	}
@@ -28,7 +28,7 @@ final class Galleries {
 			)
 		);
 		Outcomes::register_recovery(
-			'modula/create-gallery',
+			Creation::OPERATION,
 			static function ( array $record ) {
 				return Creation::can_create( $record['publication'] ) && ( ! $record['target'] || Integration::can_read_post( (int) $record['target'] ) ) && Creation::can_use_attachments( $record['attachment_ids'] );
 			}

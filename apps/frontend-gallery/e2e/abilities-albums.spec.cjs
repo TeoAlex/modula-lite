@@ -46,7 +46,10 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 			},
 			session
 		);
-		expect(unavailable.status).toBe('forbidden');
+		expect(unavailable.status).toBe('rejected');
+		expect(unavailable.code).toBe('feature_unavailable');
+		expect(unavailable.blockers?.[0]?.reason).toBe('needs_pro');
+		expect(unavailable.blockers?.[0]?.feature).toBe('modula-albums');
 		expect(unavailable.album).toBeUndefined();
 		return;
 	}
@@ -476,22 +479,35 @@ test('Album lifecycle and preset application through MCP preserve public composi
 	const prefix = process.env.MODULA_E2E_RUN + '-mcp-life';
 	const id = catalog.albums?.abilityAlbum?.id || catalog.galleries.visible.id;
 	if (mode === 'lite') {
-		for (const name of [
+		const duplicate = await call(
+			page,
 			'modula/duplicate-album',
-			'modula/apply-album-preset',
-		]) {
-			const input = {
-				request_id: prefix + name.split('/')[1],
+			{
+				request_id: prefix + '-duplicate-album',
 				id,
 				revision: '0'.repeat(64),
-				...(name.includes('duplicate')
-					? { status: 'draft' }
-					: { preset_id: id, preset_revision: '0'.repeat(64) }),
-			};
-			expect((await call(page, name, input, session)).status).toBe(
-				'forbidden'
-			);
-		}
+				status: 'draft',
+			},
+			session
+		);
+		expect(duplicate.status).toBe('rejected');
+		expect(duplicate.code).toBe('feature_unavailable');
+		expect(duplicate.blockers?.[0]?.reason).toBe('needs_pro');
+		expect(duplicate.blockers?.[0]?.feature).toBe('modula-albums');
+		expect(duplicate.album).toBeUndefined();
+		const apply = await call(
+			page,
+			'modula/apply-album-preset',
+			{
+				request_id: prefix + '-apply-album-preset',
+				id,
+				revision: '0'.repeat(64),
+				preset_id: id,
+				preset_revision: '0'.repeat(64),
+			},
+			session
+		);
+		expect(apply.status).toBe('forbidden');
 		return;
 	}
 	const api = (route) =>

@@ -223,6 +223,10 @@ final class Settings_Contract {
 			if ( ! is_array( $value ) || ( $value && array_values( $value ) === $value ) ) {
 				return false;
 			}
+			// No property map means the document is not loaded. Let the explanation judge the request.
+			if ( ! array_key_exists( 'properties', $schema ) ) {
+				return true;
+			}
 			foreach ( $value as $key => $child ) {
 				if ( ! isset( $schema['properties'][ $key ] ) || ! self::strict_types( $child, $schema['properties'][ $key ] ) ) {
 					return false;

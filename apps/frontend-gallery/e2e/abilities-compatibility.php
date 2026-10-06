@@ -104,9 +104,11 @@ if ( 'absent' === $mode ) {
 			}
 		)
 	);
-	foreach ( array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request' ) as $name ) {
-		compatibility_assert( in_array( $name, $modula, true ), 'Free gallery operation registers without Pro: ' . $name );
+	foreach ( array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request', 'modula/create-album', 'modula/update-album-members', 'modula/delete-album' ) as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Operation registers without Pro: ' . $name );
 	}
+	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-album' ), 'Album tools explain themselves without a Pro executor.' );
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Albums\\Abilities\\Album_Executor', false ), 'Lite boot does not load the album executor.' );
 	compatibility_assert( 1 === count( array_filter( $modula, static function ( $name ) { return 'modula/create-gallery' === $name; } ) ), 'Duplicate contributions cannot register twice.' );
 	$rejected = \Modula\V2\Abilities\Providers::rejected();
 	compatibility_assert( in_array( 'unsupported_protocol', array_column( $rejected, 'reason' ), true ), 'Unsupported provider protocol is rejected.' );
