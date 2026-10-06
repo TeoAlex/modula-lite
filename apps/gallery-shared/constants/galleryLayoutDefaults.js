@@ -20,6 +20,7 @@ export const GALLERY_TYPES_WITHOUT_FILTERS = new Set([
 	'story',
 	'showcase',
 	'template',
+	'freeform',
 	'parallax-masonry',
 	'bnb',
 	'video',
@@ -35,6 +36,7 @@ export const GALLERY_TYPES_WITHOUT_PAGINATION = new Set([
 	'story',
 	'showcase',
 	'template',
+	'freeform',
 	'parallax-masonry',
 	'bnb',
 	'video',
@@ -101,6 +103,7 @@ export const GALLERY_TYPES_WITHOUT_LOADING_EFFECTS = new Set([
 	'slider',
 	'showcase',
 	'template',
+	'freeform',
 	'video',
 ]);
 

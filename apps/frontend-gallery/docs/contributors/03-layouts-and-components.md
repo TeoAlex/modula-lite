@@ -24,6 +24,7 @@ Lazy loaders live in `layouts/index.js`; sync eager components for preview live 
 | `creative-gallery` | `CreativeGalleryLayout`                                                                            |
 | `justified-grid`   | `JustifiedGridLayout`                                                                              |
 | `custom-grid`      | `CustomGridLayout`                                                                                 |
+| `freeform`         | `FreeformLayout` (whole-catalog desktop cell composition)                                          |
 | `grid`             | `MasonryLayout`                                                                                    |
 | `slider`           | `SliderLayout`                                                                                     |
 | `story`            | `StoryLayout`                                                                                      |
@@ -92,3 +93,7 @@ Hover effect classes come from PHP item processor + hover builder schema ([hover
 
 - [04-lightbox-filters-pagination.md](./04-lightbox-filters-pagination.md)
 - [02-config-and-redux-pipeline.md](./02-config-and-redux-pipeline.md)
+
+Freeform stores occurrence rectangles in `freeform.placements` (id, x, y, w, h, z), independently of Custom Grid row cells. The field registry mirrors it as `freeform_placements` for the existing flat/grouped metadata synchronization. `freeformGeometry.js` converts the 24-column square-cell composition using gallery spacing; catalog order remains DOM and lightbox order. `FreeformSurface` paints the same tiles in preview and visitor contexts. The Beta editor supplies `FreeformEditorLayout` through its eager map for transient pointer gestures and a single settings-history commit on release. Stacking controls, responsive rules, catalog reconciliation and Pro-loss fallback are subsequent slices.
+
+Custom Grid's eager `CustomGridEditorLayout` owns RGL and `InteractionGridGuide`; the lazy visitor entry remains `CustomGridLayout` with its existing packer. Guides consume the layout's resolved rectangle and metrics and have no placement authority. Neither guides nor Freeform pointer gestures belong to the visitor bundle.

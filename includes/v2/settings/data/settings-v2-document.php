@@ -36,6 +36,7 @@ return array(
 					11 => 'fit-grid',
 					12 => 'showcase',
 					13 => 'template',
+					14 => 'freeform',
 				),
 				'default'                 => 'grid',
 				'editorLabel'             => 'How the gallery is arranged',
@@ -50,6 +51,7 @@ return array(
 					'slider'           => 'Slider',
 					'showcase'         => 'Showcase',
 					'template'         => 'Template',
+					'freeform'         => 'Freeform',
 					'video'            => 'Video gallery',
 					'bnb'              => 'BnB (hero + grid)',
 					'justified-grid'   => 'Justified grid',
@@ -84,6 +86,7 @@ return array(
 							2 => 'parallax-masonry',
 							3 => 'bnb',
 							4 => 'template',
+							5 => 'freeform',
 						),
 					),
 					array(
@@ -106,6 +109,7 @@ return array(
 						1 => 'parallax-masonry',
 						2 => 'story',
 						3 => 'showcase',
+						4 => 'freeform',
 					),
 					'extensionBased' =>
 					array(
@@ -2999,6 +3003,27 @@ return array(
 				'default'           => true,
 				'editorLabel'       => 'Simplify on phones',
 				'editorDescription' => 'On small screens, focus one photo with light peeks and skip the large center scale.',
+			),
+		),
+		'freeform'        =>
+		array(
+			'placements' =>
+			array(
+				'type'    => 'array',
+				'default' => array(),
+				'items'   =>
+				array(
+					'type'       => 'object',
+					'properties' =>
+					array(
+						'id' => array( 'type' => 'string' ),
+						'x'  => array( 'type' => 'integer', 'minimum' => 0 ),
+						'y'  => array( 'type' => 'integer', 'minimum' => 0 ),
+						'w'  => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 24 ),
+						'h'  => array( 'type' => 'integer', 'minimum' => 1 ),
+						'z'  => array( 'type' => 'integer', 'minimum' => 0 ),
+					),
+				),
 			),
 		),
 		'template'        =>

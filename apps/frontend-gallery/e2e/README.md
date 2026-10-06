@@ -85,6 +85,15 @@ pages and visitor iframe handoff are controlled evidence, not proof of live Vime
 API access or playback. Record an existing live test connection separately; do not
 copy customer credentials into fixtures. The runner prepares the normal MCP
 adapter transport for this focused spec and cleans it through the shared lifecycle.
+Use `--spec freeform-composition.spec.cjs` for the Custom Grid transient guide,
+held drag/resize, scrolled surface alignment, Escape cancellation and displaced
+neighbors restored by one Undo. Lite also checks the locked Freeform option.
+Compatible Pro composes a six-occurrence mixed catalog (duplicate attachment,
+local video, content block and shortcode), checks transient overlap, Undo/Redo,
+cancellation, resize and extent growth/shrink, then saves/reopens the real editor
+and compares anonymous desktop geometry, stacking and duplicate lightbox order. It reuses the owned
+visible gallery and existing video fixture; editor guide and pointer controls
+must be absent publicly. This covers the first desktop delivery only.
 Use `--spec gallery-business-operations.spec.cjs` for the reusable grouped-settings
 writer, no-repair reads, mixed-item/custom-grid persistence, composition without
 shared attachment-text writes, the editor's explicit attachment-text sync, and

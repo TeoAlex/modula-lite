@@ -1,0 +1,180 @@
+/** Pointer gestures are transient; only a completed rectangle enters the settings form. */
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import {
+	FreeformLayout,
+	FreeformSurface,
+	constrainFreeformPlacement,
+	getCustomGridEditorDragCancelSelector,
+} from 'gallery-shared/preview';
+import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
+import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
+
+const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+function FreeformEditorSurface({ items, config, composition, metrics }) {
+	const { form, undoRedo } = useGallerySettingsFormBundle();
+	const [live, setLive] = useState(null);
+	const gestureRef = useRef(null);
+	const suppressedClick = useRef(false);
+	const editable =
+		getModulaSettingsEditorConfig().isPro &&
+		(!config.previewViewport || config.previewViewport === 'desktop');
+
+	useEffect(() => {
+		if (editable && items.length && !config.freeformPlacements?.length) {
+			form.setFieldValue('freeform.placements', composition);
+		}
+	}, [editable, items.length, config.freeformPlacements, composition, form]);
+	const cancel = useCallback(() => {
+		gestureRef.current = null;
+		setLive(null);
+	}, []);
+	useEffect(() => {
+		cancel();
+	}, [metrics.pitch, editable, composition, cancel]);
+	useEffect(() => {
+		const move = (event) => {
+			const gesture = gestureRef.current;
+			if (!gesture || event.pointerId !== gesture.pointerId) {
+				return;
+			}
+			const dx = Math.round(
+				(event.clientX - gesture.clientX) / gesture.pitch
+			);
+			const dy = Math.round(
+				(event.clientY - gesture.clientY) / gesture.pitch
+			);
+			if (!dx && !dy && !gesture.moved) {
+				return;
+			}
+			gesture.moved = true;
+			suppressedClick.current = true;
+			const p = { ...gesture.placement };
+			if (!gesture.handle) {
+				p.x += dx;
+				p.y += dy;
+			} else {
+				const { handle } = gesture;
+				if (handle.includes('e')) {
+					p.w = Math.min(24 - p.x, Math.max(1, p.w + dx));
+				}
+				if (handle.includes('s')) {
+					p.h = Math.max(1, p.h + dy);
+				}
+				if (handle.includes('w')) {
+					const x = Math.max(0, Math.min(p.x + p.w - 1, p.x + dx));
+					p.w += p.x - x;
+					p.x = x;
+				}
+				if (handle.includes('n')) {
+					const y = Math.max(0, Math.min(p.y + p.h - 1, p.y + dy));
+					p.h += p.y - y;
+					p.y = y;
+				}
+			}
+			gesture.next = constrainFreeformPlacement(p);
+			setLive(
+				gesture.composition.map((tile) =>
+					tile.id === p.id ? gesture.next : tile
+				)
+			);
+		};
+		const finish = (event) => {
+			const gesture = gestureRef.current;
+			if (!gesture || event.pointerId !== gesture.pointerId) {
+				return;
+			}
+			if (gesture.moved && gesture.next) {
+				const next = gesture.composition.map((tile) =>
+					tile.id === gesture.next.id ? gesture.next : tile
+				);
+				undoRedo.commitSettingsStep(
+					gesture.handle
+						? __('Resize tile', 'modula-best-grid-gallery')
+						: __('Move tile', 'modula-best-grid-gallery'),
+					() => form.setFieldValue('freeform.placements', next)
+				);
+			}
+			cancel();
+		};
+		const key = (event) => {
+			if (event.key === 'Escape') {
+				cancel();
+			}
+		};
+		window.addEventListener('pointermove', move);
+		window.addEventListener('pointerup', finish);
+		window.addEventListener('pointercancel', cancel);
+		window.addEventListener('lostpointercapture', cancel);
+		window.addEventListener('blur', cancel);
+		window.addEventListener('keydown', key);
+		return () => {
+			window.removeEventListener('pointermove', move);
+			window.removeEventListener('pointerup', finish);
+			window.removeEventListener('pointercancel', cancel);
+			window.removeEventListener('lostpointercapture', cancel);
+			window.removeEventListener('blur', cancel);
+			window.removeEventListener('keydown', key);
+		};
+	}, [cancel, form, undoRedo]);
+	const start = (event, placement) => {
+		if (
+			!editable ||
+			event.button !== 0 ||
+			event.target.closest(getCustomGridEditorDragCancelSelector()) ||
+			event.target.closest('a, input, textarea, select')
+		) {
+			return;
+		}
+		const handle = event.target.closest('[data-freeform-resize]')?.dataset
+			.freeformResize;
+		gestureRef.current = {
+			placement,
+			composition,
+			pointerId: event.pointerId,
+			clientX: event.clientX,
+			clientY: event.clientY,
+			pitch: metrics.pitch,
+			handle,
+			moved: false,
+		};
+		suppressedClick.current = false;
+		event.currentTarget.setPointerCapture(event.pointerId);
+		if (handle) {
+			event.preventDefault();
+		}
+	};
+	return (
+		<FreeformSurface
+			items={items}
+			config={config}
+			composition={live || composition}
+			metrics={metrics}
+			editor
+			onTilePointerDown={start}
+			onTileClickCapture={(event) => {
+				if (suppressedClick.current) {
+					event.preventDefault();
+					event.stopPropagation();
+					suppressedClick.current = false;
+				}
+			}}
+			tileControls={
+				editable
+					? () =>
+							HANDLES.map((handle) => (
+								<span
+									key={handle}
+									data-freeform-resize={handle}
+									className={`react-resizable-handle react-resizable-handle-${handle}`}
+									aria-hidden="true"
+								/>
+							))
+					: undefined
+			}
+		/>
+	);
+}
+export default function FreeformEditorLayout() {
+	return <FreeformLayout Surface={FreeformEditorSurface} />;
+}

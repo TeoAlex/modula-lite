@@ -92,6 +92,11 @@ export function mergeCustomGridItemCells(catalog, slice) {
 		if (!cell || typeof cell !== 'object') {
 			return { ...row };
 		}
-		return { ...row, ...readCell(cell) };
+		const restored = { ...row };
+		// A checkpoint also records absence: the first drag creates explicit origins.
+		for (const field of CELL_KEYS) {
+			delete restored[field];
+		}
+		return { ...restored, ...readCell(cell) };
 	});
 }

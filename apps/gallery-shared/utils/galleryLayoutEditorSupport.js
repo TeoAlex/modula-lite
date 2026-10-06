@@ -31,7 +31,12 @@ export function isResponsiveSettingsSupportedForGalleryType(type) {
 	if (!type || typeof type !== 'string') {
 		return true;
 	}
-	if (type === 'video' || type === 'creative-gallery' || type === 'bnb') {
+	if (
+		type === 'video' ||
+		type === 'creative-gallery' ||
+		type === 'bnb' ||
+		type === 'freeform'
+	) {
 		return false;
 	}
 	return true;

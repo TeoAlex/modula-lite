@@ -145,6 +145,9 @@ final class Modern_Gallery {
 		if ( ! $post_id || ! self::is_modern_stack_enabled( $post_id ) ) {
 			return (bool) $skip;
 		}
+		if ( 'freeform' === ( $settings['type'] ?? '' ) ) {
+			return true;
+		}
 		if ( ! self::is_pagination_mode_enabled( $settings ) ) {
 			return true;
 		}

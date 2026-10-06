@@ -16,6 +16,12 @@ export * from './context/GalleryPreviewEagerLayoutsContext';
 export * from './context/GalleryPreviewAdminActionsContext';
 export * from './context/GalleryPreviewCustomGridScaleContext';
 export * from './layouts/eagerLayouts';
+export {
+	default as FreeformLayout,
+	FreeformSurface,
+} from './layouts/FreeformLayout';
+export { constrainFreeformPlacement } from './utils/freeformGeometry';
+export { getCustomGridEditorDragCancelSelector } from './utils/customGridEditorDrag';
 export * from './layouts/template/templateDefinitions';
 export {
 	DEFAULT_GALLERY_TYPE,

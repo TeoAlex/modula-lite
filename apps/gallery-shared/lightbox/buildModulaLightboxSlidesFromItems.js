@@ -111,7 +111,7 @@ export function buildModulaLightboxSlidesFromItems(
 	/** @type {Array<{ src: string, image_id?: string, opts: object }>} */
 	const slides = [];
 
-	for (const sourceRow of items) {
+	for (const [catalogIndex, sourceRow] of items.entries()) {
 		if (!isLightboxSlideRow(sourceRow, config)) {
 			continue;
 		}
@@ -170,6 +170,7 @@ export function buildModulaLightboxSlidesFromItems(
 
 		slides.push({
 			src: playbackSrc,
+			catalog_index: catalogIndex,
 			item_id: String(sourceRow.id ?? ''),
 			image_id: imageIdStr,
 			/*

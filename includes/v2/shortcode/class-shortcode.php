@@ -609,7 +609,7 @@ class Shortcode {
 	 * @return array<int, string>
 	 */
 	private function get_types_without_filter_pagination_chrome() {
-		return array( 'slider', 'story', 'parallax-masonry', 'bnb', 'video' );
+		return array( 'slider', 'story', 'parallax-masonry', 'bnb', 'video', 'freeform' );
 	}
 
 	/**

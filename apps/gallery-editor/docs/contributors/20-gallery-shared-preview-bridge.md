@@ -14,6 +14,8 @@ Apps must not import deep paths under `gallery-shared/`. Use:
 
 See ADR 0007 and ADR 0008. Internal `gallery-shared` code keeps relative imports.
 
+The Freeform editor consumes `FreeformLayout`, `FreeformSurface`, `constrainFreeformPlacement` and the shared drag-cancel selector through `gallery-shared/preview`. Its pointer gestures remain in the editor app; the visitor paints the shared surface.
+
 ## Remaining public leaves (on purpose)
 
 After the preview store factory, preview catalog commit, and layout policy cutover, the barrel still re-exports leaves that later specs should migrate (do not treat these as the settings-editor preview interface):
@@ -69,7 +71,7 @@ The Redux **preview catalog** holds gallery items only. Pagination boundaries ar
 
 Preview registers all layout types up front via `gallery-shared/layouts/eagerLayouts.js` (see ADR 0002; preview bridge: ADR 0006) so switching gallery type in the sidebar does not flash an empty Suspense fallback. Keys come from `gallery-shared/layouts/layoutTypes.js` (`GALLERY_LAYOUT_TYPES`) — same list as lazy `layouts/index.js`.
 
-Frontend bundle uses lazy `getLayoutLoader()` only; preview passes `EAGER_LAYOUTS` through `GalleryPreviewEagerLayoutsContext` from `GalleryTakeoverLivePreview.jsx`.
+Frontend bundle uses lazy `getLayoutLoader()` only; preview extends `EAGER_LAYOUTS` with its `FreeformEditorLayout` and passes that map through `GalleryPreviewEagerLayoutsContext` from `GalleryTakeoverLivePreview.jsx`.
 
 ## Layout CSS (preview)
 

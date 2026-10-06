@@ -169,9 +169,21 @@ export function resolveModulaLightboxSlides({
  * @param {HTMLElement|null|undefined} rootEl
  * @returns {number}
  */
-function resolveLightboxStartIndex(clickedLink, slides, rootEl) {
+export function resolveLightboxStartIndex(clickedLink, slides, rootEl) {
 	if (!clickedLink || slides.length === 0) {
 		return 0;
+	}
+
+	// Freeform keeps catalog order while duplicate occurrences move independently.
+	const occurrence = clickedLink.closest('[data-modula-catalog-index]');
+	if (occurrence && rootEl?.contains(occurrence)) {
+		const catalogIndex = Number(occurrence.dataset.modulaCatalogIndex);
+		const byOccurrence = slides.findIndex(
+			(slide) => slide.catalog_index === catalogIndex
+		);
+		if (byOccurrence >= 0) {
+			return byOccurrence;
+		}
 	}
 
 	// Video item identities are not numeric attachment IDs. Layout columns can

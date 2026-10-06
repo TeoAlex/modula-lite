@@ -28,6 +28,14 @@ jest.mock('./CustomGridLayout', () => {
 	};
 	return { __esModule: true, default: C };
 });
+jest.mock('./CustomGridEditorLayout', () => ({
+	__esModule: true,
+	default: () => null,
+}));
+jest.mock('./FreeformLayout', () => ({
+	__esModule: true,
+	default: () => null,
+}));
 jest.mock('./MasonryLayout', () => {
 	const C = function MasonryLayout() {
 		return null;

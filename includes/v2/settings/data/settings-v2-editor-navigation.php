@@ -61,6 +61,10 @@ return array(
 										'path' => 'general.type',
 										'neq'  => 'template',
 									),
+									array(
+										'path' => 'general.type',
+										'neq' => 'freeform',
+									),
 								),
 							),
 							'groupedPaths' =>
@@ -111,6 +115,13 @@ return array(
 								0 => 'general.width',
 								1 => 'general.alignment',
 							),
+						),
+						array(
+							'type' => 'drill',
+							'label' => 'Gallery layout',
+							'icon' => 'layout',
+							'visibleWhen' => array( 'path' => 'general.type', 'eq' => 'freeform' ),
+							'groupedPaths' => array( 'general.width', 'general.alignment', 'layout.gutter', 'layout.gridImageSize', 'layout.gridImageDimensions', 'layout.gridImageCrop' ),
 						),
 						array(
 							'type'                => 'drill',
@@ -453,6 +464,10 @@ return array(
 										'neq'  => 'template',
 									),
 									array(
+										'path' => 'general.type',
+										'neq' => 'freeform',
+									),
+									array(
 										'any' =>
 										array(
 											array(
@@ -526,6 +541,10 @@ return array(
 									array(
 										'path' => 'general.type',
 										'neq'  => 'template',
+									),
+									array(
+										'path' => 'general.type',
+										'neq' => 'freeform',
 									),
 								),
 							),

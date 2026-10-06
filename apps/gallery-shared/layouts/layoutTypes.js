@@ -24,6 +24,7 @@ export const GALLERY_LAYOUT_TYPES = Object.freeze([
 	'creative-gallery',
 	'justified-grid',
 	'custom-grid',
+	'freeform',
 	'grid',
 	'slider',
 	'story',

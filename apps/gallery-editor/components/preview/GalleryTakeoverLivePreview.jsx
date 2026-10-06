@@ -9,6 +9,7 @@ import {
 	isEmbeddedGalleryItemRow,
 	isVideoGalleryItem,
 } from 'gallery-shared/preview';
+import FreeformEditorLayout from './FreeformEditorLayout';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __, sprintf } from '@wordpress/i18n';
@@ -32,6 +33,8 @@ import { usePaginationRegistration } from '../../hooks/usePaginationRegistration
 import { captionToPlainString } from '../../utils/captionToPlainString';
 import { setGalleryPreviewAdminActions } from '../../utils/previewAdminActionsRef';
 import { notifyPreviewAdminActionsListeners } from '../../hooks/useGalleryPreviewAdminActionsOptional';
+
+const EDITOR_LAYOUTS = { ...EAGER_LAYOUTS, freeform: FreeformEditorLayout };
 
 /**
  * @param {{
@@ -408,7 +411,7 @@ function GalleryTakeoverLivePreviewMounted({
 								>
 									<Provider store={store}>
 										<GalleryPreviewEagerLayoutsContext.Provider
-											value={EAGER_LAYOUTS}
+											value={EDITOR_LAYOUTS}
 										>
 											<div
 												id={`modula-${galleryId}`}

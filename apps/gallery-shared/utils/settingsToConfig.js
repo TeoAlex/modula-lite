@@ -393,6 +393,7 @@ export function settingsToConfig(settings, opts = {}) {
 		columns,
 		grid_type: gridType,
 		gutter: gutterNum,
+		freeformPlacements: settings.freeform?.placements || [],
 		desktopGutter: gutterNum,
 		tabletGutter: tabletGutterNum,
 		mobileGutter: mobileGutterNum,

@@ -18,6 +18,7 @@ const GallerySettingsFormContext = createContext(null);
  * @property {number} stackVersion
  * @property {{ index: number, type: 'settings'|'layout', label: string, position: 'past'|'current'|'future' }[]} historyEntries
  * @property {(index: number) => { type: 'settings'|'layout', settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }|null} jumpTo
+ * @property {(label: string, mutate: () => void) => void} commitSettingsStep
  * @property {(args: { label: string, layout: Record<string, unknown> }) => void} commitLayoutStep
  * @property {(layout: Record<string, unknown>|null|undefined) => void} adoptLayoutCheckpoint
  * @property {() => void} dropLayoutSteps
