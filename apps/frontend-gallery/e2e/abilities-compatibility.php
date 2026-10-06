@@ -112,6 +112,9 @@ if ( 'absent' === $mode ) {
 	compatibility_assert( in_array( 'unsupported_protocol', array_column( $rejected, 'reason' ), true ), 'Unsupported provider protocol is rejected.' );
 	compatibility_assert( in_array( 'duplicate_operation', array_column( $rejected, 'reason' ), true ), 'Conflicting create-gallery contribution is rejected.' );
 	compatibility_assert( 'modula-lite-galleries' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-gallery' ), 'Free gallery execution stays on the Lite galleries provider.' );
+	foreach ( array( 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/update-galleries', 'modula/duplicate-gallery' ) as $name ) {
+		compatibility_assert( 'modula-lite-galleries' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Shared gallery operation stays on the Lite galleries provider: ' . $name );
+	}
 	$checks[] = 'lite_without_pro_registers_free_gallery_path';
 }
 

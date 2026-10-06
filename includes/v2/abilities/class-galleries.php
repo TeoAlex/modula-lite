@@ -8,7 +8,10 @@ final class Galleries {
 	public const PROVIDER = 'modula-lite-galleries';
 
 	public static function names(): array {
-		return array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request' );
+		return array_merge(
+			array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request', Update::OPERATION, Composition::OPERATION, Embedded::OPERATION, Batch::OPERATION ),
+			Lifecycle::operations()
+		);
 	}
 
 	public static function boot(): void {
@@ -30,5 +33,11 @@ final class Galleries {
 				return Creation::can_create( $record['publication'] ) && ( ! $record['target'] || Integration::can_read_post( (int) $record['target'] ) ) && Creation::can_use_attachments( $record['attachment_ids'] );
 			}
 		);
+		foreach ( array( Update::OPERATION, Composition::OPERATION, Embedded::OPERATION, Batch::OPERATION ) as $name ) {
+			Outcomes::register_recovery( $name, array( Requests::class, 'can_recover_record' ) );
+		}
+		foreach ( Lifecycle::operations() as $name ) {
+			Outcomes::register_recovery( $name, array( Lifecycle::class, 'can_recover' ) );
+		}
 	}
 }

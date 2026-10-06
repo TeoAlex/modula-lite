@@ -18,6 +18,16 @@ final class Update {
 	private static function outcome( array $input, string $status, string $code = '', string $message = '' ): array {
 		return Requests::outcome( $input['request_id'], $status, $code, $message, self::operation( $input ) );
 	}
+	/** Fresh feature admission. A locked requested change rejects the whole target patch. */
+	private static function locked_outcome( array $input, array $settings ): array {
+		$blockers = Settings_Contract::blockers( $settings );
+		if ( ! $blockers ) {
+			return array();
+		}
+		$out             = self::outcome( $input, 'rejected', 'feature_unavailable', 'A requested gallery setting is locked by its current feature requirement. No metadata or settings from this target were saved.' );
+		$out['blockers'] = $blockers;
+		return $out;
+	}
 	public static function execute( array $input ): array {
 		$operation = self::operation( $input );
 		$existing = Requests::existing( $input, $operation );
@@ -42,10 +52,10 @@ final class Update {
 		}
 		$settings = $input['settings'] ?? array();
 		if ( $settings ) {
-			$schema = Settings_Contract::schema();
+			$schema = Settings_Contract::recognized();
 			$valid = rest_validate_value_from_schema( $settings, $schema, 'settings' );
 			if ( is_wp_error( $valid ) || ! Settings_Contract::strict_types( $settings, $schema ) ) {
-				return self::outcome( $input, 'rejected', 'invalid_settings', 'A requested setting is invalid, unavailable or has the wrong JSON type.' );
+				return self::outcome( $input, 'rejected', 'invalid_settings', 'A requested setting is invalid or has the wrong JSON type.' );
 			}
 			$valid = Writer::validate_strict_patch( $id, $settings );
 			if ( is_wp_error( $valid ) ) {
@@ -72,6 +82,14 @@ final class Update {
 			}
 			if ( ! self::can_update( $id, $input['metadata']['status'] ?? '' ) || ! Beta_Settings::is_beta_gallery( $id ) ) {
 				throw new \RuntimeException( 'Access changed.' );
+			}
+			if ( $settings ) {
+				$blocked = self::locked_outcome( $input, $settings );
+				if ( $blocked ) {
+					Revision::end( false );
+					$transaction = false;
+					return Requests::finish( $input['request_id'], $blocked );
+				}
 			}
 			if ( isset( $input['changes'] ) || isset( $input['item_changes'] ) || isset( $input['video_changes'] ) ) {
 				$composition = isset( $input['video_changes'] ) ? Video::class : ( isset( $input['item_changes'] ) ? Embedded::class : Composition::class );

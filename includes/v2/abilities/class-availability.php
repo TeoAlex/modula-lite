@@ -33,6 +33,43 @@ final class Availability {
 		return self::unique( $blockers );
 	}
 
+	/**
+	 * Blockers for one explicit field or value requirement. Base Pro uses the modula-pro feature.
+	 *
+	 * @param array{feature:string,scope:string} $requirement Requirement from the canonical settings document.
+	 * @param mixed                              $value       Requested scalar, when the gate is value-specific.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function for_requirement( array $requirement, string $path, $value = null ): array {
+		$snapshot  = Feature_Snapshot::inspect();
+		$feature   = $requirement['feature'];
+		$extension = 'extension' === ( $requirement['scope'] ?? '' );
+		if ( 'absent' === $snapshot['pro_state'] ) {
+			$blocker = self::blocker( 'needs_pro', $extension ? $feature : 'modula-pro', 'view_upgrade_options', __( 'Compatible Pro is not active. Activate an owned package if you already have it, or inspect upgrade options. Absence of active Pro does not prove the product was never purchased.', 'modula-best-grid-gallery' ) );
+		} elseif ( 'incompatible' === $snapshot['pro_state'] ) {
+			$blocker = self::blocker( 'needs_pro_update', 'modula-pro', 'update_package', __( 'Update Modula Pro to a Compatible Pro release. This is not a paid upgrade recommendation.', 'modula-best-grid-gallery' ) );
+		} elseif ( empty( $snapshot['service_ready'] ) ) {
+			$blocker = self::blocker( 'needs_service_update', $extension ? $feature : 'modula-pro', 'update_package', __( 'Installed Pro is missing a required service contract. Update the package; this is not a plan upgrade.', 'modula-best-grid-gallery' ) );
+		} elseif ( $extension ) {
+			$extensions = $snapshot['extensions'] instanceof \stdClass ? array() : (array) $snapshot['extensions'];
+			$row        = $extensions[ $feature ] ?? null;
+			if ( ! is_array( $row ) || empty( $row['available'] ) ) {
+				$blocker = self::blocker( 'needs_plan_upgrade', $feature, 'view_upgrade_options', __( 'The current stored plan does not include this feature.', 'modula-best-grid-gallery' ) );
+			} elseif ( empty( $row['enabled'] ) ) {
+				$blocker = self::blocker( 'needs_enable', $feature, 'enable_included_extension', __( 'Enable this already included extension. No purchase is required.', 'modula-best-grid-gallery' ) );
+			} else {
+				$blocker = self::blocker( 'needs_service_update', $feature, 'update_package', __( 'The enabled extension is missing a required service contract. Update the package.', 'modula-best-grid-gallery' ) );
+			}
+		} else {
+			return array();
+		}
+		$blocker['path'] = $path;
+		if ( is_string( $value ) || is_int( $value ) || is_bool( $value ) ) {
+			$blocker['value'] = $value;
+		}
+		return array( $blocker );
+	}
+
 	private static function blocker( string $reason, string $feature, string $action, string $explanation ): array {
 		return array(
 			'reason'  => $reason,

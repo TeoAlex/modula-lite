@@ -244,6 +244,21 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 			session
 		);
 		expect(pro.status).toBe(mode === 'pro' ? 'succeeded' : 'rejected');
+		if (mode !== 'pro') {
+			expect(pro).toMatchObject({
+				code: 'feature_unavailable',
+				blockers: [
+					expect.objectContaining({
+						reason: 'needs_pro',
+						path: 'general.type',
+						value: 'parallax-masonry',
+					}),
+				],
+			});
+			expect((await read(page)).gallery.settings.general.type).not.toBe(
+				'parallax-masonry'
+			);
+		}
 		await open(page);
 		if (mode === 'pro') {
 			await expect(

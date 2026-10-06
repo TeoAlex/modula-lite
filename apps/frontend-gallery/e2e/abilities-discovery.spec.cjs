@@ -51,6 +51,27 @@ test('native discovery and Beta reads are bounded, pure and permission-aware', a
 			owner: 'lite',
 		})
 	);
+	expect(
+		result.native.inventory.find((row) => row.name === 'modula/update-gallery')
+	).toEqual(
+		expect.objectContaining({
+			provider: 'modula-lite-galleries',
+			owner: 'lite',
+		})
+	);
+	expect(
+		result.native.gallery_settings.recognized.properties.general.properties
+			.type.enum
+	).toEqual(expect.arrayContaining(['grid', 'parallax-masonry']));
+	const usableTypes =
+		result.native.gallery_settings.usable.properties.general.properties.type
+			.enum;
+	expect(usableTypes).toContain('grid');
+	if (process.env.MODULA_E2E_MODE === 'pro') {
+		expect(usableTypes).toContain('parallax-masonry');
+	} else {
+		expect(usableTypes).not.toContain('parallax-masonry');
+	}
 	expect(result.pure_read).toBe(true);
 	expect(result.denied_current_capability).toBe(true);
 	expect(result.denied_subscriber).toBe(true);
@@ -126,6 +147,9 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 		expect(featureDiscovery.success).toBe(true);
 		expect(featureDiscovery.data.features.compatible_pro).toBe(
 			process.env.MODULA_E2E_MODE === 'pro'
+		);
+		expect(featureDiscovery.data.gallery_settings.requirements).toEqual(
+			result.native.gallery_settings.requirements
 		);
 		const discoveredOperations = [...featureDiscovery.data.operations];
 		for (

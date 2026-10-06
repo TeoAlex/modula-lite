@@ -247,11 +247,12 @@ final class Integration {
 			'readonly'    => false,
 		);
 		$page                            = self::page( $input, count( $operations ) );
-		$page['capability_protocol']     = Providers::PROTOCOL;
+		$page['capability_protocol'] = Providers::PROTOCOL;
 		return $page + array(
-			'operations' => array_slice( $operations, ( $page['page'] - 1 ) * $page['per_page'], $page['per_page'] ),
-			'features'   => self::features(),
-			'inventory'  => Catalog::inventory(),
+			'operations'       => array_slice( $operations, ( $page['page'] - 1 ) * $page['per_page'], $page['per_page'] ),
+			'features'         => self::features(),
+			'inventory'        => Catalog::inventory(),
+			'gallery_settings' => Settings_Contract::projection(),
 		);
 	}
 

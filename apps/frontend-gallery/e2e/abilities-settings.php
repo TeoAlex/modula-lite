@@ -106,6 +106,9 @@ if ( 'abilities-settings' === $action ) {
  $pro_input = array_merge( $input, array( 'request_id' => $prefix . 'pro', 'revision' => $pro_read['gallery']['revision'], 'settings' => array( 'general' => array( 'type' => 'parallax-masonry' ) ) ) );
  $pro = $ability->execute( $pro_input );
  modula_settings_assert( ( 'pro' === $mode ? 'succeeded' : 'rejected' ) === $pro['status'], 'Value-specific Pro availability must be enforced.' );
+ if ( 'pro' !== $mode ) {
+  modula_settings_assert( 'feature_unavailable' === $pro['code'] && 'needs_pro' === ( $pro['blockers'][0]['reason'] ?? '' ) && 'general.type' === ( $pro['blockers'][0]['path'] ?? '' ) && 'parallax-masonry' === ( $pro['blockers'][0]['value'] ?? '' ) && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'A known locked gallery type explains its requirement and saves nothing.' );
+ }
  if ( 'pro' === $mode ) {
   $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
   $original_active = get_option( 'modula_pro_active_extensions', array() );
@@ -113,7 +116,7 @@ if ( 'abilities-settings' === $action ) {
   add_filter( 'pre_option_modula_pro_active_extensions', $deny_slider );
   $blocked = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'disabled-extension', 'revision' => $fresh['gallery']['revision'], 'settings' => array( 'general' => array( 'type' => 'slider' ), 'layout' => array( 'gutter' => 99 ) ) ) ) );
   remove_filter( 'pre_option_modula_pro_active_extensions', $deny_slider );
-  modula_settings_assert( 'rejected' === $blocked['status'] && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'Disabled extension must reject the complete target.' );
+  modula_settings_assert( 'rejected' === $blocked['status'] && 'feature_unavailable' === $blocked['code'] && 'needs_enable' === ( $blocked['blockers'][0]['reason'] ?? '' ) && 'modula-slider' === ( $blocked['blockers'][0]['feature'] ?? '' ) && 'slider' === ( $blocked['blockers'][0]['value'] ?? '' ) && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'Disabled extension must reject the complete target.' );
   $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
   $filter_rows = \Modula\V2\Meta_Sync::get_images_v2( $id );
   $cleared = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'clear-filters', 'revision' => $fresh['gallery']['revision'], 'settings' => array( 'filters' => array( 'filters' => array() ) ) ) ) );
@@ -127,8 +130,21 @@ if ( 'abilities-settings' === $action ) {
  } else {
   $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
   $blocked = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'lite-filters', 'revision' => $fresh['gallery']['revision'], 'settings' => array( 'filters' => array( 'filters' => array( 'Forbidden' ) ), 'layout' => array( 'gutter' => 99 ) ) ) ) );
-  modula_settings_assert( 'rejected' === $blocked['status'], 'Lite filter upsell is not an editable field.' );
+  modula_settings_assert( 'rejected' === $blocked['status'] && 'feature_unavailable' === $blocked['code'] && 'needs_pro' === ( $blocked['blockers'][0]['reason'] ?? '' ) && 'filters.filters' === ( $blocked['blockers'][0]['path'] ?? '' ) && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'A locked filter field rejects the whole target, including the free gutter.' );
  }
+ $nested = static function ( $blockers, $path, $value ) {
+  if ( 'layout.gutter' === $path && 77 === $value ) {
+   $blockers[] = array( 'reason' => 'unsupported_context', 'feature' => 'hover-builder', 'path' => $path, 'value' => $value, 'remedy' => array( 'action' => 'configure_service', 'explanation' => 'Nested policy seam is present. Hover Builder preset rules are not applied here.' ) );
+  }
+  return $blockers;
+ };
+ add_filter( 'modula_ability_nested_setting_policy', $nested, 10, 3 );
+ $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
+ $nested_title = get_post( $id )->post_title;
+ $nested_gutter = \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'];
+ $nested_blocked = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'nested-policy', 'revision' => $fresh['gallery']['revision'], 'metadata' => array( 'title' => 'Nested must not save' ), 'settings' => array( 'layout' => array( 'gutter' => 77 ) ) ) ) );
+ remove_filter( 'modula_ability_nested_setting_policy', $nested, 10 );
+ modula_settings_assert( 'feature_unavailable' === $nested_blocked['code'] && 'hover-builder' === ( $nested_blocked['blockers'][0]['feature'] ?? '' ) && $nested_title === get_post( $id )->post_title && $nested_gutter === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'Nested policy seam rejects the whole target without Hover Builder preset rules.' );
  // A metadata hook that changes publication cannot produce a succeeded outcome.
  $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
  $rewrite = static function ( $data, $postarr ) use ( $id ) { if ( (int) ( $postarr['ID'] ?? 0 ) === $id ) { $data['post_title'] = 'Test hook replaced requested title'; } return $data; };

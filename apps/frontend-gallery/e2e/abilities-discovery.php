@@ -64,6 +64,29 @@ foreach ( $result['inventory'] as $row ) {
 	}
 }
 modula_e2e_ability_assert( is_array( $created_contract ) && 'modula-lite-galleries' === $created_contract['provider'] && 'lite' === $created_contract['owner'], 'Free gallery creation uses the Lite galleries provider.' );
+foreach ( array( 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/update-galleries', 'modula/duplicate-gallery', 'modula/trash-gallery', 'modula/restore-gallery', 'modula/delete-gallery' ) as $shared_name ) {
+	$shared = null;
+	foreach ( $result['inventory'] as $row ) {
+		if ( $shared_name === ( $row['name'] ?? '' ) ) {
+			$shared = $row;
+			break;
+		}
+	}
+	modula_e2e_ability_assert( is_array( $shared ) && 'modula-lite-galleries' === $shared['provider'] && 'lite' === $shared['owner'], 'Shared gallery operation stays on the Lite provider: ' . $shared_name );
+}
+$recognized_types = $result['gallery_settings']['recognized']['properties']['general']['properties']['type']['enum'] ?? array();
+$usable_types = $result['gallery_settings']['usable']['properties']['general']['properties']['type']['enum'] ?? array();
+modula_e2e_ability_assert( in_array( 'grid', $recognized_types, true ) && in_array( 'parallax-masonry', $recognized_types, true ) && in_array( 'slider', $recognized_types, true ), 'Recognized gallery types include free and known locked choices.' );
+modula_e2e_ability_assert( in_array( 'grid', $usable_types, true ) && ( 'pro' === getenv( 'MODULA_E2E_MODE' ) ) === in_array( 'parallax-masonry', $usable_types, true ), 'Usable gallery types follow the current edition.' );
+modula_e2e_ability_assert( isset( $result['gallery_settings']['usable']['properties']['performance']['properties']['lazyLoad'] ), 'A free field in a mixed group stays usable.' );
+$type_requirement = null;
+foreach ( $result['gallery_settings']['requirements'] as $requirement ) {
+	if ( 'general.type' === ( $requirement['path'] ?? '' ) ) {
+		$type_requirement = $requirement;
+		break;
+	}
+}
+modula_e2e_ability_assert( is_array( $type_requirement ) && in_array( array( 'value' => 'parallax-masonry', 'feature' => 'modula-pro', 'scope' => 'base' ), $type_requirement['values'], true ) && in_array( array( 'value' => 'slider', 'feature' => 'modula-slider', 'scope' => 'extension' ), $type_requirement['values'], true ), 'Gallery type requirements come from the canonical document.' );
 $inventory_names = array_column( $result['inventory'], 'name' );
 modula_e2e_ability_assert( in_array( 'modula/create-gallery', $inventory_names, true ) && in_array( 'modula/create-album', $inventory_names, true ), 'Published inventory names free and premium operations.' );
 modula_e2e_ability_assert( false === in_array( 'modula/generate-attachment-text', $inventory_names, true ) && false === in_array( 'modula/generate-gallery-css', $inventory_names, true ), 'Retired AI generation stays out of the callable inventory.' );
