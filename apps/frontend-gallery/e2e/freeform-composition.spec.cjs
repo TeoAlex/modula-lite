@@ -744,3 +744,77 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		await evidence.closeVisitor(visitor);
 	}
 });
+
+test('Interaction guide fills the preview below a short catalog and keeps its bottom edge', async ({
+	page,
+	evidence,
+}) => {
+	await openEditor(page);
+	const id = await page.evaluate(async (galleryId) => {
+		const items = await window.wp.apiFetch({
+			path: `/modula/v2/gallery/${galleryId}/images`,
+		});
+		await window.wp.apiFetch({
+			path: `/modula/v2/gallery/${galleryId}/upload/save-merged-items`,
+			method: 'POST',
+			data: {
+				items: [
+					{ ...items[0], width: 2, height: 2, gridX: 0, gridY: 0 },
+				],
+			},
+		});
+		return items[0].id;
+	}, gallery.id);
+	for (const type of process.env.MODULA_E2E_MODE === 'pro'
+		? ['custom-grid', 'freeform']
+		: ['custom-grid']) {
+		await settings(page, {
+			general: { type },
+			layout: { columns: 12, gutter: 8 },
+			freeform: {
+				placements: [{ id: `${id}:0`, x: 0, y: 0, w: 8, h: 6, z: 0 }],
+			},
+		});
+		await page.reload();
+		const tile =
+			type === 'freeform'
+				? page.locator('[data-modula-freeform-item]')
+				: page.locator('.react-grid-item:not(.react-grid-placeholder)');
+		await expect(tile).toHaveCount(1);
+		await holdDrag(page, tile, 90, 0);
+		const guide = page.locator('[data-modula-grid-guide]');
+		await expect(guide).toBeVisible();
+		await evidence.capture(page, `${type}-short-catalog-guide`);
+		const viewport = page.locator(
+			'.modula-gallery-takeover__live-preview-gallery-scroll'
+		);
+		const frame = await viewport.boundingBox();
+		await expect
+			.poll(async () => {
+				const box = await guide.boundingBox();
+				return box.y + box.height;
+			})
+			.toBeGreaterThanOrEqual(frame.y + frame.height - 1);
+		expect(
+			await guide
+				.locator('div')
+				.first()
+				.evaluate((node) =>
+					parseFloat(getComputedStyle(node).borderBottomWidth)
+				)
+		).toBeGreaterThan(0);
+		await viewport.evaluate((node) => {
+			node.scrollTop = 80;
+		});
+		await expect
+			.poll(async () => {
+				const box = await guide.boundingBox();
+				return box.y + box.height;
+			})
+			.toBeGreaterThanOrEqual(frame.y + frame.height - 1);
+		await evidence.capture(page, `${type}-short-catalog-guide-scrolled`);
+		await page.keyboard.press('Escape');
+		await page.mouse.up();
+		await expect(guide).toHaveCount(0);
+	}
+});

@@ -106,6 +106,11 @@ after building the affected editor/visitor assets to run that continuation only.
 it retains the normal fixture ownership, asset evidence, debug-log and cleanup
 lifecycle. It filters browser scenarios; native checks selected by a spec keep
 their existing selection.
+The short-catalog regression can be selected with `--grep 'Interaction guide fills'`.
+It holds a drag with one item, verifies the guide reaches the preview's lower
+edge before and after scrolling and paints its bottom line, then cancels. Lite covers Custom Grid; Pro
+covers both Custom Grid and Freeform. This does not rerun the full composition
+or responsive journey.
 Use `--spec gallery-business-operations.spec.cjs` for the reusable grouped-settings
 writer, no-repair reads, mixed-item/custom-grid persistence, composition without
 shared attachment-text writes, the editor's explicit attachment-text sync, and
