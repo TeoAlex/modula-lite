@@ -20,6 +20,37 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		).toBeVisible();
 	});
 } else {
+	if (process.env.MODULA_E2E_PRO_PACKAGE_ROOT) {
+		test('packaged Pro boots public, login and authenticated admin', async ({
+			page,
+			evidence,
+		}) => {
+			const visitor = await evidence.anonymous();
+			try {
+				const publicPage = await visitor.newPage();
+				for (const url of [
+					catalog.pages.albumBetaGuardian,
+					'http://localhost:10003/wp-login.php',
+				]) {
+					const response = await publicPage.goto(url);
+					expect(response.status()).toBe(200);
+					expect(await response.text()).not.toMatch(
+						/There has been a critical error|Uncaught TypeError|Fatal error:/
+					);
+				}
+				const admin = await page.goto(
+					'http://localhost:10003/wp-admin/index.php'
+				);
+				expect(admin.status()).toBe(200);
+				expect(admin.url()).toContain('/wp-admin/');
+				expect(await admin.text()).not.toMatch(
+					/There has been a critical error|Uncaught TypeError|Fatal error:/
+				);
+			} finally {
+				await visitor.close();
+			}
+		});
+	}
 	test('album Guardian settings PATCH reopen public consumers', async ({
 		page,
 		evidence,

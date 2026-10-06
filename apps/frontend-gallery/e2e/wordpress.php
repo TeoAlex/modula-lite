@@ -68,6 +68,9 @@ if ( ! is_array( $state ) || $state['run'] !== $run ) {
 	WP_CLI::error( 'This run does not own the site lock; refusing to mutate the site.' );
 }
 
+require_once __DIR__ . '/pro-package.php';
+if ( in_array( $action, array( 'pro-package-prepare', 'pro-package-check', 'pro-package-restore' ), true ) ) { return; }
+
 /** Atomic config edits keep Local bootable if the process is interrupted. */
 function modula_e2e_write_config( $path, $contents, $run ) {
 	$temp = dirname( $path ) . '/.' . $run . '-config.php';
@@ -108,6 +111,7 @@ if ( 'mode' === $action ) {
 }
 
 if ( 'restore' === $action || 'cleanup' === $action ) {
+	if ( 'cleanup' === $action ) { modula_e2e_restore_pro_package( $state, $key ); }
 	foreach ( $state['ability_site_options'] ?? array() as $option => $original ) {
 		if ( $original['exists'] ) { update_option( $option, $original['value'] ); } else { delete_option( $option ); }
 	}

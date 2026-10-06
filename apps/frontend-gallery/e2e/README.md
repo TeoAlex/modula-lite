@@ -147,6 +147,19 @@ Use `--spec album-exif-settings.spec.cjs` (Compatible Pro) for Albums EXIF
 metadata (distinct from gallery `enable_exif` toggles).
 Use `--spec album-guardian-settings.spec.cjs` (Compatible Pro) for Albums Image
 Guardian registration/settings and anonymous protection/blur/URL consumers.
+For release-package verification, first run Pro's `verify:plugin-zip` check and
+extract the verified ZIP. Then use `--skip-build --pro-package /absolute/path/to/modula
+--spec album-guardian-settings.spec.cjs`. The shared runner acquires its normal
+Local lock, records the existing Pro symlink, temporarily redirects it to the
+extracted package, and hashes that package's served assets. The Pro mode asserts
+that the actual Albums class loaded from the package and registered its post
+type, then checks public/login/admin bootstrap and the Guardian journey. Cleanup
+restores the exact original symlink and activation list. An interrupted run uses
+the normal `--cleanup <run-id>` command, without requiring the package argument.
+Keep the extraction available until cleanup completes. This option requires
+`--skip-build`: build and verify the ZIP separately, retaining its digest and
+build provenance with the run evidence. It does not publish or install an update
+on a customer site.
 Use `--spec album-public-result-grid-preview.spec.cjs` (Compatible Pro) for
 Albums editor public-result inspection ↔ anonymous visitor (captions, hover,
 Lightbox), custom-grid placement notice, dirty last-saved notice, and protected

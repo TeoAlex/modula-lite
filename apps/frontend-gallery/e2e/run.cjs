@@ -39,6 +39,20 @@ const proCompatibilityOnly = process.argv.includes(
 );
 const foldersOnly = process.argv.includes('--abilities-folders-only');
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
+const packageIndex = process.argv.indexOf('--pro-package');
+const packageRoot = packageIndex < 0 ? null : process.argv[packageIndex + 1];
+if (
+	packageIndex >= 0 &&
+	(!packageRoot ||
+		!fs.existsSync(
+			path.join(packageRoot, 'includes/vendor/autoload.php')
+		) ||
+		!process.argv.includes('--skip-build'))
+) {
+	throw new Error(
+		'--pro-package requires an extracted Pro package and --skip-build.'
+	);
+}
 if (
 	specIndex >= 0 &&
 	(!selectedSpec ||
@@ -74,6 +88,9 @@ const env = {
 	MODULA_E2E_RUN_DIR: runDir,
 	MODULA_E2E_LITE_ROOT: liteRoot,
 	MODULA_E2E_PRO_ROOT: proRoot,
+	MODULA_E2E_PRO_PACKAGE_ROOT: packageRoot
+		? fs.realpathSync(packageRoot)
+		: '',
 	MODULA_E2E_PASSWORD: crypto.randomBytes(32).toString('hex'),
 };
 function write(name, data) {
@@ -129,6 +146,23 @@ function revision(root) {
 			)
 			.digest('hex'),
 	};
+}
+
+function cleanupWordpress() {
+	const metadataFile = path.join(runDir, 'environment.json');
+	const metadata = fs.existsSync(metadataFile)
+		? JSON.parse(fs.readFileSync(metadataFile))
+		: null;
+	if (metadata?.proPackageRoot) {
+		// A package bootstrap failure must not prevent restoring the checkout.
+		write(
+			'pro-package-restoration.json',
+			wordpress('pro-package-restore', {}, [
+				`--skip-plugins=${path.dirname(metadata.plugins.pro)}`,
+			])
+		);
+	}
+	return wordpress('cleanup');
 }
 function hashAssets(root, directory, output = {}) {
 	const full = path.join(root, directory);
@@ -226,7 +260,7 @@ async function cleanupProofingMail() {
 async function main() {
 	console.log(`WordPress E2E artifacts: ${runDir}`);
 	if (recovery) {
-		write('cleanup.json', wordpress('cleanup'));
+		write('cleanup.json', cleanupWordpress());
 		try {
 			await cleanupProofingMail();
 		} finally {
@@ -246,6 +280,7 @@ async function main() {
 	try {
 		write('environment.json', {
 			...original,
+			proPackageRoot: env.MODULA_E2E_PRO_PACKAGE_ROOT || null,
 			site: 'http://localhost:10003',
 			startedAt: new Date().toISOString(),
 			node: process.version,
@@ -288,14 +323,17 @@ async function main() {
 				...hashAssets(liteRoot, 'wpchill-folders/build'),
 			},
 			pro: {
-				...hashAssets(proRoot, 'assets'),
+				...hashAssets(packageRoot || proRoot, 'assets'),
 				...hashAssets(
-					proRoot,
+					packageRoot || proRoot,
 					'includes/public/settings-editor-pro-core'
 				),
-				...hashAssets(proRoot, 'includes/extensions'),
+				...hashAssets(packageRoot || proRoot, 'includes/extensions'),
 			},
 		});
+		if (packageRoot) {
+			write('pro-package.json', wordpress('pro-package-prepare'));
+		}
 		if (
 			!foldersOnly &&
 			!proCompatibilityOnly &&
@@ -356,6 +394,12 @@ async function main() {
 					`${mode}/activation.json`,
 					wordpress('mode', { MODULA_E2E_MODE: mode })
 				);
+				if (packageRoot && mode === 'pro') {
+					write(
+						'pro/package-bootstrap.json',
+						wordpress('pro-package-check')
+					);
+				}
 				if (
 					!selectedSpec ||
 					selectedSpec === 'gallery-business-operations.spec.cjs'
@@ -836,7 +880,7 @@ async function main() {
 		}
 	} finally {
 		try {
-			write('cleanup.json', wordpress('cleanup'));
+			write('cleanup.json', cleanupWordpress());
 			let debug;
 			try {
 				await cleanupProofingMail();
