@@ -65,6 +65,37 @@ if ( 'absent' === $mode ) {
 	$checks[] = 'api_absent_no_ability_hooks';
 } else {
 	compatibility_assert( ! defined( 'MODULA_PRO_VERSION' ), 'This probe boots Lite without Pro.' );
+	compatibility_assert( false !== has_action( 'wp_abilities_api_init', array( 'Modula\\V2\\Abilities\\Integration', 'register_abilities' ) ), 'Lite registers abilities without Pro when the native API exists.' );
+	add_filter(
+		'modula_ability_provider_contributions',
+		static function ( $contributions ) {
+			$contributions[] = array(
+				'provider'   => 'probe-unsupported',
+				'protocol'   => 99,
+				'operations' => array(
+					'modula/create-gallery' => array(
+						'execute' => static function () {
+							return array();
+						},
+					),
+				),
+			);
+			$contributions[] = array(
+				'provider'   => 'probe-duplicate',
+				'protocol'   => 1,
+				'operations' => array(
+					'modula/create-gallery' => array(
+						'execute' => static function () {
+							return array( 'hijacked' => true );
+						},
+					),
+				),
+			);
+			return $contributions;
+		}
+	);
+	do_action( 'wp_abilities_api_categories_init' );
+	do_action( 'wp_abilities_api_init' );
 	$modula = array_values(
 		array_filter(
 			array_keys( wp_get_abilities() ),
@@ -73,9 +104,15 @@ if ( 'absent' === $mode ) {
 			}
 		)
 	);
-	compatibility_assert( array() === $modula, 'Lite without Pro 3.0.12 does not register Modula abilities.' );
-	compatibility_assert( false === has_action( 'wp_abilities_api_init', array( 'Modula\\V2\\Abilities\\Integration', 'register_abilities' ) ), 'Lite without Pro does not hook ability registration.' );
-	$checks[] = 'lite_without_pro_leaves_abilities_inactive';
+	foreach ( array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request' ) as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Free gallery operation registers without Pro: ' . $name );
+	}
+	compatibility_assert( 1 === count( array_filter( $modula, static function ( $name ) { return 'modula/create-gallery' === $name; } ) ), 'Duplicate contributions cannot register twice.' );
+	$rejected = \Modula\V2\Abilities\Providers::rejected();
+	compatibility_assert( in_array( 'unsupported_protocol', array_column( $rejected, 'reason' ), true ), 'Unsupported provider protocol is rejected.' );
+	compatibility_assert( in_array( 'duplicate_operation', array_column( $rejected, 'reason' ), true ), 'Conflicting create-gallery contribution is rejected.' );
+	compatibility_assert( 'modula-lite-galleries' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-gallery' ), 'Free gallery execution stays on the Lite galleries provider.' );
+	$checks[] = 'lite_without_pro_registers_free_gallery_path';
 }
 
 echo json_encode(

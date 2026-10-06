@@ -1152,10 +1152,7 @@ profile preserves Pro's own internal bootstrap calls under its renamed method.
 A synthetic below-floor version exercises Lite's existing compatibility gate;
 it does not claim coverage of a particular historical 2.x package.
 
-Abilities register only when the loaded Pro version is 3.0.12 or newer. Lite
-alone, the 3.0.10 snapshot, and the synthetic below-floor package boot without
-registering Modula abilities and without an administrator notice. Native checks
-for an eligible Pro initialize `wp_get_abilities()` without MCP, inspect all
+Abilities register whenever the native API is present. Free gallery discovery, read, create and recovery stay available without Pro. Incompatible or incomplete Pro packages keep those Lite operations registered and advertise unavailable premium families. Lite alone, the 3.0.10 snapshot, and the synthetic below-floor package must not crash or replace free operations. Native checks initialize `wp_get_abilities()` without MCP, inspect all
 discovery pages and site settings without network refresh, refuse unsupported
 writes before admission, create a published gallery, preserve an existing gallery
 read, and update an independent Lite setting. Authenticated official MCP

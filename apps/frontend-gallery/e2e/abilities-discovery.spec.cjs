@@ -38,11 +38,19 @@ test('native discovery and Beta reads are bounded, pure and permission-aware', a
 	page,
 }, testInfo) => {
 	expect(result.native.schema_version).toBe('1');
+	expect(result.native.capability_protocol).toBe(1);
+	expect(result.native.features.capability_protocol).toBe(1);
+	expect(result.native.features.pro_state).toBe(
+		process.env.MODULA_E2E_MODE === 'pro' ? 'compatible' : 'absent'
+	);
 	expect(
-		result.native.operations
-			.filter((row) => row.status === 'available')
-			.map((row) => row.name)
-	).toEqual(expect.arrayContaining(names));
+		result.native.inventory.find((row) => row.name === 'modula/create-gallery')
+	).toEqual(
+		expect.objectContaining({
+			provider: 'modula-lite-galleries',
+			owner: 'lite',
+		})
+	);
 	expect(result.pure_read).toBe(true);
 	expect(result.denied_current_capability).toBe(true);
 	expect(result.denied_subscriber).toBe(true);
@@ -119,10 +127,31 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 		expect(featureDiscovery.data.features.compatible_pro).toBe(
 			process.env.MODULA_E2E_MODE === 'pro'
 		);
+		const discoveredOperations = [...featureDiscovery.data.operations];
+		for (
+			let pageNumber = 2;
+			pageNumber <= featureDiscovery.data.total_pages;
+			pageNumber++
+		) {
+			const next = toolData(
+				await mcp(
+					page,
+					'tools/call',
+					{
+						name: 'mcp-adapter-execute-ability',
+						arguments: {
+							ability_name: names[0],
+							parameters: { page: pageNumber, per_page: 100 },
+						},
+					},
+					session
+				)
+			);
+			expect(next.success).toBe(true);
+			discoveredOperations.push(...next.data.operations);
+		}
 		expect(
-			featureDiscovery.data.operations.some(
-				(row) => row.status === 'planned'
-			)
+			discoveredOperations.some((row) => row.status === 'planned')
 		).toBe(true);
 		expect(discovered.abilities.map((row) => row.name)).toContain(
 			'modula/create-gallery'

@@ -5,10 +5,10 @@ namespace Modula\V2\Abilities;
 defined( 'ABSPATH' ) || exit;
 
 final class Pro_Dependency {
-	/** Abilities register only with this Pro release or a newer one. */
+	/** Remaining check for premium service packages. Registration no longer depends on this. */
 	public const MIN_VERSION = '3.0.12';
 
-	/** Lite without Pro, and any older Pro, leave the Abilities API unregistered. */
+	/** True when installed Pro meets the abilities service floor. */
 	public static function activates(): bool {
 		return defined( 'MODULA_PRO_VERSION' ) && version_compare( (string) MODULA_PRO_VERSION, self::MIN_VERSION, '>=' );
 	}
@@ -51,11 +51,8 @@ final class Pro_Dependency {
 			return array();
 		}
 		$status = \Modula_Pro\Extensions\Extensions::get_instance()->get_read_only_extension_status();
-		foreach ( $status as $slug => $row ) {
-			// Discovery/features must agree with operation admission: incomplete service contracts are not Abilities-available.
-			if ( ! self::extension_contract( $slug ) ) {
-				$status[ $slug ]['available'] = false;
-			}
+		foreach ( $status as $slug => $_row ) {
+			$status[ $slug ]['service_ready'] = self::extension_contract( $slug );
 		}
 		return $status;
 	}

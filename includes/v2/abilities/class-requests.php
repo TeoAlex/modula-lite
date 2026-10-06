@@ -6,8 +6,8 @@ defined( 'ABSPATH' ) || exit;
 
 final class Requests {
 	public const PREFIX = 'modula_ability_request_';
-	public const RETENTION = 30 * DAY_IN_SECONDS;
-	private const INTERRUPTED_AFTER = 5 * MINUTE_IN_SECONDS;
+	public const RETENTION = 2592000;
+	private const INTERRUPTED_AFTER = 300;
 
 	public static function outcome( string $request, string $status, string $code = '', string $message = '', string $operation = 'modula/create-gallery' ): array {
 		return array(
@@ -164,7 +164,7 @@ final class Requests {
 		// Identity is never an access token. Recheck the original operation and every target.
 		$preset = in_array( $record['operation'], array_merge( Presets::mutations(), Album_Presets::mutations() ), true );
 		$album = Album_Presets::APPLY === $record['operation'] || in_array( $record['operation'], Album_Lifecycle::operations(), true ) || Album_Members::OPERATION === $record['operation'] || in_array( $record['operation'], Albums::mutations(), true );
-		if ( ! self::can_recover_record( $record ) ) {
+		if ( ! Outcomes::authorize( $record ) ) {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, resource and attachment permissions are required.', $record['operation'] );
 		}
 
@@ -195,7 +195,7 @@ final class Requests {
 		return $outcome;
 	}
 
-	private static function can_recover_record( array $record ): bool {
+	public static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
 		if ( in_array( $operation, array_merge( Proofing::mutations(), Proofing_Selections::mutations(), array( Proofing_Email::SEND ) ), true ) ) { return Proofing::can_recover( $record ); }
 		if ( in_array( $operation, Proofing_Clients::mutations(), true ) ) { return Proofing_Clients::can_recover( $record ); }

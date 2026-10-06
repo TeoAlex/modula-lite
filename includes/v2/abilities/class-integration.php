@@ -10,16 +10,35 @@ defined( 'ABSPATH' ) || exit;
 
 final class Integration {
 	public static function init(): void {
-		if ( ! Pro_Dependency::activates() ) {
-			return;
-		}
 		if ( ! function_exists( 'wp_register_ability' ) || ! function_exists( 'wp_register_ability_category' ) || ! function_exists( 'wp_get_ability' ) ) {
 			return;
 		}
 		Attachment_Image::init();
+		Galleries::boot();
+		Legacy_Bridge::boot();
 		add_action( 'modula_abilities_cleanup', array( Requests::class, 'cleanup' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
+	}
+
+	public static function callback_map(): array {
+		$callbacks = array(
+			Batch::MEDIA             => array( Batch::class, 'media' ),
+			Batch::OPERATION         => array( Batch::class, 'execute' ),
+			Embedded::OPERATION      => array( Embedded::class, 'execute' ),
+			Composition::OPERATION   => array( Composition::class, 'execute' ),
+			'modula/update-gallery'  => array( Update::class, 'execute' ),
+			'modula/create-gallery'  => array( Creation::class, 'execute' ),
+			'modula/recover-request' => array( Requests::class, 'recover' ),
+			'modula/discover'        => array( __CLASS__, 'discover' ),
+			'modula/list-galleries'  => array( __CLASS__, 'list_galleries' ),
+			'modula/read-gallery'    => array( __CLASS__, 'read_gallery' ),
+		);
+		$callbacks = array_merge( $callbacks, Proofing_Email::callbacks(), Proofing_Selections::callbacks(), Proofing::callbacks(), Proofing_Clients::callbacks(), Instagram::callbacks(), Watermark::callbacks(), Video::callbacks(), Transfers::callbacks(), Bound::callbacks(), Storage::callbacks(), Replacement::callbacks(), Diagnostics::callbacks(), Intake::callbacks(), Site_Settings::callbacks(), Attachment_Lifecycle::callbacks(), Collections::callbacks(), Attachment_Image::callbacks(), Attachments::callbacks(), Media_Folders::callbacks(), Album_Lifecycle::callbacks(), Album_Members::callbacks(), Albums::callbacks(), Presets::callbacks(), Album_Presets::callbacks() );
+		foreach ( Lifecycle::operations() as $name ) {
+			$callbacks[ $name ] = array( Lifecycle::class, explode( '-', substr( $name, 7 ) )[0] );
+		}
+		return $callbacks;
 	}
 
 	public static function register_category(): void {
@@ -33,24 +52,13 @@ final class Integration {
 	}
 
 	public static function register_abilities(): void {
-		$callbacks = array(
-			Batch::MEDIA             => array( Batch::class, 'media' ),
-			Batch::OPERATION         => array( Batch::class, 'execute' ),
-			Embedded::OPERATION      => array( Embedded::class, 'execute' ),
-			Composition::OPERATION   => array( Composition::class, 'execute' ),
-			'modula/update-gallery'  => array( Update::class, 'execute' ),
-			'modula/create-gallery'  => array( Creation::class, 'execute' ),
-			'modula/recover-request' => array( Requests::class, 'recover' ),
-			'modula/discover'        => 'discover',
-			'modula/list-galleries'  => 'list_galleries',
-			'modula/read-gallery'    => 'read_gallery',
-		);
-		$callbacks = array_merge( $callbacks, Proofing_Email::callbacks(), Proofing_Selections::callbacks(), Proofing::callbacks(), Proofing_Clients::callbacks(), Instagram::callbacks(), Watermark::callbacks(), Video::callbacks(), Transfers::callbacks(), Bound::callbacks(), Storage::callbacks(), Replacement::callbacks(), Diagnostics::callbacks(), Intake::callbacks(), Site_Settings::callbacks(), Attachment_Lifecycle::callbacks(), Collections::callbacks(), Attachment_Image::callbacks(), Attachments::callbacks(), Media_Folders::callbacks(), Album_Lifecycle::callbacks(), Album_Members::callbacks(), Albums::callbacks(), Presets::callbacks(), Album_Presets::callbacks() );
-		foreach ( Lifecycle::operations() as $name ) {
-			$callbacks[ $name ] = array( Lifecycle::class, explode( '-', substr( $name, 7 ) )[0] ); }
+		$callbacks = Providers::callbacks();
 		foreach ( Contract::definitions() as $name => $definition ) {
+			if ( ! isset( $callbacks[ $name ] ) ) {
+				continue;
+			}
 			$definition['category']         = 'modula';
-			$definition['execute_callback'] = ( is_array( $callbacks[ $name ] ) || $callbacks[ $name ] instanceof \Closure ) ? $callbacks[ $name ] : array( __CLASS__, $callbacks[ $name ] );
+			$definition['execute_callback'] = $callbacks[ $name ];
 			$readonly                       = ! Contract::is_mutation( $name );
 			if ( ! $readonly || 'modula/recover-request' === $name ) {
 				$definition['ability_class'] = Outcome_Ability::class;
@@ -175,19 +183,36 @@ final class Integration {
 		);
 	}
 
-	/** Pure inspection of the Compatible Pro seam; no editor bootstrap or license checks. */
+	/** Pure inspection of stored feature state; no editor bootstrap or license checks. */
 	private static function features(): array {
-		$compatible = function_exists( 'modula_is_compatible_pro' ) && modula_is_compatible_pro();
-		$extensions = Pro_Dependency::extensions();
-		$status     = Pro_Dependency::license_status();
-		return array(
-			'lite_version'   => defined( 'MODULA_LITE_VERSION' ) ? (string) MODULA_LITE_VERSION : '',
-			'pro_version'    => defined( 'MODULA_PRO_VERSION' ) ? (string) MODULA_PRO_VERSION : '',
-			'compatible_pro' => $compatible,
-			'license_status' => $status,
-			'license_source' => 'stored',
-			'extensions'     => empty( $extensions ) ? new \stdClass() : $extensions,
-		);
+		return Feature_Snapshot::inspect();
+	}
+
+	public static function currently_executable( string $name ): bool {
+		return wp_get_ability( $name )
+			&& ( ! ( isset( Proofing::callbacks()[ $name ] ) || isset( Proofing_Email::callbacks()[ $name ] ) || isset( Proofing_Selections::callbacks()[ $name ] ) ) || Proofing::available() )
+			&& ( ! isset( Proofing_Clients::callbacks()[ $name ] ) || Proofing_Clients::can_manage() )
+			&& ( ! isset( Instagram::callbacks()[ $name ] ) || Instagram::available() )
+			&& ( ! isset( Watermark::callbacks()[ $name ] ) || Watermark::available() )
+			&& ( ! isset( Video::callbacks()[ $name ] ) || Video::available() )
+			&& ( ! isset( Transfers::callbacks()[ $name ] ) || Transfers::available() )
+			&& ( ! isset( Bound::callbacks()[ $name ] ) || Bound::available() )
+			&& ( ! isset( Storage::callbacks()[ $name ] ) || Storage::available() )
+			&& ( ! isset( Replacement::callbacks()[ $name ] ) || Replacement::available() )
+			&& ( ! isset( Diagnostics::callbacks()[ $name ] ) || Diagnostics::can_manage() )
+			&& ( ! in_array( $name, array( Server_Import::BROWSE, Server_Import::IMPORT ), true ) || Server_Import::can_import() )
+			&& ( ! isset( Intake::callbacks()[ $name ] ) || Intake::can_upload() )
+			&& ( ! isset( Site_Settings::callbacks()[ $name ] ) || ( Site_Settings::EXTENSION === $name ? Site_Settings::can_extend() : Site_Settings::can_manage() ) )
+			&& ( 'modula/read-attachment-usage' !== $name || Folders_Dependency::available( 'usage' ) )
+			&& ( Batch::MEDIA !== $name || Media_Folders::can_manage() )
+			&& ( ! isset( Attachment_Lifecycle::callbacks()[ $name ] ) || Attachment_Lifecycle::available( $name ) )
+			&& ( ! isset( Collections::callbacks()[ $name ] ) || Collections::available( $name ) )
+			&& ( ! isset( Attachment_Image::callbacks()[ $name ] ) && ! isset( Media_Folders::callbacks()[ $name ] ) && ! isset( Attachments::callbacks()[ $name ] ) || Media_Folders::can_manage() )
+			&& ( ! isset( Album_Lifecycle::callbacks()[ $name ] ) || Albums::available() )
+			&& ( ! isset( Album_Members::callbacks()[ $name ] ) || Albums::available() )
+			&& ( ! isset( Album_Presets::callbacks()[ $name ] ) || Album_Presets::available() )
+			&& ( ! isset( Albums::callbacks()[ $name ] ) || Albums::available() )
+			&& ( ! isset( Presets::callbacks()[ $name ] ) || Presets::available() );
 	}
 
 	public static function discover( array $input ) {
@@ -196,15 +221,15 @@ final class Integration {
 		}
 		$operations = array();
 		foreach ( Contract::definitions() as $name => $definition ) {
-			$ability      = wp_get_ability( $name );
+			$executable   = self::currently_executable( $name );
 			$operations[] = array(
 				'name'          => $name,
-				'status'        => $ability && ( ! ( isset( Proofing::callbacks()[ $name ] ) || isset( Proofing_Email::callbacks()[ $name ] ) || isset( Proofing_Selections::callbacks()[ $name ] ) ) || Proofing::available() ) && ( ! isset( Proofing_Clients::callbacks()[ $name ] ) || Proofing_Clients::can_manage() ) && ( ! isset( Instagram::callbacks()[ $name ] ) || Instagram::available() ) && ( ! isset( Watermark::callbacks()[ $name ] ) || Watermark::available() ) && ( ! isset( Video::callbacks()[ $name ] ) || Video::available() ) && ( ! isset( Transfers::callbacks()[ $name ] ) || Transfers::available() ) && ( ! isset( Bound::callbacks()[ $name ] ) || Bound::available() ) && ( ! isset( Storage::callbacks()[ $name ] ) || Storage::available() ) && ( ! isset( Replacement::callbacks()[ $name ] ) || Replacement::available() ) && ( ! isset( Diagnostics::callbacks()[ $name ] ) || Diagnostics::can_manage() ) && ( ! in_array( $name, array( Server_Import::BROWSE, Server_Import::IMPORT ), true ) || Server_Import::can_import() ) && ( ! isset( Intake::callbacks()[ $name ] ) || Intake::can_upload() ) && ( ! isset( Site_Settings::callbacks()[ $name ] ) || ( Site_Settings::EXTENSION === $name ? Site_Settings::can_extend() : Site_Settings::can_manage() ) ) && ( 'modula/read-attachment-usage' !== $name || Folders_Dependency::available( 'usage' ) ) && ( Batch::MEDIA !== $name || Media_Folders::can_manage() ) && ( ! isset( Attachment_Lifecycle::callbacks()[ $name ] ) || Attachment_Lifecycle::available( $name ) ) && ( ! isset( Collections::callbacks()[ $name ] ) || Collections::available( $name ) ) && ( ! isset( Attachment_Image::callbacks()[ $name ] ) && ! isset( Media_Folders::callbacks()[ $name ] ) && ! isset( Attachments::callbacks()[ $name ] ) || Media_Folders::can_manage() ) && ( ! isset( Album_Lifecycle::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Members::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Album_Presets::callbacks()[ $name ] ) || Album_Presets::available() ) && ( ! isset( Albums::callbacks()[ $name ] ) || Albums::available() ) && ( ! isset( Presets::callbacks()[ $name ] ) || Presets::available() ) ? 'available' : 'unavailable',
+				'status'        => $executable ? 'available' : 'unavailable',
 				'description'   => $definition['description'],
 				'readonly'      => ! Contract::is_mutation( $name ),
 				'input_schema'  => $definition['input_schema'],
 				'output_schema' => $definition['output_schema'],
-			);
+			) + Catalog::describe( $name, $executable );
 		}
 		// Semantic families deliberately have no registered or promised future ability name.
 		foreach ( array( 'gallery-mutations', 'album-members-and-lifecycle', 'media-organization', 'storage', 'proofing', 'ai', 'site-administration' ) as $family ) {
@@ -221,10 +246,12 @@ final class Integration {
 			'description' => 'Classic editing and automatic conversion are outside this integration.',
 			'readonly'    => false,
 		);
-		$page         = self::page( $input, count( $operations ) );
+		$page                            = self::page( $input, count( $operations ) );
+		$page['capability_protocol']     = Providers::PROTOCOL;
 		return $page + array(
 			'operations' => array_slice( $operations, ( $page['page'] - 1 ) * $page['per_page'], $page['per_page'] ),
 			'features'   => self::features(),
+			'inventory'  => Catalog::inventory(),
 		);
 	}
 

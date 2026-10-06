@@ -54,6 +54,19 @@ $page_one = $ability->execute( array( 'page' => 1, 'per_page' => 1 ) );
 $page_two = $ability->execute( array( 'page' => 2, 'per_page' => 1 ) );
 modula_e2e_ability_assert( ! is_wp_error( $page_one ) && ! is_wp_error( $page_two ) && 1 === count( $page_one['operations'] ) && $page_one['operations'][0]['name'] !== $page_two['operations'][0]['name'], 'Discovery must page its operation contracts.' );
 modula_e2e_ability_assert( ( 'pro' === getenv( 'MODULA_E2E_MODE' ) ) === $result['features']['compatible_pro'] && 'stored' === $result['features']['license_source'], 'Discovery must report actual mode and stored licensing provenance.' );
+modula_e2e_ability_assert( 1 === (int) $result['capability_protocol'] && 1 === (int) $result['features']['capability_protocol'] && $result['schema_version'] === '1', 'Capability protocol is version 1 and independent of retained mutation schema_version.' );
+modula_e2e_ability_assert( ( 'pro' === getenv( 'MODULA_E2E_MODE' ) ? 'compatible' : 'absent' ) === $result['features']['pro_state'], 'Feature inspection distinguishes absent Pro from Compatible Pro.' );
+$created_contract = null;
+foreach ( $result['inventory'] as $row ) {
+	if ( 'modula/create-gallery' === ( $row['name'] ?? '' ) ) {
+		$created_contract = $row;
+		break;
+	}
+}
+modula_e2e_ability_assert( is_array( $created_contract ) && 'modula-lite-galleries' === $created_contract['provider'] && 'lite' === $created_contract['owner'], 'Free gallery creation uses the Lite galleries provider.' );
+$inventory_names = array_column( $result['inventory'], 'name' );
+modula_e2e_ability_assert( in_array( 'modula/create-gallery', $inventory_names, true ) && in_array( 'modula/create-album', $inventory_names, true ), 'Published inventory names free and premium operations.' );
+modula_e2e_ability_assert( false === in_array( 'modula/generate-attachment-text', $inventory_names, true ) && false === in_array( 'modula/generate-gallery-css', $inventory_names, true ), 'Retired AI generation stays out of the callable inventory.' );
 $reader = wp_get_ability( 'modula/read-gallery' );
 modula_e2e_ability_assert( $reader instanceof WP_Ability, 'Native Beta read must be registered.' );
 $read = $reader->execute( array( 'id' => $id, 'page' => 1, 'per_page' => 1 ) );

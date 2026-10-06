@@ -164,6 +164,35 @@ final class Contract {
 		$gallery['properties']['revision'] = self::revision_schema();
 		$gallery['properties']['public_url'] = array( 'type' => 'string' );
 		$extra = $child ? array( 'id' => array( 'type' => 'integer' ) ) : array( 'targets' => array( 'type' => 'array', 'maxItems' => 25, 'items' => self::outcome_schema( true ) ) );
+		$blocker = self::object(
+			array(
+				'reason'  => array( 'type' => 'string', 'enum' => array( 'needs_pro', 'needs_plan_upgrade', 'needs_enable', 'needs_pro_update', 'needs_service_update', 'dependency_unavailable', 'configuration_required', 'permission_denied', 'unsupported_context' ) ),
+				'feature' => array( 'type' => 'string' ),
+				'path'    => array( 'type' => 'string' ),
+				'value'   => array( 'type' => array( 'string', 'integer', 'boolean' ) ),
+				'remedy'  => self::object(
+					array(
+						'action'      => array( 'type' => 'string' ),
+						'explanation' => array( 'type' => 'string' ),
+						'destination' => array( 'type' => 'string' ),
+					),
+					array( 'action', 'explanation' )
+				),
+			),
+			array( 'reason', 'feature', 'remedy' )
+		);
+		$recommendation = self::object(
+			array(
+				'id'          => array( 'type' => 'string' ),
+				'feature'     => array( 'type' => 'string' ),
+				'message'     => array( 'type' => 'string' ),
+				'relevance'   => array( 'type' => 'string' ),
+				'action'      => array( 'type' => 'string' ),
+				'destination' => array( 'type' => 'string' ),
+				'hint'        => array( 'type' => 'string', 'enum' => array( 'after_result' ) ),
+			),
+			array( 'id', 'feature', 'message', 'hint' )
+		);
 		return self::object( $extra + array(
 			'schema_version' => array( 'type' => 'string', 'enum' => array( self::VERSION ) ),
 			'request_id' => array( 'type' => 'string' ),
@@ -195,6 +224,8 @@ final class Contract {
 			'membership' => self::object( array( 'object_id' => array( 'type' => 'integer' ), 'object_type' => array( 'type' => 'string' ), 'folder_id' => array( 'type' => 'integer' ) ), array( 'object_id', 'object_type', 'folder_id' ) ),
 			'revision' => self::revision_schema(),
 			'deleted_id' => array( 'type' => 'integer' ),
+			'blockers' => array( 'type' => 'array', 'items' => $blocker ),
+			'recommendation' => $recommendation,
 		), array( 'schema_version', 'request_id', 'operation', 'status', 'code', 'message', 'reconciliation' ) );
 	}
 
@@ -212,15 +243,29 @@ final class Contract {
 		$operation = self::object( array(
 			'name' => array( 'type' => 'string' ), 'status' => array( 'type' => 'string', 'enum' => array( 'available', 'planned', 'unavailable' ) ),
 			'description' => array( 'type' => 'string' ), 'readonly' => array( 'type' => 'boolean' ),
+			'owner' => array( 'type' => 'string', 'enum' => array( 'lite', 'pro' ) ),
+			'lifecycle' => array( 'type' => 'string', 'enum' => array( 'active', 'retired' ) ),
+			'availability' => array( 'type' => 'string', 'enum' => array( 'executable', 'explanatory', 'planned' ) ),
+			'provider' => array( 'type' => 'string' ),
+			'features' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+			'plans' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+			'blockers' => array( 'type' => 'array' ),
 			// These are JSON schemas, rather than arbitrary stored object data.
 			'input_schema' => array( 'type' => 'object' ), 'output_schema' => array( 'type' => 'object' ),
 		), array( 'name', 'status', 'description', 'readonly' ) );
-		$feature = self::object( array( 'available' => array( 'type' => 'boolean' ), 'enabled' => array( 'type' => 'boolean' ) ), array( 'available', 'enabled' ) );
+		$feature = self::object( array( 'available' => array( 'type' => 'boolean' ), 'enabled' => array( 'type' => 'boolean' ), 'service_ready' => array( 'type' => 'boolean' ) ), array( 'available', 'enabled' ) );
 		$features = self::object( array(
 			'lite_version' => array( 'type' => 'string' ), 'pro_version' => array( 'type' => 'string' ),
-			'compatible_pro' => array( 'type' => 'boolean' ), 'license_status' => array( 'type' => 'string' ),
+			'compatible_pro' => array( 'type' => 'boolean' ),
+			'pro_state' => array( 'type' => 'string', 'enum' => array( 'absent', 'incompatible', 'compatible' ) ),
+			'service_ready' => array( 'type' => 'boolean' ),
+			'license_status' => array( 'type' => 'string' ),
 			'license_source' => array( 'type' => 'string', 'enum' => array( 'stored' ) ),
 			'extensions' => array( 'type' => 'object', 'additionalProperties' => $feature ),
+			'folders_ready' => array( 'type' => 'boolean' ),
+			'capability_protocol' => array( 'type' => 'integer' ),
+			'plan_map_consistent' => array( 'type' => 'boolean' ),
+			'authorization_scope' => array( 'type' => 'string' ),
 		), array( 'lite_version', 'pro_version', 'compatible_pro', 'license_status', 'license_source', 'extensions' ) );
 		$lifecycle = array();
 		foreach ( Lifecycle::operations() as $name ) {
@@ -239,12 +284,12 @@ final class Contract {
 			'modula/recover-request' => array( 'label' => 'Recover a Modula request', 'description' => 'Read an actor/site-isolated request outcome with current permissions. Expired and interrupted identities cannot execute anew.',
 				'input_schema' => self::object( array( 'request_id' => self::request_id_schema() ), array( 'request_id' ) ), 'output_schema' => self::outcome_schema() ),
 			'modula/discover' => array( 'label' => 'Discover Modula operations', 'description' => 'Read operation contracts and stored feature availability. Discovery does not authorize a target.',
-				'input_schema' => self::object( $page ) + array( 'default' => array( 'page' => 1, 'per_page' => 20 ) ), 'output_schema' => self::object( self::page_output() + array( 'operations' => array( 'type' => 'array', 'items' => $operation ), 'features' => $features ), array_merge( array_keys( self::page_output() ), array( 'operations', 'features' ) ) ) ),
+				'input_schema' => self::object( $page ) + array( 'default' => array( 'page' => 1, 'per_page' => 20 ) ), 'output_schema' => self::object( self::page_output() + array( 'capability_protocol' => array( 'type' => 'integer' ), 'operations' => array( 'type' => 'array', 'items' => $operation ), 'features' => $features, 'inventory' => array( 'type' => 'array' ) ), array_merge( array_keys( self::page_output() ), array( 'operations', 'features' ) ) ) ),
 			'modula/list-galleries' => array( 'label' => 'List Beta galleries', 'description' => 'List Beta galleries the actor can administer, with access-filtered totals and pagination.',
 				'input_schema' => self::object( $list_input ) + array( 'default' => array( 'page' => 1, 'per_page' => 20 ) ), 'output_schema' => self::object( self::page_output() + array( 'galleries' => array( 'type' => 'array', 'items' => self::gallery_schema() ) ), array_merge( array_keys( self::page_output() ), array( 'galleries' ) ) ) ),
 			'modula/read-gallery' => array( 'label' => 'Read a Beta gallery', 'description' => 'Read safe grouped settings and a page of stored permitted items, without repairs or provider requests.',
 				'input_schema' => self::object( $page + array( 'id' => array( 'type' => 'integer', 'minimum' => 1 ) ), array( 'id' ) ),
-				'output_schema' => self::object( self::page_output() + array( 'gallery' => $read_gallery, 'items' => array( 'type' => 'array', 'items' => self::item_schema() ) ), array_merge( array_keys( self::page_output() ), array( 'gallery', 'items' ) ) ) ),
+				'output_schema' => self::object( self::page_output() + array( 'gallery' => $read_gallery, 'items' => array( 'type' => 'array', 'items' => self::item_schema() ), 'request_id' => array( 'type' => 'string' ), 'operation' => array( 'type' => 'string' ), 'code' => array( 'type' => 'string' ), 'message' => array( 'type' => 'string' ), 'blockers' => array( 'type' => 'array' ), 'reconciliation' => array( 'type' => 'string' ) ), array_merge( array_keys( self::page_output() ), array( 'gallery', 'items' ) ) ) ),
 		);
 	}
 }

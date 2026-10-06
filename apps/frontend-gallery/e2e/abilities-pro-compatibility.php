@@ -35,27 +35,7 @@ $modula    = array_values(
 	)
 );
 if ( ! $activates ) {
-	remove_filter( 'pre_http_request', $deny_network );
-	compatibility_check( array() === $modula, 'Abilities stay unregistered unless Pro is 3.0.12 or newer.' );
-	$catalog = json_decode( file_get_contents( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json' ), true );
-	$id      = $catalog['galleries']['visible']['id'];
-	$before  = get_post_meta( $id );
-	compatibility_check( $before === get_post_meta( $id ) && 0 === $network, 'Existing gallery stays unchanged and boot makes no provider calls.' );
-	$package = defined( 'MODULA_PRO_PATH' ) ? MODULA_PRO_PATH : '';
-	modula_e2e_output(
-		array(
-			'profile'           => $profile,
-			'pro_version'       => defined( 'MODULA_PRO_VERSION' ) ? MODULA_PRO_VERSION : '',
-			'package_path'      => $package,
-			'extensions_source' => class_exists( '\Modula_Pro\Extensions\Extensions' ) ? ( new ReflectionClass( '\Modula_Pro\Extensions\Extensions' ) )->getFileName() : '',
-			'abilities_active'  => false,
-			'registry_count'    => count( $names ),
-			'notice'            => false,
-			'network_calls'     => $network,
-			'checks'            => array( 'abilities_unregistered', 'existing_gallery_preserved', 'no_provider_calls' ),
-		)
-	);
-	return;
+	compatibility_check( in_array( 'modula/create-gallery', $modula, true ) && in_array( 'modula/discover', $modula, true ), 'Free gallery abilities register without Pro 3.0.12.' );
 }
 $discovery = compatibility_call( 'discover', array( 'per_page' => 100 ) );
 $settings  = compatibility_call( 'read-site-settings' );
@@ -75,14 +55,14 @@ for ( $page = 2; $page <= $discovery['total_pages']; ++$page ) {
 }
 $operations = array_column( $rows, 'status', 'name' );
 compatibility_check( 'available' === $operations['modula/create-gallery'] && 'available' === $operations['modula/update-site-settings'], 'Independent Lite operations remain available.' );
-$unsupported = in_array( $profile, array( 'old', 'missing-extensions', 'missing-licensing', 'required-argument', 'below-floor', 'absent' ), true );
+$unsupported = in_array( $profile, array( 'missing-extensions', 'missing-licensing', 'required-argument', 'below-floor', 'absent' ), true );
 if ( $unsupported ) {
 	compatibility_check( 'unavailable' === $settings['license_status'] && 'unavailable' === $operations['modula/create-album'] && 'unavailable' === $operations['modula/set-extension'], 'Unsupported Pro operations are advertised unavailable.' );
 }
 $feature_extensions = (array) ( $discovery['features']['extensions'] ?? array() );
 if ( 'missing-writer' === $profile ) {
 	compatibility_check( 'unavailable' === $operations['modula/create-album'], 'Partial album writer cannot be advertised available.' );
-	compatibility_check( empty( $feature_extensions['modula-albums']['available'] ), 'Discovery features agree with album service contract.' );
+	compatibility_check( empty( $feature_extensions['modula-albums']['service_ready'] ), 'Discovery features agree with album service contract.' );
 }
 foreach ( array(
 	'missing-uploader'  => array( 'modula/sync-instagram-gallery', 'modula-instagram' ),
@@ -90,7 +70,7 @@ foreach ( array(
 ) as $missing => $pair ) {
 	if ( $profile === $missing ) {
 		compatibility_check( 'unavailable' === ( $operations[ $pair[0] ] ?? '' ), 'Incomplete effect services cannot be admitted.' );
-		compatibility_check( empty( $feature_extensions[ $pair[1] ]['available'] ), 'Discovery features agree with effect service contract: ' . $pair[1] );
+		compatibility_check( empty( $feature_extensions[ $pair[1] ]['service_ready'] ), 'Discovery features agree with effect service contract: ' . $pair[1] );
 	}
 }
 if ( 'current' === $profile ) {
@@ -103,7 +83,7 @@ if ( 'current' === $profile ) {
 		'modula-image-proofing' => 'modula/read-proofing',
 	) as $slug => $operation ) {
 		$status = (array) $discovery['features']['extensions'];
-		if ( ! empty( $status[ $slug ]['available'] ) && ! empty( $status[ $slug ]['enabled'] ) ) {
+		if ( ! empty( $status[ $slug ]['available'] ) && ! empty( $status[ $slug ]['enabled'] ) && ! empty( $status[ $slug ]['service_ready'] ) ) {
 			compatibility_check( 'available' === ( $operations[ $operation ] ?? '' ), 'Healthy enabled/entitled extension remains available: ' . $slug );
 		}
 	}

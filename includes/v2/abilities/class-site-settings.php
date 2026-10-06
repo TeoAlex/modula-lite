@@ -28,7 +28,7 @@ final class Site_Settings {
 		$standalone = Contract::object( array( 'enable_rewrite' => $toggle, 'slug' => array( 'type' => 'string', 'maxLength' => 100, 'pattern' => '^[a-z0-9]+(?:-[a-z0-9]+)*$' ) ) );
 		$compression = array( 'type' => 'string', 'enum' => array( 'lossless', 'lossy', 'glossy', 'disabled' ) );
 		return Contract::object( array(
-		'modula_image_licensing_option' => Contract::object( array( 'image_licensing_author' => $text, 'image_licensing_company' => $text, 'image_licensing' => array( 'type' => 'string', 'enum' => array_keys( \Modula_Helper::get_image_licenses() ) ), 'display_with_description' => array( 'type' => 'boolean' ) ) ),
+		'modula_image_licensing_option' => Contract::object( array( 'image_licensing_author' => $text, 'image_licensing_company' => $text, 'image_licensing' => array( 'type' => 'string', 'enum' => class_exists( 'Modula_Helper' ) ? array_keys( \Modula_Helper::get_image_licenses() ) : array( 'none' ) ), 'display_with_description' => array( 'type' => 'boolean' ) ) ),
 		'modula_standalone' => Contract::object( array( 'gallery' => $standalone, 'album' => $standalone ) ),
 		'modula_speedup' => Contract::object( array( 'enable_optimization' => $toggle, 'thumbnail_optimization' => $compression, 'lightbox_optimization' => $compression ) ),
 		'mas_gallery_link' => array( 'type' => 'string', 'maxLength' => 100, 'pattern' => '^[a-zA-Z][a-zA-Z0-9_-]*$' ),
