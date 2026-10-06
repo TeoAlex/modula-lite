@@ -90,6 +90,10 @@ final class Pro_Dependency {
 		if ( isset( $transfers[ $name ] ) ) {
 			return self::methods( '\Modula_Pro\Abilities\Transfer_Executor', $transfers[ $name ] );
 		}
+		$bound = Bound::executor_methods();
+		if ( isset( $bound[ $name ] ) ) {
+			return self::methods( '\Modula_Pro\Abilities\Bound_Executor', $bound[ $name ] );
+		}
 		return true;
 	}
 

@@ -48,6 +48,12 @@ final class Availability {
 		if ( in_array( $name, Transfers::names(), true ) && 'compatible' === $snapshot['pro_state'] && Transfers::inspect_ready() && ! Storage::entitled() ) {
 			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for folder offload, onload and library offload.', 'modula-best-grid-gallery' ) );
 		}
+		if ( in_array( $name, Bound::names(), true ) && ! Bound::services_ready() ) {
+			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
+		}
+		if ( in_array( $name, Bound::names(), true ) && 'compatible' === $snapshot['pro_state'] && Bound::services_ready() && ! Bound::entitled() ) {
+			$blockers[] = self::blocker( 'configuration_required', 'modula-pro', 'configure_service', __( 'Bound galleries require the current Compatible Pro host entitlement.', 'modula-best-grid-gallery' ) );
+		}
 		return self::unique( $blockers );
 	}
 

@@ -179,6 +179,33 @@ if ( 'absent' === $mode ) {
 	);
 	$read_valid  = rest_validate_value_from_schema( $read_reject, $read_schema, 'output' );
 	compatibility_assert( true === $read_valid, 'Transfer read rejection matches the admitted output schema.' . ( is_wp_error( $read_valid ) ? ' ' . $read_valid->get_error_message() : '' ) );
+	foreach ( \Modula\V2\Abilities\Bound::names() as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Bound gallery operation registers without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-bound-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Bound galleries explain without a Pro executor: ' . $name );
+	}
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Abilities\\Bound_Executor', false ), 'Lite boot does not load the bound gallery executor.' );
+	$bound_schema = \Modula\V2\Abilities\Bound::definitions()[ \Modula\V2\Abilities\Bound::READ ]['output_schema'];
+	$bound_reject = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => \Modula\V2\Abilities\Bound::READ,
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This bound gallery operation is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-pro',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$bound_valid  = rest_validate_value_from_schema( $bound_reject, $bound_schema, 'output' );
+	compatibility_assert( true === $bound_valid, 'Bound gallery read rejection matches the admitted output schema.' . ( is_wp_error( $bound_valid ) ? ' ' . $bound_valid->get_error_message() : '' ) );
 	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
 	$list_reject = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,

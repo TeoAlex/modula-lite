@@ -18,27 +18,38 @@ final class Bound {
 	public const EXCLUDE = 'modula/update-bound-exclusions';
 	public static function mutations(): array {
 		return array( self::CREATE, self::EXCLUDE ); }
+	/** @return array<int,string> */
+	public static function names(): array {
+		return array( self::SOURCE, self::READ, self::CREATE, self::EXCLUDE ); }
+	/**
+	 * Signature contract for the Pro bound-gallery executor. Lite checks it without constructing Pro.
+	 *
+	 * @return array<string,array<string,int>>
+	 */
+	public static function executor_methods(): array {
+		return array_fill_keys( self::names(), array( 'run' => 2 ) ); }
+	public static function can_invoke( $input = array() ): bool {
+		return Media_Folders::can_manage() || Integration::can_discover(); }
+	public static function services_ready(): bool {
+		return class_exists( Bound_Gallery::class ) && class_exists( Mutation_Lock::class ) && Folders_Dependency::available(); }
+	public static function entitled(): bool {
+		return class_exists( Bound_Gallery::class ) && Bound_Gallery::is_entitled(); }
 	public static function callbacks(): array {
-		return array(
-			self::SOURCE  => array( self::class, 'source' ),
-			self::READ    => array( self::class, 'read' ),
-			self::CREATE  => array( self::class, 'create' ),
-			self::EXCLUDE => array( self::class, 'exclude' ),
-		); }
+		return Bound_Explanation::callbacks_for( self::names() ); }
 	public static function abilities(): array {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'permission'   => array( self::class, 'available' ),
+				'permission'   => array( self::class, 'can_invoke' ),
 				'available'    => array( self::class, 'available' ),
 				'requires_pro' => true,
 				'dependency'   => 'folders',
-				'mcp_public'   => array( Folders_Dependency::class, 'mcp_folders' ),
+				'mcp_public'   => array( Folders_Dependency::class, 'mcp_bound' ),
 			)
 		);
 	}
 	public static function available(): bool {
-		return Media_Folders::can_manage() && class_exists( Bound_Gallery::class ) && Bound_Gallery::is_entitled() && class_exists( Mutation_Lock::class ); }
+		return Media_Folders::can_manage() && self::services_ready() && self::entitled(); }
 	private static function target_schema(): array {
 		return Contract::object(
 			array(
@@ -108,29 +119,33 @@ final class Bound {
 		foreach ( $defs as $name => $props ) {
 			$output = Contract::outcome_schema();
 			if ( self::SOURCE === $name ) {
-				$output = Contract::object(
-					array(
-						'schema_version'  => array( 'type' => 'string' ),
-						'revision'        => Contract::revision_schema(),
-						'attachment_ids'  => $ids,
-						'unknown_objects' => array( 'type' => 'integer' ),
-					),
-					array( 'schema_version', 'revision', 'attachment_ids', 'unknown_objects' )
+				$output = Contract::admitting(
+					Contract::object(
+						array(
+							'schema_version'  => array( 'type' => 'string' ),
+							'revision'        => Contract::revision_schema(),
+							'attachment_ids'  => $ids,
+							'unknown_objects' => array( 'type' => 'integer' ),
+						),
+						array( 'schema_version', 'revision', 'attachment_ids', 'unknown_objects' )
+					)
 				); }
 			if ( self::READ === $name ) {
-				$output = Contract::object(
-					array(
-						'schema_version' => array( 'type' => 'string' ),
-						'revision'       => Contract::revision_schema(),
-						'gallery'        => Contract::gallery_schema(),
-						'target'         => self::target_schema(),
-						'exclusions'     => $ids,
-						'items'          => array(
-							'type'  => 'array',
-							'items' => Contract::item_schema(),
+				$output = Contract::admitting(
+					Contract::object(
+						array(
+							'schema_version' => array( 'type' => 'string' ),
+							'revision'       => Contract::revision_schema(),
+							'gallery'        => Contract::gallery_schema(),
+							'target'         => self::target_schema(),
+							'exclusions'     => $ids,
+							'items'          => array(
+								'type'  => 'array',
+								'items' => Contract::item_schema(),
+							),
 						),
-					),
-					array( 'schema_version', 'revision', 'gallery', 'target', 'exclusions', 'items' )
+						array( 'schema_version', 'revision', 'gallery', 'target', 'exclusions', 'items' )
+					)
 				); }
 			$defs[ $name ] = array(
 				'label'         => str_replace( '-', ' ', substr( $name, 7 ) ),
@@ -145,6 +160,15 @@ final class Bound {
 	private static function inspect( array $target, bool $lock = false ): array {
 		if ( ! self::available() ) {
 			throw new \DomainException( 'current_permission_denied' ); }
+		return self::source_membership( $target, $lock );
+	}
+	/**
+	 * Source membership without the commercial gate. Recovery uses this so absent Pro does not hide an authorized result.
+	 *
+	 * @param array<string,mixed> $target
+	 * @return array{ids:array<int,int>,unknown:array<int,string>,revision:string}
+	 */
+	private static function source_membership( array $target, bool $lock = false ): array {
 		$org     = Revision::organization( $lock );
 		$ids     = array();
 		$keys    = array();
@@ -200,6 +224,9 @@ final class Bound {
 		);
 	}
 	public static function source( array $input ) {
+		$blocked = self::blocked( self::SOURCE, $input );
+		if ( null !== $blocked ) {
+			return $blocked; }
 		try {
 			$source = self::inspect( $input['target'] );
 			return array(
@@ -228,6 +255,9 @@ final class Bound {
 	private static function revision( int $id, array $source, bool $lock = false ): string {
 		return hash( 'sha256', Revision::state( $id, $lock ) . $source['revision'] ); }
 	public static function read( array $input ) {
+		$blocked = self::blocked( self::READ, $input );
+		if ( null !== $blocked ) {
+			return $blocked; }
 		try {
 			$id       = $input['id'];
 			$target   = self::target( $id );
@@ -252,20 +282,148 @@ final class Bound {
 			return new \WP_Error( 'modula_bound_unavailable', 'Current bound gallery and source access required; retry inspection if the source changed.' ); }
 	}
 	public static function can_recover( array $record ): bool {
-		if ( ! self::available() || ( self::CREATE === $record['operation'] && ! Creation::can_create( $record['publication'] ) ) || ( $record['target'] && ! Integration::can_read_post( $record['target'] ) ) ) {
+		if ( ! Media_Folders::can_manage() || ! self::services_ready() ) {
+			return false; }
+		$operation = isset( $record['operation'] ) && is_string( $record['operation'] ) ? $record['operation'] : '';
+		if ( self::CREATE === $operation && ! Creation::can_create( self::publication_status( $record ) ) ) {
+			return false; }
+		$target_id = isset( $record['target'] ) ? (int) $record['target'] : 0;
+		if ( $target_id && ! Integration::can_read_post( $target_id ) ) {
+			return false; }
+		if ( ! isset( $record['bind_target'] ) || ! is_array( $record['bind_target'] ) ) {
 			return false; }
 		try {
-			if ( isset( $record['bind_target'] ) ) {
-				self::inspect( $record['bind_target'] );
-			} return true;
+			self::source_membership( $record['bind_target'] );
+			return true;
 		} catch ( \Throwable $error ) {
 			return false; }
+	}
+	/**
+	 * Commercial blockers only after gallery and source admission. Unauthorized calls do not receive an upgrade remedy.
+	 *
+	 * @param array<string,mixed> $input
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function explain_blockers( string $name, array $input ): array {
+		if ( ! self::actor_admitted( $name, $input ) ) {
+			return array( self::permission_blocker() );
+		}
+		return Availability::blockers( $name );
+	}
+	/**
+	 * @param array<string,mixed> $input
+	 * @return array<string,mixed>|null
+	 */
+	private static function blocked( string $name, array $input ) {
+		$blockers = self::explain_blockers( $name, $input );
+		if ( ! $blockers ) {
+			return null;
+		}
+		return Bound_Explanation::rejected( $name, $input, $blockers );
+	}
+	/**
+	 * @param array<string,mixed> $input
+	 */
+	private static function actor_admitted( string $name, array $input ): bool {
+		if ( ! Media_Folders::can_manage() ) {
+			return false;
+		}
+		if ( ! self::services_ready() ) {
+			return true;
+		}
+		if ( self::CREATE === $name && ! Creation::can_create( self::publication_status( $input ) ) ) {
+			return false;
+		}
+		if ( self::CREATE === $name || self::SOURCE === $name ) {
+			return self::source_attempt_allowed( $input );
+		}
+		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
+		if ( $id < 1 || ! Integration::can_read_post( $id ) ) {
+			return false;
+		}
+		if ( self::EXCLUDE === $name && ! Update::can_update( $id ) ) {
+			return false;
+		}
+		return self::saved_target_allowed( $id );
+	}
+	/**
+	 * @param array<string,mixed> $record
+	 */
+	private static function publication_status( array $record ): string {
+		if ( isset( $record['publication'] ) && is_string( $record['publication'] ) ) {
+			return $record['publication'];
+		}
+		if ( isset( $record['status'] ) && is_string( $record['status'] ) ) {
+			return $record['status'];
+		}
+		return '';
+	}
+	/**
+	 * @param array<string,mixed> $input
+	 */
+	private static function source_attempt_allowed( array $input ): bool {
+		$target = isset( $input['target'] ) && is_array( $input['target'] ) ? $input['target'] : array();
+		$type   = isset( $target['type'] ) && is_string( $target['type'] ) ? $target['type'] : '';
+		if ( 'media_folder' === $type ) {
+			return self::folder_attempt_allowed( $target );
+		}
+		if ( 'remote_prefix' === $type ) {
+			return self::prefix_attempt_allowed( $target );
+		}
+		return false;
+	}
+	/**
+	 * @param array<string,mixed> $target
+	 */
+	private static function folder_attempt_allowed( array $target ): bool {
+		$folder_id = isset( $target['folder_id'] ) ? (int) $target['folder_id'] : 0;
+		if ( $folder_id < 1 || isset( $target['connection_id'] ) || isset( $target['prefix'] ) || ! class_exists( Folders_Controller::class ) ) {
+			return false;
+		}
+		if ( ! Folders_Controller::service()->find( $folder_id ) ) {
+			return false;
+		}
+		return Creation::can_use_attachments( Bound_Gallery::direct_attachment_ids( $folder_id ) );
+	}
+	/**
+	 * Local connection lookup only. Prefix listing stays on the open gate so a blocked call does not touch the provider.
+	 *
+	 * @param array<string,mixed> $target
+	 */
+	private static function prefix_attempt_allowed( array $target ): bool {
+		$connection_id = isset( $target['connection_id'] ) && is_string( $target['connection_id'] ) ? $target['connection_id'] : '';
+		if ( '' === $connection_id || isset( $target['folder_id'] ) || ! class_exists( Connections_Controller::class ) ) {
+			return false;
+		}
+		return (bool) Connections_Controller::service()->find( $connection_id );
+	}
+	private static function saved_target_allowed( int $id ): bool {
+		try {
+			$target = self::target( $id );
+		} catch ( \Throwable $error ) {
+			return false;
+		}
+		return self::source_attempt_allowed( array( 'target' => $target ) );
+	}
+	/** @return array<string,mixed> */
+	private static function permission_blocker(): array {
+		return array(
+			'reason'  => 'permission_denied',
+			'feature' => 'bound-gallery',
+			'remedy'  => array(
+				'action'      => 'contact_administrator',
+				'explanation' => __( 'Current gallery and source permissions are required. An upgrade does not grant this access.', 'modula-best-grid-gallery' ),
+			),
+		);
 	}
 	public static function create( array $input ): array {
 		return self::execute( $input, self::CREATE ); }
 	public static function exclude( array $input ): array {
 		return self::execute( $input, self::EXCLUDE ); }
 	private static function execute( array $input, string $operation ): array {
+		$blocked = self::blocked( $operation, $input );
+		if ( null !== $blocked ) {
+			return $blocked; }
 		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing; }

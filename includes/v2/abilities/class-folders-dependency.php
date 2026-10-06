@@ -43,6 +43,11 @@ final class Folders_Dependency {
 		return true;
 	}
 
+	/** Keep bound-gallery tools listed so Lite can explain a closed host gate. */
+	public static function mcp_bound(): bool {
+		return true;
+	}
+
 	/** Check the services and storage used by the existing operation family. */
 	public static function available( string $family = 'folders' ): bool {
 		if ( ! self::loaded() ) {
