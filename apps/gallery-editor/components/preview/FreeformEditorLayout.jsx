@@ -134,23 +134,31 @@ function FreeformEditorSurface({
 				cancel();
 			}
 		};
+		const cancelPointer = (event) => {
+			if (event.pointerId === gestureRef.current?.pointerId) {
+				cancel();
+			}
+		};
 		window.addEventListener('pointermove', move);
+		// Capture can be lost just before release; the matching window pointerup still completes it.
 		window.addEventListener('pointerup', finish);
-		window.addEventListener('pointercancel', cancel);
-		window.addEventListener('lostpointercapture', cancel);
+		window.addEventListener('pointercancel', cancelPointer);
 		window.addEventListener('blur', cancel);
 		// Item sidebars consume Escape in capture; cancel the live gesture there too.
 		window.addEventListener('keydown', key, true);
 		return () => {
 			window.removeEventListener('pointermove', move);
 			window.removeEventListener('pointerup', finish);
-			window.removeEventListener('pointercancel', cancel);
-			window.removeEventListener('lostpointercapture', cancel);
+			window.removeEventListener('pointercancel', cancelPointer);
 			window.removeEventListener('blur', cancel);
 			window.removeEventListener('keydown', key, true);
 		};
 	}, [cancel, form, undoRedo]);
 	const start = (event, placement) => {
+		const activeGesture = gestureRef.current;
+		if (activeGesture && event.pointerId !== activeGesture.pointerId) {
+			return;
+		}
 		if (
 			!editable ||
 			event.button !== 0 ||

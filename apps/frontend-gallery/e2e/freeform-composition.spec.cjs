@@ -256,14 +256,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 	}
 });
 
-test('Freeform autosave acknowledgement preserves an active resize and the latest composition', async ({
-	page,
-	evidence,
-}) => {
-	await openEditor(page);
-	if (process.env.MODULA_E2E_MODE !== 'pro') {
-		return;
-	}
+async function prepareThreeTileFreeform(page) {
 	const rows = (await catalogRows(page)).slice(0, 3);
 	await settings(page, {
 		general: { type: 'grid', width: '100%', shuffle: false },
@@ -284,6 +277,18 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 		freeform: { placements },
 	});
 	await page.reload();
+	return placements;
+}
+
+test('Freeform autosave acknowledgement preserves an active resize and the latest composition', async ({
+	page,
+	evidence,
+}) => {
+	await openEditor(page);
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		return;
+	}
+	await prepareThreeTileFreeform(page);
 	const surface = page.locator('.modula-freeform');
 	const tiles = surface.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(3);
@@ -384,6 +389,237 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 			await evidence.closeVisitor(visitor);
 		}
 	} finally {
+		await held.close();
+	}
+});
+
+// Native start/movement; terminal ordering below is deliberately controlled.
+async function beginReleaseGesture(page, target, dx, dy) {
+	await target.scrollIntoViewIfNeeded();
+	await target.evaluate((node) => {
+		node.addEventListener(
+			'pointerdown',
+			(event) => {
+				node.dataset.e2ePointerId = String(event.pointerId);
+			},
+			{ once: true }
+		);
+	});
+	const box = await target.boundingBox();
+	const x = box.x + box.width / 2;
+	const y = box.y + box.height / 2;
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	const pointerId = Number(await target.getAttribute('data-e2e-pointer-id'));
+	await target.evaluate((node) =>
+		node.removeAttribute('data-e2e-pointer-id')
+	);
+	await page.mouse.move(x + dx, y + dy);
+	return { pointerId, clientX: x + dx, clientY: y + dy };
+}
+
+async function terminalEvents(page, pointer, types) {
+	await page.evaluate(
+		({ pointer, types }) => {
+			for (const type of types) {
+				window.dispatchEvent(
+					new PointerEvent(type, { ...pointer, bubbles: true })
+				);
+			}
+		},
+		{ pointer, types }
+	);
+}
+
+test('Freeform prompt release survives capture loss exactly once through history and persistence', async ({
+	page,
+	evidence,
+}) => {
+	await openEditor(page);
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		return;
+	}
+	const placements = await prepareThreeTileFreeform(page);
+	const surface = page.locator('.modula-freeform');
+	const tiles = surface.locator('[data-modula-freeform-item]');
+	await expect(tiles).toHaveCount(3);
+	const indicator = page.locator(
+		'.modula-gallery-takeover__topbar-save-status'
+	);
+	const guide = page.locator('[data-modula-grid-guide]');
+	await expect(indicator).toHaveText('Saved');
+	const held = await holdNextSave(page);
+	let completed;
+	try {
+		const releases = [
+			{ handle: null, lossFirst: true },
+			{ handle: null, lossFirst: false },
+			{ handle: 'se', lossFirst: true },
+			{ handle: 'se', lossFirst: false },
+		];
+		for (const [index, release] of releases.entries()) {
+			const before = await rects(tiles);
+			const pitch = ((await surface.boundingBox()).width + 10) / 24;
+			const target = release.handle
+				? tiles
+						.first()
+						.locator(`[data-freeform-resize="${release.handle}"]`)
+				: tiles.first();
+			const pointer = await beginReleaseGesture(
+				page,
+				target,
+				pitch * 2,
+				pitch * 2
+			);
+			const live = await rects(tiles);
+			expect(live[0]).not.toEqual(before[0]);
+			expect(live.slice(1)).toEqual(before.slice(1));
+			const otherPointer = {
+				...pointer,
+				pointerId: pointer.pointerId + 1,
+			};
+			await target.evaluate((node, pointer) => {
+				node.dispatchEvent(
+					new PointerEvent('pointerdown', {
+						...pointer,
+						button: 0,
+						bubbles: true,
+					})
+				);
+			}, otherPointer);
+			await terminalEvents(page, otherPointer, [
+				'pointermove',
+				'pointercancel',
+				'pointerup',
+				'lostpointercapture',
+			]);
+			await expect(guide).toBeVisible();
+			await expect.poll(() => rects(tiles)).toEqual(live);
+			if (release.lossFirst) {
+				await terminalEvents(page, pointer, ['lostpointercapture']);
+				await expect(guide).toBeVisible();
+			}
+			if (index === 0) {
+				await expect(indicator).toHaveText('Saved');
+				expect((await readSettings(page)).freeform.placements).toEqual(
+					placements
+				);
+			}
+			if (index === 2) {
+				// Acknowledging A must preserve completed B and the provisional resize C.
+				await held.release();
+				await expect(guide).toBeVisible();
+				await expect.poll(() => rects(tiles)).toEqual(live);
+			}
+			await terminalEvents(page, pointer, [
+				'pointerup',
+				'lostpointercapture',
+				'pointerup',
+				'pointercancel',
+			]);
+			await page.mouse.up();
+			await expect.poll(() => rects(tiles)).toEqual(live);
+			await expect(guide).toHaveCount(0);
+			if (index === 0) {
+				await expect(indicator).toHaveText('Unsaved changes', {
+					timeout: 350,
+				});
+			}
+			const label = release.handle ? 'Resize tile' : 'Move tile';
+			await page
+				.getByRole('button', { name: new RegExp(`^Undo: ${label}`) })
+				.click();
+			await expect.poll(() => rects(tiles)).toEqual(before);
+			if (index === 0) {
+				await expect(
+					page.getByRole('button', { name: 'Undo', exact: true })
+				).toBeDisabled();
+			}
+			await page
+				.getByRole('button', { name: new RegExp(`^Redo: ${label}`) })
+				.click();
+			await expect.poll(() => rects(tiles)).toEqual(live);
+			completed = live;
+			if (index === 0) {
+				await held.received;
+				await expect(indicator).toHaveText('Saving…');
+			}
+		}
+		await expect(indicator).toHaveText('Saved');
+		const saved = await readSettings(page);
+		expect(saved.freeform.placements[0]).toEqual({
+			...placements[0],
+			x: 4,
+			y: 4,
+			w: 10,
+			h: 8,
+		});
+		expect(saved.freeform.placements.slice(1)).toEqual(placements.slice(1));
+		for (const cancellation of ['Escape', 'pointercancel', 'blur']) {
+			const pointer = await beginReleaseGesture(
+				page,
+				tiles.first(),
+				0,
+				65
+			);
+			await terminalEvents(page, pointer, ['lostpointercapture']);
+			await expect(guide).toBeVisible();
+			switch (cancellation) {
+				case 'Escape':
+					await page.keyboard.press('Escape');
+					break;
+				case 'pointercancel':
+					await terminalEvents(page, pointer, ['pointercancel']);
+					break;
+				case 'blur':
+					await page.evaluate(() =>
+						window.dispatchEvent(new Event('blur'))
+					);
+					break;
+				default:
+					throw new Error(`Unknown cancellation: ${cancellation}`);
+			}
+			await terminalEvents(page, pointer, [
+				'pointerup',
+				'lostpointercapture',
+			]);
+			await page.mouse.up();
+			await expect(guide).toHaveCount(0);
+			await expect.poll(() => rects(tiles)).toEqual(completed);
+			await expect(indicator).toHaveText('Saved');
+		}
+		await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
+		expect((await rects(tiles))[0].w).toBeLessThan(completed[0].w);
+		await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
+		await expect.poll(() => rects(tiles)).toEqual(completed);
+		await expect(indicator).toHaveText('Saved');
+		await tiles.last().click();
+		await expect(
+			tiles
+				.last()
+				.locator('.modula-gallery-preview-item-admin__select-hit')
+		).toHaveAttribute('aria-pressed', 'true');
+		await evidence.capture(page, 'freeform-safe-release-completed');
+		await page.reload();
+		await expect.poll(() => rects(tiles)).toEqual(completed);
+		expect((await readSettings(page)).freeform.placements).toEqual(
+			saved.freeform.placements
+		);
+		const visitor = await evidence.anonymous();
+		try {
+			const publicPage = await visitor.newPage();
+			await publicPage.goto(catalog.pages.visible);
+			await assertDevicePaint(
+				publicPage.locator(`#modula-${gallery.id} .modula-freeform`),
+				saved.freeform.placements,
+				'desktop'
+			);
+			await evidence.capture(publicPage, 'freeform-safe-release-visitor');
+		} finally {
+			await evidence.closeVisitor(visitor);
+		}
+	} finally {
+		await page.mouse.up();
 		await held.close();
 	}
 });

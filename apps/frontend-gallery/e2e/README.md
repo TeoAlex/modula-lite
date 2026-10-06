@@ -133,6 +133,14 @@ successful item save and recovery of the current document. Successful writes
 remain real; only acknowledgement timing and the single failed request are
 controlled. The source gallery is never used; all changes stay in the owned
 visible fixture and normal runner cleanup.
+The safe-release continuation uses `--grep 'Freeform prompt release'`. Pro checks
+short drag/resize with both capture-loss/release orders, pointer identity,
+repeated terminal events, one-step Undo/Redo and genuine cancellation, then real
+save/reopen and anonymous geometry. Starts and movement use browser mouse input;
+terminal ordering is deliberately dispatched to reproduce the observed
+`lostpointercapture` before `pointerup`. This controlled sequence is distinct
+from the separate native in-app Browser replay. It reuses the owned visible
+gallery, authentication, evidence and cleanup; the user's gallery is not a fixture.
 Freeform rows carry an optional gallery-local `freeformId`; legacy IDs are
 projected without read-time persistence, then pinned on writes. Presets retain
 the target composition, and `_modula_freeform_placements` carries dormant geometry
