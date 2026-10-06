@@ -29,7 +29,7 @@ final class Folders_Dependency {
 	}
 
 	public static function mcp_transfers(): bool {
-		return self::available( 'usage' ) && method_exists( '\WPChill\Folders\Storage\Folder_Transfer_State', 'retained' );
+		return true;
 	}
 
 	public static function mcp_collections( string $name ): bool {

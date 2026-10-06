@@ -86,6 +86,10 @@ final class Pro_Dependency {
 		if ( isset( $storage[ $name ] ) ) {
 			return self::methods( '\Modula_Pro\Abilities\Storage_Executor', $storage[ $name ] );
 		}
+		$transfers = Transfers::executor_methods();
+		if ( isset( $transfers[ $name ] ) ) {
+			return self::methods( '\Modula_Pro\Abilities\Transfer_Executor', $transfers[ $name ] );
+		}
 		return true;
 	}
 

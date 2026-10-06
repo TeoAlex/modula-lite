@@ -39,8 +39,14 @@ final class Availability {
 		if ( in_array( $name, Storage::names(), true ) && ! Folders_Dependency::available( 'usage' ) ) {
 			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
 		}
+		if ( in_array( $name, Transfers::names(), true ) && ! Transfers::inspect_ready() ) {
+			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
+		}
 		if ( in_array( $name, Storage::names(), true ) && 'compatible' === $snapshot['pro_state'] && Folders_Dependency::available( 'usage' ) && ! Storage::entitled() ) {
-			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for connection inspection, ingest and guarded cloud deletion. Queued transfers remain a separate family.', 'modula-best-grid-gallery' ) );
+			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for connection inspection, ingest and guarded cloud deletion.', 'modula-best-grid-gallery' ) );
+		}
+		if ( in_array( $name, Transfers::names(), true ) && 'compatible' === $snapshot['pro_state'] && Transfers::inspect_ready() && ! Storage::entitled() ) {
+			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for folder offload, onload and library offload.', 'modula-best-grid-gallery' ) );
 		}
 		return self::unique( $blockers );
 	}

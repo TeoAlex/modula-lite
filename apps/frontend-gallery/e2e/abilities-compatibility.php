@@ -152,7 +152,33 @@ if ( 'absent' === $mode ) {
 	);
 	$listing_valid  = rest_validate_value_from_schema( $listing_reject, $listing_schema, 'output' );
 	compatibility_assert( true === $listing_valid, 'Storage list rejection matches the admitted output schema.' . ( is_wp_error( $listing_valid ) ? ' ' . $listing_valid->get_error_message() : '' ) );
-	compatibility_assert( 'modula-lite-legacy-bridge' === \Modula\V2\Abilities\Providers::provider_for( 'modula/start-folder-transfer' ), 'Queued transfers stay on the temporary bridge.' );
+	foreach ( \Modula\V2\Abilities\Transfers::names() as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Transfer operation registers without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-transfer-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Transfers explain without a Pro executor: ' . $name );
+	}
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Abilities\\Transfer_Executor', false ), 'Lite boot does not load the transfer executor.' );
+	$read_schema = \Modula\V2\Abilities\Transfers::definitions()[ \Modula\V2\Abilities\Transfers::READ ]['output_schema'];
+	$read_reject = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => \Modula\V2\Abilities\Transfers::READ,
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This transfer operation is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-pro',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$read_valid  = rest_validate_value_from_schema( $read_reject, $read_schema, 'output' );
+	compatibility_assert( true === $read_valid, 'Transfer read rejection matches the admitted output schema.' . ( is_wp_error( $read_valid ) ? ' ' . $read_valid->get_error_message() : '' ) );
 	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
 	$list_reject = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
