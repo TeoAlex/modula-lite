@@ -82,6 +82,10 @@ final class Pro_Dependency {
 		if ( isset( $collections[ $name ] ) ) {
 			return self::methods( '\Modula_Pro\Abilities\Collection_Executor', $collections[ $name ] );
 		}
+		$storage = Storage::executor_methods();
+		if ( isset( $storage[ $name ] ) ) {
+			return self::methods( '\Modula_Pro\Abilities\Storage_Executor', $storage[ $name ] );
+		}
 		return true;
 	}
 

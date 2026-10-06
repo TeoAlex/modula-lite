@@ -36,6 +36,12 @@ final class Availability {
 		if ( in_array( $name, Collections::premium(), true ) && 'compatible' === $snapshot['pro_state'] && Folders_Dependency::loaded() && ! Collections::entitled() ) {
 			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Folders entitlement is required for collections. Favorites and ordinary media folders stay available without that entitlement.', 'modula-best-grid-gallery' ) );
 		}
+		if ( in_array( $name, Storage::names(), true ) && ! Folders_Dependency::available( 'usage' ) ) {
+			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
+		}
+		if ( in_array( $name, Storage::names(), true ) && 'compatible' === $snapshot['pro_state'] && Folders_Dependency::available( 'usage' ) && ! Storage::entitled() ) {
+			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for connection inspection, ingest and guarded cloud deletion. Queued transfers remain a separate family.', 'modula-best-grid-gallery' ) );
+		}
 		return self::unique( $blockers );
 	}
 

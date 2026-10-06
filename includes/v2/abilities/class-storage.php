@@ -17,28 +17,45 @@ final class Storage {
 	public const INGEST   = 'modula/ingest-storage-object';
 	public const DELETE   = 'modula/delete-storage-object';
 	public const UNINGEST = 'modula/uningest-storage-object';
+
+	/** @return array<int,string> */
+	public static function names(): array {
+		return array_merge( array( self::LISTING, self::BROWSE ), self::mutations() );
+	}
+
+	public static function entitled(): bool {
+		return Folders_Dependency::loaded() && \WPChill\Folders\Plugin::instance()->config()->storage();
+	}
+
+	public static function can_invoke( $input = array() ): bool {
+		return Media_Folders::can_manage() || Integration::can_discover();
+	}
+
+	/**
+	 * Signature contract for the Pro storage executor. Lite checks it without constructing Pro.
+	 *
+	 * @return array<string,array<string,int>>
+	 */
+	public static function executor_methods(): array {
+		return array_fill_keys( self::names(), array( 'run' => 2 ) );
+	}
+
 	public static function mutations(): array {
 		return array( self::INGEST, self::UNINGEST, self::DELETE ); }
 	public static function available(): bool {
-		return Media_Folders::can_manage() && Folders_Dependency::available( 'usage' ) && class_exists( Connections_Controller::class ) && class_exists( Mutation_Lock::class ) && method_exists( S3_Compatible_Source_Group_List_Adapter::class, 'list_page' ) && method_exists( '\WPChill\Folders\Storage\S3_Compatible_Object_Store', 'head' ) && \WPChill\Folders\Plugin::instance()->config()->storage();
+		return Media_Folders::can_manage() && Folders_Dependency::available( 'usage' ) && class_exists( Connections_Controller::class ) && class_exists( Mutation_Lock::class ) && method_exists( S3_Compatible_Source_Group_List_Adapter::class, 'list_page' ) && method_exists( '\WPChill\Folders\Storage\S3_Compatible_Object_Store', 'head' ) && self::entitled();
 	}
 	public static function callbacks(): array {
-		return array(
-			self::LISTING  => array( self::class, 'listing' ),
-			self::BROWSE   => array( self::class, 'browse' ),
-			self::INGEST   => array( self::class, 'ingest' ),
-			self::UNINGEST => array( self::class, 'uningest' ),
-			self::DELETE   => array( self::class, 'delete' ),
-		); }
+		return Storage_Explanation::callbacks_for( self::names() ); }
 	public static function abilities(): array {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'permission'   => array( self::class, 'available' ),
+				'permission'   => array( self::class, 'can_invoke' ),
 				'available'    => array( self::class, 'available' ),
 				'requires_pro' => true,
 				'dependency'   => 'folders',
-				'mcp_public'   => array( Folders_Dependency::class, 'mcp_usage' ),
+				'mcp_public'   => array( Folders_Dependency::class, 'mcp_storage' ),
 			),
 			array(
 				self::UNINGEST => array( 'destructive' => true ),
@@ -96,20 +113,22 @@ final class Storage {
 		$names                 = array(
 			self::LISTING  => array(
 				'input_schema'  => Contract::object( Contract::pagination() ) + array( 'default' => array() ),
-				'output_schema' => Contract::object(
-					Contract::page_output() + $common + array(
-						'connections' => array(
-							'type'  => 'array',
-							'items' => Contract::object(
-								array(
-									'id'   => $connection,
-									'name' => $string,
+				'output_schema' => Contract::admitting(
+					Contract::object(
+						Contract::page_output() + $common + array(
+							'connections' => array(
+								'type'  => 'array',
+								'items' => Contract::object(
+									array(
+										'id'   => $connection,
+										'name' => $string,
+									),
+									array( 'id', 'name' )
 								),
-								array( 'id', 'name' )
 							),
 						),
-					),
-					array( 'schema_version', 'revision', 'page', 'per_page', 'total', 'total_pages', 'connections' )
+						array( 'schema_version', 'revision', 'page', 'per_page', 'total', 'total_pages', 'connections' )
+					)
 				),
 			),
 			self::BROWSE   => array(
@@ -129,15 +148,17 @@ final class Storage {
 					),
 					array( 'connection_id' )
 				),
-				'output_schema' => Contract::object(
-					$common + array(
-						'entries'     => array(
-							'type'  => 'array',
-							'items' => $entry,
+				'output_schema' => Contract::admitting(
+					Contract::object(
+						$common + array(
+							'entries'     => array(
+								'type'  => 'array',
+								'items' => $entry,
+							),
+							'next_cursor' => array( 'type' => 'string' ),
 						),
-						'next_cursor' => array( 'type' => 'string' ),
-					),
-					array( 'schema_version', 'revision', 'entries', 'next_cursor' )
+						array( 'schema_version', 'revision', 'entries', 'next_cursor' )
+					)
 				),
 			),
 			self::INGEST   => array(
@@ -180,6 +201,9 @@ final class Storage {
 		return $names;
 	}
 	public static function listing( array $input ) {
+		$blocked = self::blocked( self::LISTING, $input );
+		if ( null !== $blocked ) {
+			return $blocked; }
 		if ( ! self::available() ) {
 			return new \WP_Error( 'modula_forbidden', 'Storage unavailable.' ); }
 		$rows = array();
@@ -191,6 +215,9 @@ final class Storage {
 		return Media_Folders::page( $input, $rows, 'connections' ) + array( 'revision' => Revision::organization() );
 	}
 	public static function browse( array $input ) {
+		$blocked = self::blocked( self::BROWSE, $input );
+		if ( null !== $blocked ) {
+			return $blocked; }
 		if ( ! self::available() ) {
 			return new \WP_Error( 'modula_forbidden', 'Storage unavailable.' ); }
 		$connection = Connections_Controller::service()->find( $input['connection_id'] );
@@ -214,7 +241,7 @@ final class Storage {
 		) + $result;
 	}
 	public static function can_recover( array $record ): bool {
-		if ( ! self::available() ) {
+		if ( ! Media_Folders::can_manage() ) {
 			return false; }
 		$id = (int) ( $record['storage']['attachment_id'] ?? $record['target'] );
 		if ( ! $id ) {
@@ -235,7 +262,22 @@ final class Storage {
 		return self::execute( $input, self::UNINGEST ); }
 	public static function delete( array $input ): array {
 		return self::execute( $input, self::DELETE ); }
+	/**
+	 * @param array<string,mixed> $input
+	 * @return array<string,mixed>|null
+	 */
+	private static function blocked( string $name, array $input ) {
+		$blockers = Availability::blockers( $name );
+		if ( ! $blockers ) {
+			return null;
+		}
+		return Storage_Explanation::rejected( $name, $input, $blockers );
+	}
+
 	private static function execute( array $input, string $operation ): array {
+		$blocked = self::blocked( $operation, $input );
+		if ( null !== $blocked ) {
+			return $blocked; }
 		$existing = Requests::existing( $input, $operation );
 		if ( null !== $existing ) {
 			return $existing; }

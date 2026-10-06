@@ -39,6 +39,10 @@ final class Folders_Dependency {
 		return true;
 	}
 
+	public static function mcp_storage(): bool {
+		return true;
+	}
+
 	/** Check the services and storage used by the existing operation family. */
 	public static function available( string $family = 'folders' ): bool {
 		if ( ! self::loaded() ) {

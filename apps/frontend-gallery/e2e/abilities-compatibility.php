@@ -125,6 +125,34 @@ if ( 'absent' === $mode ) {
 		compatibility_assert( 'modula-lite-collection-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Paid collections explain without a Pro executor: ' . $name );
 	}
 	compatibility_assert( ! class_exists( 'Modula_Pro\\Abilities\\Collection_Executor', false ), 'Lite boot does not load the collection executor.' );
+	foreach ( \Modula\V2\Abilities\Storage::names() as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Storage operation registers without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-storage-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Storage explains without a Pro executor: ' . $name );
+	}
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Abilities\\Storage_Executor', false ), 'Lite boot does not load the storage executor.' );
+	$listing_schema = \Modula\V2\Abilities\Storage::definitions()[ \Modula\V2\Abilities\Storage::LISTING ]['output_schema'];
+	$listing_reject = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => \Modula\V2\Abilities\Storage::LISTING,
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This storage operation is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-pro',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$listing_valid  = rest_validate_value_from_schema( $listing_reject, $listing_schema, 'output' );
+	compatibility_assert( true === $listing_valid, 'Storage list rejection matches the admitted output schema.' . ( is_wp_error( $listing_valid ) ? ' ' . $listing_valid->get_error_message() : '' ) );
+	compatibility_assert( 'modula-lite-legacy-bridge' === \Modula\V2\Abilities\Providers::provider_for( 'modula/start-folder-transfer' ), 'Queued transfers stay on the temporary bridge.' );
 	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
 	$list_reject = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
