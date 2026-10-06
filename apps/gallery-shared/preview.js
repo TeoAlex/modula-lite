@@ -20,7 +20,13 @@ export {
 	default as FreeformLayout,
 	FreeformSurface,
 } from './layouts/FreeformLayout';
-export { constrainFreeformPlacement } from './utils/freeformGeometry';
+export {
+	constrainFreeformPlacement,
+	changeFreeformStacking,
+	freeformOccurrenceIds,
+	resolveFreeformComposition,
+} from './utils/freeformGeometry';
+export { default as InteractionGridGuide } from './components/InteractionGridGuide';
 export { getCustomGridEditorDragCancelSelector } from './utils/customGridEditorDrag';
 export * from './layouts/template/templateDefinitions';
 export {

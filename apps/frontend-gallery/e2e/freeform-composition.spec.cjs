@@ -58,6 +58,54 @@ async function holdDrag(page, tile, dx, dy) {
 	);
 }
 
+// Observe actual paint and bounds, using the authored fixture as the expectation.
+async function assertDevicePaint(surface, placements, device) {
+	const width = Math.floor(
+		await surface.evaluate((node) => node.getBoundingClientRect().width)
+	);
+	const pitch = (width + 10) / 24;
+	let mobileTop = 0;
+	const expected = placements.map((p) => {
+		if (device === 'mobile') {
+			const height = (width * p.h) / p.w;
+			const rectangle = {
+				x: 0,
+				y: Math.round(mobileTop),
+				w: width,
+				h: Math.round(height),
+			};
+			mobileTop += height + 10;
+			return rectangle;
+		}
+		return {
+			x: Math.round(p.x * pitch),
+			y: Math.round(p.y * pitch),
+			w: Math.round(p.w * pitch - 10),
+			h: Math.round(p.h * pitch - 10),
+		};
+	});
+	const tiles = surface.locator('[data-modula-freeform-item]');
+	await expect.poll(() => rects(tiles)).toEqual(expected);
+	expect(
+		await tiles.evaluateAll((nodes) =>
+			nodes.map((n) => n.dataset.modulaFreeformItem)
+		)
+	).toEqual(placements.map((p) => p.id));
+	const extent =
+		device === 'mobile'
+			? mobileTop - 10
+			: Math.max(...placements.map((p) => p.y + p.h)) * pitch - 10;
+	await expect
+		.poll(() =>
+			surface.evaluate((node) => node.getBoundingClientRect().height)
+		)
+		.toBeCloseTo(extent, 1);
+	expect(
+		await surface.evaluate((node) => node.scrollWidth <= node.clientWidth)
+	).toBe(true);
+	return width;
+}
+
 test('Custom Grid guides follow held gestures, cancellation and grouped Undo', async ({
 	page,
 	evidence,
@@ -394,6 +442,304 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 		await evidence.capture(publicPage, 'freeform-duplicate-lightbox');
 		await publicPage.keyboard.press('Escape');
 		await expect(lightbox).toHaveCount(0);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('Freeform stacking, helper and automatic device output preserve the authored composition', async ({
+	page,
+	evidence,
+}) => {
+	await openEditor(page);
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		await settings(page, { general: { type: 'custom-grid' } });
+		await page.reload();
+		await page
+			.getByRole('button', { name: 'Custom grid', exact: true })
+			.click();
+		await expect(
+			page.getByRole('option', { name: /^Freeform/ })
+		).toBeDisabled();
+		return;
+	}
+	const ids = await page.evaluate(
+		async ({ id, videoId }) => {
+			const rows = await window.wp.apiFetch({
+				path: `/modula/v2/gallery/${id}/images`,
+			});
+			const videos = await window.wp.apiFetch({
+				path: `/modula/v2/gallery/${videoId}/images`,
+			});
+			const video = videos.find(
+				(row) =>
+					row.video_template || String(row.id).startsWith('video_')
+			);
+			const mixed = [
+				rows[0],
+				{ ...rows[0] },
+				video,
+				{
+					id: 'freeform-block',
+					embeddedId: 'freeform-block',
+					itemKind: 'content_block',
+					title: 'Freeform content',
+					blockBodyHtml: '<p>Fixed tile content</p>',
+				},
+				{
+					id: 'freeform-shortcode',
+					embeddedId: 'freeform-shortcode',
+					itemKind: 'shortcode',
+					shortcodeRaw: '[caption]Freeform shortcode[/caption]',
+				},
+				rows[1],
+			];
+			await window.wp.apiFetch({
+				path: `/modula/v2/gallery/${id}/upload/save-merged-items`,
+				method: 'POST',
+				data: { items: mixed },
+			});
+			return [
+				`${rows[0].id}:0`,
+				`${rows[0].id}:1`,
+				`${video.id}:0`,
+				'freeform-block:0',
+				'freeform-shortcode:0',
+				`${rows[1].id}:0`,
+			];
+		},
+		{ id: gallery.id, videoId: catalog.galleries.videoSlider.id }
+	);
+	const placements = [
+		{ x: 0, y: 0, w: 8, h: 6 },
+		{ x: 1, y: 1, w: 8, h: 6 },
+		{ x: 16, y: 0, w: 8, h: 4 },
+		{ x: 0, y: 7, w: 8, h: 8 },
+		{ x: 8, y: 7, w: 8, h: 6 },
+		{ x: 16, y: 7, w: 8, h: 6 },
+	].map((p, i) => ({ ...p, id: ids[i], z: i }));
+	await settings(page, {
+		general: { type: 'freeform', shuffle: false },
+		layout: { gutter: 10 },
+		lightbox: { lightbox: 'fancybox' },
+		freeform: { placements },
+	});
+	await page.reload();
+	const surface = page.locator('.modula-freeform');
+	const tiles = surface.locator('[data-modula-freeform-item]');
+	await expect(tiles).toHaveCount(6);
+	const before = await rects(tiles);
+	await tiles
+		.first()
+		.getByRole('button', { name: 'Select image to edit', exact: true })
+		.click({ position: { x: 30, y: 10 } });
+	await page
+		.getByRole('button', { name: 'Bring forward', exact: true })
+		.click();
+	await expect
+		.poll(() =>
+			tiles.evaluateAll((nodes) =>
+				nodes.map((n) => Number(n.style.zIndex))
+			)
+		)
+		.toEqual([2, 1, 3, 4, 5, 6]);
+	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
+	await expect
+		.poll(() =>
+			tiles.evaluateAll((nodes) =>
+				nodes.map((n) => Number(n.style.zIndex))
+			)
+		)
+		.toEqual([1, 2, 3, 4, 5, 6]);
+	await page.getByRole('button', { name: /^Redo: Change stacking/ }).click();
+	await page
+		.getByRole('button', { name: 'Bring to front', exact: true })
+		.click();
+	await page
+		.getByRole('button', { name: 'Send backward', exact: true })
+		.click();
+	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
+	await page
+		.getByRole('button', { name: 'Send to back', exact: true })
+		.click();
+	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
+	await expect
+		.poll(() =>
+			tiles.evaluateAll((nodes) =>
+				nodes.map((n) => Number(n.style.zIndex))
+			)
+		)
+		.toEqual([6, 1, 2, 3, 4, 5]);
+	await expect.poll(() => rects(tiles)).toEqual(before);
+	await expect
+		.poll(async () =>
+			(await readSettings(page)).freeform.placements.map((p) => p.z)
+		)
+		.toEqual([5, 0, 1, 2, 3, 4]);
+	await page.setViewportSize({ width: 1440, height: 500 });
+	await holdDrag(page, tiles.last(), -100, -50);
+	const guide = page.locator('[data-modula-grid-guide]');
+	await expect(guide).toBeVisible();
+	await expect(guide.locator('[data-modula-grid-span]')).toHaveText('8 × 6');
+
+	const outline = await guide.locator('div').nth(1).boundingBox();
+	const moving = await tiles.last().boundingBox();
+	for (const coordinate of ['x', 'y', 'width', 'height']) {
+		expect(outline[coordinate]).toBeCloseTo(moving[coordinate], 0);
+	}
+	expect(
+		await guide.evaluate((node) => getComputedStyle(node).pointerEvents)
+	).toBe('none');
+	await evidence.capture(page, 'freeform-held-guide-scrolled');
+	await page.keyboard.press('Escape');
+	await page.mouse.up();
+	await expect(guide).toHaveCount(0);
+	await expect.poll(() => rects(tiles)).toEqual(before);
+	const resize = tiles.last().locator('[data-freeform-resize="nw"]');
+	const handle = await resize.boundingBox();
+	await page.mouse.move(
+		handle.x + handle.width / 2,
+		handle.y + handle.height / 2
+	);
+	await page.mouse.down();
+	await page.mouse.move(handle.x + 50, handle.y + 50, { steps: 5 });
+	await expect(guide).toBeVisible();
+	await expect(guide.locator('[data-modula-grid-span]')).not.toHaveText(
+		'8 × 6'
+	);
+	await page.mouse.up();
+	await expect(guide).toHaveCount(0);
+	await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
+	await expect.poll(() => rects(tiles)).toEqual(before);
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	await page.reload();
+	await expect(tiles).toHaveCount(6);
+	await expect.poll(() => rects(tiles)).toEqual(before);
+	await expect
+		.poll(() => tiles.first().evaluate((n) => Number(n.style.zIndex)))
+		.toBe(6);
+	await evidence.capture(page, 'freeform-stacking-reopened');
+
+	const saved = await readSettings(page);
+	// A duplicate occurrence selects its own sidebar target, even after paint order changes.
+	await tiles
+		.nth(1)
+		.getByRole('button', { name: 'Select image to edit', exact: true })
+		.click({ position: { x: before[1].w - 30, y: before[1].h - 8 } });
+	await page
+		.getByRole('button', { name: 'Bring to front', exact: true })
+		.click();
+	await expect
+		.poll(() => tiles.nth(1).evaluate((n) => Number(n.style.zIndex)))
+		.toBe(6);
+	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
+	await tiles
+		.nth(4)
+		.getByRole('button', { name: 'Select shortcode to edit' })
+		.click();
+	await expect(
+		page.getByRole('button', { name: 'Send backward', exact: true })
+	).toBeEnabled();
+	await page
+		.getByRole('button', { name: 'Send backward', exact: true })
+		.click();
+	await expect
+		.poll(() => tiles.nth(4).evaluate((n) => Number(n.style.zIndex)))
+		.toBe(3);
+	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
+	await expect
+		.poll(async () => (await readSettings(page)).freeform)
+		.toEqual(saved.freeform);
+	const undo = page.getByRole('button', { name: /^Undo/ }).first();
+	const undoLabel = await undo.getAttribute('aria-label');
+	const settingsWrites = [];
+	page.on('request', (request) => {
+		if (
+			request.url().includes(`/gallery/${gallery.id}/settings`) &&
+			request.method() !== 'GET'
+		) {
+			settingsWrites.push(request.method());
+		}
+	});
+	const previewWidths = {};
+	for (const device of ['tablet', 'mobile', 'desktop']) {
+		await page
+			.getByRole('button', {
+				name: `${device[0].toUpperCase()}${device.slice(1)} preview`,
+				exact: true,
+			})
+			.click();
+		await expect(page.locator('[data-freeform-resize]')).toHaveCount(
+			device === 'desktop' ? 48 : 0
+		);
+		previewWidths[device] = await assertDevicePaint(
+			surface,
+			placements,
+			device
+		);
+		await expect(undo).toHaveAttribute('aria-label', undoLabel);
+		if (device !== 'desktop') {
+			await expect(
+				page.getByRole('button', { name: 'Send backward', exact: true })
+			).toBeDisabled();
+		}
+		await evidence.capture(page, `freeform-${device}-preview`);
+	}
+	expect(settingsWrites).toEqual([]);
+	expect((await readSettings(page)).freeform).toEqual(saved.freeform);
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		await publicPage.goto(catalog.pages.visible);
+		const publicSurface = publicPage.locator(
+			`#modula-${gallery.id} .modula-freeform`
+		);
+		const publicHost = publicPage.locator(
+			`#modula-${gallery.id} .modula-freeform-host`
+		);
+		const publicTiles = publicSurface.locator(
+			'[data-modula-freeform-item]'
+		);
+		await expect(publicTiles).toHaveCount(6);
+		await expect(
+			publicPage.locator(
+				'[data-modula-grid-guide], [data-freeform-resize], .modula-gallery-preview-item-admin'
+			)
+		).toHaveCount(0);
+		for (const device of ['desktop', 'tablet', 'mobile']) {
+			// Match the gallery container, including on a desktop page with a narrow gallery.
+			await publicHost.evaluate((node, width) => {
+				node.style.width = `${width}px`;
+			}, previewWidths[device]);
+			await assertDevicePaint(publicSurface, placements, device);
+			await expect
+				.poll(() =>
+					publicTiles.evaluateAll((nodes) =>
+						nodes.map((n) => Number(n.style.zIndex))
+					)
+				)
+				.toEqual([6, 1, 2, 3, 4, 5]);
+			await evidence.capture(publicPage, `freeform-${device}-visitor`);
+		}
+		await publicTiles.nth(1).locator('a.modula-item-link').click();
+		const lightbox = publicPage.locator('.modula-fancybox-container');
+		await expect(lightbox).toBeVisible();
+		await expect(
+			lightbox.locator('.fancybox__slide.is-selected')
+		).toHaveAttribute('index', '1');
+		await publicPage.keyboard.press('Escape');
+		await expect(lightbox).toHaveCount(0);
+		await publicHost.evaluate((node) => {
+			node.style.width = '430px';
+		});
+		await assertDevicePaint(publicSurface, placements, 'mobile');
+		await expect(publicTiles).toHaveCount(6);
+		await expect(
+			publicSurface.getByText('Freeform content', { exact: true })
+		).toBeVisible();
+		await expect(
+			publicSurface.getByText('Freeform shortcode', { exact: true })
+		).toBeVisible();
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

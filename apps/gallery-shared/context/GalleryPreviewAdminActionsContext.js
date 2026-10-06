@@ -9,6 +9,7 @@ import { createContext } from '@wordpress/element';
 
 /**
  * @typedef {Object} GalleryPreviewAdminActionsValue
+ * @property {'desktop'|'tablet'|'mobile'} [previewViewport] Active authoring preview viewport.
  * @property {(storeIndex: number) => void} openEditMetadata Open image edit sidebar (or metadata modal fallback).
  * @property {(storeIndex: number) => void} openFocusPoint Open focal-point (crop frame) modal.
  * @property {(storeIndex: number | number[]) => void | Promise<boolean>} openReplaceMedia Open media library replace flow (one or many slots). Resolves true when at least one slot was replaced.

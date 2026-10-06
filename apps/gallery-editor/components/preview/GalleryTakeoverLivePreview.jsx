@@ -213,7 +213,7 @@ function GalleryTakeoverLivePreviewMounted({
 		if (!previewAdminValue) {
 			return previewAdminValue;
 		}
-		let next = previewAdminValue;
+		let next = { ...previewAdminValue, previewViewport };
 		if (watermarkSelection) {
 			next = {
 				...next,
@@ -241,7 +241,7 @@ function GalleryTakeoverLivePreviewMounted({
 			};
 		}
 		return next;
-	}, [previewAdminValue, watermarkSelection, tileSelection]);
+	}, [previewAdminValue, watermarkSelection, tileSelection, previewViewport]);
 
 	useEffect(() => {
 		setGalleryPreviewAdminActions(previewAdminValueWithExtras || null);

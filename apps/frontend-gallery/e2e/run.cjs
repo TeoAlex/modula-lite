@@ -33,6 +33,11 @@ const wpCli =
 const wpPath = path.join(site.path.replace(/^~/, os.homedir()), 'app/public');
 const recovery = process.argv[2] === '--cleanup' ? process.argv[3] : null;
 const specIndex = process.argv.indexOf('--spec');
+const grepIndex = process.argv.indexOf('--grep');
+const selectedGrep = grepIndex < 0 ? null : process.argv[grepIndex + 1];
+if (grepIndex >= 0 && (!selectedGrep || selectedGrep.startsWith('--'))) {
+	throw new Error('--grep requires a test-title pattern.');
+}
 const nativeOnly = process.argv.includes('--abilities-native-only');
 const proCompatibilityOnly = process.argv.includes(
 	'--abilities-pro-compatibility-only'
@@ -869,6 +874,9 @@ async function main() {
 										'playwright.config.cjs'
 									),
 									...(selectedSpec ? [selectedSpec] : []),
+									...(selectedGrep
+										? ['--grep', selectedGrep]
+										: []),
 								],
 						liteRoot,
 						null,

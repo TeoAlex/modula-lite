@@ -93,7 +93,19 @@ local video, content block and shortcode), checks transient overlap, Undo/Redo,
 cancellation, resize and extent growth/shrink, then saves/reopens the real editor
 and compares anonymous desktop geometry, stacking and duplicate lightbox order. It reuses the owned
 visible gallery and existing video fixture; editor guide and pointer controls
-must be absent publicly. This covers the first desktop delivery only.
+must be absent publicly.
+The focused continuation uses a saved mixed composition for all four stacking
+commands, duplicate-occurrence selection, shortcode stacking, Undo/Redo,
+save/reopen, held Freeform drag/resize guides, and automatic tablet/mobile paint.
+It compares preview and anonymous output at matching container widths, checks
+read-only device previews without settings writes/history entries, then resizes
+the public mobile container and opens the duplicate in catalog lightbox order.
+Use `npm run test:wordpress-browser -- --skip-build --spec freeform-composition.spec.cjs --grep 'Freeform stacking'`
+after building the affected editor/visitor assets to run that continuation only.
+`--grep <test-title-pattern>` forwards a Playwright title filter in either edition;
+it retains the normal fixture ownership, asset evidence, debug-log and cleanup
+lifecycle. It filters browser scenarios; native checks selected by a spec keep
+their existing selection.
 Use `--spec gallery-business-operations.spec.cjs` for the reusable grouped-settings
 writer, no-repair reads, mixed-item/custom-grid persistence, composition without
 shared attachment-text writes, the editor's explicit attachment-text sync, and

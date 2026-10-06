@@ -4,6 +4,8 @@ import {
 	freeformMetrics,
 	freeformRectangle,
 	constrainFreeformPlacement,
+	changeFreeformStacking,
+	freeformPaint,
 } from './freeformGeometry';
 
 test('repeated attachments have independent placements and keep catalog order', () => {
@@ -36,4 +38,65 @@ test('repeated attachments have independent placements and keep catalog order', 
 	expect(
 		constrainFreeformPlacement({ id: 'a', x: 25, y: -2, w: 0, h: 0, z: 0 })
 	).toEqual({ id: 'a', x: 23, y: 0, w: 1, h: 1, z: 0 });
+});
+
+test('automatic mobile paint retains authored cell aspect and fractional extent without rewriting desktop', () => {
+	const composition = [
+		{ id: 'photo:0', x: 1, y: 2, w: 8, h: 6, z: 4 },
+		{ id: 'block:0', x: 0, y: 1, w: 7, h: 3, z: 0 },
+	];
+	const metrics = freeformMetrics(470, 10);
+	expect(freeformPaint(composition, metrics, 'tablet')).toEqual({
+		rectangles: [
+			{ left: 20, top: 40, width: 150, height: 110 },
+			{ left: 0, top: 20, width: 130, height: 50 },
+		],
+		height: 150,
+	});
+	const mobile = freeformPaint(composition, metrics, 'mobile');
+	expect(mobile.rectangles[0]).toEqual({
+		left: 0,
+		top: 0,
+		width: 470,
+		height: 352.5,
+	});
+	expect(mobile.rectangles[1]).toEqual({
+		left: 0,
+		top: 362.5,
+		width: 470,
+		height: (470 * 3) / 7,
+	});
+	expect(mobile.height).toBeCloseTo(563.928571);
+	expect(freeformPaint([], metrics, 'mobile')).toEqual({
+		rectangles: [],
+		height: 0,
+	});
+	expect(composition.map((p) => [p.x, p.y, p.z])).toEqual([
+		[1, 2, 4],
+		[0, 1, 0],
+	]);
+});
+
+test('stacking moves one occurrence through a deterministic order without moving the catalog', () => {
+	const composition = [
+		{ id: 'photo:0', x: 0, y: 2, w: 8, h: 6, z: 4 },
+		{ id: 'photo:1', x: 1, y: 2, w: 8, h: 6, z: 0 },
+		{ id: 'block:0', x: 2, y: 2, w: 8, h: 6, z: 4 },
+	];
+	const forward = changeFreeformStacking(composition, 'photo:0', 'forward');
+	expect(forward).toEqual([
+		{ ...composition[0], z: 2 },
+		{ ...composition[1], z: 0 },
+		{ ...composition[2], z: 1 },
+	]);
+	expect(
+		changeFreeformStacking(forward, 'photo:0', 'backward').map((p) => p.z)
+	).toEqual([1, 0, 2]);
+	expect(
+		changeFreeformStacking(forward, 'photo:0', 'back').map((p) => p.z)
+	).toEqual([0, 1, 2]);
+	expect(
+		changeFreeformStacking(composition, 'photo:1', 'front').map((p) => p.z)
+	).toEqual([0, 2, 1]);
+	expect(composition.map((p) => p.z)).toEqual([4, 0, 4]);
 });

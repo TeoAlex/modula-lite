@@ -20,7 +20,11 @@ import GalleryItemFocusPanel from '../../gallery-item-edit-panel/GalleryItemFocu
 import GalleryItemContentBlockPanel from '../../gallery-item-edit-panel/GalleryItemContentBlockPanel';
 import GalleryReorderPanel from '../../gallery-reorder/GalleryReorderPanel';
 import { usePreviewReduxStoreItems } from '../../../hooks/usePreviewReduxStoreItems';
-import { isContentBlockGalleryItemRow } from '../../../utils/embeddedGalleryItems';
+import {
+	isContentBlockGalleryItemRow,
+	isEmbeddedGalleryItemRow,
+} from '../../../utils/embeddedGalleryItems';
+import GalleryItemShortcodePanel from '../../gallery-item-edit-panel/GalleryItemShortcodePanel';
 
 /**
  * @param {Object}                 props
@@ -74,6 +78,14 @@ export default function SettingsPanel({ activeCategory, setActiveCategory }) {
 			return (
 				<GalleryItemContentBlockPanel
 					key={`cb-${itemEdit.storeIndex}`}
+					storeIndex={itemEdit.storeIndex}
+				/>
+			);
+		}
+		if (isEmbeddedGalleryItemRow(editItem)) {
+			return (
+				<GalleryItemShortcodePanel
+					key={`shortcode-${itemEdit.storeIndex}`}
 					storeIndex={itemEdit.storeIndex}
 				/>
 			);

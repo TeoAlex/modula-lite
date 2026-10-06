@@ -97,3 +97,52 @@ export function freeformExtent(composition, metrics) {
 	const rows = Math.max(0, ...composition.map((p) => p.y + p.h));
 	return rows ? rows * metrics.pitch - metrics.gutterY : 0;
 }
+
+/** Shared device paint. Mobile aspect is the saved cell-span ratio, independent of viewport spacing. */
+export function freeformPaint(composition, metrics, device) {
+	if (device !== 'mobile') {
+		return {
+			rectangles: composition.map((p) => freeformRectangle(p, metrics)),
+			height: freeformExtent(composition, metrics),
+		};
+	}
+	const width = FREEFORM_COLUMNS * metrics.pitch - metrics.gutterX;
+	let nextTop = 0;
+	const rectangles = composition.map((p) => {
+		const height = (width * p.h) / p.w;
+		const rectangle = { left: 0, top: nextTop, width, height };
+		nextTop += height + metrics.gutterY;
+		return rectangle;
+	});
+	return {
+		rectangles,
+		height: rectangles.length ? nextTop - metrics.gutterY : 0,
+	};
+}
+
+/** Change paint order only; retain the catalog array and every authored rectangle. */
+export function changeFreeformStacking(composition, id, action) {
+	const ordered = composition
+		.map((p, index) => ({ id: p.id, z: p.z, index }))
+		.sort((a, b) => a.z - b.z || a.index - b.index);
+	const from = ordered.findIndex((p) => p.id === id);
+	if (from < 0) {
+		return composition;
+	}
+	const targets = {
+		forward: from + 1,
+		backward: from - 1,
+		front: ordered.length - 1,
+		back: 0,
+	};
+	const to = Math.max(
+		0,
+		Math.min(ordered.length - 1, targets[action] ?? from)
+	);
+	if (to === from) {
+		return composition;
+	}
+	ordered.splice(to, 0, ordered.splice(from, 1)[0]);
+	const ranks = new Map(ordered.map((p, index) => [p.id, index]));
+	return composition.map((p) => ({ ...p, z: ranks.get(p.id) }));
+}

@@ -1,4 +1,4 @@
-/** Shared Freeform desktop paint. Editor interaction is supplied by the preview. */
+/** Shared whole-catalog Freeform paint. Editor interaction is supplied by the preview. */
 import { useMemo } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import GalleryItem from '../components/GalleryItem';
@@ -7,32 +7,38 @@ import {
 	freeformOccurrenceIds,
 	resolveFreeformComposition,
 	freeformMetrics,
-	freeformRectangle,
-	freeformExtent,
+	freeformPaint,
 } from '../utils/freeformGeometry';
+import {
+	getForcedPreviewViewport,
+	resolveResponsiveDeviceFromWidth,
+} from '../utils/resolvePreviewViewport';
 
 export function FreeformSurface({
 	items,
 	config,
 	composition,
 	metrics,
+	device,
 	editor = false,
 	onTilePointerDown,
 	onTileClickCapture,
 	tileControls,
+	children,
 }) {
+	const { rectangles, height } = freeformPaint(composition, metrics, device);
 	return (
 		<div
 			className={`modula-items modula-freeform${editor ? ' modula-freeform--editor' : ''}`}
 			style={{
 				position: 'relative',
 				width: '100%',
-				height: freeformExtent(composition, metrics),
+				height,
 				minHeight: editor && !items.length ? 160 : 0,
 			}}
 		>
 			{composition.map((placement, index) => {
-				const rectangle = freeformRectangle(placement, metrics);
+				const rectangle = rectangles[index];
 				return (
 					<div
 						key={placement.id}
@@ -49,11 +55,15 @@ export function FreeformSurface({
 							zIndex: placement.z + 1,
 							overflow: 'hidden',
 							boxSizing: 'border-box',
-							touchAction: editor ? 'none' : undefined,
+							touchAction:
+								editor && device === 'desktop'
+									? 'none'
+									: undefined,
 						}}
 					>
 						<GalleryItem
 							itemData={items[index]}
+							catalogIndex={index}
 							config={config}
 							slotWidth={rectangle.width}
 							slotHeight={rectangle.height}
@@ -64,6 +74,7 @@ export function FreeformSurface({
 					</div>
 				);
 			})}
+			{children}
 		</div>
 	);
 }
@@ -78,6 +89,9 @@ export default function FreeformLayout({ Surface = FreeformSurface }) {
 		[ids, config.freeformPlacements, items]
 	);
 	const metrics = freeformMetrics(containerWidth, config.gutter);
+	const device =
+		getForcedPreviewViewport(config) ||
+		resolveResponsiveDeviceFromWidth(containerWidth, { config });
 	return (
 		<div
 			ref={containerRef}
@@ -90,6 +104,7 @@ export default function FreeformLayout({ Surface = FreeformSurface }) {
 					config={config}
 					composition={composition}
 					metrics={metrics}
+					device={device}
 				/>
 			) : null}
 		</div>

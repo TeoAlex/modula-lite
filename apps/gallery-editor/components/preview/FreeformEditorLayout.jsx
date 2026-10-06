@@ -6,19 +6,25 @@ import {
 	FreeformSurface,
 	constrainFreeformPlacement,
 	getCustomGridEditorDragCancelSelector,
+	InteractionGridGuide,
 } from 'gallery-shared/preview';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
 
 const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
-function FreeformEditorSurface({ items, config, composition, metrics }) {
+function FreeformEditorSurface({
+	items,
+	config,
+	composition,
+	metrics,
+	device,
+}) {
 	const { form, undoRedo } = useGallerySettingsFormBundle();
 	const [live, setLive] = useState(null);
 	const gestureRef = useRef(null);
 	const suppressedClick = useRef(false);
 	const editable =
-		getModulaSettingsEditorConfig().isPro &&
-		(!config.previewViewport || config.previewViewport === 'desktop');
+		getModulaSettingsEditorConfig().isPro && device === 'desktop';
 
 	useEffect(() => {
 		if (editable && items.length && !config.freeformPlacements?.length) {
@@ -107,14 +113,15 @@ function FreeformEditorSurface({ items, config, composition, metrics }) {
 		window.addEventListener('pointercancel', cancel);
 		window.addEventListener('lostpointercapture', cancel);
 		window.addEventListener('blur', cancel);
-		window.addEventListener('keydown', key);
+		// Item sidebars consume Escape in capture; cancel the live gesture there too.
+		window.addEventListener('keydown', key, true);
 		return () => {
 			window.removeEventListener('pointermove', move);
 			window.removeEventListener('pointerup', finish);
 			window.removeEventListener('pointercancel', cancel);
 			window.removeEventListener('lostpointercapture', cancel);
 			window.removeEventListener('blur', cancel);
-			window.removeEventListener('keydown', key);
+			window.removeEventListener('keydown', key, true);
 		};
 	}, [cancel, form, undoRedo]);
 	const start = (event, placement) => {
@@ -139,7 +146,13 @@ function FreeformEditorSurface({ items, config, composition, metrics }) {
 			moved: false,
 		};
 		suppressedClick.current = false;
-		event.currentTarget.setPointerCapture(event.pointerId);
+		// Keep a click on the full-tile select button addressed to that button.
+		// Capturing on its wrapper would retarget pointerup/click and lose selection.
+		const captureTarget =
+			event.target.closest(
+				'.modula-gallery-preview-item-admin__select-hit'
+			) || event.currentTarget;
+		captureTarget.setPointerCapture(event.pointerId);
 		if (handle) {
 			event.preventDefault();
 		}
@@ -150,6 +163,7 @@ function FreeformEditorSurface({ items, config, composition, metrics }) {
 			config={config}
 			composition={live || composition}
 			metrics={metrics}
+			device={device}
 			editor
 			onTilePointerDown={start}
 			onTileClickCapture={(event) => {
@@ -172,7 +186,15 @@ function FreeformEditorSurface({ items, config, composition, metrics }) {
 							))
 					: undefined
 			}
-		/>
+		>
+			{editable && live && gestureRef.current?.next ? (
+				<InteractionGridGuide
+					metrics={metrics}
+					gesture={gestureRef.current.handle ? 'resize' : 'drag'}
+					rectangle={gestureRef.current.next}
+				/>
+			) : null}
+		</FreeformSurface>
 	);
 }
 export default function FreeformEditorLayout() {

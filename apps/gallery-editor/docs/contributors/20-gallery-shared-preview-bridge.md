@@ -14,7 +14,7 @@ Apps must not import deep paths under `gallery-shared/`. Use:
 
 See ADR 0007 and ADR 0008. Internal `gallery-shared` code keeps relative imports.
 
-The Freeform editor consumes `FreeformLayout`, `FreeformSurface`, `constrainFreeformPlacement` and the shared drag-cancel selector through `gallery-shared/preview`. Its pointer gestures remain in the editor app; the visitor paints the shared surface.
+The Freeform editor consumes `FreeformLayout`, `FreeformSurface`, `constrainFreeformPlacement`, `InteractionGridGuide`, occurrence/composition/stacking helpers and the shared drag-cancel selector through `gallery-shared/preview`. Its pointer gestures and item-sidebar stacking controls remain in the editor app; the visitor paints the shared surface. The preview admin-actions value publishes the current preview viewport so sidebar commands respect desktop-only authoring. The shared surface owns automatic tablet/mobile paint without persisting preview state.
 
 ## Remaining public leaves (on purpose)
 
