@@ -241,12 +241,11 @@ function CustomGridEditorRglLayout({
 		window.addEventListener('keydown', onKey);
 		window.addEventListener('blur', cancelInteraction);
 		window.addEventListener('pointercancel', cancelInteraction);
-		window.addEventListener('lostpointercapture', cancelInteraction);
+		// Capture loss can precede release; RGL's drag/resize stop owns completion.
 		return () => {
 			window.removeEventListener('keydown', onKey);
 			window.removeEventListener('blur', cancelInteraction);
 			window.removeEventListener('pointercancel', cancelInteraction);
-			window.removeEventListener('lostpointercapture', cancelInteraction);
 		};
 	}, [cancelInteraction]);
 	useLayoutEffect(() => {

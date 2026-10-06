@@ -94,6 +94,11 @@ cancellation, resize and extent growth/shrink, then saves/reopens the real edito
 and compares anonymous desktop geometry, stacking and duplicate lightbox order. It reuses the owned
 visible gallery and existing video fixture; editor guide and pointer controls
 must be absent publicly.
+Select `--grep 'Custom Grid guides'` for the shared Lite/Pro capture-loss
+regression. It holds native drag/resize across controlled capture loss before
+native mouse release, checks repeated terminal events, one-step history and
+Escape/pointercancel/blur, then verifies saved cells after reopen and anonymous
+paint. Capture loss alone must neither save nor cancel the provisional layout.
 The focused continuation uses a saved mixed composition for all four stacking
 commands, duplicate-occurrence selection, shortcode stacking, Undo/Redo,
 save/reopen, held Freeform drag/resize guides, and automatic tablet/mobile paint.

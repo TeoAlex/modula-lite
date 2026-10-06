@@ -924,10 +924,26 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 }) => {
 	await openEditor(page);
 	await settings(page, {
-		general: { type: 'custom-grid' },
+		general: { type: 'custom-grid', width: '100%', shuffle: false },
 		responsive: { enableResponsive: false },
 		layout: { columns: 12, gutter: 8 },
 	});
+	const fixtureRows = await page.evaluate(
+		async (id) =>
+			window.wp.apiFetch({ path: `/modula/v2/gallery/${id}/images` }),
+		catalog.galleries.farOffscreen.id
+	);
+	// Explicit cells keep legacy position normalization out of gesture history.
+	await catalogRows(
+		page,
+		fixtureRows.map((row, index) => ({
+			...row,
+			width: 4,
+			height: 3,
+			gridX: (index % 3) * 4,
+			gridY: Math.floor(index / 3) * 3,
+		}))
+	);
 	await page.reload();
 	const tiles = page.locator(
 		'.modula-custom-grid__rgl .react-grid-item:not(.react-grid-placeholder)'
@@ -993,13 +1009,33 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	await expect.poll(async () => (await rects(tiles))[0]).toEqual(proposed);
 	// An empty-row drop compacts back to the original position without history.
 	await expect.poll(() => rects(tiles)).toEqual(before);
+	const indicator = page.locator(
+		'.modula-gallery-takeover__topbar-save-status'
+	);
+	await expect(indicator).toHaveText('Saved');
+	const originalRows = await catalogRows(page);
 	await holdDrag(page, tiles.first(), before[1].x - before[0].x, 0);
 	await expect(guide).toBeVisible();
+	await terminalEvents(page, { pointerId: 1 }, ['lostpointercapture']);
+	await expect(guide).toBeVisible();
+	expect(await catalogRows(page)).toEqual(originalRows);
 	await page.mouse.up();
 	await expect(guide).toHaveCount(0);
 	await expect.poll(() => rects(tiles)).not.toEqual(before);
+	const moved = await rects(tiles);
+	await terminalEvents(page, { pointerId: 1 }, [
+		'lostpointercapture',
+		'pointerup',
+	]);
+	await page.mouse.up();
+	await expect.poll(() => rects(tiles)).toEqual(moved);
 	await page.getByRole('button', { name: /^Undo: Move tile/ }).click();
 	await expect.poll(() => rects(tiles)).toEqual(before);
+	await expect(
+		page.getByRole('button', { name: 'Undo', exact: true })
+	).toBeDisabled();
+	await page.getByRole('button', { name: /^Redo: Move tile/ }).click();
+	await expect.poll(() => rects(tiles)).toEqual(moved);
 	const handle = tiles.first().locator('.react-resizable-handle-se');
 	const box = await handle.boundingBox();
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -1009,9 +1045,95 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	await expect(guide.locator('[data-modula-grid-span]')).toHaveText(
 		/^\d+ × \d+$/
 	);
+	await terminalEvents(page, { pointerId: 1 }, ['lostpointercapture']);
+	await expect(guide).toBeVisible();
 	await evidence.capture(page, 'custom-grid-held-resize');
 	await page.mouse.up();
 	await expect(guide).toHaveCount(0);
+	await expect.poll(() => rects(tiles)).not.toEqual(moved);
+	const resized = await rects(tiles);
+	await terminalEvents(page, { pointerId: 1 }, [
+		'pointerup',
+		'lostpointercapture',
+	]);
+	await page.mouse.up();
+	await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
+	await expect.poll(() => rects(tiles)).toEqual(moved);
+	await page.getByRole('button', { name: /^Undo: Move tile/ }).click();
+	await expect.poll(() => rects(tiles)).toEqual(before);
+	await expect(
+		page.getByRole('button', { name: 'Undo', exact: true })
+	).toBeDisabled();
+	await page.getByRole('button', { name: /^Redo: Move tile/ }).click();
+	await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
+	await expect.poll(() => rects(tiles)).toEqual(resized);
+	await expect(indicator).toHaveText('Saved');
+	const savedRows = await catalogRows(page);
+	for (const cancellation of ['pointercancel', 'blur']) {
+		await holdDrag(page, tiles.first(), 80, 0);
+		await expect(guide).toBeVisible();
+		await terminalEvents(page, { pointerId: 1 }, ['lostpointercapture']);
+		await expect(guide).toBeVisible();
+		await page.evaluate(
+			(type) => window.dispatchEvent(new Event(type)),
+			cancellation
+		);
+		await page.mouse.up();
+		await expect(guide).toHaveCount(0);
+		await expect.poll(() => rects(tiles)).toEqual(resized);
+		expect(await catalogRows(page)).toEqual(savedRows);
+		await expect(indicator).toHaveText('Saved');
+	}
+	await page.reload();
+	await expect.poll(() => rects(tiles)).toEqual(resized);
+	expect(await catalogRows(page)).toEqual(savedRows);
+	await evidence.capture(page, 'custom-grid-safe-release-reopened');
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		await publicPage.goto(catalog.pages.visible);
+		const surface = publicPage.locator(
+			`#modula-${gallery.id} .modula-custom-grid`
+		);
+		const publicTiles = surface.locator('.modula-item-tiled');
+		await expect(publicTiles).toHaveCount(savedRows.length);
+		const width = (await surface.boundingBox()).width;
+		const pitch = (width + 8) / 12;
+		const rowPitch = Math.round(pitch - 8) + 8;
+		const painted = await publicTiles.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const r = node.getBoundingClientRect();
+				const origin = node.parentElement.getBoundingClientRect();
+				return {
+					x: r.x - origin.x,
+					y: r.y - origin.y,
+					w: r.width,
+					h: r.height,
+				};
+			})
+		);
+		for (const [index, row] of savedRows.entries()) {
+			expect(painted[index].x).toBeCloseTo(Number(row.gridX) * pitch, 1);
+			expect(painted[index].y).toBeCloseTo(
+				Number(row.gridY) * rowPitch,
+				1
+			);
+			expect(painted[index].w).toBeCloseTo(
+				Number(row.width) * pitch - 8,
+				1
+			);
+			expect(painted[index].h).toBeCloseTo(
+				Number(row.height) * rowPitch - 8,
+				1
+			);
+		}
+		await expect(
+			publicPage.locator('[data-modula-grid-guide]')
+		).toHaveCount(0);
+		await evidence.capture(publicPage, 'custom-grid-safe-release-visitor');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
 });
 
 test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same desktop geometry', async ({
