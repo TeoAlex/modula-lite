@@ -33,10 +33,10 @@ final class Folders_Dependency {
 	}
 
 	public static function mcp_collections( string $name ): bool {
-		if ( ! self::available( 'collections' ) ) {
-			return false;
+		if ( false !== strpos( $name, 'favorite' ) ) {
+			return self::available( 'collections' );
 		}
-		return false !== strpos( $name, 'favorite' ) || \WPChill\Folders\Plugin::instance()->config()->folders();
+		return true;
 	}
 
 	/** Check the services and storage used by the existing operation family. */

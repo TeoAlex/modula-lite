@@ -9,31 +9,79 @@ use WPChill\Folders\Rest\Favorites_Controller;
 defined( 'ABSPATH' ) || exit;
 final class Collections {
 	public const DELETE = 'modula/delete-collection';
-	public static function available( string $operation ): bool {
-		return Media_Folders::can_manage() && Folders_Dependency::available( 'collections' ) && ( false !== strpos( $operation, 'favorite' ) || Plugin::instance()->config()->folders() );
+
+	public static function entitled(): bool {
+		return Folders_Dependency::loaded() && Plugin::instance()->config()->folders();
 	}
+
+	public static function can_invoke( $input = array() ): bool {
+		return Media_Folders::can_manage() || Integration::can_discover();
+	}
+
+	public static function available( string $operation ): bool {
+		return Media_Folders::can_manage() && Folders_Dependency::available( 'collections' ) && ( false !== strpos( $operation, 'favorite' ) || self::entitled() );
+	}
+
+	/** @return array<int,string> */
+	public static function names(): array {
+		return array_merge( array( 'modula/list-collections', 'modula/list-collection-members', 'modula/list-favorites' ), self::mutations() );
+	}
+
+	/** @return array<int,string> */
+	public static function premium(): array {
+		return array_values(
+			array_filter(
+				self::names(),
+				static function ( $name ) {
+					return false === strpos( $name, 'favorite' );
+				}
+			)
+		);
+	}
+
+	/** @return array<int,string> */
+	public static function free_names(): array {
+		return array_values(
+			array_filter(
+				self::names(),
+				static function ( $name ) {
+					return false !== strpos( $name, 'favorite' );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Signature contract for the Pro collection executor. Lite checks it without constructing Pro.
+	 *
+	 * @return array<string,array<string,int>>
+	 */
+	public static function executor_methods(): array {
+		return array_fill_keys( self::premium(), array( 'run' => 2 ) );
+	}
+
 	public static function mutations(): array {
 		return array( 'modula/create-collection', 'modula/update-collection', self::DELETE, 'modula/add-collection-member', 'modula/remove-collection-member', 'modula/add-favorite', 'modula/remove-favorite' );
 	}
 	public static function callbacks(): array {
 		$out = array();
-		foreach ( array_merge( array( 'modula/list-collections', 'modula/list-collection-members', 'modula/list-favorites' ), self::mutations() ) as $name ) {
+		foreach ( self::free_names() as $name ) {
 			$out[ $name ] = static function ( $input ) use ( $name ) {
 				return in_array( $name, self::mutations(), true ) ? self::mutate( $input, $name ) : self::listing( $input, $name );
 			};
 		}
-		return $out;
+		return $out + Collection_Explanation::callbacks_for( self::premium() );
 	}
 	public static function abilities(): array {
 		$by_name = array(
 			self::DELETE => array( 'destructive' => true ),
 		);
-		foreach ( array_keys( self::callbacks() ) as $name ) {
-			if ( false !== strpos( $name, 'favorite' ) ) {
-				continue;
-			}
+		foreach ( self::premium() as $name ) {
 			$by_name[ $name ] = array_merge(
-				array( 'requires_pro' => true ),
+				array(
+					'requires_pro' => true,
+					'permission'   => array( self::class, 'can_invoke' ),
+				),
 				isset( $by_name[ $name ] ) ? $by_name[ $name ] : array()
 			);
 		}
@@ -97,8 +145,8 @@ final class Collections {
 			if ( in_array( $name, array( 'modula/add-collection-member', 'modula/remove-collection-member' ), true ) ) {
 				$props['collection_id'] = $id;
 				$required[]             = 'collection_id'; }
-			$key          = 'modula/list-collections' === $name ? 'collections' : 'attachments';
-			$output       = $write ? Contract::outcome_schema() : Contract::object(
+			$key    = 'modula/list-collections' === $name ? 'collections' : 'attachments';
+			$page   = Contract::object(
 				Contract::page_output() + array(
 					'revision' => Contract::revision_schema(),
 					$key       => array(
@@ -108,6 +156,13 @@ final class Collections {
 				),
 				array( 'schema_version', 'revision', $key, 'page', 'per_page', 'total', 'total_pages' )
 			);
+			if ( $write ) {
+				$output = Contract::outcome_schema();
+			} elseif ( in_array( $name, self::premium(), true ) ) {
+				$output = Contract::admitting( $page );
+			} else {
+				$output = $page;
+			}
 			$out[ $name ] = array(
 				'label'         => ucwords( str_replace( '-', ' ', substr( $name, 7 ) ) ),
 				'description'   => 'Existing organizer collections (Folders entitlement required) and site-wide favorites (media permission required). Attachment IDs only; member writes use id as attachment and collection_id as collection. No user_id override. No residence, shared text or file changes. Reads paginate 1–100 accessible objects. Writes require the revision from the corresponding list and an actor-scoped recoverable request_id. Delete removes only labels, authorizing all affected members.',
@@ -139,7 +194,7 @@ final class Collections {
 		return $result + array( 'revision' => $revision );
 	}
 	public static function can_recover( array $record ): bool {
-		if ( ! self::available( $record['operation'] ) ) {
+		if ( ! Media_Folders::can_manage() || ! Folders_Dependency::available( 'collections' ) ) {
 			return false; }
 		foreach ( $record['media_ids'] ?? array() as $id ) {
 			if ( ! Attachments::can_read( $id ) ) {

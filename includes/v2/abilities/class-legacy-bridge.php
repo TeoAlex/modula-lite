@@ -12,7 +12,9 @@ final class Legacy_Bridge {
 		return in_array( $name, Galleries::names(), true )
 			|| in_array( $name, Album_Explanation::names(), true )
 			|| in_array( $name, Preset_Explanation::names(), true )
-			|| in_array( $name, Intake::owned_names(), true );
+			|| in_array( $name, Intake::owned_names(), true )
+			|| in_array( $name, Media::names(), true )
+			|| in_array( $name, Collection_Explanation::names(), true );
 	}
 
 	public static function boot(): void {

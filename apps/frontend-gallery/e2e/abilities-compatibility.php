@@ -104,7 +104,7 @@ if ( 'absent' === $mode ) {
 			}
 		)
 	);
-	foreach ( array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request', 'modula/create-album', 'modula/update-album-members', 'modula/delete-album', 'modula/create-gallery-preset', 'modula/apply-album-preset' ) as $name ) {
+	foreach ( array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request', 'modula/create-album', 'modula/update-album-members', 'modula/delete-album', 'modula/create-gallery-preset', 'modula/apply-album-preset', 'modula/list-media-folders', 'modula/list-favorites', 'modula/create-collection', 'modula/list-collections', 'modula/update-media-batch' ) as $name ) {
 		compatibility_assert( in_array( $name, $modula, true ), 'Operation registers without Pro: ' . $name );
 	}
 	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-album' ), 'Album tools explain themselves without a Pro executor.' );
@@ -114,6 +114,39 @@ if ( 'absent' === $mode ) {
 		compatibility_assert( 'modula-lite-intake-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Premium intake explains without a Pro executor: ' . $name );
 	}
 	compatibility_assert( 'modula-lite-intake' === \Modula\V2\Abilities\Providers::provider_for( 'modula/upload-image' ), 'Ordinary image upload stays a Lite executor.' );
+	compatibility_assert( 'modula-lite-media' === \Modula\V2\Abilities\Providers::provider_for( 'modula/list-media-folders' ), 'Ordinary media folders stay a Lite executor.' );
+	compatibility_assert( 'modula-lite-media' === \Modula\V2\Abilities\Providers::provider_for( 'modula/list-favorites' ), 'Favorites stay a Lite executor.' );
+	compatibility_assert( 'modula-lite-media' === \Modula\V2\Abilities\Providers::provider_for( 'modula/update-attachment-text' ), 'Attachment text stays a Lite executor.' );
+	compatibility_assert( 'modula-lite-media' === \Modula\V2\Abilities\Providers::provider_for( 'modula/delete-attachment' ), 'Attachment lifecycle stays a Lite executor.' );
+	compatibility_assert( 'modula-lite-media' === \Modula\V2\Abilities\Providers::provider_for( 'modula/replace-attachment-file' ), 'Attachment replacement stays a Lite executor.' );
+	compatibility_assert( 'modula-lite-media' === \Modula\V2\Abilities\Providers::provider_for( 'modula/update-media-batch' ), 'Media batch stays a Lite executor.' );
+	foreach ( \Modula\V2\Abilities\Collections::premium() as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Paid collection operation registers without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-collection-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Paid collections explain without a Pro executor: ' . $name );
+	}
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Abilities\\Collection_Executor', false ), 'Lite boot does not load the collection executor.' );
+	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
+	$list_reject = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => 'modula/list-collections',
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This collection operation is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-pro',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$list_valid  = rest_validate_value_from_schema( $list_reject, $list_schema, 'output' );
+	compatibility_assert( true === $list_valid, 'Collection list rejection matches the admitted output schema.' . ( is_wp_error( $list_valid ) ? ' ' . $list_valid->get_error_message() : '' ) );
 	$browse_schema = \Modula\V2\Abilities\Server_Import::definitions()[ \Modula\V2\Abilities\Server_Import::BROWSE ]['output_schema'];
 	$rejection     = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
@@ -134,12 +167,22 @@ if ( 'absent' === $mode ) {
 			),
 		),
 	);
-	$browse_valid = rest_validate_value_from_schema( $rejection, $browse_schema, 'output' );
+	$browse_valid  = rest_validate_value_from_schema( $rejection, $browse_schema, 'output' );
 	compatibility_assert( true === $browse_valid, 'Browse rejection matches the admitted output schema.' . ( is_wp_error( $browse_valid ) ? ' ' . $browse_valid->get_error_message() : '' ) );
 	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Albums\\Abilities\\Album_Executor', false ), 'Lite boot does not load the album executor.' );
 	compatibility_assert( ! class_exists( 'Modula_Pro\\Abilities\\Intake_Executor', false ), 'Lite boot does not load the intake executor.' );
 	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Defaults\\Abilities\\Gallery_Preset_Executor', false ), 'Lite boot does not load the preset executor.' );
-	compatibility_assert( 1 === count( array_filter( $modula, static function ( $name ) { return 'modula/create-gallery' === $name; } ) ), 'Duplicate contributions cannot register twice.' );
+	compatibility_assert(
+		1 === count(
+			array_filter(
+				$modula,
+				static function ( $name ) {
+					return 'modula/create-gallery' === $name;
+				}
+			)
+		),
+		'Duplicate contributions cannot register twice.'
+	);
 	$rejected = \Modula\V2\Abilities\Providers::rejected();
 	compatibility_assert( in_array( 'unsupported_protocol', array_column( $rejected, 'reason' ), true ), 'Unsupported provider protocol is rejected.' );
 	compatibility_assert( in_array( 'duplicate_operation', array_column( $rejected, 'reason' ), true ), 'Conflicting create-gallery contribution is rejected.' );

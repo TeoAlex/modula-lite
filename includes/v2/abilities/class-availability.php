@@ -33,6 +33,9 @@ final class Availability {
 		if ( 'folders' === $dependency && ! Folders_Dependency::operation_available( $name ) ) {
 			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
 		}
+		if ( in_array( $name, Collections::premium(), true ) && 'compatible' === $snapshot['pro_state'] && Folders_Dependency::loaded() && ! Collections::entitled() ) {
+			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Folders entitlement is required for collections. Favorites and ordinary media folders stay available without that entitlement.', 'modula-best-grid-gallery' ) );
+		}
 		return self::unique( $blockers );
 	}
 

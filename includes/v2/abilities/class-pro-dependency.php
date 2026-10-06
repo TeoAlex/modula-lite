@@ -74,11 +74,15 @@ final class Pro_Dependency {
 	 * Missing classes stay explanatory; this does not construct them.
 	 */
 	public static function host_executor_ready( string $name ): bool {
-		$methods = Intake::executor_methods();
-		if ( ! isset( $methods[ $name ] ) ) {
-			return true;
+		$intake = Intake::executor_methods();
+		if ( isset( $intake[ $name ] ) ) {
+			return self::methods( '\Modula_Pro\Abilities\Intake_Executor', $intake[ $name ] );
 		}
-		return self::methods( '\Modula_Pro\Abilities\Intake_Executor', $methods[ $name ] );
+		$collections = Collections::executor_methods();
+		if ( isset( $collections[ $name ] ) ) {
+			return self::methods( '\Modula_Pro\Abilities\Collection_Executor', $collections[ $name ] );
+		}
+		return true;
 	}
 
 	/** New service methods and safety-significant arguments, checked before admission. */
