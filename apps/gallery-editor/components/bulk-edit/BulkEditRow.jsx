@@ -1,6 +1,4 @@
-import {
-	modulaImagesRowIndexForPreviewWrite,
-} from 'gallery-shared/preview';
+import { modulaImagesRowIndexForPreviewWrite } from 'gallery-shared/preview';
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
@@ -172,7 +170,7 @@ export default function BulkEditRow({
 		await runPersistTask(async () => {
 			await galleryRemoveImageByIndex(galleryId, restRowIndex);
 			removePreviewItemAtStoreIndex(previewStore, storeIndex);
-		});
+		}, `item-remove:${galleryId}:${rowKey}`);
 		onNotice(__('Image removed.', 'modula-best-grid-gallery'), 'success');
 		onRowSaved(rowKey);
 	}, [

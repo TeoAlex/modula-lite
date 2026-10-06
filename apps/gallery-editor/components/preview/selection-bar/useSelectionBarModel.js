@@ -1,9 +1,7 @@
 /**
  * Selection-bar data: selected rows, filter tri-state, bulk filter persist.
  */
-import {
-	asGalleryItemList,
-} from 'gallery-shared/preview';
+import { asGalleryItemList } from 'gallery-shared/preview';
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useGalleryPreviewTileSelection } from '../../../context/GalleryPreviewTileSelectionContext';
@@ -199,7 +197,7 @@ export function useSelectionBarModel({
 					await saveMergedGalleryItems(galleryId, payload);
 					mergeTagsIntoGalleryFilterSettings(form, newTags);
 					commitPreviewCatalog(store, payload);
-				});
+				}, 'gallery-item-filters');
 			} finally {
 				setFilterBusy(false);
 			}

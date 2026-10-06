@@ -160,6 +160,9 @@ export function useGalleryItemMetadataAutosave({
 			if (displayCoreIndex < 0 || restRowIndex < 0) {
 				throw new Error('invalid_indices');
 			}
+			const occurrenceId =
+				item.freeformId || `${attachmentId}:${restRowIndex}`;
+			const persistOwner = `item-metadata:${galleryId}:${occurrenceId}`;
 			await runPersistTask(async () => {
 				const res = await galleryPatchImageByIndex(
 					galleryId,
@@ -197,7 +200,7 @@ export function useGalleryItemMetadataAutosave({
 					galleryId,
 					core
 				);
-			});
+			}, persistOwner);
 			return {
 				savedImageValues: collectImageMetadataEditValues(
 					form,

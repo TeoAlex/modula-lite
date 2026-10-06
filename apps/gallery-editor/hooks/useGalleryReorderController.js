@@ -243,7 +243,7 @@ export function useGalleryReorderController({ galleryId }) {
 						await galleryApplySortingAndOrder(galleryId, {
 							sorting: 'manual',
 						});
-					});
+					}, 'gallery-order');
 					queryClient.setQueryData(bootstrapKey, (prev) => {
 						if (!prev || typeof prev !== 'object') {
 							return prev;
@@ -302,7 +302,7 @@ export function useGalleryReorderController({ galleryId }) {
 							)
 						);
 						await gallerySetSortingMode(galleryId, mode);
-					});
+					}, 'gallery-order');
 				}
 			} catch (e) {
 				invalidateBootstrap();
@@ -370,7 +370,7 @@ export function useGalleryReorderController({ galleryId }) {
 					prepared
 				);
 			}
-		}).catch(() => {
+		}, 'gallery-order').catch(() => {
 			invalidateBootstrap();
 		});
 	}, [

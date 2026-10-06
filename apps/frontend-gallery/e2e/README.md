@@ -123,6 +123,16 @@ existing site lock and restored in both the test's `finally` and runner cleanup.
 `wordpress-driver.cjs` shares the runner's existing WP-CLI implementation with
 these journeys. Its PHP/runtime paths are supplied by the runner; every action
 still uses `wordpress.php` ownership checks. Do not invoke it outside an owned run.
+The autosave/status continuation uses
+`--grep 'Freeform autosave acknowledgement|Gallery save indicator'` after building
+the editor. Pro holds an earlier real settings response across a live resize and
+drag, then checks Undo/Redo, cancellation, reopen and anonymous geometry. The
+shared Lite/Pro Custom Grid journey checks settings debounce, completed edits
+while saving, queued item writes, one injected settings failure, an unrelated
+successful item save and recovery of the current document. Successful writes
+remain real; only acknowledgement timing and the single failed request are
+controlled. The source gallery is never used; all changes stay in the owned
+visible fixture and normal runner cleanup.
 Freeform rows carry an optional gallery-local `freeformId`; legacy IDs are
 projected without read-time persistence, then pinned on writes. Presets retain
 the target composition, and `_modula_freeform_placements` carries dormant geometry

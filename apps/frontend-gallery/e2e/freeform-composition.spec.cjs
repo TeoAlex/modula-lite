@@ -53,6 +53,341 @@ async function catalogRows(page, items) {
 	);
 }
 
+// Hold only transport acknowledgement: the owned WordPress write still completes normally.
+async function holdNextSave(page, endpoint = 'settings') {
+	const url = `**/modula/v2/gallery/${gallery.id}/${endpoint}*`;
+	let releaseResponse;
+	let receiveResponse;
+	let finishResponse;
+	const released = new Promise((resolve) => {
+		releaseResponse = resolve;
+	});
+	const received = new Promise((resolve) => {
+		receiveResponse = resolve;
+	});
+	const finished = new Promise((resolve) => {
+		finishResponse = resolve;
+	});
+	let held = false;
+	const handler = async (route) => {
+		if (route.request().method() === 'GET' || held) {
+			await route.continue();
+			return;
+		}
+		held = true;
+		let failure;
+		try {
+			const response = await route.fetch();
+			expect(response.ok()).toBe(true);
+			receiveResponse();
+			await released;
+			await route.fulfill({ response });
+		} catch (error) {
+			failure = error;
+			receiveResponse(error);
+		} finally {
+			finishResponse(failure);
+		}
+	};
+	await page.route(url, handler);
+	return {
+		get received() {
+			return received.then((error) => {
+				if (error) {
+					throw error;
+				}
+			});
+		},
+		release: async () => {
+			releaseResponse();
+			const error = await finished;
+			if (error) {
+				throw error;
+			}
+		},
+		close: async () => {
+			releaseResponse();
+			try {
+				const error = held ? await finished : null;
+				if (error) {
+					throw error;
+				}
+			} finally {
+				await page.unroute(url, handler);
+			}
+		},
+	};
+}
+
+test('Gallery save indicator retains pending settings, item changes and failures through recovery', async ({
+	page,
+	evidence,
+}) => {
+	await openEditor(page);
+	await settings(page, {
+		general: { type: 'custom-grid', width: '100%', shuffle: false },
+		responsive: { enableResponsive: false },
+		layout: { columns: 12, gutter: 10 },
+	});
+	const rows = (await catalogRows(page)).slice(0, 3).map((row, i) => ({
+		...row,
+		width: 3,
+		height: 4,
+		gridX: i * 4,
+		gridY: 0,
+	}));
+	await catalogRows(page, rows);
+	await page.reload();
+	await page
+		.getByRole('button', { name: 'Gallery layout', exact: true })
+		.click();
+	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
+	const indicator = page.locator(
+		'.modula-gallery-takeover__topbar-save-status'
+	);
+	const tiles = page.locator(
+		'.modula-custom-grid__rgl .react-grid-item:not(.react-grid-placeholder)'
+	);
+	await expect(tiles).toHaveCount(3);
+	const heldA = await holdNextSave(page);
+	let heldB;
+	let heldItems;
+	try {
+		await gutter.fill('12');
+		await gutter.press('Tab');
+		await expect(indicator).toHaveText('Unsaved changes', { timeout: 500 });
+		await heldA.received;
+		await expect(indicator).toHaveText('Saving…');
+		await gutter.fill('24');
+		await gutter.press('Tab');
+		heldB = await holdNextSave(page);
+		await heldA.release();
+		await expect(indicator).toHaveText('Unsaved changes', { timeout: 500 });
+		await heldB.received;
+		await expect(indicator).toHaveText('Saving…');
+		heldItems = await holdNextSave(page, 'upload/save-merged-items');
+		const beforeItems = await rects(tiles);
+		await holdDrag(page, tiles.first(), 70, 0);
+		await page.mouse.up();
+		await expect
+			.poll(async () => (await rects(tiles))[0].x)
+			.toBeGreaterThan(beforeItems[0].x);
+		// The item write queues behind B; a settings acknowledgement cannot report Saved.
+		await heldB.release();
+		await heldItems.received;
+		await expect(indicator).toHaveText('Saving…');
+		await holdDrag(page, tiles.nth(1), 70, 0);
+		await page.mouse.up();
+		const latest = await rects(tiles);
+		expect(latest[1].x).toBeGreaterThan(beforeItems[1].x);
+		await heldItems.release();
+		await expect(indicator).toHaveText('Unsaved changes', { timeout: 350 });
+		await expect(indicator).toHaveText('Saved');
+		expect((await readSettings(page)).layout.gutter).toBe(24);
+		await page.reload();
+		await expect.poll(() => rects(tiles)).toEqual(latest);
+		await page
+			.getByRole('button', { name: 'Gallery layout', exact: true })
+			.click();
+		const failureUrl = `**/modula/v2/gallery/${gallery.id}/settings*`;
+		const failure = 'E2E: save unavailable; your edits are retained.';
+		let failed = false;
+		const rejectOnce = async (route) => {
+			if (route.request().method() === 'GET' || failed) {
+				await route.continue();
+				return;
+			}
+			failed = true;
+			await route.fulfill({
+				status: 503,
+				contentType: 'application/json',
+				body: JSON.stringify({
+					code: 'e2e_save_unavailable',
+					message: failure,
+					data: { status: 503 },
+				}),
+			});
+		};
+		await page.route(failureUrl, rejectOnce);
+		try {
+			await gutter.fill('36');
+			await gutter.press('Tab');
+			await expect(indicator).toHaveText(failure);
+		} finally {
+			await page.unroute(failureUrl, rejectOnce);
+		}
+		await expect(gutter).toHaveValue('36');
+		const itemSave = page.waitForResponse(
+			(response) =>
+				response
+					.url()
+					.includes(
+						`/modula/v2/gallery/${gallery.id}/upload/save-merged-items`
+					) &&
+				response.request().method() !== 'GET' &&
+				response.ok()
+		);
+		await holdDrag(page, tiles.last(), 70, 0);
+		await page.mouse.up();
+		await itemSave;
+		await expect(indicator).toHaveText(failure);
+		await page
+			.getByRole('button', { name: 'Back to Gallery', exact: true })
+			.click();
+		await page
+			.getByRole('button', { name: 'Gallery layout', exact: true })
+			.click();
+		await gutter.fill('48');
+		await gutter.press('Tab');
+		await expect(indicator).toHaveText('Saved');
+		expect((await readSettings(page)).layout.gutter).toBe(48);
+		const recovered = await rects(tiles);
+		await evidence.capture(page, 'save-status-recovered-current-document');
+		await page.reload();
+		await expect.poll(() => rects(tiles)).toEqual(recovered);
+		await page
+			.getByRole('button', { name: 'Gallery layout', exact: true })
+			.click();
+		await expect(gutter).toHaveValue('48');
+	} finally {
+		await heldA.close();
+		await heldB?.close();
+		await heldItems?.close();
+	}
+});
+
+test('Freeform autosave acknowledgement preserves an active resize and the latest composition', async ({
+	page,
+	evidence,
+}) => {
+	await openEditor(page);
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		return;
+	}
+	const rows = (await catalogRows(page)).slice(0, 3);
+	await settings(page, {
+		general: { type: 'grid', width: '100%', shuffle: false },
+		freeform: { placements: [] },
+	});
+	await catalogRows(page, rows);
+	const placements = rows.map((row, i) => ({
+		id: row.freeformId || `${row.id}:0`,
+		x: i * 8,
+		y: 0,
+		w: 6,
+		h: 4,
+		z: i,
+	}));
+	await settings(page, {
+		general: { type: 'freeform' },
+		layout: { gutter: 10 },
+		freeform: { placements },
+	});
+	await page.reload();
+	const surface = page.locator('.modula-freeform');
+	const tiles = surface.locator('[data-modula-freeform-item]');
+	await expect(tiles).toHaveCount(3);
+	const held = await holdNextSave(page);
+	try {
+		await holdDrag(page, tiles.last(), -50, 70);
+		await page.mouse.up();
+		await held.received;
+		const afterA = await rects(tiles);
+		const handle = tiles.first().locator('[data-freeform-resize="se"]');
+		await handle.scrollIntoViewIfNeeded();
+		const box = await handle.boundingBox();
+		const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+		await page.mouse.move(anchor.x, anchor.y);
+		await page.mouse.down();
+		await page.mouse.move(anchor.x + 60, anchor.y + 90, { steps: 6 });
+		const live = await rects(tiles);
+		const guide = page.locator('[data-modula-grid-guide]');
+		await expect(guide).toBeVisible();
+		await evidence.capture(page, 'freeform-resize-during-save');
+		await held.release();
+		await expect(guide).toBeVisible();
+		await expect.poll(() => rects(tiles)).toEqual(live);
+		await page.mouse.move(anchor.x + 105, anchor.y + 120, { steps: 6 });
+		let completed = await rects(tiles);
+		expect(completed[0].w).toBeGreaterThan(live[0].w);
+		await page.mouse.up();
+		const pitch = ((await surface.boundingBox()).width + 10) / 24;
+		await expect
+			.poll(async () => {
+				const saved = await readSettings(page);
+				return {
+					w: saved.freeform.placements[0].w,
+					h: saved.freeform.placements[0].h,
+				};
+			})
+			.toEqual({
+				w: 6 + Math.round(105 / pitch),
+				h: 4 + Math.round(120 / pitch),
+			});
+		await expect(
+			page.locator('.modula-gallery-takeover__topbar-save-status')
+		).toHaveText('Saved');
+		await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
+		await expect.poll(() => rects(tiles)).toEqual(afterA);
+		await expect(
+			page.getByRole('button', { name: /^Undo: Move tile/ })
+		).toBeEnabled();
+		await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
+		await expect.poll(() => rects(tiles)).toEqual(completed);
+		const dragAck = await holdNextSave(page);
+		try {
+			await holdDrag(page, tiles.nth(1), 0, 65);
+			await page.mouse.up();
+			await dragAck.received;
+			// B completes while A is still awaiting acknowledgement; C stays live across it.
+			await holdDrag(page, tiles.first(), 0, 65);
+			await page.mouse.up();
+			await holdDrag(page, tiles.last(), -50, 65);
+			const liveDrag = await rects(tiles);
+			await expect(guide).toBeVisible();
+			await dragAck.release();
+			await expect(guide).toBeVisible();
+			await expect.poll(() => rects(tiles)).toEqual(liveDrag);
+			await page.mouse.up();
+			completed = await rects(tiles);
+			await expect(
+				page.locator('.modula-gallery-takeover__topbar-save-status')
+			).toHaveText('Saved');
+		} finally {
+			await dragAck.close();
+		}
+		await holdDrag(page, tiles.first(), 0, 65);
+		await expect(
+			page.locator('.modula-gallery-takeover__topbar-save-status')
+		).toHaveText('Saved');
+		await page.keyboard.press('Escape');
+		await page.mouse.up();
+		await expect.poll(() => rects(tiles)).toEqual(completed);
+		await expect(guide).toHaveCount(0);
+		const saved = await readSettings(page);
+		await page.reload();
+		await expect.poll(() => rects(tiles)).toEqual(completed);
+		const visitor = await evidence.anonymous();
+		try {
+			const publicPage = await visitor.newPage();
+			await publicPage.goto(catalog.pages.visible);
+			await assertDevicePaint(
+				publicPage.locator(`#modula-${gallery.id} .modula-freeform`),
+				saved.freeform.placements,
+				'desktop'
+			);
+			await evidence.capture(
+				publicPage,
+				'freeform-autosave-latest-visitor'
+			);
+		} finally {
+			await evidence.closeVisitor(visitor);
+		}
+	} finally {
+		await held.close();
+	}
+});
+
 test('Freeform lifecycle preserves surviving duplicate geometry across catalog changes and reopen', async ({
 	page,
 	evidence,

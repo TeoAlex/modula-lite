@@ -1,6 +1,4 @@
-import {
-	asGalleryItemList,
-} from 'gallery-shared/preview';
+import { asGalleryItemList } from 'gallery-shared/preview';
 import { useMemo } from '@wordpress/element';
 import {
 	buildNewContentBlockRow,
@@ -126,7 +124,7 @@ export function useTakeoverPreviewAddNewMenu({
 				galleryId,
 				previewCoreItemsToSaveMergedPayload(reanchored)
 			);
-		})
+		}, 'gallery-add-content')
 			.then(() => {
 				commitPreviewCatalog(st, reanchored);
 				onLibraryAdded?.();

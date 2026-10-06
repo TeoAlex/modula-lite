@@ -32,6 +32,9 @@ const GallerySettingsFormContext = createContext(null);
  * @property {import('react').MutableRefObject<Record<string, Record<string, unknown>>>} baselineRef
  * @property {import('react').MutableRefObject<string>}                                  lastServerSerializedRef
  * @property {GalleryEditorUndoRedo}                                                     undoRedo
+ * @property {(snapshot: Object, serverData: Object) => void}                            acknowledgeSettingsSave
+ * @property {() => (() => void)}                                                       beginSettingsGesture
+ * @property {(values?: Object) => Object}                                              getPendingSettingsPatch
  */
 
 /**

@@ -22,7 +22,8 @@ function FreeformEditorSurface({
 	metrics,
 	device,
 }) {
-	const { form, undoRedo } = useGallerySettingsFormBundle();
+	const { form, undoRedo, beginSettingsGesture } =
+		useGallerySettingsFormBundle();
 	const previewStore = useStore();
 	const [live, setLive] = useState(null);
 	const gestureRef = useRef(null);
@@ -51,12 +52,18 @@ function FreeformEditorSurface({
 		}
 	}, [editable, config.freeformPlacements, composition, form, undoRedo]);
 	const cancel = useCallback(() => {
+		const gesture = gestureRef.current;
 		gestureRef.current = null;
 		setLive(null);
+		gesture?.endSettingsGesture();
 	}, []);
+	const compositionSignature = JSON.stringify(
+		composition.map(({ id, x, y, w, h, z }) => [id, x, y, w, h, z])
+	);
 	useEffect(() => {
 		cancel();
-	}, [metrics.pitch, editable, composition, cancel]);
+	}, [metrics.pitch, editable, compositionSignature, cancel]);
+	useEffect(() => () => cancel(), [cancel]);
 	useEffect(() => {
 		const move = (event) => {
 			const gesture = gestureRef.current;
@@ -154,7 +161,9 @@ function FreeformEditorSurface({
 		}
 		const handle = event.target.closest('[data-freeform-resize]')?.dataset
 			.freeformResize;
+		cancel();
 		gestureRef.current = {
+			endSettingsGesture: beginSettingsGesture(),
 			placement,
 			composition,
 			pointerId: event.pointerId,

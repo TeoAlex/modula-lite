@@ -6,14 +6,14 @@ import { Icon, check } from '@wordpress/icons';
 import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 
 export default function TakeoverTopBarSaveStatus() {
-	const { status, errorMessage } = useTakeoverSaveStatus();
+	const { status, saveErrorMessage } = useTakeoverSaveStatus();
 
 	const isBusy = status === 'saving' || status === 'unsaved';
 	const isError = status === 'error';
 
 	let label = __('Saved', 'modula-best-grid-gallery');
-	if (isError && errorMessage) {
-		label = errorMessage;
+	if (isError && saveErrorMessage) {
+		label = saveErrorMessage;
 	} else if (status === 'saving') {
 		label = __('Saving…', 'modula-best-grid-gallery');
 	} else if (status === 'unsaved') {

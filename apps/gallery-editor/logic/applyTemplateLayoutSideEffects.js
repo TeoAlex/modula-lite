@@ -214,7 +214,7 @@ export async function seedTemplateContentBlocksForLayout(
 	};
 
 	if (typeof runPersistTask === 'function') {
-		await runPersistTask(persist);
+		await runPersistTask(persist, 'gallery-template');
 	} else {
 		await persist();
 	}

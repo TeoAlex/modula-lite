@@ -145,7 +145,7 @@ export function useGalleryItemContentBlockAutosave({
 					galleryId,
 					latest
 				);
-			});
+			}, `item-content:${galleryId}:${eidNorm}`);
 
 			baselineItemRef.current = mergeContentBlockSaveFieldsIntoRow(
 				row,

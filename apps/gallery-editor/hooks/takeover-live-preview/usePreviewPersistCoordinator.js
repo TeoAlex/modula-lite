@@ -1,6 +1,4 @@
-import {
-	asGalleryItemList,
-} from 'gallery-shared/preview';
+import { asGalleryItemList } from 'gallery-shared/preview';
 import { useCallback, useEffect, useMemo, useRef } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
@@ -70,13 +68,13 @@ export function usePreviewPersistCoordinator({
 	}, [galleryId, queryClient, storeRef]);
 
 	const runPersistTaskWithDeferredRefresh = useCallback(
-		async (task) => {
+		async (task, owner) => {
 			return runPersistTask(async () => {
 				const result = await task();
 				// Patch while persist is still in-flight so hydration cannot merge stale bootstrap.
 				patchBootstrapItemsFromStore();
 				return result;
-			});
+			}, owner);
 		},
 		[runPersistTask, patchBootstrapItemsFromStore]
 	);
@@ -89,9 +87,7 @@ export function usePreviewPersistCoordinator({
 				setPreviewItemsDirty(false);
 				return false;
 			}
-			const currentCore = asGalleryItemList(
-				st.getState().items.items
-			);
+			const currentCore = asGalleryItemList(st.getState().items.items);
 			const currentFingerprint =
 				previewItemsLayoutFingerprint(currentCore);
 			if (currentFingerprint === savedFingerprint) {
@@ -114,7 +110,7 @@ export function usePreviewPersistCoordinator({
 					galleryId,
 					previewCoreItemsToSaveMergedPayload(core)
 				);
-			});
+			}, 'preview-items');
 			patchBootstrapQueryItems(queryClient, galleryId, core);
 			const matched =
 				clearPreviewPersistDirtyIfStoreMatches(savedFingerprint);
