@@ -81,6 +81,30 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 			}
 			return first;
 		}
+		if (mode !== 'pro') {
+			const browse = await call('browse-server-folder', { per_page: 100 });
+			assert.equal(browse.status, 'rejected');
+			assert.equal(browse.code, 'feature_unavailable');
+			assert.equal(browse.blockers[0].reason, 'needs_pro');
+			assert.equal(browse.blockers[0].feature, 'modula-pro');
+			assert.equal(browse.entries, undefined);
+			const blocked = await call('import-server-files', {
+				request_id: `${run}-${mode}-server-http-blocked`,
+				root: 'ab'.repeat(32),
+				paths: [fixture.path],
+				delete_after_import: true,
+			});
+			assert.equal(blocked.status, 'rejected');
+			assert.equal(blocked.code, 'feature_unavailable');
+			assert.equal(blocked.intake, undefined);
+			const replay = await call('import-server-files', {
+				request_id: `${run}-${mode}-server-http-blocked`,
+				root: 'ab'.repeat(32),
+				paths: [fixture.path],
+				delete_after_import: true,
+			});
+			assert.deepEqual(replay, blocked);
+		} else {
 		const browse = await browseAll();
 		write(`${mode}/operations-browse.json`, browse);
 		assert.ok(browse.entries.some((entry) => entry.path === fixture.path));
@@ -121,6 +145,7 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 			paths: ['../outside.jpg'],
 		});
 		assert.equal(bad.status, 'rejected');
+		}
 		profile = 'diagnostics';
 		const status = await call('read-diagnostics', { scope: 'status' });
 		const enable = {

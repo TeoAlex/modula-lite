@@ -7,10 +7,18 @@ defined( 'ABSPATH' ) || exit;
 final class Legacy_Bridge {
 	public const PROVIDER = 'modula-lite-legacy-bridge';
 
+	/** Families that contribute their own provider must not also ride the temporary bridge. */
+	private static function owned_elsewhere( string $name ): bool {
+		return in_array( $name, Galleries::names(), true )
+			|| in_array( $name, Album_Explanation::names(), true )
+			|| in_array( $name, Preset_Explanation::names(), true )
+			|| in_array( $name, Intake::owned_names(), true );
+	}
+
 	public static function boot(): void {
 		$ops = array();
 		foreach ( Integration::callback_map() as $name => $execute ) {
-			if ( in_array( $name, Galleries::names(), true ) || in_array( $name, Album_Explanation::names(), true ) || in_array( $name, Preset_Explanation::names(), true ) ) {
+			if ( self::owned_elsewhere( $name ) ) {
 				continue;
 			}
 			$ops[ $name ] = array( 'execute' => $execute );

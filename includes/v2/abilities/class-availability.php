@@ -26,6 +26,9 @@ final class Availability {
 				$blockers[] = self::blocker( 'needs_service_update', $feature, 'update_package', __( 'The enabled extension is missing a required service contract. Update the package.', 'modula-best-grid-gallery' ) );
 			}
 		}
+		if ( 'compatible' === $snapshot['pro_state'] && Catalog::requires_compatible_pro( $name ) && ! Pro_Dependency::host_executor_ready( $name ) ) {
+			$blockers[] = self::blocker( 'needs_service_update', 'modula-pro', 'update_package', __( 'Installed Pro is missing a required service contract. Update the package; this is not a plan upgrade.', 'modula-best-grid-gallery' ) );
+		}
 		$dependency = Catalog::dependency( $name );
 		if ( 'folders' === $dependency && ! Folders_Dependency::operation_available( $name ) ) {
 			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );

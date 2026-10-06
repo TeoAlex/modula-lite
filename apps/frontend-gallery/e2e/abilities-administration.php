@@ -98,13 +98,26 @@ function modula_admin_zip( $path, $entries ) {
 }
 try {
  $archive = array( 'request_id' => $prefix . '-zip', 'filename' => $prefix . '.zip', 'content_base64' => modula_admin_zip( $archive_path, array( 'one.jpg' => base64_decode( $bytes ), 'nested/two.jpg' => base64_decode( $bytes ) ) ), 'id' => $gallery, 'revision' => $gallery_read()['gallery']['revision'] );
+ global $wpdb;
+ $attachments_before = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" );
  $zip_result = modula_admin_call( 'import-zip', $archive );
- modula_admin_assert( 'succeeded' === $zip_result['status'] && 2 === count( $zip_result['intake']['attachment_ids'] ), 'ZIP imports and appends two real images: ' . wp_json_encode( $zip_result ) );
- modula_admin_assert( $zip_result === modula_admin_call( 'import-zip', $archive ) && 3 === $gallery_read()['total'], 'Archive replay duplicates neither attachments nor gallery items.' );
- foreach ( array( 'traversal' => array( '../escape.jpg' => base64_decode( $bytes ) ), 'non-image' => array( 'good.jpg' => base64_decode( $bytes ), 'bad.php' => '<?php' ), 'bomb' => array( 'large.jpg' => str_repeat( 'a', 1000000 ) ) ) as $case => $entries ) {
-  $bad = $archive; unset( $bad['id'], $bad['revision'] ); $bad['request_id'] .= '-' . $case; $bad['content_base64'] = modula_admin_zip( $archive_path, $entries );
-  modula_admin_assert( 'rejected' === modula_admin_call( 'import-zip', $bad )['status'], 'Invalid ZIP rejected before media writes: ' . $case );
-  modula_admin_assert( null === \Modula\V2\Abilities\Requests::record( $bad['request_id'] ), 'Invalid archive never admitted.' );
+ if ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ) {
+  modula_admin_assert( 'rejected' === $zip_result['status'] && 'feature_unavailable' === $zip_result['code'] && 'needs_pro' === ( $zip_result['blockers'][0]['reason'] ?? '' ) && 'modula-pro' === ( $zip_result['blockers'][0]['feature'] ?? '' ) && ! isset( $zip_result['intake'] ) && $attachments_before === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ) && 1 === $gallery_read()['total'], 'Lite explains ZIP import before any attachment or gallery change: ' . wp_json_encode( $zip_result ) );
+  modula_admin_assert( $zip_result === modula_admin_call( 'import-zip', $archive ), 'Blocked ZIP replay does not import.' );
+  modula_admin_assert( 'modula-lite-intake-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Intake::ZIP ) && 'modula-lite-intake' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Intake::UPLOAD ), 'ZIP explains from Lite; ordinary upload stays a Lite executor.' );
+  $deny_zip = static function ( $caps ) { $caps['upload_files'] = false; return $caps; };
+  add_filter( 'user_has_cap', $deny_zip );
+  modula_admin_assert( is_wp_error( modula_admin_call( 'import-zip', $archive ) ), 'Missing upload permission is not explained as a Pro upgrade.' );
+  remove_filter( 'user_has_cap', $deny_zip );
+ } else {
+  modula_admin_assert( 'succeeded' === $zip_result['status'] && 2 === count( $zip_result['intake']['attachment_ids'] ), 'ZIP imports and appends two real images: ' . wp_json_encode( $zip_result ) );
+  modula_admin_assert( $zip_result === modula_admin_call( 'import-zip', $archive ) && 3 === $gallery_read()['total'], 'Archive replay duplicates neither attachments nor gallery items.' );
+  modula_admin_assert( 'modula-pro-intake' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Intake::ZIP ) && 'modula-lite-intake' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Intake::UPLOAD ), 'Entitled ZIP executes from Pro; ordinary upload stays in Lite.' );
+  foreach ( array( 'traversal' => array( '../escape.jpg' => base64_decode( $bytes ) ), 'non-image' => array( 'good.jpg' => base64_decode( $bytes ), 'bad.php' => '<?php' ), 'bomb' => array( 'large.jpg' => str_repeat( 'a', 1000000 ) ) ) as $case => $entries ) {
+   $bad = $archive; unset( $bad['id'], $bad['revision'] ); $bad['request_id'] .= '-' . $case; $bad['content_base64'] = modula_admin_zip( $archive_path, $entries );
+   modula_admin_assert( 'rejected' === modula_admin_call( 'import-zip', $bad )['status'], 'Invalid ZIP rejected before media writes: ' . $case );
+   modula_admin_assert( null === \Modula\V2\Abilities\Requests::record( $bad['request_id'] ), 'Invalid archive never admitted.' );
+  }
  }
  // Produce a real gallery conflict after import, before composition, without substituting either save.
  $partial = $upload; $partial['request_id'] .= '-partial'; $partial['id'] = $gallery; $partial['revision'] = $gallery_read()['gallery']['revision'];
@@ -114,7 +127,7 @@ try {
  remove_action( 'add_attachment', $edit_during_import, 20 );
  modula_admin_assert( 'partial' === $retained['status'] && 'composition' === $retained['intake']['phase'] && 'conflict' === $retained['intake']['composition_status'], 'Later gallery conflict retains the successful upload.' );
  modula_admin_assert( $retained === modula_admin_call( 'recover-request', array( 'request_id' => $partial['request_id'] ) ) && $retained === modula_admin_call( 'upload-image', $partial ), 'Partial recovery and replay preserve IDs and failed phase.' );
- modula_admin_assert( 3 === $gallery_read()['total'], 'Conflict never overwrites gallery composition.' );
+ modula_admin_assert( ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ? 1 : 3 ) === $gallery_read()['total'], 'Conflict never overwrites gallery composition.' );
  // WordPress can move bytes before attachment insertion fails. The request owns that orphan.
  $moved_file = '';
  $observe_upload = static function ( $data, $context ) use ( &$moved_file ) { if ( 'sideload' === $context ) { $moved_file = $data['file'] ?? ''; } return $data; };

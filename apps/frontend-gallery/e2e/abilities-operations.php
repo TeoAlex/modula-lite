@@ -30,8 +30,28 @@ $root_filter = static function () use ( $root ) { return $root; };
 add_filter( 'modula_gallery_upload_default_dir', $root_filter );
 $owned = array();
 try {
+ if ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ) {
+  global $wpdb;
+  $posts_before = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" );
+  $source = $root . '/' . $prefix . '-blocked.jpg';
+  $owned[] = $source;
+  wp_mkdir_p( $root );
+  copy( $original, $source );
+  $browse = modula_ops_call( 'browse-server-folder', array( 'per_page' => 100 ) );
+  modula_ops_assert( 'rejected' === ( $browse['status'] ?? '' ) && 'feature_unavailable' === ( $browse['code'] ?? '' ) && 'needs_pro' === ( $browse['blockers'][0]['reason'] ?? '' ) && 'modula-pro' === ( $browse['blockers'][0]['feature'] ?? '' ) && ! isset( $browse['entries'] ) && is_file( $source ), 'Lite explains folder browse before listing: ' . wp_json_encode( $browse ) );
+  $blocked = array( 'request_id' => $prefix . '-blocked', 'root' => str_repeat( 'ab', 32 ), 'paths' => array( basename( $source ) ), 'delete_after_import' => true );
+  $import = modula_ops_call( 'import-server-files', $blocked );
+  modula_ops_assert( 'rejected' === $import['status'] && 'feature_unavailable' === $import['code'] && 'needs_pro' === ( $import['blockers'][0]['reason'] ?? '' ) && ! isset( $import['intake'] ) && is_file( $source ) && $posts_before === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" ), 'Lite explains server import before copy or deletion: ' . wp_json_encode( $import ) );
+  modula_ops_assert( $import === modula_ops_call( 'import-server-files', $blocked ) && is_file( $source ), 'Blocked import replay does not copy or delete.' );
+  modula_ops_assert( 'modula-lite-intake-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Server_Import::BROWSE ) && 'modula-lite-intake-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Server_Import::IMPORT ), 'Server intake explains from Lite.' );
+  $deny_upload = static function ( $caps ) { $caps['upload_files'] = false; return $caps; };
+  add_filter( 'user_has_cap', $deny_upload );
+  modula_ops_assert( is_wp_error( modula_ops_call( 'browse-server-folder' ) ), 'Missing upload permission is not explained as a Pro upgrade.' );
+  remove_filter( 'user_has_cap', $deny_upload );
+ } else {
  $browse = modula_ops_call( 'browse-server-folder', array( 'per_page' => 100 ) );
  modula_ops_assert( ! is_wp_error( $browse ) && $browse['total'] > 0, 'Authorized root browsable.' );
+ modula_ops_assert( 'modula-pro-intake' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Server_Import::BROWSE ) && 'modula-pro-intake' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Server_Import::IMPORT ), 'Entitled server intake executes from Pro.' );
  modula_ops_assert( false === strpos( wp_json_encode( $browse ), $uploads['basedir'] ), 'Browse never discloses absolute paths.' );
  foreach ( array( '../', '/etc', 'one/../../', 'one\\two' ) as $path ) { modula_ops_assert( is_wp_error( modula_ops_call( 'browse-server-folder', array( 'path' => $path ) ) ), 'Traversal/absolute path refused.' ); }
  $link = $root . '/' . $prefix . '-link'; $owned[] = $link; symlink( dirname( $root ), $link );
@@ -86,6 +106,7 @@ try {
  add_filter( 'user_has_cap', $deny_upload );
  modula_ops_assert( is_wp_error( modula_ops_call( 'browse-server-folder' ) ) && 'forbidden' === modula_ops_call( 'recover-request', array( 'request_id' => $input['request_id'] ) )['status'], 'Browse and recovery recheck current permissions.' );
  remove_filter( 'user_has_cap', $deny_upload );
+ }
 } finally {
  remove_filter( 'modula_gallery_upload_default_dir', $root_filter );
  foreach ( $owned as $path ) { if ( is_file( $path ) || is_link( $path ) ) { unlink( $path ); } }

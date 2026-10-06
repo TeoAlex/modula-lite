@@ -209,11 +209,19 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 		revision: (await gallery()).gallery.revision,
 	};
 	const zip = await call(page, 'import-zip', archive, token);
-	expect(zip.status).toBe('succeeded');
-	expect(zip.intake.attachment_ids).toHaveLength(2);
-	expect(await call(page, 'import-zip', archive, token)).toEqual(zip);
+	if (mode !== 'pro') {
+		expect(zip.status).toBe('rejected');
+		expect(zip.code).toBe('feature_unavailable');
+		expect(zip.blockers?.[0]?.reason).toBe('needs_pro');
+		expect(zip.blockers?.[0]?.feature).toBe('modula-pro');
+		expect(zip.intake).toBeUndefined();
+	} else {
+		expect(zip.status).toBe('succeeded');
+		expect(zip.intake.attachment_ids).toHaveLength(2);
+		expect(await call(page, 'import-zip', archive, token)).toEqual(zip);
+	}
 	const expectedIds = (await gallery()).items.map((row) => row.id);
-	expect(expectedIds).toHaveLength(6);
+	expect(expectedIds).toHaveLength(mode === 'pro' ? 6 : 2);
 	await page.reload();
 	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
 	expect(
@@ -255,7 +263,9 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 		await publicPage.goto(result.page);
 		const root = publicPage.locator(`#modula-${result.gallery.id}`);
 		await root.scrollIntoViewIfNeeded();
-		await expect(root.locator('.modula-item')).toHaveCount(6);
+		await expect(root.locator('.modula-item')).toHaveCount(
+			mode === 'pro' ? 6 : 2
+		);
 		await expect
 			.poll(() =>
 				root
@@ -268,7 +278,7 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 							).length
 					)
 			)
-			.toBe(6);
+			.toBe(mode === 'pro' ? 6 : 2);
 		for (const name of ['read-site-settings', 'upload-image']) {
 			const denied = await publicPage.request.post(
 				'/wp-json/mcp/mcp-adapter-default-server',

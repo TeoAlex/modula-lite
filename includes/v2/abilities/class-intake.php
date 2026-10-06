@@ -4,30 +4,75 @@ namespace Modula\V2\Abilities;
 use Modula\V2\Beta_Settings;
 defined( 'ABSPATH' ) || exit;
 final class Intake {
-	public const UPLOAD = 'modula/upload-image';
-	public const ZIP    = 'modula/import-zip';
+	public const PROVIDER = 'modula-lite-intake';
+	public const UPLOAD   = 'modula/upload-image';
+	public const ZIP      = 'modula/import-zip';
+
+	/** @return array<int,string> */
+	public static function premium(): array {
+		return array_keys( self::executor_methods() );
+	}
+
+	/** @return array<int,string> */
+	public static function owned_names(): array {
+		return array_merge( array( self::UPLOAD ), self::premium() );
+	}
+
+	/**
+	 * Signature contract for the Pro intake executor. Lite checks it without constructing Pro.
+	 *
+	 * @return array<string,array<string,int>>
+	 */
+	public static function executor_methods(): array {
+		return array(
+			self::ZIP             => array( 'zip' => 1 ),
+			Server_Import::BROWSE => array( 'browse' => 1 ),
+			Server_Import::IMPORT => array( 'import' => 1 ),
+		);
+	}
+
 	public static function operations(): array {
 		return array( self::UPLOAD, self::ZIP, Server_Import::IMPORT );
 	}
+
+	public static function boot(): void {
+		Providers::contribute(
+			array(
+				'provider'   => self::PROVIDER,
+				'protocol'   => Providers::PROTOCOL,
+				'operations' => array(
+					self::UPLOAD => array( 'execute' => array( self::class, 'upload' ) ),
+				),
+			)
+		);
+		Outcomes::register_recovery( self::UPLOAD, array( self::class, 'can_recover' ) );
+	}
+
 	public static function callbacks(): array {
 		return array(
-			Server_Import::BROWSE => array( Server_Import::class, 'browse' ),
-			Server_Import::IMPORT => array( self::class, 'server' ),
-			self::UPLOAD          => array( self::class, 'upload' ),
-			self::ZIP             => array( self::class, 'zip' ),
-		);
+			self::UPLOAD => array( self::class, 'upload' ),
+		) + Intake_Explanation::callbacks_for( self::premium() );
 	}
 	public static function abilities(): array {
-		$upload = array(
+		$upload  = array(
 			'permission' => array( self::class, 'can_upload' ),
 			'available'  => array( self::class, 'can_upload' ),
 		);
-		$import = array(
+		$premium = array(
+			'permission'   => array( self::class, 'can_upload' ),
+			'requires_pro' => true,
+			'gates'        => array(
+				array( self::class, 'can_upload' ),
+				array( self::class, 'editor_entitled' ),
+			),
+		);
+		$import  = array(
 			'permission'   => array( Server_Import::class, 'can_import' ),
 			'requires_pro' => true,
 			'gates'        => array(
 				array( Server_Import::class, 'can_import' ),
 				array( self::class, 'can_upload' ),
+				array( self::class, 'editor_entitled' ),
 			),
 		);
 		return Operation_Table::from_callbacks(
@@ -37,12 +82,17 @@ final class Intake {
 				Server_Import::BROWSE => $import,
 				Server_Import::IMPORT => $import + array( 'destructive' => true ),
 				self::UPLOAD          => $upload,
-				self::ZIP             => $upload + array( 'requires_pro' => true ),
+				self::ZIP             => $premium,
 			)
 		);
 	}
 	public static function can_upload(): bool {
 		return get_current_user_id() && current_user_can( 'upload_files' );
+	}
+
+	/** Editor add-new uses this same Compatible Pro check for ZIP and folder import. */
+	public static function editor_entitled(): bool {
+		return function_exists( 'modula_is_compatible_pro' ) && modula_is_compatible_pro();
 	}
 	public static function result_schema(): array {
 		return Contract::object(
@@ -110,7 +160,7 @@ final class Intake {
 			),
 			self::ZIP    => array(
 				'label'         => 'Import ZIP images',
-				'description'   => $description . ' ZIP: at most 100 entries, 32 MiB expanded and 100:1 ratio per entry. Reject traversal, links, encrypted/invalid/non-image entries and duplicate basenames before importing; ignore directories and macOS metadata. Temporary staging is removed on completion or shutdown.',
+				'description'   => $description . ' ZIP: at most 100 entries, 32 MiB expanded and 100:1 ratio per entry. Reject traversal, links, encrypted/invalid/non-image entries and duplicate basenames before importing; ignore directories and macOS metadata. Temporary staging is removed on completion or shutdown. Requires the editor Compatible Pro gate; Lite explains that requirement before staging.',
 				'input_schema'  => $input,
 				'output_schema' => Contract::outcome_schema(),
 			),
@@ -130,15 +180,17 @@ final class Intake {
 		return true;
 	}
 	public static function upload( array $input ): array {
-		return self::execute( $input, self::UPLOAD );
+		return self::sideload( $input, self::UPLOAD );
 	}
-	public static function zip( array $input ): array {
-		return self::execute( $input, self::ZIP );
-	}
-	public static function server( array $input ): array {
-		return self::execute( $input, Server_Import::IMPORT );
-	}
-	private static function execute( array $input, string $operation ): array {
+
+	/**
+	 * Shared attachment pipeline for free upload and entitled ZIP/server import.
+	 * Premium operations are rejected here, before staging, when their gate is closed.
+	 *
+	 * @param array<string,mixed> $input
+	 * @return array<string,mixed>
+	 */
+	public static function sideload( array $input, string $operation ): array {
 		$out      = static function ( $status, $code = '', $message = '' ) use ( $input, $operation ) {
 			return Requests::outcome( $input['request_id'], $status, $code, $message, $operation );
 		};
@@ -149,6 +201,12 @@ final class Intake {
 		}
 		if ( ! self::can_upload() || $server && ! Server_Import::can_import() || isset( $input['id'] ) && ! Update::can_update( $input['id'] ) ) {
 			return $out( 'forbidden', 'current_permission_denied', 'Current upload and requested gallery permissions are required.' );
+		}
+		if ( in_array( $operation, self::premium(), true ) ) {
+			$blockers = Availability::blockers( $operation );
+			if ( $blockers ) {
+				return Intake_Explanation::rejected( $operation, $input, $blockers );
+			}
 		}
 		if ( isset( $input['id'] ) !== isset( $input['revision'] ) ) {
 			return $out( 'rejected', 'incomplete_target', 'Supply both gallery id and revision, or neither for import only.' );

@@ -69,6 +69,18 @@ final class Pro_Dependency {
 			false
 		);
 	}
+	/**
+	 * True when this operation has no separate host executor, or that executor is present.
+	 * Missing classes stay explanatory; this does not construct them.
+	 */
+	public static function host_executor_ready( string $name ): bool {
+		$methods = Intake::executor_methods();
+		if ( ! isset( $methods[ $name ] ) ) {
+			return true;
+		}
+		return self::methods( '\Modula_Pro\Abilities\Intake_Executor', $methods[ $name ] );
+	}
+
 	/** New service methods and safety-significant arguments, checked before admission. */
 	public static function extension_contract( string $slug ): bool {
 		$contracts = array(

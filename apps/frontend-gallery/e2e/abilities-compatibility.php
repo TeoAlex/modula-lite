@@ -109,7 +109,35 @@ if ( 'absent' === $mode ) {
 	}
 	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-album' ), 'Album tools explain themselves without a Pro executor.' );
 	compatibility_assert( 'modula-lite-preset-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-gallery-preset' ), 'Preset tools explain themselves without a Pro executor.' );
+	foreach ( \Modula\V2\Abilities\Intake::premium() as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Premium intake registers without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-intake-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Premium intake explains without a Pro executor: ' . $name );
+	}
+	compatibility_assert( 'modula-lite-intake' === \Modula\V2\Abilities\Providers::provider_for( 'modula/upload-image' ), 'Ordinary image upload stays a Lite executor.' );
+	$browse_schema = \Modula\V2\Abilities\Server_Import::definitions()[ \Modula\V2\Abilities\Server_Import::BROWSE ]['output_schema'];
+	$rejection     = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => 'modula/browse-server-folder',
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This import operation is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-pro',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$browse_valid = rest_validate_value_from_schema( $rejection, $browse_schema, 'output' );
+	compatibility_assert( true === $browse_valid, 'Browse rejection matches the admitted output schema.' . ( is_wp_error( $browse_valid ) ? ' ' . $browse_valid->get_error_message() : '' ) );
 	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Albums\\Abilities\\Album_Executor', false ), 'Lite boot does not load the album executor.' );
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Abilities\\Intake_Executor', false ), 'Lite boot does not load the intake executor.' );
 	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Defaults\\Abilities\\Gallery_Preset_Executor', false ), 'Lite boot does not load the preset executor.' );
 	compatibility_assert( 1 === count( array_filter( $modula, static function ( $name ) { return 'modula/create-gallery' === $name; } ) ), 'Duplicate contributions cannot register twice.' );
 	$rejected = \Modula\V2\Abilities\Providers::rejected();
