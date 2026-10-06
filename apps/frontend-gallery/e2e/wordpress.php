@@ -110,6 +110,11 @@ if ( 'mode' === $action ) {
 	return;
 }
 
+if ( in_array( $action, array( 'freeform-lifecycle', 'freeform-snapshot' ), true ) ) {
+	require __DIR__ . '/freeform-lifecycle.php';
+	return;
+}
+
 if ( 'restore' === $action || 'cleanup' === $action ) {
 	if ( 'cleanup' === $action ) { modula_e2e_restore_pro_package( $state, $key ); }
 	foreach ( $state['ability_site_options'] ?? array() as $option => $original ) {

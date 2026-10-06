@@ -158,6 +158,13 @@ class Writer {
 			do_action( 'modula_gallery_settings_v2_updated', $id, $sanitized, $flat );
 		}
 
+		if ( ! empty( $incoming['freeform']['placements'] ) ) {
+			$pinned = Meta_Sync::pin_freeform_catalog( $id );
+			if ( is_wp_error( $pinned ) ) {
+				return $pinned;
+			}
+			return Meta_Sync::get_settings_v2( $id, false );
+		}
 		return $sanitized;
 	}
 

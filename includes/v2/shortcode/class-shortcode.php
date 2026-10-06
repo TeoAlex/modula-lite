@@ -560,6 +560,7 @@ class Shortcode {
 			'catalogPaged'         => $effective_catalog,
 			'imageSizeDimensions'  => \Modula_Helper::get_image_sizes( false ),
 			'zoomExtensionActive'  => $this->is_zoom_extension_active(),
+			'freeformAvailable'    => modula_is_compatible_pro(),
 			'blockAlign'           => is_string( $settings['align'] ?? null ) ? (string) $settings['align'] : '',
 		);
 		if ( ! $editor_preview && null !== $shuffle_seed && (int) $shuffle_seed > 0 ) {
@@ -793,6 +794,9 @@ class Shortcode {
 					continue;
 				}
 				$items[] = $embedded;
+				if ( isset( $image['freeformId'] ) ) {
+					$items[ count( $items ) - 1 ]['freeformId'] = $image['freeformId'];
+				}
 				continue;
 			}
 
@@ -819,6 +823,9 @@ class Shortcode {
 			}
 
 			$items[] = $converted_item;
+			if ( isset( $image['freeformId'] ) ) {
+				$items[ count( $items ) - 1 ]['freeformId'] = $image['freeformId'];
+			}
 		}
 
 		if ( $skip_image_guardian ) {

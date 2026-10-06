@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { wordpress } = require('./wordpress-driver.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -30,6 +31,246 @@ async function readSettings(page) {
 		gallery.id
 	);
 }
+async function catalogRows(page, items) {
+	return page.evaluate(
+		async ({ id, rows }) => {
+			if (rows) {
+				await window.wp.apiFetch({
+					path: `/modula/v2/gallery/${id}/upload/save-merged-items`,
+					method: 'POST',
+					data: { items: rows },
+				});
+			}
+			return window.wp
+				.apiFetch({
+					path: `/modula/v2/gallery/${id}/images`,
+				})
+				.catch((error) => {
+					throw new Error(JSON.stringify(error));
+				});
+		},
+		{ id: gallery.id, rows: items }
+	);
+}
+
+test('Freeform lifecycle preserves surviving duplicate geometry across catalog changes and reopen', async ({
+	page,
+	evidence,
+}) => {
+	await openEditor(page);
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		return;
+	}
+	const original = await catalogRows(page);
+	await settings(page, {
+		general: { type: 'grid', shuffle: false },
+		freeform: { placements: [] },
+	});
+	await catalogRows(page, [original[0], { ...original[0] }, original[1]]);
+	await page.reload();
+	await page.getByRole('button', { name: 'Masonry', exact: true }).click();
+	await page.getByRole('option', { name: /^Freeform/ }).click();
+	await expect
+		.poll(async () => (await readSettings(page)).freeform.placements.length)
+		.toBe(3);
+	await expect(
+		page.locator('.modula-gallery-takeover__topbar-save-status')
+	).toHaveText('Saved');
+	const firstSession = (await readSettings(page)).freeform.placements;
+	const undoBeforeRemoval = await page
+		.getByRole('button', { name: /^Undo:/ })
+		.getAttribute('aria-label');
+	await page.locator('[data-modula-freeform-item]').first().click();
+	await page
+		.getByRole('button', { name: 'Delete image', exact: true })
+		.click();
+	await page
+		.getByRole('button', { name: 'Confirm remove?', exact: true })
+		.click();
+	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(2);
+	await expect
+		.poll(async () => (await readSettings(page)).freeform.placements)
+		.toEqual(firstSession.slice(1));
+	await expect(
+		page.locator('.modula-gallery-takeover__topbar-save-status')
+	).toHaveText('Saved');
+	await expect(page.getByRole('button', { name: /^Undo:/ })).toHaveAttribute(
+		'aria-label',
+		undoBeforeRemoval
+	);
+	await settings(page, {
+		general: { type: 'grid' },
+		freeform: { placements: [] },
+	});
+	await catalogRows(page, [original[0], { ...original[0] }, original[1]]);
+	await page.reload();
+	const placements = [
+		{ id: `${original[0].id}:0`, x: 1, y: 12, w: 7, h: 4, z: 4 },
+		{ id: `${original[0].id}:1`, x: 5, y: 3, w: 9, h: 6, z: 7 },
+		{ id: `${original[1].id}:0`, x: 0, y: 10, w: 8, h: 6, z: 2 },
+	];
+	await settings(page, {
+		general: { type: 'freeform', shuffle: false },
+		layout: { gutter: 10 },
+		responsive: { enableResponsive: false },
+		freeform: { placements },
+	});
+	const pinned = await catalogRows(page);
+	expect(pinned.map((row) => row.freeformId)).toEqual(
+		placements.map((p) => p.id)
+	);
+	await settings(page, {
+		general: { type: 'custom-grid' },
+		captions: { titleColor: '#123456' },
+	});
+	await catalogRows(page, [pinned[1], pinned[2], original[2]]);
+	await settings(page, { general: { type: 'freeform' } });
+	const saved = await readSettings(page);
+	expect(saved.freeform.placements.slice(0, 2)).toEqual(placements.slice(1));
+	expect(saved.freeform.placements[2]).toMatchObject({
+		id: `${original[2].id}:0`,
+		x: 0,
+		y: 16,
+		w: 8,
+		z: 8,
+	});
+	await page.reload();
+	await assertDevicePaint(
+		page.locator('.modula-freeform'),
+		saved.freeform.placements,
+		'desktop'
+	);
+	await evidence.capture(page, 'freeform-lifecycle-reopened');
+	const lifecycle = wordpress('freeform-lifecycle', {
+		MODULA_E2E_GALLERY: String(gallery.id),
+	});
+	expect(lifecycle.duplicate).toEqual(saved.freeform.placements);
+	expect(lifecycle.original).toEqual(saved.freeform.placements);
+	expect(lifecycle.preset).toEqual(saved.freeform.placements);
+	expect(lifecycle.classicType).toBe('custom-grid');
+	expect(lifecycle.classic).toEqual(saved.freeform.placements);
+	expect(lifecycle.reconverted).toEqual(saved.freeform.placements);
+	expect(lifecycle.freshPreset).toEqual([]);
+	expect(lifecycle.sourceSynced).toHaveLength(2);
+	expect(lifecycle.sourceSynced[0]).toEqual(lifecycle.sourceInitial);
+	expect(lifecycle.sourceSynced[1]).toMatchObject({
+		x: 0,
+		y: 16,
+		w: 8,
+		z: 7,
+	});
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		await publicPage.goto(catalog.pages.visible);
+		await assertDevicePaint(
+			publicPage.locator(`#modula-${gallery.id} .modula-freeform`),
+			saved.freeform.placements,
+			'desktop'
+		);
+		await evidence.capture(publicPage, 'freeform-lifecycle-visitor');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('Freeform availability restores composition after a controlled Pro off and on cycle', async ({
+	page,
+	evidence,
+}) => {
+	await openEditor(page);
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		return;
+	}
+	const rows = await catalogRows(page);
+	const fallbackRows = await catalogRows(page, [
+		rows[0],
+		{ ...rows[0] },
+		rows[1],
+	]);
+	const placements = fallbackRows.map((row, i) => ({
+		id: row.freeformId || `${row.id}:0`,
+		x: i * 3,
+		y: i * 2,
+		w: 8,
+		h: 6,
+		z: 4 - i,
+	}));
+	await settings(page, {
+		general: { type: 'freeform', shuffle: false },
+		layout: { gutter: 10 },
+		responsive: { enableResponsive: false },
+		freeform: { placements },
+	});
+	await page.reload();
+	await assertDevicePaint(
+		page.locator('.modula-freeform'),
+		placements,
+		'desktop'
+	);
+	const snapshot = () =>
+		wordpress('freeform-snapshot', {
+			MODULA_E2E_GALLERY: String(gallery.id),
+		});
+	const before = snapshot();
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		wordpress('mode', { MODULA_E2E_MODE: 'lite' });
+		await page.reload();
+		await expect(
+			page.locator('.modula-masonry-react .modula-item')
+		).toHaveCount(placements.length);
+		await expect(page.locator('[data-freeform-resize]')).toHaveCount(0);
+		await page
+			.getByRole('button', { name: 'Freeform', exact: true })
+			.click();
+		await expect(
+			page.getByRole('option', { name: /^Freeform/ })
+		).toBeDisabled();
+		await page.keyboard.press('Escape');
+		await publicPage.goto(catalog.pages.visible);
+		await expect(
+			publicPage.locator(
+				`#modula-${gallery.id} .modula-masonry-react .modula-item`
+			)
+		).toHaveCount(placements.length);
+		await expect(publicPage.locator('.modula-freeform')).toHaveCount(0);
+		await evidence.capture(publicPage, 'freeform-pro-off-lite-fallback');
+		await publicPage.goto(catalog.pages.privateAccess);
+		await expect(
+			publicPage.locator(`#modula-${catalog.galleries.privateAccess.id}`)
+		).toHaveCount(0);
+		expect(snapshot()).toEqual(before);
+		await settings(page, { general: { width: '98%' } });
+		const offSaved = await readSettings(page);
+		expect(offSaved.general.width).toBe('98%');
+		expect(offSaved.general.type).toBe('freeform');
+		expect(offSaved.freeform.placements).toEqual(placements);
+	} finally {
+		wordpress('mode', { MODULA_E2E_MODE: 'pro' });
+		await evidence.closeVisitor(visitor);
+	}
+	await page.reload();
+	await assertDevicePaint(
+		page.locator('.modula-freeform'),
+		placements,
+		'desktop'
+	);
+	const restoredVisitor = await evidence.anonymous();
+	try {
+		const publicPage = await restoredVisitor.newPage();
+		await publicPage.goto(catalog.pages.visible);
+		await assertDevicePaint(
+			publicPage.locator(`#modula-${gallery.id} .modula-freeform`),
+			placements,
+			'desktop'
+		);
+		await evidence.capture(publicPage, 'freeform-pro-reactivated-visitor');
+	} finally {
+		await evidence.closeVisitor(restoredVisitor);
+	}
+});
 async function rects(tiles) {
 	return tiles.evaluateAll((nodes) =>
 		nodes.map((node) => {
@@ -499,14 +740,17 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 				method: 'POST',
 				data: { items: mixed },
 			});
-			return [
-				`${rows[0].id}:0`,
-				`${rows[0].id}:1`,
-				`${video.id}:0`,
-				'freeform-block:0',
-				'freeform-shortcode:0',
-				`${rows[1].id}:0`,
-			];
+			const stored = await window.wp.apiFetch({
+				path: `/modula/v2/gallery/${id}/images`,
+			});
+			const counts = new Map();
+			return stored.map((row) => {
+				const key = String(row.embeddedId || row.id);
+				const ordinal = counts.get(key) || 0;
+				counts.set(key, ordinal + 1);
+				// Prior lifecycle journeys can leave surviving occurrences with higher ordinals.
+				return row.freeformId || `${key}:${ordinal}`;
+			});
 		},
 		{ id: gallery.id, videoId: catalog.galleries.videoSlider.id }
 	);

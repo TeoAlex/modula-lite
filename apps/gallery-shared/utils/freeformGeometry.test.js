@@ -8,6 +8,22 @@ import {
 	freeformPaint,
 } from './freeformGeometry';
 
+test('catalog additions start below surviving authored tiles and removals leave survivors intact', () => {
+	const items = [{ id: 12 }, { id: 14 }, { id: 16 }, { id: 18 }];
+	const saved = [
+		{ id: '12:0', x: 4, y: 10, w: 9, h: 7, z: 8 },
+		{ id: 'removed:0', x: 0, y: 90, w: 8, h: 6, z: 9 },
+	];
+	expect(
+		resolveFreeformComposition(freeformOccurrenceIds(items), saved, items)
+	).toEqual([
+		saved[0],
+		{ id: '14:0', x: 0, y: 17, w: 8, h: 6, z: 9 },
+		{ id: '16:0', x: 8, y: 17, w: 8, h: 6, z: 10 },
+		{ id: '18:0', x: 16, y: 17, w: 8, h: 6, z: 11 },
+	]);
+});
+
 test('repeated attachments have independent placements and keep catalog order', () => {
 	const items = [
 		{ id: 12, imgAttributes: { width: 1600, height: 1200 } },
@@ -38,6 +54,15 @@ test('repeated attachments have independent placements and keep catalog order', 
 	expect(
 		constrainFreeformPlacement({ id: 'a', x: 25, y: -2, w: 0, h: 0, z: 0 })
 	).toEqual({ id: 'a', x: 23, y: 0, w: 1, h: 1, z: 0 });
+});
+
+test('surviving duplicate identities stay stable and new duplicates avoid existing identities', () => {
+	expect(
+		freeformOccurrenceIds([{ id: 12, freeformId: '12:1' }, { id: 12 }])
+	).toEqual(['12:1', '12:0']);
+	expect(
+		freeformOccurrenceIds([{ id: 12 }, { id: 12, freeformId: '12:0' }])
+	).toEqual(['12:1', '12:0']);
 });
 
 test('automatic mobile paint retains authored cell aspect and fractional extent without rewriting desktop', () => {

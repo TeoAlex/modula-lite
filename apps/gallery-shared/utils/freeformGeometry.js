@@ -11,11 +11,27 @@ export const FREEFORM_COLUMNS = 24;
  */
 export function freeformOccurrenceIds(items) {
 	const counts = new Map();
+	const reserved = new Set(
+		items.map((item) => item.freeformId).filter(Boolean)
+	);
+	const used = new Set();
 	return items.map((item, index) => {
+		if (item.freeformId && !used.has(item.freeformId)) {
+			used.add(item.freeformId);
+			return item.freeformId;
+		}
 		const key = galleryItemRowKey(item, index);
-		const occurrence = counts.get(key) || 0;
+		let occurrence = counts.get(key) || 0;
+		while (
+			reserved.has(`${key}:${occurrence}`) ||
+			used.has(`${key}:${occurrence}`)
+		) {
+			occurrence++;
+		}
 		counts.set(key, occurrence + 1);
-		return `${key}:${occurrence}`;
+		const id = `${key}:${occurrence}`;
+		used.add(id);
+		return id;
 	});
 }
 function whole(value, fallback) {
@@ -45,10 +61,18 @@ export function resolveFreeformComposition(ids, saved = [], items = []) {
 	const byId = new Map(
 		(Array.isArray(saved) ? saved : []).map((p) => [p.id, p])
 	);
-	let rowY = 0;
+	const retained = ids
+		.filter((id) => byId.has(id))
+		.map((id) => constrainFreeformPlacement(byId.get(id)));
+	let rowY = Math.max(0, ...retained.map((p) => p.y + p.h));
+	let nextZ = Math.max(-1, ...retained.map((p) => p.z)) + 1;
 	let rowHeight = 0;
+	let appended = 0;
 	return ids.map((id, index) => {
-		if (index > 0 && index % 3 === 0) {
+		if (byId.has(id)) {
+			return constrainFreeformPlacement(byId.get(id));
+		}
+		if (appended > 0 && appended % 3 === 0) {
 			rowY += rowHeight;
 			rowHeight = 0;
 		}
@@ -59,16 +83,17 @@ export function resolveFreeformComposition(ids, saved = [], items = []) {
 		const aspect = width && height ? width / height : 4 / 3;
 		const h = Math.max(1, Math.round(8 / aspect));
 		rowHeight = Math.max(rowHeight, h);
-		return constrainFreeformPlacement(
-			byId.get(id) || {
-				id,
-				x: (index % 3) * 8,
-				y: rowY,
-				w: 8,
-				h,
-				z: index,
-			}
-		);
+		const placement = {
+			id,
+			x: (appended % 3) * 8,
+			y: rowY,
+			w: 8,
+			h,
+			z: nextZ,
+		};
+		appended++;
+		nextZ++;
+		return placement;
 	});
 }
 export function freeformMetrics(width, spacing) {
@@ -98,7 +123,13 @@ export function freeformExtent(composition, metrics) {
 	return rows ? rows * metrics.pitch - metrics.gutterY : 0;
 }
 
-/** Shared device paint. Mobile aspect is the saved cell-span ratio, independent of viewport spacing. */
+/**
+ * Shared device paint. Mobile aspect is the saved cell-span ratio, independent of spacing.
+ * @param {Object[]} composition Authored placements.
+ * @param {Object}   metrics     Cell metrics.
+ * @param {string}   device      Responsive device.
+ * @return {Object} Rectangles and surface height.
+ */
 export function freeformPaint(composition, metrics, device) {
 	if (device !== 'mobile') {
 		return {
@@ -120,7 +151,13 @@ export function freeformPaint(composition, metrics, device) {
 	};
 }
 
-/** Change paint order only; retain the catalog array and every authored rectangle. */
+/**
+ * Change paint order only; retain the catalog array and every authored rectangle.
+ * @param {Object[]} composition Authored placements.
+ * @param {string}   id          Target occurrence.
+ * @param {string}   action      Stacking direction.
+ * @return {Object[]} Updated placements.
+ */
 export function changeFreeformStacking(composition, id, action) {
 	const ordered = composition
 		.map((p, index) => ({ id: p.id, z: p.z, index }))

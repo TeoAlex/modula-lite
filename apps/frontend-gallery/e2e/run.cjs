@@ -87,6 +87,15 @@ const env = {
 	),
 	MODULA_E2E_CLOUD_IMAGE_ONLY:
 		selectedSpec === 'abilities-cloud-image.spec.cjs' ? '1' : '',
+	MODULA_E2E_PHP: php,
+	MODULA_E2E_PHP_INI: path.join(
+		localRoot,
+		'run',
+		site.id,
+		'conf/php/php.ini'
+	),
+	MODULA_E2E_WP_CLI: wpCli,
+	MODULA_E2E_WP_PATH: wpPath,
 	MODULA_E2E_RUN: run,
 	MODULA_E2E_AI_RETIREMENT:
 		selectedSpec === 'abilities-ai-retirement.spec.cjs' ? '1' : '',
@@ -104,32 +113,14 @@ function write(name, data) {
 	});
 }
 function wordpress(action, extra = {}, cliArgs = []) {
-	const output = execFileSync(
-		php,
-		[
-			'-c',
-			path.join(localRoot, 'run', site.id, 'conf/php/php.ini'),
-			wpCli,
-			`--path=${wpPath}`,
-			...cliArgs,
-			'eval-file',
-			path.join(__dirname, 'wordpress.php'),
-		],
-		{
-			env: { ...env, ...extra, MODULA_E2E_ACTION: action },
-			encoding: 'utf8',
-			maxBuffer: 16 * 1024 * 1024,
-			timeout: 60000,
-		}
+	return require('./wordpress-driver.cjs').wordpress(
+		action,
+		extra,
+		cliArgs,
+		env
 	);
-	const result = output
-		.split('\n')
-		.find((line) => line.startsWith('MODULA_E2E_JSON:'));
-	if (!result) {
-		throw new Error(`No fixture result for ${action}: ${output}`);
-	}
-	return JSON.parse(result.slice('MODULA_E2E_JSON:'.length));
 }
+
 function revision(root) {
 	return {
 		commit: execFileSync('git', ['rev-parse', 'HEAD'], {

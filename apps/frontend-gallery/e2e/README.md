@@ -111,6 +111,22 @@ It holds a drag with one item, verifies the guide reaches the preview's lower
 edge before and after scrolling and paints its bottom line, then cancels. Lite covers Custom Grid; Pro
 covers both Custom Grid and Freeform. This does not rerun the full composition
 or responsive journey.
+The lifecycle/fallback continuation is selected with
+`--grep 'Freeform lifecycle|Freeform availability'`. It covers first-session UI
+removal of a duplicate without an extra history step, catalog additions, layout
+round-trips, duplication, settings Presets (including a fresh target), dormant
+geometry across a Classic save, and real Media Library folder synchronization.
+The availability journey keeps one saved composition across Pro on → off → on,
+checks anonymous Lite Masonry output and an existing private-gallery restriction,
+then verifies restored editor/visitor geometry. Activation is serialized by the
+existing site lock and restored in both the test's `finally` and runner cleanup.
+`wordpress-driver.cjs` shares the runner's existing WP-CLI implementation with
+these journeys. Its PHP/runtime paths are supplied by the runner; every action
+still uses `wordpress.php` ownership checks. Do not invoke it outside an owned run.
+Freeform rows carry an optional gallery-local `freeformId`; legacy IDs are
+projected without read-time persistence, then pinned on writes. Presets retain
+the target composition, and `_modula_freeform_placements` carries dormant geometry
+through Classic's settings whitelist. No attachment identity migration is involved.
 Use `--spec gallery-business-operations.spec.cjs` for the reusable grouped-settings
 writer, no-repair reads, mixed-item/custom-grid persistence, composition without
 shared attachment-text writes, the editor's explicit attachment-text sync, and

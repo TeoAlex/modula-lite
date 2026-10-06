@@ -1,12 +1,15 @@
 /** Pointer gestures are transient; only a completed rectangle enters the settings form. */
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { useStore } from 'react-redux';
 import {
 	FreeformLayout,
 	FreeformSurface,
 	constrainFreeformPlacement,
 	getCustomGridEditorDragCancelSelector,
 	InteractionGridGuide,
+	commitPreviewCatalog,
+	freeformOccurrenceIds,
 } from 'gallery-shared/preview';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
@@ -20,6 +23,7 @@ function FreeformEditorSurface({
 	device,
 }) {
 	const { form, undoRedo } = useGallerySettingsFormBundle();
+	const previewStore = useStore();
 	const [live, setLive] = useState(null);
 	const gestureRef = useRef(null);
 	const suppressedClick = useRef(false);
@@ -27,10 +31,25 @@ function FreeformEditorSurface({
 		getModulaSettingsEditorConfig().isPro && device === 'desktop';
 
 	useEffect(() => {
-		if (editable && items.length && !config.freeformPlacements?.length) {
-			form.setFieldValue('freeform.placements', composition);
+		if (editable && items.some((item) => !item.freeformId)) {
+			const ids = freeformOccurrenceIds(items);
+			commitPreviewCatalog(
+				previewStore,
+				items.map((item, i) => ({ ...item, freeformId: ids[i] }))
+			);
 		}
-	}, [editable, items.length, config.freeformPlacements, composition, form]);
+	}, [editable, items, previewStore]);
+	useEffect(() => {
+		if (
+			editable &&
+			JSON.stringify(config.freeformPlacements || []) !==
+				JSON.stringify(composition)
+		) {
+			undoRedo.reconcileSettingsCheckpoint(() =>
+				form.setFieldValue('freeform.placements', composition)
+			);
+		}
+	}, [editable, config.freeformPlacements, composition, form, undoRedo]);
 	const cancel = useCallback(() => {
 		gestureRef.current = null;
 		setLive(null);
