@@ -98,13 +98,14 @@ final class Field_Requirements {
 	}
 
 	/**
-	 * Later tickets, including Hover Builder, add blockers here. Preset rules are not decided in this class.
+	 * Nested object policy, including Hover Builder preset identity versus effective configuration.
 	 *
 	 * @param array<int,array<string,mixed>> $blockers Blockers already found for the patch.
 	 * @param mixed                          $value    Requested field value.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function nested( array $blockers, string $path, $value ): array {
+		$blockers = Hover_Builder_Policy::append( $blockers, $path, $value );
 		$reported = apply_filters( 'modula_ability_nested_setting_policy', $blockers, $path, $value );
 		return is_array( $reported ) ? $reported : $blockers;
 	}

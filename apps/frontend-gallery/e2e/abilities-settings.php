@@ -132,19 +132,50 @@ if ( 'abilities-settings' === $action ) {
   $blocked = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'lite-filters', 'revision' => $fresh['gallery']['revision'], 'settings' => array( 'filters' => array( 'filters' => array( 'Forbidden' ) ), 'layout' => array( 'gutter' => 99 ) ) ) ) );
   modula_settings_assert( 'rejected' === $blocked['status'] && 'feature_unavailable' === $blocked['code'] && 'needs_pro' === ( $blocked['blockers'][0]['reason'] ?? '' ) && 'filters.filters' === ( $blocked['blockers'][0]['path'] ?? '' ) && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'A locked filter field rejects the whole target, including the free gutter.' );
  }
- $nested = static function ( $blockers, $path, $value ) {
-  if ( 'layout.gutter' === $path && 77 === $value ) {
-   $blockers[] = array( 'reason' => 'unsupported_context', 'feature' => 'hover-builder', 'path' => $path, 'value' => $value, 'remedy' => array( 'action' => 'configure_service', 'explanation' => 'Nested policy seam is present. Hover Builder preset rules are not applied here.' ) );
-  }
-  return $blockers;
+ $hover_patch = static function ( $suffix, $builder, $extra = array() ) use ( $ability, $input, $prefix, $id ) {
+  $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
+  $hover = array(
+   'builder'    => $builder,
+   'dimOverlay' => true === ( $builder['dimOverlay'] ?? false ),
+  );
+  return $ability->execute( array_merge( $input, array( 'request_id' => $prefix . $suffix, 'revision' => $fresh['gallery']['revision'], 'settings' => array_merge( $extra, array( 'hover' => $hover ) ) ) ) );
  };
- add_filter( 'modula_ability_nested_setting_policy', $nested, 10, 3 );
+ $hover_before = \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover'] ?? array();
+ $malformed_builder = \Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( 'none' );
+ $malformed_builder['cardTreatment'] = 'invented-treatment';
+ $malformed = $hover_patch( 'hover-malformed', $malformed_builder );
+ modula_settings_assert( is_array( $malformed ) && 'rejected' === $malformed['status'] && 'invalid_input' === $malformed['code'] && $hover_before === ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover'] ?? array() ), 'Malformed hover input remains a validation failure without a feature explanation write.' );
+ foreach ( \Modula\V2\Abilities\Hover_Builder_Policy::free_ids() as $free_id ) {
+  $saved = $hover_patch( 'hover-free-' . $free_id, \Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( $free_id ) );
+  modula_settings_assert( 'succeeded' === $saved['status'] && $free_id === ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['sourcePresetId'] ?? '' ), 'Free Hover Builder preset must persist: ' . $free_id );
+ }
+ $premium_builder = \Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( 'cinematic-dark' );
+ $gutter_before = \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'];
+ $premium = $hover_patch( 'hover-premium', $premium_builder, array( 'layout' => array( 'gutter' => 99 ) ) );
+ if ( 'pro' === $mode ) {
+  modula_settings_assert( 'succeeded' === $premium['status'] && 'cinematic-dark' === ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['sourcePresetId'] ?? '' ), 'Compatible Pro must accept a premium Hover Builder preset.' );
+  $custom = $premium_builder;
+  $custom['cardEnterDelayMs'] = 77;
+  $customized = $hover_patch( 'hover-customize', $custom );
+  modula_settings_assert( 'succeeded' === $customized['status'] && 77 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['cardEnterDelayMs'], 'Compatible Pro must accept Hover Builder customization.' );
+ } else {
+  modula_settings_assert( 'rejected' === $premium['status'] && 'feature_unavailable' === $premium['code'] && 'needs_pro' === ( $premium['blockers'][0]['reason'] ?? '' ) && 'hover-builder' === ( $premium['blockers'][0]['feature'] ?? '' ) && 'hover.builder' === ( $premium['blockers'][0]['path'] ?? '' ) && 'cinematic-dark' === ( $premium['blockers'][0]['value'] ?? '' ) && $gutter_before === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'] && 'center-hero' === ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['sourcePresetId'] ?? '' ), 'A premium Hover Builder preset explains Compatible Pro and saves none of the mixed target.' );
+  $forged = $premium_builder;
+  $forged['sourcePresetId'] = 'none';
+  $forged_blocked = $hover_patch( 'hover-forged', $forged, array( 'layout' => array( 'gutter' => 98 ) ) );
+  modula_settings_assert( 'rejected' === $forged_blocked['status'] && 'feature_unavailable' === $forged_blocked['code'] && 'cinematic-dark' === ( $forged_blocked['blockers'][0]['value'] ?? '' ) && $gutter_before === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'A free preset identity with premium configuration cannot bypass the Hover Builder gate.' );
+  $custom_lite = \Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( 'none' );
+  $custom_lite['cardEnterDelayMs'] = 77;
+  $custom_blocked = $hover_patch( 'hover-custom-lite', $custom_lite );
+  modula_settings_assert( 'rejected' === $custom_blocked['status'] && 'feature_unavailable' === $custom_blocked['code'] && 'customization' === ( $custom_blocked['blockers'][0]['value'] ?? '' ) && $gutter_before === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'Hover Builder customization requires Compatible Pro even when a free preset is claimed.' );
+ }
  $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
- $nested_title = get_post( $id )->post_title;
- $nested_gutter = \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'];
- $nested_blocked = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'nested-policy', 'revision' => $fresh['gallery']['revision'], 'metadata' => array( 'title' => 'Nested must not save' ), 'settings' => array( 'layout' => array( 'gutter' => 77 ) ) ) ) );
- remove_filter( 'modula_ability_nested_setting_policy', $nested, 10 );
- modula_settings_assert( 'feature_unavailable' === $nested_blocked['code'] && 'hover-builder' === ( $nested_blocked['blockers'][0]['feature'] ?? '' ) && $nested_title === get_post( $id )->post_title && $nested_gutter === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'Nested policy seam rejects the whole target without Hover Builder preset rules.' );
+ $hover_kept = \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder'];
+ $gutter_only = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'hover-omit', 'revision' => $fresh['gallery']['revision'], 'settings' => array( 'layout' => array( 'gutter' => 24 ) ) ) ) );
+ modula_settings_assert( 'succeeded' === $gutter_only['status'] && $hover_kept === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder'] && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'Omitted hover configuration must survive an otherwise allowed free edit.' );
+ $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
+ $restored = $hover_patch( 'hover-restore-portfolio', \Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( 'portfolio-lift' ) );
+ modula_settings_assert( 'succeeded' === $restored['status'], 'Editor journey starts from a free Hover Builder preset.' );
  // A metadata hook that changes publication cannot produce a succeeded outcome.
  $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
  $rewrite = static function ( $data, $postarr ) use ( $id ) { if ( (int) ( $postarr['ID'] ?? 0 ) === $id ) { $data['post_title'] = 'Test hook replaced requested title'; } return $data; };

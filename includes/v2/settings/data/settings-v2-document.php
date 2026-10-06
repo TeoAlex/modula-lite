@@ -1703,6 +1703,12 @@ return array(
 						),
 						'default' => 'on-hover',
 					),
+					// Builder copy; sibling hover.dimOverlay remains the published overlay flag.
+					'dimOverlay'             =>
+					array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 					'titleEnter'             =>
 					array(
 						'type'    => 'string',

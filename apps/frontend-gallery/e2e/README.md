@@ -560,9 +560,11 @@ without failing. No test clears the user's log or changes debug configuration.
 
 Use `--spec abilities-settings.spec.cjs` for `modula/update-gallery`: selected
 native/MCP settings and publication, strict whole-target validation, Lite/Pro
-and disabled-extension gates, sparse/grouped/flat preservation, password and
+and disabled-extension gates, Hover Builder free/premium/forged nested gates,
+sparse/grouped/flat preservation, password and
 shared-item preservation, current object/publication permissions, request replay
-and actor isolation, editor save/reopen and anonymous appearance/draft access.
+and actor isolation, editor save/reopen (including a free Hover Builder preset)
+and anonymous appearance/draft access.
 These mutations use the dedicated `abilitySettings` gallery and page. The shared
 `visible` gallery remains available to the editor and visitor suites, including
 the intentional Lite-to-Pro editor continuation. A trailing regression checks
