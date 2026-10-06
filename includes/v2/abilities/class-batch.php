@@ -136,7 +136,7 @@ final class Batch {
 			// Access failures expose only the caller-supplied identity, never saved title/settings/links.
 			if ( self::MEDIA === $operation && ! in_array( $child_operation, self::media_operations(), true ) ) {
 				$result = Requests::outcome( $child, 'rejected', 'unsupported_operation', 'Use a supported collection, favorite or local attachment mutation.', $child_operation );
-			} elseif ( ! ( self::MEDIA === $operation ? Media_Folders::can_manage() : ( Album_Presets::BATCH === $operation ? Albums::can_access( $id ) : Update::can_update( $id, $target['publication'] ) ) ) ) {
+			} elseif ( ! ( self::MEDIA === $operation ? Media_Folders::can_manage() : ( Album_Presets::BATCH === $operation ? Albums::object_access( $id ) : Update::can_update( $id, $target['publication'] ) ) ) ) {
 				$result = Requests::outcome( $child, 'forbidden', 'current_permission_denied', 'Current target permissions are required.', $child_operation );
 			} else {
 				$result = Requests::recover( array( 'request_id' => $child ) );

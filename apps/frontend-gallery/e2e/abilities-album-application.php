@@ -44,9 +44,12 @@ $classic_members_before = $abilities['modula/read-album-members']->execute( arra
 $classic_apply = array( 'request_id' => $prefix . '-apply-classic-ref', 'id' => $b, 'revision' => $abilities['modula/read-album']->execute( array( 'id' => $b ) )['album']['revision'], 'preset_id' => $pid, 'preset_revision' => $source_change['preset']['revision'] );
 modula_album_assert( 'succeeded' === $abilities['modula/apply-album-preset']->execute( $classic_apply )['status'] && $classic_state === get_post( $classic )->to_array() && $classic_members_before === $abilities['modula/read-album-members']->execute( array( 'id' => $b ) )['members'], 'Preset preserves classic reference without editing/reparenting it.' );
 $active_extensions = get_option( 'modula_pro_active_extensions', array() );
-$deny_defaults = static function () use ( $active_extensions ) { return array_diff( $active_extensions, array( 'modula-defaults' ) ); };
+$deny_defaults     = static function () use ( $active_extensions ) {
+	return array_values( array_diff( (array) $active_extensions, array( 'modula-defaults' ) ) );
+};
 add_filter( 'pre_option_modula_pro_active_extensions', $deny_defaults );
-modula_album_assert( 'forbidden' === $abilities['modula/recover-request']->execute( array( 'request_id' => $apply['request_id'] ) )['status'], 'Disabled Defaults prevents protected result recovery.' );
+$without_defaults = $abilities['modula/recover-request']->execute( array( 'request_id' => $apply['request_id'] ) );
+modula_album_assert( $application === $without_defaults && 41 === $abilities['modula/read-album']->execute( array( 'id' => $protected ) )['album']['settings']['layout']['gutter'], 'Disabled Defaults still recovers the applied album result without repeating replacement: ' . wp_json_encode( $without_defaults ) );
 remove_filter( 'pre_option_modula_pro_active_extensions', $deny_defaults );
 $slider_preset = $abilities['modula/create-album-preset']->execute( array( 'request_id' => $prefix . '-slider-preset', 'title' => 'Slider source', 'status' => 'draft', 'sorting' => 'manual', 'settings' => array( 'general' => array( 'albumType' => 'slider' ) ) ) );
 modula_album_assert( 'succeeded' === $slider_preset['status'], 'Create enabled slider preset.' );

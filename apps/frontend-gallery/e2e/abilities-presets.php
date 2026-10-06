@@ -10,11 +10,29 @@ $prefix = $run . '-' . getenv( 'MODULA_E2E_MODE' ) . '-' . $action;
 $input = array( 'request_id' => $prefix . '-create', 'title' => 'Native gallery preset', 'status' => 'publish', 'settings' => array( 'layout' => array( 'gutter' => 31 ), 'style' => array( 'customCss' => '.e2e-preset::before { content: "\\2605"; }' ) ), 'sorting' => 'manual' );
 $out = $abilities['modula/create-gallery-preset']->execute( $input );
 if ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ) {
- modula_preset_assert( 'forbidden' === $out['status'], 'Lite refuses unavailable Presets.' );
- modula_e2e_output( array( 'unavailable' => $out, 'adapter_loaded' => class_exists( '\\WP\\MCP\\Core\\McpAdapter' ) ) ); return;
+	global $wpdb;
+	$posts_before = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" );
+	modula_preset_assert( 'rejected' === $out['status'] && 'feature_unavailable' === $out['code'] && 'needs_pro' === ( $out['blockers'][0]['reason'] ?? '' ) && 'modula-defaults' === ( $out['blockers'][0]['feature'] ?? '' ) && ! isset( $out['preset'] ) && $posts_before === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" ), 'Lite explains missing Presets and creates no preset: ' . wp_json_encode( $out ) );
+	$album_preset = $abilities['modula/create-album-preset']->execute(
+		array(
+			'request_id' => $prefix . '-album-create',
+			'title'      => 'Lite album preset',
+			'status'     => 'draft',
+			'settings'   => array( 'layout' => array( 'gutter' => 11 ) ),
+			'sorting'    => 'manual',
+		)
+	);
+	modula_preset_assert( 'rejected' === $album_preset['status'] && 'feature_unavailable' === $album_preset['code'] && 'needs_pro' === ( $album_preset['blockers'][0]['reason'] ?? '' ) && $posts_before === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" ), 'Lite explains album preset creation without an effect: ' . wp_json_encode( $album_preset ) );
+	modula_preset_assert( 'modula-lite-preset-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-gallery-preset' ) && 'modula-lite-preset-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/apply-album-preset' ), 'Lite registers preset explanations without a Pro executor.' );
+	modula_e2e_output( array( 'unavailable' => $out, 'adapter_loaded' => class_exists( '\\WP\\MCP\\Core\\McpAdapter' ) ) );
+	return;
 }
 modula_preset_assert( 'succeeded' === $out['status'], 'Create preset: ' . wp_json_encode( $out ) );
+modula_preset_assert( 'modula-pro-presets' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-gallery-preset' ) && 'modula-pro-presets' === \Modula\V2\Abilities\Providers::provider_for( 'modula/apply-album-preset' ), 'Preset execution is contributed by Pro.' );
 $id = $out['preset']['id']; update_post_meta( $id, $marker, $run );
+$preset_runs = \Modula_Pro\Extensions\Defaults\Abilities\Provider::$executions;
+modula_preset_assert( $out === $abilities['modula/recover-request']->execute( array( 'request_id' => $input['request_id'] ) ), 'Preset recovery uses current access without entitlement checks in the executor.' );
+modula_preset_assert( $preset_runs === \Modula_Pro\Extensions\Defaults\Abilities\Provider::$executions, 'Preset recovery does not call the preset executor.' );
 modula_preset_assert( $out === $abilities['modula/create-gallery-preset']->execute( $input ), 'Preset creation deduplicates.' );
 $read = $abilities['modula/read-gallery-preset']->execute( array( 'id' => $id ) );
 modula_preset_assert( 31 === $read['preset']['settings']['layout']['gutter'], 'Preset read returns saved configuration.' );
@@ -83,5 +101,69 @@ $disposable = $abilities['modula/create-gallery-preset']->execute( $delete_input
 $delete = array( 'request_id' => $prefix . '-delete', 'id' => $disposable['preset']['id'], 'revision' => $disposable['preset']['revision'] );
 $deleted = $abilities['modula/delete-gallery-preset']->execute( $delete );
 modula_preset_assert( 'succeeded' === $deleted['status'] && $deleted === $abilities['modula/delete-gallery-preset']->execute( $delete ), 'Permanent deletion remains recoverable after the object is gone.' );
+global $wpdb;
+$posts_before_gate = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" );
+$active_extensions = get_option( 'modula_pro_active_extensions', array() );
+$deny_defaults     = static function () use ( $active_extensions ) {
+	return array_values( array_diff( (array) $active_extensions, array( 'modula-defaults' ) ) );
+};
+add_filter( 'pre_option_modula_pro_active_extensions', $deny_defaults );
+$disabled_defaults = $abilities['modula/create-gallery-preset']->execute(
+	array(
+		'request_id' => $prefix . '-defaults-disabled',
+		'title'      => 'Disabled presets',
+		'status'     => 'draft',
+		'settings'   => array( 'layout' => array( 'gutter' => 12 ) ),
+		'sorting'    => 'manual',
+	)
+);
+remove_filter( 'pre_option_modula_pro_active_extensions', $deny_defaults );
+modula_preset_assert( 'rejected' === $disabled_defaults['status'] && 'needs_enable' === ( $disabled_defaults['blockers'][0]['reason'] ?? '' ) && 'modula-defaults' === ( $disabled_defaults['blockers'][0]['feature'] ?? '' ) && ! isset( $disabled_defaults['preset'] ), 'Disabled Presets explains enablement: ' . wp_json_encode( $disabled_defaults ) );
+$deny_albums = static function () use ( $active_extensions ) {
+	return array_values( array_diff( (array) $active_extensions, array( 'modula-albums' ) ) );
+};
+add_filter( 'pre_option_modula_pro_active_extensions', $deny_albums );
+$album_without_albums = $abilities['modula/create-album-preset']->execute(
+	array(
+		'request_id' => $prefix . '-albums-disabled',
+		'title'      => 'Album preset without albums',
+		'status'     => 'draft',
+		'settings'   => array( 'layout' => array( 'gutter' => 11 ) ),
+		'sorting'    => 'manual',
+	)
+);
+$gallery_with_albums_off = $abilities['modula/create-gallery-preset']->execute(
+	array(
+		'request_id' => $prefix . '-gallery-albums-off',
+		'title'      => 'Gallery preset albums off',
+		'status'     => 'draft',
+		'settings'   => array( 'layout' => array( 'gutter' => 13 ) ),
+		'sorting'    => 'manual',
+	)
+);
+remove_filter( 'pre_option_modula_pro_active_extensions', $deny_albums );
+modula_preset_assert( 'rejected' === $album_without_albums['status'] && 'needs_enable' === ( $album_without_albums['blockers'][0]['reason'] ?? '' ) && 'modula-albums' === ( $album_without_albums['blockers'][0]['feature'] ?? '' ) && ! isset( $album_without_albums['preset'] ), 'Album presets explain missing Albums independently: ' . wp_json_encode( $album_without_albums ) );
+modula_preset_assert( 'succeeded' === $gallery_with_albums_off['status'], 'Gallery presets still execute when only Albums is disabled: ' . wp_json_encode( $gallery_with_albums_off ) );
+update_post_meta( $gallery_with_albums_off['preset']['id'], $marker, $run );
+$starter_plan = static function () {
+	return 'starter';
+};
+add_filter( 'pre_option_modula_pro_current_plan', $starter_plan );
+$excluded_defaults = $abilities['modula/create-gallery-preset']->execute(
+	array(
+		'request_id' => $prefix . '-defaults-plan',
+		'title'      => 'Plan excludes presets',
+		'status'     => 'draft',
+		'settings'   => array( 'layout' => array( 'gutter' => 14 ) ),
+		'sorting'    => 'manual',
+	)
+);
+remove_filter( 'pre_option_modula_pro_current_plan', $starter_plan );
+modula_preset_assert( 'rejected' === $excluded_defaults['status'] && 'needs_plan_upgrade' === ( $excluded_defaults['blockers'][0]['reason'] ?? '' ) && 'modula-defaults' === ( $excluded_defaults['blockers'][0]['feature'] ?? '' ), 'Plan exclusion stays distinct from a disabled extension: ' . wp_json_encode( $excluded_defaults ) );
+modula_preset_assert( $posts_before_gate + 1 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts}" ), 'Blocked preset admission creates no extra post.' );
+$runs_before_absence = \Modula_Pro\Extensions\Defaults\Abilities\Provider::$executions;
+unregister_post_type( 'modula-defaults' );
+$without_type = $abilities['modula/recover-request']->execute( array( 'request_id' => $input['request_id'] ) );
+modula_preset_assert( $out === $without_type && $runs_before_absence === \Modula_Pro\Extensions\Defaults\Abilities\Provider::$executions, 'Retained preset result stays readable after the preset type is gone, without another executor entry: ' . wp_json_encode( $without_type ) );
 $page = modula_e2e_insert( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Preset target public', 'post_content' => '[modula id="' . $targets[0]['id'] . '"]' ) );
 modula_e2e_output( array( 'input' => $input, 'outcome' => $out, 'targets' => $targets, 'page' => get_permalink( $page ), 'adapter_loaded' => class_exists( '\\WP\\MCP\\Core\\McpAdapter' ) ) );

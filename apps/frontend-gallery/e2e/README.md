@@ -664,7 +664,7 @@ Native interruption at the committed-target boundary demonstrates pending progre
 preserves a later edit to a completed target and rejects a changed source on resume.
 The MCP journey creates/updates a preset, applies a mixed-result batch, reopens the
 gallery and checks anonymous membership, then deletes and recovers the preset.
-Unavailable source fields, Lite refusal and current permission checks use the same
+Unavailable source fields, Lite feature explanations and current permission checks use the same
 owned actor/site lifecycle. Cleanup includes gallery presets and album/preset posts
 created by the temporary actor, as well as the common request/result ownership keys.
 
