@@ -176,6 +176,31 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 		}
 		expect(
 			discoveredOperations.some((row) => row.status === 'planned')
+		).toBe(false);
+		expect(
+			discoveredOperations.filter((row) => row.name === 'classic-mutations')
+		).toEqual([expect.objectContaining({ status: 'unavailable' })]);
+		expect(
+			discoveredOperations.some((row) =>
+				[
+					'modula/generate-attachment-text',
+					'modula/generate-gallery-css',
+				].includes(row.name)
+			)
+		).toBe(false);
+		const publishedNames = result.native.inventory
+			.map((row) => row.name)
+			.sort();
+		expect(
+			discoveredOperations
+				.map((row) => row.name)
+				.filter((name) => name !== 'classic-mutations')
+				.sort()
+		).toEqual(publishedNames);
+		expect(
+			result.native.inventory.every(
+				(row) => row.provider && row.provider !== 'modula-lite-legacy-bridge'
+			)
 		).toBe(true);
 		expect(discovered.abilities.map((row) => row.name)).toContain(
 			'modula/create-gallery'

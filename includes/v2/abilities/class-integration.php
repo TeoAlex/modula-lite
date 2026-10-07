@@ -34,7 +34,6 @@ final class Integration {
 		Proofing_Explanation::boot();
 		Site_Settings::boot();
 		Site_Explanation::boot();
-		Legacy_Bridge::boot();
 		add_action( 'modula_abilities_cleanup', array( Requests::class, 'cleanup' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
@@ -262,16 +261,8 @@ final class Integration {
 				'output_schema' => $definition['output_schema'],
 			) + Catalog::describe( $name, $executable );
 		}
-		// Semantic families deliberately have no registered or promised future ability name.
-		foreach ( array( 'gallery-mutations', 'album-members-and-lifecycle', 'media-organization', 'storage', 'proofing', 'ai', 'site-administration' ) as $family ) {
-			$operations[] = array(
-				'name'        => $family,
-				'status'      => 'planned',
-				'description' => 'Planned operation family; no executable ability is registered.',
-				'readonly'    => false,
-			);
-		}
-		$operations[]                = array(
+		// Classic editing stays excluded. It is not a registered ability and not a placeholder family.
+		$operations[] = array(
 			'name'        => 'classic-mutations',
 			'status'      => 'unavailable',
 			'description' => 'Classic editing and automatic conversion are outside this integration.',

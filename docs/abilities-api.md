@@ -39,13 +39,20 @@ declare all stored values to be currently usable in Lite.
 
 `operations` entries contain `name`, `status`, `description`, and `readonly`.
 Registered operations additionally contain their `input_schema` and
-`output_schema`. `available` means the named ability is registered and, for albums/presets, its owning Pro extension is enabled and entitled;
-execution still checks the actor and target. `unavailable` identifies an absent
-operation or excluded classic mutations. `planned` entries identify semantic
-families with no executable ability or promised future stable ability name:
-remaining gallery mutations, album lifecycle, media organization, storage, Proofing, AI,
-and site administration. Creation, selected gallery patches and request recovery have stable executable names. A Pro extension being available or
-enabled does not make a planned operation executable.
+`output_schema`. `available` means the named ability is registered and its current family gates pass;
+execution still checks the actor and target. For albums and presets, those gates
+include the owning Pro extension being enabled and entitled. `unavailable`
+identifies a registered operation whose gates do not currently pass, or the
+excluded `classic-mutations` marker. Classic editing and automatic conversion are
+outside this integration and are not a registered ability. Discovery does not
+advertise placeholder families: supported gallery, album, media, storage,
+Proofing and site-administration work uses its stable operation names. Retired
+AI generation (`modula/generate-attachment-text` and `modula/generate-gallery-css`)
+is absent from discovery, registration and upgrade recommendations; authorized
+callers can still inspect retained historical results. The output schema still
+accepts a `planned` status so older clients can parse the field. Current
+discovery does not emit it. Enabling a Pro extension does not make classic
+mutations executable.
 
 `features` contains Lite/Pro versions, `compatible_pro`, `license_status`,
 `license_source: "stored"`, and `extensions`, keyed by extension slug with

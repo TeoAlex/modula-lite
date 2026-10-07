@@ -90,6 +90,58 @@ modula_e2e_ability_assert( is_array( $type_requirement ) && in_array( array( 'va
 $inventory_names = array_column( $result['inventory'], 'name' );
 modula_e2e_ability_assert( in_array( 'modula/create-gallery', $inventory_names, true ) && in_array( 'modula/create-album', $inventory_names, true ), 'Published inventory names free and premium operations.' );
 modula_e2e_ability_assert( false === in_array( 'modula/generate-attachment-text', $inventory_names, true ) && false === in_array( 'modula/generate-gallery-css', $inventory_names, true ), 'Retired AI generation stays out of the callable inventory.' );
+modula_e2e_ability_assert( $result['gallery_settings'] === \Modula\V2\Abilities\Settings_Contract::projection(), 'Discovery exports the canonical gallery requirement projection.' );
+modula_e2e_ability_assert( true === $result['features']['plan_map_consistent'], 'Requirement plans match the canonical extension authority.' );
+$defined_names    = array_keys( \Modula\V2\Abilities\Contract::definitions() );
+$inventory_sorted = $inventory_names;
+$defined_sorted   = $defined_names;
+sort( $inventory_sorted );
+sort( $defined_sorted );
+modula_e2e_ability_assert( $inventory_sorted === $defined_sorted && count( $inventory_names ) === count( array_unique( $inventory_names ) ), 'Inventory matches canonical definitions with no duplicates.' );
+foreach ( $result['inventory'] as $row ) {
+	$row_name = is_string( $row['name'] ?? null ) ? $row['name'] : '';
+	modula_e2e_ability_assert( is_string( $row['provider'] ?? null ) && '' !== $row['provider'] && 'modula-lite-legacy-bridge' !== $row['provider'], 'Inventory provider is current: ' . $row_name );
+	modula_e2e_ability_assert( 'active' === ( $row['lifecycle'] ?? '' ), 'Callable inventory stays active: ' . $row_name );
+	modula_e2e_ability_assert( 'Modula\\V2\\Abilities\\Contract::definitions' === ( $row['schema_source'] ?? '' ), 'Inventory schema source stays canonical: ' . $row_name );
+}
+$catalog_operations = $result['operations'];
+for ( $page_number = 2; $page_number <= (int) $result['total_pages']; $page_number++ ) {
+	$next_page = $ability->execute( array( 'page' => $page_number, 'per_page' => 100 ) );
+	modula_e2e_ability_assert( ! is_wp_error( $next_page ), 'Discovery page must execute.' );
+	$catalog_operations = array_merge( $catalog_operations, $next_page['operations'] );
+}
+$operation_names = array_column( $catalog_operations, 'name' );
+modula_e2e_ability_assert( count( $operation_names ) === count( array_unique( $operation_names ) ), 'Discovery operations have no duplicate names.' );
+$planned = array();
+foreach ( $catalog_operations as $operation ) {
+	if ( 'planned' === ( $operation['status'] ?? '' ) ) {
+		$planned[] = is_string( $operation['name'] ?? null ) ? $operation['name'] : '';
+	}
+}
+modula_e2e_ability_assert( array() === $planned, 'Discovery does not advertise stale planned families.' );
+$classic_rows = array_values(
+	array_filter(
+		$catalog_operations,
+		static function ( $operation ) {
+			return 'classic-mutations' === ( $operation['name'] ?? '' );
+		}
+	)
+);
+$registered_abilities = array_keys( wp_get_abilities() );
+modula_e2e_ability_assert( 1 === count( $classic_rows ) && 'unavailable' === $classic_rows[0]['status'] && ! in_array( 'classic-mutations', $registered_abilities, true ), 'Classic mutations stay excluded, unavailable and unregistered.' );
+$without_classic = array_values(
+	array_filter(
+		$operation_names,
+		static function ( $name ) {
+			return 'classic-mutations' !== $name;
+		}
+	)
+);
+sort( $without_classic );
+modula_e2e_ability_assert( $without_classic === $defined_sorted, 'Discovery operations are the canonical definitions plus the classic exclusion.' );
+foreach ( array( \Modula\V2\Abilities\Ai_Text::GENERATE, \Modula\V2\Abilities\Ai_Css::GENERATE ) as $retired_name ) {
+	modula_e2e_ability_assert( ! in_array( $retired_name, $operation_names, true ) && ! in_array( $retired_name, $registered_abilities, true ), 'Retired generation stays out of discovery and registration: ' . $retired_name );
+}
 $reader = wp_get_ability( 'modula/read-gallery' );
 modula_e2e_ability_assert( $reader instanceof WP_Ability, 'Native Beta read must be registered.' );
 $read = $reader->execute( array( 'id' => $id, 'page' => 1, 'per_page' => 1 ) );

@@ -54,7 +54,6 @@ const pluginSha256 = Object.fromEntries(
 		'includes/v2/abilities/class-providers.php',
 		'includes/v2/abilities/class-catalog.php',
 		'includes/v2/abilities/class-galleries.php',
-		'includes/v2/abilities/class-legacy-bridge.php',
 	].map((file) => [
 		file,
 		crypto

@@ -107,6 +107,20 @@ if ( 'absent' === $mode ) {
 	foreach ( array( 'modula/discover', 'modula/list-galleries', 'modula/read-gallery', 'modula/create-gallery', 'modula/recover-request', 'modula/create-album', 'modula/update-album-members', 'modula/delete-album', 'modula/create-gallery-preset', 'modula/apply-album-preset', 'modula/list-media-folders', 'modula/list-favorites', 'modula/create-collection', 'modula/list-collections', 'modula/update-media-batch' ) as $name ) {
 		compatibility_assert( in_array( $name, $modula, true ), 'Operation registers without Pro: ' . $name );
 	}
+	$defined = array_keys( \Modula\V2\Abilities\Contract::definitions() );
+	sort( $defined );
+	$registered = $modula;
+	sort( $registered );
+	compatibility_assert( $defined === $registered, 'Registered abilities match canonical definitions with no omissions or extras.' );
+	compatibility_assert( ! class_exists( '\Modula\V2\Abilities\Legacy_Bridge' ), 'The temporary registration bridge is not part of Lite.' );
+	foreach ( $defined as $name ) {
+		$provider = \Modula\V2\Abilities\Providers::provider_for( $name );
+		compatibility_assert( '' !== $provider && 'modula-lite-legacy-bridge' !== $provider, 'Supported operation has a current provider: ' . $name );
+		compatibility_assert( 'active' === \Modula\V2\Abilities\Catalog::lifecycle( $name ), 'Callable catalog keeps retired operations out: ' . $name );
+	}
+	foreach ( array( \Modula\V2\Abilities\Ai_Text::GENERATE, \Modula\V2\Abilities\Ai_Css::GENERATE ) as $retired ) {
+		compatibility_assert( ! in_array( $retired, $registered, true ), 'Retired generation is not registered: ' . $retired );
+	}
 	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-album' ), 'Album tools explain themselves without a Pro executor.' );
 	compatibility_assert( 'modula-lite-preset-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-gallery-preset' ), 'Preset tools explain themselves without a Pro executor.' );
 	foreach ( \Modula\V2\Abilities\Intake::premium() as $name ) {
@@ -453,6 +467,28 @@ if ( 'absent' === $mode ) {
 			),
 		)
 	);
+	$retired_ai = \Modula\V2\Abilities\Outcomes::decorate(
+		array(
+			'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+			'request_id'     => 'probe-retired-ai',
+			'operation'      => \Modula\V2\Abilities\Ai_Text::GENERATE,
+			'status'         => 'rejected',
+			'code'           => 'feature_unavailable',
+			'message'        => 'Retired.',
+			'reconciliation' => '',
+			'blockers'       => array(
+				array(
+					'reason'  => 'needs_pro',
+					'feature' => 'modula-ai',
+					'remedy'  => array(
+						'action'      => 'view_upgrade_options',
+						'explanation' => 'Retired.',
+					),
+				),
+			),
+		)
+	);
+	compatibility_assert( ! isset( $retired_ai['recommendation'] ), 'Retired AI is not offered as an upgrade.' );
 	compatibility_assert( isset( $blocked['recommendation']['id'], $blocked['recommendation']['feature'], $blocked['recommendation']['hint'] ), 'Commercially blocked outcomes receive one recommendation.' );
 	compatibility_assert( 'modula-albums' === $blocked['recommendation']['feature'] && 'after_result' === $blocked['recommendation']['hint'], 'Blocked recommendation names the requested feature and after_result hint.' );
 	compatibility_assert( 0 === strpos( $blocked['recommendation']['destination'], 'https://wp-modula.com/pricing/' ), 'Recommendation destinations stay on the trusted pricing URL.' );
@@ -582,6 +618,7 @@ if ( 'absent' === $mode ) {
 	$rec_valid       = rest_validate_value_from_schema( $schema_with_rec, $listing_schema, 'output' );
 	compatibility_assert( true === $rec_valid, 'Recommendation payload matches the admitted outcome schema.' . ( is_wp_error( $rec_valid ) ? ' ' . $rec_valid->get_error_message() : '' ) );
 	$checks[] = 'lite_without_pro_registers_free_gallery_path';
+	$checks[] = 'catalog_matches_definitions';
 	$checks[] = 'contextual_upgrade_recommendations';
 }
 
