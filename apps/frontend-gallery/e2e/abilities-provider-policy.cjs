@@ -133,6 +133,9 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 				const expected = expectedReasons[profile];
 				assert.equal(listing.blockers[0].reason, expected);
 				assert.deepEqual(listing.blockers, row.blockers);
+				if (expected !== 'needs_pro') {
+					assert.equal('recommendation' in listing, false);
+				}
 			}
 			if (profile === 'duplicate') {
 				assert.equal(
@@ -162,6 +165,7 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 					)
 				);
 				assert.equal(row.availability, 'explanatory');
+				assert.equal('recommendation' in listing, false);
 			}
 			if (profile === 'compound') {
 				assert.ok(
@@ -209,6 +213,28 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 			session = undefined;
 		}
 		write(`${mode}/provider-policy-http.json`, evidence);
+		profile = 'baseline';
+		await rpc('initialize', {
+			protocolVersion: '2025-06-18',
+			capabilities: {},
+			clientInfo: {
+				name: 'Recommendation history regression',
+				version: '1',
+			},
+		});
+		await require('./abilities-recommendations.cjs')({
+			wordpress,
+			write,
+			env,
+			mode,
+			call,
+			setPolicy: (value) => {
+				profile = value;
+			},
+			setDeniedTarget: (value) => {
+				deniedTarget = value;
+			},
+		});
 	} finally {
 		if (session) {
 			await http.delete('/wp-json/mcp/mcp-adapter-default-server', {

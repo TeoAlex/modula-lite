@@ -69,6 +69,7 @@ add_action( 'post_updated', $fail_write );
 $uncertain = $ability->execute( $uncertain_input );
 remove_action( 'post_updated', $fail_write );
 modula_batch_assert( 'partial' === $uncertain['status'] && 'uncertain' === $uncertain['targets'][0]['status'], 'Target uncertainty is preserved separately.' );
+modula_batch_assert( ! isset( $uncertain['recommendation'] ), 'Uncertain batch work without commercial blockers must not generate a promotion.' );
 $before_retry = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $uncertain_id ) );
 $uncertain_replay = $ability->execute( $uncertain_input );
 $after_retry = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $uncertain_id ) );

@@ -44,6 +44,11 @@ final class Outcome_Ability extends \WP_Ability {
 			return new \WP_Error( 'modula_execution_interrupted', 'Execution could not be confirmed.' );
 		}
 		if ( ! is_wp_error( $result ) ) {
+			// Mutations finalize recommendations before retention. Recovery and replay
+			// must preserve even older outcomes that never had a recommendation.
+			if ( Requests::RECOVER === $this->get_name() || Contract::is_mutation( $this->get_name() ) ) {
+				return $result;
+			}
 			return is_array( $result ) ? Outcomes::decorate( $result ) : $result;
 		}
 		if ( ! Integration::can_recover() ) {

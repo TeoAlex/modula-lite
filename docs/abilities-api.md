@@ -130,6 +130,16 @@ adapter's `success` result before treating a response as a gallery result.
 
 ## Creation and recovery
 
+Fresh eligible outcomes may include one contextual `recommendation`, finalized
+before mutation history is retained. Recovery and identical mutation replay
+preserve its original identity and content, or its absence, even for older
+records without recommendation metadata and after Pro or plan changes. They
+never generate a suggestion from current entitlement. Batches expose at most
+one original top-level suggestion and omit child suggestions without rewriting
+stored history. Current resource authorization and the existing 30-day expiry
+still apply. Read-only explanations do not create mutation history; technical,
+activation and permission remedies remain separate from commercial suggestions.
+
 `modula/create-gallery` requires all four fields, with no implicit defaults:
 
 - `request_id`: 16–128 ASCII letters, digits, underscores or hyphens. Generate

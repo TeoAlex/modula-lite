@@ -271,7 +271,7 @@ add_action( 'user_register', static function ( $id ) {
 $modula_policy_lock    = get_option( 'modula_wordpress_e2e_lock' );
 $modula_policy_token   = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_RUN' ) : sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' ) );
 $modula_policy_profile = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_POLICY' ) : sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_POLICY'] ?? '' ) );
-if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_lock['run'] && in_array( $modula_policy_profile, array( 'baseline', 'unsupported', 'non-callable', 'partial', 'duplicate', 'plan-excluded', 'disabled', 'compound', 'folders-missing' ), true ) ) {
+if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_lock['run'] && in_array( $modula_policy_profile, array( 'baseline', 'unsupported', 'non-callable', 'partial', 'duplicate', 'plan-excluded', 'disabled', 'compound', 'folders-missing', 'recommendations-included' ), true ) ) {
 	// Establish an available control independently of the user's saved enablement.
 	add_filter(
 		'pre_option_modula_pro_current_plan',
@@ -282,6 +282,9 @@ if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_
 	add_filter(
 		'pre_option_modula_pro_active_extensions',
 		static function () use ( $modula_policy_profile ) {
+			if ( 'recommendations-included' === $modula_policy_profile ) {
+				return array( 'modula-albums', 'modula-defaults', 'modula-video', 'modula-watermark' );
+			}
 			return in_array( $modula_policy_profile, array( 'disabled', 'compound' ), true ) ? array() : array( 'modula-albums', 'modula-defaults' );
 		}
 	);

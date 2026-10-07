@@ -38,7 +38,8 @@ final class Outcomes {
 	}
 
 	/**
-	 * Shared post-result decorator. Families must not attach commercial suggestions themselves.
+	 * Finalize fresh outcomes before retention, or fresh read-only explanations.
+	 * Recovery and replay preserve stored recommendation state without decoration.
 	 *
 	 * @param array<string,mixed> $outcome
 	 * @return array<string,mixed>

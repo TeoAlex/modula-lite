@@ -1244,6 +1244,25 @@ MU fixture, strict debug-log delta and cleanup own these checks; do not edit the
 MU fixture source while its hash-verified copy is installed.
 
 `provider-policy-*-native.json` and `provider-policy-http.json` retain the matrix.
+
+The same focused selection also runs `abilities-recommendations.cjs` through
+the existing policy MCP session. Native checks with and without the adapter and
+authenticated HTTP calls create free successes and batches with all relevant
+features included, original suggestions with an excluded plan, commercial
+refusals (including whole-operation preset batches) and supported older records
+without recommendation metadata. Actual Pro
+deactivation/reactivation and plan changes must preserve absence or the original
+suggestion's full content. Older child suggestions are omitted from batch
+responses and direct child recovery while their stored records stay untouched.
+Whole-batch refusals retain their original explanation after current target and
+preset-source authorization. Record/resource snapshots,
+native write/provider observers, current resource denial and expiry checks guard
+historical inspection. `recommendations-*.json` retains each fixture and replay
+result; `recommendations-http-summary.json` records the matrix. No frontend build
+or browser journey is needed for this outcome-only behavior. The shared lock,
+owned actor, MU fixture, activation restoration, strict diagnostics and cleanup
+remain authoritative.
+
 The separate `abilities-compatibility.cjs` component probe also covers invalid
 provider identity, retired operation rejection and stable empty resolution against
 official WordPress 6.9 source; it remains component-only evidence.

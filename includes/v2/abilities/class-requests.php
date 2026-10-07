@@ -263,7 +263,7 @@ final class Requests {
 			$result_key = self::result_key( $request );
 			$outcome    = maybe_unserialize( $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $result_key ) ) );
 			if ( is_array( $outcome ) ) {
-				return $outcome;
+				return Recommendations::project( $outcome );
 			}
 			// A missing durable result must never make this a new request or imply confirmed success.
 			return self::outcome( $request, 'uncertain', 'result_unavailable', 'The retained result is unavailable; reconcile the existing effect.', $record['operation'] );

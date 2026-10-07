@@ -126,8 +126,12 @@ final class Batch {
 	public static function recover( string $request, array $record ): array {
 		$operation       = $record['operation'];
 		$child_operation = self::child_operation( $operation );
-		$out             = Requests::outcome( $request, $record['status'], '', '', $operation );
-		$out['targets']  = array();
+		$stored          = 'in_progress' === $record['status'] ? null : Requests::stored_result( $request );
+		if ( 'rejected' === $record['status'] && is_array( $stored ) ) {
+			return self::recover_rejection( $request, $record, $stored );
+		}
+		$out            = Requests::outcome( $request, $record['status'], '', '', $operation );
+		$out['targets'] = array();
 		foreach ( $record['targets'] as $index => $target ) {
 			$id = $target['id'];
 			if ( self::MEDIA === $operation ) {
@@ -136,7 +140,7 @@ final class Batch {
 			// Access failures expose only the caller-supplied identity, never saved title/settings/links.
 			if ( self::MEDIA === $operation && ! in_array( $child_operation, self::media_operations(), true ) ) {
 				$result = Requests::outcome( $child, 'rejected', 'unsupported_operation', 'Use a supported collection, favorite or local attachment mutation.', $child_operation );
-			} elseif ( ! ( self::MEDIA === $operation ? Media_Folders::can_manage() : ( Album_Presets::BATCH === $operation ? Albums::object_access( $id ) : Update::can_update( $id, $target['publication'] ) ) ) ) {
+			} elseif ( ! self::target_access( $operation, $target ) ) {
 				$result = Requests::outcome( $child, 'forbidden', 'current_permission_denied', 'Current target permissions are required.', $child_operation );
 			} else {
 				$result = Requests::recover( array( 'request_id' => $child ) );
@@ -149,12 +153,44 @@ final class Batch {
 		if ( isset( $record['expires_at'] ) ) {
 			$out['expires_at'] = $record['expires_at']; }
 		// Rebuild keeps current target authorization; retain the original top-level suggestion identity.
-		if ( 'in_progress' !== ( $record['status'] ?? '' ) ) {
-			$stored = Requests::stored_result( $request );
-			if ( is_array( $stored['recommendation'] ?? null ) ) {
-				$out['recommendation'] = $stored['recommendation'];
-			}
+		if ( is_array( $stored['recommendation'] ?? null ) ) {
+			$out['recommendation'] = $stored['recommendation'];
 		}
 		return $out;
+	}
+
+	/** Current target authorization shared by progress and whole-batch refusals. */
+	private static function target_access( string $operation, array $target ): bool {
+		switch ( $operation ) {
+			case self::MEDIA:
+				return Media_Folders::can_manage();
+			case Album_Presets::BATCH:
+				return Albums::object_access( $target['id'] );
+			default:
+				return Update::can_update( $target['id'], $target['publication'] );
+		}
+	}
+
+	/** A rejected batch started no children; retain its original explanation. */
+	private static function recover_rejection( string $request, array $record, array $stored ): array {
+		foreach ( $record['targets'] as $target ) {
+			if ( ! self::target_access( $record['operation'], $target ) ) {
+				return Requests::outcome( $request, 'forbidden', 'current_permission_denied', 'Current target permissions are required.', $record['operation'] );
+			}
+		}
+		$source_access = true;
+		$preset_id     = (int) ( $record['preset_id'] ?? 0 );
+		switch ( $record['operation'] ) {
+			case Presets::BATCH:
+				$source_access = 0 < $preset_id && Presets::object_access( $preset_id );
+				break;
+			case Album_Presets::BATCH:
+				$source_access = 0 < $preset_id && Album_Presets::object_access( $preset_id );
+				break;
+		}
+		if ( ! $source_access ) {
+			return Requests::outcome( $request, 'forbidden', 'current_permission_denied', 'Current preset permissions are required.', $record['operation'] );
+		}
+		return Recommendations::project( $stored );
 	}
 }

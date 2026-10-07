@@ -318,6 +318,11 @@ if ( 'abilities-provider-policy' === $action ) {
 	return;
 }
 
+if ( in_array( $action, array( 'abilities-recommendations-prepare', 'abilities-recommendations-verify', 'abilities-recommendations-capture' ), true ) ) {
+	require __DIR__ . '/abilities-recommendations.php';
+	return;
+}
+
 if ( 'abilities-pro-compatibility-prepare' === $action ) {
 	$state['pro_compatibility_root'] = getenv( 'MODULA_E2E_RUN_DIR' );
 	foreach ( array( 'modula_image_licensing_option', 'modula_pro_active_extensions', 'modula_pro_current_plan', 'modula_pro_license_data' ) as $option ) {

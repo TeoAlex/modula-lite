@@ -2,7 +2,7 @@
 /**
  * Bounded contextual upgrade suggestions separate from operation facts.
  *
- * Applied at the shared outcome decorator seam so families do not own marketing.
+ * Applied when fresh outcomes are finalized so families do not own marketing.
  */
 namespace Modula\V2\Abilities;
 
@@ -13,17 +13,16 @@ final class Recommendations {
 	private const RETIRED    = array( 'modula-ai', 'modula-ai-text', 'modula-ai-css' );
 
 	/**
-	 * Attach at most one commercial recommendation when eligible.
-	 * Preserves an existing recommendation identity (finish/recovery).
+	 * Attach at most one commercial recommendation to a fresh eligible outcome.
+	 * An already finalized recommendation keeps its identity and content.
 	 *
 	 * @param array<string,mixed> $outcome
 	 * @return array<string,mixed>
 	 */
 	public static function decorate( array $outcome ): array {
-		$outcome = self::strip_child_recommendations( $outcome );
+		$outcome = self::project( $outcome );
 		$request = is_string( $outcome['request_id'] ?? null ) ? $outcome['request_id'] : '';
 		if ( self::is_batch_child( $request ) ) {
-			unset( $outcome['recommendation'] );
 			return $outcome;
 		}
 		if ( isset( $outcome['recommendation'] ) && is_array( $outcome['recommendation'] ) ) {
@@ -34,6 +33,22 @@ final class Recommendations {
 			return $outcome;
 		}
 		$outcome['recommendation'] = $candidate;
+		return $outcome;
+	}
+
+	/**
+	 * Project retained suggestions without consulting current entitlement.
+	 * Older child suggestions remain stored but never become caller promotions.
+	 *
+	 * @param array<string,mixed> $outcome
+	 * @return array<string,mixed>
+	 */
+	public static function project( array $outcome ): array {
+		$outcome = self::strip_child_recommendations( $outcome );
+		$request = is_string( $outcome['request_id'] ?? null ) ? $outcome['request_id'] : '';
+		if ( self::is_batch_child( $request ) ) {
+			unset( $outcome['recommendation'] );
+		}
 		return $outcome;
 	}
 
