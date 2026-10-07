@@ -206,6 +206,33 @@ if ( 'absent' === $mode ) {
 	);
 	$bound_valid  = rest_validate_value_from_schema( $bound_reject, $bound_schema, 'output' );
 	compatibility_assert( true === $bound_valid, 'Bound gallery read rejection matches the admitted output schema.' . ( is_wp_error( $bound_valid ) ? ' ' . $bound_valid->get_error_message() : '' ) );
+	foreach ( \Modula\V2\Abilities\Video::names() as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Video operation registers without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-video-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Video explains without a Pro executor: ' . $name );
+	}
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Video\\Abilities\\Video_Executor', false ), 'Lite boot does not load the video executor.' );
+	$video_schema = \Modula\V2\Abilities\Video::definitions()[ \Modula\V2\Abilities\Video::RESOLVE ]['output_schema'];
+	$video_reject = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => \Modula\V2\Abilities\Video::RESOLVE,
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This video operation is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-video',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$video_valid  = rest_validate_value_from_schema( $video_reject, $video_schema, 'output' );
+	compatibility_assert( true === $video_valid, 'Video resolution rejection matches the admitted output schema.' . ( is_wp_error( $video_valid ) ? ' ' . $video_valid->get_error_message() : '' ) );
 	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
 	$list_reject = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,

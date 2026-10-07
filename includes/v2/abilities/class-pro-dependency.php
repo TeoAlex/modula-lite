@@ -94,6 +94,17 @@ final class Pro_Dependency {
 		if ( isset( $bound[ $name ] ) ) {
 			return self::methods( '\Modula_Pro\Abilities\Bound_Executor', $bound[ $name ] );
 		}
+		$video = Video::executor_methods();
+		if ( isset( $video[ $name ] ) ) {
+			if ( ! self::extension_contract( 'modula-video' ) ) {
+				return true;
+			}
+			$status = self::extensions();
+			if ( empty( $status['modula-video']['enabled'] ) ) {
+				return true;
+			}
+			return self::methods( '\Modula_Pro\Extensions\Video\Abilities\Video_Executor', $video[ $name ] );
+		}
 		return true;
 	}
 

@@ -19,8 +19,6 @@ final class Update {
 		return Integration::can_discover() && Integration::can_read_post( $id ) && $type && ( 'publish' !== $status && 'private' !== $status || current_user_can( $type->cap->publish_posts ) );
 	}
 	private static function operation( array $input ): string {
-		if ( isset( $input['video_changes'] ) ) {
-			return Video::UPDATE; }
 		return isset( $input['item_changes'] ) ? Embedded::OPERATION : ( isset( $input['changes'] ) ? Composition::OPERATION : self::OPERATION );
 	}
 	private static function outcome( array $input, string $status, string $code = '', string $message = '' ): array {
@@ -52,7 +50,7 @@ final class Update {
 		if ( get_post_meta( $id, '_modula_bind_target_type', true ) ) {
 			return self::outcome( $input, 'rejected', 'unsupported_bound_target', 'Bound gallery mutations require the source-aware bound operations in their own delivery stage.' );
 		}
-		if ( empty( $input['metadata'] ) && empty( $input['settings'] ) && empty( $input['changes'] ) && empty( $input['item_changes'] ) && empty( $input['video_changes'] ) ) {
+		if ( empty( $input['metadata'] ) && empty( $input['settings'] ) && empty( $input['changes'] ) && empty( $input['item_changes'] ) ) {
 			return self::outcome( $input, 'rejected', 'empty_patch', 'Provide metadata or settings to change.' );
 		}
 		if ( isset( $input['metadata']['title'] ) && '' === trim( sanitize_text_field( $input['metadata']['title'] ) ) ) {
@@ -99,10 +97,10 @@ final class Update {
 					return Requests::finish( $input['request_id'], $blocked );
 				}
 			}
-			if ( isset( $input['changes'] ) || isset( $input['item_changes'] ) || isset( $input['video_changes'] ) ) {
-				$composition = isset( $input['video_changes'] ) ? Video::class : ( isset( $input['item_changes'] ) ? Embedded::class : Composition::class );
-				$changes     = $input['video_changes'] ?? $input['item_changes'] ?? $input['changes'];
-				$attachments = Video::class === $composition ? Video::referenced_attachment_ids( $changes, $id ) : $composition::referenced_attachment_ids( $changes );
+			if ( isset( $input['changes'] ) || isset( $input['item_changes'] ) ) {
+				$composition = isset( $input['item_changes'] ) ? Embedded::class : Composition::class;
+				$changes     = $input['item_changes'] ?? $input['changes'];
+				$attachments = $composition::referenced_attachment_ids( $changes );
 				if ( $attachments ) {
 					Revision::lock_attachments( $attachments ); }
 				$items = $composition::prepare( $id, $changes );
