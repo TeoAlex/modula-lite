@@ -287,13 +287,7 @@ if ( 'absent' === $mode ) {
 	);
 	$watermark_valid  = rest_validate_value_from_schema( $watermark_reject, $watermark_schema, 'output' );
 	compatibility_assert( true === $watermark_valid, 'Watermark state rejection matches the admitted output schema.' . ( is_wp_error( $watermark_valid ) ? ' ' . $watermark_valid->get_error_message() : '' ) );
-	$proofing_names = array_merge(
-		\Modula\V2\Abilities\Proofing::names(),
-		\Modula\V2\Abilities\Proofing_Selections::names(),
-		\Modula\V2\Abilities\Proofing_Clients::names(),
-		\Modula\V2\Abilities\Proofing_Email::names()
-	);
-	foreach ( $proofing_names as $name ) {
+	foreach ( \Modula\V2\Abilities\Proofing_Explanation::names() as $name ) {
 		compatibility_assert( in_array( $name, $modula, true ), 'Proofing operation registers without Pro: ' . $name );
 		compatibility_assert( 'modula-lite-proofing-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Proofing explains without a Pro executor: ' . $name );
 	}

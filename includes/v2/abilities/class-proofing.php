@@ -267,7 +267,7 @@ final class Proofing {
 			return array( self::unsupported_blocker() );
 		}
 		if ( self::requested_client_denied( $name, $input ) ) {
-			return array( self::permission_blocker() );
+			return array( self::client_permission_blocker() );
 		}
 		return Availability::blockers( $name );
 	}
@@ -323,6 +323,18 @@ final class Proofing {
 			return null;
 		}
 		return $client;
+	}
+
+	/** @return array{reason:string,feature:string,remedy:array{action:string,explanation:string}} */
+	private static function client_permission_blocker(): array {
+		return array(
+			'reason'  => 'permission_denied',
+			'feature' => 'modula-image-proofing',
+			'remedy'  => array(
+				'action'      => 'contact_administrator',
+				'explanation' => __( 'Current access to this client account is required. An upgrade does not grant this access.', 'modula-best-grid-gallery' ),
+			),
+		);
 	}
 
 	/** @return array{reason:string,feature:string,remedy:array{action:string,explanation:string}} */
