@@ -399,7 +399,7 @@ final class Site_Settings {
 		$slug    = is_string( $input['extension'] ?? null ) ? $input['extension'] : '';
 		$enable  = $input['enabled'] ?? null;
 		$status  = '' !== $slug ? ( Pro_Dependency::extensions()[ $slug ] ?? null ) : null;
-		$missing = true === $enable && is_array( $status ) && empty( $status['available'] );
+		$missing = true === $enable && is_array( $status ) && true !== ( $status['available'] ?? null );
 		if ( $missing ) {
 			$blockers = array_merge(
 				$blockers,
@@ -468,6 +468,15 @@ final class Site_Settings {
 				$transaction = false;
 				return Requests::finish( $input['request_id'], $rejected );
 			}
+			if ( ! self::write_premium( $input['settings'] ) ) {
+				Revision::end( false );
+				$transaction = false;
+				$locked      = self::premium_blockers( $input['settings'] );
+				if ( array() === $locked ) {
+					$locked = array( self::service_blocker() );
+				}
+				return Requests::finish( $input['request_id'], self::locked( $input, $locked ) );
+			}
 			self::persist_options( self::free_subset( $input['settings'] ) );
 			$result             = $out( 'succeeded' );
 			$result['revision'] = self::revision();
@@ -486,7 +495,7 @@ final class Site_Settings {
 	}
 
 	/**
-	 * Recheck revision, access and premium admission before any free write. Null means the patch may continue.
+	 * Recheck revision, access and premium admission. Null means the patch may be written.
 	 *
 	 * @param callable $out
 	 * @param array<string,mixed> $input
@@ -505,15 +514,6 @@ final class Site_Settings {
 		$blockers = self::premium_blockers( $input['settings'] );
 		if ( $blockers ) {
 			return self::locked( $input, $blockers );
-		}
-		$premium = self::premium_subset( $input['settings'] );
-		if ( ! $premium ) {
-			return null;
-		}
-		$writer = self::premium_writer();
-		if ( ! is_callable( $writer ) || true !== $writer( $premium ) ) {
-			$locked = self::premium_blockers( $input['settings'] );
-			return self::locked( $input, $locked ? $locked : array( self::service_blocker() ) );
 		}
 		return null;
 	}
@@ -547,17 +547,27 @@ final class Site_Settings {
 		return $out;
 	}
 
-	/** @return callable|null */
-	private static function premium_writer(): ?callable {
+	/**
+	 * Write admitted premium groups through the Pro handler. An empty premium subset is already done.
+	 *
+	 * @param array<string,mixed> $settings
+	 */
+	private static function write_premium( array $settings ): bool {
+		$premium = self::premium_subset( $settings );
+		if ( ! $premium ) {
+			return true;
+		}
 		$writer = apply_filters( 'modula_ability_premium_site_settings_writer', null );
-		return is_callable( $writer ) ? $writer : null;
+		return is_callable( $writer ) && true === $writer( $premium );
 	}
 
 	/**
+	 * Blockers for one premium option, including the albums subkey on standalone.
+	 *
 	 * @param mixed $value
 	 * @return array<int,array<string,mixed>>
 	 */
-	private static function option_blockers( string $option, string $feature, $value ): array {
+	public static function option_blockers( string $option, string $feature, $value ): array {
 		$blockers = array();
 		if ( ! self::extension_ready( $feature ) ) {
 			$blockers = array_merge(
@@ -571,8 +581,8 @@ final class Site_Settings {
 				)
 			);
 		}
-		$album = 'modula_standalone' === $option && is_array( $value ) && array_key_exists( 'album', $value ) && ! self::extension_ready( 'modula-albums' );
-		if ( $album ) {
+		$album_setting_locked = 'modula_standalone' === $option && is_array( $value ) && array_key_exists( 'album', $value ) && ! self::extension_ready( 'modula-albums' );
+		if ( $album_setting_locked ) {
 			$blockers = array_merge(
 				$blockers,
 				Availability::for_requirement(
@@ -664,7 +674,13 @@ final class Site_Settings {
 
 	public static function sanitize_patch( array $patch ): array {
 		foreach ( $patch as &$value ) {
-			$value = is_array( $value ) ? self::sanitize_patch( $value ) : ( is_string( $value ) ? sanitize_text_field( $value ) : $value );
+			if ( is_array( $value ) ) {
+				$value = self::sanitize_patch( $value );
+				continue;
+			}
+			if ( is_string( $value ) ) {
+				$value = sanitize_text_field( $value );
+			}
 		}
 		return $patch;
 	}
