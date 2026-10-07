@@ -32,9 +32,10 @@ final class Instagram {
 		if ( ! Pro_Dependency::extension_contract( 'modula-instagram' ) ) {
 			return true;
 		}
-		$status = Pro_Dependency::extensions();
-		$row    = $status['modula-instagram'] ?? null;
-		if ( ! is_array( $row ) || empty( $row['enabled'] ) ) {
+		$status  = Pro_Dependency::extensions();
+		$row     = $status['modula-instagram'] ?? null;
+		$enabled = is_array( $row ) && array_key_exists( 'enabled', $row ) ? $row['enabled'] : false;
+		if ( true !== $enabled && 1 !== $enabled && '1' !== $enabled ) {
 			return true;
 		}
 		$methods = self::executor_methods();
@@ -69,7 +70,7 @@ final class Instagram {
 	 */
 	public static function can_recover( array $record ): bool {
 		$target = isset( $record['target'] ) ? (int) $record['target'] : 0;
-		if ( ! $target || ! Update::can_update( $target ) || ! current_user_can( 'upload_files' ) ) {
+		if ( $target < 1 || ! Update::can_update( $target ) || ! current_user_can( 'upload_files' ) ) {
 			return false;
 		}
 		$attachments = $record['attachment_ids'] ?? array();
@@ -207,10 +208,7 @@ final class Instagram {
 	 */
 	private static function actor_admitted( string $name, array $input ): bool {
 		$id = $input['id'] ?? 0;
-		if ( ! is_int( $id ) || ! Update::can_update( $id ) ) {
-			return false;
-		}
-		if ( self::SYNC === $name && ! current_user_can( 'upload_files' ) ) {
+		if ( ! in_array( $name, self::names(), true ) || ! is_int( $id ) || ! Update::can_update( $id ) || ! current_user_can( 'upload_files' ) ) {
 			return false;
 		}
 		return true;
