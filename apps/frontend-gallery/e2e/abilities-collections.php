@@ -1,5 +1,10 @@
 <?php
 /** Native collections and favorites on owned media. */
+// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Physical ownership is an explicit acceptance boundary.
+$modula_collection_source = file_get_contents( MODULA_PATH . 'includes/v2/abilities/class-collections.php' );
+modula_media_assert( false === strpos( $modula_collection_source, '$service->create(' ), 'Lite must not retain paid Collection orchestration.' );
+$modula_collection_retained = array();
+
 $favorites = modula_media_call( 'list-favorites', array() );
 modula_media_assert( isset( $favorites['revision'] ), 'Favorites discovery supplies a revision.' );
 $collection_revision = static function () {
@@ -49,6 +54,13 @@ if ( ! \WPChill\Folders\Plugin::instance()->config()->folders() ) {
 	);
 	$added = modula_media_call( 'add-collection-member', $add );
 	modula_media_assert( 'succeeded' === $added['status'] && $added === modula_media_call( 'add-collection-member', $add ), 'Collection label is recoverable.' );
+	$modula_collection_retained[] = array(
+		'operation' => \Modula\V2\Abilities\Collections::ADD_MEMBER,
+		'input'     => $add,
+		'outcome'   => $added,
+		'deny'      => true,
+	);
+
 	$members = modula_media_call(
 		'list-collection-members',
 		array(
@@ -70,7 +82,7 @@ if ( ! \WPChill\Folders\Plugin::instance()->config()->folders() ) {
 			'revision'   => $collection_revision(),
 		)
 	);
-	modula_media_assert( 'rejected' === $denied_delete['status'], 'Collection delete authorizes every affected member.' );
+	modula_media_assert( ! is_wp_error( $denied_delete ) && in_array( $denied_delete['status'], array( 'rejected', 'forbidden' ), true ), 'Collection delete authorizes every affected member: ' . wp_json_encode( $denied_delete ) );
 	$denied_recovery = modula_media_call( 'recover-request', array( 'request_id' => $add['request_id'] ) );
 	modula_media_assert( 'forbidden' === $denied_recovery['status'], 'Recovery rechecks current member access.' );
 	remove_filter( 'map_meta_cap', $deny_member );
@@ -101,6 +113,12 @@ if ( ! \WPChill\Folders\Plugin::instance()->config()->folders() ) {
 	);
 	$deleted_collection = modula_media_call( 'delete-collection', $delete_collection );
 	modula_media_assert( 'succeeded' === $deleted_collection['status'] && $deleted_collection === modula_media_call( 'delete-collection', $delete_collection ), 'Deleted collection remains recoverable.' );
+	$modula_collection_retained[] = array(
+		'operation' => \Modula\V2\Abilities\Collections::DELETE,
+		'input'     => $delete_collection,
+		'outcome'   => $deleted_collection,
+		'deny'      => false,
+	);
 }
 modula_media_assert( hash_file( 'sha256', $file ) === $hash, 'Collections and favorites preserve bytes.' );
 $collection_batch = array(

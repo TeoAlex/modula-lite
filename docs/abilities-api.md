@@ -1387,3 +1387,18 @@ recheck current policy; unknown operation identities fail closed. Folders host
 entitlement remains distinct from extension-plan entitlement. Missing executors
 and rejected providers produce technical package/service guidance when applicable.
 Inspection does not invoke executors, refresh licenses or initialize services.
+
+Bound-gallery source/read/create/exclusion execution and paid Collection
+reads/CRUD/membership orchestration are physically owned by Pro. Lite retains
+their constants, schemas, availability/authorization and explanatory handlers,
+plus source inspection required to authorize retained bound outcomes. Ordinary
+media folders, Favorites, portable Folders services and shared bound rendering
+remain in Lite. Collection entitlement still comes from the existing Folders host
+flag, independently of extension-plan membership. Bound exclusions and Collection
+deletion preserve source media, folders and bytes.
+
+These Pro executors must expose public static `run(2)` and `operations(0)`; older
+forwarding executors without that owned dispatch table receive update guidance.
+Protected admission rechecks availability before effects. Supported retained
+results remain readable after Pro/host entitlement loss under current resource
+permissions. Historical inspection and replay never repeat paid mutations.

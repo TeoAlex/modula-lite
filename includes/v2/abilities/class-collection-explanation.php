@@ -37,7 +37,7 @@ final class Collection_Explanation {
 	public static function handler( string $name ): callable {
 		return static function ( $input ) use ( $name ) {
 			$input = is_array( $input ) ? $input : array();
-			return self::rejected( $name, $input, Availability::blockers( $name ) );
+			return self::rejected( $name, $input, Collections::explain_blockers( $name, $input ) );
 		};
 	}
 
@@ -47,9 +47,8 @@ final class Collection_Explanation {
 	 * @return array<string,mixed>
 	 */
 	public static function rejected( string $name, array $input, array $blockers ): array {
-		$request         = is_string( $input['request_id'] ?? null ) ? $input['request_id'] : '';
-		$out             = Requests::outcome( $request, 'rejected', 'feature_unavailable', 'This collection operation is not currently executable.', $name );
-		$out['blockers'] = $blockers;
+		$out     = self::outcome( $name, $input, $blockers );
+		$request = $out['request_id'];
 		if ( ! Contract::is_mutation( $name ) || '' === $request ) {
 			return $out;
 		}
@@ -62,6 +61,14 @@ final class Collection_Explanation {
 			return $claimed;
 		}
 		return Requests::finish( $request, $out );
+	}
+
+	/** Pure projection for an executor that already owns request admission. */
+	public static function outcome( string $name, array $input, array $blockers ): array {
+		$request         = is_string( $input['request_id'] ?? null ) ? $input['request_id'] : '';
+		$out             = Requests::outcome( $request, 'rejected', 'feature_unavailable', 'This collection operation is not currently executable.', $name );
+		$out['blockers'] = $blockers;
+		return $out;
 	}
 
 	/** Offer explanations independently of unvalidated executor contributions. */

@@ -1261,7 +1261,7 @@ Its HTTP substitute stores objects under the owned uploads subtree, implements
 list pagination and conditional GET/PUT, and refuses external provider traffic.
 It never writes saved connections or credentials. Object/attachment SQL,
 authorization, transactions, request journals and queue workers remain real.
-Controlled storage omits replacement/image-analysis and bound-gallery creation,
+Controlled storage omits replacement/image-analysis,
 while reusing the storage ingest/uningest and folder transfer assertions.
 Cloud-job coverage includes retained native/MCP reads after actual Pro
 activation changes, storage entitlement loss, and resource permission revocation.
@@ -1277,3 +1277,29 @@ mutex boundary and verify terminal rejection/recovery without queue or mapping
 effects. Storage/Transfers also require a public Pro operation table: older
 forwarding executors expose only `run` and are rejected as requiring a package
 update. The paid method implementations remain private to Pro.
+
+### Bound/Collection ownership remediation (tickets 05/06)
+
+Run `--skip-build --abilities-native-only --controlled-storage --spec abilities-storage.spec.cjs`
+for bound galleries and then `--skip-build --abilities-native-only --spec abilities-media.spec.cjs`
+for Collections/Favorites. Serialize the two runs. Bound coverage now uses the
+same controlled provider for source reads, explicit remote ingest, source revisions,
+creation and hide/restore. The native-only selection also executes authenticated
+official MCP Collection CRUD/member calls; it does not launch editor/visitor tests.
+
+Both selections exercise executor loss at protected transaction admission,
+terminal rejection and recovery with unchanged product state. Fresh native and
+HTTP calls recover/replay retained results after actual Pro deactivation, the
+existing Lite Folders host initialization, and current media permission revocation.
+An owned empty remote bound source also proves historical inspection without
+storage entitlement. Missing/uninitialized Folders keeps independent free gallery
+reads available. Favorites and ordinary media organization retain Lite ownership.
+Source checks verify paid methods are absent from Lite; Pro requires its own public
+`operations()` dispatch contract so older forwarding executors cannot be selected.
+
+Artifacts include `abilities-bound-ownership-http.json`,
+`abilities-collections-ownership-http.json`, the retained input records, usual
+native/MCP evidence, `cleanup.json`, and preserved `debug-log.json`. These are
+controlled Local integration results, with no live paid provider or published ZIP
+claim. Fixture changes must finish before a run: cleanup verifies the exact MU
+source hash before removing its installed copy.

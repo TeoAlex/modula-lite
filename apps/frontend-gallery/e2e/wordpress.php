@@ -393,6 +393,16 @@ if ( 'abilities-cloud-jobs-retained' === $action ) {
 	return;
 }
 
+if ( 'abilities-organization-retained' === $action ) {
+	require __DIR__ . '/abilities-organization-retained.php';
+	return;
+}
+
+if ( 'abilities-organization-admission' === $action ) {
+	require __DIR__ . '/abilities-organization-admission.php';
+	return;
+}
+
 if ( 'abilities-cloud-jobs-process' === $action ) {
 	wp_set_current_user( get_user_by( 'login', $run )->ID );
 	$transfer = ( new \WPChill\Folders\Storage\Folder_Transfer_State() )->get();

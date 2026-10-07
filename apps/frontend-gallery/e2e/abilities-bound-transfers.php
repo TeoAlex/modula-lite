@@ -6,7 +6,10 @@ use WPChill\Folders\Rest\Folders_Controller;
 use WPChill\Folders\Rest\Folder_Transfers_Controller;
 use WPChill\Folders\Storage\Folder_Transfer_State;
 
-$modula_bound_enabled = empty( $state['controlled_storage'] );
+$modula_bound_enabled = true;
+foreach ( array( 'source', 'read', 'create', 'exclude', 'execute' ) as $modula_paid_method ) {
+	modula_storage_assert( ! method_exists( \Modula\V2\Abilities\Bound::class, $modula_paid_method ), 'Premium bound execution must be absent from Lite: ' . $modula_paid_method );
+}
 if ( $modula_bound_enabled ) {
 	$probe = modula_storage_call( 'read-bind-target', array( 'target' => array( 'type' => 'media_folder', 'folder_id' => 1 ) ) );
 }
@@ -38,6 +41,30 @@ if ( $modula_bound_enabled ) {
 	modula_storage_assert( 'succeeded' === ( $bound['status'] ?? '' ), 'Bound creation: ' . wp_json_encode( $bound ) );
 	$bound_id = $bound['gallery']['id'];
 	modula_storage_assert( $bound === modula_storage_call( 'create-bound-gallery', $bound_input ), 'Bound creation replay.' );
+	$modula_rollback_id                = 0;
+	$modula_rollback_input             = array_replace(
+		$bound_input,
+		array(
+			'request_id' => $prefix . '-rollback',
+			'title'      => $prefix . '-rollback',
+		)
+	);
+	$modula_rollback_input['revision'] = modula_storage_call( 'read-bind-target', $source_input )['revision'];
+	$modula_rollback_fault             = static function ( $check, $id, $meta_key ) use ( &$modula_rollback_id, $modula_rollback_input ) {
+		if ( 'modula_settings_v2' === $meta_key && get_post( $id )->post_title === $modula_rollback_input['title'] ) {
+			$modula_rollback_id = $id;
+			get_post_meta( $id );
+			throw new RuntimeException( 'Owned creation failure after insertion.' );
+		}
+		return $check;
+	};
+	add_filter( 'update_post_metadata', $modula_rollback_fault, 10, 3 );
+	try {
+		$modula_rolled_back = modula_storage_call( 'create-bound-gallery', $modula_rollback_input );
+	} finally {
+		remove_filter( 'update_post_metadata', $modula_rollback_fault );
+	}
+	modula_storage_assert( 'uncertain' === $modula_rolled_back['status'] && $modula_rollback_id && null === get_post( $modula_rollback_id ) && array() === get_post_meta( $modula_rollback_id ), 'Failed creation rolls back SQL and clears the inserted gallery caches.' );
 	$bound_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
 	modula_storage_assert( array( $transfer_ids[0] ) === array_column( $bound_read['items'], 'id' ), 'Derived bound read.' );
 	$hide = array( 'request_id' => $prefix . '-hide-stale', 'id' => $bound_id, 'revision' => $bound_read['revision'], 'action' => 'hide', 'attachment_ids' => array( $transfer_ids[0] ) );
@@ -48,11 +75,14 @@ if ( $modula_bound_enabled ) {
 			'object_type' => 'attachment',
 		)
 	);
-	modula_storage_assert( 'conflict' === modula_storage_call( 'update-bound-exclusions', $hide )['status'], 'Membership-only source change rejects stale exclusion.' );
+	$modula_stale_bound = modula_storage_call( 'update-bound-exclusions', $hide );
+	modula_storage_assert( 'conflict' === $modula_stale_bound['status'], 'Membership-only source change rejects stale exclusion: ' . wp_json_encode( $modula_stale_bound ) );
 	$bound_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
 	modula_storage_assert( $transfer_ids === array_column( $bound_read['items'], 'id' ), 'Later source attachment appears without gallery save.' );
 	$stored = get_post_meta( $bound_id ); $text = get_post( $transfer_ids[0] )->post_title;
 	$hide['request_id'] = $prefix . '-hide'; $hide['revision'] = $bound_read['revision'];
+	$modula_hidden_input = $hide;
+
 	$hidden = modula_storage_call( 'update-bound-exclusions', $hide );
 	modula_storage_assert( 'succeeded' === $hidden['status'] && $hidden === modula_storage_call( 'update-bound-exclusions', $hide ), 'Hide and replay.' );
 	$hidden_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
@@ -72,6 +102,42 @@ if ( $modula_bound_enabled ) {
 	modula_storage_assert( 'succeeded' === ( $remote_bound['status'] ?? '' ), 'Explicit remote bound creation: ' . wp_json_encode( $remote_bound ) );
 	$remote_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $remote_bound['gallery']['id'] ) );
 	modula_storage_assert( 2 === count( $remote_read['items'] ), 'Remote bound derives both direct objects.' );
+	$modula_retained_target = array(
+		'type'          => 'remote_prefix',
+		'connection_id' => $connection_id,
+		'prefix'        => $remote_prefix . 'retained/',
+	);
+	$modula_retained_source = modula_storage_call( 'read-bind-target', array( 'target' => $modula_retained_target ) );
+	$modula_retained_input  = array(
+		'request_id' => $prefix . '-retained-remote-bound',
+		'revision'   => $modula_retained_source['revision'],
+		'target'     => $modula_retained_target,
+		'title'      => $prefix . '-retained-remote-bound',
+		'status'     => 'draft',
+	);
+	$modula_retained_remote = modula_storage_call( 'create-bound-gallery', $modula_retained_input );
+	modula_storage_assert( 'succeeded' === $modula_retained_remote['status'], 'Owned empty remote source can bind without ingestion.' );
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- The shared storage fixture consumes its existing $output include contract.
+	$output['organization_retained'] = array(
+		array(
+			'operation' => \Modula\V2\Abilities\Bound::CREATE,
+			'input'     => $bound_input,
+			'outcome'   => $bound,
+			'deny'      => true,
+		),
+		array(
+			'operation' => \Modula\V2\Abilities\Bound::EXCLUDE,
+			'input'     => $modula_hidden_input,
+			'outcome'   => $hidden,
+			'deny'      => true,
+		),
+		array(
+			'operation' => \Modula\V2\Abilities\Bound::CREATE,
+			'input'     => $modula_retained_input,
+			'outcome'   => $modula_retained_remote,
+			'deny'      => false,
+		),
+	);
 	// Release fixture references so the preceding storage HTTP journey can reuse its object.
 	wp_delete_post( $remote_bound['gallery']['id'], true );
 	foreach ( $remote_read['items'] as $remote_item ) {
@@ -169,7 +235,8 @@ $deny_source_read = static function ( $caps, $cap, $user, $args ) use ( $actor, 
 add_filter( 'map_meta_cap', $deny_source_read, 10, 4 );
 modula_storage_assert( 'forbidden' === modula_storage_call( 'recover-request', array( 'request_id' => $start['request_id'] ) )['status'], 'Revoked source read blocks job recovery.' );
 if ( $modula_bound_enabled ) {
-	modula_storage_assert( is_wp_error( modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) ) ), 'Revoked source read blocks bound inspection.' );
+	$modula_denied_bound = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
+	modula_storage_assert( 'rejected' === ( $modula_denied_bound['status'] ?? '' ) && in_array( 'permission_denied', array_column( $modula_denied_bound['blockers'], 'reason' ), true ), 'Revoked source read explains current permission denial.' );
 }
 $revoked_result = $transfer_service->process_next_batch();
 remove_filter( 'map_meta_cap', $deny_source_read, 10 );

@@ -223,7 +223,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 				)
 			);
 			output.storage = { ingested, removed, remote_preserved: true };
-			if (fixture.controlled_storage) {
+			if (fixture.controlled_storage && !fixture.bound) {
 				const terminal = await call('read-folder-transfer', {
 					job_id: fixture.transfer.id,
 				});

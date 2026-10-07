@@ -37,6 +37,67 @@ if ( is_array( $folders_lock ) && $folders_token === $folders_lock['run'] ) {
 }
 unset( $folders_lock, $folders_token, $folders_profile );
 
+// Current resource denial is confined to the owned actor and this explicit transport profile.
+$modula_organization_profile = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_ORGANIZATION_PROFILE' ) : sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_ORGANIZATION_PROFILE'] ?? '' ) );
+$modula_organization_token   = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_RUN' ) : sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' ) );
+$modula_organization_lock    = get_option( 'modula_wordpress_e2e_lock' );
+if ( is_array( $modula_organization_lock ) && $modula_organization_token === $modula_organization_lock['run'] ) {
+	if ( 'admission-loss' === $modula_organization_profile ) {
+		$modula_organization_entered = false;
+		add_filter(
+			'query',
+			static function ( $sql ) use ( &$modula_organization_entered ) {
+				if ( ! $modula_organization_entered && 'START TRANSACTION' === $sql ) {
+					$modula_organization_entered = true;
+					\Modula\V2\Abilities\Providers::contribute( array() );
+				}
+				return $sql;
+			}
+		);
+		add_filter(
+			'modula_ability_provider_contributions',
+			static function ( $contributions ) use ( &$modula_organization_entered ) {
+				if ( ! $modula_organization_entered ) {
+					return $contributions;
+				}
+				$names = array_merge( \Modula\V2\Abilities\Bound::names(), \Modula\V2\Abilities\Collections::premium() );
+				foreach ( $contributions as &$contribution ) {
+					if ( empty( $contribution['explanatory'] ) ) {
+						$contribution['operations'] = array_diff_key( $contribution['operations'] ?? array(), array_flip( $names ) );
+					}
+				}
+				unset( $contribution );
+				return $contributions;
+			},
+			200
+		);
+	}
+	if ( 'denied' === $modula_organization_profile ) {
+		add_filter(
+			'map_meta_cap',
+			static function ( $caps, $cap, $user_id, $args ) use ( $modula_organization_token ) {
+				$id = (int) ( $args[0] ?? 0 );
+				if ( in_array( $cap, array( 'read_post', 'edit_post' ), true ) && $id && get_post_meta( $id, '_modula_wordpress_e2e_run', true ) === $modula_organization_token ) {
+					return array( 'do_not_allow' );
+				}
+				return $caps;
+			},
+			10,
+			4
+		);
+	}
+	if ( 'no-folders' === $modula_organization_profile ) {
+		add_action(
+			'plugins_loaded',
+			static function () {
+				remove_action( 'plugins_loaded', 'modula_pro_init_wpchill_folders', 5 );
+			},
+			-999
+		);
+	}
+}
+unset( $modula_organization_profile, $modula_organization_token, $modula_organization_lock );
+
 // This file is copied only by the locked Local runner and removed during cleanup.
 add_filter( 'wp_register_ability_args', static function ( $args, $name ) {
 	if ( ! in_array( $name, array( 'modula/update-media-folder', 'modula/update-attachment-text', 'modula/create-gallery', 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/create-album', 'modula/update-album', 'modula/create-gallery-preset', 'modula/update-gallery-preset', 'modula/apply-gallery-preset' ), true ) ) {

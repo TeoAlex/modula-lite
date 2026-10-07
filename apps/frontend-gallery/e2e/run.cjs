@@ -752,6 +752,17 @@ async function main() {
 						password: operationsPassword,
 						runDir,
 					});
+					if (selectedSpec === 'abilities-storage.spec.cjs') {
+						await require('./abilities-organization.cjs')({
+							wordpress,
+							write,
+							env,
+							runDir,
+							mode,
+							password: operationsPassword,
+							family: 'bound',
+						});
+					}
 				}
 				if (
 					!selectedSpec ||
@@ -813,6 +824,15 @@ async function main() {
 							]
 						)
 					);
+					await require('./abilities-organization.cjs')({
+						wordpress,
+						write,
+						env,
+						runDir,
+						mode,
+						password: operationsPassword,
+						family: 'collections',
+					});
 				}
 				if (
 					!selectedSpec ||
