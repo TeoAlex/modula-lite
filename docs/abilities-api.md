@@ -1057,6 +1057,14 @@ when applying an image mark). Only editable, non-trash, unbound Beta galleries
 and local JPEG/PNG/GIF/WebP images up to 80 MiB and 40 million pixels are
 supported. Remote-mapped media and unsafe or colliding destinations are refused.
 
+Watermark inspection and file effects execute in Compatible Pro. Lite keeps the
+descriptors and, when the executor is absent, returns a blocked explanation.
+Plan exclusion, a disabled extension, a missing service contract and current
+gallery or attachment permissions are separate blockers. A blocked call does not
+rewrite image bytes and does not consume the request identity. Recovery of a
+retained apply or remove result uses current gallery and attachment rights and
+does not require Pro or another file effect.
+
 The existing Pro service rewrites shared image bytes and regenerates WordPress
 derivatives; all galleries sharing the attachment see the change. Composition
 and shared attachment text are preserved. Removal and reapplication require an

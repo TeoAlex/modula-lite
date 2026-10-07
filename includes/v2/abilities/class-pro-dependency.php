@@ -102,6 +102,10 @@ final class Pro_Dependency {
 		if ( isset( $instagram[ $name ] ) ) {
 			return Instagram::executor_ready( $name );
 		}
+		$watermark = Watermark::executor_methods();
+		if ( isset( $watermark[ $name ] ) ) {
+			return Watermark::executor_ready( $name );
+		}
 		return true;
 	}
 

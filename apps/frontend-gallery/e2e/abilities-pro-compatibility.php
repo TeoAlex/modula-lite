@@ -104,14 +104,14 @@ if ( $unsupported || 'missing-cache' === $profile ) {
 $catalog = json_decode( file_get_contents( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json' ), true );
 $id      = $catalog['galleries']['visible']['id'];
 if ( in_array( $profile, array( 'missing-uploader', 'missing-watermark' ), true ) ) {
-	$input  = array(
+	$input = array(
 		'request_id'    => $run . '-' . $profile . '-effect',
 		'id'            => $id,
 		'attachment_id' => $catalog['attachments'][0]['id'],
 		'revision'      => str_repeat( '0', 64 ),
 	);
-	$file   = get_attached_file( $input['attachment_id'] );
-	$hash   = hash_file( 'sha256', $file );
+	$file  = get_attached_file( $input['attachment_id'] );
+	$hash  = hash_file( 'sha256', $file );
 	if ( 'missing-uploader' === $profile ) {
 		$sync_input = array(
 			'request_id' => $input['request_id'],
@@ -123,8 +123,10 @@ if ( in_array( $profile, array( 'missing-uploader', 'missing-watermark' ), true 
 			: \Modula\V2\Abilities\Instagram_Explanation::handler( \Modula\V2\Abilities\Instagram::SYNC )( $sync_input );
 		compatibility_check( is_array( $denied ) && 'rejected' === $denied['status'] && null === Requests::record( $sync_input['request_id'] ) && $hash === hash_file( 'sha256', $file ), 'Missing Instagram uploader refuses execution before admission and file mutation.' );
 	} else {
-		$denied = \Modula\V2\Abilities\Watermark::execute( $input, \Modula\V2\Abilities\Watermark::REMOVE );
-		compatibility_check( 'forbidden' === $denied['status'] && null === Requests::record( $input['request_id'] ) && $hash === hash_file( 'sha256', $file ), 'Missing watermark methods refuse direct execution before admission and file mutation.' );
+		$denied = class_exists( '\Modula_Pro\Extensions\Watermark\Abilities\Watermark_Executor' )
+			? \Modula_Pro\Extensions\Watermark\Abilities\Watermark_Executor::run( \Modula\V2\Abilities\Watermark::REMOVE, $input )
+			: \Modula\V2\Abilities\Watermark_Explanation::handler( \Modula\V2\Abilities\Watermark::REMOVE )( $input );
+		compatibility_check( is_array( $denied ) && 'rejected' === $denied['status'] && null === Requests::record( $input['request_id'] ) && $hash === hash_file( 'sha256', $file ), 'Missing watermark methods refuse execution before admission and file mutation.' );
 	}
 }
 $before = get_post_meta( $id );

@@ -19,7 +19,8 @@ final class Legacy_Bridge {
 			|| in_array( $name, Transfer_Explanation::names(), true )
 			|| in_array( $name, Bound_Explanation::names(), true )
 			|| in_array( $name, Video_Explanation::names(), true )
-			|| in_array( $name, Instagram_Explanation::names(), true );
+			|| in_array( $name, Instagram_Explanation::names(), true )
+			|| in_array( $name, Watermark_Explanation::names(), true );
 	}
 
 	public static function boot(): void {

@@ -17,9 +17,10 @@ try {
  $gallery = (int) $catalog['galleries']['visible']['id'];
  $output = array( 'passed' => true, 'adapter_loaded' => class_exists( '\WP\MCP\Plugin' ) );
  if ( 'lite' === $mode ) {
-  foreach ( array( 'read-watermark-state' => array( 'id' => $gallery, 'attachment_id' => 1 ), 'update-gallery-videos' => array( 'id' => $gallery, 'request_id' => $prefix . '-denied', 'revision' => str_repeat( 'a', 64 ), 'video_changes' => array( array( 'action' => 'add', 'item_id' => 'video_template_1', 'attachment_id' => 1 ) ) ) ) as $name => $input ) {
-   $result = modula_wv_call( $name, $input ); modula_wv_assert( is_wp_error( $result ) || 'forbidden' === ( $result['status'] ?? '' ), 'Lite must deny ' . $name );
-  }
+  $watermark = modula_wv_call( 'read-watermark-state', array( 'id' => $gallery, 'attachment_id' => 1 ) );
+  modula_wv_assert( is_array( $watermark ) && 'rejected' === ( $watermark['status'] ?? '' ) && 'feature_unavailable' === ( $watermark['code'] ?? '' ), 'Lite explains watermark without an effect.' );
+  $video = modula_wv_call( 'update-gallery-videos', array( 'id' => $gallery, 'request_id' => $prefix . '-denied', 'revision' => str_repeat( 'a', 64 ), 'video_changes' => array( array( 'action' => 'add', 'item_id' => 'video_template_1', 'attachment_id' => 1 ) ) ) );
+  modula_wv_assert( is_wp_error( $video ) || 'forbidden' === ( $video['status'] ?? '' ) || ( 'rejected' === ( $video['status'] ?? '' ) && 'feature_unavailable' === ( $video['code'] ?? '' ) ), 'Lite must deny video.' );
   modula_e2e_output( $output ); return;
  }
  $upload = wp_upload_dir(); $file = $upload['basedir'] . '/' . $run . '/' . $prefix . '.jpg';
