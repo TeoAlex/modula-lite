@@ -22,161 +22,172 @@ try {
 		imagefill( $canvas, 0, 0, imagecolorallocate( $canvas, $rgb[0], $rgb[1], $rgb[2] ) );
 		imagejpeg( $canvas, $synthetic_path, 85 ); imagedestroy( $canvas );
 	}
-	$file       = $uploads['basedir'] . '/' . $run . '/' . $prefix . '.jpg';
-	copy( $source, $file );
-	$id = wp_insert_attachment(
-		array(
-			'post_mime_type' => 'image/jpeg',
-			'post_title'     => 'Preserved shared title',
-			'post_excerpt'   => 'Preserved caption',
-			'meta_input'     => array( $marker => $run ),
-		),
-		$file
-	);
-	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $file ) );
-	update_post_meta( $id, '_wp_attachment_image_alt', 'Preserved alt' );
-	$read = modula_storage_call( 'read-attachment-file', array( 'id' => $id ) );
-	modula_storage_assert( ! is_wp_error( $read ) && isset( $read['file']['revision'] ), 'Read actual file state: ' . wp_json_encode( $read ) );
-	$galleries = array();
-	for ( $i = 0; $i < 2; $i++ ) {
-		$g = modula_e2e_insert(
+	$modula_controlled = ! empty( $state['controlled_storage'] );
+	if ( ! $modula_controlled ) {
+		$file = $uploads['basedir'] . '/' . $run . '/' . $prefix . '.jpg';
+		copy( $source, $file );
+		$modula_storage_id = wp_insert_attachment(
 			array(
-				'post_type'   => 'modula-gallery',
-				'post_status' => 'publish',
-				'post_title'  => $prefix . '-' . $i,
-				'meta_input'  => array( '_modula_beta' => '1' ),
-			)
+				'post_mime_type' => 'image/jpeg',
+				'post_title'     => 'Preserved shared title',
+				'post_excerpt'   => 'Preserved caption',
+				'meta_input'     => array( $marker => $run ),
+			),
+			$file
 		);
-		\Modula\V2\Meta_Sync::apply_new_beta_gallery_create_defaults( $g );
-		\Modula\V2\Meta_Sync::persist_merged_gallery_items( $g, array( array( 'id' => $id ) ), false );
-		$galleries[] = array(
-			'id'         => $g,
-			'editor_url' => admin_url( 'post.php?post=' . $g . '&action=edit' ),
-		);
-	}
-	$before                    = array_map(
-		static function ( $g ) {
-			return get_post_meta( $g['id'] );
-		},
-		$galleries
-	);
-	$page                      = modula_e2e_insert(
-		array(
-			'post_type'    => 'page',
-			'post_status'  => 'publish',
-			'post_title'   => $prefix,
-			'post_content' => '[modula id="' . $galleries[0]['id'] . '"][modula id="' . $galleries[1]['id'] . '"]',
-		)
-	);
-	$input                     = array(
-		'request_id'     => $prefix . '-replace',
-		'id'             => $id,
-		'revision'       => $read['file']['revision'],
-		'filename'       => 'replacement.jpg',
-		'content_base64' => base64_encode( file_get_contents( $new_source ) ),
-	);
-	$invalid                   = $input;
-	$invalid['request_id']    .= '-invalid';
-	$invalid['content_base64'] = base64_encode( 'invalid image' );
-	modula_storage_assert( 'rejected' === modula_storage_call( 'replace-attachment-file', $invalid )['status'] && hash_file( 'sha256', $file ) === hash_file( 'sha256', $source ), 'Invalid bytes refused before replacement.' );
-	$saved = modula_storage_call( 'replace-attachment-file', $input );
-	modula_storage_assert( ! is_wp_error( $saved ) && 'succeeded' === $saved['status'], 'Replacement: ' . wp_json_encode( $saved ) );
-	modula_storage_assert( hash_file( 'sha256', $file ) === hash_file( 'sha256', $new_source ), 'Real original bytes replaced.' );
-	modula_storage_assert( 'Preserved shared title' === get_post( $id )->post_title && 'Preserved caption' === get_post( $id )->post_excerpt && 'Preserved alt' === get_post_meta( $id, '_wp_attachment_image_alt', true ), 'Shared text preserved.' );
-	modula_storage_assert(
-		$before === array_map(
+		wp_update_attachment_metadata( $modula_storage_id, wp_generate_attachment_metadata( $modula_storage_id, $file ) );
+		update_post_meta( $modula_storage_id, '_wp_attachment_image_alt', 'Preserved alt' );
+		$read = modula_storage_call( 'read-attachment-file', array( 'id' => $modula_storage_id ) );
+		modula_storage_assert( ! is_wp_error( $read ) && isset( $read['file']['revision'] ), 'Read actual file state: ' . wp_json_encode( $read ) );
+		$galleries = array();
+		for ( $i = 0; $i < 2; $i++ ) {
+			$g = modula_e2e_insert(
+				array(
+					'post_type'   => 'modula-gallery',
+					'post_status' => 'publish',
+					'post_title'  => $prefix . '-' . $i,
+					'meta_input'  => array( '_modula_beta' => '1' ),
+				)
+			);
+			\Modula\V2\Meta_Sync::apply_new_beta_gallery_create_defaults( $g );
+			\Modula\V2\Meta_Sync::persist_merged_gallery_items( $g, array( array( 'id' => $modula_storage_id ) ), false );
+			$galleries[] = array(
+				'id'         => $g,
+				'editor_url' => admin_url( 'post.php?post=' . $g . '&action=edit' ),
+			);
+		}
+		$before                    = array_map(
 			static function ( $g ) {
 				return get_post_meta( $g['id'] );
 			},
 			$galleries
-		),
-		'Both gallery documents unchanged.'
-	);
-	modula_storage_assert( $saved === modula_storage_call( 'replace-attachment-file', $input ), 'Replay returns original result.' );
-	$stale                = $input;
-	$stale['request_id'] .= '-stale';
-	modula_storage_assert( 'conflict' === modula_storage_call( 'replace-attachment-file', $stale )['status'], 'Old file revision conflicts.' );
-	$changed = modula_storage_call( 'read-attachment-file', array( 'id' => $id ) );
-	\WPChill\Folders\Rest\File_Ops_Controller::ops()->replace(
-		array(
-			'attachment_id' => $id,
-			'contents'      => file_get_contents( $source ),
-			'mime'          => 'image/jpeg',
-		)
-	);
-	$stale['request_id'] .= '-ordinary';
-	$stale['revision']    = $changed['file']['revision'];
-	modula_storage_assert( 'conflict' === modula_storage_call( 'replace-attachment-file', $stale )['status'], 'Ordinary replacement invalidates revision.' );
-	modula_storage_assert( $saved === modula_storage_call( 'replace-attachment-file', $input ) && hash_file( 'sha256', $file ) === hash_file( 'sha256', $source ), 'Replay preserves later bytes.' );
-	$deny = static function ( $caps, $cap, $user, $args ) use ( $id ) {
-		return 'edit_post' === $cap && (int) ( $args[0] ?? 0 ) === $id ? array( 'do_not_allow' ) : $caps;
-	};
-	add_filter( 'map_meta_cap', $deny, 10, 4 );
-	modula_storage_assert( 'forbidden' === modula_storage_call( 'recover-request', array( 'request_id' => $input['request_id'] ) )['status'], 'Recovery rechecks current access.' );
-	$denied = $input;
-	$denied['request_id'] .= '-denied';
-	modula_storage_assert( 'forbidden' === modula_storage_call( 'replace-attachment-file', $denied )['status'] && hash_file( 'sha256', $file ) === hash_file( 'sha256', $source ), 'Missing target permission refuses replacement before bytes.' );
-	remove_filter( 'map_meta_cap', $deny, 10 );
-	$fault                      = static function () {
-		throw new RuntimeException( 'Controlled derivative interruption private-secret' );
-	};
-	$interrupted                = $input;
-	$interrupted['request_id'] .= '-interrupted';
-	$interrupted['revision']    = modula_storage_call( 'read-attachment-file', array( 'id' => $id ) )['file']['revision'];
-	add_filter( 'wp_generate_attachment_metadata', $fault );
-	$partial = modula_storage_call( 'replace-attachment-file', $interrupted );
-	remove_filter( 'wp_generate_attachment_metadata', $fault );
-	modula_storage_assert( 'uncertain' === $partial['status'] && 'replaced' === $partial['file']['original'] && false === strpos( wp_json_encode( $partial ), 'private-secret' ), 'Interrupted derivatives retain known byte effect without secrets.' );
-	modula_storage_assert( $partial === modula_storage_call( 'replace-attachment-file', $interrupted ), 'Uncertain replacement never repeats.' );
-	\WPChill\Folders\Rest\File_Ops_Controller::ops()->replace(
-		array(
-			'attachment_id' => $id,
-			'contents'      => file_get_contents( $new_source ),
-			'mime'          => 'image/jpeg',
-		)
-	);
+		);
+		$page                      = modula_e2e_insert(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => $prefix,
+				'post_content' => '[modula id="' . $galleries[0]['id'] . '"][modula id="' . $galleries[1]['id'] . '"]',
+			)
+		);
+		$input                     = array(
+			'request_id'     => $prefix . '-replace',
+			'id'             => $modula_storage_id,
+			'revision'       => $read['file']['revision'],
+			'filename'       => 'replacement.jpg',
+			'content_base64' => base64_encode( file_get_contents( $new_source ) ),
+		);
+		$invalid                   = $input;
+		$invalid['request_id']    .= '-invalid';
+		$invalid['content_base64'] = base64_encode( 'invalid image' );
+		modula_storage_assert( 'rejected' === modula_storage_call( 'replace-attachment-file', $invalid )['status'] && hash_file( 'sha256', $file ) === hash_file( 'sha256', $source ), 'Invalid bytes refused before replacement.' );
+		$saved = modula_storage_call( 'replace-attachment-file', $input );
+		modula_storage_assert( ! is_wp_error( $saved ) && 'succeeded' === $saved['status'], 'Replacement: ' . wp_json_encode( $saved ) );
+		modula_storage_assert( hash_file( 'sha256', $file ) === hash_file( 'sha256', $new_source ), 'Real original bytes replaced.' );
+		modula_storage_assert( 'Preserved shared title' === get_post( $modula_storage_id )->post_title && 'Preserved caption' === get_post( $modula_storage_id )->post_excerpt && 'Preserved alt' === get_post_meta( $modula_storage_id, '_wp_attachment_image_alt', true ), 'Shared text preserved.' );
+		modula_storage_assert(
+			$before === array_map(
+				static function ( $g ) {
+					return get_post_meta( $g['id'] );
+				},
+				$galleries
+			),
+			'Both gallery documents unchanged.'
+		);
+		modula_storage_assert( $saved === modula_storage_call( 'replace-attachment-file', $input ), 'Replay returns original result.' );
+		$stale                = $input;
+		$stale['request_id'] .= '-stale';
+		modula_storage_assert( 'conflict' === modula_storage_call( 'replace-attachment-file', $stale )['status'], 'Old file revision conflicts.' );
+		$changed = modula_storage_call( 'read-attachment-file', array( 'id' => $modula_storage_id ) );
+		\WPChill\Folders\Rest\File_Ops_Controller::ops()->replace(
+			array(
+				'attachment_id' => $modula_storage_id,
+				'contents'      => file_get_contents( $source ),
+				'mime'          => 'image/jpeg',
+			)
+		);
+		$stale['request_id'] .= '-ordinary';
+		$stale['revision']    = $changed['file']['revision'];
+		modula_storage_assert( 'conflict' === modula_storage_call( 'replace-attachment-file', $stale )['status'], 'Ordinary replacement invalidates revision.' );
+		modula_storage_assert( $saved === modula_storage_call( 'replace-attachment-file', $input ) && hash_file( 'sha256', $file ) === hash_file( 'sha256', $source ), 'Replay preserves later bytes.' );
+		$deny = static function ( $caps, $cap, $user, $args ) use ( $modula_storage_id ) {
+			return 'edit_post' === $cap && (int) ( $args[0] ?? 0 ) === $modula_storage_id ? array( 'do_not_allow' ) : $caps;
+		};
+		add_filter( 'map_meta_cap', $deny, 10, 4 );
+		modula_storage_assert( 'forbidden' === modula_storage_call( 'recover-request', array( 'request_id' => $input['request_id'] ) )['status'], 'Recovery rechecks current access.' );
+		$denied                = $input;
+		$denied['request_id'] .= '-denied';
+		modula_storage_assert( 'forbidden' === modula_storage_call( 'replace-attachment-file', $denied )['status'] && hash_file( 'sha256', $file ) === hash_file( 'sha256', $source ), 'Missing target permission refuses replacement before bytes.' );
+		remove_filter( 'map_meta_cap', $deny, 10 );
+		$fault                      = static function () {
+			throw new RuntimeException( 'Controlled derivative interruption private-secret' );
+		};
+		$interrupted                = $input;
+		$interrupted['request_id'] .= '-interrupted';
+		$interrupted['revision']    = modula_storage_call( 'read-attachment-file', array( 'id' => $modula_storage_id ) )['file']['revision'];
+		add_filter( 'wp_generate_attachment_metadata', $fault );
+		$partial = modula_storage_call( 'replace-attachment-file', $interrupted );
+		remove_filter( 'wp_generate_attachment_metadata', $fault );
+		modula_storage_assert( 'uncertain' === $partial['status'] && 'replaced' === $partial['file']['original'] && false === strpos( wp_json_encode( $partial ), 'private-secret' ), 'Interrupted derivatives retain known byte effect without secrets.' );
+		modula_storage_assert( $partial === modula_storage_call( 'replace-attachment-file', $interrupted ), 'Uncertain replacement never repeats.' );
+		\WPChill\Folders\Rest\File_Ops_Controller::ops()->replace(
+			array(
+				'attachment_id' => $modula_storage_id,
+				'contents'      => file_get_contents( $new_source ),
+				'mime'          => 'image/jpeg',
+			)
+		);
 
-	// A non-throwing image editor failure must not report regenerated derivatives.
-	$subsize_fault             = static function () {
-		return array();
-	};
-	$incomplete                = $input;
-	$incomplete['request_id'] .= '-subsizes';
-	$incomplete['revision']    = modula_storage_call( 'read-attachment-file', array( 'id' => $id ) )['file']['revision'];
-	add_filter( 'wp_image_editors', $subsize_fault );
-	$missing_sizes = modula_storage_call( 'replace-attachment-file', $incomplete );
-	remove_filter( 'wp_image_editors', $subsize_fault );
-	modula_storage_assert( 'uncertain' === $missing_sizes['status'], 'Failed subsizes are not reported as regenerated: ' . wp_json_encode( $missing_sizes ) );
-	\WPChill\Folders\Rest\File_Ops_Controller::ops()->replace(
-		array(
-			'attachment_id' => $id,
-			'contents'      => file_get_contents( $new_source ),
-			'mime'          => 'image/jpeg',
-		)
-	);
-	// Warm a Modula custom crop before HTTP replacement so visitor checks detect stale bytes.
-	( new Modula_Image() )->resize_image( wp_get_attachment_url( $id ), 333, 333, true, 'c', null );
-	$output  = array(
-		'passed'         => true,
-		'adapter_loaded' => class_exists( '\WP\MCP\Plugin' ),
-		'id'             => $id,
-		'galleries'      => $galleries,
-		'page'           => get_permalink( $page ),
-		'sha256'         => hash_file( 'sha256', $new_source ),
-		'url'            => wp_get_attachment_url( $id ),
-		'content_base64' => base64_encode( file_get_contents( $source ) ),
-	);
+		// A non-throwing image editor failure must not report regenerated derivatives.
+		$subsize_fault             = static function () {
+			return array();
+		};
+		$incomplete                = $input;
+		$incomplete['request_id'] .= '-subsizes';
+		$incomplete['revision']    = modula_storage_call( 'read-attachment-file', array( 'id' => $modula_storage_id ) )['file']['revision'];
+		add_filter( 'wp_image_editors', $subsize_fault );
+		$missing_sizes = modula_storage_call( 'replace-attachment-file', $incomplete );
+		remove_filter( 'wp_image_editors', $subsize_fault );
+		modula_storage_assert( 'uncertain' === $missing_sizes['status'], 'Failed subsizes are not reported as regenerated: ' . wp_json_encode( $missing_sizes ) );
+		\WPChill\Folders\Rest\File_Ops_Controller::ops()->replace(
+			array(
+				'attachment_id' => $modula_storage_id,
+				'contents'      => file_get_contents( $new_source ),
+				'mime'          => 'image/jpeg',
+			)
+		);
+		// Warm a Modula custom crop before HTTP replacement so visitor checks detect stale bytes.
+		( new Modula_Image() )->resize_image( wp_get_attachment_url( $modula_storage_id ), 333, 333, true, 'c', null );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included cloud-image/bound fixtures consume the existing $output contract.
+		$output = array(
+			'passed'         => true,
+			'adapter_loaded' => class_exists( '\WP\MCP\Plugin' ),
+			'id'             => $modula_storage_id,
+			'galleries'      => $galleries,
+			'page'           => get_permalink( $page ),
+			'sha256'         => hash_file( 'sha256', $new_source ),
+			'url'            => wp_get_attachment_url( $modula_storage_id ),
+			'content_base64' => base64_encode( file_get_contents( $source ) ),
+		);
+	} else {
+		$modula_storage_id = $catalog['attachments'][0]['id'];
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included cloud-image/bound fixtures consume the existing $output contract.
+		$output = array(
+			'passed'             => true,
+			'controlled_storage' => true,
+		);
+	}
 	$actor = get_current_user_id();
 	wp_set_current_user( 0 );
 	modula_storage_assert( is_wp_error( modula_storage_call( 'list-storage-connections', array( 'page' => 1 ) ) ), 'Anonymous storage read denied.' );
-	modula_storage_assert( is_wp_error( modula_storage_call( 'read-attachment-file', array( 'id' => $id ) ) ), 'Anonymous shared-file read denied.' );
+	modula_storage_assert( is_wp_error( modula_storage_call( 'read-attachment-file', array( 'id' => $modula_storage_id ) ) ), 'Anonymous shared-file read denied.' );
 	wp_set_current_user( $actor );
 	$listing = modula_storage_call( 'list-storage-connections', array( 'page' => 1 ) );
 	if ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ) {
-		modula_storage_assert( is_wp_error( $listing ), 'Storage requires Compatible Pro entitlement.' );
-		update_post_meta( $id, '_wpchill_storage', array( 'connection_id' => 'unavailable', 'key' => 'private.jpg', 'bucket' => 'private' ) );
-		modula_storage_assert( is_wp_error( modula_storage_call( 'read-attachment-image-context', array( 'id' => $id ) ) ), 'Mapped image cannot bypass storage entitlement using its local copy.' );
-		delete_post_meta( $id, '_wpchill_storage' );
+		modula_storage_assert( 'rejected' === $listing['status'] && ! empty( $listing['blockers'] ), 'Storage explains missing Compatible Pro.' );
+		update_post_meta( $modula_storage_id, '_wpchill_storage', array( 'connection_id' => 'unavailable', 'key' => 'private.jpg', 'bucket' => 'private' ) );
+		modula_storage_assert( is_wp_error( modula_storage_call( 'read-attachment-image-context', array( 'id' => $modula_storage_id ) ) ), 'Mapped image cannot bypass storage entitlement using its local copy.' );
+		delete_post_meta( $modula_storage_id, '_wpchill_storage' );
 	} else {
 		modula_storage_assert( ! is_wp_error( $listing ) && count( $listing['connections'] ) > 0, 'Configured storage is required for live integration.' );
 		$connection_id = $listing['connections'][0]['id'];
@@ -184,9 +195,9 @@ try {
 		// Resolve in CLI: Local's forked macOS FPM resolver can abort before connecting.
 		$target = \WPChill\Folders\Storage\S3_Compatible_Request::resolve_target( $connection['endpoint'] ?? '', $connection['bucket'], $connection['region'] );
 		$host = wp_parse_url( $target['url'], PHP_URL_HOST );
-		$addresses = gethostbynamel( $host );
-		modula_storage_assert( ! empty( $addresses ), 'Configured provider DNS must resolve.' );
-		$state['storage_dns'][ $host ] = $addresses[0];
+		$modula_storage_addresses = $modula_controlled ? array( '127.0.0.1' ) : gethostbynamel( $host );
+		modula_storage_assert( ! empty( $modula_storage_addresses ), 'Configured provider DNS must resolve.' );
+		$state['storage_dns'][ $host ] = $modula_storage_addresses[0];
 		$store         = new \WPChill\Folders\Storage\S3_Compatible_Object_Store();
 		$remote_prefix = $run . '/' . $action . '/';
 		$remote_key    = $remote_prefix . 'original.jpg';
@@ -230,9 +241,11 @@ try {
 		$reuse['revision']    = modula_storage_call( 'list-storage-connections', array( 'page' => 1 ) )['revision'];
 		$reused               = modula_storage_call( 'ingest-storage-object', $reuse );
 		modula_storage_assert( 'succeeded' === $reused['status'] && $remote_id === $reused['storage']['attachment_id'], 'Existing mapping reused.' );
-		$cloud_visual = modula_storage_call( 'read-attachment-image-context', array( 'id' => $remote_id ) );
-		modula_storage_assert( ! is_wp_error( $cloud_visual ), 'Storage image context succeeds without local original: ' . wp_json_encode( $cloud_visual ) );
-		require __DIR__ . '/abilities-cloud-image.php';
+		if ( ! $modula_controlled ) {
+			$cloud_visual = modula_storage_call( 'read-attachment-image-context', array( 'id' => $remote_id ) );
+			modula_storage_assert( ! is_wp_error( $cloud_visual ), 'Storage image context succeeds without local original: ' . wp_json_encode( $cloud_visual ) );
+			require __DIR__ . '/abilities-cloud-image.php';
+		}
 		$remove = array(
 			'request_id'       => $prefix . '-uningest',
 			'id'               => $remote_id,

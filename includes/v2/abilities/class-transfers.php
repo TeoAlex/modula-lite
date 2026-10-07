@@ -1,8 +1,7 @@
 <?php
-/** Recoverable folder transfers through the library-owned queue. */
+/** Transfer descriptors, availability and read-only recovery through the library-owned queue. */
 namespace Modula\V2\Abilities;
 
-use WPChill\Folders\Mutation_Lock;
 use WPChill\Folders\Rest\Folder_Transfers_Controller;
 use WPChill\Folders\Storage\Folder_Transfer_State;
 
@@ -19,12 +18,19 @@ final class Transfers {
 		return array( self::START, self::LIBRARY, self::CANCEL ); }
 
 	/**
-	 * Signature contract for the Pro transfer executor. Lite checks it without constructing Pro.
+	 * Signature contract for the Pro transfer executor, including its owned operation table.
 	 *
 	 * @return array<string,array<string,int>>
 	 */
 	public static function executor_methods(): array {
-		return array_fill_keys( self::names(), array( 'run' => 2 ) ); }
+		return array_fill_keys(
+			self::names(),
+			array(
+				'run'        => 2,
+				'operations' => 0,
+			)
+		);
+	}
 
 	/** Inspect the executor signature without constructing a service. */
 	public static function executor_ready( string $name ): bool {
@@ -167,31 +173,8 @@ final class Transfers {
 		}
 		return true;
 	}
-	public static function read( array $input ) {
-		$blocked = self::blocked( self::READ, $input );
-		if ( null !== $blocked ) {
-			return $blocked; }
-		if ( ! self::authorized( $input['job_id'] ) ) {
-			return new \WP_Error( 'modula_forbidden', 'Current transfer and media permissions required.' ); }
-		$job = Folder_Transfers_Controller::service()->retained_status( $input['job_id'] );
-		return is_wp_error( $job ) ? $job : array(
-			'schema_version' => Contract::VERSION,
-			'transfer'       => $job,
-		);
-	}
 	public static function can_recover( array $record ): bool {
 		return Media_Folders::can_manage() && ( empty( $record['job_id'] ) || self::authorized( $record['job_id'] ) ); }
-	/**
-	 * @param array<string,mixed> $input
-	 * @return array<string,mixed>|null
-	 */
-	private static function blocked( string $name, array $input ) {
-		$blockers = Availability::blockers( $name );
-		if ( ! $blockers ) {
-			return null;
-		}
-		return Transfer_Explanation::rejected( $name, $input, $blockers );
-	}
 	public static function recover( string $request, array $record ): array {
 		if ( ! self::can_recover( $record ) ) {
 			return Requests::outcome( $request, 'forbidden', 'current_permission_denied', '', $record['operation'] ); }
@@ -207,97 +190,5 @@ final class Transfers {
 			'uncertain'    => 'uncertain',
 		)[ $job['status'] ] ?? 'uncertain';
 		return Requests::outcome( $request, $status, '', 'Cancellation is not rollback. Inspect per-item results and remaining work.', $record['operation'] ) + array( 'transfer' => $job );
-	}
-	public static function start( array $input ): array {
-		return self::enqueue( $input, self::START );
-	}
-	public static function library( array $input ): array {
-		return self::enqueue( $input, self::LIBRARY );
-	}
-	private static function enqueue( array $input, string $operation ): array {
-		$blocked = self::blocked( $operation, $input );
-		if ( null !== $blocked ) {
-			return $blocked; }
-		$existing = Requests::existing( $input, $operation );
-		if ( null !== $existing ) {
-			return $existing; }
-		$out = static function ( $status, $code = '' ) use ( $input, $operation ) {
-			return Requests::outcome( $input['request_id'], $status, $code, '', $operation );
-		};
-		if ( ! self::available() ) {
-			return $out( 'forbidden', 'current_permission_denied' ); }
-		if ( self::LIBRARY !== $operation && ( ( 'offload' === $input['direction'] && empty( $input['connection_id'] ) ) || ( 'onload' === $input['direction'] && isset( $input['connection_id'] ) ) ) ) {
-			return $out( 'rejected', 'invalid_connection' ); }
-		$existing = Requests::claim( $input, $operation );
-		if ( null !== $existing ) {
-			return $existing; }
-		try {
-			$result = Mutation_Lock::run(
-				'storage',
-				static function () use ( $input, $operation, $out ) {
-					$active = false;
-					try {
-						Revision::begin();
-						$active = true;
-						if ( ! hash_equals( $input['revision'], Revision::organization( true ) ) ) {
-							throw new \DomainException( 'stale_revision' ); }
-						if ( ! self::available() ) {
-							throw new \DomainException( 'current_permission_denied' ); }
-						$job_id = wp_generate_uuid4();
-						Requests::context( $input['request_id'], array( 'job_id' => $job_id ) );
-						$service = Folder_Transfers_Controller::service();
-						$job     = self::LIBRARY === $operation ? $service->enqueue_library( $input['connection_id'], array( 'id' => $job_id ) ) : ( 'offload' === $input['direction'] ? $service->enqueue_folder_offload( $input['folder_id'], $input['connection_id'], array( 'id' => $job_id ) ) : $service->enqueue_folder_onload( $input['folder_id'], array( 'id' => $job_id ) ) );
-						if ( is_wp_error( $job ) ) {
-							throw new \DomainException( $job->get_error_code() ); }
-						if ( ! self::authorized( $job_id ) ) {
-							throw new \DomainException( 'current_permission_denied' ); }
-						Revision::end( true );
-						$active = false;
-						return self::recover( $input['request_id'], Requests::record( $input['request_id'] ) );
-					} catch ( \Throwable $error ) {
-						if ( $active ) {
-							Revision::end( false ); }
-						foreach ( array( 'wpchill_folders_folder_transfer', 'alloptions', 'notoptions' ) as $key ) {
-							wp_cache_delete( $key, 'options' ); }
-						$code = $error instanceof \DomainException ? $error->getMessage() : 'transfer_admission_unconfirmed';
-						return Requests::finish( $input['request_id'], $out( 'stale_revision' === $code ? 'conflict' : ( $error instanceof \DomainException ? 'rejected' : 'uncertain' ), $code ) );
-					}
-				}
-			);
-			return is_wp_error( $result ) ? Requests::finish( $input['request_id'], $out( 'rejected', 'operation_busy' ) ) : $result;
-		} catch ( \Throwable $error ) {
-			return $out( 'uncertain', 'transfer_admission_unconfirmed' ); }
-	}
-	public static function cancel( array $input ): array {
-		$blocked = self::blocked( self::CANCEL, $input );
-		if ( null !== $blocked ) {
-			return $blocked; }
-		$existing = Requests::existing( $input, self::CANCEL );
-		if ( null !== $existing ) {
-			return $existing; }
-		$out = static function ( $status, $code = '' ) use ( $input ) {
-			return Requests::outcome( $input['request_id'], $status, $code, '', self::CANCEL );
-		};
-		if ( ! self::available() || ! self::authorized( $input['job_id'] ) ) {
-			return $out( 'forbidden', 'current_permission_denied' ); }
-		$existing = Requests::claim( $input, self::CANCEL );
-		if ( null !== $existing ) {
-			return $existing; }
-		try {
-			Requests::context( $input['request_id'], array( 'job_id' => $input['job_id'] ) );
-			$result = Mutation_Lock::run(
-				'storage',
-				static function () use ( $input ) {
-					if ( ! self::available() || ! self::authorized( $input['job_id'] ) ) {
-						return new \WP_Error( 'current_permission_denied' ); }
-					$service = Folder_Transfers_Controller::service();
-					$job     = $service->retained_status( $input['job_id'] );
-					$active  = ( new Folder_Transfer_State() )->get();
-					return $active && $active['id'] === $input['job_id'] ? $service->cancel( $input['job_id'] ) : $job;
-				}
-			);
-			return Requests::finish( $input['request_id'], is_wp_error( $result ) ? $out( 'rejected', 'cancel_unconfirmed' ) : $out( 'succeeded' ) + array( 'transfer' => $result ) );
-		} catch ( \Throwable $error ) {
-			return $out( 'uncertain', 'cancel_unconfirmed' ); }
 	}
 }

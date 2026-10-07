@@ -68,6 +68,10 @@ if ( ! is_array( $state ) || $state['run'] !== $run ) {
 	WP_CLI::error( 'This run does not own the site lock; refusing to mutate the site.' );
 }
 
+if ( 'cleanup' === $action && ! empty( $state['controlled_storage'] ) && ! function_exists( 'modula_e2e_controlled_storage_run' ) ) {
+	require_once __DIR__ . '/abilities-controlled-storage.php';
+}
+
 require_once __DIR__ . '/pro-package.php';
 if ( in_array( $action, array( 'pro-package-prepare', 'pro-package-check', 'pro-package-restore' ), true ) ) { return; }
 
@@ -140,6 +144,14 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 			if ( $id ) { ( new \WPChill\Folders\Storage\Option_Provider_Map_Repository() )->delete( $id ); }
 		}
 
+		if ( ! empty( $state['controlled_storage'] ) ) {
+			$modula_controlled_directory = wp_upload_dir()['basedir'] . '/' . $run . '/controlled-storage';
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Only an empty owned fixture directory may be removed; a recursive filesystem abstraction would erase unexpected evidence.
+			if ( is_dir( $modula_controlled_directory ) && ! rmdir( $modula_controlled_directory ) ) {
+				WP_CLI::error( 'Owned controlled storage is not empty; recovery lock retained.' );
+			}
+		}
+
 		foreach ( $state['transfer_local_files'] ?? array() as $owned_file ) {
 			if ( 0 !== strpos( basename( $owned_file ), $run . '-' ) ) { WP_CLI::error( 'Local transfer fixture ownership mismatch.' ); }
 			if ( is_file( $owned_file ) && ! unlink( $owned_file ) ) { WP_CLI::error( 'Owned local transfer fixture cleanup failed.' ); }
@@ -208,6 +220,11 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		$observed_adapter_denials = (int) get_option( 'modula_e2e_adapter_denials_' . $run, 0 );
 		delete_option( 'modula_e2e_adapter_warnings_' . $run );
 		delete_option( 'modula_e2e_adapter_denials_' . $run );
+		$modula_controlled_file = WPMU_PLUGIN_DIR . '/' . $run . '-controlled-storage.php';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- wp_delete_file has no failure return; cleanup must retain its recovery lock on failure.
+		if ( is_file( $modula_controlled_file ) && ( hash_file( 'sha256', $modula_controlled_file ) !== hash_file( 'sha256', __DIR__ . '/abilities-controlled-storage.php' ) || ! unlink( $modula_controlled_file ) ) ) {
+			WP_CLI::error( 'Controlled storage fixture changed; recovery lock retained.' );
+		}
 		$fault_file = WPMU_PLUGIN_DIR . '/' . $run . '-abilities.php';
 		if ( is_file( $fault_file ) ) {
 			if ( hash_file( 'sha256', $fault_file ) !== hash_file( 'sha256', __DIR__ . '/abilities-faults.php' ) || ! unlink( $fault_file ) ) {
@@ -272,7 +289,22 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	return;
 }
 
+/** Persist ownership before installing the request-scoped provider substitute. */
+function modula_e2e_prepare_controlled_storage( array &$state, string $key, string $run ): void {
+	$state['controlled_storage'] = true;
+	update_option( $key, $state, false );
+	if ( get_option( $key ) !== $state ) {
+		WP_CLI::error( 'Controlled storage ownership could not be retained.' );
+	}
+	if ( ! copy( __DIR__ . '/abilities-controlled-storage.php', WPMU_PLUGIN_DIR . '/' . $run . '-controlled-storage.php' ) ) {
+		WP_CLI::error( 'Controlled storage fixture could not be installed.' );
+	}
+}
+
 if ( 'abilities-transport-prepare' === $action ) {
+	if ( getenv( 'MODULA_E2E_CONTROLLED_STORAGE' ) ) {
+		modula_e2e_prepare_controlled_storage( $state, $key, $run );
+	}
 	$fault_file = WPMU_PLUGIN_DIR . '/' . $run . '-abilities.php';
 	if ( ! is_file( $fault_file ) && ( ! wp_mkdir_p( WPMU_PLUGIN_DIR ) || ! copy( __DIR__ . '/abilities-faults.php', $fault_file ) ) ) {
 		WP_CLI::error( 'Owned ability transport fixture could not be installed.' );
@@ -349,6 +381,16 @@ if ( in_array( $action, array( 'abilities-cloud-jobs-interrupt', 'abilities-clou
 	}, 10, 3 );
 	wp_get_ability( 'modula/delete-storage-object' )->execute( $input );
 	WP_CLI::error( 'Interruption checkpoint was not reached.' );
+}
+
+if ( 'abilities-storage-admission' === $action ) {
+	require __DIR__ . '/abilities-storage-admission.php';
+	return;
+}
+
+if ( 'abilities-cloud-jobs-retained' === $action ) {
+	require __DIR__ . '/abilities-storage-retained.php';
+	return;
 }
 
 if ( 'abilities-cloud-jobs-process' === $action ) {

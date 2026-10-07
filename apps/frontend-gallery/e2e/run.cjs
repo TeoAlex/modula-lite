@@ -44,6 +44,18 @@ const proCompatibilityOnly = process.argv.includes(
 );
 const foldersOnly = process.argv.includes('--abilities-folders-only');
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
+if (
+	process.argv.includes('--controlled-storage') &&
+	(!nativeOnly ||
+		![
+			'abilities-storage.spec.cjs',
+			'abilities-cloud-jobs.spec.cjs',
+		].includes(selectedSpec))
+) {
+	throw new Error(
+		'--controlled-storage requires a focused storage/cloud-job spec and --abilities-native-only.'
+	);
+}
 const packageIndex = process.argv.indexOf('--pro-package');
 const packageRoot = packageIndex < 0 ? null : process.argv[packageIndex + 1];
 if (
@@ -97,6 +109,9 @@ const env = {
 	MODULA_E2E_WP_CLI: wpCli,
 	MODULA_E2E_WP_PATH: wpPath,
 	MODULA_E2E_RUN: run,
+	MODULA_E2E_CONTROLLED_STORAGE: process.argv.includes('--controlled-storage')
+		? '1'
+		: '',
 	MODULA_E2E_AI_RETIREMENT:
 		selectedSpec === 'abilities-ai-retirement.spec.cjs' ? '1' : '',
 	MODULA_E2E_RUN_DIR: runDir,

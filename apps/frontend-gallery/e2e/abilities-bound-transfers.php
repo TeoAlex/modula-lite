@@ -6,10 +6,15 @@ use WPChill\Folders\Rest\Folders_Controller;
 use WPChill\Folders\Rest\Folder_Transfers_Controller;
 use WPChill\Folders\Storage\Folder_Transfer_State;
 
-$probe = modula_storage_call( 'read-bind-target', array( 'target' => array( 'type' => 'media_folder', 'folder_id' => 1 ) ) );
+$modula_bound_enabled = empty( $state['controlled_storage'] );
+if ( $modula_bound_enabled ) {
+	$probe = modula_storage_call( 'read-bind-target', array( 'target' => array( 'type' => 'media_folder', 'folder_id' => 1 ) ) );
+}
 if ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ) {
-	modula_storage_assert( is_wp_error( $probe ), 'Bound operations require Compatible Pro.' );
-	modula_storage_assert( is_wp_error( modula_storage_call( 'read-folder-transfer', array( 'job_id' => '00000000-0000-0000-0000-000000000000' ) ) ), 'Transfers require Compatible Pro.' );
+	if ( $modula_bound_enabled ) {
+		modula_storage_assert( 'rejected' === $probe['status'], 'Bound operations explain missing Compatible Pro.' );
+	}
+	modula_storage_assert( 'rejected' === modula_storage_call( 'read-folder-transfer', array( 'job_id' => '00000000-0000-0000-0000-000000000000' ) )['status'], 'Transfers explain missing Compatible Pro.' );
 	return;
 }
 $folder = Folders_Controller::service()->create( array( 'name' => $prefix . '-bound' ) );
@@ -25,47 +30,62 @@ for ( $j = 0; $j < 2; ++$j ) {
 	$transfer_ids[] = $tid;
 }
 Folders_Controller::membership_service()->assign( array( 'folder_id' => $folder_id, 'object_id' => $transfer_ids[0], 'object_type' => 'attachment' ) );
-$source_read = modula_storage_call( 'read-bind-target', $source_input );
-modula_storage_assert( array( $transfer_ids[0] ) === $source_read['attachment_ids'], 'Direct source read.' );
-$bound_input = array( 'request_id' => $prefix . '-bound-create', 'revision' => $source_read['revision'], 'target' => $target, 'title' => $prefix . '-bound-gallery', 'status' => 'publish' );
-$bound = modula_storage_call( 'create-bound-gallery', $bound_input );
-modula_storage_assert( 'succeeded' === ( $bound['status'] ?? '' ), 'Bound creation: ' . wp_json_encode( $bound ) );
-$bound_id = $bound['gallery']['id'];
-modula_storage_assert( $bound === modula_storage_call( 'create-bound-gallery', $bound_input ), 'Bound creation replay.' );
-$bound_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
-modula_storage_assert( array( $transfer_ids[0] ) === array_column( $bound_read['items'], 'id' ), 'Derived bound read.' );
-$hide = array( 'request_id' => $prefix . '-hide-stale', 'id' => $bound_id, 'revision' => $bound_read['revision'], 'action' => 'hide', 'attachment_ids' => array( $transfer_ids[0] ) );
-Folders_Controller::membership_service()->assign( array( 'folder_id' => $folder_id, 'object_id' => $transfer_ids[1], 'object_type' => 'attachment' ) );
-modula_storage_assert( 'conflict' === modula_storage_call( 'update-bound-exclusions', $hide )['status'], 'Membership-only source change rejects stale exclusion.' );
-$bound_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
-modula_storage_assert( $transfer_ids === array_column( $bound_read['items'], 'id' ), 'Later source attachment appears without gallery save.' );
-$stored = get_post_meta( $bound_id ); $text = get_post( $transfer_ids[0] )->post_title;
-$hide['request_id'] = $prefix . '-hide'; $hide['revision'] = $bound_read['revision'];
-$hidden = modula_storage_call( 'update-bound-exclusions', $hide );
-modula_storage_assert( 'succeeded' === $hidden['status'] && $hidden === modula_storage_call( 'update-bound-exclusions', $hide ), 'Hide and replay.' );
-$hidden_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
-modula_storage_assert( array( $transfer_ids[1] ) === array_column( $hidden_read['items'], 'id' ), 'Hidden member absent only from gallery.' );
-$hide['request_id'] = $prefix . '-restore'; $hide['revision'] = $hidden_read['revision']; $hide['action'] = 'restore';
-modula_storage_assert( 'succeeded' === modula_storage_call( 'update-bound-exclusions', $hide )['status'], 'Restore source member.' );
-modula_storage_assert( $stored === get_post_meta( $bound_id ) && $text === get_post( $transfer_ids[0] )->post_title, 'Exclusions preserve stored layout and attachment text.' );
+if ( $modula_bound_enabled ) {
+	$source_read = modula_storage_call( 'read-bind-target', $source_input );
+	modula_storage_assert( array( $transfer_ids[0] ) === $source_read['attachment_ids'], 'Direct source read.' );
+	$bound_input = array( 'request_id' => $prefix . '-bound-create', 'revision' => $source_read['revision'], 'target' => $target, 'title' => $prefix . '-bound-gallery', 'status' => 'publish' );
+	$bound = modula_storage_call( 'create-bound-gallery', $bound_input );
+	modula_storage_assert( 'succeeded' === ( $bound['status'] ?? '' ), 'Bound creation: ' . wp_json_encode( $bound ) );
+	$bound_id = $bound['gallery']['id'];
+	modula_storage_assert( $bound === modula_storage_call( 'create-bound-gallery', $bound_input ), 'Bound creation replay.' );
+	$bound_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
+	modula_storage_assert( array( $transfer_ids[0] ) === array_column( $bound_read['items'], 'id' ), 'Derived bound read.' );
+	$hide = array( 'request_id' => $prefix . '-hide-stale', 'id' => $bound_id, 'revision' => $bound_read['revision'], 'action' => 'hide', 'attachment_ids' => array( $transfer_ids[0] ) );
+	Folders_Controller::membership_service()->assign(
+		array(
+			'folder_id'   => $folder_id,
+			'object_id'   => $transfer_ids[1],
+			'object_type' => 'attachment',
+		)
+	);
+	modula_storage_assert( 'conflict' === modula_storage_call( 'update-bound-exclusions', $hide )['status'], 'Membership-only source change rejects stale exclusion.' );
+	$bound_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
+	modula_storage_assert( $transfer_ids === array_column( $bound_read['items'], 'id' ), 'Later source attachment appears without gallery save.' );
+	$stored = get_post_meta( $bound_id ); $text = get_post( $transfer_ids[0] )->post_title;
+	$hide['request_id'] = $prefix . '-hide'; $hide['revision'] = $bound_read['revision'];
+	$hidden = modula_storage_call( 'update-bound-exclusions', $hide );
+	modula_storage_assert( 'succeeded' === $hidden['status'] && $hidden === modula_storage_call( 'update-bound-exclusions', $hide ), 'Hide and replay.' );
+	$hidden_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) );
+	modula_storage_assert( array( $transfer_ids[1] ) === array_column( $hidden_read['items'], 'id' ), 'Hidden member absent only from gallery.' );
+	$hide['request_id'] = $prefix . '-restore'; $hide['revision'] = $hidden_read['revision']; $hide['action'] = 'restore';
+	modula_storage_assert( 'succeeded' === modula_storage_call( 'update-bound-exclusions', $hide )['status'], 'Restore source member.' );
+	modula_storage_assert( $stored === get_post_meta( $bound_id ) && $text === get_post( $transfer_ids[0] )->post_title, 'Exclusions preserve stored layout and attachment text.' );
 
-// Unknown remote keys are not ingested by reads; explicit creation ingests them.
-$size_key = $remote_prefix . 'original-150x150.jpg';
-$state['storage_objects'][] = array( 'connection_id' => $connection_id, 'key' => $size_key ); update_option( $key, $state, false );
-modula_storage_assert( true === $store->put( $connection, $size_key, file_get_contents( $source ), 'image/jpeg' ), 'Owned image-size sibling uploaded.' );
-$remote_target = array( 'type' => 'remote_prefix', 'connection_id' => $connection_id, 'prefix' => $remote_prefix );
-$remote_source = modula_storage_call( 'read-bind-target', array( 'target' => $remote_target ) );
-modula_storage_assert( 2 === $remote_source['unknown_objects'] && array() === $remote_source['attachment_ids'], 'Remote source read never ingests and ignores generated size siblings.' );
-$remote_bound = modula_storage_call( 'create-bound-gallery', array( 'request_id' => $prefix . '-remote-bound', 'revision' => $remote_source['revision'], 'target' => $remote_target, 'title' => $prefix . '-remote-bound', 'status' => 'draft' ) );
-modula_storage_assert( 'succeeded' === ( $remote_bound['status'] ?? '' ), 'Explicit remote bound creation: ' . wp_json_encode( $remote_bound ) );
-$remote_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $remote_bound['gallery']['id'] ) );
-modula_storage_assert( 2 === count( $remote_read['items'] ), 'Remote bound derives both direct objects.' );
-// Release fixture references so the preceding storage HTTP journey can reuse its object.
-wp_delete_post( $remote_bound['gallery']['id'], true );
-foreach ( $remote_read['items'] as $remote_item ) {
-	\WPChill\Folders\Rest\Source_Groups_Controller::provider_maps()->delete( $remote_item['id'] ); wp_delete_attachment( $remote_item['id'], true );
+	// Unknown remote keys are not ingested by reads; explicit creation ingests them.
+	$size_key = $remote_prefix . 'original-150x150.jpg';
+	$state['storage_objects'][] = array( 'connection_id' => $connection_id, 'key' => $size_key ); update_option( $key, $state, false );
+	modula_storage_assert( true === $store->put( $connection, $size_key, file_get_contents( $source ), 'image/jpeg' ), 'Owned image-size sibling uploaded.' );
+	$remote_target = array( 'type' => 'remote_prefix', 'connection_id' => $connection_id, 'prefix' => $remote_prefix );
+	$remote_source = modula_storage_call( 'read-bind-target', array( 'target' => $remote_target ) );
+	modula_storage_assert( 2 === $remote_source['unknown_objects'] && array() === $remote_source['attachment_ids'], 'Remote source read never ingests and ignores generated size siblings.' );
+	$remote_bound = modula_storage_call( 'create-bound-gallery', array( 'request_id' => $prefix . '-remote-bound', 'revision' => $remote_source['revision'], 'target' => $remote_target, 'title' => $prefix . '-remote-bound', 'status' => 'draft' ) );
+	modula_storage_assert( 'succeeded' === ( $remote_bound['status'] ?? '' ), 'Explicit remote bound creation: ' . wp_json_encode( $remote_bound ) );
+	$remote_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $remote_bound['gallery']['id'] ) );
+	modula_storage_assert( 2 === count( $remote_read['items'] ), 'Remote bound derives both direct objects.' );
+	// Release fixture references so the preceding storage HTTP journey can reuse its object.
+	wp_delete_post( $remote_bound['gallery']['id'], true );
+	foreach ( $remote_read['items'] as $remote_item ) {
+		\WPChill\Folders\Rest\Source_Groups_Controller::provider_maps()->delete( $remote_item['id'] ); wp_delete_attachment( $remote_item['id'], true );
+	}
+} else {
+	Folders_Controller::membership_service()->assign(
+		array(
+			'folder_id'   => $folder_id,
+			'object_id'   => $transfer_ids[1],
+			'object_type' => 'attachment',
+		)
+	);
 }
-
 $transfer_service = Folder_Transfers_Controller::service();
 modula_storage_assert( ! ( new Folder_Transfer_State() )->has_active(), 'No unrelated transfer may be active.' );
 foreach ( $transfer_ids as $tid ) {
@@ -148,7 +168,9 @@ $deny_source_read = static function ( $caps, $cap, $user, $args ) use ( $actor, 
 };
 add_filter( 'map_meta_cap', $deny_source_read, 10, 4 );
 modula_storage_assert( 'forbidden' === modula_storage_call( 'recover-request', array( 'request_id' => $start['request_id'] ) )['status'], 'Revoked source read blocks job recovery.' );
-modula_storage_assert( is_wp_error( modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) ) ), 'Revoked source read blocks bound inspection.' );
+if ( $modula_bound_enabled ) {
+	modula_storage_assert( is_wp_error( modula_storage_call( 'read-bound-gallery', array( 'id' => $bound_id ) ) ), 'Revoked source read blocks bound inspection.' );
+}
 $revoked_result = $transfer_service->process_next_batch();
 remove_filter( 'map_meta_cap', $deny_source_read, 10 );
 modula_storage_assert( 2 === $revoked_result['failed'] && 0 === $revoked_result['processed'] && 'current_permission_denied' === $revoked_result['results'][0]['code'], 'Worker refuses bytes after read permission revocation.' );
@@ -183,6 +205,8 @@ $other = wp_insert_user( array( 'user_login' => $run . '-other-' . substr( md5( 
 wp_set_current_user( $other );
 modula_storage_assert( is_wp_error( modula_storage_call( 'read-folder-transfer', array( 'job_id' => $job_id ) ) ), 'Job id is not an authorization token for another actor.' );
 wp_set_current_user( $actor );
-$bound_page = modula_e2e_insert( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $prefix . '-bound-page', 'post_content' => '[modula id="' . $bound_id . '"]' ) );
-$output['bound'] = array( 'id' => $bound_id, 'target' => $target, 'attachment_ids' => $transfer_ids, 'page_id' => $bound_page, 'page' => get_permalink( $bound_page ), 'editor_url' => admin_url( 'post.php?post=' . $bound_id . '&action=edit' ) );
+if ( $modula_bound_enabled ) {
+	$bound_page = modula_e2e_insert( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $prefix . '-bound-page', 'post_content' => '[modula id="' . $bound_id . '"]' ) );
+	$output['bound'] = array( 'id' => $bound_id, 'target' => $target, 'attachment_ids' => $transfer_ids, 'page_id' => $bound_page, 'page' => get_permalink( $bound_page ), 'editor_url' => admin_url( 'post.php?post=' . $bound_id . '&action=edit' ) );
+}
 $output['transfer'] = $done['transfer'];

@@ -76,52 +76,61 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 			capabilities: {},
 			clientInfo: { name: 'Storage and file abilities', version: '1' },
 		});
-		const read = await call('read-attachment-file', { id: fixture.id });
-		const input = {
-			id: fixture.id,
-			revision: read.file.revision,
-			request_id: `${run}-${mode}-file-http`,
-			filename: 'replacement.jpg',
-			content_base64: fixture.content_base64,
-		};
-		const concurrent = await Promise.all([
-			call('replace-attachment-file', input),
-			call('replace-attachment-file', input),
-		]);
-		assert.ok(
-			concurrent.some((r) => r.status === 'succeeded'),
-			JSON.stringify(concurrent)
-		);
-		const saved = await call('recover-request', {
-			request_id: input.request_id,
-		});
-		assert.equal(saved.status, 'succeeded');
-		assert.deepEqual(await call('replace-attachment-file', input), saved);
-		const hash = crypto
-			.createHash('sha256')
-			.update(Buffer.from(fixture.content_base64, 'base64'))
-			.digest('hex');
-		const bytes = await http.get(fixture.url + '?e2e=' + run);
-		assert.equal(
-			crypto
+		const output = {};
+		if (!fixture.controlled_storage) {
+			const read = await call('read-attachment-file', { id: fixture.id });
+			const input = {
+				id: fixture.id,
+				revision: read.file.revision,
+				request_id: `${run}-${mode}-file-http`,
+				filename: 'replacement.jpg',
+				content_base64: fixture.content_base64,
+			};
+			const concurrent = await Promise.all([
+				call('replace-attachment-file', input),
+				call('replace-attachment-file', input),
+			]);
+			assert.ok(
+				concurrent.some((r) => r.status === 'succeeded'),
+				JSON.stringify(concurrent)
+			);
+			const saved = await call('recover-request', {
+				request_id: input.request_id,
+			});
+			assert.equal(saved.status, 'succeeded');
+			assert.deepEqual(
+				await call('replace-attachment-file', input),
+				saved
+			);
+			const hash = crypto
 				.createHash('sha256')
-				.update(await bytes.body())
-				.digest('hex'),
-			hash
-		);
-		const media = await http.get(
-			`/wp-json/wp/v2/media/${fixture.id}?context=edit`,
-			{ headers: headers() }
-		);
-		assert.equal(media.status(), 200);
-		assert.equal((await media.json()).title.raw, 'Preserved shared title');
-		const output = {
-			replacement: saved,
-			sha256: hash,
-			id: fixture.id,
-			galleries: fixture.galleries,
-			page: fixture.page,
-		};
+				.update(Buffer.from(fixture.content_base64, 'base64'))
+				.digest('hex');
+			const bytes = await http.get(fixture.url + '?e2e=' + run);
+			assert.equal(
+				crypto
+					.createHash('sha256')
+					.update(await bytes.body())
+					.digest('hex'),
+				hash
+			);
+			const media = await http.get(
+				`/wp-json/wp/v2/media/${fixture.id}?context=edit`,
+				{ headers: headers() }
+			);
+			assert.equal(media.status(), 200);
+			assert.equal(
+				(await media.json()).title.raw,
+				'Preserved shared title'
+			);
+			Object.assign(output, {
+				replacement: saved,
+				sha256: hash,
+				id: fixture.id,
+				galleries: fixture.galleries,
+				page: fixture.page,
+			});
+		}
 		const anonymous = await request.newContext({
 			baseURL: 'http://localhost:10003',
 		});
@@ -138,7 +147,9 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 							name: 'mcp-adapter-execute-ability',
 							arguments: {
 								ability_name: 'modula/recover-request',
-								parameters: { request_id: input.request_id },
+								parameters: {
+									request_id: `${run}-${mode}-file-http`,
+								},
 							},
 						},
 					},
@@ -212,6 +223,52 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 				)
 			);
 			output.storage = { ingested, removed, remote_preserved: true };
+			if (fixture.controlled_storage) {
+				const terminal = await call('read-folder-transfer', {
+					job_id: fixture.transfer.id,
+				});
+				assert.equal(terminal.transfer.status, 'done');
+				const folder = await call('create-media-folder', {
+					request_id: `${run}-${mode}-empty-transfer-folder`,
+					revision: (await call('list-media-folders', { page: 1 }))
+						.revision,
+					name: `${run}-http-empty`,
+				});
+				assert.equal(folder.status, 'succeeded');
+				const start = {
+					request_id: `${run}-${mode}-empty-transfer`,
+					folder_id: folder.folder.id,
+					revision: (
+						await call('list-storage-connections', { page: 1 })
+					).revision,
+					direction: 'offload',
+					connection_id: fixture.connection_id,
+				};
+				const job = await call('start-folder-transfer', start);
+				assert.equal(job.status, 'succeeded', JSON.stringify(job));
+				assert.equal(job.transfer.total, 0);
+				assert.deepEqual(
+					await call('start-folder-transfer', start),
+					job
+				);
+				const cancel = await call('cancel-folder-transfer', {
+					request_id: `${run}-${mode}-terminal-cancel`,
+					job_id: job.transfer.id,
+				});
+				assert.equal(cancel.transfer.status, 'done');
+				const onload = {
+					...start,
+					request_id: `${run}-${mode}-empty-onload`,
+					direction: 'onload',
+					revision: (
+						await call('list-storage-connections', { page: 1 })
+					).revision,
+				};
+				delete onload.connection_id;
+				const loaded = await call('start-folder-transfer', onload);
+				assert.equal(loaded.status, 'succeeded');
+				output.transfer = { terminal, job, cancel, loaded };
+			}
 		}
 		if (fixture.cloud_image) {
 			const id = fixture.cloud_image.id;

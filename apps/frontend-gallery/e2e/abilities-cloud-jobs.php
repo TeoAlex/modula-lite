@@ -15,26 +15,64 @@ function modula_cloud_call( $name, $input ) {
 	modula_cloud_assert( isset( $abilities[ 'modula/' . $name ] ), 'Missing ability: ' . $name );
 	return $abilities[ 'modula/' . $name ]->execute( $input );
 }
+function modula_cloud_retain_resource( array &$state, string $key, int $id ): void {
+	$state['controlled_retained_ids'][] = $id;
+	update_option( $key, $state, false );
+	if ( get_option( $key ) !== $state ) {
+		throw new RuntimeException( 'Owned retained-resource context unconfirmed.' );
+	}
+}
 try {
+	if ( ! empty( $state['controlled_storage'] ) ) {
+		$modula_paid_methods = array(
+			\Modula\V2\Abilities\Storage::class   => array( 'listing', 'browse', 'ingest', 'uningest', 'delete', 'execute' ),
+			\Modula\V2\Abilities\Transfers::class => array( 'start', 'library', 'enqueue', 'cancel', 'read' ),
+		);
+		if ( 'pro' === getenv( 'MODULA_E2E_MODE' ) ) {
+			modula_cloud_assert( \Modula\V2\Abilities\Pro_Dependency::methods( '\\Modula_Pro\\Abilities\\Storage_Executor', array( 'operations' => 0 ) ) && \Modula\V2\Abilities\Pro_Dependency::methods( '\\Modula_Pro\\Abilities\\Transfer_Executor', array( 'operations' => 0 ) ), 'Pro must expose its physically owned operation table.' );
+		}
+		foreach ( $modula_paid_methods as $modula_class => $modula_methods ) {
+			foreach ( $modula_methods as $modula_method ) {
+				modula_cloud_assert( ! method_exists( $modula_class, $modula_method ), 'Premium executor remains in Lite: ' . $modula_class . '::' . $modula_method );
+			}
+		}
+	}
 	$actor = (int) get_user_by( 'login', $run )->ID;
 	wp_set_current_user( $actor );
-	$prefix = $run . '-' . getenv( 'MODULA_E2E_MODE' ) . '-' . $action;
-	$output = array( 'passed' => true, 'adapter_loaded' => class_exists( '\WP\MCP\Plugin' ) );
-	$listing = modula_cloud_call( 'list-storage-connections', array( 'page' => 1 ) );
+	$prefix              = $run . '-' . getenv( 'MODULA_E2E_MODE' ) . '-' . $action;
+	$modula_cloud_output = array( 'passed' => true, 'adapter_loaded' => class_exists( '\WP\MCP\Plugin' ) );
+	$listing             = modula_cloud_call( 'list-storage-connections', array( 'page' => 1 ) );
 	if ( 'lite' === getenv( 'MODULA_E2E_MODE' ) ) {
-		foreach ( array( 'start-library-offload' => array( 'scope' => 'entire_library', 'connection_id' => 'none', 'revision' => str_repeat( 'a', 64 ) ), 'delete-storage-object' => array( 'id' => 1, 'connection_id' => 'none', 'key' => 'none.jpg', 'revision' => str_repeat( 'a', 64 ), 'storage_revision' => str_repeat( 'a', 64 ) ) ) as $name => $input ) {
-			$result = modula_cloud_call( $name, $input + array( 'request_id' => $prefix . '-' . $name ) );
-			modula_cloud_assert( is_wp_error( $result ) || 'forbidden' === $result['status'], 'Lite storage mutation must be unavailable.' );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The shared runner supplies owned local JSON, not a URL.
+		$modula_catalog        = json_decode( file_get_contents( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json' ), true );
+		$modula_blocked_inputs = array(
+			'start-library-offload' => array(
+				'scope'         => 'entire_library',
+				'connection_id' => 'none',
+				'revision'      => str_repeat( 'a', 64 ),
+			),
+			'delete-storage-object' => array(
+				'id'               => $modula_catalog['attachments'][0]['id'],
+				'connection_id'    => 'none',
+				'key'              => 'none.jpg',
+				'revision'         => str_repeat( 'a', 64 ),
+				'storage_revision' => str_repeat( 'a', 64 ),
+			),
+		);
+		foreach ( $modula_blocked_inputs as $modula_name => $modula_input ) {
+			$modula_blocked_result = modula_cloud_call( $modula_name, $modula_input + array( 'request_id' => $prefix . '-' . $modula_name ) );
+			modula_cloud_assert( 'rejected' === $modula_blocked_result['status'] && 'feature_unavailable' === $modula_blocked_result['code'] && ! empty( $modula_blocked_result['blockers'] ), 'Lite storage mutation must explain unavailability: ' . wp_json_encode( $modula_blocked_result ) );
 		}
-		modula_e2e_output( $output ); return;
+		modula_e2e_output( $modula_cloud_output ); return;
 	}
 	modula_cloud_assert( ! is_wp_error( $listing ) && ! empty( $listing['connections'] ), 'A real configured provider is required.' );
-	$connection_id = $listing['connections'][0]['id'];
+	$connection_id          = $listing['connections'][0]['id'];
 	$connection = Connections_Controller::service()->find( $connection_id );
 	$target = \WPChill\Folders\Storage\S3_Compatible_Request::resolve_target( $connection['endpoint'] ?? '', $connection['bucket'], $connection['region'] );
-	$host = wp_parse_url( $target['url'], PHP_URL_HOST ); $addresses = gethostbynamel( $host );
-	modula_cloud_assert( ! empty( $addresses ), 'Provider DNS resolves.' );
-	$state['storage_dns'][ $host ] = $addresses[0];
+	$modula_cloud_host      = wp_parse_url( $target['url'], PHP_URL_HOST );
+	$modula_cloud_addresses = ! empty( $state['controlled_storage'] ) ? array( '127.0.0.1' ) : gethostbynamel( $modula_cloud_host );
+	modula_cloud_assert( ! empty( $modula_cloud_addresses ), 'Provider DNS resolves.' );
+	$state['storage_dns'][ $modula_cloud_host ] = $modula_cloud_addresses[0];
 	$store = new S3_Compatible_Object_Store(); $maps = new Option_Provider_Map_Repository();
 	$uploads = wp_upload_dir();
 	$make = static function ( $suffix ) use ( &$state, $key, $run, $prefix, $uploads, $marker, $connection_id ) {
@@ -75,7 +113,7 @@ try {
 	modula_cloud_assert( $done['transfer']['expires_at'] >= time() + 29 * DAY_IN_SECONDS, 'Terminal result retained thirty days.' );
 	modula_cloud_assert( empty( Folders_Controller::service()->find( $folder['id'] )['connection_id'] ), 'Library copy preserves folder residence.' );
 	foreach ( array( $one, $two ) as $item ) { modula_cloud_assert( $maps->find_by_attachment( $item['id'] ) && $item['sha256'] === hash( 'sha256', $store->get( $connection, $item['key'] ) ) && ! is_file( $item['file'] ), 'Library bytes and mapping confirmed separately.' ); }
-	$output['transfer'] = $done['transfer']; $output['library_request'] = $start['request_id'];
+	$modula_cloud_output['transfer'] = $done['transfer']; $modula_cloud_output['library_request'] = $start['request_id'];
 	// A source edit after admission fails without a provider PUT.
 	$changed = $make( 'changed' ); $state['cloud_library_ids'] = array( $changed['id'] ); update_option( $key, $state, false );
 	$start['request_id'] .= '-changed'; $start['revision'] = Revision::organization();
@@ -85,7 +123,7 @@ try {
 	// Current actor permissions also protect retained results.
 	$deny = static function ( $caps, $cap, $user, $args ) use ( $one ) { return 'read_post' === $cap && (int) ( $args[0] ?? 0 ) === $one['id'] ? array( 'do_not_allow' ) : $caps; };
 	add_filter( 'map_meta_cap', $deny, 10, 4 );
-	modula_cloud_assert( 'forbidden' === modula_cloud_call( 'recover-request', array( 'request_id' => $output['library_request'] ) )['status'], 'Revoked access hides retained library result.' );
+	modula_cloud_assert( 'forbidden' === modula_cloud_call( 'recover-request', array( 'request_id' => $modula_cloud_output['library_request'] ) )['status'], 'Revoked access hides retained library result.' );
 	remove_filter( 'map_meta_cap', $deny, 10 );
 	// Guard both the existing service and the new ability before the first DELETE.
 	$delete_input = static function ( $item, $suffix ) use ( $prefix, $connection_id ) { return array( 'request_id' => $prefix . '-delete-' . $suffix, 'id' => $item['id'], 'connection_id' => $connection_id, 'key' => $item['key'], 'revision' => Revision::document( $item['id'] ), 'storage_revision' => Revision::organization() ); };
@@ -115,7 +153,14 @@ try {
 	add_filter( 'user_has_cap', $deny_edit_primitive );
 	modula_cloud_assert( 'forbidden' === modula_cloud_call( 'recover-request', array( 'request_id' => $remove['request_id'] ) )['status'], 'Deleted-target recovery rechecks original edit primitives, not only delete permissions.' );
 	remove_filter( 'user_has_cap', $deny_edit_primitive );
-	$output['deleted'] = $removed;
+	$modula_cloud_output['deleted']  = $removed;
+	$modula_cloud_output['retained'] = array(
+		'delete_input'     => $remove,
+		'transfer_request' => $start['request_id'],
+		'delete'           => $removed,
+		'transfer'         => modula_cloud_call( 'recover-request', array( 'request_id' => $start['request_id'] ) ),
+	);
+	modula_cloud_retain_resource( $state, $key, $changed['id'] );
 	// A bounded provider fault on a size after the original was really deleted.
 	$size_key = dirname( $two['key'] ) . '/size-' . basename( $two['key'] );
 	$state['storage_objects'][] = array( 'connection_id' => $connection_id, 'key' => $size_key ); update_option( $key, $state, false );
@@ -128,7 +173,7 @@ try {
 	modula_cloud_assert( 'uncertain' === $partial['status'] && 1 === $partial['storage']['remote_deleted'] && 2 === $partial['storage']['remote_total'] && 'uncertain' === $partial['storage']['remote_bytes'] && ! get_post( $two['id'] ) && ! $maps->find_by_attachment( $two['id'] ) && $two['id'] === $maps->find_attachment_id( $connection_id, $two['key'] ) && true === $store->head( $connection, $size_key ) && is_wp_error( $store->head( $connection, $two['key'] ) ), 'Partial remote deletion is uncertain; WordPress removal committed, orphan map index and derivative preserved.' );
 	modula_cloud_assert( $partial === modula_cloud_call( 'delete-storage-object', $partial_input ) && true === $store->head( $connection, $size_key ), 'Uncertainty never retries remaining remote bytes.' );
 	modula_cloud_assert( false === strpos( wp_json_encode( $partial ), 'private provider detail' ), 'Provider details do not leak.' );
-	$output['uncertain'] = $partial;
+	$modula_cloud_output['uncertain'] = $partial;
 	// Separate intact resources for authenticated HTTP mutations and browser readback.
 	$http = $make( 'http-one' ); $http2 = $make( 'http-two' );
 	$state['cloud_library_ids'] = array( $http['id'], $http2['id'] ); update_option( $key, $state, false );
@@ -136,19 +181,19 @@ try {
 	\Modula\V2\Meta_Sync::apply_new_beta_gallery_create_defaults( $gallery_id );
 	\Modula\V2\Meta_Sync::persist_merged_gallery_items( $gallery_id, array( array( 'id' => $http2['id'] ) ), false );
 	$page_id = modula_e2e_insert( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $prefix . '-visitor', 'post_content' => '[modula id="' . $gallery_id . '"]' ) );
-	$output['gallery'] = array( 'id' => $gallery_id, 'editor_url' => admin_url( 'post.php?post=' . $gallery_id . '&action=edit' ), 'page_url' => get_permalink( $page_id ) );
+	$modula_cloud_output['gallery'] = array( 'id' => $gallery_id, 'editor_url' => admin_url( 'post.php?post=' . $gallery_id . '&action=edit' ), 'page_url' => get_permalink( $page_id ) );
 	$crash = $make( 'interrupted' );
 	$crash['size_key'] = dirname( $crash['key'] ) . '/size-' . basename( $crash['key'] );
-	$state['storage_objects'][] = array( 'connection_id' => $connection_id, 'key' => $crash['size_key'] ); update_option( $key, $state, false );
+	$state['storage_objects'][]     = array( 'connection_id' => $connection_id, 'key' => $crash['size_key'] ); update_option( $key, $state, false );
 	foreach ( array( $crash['key'], $crash['size_key'] ) as $remote_key ) { modula_cloud_assert( true === $store->put( $connection, $remote_key, file_get_contents( $crash['file'] ), 'image/jpeg' ), 'Owned interruption fixture uploaded.' ); }
 	$maps->save( $crash['id'], array( 'connection_id' => $connection_id, 'bucket' => $connection['bucket'], 'key' => $crash['key'], 'provider' => 's3' ) );
 	$meta = wp_get_attachment_metadata( $crash['id'], true ); $meta['sizes']['thumbnail'] = array( 'file' => basename( $crash['size_key'] ) ); wp_update_attachment_metadata( $crash['id'], $meta );
-	$output['crash_item'] = $crash;
-	$output['transfer'] = $failed;
-	$output['http_items'] = array( $http, $http2 ); $output['connection_id'] = $connection_id;
-	$output['folder_id'] = (int) $folder['id'];
+	$modula_cloud_output['crash_item'] = $crash;
+	$modula_cloud_output['transfer'] = $failed;
+	$modula_cloud_output['http_items'] = array( $http, $http2 ); $modula_cloud_output['connection_id'] = $connection_id;
+	$modula_cloud_output['folder_id'] = (int) $folder['id'];
 	wp_set_current_user( 0 );
 	modula_cloud_assert( is_wp_error( modula_cloud_call( 'read-folder-transfer', array( 'job_id' => $failed['id'] ) ) ), 'Anonymous job read denied.' );
 	wp_set_current_user( $actor );
-	modula_e2e_output( $output );
+	modula_e2e_output( $modula_cloud_output );
 } catch ( Throwable $error ) { WP_CLI::error( basename( $error->getFile() ) . ':' . $error->getLine() . ' ' . $error->getMessage() ); }

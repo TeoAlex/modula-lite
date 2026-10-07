@@ -1247,3 +1247,33 @@ MU fixture source while its hash-verified copy is installed.
 The separate `abilities-compatibility.cjs` component probe also covers invalid
 provider identity, retired operation rejection and stable empty resolution against
 official WordPress 6.9 source; it remains component-only evidence.
+
+### Storage/transfer ownership remediation (tickets 03/04)
+
+Use `--skip-build --abilities-native-only --controlled-storage --spec abilities-cloud-jobs.spec.cjs`
+and then the same command with `abilities-storage.spec.cjs`. Serialize these runs.
+The controlled option requires native-only mode with one of those two specs;
+no frontend build/browser is selected. The existing owned actor, catalog, site
+lock, official MCP transport, debug-log delta and cleanup remain authoritative.
+
+A temporary MU fixture exposes one synthetic connection only for the run token.
+Its HTTP substitute stores objects under the owned uploads subtree, implements
+list pagination and conditional GET/PUT, and refuses external provider traffic.
+It never writes saved connections or credentials. Object/attachment SQL,
+authorization, transactions, request journals and queue workers remain real.
+Controlled storage omits replacement/image-analysis and bound-gallery creation,
+while reusing the storage ingest/uningest and folder transfer assertions.
+Cloud-job coverage includes retained native/MCP reads after actual Pro
+activation changes, storage entitlement loss, and resource permission revocation.
+The PHP source ownership assertion is additional evidence for physical absence;
+it does not substitute for invocation assertions. Cleanup verifies the MU copy,
+removes its owned objects/directories and restores original plugin activation.
+An interrupted cleanup can reinstall the controlled callbacks without making
+external provider requests. These are Local controlled integration checks, not
+production storage, external OAuth, or a published ZIP verification.
+
+Protected-admission regressions drop the public executor contribution at the
+mutex boundary and verify terminal rejection/recovery without queue or mapping
+effects. Storage/Transfers also require a public Pro operation table: older
+forwarding executors expose only `run` and are rejected as requiring a package
+update. The paid method implementations remain private to Pro.
