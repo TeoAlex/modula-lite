@@ -46,15 +46,25 @@ function modula_proof_call( $name, $input ) {
 		Meta_Sync::apply_new_beta_gallery_create_defaults( $id );
 		if ( 'lite' === $mode ) {
 			foreach ( array(
-				'read-proofing'          => array( 'id' => $id ),
-				'create-proofing-client' => array(
+				'read-proofing'            => array( 'id' => $id ),
+				'create-proofing-client'   => array(
 					'request_id'          => $prefix . '-refuse',
 					'username'            => $prefix,
 					'email'               => $prefix . '@example.test',
 					'send_password_email' => false,
 				),
+				'send-proofing-invitation' => array(
+					'id'            => $id,
+					'invitation_id' => 1,
+					'recipient'     => $prefix . '@example.test',
+					'revision'      => str_repeat( 'a', 64 ),
+					'request_id'    => $prefix . '-mail-refuse',
+				),
 			) as $name => $input ) {
-				modula_proof_assert( is_wp_error( wp_get_ability( 'modula/' . $name )->execute( $input ) ), 'Lite gate: ' . $name ); }
+				$result = wp_get_ability( 'modula/' . $name )->execute( $input );
+				modula_proof_assert( is_array( $result ) && 'rejected' === $result['status'] && 'feature_unavailable' === $result['code'], 'Lite explanation: ' . $name . ' ' . wp_json_encode( $result ) );
+			}
+			modula_proof_assert( ! get_user_by( 'email', $prefix . '@example.test' ) && ! $mail, 'Lite explanation creates no account and sends no mail.' );
 			modula_e2e_output(
 				array(
 					'passed'    => true,

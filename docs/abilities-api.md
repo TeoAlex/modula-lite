@@ -1227,10 +1227,19 @@ mail layer, not inbox delivery. Failure/uncertainty retains the created account
 and returns an uncertain overall outcome; a new account or resend is never
 inferred. No reset key, password or message body enters the journal/output.
 
+Account creation, association and invitation email execute in Compatible Pro.
+Lite keeps the descriptors and, when the executor is absent, returns a blocked
+explanation. Plan exclusion, a disabled extension, a missing service contract
+and current user or gallery permissions are separate blockers. A blocked call
+does not create an account, change roles or send mail, and it does not consume
+the request identity. `modula/read-proofing-client` admits that same blocked
+shape.
+
 All writes retain outcomes for 30 days. Identical replay and `recover-request`
-recheck current extension/resource/user access and never repeat email or account
-effects. Expired identities never execute again. Interrupted notification keeps
-the durable account checkpoint and an uncertain email state.
+recheck current gallery, invitation and user-administration rights and never
+repeat email or account effects. Pro being absent does not hide a result the
+actor can still authorize. Expired identities never execute again. Interrupted
+notification keeps the durable account checkpoint and an uncertain email state.
 
 
 ### Explicit Proofing email and selection moderation (32/33)

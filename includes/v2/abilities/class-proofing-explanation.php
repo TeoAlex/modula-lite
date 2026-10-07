@@ -1,5 +1,5 @@
 <?php
-/** Callable Proofing explanations owned by Lite. No settings, invitation, selection or mail effect. */
+/** Callable Proofing explanations owned by Lite. No settings, invitation, selection, account or mail effect. */
 namespace Modula\V2\Abilities;
 
 defined( 'ABSPATH' ) || exit;
@@ -12,14 +12,17 @@ final class Proofing_Explanation {
 			if ( ! Contract::is_mutation( $name ) ) {
 				continue;
 			}
-			Outcomes::register_recovery( $name, array( Proofing::class, 'can_recover' ) );
+			$authorize = in_array( $name, Proofing_Clients::mutations(), true )
+				? array( Proofing_Clients::class, 'can_recover' )
+				: array( Proofing::class, 'can_recover' );
+			Outcomes::register_recovery( $name, $authorize );
 		}
 		add_filter( 'modula_ability_provider_contributions', array( self::class, 'contribute' ), 100 );
 	}
 
 	/** @return array<int,string> */
 	public static function names(): array {
-		return array_merge( Proofing::names(), Proofing_Selections::names() );
+		return array_merge( Proofing::names(), Proofing_Selections::names(), Proofing_Clients::names(), Proofing_Email::names() );
 	}
 
 	/**
@@ -37,8 +40,21 @@ final class Proofing_Explanation {
 	public static function handler( string $name ): callable {
 		return static function ( $input ) use ( $name ) {
 			$input = is_array( $input ) ? $input : array();
-			return self::rejected( $name, $input, Proofing::explain_blockers( $name, $input ) );
+			return self::rejected( $name, $input, self::blockers( $name, $input ) );
 		};
+	}
+
+	/**
+	 * Account operations explain user-management denial. Gallery operations explain gallery denial.
+	 *
+	 * @param array<string,mixed> $input
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function blockers( string $name, array $input ): array {
+		if ( in_array( $name, Proofing_Clients::names(), true ) ) {
+			return Proofing_Clients::explain_blockers( $name, $input );
+		}
+		return Proofing::explain_blockers( $name, $input );
 	}
 
 	/**

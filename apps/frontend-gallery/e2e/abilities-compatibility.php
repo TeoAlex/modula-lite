@@ -287,13 +287,19 @@ if ( 'absent' === $mode ) {
 	);
 	$watermark_valid  = rest_validate_value_from_schema( $watermark_reject, $watermark_schema, 'output' );
 	compatibility_assert( true === $watermark_valid, 'Watermark state rejection matches the admitted output schema.' . ( is_wp_error( $watermark_valid ) ? ' ' . $watermark_valid->get_error_message() : '' ) );
-	foreach ( array_merge( \Modula\V2\Abilities\Proofing::names(), \Modula\V2\Abilities\Proofing_Selections::names() ) as $name ) {
+	$proofing_names = array_merge(
+		\Modula\V2\Abilities\Proofing::names(),
+		\Modula\V2\Abilities\Proofing_Selections::names(),
+		\Modula\V2\Abilities\Proofing_Clients::names(),
+		\Modula\V2\Abilities\Proofing_Email::names()
+	);
+	foreach ( $proofing_names as $name ) {
 		compatibility_assert( in_array( $name, $modula, true ), 'Proofing operation registers without Pro: ' . $name );
 		compatibility_assert( 'modula-lite-proofing-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Proofing explains without a Pro executor: ' . $name );
 	}
-	compatibility_assert( 'modula-lite-legacy-bridge' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Proofing_Clients::CREATE ), 'Proofing client accounts stay on the temporary bridge.' );
-	compatibility_assert( 'modula-lite-legacy-bridge' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Proofing_Email::SEND ), 'Proofing invitation email stays on the temporary bridge.' );
 	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Image_Proofing\\Abilities\\Proofing_Executor', false ), 'Lite boot does not load the proofing executor.' );
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Image_Proofing\\Abilities\\Client_Executor', false ), 'Lite boot does not load the proofing client executor.' );
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Image_Proofing\\Abilities\\Email_Executor', false ), 'Lite boot does not load the proofing email executor.' );
 	$proofing_schema = \Modula\V2\Abilities\Proofing::definitions()[ \Modula\V2\Abilities\Proofing::READ ]['output_schema'];
 	$proofing_reject = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
@@ -316,6 +322,16 @@ if ( 'absent' === $mode ) {
 	);
 	$proofing_valid  = rest_validate_value_from_schema( $proofing_reject, $proofing_schema, 'output' );
 	compatibility_assert( true === $proofing_valid, 'Proofing read rejection matches the admitted output schema.' . ( is_wp_error( $proofing_valid ) ? ' ' . $proofing_valid->get_error_message() : '' ) );
+	$client_schema = \Modula\V2\Abilities\Proofing_Clients::definitions()[ \Modula\V2\Abilities\Proofing_Clients::READ ]['output_schema'];
+	$client_reject = $proofing_reject;
+	$client_reject['operation'] = \Modula\V2\Abilities\Proofing_Clients::READ;
+	$client_valid  = rest_validate_value_from_schema( $client_reject, $client_schema, 'output' );
+	compatibility_assert( true === $client_valid, 'Proofing client read rejection matches the admitted output schema.' . ( is_wp_error( $client_valid ) ? ' ' . $client_valid->get_error_message() : '' ) );
+	$email_schema = \Modula\V2\Abilities\Proofing_Email::definitions()[ \Modula\V2\Abilities\Proofing_Email::SEND ]['output_schema'];
+	$email_reject = $proofing_reject;
+	$email_reject['operation'] = \Modula\V2\Abilities\Proofing_Email::SEND;
+	$email_valid  = rest_validate_value_from_schema( $email_reject, $email_schema, 'output' );
+	compatibility_assert( true === $email_valid, 'Proofing invitation email rejection matches the admitted output schema.' . ( is_wp_error( $email_valid ) ? ' ' . $email_valid->get_error_message() : '' ) );
 	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
 	$list_reject = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,

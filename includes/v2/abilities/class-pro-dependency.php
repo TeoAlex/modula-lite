@@ -114,6 +114,14 @@ final class Pro_Dependency {
 		if ( isset( $selections[ $name ] ) ) {
 			return Proofing_Selections::executor_ready( $name );
 		}
+		$clients = Proofing_Clients::executor_methods();
+		if ( isset( $clients[ $name ] ) ) {
+			return Proofing_Clients::executor_ready( $name );
+		}
+		$email = Proofing_Email::executor_methods();
+		if ( isset( $email[ $name ] ) ) {
+			return Proofing_Email::executor_ready( $name );
+		}
 		return true;
 	}
 

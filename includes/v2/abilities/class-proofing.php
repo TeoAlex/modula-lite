@@ -58,7 +58,7 @@ final class Proofing {
 		return Pro_Dependency::methods( $executor_class, $methods[ $name ] );
 	}
 
-	/** Extension entitlement for the client and email bridge. It does not require the migrated executors. */
+	/** Stored Image Proofing entitlement and enabled state. It does not admit an operation by itself. */
 	public static function available(): bool {
 		return Settings_Contract::extension( 'modula-image-proofing' );
 	}
@@ -281,7 +281,7 @@ final class Proofing {
 	}
 
 	private static function known( string $name ): bool {
-		return in_array( $name, self::names(), true ) || in_array( $name, Proofing_Selections::names(), true );
+		return in_array( $name, self::names(), true ) || in_array( $name, Proofing_Selections::names(), true ) || Proofing_Email::SEND === $name;
 	}
 
 	/**
@@ -307,7 +307,7 @@ final class Proofing {
 	 */
 	private static function referenced_client( string $name, array $input ): ?string {
 		$selection  = in_array( $name, array( Proofing_Selections::READ, Proofing_Selections::UNLOCK, Proofing_Selections::DELETE ), true );
-		$invitation = in_array( $name, array( self::INVITATION, self::DELETE ), true );
+		$invitation = in_array( $name, array( self::INVITATION, self::DELETE, Proofing_Email::SEND ), true );
 		if ( ( ! $selection && ! $invitation ) || ! is_int( $input['id'] ?? null ) ) {
 			return null;
 		}
