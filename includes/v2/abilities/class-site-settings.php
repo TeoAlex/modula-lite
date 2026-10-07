@@ -440,7 +440,7 @@ final class Site_Settings {
 		}
 		$blockers = self::premium_blockers( $input['settings'] );
 		if ( $blockers ) {
-			return self::locked( $input, $blockers );
+			return Requests::reject_feature( $operation, $input, $blockers, 'A requested site setting is not currently executable.' );
 		}
 		$existing = Requests::claim( $input, $operation );
 		if ( null !== $existing ) {

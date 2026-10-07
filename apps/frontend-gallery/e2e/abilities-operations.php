@@ -179,6 +179,6 @@ try {
  foreach ( array( 'modula/debug/modula-debug.jsonl', 'modula/debug/index.php', 'modula/debug/.htaccess' ) as $name ) { if ( is_file( $debug_root . '/' . $name ) ) { unlink( $debug_root . '/' . $name ); } }
  foreach ( array( '/modula/debug', '/modula', '' ) as $suffix ) { if ( is_dir( $debug_root . $suffix ) ) { rmdir( $debug_root . $suffix ); } }
 }
-modula_e2e_output( array( 'adapter_loaded' => class_exists( '\WP\MCP\Core\McpAdapter' ), 'import' => $import, 'removed' => $removed, 'partial' => $retained, 'uncertain' => $uncertain ) );
+modula_e2e_output( array( 'adapter_loaded' => class_exists( '\WP\MCP\Core\McpAdapter' ), 'import' => $import, 'removed' => 'pro' === getenv( 'MODULA_E2E_MODE' ) ? $removed : null, 'partial' => 'pro' === getenv( 'MODULA_E2E_MODE' ) ? $retained : null, 'uncertain' => 'pro' === getenv( 'MODULA_E2E_MODE' ) ? $uncertain : null ) );
 
 } catch ( Throwable $error ) { WP_CLI::error( $error->getMessage() ); }

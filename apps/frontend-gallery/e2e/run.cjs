@@ -804,6 +804,22 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+					await require('./abilities-intake.cjs')({
+						wordpress,
+						write,
+						env,
+						runDir,
+						mode,
+						password: operationsPassword,
+					});
+					await require('./abilities-rejections.cjs')({
+						wordpress,
+						write,
+						env,
+						runDir,
+						mode,
+						password: operationsPassword,
+					});
 				}
 				if (
 					!selectedSpec ||

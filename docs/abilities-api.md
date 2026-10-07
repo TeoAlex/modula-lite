@@ -1069,7 +1069,8 @@ Watermark inspection and file effects execute in Compatible Pro. Lite keeps the
 descriptors and, when the executor is absent, returns a blocked explanation.
 Plan exclusion, a disabled extension, a missing service contract and current
 gallery or attachment permissions are separate blockers. A blocked call does not
-rewrite image bytes and does not consume the request identity. Recovery of a
+rewrite image bytes. An authorized, structurally valid feature rejection consumes
+the request identity and remains terminal after availability changes. Recovery of a
 retained apply or remove result uses current gallery and attachment rights and
 does not require Pro or another file effect.
 
@@ -1130,8 +1131,9 @@ Instagram execution lives in Compatible Pro. Lite keeps the descriptors and,
 when the executor is absent, returns a blocked explanation. Plan exclusion,
 a disabled extension, a missing service contract, a missing account connection
 and current gallery or upload permissions are separate blockers. A blocked call
-does not query Instagram or import files, and it does not consume the request
-identity. Reading the local configured flag admits that same blocked shape.
+does not query Instagram or import files. An authorized, structurally valid
+feature rejection consumes the request identity and remains terminal after
+availability changes. Reading the local configured flag admits that same blocked shape.
 Recovery of a retained sync result uses current gallery and attachment rights
 and does not require Pro or another provider request.
 
@@ -1239,8 +1241,9 @@ Account creation, association and invitation email execute in Compatible Pro.
 Lite keeps the descriptors and, when the executor is absent, returns a blocked
 explanation. Plan exclusion, a disabled extension, a missing service contract
 and current user or gallery permissions are separate blockers. A blocked call
-does not create an account, change roles or send mail, and it does not consume
-the request identity. `modula/read-proofing-client` admits that same blocked
+does not create an account, change roles or send mail. An authorized, structurally
+valid feature rejection consumes the request identity and remains terminal after
+availability changes. `modula/read-proofing-client` admits that same blocked
 shape.
 
 All writes retain outcomes for 30 days. Identical replay and `recover-request`
@@ -1402,3 +1405,24 @@ forwarding executors without that owned dispatch table receive update guidance.
 Protected admission rechecks availability before effects. Supported retained
 results remain readable after Pro/host entitlement loss under current resource
 permissions. Historical inspection and replay never repeat paid mutations.
+
+### Premium intake ownership and terminal feature refusals
+
+Compatible Pro physically owns ZIP/archive selection, server-folder browsing,
+source selection, multi-file sequencing and explicitly requested source removal.
+Lite retains ordinary image upload, shared bounded image staging and one-attachment
+identity capture, gallery composition, descriptors, file-safety contracts and
+current authorization of retained results. Old forwarding-only intake executors
+fail the family signature floor and leave callable technical explanations.
+
+Authorized, structurally valid Watermark, Video, Instagram, Proofing, extension
+toggles and locked site-setting mutations use the existing atomic request claim
+and terminal result journal for feature refusals. Identical replay preserves the
+refusal after Pro activation, extension enablement or service repair; changed
+payloads or revisions keep the fingerprint conflict. A new explicit identity may
+attempt execution under current permissions, revision and availability. History
+remains readable for 30 days without Pro when current resource authorization
+succeeds. Missing historical authorization fails closed. Read-only explanations,
+malformed inputs and unauthorized calls create no new mutation record. Rejection
+records contain fingerprints and necessary resource identities, never raw media,
+credentials or fabricated effect progress. No unstored old refusal is backfilled.

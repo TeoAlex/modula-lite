@@ -47,21 +47,7 @@ final class Video_Explanation {
 	 * @return array<string,mixed>
 	 */
 	public static function rejected( string $name, array $input, array $blockers ): array {
-		$request         = is_string( $input['request_id'] ?? null ) ? $input['request_id'] : '';
-		$out             = Requests::outcome( $request, 'rejected', 'feature_unavailable', 'This video operation is not currently executable.', $name );
-		$out['blockers'] = $blockers;
-		if ( ! Contract::is_mutation( $name ) || '' === $request ) {
-			return $out;
-		}
-		$existing = Requests::existing( $input, $name );
-		if ( null !== $existing ) {
-			return $existing;
-		}
-		$claimed = Requests::claim( $input, $name );
-		if ( null !== $claimed ) {
-			return $claimed;
-		}
-		return Requests::finish( $request, $out );
+		return Requests::reject_feature( $name, $input, $blockers, 'This video operation is not currently executable.' );
 	}
 
 	/** Offer explanations independently of unvalidated executor contributions. */

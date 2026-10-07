@@ -9,6 +9,8 @@ function modula_admin_call( $name, $input = array() ) {
  modula_admin_assert( null !== $ability, 'Native ability exists: ' . $name );
  return $ability->execute( $input );
 }
+modula_admin_assert( ! method_exists( \Modula\V2\Abilities\Server_Import::class, 'browse' ) && ! method_exists( \Modula\V2\Abilities\Server_Import::class, 'prepare' ), 'Premium server orchestration is physically absent from Lite.' );
+modula_admin_assert( ! method_exists( \Modula\V2\Abilities\Intake::class, 'sideload' ), 'Lite exposes free upload only, not a complete premium import entrypoint.' );
 $prefix = $run . '-' . getenv( 'MODULA_E2E_MODE' ) . '-admin-' . ( 'abilities-administration-native-only' === $action ? 'native' : 'adapter' );
 // Save original options before any fixture or HTTP mutation, including crash cleanup.
 foreach ( array( 'modula_watermark', 'modula_image_licensing_option', 'modula_pro_active_extensions', 'modula_pro_current_plan', 'modula_pro_license_data' ) as $option ) {

@@ -183,6 +183,27 @@ final class Proofing {
 		return $id > 0 && Update::can_update( $id );
 	}
 
+	/** Capture only resources referenced by a refused operation, without any Proofing effect. */
+	public static function rejection_context( string $name, array $input ): ?array {
+		if ( in_array( $name, Proofing_Clients::mutations(), true ) ) {
+			return isset( $input['user_id'] ) ? array( 'client_id' => $input['user_id'] ) : array();
+		}
+		$users = array();
+		if ( isset( $input['user_id'] ) ) {
+			$users[] = $input['user_id'];
+		}
+		$client       = self::referenced_client( $name, $input );
+		$requires_row = isset( $input['invitation_id'] ) || isset( $input['selection_id'] );
+		if ( $requires_row && null === $client ) {
+			// Unknown invitation/selection ownership cannot authorize a new request record.
+			return null;
+		}
+		if ( null !== $client && ctype_digit( $client ) ) {
+			$users[] = (int) $client;
+		}
+		return array( 'proofing_users' => array_values( array_unique( $users ) ) );
+	}
+
 	public static function can_recover( array $record ): bool {
 		$target = isset( $record['target'] ) ? (int) $record['target'] : 0;
 		if ( ! self::can_administer( $target ) || ! array_key_exists( 'proofing_users', $record ) ) {

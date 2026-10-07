@@ -86,6 +86,20 @@ if ( is_array( $modula_organization_lock ) && $modula_organization_token === $mo
 			4
 		);
 	}
+	if ( in_array( $modula_organization_profile, array( 'denied-attachment', 'denied-client' ), true ) ) {
+		add_filter(
+			'map_meta_cap',
+			static function ( $caps, $cap, $user_id, $args ) use ( $modula_organization_token, $modula_organization_profile ) {
+				$id                = (int) ( $args[0] ?? 0 );
+				$attachment_denied = 'denied-attachment' === $modula_organization_profile && in_array( $cap, array( 'edit_post', 'read_post' ), true ) && 'attachment' === get_post_type( $id ) && get_post_meta( $id, '_modula_wordpress_e2e_run', true ) === $modula_organization_token;
+				$client_denied     = 'denied-client' === $modula_organization_profile && 'edit_user' === $cap && get_user_meta( $id, '_modula_wordpress_e2e_run', true ) === $modula_organization_token;
+				return ( $attachment_denied || $client_denied ) ? array( 'do_not_allow' ) : $caps;
+			},
+			10,
+			4
+		);
+	}
+
 	if ( 'no-folders' === $modula_organization_profile ) {
 		add_action(
 			'plugins_loaded',

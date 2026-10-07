@@ -393,6 +393,11 @@ if ( 'abilities-cloud-jobs-retained' === $action ) {
 	return;
 }
 
+if ( in_array( $action, array( 'abilities-rejections', 'abilities-rejections-replay' ), true ) ) {
+	require __DIR__ . '/abilities-rejections.php';
+	return;
+}
+
 if ( 'abilities-organization-retained' === $action ) {
 	require __DIR__ . '/abilities-organization-retained.php';
 	return;

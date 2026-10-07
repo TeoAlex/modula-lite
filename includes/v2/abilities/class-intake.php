@@ -1,7 +1,7 @@
 <?php
 /** Explicit WordPress media intake with durable progress before optional gallery composition. */
 namespace Modula\V2\Abilities;
-use Modula\V2\Beta_Settings;
+
 defined( 'ABSPATH' ) || exit;
 final class Intake {
 	public const PROVIDER = 'modula-lite-intake';
@@ -25,9 +25,18 @@ final class Intake {
 	 */
 	public static function executor_methods(): array {
 		return array(
-			self::ZIP             => array( 'zip' => 1 ),
-			Server_Import::BROWSE => array( 'browse' => 1 ),
-			Server_Import::IMPORT => array( 'import' => 1 ),
+			self::ZIP             => array(
+				'zip'        => 1,
+				'operations' => 0,
+			),
+			Server_Import::BROWSE => array(
+				'browse'     => 1,
+				'operations' => 0,
+			),
+			Server_Import::IMPORT => array(
+				'import'     => 1,
+				'operations' => 0,
+			),
 		);
 	}
 
@@ -176,8 +185,9 @@ final class Intake {
 	}
 	public static function can_recover( array $record ): bool {
 		if ( Server_Import::IMPORT === $record['operation'] && ! Server_Import::can_recover( $record ) ) {
-			return false; }
-		if ( ! self::can_upload() || $record['target'] && ! Update::can_update( (int) $record['target'] ) ) {
+			return false;
+		}
+		if ( ! self::can_upload() || ( $record['target'] && ! Update::can_update( (int) $record['target'] ) ) ) {
 			return false;
 		}
 		foreach ( $record['intake']['attachment_ids'] ?? array() as $id ) {
@@ -188,235 +198,86 @@ final class Intake {
 		return true;
 	}
 	public static function upload( array $input ): array {
-		return self::sideload( $input, self::UPLOAD );
-	}
-
-	/**
-	 * Shared attachment pipeline for free upload and entitled ZIP/server import.
-	 * Premium operations are rejected here, before staging, when their gate is closed.
-	 *
-	 * @param array<string,mixed> $input
-	 * @return array<string,mixed>
-	 */
-	public static function sideload( array $input, string $operation ): array {
-		$out      = static function ( $status, $code = '', $message = '' ) use ( $input, $operation ) {
-			return Requests::outcome( $input['request_id'], $status, $code, $message, $operation );
-		};
-		$server   = Server_Import::IMPORT === $operation;
-		$existing = Requests::existing( $input, $operation );
+		$existing = Requests::existing( $input, self::UPLOAD );
 		if ( null !== $existing ) {
 			return $existing;
 		}
-		if ( ! self::can_upload() || $server && ! Server_Import::can_import() || isset( $input['id'] ) && ! Update::can_update( $input['id'] ) ) {
-			return $out( 'forbidden', 'current_permission_denied', 'Current upload and requested gallery permissions are required.' );
+		if ( ! self::can_upload() || ( isset( $input['id'] ) && ! Update::can_update( $input['id'] ) ) ) {
+			return Requests::outcome( $input['request_id'], 'forbidden', 'current_permission_denied', 'Current upload and gallery permissions are required.', self::UPLOAD );
 		}
-		if ( in_array( $operation, self::premium(), true ) ) {
-			$blockers = Availability::blockers( $operation );
-			if ( $blockers ) {
-				return Intake_Explanation::rejected( $operation, $input, $blockers );
-			}
-		}
-		if ( isset( $input['id'] ) !== isset( $input['revision'] ) ) {
-			return $out( 'rejected', 'incomplete_target', 'Supply both gallery id and revision, or neither for import only.' );
-		}
-		if ( isset( $input['id'] ) && ( ! Beta_Settings::is_beta_gallery( $input['id'] ) || 'trash' === get_post_status( $input['id'] ) || get_post_meta( $input['id'], '_modula_bind_target_type', true ) ) ) {
-			return $out( 'rejected', 'unsupported_target', 'Only a Beta gallery outside trash and without bound membership can receive images.' );
-		}
-		if ( isset( $input['id'] ) && ! hash_equals( Revision::state( $input['id'] ), $input['revision'] ) ) {
-			return $out( 'conflict', 'stale_revision', 'Gallery already changed; no media imported.' );
+		$invalid = Intake_Target::validate( $input, self::UPLOAD );
+		if ( null !== $invalid ) {
+			return $invalid;
 		}
 		$staging = new Intake_Files();
 		try {
-			$files = $server ? Server_Import::prepare( $input, $staging ) : $staging->prepare( $input, self::ZIP === $operation );
+			$files = $staging->prepare( $input );
 		} catch ( \InvalidArgumentException $error ) {
 			$staging->cleanup();
-			return $out( 'rejected', $error->getMessage(), 'Invalid media or archive. No attachments were imported.' );
+			return Requests::outcome( $input['request_id'], 'rejected', $error->getMessage(), 'Invalid image. No attachment was imported.', self::UPLOAD );
 		} catch ( \Throwable $error ) {
 			$staging->cleanup();
-			return $out( 'rejected', 'staging_failed', 'Media could not be staged. No attachments were imported.' );
+			return Requests::outcome( $input['request_id'], 'rejected', 'staging_failed', 'Image could not be staged.', self::UPLOAD );
 		}
-		$existing = Requests::claim( $input, $operation );
-		if ( null !== $existing ) {
+		try {
+			$existing = Requests::claim( $input, self::UPLOAD );
+			if ( null !== $existing ) {
+				return $existing;
+			}
+			return self::import_image( $input, $files[0] );
+		} finally {
 			$staging->cleanup();
-			return $existing;
 		}
+	}
+
+	/** A single free upload retains inserted identities before later hooks can fail. */
+	private static function import_image( array $input, array $file ): array {
 		$progress = array(
 			'phase'          => 'import',
 			'attachment_ids' => array(),
-			'objects'        => array(),
+			'objects'        => array(
+				array(
+					'filename'      => $file['name'],
+					'attachment_id' => 0,
+					'status'        => 'in_progress',
+					'code'          => '',
+				),
+			),
 		);
-		$capture  = null;
 		try {
-			if ( $server ) {
-				Requests::context(
-					$input['request_id'],
-					array(
-						'source_root'    => $input['root'],
-						'source_owners'  => array_values( array_unique( array_filter( array_column( array_column( $files, 'source' ), 'owner' ) ) ) ),
-						'delete_sources' => $input['delete_after_import'],
-					)
-				);
-				foreach ( $files as $file ) {
-					$progress['objects'][] = array(
-						'filename'      => $file['name'],
-						'attachment_id' => 0,
-						'status'        => 'not_started',
-						'code'          => '',
-						'source'        => $file['source']['path'],
-						'source_status' => 'retained',
-					);
-				}
+			if ( ! self::can_upload() || ( isset( $input['id'] ) && ! Update::can_update( $input['id'] ) ) ) {
+				return Requests::finish( $input['request_id'], Requests::outcome( $input['request_id'], 'forbidden', 'current_permission_denied', 'Current upload and gallery permissions are required.', self::UPLOAD ) );
 			}
 			Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-			foreach ( $files as $file_index => $file ) {
-				if ( ! self::can_upload() ) {
-					throw new \RuntimeException( 'Access changed.' );
+			$id = Intake_Attachment::import( $file, $input['request_id'], $progress, 0 );
+			if ( is_wp_error( $id ) ) {
+				$progress['objects'][0]['status'] = 'rejected';
+				$progress['objects'][0]['code']   = 'wordpress_import_failed';
+				$status                           = 'rejected';
+				$code                             = 'import_incomplete';
+			} else {
+				if ( ! in_array( (int) $id, $progress['attachment_ids'], true ) ) {
+					throw new \RuntimeException( 'Identity not recorded.' );
 				}
-				$index = $server ? $file_index : count( $progress['objects'] );
-				if ( $server ) {
-					try {
-						Server_Import::revalidate( $file['source'], $input['delete_after_import'] ); } catch ( \InvalidArgumentException $error ) {
-						$progress['objects'][ $index ]['status'] = 'rejected';
-						$progress['objects'][ $index ]['code']   = $error->getMessage();
-						Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-						continue;
-						}
-						$progress['objects'][ $index ]['status'] = 'in_progress';
-				} else {
-					$progress['objects'][] = array(
-						'filename'      => $file['name'],
-						'attachment_id' => 0,
-						'status'        => 'in_progress',
-						'code'          => '',
-					);
-				}
-				Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-				// Record the identity before metadata generation/hooks can fail or the response can be lost.
-				$capture      = static function ( $id ) use ( &$progress, $index, $input ) {
-					$progress['attachment_ids'][]                   = (int) $id;
-					$progress['objects'][ $index ]['attachment_id'] = (int) $id;
-					Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-				};
-				$moved_file   = '';
-				$capture_file = static function ( $uploaded, $context ) use ( &$moved_file, &$progress, $index, $input ) {
-					if ( 'sideload' === $context && ! empty( $uploaded['file'] ) ) {
-						$moved_file = $uploaded['file'];
-						// Retain only the actual unique filename, never an absolute path or provider URL.
-						$progress['objects'][ $index ]['filename'] = wp_basename( $moved_file );
-						Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-					}
-					return $uploaded;
-				};
-				add_filter( 'wp_handle_upload', $capture_file, PHP_INT_MAX, 2 );
-				add_action( 'add_attachment', $capture, -999 );
-				$id = null;
-				try {
-					$id = media_handle_sideload( $file, 0 );
-				} finally {
-					remove_action( 'add_attachment', $capture, -999 );
-					$capture = null;
-					remove_filter( 'wp_handle_upload', $capture_file, PHP_INT_MAX );
-					// An exception before add_attachment may still follow a successful row insert.
-					// Preserve its bytes and record the filename; only an explicit WP_Error permits cleanup.
-					if ( null === $id && $moved_file && ! $progress['objects'][ $index ]['attachment_id'] ) {
-						$progress['objects'][ $index ]['status'] = 'uncertain';
-						$progress['objects'][ $index ]['code']   = 'retained_file';
-						Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-					}
-					// WordPress can move bytes and then fail before inserting the attachment.
-					if ( is_wp_error( $id ) && $moved_file && ! $progress['objects'][ $index ]['attachment_id'] && is_file( $moved_file ) ) {
-						wp_delete_file( $moved_file );
-						$retained                                = is_file( $moved_file );
-						$progress['objects'][ $index ]['status'] = $retained ? 'uncertain' : 'rejected';
-						$progress['objects'][ $index ]['code']   = $retained ? 'retained_file' : 'unattached_file_removed';
-						Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-						if ( $retained ) {
-							throw new \RuntimeException( 'Unattached file cleanup unconfirmed.' ); }
-					}
-				}
-				if ( is_wp_error( $id ) ) {
-					$progress['objects'][ $index ]['status'] = 'rejected';
-					$progress['objects'][ $index ]['code']   = 'wordpress_import_failed';
-				} else {
-					if ( ! in_array( (int) $id, $progress['attachment_ids'], true ) ) {
-						throw new \RuntimeException( 'Identity not recorded.' );
-					}
-					$progress['objects'][ $index ]['status'] = 'succeeded';
-					if ( $server && $input['delete_after_import'] ) {
-						// Persist uncertainty before removal, so interruption never implies a retained source.
-						$progress['objects'][ $index ]['source_status'] = 'uncertain';
-						Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-						try {
-							$source_path = Server_Import::revalidate( $file['source'], true );
-							wp_delete_file( $source_path );
-							clearstatcache( true, $source_path );
-							$progress['objects'][ $index ]['source_status'] = file_exists( $source_path ) || is_link( $source_path ) ? 'delete_failed' : 'deleted';
-						} catch ( \InvalidArgumentException $error ) {
-							$progress['objects'][ $index ]['source_status'] = 'delete_failed';
-						}
-						if ( 'deleted' !== $progress['objects'][ $index ]['source_status'] ) {
-							$progress['objects'][ $index ]['status'] = 'partial';
-							$progress['objects'][ $index ]['code']   = 'source_removal_unconfirmed';
-						}
-					}
-				}
-				Requests::context( $input['request_id'], array( 'intake' => $progress ) );
+				$progress['objects'][0]['status'] = 'succeeded';
+				$status                           = 'succeeded';
+				$code                             = '';
 			}
-			$failed = count(
-				array_filter(
-					$progress['objects'],
-					static function ( $row ) {
-						return 'succeeded' !== $row['status'];
-					}
-				)
-			);
-			$status = $failed ? ( $progress['attachment_ids'] ? 'partial' : 'rejected' ) : 'succeeded';
-			$code   = $failed ? 'import_incomplete' : '';
-			if ( isset( $input['id'] ) && $progress['attachment_ids'] ) {
-				$progress['phase']                  = 'composition';
-				$progress['composition_request_id'] = 'intake-' . hash( 'sha256', $input['request_id'] );
-				Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-				$composed                       = Composition::execute(
-					array(
-						'request_id' => $progress['composition_request_id'],
-						'id'         => $input['id'],
-						'revision'   => $input['revision'],
-						'changes'    => array_map(
-							static function ( $id ) {
-								return array(
-									'action' => 'add',
-									'id'     => $id,
-								);
-							},
-							$progress['attachment_ids']
-						),
-					)
-				);
-				$progress['composition_status'] = $composed['status'];
-				if ( 'succeeded' !== $composed['status'] ) {
-					$status = 'partial';
-					$code   = 'composition_' . $composed['code'];
-				}
+			$composed = Intake_Target::compose( $input, $progress );
+			if ( null !== $composed && 'succeeded' !== $composed['status'] ) {
+				$status = 'partial';
+				$code   = 'composition_' . $composed['code'];
 			}
 			if ( 'succeeded' === $status ) {
 				$progress['phase'] = 'completed';
-			} elseif ( $failed && ( ! isset( $progress['composition_status'] ) || 'succeeded' === $progress['composition_status'] ) ) {
-				$progress['phase'] = 'import';
 			}
-			Requests::context( $input['request_id'], array( 'intake' => $progress ) );
-			$result           = $out( $status, $code, 'succeeded' === $status ? '' : 'Inspect retained attachments and the failed phase. Replay or recover this identity; do not reimport successes.' );
-			$result['intake'] = $progress;
-			return Requests::finish( $input['request_id'], $result );
 		} catch ( \Throwable $error ) {
-			// Keep already-recorded identities even when a later hook or confirmation fails.
-			$result           = $out( 'uncertain', 'intake_unconfirmed', 'Import or composition was interrupted. Inspect the retained attachments and phase before a new action.' );
-			$result['intake'] = $progress;
-			return Requests::finish( $input['request_id'], $result );
-		} finally {
-			if ( $capture ) {
-				remove_action( 'add_attachment', $capture, -999 );
-			}
-			$staging->cleanup();
+			$status = 'uncertain';
+			$code   = 'intake_unconfirmed';
 		}
+		Requests::context( $input['request_id'], array( 'intake' => $progress ) );
+		$result           = Requests::outcome( $input['request_id'], $status, $code, 'succeeded' === $status ? '' : 'Inspect retained attachments and the failed phase; recover this identity before a new action.', self::UPLOAD );
+		$result['intake'] = $progress;
+		return Requests::finish( $input['request_id'], $result );
 	}
 }

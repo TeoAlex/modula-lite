@@ -58,7 +58,7 @@ final class Proofing_Explanation {
 	}
 
 	/**
-	 * A blocked call has no Proofing effect, so it does not consume the request identity.
+	 * An authorized feature rejection consumes its request identity without a Proofing effect.
 	 * An already retained result is returned unchanged and is not applied again.
 	 *
 	 * @param array<string,mixed>            $input
@@ -66,16 +66,8 @@ final class Proofing_Explanation {
 	 * @return array<string,mixed>
 	 */
 	public static function rejected( string $name, array $input, array $blockers ): array {
-		$request = is_string( $input['request_id'] ?? null ) ? $input['request_id'] : '';
-		if ( Contract::is_mutation( $name ) && '' !== $request ) {
-			$existing = Requests::existing( $input, $name );
-			if ( null !== $existing ) {
-				return $existing;
-			}
-		}
-		$out             = Requests::outcome( $request, 'rejected', 'feature_unavailable', 'This Proofing operation is not currently executable.', $name );
-		$out['blockers'] = $blockers;
-		return $out;
+		$context = Proofing::rejection_context( $name, $input );
+		return Requests::reject_feature( $name, $input, $blockers, 'This Proofing operation is not currently executable.', $context );
 	}
 
 	/** Offer explanations independently of unvalidated executor contributions. */

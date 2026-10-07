@@ -11,6 +11,7 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 	});
 	let profile = 'server';
 	let session;
+	let imported;
 	try {
 		await http.get('/wp-login.php');
 		await http.post('/wp-login.php', {
@@ -29,6 +30,7 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 		assert.match(nonce, /^[a-f0-9]{10}$/);
 		const headers = () => ({
 			'X-WP-Nonce': nonce,
+			'MCP-Protocol-Version': '2025-06-18',
 			'X-Modula-E2E-Run': run,
 			'X-Modula-E2E-Operations': profile,
 			...(session ? { 'Mcp-Session-Id': session } : {}),
@@ -122,7 +124,7 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 			concurrent.some((result) => result.status === 'succeeded'),
 			JSON.stringify(concurrent)
 		);
-		const imported = await call('recover-request', {
+		imported = await call('recover-request', {
 			request_id: input.request_id,
 		});
 		assert.equal(imported.status, 'succeeded');
@@ -215,7 +217,7 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 			await anon.dispose();
 		}
 		write(`${mode}/abilities-operations-mcp.json`, {
-			imported,
+			imported: imported || null,
 			enabled,
 			cleared,
 			checks: [

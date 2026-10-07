@@ -79,6 +79,41 @@ final class Requests {
 		return $record ? self::replay( $input, $record, $operation ) : null;
 	}
 
+	/**
+	 * Retain authorized feature refusals through atomic request admission.
+	 * Read-only explanations and permission/context failures create no history.
+	 * Context contains family-owned authorization identities, never raw input.
+	 */
+	public static function reject_feature( string $operation, array $input, array $blockers, string $message, ?array $context = array() ): array {
+		$request             = is_string( $input['request_id'] ?? null ) ? $input['request_id'] : '';
+		$outcome             = self::outcome( $request, 'rejected', 'feature_unavailable', $message, $operation );
+		$outcome['blockers'] = $blockers;
+		if ( ! Contract::is_mutation( $operation ) || '' === $request ) {
+			return $outcome;
+		}
+		$ability = wp_get_ability( $operation );
+		if ( ! $ability || is_wp_error( $ability->validate_input( $input ) ) ) {
+			return self::outcome( $request, 'rejected', 'invalid_input', 'A structurally valid mutation is required.', $operation );
+		}
+		$existing = self::existing( $input, $operation );
+		if ( null !== $existing ) {
+			return $existing;
+		}
+		foreach ( $blockers as $blocker ) {
+			if ( in_array( $blocker['reason'] ?? '', array( 'permission_denied', 'unsupported_context' ), true ) ) {
+				return $outcome;
+			}
+		}
+		if ( ! Integration::can_recover() || array() === $blockers || null === $context ) {
+			return $outcome;
+		}
+		$claimed = self::claim( $input, $operation, $context );
+		if ( null !== $claimed ) {
+			return $claimed;
+		}
+		return self::finish( $request, $outcome );
+	}
+
 	private static function save( string $request, array $record ): bool {
 		update_option( self::key( $request ), $record, false );
 		return self::record( $request ) === $record;
@@ -100,7 +135,7 @@ final class Requests {
 	}
 
 	/** null means admitted; any outcome means the caller must not execute. */
-	public static function claim( array $input, string $operation = 'modula/create-gallery' ): ?array {
+	public static function claim( array $input, string $operation = 'modula/create-gallery', array $context = array() ): ?array {
 		$request = $input['request_id'];
 		$record  = self::record( $request );
 		if ( $record ) {
@@ -140,6 +175,7 @@ final class Requests {
 			$record['attachment_ids'] = Video::referenced_attachment_ids( $input['video_changes'], $input['id'] ); }
 		if ( Proofing_Clients::ASSOCIATE === $operation ) {
 			$record['client_id'] = $input['user_id']; }
+		$record = array_merge( $record, $context );
 		// The unique option_name is the cross-process admission lock. Never steal it.
 		if ( add_option( self::key( $request ), $record, '', false ) ) {
 			if ( ! wp_next_scheduled( 'modula_abilities_cleanup' ) ) {

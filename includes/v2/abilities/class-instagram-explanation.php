@@ -42,7 +42,7 @@ final class Instagram_Explanation {
 	}
 
 	/**
-	 * A blocked call has no provider effect, so it does not consume the request identity.
+	 * An authorized feature rejection consumes its request identity without a provider effect.
 	 * An already retained result is returned unchanged and is not imported again.
 	 *
 	 * @param array<string,mixed>            $input
@@ -50,16 +50,7 @@ final class Instagram_Explanation {
 	 * @return array<string,mixed>
 	 */
 	public static function rejected( string $name, array $input, array $blockers ): array {
-		$request = is_string( $input['request_id'] ?? null ) ? $input['request_id'] : '';
-		if ( Contract::is_mutation( $name ) && '' !== $request ) {
-			$existing = Requests::existing( $input, $name );
-			if ( null !== $existing ) {
-				return $existing;
-			}
-		}
-		$out             = Requests::outcome( $request, 'rejected', 'feature_unavailable', 'This Instagram operation is not currently executable.', $name );
-		$out['blockers'] = $blockers;
-		return $out;
+		return Requests::reject_feature( $name, $input, $blockers, 'This Instagram operation is not currently executable.' );
 	}
 
 	/** Offer explanations independently of unvalidated executor contributions. */

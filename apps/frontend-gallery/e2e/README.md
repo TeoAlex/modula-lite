@@ -1303,3 +1303,14 @@ native/MCP evidence, `cleanup.json`, and preserved `debug-log.json`. These are
 controlled Local integration results, with no live paid provider or published ZIP
 claim. Fixture changes must finish before a run: cleanup verifies the exact MU
 source hash before removing its installed copy.
+
+The focused `abilities-administration.spec.cjs` native-only selection also runs
+`abilities-intake.cjs` and `abilities-rejections.cjs` against the installed official
+MCP adapter. Both use the shared actor, lock, authentication and cleanup lifecycle.
+`abilities-http.cjs` supplies their session/protocol headers; it is not a standalone
+runner. Intake verifies free upload and premium ZIP through MCP alongside native
+archive/server safety and interruption checks. The refusal regression deactivates
+and reactivates Pro through the owned driver, checks terminal history/fingerprint
+conflicts and concurrent admission, then verifies no-Pro and revoked gallery,
+attachment and client authorization. It restores the selected mode in `finally`;
+ordinary runner cleanup restores original options, activation and owned content.
