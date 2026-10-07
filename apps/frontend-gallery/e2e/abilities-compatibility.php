@@ -287,6 +287,35 @@ if ( 'absent' === $mode ) {
 	);
 	$watermark_valid  = rest_validate_value_from_schema( $watermark_reject, $watermark_schema, 'output' );
 	compatibility_assert( true === $watermark_valid, 'Watermark state rejection matches the admitted output schema.' . ( is_wp_error( $watermark_valid ) ? ' ' . $watermark_valid->get_error_message() : '' ) );
+	foreach ( array_merge( \Modula\V2\Abilities\Proofing::names(), \Modula\V2\Abilities\Proofing_Selections::names() ) as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Proofing operation registers without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-proofing-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Proofing explains without a Pro executor: ' . $name );
+	}
+	compatibility_assert( 'modula-lite-legacy-bridge' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Proofing_Clients::CREATE ), 'Proofing client accounts stay on the temporary bridge.' );
+	compatibility_assert( 'modula-lite-legacy-bridge' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Proofing_Email::SEND ), 'Proofing invitation email stays on the temporary bridge.' );
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Image_Proofing\\Abilities\\Proofing_Executor', false ), 'Lite boot does not load the proofing executor.' );
+	$proofing_schema = \Modula\V2\Abilities\Proofing::definitions()[ \Modula\V2\Abilities\Proofing::READ ]['output_schema'];
+	$proofing_reject = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => \Modula\V2\Abilities\Proofing::READ,
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This Proofing operation is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-image-proofing',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$proofing_valid  = rest_validate_value_from_schema( $proofing_reject, $proofing_schema, 'output' );
+	compatibility_assert( true === $proofing_valid, 'Proofing read rejection matches the admitted output schema.' . ( is_wp_error( $proofing_valid ) ? ' ' . $proofing_valid->get_error_message() : '' ) );
 	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
 	$list_reject = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,

@@ -106,6 +106,14 @@ final class Pro_Dependency {
 		if ( isset( $watermark[ $name ] ) ) {
 			return Watermark::executor_ready( $name );
 		}
+		$proofing = Proofing::executor_methods();
+		if ( isset( $proofing[ $name ] ) ) {
+			return Proofing::executor_ready( $name );
+		}
+		$selections = Proofing_Selections::executor_methods();
+		if ( isset( $selections[ $name ] ) ) {
+			return Proofing_Selections::executor_ready( $name );
+		}
 		return true;
 	}
 

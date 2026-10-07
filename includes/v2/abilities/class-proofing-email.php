@@ -67,7 +67,7 @@ final class Proofing_Email {
 		$out = static function ( $status, $code = '' ) use ( $input ) {
 			return Requests::outcome( $input['request_id'], $status, $code, $code ? 'Reconcile this invitation request; do not automatically resend.' : '', self::SEND );
 		};
-		if ( ! Proofing::can_recover( array( 'target' => $input['id'] ) ) ) {
+		if ( ! Proofing::can_administer( (int) $input['id'] ) ) {
 			return $out( 'forbidden', 'current_permission_denied' ); }
 		if ( ! is_email( $input['recipient'] ) || sanitize_email( $input['recipient'] ) !== $input['recipient'] ) {
 			return $out( 'rejected', 'invalid_recipient' ); }

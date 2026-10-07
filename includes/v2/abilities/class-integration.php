@@ -31,6 +31,7 @@ final class Integration {
 		Video_Explanation::boot();
 		Instagram_Explanation::boot();
 		Watermark_Explanation::boot();
+		Proofing_Explanation::boot();
 		Legacy_Bridge::boot();
 		add_action( 'modula_abilities_cleanup', array( Requests::class, 'cleanup' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
