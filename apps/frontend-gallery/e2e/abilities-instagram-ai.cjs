@@ -265,7 +265,8 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 					revision: instagram.revision,
 					request_id: run + '-http-unconfigured',
 				});
-				assert.equal(sync.code, 'instagram_unavailable');
+				assert.equal(sync.status, 'rejected');
+				assert.equal(sync.blockers[0].reason, 'configuration_required');
 			}
 		}
 

@@ -278,7 +278,10 @@ try {
 		modula_ia_assert( 'instagram_provider_unavailable' === $failed['code'], 'Provider errors cannot become empty successful syncs.' );
 		$output['instagram_request'] = $synced['request_id'];
 	} elseif ( 'lite' === $mode ) {
-		modula_ia_assert( is_wp_error( modula_ia_call( 'read-instagram-state', array( 'id' => $id ) ) ), 'Lite refuses Instagram extension operation.' );
+		$before_instagram = $reads;
+		$refused          = modula_ia_call( 'read-instagram-state', array( 'id' => $id ) );
+		modula_ia_assert( is_array( $refused ) && 'rejected' === ( $refused['status'] ?? '' ) && ! empty( $refused['blockers'] ), 'Lite explains the Instagram operation without executing it: ' . wp_json_encode( $refused ) );
+		modula_ia_assert( $reads === $before_instagram, 'Lite Instagram explanation performs no provider request.' );
 	}
 	remove_filter( 'pre_http_request', $deny_network );
 	$page           = modula_e2e_insert(

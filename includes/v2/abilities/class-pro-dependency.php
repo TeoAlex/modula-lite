@@ -98,6 +98,10 @@ final class Pro_Dependency {
 		if ( isset( $video[ $name ] ) ) {
 			return Video::executor_ready( $name );
 		}
+		$instagram = Instagram::executor_methods();
+		if ( isset( $instagram[ $name ] ) ) {
+			return Instagram::executor_ready( $name );
+		}
 		return true;
 	}
 

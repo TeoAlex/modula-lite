@@ -1110,6 +1110,15 @@ Video source resolution accepts optional `max_sources` (1–100, default 100). A
 | `modula/read-instagram-state` | Beta gallery `id` | Local account configured/expired flag and account/gallery revision; no provider query or token disclosure |
 | `modula/sync-instagram-gallery` | `id`, state `revision`, `request_id`; optional `max_items` (1–50, default 20), `refresh` (default true), `after` | One page through the existing account and Instagram media services; retains attachment identities, saves new gallery members at the configured upload position |
 
+Instagram execution lives in Compatible Pro. Lite keeps the descriptors and,
+when the executor is absent, returns a blocked explanation. Plan exclusion,
+a disabled extension, a missing service contract, a missing account connection
+and current gallery or upload permissions are separate blockers. A blocked call
+does not query Instagram or import files, and it does not consume the request
+identity. Reading the local configured flag admits that same blocked shape.
+Recovery of a retained sync result uses current gallery and attachment rights
+and does not require Pro or another provider request.
+
 Instagram requires the active eligible extension, an editable Beta gallery,
 media permissions and the existing configured account. Classic, trashed and bound
 galleries are refused. Account credentials are never accepted or returned.

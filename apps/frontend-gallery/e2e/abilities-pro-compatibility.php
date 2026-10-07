@@ -112,8 +112,20 @@ if ( in_array( $profile, array( 'missing-uploader', 'missing-watermark' ), true 
 	);
 	$file   = get_attached_file( $input['attachment_id'] );
 	$hash   = hash_file( 'sha256', $file );
-	$denied = 'missing-uploader' === $profile ? \Modula\V2\Abilities\Instagram::sync( $input ) : \Modula\V2\Abilities\Watermark::execute( $input, \Modula\V2\Abilities\Watermark::REMOVE );
-	compatibility_check( 'forbidden' === $denied['status'] && null === Requests::record( $input['request_id'] ) && $hash === hash_file( 'sha256', $file ), 'Missing effect methods refuse direct execution before admission and file mutation.' );
+	if ( 'missing-uploader' === $profile ) {
+		$sync_input = array(
+			'request_id' => $input['request_id'],
+			'id'         => $input['id'],
+			'revision'   => $input['revision'],
+		);
+		$denied     = class_exists( '\Modula_Pro\Extensions\Instagram\Abilities\Instagram_Executor' )
+			? \Modula_Pro\Extensions\Instagram\Abilities\Instagram_Executor::run( \Modula\V2\Abilities\Instagram::SYNC, $sync_input )
+			: \Modula\V2\Abilities\Instagram_Explanation::handler( \Modula\V2\Abilities\Instagram::SYNC )( $sync_input );
+		compatibility_check( is_array( $denied ) && 'rejected' === $denied['status'] && null === Requests::record( $sync_input['request_id'] ) && $hash === hash_file( 'sha256', $file ), 'Missing Instagram uploader refuses execution before admission and file mutation.' );
+	} else {
+		$denied = \Modula\V2\Abilities\Watermark::execute( $input, \Modula\V2\Abilities\Watermark::REMOVE );
+		compatibility_check( 'forbidden' === $denied['status'] && null === Requests::record( $input['request_id'] ) && $hash === hash_file( 'sha256', $file ), 'Missing watermark methods refuse direct execution before admission and file mutation.' );
+	}
 }
 $before = get_post_meta( $id );
 $read   = compatibility_call( 'read-gallery', array( 'id' => $id ) );

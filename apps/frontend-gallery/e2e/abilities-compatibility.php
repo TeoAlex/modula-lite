@@ -233,6 +233,33 @@ if ( 'absent' === $mode ) {
 	);
 	$video_valid  = rest_validate_value_from_schema( $video_reject, $video_schema, 'output' );
 	compatibility_assert( true === $video_valid, 'Video resolution rejection matches the admitted output schema.' . ( is_wp_error( $video_valid ) ? ' ' . $video_valid->get_error_message() : '' ) );
+	foreach ( \Modula\V2\Abilities\Instagram::names() as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Instagram operation registers without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-instagram-explanation' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Instagram explains without a Pro executor: ' . $name );
+	}
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Extensions\\Instagram\\Abilities\\Instagram_Executor', false ), 'Lite boot does not load the Instagram executor.' );
+	$instagram_schema = \Modula\V2\Abilities\Instagram::definitions()[ \Modula\V2\Abilities\Instagram::READ ]['output_schema'];
+	$instagram_reject = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => \Modula\V2\Abilities\Instagram::READ,
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This Instagram operation is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-instagram',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$instagram_valid  = rest_validate_value_from_schema( $instagram_reject, $instagram_schema, 'output' );
+	compatibility_assert( true === $instagram_valid, 'Instagram state rejection matches the admitted output schema.' . ( is_wp_error( $instagram_valid ) ? ' ' . $instagram_valid->get_error_message() : '' ) );
 	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
 	$list_reject = array(
 		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
