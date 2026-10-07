@@ -24,6 +24,25 @@ final class Video {
 	public static function executor_methods(): array {
 		return array_fill_keys( self::names(), array( 'run' => 2 ) );
 	}
+	/**
+	 * A disabled or incompatible video package is already explained elsewhere.
+	 * Only an enabled, contract-ready package must expose this executor.
+	 */
+	public static function executor_ready( string $name ): bool {
+		if ( ! Pro_Dependency::extension_contract( 'modula-video' ) ) {
+			return true;
+		}
+		$status = Pro_Dependency::extensions();
+		$row    = $status['modula-video'] ?? null;
+		if ( ! is_array( $row ) || empty( $row['enabled'] ) ) {
+			return true;
+		}
+		$methods = self::executor_methods();
+		if ( ! isset( $methods[ $name ] ) ) {
+			return false;
+		}
+		return Pro_Dependency::methods( '\Modula_Pro\Extensions\Video\Abilities\Video_Executor', $methods[ $name ] );
+	}
 	public static function callbacks(): array {
 		return Video_Explanation::callbacks_for( self::names() );
 	}
@@ -169,6 +188,9 @@ final class Video {
 		if ( ! $target || ! Update::can_update( $target ) ) {
 			return false;
 		}
+		if ( self::UPDATE === ( $record['operation'] ?? '' ) && ! array_key_exists( 'attachment_ids', $record ) ) {
+			return false;
+		}
 		$attachments = $record['attachment_ids'] ?? array();
 		if ( ! is_array( $attachments ) ) {
 			return false;
@@ -258,15 +280,31 @@ final class Video {
 	private static function vimeo_playlist( array $parts ): bool {
 		$path = (string) ( $parts['path'] ?? '' );
 		if ( 1 === preg_match( '~^/showcase/([0-9]+)/?$~D', $path ) ) {
-			$query = empty( $parts['query'] ) ? array() : explode( '&', (string) $parts['query'] );
-			foreach ( $query as $param ) {
-				if ( 1 !== preg_match( '#^(fl|fe)=[A-Za-z0-9._~%\-]*$#D', $param ) ) {
-					return false;
-				}
-			}
-			return true;
+			return self::showcase_query_allowed( $parts );
 		}
-		return empty( $parts['query'] ) && 1 === preg_match( '~^/channels/[A-Za-z0-9_-]+/?$~D', $path );
+		return self::vimeo_channel_path( $parts );
+	}
+	/**
+	 * @param array<string,mixed> $parts Parsed URL parts.
+	 */
+	private static function showcase_query_allowed( array $parts ): bool {
+		$query = array();
+		if ( isset( $parts['query'] ) && is_string( $parts['query'] ) && '' !== $parts['query'] ) {
+			$query = explode( '&', $parts['query'] );
+		}
+		foreach ( $query as $param ) {
+			if ( 1 !== preg_match( '#^(fl|fe)=[A-Za-z0-9._~%\-]*$#D', $param ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+	/**
+	 * @param array<string,mixed> $parts Parsed URL parts.
+	 */
+	private static function vimeo_channel_path( array $parts ): bool {
+		$path = (string) ( $parts['path'] ?? '' );
+		return ( ! isset( $parts['query'] ) || '' === $parts['query'] ) && 1 === preg_match( '~^/channels/[A-Za-z0-9_-]+/?$~D', $path );
 	}
 	public static function referenced_attachment_ids( array $changes, int $gallery = 0 ): array {
 		$ids     = array_column( $changes, 'attachment_id' );
