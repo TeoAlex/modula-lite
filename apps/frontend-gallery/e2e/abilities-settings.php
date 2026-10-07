@@ -108,6 +108,7 @@ if ( 'abilities-settings' === $action ) {
  modula_settings_assert( ( 'pro' === $mode ? 'succeeded' : 'rejected' ) === $pro['status'], 'Value-specific Pro availability must be enforced.' );
  if ( 'pro' !== $mode ) {
   modula_settings_assert( 'feature_unavailable' === $pro['code'] && 'needs_pro' === ( $pro['blockers'][0]['reason'] ?? '' ) && 'general.type' === ( $pro['blockers'][0]['path'] ?? '' ) && 'parallax-masonry' === ( $pro['blockers'][0]['value'] ?? '' ) && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'A known locked gallery type explains its requirement and saves nothing.' );
+  modula_settings_assert( isset( $pro['recommendation']['id'], $pro['recommendation']['feature'] ) && 'after_result' === ( $pro['recommendation']['hint'] ?? '' ) && $pro['recommendation'] === ( $ability->execute( $pro_input )['recommendation'] ?? null ), 'Commercially blocked settings keep one stable after_result recommendation on replay.' );
  }
  if ( 'pro' === $mode ) {
   $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
@@ -117,6 +118,7 @@ if ( 'abilities-settings' === $action ) {
   $blocked = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'disabled-extension', 'revision' => $fresh['gallery']['revision'], 'settings' => array( 'general' => array( 'type' => 'slider' ), 'layout' => array( 'gutter' => 99 ) ) ) ) );
   remove_filter( 'pre_option_modula_pro_active_extensions', $deny_slider );
   modula_settings_assert( 'rejected' === $blocked['status'] && 'feature_unavailable' === $blocked['code'] && 'needs_enable' === ( $blocked['blockers'][0]['reason'] ?? '' ) && 'modula-slider' === ( $blocked['blockers'][0]['feature'] ?? '' ) && 'slider' === ( $blocked['blockers'][0]['value'] ?? '' ) && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'Disabled extension must reject the complete target.' );
+  modula_settings_assert( ! isset( $blocked['recommendation'] ), 'Enable remedies must not produce a commercial recommendation.' );
   $fresh = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
   $filter_rows = \Modula\V2\Meta_Sync::get_images_v2( $id );
   $cleared = $ability->execute( array_merge( $input, array( 'request_id' => $prefix . 'clear-filters', 'revision' => $fresh['gallery']['revision'], 'settings' => array( 'filters' => array( 'filters' => array() ) ) ) ) );

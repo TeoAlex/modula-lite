@@ -36,4 +36,14 @@ final class Outcomes {
 		}
 		return null;
 	}
+
+	/**
+	 * Shared post-result decorator. Families must not attach commercial suggestions themselves.
+	 *
+	 * @param array<string,mixed> $outcome
+	 * @return array<string,mixed>
+	 */
+	public static function decorate( array $outcome ): array {
+		return Recommendations::decorate( $outcome );
+	}
 }

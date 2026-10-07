@@ -57,6 +57,10 @@ $id = $result['gallery']['id'];
 $read = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
 modula_creation_assert( ! is_wp_error( $read ) && 'draft' === $read['gallery']['status'] && array_column( $read['items'], 'id' ) === $input['attachment_ids'], 'Created draft must be readable with its ordered attachments.' );
 modula_creation_assert( $result === $creator->execute( array_reverse( $input, true ) ) && $result === $recovery->execute( array( 'request_id' => $input['request_id'] ) ), 'Identical replay and recovery must return the original result, independent of object key order.' );
+if ( isset( $result['recommendation'] ) ) {
+	modula_creation_assert( is_string( $result['recommendation']['id'] ?? null ) && 'after_result' === ( $result['recommendation']['hint'] ?? '' ) && isset( $result['gallery']['id'] ), 'Successful free creation keeps factual gallery data beside an optional after_result recommendation.' );
+	modula_creation_assert( $result['recommendation'] === ( $recovery->execute( array( 'request_id' => $input['request_id'] ) )['recommendation'] ?? null ), 'Recovery must not invent a new recommendation identity.' );
+}
 if ( 'abilities-creation-native-only' === $action ) {
 	modula_creation_assert( ! class_exists( '\WP\MCP\Core\McpAdapter' ), 'Adapter must actually be absent.' );
 	modula_e2e_output( array( 'adapter_loaded' => false, 'native' => $result ) );

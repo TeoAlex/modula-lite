@@ -432,7 +432,157 @@ if ( 'absent' === $mode ) {
 	foreach ( array( 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/update-galleries', 'modula/duplicate-gallery' ) as $name ) {
 		compatibility_assert( 'modula-lite-galleries' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Shared gallery operation stays on the Lite galleries provider: ' . $name );
 	}
+	$blocked = \Modula\V2\Abilities\Outcomes::decorate(
+		array(
+			'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+			'request_id'     => 'probe-recommendation-blocked',
+			'operation'      => 'modula/create-album',
+			'status'         => 'rejected',
+			'code'           => 'feature_unavailable',
+			'message'        => 'This album operation is not currently executable.',
+			'reconciliation' => '',
+			'blockers'       => array(
+				array(
+					'reason'  => 'needs_pro',
+					'feature' => 'modula-albums',
+					'remedy'  => array(
+						'action'      => 'view_upgrade_options',
+						'explanation' => 'Compatible Pro is not active.',
+					),
+				),
+			),
+		)
+	);
+	compatibility_assert( isset( $blocked['recommendation']['id'], $blocked['recommendation']['feature'], $blocked['recommendation']['hint'] ), 'Commercially blocked outcomes receive one recommendation.' );
+	compatibility_assert( 'modula-albums' === $blocked['recommendation']['feature'] && 'after_result' === $blocked['recommendation']['hint'], 'Blocked recommendation names the requested feature and after_result hint.' );
+	compatibility_assert( 0 === strpos( $blocked['recommendation']['destination'], 'https://wp-modula.com/pricing/' ), 'Recommendation destinations stay on the trusted pricing URL.' );
+	$enable_only = \Modula\V2\Abilities\Outcomes::decorate(
+		array(
+			'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+			'request_id'     => 'probe-recommendation-enable',
+			'operation'      => 'modula/create-album',
+			'status'         => 'rejected',
+			'code'           => 'feature_unavailable',
+			'message'        => 'This album operation is not currently executable.',
+			'reconciliation' => '',
+			'blockers'       => array(
+				array(
+					'reason'  => 'needs_enable',
+					'feature' => 'modula-albums',
+					'remedy'  => array(
+						'action'      => 'enable_included_extension',
+						'explanation' => 'Enable this already included extension.',
+					),
+				),
+			),
+		)
+	);
+	compatibility_assert( ! isset( $enable_only['recommendation'] ), 'Enable/update/config remedies must not become sales recommendations.' );
+	$success = \Modula\V2\Abilities\Outcomes::decorate(
+		array(
+			'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+			'request_id'     => 'probe-recommendation-success',
+			'operation'      => 'modula/create-gallery',
+			'status'         => 'succeeded',
+			'code'           => '',
+			'message'        => '',
+			'reconciliation' => '',
+			'gallery'        => array(
+				'id'         => 1,
+				'title'      => 'Probe',
+				'status'     => 'draft',
+				'editor_url' => 'https://example.test/edit',
+				'shortcode'  => '[modula id="1"]',
+			),
+		)
+	);
+	compatibility_assert( isset( $success['recommendation']['id'] ) && 'modula-albums' === $success['recommendation']['feature'], 'Successful free creation can suggest one relevant premium feature.' );
+	compatibility_assert( $success['gallery']['id'] === 1 && false === strpos( $success['recommendation']['message'], 'required' ), 'Suggestion stays separate from the successful free result facts.' );
+	$batch = \Modula\V2\Abilities\Outcomes::decorate(
+		array(
+			'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+			'request_id'     => 'probe-recommendation-batch',
+			'operation'      => 'modula/update-galleries',
+			'status'         => 'partial',
+			'code'           => '',
+			'message'        => '',
+			'reconciliation' => '',
+			'targets'        => array(
+				array(
+					'id'             => 1,
+					'request_id'     => 'batch_' . str_repeat( 'a', 64 ),
+					'operation'      => 'modula/update-gallery',
+					'status'         => 'rejected',
+					'code'           => 'feature_unavailable',
+					'message'        => 'locked',
+					'reconciliation' => '',
+					'recommendation' => array(
+						'id'      => 'should-be-stripped',
+						'feature' => 'modula-video',
+						'message' => 'child',
+						'hint'    => 'after_result',
+					),
+					'blockers'       => array(
+						array(
+							'reason'  => 'needs_pro',
+							'feature' => 'modula-video',
+							'remedy'  => array(
+								'action'      => 'view_upgrade_options',
+								'explanation' => 'Compatible Pro is not active.',
+							),
+						),
+					),
+				),
+				array(
+					'id'             => 2,
+					'request_id'     => 'batch_' . str_repeat( 'b', 64 ),
+					'operation'      => 'modula/update-gallery',
+					'status'         => 'succeeded',
+					'code'           => '',
+					'message'        => '',
+					'reconciliation' => '',
+					'recommendation' => array(
+						'id'      => 'also-stripped',
+						'feature' => 'modula-albums',
+						'message' => 'child',
+						'hint'    => 'after_result',
+					),
+				),
+			),
+		)
+	);
+	compatibility_assert( isset( $batch['recommendation']['id'] ) && 'modula-video' === $batch['recommendation']['feature'], 'A batch keeps one top-level commercial recommendation.' );
+	compatibility_assert( ! isset( $batch['targets'][0]['recommendation'], $batch['targets'][1]['recommendation'] ), 'Batch children keep blockers without duplicated recommendations.' );
+	$child = \Modula\V2\Abilities\Outcomes::decorate(
+		array(
+			'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+			'request_id'     => 'batch_' . str_repeat( 'c', 64 ),
+			'operation'      => 'modula/update-gallery',
+			'status'         => 'rejected',
+			'code'           => 'feature_unavailable',
+			'message'        => 'locked',
+			'reconciliation' => '',
+			'blockers'       => array(
+				array(
+					'reason'  => 'needs_pro',
+					'feature' => 'modula-albums',
+					'remedy'  => array(
+						'action'      => 'view_upgrade_options',
+						'explanation' => 'Compatible Pro is not active.',
+					),
+				),
+			),
+		)
+	);
+	compatibility_assert( ! isset( $child['recommendation'] ), 'Batch child request identities never receive their own commercial recommendation.' );
+	$replay = \Modula\V2\Abilities\Outcomes::decorate( $blocked );
+	compatibility_assert( $replay['recommendation']['id'] === $blocked['recommendation']['id'], 'Replay keeps the original recommendation identity.' );
+	$schema_with_rec = $listing_reject;
+	$schema_with_rec['recommendation'] = $blocked['recommendation'];
+	$rec_valid       = rest_validate_value_from_schema( $schema_with_rec, $listing_schema, 'output' );
+	compatibility_assert( true === $rec_valid, 'Recommendation payload matches the admitted outcome schema.' . ( is_wp_error( $rec_valid ) ? ' ' . $rec_valid->get_error_message() : '' ) );
 	$checks[] = 'lite_without_pro_registers_free_gallery_path';
+	$checks[] = 'contextual_upgrade_recommendations';
 }
 
 echo json_encode(

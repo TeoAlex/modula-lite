@@ -148,6 +148,13 @@ final class Batch {
 		}
 		if ( isset( $record['expires_at'] ) ) {
 			$out['expires_at'] = $record['expires_at']; }
+		// Rebuild keeps current target authorization; retain the original top-level suggestion identity.
+		if ( 'in_progress' !== ( $record['status'] ?? '' ) ) {
+			$stored = Requests::stored_result( $request );
+			if ( is_array( $stored['recommendation'] ?? null ) ) {
+				$out['recommendation'] = $stored['recommendation'];
+			}
+		}
 		return $out;
 	}
 }

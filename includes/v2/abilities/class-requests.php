@@ -67,6 +67,13 @@ final class Requests {
 		return 'modula_ability_result_' . substr( self::key( $request ), strlen( self::PREFIX ) );
 	}
 
+	/** @return array<string,mixed>|null */
+	public static function stored_result( string $request ): ?array {
+		global $wpdb;
+		$value = maybe_unserialize( $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::result_key( $request ) ) ) );
+		return is_array( $value ) ? $value : null;
+	}
+
 	public static function existing( array $input, string $operation = 'modula/create-gallery' ): ?array {
 		$record = self::record( $input['request_id'] );
 		return $record ? self::replay( $input, $record, $operation ) : null;
@@ -172,6 +179,7 @@ final class Requests {
 		if ( ! $record ) {
 			return self::outcome( $request, 'uncertain', 'result_unconfirmed', 'The effect may have occurred, but its durable outcome could not be confirmed.', $outcome['operation'] );
 		}
+		$outcome               = Outcomes::decorate( $outcome );
 		$outcome['expires_at'] = $record['expires_at'] ?? ( self::now() + self::RETENTION );
 		$result_key            = self::result_key( $request );
 		update_option( $result_key, $outcome, false );
