@@ -1,6 +1,21 @@
 <?php
 /** Built-package testing under the shared Local lock; preserves the plugin symlink. */
 
+/**
+ * Persist package recovery, including snapshots containing serialized license objects.
+ *
+ * Read-back objects have new identities; compare their stored representation.
+ * WordPress may also return false for an already-identical option value.
+ *
+ * @param array  $state Owned runner recovery state.
+ * @param string $key   Runner lock option name.
+ * @return bool Whether the exact recovery state is stored.
+ */
+function modula_e2e_store_package_recovery( array $state, string $key ): bool {
+	update_option( $key, $state, false );
+	return maybe_serialize( get_option( $key ) ) === maybe_serialize( $state );
+}
+
 function modula_e2e_restore_pro_package( &$state, $key ) {
 	if ( empty( $state['pro_package'] ) ) { return; }
 	$package = $state['pro_package'];
@@ -27,7 +42,7 @@ function modula_e2e_restore_pro_package( &$state, $key ) {
 		WP_CLI::error( 'Pro plugin link restoration mismatch; retaining recovery lock.' );
 	}
 	unset( $state['pro_package'] );
-	if ( ! update_option( $key, $state, false ) || get_option( $key ) !== $state ) {
+	if ( ! modula_e2e_store_package_recovery( $state, $key ) ) {
 		WP_CLI::error( 'Could not persist Pro link restoration; retaining recovery lock.' );
 	}
 }
@@ -47,7 +62,7 @@ if ( 'pro-package-prepare' === $action ) {
 	}
 	$state['pro_package'] = array( 'root' => $root, 'link' => $link, 'original_root' => realpath( $link ), 'original_target' => readlink( $link ), 'temporary_link' => $temp );
 	// Persist recovery before changing the link, including interrupted preparation.
-	if ( ! update_option( $key, $state, false ) || get_option( $key ) !== $state ) {
+	if ( ! modula_e2e_store_package_recovery( $state, $key ) ) {
 		WP_CLI::error( 'Could not persist Pro package recovery metadata; plugin link unchanged.' );
 	}
 	if ( ! symlink( $root, $temp ) || ! rename( $temp, $link ) ) {

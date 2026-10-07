@@ -9,7 +9,7 @@
 
 $core = rtrim( $argv[1], '/\\' ) . '/';
 $mode = $argv[2];
-$repo = dirname( __DIR__, 3 ) . '/';
+$repo = rtrim( $argv[3] ?? dirname( __DIR__, 3 ), '/\\' ) . '/';
 define( 'ABSPATH', $core );
 define( 'WPINC', 'wp-includes' );
 define( 'WP_DEBUG', false );

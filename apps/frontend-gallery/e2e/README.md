@@ -545,6 +545,21 @@ and exact limits; it does not prove a full installed 6.9 site, authenticated
 actors, successful data reads or full plugin operation without the API. Keep
 these limits distinct from the real current-core native/MCP journey above.
 
+Add `--plugin /absolute/path/to/extracted/modula-best-grid-gallery` to load the
+same probes from an actual Lite release ZIP. The JSON records the selected
+directory and hashes selected plugin source files; an invalid package path fails
+instead of falling back to the checkout. This remains a component probe, not an
+installed packaged-Lite site. For installed Pro package coverage, use the shared
+runner's `--pro-package` option with focused native/MCP scenarios. Record both ZIP
+hashes and compare packaged PHP files with the site checkout before combining
+those results; package component and installed integration evidence have
+different limits.
+
+The package bootstrap assertion uses the existing request-scoped `baseline`
+policy fixture to enable Albums under its included plan. This verifies actual
+packaged initialization even when the site's saved extensions are disabled;
+it does not change those saved options or the policies of subsequent scenarios.
+
 ### Creation, publication and durable recovery
 
 Use `--spec abilities-creation.spec.cjs` for native/MCP Beta creation from existing
@@ -1221,10 +1236,13 @@ it does not claim coverage of a particular historical 2.x package.
 
 Abilities register whenever the native API is present. Free gallery discovery, read, create and recovery stay available without Pro. Incompatible or incomplete Pro packages keep those Lite operations registered and advertise unavailable premium families. Lite alone, the 3.0.10 snapshot, and the synthetic below-floor package must not crash or replace free operations. Native checks initialize `wp_get_abilities()` without MCP, inspect all
 discovery pages and site settings without network refresh, refuse unsupported
-writes before admission, create a published gallery, preserve an existing gallery
-read, and update an independent Lite setting. Authenticated official MCP
-discovery and gallery reads agree with those native results. Public checks cover
-rendered HTML, not the complete historical JavaScript asset/runtime matrix.
+writes before effects while retaining authorized feature refusals, create a
+published gallery, preserve an existing gallery read, and update an independent
+Lite setting. Authenticated official MCP discovery and gallery reads agree with
+those native results. Native extension/Instagram/watermark refusals also verify
+unchanged public replay, changed-input identity conflicts and unchanged saved
+extension/file state. Public checks cover rendered HTML, not the complete
+historical JavaScript asset/runtime matrix.
 
 Inspect `pro-package.json`, `<profile>-native.json`, `<profile>-http.json`,
 `assets.json`, `cleanup.json`, and `debug-log.json`. Historical debug.log is retained;

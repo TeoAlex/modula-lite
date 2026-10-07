@@ -18,6 +18,42 @@ function compatibility_call( $name, $input = array() ) {
 	compatibility_check( (bool) $ability, 'Ability registered: ' . $name );
 	return $ability->execute( $input );
 }
+
+/**
+ * Assert the current durable refusal contract against an incomplete Pro package.
+ *
+ * @param array  $input     Authorized, structurally valid mutation input.
+ * @param string $operation Canonical operation name.
+ */
+function modula_e2e_assert_retained_refusal( array $input, string $operation ): void {
+	$request = $input['request_id'];
+	$record  = Requests::record( $request );
+	$stored  = Requests::stored_result( $request );
+	compatibility_check(
+		'rejected' === ( $record['status'] ?? '' ) && $operation === ( $record['operation'] ?? '' ) && 'feature_unavailable' === ( $stored['code'] ?? '' ),
+		'Authorized feature refusal retains a terminal identity and result.'
+	);
+	$ability = wp_get_ability( $operation );
+	compatibility_check( (bool) $ability, 'Retained refusal operation remains callable.' );
+	$replay = $ability->execute( $input );
+	compatibility_check(
+		is_array( $replay ) && 'rejected' === ( $replay['status'] ?? '' ) && $stored['blockers'] === ( $replay['blockers'] ?? null ),
+		'Public replay preserves the original feature refusal.'
+	);
+	$changed             = $input;
+	$changed['revision'] = str_repeat( '0', 64 ) === $input['revision'] ? str_repeat( '1', 64 ) : str_repeat( '0', 64 );
+	$conflict            = $ability->execute( $changed );
+	compatibility_check(
+		is_array( $conflict ) && 'conflict' === ( $conflict['status'] ?? '' ) && 'request_payload_mismatch' === ( $conflict['code'] ?? '' ),
+		'Terminal refusal identity cannot be reused for changed input.'
+	);
+	$current_record = Requests::record( $request );
+	$current_stored = Requests::stored_result( $request );
+	compatibility_check(
+		$record === $current_record && $stored === $current_stored,
+		'Replay and changed-input refusal leave retained history unchanged.'
+	);
+}
 $network      = 0;
 $deny_network = static function () use ( &$network ) {
 	++$network;
@@ -103,7 +139,9 @@ if ( $unsupported || 'missing-cache' === $profile ) {
 	$modula_direct = class_exists( '\Modula_Pro\Abilities\Site_Executor' )
 		? \Modula_Pro\Abilities\Site_Executor::run( Site_Settings::EXTENSION, $input )
 		: \Modula\V2\Abilities\Site_Explanation::handler( Site_Settings::EXTENSION )( $input );
-	compatibility_check( is_array( $modula_direct ) && 'rejected' === $modula_direct['status'] && get_option( 'modula_pro_active_extensions' ) === $before && null === Requests::record( $input['request_id'] ), 'Execution rechecks compatibility before admission or mutation.' );
+	compatibility_check( is_array( $modula_direct ) && 'rejected' === $modula_direct['status'] && get_option( 'modula_pro_active_extensions' ) === $before, 'Execution rechecks compatibility before any extension effect.' );
+	modula_e2e_assert_retained_refusal( $input, Site_Settings::EXTENSION );
+	compatibility_check( get_option( 'modula_pro_active_extensions' ) === $before, 'Refusal replay does not toggle extensions.' );
 }
 $catalog = json_decode( file_get_contents( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json' ), true );
 $id      = $catalog['galleries']['visible']['id'];
@@ -125,13 +163,17 @@ if ( in_array( $profile, array( 'missing-uploader', 'missing-watermark' ), true 
 		$denied     = class_exists( '\Modula_Pro\Extensions\Instagram\Abilities\Instagram_Executor' )
 			? \Modula_Pro\Extensions\Instagram\Abilities\Instagram_Executor::run( \Modula\V2\Abilities\Instagram::SYNC, $sync_input )
 			: \Modula\V2\Abilities\Instagram_Explanation::handler( \Modula\V2\Abilities\Instagram::SYNC )( $sync_input );
-		compatibility_check( is_array( $denied ) && 'rejected' === $denied['status'] && null === Requests::record( $sync_input['request_id'] ) && $hash === hash_file( 'sha256', $file ), 'Missing Instagram uploader refuses execution before admission and file mutation.' );
+		compatibility_check( is_array( $denied ) && 'rejected' === $denied['status'], 'Missing Instagram uploader refuses execution.' );
+		modula_e2e_assert_retained_refusal( $sync_input, \Modula\V2\Abilities\Instagram::SYNC );
 	} else {
 		$denied = class_exists( '\Modula_Pro\Extensions\Watermark\Abilities\Watermark_Executor' )
 			? \Modula_Pro\Extensions\Watermark\Abilities\Watermark_Executor::run( \Modula\V2\Abilities\Watermark::REMOVE, $input )
 			: \Modula\V2\Abilities\Watermark_Explanation::handler( \Modula\V2\Abilities\Watermark::REMOVE )( $input );
-		compatibility_check( is_array( $denied ) && 'rejected' === $denied['status'] && null === Requests::record( $input['request_id'] ) && $hash === hash_file( 'sha256', $file ), 'Missing watermark methods refuse execution before admission and file mutation.' );
+		compatibility_check( is_array( $denied ) && 'rejected' === $denied['status'], 'Missing watermark methods refuse execution.' );
+		modula_e2e_assert_retained_refusal( $input, \Modula\V2\Abilities\Watermark::REMOVE );
 	}
+	$modula_current_hash = hash_file( 'sha256', $file );
+	compatibility_check( $hash === $modula_current_hash, 'Unavailable effect and retained replay preserve file bytes.' );
 }
 $before = get_post_meta( $id );
 $read   = compatibility_call( 'read-gallery', array( 'id' => $id ) );

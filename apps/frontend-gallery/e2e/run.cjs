@@ -406,9 +406,13 @@ async function main() {
 					wordpress('mode', { MODULA_E2E_MODE: mode })
 				);
 				if (packageRoot && mode === 'pro') {
+					// Package boot needs the owned policy fixture even for browser-only specs.
+					wordpress('abilities-transport-prepare');
 					write(
 						'pro/package-bootstrap.json',
-						wordpress('pro-package-check')
+						wordpress('pro-package-check', {
+							MODULA_E2E_POLICY: 'baseline',
+						})
 					);
 				}
 				if (
