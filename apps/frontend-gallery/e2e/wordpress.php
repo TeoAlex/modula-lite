@@ -281,6 +281,11 @@ if ( 'abilities-transport-prepare' === $action ) {
 	return;
 }
 
+if ( 'abilities-provider-policy' === $action ) {
+	require __DIR__ . '/abilities-provider-policy.php';
+	return;
+}
+
 if ( 'abilities-pro-compatibility-prepare' === $action ) {
 	$state['pro_compatibility_root'] = getenv( 'MODULA_E2E_RUN_DIR' );
 	foreach ( array( 'modula_image_licensing_option', 'modula_pro_active_extensions', 'modula_pro_current_plan', 'modula_pro_license_data' ) as $option ) {
@@ -745,7 +750,7 @@ update_post_meta(
 );
 
 // Real WP post update without classic modula-settings: password callback must not clear the gate.
-if ( class_exists( '\Modula_Pro\Extensions\Password_Protect\Albums\Password_Protect' ) ) {
+if ( get_post_type_object( 'modula-album' ) && class_exists( '\Modula_Pro\Extensions\Password_Protect\Albums\Password_Protect' ) ) {
 	$protect = \Modula_Pro\Extensions\Password_Protect\Albums\Password_Protect::get_instance();
 	$prior_post = $_POST;
 	$_POST      = array();

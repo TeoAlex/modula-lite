@@ -759,6 +759,7 @@ when the attachment no longer exists. The common 30-day retention applies.
 - `modula/read-site-settings` requires `manage_options`. It returns a closed
   `settings` projection, `revision`, Compatible Pro availability, stored
   `license_status`/`license_source` and extension `available`/`enabled` flags.
+  Optional extension `service_ready` reports inspection of its service contract.
   It never refreshes a license, repairs configuration or activates an extension.
 - `modula/update-site-settings` takes `request_id`, `revision`, and a sparse
   `settings` object. All requested fields must validate before writes. Unknown
@@ -1365,3 +1366,24 @@ routes tool images to its model. Clients must support MCP image content.
 
 Selection orchestration, scope boundaries, per-target policy and recovery are
 documented in [the agent image-text workflow](agent-image-text-workflow.md).
+
+### Provider resolution and family policy
+
+Provider protocol 1 validates identity, the strict integer protocol, active
+operation membership, callable input arity/type and the owning family's executor
+readiness before selecting an executor. Lite explanation contributions are
+marked `explanatory` and fill only operations without an accepted executor.
+Malformed, partial and unsupported providers cannot hide those explanations.
+Duplicate executors keep the first accepted contribution; diagnostics are capped
+at 50 entries and never include callback objects or requested inputs. Resolution,
+including an empty result, is stable until a new direct registration contribution
+invalidates that request's context.
+
+Each family declares `executor_ready` and additional `blockers` alongside its
+existing permission, features, dependency and destructive metadata.
+`Operation_Table` combines independent checks instead of dropping a restriction.
+Discovery and protected provider admission consume the same declarations and
+recheck current policy; unknown operation identities fail closed. Folders host
+entitlement remains distinct from extension-plan entitlement. Missing executors
+and rejected providers produce technical package/service guidance when applicable.
+Inspection does not invoke executors, refresh licenses or initialize services.

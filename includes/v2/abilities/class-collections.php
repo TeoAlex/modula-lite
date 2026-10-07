@@ -60,6 +60,12 @@ final class Collections {
 		return array_fill_keys( self::premium(), array( 'run' => 2 ) );
 	}
 
+	/** Inspect the executor signature without constructing a service. */
+	public static function executor_ready( string $name ): bool {
+		$methods = self::executor_methods();
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Abilities\Collection_Executor', $methods[ $name ] );
+	}
+
 	public static function mutations(): array {
 		return array( 'modula/create-collection', 'modula/update-collection', self::DELETE, 'modula/add-collection-member', 'modula/remove-collection-member', 'modula/add-favorite', 'modula/remove-favorite' );
 	}
@@ -72,6 +78,18 @@ final class Collections {
 		}
 		return $out + Collection_Explanation::callbacks_for( self::premium() );
 	}
+	/** Additional host requirements; inspection never initializes services or changes entitlement. */
+	public static function blockers( string $name, array $snapshot ): array {
+		$blockers = array();
+		if ( ! Folders_Dependency::available( 'collections' ) ) {
+			$blockers[] = Availability::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
+		}
+		if ( 'compatible' === $snapshot['pro_state'] && Folders_Dependency::loaded() && ! self::entitled() ) {
+			$blockers[] = Availability::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Folders entitlement is required for collections. Favorites and ordinary media folders stay available without that entitlement.', 'modula-best-grid-gallery' ) );
+		}
+		return $blockers;
+	}
+
 	public static function abilities(): array {
 		$by_name = array(
 			self::DELETE => array( 'destructive' => true ),
@@ -79,8 +97,10 @@ final class Collections {
 		foreach ( self::premium() as $name ) {
 			$by_name[ $name ] = array_merge(
 				array(
-					'requires_pro' => true,
-					'permission'   => array( self::class, 'can_invoke' ),
+					'requires_pro'   => true,
+					'blockers'       => array( self::class, 'blockers' ),
+					'executor_ready' => array( self::class, 'executor_ready' ),
+					'permission'     => array( self::class, 'can_invoke' ),
 				),
 				isset( $by_name[ $name ] ) ? $by_name[ $name ] : array()
 			);

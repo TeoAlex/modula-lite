@@ -40,7 +40,9 @@ if ( ! $activates ) {
 $discovery = compatibility_call( 'discover', array( 'per_page' => 100 ) );
 $settings  = compatibility_call( 'read-site-settings' );
 remove_filter( 'pre_http_request', $deny_network );
-compatibility_check( ! is_wp_error( $discovery ) && ! is_wp_error( $settings ) && 0 === $network, 'Registry, discovery and site reads succeed without provider calls.' );
+compatibility_check( ! is_wp_error( $discovery ), 'Discovery validates: ' . ( is_wp_error( $discovery ) ? $discovery->get_error_code() : 'valid' ) );
+compatibility_check( ! is_wp_error( $settings ), 'Site reads validate: ' . ( is_wp_error( $settings ) ? $settings->get_error_code() : 'valid' ) );
+compatibility_check( 0 === $network, 'Discovery and reads avoid providers. Observed calls: ' . $network );
 $rows = $discovery['operations'];
 for ( $page = 2; $page <= $discovery['total_pages']; ++$page ) {
 	$next = compatibility_call(
@@ -98,8 +100,10 @@ if ( $unsupported || 'missing-cache' === $profile ) {
 	);
 	$denied = compatibility_call( 'set-extension', $input );
 	compatibility_check( is_wp_error( $denied ) || 'succeeded' !== ( $denied['status'] ?? '' ), 'Unavailable extension write is refused.' );
-	$direct = Site_Settings::extension( $input );
-	compatibility_check( 'forbidden' === $direct['status'] && $before === get_option( 'modula_pro_active_extensions' ) && null === Requests::record( $input['request_id'] ), 'Execution rechecks compatibility before admission or mutation.' );
+	$modula_direct = class_exists( '\Modula_Pro\Abilities\Site_Executor' )
+		? \Modula_Pro\Abilities\Site_Executor::run( Site_Settings::EXTENSION, $input )
+		: \Modula\V2\Abilities\Site_Explanation::handler( Site_Settings::EXTENSION )( $input );
+	compatibility_check( is_array( $modula_direct ) && 'rejected' === $modula_direct['status'] && get_option( 'modula_pro_active_extensions' ) === $before && null === Requests::record( $input['request_id'] ), 'Execution rechecks compatibility before admission or mutation.' );
 }
 $catalog = json_decode( file_get_contents( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json' ), true );
 $id      = $catalog['galleries']['visible']['id'];
@@ -162,6 +166,7 @@ modula_e2e_output(
 		'abilities_active'  => true,
 		'registry_count'    => count( $names ),
 		'features'          => $discovery['features'],
+		'settings'          => compatibility_call( 'read-site-settings' ),
 		'operations'        => $operations,
 		'notice'            => false,
 		'created'           => $created['gallery']['id'],

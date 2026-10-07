@@ -26,9 +26,10 @@ final class Site_Settings {
 			),
 			array(
 				self::EXTENSION => array(
-					'permission'   => array( self::class, 'can_manage' ),
-					'available'    => array( self::class, 'extension_executable' ),
-					'requires_pro' => true,
+					'permission'     => array( self::class, 'can_manage' ),
+					'available'      => array( self::class, 'extension_executable' ),
+					'requires_pro'   => true,
+					'executor_ready' => array( self::class, 'executor_ready' ),
 				),
 			)
 		);
@@ -74,6 +75,12 @@ final class Site_Settings {
 		return array(
 			self::EXTENSION => array( 'run' => 2 ),
 		);
+	}
+
+	/** Inspect the executor signature without constructing a service. */
+	public static function executor_ready( string $name ): bool {
+		$methods = self::executor_methods();
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Abilities\Site_Executor', $methods[ $name ] );
 	}
 
 	public static function boot(): void {
@@ -211,8 +218,9 @@ final class Site_Settings {
 		);
 		$feature = Contract::object(
 			array(
-				'available' => array( 'type' => 'boolean' ),
-				'enabled'   => array( 'type' => 'boolean' ),
+				'available'     => array( 'type' => 'boolean' ),
+				'enabled'       => array( 'type' => 'boolean' ),
+				'service_ready' => array( 'type' => 'boolean' ),
 			),
 			array( 'available', 'enabled' )
 		);

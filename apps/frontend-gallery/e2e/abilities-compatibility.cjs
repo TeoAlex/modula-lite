@@ -62,7 +62,7 @@ const pluginSha256 = Object.fromEntries(
 			.digest('hex'),
 	])
 );
-const probes = ['absent', 'native'].map((mode) =>
+const probes = ['absent', 'native', 'empty'].map((mode) =>
 	JSON.parse(
 		execFileSync(
 			php,

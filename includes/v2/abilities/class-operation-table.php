@@ -32,7 +32,7 @@ final class Operation_Table {
 	 * Union family tables. Duplicate names keep the first execute and combine restrictions.
 	 *
 	 * @param array<int,class-string> $owners
-	 * @return array<string,array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable}>
+	 * @return array<string,array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable,executor_checks:array<int,callable>,blocker_checks:array<int,callable>}>
 	 */
 	public static function collect( array $owners ): array {
 		$table = array();
@@ -57,54 +57,56 @@ final class Operation_Table {
 
 	/**
 	 * @param array<string,mixed> $row
-	 * @return array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable}
+	 * @return array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable,executor_checks:array<int,callable>,blocker_checks:array<int,callable>}
 	 */
 	private static function normalize( array $row ): array {
 		$gates = array();
 		if ( isset( $row['available'] ) && is_callable( $row['available'] ) ) {
 			$gates[] = $row['available'];
 		}
-		if ( isset( $row['gates'] ) && is_array( $row['gates'] ) ) {
-			foreach ( $row['gates'] as $gate ) {
-				if ( is_callable( $gate ) ) {
-					$gates[] = $gate;
-				}
+		$candidate_gates = is_array( $row['gates'] ?? null ) ? $row['gates'] : array();
+		foreach ( $candidate_gates as $gate ) {
+			if ( is_callable( $gate ) ) {
+				$gates[] = $gate;
 			}
 		}
-		$features = array();
-		if ( isset( $row['features'] ) && is_array( $row['features'] ) ) {
-			foreach ( $row['features'] as $feature ) {
-				if ( is_string( $feature ) && '' !== $feature ) {
-					$features[] = $feature;
-				}
+		$features           = array();
+		$candidate_features = is_array( $row['features'] ?? null ) ? $row['features'] : array();
+		foreach ( $candidate_features as $feature ) {
+			if ( is_string( $feature ) && '' !== $feature ) {
+				$features[] = $feature;
 			}
 		}
 		$permission = isset( $row['permission'] ) && is_callable( $row['permission'] ) ? $row['permission'] : null;
 		$mcp_public = isset( $row['mcp_public'] ) && is_callable( $row['mcp_public'] ) ? $row['mcp_public'] : null;
 		$dependency = isset( $row['dependency'] ) && is_string( $row['dependency'] ) ? $row['dependency'] : '';
 		return array(
-			'execute'      => $row['execute'],
-			'permission'   => $permission,
-			'gates'        => $gates,
-			'destructive'  => ! empty( $row['destructive'] ),
-			'outcome'      => ! empty( $row['outcome'] ),
-			'features'     => $features,
-			'requires_pro' => ! empty( $row['requires_pro'] ),
-			'dependency'   => $dependency,
-			'mcp_public'   => $mcp_public,
+			'executor_checks' => isset( $row['executor_ready'] ) && is_callable( $row['executor_ready'] ) ? array( $row['executor_ready'] ) : array(),
+			'blocker_checks'  => isset( $row['blockers'] ) && is_callable( $row['blockers'] ) ? array( $row['blockers'] ) : array(),
+			'execute'         => $row['execute'],
+			'permission'      => $permission,
+			'gates'           => $gates,
+			'destructive'     => ! empty( $row['destructive'] ),
+			'outcome'         => ! empty( $row['outcome'] ),
+			'features'        => $features,
+			'requires_pro'    => ! empty( $row['requires_pro'] ),
+			'dependency'      => $dependency,
+			'mcp_public'      => $mcp_public,
 		);
 	}
 
 	/**
-	 * @param array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable} $kept
-	 * @param array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable} $incoming
-	 * @return array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable}
+	 * @param array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable,executor_checks:array<int,callable>,blocker_checks:array<int,callable>} $kept
+	 * @param array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable,executor_checks:array<int,callable>,blocker_checks:array<int,callable>} $incoming
+	 * @return array{execute:callable,permission:?callable,gates:array<int,callable>,destructive:bool,outcome:bool,features:array<int,string>,requires_pro:bool,dependency:string,mcp_public:?callable,executor_checks:array<int,callable>,blocker_checks:array<int,callable>}
 	 */
 	private static function combine( array $kept, array $incoming ): array {
-		$kept['destructive']  = $kept['destructive'] || $incoming['destructive'];
-		$kept['outcome']      = $kept['outcome'] || $incoming['outcome'];
-		$kept['requires_pro'] = $kept['requires_pro'] || $incoming['requires_pro'];
-		$kept['features']     = array_values( array_unique( array_merge( $kept['features'], $incoming['features'] ) ) );
+		$kept['executor_checks'] = array_merge( $kept['executor_checks'], $incoming['executor_checks'] );
+		$kept['blocker_checks']  = array_merge( $kept['blocker_checks'], $incoming['blocker_checks'] );
+		$kept['destructive']     = $kept['destructive'] || $incoming['destructive'];
+		$kept['outcome']         = $kept['outcome'] || $incoming['outcome'];
+		$kept['requires_pro']    = $kept['requires_pro'] || $incoming['requires_pro'];
+		$kept['features']        = array_values( array_unique( array_merge( $kept['features'], $incoming['features'] ) ) );
 		if ( '' === $kept['dependency'] ) {
 			$kept['dependency'] = $incoming['dependency'];
 		}

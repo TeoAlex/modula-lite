@@ -27,12 +27,24 @@ final class Albums {
 		);
 	}
 
+	/** Readiness belongs to the family, including its per-operation signature. */
+	public static function executor_ready( string $name ): bool {
+		$methods = array(
+			self::LIST   => array( 'listing' => 1 ),
+			self::READ   => array( 'read' => 1 ),
+			self::CREATE => array( 'create' => 1 ),
+			self::UPDATE => array( 'update' => 1 ),
+		);
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Extensions\Albums\Abilities\Album_Executor', $methods[ $name ] );
+	}
+
 	public static function abilities(): array {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'available' => array( self::class, 'available' ),
-				'features'  => array( 'modula-albums' ),
+				'available'      => array( self::class, 'available' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'features'       => array( 'modula-albums' ),
 			)
 		);
 	}

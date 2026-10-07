@@ -25,18 +25,9 @@ final class Video {
 		return array_fill_keys( self::names(), array( 'run' => 2 ) );
 	}
 	/**
-	 * A disabled or incompatible video package is already explained elsewhere.
-	 * Only an enabled, contract-ready package must expose this executor.
+	 * Inspect only the declared executor signature; feature blockers are assessed separately.
 	 */
 	public static function executor_ready( string $name ): bool {
-		if ( ! Pro_Dependency::extension_contract( 'modula-video' ) ) {
-			return true;
-		}
-		$status = Pro_Dependency::extensions();
-		$row    = $status['modula-video'] ?? null;
-		if ( ! is_array( $row ) || empty( $row['enabled'] ) ) {
-			return true;
-		}
 		$methods = self::executor_methods();
 		if ( ! isset( $methods[ $name ] ) ) {
 			return false;
@@ -50,8 +41,9 @@ final class Video {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'available' => array( self::class, 'available' ),
-				'features'  => array( 'modula-video' ),
+				'available'      => array( self::class, 'available' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'features'       => array( 'modula-video' ),
 			)
 		);
 	}

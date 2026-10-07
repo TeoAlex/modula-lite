@@ -191,3 +191,83 @@ add_action( 'user_register', static function ( $id ) {
 		update_user_meta( $id, '_modula_wordpress_e2e_run', $run );
 	}
 } );
+
+// Provider/policy profiles share this MU fixture's owned token and lifecycle.
+$modula_policy_lock    = get_option( 'modula_wordpress_e2e_lock' );
+$modula_policy_token   = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_RUN' ) : sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' ) );
+$modula_policy_profile = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_POLICY' ) : sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_POLICY'] ?? '' ) );
+if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_lock['run'] && in_array( $modula_policy_profile, array( 'baseline', 'unsupported', 'non-callable', 'partial', 'duplicate', 'plan-excluded', 'disabled', 'compound', 'folders-missing' ), true ) ) {
+	// Establish an available control independently of the user's saved enablement.
+	add_filter(
+		'pre_option_modula_pro_current_plan',
+		static function () use ( $modula_policy_profile ) {
+			return in_array( $modula_policy_profile, array( 'plan-excluded', 'compound' ), true ) ? 'starter' : 'business';
+		}
+	);
+	add_filter(
+		'pre_option_modula_pro_active_extensions',
+		static function () use ( $modula_policy_profile ) {
+			return in_array( $modula_policy_profile, array( 'disabled', 'compound' ), true ) ? array() : array( 'modula-albums', 'modula-defaults' );
+		}
+	);
+	if ( in_array( $modula_policy_profile, array( 'unsupported', 'non-callable', 'partial', 'duplicate' ), true ) ) {
+		add_filter(
+			'modula_ability_provider_contributions',
+			static function ( $contributions ) use ( $modula_policy_profile ) {
+				$name = \Modula\V2\Abilities\Albums::LIST;
+				if ( 'duplicate' === $modula_policy_profile ) {
+					$contributions[] = array(
+						'provider'   => 'modula-e2e-duplicate',
+						'protocol'   => \Modula\V2\Abilities\Providers::PROTOCOL,
+						'operations' => array(
+							\Modula\V2\Abilities\Integration::READ_GALLERY => array(
+								'execute' => static function () {
+									throw new RuntimeException( 'Duplicate executor ran.' );
+								},
+							),
+						),
+					);
+					return $contributions;
+				}
+				foreach ( $contributions as &$contribution ) {
+					if ( empty( $contribution['explanatory'] ) ) {
+						unset( $contribution['operations'][ $name ] );
+					}
+				}
+				unset( $contribution );
+				if ( 'partial' === $modula_policy_profile ) {
+					return $contributions;
+				}
+				$contributions[] = array(
+					'provider'   => 'modula-e2e-rejected',
+					'protocol'   => 'unsupported' === $modula_policy_profile ? 99 : \Modula\V2\Abilities\Providers::PROTOCOL,
+					'operations' => array(
+						$name => array(
+							'execute' => 'non-callable' === $modula_policy_profile ? 'missing_modula_executor' : static function () {
+								throw new RuntimeException( 'Rejected executor ran.' );
+							},
+						),
+					),
+				);
+				return $contributions;
+			},
+			200
+		);
+	}
+}
+unset( $modula_policy_lock, $modula_policy_token, $modula_policy_profile );
+
+// Revoke only a run-owned gallery after discovery, without changing a user's role.
+add_filter(
+	'map_meta_cap',
+	static function ( $caps, $cap, $user_id, $args ) {
+		$modula_lock   = get_option( 'modula_wordpress_e2e_lock' );
+		$modula_target = absint( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_DENY_TARGET'] ?? 0 ) );
+		if ( 'edit_post' === $cap && 0 < $modula_target && (int) ( $args[0] ?? 0 ) === $modula_target && is_array( $modula_lock ) && sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' ) ) === $modula_lock['run'] && get_post_meta( $modula_target, '_modula_wordpress_e2e_run', true ) === $modula_lock['run'] ) {
+			return array( 'do_not_allow' );
+		}
+		return $caps;
+	},
+	100,
+	4
+);

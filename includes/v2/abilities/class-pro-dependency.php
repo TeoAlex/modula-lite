@@ -69,62 +69,16 @@ final class Pro_Dependency {
 			false
 		);
 	}
-	/**
-	 * True when this operation has no separate host executor, or that executor is present.
-	 * Missing classes stay explanatory; this does not construct them.
-	 */
+	/** Consume only readiness checks declared by the owning operation family. */
 	public static function host_executor_ready( string $name ): bool {
-		$intake = Intake::executor_methods();
-		if ( isset( $intake[ $name ] ) ) {
-			return self::methods( '\Modula_Pro\Abilities\Intake_Executor', $intake[ $name ] );
+		$row = Integration::operation( $name );
+		if ( ! $row ) {
+			return false;
 		}
-		$collections = Collections::executor_methods();
-		if ( isset( $collections[ $name ] ) ) {
-			return self::methods( '\Modula_Pro\Abilities\Collection_Executor', $collections[ $name ] );
-		}
-		$storage = Storage::executor_methods();
-		if ( isset( $storage[ $name ] ) ) {
-			return self::methods( '\Modula_Pro\Abilities\Storage_Executor', $storage[ $name ] );
-		}
-		$transfers = Transfers::executor_methods();
-		if ( isset( $transfers[ $name ] ) ) {
-			return self::methods( '\Modula_Pro\Abilities\Transfer_Executor', $transfers[ $name ] );
-		}
-		$bound = Bound::executor_methods();
-		if ( isset( $bound[ $name ] ) ) {
-			return self::methods( '\Modula_Pro\Abilities\Bound_Executor', $bound[ $name ] );
-		}
-		$video = Video::executor_methods();
-		if ( isset( $video[ $name ] ) ) {
-			return Video::executor_ready( $name );
-		}
-		$instagram = Instagram::executor_methods();
-		if ( isset( $instagram[ $name ] ) ) {
-			return Instagram::executor_ready( $name );
-		}
-		$watermark = Watermark::executor_methods();
-		if ( isset( $watermark[ $name ] ) ) {
-			return Watermark::executor_ready( $name );
-		}
-		$proofing = Proofing::executor_methods();
-		if ( isset( $proofing[ $name ] ) ) {
-			return Proofing::executor_ready( $name );
-		}
-		$selections = Proofing_Selections::executor_methods();
-		if ( isset( $selections[ $name ] ) ) {
-			return Proofing_Selections::executor_ready( $name );
-		}
-		$clients = Proofing_Clients::executor_methods();
-		if ( isset( $clients[ $name ] ) ) {
-			return Proofing_Clients::executor_ready( $name );
-		}
-		$email = Proofing_Email::executor_methods();
-		if ( isset( $email[ $name ] ) ) {
-			return Proofing_Email::executor_ready( $name );
-		}
-		$site = Site_Settings::executor_methods();
-		if ( isset( $site[ $name ] ) ) {
-			return self::methods( '\Modula_Pro\Abilities\Site_Executor', $site[ $name ] );
+		foreach ( $row['executor_checks'] as $check ) {
+			if ( ! $check( $name ) ) {
+				return false;
+			}
 		}
 		return true;
 	}

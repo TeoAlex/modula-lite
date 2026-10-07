@@ -5,20 +5,33 @@ namespace Modula\V2\Abilities;
 defined( 'ABSPATH' ) || exit;
 
 final class Album_Members {
-	public const OPERATION = 'modula/update-album-members';
+	public const READ       = 'modula/read-album-members';
+	public const CANDIDATES = 'modula/list-album-member-candidates';
+	public const OPERATION  = 'modula/update-album-members';
 
 	public static function callbacks(): array {
 		return Album_Explanation::callbacks_for(
-			array( 'modula/read-album-members', 'modula/list-album-member-candidates', self::OPERATION )
+			array( self::READ, self::CANDIDATES, self::OPERATION )
 		);
+	}
+
+	/** Readiness belongs to the family, including its per-operation signature. */
+	public static function executor_ready( string $name ): bool {
+		$methods = array(
+			self::READ       => array( 'read' => 1 ),
+			self::CANDIDATES => array( 'candidates' => 1 ),
+			self::OPERATION  => array( 'execute' => 1 ),
+		);
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Extensions\Albums\Abilities\Member_Executor', $methods[ $name ] );
 	}
 
 	public static function abilities(): array {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'available' => array( Albums::class, 'available' ),
-				'features'  => array( 'modula-albums' ),
+				'available'      => array( Albums::class, 'available' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'features'       => array( 'modula-albums' ),
 			)
 		);
 	}
@@ -90,8 +103,8 @@ final class Album_Members {
 			array( 'id', 'itemType', 'title' )
 		);
 		$inputs      = array(
-			'modula/read-album-members'           => Contract::object( array( 'id' => $id ), array( 'id' ) ),
-			'modula/list-album-member-candidates' => Contract::object(
+			self::READ       => Contract::object( array( 'id' => $id ), array( 'id' ) ),
+			self::CANDIDATES => Contract::object(
 				array(
 					'id'     => $id,
 					'search' => array(
@@ -101,7 +114,7 @@ final class Album_Members {
 				) + Contract::pagination(),
 				array( 'id' )
 			),
-			self::OPERATION                       => Contract::object(
+			self::OPERATION  => Contract::object(
 				array(
 					'request_id' => Contract::request_id_schema(),
 					'id'         => $id,
@@ -118,7 +131,7 @@ final class Album_Members {
 		$out         = array();
 		foreach ( $inputs as $name => $input ) {
 			$output = self::OPERATION === $name ? Contract::outcome_schema() : Contract::admitting( $result );
-			if ( 'modula/list-album-member-candidates' === $name ) {
+			if ( self::CANDIDATES === $name ) {
 				$output = Contract::admitting(
 					Contract::object(
 						Contract::page_output() + array(

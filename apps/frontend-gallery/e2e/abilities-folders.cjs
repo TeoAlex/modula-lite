@@ -20,17 +20,28 @@ module.exports = async ({ wordpress, write, env, runDir }) => {
 				wordpress('abilities-transport-prepare');
 				let session;
 				let profile = 'available';
-				async function rpc(method, params) {
-					const response = await http.post('/wp-json/mcp/mcp-adapter-default-server', {
-						headers: { 'X-WP-Nonce': nonce, 'X-Modula-E2E-Run': run, 'X-Modula-E2E-Folders': profile, ...(session ? { 'Mcp-Session-Id': session } : {}) },
-						data: { jsonrpc: '2.0', id: 1, method, params },
-					});
+				const rpc = async (method, params) => {
+					const response = await http.post(
+						'/wp-json/mcp/mcp-adapter-default-server',
+						{
+							headers: {
+								'X-WP-Nonce': nonce,
+								'X-Modula-E2E-Run': run,
+								'X-Modula-E2E-Folders': profile,
+								'MCP-Protocol-Version': '2025-06-18',
+								...(session
+									? { 'Mcp-Session-Id': session }
+									: {}),
+							},
+							data: { jsonrpc: '2.0', id: 1, method, params },
+						}
+					);
 					assert.equal(response.status(), 200, await response.text());
 					session = response.headers()['mcp-session-id'] || session;
 					const body = await response.json();
 					assert.equal(body.error, undefined, JSON.stringify(body));
 					return body.result;
-				}
+				};
 				function data(result) {
 					if (result.structuredContent) return result.structuredContent;
 					try { return JSON.parse(result.content[0].text); } catch { return { success: false, message: result.content[0].text }; }
@@ -66,7 +77,10 @@ module.exports = async ({ wordpress, write, env, runDir }) => {
 					assert.notEqual(adapterCatalog.success, false);
 					const advertised = (adapterCatalog.abilities || adapterCatalog.data?.abilities || []).map((op) => op.name);
 					assert.equal(advertised.includes('modula/list-media-folders'), available);
-					assert.equal(advertised.includes('modula/list-collections'), available && mode === 'pro');
+					assert.equal(
+						advertised.includes('modula/list-collections'),
+						true
+					);
 					assert.equal(advertised.includes('modula/read-attachment-usage'), profile === 'available');
 					const input = { request_id: `${run}-${mode}-${profile}-http`, title: `${run}-${mode}-${profile}`, status: 'draft', attachment_ids: [attachment] };
 					const created = await call('create-gallery', input);

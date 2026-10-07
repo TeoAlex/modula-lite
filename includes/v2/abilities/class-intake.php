@@ -31,6 +31,12 @@ final class Intake {
 		);
 	}
 
+	/** Inspect the executor signature without constructing a service. */
+	public static function executor_ready( string $name ): bool {
+		$methods = self::executor_methods();
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Abilities\Intake_Executor', $methods[ $name ] );
+	}
+
 	public static function operations(): array {
 		return array( self::UPLOAD, self::ZIP, Server_Import::IMPORT );
 	}
@@ -59,17 +65,19 @@ final class Intake {
 			'available'  => array( self::class, 'can_upload' ),
 		);
 		$premium = array(
-			'permission'   => array( self::class, 'can_upload' ),
-			'requires_pro' => true,
-			'gates'        => array(
+			'permission'     => array( self::class, 'can_upload' ),
+			'requires_pro'   => true,
+			'executor_ready' => array( self::class, 'executor_ready' ),
+			'gates'          => array(
 				array( self::class, 'can_upload' ),
 				array( self::class, 'editor_entitled' ),
 			),
 		);
 		$import  = array(
-			'permission'   => array( Server_Import::class, 'can_import' ),
-			'requires_pro' => true,
-			'gates'        => array(
+			'permission'     => array( Server_Import::class, 'can_import' ),
+			'requires_pro'   => true,
+			'executor_ready' => array( self::class, 'executor_ready' ),
+			'gates'          => array(
 				array( Server_Import::class, 'can_import' ),
 				array( self::class, 'can_upload' ),
 				array( self::class, 'editor_entitled' ),

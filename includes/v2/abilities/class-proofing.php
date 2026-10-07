@@ -28,8 +28,7 @@ final class Proofing {
 	}
 
 	/**
-	 * A disabled or incompatible Proofing package is already explained elsewhere.
-	 * Only an enabled, contract-ready package must expose this executor.
+	 * Inspect only the declared executor signature; feature blockers are assessed separately.
 	 */
 	public static function executor_ready( string $name ): bool {
 		return self::service_executor_ready(
@@ -43,15 +42,6 @@ final class Proofing {
 	 * @param array<string,array<string,int>> $methods Method arity required on the executor.
 	 */
 	public static function service_executor_ready( string $name, array $methods, string $executor_class ): bool {
-		if ( ! Pro_Dependency::extension_contract( 'modula-image-proofing' ) ) {
-			return true;
-		}
-		$status  = Pro_Dependency::extensions();
-		$row     = $status['modula-image-proofing'] ?? null;
-		$enabled = is_array( $row ) && array_key_exists( 'enabled', $row ) ? $row['enabled'] : false;
-		if ( true !== $enabled && 1 !== $enabled && '1' !== $enabled ) {
-			return true;
-		}
 		if ( ! isset( $methods[ $name ] ) ) {
 			return false;
 		}
@@ -80,8 +70,9 @@ final class Proofing {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'available' => array( self::class, 'operation_ready' ),
-				'features'  => array( 'modula-image-proofing' ),
+				'available'      => array( self::class, 'operation_ready' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'features'       => array( 'modula-image-proofing' ),
 			),
 			array(
 				self::DELETE => array( 'destructive' => true ),

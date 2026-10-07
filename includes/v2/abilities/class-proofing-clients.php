@@ -55,9 +55,10 @@ final class Proofing_Clients {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'permission' => array( self::class, 'can_manage' ),
-				'available'  => array( Proofing::class, 'operation_ready' ),
-				'features'   => array( 'modula-image-proofing' ),
+				'permission'     => array( self::class, 'can_manage' ),
+				'available'      => array( Proofing::class, 'operation_ready' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'features'       => array( 'modula-image-proofing' ),
 			)
 		);
 	}

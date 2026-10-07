@@ -11,6 +11,10 @@ final class Album_Presets extends Presets {
 	public const DELETE       = 'modula/delete-album-preset';
 	protected const POST_TYPE = 'defaults-albums';
 
+	protected static function executor_class(): string {
+		return '\Modula_Pro\Extensions\Defaults\Abilities\Album_Preset_Executor';
+	}
+
 	protected static function catalog_features(): array {
 		return array( 'modula-defaults', 'modula-albums' );
 	}

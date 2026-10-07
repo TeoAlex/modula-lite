@@ -466,6 +466,15 @@ async function main() {
 						)
 					);
 				}
+				if (selectedSpec === 'abilities-discovery.spec.cjs') {
+					await require('./abilities-provider-policy.cjs')({
+						wordpress,
+						write,
+						env,
+						mode,
+						password: operationsPassword,
+					});
+				}
 				if (
 					!selectedSpec ||
 					selectedSpec === 'abilities-creation.spec.cjs'

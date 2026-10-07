@@ -43,8 +43,9 @@ final class Proofing_Email {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'available' => array( Proofing::class, 'operation_ready' ),
-				'features'  => array( 'modula-image-proofing' ),
+				'available'      => array( Proofing::class, 'operation_ready' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'features'       => array( 'modula-image-proofing' ),
 			)
 		);
 	}

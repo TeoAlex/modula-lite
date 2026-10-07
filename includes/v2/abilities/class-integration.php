@@ -233,10 +233,10 @@ final class Integration {
 	}
 
 	public static function currently_executable( string $name ): bool {
-		if ( ! wp_get_ability( $name ) ) {
+		$row = self::operation( $name );
+		if ( ! $row || ! Providers::executable( $name ) || ! wp_get_ability( $name ) || Availability::blockers( $name ) ) {
 			return false;
 		}
-		$row = self::table()[ $name ] ?? array();
 		foreach ( $row['gates'] ?? array() as $gate ) {
 			if ( ! $gate( $name ) ) {
 				return false;

@@ -19,12 +19,25 @@ final class Album_Lifecycle {
 		return Album_Explanation::callbacks_for( array_merge( array( self::READ ), self::operations() ) );
 	}
 
+	/** Readiness belongs to the family, including its per-operation signature. */
+	public static function executor_ready( string $name ): bool {
+		$methods = array(
+			self::READ      => array( 'read' => 1 ),
+			self::DUPLICATE => array( 'duplicate' => 1 ),
+			self::TRASH     => array( 'trash' => 1 ),
+			self::RESTORE   => array( 'restore' => 1 ),
+			self::DELETE    => array( 'delete' => 1 ),
+		);
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Extensions\Albums\Abilities\Lifecycle_Executor', $methods[ $name ] );
+	}
+
 	public static function abilities(): array {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'available' => array( Albums::class, 'available' ),
-				'features'  => array( 'modula-albums' ),
+				'available'      => array( Albums::class, 'available' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'features'       => array( 'modula-albums' ),
 			),
 			array(
 				self::TRASH  => array( 'destructive' => true ),

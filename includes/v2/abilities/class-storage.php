@@ -40,6 +40,12 @@ final class Storage {
 		return array_fill_keys( self::names(), array( 'run' => 2 ) );
 	}
 
+	/** Inspect the executor signature without constructing a service. */
+	public static function executor_ready( string $name ): bool {
+		$methods = self::executor_methods();
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Abilities\Storage_Executor', $methods[ $name ] );
+	}
+
 	public static function mutations(): array {
 		return array( self::INGEST, self::UNINGEST, self::DELETE ); }
 	public static function available(): bool {
@@ -47,15 +53,29 @@ final class Storage {
 	}
 	public static function callbacks(): array {
 		return Storage_Explanation::callbacks_for( self::names() ); }
+	/** Additional host requirements; inspection never initializes services or changes entitlement. */
+	public static function blockers( string $name, array $snapshot ): array {
+		$blockers = array();
+		if ( ! Folders_Dependency::available( 'usage' ) ) {
+			$blockers[] = Availability::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
+		}
+		if ( 'compatible' === $snapshot['pro_state'] && Folders_Dependency::available( 'usage' ) && ! self::entitled() ) {
+			$blockers[] = Availability::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for connection inspection, ingest and guarded cloud deletion.', 'modula-best-grid-gallery' ) );
+		}
+		return $blockers;
+	}
+
 	public static function abilities(): array {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'permission'   => array( self::class, 'can_invoke' ),
-				'available'    => array( self::class, 'available' ),
-				'requires_pro' => true,
-				'dependency'   => 'folders',
-				'mcp_public'   => array( Folders_Dependency::class, 'mcp_storage' ),
+				'permission'     => array( self::class, 'can_invoke' ),
+				'available'      => array( self::class, 'available' ),
+				'requires_pro'   => true,
+				'blockers'       => array( self::class, 'blockers' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'dependency'     => 'folders',
+				'mcp_public'     => array( Folders_Dependency::class, 'mcp_storage' ),
 			),
 			array(
 				self::UNINGEST => array( 'destructive' => true ),

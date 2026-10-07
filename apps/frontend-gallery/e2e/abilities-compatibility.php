@@ -37,7 +37,7 @@ function compatibility_assert( $condition, $message ) {
 }
 compatibility_assert( '6.9' === $wp_version, 'Expected official WordPress 6.9 source.' );
 
-if ( 'native' === $mode ) {
+if ( in_array( $mode, array( 'native', 'empty' ), true ) ) {
 	foreach ( array( 'class-wp-ability.php', 'class-wp-abilities-registry.php', 'class-wp-ability-category.php', 'class-wp-ability-categories-registry.php' ) as $file ) {
 		require $core . WPINC . '/abilities-api/' . $file;
 	}
@@ -63,6 +63,18 @@ if ( 'absent' === $mode ) {
 	compatibility_assert( false === has_action( 'wp_abilities_api_init' ), 'Absent API must not register ability initialization.' );
 	compatibility_assert( false === has_action( 'wp_abilities_api_categories_init' ), 'Absent API must not register category initialization.' );
 	$checks[] = 'api_absent_no_ability_hooks';
+} elseif ( 'empty' === $mode ) {
+	$modula_probe_collections = 0;
+	add_filter(
+		'modula_ability_provider_contributions',
+		static function () use ( &$modula_probe_collections ) {
+			++$modula_probe_collections;
+			return array();
+		},
+		200
+	);
+	compatibility_assert( array() === \Modula\V2\Abilities\Providers::callbacks() && array() === \Modula\V2\Abilities\Providers::callbacks() && 1 === $modula_probe_collections, 'Empty resolution is collected once in its registration context.' );
+	compatibility_assert( array() === \Modula\V2\Abilities\Providers::resolved(), 'Empty resolution remains empty.' );
 } else {
 	compatibility_assert( ! defined( 'MODULA_PRO_VERSION' ), 'This probe boots Lite without Pro.' );
 	compatibility_assert( false !== has_action( 'wp_abilities_api_init', array( 'Modula\\V2\\Abilities\\Integration', 'register_abilities' ) ), 'Lite registers abilities without Pro when the native API exists.' );
@@ -73,11 +85,22 @@ if ( 'absent' === $mode ) {
 				'provider'   => 'probe-unsupported',
 				'protocol'   => 99,
 				'operations' => array(
-					'modula/create-gallery' => array(
+					\Modula\V2\Abilities\Albums::CREATE => array(
+						'execute' => static function () {
+															return array(); },
+					),
+					'modula/create-gallery'             => array(
 						'execute' => static function () {
 							return array();
 						},
 					),
+				),
+			);
+			$contributions[] = array(
+				'provider'   => 'probe-non-callable',
+				'protocol'   => 1,
+				'operations' => array(
+					\Modula\V2\Abilities\Albums::READ => array( 'execute' => 'missing_modula_executor' ),
 				),
 			);
 			$contributions[] = array(
@@ -90,6 +113,53 @@ if ( 'absent' === $mode ) {
 						},
 					),
 				),
+			);
+			$contributions[] = array(
+				'provider'   => 'probe-unknown',
+				'protocol'   => 1,
+				'operations' => array(
+					\Modula\V2\Abilities\Ai_Text::GENERATE => array(
+						'execute' => static function () {
+									return array(); },
+					),
+				),
+			);
+			$contributions[] = array(
+				'provider'   => '',
+				'protocol'   => 1,
+				'operations' => array(
+					\Modula\V2\Abilities\Albums::LIST => array(
+						'execute' => static function () {
+									return array(); },
+					),
+				),
+			);
+			$contributions[] = array(
+				'provider'   => 'probe-required-arguments',
+				'protocol'   => 1,
+				'operations' => array(
+					\Modula\V2\Abilities\Albums::UPDATE => array(
+						'execute' => static function ( $input, $required ) {
+								return (array) $input + (array) $required;
+						},
+					),
+				),
+			);
+			$contributions[] = new \stdClass();
+			$contributions[] = array(
+				'provider'   => 'probe-scalar-callback',
+				'protocol'   => 1,
+				'operations' => array(
+					\Modula\V2\Abilities\Album_Members::READ => array(
+						'execute' => static function ( int $input ) {
+									return $input; },
+					),
+				),
+			);
+			$contributions[] = array(
+				'provider'   => 'probe-internal-arity',
+				'protocol'   => 1,
+				'operations' => array( \Modula\V2\Abilities\Album_Members::CANDIDATES => array( 'execute' => 'getmypid' ) ),
 			);
 			return $contributions;
 		}
@@ -121,6 +191,11 @@ if ( 'absent' === $mode ) {
 	foreach ( array( \Modula\V2\Abilities\Ai_Text::GENERATE, \Modula\V2\Abilities\Ai_Css::GENERATE ) as $retired ) {
 		compatibility_assert( ! in_array( $retired, $registered, true ), 'Retired generation is not registered: ' . $retired );
 	}
+	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Album_Members::CANDIDATES ), 'An internal callback that rejects extra arguments cannot suppress the explanation.' );
+	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Album_Members::READ ), 'A scalar callback cannot suppress an array-input explanation.' );
+	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Albums::UPDATE ), 'An executor requiring extra arguments cannot suppress the explanation.' );
+	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Albums::READ ), 'A non-callable executor cannot suppress the explanation.' );
+	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Albums::LIST ), 'A malformed provider identity cannot suppress the explanation.' );
 	compatibility_assert( 'modula-lite-album-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-album' ), 'Album tools explain themselves without a Pro executor.' );
 	compatibility_assert( 'modula-lite-preset-explanation' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-gallery-preset' ), 'Preset tools explain themselves without a Pro executor.' );
 	foreach ( \Modula\V2\Abilities\Intake::premium() as $name ) {
@@ -440,6 +515,15 @@ if ( 'absent' === $mode ) {
 		'Duplicate contributions cannot register twice.'
 	);
 	$rejected = \Modula\V2\Abilities\Providers::rejected();
+	foreach ( array( 'probe-scalar-callback', 'probe-internal-arity' ) as $modula_probe_provider ) {
+		$modula_matching = array_filter(
+			$rejected,
+			static function ( $diagnostic ) use ( $modula_probe_provider ) {
+				return ( $diagnostic['provider'] ?? '' ) === $modula_probe_provider && 'invalid_operation' === $diagnostic['reason'];
+			}
+		);
+		compatibility_assert( 1 === count( $modula_matching ), 'Incompatible callback input must be rejected before readiness: ' . $modula_probe_provider );
+	}
 	compatibility_assert( in_array( 'unsupported_protocol', array_column( $rejected, 'reason' ), true ), 'Unsupported provider protocol is rejected.' );
 	compatibility_assert( in_array( 'duplicate_operation', array_column( $rejected, 'reason' ), true ), 'Conflicting create-gallery contribution is rejected.' );
 	compatibility_assert( 'modula-lite-galleries' === \Modula\V2\Abilities\Providers::provider_for( 'modula/create-gallery' ), 'Free gallery execution stays on the Lite galleries provider.' );

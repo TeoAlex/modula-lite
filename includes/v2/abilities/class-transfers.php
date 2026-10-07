@@ -25,19 +25,40 @@ final class Transfers {
 	 */
 	public static function executor_methods(): array {
 		return array_fill_keys( self::names(), array( 'run' => 2 ) ); }
+
+	/** Inspect the executor signature without constructing a service. */
+	public static function executor_ready( string $name ): bool {
+		$methods = self::executor_methods();
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Abilities\Transfer_Executor', $methods[ $name ] );
+	}
+
 	public static function can_invoke( $input = array() ): bool {
 		return Media_Folders::can_manage() || Integration::can_discover(); }
 	public static function callbacks(): array {
 		return Transfer_Explanation::callbacks_for( self::names() ); }
+	/** Additional host requirements; inspection never initializes services or changes entitlement. */
+	public static function blockers( string $name, array $snapshot ): array {
+		$blockers = array();
+		if ( ! self::inspect_ready() ) {
+			$blockers[] = Availability::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
+		}
+		if ( 'compatible' === $snapshot['pro_state'] && self::inspect_ready() && ! Storage::entitled() ) {
+			$blockers[] = Availability::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for folder offload, onload and library offload.', 'modula-best-grid-gallery' ) );
+		}
+		return $blockers;
+	}
+
 	public static function abilities(): array {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'permission'   => array( self::class, 'can_invoke' ),
-				'available'    => array( self::class, 'available' ),
-				'requires_pro' => true,
-				'dependency'   => 'folders',
-				'mcp_public'   => array( Folders_Dependency::class, 'mcp_transfers' ),
+				'permission'     => array( self::class, 'can_invoke' ),
+				'available'      => array( self::class, 'available' ),
+				'requires_pro'   => true,
+				'blockers'       => array( self::class, 'blockers' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'dependency'     => 'folders',
+				'mcp_public'     => array( Folders_Dependency::class, 'mcp_transfers' ),
 			),
 			array(
 				self::START   => array( 'destructive' => true ),

@@ -1229,3 +1229,21 @@ rendered HTML, not the complete historical JavaScript asset/runtime matrix.
 Inspect `pro-package.json`, `<profile>-native.json`, `<profile>-http.json`,
 `assets.json`, `cleanup.json`, and `debug-log.json`. Historical debug.log is retained;
 deliberate red reproduction is recorded separately from passing final runs.
+
+### Provider fallback and family policy remediation
+
+`--skip-build --abilities-native-only --spec abilities-discovery.spec.cjs` also
+runs `abilities-provider-policy.cjs`: native execution without the adapter and
+authenticated official HTTP MCP in Lite/Compatible Pro. Its request-scoped
+profiles cover baseline, rejected protocol/callback, partial provider, duplicate,
+excluded plan, disabled extensions, missing Folders tables, compound requirements
+and object permission revocation after discovery. They compare discovery with
+schema-valid invocation and verify pure reads and unrelated free execution.
+No browser or frontend build is required. The existing lock, owned actor/catalog,
+MU fixture, strict debug-log delta and cleanup own these checks; do not edit the
+MU fixture source while its hash-verified copy is installed.
+
+`provider-policy-*-native.json` and `provider-policy-http.json` retain the matrix.
+The separate `abilities-compatibility.cjs` component probe also covers invalid
+provider identity, retired operation rejection and stable empty resolution against
+official WordPress 6.9 source; it remains component-only evidence.

@@ -6,17 +6,27 @@ defined( 'ABSPATH' ) || exit;
 
 final class Availability {
 	public static function blockers( string $name ): array {
-		$blockers = array();
-		$snapshot = Feature_Snapshot::inspect();
-		if ( Catalog::requires_compatible_pro( $name ) && 'absent' === $snapshot['pro_state'] ) {
+		$operation = Integration::operation( $name );
+		if ( ! $operation ) {
+			return array( self::blocker( 'dependency_unavailable', 'modula', 'update_package', 'Unknown operation identity.' ) );
+		}
+		$blockers         = array();
+		$snapshot         = Feature_Snapshot::inspect();
+		$provider_failure = Providers::unavailable_reason( $name );
+		if ( '' !== $provider_failure ) {
+			$reason     = 'unsupported_protocol' === $provider_failure ? 'needs_pro_update' : 'needs_service_update';
+			$blockers[] = self::blocker( $reason, 'modula-pro', 'update_package', __( 'The installed ability provider is incompatible or incomplete. Update the package; purchasing a plan does not fix this technical failure.', 'modula-best-grid-gallery' ) );
+		}
+		$requires_pro = Catalog::requires_compatible_pro( $name ) && '' === $provider_failure;
+		if ( $requires_pro && 'absent' === $snapshot['pro_state'] ) {
 			$blockers[] = self::blocker( 'needs_pro', Catalog::features( $name )[0] ?? 'modula-pro', 'view_upgrade_options', __( 'Compatible Pro is not active. Activate an owned package if you already have it, or inspect upgrade options. Absence of active Pro does not prove the product was never purchased.', 'modula-best-grid-gallery' ) );
-		} elseif ( Catalog::requires_compatible_pro( $name ) && 'incompatible' === $snapshot['pro_state'] ) {
+		} elseif ( $requires_pro && 'incompatible' === $snapshot['pro_state'] ) {
 			$blockers[] = self::blocker( 'needs_pro_update', 'modula-pro', 'update_package', __( 'Update Modula Pro to a Compatible Pro release. This is not a paid upgrade recommendation.', 'modula-best-grid-gallery' ) );
-		} elseif ( Catalog::requires_compatible_pro( $name ) && ! $snapshot['service_ready'] && Catalog::features( $name ) ) {
+		} elseif ( $requires_pro && ! $snapshot['service_ready'] && Catalog::features( $name ) ) {
 			$blockers[] = self::blocker( 'needs_service_update', Catalog::features( $name )[0], 'update_package', __( 'Installed Pro is missing a required service contract. Update the package; this is not a plan upgrade.', 'modula-best-grid-gallery' ) );
 		}
 		$extensions = (array) $snapshot['extensions'];
-		foreach ( Catalog::features( $name ) as $feature ) {
+		foreach ( '' === $provider_failure ? Catalog::features( $name ) : array() as $feature ) {
 			$row = $extensions[ $feature ] ?? null;
 			if ( $snapshot['service_ready'] && ( ! is_array( $row ) || empty( $row['available'] ) ) ) {
 				$blockers[] = self::blocker( 'needs_plan_upgrade', $feature, 'view_upgrade_options', __( 'The current stored plan does not include this feature.', 'modula-best-grid-gallery' ) );
@@ -26,33 +36,15 @@ final class Availability {
 				$blockers[] = self::blocker( 'needs_service_update', $feature, 'update_package', __( 'The enabled extension is missing a required service contract. Update the package.', 'modula-best-grid-gallery' ) );
 			}
 		}
-		if ( 'compatible' === $snapshot['pro_state'] && Catalog::requires_compatible_pro( $name ) && ! Pro_Dependency::host_executor_ready( $name ) ) {
+		if ( 'compatible' === $snapshot['pro_state'] && $requires_pro && ! $blockers && ! Providers::executable( $name ) ) {
 			$blockers[] = self::blocker( 'needs_service_update', 'modula-pro', 'update_package', __( 'Installed Pro is missing a required service contract. Update the package; this is not a plan upgrade.', 'modula-best-grid-gallery' ) );
 		}
 		$dependency = Catalog::dependency( $name );
 		if ( 'folders' === $dependency && ! Folders_Dependency::operation_available( $name ) ) {
 			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
 		}
-		if ( in_array( $name, Collections::premium(), true ) && 'compatible' === $snapshot['pro_state'] && Folders_Dependency::loaded() && ! Collections::entitled() ) {
-			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Folders entitlement is required for collections. Favorites and ordinary media folders stay available without that entitlement.', 'modula-best-grid-gallery' ) );
-		}
-		if ( in_array( $name, Storage::names(), true ) && ! Folders_Dependency::available( 'usage' ) ) {
-			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
-		}
-		if ( in_array( $name, Transfers::names(), true ) && ! Transfers::inspect_ready() ) {
-			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
-		}
-		if ( in_array( $name, Storage::names(), true ) && 'compatible' === $snapshot['pro_state'] && Folders_Dependency::available( 'usage' ) && ! Storage::entitled() ) {
-			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for connection inspection, ingest and guarded cloud deletion.', 'modula-best-grid-gallery' ) );
-		}
-		if ( in_array( $name, Transfers::names(), true ) && 'compatible' === $snapshot['pro_state'] && Transfers::inspect_ready() && ! Storage::entitled() ) {
-			$blockers[] = self::blocker( 'configuration_required', 'folders', 'configure_service', __( 'Storage entitlement is required for folder offload, onload and library offload.', 'modula-best-grid-gallery' ) );
-		}
-		if ( in_array( $name, Bound::names(), true ) && ! Bound::services_ready() ) {
-			$blockers[] = self::blocker( 'dependency_unavailable', 'folders', 'configure_service', __( 'Restore the Folders library or complete its tables before using this operation.', 'modula-best-grid-gallery' ) );
-		}
-		if ( in_array( $name, Bound::names(), true ) && 'compatible' === $snapshot['pro_state'] && Bound::services_ready() && ! Bound::entitled() ) {
-			$blockers[] = self::blocker( 'configuration_required', 'modula-pro', 'configure_service', __( 'Bound galleries require the current Compatible Pro host entitlement.', 'modula-best-grid-gallery' ) );
+		foreach ( $operation['blocker_checks'] as $check ) {
+			$blockers = array_merge( $blockers, $check( $name, $snapshot ) );
 		}
 		return self::unique( $blockers );
 	}
@@ -94,7 +86,7 @@ final class Availability {
 		return array( $blocker );
 	}
 
-	private static function blocker( string $reason, string $feature, string $action, string $explanation ): array {
+	public static function blocker( string $reason, string $feature, string $action, string $explanation ): array {
 		return array(
 			'reason'  => $reason,
 			'feature' => $feature,

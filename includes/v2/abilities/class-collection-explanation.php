@@ -64,46 +64,8 @@ final class Collection_Explanation {
 		return Requests::finish( $request, $out );
 	}
 
-	/**
-	 * Fill paid collection operations Pro did not claim. First contribution keeps the executor.
-	 *
-	 * @param array<int,array<string,mixed>> $contributions
-	 * @return array<int,array<string,mixed>>
-	 */
+	/** Offer explanations independently of unvalidated executor contributions. */
 	public static function contribute( array $contributions ): array {
-		$claimed    = self::claimed_operations( $contributions );
-		$operations = array();
-		foreach ( self::names() as $name ) {
-			if ( isset( $claimed[ $name ] ) ) {
-				continue;
-			}
-			$operations[ $name ] = array( 'execute' => self::handler( $name ) );
-		}
-		if ( ! $operations ) {
-			return $contributions;
-		}
-		$contributions[] = array(
-			'provider'   => self::PROVIDER,
-			'protocol'   => Providers::PROTOCOL,
-			'operations' => $operations,
-		);
-		return $contributions;
-	}
-
-	/**
-	 * @param array<int,array<string,mixed>> $contributions
-	 * @return array<string,bool>
-	 */
-	private static function claimed_operations( array $contributions ): array {
-		$claimed = array();
-		foreach ( $contributions as $contribution ) {
-			if ( ! is_array( $contribution['operations'] ?? null ) ) {
-				continue;
-			}
-			foreach ( array_keys( $contribution['operations'] ) as $name ) {
-				$claimed[ $name ] = true;
-			}
-		}
-		return $claimed;
+		return Providers::explanations( $contributions, self::PROVIDER, self::names(), array( self::class, 'handler' ) );
 	}
 }

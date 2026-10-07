@@ -43,12 +43,31 @@ class Presets {
 		);
 	}
 
+	/** Each preset family declares its executor without loading provider effects. */
+	protected static function executor_class(): string {
+		return '\Modula_Pro\Extensions\Defaults\Abilities\Gallery_Preset_Executor';
+	}
+
+	public static function executor_ready( string $name ): bool {
+		$methods = array(
+			static::name( 'list' )   => array( 'listing' => 1 ),
+			static::name( 'read' )   => array( 'read' => 1 ),
+			static::name( 'create' ) => array( 'create' => 1 ),
+			static::name( 'update' ) => array( 'update' => 1 ),
+			static::DELETE           => array( 'delete' => 1 ),
+			static::APPLY            => array( 'apply' => 1 ),
+			static::BATCH            => array( 'batch' => 1 ),
+		);
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( static::executor_class(), $methods[ $name ] );
+	}
+
 	public static function abilities(): array {
 		return Operation_Table::from_callbacks(
 			static::callbacks(),
 			array(
-				'available' => array( static::class, 'available' ),
-				'features'  => static::catalog_features(),
+				'available'      => array( static::class, 'available' ),
+				'executor_ready' => array( static::class, 'executor_ready' ),
+				'features'       => static::catalog_features(),
 			),
 			array(
 				static::DELETE => array( 'destructive' => true ),

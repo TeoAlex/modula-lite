@@ -25,19 +25,9 @@ final class Instagram {
 	}
 
 	/**
-	 * A disabled or incompatible Instagram package is already explained elsewhere.
-	 * Only an enabled, contract-ready package must expose this executor.
+	 * Inspect only the declared executor signature; feature blockers are assessed separately.
 	 */
 	public static function executor_ready( string $name ): bool {
-		if ( ! Pro_Dependency::extension_contract( 'modula-instagram' ) ) {
-			return true;
-		}
-		$status  = Pro_Dependency::extensions();
-		$row     = $status['modula-instagram'] ?? null;
-		$enabled = is_array( $row ) && array_key_exists( 'enabled', $row ) ? $row['enabled'] : false;
-		if ( true !== $enabled && 1 !== $enabled && '1' !== $enabled ) {
-			return true;
-		}
 		$methods = self::executor_methods();
 		if ( ! isset( $methods[ $name ] ) ) {
 			return false;
@@ -57,8 +47,9 @@ final class Instagram {
 		return Operation_Table::from_callbacks(
 			self::callbacks(),
 			array(
-				'available' => array( self::class, 'available' ),
-				'features'  => array( 'modula-instagram' ),
+				'available'      => array( self::class, 'available' ),
+				'executor_ready' => array( self::class, 'executor_ready' ),
+				'features'       => array( 'modula-instagram' ),
 			)
 		);
 	}

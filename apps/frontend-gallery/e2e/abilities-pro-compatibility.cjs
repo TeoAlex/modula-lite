@@ -13,19 +13,41 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 	assert.equal(
 		execFileSync(
 			'git',
-			[
-				'diff',
-				oldCommit,
-				currentCommit,
-				'--',
-				'composer.json',
-				'composer.lock',
-			],
+			['diff', oldCommit, currentCommit, '--', 'composer.lock'],
 			{ cwd: proRoot, encoding: 'utf8' }
 		),
 		'',
-		'Reused vendor requires unchanged Composer dependency contract.'
+		'Reused vendor requires unchanged locked dependencies.'
 	);
+	function dependencyContract(commit) {
+		const composer = JSON.parse(
+			execFileSync('git', ['show', `${commit}:composer.json`], {
+				cwd: proRoot,
+				encoding: 'utf8',
+			})
+		);
+		// Archive-relative classmaps are pruned below; source exclusions can evolve.
+		delete composer.autoload['exclude-from-classmap'];
+		return composer;
+	}
+	assert.deepEqual(
+		dependencyContract(oldCommit),
+		dependencyContract(currentCommit),
+		'Reused vendor requires identical Composer configuration except source exclusions.'
+	);
+	const bootstrap = execFileSync(
+		'git',
+		['show', `${currentCommit}:bootstrap.php`],
+		{
+			cwd: proRoot,
+			encoding: 'utf8',
+		}
+	);
+	const version = bootstrap.match(
+		/define\( 'MODULA_PRO_VERSION', '([^']+)' \);/
+	);
+	assert.ok(version, 'The package must declare its runtime version.');
+	const currentVersion = version[1];
 	function packageAt(profile, commit) {
 		const root = path.join(runDir, 'packages', profile);
 		fs.mkdirSync(root, { recursive: true });
@@ -139,7 +161,7 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 			],
 			'below-floor': [
 				'bootstrap.php',
-				"define( 'MODULA_PRO_VERSION', '3.0.12' );",
+				`define( 'MODULA_PRO_VERSION', '${currentVersion}' );`,
 				'// Version supplied by the owned below-floor fixture.',
 			],
 		};
@@ -166,9 +188,10 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 	write('pro-package.json', {
 		oldCommit,
 		currentCommit,
+		currentVersion,
 		oldVersion: '3.0.10',
 		dependencies:
-			'Installed vendor reused; identical composer.json/lock; relative classmaps pruned against package source.',
+			'Installed vendor reused; identical lock and Composer configuration except source exclusions; relative classmaps pruned against package source.',
 		provenance:
 			'Actual old Git source snapshot, not a downloaded released ZIP.',
 		profiles,
@@ -321,6 +344,10 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 			});
 			const discovery = await call('discover', { per_page: 100 });
 			assert.deepEqual(discovery.features, native.features);
+			assert.deepEqual(
+				await call('read-site-settings', {}),
+				native.settings
+			);
 			const read = await call('read-gallery', {
 				id: catalog.galleries.visible.id,
 			});

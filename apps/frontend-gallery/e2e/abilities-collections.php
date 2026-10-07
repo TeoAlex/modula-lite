@@ -27,7 +27,9 @@ $stale_star['request_id'] .= '-stale';
 modula_media_assert( 'conflict' === modula_media_call( 'add-favorite', $stale_star )['status'], 'Ordinary favorite writes invalidate revisions.' );
 \WPChill\Folders\Rest\Favorites_Controller::service()->unstar( array( 'object_id' => $attachment ) );
 if ( ! \WPChill\Folders\Plugin::instance()->config()->folders() ) {
-	modula_media_assert( is_wp_error( modula_media_call( 'list-collections', array() ) ), 'Lite collections respect the existing entitlement.' );
+	$modula_locked_collections = modula_media_call( 'list-collections', array() );
+	$modula_expected_reason    = 'lite' === getenv( 'MODULA_E2E_MODE' ) ? 'needs_pro' : 'configuration_required';
+	modula_media_assert( ! is_wp_error( $modula_locked_collections ) && 'rejected' === $modula_locked_collections['status'] && in_array( $modula_expected_reason, array_column( $modula_locked_collections['blockers'], 'reason' ), true ), 'Locked collections explain the current host entitlement.' );
 } else {
 	$create             = array(
 		'request_id' => $prefix . '-collection',
