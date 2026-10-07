@@ -21,7 +21,8 @@ final class Legacy_Bridge {
 			|| in_array( $name, Video_Explanation::names(), true )
 			|| in_array( $name, Instagram_Explanation::names(), true )
 			|| in_array( $name, Watermark_Explanation::names(), true )
-			|| in_array( $name, Proofing_Explanation::names(), true );
+			|| in_array( $name, Proofing_Explanation::names(), true )
+			|| in_array( $name, Site_Settings::owned_names(), true );
 	}
 
 	public static function boot(): void {

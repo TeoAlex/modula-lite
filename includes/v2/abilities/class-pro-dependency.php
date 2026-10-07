@@ -122,13 +122,17 @@ final class Pro_Dependency {
 		if ( isset( $email[ $name ] ) ) {
 			return Proofing_Email::executor_ready( $name );
 		}
+		$site = Site_Settings::executor_methods();
+		if ( isset( $site[ $name ] ) ) {
+			return self::methods( '\Modula_Pro\Abilities\Site_Executor', $site[ $name ] );
+		}
 		return true;
 	}
 
 	/** New service methods and safety-significant arguments, checked before admission. */
 	public static function extension_contract( string $slug ): bool {
 		$contracts = array(
-			'modula-albums'         => array(
+			'modula-albums'              => array(
 				'\Modula_Pro\Extensions\Albums\V2\Settings_Writer' => array(
 					'validate_patch' => 2,
 					'patch'          => 3,
@@ -141,14 +145,14 @@ final class Pro_Dependency {
 				'\Modula_Pro\Extensions\Albums\V2\Registry' => array( 'get_schema' => 0 ),
 				'\Modula_Pro\Extensions\Albums\V2\Settings_Schema_Document' => array( 'get_settings_tree_raw' => 0 ),
 			),
-			'modula-defaults'       => array(
+			'modula-defaults'            => array(
 				'\Modula_Pro\Extensions\Defaults\Utils\Preset_Storage' => array(
 					'get_preset_grouped'      => 2,
 					'apply_preset_to_gallery' => 3,
 					'save_preset_grouped'     => 3,
 				),
 			),
-			'modula-video'          => array(
+			'modula-video'               => array(
 				'\Modula_Pro\Extensions\Video\Video' => array(
 					'get_video_snap'                 => 2,
 					'get_video_playlist_snap'        => 3,
@@ -156,7 +160,7 @@ final class Pro_Dependency {
 					'get_youtube_video_id'           => 1,
 				),
 			),
-			'modula-instagram'      => array(
+			'modula-instagram'           => array(
 				'\Modula_Pro\Extensions\Instagram\Instagram_Api_Client' => array(
 					'get_instance'   => 0,
 					'get_image_list' => 3,
@@ -170,14 +174,14 @@ final class Pro_Dependency {
 					'upload_item_from_url' => 1,
 				),
 			),
-			'modula-watermark'      => array(
+			'modula-watermark'           => array(
 				'\Modula_Pro\Extensions\Watermark\Watermark' => array(
 					'get_instance'                => 0,
 					'apply_watermark_to_image'    => 2,
 					'remove_watermark_from_image' => 2,
 				),
 			),
-			'modula-standalone'     => array(
+			'modula-standalone'          => array(
 				'\Modula_Pro\Extensions\Standalone\Standalone' => array(
 					'get_instance'              => 0,
 					'get_standalone_public_url' => 1,
@@ -187,7 +191,19 @@ final class Pro_Dependency {
 					'is_enabled'     => 2,
 				),
 			),
-			'modula-image-proofing' => array(
+			'modula-speedup'             => array(
+				'\Modula_Pro\Extensions\Speedup\Speedup' => array(
+					'get_instance'                   => 0,
+					'generate_optimized_image_links' => 3,
+				),
+			),
+			'modula-advanced-shortcodes' => array(
+				'\Modula_Pro\Extensions\Advanced_Shortcodes\Advanced_Shortcodes' => array(
+					'get_instance' => 0,
+					'debug_info'   => 1,
+				),
+			),
+			'modula-image-proofing'      => array(
 				'\Modula_Pro\Extensions\Image_Proofing\Data_Handler'  => array( 'create_invitation' => 2 ),
 				'\Modula_Pro\Extensions\Image_Proofing\Email_Handler' => array(
 					'send_client_invitation_email' => 3,
@@ -195,7 +211,7 @@ final class Pro_Dependency {
 				),
 			),
 		);
-		$instance  = array( 'modula-instagram', 'modula-image-proofing', 'modula-watermark', 'modula-standalone' );
+		$instance  = array( 'modula-instagram', 'modula-image-proofing', 'modula-watermark', 'modula-standalone', 'modula-speedup', 'modula-advanced-shortcodes' );
 		foreach ( $contracts[ $slug ] ?? array() as $class => $methods ) {
 			if ( ! self::methods( $class, $methods, ! in_array( $slug, $instance, true ) ) ) {
 				return false; }

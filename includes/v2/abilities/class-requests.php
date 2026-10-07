@@ -273,7 +273,7 @@ final class Requests {
 		if ( in_array( $operation, Intake::operations(), true ) ) {
 			return Intake::can_recover( $record ); }
 		if ( in_array( $operation, Site_Settings::mutations(), true ) ) {
-			return Site_Settings::EXTENSION === $operation ? Site_Settings::can_extend() : Site_Settings::can_manage(); }
+			return Site_Settings::EXTENSION === $operation ? Site_Settings::can_recover_extension() : Site_Settings::can_manage(); }
 		if ( in_array( $operation, Attachment_Lifecycle::operations(), true ) ) {
 			return Attachment_Lifecycle::can_recover( $record ); }
 		if ( in_array( $operation, Collections::mutations(), true ) ) {

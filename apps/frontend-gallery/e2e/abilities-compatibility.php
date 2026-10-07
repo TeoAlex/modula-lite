@@ -316,15 +316,56 @@ if ( 'absent' === $mode ) {
 	);
 	$proofing_valid  = rest_validate_value_from_schema( $proofing_reject, $proofing_schema, 'output' );
 	compatibility_assert( true === $proofing_valid, 'Proofing read rejection matches the admitted output schema.' . ( is_wp_error( $proofing_valid ) ? ' ' . $proofing_valid->get_error_message() : '' ) );
-	$client_schema = \Modula\V2\Abilities\Proofing_Clients::definitions()[ \Modula\V2\Abilities\Proofing_Clients::READ ]['output_schema'];
-	$client_reject = $proofing_reject;
+	foreach ( array( \Modula\V2\Abilities\Site_Settings::READ, \Modula\V2\Abilities\Site_Settings::UPDATE ) as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Free site settings stay registered without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-site-administration' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Free site settings stay a Lite executor: ' . $name );
+	}
+	foreach ( \Modula\V2\Abilities\Diagnostics::names() as $name ) {
+		compatibility_assert( in_array( $name, $modula, true ), 'Diagnostics stay registered without Pro: ' . $name );
+		compatibility_assert( 'modula-lite-site-administration' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Diagnostics stay a Lite executor: ' . $name );
+	}
+	compatibility_assert( in_array( \Modula\V2\Abilities\Site_Settings::EXTENSION, $modula, true ), 'Extension toggle registers without Pro.' );
+	compatibility_assert( 'modula-lite-site-explanation' === \Modula\V2\Abilities\Providers::provider_for( \Modula\V2\Abilities\Site_Settings::EXTENSION ), 'Extension toggle explains without a Pro executor.' );
+	compatibility_assert( ! class_exists( 'Modula_Pro\\Abilities\\Site_Executor', false ), 'Lite boot does not load the site executor.' );
+	$extension_schema = \Modula\V2\Abilities\Site_Settings::definitions()[ \Modula\V2\Abilities\Site_Settings::EXTENSION ]['output_schema'];
+	$extension_reject = array(
+		'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
+		'request_id'     => '',
+		'operation'      => \Modula\V2\Abilities\Site_Settings::EXTENSION,
+		'status'         => 'rejected',
+		'code'           => 'feature_unavailable',
+		'message'        => 'This extension toggle is not currently executable.',
+		'reconciliation' => '',
+		'blockers'       => array(
+			array(
+				'reason'  => 'needs_pro',
+				'feature' => 'modula-pro',
+				'remedy'  => array(
+					'action'      => 'view_upgrade_options',
+					'explanation' => 'Compatible Pro is not active.',
+				),
+			),
+		),
+	);
+	$extension_valid  = rest_validate_value_from_schema( $extension_reject, $extension_schema, 'output' );
+	compatibility_assert( true === $extension_valid, 'Extension toggle rejection matches the admitted output schema.' . ( is_wp_error( $extension_valid ) ? ' ' . $extension_valid->get_error_message() : '' ) );
+	$settings_schema = \Modula\V2\Abilities\Site_Settings::definitions()[ \Modula\V2\Abilities\Site_Settings::UPDATE ]['output_schema'];
+	$settings_reject = $extension_reject;
+	$settings_reject['operation'] = \Modula\V2\Abilities\Site_Settings::UPDATE;
+	$settings_reject['message']   = 'A requested site setting is not currently executable.';
+	$settings_reject['blockers'][0]['feature'] = 'modula-watermark';
+	$settings_reject['blockers'][0]['path']    = 'modula_watermark';
+	$settings_valid = rest_validate_value_from_schema( $settings_reject, $settings_schema, 'output' );
+	compatibility_assert( true === $settings_valid, 'Locked site settings rejection matches the admitted output schema.' . ( is_wp_error( $settings_valid ) ? ' ' . $settings_valid->get_error_message() : '' ) );
+	$client_schema              = \Modula\V2\Abilities\Proofing_Clients::definitions()[ \Modula\V2\Abilities\Proofing_Clients::READ ]['output_schema'];
+	$client_reject              = $proofing_reject;
 	$client_reject['operation'] = \Modula\V2\Abilities\Proofing_Clients::READ;
-	$client_valid  = rest_validate_value_from_schema( $client_reject, $client_schema, 'output' );
+	$client_valid               = rest_validate_value_from_schema( $client_reject, $client_schema, 'output' );
 	compatibility_assert( true === $client_valid, 'Proofing client read rejection matches the admitted output schema.' . ( is_wp_error( $client_valid ) ? ' ' . $client_valid->get_error_message() : '' ) );
-	$email_schema = \Modula\V2\Abilities\Proofing_Email::definitions()[ \Modula\V2\Abilities\Proofing_Email::SEND ]['output_schema'];
-	$email_reject = $proofing_reject;
+	$email_schema              = \Modula\V2\Abilities\Proofing_Email::definitions()[ \Modula\V2\Abilities\Proofing_Email::SEND ]['output_schema'];
+	$email_reject              = $proofing_reject;
 	$email_reject['operation'] = \Modula\V2\Abilities\Proofing_Email::SEND;
-	$email_valid  = rest_validate_value_from_schema( $email_reject, $email_schema, 'output' );
+	$email_valid               = rest_validate_value_from_schema( $email_reject, $email_schema, 'output' );
 	compatibility_assert( true === $email_valid, 'Proofing invitation email rejection matches the admitted output schema.' . ( is_wp_error( $email_valid ) ? ' ' . $email_valid->get_error_message() : '' ) );
 	$list_schema = \Modula\V2\Abilities\Collections::definitions()['modula/list-collections']['output_schema'];
 	$list_reject = array(
