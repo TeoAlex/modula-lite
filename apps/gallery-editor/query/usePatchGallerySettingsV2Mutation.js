@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import apiFetch from '@wordpress/api-fetch';
+import { stripRestPostMeta } from 'editor-shell/logic';
 import {
 	getGalleryBootstrapQueryKey,
 	normalizeGalleryPostId,
 } from './useGalleryBootstrapQuery';
-import { stripRestPostMeta } from '../utils/applyRestPostStatus';
 
 /**
  * PATCH grouped settings; replaces query cache with sanitized response.

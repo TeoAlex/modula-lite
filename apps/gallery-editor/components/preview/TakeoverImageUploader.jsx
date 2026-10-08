@@ -9,8 +9,8 @@ import {
 	useRef,
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { useTakeoverSaveStatus } from 'editor-shell';
 import { uploadBrowserImageFilesToGallery } from '../../api/galleryUploadApi';
-import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 
 /**
  * @typedef {{ openFileDialog: () => void }} TakeoverImageUploaderHandle

@@ -2,9 +2,8 @@
  * Gallery status bar — layout facts and settings history for the shared status bar.
  */
 import { __ } from '@wordpress/i18n';
-import { StatusBar } from 'editor-shell';
+import { StatusBar, useTakeoverSaveStatus } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
-import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { buildPreviewStatusBarFacts } from '../../utils/buildPreviewStatusBarFacts';
 

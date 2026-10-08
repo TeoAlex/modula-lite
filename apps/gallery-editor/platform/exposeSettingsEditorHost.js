@@ -59,11 +59,14 @@ import {
 	serializeGroupedForServerRef,
 } from '../form/useGallerySettingsForm';
 import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
-import { stripRestPostMeta } from '../utils/applyRestPostStatus';
-import { useTakeoverSaveStatus } from '../context/TakeoverSaveStatusContext';
 import { useWatermarkPreviewSelection } from '../context/WatermarkPreviewSelectionContext';
 import { useQueryClient } from '@tanstack/react-query';
-import { AppearanceToggle, SidebarRailFooter } from 'editor-shell';
+import {
+	AppearanceToggle,
+	SidebarRailFooter,
+	useTakeoverSaveStatus,
+} from 'editor-shell';
+import { stripRestPostMeta } from 'editor-shell/logic';
 import {
 	getGalleryBootstrapQueryKey,
 	useGalleryBootstrapQuery,

@@ -4,8 +4,8 @@
  * Proofing TakeoverShell is registered by Pro (never bundled in Lite).
  */
 import { lazy, Suspense } from '@wordpress/element';
+import { TakeoverSaveStatusProvider } from 'editor-shell';
 import { TakeoverAuxiliaryPanelProvider } from '../../context/TakeoverAuxiliaryPanelContext';
-import { TakeoverSaveStatusProvider } from '../../context/TakeoverSaveStatusContext';
 import { GalleryTypeChangeProvider } from '../../context/GalleryTypeChangeContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useProofingMode } from '../../context/ProofingModeContext';

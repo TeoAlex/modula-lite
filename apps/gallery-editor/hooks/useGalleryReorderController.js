@@ -11,12 +11,12 @@ import {
 } from '@wordpress/element';
 import { arrayMove } from '@dnd-kit/sortable';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTakeoverSaveStatus } from 'editor-shell';
 import {
 	galleryApplySortingAndOrder,
 	gallerySetSortingMode,
 	saveMergedGalleryItems,
 } from '../api/galleryUploadApi';
-import { useTakeoverSaveStatus } from '../context/TakeoverSaveStatusContext';
 import { useGalleryReorderSidebar } from '../context/GalleryReorderSidebarContext';
 import { useGalleryItemEditSidebar } from '../context/GalleryItemEditSidebarContext';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';

@@ -4,13 +4,16 @@
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { CanvasToolbar, CanvasToolbarActionButton } from 'editor-shell';
+import {
+	CanvasToolbar,
+	CanvasToolbarActionButton,
+	useTakeoverSaveStatus,
+} from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useInvalidateGalleryBootstrap } from '../../hooks/useInvalidateGalleryBootstrap';
 import { ExtensionImportHostProvider } from '../../platform/ExtensionImportHostContext';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { useGalleryReorderSidebar } from '../../context/GalleryReorderSidebarContext';
-import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 import { useBulkEdit } from '../../context/BulkEditContext';
 import { useGalleryPreviewTileSelection } from '../../context/GalleryPreviewTileSelectionContext';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';

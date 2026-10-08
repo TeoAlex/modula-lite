@@ -4,9 +4,8 @@
  * Also exposed to Pro (proofing takeover) through the settings-editor host; keep the props stable.
  */
 import { __ } from '@wordpress/i18n';
-import { TakeoverTopBar } from 'editor-shell';
+import { TakeoverTopBar, useTakeoverSaveStatus } from 'editor-shell';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
-import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 import BoundGalleryBadge from './BoundGalleryBadge';
 
 const LABELS = {

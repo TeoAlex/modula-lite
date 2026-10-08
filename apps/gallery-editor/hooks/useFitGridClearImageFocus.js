@@ -9,6 +9,7 @@ import { asGalleryItemList, getLayoutPolicy } from 'gallery-shared/preview';
 import { useEffect, useRef } from '@wordpress/element';
 import { clearAllGalleryImageFocus } from '../utils/clearAllGalleryImageFocus';
 import { itemHasImageFocusData } from '../utils/itemHasImageFocus';
+import { GALLERY_SAVE_OWNERS } from '../constants/gallerySaveOwners';
 
 /**
  * @param {{
@@ -61,7 +62,10 @@ export function useFitGridClearImageFocus({
 		(async () => {
 			try {
 				if (typeof runPersistTask === 'function') {
-					await runPersistTask(clearTask, 'gallery-clear-focus');
+					await runPersistTask(
+						clearTask,
+						GALLERY_SAVE_OWNERS.clearFocus
+					);
 				} else {
 					await clearTask();
 				}

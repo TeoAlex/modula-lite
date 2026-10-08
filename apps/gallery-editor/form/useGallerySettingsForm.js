@@ -5,13 +5,13 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
+import { stripRestPostMeta } from 'editor-shell/logic';
 import { useForm } from '@tanstack/react-form';
 import { usePatchGallerySettingsV2Mutation } from '../query/usePatchGallerySettingsV2Mutation';
 import { buildPatchPayload } from '../logic/buildPatchPayload';
 import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
 import { collectPatchValidationErrors } from '../logic/collectPatchValidationErrors';
 import { useGallerySettingsUndoRedo } from './useGallerySettingsUndoRedo';
-import { stripRestPostMeta } from '../utils/applyRestPostStatus';
 import { applyGroupedSettingsToForm } from '../utils/applyGroupedSettingsToForm';
 
 export function cloneGroupedSettings(data) {

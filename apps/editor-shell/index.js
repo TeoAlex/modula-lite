@@ -29,4 +29,8 @@ export {
 	useModalEscapeKey,
 	WP_MEDIA_FRAME_BODY_CLASS,
 } from './hooks/useModalEscapeKey';
+export {
+	TakeoverSaveStatusProvider,
+	useTakeoverSaveStatus,
+} from './save-status/TakeoverSaveStatusContext';
 export * from './logic';

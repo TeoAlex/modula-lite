@@ -3,10 +3,10 @@
  */
 import { asGalleryItemList } from 'gallery-shared/preview';
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
+import { useTakeoverSaveStatus } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useGalleryPreviewTileSelection } from '../../../context/GalleryPreviewTileSelectionContext';
 import { usePreviewReduxStoreItems } from '../../../hooks/usePreviewReduxStoreItems';
-import { useTakeoverSaveStatus } from '../../../context/TakeoverSaveStatusContext';
 import { getGalleryPreviewReduxStore } from '../../../utils/previewReduxStoreRef';
 import { saveMergedGalleryItems } from '../../../api/galleryUploadApi';
 import { commitPreviewCatalog } from '../../../utils/previewItemsCommit';

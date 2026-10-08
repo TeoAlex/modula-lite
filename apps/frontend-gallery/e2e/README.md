@@ -246,6 +246,10 @@ Keep the extraction available until cleanup completes. This option requires
 `--skip-build`: build and verify the ZIP separately, retaining its digest and
 build provenance with the run evidence. It does not publish or install an update
 on a customer site.
+Use `--spec album-save-status.spec.cjs` (Compatible Pro) for the shared
+save-status contract on a test-owned Add New album (deleted afterwards): a failed
+title write shows the error, a successful settings write keeps it, and a later
+successful title write recovers to Saved.
 Use `--spec album-unified-editor-history.spec.cjs` (Compatible Pro) for settings
 plus custom-grid undo/redo, history jump/clear, autosave echo retention, and
 member cell reopen after a restored layout.

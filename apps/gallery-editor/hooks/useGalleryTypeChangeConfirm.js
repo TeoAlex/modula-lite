@@ -4,9 +4,9 @@ import {
 } from 'gallery-shared/preview';
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTakeoverSaveStatus } from 'editor-shell';
 import { cloneGroupedSettings } from '../form/useGallerySettingsForm';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
-import { useTakeoverSaveStatus } from '../context/TakeoverSaveStatusContext';
 import { buildPatchPayload } from '../logic/buildPatchPayload';
 import { collectPatchValidationErrors } from '../logic/collectPatchValidationErrors';
 import { getGalleryBootstrapQueryKey } from '../query/useGalleryBootstrapQuery';
@@ -16,6 +16,7 @@ import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
 import { applyGalleryTypeSideEffects } from '../logic/applyGalleryTypeSideEffects';
 import { dropGalleryEditorLayoutStepsIfNeeded } from '../utils/galleryEditorLayoutHistoryHygiene';
+import { GALLERY_SAVE_OWNERS } from '../constants/gallerySaveOwners';
 
 /**
  * Modal + PATCH flow when changing `general.type` while slide/image focus data exists.
@@ -33,7 +34,7 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 		setClientError,
 		undoRedo,
 	} = useGallerySettingsFormBundle();
-	const { runPersistTask, setSettingsDirty } = useTakeoverSaveStatus();
+	const { runPersistTask, setDirty } = useTakeoverSaveStatus();
 	const queryClient = useQueryClient();
 
 	const isGalleryTypeField = groupedPath === 'general.type';
@@ -101,7 +102,8 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 					setClientError('');
 					const serverData = await patchMutation.mutateAsync(patch);
 					acknowledgeSettingsSave(v, serverData);
-					setSettingsDirty(
+					setDirty(
+						GALLERY_SAVE_OWNERS.settings,
 						Object.keys(getPendingSettingsPatch()).length > 0
 					);
 				}
@@ -133,7 +135,7 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 		baselineRef,
 		acknowledgeSettingsSave,
 		getPendingSettingsPatch,
-		setSettingsDirty,
+		setDirty,
 		setClientError,
 		undoRedo,
 	]);

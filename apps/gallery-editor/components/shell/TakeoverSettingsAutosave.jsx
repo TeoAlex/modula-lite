@@ -2,10 +2,11 @@
  * Debounced PATCH for v2 settings in takeover (optimistic form state + server sync).
  */
 import { useEffect, useMemo, useRef } from '@wordpress/element';
+import { useTakeoverSaveStatus } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { cloneGroupedSettings } from '../../form/useGallerySettingsForm';
-import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 import { collectPatchValidationErrors } from '../../logic/collectPatchValidationErrors';
+import { GALLERY_SAVE_OWNERS } from '../../constants/gallerySaveOwners';
 
 const DEBOUNCE_MS = 700;
 
@@ -22,7 +23,7 @@ function TakeoverSettingsAutosaveInner({ values }) {
 		acknowledgeSettingsSave,
 		getPendingSettingsPatch,
 	} = useGallerySettingsFormBundle();
-	const { runPersistTask, setSettingsDirty } = useTakeoverSaveStatus();
+	const { runPersistTask, setDirty } = useTakeoverSaveStatus();
 	const timerRef = useRef(null);
 	const valuesRef = useRef(values);
 	const savingRef = useRef(false);
@@ -37,7 +38,10 @@ function TakeoverSettingsAutosaveInner({ values }) {
 	}, [values]);
 
 	useEffect(() => {
-		setSettingsDirty(Object.keys(getPendingSettingsPatch()).length > 0);
+		setDirty(
+			GALLERY_SAVE_OWNERS.settings,
+			Object.keys(getPendingSettingsPatch()).length > 0
+		);
 		if (timerRef.current) {
 			clearTimeout(timerRef.current);
 			timerRef.current = null;
@@ -47,7 +51,7 @@ function TakeoverSettingsAutosaveInner({ values }) {
 			const v = cloneGroupedSettings(valuesRef.current);
 			const patch = getPendingSettingsPatch(v);
 			if (Object.keys(patch).length === 0) {
-				setSettingsDirty(false);
+				setDirty(GALLERY_SAVE_OWNERS.settings, false);
 				pendingRef.current = false;
 				return;
 			}
@@ -66,7 +70,8 @@ function TakeoverSettingsAutosaveInner({ values }) {
 					const serverData =
 						await patchMutationRef.current.mutateAsync(patch);
 					acknowledgeSettingsSave(snapshot, serverData);
-					setSettingsDirty(
+					setDirty(
+						GALLERY_SAVE_OWNERS.settings,
 						Object.keys(getPendingSettingsPatch()).length > 0
 					);
 					return serverData;
@@ -105,7 +110,7 @@ function TakeoverSettingsAutosaveInner({ values }) {
 		getPendingSettingsPatch,
 		runPersistTask,
 		setClientError,
-		setSettingsDirty,
+		setDirty,
 	]);
 
 	return null;

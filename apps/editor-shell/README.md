@@ -36,6 +36,13 @@ Deep paths are internal.
 | `StatusBar`                 | facts, history stack, save state, history wording                                        |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AppearanceToggle`          | variant                                                                                  |
+| `TakeoverSaveStatusProvider`, `useTakeoverSaveStatus` | write owners (`runPersistTask(fn, owner)`, `setDirty(owner, dirty)`); the status, messages and dismissal are shared |
+
+Save status follows one contract in both editors (`save-status/saveStatusModel.js`):
+each write reports under an owner, a failure stays until a later write of the
+same owner succeeds with no newer edits for it, other owners never clear it, and
+`clearError` dismisses notices (`errorMessage`) while the save indicator keeps
+`saveErrorMessage` until recovery.
 
 `createHubSectionVisibility` binds the shared hub rules to an editor schema
 (`evaluateWhen`, `isFieldVisible`, `getFieldByGroupedPath`, `getDrillPaths`).

@@ -3,11 +3,10 @@
  * top bar, rail + settings panel, canvas toolbar, live preview, status bar.
  */
 import { useEffect, useState } from '@wordpress/element';
-import { TakeoverLayout } from 'editor-shell';
+import { TakeoverLayout, useTakeoverSaveStatus } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { getTakeoverStateFromLocationHash } from '../../logic/settingsEditorHash';
-import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 import { useTakeoverAuxiliaryPanel } from '../../context/TakeoverAuxiliaryPanelContext';
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
 import { HoverEffectBuilderProvider } from '../../context/HoverEffectBuilderContext';

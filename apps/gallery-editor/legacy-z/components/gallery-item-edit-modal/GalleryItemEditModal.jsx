@@ -21,12 +21,12 @@ import GalleryModal from '../gallery-modal/GalleryModal';
 import '../../styles/takeover/preview/_content-block-edit.scss';
 import { __ } from '@wordpress/i18n';
 import { useMutation } from '@tanstack/react-query';
+import { useTakeoverSaveStatus } from 'editor-shell';
 import { useSelector, useStore } from 'react-redux';
 import GalleryItemEditModalHeader from './GalleryItemEditModalHeader';
 import GalleryItemEditNavUnsavedPopover from './GalleryItemEditNavUnsavedPopover';
 import ImageMetadataModalFooter from '../image-metadata-modal/ImageMetadataModalFooter';
 import ContentBlockEditContent from './ContentBlockEditContent';
-import { useTakeoverSaveStatus } from '../../context/TakeoverSaveStatusContext';
 import { usePreviewItemPersist } from '../../context/PreviewItemPersistContext';
 import {
 	galleryPatchImageByIndex,

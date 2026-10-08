@@ -18,6 +18,7 @@ import {
 } from '../utils/embeddedGalleryItems';
 import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import { syncPreviewCoreToStoreAndBootstrap } from '../utils/previewItemsCommit';
+import { GALLERY_SAVE_OWNERS } from '../constants/gallerySaveOwners';
 
 /**
  * @param {string} slug
@@ -214,7 +215,7 @@ export async function seedTemplateContentBlocksForLayout(
 	};
 
 	if (typeof runPersistTask === 'function') {
-		await runPersistTask(persist, 'gallery-template');
+		await runPersistTask(persist, GALLERY_SAVE_OWNERS.template);
 	} else {
 		await persist();
 	}

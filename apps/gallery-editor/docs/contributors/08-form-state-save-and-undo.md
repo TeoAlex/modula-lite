@@ -26,7 +26,7 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `query/useGallerySettingsV2Query.js`                     | `GET` same route for initial load                                                                                     |
 | `components/TakeoverSettingsAutosave.jsx`                | 700ms debounced autosave in takeover                                                                                  |
 | `components/EditorSaveBar.jsx`                           | Manual save + undo/redo in metabox                                                                                    |
-| `context/TakeoverSaveStatusContext.js`                   | Serializes concurrent persist tasks                                                                                   |
+| `editor-shell` `TakeoverSaveStatusProvider`              | Serializes persist tasks; owner-keyed save status shared with the Albums editor (`constants/gallerySaveOwners.js`)    |
 | `components/SettingsUndoRedoControls.jsx`                | Undo/redo UI                                                                                                          |
 | `editor-shell/status-bar/HistoryJumpControl.jsx` | Status-bar last-step → Settings history timeline popover (jump truncate + clear)                                      |
 | `hooks/useGallerySettingsUndoRedoShortcuts.js`           | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z                                                                                          |
