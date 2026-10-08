@@ -3,12 +3,11 @@
  */
 
 import { useMemo } from '@wordpress/element';
-import { SidebarRailNav } from 'editor-shell';
+import { SidebarRailNav, getSidebarRailNavLabel } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
 import { TAKEOVER_CATEGORY_ICONS } from '../../constants/takeoverCategoryIcons';
 import { getVisibleCategories } from '../../logic/categoryVisibility';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
-import { getSidebarRailNavLabel } from '../../constants/sidebarRailLabels';
 
 /**
  * @param {Object}                 props

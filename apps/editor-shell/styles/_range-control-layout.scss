@@ -1,10 +1,15 @@
 @use 'variables' as *;
 
 // RangeControl: slider track + compact number on one row (grid beats flex + WP width:100% overrides).
-@mixin modula-settings-range-control-inline-layout($wrapper-padding-inline: $mod-space-8) {
+// `$block` is the editor's field-content class block
+// (gallery: modula-settings-editor, albums: modula-albums-editor).
+@mixin modula-settings-range-control-inline-layout(
+	$wrapper-padding-inline: $mod-space-8,
+	$block: "modula-settings-editor"
+) {
 
-	.modula-settings-editor__inline-field-control,
-	.modula-settings-editor__field-control-col {
+	.#{$block}__inline-field-control,
+	.#{$block}__field-control-col {
 		.components-range-control {
 			width: 100%;
 			max-width: 100%;
@@ -65,6 +70,6 @@
 }
 
 // Sidebar V2 — no wrapper padding; WP RangeControl already extends the native input by thumb radius.
-@mixin modula-sidebar-v2-range-control-inline-layout {
-	@include modula-settings-range-control-inline-layout(0);
+@mixin modula-sidebar-v2-range-control-inline-layout($block: "modula-settings-editor") {
+	@include modula-settings-range-control-inline-layout(0, $block);
 }

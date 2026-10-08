@@ -106,7 +106,7 @@ Webpack async chunks load on demand; PHP enqueue stays a single `index.js` entry
 | Preview item modals       | `GalleryTakeoverLivePreview` lazy imports                                    | Metadata, focus point, content block          |
 | Command palette           | `SettingsCommandPaletteLazy`                                                 | Cmd/Ctrl+K or header button                   |
 
-Shared fallback UI: **`SettingsEditorShellFallback.jsx`** (shell chunks).
+Shared fallback UI: **`SettingsEditorShellFallback`** from `editor-shell` (shell chunks).
 
 ## CSS code-split
 

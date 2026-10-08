@@ -1,5 +1,8 @@
 /**
  * Catches render errors in the settings editor so the whole metabox/takeover does not go blank.
+ *
+ * `classBlock` is the editor's content class block (gallery: modula-settings-editor,
+ * albums: modula-albums-editor), so each editor keeps its own error-boundary styles.
  */
 import { Component, Fragment } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -33,7 +36,7 @@ export default class SettingsEditorErrorBoundary extends Component {
 
 	render() {
 		const { error } = this.state;
-		const { children } = this.props;
+		const { children, classBlock = 'modula-settings-editor' } = this.props;
 
 		if (error) {
 			const msg =
@@ -41,16 +44,18 @@ export default class SettingsEditorErrorBoundary extends Component {
 					? error.message
 					: String(error);
 			return (
-				<div className="modula-settings-editor__error-boundary">
+				<div className={`${classBlock}__error-boundary`}>
 					<Notice status="error" isDismissible={false}>
-						<p className="modula-settings-editor__error-boundary-text">
+						<p className={`${classBlock}__error-boundary-text`}>
 							{__(
 								'Something went wrong while rendering the settings. You can reload the page to try again.',
 								'modula-best-grid-gallery'
 							)}
 						</p>
 						{msg ? (
-							<details className="modula-settings-editor__error-boundary-details">
+							<details
+								className={`${classBlock}__error-boundary-details`}
+							>
 								<summary>
 									{__(
 										'Technical details',
@@ -60,7 +65,9 @@ export default class SettingsEditorErrorBoundary extends Component {
 								<pre>{msg}</pre>
 							</details>
 						) : null}
-						<div className="modula-settings-editor__error-boundary-actions">
+						<div
+							className={`${classBlock}__error-boundary-actions`}
+						>
 							<Button
 								variant="primary"
 								onClick={this.handleReload}

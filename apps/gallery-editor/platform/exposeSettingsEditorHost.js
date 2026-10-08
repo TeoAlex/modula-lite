@@ -63,6 +63,7 @@ import { useWatermarkPreviewSelection } from '../context/WatermarkPreviewSelecti
 import { useQueryClient } from '@tanstack/react-query';
 import {
 	AppearanceToggle,
+	SettingsEditorErrorBoundary,
 	SidebarRailFooter,
 	useTakeoverSaveStatus,
 } from 'editor-shell';
@@ -77,7 +78,6 @@ import GalleryTakeoverTopBar from '../components/shell/GalleryTakeoverTopBar';
 import SchemaCollapsibleFieldGroup from '../components/schema/SchemaCollapsibleFieldGroup';
 import SchemaCompositeRow from '../components/schema/SchemaCompositeRow';
 import SchemaFieldRow from '../components/schema/SchemaFieldRow';
-import SettingsEditorErrorBoundary from '../components/shell/SettingsEditorErrorBoundary';
 import TakeoverSettingsAutosave from '../components/shell/TakeoverSettingsAutosave';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../hooks/useModulaSettingsEditorConfig';

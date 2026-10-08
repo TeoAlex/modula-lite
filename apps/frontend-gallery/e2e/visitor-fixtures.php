@@ -45,14 +45,44 @@ if ( is_string( $probe_run ) && preg_match( '/^modula-e2e-[a-f0-9]{16}$/', $prob
 	}, 10, 3 );
 }
 
+/**
+ * Whether the request opted in with `$header` naming the locked run, sent by that run's actor.
+ *
+ * @param string $header `$_SERVER` key of the opt-in header.
+ * @return bool
+ */
+function modula_e2e_is_locked_actor_request( $header ) {
+	$run = $_SERVER[ $header ] ?? '';
+	if ( ! is_string( $run ) || ! preg_match( '/^modula-e2e-[a-f0-9]{16}$/', $run ) ) {
+		return false;
+	}
+	$lock = get_option( 'modula_wordpress_e2e_lock' );
+	$is_locked_run = ( $lock['run'] ?? '' ) === $run;
+	return $is_locked_run && wp_get_current_user()->user_login === $run;
+}
+
 // A non-UTC timezone only for the locked test actor's opt-in requests.
 add_action( 'init', static function () {
-	$run = $_SERVER['HTTP_X_MODULA_E2E_PUBLICATION_DATE'] ?? '';
-	$lock = get_option( 'modula_wordpress_e2e_lock' );
-	if ( ! is_string( $run ) || ! preg_match( '/^modula-e2e-[a-f0-9]{16}$/', $run ) || ( $lock['run'] ?? '' ) !== $run || wp_get_current_user()->user_login !== $run ) {
+	if ( ! modula_e2e_is_locked_actor_request( 'HTTP_X_MODULA_E2E_PUBLICATION_DATE' ) ) {
 		return;
 	}
 	add_filter( 'pre_option_timezone_string', static function () { return 'Europe/Bucharest'; } );
+} );
+
+// Lite script translations for the gallery editor bundle, as a language pack would
+// ship them, only for the locked test actor's opt-in requests (shared shell strings).
+add_action( 'init', static function () {
+	if ( ! modula_e2e_is_locked_actor_request( 'HTTP_X_MODULA_E2E_SHELL_TRANSLATIONS' ) ) {
+		return;
+	}
+	add_filter( 'pre_load_script_translations', static function ( $translations, $file, $handle, $domain ) {
+		$bundle_file       = '-' . md5( \Modula\V2\Admin\Takeover_Shell_Translations::SOURCE_SCRIPT ) . '.json';
+		$is_shell_language = \Modula\V2\Admin\Takeover_Shell_Translations::DOMAIN === $domain && is_string( $file ) && substr( $file, -strlen( $bundle_file ) ) === $bundle_file;
+		if ( null !== $translations || ! $is_shell_language ) {
+			return $translations;
+		}
+		return wp_json_encode( array( 'locale_data' => array( 'messages' => array( '' => array( 'domain' => 'messages' ), 'Help' => array( 'Help (E2E)' ), 'Documentation' => array( 'Documentation (E2E)' ), 'Status' => array( 'Status (E2E)' ) ) ) ) );
+	}, 10, 4 );
 } );
 
 add_action( 'plugins_loaded', static function () {

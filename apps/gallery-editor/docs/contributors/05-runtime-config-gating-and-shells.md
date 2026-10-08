@@ -42,7 +42,7 @@ Both reuse the same form core after data is loaded in **`SettingsEditorApp`**.
 
 ## Error boundary
 
-**`components/SettingsEditorErrorBoundary.jsx`** catches render errors in the editor subtree, shows a friendly message + optional technical details, and actions to reload or retry.
+**`SettingsEditorErrorBoundary`** (`editor-shell`) catches render errors in the editor subtree, shows a friendly message + optional technical details, and actions to reload or retry.
 
 ## Command palette
 

@@ -693,6 +693,30 @@ if (mode === 'pro') {
 		await page.waitForLoadState('networkidle');
 	});
 
+	test('Editor shell parity: the Albums editor translates shared shell strings', async ({
+		page,
+		context,
+	}) => {
+		const album = catalog.albums?.betaMerge;
+		// The owned MU fixture then serves Lite translations for the gallery editor
+		// bundle, as a language pack would, to this actor only.
+		await context.setExtraHTTPHeaders({
+			'X-Modula-E2E-Shell-Translations': process.env.MODULA_E2E_RUN,
+		});
+		const docs = page.getByRole('link', { name: 'Documentation (E2E)' });
+		const statusTrigger = page
+			.getByTestId('editor-document-status')
+			.getByRole('button', { name: 'Status (E2E)' });
+
+		// The gallery editor proves the fixture; the album must read the same strings.
+		for (const url of [gallery.editor, album.editor]) {
+			await openEditor(page, url, 'light');
+			await expect(docs).toBeVisible();
+			await expect(docs).toContainText('Help (E2E)');
+			await expect(statusTrigger).toBeVisible();
+		}
+	});
+
 	for (const appearance of APPEARANCES) {
 		test(`Editor shell parity: album Sort & order panel matches gallery (${appearance})`, async ({
 			page,

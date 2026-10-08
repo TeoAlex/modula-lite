@@ -7,6 +7,7 @@ import { useMemo, useLayoutEffect } from '@wordpress/element';
 import {
 	DesktopOnlyNotice,
 	SettingsEditorAppearanceProvider,
+	SettingsEditorErrorBoundary,
 	useSettingsEditorAppearance,
 } from 'editor-shell';
 import { DESKTOP_EDITOR_MEDIA_QUERY } from 'editor-shell/logic';
@@ -17,7 +18,6 @@ import { resolveGalleryAdminPostId } from './utils/resolveGalleryAdminPostId';
 import { syncGalleryAdminEditUrl } from './utils/syncGalleryAdminEditUrl';
 import { getGalleryListUrl } from './utils/galleryAdminUrls';
 import GallerySettingsEditorLoaded from './components/shell/GallerySettingsEditorLoaded';
-import SettingsEditorErrorBoundary from './components/shell/SettingsEditorErrorBoundary';
 
 export default function SettingsEditorApp() {
 	return (

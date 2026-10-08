@@ -62,14 +62,18 @@ _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
 **Gallery editor history**:
 The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps and custom-grid layout steps on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
-_Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (there is none)
+_Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (that is the album's own stack)
+
+**Albums editor history**:
+The client-side undo/redo stack in the Albums editor for the current session: album settings steps and custom-grid member layout steps on one stack, with the same history jump and history clear as the gallery editor. Separate from gallery editor history. Chrome labels it “Editor history”. Not WordPress revisions.
+_Avoid_: Settings history, WP revisions, gallery editor history (that is the gallery's stack)
 
 **History jump**:
-Restoring a gallery editor history entry and truncating every step after it. Past and future entries are both jump targets; it is not N× undo with redo preserved.
+Restoring a gallery editor history or Albums editor history entry and truncating every step after it. Past and future entries are both jump targets; it is not N× undo with redo preserved.
 _Avoid_: Multi-undo, scrub, time-travel with redo
 
 **History clear**:
-Emptying gallery editor history while keeping the current document as the sole checkpoint. Does not change form or preview content by itself. Confirm before clearing.
+Emptying gallery editor history or Albums editor history while keeping the current document as the sole checkpoint. Does not change form or preview content by itself. Confirm before clearing.
 _Avoid_: Reset gallery, discard unsaved, sync checkpoint (that is the save/refetch path)
 
 **Custom-grid item cell**:
@@ -127,6 +131,10 @@ _Avoid_: Gallery editor, album preview (ambiguous: albums editor canvas vs visit
 **Albums editor canvas**:
 The live members authoring surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter` (and tablet/mobile when responsive is on), and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings panel; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox stay off this authoring surface. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery. The editor offers no public-result preview of the visitor album until the album frontend is ready.
 _Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin), previewer
+
+**Takeover shell**:
+The editor chrome shared by the gallery editor and the Albums editor (`apps/editor-shell`): top bar, takeover sidebar chrome, canvas toolbar frame and artboard, empty state, status bar with history jump, desktop-only notice and pre-React boot shell. Each editor supplies only its document content: copy, shortcode, listing and help destinations, canvas body, toolbar actions, status-bar facts and history scope. Lite owns it; the Albums editor compiles it into its Pro bundle, so both editors look and behave the same except for deliberate album exceptions (no Bulk edit, no upload drop zone, no Public result).
+_Avoid_: Album shell / gallery shell (there is one shell), settings-editor host (that is the runtime extension host), forked takeover
 
 **Takeover sidebar**:
 The combined left chrome of the gallery editor or albums editor: sidebar rail plus settings panel.

@@ -1,12 +1,10 @@
 /**
  * Shared Suspense fallback while a settings-editor shell chunk loads.
+ * Each editor passes its own loading class (default: the gallery editor's).
  */
 import { __ } from '@wordpress/i18n';
 import { Spinner } from '@wordpress/components';
-import {
-	resolveEditorAppearance,
-	readStoredPreference,
-} from 'editor-shell/logic';
+import { resolveEditorAppearance, readStoredPreference } from '../logic';
 
 /**
  * @param {{ className?: string, message?: string }} [props]

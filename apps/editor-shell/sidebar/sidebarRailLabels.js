@@ -13,7 +13,7 @@ const RAIL_SHORT_LABELS = {
 
 /**
  * @param {{ name?: string, title?: string }} category
- * @return {string}
+ * @return {string} Short rail label, or the category title.
  */
 export function getSidebarRailNavLabel(category) {
 	const name = typeof category?.name === 'string' ? category.name : '';

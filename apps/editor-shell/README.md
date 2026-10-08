@@ -37,6 +37,9 @@ Deep paths are internal.
 | `StatusBar`                 | facts, history stack, save state, history wording                                        |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AppearanceToggle`          | variant                                                                                  |
+| `SettingsEditorErrorBoundary` | `classBlock` (the editor's content class block; default `modula-settings-editor`)     |
+| `SettingsEditorShellFallback`  | loading `className`, message                                                          |
+| `getSidebarRailNavLabel`    | category (shared short rail labels: Interact, Protect)                                   |
 | `TakeoverSaveStatusProvider`, `useTakeoverSaveStatus` | write owners (`runPersistTask(fn, owner)`, `setDirty(owner, dirty)`); the status, messages and dismissal are shared |
 
 Save status follows one contract in both editors (`save-status/saveStatusModel.js`):
@@ -55,7 +58,13 @@ Editor-specific roots and modifiers (for example `modula-gallery-takeover__mount
 stay with the owning editor. The gallery editor imports each partial where its
 predecessor sat in `styles/takeover.scss` and `styles/takeover/_preview-critical.scss`,
 so cascade order is unchanged. `_variables.scss` forwards spacing, radii and
-`_theme.scss` tokens.
+`_theme.scss` tokens. The Albums editor uses these partials, tokens and mixins
+directly and keeps no copies.
+
+Mixins that style editor field content take that content's class block as
+`$block` (default `modula-settings-editor`; the Albums editor passes
+`modula-albums-editor`), for example
+`range-layout.modula-settings-range-control-inline-layout($block: 'modula-albums-editor')`.
 
 Appearance tokens and theme-scoped rules key on the app root class
 `modula-takeover__app` with its resolved `data-appearance`. Each editor puts that
@@ -73,7 +82,11 @@ on `<html>`. Each editor passes its root id and classes, listing URL and notice 
 ## Strings
 
 Shell strings use the Lite text domain (`modula-best-grid-gallery`). Copy
-passed in as inputs uses the owning plugin's domain.
+passed in as inputs uses the owning plugin's domain. A bundle that compiles the
+shell but registers another text domain (the Albums editor, `modula-pro`) calls
+`Modula\V2\Admin\Takeover_Shell_Translations::attach( $handle )` after
+enqueueing, which attaches the gallery editor bundle's Lite translations
+(ADR 0042).
 
 ## Tests
 

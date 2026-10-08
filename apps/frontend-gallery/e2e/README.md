@@ -284,7 +284,10 @@ only the former `modula-albums-editor-appearance` key opens the album and then a
 gallery in dark, with the shared key copied. The Sort & order panel (opened from the
 toolbar, captured once its mode loads) must match the gallery's in light and
 dark (`SORT_PANEL_REGIONS`; only the "New images"/"New items" caption width may
-differ). Close any editor tab of your own on the shared site
+differ). With the opt-in `X-Modula-E2E-Shell-Translations` header, the owned MU
+fixture serves Lite translations for the gallery editor bundle to the run's actor
+only; the album's shared rail Help link and status menu must then read the same
+translated copy as the gallery's. Close any editor tab of your own on the shared site
 during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
 unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier
