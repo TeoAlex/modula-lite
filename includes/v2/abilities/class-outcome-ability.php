@@ -8,6 +8,9 @@ final class Outcome_Ability extends \WP_Ability {
 	private $output_failed = false;
 
 	public function validate_input( $input = null ) {
+		if ( Contract::is_mutation( $this->get_name() ) && ! Input_Context::types_match( $input, $this->get_input_schema() ) ) {
+			return new \WP_Error( 'ability_invalid_input', 'Input collections must use their declared JSON object or array type.' );
+		}
 		if ( is_array( $input ) && array_key_exists( 'attachment_ids', $input ) ) {
 			if ( ! is_array( $input['attachment_ids'] ) || array_values( $input['attachment_ids'] ) !== $input['attachment_ids'] ) {
 				return new \WP_Error( 'ability_invalid_input', 'input.attachment_ids must be a JSON list of integer identities.' );

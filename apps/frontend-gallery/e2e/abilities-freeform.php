@@ -57,7 +57,7 @@ function modula_e2e_freeform_discovery( string $mode ): array {
 	$usable     = $settings['usable']['properties'];
 	modula_e2e_freeform_assert( in_array( 'freeform', $recognized['general']['properties']['type']['enum'], true ), 'Freeform must be recognized in every edition.' );
 	modula_e2e_freeform_assert( ( 'pro' === $mode ) === in_array( 'freeform', $usable['general']['properties']['type']['enum'], true ), 'Freeform selection must use canonical Compatible Pro availability.' );
-	modula_e2e_freeform_assert( true === $recognized['freeform']['properties']['placements']['readOnly'] && ! isset( $usable['freeform']['properties']['placements'] ), 'Composition must be recognized/readable but not advertised writable before safe admission exists.' );
+	modula_e2e_freeform_assert( ( 'pro' === $mode ) === isset( $usable['freeform']['properties']['placements'] ), 'Compatible Pro must advertise safe typed composition authoring.' );
 	$type_rule = array_values(
 		array_filter(
 			$settings['requirements'],
@@ -124,8 +124,25 @@ function modula_e2e_freeform_gates( int $id, string $prefix, string $mode, array
 			);
 			$before  = modula_e2e_freeform_snapshot( $id );
 			$outcome = modula_e2e_freeform_call( Update::OPERATION, $input );
-			modula_e2e_freeform_refusal( $outcome, $mode, 'freeform.placements' );
-			modula_e2e_freeform_assert( modula_e2e_freeform_snapshot( $id ) === $before, 'Reset and dormant geometry refusals must write no gallery state or identities.' );
+			if ( 'lite' === $mode ) {
+				modula_e2e_freeform_refusal( $outcome, $mode, 'freeform.placements' );
+				modula_e2e_freeform_assert( modula_e2e_freeform_snapshot( $id ) === $before, 'Reset and dormant geometry refusals must write no gallery state or identities.' );
+			} else {
+				modula_e2e_freeform_assert( 'succeeded' === $outcome['status'], 'Compatible Pro can replace or reset active and dormant composition.' );
+				$stored = modula_e2e_freeform_call( Integration::READ_GALLERY, array( 'id' => $id ) );
+				$reset  = array();
+				foreach ( array_column( $placements, 'id' ) as $ordinal => $identity ) {
+					$reset[] = array(
+						'id' => $identity,
+						'x'  => ( $ordinal % 3 ) * 8,
+						'y'  => 3 > $ordinal ? 0 : 6,
+						'w'  => 8,
+						'h'  => 6,
+						'z'  => $ordinal,
+					);
+				}
+				modula_e2e_freeform_assert( ( $geometry ? $geometry : $reset ) === $stored['gallery']['settings']['freeform']['placements'], 'Replacement preserves overlap and reset uses the known 4:3 fixture layout.' );
+			}
 			modula_e2e_freeform_assert( modula_e2e_freeform_call( Update::OPERATION, $input ) === $outcome, 'Refusal replay must stay terminal.' );
 			$entries[] = array(
 				'input'   => $input,
@@ -133,6 +150,8 @@ function modula_e2e_freeform_gates( int $id, string $prefix, string $mode, array
 			);
 		}
 	}
+	$saved = Writer::patch( $id, array( 'freeform' => array( 'placements' => $placements ) ), true );
+	modula_e2e_freeform_assert( ! is_wp_error( $saved ), 'Restore the owned overlap fixture after reset validation.' );
 	return $entries;
 }
 
@@ -154,11 +173,72 @@ function modula_e2e_freeform_legacy_read( int $id, array $expected ): void {
 	}
 }
 
+function modula_e2e_freeform_nested_rest( int $id, string $prefix, array $read ): void {
+	$nested  = false;
+	$probe   = static function ( $response, $handler, $request ) use ( &$nested ) {
+		if ( ! $nested && 'POST' === $request->get_method() ) {
+			$nested = true;
+			$inner  = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/types' ) );
+			modula_e2e_freeform_assert( 200 === $inner->get_status(), 'Nested native REST read must complete.' );
+		}
+		return $response;
+	};
+	$input   = array(
+		'request_id' => $prefix . '-nested-json-object',
+		'id'         => $id,
+		'revision'   => $read['gallery']['revision'],
+		'settings'   => array( 'freeform' => array( 'placements' => new stdClass() ) ),
+	);
+	$request = new WP_REST_Request( 'POST', '/wp-abilities/v1/abilities/' . Update::OPERATION . '/run' );
+	$request->set_header( 'Content-Type', 'application/json' );
+	$request->set_body( wp_json_encode( array( 'input' => $input ) ) );
+	$before = modula_e2e_freeform_snapshot( $id );
+	add_filter( 'rest_request_before_callbacks', $probe, 20, 3 );
+	try {
+		$response = rest_do_request( $request );
+		$outcome  = $response->get_data();
+		modula_e2e_freeform_assert( $nested && 400 === $response->get_status() && 'ability_invalid_input' === ( $outcome['code'] ?? '' ), 'Nested REST must preserve the outer malformed JSON collection refusal: ' . wp_json_encode( $outcome ) );
+		modula_e2e_freeform_assert( modula_e2e_freeform_snapshot( $id ) === $before, 'Malformed nested REST composition must not reset geometry or identities.' );
+	} finally {
+		remove_filter( 'rest_request_before_callbacks', $probe, 20 );
+	}
+}
+
+function modula_e2e_freeform_media_denial( int $id, string $prefix, array $read ): void {
+	$attachment = $read['items'][0]['id'];
+	$denied     = static function ( $caps, $cap, $user, $args ) use ( $attachment ) {
+		return 'edit_post' === $cap && (int) ( $args[0] ?? 0 ) === $attachment ? array( 'do_not_allow' ) : $caps;
+	};
+	$before     = modula_e2e_freeform_snapshot( $id );
+	add_filter( 'map_meta_cap', $denied, 100, 4 );
+	try {
+		$outcome = modula_e2e_freeform_call(
+			Update::OPERATION,
+			array(
+				'request_id' => $prefix . '-media-denied',
+				'id'         => $id,
+				'revision'   => $read['gallery']['revision'],
+				'settings'   => array( 'freeform' => array( 'placements' => array() ) ),
+			)
+		);
+		modula_e2e_freeform_assert( 'forbidden' === $outcome['status'] && ! isset( $outcome['recommendation'] ) && ! isset( $outcome['blockers'] ), 'Current media denial must precede a Freeform purchase explanation in every edition.' );
+		modula_e2e_freeform_assert( modula_e2e_freeform_snapshot( $id ) === $before, 'Media denial must not change geometry or identities.' );
+	} finally {
+		remove_filter( 'map_meta_cap', $denied, 100 );
+	}
+}
+
 function modula_e2e_freeform_native( string $run ): array {
 	wp_set_current_user( get_user_by( 'login', $run )->ID );
 	$catalog = wp_json_file_decode( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json', array( 'associative' => true ) );
 	$mode    = getenv( 'MODULA_E2E_MODE' );
 	$prefix  = $run . '-' . $mode . '-freeform-native';
+	$package = getenv( 'MODULA_E2E_PRO_PACKAGE_ROOT' );
+	if ( 'pro' === $mode && $package ) {
+		$author_file = ( new ReflectionClass( '\\Modula_Pro\\Abilities\\Freeform_Author' ) )->getFileName();
+		modula_e2e_freeform_assert( realpath( $package . '/includes/abilities/class-freeform-author.php' ) === realpath( $author_file ), 'Packaged Pro must load its own Freeform author.' );
+	}
+
 	$created = modula_e2e_freeform_call(
 		Creation::OPERATION,
 		array(
@@ -190,6 +270,8 @@ function modula_e2e_freeform_native( string $run ): array {
 	$before = modula_e2e_freeform_snapshot( $id );
 	$read   = modula_e2e_freeform_call( Integration::READ_GALLERY, array( 'id' => $id ) );
 	$ids    = array_column( $read['items'], 'freeformId' );
+	modula_e2e_freeform_nested_rest( $id, $prefix, $read );
+	modula_e2e_freeform_media_denial( $id, $prefix, $read );
 	modula_e2e_freeform_legacy_read( $id, $read['items'] );
 	modula_e2e_freeform_assert( array( $rows[0]['id'] . ':0', $rows[0]['id'] . ':1', 'owned-freeform-block:0', 'owned-freeform-shortcode:0' ) === $ids, 'Each duplicate and embedded occurrence must have its own canonical identity.' );
 	$page = modula_e2e_freeform_call(

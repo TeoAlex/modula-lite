@@ -34,6 +34,7 @@ final class Integration {
 		Watermark_Explanation::boot();
 		Proofing_Explanation::boot();
 		Site_Settings::boot();
+		Input_Context::boot();
 		Site_Explanation::boot();
 		add_action( 'modula_abilities_cleanup', array( Requests::class, 'cleanup' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );

@@ -1815,3 +1815,83 @@ test('MCP Freeform selection reads back and reopens the saved Beta layout', asyn
 		await evidence.closeVisitor(visitor);
 	}
 });
+
+test('MCP Freeform composition persists overlap, stacking and responsive catalog order', async ({
+	page,
+	evidence,
+}) => {
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		await openEditor(page);
+		await expect(page.locator('.modula-freeform')).toHaveCount(0);
+		return;
+	}
+	const authored = JSON.parse(
+		fs.readFileSync(
+			path.join(
+				process.env.MODULA_E2E_RUN_DIR,
+				'pro',
+				'abilities-freeform-authoring.json'
+			)
+		)
+	);
+	const id = authored.read.gallery.id;
+	const placements = authored.read.gallery.settings.freeform.placements;
+	const { native } = require('./abilities-client.cjs');
+	await page.goto(authored.read.gallery.editor_url);
+	await expect(
+		page.getByRole('navigation', { name: 'Settings sections' })
+	).toBeVisible();
+	const reopened = await native(page, 'modula/read-gallery', { id });
+	expect(reopened.gallery.settings.freeform.placements).toEqual(placements);
+	expect(reopened.items.slice(0, 2).map((row) => row.id)).toEqual([
+		reopened.items[0].id,
+		reopened.items[0].id,
+	]);
+	expect(reopened.items[0].freeformId).not.toBe(reopened.items[1].freeformId);
+	await assertDevicePaint(
+		page.locator('.modula-freeform'),
+		placements,
+		'desktop'
+	);
+	await expect
+		.poll(() =>
+			page
+				.locator('[data-modula-freeform-item]')
+				.evaluateAll((nodes) =>
+					nodes.map((node) => Number(node.style.zIndex) - 1)
+				)
+		)
+		.toEqual(placements.map((p) => p.z));
+	await evidence.capture(page, 'mcp-freeform-authored-editor-reopened');
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		await publicPage.goto(authored.page.url);
+		const surface = publicPage.locator(`#modula-${id} .modula-freeform`);
+		const host = publicPage.locator(`#modula-${id} .modula-freeform-host`);
+		for (const [device, width] of [
+			['desktop', 1100],
+			['tablet', 800],
+			['mobile', 430],
+		]) {
+			await host.evaluate((node, pixels) => {
+				node.style.width = `${pixels}px`;
+			}, width);
+			await assertDevicePaint(surface, placements, device);
+			await evidence.capture(
+				publicPage,
+				`mcp-freeform-authored-${device}`
+			);
+		}
+		await surface.locator('a.modula-item-link').nth(1).click();
+		const lightbox = publicPage.locator('.modula-fancybox-container');
+		await expect(lightbox).toBeVisible();
+		await expect(
+			lightbox.locator('.fancybox__slide.is-selected')
+		).toHaveAttribute('index', '1');
+		await publicPage.keyboard.press('Escape');
+		await expect(lightbox).toHaveCount(0);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});

@@ -32,12 +32,16 @@ site pages. Cleanup verifies and removes the fixture file. Use
 `--spec fixture-isolation.spec.cjs` to check both the isolated navigation and the
 unchanged navigation on the ordinary home page.
 
-Use `--skip-build --spec freeform-composition.spec.cjs --grep 'MCP Freeform selection'`
+Use `--skip-build --spec freeform-composition.spec.cjs --grep 'MCP Freeform'`
 for the bounded Freeform ability discovery/create/select/read journey and Beta
 editor reopen. It reuses the shared actor, official authenticated MCP session,
 owned duplicate/embedded catalog and cleanup. Native checks run without the MCP
-adapter. Existing stored composition remains readable in Lite; geometry writes
-are refused independently until safe authoring admission is delivered. The full
+adapter. Existing stored composition remains readable in Lite; Compatible Pro authors complete desktop replacements and deterministic resets;
+Lite independently refuses placements-only and dormant mutations. The composition
+journey follows MCP-authored duplicate occurrences through real editor reopen and
+desktop/tablet/mobile visitor paint, stacking and lightbox catalog order. Negative
+cases cover malformed JSON collections, geometry, membership, stale revisions and
+Pro loss between discovery and admission. The full
 Freeform spec also prepares these focused contracts before its rendered cases.
 
 For quick iteration after building, use

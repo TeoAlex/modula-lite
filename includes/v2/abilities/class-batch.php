@@ -89,7 +89,14 @@ final class Batch {
 				if ( self::MEDIA === $operation && ! in_array( $child_operation, self::media_operations(), true ) ) {
 					$out = Requests::outcome( $target['request_id'], 'rejected', 'unsupported_operation', 'Use a supported collection, favorite or local attachment mutation.', $child_operation );
 				} else {
-					$out = wp_get_ability( $child_operation )->execute( $target ); }
+					$out = Input_Context::with_batch_target(
+						$input,
+						$index,
+						$target,
+						static function () use ( $child_operation, $target ) {
+							return wp_get_ability( $child_operation )->execute( $target );
+						}
+					); }
 				if ( is_wp_error( $out ) ) {
 					$out = Requests::outcome( $target['request_id'], 'forbidden', 'current_permission_denied', 'Current permissions are required.', $child_operation ); }
 				// Validation refusals also become terminal child results; they must not change on replay.

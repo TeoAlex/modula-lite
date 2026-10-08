@@ -34,6 +34,14 @@ final class Update {
 		$out['blockers'] = $blockers;
 		return $out;
 	}
+	/** Authorization failures remain distinct from malformed composition. */
+	private static function settings_failure( array $input, \WP_Error $error ): array {
+		if ( 'current_permission_denied' === $error->get_error_code() ) {
+			return self::outcome( $input, 'forbidden', 'current_permission_denied', $error->get_error_message() );
+		}
+		return self::outcome( $input, 'rejected', 'invalid_settings', $error->get_error_message() );
+	}
+
 	public static function execute( array $input ): array {
 		$operation = self::operation( $input );
 		$existing  = Requests::existing( $input, $operation );
@@ -65,7 +73,7 @@ final class Update {
 			}
 			$valid = Writer::validate_strict_patch( $id, $settings );
 			if ( is_wp_error( $valid ) ) {
-				return self::outcome( $input, 'rejected', 'invalid_settings', $valid->get_error_message() );
+				return self::settings_failure( $input, $valid );
 			}
 		}
 		if ( isset( $input['item_changes'] ) && ! Creation::can_use_attachments( Embedded::referenced_attachment_ids( $input['item_changes'] ) ) ) {
@@ -89,6 +97,13 @@ final class Update {
 			if ( ! self::can_update( $id, $input['metadata']['status'] ?? '' ) || ! Beta_Settings::is_beta_gallery( $id ) ) {
 				throw new \RuntimeException( 'Access changed.' );
 			}
+			// Validate again under the revision lock; a stale catalog must never be authored.
+			$valid = Writer::validate_strict_patch( $id, $settings );
+			if ( is_wp_error( $valid ) ) {
+				Revision::end( false );
+				$transaction = false;
+				return Requests::finish( $input['request_id'], self::settings_failure( $input, $valid ) );
+			}
 			if ( $settings ) {
 				$blocked = self::locked_outcome( $input, $settings );
 				if ( $blocked ) {
@@ -96,6 +111,12 @@ final class Update {
 					$transaction = false;
 					return Requests::finish( $input['request_id'], $blocked );
 				}
+			}
+			$settings = Settings_Contract::prepare( $id, $settings );
+			if ( is_wp_error( $settings ) ) {
+				Revision::end( false );
+				$transaction = false;
+				return Requests::finish( $input['request_id'], self::outcome( $input, 'rejected', $settings->get_error_code(), $settings->get_error_message() ) );
 			}
 			if ( isset( $input['changes'] ) || isset( $input['item_changes'] ) ) {
 				$composition = isset( $input['item_changes'] ) ? Embedded::class : Composition::class;

@@ -102,6 +102,54 @@ class Freeform_Catalog {
 	}
 
 	/**
+	 * Validate complete replacement against an identified catalog without coercion or writes.
+	 * JSON shapes/types and scalar bounds are checked by the caller's canonical schema.
+	 *
+	 * @return true|\WP_Error
+	 */
+	public static function validate_replacement( array $rows, array $placements, int $columns ) {
+		foreach ( $rows as $row ) {
+			if ( ! self::can_access_row_media( $row ) ) {
+				return new \WP_Error( 'current_permission_denied', 'Current access to the gallery media is required before composition authoring.' );
+			}
+		}
+		if ( ! $placements ) {
+			return true;
+		}
+		$identities = array_fill_keys( array_column( self::identify( $rows ), 'freeformId' ), true );
+		if ( count( $placements ) !== count( $identities ) ) {
+			return new \WP_Error( 'invalid_freeform_composition', 'placements must replace every current gallery occurrence exactly once.' );
+		}
+		$seen = array();
+		foreach ( $placements as $placement ) {
+			$id = $placement['id'];
+			if ( isset( $seen[ $id ] ) || ! isset( $identities[ $id ] ) ) {
+				return new \WP_Error( 'invalid_freeform_composition', 'placements contain a duplicate or unknown gallery occurrence.' );
+			}
+			if ( $placement['x'] + $placement['w'] > $columns ) {
+				return new \WP_Error( 'invalid_freeform_composition', 'A Freeform rectangle exceeds the canonical horizontal surface.' );
+			}
+			$seen[ $id ] = true;
+		}
+		return true;
+	}
+
+	/** Composition changes do not grant access to images or embedded background media. */
+	private static function can_access_row_media( array $row ): bool {
+		foreach ( array( 'id', 'blockBackgroundImageId' ) as $key ) {
+			$attachment = $row[ $key ] ?? null;
+			if ( ! is_numeric( $attachment ) || (int) $attachment < 1 ) {
+				continue;
+			}
+			$attachment = (int) $attachment;
+			if ( 'attachment' !== get_post_type( $attachment ) || ! current_user_can( 'edit_post', $attachment ) || ! current_user_can( 'read_post', $attachment ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Retain authored geometry for survivors and append new rows below its lowest edge.
 	 * Rows must already be identified. Bitmap dimensions are read for new tiles; nothing is persisted here.
 	 *

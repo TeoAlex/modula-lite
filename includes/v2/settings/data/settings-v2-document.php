@@ -3015,10 +3015,10 @@ return array(
 		array(
 			'placements' =>
 			array(
-				// Existing editor geometry remains readable; ability authoring needs its dedicated admission contract.
+				// Ability authoring is supplied by Pro; common readers keep the stored composition.
 				'editorOmitControlInLite' => true,
-				'abilityReadOnly'         => true,
-				'description'             => 'Stored desktop Freeform composition: id is the gallery-local item freeformId; x/y are grid-cell coordinates, w/h are cell spans, and z is stacking order. Overlap is valid; catalog and lightbox order remain independent. Ability authoring is currently unavailable.',
+				'abilityAuthor'           => true,
+				'description'             => 'Stored desktop Freeform composition: id is the gallery-local item freeformId; x/y are grid-cell coordinates, w/h are cell spans, and z is stacking order. Overlap is valid; catalog and lightbox order remain independent. Omitting placements preserves composition; a nonempty list replaces every occurrence, and an empty list resets the deterministic initial layout.',
 				'type'                    => 'array',
 				'default'                 => array(),
 				'items'                   =>
@@ -3026,12 +3026,36 @@ return array(
 					'type'       => 'object',
 					'properties' =>
 					array(
-						'id' => array( 'type' => 'string' ),
-						'x'  => array( 'type' => 'integer', 'minimum' => 0 ),
-						'y'  => array( 'type' => 'integer', 'minimum' => 0 ),
-						'w'  => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 24 ),
-						'h'  => array( 'type' => 'integer', 'minimum' => 1 ),
-						'z'  => array( 'type' => 'integer', 'minimum' => 0 ),
+						'id' => array(
+							'type'      => 'string',
+							'minLength' => 1,
+							'maxLength' => 200,
+						),
+						'x'  => array(
+							'type'    => 'integer',
+							'minimum' => 0,
+							'maximum' => 100000,
+						),
+						'y'  => array(
+							'type'    => 'integer',
+							'minimum' => 0,
+							'maximum' => 100000,
+						),
+						'w'  => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+							'maximum' => 24,
+						),
+						'h'  => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+							'maximum' => 100000,
+						),
+						'z'  => array(
+							'type'    => 'integer',
+							'minimum' => 0,
+							'maximum' => 100000,
+						),
 					),
 				),
 			),

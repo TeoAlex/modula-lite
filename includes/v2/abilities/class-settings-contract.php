@@ -1,12 +1,14 @@
 <?php
 /** Strict mutation schema derived from the editor's canonical constraints and gates. */
 namespace Modula\V2\Abilities;
+
 use Modula\V2\Settings\Registry;
 use Modula\V2\Settings\Settings_Schema_Document;
 defined( 'ABSPATH' ) || exit;
 final class Settings_Contract {
 	/** @var array<string,array> */
 	private static $compiled = array();
+
 
 	/** Currently writable subset. Preset contracts keep using this projection. */
 	public static function schema( bool $album = false ): array {
@@ -47,6 +49,47 @@ final class Settings_Contract {
 	/** Full safe vocabulary, including known locked fields and values. */
 	public static function recognized( bool $album = false ): array {
 		return self::compile( $album )['recognized'];
+	}
+
+	/** Detect supplied authored fields from the owning document, including explicit reset. */
+	public static function has_authored_settings( array $settings ): bool {
+		$rules = self::compile( false )['rules'];
+		foreach ( $settings as $group => $fields ) {
+			if ( ! is_array( $fields ) ) {
+				continue;
+			}
+			foreach ( $fields as $key => $value ) {
+				if ( $rules[ $group . '.' . $key ]['authored'] ?? false ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Prepare provider-owned setting values after protected feature admission.
+	 * Authors are pure: common persistence remains in the gallery transaction.
+	 *
+	 * @return array|\WP_Error Prepared patch, or an explicit authoring failure.
+	 */
+	public static function prepare( int $id, array $settings ) {
+		$rules = self::compile( false )['rules'];
+		foreach ( $settings as $group => &$fields ) {
+			foreach ( $fields as $key => &$value ) {
+				$author = $rules[ $group . '.' . $key ]['author'] ?? null;
+				if ( ! is_callable( $author ) ) {
+					continue;
+				}
+				$value = call_user_func( $author, $id, $value );
+				if ( is_wp_error( $value ) ) {
+					return $value;
+				}
+			}
+			unset( $value );
+		}
+		unset( $fields );
+		return $settings;
 	}
 
 	/**
@@ -137,12 +180,14 @@ final class Settings_Contract {
 		if ( isset( self::$compiled[ $key ] ) ) {
 			return self::$compiled[ $key ];
 		}
-		$schema = $album ? \Modula_Pro\Extensions\Albums\V2\Registry::get_schema() : Registry::get_schema();
-		$read   = Contract::settings_schema( $schema );
-		$raw    = $album ? \Modula_Pro\Extensions\Albums\V2\Settings_Schema_Document::get_settings_tree_raw() : Settings_Schema_Document::get_settings_tree_raw();
-		$groups = array();
-		$rules  = array();
-		$rows   = array();
+		$schema  = $album ? \Modula_Pro\Extensions\Albums\V2\Registry::get_schema() : Registry::get_schema();
+		$read    = Contract::settings_schema( $schema );
+		$raw     = $album ? \Modula_Pro\Extensions\Albums\V2\Settings_Schema_Document::get_settings_tree_raw() : Settings_Schema_Document::get_settings_tree_raw();
+		$authors = apply_filters( 'modula_ability_setting_authors', array() );
+		$authors = is_array( $authors ) ? $authors : array();
+		$groups  = array();
+		$rules   = array();
+		$rows    = array();
 		foreach ( $read['properties'] as $group => $definition ) {
 			// Dedicated effects and credential configuration belong to their own operations.
 			if ( in_array( $group, array( 'proofing', 'instagram', 'exportImport' ), true ) ) {
@@ -156,7 +201,9 @@ final class Settings_Contract {
 				$field_rule   = Field_Requirements::for_field( $presentation );
 				$value_rules  = Field_Requirements::for_values( $presentation );
 				$path         = $group . '.' . $field;
-				$read_only    = ! empty( $presentation['abilityReadOnly'] );
+				$authored     = ! empty( $presentation['abilityAuthor'] );
+				$author       = $authored ? ( $authors[ $path ] ?? null ) : null;
+				$read_only    = ! empty( $presentation['abilityReadOnly'] ) || ( $authored && ! is_callable( $author ) );
 				if ( $read_only ) {
 					$shape['readOnly'] = true;
 				}
@@ -164,6 +211,8 @@ final class Settings_Contract {
 					'field'     => $field_rule,
 					'values'    => $value_rules,
 					'read_only' => $read_only,
+					'author'    => is_callable( $author ) ? $author : null,
+					'authored'  => $authored,
 				);
 				if ( $field_rule || $value_rules || $read_only ) {
 					$row = array( 'path' => $path );

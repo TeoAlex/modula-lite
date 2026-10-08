@@ -303,16 +303,33 @@ grid-cell coordinates, `w` and `h` are cell spans, and `z` is stacking order.
 Overlap is valid. These values are independent of attachment IDs, pixels,
 Custom Grid positions, catalog order and lightbox reading order.
 
-Composition is currently read-only through abilities: recognized placements
-carry `readOnly: true`, discovery requirements carry `writable: false`, and the
-usable settings projection omits them in both editions until safe composition
-admission is delivered. Existing placements-only, explicit empty/reset and
-dormant geometry patches are refused independently of layout selection. Lite
-gets its factual base Pro blocker; Compatible Pro gets a noncommercial
-`needs_service_update` explanation. The whole requested target patch is refused,
-including any free subset. Unrelated free patches and selection of a free layout
-preserve stored composition and occurrence identities. Unknown types, fields and
-malformed placement types remain validation failures without an upsell.
+Compatible Pro authors desktop composition through the existing revisioned
+`update-gallery` settings patch. Omitted `freeform.placements` preserves the
+composition. A nonempty list completely replaces it with exactly one entry per
+current occurrence; an explicit empty list resets the canonical deterministic
+initial layout without removing items. Every placement requires `id/x/y/w/h/z`
+with strict JSON types and no extra properties. Coordinates and stacking are
+nonnegative, spans are positive, and `x + w` must fit the canonical surface width
+from the settings schema. Lists are limited to 1,000 entries, occurrence IDs to
+200 characters, and vertical coordinates/spans/stacking to 100,000 cells/levels.
+Unknown, duplicate or missing occurrences and unsupported device authoring fail
+before writes, without purchase advice. JSON objects cannot stand in for arrays.
+External geometry authoring/reset requires authenticated HTTP MCP or native REST.
+The official adapter currently flattens STDIO object/array types before its hooks;
+geometry fields supplied through STDIO (including batch targets) receive a technical
+error before execution. Other STDIO operations and native PHP calls remain available.
+
+Pro owns safe replacement/reset preparation; the common contract advertises the
+field writable only when its author is callable and the base Pro requirement is
+satisfied. Missing author code produces `needs_service_update`. Placements-only,
+reset and dormant geometry patches are gated independently of layout selection.
+A Lite commercial refusal consumes its request identity and carries one
+Freeform-specific recommendation. Replay after activation retains that refusal;
+a new request identity is required. The whole blocked patch is refused, including
+any free subset. Unrelated free patches and selection of a free layout preserve
+stored composition and occurrence identities. Stale revisions cannot overwrite
+newer editor composition. Overlap, stacking, tablet scaling, mobile catalog order
+and lightbox order follow the existing engine.
 
 ### Selected metadata and settings patches
 
