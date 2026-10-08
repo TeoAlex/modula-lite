@@ -63,7 +63,7 @@ export function duplicateAttachmentRequest({ attachmentId, folderId }) {
 }
 
 /**
- * @param {'cut'|'copy'|'clear'|'paste'} action Clipboard action.
+ * @param {'cut'|'copy'|'clear'|'paste'}                    action Clipboard action.
  * @param {{ attachmentIds?: number[], folderId?: number }} [args] Args.
  * @return {{ path: string, method: string, data: Object }} apiFetch request.
  */
@@ -72,7 +72,9 @@ export function clipboardRequest(action, args = {}) {
 		action: String(action),
 	};
 	if (Array.isArray(args.attachmentIds)) {
-		data.attachment_ids = args.attachmentIds.map(Number).filter((id) => id > 0);
+		data.attachment_ids = args.attachmentIds
+			.map(Number)
+			.filter((id) => id > 0);
 	}
 	if (args.folderId) {
 		data.folder_id = Number(args.folderId);

@@ -82,9 +82,11 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			const members = await window.wp.apiFetch({
 				path: `/modula/v2/album/${albumId}/members`,
 			});
-			const beta = await window.wp.apiFetch({
-				path: `/wp/v2/modula-album/${albumId}?context=edit&_fields=id,meta`,
-			}).catch(() => null);
+			const beta = await window.wp
+				.apiFetch({
+					path: `/wp/v2/modula-album/${albumId}?context=edit&_fields=id,meta`,
+				})
+				.catch(() => null);
 			return { post, settings, members, beta };
 		}, sparse.id);
 		expect(sourceAfterTry.post?.status).toBe('publish');
@@ -185,7 +187,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			);
 			expect(response.ok()).toBe(true);
 			await expect(
-				publicPage.locator('form.post-password-form, input[type="password"]').first()
+				publicPage
+					.locator('form.post-password-form, input[type="password"]')
+					.first()
 			).toBeVisible();
 			await evidence.capture(publicPage, 'album-classic-protected-gate');
 		} finally {

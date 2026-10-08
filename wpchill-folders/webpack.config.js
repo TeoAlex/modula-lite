@@ -9,7 +9,10 @@ module.exports = configs.map((config) => ({
 	entry: {
 		'media-library': path.resolve(__dirname, 'src/media-library.js'),
 		'storage-settings': path.resolve(__dirname, 'src/storage-settings.js'),
-		'folders-workspace': path.resolve(__dirname, 'src/folders-workspace.js'),
+		'folders-workspace': path.resolve(
+			__dirname,
+			'src/folders-workspace.js'
+		),
 	},
 	output: {
 		...config.output,

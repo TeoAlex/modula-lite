@@ -23,9 +23,9 @@ if (config.restNonce) {
 }
 
 /**
- * @param {HTMLElement} rootEl     Mount node.
+ * @param {HTMLElement} rootEl      Mount node.
  * @param {string}      libraryMode grid|list|modal.
- * @param {Object}      [frame]    wp.media frame.
+ * @param {Object}      [frame]     wp.media frame.
  * @return {void}
  */
 function renderSidebar(rootEl, libraryMode, frame) {
@@ -52,7 +52,8 @@ function renderSidebar(rootEl, libraryMode, frame) {
 }
 
 /**
- * @param {Object} frame wp.media frame.
+ * @param {Object} frame   wp.media frame.
+ * @param          attempt
  * @return {void}
  */
 function mountFrameSidebar(frame, attempt = 0) {
@@ -107,10 +108,7 @@ function bindMediaModalFrames() {
 function boot() {
 	if (isMediaLibraryScreen(document.body.classList)) {
 		const rootEl = mountMediaLibraryLayout();
-		renderSidebar(
-			rootEl,
-			config.libraryMode === 'list' ? 'list' : 'grid'
-		);
+		renderSidebar(rootEl, config.libraryMode === 'list' ? 'list' : 'grid');
 	}
 
 	bindMediaModalFrames();

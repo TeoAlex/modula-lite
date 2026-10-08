@@ -15,10 +15,7 @@ import {
 	labelCollectionRequest,
 	unlabelCollectionRequest,
 } from './collections';
-import {
-	duplicateGroupsRequest,
-	unusedObjectsRequest,
-} from './discovery';
+import { duplicateGroupsRequest, unusedObjectsRequest } from './discovery';
 
 describe('isFoldersEnabled', () => {
 	it('is off unless the host flag is true', () => {

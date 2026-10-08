@@ -19,17 +19,17 @@ import { FOLDER_COLOR_PALETTE } from './foldersEntitlement';
 import { folderTransferBadgeVisible } from './folderTransferStatus';
 
 /**
- * @param {Object}   props Props.
- * @param {number}   props.id Media folder id.
- * @param {string}   props.name Media folder name.
- * @param {Function} [props.onCreateChild] Create child.
- * @param {Function} [props.onRename] Rename.
- * @param {Function} [props.onDelete] Delete.
- * @param {Function} [props.onMoveSelected] Move selected.
- * @param {Function} [props.onOffload] Offload this folder.
- * @param {Function} [props.onSetColor] Set or clear the folder colour.
- * @param {Function} [props.onDuplicate] Duplicate this folder tree.
- * @param {Array<{ id: string, label: string }>} [props.hostActions] Host-registered row actions.
+ * @param {Object}                               props                  Props.
+ * @param {number}                               props.id               Media folder id.
+ * @param {string}                               props.name             Media folder name.
+ * @param {Function}                             [props.onCreateChild]  Create child.
+ * @param {Function}                             [props.onRename]       Rename.
+ * @param {Function}                             [props.onDelete]       Delete.
+ * @param {Function}                             [props.onMoveSelected] Move selected.
+ * @param {Function}                             [props.onOffload]      Offload this folder.
+ * @param {Function}                             [props.onSetColor]     Set or clear the folder colour.
+ * @param {Function}                             [props.onDuplicate]    Duplicate this folder tree.
+ * @param {Array<{ id: string, label: string }>} [props.hostActions]    Host-registered row actions.
  * @return {import('@wordpress/element').JSX.Element} Overflow menu.
  */
 function FolderActions({
@@ -163,7 +163,7 @@ function FolderActions({
 
 /**
  * @param {{ view: 'all'|'uncategorized'|number|null, placement: string }|null} hint Drop hint.
- * @param {number} id Media folder id.
+ * @param {number}                                                              id   Media folder id.
  * @return {string} Drop-target class, or empty.
  */
 function rowDropClass(hint, id) {
@@ -182,22 +182,22 @@ function rowDropClass(hint, id) {
 /**
  * Nested media folder tree from REST GET /folders/tree.
  *
- * @param {Object}                       props            Props.
- * @param {Array}                        props.nodes      Tree nodes.
- * @param {'all'|'uncategorized'|number} props.selected   Selected view.
- * @param {(view: number) => void}       props.onSelect   Select handler.
- * @param {(view: number, dataTransfer: DataTransfer, placement: string) => void} props.onTreeDrop Drop handler.
- * @param {{ view: 'all'|'uncategorized'|number|null, placement: string }|null} [props.dropHint] Highlighted drop.
- * @param {(hint: { view: 'all'|'uncategorized'|number|null, placement: string }|null) => void} [props.onDropHint] Drop-target highlight.
- * @param {(id: number) => void}         [props.onCreateChild] Create subfolder.
- * @param {(id: number, name: string) => void} [props.onRename] Rename media folder.
- * @param {(id: number, name: string) => void} [props.onDelete] Delete media folder.
- * @param {(view: number) => void}       [props.onMoveSelected] Move selected attachments into this folder.
- * @param {(id: number) => void}         [props.onOffload] Offload this folder onto a storage connection.
- * @param {(id: number, color: string) => void} [props.onSetColor] Set or clear the folder colour.
- * @param {(id: number) => void}         [props.onDuplicate] Duplicate this folder tree.
- * @param {Object|null}                  [props.folderTransfer] Active folder transfer for badge.
- * @param {Array<{ id: string, label: string }>} [props.hostActions] Host-registered row actions.
+ * @param {Object}                                                                              props                  Props.
+ * @param {Array}                                                                               props.nodes            Tree nodes.
+ * @param {'all'|'uncategorized'|number}                                                        props.selected         Selected view.
+ * @param {(view: number) => void}                                                              props.onSelect         Select handler.
+ * @param {(view: number, dataTransfer: DataTransfer, placement: string) => void}               props.onTreeDrop       Drop handler.
+ * @param {{ view: 'all'|'uncategorized'|number|null, placement: string }|null}                 [props.dropHint]       Highlighted drop.
+ * @param {(hint: { view: 'all'|'uncategorized'|number|null, placement: string }|null) => void} [props.onDropHint]     Drop-target highlight.
+ * @param {(id: number) => void}                                                                [props.onCreateChild]  Create subfolder.
+ * @param {(id: number, name: string) => void}                                                  [props.onRename]       Rename media folder.
+ * @param {(id: number, name: string) => void}                                                  [props.onDelete]       Delete media folder.
+ * @param {(view: number) => void}                                                              [props.onMoveSelected] Move selected attachments into this folder.
+ * @param {(id: number) => void}                                                                [props.onOffload]      Offload this folder onto a storage connection.
+ * @param {(id: number, color: string) => void}                                                 [props.onSetColor]     Set or clear the folder colour.
+ * @param {(id: number) => void}                                                                [props.onDuplicate]    Duplicate this folder tree.
+ * @param {Object|null}                                                                         [props.folderTransfer] Active folder transfer for badge.
+ * @param {Array<{ id: string, label: string }>}                                                [props.hostActions]    Host-registered row actions.
  * @return {import('@wordpress/element').JSX.Element|null} Nested list, or null.
  */
 export default function FolderTree({

@@ -70,7 +70,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				catalog.pages.albumBetaImageSize
 			);
 			expect(response.ok()).toBe(true);
-			const albumRoot = publicPage.locator(`#jtg-album-${album.id}`).first();
+			const albumRoot = publicPage
+				.locator(`#jtg-album-${album.id}`)
+				.first();
 			await expect(albumRoot).toBeVisible();
 			const cover = albumRoot.locator(
 				`img[data-image-id="${album.coverAttachment}"]`
@@ -182,7 +184,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				`${catalog.pages.albumBetaImageSize}?modula_e2e=${Date.now()}`
 			);
 			expect(response.ok()).toBe(true);
-			const albumRoot = publicPage.locator(`#jtg-album-${album.id}`).first();
+			const albumRoot = publicPage
+				.locator(`#jtg-album-${album.id}`)
+				.first();
 			await expect(albumRoot).toBeVisible();
 
 			const cover = albumRoot.locator(
@@ -190,7 +194,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			);
 			await expect(cover.first()).toBeVisible();
 			expect(Number(await cover.first().getAttribute('width'))).toBe(200);
-			expect(Number(await cover.first().getAttribute('height'))).toBe(150);
+			expect(Number(await cover.first().getAttribute('height'))).toBe(
+				150
+			);
 			const src =
 				(await cover.first().getAttribute('src')) ||
 				(await cover.first().getAttribute('data-src')) ||

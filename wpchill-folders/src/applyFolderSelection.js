@@ -12,7 +12,7 @@ import {
 let wpUploadUrl = '';
 
 /**
- * @param {unknown} settings Uploader settings object.
+ * @param {unknown} settings   Uploader settings object.
  * @param {unknown} folderView Selected view.
  * @param {Object}  options    REST + source groups.
  * @return {void}
@@ -131,6 +131,7 @@ export function refreshFolderLibrary(folderView, frame) {
  * @param {'all'|'uncategorized'|number} folderView  Resolved view.
  * @param {'grid'|'list'|'modal'}        libraryMode Media Library mode.
  * @param {Object}                       [frame]     Optional wp.media frame.
+ * @param                                options
  * @return {void}
  */
 export function applyFolderSelection(

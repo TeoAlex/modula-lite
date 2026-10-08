@@ -144,7 +144,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			);
 			await expect(passwordInput).toBeVisible();
 			await expect(usernameInput).toBeVisible();
-			await expect(publicPage.getByText('E2E album gate message')).toBeVisible();
+			await expect(
+				publicPage.getByText('E2E album gate message')
+			).toBeVisible();
 
 			await usernameInput.fill('e2e-user');
 			await passwordInput.fill('wrong-password');

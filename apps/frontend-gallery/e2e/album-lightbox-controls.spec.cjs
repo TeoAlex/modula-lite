@@ -129,9 +129,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			expect(config.lightbox).toBe('fancybox');
 			expect(config.lightbox_settings?.Carousel?.infinite).toBe(true);
 			expect(config.lightbox_settings?.Thumbs?.showOnStart).toBe(true);
-			expect(
-				config.lightbox_settings?.Toolbar?.display?.right
-			).toEqual(
+			expect(config.lightbox_settings?.Toolbar?.display?.right).toEqual(
 				expect.arrayContaining([
 					'thumbs',
 					'download',

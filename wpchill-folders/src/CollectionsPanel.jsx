@@ -14,13 +14,13 @@ import {
 import { foldersUpsell } from './foldersEntitlement';
 
 /**
- * @param {Object}   props Props.
- * @param {unknown}  props.folders Host Folders entitlement.
- * @param {string}   [props.upsellUrl] Locked-state link.
- * @param {number}   [props.activeId] Selected collection id.
- * @param {number[]} [props.selectedObjectIds] Grid selection.
- * @param {(id: number, name: string) => void} props.onSelect Select a collection.
- * @param {() => void} [props.onLabeled] After labels change.
+ * @param {Object}                             props                     Props.
+ * @param {unknown}                            props.folders             Host Folders entitlement.
+ * @param {string}                             [props.upsellUrl]         Locked-state link.
+ * @param {number}                             [props.activeId]          Selected collection id.
+ * @param {number[]}                           [props.selectedObjectIds] Grid selection.
+ * @param {(id: number, name: string) => void} props.onSelect            Select a collection.
+ * @param {() => void}                         [props.onLabeled]         After labels change.
  * @return {JSX.Element} Collections section.
  */
 export default function CollectionsPanel({

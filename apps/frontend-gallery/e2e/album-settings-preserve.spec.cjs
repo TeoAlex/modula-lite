@@ -96,7 +96,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		const visitor = await evidence.anonymous();
 		try {
 			const publicPage = await visitor.newPage();
-			const response = await publicPage.goto(catalog.pages.albumBetaMerge);
+			const response = await publicPage.goto(
+				catalog.pages.albumBetaMerge
+			);
 			expect(response.ok()).toBe(true);
 			await expect(
 				publicPage.locator(`#jtg-album-${album.id}`)

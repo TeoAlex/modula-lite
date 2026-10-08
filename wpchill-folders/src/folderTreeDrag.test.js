@@ -42,8 +42,8 @@ const tree = [
 ];
 
 /**
- * @param {string[]} types MIME types present during dragover.
- * @param {Object<string, string>} data Values available on drop.
+ * @param {string[]}               types MIME types present during dragover.
+ * @param {Object<string, string>} data  Values available on drop.
  * @return {DataTransfer} Minimal dataTransfer stand-in.
  */
 function fakeDataTransfer(types, data = {}) {

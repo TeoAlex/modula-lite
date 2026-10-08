@@ -23,7 +23,11 @@ describe('favorites', () => {
 	});
 
 	it('toggles star based on current favorite state', () => {
-		expect(toggleFavoriteRequest(false, { objectId: 3 }).method).toBe('POST');
-		expect(toggleFavoriteRequest(true, { objectId: 3 }).method).toBe('DELETE');
+		expect(toggleFavoriteRequest(false, { objectId: 3 }).method).toBe(
+			'POST'
+		);
+		expect(toggleFavoriteRequest(true, { objectId: 3 }).method).toBe(
+			'DELETE'
+		);
 	});
 });

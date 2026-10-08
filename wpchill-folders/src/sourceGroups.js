@@ -179,8 +179,8 @@ export function storageResidenceTransferTarget(view, sourceChildren) {
 /**
  * Source group root, remote prefix, or storage-residence media folder uses offload transfer.
  *
- * @param {unknown}               view           Selected view.
- * @param {Array<{ id: string }>} groups         Visible source groups.
+ * @param {unknown}               view             Selected view.
+ * @param {Array<{ id: string }>} groups           Visible source groups.
  * @param {unknown}               [sourceChildren] Loaded source-group children.
  * @return {boolean} Whether upload should go to the provider.
  */
@@ -227,9 +227,9 @@ export function offloadTransferUrl(restUrl, groupId) {
 }
 
 /**
- * @param {unknown} groupId     Source group id.
- * @param {unknown} key         Remote object key.
- * @param {unknown} [folderId]  Optional media folder id.
+ * @param {unknown} groupId    Source group id.
+ * @param {unknown} key        Remote object key.
+ * @param {unknown} [folderId] Optional media folder id.
  * @return {{ path: string, method: string, data: Object }} Ingest request.
  */
 export function ingestRequest(groupId, key, folderId) {

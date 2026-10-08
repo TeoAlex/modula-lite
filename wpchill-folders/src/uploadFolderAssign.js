@@ -58,9 +58,9 @@ function isTransferUploaderUrl(url) {
 /**
  * Switch plupload to offload transfer for a storage view, or restore core WP upload.
  *
- * @param {Record<string, unknown>} existing Current uploader settings.
- * @param {unknown}                 view     Selected organizer view.
- * @param {Array<{ id: string }>}   groups   Visible source groups.
+ * @param {Record<string, unknown>}                                                                     existing  Current uploader settings.
+ * @param {unknown}                                                                                     view      Selected organizer view.
+ * @param {Array<{ id: string }>}                                                                       groups    Visible source groups.
  * @param {{ restUrl?: unknown, restNonce?: unknown, wpUploadUrl?: unknown, sourceChildren?: unknown }} [options] REST + WP upload URL.
  * @return {{ url: unknown, multipart_params: Record<string, unknown>, headers: Record<string, unknown> }}
  */

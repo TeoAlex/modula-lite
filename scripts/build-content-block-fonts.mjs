@@ -131,10 +131,7 @@ const licenseSrc = path.join(
 	'OFL.txt'
 );
 if (fs.existsSync(licenseSrc)) {
-	fs.copyFileSync(
-		licenseSrc,
-		path.join(fontsOutRoot, 'OFL.txt')
-	);
+	fs.copyFileSync(licenseSrc, path.join(fontsOutRoot, 'OFL.txt'));
 }
 
 console.log(

@@ -2,10 +2,7 @@
  * @jest-environment jsdom
  */
 
-import {
-	FOLDER_VIEW_ALL,
-	FOLDER_VIEW_UNCATEGORIZED,
-} from './mediaLibraryView';
+import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
 import {
 	assignMembershipRequest,
 	dropTargetView,
@@ -28,9 +25,7 @@ function htmlDocument(html) {
 
 describe('assignMembershipRequest', () => {
 	it('builds POST membership for a foldable object into a media folder', () => {
-		expect(
-			assignMembershipRequest({ folderId: 7, objectId: 42 })
-		).toEqual({
+		expect(assignMembershipRequest({ folderId: 7, objectId: 42 })).toEqual({
 			path: '/wpchill-folders/v1/memberships',
 			method: 'POST',
 			data: {

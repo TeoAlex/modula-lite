@@ -25,7 +25,11 @@ describe('workspaceView', () => {
 
 	it('builds enriched paginated objects request', () => {
 		expect(
-			workspaceObjectsRequest({ folder: 'favorites', page: 2, perPage: 20 })
+			workspaceObjectsRequest({
+				folder: 'favorites',
+				page: 2,
+				perPage: 20,
+			})
 		).toEqual({
 			path: '/wpchill-folders/v1/objects?folder=favorites&page=2&per_page=20&enrich=1',
 		});

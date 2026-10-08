@@ -2,7 +2,13 @@
  * Folders workspace — dedicated organizer shell (Media → Folders).
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import {
 	Button,
 	Notice,
@@ -69,25 +75,28 @@ import DiscoveryPanel, {
 	DISCOVERY_VIEW_DUPLICATES,
 	DISCOVERY_VIEW_UNUSED,
 } from './DiscoveryPanel';
-import {
-	duplicateGroupsRequest,
-	unusedObjectsRequest,
-} from './discovery';
+import { duplicateGroupsRequest, unusedObjectsRequest } from './discovery';
 import {
 	duplicateFolderTreeRequest,
 	isFoldersEnabled,
 	setFolderColorRequest,
 } from './foldersEntitlement';
-import {
-	importDesktopFolderDrop,
-	isDesktopFolderDrop,
-} from './desktopImport';
+import { importDesktopFolderDrop, isDesktopFolderDrop } from './desktopImport';
 import './folders-workspace.scss';
 
 const PER_PAGE = 40;
 
 /**
- * @param {Object} props Props.
+ * @param {Object} props                  Props.
+ * @param          props.storage
+ * @param          props.sourceGroups
+ * @param          props.rowActions
+ * @param          props.storageUrl
+ * @param          props.mediaUrl
+ * @param          props.uploadUrl
+ * @param          props.uploadNonce
+ * @param          props.folders
+ * @param          props.foldersUpsellUrl
  * @return {JSX.Element} Workspace app.
  */
 export default function FoldersWorkspaceApp({
@@ -131,7 +140,10 @@ export default function FoldersWorkspaceApp({
 	const [deleteTarget, setDeleteTarget] = useState(null);
 	const [busyId, setBusyId] = useState(0);
 	const [selectedIds, setSelectedIds] = useState([]);
-	const [clipboard, setClipboard] = useState({ mode: 'idle', attachment_ids: [] });
+	const [clipboard, setClipboard] = useState({
+		mode: 'idle',
+		attachment_ids: [],
+	});
 	const [renameTarget, setRenameTarget] = useState(null);
 	const [renameValue, setRenameValue] = useState('');
 	const replaceInputRef = useRef(null);
@@ -188,13 +200,19 @@ export default function FoldersWorkspaceApp({
 			setTotal(Number(payload?.total) || 0);
 			setPage(Number(payload?.page) || pageNum);
 			setSelectedIds([]);
-			if (folderView === FOLDER_VIEW_FAVORITES && payload?.total != null) {
+			if (
+				folderView === FOLDER_VIEW_FAVORITES &&
+				payload?.total != null
+			) {
 				setFavoritesCount(Number(payload.total) || 0);
 			}
 			setError('');
 		} catch (err) {
 			setError(
-				restErrorMessage(err, __('Could not load files.', 'wpchill-folders'))
+				restErrorMessage(
+					err,
+					__('Could not load files.', 'wpchill-folders')
+				)
 			);
 		} finally {
 			setLoadingObjects(false);
@@ -333,7 +351,10 @@ export default function FoldersWorkspaceApp({
 				setError(
 					restErrorMessage(
 						err,
-						__('Could not import the desktop folder.', 'wpchill-folders')
+						__(
+							'Could not import the desktop folder.',
+							'wpchill-folders'
+						)
 					)
 				);
 			} finally {
@@ -487,7 +508,10 @@ export default function FoldersWorkspaceApp({
 			await loadTree();
 		} catch (err) {
 			setError(
-				restErrorMessage(err, __('Could not set folder color.', 'wpchill-folders'))
+				restErrorMessage(
+					err,
+					__('Could not set folder color.', 'wpchill-folders')
+				)
 			);
 		}
 	};
@@ -604,7 +628,9 @@ export default function FoldersWorkspaceApp({
 			const nextFavorite = Boolean(result?.is_favorite);
 			setObjects((rows) => {
 				if (view === FOLDER_VIEW_FAVORITES && !nextFavorite) {
-					return rows.filter((row) => Number(row.object_id) !== objectId);
+					return rows.filter(
+						(row) => Number(row.object_id) !== objectId
+					);
 				}
 				return rows.map((row) =>
 					Number(row.object_id) === objectId
@@ -640,10 +666,7 @@ export default function FoldersWorkspaceApp({
 		const pasteFolderId = pasteFolderIdFromView(view);
 		if (action === 'paste' && !pasteFolderId) {
 			setError(
-				__(
-					'Select a media folder to paste into.',
-					'wpchill-folders'
-				)
+				__('Select a media folder to paste into.', 'wpchill-folders')
 			);
 			return;
 		}
@@ -670,7 +693,10 @@ export default function FoldersWorkspaceApp({
 			setError('');
 		} catch (err) {
 			setError(
-				restErrorMessage(err, __('Clipboard action failed.', 'wpchill-folders'))
+				restErrorMessage(
+					err,
+					__('Clipboard action failed.', 'wpchill-folders')
+				)
 			);
 		}
 	};
@@ -696,7 +722,10 @@ export default function FoldersWorkspaceApp({
 			await refreshGrid(page);
 		} catch (err) {
 			setError(
-				restErrorMessage(err, __('Could not duplicate files.', 'wpchill-folders'))
+				restErrorMessage(
+					err,
+					__('Could not duplicate files.', 'wpchill-folders')
+				)
 			);
 		}
 	};
@@ -728,7 +757,10 @@ export default function FoldersWorkspaceApp({
 			await refreshGrid(page);
 		} catch (err) {
 			setError(
-				restErrorMessage(err, __('Could not rename file.', 'wpchill-folders'))
+				restErrorMessage(
+					err,
+					__('Could not rename file.', 'wpchill-folders')
+				)
 			);
 		}
 	};
@@ -760,7 +792,10 @@ export default function FoldersWorkspaceApp({
 			await refreshGrid(page);
 		} catch (err) {
 			setError(
-				restErrorMessage(err, __('Could not replace file.', 'wpchill-folders'))
+				restErrorMessage(
+					err,
+					__('Could not replace file.', 'wpchill-folders')
+				)
 			);
 		}
 	};
@@ -786,7 +821,10 @@ export default function FoldersWorkspaceApp({
 			await refreshGrid(page);
 		} catch (err) {
 			setError(
-				restErrorMessage(err, __('Could not move files.', 'wpchill-folders'))
+				restErrorMessage(
+					err,
+					__('Could not move files.', 'wpchill-folders')
+				)
 			);
 		}
 	};
@@ -812,7 +850,10 @@ export default function FoldersWorkspaceApp({
 			await loadTree();
 		} catch (err) {
 			setError(
-				restErrorMessage(err, __('Could not ingest object.', 'wpchill-folders'))
+				restErrorMessage(
+					err,
+					__('Could not ingest object.', 'wpchill-folders')
+				)
 			);
 		}
 	};
@@ -838,25 +879,29 @@ export default function FoldersWorkspaceApp({
 	};
 
 	const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
-	const viewTitle = discoveryView === DISCOVERY_VIEW_UNUSED
-		? __('Unused', 'wpchill-folders')
-		: discoveryView === DISCOVERY_VIEW_DUPLICATES
-			? __('Duplicates', 'wpchill-folders')
-			: collectionId
-				? collectionName || __('Collection', 'wpchill-folders')
-				: view === FOLDER_VIEW_ALL
-					? __('All files', 'wpchill-folders')
-					: view === FOLDER_VIEW_UNCATEGORIZED
-						? __('Uncategorized', 'wpchill-folders')
-						: view === FOLDER_VIEW_FAVORITES
-							? __('Favorites', 'wpchill-folders')
-							: typeof view === 'string'
-								? view
-								: sprintf(
-										/* translators: %d: media folder id */
-										__('Media folder #%d', 'wpchill-folders'),
-										view
-									);
+	const viewTitle =
+		discoveryView === DISCOVERY_VIEW_UNUSED
+			? __('Unused', 'wpchill-folders')
+			: discoveryView === DISCOVERY_VIEW_DUPLICATES
+				? __('Duplicates', 'wpchill-folders')
+				: collectionId
+					? collectionName || __('Collection', 'wpchill-folders')
+					: view === FOLDER_VIEW_ALL
+						? __('All files', 'wpchill-folders')
+						: view === FOLDER_VIEW_UNCATEGORIZED
+							? __('Uncategorized', 'wpchill-folders')
+							: view === FOLDER_VIEW_FAVORITES
+								? __('Favorites', 'wpchill-folders')
+								: typeof view === 'string'
+									? view
+									: sprintf(
+											/* translators: %d: media folder id */
+											__(
+												'Media folder #%d',
+												'wpchill-folders'
+											),
+											view
+										);
 
 	return (
 		<div className="wpchill-folders-workspace-shell">
@@ -910,7 +955,11 @@ export default function FoldersWorkspaceApp({
 					aria-label={__('Views', 'wpchill-folders')}
 				>
 					{[
-						[FOLDER_VIEW_ALL, __('All', 'wpchill-folders'), allCount],
+						[
+							FOLDER_VIEW_ALL,
+							__('All', 'wpchill-folders'),
+							allCount,
+						],
 						[
 							FOLDER_VIEW_UNCATEGORIZED,
 							__('Uncategorized', 'wpchill-folders'),
@@ -953,15 +1002,23 @@ export default function FoldersWorkspaceApp({
 							onTreeDrop={onTreeDrop}
 							onCreateChild={(parentId) => openCreate(parentId)}
 							onRename={openRename}
-							onDelete={(id, name) => setDeleteTarget({ id, name })}
+							onDelete={(id, name) =>
+								setDeleteTarget({ id, name })
+							}
 							onMoveSelected={(folderId) => {
-								const ids = objects.map((row) => Number(row.object_id));
+								const ids = objects.map((row) =>
+									Number(row.object_id)
+								);
 								onTreeDrop(folderId, {
 									getData: () => String(ids[0] || ''),
 								});
 							}}
-							onSetColor={foldersOn ? onSetFolderColor : undefined}
-							onDuplicate={foldersOn ? onDuplicateFolder : undefined}
+							onSetColor={
+								foldersOn ? onSetFolderColor : undefined
+							}
+							onDuplicate={
+								foldersOn ? onDuplicateFolder : undefined
+							}
 							hostActions={
 								Array.isArray(rowActions?.media_folder)
 									? rowActions.media_folder
@@ -981,11 +1038,16 @@ export default function FoldersWorkspaceApp({
 									<button
 										type="button"
 										className={
-											view === group.id ? 'is-active' : undefined
+											view === group.id
+												? 'is-active'
+												: undefined
 										}
 										onClick={() => selectView(group.id)}
 									>
-										<span className="dashicons dashicons-cloud" aria-hidden="true" />
+										<span
+											className="dashicons dashicons-cloud"
+											aria-hidden="true"
+										/>
 										<span>{group.label}</span>
 									</button>
 									<SourceGroupTree
@@ -994,22 +1056,30 @@ export default function FoldersWorkspaceApp({
 										selected={view}
 										onSelect={selectView}
 										childrenByParent={groupMap}
-										expandedKeys={expandedPrefixes[group.id] || {}}
+										expandedKeys={
+											expandedPrefixes[group.id] || {}
+										}
 										onTogglePrefix={(prefixKey) =>
 											onTogglePrefix(group.id, prefixKey)
 										}
 										onIngest={runIngest}
 										onAddAsMediaFolder={
-											shouldShowAddAsMediaFolder({ storage: storageOn })
+											shouldShowAddAsMediaFolder({
+												storage: storageOn,
+											})
 												? runAddAsMediaFolder
 												: undefined
 										}
 										hostActions={
-											Array.isArray(rowActions?.remote_prefix)
+											Array.isArray(
+												rowActions?.remote_prefix
+											)
 												? rowActions.remote_prefix
 												: []
 										}
-										onCreateChild={(parentId) => openCreate(parentId)}
+										onCreateChild={(parentId) =>
+											openCreate(parentId)
+										}
 										onRename={openRename}
 										onDelete={(id, name) =>
 											setDeleteTarget({ id, name })
@@ -1088,13 +1158,17 @@ export default function FoldersWorkspaceApp({
 						aria-label={__('View mode', 'wpchill-folders')}
 					>
 						<Button
-							variant={viewMode === 'grid' ? 'primary' : 'secondary'}
+							variant={
+								viewMode === 'grid' ? 'primary' : 'secondary'
+							}
 							onClick={() => setViewMode('grid')}
 						>
 							{__('Grid', 'wpchill-folders')}
 						</Button>
 						<Button
-							variant={viewMode === 'list' ? 'primary' : 'secondary'}
+							variant={
+								viewMode === 'list' ? 'primary' : 'secondary'
+							}
 							onClick={() => setViewMode('list')}
 						>
 							{__('List', 'wpchill-folders')}
@@ -1115,17 +1189,24 @@ export default function FoldersWorkspaceApp({
 								</span>
 								<Button
 									variant="secondary"
-									onClick={() => runClipboard('cut', selectedIds)}
+									onClick={() =>
+										runClipboard('cut', selectedIds)
+									}
 								>
 									{__('Cut', 'wpchill-folders')}
 								</Button>
 								<Button
 									variant="secondary"
-									onClick={() => runClipboard('copy', selectedIds)}
+									onClick={() =>
+										runClipboard('copy', selectedIds)
+									}
 								>
 									{__('Copy', 'wpchill-folders')}
 								</Button>
-								<Button variant="secondary" onClick={onDuplicateSelected}>
+								<Button
+									variant="secondary"
+									onClick={onDuplicateSelected}
+								>
 									{__('Duplicate', 'wpchill-folders')}
 								</Button>
 							</>
@@ -1135,7 +1216,10 @@ export default function FoldersWorkspaceApp({
 								<span>
 									{sprintf(
 										/* translators: 1: cut or copy, 2: count */
-										__('Clipboard: %1$s (%2$d)', 'wpchill-folders'),
+										__(
+											'Clipboard: %1$s (%2$d)',
+											'wpchill-folders'
+										),
 										clipboard.mode,
 										clipboard.attachment_ids?.length || 0
 									)}
@@ -1166,7 +1250,11 @@ export default function FoldersWorkspaceApp({
 				/>
 
 				{error ? (
-					<Notice status="error" isDismissible onRemove={() => setError('')}>
+					<Notice
+						status="error"
+						isDismissible
+						onRemove={() => setError('')}
+					>
 						{error}
 					</Notice>
 				) : null}
@@ -1191,7 +1279,10 @@ export default function FoldersWorkspaceApp({
 										<strong>
 											{sprintf(
 												/* translators: %d: number of duplicate attachments */
-												__('%d duplicates', 'wpchill-folders'),
+												__(
+													'%d duplicates',
+													'wpchill-folders'
+												),
 												Array.isArray(group.object_ids)
 													? group.object_ids.length
 													: 0
@@ -1221,8 +1312,13 @@ export default function FoldersWorkspaceApp({
 													<div className="wpchill-folders-workspace-card__media">
 														{object.thumbnail_url ? (
 															<img
-																src={object.thumbnail_url}
-																alt={object.title || ''}
+																src={
+																	object.thumbnail_url
+																}
+																alt={
+																	object.title ||
+																	''
+																}
 															/>
 														) : (
 															<span className="dashicons dashicons-media-default" />
@@ -1242,7 +1338,9 @@ export default function FoldersWorkspaceApp({
 														</strong>
 														{object.mime_type ? (
 															<span className="wpchill-folders-workspace-card__mime">
-																{object.mime_type}
+																{
+																	object.mime_type
+																}
 															</span>
 														) : null}
 													</div>
@@ -1263,7 +1361,10 @@ export default function FoldersWorkspaceApp({
 										'Browse this storage connection in the sidebar. Ingested files appear under All, Uncategorized, Favorites, or a media folder.',
 										'wpchill-folders'
 									)
-								: __('No files in this view.', 'wpchill-folders')}
+								: __(
+										'No files in this view.',
+										'wpchill-folders'
+									)}
 					</p>
 				) : (
 					<ul
@@ -1288,8 +1389,12 @@ export default function FoldersWorkspaceApp({
 									}
 									draggable
 									onDragStart={(event) => {
-										event.dataTransfer.setData('text/plain', String(id));
-										event.dataTransfer.effectAllowed = 'move';
+										event.dataTransfer.setData(
+											'text/plain',
+											String(id)
+										);
+										event.dataTransfer.effectAllowed =
+											'move';
 									}}
 								>
 									<label className="wpchill-folders-workspace-card__select">
@@ -1299,7 +1404,10 @@ export default function FoldersWorkspaceApp({
 											onChange={() => toggleSelected(id)}
 										/>
 										<span className="screen-reader-text">
-											{__('Select file', 'wpchill-folders')}
+											{__(
+												'Select file',
+												'wpchill-folders'
+											)}
 										</span>
 									</label>
 									<div className="wpchill-folders-workspace-card__media">
@@ -1317,7 +1425,10 @@ export default function FoldersWorkspaceApp({
 											{object.title ||
 												sprintf(
 													/* translators: %d: attachment id */
-													__('Attachment #%d', 'wpchill-folders'),
+													__(
+														'Attachment #%d',
+														'wpchill-folders'
+													),
 													id
 												)}
 										</strong>
@@ -1330,7 +1441,10 @@ export default function FoldersWorkspaceApp({
 											<span className="wpchill-folders-workspace-card__usage">
 												{sprintf(
 													/* translators: %d: known usage count */
-													__('Used in %d place(s)', 'wpchill-folders'),
+													__(
+														'Used in %d place(s)',
+														'wpchill-folders'
+													),
 													usageCount
 												)}
 											</span>
@@ -1339,25 +1453,41 @@ export default function FoldersWorkspaceApp({
 									<div className="wpchill-folders-workspace-card__actions">
 										<Button
 											variant="tertiary"
-											onClick={() => openRenameAttachment(object)}
+											onClick={() =>
+												openRenameAttachment(object)
+											}
 										>
 											{__('Rename', 'wpchill-folders')}
 										</Button>
 										<Button
 											variant="tertiary"
-											onClick={() => openReplaceAttachment(object)}
+											onClick={() =>
+												openReplaceAttachment(object)
+											}
 										>
 											{__('Replace', 'wpchill-folders')}
 										</Button>
 										<Button
 											className="wpchill-folders-workspace-card__star"
-											icon={favorite ? starFilled : starEmpty}
+											icon={
+												favorite
+													? starFilled
+													: starEmpty
+											}
 											label={
 												favorite
-													? __('Remove favorite', 'wpchill-folders')
-													: __('Add favorite', 'wpchill-folders')
+													? __(
+															'Remove favorite',
+															'wpchill-folders'
+														)
+													: __(
+															'Add favorite',
+															'wpchill-folders'
+														)
 											}
-											onClick={() => onToggleFavorite(object)}
+											onClick={() =>
+												onToggleFavorite(object)
+											}
 											disabled={busyId === id}
 										/>
 									</div>
@@ -1367,7 +1497,8 @@ export default function FoldersWorkspaceApp({
 					</ul>
 				)}
 
-				{discoveryView !== DISCOVERY_VIEW_DUPLICATES && totalPages > 1 ? (
+				{discoveryView !== DISCOVERY_VIEW_DUPLICATES &&
+				totalPages > 1 ? (
 					<div className="wpchill-folders-workspace-pager">
 						<Button
 							disabled={page <= 1}

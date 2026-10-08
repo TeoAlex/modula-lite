@@ -12,7 +12,9 @@ const catalog = JSON.parse(
  * for the custom width mode.
  */
 if (process.env.MODULA_E2E_MODE !== 'pro') {
-	test('Lite mode has no album layout responsive journey', async ({ page }) => {
+	test('Lite mode has no album layout responsive journey', async ({
+		page,
+	}) => {
 		await page.goto(catalog.pages.visible);
 		await expect(
 			page.locator('.modula-gallery-initialized, .modula-items').first()
@@ -57,7 +59,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		const visitorBefore = await evidence.anonymous();
 		try {
 			const publicPage = await visitorBefore.newPage();
-			const response = await publicPage.goto(catalog.pages.albumBetaLayout);
+			const response = await publicPage.goto(
+				catalog.pages.albumBetaLayout
+			);
 			expect(response.ok()).toBe(true);
 			const css = await publicPage.locator('style').allTextContents();
 			const style = css.join('\n');
@@ -77,9 +81,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				catalog.pages.albumBetaLayoutChild
 			);
 			expect(response.ok()).toBe(true);
-			expect(
-				await navigationPosition(publicPage, album.childId)
-			).toBe('below');
+			expect(await navigationPosition(publicPage, album.childId)).toBe(
+				'below'
+			);
 			await evidence.capture(publicPage, 'album-layout-nav-below');
 		} finally {
 			await evidence.closeVisitor(childBefore);
@@ -149,16 +153,20 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		const visitor = await evidence.anonymous();
 		try {
 			const publicPage = await visitor.newPage();
-			const response = await publicPage.goto(catalog.pages.albumBetaLayout);
-			expect(response.ok()).toBe(true);
-			const css = (await publicPage.locator('style').allTextContents()).join(
-				'\n'
+			const response = await publicPage.goto(
+				catalog.pages.albumBetaLayout
 			);
+			expect(response.ok()).toBe(true);
+			const css = (
+				await publicPage.locator('style').allTextContents()
+			).join('\n');
 			const root = `#jtg-album-${album.id}`;
 			expect(css).toContain(`${root} { width:640px;}`);
 			expect(css).not.toContain(`${root} { width:auto; }`);
 			expect(css).toContain('16.666666666667% - 10px');
-			expect(css).toContain('@media (min-width: 768px) and (max-width: 992px)');
+			expect(css).toContain(
+				'@media (min-width: 768px) and (max-width: 992px)'
+			);
 			expect(css).toContain('25% - 6px');
 			expect(css).toContain('@media (max-width: 768px)');
 			expect(css).toContain('50% - 2px');
@@ -174,9 +182,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				catalog.pages.albumBetaLayoutChild
 			);
 			expect(response.ok()).toBe(true);
-			expect(
-				await navigationPosition(publicPage, album.childId)
-			).toBe('above');
+			expect(await navigationPosition(publicPage, album.childId)).toBe(
+				'above'
+			);
 			await expect(
 				publicPage.locator('.modula-albums-navigation-buttons')
 			).toContainText('Layout child A');

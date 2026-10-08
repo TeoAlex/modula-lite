@@ -112,9 +112,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			const config = JSON.parse(
 				await albumRoot.getAttribute('data-config')
 			);
-			expect(
-				config.lightbox_settings?.Toolbar?.display?.right
-			).toEqual(expect.arrayContaining(['slideshow', 'share', 'thumbs']));
+			expect(config.lightbox_settings?.Toolbar?.display?.right).toEqual(
+				expect.arrayContaining(['slideshow', 'share', 'thumbs'])
+			);
 			expect(config.lightbox_settings?.Slideshow?.playOnStart).toBe(true);
 			expect(config.lightbox_settings?.Slideshow?.timeout).toBe(2800);
 			expect(config.lightbox_settings?.modulaShare).toEqual(
@@ -157,13 +157,14 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				) {
 					return true;
 				}
-				return Array.from(root.querySelectorAll('button.f-button')).some(
-					(btn) =>
-						/slideshow|play|pause/i.test(
-							btn.getAttribute('aria-label') ||
-								btn.getAttribute('title') ||
-								''
-						)
+				return Array.from(
+					root.querySelectorAll('button.f-button')
+				).some((btn) =>
+					/slideshow|play|pause/i.test(
+						btn.getAttribute('aria-label') ||
+							btn.getAttribute('title') ||
+							''
+					)
 				);
 			});
 			expect(hasSlideshowBtn).toBe(true);
@@ -216,9 +217,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			const config = JSON.parse(
 				await albumRoot.getAttribute('data-config')
 			);
-			expect(
-				config.lightbox_settings?.Toolbar?.display?.right
-			).toEqual(expect.arrayContaining(['slideshow']));
+			expect(config.lightbox_settings?.Toolbar?.display?.right).toEqual(
+				expect.arrayContaining(['slideshow'])
+			);
 			expect(
 				config.lightbox_settings?.Toolbar?.display?.right || []
 			).not.toContain('share');
@@ -313,8 +314,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 					albumId: album.id,
 					beforePlay: before?.lightbox?.enablePlay,
 					afterDuration: reopened?.lightbox?.slideshowDuration,
-					preservedAfterShareOff:
-						afterOff?.lightbox?.lightboxTwitter,
+					preservedAfterShareOff: afterOff?.lightbox?.lightboxTwitter,
 					playOffToolbarLacksSlideshow: true,
 				},
 				null,

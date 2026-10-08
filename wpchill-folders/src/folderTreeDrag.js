@@ -89,8 +89,8 @@ function releaseUploaderOverlay(doc) {
 }
 
 /**
- * @param {Document|null|undefined} doc Document whose body gets the overlay class.
- * @param {boolean} active Whether an internal library drag is in progress.
+ * @param {Document|null|undefined} doc    Document whose body gets the overlay class.
+ * @param {boolean}                 active Whether an internal library drag is in progress.
  * @return {void}
  */
 export function setInternalDragActive(doc, active) {
@@ -106,8 +106,8 @@ export function setInternalDragActive(doc, active) {
 }
 
 /**
- * @param {Document|null|undefined} doc Document whose body gets the folder-drag class.
- * @param {boolean} active Whether a media-folder tree drag is in progress.
+ * @param {Document|null|undefined} doc    Document whose body gets the folder-drag class.
+ * @param {boolean}                 active Whether a media-folder tree drag is in progress.
  * @return {void}
  */
 export function setFolderDragActive(doc, active) {
@@ -259,8 +259,8 @@ export function isFolderNestTarget(view) {
 }
 
 /**
- * @param {unknown} tree       REST media folder tree.
- * @param {unknown} folderId   Dragged media folder id.
+ * @param {unknown} tree        REST media folder tree.
+ * @param {unknown} folderId    Dragged media folder id.
  * @param {unknown} newParentId Proposed parent id, or null for root.
  * @return {boolean} Whether the nest would cycle.
  */
@@ -287,7 +287,7 @@ export function wouldCreateFolderCycle(tree, folderId, newParentId) {
 }
 
 /**
- * @param {number} clientY Pointer Y.
+ * @param {number}                          clientY Pointer Y.
  * @param {{ top: number, height: number }} rowRect Row box.
  * @return {'before'|'on'|'after'} Drop placement on that row.
  */
@@ -307,8 +307,9 @@ export function folderDropPlacement(clientY, rowRect) {
 }
 
 /**
- * @param {unknown} tree REST tree.
+ * @param {unknown}     tree     REST tree.
  * @param {number|null} parentId Parent id, or null for root.
+ * @param               acc
  * @return {Array<{ id: number, parentId: number|null, menuOrder: number }>}
  */
 function flattenFolderRecords(tree, parentId = null, acc = []) {
@@ -326,8 +327,8 @@ function flattenFolderRecords(tree, parentId = null, acc = []) {
 }
 
 /**
- * @param {Array<{ id: number, parentId: number|null, menuOrder: number }>} records Flat tree.
- * @param {number|null} parentId Parent id.
+ * @param {Array<{ id: number, parentId: number|null, menuOrder: number }>} records  Flat tree.
+ * @param {number|null}                                                     parentId Parent id.
  * @return {number[]} Sibling ids in current order.
  */
 function siblingIds(records, parentId) {
@@ -337,11 +338,11 @@ function siblingIds(records, parentId) {
 }
 
 /**
- * @param {Object}          args            Move args.
- * @param {unknown}         args.tree       REST media folder tree.
- * @param {unknown}         args.folderId   Dragged media folder id.
+ * @param {Object}                       args           Move args.
+ * @param {unknown}                      args.tree      REST media folder tree.
+ * @param {unknown}                      args.folderId  Dragged media folder id.
  * @param {'on'|'before'|'after'|'root'} args.placement Drop placement.
- * @param {unknown}         args.targetId   Target media folder id, or null for root.
+ * @param {unknown}                      args.targetId  Target media folder id, or null for root.
  * @return {{ reason: string|null, requests: Array<{ path: string, method: string, data: Object }> }}
  */
 export function folderMoveRequests({

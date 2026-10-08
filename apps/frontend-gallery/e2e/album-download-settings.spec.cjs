@@ -138,9 +138,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			const configRaw = await albumRoot.getAttribute('data-config');
 			expect(configRaw).toBeTruthy();
 			const config = JSON.parse(configRaw);
-			expect(
-				config.lightbox_settings?.Toolbar?.display?.right
-			).toEqual(expect.arrayContaining(['downloadAll']));
+			expect(config.lightbox_settings?.Toolbar?.display?.right).toEqual(
+				expect.arrayContaining(['downloadAll'])
+			);
 			expect(
 				config.lightbox_settings?.Toolbar?.items?.downloadAll?.tpl
 			).toMatch(/download-all/);
@@ -152,9 +152,12 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 
 		// Authorized ZIP: use an unobserved context so evidence response.sizes()
 		// does not hang on the attachment download transfer.
-		const bare = await page.context().browser().newContext({
-			storageState: { cookies: [], origins: [] },
-		});
+		const bare = await page
+			.context()
+			.browser()
+			.newContext({
+				storageState: { cookies: [], origins: [] },
+			});
 		try {
 			const barePage = await bare.newPage();
 			const bareResponse = await barePage.goto(

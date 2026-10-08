@@ -115,7 +115,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			await expect(
 				albumRoot.locator('.modula-item.effect-lily').first()
 			).toBeVisible();
-			await expect(albumRoot.locator('.image_count').first()).toBeVisible();
+			await expect(
+				albumRoot.locator('.image_count').first()
+			).toBeVisible();
 
 			const css = (
 				await publicPage.locator('style').allTextContents()

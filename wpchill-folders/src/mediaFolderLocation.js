@@ -41,7 +41,7 @@ export function locationChangeRequest({ objectId, folderId }) {
 /**
  * Flatten a nested folder tree into select options.
  *
- * @param {unknown} tree Nested folder nodes.
+ * @param {unknown} tree      Nested folder nodes.
  * @param {number}  [depth=0] Nesting depth.
  * @return {Array<{ value: string, label: string }>} Options (without Uncategorized).
  */

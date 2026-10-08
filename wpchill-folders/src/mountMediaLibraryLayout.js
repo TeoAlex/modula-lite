@@ -10,8 +10,8 @@ import {
 const STACKED_MEDIA_QUERY = `(max-width: ${MEDIA_LAYOUT_STACKED_MAX_WIDTH}px)`;
 
 /**
- * @param {Document}     doc    Document.
- * @param {HTMLElement}  layout Media layout host.
+ * @param {Document}    doc    Document.
+ * @param {HTMLElement} layout Media layout host.
  * @return {void}
  */
 function syncRemainingHeight(doc, layout) {

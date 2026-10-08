@@ -82,7 +82,7 @@ export function parseSidebarChrome(raw) {
 
 /**
  * @param {{ getItem?: Function }|null|undefined} storage Web storage.
- * @param {unknown} userId WordPress user id.
+ * @param {unknown}                               userId  WordPress user id.
  * @return {{ width: number, modalWidth: number, collapsed: boolean, folderView: 'all'|'uncategorized'|number }}
  */
 export function readSidebarChrome(storage, userId) {
@@ -101,9 +101,9 @@ export function readSidebarChrome(storage, userId) {
 }
 
 /**
- * @param {{ setItem?: Function }|null|undefined} storage Web storage.
- * @param {unknown} userId WordPress user id.
- * @param {{ width?: unknown, modalWidth?: unknown, collapsed?: unknown, folderView?: unknown }} chrome Chrome to persist.
+ * @param {{ setItem?: Function }|null|undefined}                                                storage Web storage.
+ * @param {unknown}                                                                              userId  WordPress user id.
+ * @param {{ width?: unknown, modalWidth?: unknown, collapsed?: unknown, folderView?: unknown }} chrome  Chrome to persist.
  * @return {{ width: number, modalWidth: number, collapsed: boolean, folderView: 'all'|'uncategorized'|number }} Parsed chrome that was written.
  */
 export function writeSidebarChrome(storage, userId, chrome) {

@@ -27,11 +27,11 @@ import {
 } from './libraryOffload';
 
 /**
- * @param {Object}                               props              Props.
- * @param {Array<{ id: string, label: string }>} props.sourceGroups Visible storage connections.
- * @param {'all'|'uncategorized'|number|string}  props.selected     Selected organizer view.
- * @param {'grid'|'list'|'modal'}                props.libraryMode  Media Library mode.
- * @param {Object}                               [props.mediaFrame] wp.media frame.
+ * @param {Object}                               props                         Props.
+ * @param {Array<{ id: string, label: string }>} props.sourceGroups            Visible storage connections.
+ * @param {'all'|'uncategorized'|number|string}  props.selected                Selected organizer view.
+ * @param {'grid'|'list'|'modal'}                props.libraryMode             Media Library mode.
+ * @param {Object}                               [props.mediaFrame]            wp.media frame.
  * @param {Function}                             [props.onFolderOffloadQueued] Refresh trees after enqueue.
  * @return {import('@wordpress/element').JSX.Element|null} Offload controls, or null when hidden.
  */

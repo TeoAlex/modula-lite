@@ -126,9 +126,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			expect(mzoom.tintOpacity).toBeCloseTo(0.4);
 			expect(mzoom.zoomWindowFadeIn).toBe(650);
 			expect(mzoom.zoomWindowFadeOut).toBe(650);
-			expect(
-				config.lightbox_settings?.Toolbar?.display?.right
-			).toEqual(expect.arrayContaining(['elevateZoom']));
+			expect(config.lightbox_settings?.Toolbar?.display?.right).toEqual(
+				expect.arrayContaining(['elevateZoom'])
+			);
 			expect(
 				config.lightbox_settings?.Toolbar?.items?.elevateZoom?.tpl
 			).toMatch(/elevatezoom-button/);

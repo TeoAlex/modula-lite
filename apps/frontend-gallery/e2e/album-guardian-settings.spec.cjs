@@ -116,9 +116,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				Array.from(document.scripts).map((s) => s.src || '')
 			);
 			expect(
-				scriptSrcs.some((src) =>
-					/modula-albums-protection/i.test(src)
-				)
+				scriptSrcs.some((src) => /modula-albums-protection/i.test(src))
 			).toBe(true);
 			expect(
 				scriptSrcs.some((src) => /modula-blur-protection/i.test(src))
@@ -133,9 +131,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			expect(coverHtml).toMatch(/\/modula-image\//);
 
 			const styleHrefs = await publicPage.evaluate(() =>
-				Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(
-					(l) => l.href || ''
-				)
+				Array.from(
+					document.querySelectorAll('link[rel="stylesheet"]')
+				).map((l) => l.href || '')
 			);
 			expect(
 				styleHrefs.some((href) => /modula-protection\.css/i.test(href))
@@ -234,9 +232,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				Array.from(document.scripts).map((s) => s.src || '')
 			);
 			expect(
-				offScripts.some((src) =>
-					/modula-albums-protection/i.test(src)
-				)
+				offScripts.some((src) => /modula-albums-protection/i.test(src))
 			).toBe(false);
 			expect(
 				offScripts.some((src) => /modula-blur-protection/i.test(src))
@@ -245,9 +241,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			const offConfig = JSON.parse(
 				await albumRoot.getAttribute('data-config')
 			);
-			expect(offConfig?.lightbox_settings?.Images?.protected).toBe(
-				false
-			);
+			expect(offConfig?.lightbox_settings?.Images?.protected).toBe(false);
 
 			const offHtml = await albumRoot.innerHTML();
 			expect(offHtml).not.toMatch(/\/modula-image\//);

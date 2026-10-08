@@ -138,13 +138,11 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			const caption = albumRoot.locator('.jtg-description').first();
 			await expect(caption).toContainText(album.tileCaption);
 
-			const css = (await publicPage.locator('style').allTextContents()).join(
-				'\n'
-			);
+			const css = (
+				await publicPage.locator('style').allTextContents()
+			).join('\n');
 			const root = `#jtg-album-${album.id}`;
-			expect(css).toContain(
-				`${root} .modula-items .figc .jtg-title {`
-			);
+			expect(css).toContain(`${root} .modula-items .figc .jtg-title {`);
 			expect(css).toContain('color:#aa1122;');
 			expect(css).toContain('font-size:22px;');
 			expect(css).toContain('color:#2266bb;');
@@ -155,30 +153,30 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			);
 			expect(css).toContain('font-size:10px;');
 
-			const desktopTitleSize = await title.evaluate((el) =>
-				getComputedStyle(el).fontSize
+			const desktopTitleSize = await title.evaluate(
+				(el) => getComputedStyle(el).fontSize
 			);
 			expect(desktopTitleSize).toBe('22px');
-			const desktopTitleColor = await title.evaluate((el) =>
-				getComputedStyle(el).color
+			const desktopTitleColor = await title.evaluate(
+				(el) => getComputedStyle(el).color
 			);
 			expect(desktopTitleColor).toBe('rgb(170, 17, 34)');
-			const desktopCaptionSize = await caption.evaluate((el) =>
-				getComputedStyle(el).fontSize
+			const desktopCaptionSize = await caption.evaluate(
+				(el) => getComputedStyle(el).fontSize
 			);
 			expect(desktopCaptionSize).toBe('17px');
-			const desktopCaptionColor = await caption.evaluate((el) =>
-				getComputedStyle(el).color
+			const desktopCaptionColor = await caption.evaluate(
+				(el) => getComputedStyle(el).color
 			);
 			expect(desktopCaptionColor).toBe('rgb(34, 102, 187)');
 
 			await publicPage.setViewportSize({ width: 390, height: 844 });
-			const mobileTitleSize = await title.evaluate((el) =>
-				getComputedStyle(el).fontSize
+			const mobileTitleSize = await title.evaluate(
+				(el) => getComputedStyle(el).fontSize
 			);
 			expect(mobileTitleSize).toBe('13px');
-			const mobileCaptionSize = await caption.evaluate((el) =>
-				getComputedStyle(el).fontSize
+			const mobileCaptionSize = await caption.evaluate(
+				(el) => getComputedStyle(el).fontSize
 			);
 			expect(mobileCaptionSize).toBe('10px');
 
