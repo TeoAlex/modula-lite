@@ -95,7 +95,9 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await page
 		.getByRole('button', { name: 'Open Interaction settings', exact: true })
 		.click();
-	await page.getByRole('button', { name: 'Hover effect', exact: true }).click();
+	await page
+		.getByRole('button', { name: 'Hover effect', exact: true })
+		.click();
 	const hoverSelect = page
 		.getByRole('region', { name: 'Hover effect' })
 		.locator('select');
@@ -120,13 +122,15 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await page
 		.getByRole('button', { name: 'Open Interaction settings', exact: true })
 		.click();
-	await page.getByRole('button', { name: 'Hover effect', exact: true }).click();
+	await page
+		.getByRole('button', { name: 'Hover effect', exact: true })
+		.click();
 	await expect(
 		page.getByRole('region', { name: 'Hover effect' }).locator('select')
 	).toHaveValue('center-hero');
-	expect((await read(page)).gallery.settings.hover.builder.sourcePresetId).toBe(
-		'center-hero'
-	);
+	expect(
+		(await read(page)).gallery.settings.hover.builder.sourcePresetId
+	).toBe('center-hero');
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
@@ -336,7 +340,9 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 				settings: {
 					hover: {
 						builder: centerHero,
-						dimOverlay: true === hoverRead.gallery.settings.hover.dimOverlay,
+						dimOverlay:
+							true ===
+							hoverRead.gallery.settings.hover.dimOverlay,
 					},
 				},
 			},
@@ -450,7 +456,8 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 								cardEnterDelayMs: 77,
 							},
 							dimOverlay:
-								true === customFresh.gallery.settings.hover.dimOverlay,
+								true ===
+								customFresh.gallery.settings.hover.dimOverlay,
 						},
 					},
 				},

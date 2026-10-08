@@ -197,8 +197,8 @@ final class Collections {
 				$props['collection_id'] = $id;
 				$required[]             = 'collection_id';
 			}
-			$key    = self::LISTING === $name ? 'collections' : 'attachments';
-			$page   = Contract::object(
+			$key  = self::LISTING === $name ? 'collections' : 'attachments';
+			$page = Contract::object(
 				Contract::page_output() + array(
 					'revision' => Contract::revision_schema(),
 					$key       => array(

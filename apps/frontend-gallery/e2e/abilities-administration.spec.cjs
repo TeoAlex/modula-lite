@@ -83,12 +83,14 @@ test('MCP Modula Settings preserve sparse fields and ordinary admin conflicts', 
 		name: 'Image Licensing',
 		exact: true,
 	});
-	if (await imageTab.count()) await imageTab.click();
-	else
+	if (await imageTab.count()) {
+		await imageTab.click();
+	} else {
 		await page
 			.getByText('Image Licensing', { exact: true })
 			.first()
 			.click();
+	}
 	await expect(
 		page.getByRole('textbox', { name: 'Author', exact: true })
 	).toHaveValue('MCP author');

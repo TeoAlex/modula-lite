@@ -157,23 +157,23 @@ return array(
 			),
 			'alignment'      =>
 			array(
-				'type'             => 'string',
-				'enum'             =>
+				'type'              => 'string',
+				'enum'              =>
 				array(
 					0 => 'left',
 					1 => 'center',
 					2 => 'right',
 				),
-				'default'          => 'center',
-				'editorLabel'      => 'Alignment',
+				'default'           => 'center',
+				'editorLabel'       => 'Alignment',
 				'editorDescription' => 'Where the gallery sits when it is narrower than the content area. Gutenberg or shortcode alignment overrides this when set.',
-				'enumOptionLabels' =>
+				'enumOptionLabels'  =>
 				array(
 					'left'   => 'Left',
 					'center' => 'Center',
 					'right'  => 'Right',
 				),
-				'editorControl'    =>
+				'editorControl'     =>
 				array(
 					'kind' => 'segmentedEnum',
 				),
@@ -3658,7 +3658,7 @@ return array(
 		),
 		'video'           =>
 		array(
-			'playlistPosition'     =>
+			'playlistPosition'      =>
 			array(
 				'type'             => 'string',
 				'default'          => 'right',
@@ -3681,40 +3681,40 @@ return array(
 				'editorLabel'       => 'Show playlist scrollbar',
 				'editorDescription' => 'When off, the scrollbar stays hidden and visitors can drag the thumb strip to scroll.',
 			),
-			'maxHeight'            =>
+			'maxHeight'             =>
 			array(
 				'type'              => 'string',
 				'default'           => '100vh',
 				'editorLabel'       => 'Max height',
 				'editorDescription' => 'Caps the height of the player and playlist together. Use vh (viewport height) or px, for example 100vh or 800px. With the playlist below, the player shrinks so the thumbs stay in view.',
 			),
-			'autoplayVideos'       =>
+			'autoplayVideos'        =>
 			array(
 				'type'          => 'boolean',
 				'default'       => false,
 				'editorLabel'   => 'Start playing on open',
 				'editorTooltip' => 'On iOS, autoplay is limited: self-hosted video and muted playback per Apple/Web policy.',
 			),
-			'loopVideos'           =>
+			'loopVideos'            =>
 			array(
 				'type'          => 'boolean',
 				'default'       => false,
 				'editorLabel'   => 'Repeat when it ends',
 				'editorTooltip' => 'Restarts each video from the beginning when it ends.',
 			),
-			'showVideoIcon'        =>
+			'showVideoIcon'         =>
 			array(
 				'type'        => 'boolean',
 				'default'     => true,
 				'editorLabel' => 'Show the play icon',
 			),
-			'useCustomIcon'        =>
+			'useCustomIcon'         =>
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
 				'editorLabel' => 'Use a custom image',
 			),
-			'videoIconIcon'        =>
+			'videoIconIcon'         =>
 			array(
 				'type'             => 'string',
 				'default'          => 'default',
@@ -3754,7 +3754,7 @@ return array(
 					'kind' => 'select',
 				),
 			),
-			'customVideoIcon'      =>
+			'customVideoIcon'       =>
 			array(
 				'type'              => 'integer',
 				'default'           => 0,
@@ -3770,13 +3770,13 @@ return array(
 					'removeButtonLabel'  => 'Remove',
 				),
 			),
-			'videoIconColor'       =>
+			'videoIconColor'        =>
 			array(
 				'type'        => 'string',
 				'default'     => '#FFF',
 				'editorLabel' => 'Colour',
 			),
-			'playIconSize'         =>
+			'playIconSize'          =>
 			array(
 				'type'              => 'array',
 				'items'             =>
@@ -3796,13 +3796,13 @@ return array(
 				'editorLabel'       => 'Size',
 				'editorDescription' => '0 scales the icon with the tile. Anything else pins it to that many pixels.',
 			),
-			'previewVideo'         =>
+			'previewVideo'          =>
 			array(
 				'type'        => 'boolean',
 				'default'     => false,
 				'editorLabel' => 'Preview on hover',
 			),
-			'autoplayThumbnail'    =>
+			'autoplayThumbnail'     =>
 			array(
 				'type'               => 'boolean',
 				'default'            => false,
@@ -3822,7 +3822,7 @@ return array(
 					),
 				),
 			),
-			'previewVideoDuration' =>
+			'previewVideoDuration'  =>
 			array(
 				'type'               => 'integer',
 				'minimum'            => 1,
@@ -3843,7 +3843,7 @@ return array(
 					'eq'   => false,
 				),
 			),
-			'previewVideoOffHint'  =>
+			'previewVideoOffHint'   =>
 			array(
 				'type'                    => 'string',
 				'default'                 => '',

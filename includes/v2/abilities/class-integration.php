@@ -264,7 +264,7 @@ final class Integration {
 			) + Catalog::describe( $name, $executable );
 		}
 		// Classic editing stays excluded. It is not a registered ability and not a placeholder family.
-		$operations[] = array(
+		$operations[]                = array(
 			'name'        => 'classic-mutations',
 			'status'      => 'unavailable',
 			'description' => 'Classic editing and automatic conversion are outside this integration.',

@@ -44,7 +44,9 @@ test('native discovery and Beta reads are bounded, pure and permission-aware', a
 		process.env.MODULA_E2E_MODE === 'pro' ? 'compatible' : 'absent'
 	);
 	expect(
-		result.native.inventory.find((row) => row.name === 'modula/create-gallery')
+		result.native.inventory.find(
+			(row) => row.name === 'modula/create-gallery'
+		)
 	).toEqual(
 		expect.objectContaining({
 			provider: 'modula-lite-galleries',
@@ -52,7 +54,9 @@ test('native discovery and Beta reads are bounded, pure and permission-aware', a
 		})
 	);
 	expect(
-		result.native.inventory.find((row) => row.name === 'modula/update-gallery')
+		result.native.inventory.find(
+			(row) => row.name === 'modula/update-gallery'
+		)
 	).toEqual(
 		expect.objectContaining({
 			provider: 'modula-lite-galleries',
@@ -97,9 +101,9 @@ test('native discovery and Beta reads are bounded, pure and permission-aware', a
 	expect(listed.galleries.map((row) => row.id)).toContain(result.id);
 	const read = await native(page, names[2], { id: result.id, per_page: 1 });
 	expectRetainedReadPayload(read);
-	expect(await native(page, names[2], { id: result.id, per_page: 1 })).toEqual(
-		read
-	);
+	expect(
+		await native(page, names[2], { id: result.id, per_page: 1 })
+	).toEqual(read);
 	expect(JSON.stringify(read)).not.toContain('ability-secret');
 	await testInfo.attach('native-ability-contracts', {
 		body: JSON.stringify(result, null, 2),
@@ -178,7 +182,9 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 			discoveredOperations.some((row) => row.status === 'planned')
 		).toBe(false);
 		expect(
-			discoveredOperations.filter((row) => row.name === 'classic-mutations')
+			discoveredOperations.filter(
+				(row) => row.name === 'classic-mutations'
+			)
 		).toEqual([expect.objectContaining({ status: 'unavailable' })]);
 		expect(
 			discoveredOperations.some((row) =>
@@ -199,7 +205,8 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 		).toEqual(publishedNames);
 		expect(
 			result.native.inventory.every(
-				(row) => row.provider && row.provider !== 'modula-lite-legacy-bridge'
+				(row) =>
+					row.provider && row.provider !== 'modula-lite-legacy-bridge'
 			)
 		).toBe(true);
 		expect(discovered.abilities.map((row) => row.name)).toContain(

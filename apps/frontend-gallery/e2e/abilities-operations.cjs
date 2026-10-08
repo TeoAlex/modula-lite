@@ -84,7 +84,9 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 			return first;
 		}
 		if (mode !== 'pro') {
-			const browse = await call('browse-server-folder', { per_page: 100 });
+			const browse = await call('browse-server-folder', {
+				per_page: 100,
+			});
 			assert.equal(browse.status, 'rejected');
 			assert.equal(browse.code, 'feature_unavailable');
 			assert.equal(browse.blockers[0].reason, 'needs_pro');
@@ -107,46 +109,51 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 			});
 			assert.deepEqual(replay, blocked);
 		} else {
-		const browse = await browseAll();
-		write(`${mode}/operations-browse.json`, browse);
-		assert.ok(browse.entries.some((entry) => entry.path === fixture.path));
-		const input = {
-			request_id: `${run}-${mode}-server-http`,
-			root: browse.root,
-			paths: [fixture.path],
-			delete_after_import: true,
-		};
-		const concurrent = await Promise.all([
-			call('import-server-files', input),
-			call('import-server-files', input),
-		]);
-		assert.ok(
-			concurrent.some((result) => result.status === 'succeeded'),
-			JSON.stringify(concurrent)
-		);
-		imported = await call('recover-request', {
-			request_id: input.request_id,
-		});
-		assert.equal(imported.status, 'succeeded');
-		assert.equal(imported.intake.objects[0].source_status, 'deleted');
-		assert.deepEqual(await call('import-server-files', input), imported);
-		assert.ok(
-			!(
-				await call('browse-server-folder', { per_page: 100 })
-			).entries.some((entry) => entry.path === fixture.path)
-		);
-		const media = await http.get(
-			`/wp-json/wp/v2/media/${imported.intake.attachment_ids[0]}?context=edit`,
-			{ headers: headers() }
-		);
-		assert.equal(media.status(), 200);
-		assert.equal((await media.json()).media_type, 'image');
-		const bad = await call('import-server-files', {
-			...input,
-			request_id: `${input.request_id}-bad`,
-			paths: ['../outside.jpg'],
-		});
-		assert.equal(bad.status, 'rejected');
+			const browse = await browseAll();
+			write(`${mode}/operations-browse.json`, browse);
+			assert.ok(
+				browse.entries.some((entry) => entry.path === fixture.path)
+			);
+			const input = {
+				request_id: `${run}-${mode}-server-http`,
+				root: browse.root,
+				paths: [fixture.path],
+				delete_after_import: true,
+			};
+			const concurrent = await Promise.all([
+				call('import-server-files', input),
+				call('import-server-files', input),
+			]);
+			assert.ok(
+				concurrent.some((result) => result.status === 'succeeded'),
+				JSON.stringify(concurrent)
+			);
+			imported = await call('recover-request', {
+				request_id: input.request_id,
+			});
+			assert.equal(imported.status, 'succeeded');
+			assert.equal(imported.intake.objects[0].source_status, 'deleted');
+			assert.deepEqual(
+				await call('import-server-files', input),
+				imported
+			);
+			assert.ok(
+				!(
+					await call('browse-server-folder', { per_page: 100 })
+				).entries.some((entry) => entry.path === fixture.path)
+			);
+			const media = await http.get(
+				`/wp-json/wp/v2/media/${imported.intake.attachment_ids[0]}?context=edit`,
+				{ headers: headers() }
+			);
+			assert.equal(media.status(), 200);
+			assert.equal((await media.json()).media_type, 'image');
+			const bad = await call('import-server-files', {
+				...input,
+				request_id: `${input.request_id}-bad`,
+				paths: ['../outside.jpg'],
+			});
+			assert.equal(bad.status, 'rejected');
 		}
 		profile = 'diagnostics';
 		const status = await call('read-diagnostics', { scope: 'status' });

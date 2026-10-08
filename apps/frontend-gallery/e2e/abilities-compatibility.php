@@ -438,13 +438,13 @@ if ( 'absent' === $mode ) {
 	);
 	$extension_valid  = rest_validate_value_from_schema( $extension_reject, $extension_schema, 'output' );
 	compatibility_assert( true === $extension_valid, 'Extension toggle rejection matches the admitted output schema.' . ( is_wp_error( $extension_valid ) ? ' ' . $extension_valid->get_error_message() : '' ) );
-	$settings_schema = \Modula\V2\Abilities\Site_Settings::definitions()[ \Modula\V2\Abilities\Site_Settings::UPDATE ]['output_schema'];
-	$settings_reject = $extension_reject;
-	$settings_reject['operation'] = \Modula\V2\Abilities\Site_Settings::UPDATE;
-	$settings_reject['message']   = 'A requested site setting is not currently executable.';
+	$settings_schema                           = \Modula\V2\Abilities\Site_Settings::definitions()[ \Modula\V2\Abilities\Site_Settings::UPDATE ]['output_schema'];
+	$settings_reject                           = $extension_reject;
+	$settings_reject['operation']              = \Modula\V2\Abilities\Site_Settings::UPDATE;
+	$settings_reject['message']                = 'A requested site setting is not currently executable.';
 	$settings_reject['blockers'][0]['feature'] = 'modula-watermark';
 	$settings_reject['blockers'][0]['path']    = 'modula_watermark';
-	$settings_valid = rest_validate_value_from_schema( $settings_reject, $settings_schema, 'output' );
+	$settings_valid                            = rest_validate_value_from_schema( $settings_reject, $settings_schema, 'output' );
 	compatibility_assert( true === $settings_valid, 'Locked site settings rejection matches the admitted output schema.' . ( is_wp_error( $settings_valid ) ? ' ' . $settings_valid->get_error_message() : '' ) );
 	$client_schema              = \Modula\V2\Abilities\Proofing_Clients::definitions()[ \Modula\V2\Abilities\Proofing_Clients::READ ]['output_schema'];
 	$client_reject              = $proofing_reject;
@@ -530,7 +530,7 @@ if ( 'absent' === $mode ) {
 	foreach ( array( 'modula/update-gallery', 'modula/update-gallery-images', 'modula/update-gallery-items', 'modula/update-galleries', 'modula/duplicate-gallery' ) as $name ) {
 		compatibility_assert( 'modula-lite-galleries' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Shared gallery operation stays on the Lite galleries provider: ' . $name );
 	}
-	$blocked = \Modula\V2\Abilities\Outcomes::decorate(
+	$blocked    = \Modula\V2\Abilities\Outcomes::decorate(
 		array(
 			'schema_version' => \Modula\V2\Abilities\Contract::VERSION,
 			'request_id'     => 'probe-recommendation-blocked',
@@ -697,9 +697,9 @@ if ( 'absent' === $mode ) {
 	compatibility_assert( ! isset( $child['recommendation'] ), 'Batch child request identities never receive their own commercial recommendation.' );
 	$replay = \Modula\V2\Abilities\Outcomes::decorate( $blocked );
 	compatibility_assert( $replay['recommendation']['id'] === $blocked['recommendation']['id'], 'Replay keeps the original recommendation identity.' );
-	$schema_with_rec = $listing_reject;
+	$schema_with_rec                   = $listing_reject;
 	$schema_with_rec['recommendation'] = $blocked['recommendation'];
-	$rec_valid       = rest_validate_value_from_schema( $schema_with_rec, $listing_schema, 'output' );
+	$rec_valid                         = rest_validate_value_from_schema( $schema_with_rec, $listing_schema, 'output' );
 	compatibility_assert( true === $rec_valid, 'Recommendation payload matches the admitted outcome schema.' . ( is_wp_error( $rec_valid ) ? ' ' . $rec_valid->get_error_message() : '' ) );
 	$checks[] = 'lite_without_pro_registers_free_gallery_path';
 	$checks[] = 'catalog_matches_definitions';

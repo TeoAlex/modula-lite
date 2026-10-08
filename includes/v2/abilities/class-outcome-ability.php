@@ -25,7 +25,10 @@ final class Outcome_Ability extends \WP_Ability {
 			return new \WP_Error( 'ability_invalid_input', 'Patch fields require their declared JSON types and current feature availability.' );
 		}
 		if ( in_array( $this->get_name(), array( Batch::OPERATION, Batch::MEDIA, Presets::BATCH, Album_Presets::BATCH ), true ) && is_array( $input['targets'] ?? null ) ) {
-			foreach ( $input['targets'] as $target ) { if ( ! is_int( $target['id'] ?? null ) ) { return new \WP_Error( 'ability_invalid_input', 'Each batch target needs an integer gallery identity.' ); } }
+			foreach ( $input['targets'] as $target ) {
+				if ( ! is_int( $target['id'] ?? null ) ) {
+					return new \WP_Error( 'ability_invalid_input', 'Each batch target needs an integer gallery identity.' ); }
+			}
 		}
 		return parent::validate_input( $input );
 	}
@@ -41,7 +44,7 @@ final class Outcome_Ability extends \WP_Ability {
 	}
 
 	protected function validate_output( $output ) {
-		$valid = parent::validate_output( $output );
+		$valid               = parent::validate_output( $output );
 		$this->output_failed = is_wp_error( $valid );
 		return $valid;
 	}
