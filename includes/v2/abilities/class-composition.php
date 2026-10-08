@@ -189,6 +189,21 @@ final class Composition {
 		return self::validate_cells( $items, $placed );
 	}
 
+	/**
+	 * Persist a prepared catalog inside the caller's revision transaction and confirm it.
+	 * Confirmation uses the occurrence identities the write stores, not the unidentified proposal.
+	 *
+	 * @param int   $id    Gallery ID, locked by the caller's revision transaction.
+	 * @param array $items Prepared complete catalog.
+	 * @return bool Whether the stored catalog matches the proposal.
+	 */
+	public static function persist( int $id, array $items ): bool {
+		$items     = Meta_Sync::identify_freeform_catalog( $id, $items );
+		$persisted = Meta_Sync::persist_prepared_gallery_items( $id, $items );
+		Revision::clear_cache();
+		return ! is_wp_error( $persisted ) && Meta_Sync::get_images_v2( $id ) === $items;
+	}
+
 	/** Validate changed cells against the complete final mixed catalog. */
 	public static function validate_cells( array $items, array $placed ) {
 		foreach ( $items as $index => $row ) {

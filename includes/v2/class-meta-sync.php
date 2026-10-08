@@ -561,6 +561,24 @@ class Meta_Sync {
 	}
 
 	/**
+	 * Occurrence identities a catalog write stores for this gallery. Writers that confirm a
+	 * persisted catalog compare it with this projection, not with their unidentified proposal.
+	 * Galleries without a saved composition keep rows unchanged. Nothing is persisted here.
+	 *
+	 * @param int   $post_id Gallery ID.
+	 * @param array $rows    Normalized catalog about to be persisted.
+	 * @return array Catalog as the write will store it.
+	 */
+	public static function identify_freeform_catalog( int $post_id, array $rows ): array {
+		$settings = self::get_settings_v2( $post_id, false );
+		$saved    = $settings['freeform']['placements'] ?? array();
+		if ( ! $saved ) {
+			return $rows;
+		}
+		return Freeform_Catalog::identify( $rows, self::get_images_v2( $post_id ) );
+	}
+
+	/**
 	 * Reconcile only on writes. Rendering and dormant layout reads never change stored geometry.
 	 *
 	 * @param int $post_id Gallery ID.
@@ -573,7 +591,7 @@ class Meta_Sync {
 		if ( ! $saved ) {
 			return $rows;
 		}
-		$rows = Freeform_Catalog::identify( $rows, self::get_images_v2( $post_id ) );
+		$rows = self::identify_freeform_catalog( $post_id, $rows );
 		$placements = Freeform_Catalog::reconcile( $rows, $saved );
 		if ( $placements === $saved ) {
 			return $rows;

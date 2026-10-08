@@ -23,10 +23,12 @@ function modula_e2e_freeform_call( string $operation, array $input ): array {
 function modula_e2e_freeform_own( int $id ): void {
 	$post = get_post( $id );
 	$run  = getenv( 'MODULA_E2E_RUN' );
-	modula_e2e_freeform_assert( $post instanceof WP_Post, 'A created gallery must exist.' );
+	modula_e2e_freeform_assert( $post instanceof WP_Post, 'A created gallery or preset must exist.' );
 	$actor  = get_current_user_id();
 	$author = (int) $post->post_author;
-	modula_e2e_freeform_assert( 'modula-gallery' === $post->post_type && $author === $actor && 0 === strpos( $post->post_title, $run . '-' ), 'Only a gallery created by the owned primary actor may be marked.' );
+	// duplicate-gallery names its copy "Copy of <source title>".
+	$title = preg_replace( '/^Copy of /', '', $post->post_title );
+	modula_e2e_freeform_assert( in_array( $post->post_type, array( 'modula-gallery', 'modula-defaults' ), true ) && $author === $actor && 0 === strpos( $title, $run . '-' ), 'Only a gallery or preset created by the owned primary actor may be marked.' );
 	update_post_meta( $id, '_modula_wordpress_e2e_run', $run );
 	modula_e2e_freeform_assert( get_post_meta( $id, '_modula_wordpress_e2e_run', true ) === $run, 'Created gallery ownership must persist.' );
 }
@@ -43,6 +45,21 @@ function modula_e2e_freeform_page( int $id ): array {
 		)
 	);
 	return array( 'url' => get_permalink( $page ) );
+}
+
+/**
+ * Abilities cannot add a second occurrence of an attachment; the editor's catalog write can.
+ *
+ * @param int $id Owned gallery ID.
+ */
+function modula_e2e_freeform_add_occurrence( int $id ): void {
+	modula_e2e_freeform_snapshot( $id ); // Asserts run ownership before the write.
+	$rows = Meta_Sync::get_images_v2( $id );
+	modula_e2e_freeform_assert( isset( $rows[0] ), 'A duplicate occurrence needs an existing catalog row.' );
+	$rows[]    = $rows[0];
+	$persisted = Meta_Sync::persist_merged_gallery_items( $id, $rows, false );
+	modula_e2e_freeform_assert( true === $persisted, 'Owned duplicate occurrence must persist.' );
+	modula_e2e_output( array( 'occurrences' => count( Meta_Sync::get_images_v2( $id ) ) ) );
 }
 
 function modula_e2e_freeform_snapshot( int $id ): string {
@@ -366,6 +383,8 @@ try {
 		modula_e2e_output( array( 'owned' => true ) );
 	} elseif ( 'abilities-freeform-page' === $action ) {
 		modula_e2e_output( modula_e2e_freeform_page( (int) getenv( 'MODULA_E2E_FREEFORM_ID' ) ) );
+	} elseif ( 'abilities-freeform-occurrence' === $action ) {
+		modula_e2e_freeform_add_occurrence( (int) getenv( 'MODULA_E2E_FREEFORM_ID' ) );
 	} elseif ( 'abilities-freeform-snapshot' === $action ) {
 		modula_e2e_output( array( 'resource' => modula_e2e_freeform_snapshot( (int) getenv( 'MODULA_E2E_FREEFORM_ID' ) ) ) );
 	} else {

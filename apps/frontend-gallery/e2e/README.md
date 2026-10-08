@@ -41,8 +41,17 @@ Lite independently refuses placements-only and dormant mutations. The compositio
 journey follows MCP-authored duplicate occurrences through real editor reopen and
 desktop/tablet/mobile visitor paint, stacking and lightbox catalog order. Negative
 cases cover malformed JSON collections, geometry, membership, stale revisions and
-Pro loss between discovery and admission. The full
+Pro loss between discovery and admission. In Compatible Pro,
+`abilities-freeform-lifecycle.cjs` then follows an MCP-authored gallery through
+append, single-occurrence removal, refused ambiguous removal, reorder, Custom Grid
+round trip, Lite free-layout switch with dormant geometry, reactivation, duplication
+and Preset application, writing `pro/abilities-freeform-lifecycle.json` for the
+`MCP Freeform lifecycle` rendered case (editor, visitor devices, Pro-off fallback).
+Its duplicate occurrence comes from the `abilities-freeform-occurrence` fixture
+action, because abilities address images by attachment ID. The full
 Freeform spec also prepares these focused contracts before its rendered cases.
+The mixed-catalog Pro cases include a Video row and need the Video extension
+enabled on the Local site; with it disabled the editor shows one tile fewer.
 
 For quick iteration after building, use
 `npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records

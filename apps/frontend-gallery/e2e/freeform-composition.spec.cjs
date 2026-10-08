@@ -633,6 +633,8 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 		return;
 	}
 	const original = await catalogRows(page);
+	// Earlier tests may leave pinned identities; copying one would duplicate an occurrence.
+	original.forEach((row) => delete row.freeformId);
 	await settings(page, {
 		general: { type: 'grid', shuffle: false },
 		freeform: { placements: [] },
@@ -722,6 +724,11 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	expect(lifecycle.classic).toEqual(saved.freeform.placements);
 	expect(lifecycle.reconverted).toEqual(saved.freeform.placements);
 	expect(lifecycle.freshPreset).toEqual([]);
+	expect(lifecycle.sourceFabricated).toEqual({
+		status: 'rejected',
+		recommendation: false,
+		unchanged: true,
+	});
 	expect(lifecycle.sourceSynced).toHaveLength(2);
 	expect(lifecycle.sourceSynced[0]).toEqual(lifecycle.sourceInitial);
 	expect(lifecycle.sourceSynced[1]).toMatchObject({
@@ -1157,6 +1164,8 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 			const rows = await window.wp.apiFetch({
 				path: `/modula/v2/gallery/${id}/images`,
 			});
+			// Earlier tests may leave pinned identities; copying one would duplicate an occurrence.
+			rows.forEach((row) => delete row.freeformId);
 			const videos = await window.wp.apiFetch({
 				path: `/modula/v2/gallery/${videoId}/images`,
 			});
@@ -1402,6 +1411,8 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 			const rows = await window.wp.apiFetch({
 				path: `/modula/v2/gallery/${id}/images`,
 			});
+			// Earlier tests may leave pinned identities; copying one would duplicate an occurrence.
+			rows.forEach((row) => delete row.freeformId);
 			const videos = await window.wp.apiFetch({
 				path: `/modula/v2/gallery/${videoId}/images`,
 			});
@@ -1687,72 +1698,74 @@ test('Interaction guide fills the preview below a short catalog and keeps its bo
 	evidence,
 }) => {
 	await openEditor(page);
-	const id = await page.evaluate(async (galleryId) => {
-		const items = await window.wp.apiFetch({
-			path: `/modula/v2/gallery/${galleryId}/images`,
-		});
-		await window.wp.apiFetch({
-			path: `/modula/v2/gallery/${galleryId}/upload/save-merged-items`,
-			method: 'POST',
-			data: {
-				items: [
-					{ ...items[0], width: 2, height: 2, gridX: 0, gridY: 0 },
-				],
-			},
-		});
-		return items[0].id;
-	}, gallery.id);
-	for (const type of process.env.MODULA_E2E_MODE === 'pro'
-		? ['custom-grid', 'freeform']
-		: ['custom-grid']) {
-		await settings(page, {
-			general: { type },
-			layout: { columns: 12, gutter: 8 },
-			freeform: {
-				placements: [{ id: `${id}:0`, x: 0, y: 0, w: 8, h: 6, z: 0 }],
-			},
-		});
-		await page.reload();
-		const tile =
-			type === 'freeform'
-				? page.locator('[data-modula-freeform-item]')
-				: page.locator('.react-grid-item:not(.react-grid-placeholder)');
-		await expect(tile).toHaveCount(1);
-		await holdDrag(page, tile, 90, 0);
-		const guide = page.locator('[data-modula-grid-guide]');
-		await expect(guide).toBeVisible();
-		await evidence.capture(page, `${type}-short-catalog-guide`);
-		const viewport = page.locator(
-			'.modula-gallery-takeover__live-preview-gallery-scroll'
-		);
-		const frame = await viewport.boundingBox();
-		await expect
-			.poll(async () => {
-				const box = await guide.boundingBox();
-				return box.y + box.height;
-			})
-			.toBeGreaterThanOrEqual(frame.y + frame.height - 1);
-		expect(
-			await guide
-				.locator('div')
-				.first()
-				.evaluate((node) =>
-					parseFloat(getComputedStyle(node).borderBottomWidth)
-				)
-		).toBeGreaterThan(0);
-		await viewport.evaluate((node) => {
-			node.scrollTop = 80;
-		});
-		await expect
-			.poll(async () => {
-				const box = await guide.boundingBox();
-				return box.y + box.height;
-			})
-			.toBeGreaterThanOrEqual(frame.y + frame.height - 1);
-		await evidence.capture(page, `${type}-short-catalog-guide-scrolled`);
-		await page.keyboard.press('Escape');
-		await page.mouse.up();
-		await expect(guide).toHaveCount(0);
+	// The shared gallery serves later tests, including the other edition's run.
+	const original = await catalogRows(page);
+	const id = original[0].id;
+	await catalogRows(page, [
+		{ ...original[0], width: 2, height: 2, gridX: 0, gridY: 0 },
+	]);
+	try {
+		for (const type of process.env.MODULA_E2E_MODE === 'pro'
+			? ['custom-grid', 'freeform']
+			: ['custom-grid']) {
+			await settings(page, {
+				general: { type },
+				layout: { columns: 12, gutter: 8 },
+				freeform: {
+					placements: [
+						{ id: `${id}:0`, x: 0, y: 0, w: 8, h: 6, z: 0 },
+					],
+				},
+			});
+			await page.reload();
+			const tile =
+				type === 'freeform'
+					? page.locator('[data-modula-freeform-item]')
+					: page.locator(
+							'.react-grid-item:not(.react-grid-placeholder)'
+						);
+			await expect(tile).toHaveCount(1);
+			await holdDrag(page, tile, 90, 0);
+			const guide = page.locator('[data-modula-grid-guide]');
+			await expect(guide).toBeVisible();
+			await evidence.capture(page, `${type}-short-catalog-guide`);
+			const viewport = page.locator(
+				'.modula-gallery-takeover__live-preview-gallery-scroll'
+			);
+			const frame = await viewport.boundingBox();
+			await expect
+				.poll(async () => {
+					const box = await guide.boundingBox();
+					return box.y + box.height;
+				})
+				.toBeGreaterThanOrEqual(frame.y + frame.height - 1);
+			expect(
+				await guide
+					.locator('div')
+					.first()
+					.evaluate((node) =>
+						parseFloat(getComputedStyle(node).borderBottomWidth)
+					)
+			).toBeGreaterThan(0);
+			await viewport.evaluate((node) => {
+				node.scrollTop = 80;
+			});
+			await expect
+				.poll(async () => {
+					const box = await guide.boundingBox();
+					return box.y + box.height;
+				})
+				.toBeGreaterThanOrEqual(frame.y + frame.height - 1);
+			await evidence.capture(
+				page,
+				`${type}-short-catalog-guide-scrolled`
+			);
+			await page.keyboard.press('Escape');
+			await page.mouse.up();
+			await expect(guide).toHaveCount(0);
+		}
+	} finally {
+		await catalogRows(page, original);
 	}
 });
 
@@ -1891,6 +1904,100 @@ test('MCP Freeform composition persists overlap, stacking and responsive catalog
 		).toHaveAttribute('index', '1');
 		await publicPage.keyboard.press('Escape');
 		await expect(lightbox).toHaveCount(0);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('MCP Freeform lifecycle keeps authored geometry through catalog, type and Pro availability changes', async ({
+	page,
+	evidence,
+}) => {
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		await openEditor(page);
+		await expect(page.locator('.modula-freeform')).toHaveCount(0);
+		return;
+	}
+	const lifecycle = JSON.parse(
+		fs.readFileSync(
+			path.join(
+				process.env.MODULA_E2E_RUN_DIR,
+				'pro',
+				'abilities-freeform-lifecycle.json'
+			)
+		)
+	);
+	const { placements } = lifecycle;
+	expect(placements.map((p) => p.id)).toEqual(lifecycle.items);
+	await page.goto(lifecycle.editorUrl);
+	await expect(
+		page.getByRole('navigation', { name: 'Settings sections' })
+	).toBeVisible();
+	await assertDevicePaint(
+		page.locator('.modula-freeform'),
+		placements,
+		'desktop'
+	);
+	await evidence.capture(page, 'mcp-freeform-lifecycle-editor-reopened');
+	const snapshot = () =>
+		wordpress('abilities-freeform-snapshot', {
+			MODULA_E2E_FREEFORM_ID: String(lifecycle.id),
+		});
+	const surface = (publicPage) =>
+		publicPage.locator(`#modula-${lifecycle.id}`);
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		await publicPage.goto(lifecycle.page.url);
+		const host = surface(publicPage).locator('.modula-freeform-host');
+		for (const [device, width] of [
+			['desktop', 1100],
+			['tablet', 800],
+			['mobile', 430],
+		]) {
+			await host.evaluate((node, pixels) => {
+				node.style.width = `${pixels}px`;
+			}, width);
+			await assertDevicePaint(
+				surface(publicPage).locator('.modula-freeform'),
+				placements,
+				device
+			);
+			await evidence.capture(
+				publicPage,
+				`mcp-freeform-lifecycle-visitor-${device}`
+			);
+		}
+		const before = snapshot();
+		try {
+			wordpress('mode', { MODULA_E2E_MODE: 'lite' });
+			await publicPage.goto(lifecycle.page.url);
+			await expect(
+				surface(publicPage).locator(
+					'.modula-masonry-react .modula-item'
+				)
+			).toHaveCount(placements.length);
+			await expect(
+				surface(publicPage).locator('.modula-freeform')
+			).toHaveCount(0);
+			await evidence.capture(
+				publicPage,
+				'mcp-freeform-lifecycle-pro-off-fallback'
+			);
+			expect(snapshot()).toEqual(before);
+		} finally {
+			wordpress('mode', { MODULA_E2E_MODE: 'pro' });
+		}
+		await publicPage.goto(lifecycle.page.url);
+		await assertDevicePaint(
+			surface(publicPage).locator('.modula-freeform'),
+			placements,
+			'desktop'
+		);
+		await evidence.capture(
+			publicPage,
+			'mcp-freeform-lifecycle-pro-reactivated'
+		);
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

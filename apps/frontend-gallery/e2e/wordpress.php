@@ -483,7 +483,7 @@ if ( in_array( $action, array( 'abilities-composition', 'abilities-composition-n
 	return;
 }
 
-if ( in_array( $action, array( 'abilities-freeform', 'abilities-freeform-snapshot', 'abilities-freeform-own', 'abilities-freeform-page' ), true ) ) {
+if ( in_array( $action, array( 'abilities-freeform', 'abilities-freeform-snapshot', 'abilities-freeform-own', 'abilities-freeform-page', 'abilities-freeform-occurrence' ), true ) ) {
 	require __DIR__ . '/abilities-freeform.php';
 	return;
 }

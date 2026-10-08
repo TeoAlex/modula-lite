@@ -130,9 +130,7 @@ final class Update {
 					$transaction = false;
 					return Requests::finish( $input['request_id'], self::outcome( $input, 'rejected', $items->get_error_code(), $items->get_error_message() ) );
 				}
-				Meta_Sync::persist_prepared_gallery_items( $id, $items );
-				Revision::clear_cache();
-				if ( Meta_Sync::get_images_v2( $id ) !== $items ) {
+				if ( ! Composition::persist( $id, $items ) ) {
 					throw new \RuntimeException( 'Composition differs from requested values.' );
 				}
 			}

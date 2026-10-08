@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const withMcp = require('./abilities-http.cjs');
+const verifyLifecycle = require('./abilities-freeform-lifecycle.cjs');
 
 function refusal(outcome, mode, field) {
 	assert.equal(outcome.status, 'rejected');
@@ -472,4 +473,7 @@ module.exports = async (context) => {
 			...(admission ? { admission } : {}),
 		});
 	});
+	if (mode === 'pro') {
+		await verifyLifecycle(context);
+	}
 };

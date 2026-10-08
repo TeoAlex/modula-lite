@@ -32,6 +32,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 		assert.match(nonce, /^[a-f0-9]{10}$/);
 		const headers = () => ({
 			'X-WP-Nonce': nonce,
+			'MCP-Protocol-Version': '2025-06-18',
 			'X-Modula-E2E-Run': run,
 			...(session ? { 'Mcp-Session-Id': session } : {}),
 		});

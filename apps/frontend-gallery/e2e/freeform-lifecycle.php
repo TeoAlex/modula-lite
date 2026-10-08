@@ -74,6 +74,45 @@ $assigned = Folders_Controller::membership_service()->assign( array( 'folder_id'
 if ( is_wp_error( $assigned ) ) {
 	WP_CLI::error( $assigned );
 }
+// Ability placements address the stored catalog; an unsynchronized source item cannot be fabricated.
+$bound_read = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $bound_id ) );
+if ( ! is_array( $bound_read ) ) {
+	WP_CLI::error( 'Could not read the owned source-backed gallery.' );
+}
+$bound_before = wp_json_encode( get_post_meta( $bound_id ) );
+$fabricated   = wp_get_ability( 'modula/update-gallery' )->execute(
+	array(
+		'request_id' => $run . '-freeform-source-fabricated',
+		'id'         => $bound_id,
+		'revision'   => $bound_read['gallery']['revision'],
+		'settings'   => array(
+			'freeform' => array(
+				'placements' => array_merge(
+					$initial_source['freeform']['placements'],
+					array(
+						array(
+							'id' => $source_rows[1]['id'] . ':0',
+							'x'  => 0,
+							'y'  => 0,
+							'w'  => 8,
+							'h'  => 6,
+							'z'  => 9,
+						),
+					)
+				),
+			),
+		),
+	)
+);
+if ( ! is_array( $fabricated ) ) {
+	WP_CLI::error( 'Fabricated source placement must return a public outcome.' );
+}
+$source_fabricated = array(
+	'status'         => $fabricated['status'],
+	'recommendation' => isset( $fabricated['recommendation'] ),
+	'unchanged'      => wp_json_encode( get_post_meta( $bound_id ) ) === $bound_before,
+);
+
 $source_synced = Writer::patch( $bound_id, array( 'freeform' => array( 'placements' => $initial_source['freeform']['placements'] ) ) );
 if ( is_wp_error( $source_synced ) ) {
 	WP_CLI::error( $source_synced );
@@ -121,4 +160,5 @@ modula_e2e_output( array(
 	'freshPreset' => $fresh_preset['settings']['freeform']['placements'],
 	'sourceInitial' => $source_placement,
 	'sourceSynced' => $source_synced['freeform']['placements'],
+	'sourceFabricated' => $source_fabricated,
 ) );
