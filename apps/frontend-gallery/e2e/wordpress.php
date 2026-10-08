@@ -1615,17 +1615,17 @@ update_post_meta(
 	)
 );
 
-// Beta custom-grid album for public-result inspection (editor ↔ anonymous).
-$beta_public_result_album_id = modula_e2e_insert(
+// Beta custom-grid album with two gallery members (history and autosave journeys).
+$beta_custom_grid_members_album_id = modula_e2e_insert(
 	array(
 		'post_type'   => 'modula-album',
 		'post_status' => 'publish',
 		'post_title'  => 'Beta public result album',
 	)
 );
-update_post_meta( $beta_public_result_album_id, '_modula_beta', 1 );
+update_post_meta( $beta_custom_grid_members_album_id, '_modula_beta', 1 );
 
-$public_result_gallery_a_id = modula_e2e_insert(
+$custom_grid_members_gallery_a_id = modula_e2e_insert(
 	array(
 		'post_type'   => 'modula-gallery',
 		'post_status' => 'publish',
@@ -1633,19 +1633,19 @@ $public_result_gallery_a_id = modula_e2e_insert(
 	)
 );
 update_post_meta(
-	$public_result_gallery_a_id,
+	$custom_grid_members_gallery_a_id,
 	'modula-settings',
 	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
 );
-$public_result_gallery_a_rows = array(
+$custom_grid_members_gallery_a_rows = array(
 	array_merge( $images[0], array( 'id' => $attachments[0]['id'] ) ),
 	array_merge( $images[1], array( 'id' => $attachments[1]['id'] ) ),
 );
-update_post_meta( $public_result_gallery_a_id, 'modula-images', $public_result_gallery_a_rows );
-wp_update_post( array( 'ID' => $public_result_gallery_a_id ) );
-update_post_meta( $public_result_gallery_a_id, '_modula_beta', 1 );
+update_post_meta( $custom_grid_members_gallery_a_id, 'modula-images', $custom_grid_members_gallery_a_rows );
+wp_update_post( array( 'ID' => $custom_grid_members_gallery_a_id ) );
+update_post_meta( $custom_grid_members_gallery_a_id, '_modula_beta', 1 );
 
-$public_result_gallery_b_id = modula_e2e_insert(
+$custom_grid_members_gallery_b_id = modula_e2e_insert(
 	array(
 		'post_type'   => 'modula-gallery',
 		'post_status' => 'publish',
@@ -1653,23 +1653,23 @@ $public_result_gallery_b_id = modula_e2e_insert(
 	)
 );
 update_post_meta(
-	$public_result_gallery_b_id,
+	$custom_grid_members_gallery_b_id,
 	'modula-settings',
 	array_merge( $settings, array( 'lightbox' => 'fancybox' ) )
 );
-$public_result_gallery_b_rows = array(
+$custom_grid_members_gallery_b_rows = array(
 	array_merge( $images[2], array( 'id' => $attachments[2]['id'] ) ),
 );
-update_post_meta( $public_result_gallery_b_id, 'modula-images', $public_result_gallery_b_rows );
-wp_update_post( array( 'ID' => $public_result_gallery_b_id ) );
-update_post_meta( $public_result_gallery_b_id, '_modula_beta', 1 );
+update_post_meta( $custom_grid_members_gallery_b_id, 'modula-images', $custom_grid_members_gallery_b_rows );
+wp_update_post( array( 'ID' => $custom_grid_members_gallery_b_id ) );
+update_post_meta( $custom_grid_members_gallery_b_id, '_modula_beta', 1 );
 
 update_post_meta(
-	$beta_public_result_album_id,
+	$beta_custom_grid_members_album_id,
 	'modula-album-galleries',
 	array(
 		array(
-			'id'           => $public_result_gallery_a_id,
+			'id'           => $custom_grid_members_gallery_a_id,
 			'itemType'     => 'modula-gallery',
 			'title'        => 'E2E public result tile A',
 			'caption'      => 'E2E public result caption A',
@@ -1682,7 +1682,7 @@ update_post_meta(
 			'gridY'        => 2,
 		),
 		array(
-			'id'           => $public_result_gallery_b_id,
+			'id'           => $custom_grid_members_gallery_b_id,
 			'itemType'     => 'modula-gallery',
 			'title'        => 'E2E public result tile B',
 			'caption'      => 'E2E public result caption B',
@@ -1696,7 +1696,7 @@ update_post_meta(
 	)
 );
 update_post_meta(
-	$beta_public_result_album_id,
+	$beta_custom_grid_members_album_id,
 	'modula-album-settings',
 	array(
 		'album_type'         => 'custom-grid',
@@ -1726,7 +1726,7 @@ update_post_meta(
 // Autosave deliberately changes settings and member cells; later layout/history
 // journeys must still see their original seeds.
 $autosave_albums = array();
-foreach ( array( 'autosaveLayout' => $layout_parent_id, 'autosaveMembers' => $beta_public_result_album_id ) as $name => $source_id ) {
+foreach ( array( 'autosaveLayout' => $layout_parent_id, 'autosaveMembers' => $beta_custom_grid_members_album_id ) as $name => $source_id ) {
 	$id = modula_e2e_insert( array(
 		'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => $name,
 		'meta_input' => array(
@@ -1735,7 +1735,7 @@ foreach ( array( 'autosaveLayout' => $layout_parent_id, 'autosaveMembers' => $be
 			'modula-album-galleries' => 'autosaveLayout' === $name ? $beta_album_members : get_post_meta( $source_id, 'modula-album-galleries', true ),
 		),
 	) );
-	$autosave_albums[ $name ] = array( 'id' => $id, 'editor' => admin_url( 'post.php?post=' . $id . '&action=edit' ), 'galleryA' => $public_result_gallery_a_id );
+	$autosave_albums[ $name ] = array( 'id' => $id, 'editor' => admin_url( 'post.php?post=' . $id . '&action=edit' ), 'galleryA' => $custom_grid_members_gallery_a_id );
 }
 
 // Beta Grid album converted to Slider for editor ↔ inspection ↔ visitor parity.
@@ -2034,11 +2034,11 @@ $albums = array(
 	),
 	'autosaveLayout' => $autosave_albums['autosaveLayout'],
 	'autosaveMembers' => $autosave_albums['autosaveMembers'],
-	'betaPublicResult' => array(
-		'id'        => $beta_public_result_album_id,
-		'editor'    => admin_url( 'post.php?post=' . $beta_public_result_album_id . '&action=edit' ),
-		'galleryA'  => $public_result_gallery_a_id,
-		'galleryB'  => $public_result_gallery_b_id,
+	'betaCustomGridMembers' => array(
+		'id'        => $beta_custom_grid_members_album_id,
+		'editor'    => admin_url( 'post.php?post=' . $beta_custom_grid_members_album_id . '&action=edit' ),
+		'galleryA'  => $custom_grid_members_gallery_a_id,
+		'galleryB'  => $custom_grid_members_gallery_b_id,
 		'tileTitle' => 'E2E public result tile A',
 	),
 	'betaSlider' => array(
@@ -2119,7 +2119,6 @@ $contents = array(
 	'albumBetaPasswordSettings' => '[modula-album id="' . $beta_password_settings_album_id . '"]',
 	'albumBetaExif' => '[modula-album id="' . $beta_exif_album_id . '"]',
 	'albumBetaGuardian' => '[modula-album id="' . $beta_guardian_album_id . '"]',
-	'albumBetaPublicResult' => '[modula-album id="' . $beta_public_result_album_id . '"]',
 	'albumAutosaveLayout' => '[modula-album id="' . $autosave_albums['autosaveLayout']['id'] . '"]',
 	'albumBetaSlider' => '[modula-album id="' . $beta_slider_album_id . '"]',
 	'albumBetaApplyPreset' => '[modula-album id="' . $beta_apply_preset_album_id . '"]',

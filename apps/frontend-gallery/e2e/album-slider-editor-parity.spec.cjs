@@ -8,8 +8,8 @@ const catalog = JSON.parse(
 
 /**
  * Albums Slider: Grid→Slider PATCH preserves members/columns; authoring canvas
- * uses explicit Slider strip; public-result inspection and anonymous visitor
- * render a carousel (not Grid). Classic albumSlider smoke stays unchanged.
+ * uses explicit Slider strip; the anonymous visitor renders a carousel (not
+ * Grid). Classic albumSlider smoke stays unchanged.
  */
 if (process.env.MODULA_E2E_MODE !== 'pro') {
 	test('Lite mode has no album slider editor journey', async ({ page }) => {
@@ -148,25 +148,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			page.locator('.modula-album-takeover__member-tile')
 		).toHaveCount(3);
 
-		const publicResultToggle = page.getByRole('button', {
-			name: 'Public result',
-		});
-		await expect(publicResultToggle).toBeVisible();
-		await publicResultToggle.click();
-
-		const frame = page.frameLocator(
-			'[data-modula-public-result-frame="1"]'
-		);
-		const inspectRoot = frame.locator(`#jtg-album-${album.id}`).first();
-		await expect(inspectRoot).toBeVisible({ timeout: 60000 });
-		await expect(inspectRoot).toHaveClass(/modula-slider/);
-		await expect(
-			frame.locator('.modula-carousel-nav-wrapp .modula-slider-nav-image')
-		).toHaveCount(3, { timeout: 30000 });
-		await expect(
-			frame.locator('.slider-image-info.top_outside').first()
-		).toBeVisible();
-		await evidence.capture(page, 'album-slider-public-result');
+		await evidence.capture(page, 'album-slider-editor');
 
 		const visitor = await evidence.anonymous({ width: 1440, height: 900 });
 		try {

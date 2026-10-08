@@ -491,13 +491,17 @@ if (mode === 'pro') {
 			await expect(canvas.locator('input[type="file"]')).toHaveCount(0);
 			await expect(canvas.locator('[class*="dropzone"]')).toHaveCount(0);
 
-			// Product exception: no Bulk edit; album actions use the shared style.
+			// Product exceptions: no Bulk edit, and no Public result until the
+			// album frontend is ready. Album actions use the shared style.
 			const toolbar = page.locator('.modula-takeover__canvas-toolbar');
 			await expect(
 				toolbar.getByRole('button', { name: 'Bulk edit' })
 			).toHaveCount(0);
 			await expect(
 				toolbar.getByRole('button', { name: 'Public result' })
+			).toHaveCount(0);
+			await expect(
+				toolbar.getByRole('button', { name: 'Sort' })
 			).toHaveClass(/modula-takeover__canvas-toolbar-action/);
 
 			// Shared Add split with the album menu groups.

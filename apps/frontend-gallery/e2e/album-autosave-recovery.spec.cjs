@@ -54,7 +54,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				}),
 				{
 					layout: catalog.albums.betaLayout.id,
-					members: catalog.albums.betaPublicResult.id,
+					members: catalog.albums.betaCustomGridMembers.id,
 				}
 			);
 		const sharedBefore = await sharedState();

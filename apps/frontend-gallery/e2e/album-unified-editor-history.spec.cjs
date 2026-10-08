@@ -25,7 +25,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		page,
 		evidence,
 	}, testInfo) => {
-		const album = catalog.albums?.betaPublicResult;
+		const album = catalog.albums?.betaCustomGridMembers;
 		expect(album?.id).toBeTruthy();
 		expect(album?.editor).toBeTruthy();
 		expect(album?.galleryA).toBeTruthy();

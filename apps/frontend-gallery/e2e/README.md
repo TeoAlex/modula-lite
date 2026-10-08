@@ -246,10 +246,6 @@ Keep the extraction available until cleanup completes. This option requires
 `--skip-build`: build and verify the ZIP separately, retaining its digest and
 build provenance with the run evidence. It does not publish or install an update
 on a customer site.
-Use `--spec album-public-result-grid-preview.spec.cjs` (Compatible Pro) for
-Albums editor public-result inspection ↔ anonymous visitor (captions, hover,
-Lightbox), custom-grid placement notice, dirty last-saved notice, and protected
-album inspect-vs-anonymous gate.
 Use `--spec album-unified-editor-history.spec.cjs` (Compatible Pro) for settings
 plus custom-grid undo/redo, history jump/clear, autosave echo retention, and
 member cell reopen after a restored layout.
@@ -271,7 +267,7 @@ status-menu keyboard model, title and status after a real reopen (restored to
 the fixture values afterwards), and a test-owned Add New auto-draft that reopens
 as Draft and is then deleted. A second test-owned Add New album (no members)
 checks the album canvas: the shared message empty state without a file input or
-drop zone, no Bulk edit, Public result in the shared action style, the Add split
+drop zone, no Bulk edit, no Public result, Sort in the shared action style, the Add split
 menu groups, and a desktop canvas body without inset. With each editor bundle
 blocked, the album's PHP boot shell (mount, spinner) must match the gallery's in
 both appearances; at an 800px viewport the album's desktop-only notice links to
@@ -294,7 +290,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, twenty-one
-galleries (including one private gallery), twenty-one albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension, Beta Zoom extension, Beta Password Protect settings, Beta EXIF displayExif, Beta Image Guardian, Beta public-result custom-grid), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), twenty-one albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension, Beta Zoom extension, Beta Password Protect settings, Beta EXIF displayExif, Beta Image Guardian, Beta custom-grid with gallery members), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -344,8 +340,8 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.betaPasswordSettings` / `pages.albumBetaPasswordSettings` | Beta album Password Protect enable/change/disable          |
 | `albums.betaExif` / `pages.albumBetaExif`                         | Beta album EXIF displayExif on/off/default captions        |
 | `albums.betaGuardian` / `pages.albumBetaGuardian`                 | Beta album Image Guardian right-click / blur / URL         |
-| `albums.betaPublicResult` / `pages.albumBetaPublicResult`         | Beta custom-grid public-result inspection ↔ visitor       |
-| `albums.betaSlider` / `pages.albumBetaSlider`                     | Beta album Slider editor save ↔ inspection ↔ visitor     |
+| `albums.betaCustomGridMembers`                                         | Beta custom-grid album with two gallery members (history, autosave) |
+| `albums.betaSlider` / `pages.albumBetaSlider`                     | Beta album Slider editor save ↔ visitor                   |
 | `pages.albumBetaLayoutChild`                                      | Nested child: album navigation position                    |
 | `album_id` / `pages.albumSlider`                                  | Classic Slider album visitor smoke                         |
 
