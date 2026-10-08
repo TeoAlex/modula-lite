@@ -13,7 +13,8 @@ const LazyGalleryPreviewItemAdminToolbar = lazy(
 
 /**
  * @param {Object} props
- * @param {Object} props.itemData Raw item passed to GalleryItem / SliderItem.
+ * @param {Object} props.itemData     Raw item passed to GalleryItem / SliderItem.
+ * @param          props.catalogIndex
  */
 export default function GalleryPreviewAdminToolbarSlot({
 	itemData,

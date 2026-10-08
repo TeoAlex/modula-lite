@@ -52,9 +52,9 @@ describe('resolveGalleryAlignmentCss', () => {
 		expect(resolveGalleryAlignmentCss('right', { blockAlign: '' })).toBe(
 			'margin-left:auto!important;margin-right:0!important;'
 		);
-		expect(
-			resolveGalleryAlignmentCss('left', { blockAlign: '   ' })
-		).toBe('margin-left:0!important;margin-right:auto!important;');
+		expect(resolveGalleryAlignmentCss('left', { blockAlign: '   ' })).toBe(
+			'margin-left:0!important;margin-right:auto!important;'
+		);
 		expect(
 			resolveGalleryAlignmentCss('center', { blockAlign: 'none' })
 		).toBe('margin-left:auto!important;margin-right:auto!important;');

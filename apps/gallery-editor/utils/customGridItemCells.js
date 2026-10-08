@@ -69,7 +69,7 @@ export function snapshotCustomGridItemCells(catalog) {
 /**
  * Best-effort merge: missing gallery item ids are skipped.
  *
- * @param {unknown} catalog Preview catalog (gallery items).
+ * @param {unknown}                                           catalog Preview catalog (gallery items).
  * @param {Record<string, CustomGridItemCell>|null|undefined} slice
  * @return {Object[]} Catalog with matching cells replaced; original rows are not mutated.
  */

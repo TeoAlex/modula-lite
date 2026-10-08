@@ -6,7 +6,9 @@
 
 jest.mock('gallery-shared/preview', () => ({
 	isEmbeddedGalleryItemRow: (row) =>
-		Boolean(row && (row.type === 'content_block' || row.type === 'shortcode')),
+		Boolean(
+			row && (row.type === 'content_block' || row.type === 'shortcode')
+		),
 	isContentBlockGalleryItemRow: () => false,
 }));
 

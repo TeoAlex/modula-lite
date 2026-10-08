@@ -26,6 +26,18 @@ export function isAllowedEditorDocumentStatus(status) {
 }
 
 /**
+ * Status the editor presents for a stored post status. WordPress keeps a
+ * never-saved document as `auto-draft`; editors show it as Draft rather than
+ * the internal slug.
+ *
+ * @param {string} status Stored post status.
+ * @return {string} Status to present and compare against the choices.
+ */
+export function resolveEditorDocumentStatus(status) {
+	return status === 'auto-draft' ? 'draft' : status;
+}
+
+/**
  * Restrict bootstrap / config status choices to the editor document allowlist.
  *
  * @param {Array<{ value?: string, label?: string }>|null|undefined} choices
@@ -73,17 +85,18 @@ export function buildEditorDocumentStatusSelectOptions({
 	}
 
 	const options = [...allowed];
+	const current = resolveEditorDocumentStatus(status);
 	if (
-		typeof status === 'string' &&
-		status !== '' &&
-		!options.some((row) => row.value === status)
+		typeof current === 'string' &&
+		current !== '' &&
+		!options.some((row) => row.value === current)
 	) {
 		options.unshift({
-			value: status,
+			value: current,
 			label:
 				typeof statusLabel === 'string' && statusLabel !== ''
 					? statusLabel
-					: status,
+					: current,
 			disabled: true,
 		});
 	}

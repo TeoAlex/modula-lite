@@ -52,9 +52,9 @@ describe('Showcase lightbox hub visibility', () => {
 
 	it('hides retired Showcase clickBehavior via editorVisibleWhen', () => {
 		const when = { path: 'general.type', eq: '__never__' };
-		expect(
-			evaluateWhen(when, { general: { type: 'showcase' } })
-		).toBe(false);
+		expect(evaluateWhen(when, { general: { type: 'showcase' } })).toBe(
+			false
+		);
 		expect(
 			evaluateWhen(when, { general: { type: 'creative-gallery' } })
 		).toBe(false);

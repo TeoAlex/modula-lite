@@ -32,9 +32,10 @@ import { uniformGridCellAspectRatioFromConfig } from '../utils/uniformGridTileAs
 
 /**
  * @param {Object} props
- * @param {Object} props.itemData - Bootstrap item (itemKind content_block|shortcode).
- * @param {Object} [props.config] - Flat gallery config.
- * @param {Object} [props.style]  - Layout slot style.
+ * @param {Object} props.itemData     - Bootstrap item (itemKind content_block|shortcode).
+ * @param {Object} [props.config]     - Flat gallery config.
+ * @param {Object} [props.style]      - Layout slot style.
+ * @param          props.catalogIndex
  */
 function EmbeddedGalleryItem({ itemData, config, style = null, catalogIndex }) {
 	const isSettingsEditorPreview = useSelector(

@@ -34,7 +34,10 @@ describe('embedded carousel slide layout (content block parity)', () => {
 		const layout = resolveEmbeddedCarouselSlideLayout(
 			{
 				type: 'slider',
-				sliderCarousel: { adaptiveHeight: false, slideAspectRatio: '16 / 9' },
+				sliderCarousel: {
+					adaptiveHeight: false,
+					slideAspectRatio: '16 / 9',
+				},
 			},
 			true
 		);
@@ -114,17 +117,19 @@ describe('slider carousel settings (layout-agnostic catalog)', () => {
 	});
 
 	it('keeps multi-slide packing when autoplay is enabled', () => {
-		const { carouselOptions, useAutoplayPlugin } = sliderSettingsToCarousel({
-			general: { type: 'slider' },
-			slider: {
-				slidesToShow: 3,
-				slidesToScroll: 1,
-				autoplay: true,
-				autoplaySpeed: 2500,
-				pauseOnHover: true,
-			},
-			layout: { gutter: 10 },
-		});
+		const { carouselOptions, useAutoplayPlugin } = sliderSettingsToCarousel(
+			{
+				general: { type: 'slider' },
+				slider: {
+					slidesToShow: 3,
+					slidesToScroll: 1,
+					autoplay: true,
+					autoplaySpeed: 2500,
+					pauseOnHover: true,
+				},
+				layout: { gutter: 10 },
+			}
+		);
 		expect(useAutoplayPlugin).toBe(true);
 		expect(carouselOptions.slidesPerPage).toBe('auto');
 		expect(carouselOptions.Autoplay).toEqual({

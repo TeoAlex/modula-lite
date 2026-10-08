@@ -24,8 +24,8 @@ function isColorSchemaKind(groupId, key) {
 }
 
 /**
- * @param {string} groupId
- * @param {string} key
+ * @param {string}  groupId
+ * @param {string}  key
  * @param {unknown} value
  * @return {{ kind: 'color', color: string } | { kind: 'text', text: string }}
  */

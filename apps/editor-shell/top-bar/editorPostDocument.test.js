@@ -15,6 +15,7 @@ import {
 	editorConfigToPermalinkSeed,
 	filterEditorDocumentStatusChoices,
 	isAllowedEditorDocumentStatus,
+	resolveEditorDocumentStatus,
 } from './editorPostDocument';
 
 describe('editor document statuses', () => {
@@ -82,6 +83,16 @@ describe('buildEditorDocumentStatusSelectOptions', () => {
 			{ value: 'pending', label: 'Pending Review', disabled: true },
 			...choices,
 		]);
+	});
+
+	it('presents a never-saved auto-draft as the Draft choice, not its slug', () => {
+		expect(
+			buildEditorDocumentStatusSelectOptions({
+				status: 'auto-draft',
+				statusLabel: 'auto-draft',
+				statusChoices: choices,
+			})
+		).toEqual(choices);
 	});
 
 	it('returns an empty list when there are no allowed choices', () => {
@@ -159,5 +170,17 @@ describe('editorConfigToPermalinkSeed', () => {
 			permalinkSuffix: '',
 			viewUrl: '',
 		});
+	});
+});
+
+describe('resolveEditorDocumentStatus', () => {
+	it('shows a never-saved auto-draft as draft', () => {
+		expect(resolveEditorDocumentStatus('auto-draft')).toBe('draft');
+	});
+
+	it('keeps every other status', () => {
+		expect(resolveEditorDocumentStatus('publish')).toBe('publish');
+		expect(resolveEditorDocumentStatus('pending')).toBe('pending');
+		expect(resolveEditorDocumentStatus('')).toBe('');
 	});
 });

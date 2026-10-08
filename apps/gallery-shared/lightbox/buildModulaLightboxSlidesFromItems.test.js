@@ -200,9 +200,7 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 		expect(slides).toHaveLength(1);
 		expect(slides[0].src).toContain('loop=1');
 		expect(slides[0].modulaVideoLoop).toBe(1);
-		expect(slides[0].vimeo).toEqual(
-			expect.objectContaining({ loop: '1' })
-		);
+		expect(slides[0].vimeo).toEqual(expect.objectContaining({ loop: '1' }));
 	});
 
 	it('honors per-item loop_video Off when gallery loopVideos is on', async () => {

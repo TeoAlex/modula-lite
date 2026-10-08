@@ -5,10 +5,7 @@
  */
 
 import { findFieldByGroupedPath } from '../data/formSchema';
-import {
-	isEditorDisabledWhen,
-	isFieldVisible,
-} from './fieldVisibility';
+import { isEditorDisabledWhen, isFieldVisible } from './fieldVisibility';
 
 const autoplayThumbnail = { groupedPath: 'video.autoplayThumbnail' };
 const loopVideos = { groupedPath: 'video.loopVideos' };

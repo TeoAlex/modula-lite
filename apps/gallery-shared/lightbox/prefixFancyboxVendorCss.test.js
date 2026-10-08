@@ -26,11 +26,7 @@ describe('transformFancyboxVendorSelector', () => {
 
 	it('maps :root defaults onto the lightbox CSS host', () => {
 		expect(
-			transformFancyboxVendorSelector(
-				prefix,
-				':root',
-				`${prefix} :root`
-			)
+			transformFancyboxVendorSelector(prefix, ':root', `${prefix} :root`)
 		).toBe(prefix);
 	});
 
@@ -89,14 +85,14 @@ describe('scoped Fancybox vendor CSS', () => {
 		const css = await compileScopedVendorCss();
 		expect(css).not.toMatch(/\.modula-best-grid-gallery\s+html\b/);
 		expect(css).toMatch(/html\.with-fancybox\{/);
-		expect(css).toMatch(
-			/html\.with-fancybox\s+body\.hide-scrollbar\{/
-		);
+		expect(css).toMatch(/html\.with-fancybox\s+body\.hide-scrollbar\{/);
 	});
 
 	it('still scopes ordinary Fancybox rules under the host', async () => {
 		const css = await compileScopedVendorCss();
-		expect(css).toMatch(/\.modula-best-grid-gallery\s+\.fancybox__thumbs\b/);
+		expect(css).toMatch(
+			/\.modula-best-grid-gallery\s+\.fancybox__thumbs\b/
+		);
 		expect(fs.existsSync(vendorScopedScss)).toBe(true);
 	});
 });

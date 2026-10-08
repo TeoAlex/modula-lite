@@ -6,7 +6,7 @@ const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
 
-const saveStatus = '.modula-album-takeover__topbar-save-status';
+const saveStatus = '.modula-takeover__topbar-save-status';
 
 /**
  * Albums editor autosave recovery: failed settings PATCH retains edits, retry

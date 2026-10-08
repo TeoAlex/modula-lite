@@ -7,7 +7,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { buildEditorPostDocumentPatch } from 'editor-shell/logic';
 
 /**
- * @param {number} galleryId
+ * @param {number}                                             galleryId
  * @param {{ title?: string, status?: string, slug?: string }} patch
  * @return {Promise<Record<string, unknown>>}
  */

@@ -45,7 +45,7 @@ import {
  * @param {import('@tanstack/react-query').QueryClient}                                                                         props.queryClient
  * @param {import('@tanstack/react-query').QueryKey}                                                                            props.bootstrapQueryKey
  * @param {{ suggestedAspect: number|null, canLockToLayout: boolean, layoutHint: string|null, showMatchLayoutToggle: boolean }} [props.focusCropHints]
- * @param {boolean}                                                                                                             [props.embedded] When true, render in Image sidebar instead of GalleryModal.
+ * @param {boolean}                                                                                                             [props.embedded]        When true, render in Image sidebar instead of GalleryModal.
  */
 export default function FocusPointModal({
 	isOpen,

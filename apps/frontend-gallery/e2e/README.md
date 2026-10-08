@@ -264,7 +264,14 @@ prefixes) for the owned visible Beta gallery in light and dark, set through
 test-context localStorage only. It also checks the top bar's back link, title
 copy, shortcode copy and status-menu keyboard model without changing status.
 Compatible Pro opens the Beta merge album and attaches the full album-vs-gallery
-region report; regions listed in `ALBUM_CONVERGED_REGIONS` must match. Set
+region report; regions listed in `ALBUM_CONVERGED_REGIONS` must match (geometry
+fields that depend on document copy are compared selectively). It also checks the
+album top bar: back link to the configured album list URL, shortcode copy, the
+status-menu keyboard model, title and status after a real reopen (restored to
+the fixture values afterwards), and a test-owned Add New auto-draft that reopens
+as Draft and is then deleted. Close any editor tab of your own on the shared site
+during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
+unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier
 `<mode>-gallery-shell-<appearance>.json` captures (written to each test's
 output directory) to require the gallery shell to be unchanged.

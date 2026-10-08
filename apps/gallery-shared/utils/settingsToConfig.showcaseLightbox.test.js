@@ -11,8 +11,8 @@ import {
 
 describe('Showcase shared lightbox (settings→config)', () => {
 	/**
-	 * @param {object} [overrides]
-	 * @return {object}
+	 * @param {Object} [overrides]
+	 * @return {Object}
 	 */
 	function showcaseSettings(overrides = {}) {
 		const {

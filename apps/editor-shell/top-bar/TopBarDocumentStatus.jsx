@@ -4,7 +4,10 @@
 import { __ } from '@wordpress/i18n';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { Icon, check, chevronDown } from '@wordpress/icons';
-import { buildEditorDocumentStatusSelectOptions } from './editorPostDocument';
+import {
+	buildEditorDocumentStatusSelectOptions,
+	resolveEditorDocumentStatus,
+} from './editorPostDocument';
 
 /**
  * @param {Object}                                    props
@@ -64,8 +67,9 @@ export default function TopBarDocumentStatus({
 		return null;
 	}
 
-	const value = options.some((row) => row.value === status)
-		? status
+	const current = resolveEditorDocumentStatus(status);
+	const value = options.some((row) => row.value === current)
+		? current
 		: options[0].value;
 
 	return (

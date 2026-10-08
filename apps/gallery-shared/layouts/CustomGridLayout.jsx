@@ -41,6 +41,11 @@ function masonryGutterProp(raw) {
 
 /**
  * Tablet/mobile: N columns from responsive settings (masonry flow, not custom-grid pack/RGL).
+ * @param root0
+ * @param root0.items
+ * @param root0.config
+ * @param root0.containerRef
+ * @param root0.containerWidth
  */
 function CustomGridColumnFlowLayout({
 	items,

@@ -299,11 +299,11 @@
 	}
 }
 
-.modula-settings-editor__app[data-appearance='dark'] .modula-takeover__topbar input.modula-takeover__topbar-title-input {
+[data-appearance='dark'] .modula-takeover__topbar input.modula-takeover__topbar-title-input {
 	color-scheme: dark;
 }
 
-.modula-settings-editor__app[data-appearance='light'] .modula-takeover__topbar input.modula-takeover__topbar-title-input {
+[data-appearance='light'] .modula-takeover__topbar input.modula-takeover__topbar-title-input {
 	color-scheme: light;
 }
 

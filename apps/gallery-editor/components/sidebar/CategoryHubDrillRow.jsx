@@ -7,9 +7,9 @@ import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackConte
 
 /**
  * @param {Object}   props
- * @param {string}   props.label Row label (already translated).
- * @param {string[]} props.groupedPaths Paths to render inside the nested frame.
- * @param {Object}   [props.auxiliaryPanel] Optional middle-column panel while this frame is open.
+ * @param {string}   props.label                     Row label (already translated).
+ * @param {string[]} props.groupedPaths              Paths to render inside the nested frame.
+ * @param {Object}   [props.auxiliaryPanel]          Optional middle-column panel while this frame is open.
  * @param {string}   [props.nestedUpsellGroupedPath] Upsell field when gated paths are hidden.
  */
 export default function CategoryHubDrillRow({

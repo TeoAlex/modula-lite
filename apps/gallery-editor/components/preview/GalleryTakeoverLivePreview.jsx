@@ -448,7 +448,7 @@ function GalleryTakeoverLivePreviewMounted({
  * Whether bootstrap rows contain at least one video entry (URL or template row).
  *
  * @param {unknown[]} items
- * @returns {boolean}
+ * @return {boolean}
  */
 function hasGalleryPreviewVideoRows(items) {
 	if (!Array.isArray(items)) {
@@ -461,7 +461,7 @@ function hasGalleryPreviewVideoRows(items) {
  * Whether bootstrap rows currently contain at least one real image entry.
  *
  * @param {unknown[]} items
- * @returns {boolean}
+ * @return {boolean}
  */
 function hasGalleryPreviewImageRows(items) {
 	if (!Array.isArray(items)) {
@@ -486,7 +486,7 @@ function hasGalleryPreviewImageRows(items) {
  * First non-embedded image row for the Hover builder preview tile (same row as image metadata).
  *
  * @param {unknown[]} items Bootstrap gallery rows.
- * @returns {{ src: string, alt: string, title: string, description: string }}
+ * @return {{ src: string, alt: string, title: string, description: string }}
  */
 function pickFirstGalleryRowForHoverPreview(items) {
 	const empty = { src: '', alt: '', title: '', description: '' };

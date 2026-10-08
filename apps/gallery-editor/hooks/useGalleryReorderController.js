@@ -67,10 +67,10 @@ function stripStaleModulaRowIndexLocal(rows) {
 /**
  * Optimistic preview + React Query bootstrap cache after reorder/sort.
  *
- * @param {import('@tanstack/react-query').QueryClient} queryClient
- * @param {number}                                      galleryId
+ * @param {import('@tanstack/react-query').QueryClient}        queryClient
+ * @param {number}                                             galleryId
  * @param {{ previewCore: Object[], bootstrapCore: Object[] }} cores
- * @param {string|undefined}                            sortingMode
+ * @param {string|undefined}                                   sortingMode
  */
 function patchOptimisticGalleryItemOrder(
 	queryClient,

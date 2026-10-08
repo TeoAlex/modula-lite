@@ -50,9 +50,8 @@ describe('decodeListingTitle', () => {
 describe('listingRowToFields', () => {
 	it('exposes a decoded listing row title', () => {
 		expect(
-			listingRowToFields(
-				galleryRow({ title: 'Photos &#8211; Wedding' })
-			).title
+			listingRowToFields(galleryRow({ title: 'Photos &#8211; Wedding' }))
+				.title
 		).toBe('Photos \u2013 Wedding');
 	});
 

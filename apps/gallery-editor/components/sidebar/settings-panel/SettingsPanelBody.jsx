@@ -25,7 +25,7 @@ import SchemaFieldRow from '../../schema/SchemaFieldRow';
 import ZoomOnHoverHubToggle from '../ZoomOnHoverHubToggle';
 
 /**
- * @param {Object} section
+ * @param {Object}                                  section
  * @param {Record<string, Record<string, unknown>>} values
  * @return {boolean}
  */
@@ -34,9 +34,9 @@ function isHubSectionVisible(section, values) {
 }
 
 /**
- * @param {object} item
+ * @param {Object}                                  item
  * @param {Record<string, Record<string, unknown>>} values
- * @param {string} reactKey
+ * @param {string}                                  reactKey
  * @return {import('react').ReactNode}
  */
 function renderHubFieldItem(item, values, reactKey) {
@@ -157,8 +157,8 @@ function renderHubFieldItem(item, values, reactKey) {
 }
 
 /**
- * @param {Object}   props
- * @param {object}   props.category
+ * @param {Object}                 props
+ * @param {Object}                 props.category
  * @param {(name: string) => void} props.onExitCategory
  */
 export default function SettingsPanelBody({ category, onExitCategory }) {
@@ -284,9 +284,7 @@ export default function SettingsPanelBody({ category, onExitCategory }) {
 								}
 
 								if (item.type === 'drill') {
-									if (
-										!shouldRenderHubSection(item, values)
-									) {
+									if (!shouldRenderHubSection(item, values)) {
 										return null;
 									}
 									const paths =

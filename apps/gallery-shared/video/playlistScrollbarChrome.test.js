@@ -16,9 +16,7 @@ describe('resolvePlaylistScrollbarChrome', () => {
 			showScrollbar: false,
 			dragEnabled: true,
 		});
-		expect(
-			resolvePlaylistScrollbarChrome({ video: {} })
-		).toEqual({
+		expect(resolvePlaylistScrollbarChrome({ video: {} })).toEqual({
 			showScrollbar: false,
 			dragEnabled: true,
 		});

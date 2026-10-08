@@ -10,7 +10,7 @@ import { evaluateWhen } from './fieldVisibility';
 import { shouldRenderHubSection } from './hubSectionVisibility';
 
 /**
- * @param {object[]|undefined} sections
+ * @param {object[]|undefined}           sections
  * @param {(section: object) => boolean} pred
  * @return {object[]}
  */
@@ -31,7 +31,7 @@ function collectHubSections(sections, pred) {
 }
 
 /**
- * @param {object} section
+ * @param {Object}                                  section
  * @param {Record<string, Record<string, unknown>>} values
  * @return {boolean}
  */
@@ -91,9 +91,9 @@ describe('Video-type play-icon surface IA', () => {
 		for (const path of SURFACE_WHEN_SHOW_ON) {
 			const matches = fieldSections.filter((s) => s.groupedPath === path);
 			expect(matches.length).toBeGreaterThan(0);
-			expect(
-				matches.some((s) => sectionVisibleFor(s, videoShowOn))
-			).toBe(true);
+			expect(matches.some((s) => sectionVisibleFor(s, videoShowOn))).toBe(
+				true
+			);
 			expect(
 				matches.every((s) => !sectionVisibleFor(s, gridValues))
 			).toBe(true);
@@ -122,9 +122,9 @@ describe('Video-type play-icon surface IA', () => {
 			(s) =>
 				s?.type === 'field' && s.groupedPath === 'video.showVideoIcon'
 		);
-		expect(
-			showField.some((s) => sectionVisibleFor(s, videoShowOff))
-		).toBe(true);
+		expect(showField.some((s) => sectionVisibleFor(s, videoShowOff))).toBe(
+			true
+		);
 	});
 
 	it('does not nest a play-icon drill for Video type', () => {
@@ -133,15 +133,13 @@ describe('Video-type play-icon surface IA', () => {
 			(s) =>
 				s?.type === 'drill' &&
 				Array.isArray(s.groupedPaths) &&
-				s.groupedPaths.some((p) =>
-					String(p).startsWith('video.')
-				) &&
+				s.groupedPaths.some((p) => String(p).startsWith('video.')) &&
 				(s.label === 'Play icon' || s.summaryKind === 'playIcon')
 		);
 
-		expect(
-			drills.every((s) => !sectionVisibleFor(s, videoShowOn))
-		).toBe(true);
+		expect(drills.every((s) => !sectionVisibleFor(s, videoShowOn))).toBe(
+			true
+		);
 	});
 
 	it('keeps a Play icon drill for non-Video gallery types', () => {

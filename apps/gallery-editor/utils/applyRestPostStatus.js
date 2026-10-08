@@ -1,7 +1,7 @@
 /**
  * Sync takeover top-bar post status when REST write responses include postStatus.
  *
- * @param {unknown} response REST response body.
+ * @param {unknown}                               response REST response body.
  * @param {(slug: string, label: string) => void} apply
  */
 export function applyRestPostStatus(response, apply) {
@@ -31,7 +31,10 @@ export function stripRestPostMeta(payload) {
 	if (!payload || typeof payload !== 'object') {
 		return {};
 	}
-	const { postStatus: _postStatus, postStatusLabel: _postStatusLabel, ...rest } =
-		payload;
+	const {
+		postStatus: _postStatus,
+		postStatusLabel: _postStatusLabel,
+		...rest
+	} = payload;
 	return rest;
 }
