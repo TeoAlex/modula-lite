@@ -76,6 +76,46 @@ _Avoid_: Reset gallery, discard unsaved, sync checkpoint (that is the save/refet
 The custom-grid placement of a gallery item on the settings-editor preview: origin (`gridX`, `gridY`), span (`width` × `height`), and lock (`gridLocked`). Floor for gallery tiles stays 2×2. Not an album member cell.
 _Avoid_: Album member cell, Packery position, RGL layout row (implementation)
 
+**Freeform**:
+A standalone gallery type for positioning and resizing the whole gallery catalog on a fine snapping grid, allowing overlap and control of stacking order. It has one composition surface and does not require Canvas areas.
+_Avoid_: Custom grid (which displaces and compacts neighboring items), Canvas (which composes areas), image crop
+
+**Grid helper**:
+Temporary editor guides shown during an editable drag or resize in Custom Grid or Freeform: the layout's actual cell grid, proposed snapped item outline and dimensions in cells. These guides do not change the layout's placement rules or appear in the visitor gallery.
+_Avoid_: Gallery layout, permanent background grid, Canvas arrangement
+
+**Canvas**:
+A gallery type whose composition contains areas, each with its own arrangement of gallery items.
+_Avoid_: Settings-editor preview (the authoring surface for all gallery types), albums editor canvas, Custom grid
+
+**Canvas area**:
+A reorderable vertical section within a Canvas gallery whose height follows its item composition, using a Canvas arrangement or Freeform. Moving an item to another area transfers it rather than creating another occurrence.
+_Avoid_: Gallery (the containing document), album, media folder
+
+**Canvas arrangement**:
+A ready-made composition for the items in a Canvas area, such as Overlap, Trio or Mosaic.
+_Avoid_: Gallery type (Masonry, Slider and other whole-gallery layouts), Preset (a saved gallery or album settings template)
+
+**Canvas Freeform**:
+The arrangement mode in a Canvas area where the author directly positions and resizes gallery items on a fine snapping grid, with overlap and control of stacking order.
+_Avoid_: Custom grid (a separate gallery type), image crop
+
+**Canvas device composition**:
+The positions and dimensions of Canvas items for desktop, tablet or mobile, edited through the corresponding preview viewport. Area structure and item membership are shared; tablet follows desktop by default and mobile starts with items stacked vertically in sequence.
+_Avoid_: Separate gallery, device-specific area membership
+
+**Automatic Canvas composition**:
+An area's tablet composition that follows desktop, or its mobile composition that stacks items vertically in sequence. It remains automatic until the author edits that area's composition for the device.
+_Avoid_: Responsive arrangement template, global device override
+
+**Custom Canvas device composition**:
+An area's manually edited positions and dimensions for a particular device, preserved independently of subsequent desktop geometry changes. Reset layout returns tablet or mobile to its automatic composition.
+_Avoid_: Separate area, separate gallery, gallery-wide responsive override
+
+**Unassigned Canvas item**:
+A gallery item that belongs to no Canvas area and is available for placement in the editor, but is absent from the visitor Canvas. Removing an item from an area or deleting its area returns it to this state without removing it from the gallery.
+_Avoid_: Deleted item, hidden attachment, item in another area
+
 **Classic gallery editor**:
 The wp-admin gallery screen for a gallery that is not a Beta gallery: metaboxes and Backbone grid, no React takeover.
 _Avoid_: Backend, old editor, v1 editor, gallery editor (that is the React app)
