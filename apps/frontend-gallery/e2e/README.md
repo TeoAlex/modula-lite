@@ -1250,6 +1250,24 @@ deliberate red reproduction is recorded separately from passing final runs.
 
 ### Provider fallback and family policy remediation
 
+The focused `--skip-build --abilities-native-only --spec abilities-settings.spec.cjs`
+selection also runs native settings refusals with/without the adapter and
+`abilities-settings-commercial.cjs` through authenticated official MCP. It
+checks mixed metadata/free/paid settings, scalar and nested Hover Builder context,
+all blockers, one commercial recommendation, noncommercial enablement remedies,
+validation and current access, retained replay after entitlement changes, and
+free edits preserving omitted data. Product revision and source-file hashes
+prove rejected requests preserve settings, items, memberships and image bytes.
+`abilities-settings-commercial-http.json` retains each edition's matrix. The
+shared site lock, owned fixtures, activation restoration and debug-log delta
+remain authoritative; no browser or asset rebuild is needed for this PHP-only
+contract change.
+The same selection runs `abilities-field-requirements.php` once and records
+`abilities-field-requirements.json`. This pure public-rule check uses synthetic
+metadata to prove overlapping base/extension memberships and same-setting
+field/value combination. It does not insert synthetic settings into the product
+document or replace the native/MCP effect assertions.
+
 `--skip-build --abilities-native-only --spec abilities-discovery.spec.cjs` also
 runs `abilities-provider-policy.cjs`: native execution without the adapter and
 authenticated official HTTP MCP in Lite/Compatible Pro. Its request-scoped

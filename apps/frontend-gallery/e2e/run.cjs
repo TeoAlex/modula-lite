@@ -354,6 +354,25 @@ async function main() {
 		}
 		const catalog = wordpress('seed');
 		write('catalog.json', catalog);
+		if (!selectedSpec || selectedSpec === 'abilities-settings.spec.cjs') {
+			write(
+				'abilities-field-requirements.json',
+				JSON.parse(
+					execFileSync(
+						php,
+						[
+							path.join(
+								__dirname,
+								'abilities-field-requirements.php'
+							),
+						],
+						{
+							encoding: 'utf8',
+						}
+					)
+				)
+			);
+		}
 		if (proCompatibilityOnly) {
 			await require('./abilities-pro-compatibility.cjs')({
 				wordpress,
@@ -543,6 +562,14 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+					await require('./abilities-settings-commercial.cjs')({
+						wordpress,
+						write,
+						env,
+						mode,
+						password: operationsPassword,
+						runDir,
+					});
 				}
 				if (
 					!selectedSpec ||

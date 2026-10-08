@@ -24,7 +24,7 @@ final class Settings_Contract {
 						array_filter(
 							$shape['enum'],
 							static function ( $value ) use ( $rule ) {
-								return ! isset( $rule['values'][ $value ] ) || Field_Requirements::satisfied( $rule['values'][ $value ] );
+								return ! isset( $rule['values'][ $value ] ) || Field_Requirements::all_satisfied( $rule['values'][ $value ] );
 							}
 						)
 					);
@@ -85,15 +85,28 @@ final class Settings_Contract {
 				if ( ! is_array( $rule ) ) {
 					continue;
 				}
-				if ( ! empty( $rule['field'] ) && ! Field_Requirements::satisfied( $rule['field'] ) ) {
-					$blockers = array_merge( $blockers, Availability::for_requirement( $rule['field'], $path ) );
-				} elseif ( is_string( $value ) && isset( $rule['values'][ $value ] ) && ! Field_Requirements::satisfied( $rule['values'][ $value ] ) ) {
-					$blockers = array_merge( $blockers, Availability::for_requirement( $rule['values'][ $value ], $path, $value ) );
-				}
-				$blockers = Field_Requirements::nested( $blockers, $path, $value );
+				$requirements = Field_Requirements::for_requested_value( $rule, $value );
+				$blockers     = array_merge( $blockers, self::requirement_blockers( $requirements, $path, $value ) );
+				$blockers     = Field_Requirements::nested( $blockers, $path, $value );
 			}
 		}
 		return self::unique( $blockers );
+	}
+
+	/**
+	 * @param array<int,array{feature:string,scope:string}> $requirements Field and value restrictions.
+	 * @param mixed                                      $value Requested field value.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function requirement_blockers( array $requirements, string $path, $value ): array {
+		$blockers = array();
+		foreach ( $requirements as $requirement ) {
+			if ( Field_Requirements::satisfied( $requirement ) ) {
+				continue;
+			}
+			$blockers = array_merge( $blockers, Availability::for_requirement( $requirement, $path, $value ) );
+		}
+		return $blockers;
 	}
 
 	/**
@@ -134,15 +147,7 @@ final class Settings_Contract {
 						$row['scope']   = $field_rule['scope'];
 					}
 					if ( $value_rules ) {
-						$values = array();
-						foreach ( $value_rules as $value => $requirement ) {
-							$values[] = array(
-								'value'   => $value,
-								'feature' => $requirement['feature'],
-								'scope'   => $requirement['scope'],
-							);
-						}
-						$row['values'] = $values;
+						$row['values'] = self::value_requirement_rows( $value_rules );
 					}
 					$rows[] = $row;
 				}
@@ -158,6 +163,20 @@ final class Settings_Contract {
 			'requirements' => $rows,
 		);
 		return self::$compiled[ $key ];
+	}
+
+	/**
+	 * @param array<string,array<int,array{feature:string,scope:string}>> $value_rules Value requirements.
+	 * @return array<int,array{value:string,feature:string,scope:string}>
+	 */
+	private static function value_requirement_rows( array $value_rules ): array {
+		$rows = array();
+		foreach ( $value_rules as $value => $requirements ) {
+			foreach ( $requirements as $requirement ) {
+				$rows[] = array( 'value' => $value ) + $requirement;
+			}
+		}
+		return $rows;
 	}
 
 	public static function extension( string $slug ): bool {

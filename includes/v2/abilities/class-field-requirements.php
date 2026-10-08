@@ -46,10 +46,10 @@ final class Field_Requirements {
 	}
 
 	/**
-	 * Value requirements declared by proEnhancements. Extension membership wins over a base listing.
+	 * Value requirements declared by proEnhancements. Every applicable membership is required.
 	 *
 	 * @param array<string,mixed> $presentation Canonical field metadata.
-	 * @return array<string,array{feature:string,scope:string}>
+	 * @return array<string,array<int,array{feature:string,scope:string}>>
 	 */
 	public static function for_values( array $presentation ): array {
 		$gates  = $presentation['proEnhancements'] ?? null;
@@ -59,7 +59,7 @@ final class Field_Requirements {
 		}
 		foreach ( $gates['base'] ?? array() as $value ) {
 			if ( is_string( $value ) && '' !== $value ) {
-				$values[ $value ] = array(
+				$values[ $value ][] = array(
 					'feature' => 'modula-pro',
 					'scope'   => 'base',
 				);
@@ -71,7 +71,7 @@ final class Field_Requirements {
 			}
 			foreach ( $members as $value ) {
 				if ( is_string( $value ) && '' !== $value ) {
-					$values[ $value ] = array(
+					$values[ $value ][] = array(
 						'feature' => $slug,
 						'scope'   => 'extension',
 					);
@@ -79,6 +79,33 @@ final class Field_Requirements {
 			}
 		}
 		return $values;
+	}
+
+	/**
+	 * Combine the field restriction with every restriction of the requested value.
+	 *
+	 * @param array{field:array|null,values:array<string,array<int,array>>} $rule Compiled setting rule.
+	 * @param mixed                                                      $value Validated requested value.
+	 * @return array<int,array{feature:string,scope:string}>
+	 */
+	public static function for_requested_value( array $rule, $value ): array {
+		$requirements = ! empty( $rule['field'] ) ? array( $rule['field'] ) : array();
+		if ( ! is_string( $value ) || ! isset( $rule['values'][ $value ] ) ) {
+			return $requirements;
+		}
+		return array_merge( $requirements, $rule['values'][ $value ] );
+	}
+
+	/**
+	 * @param array<int,array{feature:string,scope:string}> $requirements Combined value requirements.
+	 */
+	public static function all_satisfied( array $requirements ): bool {
+		foreach ( $requirements as $requirement ) {
+			if ( ! self::satisfied( $requirement ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

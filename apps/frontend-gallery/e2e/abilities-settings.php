@@ -223,4 +223,16 @@ remove_filter( 'pre_wp_mail', $mail_observer );
 remove_filter( 'pre_http_request', $http_observer );
 modula_settings_assert( array( 'email' => 0, 'http' => 0 ) === $effects, 'Settings mutations must not invoke email or providers.' );
 $after = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
-modula_e2e_output( array( 'shared_baseline' => $shared_baseline, 'input' => $input, 'outcome' => $out, 'read' => $after, 'hidden_effects' => $effects, 'adapter_loaded' => class_exists( '\WP\MCP\Core\McpAdapter' ) ) );
+require_once __DIR__ . '/abilities-settings-commercial.php';
+$modula_commercial = modula_e2e_settings_commercial( $id, $prefix . $action, $mode );
+modula_e2e_output(
+	array(
+		'commercial'      => $modula_commercial,
+		'shared_baseline' => $shared_baseline,
+		'input'           => $input,
+		'outcome'         => $out,
+		'read'            => $after,
+		'hidden_effects'  => $effects,
+		'adapter_loaded'  => class_exists( '\WP\MCP\Core\McpAdapter' ),
+	)
+);

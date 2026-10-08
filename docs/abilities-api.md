@@ -305,9 +305,14 @@ trashed and bound galleries are refused. Bound mutations remain in their
 source-aware operation family, scheduled separately.
 
 `settings` uses the current canonical editor types, enum values, bounds and
-Lite/Pro/extension gates. Discovery omits currently unavailable fields/values;
-execution independently checks availability again. Upsell visibility does not
-make a field editable. Unknown fields, numeric strings for numeric fields,
+Lite/Pro/extension gates. Discovery keeps the recognized vocabulary separate
+from the currently usable fields/values. Execution independently rechecks all
+applicable field and value requirements before writes. A blocked scalar setting
+reports its path and requested value; nested Hover Builder requests report the
+effective preset or customization. Commercial refusals retain one relevant
+recommendation and apply none of a mixed metadata/settings patch. Replay and
+recovery retain the original refusal after entitlement changes. Neighboring
+upsell copy does not lock a free field. Unknown fields, numeric strings for numeric fields,
 incorrect JSON shapes and noncanonical sanitizer forms reject the entire target
 before saving. Object-valued setting fields are complete values with all declared
 properties; they replace that selected field. Responsive arrays retain their

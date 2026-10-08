@@ -7,6 +7,8 @@ module.exports = async function withMcp({ env, password }, verify) {
 	});
 	let session;
 	let profile = '';
+	let policy = '';
+	let deniedTarget;
 	try {
 		await http.get('/wp-login.php');
 		await http.post('/wp-login.php', {
@@ -32,6 +34,13 @@ module.exports = async function withMcp({ env, password }, verify) {
 						'MCP-Protocol-Version': '2025-06-18',
 						'X-Modula-E2E-Run': env.MODULA_E2E_RUN,
 						'X-Modula-E2E-Organization-Profile': profile,
+						'X-Modula-E2E-Policy': policy,
+						...(deniedTarget
+							? {
+									'X-Modula-E2E-Deny-Target':
+										String(deniedTarget),
+								}
+							: {}),
 						...(session ? { 'Mcp-Session-Id': session } : {}),
 					},
 					data: { jsonrpc: '2.0', id: 1, method, params },
@@ -66,6 +75,12 @@ module.exports = async function withMcp({ env, password }, verify) {
 			call,
 			setProfile: (value) => {
 				profile = value;
+			},
+			setPolicy: (value) => {
+				policy = value;
+			},
+			setDeniedTarget: (value) => {
+				deniedTarget = value;
 			},
 		});
 	} finally {

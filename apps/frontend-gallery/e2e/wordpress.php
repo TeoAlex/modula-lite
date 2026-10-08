@@ -478,6 +478,16 @@ if ( in_array( $action, array( 'abilities-composition', 'abilities-composition-n
 	return;
 }
 
+if ( 'abilities-settings-commercial-admission' === $action ) {
+	require_once __DIR__ . '/abilities-settings-commercial.php';
+	modula_e2e_settings_commercial_admission();
+	return;
+}
+if ( 'abilities-settings-commercial-snapshot' === $action ) {
+	require_once __DIR__ . '/abilities-settings-commercial.php';
+	modula_e2e_settings_commercial_snapshot();
+	return;
+}
 if ( in_array( $action, array( 'abilities-settings', 'abilities-settings-native-only' ), true ) ) {
 	require __DIR__ . '/abilities-settings.php';
 	return;
