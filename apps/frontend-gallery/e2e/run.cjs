@@ -942,6 +942,16 @@ async function main() {
 						)
 					);
 				}
+				if (selectedSpec === 'abilities-batch.spec.cjs') {
+					await require('./abilities-batch-commercial.cjs')({
+						wordpress,
+						write,
+						env,
+						mode,
+						runDir,
+						password: operationsPassword,
+					});
+				}
 				if (!nativeOnly)
 					await command(
 						process.execPath,

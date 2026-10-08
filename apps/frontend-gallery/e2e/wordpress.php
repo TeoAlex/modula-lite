@@ -458,6 +458,11 @@ if ( in_array( $action, array( 'abilities-albums', 'abilities-albums-native-only
 	exit;
 }
 
+if ( in_array( $action, array( 'abilities-batch-commercial-prepare', 'abilities-batch-commercial-snapshot', 'abilities-batch-commercial-call' ), true ) ) {
+	require __DIR__ . '/abilities-batch-commercial.php';
+	return;
+}
+
 if ( in_array( $action, array( 'abilities-batch', 'abilities-batch-native-only', 'abilities-batch-crash' ), true ) ) {
 	require __DIR__ . '/abilities-batch.php';
 	return;

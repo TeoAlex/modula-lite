@@ -658,6 +658,24 @@ extension gate; their current Lite availability is intentional.
 
 ### Gallery lifecycle and recoverable batches
 
+`--skip-build --abilities-native-only --spec abilities-batch.spec.cjs` also runs
+`abilities-batch-commercial.cjs` using the existing authenticated MCP session
+helper and owned Local fixtures. Native calls without the adapter and HTTP calls
+exercise two commercially refused targets, nested Hover Builder restrictions,
+and a mixed batch with a permitted free update and a validation refusal. Exactly
+one aggregate recommendation addresses an actual commercial blocker; children
+retain blockers without promotions. Included-but-disabled settings and purely
+technical/unauthorized batches offer no purchase advice. Post/meta, public reads
+and shared source-byte snapshots confirm refused targets remain unchanged.
+Historical batches preserve original content or absence across policy and actual
+Pro activation changes, while changed payloads, per-target access revocation and
+native expiry keep their existing failure behavior. Existing interruption and
+uncertainty cases run in the same selection. `abilities-batch-commercial.json`
+retains each edition's eight multi-target outcomes. No frontend build or browser
+is needed when validating this outcome-only scope; the runner owns activation,
+fixtures, diagnostics and cleanup.
+
+
 Use `--spec abilities-lifecycle.spec.cjs` for revision-protected duplicate,
 trash, explicit draft/publish restore and permanent deletion. Native checks run
 with and without MCP in Lite/Compatible Pro. The browser uses the official MCP
