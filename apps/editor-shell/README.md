@@ -33,6 +33,7 @@ Deep paths are internal.
 | `CanvasToolbarActionButton` | icon, label, handler                                                                     |
 | `AddSplit`                  | primary label/action, caret label, menu groups, row handler                              |
 | `CanvasEmptyState`          | message + hint (centered text column), or a custom body (for example an upload drop zone) |
+| `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
 | `StatusBar`                 | facts, history stack, save state, history wording                                        |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AppearanceToggle`          | variant                                                                                  |

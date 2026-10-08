@@ -250,6 +250,10 @@ Use `--spec album-save-status.spec.cjs` (Compatible Pro) for the shared
 save-status contract on a test-owned Add New album (deleted afterwards): a failed
 title write shows the error, a successful settings write keeps it, and a later
 successful title write recovers to Saved.
+Use `--spec album-sort-order.spec.cjs` (Compatible Pro) for the album Sort &
+order panel: Title Z–A reorders the Beta merge album's members canvas, the mode
+and order persist after reopen, and Drag and drop opens the manual list. The
+album's sort mode and member order are restored afterwards.
 Use `--spec album-unified-editor-history.spec.cjs` (Compatible Pro) for settings
 plus custom-grid undo/redo, history jump/clear, autosave echo retention, and
 member cell reopen after a restored layout.
@@ -277,7 +281,10 @@ blocked, the album's PHP boot shell (mount, spinner) must match the gallery's in
 both appearances; at an 800px viewport the album's desktop-only notice links to
 the configured album list URL before and after React mounts. A context storing
 only the former `modula-albums-editor-appearance` key opens the album and then a
-gallery in dark, with the shared key copied. Close any editor tab of your own on the shared site
+gallery in dark, with the shared key copied. The Sort & order panel (opened from the
+toolbar, captured once its mode loads) must match the gallery's in light and
+dark (`SORT_PANEL_REGIONS`; only the "New images"/"New items" caption width may
+differ). Close any editor tab of your own on the shared site
 during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
 unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier

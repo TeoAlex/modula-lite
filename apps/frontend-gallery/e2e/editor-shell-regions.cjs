@@ -55,6 +55,44 @@ const SHELL_REGIONS = {
 	statusBarHistory: takeover('status-bar-history'),
 };
 
+const reorderSidebar = (suffix) =>
+	['gallery', 'album']
+		.map((doc) => `.modula-${doc}-reorder-sidebar${suffix}`)
+		.join(', ');
+
+/**
+ * Sort & order settings-column takeover (opened from the toolbar Sort action).
+ *
+ * @type {Record<string, string>}
+ */
+const SORT_PANEL_REGIONS = {
+	sortPanel: reorderSidebar(''),
+	sortHeader: ['gallery', 'album']
+		.map(
+			(doc) =>
+				`.modula-${doc}-reorder-sidebar > .modula-settings-panel__header`
+		)
+		.join(', '),
+	sortScroll: reorderSidebar('__scroll'),
+	sortSetupBlock: takeover('reorder-setup-block'),
+	sortSetupTitle: takeover('reorder-setup-title'),
+	sortSetupBody: takeover('reorder-setup-body'),
+	insertControl: takeover('preview-insert'),
+	insertLabel: takeover('preview-insert-label'),
+	insertSegment: takeover('preview-segment'),
+	insertSegmentButton: takeover('preview-segment-btn'),
+	insertSegmentActive: TAKEOVER_PREFIXES.map(
+		(prefix) => `.${prefix}__preview-segment-btn.is-active`
+	).join(', '),
+	sortList: takeover('reorder-setup-sort-list'),
+	sortButton: takeover('reorder-setup-sort-btn'),
+	sortButtonSelected: TAKEOVER_PREFIXES.map(
+		(prefix) => `.${prefix}__reorder-setup-sort-btn.is-selected`
+	).join(', '),
+	sortManualCta: takeover('reorder-setup-manual-cta'),
+	sortFooter: reorderSidebar('__foot'),
+};
+
 const STYLE_PROPERTIES = [
 	'display',
 	'position',
@@ -93,21 +131,22 @@ const STYLE_PROPERTIES = [
  * Read geometry and computed styles for each region in the open editor.
  *
  * @param {import('@playwright/test').Page} page
+ * @param {Record<string, string>}          [regions] Region key → selector list (default: the shell).
  * @return {Promise<Record<string, { rect: object, style: object } | null>>} Region key → capture, or null when the region is absent.
  */
-async function captureShellRegions(page) {
+async function captureShellRegions(page, regions = SHELL_REGIONS) {
 	// Settle fonts and remove pointer hover so captures are comparable.
 	await page.mouse.move(0, 0);
 	await page.evaluate(() => document.fonts.ready);
 	return page.evaluate(
-		({ regions, properties }) => {
+		({ regions: regionMap, properties }) => {
 			const visible = (el) => {
 				const rect = el.getBoundingClientRect();
 				return rect.width > 0 && rect.height > 0;
 			};
 			const round = (value) => Math.round(value * 2) / 2;
 			const out = {};
-			for (const [key, selector] of Object.entries(regions)) {
+			for (const [key, selector] of Object.entries(regionMap)) {
 				const el = Array.from(document.querySelectorAll(selector)).find(
 					visible
 				);
@@ -131,7 +170,7 @@ async function captureShellRegions(page) {
 			}
 			return out;
 		},
-		{ regions: SHELL_REGIONS, properties: STYLE_PROPERTIES }
+		{ regions, properties: STYLE_PROPERTIES }
 	);
 }
 
@@ -197,6 +236,7 @@ function compareShellRegions(expected, actual, keys, options = {}) {
 
 module.exports = {
 	SHELL_REGIONS,
+	SORT_PANEL_REGIONS,
 	captureShellRegions,
 	compareShellRegions,
 	takeoverSelector: takeover,

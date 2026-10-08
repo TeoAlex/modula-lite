@@ -18,6 +18,7 @@ export { default as CanvasToolbar } from './canvas/CanvasToolbar';
 export { default as CanvasToolbarActionButton } from './canvas/CanvasToolbarActionButton';
 export { default as AddSplit } from './canvas/AddSplit';
 export { default as CanvasEmptyState } from './canvas/CanvasEmptyState';
+export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
 export { default as StatusBar } from './status-bar/StatusBar';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
 export { default as AppearanceToggle } from './appearance/AppearanceToggle';

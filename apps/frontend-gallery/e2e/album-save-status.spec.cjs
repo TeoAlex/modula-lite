@@ -10,6 +10,34 @@ const saveStatus = '.modula-takeover__topbar-save-status';
 const TITLE_FAILURE = 'E2E: title save unavailable.';
 
 /**
+ * Fail writes to `urlGlob` whose JSON body has `field`, with `message`.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          urlGlob
+ * @param {string}                          field
+ * @param {string}                          message
+ */
+async function failWrites(page, urlGlob, field, message) {
+	await page.route(urlGlob, async (route) => {
+		const request = route.request();
+		const body = request.postDataJSON?.() ?? null;
+		const isWrite = ['POST', 'PUT', 'PATCH'].includes(request.method());
+		if (!isWrite || !body || !(field in body)) {
+			return route.continue();
+		}
+		await route.fulfill({
+			status: 503,
+			contentType: 'application/json',
+			body: JSON.stringify({
+				code: 'e2e_save_failure',
+				message,
+				data: { status: 503 },
+			}),
+		});
+	});
+}
+
+/**
  * Albums editor save status through the shared contract: each write reports
  * under its owner. A failed write shows the shared error state; a successful
  * write of another owner keeps it; a later successful write of the same owner
@@ -27,34 +55,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		).toBeVisible();
 	});
 } else {
-	/**
-	 * Fail writes to `urlGlob` whose JSON body has `field`, with `message`.
-	 *
-	 * @param {import('@playwright/test').Page} page
-	 * @param {string}                          urlGlob
-	 * @param {string}                          field
-	 * @param {string}                          message
-	 */
-	async function failWrites(page, urlGlob, field, message) {
-		await page.route(urlGlob, async (route) => {
-			const request = route.request();
-			const body = request.postDataJSON?.() ?? null;
-			const isWrite = ['POST', 'PUT', 'PATCH'].includes(request.method());
-			if (!isWrite || !body || !(field in body)) {
-				return route.continue();
-			}
-			await route.fulfill({
-				status: 503,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					code: 'e2e_save_failure',
-					message,
-					data: { status: 503 },
-				}),
-			});
-		});
-	}
-
 	test('album writes report and recover per owner', async ({
 		page,
 		evidence,

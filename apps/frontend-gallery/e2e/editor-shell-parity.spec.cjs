@@ -3,6 +3,7 @@ const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const {
 	SHELL_REGIONS,
+	SORT_PANEL_REGIONS,
 	captureShellRegions,
 	compareShellRegions,
 	takeoverSelector,
@@ -91,6 +92,37 @@ const COPY_DEPENDENT_GEOMETRY = {
 	statusBarFacts: ['x', 'y', 'height'],
 	statusBarHistory: ['y', 'height'],
 };
+
+/**
+ * Sort & order rect fields compared where document copy differs ("New images"
+ * vs "New items", gallery vs album descriptions); styles are always compared.
+ *
+ * @type {Record<string, string[]>}
+ */
+const SORT_PANEL_COPY_GEOMETRY = {
+	insertLabel: ['x', 'height'],
+};
+
+/**
+ * Open the Sort & order panel from the canvas toolbar and capture its regions.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<Record<string, any>>} Region captures.
+ */
+async function captureSortPanel(page) {
+	await page
+		.locator(takeoverSelector('canvas-toolbar'))
+		.getByRole('button', { name: 'Sort', exact: true })
+		.click();
+	await expect(
+		page.locator(SORT_PANEL_REGIONS.sortPanel).first()
+	).toBeVisible({ timeout: 15000 });
+	// The sort mode loads after the panel opens; capture once it is selected.
+	await expect(
+		page.locator(SORT_PANEL_REGIONS.sortButtonSelected).first()
+	).toBeVisible({ timeout: 30000 });
+	return captureShellRegions(page, SORT_PANEL_REGIONS);
+}
 
 /**
  * Optional pre-change capture directory (`<mode>-gallery-shell-<appearance>.json`).
@@ -636,4 +668,45 @@ if (mode === 'pro') {
 		).toHaveAttribute('data-appearance', 'dark', { timeout: 60000 });
 		await page.waitForLoadState('networkidle');
 	});
+
+	for (const appearance of APPEARANCES) {
+		test(`Editor shell parity: album Sort & order panel matches gallery (${appearance})`, async ({
+			page,
+		}, testInfo) => {
+			const album = catalog.albums?.betaMerge;
+			await openEditor(page, gallery.editor, appearance);
+			const galleryPanel = await captureSortPanel(page);
+			await openEditor(page, album.editor, appearance);
+			const albumPanel = await captureSortPanel(page);
+			writeCapture(
+				testInfo,
+				`${mode}-gallery-sort-${appearance}`,
+				galleryPanel
+			);
+			writeCapture(
+				testInfo,
+				`${mode}-album-sort-${appearance}`,
+				albumPanel
+			);
+			await page.screenshot({
+				path: testInfo.outputPath(`album-sort-${appearance}.png`),
+			});
+
+			const differences = compareShellRegions(
+				galleryPanel,
+				albumPanel,
+				Object.keys(SORT_PANEL_REGIONS),
+				{ geometry: SORT_PANEL_COPY_GEOMETRY }
+			);
+			await testInfo.attach('album-vs-gallery-sort-panel', {
+				body: JSON.stringify(differences, null, 2),
+				contentType: 'application/json',
+			});
+			expect(
+				galleryPanel.insertSegment,
+				'gallery Start/End segment'
+			).toBeTruthy();
+			expect(differences).toEqual([]);
+		});
+	}
 }
