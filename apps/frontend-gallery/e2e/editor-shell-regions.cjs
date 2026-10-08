@@ -11,8 +11,15 @@ const TAKEOVER_PREFIXES = [
 	'modula-album-takeover',
 ];
 
-const takeover = (suffix) =>
-	TAKEOVER_PREFIXES.map((prefix) => `.${prefix}__${suffix}`).join(', ');
+/**
+ * @param {string} suffix       Element suffix after `__`.
+ * @param {string} [descendant] Compound or descendant selector appended to each prefix.
+ * @return {string} Selector list across the takeover prefixes.
+ */
+const takeover = (suffix, descendant = '') =>
+	TAKEOVER_PREFIXES.map(
+		(prefix) => `.${prefix}__${suffix}${descendant}`
+	).join(', ');
 
 /** @type {Record<string, string>} Region key → CSS selector list. */
 const SHELL_REGIONS = {
@@ -55,24 +62,24 @@ const SHELL_REGIONS = {
 	statusBarHistory: takeover('status-bar-history'),
 };
 
-const reorderSidebar = (suffix) =>
+/**
+ * @param {string} suffix       Element or modifier after `.modula-<doc>-reorder-sidebar`.
+ * @param {string} [descendant] Descendant selector appended to each document.
+ * @return {string} Selector list for the gallery and album Sort & order panels.
+ */
+const reorderSidebar = (suffix, descendant = '') =>
 	['gallery', 'album']
-		.map((doc) => `.modula-${doc}-reorder-sidebar${suffix}`)
+		.map((doc) => `.modula-${doc}-reorder-sidebar${suffix}${descendant}`)
 		.join(', ');
 
 /**
- * Sort & order settings-column takeover (opened from the toolbar Sort action).
+ * Sort & order setup step (opened from the toolbar Sort action).
  *
  * @type {Record<string, string>}
  */
 const SORT_PANEL_REGIONS = {
 	sortPanel: reorderSidebar(''),
-	sortHeader: ['gallery', 'album']
-		.map(
-			(doc) =>
-				`.modula-${doc}-reorder-sidebar > .modula-settings-panel__header`
-		)
-		.join(', '),
+	sortHeader: reorderSidebar('', ' > .modula-settings-panel__header'),
 	sortScroll: reorderSidebar('__scroll'),
 	sortSetupBlock: takeover('reorder-setup-block'),
 	sortSetupTitle: takeover('reorder-setup-title'),
@@ -81,16 +88,34 @@ const SORT_PANEL_REGIONS = {
 	insertLabel: takeover('preview-insert-label'),
 	insertSegment: takeover('preview-segment'),
 	insertSegmentButton: takeover('preview-segment-btn'),
-	insertSegmentActive: TAKEOVER_PREFIXES.map(
-		(prefix) => `.${prefix}__preview-segment-btn.is-active`
-	).join(', '),
+	insertSegmentActive: takeover('preview-segment-btn', '.is-active'),
 	sortList: takeover('reorder-setup-sort-list'),
 	sortButton: takeover('reorder-setup-sort-btn'),
-	sortButtonSelected: TAKEOVER_PREFIXES.map(
-		(prefix) => `.${prefix}__reorder-setup-sort-btn.is-selected`
-	).join(', '),
+	sortButtonSelected: takeover('reorder-setup-sort-btn', '.is-selected'),
+	sortRow: takeover('reorder-setup-sort-row'),
+	sortLabel: takeover('reorder-setup-sort-label'),
 	sortManualCta: takeover('reorder-setup-manual-cta'),
 	sortFooter: reorderSidebar('__foot'),
+};
+
+/**
+ * Sort & order manual reorder step (drag-and-drop list).
+ *
+ * @type {Record<string, string>}
+ */
+const REORDER_LIST_REGIONS = {
+	reorderPanel: reorderSidebar(''),
+	reorderHeader: reorderSidebar('', ' > .modula-settings-panel__header'),
+	reorderBody: takeover('reorder-body'),
+	reorderList: takeover('reorder-list'),
+	reorderRow: takeover('reorder-row'),
+	reorderHandle: takeover('reorder-handle'),
+	reorderThumbWrap: takeover('reorder-thumb-wrap'),
+	reorderThumb: takeover('reorder-thumb'),
+	reorderMeta: takeover('reorder-meta'),
+	reorderLabel: takeover('reorder-label'),
+	reorderRowActions: takeover('reorder-row-actions'),
+	reorderFooter: reorderSidebar('__foot--split'),
 };
 
 const STYLE_PROPERTIES = [
@@ -237,6 +262,7 @@ function compareShellRegions(expected, actual, keys, options = {}) {
 module.exports = {
 	SHELL_REGIONS,
 	SORT_PANEL_REGIONS,
+	REORDER_LIST_REGIONS,
 	captureShellRegions,
 	compareShellRegions,
 	takeoverSelector: takeover,

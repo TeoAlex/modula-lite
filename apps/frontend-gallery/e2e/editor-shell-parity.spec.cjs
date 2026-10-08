@@ -4,6 +4,7 @@ const { test, expect } = require('./evidence.cjs');
 const {
 	SHELL_REGIONS,
 	SORT_PANEL_REGIONS,
+	REORDER_LIST_REGIONS,
 	captureShellRegions,
 	compareShellRegions,
 	takeoverSelector,
@@ -94,20 +95,34 @@ const COPY_DEPENDENT_GEOMETRY = {
 };
 
 /**
- * Sort & order rect fields compared where document copy differs ("New images"
- * vs "New items", gallery vs album descriptions); styles are always compared.
+ * Sort & order rect fields compared where document content differs; styles are
+ * always compared. Setup step: the "New images"/"New items" caption. Manual
+ * list step: its description copy (header height and everything below it),
+ * the member count (list height), titles, and album rows carrying an Edit
+ * member action next to the drag handle.
  *
  * @type {Record<string, string[]>}
  */
 const SORT_PANEL_COPY_GEOMETRY = {
-	insertLabel: ['x', 'height'],
+	insertLabel: ['x', 'y', 'height'],
+	reorderHeader: ['x', 'y', 'width'],
+	reorderBody: ['x', 'width'],
+	reorderList: ['x', 'width'],
+	reorderRow: ['x', 'width', 'height'],
+	reorderHandle: ['width', 'height'],
+	reorderThumbWrap: ['x', 'width', 'height'],
+	reorderThumb: ['x', 'width', 'height'],
+	reorderMeta: ['x', 'height'],
+	reorderLabel: ['x', 'height'],
+	reorderRowActions: ['height'],
 };
 
 /**
- * Open the Sort & order panel from the canvas toolbar and capture its regions.
+ * Open Sort & order from the canvas toolbar and capture the setup step, then
+ * the manual reorder step it opens.
  *
  * @param {import('@playwright/test').Page} page
- * @return {Promise<Record<string, any>>} Region captures.
+ * @return {Promise<Record<string, any>>} Region captures of both steps.
  */
 async function captureSortPanel(page) {
 	await page
@@ -121,7 +136,16 @@ async function captureSortPanel(page) {
 	await expect(
 		page.locator(SORT_PANEL_REGIONS.sortButtonSelected).first()
 	).toBeVisible({ timeout: 30000 });
-	return captureShellRegions(page, SORT_PANEL_REGIONS);
+	const setup = await captureShellRegions(page, SORT_PANEL_REGIONS);
+	await page
+		.locator(SORT_PANEL_REGIONS.sortManualCta)
+		.getByRole('button')
+		.click();
+	await expect(
+		page.locator(REORDER_LIST_REGIONS.reorderRow).first()
+	).toBeVisible({ timeout: 15000 });
+	const list = await captureShellRegions(page, REORDER_LIST_REGIONS);
+	return { ...setup, ...list };
 }
 
 /**
@@ -692,20 +716,25 @@ if (mode === 'pro') {
 				path: testInfo.outputPath(`album-sort-${appearance}.png`),
 			});
 
+			const keys = [
+				...Object.keys(SORT_PANEL_REGIONS),
+				...Object.keys(REORDER_LIST_REGIONS),
+			];
+			// Both panels must render every region, or a missing pair would compare as equal.
+			for (const key of keys) {
+				expect(galleryPanel[key], `gallery ${key}`).toBeTruthy();
+				expect(albumPanel[key], `album ${key}`).toBeTruthy();
+			}
 			const differences = compareShellRegions(
 				galleryPanel,
 				albumPanel,
-				Object.keys(SORT_PANEL_REGIONS),
+				keys,
 				{ geometry: SORT_PANEL_COPY_GEOMETRY }
 			);
 			await testInfo.attach('album-vs-gallery-sort-panel', {
 				body: JSON.stringify(differences, null, 2),
 				contentType: 'application/json',
 			});
-			expect(
-				galleryPanel.insertSegment,
-				'gallery Start/End segment'
-			).toBeTruthy();
 			expect(differences).toEqual([]);
 		});
 	}

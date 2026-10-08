@@ -33,9 +33,11 @@ async function openAlbum(page, album) {
 }
 
 /**
- * Albums editor Sort & order: choosing a sort mode reorders the members canvas,
- * persists the mode and order after reopen, and returns to drag-and-drop.
- * Uses the Beta merge album; its sort mode and member order are restored.
+ * Albums editor Sort & order: choosing a sort mode reorders the members canvas;
+ * the mode, member order and New items position persist after reopen; Drag and
+ * drop opens the manual list. Uses the Beta merge album (sort mode, member
+ * order and New items position restored and verified), plus a test-owned empty
+ * album that applies a mode once the panel has loaded.
  */
 if (process.env.MODULA_E2E_MODE !== 'pro') {
 	test('Lite mode has no album sort order journey', async ({ page }) => {
@@ -61,15 +63,34 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				members: await window.wp.apiFetch({
 					path: `/modula/v2/album/${id}/members`,
 				}),
+				settings: await window.wp.apiFetch({
+					path: `/modula/v2/album/${id}/settings`,
+				}),
 			}),
 			album.id
 		);
+		const originalPosition =
+			snapshot.settings?.general?.uploadPosition === 'start'
+				? 'start'
+				: 'end';
+		const otherPosition = originalPosition === 'start' ? 'end' : 'start';
+		const positionLabel = { start: 'Start', end: 'End' };
 		const titles = await page.locator(tileTitles).allTextContents();
 		expect(titles.length).toBeGreaterThan(1);
 		const descending = [...titles].sort((a, b) => b.localeCompare(a));
 
 		try {
 			const modes = await openSortPanel(page);
+			// New items position is a settings write; it persists like the mode.
+			await page
+				.getByRole('group', {
+					name: 'Where to add new items in the album',
+				})
+				.getByRole('button', { name: positionLabel[otherPosition] })
+				.click();
+			await expect(page.locator(saveStatus)).toContainText('Saved', {
+				timeout: 15000,
+			});
 			await modes.getByRole('button', { name: 'Title Z–A' }).click();
 			await expect(
 				modes.getByRole('button', { name: 'Title Z–A' })
@@ -86,6 +107,13 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			await expect(
 				reopened.getByRole('button', { name: 'Title Z–A' })
 			).toHaveAttribute('aria-current', 'true');
+			await expect(
+				page
+					.getByRole('group', {
+						name: 'Where to add new items in the album',
+					})
+					.getByRole('button', { name: positionLabel[otherPosition] })
+			).toHaveAttribute('aria-pressed', 'true');
 
 			// Drag and drop opens the manual reorder list.
 			await reopened
@@ -99,7 +127,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			});
 		} finally {
 			const restored = await page.evaluate(
-				async ({ id, sorting, members }) => {
+				async ({ id, sorting, members, position }) => {
 					await window.wp.apiFetch({
 						path: `/modula/v2/album/${id}/sorting`,
 						method: 'PUT',
@@ -110,13 +138,74 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 						method: 'PUT',
 						data: members,
 					});
-					return window.wp.apiFetch({
-						path: `/modula/v2/album/${id}/sorting`,
+					await window.wp.apiFetch({
+						path: `/modula/v2/album/${id}/settings`,
+						method: 'PATCH',
+						data: { general: { uploadPosition: position } },
 					});
+					return {
+						sorting: await window.wp.apiFetch({
+							path: `/modula/v2/album/${id}/sorting`,
+						}),
+						members: await window.wp.apiFetch({
+							path: `/modula/v2/album/${id}/members`,
+						}),
+						settings: await window.wp.apiFetch({
+							path: `/modula/v2/album/${id}/settings`,
+						}),
+					};
 				},
-				{ id: album.id, ...snapshot }
+				{ id: album.id, ...snapshot, position: originalPosition }
 			);
-			expect(restored.sorting).toBe(snapshot.sorting.sorting);
+			expect(restored.members.members.map((m) => m.id)).toEqual(
+				snapshot.members.members.map((m) => m.id)
+			);
+			expect(restored.settings.general.uploadPosition).toBe(
+				snapshot.settings.general.uploadPosition
+			);
+			expect(restored.sorting.sorting).toBe(snapshot.sorting.sorting);
+		}
+	});
+
+	test('a new album without members applies a sort mode once loaded', async ({
+		page,
+	}) => {
+		await page.goto('/wp-admin/post-new.php?post_type=modula-album');
+		await expect(page.locator(saveStatus)).toContainText('Saved', {
+			timeout: 60000,
+		});
+		const albumId = Number(await page.locator('#post_ID').inputValue());
+		expect(albumId).toBeGreaterThan(0);
+		try {
+			const modes = await openSortPanel(page);
+			await modes.getByRole('button', { name: 'Title A–Z' }).click();
+			await expect(
+				modes.getByRole('button', { name: 'Title A–Z' })
+			).toHaveAttribute('aria-current', 'true', { timeout: 15000 });
+			await expect(page.locator(saveStatus)).toContainText('Saved', {
+				timeout: 15000,
+			});
+			const saved = await page.evaluate(
+				(id) =>
+					window.wp.apiFetch({
+						path: `/modula/v2/album/${id}/sorting`,
+					}),
+				albumId
+			);
+			expect(saved.sorting).toBe('titleAZ');
+		} finally {
+			const removal = await page.evaluate(async (id) => {
+				try {
+					await window.wp.apiFetch({
+						path: `/wp/v2/modula-album/${id}?force=true`,
+						method: 'DELETE',
+					});
+					return 'deleted';
+				} catch (error) {
+					return JSON.stringify(error);
+				}
+			}, albumId);
+			expect(removal, 'test-owned album removal').toBe('deleted');
 		}
 	});
 }
