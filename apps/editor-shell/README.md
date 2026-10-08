@@ -49,6 +49,19 @@ predecessor sat in `styles/takeover.scss` and `styles/takeover/_preview-critical
 so cascade order is unchanged. `_variables.scss` forwards spacing, radii and
 `_theme.scss` tokens.
 
+Appearance tokens and theme-scoped rules key on the app root class
+`modula-takeover__app` with its resolved `data-appearance`. Each editor puts that
+class on its app root next to its own (`modula-settings-editor__app`,
+`modula-albums-editor__app`).
+
+## Pre-React boot shell
+
+`Modula\V2\Admin\Takeover_Boot_Shell` (PHP) and `assets/css/admin/takeover-boot.css`
+paint the same mount, loading spinner and desktop-only notice for both editors
+before their bundles load. The appearance script resolves the shared preference
+(including the one-time copy of the former albums key) to `data-modula-se-appearance`
+on `<html>`. Each editor passes its root id and classes, listing URL and notice copy.
+
 ## Strings
 
 Shell strings use the Lite text domain (`modula-best-grid-gallery`). Copy

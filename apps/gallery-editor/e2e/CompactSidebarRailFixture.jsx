@@ -34,7 +34,7 @@ export default function CompactSidebarRailFixture({
 		<SettingsEditorAppearanceProvider>
 			<GallerySettingsFormProvider value={{ form }}>
 				<div
-					className="modula-settings-editor__app"
+					className="modula-settings-editor__app modula-takeover__app"
 					data-appearance="light"
 				>
 					<div className="modula-takeover__shell modula-takeover__shell--redesign-sidebar">

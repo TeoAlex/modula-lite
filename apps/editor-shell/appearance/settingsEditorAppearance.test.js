@@ -5,6 +5,7 @@
  */
 
 import {
+	ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY,
 	APPEARANCE_DARK,
 	APPEARANCE_LIGHT,
 	APPEARANCE_SYSTEM,
@@ -153,5 +154,82 @@ describe('writeStoredPreference', () => {
 				SETTINGS_EDITOR_APPEARANCE_DOCUMENT_ATTR
 			)
 		).toBe(APPEARANCE_DARK);
+	});
+});
+
+describe('legacy albums key migration', () => {
+	beforeEach(() => {
+		window.localStorage.removeItem(SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY);
+		window.localStorage.removeItem(
+			ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY
+		);
+	});
+
+	it('copies a stored albums preference into the empty shared key', () => {
+		window.localStorage.setItem(
+			ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY,
+			'dark'
+		);
+		expect(readStoredPreference()).toBe(APPEARANCE_DARK);
+		expect(
+			window.localStorage.getItem(SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY)
+		).toBe(APPEARANCE_DARK);
+	});
+
+	it('copies a stored albums preference over an invalid shared key', () => {
+		window.localStorage.setItem(
+			SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY,
+			'midnight'
+		);
+		window.localStorage.setItem(
+			ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY,
+			'light'
+		);
+		expect(readStoredPreference()).toBe(APPEARANCE_LIGHT);
+		expect(
+			window.localStorage.getItem(SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY)
+		).toBe(APPEARANCE_LIGHT);
+	});
+
+	it('keeps a valid shared preference', () => {
+		window.localStorage.setItem(
+			SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY,
+			'light'
+		);
+		window.localStorage.setItem(
+			ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY,
+			'dark'
+		);
+		expect(readStoredPreference()).toBe(APPEARANCE_LIGHT);
+		expect(
+			window.localStorage.getItem(SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY)
+		).toBe(APPEARANCE_LIGHT);
+	});
+
+	it('ignores an albums value that is not light or dark', () => {
+		window.localStorage.setItem(
+			ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY,
+			'midnight'
+		);
+		expect(readStoredPreference()).toBe(APPEARANCE_SYSTEM);
+		expect(
+			window.localStorage.getItem(SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY)
+		).toBeNull();
+	});
+
+	it('writes only the shared key and leaves the albums key alone', () => {
+		window.localStorage.setItem(
+			ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY,
+			'light'
+		);
+		writeStoredPreference(APPEARANCE_DARK, APPEARANCE_LIGHT);
+		expect(
+			window.localStorage.getItem(SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY)
+		).toBe(APPEARANCE_DARK);
+		expect(
+			window.localStorage.getItem(
+				ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY
+			)
+		).toBe('light');
 	});
 });

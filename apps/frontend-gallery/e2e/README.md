@@ -272,7 +272,12 @@ the fixture values afterwards), and a test-owned Add New auto-draft that reopens
 as Draft and is then deleted. A second test-owned Add New album (no members)
 checks the album canvas: the shared message empty state without a file input or
 drop zone, no Bulk edit, Public result in the shared action style, the Add split
-menu groups, and a desktop canvas body without inset. Close any editor tab of your own on the shared site
+menu groups, and a desktop canvas body without inset. With each editor bundle
+blocked, the album's PHP boot shell (mount, spinner) must match the gallery's in
+both appearances; at an 800px viewport the album's desktop-only notice links to
+the configured album list URL before and after React mounts. A context storing
+only the former `modula-albums-editor-appearance` key opens the album and then a
+gallery in dark, with the shared key copied. Close any editor tab of your own on the shared site
 during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
 unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier

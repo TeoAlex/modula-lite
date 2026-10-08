@@ -721,7 +721,7 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 }
 
 // Light appearance tweaks for V2.
-.modula-settings-editor__app[data-appearance='light'] {
+.modula-takeover__app[data-appearance='light'] {
 	.modula-takeover__sidebar-v2-nav-column {
 		--mod-se-sidebar-v2-nav-hover-bg: var(--mod-se-chrome-2);
 		background: var(--mod-se-chrome);
@@ -841,7 +841,7 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 }
 
 // Dark appearance — sidebar V2 hub cards, nav rail, and WP toggles.
-.modula-settings-editor__app[data-appearance='dark'] {
+.modula-takeover__app[data-appearance='dark'] {
 	.modula-takeover__sidebar-v2-nav-column {
 		background: var(--mod-se-sidebar-nav-bg);
 	}

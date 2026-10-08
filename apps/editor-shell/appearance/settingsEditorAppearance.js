@@ -4,6 +4,13 @@
 export const SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY =
 	'modula-settings-editor-appearance';
 
+/**
+ * Former Albums editor key. Read only while the shared key is empty or invalid,
+ * then copied into it once (ADR 0014); the boot script in PHP does the same.
+ */
+export const ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY =
+	'modula-albums-editor-appearance';
+
 /** Mirrors storage on `<html>` for pre-React takeover boot CSS. */
 export const SETTINGS_EDITOR_APPEARANCE_DOCUMENT_ATTR =
 	'data-modula-se-appearance';
@@ -70,6 +77,9 @@ export function syncResolvedDocumentAppearance(preference, systemScheme) {
 }
 
 /**
+ * Reads the shared preference. When it is empty or invalid, a stored former
+ * albums `light`/`dark` is copied into the shared key once and returned.
+ *
  * @return {EditorAppearancePreference} Stored choice, or system when missing.
  */
 export function readStoredPreference() {
@@ -87,6 +97,15 @@ export function readStoredPreference() {
 			)
 		) {
 			return /** @type {EditorAppearancePreference} */ (raw);
+		}
+		const legacy = window.localStorage?.getItem(
+			ALBUMS_EDITOR_APPEARANCE_LEGACY_STORAGE_KEY
+		);
+		if (
+			VALID_RESOLVED.has(/** @type {SettingsEditorAppearance} */ (legacy))
+		) {
+			persistPreference(/** @type {SettingsEditorAppearance} */ (legacy));
+			return /** @type {SettingsEditorAppearance} */ (legacy);
 		}
 	} catch {
 		// Private mode / blocked storage — fall back to default.
@@ -125,6 +144,14 @@ export function writeStoredPreference(preference, systemScheme) {
 	if (typeof window === 'undefined' || !VALID_PREFERENCES.has(preference)) {
 		return;
 	}
+	persistPreference(preference);
+	syncResolvedDocumentAppearance(preference, systemScheme);
+}
+
+/**
+ * @param {EditorAppearancePreference} preference
+ */
+function persistPreference(preference) {
 	try {
 		window.localStorage?.setItem(
 			SETTINGS_EDITOR_APPEARANCE_STORAGE_KEY,
@@ -133,5 +160,4 @@ export function writeStoredPreference(preference, systemScheme) {
 	} catch {
 		// Ignore quota / privacy errors.
 	}
-	syncResolvedDocumentAppearance(preference, systemScheme);
 }

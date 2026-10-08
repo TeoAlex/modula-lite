@@ -14,7 +14,10 @@ const catalog = JSON.parse(
 const mode = process.env.MODULA_E2E_MODE;
 const gallery = catalog.galleries.visible;
 const APPEARANCE_KEY = 'modula-settings-editor-appearance';
+const LEGACY_ALBUMS_APPEARANCE_KEY = 'modula-albums-editor-appearance';
 const APPEARANCES = ['light', 'dark'];
+const GALLERY_BUNDLE = '**/assets/js/admin/gallery-editor/index.js*';
+const ALBUM_BUNDLE = '**/public/albums-editor/index.js*';
 
 /**
  * Album regions that already render through the shared shell. Tickets that move
@@ -48,6 +51,17 @@ const ALBUM_CONVERGED_REGIONS = [
 	'statusBar',
 	'statusBarFacts',
 	'statusBarHistory',
+	'workspace',
+	'sidebar',
+	'rail',
+	'railItem',
+	'railFooter',
+	'railHelp',
+	'appearanceToggle',
+	'settingsColumn',
+	'panelHeader',
+	'panelTitle',
+	'drillRow',
 ];
 
 /**
@@ -184,6 +198,63 @@ async function withNewAlbum(page, callback) {
 			}
 		}, albumId);
 		expect(removal, 'test-owned album removal').toBe('deleted');
+	}
+}
+
+/**
+ * Open an editor with its React bundle blocked, so only the PHP boot shell paints.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          url
+ * @param {string}                          bundle     Glob for the editor bundle request.
+ * @param {string}                          appearance Stored preference for this context.
+ * @return {Promise<Record<string, Record<string, string>|null>>} Computed boot shell styles.
+ */
+async function openBootShell(page, url, bundle, appearance) {
+	await page.addInitScript(
+		([key, value]) => window.localStorage.setItem(key, value),
+		[APPEARANCE_KEY, appearance]
+	);
+	await page.route(bundle, (route) => route.abort());
+	try {
+		await page.goto(url, { waitUntil: 'domcontentloaded' });
+		await expect(page.locator('html')).toHaveAttribute(
+			'data-modula-se-appearance',
+			appearance
+		);
+		return await page.evaluate(() => {
+			const pick = (selector, names) => {
+				const el = document.querySelector(selector);
+				if (!el) {
+					return null;
+				}
+				const computed = window.getComputedStyle(el);
+				return Object.fromEntries(
+					names.map((name) => [name, computed[name]])
+				);
+			};
+			return {
+				mount: pick('.modula-takeover__mount', [
+					'position',
+					'zIndex',
+					'display',
+					'backgroundColor',
+					'color',
+				]),
+				boot: pick('.modula-takeover__boot', [
+					'display',
+					'fontSize',
+					'color',
+				]),
+				spinner: pick('.modula-takeover__boot-spinner', [
+					'width',
+					'height',
+					'borderTopColor',
+				]),
+			};
+		});
+	} finally {
+		await page.unroute(bundle);
 	}
 }
 
@@ -450,5 +521,115 @@ if (mode === 'pro') {
 				.evaluate((el) => window.getComputedStyle(el).padding);
 			expect(bodyPadding).toBe('0px');
 		});
+	});
+
+	for (const appearance of APPEARANCES) {
+		test(`Editor shell parity: album boot shell matches gallery before React (${appearance})`, async ({
+			page,
+		}) => {
+			const album = catalog.albums?.betaMerge;
+			expect(album?.editor).toBeTruthy();
+
+			const galleryBoot = await openBootShell(
+				page,
+				gallery.editor,
+				GALLERY_BUNDLE,
+				appearance
+			);
+			const albumBoot = await openBootShell(
+				page,
+				album.editor,
+				ALBUM_BUNDLE,
+				appearance
+			);
+			expect(galleryBoot.mount).toBeTruthy();
+			expect(galleryBoot.boot).toBeTruthy();
+			expect(albumBoot).toEqual(galleryBoot);
+			await expect(page.locator('.modula-takeover__boot')).toContainText(
+				'Loading editor…'
+			);
+		});
+	}
+
+	test('Editor shell parity: album desktop-only notice links to the album list URL', async ({
+		page,
+	}) => {
+		const album = catalog.albums?.betaMerge;
+		await page.setViewportSize({ width: 800, height: 900 });
+
+		// Before React: the PHP boot shell's notice.
+		await page.route(ALBUM_BUNDLE, (route) => route.abort());
+		let listUrl = '';
+		try {
+			await page.goto(album.editor, { waitUntil: 'domcontentloaded' });
+			listUrl = await page.evaluate(
+				() => window.modulaAlbumsEditor?.listUrl
+			);
+			// Albums live in the unified galleries and albums listing.
+			expect(new URL(listUrl).search).toContain(
+				'post_type=modula-gallery'
+			);
+			const bootNotice = page.locator('.modula-takeover__desktop-only');
+			await expect(bootNotice).toBeVisible();
+			await expect(page.locator('.modula-takeover__boot')).toBeHidden();
+			await expect(bootNotice).toContainText('album editor');
+			await expect(
+				bootNotice.getByRole('link', { name: 'Back' })
+			).toHaveAttribute('href', listUrl);
+		} finally {
+			await page.unroute(ALBUM_BUNDLE);
+		}
+
+		// After React: the shared notice component.
+		await page.goto(album.editor);
+		const notice = page.locator('.modula-takeover__desktop-only--mounted');
+		await expect(notice).toBeVisible({ timeout: 60000 });
+		await expect(notice).toContainText('album editor');
+		await expect(
+			notice.getByRole('link', { name: 'Back' })
+		).toHaveAttribute('href', listUrl);
+	});
+
+	test('Editor shell parity: a legacy albums appearance preference carries over', async ({
+		page,
+	}) => {
+		const album = catalog.albums?.betaMerge;
+		// Only the former albums key is stored; the OS scheme stays light.
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.addInitScript(
+			([sharedKey, legacyKey]) => {
+				if (window.sessionStorage.getItem('modula-e2e-legacy-seeded')) {
+					return;
+				}
+				window.sessionStorage.setItem('modula-e2e-legacy-seeded', '1');
+				window.localStorage.removeItem(sharedKey);
+				window.localStorage.setItem(legacyKey, 'dark');
+			},
+			[APPEARANCE_KEY, LEGACY_ALBUMS_APPEARANCE_KEY]
+		);
+
+		await page.goto(album.editor);
+		await expect(page.locator('html')).toHaveAttribute(
+			'data-modula-se-appearance',
+			'dark'
+		);
+		await expect(
+			page.locator('.modula-takeover__app').first()
+		).toHaveAttribute('data-appearance', 'dark', { timeout: 60000 });
+		expect(
+			await page.evaluate(
+				(key) => window.localStorage.getItem(key),
+				APPEARANCE_KEY
+			)
+		).toBe('dark');
+		// Lazy editor chunks must finish before navigating on, so served assets verify.
+		await page.waitForLoadState('networkidle');
+
+		// One preference: the gallery editor opens in the same appearance.
+		await page.goto(gallery.editor);
+		await expect(
+			page.locator('.modula-takeover__app').first()
+		).toHaveAttribute('data-appearance', 'dark', { timeout: 60000 });
+		await page.waitForLoadState('networkidle');
 	});
 }

@@ -12,7 +12,7 @@ Glossary: **Editor appearance preference**, **Resolved editor appearance** in ro
 | Document attribute     | `data-modula-se-appearance` on `<html>` — **resolved** `light` \| `dark` only                                                                      |
 | Constants / read/write | [`editor-shell/appearance/settingsEditorAppearance.js`](../../../editor-shell/appearance/settingsEditorAppearance.js)                                                             |
 | React state            | [`editor-shell/appearance/SettingsEditorAppearanceContext.js`](../../../editor-shell/appearance/SettingsEditorAppearanceContext.js) — `preference` (stored) + `appearance` (resolved) |
-| Root attribute         | `data-appearance` on [`.modula-settings-editor__app`](../../SettingsEditorApp.jsx) — resolved only                                                 |
+| Root attribute         | `data-appearance` on [`.modula-settings-editor__app`](../../SettingsEditorApp.jsx) (shell tokens key on its `.modula-takeover__app` class) — resolved only                                                 |
 | Switcher UI            | [`editor-shell/appearance/AppearanceToggle.jsx`](../../../editor-shell/appearance/AppearanceToggle.jsx)                                                             |
 | Menu chrome            | [`styles/shared/_appearance-menu.scss`](../../styles/shared/_appearance-menu.scss)                                                                 |
 
@@ -26,8 +26,8 @@ Albums editor (Pro) copies this contract and the same storage key. Its html boot
 
 On slow networks the settings-editor JS chunk can take seconds. Takeover avoids a blank white flash:
 
-1. **`admin_head`** — tiny inline script reads the preference, treats missing/invalid as `system`, resolves with `matchMedia` once, and sets **resolved** `data-modula-se-appearance` on `<html>` ([`Gallery_Takeover_Admin::print_appearance_boot_script`](../../../../includes/v2/admin/class-gallery-takeover-admin.php)). The catch path resolves the same way.
-2. **`gallery-takeover-admin.css`** — paints the fixed mount with stage light/dark tokens (not hardcoded `#fff`).
+1. **`admin_head`** — tiny inline script reads the preference, treats missing/invalid as `system`, resolves with `matchMedia` once, and sets **resolved** `data-modula-se-appearance` on `<html>` ([`Takeover_Boot_Shell::print_appearance_script`](../../../../includes/v2/admin/class-takeover-boot-shell.php), shared with the Albums editor). The catch path resolves the same way.
+2. **`takeover-boot.css`** — paints the fixed mount with stage light/dark tokens (not hardcoded `#fff`).
 3. **Mount HTML** — spinner + “Loading editor…” boot shell inside `#modula-gallery-takeover-root` until React `createRoot` replaces it. A follow-up script copies the resolved html attribute onto the mount’s `data-appearance`.
 
 After mount, React owns appearance via resolved `data-appearance` on `.modula-settings-editor__app` and keeps the document attribute in sync through `writeStoredPreference` / `syncResolvedDocumentAppearance`. Command palette, gallery modal, and `SettingsEditorApp` keep reading context `appearance` (resolved).

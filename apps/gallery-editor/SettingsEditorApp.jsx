@@ -51,7 +51,7 @@ function SettingsEditorAppInner() {
 	if (isTakeover && !isDesktopEditor) {
 		return (
 			<div
-				className="modula-settings-editor__app"
+				className="modula-settings-editor__app modula-takeover__app"
 				data-appearance={appearance}
 			>
 				<DesktopOnlyNotice
@@ -81,7 +81,7 @@ function SettingsEditorAppInner() {
 
 	return (
 		<div
-			className="modula-settings-editor__app"
+			className="modula-settings-editor__app modula-takeover__app"
 			data-appearance={appearance}
 		>
 			<SettingsEditorErrorBoundary>
