@@ -2,8 +2,8 @@
  * Isolated Gallery editor takeover rail for browser geometry checks.
  */
 import { useState } from '@wordpress/element';
+import { SettingsEditorAppearanceProvider } from 'editor-shell';
 import { GallerySettingsFormProvider } from '../form/GallerySettingsFormContext';
-import { SettingsEditorAppearanceProvider } from '../context/SettingsEditorAppearanceContext';
 import TakeoverSidebarNavV2 from '../components/sidebar/TakeoverSidebarNavV2';
 import '../styles/takeover.scss';
 import '@wordpress/components/build-style/style.css';

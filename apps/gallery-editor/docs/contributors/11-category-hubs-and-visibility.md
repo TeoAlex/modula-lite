@@ -17,7 +17,7 @@ Takeover and metabox share the same PHP navigation structure and stack context, 
 | Settings column     | `settings-panel/SettingsPanel` — hub / nested drill / item-edit / reorder takeovers               | `CategoryPanelContent` + `CategoryHubPanel`               |
 | Nested Back + title | `SettingsPanelHeader` / nested frames via `TakeoverSidebarStackContext`                           | Inside `CategoryPanelContent` nested branch               |
 | Hub / nav copy      | PHP `settings-v2-editor-sidebar-copy.php` → structure JS; resolvers in `sidebarV2Meta.js`         | Category `description` from PHP only                      |
-| Main SCSS           | `styles/takeover/_sidebar-v2.scss` + settings-panel styles                                        | `styles/metabox/*` + shared `core.scss` field rows        |
+| Main SCSS           | `editor-shell/styles/_sidebar.scss` + settings-panel styles                                        | `styles/metabox/*` + shared `core.scss` field rows        |
 
 **Takeover layout:** rail (nav) + settings column. The settings column shows the category hub until a drill, toggle-nested frame, image/content-block edit, or Sort takeover is open.
 
@@ -38,7 +38,7 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | **Takeover**                                                  |                                                                     |
 | `components/sidebar/GallerySidebarRail.jsx`                   | Rail + settings column host                                         |
 | `components/sidebar/TakeoverSidebarNavV2.jsx`                 | Left nav list                                                       |
-| `components/sidebar/SidebarRailFooter.jsx`                    | Docs / appearance in rail footer                                    |
+| `editor-shell/sidebar/SidebarRailFooter.jsx`                    | Docs / appearance in rail footer                                    |
 | `components/sidebar/settings-panel/SettingsPanel.jsx`         | Hub body, nested stack, item-edit / reorder branches                |
 | `components/sidebar/settings-panel/SettingsPanelBody.jsx`     | Renders hub sections into panel rows                                |
 | `components/sidebar/settings-panel/SettingsPanelDrillRow.jsx` | Drill row → `pushFrame`                                             |

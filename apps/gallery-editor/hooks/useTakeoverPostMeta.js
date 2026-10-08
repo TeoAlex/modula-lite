@@ -4,8 +4,8 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
+import { isAllowedEditorDocumentStatus } from 'editor-shell/logic';
 import { patchModulaGalleryPost } from '../api/wpRestGalleryPostApi';
-import { isAllowedEditorDocumentStatus } from '../utils/editorPostDocument';
 
 /**
  * Manages takeover post title / status state and persistence.

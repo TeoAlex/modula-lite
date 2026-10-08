@@ -63,15 +63,14 @@ import { stripRestPostMeta } from '../utils/applyRestPostStatus';
 import { useTakeoverSaveStatus } from '../context/TakeoverSaveStatusContext';
 import { useWatermarkPreviewSelection } from '../context/WatermarkPreviewSelectionContext';
 import { useQueryClient } from '@tanstack/react-query';
+import { AppearanceToggle, SidebarRailFooter } from 'editor-shell';
 import {
 	getGalleryBootstrapQueryKey,
 	useGalleryBootstrapQuery,
 } from '../query/useGalleryBootstrapQuery';
 
 import GalleryModal from '../components/gallery-modal/GalleryModal';
-import AppearanceToggle from '../components/shell/AppearanceToggle';
 import GalleryTakeoverTopBar from '../components/shell/GalleryTakeoverTopBar';
-import SidebarRailFooter from '../components/sidebar/SidebarRailFooter';
 import SchemaCollapsibleFieldGroup from '../components/schema/SchemaCollapsibleFieldGroup';
 import SchemaCompositeRow from '../components/schema/SchemaCompositeRow';
 import SchemaFieldRow from '../components/schema/SchemaFieldRow';

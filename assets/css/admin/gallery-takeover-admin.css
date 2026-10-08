@@ -124,7 +124,7 @@ body.modula-gallery-takeover
 /*
  * Desktop-only gate: phones and tablets (max-width 1024px).
  * Hidden on desktop until React replaces the mount. Keep in sync with
- * apps/gallery-editor/constants/desktopEditorViewport.js.
+ * apps/editor-shell/notice/desktopEditorViewport.js.
  */
 .modula-takeover__desktop-only {
 	display: none;

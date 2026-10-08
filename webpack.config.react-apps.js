@@ -10,6 +10,7 @@ module.exports = {
 			...(defaultConfig.resolve && defaultConfig.resolve.alias),
 			'gallery-shared': path.resolve(__dirname, 'apps/gallery-shared'),
 			'shared-ui': path.resolve(__dirname, 'apps/shared-ui'),
+			'editor-shell': path.resolve(__dirname, 'apps/editor-shell'),
 		},
 	},
 	mode: isProduction ? 'production' : 'development',

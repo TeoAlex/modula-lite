@@ -11,6 +11,7 @@ import {
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { ActionRow, Button } from 'shared-ui';
+import { SettingsPanelHeader } from 'editor-shell';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
@@ -26,7 +27,6 @@ import {
 import { snapshotCaptionFromImageMetadataEditor } from '../../utils/galleryItemEditDirtyState';
 import { CONTENT_BLOCK_MODAL_SECTIONS } from '../../constants/contentBlockModalSections';
 import ContentBlockEditSectionContent from '../gallery-item-edit-modal/ContentBlockEditSectionContent';
-import SettingsPanelHeader from '../sidebar/settings-panel/SettingsPanelHeader';
 import SettingsPanelSection from '../sidebar/settings-panel/SettingsPanelSection';
 import FreeformStackingControls from './FreeformStackingControls';
 

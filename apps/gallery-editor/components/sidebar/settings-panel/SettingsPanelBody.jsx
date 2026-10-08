@@ -3,6 +3,7 @@
  */
 import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { SettingsPanelExitRow } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { GROUP_LABELS } from '../../../constants/editorStructure';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
@@ -13,7 +14,6 @@ import { getGroupedPathsForHubDrillSection } from '../../../utils/getGroupedPath
 import { shouldRenderHubSection } from '../../../logic/hubSectionVisibility';
 import SettingsPanelSection from './SettingsPanelSection';
 import SettingsPanelDrillRow from './SettingsPanelDrillRow';
-import SettingsPanelExitRow from './SettingsPanelExitRow';
 import SettingsPanelEmbeddedField from './SettingsPanelEmbeddedField';
 import SettingsPanelToggleRow from './SettingsPanelToggleRow';
 import SettingsPanelColorRow from './SettingsPanelColorRow';

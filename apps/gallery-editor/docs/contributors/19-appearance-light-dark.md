@@ -10,10 +10,10 @@ Glossary: **Editor appearance preference**, **Resolved editor appearance** in ro
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Storage key            | `modula-settings-editor-appearance` — values `light` \| `dark` \| `system`                                                                         |
 | Document attribute     | `data-modula-se-appearance` on `<html>` — **resolved** `light` \| `dark` only                                                                      |
-| Constants / read/write | [`constants/settingsEditorAppearance.js`](../../constants/settingsEditorAppearance.js)                                                             |
-| React state            | [`context/SettingsEditorAppearanceContext.js`](../../context/SettingsEditorAppearanceContext.js) — `preference` (stored) + `appearance` (resolved) |
+| Constants / read/write | [`editor-shell/appearance/settingsEditorAppearance.js`](../../../editor-shell/appearance/settingsEditorAppearance.js)                                                             |
+| React state            | [`editor-shell/appearance/SettingsEditorAppearanceContext.js`](../../../editor-shell/appearance/SettingsEditorAppearanceContext.js) — `preference` (stored) + `appearance` (resolved) |
 | Root attribute         | `data-appearance` on [`.modula-settings-editor__app`](../../SettingsEditorApp.jsx) — resolved only                                                 |
-| Switcher UI            | [`components/shell/AppearanceToggle.jsx`](../../components/shell/AppearanceToggle.jsx)                                                             |
+| Switcher UI            | [`editor-shell/appearance/AppearanceToggle.jsx`](../../../editor-shell/appearance/AppearanceToggle.jsx)                                                             |
 | Menu chrome            | [`styles/shared/_appearance-menu.scss`](../../styles/shared/_appearance-menu.scss)                                                                 |
 
 **Default:** `system` when storage is missing or invalid. Stored `light` or `dark` is left alone.
@@ -35,7 +35,7 @@ After mount, React owns appearance via resolved `data-appearance` on `.modula-se
 **Switcher placement** (icon is sun when resolved light, moon when resolved dark; click opens Light / Dark / System; the check marks the **preference**):
 
 - Takeover top bar: [`GalleryTakeoverTopBar.jsx`](../../components/shell/GalleryTakeoverTopBar.jsx)
-- Sidebar footer: [`SidebarRailFooter.jsx`](../../components/sidebar/SidebarRailFooter.jsx)
+- Sidebar footer: [`SidebarRailFooter.jsx`](../../../editor-shell/sidebar/SidebarRailFooter.jsx)
 - Metabox header: [`AppHeader.jsx`](../../components/shell/AppHeader.jsx)
 - Proofing takeover reuses `GalleryTakeoverTopBar` — inherits the same menu
 
@@ -47,7 +47,7 @@ The palette renders via `createPortal(..., document.body)`, so it is **not** a d
 
 ## CSS tokens
 
-Semantic variables are defined per **resolved** appearance on the app root in [`styles/shared/_appearance-vars.scss`](../../styles/shared/_appearance-vars.scss) (imported from [`styles/core.scss`](../../styles/core.scss)).
+Semantic variables are defined per **resolved** appearance on the app root in [`editor-shell/styles/_appearance-vars.scss`](../../../editor-shell/styles/_appearance-vars.scss) (imported from [`styles/core.scss`](../../styles/core.scss)).
 
 **Design system (scales, colour roles, component contracts):** [23-style-guide.md](./23-style-guide.md). Appearance (this doc) is the runtime preference and resolve; 23 is what values and rules to use. Shared primitives: [`apps/shared-ui`](../../../shared-ui/README.md) (`--mod-ui-*`, bridged from `--mod-se-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss)).
 
@@ -69,8 +69,8 @@ Takeover chrome partials consume `var(--mod-se-*, #{$sass-fallback})` so Sass de
 | Partial                                                                                       | Notes                                                                    |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | [`takeover/_workspace-sidebar.scss`](../../styles/takeover/_workspace-sidebar.scss)           | Canvas, sidebar shell, save footer                                       |
-| [`takeover/_topbar.scss`](../../styles/takeover/_topbar.scss)                                 | Top bar + flyouts; `color-scheme` scoped per appearance                  |
-| [`takeover/_sidebar-v2.scss`](../../styles/takeover/_sidebar-v2.scss)                         | Takeover two-column nav + hub rows + context header                      |
+| [`editor-shell/styles/_topbar.scss`](../../../editor-shell/styles/_topbar.scss)                                 | Top bar + flyouts; `color-scheme` scoped per appearance                  |
+| [`editor-shell/styles/_sidebar.scss`](../../../editor-shell/styles/_sidebar.scss)                         | Takeover two-column nav + hub rows + context header                      |
 | [`takeover/_sidebar-settings-light.scss`](../../styles/takeover/_sidebar-settings-light.scss) | Light settings panel body                                                |
 | [`takeover/_sidebar-settings-dark.scss`](../../styles/takeover/_sidebar-settings-dark.scss)   | Dark-only WP component overrides (wrapped in `[data-appearance='dark']`) |
 | [`metabox/_appearance-dark.scss`](../../styles/metabox/_appearance-dark.scss)                 | Metabox tabs/sections when dark                                          |

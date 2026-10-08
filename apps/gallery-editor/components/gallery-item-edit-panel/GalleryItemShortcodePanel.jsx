@@ -1,7 +1,7 @@
 /** Shortcode tiles expose Freeform stacking through the existing item sidebar. */
 import { __ } from '@wordpress/i18n';
+import { SettingsPanelHeader } from 'editor-shell';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
-import SettingsPanelHeader from '../sidebar/settings-panel/SettingsPanelHeader';
 import FreeformStackingControls from './FreeformStackingControls';
 
 export default function GalleryItemShortcodePanel({ storeIndex }) {

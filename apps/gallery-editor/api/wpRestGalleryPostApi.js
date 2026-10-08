@@ -4,7 +4,7 @@
  * Status / slug follow the listing row post document field contract.
  */
 import apiFetch from '@wordpress/api-fetch';
-import { buildGalleryPostDocumentPatch } from '../utils/editorPostDocument';
+import { buildEditorPostDocumentPatch } from 'editor-shell/logic';
 
 /**
  * @param {number} galleryId
@@ -15,7 +15,7 @@ export function patchModulaGalleryPost(galleryId, patch) {
 	if (!galleryId) {
 		return Promise.reject(new Error('Missing gallery id'));
 	}
-	const data = buildGalleryPostDocumentPatch(patch);
+	const data = buildEditorPostDocumentPatch(patch);
 	return apiFetch({
 		path: `/wp/v2/modula-gallery/${galleryId}`,
 		method: 'PUT',

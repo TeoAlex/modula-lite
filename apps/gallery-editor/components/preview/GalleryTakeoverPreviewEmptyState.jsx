@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { CanvasEmptyState } from 'editor-shell';
 import GalleryTakeoverPreviewUploadDropZone from './GalleryTakeoverPreviewUploadDropZone';
 
 /**
@@ -23,25 +24,22 @@ export default function GalleryTakeoverPreviewEmptyState({
 }) {
 	if (galleryType === 'video') {
 		return (
-			<div className="modula-takeover__live-preview-empty-state modula-takeover__live-preview-empty-state--video">
-				<p className="modula-takeover__live-preview-empty-state__message">
-					{__(
-						'No videos in this gallery yet.',
-						'modula-best-grid-gallery'
-					)}
-				</p>
-				<p className="modula-takeover__live-preview-empty-state__hint">
-					{__(
-						'Use Add New → Video to import a clip or playlist.',
-						'modula-best-grid-gallery'
-					)}
-				</p>
-			</div>
+			<CanvasEmptyState
+				className="modula-takeover__live-preview-empty-state--video"
+				message={__(
+					'No videos in this gallery yet.',
+					'modula-best-grid-gallery'
+				)}
+				hint={__(
+					'Use Add New → Video to import a clip or playlist.',
+					'modula-best-grid-gallery'
+				)}
+			/>
 		);
 	}
 
 	return (
-		<div className="modula-takeover__live-preview-empty-state">
+		<CanvasEmptyState>
 			<GalleryTakeoverPreviewUploadDropZone
 				placement="empty"
 				status={status}
@@ -62,6 +60,6 @@ export default function GalleryTakeoverPreviewEmptyState({
 					'modula-best-grid-gallery'
 				)}
 			/>
-		</div>
+		</CanvasEmptyState>
 	);
 }

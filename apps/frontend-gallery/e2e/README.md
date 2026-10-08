@@ -256,6 +256,18 @@ member cell reopen after a restored layout.
 Use `--spec album-autosave-recovery.spec.cjs` (Compatible Pro) for Albums editor
 failed settings PATCH retention, retry via a further edit, reopen + anonymous
 visitor gutter, and rapid mixed settings + members updates without cross-clobber.
+Use `--spec editor-shell-parity.spec.cjs` for the shared takeover shell
+(`apps/editor-shell`). It captures geometry and computed styles of paired shell
+regions (`editor-shell-regions.cjs` pairs them by class suffix across the
+`modula-takeover__`, `modula-gallery-takeover__` and `modula-album-takeover__`
+prefixes) for the owned visible Beta gallery in light and dark, set through
+test-context localStorage only. It also checks the top bar's back link, title
+copy, shortcode copy and status-menu keyboard model without changing status.
+Compatible Pro opens the Beta merge album and attaches the full album-vs-gallery
+region report; regions listed in `ALBUM_CONVERGED_REGIONS` must match. Set
+`MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier
+`<mode>-gallery-shell-<appearance>.json` captures (written to each test's
+output directory) to require the gallery shell to be unchanged.
 Use `--spec album-apply-preset.spec.cjs` (Compatible Pro) for listing/REST Apply
 preset overwrite of supported settings, members preserve, omitted protection staying
 gated anonymously, and visitor gutter CSS from the applied preset (opaque flat keys

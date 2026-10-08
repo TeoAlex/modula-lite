@@ -1,5 +1,5 @@
 @use '../variables' as *;
-@use '../shared/range-control-layout' as range-layout;
+@use '../../../editor-shell/styles/range-control-layout' as range-layout;
 
 .modula-settings-editor__field-control-col--span-all {
 	grid-column: 1 / -1;

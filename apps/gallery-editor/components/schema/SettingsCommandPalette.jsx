@@ -8,11 +8,10 @@ import {
 	useRef,
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { useSettingsEditorAppearance, useModalEscapeKey } from 'editor-shell';
 import { createPortal } from 'react-dom';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
-import { useModalEscapeKey } from '../../hooks/useModalEscapeKey';
 import { useSettingsCommandPaletteModel } from '../../hooks/useSettingsCommandPaletteModel';
-import { useSettingsEditorAppearance } from '../../context/SettingsEditorAppearanceContext';
 
 /**
  * @param {Object}                                          props

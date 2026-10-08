@@ -6,7 +6,7 @@ import { Spinner } from '@wordpress/components';
 import {
 	resolveEditorAppearance,
 	readStoredPreference,
-} from '../../constants/settingsEditorAppearance';
+} from 'editor-shell/logic';
 
 /**
  * @param {{ className?: string, message?: string }} [props]
