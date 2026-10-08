@@ -37,6 +37,17 @@ const ALBUM_CONVERGED_REGIONS = [
 	'statusMenu',
 	'statusTrigger',
 	'statusDot',
+	'canvasColumn',
+	'toolbar',
+	'toolbarAction',
+	'deviceSwitch',
+	'deviceButton',
+	'addSplit',
+	'stage',
+	'frame',
+	'statusBar',
+	'statusBarFacts',
+	'statusBarHistory',
 ];
 
 /**
@@ -58,6 +69,13 @@ const COPY_DEPENDENT_GEOMETRY = {
 	statusMenu: ['y', 'height'],
 	statusTrigger: ['y', 'height'],
 	statusDot: ['y', 'width', 'height'],
+	// Toolbar actions, the Add split label and status-bar facts carry document copy.
+	toolbarAction: ['x', 'y', 'height'],
+	deviceSwitch: ['y', 'width', 'height'],
+	deviceButton: ['y', 'width', 'height'],
+	addSplit: ['y', 'height'],
+	statusBarFacts: ['x', 'y', 'height'],
+	statusBarHistory: ['y', 'height'],
 };
 
 /**
@@ -135,6 +153,38 @@ async function expectSaved(page) {
 	await expect(
 		page.locator(takeoverSelector('topbar-save-status')).first()
 	).toContainText('Saved', { timeout: 30000 });
+}
+
+/**
+ * Run `callback` against a test-owned Add New album (an auto-draft with no
+ * members), then delete it.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {(albumId: number) => Promise<void>} callback
+ */
+async function withNewAlbum(page, callback) {
+	await page.goto('/wp-admin/post-new.php?post_type=modula-album');
+	await expect(page.locator(takeoverSelector('shell')).first()).toBeVisible({
+		timeout: 60000,
+	});
+	const albumId = Number(await page.locator('#post_ID').inputValue());
+	expect(albumId).toBeGreaterThan(0);
+	try {
+		await callback(albumId);
+	} finally {
+		const removal = await page.evaluate(async (id) => {
+			try {
+				await window.wp.apiFetch({
+					path: `/wp/v2/modula-album/${id}?force=true`,
+					method: 'DELETE',
+				});
+				return 'deleted';
+			} catch (error) {
+				return JSON.stringify(error);
+			}
+		}, albumId);
+		expect(removal, 'test-owned album removal').toBe('deleted');
+	}
 }
 
 function writeCapture(testInfo, name, capture) {
@@ -342,14 +392,7 @@ if (mode === 'pro') {
 	test('Editor shell parity: a new album shows Draft, not auto-draft', async ({
 		page,
 	}) => {
-		// Add New creates a test-owned auto-draft; reopen it before any save.
-		await page.goto('/wp-admin/post-new.php?post_type=modula-album');
-		await expect(
-			page.locator(takeoverSelector('shell')).first()
-		).toBeVisible({ timeout: 60000 });
-		const albumId = Number(await page.locator('#post_ID').inputValue());
-		expect(albumId).toBeGreaterThan(0);
-		try {
+		await withNewAlbum(page, async (albumId) => {
 			await page.goto(`/wp-admin/post.php?post=${albumId}&action=edit`);
 			const status = page.getByTestId('editor-document-status');
 			await expect(status).toHaveAttribute('data-status', 'draft', {
@@ -359,19 +402,53 @@ if (mode === 'pro') {
 				status.getByRole('button', { name: 'Status' })
 			).toHaveText(/^Draft/);
 			await expect(page.getByText('auto-draft')).toHaveCount(0);
-		} finally {
-			const removal = await page.evaluate(async (id) => {
-				try {
-					await window.wp.apiFetch({
-						path: `/wp/v2/modula-album/${id}?force=true`,
-						method: 'DELETE',
-					});
-					return 'deleted';
-				} catch (error) {
-					return JSON.stringify(error);
-				}
-			}, albumId);
-			expect(removal, 'test-owned auto-draft removal').toBe('deleted');
-		}
+		});
+	});
+
+	test('Editor shell parity: album canvas uses the shared frame, toolbar and empty state', async ({
+		page,
+	}) => {
+		await withNewAlbum(page, async () => {
+			const canvas = page.locator(takeoverSelector('canvas-column'));
+
+			// Shared empty state with album copy; no upload or drop surface.
+			const emptyState = canvas.locator(
+				'.modula-takeover__live-preview-empty-state'
+			);
+			await expect(emptyState).toBeVisible({ timeout: 60000 });
+			await expect(emptyState).toContainText('No galleries yet');
+			await expect(canvas.locator('input[type="file"]')).toHaveCount(0);
+			await expect(canvas.locator('[class*="dropzone"]')).toHaveCount(0);
+
+			// Product exception: no Bulk edit; album actions use the shared style.
+			const toolbar = page.locator('.modula-takeover__canvas-toolbar');
+			await expect(
+				toolbar.getByRole('button', { name: 'Bulk edit' })
+			).toHaveCount(0);
+			await expect(
+				toolbar.getByRole('button', { name: 'Public result' })
+			).toHaveClass(/modula-takeover__canvas-toolbar-action/);
+
+			// Shared Add split with the album menu groups.
+			await toolbar
+				.getByRole('button', { name: 'Open add members menu' })
+				.click();
+			const menu = page.getByRole('menu');
+			await expect(
+				menu.getByRole('menuitem', { name: 'Add galleries' })
+			).toBeVisible();
+			await expect(
+				menu.getByRole('menuitem', { name: 'Add albums' })
+			).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(menu).toBeHidden();
+
+			// Flush desktop artboard: no inset around the album canvas body.
+			const bodyPadding = await page
+				.locator('.modula-takeover__preview-wrap > *')
+				.first()
+				.evaluate((el) => window.getComputedStyle(el).padding);
+			expect(bodyPadding).toBe('0px');
+		});
 	});
 }

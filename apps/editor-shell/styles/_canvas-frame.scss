@@ -37,6 +37,16 @@
 		filter $mod-takeover-transition-panel;
 }
 
+/* Viewport wrapper in the artboard; each editor sizes its canvas body. */
+.modula-takeover__preview-wrap {
+	flex: 1;
+	min-height: 0;
+	padding: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.modula-takeover__preview-card {
 		transition: none;

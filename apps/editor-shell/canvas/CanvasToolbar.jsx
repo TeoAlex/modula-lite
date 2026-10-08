@@ -31,7 +31,7 @@ const VIEWPORTS = /** @type {const} */ ([
  * @param {(viewport: 'desktop'|'tablet'|'mobile') => void} [props.onPreviewViewportChange]
  * @param {import('react').ReactNode}                       [props.actions]                 Toolbar actions (`CanvasToolbarActionButton`s).
  * @param {string}                                          [props.busyMessage]             Live status shown after the actions (e.g. upload progress).
- * @param {import('react').ReactNode}                       props.addSplit
+ * @param {import('react').ReactNode}                       [props.addSplit]                Omitted when the document cannot add content in the current mode.
  * @param {string}                                          [props.errorNotice]             Dismissible error above the toolbar row.
  * @param {() => void}                                      [props.onDismissErrorNotice]
  * @param {import('react').ReactNode}                       [props.children]                Non-visual helpers mounted with the toolbar (file inputs, dialogs).
@@ -41,7 +41,7 @@ export default function CanvasToolbar({
 	onPreviewViewportChange,
 	actions = null,
 	busyMessage = '',
-	addSplit,
+	addSplit = null,
 	errorNotice = '',
 	onDismissErrorNotice,
 	children = null,
@@ -106,11 +106,15 @@ export default function CanvasToolbar({
 							);
 						})}
 					</div>
-					<span
-						className="modula-takeover__canvas-toolbar-divider"
-						aria-hidden="true"
-					/>
-					{addSplit}
+					{addSplit ? (
+						<>
+							<span
+								className="modula-takeover__canvas-toolbar-divider"
+								aria-hidden="true"
+							/>
+							{addSplit}
+						</>
+					) : null}
 				</div>
 			</div>
 		</div>

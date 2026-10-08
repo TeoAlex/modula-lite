@@ -3,7 +3,7 @@ import { CanvasEmptyState } from 'editor-shell';
 import GalleryTakeoverPreviewUploadDropZone from './GalleryTakeoverPreviewUploadDropZone';
 
 /**
- * Centered empty state shown when the gallery has no image rows yet.
+ * Centered empty state shown when the gallery has nothing to paint yet.
  *
  * @param {{
  *   galleryType?: string,
@@ -25,7 +25,6 @@ export default function GalleryTakeoverPreviewEmptyState({
 	if (galleryType === 'video') {
 		return (
 			<CanvasEmptyState
-				className="modula-takeover__live-preview-empty-state--video"
 				message={__(
 					'No videos in this gallery yet.',
 					'modula-best-grid-gallery'

@@ -24,15 +24,15 @@ Deep paths are internal.
 
 | Component                   | Document-specific inputs                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------- |
-| `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, status bar, viewport   |
+| `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, status bar, viewport, editor root classes |
 | `TakeoverTopBar`            | labels, listing URL, title + commit, save state, extras after the save status, shortcodes, status menu |
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
 | `SidebarRailNav`            | visible categories, icons, rail labels, Help URL                                         |
 | `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, actions, unavailable copy                   |
-| `CanvasToolbar`             | actions, busy message, error notice, Add split, non-visual helpers                       |
+| `CanvasToolbar`             | actions, busy message, error notice, Add split (optional; its divider renders only with it), non-visual helpers |
 | `CanvasToolbarActionButton` | icon, label, handler                                                                     |
 | `AddSplit`                  | primary label/action, caret label, menu groups, row handler                              |
-| `CanvasEmptyState`          | message + hint, or a custom body (for example an upload drop zone)                       |
+| `CanvasEmptyState`          | message + hint (centered text column), or a custom body (for example an upload drop zone) |
 | `StatusBar`                 | facts, history stack, save state, history wording                                        |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AppearanceToggle`          | variant                                                                                  |

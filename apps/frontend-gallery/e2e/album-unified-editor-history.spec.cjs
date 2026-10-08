@@ -41,8 +41,12 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			).first()
 		).toBeVisible({ timeout: 60000 });
 
-		const undoBtn = page.locator('[data-modula-album-history-undo]');
-		const redoBtn = page.locator('[data-modula-album-history-redo]');
+		// Status-bar undo/redo of the shared shell (the popover repeats them).
+		const historyButtons = page.locator(
+			'.modula-takeover__status-bar-history > .modula-takeover__status-bar-hbtn'
+		);
+		const undoBtn = historyButtons.first();
+		const redoBtn = historyButtons.last();
 		await expect(undoBtn).toBeDisabled();
 		await expect(redoBtn).toBeDisabled();
 
@@ -133,20 +137,18 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await page.mouse.up();
 
 		await expect(undoBtn).toBeEnabled({ timeout: 5000 });
-		const stepLabel = page.locator(
-			'.modula-album-takeover__status-bar-step'
-		);
+		const stepLabel = page.locator('.modula-takeover__status-bar-step');
 		await expect(stepLabel).toBeVisible({ timeout: 5000 });
 		await expect(stepLabel).toContainText(/Move tile|Resize tile/i);
 
 		// Jump popover: open, jump to earlier settings step, truncate later.
 		await stepLabel.click();
 		const popover = page.locator(
-			'.modula-album-takeover__status-bar-history-popover'
+			'.modula-takeover__status-bar-history-popover'
 		);
 		await expect(popover).toBeVisible();
 		const pastEntry = popover
-			.locator('.modula-album-takeover__status-bar-history-entry.is-past')
+			.locator('.modula-takeover__status-bar-history-entry.is-past')
 			.first();
 		await expect(pastEntry).toBeVisible();
 		await pastEntry.click();

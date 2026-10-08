@@ -269,7 +269,10 @@ fields that depend on document copy are compared selectively). It also checks th
 album top bar: back link to the configured album list URL, shortcode copy, the
 status-menu keyboard model, title and status after a real reopen (restored to
 the fixture values afterwards), and a test-owned Add New auto-draft that reopens
-as Draft and is then deleted. Close any editor tab of your own on the shared site
+as Draft and is then deleted. A second test-owned Add New album (no members)
+checks the album canvas: the shared message empty state without a file input or
+drop zone, no Bulk edit, Public result in the shared action style, the Add split
+menu groups, and a desktop canvas body without inset. Close any editor tab of your own on the shared site
 during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
 unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier

@@ -117,11 +117,12 @@ $mod-status-bar-h: 34px;
 	overflow: hidden;
 }
 
-.modula-settings-editor__app[data-appearance='dark'] .modula-takeover__status-bar-history-popover {
+/* Each editor's app root carries `data-appearance`; the shell scopes to neither root. */
+[data-appearance='dark'] .modula-takeover__status-bar-history-popover {
 	color-scheme: dark;
 }
 
-.modula-settings-editor__app[data-appearance='light'] .modula-takeover__status-bar-history-popover {
+[data-appearance='light'] .modula-takeover__status-bar-history-popover {
 	color-scheme: light;
 }
 

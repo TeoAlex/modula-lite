@@ -21,6 +21,7 @@ const PREVIEW_WRAP_MODIFIERS = {
  * @param {import('react').ReactNode}   props.statusBar
  * @param {'desktop'|'tablet'|'mobile'} props.previewViewport
  * @param {import('react').ReactNode}   [props.children]      Non-visual helpers (autosave, listeners).
+ * @param {string}                      [props.className]     Editor-specific root classes.
  */
 export default function TakeoverLayout({
 	topBar,
@@ -31,15 +32,20 @@ export default function TakeoverLayout({
 	statusBar,
 	previewViewport,
 	children = null,
+	className = '',
 }) {
 	const previewWrapModifier = PREVIEW_WRAP_MODIFIERS[previewViewport] ?? '';
+	const shellClassName = [
+		'modula-takeover__shell',
+		'modula-takeover__shell--redesign-sidebar',
+		auxiliary ? 'modula-takeover__shell--aux-panel-open' : '',
+		className.trim(),
+	]
+		.filter(Boolean)
+		.join(' ');
 
 	return (
-		<div
-			className={`modula-takeover__shell modula-takeover__shell--redesign-sidebar${
-				auxiliary ? ' modula-takeover__shell--aux-panel-open' : ''
-			}`}
-		>
+		<div className={shellClassName}>
 			{children}
 			{topBar}
 			<div className="modula-takeover__workspace">

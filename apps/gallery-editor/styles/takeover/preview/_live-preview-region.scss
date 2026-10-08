@@ -1,15 +1,5 @@
 @use "../../variables" as *;
 
-.modula-takeover__preview-wrap {
-	flex: 1;
-	min-height: 0;
-	/* Flush with sidebar + top of workspace (aligned with sidebar chrome row) */
-	padding: 0;
-	box-sizing: border-box;
-	display: flex;
-	flex-direction: column;
-}
-
 /* Desktop artboard max-width (style kit). Tablet/mobile modifiers override below. */
 .modula-takeover__preview-wrap:not(.modula-takeover__preview-wrap--tablet):not(.modula-takeover__preview-wrap--mobile) {
 	.modula-gallery-takeover__live-preview-body {
@@ -194,15 +184,6 @@
 .modula-gallery-takeover__live-preview-dropzone-notice {
 	flex-shrink: 0;
 	margin: 0;
-}
-
-.modula-takeover__live-preview-empty-state--video {
-	flex-direction: column;
-	gap: $mod-space-4;
-	text-align: center;
-	max-width: 28rem;
-	margin-inline: auto;
-	padding-inline: $mod-space-6;
 }
 
 /*

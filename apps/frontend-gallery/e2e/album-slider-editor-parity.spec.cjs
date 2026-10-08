@@ -148,9 +148,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			page.locator('.modula-album-takeover__member-tile')
 		).toHaveCount(3);
 
-		const publicResultToggle = page.locator(
-			'[data-modula-public-result-toggle="1"]'
-		);
+		const publicResultToggle = page.getByRole('button', {
+			name: 'Public result',
+		});
 		await expect(publicResultToggle).toBeVisible();
 		await publicResultToggle.click();
 

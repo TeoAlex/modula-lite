@@ -41,9 +41,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			page.locator('.modula-album-takeover__member-tile').first()
 		).toBeVisible({ timeout: 60000 });
 
-		const publicResultToggle = page.locator(
-			'[data-modula-public-result-toggle="1"]'
-		);
+		const publicResultToggle = page.getByRole('button', {
+			name: 'Public result',
+		});
 		await expect(publicResultToggle).toBeVisible();
 		await publicResultToggle.click();
 
@@ -105,7 +105,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			page.locator('[data-modula-public-result-last-saved="1"]')
 		).toHaveCount(0, { timeout: 30000 });
 
-		await publicResultToggle.click();
+		await page.getByRole('button', { name: 'Back to editing' }).click();
 		await expect(
 			page.locator('.modula-album-takeover__member-tile').first()
 		).toBeVisible();
@@ -158,7 +158,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await expect(
 			page.locator('.modula-album-takeover__shell').first()
 		).toBeVisible({ timeout: 60000 });
-		await page.locator('[data-modula-public-result-toggle="1"]').click();
+		await page.getByRole('button', { name: 'Public result' }).click();
 		const protectedFrame = page.frameLocator(
 			'[data-modula-public-result-frame="1"]'
 		);

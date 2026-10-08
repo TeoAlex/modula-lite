@@ -14,16 +14,23 @@ export default function CanvasEmptyState({
 	className = '',
 	children = null,
 }) {
+	const hasCustomBody = children !== null && children !== undefined;
+
 	return (
 		<div
 			className={[
 				'modula-takeover__live-preview-empty-state',
+				hasCustomBody
+					? ''
+					: 'modula-takeover__live-preview-empty-state--message',
 				className.trim(),
 			]
 				.filter(Boolean)
 				.join(' ')}
 		>
-			{children ?? (
+			{hasCustomBody ? (
+				children
+			) : (
 				<>
 					{message ? (
 						<p className="modula-takeover__live-preview-empty-state__message">
