@@ -460,6 +460,7 @@ async function main() {
 					!selectedSpec ||
 					[
 						'abilities-discovery.spec.cjs',
+						'freeform-composition.spec.cjs',
 						'abilities-creation.spec.cjs',
 						'abilities-settings.spec.cjs',
 						'abilities-composition.spec.cjs',
@@ -503,6 +504,27 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'freeform-composition.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-freeform-native.json`,
+						wordpress(
+							'abilities-freeform',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+					await require('./abilities-freeform.cjs')({
+						wordpress,
+						write,
+						env,
+						mode,
+						runDir,
+						password: operationsPassword,
+					});
 				}
 				if (selectedSpec === 'abilities-discovery.spec.cjs') {
 					await require('./abilities-provider-policy.cjs')({

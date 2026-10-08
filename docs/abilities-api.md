@@ -93,6 +93,12 @@ returned as stored content, never rendered or executed. Bootstrap URLs and
 rendered fragments are excluded. Author-entered title, caption, CSS, HTML, and
 shortcode text remain authored content; this projection is not a content scanner.
 
+Every permitted row also exposes `freeformId`, the stable gallery-local occurrence
+identity used by Freeform placements. Duplicate attachment occurrences receive
+distinct IDs; embedded items use their existing row family. Identities are
+projected from the complete catalog before permission filtering and pagination;
+reads do not pin them or persist missing defaults.
+
 Reads use stored grouped settings and stored item rows. They do not repair
 metadata, convert classic objects, promote auto-drafts, render shortcodes,
 derive/ingest bound-gallery source membership, resolve remote providers, update
@@ -280,6 +286,33 @@ API-absent boot boundary, cleanup, and any verification gaps. Component-level
 baseline checks and a full installed-site run are distinct evidence. Do not infer
 compatibility with an untested version or transport from registration alone.
 
+### Freeform discovery, selection and stored composition
+
+`freeform` is recognized in `general.type` in every edition. Discovery's usable
+projection permits selection with the same base Compatible Pro requirement as
+the Beta editor; no separate extension, plan tier or license-validity rule is
+added. Use `create-gallery` followed by a revisioned `update-gallery` settings
+patch to select it. An authorized Lite request receives `needs_pro`, the
+requested `general.type` value and one Freeform-specific recommendation for
+base Pro. Activation/update/service remedies stay separate from purchase advice.
+
+`read-gallery` returns the stored Freeform type and typed existing
+`freeform.placements`, including when the Lite visitor uses its existing
+fallback. Each placement's `id` addresses `items[].freeformId`; `x` and `y` are
+grid-cell coordinates, `w` and `h` are cell spans, and `z` is stacking order.
+Overlap is valid. These values are independent of attachment IDs, pixels,
+Custom Grid positions, catalog order and lightbox reading order.
+
+Composition is currently read-only through abilities: recognized placements
+carry `readOnly: true`, discovery requirements carry `writable: false`, and the
+usable settings projection omits them in both editions until safe composition
+admission is delivered. Existing placements-only, explicit empty/reset and
+dormant geometry patches are refused independently of layout selection. Lite
+gets its factual base Pro blocker; Compatible Pro gets a noncommercial
+`needs_service_update` explanation. The whole requested target patch is refused,
+including any free subset. Unrelated free patches and selection of a free layout
+preserve stored composition and occurrence identities. Unknown types, fields and
+malformed placement types remain validation failures without an upsell.
 
 ### Selected metadata and settings patches
 

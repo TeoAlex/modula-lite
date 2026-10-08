@@ -32,6 +32,14 @@ site pages. Cleanup verifies and removes the fixture file. Use
 `--spec fixture-isolation.spec.cjs` to check both the isolated navigation and the
 unchanged navigation on the ordinary home page.
 
+Use `--skip-build --spec freeform-composition.spec.cjs --grep 'MCP Freeform selection'`
+for the bounded Freeform ability discovery/create/select/read journey and Beta
+editor reopen. It reuses the shared actor, official authenticated MCP session,
+owned duplicate/embedded catalog and cleanup. Native checks run without the MCP
+adapter. Existing stored composition remains readable in Lite; geometry writes
+are refused independently until safe authoring admission is delivered. The full
+Freeform spec also prepares these focused contracts before its rendered cases.
+
 For quick iteration after building, use
 `npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records
 that builds were reused; use the default command for completion evidence.

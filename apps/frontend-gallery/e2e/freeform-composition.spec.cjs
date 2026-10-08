@@ -1755,3 +1755,63 @@ test('Interaction guide fills the preview below a short catalog and keeps its bo
 		await expect(guide).toHaveCount(0);
 	}
 });
+
+test('MCP Freeform selection reads back and reopens the saved Beta layout', async ({
+	page,
+	evidence,
+}) => {
+	const mode = process.env.MODULA_E2E_MODE;
+	const selected = JSON.parse(
+		fs.readFileSync(
+			path.join(
+				process.env.MODULA_E2E_RUN_DIR,
+				mode,
+				'abilities-freeform-selection.json'
+			)
+		)
+	);
+	const { native } = require('./abilities-client.cjs');
+	await page.goto(selected.created.gallery.editor_url);
+	await expect(
+		page.getByRole('navigation', { name: 'Settings sections' })
+	).toBeVisible();
+	const reopened = await native(page, 'modula/read-gallery', {
+		id: selected.created.gallery.id,
+	});
+	expect(reopened.gallery.settings.general.type).toBe(
+		mode === 'pro'
+			? 'freeform'
+			: selected.read.gallery.settings.general.type
+	);
+	expect(reopened.items.map((row) => row.freeformId)).toEqual(
+		selected.read.items.map((row) => row.freeformId)
+	);
+	if (mode === 'pro') {
+		await expect(page.locator('.modula-freeform')).toBeVisible();
+		await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(
+			1
+		);
+	} else {
+		await expect(page.locator('.modula-freeform')).toHaveCount(0);
+		expect(selected.outcome.recommendation.message).toContain('Freeform');
+	}
+	await evidence.capture(page, 'mcp-freeform-selected-layout-reopened');
+	const visitor = await evidence.anonymous();
+	try {
+		const publicPage = await visitor.newPage();
+		await publicPage.goto(selected.page.url);
+		const surface = publicPage.locator(
+			`#modula-${selected.created.gallery.id}`
+		);
+		await expect(surface.locator('.modula-item')).toHaveCount(1);
+		await expect(surface.locator('.modula-freeform')).toHaveCount(
+			mode === 'pro' ? 1 : 0
+		);
+		await evidence.capture(
+			publicPage,
+			'mcp-freeform-selected-layout-visitor'
+		);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});

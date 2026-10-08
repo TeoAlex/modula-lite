@@ -51,7 +51,7 @@ final class Contract {
 		return in_array( $normalized, array( 'password', 'postpassword', 'apikey', 'secret', 'secretkey', 'accesskey', 'accesskeyid', 'secretaccesskey', 'token', 'accesstoken', 'refreshtoken', 'licensekey', 'credentials', 'authorization' ), true );
 	}
 
-	/** Retain JSON types/structure only; presentation, callbacks and stored defaults stay private. */
+	/** Retain public JSON types, structure and descriptions; callbacks and stored defaults stay private. */
 	private static function safe_definition( array $definition ): ?array {
 		$type = $definition['type'] ?? '';
 		if ( ! in_array( $type, array( 'string', 'integer', 'number', 'boolean', 'object', 'array' ), true ) ) {
@@ -66,6 +66,9 @@ final class Contract {
 				return null;
 			}
 			$out['items'] = $items;
+		}
+		if ( isset( $definition['description'] ) && is_string( $definition['description'] ) ) {
+			$out['description'] = $definition['description'];
 		}
 		return $out;
 	}
@@ -99,6 +102,12 @@ final class Contract {
 		$properties = self::safe_properties( $document['items'] ?? array() );
 		// Stable identities and embedded row fields supplement the image field catalog.
 		$properties['id'] = array( 'type' => array( 'integer', 'string' ) );
+
+		$properties['freeformId'] = array(
+			'type'        => 'string',
+			'description' => 'Gallery-local occurrence identity for Freeform placements, independent of attachment identity and catalog order.',
+		);
+
 		$properties['itemKind'] = array( 'type' => 'string', 'enum' => array( 'image', 'content_block', 'shortcode' ) );
 		foreach ( array( 'embeddedId', 'blockBackgroundColor', 'blockTextColor', 'blockPaddingPreset', 'blockFontPreset', 'blockBackgroundSize', 'blockBackgroundPosition', 'blockBackgroundRepeat', 'blockBodyHtml', 'shortcodeRaw', 'description' ) as $key ) {
 			$properties[ $key ] = array( 'type' => 'string' );
@@ -299,7 +308,7 @@ final class Contract {
 				'input_schema' => self::object( $page ) + array( 'default' => array( 'page' => 1, 'per_page' => 20 ) ), 'output_schema' => self::object( self::page_output() + array( 'capability_protocol' => array( 'type' => 'integer' ), 'operations' => array( 'type' => 'array', 'items' => $operation ), 'features' => $features, 'inventory' => array( 'type' => 'array' ), 'gallery_settings' => array( 'type' => 'object', 'properties' => array( 'recognized' => array( 'type' => 'object' ), 'usable' => array( 'type' => 'object' ), 'requirements' => array( 'type' => 'array' ) ), 'required' => array( 'recognized', 'usable', 'requirements' ), 'additionalProperties' => false ) ), array_merge( array_keys( self::page_output() ), array( 'operations', 'features', 'gallery_settings' ) ) ) ),
 			'modula/list-galleries' => array( 'label' => 'List Beta galleries', 'description' => 'List Beta galleries the actor can administer, with access-filtered totals and pagination.',
 				'input_schema' => self::object( $list_input ) + array( 'default' => array( 'page' => 1, 'per_page' => 20 ) ), 'output_schema' => self::object( self::page_output() + array( 'galleries' => array( 'type' => 'array', 'items' => self::gallery_schema() ) ), array_merge( array_keys( self::page_output() ), array( 'galleries' ) ) ) ),
-			'modula/read-gallery' => array( 'label' => 'Read a Beta gallery', 'description' => 'Read safe grouped settings and a page of stored permitted items, without repairs or provider requests.',
+			'modula/read-gallery' => array( 'label' => 'Read a Beta gallery', 'description' => 'Read safe grouped settings, stored Freeform composition and a page of permitted items with stable gallery-local freeformId identities. Stored layout type is independent of visitor fallback; reads never pin identities or initialize placements.',
 				'input_schema' => self::object( $page + array( 'id' => array( 'type' => 'integer', 'minimum' => 1 ) ), array( 'id' ) ),
 				'output_schema' => self::object( self::page_output() + array( 'gallery' => $read_gallery, 'items' => array( 'type' => 'array', 'items' => self::item_schema() ), 'request_id' => array( 'type' => 'string' ), 'operation' => array( 'type' => 'string' ), 'code' => array( 'type' => 'string' ), 'message' => array( 'type' => 'string' ), 'blockers' => array( 'type' => 'array' ), 'reconciliation' => array( 'type' => 'string' ) ), array_merge( array_keys( self::page_output() ), array( 'gallery', 'items' ) ) ) ),
 		);

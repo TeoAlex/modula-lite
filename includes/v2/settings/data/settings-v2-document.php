@@ -3015,9 +3015,13 @@ return array(
 		array(
 			'placements' =>
 			array(
-				'type'    => 'array',
-				'default' => array(),
-				'items'   =>
+				// Existing editor geometry remains readable; ability authoring needs its dedicated admission contract.
+				'editorOmitControlInLite' => true,
+				'abilityReadOnly'         => true,
+				'description'             => 'Stored desktop Freeform composition: id is the gallery-local item freeformId; x/y are grid-cell coordinates, w/h are cell spans, and z is stacking order. Overlap is valid; catalog and lightbox order remain independent. Ability authoring is currently unavailable.',
+				'type'                    => 'array',
+				'default'                 => array(),
+				'items'                   =>
 				array(
 					'type'       => 'object',
 					'properties' =>

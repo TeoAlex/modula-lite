@@ -483,6 +483,11 @@ if ( in_array( $action, array( 'abilities-composition', 'abilities-composition-n
 	return;
 }
 
+if ( in_array( $action, array( 'abilities-freeform', 'abilities-freeform-snapshot', 'abilities-freeform-own', 'abilities-freeform-page' ), true ) ) {
+	require __DIR__ . '/abilities-freeform.php';
+	return;
+}
+
 if ( 'abilities-settings-commercial-admission' === $action ) {
 	require_once __DIR__ . '/abilities-settings-commercial.php';
 	modula_e2e_settings_commercial_admission();

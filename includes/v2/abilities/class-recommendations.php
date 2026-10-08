@@ -88,14 +88,25 @@ final class Recommendations {
 			if ( ! in_array( $reason, self::COMMERCIAL, true ) || '' === $feature || self::unsuitable( $feature ) ) {
 				continue;
 			}
-			return self::payload(
+			$recommendation = self::payload(
 				$feature,
 				'needs_plan_upgrade' === $reason
 					? __( 'Your current plan does not include this requested capability.', 'modula-best-grid-gallery' )
 					: __( 'Compatible Pro is not active. Activate your package if you already own it, or view upgrade options for this requested capability.', 'modula-best-grid-gallery' )
 			);
+			if ( self::requests_freeform( $blocker ) ) {
+				$recommendation['message'] = __( 'Unlock Freeform with Compatible Pro to arrange gallery items independently with intentional overlap and stacking.', 'modula-best-grid-gallery' );
+			}
+			return $recommendation;
 		}
 		return null;
+	}
+
+	/** Requested-layout copy does not change the canonical base Pro entitlement. */
+	private static function requests_freeform( array $blocker ): bool {
+		$path = $blocker['path'] ?? '';
+		return 'modula-pro' === ( $blocker['feature'] ?? '' )
+			&& ( 'freeform.placements' === $path || ( 'general.type' === $path && 'freeform' === ( $blocker['value'] ?? '' ) ) );
 	}
 
 	/**

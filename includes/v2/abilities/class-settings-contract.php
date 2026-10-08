@@ -16,6 +16,9 @@ final class Settings_Contract {
 			$fields = array();
 			foreach ( $definition['properties'] as $key => $shape ) {
 				$rule = $compiled['rules'][ $group . '.' . $key ] ?? array();
+				if ( ! empty( $rule['read_only'] ) ) {
+					continue;
+				}
 				if ( ! empty( $rule['field'] ) && ! Field_Requirements::satisfied( $rule['field'] ) ) {
 					continue;
 				}
@@ -85,12 +88,29 @@ final class Settings_Contract {
 				if ( ! is_array( $rule ) ) {
 					continue;
 				}
-				$requirements = Field_Requirements::for_requested_value( $rule, $value );
-				$blockers     = array_merge( $blockers, self::requirement_blockers( $requirements, $path, $value ) );
-				$blockers     = Field_Requirements::nested( $blockers, $path, $value );
+				$blockers = array_merge( $blockers, self::setting_blockers( $rule, $path, $value ) );
+				$blockers = Field_Requirements::nested( $blockers, $path, $value );
 			}
 		}
 		return self::unique( $blockers );
+	}
+
+	/**
+	 * Combine feature admission and a recognized setting's unavailable write service.
+	 *
+	 * @param array<string,mixed> $rule Compiled field, value and write-availability metadata.
+	 * @param mixed              $value Requested setting value.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function setting_blockers( array $rule, string $path, $value ): array {
+		$requirements = Field_Requirements::for_requested_value( $rule, $value );
+		$blockers     = self::requirement_blockers( $requirements, $path, $value );
+		if ( $blockers || empty( $rule['read_only'] ) ) {
+			return $blockers;
+		}
+		$blocker         = Availability::blocker( 'needs_service_update', $rule['field']['feature'] ?? 'gallery-settings', 'update_package', __( 'This setting is readable, but safe ability authoring is not available in this package. No requested changes were saved.', 'modula-best-grid-gallery' ) );
+		$blocker['path'] = $path;
+		return array( $blocker );
 	}
 
 	/**
@@ -136,12 +156,20 @@ final class Settings_Contract {
 				$field_rule   = Field_Requirements::for_field( $presentation );
 				$value_rules  = Field_Requirements::for_values( $presentation );
 				$path         = $group . '.' . $field;
+				$read_only    = ! empty( $presentation['abilityReadOnly'] );
+				if ( $read_only ) {
+					$shape['readOnly'] = true;
+				}
 				$rules[ $path ] = array(
-					'field'  => $field_rule,
-					'values' => $value_rules,
+					'field'     => $field_rule,
+					'values'    => $value_rules,
+					'read_only' => $read_only,
 				);
-				if ( $field_rule || $value_rules ) {
+				if ( $field_rule || $value_rules || $read_only ) {
 					$row = array( 'path' => $path );
+					if ( $read_only ) {
+						$row['writable'] = false;
+					}
 					if ( $field_rule ) {
 						$row['feature'] = $field_rule['feature'];
 						$row['scope']   = $field_rule['scope'];

@@ -3,6 +3,7 @@
 namespace Modula\V2\Abilities;
 
 use Modula\V2\Beta_Settings;
+use Modula\V2\Freeform_Catalog;
 use Modula\V2\Meta_Sync;
 use Modula\V2\Images\Adapter;
 
@@ -333,10 +334,8 @@ final class Integration {
 		$revision = Revision::state( $id );
 		$items    = array();
 		$schema   = Contract::item_schema();
-		foreach ( Meta_Sync::get_images_v2( $id ) as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
-			}
+		$catalog  = array_filter( Meta_Sync::get_images_v2( $id ), 'is_array' );
+		foreach ( Freeform_Catalog::identify( $catalog ) as $row ) {
 			$item = self::project_item( $row, $schema );
 			if ( null !== $item ) {
 				$items[] = $item;
