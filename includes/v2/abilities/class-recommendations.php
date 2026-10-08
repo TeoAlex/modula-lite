@@ -92,7 +92,7 @@ final class Recommendations {
 				$feature,
 				'needs_plan_upgrade' === $reason
 					? __( 'Your current plan does not include this requested capability.', 'modula-best-grid-gallery' )
-					: __( 'This requested capability needs Compatible Pro or a plan that includes it.', 'modula-best-grid-gallery' )
+					: __( 'Compatible Pro is not active. Activate your package if you already own it, or view upgrade options for this requested capability.', 'modula-best-grid-gallery' )
 			);
 		}
 		return null;

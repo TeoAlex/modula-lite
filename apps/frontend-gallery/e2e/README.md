@@ -1281,6 +1281,19 @@ or browser journey is needed for this outcome-only behavior. The shared lock,
 owned actor, MU fixture, activation restoration, strict diagnostics and cleanup
 remain authoritative.
 
+Dedicated locked reads (Albums, album Presets, Watermark and storage) also
+assert the complete recommendation payload and all factual blockers through
+native output validation and authenticated HTTP MCP. Commercial responses keep
+conditional activation guidance; disabled included extensions and technical
+provider failures offer their existing remedies without a purchase suggestion.
+Read-only SQL observers assert that discovery/explanations create no mutation
+history. Dedicated Watermark removal refusals exercise commercial, disabled and
+rejected-provider states, retained response/replay, changed-input conflicts and
+current resource denial. Recommendation history includes dedicated refusals with
+an original suggestion or older absence, plan/activation changes and native/HTTP MCP
+expiry, with unchanged gallery/attachment metadata and source-file hashes.
+These checks require no browser or frontend build.
+
 The separate `abilities-compatibility.cjs` component probe also covers invalid
 provider identity, retired operation rejection and stable empty resolution against
 official WordPress 6.9 source; it remains component-only evidence.

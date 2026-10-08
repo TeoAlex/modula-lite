@@ -27,6 +27,16 @@ final class Outcome_Ability extends \WP_Ability {
 		return parent::validate_input( $input );
 	}
 
+	/** Finalize fresh read explanations before WordPress validates the complete output. */
+	protected function do_execute( $input = null ) {
+		$result = parent::do_execute( $input );
+		// Mutations finalize before retention; recovery and replay preserve stored state.
+		if ( ! is_array( $result ) || Requests::RECOVER === $this->get_name() || Contract::is_mutation( $this->get_name() ) ) {
+			return $result;
+		}
+		return Outcomes::decorate( $result );
+	}
+
 	protected function validate_output( $output ) {
 		$valid = parent::validate_output( $output );
 		$this->output_failed = is_wp_error( $valid );
@@ -44,12 +54,7 @@ final class Outcome_Ability extends \WP_Ability {
 			return new \WP_Error( 'modula_execution_interrupted', 'Execution could not be confirmed.' );
 		}
 		if ( ! is_wp_error( $result ) ) {
-			// Mutations finalize recommendations before retention. Recovery and replay
-			// must preserve even older outcomes that never had a recommendation.
-			if ( Requests::RECOVER === $this->get_name() || Contract::is_mutation( $this->get_name() ) ) {
-				return $result;
-			}
-			return is_array( $result ) ? Outcomes::decorate( $result ) : $result;
+			return $result;
 		}
 		if ( ! Integration::can_recover() ) {
 			return $result;

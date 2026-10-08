@@ -137,6 +137,16 @@ module.exports = async ({
 				};
 				for (const [operation, rejectedInput, status] of [
 					[
+						'modula/remove-watermark',
+						{
+							id: outcome.gallery.id,
+							attachment_id: input.attachment_ids[0],
+							revision: 'a'.repeat(64),
+							request_id: `${input.request_id}-watermark-rejected`,
+						},
+						'rejected',
+					],
+					[
 						'modula/update-gallery',
 						{
 							...patch,
@@ -201,6 +211,47 @@ module.exports = async ({
 		for (const { fixture } of fixtures) {
 			await verifyMcpHistory(fixture.entries);
 		}
+		setPolicy('plan-excluded');
+		const dedicated = fixtures
+			.flatMap(({ fixture }) => fixture.entries)
+			.find((entry) => entry.operation === 'modula/remove-watermark');
+		const expiryInput = {
+			...dedicated.input,
+			request_id: `${env.MODULA_E2E_RUN}-${mode}-http-expiry-refusal`,
+		};
+		const expiryOutcome = await call(dedicated.operation, expiryInput);
+		assert.equal(expiryOutcome.status, 'rejected');
+		assert.ok(expiryOutcome.recommendation);
+		const expiryName = `${mode}/recommendations-dedicated-http-expiry.json`;
+		write(expiryName, {
+			entries: [
+				{
+					operation: dedicated.operation,
+					input: expiryInput,
+					outcome: expiryOutcome,
+				},
+			],
+		});
+		wordpress('abilities-recommendations-capture', {
+			MODULA_E2E_RECOMMENDATION_FILE: path.join(
+				env.MODULA_E2E_RUN_DIR,
+				expiryName
+			),
+			MODULA_E2E_RECOMMENDATION_KIND: 'expired',
+		});
+		const expiredRecovery = await call('modula/recover-request', {
+			request_id: expiryInput.request_id,
+		});
+		const expiredReplay = await call(dedicated.operation, expiryInput);
+		for (const outcome of [expiredRecovery, expiredReplay]) {
+			assert.equal(outcome.status, 'expired');
+			assert.equal('recommendation' in outcome, false);
+		}
+		write(expiryName, {
+			input: expiryInput,
+			expiredRecovery,
+			expiredReplay,
+		});
 		write(`${mode}/recommendations-http-summary.json`, {
 			passed: true,
 			fixtures: fixtures.map(({ name }) => name),

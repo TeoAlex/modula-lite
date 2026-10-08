@@ -6,6 +6,7 @@ use Modula\V2\Abilities\Integration;
 use Modula\V2\Abilities\Presets;
 use Modula\V2\Abilities\Requests;
 use Modula\V2\Abilities\Update;
+use Modula\V2\Abilities\Watermark;
 
 function modula_e2e_recommendation_assert( bool $condition, string $message ): void {
 	if ( ! $condition ) {
@@ -111,20 +112,20 @@ function modula_e2e_recommendation_prepare( string $run ): array {
 }
 
 function modula_e2e_recommendation_rejections( int $id, string $prefix, string $kind ): array {
-	$read                     = modula_e2e_recommendation_call( Integration::READ_GALLERY, array( 'id' => $id ) );
-	$patch                    = array(
+	$read                        = modula_e2e_recommendation_call( Integration::READ_GALLERY, array( 'id' => $id ) );
+	$patch                       = array(
 		'id'       => $id,
 		'revision' => $read['gallery']['revision'],
 		'settings' => array( 'general' => array( 'type' => 'slider' ) ),
 	);
-	$inputs                   = array(
+	$inputs                      = array(
 		Update::OPERATION => array( 'request_id' => $prefix . '-rejected' ) + $patch,
 		Batch::OPERATION  => array(
 			'request_id' => $prefix . '-rejected-batch',
 			'targets'    => array( $patch ),
 		),
 	);
-	$preset_id                = modula_e2e_insert(
+	$preset_id                   = modula_e2e_insert(
 		array(
 			'post_type'   => 'modula-defaults',
 			'post_status' => 'draft',
@@ -132,18 +133,40 @@ function modula_e2e_recommendation_rejections( int $id, string $prefix, string $
 			'post_author' => get_current_user_id(),
 		)
 	);
-	$inputs[ Presets::BATCH ] = array(
+	$inputs[ Presets::BATCH ]    = array(
 		'request_id'      => $prefix . '-whole-batch-rejected',
 		'preset_id'       => $preset_id,
 		'preset_revision' => str_repeat( 'a', 64 ),
 		'targets'         => array( $patch ),
 	);
-	$entries                  = array();
+	$catalog                     = wp_json_file_decode( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json', array( 'associative' => true ) );
+	$inputs[ Watermark::REMOVE ] = array(
+		'request_id'    => $prefix . '-watermark-rejected',
+		'id'            => $id,
+		'attachment_id' => $catalog['attachments'][0]['id'],
+		'revision'      => str_repeat( 'a', 64 ),
+	);
+	$features                    = array(
+		Update::OPERATION => 'modula-slider',
+		Batch::OPERATION  => 'modula-slider',
+		Presets::BATCH    => 'modula-defaults',
+		Watermark::REMOVE => 'modula-watermark',
+	);
+	$entries                     = array();
 	foreach ( $inputs as $operation => $input ) {
-		$outcome  = modula_e2e_recommendation_call( $operation, $input );
+		$resources = array(
+			array(
+				'input'   => $input,
+				'outcome' => array(),
+			),
+		);
+		$before    = modula_e2e_recommendation_products( $resources );
+		$outcome   = modula_e2e_recommendation_call( $operation, $input );
+		$after     = modula_e2e_recommendation_products( $resources );
+		modula_e2e_recommendation_assert( $before === $after, 'Commercial refusal must preserve product resources and shared image bytes.' );
 		$expected = Batch::OPERATION === $operation ? 'partial' : 'rejected';
 		modula_e2e_recommendation_assert( $expected === $outcome['status'] && isset( $outcome['recommendation'] ), 'Fresh commercial refusals retain one bounded suggestion.' );
-		$feature = Presets::BATCH === $operation ? 'modula-defaults' : 'modula-slider';
+		$feature = $features[ $operation ];
 		modula_e2e_recommendation_assert( $feature === $outcome['recommendation']['feature'], 'The suggestion must address the requested locked feature.' );
 		if ( 'legacy' === $kind ) {
 			modula_e2e_recommendation_legacy( $input['request_id'] );
@@ -160,12 +183,58 @@ function modula_e2e_recommendation_products( array $entries ): string {
 	foreach ( $entries as $entry ) {
 		$id              = $entry['outcome']['gallery']['id'] ?? ( $entry['input']['id'] ?? ( $entry['input']['targets'][0]['id'] ?? 0 ) );
 		$products[ $id ] = array( get_post( $id ), get_post_meta( $id ) );
+		if ( isset( $entry['input']['attachment_id'] ) ) {
+			$attachment = $entry['input']['attachment_id'];
+			$file       = get_attached_file( $attachment );
+			modula_e2e_recommendation_assert( is_string( $file ) && is_file( $file ), 'The owned watermark source file must exist.' );
+			$hash = hash_file( 'sha256', $file );
+			modula_e2e_recommendation_assert( false !== $hash, 'The owned watermark source bytes must be inspectable.' );
+			$products[ 'attachment-' . $attachment ] = array( get_post_meta( $attachment ), $hash );
+		}
 		if ( isset( $entry['input']['preset_id'] ) ) {
 			$preset_id              = $entry['input']['preset_id'];
 			$products[ $preset_id ] = array( get_post( $preset_id ), get_post_meta( $preset_id ) );
 		}
 	}
 	return hash( 'sha256', wp_json_encode( $products ) );
+}
+
+/** Conflicts, revocation and expiry preserve privacy for one retained outcome. */
+function modula_e2e_recommendation_negative_history( array $entry ): void {
+	$changed = $entry['input'];
+	if ( Watermark::REMOVE === $entry['operation'] ) {
+		$changed['revision'] = str_repeat( 'b', 64 );
+	} else {
+		$changed['title'] = 'Changed request cannot become a new suggestion';
+	}
+	$conflict = modula_e2e_recommendation_call( $entry['operation'], $changed );
+	modula_e2e_recommendation_assert( 'conflict' === $conflict['status'] && ! isset( $conflict['recommendation'] ), 'Fingerprint conflicts must not offer an unrelated upsell.' );
+	$id   = $entry['outcome']['gallery']['id'] ?? $entry['input']['id'];
+	$deny = static function ( $caps, $cap, $user_id, $args ) use ( $id ) {
+		if ( 'edit_post' === $cap && (int) ( $args[0] ?? 0 ) === $id ) {
+			return array( 'do_not_allow' );
+		}
+		return $caps;
+	};
+	add_filter( 'map_meta_cap', $deny, 100, 4 );
+	try {
+		$denied = modula_e2e_recommendation_call( Requests::RECOVER, array( 'request_id' => $entry['input']['request_id'] ) );
+		modula_e2e_recommendation_assert( 'forbidden' === $denied['status'] && ! isset( $denied['gallery'] ) && ! isset( $denied['recommendation'] ), 'Current resource denial must not expose retained facts or a promotion.' );
+	} finally {
+		remove_filter( 'map_meta_cap', $deny, 100 );
+	}
+	$advance = static function () use ( $entry ) {
+		return $entry['outcome']['expires_at'];
+	};
+	add_filter( 'modula_abilities_time', $advance );
+	try {
+		$expired = modula_e2e_recommendation_call( Requests::RECOVER, array( 'request_id' => $entry['input']['request_id'] ) );
+		modula_e2e_recommendation_assert( 'expired' === $expired['status'] && ! isset( $expired['recommendation'] ), 'Expiration must not become a new promotion.' );
+		$replayed = modula_e2e_recommendation_call( $entry['operation'], $entry['input'] );
+		modula_e2e_recommendation_assert( 'expired' === $replayed['status'] && ! isset( $replayed['recommendation'] ), 'Expired replay cannot decorate or repeat an effect.' );
+	} finally {
+		remove_filter( 'modula_abilities_time', $advance );
+	}
 }
 
 /** Read-only historical checks: retained bytes, native schema, authorization and expiry. */
@@ -205,36 +274,11 @@ function modula_e2e_recommendation_verify( array $entries ): array {
 				}
 			}
 		}
-		$entry            = $entries[0];
-		$changed          = $entry['input'];
-		$changed['title'] = 'Changed request cannot become a new suggestion';
-		$conflict         = modula_e2e_recommendation_call( $entry['operation'], $changed );
-		modula_e2e_recommendation_assert( 'conflict' === $conflict['status'] && ! isset( $conflict['recommendation'] ), 'Fingerprint conflicts must not offer an unrelated upsell.' );
-		$id   = $entry['outcome']['gallery']['id'];
-		$deny = static function ( $caps, $cap, $user_id, $args ) use ( $id ) {
-			if ( 'edit_post' === $cap && (int) ( $args[0] ?? 0 ) === $id ) {
-				return array( 'do_not_allow' );
+		modula_e2e_recommendation_negative_history( $entries[0] );
+		foreach ( $entries as $entry ) {
+			if ( Watermark::REMOVE === $entry['operation'] ) {
+				modula_e2e_recommendation_negative_history( $entry );
 			}
-			return $caps;
-		};
-		add_filter( 'map_meta_cap', $deny, 100, 4 );
-		try {
-			$denied = modula_e2e_recommendation_call( Requests::RECOVER, array( 'request_id' => $entry['input']['request_id'] ) );
-			modula_e2e_recommendation_assert( 'forbidden' === $denied['status'] && ! isset( $denied['gallery'] ) && ! isset( $denied['recommendation'] ), 'Current resource denial must not expose retained facts or a promotion.' );
-		} finally {
-			remove_filter( 'map_meta_cap', $deny, 100 );
-		}
-		$advance = static function () use ( $entry ) {
-			return $entry['outcome']['expires_at'];
-		};
-		add_filter( 'modula_abilities_time', $advance );
-		try {
-			$expired = modula_e2e_recommendation_call( Requests::RECOVER, array( 'request_id' => $entry['input']['request_id'] ) );
-			modula_e2e_recommendation_assert( 'expired' === $expired['status'] && ! isset( $expired['recommendation'] ), 'Expiration must not become a new promotion.' );
-			$replayed = modula_e2e_recommendation_call( $entry['operation'], $entry['input'] );
-			modula_e2e_recommendation_assert( 'expired' === $replayed['status'] && ! isset( $replayed['recommendation'] ), 'Expired replay cannot decorate or repeat an effect.' );
-		} finally {
-			remove_filter( 'modula_abilities_time', $advance );
 		}
 		modula_e2e_recommendation_assert( 0 === $writes && 0 === $network, 'Historical inspection must perform no database, product, email or provider effects.' );
 	} finally {
@@ -273,6 +317,10 @@ function modula_e2e_recommendations( string $run, string $action ): void {
 			if ( 'legacy' === getenv( 'MODULA_E2E_RECOMMENDATION_KIND' ) ) {
 				modula_e2e_recommendation_legacy( $entry['input']['request_id'] );
 				unset( $outcome['recommendation'] );
+			}
+			if ( 'expired' === getenv( 'MODULA_E2E_RECOMMENDATION_KIND' ) ) {
+				modula_e2e_recommendation_assert( Watermark::REMOVE === $entry['operation'] && 0 === strpos( $entry['input']['request_id'], $run . '-' ), 'Expiry fixture must own a dedicated refusal.' );
+				Requests::context( $entry['input']['request_id'], array( 'expires_at' => Requests::now() - 1 ) );
 			}
 			$entries[] = modula_e2e_recommendation_entry( $entry['operation'], $entry['input'], $outcome );
 		}

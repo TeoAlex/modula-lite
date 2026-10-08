@@ -292,7 +292,7 @@ if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_
 		add_filter(
 			'modula_ability_provider_contributions',
 			static function ( $contributions ) use ( $modula_policy_profile ) {
-				$name = \Modula\V2\Abilities\Albums::LIST;
+				$names = array( \Modula\V2\Abilities\Albums::LIST, \Modula\V2\Abilities\Watermark::REMOVE );
 				if ( 'duplicate' === $modula_policy_profile ) {
 					$contributions[] = array(
 						'provider'   => 'modula-e2e-duplicate',
@@ -308,7 +308,10 @@ if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_
 					return $contributions;
 				}
 				foreach ( $contributions as &$contribution ) {
-					if ( empty( $contribution['explanatory'] ) ) {
+					if ( ! empty( $contribution['explanatory'] ) ) {
+						continue;
+					}
+					foreach ( $names as $name ) {
 						unset( $contribution['operations'][ $name ] );
 					}
 				}
@@ -319,12 +322,13 @@ if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_
 				$contributions[] = array(
 					'provider'   => 'modula-e2e-rejected',
 					'protocol'   => 'unsupported' === $modula_policy_profile ? 99 : \Modula\V2\Abilities\Providers::PROTOCOL,
-					'operations' => array(
-						$name => array(
+					'operations' => array_fill_keys(
+						$names,
+						array(
 							'execute' => 'non-callable' === $modula_policy_profile ? 'missing_modula_executor' : static function () {
 								throw new RuntimeException( 'Rejected executor ran.' );
 							},
-						),
+						)
 					),
 				);
 				return $contributions;
