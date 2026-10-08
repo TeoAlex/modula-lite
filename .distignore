@@ -39,3 +39,8 @@ phpcs.xml
 jsconfig.json
 webpack.config.react-apps.js
 /wpchill-folders
+# Development sources and test suites (including real WordPress E2E) never ship.
+/apps
+/tests
+/includes/core/helpers/tests
+/includes/libraries/action-scheduler/tests

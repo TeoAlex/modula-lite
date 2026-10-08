@@ -21,6 +21,11 @@ fs.ensureDirSync(buildDir);
 function isReleaseExcluded(rel) {
 	const base = path.basename(rel);
 
+	// Unit/integration tests (ours and bundled libraries') are development-only.
+	if (rel.split(path.sep).includes('tests') || base.endsWith('.test.js')) {
+		return true;
+	}
+
 	if (base === 'package-lock.json') {
 		return true;
 	}
