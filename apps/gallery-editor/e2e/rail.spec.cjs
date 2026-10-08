@@ -50,7 +50,7 @@ async function openRail(page, { width = 1440, height = 1000 } = {}) {
 				.map((name) => `<link rel="stylesheet" href="/assets/${name}">`)
 				.join(
 					''
-				)}<style>html,body,#modula-gallery-editor-rail-root{height:100%;margin:0}body{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.modula-gallery-takeover__shell{display:flex;flex-direction:column;height:100%}</style></head><body><div id="modula-gallery-editor-rail-root"></div><script src="/assets/rail.js"></script></body></html>`,
+				)}<style>html,body,#modula-gallery-editor-rail-root{height:100%;margin:0}body{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.modula-takeover__shell{display:flex;flex-direction:column;height:100%}</style></head><body><div id="modula-gallery-editor-rail-root"></div><script src="/assets/rail.js"></script></body></html>`,
 		});
 	});
 	await page.goto('https://modula.test/');
@@ -66,7 +66,7 @@ test.describe('Gallery editor compact sidebar rail', () => {
 		}) => {
 			await openRail(page, { width });
 			const navColumn = page.locator(
-				'.modula-gallery-takeover__sidebar-v2-nav-column'
+				'.modula-takeover__sidebar-v2-nav-column'
 			);
 			const panel = page.getByTestId('settings-panel-slot');
 			const canvas = page.getByTestId('editor-canvas');
@@ -81,9 +81,7 @@ test.describe('Gallery editor compact sidebar rail', () => {
 				width - navBox.width - panelBox.width - 40
 			);
 			await expect(
-				page
-					.locator('.modula-gallery-takeover__sidebar-v2-nav-title')
-					.first()
+				page.locator('.modula-takeover__sidebar-v2-nav-title').first()
 			).toBeVisible();
 			await expect(
 				page.getByText('Layout', { exact: true }).first()

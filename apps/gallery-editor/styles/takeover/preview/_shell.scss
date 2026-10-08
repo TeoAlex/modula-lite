@@ -1,6 +1,6 @@
 @use "../../variables" as *;
 
-.modula-gallery-takeover__main {
+.modula-takeover__main {
 	flex: 1;
 	min-width: 0;
 	display: flex;
@@ -15,7 +15,7 @@
 }
 
 /* Live preview panel — artboard surface (radius 0) */
-.modula-gallery-takeover__preview-card {
+.modula-takeover__preview-card {
 	flex: 1;
 	min-height: 0;
 	display: flex;
@@ -38,7 +38,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.modula-gallery-takeover__preview-card {
+	.modula-takeover__preview-card {
 		transition: none;
 	}
 }

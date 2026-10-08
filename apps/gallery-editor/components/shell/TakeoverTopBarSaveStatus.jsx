@@ -22,7 +22,7 @@ export default function TakeoverTopBarSaveStatus() {
 
 	return (
 		<div
-			className={`modula-gallery-takeover__topbar-save-status${
+			className={`modula-takeover__topbar-save-status${
 				isError ? ' is-error' : isBusy ? ' is-busy' : ' is-saved'
 			}`}
 			role="status"
@@ -33,11 +33,11 @@ export default function TakeoverTopBarSaveStatus() {
 				<Icon
 					icon={check}
 					size={16}
-					className="modula-gallery-takeover__topbar-save-status-icon"
+					className="modula-takeover__topbar-save-status-icon"
 					aria-hidden="true"
 				/>
 			) : null}
-			<span className="modula-gallery-takeover__topbar-save-status-label">
+			<span className="modula-takeover__topbar-save-status-label">
 				{label}
 			</span>
 		</div>

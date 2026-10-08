@@ -43,12 +43,12 @@ export default function GallerySidebarRail({
 
 	return (
 		<aside
-			className="modula-gallery-takeover__sidebar modula-gallery-takeover__sidebar--v2"
+			className="modula-takeover__sidebar modula-takeover__sidebar--v2"
 			aria-label={__('Settings', 'modula-best-grid-gallery')}
 		>
-			<div className="modula-gallery-takeover__sidebar-body modula-gallery-takeover__sidebar-body--v2">
-				<div className="modula-gallery-takeover__sidebar-v2-columns">
-					<div className="modula-gallery-takeover__sidebar-v2-nav-column">
+			<div className="modula-takeover__sidebar-body modula-takeover__sidebar-body--v2">
+				<div className="modula-takeover__sidebar-v2-columns">
+					<div className="modula-takeover__sidebar-v2-nav-column">
 						<TakeoverSidebarNavV2
 							activeCategory={activeCategory}
 							onActiveCategoryChange={selectCategory}
@@ -56,7 +56,7 @@ export default function GallerySidebarRail({
 							docsUrl={docsUrl}
 						/>
 					</div>
-					<div className="modula-gallery-takeover__sidebar-v2-settings-column">
+					<div className="modula-takeover__sidebar-v2-settings-column">
 						<SettingsPanel
 							activeCategory={activeCategory}
 							setActiveCategory={selectCategory}

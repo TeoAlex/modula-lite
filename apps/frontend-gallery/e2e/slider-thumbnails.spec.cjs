@@ -60,7 +60,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			.fill('80');
 		await dimensionsSaved;
 		await expect(
-			page.locator('.modula-gallery-takeover__topbar-save-status')
+			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveText('Saved');
 		const cropSwitch = panel
 			.locator('.modula-settings-editor__field-row')
@@ -85,7 +85,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		await cropSwitch.click();
 		await saved;
 		await expect(
-			page.locator('.modula-gallery-takeover__topbar-save-status')
+			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveText('Saved');
 		await expect
 			.poll(() =>
@@ -477,7 +477,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				value
 			);
 			await expect(
-				page.locator('.modula-gallery-takeover__topbar-save-status')
+				page.locator('.modula-takeover__topbar-save-status')
 			).toHaveText('Saved');
 			await expect
 				.poll(() =>

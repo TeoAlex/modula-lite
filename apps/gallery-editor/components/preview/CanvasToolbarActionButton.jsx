@@ -23,10 +23,7 @@ export default function CanvasToolbarActionButton({
 	'aria-pressed': ariaPressed,
 	className = '',
 }) {
-	const classes = [
-		'modula-gallery-takeover__canvas-toolbar-action',
-		className.trim(),
-	]
+	const classes = ['modula-takeover__canvas-toolbar-action', className.trim()]
 		.filter(Boolean)
 		.join(' ');
 
@@ -40,12 +37,12 @@ export default function CanvasToolbarActionButton({
 			onClick={onClick}
 		>
 			<span
-				className="modula-gallery-takeover__canvas-toolbar-action-icon"
+				className="modula-takeover__canvas-toolbar-action-icon"
 				aria-hidden="true"
 			>
 				<Icon icon={icon} size={18} />
 			</span>
-			<span className="modula-gallery-takeover__canvas-toolbar-action-label">
+			<span className="modula-takeover__canvas-toolbar-action-label">
 				{children}
 			</span>
 		</Button>

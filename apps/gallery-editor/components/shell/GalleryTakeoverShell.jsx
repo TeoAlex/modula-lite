@@ -90,9 +90,9 @@ export default function GalleryTakeoverShell() {
 
 	const previewWrapExtra =
 		previewViewport === 'mobile'
-			? ' modula-gallery-takeover__preview-wrap--mobile'
+			? ' modula-takeover__preview-wrap--mobile'
 			: previewViewport === 'tablet'
-				? ' modula-gallery-takeover__preview-wrap--tablet'
+				? ' modula-takeover__preview-wrap--tablet'
 				: '';
 
 	useTakeoverSidebarStateSync({
@@ -117,9 +117,9 @@ export default function GalleryTakeoverShell() {
 				hoverEffectBuilderActive={hoverEffectBuilderActive}
 			>
 				<div
-					className={`modula-gallery-takeover__shell modula-gallery-takeover__shell--redesign-sidebar${
+					className={`modula-takeover__shell modula-takeover__shell--redesign-sidebar${
 						showAuxColumn
-							? ' modula-gallery-takeover__shell--aux-panel-open'
+							? ' modula-takeover__shell--aux-panel-open'
 							: ''
 					}`}
 				>
@@ -139,7 +139,7 @@ export default function GalleryTakeoverShell() {
 							config.canEditGalleryStatus
 						)}
 					/>
-					<div className="modula-gallery-takeover__workspace">
+					<div className="modula-takeover__workspace">
 						<GallerySidebarRail
 							activeCategory={activeCategory}
 							setActiveCategory={setActiveCategory}
@@ -149,7 +149,7 @@ export default function GalleryTakeoverShell() {
 						 * Canvas column: toolbar is secondary chrome under the app topbar
 						 * (not inside the artboard). Stage below holds aux + previewer only.
 						 */}
-						<div className="modula-gallery-takeover__canvas-column">
+						<div className="modula-takeover__canvas-column">
 							<form.Subscribe
 								selector={(s) =>
 									typeof s.values?.general?.type === 'string'
@@ -182,7 +182,7 @@ export default function GalleryTakeoverShell() {
 									</>
 								)}
 							</form.Subscribe>
-							<div className="modula-gallery-takeover__redesign-stage">
+							<div className="modula-takeover__redesign-stage">
 								{showAuxColumn ? (
 									<AuxiliaryPanel
 										aria-label={__(
@@ -195,16 +195,16 @@ export default function GalleryTakeoverShell() {
 										/>
 									</AuxiliaryPanel>
 								) : null}
-								<div className="modula-gallery-takeover__preview-column">
+								<div className="modula-takeover__preview-column">
 									<main
 										id="modula-gallery-takeover-main"
-										className="modula-gallery-takeover__main"
+										className="modula-takeover__main"
 										tabIndex={-1}
 										aria-labelledby="modula-takeover-topbar-title"
 									>
-										<div className="modula-gallery-takeover__preview-card">
+										<div className="modula-takeover__preview-card">
 											<div
-												className={`modula-gallery-takeover__preview-wrap${previewWrapExtra}`}
+												className={`modula-takeover__preview-wrap${previewWrapExtra}`}
 											>
 												<GalleryTakeoverLivePreviewLazy
 													galleryId={galleryId}

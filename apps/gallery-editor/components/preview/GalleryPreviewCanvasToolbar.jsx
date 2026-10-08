@@ -124,10 +124,10 @@ export default function GalleryPreviewCanvasToolbar({
 						config: editor,
 					}}
 				>
-					<div className="modula-gallery-takeover__canvas-toolbar">
+					<div className="modula-takeover__canvas-toolbar">
 						{mediaLibraryError ? (
 							<Notice
-								className="modula-gallery-takeover__canvas-toolbar-notice"
+								className="modula-takeover__canvas-toolbar-notice"
 								status="error"
 								isDismissible
 								onRemove={() => setMediaLibraryError('')}
@@ -159,8 +159,8 @@ export default function GalleryPreviewCanvasToolbar({
 							/>
 						) : null}
 
-						<div className="modula-gallery-takeover__canvas-toolbar-row">
-							<div className="modula-gallery-takeover__canvas-toolbar-left">
+						<div className="modula-takeover__canvas-toolbar-row">
+							<div className="modula-takeover__canvas-toolbar-left">
 								{editor.isPro ? (
 									<CanvasToolbarActionButton
 										icon={canvasToolbarSelectMultipleIcon}
@@ -245,7 +245,7 @@ export default function GalleryPreviewCanvasToolbar({
 								) : null}
 								{editor.takeover && pluploadBusy ? (
 									<div
-										className="modula-gallery-takeover__canvas-toolbar-uploading"
+										className="modula-takeover__canvas-toolbar-uploading"
 										role="status"
 										aria-live="polite"
 										aria-atomic="true"
@@ -261,9 +261,9 @@ export default function GalleryPreviewCanvasToolbar({
 								) : null}
 							</div>
 
-							<div className="modula-gallery-takeover__canvas-toolbar-right">
+							<div className="modula-takeover__canvas-toolbar-right">
 								<div
-									className="modula-gallery-takeover__canvas-toolbar-viewport"
+									className="modula-takeover__canvas-toolbar-viewport"
 									role="group"
 									aria-label={__(
 										'Preview viewport',
@@ -279,8 +279,8 @@ export default function GalleryPreviewCanvasToolbar({
 												label={vp.label}
 												className={
 													isActive
-														? 'modula-gallery-takeover__canvas-toolbar-viewport-btn is-active'
-														: 'modula-gallery-takeover__canvas-toolbar-viewport-btn'
+														? 'modula-takeover__canvas-toolbar-viewport-btn is-active'
+														: 'modula-takeover__canvas-toolbar-viewport-btn'
 												}
 												aria-pressed={isActive}
 												onClick={() => {
@@ -298,7 +298,7 @@ export default function GalleryPreviewCanvasToolbar({
 									})}
 								</div>
 								<span
-									className="modula-gallery-takeover__canvas-toolbar-divider"
+									className="modula-takeover__canvas-toolbar-divider"
 									aria-hidden="true"
 								/>
 								<PreviewAddNewSplit

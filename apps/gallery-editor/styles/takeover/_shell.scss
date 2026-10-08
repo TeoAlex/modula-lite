@@ -27,7 +27,7 @@
 	min-height: min(320px, 50vh);
 }
 
-.modula-gallery-takeover__shell {
+.modula-takeover__shell {
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -39,11 +39,11 @@
 }
 
 /* Redesign: stage beside sidebar; optional shared-ui AuxiliaryPanel column. */
-.modula-gallery-takeover__shell--redesign-topbar-only,
-.modula-gallery-takeover__shell--redesign-sidebar {
+.modula-takeover__shell--redesign-topbar-only,
+.modula-takeover__shell--redesign-sidebar {
 
 	/* Canvas column under the app topbar: toolbar chrome, then padded stage/artboard. */
-	.modula-gallery-takeover__canvas-column {
+	.modula-takeover__canvas-column {
 		flex: 1;
 		min-width: 0;
 		min-height: 0;
@@ -53,7 +53,7 @@
 		overflow: hidden;
 	}
 
-	.modula-gallery-takeover__redesign-stage {
+	.modula-takeover__redesign-stage {
 		flex: 1;
 		min-height: 0;
 		min-width: 0;
@@ -69,7 +69,7 @@
 	}
 
 	.modula-gallery-takeover__redesign-stage-fill,
-	.modula-gallery-takeover__preview-column {
+	.modula-takeover__preview-column {
 		flex: 1;
 		min-width: 0;
 		min-height: 0;
@@ -81,19 +81,19 @@
 	 * Selection outline room stays on `__live-preview-gallery-shell` (8px).
 	 * Preview chrome toolbar keeps its own surface. Tablet/mobile keep device frames.
 	 */
-	.modula-gallery-takeover__preview-card {
+	.modula-takeover__preview-card {
 		width: 100%;
 		max-width: none;
 		margin-inline: 0;
 	}
 
-	.modula-gallery-takeover__preview-card:has(> .modula-gallery-takeover__preview-wrap:not(.modula-gallery-takeover__preview-wrap--tablet):not(.modula-gallery-takeover__preview-wrap--mobile)) {
+	.modula-takeover__preview-card:has(> .modula-takeover__preview-wrap:not(.modula-takeover__preview-wrap--tablet):not(.modula-takeover__preview-wrap--mobile)) {
 		background: transparent;
 		border-color: transparent;
 		box-shadow: none;
 	}
 
-	.modula-gallery-takeover__preview-wrap:not(.modula-gallery-takeover__preview-wrap--tablet):not(.modula-gallery-takeover__preview-wrap--mobile) {
+	.modula-takeover__preview-wrap:not(.modula-takeover__preview-wrap--tablet):not(.modula-takeover__preview-wrap--mobile) {
 		.modula-gallery-takeover__live-preview {
 			background: transparent;
 		}
@@ -113,8 +113,8 @@
 		}
 	}
 
-	.modula-gallery-takeover__preview-wrap--tablet .modula-gallery-takeover__live-preview-body,
-	.modula-gallery-takeover__preview-wrap--mobile .modula-gallery-takeover__live-preview-body {
+	.modula-takeover__preview-wrap--tablet .modula-gallery-takeover__live-preview-body,
+	.modula-takeover__preview-wrap--mobile .modula-gallery-takeover__live-preview-body {
 		padding: $mod-space-18;
 	}
 
@@ -128,7 +128,7 @@
 	}
 }
 
-.modula-gallery-takeover__skip-link {
+.modula-takeover__skip-link {
 	position: absolute;
 	width: 1px;
 	height: 1px;

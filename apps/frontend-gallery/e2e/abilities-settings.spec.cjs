@@ -78,7 +78,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 		.press('Tab');
 	await savedResponse;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	expect(
 		await patch(page, 'editor-stale', before.gallery.revision, {
@@ -116,7 +116,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await hoverSelect.selectOption('center-hero');
 	await hoverSaved;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	await open(page);
 	await page

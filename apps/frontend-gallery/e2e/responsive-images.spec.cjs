@@ -43,7 +43,7 @@ async function saveChange(page, change, expected, target = gallery) {
 	await change();
 	await saved;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 }
 

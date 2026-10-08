@@ -46,12 +46,12 @@ export default function GalleryTakeoverTopBar({
 		typeof onDocumentStatusChange === 'function' && canEditDocumentStatus;
 
 	return (
-		<header className="modula-gallery-takeover__topbar" role="banner">
-			<div className="modula-gallery-takeover__topbar-inner">
-				<div className="modula-gallery-takeover__topbar-left">
-					<div className="modula-gallery-takeover__topbar-left-cluster">
+		<header className="modula-takeover__topbar" role="banner">
+			<div className="modula-takeover__topbar-inner">
+				<div className="modula-takeover__topbar-left">
+					<div className="modula-takeover__topbar-left-cluster">
 						<a
-							className="modula-gallery-takeover__topbar-exit"
+							className="modula-takeover__topbar-exit"
 							href={adminUrl}
 							aria-label={__(
 								'Back to Galleries',
@@ -59,23 +59,23 @@ export default function GalleryTakeoverTopBar({
 							)}
 						>
 							<span
-								className="modula-gallery-takeover__topbar-exit-icon"
+								className="modula-takeover__topbar-exit-icon"
 								aria-hidden="true"
 							>
 								<Icon icon={chevronLeft} size={20} />
 							</span>
-							<span className="modula-gallery-takeover__topbar-exit-label">
+							<span className="modula-takeover__topbar-exit-label">
 								{backLabel}
 							</span>
 						</a>
 						{undoRedoControls}
 					</div>
 
-					<div className="modula-gallery-takeover__topbar-title">
-						<div className="modula-gallery-takeover__topbar-title-field">
-							<div className="modula-gallery-takeover__topbar-title-row">
+					<div className="modula-takeover__topbar-title">
+						<div className="modula-takeover__topbar-title-field">
+							<div className="modula-takeover__topbar-title-row">
 								<span
-									className="modula-gallery-takeover__topbar-title-size"
+									className="modula-takeover__topbar-title-size"
 									aria-hidden="true"
 								>
 									{postTitle ||
@@ -88,7 +88,7 @@ export default function GalleryTakeoverTopBar({
 									ref={titleInputRef}
 									id="modula-takeover-topbar-title"
 									type="text"
-									className="modula-gallery-takeover__topbar-title-input"
+									className="modula-takeover__topbar-title-input"
 									value={postTitle}
 									title={postTitle}
 									placeholder={__(
@@ -120,7 +120,7 @@ export default function GalleryTakeoverTopBar({
 								{galleryId && !titleDisabled ? (
 									<button
 										type="button"
-										className="modula-gallery-takeover__topbar-title-pencil"
+										className="modula-takeover__topbar-title-pencil"
 										tabIndex={-1}
 										aria-label={__(
 											'Edit gallery title',
@@ -145,7 +145,7 @@ export default function GalleryTakeoverTopBar({
 					<BoundGalleryBadge />
 				</div>
 
-				<div className="modula-gallery-takeover__topbar-right">
+				<div className="modula-takeover__topbar-right">
 					<TakeoverTopBarShortcodes galleryId={galleryId} />
 					{showDocumentStatus ? (
 						<TakeoverTopBarDocumentStatus

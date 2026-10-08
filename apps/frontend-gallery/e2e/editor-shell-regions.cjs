@@ -1,0 +1,203 @@
+// Region pairing for the shared editor shell (gallery editor ↔ Albums editor).
+//
+// A region is identified by its takeover class suffix, so the same key resolves
+// in the shared shell (`modula-takeover__*`) and in either editor's legacy
+// vocabulary (`modula-gallery-takeover__*`, `modula-album-takeover__*`). Regions
+// that already use a neutral block (`modula-settings-panel__*`) list it directly.
+
+const TAKEOVER_PREFIXES = [
+	'modula-takeover',
+	'modula-gallery-takeover',
+	'modula-album-takeover',
+];
+
+const takeover = (suffix) =>
+	TAKEOVER_PREFIXES.map((prefix) => `.${prefix}__${suffix}`).join(', ');
+
+/** @type {Record<string, string>} Region key → CSS selector list. */
+const SHELL_REGIONS = {
+	shell: takeover('shell'),
+	topbar: takeover('topbar'),
+	topbarLeft: takeover('topbar-left'),
+	topbarRight: takeover('topbar-right'),
+	back: takeover('topbar-exit'),
+	backLabel: takeover('topbar-exit-label'),
+	title: takeover('topbar-title'),
+	titleInput: takeover('topbar-title-input'),
+	saveStatus: takeover('topbar-save-status'),
+	shortcodeChip: takeover('topbar-shortcodes-field'),
+	shortcodeText: takeover('topbar-shortcodes-text'),
+	statusMenu: takeover('topbar-document-status'),
+	statusTrigger: takeover('topbar-document-status-trigger'),
+	statusDot: takeover('topbar-document-status-dot'),
+	workspace: takeover('workspace'),
+	sidebar: takeover('sidebar'),
+	rail: takeover('sidebar-v2-nav'),
+	railItem: takeover('sidebar-v2-nav-btn'),
+	railFooter: takeover('sidebar-rail-footer'),
+	railHelp: takeover('sidebar-rail-footer-docs'),
+	appearanceToggle: '.modula-settings-editor__appearance-toggle',
+	settingsColumn: takeover('sidebar-v2-settings-column'),
+	panelHeader: '.modula-settings-panel__header',
+	panelTitle: '.modula-settings-panel__title',
+	drillRow:
+		'.modula-settings-editor__category-hub-drill-btn, .modula-settings-panel__drill-row',
+	canvasColumn: takeover('canvas-column'),
+	toolbar: takeover('canvas-toolbar'),
+	toolbarAction: takeover('canvas-toolbar-action'),
+	deviceSwitch: takeover('canvas-toolbar-viewport'),
+	deviceButton: takeover('canvas-toolbar-viewport-btn'),
+	addSplit: takeover('preview-add-split'),
+	stage: takeover('redesign-stage'),
+	frame: takeover('preview-card'),
+	statusBar: takeover('status-bar'),
+	statusBarFacts: takeover('status-bar-facts'),
+	statusBarHistory: takeover('status-bar-history'),
+};
+
+const STYLE_PROPERTIES = [
+	'display',
+	'position',
+	'boxSizing',
+	'paddingTop',
+	'paddingRight',
+	'paddingBottom',
+	'paddingLeft',
+	'marginTop',
+	'marginRight',
+	'marginBottom',
+	'marginLeft',
+	'borderTopWidth',
+	'borderTopStyle',
+	'borderTopColor',
+	'borderRightWidth',
+	'borderBottomWidth',
+	'borderLeftWidth',
+	'borderRadius',
+	'backgroundColor',
+	'boxShadow',
+	'color',
+	'fontFamily',
+	'fontSize',
+	'fontWeight',
+	'lineHeight',
+	'textAlign',
+	'gap',
+	'justifyContent',
+	'alignItems',
+	'overflow',
+	'zIndex',
+];
+
+/**
+ * Read geometry and computed styles for each region in the open editor.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<Record<string, { rect: object, style: object } | null>>} Region key → capture, or null when the region is absent.
+ */
+async function captureShellRegions(page) {
+	// Settle fonts and remove pointer hover so captures are comparable.
+	await page.mouse.move(0, 0);
+	await page.evaluate(() => document.fonts.ready);
+	return page.evaluate(
+		({ regions, properties }) => {
+			const visible = (el) => {
+				const rect = el.getBoundingClientRect();
+				return rect.width > 0 && rect.height > 0;
+			};
+			const round = (value) => Math.round(value * 2) / 2;
+			const out = {};
+			for (const [key, selector] of Object.entries(regions)) {
+				const el = Array.from(document.querySelectorAll(selector)).find(
+					visible
+				);
+				if (!el) {
+					out[key] = null;
+					continue;
+				}
+				const rect = el.getBoundingClientRect();
+				const computed = window.getComputedStyle(el);
+				out[key] = {
+					rect: {
+						x: round(rect.x),
+						y: round(rect.y),
+						width: round(rect.width),
+						height: round(rect.height),
+					},
+					style: Object.fromEntries(
+						properties.map((name) => [name, computed[name]])
+					),
+				};
+			}
+			return out;
+		},
+		{ regions: SHELL_REGIONS, properties: STYLE_PROPERTIES }
+	);
+}
+
+/**
+ * List differences between two captures for the given region keys.
+ *
+ * Geometry is compared with a 1px tolerance; `options.geometry` limits which
+ * rect fields matter (titles and status bars legitimately differ in width when
+ * their copy differs).
+ *
+ * @param {Record<string, any>}      expected
+ * @param {Record<string, any>}      actual
+ * @param {string[]}                 keys
+ * @param {Object}                   [options]
+ * @param {Record<string, string[]>} [options.geometry] Region key → rect fields.
+ * @return {Array<{ region: string, field: string, expected: any, actual: any }>} One row per differing field.
+ */
+function compareShellRegions(expected, actual, keys, options = {}) {
+	const differences = [];
+	for (const region of keys) {
+		const a = expected[region];
+		const b = actual[region];
+		if (!a || !b) {
+			if (a !== b) {
+				differences.push({
+					region,
+					field: 'presence',
+					expected: Boolean(a),
+					actual: Boolean(b),
+				});
+			}
+			continue;
+		}
+		const rectFields = options.geometry?.[region] || [
+			'x',
+			'y',
+			'width',
+			'height',
+		];
+		for (const field of rectFields) {
+			if (Math.abs(a.rect[field] - b.rect[field]) > 1) {
+				differences.push({
+					region,
+					field: `rect.${field}`,
+					expected: a.rect[field],
+					actual: b.rect[field],
+				});
+			}
+		}
+		for (const field of Object.keys(a.style)) {
+			if (a.style[field] !== b.style[field]) {
+				differences.push({
+					region,
+					field: `style.${field}`,
+					expected: a.style[field],
+					actual: b.style[field],
+				});
+			}
+		}
+	}
+	return differences;
+}
+
+module.exports = {
+	SHELL_REGIONS,
+	captureShellRegions,
+	compareShellRegions,
+	takeoverSelector: takeover,
+};

@@ -71,7 +71,7 @@ export default function TakeoverTopBarDocumentStatus({
 	return (
 		<div
 			ref={wrapRef}
-			className="modula-gallery-takeover__topbar-document-status"
+			className="modula-takeover__topbar-document-status"
 			onBlur={(event) => {
 				if (!event.currentTarget.contains(event.relatedTarget)) {
 					setOpen(false);
@@ -81,13 +81,13 @@ export default function TakeoverTopBarDocumentStatus({
 			data-status={value}
 		>
 			<span
-				className="modula-gallery-takeover__topbar-document-status-dot"
+				className="modula-takeover__topbar-document-status-dot"
 				aria-hidden="true"
 			/>
 			<button
 				ref={triggerRef}
 				type="button"
-				className="modula-gallery-takeover__topbar-document-status-trigger"
+				className="modula-takeover__topbar-document-status-trigger"
 				disabled={busy}
 				aria-label={__('Status', 'modula-best-grid-gallery')}
 				aria-haspopup="menu"
@@ -111,7 +111,7 @@ export default function TakeoverTopBarDocumentStatus({
 					role="menu"
 					tabIndex={-1}
 					aria-label={__('Status', 'modula-best-grid-gallery')}
-					className="modula-gallery-takeover__topbar-document-status-menu"
+					className="modula-takeover__topbar-document-status-menu"
 					onKeyDown={(event) => {
 						const items = Array.from(
 							event.currentTarget.querySelectorAll(

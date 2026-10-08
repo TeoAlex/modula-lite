@@ -323,7 +323,7 @@ test('protected editor saves reopen without changing credentials', async ({
 		.press('Tab');
 	await saved;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	await page.reload();
 	await expect(

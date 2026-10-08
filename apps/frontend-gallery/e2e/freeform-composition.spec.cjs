@@ -142,9 +142,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		.getByRole('button', { name: 'Gallery layout', exact: true })
 		.click();
 	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
-	const indicator = page.locator(
-		'.modula-gallery-takeover__topbar-save-status'
-	);
+	const indicator = page.locator('.modula-takeover__topbar-save-status');
 	const tiles = page.locator(
 		'.modula-custom-grid__rgl .react-grid-item:not(.react-grid-placeholder)'
 	);
@@ -330,7 +328,7 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 				h: 4 + Math.round(120 / pitch),
 			});
 		await expect(
-			page.locator('.modula-gallery-takeover__topbar-save-status')
+			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveText('Saved');
 		await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
 		await expect.poll(() => rects(tiles)).toEqual(afterA);
@@ -356,14 +354,14 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 			await page.mouse.up();
 			completed = await rects(tiles);
 			await expect(
-				page.locator('.modula-gallery-takeover__topbar-save-status')
+				page.locator('.modula-takeover__topbar-save-status')
 			).toHaveText('Saved');
 		} finally {
 			await dragAck.close();
 		}
 		await holdDrag(page, tiles.first(), 0, 65);
 		await expect(
-			page.locator('.modula-gallery-takeover__topbar-save-status')
+			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveText('Saved');
 		await page.keyboard.press('Escape');
 		await page.mouse.up();
@@ -443,9 +441,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 	const surface = page.locator('.modula-freeform');
 	const tiles = surface.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(3);
-	const indicator = page.locator(
-		'.modula-gallery-takeover__topbar-save-status'
-	);
+	const indicator = page.locator('.modula-takeover__topbar-save-status');
 	const guide = page.locator('[data-modula-grid-guide]');
 	await expect(indicator).toHaveText('Saved');
 	const held = await holdNextSave(page);
@@ -647,7 +643,7 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 		.poll(async () => (await readSettings(page)).freeform.placements.length)
 		.toBe(3);
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	const firstSession = (await readSettings(page)).freeform.placements;
 	const undoBeforeRemoval = await page
@@ -665,7 +661,7 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 		.poll(async () => (await readSettings(page)).freeform.placements)
 		.toEqual(firstSession.slice(1));
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	await expect(page.getByRole('button', { name: /^Undo:/ })).toHaveAttribute(
 		'aria-label',
@@ -1016,9 +1012,7 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	await expect.poll(async () => (await rects(tiles))[0]).toEqual(proposed);
 	// An empty-row drop compacts back to the original position without history.
 	await expect.poll(() => rects(tiles)).toEqual(before);
-	const indicator = page.locator(
-		'.modula-gallery-takeover__topbar-save-status'
-	);
+	const indicator = page.locator('.modula-takeover__topbar-save-status');
 	await expect(indicator).toHaveText('Saved');
 	const originalRows = await catalogRows(page);
 	await holdDrag(page, tiles.first(), before[1].x - before[0].x, 0);
@@ -1227,7 +1221,7 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 		})
 		.toEqual({ type: 'freeform', count: 6 });
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toContainText(/saved/i);
 	const before = await rects(tiles);
 	expect(before[0].x).toBeLessThan(before[1].x);
@@ -1312,7 +1306,7 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 		})
 		.toEqual(expectedCells);
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toContainText(/saved/i);
 	const saved = await readSettings(page);
 	expect(saved.freeform.placements).toHaveLength(6);

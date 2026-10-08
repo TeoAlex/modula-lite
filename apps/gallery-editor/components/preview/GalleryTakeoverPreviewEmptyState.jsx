@@ -23,14 +23,14 @@ export default function GalleryTakeoverPreviewEmptyState({
 }) {
 	if (galleryType === 'video') {
 		return (
-			<div className="modula-gallery-takeover__live-preview-empty-state modula-gallery-takeover__live-preview-empty-state--video">
-				<p className="modula-gallery-takeover__live-preview-empty-state__message">
+			<div className="modula-takeover__live-preview-empty-state modula-takeover__live-preview-empty-state--video">
+				<p className="modula-takeover__live-preview-empty-state__message">
 					{__(
 						'No videos in this gallery yet.',
 						'modula-best-grid-gallery'
 					)}
 				</p>
-				<p className="modula-gallery-takeover__live-preview-empty-state__hint">
+				<p className="modula-takeover__live-preview-empty-state__hint">
 					{__(
 						'Use Add New → Video to import a clip or playlist.',
 						'modula-best-grid-gallery'
@@ -41,7 +41,7 @@ export default function GalleryTakeoverPreviewEmptyState({
 	}
 
 	return (
-		<div className="modula-gallery-takeover__live-preview-empty-state">
+		<div className="modula-takeover__live-preview-empty-state">
 			<GalleryTakeoverPreviewUploadDropZone
 				placement="empty"
 				status={status}

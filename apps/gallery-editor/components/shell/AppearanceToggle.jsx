@@ -204,7 +204,7 @@ export default function AppearanceToggle({ variant = 'topbar' }) {
 				variant="tertiary"
 				icon={icon}
 				iconSize={ICON_SIZE}
-				className="modula-gallery-takeover__topbar-icon-btn modula-settings-editor__appearance-toggle modula-settings-editor__appearance-toggle--topbar"
+				className="modula-takeover__topbar-icon-btn modula-settings-editor__appearance-toggle modula-settings-editor__appearance-toggle--topbar"
 				onClick={() => setIsOpen((open) => !open)}
 				aria-expanded={isOpen}
 				aria-haspopup="menu"

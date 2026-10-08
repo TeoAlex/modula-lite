@@ -228,21 +228,21 @@ class Gallery_Takeover_Admin {
 		$back_url = \Modula\V2\Rest\Listing_Controller::admin_url();
 		$title_id = 'modula-desktop-only-title';
 
-		echo '<div class="modula-gallery-takeover__desktop-only" role="region" aria-labelledby="' . esc_attr( $title_id ) . '">';
-		echo '<div class="modula-gallery-takeover__desktop-only-inner">';
-		echo '<span class="modula-gallery-takeover__desktop-only-icon" aria-hidden="true">';
+		echo '<div class="modula-takeover__desktop-only" role="region" aria-labelledby="' . esc_attr( $title_id ) . '">';
+		echo '<div class="modula-takeover__desktop-only-inner">';
+		echo '<span class="modula-takeover__desktop-only-icon" aria-hidden="true">';
 		echo '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M20.2 5.8H3.8c-.4 0-.8.4-.8.8v9.6c0 .4.4.8.8.8H11v1.2H8.5v1.2h7V18.2H13v-1.2h7.2c.4 0 .8-.4.8-.8V6.6c0-.4-.4-.8-.8-.8zm-.6 9.6H4.4V7.2h15.2v8.2z"/></svg>';
 		echo '</span>';
-		echo '<h1 id="' . esc_attr( $title_id ) . '" class="modula-gallery-takeover__desktop-only-title">';
+		echo '<h1 id="' . esc_attr( $title_id ) . '" class="modula-takeover__desktop-only-title">';
 		echo esc_html__( 'Desktop only', 'modula-best-grid-gallery' );
 		echo '</h1>';
-		echo '<p class="modula-gallery-takeover__desktop-only-body">';
+		echo '<p class="modula-takeover__desktop-only-body">';
 		echo esc_html__(
 			'The gallery editor is a desktop experience. Open this page on a computer to continue.',
 			'modula-best-grid-gallery'
 		);
 		echo '</p>';
-		echo '<a class="modula-gallery-takeover__desktop-only-back" href="' . esc_url( $back_url ) . '">';
+		echo '<a class="modula-takeover__desktop-only-back" href="' . esc_url( $back_url ) . '">';
 		echo esc_html__( 'Back', 'modula-best-grid-gallery' );
 		echo '</a>';
 		echo '</div>';

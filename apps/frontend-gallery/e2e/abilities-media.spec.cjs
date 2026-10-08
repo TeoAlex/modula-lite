@@ -388,7 +388,7 @@ test('MCP shared attachment text survives both gallery editors and anonymous ren
 			.press('Tab');
 		await savedResponse;
 		await expect(
-			page.locator('.modula-gallery-takeover__topbar-save-status')
+			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveText('Saved');
 		await page.reload();
 		await expect(page.locator('main .modula-masonry-react')).toBeVisible();

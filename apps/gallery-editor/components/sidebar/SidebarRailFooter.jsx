@@ -15,11 +15,11 @@ export default function SidebarRailFooter({ docsUrl = '' }) {
 	const docsShortLabel = __('Help', 'modula-best-grid-gallery');
 
 	return (
-		<div className="modula-gallery-takeover__sidebar-rail-footer">
+		<div className="modula-takeover__sidebar-rail-footer">
 			{docsUrl ? (
 				<Tooltip text={docsLabel} delay={0}>
 					<a
-						className="modula-gallery-takeover__sidebar-rail-footer-docs"
+						className="modula-takeover__sidebar-rail-footer-docs"
 						href={docsUrl}
 						target="_blank"
 						rel="noopener noreferrer"
@@ -27,7 +27,7 @@ export default function SidebarRailFooter({ docsUrl = '' }) {
 					>
 						<Icon icon={external} size={16} aria-hidden="true" />
 						<span
-							className="modula-gallery-takeover__sidebar-rail-footer-docs-label"
+							className="modula-takeover__sidebar-rail-footer-docs-label"
 							aria-hidden="true"
 						>
 							{docsShortLabel}
@@ -35,7 +35,7 @@ export default function SidebarRailFooter({ docsUrl = '' }) {
 					</a>
 				</Tooltip>
 			) : (
-				<span className="modula-gallery-takeover__sidebar-rail-footer-docs-spacer" />
+				<span className="modula-takeover__sidebar-rail-footer-docs-spacer" />
 			)}
 			<AppearanceToggle variant="sidebar-footer" />
 		</div>

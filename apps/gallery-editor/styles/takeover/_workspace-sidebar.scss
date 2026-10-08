@@ -1,7 +1,7 @@
 @use '../variables' as *;
 @use 'mixins' as *;
 
-.modula-gallery-takeover__workspace {
+.modula-takeover__workspace {
 	display: flex;
 	flex: 1;
 	min-height: 0;
@@ -39,7 +39,7 @@
 	overflow: hidden;
 }
 
-.modula-gallery-takeover__preview-column {
+.modula-takeover__preview-column {
 	flex: 1;
 	min-width: 0;
 	display: flex;
@@ -53,12 +53,12 @@
 @media (prefers-reduced-motion: reduce) {
 
 	.modula-gallery-takeover__canvas,
-	.modula-gallery-takeover__preview-column {
+	.modula-takeover__preview-column {
 		transition: none;
 	}
 }
 
-.modula-gallery-takeover__sidebar {
+.modula-takeover__sidebar {
 	flex: 0 0 360px;
 	width: 360px;
 	max-width: min(360px, 100%);
@@ -76,12 +76,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.modula-gallery-takeover__sidebar {
+	.modula-takeover__sidebar {
 		transition: none;
 	}
 }
 
-.modula-gallery-takeover__sidebar-body {
+.modula-takeover__sidebar-body {
 	flex: 1;
 	min-height: 0;
 	overflow: hidden;

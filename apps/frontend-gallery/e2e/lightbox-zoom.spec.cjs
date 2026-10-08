@@ -101,7 +101,7 @@ test('saved lightbox zoom master controls fitted-image gestures without changing
 			await master.click();
 			await saved;
 			await expect(
-				page.locator('.modula-gallery-takeover__topbar-save-status')
+				page.locator('.modula-takeover__topbar-save-status')
 			).toHaveText('Saved');
 			await openEditor();
 			await expect(master).toHaveAttribute(

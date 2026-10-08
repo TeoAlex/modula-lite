@@ -78,12 +78,12 @@ function TakeoverSidebarNavV2Inner({
 	}, [visible, activeCategory, onActiveCategoryChange]);
 
 	return (
-		<div className="modula-gallery-takeover__sidebar-v2-nav-wrap">
+		<div className="modula-takeover__sidebar-v2-nav-wrap">
 			<nav
-				className="modula-gallery-takeover__sidebar-v2-nav"
+				className="modula-takeover__sidebar-v2-nav"
 				aria-label={__('Settings sections', 'modula-best-grid-gallery')}
 			>
-				<ul className="modula-gallery-takeover__sidebar-v2-list">
+				<ul className="modula-takeover__sidebar-v2-list">
 					{visible.map((cat) => {
 						const isActive = cat.name === activeCategory;
 						const categoryIcon = TAKEOVER_CATEGORY_ICONS[cat.name];
@@ -95,13 +95,13 @@ function TakeoverSidebarNavV2Inner({
 						return (
 							<li
 								key={cat.name}
-								className={`modula-gallery-takeover__sidebar-v2-item${
+								className={`modula-takeover__sidebar-v2-item${
 									isActive ? ' is-active' : ''
 								}`}
 							>
 								<button
 									type="button"
-									className="modula-gallery-takeover__sidebar-v2-nav-btn"
+									className="modula-takeover__sidebar-v2-nav-btn"
 									onClick={() => onSelect(cat.name)}
 									aria-current={
 										isActive ? 'true' : undefined
@@ -109,19 +109,19 @@ function TakeoverSidebarNavV2Inner({
 									aria-label={accessibleName}
 								>
 									<span
-										className="modula-gallery-takeover__sidebar-v2-nav-icon-wrap"
+										className="modula-takeover__sidebar-v2-nav-icon-wrap"
 										aria-hidden="true"
 									>
 										{categoryIcon ? (
 											<Icon
 												icon={categoryIcon}
 												size={20}
-												className="modula-gallery-takeover__sidebar-v2-nav-icon"
+												className="modula-takeover__sidebar-v2-nav-icon"
 											/>
 										) : null}
 									</span>
 									<span
-										className="modula-gallery-takeover__sidebar-v2-nav-title"
+										className="modula-takeover__sidebar-v2-nav-title"
 										aria-hidden="true"
 									>
 										{getSidebarRailNavLabel(cat)}

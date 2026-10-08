@@ -341,7 +341,7 @@
 	margin-inline-start: auto;
 
 	/* Last control (Add New) — tiny inset from viewport edge */
-	.modula-gallery-takeover__preview-add-split:last-child {
+	.modula-takeover__preview-add-split:last-child {
 		margin-inline-end: $mod-space-2;
 	}
 }
@@ -403,7 +403,7 @@
 }
 
 /* Split “Add New” (legacy `#modula_gallery_add_action` bridge) */
-.modula-gallery-takeover__preview-add-split {
+.modula-takeover__preview-add-split {
 	position: relative;
 	flex-shrink: 0;
 	align-self: center;
@@ -413,7 +413,7 @@
  * One outer border on the wrapper only — two bordered siblings + overflow:hidden
  * caused beveled/aliased corners in WebKit.
  */
-.modula-gallery-takeover__preview-add-split-inner {
+.modula-takeover__preview-add-split-inner {
 	display: inline-flex;
 	align-items: stretch;
 	height: $mod-space-32;
@@ -425,8 +425,8 @@
 	box-shadow: var(--mod-se-shadow-sm, #{$mod-takeover-split-inner-shadow});
 }
 
-.modula-gallery-takeover__preview-add-split-main,
-.modula-gallery-takeover__preview-add-split-caret {
+.modula-takeover__preview-add-split-main,
+.modula-takeover__preview-add-split-caret {
 	margin: 0;
 	display: inline-flex;
 	align-items: center;
@@ -466,7 +466,7 @@
 	}
 }
 
-.modula-gallery-takeover__preview-add-split-caret {
+.modula-takeover__preview-add-split-caret {
 	min-width: 26px;
 	padding-left: $mod-space-4;
 	padding-right: $mod-space-4;
@@ -474,7 +474,7 @@
 }
 
 /* Styleguide `.menu` / `.grp2` / `button` — Add images caret flyout. */
-.modula-gallery-takeover__preview-add-menu {
+.modula-takeover__preview-add-menu {
 	position: absolute;
 	right: 0;
 	top: calc(100% + #{$mod-space-4});
@@ -493,13 +493,13 @@
 		0 10px 30px -10px rgb(0 0 0 / 60%);
 }
 
-.modula-gallery-takeover__preview-add-menu-group {
+.modula-takeover__preview-add-menu-group {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.modula-gallery-takeover__preview-add-menu-group-label {
+.modula-takeover__preview-add-menu-group-label {
 	font-size: 10px;
 	font-weight: 650;
 	letter-spacing: 0.11em;
@@ -512,24 +512,24 @@
 	box-sizing: border-box;
 }
 
-.modula-gallery-takeover__preview-add-menu-group:first-child .modula-gallery-takeover__preview-add-menu-group-label {
+.modula-takeover__preview-add-menu-group:first-child .modula-takeover__preview-add-menu-group-label {
 	margin-top: 0;
 	padding-top: 7px;
 	border-top: 0;
 }
 
-.modula-gallery-takeover__preview-add-menu-group-list {
+.modula-takeover__preview-add-menu-group-list {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.modula-gallery-takeover__preview-add-menu-item {
+.modula-takeover__preview-add-menu-item {
 	margin: 0;
 	padding: 0;
 }
 
-.modula-gallery-takeover__preview-add-menu-btn {
+.modula-takeover__preview-add-menu-btn {
 	display: flex;
 	align-items: center;
 	gap: 11px;
@@ -564,7 +564,7 @@
 		cursor: not-allowed;
 		color: var(--mod-se-preview-flyout-ink-disabled, #{$mod-takeover-preview-flyout-ink-disabled});
 
-		.modula-gallery-takeover__preview-add-menu-icon {
+		.modula-takeover__preview-add-menu-icon {
 			opacity: 0.55;
 		}
 	}
@@ -577,7 +577,7 @@
 	}
 }
 
-.modula-gallery-takeover__preview-add-menu-icon {
+.modula-takeover__preview-add-menu-icon {
 	flex: none;
 	display: flex;
 	align-items: center;
@@ -588,7 +588,7 @@
 }
 
 /* Label + badge sit inline; badge is no longer pushed to the far edge. */
-.modula-gallery-takeover__preview-add-menu-label-wrap {
+.modula-takeover__preview-add-menu-label-wrap {
 	flex: 1;
 	min-width: 0;
 	display: inline-flex;
@@ -599,13 +599,13 @@
 	max-width: 100%;
 }
 
-.modula-gallery-takeover__preview-add-menu-label {
+.modula-takeover__preview-add-menu-label {
 	font-weight: 400;
 	min-width: 0;
 	text-align: left;
 }
 
-.modula-gallery-takeover__preview-add-menu-badge {
+.modula-takeover__preview-add-menu-badge {
 	flex-shrink: 0;
 	display: inline-flex;
 	align-items: center;

@@ -130,14 +130,11 @@ function TakeoverTopBarShortcodesInner({
 	}, []);
 
 	return (
-		<div
-			ref={wrapRef}
-			className="modula-gallery-takeover__topbar-shortcodes"
-		>
-			<div className="modula-gallery-takeover__topbar-shortcodes-field-wrap">
-				<div className="modula-gallery-takeover__topbar-shortcodes-field">
+		<div ref={wrapRef} className="modula-takeover__topbar-shortcodes">
+			<div className="modula-takeover__topbar-shortcodes-field-wrap">
+				<div className="modula-takeover__topbar-shortcodes-field">
 					<code
-						className="modula-gallery-takeover__topbar-shortcodes-text"
+						className="modula-takeover__topbar-shortcodes-text"
 						title={primaryLabel}
 					>
 						{primaryCode}
@@ -146,8 +143,8 @@ function TakeoverTopBarShortcodesInner({
 						type="button"
 						className={
 							copiedId === 'primary'
-								? 'modula-gallery-takeover__topbar-shortcodes-inline-action is-copied'
-								: 'modula-gallery-takeover__topbar-shortcodes-inline-action'
+								? 'modula-takeover__topbar-shortcodes-inline-action is-copied'
+								: 'modula-takeover__topbar-shortcodes-inline-action'
 						}
 						aria-label={
 							copiedId === 'primary'
@@ -168,12 +165,12 @@ function TakeoverTopBarShortcodesInner({
 					{hasExtras ? (
 						<>
 							<span
-								className="modula-gallery-takeover__topbar-shortcodes-field-sep"
+								className="modula-takeover__topbar-shortcodes-field-sep"
 								aria-hidden="true"
 							/>
 							<button
 								type="button"
-								className="modula-gallery-takeover__topbar-shortcodes-inline-action modula-gallery-takeover__topbar-shortcodes-inline-action--chevron"
+								className="modula-takeover__topbar-shortcodes-inline-action modula-takeover__topbar-shortcodes-inline-action--chevron"
 								aria-expanded={open}
 								ref={triggerRef}
 								aria-haspopup="dialog"
@@ -194,8 +191,8 @@ function TakeoverTopBarShortcodesInner({
 									size={16}
 									className={
 										open
-											? 'modula-gallery-takeover__topbar-shortcodes-chevron is-open'
-											: 'modula-gallery-takeover__topbar-shortcodes-chevron'
+											? 'modula-takeover__topbar-shortcodes-chevron is-open'
+											: 'modula-takeover__topbar-shortcodes-chevron'
 									}
 									aria-hidden="true"
 								/>
@@ -206,19 +203,19 @@ function TakeoverTopBarShortcodesInner({
 			</div>
 			{open && hasExtras ? (
 				<div
-					className="modula-gallery-takeover__topbar-shortcodes-dropdown"
+					className="modula-takeover__topbar-shortcodes-dropdown"
 					id="modula-extra-shortcodes"
 					role="dialog"
 					aria-labelledby="modula-extra-shortcodes-heading"
 				>
 					<h2
 						id="modula-extra-shortcodes-heading"
-						className="modula-gallery-takeover__topbar-shortcodes-heading"
+						className="modula-takeover__topbar-shortcodes-heading"
 					>
 						{__('Use this gallery', 'modula-best-grid-gallery')}
 					</h2>
 					<div
-						className="modula-gallery-takeover__topbar-shortcodes-tabs"
+						className="modula-takeover__topbar-shortcodes-tabs"
 						role="tablist"
 						aria-label={__(
 							'Gallery links and shortcodes',
@@ -270,15 +267,15 @@ function TakeoverTopBarShortcodesInner({
 					{extraRows.map((row) => (
 						<div
 							key={row.id}
-							className="modula-gallery-takeover__topbar-shortcodes-dropdown-row"
+							className="modula-takeover__topbar-shortcodes-dropdown-row"
 							role="tabpanel"
 							id={`modula-shortcode-panel-${row.id}`}
 							aria-labelledby={`modula-shortcode-tab-${row.id}`}
 							hidden={activeRow?.id !== row.id}
 						>
-							<div className="modula-gallery-takeover__topbar-shortcodes-dropdown-field">
+							<div className="modula-takeover__topbar-shortcodes-dropdown-field">
 								<code
-									className="modula-gallery-takeover__topbar-shortcodes-dropdown-input"
+									className="modula-takeover__topbar-shortcodes-dropdown-input"
 									tabIndex={0}
 									aria-label={dropdownInputAriaLabel(row)}
 								>
@@ -288,8 +285,8 @@ function TakeoverTopBarShortcodesInner({
 									type="button"
 									className={
 										copiedId === row.id
-											? 'modula-gallery-takeover__topbar-shortcodes-dropdown-inline-copy is-copied'
-											: 'modula-gallery-takeover__topbar-shortcodes-dropdown-inline-copy'
+											? 'modula-takeover__topbar-shortcodes-dropdown-inline-copy is-copied'
+											: 'modula-takeover__topbar-shortcodes-dropdown-inline-copy'
 									}
 									aria-label={dropdownCopyAriaLabel(
 										row,
@@ -319,7 +316,7 @@ function TakeoverTopBarShortcodesInner({
 							</div>
 							{row.description ? (
 								<p
-									className="modula-gallery-takeover__topbar-shortcodes-dropdown-desc"
+									className="modula-takeover__topbar-shortcodes-dropdown-desc"
 									// eslint-disable-next-line react/no-danger -- Same trusted HTML as PHP shortcode metabox (wp_kses_post).
 									dangerouslySetInnerHTML={{
 										__html: row.description,

@@ -91,7 +91,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			await page.getByRole('option', { name: next, exact: true }).click();
 			await saved;
 			await expect(
-				page.locator('.modula-gallery-takeover__topbar-save-status')
+				page.locator('.modula-takeover__topbar-save-status')
 			).toHaveText('Saved');
 		}
 		await page.goto(gallery.editor);

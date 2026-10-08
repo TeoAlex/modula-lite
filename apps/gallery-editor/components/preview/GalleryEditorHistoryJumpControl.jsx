@@ -26,7 +26,7 @@ function HistoryValueChip({ value }) {
 	if (value.kind === 'color') {
 		return (
 			<span
-				className="modula-gallery-takeover__status-bar-history-swatch"
+				className="modula-takeover__status-bar-history-swatch"
 				style={{ backgroundColor: value.color }}
 				title={value.color}
 				aria-label={value.color}
@@ -34,7 +34,7 @@ function HistoryValueChip({ value }) {
 		);
 	}
 	return (
-		<span className="modula-gallery-takeover__status-bar-history-value">
+		<span className="modula-takeover__status-bar-history-value">
 			{value.text}
 		</span>
 	);
@@ -72,14 +72,14 @@ function HistoryTimelineEntry({ entry, frozenNow, buttonRef, onSelect }) {
 	let body = null;
 	if (entry.type === 'settings' && change?.mode === 'single') {
 		body = (
-			<span className="modula-gallery-takeover__status-bar-history-entry-main">
-				<span className="modula-gallery-takeover__status-bar-history-entry-field">
+			<span className="modula-takeover__status-bar-history-entry-main">
+				<span className="modula-takeover__status-bar-history-entry-field">
 					{change.fieldLabel}
 				</span>
-				<span className="modula-gallery-takeover__status-bar-history-entry-diff">
+				<span className="modula-takeover__status-bar-history-entry-diff">
 					<HistoryValueChip value={change.from} />
 					<span
-						className="modula-gallery-takeover__status-bar-history-entry-arrow"
+						className="modula-takeover__status-bar-history-entry-arrow"
 						aria-hidden="true"
 					>
 						→
@@ -90,7 +90,7 @@ function HistoryTimelineEntry({ entry, frozenNow, buttonRef, onSelect }) {
 		);
 	} else if (entry.type === 'settings' && change?.mode === 'multi') {
 		body = (
-			<span className="modula-gallery-takeover__status-bar-history-entry-main">
+			<span className="modula-takeover__status-bar-history-entry-main">
 				{sprintf(
 					/* translators: %d: number of settings changed in one undo step */
 					__('%d settings changed', 'modula-best-grid-gallery'),
@@ -100,7 +100,7 @@ function HistoryTimelineEntry({ entry, frozenNow, buttonRef, onSelect }) {
 		);
 	} else {
 		body = (
-			<span className="modula-gallery-takeover__status-bar-history-entry-main">
+			<span className="modula-takeover__status-bar-history-entry-main">
 				{entry.label}
 			</span>
 		);
@@ -113,27 +113,27 @@ function HistoryTimelineEntry({ entry, frozenNow, buttonRef, onSelect }) {
 				ref={buttonRef}
 				className={
 					isCurrent
-						? 'modula-gallery-takeover__status-bar-history-entry is-current'
-						: `modula-gallery-takeover__status-bar-history-entry is-${entry.position}`
+						? 'modula-takeover__status-bar-history-entry is-current'
+						: `modula-takeover__status-bar-history-entry is-${entry.position}`
 				}
 				aria-current={isCurrent ? 'step' : undefined}
 				onClick={onSelect}
 			>
 				<span
-					className="modula-gallery-takeover__status-bar-history-node"
+					className="modula-takeover__status-bar-history-node"
 					aria-hidden="true"
 				/>
-				<span className="modula-gallery-takeover__status-bar-history-entry-body">
-					<span className="modula-gallery-takeover__status-bar-history-entry-row">
+				<span className="modula-takeover__status-bar-history-entry-body">
+					<span className="modula-takeover__status-bar-history-entry-row">
 						{body}
 						{isCurrent ? (
-							<span className="modula-gallery-takeover__status-bar-history-current-badge">
+							<span className="modula-takeover__status-bar-history-current-badge">
 								{__('Current', 'modula-best-grid-gallery')}
 							</span>
 						) : null}
 					</span>
 					{relative ? (
-						<span className="modula-gallery-takeover__status-bar-history-entry-time">
+						<span className="modula-takeover__status-bar-history-entry-time">
 							{relative}
 						</span>
 					) : null}
@@ -290,12 +290,12 @@ export default function GalleryEditorHistoryJumpControl({
 	};
 
 	return (
-		<div ref={wrapRef} className="modula-gallery-takeover__status-bar-jump">
+		<div ref={wrapRef} className="modula-takeover__status-bar-jump">
 			<button
 				type="button"
 				ref={triggerRef}
 				key={`step-${stackVersion}-${lastStepLabel}`}
-				className="modula-gallery-takeover__status-bar-step"
+				className="modula-takeover__status-bar-step"
 				aria-expanded={open}
 				aria-haspopup="dialog"
 				aria-controls={open ? dialogId : undefined}
@@ -307,15 +307,15 @@ export default function GalleryEditorHistoryJumpControl({
 			{open && entries.length > 0 ? (
 				<div
 					id={dialogId}
-					className="modula-gallery-takeover__status-bar-history-popover"
+					className="modula-takeover__status-bar-history-popover"
 					role="dialog"
 					aria-labelledby={headingId}
 				>
-					<header className="modula-gallery-takeover__status-bar-history-popover-header">
-						<div className="modula-gallery-takeover__status-bar-history-popover-title-row">
+					<header className="modula-takeover__status-bar-history-popover-header">
+						<div className="modula-takeover__status-bar-history-popover-title-row">
 							<h2
 								id={headingId}
-								className="modula-gallery-takeover__status-bar-history-popover-heading"
+								className="modula-takeover__status-bar-history-popover-heading"
 							>
 								{__(
 									'Settings history',
@@ -323,7 +323,7 @@ export default function GalleryEditorHistoryJumpControl({
 								)}
 							</h2>
 							<div
-								className="modula-gallery-takeover__status-bar-history-popover-actions"
+								className="modula-takeover__status-bar-history-popover-actions"
 								role="group"
 								aria-label={__(
 									'Undo and redo',
@@ -332,7 +332,7 @@ export default function GalleryEditorHistoryJumpControl({
 							>
 								<button
 									type="button"
-									className="modula-gallery-takeover__status-bar-hbtn"
+									className="modula-takeover__status-bar-hbtn"
 									aria-label={undoTitle}
 									title={undoTitle}
 									disabled={!canUndo}
@@ -342,7 +342,7 @@ export default function GalleryEditorHistoryJumpControl({
 								</button>
 								<button
 									type="button"
-									className="modula-gallery-takeover__status-bar-hbtn"
+									className="modula-takeover__status-bar-hbtn"
 									aria-label={redoTitle}
 									title={redoTitle}
 									disabled={!canRedo}
@@ -352,21 +352,21 @@ export default function GalleryEditorHistoryJumpControl({
 								</button>
 							</div>
 						</div>
-						<p className="modula-gallery-takeover__status-bar-history-popover-subtitle">
+						<p className="modula-takeover__status-bar-history-popover-subtitle">
 							{subtitle}
 						</p>
 					</header>
-					<div className="modula-gallery-takeover__status-bar-history-timeline">
+					<div className="modula-takeover__status-bar-history-timeline">
 						{groups.map((group) => (
 							<section
 								key={group.key}
-								className="modula-gallery-takeover__status-bar-history-group"
+								className="modula-takeover__status-bar-history-group"
 								aria-label={group.heading}
 							>
-								<h3 className="modula-gallery-takeover__status-bar-history-group-heading">
+								<h3 className="modula-takeover__status-bar-history-group-heading">
 									{group.heading}
 								</h3>
-								<ul className="modula-gallery-takeover__status-bar-history-list">
+								<ul className="modula-takeover__status-bar-history-list">
 									{group.entries.map((entry) => {
 										const isCurrent =
 											entry.position === 'current';
@@ -395,13 +395,13 @@ export default function GalleryEditorHistoryJumpControl({
 							</section>
 						))}
 					</div>
-					<footer className="modula-gallery-takeover__status-bar-history-popover-footer">
-						<span className="modula-gallery-takeover__status-bar-history-shortcut">
+					<footer className="modula-takeover__status-bar-history-popover-footer">
+						<span className="modula-takeover__status-bar-history-shortcut">
 							{shortcutHint}
 						</span>
 						<button
 							type="button"
-							className="modula-gallery-takeover__status-bar-history-clear"
+							className="modula-takeover__status-bar-history-clear"
 							disabled={n === 0}
 							onClick={() => setConfirmClearOpen(true)}
 						>

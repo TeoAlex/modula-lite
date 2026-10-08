@@ -13,24 +13,24 @@ export default function DesktopOnlyNotice() {
 
 	return (
 		<div
-			className="modula-gallery-takeover__desktop-only modula-gallery-takeover__desktop-only--mounted"
+			className="modula-takeover__desktop-only modula-takeover__desktop-only--mounted"
 			role="region"
 			aria-labelledby="modula-desktop-only-title"
 		>
-			<div className="modula-gallery-takeover__desktop-only-inner">
+			<div className="modula-takeover__desktop-only-inner">
 				<span
-					className="modula-gallery-takeover__desktop-only-icon"
+					className="modula-takeover__desktop-only-icon"
 					aria-hidden="true"
 				>
 					<Icon icon={desktop} size={48} />
 				</span>
 				<h1
 					id="modula-desktop-only-title"
-					className="modula-gallery-takeover__desktop-only-title"
+					className="modula-takeover__desktop-only-title"
 				>
 					{__('Desktop only', 'modula-best-grid-gallery')}
 				</h1>
-				<p className="modula-gallery-takeover__desktop-only-body">
+				<p className="modula-takeover__desktop-only-body">
 					{__(
 						'The gallery editor is a desktop experience. Open this page on a computer to continue.',
 						'modula-best-grid-gallery'

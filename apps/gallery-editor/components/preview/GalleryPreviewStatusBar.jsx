@@ -57,11 +57,11 @@ export default function GalleryPreviewStatusBar({
 
 	return (
 		<div
-			className="modula-gallery-takeover__status-bar"
+			className="modula-takeover__status-bar"
 			role="status"
 			aria-live="polite"
 		>
-			<div className="modula-gallery-takeover__status-bar-facts">
+			<div className="modula-takeover__status-bar-facts">
 				<form.Subscribe selector={(s) => s.values}>
 					{(values) => {
 						const facts = buildPreviewStatusBarFacts({
@@ -76,13 +76,13 @@ export default function GalleryPreviewStatusBar({
 									<Fragment key={`${index}-${fact}`}>
 										{index > 0 ? (
 											<span
-												className="modula-gallery-takeover__status-bar-sep"
+												className="modula-takeover__status-bar-sep"
 												aria-hidden="true"
 											>
 												·
 											</span>
 										) : null}
-										<span className="modula-gallery-takeover__status-bar-fact">
+										<span className="modula-takeover__status-bar-fact">
 											{fact}
 										</span>
 									</Fragment>
@@ -93,11 +93,11 @@ export default function GalleryPreviewStatusBar({
 				</form.Subscribe>
 			</div>
 			<span
-				className="modula-gallery-takeover__status-bar-spacer"
+				className="modula-takeover__status-bar-spacer"
 				aria-hidden="true"
 			/>
 			<div
-				className="modula-gallery-takeover__status-bar-history"
+				className="modula-takeover__status-bar-history"
 				role="group"
 				aria-label={__('Settings history', 'modula-best-grid-gallery')}
 			>
@@ -117,7 +117,7 @@ export default function GalleryPreviewStatusBar({
 				/>
 				<button
 					type="button"
-					className="modula-gallery-takeover__status-bar-hbtn"
+					className="modula-takeover__status-bar-hbtn"
 					aria-label={undoTitle}
 					title={undoTitle}
 					disabled={!canUndo}
@@ -127,7 +127,7 @@ export default function GalleryPreviewStatusBar({
 				</button>
 				<button
 					type="button"
-					className="modula-gallery-takeover__status-bar-hbtn"
+					className="modula-takeover__status-bar-hbtn"
 					aria-label={redoTitle}
 					title={redoTitle}
 					disabled={!canRedo}

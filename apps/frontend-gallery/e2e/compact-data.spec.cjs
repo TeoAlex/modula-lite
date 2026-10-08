@@ -180,9 +180,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		evidence,
 	}, testInfo) => {
 		const gallery = catalog.galleries.compactControls;
-		const saveStatus = page.locator(
-			'.modula-gallery-takeover__topbar-save-status'
-		);
+		const saveStatus = page.locator('.modula-takeover__topbar-save-status');
 		const save = () =>
 			page.waitForResponse(
 				(response) =>

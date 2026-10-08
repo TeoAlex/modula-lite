@@ -126,7 +126,7 @@ body.modula-gallery-takeover
  * Hidden on desktop until React replaces the mount. Keep in sync with
  * apps/gallery-editor/constants/desktopEditorViewport.js.
  */
-.modula-gallery-takeover__desktop-only {
+.modula-takeover__desktop-only {
 	display: none;
 	flex: 1;
 	flex-direction: column;
@@ -142,14 +142,14 @@ body.modula-gallery-takeover
 	color: var(--modula-se-boot-ink-body, #56565e);
 }
 
-.modula-gallery-takeover__desktop-only-inner {
+.modula-takeover__desktop-only-inner {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	max-width: 320px;
 }
 
-.modula-gallery-takeover__desktop-only-icon {
+.modula-takeover__desktop-only-icon {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -159,13 +159,13 @@ body.modula-gallery-takeover
 	color: var(--modula-se-boot-ink, #8b8b93);
 }
 
-.modula-gallery-takeover__desktop-only-icon svg {
+.modula-takeover__desktop-only-icon svg {
 	display: block;
 	width: 48px;
 	height: 48px;
 }
 
-body.modula-gallery-takeover .modula-gallery-takeover__desktop-only-title {
+body.modula-gallery-takeover .modula-takeover__desktop-only-title {
 	margin: 0 0 8px;
 	padding: 0;
 	font-family: inherit;
@@ -176,7 +176,7 @@ body.modula-gallery-takeover .modula-gallery-takeover__desktop-only-title {
 	color: var(--modula-se-boot-ink-strong, #16161a);
 }
 
-.modula-gallery-takeover__desktop-only-body {
+.modula-takeover__desktop-only-body {
 	margin: 0 0 24px;
 	font-size: 14px;
 	font-weight: 400;
@@ -184,7 +184,7 @@ body.modula-gallery-takeover .modula-gallery-takeover__desktop-only-title {
 	color: var(--modula-se-boot-ink-body, #56565e);
 }
 
-a.modula-gallery-takeover__desktop-only-back {
+a.modula-takeover__desktop-only-back {
 	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
@@ -203,17 +203,17 @@ a.modula-gallery-takeover__desktop-only-back {
 	cursor: pointer;
 }
 
-a.modula-gallery-takeover__desktop-only-back:hover,
-a.modula-gallery-takeover__desktop-only-back:focus {
+a.modula-takeover__desktop-only-back:hover,
+a.modula-takeover__desktop-only-back:focus {
 	color: #fff;
 	filter: brightness(1.05);
 }
 
-a.modula-gallery-takeover__desktop-only-back:focus {
+a.modula-takeover__desktop-only-back:focus {
 	outline: none;
 }
 
-a.modula-gallery-takeover__desktop-only-back:focus-visible {
+a.modula-takeover__desktop-only-back:focus-visible {
 	box-shadow: 0 0 0 3px rgba(46, 79, 232, 0.2);
 }
 
@@ -222,7 +222,7 @@ a.modula-gallery-takeover__desktop-only-back:focus-visible {
 		display: none !important;
 	}
 
-	.modula-gallery-takeover__desktop-only {
+	.modula-takeover__desktop-only {
 		display: flex;
 	}
 }

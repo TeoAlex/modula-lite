@@ -3,7 +3,7 @@
 /* Design: canvas chrome bar is 46px tall. */
 $mod-canvas-toolbar-h: 46px;
 
-.modula-gallery-takeover__canvas-toolbar {
+.modula-takeover__canvas-toolbar {
 	flex-shrink: 0;
 	display: flex;
 	flex-direction: column;
@@ -18,11 +18,11 @@ $mod-canvas-toolbar-h: 46px;
 	color: var(--mod-se-ink-2, var(--mod-se-preview-ink-secondary, #{$mod-takeover-text-base}));
 }
 
-.modula-gallery-takeover__canvas-toolbar-notice {
+.modula-takeover__canvas-toolbar-notice {
 	margin: $mod-space-8 0 0;
 }
 
-.modula-gallery-takeover__canvas-toolbar-row {
+.modula-takeover__canvas-toolbar-row {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
@@ -33,8 +33,8 @@ $mod-canvas-toolbar-h: 46px;
 	box-sizing: border-box;
 }
 
-.modula-gallery-takeover__canvas-toolbar-left,
-.modula-gallery-takeover__canvas-toolbar-right {
+.modula-takeover__canvas-toolbar-left,
+.modula-takeover__canvas-toolbar-right {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
@@ -42,13 +42,13 @@ $mod-canvas-toolbar-h: 46px;
 	min-width: 0;
 }
 
-.modula-gallery-takeover__canvas-toolbar-right {
+.modula-takeover__canvas-toolbar-right {
 	margin-inline-start: auto;
 	gap: $mod-space-12;
 }
 
 /* Quiet icon+label actions — Select all / Bulk edit / Sort (CanvasToolbarActionButton). */
-.modula-gallery-takeover__canvas-toolbar-action.modula-ui-button {
+.modula-takeover__canvas-toolbar-action.modula-ui-button {
 	gap: $mod-space-8;
 	min-height: auto;
 	height: auto;
@@ -62,7 +62,7 @@ $mod-canvas-toolbar-h: 46px;
 	font-weight: 500;
 	color: var(--mod-se-ink-2, var(--mod-se-preview-ink-secondary, #{$mod-takeover-text-base}));
 
-	.modula-gallery-takeover__canvas-toolbar-action-icon {
+	.modula-takeover__canvas-toolbar-action-icon {
 		display: inline-flex;
 		flex-shrink: 0;
 		align-items: center;
@@ -76,7 +76,7 @@ $mod-canvas-toolbar-h: 46px;
 		}
 	}
 
-	.modula-gallery-takeover__canvas-toolbar-action-label {
+	.modula-takeover__canvas-toolbar-action-label {
 		line-height: 1;
 		color: inherit;
 	}
@@ -97,7 +97,7 @@ $mod-canvas-toolbar-h: 46px;
 	}
 }
 
-.modula-gallery-takeover__canvas-toolbar-uploading {
+.modula-takeover__canvas-toolbar-uploading {
 	display: inline-flex;
 	align-items: center;
 	gap: $mod-space-8;
@@ -105,7 +105,7 @@ $mod-canvas-toolbar-h: 46px;
 	color: var(--mod-se-ink-3, var(--mod-se-preview-ink-muted, #{$mod-takeover-text-muted}));
 }
 
-.modula-gallery-takeover__canvas-toolbar-viewport {
+.modula-takeover__canvas-toolbar-viewport {
 	display: inline-flex;
 	align-items: stretch;
 	border: 1px solid var(--mod-se-line, var(--mod-se-preview-toolbar-border, #{$mod-takeover-preview-toolbar-border}));
@@ -114,7 +114,7 @@ $mod-canvas-toolbar-h: 46px;
 	background: var(--mod-se-surface, var(--mod-se-preview-bg, #{$mod-takeover-surface-raised}));
 }
 
-.modula-gallery-takeover__canvas-toolbar-viewport-btn.modula-ui-icon-button {
+.modula-takeover__canvas-toolbar-viewport-btn.modula-ui-icon-button {
 	width: $mod-space-32;
 	min-width: $mod-space-32;
 	height: $mod-space-32;
@@ -138,7 +138,7 @@ $mod-canvas-toolbar-h: 46px;
 	}
 }
 
-.modula-gallery-takeover__canvas-toolbar-divider {
+.modula-takeover__canvas-toolbar-divider {
 	display: inline-block;
 	width: 1px;
 	height: $mod-space-24;

@@ -80,7 +80,7 @@ test('native mixed content survives editor save and reopen with anonymous order 
 	await gutter.press('Tab');
 	await save;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	await open(page);
 	const saved = await native(page, 'modula/read-gallery', { id });

@@ -90,14 +90,11 @@ export default function PreviewAddNewSplit({
 	}, [editor.takeover, rows]);
 
 	return (
-		<div
-			ref={wrapRef}
-			className="modula-gallery-takeover__preview-add-split"
-		>
-			<div className="modula-gallery-takeover__preview-add-split-inner">
+		<div ref={wrapRef} className="modula-takeover__preview-add-split">
+			<div className="modula-takeover__preview-add-split-inner">
 				<button
 					type="button"
-					className="modula-gallery-takeover__preview-add-split-main"
+					className="modula-takeover__preview-add-split-main"
 					onClick={handlePrimaryAddNew}
 				>
 					<Icon icon={plus} size={16} />
@@ -107,7 +104,7 @@ export default function PreviewAddNewSplit({
 				</button>
 				<button
 					type="button"
-					className="modula-gallery-takeover__preview-add-split-caret"
+					className="modula-takeover__preview-add-split-caret"
 					aria-expanded={menuOpen}
 					aria-haspopup="menu"
 					onClick={() => setMenuOpen((o) => !o)}
@@ -119,26 +116,23 @@ export default function PreviewAddNewSplit({
 				</button>
 			</div>
 			{menuOpen ? (
-				<ul
-					className="modula-gallery-takeover__preview-add-menu"
-					role="menu"
-				>
+				<ul className="modula-takeover__preview-add-menu" role="menu">
 					{menuGroups.map((group) => (
 						<li
 							key={group.id}
-							className="modula-gallery-takeover__preview-add-menu-group"
+							className="modula-takeover__preview-add-menu-group"
 							role="none"
 						>
 							{group.label ? (
 								<div
-									className="modula-gallery-takeover__preview-add-menu-group-label"
+									className="modula-takeover__preview-add-menu-group-label"
 									role="presentation"
 								>
 									{group.label}
 								</div>
 							) : null}
 							<ul
-								className="modula-gallery-takeover__preview-add-menu-group-list"
+								className="modula-takeover__preview-add-menu-group-list"
 								role="group"
 								aria-label={group.label || undefined}
 							>
@@ -166,15 +160,15 @@ export default function PreviewAddNewSplit({
 									return (
 										<li
 											key={row.id}
-											className="modula-gallery-takeover__preview-add-menu-item"
+											className="modula-takeover__preview-add-menu-item"
 											role="none"
 										>
 											<button
 												type="button"
 												className={
 													actionable
-														? 'modula-gallery-takeover__preview-add-menu-btn'
-														: 'modula-gallery-takeover__preview-add-menu-btn is-disabled'
+														? 'modula-takeover__preview-add-menu-btn'
+														: 'modula-takeover__preview-add-menu-btn is-disabled'
 												}
 												role="menuitem"
 												disabled={!actionable}
@@ -192,7 +186,7 @@ export default function PreviewAddNewSplit({
 												}}
 											>
 												<span
-													className="modula-gallery-takeover__preview-add-menu-icon"
+													className="modula-takeover__preview-add-menu-icon"
 													aria-hidden="true"
 												>
 													<Icon
@@ -200,13 +194,13 @@ export default function PreviewAddNewSplit({
 														size={15}
 													/>
 												</span>
-												<span className="modula-gallery-takeover__preview-add-menu-label-wrap">
-													<span className="modula-gallery-takeover__preview-add-menu-label">
+												<span className="modula-takeover__preview-add-menu-label-wrap">
+													<span className="modula-takeover__preview-add-menu-label">
 														{row.label}
 													</span>
 													{badge ? (
 														<span
-															className={`modula-gallery-takeover__preview-add-menu-badge is-${badge.variant}`}
+															className={`modula-takeover__preview-add-menu-badge is-${badge.variant}`}
 															aria-hidden="true"
 														>
 															{badge.text}

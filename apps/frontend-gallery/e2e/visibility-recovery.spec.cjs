@@ -351,7 +351,7 @@ test('saved lazy-loading choices survive preview and reopening and govern offscr
 		await toggle.click();
 		await saved;
 		await expect(
-			page.locator('.modula-gallery-takeover__topbar-save-status')
+			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveText('Saved');
 		await expect(page.locator('main .modula-item')).toHaveCount(6);
 		await expect(await openPerformance()).toBeChecked({ checked: lazy });
