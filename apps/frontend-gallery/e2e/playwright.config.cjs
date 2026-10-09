@@ -46,7 +46,8 @@ module.exports = defineConfig({
 		viewport: { width: 1440, height: 1000 },
 		deviceScaleFactor: 1,
 		reducedMotion: 'reduce',
-		trace: 'on',
+		trace:
+			process.env.MODULA_E2E_TRACE === 'on' ? 'on' : 'retain-on-failure',
 		screenshot: 'only-on-failure',
 	},
 });

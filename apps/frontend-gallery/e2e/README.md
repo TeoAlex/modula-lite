@@ -455,6 +455,11 @@ Outputs live under `.scratch/wordpress-e2e/<run>/`:
 - `cleanup.json`: final cleanup and activation restoration result.
 - Build logs: compiler output from both repositories.
 
+Traces are retained for failed tests by default. Set `MODULA_E2E_TRACE=on` when
+a focused run needs a passing trace as evidence, for example to inspect a
+performance filmstrip. JSON reports and the tests' explicit evidence attachments
+are still saved for passing tests.
+
 Use `npx playwright show-trace <path-to-trace.zip>` to inspect a failure. Traces
 include editor requests and local session information; keep the ignored evidence
 private. They contain no login password, and cleanup deletes the temporary user.
