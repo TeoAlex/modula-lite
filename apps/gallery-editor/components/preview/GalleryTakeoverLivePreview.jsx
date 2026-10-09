@@ -7,7 +7,6 @@ import {
 	GalleryPreviewAdminActionsContext,
 	GalleryPreviewEagerLayoutsContext,
 	isEmbeddedGalleryItemRow,
-	isVideoGalleryItem,
 } from 'gallery-shared/preview';
 import FreeformEditorLayout from './FreeformEditorLayout';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
@@ -21,6 +20,7 @@ import { useWatermarkPreviewSelection } from '../../context/WatermarkPreviewSele
 import { useGalleryPreviewTileSelection } from '../../context/GalleryPreviewTileSelectionContext';
 import GalleryTakeoverPreviewChrome from './GalleryTakeoverPreviewChrome';
 import GalleryTakeoverPreviewEmptyState from './GalleryTakeoverPreviewEmptyState';
+import { galleryHasPreviewContent } from './galleryPreviewContent';
 import GalleryTakeoverPreviewUploadDropZone from './GalleryTakeoverPreviewUploadDropZone';
 import { useGalleryTakeoverLivePreviewController } from '../../hooks/useGalleryTakeoverLivePreviewController';
 import { PreviewItemPersistProvider } from '../../context/PreviewItemPersistContext';
@@ -264,12 +264,10 @@ function GalleryTakeoverLivePreviewMounted({
 		isLightboxPreview &&
 		(lightboxClickMode === 'fancybox' ||
 			lightboxClickMode === 'lightbox-prefer-url');
-	const isVideoGallery = galleryType === 'video';
-	const hasGalleryImages = hasGalleryPreviewImageRows(bootstrap?.items);
-	const hasGalleryVideos = hasGalleryPreviewVideoRows(bootstrap?.items);
-	const hasPreviewContent = isVideoGallery
-		? hasGalleryVideos
-		: hasGalleryImages;
+	const hasPreviewContent = galleryHasPreviewContent(
+		bootstrap?.items,
+		galleryType
+	);
 	const hoverSampleRow = pickFirstGalleryRowForHoverPreview(bootstrap?.items);
 
 	return (
@@ -442,44 +440,6 @@ function GalleryTakeoverLivePreviewMounted({
 			</GalleryPreviewAdminActionsContext.Provider>
 		</div>
 	);
-}
-
-/**
- * Whether bootstrap rows contain at least one video entry (URL or template row).
- *
- * @param {unknown[]} items
- * @return {boolean}
- */
-function hasGalleryPreviewVideoRows(items) {
-	if (!Array.isArray(items)) {
-		return false;
-	}
-	return items.some((row) => isVideoGalleryItem(row));
-}
-
-/**
- * Whether bootstrap rows currently contain at least one real image entry.
- *
- * @param {unknown[]} items
- * @return {boolean}
- */
-function hasGalleryPreviewImageRows(items) {
-	if (!Array.isArray(items)) {
-		return false;
-	}
-	return items.some((row) => {
-		if (!row || typeof row !== 'object') {
-			return false;
-		}
-		if (isEmbeddedGalleryItemRow(row)) {
-			return false;
-		}
-		return Boolean(
-			(typeof row.src === 'string' && row.src) ||
-				(typeof row.thumbnail === 'string' && row.thumbnail) ||
-				(typeof row.url === 'string' && row.url)
-		);
-	});
 }
 
 /**
