@@ -8,6 +8,26 @@ WordPress gallery product: one shared gallery runtime mounted from two hosts —
 The description of Modula operations an automation caller can discover, including premium operations that are currently locked. A locked operation can explain why it is unavailable without performing its requested effect.
 _Avoid_: Enabled extensions, executable tools (both are narrower)
 
+**AI Connect**:
+The feature that lets Claude and ChatGPT work with Modula on a customer's site through an AI Connect account. Unrelated to the existing Modula AI feature, which generates image text with its own API key.
+_Avoid_: Modula AI (that is the image-text feature), MCP integration
+
+**AI Connect gateway**:
+The single public endpoint (operated by Modula, outside this plugin) through which Claude and ChatGPT reach Modula abilities on customer sites. It identifies the caller by their AI Connect account and forwards each tool call to one Connected site, which still decides what is allowed.
+_Avoid_: Modula AI gateway, Modula MCP server (the site's MCP endpoint comes from the separate MCP Adapter plugin), proxy plugin
+
+**Connected site**:
+A site whose admin approved AI Connect for an AI Connect account, so the AI Connect gateway holds a credential for its Modula agent. A license activation does not make a site connected.
+_Avoid_: Activated site, licensed site
+
+**AI Connect account**:
+The gateway's own account, identified by an email address, that owns Connected sites. It is separate from the wp-modula.com customer account; it counts as Pro only while a Modula Pro license key linked to it is valid.
+_Avoid_: wp-modula.com account, customer account
+
+**Modula agent**:
+The dedicated WordPress user, with a role limited to Modula capabilities, that every AI tool call on a Connected site runs as. Content created through the gateway is authored by this user. It cannot change site-wide settings that require `manage_options`.
+_Avoid_: Bot user, AI admin
+
 **Modula upgrade suggestion**:
 A commercial recommendation accompanying a Modula operation result, either to unlock a requested premium feature or to suggest a premium feature after a successful free operation. Distinct from instructions to enable an owned extension, update an incompatible plugin, or obtain user permissions.
 _Avoid_: Availability error, activation notice, permission error
