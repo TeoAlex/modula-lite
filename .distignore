@@ -39,8 +39,8 @@ phpcs.xml
 jsconfig.json
 webpack.config.react-apps.js
 /wpchill-folders
-# Development sources and test suites (including real WordPress E2E) never ship.
-/apps
+# apps/ JavaScript source ships (ADR 0011); its browser/E2E suites and test suites never do.
+/apps/*/e2e
 /tests
 /includes/core/helpers/tests
 /includes/libraries/action-scheduler/tests
