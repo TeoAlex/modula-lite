@@ -271,7 +271,24 @@ add_action( 'user_register', static function ( $id ) {
 $modula_policy_lock    = get_option( 'modula_wordpress_e2e_lock' );
 $modula_policy_token   = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_RUN' ) : sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_RUN'] ?? '' ) );
 $modula_policy_profile = defined( 'WP_CLI' ) && WP_CLI ? getenv( 'MODULA_E2E_POLICY' ) : sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_MODULA_E2E_POLICY'] ?? '' ) );
+// Simulated entitlement stays request scoped. Pro reconciles enablement against the
+// current plan with update_option() on every load, so a simulated starter plan would
+// otherwise persist the reduced list over the site's saved extensions and change
+// every revision that hashes them.
+$modula_policy_keep_entitlement = static function () {
+	foreach ( array( 'modula_pro_current_plan', 'modula_pro_active_extensions' ) as $option ) {
+		add_filter(
+			'pre_update_option_' . $option,
+			static function ( $value, $old_value ) {
+				return $old_value;
+			},
+			PHP_INT_MAX,
+			2
+		);
+	}
+};
 if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_lock['run'] && 'settings-admission-loss' === $modula_policy_profile ) {
+	$modula_policy_keep_entitlement();
 	$modula_settings_entered = false;
 	add_filter(
 		'pre_option_modula_pro_current_plan',
@@ -297,6 +314,7 @@ if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_
 }
 if ( is_array( $modula_policy_lock ) && $modula_policy_token === $modula_policy_lock['run'] && in_array( $modula_policy_profile, array( 'baseline', 'unsupported', 'non-callable', 'partial', 'duplicate', 'plan-excluded', 'disabled', 'compound', 'folders-missing', 'recommendations-included' ), true ) ) {
 	// Establish an available control independently of the user's saved enablement.
+	$modula_policy_keep_entitlement();
 	add_filter(
 		'pre_option_modula_pro_current_plan',
 		static function () use ( $modula_policy_profile ) {

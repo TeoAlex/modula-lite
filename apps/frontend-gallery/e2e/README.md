@@ -639,6 +639,11 @@ The package bootstrap assertion uses the existing request-scoped `baseline`
 policy fixture to enable Albums under its included plan. This verifies actual
 packaged initialization even when the site's saved extensions are disabled;
 it does not change those saved options or the policies of subsequent scenarios.
+Every policy profile keeps `modula_pro_current_plan` and
+`modula_pro_active_extensions` read-only for its request: Pro reconciles saved
+enablement against the current plan on each load, so a simulated `starter`
+profile would otherwise persist its reduced list over the site's extensions and
+change every ability revision that hashes them.
 
 ### Creation, publication and durable recovery
 
