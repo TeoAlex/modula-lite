@@ -67,10 +67,10 @@ run writes `keep-going-failures.json` and exits non-zero if anything was
 recorded. Specs whose pre-check failed may fail as a consequence; triage from
 the first recorded failure.
 Add `--pro-only` to skip the Lite pass, for example when Lite already passed on
-the same code. Add `--without-storage` to skip the storage/offload family
-(`abilities-storage`, `abilities-cloud-jobs`, `abilities-cloud-image`: their
-pre-checks and specs). That family needs `wpchill-folders`, which the
-wordpress.org package excludes through `.distignore`.
+the same code. Do not judge `journey` from a `--pro-only` run: its Pro scenario
+continues the `visible` gallery state that the Lite pass saved.
+Specs for unreleased features are kept as backup in [`parked/`](parked/README.md).
+Playwright ignores that folder, and the runner skips their pre-checks.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including

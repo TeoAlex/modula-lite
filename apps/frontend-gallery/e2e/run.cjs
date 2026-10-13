@@ -51,15 +51,16 @@ let toleratedMode = null;
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
 // Skip the Lite pass, e.g. to re-check Pro after Lite passed on the same code.
 const modes = process.argv.includes('--pro-only') ? ['pro'] : ['lite', 'pro'];
-// Storage/offload needs wpchill-folders, which the wordpress.org package excludes (.distignore).
-const withoutStorage = process.argv.includes('--without-storage');
-const storageSpecs = [
-	'abilities-storage.spec.cjs',
-	'abilities-cloud-jobs.spec.cjs',
-	'abilities-cloud-image.spec.cjs',
-];
-if (withoutStorage && storageSpecs.includes(selectedSpec)) {
-	throw new Error('--without-storage cannot run a storage/offload spec.');
+/**
+ * Whether a family's pre-checks run: its spec is selected (or no spec is) and still lives here.
+ * Specs moved to parked/ are kept as backup; their pre-checks are skipped (see parked/README.md).
+ */
+function prechecksFor(...specs) {
+	return specs.some(
+		(spec) =>
+			(!selectedSpec || selectedSpec === spec) &&
+			fs.existsSync(path.join(__dirname, spec))
+	);
 }
 if (
 	process.argv.includes('--controlled-storage') &&
@@ -797,10 +798,7 @@ async function main() {
 						wordpress,
 					});
 				}
-				if (
-					(!selectedSpec && !withoutStorage) ||
-					selectedSpec === 'abilities-cloud-jobs.spec.cjs'
-				) {
+				if (prechecksFor('abilities-cloud-jobs.spec.cjs')) {
 					write(
 						`${mode}/abilities-cloud-jobs.json`,
 						wordpress('abilities-cloud-jobs', {
@@ -826,11 +824,10 @@ async function main() {
 				}
 
 				if (
-					(!selectedSpec && !withoutStorage) ||
-					[
+					prechecksFor(
 						'abilities-storage.spec.cjs',
-						'abilities-cloud-image.spec.cjs',
-					].includes(selectedSpec)
+						'abilities-cloud-image.spec.cjs'
+					)
 				) {
 					write(
 						`${mode}/abilities-storage.json`,
@@ -970,10 +967,7 @@ async function main() {
 						)
 					);
 				}
-				if (
-					!selectedSpec ||
-					selectedSpec === 'abilities-albums.spec.cjs'
-				) {
+				if (prechecksFor('abilities-albums.spec.cjs')) {
 					write(
 						`${mode}/abilities-albums.json`,
 						wordpress('abilities-albums', { MODULA_E2E_MODE: mode })
@@ -1042,12 +1036,7 @@ async function main() {
 								],
 						liteRoot,
 						null,
-						{
-							MODULA_E2E_MODE: mode,
-							MODULA_E2E_IGNORE_SPECS: withoutStorage
-								? storageSpecs.join(',')
-								: '',
-						}
+						{ MODULA_E2E_MODE: mode }
 					).catch((error) => tolerate('playwright', error));
 			} finally {
 				toleratedMode = null;

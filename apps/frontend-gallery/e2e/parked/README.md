@@ -1,0 +1,23 @@
+# Parked specs
+
+These specs cover features that the current release does not ship. They are
+kept as a backup. They do not run:
+
+- `playwright.config.cjs` ignores `**/parked/**`;
+- `run.cjs` runs a family's pre-checks only while its spec file is in the
+  parent folder (`prechecksFor()`);
+- `--spec` accepts only files in the parent folder.
+
+| Specs                                                                                           | Feature                      | Why parked                                                                         |
+| ----------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------- |
+| `album-*.spec.cjs`, `abilities-albums.spec.cjs`                                                 | New albums editor (takeover) | Only internal testers can use it, behind the `modula_album_takeover_ui` filter.    |
+| `abilities-storage.spec.cjs`, `abilities-cloud-jobs.spec.cjs`, `abilities-cloud-image.spec.cjs` | Folders storage/offload      | Needs `wpchill-folders`, which the wordpress.org package excludes (`.distignore`). |
+
+Known open issues while parked are in
+`.scratch/e2e-full-suite-regressions/issues/`: 07 (fixed), 09, and 10 for
+storage. In the 2026-10-13 run, `album-autosave-recovery` and
+`album-migrate-existing` failed in Pro.
+
+To restore a family, `git mv` its specs back to the parent folder. Its
+pre-checks then run again in the full suite. Their PHP and `.cjs` helpers were
+never moved.
