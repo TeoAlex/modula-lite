@@ -43,6 +43,11 @@ const proCompatibilityOnly = process.argv.includes(
 	'--abilities-pro-compatibility-only'
 );
 const foldersOnly = process.argv.includes('--abilities-folders-only');
+// Inventory mode: record per-mode pre-check and Playwright failures, keep running, fail at the end.
+const keepGoing = process.argv.includes('--keep-going');
+const keepGoingFailures = [];
+// The mode whose pre-checks and specs may fail without stopping; null outside that window.
+let toleratedMode = null;
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
 if (
 	process.argv.includes('--controlled-storage') &&
@@ -127,13 +132,41 @@ function write(name, data) {
 		mode: 0o600,
 	});
 }
+/**
+ * Under --keep-going, record a failure inside the tolerated mode window and return a marker the
+ * caller writes as its artifact. Setup, activation, restore, cleanup and interruption still throw.
+ */
+function tolerate(step, error) {
+	if (!keepGoing || !toleratedMode || interrupted) {
+		throw error;
+	}
+	const lines = String(error.message).split('\n');
+	const message = lines.find((line) => line.startsWith('Error:')) || lines[0];
+	keepGoingFailures.push({ mode: toleratedMode, step, message });
+	console.error(`[keep-going] ${toleratedMode} ${step}: ${message}`);
+	return { keepGoingFailure: true, step, message };
+}
 function wordpress(action, extra = {}, cliArgs = []) {
-	return require('./wordpress-driver.cjs').wordpress(
-		action,
-		extra,
-		cliArgs,
-		env
-	);
+	try {
+		return require('./wordpress-driver.cjs').wordpress(
+			action,
+			extra,
+			cliArgs,
+			env
+		);
+	} catch (error) {
+		return tolerate(action, error);
+	}
+}
+/** A pre-check helper module whose failure --keep-going may record. */
+function precheckModule(file) {
+	return async (...args) => {
+		try {
+			return await require(file)(...args);
+		} catch (error) {
+			return tolerate(file, error);
+		}
+	};
 }
 
 function revision(root) {
@@ -434,6 +467,7 @@ async function main() {
 						})
 					);
 				}
+				toleratedMode = mode;
 				if (
 					!selectedSpec ||
 					selectedSpec === 'gallery-business-operations.spec.cjs'
@@ -517,7 +551,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-freeform.cjs')({
+					await precheckModule('./abilities-freeform.cjs')({
 						wordpress,
 						write,
 						env,
@@ -527,7 +561,7 @@ async function main() {
 					});
 				}
 				if (selectedSpec === 'abilities-discovery.spec.cjs') {
-					await require('./abilities-provider-policy.cjs')({
+					await precheckModule('./abilities-provider-policy.cjs')({
 						wordpress,
 						write,
 						env,
@@ -584,14 +618,16 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-settings-commercial.cjs')({
-						wordpress,
-						write,
-						env,
-						mode,
-						password: operationsPassword,
-						runDir,
-					});
+					await precheckModule('./abilities-settings-commercial.cjs')(
+						{
+							wordpress,
+							write,
+							env,
+							mode,
+							password: operationsPassword,
+							runDir,
+						}
+					);
 				}
 				if (
 					!selectedSpec ||
@@ -663,7 +699,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-proofing.cjs')({
+					await precheckModule('./abilities-proofing.cjs')({
 						write,
 						env,
 						mode,
@@ -685,7 +721,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-css-ai.cjs')({
+					await precheckModule('./abilities-css-ai.cjs')({
 						write,
 						env,
 						mode,
@@ -714,7 +750,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-instagram-ai.cjs')({
+					await precheckModule('./abilities-instagram-ai.cjs')({
 						write,
 						env,
 						mode,
@@ -740,7 +776,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-watermark-video.cjs')({
+					await precheckModule('./abilities-watermark-video.cjs')({
 						write,
 						env,
 						mode,
@@ -767,7 +803,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-cloud-jobs.cjs')({
+					await precheckModule('./abilities-cloud-jobs.cjs')({
 						write,
 						env,
 						mode,
@@ -798,7 +834,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-storage.cjs')({
+					await precheckModule('./abilities-storage.cjs')({
 						write,
 						env,
 						mode,
@@ -806,7 +842,7 @@ async function main() {
 						runDir,
 					});
 					if (selectedSpec === 'abilities-storage.spec.cjs') {
-						await require('./abilities-organization.cjs')({
+						await precheckModule('./abilities-organization.cjs')({
 							wordpress,
 							write,
 							env,
@@ -835,7 +871,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-operations.cjs')({
+					await precheckModule('./abilities-operations.cjs')({
 						password: operationsPassword,
 						wordpress,
 						write,
@@ -857,7 +893,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-intake.cjs')({
+					await precheckModule('./abilities-intake.cjs')({
 						wordpress,
 						write,
 						env,
@@ -865,7 +901,7 @@ async function main() {
 						mode,
 						password: operationsPassword,
 					});
-					await require('./abilities-rejections.cjs')({
+					await precheckModule('./abilities-rejections.cjs')({
 						wordpress,
 						write,
 						env,
@@ -893,7 +929,7 @@ async function main() {
 							]
 						)
 					);
-					await require('./abilities-organization.cjs')({
+					await precheckModule('./abilities-organization.cjs')({
 						wordpress,
 						write,
 						env,
@@ -965,7 +1001,7 @@ async function main() {
 					);
 				}
 				if (selectedSpec === 'abilities-batch.spec.cjs') {
-					await require('./abilities-batch-commercial.cjs')({
+					await precheckModule('./abilities-batch-commercial.cjs')({
 						wordpress,
 						write,
 						env,
@@ -995,8 +1031,9 @@ async function main() {
 						liteRoot,
 						null,
 						{ MODULA_E2E_MODE: mode }
-					);
+					).catch((error) => tolerate('playwright', error));
 			} finally {
+				toleratedMode = null;
 				write(`${mode}/restoration.json`, wordpress('restore'));
 			}
 		}
@@ -1010,6 +1047,9 @@ async function main() {
 				debug = debugEvidence();
 			}
 			ownsLock = false;
+			if (keepGoing) {
+				write('keep-going-failures.json', keepGoingFailures);
+			}
 			if (
 				debug.databaseErrors ||
 				debug.warnings ||
@@ -1020,6 +1060,12 @@ async function main() {
 				throw new Error(
 					`New PHP or database diagnostics in debug.log; see ${runDir}/debug-log.json`
 				);
+			}
+			if (keepGoingFailures.length) {
+				console.error(
+					`${keepGoingFailures.length} tolerated failure(s); see ${runDir}/keep-going-failures.json`
+				);
+				process.exitCode = 1;
 			}
 		} finally {
 			fs.rmSync(path.join(runDir, 'auth.json'), { force: true });

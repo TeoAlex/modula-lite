@@ -59,6 +59,13 @@ that builds were reused. That is valid completion evidence when only PHP
 changed. Rebuild when JS, CSS or built assets changed. The default command (no
 `--spec`) runs the whole suite and is reserved for the level 3 triggers in
 [test selection](../../../docs/agents/testing.md).
+Add `--keep-going` to inventory failures in one lifecycle. After a mode is
+activated, a failing pre-check or helper is recorded and the remaining
+pre-checks still run. A Lite Playwright failure no longer prevents the Pro
+pass. Setup, activation, restore, cleanup and Ctrl-C still stop the run. The
+run writes `keep-going-failures.json` and exits non-zero if anything was
+recorded. Specs whose pre-check failed may fail as a consequence; triage from
+the first recorded failure.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including
