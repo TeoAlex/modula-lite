@@ -652,7 +652,7 @@ foreach ( $images as $index => $image ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -2071,6 +2071,7 @@ $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $ga
 $contents = array(
 	'visible' => $shortcode( 'visible' ),
 	'abilitySettings' => $shortcode( 'abilitySettings' ),
+	'freeform' => $shortcode( 'freeform' ),
 	'comments' => $shortcode( 'farOffscreen' ),
 	'lightboxCatalog' => $shortcode( 'lightboxCatalog' ),
 	'compactControls' => $shortcode( 'compactControls' ),

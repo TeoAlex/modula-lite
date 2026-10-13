@@ -5,7 +5,9 @@ const { wordpress } = require('./wordpress-driver.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
-const gallery = catalog.galleries.visible;
+// Custom Grid/Freeform rewrites settings and rows, so it owns a dedicated gallery
+// and page; the shared `visible` gallery stays Masonry for later specs.
+const gallery = catalog.galleries.freeform;
 
 async function settings(page, settingsPatch) {
 	return page.evaluate(
@@ -373,7 +375,7 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 		const visitor = await evidence.anonymous();
 		try {
 			const publicPage = await visitor.newPage();
-			await publicPage.goto(catalog.pages.visible);
+			await publicPage.goto(catalog.pages.freeform);
 			await assertDevicePaint(
 				publicPage.locator(`#modula-${gallery.id} .modula-freeform`),
 				saved.freeform.placements,
@@ -604,7 +606,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 		const visitor = await evidence.anonymous();
 		try {
 			const publicPage = await visitor.newPage();
-			await publicPage.goto(catalog.pages.visible);
+			await publicPage.goto(catalog.pages.freeform);
 			await assertDevicePaint(
 				publicPage.locator(`#modula-${gallery.id} .modula-freeform`),
 				saved.freeform.placements,
@@ -736,7 +738,7 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
-		await publicPage.goto(catalog.pages.visible);
+		await publicPage.goto(catalog.pages.freeform);
 		await assertDevicePaint(
 			publicPage.locator(`#modula-${gallery.id} .modula-freeform`),
 			saved.freeform.placements,
@@ -803,7 +805,7 @@ test('Freeform availability restores composition after a controlled Pro off and 
 			page.getByRole('option', { name: /^Freeform/ })
 		).toBeDisabled();
 		await page.keyboard.press('Escape');
-		await publicPage.goto(catalog.pages.visible);
+		await publicPage.goto(catalog.pages.freeform);
 		await expect(
 			publicPage.locator(
 				`#modula-${gallery.id} .modula-masonry-react .modula-item`
@@ -834,7 +836,7 @@ test('Freeform availability restores composition after a controlled Pro off and 
 	const restoredVisitor = await evidence.anonymous();
 	try {
 		const publicPage = await restoredVisitor.newPage();
-		await publicPage.goto(catalog.pages.visible);
+		await publicPage.goto(catalog.pages.freeform);
 		await assertDevicePaint(
 			publicPage.locator(`#modula-${gallery.id} .modula-freeform`),
 			placements,
@@ -1092,7 +1094,7 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
-		await publicPage.goto(catalog.pages.visible);
+		await publicPage.goto(catalog.pages.freeform);
 		const surface = publicPage.locator(
 			`#modula-${gallery.id} .modula-custom-grid`
 		);
@@ -1327,7 +1329,7 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
-		await publicPage.goto(catalog.pages.visible);
+		await publicPage.goto(catalog.pages.freeform);
 		const publicSurface = publicPage.locator(
 			`#modula-${gallery.id} .modula-freeform`
 		);
@@ -1632,7 +1634,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
-		await publicPage.goto(catalog.pages.visible);
+		await publicPage.goto(catalog.pages.freeform);
 		const publicSurface = publicPage.locator(
 			`#modula-${gallery.id} .modula-freeform`
 		);
@@ -1692,7 +1694,7 @@ test('Interaction guide fills the preview below a short catalog and keeps its bo
 	evidence,
 }) => {
 	await openEditor(page);
-	// The shared gallery serves later tests, including the other edition's run.
+	// The dedicated gallery serves later tests, including the other edition's run.
 	const original = await catalogRows(page);
 	const id = original[0].id;
 	await catalogRows(page, [

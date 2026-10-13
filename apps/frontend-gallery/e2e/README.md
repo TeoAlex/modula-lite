@@ -115,9 +115,9 @@ neighbors restored by one Undo. Lite also checks the locked Freeform option.
 Compatible Pro composes a six-occurrence mixed catalog (duplicate attachment,
 local video, content block and shortcode), checks transient overlap, Undo/Redo,
 cancellation, resize and extent growth/shrink, then saves/reopens the real editor
-and compares anonymous desktop geometry, stacking and duplicate lightbox order. It reuses the owned
-visible gallery and existing video fixture; editor guide and pointer controls
-must be absent publicly.
+and compares anonymous desktop geometry, stacking and duplicate lightbox order.
+It uses the dedicated `freeform` gallery and existing video fixture; editor guide
+and pointer controls must be absent publicly.
 Select `--grep 'Custom Grid guides'` for the shared Lite/Pro capture-loss
 regression. It holds native drag/resize across controlled capture loss before
 native mouse release, checks repeated terminal events, one-step history and
@@ -160,16 +160,16 @@ shared Lite/Pro Custom Grid journey checks settings debounce, completed edits
 while saving, queued item writes, one injected settings failure, an unrelated
 successful item save and recovery of the current document. Successful writes
 remain real; only acknowledgement timing and the single failed request are
-controlled. The source gallery is never used; all changes stay in the owned
-visible fixture and normal runner cleanup.
+controlled. The source gallery is never used; all changes stay in the dedicated
+`freeform` gallery and normal runner cleanup.
 The safe-release continuation uses `--grep 'Freeform prompt release'`. Pro checks
 short drag/resize with both capture-loss/release orders, pointer identity,
 repeated terminal events, one-step Undo/Redo and genuine cancellation, then real
 save/reopen and anonymous geometry. Starts and movement use browser mouse input;
 terminal ordering is deliberately dispatched to reproduce the observed
 `lostpointercapture` before `pointerup`. This controlled sequence is distinct
-from the separate native in-app Browser replay. It reuses the owned visible
-gallery, authentication, evidence and cleanup; the user's gallery is not a fixture.
+from the separate native in-app Browser replay. It uses the dedicated `freeform`
+gallery and the shared authentication, evidence and cleanup; the user's gallery is not a fixture.
 Freeform rows carry an optional gallery-local `freeformId`; legacy IDs are
 projected without read-time persistence, then pinned on writes. Presets retain
 the target composition, and `_modula_freeform_placements` carries dormant geometry
@@ -328,6 +328,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | Entry                                                             | Purpose                                                    |
 | ----------------------------------------------------------------- | ---------------------------------------------------------- |
 | `galleries.visible` / `pages.visible`                             | Beta masonry editor-to-visitor journey                     |
+| `galleries.freeform` / `pages.freeform`                           | Custom Grid/Freeform target, seeded like `visible`         |
 | `galleries.farOffscreen`                                          | Gallery below a 6,000px spacer                             |
 | `galleries.hiddenTab`                                             | Gallery inside an initially hidden tab panel               |
 | `galleries.hiddenSlider`                                          | Slider inside a separate initially hidden panel            |
@@ -367,6 +368,15 @@ The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seede
 settings, so its geometry does not depend on a preceding save test. The authoring
 journey deliberately keeps the same `visible` gallery across Lite and Pro and
 checks the previous mode's saved values before making another edit.
+
+Specs must not leave shared catalog galleries changed. The catalog is seeded once
+per run, Lite and Compatible Pro reuse it, and `restore` resets only options and
+plugin activation, never gallery meta, so a leaked setting or row reaches every
+later spec. A scenario that rewrites a gallery's layout, settings or rows uses a
+dedicated seeded entry (`abilitySettings`, `freeform`) or a gallery it creates and
+removes. A small toggle on a shared gallery saves the original first and restores
+it in `finally`, so a failed assertion cannot leak it. The `visible` journey's
+deliberate Lite-to-Pro continuation is the documented exception.
 
 The fixed originals are 1600×1200. Additional named derivatives are 320×240,
 640×480 and 1280×960. A 300×300 top-left crop guards against replacing
