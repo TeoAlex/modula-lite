@@ -94,9 +94,50 @@ export function getModulaLightboxItemElements(rootEl) {
 }
 
 /**
+ * Whether the event started on a link or button other than the tile's lightbox link.
+ *
+ * @param {EventTarget|null|undefined} target
+ * @param {HTMLElement}                hostEl
+ * @return {boolean}
+ */
+function isOtherTileControlTarget(target, hostEl) {
+	if (!(target instanceof Element)) {
+		return false;
+	}
+	const control = target.closest('a, button');
+	return (
+		Boolean(control) &&
+		hostEl.contains(control) &&
+		!control.classList.contains('modula-item-link')
+	);
+}
+
+/**
+ * The tile lightbox link under overlay content (caption, share row).
+ *
+ * The overlay paints above the link; hover-builder slots make its text
+ * hit-testable, so those clicks never reach the link itself.
+ *
+ * @param {Element} node
+ * @return {Element|null}
+ */
+function overlayContentTileLink(node) {
+	const tile = node.closest('.modula-item-content')?.closest('.modula-item');
+	return (
+		tile?.querySelector(
+			':scope > .modula-item-link, :scope > .modula-item-image-area > .modula-item-link'
+		) ?? null
+	);
+}
+
+/**
  * Resolve the tile link that should open the lightbox from a pointer/click event.
  * Falls back to elementFromPoint when pointer capture on a parent (Showcase
  * viewport drag) retargets the event away from `.modula-item-link`.
+ *
+ * Clicks on another control in the tile (inline share icons, caption links,
+ * buttons) never resolve: the host listener is native and may run before the
+ * control's React handler stops propagation.
  *
  * @param {Event}       event
  * @param {HTMLElement} hostEl
@@ -106,11 +147,15 @@ export function resolveModulaLightboxClickLink(event, hostEl) {
 	if (!hostEl) {
 		return null;
 	}
+	if (isOtherTileControlTarget(event?.target, hostEl)) {
+		return null;
+	}
 	const fromTarget = (node) => {
 		if (!node || !(node instanceof Element)) {
 			return null;
 		}
-		const link = node.closest('.modula-item-link');
+		const link =
+			node.closest('.modula-item-link') || overlayContentTileLink(node);
 		if (
 			!link ||
 			link.classList.contains('modula-simple-link') ||

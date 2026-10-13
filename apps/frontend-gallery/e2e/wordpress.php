@@ -620,7 +620,7 @@ foreach ( $images as $index => $image ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -682,6 +682,20 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	if ( 0 === strpos( $name, 'classicCreative' ) ) {
 		// Customer setup: eager Creative Gallery whose saved `columns` is not images per row.
 		$flat = array_merge( $flat, array( 'type' => 'creative-gallery', 'columns' => 6, 'enable_responsive' => 0, 'lazy_load' => 0 ) );
+	}
+	if ( 0 === strpos( $name, 'social' ) ) {
+		// Share icons over a lightbox tile: inline in the caption unless the bar is folded.
+		$flat = array_merge( $flat, array( 'lightbox' => 'fancybox', 'effect' => 'pufrobo', 'enableSocial' => 1, 'enableFacebook' => 1, 'socialDesktopCollapsed' => 'socialFolded' === $name ? 1 : 0 ) );
+		if ( 'socialCreative' === $name ) {
+			$flat['type'] = 'creative-gallery';
+		}
+		if ( 'socialBelow' === $name ) {
+			$flat['effect'] = 'under';
+		}
+		if ( 'socialHoverBuilder' === $name ) {
+			// Hover-builder slots make title / caption / share row hit-testable.
+			$flat['hover_builder'] = array( 'cardTreatment' => 'zoom' );
+		}
 	}
 	update_post_meta( $id, 'modula-settings', $flat );
 	$rows = 'editedResponsive' === $name ? array( array_merge( $images[0], array( 'id' => $attachments[7]['id'] ) ) ) : $images;
@@ -2061,6 +2075,7 @@ $contents = array(
 	'classic' => $shortcode( 'classic' ),
 	'classicCreativeSingle' => $shortcode( 'classicCreativeSingle' ),
 	'classicCreative' => $shortcode( 'classicCreative' ),
+	'socialSharing' => $shortcode( 'socialMasonry' ) . $shortcode( 'socialCreative' ) . $shortcode( 'socialBelow' ) . $shortcode( 'socialFolded' ) . $shortcode( 'socialHoverBuilder' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
 	'filterDefault' => $shortcode( 'filterDefault' ) . $shortcode( 'filterFallback' ),
 	'filterServer' => $shortcode( 'filterServer' ),

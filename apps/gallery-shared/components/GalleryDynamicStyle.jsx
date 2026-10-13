@@ -602,6 +602,8 @@ export default function GalleryDynamicStyle() {
 		}
 
 		css += `${root} .modula-video-tile-preview{position:absolute;inset:0;z-index:1;pointer-events:auto;}`;
+		// The hover-media shell sits above a lightbox link; the full-tile preview must not take its clicks.
+		css += `${root} .modula-item-link ~ .modula-item-hover-media .modula-video-tile-preview{pointer-events:none;}`;
 		css += `${root} .modula-video-tile-preview__media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;}`;
 		css += `${root} .modula-video-tile-preview.is-active ~ .modula-video-icon,${root} .modula-video-tile-preview.is-autoplay ~ .modula-video-icon{opacity:0;}`;
 

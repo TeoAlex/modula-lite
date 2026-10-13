@@ -30,6 +30,12 @@
 	inset: 0;
 }
 
+/* Shell one above the link's z-index 5 so share icons get hits (index.scss). */
+.modula .modula-items .modula-item.modula-caption-below-image .modula-item-image-area > .modula-item-link ~ .modula-item-hover-media {
+	z-index: 6;
+	pointer-events: none;
+}
+
 .modula .modula-items .modula-item.modula-caption-below-image .modula-item-image-area {
 	position: relative;
 	width: 100%;
