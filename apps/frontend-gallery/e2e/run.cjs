@@ -49,8 +49,6 @@ const keepGoingFailures = [];
 // The mode whose pre-checks and specs may fail without stopping; null outside that window.
 let toleratedMode = null;
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
-// Skip the Lite pass, e.g. to re-check Pro after Lite passed on the same code.
-const modes = process.argv.includes('--pro-only') ? ['pro'] : ['lite', 'pro'];
 /**
  * Whether a family's pre-checks run: its spec is selected (or no spec is) and still lives here.
  * Specs moved to parked/ are kept as backup; their pre-checks are skipped (see parked/README.md).
@@ -60,18 +58,6 @@ function prechecksFor(...specs) {
 		(spec) =>
 			(!selectedSpec || selectedSpec === spec) &&
 			fs.existsSync(path.join(__dirname, spec))
-	);
-}
-if (
-	process.argv.includes('--controlled-storage') &&
-	(!nativeOnly ||
-		![
-			'abilities-storage.spec.cjs',
-			'abilities-cloud-jobs.spec.cjs',
-		].includes(selectedSpec))
-) {
-	throw new Error(
-		'--controlled-storage requires a focused storage/cloud-job spec and --abilities-native-only.'
 	);
 }
 const packageIndex = process.argv.indexOf('--pro-package');
@@ -127,9 +113,6 @@ const env = {
 	MODULA_E2E_WP_CLI: wpCli,
 	MODULA_E2E_WP_PATH: wpPath,
 	MODULA_E2E_RUN: run,
-	MODULA_E2E_CONTROLLED_STORAGE: process.argv.includes('--controlled-storage')
-		? '1'
-		: '',
 	MODULA_E2E_AI_RETIREMENT:
 		selectedSpec === 'abilities-ai-retirement.spec.cjs' ? '1' : '',
 	MODULA_E2E_RUN_DIR: runDir,
@@ -149,16 +132,25 @@ function write(name, data) {
  * Under --keep-going, record a failure inside the tolerated mode window and return a marker the
  * caller writes as its artifact. Setup, activation, restore, cleanup and interruption still throw.
  */
-function tolerate(step, error) {
+function tolerate(step, error, consequenceOf = null) {
 	if (!keepGoing || !toleratedMode || interrupted) {
 		throw error;
 	}
 	const lines = String(error.message).split('\n');
 	const message = lines.find((line) => line.startsWith('Error:')) || lines[0];
-	keepGoingFailures.push({ mode: toleratedMode, step, message });
-	console.error(`[keep-going] ${toleratedMode} ${step}: ${message}`);
+	keepGoingFailures.push({
+		mode: toleratedMode,
+		step,
+		message,
+		...(consequenceOf ? { consequenceOf } : {}),
+	});
+	const suffix = consequenceOf ? ` (after ${consequenceOf})` : '';
+	console.error(`[keep-going] ${toleratedMode} ${step}${suffix}: ${message}`);
 	return { keepGoingFailure: true, step, message };
 }
+// Helpers switch modes mid-pass; a failed switch or restore would leave later steps in the
+// wrong plugin state, so these actions always stop the run.
+const untoleratedActions = ['mode', 'restore'];
 function wordpress(action, extra = {}, cliArgs = []) {
 	try {
 		return require('./wordpress-driver.cjs').wordpress(
@@ -168,16 +160,22 @@ function wordpress(action, extra = {}, cliArgs = []) {
 			env
 		);
 	} catch (error) {
+		if (untoleratedActions.includes(action)) {
+			throw error;
+		}
 		return tolerate(action, error);
 	}
 }
 /** A pre-check helper module whose failure --keep-going may record. */
 function precheckModule(file) {
 	return async (...args) => {
+		const recordedBefore = keepGoingFailures.length;
 		try {
 			return await require(file)(...args);
 		} catch (error) {
-			return tolerate(file, error);
+			// A helper usually fails on the marker of a step it called and that was already recorded.
+			const cause = keepGoingFailures[recordedBefore];
+			return tolerate(file, error, cause ? cause.step : null);
 		}
 	};
 }
@@ -463,7 +461,7 @@ async function main() {
 		}
 		const operationsPassword = env.MODULA_E2E_PASSWORD;
 		delete env.MODULA_E2E_PASSWORD;
-		for (const mode of modes) {
+		for (const mode of ['lite', 'pro']) {
 			fs.mkdirSync(path.join(runDir, mode), { recursive: true });
 			try {
 				write(
@@ -1065,8 +1063,11 @@ async function main() {
 				);
 			}
 			if (keepGoingFailures.length) {
+				const primary = keepGoingFailures.filter(
+					(failure) => !failure.consequenceOf
+				).length;
 				console.error(
-					`${keepGoingFailures.length} tolerated failure(s); see ${runDir}/keep-going-failures.json`
+					`${primary} tolerated failure(s), ${keepGoingFailures.length - primary} consequence(s); see ${runDir}/keep-going-failures.json`
 				);
 				process.exitCode = 1;
 			}

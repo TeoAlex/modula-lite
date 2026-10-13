@@ -22,3 +22,8 @@ storage. In the 2026-10-13 run, `album-autosave-recovery` and
 To restore a family, `git mv` its specs back to the parent folder. Its
 pre-checks then run again in the full suite. Their PHP and `.cjs` helpers were
 never moved.
+
+`abilities-controlled-storage.php` is the MU fixture of the removed
+`--controlled-storage` option (a simulated storage provider for the storage
+specs). Restoring that option also needs its runner and `wordpress.php`
+plumbing from git history (removed after `ffadf780`).

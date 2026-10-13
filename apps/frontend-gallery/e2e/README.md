@@ -66,9 +66,6 @@ pass. Setup, activation, restore, cleanup and Ctrl-C still stop the run. The
 run writes `keep-going-failures.json` and exits non-zero if anything was
 recorded. Specs whose pre-check failed may fail as a consequence; triage from
 the first recorded failure.
-Add `--pro-only` to skip the Lite pass, for example when Lite already passed on
-the same code. Do not judge `journey` from a `--pro-only` run: its Pro scenario
-continues the `visible` gallery state that the Lite pass saved.
 Specs for unreleased features are kept as backup in [`parked/`](parked/README.md).
 Playwright ignores that folder, and the runner skips their pre-checks.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
@@ -1433,11 +1430,11 @@ official WordPress 6.9 source; it remains component-only evidence.
 
 ### Storage/transfer ownership remediation (tickets 03/04)
 
-Use `--skip-build --abilities-native-only --controlled-storage --spec abilities-cloud-jobs.spec.cjs`
-and then the same command with `abilities-storage.spec.cjs`. Serialize these runs.
-The controlled option requires native-only mode with one of those two specs;
-no frontend build/browser is selected. The existing owned actor, catalog, site
-lock, official MCP transport, debug-log delta and cleanup remain authoritative.
+Parked since 2026-10-13: the storage specs are in [`parked/`](parked/README.md),
+and the `--controlled-storage` option was removed with them. Its MU fixture is
+kept as `parked/abilities-controlled-storage.php`; the runner and
+`wordpress.php` plumbing that installed and cleaned it can be recovered from git
+history. The description below records what that coverage did.
 
 A temporary MU fixture exposes one synthetic connection only for the run token.
 Its HTTP substitute stores objects under the owned uploads subtree, implements
@@ -1463,9 +1460,9 @@ update. The paid method implementations remain private to Pro.
 
 ### Bound/Collection ownership remediation (tickets 05/06)
 
-Run `--skip-build --abilities-native-only --controlled-storage --spec abilities-storage.spec.cjs`
-for bound galleries and then `--skip-build --abilities-native-only --spec abilities-media.spec.cjs`
-for Collections/Favorites. Serialize the two runs. Bound coverage now uses the
+Parked since 2026-10-13 (see above): bound galleries were covered by
+`abilities-storage.spec.cjs` and Collections/Favorites by
+`abilities-media.spec.cjs`, both now in `parked/`. Bound coverage used the
 same controlled provider for source reads, explicit remote ingest, source revisions,
 creation and hide/restore. The native-only selection also executes authenticated
 official MCP Collection CRUD/member calls; it does not launch editor/visitor tests.
