@@ -31,7 +31,7 @@ class Shortcode {
 	 */
 	public function __construct( $register_shortcode = true ) {
 		$this->item_processor = new \Modula_Item_Data_Processor();
-		add_filter( 'modula_shortcode_item_data', array( '\Modula_Item_Data_Processor', 'prepare_beta_responsive_images' ), 95, 3 );
+		add_filter( 'modula_shortcode_item_data', array( '\Modula_Item_Data_Processor', 'prepare_beta_responsive_images' ), 95, 4 );
 
 		if ( ! $register_shortcode ) {
 			return;
