@@ -296,6 +296,8 @@ export default function GalleryDynamicStyle() {
 		css += `${root} .modula-item.modula-caption-below-image{display:flex;flex-direction:column;min-width:0;overflow:visible;}`;
 		css += `${root} .modula-item.modula-caption-below-image .modula-item-image-area>.modula-item-hover-media{position:relative;display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;transform-origin:center center;z-index:0;}`;
 		css += `${root} .modula-item.modula-caption-below-image .modula-item-image-area>.modula-item-hover-media:has(.modula-item-picture-stack--fill-parent){position:absolute;inset:0;}`;
+		// Mirrors _caption-below-image.scss: shell above the lightbox link so inline share icons get hits.
+		css += `${root} .modula-item.modula-caption-below-image .modula-item-image-area>.modula-item-link~.modula-item-hover-media{z-index:6;pointer-events:none;}`;
 		css += `${root} .modula-item.modula-caption-below-image.modula-caption-below-image--fixed-tile{height:100%;min-height:0;}`;
 		css += `${root} .modula-item.modula-caption-below-image .modula-item-image-area{position:relative;width:100%;overflow:hidden;}`;
 		css += `${root} .modula-item.modula-caption-below-image.modula-caption-below-image--fixed-tile .modula-item-image-area:not(.modula-uniform-grid__media){flex:1 1 0;min-height:0;}`;

@@ -685,16 +685,20 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	}
 	if ( 0 === strpos( $name, 'social' ) ) {
 		// Share icons over a lightbox tile: inline in the caption unless the bar is folded.
-		$flat = array_merge( $flat, array( 'lightbox' => 'fancybox', 'effect' => 'pufrobo', 'enableSocial' => 1, 'enableFacebook' => 1, 'socialDesktopCollapsed' => 'socialFolded' === $name ? 1 : 0 ) );
+		// No compact popover: it replaces the overlay caption and hides the inline row.
+		$flat = array_merge( $flat, array( 'lightbox' => 'fancybox', 'effect' => 'pufrobo', 'enableSocial' => 1, 'enableFacebook' => 1, 'socialDesktopCollapsed' => 'socialFolded' === $name ? 1 : 0, 'compact_caption_popover' => 0 ) );
 		if ( 'socialCreative' === $name ) {
 			$flat['type'] = 'creative-gallery';
 		}
 		if ( 'socialBelow' === $name ) {
-			$flat['effect'] = 'under';
+			// The `under` preset hides the share slot; show it like the editor would.
+			// A sourcePresetId keeps the builder from being re-migrated from `effect`.
+			$flat['effect']        = 'under';
+			$flat['hover_builder'] = array( 'sourcePresetId' => 'e2e-below-share', 'socialVisibility' => 'always' );
 		}
 		if ( 'socialHoverBuilder' === $name ) {
 			// Hover-builder slots make title / caption / share row hit-testable.
-			$flat['hover_builder'] = array( 'cardTreatment' => 'zoom' );
+			$flat['hover_builder'] = array( 'sourcePresetId' => 'e2e-zoom', 'cardTreatment' => 'zoom' );
 		}
 	}
 	update_post_meta( $id, 'modula-settings', $flat );

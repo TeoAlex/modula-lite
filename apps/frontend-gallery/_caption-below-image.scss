@@ -75,6 +75,17 @@
 	z-index: 2;
 }
 
+/*
+ * The in-image figc only carries the inline share row here. Fill the image so
+ * hover-builder slot positions (percent of the figc) land inside it instead of
+ * collapsing onto the top edge, half clipped and under the lightbox link.
+ * !important: the PHP SSR below-caption rule further down forces
+ * `height: auto !important` on every `.modula-item-content > .figc`.
+ */
+.modula .modula-items .modula-item.modula-caption-below-image .modula-item-image-area .modula-item-content > .figc {
+	height: 100% !important;
+}
+
 .modula .modula-items .modula-item.modula-caption-below-image .modula-item-image-area .modula-item-picture:not(.modula-item-picture--focal-crop) {
 	position: relative;
 	inset: auto;
