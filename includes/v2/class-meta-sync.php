@@ -232,9 +232,42 @@ class Meta_Sync {
 		if ( is_array( $settings ) ) {
 			self::sync_settings_v2( $post_id, $settings );
 		}
-		if ( is_array( $images ) ) {
+		if ( is_array( $images ) && ! self::images_v2_matches_v1( $post_id, $images ) ) {
 			self::sync_images_v2( $post_id, $images );
 		}
+	}
+
+	/**
+	 * Whether the stored v2 rows already derive exactly these modula-images rows.
+	 *
+	 * A post save that left modula-images unchanged (a date-only Quick Edit, a title
+	 * rename) must not rebuild v2 from v1: the v1 attribute allowlist drops v2-only keys.
+	 * Skipping also skips `modula_v2_images_before_save`, which then has nothing new to
+	 * transform. Any mismatch (including read-side repairs) falls back to the rebuild.
+	 *
+	 * @param int                              $post_id Gallery post ID.
+	 * @param array<int, array<string, mixed>> $images  Stored modula-images rows.
+	 * @return bool True when v2 is already in sync with modula-images.
+	 */
+	private static function images_v2_matches_v1( $post_id, array $images ): bool {
+		$stored = self::read_images_v2_catalog( $post_id );
+		// Title/description kses output is slashed; update_post_meta stores it unslashed.
+		return array() !== $stored && wp_unslash( self::project_v1_image_rows( $stored ) ) === $images;
+	}
+
+	/**
+	 * Image rows as a catalog write stores them in modula-images.
+	 *
+	 * @param array<int, array<string, mixed>> $normalized Normalized v2 rows (images + embedded).
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function project_v1_image_rows( array $normalized ): array {
+		$v1_rows = Images\Adapter::extract_v1_image_rows_from_mixed( $normalized );
+		if ( ! class_exists( 'Modula_Gallery_Upload', false ) ) {
+			return $v1_rows;
+		}
+		$upload = \Modula_Gallery_Upload::get_instance();
+		return $upload ? $upload->sanitize_modula_images_list( $v1_rows ) : $v1_rows;
 	}
 
 	/**
@@ -393,14 +426,7 @@ class Meta_Sync {
 		if ( is_wp_error( $normalized ) ) {
 			return $normalized;
 		}
-		$v1_rows = Images\Adapter::extract_v1_image_rows_from_mixed( $normalized );
-
-		if ( class_exists( 'Modula_Gallery_Upload', false ) ) {
-			$upload = \Modula_Gallery_Upload::get_instance();
-			if ( $upload ) {
-				$v1_rows = $upload->sanitize_modula_images_list( $v1_rows );
-			}
-		}
+		$v1_rows = self::project_v1_image_rows( $normalized );
 
 		self::$internal_modula_images_write = true;
 		try {

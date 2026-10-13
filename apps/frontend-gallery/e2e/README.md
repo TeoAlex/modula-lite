@@ -101,6 +101,9 @@ Edit publication dates, sparse saves, identity/content preservation, date orderi
 and explicit Scheduled status. A run-owned actor/header scopes the test site's
 Europe/Bucharest timezone while the browser uses America/Los_Angeles; existing
 site options are not overwritten. Winter and summer dates exercise UTC conversion.
+A second case creates its own gallery, writes rows without focal/grid-lock keys and
+with a non-empty `videoSrc`, and checks a date-only Quick Edit leaves the stored rows
+unchanged; the gallery is deleted in `finally` (runner cleanup covers interruption).
 Use `--spec vimeo-showcase.spec.cjs` for Showcase URL/error handling, real
 modern import/save/reopen, legacy AJAX, native ability and authenticated MCP
 bounded resolution/replay. The temporary visitor fixture substitutes only Vimeo
