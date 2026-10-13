@@ -257,10 +257,6 @@ function expectPublicGroupedSettings(data, query, publicPasswordProtect) {
 		expect(data.value).toBeNull();
 		return;
 	}
-	// `group` is sanitize_key()-lowercased, so it never matches a camelCase group.
-	if (query.startsWith('?group=')) {
-		return;
-	}
 	// Only the credentials are private; the rest of the group stays public.
 	expect(data.passwordProtect).toEqual(publicPasswordProtect);
 }
@@ -316,6 +312,18 @@ test('unpublished galleries, v2 credential controls and sparse legacy settings r
 				query,
 				publicPasswordProtect
 			);
+		}
+		// `group` selects by exact name: lowercase groups still match, unknown ones return none.
+		for (const [group, expected] of [
+			['general', ['general']],
+			['passwordprotect', []],
+			['unknownGroup', []],
+		]) {
+			const response = await visitor.request.get(
+				`/wp-json${groupedRoute}?group=${group}`
+			);
+			expect(response.status()).toBe(200);
+			expect(Object.keys(await response.json())).toEqual(expected);
 		}
 		// Protected Beta galleries render a password form instead of the visitor
 		// bootstrap, so the unprotected gallery with retained credentials covers it.

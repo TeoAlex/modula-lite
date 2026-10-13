@@ -48,7 +48,8 @@ class Settings_Controller {
 				'group'  => array(
 					'required'          => false,
 					'type'              => 'string',
-					'sanitize_callback' => 'sanitize_key',
+					// Not sanitize_key(): it lowercases, and group names are camelCase (passwordProtect).
+					'sanitize_callback' => 'sanitize_text_field',
 					'description'       => __( 'Return only this group (e.g. lightbox, general).', 'modula-best-grid-gallery' ),
 				),
 				'groups' => array(
