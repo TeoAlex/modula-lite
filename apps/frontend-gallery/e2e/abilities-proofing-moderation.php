@@ -123,17 +123,15 @@ try {
 	modula_proof_assert( $stale_deletion === modula_proof_call( 'delete-proofing-selection', $stale ), 'Stale deletion replay.' );
 	add_filter( 'map_meta_cap', $lost_right, 10, 4 );
 	try {
-		modula_proof_assert(
-			is_wp_error(
-				wp_get_ability( 'modula/read-proofing-selection' )->execute(
-					array(
-						'id'           => $id,
-						'selection_id' => $selection_id,
-					)
-				)
-			),
-			'Inaccessible client read denied.'
+		// A denied client read explains the missing account access and discloses no selection data.
+		$denied_read = modula_proof_call(
+			'read-proofing-selection',
+			array(
+				'id'           => $id,
+				'selection_id' => $selection_id,
+			)
 		);
+		modula_proof_assert( 'rejected' === $denied_read['status'] && 'permission_denied' === ( $denied_read['blockers'][0]['reason'] ?? '' ) && ! array_key_exists( 'selection', $denied_read ), 'Inaccessible client read denied: ' . wp_json_encode( $denied_read ) );
 		$visible = modula_proof_call( 'list-proofing-selections', array( 'id' => $id ) );
 		modula_proof_assert( ! in_array( $selection_id, array_column( $visible['selections'], 'id' ), true ), 'List excludes inaccessible clients.' );
 		foreach ( array( $send['request_id'], $unlock['request_id'] ) as $request_id ) {
