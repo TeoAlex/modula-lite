@@ -1165,6 +1165,10 @@
 					{
 						"path": "general.type",
 						"neq": "template"
+					},
+					{
+						"path": "general.type",
+						"neq": "freeform"
 					}
 				]
 			}
