@@ -21,7 +21,7 @@ $bad   = modula_proof_call(
 		)
 	)
 );
-modula_proof_assert( 'rejected' === $bad['status'] && $count === count( $mail ), 'Wrong account recipient sends nothing.' );
+modula_proof_assert( 'rejected' === $bad['status'] && 'recipient_mismatch' === $bad['code'] && $count === count( $mail ), 'Wrong account recipient sends nothing: ' . wp_json_encode( $bad ) );
 // Use the configured Local mail sink for one real message, not a pre_wp_mail substitute.
 modula_proof_assert( false !== strpos( ini_get( 'sendmail_path' ), '127.0.0.1:10001' ), 'Expected dev Local SMTP sink.' );
 remove_filter( 'pre_wp_mail', $capture, 10 );
@@ -118,7 +118,9 @@ try {
 			'request_id' => $prefix . '-stale-selection',
 		)
 	);
-	modula_proof_assert( 'conflict' === modula_proof_call( 'delete-proofing-selection', $stale )['status'], 'Stale deletion refused.' );
+	$stale_deletion = modula_proof_call( 'delete-proofing-selection', $stale );
+	modula_proof_assert( 'conflict' === $stale_deletion['status'] && 'stale_revision' === $stale_deletion['code'], 'Stale deletion refused: ' . wp_json_encode( $stale_deletion ) );
+	modula_proof_assert( $stale_deletion === modula_proof_call( 'delete-proofing-selection', $stale ), 'Stale deletion replay.' );
 	add_filter( 'map_meta_cap', $lost_right, 10, 4 );
 	try {
 		modula_proof_assert(

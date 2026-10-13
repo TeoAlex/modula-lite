@@ -183,6 +183,19 @@ final class Proofing {
 		return $id > 0 && Update::can_update( $id );
 	}
 
+	/**
+	 * Context an executor records when it admits a request, before its transaction.
+	 * A failure rolls the transaction back, so later context writes are lost; recovery still needs the users.
+	 * An unknown row references no client yet: the executor's locked read rejects it or reports uncertainty,
+	 * and success records the clients it touched.
+	 *
+	 * @param array<string,mixed> $input
+	 * @return array<string,mixed> Proofing administration, selection and email context: proofing_users.
+	 */
+	public static function admission_context( string $name, array $input ): array {
+		return self::rejection_context( $name, $input ) ?? array( 'proofing_users' => array() );
+	}
+
 	/** Capture only resources referenced by a refused operation, without any Proofing effect. */
 	public static function rejection_context( string $name, array $input ): ?array {
 		if ( in_array( $name, Proofing_Clients::mutations(), true ) ) {
