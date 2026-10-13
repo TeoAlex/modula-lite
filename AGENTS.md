@@ -14,7 +14,7 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 
 ### Testing and E2E
 
-For every implementation ticket, read [test selection and E2E reuse](docs/agents/testing.md) before choosing validation. Assess existing coverage, reuse matching tests, and extend the shared suite when relevant behavior is missing. Record the choice, results, and any verification gaps in the ticket or completion report.
+For every implementation ticket, read [test selection and E2E reuse](docs/agents/testing.md) before choosing validation. Assess existing coverage, reuse matching tests, and extend the shared suite when relevant behavior is missing. Record the choice, results, and any verification gaps in the ticket or completion report. Level 0 checks (syntax, lint, unit) run automatically. Browser runs (real WordPress E2E and the isolated Playwright suites) start only when the maintainer asks for them or accepts your proposal. This also covers "run the full test suite" steps in skills. The guide defines the levels and when the full suite applies.
 
 ### Code
 

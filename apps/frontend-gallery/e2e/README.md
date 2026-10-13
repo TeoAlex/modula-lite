@@ -55,7 +55,10 @@ enabled on the Local site; with it disabled the editor shows one tile fewer.
 
 For quick iteration after building, use
 `npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records
-that builds were reused; use the default command for completion evidence.
+that builds were reused. That is valid completion evidence when only PHP
+changed. Rebuild when JS, CSS or built assets changed. The default command (no
+`--spec`) runs the whole suite and is reserved for the level 3 triggers in
+[test selection](../../../docs/agents/testing.md).
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including

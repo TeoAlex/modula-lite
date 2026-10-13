@@ -5,12 +5,65 @@ WordPress E2E suite is shared infrastructure for future work, beyond the fronten
 performance audit. Reuse its runner, fixture catalog, authentication, evidence,
 and cleanup; choose scenarios according to the ticket's acceptance criteria.
 
+**Browser runs need the maintainer's approval.** Level 0 checks run
+automatically. Every browser run (levels 1–3: the real WordPress runner and the
+isolated Playwright suites) starts only when the maintainer asks for it or
+accepts a proposal. Writing or extending specs needs no approval; running them
+does. This applies to skills such as `/implement` and `/tdd` too. In this
+repository their "run the tests" / "full test suite" steps mean level 0 unless
+the maintainer approves more.
+
+## Test levels
+
+| Level | When | What runs | Typical time |
+| --- | --- | --- | --- |
+| **0 — always** | Every change, automatically | `php -l` and WordPress PHPCS on changed PHP; ESLint/Prettier on changed JS; the Jest/PHP unit checks of the touched module (`npm run test:*`, `wpchill-folders/tests`) | seconds |
+| **1 — iteration** | Approved, while working | `npm run test:wordpress-browser -- --skip-build --spec <affected spec>`, or the isolated listing/editor suite | 1–3 min per spec |
+| **2 — ticket evidence** | Approved, at completion | The affected specs. Rebuild (omit `--skip-build`) only when JS/CSS/built assets changed; for PHP-only changes `--skip-build` is valid evidence | 2–5 min per spec |
+| **3 — full suite** | Approved, and only for an explicit trigger below | `npm run test:wordpress-browser` (rebuilds both plugins, every spec, Lite and Compatible Pro) | 30+ min |
+
+Level 3 triggers: before tagging a release; changes to the runner, fixtures or
+evidence helpers in `apps/frontend-gallery/e2e/` that every spec uses; shared
+settings serialization or migration (`Meta_Sync`, settings adapters, the field
+registry); shared webpack config or dependency upgrades; plugin bootstrap and
+activation. Any other change stays at level 2.
+
+### Proposing a browser run
+
+When the change has browser-observable behavior, propose the run, then wait for
+the answer:
+
+- the specs and the reason for each (red-before-fix and/or green after);
+- the level, and whether a rebuild is needed or `--skip-build` is enough;
+- the expected duration, from the table above;
+- what would remain unverified without the run.
+
+The maintainer can accept all, part or none of it. Without approval, finish the
+level 0 checks and record the proposal as an explicit verification gap in the
+ticket or completion report. Unattended (AFK) runs never start browser runs on
+their own.
+
+### Where to start
+
+These are starting points; confirm the coverage by reading the spec before
+proposing it.
+
+| Change area | Specs to consider |
+| --- | --- |
+| `includes/v2/abilities/` | The matching `abilities-<family>.spec.cjs` |
+| Gallery settings REST, the legacy `modulaSettings` field, credential redaction | `legacy-rest-credentials`, `gallery-business-operations` |
+| Gallery editor (`apps/gallery-editor/`, `apps/editor-shell/`) save/reopen | `journey`, `editor-shell-parity` |
+| Visitor rendering, layouts, lightbox, filters (`apps/frontend-gallery/`, `apps/gallery-shared/`) | `journey` plus the matching feature spec (`lightbox-*`, `filter-initial-state`, `slider-thumbnails`, `responsive-images`, `layout-stability`, …) |
+| Albums (Compatible Pro) | The matching `album-*.spec.cjs` |
+| E2E runner and shared fixtures | `evidence-lifecycle`, `fixture-isolation`, then level 3 |
+
 ## 1. Select the checks
 
 Before implementation, identify the changed observable behavior and inspect the
 existing tests that cover it. Record a brief validation choice in the ticket or
 work plan: existing coverage to run, a scenario to extend, or why a narrower check
-is sufficient. Apply this decision without adding a separate approval step.
+is sufficient. Choosing and writing the coverage needs no approval; running a
+browser suite follows the proposal rule above.
 
 | Behavior under change | Starting point |
 | --- | --- |
@@ -54,11 +107,10 @@ editor suite's configuration/specs for isolated UI checks.
 
 ## 3. Run and retain evidence
 
-Run the relevant focused scenarios while iterating. Before completion, verify the
-affected journeys against current built assets. Expand to the broader real
-WordPress suite when shared runtime, serialization, dependencies or lifecycle
-changes can affect multiple journeys; avoid repeating unrelated checks once
-appropriate validation has passed.
+Run level 0 continuously. Run the approved levels 1–2 for the affected specs; a
+spec that already passed on the current code and assets does not need repeating.
+Propose level 3 only for its listed triggers, and do not repeat it for later,
+unrelated tickets.
 
 The real WordPress runner is invoked from Lite and currently targets the existing
 Local dev installation shared by both plugin checkouts. Follow its README for
