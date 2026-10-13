@@ -24,7 +24,7 @@ function modula_cloud_retain_resource( array &$state, string $key, int $id ): vo
 	$last_query = strtok( (string) $wpdb->last_query, ' ' ) . ' ' . ( false !== strpos( (string) $wpdb->last_query, $key ) ? 'lock' : 'other' );
 	$error      = $wpdb->last_error;
 	$stored     = get_option( $key );
-	if ( $stored !== $state ) {
+	if ( ! modula_cloud_same_value( $stored, $state ) ) {
 		$facts = modula_cloud_option_facts( $key, $state, $stored ) + array(
 			'update_option_returned' => $updated,
 			'last_query'             => $last_query,
@@ -32,6 +32,13 @@ function modula_cloud_retain_resource( array &$state, string $key, int $id ): vo
 		);
 		throw new RuntimeException( 'Owned retained-resource context unconfirmed: ' . wp_json_encode( $facts ) );
 	}
+}
+/**
+ * Compare stored option data the way update_option() does. The lock keeps original site options,
+ * and some are objects (e.g. modula_pro_license_data), which `===` compares by instance, not by value.
+ */
+function modula_cloud_same_value( $actual, $expected ): bool {
+	return maybe_serialize( $actual ) === maybe_serialize( $expected );
 }
 /**
  * Locate a lock-state mismatch (refused write, stale options cache or another writer) by key names only.
@@ -51,10 +58,10 @@ function modula_cloud_option_facts( string $key, array $expected, $stored ): arr
 	$transactions = $wpdb->get_var( 'SELECT COUNT(*) FROM information_schema.innodb_trx WHERE trx_mysql_thread_id = CONNECTION_ID()' );
 	$wpdb->suppress_errors( $suppressed );
 	return array(
-		'db_matches_expected' => $db === $expected,
+		'db_matches_expected' => modula_cloud_same_value( $db, $expected ),
 		'db_differs'          => modula_cloud_differing_keys( $expected, $db ),
 		'db_autoload'         => is_array( $row ) ? $row['autoload'] : null,
-		'option_cache'        => false === $cached ? 'absent' : ( maybe_unserialize( $cached ) === $db ? 'matches_db' : 'differs_from_db' ),
+		'option_cache'        => false === $cached ? 'absent' : ( modula_cloud_same_value( maybe_unserialize( $cached ), $db ) ? 'matches_db' : 'differs_from_db' ),
 		'in_alloptions'       => array_key_exists( $key, wp_load_alloptions() ),
 		'in_notoptions'       => is_array( $notoptions ) && isset( $notoptions[ $key ] ),
 		'get_option_differs'  => modula_cloud_differing_keys( $expected, $stored ),
@@ -76,7 +83,7 @@ function modula_cloud_differing_keys( array $expected, $actual ) {
 	};
 	$differing = array();
 	foreach ( array_unique( array_merge( array_keys( $expected ), array_keys( $actual ) ) ) as $name ) {
-		if ( ( $expected[ $name ] ?? null ) !== ( $actual[ $name ] ?? null ) ) {
+		if ( ! modula_cloud_same_value( $actual[ $name ] ?? null, $expected[ $name ] ?? null ) ) {
 			$differing[ (string) $name ] = array(
 				'expected' => $shape( $expected[ $name ] ?? null ),
 				'actual'   => $shape( $actual[ $name ] ?? null ),
