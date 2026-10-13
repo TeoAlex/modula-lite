@@ -518,8 +518,7 @@ class Shortcode {
 			\Modula\V2\Modern_Gallery::is_pagination_mode_enabled( $flat )
 		);
 
-		$types_without_chrome = $this->get_types_without_filter_pagination_chrome();
-		$skips_chrome         = in_array( $type, $types_without_chrome, true );
+		$skips_chrome = \Modula\V2\Modern_Gallery::is_type_without_filter_pagination_chrome( (string) $type );
 
 		if ( $editor_preview ) {
 			$filtering_cfg['activeFilters'] = array();
@@ -602,15 +601,6 @@ class Shortcode {
 		}
 
 		return $this->apply_editor_preview_bootstrap( $gallery_data, $gallery_id, $type );
-	}
-
-	/**
-	 * Gallery types that disable filter/pagination chrome on the public frontend.
-	 *
-	 * @return array<int, string>
-	 */
-	private function get_types_without_filter_pagination_chrome() {
-		return array( 'slider', 'story', 'parallax-masonry', 'bnb', 'video', 'freeform' );
 	}
 
 	/**
