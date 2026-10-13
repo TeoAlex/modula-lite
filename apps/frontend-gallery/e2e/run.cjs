@@ -49,6 +49,18 @@ const keepGoingFailures = [];
 // The mode whose pre-checks and specs may fail without stopping; null outside that window.
 let toleratedMode = null;
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
+// Skip the Lite pass, e.g. to re-check Pro after Lite passed on the same code.
+const modes = process.argv.includes('--pro-only') ? ['pro'] : ['lite', 'pro'];
+// Storage/offload needs wpchill-folders, which the wordpress.org package excludes (.distignore).
+const withoutStorage = process.argv.includes('--without-storage');
+const storageSpecs = [
+	'abilities-storage.spec.cjs',
+	'abilities-cloud-jobs.spec.cjs',
+	'abilities-cloud-image.spec.cjs',
+];
+if (withoutStorage && storageSpecs.includes(selectedSpec)) {
+	throw new Error('--without-storage cannot run a storage/offload spec.');
+}
 if (
 	process.argv.includes('--controlled-storage') &&
 	(!nativeOnly ||
@@ -450,7 +462,7 @@ async function main() {
 		}
 		const operationsPassword = env.MODULA_E2E_PASSWORD;
 		delete env.MODULA_E2E_PASSWORD;
-		for (const mode of ['lite', 'pro']) {
+		for (const mode of modes) {
 			fs.mkdirSync(path.join(runDir, mode), { recursive: true });
 			try {
 				write(
@@ -786,7 +798,7 @@ async function main() {
 					});
 				}
 				if (
-					!selectedSpec ||
+					(!selectedSpec && !withoutStorage) ||
 					selectedSpec === 'abilities-cloud-jobs.spec.cjs'
 				) {
 					write(
@@ -814,7 +826,7 @@ async function main() {
 				}
 
 				if (
-					!selectedSpec ||
+					(!selectedSpec && !withoutStorage) ||
 					[
 						'abilities-storage.spec.cjs',
 						'abilities-cloud-image.spec.cjs',
@@ -1030,7 +1042,12 @@ async function main() {
 								],
 						liteRoot,
 						null,
-						{ MODULA_E2E_MODE: mode }
+						{
+							MODULA_E2E_MODE: mode,
+							MODULA_E2E_IGNORE_SPECS: withoutStorage
+								? storageSpecs.join(',')
+								: '',
+						}
 					).catch((error) => tolerate('playwright', error));
 			} finally {
 				toleratedMode = null;

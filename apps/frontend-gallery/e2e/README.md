@@ -66,6 +66,11 @@ pass. Setup, activation, restore, cleanup and Ctrl-C still stop the run. The
 run writes `keep-going-failures.json` and exits non-zero if anything was
 recorded. Specs whose pre-check failed may fail as a consequence; triage from
 the first recorded failure.
+Add `--pro-only` to skip the Lite pass, for example when Lite already passed on
+the same code. Add `--without-storage` to skip the storage/offload family
+(`abilities-storage`, `abilities-cloud-jobs`, `abilities-cloud-image`: their
+pre-checks and specs). That family needs `wpchill-folders`, which the
+wordpress.org package excludes through `.distignore`.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including

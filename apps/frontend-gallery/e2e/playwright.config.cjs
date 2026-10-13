@@ -10,6 +10,10 @@ if (!process.env.MODULA_E2E_RUN_DIR) {
 module.exports = defineConfig({
 	testDir: __dirname,
 	testMatch: '*.spec.cjs',
+	// run.cjs --without-storage: these specs read pre-check artifacts that are not produced.
+	testIgnore: (process.env.MODULA_E2E_IGNORE_SPECS || '')
+		.split(',')
+		.filter(Boolean),
 	workers: 1,
 	fullyParallel: false,
 	retries: 0,
