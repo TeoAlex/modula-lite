@@ -27,6 +27,15 @@ async function modal(page) {
 	return page.getByRole('dialog', { name: 'Video Playlist', exact: true });
 }
 const read = (page) => native(page, 'modula/read-gallery', { id: gallery.id });
+// The import writes video items into the shared `visible` gallery, which later specs
+// (visibility-recovery) expect with its seeded items. afterEach removes them on pass and failure.
+let removeImportedVideos = null;
+test.afterEach(async () => {
+	if (removeImportedVideos) {
+		await removeImportedVideos();
+		removeImportedVideos = null;
+	}
+});
 if (process.env.MODULA_E2E_MODE !== 'pro') {
 	(browserOnly ? test.skip : test)(
 		'Showcase remains a Compatible Pro video workflow',
@@ -111,6 +120,31 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 	}) => {
 		await open(page, context);
 		const before = await read(page);
+		const seededIds = new Set(before.items.map((item) => item.id));
+		removeImportedVideos = async () => {
+			const current = await read(page);
+			const importedIds = current.items
+				.map((item) => item.id)
+				.filter((id) => !seededIds.has(id));
+			if (!importedIds.length) {
+				return;
+			}
+			const removed = await native(
+				page,
+				'modula/update-gallery-videos',
+				{
+					id: gallery.id,
+					revision: current.gallery.revision,
+					request_id: run + '-vimeo-cleanup',
+					video_changes: importedIds.map((id) => ({
+						action: 'remove',
+						item_id: id,
+					})),
+				},
+				'POST'
+			);
+			expect(removed.status).toBe('succeeded');
+		};
 		const dialog = await modal(page);
 		await expect(
 			dialog.getByText(/public Vimeo Showcase URL/)
