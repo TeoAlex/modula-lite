@@ -1998,3 +1998,102 @@ test('MCP Freeform lifecycle keeps authored geometry through catalog, type and P
 		await evidence.closeVisitor(visitor);
 	}
 });
+
+// Computed frame of the first Freeform tile shell and its nested item.
+function freeformTileFrame(tiles) {
+	return tiles.first().evaluate((tile) => {
+		const item = tile.querySelector(':scope > .modula-item');
+		if (!item) {
+			return { missing: 'nested .modula-item' };
+		}
+		const shell = window.getComputedStyle(tile);
+		const inner = window.getComputedStyle(item);
+		return {
+			border: `${shell.borderTopWidth} ${shell.borderTopStyle} ${shell.borderTopColor}`,
+			radius: shell.borderTopLeftRadius,
+			shadow: shell.boxShadow,
+			overflow: shell.overflow,
+			innerBorder: inner.borderTopWidth,
+			innerShadow: inner.boxShadow,
+			innerRadius: inner.borderTopLeftRadius,
+			innerOverflow: inner.overflow,
+		};
+	});
+}
+
+test.describe('Freeform Style frame', () => {
+	test.skip(
+		process.env.MODULA_E2E_MODE !== 'pro',
+		'Freeform needs Compatible Pro'
+	);
+	test('Freeform tiles draw the Style frame once in the preview and on the visitor page', async ({
+		page,
+		evidence,
+	}) => {
+		await openEditor(page);
+		const { style: originalStyle } = await readSettings(page);
+		const framed = {
+			border: '2px solid rgb(255, 0, 0)',
+			radius: '12px',
+			shadow: 'rgb(51, 51, 51) 0px 0px 8px 0px',
+			// The rounded shell clips its content; its own shadow is never clipped.
+			overflow: 'hidden',
+			innerBorder: '0px',
+			innerShadow: 'none',
+			innerRadius: '0px',
+			innerOverflow: 'hidden',
+		};
+		const plain = {
+			border: expect.stringMatching(/^0px /),
+			radius: '0px',
+			shadow: 'none',
+			overflow: 'hidden',
+		};
+		const visitor = await evidence.anonymous();
+		try {
+			await settings(page, {
+				general: { type: 'freeform' },
+				style: {
+					borderSize: 2,
+					borderColor: '#ff0000',
+					borderRadius: 12,
+					shadowSize: 8,
+					shadowColor: '#333333',
+				},
+			});
+			await page.reload();
+			const previewTiles = page.locator(
+				'.modula-freeform [data-modula-freeform-item]'
+			);
+			await expect
+				.poll(() => freeformTileFrame(previewTiles))
+				.toEqual(framed);
+			await evidence.capture(page, 'freeform-style-frame-preview');
+
+			const publicPage = await visitor.newPage();
+			await publicPage.goto(catalog.pages.freeform);
+			const publicTiles = publicPage.locator(
+				`#modula-${gallery.id} .modula-freeform__tile`
+			);
+			await expect
+				.poll(() => freeformTileFrame(publicTiles))
+				.toEqual(framed);
+			await evidence.capture(publicPage, 'freeform-style-frame-visitor');
+
+			await settings(page, {
+				style: { borderSize: 0, borderRadius: 0, shadowSize: 0 },
+			});
+			await page.reload();
+			await expect
+				.poll(() => freeformTileFrame(previewTiles))
+				.toMatchObject(plain);
+			await publicPage.reload();
+			await expect
+				.poll(() => freeformTileFrame(publicTiles))
+				.toMatchObject(plain);
+		} finally {
+			await settings(page, { style: originalStyle });
+			await evidence.closeVisitor(visitor);
+		}
+	});
+});
