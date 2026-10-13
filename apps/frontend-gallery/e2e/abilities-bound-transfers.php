@@ -192,7 +192,7 @@ modula_storage_assert( 'in_progress' === $onloaded['status'], 'Onload admitted: 
 $changed_map = \WPChill\Folders\Rest\Source_Groups_Controller::provider_maps()->find_by_attachment( $transfer_ids[0] );
 modula_storage_assert( true === $store->put( $connection, $changed_map['key'], file_get_contents( $source ), 'image/jpeg' ), 'Owned remote source changed after queue admission.' );
 $source_conflict = $transfer_service->process_next_batch();
-modula_storage_assert( 'uncertain' === $source_conflict['status'] && 'remote_revision_conflict_inspect_effects' === $source_conflict['results'][0]['code'], 'Conditional source read detects provider change.' );
+modula_storage_assert( is_array( $source_conflict ) && 'uncertain' === ( $source_conflict['status'] ?? null ) && 'remote_revision_conflict_inspect_effects' === ( $source_conflict['results'][0]['code'] ?? null ), 'Conditional source read detects provider change: ' . wp_json_encode( $source_conflict ) . ( is_array( $source_conflict ) ? '' : '; retained job: ' . wp_json_encode( $transfer_service->retained_status( $onloaded['transfer']['id'] ?? '' ) ) ) );
 modula_storage_assert( true === $store->put( $connection, $changed_map['key'], $transfer_bytes[0], 'image/jpeg' ), 'Restore only test-owned remote source.' );
 $collision_file = $uploads['path'] . '/' . basename( $changed_map['key'] );
 modula_storage_assert( ! file_exists( $collision_file ), 'Owned collision filename must be unused.' );
