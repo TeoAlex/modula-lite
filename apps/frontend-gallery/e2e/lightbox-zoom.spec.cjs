@@ -5,6 +5,19 @@ const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
 const pro = process.env.MODULA_E2E_MODE === 'pro';
+// The test patches the shared farOffscreen gallery, which lightbox-on-demand reads in the
+// next mode. afterEach restores the changed keys on pass and failure without re-indenting the test.
+let restoreSharedGallery = null;
+test.afterEach(async () => {
+	if (restoreSharedGallery) {
+		await restoreSharedGallery();
+		restoreSharedGallery = null;
+	}
+});
+
+function pick(source, keys) {
+	return Object.fromEntries(keys.map((key) => [key, source[key]]));
+}
 
 async function pinch(page, image) {
 	const box = await image.boundingBox();
@@ -52,6 +65,21 @@ test('saved lightbox zoom master controls fitted-image gestures without changing
 				}),
 			{ id: gallery.id, data }
 		);
+	restoreSharedGallery = () =>
+		patch({
+			lightbox: pick(original.lightbox, [
+				'lightbox',
+				'toolbar',
+				'zoom',
+				'close',
+				'showNavigation',
+				'showThumbnails',
+				'clickSlide',
+			]),
+			...(pro
+				? { zoom: pick(original.zoom, ['enableZoom', 'zoomOnHover']) }
+				: {}),
+		});
 	await patch({
 		lightbox: {
 			lightbox: 'fancybox',
