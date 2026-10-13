@@ -328,6 +328,7 @@ The simplest way to install is to click on 'Plugins' then 'Add' and type 'Modula
 
 = 3.0.13 - 06.10.2026 =
 Changed: Internal release testing now verifies packaged Modula Pro builds and restores the test environment automatically.
+Fixed: The username required for Password Protect galleries is no longer included in public gallery settings.
 
 = 3.0.12 - 05.10.2026 =
 Fixed: Videos in Custom Grid galleries keep a normal tile size instead of stretching to the video’s pixel dimensions.

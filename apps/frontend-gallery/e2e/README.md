@@ -185,8 +185,9 @@ Use `--spec legacy-rest-credentials.spec.cjs` for anonymous and authenticated
 non-editor credential redaction on the core gallery REST field: individual and
 collection responses, view/embed contexts, `_fields`, per-gallery author access,
 disabled protection with retained credentials, and sparse legacy meta. It also
-checks v2 password redaction and unpublished access, Gutenberg block rendering,
-real Beta editor save/reopen, and Pro classic save plus wrong/correct visitor
+checks v2 password and username redaction (settings reads, the bootstrap route
+and visitor HTML) and unpublished access, Gutenberg block rendering, real Beta
+editor save/reopen, and Pro classic save plus wrong/correct visitor
 credentials. The runner seeds
 separate owned galleries and a secondary author per mode through the shared
 fixture action. Its private mode manifest contains an owned session cookie/nonce;

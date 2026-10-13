@@ -249,8 +249,9 @@ class Settings_Controller {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function redact_settings_for_public( array $data ) {
+		// Pro checks both values server-side; visitors type them, so no public client needs either.
 		if ( isset( $data['passwordProtect'] ) && is_array( $data['passwordProtect'] ) ) {
-			unset( $data['passwordProtect']['password'] );
+			unset( $data['passwordProtect']['password'], $data['passwordProtect']['passwordProtectUsername'] );
 		}
 		return $data;
 	}
