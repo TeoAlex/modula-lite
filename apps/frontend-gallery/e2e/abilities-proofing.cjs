@@ -30,6 +30,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 		assert.match(nonce, /^[a-f0-9]{10}$/);
 		const headers = () => ({
 			'X-WP-Nonce': nonce,
+			'MCP-Protocol-Version': '2025-06-18',
 			'X-Modula-E2E-Run': run,
 			...(session ? { 'Mcp-Session-Id': session } : {}),
 		});
@@ -56,13 +57,6 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 				name: 'mcp-adapter-execute-ability',
 				arguments: { ability_name: `modula/${name}`, parameters },
 			});
-			if (!fixture.available && result.isError === true) {
-				assert.match(
-					result.content[0].text,
-					/[Pp]ermission denied|[Aa]ccess denied/
-				);
-				return { denied: true };
-			}
 			let body = result.structuredContent;
 			if (!body) {
 				try {
@@ -70,11 +64,6 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 				} catch {
 					throw new Error(`${name}: ${result.content[0].text}`);
 				}
-			}
-			if (!fixture.available) {
-				return {
-					denied: result.isError === true || body.success === false,
-				};
 			}
 			assert.notEqual(result.isError, true, JSON.stringify(body));
 			assert.notEqual(body.success, false, JSON.stringify(body));
@@ -88,7 +77,11 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 
 		const target = { id: fixture.gallery.id };
 		if (!fixture.available) {
-			assert.equal((await call('read-proofing', target)).denied, true);
+			// Without the extension the ability returns a blocked explanation, not an error.
+			const blocked = await call('read-proofing', target);
+			assert.equal(blocked.status, 'rejected', JSON.stringify(blocked));
+			assert.equal(blocked.code, 'feature_unavailable');
+			assert.equal(blocked.proofing, undefined);
 			write(`${mode}/abilities-proofing-http.json`, {
 				...fixture,
 				http_passed: true,
