@@ -384,7 +384,7 @@ module.exports = async (context) => {
 			status: 'publish',
 			attachment_ids: [catalog.attachments[0].id],
 		});
-		assert.equal(created.status, 'succeeded');
+		assert.equal(created.status, 'succeeded', JSON.stringify(created));
 		const id = created.gallery.id;
 		assert.equal(
 			wordpress('abilities-freeform-own', {
@@ -410,7 +410,11 @@ module.exports = async (context) => {
 				createdRead
 			);
 		} else {
-			assert.equal(selected.status, 'succeeded');
+			assert.equal(
+				selected.status,
+				'succeeded',
+				JSON.stringify(selected)
+			);
 			assert.equal(
 				(await call('modula/read-gallery', { id })).gallery.settings
 					.general.type,
