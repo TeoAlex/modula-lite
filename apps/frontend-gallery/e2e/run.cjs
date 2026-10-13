@@ -394,7 +394,7 @@ async function main() {
 		if (
 			!foldersOnly &&
 			!proCompatibilityOnly &&
-			(!selectedSpec || selectedSpec === 'abilities-media.spec.cjs')
+			prechecksFor('abilities-media.spec.cjs')
 		) {
 			write('media-trash-fixture.json', wordpress('media-trash-prepare'));
 		}
@@ -919,10 +919,7 @@ async function main() {
 						password: operationsPassword,
 					});
 				}
-				if (
-					!selectedSpec ||
-					selectedSpec === 'abilities-media.spec.cjs'
-				) {
+				if (prechecksFor('abilities-media.spec.cjs')) {
 					write(
 						`${mode}/abilities-media.json`,
 						wordpress('abilities-media', { MODULA_E2E_MODE: mode })
