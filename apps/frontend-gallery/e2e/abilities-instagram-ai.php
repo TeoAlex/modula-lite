@@ -218,13 +218,15 @@ try {
 			$output['live_page'] = get_permalink( $live_page );
 			add_filter( 'pre_http_request', $deny_network );
 		}
+		// Owned placeholder account; $deny_network keeps it from reaching any provider.
+		$credential = static function () {
+			return 'owned-test-placeholder';
+		};
+		$expiry     = static function () {
+			return time() + 600;
+		};
 		add_filter( 'pre_option_modula_instagram_access_token', $credential );
-		add_filter(
-			'pre_option_modula_instagram_expiry_date',
-			static function () {
-				return time() + 600;
-			}
-		);
+		add_filter( 'pre_option_modula_instagram_expiry_date', $expiry );
 		$source = (string) ( 900000000 + $attachment );
 		update_post_meta( $attachment, 'modula_instagram_image_id', $source );
 		// This is an owned existing cache/media fixture, not a provider-success mock.
@@ -313,6 +315,8 @@ try {
 		$iginput['after']   = 'owned_missing_cursor';
 		$failed             = modula_ia_call( 'sync-instagram-gallery', $iginput );
 		modula_ia_assert( 'instagram_provider_unavailable' === $failed['code'], 'Provider errors cannot become empty successful syncs.' );
+		remove_filter( 'pre_option_modula_instagram_access_token', $credential );
+		remove_filter( 'pre_option_modula_instagram_expiry_date', $expiry );
 		$output['instagram_request'] = $synced['request_id'];
 	} elseif ( 'lite' === $mode ) {
 		$before_instagram = $reads;
