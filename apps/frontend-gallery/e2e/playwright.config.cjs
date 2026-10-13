@@ -16,9 +16,9 @@ module.exports = defineConfig({
 	fullyParallel: false,
 	retries: 0,
 	timeout: 90000,
-	// The complete Pro matrix includes over 100 serial editor/visitor and delayed-load
-	// checks. Keep individual deadlines strict while allowing the matrix to finish.
-	globalTimeout: 1200000,
+	// The complete Pro matrix runs over 160 serial editor/visitor and delayed-load checks
+	// (about 25 min on 2026-10-13). Keep individual deadlines strict while allowing it to finish.
+	globalTimeout: 2400000,
 	expect: { timeout: 15000 },
 	outputDir: path.join(
 		process.env.MODULA_E2E_RUN_DIR,
