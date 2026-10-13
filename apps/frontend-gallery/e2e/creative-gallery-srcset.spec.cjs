@@ -46,6 +46,8 @@ async function selectedCandidates(root) {
 				loading: img.loading,
 				candidate: selected ? selected.width : 0,
 				largest: Math.max(0, ...candidates.map((c) => c.width)),
+				// `sizes` describes the tile; a cover crop may overflow it.
+				tile: img.closest('.modula-item').getBoundingClientRect().width,
 				rendered: img.getBoundingClientRect().width,
 			};
 		})
@@ -110,13 +112,19 @@ for (const [name, count, label] of [
 				}
 			);
 			expect(images).toHaveLength(count);
+			expect(images[0].sizes).not.toMatch(/^auto\b/);
 			for (const image of images) {
-				expect(image.loading).not.toBe('lazy');
+				// Modula's lazy output is a bare `auto`. WordPress core may still
+				// lazy-load later content images and prefix `auto, `; the browser
+				// then measures the img box and ignores Modula's estimate.
 				expect(image.sizes).not.toBe('auto');
+				if (image.sizes.startsWith('auto,')) {
+					continue;
+				}
 				expect(image.candidate).toBeGreaterThanOrEqual(
 					Math.min(
 						image.largest,
-						image.rendered *
+						image.tile *
 							viewport.deviceScaleFactor *
 							minimumCoverage
 					)
