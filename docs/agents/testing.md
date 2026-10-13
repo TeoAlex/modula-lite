@@ -50,11 +50,11 @@ proposing it.
 
 | Change area | Specs to consider |
 | --- | --- |
-| `includes/v2/abilities/` | The matching `abilities-<family>.spec.cjs` |
+| `includes/v2/abilities/` | The matching `abilities-<family>.spec.cjs`. Albums, media and storage/offload specs are parked (see the albums row). |
 | Gallery settings REST, the legacy `modulaSettings` field, credential redaction | `legacy-rest-credentials`, `gallery-business-operations` |
 | Gallery editor (`apps/gallery-editor/`, `apps/editor-shell/`) save/reopen | `journey`, `editor-shell-parity` |
 | Visitor rendering, layouts, lightbox, filters (`apps/frontend-gallery/`, `apps/gallery-shared/`) | `journey` plus the matching feature spec (`lightbox-*`, `filter-initial-state`, `slider-thumbnails`, `responsive-images`, `layout-stability`, …) |
-| Albums (Compatible Pro) | The matching `album-*.spec.cjs` |
+| Albums (Compatible Pro) | Parked: the `album-*.spec.cjs` and `abilities-albums` specs are kept as backup in `apps/frontend-gallery/e2e/parked/` and do not run (new albums editor is internal only). See its README to restore them. |
 | E2E runner and shared fixtures | `evidence-lifecycle`, `fixture-isolation`, then level 3 |
 
 ## 1. Select the checks
