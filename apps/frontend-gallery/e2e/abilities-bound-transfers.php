@@ -97,7 +97,7 @@ if ( $modula_bound_enabled ) {
 	modula_storage_assert( true === $store->put( $connection, $size_key, file_get_contents( $source ), 'image/jpeg' ), 'Owned image-size sibling uploaded.' );
 	$remote_target = array( 'type' => 'remote_prefix', 'connection_id' => $connection_id, 'prefix' => $remote_prefix );
 	$remote_source = modula_storage_call( 'read-bind-target', array( 'target' => $remote_target ) );
-	modula_storage_assert( 2 === $remote_source['unknown_objects'] && array() === $remote_source['attachment_ids'], 'Remote source read never ingests and ignores generated size siblings.' );
+	modula_storage_assert( is_array( $remote_source ) && 2 === ( $remote_source['unknown_objects'] ?? null ) && array() === ( $remote_source['attachment_ids'] ?? null ), 'Remote source read never ingests and ignores generated size siblings: ' . wp_json_encode( is_wp_error( $remote_source ) ? $remote_source->get_error_code() . ': ' . $remote_source->get_error_message() : $remote_source ) );
 	$remote_bound = modula_storage_call( 'create-bound-gallery', array( 'request_id' => $prefix . '-remote-bound', 'revision' => $remote_source['revision'], 'target' => $remote_target, 'title' => $prefix . '-remote-bound', 'status' => 'draft' ) );
 	modula_storage_assert( 'succeeded' === ( $remote_bound['status'] ?? '' ), 'Explicit remote bound creation: ' . wp_json_encode( $remote_bound ) );
 	$remote_read = modula_storage_call( 'read-bound-gallery', array( 'id' => $remote_bound['gallery']['id'] ) );
