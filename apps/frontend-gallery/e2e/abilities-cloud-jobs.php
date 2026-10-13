@@ -16,11 +16,74 @@ function modula_cloud_call( $name, $input ) {
 	return $abilities[ 'modula/' . $name ]->execute( $input );
 }
 function modula_cloud_retain_resource( array &$state, string $key, int $id ): void {
+	global $wpdb;
 	$state['controlled_retained_ids'][] = $id;
-	update_option( $key, $state, false );
-	if ( get_option( $key ) !== $state ) {
-		throw new RuntimeException( 'Owned retained-resource context unconfirmed.' );
+
+	$updated = update_option( $key, $state, false );
+	// update_option() may return before querying, so record which query the error belongs to.
+	$last_query = strtok( (string) $wpdb->last_query, ' ' ) . ' ' . ( false !== strpos( (string) $wpdb->last_query, $key ) ? 'lock' : 'other' );
+	$error      = $wpdb->last_error;
+	$stored     = get_option( $key );
+	if ( $stored !== $state ) {
+		$facts = modula_cloud_option_facts( $key, $state, $stored ) + array(
+			'update_option_returned' => $updated,
+			'last_query'             => $last_query,
+			'last_db_error'          => $error,
+		);
+		throw new RuntimeException( 'Owned retained-resource context unconfirmed: ' . wp_json_encode( $facts ) );
 	}
+}
+/**
+ * Locate a lock-state mismatch (refused write, stale options cache or another writer) by key names only.
+ *
+ * @return array<string,mixed>
+ */
+function modula_cloud_option_facts( string $key, array $expected, $stored ): array {
+	global $wpdb;
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The diagnostic must read the stored row past the options cache.
+	$row        = $wpdb->get_row( $wpdb->prepare( "SELECT option_value, autoload FROM {$wpdb->options} WHERE option_name = %s", $key ), ARRAY_A );
+	$db         = is_array( $row ) ? maybe_unserialize( $row['option_value'] ) : null;
+	$cached     = wp_cache_get( $key, 'options' );
+	$notoptions = wp_cache_get( 'notoptions', 'options' );
+	// An unreadable information_schema is reported as unknown, not logged as a new site diagnostic.
+	$suppressed = $wpdb->suppress_errors( true );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Asks InnoDB whether this connection still has an open transaction.
+	$transactions = $wpdb->get_var( 'SELECT COUNT(*) FROM information_schema.innodb_trx WHERE trx_mysql_thread_id = CONNECTION_ID()' );
+	$wpdb->suppress_errors( $suppressed );
+	return array(
+		'db_matches_expected' => $db === $expected,
+		'db_differs'          => modula_cloud_differing_keys( $expected, $db ),
+		'db_autoload'         => is_array( $row ) ? $row['autoload'] : null,
+		'option_cache'        => false === $cached ? 'absent' : ( maybe_unserialize( $cached ) === $db ? 'matches_db' : 'differs_from_db' ),
+		'in_alloptions'       => array_key_exists( $key, wp_load_alloptions() ),
+		'in_notoptions'       => is_array( $notoptions ) && isset( $notoptions[ $key ] ),
+		'get_option_differs'  => modula_cloud_differing_keys( $expected, $stored ),
+		// Null when information_schema is not readable for this DB user.
+		'open_transaction'    => null === $transactions ? null : '0' !== (string) $transactions,
+	);
+}
+/**
+ * Top-level keys whose values differ, with element counts for lists, or the type of a non-array value.
+ *
+ * @return array<string,array{expected:int|string,actual:int|string}>|string
+ */
+function modula_cloud_differing_keys( array $expected, $actual ) {
+	if ( ! is_array( $actual ) ) {
+		return gettype( $actual );
+	}
+	$shape     = static function ( $value ) {
+		return is_array( $value ) ? count( $value ) : gettype( $value );
+	};
+	$differing = array();
+	foreach ( array_unique( array_merge( array_keys( $expected ), array_keys( $actual ) ) ) as $name ) {
+		if ( ( $expected[ $name ] ?? null ) !== ( $actual[ $name ] ?? null ) ) {
+			$differing[ (string) $name ] = array(
+				'expected' => $shape( $expected[ $name ] ?? null ),
+				'actual'   => $shape( $actual[ $name ] ?? null ),
+			);
+		}
+	}
+	return $differing;
 }
 try {
 	if ( ! empty( $state['controlled_storage'] ) ) {
