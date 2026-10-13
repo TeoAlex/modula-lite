@@ -247,6 +247,12 @@ test('Quick edit date change keeps stored rows outside the classic image attribu
 		'POST'
 	);
 	try {
+		// Catalog writes are limited to Beta galleries; use the listing's in-place Convert.
+		await api(
+			`/modula/v2/listing/${gallery.id}/convert-beta`,
+			undefined,
+			'POST'
+		);
 		const videoSrc = 'https://example.test/modula-e2e-row.mp4';
 		// Rows a REST/abilities write can store: no focal or grid-lock keys, and a
 		// value the classic attribute allowlist does not carry. Omitting attachment
