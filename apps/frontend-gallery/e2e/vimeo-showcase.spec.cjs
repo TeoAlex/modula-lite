@@ -179,7 +179,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await evidence.capture(page, 'showcase-import-reopened');
 		const visitor = await evidence.anonymous();
 		try {
-			// Only prove the existing Vimeo player handoff; provider playback needs live verification.
+			// Only prove the Vimeo handoff of the tile's autoplay preview (not a lightbox player);
+			// provider playback needs live verification.
 			await visitor.route('https://player.vimeo.com/video/**', (route) =>
 				route.fulfill({
 					contentType: 'text/html',
@@ -188,11 +189,20 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			);
 			const publicPage = await visitor.newPage();
 			await publicPage.goto(catalog.pages.visible);
-			const frame = publicPage
+			const tile = publicPage
 				.locator(
-					`#modula-${gallery.id} iframe[src*="player.vimeo.com/video/76979871"]`
+					`#modula-${gallery.id} .modula-item:has(iframe[src*="player.vimeo.com/video/76979871"])`
 				)
 				.first();
+			// Lazy tiles mount only near the viewport and stay 0px tall until then, which
+			// Playwright's own scrolling rejects. Earlier specs may leave fewer columns,
+			// placing the imported videos far below the fold.
+			await tile.evaluate((element) =>
+				element.scrollIntoView({ block: 'center' })
+			);
+			const frame = tile.locator(
+				'iframe.modula-video-tile-preview__media'
+			);
 			await expect(frame).toBeVisible();
 			await expect(frame).toHaveAttribute(
 				'src',
