@@ -47,6 +47,11 @@ final class Bearer_Auth {
 		if ( null === $token || ! self::is_oauth_route( self::requested_route() ) ) {
 			return $result;
 		}
+		// While connections are off: a 403 with the reason, not a 401, so the client keeps its tokens.
+		$off = Connection_Switch::unmet();
+		if ( $off ) {
+			return $off;
+		}
 		$grant = Oauth_Grants::authenticate( $token );
 		if ( is_wp_error( $grant ) ) {
 			return new \WP_Error( self::INVALID_TOKEN, $grant->get_error_message(), array( 'status' => 401 ) );
@@ -77,7 +82,7 @@ final class Bearer_Auth {
 		return $response;
 	}
 
-	/** The MCP route, on a site where OAuth is available: the only place a Bearer token counts. */
+	/** The MCP route, on a site that supports OAuth: the only place a Bearer token counts, even while connections are off. */
 	private static function is_oauth_route( string $route ): bool {
 		return Adapter::is_default_server_route( $route ) && null === Oauth::unmet();
 	}

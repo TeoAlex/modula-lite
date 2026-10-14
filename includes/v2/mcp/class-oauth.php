@@ -37,6 +37,14 @@ final class Oauth {
 		return null;
 	}
 
+	/**
+	 * Why clients cannot sign in now: what the site lacks first, then the Allow AI clients
+	 * to connect switch; null when they can. The endpoints and the consent screen follow it.
+	 */
+	public static function unavailable(): ?\WP_Error {
+		return self::unmet() ?? Connection_Switch::unmet();
+	}
+
 	/** The site itself is the authorization server. */
 	public static function issuer(): string {
 		return untrailingslashit( home_url() );
@@ -100,7 +108,7 @@ final class Oauth {
 			return $parse;
 		}
 		$document = self::discovery_documents()[ $path ] ?? null;
-		if ( null === $document || self::unmet() ) {
+		if ( null === $document || self::unavailable() ) {
 			return $parse;
 		}
 		header( 'Access-Control-Allow-Origin: *' );

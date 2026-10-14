@@ -94,9 +94,9 @@ final class Consent_Screen {
 	 * @param array{redirect_uris:string[]}|\WP_Error $client  The client, or why it cannot connect.
 	 */
 	private static function site_problem( array $request, $client ): ?string {
-		$unmet = Oauth::unmet();
-		if ( $unmet ) {
-			return $unmet->get_error_message();
+		$unavailable = Oauth::unavailable();
+		if ( $unavailable ) {
+			return $unavailable->get_error_message();
 		}
 		if ( is_wp_error( $client ) ) {
 			return $client->get_error_message();

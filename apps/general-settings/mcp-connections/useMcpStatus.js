@@ -103,6 +103,26 @@ export function useRegenerate() {
 }
 
 /**
+ * Turns Allow AI clients to connect on or off. The route answers with the fresh status,
+ * since OAuth availability follows the switch; the change also appears in the activity.
+ */
+export function useConnectionSwitch() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (enabled) =>
+			apiFetch({
+				path: `${BASE}/switch`,
+				method: 'POST',
+				data: { enabled },
+			}),
+		onSuccess: (status) => {
+			queryClient.setQueryData(STATUS_KEY, status);
+			return queryClient.invalidateQueries({ queryKey: ACTIVITY_KEY });
+		},
+	});
+}
+
+/**
  * Installs and activates, or only activates, the MCP Adapter.
  * Both routes answer with the fresh status, which replaces the cached one.
  *

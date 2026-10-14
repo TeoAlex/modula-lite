@@ -13,14 +13,15 @@ final class Requirements {
 	/**
 	 * Status for the current user. Reasons are codes; the panel words them.
 	 *
-	 * `oauth.reason` is the error code of what blocks signing in, or empty. `can_create_password`
-	 * says whether a Password connection, the fallback, can be created now. `clients` has the
-	 * shape Clients::options() documents.
+	 * `connections_enabled` is the Allow AI clients to connect switch. `oauth.reason` is the error
+	 * code of what blocks signing in, or empty. `can_create_password` says whether a Password
+	 * connection, the fallback, can be created now. `clients` has the shape Clients::options() documents.
 	 *
-	 * @return array{adapter:string,application_passwords:array{available:bool,reason:string},oauth:array{available:bool,reason:string},multisite:bool,wordpress:array{version:string,required:string},endpoint:string,can_install:bool,can_activate:bool,plugin_url:string,clients:array<int,array{id:string,label:string,steps:array<int,array{text:string,code?:string}>,cloud:bool,has_fallback:bool}>,can_create_password:bool}
+	 * @return array{connections_enabled:bool,adapter:string,application_passwords:array{available:bool,reason:string},oauth:array{available:bool,reason:string},multisite:bool,wordpress:array{version:string,required:string},endpoint:string,can_install:bool,can_activate:bool,plugin_url:string,clients:array<int,array{id:string,label:string,steps:array<int,array{text:string,code?:string}>,cloud:bool,install_url:?string,has_fallback:bool}>,can_create_password:bool}
 	 */
 	public static function status(): array {
 		return array(
+			'connections_enabled'   => Connection_Switch::is_on(),
 			'adapter'               => Adapter::state(),
 			'application_passwords' => self::application_passwords(),
 			'oauth'                 => self::oauth(),
@@ -40,7 +41,7 @@ final class Requirements {
 
 	/** @return array{available:bool,reason:string} */
 	public static function oauth(): array {
-		$unmet = Oauth::unmet();
+		$unmet = Oauth::unavailable();
 		return array(
 			'available' => null === $unmet,
 			'reason'    => null === $unmet ? '' : (string) $unmet->get_error_code(),

@@ -3,6 +3,7 @@
 namespace Modula\V2\Abilities;
 
 use Modula\V2\Mcp\Adapter;
+use Modula\V2\Mcp\Connection_Switch;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -142,6 +143,11 @@ final class Agent_Access {
 		if ( ! Adapter::is_default_server_route( $request->get_route() ) ) {
 			self::$frames[] = false;
 			return new \WP_Error( 'modula_agent_mcp_only', __( 'The Modula agent can only use Modula tools through MCP.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
+		}
+		$off = Connection_Switch::unmet();
+		if ( $off ) {
+			self::$frames[] = false;
+			return $off;
 		}
 		$ability        = self::called_ability( Adapter::default_server(), $request );
 		self::$frames[] = null !== $ability && self::allows( $ability );

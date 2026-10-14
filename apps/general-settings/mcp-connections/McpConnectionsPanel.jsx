@@ -4,9 +4,14 @@ import {
 	ExternalLink,
 	Notice,
 	Spinner,
+	ToggleControl,
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
-import { useAdapterAction, useMcpStatus } from './useMcpStatus';
+import {
+	useAdapterAction,
+	useConnectionSwitch,
+	useMcpStatus,
+} from './useMcpStatus';
 import ConnectClient from './ConnectClient';
 import ConnectionsList from './ConnectionsList';
 import ActivityLog from './ActivityLog';
@@ -65,10 +70,11 @@ export default function McpConnectionsPanel() {
 				</Notice>
 			) : (
 				<>
+					<ConnectionSwitch enabled={status.connections_enabled} />
 					<Requirements status={status} />
 					<ConnectClient
 						clients={status.clients}
-						oauthReady={status.oauth.available}
+						oauth={status.oauth}
 						passwordReady={status.can_create_password}
 					/>
 					<ConnectionsList
@@ -76,6 +82,48 @@ export default function McpConnectionsPanel() {
 					/>
 					<ActivityLog />
 				</>
+			)}
+		</div>
+	);
+}
+
+/**
+ * Allow AI clients to connect. Off refuses every connection but keeps them all,
+ * so turning it back on restores them without reconnecting.
+ *
+ * @param {Object}  props
+ * @param {boolean} props.enabled Whether AI clients may connect now.
+ */
+function ConnectionSwitch({ enabled }) {
+	const toggle = useConnectionSwitch();
+
+	return (
+		<div className={styles.section}>
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={__(
+					'Allow AI clients to connect',
+					'modula-best-grid-gallery'
+				)}
+				help={
+					enabled
+						? __(
+								'Connected clients can use Modula tools. Turn this off to stop every connection at once.',
+								'modula-best-grid-gallery'
+							)
+						: __(
+								'Every connection is refused, and clients cannot sign in. Connections are kept: turning this back on restores them without reconnecting.',
+								'modula-best-grid-gallery'
+							)
+				}
+				checked={enabled}
+				disabled={toggle.isPending}
+				onChange={(next) => toggle.mutate(next)}
+			/>
+			{toggle.isError && (
+				<Notice status="error" isDismissible={false}>
+					{toggle.error.message}
+				</Notice>
 			)}
 		</div>
 	);

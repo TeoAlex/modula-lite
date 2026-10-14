@@ -30,9 +30,9 @@ final class Oauth_Controller {
 		return rest_url( self::NAMESPACE . $route );
 	}
 
-	/** Without OAuth on this site, the endpoints do not exist. */
+	/** Without OAuth on this site, or with connections turned off, the endpoints do not exist. */
 	public static function register_routes(): void {
-		if ( Oauth::unmet() ) {
+		if ( Oauth::unavailable() ) {
 			return;
 		}
 		// All three endpoints are public by design: clients call them without a WordPress login.

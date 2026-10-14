@@ -1,7 +1,8 @@
 <?php
 /**
  * Removes every MCP credential when Modula is uninstalled: the Modula agent with its
- * Application Passwords and role, every OAuth client, grant and token, and the activity log.
+ * Application Passwords and role, every OAuth client, grant and token, the activity log and
+ * the Allow AI clients to connect setting.
  *
  * Runs from uninstall.php when the plugin is deleted, and from Modula's own Uninstall
  * form, which cleans up and then only deactivates. Deactivation alone keeps everything.
@@ -38,6 +39,7 @@ final class Uninstall {
 		Oauth_Grants::delete_all();
 		Oauth_Clients::delete_all();
 		Activity::delete_all();
+		Connection_Switch::delete();
 		return Agent::remove( self::heir() );
 	}
 

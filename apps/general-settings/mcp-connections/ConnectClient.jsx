@@ -6,6 +6,9 @@ import CopyableCode from './CopyableCode';
 import OneTimeResult from './OneTimeResult';
 import styles from './McpConnectionsPanel.module.scss';
 
+/** Error code Connection_Switch::unmet() reports while Allow AI clients to connect is off. */
+const CONNECTIONS_OFF = 'modula_mcp_connections_off';
+
 /**
  * A client as the status route describes it.
  *
@@ -23,12 +26,12 @@ import styles from './McpConnectionsPanel.module.scss';
  * Password connection as the fallback. A fallback payload lives only in the mutation
  * result (gcTime 0); nothing persists it.
  *
- * @param {Object}           props
- * @param {Array<McpClient>} props.clients       Clients, from the status route.
- * @param {boolean}          props.oauthReady    Whether clients can sign in through OAuth.
- * @param {boolean}          props.passwordReady Whether a Password connection can be created.
+ * @param {Object}                              props
+ * @param {Array<McpClient>}                    props.clients       Clients, from the status route.
+ * @param {{available:boolean, reason:string}} props.oauth         Whether clients can sign in, and the error code of what blocks it.
+ * @param {boolean}                             props.passwordReady Whether a Password connection can be created.
  */
-export default function ConnectClient({ clients, oauthReady, passwordReady }) {
+export default function ConnectClient({ clients, oauth, passwordReady }) {
 	const create = useCreateConnection();
 
 	// The payload exists only as the mutation result; reset() discards it.
@@ -46,12 +49,17 @@ export default function ConnectClient({ clients, oauthReady, passwordReady }) {
 			<h4 className={styles.heading}>
 				{__('Connect a client', 'modula-best-grid-gallery')}
 			</h4>
-			{!oauthReady && (
+			{!oauth.available && (
 				<p className={styles.muted}>
-					{__(
-						'Meet the requirements above before connecting a client.',
-						'modula-best-grid-gallery'
-					)}
+					{oauth.reason === CONNECTIONS_OFF
+						? __(
+								'AI connections are turned off: clients cannot sign in, and every connection is refused until Allow AI clients to connect is on again.',
+								'modula-best-grid-gallery'
+							)
+						: __(
+								'Meet the requirements above before connecting a client.',
+								'modula-best-grid-gallery'
+							)}
 				</p>
 			)}
 			<TabPanel

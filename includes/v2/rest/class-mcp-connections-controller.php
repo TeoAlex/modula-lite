@@ -5,6 +5,7 @@ namespace Modula\V2\Rest;
 use Modula\V2\Mcp\Activity;
 use Modula\V2\Mcp\Adapter;
 use Modula\V2\Mcp\Clients;
+use Modula\V2\Mcp\Connection_Switch;
 use Modula\V2\Mcp\Connections;
 use Modula\V2\Mcp\Requirements;
 
@@ -92,6 +93,21 @@ final class Mcp_Connections_Controller {
 		);
 		register_rest_route(
 			self::NAMESPACE,
+			self::BASE . '/switch',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'set_switch' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+				'args'                => array(
+					'enabled' => array(
+						'required' => true,
+						'type'     => 'boolean',
+					),
+				),
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE,
 			self::BASE . '/activity',
 			array(
 				array(
@@ -106,6 +122,17 @@ final class Mcp_Connections_Controller {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Turns Allow AI clients to connect on or off.
+	 *
+	 * @param \WP_REST_Request $request Request with `enabled`.
+	 * @return \WP_REST_Response|\WP_Error Fresh status, since OAuth availability follows the switch.
+	 */
+	public static function set_switch( $request ) {
+		$set = Connection_Switch::set( (bool) $request->get_param( 'enabled' ) );
+		return is_wp_error( $set ) ? $set : self::status();
 	}
 
 	/** Recent tool calls and connection events, newest first; never arguments or secrets. */

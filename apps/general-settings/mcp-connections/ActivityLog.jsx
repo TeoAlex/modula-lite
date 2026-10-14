@@ -11,10 +11,10 @@ import styles from './McpConnectionsPanel.module.scss';
  * @typedef {Object} McpActivity
  * @property {string}  id    Stable row id.
  * @property {number}  time  Unix time.
- * @property {string}  event `call`, `connect`, `disconnect` or `regenerate`.
+ * @property {string}  event `call`, `connect`, `disconnect`, `regenerate`, `turned-on` or `turned-off`.
  * @property {string}  tool  Tool or ability name for a call; empty otherwise.
- * @property {string}  label Client name of the connection.
- * @property {string}  kind  `oauth` or `password`.
+ * @property {string}  label Client name, or the administrator for a site-wide event.
+ * @property {string}  kind  `oauth`, `password` or `administrator`.
  * @property {boolean} ok    Whether it succeeded.
  */
 
@@ -22,6 +22,9 @@ const EVENT_LABELS = {
 	connect: () => __('Connected', 'modula-best-grid-gallery'),
 	disconnect: () => __('Disconnected', 'modula-best-grid-gallery'),
 	regenerate: () => __('Password regenerated', 'modula-best-grid-gallery'),
+	'turned-on': () => __('Connections turned on', 'modula-best-grid-gallery'),
+	'turned-off': () =>
+		__('Connections turned off', 'modula-best-grid-gallery'),
 };
 
 /** Activity: recent tool calls through connections and connection events, with Clear activity. */

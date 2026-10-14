@@ -23,6 +23,11 @@ final class Activity {
 	public const CONNECT    = 'connect';
 	public const DISCONNECT = 'disconnect';
 	public const REGENERATE = 'regenerate';
+	public const TURNED_ON  = 'turned-on';
+	public const TURNED_OFF = 'turned-off';
+
+	/** The kind of a site-wide event's row, whose label is the administrator who acted. */
+	public const ADMINISTRATOR = 'administrator';
 
 	private const MAX_ROWS = 200;
 
