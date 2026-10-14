@@ -2,8 +2,8 @@
  * Isolated Gallery editor takeover rail for browser geometry checks.
  */
 import { useState } from '@wordpress/element';
+import { SettingsEditorAppearanceProvider } from 'editor-shell';
 import { GallerySettingsFormProvider } from '../form/GallerySettingsFormContext';
-import { SettingsEditorAppearanceProvider } from '../context/SettingsEditorAppearanceContext';
 import TakeoverSidebarNavV2 from '../components/sidebar/TakeoverSidebarNavV2';
 import '../styles/takeover.scss';
 import '@wordpress/components/build-style/style.css';
@@ -34,18 +34,18 @@ export default function CompactSidebarRailFixture({
 		<SettingsEditorAppearanceProvider>
 			<GallerySettingsFormProvider value={{ form }}>
 				<div
-					className="modula-settings-editor__app"
+					className="modula-settings-editor__app modula-takeover__app"
 					data-appearance="light"
 				>
-					<div className="modula-gallery-takeover__shell modula-gallery-takeover__shell--redesign-sidebar">
-						<div className="modula-gallery-takeover__workspace">
+					<div className="modula-takeover__shell modula-takeover__shell--redesign-sidebar">
+						<div className="modula-takeover__workspace">
 							<aside
-								className="modula-gallery-takeover__sidebar modula-gallery-takeover__sidebar--v2"
+								className="modula-takeover__sidebar modula-takeover__sidebar--v2"
 								aria-label="Settings"
 							>
-								<div className="modula-gallery-takeover__sidebar-body modula-gallery-takeover__sidebar-body--v2">
-									<div className="modula-gallery-takeover__sidebar-v2-columns">
-										<div className="modula-gallery-takeover__sidebar-v2-nav-column">
+								<div className="modula-takeover__sidebar-body modula-takeover__sidebar-body--v2">
+									<div className="modula-takeover__sidebar-v2-columns">
+										<div className="modula-takeover__sidebar-v2-nav-column">
 											<TakeoverSidebarNavV2
 												activeCategory={activeCategory}
 												onActiveCategoryChange={
@@ -56,14 +56,14 @@ export default function CompactSidebarRailFixture({
 											/>
 										</div>
 										<div
-											className="modula-gallery-takeover__sidebar-v2-settings-column"
+											className="modula-takeover__sidebar-v2-settings-column"
 											data-testid="settings-panel-slot"
 										/>
 									</div>
 								</div>
 							</aside>
 							<div
-								className="modula-gallery-takeover__canvas-column"
+								className="modula-takeover__canvas-column"
 								data-testid="editor-canvas"
 							>
 								<div className="modula-gallery-takeover__canvas" />

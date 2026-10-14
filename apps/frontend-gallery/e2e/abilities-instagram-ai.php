@@ -64,28 +64,53 @@ try {
 		return new WP_Error( 'owned_network_refusal', 'DO-NOT-EXPOSE' );
 	};
 	add_filter( 'pre_http_request', $deny_network );
-	$report_writes = 0;
+	$report_writes  = 0;
 	$observe_report = static function ( $check, $object_id, $meta_key ) use ( $attachment, &$report_writes ) {
-		if ( $attachment === (int) $object_id && '_modula_ai_report' === $meta_key ) { ++$report_writes; }
+		if ( $attachment === (int) $object_id && '_modula_ai_report' === $meta_key ) {
+			++$report_writes; }
 		return $check;
 	};
 	add_filter( 'update_post_metadata', $observe_report, 10, 3 );
 	$report_before = get_post_meta( $attachment, '_modula_ai_report', true );
-	$catalog = modula_ia_call( 'discover', array() );
+	$catalog       = modula_ia_call( 'discover', array() );
 	foreach ( array( 'read-ai-attachment-state', 'generate-attachment-text' ) as $retired ) {
 		modula_ia_assert( ! wp_has_ability( 'modula/' . $retired ), 'Retired ability must not be registered: ' . $retired );
 		modula_ia_assert( false === strpos( wp_json_encode( $catalog ), 'modula/' . $retired ), 'Retired names absent from discovery.' );
 		$request = new WP_REST_Request( 'generate-attachment-text' === $retired ? 'POST' : 'GET', '/wp-abilities/v1/abilities/modula/' . $retired . '/run' );
-		$request->set_param( 'input', array( 'id' => $attachment, 'request_id' => $prefix . '-retired', 'revision' => str_repeat( 'a', 64 ) ) );
+		$request->set_param(
+			'input',
+			array(
+				'id'         => $attachment,
+				'request_id' => $prefix . '-retired',
+				'revision'   => str_repeat( 'a', 64 ),
+			)
+		);
 		modula_ia_assert( rest_do_request( $request )->get_status() >= 400, 'Native execution of old name refused.' );
 	}
 	modula_ia_assert( 0 === $reads && 0 === $report_writes && $report_before === get_post_meta( $attachment, '_modula_ai_report', true ), 'Retirement invokes no HTTP or report write.' );
 	modula_ia_assert( wp_get_ability( 'modula/update-attachment-text' ), 'Shared attachment writer remains registered.' );
 	// Seed historical outcomes, not a substitute for a successful provider run.
-	$input = array( 'id' => $attachment, 'revision' => str_repeat( 'a', 64 ), 'request_id' => $prefix . '-ai' );
+	$input     = array(
+		'id'         => $attachment,
+		'revision'   => str_repeat( 'a', 64 ),
+		'request_id' => $prefix . '-ai',
+	);
 	$operation = 'modula/generate-attachment-text';
 	Requests::claim( $input, $operation );
-	$generated = Requests::finish( $input['request_id'], Requests::outcome( $input['request_id'], 'succeeded', '', '', $operation ) + array( 'ai' => array( 'attachment_id' => $attachment, 'phase' => 'proposal', 'cached' => true, 'text' => array( 'title' => 'Cached proposed title', 'alt' => 'Cached proposed alt' ) ) ) );
+	$generated = Requests::finish(
+		$input['request_id'],
+		Requests::outcome( $input['request_id'], 'succeeded', '', '', $operation ) + array(
+			'ai' => array(
+				'attachment_id' => $attachment,
+				'phase'         => 'proposal',
+				'cached'        => true,
+				'text'          => array(
+					'title' => 'Cached proposed title',
+					'alt'   => 'Cached proposed alt',
+				),
+			),
+		)
+	);
 	modula_ia_assert( 'succeeded' === $generated['status'] && $generated === modula_ia_call( 'recover-request', array( 'request_id' => $input['request_id'] ) ), 'Historical success remains recoverable.' );
 	$denied = static function ( $caps, $cap, $user, $args ) use ( $attachment ) {
 		return 'edit_post' === $cap && (int) ( $args[0] ?? 0 ) === $attachment ? array( 'do_not_allow' ) : $caps;
@@ -93,12 +118,14 @@ try {
 	add_filter( 'map_meta_cap', $denied, 10, 4 );
 	modula_ia_assert( 'forbidden' === modula_ia_call( 'recover-request', array( 'request_id' => $input['request_id'] ) )['status'], 'Historical recovery rechecks revoked rights.' );
 	remove_filter( 'map_meta_cap', $denied, 10 );
-	$lost = $input;
+	$lost                = $input;
 	$lost['request_id'] .= '-lost';
 	Requests::claim( $lost, $operation );
 	$uncertain = Requests::finish( $lost['request_id'], Requests::outcome( $lost['request_id'], 'uncertain', 'ai_confirmation_unavailable', '', $operation ) );
 	modula_ia_assert( $uncertain === modula_ia_call( 'recover-request', array( 'request_id' => $lost['request_id'] ) ), 'Historical uncertainty cannot regenerate.' );
-	$future = static function () { return time() + 31 * DAY_IN_SECONDS; };
+	$future = static function () {
+		return time() + 31 * DAY_IN_SECONDS;
+	};
 	add_filter( 'modula_abilities_time', $future );
 	modula_ia_assert( 'expired' === modula_ia_call( 'recover-request', array( 'request_id' => $input['request_id'] ) )['status'], 'Thirty day recovery retention preserved.' );
 	remove_filter( 'modula_abilities_time', $future );
@@ -106,23 +133,33 @@ try {
 	// Website REST route still reaches its own localhost gate, then its existing cache path.
 	$request = new WP_REST_Request( 'POST', '/modula-ai-image-descriptor/v1/generate-alt-text' );
 	$request->set_header( 'Content-Type', 'application/json' );
-	$request->set_body( wp_json_encode( array( 'id' => $id, 'attachment_id' => $attachment, 'action' => 'generate' ) ) );
+	$request->set_body(
+		wp_json_encode(
+			array(
+				'id'            => $id,
+				'attachment_id' => $attachment,
+				'action'        => 'generate',
+			)
+		)
+	);
 	modula_ia_assert( 'modula_ai_unavailable_localhost' === rest_do_request( $request )->get_data()['code'], 'Website handler remains registered with its localhost guard: ' . wp_json_encode( rest_do_request( $request )->get_data() ) );
-	$public = static function () { return 'https://owned.example.org'; };
+	$public = static function () {
+		return 'https://owned.example.org';
+	};
 	add_filter( 'site_url', $public );
 	modula_ia_assert( $report_before === rest_do_request( $request )->get_data() && 0 === $reads, 'Website existing cache generation remains intact without provider calls.' );
 	remove_filter( 'site_url', $public );
 	remove_filter( 'update_post_metadata', $observe_report, 10 );
 	$output = array(
-		'passed'           => true,
-		'adapter_loaded'   => class_exists( '\WP\MCP\Plugin' ),
-		'galleries'        => $galleries,
-		'attachment_id'    => $attachment,
-		'proposal_request' => $input['request_id'],
-		'live_ai'          => 'retired from abilities; website cache and localhost gate verified',
+		'passed'                                    => true,
+		'adapter_loaded'                            => class_exists( '\WP\MCP\Plugin' ),
+		'galleries'                                 => $galleries,
+		'attachment_id'                             => $attachment,
+		'proposal_request'                          => $input['request_id'],
+		'live_ai'                                   => 'retired from abilities; website cache and localhost gate verified',
 		'provider_calls_during_retirement_recovery' => $reads,
-		'report_writes_during_retirement_recovery' => $report_writes,
-		'retirement_only' => '1' === getenv( 'MODULA_E2E_AI_RETIREMENT' ),
+		'report_writes_during_retirement_recovery'  => $report_writes,
+		'retirement_only'                           => '1' === getenv( 'MODULA_E2E_AI_RETIREMENT' ),
 	);
 	if ( 'pro' === $mode && ! $output['retirement_only'] ) {
 		$ig = modula_ia_call( 'read-instagram-state', array( 'id' => $id ) );
@@ -181,13 +218,15 @@ try {
 			$output['live_page'] = get_permalink( $live_page );
 			add_filter( 'pre_http_request', $deny_network );
 		}
+		// Owned placeholder account; $deny_network keeps it from reaching any provider.
+		$credential = static function () {
+			return 'owned-test-placeholder';
+		};
+		$expiry     = static function () {
+			return time() + 600;
+		};
 		add_filter( 'pre_option_modula_instagram_access_token', $credential );
-		add_filter(
-			'pre_option_modula_instagram_expiry_date',
-			static function () {
-				return time() + 600;
-			}
-		);
+		add_filter( 'pre_option_modula_instagram_expiry_date', $expiry );
 		$source = (string) ( 900000000 + $attachment );
 		update_post_meta( $attachment, 'modula_instagram_image_id', $source );
 		// This is an owned existing cache/media fixture, not a provider-success mock.
@@ -276,9 +315,14 @@ try {
 		$iginput['after']   = 'owned_missing_cursor';
 		$failed             = modula_ia_call( 'sync-instagram-gallery', $iginput );
 		modula_ia_assert( 'instagram_provider_unavailable' === $failed['code'], 'Provider errors cannot become empty successful syncs.' );
+		remove_filter( 'pre_option_modula_instagram_access_token', $credential );
+		remove_filter( 'pre_option_modula_instagram_expiry_date', $expiry );
 		$output['instagram_request'] = $synced['request_id'];
 	} elseif ( 'lite' === $mode ) {
-		modula_ia_assert( is_wp_error( modula_ia_call( 'read-instagram-state', array( 'id' => $id ) ) ), 'Lite refuses Instagram extension operation.' );
+		$before_instagram = $reads;
+		$refused          = modula_ia_call( 'read-instagram-state', array( 'id' => $id ) );
+		modula_ia_assert( is_array( $refused ) && 'rejected' === ( $refused['status'] ?? '' ) && ! empty( $refused['blockers'] ), 'Lite explains the Instagram operation without executing it: ' . wp_json_encode( $refused ) );
+		modula_ia_assert( $reads === $before_instagram, 'Lite Instagram explanation performs no provider request.' );
 	}
 	remove_filter( 'pre_http_request', $deny_network );
 	$page           = modula_e2e_insert(

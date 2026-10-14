@@ -29,12 +29,7 @@ describe('countPreviewStatusBarItems', () => {
 
 	it('does not invent items for sparse invalid entries', () => {
 		expect(
-			countPreviewStatusBarItems([
-				{ id: 1 },
-				null,
-				'nope',
-				{ id: 2 },
-			])
+			countPreviewStatusBarItems([{ id: 1 }, null, 'nope', { id: 2 }])
 		).toBe(2);
 	});
 });

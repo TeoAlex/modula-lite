@@ -2,7 +2,7 @@
 'use strict';
 
 // Explicit standalone component probe, not an alternate WordPress installation.
-// node abilities-compatibility.cjs --php /path/to/php --core /path/to/wordpress
+// Add --plugin /path/to/extracted/plugin to probe a release package.
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -43,7 +43,23 @@ const sha256 = Object.fromEntries(
 			.digest('hex'),
 	])
 );
-const repo = path.resolve(__dirname, '../../..');
+const pluginIndex = args.indexOf('--plugin');
+const pluginArgument = args[pluginIndex + 1];
+if (
+	pluginIndex !== -1 &&
+	(!pluginArgument || pluginArgument.startsWith('--'))
+) {
+	throw new Error(
+		'Supply an extracted Lite plugin directory after --plugin.'
+	);
+}
+const repo =
+	pluginIndex === -1
+		? path.resolve(__dirname, '../../..')
+		: fs.realpathSync(pluginArgument);
+if (!fs.statSync(path.join(repo, 'Modula.php')).isFile()) {
+	throw new Error('The Lite plugin directory must contain Modula.php.');
+}
 const pluginSha256 = Object.fromEntries(
 	[
 		'includes/v2/bootstrap.php',
@@ -51,6 +67,9 @@ const pluginSha256 = Object.fromEntries(
 		'includes/v2/autoload.php',
 		'includes/v2/abilities/class-integration.php',
 		'includes/v2/abilities/class-contract.php',
+		'includes/v2/abilities/class-providers.php',
+		'includes/v2/abilities/class-catalog.php',
+		'includes/v2/abilities/class-galleries.php',
 	].map((file) => [
 		file,
 		crypto
@@ -59,7 +78,7 @@ const pluginSha256 = Object.fromEntries(
 			.digest('hex'),
 	])
 );
-const probes = ['absent', 'native'].map((mode) =>
+const probes = ['absent', 'native', 'empty'].map((mode) =>
 	JSON.parse(
 		execFileSync(
 			php,
@@ -69,6 +88,7 @@ const probes = ['absent', 'native'].map((mode) =>
 				path.join(__dirname, 'abilities-compatibility.php'),
 				core,
 				mode,
+				repo,
 			],
 			{
 				encoding: 'utf8',
@@ -83,6 +103,7 @@ process.stdout.write(
 		{
 			core_source: 'https://wordpress.org/wordpress-6.9.tar.gz',
 			core_directory: path.resolve(core),
+			plugin_directory: repo,
 			source_sha256: sha256,
 			plugin_sha256: pluginSha256,
 			probes,

@@ -114,6 +114,6 @@ See [image-management.md](./image-management.md).
 | Situation                               | Explanation                                                                                                                             |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | "I don't see the Lightbox tab"          | Gallery type is Slider, Story, or Video — lightbox does not apply to those layouts (saved click mode is kept for when you switch back). |
-| "I don't see Filters"                   | Incompatible type (slider, story, video, BnB, parallax-masonry).                                                                        |
+| "I don't see Filters"                   | Incompatible type (slider, story, showcase, template, Freeform, video, BnB, parallax-masonry).                                          |
 | "Setting won't save"                    | Check autosave, user permissions, Network tab errors; the server sanitizes and may reset invalid values.                                |
 | "Preview looks different from the site" | Theme may add CSS; check `style.customCss`, cache, and whether Pro add-ons are active on the frontend.                                  |

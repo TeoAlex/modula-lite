@@ -37,7 +37,10 @@ export default function FoldersImportPanel({ onApplied }) {
 				setError(
 					restErrorMessage(
 						err,
-						__('Could not load Folders importers.', 'wpchill-folders')
+						__(
+							'Could not load Folders importers.',
+							'wpchill-folders'
+						)
 					)
 				);
 			})
@@ -64,7 +67,10 @@ export default function FoldersImportPanel({ onApplied }) {
 			setError(
 				restErrorMessage(
 					err,
-					__('Could not preview this Folders importer.', 'wpchill-folders')
+					__(
+						'Could not preview this Folders importer.',
+						'wpchill-folders'
+					)
 				)
 			);
 		} finally {
@@ -97,7 +103,10 @@ export default function FoldersImportPanel({ onApplied }) {
 			setError(
 				restErrorMessage(
 					err,
-					__('Could not apply this Folders importer.', 'wpchill-folders')
+					__(
+						'Could not apply this Folders importer.',
+						'wpchill-folders'
+					)
 				)
 			);
 		} finally {
@@ -115,12 +124,20 @@ export default function FoldersImportPanel({ onApplied }) {
 				)}
 			</p>
 			{error ? (
-				<Notice status="error" isDismissible onRemove={() => setError('')}>
+				<Notice
+					status="error"
+					isDismissible
+					onRemove={() => setError('')}
+				>
 					{error}
 				</Notice>
 			) : null}
 			{notice ? (
-				<Notice status="success" isDismissible onRemove={() => setNotice('')}>
+				<Notice
+					status="success"
+					isDismissible
+					onRemove={() => setNotice('')}
+				>
 					{notice}
 				</Notice>
 			) : null}
@@ -171,7 +188,10 @@ export default function FoldersImportPanel({ onApplied }) {
 						>
 							{__('Import', 'wpchill-folders')}
 						</Button>
-						<Button variant="tertiary" onClick={() => setPreview(null)}>
+						<Button
+							variant="tertiary"
+							onClick={() => setPreview(null)}
+						>
 							{__('Cancel', 'wpchill-folders')}
 						</Button>
 					</div>

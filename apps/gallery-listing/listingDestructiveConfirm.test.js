@@ -35,10 +35,7 @@ describe('listingDestructiveConfirm', () => {
 
 	it('warns that Restore classic editor discards Beta settings', () => {
 		expect(
-			getListingDestructiveConfirmMessage(
-				'restore-classic-editor',
-				row()
-			)
+			getListingDestructiveConfirmMessage('restore-classic-editor', row())
 		).toBe(
 			'Restore classic editor settings from the Convert backup? Beta editor settings for this gallery will be discarded. The shortcode stays the same.'
 		);

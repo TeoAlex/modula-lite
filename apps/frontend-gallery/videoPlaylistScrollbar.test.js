@@ -15,8 +15,7 @@ const videoGalleryScss = fs.readFileSync(
 
 describe('Beta Video playlist scrollbar chrome CSS', () => {
 	it('hides native scrollbars on the scrollbar-hidden playlist strip', () => {
-		const rule =
-			/\.modula-video-items--scrollbar-hidden\s*\{[^}]+\}/s;
+		const rule = /\.modula-video-items--scrollbar-hidden\s*\{[^}]+\}/s;
 		expect(videoGalleryScss).toMatch(rule);
 		const body = videoGalleryScss.match(rule)[0];
 		expect(body).toMatch(/scrollbar-width:\s*none/);

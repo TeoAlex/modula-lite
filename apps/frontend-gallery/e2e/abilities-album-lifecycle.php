@@ -56,7 +56,7 @@ $deny_slider = static function () use ( $active_extensions ) { return array_diff
 add_filter( 'pre_option_modula_pro_active_extensions', $deny_slider );
 list( , $blocked_copy ) = $life( 'duplicate', $copy, 'disabled-slider', 'draft' );
 remove_filter( 'pre_option_modula_pro_active_extensions', $deny_slider );
-modula_album_assert( 'rejected' === $blocked_copy['status'] && ! isset( $blocked_copy['album'] ), 'Disabled slider refuses duplicate before creating a copy.' );
+modula_album_assert( 'rejected' === $blocked_copy['status'] && 'feature_unavailable' === $blocked_copy['code'] && 'needs_enable' === ( $blocked_copy['blockers'][0]['reason'] ?? '' ) && 'modula-slider' === ( $blocked_copy['blockers'][0]['feature'] ?? '' ) && ! isset( $blocked_copy['album'] ), 'Disabled slider explains enablement and refuses duplicate before creating a copy: ' . wp_json_encode( $blocked_copy ) );
 
 // Older Beta documents may carry only flat settings. Inspection must not repair them.
 delete_post_meta( $copy, 'modula_album_settings_v2' );

@@ -4,10 +4,7 @@
  * @jest-environment jsdom
  */
 
-import {
-	FOLDER_VIEW_ALL,
-	FOLDER_VIEW_UNCATEGORIZED,
-} from './mediaLibraryView';
+import { FOLDER_VIEW_ALL, FOLDER_VIEW_UNCATEGORIZED } from './mediaLibraryView';
 import {
 	findAttachmentsBrowser,
 	isMediaLibraryScreen,

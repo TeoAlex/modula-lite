@@ -21,7 +21,9 @@ describe('mediaFolderLocation', () => {
 			method: 'DELETE',
 			data: { object_id: 9, object_type: 'attachment' },
 		});
-		expect(locationChangeRequest({ objectId: 9, folderId: 4 }).data).toEqual({
+		expect(
+			locationChangeRequest({ objectId: 9, folderId: 4 }).data
+		).toEqual({
 			folder_id: 4,
 			object_id: 9,
 			object_type: 'attachment',

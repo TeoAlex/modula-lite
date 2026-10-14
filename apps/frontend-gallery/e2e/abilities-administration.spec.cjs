@@ -83,12 +83,14 @@ test('MCP Modula Settings preserve sparse fields and ordinary admin conflicts', 
 		name: 'Image Licensing',
 		exact: true,
 	});
-	if (await imageTab.count()) await imageTab.click();
-	else
+	if (await imageTab.count()) {
+		await imageTab.click();
+	} else {
 		await page
 			.getByText('Image Licensing', { exact: true })
 			.first()
 			.click();
+	}
 	await expect(
 		page.getByRole('textbox', { name: 'Author', exact: true })
 	).toHaveValue('MCP author');
@@ -164,6 +166,10 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 	const token = await session(page);
 	const gallery = async () =>
 		await call(page, 'read-gallery', { id: result.gallery.id }, token);
+	const galleryIds = async () => (await gallery()).items.map((row) => row.id);
+	// The runner's MCP intake pre-check also appends to this fixture gallery,
+	// so compare against the items present before this scenario's uploads.
+	const priorIds = await galleryIds();
 	const input = {
 		request_id: `${prefix}-upload`,
 		filename: `${prefix}.jpg`,
@@ -181,6 +187,20 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 	expect(responses.map((row) => row.status)).toContain('succeeded');
 	const uploaded = await call(page, 'upload-image', input, token);
 	expect(uploaded.status).toBe('succeeded');
+	expect(uploaded.intake.attachment_ids).toHaveLength(1);
+	// The losing concurrent request reports the winner's outcome or that it
+	// is still running, never a second effect.
+	for (const row of responses) {
+		if (row.status === 'succeeded') {
+			expect(row).toEqual(uploaded);
+		} else {
+			expect(['in_progress', 'uncertain']).toContain(row.status);
+		}
+	}
+	expect(await galleryIds()).toEqual([
+		...priorIds,
+		...uploaded.intake.attachment_ids,
+	]);
 	expect(
 		await call(
 			page,
@@ -196,6 +216,8 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 		`/wp-admin/upload.php?mode=list&s=${encodeURIComponent(prefix)}`
 	);
 	await expect(page.locator(`#post-${id}`)).toBeVisible();
+	// The losing concurrent request must not leave a second attachment behind.
+	await expect(page.locator('#the-list > tr')).toHaveCount(1);
 	await evidence.capture(page, 'uploaded-media-library');
 	await page.goto(result.gallery.editor_url);
 	const archive = {
@@ -209,11 +231,23 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 		revision: (await gallery()).gallery.revision,
 	};
 	const zip = await call(page, 'import-zip', archive, token);
-	expect(zip.status).toBe('succeeded');
-	expect(zip.intake.attachment_ids).toHaveLength(2);
-	expect(await call(page, 'import-zip', archive, token)).toEqual(zip);
-	const expectedIds = (await gallery()).items.map((row) => row.id);
-	expect(expectedIds).toHaveLength(6);
+	if (mode !== 'pro') {
+		expect(zip.status).toBe('rejected');
+		expect(zip.code).toBe('feature_unavailable');
+		expect(zip.blockers?.[0]?.reason).toBe('needs_pro');
+		expect(zip.blockers?.[0]?.feature).toBe('modula-pro');
+		expect(zip.intake).toBeUndefined();
+	} else {
+		expect(zip.status).toBe('succeeded');
+		expect(zip.intake.attachment_ids).toHaveLength(2);
+		expect(await call(page, 'import-zip', archive, token)).toEqual(zip);
+	}
+	const expectedIds = [
+		...priorIds,
+		...uploaded.intake.attachment_ids,
+		...(mode === 'pro' ? zip.intake.attachment_ids : []),
+	];
+	expect(await galleryIds()).toEqual(expectedIds);
 	await page.reload();
 	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
 	expect(
@@ -243,11 +277,11 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 		.press('Tab');
 	await saved;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	await page.reload();
 	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
-	expect((await gallery()).items.map((row) => row.id)).toEqual(expectedIds);
+	expect(await galleryIds()).toEqual(expectedIds);
 	await evidence.capture(page, 'intake-editor-reopened');
 	const visitor = await evidence.anonymous();
 	try {
@@ -255,7 +289,9 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 		await publicPage.goto(result.page);
 		const root = publicPage.locator(`#modula-${result.gallery.id}`);
 		await root.scrollIntoViewIfNeeded();
-		await expect(root.locator('.modula-item')).toHaveCount(6);
+		await expect(root.locator('.modula-item')).toHaveCount(
+			expectedIds.length
+		);
 		await expect
 			.poll(() =>
 				root
@@ -268,7 +304,7 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 							).length
 					)
 			)
-			.toBe(6);
+			.toBe(expectedIds.length);
 		for (const name of ['read-site-settings', 'upload-image']) {
 			const denied = await publicPage.request.post(
 				'/wp-json/mcp/mcp-adapter-default-server',

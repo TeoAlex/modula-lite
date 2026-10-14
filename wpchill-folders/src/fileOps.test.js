@@ -16,7 +16,9 @@ describe('fileOps', () => {
 		expect(usageRequest(12)).toEqual({
 			path: '/wpchill-folders/v1/usage/12',
 		});
-		expect(renameAttachmentRequest({ attachmentId: 4, filename: 'a.jpg' })).toEqual({
+		expect(
+			renameAttachmentRequest({ attachmentId: 4, filename: 'a.jpg' })
+		).toEqual({
 			path: '/wpchill-folders/v1/attachments/rename',
 			method: 'POST',
 			data: { attachment_id: 4, filename: 'a.jpg' },
@@ -31,15 +33,13 @@ describe('fileOps', () => {
 			method: 'POST',
 			data: { attachment_id: 9, folder_id: 3 },
 		});
-		expect(
-			clipboardRequest('cut', { attachmentIds: [1, 2] }).data
-		).toEqual({
-			action: 'cut',
-			attachment_ids: [1, 2],
-		});
-		expect(
-			clipboardRequest('paste', { folderId: 5 }).data
-		).toEqual({
+		expect(clipboardRequest('cut', { attachmentIds: [1, 2] }).data).toEqual(
+			{
+				action: 'cut',
+				attachment_ids: [1, 2],
+			}
+		);
+		expect(clipboardRequest('paste', { folderId: 5 }).data).toEqual({
 			action: 'paste',
 			folder_id: 5,
 		});

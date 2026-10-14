@@ -372,13 +372,14 @@ require __DIR__ . '/abilities-attachment-lifecycle.php';
 require __DIR__ . '/abilities-image-selection.php';
 modula_e2e_output(
 	array(
-		'visual_checks' => $visual_checks,
-		'selection_checks' => $selection_checks,
-		'folder_id'      => $child_id,
-		'lifecycle' => $lifecycle_fixture,
-		'attachment_id'  => $attachment,
-		'galleries'      => $galleries,
-		'page'           => get_permalink( $page_id ),
-		'adapter_loaded' => class_exists( '\WP\MCP\Core\McpAdapter' ),
+		'visual_checks'         => $visual_checks,
+		'organization_retained' => $modula_collection_retained,
+		'selection_checks'      => $selection_checks,
+		'folder_id'             => $child_id,
+		'lifecycle'             => $lifecycle_fixture,
+		'attachment_id'         => $attachment,
+		'galleries'             => $galleries,
+		'page'                  => get_permalink( $page_id ),
+		'adapter_loaded'        => class_exists( '\WP\MCP\Core\McpAdapter' ),
 	)
 );

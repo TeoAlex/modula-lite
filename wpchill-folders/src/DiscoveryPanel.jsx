@@ -10,11 +10,11 @@ export const DISCOVERY_VIEW_UNUSED = 'unused';
 export const DISCOVERY_VIEW_DUPLICATES = 'duplicates';
 
 /**
- * @param {Object} props Props.
- * @param {unknown} props.folders Host Folders entitlement.
- * @param {string} [props.upsellUrl] Locked-state link.
- * @param {string} [props.activeView] Active discovery view.
- * @param {(view: 'unused'|'duplicates') => void} props.onSelect Select a discovery view.
+ * @param {Object}                                props              Props.
+ * @param {unknown}                               props.folders      Host Folders entitlement.
+ * @param {string}                                [props.upsellUrl]  Locked-state link.
+ * @param {string}                                [props.activeView] Active discovery view.
+ * @param {(view: 'unused'|'duplicates') => void} props.onSelect     Select a discovery view.
  * @return {JSX.Element} Discovery section.
  */
 export default function DiscoveryPanel({

@@ -1,6 +1,6 @@
 {
 	"name": "modula-best-grid-gallery",
-	"version": "3.0.12",
+	"version": "3.0.13",
 	"description": "Modula Image Gallery build tools",
 	"author": "WPChill",
 	"license": "GPL-2.0-or-later",
@@ -82,7 +82,7 @@
 		"min:css": "npm run min:css:frontend && npm run min:css:backend && npm run concat:css:frontend",
 		"makepot": "wp i18n make-pot . languages/modula-best-grid-gallery.pot",
 		"wpchill": "npm run min:css",
-		"test:editor-appearance": "wp-scripts test-unit-js apps/gallery-editor/constants/settingsEditorAppearance.test.js --watchAll=false",
+		"test:editor-appearance": "wp-scripts test-unit-js apps/editor-shell/appearance/settingsEditorAppearance.test.js --watchAll=false",
 		"test:grouped-field-write": "wp-scripts test-unit-js apps/gallery-editor/logic/groupedFieldWrite.test.js --watchAll=false",
 		"test:layout-registry": "wp-scripts test-unit-js apps/gallery-shared/layouts/layoutRegistry.test.js --watchAll=false",
 		"test:lightbox-open-facade": "wp-scripts test-unit-js apps/gallery-shared/lightbox/lightboxOpenFacade.test.js apps/gallery-shared/utils/lightboxSettingsToFancyboxOpts.test.js apps/gallery-shared/lightbox/prefixFancyboxVendorCss.test.js apps/gallery-shared/lightbox/finalizeLightboxV6Runtime.thumbs.test.js --watchAll=false",
@@ -90,7 +90,9 @@
 		"test:showcase-shared-lightbox": "wp-scripts test-unit-js apps/gallery-shared/utils/settingsToConfig.showcaseLightbox.test.js apps/gallery-editor/logic/showcaseLightboxHubVisibility.test.js apps/gallery-shared/lightbox/resolveModulaLightboxClickLink.test.js --watchAll=false",
 		"test:slider-content-block": "wp-scripts test-unit-js apps/gallery-shared/utils/embeddedCarouselSlideLayout.test.js --watchAll=false",
 		"test:content-block-create-defaults": "wp-scripts test-unit-js apps/gallery-shared/utils/contentBlockCreateDefaults.test.js --watchAll=false",
-		"test:slider-number-commit": "wp-scripts test-unit-js apps/shared-ui/slider/sliderNumberCommitPolicy.test.js --watchAll=false"
+		"test:slider-number-commit": "wp-scripts test-unit-js apps/shared-ui/slider/sliderNumberCommitPolicy.test.js --watchAll=false",
+		"test:chrome-types": "php tests/test-modern-gallery-chrome-types.php && wp-scripts test-unit-js apps/gallery-editor/logic/paginationFilterTypeVisibility.test.js --watchAll=false",
+		"test:image-sizes": "php tests/test-gallery-image-sizes.php"
 	},
 	"stylelint": {
 		"extends": "@wordpress/stylelint-config/scss"
@@ -168,7 +170,9 @@
 	},
 	"jest": {
 		"moduleNameMapper": {
-			"^gallery-shared/(.*)$": "<rootDir>/apps/gallery-shared/$1"
+			"^gallery-shared/(.*)$": "<rootDir>/apps/gallery-shared/$1",
+			"^editor-shell$": "<rootDir>/apps/editor-shell/index.js",
+			"^editor-shell/(.*)$": "<rootDir>/apps/editor-shell/$1"
 		}
 	}
 }

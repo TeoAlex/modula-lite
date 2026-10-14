@@ -97,9 +97,10 @@ export function nextMediaLibraryUrl(currentHref, folderView) {
  * @return {URLSearchParams} Parsed query params.
  */
 function searchParamsFromHrefOrSearch(hrefOrSearch) {
-	const raw = hrefOrSearch === null || hrefOrSearch === undefined
-		? ''
-		: String(hrefOrSearch);
+	const raw =
+		hrefOrSearch === null || hrefOrSearch === undefined
+			? ''
+			: String(hrefOrSearch);
 	if (!raw) {
 		return new URLSearchParams();
 	}

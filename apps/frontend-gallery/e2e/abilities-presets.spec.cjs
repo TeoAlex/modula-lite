@@ -56,7 +56,11 @@ test('MCP preset CRUD and recoverable application retain editor composition and 
 		session
 	);
 	if (mode === 'lite') {
-		expect(created.status).toBe('forbidden');
+		expect(created.status).toBe('rejected');
+		expect(created.code).toBe('feature_unavailable');
+		expect(created.blockers[0].reason).toBe('needs_pro');
+		expect(created.blockers[0].feature).toBe('modula-defaults');
+		expect(created.preset).toBeUndefined();
 		return;
 	}
 	expect(created.status).toBe('succeeded');

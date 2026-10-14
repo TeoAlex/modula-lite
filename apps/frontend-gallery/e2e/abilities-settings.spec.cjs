@@ -78,7 +78,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 		.press('Tab');
 	await savedResponse;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	expect(
 		await patch(page, 'editor-stale', before.gallery.revision, {
@@ -92,6 +92,45 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await expect(
 		page.getByRole('spinbutton', { name: 'Value', exact: true })
 	).toHaveValue('29');
+	await page
+		.getByRole('button', { name: 'Open Interaction settings', exact: true })
+		.click();
+	await page
+		.getByRole('button', { name: 'Hover effect', exact: true })
+		.click();
+	const hoverSelect = page
+		.getByRole('region', { name: 'Hover effect' })
+		.locator('select');
+	await expect(hoverSelect).toHaveValue('portfolio-lift');
+	if (mode !== 'pro') {
+		await expect(
+			hoverSelect.locator('option[value="cinematic-dark"]')
+		).toBeDisabled();
+	}
+	const hoverSaved = page.waitForResponse(
+		(response) =>
+			response.url().includes(`/modula/v2/gallery/${id}/settings`) &&
+			response.request().method() !== 'GET' &&
+			response.status() === 200
+	);
+	await hoverSelect.selectOption('center-hero');
+	await hoverSaved;
+	await expect(
+		page.locator('.modula-takeover__topbar-save-status')
+	).toHaveText('Saved');
+	await open(page);
+	await page
+		.getByRole('button', { name: 'Open Interaction settings', exact: true })
+		.click();
+	await page
+		.getByRole('button', { name: 'Hover effect', exact: true })
+		.click();
+	await expect(
+		page.getByRole('region', { name: 'Hover effect' }).locator('select')
+	).toHaveValue('center-hero');
+	expect(
+		(await read(page)).gallery.settings.hover.builder.sourcePresetId
+	).toBe('center-hero');
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
@@ -244,6 +283,199 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 			session
 		);
 		expect(pro.status).toBe(mode === 'pro' ? 'succeeded' : 'rejected');
+		if (mode !== 'pro') {
+			expect(pro).toMatchObject({
+				code: 'feature_unavailable',
+				blockers: [
+					expect.objectContaining({
+						reason: 'needs_pro',
+						path: 'general.type',
+						value: 'parallax-masonry',
+					}),
+				],
+			});
+			expect((await read(page)).gallery.settings.general.type).not.toBe(
+				'parallax-masonry'
+			);
+		}
+		const cinematicBuilder = {
+			cardTreatment: 'lift',
+			graphicElement: 'none',
+			graphicVisibility: 'on-hover',
+			dimOverlay: true,
+			titleEnter: 'blur-in',
+			captionEnter: 'slide-up',
+			socialEnter: 'slide-up',
+			titleVisibility: 'on-hover',
+			captionVisibility: 'on-hover',
+			socialVisibility: 'on-hover',
+			cardEnterDurationMs: 420,
+			cardEnterDelayMs: 50,
+			titleEnterDurationMs: 420,
+			captionEnterDurationMs: 420,
+			socialEnterDurationMs: 420,
+			titleEnterDelayMs: 50,
+			captionEnterDelayMs: 50,
+			socialEnterDelayMs: 50,
+			titleEnterStaggerMs: 80,
+			captionEnterStaggerMs: 80,
+			socialEnterStaggerMs: 80,
+			sourcePresetId: 'cinematic-dark',
+			slotPositions: {
+				title: { x: 50, y: 60 },
+				caption: { x: 50, y: 74 },
+				social: { x: 50, y: 88 },
+			},
+		};
+		const hoverRead = await read(page);
+		const centerHero = hoverRead.gallery.settings.hover.builder;
+		expect(centerHero.sourcePresetId).toBe('center-hero');
+		const freeHover = await call(
+			page,
+			'modula/update-gallery',
+			{
+				request_id: prefix + 'hover-free-mcp',
+				id,
+				revision: hoverRead.gallery.revision,
+				settings: {
+					hover: {
+						builder: centerHero,
+						dimOverlay:
+							true ===
+							hoverRead.gallery.settings.hover.dimOverlay,
+					},
+				},
+			},
+			session
+		);
+		expect(freeHover.status).toBe('succeeded');
+		const afterFree = await read(page);
+		expect(afterFree.gallery.settings.hover.builder.sourcePresetId).toBe(
+			'center-hero'
+		);
+		const hoverPremium = await call(
+			page,
+			'modula/update-gallery',
+			{
+				request_id: prefix + 'hover-premium-mcp',
+				id,
+				revision: afterFree.gallery.revision,
+				settings: {
+					hover: { builder: cinematicBuilder, dimOverlay: true },
+					layout: { gutter: 99 },
+				},
+			},
+			session
+		);
+		expect(hoverPremium.status).toBe(
+			mode === 'pro' ? 'succeeded' : 'rejected'
+		);
+		if (mode === 'pro') {
+			expect(
+				(await read(page)).gallery.settings.hover.builder.sourcePresetId
+			).toBe('cinematic-dark');
+			const afterPremium = await read(page);
+			const omitted = await call(
+				page,
+				'modula/update-gallery',
+				{
+					request_id: prefix + 'hover-omit-mcp',
+					id,
+					revision: afterPremium.gallery.revision,
+					settings: { layout: { gutter: 24 } },
+				},
+				session
+			);
+			expect(omitted.status).toBe('succeeded');
+			expect(
+				(await read(page)).gallery.settings.hover.builder.sourcePresetId
+			).toBe('cinematic-dark');
+		} else {
+			expect(hoverPremium).toMatchObject({
+				code: 'feature_unavailable',
+				blockers: [
+					expect.objectContaining({
+						reason: 'needs_pro',
+						feature: 'hover-builder',
+						path: 'hover.builder',
+						value: 'cinematic-dark',
+					}),
+				],
+			});
+			expect((await read(page)).gallery.settings.layout.gutter).not.toBe(
+				99
+			);
+			const hoverFresh = await read(page);
+			const forged = await call(
+				page,
+				'modula/update-gallery',
+				{
+					request_id: prefix + 'hover-forged-mcp',
+					id,
+					revision: hoverFresh.gallery.revision,
+					settings: {
+						hover: {
+							builder: {
+								...cinematicBuilder,
+								sourcePresetId: 'none',
+							},
+							dimOverlay: true,
+						},
+						layout: { gutter: 97 },
+					},
+				},
+				session
+			);
+			expect(forged).toMatchObject({
+				status: 'rejected',
+				code: 'feature_unavailable',
+				blockers: [
+					expect.objectContaining({
+						reason: 'needs_pro',
+						feature: 'hover-builder',
+						path: 'hover.builder',
+						value: 'cinematic-dark',
+					}),
+				],
+			});
+			expect((await read(page)).gallery.settings.layout.gutter).not.toBe(
+				97
+			);
+			const customFresh = await read(page);
+			const customLite = await call(
+				page,
+				'modula/update-gallery',
+				{
+					request_id: prefix + 'hover-custom-mcp',
+					id,
+					revision: customFresh.gallery.revision,
+					settings: {
+						hover: {
+							builder: {
+								...centerHero,
+								cardEnterDelayMs: 77,
+							},
+							dimOverlay:
+								true ===
+								customFresh.gallery.settings.hover.dimOverlay,
+						},
+					},
+				},
+				session
+			);
+			expect(customLite).toMatchObject({
+				status: 'rejected',
+				code: 'feature_unavailable',
+				blockers: [
+					expect.objectContaining({
+						reason: 'needs_pro',
+						feature: 'hover-builder',
+						path: 'hover.builder',
+						value: 'customization',
+					}),
+				],
+			});
+		}
 		await open(page);
 		if (mode === 'pro') {
 			await expect(

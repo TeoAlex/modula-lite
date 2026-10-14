@@ -78,8 +78,8 @@ When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeove
 | `BulkEditContext`                  | `context/BulkEditContext.js`                 | Bulk edit modal open/close from preview chrome                                                             |
 | `ExtensionImportHostProvider`      | `platform/ExtensionImportHostContext.js`     | Import workflows: galleryId, persist, bootstrap invalidation                                               |
 | `ProofingModeContext`              | `context/ProofingModeContext.js`             | Switch between settings takeover and proofing takeover                                                     |
-| `TakeoverSaveStatusContext`        | `context/TakeoverSaveStatusContext.js`       | Serializes concurrent persist tasks; saving/saved UI                                                       |
-| `SettingsEditorAppearanceProvider` | `context/SettingsEditorAppearanceContext.js` | Editor appearance preference + resolved `data-appearance` on `__app` ([19](./19-appearance-light-dark.md)) |
+| `TakeoverSaveStatusProvider`       | `editor-shell/save-status/TakeoverSaveStatusContext.jsx` | Serializes persist tasks; owner-keyed saving/saved/error UI shared with the Albums editor             |
+| `SettingsEditorAppearanceProvider` | `editor-shell/appearance/SettingsEditorAppearanceContext.js` | Editor appearance preference + resolved `data-appearance` on `__app` ([19](./19-appearance-light-dark.md)) |
 
 ## Load flow (summary)
 
@@ -106,7 +106,7 @@ Webpack async chunks load on demand; PHP enqueue stays a single `index.js` entry
 | Preview item modals       | `GalleryTakeoverLivePreview` lazy imports                                    | Metadata, focus point, content block          |
 | Command palette           | `SettingsCommandPaletteLazy`                                                 | Cmd/Ctrl+K or header button                   |
 
-Shared fallback UI: **`SettingsEditorShellFallback.jsx`** (shell chunks).
+Shared fallback UI: **`SettingsEditorShellFallback`** from `editor-shell` (shell chunks).
 
 ## CSS code-split
 

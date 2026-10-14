@@ -21,6 +21,20 @@ fs.ensureDirSync(buildDir);
 function isReleaseExcluded(rel) {
 	const base = path.basename(rel);
 
+	// Coding-agent instructions are development-only and must never ship.
+	if (
+		base === 'CLAUDE.md' ||
+		base === 'AGENTS.md' ||
+		rel.split(path.sep).includes('.claude')
+	) {
+		return true;
+	}
+
+	// Unit/integration tests (ours and bundled libraries') are development-only.
+	if (rel.split(path.sep).includes('tests') || base.endsWith('.test.js')) {
+		return true;
+	}
+
 	if (base === 'package-lock.json') {
 		return true;
 	}

@@ -63,7 +63,7 @@ if (pro)
 		await field.selectOption({ label: 'Red' });
 		await saved;
 		await expect(
-			page.locator('.modula-gallery-takeover__topbar-save-status')
+			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveText('Saved');
 		await openFilters();
 		await expect(field.locator('option:checked')).toHaveText('Red');

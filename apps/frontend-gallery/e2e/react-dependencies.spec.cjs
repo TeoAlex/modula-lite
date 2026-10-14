@@ -204,7 +204,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			await toggle.click();
 			await saved;
 			await expect(
-				page.locator('.modula-gallery-takeover__topbar-save-status')
+				page.locator('.modula-takeover__topbar-save-status')
 			).toHaveText('Saved');
 			await openEditor();
 			await expect(toggle).toHaveAttribute(

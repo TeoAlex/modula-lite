@@ -6,12 +6,31 @@
 
 import fs from 'fs';
 import path from 'path';
+import { resolveGalleryLayoutType } from '../layouts/layoutTypes';
 import {
 	deriveGalleryConfig,
 	galleryConfigExtrasFromPreloadData,
 } from './deriveGalleryConfig';
 
 describe('deriveGalleryConfig', () => {
+	it.each([false, true])(
+		'uses runtime Freeform availability %p without changing authored settings',
+		(available) => {
+			const data = {
+				settings: { general: { type: 'freeform' } },
+				metadata: { freeformAvailable: available },
+			};
+			const config = deriveGalleryConfig(
+				data.settings,
+				galleryConfigExtrasFromPreloadData(data, 42)
+			);
+			expect(resolveGalleryLayoutType(config)).toBe(
+				available ? 'freeform' : 'grid'
+			);
+			expect(data.settings.general.type).toBe('freeform');
+			expect(config.columns).toBe(available ? 12 : 3);
+		}
+	);
 	it('uses masonry 3 columns when gridType is omitted, not justified automatic', () => {
 		const config = deriveGalleryConfig({
 			general: { type: 'grid' },

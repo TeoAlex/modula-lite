@@ -83,8 +83,7 @@ const config = {
 						options: {
 							postcssOptions: {
 								plugins: [
-									require('./apps/gallery-shared/lightbox/prefixFancyboxVendorCss.js')
-										.createFancyboxVendorPrefixPlugin(),
+									require('./apps/gallery-shared/lightbox/prefixFancyboxVendorCss.js').createFancyboxVendorPrefixPlugin(),
 								],
 							},
 						},

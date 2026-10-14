@@ -26,7 +26,7 @@ const scenario = {
 	},
 }[mode];
 const gallery = catalog.galleries.visible;
-const saveStatus = '.modula-gallery-takeover__topbar-save-status';
+const saveStatus = '.modula-takeover__topbar-save-status';
 
 function isSettingsWrite(request) {
 	return (

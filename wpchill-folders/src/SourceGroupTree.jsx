@@ -19,11 +19,11 @@ import {
 import { folderTransferBadgeVisible } from './folderTransferStatus';
 
 /**
- * @param {Object}                                   props            Props.
- * @param {string}                                   props.groupId    Source group id.
- * @param {string}                                   props.prefixKey  Remote prefix key.
+ * @param {Object}                                       props                      Props.
+ * @param {string}                                       props.groupId              Source group id.
+ * @param {string}                                       props.prefixKey            Remote prefix key.
  * @param {(groupId: string, prefixKey: string) => void} [props.onAddAsMediaFolder] Add as media folder.
- * @param {Array<{ id: string, label: string }>}      [props.hostActions] Host row actions.
+ * @param {Array<{ id: string, label: string }>}         [props.hostActions]        Host row actions.
  * @return {import('@wordpress/element').JSX.Element|null} Overflow menu, or null.
  */
 function RemotePrefixActions({
@@ -69,10 +69,11 @@ function RemotePrefixActions({
 												detail: rowActionEventDetail({
 													actionId: action.id,
 													slot: ROW_ACTION_SLOT_REMOTE_PREFIX,
-													targetId: sourceGroupPrefixView(
-														groupId,
-														prefixKey
-													),
+													targetId:
+														sourceGroupPrefixView(
+															groupId,
+															prefixKey
+														),
 												}),
 											})
 										);
@@ -90,13 +91,14 @@ function RemotePrefixActions({
 }
 
 /**
- * @param {Object}   props Props.
- * @param {number}   props.id Media folder id.
- * @param {string}   props.name Media folder name.
- * @param {Function} [props.onCreateChild] Create nested media folder.
- * @param {Function} [props.onRename] Rename.
- * @param {Function} [props.onDelete] Delete.
- * @param {Array<{ id: string, label: string }>} [props.hostActions] Host row actions.
+ * @param {Object}                               props                 Props.
+ * @param {number}                               props.id              Media folder id.
+ * @param {string}                               props.name            Media folder name.
+ * @param {Function}                             [props.onCreateChild] Create nested media folder.
+ * @param {Function}                             [props.onRename]      Rename.
+ * @param {Function}                             [props.onDelete]      Delete.
+ * @param {Array<{ id: string, label: string }>} [props.hostActions]   Host row actions.
+ * @param                                        props.onOnload
  * @return {import('@wordpress/element').JSX.Element} Overflow menu.
  */
 function StorageResidenceFolderActions({
@@ -198,11 +200,11 @@ function StorageResidenceFolderActions({
 }
 
 /**
- * @param {Object}   props          Props.
- * @param {string}   props.groupId  Source group id.
- * @param {string}   props.objectKey Remote object key.
- * @param {boolean}  props.ingested Whether already ingested.
- * @param {(args: { groupId: string, key: string }) => void} props.onIngest Ingest handler.
+ * @param {Object}                                           props           Props.
+ * @param {string}                                           props.groupId   Source group id.
+ * @param {string}                                           props.objectKey Remote object key.
+ * @param {boolean}                                          props.ingested  Whether already ingested.
+ * @param {(args: { groupId: string, key: string }) => void} props.onIngest  Ingest handler.
  * @return {import('@wordpress/element').JSX.Element} Overflow menu.
  */
 function RemoteObjectActions({ groupId, objectKey, ingested, onIngest }) {
@@ -235,23 +237,23 @@ function RemoteObjectActions({ groupId, objectKey, ingested, onIngest }) {
 /**
  * Live remote prefixes and objects under a storage connection source group.
  *
- * @param {Object}                                   props                Props.
- * @param {string}                                   props.groupId        Source group id.
- * @param {Array<{ key: string, name: string, kind: 'prefix'|'object'|'folder', ingested: boolean, folderId?: number }>} props.nodes Children.
- * @param {unknown}                                 props.selected        Selected view.
- * @param {(view: string|number) => void}            props.onSelect      Select handler.
- * @param {Object<string, Array>}                   props.childrenByParent Loaded children keyed by remote prefix.
- * @param {Object<string, boolean>}                 props.expandedKeys  Expanded remote prefixes.
- * @param {(prefixKey: string) => void}             props.onTogglePrefix Expand/collapse a remote prefix.
- * @param {(args: { groupId: string, key: string }) => void} [props.onIngest] Explicit ingest.
- * @param {(groupId: string, prefixKey: string) => void} [props.onAddAsMediaFolder] Add as media folder.
- * @param {Array<{ id: string, label: string }>}   [props.hostActions]  Host remote-prefix row actions.
- * @param {Array<{ id: string, label: string }>}   [props.mediaFolderHostActions] Host media-folder row actions.
- * @param {Function}                               [props.onCreateChild] Create nested media folder.
- * @param {Function}                               [props.onRename]     Rename a storage-residence media folder.
- * @param {Function}                               [props.onDelete]     Delete a storage-residence media folder.
- * @param {Function}                               [props.onOnload]     Onload this folder back to local.
- * @param {Object|null}                            [props.folderTransfer] Active folder transfer for badge.
+ * @param {Object}                                                                                                       props                          Props.
+ * @param {string}                                                                                                       props.groupId                  Source group id.
+ * @param {Array<{ key: string, name: string, kind: 'prefix'|'object'|'folder', ingested: boolean, folderId?: number }>} props.nodes                    Children.
+ * @param {unknown}                                                                                                      props.selected                 Selected view.
+ * @param {(view: string|number) => void}                                                                                props.onSelect                 Select handler.
+ * @param {Object<string, Array>}                                                                                        props.childrenByParent         Loaded children keyed by remote prefix.
+ * @param {Object<string, boolean>}                                                                                      props.expandedKeys             Expanded remote prefixes.
+ * @param {(prefixKey: string) => void}                                                                                  props.onTogglePrefix           Expand/collapse a remote prefix.
+ * @param {(args: { groupId: string, key: string }) => void}                                                             [props.onIngest]               Explicit ingest.
+ * @param {(groupId: string, prefixKey: string) => void}                                                                 [props.onAddAsMediaFolder]     Add as media folder.
+ * @param {Array<{ id: string, label: string }>}                                                                         [props.hostActions]            Host remote-prefix row actions.
+ * @param {Array<{ id: string, label: string }>}                                                                         [props.mediaFolderHostActions] Host media-folder row actions.
+ * @param {Function}                                                                                                     [props.onCreateChild]          Create nested media folder.
+ * @param {Function}                                                                                                     [props.onRename]               Rename a storage-residence media folder.
+ * @param {Function}                                                                                                     [props.onDelete]               Delete a storage-residence media folder.
+ * @param {Function}                                                                                                     [props.onOnload]               Onload this folder back to local.
+ * @param {Object|null}                                                                                                  [props.folderTransfer]         Active folder transfer for badge.
  * @return {import('@wordpress/element').JSX.Element|null} Nested list, or null.
  */
 export default function SourceGroupTree({
@@ -367,12 +369,11 @@ export default function SourceGroupTree({
 										if (!event.dataTransfer) {
 											return;
 										}
-										const payload = serializeRemoteObjectDrag(
-											{
+										const payload =
+											serializeRemoteObjectDrag({
 												groupId,
 												key: node.key,
-											}
-										);
+											});
 										event.dataTransfer.setData(
 											REMOTE_OBJECT_DRAG_TYPE,
 											payload
@@ -437,9 +438,7 @@ export default function SourceGroupTree({
 								onIngest={onIngest}
 								onAddAsMediaFolder={onAddAsMediaFolder}
 								hostActions={hostActions}
-								mediaFolderHostActions={
-									mediaFolderHostActions
-								}
+								mediaFolderHostActions={mediaFolderHostActions}
 								onCreateChild={onCreateChild}
 								onRename={onRename}
 								onDelete={onDelete}

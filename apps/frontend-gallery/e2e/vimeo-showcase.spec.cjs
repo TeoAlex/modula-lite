@@ -27,6 +27,15 @@ async function modal(page) {
 	return page.getByRole('dialog', { name: 'Video Playlist', exact: true });
 }
 const read = (page) => native(page, 'modula/read-gallery', { id: gallery.id });
+// The import writes video items into the shared `visible` gallery, which later specs
+// (visibility-recovery) expect with its seeded items. afterEach removes them on pass and failure.
+let removeImportedVideos = null;
+test.afterEach(async () => {
+	if (removeImportedVideos) {
+		await removeImportedVideos();
+		removeImportedVideos = null;
+	}
+});
 if (process.env.MODULA_E2E_MODE !== 'pro') {
 	(browserOnly ? test.skip : test)(
 		'Showcase remains a Compatible Pro video workflow',
@@ -111,6 +120,31 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 	}) => {
 		await open(page, context);
 		const before = await read(page);
+		const seededIds = new Set(before.items.map((item) => item.id));
+		removeImportedVideos = async () => {
+			const current = await read(page);
+			const importedIds = current.items
+				.map((item) => item.id)
+				.filter((id) => !seededIds.has(id));
+			if (!importedIds.length) {
+				return;
+			}
+			const removed = await native(
+				page,
+				'modula/update-gallery-videos',
+				{
+					id: gallery.id,
+					revision: current.gallery.revision,
+					request_id: run + '-vimeo-cleanup',
+					video_changes: importedIds.map((id) => ({
+						action: 'remove',
+						item_id: id,
+					})),
+				},
+				'POST'
+			);
+			expect(removed.status).toBe('succeeded');
+		};
 		const dialog = await modal(page);
 		await expect(
 			dialog.getByText(/public Vimeo Showcase URL/)
@@ -145,7 +179,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await evidence.capture(page, 'showcase-import-reopened');
 		const visitor = await evidence.anonymous();
 		try {
-			// Only prove the existing Vimeo player handoff; provider playback needs live verification.
+			// Only prove the Vimeo handoff of the tile's autoplay preview (not a lightbox player);
+			// provider playback needs live verification.
 			await visitor.route('https://player.vimeo.com/video/**', (route) =>
 				route.fulfill({
 					contentType: 'text/html',
@@ -154,11 +189,20 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			);
 			const publicPage = await visitor.newPage();
 			await publicPage.goto(catalog.pages.visible);
-			const frame = publicPage
+			const tile = publicPage
 				.locator(
-					`#modula-${gallery.id} iframe[src*="player.vimeo.com/video/76979871"]`
+					`#modula-${gallery.id} .modula-item:has(iframe[src*="player.vimeo.com/video/76979871"])`
 				)
 				.first();
+			// Lazy tiles mount only near the viewport and stay 0px tall until then, which
+			// Playwright's own scrolling rejects. Earlier specs may leave fewer columns,
+			// placing the imported videos far below the fold.
+			await tile.evaluate((element) =>
+				element.scrollIntoView({ block: 'center' })
+			);
+			const frame = tile.locator(
+				'iframe.modula-video-tile-preview__media'
+			);
 			await expect(frame).toBeVisible();
 			await expect(frame).toHaveAttribute(
 				'src',

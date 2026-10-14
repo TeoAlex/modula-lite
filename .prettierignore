@@ -1,0 +1,12 @@
+# Replaces the @wordpress/scripts default ignore list, so keep its entries.
+build
+vendor
+node_modules
+
+# Compiled bundles.
+assets/js
+*.min.js
+wpchill-folders/build
+
+# Third-party code kept as shipped upstream.
+includes/libraries

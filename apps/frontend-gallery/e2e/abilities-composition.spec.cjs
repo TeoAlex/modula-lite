@@ -73,7 +73,7 @@ test('native image add survives editor reopen and is visible anonymously', async
 	await gutter.press('Tab');
 	await saveResponse;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	await open(page);
 	await expect(editorTiles).toHaveCount(5);

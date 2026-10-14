@@ -33,12 +33,47 @@ const wpCli =
 const wpPath = path.join(site.path.replace(/^~/, os.homedir()), 'app/public');
 const recovery = process.argv[2] === '--cleanup' ? process.argv[3] : null;
 const specIndex = process.argv.indexOf('--spec');
+const grepIndex = process.argv.indexOf('--grep');
+const selectedGrep = grepIndex < 0 ? null : process.argv[grepIndex + 1];
+if (grepIndex >= 0 && (!selectedGrep || selectedGrep.startsWith('--'))) {
+	throw new Error('--grep requires a test-title pattern.');
+}
 const nativeOnly = process.argv.includes('--abilities-native-only');
 const proCompatibilityOnly = process.argv.includes(
 	'--abilities-pro-compatibility-only'
 );
 const foldersOnly = process.argv.includes('--abilities-folders-only');
+// Inventory mode: record per-mode pre-check and Playwright failures, keep running, fail at the end.
+const keepGoing = process.argv.includes('--keep-going');
+const keepGoingFailures = [];
+// The mode whose pre-checks and specs may fail without stopping; null outside that window.
+let toleratedMode = null;
 const selectedSpec = specIndex < 0 ? null : process.argv[specIndex + 1];
+/**
+ * Whether a family's pre-checks run: its spec is selected (or no spec is) and still lives here.
+ * Specs moved to parked/ are kept as backup; their pre-checks are skipped (see parked/README.md).
+ */
+function prechecksFor(...specs) {
+	return specs.some(
+		(spec) =>
+			(!selectedSpec || selectedSpec === spec) &&
+			fs.existsSync(path.join(__dirname, spec))
+	);
+}
+const packageIndex = process.argv.indexOf('--pro-package');
+const packageRoot = packageIndex < 0 ? null : process.argv[packageIndex + 1];
+if (
+	packageIndex >= 0 &&
+	(!packageRoot ||
+		!fs.existsSync(
+			path.join(packageRoot, 'includes/vendor/autoload.php')
+		) ||
+		!process.argv.includes('--skip-build'))
+) {
+	throw new Error(
+		'--pro-package requires an extracted Pro package and --skip-build.'
+	);
+}
 if (
 	specIndex >= 0 &&
 	(!selectedSpec ||
@@ -68,12 +103,24 @@ const env = {
 	),
 	MODULA_E2E_CLOUD_IMAGE_ONLY:
 		selectedSpec === 'abilities-cloud-image.spec.cjs' ? '1' : '',
+	MODULA_E2E_PHP: php,
+	MODULA_E2E_PHP_INI: path.join(
+		localRoot,
+		'run',
+		site.id,
+		'conf/php/php.ini'
+	),
+	MODULA_E2E_WP_CLI: wpCli,
+	MODULA_E2E_WP_PATH: wpPath,
 	MODULA_E2E_RUN: run,
 	MODULA_E2E_AI_RETIREMENT:
 		selectedSpec === 'abilities-ai-retirement.spec.cjs' ? '1' : '',
 	MODULA_E2E_RUN_DIR: runDir,
 	MODULA_E2E_LITE_ROOT: liteRoot,
 	MODULA_E2E_PRO_ROOT: proRoot,
+	MODULA_E2E_PRO_PACKAGE_ROOT: packageRoot
+		? fs.realpathSync(packageRoot)
+		: '',
 	MODULA_E2E_PASSWORD: crypto.randomBytes(32).toString('hex'),
 };
 function write(name, data) {
@@ -81,33 +128,58 @@ function write(name, data) {
 		mode: 0o600,
 	});
 }
-function wordpress(action, extra = {}, cliArgs = []) {
-	const output = execFileSync(
-		php,
-		[
-			'-c',
-			path.join(localRoot, 'run', site.id, 'conf/php/php.ini'),
-			wpCli,
-			`--path=${wpPath}`,
-			...cliArgs,
-			'eval-file',
-			path.join(__dirname, 'wordpress.php'),
-		],
-		{
-			env: { ...env, ...extra, MODULA_E2E_ACTION: action },
-			encoding: 'utf8',
-			maxBuffer: 16 * 1024 * 1024,
-			timeout: 60000,
-		}
-	);
-	const result = output
-		.split('\n')
-		.find((line) => line.startsWith('MODULA_E2E_JSON:'));
-	if (!result) {
-		throw new Error(`No fixture result for ${action}: ${output}`);
+/**
+ * Under --keep-going, record a failure inside the tolerated mode window and return a marker the
+ * caller writes as its artifact. Setup, activation, restore, cleanup and interruption still throw.
+ */
+function tolerate(step, error, consequenceOf = null) {
+	if (!keepGoing || !toleratedMode || interrupted) {
+		throw error;
 	}
-	return JSON.parse(result.slice('MODULA_E2E_JSON:'.length));
+	const lines = String(error.message).split('\n');
+	const message = lines.find((line) => line.startsWith('Error:')) || lines[0];
+	keepGoingFailures.push({
+		mode: toleratedMode,
+		step,
+		message,
+		...(consequenceOf ? { consequenceOf } : {}),
+	});
+	const suffix = consequenceOf ? ` (after ${consequenceOf})` : '';
+	console.error(`[keep-going] ${toleratedMode} ${step}${suffix}: ${message}`);
+	return { keepGoingFailure: true, step, message };
 }
+// Helpers switch modes mid-pass; a failed switch or restore would leave later steps in the
+// wrong plugin state, so these actions always stop the run.
+const untoleratedActions = ['mode', 'restore'];
+function wordpress(action, extra = {}, cliArgs = []) {
+	try {
+		return require('./wordpress-driver.cjs').wordpress(
+			action,
+			extra,
+			cliArgs,
+			env
+		);
+	} catch (error) {
+		if (untoleratedActions.includes(action)) {
+			throw error;
+		}
+		return tolerate(action, error);
+	}
+}
+/** A pre-check helper module whose failure --keep-going may record. */
+function precheckModule(file) {
+	return async (...args) => {
+		const recordedBefore = keepGoingFailures.length;
+		try {
+			return await require(file)(...args);
+		} catch (error) {
+			// A helper usually fails on the marker of a step it called and that was already recorded.
+			const cause = keepGoingFailures[recordedBefore];
+			return tolerate(file, error, cause ? cause.step : null);
+		}
+	};
+}
+
 function revision(root) {
 	return {
 		commit: execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -129,6 +201,23 @@ function revision(root) {
 			)
 			.digest('hex'),
 	};
+}
+
+function cleanupWordpress() {
+	const metadataFile = path.join(runDir, 'environment.json');
+	const metadata = fs.existsSync(metadataFile)
+		? JSON.parse(fs.readFileSync(metadataFile))
+		: null;
+	if (metadata?.proPackageRoot) {
+		// A package bootstrap failure must not prevent restoring the checkout.
+		write(
+			'pro-package-restoration.json',
+			wordpress('pro-package-restore', {}, [
+				`--skip-plugins=${path.dirname(metadata.plugins.pro)}`,
+			])
+		);
+	}
+	return wordpress('cleanup');
 }
 function hashAssets(root, directory, output = {}) {
 	const full = path.join(root, directory);
@@ -226,7 +315,7 @@ async function cleanupProofingMail() {
 async function main() {
 	console.log(`WordPress E2E artifacts: ${runDir}`);
 	if (recovery) {
-		write('cleanup.json', wordpress('cleanup'));
+		write('cleanup.json', cleanupWordpress());
 		try {
 			await cleanupProofingMail();
 		} finally {
@@ -246,6 +335,7 @@ async function main() {
 	try {
 		write('environment.json', {
 			...original,
+			proPackageRoot: env.MODULA_E2E_PRO_PACKAGE_ROOT || null,
 			site: 'http://localhost:10003',
 			startedAt: new Date().toISOString(),
 			node: process.version,
@@ -288,23 +378,45 @@ async function main() {
 				...hashAssets(liteRoot, 'wpchill-folders/build'),
 			},
 			pro: {
-				...hashAssets(proRoot, 'assets'),
+				...hashAssets(packageRoot || proRoot, 'assets'),
 				...hashAssets(
-					proRoot,
+					packageRoot || proRoot,
 					'includes/public/settings-editor-pro-core'
 				),
-				...hashAssets(proRoot, 'includes/extensions'),
+				...hashAssets(packageRoot || proRoot, 'includes/extensions'),
 			},
 		});
+		if (packageRoot) {
+			write('pro-package.json', wordpress('pro-package-prepare'));
+		}
 		if (
 			!foldersOnly &&
 			!proCompatibilityOnly &&
-			(!selectedSpec || selectedSpec === 'abilities-media.spec.cjs')
+			prechecksFor('abilities-media.spec.cjs')
 		) {
 			write('media-trash-fixture.json', wordpress('media-trash-prepare'));
 		}
 		const catalog = wordpress('seed');
 		write('catalog.json', catalog);
+		if (!selectedSpec || selectedSpec === 'abilities-settings.spec.cjs') {
+			write(
+				'abilities-field-requirements.json',
+				JSON.parse(
+					execFileSync(
+						php,
+						[
+							path.join(
+								__dirname,
+								'abilities-field-requirements.php'
+							),
+						],
+						{
+							encoding: 'utf8',
+						}
+					)
+				)
+			);
+		}
 		if (proCompatibilityOnly) {
 			await require('./abilities-pro-compatibility.cjs')({
 				wordpress,
@@ -356,6 +468,17 @@ async function main() {
 					`${mode}/activation.json`,
 					wordpress('mode', { MODULA_E2E_MODE: mode })
 				);
+				if (packageRoot && mode === 'pro') {
+					// Package boot needs the owned policy fixture even for browser-only specs.
+					wordpress('abilities-transport-prepare');
+					write(
+						'pro/package-bootstrap.json',
+						wordpress('pro-package-check', {
+							MODULA_E2E_POLICY: 'baseline',
+						})
+					);
+				}
+				toleratedMode = mode;
 				if (
 					!selectedSpec ||
 					selectedSpec === 'gallery-business-operations.spec.cjs'
@@ -382,6 +505,7 @@ async function main() {
 					!selectedSpec ||
 					[
 						'abilities-discovery.spec.cjs',
+						'freeform-composition.spec.cjs',
 						'abilities-creation.spec.cjs',
 						'abilities-settings.spec.cjs',
 						'abilities-composition.spec.cjs',
@@ -425,6 +549,36 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'freeform-composition.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-freeform-native.json`,
+						wordpress(
+							'abilities-freeform',
+							{ MODULA_E2E_MODE: mode },
+							['--skip-plugins=mcp-adapter']
+						)
+					);
+					await precheckModule('./abilities-freeform.cjs')({
+						wordpress,
+						write,
+						env,
+						mode,
+						runDir,
+						password: operationsPassword,
+					});
+				}
+				if (selectedSpec === 'abilities-discovery.spec.cjs') {
+					await precheckModule('./abilities-provider-policy.cjs')({
+						wordpress,
+						write,
+						env,
+						mode,
+						password: operationsPassword,
+					});
 				}
 				if (
 					!selectedSpec ||
@@ -474,6 +628,16 @@ async function main() {
 							{ MODULA_E2E_MODE: mode },
 							['--skip-plugins=mcp-adapter']
 						)
+					);
+					await precheckModule('./abilities-settings-commercial.cjs')(
+						{
+							wordpress,
+							write,
+							env,
+							mode,
+							password: operationsPassword,
+							runDir,
+						}
 					);
 				}
 				if (
@@ -546,7 +710,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-proofing.cjs')({
+					await precheckModule('./abilities-proofing.cjs')({
 						write,
 						env,
 						mode,
@@ -568,7 +732,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-css-ai.cjs')({
+					await precheckModule('./abilities-css-ai.cjs')({
 						write,
 						env,
 						mode,
@@ -597,7 +761,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-instagram-ai.cjs')({
+					await precheckModule('./abilities-instagram-ai.cjs')({
 						write,
 						env,
 						mode,
@@ -623,7 +787,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-watermark-video.cjs')({
+					await precheckModule('./abilities-watermark-video.cjs')({
 						write,
 						env,
 						mode,
@@ -632,10 +796,7 @@ async function main() {
 						wordpress,
 					});
 				}
-				if (
-					!selectedSpec ||
-					selectedSpec === 'abilities-cloud-jobs.spec.cjs'
-				) {
+				if (prechecksFor('abilities-cloud-jobs.spec.cjs')) {
 					write(
 						`${mode}/abilities-cloud-jobs.json`,
 						wordpress('abilities-cloud-jobs', {
@@ -650,7 +811,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-cloud-jobs.cjs')({
+					await precheckModule('./abilities-cloud-jobs.cjs')({
 						write,
 						env,
 						mode,
@@ -661,11 +822,10 @@ async function main() {
 				}
 
 				if (
-					!selectedSpec ||
-					[
+					prechecksFor(
 						'abilities-storage.spec.cjs',
-						'abilities-cloud-image.spec.cjs',
-					].includes(selectedSpec)
+						'abilities-cloud-image.spec.cjs'
+					)
 				) {
 					write(
 						`${mode}/abilities-storage.json`,
@@ -681,13 +841,24 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-storage.cjs')({
+					await precheckModule('./abilities-storage.cjs')({
 						write,
 						env,
 						mode,
 						password: operationsPassword,
 						runDir,
 					});
+					if (selectedSpec === 'abilities-storage.spec.cjs') {
+						await precheckModule('./abilities-organization.cjs')({
+							wordpress,
+							write,
+							env,
+							runDir,
+							mode,
+							password: operationsPassword,
+							family: 'bound',
+						});
+					}
 				}
 				if (
 					!selectedSpec ||
@@ -707,7 +878,7 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
-					await require('./abilities-operations.cjs')({
+					await precheckModule('./abilities-operations.cjs')({
 						password: operationsPassword,
 						wordpress,
 						write,
@@ -729,11 +900,24 @@ async function main() {
 							['--skip-plugins=mcp-adapter']
 						)
 					);
+					await precheckModule('./abilities-intake.cjs')({
+						wordpress,
+						write,
+						env,
+						runDir,
+						mode,
+						password: operationsPassword,
+					});
+					await precheckModule('./abilities-rejections.cjs')({
+						wordpress,
+						write,
+						env,
+						runDir,
+						mode,
+						password: operationsPassword,
+					});
 				}
-				if (
-					!selectedSpec ||
-					selectedSpec === 'abilities-media.spec.cjs'
-				) {
+				if (prechecksFor('abilities-media.spec.cjs')) {
 					write(
 						`${mode}/abilities-media.json`,
 						wordpress('abilities-media', { MODULA_E2E_MODE: mode })
@@ -749,6 +933,15 @@ async function main() {
 							]
 						)
 					);
+					await precheckModule('./abilities-organization.cjs')({
+						wordpress,
+						write,
+						env,
+						runDir,
+						mode,
+						password: operationsPassword,
+						family: 'collections',
+					});
 				}
 				if (
 					!selectedSpec ||
@@ -769,10 +962,7 @@ async function main() {
 						)
 					);
 				}
-				if (
-					!selectedSpec ||
-					selectedSpec === 'abilities-albums.spec.cjs'
-				) {
+				if (prechecksFor('abilities-albums.spec.cjs')) {
 					write(
 						`${mode}/abilities-albums.json`,
 						wordpress('abilities-albums', { MODULA_E2E_MODE: mode })
@@ -811,6 +1001,16 @@ async function main() {
 						)
 					);
 				}
+				if (selectedSpec === 'abilities-batch.spec.cjs') {
+					await precheckModule('./abilities-batch-commercial.cjs')({
+						wordpress,
+						write,
+						env,
+						mode,
+						runDir,
+						password: operationsPassword,
+					});
+				}
 				if (!nativeOnly)
 					await command(
 						process.execPath,
@@ -825,18 +1025,22 @@ async function main() {
 										'playwright.config.cjs'
 									),
 									...(selectedSpec ? [selectedSpec] : []),
+									...(selectedGrep
+										? ['--grep', selectedGrep]
+										: []),
 								],
 						liteRoot,
 						null,
 						{ MODULA_E2E_MODE: mode }
-					);
+					).catch((error) => tolerate('playwright', error));
 			} finally {
+				toleratedMode = null;
 				write(`${mode}/restoration.json`, wordpress('restore'));
 			}
 		}
 	} finally {
 		try {
-			write('cleanup.json', wordpress('cleanup'));
+			write('cleanup.json', cleanupWordpress());
 			let debug;
 			try {
 				await cleanupProofingMail();
@@ -844,6 +1048,9 @@ async function main() {
 				debug = debugEvidence();
 			}
 			ownsLock = false;
+			if (keepGoing) {
+				write('keep-going-failures.json', keepGoingFailures);
+			}
 			if (
 				debug.databaseErrors ||
 				debug.warnings ||
@@ -854,6 +1061,15 @@ async function main() {
 				throw new Error(
 					`New PHP or database diagnostics in debug.log; see ${runDir}/debug-log.json`
 				);
+			}
+			if (keepGoingFailures.length) {
+				const primary = keepGoingFailures.filter(
+					(failure) => !failure.consequenceOf
+				).length;
+				console.error(
+					`${primary} tolerated failure(s), ${keepGoingFailures.length - primary} consequence(s); see ${runDir}/keep-going-failures.json`
+				);
+				process.exitCode = 1;
 			}
 		} finally {
 			fs.rmSync(path.join(runDir, 'auth.json'), { force: true });

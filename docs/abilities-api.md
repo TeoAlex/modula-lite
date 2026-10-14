@@ -7,20 +7,20 @@ Modula does not bundle a transport or create credentials.
 
 ## Registered operations
 
-| Stable ability name      | Input                                                      | Output and effect                                                                         |
-| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `modula/duplicate-gallery` | `request_id`, `id`, `revision`, `status` | Copy with explicit draft/publish intent and shared attachments. |
-| `modula/trash-gallery` / `modula/delete-gallery` | `request_id`, `id`, `revision` | Distinct reversible trash and permanent deletion, including validated album effects. |
-| `modula/restore-gallery` | `request_id`, `id`, `revision`, `status` | Restore with explicit draft/publish intent. |
-| `modula/update-galleries` | `request_id`, `targets` | 1–25 independently validated and recoverable gallery patches. |
-| `modula/discover`        | `page`, `per_page`                                         | A page of operation contracts plus stored Lite/Compatible Pro/extension state. Read only. |
-| `modula/list-galleries`  | `page`, `per_page`, optional `search` and `status`         | A page of accessible Beta gallery summaries. Read only.                                   |
-| `modula/create-gallery`  | Required `request_id`, `title`, `status`, `attachment_ids` | Create exactly one Beta gallery with explicit publication; recoverable outcome.           |
-| `modula/update-gallery-items` | Required `request_id`, integer `id`, `revision`, ordered `item_changes` | Author content blocks/shortcode items and mixed order, preserving image membership and shared media. |
-| `modula/update-gallery-images` | Required `request_id`, integer `id`, `revision`, ordered `changes` | Patch image membership, presentation and custom-grid cells; preserve other rows and shared media. |
-| `modula/update-gallery` | Required `request_id`, integer `id`, `revision`; `metadata` and/or `settings` | Patch selected Beta gallery fields, rejecting stale or invalid targets; recoverable outcome. |
-| `modula/recover-request` | Required `request_id`                                      | Read the same actor/site request outcome with current permissions.                        |
-| `modula/read-gallery`    | Required integer `id`, `page`, `per_page`                  | Gallery summary, safe grouped settings, and a page of permitted stored items. Read only.  |
+| Stable ability name                              | Input                                                                         | Output and effect                                                                                    |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `modula/duplicate-gallery`                       | `request_id`, `id`, `revision`, `status`                                      | Copy with explicit draft/publish intent and shared attachments.                                      |
+| `modula/trash-gallery` / `modula/delete-gallery` | `request_id`, `id`, `revision`                                                | Distinct reversible trash and permanent deletion, including validated album effects.                 |
+| `modula/restore-gallery`                         | `request_id`, `id`, `revision`, `status`                                      | Restore with explicit draft/publish intent.                                                          |
+| `modula/update-galleries`                        | `request_id`, `targets`                                                       | 1–25 independently validated and recoverable gallery patches.                                        |
+| `modula/discover`                                | `page`, `per_page`                                                            | A page of operation contracts plus stored Lite/Compatible Pro/extension state. Read only.            |
+| `modula/list-galleries`                          | `page`, `per_page`, optional `search` and `status`                            | A page of accessible Beta gallery summaries. Read only.                                              |
+| `modula/create-gallery`                          | Required `request_id`, `title`, `status`, `attachment_ids`                    | Create exactly one Beta gallery with explicit publication; recoverable outcome.                      |
+| `modula/update-gallery-items`                    | Required `request_id`, integer `id`, `revision`, ordered `item_changes`       | Author content blocks/shortcode items and mixed order, preserving image membership and shared media. |
+| `modula/update-gallery-images`                   | Required `request_id`, integer `id`, `revision`, ordered `changes`            | Patch image membership, presentation and custom-grid cells; preserve other rows and shared media.    |
+| `modula/update-gallery`                          | Required `request_id`, integer `id`, `revision`; `metadata` and/or `settings` | Patch selected Beta gallery fields, rejecting stale or invalid targets; recoverable outcome.         |
+| `modula/recover-request`                         | Required `request_id`                                                         | Read the same actor/site request outcome with current permissions.                                   |
+| `modula/read-gallery`                            | Required integer `id`, `page`, `per_page`                                     | Gallery summary, safe grouped settings, and a page of permitted stored items. Read only.             |
 
 Gallery discovery/list/read responses and album/preset listing responses have `schema_version: "1"`, `page`, `per_page`, `total`, and
 `total_pages`. Pages start at 1, default to 1 and are limited to 1,000,000.
@@ -39,13 +39,20 @@ declare all stored values to be currently usable in Lite.
 
 `operations` entries contain `name`, `status`, `description`, and `readonly`.
 Registered operations additionally contain their `input_schema` and
-`output_schema`. `available` means the named ability is registered and, for albums/presets, its owning Pro extension is enabled and entitled;
-execution still checks the actor and target. `unavailable` identifies an absent
-operation or excluded classic mutations. `planned` entries identify semantic
-families with no executable ability or promised future stable ability name:
-remaining gallery mutations, album lifecycle, media organization, storage, Proofing, AI,
-and site administration. Creation, selected gallery patches and request recovery have stable executable names. A Pro extension being available or
-enabled does not make a planned operation executable.
+`output_schema`. `available` means the named ability is registered and its current family gates pass;
+execution still checks the actor and target. For albums and presets, those gates
+include the owning Pro extension being enabled and entitled. `unavailable`
+identifies a registered operation whose gates do not currently pass, or the
+excluded `classic-mutations` marker. Classic editing and automatic conversion are
+outside this integration and are not a registered ability. Discovery does not
+advertise placeholder families: supported gallery, album, media, storage,
+Proofing and site-administration work uses its stable operation names. Retired
+AI generation (`modula/generate-attachment-text` and `modula/generate-gallery-css`)
+is absent from discovery, registration and upgrade recommendations; authorized
+callers can still inspect retained historical results. The output schema still
+accepts a `planned` status so older clients can parse the field. Current
+discovery does not emit it. Enabling a Pro extension does not make classic
+mutations executable.
 
 `features` contains Lite/Pro versions, `compatible_pro`, `license_status`,
 `license_source: "stored"`, and `extensions`, keyed by extension slug with
@@ -86,6 +93,12 @@ returned as stored content, never rendered or executed. Bootstrap URLs and
 rendered fragments are excluded. Author-entered title, caption, CSS, HTML, and
 shortcode text remain authored content; this projection is not a content scanner.
 
+Every permitted row also exposes `freeformId`, the stable gallery-local occurrence
+identity used by Freeform placements. Duplicate attachment occurrences receive
+distinct IDs; embedded items use their existing row family. Identities are
+projected from the complete catalog before permission filtering and pagination;
+reads do not pin them or persist missing defaults.
+
 Reads use stored grouped settings and stored item rows. They do not repair
 metadata, convert classic objects, promote auto-drafts, render shortcodes,
 derive/ingest bound-gallery source membership, resolve remote providers, update
@@ -122,6 +135,16 @@ simplify the error message. Callers must inspect transport errors and the
 adapter's `success` result before treating a response as a gallery result.
 
 ## Creation and recovery
+
+Fresh eligible outcomes may include one contextual `recommendation`, finalized
+before mutation history is retained. Recovery and identical mutation replay
+preserve its original identity and content, or its absence, even for older
+records without recommendation metadata and after Pro or plan changes. They
+never generate a suggestion from current entitlement. Batches expose at most
+one original top-level suggestion and omit child suggestions without rewriting
+stored history. Current resource authorization and the existing 30-day expiry
+still apply. Read-only explanations do not create mutation history; technical,
+activation and permission remedies remain separate from commercial suggestions.
 
 `modula/create-gallery` requires all four fields, with no implicit defaults:
 
@@ -263,6 +286,50 @@ API-absent boot boundary, cleanup, and any verification gaps. Component-level
 baseline checks and a full installed-site run are distinct evidence. Do not infer
 compatibility with an untested version or transport from registration alone.
 
+### Freeform discovery, selection and stored composition
+
+`freeform` is recognized in `general.type` in every edition. Discovery's usable
+projection permits selection with the same base Compatible Pro requirement as
+the Beta editor; no separate extension, plan tier or license-validity rule is
+added. Use `create-gallery` followed by a revisioned `update-gallery` settings
+patch to select it. An authorized Lite request receives `needs_pro`, the
+requested `general.type` value and one Freeform-specific recommendation for
+base Pro. Activation/update/service remedies stay separate from purchase advice.
+
+`read-gallery` returns the stored Freeform type and typed existing
+`freeform.placements`, including when the Lite visitor uses its existing
+fallback. Each placement's `id` addresses `items[].freeformId`; `x` and `y` are
+grid-cell coordinates, `w` and `h` are cell spans, and `z` is stacking order.
+Overlap is valid. These values are independent of attachment IDs, pixels,
+Custom Grid positions, catalog order and lightbox reading order.
+
+Compatible Pro authors desktop composition through the existing revisioned
+`update-gallery` settings patch. Omitted `freeform.placements` preserves the
+composition. A nonempty list completely replaces it with exactly one entry per
+current occurrence; an explicit empty list resets the canonical deterministic
+initial layout without removing items. Every placement requires `id/x/y/w/h/z`
+with strict JSON types and no extra properties. Coordinates and stacking are
+nonnegative, spans are positive, and `x + w` must fit the canonical surface width
+from the settings schema. Lists are limited to 1,000 entries, occurrence IDs to
+200 characters, and vertical coordinates/spans/stacking to 100,000 cells/levels.
+Unknown, duplicate or missing occurrences and unsupported device authoring fail
+before writes, without purchase advice. JSON objects cannot stand in for arrays.
+External geometry authoring/reset requires authenticated HTTP MCP or native REST.
+The official adapter currently flattens STDIO object/array types before its hooks;
+geometry fields supplied through STDIO (including batch targets) receive a technical
+error before execution. Other STDIO operations and native PHP calls remain available.
+
+Pro owns safe replacement/reset preparation; the common contract advertises the
+field writable only when its author is callable and the base Pro requirement is
+satisfied. Missing author code produces `needs_service_update`. Placements-only,
+reset and dormant geometry patches are gated independently of layout selection.
+A Lite commercial refusal consumes its request identity and carries one
+Freeform-specific recommendation. Replay after activation retains that refusal;
+a new request identity is required. The whole blocked patch is refused, including
+any free subset. Unrelated free patches and selection of a free layout preserve
+stored composition and occurrence identities. Stale revisions cannot overwrite
+newer editor composition. Overlap, stacking, tablet scaling, mobile catalog order
+and lightbox order follow the existing engine.
 
 ### Selected metadata and settings patches
 
@@ -272,11 +339,11 @@ identity rules apply), a positive integer `id`, a 64-character lowercase SHA-256
 
 ```json
 {
-  "request_id": "my-gallery-patch-0001",
-  "id": 123,
-  "revision": "<revision from the latest read>",
-  "metadata": { "title": "Client portfolio", "status": "publish" },
-  "settings": { "layout": { "gutter": 24 } }
+	"request_id": "my-gallery-patch-0001",
+	"id": 123,
+	"revision": "<revision from the latest read>",
+	"metadata": { "title": "Client portfolio", "status": "publish" },
+	"settings": { "layout": { "gutter": 24 } }
 }
 ```
 
@@ -288,9 +355,14 @@ trashed and bound galleries are refused. Bound mutations remain in their
 source-aware operation family, scheduled separately.
 
 `settings` uses the current canonical editor types, enum values, bounds and
-Lite/Pro/extension gates. Discovery omits currently unavailable fields/values;
-execution independently checks availability again. Upsell visibility does not
-make a field editable. Unknown fields, numeric strings for numeric fields,
+Lite/Pro/extension gates. Discovery keeps the recognized vocabulary separate
+from the currently usable fields/values. Execution independently rechecks all
+applicable field and value requirements before writes. A blocked scalar setting
+reports its path and requested value; nested Hover Builder requests report the
+effective preset or customization. Commercial refusals retain one relevant
+recommendation and apply none of a mixed metadata/settings patch. Replay and
+recovery retain the original refusal after entitlement changes. Neighboring
+upsell copy does not lock a free field. Unknown fields, numeric strings for numeric fields,
 incorrect JSON shapes and noncanonical sanitizer forms reject the entire target
 before saving. Object-valued setting fields are complete values with all declared
 properties; they replace that selected field. Responsive arrays retain their
@@ -364,14 +436,14 @@ No creation or publication capability is required to edit existing composition.
 
 `fields` supports only the following closed set:
 
-| Fields | Accepted values |
-| --- | --- |
-| `width`, `height` | Integer custom-grid spans: width 2–12, height 2–1000. |
-| `gridX`, `gridY` | Integer zero-based origins: X 0–10, Y 0–100000. The resulting row needs both coordinates and `gridX + width <= 12`. |
-| `gridLocked` | Integer 0 or 1. |
-| `halign`, `valign` | `left`/`center`/`right`; `top`/`middle`/`bottom`. |
-| `tile_image_fit` | `cover` or `contain`. |
-| `link`, `target` | Safe URL up to 2000 characters (http, https, mailto, tel or an unchanged safe relative URL); target integer `0` (same tab) or `1` (new tab). Empty link clears it. |
+| Fields             | Accepted values                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `width`, `height`  | Integer custom-grid spans: width 2–12, height 2–1000.                                                                                                              |
+| `gridX`, `gridY`   | Integer zero-based origins: X 0–10, Y 0–100000. The resulting row needs both coordinates and `gridX + width <= 12`.                                                |
+| `gridLocked`       | Integer 0 or 1.                                                                                                                                                    |
+| `halign`, `valign` | `left`/`center`/`right`; `top`/`middle`/`bottom`.                                                                                                                  |
+| `tile_image_fit`   | `cover` or `contain`.                                                                                                                                              |
+| `link`, `target`   | Safe URL up to 2000 characters (http, https, mailto, tel or an unchanged safe relative URL); target integer `0` (same tab) or `1` (new tab). Empty link clears it. |
 
 Custom-grid uses its existing 12-column canvas. Changed cells may not overlap
 another explicitly placed image or embedded item in the final proposal; unplaced
@@ -395,7 +467,6 @@ Gallery, composition, relevant attachment and provider/organization state change
 invalidate the read revision. The same transaction/admission/30-day retention and
 uncertain-output contracts used by metadata/settings patches apply here.
 
-
 ## Content blocks and shortcode items
 
 `modula/update-gallery-items` is available in Lite and Compatible Pro, matching
@@ -416,12 +487,12 @@ isolation, current target permissions, stale revision and uncertain-output rules
 apply. Classic, trashed and bound galleries are unsupported. Editing an existing
 gallery does not require creation or publication permission.
 
-| Action | Required and optional fields | Effect |
-| --- | --- | --- |
-| `add` | String `id`, `kind` (`content_block` or `shortcode`); optional `fields`, `before_id` | Insert one new authored item, before an existing item or at the end. |
-| `update` | Existing string `id`, nonempty `fields` | Patch only selected content/presentation fields. |
-| `remove` | Existing string `id` | Remove only that content block or shortcode item. |
-| `move` | Existing string or integer `id`; optional `before_id` | Move an authored item or image before another item, or to the end. |
+| Action   | Required and optional fields                                                         | Effect                                                               |
+| -------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `add`    | String `id`, `kind` (`content_block` or `shortcode`); optional `fields`, `before_id` | Insert one new authored item, before an existing item or at the end. |
+| `update` | Existing string `id`, nonempty `fields`                                              | Patch only selected content/presentation fields.                     |
+| `remove` | Existing string `id`                                                                 | Remove only that content block or shortcode item.                    |
+| `move`   | Existing string or integer `id`; optional `before_id`                                | Move an authored item or image before another item, or to the end.   |
 
 String identities are caller-assigned, stable and gallery-local: 1–100 ASCII
 letters, digits, underscores or hyphens, starting with a letter or digit. Numeric
@@ -538,19 +609,19 @@ actual album/preset CPT capabilities, including current target access and explic
 publication rights. Discovery also permits actors who administer albums or presets
 without gallery administration rights. No external license refresh occurs.
 
-| Ability | Required input | Result / effect |
-| --- | --- | --- |
-| `modula/list-albums` | none; optional pagination, `search` (100 characters), `status` | Accessible Beta `albums`, increasing ID, with access-filtered totals. |
-| `modula/read-album` | `id` | `schema_version`, `album` summary, `revision`, safe grouped `settings`. No member repair, migration or write. |
-| `modula/create-album` | `request_id`, `title`, `status` | Empty Beta album with creation defaults; optional grouped `settings`. |
-| `modula/update-album` | `request_id`, `id`, `revision`; `metadata` and/or `settings` | Patch `metadata.title/status` and supplied grouped fields, preserving members, passwords, and omitted/opaque configuration. |
-| `modula/list-gallery-presets` | none; optional pagination | Accessible `presets`, increasing ID, with access-filtered totals. |
-| `modula/read-gallery-preset` | `id` | `schema_version`, `preset` summary, `revision`, safe grouped `settings`, `sorting`. No read repair. |
-| `modula/create-gallery-preset` | `request_id`, `title`, `status`, `settings`, `sorting` | New preset using the existing storage service and editor. |
-| `modula/update-gallery-preset` | `request_id`, `id`, `revision`; at least one of `title/status/settings/sorting` | Supplied settings replace the preset document; omitted fields retain their values. |
-| `modula/delete-gallery-preset` | `request_id`, `id`, `revision` | Permanent deletion; `deleted_id` and recovery remain usable after the post is gone, subject to retained/current capabilities. |
-| `modula/apply-gallery-preset` | `request_id`, `id`, `revision`, `preset_id`, `preset_revision` | Replace target settings and sorting through existing Apply preset semantics. |
-| `modula/apply-gallery-presets` | `request_id`, `preset_id`, `preset_revision`, `targets` | Apply to 1–25 distinct `{id,revision}` targets; individual success/conflict/rejection/uncertainty outcomes. |
+| Ability                        | Required input                                                                  | Result / effect                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `modula/list-albums`           | none; optional pagination, `search` (100 characters), `status`                  | Accessible Beta `albums`, increasing ID, with access-filtered totals.                                                         |
+| `modula/read-album`            | `id`                                                                            | `schema_version`, `album` summary, `revision`, safe grouped `settings`. No member repair, migration or write.                 |
+| `modula/create-album`          | `request_id`, `title`, `status`                                                 | Empty Beta album with creation defaults; optional grouped `settings`.                                                         |
+| `modula/update-album`          | `request_id`, `id`, `revision`; `metadata` and/or `settings`                    | Patch `metadata.title/status` and supplied grouped fields, preserving members, passwords, and omitted/opaque configuration.   |
+| `modula/list-gallery-presets`  | none; optional pagination                                                       | Accessible `presets`, increasing ID, with access-filtered totals.                                                             |
+| `modula/read-gallery-preset`   | `id`                                                                            | `schema_version`, `preset` summary, `revision`, safe grouped `settings`, `sorting`. No read repair.                           |
+| `modula/create-gallery-preset` | `request_id`, `title`, `status`, `settings`, `sorting`                          | New preset using the existing storage service and editor.                                                                     |
+| `modula/update-gallery-preset` | `request_id`, `id`, `revision`; at least one of `title/status/settings/sorting` | Supplied settings replace the preset document; omitted fields retain their values.                                            |
+| `modula/delete-gallery-preset` | `request_id`, `id`, `revision`                                                  | Permanent deletion; `deleted_id` and recovery remain usable after the post is gone, subject to retained/current capabilities. |
+| `modula/apply-gallery-preset`  | `request_id`, `id`, `revision`, `preset_id`, `preset_revision`                  | Replace target settings and sorting through existing Apply preset semantics.                                                  |
+| `modula/apply-gallery-presets` | `request_id`, `preset_id`, `preset_revision`, `targets`                         | Apply to 1–25 distinct `{id,revision}` targets; individual success/conflict/rejection/uncertainty outcomes.                   |
 
 Titles are 1–200 characters with visible text. Album/preset creation requires
 explicit `draft` or `publish`; album metadata and preset status updates support
@@ -590,7 +661,6 @@ re-executed. If the source changes during interruption, pending targets conflict
 rather than receiving a different preset version. Retry refused targets explicitly
 with current source/target revisions and a new parent identity. A batch is not an
 atomic transaction across galleries.
-
 
 ### Album membership and layout (ticket 10)
 
@@ -703,18 +773,18 @@ or separate personal-favorites store. Member identities are attachments. All
 operations recheck current object access, including every member affected by a
 collection deletion. Reads omit inaccessible members and counts.
 
-| Ability | Input | Result/effect |
-| --- | --- | --- |
-| `modula/list-collections` | Pagination | Collection `id`, `name`, `color`, organization `revision` |
-| `modula/list-collection-members` | Collection `id`, pagination | Accessible attachment summaries and organization revision |
-| `modula/list-favorites` | Pagination | Accessible site favorites and organization revision |
-| `modula/create-collection` | `request_id`, `revision`, `name`, optional `color` | One existing-organizer collection |
-| `modula/update-collection` | `request_id`, `revision`, collection `id`, `changes` | Patch `name` and/or `color` |
-| `modula/delete-collection` | `request_id`, `revision`, collection `id` | Remove collection and labels, preserving member objects/files |
-| `modula/add-collection-member`, `modula/remove-collection-member` | `request_id`, `revision`, attachment `id`, `collection_id` | Add/remove label; no media-folder move |
-| `modula/add-favorite`, `modula/remove-favorite` | `request_id`, `revision`, attachment `id` | Set/clear site favorite |
-| `modula/trash-attachment`, `modula/restore-attachment`, `modula/delete-attachment` | `request_id`, attachment `id`, revision from `read-attachment` | Explicit supported local lifecycle action |
-| `modula/update-media-batch` | `request_id`, 1–25 `targets` with unique `id`, `operation` and that operation's fields | Durable individual outcomes; creation excluded |
+| Ability                                                                            | Input                                                                                  | Result/effect                                                 |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `modula/list-collections`                                                          | Pagination                                                                             | Collection `id`, `name`, `color`, organization `revision`     |
+| `modula/list-collection-members`                                                   | Collection `id`, pagination                                                            | Accessible attachment summaries and organization revision     |
+| `modula/list-favorites`                                                            | Pagination                                                                             | Accessible site favorites and organization revision           |
+| `modula/create-collection`                                                         | `request_id`, `revision`, `name`, optional `color`                                     | One existing-organizer collection                             |
+| `modula/update-collection`                                                         | `request_id`, `revision`, collection `id`, `changes`                                   | Patch `name` and/or `color`                                   |
+| `modula/delete-collection`                                                         | `request_id`, `revision`, collection `id`                                              | Remove collection and labels, preserving member objects/files |
+| `modula/add-collection-member`, `modula/remove-collection-member`                  | `request_id`, `revision`, attachment `id`, `collection_id`                             | Add/remove label; no media-folder move                        |
+| `modula/add-favorite`, `modula/remove-favorite`                                    | `request_id`, `revision`, attachment `id`                                              | Set/clear site favorite                                       |
+| `modula/trash-attachment`, `modula/restore-attachment`, `modula/delete-attachment` | `request_id`, attachment `id`, revision from `read-attachment`                         | Explicit supported local lifecycle action                     |
+| `modula/update-media-batch`                                                        | `request_id`, 1–25 `targets` with unique `id`, `operation` and that operation's fields | Durable individual outcomes; creation excluded                |
 
 Collection names contain 1–191 characters. Colors use the existing palette:
 `#d63638`, `#e26f56`, `#dba617`, `#00a32a`, `#2271b1`, `#3858e9`, `#9b51e0`,
@@ -752,6 +822,7 @@ when the attachment no longer exists. The common 30-day retention applies.
 - `modula/read-site-settings` requires `manage_options`. It returns a closed
   `settings` projection, `revision`, Compatible Pro availability, stored
   `license_status`/`license_source` and extension `available`/`enabled` flags.
+  Optional extension `service_ready` reports inspection of its service contract.
   It never refreshes a license, repairs configuration or activates an extension.
 - `modula/update-site-settings` takes `request_id`, `revision`, and a sparse
   `settings` object. All requested fields must validate before writes. Unknown
@@ -769,13 +840,13 @@ when the attachment no longer exists. The common 30-day retention applies.
 
 Supported settings use the existing option/field names:
 
-| Option | Fields | Availability |
-| --- | --- | --- |
-| `modula_image_licensing_option` | `image_licensing_author`, `image_licensing_company`, `image_licensing`, `display_with_description` | Lite and Pro |
-| `modula_standalone` | `gallery` / `album`: `enable_rewrite`, `slug` | Enabled/entitled Standalone; Albums also required for album changes |
-| `modula_speedup` | `enable_optimization`, `thumbnail_optimization`, `lightbox_optimization` | Enabled/entitled SpeedUp |
-| `mas_gallery_link` | String query attribute | Enabled/entitled Advanced Shortcodes |
-| `modula_watermark` | `watermark_image`, `watermark_position`, `watermark_margin`, `watermark_image_dimension_width`, `watermark_image_dimension_height`, `watermark_enable_backup` | Enabled/entitled Watermark; image references require attachment permission |
+| Option                          | Fields                                                                                                                                                        | Availability                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `modula_image_licensing_option` | `image_licensing_author`, `image_licensing_company`, `image_licensing`, `display_with_description`                                                            | Lite and Pro                                                               |
+| `modula_standalone`             | `gallery` / `album`: `enable_rewrite`, `slug`                                                                                                                 | Enabled/entitled Standalone; Albums also required for album changes        |
+| `modula_speedup`                | `enable_optimization`, `thumbnail_optimization`, `lightbox_optimization`                                                                                      | Enabled/entitled SpeedUp                                                   |
+| `mas_gallery_link`              | String query attribute                                                                                                                                        | Enabled/entitled Advanced Shortcodes                                       |
+| `modula_watermark`              | `watermark_image`, `watermark_position`, `watermark_margin`, `watermark_image_dimension_width`, `watermark_image_dimension_height`, `watermark_enable_backup` | Enabled/entitled Watermark; image references require attachment permission |
 
 The published input schemas declare exact types, enums and bounds. Roles,
 provider credentials, AI/provider controls and Diagnostics are not included in
@@ -938,15 +1009,15 @@ source-image and gallery rights are checked again on execution/recovery. Job IDs
 are actor-scoped references, never access tokens. Only existing connections are
 used; credentials, endpoints and raw provider errors are never returned.
 
-| Operation | Required input | Result / effects |
-| --- | --- | --- |
-| `modula/start-folder-transfer` | `request_id`, organizer `revision` from `list-storage-connections`, `folder_id`, `direction: offload/onload`; `connection_id` required only for offload | Original request recovers the same `transfer.id`; residence changes at admission, bytes copy through the existing server queue. Onload infers its connection. |
-| `modula/read-folder-transfer` | `job_id` (UUID) | `transfer`: identity/type/folder/connection, status, code, processed/failed/skipped/total/remaining, per-attachment results, lock state and expiry. |
-| `modula/cancel-folder-transfer` | New `request_id`, `job_id` | Stops remaining work under the same worker mutex; preserves completed/uncertain effects and residence, without rollback. A terminal job stays terminal. |
-| `modula/read-bind-target` | `target` | Pure source `revision`, authorized `attachment_ids`, and count of unknown direct remote objects. No ingest or repair. |
-| `modula/create-bound-gallery` | `request_id`, source `revision`, `target`, `title` (1–200 characters), explicit `status: draft/publish` | Creates a Beta gallery bound to the source; explicit remote creation ingests missing direct images. No existing gallery is silently reused or published. |
-| `modula/read-bound-gallery` | Gallery `id` | Pure derived `items`, gallery identity, target, exclusions and source-aware `revision`. |
-| `modula/update-bound-exclusions` | `request_id`, gallery `id`, bound-read `revision`, `action: hide/restore`, 1–100 unique `attachment_ids` | Changes only this gallery's exclusion set. Stored order/spans/local items, source assignment/residence, attachment text and bytes are preserved. |
+| Operation                        | Required input                                                                                                                                          | Result / effects                                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modula/start-folder-transfer`   | `request_id`, organizer `revision` from `list-storage-connections`, `folder_id`, `direction: offload/onload`; `connection_id` required only for offload | Original request recovers the same `transfer.id`; residence changes at admission, bytes copy through the existing server queue. Onload infers its connection. |
+| `modula/read-folder-transfer`    | `job_id` (UUID)                                                                                                                                         | `transfer`: identity/type/folder/connection, status, code, processed/failed/skipped/total/remaining, per-attachment results, lock state and expiry.           |
+| `modula/cancel-folder-transfer`  | New `request_id`, `job_id`                                                                                                                              | Stops remaining work under the same worker mutex; preserves completed/uncertain effects and residence, without rollback. A terminal job stays terminal.       |
+| `modula/read-bind-target`        | `target`                                                                                                                                                | Pure source `revision`, authorized `attachment_ids`, and count of unknown direct remote objects. No ingest or repair.                                         |
+| `modula/create-bound-gallery`    | `request_id`, source `revision`, `target`, `title` (1–200 characters), explicit `status: draft/publish`                                                 | Creates a Beta gallery bound to the source; explicit remote creation ingests missing direct images. No existing gallery is silently reused or published.      |
+| `modula/read-bound-gallery`      | Gallery `id`                                                                                                                                            | Pure derived `items`, gallery identity, target, exclusions and source-aware `revision`.                                                                       |
+| `modula/update-bound-exclusions` | `request_id`, gallery `id`, bound-read `revision`, `action: hide/restore`, 1–100 unique `attachment_ids`                                                | Changes only this gallery's exclusion set. Stored order/spans/local items, source assignment/residence, attachment text and bytes are preserved.              |
 
 A `target` is either `{type: "media_folder", folder_id}` or
 `{type: "remote_prefix", connection_id, prefix}`. Prefixes must be non-root,
@@ -1057,6 +1128,15 @@ when applying an image mark). Only editable, non-trash, unbound Beta galleries
 and local JPEG/PNG/GIF/WebP images up to 80 MiB and 40 million pixels are
 supported. Remote-mapped media and unsafe or colliding destinations are refused.
 
+Watermark inspection and file effects execute in Compatible Pro. Lite keeps the
+descriptors and, when the executor is absent, returns a blocked explanation.
+Plan exclusion, a disabled extension, a missing service contract and current
+gallery or attachment permissions are separate blockers. A blocked call does not
+rewrite image bytes. An authorized, structurally valid feature rejection consumes
+the request identity and remains terminal after availability changes. Recovery of a
+retained apply or remove result uses current gallery and attachment rights and
+does not require Pro or another file effect.
+
 The existing Pro service rewrites shared image bytes and regenerates WordPress
 derivatives; all galleries sharing the attachment see the change. Composition
 and shared attachment text are preserved. Removal and reapplication require an
@@ -1105,10 +1185,20 @@ Video source resolution accepts optional `max_sources` (1–100, default 100). A
 
 ## Explicit Instagram intake (ticket 29)
 
-| Ability | Input | Result / effect |
-| --- | --- | --- |
-| `modula/read-instagram-state` | Beta gallery `id` | Local account configured/expired flag and account/gallery revision; no provider query or token disclosure |
+| Ability                         | Input                                                                                                            | Result / effect                                                                                                                                                |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modula/read-instagram-state`   | Beta gallery `id`                                                                                                | Local account configured/expired flag and account/gallery revision; no provider query or token disclosure                                                      |
 | `modula/sync-instagram-gallery` | `id`, state `revision`, `request_id`; optional `max_items` (1–50, default 20), `refresh` (default true), `after` | One page through the existing account and Instagram media services; retains attachment identities, saves new gallery members at the configured upload position |
+
+Instagram execution lives in Compatible Pro. Lite keeps the descriptors and,
+when the executor is absent, returns a blocked explanation. Plan exclusion,
+a disabled extension, a missing service contract, a missing account connection
+and current gallery or upload permissions are separate blockers. A blocked call
+does not query Instagram or import files. An authorized, structurally valid
+feature rejection consumes the request identity and remains terminal after
+availability changes. Reading the local configured flag admits that same blocked shape.
+Recovery of a retained sync result uses current gallery and attachment rights
+and does not require Pro or another provider request.
 
 Instagram requires the active eligible extension, an editable Beta gallery,
 media permissions and the existing configured account. Classic, trashed and bound
@@ -1175,16 +1265,16 @@ All operations require eligible, enabled `modula-image-proofing` in Compatible
 Pro. Gallery operations accept only editable, non-bound Beta galleries outside
 trash. They act as administrators, never as a client submitting a selection.
 
-| Operation | Input | Result/effect |
-| --- | --- | --- |
-| `modula/read-proofing` | `id` | `proofing`: gallery ID, settings, locked, accessible invitations and revision. |
-| `modula/update-proofing` | `id`, `revision`, `request_id`, `settings` and/or `locked` | Patch canonical grouped Proofing fields. Lock also sets `imageProofing` to the same boolean, matching existing administration; conflicting values are rejected. |
-| `modula/create-proofing-invitation` | `id`, `revision`, `request_id`, exactly one `user_id` or `guest_identifier` | Create one invitation record, or return the existing pair without reactivation. Numeric user must already have `modula_client`; no role changes. |
-| `modula/update-proofing-invitation` | `id`, `revision`, `request_id`, `invitation_id`, `expired` | Expire or reactivate a record belonging to this gallery. |
-| `modula/delete-proofing-invitation` | `id`, `revision`, `request_id`, `invitation_id` | Delete only this invitation; preserve existing selections. |
-| `modula/read-proofing-client` | `user_id` | `client`: ID, current association, revision; no contact details or credentials. |
-| `modula/create-proofing-client` | `request_id`, `username`, `email`, mandatory `send_password_email` | New account with random password and `modula_client`; accessible existing email returns the existing ID without role changes or email. |
-| `modula/associate-proofing-client` | `request_id`, `user_id`, `revision` | Add only `modula_client`, preserving other roles. No email or enrollment. |
+| Operation                           | Input                                                                       | Result/effect                                                                                                                                                   |
+| ----------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modula/read-proofing`              | `id`                                                                        | `proofing`: gallery ID, settings, locked, accessible invitations and revision.                                                                                  |
+| `modula/update-proofing`            | `id`, `revision`, `request_id`, `settings` and/or `locked`                  | Patch canonical grouped Proofing fields. Lock also sets `imageProofing` to the same boolean, matching existing administration; conflicting values are rejected. |
+| `modula/create-proofing-invitation` | `id`, `revision`, `request_id`, exactly one `user_id` or `guest_identifier` | Create one invitation record, or return the existing pair without reactivation. Numeric user must already have `modula_client`; no role changes.                |
+| `modula/update-proofing-invitation` | `id`, `revision`, `request_id`, `invitation_id`, `expired`                  | Expire or reactivate a record belonging to this gallery.                                                                                                        |
+| `modula/delete-proofing-invitation` | `id`, `revision`, `request_id`, `invitation_id`                             | Delete only this invitation; preserve existing selections.                                                                                                      |
+| `modula/read-proofing-client`       | `user_id`                                                                   | `client`: ID, current association, revision; no contact details or credentials.                                                                                 |
+| `modula/create-proofing-client`     | `request_id`, `username`, `email`, mandatory `send_password_email`          | New account with random password and `modula_client`; accessible existing email returns the existing ID without role changes or email.                          |
+| `modula/associate-proofing-client`  | `request_id`, `user_id`, `revision`                                         | Add only `modula_client`, preserving other roles. No email or enrollment.                                                                                       |
 
 Proofing revisions include gallery state and invitation rows, including changes
 from existing administration. Reads return at most 1000 records; larger sets
@@ -1200,8 +1290,7 @@ all unspecified grouped fields and existing invitation/selection records.
 
 Client administration requires `create_users`, `list_users` and target
 `edit_user`; creation additionally requires `promote_users`, and association
-requires target `promote_user`. Username is at most 60 characters; email at most
-100. A creation request must specify the password-email choice even when the
+requires target `promote_user`. Username is at most 60 characters; email at most 100. A creation request must specify the password-email choice even when the
 email already exists. Account creation commits before optional WordPress
 password notification. `client.created`, `client.associated` and
 `client.email_status` distinguish the effects. Email status is `not_requested`,
@@ -1210,11 +1299,20 @@ mail layer, not inbox delivery. Failure/uncertainty retains the created account
 and returns an uncertain overall outcome; a new account or resend is never
 inferred. No reset key, password or message body enters the journal/output.
 
-All writes retain outcomes for 30 days. Identical replay and `recover-request`
-recheck current extension/resource/user access and never repeat email or account
-effects. Expired identities never execute again. Interrupted notification keeps
-the durable account checkpoint and an uncertain email state.
+Account creation, association and invitation email execute in Compatible Pro.
+Lite keeps the descriptors and, when the executor is absent, returns a blocked
+explanation. Plan exclusion, a disabled extension, a missing service contract
+and current user or gallery permissions are separate blockers. A blocked call
+does not create an account, change roles or send mail. An authorized, structurally
+valid feature rejection consumes the request identity and remains terminal after
+availability changes. `modula/read-proofing-client` admits that same blocked
+shape.
 
+All writes retain outcomes for 30 days. Identical replay and `recover-request`
+recheck current gallery, invitation and user-administration rights and never
+repeat email or account effects. Pro being absent does not hide a result the
+actor can still authorize. Expired identities never execute again. Interrupted
+notification keeps the durable account checkpoint and an uncertain email state.
 
 ### Explicit Proofing email and selection moderation (32/33)
 
@@ -1254,7 +1352,6 @@ Request outcomes remain available for 30 days to the original actor/site with
 current target/client rights; expiry does not free an identity for reuse. Email
 addresses, invitation links and message bodies are absent from the journal and
 results. These abilities share native WordPress and authenticated MCP contracts.
-
 
 ### Agent-authored image text from attachment pixels
 
@@ -1332,3 +1429,60 @@ routes tool images to its model. Clients must support MCP image content.
 
 Selection orchestration, scope boundaries, per-target policy and recovery are
 documented in [the agent image-text workflow](agent-image-text-workflow.md).
+
+### Provider resolution and family policy
+
+Provider protocol 1 validates identity, the strict integer protocol, active
+operation membership, callable input arity/type and the owning family's executor
+readiness before selecting an executor. Lite explanation contributions are
+marked `explanatory` and fill only operations without an accepted executor.
+Malformed, partial and unsupported providers cannot hide those explanations.
+Duplicate executors keep the first accepted contribution; diagnostics are capped
+at 50 entries and never include callback objects or requested inputs. Resolution,
+including an empty result, is stable until a new direct registration contribution
+invalidates that request's context.
+
+Each family declares `executor_ready` and additional `blockers` alongside its
+existing permission, features, dependency and destructive metadata.
+`Operation_Table` combines independent checks instead of dropping a restriction.
+Discovery and protected provider admission consume the same declarations and
+recheck current policy; unknown operation identities fail closed. Folders host
+entitlement remains distinct from extension-plan entitlement. Missing executors
+and rejected providers produce technical package/service guidance when applicable.
+Inspection does not invoke executors, refresh licenses or initialize services.
+
+Bound-gallery source/read/create/exclusion execution and paid Collection
+reads/CRUD/membership orchestration are physically owned by Pro. Lite retains
+their constants, schemas, availability/authorization and explanatory handlers,
+plus source inspection required to authorize retained bound outcomes. Ordinary
+media folders, Favorites, portable Folders services and shared bound rendering
+remain in Lite. Collection entitlement still comes from the existing Folders host
+flag, independently of extension-plan membership. Bound exclusions and Collection
+deletion preserve source media, folders and bytes.
+
+These Pro executors must expose public static `run(2)` and `operations(0)`; older
+forwarding executors without that owned dispatch table receive update guidance.
+Protected admission rechecks availability before effects. Supported retained
+results remain readable after Pro/host entitlement loss under current resource
+permissions. Historical inspection and replay never repeat paid mutations.
+
+### Premium intake ownership and terminal feature refusals
+
+Compatible Pro physically owns ZIP/archive selection, server-folder browsing,
+source selection, multi-file sequencing and explicitly requested source removal.
+Lite retains ordinary image upload, shared bounded image staging and one-attachment
+identity capture, gallery composition, descriptors, file-safety contracts and
+current authorization of retained results. Old forwarding-only intake executors
+fail the family signature floor and leave callable technical explanations.
+
+Authorized, structurally valid Watermark, Video, Instagram, Proofing, extension
+toggles and locked site-setting mutations use the existing atomic request claim
+and terminal result journal for feature refusals. Identical replay preserves the
+refusal after Pro activation, extension enablement or service repair; changed
+payloads or revisions keep the fingerprint conflict. A new explicit identity may
+attempt execution under current permissions, revision and availability. History
+remains readable for 30 days without Pro when current resource authorization
+succeeds. Missing historical authorization fails closed. Read-only explanations,
+malformed inputs and unauthorized calls create no new mutation record. Rejection
+records contain fingerprints and necessary resource identities, never raw media,
+credentials or fabricated effect progress. No unstored old refusal is backfilled.

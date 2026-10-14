@@ -21,7 +21,7 @@ $bad   = modula_proof_call(
 		)
 	)
 );
-modula_proof_assert( 'rejected' === $bad['status'] && $count === count( $mail ), 'Wrong account recipient sends nothing.' );
+modula_proof_assert( 'rejected' === $bad['status'] && 'recipient_mismatch' === $bad['code'] && $count === count( $mail ), 'Wrong account recipient sends nothing: ' . wp_json_encode( $bad ) );
 // Use the configured Local mail sink for one real message, not a pre_wp_mail substitute.
 modula_proof_assert( false !== strpos( ini_get( 'sendmail_path' ), '127.0.0.1:10001' ), 'Expected dev Local SMTP sink.' );
 remove_filter( 'pre_wp_mail', $capture, 10 );
@@ -118,20 +118,20 @@ try {
 			'request_id' => $prefix . '-stale-selection',
 		)
 	);
-	modula_proof_assert( 'conflict' === modula_proof_call( 'delete-proofing-selection', $stale )['status'], 'Stale deletion refused.' );
+	$stale_deletion = modula_proof_call( 'delete-proofing-selection', $stale );
+	modula_proof_assert( 'conflict' === $stale_deletion['status'] && 'stale_revision' === $stale_deletion['code'], 'Stale deletion refused: ' . wp_json_encode( $stale_deletion ) );
+	modula_proof_assert( $stale_deletion === modula_proof_call( 'delete-proofing-selection', $stale ), 'Stale deletion replay.' );
 	add_filter( 'map_meta_cap', $lost_right, 10, 4 );
 	try {
-		modula_proof_assert(
-			is_wp_error(
-				wp_get_ability( 'modula/read-proofing-selection' )->execute(
-					array(
-						'id'           => $id,
-						'selection_id' => $selection_id,
-					)
-				)
-			),
-			'Inaccessible client read denied.'
+		// A denied client read explains the missing account access and discloses no selection data.
+		$denied_read = modula_proof_call(
+			'read-proofing-selection',
+			array(
+				'id'           => $id,
+				'selection_id' => $selection_id,
+			)
 		);
+		modula_proof_assert( 'rejected' === $denied_read['status'] && 'permission_denied' === ( $denied_read['blockers'][0]['reason'] ?? '' ) && ! array_key_exists( 'selection', $denied_read ), 'Inaccessible client read denied: ' . wp_json_encode( $denied_read ) );
 		$visible = modula_proof_call( 'list-proofing-selections', array( 'id' => $id ) );
 		modula_proof_assert( ! in_array( $selection_id, array_column( $visible['selections'], 'id' ), true ), 'List excludes inaccessible clients.' );
 		foreach ( array( $send['request_id'], $unlock['request_id'] ) as $request_id ) {

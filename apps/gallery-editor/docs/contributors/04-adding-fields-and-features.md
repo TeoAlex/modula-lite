@@ -42,7 +42,7 @@ Policy lives in PHP on `general.type` (`proEnhancements`, `editorGalleryTypeUpse
 3. Do not list the host in its own `groupedPaths`.
 4. Regenerate schema; React uses **`TakeoverSidebarStackContext`**, **`SchemaFieldRowToggleWithNestedGrid`** (flat sections), **`SettingsPanel`** toggle/drill rows (hub in takeover), and **`CategoryPanelContent`** for metabox nested bodies.
 
-Styles: `styles/takeover/_sidebar-v2.scss`, `styles/takeover/_sidebar-settings-dark.scss`, `styles/metabox/_field-rows.scss`.
+Styles: `editor-shell/styles/_sidebar.scss`, `styles/takeover/_sidebar-settings-dark.scss`, `styles/metabox/_field-rows.scss`.
 
 ## F. Collapsible group (parent + children)
 

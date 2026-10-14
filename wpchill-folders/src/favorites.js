@@ -9,7 +9,10 @@ const OBJECT_TYPE_ATTACHMENT = 'attachment';
  * @param {{ objectId: number, objectType?: string }} args Args.
  * @return {{ path: string, method: string, data: Object }} apiFetch request.
  */
-export function starFavoriteRequest({ objectId, objectType = OBJECT_TYPE_ATTACHMENT }) {
+export function starFavoriteRequest({
+	objectId,
+	objectType = OBJECT_TYPE_ATTACHMENT,
+}) {
 	return {
 		path: FAVORITES_PATH,
 		method: 'POST',
@@ -39,8 +42,8 @@ export function unstarFavoriteRequest({
 }
 
 /**
- * @param {boolean} isFavorite Current state.
- * @param {{ objectId: number, objectType?: string }} args Args.
+ * @param {boolean}                                   isFavorite Current state.
+ * @param {{ objectId: number, objectType?: string }} args       Args.
  * @return {{ path: string, method: string, data: Object }} Toggle request.
  */
 export function toggleFavoriteRequest(isFavorite, args) {

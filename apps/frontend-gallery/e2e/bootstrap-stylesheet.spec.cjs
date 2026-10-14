@@ -306,7 +306,7 @@ test('saved editor preview and mixed-page visitor retain layout and the same CSS
 	await gutter.press('Tab');
 	await saved;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	await expect(page.locator('main .modula-masonry-react')).toHaveCSS(
 		'gap',

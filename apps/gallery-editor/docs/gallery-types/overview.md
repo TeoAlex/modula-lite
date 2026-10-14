@@ -69,12 +69,12 @@ Special layout with "Show all photos" button; no Filters in editor.
 
 ## Editor category visibility
 
-| Category       | Hidden when                                           |
-| -------------- | ----------------------------------------------------- |
-| **Lightbox**   | `slider`, `story`, `video`                            |
-| **Filters**    | `slider`, `story`, `video`, `bnb`, `parallax-masonry` |
-| **Pagination** | `slider`, `story`, `parallax-masonry`, `video`        |
-| **Video**      | any type ≠ `video`                                    |
+| Category       | Hidden when                                                                               |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| **Lightbox**   | `slider`, `story`, `video`                                                                |
+| **Filters**    | `slider`, `story`, `showcase`, `template`, `freeform`, `parallax-masonry`, `video`, `bnb` |
+| **Pagination** | `slider`, `story`, `showcase`, `template`, `freeform`, `parallax-masonry`, `video`, `bnb` |
+| **Video**      | any type ≠ `video`                                                                        |
 
 ## Changing type
 

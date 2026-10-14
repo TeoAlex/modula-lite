@@ -11,15 +11,15 @@ import { trimmedFolderName } from './folderTreeCrud';
 /**
  * Name prompt for create/rename media folder.
  *
- * @param {Object}            props              Props.
- * @param {string}            props.title        Modal title.
- * @param {string}            props.confirmLabel Confirm button label.
- * @param {string}            [props.initialName] Starting name.
- * @param {Array<{ id: string, label: string }>} [props.connections] Storage connections for the optional picker.
- * @param {string}            [props.initialConnectionId] Preselected storage connection id.
- * @param {string}            [props.helpText]   Optional help under the name field (connection-locked create).
- * @param {(name: string, connectionId: string) => void} props.onSubmit Submitted trimmed name and connection id.
- * @param {() => void}        props.onCancel     Dismiss handler.
+ * @param {Object}                                       props                       Props.
+ * @param {string}                                       props.title                 Modal title.
+ * @param {string}                                       props.confirmLabel          Confirm button label.
+ * @param {string}                                       [props.initialName]         Starting name.
+ * @param {Array<{ id: string, label: string }>}         [props.connections]         Storage connections for the optional picker.
+ * @param {string}                                       [props.initialConnectionId] Preselected storage connection id.
+ * @param {string}                                       [props.helpText]            Optional help under the name field (connection-locked create).
+ * @param {(name: string, connectionId: string) => void} props.onSubmit              Submitted trimmed name and connection id.
+ * @param {() => void}                                   props.onCancel              Dismiss handler.
  * @return {import('@wordpress/element').JSX.Element} Modal.
  */
 export default function FolderNameDialog({

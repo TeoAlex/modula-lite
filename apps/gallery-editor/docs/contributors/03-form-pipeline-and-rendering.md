@@ -130,7 +130,7 @@ Switching category clears the stack (`useEffect` on `categoryName` in panel cont
 
 ### Styles
 
-- `styles/takeover/_sidebar-v2.scss` — V2 context header, hub rows, nested panel spacing
+- `editor-shell/styles/_sidebar.scss` — V2 context header, hub rows, nested panel spacing
 - `styles/takeover/_sidebar-settings-dark.scss` — dark WP component overrides in settings column
 - `styles/metabox/_field-rows.scss` — metabox nested head + toggle-nested row
 

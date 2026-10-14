@@ -50,7 +50,7 @@ PHP schema (proEnhancements, editor*Upsell, editorShowInLite)
 
 ### Toggle + Lite upsell (takeover layout)
 
-Toggles with **`editorLightboxLiteUpsell`** use a **two-row grid** in `SchemaFieldRow`: switch on row 1; blurb + errors full width on row 2. In takeover hub V2, featured embedded fields still mount **`EditorUpsellBlurb`** via `HubV2FieldControl` / `SchemaFieldRow` paths. See [`../../components/upsell/SKILL.md`](../../components/upsell/SKILL.md) for the full checklist and SCSS targets (`_sidebar-v2.scss`, `_sidebar-settings-dark.scss`).
+Toggles with **`editorLightboxLiteUpsell`** use a **two-row grid** in `SchemaFieldRow`: switch on row 1; blurb + errors full width on row 2. In takeover hub V2, featured embedded fields still mount **`EditorUpsellBlurb`** via `HubV2FieldControl` / `SchemaFieldRow` paths. See [`../../components/upsell/SKILL.md`](../../components/upsell/SKILL.md) for the full checklist and SCSS targets (`editor-shell/styles/_sidebar.scss`, `_sidebar-settings-dark.scss`).
 
 ## Do not
 

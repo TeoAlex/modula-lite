@@ -7,35 +7,31 @@ test.use({ timezoneId: 'America/Los_Angeles' });
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
+const listingUrl = new URL(
+	'/wp-admin/edit.php?post_type=modula-gallery&page=modula-gallery-listing',
+	catalog.galleries.visible.editor
+).href;
 
-test('Quick edit preserves classic/Beta galleries while changing publication dates in site time', async ({
-	page,
-	context,
-	evidence,
-}, testInfo) => {
+async function openListing(page, context) {
 	await context.setExtraHTTPHeaders({
 		'X-Modula-E2E-Publication-Date': catalog.run,
 	});
-	const listingUrl = new URL(
-		'/wp-admin/edit.php?post_type=modula-gallery&page=modula-gallery-listing',
-		catalog.galleries.visible.editor
-	).href;
 	await page.goto(listingUrl);
 	await expect(page.getByRole('searchbox')).toBeVisible();
-	const api = (path, data) =>
+}
+
+function listingClient(page) {
+	// GET without data; PUT with data unless another method is named.
+	const api = (route, data, method = data ? 'PUT' : 'GET') =>
 		page.evaluate(
-			({ path, data }) =>
+			(request) =>
 				window.wp.apiFetch({
-					path,
-					...(data ? { method: 'PUT', data } : {}),
+					path: request.route,
+					method: request.method,
+					...(request.data ? { data: request.data } : {}),
 				}),
-			{ path, data }
+			{ route, data, method }
 		);
-	const snapshot = async (id) => ({
-		post: await api(`/wp/v2/modula-gallery/${id}?context=edit`),
-		settings: await api(`/modula/v2/gallery/${id}/settings`),
-		images: await api(`/modula/v2/gallery/${id}/images`),
-	});
 	const open = async (title) => {
 		const search = page.getByRole('searchbox');
 		if ((await search.inputValue()) !== title) {
@@ -59,6 +55,21 @@ test('Quick edit preserves classic/Beta galleries while changing publication dat
 			.click();
 		return page.getByRole('dialog', { name: 'Quick edit', exact: true });
 	};
+	return { api, open };
+}
+
+test('Quick edit preserves classic/Beta galleries while changing publication dates in site time', async ({
+	page,
+	context,
+	evidence,
+}, testInfo) => {
+	await openListing(page, context);
+	const { api, open } = listingClient(page);
+	const snapshot = async (id) => ({
+		post: await api(`/wp/v2/modula-gallery/${id}?context=edit`),
+		settings: await api(`/modula/v2/gallery/${id}/settings`),
+		images: await api(`/modula/v2/gallery/${id}/images`),
+	});
 	const results = [];
 	const pro = process.env.MODULA_E2E_MODE === 'pro';
 	for (const [key, local, utc] of [
@@ -220,4 +231,79 @@ test('Quick edit preserves classic/Beta galleries while changing publication dat
 		}),
 		contentType: 'application/json',
 	});
+});
+
+test('Quick edit date change keeps stored rows outside the classic image attributes', async ({
+	page,
+	context,
+}) => {
+	await openListing(page, context);
+	const { api, open } = listingClient(page);
+	const title = `Quick edit rows ${catalog.run}-${process.env.MODULA_E2E_MODE}`;
+	// Created by the run's actor, so runner cleanup also removes it after an interrupted run.
+	const gallery = await api(
+		'/wp/v2/modula-gallery',
+		{ title, status: 'publish' },
+		'POST'
+	);
+	try {
+		// Catalog writes are limited to Beta galleries; use the listing's in-place Convert.
+		await api(
+			`/modula/v2/listing/${gallery.id}/convert-beta`,
+			undefined,
+			'POST'
+		);
+		const videoSrc = 'https://example.test/modula-e2e-row.mp4';
+		// Rows a REST/abilities write can store: no focal or grid-lock keys, and a
+		// value the classic attribute allowlist does not carry. Omitting attachment
+		// text keeps the shared attachments untouched.
+		const written = catalog.attachments.slice(0, 2).map((attachment) => ({
+			id: attachment.id,
+			width: 4,
+			height: 3,
+			halign: 'center',
+			valign: 'middle',
+			link: '',
+			videoSrc,
+		}));
+		await api(
+			`/modula/v2/gallery/${gallery.id}/upload/save-merged-items`,
+			{ items: written },
+			'POST'
+		);
+		const before = await api(`/modula/v2/gallery/${gallery.id}/images`);
+		expect(before.map((row) => row.videoSrc)).toEqual([videoSrc, videoSrc]);
+		expect(
+			before.some((row) => 'focal_x' in row || 'gridLocked' in row)
+		).toBe(false);
+		const dialog = await open(title);
+		await dialog
+			.getByLabel('Publication date', { exact: true })
+			.fill('2001-03-04T05:06:07');
+		const saved = page.waitForResponse(
+			(response) =>
+				response
+					.url()
+					.includes(`/wp/v2/modula-gallery/${gallery.id}`) &&
+				['POST', 'PUT'].includes(response.request().method())
+		);
+		await dialog
+			.getByRole('button', { name: 'Save changes', exact: true })
+			.click();
+		expect((await saved).ok()).toBe(true);
+		await expect(dialog).toHaveCount(0);
+		const post = await api(
+			`/wp/v2/modula-gallery/${gallery.id}?context=edit`
+		);
+		expect(post.date).toBe('2001-03-04T05:06:07');
+		expect(await api(`/modula/v2/gallery/${gallery.id}/images`)).toEqual(
+			before
+		);
+	} finally {
+		await api(
+			`/wp/v2/modula-gallery/${gallery.id}?force=true`,
+			undefined,
+			'DELETE'
+		);
+	}
 });

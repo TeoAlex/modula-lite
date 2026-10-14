@@ -46,15 +46,25 @@ function modula_proof_call( $name, $input ) {
 		Meta_Sync::apply_new_beta_gallery_create_defaults( $id );
 		if ( 'lite' === $mode ) {
 			foreach ( array(
-				'read-proofing'          => array( 'id' => $id ),
-				'create-proofing-client' => array(
+				'read-proofing'            => array( 'id' => $id ),
+				'create-proofing-client'   => array(
 					'request_id'          => $prefix . '-refuse',
 					'username'            => $prefix,
 					'email'               => $prefix . '@example.test',
 					'send_password_email' => false,
 				),
+				'send-proofing-invitation' => array(
+					'id'            => $id,
+					'invitation_id' => 1,
+					'recipient'     => $prefix . '@example.test',
+					'revision'      => str_repeat( 'a', 64 ),
+					'request_id'    => $prefix . '-mail-refuse',
+				),
 			) as $name => $input ) {
-				modula_proof_assert( is_wp_error( wp_get_ability( 'modula/' . $name )->execute( $input ) ), 'Lite gate: ' . $name ); }
+				$result = wp_get_ability( 'modula/' . $name )->execute( $input );
+				modula_proof_assert( is_array( $result ) && 'rejected' === $result['status'] && 'feature_unavailable' === $result['code'], 'Lite explanation: ' . $name . ' ' . wp_json_encode( $result ) );
+			}
+			modula_proof_assert( ! get_user_by( 'email', $prefix . '@example.test' ) && ! $mail, 'Lite explanation creates no account and sends no mail.' );
 			modula_e2e_output(
 				array(
 					'passed'    => true,
@@ -87,12 +97,27 @@ function modula_proof_call( $name, $input ) {
 		$result  = modula_proof_call( 'update-proofing', $patch );
 		modula_proof_assert( 'succeeded' === $result['status'], 'Settings: ' . wp_json_encode( $result ) );
 		modula_proof_assert( $result === modula_proof_call( 'update-proofing', $patch ), 'Settings replay.' );
+		// Failed mutations keep their own outcome through retention and replay, never a permission denial.
 		$patch['request_id'] .= '-stale';
-		modula_proof_assert( 'conflict' === modula_proof_call( 'update-proofing', $patch )['status'], 'Stale settings.' );
+		$stale                = modula_proof_call( 'update-proofing', $patch );
+		modula_proof_assert( 'conflict' === $stale['status'] && 'stale_revision' === $stale['code'], 'Stale settings: ' . wp_json_encode( $stale ) );
+		modula_proof_assert( $stale === modula_proof_call( 'update-proofing', $patch ), 'Stale settings replay.' );
 		$patch['revision']                 = $read()['revision'];
 		$patch['request_id']              .= '-invalid';
 		$patch['settings']['minSelection'] = 3;
-		modula_proof_assert( 'rejected' === modula_proof_call( 'update-proofing', $patch )['status'], 'Selection constraints.' );
+		$invalid                           = modula_proof_call( 'update-proofing', $patch );
+		modula_proof_assert( 'rejected' === $invalid['status'] && 'invalid_selection_limits' === $invalid['code'], 'Selection constraints: ' . wp_json_encode( $invalid ) );
+		modula_proof_assert( $invalid === modula_proof_call( 'recover-request', array( 'request_id' => $patch['request_id'] ) ), 'Selection constraints recovery.' );
+		$unknown            = array(
+			'id'            => $id,
+			'revision'      => $read()['revision'],
+			'request_id'    => $prefix . '-unknown-invitation',
+			'invitation_id' => 999999999,
+			'expired'       => true,
+		);
+		$missing_invitation = modula_proof_call( 'update-proofing-invitation', $unknown );
+		modula_proof_assert( 'rejected' === $missing_invitation['status'] && 'invitation_unavailable' === $missing_invitation['code'], 'Unknown invitation: ' . wp_json_encode( $missing_invitation ) );
+		modula_proof_assert( $missing_invitation === modula_proof_call( 'update-proofing-invitation', $unknown ), 'Unknown invitation replay is retained.' );
 		$create  = array(
 			'request_id'          => $prefix . '-account',
 			'username'            => $prefix . '-client',
@@ -232,12 +257,25 @@ function modula_proof_call( $name, $input ) {
 		modula_proof_assert( 'uncertain' === $failed['status'] && $failed['client']['created'] && 'failed' === $failed['client']['email_status'], 'Retain account plus failed email.' );
 		$count = count( $mail );
 		modula_proof_assert( $failed === modula_proof_call( 'create-proofing-client', $failed_input ) && $count === count( $mail ), 'Failed email not retried.' );
+		// A failed request on a client's invitation records that client at admission.
+		$stale_invitation = modula_proof_call(
+			'update-proofing-invitation',
+			array_replace(
+				$edit,
+				array(
+					'request_id' => $prefix . '-stale-invitation',
+					'revision'   => str_repeat( 'a', 64 ),
+				)
+			)
+		);
+		modula_proof_assert( 'conflict' === $stale_invitation['status'] && 'stale_revision' === $stale_invitation['code'], 'Stale invitation: ' . wp_json_encode( $stale_invitation ) );
 		$lost_right = static function ( $caps, $cap, $user_id, $args ) use ( $uid ) {
 			return 'edit_user' === $cap && (int) ( $args[0] ?? 0 ) === $uid ? array( 'do_not_allow' ) : $caps;
 		};
 		add_filter( 'map_meta_cap', $lost_right, 10, 4 );
 		modula_proof_assert( 'forbidden' === modula_proof_call( 'recover-request', array( 'request_id' => $create['request_id'] ) )['status'], 'Recovery rechecks current account rights.' );
 		modula_proof_assert( 'forbidden' === modula_proof_call( 'recover-request', array( 'request_id' => $prefix . '-invite' ) )['status'], 'Invitation recovery rechecks client access.' );
+		modula_proof_assert( 'forbidden' === modula_proof_call( 'recover-request', array( 'request_id' => $prefix . '-stale-invitation' ) )['status'], 'Failed invitation recovery rechecks client access.' );
 		remove_filter( 'map_meta_cap', $lost_right, 10 );
 		$interrupt = static function () {
 			throw new RuntimeException( 'Owned notification interruption' );

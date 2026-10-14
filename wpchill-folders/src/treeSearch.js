@@ -15,8 +15,8 @@ function normalizedQuery(query) {
 }
 
 /**
- * @param {unknown} name Media folder name.
- * @param {string} needle Normalized query.
+ * @param {unknown} name   Media folder name.
+ * @param {string}  needle Normalized query.
  * @return {boolean}
  */
 function nameMatches(name, needle) {

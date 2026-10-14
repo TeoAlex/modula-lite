@@ -1,6 +1,7 @@
 <?php
 /** Owned provider image requesting private ACL; anonymous access is recorded separately. */
-$private_key = $remote_prefix . 'private-visual.jpg';
+// A sub-prefix keeps this mapped object out of the bound-transfers source listing of $remote_prefix.
+$private_key = $remote_prefix . 'cloud-image/private-visual.jpg';
 $state['storage_objects'][] = array( 'connection_id' => $connection_id, 'key' => $private_key );
 update_option( $key, $state, false );
 $url = \WPChill\Folders\Storage\S3_Compatible_Request::public_object_url( $connection, $private_key );

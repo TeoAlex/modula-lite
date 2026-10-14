@@ -10,13 +10,15 @@ if (!process.env.MODULA_E2E_RUN_DIR) {
 module.exports = defineConfig({
 	testDir: __dirname,
 	testMatch: '*.spec.cjs',
+	// Backup specs for unreleased features; see parked/README.md.
+	testIgnore: '**/parked/**',
 	workers: 1,
 	fullyParallel: false,
 	retries: 0,
 	timeout: 90000,
-	// The complete Pro matrix includes over 100 serial editor/visitor and delayed-load
-	// checks. Keep individual deadlines strict while allowing the matrix to finish.
-	globalTimeout: 1200000,
+	// The complete Pro matrix runs over 160 serial editor/visitor and delayed-load checks
+	// (about 25 min on 2026-10-13). Keep individual deadlines strict while allowing it to finish.
+	globalTimeout: 2400000,
 	expect: { timeout: 15000 },
 	outputDir: path.join(
 		process.env.MODULA_E2E_RUN_DIR,
@@ -46,7 +48,8 @@ module.exports = defineConfig({
 		viewport: { width: 1440, height: 1000 },
 		deviceScaleFactor: 1,
 		reducedMotion: 'reduce',
-		trace: 'on',
+		trace:
+			process.env.MODULA_E2E_TRACE === 'on' ? 'on' : 'retain-on-failure',
 		screenshot: 'only-on-failure',
 	},
 });

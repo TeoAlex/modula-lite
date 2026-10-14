@@ -2,7 +2,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const { request } = require('@playwright/test');
 module.exports = async ({ write, env, mode, password, runDir, wordpress }) => {
 	const fixture = JSON.parse(
@@ -15,6 +14,7 @@ module.exports = async ({ write, env, mode, password, runDir, wordpress }) => {
 		baseURL: 'http://localhost:10003',
 	});
 	let session;
+	let storageProfile = '';
 	try {
 		await http.get('/wp-login.php');
 		await http.post('/wp-login.php', {
@@ -33,8 +33,10 @@ module.exports = async ({ write, env, mode, password, runDir, wordpress }) => {
 		assert.match(nonce, /^[a-f0-9]{10}$/);
 		const headers = () => ({
 			'X-WP-Nonce': nonce,
+			'MCP-Protocol-Version': '2025-06-18',
 			'X-Modula-E2E-Run': run,
 			'X-Modula-E2E-Storage': run,
+			'X-Modula-E2E-Storage-Profile': storageProfile,
 			...(session ? { 'Mcp-Session-Id': session } : {}),
 		});
 		const rpc = async (method, params) => {
@@ -234,11 +236,85 @@ module.exports = async ({ write, env, mode, password, runDir, wordpress }) => {
 				'forbidden'
 			);
 		} else {
-			const discovery = await call('discover', {
+			await call('discover', {
 				page: 1,
 				per_page: 100,
 			});
 			output.lite_discovery = true;
+		}
+		if (mode === 'pro' && env.MODULA_E2E_CONTROLLED_STORAGE) {
+			storageProfile = 'admission-loss';
+			output.admission = [];
+			for (const operation of [
+				'ingest-storage-object',
+				'start-folder-transfer',
+				'start-library-offload',
+				'cancel-folder-transfer',
+			]) {
+				const native = wordpress('abilities-storage-admission', {
+					MODULA_E2E_STORAGE_PROFILE: storageProfile,
+					MODULA_E2E_STORAGE_OPERATION: `modula/${operation}`,
+				});
+				const input = {
+					...native.input,
+					request_id: `${run}-admission-http-${operation}`,
+				};
+				const outcome = await call(operation, input);
+				assert.equal(
+					outcome.status,
+					'rejected',
+					JSON.stringify(outcome)
+				);
+				assert.equal(outcome.code, 'feature_unavailable');
+				assert.ok(outcome.blockers.length > 0);
+				assert.deepEqual(
+					await call('recover-request', {
+						request_id: input.request_id,
+					}),
+					outcome
+				);
+				output.admission.push({ operation, native, outcome });
+			}
+			storageProfile = '';
+
+			wordpress('mode', { MODULA_E2E_MODE: 'lite' });
+			try {
+				output.retained = [];
+				for (const profile of ['without-pro', 'denied', 'no-storage']) {
+					if (profile === 'no-storage') {
+						wordpress('mode', { MODULA_E2E_MODE: 'pro' });
+					}
+					storageProfile = profile;
+					const native = wordpress('abilities-cloud-jobs-retained', {
+						MODULA_E2E_STORAGE_PROFILE: profile,
+					});
+					assert.equal(native.pro_loaded, profile === 'no-storage');
+					const deleted = await call('recover-request', {
+						request_id: fixture.retained.delete_input.request_id,
+					});
+					assert.deepEqual(deleted, native.deleted);
+					assert.deepEqual(
+						await call(
+							'delete-storage-object',
+							fixture.retained.delete_input
+						),
+						deleted
+					);
+					const transfer = await call('recover-request', {
+						request_id: fixture.retained.transfer_request,
+					});
+					assert.deepEqual(transfer, native.transfer);
+					output.retained.push({
+						profile,
+						native,
+						deleted,
+						transfer,
+					});
+				}
+			} finally {
+				storageProfile = '';
+				wordpress('mode', { MODULA_E2E_MODE: 'pro' });
+			}
 		}
 		const anonymous = await request.newContext({
 			baseURL: 'http://localhost:10003',

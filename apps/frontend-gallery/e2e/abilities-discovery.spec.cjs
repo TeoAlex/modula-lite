@@ -38,11 +38,44 @@ test('native discovery and Beta reads are bounded, pure and permission-aware', a
 	page,
 }, testInfo) => {
 	expect(result.native.schema_version).toBe('1');
+	expect(result.native.capability_protocol).toBe(1);
+	expect(result.native.features.capability_protocol).toBe(1);
+	expect(result.native.features.pro_state).toBe(
+		process.env.MODULA_E2E_MODE === 'pro' ? 'compatible' : 'absent'
+	);
 	expect(
-		result.native.operations
-			.filter((row) => row.status === 'available')
-			.map((row) => row.name)
-	).toEqual(expect.arrayContaining(names));
+		result.native.inventory.find(
+			(row) => row.name === 'modula/create-gallery'
+		)
+	).toEqual(
+		expect.objectContaining({
+			provider: 'modula-lite-galleries',
+			owner: 'lite',
+		})
+	);
+	expect(
+		result.native.inventory.find(
+			(row) => row.name === 'modula/update-gallery'
+		)
+	).toEqual(
+		expect.objectContaining({
+			provider: 'modula-lite-galleries',
+			owner: 'lite',
+		})
+	);
+	expect(
+		result.native.gallery_settings.recognized.properties.general.properties
+			.type.enum
+	).toEqual(expect.arrayContaining(['grid', 'parallax-masonry']));
+	const usableTypes =
+		result.native.gallery_settings.usable.properties.general.properties.type
+			.enum;
+	expect(usableTypes).toContain('grid');
+	if (process.env.MODULA_E2E_MODE === 'pro') {
+		expect(usableTypes).toContain('parallax-masonry');
+	} else {
+		expect(usableTypes).not.toContain('parallax-masonry');
+	}
 	expect(result.pure_read).toBe(true);
 	expect(result.denied_current_capability).toBe(true);
 	expect(result.denied_subscriber).toBe(true);
@@ -68,9 +101,9 @@ test('native discovery and Beta reads are bounded, pure and permission-aware', a
 	expect(listed.galleries.map((row) => row.id)).toContain(result.id);
 	const read = await native(page, names[2], { id: result.id, per_page: 1 });
 	expectRetainedReadPayload(read);
-	expect(await native(page, names[2], { id: result.id, per_page: 1 })).toEqual(
-		read
-	);
+	expect(
+		await native(page, names[2], { id: result.id, per_page: 1 })
+	).toEqual(read);
 	expect(JSON.stringify(read)).not.toContain('ability-secret');
 	await testInfo.attach('native-ability-contracts', {
 		body: JSON.stringify(result, null, 2),
@@ -119,9 +152,61 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 		expect(featureDiscovery.data.features.compatible_pro).toBe(
 			process.env.MODULA_E2E_MODE === 'pro'
 		);
+		expect(featureDiscovery.data.gallery_settings.requirements).toEqual(
+			result.native.gallery_settings.requirements
+		);
+		const discoveredOperations = [...featureDiscovery.data.operations];
+		for (
+			let pageNumber = 2;
+			pageNumber <= featureDiscovery.data.total_pages;
+			pageNumber++
+		) {
+			const next = toolData(
+				await mcp(
+					page,
+					'tools/call',
+					{
+						name: 'mcp-adapter-execute-ability',
+						arguments: {
+							ability_name: names[0],
+							parameters: { page: pageNumber, per_page: 100 },
+						},
+					},
+					session
+				)
+			);
+			expect(next.success).toBe(true);
+			discoveredOperations.push(...next.data.operations);
+		}
 		expect(
-			featureDiscovery.data.operations.some(
-				(row) => row.status === 'planned'
+			discoveredOperations.some((row) => row.status === 'planned')
+		).toBe(false);
+		expect(
+			discoveredOperations.filter(
+				(row) => row.name === 'classic-mutations'
+			)
+		).toEqual([expect.objectContaining({ status: 'unavailable' })]);
+		expect(
+			discoveredOperations.some((row) =>
+				[
+					'modula/generate-attachment-text',
+					'modula/generate-gallery-css',
+				].includes(row.name)
+			)
+		).toBe(false);
+		const publishedNames = result.native.inventory
+			.map((row) => row.name)
+			.sort();
+		expect(
+			discoveredOperations
+				.map((row) => row.name)
+				.filter((name) => name !== 'classic-mutations')
+				.sort()
+		).toEqual(publishedNames);
+		expect(
+			result.native.inventory.every(
+				(row) =>
+					row.provider && row.provider !== 'modula-lite-legacy-bridge'
 			)
 		).toBe(true);
 		expect(discovered.abilities.map((row) => row.name)).toContain(

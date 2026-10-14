@@ -257,9 +257,7 @@ export function organizerViewOffloadAllowed(view, groups) {
  * @return {boolean} Whether the view offload action needs ConfirmDialog.
  */
 export function organizerViewOffloadNeedsConfirm(view) {
-	return (
-		view === FOLDER_VIEW_ALL || organizerViewUsesFolderOffload(view)
-	);
+	return view === FOLDER_VIEW_ALL || organizerViewUsesFolderOffload(view);
 }
 
 /**

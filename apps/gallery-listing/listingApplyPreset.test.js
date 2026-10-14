@@ -136,7 +136,9 @@ describe('openListingApplyPreset', () => {
 		global.window = global.window || {};
 		global.window.modula = {};
 
-		await expect(openListingApplyPreset([row(), row({ id: 2 })])).resolves.toEqual({
+		await expect(
+			openListingApplyPreset([row(), row({ id: 2 })])
+		).resolves.toEqual({
 			applied: 0,
 			failed: 2,
 			unavailable: true,

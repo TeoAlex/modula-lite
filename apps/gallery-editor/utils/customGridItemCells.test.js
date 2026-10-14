@@ -127,3 +127,17 @@ describe('mergeCustomGridItemCells', () => {
 		).toEqual([{ id: 10, gridX: 1, gridY: 1, width: 2, height: 2 }]);
 	});
 });
+
+it('Undo restores implicit placement before the first drag, including displaced neighbors', () => {
+	const before = [
+		{ id: 10, width: 4, height: 3, title: 'First' },
+		{ id: 11, width: 4, height: 3 },
+	];
+	const after = [
+		{ ...before[0], gridX: 4, gridY: 0 },
+		{ ...before[1], gridX: 4, gridY: 3 },
+	];
+	expect(
+		mergeCustomGridItemCells(after, snapshotCustomGridItemCells(before))
+	).toEqual(before);
+});

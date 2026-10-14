@@ -83,10 +83,11 @@ export function connectionIdForStorageResidenceFolder(
 }
 
 /**
- * @param {Object}                          [args]               View + entitlement.
- * @param {unknown}                         [args.selectedView]  Current organizer view.
- * @param {Array<{ id: string }>}           [args.sourceGroups]  Visible source groups.
- * @param {unknown}                         [args.storage]       Host storage entitlement.
+ * @param {Object}                [args]              View + entitlement.
+ * @param {unknown}               [args.selectedView] Current organizer view.
+ * @param {Array<{ id: string }>} [args.sourceGroups] Visible source groups.
+ * @param {unknown}               [args.storage]      Host storage entitlement.
+ * @param                         args.sourceChildren
  * @return {string|null} Connection id to preselect, or null for local / nested inherit.
  */
 export function connectionIdForCreate({
@@ -112,11 +113,11 @@ export function connectionIdForCreate({
 }
 
 /**
- * @param {Object}                          [args]               Boot data.
- * @param {unknown}                         [args.storage]       Host storage entitlement.
- * @param {Array<{ id: string }>}           [args.sourceGroups]  Registered source groups.
- * @param {unknown}                         [args.selectedView]  Current organizer view.
- * @param {unknown}                         [args.sourceChildren] Loaded source-group children.
+ * @param {Object}                [args]                Boot data.
+ * @param {unknown}               [args.storage]        Host storage entitlement.
+ * @param {Array<{ id: string }>} [args.sourceGroups]   Registered source groups.
+ * @param {unknown}               [args.selectedView]   Current organizer view.
+ * @param {unknown}               [args.sourceChildren] Loaded source-group children.
  * @return {boolean} Whether New folder shows a connection picker.
  */
 export function shouldShowConnectionPicker({
@@ -162,10 +163,10 @@ export function connectionNewFolderHelpText() {
 /**
  * Whether the New media folder dialog shows connection-locked help.
  *
- * @param {Object}  [args]                       Dialog fields.
- * @param {unknown} [args.connectionId]          Forced storage connection id.
- * @param {boolean} [args.showConnectionPicker]  Whether the picker is shown.
- * @param {boolean} [args.helpVisible]           Whether create requested help.
+ * @param {Object}  [args]                      Dialog fields.
+ * @param {unknown} [args.connectionId]         Forced storage connection id.
+ * @param {boolean} [args.showConnectionPicker] Whether the picker is shown.
+ * @param {boolean} [args.helpVisible]          Whether create requested help.
  * @return {boolean} Whether help should render.
  */
 export function connectionNewFolderHelpVisible({
@@ -209,11 +210,11 @@ export function shouldShowAddAsMediaFolder({ storage } = {}) {
 }
 
 /**
- * @param {Object}          args               Create args.
- * @param {unknown}         args.name          Media folder name.
- * @param {unknown}         [args.parentId]    Parent media folder id or view.
- * @param {unknown}         [args.connectionId] Storage connection id.
- * @param {unknown}         [args.remotePrefix] Explicit remote prefix (Add as media folder).
+ * @param {Object}  args                Create args.
+ * @param {unknown} args.name           Media folder name.
+ * @param {unknown} [args.parentId]     Parent media folder id or view.
+ * @param {unknown} [args.connectionId] Storage connection id.
+ * @param {unknown} [args.remotePrefix] Explicit remote prefix (Add as media folder).
  * @return {{path: string, method: string, data: Object}} apiFetch request.
  */
 export function createFolderRequest({
@@ -260,10 +261,10 @@ export function createFolderRequest({
 /**
  * Add an unmanaged prefix as a media folder (no ingest).
  *
- * @param {Object}  args               Args.
- * @param {unknown} args.connectionId  Storage connection id.
- * @param {unknown} args.remotePrefix  Unmanaged remote prefix.
- * @param {unknown} [args.name]        Optional display name; defaults from the prefix.
+ * @param {Object}  args              Args.
+ * @param {unknown} args.connectionId Storage connection id.
+ * @param {unknown} args.remotePrefix Unmanaged remote prefix.
+ * @param {unknown} [args.name]       Optional display name; defaults from the prefix.
  * @return {{path: string, method: string, data: Object}} apiFetch request.
  */
 export function addAsMediaFolderRequest({
@@ -459,7 +460,11 @@ export function viewAfterDeletingFolder(selectedView, deletedId, tree) {
  * @return {string} User-facing error message.
  */
 export function restErrorMessage(error, fallback) {
-	if (error && typeof error === 'object' && typeof error.message === 'string') {
+	if (
+		error &&
+		typeof error === 'object' &&
+		typeof error.message === 'string'
+	) {
 		return error.message;
 	}
 

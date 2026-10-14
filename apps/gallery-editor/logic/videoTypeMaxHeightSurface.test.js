@@ -11,7 +11,7 @@ import { evaluateWhen, isFieldVisible } from './fieldVisibility';
 import { shouldRenderHubSection } from './hubSectionVisibility';
 
 /**
- * @param {object[]|undefined} sections
+ * @param {object[]|undefined}           sections
  * @param {(section: object) => boolean} pred
  * @return {object[]}
  */
@@ -32,7 +32,7 @@ function collectHubSections(sections, pred) {
 }
 
 /**
- * @param {object} section
+ * @param {Object}                                  section
  * @param {Record<string, Record<string, unknown>>} values
  * @return {boolean}
  */
@@ -48,7 +48,7 @@ function sectionVisibleFor(section, values) {
 }
 
 /**
- * @param {object} drill
+ * @param {Object} drill
  * @return {string[]}
  */
 function drillPaths(drill) {
@@ -108,16 +108,14 @@ describe('Video max-height editor surface', () => {
 	it('removes video.maxHeight from the Video hub', () => {
 		const fields = collectHubSections(
 			videoCategory?.hubSections,
-			(s) =>
-				s?.type === 'field' && s?.groupedPath === 'video.maxHeight'
+			(s) => s?.type === 'field' && s?.groupedPath === 'video.maxHeight'
 		);
 		expect(fields).toHaveLength(0);
 
 		const drills = collectHubSections(
 			videoCategory?.hubSections,
 			(s) =>
-				s?.type === 'drill' &&
-				drillPaths(s).includes('video.maxHeight')
+				s?.type === 'drill' && drillPaths(s).includes('video.maxHeight')
 		);
 		expect(drills).toHaveLength(0);
 	});

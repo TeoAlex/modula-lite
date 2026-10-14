@@ -84,7 +84,9 @@ describe('listingRowActions', () => {
 	});
 
 	it('omits Quick edit and Export from live and trash menus', () => {
-		const live = getListingRowMenuGroups(row()).flat().map((action) => action.id);
+		const live = getListingRowMenuGroups(row())
+			.flat()
+			.map((action) => action.id);
 		const trashed = getListingRowMenuGroups(row({ status: 'trash' }))
 			.flat()
 			.map((action) => action.id);

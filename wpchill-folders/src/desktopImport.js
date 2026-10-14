@@ -115,12 +115,14 @@ export function desktopPlanRequest({ paths, parentId = null }) {
 /**
  * Match a File to the REST file map entry.
  *
- * @param {File} file File.
+ * @param {File}                                                     file   File.
  * @param {Array<{ relative_path: string, folder_id: number|null }>} mapped Files from REST.
  * @return {{ relative_path: string, folder_id: number|null }|null}
  */
 export function matchMappedFile(file, mapped) {
-	const rel = normalizeRelativePath(file.webkitRelativePath || file.name || '');
+	const rel = normalizeRelativePath(
+		file.webkitRelativePath || file.name || ''
+	);
 	const rows = Array.isArray(mapped) ? mapped : [];
 	return rows.find((row) => row.relative_path === rel) || null;
 }
@@ -128,9 +130,9 @@ export function matchMappedFile(file, mapped) {
 /**
  * Upload one file via core async-upload.php into an optional media folder.
  *
- * @param {File} file File.
- * @param {number|null} folderId Folder id.
- * @param {{ uploadUrl?: string, uploadNonce?: string }} options Upload endpoints.
+ * @param {File}                                         file     File.
+ * @param {number|null}                                  folderId Folder id.
+ * @param {{ uploadUrl?: string, uploadNonce?: string }} options  Upload endpoints.
  * @return {Promise<unknown>}
  */
 export async function uploadFileToFolder(file, folderId, options = {}) {
@@ -157,9 +159,7 @@ export async function uploadFileToFolder(file, folderId, options = {}) {
 	const payload = await response.json();
 	if (!response.ok || payload?.success === false) {
 		const message =
-			payload?.data?.message ||
-			payload?.message ||
-			'Upload failed.';
+			payload?.data?.message || payload?.message || 'Upload failed.';
 		throw new Error(String(message));
 	}
 	return payload;
@@ -168,7 +168,7 @@ export async function uploadFileToFolder(file, folderId, options = {}) {
 /**
  * Create folder structure then upload each file into its mapped folder.
  *
- * @param {FileList|File[]} files Files from a desktop folder drop.
+ * @param {FileList|File[]}                                                                          files   Files from a desktop folder drop.
  * @param {{ parentId?: number|null, uploadUrl?: string, uploadNonce?: string, apiFetch: Function }} options Options.
  * @return {Promise<{ created: number, uploaded: number }>}
  */
@@ -180,9 +180,7 @@ export async function importDesktopFolderDrop(files, options) {
 			? options.parentId
 			: null;
 
-	const planned = await apiFetch(
-		desktopPlanRequest({ paths, parentId })
-	);
+	const planned = await apiFetch(desktopPlanRequest({ paths, parentId }));
 	const mapped = planned?.files || [];
 	const list = filesToArray(files);
 	let uploaded = 0;

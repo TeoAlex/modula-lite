@@ -32,9 +32,42 @@ site pages. Cleanup verifies and removes the fixture file. Use
 `--spec fixture-isolation.spec.cjs` to check both the isolated navigation and the
 unchanged navigation on the ordinary home page.
 
+Use `--skip-build --spec freeform-composition.spec.cjs --grep 'MCP Freeform'`
+for the bounded Freeform ability discovery/create/select/read journey and Beta
+editor reopen. It reuses the shared actor, official authenticated MCP session,
+owned duplicate/embedded catalog and cleanup. Native checks run without the MCP
+adapter. Existing stored composition remains readable in Lite; Compatible Pro authors complete desktop replacements and deterministic resets;
+Lite independently refuses placements-only and dormant mutations. The composition
+journey follows MCP-authored duplicate occurrences through real editor reopen and
+desktop/tablet/mobile visitor paint, stacking and lightbox catalog order. Negative
+cases cover malformed JSON collections, geometry, membership, stale revisions and
+Pro loss between discovery and admission. In Compatible Pro,
+`abilities-freeform-lifecycle.cjs` then follows an MCP-authored gallery through
+append, single-occurrence removal, refused ambiguous removal, reorder, Custom Grid
+round trip, Lite free-layout switch with dormant geometry, reactivation, duplication
+and Preset application, writing `pro/abilities-freeform-lifecycle.json` for the
+`MCP Freeform lifecycle` rendered case (editor, visitor devices, Pro-off fallback).
+Its duplicate occurrence comes from the `abilities-freeform-occurrence` fixture
+action, because abilities address images by attachment ID. The full
+Freeform spec also prepares these focused contracts before its rendered cases.
+The mixed-catalog Pro cases include a Video row and need the Video extension
+enabled on the Local site; with it disabled the editor shows one tile fewer.
+
 For quick iteration after building, use
 `npm run test:wordpress-browser -- --skip-build`. Evidence explicitly records
-that builds were reused; use the default command for completion evidence.
+that builds were reused. That is valid completion evidence when only PHP
+changed. Rebuild when JS, CSS or built assets changed. The default command (no
+`--spec`) runs the whole suite and is reserved for the level 3 triggers in
+[test selection](../../../docs/agents/testing.md).
+Add `--keep-going` to inventory failures in one lifecycle. After a mode is
+activated, a failing pre-check or helper is recorded and the remaining
+pre-checks still run. A Lite Playwright failure no longer prevents the Pro
+pass. Setup, activation, restore, cleanup and Ctrl-C still stop the run. The
+run writes `keep-going-failures.json` and exits non-zero if anything was
+recorded. Specs whose pre-check failed may fail as a consequence; triage from
+the first recorded failure.
+Specs for unreleased features are kept as backup in [`parked/`](parked/README.md).
+Playwright ignores that folder, and the runner skips their pre-checks.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including
@@ -77,6 +110,9 @@ Edit publication dates, sparse saves, identity/content preservation, date orderi
 and explicit Scheduled status. A run-owned actor/header scopes the test site's
 Europe/Bucharest timezone while the browser uses America/Los_Angeles; existing
 site options are not overwritten. Winter and summer dates exercise UTC conversion.
+A second case creates its own gallery, writes rows without focal/grid-lock keys and
+with a non-empty `videoSrc`, and checks a date-only Quick Edit leaves the stored rows
+unchanged; the gallery is deleted in `finally` (runner cleanup covers interruption).
 Use `--spec vimeo-showcase.spec.cjs` for Showcase URL/error handling, real
 modern import/save/reopen, legacy AJAX, native ability and authenticated MCP
 bounded resolution/replay. The temporary visitor fixture substitutes only Vimeo
@@ -85,6 +121,71 @@ pages and visitor iframe handoff are controlled evidence, not proof of live Vime
 API access or playback. Record an existing live test connection separately; do not
 copy customer credentials into fixtures. The runner prepares the normal MCP
 adapter transport for this focused spec and cleans it through the shared lifecycle.
+Use `--spec freeform-composition.spec.cjs` for the Custom Grid transient guide,
+held drag/resize, scrolled surface alignment, Escape cancellation and displaced
+neighbors restored by one Undo. Lite also checks the locked Freeform option.
+Compatible Pro composes a six-occurrence mixed catalog (duplicate attachment,
+local video, content block and shortcode), checks transient overlap, Undo/Redo,
+cancellation, resize and extent growth/shrink, then saves/reopens the real editor
+and compares anonymous desktop geometry, stacking and duplicate lightbox order.
+It uses the dedicated `freeform` gallery and existing video fixture; editor guide
+and pointer controls must be absent publicly.
+Select `--grep 'Custom Grid guides'` for the shared Lite/Pro capture-loss
+regression. It holds native drag/resize across controlled capture loss before
+native mouse release, checks repeated terminal events, one-step history and
+Escape/pointercancel/blur, then verifies saved cells after reopen and anonymous
+paint. Capture loss alone must neither save nor cancel the provisional layout.
+The focused continuation uses a saved mixed composition for all four stacking
+commands, duplicate-occurrence selection, shortcode stacking, Undo/Redo,
+save/reopen, held Freeform drag/resize guides, and automatic tablet/mobile paint.
+It compares preview and anonymous output at matching container widths, checks
+read-only device previews without settings writes/history entries, then resizes
+the public mobile container and opens the duplicate in catalog lightbox order.
+Use `npm run test:wordpress-browser -- --skip-build --spec freeform-composition.spec.cjs --grep 'Freeform stacking'`
+after building the affected editor/visitor assets to run that continuation only.
+`--grep <test-title-pattern>` forwards a Playwright title filter in either edition;
+it retains the normal fixture ownership, asset evidence, debug-log and cleanup
+lifecycle. It filters browser scenarios; native checks selected by a spec keep
+their existing selection.
+The short-catalog regression can be selected with `--grep 'Interaction guide fills'`.
+It holds a drag with one item, verifies the guide reaches the preview's lower
+edge before and after scrolling and paints its bottom line, then cancels. Lite covers Custom Grid; Pro
+covers both Custom Grid and Freeform. This does not rerun the full composition
+or responsive journey.
+The lifecycle/fallback continuation is selected with
+`--grep 'Freeform lifecycle|Freeform availability'`. It covers first-session UI
+removal of a duplicate without an extra history step, catalog additions, layout
+round-trips, duplication, settings Presets (including a fresh target), dormant
+geometry across a Classic save, and real Media Library folder synchronization.
+The availability journey keeps one saved composition across Pro on → off → on,
+checks anonymous Lite Masonry output and an existing private-gallery restriction,
+then verifies restored editor/visitor geometry. Activation is serialized by the
+existing site lock and restored in both the test's `finally` and runner cleanup.
+`wordpress-driver.cjs` shares the runner's existing WP-CLI implementation with
+these journeys. Its PHP/runtime paths are supplied by the runner; every action
+still uses `wordpress.php` ownership checks. Do not invoke it outside an owned run.
+The autosave/status continuation uses
+`--grep 'Freeform autosave acknowledgement|Gallery save indicator'` after building
+the editor. Pro holds an earlier real settings response across a live resize and
+drag, then checks Undo/Redo, cancellation, reopen and anonymous geometry. The
+shared Lite/Pro Custom Grid journey checks settings debounce, completed edits
+while saving, queued item writes, one injected settings failure, an unrelated
+successful item save and recovery of the current document. Successful writes
+remain real; only acknowledgement timing and the single failed request are
+controlled. The source gallery is never used; all changes stay in the dedicated
+`freeform` gallery and normal runner cleanup.
+The safe-release continuation uses `--grep 'Freeform prompt release'`. Pro checks
+short drag/resize with both capture-loss/release orders, pointer identity,
+repeated terminal events, one-step Undo/Redo and genuine cancellation, then real
+save/reopen and anonymous geometry. Starts and movement use browser mouse input;
+terminal ordering is deliberately dispatched to reproduce the observed
+`lostpointercapture` before `pointerup`. This controlled sequence is distinct
+from the separate native in-app Browser replay. It uses the dedicated `freeform`
+gallery and the shared authentication, evidence and cleanup; the user's gallery is not a fixture.
+Freeform rows carry an optional gallery-local `freeformId`; legacy IDs are
+projected without read-time persistence, then pinned on writes. Presets retain
+the target composition, and `_modula_freeform_placements` carries dormant geometry
+through Classic's settings whitelist. No attachment identity migration is involved.
 Use `--spec gallery-business-operations.spec.cjs` for the reusable grouped-settings
 writer, no-repair reads, mixed-item/custom-grid persistence, composition without
 shared attachment-text writes, the editor's explicit attachment-text sync, and
@@ -99,8 +200,9 @@ Use `--spec legacy-rest-credentials.spec.cjs` for anonymous and authenticated
 non-editor credential redaction on the core gallery REST field: individual and
 collection responses, view/embed contexts, `_fields`, per-gallery author access,
 disabled protection with retained credentials, and sparse legacy meta. It also
-checks v2 password redaction and unpublished access, Gutenberg block rendering,
-real Beta editor save/reopen, and Pro classic save plus wrong/correct visitor
+checks v2 password and username redaction (settings reads, the bootstrap route
+and visitor HTML) and unpublished access, Gutenberg block rendering, real Beta
+editor save/reopen, and Pro classic save plus wrong/correct visitor
 credentials. The runner seeds
 separate owned galleries and a secondary author per mode through the shared
 fixture action. Its private mode manifest contains an owned session cookie/nonce;
@@ -147,16 +249,66 @@ Use `--spec album-exif-settings.spec.cjs` (Compatible Pro) for Albums EXIF
 metadata (distinct from gallery `enable_exif` toggles).
 Use `--spec album-guardian-settings.spec.cjs` (Compatible Pro) for Albums Image
 Guardian registration/settings and anonymous protection/blur/URL consumers.
-Use `--spec album-public-result-grid-preview.spec.cjs` (Compatible Pro) for
-Albums editor public-result inspection ↔ anonymous visitor (captions, hover,
-Lightbox), custom-grid placement notice, dirty last-saved notice, and protected
-album inspect-vs-anonymous gate.
+For release-package verification, first run Pro's `verify:plugin-zip` check and
+extract the verified ZIP. Then use `--skip-build --pro-package /absolute/path/to/modula
+--spec album-guardian-settings.spec.cjs`. The shared runner acquires its normal
+Local lock, records the existing Pro symlink, temporarily redirects it to the
+extracted package, and hashes that package's served assets. The Pro mode asserts
+that the actual Albums class loaded from the package and registered its post
+type, then checks public/login/admin bootstrap and the Guardian journey. Cleanup
+restores the exact original symlink and activation list. An interrupted run uses
+the normal `--cleanup <run-id>` command, without requiring the package argument.
+Keep the extraction available until cleanup completes. This option requires
+`--skip-build`: build and verify the ZIP separately, retaining its digest and
+build provenance with the run evidence. It does not publish or install an update
+on a customer site.
+Use `--spec album-save-status.spec.cjs` (Compatible Pro) for the shared
+save-status contract on a test-owned Add New album (deleted afterwards): a failed
+title write shows the error, a successful settings write keeps it, and a later
+successful title write recovers to Saved.
+Use `--spec album-sort-order.spec.cjs` (Compatible Pro) for the album Sort &
+order panel: Title Z–A reorders the Beta merge album's members canvas, the mode
+and order persist after reopen, and Drag and drop opens the manual list. The
+album's sort mode and member order are restored afterwards.
 Use `--spec album-unified-editor-history.spec.cjs` (Compatible Pro) for settings
 plus custom-grid undo/redo, history jump/clear, autosave echo retention, and
 member cell reopen after a restored layout.
 Use `--spec album-autosave-recovery.spec.cjs` (Compatible Pro) for Albums editor
 failed settings PATCH retention, retry via a further edit, reopen + anonymous
 visitor gutter, and rapid mixed settings + members updates without cross-clobber.
+Use `--spec editor-shell-parity.spec.cjs` for the shared takeover shell
+(`apps/editor-shell`). It captures geometry and computed styles of paired shell
+regions (`editor-shell-regions.cjs` pairs them by class suffix across the
+`modula-takeover__`, `modula-gallery-takeover__` and `modula-album-takeover__`
+prefixes) for the owned visible Beta gallery in light and dark, set through
+test-context localStorage only. It also checks the top bar's back link, title
+copy, shortcode copy and status-menu keyboard model without changing status.
+Compatible Pro opens the Beta merge album and attaches the full album-vs-gallery
+region report; regions listed in `ALBUM_CONVERGED_REGIONS` must match (geometry
+fields that depend on document copy are compared selectively). It also checks the
+album top bar: back link to the configured album list URL, shortcode copy, the
+status-menu keyboard model, title and status after a real reopen (restored to
+the fixture values afterwards), and a test-owned Add New auto-draft that reopens
+as Draft and is then deleted. A second test-owned Add New album (no members)
+checks the album canvas: the shared message empty state without a file input or
+drop zone, no Bulk edit, no Public result, Sort in the shared action style, the Add split
+menu groups, and a desktop canvas body without inset. With each editor bundle
+blocked, the album's PHP boot shell (mount, spinner) must match the gallery's in
+both appearances; at an 800px viewport the album's desktop-only notice links to
+the configured album list URL before and after React mounts. A context storing
+only the former `modula-albums-editor-appearance` key opens the album and then a
+gallery in dark, with the shared key copied. The Sort & order panel (opened from the
+toolbar, captured once its mode loads) must match the gallery's in light and
+dark (`SORT_PANEL_REGIONS`; only the "New images"/"New items" caption width may
+differ). With the opt-in `X-Modula-E2E-Shell-Translations` header, the owned MU
+fixture serves Lite translations for the gallery editor bundle to the run's actor
+only; the album's shared rail Help link and status menu must then read the same
+translated copy as the gallery's. Close any editor tab of your own on the shared site
+during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
+unregistered album post type. Set
+`MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier
+`<mode>-gallery-shell-<appearance>.json` captures (written to each test's
+output directory) to require the gallery shell to be unchanged.
 Use `--spec album-apply-preset.spec.cjs` (Compatible Pro) for listing/REST Apply
 preset overwrite of supported settings, members preserve, omitted protection staying
 gated anonymously, and visitor gutter CSS from the applied preset (opaque flat keys
@@ -168,7 +320,7 @@ nonzero. There is no mocked-success fallback.
 
 Each run gets a random `modula-e2e-…` identifier. It creates a temporary
 administrator, fifteen deterministic JPEG attachments, a tiny local video, twenty-one
-galleries (including one private gallery), twenty-one albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension, Beta Zoom extension, Beta Password Protect settings, Beta EXIF displayExif, Beta Image Guardian, Beta public-result custom-grid), and shortcode pages. Six landscape attachments keep
+galleries (including one private gallery), twenty-one albums (classic Slider, Beta merge, Beta typed settings, Beta password-protected, classic sparse Try, classic Convert, classic password-protected Convert, Beta layout parent and two nested children, Beta image-size parent and nested child, Beta lightbox with image and video members, Beta captions tile title/caption, Beta hover effect/cursor, Beta Download extension, Beta Zoom extension, Beta Password Protect settings, Beta EXIF displayExif, Beta Image Guardian, Beta custom-grid with gallery members), and shortcode pages. Six landscape attachments keep
 their WordPress-generated derivatives; one deliberately lacks them; one has a real
 WordPress image edit, separate thumbnail-only crop, retained original, and stale
 pre-edit derivative. Post/user meta
@@ -188,6 +340,7 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | Entry                                                             | Purpose                                                    |
 | ----------------------------------------------------------------- | ---------------------------------------------------------- |
 | `galleries.visible` / `pages.visible`                             | Beta masonry editor-to-visitor journey                     |
+| `galleries.freeform` / `pages.freeform`                           | Custom Grid/Freeform target, seeded like `visible`         |
 | `galleries.farOffscreen`                                          | Gallery below a 6,000px spacer                             |
 | `galleries.hiddenTab`                                             | Gallery inside an initially hidden tab panel               |
 | `galleries.hiddenSlider`                                          | Slider inside a separate initially hidden panel            |
@@ -218,8 +371,8 @@ contexts explicitly use empty storage state and verify they are anonymous.
 | `albums.betaPasswordSettings` / `pages.albumBetaPasswordSettings` | Beta album Password Protect enable/change/disable          |
 | `albums.betaExif` / `pages.albumBetaExif`                         | Beta album EXIF displayExif on/off/default captions        |
 | `albums.betaGuardian` / `pages.albumBetaGuardian`                 | Beta album Image Guardian right-click / blur / URL         |
-| `albums.betaPublicResult` / `pages.albumBetaPublicResult`         | Beta custom-grid public-result inspection ↔ visitor       |
-| `albums.betaSlider` / `pages.albumBetaSlider`                     | Beta album Slider editor save ↔ inspection ↔ visitor     |
+| `albums.betaCustomGridMembers`                                         | Beta custom-grid album with two gallery members (history, autosave) |
+| `albums.betaSlider` / `pages.albumBetaSlider`                     | Beta album Slider editor save ↔ visitor                   |
 | `pages.albumBetaLayoutChild`                                      | Nested child: album navigation position                    |
 | `album_id` / `pages.albumSlider`                                  | Classic Slider album visitor smoke                         |
 
@@ -227,6 +380,15 @@ The mixed page reuses `hiddenTab` as a visible Beta gallery with unchanged seede
 settings, so its geometry does not depend on a preceding save test. The authoring
 journey deliberately keeps the same `visible` gallery across Lite and Pro and
 checks the previous mode's saved values before making another edit.
+
+Specs must not leave shared catalog galleries changed. The catalog is seeded once
+per run, Lite and Compatible Pro reuse it, and `restore` resets only options and
+plugin activation, never gallery meta, so a leaked setting or row reaches every
+later spec. A scenario that rewrites a gallery's layout, settings or rows uses a
+dedicated seeded entry (`abilitySettings`, `freeform`) or a gallery it creates and
+removes. A small toggle on a shared gallery saves the original first and restores
+it in `finally`, so a failed assertion cannot leak it. The `visible` journey's
+deliberate Lite-to-Pro continuation is the documented exception.
 
 The fixed originals are 1600×1200. Additional named derivatives are 320×240,
 640×480 and 1280×960. A 300×300 top-left crop guards against replacing
@@ -318,6 +480,11 @@ Outputs live under `.scratch/wordpress-e2e/<run>/`:
   console attachments, and each mode's activation/restoration records.
 - `cleanup.json`: final cleanup and activation restoration result.
 - Build logs: compiler output from both repositories.
+
+Traces are retained for failed tests by default. Set `MODULA_E2E_TRACE=on` when
+a focused run needs a passing trace as evidence, for example to inspect a
+performance filmstrip. JSON reports and the tests' explicit evidence attachments
+are still saved for passing tests.
 
 Use `npx playwright show-trace <path-to-trace.zip>` to inspect a failure. Traces
 include editor requests and local session information; keep the ignored evidence
@@ -467,6 +634,26 @@ and exact limits; it does not prove a full installed 6.9 site, authenticated
 actors, successful data reads or full plugin operation without the API. Keep
 these limits distinct from the real current-core native/MCP journey above.
 
+Add `--plugin /absolute/path/to/extracted/modula-best-grid-gallery` to load the
+same probes from an actual Lite release ZIP. The JSON records the selected
+directory and hashes selected plugin source files; an invalid package path fails
+instead of falling back to the checkout. This remains a component probe, not an
+installed packaged-Lite site. For installed Pro package coverage, use the shared
+runner's `--pro-package` option with focused native/MCP scenarios. Record both ZIP
+hashes and compare packaged PHP files with the site checkout before combining
+those results; package component and installed integration evidence have
+different limits.
+
+The package bootstrap assertion uses the existing request-scoped `baseline`
+policy fixture to enable Albums under its included plan. This verifies actual
+packaged initialization even when the site's saved extensions are disabled;
+it does not change those saved options or the policies of subsequent scenarios.
+Every policy profile keeps `modula_pro_current_plan` and
+`modula_pro_active_extensions` read-only for its request: Pro reconciles saved
+enablement against the current plan on each load, so a simulated `starter`
+profile would otherwise persist its reduced list over the site's extensions and
+change every ability revision that hashes them.
+
 ### Creation, publication and durable recovery
 
 Use `--spec abilities-creation.spec.cjs` for native/MCP Beta creation from existing
@@ -505,9 +692,11 @@ without failing. No test clears the user's log or changes debug configuration.
 
 Use `--spec abilities-settings.spec.cjs` for `modula/update-gallery`: selected
 native/MCP settings and publication, strict whole-target validation, Lite/Pro
-and disabled-extension gates, sparse/grouped/flat preservation, password and
+and disabled-extension gates, Hover Builder free/premium/forged nested gates,
+sparse/grouped/flat preservation, password and
 shared-item preservation, current object/publication permissions, request replay
-and actor isolation, editor save/reopen and anonymous appearance/draft access.
+and actor isolation, editor save/reopen (including a free Hover Builder preset)
+and anonymous appearance/draft access.
 These mutations use the dedicated `abilitySettings` gallery and page. The shared
 `visible` gallery remains available to the editor and visitor suites, including
 the intentional Lite-to-Pro editor continuation. A trailing regression checks
@@ -563,6 +752,24 @@ extension gate; their current Lite availability is intentional.
 
 ### Gallery lifecycle and recoverable batches
 
+`--skip-build --abilities-native-only --spec abilities-batch.spec.cjs` also runs
+`abilities-batch-commercial.cjs` using the existing authenticated MCP session
+helper and owned Local fixtures. Native calls without the adapter and HTTP calls
+exercise two commercially refused targets, nested Hover Builder restrictions,
+and a mixed batch with a permitted free update and a validation refusal. Exactly
+one aggregate recommendation addresses an actual commercial blocker; children
+retain blockers without promotions. Included-but-disabled settings and purely
+technical/unauthorized batches offer no purchase advice. Post/meta, public reads
+and shared source-byte snapshots confirm refused targets remain unchanged.
+Historical batches preserve original content or absence across policy and actual
+Pro activation changes, while changed payloads, per-target access revocation and
+native expiry keep their existing failure behavior. Existing interruption and
+uncertainty cases run in the same selection. `abilities-batch-commercial.json`
+retains each edition's eight multi-target outcomes. No frontend build or browser
+is needed when validating this outcome-only scope; the runner owns activation,
+fixtures, diagnostics and cleanup.
+
+
 Use `--spec abilities-lifecycle.spec.cjs` for revision-protected duplicate,
 trash, explicit draft/publish restore and permanent deletion. Native checks run
 with and without MCP in Lite/Compatible Pro. The browser uses the official MCP
@@ -597,7 +804,7 @@ Native interruption at the committed-target boundary demonstrates pending progre
 preserves a later edit to a completed target and rejects a changed source on resume.
 The MCP journey creates/updates a preset, applies a mixed-result batch, reopens the
 gallery and checks anonymous membership, then deletes and recovers the preset.
-Unavailable source fields, Lite refusal and current permission checks use the same
+Unavailable source fields, Lite feature explanations and current permission checks use the same
 owned actor/site lifecycle. Cleanup includes gallery presets and album/preset posts
 created by the temporary actor, as well as the common request/result ownership keys.
 
@@ -1139,16 +1346,151 @@ profile preserves Pro's own internal bootstrap calls under its renamed method.
 A synthetic below-floor version exercises Lite's existing compatibility gate;
 it does not claim coverage of a particular historical 2.x package.
 
-Abilities register only when the loaded Pro version is 3.0.12 or newer. Lite
-alone, the 3.0.10 snapshot, and the synthetic below-floor package boot without
-registering Modula abilities and without an administrator notice. Native checks
-for an eligible Pro initialize `wp_get_abilities()` without MCP, inspect all
+Abilities register whenever the native API is present. Free gallery discovery, read, create and recovery stay available without Pro. Incompatible or incomplete Pro packages keep those Lite operations registered and advertise unavailable premium families. Lite alone, the 3.0.10 snapshot, and the synthetic below-floor package must not crash or replace free operations. Native checks initialize `wp_get_abilities()` without MCP, inspect all
 discovery pages and site settings without network refresh, refuse unsupported
-writes before admission, create a published gallery, preserve an existing gallery
-read, and update an independent Lite setting. Authenticated official MCP
-discovery and gallery reads agree with those native results. Public checks cover
-rendered HTML, not the complete historical JavaScript asset/runtime matrix.
+writes before effects while retaining authorized feature refusals, create a
+published gallery, preserve an existing gallery read, and update an independent
+Lite setting. Authenticated official MCP discovery and gallery reads agree with
+those native results. Native extension/Instagram/watermark refusals also verify
+unchanged public replay, changed-input identity conflicts and unchanged saved
+extension/file state. Public checks cover rendered HTML, not the complete
+historical JavaScript asset/runtime matrix.
 
 Inspect `pro-package.json`, `<profile>-native.json`, `<profile>-http.json`,
 `assets.json`, `cleanup.json`, and `debug-log.json`. Historical debug.log is retained;
 deliberate red reproduction is recorded separately from passing final runs.
+
+### Provider fallback and family policy remediation
+
+The focused `--skip-build --abilities-native-only --spec abilities-settings.spec.cjs`
+selection also runs native settings refusals with/without the adapter and
+`abilities-settings-commercial.cjs` through authenticated official MCP. It
+checks mixed metadata/free/paid settings, scalar and nested Hover Builder context,
+all blockers, one commercial recommendation, noncommercial enablement remedies,
+validation and current access, retained replay after entitlement changes, and
+free edits preserving omitted data. Product revision and source-file hashes
+prove rejected requests preserve settings, items, memberships and image bytes.
+`abilities-settings-commercial-http.json` retains each edition's matrix. The
+shared site lock, owned fixtures, activation restoration and debug-log delta
+remain authoritative; no browser or asset rebuild is needed for this PHP-only
+contract change.
+The same selection runs `abilities-field-requirements.php` once and records
+`abilities-field-requirements.json`. This pure public-rule check uses synthetic
+metadata to prove overlapping base/extension memberships and same-setting
+field/value combination. It does not insert synthetic settings into the product
+document or replace the native/MCP effect assertions.
+
+`--skip-build --abilities-native-only --spec abilities-discovery.spec.cjs` also
+runs `abilities-provider-policy.cjs`: native execution without the adapter and
+authenticated official HTTP MCP in Lite/Compatible Pro. Its request-scoped
+profiles cover baseline, rejected protocol/callback, partial provider, duplicate,
+excluded plan, disabled extensions, missing Folders tables, compound requirements
+and object permission revocation after discovery. They compare discovery with
+schema-valid invocation and verify pure reads and unrelated free execution.
+No browser or frontend build is required. The existing lock, owned actor/catalog,
+MU fixture, strict debug-log delta and cleanup own these checks; do not edit the
+MU fixture source while its hash-verified copy is installed.
+
+`provider-policy-*-native.json` and `provider-policy-http.json` retain the matrix.
+
+The same focused selection also runs `abilities-recommendations.cjs` through
+the existing policy MCP session. Native checks with and without the adapter and
+authenticated HTTP calls create free successes and batches with all relevant
+features included, original suggestions with an excluded plan, commercial
+refusals (including whole-operation preset batches) and supported older records
+without recommendation metadata. Actual Pro
+deactivation/reactivation and plan changes must preserve absence or the original
+suggestion's full content. Older child suggestions are omitted from batch
+responses and direct child recovery while their stored records stay untouched.
+Whole-batch refusals retain their original explanation after current target and
+preset-source authorization. Record/resource snapshots,
+native write/provider observers, current resource denial and expiry checks guard
+historical inspection. `recommendations-*.json` retains each fixture and replay
+result; `recommendations-http-summary.json` records the matrix. No frontend build
+or browser journey is needed for this outcome-only behavior. The shared lock,
+owned actor, MU fixture, activation restoration, strict diagnostics and cleanup
+remain authoritative.
+
+Dedicated locked reads (Albums, album Presets, Watermark and storage) also
+assert the complete recommendation payload and all factual blockers through
+native output validation and authenticated HTTP MCP. Commercial responses keep
+conditional activation guidance; disabled included extensions and technical
+provider failures offer their existing remedies without a purchase suggestion.
+Read-only SQL observers assert that discovery/explanations create no mutation
+history. Dedicated Watermark removal refusals exercise commercial, disabled and
+rejected-provider states, retained response/replay, changed-input conflicts and
+current resource denial. Recommendation history includes dedicated refusals with
+an original suggestion or older absence, plan/activation changes and native/HTTP MCP
+expiry, with unchanged gallery/attachment metadata and source-file hashes.
+These checks require no browser or frontend build.
+
+The separate `abilities-compatibility.cjs` component probe also covers invalid
+provider identity, retired operation rejection and stable empty resolution against
+official WordPress 6.9 source; it remains component-only evidence.
+
+### Storage/transfer ownership remediation (tickets 03/04)
+
+Parked since 2026-10-13: the storage specs are in [`parked/`](parked/README.md),
+and the `--controlled-storage` option was removed with them. Its MU fixture is
+kept as `parked/abilities-controlled-storage.php`; the runner and
+`wordpress.php` plumbing that installed and cleaned it can be recovered from git
+history. The description below records what that coverage did.
+
+A temporary MU fixture exposes one synthetic connection only for the run token.
+Its HTTP substitute stores objects under the owned uploads subtree, implements
+list pagination and conditional GET/PUT, and refuses external provider traffic.
+It never writes saved connections or credentials. Object/attachment SQL,
+authorization, transactions, request journals and queue workers remain real.
+Controlled storage omits replacement/image-analysis,
+while reusing the storage ingest/uningest and folder transfer assertions.
+Cloud-job coverage includes retained native/MCP reads after actual Pro
+activation changes, storage entitlement loss, and resource permission revocation.
+The PHP source ownership assertion is additional evidence for physical absence;
+it does not substitute for invocation assertions. Cleanup verifies the MU copy,
+removes its owned objects/directories and restores original plugin activation.
+An interrupted cleanup can reinstall the controlled callbacks without making
+external provider requests. These are Local controlled integration checks, not
+production storage, external OAuth, or a published ZIP verification.
+
+Protected-admission regressions drop the public executor contribution at the
+mutex boundary and verify terminal rejection/recovery without queue or mapping
+effects. Storage/Transfers also require a public Pro operation table: older
+forwarding executors expose only `run` and are rejected as requiring a package
+update. The paid method implementations remain private to Pro.
+
+### Bound/Collection ownership remediation (tickets 05/06)
+
+Parked since 2026-10-13 (see above): bound galleries were covered by
+`abilities-storage.spec.cjs` and Collections/Favorites by
+`abilities-media.spec.cjs`, both now in `parked/`. Bound coverage used the
+same controlled provider for source reads, explicit remote ingest, source revisions,
+creation and hide/restore. The native-only selection also executes authenticated
+official MCP Collection CRUD/member calls; it does not launch editor/visitor tests.
+
+Both selections exercise executor loss at protected transaction admission,
+terminal rejection and recovery with unchanged product state. Fresh native and
+HTTP calls recover/replay retained results after actual Pro deactivation, the
+existing Lite Folders host initialization, and current media permission revocation.
+An owned empty remote bound source also proves historical inspection without
+storage entitlement. Missing/uninitialized Folders keeps independent free gallery
+reads available. Favorites and ordinary media organization retain Lite ownership.
+Source checks verify paid methods are absent from Lite; Pro requires its own public
+`operations()` dispatch contract so older forwarding executors cannot be selected.
+
+Artifacts include `abilities-bound-ownership-http.json`,
+`abilities-collections-ownership-http.json`, the retained input records, usual
+native/MCP evidence, `cleanup.json`, and preserved `debug-log.json`. These are
+controlled Local integration results, with no live paid provider or published ZIP
+claim. Fixture changes must finish before a run: cleanup verifies the exact MU
+source hash before removing its installed copy.
+
+The focused `abilities-administration.spec.cjs` native-only selection also runs
+`abilities-intake.cjs` and `abilities-rejections.cjs` against the installed official
+MCP adapter. Both use the shared actor, lock, authentication and cleanup lifecycle.
+`abilities-http.cjs` supplies their session/protocol headers; it is not a standalone
+runner. Intake verifies free upload and premium ZIP through MCP alongside native
+archive/server safety and interruption checks. The refusal regression deactivates
+and reactivates Pro through the owned driver, checks terminal history/fingerprint
+conflicts and concurrent admission, then verifies no-Pro and revoked gallery,
+attachment and client authorization. It restores the selected mode in `finally`;
+ordinary runner cleanup restores original options, activation and owned content.

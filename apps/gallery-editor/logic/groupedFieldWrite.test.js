@@ -73,7 +73,7 @@ function createForm(initial) {
 	}
 
 	/**
-	 * @param {string} path
+	 * @param {string}  path
 	 * @param {unknown} value
 	 */
 	function setAt(path, value) {

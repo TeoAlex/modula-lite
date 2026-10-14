@@ -8,6 +8,30 @@ WordPress gallery product: one shared gallery runtime mounted from two hosts —
 The description of Modula operations an automation caller can discover, including premium operations that are currently locked. A locked operation can explain why it is unavailable without performing its requested effect.
 _Avoid_: Enabled extensions, executable tools (both are narrower)
 
+**AI Connect**:
+The feature that lets Claude and ChatGPT work with Modula on a customer's site through an AI Connect account. Unrelated to the existing Modula AI feature, which generates image text with its own API key.
+_Avoid_: Modula AI (that is the image-text feature), MCP integration
+
+**AI Connect gateway**:
+The single public endpoint (operated by Modula, outside this plugin) through which Claude and ChatGPT reach Modula abilities on customer sites. It identifies the caller by their AI Connect account and forwards each tool call to one Connected site, which still decides what is allowed.
+_Avoid_: Modula AI gateway, Modula MCP server (the site's MCP endpoint comes from the separate MCP Adapter plugin), proxy plugin
+
+**Connected site**:
+A site whose admin approved AI Connect for an AI Connect account, so the AI Connect gateway holds a credential for its Modula agent. A license activation does not make a site connected.
+_Avoid_: Activated site, licensed site
+
+**AI Connect account**:
+The gateway's own account, identified by an email address, that owns Connected sites. It is separate from the wp-modula.com customer account; it counts as Pro only while a Modula Pro license key linked to it is valid.
+_Avoid_: wp-modula.com account, customer account
+
+**Modula agent**:
+The dedicated WordPress user, with a role limited to Modula capabilities, that every AI tool call on a Connected site or through a Direct MCP connection runs as. Content created through the gateway or a Direct MCP connection is authored by this user. It cannot change site-wide settings that require `manage_options`.
+_Avoid_: Bot user, AI admin
+
+**Direct MCP connection**:
+A connection in which an MCP client the admin runs (such as Claude, Codex or Cursor) reaches the site's MCP endpoint directly, without the AI Connect gateway, using its own Application Password on the Modula agent. Each client the admin connects is a separate connection, revocable on its own; its credential is shown only once, when it is created.
+_Avoid_: AI Connect (that is the gateway path), manual adapter setup, MCP integration
+
 **Modula upgrade suggestion**:
 A commercial recommendation accompanying a Modula operation result, either to unlock a requested premium feature or to suggest a premium feature after a successful free operation. Distinct from instructions to enable an owned extension, update an incompatible plugin, or obtain user permissions.
 _Avoid_: Availability error, activation notice, permission error
@@ -62,19 +86,63 @@ _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
 **Gallery editor history**:
 The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps and custom-grid layout steps on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
-_Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (there is none)
+_Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (that is the album's own stack)
+
+**Albums editor history**:
+The client-side undo/redo stack in the Albums editor for the current session: album settings steps and custom-grid member layout steps on one stack, with the same history jump and history clear as the gallery editor. Separate from gallery editor history. Chrome labels it “Editor history”. Not WordPress revisions.
+_Avoid_: Settings history, WP revisions, gallery editor history (that is the gallery's stack)
 
 **History jump**:
-Restoring a gallery editor history entry and truncating every step after it. Past and future entries are both jump targets; it is not N× undo with redo preserved.
+Restoring a gallery editor history or Albums editor history entry and truncating every step after it. Past and future entries are both jump targets; it is not N× undo with redo preserved.
 _Avoid_: Multi-undo, scrub, time-travel with redo
 
 **History clear**:
-Emptying gallery editor history while keeping the current document as the sole checkpoint. Does not change form or preview content by itself. Confirm before clearing.
+Emptying gallery editor history or Albums editor history while keeping the current document as the sole checkpoint. Does not change form or preview content by itself. Confirm before clearing.
 _Avoid_: Reset gallery, discard unsaved, sync checkpoint (that is the save/refetch path)
 
 **Custom-grid item cell**:
 The custom-grid placement of a gallery item on the settings-editor preview: origin (`gridX`, `gridY`), span (`width` × `height`), and lock (`gridLocked`). Floor for gallery tiles stays 2×2. Not an album member cell.
 _Avoid_: Album member cell, Packery position, RGL layout row (implementation)
+
+**Freeform**:
+A standalone gallery type for positioning and resizing the whole gallery catalog on a fine snapping grid, allowing overlap and control of stacking order. It has one composition surface and does not require Canvas areas.
+_Avoid_: Custom grid (which displaces and compacts neighboring items), Canvas (which composes areas), image crop
+
+**Grid helper**:
+Temporary editor guides shown during an editable drag or resize in Custom Grid or Freeform: the layout's actual cell grid, proposed snapped item outline and dimensions in cells. These guides do not change the layout's placement rules or appear in the visitor gallery.
+_Avoid_: Gallery layout, permanent background grid, Canvas arrangement
+
+**Canvas**:
+A gallery type whose composition contains areas, each with its own arrangement of gallery items.
+_Avoid_: Settings-editor preview (the authoring surface for all gallery types), albums editor canvas, Custom grid
+
+**Canvas area**:
+A reorderable vertical section within a Canvas gallery whose height follows its item composition, using a Canvas arrangement or Freeform. Moving an item to another area transfers it rather than creating another occurrence.
+_Avoid_: Gallery (the containing document), album, media folder
+
+**Canvas arrangement**:
+A ready-made composition for the items in a Canvas area, such as Overlap, Trio or Mosaic.
+_Avoid_: Gallery type (Masonry, Slider and other whole-gallery layouts), Preset (a saved gallery or album settings template)
+
+**Canvas Freeform**:
+The arrangement mode in a Canvas area where the author directly positions and resizes gallery items on a fine snapping grid, with overlap and control of stacking order.
+_Avoid_: Custom grid (a separate gallery type), image crop
+
+**Canvas device composition**:
+The positions and dimensions of Canvas items for desktop, tablet or mobile, edited through the corresponding preview viewport. Area structure and item membership are shared; tablet follows desktop by default and mobile starts with items stacked vertically in sequence.
+_Avoid_: Separate gallery, device-specific area membership
+
+**Automatic Canvas composition**:
+An area's tablet composition that follows desktop, or its mobile composition that stacks items vertically in sequence. It remains automatic until the author edits that area's composition for the device.
+_Avoid_: Responsive arrangement template, global device override
+
+**Custom Canvas device composition**:
+An area's manually edited positions and dimensions for a particular device, preserved independently of subsequent desktop geometry changes. Reset layout returns tablet or mobile to its automatic composition.
+_Avoid_: Separate area, separate gallery, gallery-wide responsive override
+
+**Unassigned Canvas item**:
+A gallery item that belongs to no Canvas area and is available for placement in the editor, but is absent from the visitor Canvas. Removing an item from an area or deleting its area returns it to this state without removing it from the gallery.
+_Avoid_: Deleted item, hidden attachment, item in another area
 
 **Classic gallery editor**:
 The wp-admin gallery screen for a gallery that is not a Beta gallery: metaboxes and Backbone grid, no React takeover.
@@ -85,8 +153,12 @@ The Pro React app that loads in wp-admin when you open a Beta album. Sidebar edi
 _Avoid_: Gallery editor, album preview (ambiguous: albums editor canvas vs visitor album), gallery listing (that is the list of galleries and albums), settings-editor preview (that is the gallery canvas)
 
 **Albums editor canvas**:
-The live members authoring surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter` (and tablet/mobile when responsive is on), and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings panel; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox stay off this authoring surface. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery. A separate **public-result inspection** mode renders the classic visitor `[modula-album]` shortcode (covers, captions, hover, Lightbox, Packery order/span) for the last saved document; it is not the gallery preview host (ADR 0017).
-_Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin / public-result inspection), previewer
+The live members authoring surface in the Albums editor. It follows `general.albumType`, `general.columns`, `layout.gutter` (and tablet/mobile when responsive is on), and album width (`general.albumWidth` / `general.width`). Tiles are selection surfaces: click opens member options in the settings panel; remove lives there, not on the tile. Type and shuffle badges may remain on media. Captions, hover, and lightbox stay off this authoring surface. Custom-grid on this canvas is not the settings-editor preview and does not mount the shared Gallery. The editor offers no public-result preview of the visitor album until the album frontend is ready.
+_Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin), previewer
+
+**Takeover shell**:
+The editor chrome shared by the gallery editor and the Albums editor (`apps/editor-shell`): top bar, takeover sidebar chrome, canvas toolbar frame and artboard, empty state, status bar with history jump, desktop-only notice and pre-React boot shell. Each editor supplies only its document content: copy, shortcode, listing and help destinations, canvas body, toolbar actions, status-bar facts and history scope. Lite owns it; the Albums editor compiles it into its Pro bundle, so both editors look and behave the same except for deliberate album exceptions (no Bulk edit, no upload drop zone, no Public result).
+_Avoid_: Album shell / gallery shell (there is one shell), settings-editor host (that is the runtime extension host), forked takeover
 
 **Takeover sidebar**:
 The combined left chrome of the gallery editor or albums editor: sidebar rail plus settings panel.
@@ -413,7 +485,7 @@ The single data entry (`getItemTileViewModel` / `getGalleryItemViewModel`) that 
 _Avoid_: prepareItemData (as the layout-facing API), ready item, tile props bag
 
 **Public gallery-shared interface**:
-The three legal import entry points for apps outside `gallery-shared`: `gallery-shared/loader` (visitor detection and deeplink parsing), `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math on the authoring canvas; it does not mount a settings-editor preview or the shared Gallery. Public-result inspection uses the classic album shortcode, not this preview entry. Deep paths under the folder are internal. See ADR 0007 and ADR 0017.
+The three legal import entry points for apps outside `gallery-shared`: `gallery-shared/loader` (visitor detection and deeplink parsing), `gallery-shared/runtime` (visitor gallery bootstrap) and `gallery-shared/preview` (settings-editor preview: canvas mount, preview store factory, preview catalog commit, layout policy, custom-grid layout math). The albums editor may import `gallery-shared/preview` for layout policy and custom-grid layout math on the authoring canvas; it does not mount a settings-editor preview or the shared Gallery. Deep paths under the folder are internal. See ADR 0007 and ADR 0017.
 _Avoid_: gallery-shared/utils/\* (as a public API), store slice actions as the preview interface, importing every file under the alias, mounting CustomGridLayout on album members
 
 **Folder import**:

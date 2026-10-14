@@ -27,9 +27,9 @@ describe('shouldShowBetaEditorPrompt', () => {
 	});
 
 	it('returns false for classic albums when album takeover is force-OFF', () => {
-		expect(
-			shouldShowBetaEditorPrompt({ ...baseItem, type: 'album' })
-		).toBe(false);
+		expect(shouldShowBetaEditorPrompt({ ...baseItem, type: 'album' })).toBe(
+			false
+		);
 		expect(
 			shouldShowBetaEditorPrompt(
 				{ ...baseItem, type: 'album' },
@@ -49,9 +49,9 @@ describe('shouldShowBetaEditorPrompt', () => {
 	});
 
 	it('returns false for Beta galleries', () => {
-		expect(
-			shouldShowBetaEditorPrompt({ ...baseItem, isBeta: true })
-		).toBe(false);
+		expect(shouldShowBetaEditorPrompt({ ...baseItem, isBeta: true })).toBe(
+			false
+		);
 	});
 
 	it('returns false when classic editor preference is set', () => {
@@ -70,9 +70,9 @@ describe('shouldShowBetaEditorPrompt', () => {
 	});
 
 	it('returns false without editUrl', () => {
-		expect(
-			shouldShowBetaEditorPrompt({ ...baseItem, editUrl: '' })
-		).toBe(false);
+		expect(shouldShowBetaEditorPrompt({ ...baseItem, editUrl: '' })).toBe(
+			false
+		);
 	});
 });
 
@@ -82,7 +82,8 @@ describe('listingRowFromPreviewMember', () => {
 			id: 12,
 			type: 'gallery',
 			title: 'Member',
-			editUrl: 'https://example.com/wp-admin/post.php?post=12&action=edit',
+			editUrl:
+				'https://example.com/wp-admin/post.php?post=12&action=edit',
 			isBeta: false,
 			classicEditorPreferred: false,
 			status: 'publish',
@@ -94,7 +95,8 @@ describe('listingRowFromPreviewMember', () => {
 		const row = listingRowFromPreviewMember({
 			id: 12,
 			type: 'album',
-			editUrl: 'https://example.com/wp-admin/post.php?post=12&action=edit',
+			editUrl:
+				'https://example.com/wp-admin/post.php?post=12&action=edit',
 			isBeta: false,
 			classicEditorPreferred: false,
 			status: 'publish',
@@ -106,7 +108,8 @@ describe('listingRowFromPreviewMember', () => {
 		const row = listingRowFromPreviewMember({
 			id: 12,
 			type: 'gallery',
-			editUrl: 'https://example.com/wp-admin/post.php?post=12&action=edit',
+			editUrl:
+				'https://example.com/wp-admin/post.php?post=12&action=edit',
 			isBeta: true,
 			status: 'publish',
 		});

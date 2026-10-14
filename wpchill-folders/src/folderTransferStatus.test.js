@@ -46,16 +46,10 @@ describe('folderTransferFromPayload', () => {
 describe('folderTransferBadgeVisible', () => {
 	it('shows on the locked folder while running', () => {
 		expect(
-			folderTransferBadgeVisible(
-				{ status: 'running', folderId: 12 },
-				12
-			)
+			folderTransferBadgeVisible({ status: 'running', folderId: 12 }, 12)
 		).toBe(true);
 		expect(
-			folderTransferBadgeVisible(
-				{ status: 'running', folderId: 12 },
-				99
-			)
+			folderTransferBadgeVisible({ status: 'running', folderId: 12 }, 99)
 		).toBe(false);
 		expect(
 			folderTransferBadgeVisible({ status: 'done', folderId: 12 }, 12)

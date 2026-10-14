@@ -84,10 +84,7 @@ import {
 	writeSidebarChrome,
 } from './sidebarChrome';
 import { filterFolderTreeByName } from './treeSearch';
-import {
-	importDesktopFolderDrop,
-	isDesktopFolderDrop,
-} from './desktopImport';
+import { importDesktopFolderDrop, isDesktopFolderDrop } from './desktopImport';
 import SourceGroupTree from './SourceGroupTree';
 import LibraryOffloadPanel from './LibraryOffloadPanel';
 import CloudDeletePanel from './CloudDeletePanel';
@@ -127,14 +124,18 @@ function readChrome(userId) {
 }
 
 /**
- * @param {Object}                       props               Props.
- * @param {'all'|'uncategorized'|number} props.initialFolder Initial view.
- * @param {'grid'|'list'|'modal'}        props.libraryMode   Media Library or modal.
- * @param {Object}                       [props.mediaFrame]  wp.media frame (modal).
- * @param {number}                       [props.userId]      Current WordPress user id.
- * @param {boolean}                      [props.storage]     Host storage entitlement.
- * @param {Array<{ id: string, label: string }>} [props.sourceGroups] Registered source groups.
- * @param {{ media_folder?: Array<{ id: string, label: string }>, remote_prefix?: Array<{ id: string, label: string }> }} [props.rowActions] Host row actions.
+ * @param {Object}                                                                                                        props                  Props.
+ * @param {'all'|'uncategorized'|number}                                                                                  props.initialFolder    Initial view.
+ * @param {'grid'|'list'|'modal'}                                                                                         props.libraryMode      Media Library or modal.
+ * @param {Object}                                                                                                        [props.mediaFrame]     wp.media frame (modal).
+ * @param {number}                                                                                                        [props.userId]         Current WordPress user id.
+ * @param {boolean}                                                                                                       [props.storage]        Host storage entitlement.
+ * @param {Array<{ id: string, label: string }>}                                                                          [props.sourceGroups]   Registered source groups.
+ * @param {{ media_folder?: Array<{ id: string, label: string }>, remote_prefix?: Array<{ id: string, label: string }> }} [props.rowActions]     Host row actions.
+ * @param                                                                                                                 props.uploadUrl
+ * @param                                                                                                                 props.uploadNonce
+ * @param                                                                                                                 props.folders
+ * @param                                                                                                                 props.foldersUpsellUrl
  * @return {import('@wordpress/element').JSX.Element} Sidebar navigation.
  */
 export default function MediaLibrarySidebar({
@@ -218,13 +219,7 @@ export default function MediaLibrarySidebar({
 		} catch (err) {
 			setFolderTransfer(null);
 		}
-	}, [
-		extraSourceGroups.length,
-		libraryMode,
-		mediaFrame,
-		selected,
-		storage,
-	]);
+	}, [extraSourceGroups.length, libraryMode, mediaFrame, selected, storage]);
 
 	useEffect(() => {
 		refreshFolderTransferStatus();
@@ -260,7 +255,9 @@ export default function MediaLibrarySidebar({
 					apiFetch,
 				});
 				refreshFolderLibrary(libraryMode, mediaFrame);
-				const payload = unwrapTreeResponse(await apiFetch(treeRequest()));
+				const payload = unwrapTreeResponse(
+					await apiFetch(treeRequest())
+				);
 				setTree(payload.tree);
 				setAllCount(payload.allCount);
 				setUncategorizedCount(payload.uncategorizedCount);
@@ -268,7 +265,10 @@ export default function MediaLibrarySidebar({
 				setError(
 					restErrorMessage(
 						err,
-						__('Could not import the desktop folder.', 'wpchill-folders')
+						__(
+							'Could not import the desktop folder.',
+							'wpchill-folders'
+						)
 					)
 				);
 			} finally {
@@ -291,13 +291,7 @@ export default function MediaLibrarySidebar({
 			document.removeEventListener('drop', onDrop, true);
 			document.removeEventListener('dragover', onDragOver, true);
 		};
-	}, [
-		libraryMode,
-		uploadUrl,
-		uploadNonce,
-		selected,
-		mediaFrame,
-	]);
+	}, [libraryMode, uploadUrl, uploadNonce, selected, mediaFrame]);
 
 	const persistChrome = (next) => {
 		if (isModal) {
@@ -1136,10 +1130,7 @@ export default function MediaLibrarySidebar({
 			setError(
 				restErrorMessage(
 					err,
-					__(
-						'Could not onload this media folder.',
-						'wpchill-folders'
-					)
+					__('Could not onload this media folder.', 'wpchill-folders')
 				)
 			);
 		}
@@ -1589,8 +1580,12 @@ export default function MediaLibrarySidebar({
 								}
 								folderTransfer={folderTransfer}
 								hostActions={mediaFolderHostActions}
-								onSetColor={foldersOn ? onSetFolderColor : undefined}
-								onDuplicate={foldersOn ? onDuplicateFolder : undefined}
+								onSetColor={
+									foldersOn ? onSetFolderColor : undefined
+								}
+								onDuplicate={
+									foldersOn ? onDuplicateFolder : undefined
+								}
 							/>
 							{visibleTree.length > 0 ? (
 								<div

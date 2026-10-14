@@ -8,7 +8,7 @@
 | Redesign mockup    | Layout, IA, behaviour (see progressive migration notes) |
 | This file          | What to use in code (`--mod-se-*` only)                 |
 
-Runtime editor appearance preference: [19-appearance-light-dark.md](./19-appearance-light-dark.md). Token CSS: [`styles/shared/_appearance-vars.scss`](../../styles/shared/_appearance-vars.scss).
+Runtime editor appearance preference: [19-appearance-light-dark.md](./19-appearance-light-dark.md). Token CSS: [`editor-shell/styles/_appearance-vars.scss`](../../../editor-shell/styles/_appearance-vars.scss).
 
 ---
 
@@ -393,8 +393,8 @@ Rail one-line helpers, panel intros, and hub/drill help live in [`settings-v2-ed
 
 | File                                                                               | Role                             |
 | ---------------------------------------------------------------------------------- | -------------------------------- |
-| [`styles/shared/_appearance-vars.scss`](../../styles/shared/_appearance-vars.scss) | Light/dark CSS custom properties |
+| [`editor-shell/styles/_appearance-vars.scss`](../../../editor-shell/styles/_appearance-vars.scss) | Light/dark CSS custom properties |
 | [`styles/shared/_app-accent-vars.scss`](../../styles/shared/_app-accent-vars.scss) | Fixed accent aliases             |
-| [`styles/_takeover-theme.scss`](../../styles/_takeover-theme.scss)                 | Sass fallbacks                   |
+| [`editor-shell/styles/_theme.scss`](../../../editor-shell/styles/_theme.scss)                 | Sass fallbacks                   |
 | [`19-appearance-light-dark.md`](./19-appearance-light-dark.md)                     | Appearance runtime               |
 | [`SKILL.md`](../../SKILL.md)                                                       | Cursor skill index               |

@@ -119,6 +119,7 @@ test('public REST cannot disclose credentials that unlock a gallery', async ({
 					)
 				).toBeVisible();
 				await expect(password).toHaveCount(0);
+				expectNoCredentials(await page.content(), gallery);
 				unlocked = true;
 			}
 			observations.push({
@@ -243,7 +244,24 @@ test('REST representations redact by gallery edit permission and keep saved sett
 	}
 });
 
-test('unpublished galleries, v2 password controls and sparse legacy settings remain safe', async ({
+function expectNoCredentials(text, gallery) {
+	expect(text).not.toContain(gallery.password);
+	if (gallery.username) {
+		expect(text).not.toContain(gallery.username);
+	}
+}
+
+function expectPublicGroupedSettings(data, query, publicPasswordProtect) {
+	expectNoCredentials(JSON.stringify(data), galleries.beta);
+	if (query.startsWith('?key=')) {
+		expect(data.value).toBeNull();
+		return;
+	}
+	// Only the credentials are private; the rest of the group stays public.
+	expect(data.passwordProtect).toEqual(publicPasswordProtect);
+}
+
+test('unpublished galleries, v2 credential controls and sparse legacy settings remain safe', async ({
 	page,
 	evidence,
 }) => {
@@ -261,20 +279,70 @@ test('unpublished galleries, v2 password controls and sparse legacy settings rem
 			expect(collection.status()).toBe(200);
 			expect(await collection.json()).toEqual([]);
 		}
-		for (const query of [
-			'',
-			'?group=passwordProtect',
-			'?groups=passwordProtect',
-			'?key=passwordProtect.password',
-		]) {
+		const groupedRoute = `/modula/v2/gallery/${galleries.beta.id}/settings`;
+		const coreRoute = `/wp/v2/modula-gallery/${galleries.beta.id}?context=edit`;
+		const grouped = await adminRead(page, groupedRoute);
+		const core = await adminRead(page, coreRoute);
+		expect(grouped.passwordProtect).toMatchObject({
+			password: galleries.beta.password,
+			passwordProtectUsername: galleries.beta.username,
+		});
+		const {
+			password: omittedPassword,
+			passwordProtectUsername: omittedUsername,
+			...publicPasswordProtect
+		} = grouped.passwordProtect;
+		const reads = [{}, fixtures.author_headers].flatMap((headers) =>
+			[
+				'',
+				'?group=passwordProtect',
+				'?groups=passwordProtect',
+				'?key=passwordProtect.password',
+				'?key=passwordProtect.passwordProtectUsername',
+			].map((query) => ({ headers, query }))
+		);
+		for (const { headers, query } of reads) {
 			const response = await visitor.request.get(
-				`/wp-json/modula/v2/gallery/${galleries.beta.id}/settings${query}`
+				`/wp-json${groupedRoute}${query}`,
+				{ headers }
 			);
 			expect(response.status()).toBe(200);
-			const data = await response.json();
-			expect(JSON.stringify(data)).not.toContain(galleries.beta.password);
-			if (query.startsWith('?key=')) expect(data.value).toBeNull();
+			expectPublicGroupedSettings(
+				await response.json(),
+				query,
+				publicPasswordProtect
+			);
 		}
+		// `group` selects by exact name: lowercase groups still match, unknown ones return none.
+		for (const [group, expected] of [
+			['general', ['general']],
+			['passwordprotect', []],
+			['unknownGroup', []],
+		]) {
+			const response = await visitor.request.get(
+				`/wp-json${groupedRoute}?group=${group}`
+			);
+			expect(response.status()).toBe(200);
+			expect(Object.keys(await response.json())).toEqual(expected);
+		}
+		// Protected Beta galleries render a password form instead of the visitor
+		// bootstrap, so the unprotected gallery with retained credentials covers it.
+		const { disabled } = galleries;
+		const bootstrap = await visitor.request.get(
+			`/wp-json/modula/v2/gallery/${disabled.id}/bootstrap`
+		);
+		expect(bootstrap.status()).toBe(200);
+		expectNoCredentials(await bootstrap.text(), disabled);
+		const publicPage = await visitor.newPage();
+		await publicPage.goto(disabled.page);
+		await expect(
+			publicPage.locator(`#modula-${disabled.id}`)
+		).toBeVisible();
+		expectNoCredentials(await publicPage.content(), disabled);
+		expect(await adminRead(page, groupedRoute)).toEqual(grouped);
+		const coreAfter = await adminRead(page, coreRoute);
+		expect(coreAfter.modulaSettings).toEqual(core.modulaSettings);
+		expect(coreAfter.password).toBe(core.password);
 		// Pro Proofing's existing REST projection normalizes non-arrays to [].
 		const expected = {
 			missing: process.env.MODULA_E2E_MODE === 'pro' ? [] : '',
@@ -323,7 +391,7 @@ test('protected editor saves reopen without changing credentials', async ({
 		.press('Tab');
 	await saved;
 	await expect(
-		page.locator('.modula-gallery-takeover__topbar-save-status')
+		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveText('Saved');
 	await page.reload();
 	await expect(
