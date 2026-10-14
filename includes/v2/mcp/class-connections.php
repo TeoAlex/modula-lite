@@ -1,7 +1,12 @@
 <?php
 /**
- * Direct MCP connections: one Application Password on the Modula agent per connection.
- * Modula keeps only the client and kind, keyed by the password UUID; never the password.
+ * The site's AI connections, every one acting as the Modula agent:
+ * - OAuth connections: one grant each, owned by Oauth_Grants.
+ * - Password connections: one Application Password on the Modula agent each. Modula keeps
+ *   only the client and kind, keyed by the password UUID; never the password.
+ *
+ * A connection row has the same shape for every kind, so the list and Disconnect stay
+ * generic; Regenerate applies to Password connections only.
  */
 namespace Modula\V2\Mcp;
 
@@ -11,11 +16,25 @@ defined( 'ABSPATH' ) || exit;
 
 final class Connections {
 	/** Agent user meta: password UUID => array{kind:string,client:string}. */
-	public const META   = 'modula_mcp_connections';
-	public const DIRECT = 'direct';
+	public const META = 'modula_mcp_connections';
+
+	/** Connection kinds, as the connections list reports them. */
+	public const OAUTH    = 'oauth';
+	public const PASSWORD = 'password';
+
+	/** What an OAuth connection may do. Read-only connections arrive with ticket 24. */
+	public const ACCESS_READ_WRITE = 'read-write';
+
+	/** The kind ticket 05 recorded for Password connections; read as PASSWORD. */
+	private const LEGACY_DIRECT = 'direct';
+
+	public static function boot(): void {
+		// Also fires when the password is revoked from the agent's profile, so metadata never outlives its password.
+		add_action( 'wp_delete_application_password', array( __CLASS__, 'forget' ), 10, 2 );
+	}
 
 	/**
-	 * Creates a Direct MCP connection and returns its one-time payload.
+	 * Creates a Password connection and returns its one-time payload.
 	 *
 	 * @param string $client Client id from Clients.
 	 * @return array{id:string,client:string,endpoint:string,username:string,password:string,config:array{format:string,content:string,app:string,locations:array<string,string>,note:string}}|\WP_Error
@@ -27,10 +46,7 @@ final class Connections {
 		if ( ! Clients::has_fallback( $client ) ) {
 			return new \WP_Error( 'modula_mcp_no_password_connection', __( 'This MCP client connects only by signing in; it has no password connection.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
 		}
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to manage MCP connections.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
-		}
-		$unmet = self::site_unmet();
+		$unmet = self::forbidden() ?? self::site_unmet();
 		if ( $unmet ) {
 			return $unmet;
 		}
@@ -38,30 +54,110 @@ final class Connections {
 		if ( is_wp_error( $agent ) ) {
 			return $agent;
 		}
-		$name   = sprintf(
-			/* translators: 1: MCP client name, 2: creation date */
-			__( 'Modula MCP: %1$s, %2$s', 'modula-best-grid-gallery' ),
-			Clients::label( $client ),
-			wp_date( 'Y-m-d H:i' )
+		return self::issue( $agent, $client );
+	}
+
+	/**
+	 * Every connection of the site, newest first. Never a secret.
+	 *
+	 * - `client` is the canonical client id of a Password connection; empty for OAuth connections
+	 *   and for passwords added to the agent outside Modula.
+	 * - `approver` and `access` apply to OAuth connections; null otherwise.
+	 *
+	 * @return array<int,array{id:string,kind:string,client:string,label:string,approver:string|null,access:string|null,created:int,last_used:int|null,can_regenerate:bool}>
+	 */
+	public static function all(): array {
+		$rows = array_merge( self::oauth_rows(), self::password_rows() );
+		usort(
+			$rows,
+			static function ( $a, $b ) {
+				return $b['created'] <=> $a['created'];
+			}
 		);
-		$issued = \WP_Application_Passwords::create_new_application_password( $agent, array( 'name' => $name ) );
-		if ( is_wp_error( $issued ) ) {
-			return new \WP_Error( 'modula_mcp_password_failed', $issued->get_error_message(), array( 'status' => 500, 'cause' => $issued->get_error_code() ) );
+		return $rows;
+	}
+
+	/**
+	 * Ends one connection at once; the others keep working. The Modula agent stays, even
+	 * after the last connection, so content it authored keeps a valid author.
+	 *
+	 * @param string $id Connection id from the list.
+	 * @return true|\WP_Error
+	 */
+	public static function disconnect( string $id ) {
+		$forbidden = self::forbidden();
+		if ( $forbidden ) {
+			return $forbidden;
 		}
-		list( $password, $item ) = $issued;
-		if ( ! self::record( $agent, $item['uuid'], $client ) ) {
-			return self::revoke_unrecorded( $agent, $item['uuid'] );
+		$connection = self::find( $id );
+		if ( null === $connection ) {
+			return self::unknown_connection();
 		}
-		$credential = array(
-			'endpoint' => Adapter::endpoint(),
-			'username' => Agent::LOGIN,
-			'password' => $password,
-		);
-		return array(
-			'id'     => $item['uuid'],
-			'client' => $client,
-			'config' => Clients::config( $client, $credential ),
-		) + $credential;
+		if ( ! self::revoke( $connection ) ) {
+			return new \WP_Error( 'modula_mcp_disconnect_failed', __( 'The connection could not be disconnected. Try again.', 'modula-best-grid-gallery' ), array( 'status' => 500 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Replaces a Password connection's password and returns the new one-time payload.
+	 * The old password stops working before the new one is issued.
+	 *
+	 * @param string $id Connection id from the list.
+	 * @return array{id:string,client:string,endpoint:string,username:string,password:string,config:array{format:string,content:string,app:string,locations:array<string,string>,note:string}}|\WP_Error
+	 */
+	public static function regenerate( string $id ) {
+		$forbidden = self::forbidden();
+		if ( $forbidden ) {
+			return $forbidden;
+		}
+		$connection = self::find( $id );
+		if ( null === $connection ) {
+			return self::unknown_connection();
+		}
+		if ( ! $connection['can_regenerate'] ) {
+			return new \WP_Error( 'modula_mcp_not_regenerable', __( 'Only password connections created from this panel can be regenerated. An OAuth connection reconnects by signing in again from the client.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
+		}
+		$unmet = self::site_unmet();
+		if ( $unmet ) {
+			return $unmet;
+		}
+		$agent = Agent::user_id();
+		if ( ! self::delete_password( $agent, $id ) ) {
+			return new \WP_Error( 'modula_mcp_regenerate_failed', __( 'The old password could not be revoked, so nothing changed. Try again.', 'modula-best-grid-gallery' ), array( 'status' => 500 ) );
+		}
+		$payload = self::issue( $agent, $connection['client'] );
+		if ( is_wp_error( $payload ) ) {
+			return new \WP_Error(
+				'modula_mcp_regenerate_failed',
+				/* translators: %s: why the new password could not be created */
+				sprintf( __( 'The old password is already revoked, but a new one could not be created: %s Create a new password connection for this client.', 'modula-best-grid-gallery' ), $payload->get_error_message() ),
+				array(
+					'status' => 500,
+					'cause'  => $payload->get_error_code(),
+				)
+			);
+		}
+		return $payload;
+	}
+
+	/**
+	 * Drops the metadata of a deleted agent password, from Modula or from the agent's profile.
+	 * A failed write leaves only metadata that no listed password refers to.
+	 *
+	 * @param int                $user_id User whose password was deleted.
+	 * @param array{uuid:string} $item    Deleted Application Password.
+	 */
+	public static function forget( $user_id, $item ): void {
+		if ( ! Agent::is_agent( (int) $user_id ) || ! isset( $item['uuid'] ) ) {
+			return;
+		}
+		$connections = self::recorded( (int) $user_id );
+		if ( ! isset( $connections[ $item['uuid'] ] ) ) {
+			return;
+		}
+		unset( $connections[ $item['uuid'] ] );
+		update_user_meta( (int) $user_id, self::META, $connections );
 	}
 
 	/** What the site still lacks for a connection, checked before any write; null when ready. */
@@ -96,7 +192,167 @@ final class Connections {
 		return self::adapter_unmet();
 	}
 
-	/** An unrecorded password is a connection the panel cannot show or disconnect; revoke it. */
+	/**
+	 * Issues a Password connection's Application Password and records its client.
+	 *
+	 * @param int    $agent  Modula agent user ID.
+	 * @param string $client Client id with a fallback.
+	 * @return array{id:string,client:string,endpoint:string,username:string,password:string,config:array{format:string,content:string,app:string,locations:array<string,string>,note:string}}|\WP_Error
+	 */
+	private static function issue( int $agent, string $client ) {
+		$name   = sprintf(
+			/* translators: 1: MCP client name, 2: creation date */
+			__( 'Modula MCP: %1$s, %2$s', 'modula-best-grid-gallery' ),
+			Clients::label( $client ),
+			wp_date( 'Y-m-d H:i' )
+		);
+		$issued = \WP_Application_Passwords::create_new_application_password( $agent, array( 'name' => $name ) );
+		if ( is_wp_error( $issued ) ) {
+			return new \WP_Error(
+				'modula_mcp_password_failed',
+				$issued->get_error_message(),
+				array(
+					'status' => 500,
+					'cause'  => $issued->get_error_code(),
+				)
+			);
+		}
+		list( $password, $item ) = $issued;
+		if ( ! self::record( $agent, $item['uuid'], $client ) ) {
+			return self::revoke_unrecorded( $agent, $item['uuid'] );
+		}
+		$credential = array(
+			'endpoint' => Adapter::endpoint(),
+			'username' => Agent::LOGIN,
+			'password' => $password,
+		);
+		return array(
+			'id'     => $item['uuid'],
+			'client' => $client,
+			'config' => Clients::config( $client, $credential ),
+		) + $credential;
+	}
+
+	/** Defense in depth behind the REST permission check. */
+	private static function forbidden(): ?\WP_Error {
+		if ( current_user_can( 'manage_options' ) ) {
+			return null;
+		}
+		return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to manage MCP connections.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
+	}
+
+	/** Refuses ids that are not this site's connections: other users' passwords, other sites' grants, anything else. */
+	private static function unknown_connection(): \WP_Error {
+		return new \WP_Error( 'modula_mcp_unknown_connection', __( 'This connection does not exist. It may already be disconnected.', 'modula-best-grid-gallery' ), array( 'status' => 404 ) );
+	}
+
+	/**
+	 * The listed connection with this id; only listed connections can be acted on.
+	 *
+	 * @param string $id Connection id.
+	 * @return array{id:string,kind:string,client:string,label:string,approver:string|null,access:string|null,created:int,last_used:int|null,can_regenerate:bool}|null
+	 */
+	private static function find( string $id ): ?array {
+		foreach ( self::all() as $connection ) {
+			if ( $connection['id'] === $id ) {
+				return $connection;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Ends a connection the way its kind requires.
+	 *
+	 * @param array{id:string,kind:string} $connection Listed connection.
+	 */
+	private static function revoke( array $connection ): bool {
+		switch ( $connection['kind'] ) {
+			case self::OAUTH:
+				return Oauth_Grants::revoke( $connection['id'] );
+			case self::PASSWORD:
+				return self::delete_password( Agent::user_id(), $connection['id'] );
+			default:
+				// A kind without a case here cannot be ended yet; gateway connections add theirs in Phase 2 (ticket 12).
+				return false;
+		}
+	}
+
+	/** Deletes an agent password; forget() drops its metadata. */
+	private static function delete_password( int $agent, string $uuid ): bool {
+		return true === \WP_Application_Passwords::delete_application_password( $agent, $uuid );
+	}
+
+	/** @return array<int,array<string,mixed>> One row per live OAuth grant. */
+	private static function oauth_rows(): array {
+		$rows = array();
+		foreach ( Oauth_Grants::live() as $id => $grant ) {
+			// live() already dropped grants whose approver is gone; the fallback only guards a race.
+			$approver = get_userdata( $grant['approver'] );
+			$rows[]   = array(
+				'id'             => (string) $id,
+				'kind'           => self::OAUTH,
+				'client'         => '',
+				'label'          => Oauth_Clients::name( $grant['client_id'] ),
+				'approver'       => $approver ? $approver->display_name : '',
+				'access'         => self::ACCESS_READ_WRITE,
+				'created'        => $grant['created'],
+				'last_used'      => $grant['last_used'],
+				'can_regenerate' => false,
+			);
+		}
+		return $rows;
+	}
+
+	/**
+	 * One row per Application Password on the agent, joined with its metadata. A password
+	 * added outside Modula is listed too, under its own name, since it can act as the agent.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function password_rows(): array {
+		$agent = Agent::user_id();
+		if ( ! $agent ) {
+			return array();
+		}
+		$recorded = self::recorded( $agent );
+		$rows     = array();
+		foreach ( \WP_Application_Passwords::get_user_application_passwords( $agent ) as $item ) {
+			$record = $recorded[ $item['uuid'] ] ?? array();
+			$client = (string) ( $record['client'] ?? '' );
+			$kind   = self::kind_of( $record );
+			$rows[] = array(
+				'id'             => $item['uuid'],
+				'kind'           => $kind,
+				'client'         => $client,
+				'label'          => Clients::exists( $client ) ? Clients::label( $client ) : $item['name'],
+				'approver'       => null,
+				'access'         => null,
+				'created'        => (int) $item['created'],
+				'last_used'      => isset( $item['last_used'] ) ? (int) $item['last_used'] : null,
+				'can_regenerate' => self::PASSWORD === $kind && Clients::has_fallback( $client ),
+			);
+		}
+		return $rows;
+	}
+
+	/**
+	 * The kind of an agent password; one without metadata acts like a Password connection.
+	 *
+	 * @param array{kind?:string} $record Recorded metadata, or empty.
+	 */
+	private static function kind_of( array $record ): string {
+		$kind = $record['kind'] ?? self::PASSWORD;
+		return self::LEGACY_DIRECT === $kind ? self::PASSWORD : $kind;
+	}
+
+	/** @return array<string,array{kind:string,client:string}> Password UUID => metadata. */
+	private static function recorded( int $agent ): array {
+		$connections = get_user_meta( $agent, self::META, true );
+		return is_array( $connections ) ? $connections : array();
+	}
+
+	/** An unrecorded password would be listed without its client and could not be regenerated; revoke it. */
 	private static function revoke_unrecorded( int $agent, string $uuid ): \WP_Error {
 		$revoked = \WP_Application_Passwords::delete_application_password( $agent, $uuid );
 		if ( true !== $revoked ) {
@@ -120,10 +376,9 @@ final class Connections {
 	}
 
 	private static function record( int $agent, string $uuid, string $client ): bool {
-		$connections          = get_user_meta( $agent, self::META, true );
-		$connections          = is_array( $connections ) ? $connections : array();
+		$connections          = self::recorded( $agent );
 		$connections[ $uuid ] = array(
-			'kind'   => self::DIRECT,
+			'kind'   => self::PASSWORD,
 			'client' => $client,
 		);
 		return (bool) update_user_meta( $agent, self::META, $connections );

@@ -2,6 +2,8 @@ import { useState } from '@wordpress/element';
 import { Button, Notice, TabPanel } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { useCreateConnection } from './useMcpStatus';
+import CopyableCode from './CopyableCode';
+import OneTimeResult from './OneTimeResult';
 import styles from './McpConnectionsPanel.module.scss';
 
 /**
@@ -218,123 +220,6 @@ function PasswordFallback({ client, create, ready }) {
 					{create.error.message}
 				</Notice>
 			)}
-		</div>
-	);
-}
-
-/** How to use each fallback config format, keyed by the format the server reports. */
-const CONFIG_INTROS = {
-	shell: () =>
-		/* translators: %s: MCP client name, such as Claude Code */
-		__(
-			'Run this command in a terminal to add Modula to %s:',
-			'modula-best-grid-gallery'
-		),
-	json: () =>
-		/* translators: %s: MCP client name, such as Cursor */
-		__(
-			'Add this to the %s config file, merging it with any servers already there:',
-			'modula-best-grid-gallery'
-		),
-	toml: () =>
-		/* translators: %s: MCP client name, such as Codex */
-		__('Add this to the %s config file:', 'modula-best-grid-gallery'),
-	text: () =>
-		/* translators: %s: MCP client name */
-		__('Configure %s with these values:', 'modula-best-grid-gallery'),
-};
-
-const PLATFORM_LABELS = {
-	macos: () => __('macOS', 'modula-best-grid-gallery'),
-	windows: () => __('Windows', 'modula-best-grid-gallery'),
-};
-
-/**
- * The one-time config of a new Password connection.
- *
- * @param {Object}   props
- * @param {Object}   props.payload Create response: endpoint, username, password and the client's config.
- * @param {Function} props.onDone  Discards the payload.
- */
-function OneTimeResult({ payload, onDone }) {
-	const { config } = payload;
-	const intro = CONFIG_INTROS[config.format] ?? CONFIG_INTROS.text;
-
-	return (
-		<section className={styles.section}>
-			<h4 className={styles.heading}>
-				{__('Your connection', 'modula-best-grid-gallery')}
-			</h4>
-			<Notice status="warning" isDismissible={false}>
-				{__(
-					'This is shown only once and contains the connection password. Copy it now; reloading or closing this screen removes it.',
-					'modula-best-grid-gallery'
-				)}
-			</Notice>
-			<p>{sprintf(intro(), config.app)}</p>
-			<CopyableCode code={config.content} />
-			{Object.keys(config.locations).length > 0 && (
-				<ul className={styles.locations}>
-					{Object.entries(config.locations).map(
-						([platform, path]) => (
-							<li key={platform}>
-								{PLATFORM_LABELS[platform]?.() ?? platform}:{' '}
-								<code>{path}</code>
-							</li>
-						)
-					)}
-				</ul>
-			)}
-			{config.note && <p>{config.note}</p>}
-			<p className={styles.muted}>
-				{__(
-					'Calls through this connection run as the Modula agent. It can use only Modula tools and cannot change site settings.',
-					'modula-best-grid-gallery'
-				)}
-			</p>
-			<div className={styles.buttons}>
-				<Button variant="tertiary" onClick={onDone}>
-					{__('Done', 'modula-best-grid-gallery')}
-				</Button>
-			</div>
-		</section>
-	);
-}
-
-/**
- * A command, URL or config, shown as code with a Copy button.
- *
- * @param {Object} props
- * @param {string} props.code Text to show and copy.
- */
-function CopyableCode({ code }) {
-	const [copyStatus, setCopyStatus] = useState('');
-
-	const copy = async () => {
-		try {
-			await window.navigator.clipboard.writeText(code);
-			setCopyStatus(__('Copied', 'modula-best-grid-gallery'));
-		} catch (_error) {
-			setCopyStatus(
-				__(
-					'Copy failed. Select the text and copy it.',
-					'modula-best-grid-gallery'
-				)
-			);
-		}
-	};
-
-	return (
-		<div className={styles.copyable}>
-			<pre className={styles.config}>
-				<code>{code}</code>
-			</pre>
-			<div className={styles.buttons}>
-				<Button variant="secondary" size="compact" onClick={copy}>
-					{__('Copy', 'modula-best-grid-gallery')}
-				</Button>
-				{copyStatus && <span aria-live="polite">{copyStatus}</span>}
-			</div>
 		</div>
 	);
 }

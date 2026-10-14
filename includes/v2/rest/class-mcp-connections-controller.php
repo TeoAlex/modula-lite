@@ -13,6 +13,9 @@ final class Mcp_Connections_Controller {
 	const NAMESPACE = Settings_Controller::NAMESPACE;
 	const BASE      = '/mcp-connections';
 
+	/** OAuth grant ids are hex; Application Password ids are UUIDs. Connections decides which exist. */
+	const ID_PATTERN = '[a-f0-9-]{16,36}';
+
 	public static function init(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 	}
@@ -49,18 +52,76 @@ final class Mcp_Connections_Controller {
 			self::NAMESPACE,
 			self::BASE . '/connections',
 			array(
-				'methods'             => \WP_REST_Server::CREATABLE,
-				'callback'            => array( __CLASS__, 'create_connection' ),
-				'permission_callback' => array( __CLASS__, 'can_manage' ),
-				'args'                => array(
-					'client' => array(
-						'required' => true,
-						'type'     => 'string',
-						'enum'     => Clients::fallback_ids(),
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( __CLASS__, 'list_connections' ),
+					'permission_callback' => array( __CLASS__, 'can_manage' ),
+				),
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( __CLASS__, 'create_connection' ),
+					'permission_callback' => array( __CLASS__, 'can_manage' ),
+					'args'                => array(
+						'client' => array(
+							'required' => true,
+							'type'     => 'string',
+							'enum'     => Clients::fallback_ids(),
+						),
 					),
 				),
 			)
 		);
+		register_rest_route(
+			self::NAMESPACE,
+			self::BASE . '/connections/(?P<id>' . self::ID_PATTERN . ')',
+			array(
+				'methods'             => \WP_REST_Server::DELETABLE,
+				'callback'            => array( __CLASS__, 'disconnect' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE,
+			self::BASE . '/connections/(?P<id>' . self::ID_PATTERN . ')/regenerate',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'regenerate' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+			)
+		);
+	}
+
+	/** Every connection, of every kind; never a secret. */
+	public static function list_connections(): \WP_REST_Response {
+		return rest_ensure_response( Connections::all() );
+	}
+
+	/**
+	 * @param \WP_REST_Request $request Request with the connection id.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function disconnect( $request ) {
+		$id           = (string) $request->get_param( 'id' );
+		$disconnected = Connections::disconnect( $id );
+		if ( is_wp_error( $disconnected ) ) {
+			return $disconnected;
+		}
+		return rest_ensure_response(
+			array(
+				'disconnected' => true,
+				'id'           => $id,
+			)
+		);
+	}
+
+	/**
+	 * Replaces a Password connection's password; the response is the only time the new one is shown.
+	 *
+	 * @param \WP_REST_Request $request Request with the connection id.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function regenerate( $request ) {
+		return self::one_time( Connections::regenerate( (string) $request->get_param( 'id' ) ) );
 	}
 
 	/**
@@ -70,13 +131,7 @@ final class Mcp_Connections_Controller {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function create_connection( $request ) {
-		$payload = Connections::create( (string) $request->get_param( 'client' ) );
-		if ( is_wp_error( $payload ) ) {
-			return $payload;
-		}
-		$response = new \WP_REST_Response( $payload, 201 );
-		$response->header( 'Cache-Control', 'no-store' );
-		return $response;
+		return self::one_time( Connections::create( (string) $request->get_param( 'client' ) ) );
 	}
 
 	/**
@@ -135,6 +190,21 @@ final class Mcp_Connections_Controller {
 		}
 		$result = Adapter::activate();
 		return is_wp_error( $result ) ? $result : self::status();
+	}
+
+	/**
+	 * A response carrying a password, which no cache may keep.
+	 *
+	 * @param array<string,mixed>|\WP_Error $payload One-time connection payload.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	private static function one_time( $payload ) {
+		if ( is_wp_error( $payload ) ) {
+			return $payload;
+		}
+		$response = new \WP_REST_Response( $payload, 201 );
+		$response->header( 'Cache-Control', 'no-store' );
+		return $response;
 	}
 
 	/** Not available on multisite yet; the adapter cannot run before WordPress 6.9. */

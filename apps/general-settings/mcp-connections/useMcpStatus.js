@@ -3,6 +3,7 @@ import apiFetch from '@wordpress/api-fetch';
 
 const BASE = '/modula/v2/mcp-connections';
 const STATUS_KEY = ['mcp-connections-status'];
+const CONNECTIONS_KEY = ['mcp-connections-list'];
 
 /** Requirements for a Direct MCP connection, from the panel's status route. */
 export function useMcpStatus() {
@@ -18,6 +19,7 @@ export function useMcpStatus() {
  * mutation keeps nothing once the panel stops using it (gcTime 0).
  */
 export function useCreateConnection() {
+	const refreshConnections = useRefreshConnections();
 	return useMutation({
 		gcTime: 0,
 		mutationFn: (client) =>
@@ -26,6 +28,53 @@ export function useCreateConnection() {
 				method: 'POST',
 				data: { client },
 			}),
+		onSuccess: refreshConnections,
+	});
+}
+
+/** Marks the connections list stale, so it reloads after a change. */
+function useRefreshConnections() {
+	const queryClient = useQueryClient();
+	return () => queryClient.invalidateQueries({ queryKey: CONNECTIONS_KEY });
+}
+
+/** The site's connections, of every kind. No row carries a secret. */
+export function useConnections() {
+	return useQuery({
+		queryKey: CONNECTIONS_KEY,
+		retry: 1,
+		queryFn: () => apiFetch({ path: `${BASE}/connections` }),
+	});
+}
+
+/** Ends one connection; the list refreshes, also when the connection was already gone. */
+export function useDisconnect() {
+	const refreshConnections = useRefreshConnections();
+	return useMutation({
+		mutationFn: (id) =>
+			apiFetch({
+				path: `${BASE}/connections/${encodeURIComponent(id)}`,
+				method: 'DELETE',
+			}),
+		onSettled: refreshConnections,
+	});
+}
+
+/**
+ * Replaces a Password connection's password. Like create, the response holds the
+ * new password, so the mutation keeps nothing once the panel stops using it.
+ * The list refreshes even on failure: the old password may already be revoked.
+ */
+export function useRegenerate() {
+	const refreshConnections = useRefreshConnections();
+	return useMutation({
+		gcTime: 0,
+		mutationFn: (id) =>
+			apiFetch({
+				path: `${BASE}/connections/${encodeURIComponent(id)}/regenerate`,
+				method: 'POST',
+			}),
+		onSettled: refreshConnections,
 	});
 }
 

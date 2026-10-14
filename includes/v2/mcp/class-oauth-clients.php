@@ -82,6 +82,11 @@ final class Oauth_Clients {
 		return is_array( $client ) && ! self::is_expired( $client ) ? $client : null;
 	}
 
+	/** The client's registered name, for the connections list. */
+	public static function name( string $client_id ): string {
+		return self::find( $client_id )['name'] ?? self::unnamed();
+	}
+
 	/**
 	 * Whether a redirect URI was registered by the client. A loopback URI matches on any port
 	 * (RFC 8252), because native apps listen on whichever port is free.
@@ -143,11 +148,15 @@ final class Oauth_Clients {
 		}
 		$name = is_string( $metadata['client_name'] ?? null ) ? sanitize_text_field( $metadata['client_name'] ) : '';
 		return array(
-			'name'          => '' !== $name ? mb_substr( $name, 0, self::MAX_NAME_LENGTH ) : __( 'Unnamed AI client', 'modula-best-grid-gallery' ),
+			'name'          => '' !== $name ? mb_substr( $name, 0, self::MAX_NAME_LENGTH ) : self::unnamed(),
 			'redirect_uris' => array_values( array_unique( $redirect_uris ) ),
 			'created'       => time(),
 			'connected'     => false,
 		);
+	}
+
+	private static function unnamed(): string {
+		return __( 'Unnamed AI client', 'modula-best-grid-gallery' );
 	}
 
 	/** https, loopback http, or a native app's own scheme; never a fragment or a refused scheme. */

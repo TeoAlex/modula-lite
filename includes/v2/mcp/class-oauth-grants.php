@@ -144,6 +144,26 @@ final class Oauth_Grants {
 	}
 
 	/**
+	 * Removes a grant and its refresh row; its tokens stop working at once. An unknown grant
+	 * counts as removed. Callers that revoke over a lost approver ignore a failure: the grant
+	 * still fails the approver check on every use, and prune retries.
+	 *
+	 * @param string $id Grant id.
+	 */
+	public static function revoke( string $id ): bool {
+		$grant = self::find_grant( $id );
+		if ( null === $grant ) {
+			return true;
+		}
+		delete_option( self::REFRESH_PREFIX . $grant['refresh_hash'] );
+		if ( ! delete_option( self::GRANT_PREFIX . $id ) ) {
+			return false;
+		}
+		self::prune_last_used( array_flip( self::grant_ids() ) );
+		return true;
+	}
+
+	/**
 	 * The user an access token acts as: always the Modula agent.
 	 *
 	 * @param string $token Access token from the Bearer header.
@@ -167,6 +187,30 @@ final class Oauth_Grants {
 	}
 
 	/**
+	 * Live grants for the connections list: no hashes, no secrets. Grants that already
+	 * ended, but that prune has not removed yet, are left out.
+	 *
+	 * @return array<string,array{client_id:string,approver:int,created:int,last_used:int|null}> Keyed by grant id.
+	 */
+	public static function live(): array {
+		$last_used = self::last_used();
+		$live      = array();
+		foreach ( self::grant_ids() as $id ) {
+			$grant = self::find_grant( $id );
+			if ( self::has_ended( $grant ) ) {
+				continue;
+			}
+			$live[ $id ] = array(
+				'client_id' => $grant['client_id'],
+				'approver'  => $grant['approver'],
+				'created'   => $grant['created'],
+				'last_used' => isset( $last_used[ $id ] ) ? (int) $last_used[ $id ] : null,
+			);
+		}
+		return $live;
+	}
+
+	/**
 	 * Ends grants whose refresh token expired or whose approver can no longer approve,
 	 * and drops refresh rows and last-used dates left without a grant.
 	 * Runs with WordPress's daily expired-transient cleanup, which also removes stale codes.
@@ -176,7 +220,7 @@ final class Oauth_Grants {
 		$live = array();
 		foreach ( self::grant_ids() as $id ) {
 			$grant = self::find_grant( $id );
-			if ( null === $grant || $grant['refresh_expires'] < time() || ! self::can_approve( $grant['approver'] ) ) {
+			if ( self::has_ended( $grant ) ) {
 				self::revoke( $id );
 				continue;
 			}
@@ -231,28 +275,18 @@ final class Oauth_Grants {
 		return user_can( $approver, 'manage_options' );
 	}
 
+	/**
+	 * A grant that is gone, whose refresh token expired or whose approver can no longer approve.
+	 *
+	 * @param array{refresh_expires:int,approver:int}|null $grant Stored grant.
+	 */
+	private static function has_ended( ?array $grant ): bool {
+		return null === $grant || $grant['refresh_expires'] < time() || ! self::can_approve( $grant['approver'] );
+	}
+
 	/** Shown to the client when the approver's loss ends a connection. */
 	private static function approver_lost_message(): string {
 		return __( 'The administrator who approved this connection can no longer approve it. Connect again.', 'modula-best-grid-gallery' );
-	}
-
-	/**
-	 * Removes a grant and its refresh row. Callers that revoke over a lost approver ignore a
-	 * failure: the grant still fails the approver check on every use, and prune retries.
-	 *
-	 * @param string $id Grant id.
-	 */
-	private static function revoke( string $id ): bool {
-		$grant = self::find_grant( $id );
-		if ( null === $grant ) {
-			return true;
-		}
-		delete_option( self::REFRESH_PREFIX . $grant['refresh_hash'] );
-		if ( ! delete_option( self::GRANT_PREFIX . $id ) ) {
-			return false;
-		}
-		self::prune_last_used( array_flip( self::grant_ids() ) );
-		return true;
 	}
 
 	/**
