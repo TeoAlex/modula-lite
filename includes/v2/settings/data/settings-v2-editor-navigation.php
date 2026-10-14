@@ -139,7 +139,7 @@ return array(
 							'label' => 'Gallery layout',
 							'icon' => 'layout',
 							'visibleWhen' => array( 'path' => 'general.type', 'eq' => 'freeform' ),
-							'groupedPaths' => array( 'general.width', 'general.alignment', 'layout.gutter', 'layout.gridImageSize', 'layout.gridImageDimensions', 'layout.gridImageCrop' ),
+							'groupedPaths' => array( 'general.width', 'general.alignment', 'layout.gutter', 'layout.tabletGutter', 'layout.mobileGutter', 'layout.gridImageSize', 'layout.gridImageDimensions', 'layout.gridImageCrop' ),
 						),
 						array(
 							'type'                => 'drill',
