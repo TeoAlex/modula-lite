@@ -41,6 +41,7 @@ final class Integration {
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
 		add_filter( 'mcp_adapter_default_server_config', array( __CLASS__, 'server_config' ) );
+		add_filter( 'mcp_adapter_tools_list', array( __CLASS__, 'tools_list' ), 10, 3 );
 	}
 
 	/**
@@ -64,6 +65,45 @@ final class Integration {
 			}
 		}
 		return $config;
+	}
+
+	/**
+	 * Lists Modula tools without their output schema.
+	 *
+	 * Output schemas were about 90% of a 2.4 MB tools/list, which clients such as
+	 * Cursor fail to load. Calls still return structured results. The output schema
+	 * stays readable through get-ability-info and modula/discover. Image-only results
+	 * have no structured content, so the image tool must not advertise one either.
+	 *
+	 * @param array<int,\WP\McpSchema\Record\Tool> $tools  Listed tools.
+	 * @param \WP\MCP\Core\McpServer              $server Server answering the request.
+	 * @param \WP\McpSchema\Schema                $schema Negotiated protocol schema.
+	 * @return array<int,\WP\McpSchema\Record\Tool>
+	 */
+	public static function tools_list( array $tools, $server, $schema ): array {
+		foreach ( $tools as $index => $tool ) {
+			if ( ! self::lists_modula_ability( $server, $tool->getName() ) ) {
+				continue;
+			}
+			$data = (array) $tool->jsonSerialize();
+			unset( $data['outputSchema'] );
+			$tools[ $index ] = $schema->fromArray( \WP\McpSchema\Record\Tool::class, $data );
+		}
+		return $tools;
+	}
+
+	/** Whether a listed tool is backed by an MCP-public Modula ability. */
+	private static function lists_modula_ability( $server, string $tool_name ): bool {
+		$mcp_tool = $server->get_mcp_tool( $tool_name );
+		if ( ! $mcp_tool ) {
+			return false;
+		}
+		$ability_name = $mcp_tool->get_adapter_meta()['ability'] ?? '';
+		if ( ! is_string( $ability_name ) || '' === $ability_name ) {
+			return false;
+		}
+		$ability = wp_get_ability( $ability_name );
+		return $ability && self::is_mcp_tool( $ability );
 	}
 
 	private static function is_mcp_tool( \WP_Ability $ability ): bool {

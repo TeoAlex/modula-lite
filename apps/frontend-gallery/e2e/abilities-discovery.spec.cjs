@@ -249,8 +249,11 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 			expect([
 				tool.name,
 				Boolean(tool.annotations?.readOnlyHint),
-			]).toEqual([tool.name, readonlyByTool.get(tool.name)]);
+				'outputSchema' in tool,
+			]).toEqual([tool.name, readonlyByTool.get(tool.name), false]);
 		}
+		// Output schemas made the list ~2.4 MB; without them it stays loadable.
+		expect(JSON.stringify(listed.body).length).toBeLessThan(512 * 1024);
 		const annotationsOf = (name) =>
 			modulaTools.find((tool) => tool.name === name).annotations;
 		expect(annotationsOf('modula-read-gallery')).toMatchObject({
