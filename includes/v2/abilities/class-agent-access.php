@@ -1,0 +1,194 @@
+<?php
+/** Contains the Modula agent: MCP only, with Modula capabilities only while a Modula tool runs. */
+namespace Modula\V2\Abilities;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Agent_Access {
+	private const SERVER_ID       = 'mcp-adapter-default-server';
+	private const EXECUTE_ABILITY = 'mcp-adapter/execute-ability';
+
+	/** Modula post types plus attachments; their capability names follow Roles customizations. */
+	private const POST_TYPES = array( 'modula-gallery', 'modula-album', 'modula-defaults', 'defaults-albums', 'attachment' );
+
+	/** Meta capabilities stay mapped per object by map_meta_cap(). */
+	private const META_CAPS = array( 'edit_post', 'read_post', 'delete_post' );
+
+	/** Per-object checks that limit_objects() confines to Modula objects and attachments. */
+	private const OBJECT_CAPS = array( 'edit_post', 'read_post', 'delete_post', 'publish_post', 'edit_page', 'read_page', 'delete_page' );
+
+	/** Never granted, even if a post type maps one of its capabilities to them. */
+	private const WITHHELD = array( 'manage_options', 'activate_plugins' );
+
+	/**
+	 * One frame per REST request being dispatched; true while it runs a Modula tool for the agent.
+	 * A Modula ability may dispatch nested REST requests, which inherit its grant.
+	 * WordPress offers no finally around REST callbacks: an uncaught throw ends the HTTP request
+	 * and its PHP process with it. Outcome abilities catch their own throws.
+	 *
+	 * @var array<int,bool>
+	 */
+	private static $frames = array();
+
+	public static function boot(): void {
+		// Before callbacks runs ahead of the route and tool permission checks; after callbacks runs whatever the callback returned.
+		add_filter( 'rest_request_before_callbacks', array( self::class, 'enter' ), 5, 3 );
+		add_filter( 'rest_request_after_callbacks', array( self::class, 'leave' ), 5 );
+		add_filter( 'user_has_cap', array( self::class, 'grant' ), 10, 4 );
+		add_filter( 'map_meta_cap', array( self::class, 'limit_objects' ), 10, 4 );
+		add_filter( 'wp_authenticate_application_password_errors', array( self::class, 'refuse_xmlrpc' ), 10, 2 );
+	}
+
+	/**
+	 * Keeps the grant on Modula objects and attachments.
+	 *
+	 * Modula post types share the `post` capabilities, so the primitive grant alone
+	 * would also cover core posts and pages.
+	 *
+	 * @param string[] $caps    Primitive capabilities the meta capability maps to.
+	 * @param string   $cap     Capability being checked.
+	 * @param int      $user_id User being checked.
+	 * @param array    $args    Capability arguments; the object ID comes first.
+	 * @return string[]
+	 */
+	public static function limit_objects( $caps, $cap, $user_id, $args ) {
+		if ( ! in_array( $cap, self::OBJECT_CAPS, true ) || ! self::is_granting() || ! Agent::is_agent( (int) $user_id ) ) {
+			return $caps;
+		}
+		$post_type = get_post_type( (int) ( $args[0] ?? 0 ) );
+		return in_array( $post_type, self::POST_TYPES, true ) ? $caps : array( 'do_not_allow' );
+	}
+
+	/**
+	 * Application Passwords also authenticate XML-RPC; the agent works through MCP only.
+	 *
+	 * @param \WP_Error $error Authentication errors so far.
+	 * @param \WP_User  $user  User the password belongs to.
+	 * @return \WP_Error
+	 */
+	public static function refuse_xmlrpc( $error, $user ) {
+		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST && $user instanceof \WP_User && Agent::is_agent( (int) $user->ID ) ) {
+			$error->add( 'modula_agent_mcp_only', __( 'The Modula agent can only use Modula tools through MCP.', 'modula-best-grid-gallery' ) );
+		}
+		return $error;
+	}
+
+	/**
+	 * Opens a grant frame for a Modula tool call, and refuses the agent anywhere but MCP.
+	 *
+	 * @param mixed            $response Response so far; a WP_Error skips the callback.
+	 * @param array            $handler  Matched route handler.
+	 * @param \WP_REST_Request $request  Request being dispatched.
+	 * @return mixed
+	 */
+	public static function enter( $response, $handler, $request ) {
+		$inherited = self::is_granting();
+		if ( $inherited || ! Agent::is_agent( get_current_user_id() ) ) {
+			self::$frames[] = $inherited;
+			return $response;
+		}
+		$server = self::server();
+		if ( ! $server || ! self::is_server_route( $server, $request ) ) {
+			self::$frames[] = false;
+			return new \WP_Error( 'modula_agent_mcp_only', __( 'The Modula agent can only use Modula tools through MCP.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
+		}
+		self::$frames[] = null !== self::called_ability( $server, $request );
+		return $response;
+	}
+
+	/**
+	 * @param mixed $response Callback result, passed through unchanged.
+	 * @return mixed
+	 */
+	public static function leave( $response ) {
+		array_pop( self::$frames );
+		return $response;
+	}
+
+	/**
+	 * @param array<string,bool> $allcaps Capabilities the user has.
+	 * @param string[]           $caps    Primitive capabilities being checked.
+	 * @param array              $args    Requested capability and its arguments.
+	 * @param \WP_User           $user    User being checked.
+	 * @return array<string,bool>
+	 */
+	public static function grant( $allcaps, $caps, $args, $user ) {
+		if ( ! self::is_granting() || ! $user instanceof \WP_User || ! Agent::is_agent( (int) $user->ID ) ) {
+			return $allcaps;
+		}
+		foreach ( self::granted_caps() as $capability ) {
+			$allcaps[ $capability ] = true;
+		}
+		foreach ( self::WITHHELD as $capability ) {
+			$allcaps[ $capability ] = false;
+		}
+		return $allcaps;
+	}
+
+	private static function is_granting(): bool {
+		return in_array( true, self::$frames, true );
+	}
+
+	/**
+	 * Primitive capabilities of the Modula post types and attachments, plus upload_files.
+	 * Post types are registered on init, before any REST dispatch, so one list serves the request.
+	 *
+	 * @return string[]
+	 */
+	private static function granted_caps(): array {
+		static $caps = null;
+		if ( null !== $caps ) {
+			return $caps;
+		}
+		$caps = array( 'upload_files' );
+		foreach ( self::POST_TYPES as $post_type ) {
+			$object = get_post_type_object( $post_type );
+			if ( ! $object ) {
+				continue;
+			}
+			$type_caps = (array) $object->cap;
+			$caps      = array_merge( $caps, array_values( array_diff_key( $type_caps, array_flip( self::META_CAPS ) ) ) );
+		}
+		$caps = array_values( array_diff( array_unique( $caps ), self::WITHHELD ) );
+		return $caps;
+	}
+
+	/** @return \WP\MCP\Core\McpServer|null */
+	private static function server() {
+		if ( ! class_exists( '\WP\MCP\Core\McpAdapter' ) ) {
+			return null;
+		}
+		return \WP\MCP\Core\McpAdapter::instance()->get_server( self::SERVER_ID );
+	}
+
+	private static function is_server_route( $server, \WP_REST_Request $request ): bool {
+		$route = '/' . trim( $server->get_server_route_namespace(), '/' ) . '/' . trim( $server->get_server_route(), '/' );
+		return untrailingslashit( $request->get_route() ) === $route;
+	}
+
+	/**
+	 * The Modula ability a single JSON-RPC tools/call targets, directly or through execute-ability.
+	 * Batches and other methods get no grant.
+	 */
+	private static function called_ability( $server, \WP_REST_Request $request ): ?\WP_Ability {
+		$message = json_decode( (string) $request->get_body() );
+		if ( ! self::is_single_tool_call( $message ) ) {
+			return null;
+		}
+		$tool = $server->get_mcp_tool( $message->params->name );
+		if ( ! $tool ) {
+			return null;
+		}
+		if ( self::EXECUTE_ABILITY === ( $tool->get_adapter_meta()['ability'] ?? null ) ) {
+			return Integration::mcp_ability( $message->params->arguments->ability_name ?? null );
+		}
+		return Integration::tool_ability( $server, $message->params->name );
+	}
+
+	/** @param mixed $message Decoded JSON-RPC body; a batch decodes to a list and is refused. */
+	private static function is_single_tool_call( $message ): bool {
+		return $message instanceof \stdClass
+			&& 'tools/call' === ( $message->method ?? null )
+			&& is_string( $message->params->name ?? null );
+	}
+}

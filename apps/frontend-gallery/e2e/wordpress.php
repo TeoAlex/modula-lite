@@ -123,6 +123,9 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
+		// The run may stop between creating the agent and marking it; the saved ownership decides.
+		$run_agent = empty( $state['agent_created'] ) ? false : get_user_by( 'login', \Modula\V2\Abilities\Agent::LOGIN );
+		if ( $run_agent && in_array( \Modula\V2\Abilities\Agent::ROLE, (array) $run_agent->roles, true ) ) { update_user_meta( $run_agent->ID, $marker, $run ); }
 		$owned_actors = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
 		global $wpdb;
 		$transfer_state = new \WPChill\Folders\Storage\Folder_Transfer_State();
@@ -245,11 +248,31 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 				WP_CLI::error( 'Could not remove fixture ' . $id . '; keeping the recovery lock.' );
 			}
 		}
+		// A pre-existing Modula agent belongs to the site owner: remove only this run's passwords and galleries.
+		$site_agent = empty( $state['agent_created'] ) ? \Modula\V2\Abilities\Agent::user_id() : 0;
+		if ( $site_agent ) {
+			foreach ( WP_Application_Passwords::get_user_application_passwords( $site_agent ) as $password ) {
+				if ( 0 === strpos( $password['name'], $run . '-' ) ) { WP_Application_Passwords::delete_application_password( $site_agent, $password['uuid'] ); }
+			}
+			foreach ( get_posts( array( 'post_type' => array( 'modula-gallery', 'modula-album', 'modula-defaults', 'defaults-albums' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'author' => $site_agent ) ) as $agent_post ) {
+				if ( 0 === strpos( $agent_post->post_title, $run . '-' ) && ! wp_delete_post( $agent_post->ID, true ) ) { WP_CLI::error( 'Could not remove an agent fixture gallery; keeping the recovery lock.' ); }
+			}
+			foreach ( get_option( 'modula_e2e_ability_requests_' . $run, array() ) as $request ) {
+				$digest = hash( 'sha256', get_current_blog_id() . ':' . $site_agent . ':' . $request );
+				delete_option( \Modula\V2\Abilities\Requests::PREFIX . $digest );
+				delete_option( 'modula_ability_result_' . $digest );
+			}
+		}
 		$users = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
 		foreach ( $users as $user_id ) {
 			if ( ! wp_delete_user( $user_id ) ) {
 				WP_CLI::error( 'Could not remove the temporary user; keeping the recovery lock.' );
 			}
+		}
+		// The agent this run created goes with its role and pointer; its galleries were removed as an owned actor's.
+		if ( ! empty( $state['agent_created'] ) ) {
+			remove_role( \Modula\V2\Abilities\Agent::ROLE );
+			delete_option( \Modula\V2\Abilities\Agent::OPTION );
 		}
 		$upload = wp_upload_dir();
 		$folder = $upload['basedir'] . '/' . $run;
@@ -390,6 +413,7 @@ if ( 'abilities-cloud-jobs-process' === $action ) {
 }
 
 if ( 'abilities-proofing' === $action ) { require __DIR__ . '/abilities-proofing.php'; exit; }
+if ( 'abilities-agent' === $action ) { require __DIR__ . '/abilities-agent.php'; exit; }
 if ( 'abilities-css-ai' === $action ) { require __DIR__ . '/abilities-css-ai.php'; exit; }
 if ( in_array( $action, array( 'abilities-instagram-ai', 'abilities-instagram-ai-native' ), true ) ) { require __DIR__ . '/abilities-instagram-ai.php'; exit; }
 if ( in_array( $action, array( 'abilities-watermark-video', 'abilities-watermark-video-native' ), true ) ) { require __DIR__ . '/abilities-watermark-video.php'; exit; }

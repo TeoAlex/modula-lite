@@ -36,6 +36,7 @@ final class Integration {
 		Proofing_Explanation::boot();
 		Site_Settings::boot();
 		Input_Context::boot();
+		Agent_Access::boot();
 		Site_Explanation::boot();
 		add_action( 'modula_abilities_cleanup', array( Requests::class, 'cleanup' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
@@ -82,7 +83,7 @@ final class Integration {
 	 */
 	public static function tools_list( array $tools, $server, $schema ): array {
 		foreach ( $tools as $index => $tool ) {
-			if ( ! self::lists_modula_ability( $server, $tool->getName() ) ) {
+			if ( ! self::tool_ability( $server, $tool->getName() ) ) {
 				continue;
 			}
 			$data = (array) $tool->jsonSerialize();
@@ -92,18 +93,28 @@ final class Integration {
 		return $tools;
 	}
 
-	/** Whether a listed tool is backed by an MCP-public Modula ability. */
-	private static function lists_modula_ability( $server, string $tool_name ): bool {
+	/**
+	 * The MCP-public Modula ability behind a tool on an adapter server.
+	 *
+	 * @param \WP\MCP\Core\McpServer $server    Adapter server listing the tool.
+	 * @param string                 $tool_name Tool name as the client sends it.
+	 */
+	public static function tool_ability( $server, string $tool_name ): ?\WP_Ability {
 		$mcp_tool = $server->get_mcp_tool( $tool_name );
-		if ( ! $mcp_tool ) {
-			return false;
+		return $mcp_tool ? self::mcp_ability( $mcp_tool->get_adapter_meta()['ability'] ?? null ) : null;
+	}
+
+	/**
+	 * A registered Modula ability exposed as an MCP tool, or null.
+	 *
+	 * @param mixed $name Ability name; callers may pass untrusted client input.
+	 */
+	public static function mcp_ability( $name ): ?\WP_Ability {
+		if ( ! is_string( $name ) || ! wp_has_ability( $name ) ) {
+			return null;
 		}
-		$ability_name = $mcp_tool->get_adapter_meta()['ability'] ?? '';
-		if ( ! is_string( $ability_name ) || '' === $ability_name ) {
-			return false;
-		}
-		$ability = wp_get_ability( $ability_name );
-		return $ability && self::is_mcp_tool( $ability );
+		$ability = wp_get_ability( $name );
+		return $ability && self::is_mcp_tool( $ability ) ? $ability : null;
 	}
 
 	private static function is_mcp_tool( \WP_Ability $ability ): bool {

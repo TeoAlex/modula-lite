@@ -525,11 +525,21 @@ async function main() {
 						'abilities-ai-retirement.spec.cjs',
 						'abilities-css-ai.spec.cjs',
 						'abilities-proofing.spec.cjs',
+						'abilities-agent.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
 						MODULA_E2E_MODE: mode,
 					});
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-agent.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-agent.json`,
+						wordpress('abilities-agent', { MODULA_E2E_MODE: mode })
+					);
 				}
 				if (
 					!selectedSpec ||
