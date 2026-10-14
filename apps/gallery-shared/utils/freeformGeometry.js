@@ -96,6 +96,36 @@ export function resolveFreeformComposition(ids, saved = [], items = []) {
 		return placement;
 	});
 }
+
+const FREEFORM_DEVICE_GUTTER_KEYS = {
+	tablet: 'tabletGutter',
+	mobile: 'mobileGutter',
+};
+
+/**
+ * Spacing for the painted device. Unlike the column layouts, Freeform paints
+ * tablet/mobile automatically, so the device value applies even when the
+ * legacy responsive toggle is off.
+ * @param {Object} config Gallery config.
+ * @param {string} device Responsive device.
+ * @return {number} Gutter in pixels; a missing device value falls back to desktop.
+ */
+export function freeformDeviceGutter(config, device) {
+	const desktop = Number(config?.gutter ?? 10);
+	const desktopGutter = Number.isFinite(desktop) ? desktop : 10;
+	const key = FREEFORM_DEVICE_GUTTER_KEYS[device];
+	if (!key) {
+		return desktopGutter;
+	}
+	const stored = config?.[key];
+	// Number(null) and Number('') are 0; a cleared value means "not set".
+	if (stored === null || stored === undefined || stored === '') {
+		return desktopGutter;
+	}
+	const value = Number(stored);
+	return Number.isFinite(value) ? value : desktopGutter;
+}
+
 export function freeformMetrics(width, spacing) {
 	const gutter = Math.max(
 		0,

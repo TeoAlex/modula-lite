@@ -6,6 +6,7 @@ import { useContainerWidth } from '../hooks/useContainerWidth';
 import {
 	freeformOccurrenceIds,
 	resolveFreeformComposition,
+	freeformDeviceGutter,
 	freeformMetrics,
 	freeformPaint,
 } from '../utils/freeformGeometry';
@@ -88,10 +89,13 @@ export default function FreeformLayout({ Surface = FreeformSurface }) {
 		() => resolveFreeformComposition(ids, config.freeformPlacements, items),
 		[ids, config.freeformPlacements, items]
 	);
-	const metrics = freeformMetrics(containerWidth, config.gutter);
 	const device =
 		getForcedPreviewViewport(config) ||
 		resolveResponsiveDeviceFromWidth(containerWidth, { config });
+	const metrics = freeformMetrics(
+		containerWidth,
+		freeformDeviceGutter(config, device)
+	);
 	return (
 		<div
 			ref={containerRef}
