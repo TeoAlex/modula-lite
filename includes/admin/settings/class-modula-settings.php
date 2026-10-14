@@ -645,7 +645,6 @@ class Modula_Settings {
 				'slug'    => 'optimization',
 				'subtabs' => array(
 					'compression' => $subtabs['compression'],
-					'imageseo'    => $subtabs['modula_ai'],
 				),
 			),
 			array(
@@ -661,6 +660,14 @@ class Modula_Settings {
 				'slug'    => 'social_media',
 				'subtabs' => array(
 					'social_media' => $subtabs['social_media'],
+				),
+			),
+			array(
+				'label'   => esc_html__( 'AI', 'modula-best-grid-gallery' ),
+				'slug'    => 'ai',
+				'subtabs' => array(
+					// The `imageseo` key backs the `modula_admin_tab_imageseo` hook.
+					'imageseo' => $subtabs['modula_ai'],
 				),
 			),
 			array(

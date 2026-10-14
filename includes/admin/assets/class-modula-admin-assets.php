@@ -45,7 +45,7 @@ class Modula_Admin_Assets {
 			'_wpnonce'     => wp_create_nonce( 'modula-ajax-save' ),
 			'ajax_url'     => admin_url( 'admin-ajax.php' ),
 			'admin_url'    => admin_url(),
-			'settings_url' => admin_url( 'edit.php?post_type=modula-gallery&page=modula&tab=optimization' ),
+			'settings_url' => admin_url( 'edit.php?post_type=modula-gallery&page=modula&tab=ai' ),
 		);
 
 		$allowed_post_types = apply_filters( 'modula_enqueue_for_post_types', array( 'modula-gallery' ) );
