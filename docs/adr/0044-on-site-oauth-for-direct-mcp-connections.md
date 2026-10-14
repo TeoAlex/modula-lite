@@ -1,0 +1,22 @@
+# Direct MCP connections sign in through OAuth on the site, as the Modula agent
+
+ADR 0043 delivers a Direct MCP connection as an Application Password on the Modula agent, shown once inside a ready-to-paste client config. That works, but every connection puts a long-lived secret on the clipboard, in a local dotfile and, for Cursor and VS Code, in an install link. It also leaves Claude.ai, Claude Desktop custom connectors and ChatGPT to the AI Connect gateway (ADR 0041), because those clients connect only through OAuth. The MCP specification defines OAuth 2.1 authorization for remote servers, and Claude Code, Cursor, VS Code, Codex, Claude.ai and ChatGPT implement it: the client is given only the server URL, receives a 401 that points at the site's authorization metadata, registers itself, and opens a browser for the user to sign in. A comparable WordPress plugin already ships this flow on the site itself, with its own MCP endpoint.
+
+A Direct MCP connection is therefore primarily an OAuth connection served by the plugin on the site. The plugin publishes protected-resource metadata and adds a `WWW-Authenticate` challenge to the MCP Adapter's default route. It also publishes authorization-server metadata and supports dynamic client registration and client ID metadata documents. Authorization uses the code flow with PKCE S256 only, through a WordPress consent screen where an administrator with `manage_options` approves the client. Access tokens are short-lived (about an hour). Refresh tokens rotate and live about 30 days. Only hashes of codes and tokens are stored, and grants can be revoked. The MCP Adapter stays the transport.
+
+On the MCP route only, a valid access token authenticates the request as the Modula agent, so ADR 0043's containment applies unchanged: Modula capabilities only while a Modula tool runs, and refusal on every other route. The approving administrator is recorded on the grant but never becomes the acting user. The grant stops working when that administrator loses `manage_options` or is deleted. The consent screen offers Read & write or Read only; a Read-only connection lists and calls only Modula tools annotated read-only. The panel also gains three things:
+
+- an MCP activity log of tool calls and connection events, holding tool, connection, time and outcome, never arguments, content or secrets;
+- one toggle, on by default, that turns every Direct MCP connection off without deleting it;
+- server instructions sent at `initialize`.
+
+This reverses two parts of ADR 0043. First, the credential is no longer shown to the admin by default: ADR 0043's Application Password becomes the Password connection, a fallback for clients that cannot sign in, such as Claude Desktop with a local site through the stdio proxy, or scripts. Client instructions lead with the URL, and the Cursor and VS Code install links carry only the URL. Second, custom connectors in Claude.ai, Claude Desktop and ChatGPT are no longer the gateway's job: they reach a site directly by URL. ADR 0041's gateway keeps the jobs only a central service can do, listing Modula in the Claude and ChatGPT directories and reaching sites through one Modula-operated endpoint.
+
+The plugin now owns an OAuth authorization server, and that has costs:
+
+- new public endpoints (registration, token, revocation, discovery) that must be rate limited and capped;
+- storage for clients, grants and tokens, which uninstall must clear;
+- hosts or security plugins that block `/.well-known/` paths or strip `Authorization` headers, which break OAuth discovery and Bearer authentication, and must be covered in troubleshooting;
+- Claude.ai, Claude Desktop custom connectors and ChatGPT connect from their providers' cloud, so they need a public HTTPS site, while local clients also work with a local site. OAuth, like Application Passwords, needs HTTPS outside a local environment.
+
+Rejected alternatives: acting as the approving administrator, as the comparable plugin does (a leaked token, or a defect in any tool, would carry administrator power); Application Passwords only, as ADR 0043 had it (secrets in dotfiles and links, and no custom connectors without the gateway); OAuth only (clients without OAuth would lose any way to connect); a Modula-owned MCP transport instead of the adapter (it would duplicate the adapter and fork the per-ability tools); and long-lived access tokens without refresh (a leak would stay valid until manually revoked).

@@ -9,7 +9,7 @@ The description of Modula operations an automation caller can discover, includin
 _Avoid_: Enabled extensions, executable tools (both are narrower)
 
 **AI Connect**:
-The feature that lets Claude and ChatGPT work with Modula on a customer's site through an AI Connect account. Unrelated to the existing Modula AI feature, which generates image text with its own API key.
+The feature that lets Claude and ChatGPT users add Modula from their connector directories and work with Modula on customer sites through an AI Connect account. A single site can also be added to Claude.ai or ChatGPT directly by URL, as an OAuth connection (ADR 0044); that is not AI Connect. Unrelated to the existing Modula AI feature, which generates image text with its own API key.
 _Avoid_: Modula AI (that is the image-text feature), MCP integration
 
 **AI Connect gateway**:
@@ -29,8 +29,28 @@ The dedicated WordPress user, with a role limited to Modula capabilities, that e
 _Avoid_: Bot user, AI admin
 
 **Direct MCP connection**:
-A connection in which an MCP client the admin runs (such as Claude, Codex or Cursor) reaches the site's MCP endpoint directly, without the AI Connect gateway, using its own Application Password on the Modula agent. Each client the admin connects is a separate connection, revocable on its own; its credential is shown only once, when it is created.
+A connection in which an MCP client the admin uses (such as Claude Code, Claude.ai, ChatGPT, Codex or Cursor) reaches the site's MCP endpoint directly, without the AI Connect gateway, and runs as the Modula agent. It is either an OAuth connection (the primary path) or a Password connection (the fallback). Each connection is revocable on its own. Until ADR 0044 this term meant a Password connection only.
 _Avoid_: AI Connect (that is the gateway path), manual adapter setup, MCP integration
+
+**OAuth connection**:
+A Direct MCP connection the client obtains by signing in: given only the endpoint URL, the client is sent to the consent screen, and an administrator approves it there. Its tokens act as the Modula agent, never as the approving administrator, who is only recorded. It is Read & write or a Read-only connection, and stops working when the approving administrator loses `manage_options` or is deleted. No secret is shown to the admin.
+_Avoid_: Connector token, personal token, AI Connect approval (that is the gateway path)
+
+**Password connection**:
+A Direct MCP connection that uses its own Application Password on the Modula agent, shown once in a ready-to-paste client config. It is the fallback for clients that cannot sign in through OAuth.
+_Avoid_: Personal token, API key
+
+**Consent screen**:
+The WordPress page on the customer's site where an administrator with `manage_options` approves or declines an OAuth connection for a named client and chooses its access.
+_Avoid_: Approval screen (that is the AI Connect approval for the gateway), login page
+
+**Read-only connection**:
+An OAuth connection approved for Read only. It lists and calls only Modula tools annotated read-only; the Modula agent's containment still applies.
+_Avoid_: Viewer role, read scope (the scope is how it is stored, not what it is)
+
+**MCP activity log**:
+The bounded list of recent tool calls and connection events (connect, disconnect, regenerate, toggle) for Direct MCP connections: tool or event, connection, time and outcome. It never holds arguments, content or secrets.
+_Avoid_: Debug log (that is the Modula Debug Log), audit trail
 
 **Modula upgrade suggestion**:
 A commercial recommendation accompanying a Modula operation result, either to unlock a requested premium feature or to suggest a premium feature after a successful free operation. Distinct from instructions to enable an owned extension, update an incompatible plugin, or obtain user permissions.
