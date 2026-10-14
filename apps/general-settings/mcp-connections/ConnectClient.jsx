@@ -16,22 +16,16 @@ import styles from './McpConnectionsPanel.module.scss';
  */
 
 /**
- * Connect a client: the endpoint first, then each client's sign-in steps, with a
+ * Connect a client: each client's sign-in steps, which carry the endpoint, with a
  * Password connection as the fallback. A fallback payload lives only in the mutation
  * result (gcTime 0); nothing persists it.
  *
  * @param {Object}           props
  * @param {Array<McpClient>} props.clients       Clients, from the status route.
- * @param {string}           props.endpoint      The site's MCP endpoint.
  * @param {boolean}          props.oauthReady    Whether clients can sign in through OAuth.
  * @param {boolean}          props.passwordReady Whether a Password connection can be created.
  */
-export default function ConnectClient({
-	clients,
-	endpoint,
-	oauthReady,
-	passwordReady,
-}) {
+export default function ConnectClient({ clients, oauthReady, passwordReady }) {
 	const create = useCreateConnection();
 
 	// The payload exists only as the mutation result; reset() discards it.
@@ -49,13 +43,6 @@ export default function ConnectClient({
 			<h4 className={styles.heading}>
 				{__('Connect a client', 'modula-best-grid-gallery')}
 			</h4>
-			<p>
-				{__(
-					'Add this URL to your AI client. It signs in through this site, so no password is copied anywhere.',
-					'modula-best-grid-gallery'
-				)}
-			</p>
-			<CopyableCode code={endpoint} />
 			{!oauthReady && (
 				<p className={styles.muted}>
 					{__(

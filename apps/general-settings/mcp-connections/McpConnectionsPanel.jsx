@@ -66,7 +66,6 @@ export default function McpConnectionsPanel() {
 					<Requirements status={status} />
 					<ConnectClient
 						clients={status.clients}
-						endpoint={status.endpoint}
 						oauthReady={status.oauth.available}
 						passwordReady={status.can_create_password}
 					/>
