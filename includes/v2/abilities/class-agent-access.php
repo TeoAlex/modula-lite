@@ -110,12 +110,11 @@ final class Agent_Access {
 			self::$frames[] = $inherited;
 			return $response;
 		}
-		$server = Adapter::default_server();
-		if ( ! $server || ! self::is_server_route( $server, $request ) ) {
+		if ( ! Adapter::is_default_server_route( $request->get_route() ) ) {
 			self::$frames[] = false;
 			return new \WP_Error( 'modula_agent_mcp_only', __( 'The Modula agent can only use Modula tools through MCP.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
 		}
-		self::$frames[] = null !== self::called_ability( $server, $request );
+		self::$frames[] = null !== self::called_ability( Adapter::default_server(), $request );
 		return $response;
 	}
 
@@ -174,10 +173,6 @@ final class Agent_Access {
 		}
 		$caps = array_values( array_diff( array_unique( $caps ), self::WITHHELD ) );
 		return $caps;
-	}
-
-	private static function is_server_route( $server, \WP_REST_Request $request ): bool {
-		return untrailingslashit( $request->get_route() ) === Adapter::server_route( $server );
 	}
 
 	/**

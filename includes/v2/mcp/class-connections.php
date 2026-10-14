@@ -63,12 +63,9 @@ final class Connections {
 
 	/** What the site still lacks for a connection, checked before any write; null when ready. */
 	public static function site_unmet(): ?\WP_Error {
-		if ( is_multisite() ) {
-			return new \WP_Error( 'modula_mcp_multisite', __( 'MCP connections are not supported on multisite yet.', 'modula-best-grid-gallery' ), array( 'status' => 409 ) );
-		}
-		$adapter = self::adapter_unmet();
-		if ( $adapter ) {
-			return $adapter;
+		$server = self::server_unmet();
+		if ( $server ) {
+			return $server;
 		}
 		$passwords = Requirements::application_passwords();
 		if ( ! $passwords['available'] ) {
@@ -86,6 +83,14 @@ final class Connections {
 			return new \WP_Error( 'modula_mcp_endpoint_unsupported', __( 'The site address contains characters MCP client configs cannot carry.', 'modula-best-grid-gallery' ), array( 'status' => 409 ) );
 		}
 		return null;
+	}
+
+	/** What every kind of connection needs: a single site with the MCP Adapter active; null when ready. */
+	public static function server_unmet(): ?\WP_Error {
+		if ( is_multisite() ) {
+			return new \WP_Error( 'modula_mcp_multisite', __( 'MCP connections are not supported on multisite yet.', 'modula-best-grid-gallery' ), array( 'status' => 409 ) );
+		}
+		return self::adapter_unmet();
 	}
 
 	/** An unrecorded password is a connection the panel cannot show or disconnect; revoke it. */

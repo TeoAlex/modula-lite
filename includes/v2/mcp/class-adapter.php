@@ -50,6 +50,12 @@ final class Adapter {
 		return '/' . trim( $server->get_server_route_namespace(), '/' ) . '/' . trim( $server->get_server_route(), '/' );
 	}
 
+	/** Whether a REST route is the default server's MCP endpoint. */
+	public static function is_default_server_route( string $route ): bool {
+		$server = self::default_server();
+		return $server && untrailingslashit( $route ) === self::server_route( $server );
+	}
+
 	/** Installed plugin file, such as mcp-adapter/mcp-adapter.php, or null. */
 	public static function plugin_file(): ?string {
 		if ( ! function_exists( 'get_plugins' ) ) {

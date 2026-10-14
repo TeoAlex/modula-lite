@@ -58,6 +58,9 @@ class Loader {
 		Rest\Gallery_Css_Ai_Controller::init();
 		// REST: MCP Connections panel on the AI settings tab.
 		Rest\Mcp_Connections_Controller::init();
+		// OAuth for Direct MCP connections: discovery, consent screen, registration, tokens and Bearer auth.
+		Mcp\Oauth::boot();
+		Rest\Oauth_Controller::init();
 
 		// WP-CLI: Gallery WP-CLI (list / Convert to new editor / Restore classic editor).
 		add_action( 'cli_init', array( Cli\Gallery_Command::class, 'register' ) );
