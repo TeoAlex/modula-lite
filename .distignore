@@ -44,3 +44,13 @@ webpack.config.react-apps.js
 /tests
 /includes/core/helpers/tests
 /includes/libraries/action-scheduler/tests
+# Development tooling and fixtures.
+webpack.config.frontend-gallery.js
+.prettierrc.js
+.prettierignore
+/modula-settings-v2-sample-export.json
+# Coding-agent instructions and local agent state never ship (*.md also covers the instructions).
+CLAUDE.md
+AGENTS.md
+.claude
+/.scratch
