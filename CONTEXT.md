@@ -25,8 +25,12 @@ The gateway's own account, identified by an email address, that owns Connected s
 _Avoid_: wp-modula.com account, customer account
 
 **Modula agent**:
-The dedicated WordPress user, with a role limited to Modula capabilities, that every AI tool call on a Connected site runs as. Content created through the gateway is authored by this user. It cannot change site-wide settings that require `manage_options`.
+The dedicated WordPress user, with a role limited to Modula capabilities, that every AI tool call on a Connected site or through a Direct MCP connection runs as. Content created through the gateway or a Direct MCP connection is authored by this user. It cannot change site-wide settings that require `manage_options`.
 _Avoid_: Bot user, AI admin
+
+**Direct MCP connection**:
+A connection in which an MCP client the admin runs (such as Claude, Codex or Cursor) reaches the site's MCP endpoint directly, without the AI Connect gateway, using its own Application Password on the Modula agent. Each client the admin connects is a separate connection, revocable on its own; its credential is shown only once, when it is created.
+_Avoid_: AI Connect (that is the gateway path), manual adapter setup, MCP integration
 
 **Modula upgrade suggestion**:
 A commercial recommendation accompanying a Modula operation result, either to unlock a requested premium feature or to suggest a premium feature after a successful free operation. Distinct from instructions to enable an owned extension, update an incompatible plugin, or obtain user permissions.
