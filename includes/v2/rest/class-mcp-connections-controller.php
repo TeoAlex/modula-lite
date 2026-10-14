@@ -1,0 +1,131 @@
+<?php
+/** Admin routes behind the MCP Connections panel on the AI settings tab. */
+namespace Modula\V2\Rest;
+
+use Modula\V2\Mcp\Adapter;
+use Modula\V2\Mcp\Requirements;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Mcp_Connections_Controller {
+	const NAMESPACE = Settings_Controller::NAMESPACE;
+	const BASE      = '/mcp-connections';
+
+	public static function init(): void {
+		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+	}
+
+	public static function register_routes(): void {
+		register_rest_route(
+			self::NAMESPACE,
+			self::BASE . '/status',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'status' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE,
+			self::BASE . '/adapter/install',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'install_adapter' ),
+				'permission_callback' => array( __CLASS__, 'can_install' ),
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE,
+			self::BASE . '/adapter/activate',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'activate_adapter' ),
+				'permission_callback' => array( __CLASS__, 'can_activate' ),
+			)
+		);
+	}
+
+	/**
+	 * Administrators only, from the admin screen: a REST nonce is required even when
+	 * another authentication method, such as an Application Password, identified the user.
+	 *
+	 * @param \WP_REST_Request $request Request being authorized.
+	 * @return true|\WP_Error
+	 */
+	public static function can_manage( $request ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to manage MCP connections.', 'modula-best-grid-gallery' ), array( 'status' => rest_authorization_required_code() ) );
+		}
+		if ( ! wp_verify_nonce( (string) $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
+			return new \WP_Error( 'rest_cookie_invalid_nonce', __( 'Cookie check failed.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * @param \WP_REST_Request $request Request being authorized.
+	 * @return true|\WP_Error
+	 */
+	public static function can_install( $request ) {
+		// Installing also activates, so both capabilities apply.
+		return self::can_change_plugins( $request, array( 'install_plugins', 'activate_plugins' ) );
+	}
+
+	/**
+	 * @param \WP_REST_Request $request Request being authorized.
+	 * @return true|\WP_Error
+	 */
+	public static function can_activate( $request ) {
+		return self::can_change_plugins( $request, array( 'activate_plugins' ) );
+	}
+
+	public static function status(): \WP_REST_Response {
+		return rest_ensure_response( Requirements::status() );
+	}
+
+	/** @return \WP_REST_Response|\WP_Error Fresh status, so the panel updates without a reload. */
+	public static function install_adapter() {
+		$unsupported = self::unsupported();
+		if ( $unsupported ) {
+			return $unsupported;
+		}
+		$result = Adapter::install_and_activate();
+		return is_wp_error( $result ) ? $result : self::status();
+	}
+
+	/** @return \WP_REST_Response|\WP_Error Fresh status, so the panel updates without a reload. */
+	public static function activate_adapter() {
+		$unsupported = self::unsupported();
+		if ( $unsupported ) {
+			return $unsupported;
+		}
+		$result = Adapter::activate();
+		return is_wp_error( $result ) ? $result : self::status();
+	}
+
+	/** Not available on multisite yet; the adapter cannot run before WordPress 6.9. */
+	private static function unsupported(): ?\WP_Error {
+		if ( ! is_multisite() && Adapter::UNSUPPORTED_WP !== Adapter::state() ) {
+			return null;
+		}
+		return new \WP_Error( 'modula_mcp_unsupported', __( 'MCP connections are not supported on this site.', 'modula-best-grid-gallery' ), array( 'status' => 409 ) );
+	}
+
+	/**
+	 * @param \WP_REST_Request $request      Request being authorized.
+	 * @param string[]         $capabilities Plugin capabilities the action needs, all of them.
+	 * @return true|\WP_Error
+	 */
+	private static function can_change_plugins( $request, array $capabilities ) {
+		$allowed = self::can_manage( $request );
+		if ( true !== $allowed ) {
+			return $allowed;
+		}
+		foreach ( $capabilities as $capability ) {
+			if ( ! current_user_can( $capability ) ) {
+				return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to manage plugins.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
+			}
+		}
+		return true;
+	}
+}

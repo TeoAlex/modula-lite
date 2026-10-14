@@ -45,6 +45,7 @@ class Modula_Settings {
 	const FIELD_TYPE_CREDENTIALS_GROUP = 'credentials_group';
 	const FIELD_TYPE_IA_RADIO          = 'ia_radio';
 	const FIELD_TYPE_MODULA_AI         = 'modula_ai';
+	const FIELD_TYPE_MCP_CONNECTIONS   = 'mcp_connections';
 	const FIELD_TYPE_ROLE              = 'role';
 
 	/**
@@ -616,6 +617,7 @@ class Modula_Settings {
 				'locked' => false,
 				'config' => apply_filters( 'modula_social_media_settings_tab', $this->get_social_media() ),
 			),
+			'mcp_connections' => $this->get_mcp_connections(),
 			'modula_ai'       => array(
 				'label'  => esc_html__( 'Modula AI', 'modula-best-grid-gallery' ),
 				'locked' => false,
@@ -666,8 +668,9 @@ class Modula_Settings {
 				'label'   => esc_html__( 'AI', 'modula-best-grid-gallery' ),
 				'slug'    => 'ai',
 				'subtabs' => array(
+					'mcp_connections' => $subtabs['mcp_connections'],
 					// The `imageseo` key backs the `modula_admin_tab_imageseo` hook.
-					'imageseo' => $subtabs['modula_ai'],
+					'imageseo'        => $subtabs['modula_ai'],
 				),
 			),
 			array(
@@ -1338,6 +1341,26 @@ class Modula_Settings {
 					'locked'      => true,
 					'badge'       => 'starter',
 				),
+			),
+		);
+	}
+
+	/**
+	 * MCP Connections panel: one React field with its own routes, so it has no Save button.
+	 * Administrators only; its routes check manage_options as well. An empty subtab is not rendered.
+	 *
+	 * @return array Subtab definition, or an empty array.
+	 */
+	private function get_mcp_connections() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return array();
+		}
+		return array(
+			'label'  => esc_html__( 'MCP Connections', 'modula-best-grid-gallery' ),
+			'locked' => false,
+			'config' => array(
+				'fields'        => array( $this->build_field( self::FIELD_TYPE_MCP_CONNECTIONS, '' ) ),
+				'remove_button' => true,
 			),
 		);
 	}

@@ -2,10 +2,11 @@
 /** Contains the Modula agent: MCP only, with Modula capabilities only while a Modula tool runs. */
 namespace Modula\V2\Abilities;
 
+use Modula\V2\Mcp\Adapter;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Agent_Access {
-	private const SERVER_ID       = 'mcp-adapter-default-server';
 	private const EXECUTE_ABILITY = 'mcp-adapter/execute-ability';
 
 	/** Modula post types plus attachments; their capability names follow Roles customizations. */
@@ -87,7 +88,7 @@ final class Agent_Access {
 			self::$frames[] = $inherited;
 			return $response;
 		}
-		$server = self::server();
+		$server = Adapter::default_server();
 		if ( ! $server || ! self::is_server_route( $server, $request ) ) {
 			self::$frames[] = false;
 			return new \WP_Error( 'modula_agent_mcp_only', __( 'The Modula agent can only use Modula tools through MCP.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
@@ -153,17 +154,8 @@ final class Agent_Access {
 		return $caps;
 	}
 
-	/** @return \WP\MCP\Core\McpServer|null */
-	private static function server() {
-		if ( ! class_exists( '\WP\MCP\Core\McpAdapter' ) ) {
-			return null;
-		}
-		return \WP\MCP\Core\McpAdapter::instance()->get_server( self::SERVER_ID );
-	}
-
 	private static function is_server_route( $server, \WP_REST_Request $request ): bool {
-		$route = '/' . trim( $server->get_server_route_namespace(), '/' ) . '/' . trim( $server->get_server_route(), '/' );
-		return untrailingslashit( $request->get_route() ) === $route;
+		return untrailingslashit( $request->get_route() ) === Adapter::server_route( $server );
 	}
 
 	/**

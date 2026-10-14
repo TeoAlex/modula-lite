@@ -1,6 +1,7 @@
 import { useForm, useStore } from '@tanstack/react-form';
 import FieldRenderer from './FieldRenderer';
 import AiSettingsForm from './ai-settings/ai-settings-form';
+import McpConnectionsPanel from './mcp-connections/McpConnectionsPanel';
 import ButtonField from './fields/ButtonField';
 import Paragraph from './fields/Paragraph';
 import { ComboField } from './fields/ComboField';
@@ -201,6 +202,12 @@ export default function SettingsForm({ config, locked, badge }) {
 
 					if (field.type === 'modula_ai') {
 						return <AiSettingsForm key={field?.name || index} />;
+					}
+
+					if (field.type === 'mcp_connections') {
+						return (
+							<McpConnectionsPanel key={field?.name || index} />
+						);
 					}
 
 					if (field.type === 'combo') {
