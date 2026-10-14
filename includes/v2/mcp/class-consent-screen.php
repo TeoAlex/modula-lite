@@ -31,7 +31,7 @@ final class Consent_Screen {
 	public static function handle(): void {
 		self::send_headers();
 		$request = self::request();
-		$client  = Oauth_Clients::find( $request['client_id'] );
+		$client  = Oauth_Clients::lookup( $request['client_id'] );
 		$problem = self::site_problem( $request, $client );
 		if ( null !== $problem ) {
 			self::render_problem( $problem );
@@ -88,18 +88,18 @@ final class Consent_Screen {
 
 	/**
 	 * What must be shown on the site rather than sent to the client: an unavailable site,
-	 * an unknown client or an unregistered redirect URI.
+	 * an unknown client or unusable metadata document, or an unregistered redirect URI.
 	 *
-	 * @param array<string,string>               $request Authorization request.
-	 * @param array{redirect_uris:string[]}|null $client  Registered client, or null when unknown.
+	 * @param array<string,string>                    $request Authorization request.
+	 * @param array{redirect_uris:string[]}|\WP_Error $client  The client, or why it cannot connect.
 	 */
-	private static function site_problem( array $request, ?array $client ): ?string {
+	private static function site_problem( array $request, $client ): ?string {
 		$unmet = Oauth::unmet();
 		if ( $unmet ) {
 			return $unmet->get_error_message();
 		}
-		if ( ! $client ) {
-			return __( 'This AI client is not registered on this site, or its registration expired. Start connecting again from the client.', 'modula-best-grid-gallery' );
+		if ( is_wp_error( $client ) ) {
+			return $client->get_error_message();
 		}
 		if ( ! Oauth_Clients::allows_redirect( $client, $request['redirect_uri'] ) ) {
 			return __( 'This AI client asked to return to an address it did not register. The connection was stopped.', 'modula-best-grid-gallery' );
@@ -197,8 +197,8 @@ final class Consent_Screen {
 	}
 
 	/**
-	 * @param array<string,string>                      $request Authorization request.
-	 * @param array{name:string,redirect_uris:string[]} $client  Registered client.
+	 * @param array<string,string>                                        $request Authorization request.
+	 * @param array{name:string,redirect_uris:string[],document?:string} $client  The client.
 	 */
 	private static function render_consent( array $request, array $client ): void {
 		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
@@ -222,6 +222,15 @@ final class Consent_Screen {
 				printf( esc_html__( 'It will return to %s.', 'modula-best-grid-gallery' ), '<code>' . esc_html( self::redirect_label( $request['redirect_uri'] ) ) . '</code>' );
 				?>
 			</p>
+			<?php if ( isset( $client['document'] ) ) : ?>
+				<p>
+					<?php
+					// The name is the document's own claim; its host is what vouches for it.
+					/* translators: %s: host that publishes the AI client's details */
+					printf( esc_html__( 'Its name and addresses are published by %s.', 'modula-best-grid-gallery' ), '<code>' . esc_html( (string) wp_parse_url( $client['document'], PHP_URL_HOST ) ) . '</code>' );
+					?>
+				</p>
+			<?php endif; ?>
 			<p><?php esc_html_e( 'The client will act as the Modula agent, not as you. The Modula agent can:', 'modula-best-grid-gallery' ); ?></p>
 			<ul style="list-style: disc; margin: 0.5em 0 1em 1.5em;">
 				<li><?php esc_html_e( 'list, read, create, update and delete Modula galleries and albums;', 'modula-best-grid-gallery' ); ?></li>

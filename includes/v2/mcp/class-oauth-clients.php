@@ -1,10 +1,13 @@
 <?php
 /**
- * OAuth clients registered through dynamic client registration (RFC 7591).
+ * OAuth clients: those registered through dynamic client registration (RFC 7591), and
+ * those identified by a client ID metadata document (Client_Metadata_Documents).
  *
  * All clients are public: they authenticate with PKCE, never with a secret.
  * Registration is public, so it is rate limited per IP, the number of clients is
- * capped, and clients that never complete a connection expire.
+ * capped, and clients that never complete a connection expire. A document client is
+ * not registered: its document is resolved at consent, and once it connects only its
+ * name is kept, for the connections list.
  */
 namespace Modula\V2\Mcp;
 
@@ -13,6 +16,9 @@ defined( 'ABSPATH' ) || exit;
 final class Oauth_Clients {
 	/** Client id => array{name:string,redirect_uris:string[],created:int,connected:bool}. */
 	public const OPTION = 'modula_mcp_oauth_clients';
+
+	/** Document URL => client name, for document clients that connected. */
+	public const DOCUMENT_NAMES_OPTION = 'modula_mcp_oauth_document_names';
 
 	private const MAX_CLIENTS            = 100;
 	private const MAX_REDIRECT_URIS      = 10;
@@ -37,7 +43,7 @@ final class Oauth_Clients {
 	 * @return array<string,mixed>|\WP_Error Error codes are OAuth error codes.
 	 */
 	public static function register( $metadata, string $ip ) {
-		$client = self::client_from_metadata( $metadata );
+		$client = self::from_metadata( $metadata );
 		if ( is_wp_error( $client ) ) {
 			return $client;
 		}
@@ -76,20 +82,52 @@ final class Oauth_Clients {
 		}
 	}
 
-	/** Deletes every registered client, for uninstall. */
+	/** Deletes every registered client and every document client's name, for uninstall. */
 	public static function delete_all(): void {
 		delete_option( self::OPTION );
+		delete_option( self::DOCUMENT_NAMES_OPTION );
 	}
 
-	/** @return array{name:string,redirect_uris:string[],created:int,connected:bool}|null */
-	public static function find( string $client_id ): ?array {
+	/**
+	 * The client an id names: a registration, or the client a metadata document describes,
+	 * which may be fetched. A document client also carries `document`, its URL.
+	 *
+	 * @return array{name:string,redirect_uris:string[],created:int,connected:bool,document?:string}|\WP_Error
+	 *         The error says why the client cannot connect, for the consent screen.
+	 */
+	public static function lookup( string $client_id ) {
+		if ( Client_Metadata_Documents::is_document_id( $client_id ) ) {
+			return Client_Metadata_Documents::resolve( $client_id );
+		}
 		$client = self::all()[ $client_id ] ?? null;
-		return is_array( $client ) && ! self::is_expired( $client ) ? $client : null;
+		if ( ! is_array( $client ) || self::is_expired( $client ) ) {
+			return new \WP_Error( 'invalid_client', __( 'This AI client is not registered on this site, or its registration expired. Start connecting again from the client.', 'modula-best-grid-gallery' ) );
+		}
+		return $client;
 	}
 
-	/** The client's registered name, for the connections list. */
+	/**
+	 * lookup() without the reason; may fetch a document client's document.
+	 *
+	 * @return array{name:string,redirect_uris:string[],created:int,connected:bool,document?:string}|null
+	 */
+	public static function find( string $client_id ): ?array {
+		$client = self::lookup( $client_id );
+		return is_wp_error( $client ) ? null : $client;
+	}
+
+	/**
+	 * Whether a client may call the token endpoint; never fetches. A document client needs no
+	 * fetch here: a code is bound to the client and redirect URI its document allowed at consent,
+	 * and a refresh token to its grant.
+	 */
+	public static function can_request_tokens( string $client_id ): bool {
+		return Client_Metadata_Documents::is_document_id( $client_id ) || null !== self::find( $client_id );
+	}
+
+	/** The client's name as stored when it registered or connected, for the connections list; never fetched. */
 	public static function name( string $client_id ): string {
-		return self::find( $client_id )['name'] ?? self::unnamed();
+		return self::all()[ $client_id ]['name'] ?? self::document_names()[ $client_id ] ?? self::unnamed();
 	}
 
 	/**
@@ -114,8 +152,14 @@ final class Oauth_Clients {
 		return false;
 	}
 
-	/** A client that completed a connection no longer expires; false when that could not be recorded. */
+	/**
+	 * A registered client that completed a connection no longer expires, and a document client's
+	 * name is kept for the connections list; false when that could not be recorded.
+	 */
 	public static function mark_connected( string $client_id ): bool {
+		if ( Client_Metadata_Documents::is_document_id( $client_id ) ) {
+			return self::remember_document_name( $client_id );
+		}
 		$clients = self::all();
 		if ( ! isset( $clients[ $client_id ] ) ) {
 			return false;
@@ -128,12 +172,12 @@ final class Oauth_Clients {
 	}
 
 	/**
-	 * Validates RFC 7591 metadata into a stored client.
+	 * Validates RFC 7591 metadata, from a registration or a metadata document, into a client.
 	 *
 	 * @param mixed $metadata Decoded client metadata.
 	 * @return array{name:string,redirect_uris:string[],created:int,connected:bool}|\WP_Error
 	 */
-	private static function client_from_metadata( $metadata ) {
+	public static function from_metadata( $metadata ) {
 		if ( ! is_array( $metadata ) ) {
 			return new \WP_Error( 'invalid_client_metadata', __( 'Client metadata must be a JSON object.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
 		}
@@ -158,6 +202,31 @@ final class Oauth_Clients {
 			'created'       => time(),
 			'connected'     => false,
 		);
+	}
+
+	/**
+	 * Keeps a document client's name. The code being exchanged was issued at consent, which
+	 * resolved the document, and the document stays cached longer than a code lives.
+	 *
+	 * @param string $url Document URL.
+	 */
+	private static function remember_document_name( string $url ): bool {
+		$client = self::find( $url );
+		if ( ! $client ) {
+			return false;
+		}
+		$names = self::document_names();
+		if ( ( $names[ $url ] ?? null ) === $client['name'] ) {
+			return true;
+		}
+		$names[ $url ] = $client['name'];
+		return update_option( self::DOCUMENT_NAMES_OPTION, $names, false );
+	}
+
+	/** @return array<string,string> Document URL => client name. */
+	private static function document_names(): array {
+		$names = get_option( self::DOCUMENT_NAMES_OPTION, array() );
+		return is_array( $names ) ? $names : array();
 	}
 
 	private static function unnamed(): string {

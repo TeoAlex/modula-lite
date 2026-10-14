@@ -69,7 +69,7 @@ final class Oauth_Controller {
 		if ( null === $fields || '' === $fields['client_id'] ) {
 			return self::respond( self::invalid_request( __( 'client_id is required.', 'modula-best-grid-gallery' ) ) );
 		}
-		if ( ! Oauth_Clients::find( $fields['client_id'] ) ) {
+		if ( ! Oauth_Clients::can_request_tokens( $fields['client_id'] ) ) {
 			return self::respond( new \WP_Error( 'invalid_client', __( 'Unknown client.', 'modula-best-grid-gallery' ), array( 'status' => 401 ) ) );
 		}
 		if ( '' !== $fields['resource'] && ! Oauth::is_resource( $fields['resource'] ) ) {
