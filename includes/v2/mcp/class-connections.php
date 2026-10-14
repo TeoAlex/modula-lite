@@ -22,8 +22,10 @@ final class Connections {
 	public const OAUTH    = 'oauth';
 	public const PASSWORD = 'password';
 
-	/** What an OAuth connection may do. Read-only connections arrive with ticket 24. */
+	/** What an OAuth connection may do, chosen on the consent screen and kept on its grant. */
 	public const ACCESS_READ_WRITE = 'read-write';
+	public const ACCESS_READ_ONLY  = 'read-only';
+	public const ACCESS_LEVELS     = array( self::ACCESS_READ_WRITE, self::ACCESS_READ_ONLY );
 
 	/** The kind ticket 05 recorded for Password connections; read as PASSWORD. */
 	private const LEGACY_DIRECT = 'direct';
@@ -295,7 +297,7 @@ final class Connections {
 				'client'         => '',
 				'label'          => Oauth_Clients::name( $grant['client_id'] ),
 				'approver'       => $approver ? $approver->display_name : '',
-				'access'         => self::ACCESS_READ_WRITE,
+				'access'         => $grant['access'],
 				'created'        => $grant['created'],
 				'last_used'      => $grant['last_used'],
 				'can_regenerate' => false,

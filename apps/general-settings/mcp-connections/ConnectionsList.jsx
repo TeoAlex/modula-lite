@@ -14,7 +14,7 @@ import styles from './McpConnectionsPanel.module.scss';
  * @property {string}      kind           `oauth` or `password`; Phase 2 adds `gateway`.
  * @property {string}      label          Client name.
  * @property {string|null} approver       Approving administrator (OAuth).
- * @property {string|null} access         `read-write` (OAuth).
+ * @property {string|null} access         `read-write` or `read-only` (OAuth).
  * @property {number}      created        Unix time.
  * @property {number|null} last_used      Unix time, or null when never used.
  * @property {boolean}     can_regenerate Whether Regenerate applies.
@@ -27,6 +27,7 @@ const KIND_LABELS = {
 
 const ACCESS_LABELS = {
 	'read-write': () => __('Read & write', 'modula-best-grid-gallery'),
+	'read-only': () => __('Read only', 'modula-best-grid-gallery'),
 };
 
 function formatTime(timestamp) {

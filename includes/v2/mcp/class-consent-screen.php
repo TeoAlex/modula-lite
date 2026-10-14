@@ -164,12 +164,17 @@ final class Consent_Screen {
 			);
 			return;
 		}
+		$access = sanitize_key( wp_unslash( $_POST['access'] ?? '' ) );
+		if ( ! in_array( $access, Connections::ACCESS_LEVELS, true ) ) {
+			self::render_problem( __( 'Choose what the AI client may do, then allow access again.', 'modula-best-grid-gallery' ) );
+			return;
+		}
 		$agent = Agent::ensure();
 		if ( is_wp_error( $agent ) ) {
 			self::render_problem( $agent->get_error_message() );
 			return;
 		}
-		$code = Oauth_Grants::issue_code( $request, get_current_user_id() );
+		$code = Oauth_Grants::issue_code( $request, get_current_user_id(), $access );
 		if ( is_wp_error( $code ) ) {
 			self::render_problem( $code->get_error_message() );
 			return;
@@ -231,12 +236,27 @@ final class Consent_Screen {
 					?>
 				</p>
 			<?php endif; ?>
-			<p><?php esc_html_e( 'The client will act as the Modula agent, not as you. The Modula agent can:', 'modula-best-grid-gallery' ); ?></p>
+			<p><?php esc_html_e( 'The client will act as the Modula agent, not as you. With Read & write, the Modula agent can:', 'modula-best-grid-gallery' ); ?></p>
 			<ul style="list-style: disc; margin: 0.5em 0 1em 1.5em;">
 				<li><?php esc_html_e( 'list, read, create, update and delete Modula galleries and albums;', 'modula-best-grid-gallery' ); ?></li>
 				<li><?php esc_html_e( 'use images from the Media Library and upload new ones.', 'modula-best-grid-gallery' ); ?></li>
 			</ul>
 			<p><?php esc_html_e( 'It cannot change site settings, plugins or users, or edit posts and pages.', 'modula-best-grid-gallery' ); ?></p>
+			<fieldset style="margin: 0 0 1em;">
+				<legend><strong><?php esc_html_e( 'This connection may', 'modula-best-grid-gallery' ); ?></strong></legend>
+				<p>
+					<label>
+						<input type="radio" name="access" value="<?php echo esc_attr( Connections::ACCESS_READ_WRITE ); ?>" checked />
+						<?php esc_html_e( 'Read & write: everything listed above.', 'modula-best-grid-gallery' ); ?>
+					</label>
+				</p>
+				<p>
+					<label>
+						<input type="radio" name="access" value="<?php echo esc_attr( Connections::ACCESS_READ_ONLY ); ?>" />
+						<?php esc_html_e( 'Read only: list and read galleries, albums and media, without changing anything.', 'modula-best-grid-gallery' ); ?>
+					</label>
+				</p>
+			</fieldset>
 			<p>
 				<?php
 				/* translators: %s: display name of the signed-in administrator */

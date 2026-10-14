@@ -3,11 +3,14 @@
  * OAuth access tokens on the MCP endpoint (ADR 0044).
  *
  * On the adapter's default MCP route only, a valid Bearer token authenticates the request
- * as the Modula agent, so Agent_Access contains it like any agent credential. On every
- * other route a Bearer token authenticates nothing. A 401 from the MCP route carries the
- * challenge that leads clients to the protected-resource metadata.
+ * as the Modula agent, so Agent_Access contains it like any agent credential, and limits it
+ * to reads when its grant is read-only. On every other route a Bearer token authenticates
+ * nothing. A 401 from the MCP route carries the challenge that leads clients to the
+ * protected-resource metadata.
  */
 namespace Modula\V2\Mcp;
+
+use Modula\V2\Abilities\Agent_Access;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,11 +47,14 @@ final class Bearer_Auth {
 		if ( null === $token || ! self::is_oauth_route( self::requested_route() ) ) {
 			return $result;
 		}
-		$agent = Oauth_Grants::authenticate( $token );
-		if ( is_wp_error( $agent ) ) {
-			return new \WP_Error( self::INVALID_TOKEN, $agent->get_error_message(), array( 'status' => 401 ) );
+		$grant = Oauth_Grants::authenticate( $token );
+		if ( is_wp_error( $grant ) ) {
+			return new \WP_Error( self::INVALID_TOKEN, $grant->get_error_message(), array( 'status' => 401 ) );
 		}
-		wp_set_current_user( $agent );
+		if ( Connections::ACCESS_READ_ONLY === $grant['access'] ) {
+			Agent_Access::restrict_to_reads();
+		}
+		wp_set_current_user( $grant['user'] );
 		return true;
 	}
 

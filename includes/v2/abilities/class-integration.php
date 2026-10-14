@@ -50,7 +50,9 @@ final class Integration {
 	 *
 	 * The adapter auto-discovers resources and prompts, but not tools. Exposure reads
 	 * the `mcp.public` meta set at registration, so this list and the generic
-	 * discover-abilities tool make the same decision.
+	 * discover-abilities tool make the same decision. A read-only connection's tools/list
+	 * drops writes (tools_list()); discover-abilities has no filter and still names them,
+	 * but calling one is refused.
 	 *
 	 * @param mixed $config Default server configuration; another filter may have broken its shape.
 	 * @return mixed The configuration, unchanged when it has no tools list.
@@ -69,7 +71,7 @@ final class Integration {
 	}
 
 	/**
-	 * Lists Modula tools without their output schema.
+	 * Lists Modula tools without their output schema, and only reads on a read-only connection.
 	 *
 	 * Output schemas were about 90% of a 2.4 MB tools/list, which clients such as
 	 * Cursor fail to load. Calls still return structured results. The output schema
@@ -83,14 +85,20 @@ final class Integration {
 	 */
 	public static function tools_list( array $tools, $server, $schema ): array {
 		foreach ( $tools as $index => $tool ) {
-			if ( ! self::tool_ability( $server, $tool->getName() ) ) {
+			$ability = self::tool_ability( $server, $tool->getName() );
+			if ( ! $ability ) {
+				continue;
+			}
+			if ( ! Agent_Access::allows( $ability ) ) {
+				unset( $tools[ $index ] );
 				continue;
 			}
 			$data = (array) $tool->jsonSerialize();
 			unset( $data['outputSchema'] );
 			$tools[ $index ] = $schema->fromArray( \WP\McpSchema\Record\Tool::class, $data );
 		}
-		return $tools;
+		// Reindexed, so a list with removed tools still encodes as a JSON array.
+		return array_values( $tools );
 	}
 
 	/**
@@ -225,7 +233,7 @@ final class Integration {
 			$readonly                          = ! Contract::is_mutation( $name );
 			$definition['category']            = self::CATEGORY;
 			$definition['execute_callback']    = $callbacks[ $name ];
-			$definition['permission_callback'] = Agent_Access::explain_refusal( isset( $row['permission'] ) ? $row['permission'] : array( self::class, 'can_discover' ) );
+			$definition['permission_callback'] = Agent_Access::explain_refusal( isset( $row['permission'] ) ? $row['permission'] : array( self::class, 'can_discover' ), $readonly );
 			if ( ! $readonly || ! empty( $row['outcome'] ) || Catalog::requires_compatible_pro( $name ) ) {
 				$definition['ability_class'] = Outcome_Ability::class;
 			}
@@ -320,6 +328,10 @@ final class Integration {
 	public static function currently_executable( string $name ): bool {
 		$row = self::operation( $name );
 		if ( ! $row || ! Providers::executable( $name ) || ! wp_get_ability( $name ) || Availability::blockers( $name ) ) {
+			return false;
+		}
+		// A read-only OAuth connection runs no writes, so discovery must not offer them.
+		if ( Contract::is_mutation( $name ) && ! Agent_Access::writes_allowed() ) {
 			return false;
 		}
 		foreach ( $row['gates'] ?? array() as $gate ) {

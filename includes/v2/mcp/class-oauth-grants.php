@@ -23,8 +23,9 @@ final class Oauth_Grants {
 	public const GRANT_TYPES = array( 'authorization_code', 'refresh_token' );
 
 	/**
-	 * Option per grant: array{client_id:string,approver:int,created:int,token_hash:string,
-	 * token_expires:int,refresh_hash:string,refresh_expires:int}.
+	 * Option per grant: array{client_id:string,approver:int,access:string,created:int,token_hash:string,
+	 * token_expires:int,refresh_hash:string,refresh_expires:int}. `access` is a Connections::ACCESS_*
+	 * value; grants made before it existed have none and are read & write.
 	 */
 	public const GRANT_PREFIX = 'modula_mcp_oauth_grant_';
 
@@ -48,19 +49,21 @@ final class Oauth_Grants {
 	private const LAST_USED_PRECISION = MINUTE_IN_SECONDS;
 
 	/**
-	 * Issues a single-use authorization code bound to the request and its approver.
+	 * Issues a single-use authorization code bound to the request, its approver and the access they chose.
 	 *
 	 * @param array{client_id:string,redirect_uri:string,code_challenge:string} $request  Validated authorization request.
 	 * @param int                                                                $approver Administrator who approved it.
+	 * @param string                                                             $access   Validated Connections::ACCESS_* value.
 	 * @return string|\WP_Error
 	 */
-	public static function issue_code( array $request, int $approver ) {
+	public static function issue_code( array $request, int $approver, string $access ) {
 		$code   = bin2hex( random_bytes( 32 ) );
 		$issued = array(
 			'client_id'      => $request['client_id'],
 			'redirect_uri'   => $request['redirect_uri'],
 			'code_challenge' => $request['code_challenge'],
 			'approver'       => $approver,
+			'access'         => $access,
 			'expires'        => time() + self::CODE_TTL,
 		);
 		if ( ! set_transient( self::CODE_PREFIX . self::hash( $code ), $issued, self::CODE_TTL ) ) {
@@ -93,7 +96,7 @@ final class Oauth_Grants {
 		if ( ! Agent::user_id() ) {
 			return self::agent_missing( 'server_error', 500 );
 		}
-		return self::create_grant( $client_id, $issued['approver'] );
+		return self::create_grant( $client_id, $issued['approver'], self::access_of( $issued ) );
 	}
 
 	/**
@@ -164,10 +167,10 @@ final class Oauth_Grants {
 	}
 
 	/**
-	 * The user an access token acts as: always the Modula agent.
+	 * The user an access token acts as, always the Modula agent, and its grant's access.
 	 *
 	 * @param string $token Access token from the Bearer header.
-	 * @return int|\WP_Error
+	 * @return array{user:int,access:string}|\WP_Error
 	 */
 	public static function authenticate( string $token ) {
 		$found = self::find_by_token( $token, 'token_hash' );
@@ -183,14 +186,17 @@ final class Oauth_Grants {
 			return self::agent_missing( 'modula_mcp_oauth_agent_missing', 401 );
 		}
 		self::record_use( $found['id'] );
-		return $agent;
+		return array(
+			'user'   => $agent,
+			'access' => self::access_of( $found['grant'] ),
+		);
 	}
 
 	/**
 	 * Live grants for the connections list: no hashes, no secrets. Grants that already
 	 * ended, but that prune has not removed yet, are left out.
 	 *
-	 * @return array<string,array{client_id:string,approver:int,created:int,last_used:int|null}> Keyed by grant id.
+	 * @return array<string,array{client_id:string,approver:int,access:string,created:int,last_used:int|null}> Keyed by grant id.
 	 */
 	public static function live(): array {
 		$last_used = self::last_used();
@@ -203,6 +209,7 @@ final class Oauth_Grants {
 			$live[ $id ] = array(
 				'client_id' => $grant['client_id'],
 				'approver'  => $grant['approver'],
+				'access'    => self::access_of( $grant ),
 				'created'   => $grant['created'],
 				'last_used' => isset( $last_used[ $id ] ) ? (int) $last_used[ $id ] : null,
 			);
@@ -282,6 +289,16 @@ final class Oauth_Grants {
 	}
 
 	/**
+	 * A code's or grant's access; those made before access existed are read & write.
+	 *
+	 * @param array<string,mixed> $record Issued code or grant.
+	 */
+	private static function access_of( array $record ): string {
+		$access = $record['access'] ?? null;
+		return in_array( $access, Connections::ACCESS_LEVELS, true ) ? $access : Connections::ACCESS_READ_WRITE;
+	}
+
+	/**
 	 * A deleted user, or one without `manage_options`, can no longer stand behind a connection.
 	 *
 	 * @param int $approver Administrator recorded on the grant or code.
@@ -316,7 +333,7 @@ final class Oauth_Grants {
 	 * Removes the code so no other request can use it; null when it is unknown, taken or expired.
 	 *
 	 * @param string $code Authorization code.
-	 * @return array{client_id:string,redirect_uri:string,code_challenge:string,approver:int,expires:int}|null
+	 * @return array{client_id:string,redirect_uri:string,code_challenge:string,approver:int,access?:string,expires:int}|null
 	 */
 	private static function claim_code( string $code ): ?array {
 		if ( 1 !== preg_match( '/^[a-f0-9]{64}$/', $code ) ) {
@@ -352,14 +369,16 @@ final class Oauth_Grants {
 	/**
 	 * @param string $client_id Client the grant is for.
 	 * @param int    $approver  Administrator who approved it.
+	 * @param string $access    Connections::ACCESS_* value they chose; refreshes keep it.
 	 * @return array{access_token:string,token_type:string,expires_in:int,refresh_token:string}|\WP_Error
 	 */
-	private static function create_grant( string $client_id, int $approver ) {
+	private static function create_grant( string $client_id, int $approver, string $access ) {
 		$id      = bin2hex( random_bytes( 8 ) );
 		$rotated = self::with_new_tokens(
 			array(
 				'client_id' => $client_id,
 				'approver'  => $approver,
+				'access'    => $access,
 				'created'   => time(),
 			)
 		);

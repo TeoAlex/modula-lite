@@ -31,6 +31,9 @@ final class Agent_Access {
 	 */
 	private static $frames = array();
 
+	/** Whether this request came through a read-only OAuth connection; it lasts the PHP request. */
+	private static $reads_only = false;
+
 	public static function boot(): void {
 		// Before callbacks runs ahead of the route and tool permission checks; after callbacks runs whatever the callback returned.
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'enter' ), 5, 3 );
@@ -60,16 +63,42 @@ final class Agent_Access {
 		return in_array( $post_type, self::POST_TYPES, true ) ? $caps : array( 'do_not_allow' );
 	}
 
+	/** Limits this request to Modula tools annotated read-only; called for a read-only OAuth grant. */
+	public static function restrict_to_reads(): void {
+		self::$reads_only = true;
+	}
+
+	/** False on a read-only connection; Modula writes are then neither listed nor run. */
+	public static function writes_allowed(): bool {
+		return ! self::$reads_only;
+	}
+
+	/** Whether this request may list and run an ability: a read-only connection runs reads only. */
+	public static function allows( \WP_Ability $ability ): bool {
+		return true === ( $ability->get_meta_item( 'annotations', array() )['readonly'] ?? null ) || self::writes_allowed();
+	}
+
 	/**
 	 * Wraps an ability permission callback so a refusal tells the agent's client why.
 	 *
-	 * The callback still decides; only a `false` for the Modula agent becomes an explanation,
-	 * which the MCP Adapter shows instead of a bare "Permission denied".
+	 * A write on a read-only connection is refused first. This is the gate for every route
+	 * to the ability, direct or through execute-ability; allows() only shapes listing and
+	 * the capability grant. Otherwise the callback decides; only a `false` for the Modula
+	 * agent becomes an explanation, which the MCP Adapter shows instead of a bare
+	 * "Permission denied".
 	 *
 	 * @param callable $permission Ability permission callback.
+	 * @param bool     $is_read    Whether the ability only reads; registration sets its readonly annotation from the same value.
 	 */
-	public static function explain_refusal( callable $permission ): callable {
-		return static function ( $input = null ) use ( $permission ) {
+	public static function explain_refusal( callable $permission, bool $is_read ): callable {
+		return static function ( $input = null ) use ( $permission, $is_read ) {
+			if ( ! $is_read && ! self::writes_allowed() ) {
+				return new \WP_Error(
+					'modula_agent_read_only',
+					__( 'This connection is read-only: the administrator who connected it allowed reading Modula galleries, albums and media, not changing them. To make changes, connect again and choose Read & write.', 'modula-best-grid-gallery' ),
+					array( 'status' => 403 )
+				);
+			}
 			$allowed = call_user_func( $permission, $input );
 			if ( false !== $allowed || ! Agent::is_agent( get_current_user_id() ) ) {
 				return $allowed;
@@ -114,7 +143,8 @@ final class Agent_Access {
 			self::$frames[] = false;
 			return new \WP_Error( 'modula_agent_mcp_only', __( 'The Modula agent can only use Modula tools through MCP.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
 		}
-		self::$frames[] = null !== self::called_ability( Adapter::default_server(), $request );
+		$ability        = self::called_ability( Adapter::default_server(), $request );
+		self::$frames[] = null !== $ability && self::allows( $ability );
 		return $response;
 	}
 
