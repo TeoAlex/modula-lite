@@ -212,6 +212,94 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 		expect(discovered.abilities.map((row) => row.name)).toContain(
 			'modula/create-gallery'
 		);
+		const listed = await mcp(page, 'tools/list', {}, session);
+		expect(listed.status).toBe(200);
+		const tools = listed.body.result.tools;
+		const toolNames = tools.map((tool) => tool.name);
+		expect(toolNames).toEqual(
+			expect.arrayContaining([
+				'mcp-adapter-discover-abilities',
+				'mcp-adapter-get-ability-info',
+				'mcp-adapter-execute-ability',
+			])
+		);
+		// The adapter names a tool after its ability, with the namespace slash as a dash.
+		const toolName = (ability) => ability.replace('/', '-');
+		// One direct tool per MCP-public Modula ability, as the adapter decides exposure.
+		// `modula-e2e-*` tools are runner fixture probes, not Modula abilities.
+		const modulaTools = tools.filter(
+			(tool) =>
+				tool.name.startsWith('modula-') &&
+				!tool.name.startsWith('modula-e2e-')
+		);
+		expect(modulaTools.map((tool) => tool.name).sort()).toEqual(
+			discovered.abilities
+				.map((row) => row.name)
+				.filter((name) => name.startsWith('modula/'))
+				.map(toolName)
+				.sort()
+		);
+		const readonlyByTool = new Map(
+			discoveredOperations.map((row) => [
+				toolName(row.name),
+				row.readonly,
+			])
+		);
+		for (const tool of modulaTools) {
+			expect([
+				tool.name,
+				Boolean(tool.annotations?.readOnlyHint),
+			]).toEqual([tool.name, readonlyByTool.get(tool.name)]);
+		}
+		const annotationsOf = (name) =>
+			modulaTools.find((tool) => tool.name === name).annotations;
+		expect(annotationsOf('modula-read-gallery')).toMatchObject({
+			readOnlyHint: true,
+			destructiveHint: false,
+			idempotentHint: true,
+		});
+		expect(annotationsOf('modula-trash-gallery')).toMatchObject({
+			readOnlyHint: false,
+			destructiveHint: true,
+			idempotentHint: true,
+		});
+		const directRead = toolData(
+			await mcp(
+				page,
+				'tools/call',
+				{
+					name: 'modula-read-gallery',
+					arguments: { id: result.id, per_page: 1 },
+				},
+				session
+			)
+		);
+		expectRetainedReadPayload(directRead);
+		expect(directRead).toEqual(
+			await native(page, names[2], { id: result.id, per_page: 1 })
+		);
+		if (process.env.MODULA_E2E_MODE === 'lite') {
+			// A locked premium ability stays listed and answers with its explanation.
+			const locked = toolData(
+				await mcp(
+					page,
+					'tools/call',
+					{
+						name: 'modula-read-watermark-state',
+						arguments: {
+							id: result.id,
+							attachment_id: catalog.attachments[0].id,
+						},
+					},
+					session
+				)
+			);
+			expect(locked).toMatchObject({
+				operation: 'modula/read-watermark-state',
+				status: 'rejected',
+				code: 'feature_unavailable',
+			});
+		}
 		const info = toolData(
 			await mcp(
 				page,
@@ -268,6 +356,8 @@ test('official MCP discovery, schemas and execution reach the same Beta reads', 
 				{
 					initialized: initialized.body,
 					discovered,
+					tools,
+					directRead,
 					info,
 					executed,
 					classic,

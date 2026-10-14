@@ -267,6 +267,15 @@ Initialize the MCP session, then use the adapter's default server tools:
 
 Use the same execution tool with `ability_name: "modula/discover"` and
 `parameters: {"page":1,"per_page":20}` for Modula feature/operation discovery.
+
+Each MCP-exposed Modula ability is also listed in `tools/list` as its own
+direct tool. The tool name is the ability name with a hyphen in place of the
+slash: `modula/read-gallery` becomes `modula-read-gallery`. A direct tool takes
+the ability's input as its arguments, for example
+`{"id":123,"page":1,"per_page":20}`, and carries Modula's read-only,
+destructive and idempotent annotations. Locked premium abilities stay listed
+and answer with their explanation. Abilities that are unavailable on the site,
+such as Folders operations without their dependency, are not listed.
 The default server's tools are a transport layer; their hyphenated names do not
 replace Modula's stable slash-separated native ability names. Modula separately
 declares native REST visibility (`show_in_rest`) and official MCP exposure

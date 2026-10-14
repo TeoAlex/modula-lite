@@ -217,6 +217,26 @@ test('official MCP preserves validation, conflicts and recoverable uncertain out
 				session
 			)
 		).toEqual(created);
+		const directInput = {
+			...result.input,
+			request_id: prefix + 'mcp-direct',
+			title: prefix + 'mcp-direct',
+		};
+		const directCreated = toolData(
+			await mcp(
+				page,
+				'tools/call',
+				{ name: 'modula-create-gallery', arguments: directInput },
+				session
+			)
+		);
+		expect(directCreated.status).toBe('succeeded');
+		expect(directCreated.gallery.id).toBeGreaterThan(0);
+		expect(
+			await native(page, 'modula/recover-request', {
+				request_id: directInput.request_id,
+			})
+		).toEqual(directCreated);
 		const faultyInput = {
 			...result.input,
 			request_id: prefix + 'http-output',

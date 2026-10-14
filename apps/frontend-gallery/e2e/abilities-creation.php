@@ -44,7 +44,7 @@ $creator  = wp_get_ability( 'modula/create-gallery' );
 $recovery = wp_get_ability( 'modula/recover-request' );
 modula_creation_assert( $creator && $recovery, 'Beta creation and request recovery must be registered.' );
 $prefix   = $run . '-' . getenv( 'MODULA_E2E_MODE' ) . '-';
-$suffixes = array( 'draft', 'publish', 'mcp', 'concurrent', 'lost', 'output', 'interrupt', 'active', 'invalid', 'crash', 'http-output' );
+$suffixes = array( 'draft', 'publish', 'mcp', 'mcp-direct', 'concurrent', 'lost', 'output', 'interrupt', 'active', 'invalid', 'crash', 'http-output' );
 update_option(
 	'modula_e2e_ability_requests_' . $run,
 	array_unique(

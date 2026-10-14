@@ -13,6 +13,7 @@ final class Integration {
 	public const DISCOVER       = 'modula/discover';
 	public const LIST_GALLERIES = 'modula/list-galleries';
 	public const READ_GALLERY   = 'modula/read-gallery';
+	public const CATEGORY       = 'modula';
 
 	public static function init(): void {
 		if ( ! function_exists( 'wp_register_ability' ) || ! function_exists( 'wp_register_ability_category' ) || ! function_exists( 'wp_get_ability' ) ) {
@@ -39,6 +40,37 @@ final class Integration {
 		add_action( 'modula_abilities_cleanup', array( Requests::class, 'cleanup' ) );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
+		add_filter( 'mcp_adapter_default_server_config', array( __CLASS__, 'server_config' ) );
+	}
+
+	/**
+	 * Lists each MCP-public Modula ability as a direct tool on the adapter's default server.
+	 *
+	 * The adapter auto-discovers resources and prompts, but not tools. Exposure reads
+	 * the `mcp.public` meta set at registration, so this list and the generic
+	 * discover-abilities tool make the same decision.
+	 *
+	 * @param mixed $config Default server configuration; another filter may have broken its shape.
+	 * @return mixed The configuration, unchanged when it has no tools list.
+	 */
+	public static function server_config( $config ) {
+		if ( ! is_array( $config ) || ! is_array( $config['tools'] ?? null ) ) {
+			return $config;
+		}
+		// wp_get_abilities() filters by category and meta only from WP 7.1; earlier versions ignore its $args.
+		foreach ( wp_get_abilities() as $name => $ability ) {
+			if ( self::is_mcp_tool( $ability ) && ! in_array( $name, $config['tools'], true ) ) {
+				$config['tools'][] = $name;
+			}
+		}
+		return $config;
+	}
+
+	private static function is_mcp_tool( \WP_Ability $ability ): bool {
+		$mcp = $ability->get_meta_item( 'mcp', array() );
+		return self::CATEGORY === $ability->get_category()
+			&& true === ( $mcp['public'] ?? null )
+			&& 'tool' === ( $mcp['type'] ?? null );
 	}
 
 	public static function abilities(): array {
@@ -123,7 +155,7 @@ final class Integration {
 
 	public static function register_category(): void {
 		wp_register_ability_category(
-			'modula',
+			self::CATEGORY,
 			array(
 				'label'       => __( 'Modula', 'modula-best-grid-gallery' ),
 				'description' => __( 'Discover and administer Beta galleries.', 'modula-best-grid-gallery' ),
@@ -140,7 +172,7 @@ final class Integration {
 			}
 			$row                               = isset( $table[ $name ] ) ? $table[ $name ] : array();
 			$readonly                          = ! Contract::is_mutation( $name );
-			$definition['category']            = 'modula';
+			$definition['category']            = self::CATEGORY;
 			$definition['execute_callback']    = $callbacks[ $name ];
 			$definition['permission_callback'] = isset( $row['permission'] ) ? $row['permission'] : array( self::class, 'can_discover' );
 			if ( ! $readonly || ! empty( $row['outcome'] ) || Catalog::requires_compatible_pro( $name ) ) {
