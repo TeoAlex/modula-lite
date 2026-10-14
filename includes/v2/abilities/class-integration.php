@@ -46,13 +46,16 @@ final class Integration {
 	}
 
 	/**
-	 * Lists each MCP-public Modula ability as a direct tool on the adapter's default server.
+	 * Lists each MCP-public Modula ability as a direct tool on the adapter's default server,
+	 * and describes the server with Modula's initialize instructions.
 	 *
 	 * The adapter auto-discovers resources and prompts, but not tools. Exposure reads
 	 * the `mcp.public` meta set at registration, so this list and the generic
 	 * discover-abilities tool make the same decision. A read-only connection's tools/list
 	 * drops writes (tools_list()); discover-abilities has no filter and still names them,
-	 * but calling one is refused.
+	 * but calling one is refused. The adapter sends the server description as the
+	 * initialize instructions. Modula replaces the adapter's generic description on purpose,
+	 * because the instructions describe the tools listed here.
 	 *
 	 * @param mixed $config Default server configuration; another filter may have broken its shape.
 	 * @return mixed The configuration, unchanged when it has no tools list.
@@ -67,6 +70,7 @@ final class Integration {
 				$config['tools'][] = $name;
 			}
 		}
+		$config['server_description'] = Server_Instructions::text( $config['tools'] );
 		return $config;
 	}
 
