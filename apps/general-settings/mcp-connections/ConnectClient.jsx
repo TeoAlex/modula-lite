@@ -14,6 +14,7 @@ import styles from './McpConnectionsPanel.module.scss';
  * @property {string}                             label        Client name.
  * @property {Array<{text:string, code?:string}>} steps        OAuth steps for this site.
  * @property {boolean}                            cloud        Connects from the provider's servers; needs a public HTTPS site.
+ * @property {?string}                            install_url  One-click install link carrying only the URL, or null.
  * @property {boolean}                            has_fallback Whether a Password connection can be made for it.
  */
 
@@ -76,7 +77,7 @@ export default function ConnectClient({ clients, oauthReady, passwordReady }) {
 }
 
 /**
- * One client's tab: its sign-in steps, then its password fallback.
+ * One client's tab: its install link when it has one, its sign-in steps, then its password fallback.
  *
  * @param {Object}    props
  * @param {McpClient} props.client        Client shown in the tab.
@@ -100,6 +101,25 @@ function ClientSteps({ client, create, passwordReady }) {
 						client.label
 					)}
 				</Notice>
+			)}
+			{client.install_url && (
+				<>
+					<div className={styles.buttons}>
+						<Button variant="primary" href={client.install_url}>
+							{sprintf(
+								/* translators: %s: AI client name, such as Cursor */
+								__('Add to %s', 'modula-best-grid-gallery'),
+								client.label
+							)}
+						</Button>
+					</div>
+					<p className={styles.muted}>
+						{__(
+							'The button does step 1 for you. Then continue with the steps below to sign in.',
+							'modula-best-grid-gallery'
+						)}
+					</p>
+				</>
 			)}
 			<ol className={styles.steps}>
 				{client.steps.map((step) => (

@@ -22,10 +22,12 @@ final class Clients {
 	 * - `steps` builds the OAuth steps, each `{text, code?}`, from the endpoint and server name.
 	 * - `cloud` marks clients that connect from their provider's servers and need a public HTTPS site.
 	 * - `fallback` builds the Password connection config, or is null for a client that signs in only.
+	 * - `install` builds a one-click install link from the endpoint and server name, or is null.
+	 *   The link carries only the URL; the client signs in through OAuth on first use.
 	 *
 	 * Built per call, not cached, so labels follow the current locale.
 	 *
-	 * @return array<string,array{label:string,steps:callable,cloud:bool,fallback:?callable}>
+	 * @return array<string,array{label:string,steps:callable,cloud:bool,fallback:?callable,install:?callable}>
 	 */
 	private static function definitions(): array {
 		return array(
@@ -34,50 +36,58 @@ final class Clients {
 				'steps'    => array( self::class, 'claude_code_steps' ),
 				'cloud'    => false,
 				'fallback' => array( self::class, 'claude_code_config' ),
+				'install'  => null,
 			),
 			self::CLAUDE_DESKTOP => array(
 				'label'    => __( 'Claude.ai & Claude Desktop', 'modula-best-grid-gallery' ),
 				'steps'    => array( self::class, 'claude_desktop_steps' ),
 				'cloud'    => true,
 				'fallback' => array( self::class, 'claude_desktop_config' ),
+				'install'  => null,
 			),
 			self::CHATGPT        => array(
 				'label'    => __( 'ChatGPT', 'modula-best-grid-gallery' ),
 				'steps'    => array( self::class, 'chatgpt_steps' ),
 				'cloud'    => true,
 				'fallback' => null,
+				'install'  => null,
 			),
 			self::CURSOR         => array(
 				'label'    => __( 'Cursor', 'modula-best-grid-gallery' ),
 				'steps'    => array( self::class, 'cursor_steps' ),
 				'cloud'    => false,
 				'fallback' => array( self::class, 'cursor_config' ),
+				'install'  => array( self::class, 'cursor_install_url' ),
 			),
 			self::VSCODE         => array(
 				'label'    => __( 'VS Code', 'modula-best-grid-gallery' ),
 				'steps'    => array( self::class, 'vscode_steps' ),
 				'cloud'    => false,
 				'fallback' => array( self::class, 'vscode_config' ),
+				'install'  => array( self::class, 'vscode_install_url' ),
 			),
 			self::CODEX          => array(
 				'label'    => __( 'Codex', 'modula-best-grid-gallery' ),
 				'steps'    => array( self::class, 'codex_steps' ),
 				'cloud'    => false,
 				'fallback' => array( self::class, 'codex_config' ),
+				'install'  => null,
 			),
 			self::OTHER          => array(
 				'label'    => __( 'Other', 'modula-best-grid-gallery' ),
 				'steps'    => array( self::class, 'other_steps' ),
 				'cloud'    => false,
 				'fallback' => array( self::class, 'other_config' ),
+				'install'  => null,
 			),
 		);
 	}
 
 	/**
-	 * What the panel shows per client: its OAuth steps for this site and whether it has a password fallback.
+	 * What the panel shows per client: its OAuth steps for this site, its install link (null when it has none)
+	 * and whether it has a password fallback.
 	 *
-	 * @return array<int,array{id:string,label:string,steps:array<int,array{text:string,code?:string}>,cloud:bool,has_fallback:bool}>
+	 * @return array<int,array{id:string,label:string,steps:array<int,array{text:string,code?:string}>,cloud:bool,install_url:?string,has_fallback:bool}>
 	 */
 	public static function options(): array {
 		$endpoint = Adapter::endpoint();
@@ -89,6 +99,7 @@ final class Clients {
 				'label'        => $definition['label'],
 				'steps'        => call_user_func( $definition['steps'], $endpoint, $name ),
 				'cloud'        => $definition['cloud'],
+				'install_url'  => null === $definition['install'] ? null : call_user_func( $definition['install'], $endpoint, $name ),
 				'has_fallback' => null !== $definition['fallback'],
 			);
 		}
@@ -230,6 +241,42 @@ final class Clients {
 			self::step( __( 'Start the server. When VS Code asks to sign in, allow it.', 'modula-best-grid-gallery' ) ),
 			self::sign_in_step(),
 		);
+	}
+
+	/**
+	 * Cursor's MCP install deeplink: the server name and the base64 of `{url}`.
+	 *
+	 * @param string $endpoint MCP endpoint.
+	 * @param string $name     Server name.
+	 * @return string `cursor://` deeplink.
+	 */
+	private static function cursor_install_url( string $endpoint, string $name ): string {
+		$config = base64_encode( (string) wp_json_encode( array( 'url' => $endpoint ), JSON_UNESCAPED_SLASHES ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Cursor's deeplink format.
+		return 'cursor://anysphere.cursor-deeplink/mcp/install?' . http_build_query(
+			array(
+				'name'   => $name,
+				'config' => $config,
+			),
+			'',
+			'&',
+			PHP_QUERY_RFC3986
+		);
+	}
+
+	/**
+	 * VS Code's MCP install URL: the URL-encoded `{name, type, url}`.
+	 *
+	 * @param string $endpoint MCP endpoint.
+	 * @param string $name     Server name.
+	 * @return string `vscode:` install URL.
+	 */
+	private static function vscode_install_url( string $endpoint, string $name ): string {
+		$server = array(
+			'name' => $name,
+			'type' => 'http',
+			'url'  => $endpoint,
+		);
+		return 'vscode:mcp/install?' . rawurlencode( (string) wp_json_encode( $server, JSON_UNESCAPED_SLASHES ) );
 	}
 
 	/**
