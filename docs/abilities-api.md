@@ -2,8 +2,9 @@
 
 WordPress 6.9 introduced the native Abilities API. Modula registers this optional
 integration only when WordPress supplies the API. Normal gallery administration
-and rendering continue without it. MCP is optional and installed separately;
-Modula does not bundle a transport or create credentials.
+and rendering continue without it. MCP is optional: the official MCP adapter is
+the transport and is installed separately. Modula connects AI clients to it as a
+contained Modula agent; see [Connecting AI clients](#connecting-ai-clients-mcp-connections).
 
 ## Registered operations
 
@@ -241,15 +242,141 @@ if ( is_wp_error( $gallery ) ) {
 
 The target ID is illustrative. The native path requires no MCP plugin.
 
-## Official MCP adapter connection
+## Connecting AI clients (MCP Connections)
 
-Install and activate the [official WordPress MCP adapter](https://github.com/WordPress/mcp-adapter)
-separately. Its default HTTP endpoint is
-`https://YOUR-SITE/wp-json/mcp/mcp-adapter-default-server`. Connect using the
-acting WordPress user's authentication, for example a WordPress Application
-Password over HTTPS. Follow the adapter's transport/authentication documentation
-for the client in use. No gallery password or Modula license key authenticates
-this connection.
+Administrators connect AI clients under **Modula → Settings → AI → MCP
+Connections**. The panel lists its requirements first: WordPress 6.9 or newer, a
+single site (multisite is not supported yet), and the
+[official MCP adapter](https://github.com/WordPress/mcp-adapter), which
+**Install & activate** (or **Activate**) sets up. Administrators without
+`install_plugins` get a link to the adapter on wordpress.org instead.
+
+Every connection uses the adapter's default endpoint,
+`https://YOUR-SITE/wp-json/mcp/mcp-adapter-default-server`, and acts as the
+**Modula agent**, never as the administrator who set it up. No gallery password
+or Modula license key authenticates a connection.
+
+### Connect by URL (sign in)
+
+Choose the client's tab under **Connect a client**: Claude Code, Claude.ai &
+Claude Desktop, ChatGPT, Cursor, VS Code, Codex or Other. Each tab gives the
+endpoint and the client's own steps for adding a remote MCP server. Cursor and VS
+Code also have an **Add to Cursor** / **Add to VS Code** link. The link carries
+only the URL, never a password or token.
+
+The site is its own OAuth authorization server. A client that gets the 401
+challenge finds `/.well-known/oauth-protected-resource` and
+`/.well-known/oauth-authorization-server`, registers (dynamic client registration
+or a client ID metadata document) and opens the consent screen:
+
+1. A signed-out administrator logs in first. Only an administrator can approve.
+2. The screen names the client, where it will return and, for a metadata
+   document, which host publishes its name.
+3. The administrator chooses **Read & write** (galleries, albums, media and
+   uploads) or **Read only** (list and read galleries, albums and media), then
+   allows or denies.
+
+Access tokens last one hour and refresh tokens 30 days; clients refresh on their
+own, and a refresh replaces both. A connection ends when it is disconnected,
+when the client revokes its token, or when the approving administrator can no
+longer approve connections (for example after being demoted). The next call then
+gets 401 and the client must sign in again.
+
+A read-only connection lists only read-only tools, and a write is refused both as
+a direct tool and through `mcp-adapter-execute-ability`.
+
+### Password connections (fallback)
+
+For clients that cannot sign in, such as Claude Desktop with a local site or a
+script, **Use a password instead** creates an Application Password for the
+Modula agent and shows a ready-made config for the chosen client:
+
+| Client         | Config                                                                            |
+| -------------- | --------------------------------------------------------------------------------- |
+| Claude Code    | `claude mcp add --transport http … --header "Authorization: Basic …"`             |
+| Codex          | `[mcp_servers.…]` in `config.toml` with `url` and `http_headers.Authorization`    |
+| Cursor         | `mcpServers` JSON with `url` and `headers.Authorization`                          |
+| VS Code        | `servers` JSON with `type: http`, `url` and `headers.Authorization`               |
+| Claude Desktop | `mcpServers` stdio entry running `npx -y @automattic/mcp-wordpress-remote@latest` |
+| Other          | Endpoint, username, password and `Authorization` header value                     |
+
+The password is shown once and never stored for display again. Application
+Passwords must be available: HTTPS, or a site whose environment type is `local`,
+and not turned off by a filter or plugin. Password connections always have read
+and write access.
+
+### What the Modula agent can do
+
+The Modula agent is a dedicated user with the `modula_agent` role, created when
+the first connection is made. It works only through the MCP endpoint and only
+while a Modula tool runs. Its capabilities then cover Modula galleries, albums,
+presets and attachments, plus `upload_files`.
+
+- It never gets `manage_options` or `activate_plugins`, so site-wide Modula
+  settings and extension toggles are refused with an explanation.
+- It cannot read or change posts, pages, users or other core content. Its
+  credentials are refused outside the MCP endpoint, including core REST and
+  XML-RPC.
+- The adapter's own tools still work for the agent, limited to Modula abilities.
+
+Administrators who use the adapter directly with their own credentials are not
+the Modula agent and keep their own capabilities.
+
+On `initialize`, the default server's instructions tell the model to start with
+`modula-discover`, that gallery tools work on Beta galleries, how `request_id`
+and `modula-recover-request` work, that locked tools explain themselves and what
+the agent cannot change. They name only tools the site lists.
+
+### Connections, activity and the switch
+
+- **Allow AI clients to connect** turns every Modula connection off or on. While
+  off, the agent is refused on the MCP route, the OAuth discovery, registration,
+  token and revocation endpoints answer 404, and the consent screen explains why.
+  Grants, passwords and the agent are kept, so turning it back on restores every
+  connection. A client that stays off longer than its access token (one hour)
+  may need to sign in again.
+- **Connections** lists each signed-in client and password with its access,
+  approver or creation date and last use. **Disconnect** ends one connection
+  without affecting the others. **Regenerate** replaces a password; the old one
+  stops working at once. Revoking the password from the agent's profile also
+  removes it from the list.
+- **Activity** shows the newest 200 tool calls and connection events (connected,
+  disconnected, password regenerated, connections turned on or off) with the
+  connection, time and result. It never records arguments, results, content,
+  passwords or tokens. **Clear activity** empties it.
+
+Uninstalling Modula removes the Modula agent with its passwords, its role, every
+OAuth grant and client, the activity and the switch, so no connection keeps
+working. Content the agent created is reassigned to the administrator who
+uninstalls.
+
+### Troubleshooting
+
+- **Cloud clients** (Claude.ai, Claude Desktop custom connectors, ChatGPT)
+  connect from their provider's servers. They need a public site served over
+  HTTPS and cannot reach a local one. Use Claude Code, Cursor, VS Code or Codex
+  for a local site, or the Claude Desktop password fallback.
+- **HTTPS.** Signing in and Application Passwords both need HTTPS unless the
+  site's environment type is `local`.
+- **HTTP basic auth, WAFs and security plugins** can strip the `Authorization`
+  header or block `/.well-known/` paths. The client then keeps asking to sign in
+  or reports that it cannot find the authorization server. Allow both, or use a
+  password connection where only `/.well-known/` is blocked.
+- **Node.js.** The Claude Desktop password fallback runs the WordPress MCP proxy
+  with `npx` and needs Node.js 22 or newer. Restart Claude Desktop after saving.
+- **Tool count.** About 111 Modula tools are listed with Compatible Pro (fewer in
+  Lite, which lists locked premium tools with their explanation). Some clients,
+  notably Cursor, warn about or cap large tool lists.
+
+## Official MCP adapter connection (advanced)
+
+Advanced users can also connect to the adapter directly, without the panel, as
+their own WordPress user. Connect to
+`https://YOUR-SITE/wp-json/mcp/mcp-adapter-default-server` using the acting
+user's authentication, for example a WordPress Application Password over HTTPS,
+and follow the adapter's transport/authentication documentation for the client
+in use. Such a connection acts with that user's capabilities, not the Modula
+agent's, and is not listed in the panel or its activity.
 
 Initialize the MCP session, then use the adapter's default server tools:
 
@@ -286,8 +413,9 @@ declares native REST visibility (`show_in_rest`) and official MCP exposure
 
 For a local authenticated WP-CLI client, the adapter documents
 `wp mcp-adapter serve --server=mcp-adapter-default-server --user=YOUR-USER`.
-This identity is still subject to all target capabilities. Modula does not
-install a client proxy, change transport permissions or manage credentials.
+This identity is still subject to all target capabilities. For these direct
+connections Modula does not install a client proxy, change transport permissions
+or manage credentials.
 
 ## Verification scope
 
