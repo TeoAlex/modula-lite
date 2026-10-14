@@ -236,6 +236,21 @@ final class Oauth_Grants {
 	}
 
 	/**
+	 * Deletes every grant, refresh token, pending code and last-used date, for uninstall.
+	 * With a persistent object cache, codes never reach the options table and are not listed;
+	 * they expire within CODE_TTL and cannot be exchanged once their grant data is gone.
+	 */
+	public static function delete_all(): void {
+		foreach ( array_merge( self::option_names( self::GRANT_PREFIX ), self::option_names( self::REFRESH_PREFIX ) ) as $name ) {
+			delete_option( $name );
+		}
+		foreach ( self::option_names( '_transient_' . self::CODE_PREFIX ) as $name ) {
+			delete_transient( substr( $name, strlen( '_transient_' ) ) );
+		}
+		delete_option( self::LAST_USED_OPTION );
+	}
+
+	/**
 	 * The grant a token belongs to, when its secret hashes to the given field; expiry is the caller's.
 	 *
 	 * @param string $token Access or refresh token.

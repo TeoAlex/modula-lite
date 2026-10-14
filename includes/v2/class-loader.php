@@ -62,6 +62,8 @@ class Loader {
 		// OAuth for Direct MCP connections: discovery, consent screen, registration, tokens and Bearer auth.
 		Mcp\Oauth::boot();
 		Rest\Oauth_Controller::init();
+		// Modula's Uninstall form removes MCP credentials; uninstall.php does the same on delete.
+		Mcp\Uninstall::boot();
 
 		// WP-CLI: Gallery WP-CLI (list / Convert to new editor / Restore classic editor).
 		add_action( 'cli_init', array( Cli\Gallery_Command::class, 'register' ) );

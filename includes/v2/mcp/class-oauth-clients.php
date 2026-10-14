@@ -76,6 +76,11 @@ final class Oauth_Clients {
 		}
 	}
 
+	/** Deletes every registered client, for uninstall. */
+	public static function delete_all(): void {
+		delete_option( self::OPTION );
+	}
+
 	/** @return array{name:string,redirect_uris:string[],created:int,connected:bool}|null */
 	public static function find( string $client_id ): ?array {
 		$client = self::all()[ $client_id ] ?? null;
