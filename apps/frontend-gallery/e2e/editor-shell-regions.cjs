@@ -163,6 +163,20 @@ async function captureShellRegions(page, regions = SHELL_REGIONS) {
 	// Settle fonts and remove pointer hover so captures are comparable.
 	await page.mouse.move(0, 0);
 	await page.evaluate(() => document.fonts.ready);
+	// Let running CSS transitions (hover-out, selection) settle: mid-transition
+	// colors serialize as rgba() even at full opacity. Transitions are finite,
+	// unlike looping animations such as spinners, so waiting on them cannot hang.
+	// A cancelled transition rejects `finished` with AbortError; it is settled too.
+	await page.evaluate(() =>
+		Promise.all(
+			document
+				.getAnimations()
+				.filter(
+					(animation) => animation instanceof window.CSSTransition
+				)
+				.map((animation) => animation.finished.catch(() => null))
+		)
+	);
 	return page.evaluate(
 		({ regions: regionMap, properties }) => {
 			const visible = (el) => {
