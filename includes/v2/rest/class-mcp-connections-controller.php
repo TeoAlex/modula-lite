@@ -56,7 +56,7 @@ final class Mcp_Connections_Controller {
 					'client' => array(
 						'required' => true,
 						'type'     => 'string',
-						'enum'     => Clients::ids(),
+						'enum'     => Clients::fallback_ids(),
 					),
 				),
 			)

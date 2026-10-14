@@ -10,15 +10,19 @@ import { useAdapterAction, useMcpStatus } from './useMcpStatus';
 import ConnectClient from './ConnectClient';
 import styles from './McpConnectionsPanel.module.scss';
 
+/** Error code Oauth::unmet() reports when the site is neither HTTPS nor local. */
+const OAUTH_HTTPS_REQUIRED = 'modula_mcp_oauth_https_required';
+
+// Application Passwords only back the password fallback; signing in through OAuth works without them.
 function passwordsUnavailable(reason) {
 	if (reason === 'https_required') {
 		return __(
-			'Application Passwords need HTTPS. Serve the site over HTTPS, or mark a development site as local (WP_ENVIRONMENT_TYPE).',
+			'Password connections are unavailable: Application Passwords need HTTPS, or a site marked as local (WP_ENVIRONMENT_TYPE).',
 			'modula-best-grid-gallery'
 		);
 	}
 	return __(
-		'Application Passwords are turned off by a filter or another plugin.',
+		'Password connections are unavailable: Application Passwords are turned off by a filter or another plugin.',
 		'modula-best-grid-gallery'
 	);
 }
@@ -62,7 +66,9 @@ export default function McpConnectionsPanel() {
 					<Requirements status={status} />
 					<ConnectClient
 						clients={status.clients}
-						ready={status.can_connect}
+						endpoint={status.endpoint}
+						oauthReady={status.oauth.available}
+						passwordReady={status.can_create_password}
 					/>
 				</>
 			)}
@@ -98,19 +104,23 @@ function Requirements({ status }) {
 							)}
 				</Requirement>
 				{supportedWordPress && <AdapterRequirement status={status} />}
+				{status.oauth.reason === OAUTH_HTTPS_REQUIRED && (
+					<Requirement met={false}>
+						{__(
+							'AI clients sign in over HTTPS. Serve the site over HTTPS, or mark a development site as local (WP_ENVIRONMENT_TYPE).',
+							'modula-best-grid-gallery'
+						)}
+					</Requirement>
+				)}
 				<Requirement met={passwords.available}>
 					{passwords.available
 						? __(
-								'Application Passwords are available.',
+								'Application Passwords are available for password connections.',
 								'modula-best-grid-gallery'
 							)
 						: passwordsUnavailable(passwords.reason)}
 				</Requirement>
 			</ul>
-			<p className={styles.endpointRow}>
-				{__('MCP endpoint:', 'modula-best-grid-gallery')}{' '}
-				<code className={styles.endpoint}>{status.endpoint}</code>
-			</p>
 		</>
 	);
 }

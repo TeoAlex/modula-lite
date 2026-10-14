@@ -13,12 +13,17 @@ final class Requirements {
 	/**
 	 * Status for the current user. Reasons are codes; the panel words them.
 	 *
-	 * @return array{adapter:string,application_passwords:array{available:bool,reason:string},multisite:bool,wordpress:array{version:string,required:string},endpoint:string,can_install:bool,can_activate:bool,plugin_url:string,clients:array<int,array{id:string,label:string}>,can_connect:bool}
+	 * `oauth.reason` is the error code of what blocks signing in, or empty. `can_create_password`
+	 * says whether a Password connection, the fallback, can be created now. `clients` has the
+	 * shape Clients::options() documents.
+	 *
+	 * @return array{adapter:string,application_passwords:array{available:bool,reason:string},oauth:array{available:bool,reason:string},multisite:bool,wordpress:array{version:string,required:string},endpoint:string,can_install:bool,can_activate:bool,plugin_url:string,clients:array<int,array{id:string,label:string,steps:array<int,array{text:string,code?:string}>,cloud:bool,has_fallback:bool}>,can_create_password:bool}
 	 */
 	public static function status(): array {
 		return array(
 			'adapter'               => Adapter::state(),
 			'application_passwords' => self::application_passwords(),
+			'oauth'                 => self::oauth(),
 			'multisite'             => is_multisite(),
 			'wordpress'             => array(
 				'version'  => get_bloginfo( 'version' ),
@@ -29,7 +34,16 @@ final class Requirements {
 			'can_activate'          => current_user_can( 'activate_plugins' ),
 			'plugin_url'            => Adapter::PLUGIN_URL,
 			'clients'               => Clients::options(),
-			'can_connect'           => null === Connections::site_unmet(),
+			'can_create_password'   => null === Connections::site_unmet(),
+		);
+	}
+
+	/** @return array{available:bool,reason:string} */
+	public static function oauth(): array {
+		$unmet = Oauth::unmet();
+		return array(
+			'available' => null === $unmet,
+			'reason'    => null === $unmet ? '' : (string) $unmet->get_error_code(),
 		);
 	}
 

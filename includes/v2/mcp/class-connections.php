@@ -18,11 +18,14 @@ final class Connections {
 	 * Creates a Direct MCP connection and returns its one-time payload.
 	 *
 	 * @param string $client Client id from Clients.
-	 * @return array{id:string,client:string,endpoint:string,username:string,password:string,config:array{format:string,content:string}}|\WP_Error
+	 * @return array{id:string,client:string,endpoint:string,username:string,password:string,config:array{format:string,content:string,app:string,locations:array<string,string>,note:string}}|\WP_Error
 	 */
 	public static function create( string $client ) {
 		if ( ! Clients::exists( $client ) ) {
 			return new \WP_Error( 'modula_mcp_unknown_client', __( 'Unknown MCP client.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
+		}
+		if ( ! Clients::has_fallback( $client ) ) {
+			return new \WP_Error( 'modula_mcp_no_password_connection', __( 'This MCP client connects only by signing in; it has no password connection.', 'modula-best-grid-gallery' ), array( 'status' => 400 ) );
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to manage MCP connections.', 'modula-best-grid-gallery' ), array( 'status' => 403 ) );
