@@ -143,7 +143,12 @@ final class Oauth_Grants {
 		if ( null === $found || $found['grant']['client_id'] !== $client_id ) {
 			return true;
 		}
-		return self::revoke( $found['id'] );
+		if ( ! self::revoke( $found['id'] ) ) {
+			return false;
+		}
+		// The client disconnected itself; the connections list loses the row without anyone clicking Disconnect.
+		Activity::record( Activity::DISCONNECT, Connections::describe_grant( $client_id ) );
+		return true;
 	}
 
 	/**
@@ -167,10 +172,10 @@ final class Oauth_Grants {
 	}
 
 	/**
-	 * The user an access token acts as, always the Modula agent, and its grant's access.
+	 * The user an access token acts as, always the Modula agent, with its grant's id, client and access.
 	 *
 	 * @param string $token Access token from the Bearer header.
-	 * @return array{user:int,access:string}|\WP_Error
+	 * @return array{user:int,grant:string,client:string,access:string}|\WP_Error
 	 */
 	public static function authenticate( string $token ) {
 		$found = self::find_by_token( $token, 'token_hash' );
@@ -188,6 +193,8 @@ final class Oauth_Grants {
 		self::record_use( $found['id'] );
 		return array(
 			'user'   => $agent,
+			'grant'  => $found['id'],
+			'client' => $found['grant']['client_id'],
 			'access' => self::access_of( $found['grant'] ),
 		);
 	}
@@ -386,6 +393,7 @@ final class Oauth_Grants {
 		if ( ! Oauth_Clients::mark_connected( $client_id ) || ! self::store_tokens( $id, $rotated['grant'] ) ) {
 			return new \WP_Error( 'server_error', __( 'The connection could not be saved.', 'modula-best-grid-gallery' ), array( 'status' => 500 ) );
 		}
+		Activity::record( Activity::CONNECT, Connections::describe_grant( $client_id ) );
 		return self::token_response( $id, $rotated['secrets'] );
 	}
 

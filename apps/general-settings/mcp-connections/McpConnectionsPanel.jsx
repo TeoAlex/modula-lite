@@ -9,6 +9,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useAdapterAction, useMcpStatus } from './useMcpStatus';
 import ConnectClient from './ConnectClient';
 import ConnectionsList from './ConnectionsList';
+import ActivityLog from './ActivityLog';
 import styles from './McpConnectionsPanel.module.scss';
 
 /** Error code Oauth::unmet() reports when the site is neither HTTPS nor local. */
@@ -73,6 +74,7 @@ export default function McpConnectionsPanel() {
 					<ConnectionsList
 						passwordReady={status.can_create_password}
 					/>
+					<ActivityLog />
 				</>
 			)}
 		</div>

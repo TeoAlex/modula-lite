@@ -1,8 +1,8 @@
 import { useState } from '@wordpress/element';
 import { Button, Notice, Spinner } from '@wordpress/components';
-import { dateI18n, getSettings } from '@wordpress/date';
 import { __, sprintf } from '@wordpress/i18n';
 import { useConnections, useDisconnect, useRegenerate } from './useMcpStatus';
+import { formatTime, kindLabel } from './connectionLabels';
 import OneTimeResult from './OneTimeResult';
 import styles from './McpConnectionsPanel.module.scss';
 
@@ -20,19 +20,10 @@ import styles from './McpConnectionsPanel.module.scss';
  * @property {boolean}     can_regenerate Whether Regenerate applies.
  */
 
-const KIND_LABELS = {
-	oauth: () => __('Signed in', 'modula-best-grid-gallery'),
-	password: () => __('Password', 'modula-best-grid-gallery'),
-};
-
 const ACCESS_LABELS = {
 	'read-write': () => __('Read & write', 'modula-best-grid-gallery'),
 	'read-only': () => __('Read only', 'modula-best-grid-gallery'),
 };
-
-function formatTime(timestamp) {
-	return dateI18n(getSettings().formats.datetime, new Date(timestamp * 1000));
-}
 
 /**
  * Connections: every connection with Disconnect, and Regenerate for Password connections.
@@ -146,7 +137,7 @@ function ConnectionRow({ connection, regenerate, passwordReady }) {
 			<div className={styles.connectionHeader}>
 				<strong>{connection.label}</strong>
 				<span className={styles.kind}>
-					{KIND_LABELS[connection.kind]?.() ?? connection.kind}
+					{kindLabel(connection.kind)}
 				</span>
 			</div>
 			<ConnectionDetails connection={connection} />

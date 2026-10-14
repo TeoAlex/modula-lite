@@ -4,6 +4,7 @@ import apiFetch from '@wordpress/api-fetch';
 const BASE = '/modula/v2/mcp-connections';
 const STATUS_KEY = ['mcp-connections-status'];
 const CONNECTIONS_KEY = ['mcp-connections-list'];
+const ACTIVITY_KEY = ['mcp-connections-activity'];
 
 /** Requirements for a Direct MCP connection, from the panel's status route. */
 export function useMcpStatus() {
@@ -32,10 +33,33 @@ export function useCreateConnection() {
 	});
 }
 
-/** Marks the connections list stale, so it reloads after a change. */
+/** Marks the connections list and the activity stale, so both reload after a change, which the activity logs. */
 function useRefreshConnections() {
 	const queryClient = useQueryClient();
-	return () => queryClient.invalidateQueries({ queryKey: CONNECTIONS_KEY });
+	return () =>
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: CONNECTIONS_KEY }),
+			queryClient.invalidateQueries({ queryKey: ACTIVITY_KEY }),
+		]);
+}
+
+/** Recent tool calls and connection events, newest first. No row carries arguments or secrets. */
+export function useActivity() {
+	return useQuery({
+		queryKey: ACTIVITY_KEY,
+		retry: 1,
+		queryFn: () => apiFetch({ path: `${BASE}/activity` }),
+	});
+}
+
+/** Empties the activity log. */
+export function useClearActivity() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: () =>
+			apiFetch({ path: `${BASE}/activity`, method: 'DELETE' }),
+		onSuccess: () => queryClient.setQueryData(ACTIVITY_KEY, []),
+	});
 }
 
 /** The site's connections, of every kind. No row carries a secret. */

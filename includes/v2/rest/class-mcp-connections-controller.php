@@ -2,6 +2,7 @@
 /** Admin routes behind the MCP Connections panel on the AI settings tab. */
 namespace Modula\V2\Rest;
 
+use Modula\V2\Mcp\Activity;
 use Modula\V2\Mcp\Adapter;
 use Modula\V2\Mcp\Clients;
 use Modula\V2\Mcp\Connections;
@@ -89,6 +90,39 @@ final class Mcp_Connections_Controller {
 				'permission_callback' => array( __CLASS__, 'can_manage' ),
 			)
 		);
+		register_rest_route(
+			self::NAMESPACE,
+			self::BASE . '/activity',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( __CLASS__, 'activity' ),
+					'permission_callback' => array( __CLASS__, 'can_manage' ),
+				),
+				array(
+					'methods'             => \WP_REST_Server::DELETABLE,
+					'callback'            => array( __CLASS__, 'clear_activity' ),
+					'permission_callback' => array( __CLASS__, 'can_manage' ),
+				),
+			)
+		);
+	}
+
+	/** Recent tool calls and connection events, newest first; never arguments or secrets. */
+	public static function activity(): \WP_REST_Response {
+		return rest_ensure_response( Activity::rows() );
+	}
+
+	/**
+	 * Empties the activity log.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function clear_activity() {
+		if ( ! Activity::delete_all() ) {
+			return new \WP_Error( 'modula_mcp_activity_clear_failed', __( 'The activity could not be cleared. Try again.', 'modula-best-grid-gallery' ), array( 'status' => 500 ) );
+		}
+		return rest_ensure_response( array() );
 	}
 
 	/** Every connection, of every kind; never a secret. */

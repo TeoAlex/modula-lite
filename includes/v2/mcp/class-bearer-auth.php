@@ -54,6 +54,7 @@ final class Bearer_Auth {
 		if ( Connections::ACCESS_READ_ONLY === $grant['access'] ) {
 			Agent_Access::restrict_to_reads();
 		}
+		Activity::attribute_to( Connections::describe_grant( $grant['client'] ) );
 		wp_set_current_user( $grant['user'] );
 		return true;
 	}

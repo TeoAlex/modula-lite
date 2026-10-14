@@ -59,6 +59,7 @@ class Loader {
 		// REST: MCP Connections panel on the AI settings tab.
 		Rest\Mcp_Connections_Controller::init();
 		Mcp\Connections::boot();
+		Mcp\Activity::boot();
 		// OAuth for Direct MCP connections: discovery, consent screen, registration, tokens and Bearer auth.
 		Mcp\Oauth::boot();
 		Rest\Oauth_Controller::init();

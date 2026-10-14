@@ -206,22 +206,44 @@ final class Agent_Access {
 	}
 
 	/**
-	 * The Modula ability a single JSON-RPC tools/call targets, directly or through execute-ability.
-	 * Batches and other methods get no grant.
+	 * What a single JSON-RPC tools/call on the default server targets. `executes` marks a call
+	 * through execute-ability, and `ability` is the ability name it asks for: unchecked client
+	 * input, or null when it is not a string. Null for batches, other methods and unknown tools.
+	 *
+	 * @param \WP_REST_Request $request MCP request.
+	 * @return array{tool:string,executes:bool,ability:string|null}|null
 	 */
-	private static function called_ability( $server, \WP_REST_Request $request ): ?\WP_Ability {
+	public static function tool_call( \WP_REST_Request $request ): ?array {
 		$message = json_decode( (string) $request->get_body() );
 		if ( ! self::is_single_tool_call( $message ) ) {
 			return null;
 		}
-		$tool = $server->get_mcp_tool( $message->params->name );
+		$server = Adapter::default_server();
+		$tool   = $server ? $server->get_mcp_tool( $message->params->name ) : null;
 		if ( ! $tool ) {
 			return null;
 		}
-		if ( self::EXECUTE_ABILITY === ( $tool->get_adapter_meta()['ability'] ?? null ) ) {
-			return Integration::mcp_ability( $message->params->arguments->ability_name ?? null );
+		$ability = $message->params->arguments->ability_name ?? null;
+		return array(
+			'tool'     => $message->params->name,
+			'executes' => self::EXECUTE_ABILITY === ( $tool->get_adapter_meta()['ability'] ?? null ),
+			'ability'  => is_string( $ability ) ? $ability : null,
+		);
+	}
+
+	/**
+	 * The Modula ability a single JSON-RPC tools/call targets, directly or through execute-ability.
+	 * Batches and other methods get no grant.
+	 */
+	private static function called_ability( $server, \WP_REST_Request $request ): ?\WP_Ability {
+		$call = self::tool_call( $request );
+		if ( null === $call ) {
+			return null;
 		}
-		return Integration::tool_ability( $server, $message->params->name );
+		if ( $call['executes'] ) {
+			return Integration::mcp_ability( $call['ability'] );
+		}
+		return Integration::tool_ability( $server, $call['tool'] );
 	}
 
 	/** @param mixed $message Decoded JSON-RPC body; a batch decodes to a list and is refused. */

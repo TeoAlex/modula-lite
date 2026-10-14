@@ -56,7 +56,12 @@ final class Connections {
 		if ( is_wp_error( $agent ) ) {
 			return $agent;
 		}
-		return self::issue( $agent, $client );
+		$payload    = self::issue( $agent, $client );
+		$connection = is_wp_error( $payload ) ? null : self::describe_password( $payload['id'] );
+		if ( $connection ) {
+			Activity::record( Activity::CONNECT, $connection );
+		}
+		return $payload;
 	}
 
 	/**
@@ -98,6 +103,7 @@ final class Connections {
 		if ( ! self::revoke( $connection ) ) {
 			return new \WP_Error( 'modula_mcp_disconnect_failed', __( 'The connection could not be disconnected. Try again.', 'modula-best-grid-gallery' ), array( 'status' => 500 ) );
 		}
+		Activity::record( Activity::DISCONNECT, $connection );
 		return true;
 	}
 
@@ -140,6 +146,7 @@ final class Connections {
 				)
 			);
 		}
+		Activity::record( Activity::REGENERATE, $connection );
 		return $payload;
 	}
 
@@ -291,11 +298,9 @@ final class Connections {
 		foreach ( Oauth_Grants::live() as $id => $grant ) {
 			// live() already dropped grants whose approver is gone; the fallback only guards a race.
 			$approver = get_userdata( $grant['approver'] );
-			$rows[]   = array(
+			$rows[]   = self::describe_grant( $grant['client_id'] ) + array(
 				'id'             => (string) $id,
-				'kind'           => self::OAUTH,
 				'client'         => '',
-				'label'          => Oauth_Clients::name( $grant['client_id'] ),
 				'approver'       => $approver ? $approver->display_name : '',
 				'access'         => $grant['access'],
 				'created'        => $grant['created'],
@@ -304,6 +309,38 @@ final class Connections {
 			);
 		}
 		return $rows;
+	}
+
+	/**
+	 * The label and kind of an OAuth connection, from its client; reads no other connection.
+	 *
+	 * @param string $client_id Client the grant is for.
+	 * @return array{label:string,kind:string}
+	 */
+	public static function describe_grant( string $client_id ): array {
+		return array(
+			'label' => Oauth_Clients::name( $client_id ),
+			'kind'  => self::OAUTH,
+		);
+	}
+
+	/**
+	 * The label and kind of the agent password with this UUID; reads no other connection.
+	 *
+	 * @param string $uuid Application Password UUID.
+	 * @return array{label:string,kind:string}|null Null when it is not an agent password.
+	 */
+	public static function describe_password( string $uuid ): ?array {
+		$agent = Agent::user_id();
+		$item  = $agent ? \WP_Application_Passwords::get_user_application_password( $agent, $uuid ) : null;
+		if ( ! $item ) {
+			return null;
+		}
+		$row = self::password_row( $item, self::recorded( $agent ) );
+		return array(
+			'label' => $row['label'],
+			'kind'  => $row['kind'],
+		);
 	}
 
 	/**
@@ -320,22 +357,33 @@ final class Connections {
 		$recorded = self::recorded( $agent );
 		$rows     = array();
 		foreach ( \WP_Application_Passwords::get_user_application_passwords( $agent ) as $item ) {
-			$record = $recorded[ $item['uuid'] ] ?? array();
-			$client = (string) ( $record['client'] ?? '' );
-			$kind   = self::kind_of( $record );
-			$rows[] = array(
-				'id'             => $item['uuid'],
-				'kind'           => $kind,
-				'client'         => $client,
-				'label'          => Clients::exists( $client ) ? Clients::label( $client ) : $item['name'],
-				'approver'       => null,
-				'access'         => null,
-				'created'        => (int) $item['created'],
-				'last_used'      => isset( $item['last_used'] ) ? (int) $item['last_used'] : null,
-				'can_regenerate' => self::PASSWORD === $kind && Clients::has_fallback( $client ),
-			);
+			$rows[] = self::password_row( $item, $recorded );
 		}
 		return $rows;
+	}
+
+	/**
+	 * One agent password as a connection row.
+	 *
+	 * @param array{uuid:string,name:string,created:int,last_used:int|null} $item     Application Password.
+	 * @param array<string,array{kind:string,client:string}>               $recorded Password UUID => metadata.
+	 * @return array{id:string,kind:string,client:string,label:string,approver:null,access:null,created:int,last_used:int|null,can_regenerate:bool}
+	 */
+	private static function password_row( array $item, array $recorded ): array {
+		$record = $recorded[ $item['uuid'] ] ?? array();
+		$client = (string) ( $record['client'] ?? '' );
+		$kind   = self::kind_of( $record );
+		return array(
+			'id'             => $item['uuid'],
+			'kind'           => $kind,
+			'client'         => $client,
+			'label'          => Clients::exists( $client ) ? Clients::label( $client ) : $item['name'],
+			'approver'       => null,
+			'access'         => null,
+			'created'        => (int) $item['created'],
+			'last_used'      => isset( $item['last_used'] ) ? (int) $item['last_used'] : null,
+			'can_regenerate' => self::PASSWORD === $kind && Clients::has_fallback( $client ),
+		);
 	}
 
 	/**
