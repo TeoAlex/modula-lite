@@ -15,6 +15,9 @@ final class Oauth {
 
 	public static function boot(): void {
 		add_filter( 'do_parse_request', array( self::class, 'serve_discovery' ), 1 );
+		// WordPress schedules this daily cleanup itself, so expired OAuth rows need no cron of their own.
+		add_action( 'delete_expired_transients', array( Oauth_Grants::class, 'prune' ) );
+		add_action( 'delete_expired_transients', array( Oauth_Clients::class, 'prune' ) );
 		Bearer_Auth::boot();
 		Consent_Screen::boot();
 	}
@@ -71,14 +74,16 @@ final class Oauth {
 	/** @return array<string,mixed> RFC 8414 authorization-server metadata. */
 	public static function authorization_server_metadata(): array {
 		return array(
-			'issuer'                                => self::issuer(),
-			'authorization_endpoint'                => Consent_Screen::url(),
-			'token_endpoint'                        => Oauth_Controller::url( Oauth_Controller::TOKEN ),
-			'registration_endpoint'                 => Oauth_Controller::url( Oauth_Controller::REGISTER ),
-			'response_types_supported'              => array( 'code' ),
-			'grant_types_supported'                 => array( 'authorization_code' ),
-			'code_challenge_methods_supported'      => array( 'S256' ),
-			'token_endpoint_auth_methods_supported' => array( 'none' ),
+			'issuer'                                     => self::issuer(),
+			'authorization_endpoint'                     => Consent_Screen::url(),
+			'token_endpoint'                             => Oauth_Controller::url( Oauth_Controller::TOKEN ),
+			'registration_endpoint'                      => Oauth_Controller::url( Oauth_Controller::REGISTER ),
+			'revocation_endpoint'                        => Oauth_Controller::url( Oauth_Controller::REVOKE ),
+			'response_types_supported'                   => array( 'code' ),
+			'grant_types_supported'                      => Oauth_Grants::GRANT_TYPES,
+			'code_challenge_methods_supported'           => array( 'S256' ),
+			'token_endpoint_auth_methods_supported'      => array( 'none' ),
+			'revocation_endpoint_auth_methods_supported' => array( 'none' ),
 		);
 	}
 

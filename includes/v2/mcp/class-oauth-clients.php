@@ -41,7 +41,7 @@ final class Oauth_Clients {
 		if ( is_wp_error( $client ) ) {
 			return $client;
 		}
-		if ( ! self::admit_registration( $ip ) ) {
+		if ( ! Rate_Limit::admit( 'register|' . $ip, self::REGISTRATIONS_PER_HOUR, HOUR_IN_SECONDS ) ) {
 			return new \WP_Error( 'too_many_requests', __( 'Too many client registrations. Try again later.', 'modula-best-grid-gallery' ), array( 'status' => 429 ) );
 		}
 		$clients = self::without_expired( self::all() );
@@ -58,10 +58,22 @@ final class Oauth_Clients {
 			'client_id_issued_at'        => $client['created'],
 			'client_name'                => $client['name'],
 			'redirect_uris'              => $client['redirect_uris'],
-			'grant_types'                => array( 'authorization_code' ),
+			'grant_types'                => Oauth_Grants::GRANT_TYPES,
 			'response_types'             => array( 'code' ),
 			'token_endpoint_auth_method' => 'none',
 		);
+	}
+
+	/**
+	 * Drops registrations that never completed a connection; runs with the daily transient
+	 * cleanup. A failed write is retried by the next run, and find() already ignores them.
+	 */
+	public static function prune(): void {
+		$clients = self::all();
+		$kept    = self::without_expired( $clients );
+		if ( count( $kept ) !== count( $clients ) ) {
+			update_option( self::OPTION, $kept, false );
+		}
 	}
 
 	/** @return array{name:string,redirect_uris:string[],created:int,connected:bool}|null */
@@ -163,22 +175,6 @@ final class Oauth_Clients {
 
 	private static function without_port( string $uri ): string {
 		return (string) preg_replace( '#^(http://(?:\[::1\]|[^/:\[]+)):\d+#i', '$1', $uri );
-	}
-
-	/** Fixed one-hour window per IP; the counter lives in a transient that expires with the window. */
-	private static function admit_registration( string $ip ): bool {
-		$key    = 'modula_mcp_oauth_reg_' . md5( $ip );
-		$window = get_transient( $key );
-		$window = is_array( $window ) ? $window : array(
-			'count'   => 0,
-			'expires' => time() + HOUR_IN_SECONDS,
-		);
-		if ( $window['count'] >= self::REGISTRATIONS_PER_HOUR ) {
-			return false;
-		}
-		++$window['count'];
-		// A counter that cannot be saved cannot limit anything; refuse rather than fail open.
-		return set_transient( $key, $window, max( 1, $window['expires'] - time() ) );
 	}
 
 	/** @return array<string,array{name:string,redirect_uris:string[],created:int,connected:bool}> */
