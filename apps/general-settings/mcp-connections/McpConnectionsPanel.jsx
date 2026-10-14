@@ -7,6 +7,7 @@ import {
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { useAdapterAction, useMcpStatus } from './useMcpStatus';
+import ConnectClient from './ConnectClient';
 import styles from './McpConnectionsPanel.module.scss';
 
 function passwordsUnavailable(reason) {
@@ -57,7 +58,13 @@ export default function McpConnectionsPanel() {
 					)}
 				</Notice>
 			) : (
-				<Requirements status={status} />
+				<>
+					<Requirements status={status} />
+					<ConnectClient
+						clients={status.clients}
+						ready={status.can_connect}
+					/>
+				</>
 			)}
 		</div>
 	);

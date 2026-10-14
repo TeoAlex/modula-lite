@@ -3,6 +3,8 @@
 namespace Modula\V2\Rest;
 
 use Modula\V2\Mcp\Adapter;
+use Modula\V2\Mcp\Clients;
+use Modula\V2\Mcp\Connections;
 use Modula\V2\Mcp\Requirements;
 
 defined( 'ABSPATH' ) || exit;
@@ -43,6 +45,38 @@ final class Mcp_Connections_Controller {
 				'permission_callback' => array( __CLASS__, 'can_activate' ),
 			)
 		);
+		register_rest_route(
+			self::NAMESPACE,
+			self::BASE . '/connections',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'create_connection' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+				'args'                => array(
+					'client' => array(
+						'required' => true,
+						'type'     => 'string',
+						'enum'     => Clients::ids(),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Creates a connection; the response is the only time its password is shown.
+	 *
+	 * @param \WP_REST_Request $request Request with the client id.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function create_connection( $request ) {
+		$payload = Connections::create( (string) $request->get_param( 'client' ) );
+		if ( is_wp_error( $payload ) ) {
+			return $payload;
+		}
+		$response = new \WP_REST_Response( $payload, 201 );
+		$response->header( 'Cache-Control', 'no-store' );
+		return $response;
 	}
 
 	/**

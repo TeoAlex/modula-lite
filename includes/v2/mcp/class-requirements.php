@@ -13,7 +13,7 @@ final class Requirements {
 	/**
 	 * Status for the current user. Reasons are codes; the panel words them.
 	 *
-	 * @return array{adapter:string,application_passwords:array{available:bool,reason:string},multisite:bool,wordpress:array{version:string,required:string},endpoint:string,can_install:bool,can_activate:bool,plugin_url:string}
+	 * @return array{adapter:string,application_passwords:array{available:bool,reason:string},multisite:bool,wordpress:array{version:string,required:string},endpoint:string,can_install:bool,can_activate:bool,plugin_url:string,clients:array<int,array{id:string,label:string}>,can_connect:bool}
 	 */
 	public static function status(): array {
 		return array(
@@ -28,11 +28,13 @@ final class Requirements {
 			'can_install'           => current_user_can( 'install_plugins' ),
 			'can_activate'          => current_user_can( 'activate_plugins' ),
 			'plugin_url'            => Adapter::PLUGIN_URL,
+			'clients'               => Clients::options(),
+			'can_connect'           => null === Connections::site_unmet(),
 		);
 	}
 
 	/** @return array{available:bool,reason:string} */
-	private static function application_passwords(): array {
+	public static function application_passwords(): array {
 		if ( wp_is_application_passwords_available() ) {
 			return array(
 				'available' => true,

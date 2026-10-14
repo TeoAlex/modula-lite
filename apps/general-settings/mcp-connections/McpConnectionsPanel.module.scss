@@ -51,6 +51,43 @@
 	overflow-wrap: anywhere;
 }
 
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	p {
+		margin: 0;
+	}
+}
+
+.muted {
+	color: #646970;
+}
+
+.clients,
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.confirm {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.config {
+	margin: 0;
+	padding: 12px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
 .action {
 	display: flex;
 	flex-direction: column;

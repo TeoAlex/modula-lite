@@ -225,7 +225,7 @@ final class Integration {
 			$readonly                          = ! Contract::is_mutation( $name );
 			$definition['category']            = self::CATEGORY;
 			$definition['execute_callback']    = $callbacks[ $name ];
-			$definition['permission_callback'] = isset( $row['permission'] ) ? $row['permission'] : array( self::class, 'can_discover' );
+			$definition['permission_callback'] = Agent_Access::explain_refusal( isset( $row['permission'] ) ? $row['permission'] : array( self::class, 'can_discover' ) );
 			if ( ! $readonly || ! empty( $row['outcome'] ) || Catalog::requires_compatible_pro( $name ) ) {
 				$definition['ability_class'] = Outcome_Ability::class;
 			}

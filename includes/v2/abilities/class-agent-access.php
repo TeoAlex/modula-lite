@@ -61,6 +61,28 @@ final class Agent_Access {
 	}
 
 	/**
+	 * Wraps an ability permission callback so a refusal tells the agent's client why.
+	 *
+	 * The callback still decides; only a `false` for the Modula agent becomes an explanation,
+	 * which the MCP Adapter shows instead of a bare "Permission denied".
+	 *
+	 * @param callable $permission Ability permission callback.
+	 */
+	public static function explain_refusal( callable $permission ): callable {
+		return static function ( $input = null ) use ( $permission ) {
+			$allowed = call_user_func( $permission, $input );
+			if ( false !== $allowed || ! Agent::is_agent( get_current_user_id() ) ) {
+				return $allowed;
+			}
+			return new \WP_Error(
+				'modula_agent_permission_denied',
+				__( 'The Modula agent does not have permission for this. It can work only with Modula galleries, albums and media it is allowed to edit; site settings and other administrator changes need a site administrator in WordPress.', 'modula-best-grid-gallery' ),
+				array( 'status' => 403 )
+			);
+		};
+	}
+
+	/**
 	 * Application Passwords also authenticate XML-RPC; the agent works through MCP only.
 	 *
 	 * @param \WP_Error $error Authentication errors so far.

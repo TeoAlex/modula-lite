@@ -14,6 +14,22 @@ export function useMcpStatus() {
 }
 
 /**
+ * Creates a connection. The response holds the connection's password, so the
+ * mutation keeps nothing once the panel stops using it (gcTime 0).
+ */
+export function useCreateConnection() {
+	return useMutation({
+		gcTime: 0,
+		mutationFn: (client) =>
+			apiFetch({
+				path: `${BASE}/connections`,
+				method: 'POST',
+				data: { client },
+			}),
+	});
+}
+
+/**
  * Installs and activates, or only activates, the MCP Adapter.
  * Both routes answer with the fresh status, which replaces the cached one.
  *
