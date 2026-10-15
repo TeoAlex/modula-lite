@@ -58,6 +58,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 							downloadAllHposition: 'right',
 							downloadAllGalleryButtonIcon: true,
 							downloadAllGalleryIconColor: '#2244aa',
+							downloadAllColor: '#112233',
+							downloadAllBackgroundColor: '#ffcc00',
 							customZipName: '%%album_title%%',
 						},
 						// Unrelated Lightbox toolbar switch + layout must survive.
@@ -94,6 +96,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		expect(reopened?.download?.downloadImageSizes).toBe('medium');
 		expect(reopened?.download?.downloadAllLightboxButton).toBe(true);
 		expect(reopened?.download?.customZipName).toBe('%%album_title%%');
+		expect(reopened?.download?.downloadAllColor).toBe('#112233');
+		expect(reopened?.download?.downloadAllBackgroundColor).toBe('#ffcc00');
 		expect(reopened?.lightbox?.enableDownload).toBe(true);
 		expect(reopened?.layout?.gutter).toBe(16);
 
@@ -129,6 +133,16 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			);
 			expect(css).toContain('#ff3366');
 			expect(css).toContain('fill : #2244aa');
+			expect(css).toContain(
+				`${root} .modula-download-all-button a{color:#112233;}`
+			);
+			expect(css).toContain(
+				`${root} .modula-download-all-button .modula-download-all{background-color:#ffcc00;}`
+			);
+			await expect(downloadAll).toHaveCSS(
+				'background-color',
+				'rgb(255, 204, 0)'
+			);
 
 			await expect(
 				albumRoot.locator('a.modula-download-button').first()
