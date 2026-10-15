@@ -4,8 +4,9 @@
  */
 import { createPortal } from 'react-dom';
 import { useRef } from '@wordpress/element';
-import { useSettingsEditorAppearance, useModalEscapeKey } from 'editor-shell';
-import '../../styles/takeover/preview/_gallery-modal.scss';
+import { useSettingsEditorAppearance } from '../appearance/SettingsEditorAppearanceContext';
+import { useModalEscapeKey } from '../hooks/useModalEscapeKey';
+import '../styles/_gallery-modal.scss';
 import GalleryModalHeader from './GalleryModalHeader';
 import GalleryModalBody from './GalleryModalBody';
 import GalleryModalFooter from './GalleryModalFooter';

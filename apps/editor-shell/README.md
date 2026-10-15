@@ -37,6 +37,7 @@ Deep paths are internal.
 | `StatusBar`                 | facts, history stack, save state, history wording                                        |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AppearanceToggle`          | variant                                                                                  |
+| `GalleryModal` (+ `GalleryModalHeader`/`Body`/`Footer`) | open state, close handler, size, title, header/footer slots; portals to `document.body` with the current appearance (light/dark tokens) |
 | `SettingsEditorErrorBoundary` | `classBlock` (the editor's content class block; default `modula-settings-editor`)     |
 | `SettingsEditorShellFallback`  | loading `className`, message                                                          |
 | `getSidebarRailNavLabel`    | category (shared short rail labels: Interact, Protect)                                   |

@@ -610,6 +610,128 @@ if (mode === 'pro') {
 		});
 	});
 
+	test('Album member picker: server search and paging, picks across searches, add-only insert', async ({
+		page,
+	}) => {
+		const classic = catalog.galleries.classicSlider;
+		const custom = catalog.galleries.customSlider;
+		await page.addInitScript(
+			([key, value]) => window.localStorage.setItem(key, value),
+			[APPEARANCE_KEY, 'dark']
+		);
+		await withNewAlbum(page, async (albumId) => {
+			// The endpoint pages on the server, bounds per_page and searches.
+			const api = await page.evaluate(async (id) => {
+				const get = (query) =>
+					window.wp.apiFetch({
+						path: `/modula/v2/album/${id}/member-candidates?${query}`,
+					});
+				let overMaximum = null;
+				try {
+					await get('per_page=61');
+				} catch (error) {
+					overMaximum = error.data?.status ?? error.code;
+				}
+				return {
+					first: await get('per_page=2&page=1'),
+					second: await get('per_page=2&page=2'),
+					search: await get('search=classicSlider'),
+					overMaximum,
+				};
+			}, albumId);
+			expect(api.overMaximum).toBe(400);
+			expect(api.first.perPage).toBe(2);
+			expect(api.first.items.length).toBe(2);
+			expect(api.first.total).toBeGreaterThan(2);
+			expect(api.first.totalPages).toBe(Math.ceil(api.first.total / 2));
+			const firstIds = api.first.items.map((item) => item.id);
+			expect(
+				api.second.items.filter((item) => firstIds.includes(item.id))
+			).toHaveLength(0);
+			expect(
+				api.search.items.find((item) => item.id === classic.id)
+			).toMatchObject({
+				status: 'publish',
+				itemCount: expect.any(Number),
+			});
+
+			const addTrigger = page
+				.locator('.modula-takeover__canvas-toolbar')
+				.getByRole('button', { name: 'Add galleries or albums' });
+			const openPicker = async () => {
+				await addTrigger.click();
+				await page
+					.getByRole('menu')
+					.getByRole('menuitem', { name: 'Add galleries' })
+					.click();
+				const dialog = page.getByRole('dialog', {
+					name: 'Add galleries',
+				});
+				await expect(dialog).toBeVisible();
+				return dialog;
+			};
+			const cardFor = (dialog, title) =>
+				dialog.locator('.dataviews-view-grid__card', {
+					hasText: title,
+				});
+
+			// Dark editor, dark picker; picks survive a new server search.
+			const picker = await openPicker();
+			await expect(picker).toHaveAttribute('data-appearance', 'dark');
+			const search = picker.getByRole('searchbox', {
+				name: 'Search galleries',
+			});
+			await search.fill('classicSlider');
+			await expect(cardFor(picker, 'classicSlider')).toHaveCount(1, {
+				timeout: 30000,
+			});
+			await cardFor(picker, 'classicSlider')
+				.getByRole('checkbox')
+				.check();
+			await search.fill('customSlider');
+			await expect(cardFor(picker, 'classicSlider')).toHaveCount(0, {
+				timeout: 30000,
+			});
+			await cardFor(picker, 'customSlider').getByRole('checkbox').check();
+			await expect(picker.getByText('2 selected')).toBeVisible();
+			await picker
+				.getByRole('button', { name: 'Insert galleries' })
+				.click();
+			await expect(picker).toBeHidden();
+
+			// Insert keeps pick order and saves through the members autosave.
+			await expect
+				.poll(
+					() =>
+						page.evaluate(
+							async (id) =>
+								(
+									await window.wp.apiFetch({
+										path: `/modula/v2/album/${id}/members`,
+									})
+								).members.map((member) => member.id),
+							albumId
+						),
+					{ timeout: 30000 }
+				)
+				.toEqual([classic.id, custom.id]);
+
+			// After reopening, current members are marked and cannot be picked.
+			await page.reload();
+			const reopened = await openPicker();
+			await reopened
+				.getByRole('searchbox', { name: 'Search galleries' })
+				.fill('classicSlider');
+			const memberCard = cardFor(reopened, 'classicSlider');
+			await expect(memberCard).toContainText('Already in this album', {
+				timeout: 30000,
+			});
+			await expect(memberCard.getByRole('checkbox')).toBeDisabled();
+			await reopened.getByRole('button', { name: 'Cancel' }).click();
+			await expect(reopened).toBeHidden();
+		});
+	});
+
 	for (const appearance of APPEARANCES) {
 		test(`Editor shell parity: album boot shell matches gallery before React (${appearance})`, async ({
 			page,
