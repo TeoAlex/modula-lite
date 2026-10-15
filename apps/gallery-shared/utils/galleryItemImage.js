@@ -304,30 +304,30 @@ export function estimateGalleryImageSizes(config, spanWidth, customGridCover) {
 /**
  * Compute effective sizes attribute for <img>/<source>.
  *
- * Priority: measured/layout slot width → sizes="auto" when lazy → custom-grid
- * span estimate → column estimate → server sizes. Never use attachment/file
- * pixel width (that made browsers pick 2×–4× oversized srcset candidates in
- * multi-column grids).
+ * Priority: measured rendered image width → sizes="auto" when lazy →
+ * custom-grid span estimate → column estimate → server sizes. Never use
+ * attachment/file pixel width (that made browsers pick 2×–4× oversized srcset
+ * candidates in multi-column grids).
  *
  * @param {Object}                         params
- * @param {number|null|undefined}          params.slotWidth
+ * @param {number|null|undefined}          params.renderedWidth     Measured image width (getRenderedImageWidth), not the tile width
  * @param {string}                         [params.imageSizes]      Server-provided sizes string
  * @param {unknown}                        [params.lazyLoad]
  * @param {Object|null|undefined}          [params.config]
  * @param {number|null|undefined}          [params.spanWidth]       Custom-grid 12-unit span
- * @param {CustomGridCover|null|undefined} [params.customGridCover] Inputs for a tile the image covers
+ * @param {CustomGridCover|null|undefined} [params.customGridCover] Inputs for a tile the image covers (estimate path only)
  * @return {string|undefined} Effective `sizes` string when derivable.
  */
 export function getEffectiveSizes({
-	slotWidth,
+	renderedWidth,
 	imageSizes,
 	lazyLoad,
 	config,
 	spanWidth,
 	customGridCover,
 }) {
-	if (isValidPositiveNumber(slotWidth)) {
-		return `${Math.round(Number(slotWidth))}px`;
+	if (isValidPositiveNumber(renderedWidth)) {
+		return `${Math.round(Number(renderedWidth))}px`;
 	}
 	if (isLazyLoadEnabled(lazyLoad)) {
 		return 'auto';
@@ -381,6 +381,177 @@ export function getPictureSourcesForItem({ itemData }) {
 }
 
 /**
+ * Uniform scale so a focal crop region covers the tile (same math as
+ * zoom-to-crop, no stretching).
+ *
+ * @param {Object}                                                  params
+ * @param {{ x: number, y: number, width: number, height: number }} params.focalCrop
+ * @param {number|null|undefined}                                   params.slotWidth
+ * @param {number|null|undefined}                                   params.slotHeight
+ * @param {number|string|null|undefined}                            params.intrinsicWidth
+ * @param {number|string|null|undefined}                            params.intrinsicHeight
+ * @return {number|null} Scale from source pixels to tile pixels, or null when
+ *                       the tile or source size is unknown.
+ */
+function getFocalCropScale({
+	focalCrop,
+	slotWidth,
+	slotHeight,
+	intrinsicWidth,
+	intrinsicHeight,
+}) {
+	if (
+		!isValidPositiveNumber(slotWidth) ||
+		!isValidPositiveNumber(slotHeight) ||
+		!isValidPositiveNumber(intrinsicWidth) ||
+		!isValidPositiveNumber(intrinsicHeight)
+	) {
+		return null;
+	}
+	const cropSourceWidth = focalCrop.width * Number(intrinsicWidth);
+	const cropSourceHeight = focalCrop.height * Number(intrinsicHeight);
+	const scale = Math.max(
+		Number(slotWidth) / cropSourceWidth,
+		Number(slotHeight) / cropSourceHeight
+	);
+	return Number.isFinite(scale) ? scale : null;
+}
+
+/**
+ * Width of a covered image box: scaled to fill the tile on one axis and
+ * overflowing on the other (object-fit cover and legacy placement alike).
+ *
+ * @param {Object}                       params
+ * @param {number}                       params.slotWidth
+ * @param {number|null|undefined}        params.slotHeight
+ * @param {number|string|null|undefined} params.intrinsicWidth
+ * @param {number|string|null|undefined} params.intrinsicHeight
+ * @return {number} Rendered width; the slot width when the height or the
+ *                  source size is unknown.
+ */
+function getCoverImageWidth({
+	slotWidth,
+	slotHeight,
+	intrinsicWidth,
+	intrinsicHeight,
+}) {
+	if (
+		!isValidPositiveNumber(slotHeight) ||
+		!isValidPositiveNumber(intrinsicWidth) ||
+		!isValidPositiveNumber(intrinsicHeight)
+	) {
+		return slotWidth;
+	}
+	const sourceAspect = Number(intrinsicWidth) / Number(intrinsicHeight);
+	return Math.max(slotWidth, Number(slotHeight) * sourceAspect);
+}
+
+/** How an `<img>` is placed in its tile; one decision for style and `sizes`. */
+const IMAGE_PLACEMENT = {
+	FOCAL_CROP: 'focal-crop',
+	FOCAL_POINT: 'focal-point',
+	NATURAL_FLOW: 'natural-flow',
+	FILL: 'fill',
+	LEGACY: 'legacy',
+};
+
+/**
+ * @param {Object}  params
+ * @param {boolean} params.useLegacy
+ * @param {Object}  [params.focalPoint]
+ * @param {Object}  [params.focalCrop]
+ * @param {boolean} [params.captionBelowNaturalFlow]
+ * @return {string} One of IMAGE_PLACEMENT, in getImgStyleForItem precedence.
+ */
+function getImagePlacement({
+	useLegacy,
+	focalPoint,
+	focalCrop,
+	captionBelowNaturalFlow,
+}) {
+	if (focalCrop) {
+		return IMAGE_PLACEMENT.FOCAL_CROP;
+	}
+	if (focalPoint) {
+		return IMAGE_PLACEMENT.FOCAL_POINT;
+	}
+	if (captionBelowNaturalFlow) {
+		return IMAGE_PLACEMENT.NATURAL_FLOW;
+	}
+	return useLegacy ? IMAGE_PLACEMENT.LEGACY : IMAGE_PLACEMENT.FILL;
+}
+
+/**
+ * Width of the `<img>` bitmap once placed in a measured tile, for the `sizes`
+ * attribute. A covered or zoomed image renders wider than its tile, so
+ * declaring the tile width alone makes the browser pick a candidate it then
+ * upscales. Takes the same placement inputs as getImgStyleForItem.
+ *
+ * @param {Object}                                                       params
+ * @param {boolean}                                                      params.useLegacy
+ * @param {number|null|undefined}                                        params.slotWidth                 Measured tile width.
+ * @param {number|null|undefined}                                        params.slotHeight
+ * @param {number|string|null|undefined}                                 params.intrinsicWidth
+ * @param {number|string|null|undefined}                                 params.intrinsicHeight
+ * @param {{ x: number, y: number }|null}                                [params.focalPoint]
+ * @param {{ x: number, y: number, width: number, height: number }|null} [params.focalCrop]
+ * @param {boolean}                                                      [params.captionBelowNaturalFlow]
+ * @param {'cover'|'contain'}                                            [params.objectFit]
+ * @return {number|undefined} Rendered image width in CSS pixels; undefined
+ *                            until the tile is measured.
+ */
+export function getRenderedImageWidth({
+	useLegacy,
+	slotWidth,
+	slotHeight,
+	intrinsicWidth,
+	intrinsicHeight,
+	focalPoint = null,
+	focalCrop = null,
+	captionBelowNaturalFlow = false,
+	objectFit = 'cover',
+}) {
+	if (!isValidPositiveNumber(slotWidth)) {
+		return undefined;
+	}
+	const tileWidth = Number(slotWidth);
+	const tile = {
+		slotWidth: tileWidth,
+		slotHeight,
+		intrinsicWidth,
+		intrinsicHeight,
+	};
+	const placement = getImagePlacement({
+		useLegacy,
+		focalPoint,
+		focalCrop,
+		captionBelowNaturalFlow,
+	});
+
+	switch (placement) {
+		case IMAGE_PLACEMENT.FOCAL_CROP: {
+			const scale = getFocalCropScale({ focalCrop, ...tile });
+			// Without tile/source dims the style spans the crop width over the
+			// container (`100 / width` %).
+			return scale === null
+				? tileWidth / focalCrop.width
+				: scale * Number(intrinsicWidth);
+		}
+		case IMAGE_PLACEMENT.NATURAL_FLOW:
+			return tileWidth;
+		case IMAGE_PLACEMENT.FILL:
+			return objectFit === 'contain'
+				? tileWidth
+				: getCoverImageWidth(tile);
+		case IMAGE_PLACEMENT.FOCAL_POINT:
+		case IMAGE_PLACEMENT.LEGACY:
+			return getCoverImageWidth(tile);
+		default:
+			return tileWidth;
+	}
+}
+
+/**
  * Img style: legacy placement (position + top/left/width/height) or object-fit cover.
  *
  * @param {Object}                                                       params
@@ -412,28 +583,27 @@ export function getImgStyleForItem({
 	objectFit = 'cover',
 	objectPosition = 'center center',
 }) {
-	if (focalCrop) {
+	const placement = getImagePlacement({
+		useLegacy,
+		focalPoint,
+		focalCrop,
+		captionBelowNaturalFlow,
+	});
+	if (placement === IMAGE_PLACEMENT.FOCAL_CROP) {
 		const x = focalCrop.x;
 		const y = focalCrop.y;
 		const w = focalCrop.width;
-		const h = focalCrop.height;
 		const iw = Number(intrinsicWidth);
 		const ih = Number(intrinsicHeight);
-		const sw = Number(slotWidth);
-		const sh = Number(slotHeight);
+		const k = getFocalCropScale({
+			focalCrop,
+			slotWidth,
+			slotHeight,
+			intrinsicWidth,
+			intrinsicHeight,
+		});
 
-		/** Uniform scale so crop region covers the tile (same math as zoom-to-crop, no stretching). */
-		if (
-			iw > 0 &&
-			ih > 0 &&
-			Number.isFinite(sw) &&
-			Number.isFinite(sh) &&
-			sw > 0 &&
-			sh > 0
-		) {
-			const cropWpx = w * iw;
-			const cropHpx = h * ih;
-			const k = Math.max(sw / cropWpx, sh / cropHpx);
+		if (k !== null) {
 			const imgW = k * iw;
 			const imgH = k * ih;
 			const imgL = -k * x * iw;
@@ -478,7 +648,7 @@ export function getImgStyleForItem({
 			'--modula-focal-transform': tf,
 		};
 	}
-	if (focalPoint) {
+	if (placement === IMAGE_PLACEMENT.FOCAL_POINT) {
 		return {
 			width: '100%',
 			height: '100%',
@@ -487,7 +657,7 @@ export function getImgStyleForItem({
 			imageRendering: 'smooth',
 		};
 	}
-	if (captionBelowNaturalFlow) {
+	if (placement === IMAGE_PLACEMENT.NATURAL_FLOW) {
 		return {
 			display: 'block',
 			width: '100%',
@@ -496,7 +666,7 @@ export function getImgStyleForItem({
 			imageRendering: 'smooth',
 		};
 	}
-	if (!useLegacy) {
+	if (placement === IMAGE_PLACEMENT.FILL) {
 		const fit = objectFit === 'contain' ? 'contain' : 'cover';
 		return {
 			width: '100%',

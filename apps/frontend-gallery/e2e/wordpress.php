@@ -644,7 +644,9 @@ foreach ( $images as $index => $image ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder' ) as $name ) {
+// The customer's eager custom grid, rendered by the classic shortcode and by Beta.
+$custom_grid_fixtures = array( 'classicCustomGrid', 'betaCustomGrid' );
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'betaCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -707,7 +709,7 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 		// Customer setup: eager Creative Gallery whose saved `columns` is not images per row.
 		$flat = array_merge( $flat, array( 'type' => 'creative-gallery', 'columns' => 6, 'enable_responsive' => 0, 'lazy_load' => 0 ) );
 	}
-	if ( 'classicCustomGrid' === $name ) {
+	if ( in_array( $name, $custom_grid_fixtures, true ) ) {
 		// Customer setup: eager custom grid whose tall tiles crop landscape photos.
 		$flat = array_merge( $flat, array( 'type' => 'custom-grid', 'columns' => 12, 'grid_image_size' => 'full', 'enable_responsive' => 0, 'lazy_load' => 0 ) );
 	}
@@ -734,7 +736,7 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	if ( 'classicCreativeSingle' === $name ) {
 		$rows = array( $images[0] );
 	}
-	if ( 'classicCustomGrid' === $name ) {
+	if ( in_array( $name, $custom_grid_fixtures, true ) ) {
 		// [width, height] spans from the customer gallery; 3×5 and 4×4 crop the 4:3 photos.
 		foreach ( array( array( 3, 5 ), array( 4, 4 ), array( 5, 3 ), array( 2, 2 ), array( 3, 4 ), array( 3, 2 ) ) as $span_index => $span ) {
 			$rows[ $span_index ]['width']  = $span[0];
@@ -2115,6 +2117,7 @@ $contents = array(
 	'classicCreativeSingle' => $shortcode( 'classicCreativeSingle' ),
 	'classicCreative' => $shortcode( 'classicCreative' ),
 	'classicCustomGrid' => $shortcode( 'classicCustomGrid' ),
+	'betaCustomGrid' => $shortcode( 'betaCustomGrid' ),
 	'socialSharing' => $shortcode( 'socialMasonry' ) . $shortcode( 'socialCreative' ) . $shortcode( 'socialBelow' ) . $shortcode( 'socialFolded' ) . $shortcode( 'socialHoverBuilder' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
 	'filterDefault' => $shortcode( 'filterDefault' ) . $shortcode( 'filterFallback' ),

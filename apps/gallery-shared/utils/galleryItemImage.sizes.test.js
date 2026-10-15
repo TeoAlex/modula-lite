@@ -96,10 +96,10 @@ describe('estimateGalleryImageSizes', () => {
 });
 
 describe('getEffectiveSizes', () => {
-	it('prefers measured slotWidth', () => {
+	it('prefers the measured rendered width', () => {
 		expect(
 			getEffectiveSizes({
-				slotWidth: 320.4,
+				renderedWidth: 320.4,
 				imageSizes: '25vw',
 				lazyLoad: false,
 				config: { type: 'grid', gridType: '3' },
@@ -110,7 +110,7 @@ describe('getEffectiveSizes', () => {
 	it('uses auto when lazy', () => {
 		expect(
 			getEffectiveSizes({
-				slotWidth: null,
+				renderedWidth: null,
 				imageSizes: '25vw',
 				lazyLoad: true,
 				config: { type: 'grid', gridType: '3' },
@@ -121,7 +121,7 @@ describe('getEffectiveSizes', () => {
 	it('falls back to column estimate when eager and no slot', () => {
 		expect(
 			getEffectiveSizes({
-				slotWidth: null,
+				renderedWidth: null,
 				imageSizes: '25vw',
 				lazyLoad: false,
 				config: {
@@ -138,7 +138,7 @@ describe('getEffectiveSizes', () => {
 	it('uses custom-grid span when eager and no slot', () => {
 		expect(
 			getEffectiveSizes({
-				slotWidth: null,
+				renderedWidth: null,
 				imageSizes: '8.33vw',
 				lazyLoad: false,
 				config: {
@@ -160,7 +160,7 @@ describe('getEffectiveSizes', () => {
 		};
 		const eager = (spanWidth, customGridCover, gallery = config) =>
 			getEffectiveSizes({
-				slotWidth: null,
+				renderedWidth: null,
 				lazyLoad: false,
 				config: gallery,
 				spanWidth,
