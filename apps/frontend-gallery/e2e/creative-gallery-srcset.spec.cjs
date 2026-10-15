@@ -29,6 +29,7 @@ const singleImageDesktopCandidate = 1200;
 async function selectedCandidates(root) {
 	return root.locator('img.pic').evaluateAll((images) =>
 		images.map((img) => {
+			const tile = img.closest('.modula-item').getBoundingClientRect();
 			const candidates = img.srcset
 				.split(',')
 				.map((entry) => entry.trim().split(/\s+/))
@@ -46,9 +47,14 @@ async function selectedCandidates(root) {
 				loading: img.loading,
 				candidate: selected ? selected.width : 0,
 				largest: Math.max(0, ...candidates.map((c) => c.width)),
-				// `sizes` describes the tile; a cover crop may overflow it.
-				tile: img.closest('.modula-item').getBoundingClientRect().width,
-				rendered: img.getBoundingClientRect().width,
+				tile: tile.width,
+				// Classic tiles cover-crop the photo. Derive the placed width from
+				// the tile and the photo aspect: the img box itself keeps its
+				// natural size until the classic script has placed it.
+				rendered: Math.max(
+					tile.width,
+					(tile.height * img.naturalWidth) / img.naturalHeight
+				),
 			};
 		})
 	);
