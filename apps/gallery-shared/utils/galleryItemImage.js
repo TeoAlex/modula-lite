@@ -128,12 +128,48 @@ function columnsToVwTerm(cols) {
 /**
  * Custom-grid data-width is on a fixed 12-unit base.
  *
- * @param {number} span Span width 1–12.
- * @return {string}
+ * @param {number} span           Span width 1–12.
+ * @param {number} [coverScale=1] Rendered image width / tile width (>= 1).
+ * @return {string} vw term, at most `100vw`.
  */
-function customGridSpanToVwTerm(span) {
+function customGridSpanToVwTerm(span, coverScale = 1) {
 	const clamped = Math.max(1, Math.min(12, Math.floor(span) || 1));
-	return `${Math.round(((100 * clamped) / 12) * 100) / 100}vw`;
+	const width = Math.min(12, clamped * Math.max(1, coverScale));
+	return `${Math.round(((100 * width) / 12) * 100) / 100}vw`;
+}
+
+/**
+ * @typedef {Object} CustomGridCover
+ * @property {number|string|null|undefined} spanHeight      Span height in grid cells.
+ * @property {number|string|null|undefined} intrinsicWidth  Displayed source width.
+ * @property {number|string|null|undefined} intrinsicHeight Displayed source height.
+ */
+
+/**
+ * How much wider than its tile a custom-grid image renders (PHP twin:
+ * modula_get_custom_grid_cover_scale).
+ *
+ * Images cover their tile: a photo wider than the tile's aspect is scaled to
+ * the tile height and cropped at the sides. Grid cells are about square, so
+ * the tile aspect follows from the spans.
+ *
+ * @param {number}                         spanWidth Span width in grid cells.
+ * @param {CustomGridCover|null|undefined} cover     Covered tile inputs; absent when
+ *                                                   the image is letterboxed.
+ * @return {number} Scale >= 1; 1 when spans or source size are unknown.
+ */
+function getCustomGridCoverScale(spanWidth, cover) {
+	if (!cover) {
+		return 1;
+	}
+	const height = parseInt(cover.spanHeight, 10);
+	const imageWidth = Number(cover.intrinsicWidth);
+	const imageHeight = Number(cover.intrinsicHeight);
+	if (!(height > 0) || !(imageWidth > 0) || !(imageHeight > 0)) {
+		return 1;
+	}
+	const tileHeightPerWidth = height / spanWidth;
+	return Math.max(1, tileHeightPerWidth * (imageWidth / imageHeight));
 }
 
 /**
@@ -151,12 +187,13 @@ export function parseCustomGridSpanWidth(value) {
 /**
  * Estimate sizes for a custom-grid tile from its 12-unit span.
  *
- * @param {Object} config Flat gallery config.
- * @param {number} span   Span width 1–12.
- * @return {string}
+ * @param {Object} config         Flat gallery config.
+ * @param {number} span           Span width 1–12.
+ * @param {number} [coverScale=1] Rendered image width / tile width (>= 1).
+ * @return {string} Responsive sizes string.
  */
-export function estimateCustomGridSpanSizes(config, span) {
-	const spanVw = customGridSpanToVwTerm(span);
+export function estimateCustomGridSpanSizes(config, span, coverScale = 1) {
+	const spanVw = customGridSpanToVwTerm(span, coverScale);
 	const enableResponsive = Boolean(config?.enableResponsive);
 	const mobileCols = enableResponsive
 		? parseInt(config?.mobileColumns ?? 1, 10)
@@ -172,11 +209,12 @@ export function estimateCustomGridSpanSizes(config, span) {
  * Estimate a sizes attribute from gallery column breakpoints (eager images).
  * Lazy images should prefer `auto` instead.
  *
- * @param {Object|null|undefined} config      Flat gallery config.
- * @param {number|null|undefined} [spanWidth] Custom-grid 12-unit span when known.
+ * @param {Object|null|undefined}          config            Flat gallery config.
+ * @param {number|null|undefined}          [spanWidth]       Custom-grid 12-unit span when known.
+ * @param {CustomGridCover|null|undefined} [customGridCover] Inputs for a tile the image covers.
  * @return {string|undefined} Column-based sizes string when estimable.
  */
-export function estimateGalleryImageSizes(config, spanWidth) {
+export function estimateGalleryImageSizes(config, spanWidth, customGridCover) {
 	if (!config || typeof config !== 'object') {
 		return undefined;
 	}
@@ -191,7 +229,11 @@ export function estimateGalleryImageSizes(config, spanWidth) {
 
 	const parsedSpan = parseCustomGridSpanWidth(spanWidth);
 	if (type === 'custom-grid' && parsedSpan) {
-		return estimateCustomGridSpanSizes(config, parsedSpan);
+		return estimateCustomGridSpanSizes(
+			config,
+			parsedSpan,
+			getCustomGridCoverScale(parsedSpan, customGridCover)
+		);
 	}
 
 	/*
@@ -267,12 +309,13 @@ export function estimateGalleryImageSizes(config, spanWidth) {
  * pixel width (that made browsers pick 2×–4× oversized srcset candidates in
  * multi-column grids).
  *
- * @param {Object}                params
- * @param {number|null|undefined} params.slotWidth
- * @param {string}                [params.imageSizes] Server-provided sizes string
- * @param {unknown}               [params.lazyLoad]
- * @param {Object|null|undefined} [params.config]
- * @param {number|null|undefined} [params.spanWidth]  Custom-grid 12-unit span
+ * @param {Object}                         params
+ * @param {number|null|undefined}          params.slotWidth
+ * @param {string}                         [params.imageSizes]      Server-provided sizes string
+ * @param {unknown}                        [params.lazyLoad]
+ * @param {Object|null|undefined}          [params.config]
+ * @param {number|null|undefined}          [params.spanWidth]       Custom-grid 12-unit span
+ * @param {CustomGridCover|null|undefined} [params.customGridCover] Inputs for a tile the image covers
  * @return {string|undefined} Effective `sizes` string when derivable.
  */
 export function getEffectiveSizes({
@@ -281,6 +324,7 @@ export function getEffectiveSizes({
 	lazyLoad,
 	config,
 	spanWidth,
+	customGridCover,
 }) {
 	if (isValidPositiveNumber(slotWidth)) {
 		return `${Math.round(Number(slotWidth))}px`;
@@ -288,7 +332,11 @@ export function getEffectiveSizes({
 	if (isLazyLoadEnabled(lazyLoad)) {
 		return 'auto';
 	}
-	const estimated = estimateGalleryImageSizes(config, spanWidth);
+	const estimated = estimateGalleryImageSizes(
+		config,
+		spanWidth,
+		customGridCover
+	);
 	if (estimated) {
 		return estimated;
 	}

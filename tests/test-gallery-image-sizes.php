@@ -73,6 +73,24 @@ function modula_sizes_test_resolve( $settings, $item_count = 0, $lazy = false ) 
 	);
 }
 
+/**
+ * Resolve eager sizes for one custom-grid tile.
+ *
+ * @param array    $settings   Gallery settings.
+ * @param array    $data       Item data carrying the 12-unit spans.
+ * @param int[]|null $size_array [width, height] of the displayed source.
+ * @return string|false
+ */
+function modula_sizes_test_resolve_tile( $settings, $data, $size_array = null ) {
+	return modula_resolve_image_sizes_attr(
+		array(
+			'settings'   => $settings,
+			'size_array' => $size_array,
+			'data'       => $data,
+		)
+	);
+}
+
 // Default randomFactor 50: a split tile can reach 62.5% of the gallery.
 $modula_creative_multi = '(max-width: 600px) 100vw, (max-width: 1024px) 100vw, 62.5vw';
 
@@ -160,6 +178,97 @@ modula_sizes_test_assert_same(
 	),
 	'custom grid without span is unchanged'
 );
+
+// Custom grid: the image covers its tile, so a tile narrower than the photo crops
+// the sides and the rendered image is wider than the tile.
+$modula_custom_grid = array(
+	'type'              => 'custom-grid',
+	'columns'           => 12,
+	'enable_responsive' => '0',
+);
+modula_sizes_test_assert_same(
+	'(max-width: 600px) 47.66vw, (max-width: 1024px) 47.66vw, 47.66vw',
+	modula_sizes_test_resolve_tile(
+		$modula_custom_grid,
+		array(
+			'width'  => 3,
+			'height' => 5,
+		),
+		array( 2400, 2098 )
+	),
+	'tall tile with a landscape photo declares the rendered image width'
+);
+modula_sizes_test_assert_same(
+	'(max-width: 600px) 47.66vw, (max-width: 1024px) 47.66vw, 47.66vw',
+	modula_sizes_test_resolve_tile(
+		$modula_custom_grid,
+		(object) array(
+			'item_attributes' => array(
+				'data-width'  => '3',
+				'data-height' => '5',
+			),
+		),
+		array( 2400, 2098 )
+	),
+	'classic item object spans are read from item attributes'
+);
+modula_sizes_test_assert_same(
+	'(max-width: 600px) 41.67vw, (max-width: 1024px) 41.67vw, 41.67vw',
+	modula_sizes_test_resolve_tile(
+		$modula_custom_grid,
+		array(
+			'width'  => 5,
+			'height' => 3,
+		),
+		array( 1600, 2133 )
+	),
+	'wide tile with a portrait photo keeps the tile width'
+);
+modula_sizes_test_assert_same(
+	'(max-width: 600px) 25vw, (max-width: 1024px) 25vw, 25vw',
+	modula_sizes_test_resolve_tile( $modula_custom_grid, array( 'width' => 3 ), array( 2400, 2098 ) ),
+	'missing height span keeps span/12'
+);
+modula_sizes_test_assert_same(
+	'(max-width: 600px) 25vw, (max-width: 1024px) 25vw, 25vw',
+	modula_sizes_test_resolve_tile(
+		$modula_custom_grid,
+		array(
+			'width'  => 3,
+			'height' => 5,
+		)
+	),
+	'missing image dimensions keep span/12'
+);
+modula_sizes_test_assert_same(
+	'(max-width: 600px) 100vw, (max-width: 1024px) 100vw, 100vw',
+	modula_sizes_test_resolve_tile(
+		$modula_custom_grid,
+		array(
+			'width'  => 8,
+			'height' => 12,
+		),
+		array( 3000, 1000 )
+	),
+	'cover estimate never exceeds 100vw'
+);
+modula_sizes_test_assert_same(
+	'(max-width: 600px) 100vw, (max-width: 1024px) 47.66vw, 47.66vw',
+	modula_sizes_test_resolve_tile(
+		array(
+			'type'              => 'custom-grid',
+			'enable_responsive' => '1',
+			'mobile_columns'    => 1,
+		),
+		array(
+			'width'  => 3,
+			'height' => 5,
+		),
+		array( 2400, 2098 )
+	),
+	'mobile full-bleed is unchanged by the cover estimate'
+);
+
 modula_sizes_test_assert_same(
 	'(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33.33vw',
 	modula_sizes_test_resolve(

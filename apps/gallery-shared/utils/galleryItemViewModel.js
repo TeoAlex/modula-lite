@@ -165,12 +165,25 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 		item?.width ??
 		null;
 
+	// A covered tile crops the photo, so the image renders wider than the tile;
+	// a letterboxed (contain) tile never does.
+	const spanHeight =
+		itemData?.height ??
+		item?.itemAttributes?.['data-height'] ??
+		item?.height ??
+		null;
+	const customGridCover =
+		resolvedObjectFit === 'cover'
+			? { spanHeight, intrinsicWidth, intrinsicHeight }
+			: null;
+
 	const effectiveSizes = getEffectiveSizes({
 		slotWidth,
 		imageSizes,
 		lazyLoad: item.lazyLoad ?? config?.lazyLoad,
 		config,
 		spanWidth,
+		customGridCover,
 	});
 
 	const valign =

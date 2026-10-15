@@ -644,7 +644,7 @@ foreach ( $images as $index => $image ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -707,6 +707,10 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 		// Customer setup: eager Creative Gallery whose saved `columns` is not images per row.
 		$flat = array_merge( $flat, array( 'type' => 'creative-gallery', 'columns' => 6, 'enable_responsive' => 0, 'lazy_load' => 0 ) );
 	}
+	if ( 'classicCustomGrid' === $name ) {
+		// Customer setup: eager custom grid whose tall tiles crop landscape photos.
+		$flat = array_merge( $flat, array( 'type' => 'custom-grid', 'columns' => 12, 'grid_image_size' => 'full', 'enable_responsive' => 0, 'lazy_load' => 0 ) );
+	}
 	if ( 0 === strpos( $name, 'social' ) ) {
 		// Share icons over a lightbox tile: inline in the caption unless the bar is folded.
 		// No compact popover: it replaces the overlay caption and hides the inline row.
@@ -730,6 +734,13 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	if ( 'classicCreativeSingle' === $name ) {
 		$rows = array( $images[0] );
 	}
+	if ( 'classicCustomGrid' === $name ) {
+		// [width, height] spans from the customer gallery; 3×5 and 4×4 crop the 4:3 photos.
+		foreach ( array( array( 3, 5 ), array( 4, 4 ), array( 5, 3 ), array( 2, 2 ), array( 3, 4 ), array( 3, 2 ) ) as $span_index => $span ) {
+			$rows[ $span_index ]['width']  = $span[0];
+			$rows[ $span_index ]['height'] = $span[1];
+		}
+	}
 	if ( 'layoutStability' === $name ) {
 		$rows = $portrait_images;
 	}
@@ -752,7 +763,7 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	}
 	update_post_meta( $id, 'modula-images', $rows );
 	wp_update_post( array( 'ID' => $id ) ); // Run the normal gallery save hooks.
-	if ( ! in_array( $name, array( 'classic', 'filterClassic', 'classicCreativeSingle', 'classicCreative' ), true ) ) {
+	if ( ! in_array( $name, array( 'classic', 'filterClassic', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid' ), true ) ) {
 		update_post_meta( $id, '_modula_beta', 1 );
 	}
 	$galleries[ $name ] = array( 'id' => $id, 'editor' => admin_url( 'post.php?post=' . $id . '&action=edit' ), 'settings' => Modula\V2\Meta_Sync::get_settings_v2( $id ) );
@@ -2103,6 +2114,7 @@ $contents = array(
 	'classic' => $shortcode( 'classic' ),
 	'classicCreativeSingle' => $shortcode( 'classicCreativeSingle' ),
 	'classicCreative' => $shortcode( 'classicCreative' ),
+	'classicCustomGrid' => $shortcode( 'classicCustomGrid' ),
 	'socialSharing' => $shortcode( 'socialMasonry' ) . $shortcode( 'socialCreative' ) . $shortcode( 'socialBelow' ) . $shortcode( 'socialFolded' ) . $shortcode( 'socialHoverBuilder' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
 	'filterDefault' => $shortcode( 'filterDefault' ) . $shortcode( 'filterFallback' ),

@@ -138,3 +138,43 @@ for (const [name, count, label] of [
 		}
 	});
 }
+
+// Custom-grid tiles cover-crop their photo, so a tall tile renders the image
+// wider than the tile; the candidate must fit the rendered image, not the tile.
+test('eager custom grid first load picks a candidate that fits the cropped image', async ({
+	evidence,
+}, testInfo) => {
+	const count = 6;
+	for (const viewport of viewports) {
+		const images = await firstLoadCandidates(
+			evidence,
+			'classicCustomGrid',
+			count,
+			viewport
+		);
+		await testInfo.attach(
+			`classicCustomGrid-${viewport.width}x${viewport.deviceScaleFactor}`,
+			{
+				body: JSON.stringify(images, null, 2),
+				contentType: 'application/json',
+			}
+		);
+		expect(images).toHaveLength(count);
+		// The 3×5 tile is the customer's blurry case: its photo overflows the tile.
+		expect(images[0].rendered).toBeGreaterThan(images[0].tile * 1.5);
+		for (const image of images) {
+			expect(image.sizes).not.toBe('auto');
+			if (image.sizes.startsWith('auto,')) {
+				continue;
+			}
+			expect(image.candidate).toBeGreaterThanOrEqual(
+				Math.min(
+					image.largest,
+					image.rendered *
+						viewport.deviceScaleFactor *
+						minimumCoverage
+				)
+			);
+		}
+	}
+});
