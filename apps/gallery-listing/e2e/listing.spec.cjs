@@ -831,3 +831,180 @@ test('publication date uses site time, survives errors and supports discard with
 		page.getByLabel('Publication date', { exact: true })
 	).toHaveCount(0);
 });
+
+// New gallery editor choice + New from preset (default-preset ticket 01).
+const createConfig = {
+	postNewUrl:
+		'https://modula.test/wp-admin/post-new.php?post_type=modula-gallery',
+	createGalleryNonce: 'gallery-nonce',
+	settingsUrl:
+		'https://modula.test/wp-admin/edit.php?post_type=modula-gallery&page=modula&tab=display',
+};
+const presetConfig = {
+	...createConfig,
+	galleryPresets: [
+		{ id: 12, title: 'Portfolio grid', summary: '3 columns · 15px' },
+		{ id: 30, title: 'Wedding masonry' },
+	],
+	// wp_localize_script() stringifies top-level scalars.
+	defaultGalleryPresetId: '12',
+};
+
+async function openNewGalleryChoice(page) {
+	await page
+		.getByRole('button', { name: '+ New gallery', exact: true })
+		.first()
+		.click();
+	const dialog = page.getByRole('dialog', {
+		name: 'The editor, rebuilt from scratch',
+	});
+	await expect(dialog).toBeVisible();
+	return dialog;
+}
+
+/**
+ * Click inside the modal and return the post-new create URL it navigates to.
+ *
+ * @param {import('@playwright/test').Page} page  Page.
+ * @param {() => Promise<void>}             click Click that starts the create.
+ * @return {Promise<URL>} Create URL.
+ */
+async function createUrlAfter(page, click) {
+	const request = page.waitForRequest((req) =>
+		req.url().includes('/wp-admin/post-new.php')
+	);
+	await click();
+	return new URL((await request).url());
+}
+
+test('New gallery editor choice stays plain without presets', async ({
+	page,
+}) => {
+	await openListing(page, { config: createConfig });
+	const dialog = await openNewGalleryChoice(page);
+	await expect(
+		dialog.getByRole('button', { name: /choose a starting preset/ })
+	).toHaveCount(0);
+	await expect(dialog.getByText('New gallery starts from')).toHaveCount(0);
+
+	const url = await createUrlAfter(page, () =>
+		dialog.getByRole('button', { name: 'Try the new editor' }).click()
+	);
+	expect(url.searchParams.get('modula_editor')).toBe('beta');
+	expect(url.searchParams.has('modula_preset')).toBe(false);
+});
+
+test('New from preset arrows list presets, mark the default and keep the main click on it', async ({
+	page,
+}) => {
+	await openListing(page, { config: presetConfig });
+	const dialog = await openNewGalleryChoice(page);
+	await expect(
+		dialog.getByText(
+			'New gallery starts from Portfolio grid, your default preset.'
+		)
+	).toBeVisible();
+
+	await dialog
+		.getByRole('button', { name: 'New editor: choose a starting preset' })
+		.click();
+	const menu = page.locator('.modula-editor-choice-modal__start-menu');
+	await expect(menu.getByText('New editor: start from')).toBeVisible();
+	await expect(
+		menu.getByRole('menuitem', { name: /^Portfolio grid/ })
+	).toContainText('Default · 3 columns · 15px');
+	await expect(
+		menu.getByRole('menuitem', { name: /^Wedding masonry/ })
+	).toBeVisible();
+	await expect(menu.getByRole('menuitem', { name: /^Blank/ })).toBeVisible();
+	await expect(
+		menu.getByRole('menuitem', {
+			name: 'Choose the default preset in Settings',
+		})
+	).toBeVisible();
+	await capture(page, 'new-from-preset-menu');
+
+	// Esc closes the menu first; the modal stays open.
+	await page.keyboard.press('Escape');
+	await expect(menu).toHaveCount(0);
+	await expect(dialog).toBeVisible();
+
+	const url = await createUrlAfter(page, () =>
+		dialog.getByRole('button', { name: 'Try the new editor' }).click()
+	);
+	expect(url.searchParams.get('modula_editor')).toBe('beta');
+	expect(url.searchParams.has('modula_preset')).toBe(false);
+});
+
+for (const [label, pick, expected] of [
+	[
+		'new editor preset',
+		{
+			arrow: 'New editor: choose a starting preset',
+			item: /^Wedding masonry/,
+		},
+		{ modula_editor: 'beta', modula_preset: '30' },
+	],
+	[
+		'new editor Blank',
+		{ arrow: 'New editor: choose a starting preset', item: /^Blank/ },
+		{ modula_editor: 'beta', modula_preset: 'blank' },
+	],
+	[
+		'classic preset',
+		{
+			arrow: 'Classic editor: choose a starting preset',
+			item: /^Portfolio grid/,
+		},
+		{ modula_editor: 'classic', modula_default: '12' },
+	],
+]) {
+	test(`New from preset ${label} creates with the matching URL arg`, async ({
+		page,
+	}) => {
+		await openListing(page, { config: presetConfig });
+		const dialog = await openNewGalleryChoice(page);
+		await dialog.getByRole('button', { name: pick.arrow }).click();
+		const url = await createUrlAfter(page, () =>
+			page
+				.locator('.modula-editor-choice-modal__start-menu')
+				.getByRole('menuitem', { name: pick.item })
+				.click()
+		);
+		for (const [key, value] of Object.entries(expected)) {
+			expect(url.searchParams.get(key)).toBe(value);
+		}
+		expect(url.searchParams.get('_wpnonce')).toBe('gallery-nonce');
+		const other =
+			'beta' === expected.modula_editor
+				? 'modula_default'
+				: 'modula_preset';
+		expect(url.searchParams.has(other)).toBe(false);
+	});
+}
+
+test('New album editor choice never offers New from preset', async ({
+	page,
+}) => {
+	await openListing(page, {
+		config: {
+			...presetConfig,
+			canCreateAlbum: true,
+			albumTakeoverAvailable: true,
+			newAlbumUrl:
+				'https://modula.test/wp-admin/post-new.php?post_type=modula-album',
+		},
+	});
+	await page
+		.getByRole('button', { name: '+ New album', exact: true })
+		.first()
+		.click();
+	const dialog = page.getByRole('dialog', {
+		name: 'The editor, rebuilt from scratch',
+	});
+	await expect(dialog).toBeVisible();
+	await expect(
+		dialog.getByRole('button', { name: /choose a starting preset/ })
+	).toHaveCount(0);
+	await expect(dialog.getByText('New gallery starts from')).toHaveCount(0);
+});
