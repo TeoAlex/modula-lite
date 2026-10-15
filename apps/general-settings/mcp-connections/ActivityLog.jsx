@@ -16,6 +16,7 @@ import styles from './McpConnectionsPanel.module.scss';
  * @property {string}  label Client name, or the administrator for a site-wide event.
  * @property {string}  kind  `oauth`, `password` or `administrator`.
  * @property {boolean} ok    Whether it succeeded.
+ * @property {string}  [reason] Reason code of a failed call; empty or missing when unknown.
  */
 
 const EVENT_LABELS = {
@@ -111,12 +112,31 @@ function ActivityRow({ row }) {
 				<span className={styles.kind}>{kindLabel(row.kind)}</span>
 			</td>
 			<td>{formatTime(row.time)}</td>
-			<td className={row.ok ? undefined : styles.failed}>
-				{row.ok
-					? __('Succeeded', 'modula-best-grid-gallery')
-					: __('Failed', 'modula-best-grid-gallery')}
-			</td>
+			<ActivityResult row={row} />
 		</tr>
+	);
+}
+
+/**
+ * Succeeded, or Failed with its reason code, so a refusal reads differently from an error.
+ *
+ * @param {{row: McpActivity}} props
+ */
+function ActivityResult({ row }) {
+	if (row.ok) {
+		return <td>{__('Succeeded', 'modula-best-grid-gallery')}</td>;
+	}
+
+	return (
+		<td className={styles.failed}>
+			{__('Failed', 'modula-best-grid-gallery')}
+			{row.reason && (
+				<>
+					{' '}
+					<code>{row.reason}</code>
+				</>
+			)}
+		</td>
 	);
 }
 

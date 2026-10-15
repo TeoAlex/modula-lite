@@ -310,10 +310,18 @@ and write access.
 The Modula agent is a dedicated user with the `modula_agent` role, created when
 the first connection is made. It works only through the MCP endpoint and only
 while a Modula tool runs. Its capabilities then cover Modula galleries, albums,
-presets and attachments, plus `upload_files`.
+presets and attachments, plus `upload_files` and the two Modula-owned
+capabilities `modula_manage_settings` and `modula_toggle_extensions` (ADR 0045).
 
-- It never gets `manage_options` or `activate_plugins`, so site-wide Modula
-  settings and extension toggles are refused with an explanation.
+- It can read and change Modula → Settings through `modula-read-site-settings`
+  and `modula-update-site-settings`, and turn the extensions of the site's
+  license package on or off through `modula-set-extension`. Only the closed
+  settings contract below is reachable: Roles, social media credentials, the
+  Modula AI key and toggle, MCP Connections, Diagnostics and the panels Pro adds
+  stay out of reach.
+- It never gets `manage_options` or `activate_plugins`, so WordPress settings,
+  plugins, Diagnostics and proofing clients are refused with an explanation, and
+  so is a nested core request such as `/wp/v2/settings` made during a call.
 - It cannot read or change posts, pages, users or other core content. Its
   credentials are refused outside the MCP endpoint, including core REST and
   XML-RPC.
@@ -342,8 +350,12 @@ the agent cannot change. They name only tools the site lists.
   removes it from the list.
 - **Activity** shows the newest 200 tool calls and connection events (connected,
   disconnected, password regenerated, connections turned on or off) with the
-  connection, time and result. It never records arguments, results, content,
-  passwords or tokens. **Clear activity** empties it.
+  connection, time and result. A failed call also shows a short reason code next
+  to **Failed**: the Modula outcome code (for example `extension_unavailable`)
+  or the permission error code (for example `modula_agent_permission_denied` or
+  `modula_agent_read_only`), so a deliberate refusal reads differently from an
+  error. It never records arguments, results, content, messages, passwords or
+  tokens. **Clear activity** empties it.
 
 Uninstalling Modula removes the Modula agent with its passwords, its role, every
 OAuth grant and client, the activity and the switch, so no connection keeps
@@ -960,7 +972,14 @@ when the attachment no longer exists. The common 30-day retention applies.
 
 ## Site-wide Modula Settings and extensions
 
-- `modula/read-site-settings` requires `manage_options`. It returns a closed
+Read and update check the Modula-owned `modula_manage_settings` capability, and
+the extension toggle checks `modula_toggle_extensions`. For people,
+`map_meta_cap` maps them to `manage_options`, and to `manage_options` plus
+`activate_plugins` for extensions, so administrators see no change. The Modula
+agent holds them only while a Modula tool runs (ADR 0045). A read-only
+connection may read settings but neither update them nor toggle extensions.
+
+- `modula/read-site-settings` requires `modula_manage_settings`. It returns a closed
   `settings` projection, `revision`, Compatible Pro availability, stored
   `license_status`/`license_source` and extension `available`/`enabled` flags.
   Optional extension `service_ready` reports inspection of its service contract.
@@ -971,8 +990,11 @@ when the attachment no longer exists. The common 30-day retention applies.
   Omitted options and nested integration-owned fields are preserved. Success
   returns the resulting revision; replay/recovery returns the original outcome.
 - `modula/set-extension` takes `request_id`, `revision`, `extension` and explicit
-  boolean `enabled`. It additionally requires `activate_plugins` and Compatible
-  Pro. Enabling checks the stored plan entitlement; disabling a known extension
+  boolean `enabled`. It requires `modula_toggle_extensions` and Compatible
+  Pro. An extension the package does not know is refused with
+  `extension_unavailable`, and enabling a known one the plan does not include is
+  refused with `feature_unavailable` and a blocker; nothing is toggled. Enabling
+  checks the stored plan entitlement; disabling a known extension
   remains possible after entitlement loss. Existing activation/deactivation hooks
   run only when the desired state changes. Discovery and execution in the next
   request use the new state. No provider refresh is implied; license entry and

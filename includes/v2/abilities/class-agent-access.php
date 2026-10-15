@@ -2,6 +2,7 @@
 /** Contains the Modula agent: MCP only, with Modula capabilities only while a Modula tool runs. */
 namespace Modula\V2\Abilities;
 
+use Modula\V2\Mcp\Activity;
 use Modula\V2\Mcp\Adapter;
 use Modula\V2\Mcp\Connection_Switch;
 
@@ -86,30 +87,47 @@ final class Agent_Access {
 	 * to the ability, direct or through execute-ability; allows() only shapes listing and
 	 * the capability grant. Otherwise the callback decides; only a `false` for the Modula
 	 * agent becomes an explanation, which the MCP Adapter shows instead of a bare
-	 * "Permission denied".
+	 * "Permission denied". The adapter passes on only the message, so the agent's refusal
+	 * code goes to the activity log here.
 	 *
 	 * @param callable $permission Ability permission callback.
 	 * @param bool     $is_read    Whether the ability only reads; registration sets its readonly annotation from the same value.
 	 */
 	public static function explain_refusal( callable $permission, bool $is_read ): callable {
 		return static function ( $input = null ) use ( $permission, $is_read ) {
-			if ( ! $is_read && ! self::writes_allowed() ) {
-				return new \WP_Error(
-					'modula_agent_read_only',
-					__( 'This connection is read-only: the administrator who connected it allowed reading Modula galleries, albums and media, not changing them. To make changes, connect again and choose Read & write.', 'modula-best-grid-gallery' ),
-					array( 'status' => 403 )
-				);
+			$allowed = self::decide( $permission, $is_read, $input );
+			if ( is_wp_error( $allowed ) && Agent::is_agent( get_current_user_id() ) ) {
+				Activity::note_refusal( $allowed->get_error_code() );
 			}
-			$allowed = call_user_func( $permission, $input );
-			if ( false !== $allowed || ! Agent::is_agent( get_current_user_id() ) ) {
-				return $allowed;
-			}
+			return $allowed;
+		};
+	}
+
+	/**
+	 * Whether the agent or a person may run the ability, or a WP_Error that explains why not.
+	 *
+	 * @param callable $permission Ability permission callback.
+	 * @param bool     $is_read    Whether the ability only reads.
+	 * @param mixed    $input      Ability input.
+	 * @return bool|\WP_Error
+	 */
+	private static function decide( callable $permission, bool $is_read, $input ) {
+		if ( ! $is_read && ! self::writes_allowed() ) {
 			return new \WP_Error(
-				'modula_agent_permission_denied',
-				__( 'The Modula agent does not have permission for this. It can work only with Modula galleries, albums and media it is allowed to edit; site settings and other administrator changes need a site administrator in WordPress.', 'modula-best-grid-gallery' ),
+				'modula_agent_read_only',
+				__( 'This connection is read-only: the administrator who connected it allowed reading Modula galleries, albums, media and settings, not changing them. To make changes, connect again and choose Read & write.', 'modula-best-grid-gallery' ),
 				array( 'status' => 403 )
 			);
-		};
+		}
+		$allowed = call_user_func( $permission, $input );
+		if ( false !== $allowed || ! Agent::is_agent( get_current_user_id() ) ) {
+			return $allowed;
+		}
+		return new \WP_Error(
+			'modula_agent_permission_denied',
+			__( 'The Modula agent does not have permission for this. It can work only with Modula galleries, albums and media it is allowed to edit, and with Modula settings and extensions; WordPress settings, Diagnostics and other administrator changes need a site administrator in WordPress.', 'modula-best-grid-gallery' ),
+			array( 'status' => 403 )
+		);
 	}
 
 	/**
@@ -188,7 +206,8 @@ final class Agent_Access {
 	}
 
 	/**
-	 * Primitive capabilities of the Modula post types and attachments, plus upload_files.
+	 * Primitive capabilities of the Modula post types and attachments, plus upload_files and the
+	 * Modula settings and extension capabilities (ADR 0045).
 	 * Post types are registered on init, before any REST dispatch, so one list serves the request.
 	 *
 	 * @return string[]
@@ -198,7 +217,7 @@ final class Agent_Access {
 		if ( null !== $caps ) {
 			return $caps;
 		}
-		$caps = array( 'upload_files' );
+		$caps = array_merge( array( 'upload_files' ), Site_Settings::capabilities() );
 		foreach ( self::POST_TYPES as $post_type ) {
 			$object = get_post_type_object( $post_type );
 			if ( ! $object ) {
