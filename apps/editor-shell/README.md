@@ -31,7 +31,7 @@ Deep paths are internal.
 | `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, actions, unavailable copy                   |
 | `CanvasToolbar`             | actions, busy message, error notice, Add split (optional; its divider renders only with it), non-visual helpers |
 | `CanvasToolbarActionButton` | icon, label, handler                                                                     |
-| `AddSplit`                  | primary label/action, caret label, menu groups, row handler                              |
+| `AddSplit`                  | primary label/action, caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu |
 | `CanvasEmptyState`          | message + hint (centered text column), or a custom body (for example an upload drop zone) |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
 | `StatusBar`                 | facts, history stack, save state, history wording                                        |

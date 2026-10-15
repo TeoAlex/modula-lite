@@ -560,10 +560,19 @@ if (mode === 'pro') {
 				toolbar.getByRole('button', { name: 'Sort' })
 			).toHaveClass(/modula-takeover__canvas-toolbar-action/);
 
-			// Shared Add split with the album menu groups.
-			await toolbar
-				.getByRole('button', { name: 'Open add members menu' })
-				.click();
+			// Shared Add split in menu-only mode: one "+ Add" that always
+			// opens the album menu groups.
+			const addSplit = toolbar.locator(
+				'.modula-takeover__preview-add-split'
+			);
+			await expect(addSplit.getByRole('button')).toHaveCount(1);
+			const addTrigger = addSplit.getByRole('button', {
+				name: 'Add galleries or albums',
+			});
+			await expect(addTrigger).toHaveText('Add');
+			await expect(addTrigger).toHaveAttribute('aria-expanded', 'false');
+			await addTrigger.click();
+			await expect(addTrigger).toHaveAttribute('aria-expanded', 'true');
 			const menu = page.getByRole('menu');
 			await expect(
 				menu.getByRole('menuitem', { name: 'Add galleries' })
@@ -573,6 +582,24 @@ if (mode === 'pro') {
 			).toBeVisible();
 			await page.keyboard.press('Escape');
 			await expect(menu).toBeHidden();
+
+			await addTrigger.click();
+			await emptyState.click();
+			await expect(menu).toBeHidden();
+
+			// Each row opens its picker and closes the menu.
+			for (const [row, pickerTitle] of [
+				['Add galleries', 'Add galleries'],
+				['Add albums', 'Add nested albums'],
+			]) {
+				await addTrigger.click();
+				await menu.getByRole('menuitem', { name: row }).click();
+				await expect(menu).toBeHidden();
+				const picker = page.getByRole('dialog', { name: pickerTitle });
+				await expect(picker).toBeVisible();
+				await page.keyboard.press('Escape');
+				await expect(picker).toBeHidden();
+			}
 
 			// Flush desktop artboard: no inset around the album canvas body.
 			const bodyPadding = await page
