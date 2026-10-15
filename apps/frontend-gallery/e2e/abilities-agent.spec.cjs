@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
-const { test, expect } = require('./evidence.cjs');
+// HTTP and fixture checks only, with no browser page: evidence.cjs requires a served plugin
+// asset per test, which no page means none, so this spec attaches its own JSON evidence instead.
+const { test, expect } = require('@playwright/test');
 const { basicMcp, toolData } = require('./abilities-client.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const fixture = JSON.parse(
@@ -290,7 +292,8 @@ async function toggleExtension(call, read, evidence) {
 	const unknown = await call('modula-set-extension', {
 		request_id: fixture.prefix + 'extension-unknown',
 		revision: (await read()).revision,
-		extension: 'modula-e2e-not-in-package',
+		// The input schema allows only lowercase letters and dashes after `modula-`.
+		extension: 'modula-not-in-package',
 		enabled: true,
 	});
 	expect([unknown.status, unknown.code]).toEqual([

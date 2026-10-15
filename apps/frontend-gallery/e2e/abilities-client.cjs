@@ -74,6 +74,9 @@ async function mcp(page, method, params, session, mediaTrash = false) {
 async function basicMcp(username, password) {
 	const http = await request.newContext({
 		baseURL: 'http://localhost:10003',
+		// No admin cookie from the configured storage state: WordPress would authenticate it
+		// first, then drop the user for a missing nonce, and never try the password.
+		storageState: { cookies: [], origins: [] },
 		extraHTTPHeaders: {
 			Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
 			'X-Modula-E2E-Run': path.basename(process.env.MODULA_E2E_RUN_DIR),
