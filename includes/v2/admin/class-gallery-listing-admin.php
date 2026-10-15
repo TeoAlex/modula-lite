@@ -251,6 +251,16 @@ class Gallery_Listing_Admin {
 			array( 'wp-components' )
 		);
 
+		/**
+		 * Filters the gallery listing bootstrap.
+		 *
+		 * New from preset keys, filled by Pro Defaults (Lite only reads them):
+		 * - `galleryPresets`: list of `{ id: int, title: string, summary?: string }`.
+		 *   Empty keeps the plain New gallery editor choice (no arrows, no footer line).
+		 * - `defaultGalleryPresetId`: usable Default preset ID, 0 for none.
+		 *
+		 * @param array<string, mixed> $config Listing bootstrap.
+		 */
 		wp_localize_script(
 			'modula-gallery-listing',
 			'modulaGalleryListing',
@@ -263,6 +273,10 @@ class Gallery_Listing_Admin {
 					'newGalleryUrl'         => admin_url( 'post-new.php?post_type=modula-gallery' ),
 					'postNewUrl'            => admin_url( 'post-new.php?post_type=modula-gallery' ),
 					'editorChoiceQueryArg'  => Beta_Gallery_Admin::QUERY_ARG,
+					'presetQueryArg'        => Beta_Gallery_Admin::PRESET_QUERY_ARG,
+					'galleryPresets'        => array(),
+					'defaultGalleryPresetId' => 0,
+					'settingsUrl'           => admin_url( 'edit.php?post_type=modula-gallery&page=modula&tab=display' ),
 					'createGalleryNonce'    => wp_create_nonce( 'modula-gallery-create-choice' ),
 					'createAlbumNonce'      => wp_create_nonce( 'modula-album-create-choice' ),
 					'editorChoiceHeroUrl'   => MODULA_URL . 'assets/images/admin/beta-editor-choice-hero.png',

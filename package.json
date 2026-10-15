@@ -92,7 +92,8 @@
 		"test:content-block-create-defaults": "wp-scripts test-unit-js apps/gallery-shared/utils/contentBlockCreateDefaults.test.js --watchAll=false",
 		"test:slider-number-commit": "wp-scripts test-unit-js apps/shared-ui/slider/sliderNumberCommitPolicy.test.js --watchAll=false",
 		"test:chrome-types": "php tests/test-modern-gallery-chrome-types.php && wp-scripts test-unit-js apps/gallery-editor/logic/paginationFilterTypeVisibility.test.js --watchAll=false",
-		"test:image-sizes": "php tests/test-gallery-image-sizes.php"
+		"test:image-sizes": "php tests/test-gallery-image-sizes.php",
+		"test:new-gallery-preset-choice": "php tests/test-new-gallery-preset-choice.php"
 	},
 	"stylelint": {
 		"extends": "@wordpress/stylelint-config/scss"
