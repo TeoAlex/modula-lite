@@ -39,6 +39,33 @@ async function openAlbumEditor(page, editorUrl) {
 	});
 }
 
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {RegExp}                          name Accessible name.
+ * @return {import('@playwright/test').Locator} The sidebar toggle, rendered as a checkbox or switch.
+ */
+function switchNamed(page, name) {
+	return page
+		.getByRole('checkbox', { name })
+		.or(page.getByRole('switch', { name }))
+		.first();
+}
+
+/**
+ * Toggle inside a drill field row, whose label is row text rather than the
+ * control's accessible name.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          label Row label.
+ * @return {import('@playwright/test').Locator} The row's toggle input.
+ */
+function drillRowToggle(page, label) {
+	return page
+		.locator('.modula-albums-editor__field-row', { hasText: label })
+		.locator('input[type="checkbox"], [role="switch"]')
+		.first();
+}
+
 function sidebarControlLabels(page) {
 	return page.evaluate(() => {
 		const panel =
@@ -76,20 +103,22 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		evidence,
 	}, testInfo) => {
 		const album = catalog.albums.betaLightbox;
-		await page.goto(catalog.galleries.visible.editor);
+		// Start from Lightbox off, then reload so the editor boots with it.
+		await openAlbumEditor(page, album.editor);
 		await patchAlbumSettings(page, album.id, {
-			lightbox: { enableLightbox: false },
+			lightbox: { enableLightbox: false, enableNavigation: true },
 		});
 
 		await openAlbumEditor(page, album.editor);
 		await page
 			.getByRole('button', { name: 'Open Lightbox settings' })
 			.click();
-		const toggle = page
-			.getByRole('checkbox', { name: /Enable lightbox/i })
-			.or(page.getByRole('switch', { name: /Enable lightbox/i }))
-			.first();
+		const toggle = switchNamed(page, /Enable lightbox/i);
+		const optionsEntry = page.getByRole('button', {
+			name: /^Lightbox options/,
+		});
 		await expect(toggle).toBeVisible();
+		await expect(optionsEntry).toHaveCount(0);
 		const before = await sidebarControlLabels(page);
 		await evidence.capture(page, 'item9-lightbox-off');
 
@@ -122,6 +151,31 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			after?.length ?? 0,
 			'Lightbox options appear after enabling Lightbox'
 		).toBeGreaterThan(before?.length ?? 0);
+
+		// The entry opens the nested options; a change saves and survives reopening.
+		await optionsEntry.click();
+		const arrows = drillRowToggle(page, 'Show arrows navigation');
+		await expect(arrows).toBeChecked();
+		await evidence.capture(page, 'item9-lightbox-options');
+		await arrows.click();
+		await expect(
+			page.locator(takeoverSelector('topbar-save-status')).first()
+		).toContainText('Saved', { timeout: 30000 });
+
+		await openAlbumEditor(page, album.editor);
+		await page
+			.getByRole('button', { name: 'Open Lightbox settings' })
+			.click();
+		await optionsEntry.click();
+		await expect(
+			drillRowToggle(page, 'Show arrows navigation')
+		).not.toBeChecked();
+		const reopened = await page.evaluate(
+			(id) =>
+				window.wp.apiFetch({ path: `/modula/v2/album/${id}/settings` }),
+			album.id
+		);
+		expect(reopened?.lightbox?.enableNavigation).toBe(false);
 	});
 
 	test('#922 item 11: album hover colors reach the visitor tile', async ({
