@@ -364,9 +364,10 @@ uninstalls.
   password connection where only `/.well-known/` is blocked.
 - **Node.js.** The Claude Desktop password fallback runs the WordPress MCP proxy
   with `npx` and needs Node.js 22 or newer. Restart Claude Desktop after saving.
-- **Tool count.** About 111 Modula tools are listed with Compatible Pro (fewer in
-  Lite, which lists locked premium tools with their explanation). Some clients,
-  notably Cursor, warn about or cap large tool lists.
+- **Tool count.** About 111 Modula tools are listed, in Lite as with Compatible
+  Pro, because Lite lists locked premium tools with their explanation. A
+  read-only connection lists about 38. Some clients, notably Cursor, warn about
+  or cap large tool lists.
 
 ## Official MCP adapter connection (advanced)
 
