@@ -200,6 +200,18 @@ _Avoid_: Sidebar view, rail state, collapsed sidebar (that hides the settings pa
 A saved gallery or album settings template (CPT). Gallery presets and album presets are the product formerly called Defaults; the label is Presets. Persistence stays the CPT. There is no dedicated new presets editor — classic CPT list/edit is the presets admin. Until a later product decision removes them, the Modula sidebar shows temporary **Gallery presets (legacy)** / **Album presets (legacy)** entries (CPT when Defaults is installed; Lite upsells otherwise), after Galleries (and after Albums for album presets). “(legacy)” is menu discovery only, not the list screen title. Proofing is not a sidebar item.
 _Avoid_: Defaults (old product name; fine as internal/code names), default gallery (ambiguous with create defaults)
 
+**Default preset**:
+The one gallery Preset a site marks, in Modula settings, as the starting point for new Beta galleries created from the admin editor choice (the listing's New gallery editor choice or the post-new editor choice). Classic creates keep built-in defaults unless New from preset is used. Requires Defaults. Albums, Duplicate, Convert to new editor, Try the beta and agent or bound-gallery creates do not use it. If it is missing, trashed or Defaults is unavailable, new galleries quietly start from built-in defaults and the choice is kept for when the preset returns. Applying it replaces the new gallery's settings and sorting outright, the same as Apply preset.
+_Avoid_: Defaults (old product name), default settings / site defaults (ambiguous with built-in defaults), default gallery
+
+**New from preset**:
+Creating a gallery from a chosen Preset for this one create, picked from the arrow on a New gallery editor choice button (new editor or classic). Does not change the Default preset. Only the listing's New gallery editor choice offers it; the bare post-new editor choice modal does not.
+_Avoid_: Apply preset (that changes an existing gallery), Default preset
+
+**Built-in defaults**:
+The plugin's own starting values for gallery settings, used for a new gallery when no Default preset applies.
+_Avoid_: Default preset, Defaults (old product name)
+
 **Editor appearance preference**:
 The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
 _Avoid_: Mode, theme, color scheme (that is WP admin), dark mode (that is resolved editor appearance)
