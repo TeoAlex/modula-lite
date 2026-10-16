@@ -37,10 +37,13 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `ExpandableRow` | Card row whose button (`aria-expanded`) reveals more settings |
 | `IconNote` | Help or status line led by an info icon, for row help and card notes |
 | `Matrix` | Checkbox grid with row and column headers, disabled and not-applicable cells and "Show N more" |
+| `ImagePicker` | Thumbnail (or empty frame) with Choose / Replace and Remove; the caller opens the media library |
+| `Range` | Slider with its value and unit read out after it |
+| `TokenPicker` | Removable chips plus a search combobox whose results add one; the caller searches |
 
 At 782px and below (the wp-admin mobile breakpoint) `AdminPage` stacks the nav above the content.
 
-`SettingsRow` renders `<label for={controlId}>`. Give the control that id. For a `Segmented` group, which a label cannot name, pass `labelElement="span"` to the row and `aria-labelledby={rowLabelId(controlId)}` to the group. `CopyField` names its button through `copyLabel`, so its row also uses `labelElement="span"`. Row help has the id `rowHelpId(controlId)`.
+`SettingsRow` renders `<label for={controlId}>`. Give the control that id. For a `Segmented` group, which a label cannot name, pass `labelElement="span"` to the row and `aria-labelledby={rowLabelId(controlId)}` to the group. `CopyField` names its button through `copyLabel`, so its row also uses `labelElement="span"`. `ImagePicker` is a group named the same way, since its buttons keep their own names. Row help has the id `rowHelpId(controlId)`.
 
 Disabled state comes from the native element (`:disabled`), so a `<fieldset disabled>` such as `LockedCard` disables and dims every control inside it.
 

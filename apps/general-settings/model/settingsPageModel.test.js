@@ -2,11 +2,13 @@ import {
 	addPendingEdit,
 	buildSavePayload,
 	cardDefaultValues,
+	conditionsMet,
 	editedOption,
 	fieldsByName,
 	hasPendingEdits,
 	resolveSectionId,
 	saveErrorMessage,
+	storedBoolean,
 	withoutSaved,
 	withPendingValues,
 } from './settingsPageModel';
@@ -434,5 +436,48 @@ describe('withPendingValues', () => {
 		expect(withPendingValues(defaults, pending)).toEqual({
 			modula_video_vimeo_creds: { client_id: 'c', client_secret: 'b' },
 		});
+	});
+});
+
+describe('conditionsMet', () => {
+	// Pro's Image Guardian fields show only while site-wide protection is on.
+	const WHILE_ON = [
+		{ field: 'sitewide_enabled', comparison: '===', value: true },
+	];
+
+	it('shows a field while its condition holds', () => {
+		expect(conditionsMet(WHILE_ON, { sitewide_enabled: true })).toBe(true);
+		expect(conditionsMet(WHILE_ON, { sitewide_enabled: false })).toBe(
+			false
+		);
+	});
+
+	it('hides a field whose comparison it does not know', () => {
+		expect(
+			conditionsMet(
+				[{ field: 'sitewide_enabled', comparison: 'in', value: [] }],
+				{ sitewide_enabled: true }
+			)
+		).toBe(false);
+	});
+});
+
+describe('storedBoolean', () => {
+	// The value rest_sanitize_boolean() saves for what an option row holds.
+	it.each([
+		[true, true],
+		['1', true],
+		[1, true],
+		['true', true],
+		[false, false],
+		['', false],
+		['0', false],
+		[0, false],
+		['false', false],
+		['FALSE', false],
+		[null, false],
+		[undefined, false],
+	])('reads %p as %p', (stored, expected) => {
+		expect(storedBoolean(stored)).toBe(expected);
 	});
 });

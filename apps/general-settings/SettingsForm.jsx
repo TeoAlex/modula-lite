@@ -12,6 +12,7 @@ import useStateContext from './context/useStateContext';
 import { recordEdit, setDraft } from './context/actions';
 import {
 	cardDefaultValues,
+	conditionsMet,
 	withPendingValues,
 } from './model/settingsPageModel';
 import LockedForm from './LockedForm';
@@ -52,30 +53,8 @@ export default function SettingsForm({ config, locked, badge, saves = true }) {
 		dispatch(saves ? recordEdit(opt, val) : setDraft(opt, val));
 	};
 
-	const operators = {
-		'===': (a, b) => a === b,
-		'!==': (a, b) => a !== b,
-		'>': (a, b) => a > b,
-		'<': (a, b) => a < b,
-		'>=': (a, b) => a >= b,
-		'<=': (a, b) => a <= b,
-	};
-
-	const evaluateConditions = (conditions) => {
-		if (!conditions) {
-			return true;
-		}
-
-		return conditions.every(({ field, comparison, value }) => {
-			const keys = field.split('.');
-			let val = formValues;
-			for (const key of keys) {
-				val = val?.[key];
-			}
-
-			return operators[comparison](val ?? null, value);
-		});
-	};
+	const evaluateConditions = (conditions) =>
+		conditionsMet(conditions, formValues);
 
 	const handleChange = (fieldState, fieldName, newValue) => {
 		fieldState.handleChange(newValue);

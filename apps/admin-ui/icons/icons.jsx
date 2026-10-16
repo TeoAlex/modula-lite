@@ -52,6 +52,18 @@ export const InfoIcon = () => (
 	/>
 );
 
+export const ImageIcon = () => (
+	<StrokeIcon
+		size={20}
+		strokeWidth={1.6}
+		d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5v.01"
+	/>
+);
+
+export const CloseIcon = () => (
+	<StrokeIcon size={12} strokeWidth={2} d="M6 6l12 12M18 6L6 18" />
+);
+
 export const LockIcon = () => (
 	<StrokeIcon
 		size={15}

@@ -33,6 +33,11 @@ import {
 	ToastStates,
 } from './ChromeDemos';
 import { DemoSection, DemoState, DemoStates } from './demoSections';
+import {
+	ImagePickerStates,
+	RangeStates,
+	TokenPickerStates,
+} from './PickerDemos';
 
 const LICENSES = [
 	{ value: 'none', label: 'None' },
@@ -662,6 +667,24 @@ export function DemoPage() {
 			</DemoSection>
 			<DemoSection title="Copy field">
 				<CopyFieldStates />
+			</DemoSection>
+			<DemoSection
+				title="Image picker"
+				description="New, not in the design (Watermark). The thumbnail frame keeps its size, so choosing or removing an image does not move the row."
+			>
+				<ImagePickerStates />
+			</DemoSection>
+			<DemoSection
+				title="Range"
+				description="New, not in the design (Watermark margin). The value is read out after the slider."
+			>
+				<RangeStates />
+			</DemoSection>
+			<DemoSection
+				title="Post picker"
+				description="New, not in the design (Image Guardian exceptions). Results open under the field and push the rows below down; arrow keys move through them, Enter adds one, Escape closes them."
+			>
+				<TokenPickerStates />
 			</DemoSection>
 			<DemoSection
 				title="Settings card"

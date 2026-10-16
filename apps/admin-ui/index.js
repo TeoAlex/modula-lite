@@ -34,3 +34,6 @@ export { Matrix } from './matrix/Matrix';
 export { InfoIcon } from './icons/icons';
 export { IconNote } from './icon-note/IconNote';
 export { Skeleton, SkeletonCard, NavSkeleton } from './skeleton/Skeleton';
+export { ImagePicker } from './image-picker/ImagePicker';
+export { Range } from './range/Range';
+export { TokenPicker } from './token-picker/TokenPicker';

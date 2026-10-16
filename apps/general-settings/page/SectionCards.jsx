@@ -1,9 +1,11 @@
 import { AllGalleriesCard } from '../cards/AllGalleriesCard';
 import { ImageCompressionCard } from '../cards/ImageCompressionCard';
+import { ImageGuardianCard } from '../cards/ImageGuardianCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
 import { NewGalleriesCard } from '../cards/NewGalleriesCard';
 import { ShareByEmailCard } from '../cards/ShareByEmailCard';
 import { StandalonePagesCard } from '../cards/StandalonePagesCard';
+import { WatermarkCard } from '../cards/WatermarkCard';
 import { LegacyCard } from './LegacyCard';
 
 /**
@@ -16,6 +18,8 @@ const REBUILT_CARDS = {
 	image_licensing: ImageLicensingCard,
 	new_galleries: NewGalleriesCard,
 	compression: ImageCompressionCard,
+	watermark: WatermarkCard,
+	image_guardian: ImageGuardianCard,
 };
 
 /**

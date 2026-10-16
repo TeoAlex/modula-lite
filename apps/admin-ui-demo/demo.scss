@@ -93,6 +93,15 @@
 		.modula-admin-search__input {
 			background: var(--modula-admin-surface);
 		}
+
+		// The range draws focus on its thumb.
+		.modula-admin-range__input::-webkit-slider-thumb {
+			@include mixins.focus-ring;
+		}
+
+		.modula-admin-range__input::-moz-range-thumb {
+			@include mixins.focus-ring;
+		}
 	}
 
 	.modula-admin-nav__item.is-force-focus {

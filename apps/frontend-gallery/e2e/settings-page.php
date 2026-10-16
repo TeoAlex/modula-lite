@@ -3,7 +3,7 @@
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI || $state['run'] !== getenv( 'MODULA_E2E_RUN' ) ) {
 	exit( 1 ); }
 // Save the originals before any mutation; restore and cleanup put them back.
-foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries', 'modula_speedup' ) as $option ) {
+foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries', 'modula_speedup', 'modula_watermark', 'modula_image_guardian' ) as $option ) {
 	if ( ! isset( $state['ability_site_options'][ $option ] ) ) {
 		$value                                    = get_option( $option, null );
 		$state['ability_site_options'][ $option ] = array(

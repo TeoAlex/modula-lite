@@ -205,6 +205,60 @@ export function cardDefaultValues({ option, fields = [] }) {
 }
 
 /**
+ * Field condition comparisons, as the settings class and Pro send them.
+ */
+const CONDITION_COMPARISONS = {
+	'===': (a, b) => a === b,
+	'!==': (a, b) => a !== b,
+	'>': (a, b) => a > b,
+	'<': (a, b) => a < b,
+	'>=': (a, b) => a >= b,
+	'<=': (a, b) => a <= b,
+};
+
+/**
+ * Whether a field with these conditions shows: every condition compares a
+ * card value (dotted path inside the card's values) with its `value`. An
+ * unknown comparison hides the field.
+ *
+ * @param {{ field: string, comparison: string, value: * }[]|undefined} conditions
+ * @param {Object}                                                      values     The card's current values.
+ * @return {boolean} Whether the field shows.
+ */
+export function conditionsMet(conditions, values) {
+	if (!Array.isArray(conditions)) {
+		return true;
+	}
+
+	return conditions.every(({ field, comparison, value }) => {
+		if (!Object.hasOwn(CONDITION_COMPARISONS, comparison)) {
+			return false;
+		}
+		const current = field
+			.split('.')
+			.reduce((node, key) => node?.[key], values);
+
+		return CONDITION_COMPARISONS[comparison](current ?? null, value);
+	});
+}
+
+/**
+ * A boolean field's stored value as the save route keeps it: the
+ * rest_sanitize_boolean() and PHP truthiness rules, so legacy rows (`''`,
+ * `'0'`, `'false'`) read as off.
+ *
+ * @param {*} stored Value from the option row.
+ * @return {boolean} Whether the setting is on.
+ */
+export function storedBoolean(stored) {
+	if ('string' === typeof stored) {
+		return !['', '0', 'false'].includes(stored.toLowerCase());
+	}
+
+	return Boolean(stored);
+}
+
+/**
  * Pending edits left after a save: options changed again while the save
  * ran keep their newer value.
  *

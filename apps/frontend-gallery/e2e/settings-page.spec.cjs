@@ -577,3 +577,218 @@ test.describe('Performance with Pro', () => {
 		compressionSaveCase
 	);
 });
+
+// Protection section (ticket 10).
+
+function watermarkControls(page) {
+	const watermark = card(page, 'Watermark');
+
+	return {
+		watermark,
+		thumbnail: watermark.getByRole('img', { name: 'Watermark image' }),
+		choose: watermark.getByRole('button', {
+			name: /^(Choose image|Replace)$/,
+		}),
+		remove: watermark.getByRole('button', { name: 'Remove', exact: true }),
+		position: watermark.getByLabel('Position', { exact: true }),
+		margin: watermark.getByRole('slider', { name: 'Margin' }),
+		width: watermark.getByRole('spinbutton', { name: 'Width' }),
+		height: watermark.getByRole('spinbutton', { name: 'Height' }),
+		backup: watermark.getByRole('switch', {
+			name: 'Keep the original images',
+		}),
+	};
+}
+
+test('Protection: Watermark is locked with the Business badge in Lite; Image Guardian follows it with Pro', async ({
+	page,
+	evidence,
+}) => {
+	await openSettings(page, '&section=protection');
+	const { watermark, choose, position, margin, width, height, backup } =
+		watermarkControls(page);
+	await expect(watermark).toBeVisible();
+	if ('pro' === mode) {
+		// Pro's card follows the Lite card.
+		await expect(page.locator('.modula-admin-page__inner h3')).toHaveText([
+			'Watermark',
+			'Image Guardian',
+		]);
+		return;
+	}
+	await expect(page.locator('.modula-admin-page__inner h3')).toHaveText([
+		'Watermark',
+	]);
+	await expect(
+		watermark.getByText('Business', { exact: true })
+	).toBeVisible();
+	await expect(
+		watermark.getByText('Available with the Business plan.')
+	).toBeVisible();
+	await expect(
+		watermark.getByRole('link', { name: /Upgrade/ })
+	).toBeVisible();
+	for (const control of [choose, position, margin, width, height, backup]) {
+		await expect(control).toBeDisabled();
+	}
+	await evidence.capture(page, 'settings-protection-locked-1440');
+});
+
+/**
+ * Chooses a catalog image in the media library the card opens.
+ *
+ * @param {import('@playwright/test').Page}    page
+ * @param {import('@playwright/test').Locator} choose     The Choose image / Replace button.
+ * @param {number}                             attachment Attachment ID.
+ */
+async function chooseWatermarkImage(page, choose, attachment) {
+	await choose.click();
+	const library = page.locator('.media-modal:visible');
+	await expect(library).toBeVisible();
+	// The run's attachments are the newest, so the first page lists them.
+	await library.locator(`li.attachment[data-id="${attachment}"]`).click();
+	await library.getByRole('button', { name: 'Use this image' }).click();
+	await expect(library).toBeHidden();
+}
+
+async function watermarkSaveCase({ page, evidence }) {
+	await openSettings(page, '&section=protection');
+	const controls = watermarkControls(page);
+	await expect(
+		controls.watermark.getByText('Business', { exact: true }),
+		'the dev site’s Pro license includes the Business plan'
+	).toHaveCount(0);
+	const [attachment] = catalog.attachments;
+	// The card previews the thumbnail size, as the settings class does.
+	const thumbnailSrc = new RegExp(
+		`/${attachment.metadata.sizes.thumbnail.file.replace(/\./g, '\\.')}$`
+	);
+	const position =
+		'top_left' === (await controls.position.inputValue())
+			? 'center'
+			: 'top_left';
+	const keepOriginals =
+		'true' !== (await controls.backup.getAttribute('aria-checked'));
+
+	await chooseWatermarkImage(page, controls.choose, attachment.id);
+	await expect(controls.thumbnail).toHaveAttribute('src', thumbnailSrc);
+	await controls.position.selectOption(position);
+	await controls.margin.fill('23');
+	await expect(controls.watermark.getByText('23 px')).toBeVisible();
+	await controls.width.fill('120');
+	await controls.height.fill('0');
+	await controls.backup.click();
+	await saveState(page, 'Unsaved changes');
+
+	// Switching sections keeps the chosen image's preview.
+	await nav(page)
+		.getByRole('button', { name: 'Galleries', exact: true })
+		.click();
+	await nav(page)
+		.getByRole('button', { name: 'Protection', exact: true })
+		.click();
+	await expect(controls.thumbnail).toHaveAttribute('src', thumbnailSrc);
+	await saveAndConfirm(page);
+	await evidence.capture(page, 'settings-protection-watermark-saved-1440');
+
+	await page.reload();
+	await expect(controls.thumbnail).toHaveAttribute('src', thumbnailSrc);
+	await expect(controls.choose).toHaveText('Replace');
+	await expect(controls.position).toHaveValue(position);
+	await expect(controls.margin).toHaveValue('23');
+	await expect(controls.width).toHaveValue('120');
+	await expect(controls.height).toHaveValue('0');
+	await expect(controls.backup).toHaveAttribute(
+		'aria-checked',
+		String(keepOriginals)
+	);
+
+	// Remove is stored too.
+	await controls.remove.click();
+	await expect(controls.thumbnail).toHaveCount(0);
+	await saveAndConfirm(page);
+	await page.reload();
+	await expect(controls.thumbnail).toHaveCount(0);
+	await expect(controls.choose).toHaveText('Choose image');
+	await expect(controls.remove).toHaveCount(0);
+}
+
+async function imageGuardianCase({ page, evidence }) {
+	await openSettings(page, '&section=protection');
+	const guardian = card(page, 'Image Guardian');
+	const sitewide = guardian.getByRole('switch', {
+		name: 'Protect the whole site',
+	});
+	const notice = guardian.getByRole('textbox', { name: 'Protection notice' });
+	const exceptions = guardian.getByRole('combobox', { name: 'Exceptions' });
+	const blockDragging = guardian.getByRole('switch', {
+		name: 'Block dragging images',
+	});
+	// A catalog page; the fixture titles pages "Modula E2E <catalog key>".
+	const exceptionTitle = 'Modula E2E compactControls';
+	const message = `Protected by ${catalog.run}`;
+
+	// The other fields show only while site-wide protection is on.
+	if ('true' === (await sitewide.getAttribute('aria-checked'))) {
+		await sitewide.click();
+	}
+	await expect(notice).toHaveCount(0);
+	await expect(exceptions).toHaveCount(0);
+	await sitewide.click();
+	await expect(notice).toBeVisible();
+	await notice.fill(message);
+	const blockDraggingAfter =
+		'true' !== (await blockDragging.getAttribute('aria-checked'));
+	await blockDragging.click();
+
+	// The post picker searches posts and pages. Earlier exceptions go first;
+	// each removal shrinks the list, so always remove the first chip.
+	const chips = guardian.getByRole('button', { name: /^Remove / });
+	while ((await chips.count()) > 0) {
+		await chips.first().click();
+	}
+	await exceptions.fill('zz-no-such-post-zz');
+	await expect(guardian.getByText('No posts or pages match.')).toBeVisible();
+	await exceptions.fill('compactControls');
+	const result = guardian
+		.getByRole('option', { name: exceptionTitle, exact: true })
+		.first();
+	await expect(result).toBeVisible();
+	await expect(exceptions).toHaveAttribute('aria-expanded', 'true');
+	await result.click();
+	await expect(exceptions).toHaveValue('');
+	const removeException = guardian.getByRole('button', {
+		name: `Remove ${exceptionTitle}`,
+	});
+	await expect(removeException).toBeVisible();
+	await saveAndConfirm(page);
+	await evidence.capture(page, 'settings-protection-guardian-saved-1440');
+
+	await page.reload();
+	await expect(sitewide).toHaveAttribute('aria-checked', 'true');
+	await expect(notice).toHaveValue(message);
+	await expect(blockDragging).toHaveAttribute(
+		'aria-checked',
+		String(blockDraggingAfter)
+	);
+	await expect(removeException).toBeVisible();
+
+	// A removed exception is stored too; the fixture restores the option.
+	await removeException.click();
+	await saveAndConfirm(page);
+	await page.reload();
+	await expect(removeException).toHaveCount(0);
+}
+
+// Watermark is a Business card, locked in Lite; Image Guardian is Pro's.
+test.describe('Protection with Pro', () => {
+	test.skip('pro' !== mode, 'Needs Compatible Pro.');
+	test(
+		'Protection: Watermark fields and its image save and reopen',
+		watermarkSaveCase
+	);
+	test(
+		'Protection: Image Guardian saves and reopens, and its post picker searches posts',
+		imageGuardianCase
+	);
+});
