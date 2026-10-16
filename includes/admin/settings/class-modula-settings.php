@@ -28,6 +28,11 @@ class Modula_Settings {
 	const OPTION_SETTINGS        = 'modula_settings';
 
 	/**
+	 * Suffix of a role's album entry in the roles option (`editor_album`).
+	 */
+	const ALBUM_ROLE_SUFFIX = '_album';
+
+	/**
 	 * Field types
 	 */
 	const FIELD_TYPE_TOGGLE            = 'toggle';
@@ -97,6 +102,7 @@ class Modula_Settings {
 	 */
 	public function __construct() {
 		add_filter( 'modula_settings_api_pre_update_' . self::OPTION_ROLES, array( $this, 'require_pro_roles' ) );
+		add_filter( 'modula_settings_api_pre_update_' . self::OPTION_ROLES, array( $this, 'map_album_permissions' ) );
 		add_action( 'modula_settings_api_update_' . self::OPTION_ROLES, array( $this, 'set_capabilities' ) );
 
 		add_action( 'modula_settings_api_update_' . self::OPTION_STANDALONE, array( $this, 'schedule_rewrite_flush' ) );
@@ -1647,11 +1653,11 @@ class Modula_Settings {
 				continue;
 			}
 
-			$option     = isset( $options[ $key . '_album' ]['enabled'] ) ? $options[ $key . '_album' ]['enabled'] : false;
+			$option     = isset( $options[ $key . self::ALBUM_ROLE_SUFFIX ]['enabled'] ) ? $options[ $key . self::ALBUM_ROLE_SUFFIX ]['enabled'] : false;
 			$role       = get_role( $key );
 			$role_array = array(
 				'type'         => self::FIELD_TYPE_ROLE,
-				'name'         => $key . '_album.enabled',
+				'name'         => $key . self::ALBUM_ROLE_SUFFIX . '.enabled',
 				'label'        => translate_user_role( $wp_role['name'] ),
 				'default'      => $this->is_role_enabled( $key, $option, $album_capabilities ),
 				'fields'       => array(),
@@ -1659,19 +1665,15 @@ class Modula_Settings {
 				'sanitization' => array( 'bool' ),
 			);
 
+			// Album permissions live under `{role}_album` so they never share a
+			// field with the gallery card; map_album_permissions() stores them
+			// where Pro applies album capabilities from. Upload Files is one
+			// WordPress capability, offered once on the gallery card.
 			foreach ( $album_capabilities as $capability => $capability_name ) {
 				$role_array['fields'][] = $this->build_toggle_field(
-					$key . '.' . $capability,
+					$key . self::ALBUM_ROLE_SUFFIX . '.' . $capability,
 					$capability_name,
 					$role->has_cap( $capability )
-				);
-			}
-
-			if ( ! in_array( $key, array( 'editor', 'author' ), true ) ) {
-				$role_array['fields'][] = $this->build_toggle_field(
-					$key . '.upload_files',
-					__( 'Upload Files', 'modula-best-grid-gallery' ),
-					$role->has_cap( 'upload_files' )
 				);
 			}
 
@@ -1679,6 +1681,33 @@ class Modula_Settings {
 		}
 
 		return $roles_array;
+	}
+
+	/**
+	 * Copies each role's album choices (`{role}_album.{cap}`) to `{role}.{cap}`,
+	 * the shape Pro reads when it applies album capabilities, both on save
+	 * and when it re-applies the stored option on update.
+	 *
+	 * @param mixed $value Sanitized roles option value.
+	 * @return mixed The value with album choices under each role; non-arrays unchanged.
+	 */
+	public function map_album_permissions( $value ) {
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+
+		foreach ( $value as $key => $choices ) {
+			$is_album_key = is_string( $key ) && self::ALBUM_ROLE_SUFFIX === substr( $key, -strlen( self::ALBUM_ROLE_SUFFIX ) );
+			if ( ! $is_album_key || ! is_array( $choices ) ) {
+				continue;
+			}
+
+			$role = substr( $key, 0, -strlen( self::ALBUM_ROLE_SUFFIX ) );
+			unset( $choices['enabled'] );
+			$value[ $role ] = array_merge( isset( $value[ $role ] ) && is_array( $value[ $role ] ) ? $value[ $role ] : array(), $choices );
+		}
+
+		return $value;
 	}
 
 	// =============================================================================
