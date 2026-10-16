@@ -30,3 +30,10 @@
 .modula-admin-ui .modula-settings-legacy-card__body {
 	padding: var(--modula-admin-row-padding-x);
 }
+
+// Smart Captions: the Alt text / Title / Caption chips, as in the design.
+.modula-admin-ui .modula-settings-caption-fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}

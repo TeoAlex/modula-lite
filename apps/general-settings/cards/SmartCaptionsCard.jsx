@@ -1,0 +1,349 @@
+import { useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import {
+	Button,
+	Checkbox,
+	IconNote,
+	Select,
+	SettingsRow,
+	Skeleton,
+	TextInput,
+	Toggle,
+	rowDescriptionId,
+	rowHelpId,
+	rowLabelId,
+} from 'admin-ui';
+import {
+	AI_API_KEY_OPTION,
+	AI_CLAIM_URL,
+	AI_LANGUAGE_OPTION,
+	isAiDebugMode,
+	resolveAiLanguage,
+} from '../ai-settings/aiSettings';
+import ButtonAction from '../ai-settings/settings-form/button-action';
+import { LANGUAGES } from '../ai-settings/settings-form/languages';
+import { recordEdit } from '../context/actions';
+import useStateContext from '../context/useStateContext';
+import {
+	fieldsByName,
+	storedBoolean,
+	withPendingValues,
+} from '../model/settingsPageModel';
+import { CardFrame } from '../page/CardFrame';
+import { LegacyCard } from '../page/LegacyCard';
+import { useCardValues } from '../page/useCardValues';
+import { useSettingsQuery } from '../query/useSettingsQuery';
+import { toggledCaptionFields } from './captionFields';
+
+// The settings class's fields in the Modula AI card (no card option: each
+// field is its own option).
+const TOGGLE_FIELD = 'use_modula_ai';
+const LOCAL_NOTICE_FIELD = 'modula_ai_localhost_notice';
+const ID_PREFIX = 'modula-smart-captions';
+const KEY_ID = `${ID_PREFIX}-key`;
+
+/**
+ * Smart Captions (AI): the Modula AI toggle and, while it is on, the API key
+ * with its credits and the AI language, restyled from the legacy Modula AI
+ * form, between the design's mockup rows. On a local site the settings class
+ * disables the toggle and sends its explanation, which the card shows under it.
+ *
+ * @param {Object} props
+ * @param {Object} props.card Projected settings card.
+ */
+export function SmartCaptionsCard({ card }) {
+	const { values, setValue } = useCardValues(card);
+	const fields = fieldsByName(card.config);
+	const toggleField = fields[TOGGLE_FIELD];
+
+	if (!toggleField) {
+		return <LegacyCard card={card} />;
+	}
+
+	const isAvailable = true !== toggleField.disabled;
+	const isOn = storedBoolean(values[TOGGLE_FIELD]);
+	const toggleId = `${ID_PREFIX}-enabled`;
+	const localNotice = fields[LOCAL_NOTICE_FIELD]?.description;
+	const note = localNotice ? (
+		<IconNote>
+			{/* Built and escaped by the settings class (strong, mailto link). */}
+			<span dangerouslySetInnerHTML={{ __html: localNotice }} />
+		</IconNote>
+	) : null;
+
+	return (
+		<CardFrame
+			card={card}
+			title={__('Smart Captions', 'modula-best-grid-gallery')}
+		>
+			<SettingsRow
+				label={__(
+					'Write alt text, titles and captions with AI',
+					'modula-best-grid-gallery'
+				)}
+				controlId={toggleId}
+				help={note}
+			>
+				<Toggle
+					id={toggleId}
+					checked={isOn}
+					disabled={!isAvailable}
+					onChange={(checked) => setValue(TOGGLE_FIELD, checked)}
+					aria-describedby={note ? rowHelpId(toggleId) : undefined}
+				/>
+			</SettingsRow>
+			{isOn ? (
+				<>
+					<CaptionFieldsRow />
+					<AiSettingsRows isAvailable={isAvailable} />
+					<FillMissingTextRow />
+					{/* Developer actions, kept from the legacy form unrestyled. */}
+					{isAiDebugMode() ? (
+						<div className="modula-settings-legacy-card__body">
+							<ButtonAction />
+						</div>
+					) : null}
+				</>
+			) : null}
+		</CardFrame>
+	);
+}
+
+/**
+ * API key (with its credits) and AI language, from the AI settings route,
+ * which is only queried while Modula AI is on. Edits are recorded as whole
+ * options for the global Save, on top of the values the route returned.
+ *
+ * @param {Object}  props
+ * @param {boolean} props.isAvailable False on a local site.
+ */
+function AiSettingsRows({ isAvailable }) {
+	const { data, isLoading, isError } = useSettingsQuery();
+	const { state, dispatch } = useStateContext();
+
+	if (isLoading) {
+		return (
+			<KeyStatusRow>
+				<Skeleton width={320} height={42} />
+			</KeyStatusRow>
+		);
+	}
+
+	if (isError) {
+		return (
+			<KeyStatusRow>
+				<IconNote>
+					{__(
+						'Your API key and credits could not be loaded. Reload the page to try again.',
+						'modula-best-grid-gallery'
+					)}
+				</IconNote>
+			</KeyStatusRow>
+		);
+	}
+
+	const values = withPendingValues(
+		{
+			[AI_API_KEY_OPTION]: data?.api_key || '',
+			[AI_LANGUAGE_OPTION]: resolveAiLanguage(data),
+		},
+		state.options
+	);
+	const hasValidKey = true === data?.readonly?.valid_key;
+	const languageId = `${ID_PREFIX}-language`;
+	const keyHelp = apiKeyHelp(
+		hasValidKey ? data.readonly.credits : null,
+		isAvailable
+	);
+
+	return (
+		<>
+			<SettingsRow
+				label={__('API key', 'modula-best-grid-gallery')}
+				controlId={KEY_ID}
+				description={
+					isAvailable ? (
+						<a href={AI_CLAIM_URL} target="_blank" rel="noreferrer">
+							{__('Get a key', 'modula-best-grid-gallery')}
+						</a>
+					) : null
+				}
+				help={keyHelp}
+			>
+				<TextInput
+					id={KEY_ID}
+					value={values[AI_API_KEY_OPTION]}
+					placeholder={__(
+						'Paste your key',
+						'modula-best-grid-gallery'
+					)}
+					// A key cannot be claimed or checked from a local site; a
+					// valid one stays editable so it can be replaced.
+					disabled={!isAvailable && !hasValidKey}
+					onChange={(value) =>
+						dispatch(recordEdit(AI_API_KEY_OPTION, value))
+					}
+					aria-describedby={keyHelp ? rowHelpId(KEY_ID) : undefined}
+				/>
+			</SettingsRow>
+			<SettingsRow
+				label={__('Language', 'modula-best-grid-gallery')}
+				controlId={languageId}
+				help={__(
+					'Modula AI writes the text in this language.',
+					'modula-best-grid-gallery'
+				)}
+			>
+				<Select
+					id={languageId}
+					options={LANGUAGES}
+					value={values[AI_LANGUAGE_OPTION]}
+					onChange={(value) =>
+						dispatch(recordEdit(AI_LANGUAGE_OPTION, value))
+					}
+					aria-describedby={rowHelpId(languageId)}
+				/>
+			</SettingsRow>
+		</>
+	);
+}
+
+/**
+ * The API key row while its value cannot be shown (loading or failed).
+ *
+ * @param {Object}                    props
+ * @param {import('react').ReactNode} props.children
+ */
+function KeyStatusRow({ children }) {
+	return (
+		<SettingsRow
+			label={__('API key', 'modula-best-grid-gallery')}
+			controlId={KEY_ID}
+			labelElement="span"
+		>
+			{children}
+		</SettingsRow>
+	);
+}
+
+/**
+ * The line under the API key: the credits left for a valid key, else how to
+ * get one. Nothing on a local site, where a key cannot be claimed.
+ *
+ * @param {number|null} credits     Credits left, or null without a valid key.
+ * @param {boolean}     isAvailable False on a local site.
+ * @return {string|null} Help text.
+ */
+function apiKeyHelp(credits, isAvailable) {
+	if (null !== credits) {
+		return sprintf(
+			/* translators: %s: credits left */
+			__(
+				'Your API key is valid and you have %s credits left',
+				'modula-best-grid-gallery'
+			),
+			credits
+		);
+	}
+	if (!isAvailable) {
+		return null;
+	}
+
+	return __(
+		'Modula AI needs credits. Paste your API key, or use Get a key to claim a new one.',
+		'modula-best-grid-gallery'
+	);
+}
+
+/**
+ * The Fill in choices, with the design's defaults.
+ *
+ * @return {{ key: string, label: string, checked: boolean }[]} Choices.
+ */
+function captionChoices() {
+	return [
+		{
+			key: 'alt',
+			label: __('Alt text', 'modula-best-grid-gallery'),
+			checked: true,
+		},
+		{
+			key: 'title',
+			label: __('Title', 'modula-best-grid-gallery'),
+			checked: true,
+		},
+		{
+			key: 'caption',
+			label: __('Caption', 'modula-best-grid-gallery'),
+			checked: false,
+		},
+	];
+}
+
+/**
+ * Fill in: Alt text, Title, Caption, as in the design. Mockup only: there
+ * is no stored option yet, so the choices stay in the card and never mark
+ * the page dirty. Listed on the release gate (ticket 22) until it saves.
+ */
+function CaptionFieldsRow() {
+	const choices = captionChoices();
+	const [selected, setSelected] = useState(() =>
+		Object.fromEntries(choices.map(({ key, checked }) => [key, checked]))
+	);
+	const rowId = `${ID_PREFIX}-fill-in`;
+
+	return (
+		<SettingsRow
+			label={__('Fill in', 'modula-best-grid-gallery')}
+			controlId={rowId}
+			labelElement="span"
+			help={__('Keep at least one.', 'modula-best-grid-gallery')}
+		>
+			<div
+				role="group"
+				aria-labelledby={rowLabelId(rowId)}
+				aria-describedby={rowHelpId(rowId)}
+				className="modula-settings-caption-fields"
+			>
+				{choices.map(({ key, label }) => (
+					<Checkbox
+						key={key}
+						label={label}
+						bordered
+						checked={selected[key]}
+						onChange={(checked) =>
+							setSelected((current) =>
+								toggledCaptionFields(current, key, checked)
+							)
+						}
+					/>
+				))}
+			</div>
+		</SettingsRow>
+	);
+}
+
+/**
+ * Images you already have, with Fill in missing text, as in the design.
+ * Mockup only: the button does nothing yet. Listed on the release gate
+ * (ticket 22) until it works.
+ */
+function FillMissingTextRow() {
+	const rowId = `${ID_PREFIX}-fill-missing`;
+
+	return (
+		<SettingsRow
+			label={__('Images you already have', 'modula-best-grid-gallery')}
+			controlId={rowId}
+			labelElement="span"
+			description={__(
+				'Write text for images that have none.',
+				'modula-best-grid-gallery'
+			)}
+		>
+			<Button aria-describedby={rowDescriptionId(rowId)}>
+				{__('Fill in missing text', 'modula-best-grid-gallery')}
+			</Button>
+		</SettingsRow>
+	);
+}

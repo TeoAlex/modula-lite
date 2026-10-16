@@ -14,7 +14,7 @@ import { LANGUAGES } from './languages';
 import useStateContext from '../../context/useStateContext';
 import { recordEdit } from '../../context/actions';
 import LoadingSkeleton from '../loading-skeleton';
-import { mapWpLocaleToAiLanguage } from 'gallery-shared/utils/modulaAiAvailability';
+import { AI_CLAIM_URL, resolveAiLanguage } from '../aiSettings';
 
 function getUnavailableOnLocalhost(data) {
 	if (typeof data?.unavailable_on_localhost === 'boolean') {
@@ -29,18 +29,6 @@ function getUnavailableOnLocalhost(data) {
 	return false;
 }
 
-function resolveDefaultLanguage(data) {
-	if (data?.language) {
-		return data.language;
-	}
-	const codes = LANGUAGES.map((lang) => lang.value);
-	const siteLocale =
-		typeof window !== 'undefined' && window.modulaAiAvailability?.siteLocale
-			? window.modulaAiAvailability.siteLocale
-			: '';
-	return mapWpLocaleToAiLanguage(siteLocale || 'en', codes);
-}
-
 function ClaimCreditsForm({ data }) {
 	const { dispatch } = useStateContext();
 	const unavailableOnLocalhost = getUnavailableOnLocalhost(data);
@@ -48,7 +36,7 @@ function ClaimCreditsForm({ data }) {
 	const form = useForm({
 		defaultValues: {
 			modula_ai_api_key: data?.api_key || '',
-			modula_ai_language: resolveDefaultLanguage(data),
+			modula_ai_language: resolveAiLanguage(data),
 			email: data?.readonly?.email,
 			first_name: data?.readonly?.first_name,
 			last_name: data?.readonly?.last_name,
@@ -60,7 +48,7 @@ function ClaimCreditsForm({ data }) {
 		if (unavailableOnLocalhost) {
 			return;
 		}
-		window.open('https://wp-modula.com/my-account', '_blank');
+		window.open(AI_CLAIM_URL, '_blank');
 	};
 
 	const handleChange = (val, field) => {

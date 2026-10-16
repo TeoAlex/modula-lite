@@ -23,6 +23,17 @@ export function rowLabelId(controlId) {
 }
 
 /**
+ * Id of a SettingsRow's description (the line under its label), for the
+ * control's `aria-describedby`.
+ *
+ * @param {string} controlId
+ * @return {string} Description element id.
+ */
+export function rowDescriptionId(controlId) {
+	return `${controlId}-description`;
+}
+
+/**
  * A settings card: a titled section with a bordered body of rows.
  *
  * @param {Object}                    props
@@ -73,9 +84,13 @@ export function SettingsCard({
  * With `labelElement="span"` it becomes a span with `rowLabelId(controlId)`
  * for controls named by `aria-labelledby`.
  *
+ * `description` is a short line under the label, in the label column (a
+ * status, or a link such as "Get a key"); `help` spans the row below it.
+ *
  * @param {Object}                    props
  * @param {import('react').ReactNode} props.label
  * @param {string}                    props.controlId
+ * @param {import('react').ReactNode} [props.description]  Shown under the label with `rowDescriptionId(controlId)`.
  * @param {import('react').ReactNode} [props.help]         Shown under the row with `rowHelpId(controlId)`.
  * @param {boolean}                   [props.stacked]
  * @param {'label'|'span'}            [props.labelElement]
@@ -84,6 +99,7 @@ export function SettingsCard({
 export function SettingsRow({
 	label,
 	controlId,
+	description = null,
 	help = null,
 	stacked = false,
 	labelElement = 'label',
@@ -105,11 +121,24 @@ export function SettingsRow({
 				{label}
 			</label>
 		);
+	const heading = description ? (
+		<div className="modula-admin-row__heading">
+			{labelNode}
+			<span
+				id={rowDescriptionId(controlId)}
+				className="modula-admin-row__description"
+			>
+				{description}
+			</span>
+		</div>
+	) : (
+		labelNode
+	);
 
 	return (
 		<div className={classes}>
 			<div className="modula-admin-row__main">
-				{labelNode}
+				{heading}
 				<div className="modula-admin-row__control">{children}</div>
 			</div>
 			{help ? (

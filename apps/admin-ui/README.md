@@ -43,7 +43,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 
 At 782px and below (the wp-admin mobile breakpoint) `AdminPage` stacks the nav above the content.
 
-`SettingsRow` renders `<label for={controlId}>`. Give the control that id. For a `Segmented` group, which a label cannot name, pass `labelElement="span"` to the row and `aria-labelledby={rowLabelId(controlId)}` to the group. `CopyField` names its button through `copyLabel`, so its row also uses `labelElement="span"`. `ImagePicker` is a group named the same way, since its buttons keep their own names. Row help has the id `rowHelpId(controlId)`.
+`SettingsRow` renders `<label for={controlId}>`. Give the control that id. For a `Segmented` group, which a label cannot name, pass `labelElement="span"` to the row and `aria-labelledby={rowLabelId(controlId)}` to the group. `CopyField` names its button through `copyLabel`, so its row also uses `labelElement="span"`. `ImagePicker` is a group named the same way, since its buttons keep their own names. Row help has the id `rowHelpId(controlId)`. A row's `description` is a short line under its label (a status, or a link such as "Get a key"), with the id `rowDescriptionId(controlId)`.
 
 Disabled state comes from the native element (`:disabled`), so a `<fieldset disabled>` such as `LockedCard` disables and dims every control inside it.
 

@@ -4,6 +4,7 @@ import { ImageGuardianCard } from '../cards/ImageGuardianCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
 import { NewGalleriesCard } from '../cards/NewGalleriesCard';
 import { ShareByEmailCard } from '../cards/ShareByEmailCard';
+import { SmartCaptionsCard } from '../cards/SmartCaptionsCard';
 import { StandalonePagesCard } from '../cards/StandalonePagesCard';
 import { WatermarkCard } from '../cards/WatermarkCard';
 import { LegacyCard } from './LegacyCard';
@@ -20,6 +21,8 @@ const REBUILT_CARDS = {
 	compression: ImageCompressionCard,
 	watermark: WatermarkCard,
 	image_guardian: ImageGuardianCard,
+	// Modula AI's subtab key.
+	imageseo: SmartCaptionsCard,
 };
 
 /**

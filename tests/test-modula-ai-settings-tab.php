@@ -112,6 +112,56 @@ if ( ! function_exists( 'wp_get_environment_type' ) ) {
 	}
 }
 
+if ( ! function_exists( '__' ) ) {
+	/**
+	 * @param string $text Text.
+	 * @return string
+	 */
+	function __( $text ) {
+		return $text;
+	}
+}
+
+if ( ! class_exists( 'WP_Error' ) ) {
+	/**
+	 * Minimal WP_Error: the code and message the save route reports.
+	 */
+	class WP_Error {
+		/** @var string */
+		private $code;
+		/** @var string */
+		private $message;
+		/** @var mixed */
+		private $data;
+
+		/**
+		 * @param string $code    Error code.
+		 * @param string $message Message.
+		 * @param mixed  $data    Error data (REST status).
+		 */
+		public function __construct( $code = '', $message = '', $data = '' ) {
+			$this->code    = $code;
+			$this->message = $message;
+			$this->data    = $data;
+		}
+
+		/** @return mixed */
+		public function get_error_data() {
+			return $this->data;
+		}
+
+		/** @return string */
+		public function get_error_code() {
+			return $this->code;
+		}
+
+		/** @return string */
+		public function get_error_message() {
+			return $this->message;
+		}
+	}
+}
+
 if ( ! class_exists( 'Modula_Debug_Log' ) ) {
 	/**
 	 * Stub so Modula_Settings can construct without the debug log service.
@@ -207,6 +257,45 @@ modula_ai_settings_test_assert(
 modula_ai_settings_test_assert(
 	! modula_ai_settings_test_has_localhost_notice( $public ),
 	'public host omits the local-host unavailable notice'
+);
+
+// Seam: the use_modula_ai pre-update filter, as the settings save route runs it.
+$GLOBALS['modula_ai_settings_test_site_url']      = 'http://localhost/wp';
+$GLOBALS['modula_ai_settings_test_use_modula_ai'] = 0;
+$refused = \Modula\Ai\Ai_Helper::filter_pre_update_use_modula_ai( true );
+
+modula_ai_settings_test_assert(
+	$refused instanceof WP_Error && 'modula_ai_unavailable_localhost' === $refused->get_error_code(),
+	'local host refuses newly enabling Use AI Features'
+);
+modula_ai_settings_test_assert(
+	$refused instanceof WP_Error && false !== stripos( $refused->get_error_message(), 'local site' ),
+	'the refusal explains that Modula AI is unavailable on a local site'
+);
+modula_ai_settings_test_assert(
+	$refused instanceof WP_Error && 400 === ( $refused->get_error_data()['status'] ?? null ),
+	'the refusal is a 400 REST error'
+);
+modula_ai_settings_test_assert(
+	false === \Modula\Ai\Ai_Helper::filter_pre_update_use_modula_ai( false ),
+	'local host saves Use AI Features off'
+);
+
+$GLOBALS['modula_ai_settings_test_use_modula_ai'] = 1;
+modula_ai_settings_test_assert(
+	true === \Modula\Ai\Ai_Helper::filter_pre_update_use_modula_ai( true ),
+	'local host keeps an already-on Use AI Features on'
+);
+modula_ai_settings_test_assert(
+	false === \Modula\Ai\Ai_Helper::filter_pre_update_use_modula_ai( false ),
+	'local host can turn an already-on Use AI Features off'
+);
+
+$GLOBALS['modula_ai_settings_test_site_url']      = 'https://example.com';
+$GLOBALS['modula_ai_settings_test_use_modula_ai'] = 0;
+modula_ai_settings_test_assert(
+	true === \Modula\Ai\Ai_Helper::filter_pre_update_use_modula_ai( true ),
+	'public host enables Use AI Features'
 );
 
 if ( $failures > 0 ) {

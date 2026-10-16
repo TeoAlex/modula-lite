@@ -20,6 +20,7 @@ import {
 	TextInput,
 	Textarea,
 	Toggle,
+	rowDescriptionId,
 	rowHelpId,
 	rowLabelId,
 } from 'admin-ui';
@@ -515,6 +516,36 @@ function CardExample() {
 						value=""
 						placeholder="Optional."
 					/>
+				</SettingsRow>
+			</SettingsCard>
+
+			<SettingsCard title="Smart Captions">
+				<SettingsRow
+					label="API key"
+					controlId="demo-ai-key"
+					description={
+						<a href="https://wp-modula.com/my-account">Get a key</a>
+					}
+					help="Your API key is valid and you have 120 credits left"
+				>
+					<TextInput
+						id="demo-ai-key"
+						value=""
+						placeholder="Paste your key"
+						aria-describedby={rowHelpId('demo-ai-key')}
+					/>
+				</SettingsRow>
+				<SettingsRow
+					label="Images you already have"
+					controlId="demo-ai-fill"
+					description="Write text for images that have none."
+				>
+					<Button
+						id="demo-ai-fill"
+						aria-describedby={rowDescriptionId('demo-ai-fill')}
+					>
+						Fill in missing text
+					</Button>
 				</SettingsRow>
 			</SettingsCard>
 

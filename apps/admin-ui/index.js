@@ -15,6 +15,7 @@ export {
 	SettingsCard,
 	SettingsRow,
 	SettingsGroup,
+	rowDescriptionId,
 	rowHelpId,
 	rowLabelId,
 } from './settings-card/SettingsCard';

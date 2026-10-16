@@ -1,3 +1,5 @@
+@use '../styles/mixins';
+
 .modula-admin-card {
 	display: flex;
 	flex-direction: column;
@@ -75,6 +77,44 @@
 
 	.is-stacked & {
 		flex-basis: auto;
+	}
+}
+
+// Label with a description line under it; the pair takes the label's place.
+.modula-admin-row__heading {
+	display: flex;
+	flex: 1 1 200px;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 3px;
+
+	.modula-admin-row__label {
+		flex: none;
+	}
+}
+
+.modula-admin-row__description {
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-help);
+	line-height: 1.45;
+
+	a {
+		color: var(--modula-admin-ink);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+
+		&:hover {
+			color: var(--modula-admin-ink-hover);
+		}
+
+		// wp-admin draws its blue ring on every `a:focus`.
+		&:focus {
+			box-shadow: none;
+		}
+
+		&:focus-visible {
+			@include mixins.focus-ring;
+		}
 	}
 }
 
