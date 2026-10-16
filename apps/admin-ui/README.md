@@ -29,6 +29,15 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |
 | `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
 | `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade |
+| `AdminPage`, `PageHeader` | Page with header, nav column and content; header shows the save state and Save |
+| `Nav`, `NavHeading`, `NavItem` | Section navigation; the current item has `aria-current="page"` |
+| `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
+| `Toast` | Polite confirmation at the bottom of the viewport; asks the parent to clear it after 3.5s |
+| `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track |
+| `ExpandableRow` | Card row whose button (`aria-expanded`) reveals more settings |
+| `Matrix` | Checkbox grid with row and column headers, disabled and not-applicable cells and "Show N more" |
+
+At 782px and below (the wp-admin mobile breakpoint) `AdminPage` stacks the nav above the content.
 
 `SettingsRow` renders `<label for={controlId}>`. Give the control that id. For a `Segmented` group, which a label cannot name, pass `labelElement="span"` to the row and `aria-labelledby={rowLabelId(controlId)}` to the group. `CopyField` names its button through `copyLabel`, so its row also uses `labelElement="span"`. Row help has the id `rowHelpId(controlId)`.
 

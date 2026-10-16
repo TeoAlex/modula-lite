@@ -19,4 +19,16 @@ export {
 	rowLabelId,
 } from './settings-card/SettingsCard';
 export { LockedCard, PlanBadge } from './locked-card/LockedCard';
+export { AdminPage, PageHeader } from './page/AdminPage';
+export {
+	Nav,
+	NavHeading,
+	NavItem,
+	SearchField,
+	SearchResults,
+} from './nav/Nav';
+export { Toast } from './toast/Toast';
+export { Tabs } from './tabs/Tabs';
+export { ExpandableRow } from './expandable-row/ExpandableRow';
+export { Matrix } from './matrix/Matrix';
 export { InfoIcon } from './icons/icons';

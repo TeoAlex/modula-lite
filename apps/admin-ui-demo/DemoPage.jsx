@@ -19,6 +19,15 @@ import {
 	rowHelpId,
 	rowLabelId,
 } from 'admin-ui';
+import {
+	ExpandableStates,
+	HeaderStates,
+	MatrixStates,
+	NavStates,
+	PageExample,
+	TabsStates,
+	ToastStates,
+} from './ChromeDemos';
 import { DemoSection, DemoState, DemoStates } from './demoSections';
 
 const LICENSES = [
@@ -666,6 +675,41 @@ export function DemoPage() {
 				description="New, not in the design: a Pro card in Lite. The controls stay visible but disabled, with the plan badge and Upgrade."
 			>
 				<LockedCardExample />
+			</DemoSection>
+			<DemoSection
+				title="Page"
+				description="A working Settings page: nav, search (try “lazy”), Galleries toggle → Unsaved changes → Save changes → Saving… → All changes saved and a toast. Roles, Connections and Email show the composite controls in place."
+			>
+				<PageExample />
+			</DemoSection>
+			<DemoSection
+				title="Page · 782px and below"
+				description="The stacked layout: the nav sits above the content. Drawn here at 782px wide; the real page switches at a 782px viewport."
+			>
+				<div className="modula-admin-demo__narrow">
+					<PageExample stacked />
+				</div>
+			</DemoSection>
+			<DemoSection title="Page header">
+				<HeaderStates />
+			</DemoSection>
+			<DemoSection title="Nav and search">
+				<NavStates />
+			</DemoSection>
+			<DemoSection title="Toast">
+				<ToastStates />
+			</DemoSection>
+			<DemoSection
+				title="Tabs"
+				description="Inside a section (Email, Roles). Only the selected tab is in the tab order; arrow keys, Home and End move between tabs."
+			>
+				<TabsStates />
+			</DemoSection>
+			<DemoSection title="Expandable row">
+				<ExpandableStates />
+			</DemoSection>
+			<DemoSection title="Matrix">
+				<MatrixStates />
 			</DemoSection>
 		</AdminUiRoot>
 	);

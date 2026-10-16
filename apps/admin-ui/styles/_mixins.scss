@@ -56,6 +56,60 @@
 	}
 }
 
+// Pill track and its options, shared by Segmented and Tabs so both have one
+// look.
+@mixin segment-track {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	padding: 3px;
+	border-radius: var(--modula-admin-radius-lg);
+	background: var(--modula-admin-surface-segment);
+}
+
+@mixin segment-option {
+	@include button-reset;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: var(--modula-admin-segment-height);
+	padding: 0 14px;
+	border-radius: var(--modula-admin-radius-md);
+	color: var(--modula-admin-ink-segment);
+	font-size: var(--modula-admin-text-control);
+	white-space: nowrap;
+}
+
+@mixin segment-option-active {
+	background: var(--modula-admin-surface);
+	box-shadow: var(--modula-admin-shadow-raised);
+	color: var(--modula-admin-ink);
+	font-weight: 600;
+}
+
+// Hover fill of full-width list buttons.
+@mixin list-hover {
+	background: var(--modula-admin-surface-hover);
+}
+
+// Full-width list buttons (nav items, search results, the matrix footer).
+// Focus is drawn inside the box so the ring is not clipped by the container
+// edge or drawn over the neighbouring item.
+@mixin list-button {
+	@include button-reset;
+	width: 100%;
+	padding: 0 20px;
+	text-align: left;
+
+	&:hover {
+		@include list-hover;
+	}
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
+}
+
 // Resets wp-admin button chrome before applying admin-ui styles.
 @mixin button-reset {
 	box-sizing: border-box;

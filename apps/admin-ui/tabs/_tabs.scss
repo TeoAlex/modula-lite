@@ -1,0 +1,30 @@
+@use '../styles/mixins';
+
+.modula-admin-tabs {
+	display: flex;
+	flex-direction: column;
+	gap: var(--modula-admin-section-gap);
+}
+
+.modula-admin-tabs__list {
+	@include mixins.segment-track;
+	align-self: flex-start;
+}
+
+.modula-admin-tabs__tab {
+	@include mixins.segment-option;
+
+	&:hover:not([aria-selected="true"]) {
+		background: var(--modula-admin-surface-hover);
+	}
+
+	&[aria-selected="true"] {
+		@include mixins.segment-option-active;
+	}
+}
+
+.modula-admin-tabs__panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--modula-admin-section-gap);
+}

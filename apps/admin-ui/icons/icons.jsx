@@ -28,8 +28,16 @@ export const CopyIcon = () => (
 	/>
 );
 
-export const CheckIcon = () => (
-	<StrokeIcon size={14} strokeWidth={2} d="M5 12l5 5 9-10" />
+export const CheckIcon = ({ size = 14 }) => (
+	<StrokeIcon size={size} strokeWidth={2} d="M5 12l5 5 9-10" />
+);
+
+export const ChevronDownIcon = () => (
+	<StrokeIcon size={12} strokeWidth={1.7} d="M6 9l6 6 6-6" />
+);
+
+export const SearchIcon = () => (
+	<StrokeIcon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
 );
 
 export const SubgroupIcon = () => (
