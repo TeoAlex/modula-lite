@@ -101,7 +101,8 @@ integrity via REST-saved position). Pro also checks Show thumbnail strip
 save/reopen, comments-open/closed strip geometry, and delayed full-catalog
 deeplinks into a paginated gallery, including destruction before the response.
 Use `--spec lightbox-zoom.spec.cjs` for the visible Pro zoom master Off/On,
-editor save/reopen, fitted-image mouse/touch gestures, toolbar overflow,
+editor save/reopen, the Zoom options "Trigger on hover" save/reopen (hover alone
+then does not magnify), fitted-image mouse/touch gestures, toolbar overflow,
 navigation, close-on-click and add-on magnification. Lite verifies that an
 unavailable Pro control does not disable its existing native zoom. The scenario
 reuses the owned offscreen gallery and requires an image larger than its viewport.
