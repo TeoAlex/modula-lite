@@ -13,11 +13,6 @@ final class Intake {
 		return array_keys( self::executor_methods() );
 	}
 
-	/** @return array<int,string> */
-	public static function owned_names(): array {
-		return array_merge( array( self::UPLOAD ), self::premium() );
-	}
-
 	/**
 	 * Signature contract for the Pro intake executor. Lite checks it without constructing Pro.
 	 *
@@ -40,10 +35,13 @@ final class Intake {
 		);
 	}
 
-	/** Inspect the executor signature without constructing a service. */
+	/**
+	 * Inspect the executor signature without constructing a service.
+	 * An executor without its own MAX_EXPANDED still reads the archive limits Lite no longer ships.
+	 */
 	public static function executor_ready( string $name ): bool {
 		$methods = self::executor_methods();
-		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Abilities\Intake_Executor', $methods[ $name ] );
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Abilities\Intake_Executor', $methods[ $name ] ) && defined( '\Modula_Pro\Abilities\Intake_Executor::MAX_EXPANDED' );
 	}
 
 	public static function operations(): array {
@@ -69,17 +67,17 @@ final class Intake {
 		) + Intake_Explanation::callbacks_for( self::premium() );
 	}
 	public static function abilities(): array {
-		$upload  = array(
+		$upload = array(
 			'permission' => array( self::class, 'can_upload' ),
 			'available'  => array( self::class, 'can_upload' ),
 		);
+		// requires_pro already reports the editor's Compatible Pro gate before any executor runs.
 		$premium = array(
 			'permission'     => array( self::class, 'can_upload' ),
 			'requires_pro'   => true,
 			'executor_ready' => array( self::class, 'executor_ready' ),
 			'gates'          => array(
 				array( self::class, 'can_upload' ),
-				array( self::class, 'editor_entitled' ),
 			),
 		);
 		$import  = array(
@@ -89,7 +87,6 @@ final class Intake {
 			'gates'          => array(
 				array( Server_Import::class, 'can_import' ),
 				array( self::class, 'can_upload' ),
-				array( self::class, 'editor_entitled' ),
 			),
 		);
 		return Operation_Table::from_callbacks(
@@ -105,11 +102,6 @@ final class Intake {
 	}
 	public static function can_upload(): bool {
 		return get_current_user_id() && current_user_can( 'upload_files' );
-	}
-
-	/** Editor add-new uses this same Compatible Pro check for ZIP and folder import. */
-	public static function editor_entitled(): bool {
-		return function_exists( 'modula_is_compatible_pro' ) && modula_is_compatible_pro();
 	}
 	public static function result_schema(): array {
 		return Contract::object(

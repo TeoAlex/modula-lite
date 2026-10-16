@@ -58,7 +58,8 @@ class Presets {
 			static::APPLY            => array( 'apply' => 1 ),
 			static::BATCH            => array( 'batch' => 1 ),
 		);
-		return isset( $methods[ $name ] ) && Pro_Dependency::methods( static::executor_class(), $methods[ $name ] );
+		// can_access marks an executor that owns the access check and batch preset fields Lite no longer ships.
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( static::executor_class(), $methods[ $name ] + array( 'can_access' => 3 ) );
 	}
 
 	public static function abilities(): array {
@@ -226,10 +227,6 @@ class Presets {
 			return current_user_can( 'edit_others_posts' );
 		}
 		return current_user_can( 'delete_post', $id );
-	}
-
-	public static function can_access( int $id = 0, string $status = '', bool $create = false ): bool {
-		return static::available() && static::object_access( $id, $status, $create );
 	}
 
 	public static function can_recover( array $record ): bool {

@@ -170,11 +170,9 @@ final class Requests {
 			$record['required_caps'] = in_array( $operation, array( 'modula/delete-gallery-preset', 'modula/delete-album-preset' ), true ) ? array_unique( array_merge( map_meta_cap( 'edit_post', get_current_user_id(), $input['id'] ), map_meta_cap( 'delete_post', get_current_user_id(), $input['id'] ) ) ) : array();
 		}
 		if ( in_array( $operation, Watermark::mutations(), true ) ) {
-			$record['attachment_ids'] = Watermark::referenced_attachment_ids( $input, $operation ); }
+			$record['attachment_ids'] = Watermark::referenced_attachment_ids( $input ); }
 		if ( Video::UPDATE === $operation ) {
 			$record['attachment_ids'] = Video::referenced_attachment_ids( $input['video_changes'], $input['id'] ); }
-		if ( Proofing_Clients::ASSOCIATE === $operation ) {
-			$record['client_id'] = $input['user_id']; }
 		$record = array_merge( $record, $context );
 		// The unique option_name is the cross-process admission lock. Never steal it.
 		if ( add_option( self::key( $request ), $record, '', false ) ) {
@@ -288,22 +286,16 @@ final class Requests {
 		return $outcome;
 	}
 
+	/**
+	 * Fallback for operations without a registered authorizer. Proofing, Instagram, Watermark and Video
+	 * register theirs in each *_Explanation::boot(), so they never reach this method.
+	 */
 	public static function can_recover_record( array $record ): bool {
 		$operation = $record['operation'];
-		if ( in_array( $operation, array_merge( Proofing::mutations(), Proofing_Selections::mutations(), array( Proofing_Email::SEND ) ), true ) ) {
-			return Proofing::can_recover( $record ); }
-		if ( in_array( $operation, Proofing_Clients::mutations(), true ) ) {
-			return Proofing_Clients::can_recover( $record ); }
 		if ( Ai_Css::GENERATE === $operation ) {
 			return Ai_Css::can_recover( $record ); }
-		if ( Instagram::SYNC === $operation ) {
-			return Instagram::can_recover( $record ); }
 		if ( Ai_Text::GENERATE === $operation ) {
 			return Ai_Text::can_recover( $record ); }
-		if ( in_array( $operation, Watermark::mutations(), true ) ) {
-			return Watermark::can_recover( $record ); }
-		if ( in_array( $operation, Video::mutations(), true ) ) {
-			return Video::can_recover( $record ); }
 		if ( in_array( $operation, Transfers::mutations(), true ) ) {
 			return Transfers::can_recover( $record ); }
 		if ( in_array( $operation, Bound::mutations(), true ) ) {

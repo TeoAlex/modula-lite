@@ -76,7 +76,6 @@ final class Storage {
 				'blockers'       => array( self::class, 'blockers' ),
 				'executor_ready' => array( self::class, 'executor_ready' ),
 				'dependency'     => 'folders',
-				'mcp_public'     => array( Folders_Dependency::class, 'mcp_storage' ),
 			),
 			array(
 				self::UNINGEST => array( 'destructive' => true ),

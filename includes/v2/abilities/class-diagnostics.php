@@ -11,11 +11,6 @@ final class Diagnostics {
 	public static function mutations(): array {
 		return array( self::ENABLE, self::DISABLE, self::CLEAR );
 	}
-
-	/** @return array<int,string> */
-	public static function names(): array {
-		return array( self::READ, self::LOG, self::ENABLE, self::DISABLE, self::CLEAR );
-	}
 	public static function callbacks(): array {
 		return array(
 			self::READ    => array( self::class, 'read' ),

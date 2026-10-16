@@ -409,7 +409,7 @@ if ( 'absent' === $mode ) {
 		compatibility_assert( in_array( $name, $modula, true ), 'Free site settings stay registered without Pro: ' . $name );
 		compatibility_assert( 'modula-lite-site-administration' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Free site settings stay a Lite executor: ' . $name );
 	}
-	foreach ( \Modula\V2\Abilities\Diagnostics::names() as $name ) {
+	foreach ( array_keys( \Modula\V2\Abilities\Diagnostics::callbacks() ) as $name ) {
 		compatibility_assert( in_array( $name, $modula, true ), 'Diagnostics stay registered without Pro: ' . $name );
 		compatibility_assert( 'modula-lite-site-administration' === \Modula\V2\Abilities\Providers::provider_for( $name ), 'Diagnostics stay a Lite executor: ' . $name );
 	}

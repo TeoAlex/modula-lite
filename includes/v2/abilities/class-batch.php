@@ -50,7 +50,10 @@ final class Batch {
 			array( 'request_id', 'targets' )
 		);
 	}
-	public static function execute( array $input, string $operation = self::OPERATION ): array {
+	/**
+	 * @param callable|null $decorate_target Owner-supplied child fields, applied after the child request id. It must not change $input.
+	 */
+	public static function execute( array $input, string $operation = self::OPERATION, ?callable $decorate_target = null ): array {
 		$child_operation = self::child_operation( $operation );
 		$request         = $input['request_id'];
 		$existing        = Requests::existing( $input, $operation );
@@ -80,9 +83,8 @@ final class Batch {
 					$child_operation = is_string( $target['operation'] ?? null ) ? $target['operation'] : '';
 					unset( $target['operation'] ); }
 				$target['request_id'] = self::child_id( $request, $index );
-				if ( in_array( $operation, array( Presets::BATCH, Album_Presets::BATCH ), true ) ) {
-					$target['preset_id']       = $input['preset_id'];
-					$target['preset_revision'] = $input['preset_revision']; }
+				if ( null !== $decorate_target ) {
+					$target = $decorate_target( $target ); }
 				$previous = Requests::existing( $target, $child_operation );
 				if ( null !== $previous ) {
 					continue; }

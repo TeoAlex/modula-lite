@@ -69,7 +69,8 @@ final class Site_Settings {
 			array(
 				self::EXTENSION => array(
 					'permission'     => array( self::class, 'can_manage' ),
-					'available'      => array( self::class, 'extension_executable' ),
+					// Pro contributes the toggle only when its service supports it, so discovery needs just the capability.
+					'available'      => array( self::class, 'can_activate' ),
 					'requires_pro'   => true,
 					'executor_ready' => array( self::class, 'executor_ready' ),
 				),
@@ -93,20 +94,6 @@ final class Site_Settings {
 		return self::can_activate();
 	}
 
-	/** Discovery executable state. Permission stays can_manage() so a locked call can explain itself. */
-	public static function extension_executable(): bool {
-		return self::can_activate() && Pro_Dependency::can_toggle() && Pro_Dependency::host_executor_ready( self::EXTENSION );
-	}
-
-	/** @return array<int,string> */
-	public static function names(): array {
-		return array( self::READ, self::UPDATE, self::EXTENSION );
-	}
-
-	/** @return array<int,string> */
-	public static function owned_names(): array {
-		return array_merge( self::names(), Diagnostics::names() );
-	}
 
 	/**
 	 * Signature of the Pro extension toggle. Lite checks it without constructing Pro.
@@ -443,14 +430,12 @@ final class Site_Settings {
 		if ( ! self::can_activate() ) {
 			return array( self::permission_blocker( 'activate_plugins' ) );
 		}
+		// A Pro without the toggle service contributes no executor, so Availability reports needs_service_update.
 		$blockers = Availability::blockers( self::EXTENSION );
-		if ( Pro_Dependency::available() && ! Pro_Dependency::can_toggle() ) {
-			$blockers[] = self::service_blocker();
-		}
-		$slug    = is_string( $input['extension'] ?? null ) ? $input['extension'] : '';
-		$enable  = $input['enabled'] ?? null;
-		$status  = '' !== $slug ? ( Pro_Dependency::extensions()[ $slug ] ?? null ) : null;
-		$missing = true === $enable && is_array( $status ) && true !== ( $status['available'] ?? null );
+		$slug     = is_string( $input['extension'] ?? null ) ? $input['extension'] : '';
+		$enable   = $input['enabled'] ?? null;
+		$status   = '' !== $slug ? ( Pro_Dependency::extensions()[ $slug ] ?? null ) : null;
+		$missing  = true === $enable && is_array( $status ) && true !== ( $status['available'] ?? null );
 		if ( $missing ) {
 			$blockers = array_merge(
 				$blockers,

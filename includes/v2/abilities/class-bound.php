@@ -33,6 +33,8 @@ final class Bound {
 			array(
 				'run'        => 2,
 				'operations' => 0,
+				// The executor owns its execution check; an older one calls the Lite check that no longer exists.
+				'available'  => 0,
 			)
 		);
 	}
@@ -72,17 +74,14 @@ final class Bound {
 			self::callbacks(),
 			array(
 				'permission'     => array( self::class, 'can_invoke' ),
-				'available'      => array( self::class, 'available' ),
+				// Services and entitlement are explained by blockers(); discovery still hides gallery-only editors.
+				'available'      => array( Media_Folders::class, 'can_manage' ),
 				'requires_pro'   => true,
 				'blockers'       => array( self::class, 'blockers' ),
 				'executor_ready' => array( self::class, 'executor_ready' ),
 				'dependency'     => 'folders',
-				'mcp_public'     => array( Folders_Dependency::class, 'mcp_bound' ),
 			)
 		);
-	}
-	public static function available(): bool {
-		return Media_Folders::can_manage() && self::services_ready() && self::entitled();
 	}
 	/** Pure remote lookup also authorizes retained history after entitlement loss. */
 	private static function remote_membership( array $target ): array {

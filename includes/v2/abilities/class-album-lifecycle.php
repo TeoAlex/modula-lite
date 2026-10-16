@@ -28,7 +28,7 @@ final class Album_Lifecycle {
 			self::RESTORE   => array( 'restore' => 1 ),
 			self::DELETE    => array( 'delete' => 1 ),
 		);
-		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Extensions\Albums\Abilities\Lifecycle_Executor', $methods[ $name ] );
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Extensions\Albums\Abilities\Lifecycle_Executor', $methods[ $name ] ) && Albums::executor_owns_access();
 	}
 
 	public static function abilities(): array {

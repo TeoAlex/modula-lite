@@ -22,7 +22,7 @@ final class Album_Members {
 			self::CANDIDATES => array( 'candidates' => 1 ),
 			self::OPERATION  => array( 'execute' => 1 ),
 		);
-		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Extensions\Albums\Abilities\Member_Executor', $methods[ $name ] );
+		return isset( $methods[ $name ] ) && Pro_Dependency::methods( '\Modula_Pro\Extensions\Albums\Abilities\Member_Executor', $methods[ $name ] ) && Albums::executor_owns_access();
 	}
 
 	public static function abilities(): array {
