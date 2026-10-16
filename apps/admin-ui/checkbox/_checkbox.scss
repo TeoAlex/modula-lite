@@ -36,9 +36,16 @@
 .modula-admin-checkbox__input {
 	position: absolute;
 	width: 1px;
+	min-width: 0; // wp-admin sets `min-width: 1rem` on checkboxes.
 	height: 1px;
 	margin: 0;
 	opacity: 0;
+
+	// wp-admin's `input[type="checkbox"]:disabled { opacity: 0.7 }` outranks
+	// the rule above and would show the native box under ours.
+	&:disabled {
+		opacity: 0;
+	}
 }
 
 .modula-admin-checkbox__box {

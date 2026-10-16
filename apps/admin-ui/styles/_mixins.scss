@@ -6,9 +6,10 @@
 	outline-offset: 2px;
 }
 
-// Border and halo for text-like fields.
+// Border and halo for text-like fields. The transparent outline is drawn
+// only in forced-colors mode, where box-shadow disappears.
 @mixin field-focus {
-	outline: none;
+	outline: 2px solid transparent;
 	border-color: var(--modula-admin-ink);
 	box-shadow: var(--modula-admin-focus-field);
 }
@@ -27,7 +28,10 @@
 	line-height: 1.4;
 	box-shadow: none;
 
+	// wp-admin's `select:focus` / `textarea:focus` paint a blue border on
+	// mouse focus; the design only changes the field on keyboard focus.
 	&:focus {
+		border-color: var(--modula-admin-border-field);
 		outline: none;
 		box-shadow: none;
 	}
