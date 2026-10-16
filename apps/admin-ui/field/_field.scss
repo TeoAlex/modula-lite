@@ -35,8 +35,10 @@
 
 // The design's chevron. wp-admin's `.wp-core-ui select` and
 // `select:disabled` both set their own arrow, so it is restated wherever
-// wp-admin would override it.
-%select-chevron {
+// wp-admin would override it. A mixin, not a placeholder: it must follow
+// the field's `background` shorthand in the same rule, which an extended
+// placeholder (emitted earlier) loses to.
+@mixin select-chevron {
 	background-image:
 		linear-gradient(45deg, transparent 50%, var(--modula-admin-ink-soft) 50%),
 		linear-gradient(135deg, var(--modula-admin-ink-soft) 50%, transparent 50%);
@@ -49,7 +51,7 @@
 
 .modula-admin-select {
 	@include mixins.field;
-	@extend %select-chevron;
+	@include select-chevron;
 	width: 100%;
 	max-width: none;
 	height: var(--modula-admin-control-height);
@@ -62,6 +64,6 @@
 	}
 
 	&:disabled {
-		@extend %select-chevron;
+		@include select-chevron;
 	}
 }
