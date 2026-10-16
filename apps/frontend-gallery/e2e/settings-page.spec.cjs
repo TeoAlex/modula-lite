@@ -1233,8 +1233,7 @@ test.describe('Email in Lite', () => {
 });
 
 // The fixture restores modula_image_proofing_emails afterwards. The test
-// email and Reset to default are not clicked: one sends mail, the other
-// replaces the dev site's stored templates.
+// email is not clicked: it sends mail.
 async function emailSaveCase({ page, evidence }) {
 	await openSettings(page, '&section=email');
 	const controls = senderControls(page);
@@ -1268,7 +1267,9 @@ async function emailSaveCase({ page, evidence }) {
 	for (const [tab, subject] of Object.entries(subjects)) {
 		await page.getByRole('tab', { name: tab }).click();
 		const template = card(page, `${tab} email`);
-		await expect(template.getByText('Message')).toBeVisible();
+		await expect(
+			template.getByText('Message', { exact: true })
+		).toBeVisible();
 		await template
 			.getByRole('textbox', { name: 'Subject', exact: true })
 			.fill(subject);
@@ -1307,10 +1308,116 @@ async function emailSaveCase({ page, evidence }) {
 	await expect(controls.chooseLogo).toHaveText('Choose image');
 }
 
+function templateControls(page, tab) {
+	const template = card(page, `${tab} email`);
+	const modes = template.getByRole('group', { name: 'Editor mode' });
+
+	return {
+		subject: template.getByRole('textbox', {
+			name: 'Subject',
+			exact: true,
+		}),
+		message: template.getByRole('textbox', { name: 'Message' }),
+		visual: modes.getByRole('button', { name: 'Visual', exact: true }),
+		code: modes.getByRole('button', { name: 'Code', exact: true }),
+		chip: (token) =>
+			template
+				.getByRole('group', { name: 'Insert' })
+				.getByRole('button', { name: token, exact: true }),
+		reset: page.getByRole('button', { name: 'Reset to default' }),
+		resetStatus: page.getByText(
+			'Template reset to default. Save to keep it.'
+		),
+	};
+}
+
+async function openInvitation(page) {
+	await openSettings(page, '&section=email');
+	await page.getByRole('tab', { name: 'Invitation' }).click();
+
+	return templateControls(page, 'Invitation');
+}
+
+// Reset only puts Pro's defaults back as edits; the Save stores them, and
+// the fixture restores the option afterwards.
+async function emailTemplateCase({ page, evidence }) {
+	const run = catalog.run.slice(-8);
+	const subject = `Invitation body ${run}`;
+	const link = '<a href="{{gallery_link}}">Open</a>';
+	let controls = await openInvitation(page);
+	await expect(controls.visual).toHaveAttribute('aria-pressed', 'true');
+
+	// Code: the stored HTML, a whole document.
+	await controls.code.click();
+	await controls.message.fill(
+		`<html>\n<body>\n<p>Hi ${run}</p>\n<p>${link}</p>\n</body>\n</html>`
+	);
+	// Visual: the body as paragraphs, inline HTML as written.
+	await controls.visual.click();
+	await expect(controls.message).toHaveValue(`Hi ${run}\n\n${link}`);
+	await controls.message.fill(`Hi ${run},\nwelcome to \n\n${link}`);
+	// A chip goes where the cursor is: after "welcome to ".
+	const caret = `Hi ${run},\nwelcome to `.length;
+	await controls.message.evaluate((textarea, offset) => {
+		textarea.focus();
+		textarea.setSelectionRange(offset, offset);
+	}, caret);
+	await controls.chip('{{gallery_name}}').click();
+	const visualText = `Hi ${run},\nwelcome to {{gallery_name}}\n\n${link}`;
+	await expect(controls.message).toHaveValue(visualText);
+	await evidence.capture(page, 'settings-email-template-visual-1440');
+
+	// Only the edited paragraph is rewritten; the link's stays as it was.
+	const edited = `<html>\n<body>\n<p>Hi ${run},<br>welcome to {{gallery_name}}</p>\n<p>${link}</p>\n</body>\n</html>`;
+	await controls.code.click();
+	await expect(controls.message).toHaveValue(edited);
+	const stored = edited.replace('>Open<', '>Open the gallery<');
+	await controls.message.fill(stored);
+	await controls.subject.fill(subject);
+	await saveState(page, 'Unsaved changes');
+	await saveAndConfirm(page);
+
+	// Reopened: the same HTML in Code, the same paragraphs in Visual.
+	await page.reload();
+	controls = await openInvitation(page);
+	await expect(controls.subject).toHaveValue(subject);
+	await expect(controls.message).toHaveValue(
+		visualText.replace('>Open<', '>Open the gallery<')
+	);
+	await controls.code.click();
+	await expect(controls.message).toHaveValue(stored);
+
+	// Reset to default: Pro's subject and body come back as unsaved edits.
+	await controls.reset.click();
+	await expect(controls.subject).toHaveValue('Image Proofing Invitation');
+	await expect(controls.resetStatus).toBeVisible();
+	await saveState(page, 'Unsaved changes');
+	await controls.visual.click();
+	await expect(controls.message).toHaveValue(
+		'{{logo}}\n\n{{intro_text}}\n\n<a href="{{gallery_link}}">{{gallery_name}}</a>'
+	);
+	await saveAndConfirm(page);
+	await expect(controls.resetStatus).toHaveCount(0);
+
+	await page.reload();
+	controls = await openInvitation(page);
+	await expect(controls.subject).toHaveValue('Image Proofing Invitation');
+	await controls.code.click();
+	await expect(controls.message).toHaveValue(/<!doctype html>/i);
+	await expect(controls.message).toHaveValue(
+		/<p>\{\{intro_text\}\}<\/p>\s*<a href="\{\{gallery_link\}\}">\{\{gallery_name\}\}<\/a>/
+	);
+	await evidence.capture(page, 'settings-email-template-reset-1440');
+}
+
 test.describe('Email with Pro', () => {
 	test.skip('pro' !== mode, 'Needs Compatible Pro.');
 	test(
 		'Email: sender, logo and template subjects save and reopen',
 		emailSaveCase
+	);
+	test(
+		'Email: a template message edits in Visual and Code, takes a chip, resets, and reopens',
+		emailTemplateCase
 	);
 });

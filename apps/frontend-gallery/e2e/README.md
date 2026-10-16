@@ -106,8 +106,10 @@ Vimeo. The Connections Pro case needs Pro's Instagram and Video extensions
 active. Email covers Lite's locked placeholder (Business badge, the disabled
 tabs, sender fields and test email) and, with Pro's Image Proofing extension
 active, the sender fields and a logo from the media library, both template
-subjects, save, reopen and removing the logo; it does not send the test
-email or reset a template. Pro cases assume pretty permalinks and a Business license on the dev
+subjects, save, reopen and removing the logo, and the Invitation message:
+edited in Code and in Visual, a placeholder chip at the cursor, save and
+reopen in both modes, then Reset to default saved and reopened. It does not
+send the test email. Pro cases assume pretty permalinks and a Business license on the dev
 site (Watermark and Roles need Business; the Galleries and Performance cards
 and Instagram need Trio). Its `settings-page` fixture action snapshots
 `modula_image_licensing_option`, `modula_debug_log`, `modula_standalone`,
