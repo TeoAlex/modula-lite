@@ -672,8 +672,24 @@ _Avoid_: Sync, migrate, import from bucket (that is ingest of keys not yet in Wo
 The site-wide Modula admin settings screen (menu Settings / `page=modula`). Not per-gallery or per-album configuration.
 _Avoid_: Settings panel (editor chrome), Grouped settings, Album grouped settings, troubleshooting options (legacy misc toggles)
 
+**Settings group**:
+A heading in the Modula Settings navigation that gathers settings sections (General; Pro may add Store). Not itself a destination.
+_Avoid_: Main tab, tab
+
+**Settings section**:
+One destination in the Modula Settings navigation, with its own address (Galleries, Performance, Protection, AI, Roles, Connections, Email, Migrate, Diagnostics). Belongs to exactly one settings group.
+_Avoid_: Tab, subtab, page
+
+**Settings card**:
+A titled block of related settings inside a settings section (Standalone pages, Image licensing, Smart Captions…). Lite or Pro may own it; in Lite a Pro-owned card shows locked.
+_Avoid_: Subtab, panel (that is editor chrome), box
+
+**Modula AI**:
+The feature that writes image text (alt text, titles, captions) with its own Modula AI API key. Its settings card in the AI settings section is labelled “Smart Captions”. Unrelated to AI Connect and to Direct MCP connections.
+_Avoid_: Smart Captions (UI label only), ImageSEO, AI Connect
+
 **Diagnostics**:
-The Modula Settings tab that hosts Modula Debug Log controls: enable toggle, status (active until, size), Download, and Clear. Not the legacy troubleshooting misc toggles.
+The Modula Settings section (labelled “Debug” in the navigation) that hosts Modula Debug Log controls: enable toggle, status (active until, size), Download, and Clear. Not the legacy troubleshooting misc toggles.
 _Avoid_: Debug tab (unless used as synonym in UI copy), Troubleshooting, Site Health
 
 **Modula Debug Log**:
