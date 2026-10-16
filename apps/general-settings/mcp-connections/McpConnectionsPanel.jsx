@@ -8,6 +8,7 @@ import {
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import {
+	OAUTH_HTTPS_REQUIRED,
 	useAdapterAction,
 	useConnectionSwitch,
 	useMcpStatus,
@@ -15,24 +16,9 @@ import {
 import ConnectClient from './ConnectClient';
 import ConnectionsList from './ConnectionsList';
 import ActivityLog from './ActivityLog';
+import { adapterStep } from '../cards/ai-assistants/adapterStep';
+import { passwordsUnavailable } from './connectionLabels';
 import styles from './McpConnectionsPanel.module.scss';
-
-/** Error code Oauth::unmet() reports when the site is neither HTTPS nor local. */
-const OAUTH_HTTPS_REQUIRED = 'modula_mcp_oauth_https_required';
-
-// Application Passwords only back the password fallback; signing in through OAuth works without them.
-function passwordsUnavailable(reason) {
-	if (reason === 'https_required') {
-		return __(
-			'Password connections are unavailable: Application Passwords need HTTPS, or a site marked as local (WP_ENVIRONMENT_TYPE).',
-			'modula-best-grid-gallery'
-		);
-	}
-	return __(
-		'Password connections are unavailable: Application Passwords are turned off by a filter or another plugin.',
-		'modula-best-grid-gallery'
-	);
-}
 
 export default function McpConnectionsPanel() {
 	const { data: status, isPending, error } = useMcpStatus();
@@ -179,7 +165,9 @@ function Requirements({ status }) {
 }
 
 function AdapterRequirement({ status }) {
-	if (status.adapter === 'active') {
+	const step = adapterStep(status);
+
+	if (step === 'ready') {
 		return (
 			<Requirement met>
 				{__('The MCP Adapter is active.', 'modula-best-grid-gallery')}
@@ -188,9 +176,6 @@ function AdapterRequirement({ status }) {
 	}
 
 	const missing = status.adapter === 'missing';
-	const allowed = missing
-		? status.can_install && status.can_activate
-		: status.can_activate;
 
 	return (
 		<Requirement met={false}>
@@ -203,10 +188,10 @@ function AdapterRequirement({ status }) {
 						'The MCP Adapter plugin is installed but not active.',
 						'modula-best-grid-gallery'
 					)}
-			{allowed ? (
-				<AdapterButton action={missing ? 'install' : 'activate'} />
-			) : (
+			{step === 'manual' ? (
 				<ManualAdapter pluginUrl={status.plugin_url} />
+			) : (
+				<AdapterButton action={step} />
 			)}
 		</Requirement>
 	);

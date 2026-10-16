@@ -51,6 +51,20 @@
 			color: var(--modula-admin-danger);
 		}
 	}
+
+	// Underlined text action ("Clear activity", "Copy the config instead").
+	&.is-link {
+		height: auto;
+		min-height: 32px;
+		padding: 0;
+		color: var(--modula-admin-ink);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+
+		&:hover:not(:disabled) {
+			color: var(--modula-admin-ink-hover);
+		}
+	}
 }
 
 .modula-admin-button__icon {

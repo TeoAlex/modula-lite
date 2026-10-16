@@ -6,6 +6,9 @@ const STATUS_KEY = ['mcp-connections-status'];
 const CONNECTIONS_KEY = ['mcp-connections-list'];
 const ACTIVITY_KEY = ['mcp-connections-activity'];
 
+/** Error code Oauth::unmet() reports when the site is neither HTTPS nor local. */
+export const OAUTH_HTTPS_REQUIRED = 'modula_mcp_oauth_https_required';
+
 /** Requirements for a Direct MCP connection, from the panel's status route. */
 export function useMcpStatus() {
 	return useQuery({

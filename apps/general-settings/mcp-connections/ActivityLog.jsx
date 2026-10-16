@@ -2,7 +2,7 @@ import { useState } from '@wordpress/element';
 import { Button, Notice, Spinner } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { useActivity, useClearActivity } from './useMcpStatus';
-import { formatTime, kindLabel } from './connectionLabels';
+import { eventLabel, formatTime, kindLabel } from './connectionLabels';
 import styles from './McpConnectionsPanel.module.scss';
 
 /**
@@ -18,15 +18,6 @@ import styles from './McpConnectionsPanel.module.scss';
  * @property {boolean} ok    Whether it succeeded.
  * @property {string}  [reason] Reason code of a failed call; empty or missing when unknown.
  */
-
-const EVENT_LABELS = {
-	connect: () => __('Connected', 'modula-best-grid-gallery'),
-	disconnect: () => __('Disconnected', 'modula-best-grid-gallery'),
-	regenerate: () => __('Password regenerated', 'modula-best-grid-gallery'),
-	'turned-on': () => __('Connections turned on', 'modula-best-grid-gallery'),
-	'turned-off': () =>
-		__('Connections turned off', 'modula-best-grid-gallery'),
-};
 
 /** Activity: recent tool calls through connections and connection events, with Clear activity. */
 export default function ActivityLog() {
@@ -104,7 +95,7 @@ function ActivityRow({ row }) {
 				{row.event === 'call' ? (
 					<code>{row.tool}</code>
 				) : (
-					(EVENT_LABELS[row.event]?.() ?? row.event)
+					eventLabel(row.event)
 				)}
 			</td>
 			<td>

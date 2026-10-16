@@ -1,3 +1,4 @@
+import { AiAssistantsCard } from '../cards/ai-assistants/AiAssistantsCard';
 import { AllGalleriesCard } from '../cards/AllGalleriesCard';
 import { ImageCompressionCard } from '../cards/ImageCompressionCard';
 import { ImageGuardianCard } from '../cards/ImageGuardianCard';
@@ -23,6 +24,7 @@ const REBUILT_CARDS = {
 	image_guardian: ImageGuardianCard,
 	// Modula AI's subtab key.
 	imageseo: SmartCaptionsCard,
+	mcp_connections: AiAssistantsCard,
 };
 
 /**

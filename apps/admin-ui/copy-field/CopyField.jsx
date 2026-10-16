@@ -21,17 +21,21 @@ function writeClipboard(text) {
 
 /**
  * A read-only value (shortcode, URL, config) with a Copy button that
- * confirms "Copied", or says so when the browser refuses.
+ * confirms "Copied", or says so when the browser refuses. `multiline` shows
+ * the whole value as a code block (commands, config files) instead of one
+ * truncated line.
  *
  * @param {Object}  props
  * @param {string}  props.value
  * @param {string}  props.copyLabel   Accessible name of the button, e.g. "Copy shortcode".
+ * @param {boolean} [props.multiline]
  * @param {boolean} [props.disabled]
  * @param {string}  [props.className]
  */
 export function CopyField({
 	value,
 	copyLabel,
+	multiline = false,
 	disabled = false,
 	className = '',
 }) {
@@ -64,11 +68,21 @@ export function CopyField({
 
 	return (
 		<div
-			className={['modula-admin-copy-field', className]
+			className={[
+				'modula-admin-copy-field',
+				multiline ? 'is-multiline' : '',
+				className,
+			]
 				.filter(Boolean)
 				.join(' ')}
 		>
-			<code className="modula-admin-copy-field__value">{value}</code>
+			{multiline ? (
+				<pre className="modula-admin-copy-field__value">
+					<code>{value}</code>
+				</pre>
+			) : (
+				<code className="modula-admin-copy-field__value">{value}</code>
+			)}
 			<Button
 				className={`modula-admin-copy-field__button is-${status}`}
 				icon={'copied' === status ? <CheckIcon /> : <CopyIcon />}

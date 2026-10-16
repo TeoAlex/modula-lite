@@ -34,6 +34,7 @@ import {
 	ToastStates,
 } from './ChromeDemos';
 import { DemoSection, DemoState, DemoStates } from './demoSections';
+import { DisclosureStates, NoticeStates, StepsStates } from './AssistantDemos';
 import {
 	ImagePickerStates,
 	RangeStates,
@@ -358,6 +359,9 @@ function ButtonStates() {
 					Open pricing
 				</Button>
 			</DemoState>
+			<DemoState label="Text link (new)">
+				<Button variant="link">Clear activity</Button>
+			</DemoState>
 			<DemoState label="Primary disabled">
 				<Button variant="primary" disabled>
 					Save changes
@@ -386,6 +390,15 @@ function CopyFieldStates() {
 				<CopyField
 					value="http://localhost:10003/wp-json/mcp/mcp-adapter-default-server"
 					copyLabel="Copy server link"
+				/>
+			</DemoState>
+			<DemoState label="Multiline (new)">
+				<CopyField
+					value={
+						'{\n  "mcpServers": {\n    "modula-localhost": { "url": "http://localhost:10003/wp-json/mcp/mcp-adapter-default-server" }\n  }\n}'
+					}
+					copyLabel="Copy the config"
+					multiline
 				/>
 			</DemoState>
 			<DemoState label="Disabled">
@@ -716,6 +729,24 @@ export function DemoPage() {
 				description="New, not in the design (Image Guardian exceptions). Results open under the field and push the rows below down; arrow keys move through them, Enter adds one, Escape closes them."
 			>
 				<TokenPickerStates />
+			</DemoSection>
+			<DemoSection
+				title="Notice"
+				description="A tinted message inside a card. Warning is the artboard’s amber note (AI assistants); error is new, for failed actions."
+			>
+				<NoticeStates />
+			</DemoSection>
+			<DemoSection
+				title="Steps"
+				description="Numbered instructions (Connect an assistant)."
+			>
+				<StepsStates />
+			</DemoSection>
+			<DemoSection
+				title="Disclosure"
+				description="A text button that shows or hides what follows (Can’t sign in? Use a password, Recent activity)."
+			>
+				<DisclosureStates />
 			</DemoSection>
 			<DemoSection
 				title="Settings card"

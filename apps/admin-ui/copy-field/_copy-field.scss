@@ -21,6 +21,35 @@
 	white-space: nowrap;
 }
 
+// A code block that wraps, with the button beside its first line.
+.modula-admin-copy-field.is-multiline {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	width: 100%;
+
+	.modula-admin-copy-field__value {
+		display: block;
+		flex-grow: 1;
+		height: auto;
+		margin: 0;
+		padding: 10px 14px;
+		border: 1px solid var(--modula-admin-border);
+		border-radius: var(--modula-admin-radius-lg);
+		font-family: var(--modula-admin-font-mono);
+		font-size: var(--modula-admin-text-mono);
+		line-height: 1.55;
+		white-space: pre-wrap;
+		word-break: break-all;
+
+		code {
+			padding: 0;
+			background: none;
+			font: inherit;
+		}
+	}
+}
+
 // Fixed width so "Copy" and "Copied" do not shift the row.
 .modula-admin-copy-field__button {
 	min-width: 96px;

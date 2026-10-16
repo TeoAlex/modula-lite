@@ -52,6 +52,10 @@ export const InfoIcon = () => (
 	/>
 );
 
+export const WarningIcon = () => (
+	<StrokeIcon size={18} d="M12 3l9.5 17h-19zM12 10v4M12 17v.01" />
+);
+
 export const ImageIcon = () => (
 	<StrokeIcon
 		size={20}

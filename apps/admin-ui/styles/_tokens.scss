@@ -49,6 +49,12 @@ $root-class: 'modula-admin-ui';
 	// Status
 	--modula-admin-success: #4a7556;
 	--modula-admin-danger: #a3261b;
+	// No artboard value for an error banner: a pale tint of danger.
+	--modula-admin-danger-surface: #fbeeec;
+	--modula-admin-warning: #b26200;
+	--modula-admin-warning-surface: #fbf3e6;
+	--modula-admin-warning-ink: #5c3b00;
+	--modula-admin-connected: #2e8540;
 	--modula-admin-plan-ink: #6a5a3c;
 	--modula-admin-plan-surface: #f1ece2;
 

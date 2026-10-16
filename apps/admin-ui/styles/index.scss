@@ -29,4 +29,7 @@
 	@include meta.load-css('../image-picker/image-picker');
 	@include meta.load-css('../range/range');
 	@include meta.load-css('../token-picker/token-picker');
+	@include meta.load-css('../notice/notice');
+	@include meta.load-css('../steps/steps');
+	@include meta.load-css('../disclosure/disclosure');
 }

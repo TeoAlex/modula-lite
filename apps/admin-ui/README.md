@@ -25,7 +25,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Checkbox` | Native checkbox; `bordered` for the chip style |
 | `Segmented` | One-of-several pressed buttons; name the group |
 | `TextInput`, `Select`, `Textarea` | Fields with an `error` message wired to `aria-describedby` |
-| `Button` | `primary`, `secondary`, `danger`; `href` renders a link |
+| `Button` | `primary`, `secondary`, `danger`, `link` (underlined text action); `href` renders a link |
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |
 | `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
 | `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade |
@@ -40,6 +40,11 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `ImagePicker` | Thumbnail (or empty frame) with Choose / Replace and Remove; the caller opens the media library |
 | `Range` | Slider with its value and unit read out after it |
 | `TokenPicker` | Removable chips plus a search combobox whose results add one; the caller searches |
+| `Notice` | Tinted message inside a card: `warning` (amber) or `error` |
+| `Steps` | Numbered instructions; each child is one step |
+| `Disclosure` | Text button with a chevron that shows or hides the content under it (`aria-expanded`) |
+
+`CopyField` takes `multiline` for commands and config files.
 
 At 782px and below (the wp-admin mobile breakpoint) `AdminPage` stacks the nav above the content.
 
