@@ -509,6 +509,11 @@ async function otherChoice(group) {
 	);
 }
 
+// Exact, since "Lossy" is also part of "Glossy".
+function choice(group, label) {
+	return group.getByRole('button', { name: label, exact: true });
+}
+
 async function compressionSaveCase({ page, context, evidence }) {
 	// The site check passes for this actor's requests (visitor fixture); the
 	// fixture's snapshot of `modula_speedup` restores the stored values.
@@ -533,19 +538,21 @@ async function compressionSaveCase({ page, context, evidence }) {
 
 	const thumbnailChoice = await otherChoice(thumbnails);
 	const lightboxChoice = await otherChoice(lightbox);
-	await thumbnails.getByRole('button', { name: thumbnailChoice }).click();
-	await lightbox.getByRole('button', { name: lightboxChoice }).click();
+	await choice(thumbnails, thumbnailChoice).click();
+	await choice(lightbox, lightboxChoice).click();
 	await saveAndConfirm(page);
 	await evidence.capture(page, 'settings-performance-saved-1440');
 
 	await page.reload();
 	await expect(toggle).toHaveAttribute('aria-checked', 'true');
-	await expect(
-		thumbnails.getByRole('button', { name: thumbnailChoice })
-	).toHaveAttribute('aria-pressed', 'true');
-	await expect(
-		lightbox.getByRole('button', { name: lightboxChoice })
-	).toHaveAttribute('aria-pressed', 'true');
+	await expect(choice(thumbnails, thumbnailChoice)).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect(choice(lightbox, lightboxChoice)).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
 
 	// Off is stored too, and keeps the chosen types.
 	await toggle.click();
@@ -554,9 +561,10 @@ async function compressionSaveCase({ page, context, evidence }) {
 	await expect(toggle).toHaveAttribute('aria-checked', 'false');
 	await expect(thumbnails).toHaveCount(0);
 	await toggle.click();
-	await expect(
-		thumbnails.getByRole('button', { name: thumbnailChoice })
-	).toHaveAttribute('aria-pressed', 'true');
+	await expect(choice(thumbnails, thumbnailChoice)).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
 	expect(await reloadAnswering(page, true)).toBe('beforeunload');
 	await context.setExtraHTTPHeaders({});
 }
