@@ -175,7 +175,7 @@ function MatrixCell({ value, label, onChange }) {
 			<span className="modula-admin-matrix__na">
 				<span aria-hidden="true">–</span>
 				<span className="modula-admin-sr-only">
-					{__('Not available', 'modula-best-grid-gallery')}
+					{__('Not applicable', 'modula-best-grid-gallery')}
 				</span>
 			</span>
 		);

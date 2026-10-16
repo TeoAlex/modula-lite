@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { wordpress } = require('./wordpress-driver.cjs');
 
 // Modula Settings shell (settings redesign, ticket 07): navigation, section
 // addresses, legacy ?tab= aliases, the global Save, failures and the leave
@@ -792,5 +793,236 @@ test.describe('Protection with Pro', () => {
 	test(
 		'Protection: Image Guardian saves and reopens, and its post picker searches posts',
 		imageGuardianCase
+	);
+});
+
+const ROLES_NOTE = 'Administrators can always do everything.';
+const GALLERY_PERMISSIONS = [
+	'Edit own',
+	'Edit others',
+	'Publish',
+	'Delete own',
+	'Delete others',
+	'Private',
+];
+
+/**
+ * A matrix cell's checkbox, named "Role: Column".
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          role   Role name.
+ * @param {string}                          column Column name.
+ * @return {import('@playwright/test').Locator} Checkbox.
+ */
+function roleCell(page, role, column) {
+	return page.getByRole('checkbox', { name: `${role}: ${column}` });
+}
+
+function matrixRow(page, role) {
+	return page.getByRole('row').filter({
+		has: page.getByRole('rowheader', { name: role, exact: true }),
+	});
+}
+
+/**
+ * "Show N more roles" works with the keyboard and reveals every role; "Show
+ * fewer roles" folds back to four. Sites with four roles or fewer have no
+ * button.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {boolean}                         locked The Lite LockedCard disables it.
+ */
+async function expectShowMoreRoles(page, locked) {
+	const table = page.getByRole('table', { name: 'Role permissions' });
+	const rows = table.getByRole('rowheader');
+	const hidden = fixture.matrixRoleCount - 4;
+	if (hidden <= 0) {
+		await expect(rows).toHaveCount(fixture.matrixRoleCount);
+		await expect(
+			page.getByRole('button', { name: /more role/ })
+		).toHaveCount(0);
+		return;
+	}
+	const more = page.getByRole('button', {
+		name: `Show ${hidden} more role${1 === hidden ? '' : 's'}`,
+	});
+	await expect(rows).toHaveCount(4);
+	if (locked) {
+		await expect(more).toBeDisabled();
+		return;
+	}
+	await more.focus();
+	await page.keyboard.press('Enter');
+	await expect(rows).toHaveCount(fixture.matrixRoleCount);
+	const fewer = page.getByRole('button', { name: 'Show fewer roles' });
+	await expect(fewer).toBeFocused();
+	await expect(fewer).toHaveAttribute('aria-expanded', 'true');
+	await page.keyboard.press('Space');
+	await expect(rows).toHaveCount(4);
+	await expect(more).toHaveAttribute('aria-expanded', 'false');
+}
+
+test('Roles: the matrix is locked with the Business badge in Lite', async ({
+	page,
+	evidence,
+}) => {
+	test.skip('lite' !== mode, 'Pro unlocks the matrix.');
+	await openSettings(page, '&section=roles');
+	const locked = card(page, 'Role permissions');
+	await expect(locked).toBeVisible();
+	await expect(locked.getByText('Business', { exact: true })).toBeVisible();
+	await expect(
+		locked.getByText('Available with the Business plan.')
+	).toBeVisible();
+	await expect(locked.getByRole('link', { name: /Upgrade/ })).toBeVisible();
+	await expect(page.getByText(ROLES_NOTE)).toBeVisible();
+	// Without Pro Albums there is no Albums tab.
+	await expect(page.getByRole('tab')).toHaveCount(0);
+	for (const column of ['Access', ...GALLERY_PERMISSIONS, 'Upload']) {
+		await expect(roleCell(page, 'Contributor', column)).toBeDisabled();
+	}
+	await expectShowMoreRoles(page, true);
+	await evidence.capture(page, 'settings-roles-locked-1440');
+});
+
+async function rolesSaveCase({ page, evidence }) {
+	await openSettings(page, '&section=roles');
+	await expect(
+		page.getByText('Business', { exact: true }),
+		'the dev site’s Pro license includes the Business plan'
+	).toHaveCount(0);
+	await expect(page.getByText(ROLES_NOTE)).toBeVisible();
+	const galleriesTab = page.getByRole('tab', { name: 'Galleries' });
+	if ((await galleriesTab.count()) > 0) {
+		await galleriesTab.click();
+	}
+
+	// Editors always upload: their Upload cell is not applicable.
+	await expect(roleCell(page, 'Editor', 'Upload')).toHaveCount(0);
+	await expect(
+		matrixRow(page, 'Editor').getByText('Not applicable')
+	).toHaveCount(1);
+
+	// Access off disables and clears the row, as the old card did; on checks it.
+	const access = roleCell(page, 'Contributor', 'Access');
+	if (await access.isChecked()) {
+		await access.click();
+	}
+	for (const column of [...GALLERY_PERMISSIONS, 'Upload']) {
+		const cell = roleCell(page, 'Contributor', column);
+		await expect(cell).toBeDisabled();
+		await expect(cell).not.toBeChecked();
+	}
+	await access.click();
+	for (const column of [...GALLERY_PERMISSIONS, 'Upload']) {
+		const cell = roleCell(page, 'Contributor', column);
+		await expect(cell).toBeEnabled();
+		await expect(cell).toBeChecked();
+	}
+	await roleCell(page, 'Contributor', 'Edit others').click();
+	await roleCell(page, 'Contributor', 'Delete others').click();
+	await saveState(page, 'Unsaved changes');
+	await saveAndConfirm(page);
+	await evidence.capture(page, 'settings-roles-saved-1440');
+
+	await page.reload();
+	const expected = {
+		'Edit own': true,
+		'Edit others': false,
+		Publish: true,
+		'Delete own': true,
+		'Delete others': false,
+		Private: true,
+		Upload: true,
+	};
+	for (const [column, checked] of Object.entries(expected)) {
+		await expect(roleCell(page, 'Contributor', column)).toBeChecked({
+			checked,
+		});
+	}
+	const caps = wordpress('settings-page-roles-state', {
+		MODULA_E2E_MODE: mode,
+	});
+	expect(caps).toMatchObject({
+		edit_galleries: true,
+		edit_other_galleries: false,
+		publish_galleries: true,
+		delete_galleries: true,
+		delete_others_galleries: false,
+		read_private_galleries: true,
+		upload_files: true,
+	});
+
+	await expectShowMoreRoles(page, false);
+}
+
+async function albumRolesCase({ page }) {
+	await openSettings(page, '&section=roles');
+	const albumsTab = page.getByRole('tab', { name: 'Albums' });
+	test.skip(
+		0 === (await albumsTab.count()),
+		'The dev site needs the Albums extension active.'
+	);
+	await albumsTab.click();
+	await expect(albumsTab).toHaveAttribute('aria-selected', 'true');
+	// Upload is offered on Galleries only.
+	await expect(
+		page.getByRole('columnheader', { name: 'Upload' })
+	).toHaveCount(0);
+
+	const galleryCapsBefore = galleryCaps(
+		wordpress('settings-page-roles-state', { MODULA_E2E_MODE: mode })
+	);
+	const access = roleCell(page, 'Contributor', 'Access');
+	if (await access.isChecked()) {
+		await access.click();
+	}
+	await access.click();
+	await roleCell(page, 'Contributor', 'Publish').click();
+	await saveAndConfirm(page);
+
+	await page.reload();
+	await albumsTab.click();
+	for (const column of GALLERY_PERMISSIONS) {
+		await expect(roleCell(page, 'Contributor', column)).toBeChecked({
+			checked: 'Publish' !== column,
+		});
+	}
+	const caps = wordpress('settings-page-roles-state', {
+		MODULA_E2E_MODE: mode,
+	});
+	expect(caps).toMatchObject({
+		edit_albums: true,
+		edit_others_albums: true,
+		publish_albums: false,
+		delete_albums: true,
+		delete_others_albums: true,
+		read_private_albums: true,
+	});
+	// Album choices leave the gallery capabilities as they were.
+	expect(galleryCaps(caps)).toEqual(galleryCapsBefore);
+}
+
+/**
+ * @param {Object<string, boolean>} caps Capabilities the state action reports.
+ * @return {Object<string, boolean>} The gallery ones (and upload).
+ */
+function galleryCaps(caps) {
+	return Object.fromEntries(
+		Object.entries(caps).filter(([cap]) => !cap.endsWith('_albums'))
+	);
+}
+
+// Roles is a Business card, locked in Lite. The fixture restores the roles
+// option and the role table.
+test.describe('Roles with Pro', () => {
+	test.skip('pro' !== mode, 'Needs Compatible Pro.');
+	test(
+		'Roles: matrix choices save, reopen and become capabilities',
+		rolesSaveCase
+	);
+	test(
+		'Roles: the Albums tab saves album permissions on their own keys',
+		albumRolesCase
 	);
 });

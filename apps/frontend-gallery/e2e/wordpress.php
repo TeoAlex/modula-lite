@@ -440,7 +440,7 @@ if ( in_array( $action, array( 'abilities-administration', 'abilities-administra
 	return;
 }
 
-if ( 'settings-page' === $action ) {
+if ( in_array( $action, array( 'settings-page', 'settings-page-roles-state' ), true ) ) {
 	require __DIR__ . '/settings-page.php';
 	return;
 }

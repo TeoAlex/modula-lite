@@ -87,14 +87,23 @@ the Watermark fields with an image chosen in the media library (the first
 catalog attachment), switching sections, save, reopen and Remove; then Image
 Guardian: its fields showing only while site-wide protection is on, the
 notice, and the post picker searching for a catalog page, saving it as an
-exception and removing it. Pro cases assume pretty permalinks and a
-Business license on the dev site (Watermark and Roles need Business; the
-Galleries and Performance cards need Trio). Its `settings-page` fixture action
-snapshots `modula_image_licensing_option`, `modula_debug_log`,
-`modula_standalone`, `mas_gallery_link`, `modula_new_galleries`,
-`modula_speedup`, `modula_watermark` and `modula_image_guardian` for restore
-and cleanup; restoring `modula_standalone` also schedules Modula's rewrite
-flush.
+exception and removing it. Roles covers the Lite Business lock of the matrix
+and, with Pro, the Contributor row: Access off disabling and clearing it, Access
+on checking every permission (as the old role cards stored), save, reopen and
+the capabilities Pro applied (read back by the `settings-page-roles-state`
+action); the Editor's not-applicable Upload; "Show N more roles" and "Show
+fewer roles" with the keyboard; then, when the Albums extension is active, the
+Albums tab saving album capabilities without changing gallery ones (this needs
+a Pro build with Pro's album role capabilities ticket, which applies album
+choices). Pro cases
+assume pretty permalinks and a Business license on the dev site (Watermark and
+Roles need Business; the Galleries and Performance cards need Trio). Its
+`settings-page` fixture action snapshots `modula_image_licensing_option`,
+`modula_debug_log`, `modula_standalone`, `mas_gallery_link`,
+`modula_new_galleries`, `modula_speedup`, `modula_watermark`,
+`modula_image_guardian`, `modula_roles` and the role table
+(`{prefix}user_roles`) for restore and cleanup; restoring `modula_standalone`
+also schedules Modula's rewrite flush.
 Use `--spec album-role-capabilities.spec.cjs` (Compatible Pro only) for album
 role capabilities. It needs the Roles and Albums extensions active on the dev
 site. Its `album-role-capabilities` fixture action runs with Pro skipped and

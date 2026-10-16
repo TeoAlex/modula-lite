@@ -2,8 +2,19 @@
 /** Modula Settings page fixture: own the options the settings-page spec saves. */
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI || $state['run'] !== getenv( 'MODULA_E2E_RUN' ) ) {
 	exit( 1 ); }
+// `settings-page-roles-state`: the contributor's capabilities after a Roles save.
+if ( 'settings-page-roles-state' === $action ) {
+	if ( null === get_role( 'contributor' ) ) {
+		WP_CLI::error( 'The Roles cases need the contributor role.' );
+	}
+	$modula_e2e_caps = array( 'edit_galleries', 'edit_other_galleries', 'publish_galleries', 'delete_galleries', 'delete_others_galleries', 'read_private_galleries', 'upload_files', 'edit_albums', 'edit_others_albums', 'publish_albums', 'delete_albums', 'delete_others_albums', 'read_private_albums' );
+	modula_e2e_output( array_combine( $modula_e2e_caps, array_map( array( get_role( 'contributor' ), 'has_cap' ), $modula_e2e_caps ) ) );
+	return;
+}
+global $wpdb;
 // Save the originals before any mutation; restore and cleanup put them back.
-foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries', 'modula_speedup', 'modula_watermark', 'modula_image_guardian' ) as $option ) {
+// A Roles save changes the role table (`{prefix}user_roles`) too.
+foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries', 'modula_speedup', 'modula_watermark', 'modula_image_guardian', 'modula_roles', $wpdb->get_blog_prefix() . 'user_roles' ) as $option ) {
 	if ( ! isset( $state['ability_site_options'][ $option ] ) ) {
 		$value                                    = get_option( $option, null );
 		$state['ability_site_options'][ $option ] = array(
@@ -29,5 +40,7 @@ modula_e2e_output(
 		'debugLogEnabled'      => ! empty( Modula_Debug_Log::get_instance()->get_status()['active'] ),
 		// The settings class's own check: false on a local (non-production) site.
 		'compressionAvailable' => (bool) apply_filters( 'modula_speedup_run_local_compression', 'production' === wp_get_environment_type() ),
+		// Roles matrix rows: every role but administrator.
+		'matrixRoleCount'      => count( wp_roles()->roles ) - 1,
 	)
 );

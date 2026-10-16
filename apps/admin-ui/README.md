@@ -33,7 +33,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Nav`, `NavHeading`, `NavItem` | Section navigation; the current item has `aria-current="page"` |
 | `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
 | `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s) |
-| `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track |
+| `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track; `aside` puts a note at the end of the tab line |
 | `ExpandableRow` | Card row whose button (`aria-expanded`) reveals more settings |
 | `IconNote` | Help or status line led by an info icon, for row help and card notes |
 | `Matrix` | Checkbox grid with row and column headers, disabled and not-applicable cells and "Show N more" |

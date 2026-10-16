@@ -4,6 +4,7 @@ import { ImageCompressionCard } from '../cards/ImageCompressionCard';
 import { ImageGuardianCard } from '../cards/ImageGuardianCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
 import { NewGalleriesCard } from '../cards/NewGalleriesCard';
+import { RolesCard } from '../cards/RolesCard';
 import { ShareByEmailCard } from '../cards/ShareByEmailCard';
 import { SmartCaptionsCard } from '../cards/SmartCaptionsCard';
 import { StandalonePagesCard } from '../cards/StandalonePagesCard';
@@ -25,6 +26,7 @@ const REBUILT_CARDS = {
 	// Modula AI's subtab key.
 	imageseo: SmartCaptionsCard,
 	mcp_connections: AiAssistantsCard,
+	roles: RolesCard,
 };
 
 /**

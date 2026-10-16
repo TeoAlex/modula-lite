@@ -168,6 +168,7 @@ export function RolesExample() {
 			tabs={ROLE_TABS}
 			value={tab}
 			onChange={setTab}
+			aside="Administrators can always do everything."
 		>
 			<Matrix
 				label="Role permissions"
