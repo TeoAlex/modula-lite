@@ -95,14 +95,22 @@ action); the Editor's not-applicable Upload; "Show N more roles" and "Show
 fewer roles" with the keyboard; then, when the Albums extension is active, the
 Albums tab saving album capabilities without changing gallery ones (this needs
 a Pro build with Pro's album role capabilities ticket, which applies album
-choices). Pro cases
-assume pretty permalinks and a Business license on the dev site (Watermark and
-Roles need Business; the Galleries and Performance cards need Trio). Its
-`settings-page` fixture action snapshots `modula_image_licensing_option`,
-`modula_debug_log`, `modula_standalone`, `mas_gallery_link`,
-`modula_new_galleries`, `modula_speedup`, `modula_watermark`,
-`modula_image_guardian`, `modula_roles` and the role table
-(`{prefix}user_roles`) for restore and cleanup; restoring `modula_standalone`
+choices). Connections covers the Lite locks (Instagram Trio, YouTube and
+Vimeo Starter, each with its own Upgrade) and, with Pro, Instagram's Connect,
+YouTube's Refresh and Disconnect, Vimeo's read-only keys while connected, Copy
+for the redirect URI, Disconnect, then new keys saved, reopened and used by
+Vimeo's Connect. For it the fixture removes the Instagram token (a stored one
+would schedule Pro's sync cron) and connects YouTube and Vimeo with stand-in
+tokens and keys; Disconnect only deletes them, so nothing calls Google or
+Vimeo. The Connections Pro case needs Pro's Instagram and Video extensions
+active. Pro cases assume pretty permalinks and a Business license on the dev
+site (Watermark and Roles need Business; the Galleries and Performance cards
+and Instagram need Trio). Its `settings-page` fixture action snapshots
+`modula_image_licensing_option`, `modula_debug_log`, `modula_standalone`,
+`mas_gallery_link`, `modula_new_galleries`, `modula_speedup`,
+`modula_watermark`, `modula_image_guardian`, `modula_roles`, the role table
+(`{prefix}user_roles`), `modula_video_vimeo_creds` and the Vimeo, Google and
+Instagram token options for restore and cleanup; restoring `modula_standalone`
 also schedules Modula's rewrite flush.
 Use `--spec album-role-capabilities.spec.cjs` (Compatible Pro only) for album
 role capabilities. It needs the Roles and Albums extensions active on the dev

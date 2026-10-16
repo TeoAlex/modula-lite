@@ -16,7 +16,7 @@ import {
 	useMcpStatus,
 } from '../../mcp-connections/useMcpStatus';
 import { adapterStep } from './adapterStep';
-import { CardNotice } from './CardNotice';
+import { CardNotice } from '../../page/CardNotice';
 import { ConnectAssistant } from './ConnectAssistant';
 import { ConnectedCard } from './ConnectedCard';
 

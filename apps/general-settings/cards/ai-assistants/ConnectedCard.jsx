@@ -16,7 +16,7 @@ import {
 	useDisconnect,
 	useRegenerate,
 } from '../../mcp-connections/useMcpStatus';
-import { CardNotice } from './CardNotice';
+import { CardNotice } from '../../page/CardNotice';
 import { PasswordConfig } from './PasswordConfig';
 import { RecentActivity } from './RecentActivity';
 import { useFocusTarget } from './useFocusTarget';

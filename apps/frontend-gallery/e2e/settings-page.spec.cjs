@@ -1041,3 +1041,128 @@ test.describe('Roles with Pro', () => {
 		albumRolesCase
 	);
 });
+
+/**
+ * The Accounts card's row for one account (its first row: Vimeo's keys sit
+ * in rows of their own inside it).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          name Account name.
+ * @return {import('@playwright/test').Locator} Row.
+ */
+function accountRow(page, name) {
+	return card(page, 'Accounts')
+		.locator('.modula-admin-row')
+		.filter({ hasText: name })
+		.first();
+}
+
+async function connectionsLockedCase({ page, evidence }) {
+	await openSettings(page, '&section=connections');
+	const accounts = card(page, 'Accounts');
+	await expect(accounts).toBeVisible();
+	const plans = { Instagram: 'Trio', YouTube: 'Starter', Vimeo: 'Starter' };
+	for (const [name, plan] of Object.entries(plans)) {
+		const row = accountRow(page, name);
+		await expect(row.getByText(plan, { exact: true })).toBeVisible();
+		await expect(row.getByText('Not connected')).toBeVisible();
+		await expect(
+			row.getByRole('link', {
+				name: `Upgrade for ${name} (opens in a new tab)`,
+			})
+		).toHaveAttribute('href', /wp-modula\.com\/pricing/);
+	}
+	// Locked accounts offer no connection and no Vimeo keys.
+	await expect(accounts.getByRole('link', { name: /^Connect/ })).toHaveCount(
+		0
+	);
+	await expect(
+		accounts.getByRole('button', { name: 'Set up Vimeo' })
+	).toHaveCount(0);
+	await evidence.capture(page, 'settings-connections-locked-1440');
+}
+
+test.describe('Connections in Lite', () => {
+	test.skip('lite' !== mode, 'Pro unlocks the accounts.');
+	test(
+		'Connections: each account is locked with its own plan badge',
+		connectionsLockedCase
+	);
+});
+
+// The fixture connects YouTube and Vimeo with stand-in tokens and leaves
+// Instagram not connected; it restores the real tokens and keys afterwards.
+async function connectionsSaveCase({ page, context, evidence }) {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await openSettings(page, '&section=connections');
+	const accounts = card(page, 'Accounts');
+	await expect(accounts).toBeVisible();
+	await expect(
+		accounts.getByText(/^(Trio|Starter)$/),
+		'the dev site’s Pro license includes Trio'
+	).toHaveCount(0);
+
+	// Instagram: Connect opens Pro's sign-in.
+	const instagram = accountRow(page, 'Instagram');
+	await expect(instagram.getByText('Not connected')).toBeVisible();
+	await expect(
+		instagram.getByRole('link', { name: 'Connect Instagram' })
+	).toHaveAttribute('href', /^https?:\/\//);
+
+	// YouTube: Refresh and Disconnect while connected; Disconnect acts at once.
+	const youtube = accountRow(page, 'YouTube');
+	await expect(youtube.getByText('Connected', { exact: true })).toBeVisible();
+	await expect(
+		youtube.getByRole('button', { name: 'Refresh YouTube' })
+	).toBeVisible();
+	await youtube.getByRole('button', { name: 'Disconnect YouTube' }).click();
+	await expect(youtube.getByText('Not connected')).toBeVisible();
+	await expect(
+		youtube.getByRole('link', { name: 'Connect YouTube' })
+	).toHaveAttribute('href', /^https?:\/\//);
+	await saveState(page, 'All changes saved');
+
+	// Vimeo: the keys are read-only while connected.
+	await accounts.getByRole('button', { name: 'Set up Vimeo' }).click();
+	const clientId = accounts.getByRole('textbox', {
+		name: 'Client ID',
+		exact: true,
+	});
+	const secret = accounts.getByLabel('Client secret', { exact: true });
+	await expect(clientId).toHaveValue('modula-e2e-client');
+	await expect(clientId).not.toBeEditable();
+	await expect(secret).toHaveAttribute('type', 'password');
+
+	const copy = accounts.getByRole('button', { name: 'Copy Redirect URI' });
+	await copy.click();
+	await expect(copy).toHaveText(/Copied/);
+	expect(
+		await page.evaluate(() => window.navigator.clipboard.readText())
+	).toContain('action=save_modula_video_vimeo_token');
+
+	await accounts.getByRole('button', { name: 'Disconnect Vimeo' }).click();
+	await expect(clientId).toBeEditable();
+	const newId = `modula-e2e-${catalog.run.slice(-8)}`;
+	await clientId.fill(newId);
+	await secret.fill('modula-e2e-secret-2');
+	await saveState(page, 'Unsaved changes');
+	await saveAndConfirm(page);
+	await evidence.capture(page, 'settings-connections-saved-1440');
+
+	await page.reload();
+	await accounts.getByRole('button', { name: 'Set up Vimeo' }).click();
+	await expect(clientId).toHaveValue(newId);
+	await expect(secret).toHaveValue('modula-e2e-secret-2');
+	// With keys stored, Connect goes to Vimeo with the new client ID.
+	await expect(
+		accounts.getByRole('link', { name: 'Connect Vimeo' })
+	).toHaveAttribute('href', new RegExp(`client_id=${newId}`));
+}
+
+test.describe('Connections with Pro', () => {
+	test.skip('pro' !== mode, 'Needs Compatible Pro.');
+	test(
+		'Connections: accounts connect and disconnect, and the Vimeo keys save and reopen',
+		connectionsSaveCase
+	);
+});

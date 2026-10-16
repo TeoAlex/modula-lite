@@ -1,5 +1,6 @@
 import { AiAssistantsCard } from '../cards/ai-assistants/AiAssistantsCard';
 import { AllGalleriesCard } from '../cards/AllGalleriesCard';
+import { ConnectionsCard } from '../cards/ConnectionsCard';
 import { ImageCompressionCard } from '../cards/ImageCompressionCard';
 import { ImageGuardianCard } from '../cards/ImageGuardianCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
@@ -27,6 +28,7 @@ const REBUILT_CARDS = {
 	imageseo: SmartCaptionsCard,
 	mcp_connections: AiAssistantsCard,
 	roles: RolesCard,
+	social_media: ConnectionsCard,
 };
 
 /**

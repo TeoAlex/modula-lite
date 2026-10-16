@@ -205,6 +205,17 @@ export function cardDefaultValues({ option, fields = [] }) {
 }
 
 /**
+ * A value inside card values by dotted field name (`gallery.slug`).
+ *
+ * @param {Object} values
+ * @param {string} path   Dotted field name.
+ * @return {*} The value; undefined when a part is missing.
+ */
+export function valueAtPath(values, path) {
+	return path.split('.').reduce((node, key) => node?.[key], values);
+}
+
+/**
  * Field condition comparisons, as the settings class and Pro send them.
  */
 const CONDITION_COMPARISONS = {
@@ -234,11 +245,10 @@ export function conditionsMet(conditions, values) {
 		if (!Object.hasOwn(CONDITION_COMPARISONS, comparison)) {
 			return false;
 		}
-		const current = field
-			.split('.')
-			.reduce((node, key) => node?.[key], values);
-
-		return CONDITION_COMPARISONS[comparison](current ?? null, value);
+		return CONDITION_COMPARISONS[comparison](
+			valueAtPath(values, field) ?? null,
+			value
+		);
 	});
 }
 
