@@ -276,7 +276,7 @@ class Gallery_Listing_Admin {
 					'presetQueryArg'        => Beta_Gallery_Admin::PRESET_QUERY_ARG,
 					'galleryPresets'        => array(),
 					'defaultGalleryPresetId' => 0,
-					'settingsUrl'           => admin_url( 'edit.php?post_type=modula-gallery&page=modula&tab=display' ),
+					'settingsUrl'           => admin_url( 'edit.php?post_type=modula-gallery&page=modula&section=galleries' ),
 					'createGalleryNonce'    => wp_create_nonce( 'modula-gallery-create-choice' ),
 					'createAlbumNonce'      => wp_create_nonce( 'modula-album-create-choice' ),
 					'editorChoiceHeroUrl'   => MODULA_URL . 'assets/images/admin/beta-editor-choice-hero.png',

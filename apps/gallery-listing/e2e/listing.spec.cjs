@@ -838,7 +838,7 @@ const createConfig = {
 		'https://modula.test/wp-admin/post-new.php?post_type=modula-gallery',
 	createGalleryNonce: 'gallery-nonce',
 	settingsUrl:
-		'https://modula.test/wp-admin/edit.php?post_type=modula-gallery&page=modula&tab=display',
+		'https://modula.test/wp-admin/edit.php?post_type=modula-gallery&page=modula&section=galleries',
 };
 const presetConfig = {
 	...createConfig,

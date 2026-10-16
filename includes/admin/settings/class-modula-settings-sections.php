@@ -197,7 +197,8 @@ class Modula_Settings_Sections {
 
 	/**
 	 * Every subtab with its key and main tab, in tab order. Main tabs without
-	 * a slug or a subtab list, and subtabs that are not arrays, are skipped.
+	 * a slug or a subtab list are skipped, and so are subtabs that are not
+	 * arrays or are empty (MCP connections for a user who cannot manage it).
 	 *
 	 * @param mixed $tabs Main tabs.
 	 * @return array[] `[ string $key, array $subtab, array $tab ]` entries.
@@ -208,7 +209,13 @@ class Modula_Settings_Sections {
 			if ( ! self::is_valid_tab( $tab ) ) {
 				continue;
 			}
-			foreach ( array_filter( $tab['subtabs'], 'is_array' ) as $key => $subtab ) {
+			$subtabs = array_filter(
+				$tab['subtabs'],
+				function ( $subtab ) {
+					return is_array( $subtab ) && array() !== $subtab;
+				}
+			);
+			foreach ( $subtabs as $key => $subtab ) {
 				$entries[] = array( (string) $key, $subtab, $tab );
 			}
 		}

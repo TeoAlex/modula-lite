@@ -1,3 +1,4 @@
+import { useMemo } from '@wordpress/element';
 import { useForm, useStore } from '@tanstack/react-form';
 import FieldRenderer from './FieldRenderer';
 import AiSettingsForm from './ai-settings/ai-settings-form';
@@ -8,7 +9,8 @@ import { ComboField } from './fields/ComboField';
 import { RoleField } from './fields/RoleField';
 import UpsellBlock from './UpsellBlock';
 import useStateContext from './context/useStateContext';
-import { setOptions } from './context/actions';
+import { recordEdit, setDraft } from './context/actions';
+import { withPendingValues } from './model/settingsPageModel';
 import LockedForm from './LockedForm';
 import styles from './SettingsForm.module.scss';
 import OAuthField from './fields/OAuthField';
@@ -38,70 +40,97 @@ function setDefaultValue(acc, option, name, defaultValue) {
 	}
 }
 
-export default function SettingsForm({ config, locked, badge }) {
+/**
+ * Stored values of a card's fields, keyed by option (or by field name for
+ * cards without an option).
+ *
+ * @param {Object[]} fields
+ * @param {string}   [option]
+ * @return {Object} Form default values.
+ */
+function buildDefaultValues(fields, option) {
+	return fields.reduce((acc, field) => {
+		switch (field.type) {
+			case 'combo':
+				field.fields.forEach((comboField) => {
+					setDefaultValue(
+						acc,
+						option,
+						comboField.name,
+						comboField.default
+					);
+				});
+				break;
+			case 'role':
+				// Enable role field
+				setDefaultValue(acc, option, field.name, field.default);
+				// Capabilities
+				field.fields.forEach((comboField) => {
+					setDefaultValue(
+						acc,
+						option,
+						comboField.name,
+						comboField.default
+					);
+				});
+				break;
+
+			case 'button':
+			case 'paragraph':
+			case 'oauth':
+			case 'credentials_group':
+				field.fields?.forEach((subField) => {
+					setDefaultValue(
+						acc,
+						option,
+						subField.name,
+						subField.default
+					);
+				});
+				break;
+			default:
+				setDefaultValue(acc, option, field.name, field.default);
+				break;
+		}
+
+		return acc;
+	}, {});
+}
+
+/**
+ * A legacy settings card body. `saves` is false for cards the global Save
+ * skips (Migrate): their values are kept as drafts instead of edits.
+ *
+ * @param {Object}  props
+ * @param {Object}  props.config
+ * @param {boolean} props.locked
+ * @param {string}  props.badge
+ * @param {boolean} [props.saves]
+ */
+export default function SettingsForm({ config, locked, badge, saves = true }) {
 	const { state, dispatch } = useStateContext();
 
 	const { option, fields = [] } = config;
 
-	const form = useForm({
-		defaultValues: fields.reduce((acc, field) => {
-			switch (field.type) {
-				case 'combo':
-					field.fields.forEach((comboField) => {
-						setDefaultValue(
-							acc,
-							option,
-							comboField.name,
-							comboField.default
-						);
-					});
-					break;
-				case 'role':
-					// Enable role field
-					setDefaultValue(acc, option, field.name, field.default);
-					// Capabilities
-					field.fields.forEach((comboField) => {
-						setDefaultValue(
-							acc,
-							option,
-							comboField.name,
-							comboField.default
-						);
-					});
-					break;
-
-				case 'button':
-				case 'paragraph':
-				case 'oauth':
-				case 'credentials_group':
-					field.fields?.forEach((subField) => {
-						setDefaultValue(
-							acc,
-							option,
-							subField.name,
-							subField.default
-						);
-					});
-					break;
-				default:
-					setDefaultValue(acc, option, field.name, field.default);
-					break;
-			}
-
-			return acc;
-		}, {}),
-	});
+	// Stored values with the card's edits on top, so a card shown again (after
+	// switching sections) keeps them. Derived on each change: TanStack Form
+	// re-syncs an untouched form when its defaults change after a refetch.
+	const pendingValues = saves ? state.options : state.drafts;
+	const defaultValues = useMemo(
+		() =>
+			withPendingValues(
+				buildDefaultValues(fields, option),
+				pendingValues
+			),
+		[fields, option, pendingValues]
+	);
+	const form = useForm({ defaultValues });
 
 	const values = form.store.state.values;
 	const formValues = option ? values[option] || {} : values;
 
 	const handleSave = (opt, val) => {
-		dispatch(
-			setOptions({
-				...state.options,
-				[opt]: val,
-			})
-		);
+		dispatch(saves ? recordEdit(opt, val) : setDraft(opt, val));
 	};
 
 	const operators = {

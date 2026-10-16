@@ -23,8 +23,9 @@ export default function ImportCheckboxGroupField({
 		opt.label.toLowerCase().includes(search.toLowerCase())
 	);
 
-	const source = state.options?.gallery_source || 'core';
-	const deleteSource = state.options?.gallery_delete_source || 'keep';
+	// Migrate does not save, so its source fields live in the drafts.
+	const source = state.drafts?.gallery_source || 'core';
+	const deleteSource = state.drafts?.gallery_delete_source || 'keep';
 
 	const isSelected = (value) => selectedValues.includes(value);
 

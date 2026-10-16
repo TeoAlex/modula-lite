@@ -361,13 +361,16 @@ $malformed = Modula_Settings_Sections::project(
 		array( 'label' => 'No slug' ),
 		array(
 			'slug'    => 'display',
-			'subtabs' => array( 'standalone' => 'not a subtab' ),
+			'subtabs' => array(
+				'standalone'      => 'not a subtab',
+				'mcp_connections' => array(),
+			),
 		),
 	)
 );
 modula_sections_test_assert(
 	array() === $malformed[0]['sections'],
-	'tabs without a slug and non-array subtabs are skipped'
+	'tabs without a slug, non-array subtabs and empty subtabs are skipped'
 );
 
 if ( $failures > 0 ) {

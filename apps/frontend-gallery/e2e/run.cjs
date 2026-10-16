@@ -492,6 +492,17 @@ async function main() {
 				}
 				if (
 					!selectedSpec ||
+					selectedSpec === 'settings-page.spec.cjs'
+				) {
+					write(
+						`${mode}/settings-page.json`,
+						wordpress('settings-page', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+				}
+				if (
+					!selectedSpec ||
 					selectedSpec === 'legacy-rest-credentials.spec.cjs'
 				) {
 					write(

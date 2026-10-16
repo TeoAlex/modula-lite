@@ -1,0 +1,248 @@
+const fs = require('fs');
+const path = require('path');
+const { test, expect } = require('./evidence.cjs');
+
+// Modula Settings shell (settings redesign, ticket 07): navigation, section
+// addresses, legacy ?tab= aliases, the global Save, failures and the leave
+// guard. Section tickets extend this spec with their own cards.
+const dir = process.env.MODULA_E2E_RUN_DIR;
+const mode = process.env.MODULA_E2E_MODE;
+const catalog = JSON.parse(fs.readFileSync(path.join(dir, 'catalog.json')));
+// Seeded by the `settings-page` fixture action, which also owns the restore.
+const fixture = JSON.parse(
+	fs.readFileSync(path.join(dir, mode, 'settings-page.json'))
+);
+const SETTINGS = '/wp-admin/edit.php?post_type=modula-gallery&page=modula';
+// The fixture seeds `by`; the save test chooses another license.
+const LICENSE = 'by-sa';
+
+test.use({ viewport: { width: 1440, height: 900 } });
+test.describe.configure({ mode: 'serial' });
+
+async function openSettings(page, query = '') {
+	await page.goto(`${SETTINGS}${query}`);
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'Settings' })
+	).toBeVisible();
+	// Fold the WP admin menu for this page only; no user setting is saved.
+	await page.evaluate(() => document.body.classList.add('folded'));
+}
+
+function nav(page) {
+	return page.getByRole('navigation', { name: 'Settings sections' });
+}
+
+async function expectSection(page, label) {
+	await expect(
+		nav(page).getByRole('button', { name: label, exact: true })
+	).toHaveAttribute('aria-current', 'page');
+	await expect(
+		page.getByRole('heading', { level: 2, name: `General / ${label}` })
+	).toBeVisible();
+}
+
+/**
+ * Reloads from inside the page and answers the leave prompt. Playwright's
+ * own reload would keep waiting for a load that a dismissed prompt cancels.
+ * The answer goes through a `dialog` listener: without one, Playwright
+ * dismisses the prompt itself before `waitForEvent` sees it.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {boolean}                         leave Accept (leave) or dismiss (stay).
+ * @return {Promise<string>} The dialog type.
+ */
+async function reloadAnswering(page, leave) {
+	const answered = new Promise((resolve, reject) => {
+		page.once('dialog', (prompt) => {
+			const type = prompt.type();
+			(leave ? prompt.accept() : prompt.dismiss()).then(
+				() => resolve(type),
+				reject
+			);
+		});
+	});
+	const loaded = leave ? page.waitForEvent('load') : null;
+	await page.evaluate(() => window.location.reload());
+	const type = await answered;
+	if (loaded) {
+		await loaded;
+	}
+
+	return type;
+}
+
+function saveButton(page) {
+	return page.getByRole('button', { name: 'Save changes' });
+}
+
+function saveState(page, text) {
+	return expect(page.locator('.modula-admin-page-header__state')).toHaveText(
+		text
+	);
+}
+
+test('the shell replaces the tab strip and every section has an address', async ({
+	page,
+	evidence,
+}) => {
+	await openSettings(page);
+	await expectSection(page, 'Galleries');
+	expect(new URL(page.url()).searchParams.get('section')).toBe('galleries');
+	// The old main-tab strip and accordions are gone.
+	await expect(page.locator('.components-panel__body-toggle')).toHaveCount(0);
+	await expect(saveButton(page)).toHaveAttribute('aria-disabled', 'true');
+	await saveState(page, 'All changes saved');
+	await evidence.capture(page, 'settings-galleries-1440');
+
+	const labels = await nav(page).getByRole('button').allTextContents();
+	expect(labels).toEqual(
+		expect.arrayContaining([
+			'Galleries',
+			'Performance',
+			'Protection',
+			'AI',
+			'Roles',
+			'Connections',
+			'Debug',
+		])
+	);
+	for (const label of labels) {
+		await nav(page)
+			.getByRole('button', { name: label, exact: true })
+			.click();
+		await expectSection(page, label);
+		const section = new URL(page.url()).searchParams.get('section');
+		await page.reload();
+		await expectSection(page, label);
+		expect(new URL(page.url()).searchParams.get('section')).toBe(section);
+	}
+});
+
+test('legacy ?tab= addresses open their mapped section', async ({ page }) => {
+	const aliases = [
+		['display', 'Galleries'],
+		['optimization', 'Performance'],
+		['protection', 'Protection'],
+		['social_media', 'Connections'],
+		['ai', 'AI'],
+		['diagnostics', 'Debug'],
+		['nope', 'Galleries'],
+	];
+	if ('pro' === mode) {
+		aliases.push(['image_proofing', 'Email']);
+	}
+	for (const [tab, label] of aliases) {
+		await openSettings(page, `&tab=${tab}`);
+		await expectSection(page, label);
+		const params = new URL(page.url()).searchParams;
+		expect(params.get('tab')).toBeNull();
+	}
+	await openSettings(page, '&section=nope');
+	await expectSection(page, 'Galleries');
+});
+
+test('one Save persists edits from two sections after a reload', async ({
+	page,
+	evidence,
+}) => {
+	const author = `Settings ${catalog.run}`;
+	const debugLog = () => page.getByLabel('Enable Modula Debug Log');
+
+	await openSettings(page, '&section=galleries');
+	await page.getByLabel('License', { exact: true }).selectOption(LICENSE);
+	await page
+		.getByRole('textbox', { name: 'Author', exact: true })
+		.fill(author);
+	await saveState(page, 'Unsaved changes');
+	await expect(saveButton(page)).toHaveAttribute('aria-disabled', 'false');
+
+	await nav(page).getByRole('button', { name: 'Debug', exact: true }).click();
+	await expectSection(page, 'Debug');
+	await debugLog().setChecked(!fixture.debugLogEnabled);
+
+	// Switching sections keeps the edits.
+	await nav(page)
+		.getByRole('button', { name: 'Galleries', exact: true })
+		.click();
+	await expect(
+		page.getByRole('textbox', { name: 'Author', exact: true })
+	).toHaveValue(author);
+
+	await saveButton(page).click();
+	await expect(page.locator('.modula-admin-toast')).toHaveText(
+		'Settings saved'
+	);
+	await saveState(page, 'All changes saved');
+	await expect(saveButton(page)).toHaveAttribute('aria-disabled', 'true');
+	await evidence.capture(page, 'settings-saved-1440');
+
+	await page.reload();
+	await expect(page.getByLabel('License', { exact: true })).toHaveValue(
+		LICENSE
+	);
+	await expect(
+		page.getByRole('textbox', { name: 'Author', exact: true })
+	).toHaveValue(author);
+	await nav(page).getByRole('button', { name: 'Debug', exact: true }).click();
+	await expect(debugLog()).toBeChecked({ checked: !fixture.debugLogEnabled });
+});
+
+test('a rejected save shows its message and keeps the edits', async ({
+	page,
+	context,
+	evidence,
+}) => {
+	await context.setExtraHTTPHeaders({
+		'X-Modula-E2E-Settings-Fault': catalog.run,
+	});
+	await openSettings(page, '&section=galleries');
+	const authorField = page.getByRole('textbox', {
+		name: 'Author',
+		exact: true,
+	});
+	await authorField.fill('Rejected author');
+	await saveButton(page).click();
+
+	await expect(page.locator('.modula-admin-toast.is-error')).toHaveText(
+		'Image licensing was rejected by the E2E fault.'
+	);
+	await saveState(page, 'Unsaved changes');
+	await expect(authorField).toHaveValue('Rejected author');
+	await evidence.capture(page, 'settings-save-failed-1440');
+
+	await context.setExtraHTTPHeaders({});
+	// Leave without saving: accept the guard this edit raises.
+	expect(await reloadAnswering(page, true)).toBe('beforeunload');
+	await expect(authorField).not.toHaveValue('Rejected author');
+});
+
+test('leaving with unsaved changes asks the browser to confirm', async ({
+	page,
+}) => {
+	await openSettings(page, '&section=galleries');
+	const authorField = page.getByRole('textbox', {
+		name: 'Author',
+		exact: true,
+	});
+	const saved = await authorField.inputValue();
+
+	// Nothing changed: no prompt.
+	let prompted = false;
+	const notePrompt = () => {
+		prompted = true;
+	};
+	page.on('dialog', notePrompt);
+	await page.reload();
+	page.off('dialog', notePrompt);
+	expect(prompted).toBe(false);
+
+	await authorField.fill('Unsaved author');
+	// Stay: the page and the edit remain.
+	expect(await reloadAnswering(page, false)).toBe('beforeunload');
+	await expect(authorField).toHaveValue('Unsaved author');
+	await saveState(page, 'Unsaved changes');
+
+	// Leave: the edit is discarded.
+	expect(await reloadAnswering(page, true)).toBe('beforeunload');
+	await expect(authorField).toHaveValue(saved);
+});

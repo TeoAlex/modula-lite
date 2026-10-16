@@ -1,13 +1,108 @@
-import { PageHeader } from 'shared-ui';
-import Navigation from './Navigation';
-import Content from './Content';
+import { Fragment } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import {
+	AdminPage,
+	AdminUiRoot,
+	Nav,
+	NavHeading,
+	NavItem,
+	PageHeader,
+	Toast,
+} from 'admin-ui';
+import { useTabsQuery } from './query/useTabsQuery';
+import { SectionCards } from './page/SectionCards';
+import { useGlobalSave } from './page/useGlobalSave';
+import { useSectionAddress } from './page/useSectionAddress';
+import { useUnsavedChangesGuard } from './page/useUnsavedChangesGuard';
+
+/**
+ * Sections of every group, in display order, each with its group label.
+ *
+ * @param {Object[]} groups Projected settings groups.
+ * @return {Object[]} Sections.
+ */
+function sectionsOf(groups) {
+	return groups.flatMap((group) =>
+		group.sections.map((section) => ({
+			...section,
+			groupLabel: group.label,
+		}))
+	);
+}
+
+/**
+ * Content title, such as "General / Galleries".
+ *
+ * @param {Object|undefined} section Open section; undefined while loading.
+ * @return {string} Title.
+ */
+function sectionTitle(section) {
+	if (!section) {
+		return __('Settings', 'modula-best-grid-gallery');
+	}
+
+	return sprintf(
+		/* translators: 1: settings group, 2: settings section. */
+		__('%1$s / %2$s', 'modula-best-grid-gallery'),
+		section.groupLabel,
+		section.label
+	);
+}
 
 export default function SettingsPage() {
+	const { data: groups = [], isError } = useTabsQuery();
+	const sections = sectionsOf(groups);
+	const [sectionId, openSection] = useSectionAddress(
+		sections.map((section) => section.id)
+	);
+	const { saveState, hasEdits, save, toast, dismissToast } = useGlobalSave();
+	useUnsavedChangesGuard(hasEdits);
+
+	const current = sections.find((section) => section.id === sectionId);
+	const header = (
+		<PageHeader
+			title={__('Settings', 'modula-best-grid-gallery')}
+			saveState={saveState}
+			onSave={save}
+		/>
+	);
+	const nav = (
+		<Nav label={__('Settings sections', 'modula-best-grid-gallery')}>
+			{groups.map((group) => (
+				<Fragment key={group.id}>
+					<NavHeading>{group.label}</NavHeading>
+					{group.sections.map((section) => (
+						<NavItem
+							key={section.id}
+							current={section.id === sectionId}
+							onClick={() => openSection(section.id)}
+						>
+							{section.label}
+						</NavItem>
+					))}
+				</Fragment>
+			))}
+		</Nav>
+	);
+
 	return (
-		<>
-			<PageHeader />
-			<Navigation />
-			<Content />
-		</>
+		<AdminUiRoot className="modula-settings-page">
+			<AdminPage header={header} nav={nav} title={sectionTitle(current)}>
+				{current ? <SectionCards section={current} /> : null}
+				{isError ? (
+					<p role="alert">
+						{__(
+							'Modula Settings could not be loaded. Reload the page to try again.',
+							'modula-best-grid-gallery'
+						)}
+					</p>
+				) : null}
+			</AdminPage>
+			<Toast
+				message={toast.message}
+				tone={toast.tone}
+				onDismiss={dismissToast}
+			/>
+		</AdminUiRoot>
 	);
 }

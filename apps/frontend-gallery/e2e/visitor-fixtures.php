@@ -85,6 +85,17 @@ add_action( 'init', static function () {
 	}, 10, 4 );
 } );
 
+// A rejected Modula Settings save, only for the locked test actor's opt-in requests:
+// the pre-update filter returns a WP_Error, as a validating extension would.
+add_action( 'init', static function () {
+	if ( ! modula_e2e_is_locked_actor_request( 'HTTP_X_MODULA_E2E_SETTINGS_FAULT' ) ) {
+		return;
+	}
+	add_filter( 'modula_settings_api_pre_update_modula_image_licensing_option', static function () {
+		return new WP_Error( 'modula_e2e_settings_fault', 'Image licensing was rejected by the E2E fault.', array( 'status' => 400 ) );
+	} );
+} );
+
 add_action( 'plugins_loaded', static function () {
 	if ( defined( 'MODULA_PATH' ) && is_file( MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php' ) ) {
 		require MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php';

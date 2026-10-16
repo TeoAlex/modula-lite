@@ -1,3 +1,5 @@
+@use '../admin-ui/styles';
+
 #wpcontent {
     padding-left: 0;
 }
@@ -7,4 +9,9 @@
         outline: none;
         box-shadow: none;
     }
+}
+
+// Cards not rebuilt yet keep their legacy fields inside the new card frame.
+.modula-admin-ui .modula-settings-legacy-card__body {
+    padding: var(--modula-admin-row-padding-x);
 }

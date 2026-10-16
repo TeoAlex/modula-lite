@@ -1,6 +1,9 @@
+import { addPendingEdit, withoutSaved } from '../model/settingsPageModel';
+
 export const actionTypes = {
-	SET_ACTIVE_TAB: 'SET_ACTIVE_TAB',
-	SET_OPTIONS: 'SET_OPTIONS',
+	RECORD_EDIT: 'RECORD_EDIT',
+	CLEAR_SAVED: 'CLEAR_SAVED',
+	SET_DRAFT: 'SET_DRAFT',
 	UPDATE_SETTINGS: 'UPDATE_SETTINGS',
 	TOGGLE_ADVANCED_REGISTRATION: 'TOGGLE_ADVANCED_REGISTRATION',
 	SET_LOGGED_IN: 'SET_LOGGED_IN',
@@ -8,15 +11,29 @@ export const actionTypes = {
 
 export const reducer = (state, action) => {
 	switch (action.type) {
-		case actionTypes.SET_ACTIVE_TAB:
+		// `options`: pending edits by option, posted by the global Save.
+		case actionTypes.RECORD_EDIT:
 			return {
 				...state,
-				activeTab: action.payload,
+				options: addPendingEdit(
+					state.options,
+					action.payload.option,
+					action.payload.value
+				),
 			};
-		case actionTypes.SET_OPTIONS:
+		case actionTypes.CLEAR_SAVED:
 			return {
 				...state,
-				options: action.payload,
+				options: withoutSaved(state.options, action.payload),
+			};
+		// `drafts`: values of cards that do not save (Migrate), never posted.
+		case actionTypes.SET_DRAFT:
+			return {
+				...state,
+				drafts: {
+					...state.drafts,
+					[action.payload.option]: action.payload.value,
+				},
 			};
 		case actionTypes.UPDATE_SETTINGS:
 			return {

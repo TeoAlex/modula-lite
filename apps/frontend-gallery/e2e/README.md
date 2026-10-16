@@ -68,6 +68,12 @@ recorded. Specs whose pre-check failed may fail as a consequence; triage from
 the first recorded failure.
 Specs for unreleased features are kept as backup in [`parked/`](parked/README.md).
 Playwright ignores that folder, and the runner skips their pre-checks.
+Use `--spec settings-page.spec.cjs` for Modula Settings: section navigation and
+`?section=` addresses, legacy `?tab=` aliases, one Save across two sections with
+reload, a rejected save (the visitor fixture's `X-Modula-E2E-Settings-Fault`
+header makes the Image licensing pre-update filter return an error) and the
+unsaved-changes guard. Its `settings-page` fixture action snapshots
+`modula_image_licensing_option` and `modula_debug_log` for restore and cleanup.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including

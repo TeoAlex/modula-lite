@@ -12,7 +12,7 @@ import { useForm } from '@tanstack/react-form';
 import { useSettingsQuery } from '../../query/useSettingsQuery';
 import { LANGUAGES } from './languages';
 import useStateContext from '../../context/useStateContext';
-import { setOptions } from '../../context/actions';
+import { recordEdit } from '../../context/actions';
 import LoadingSkeleton from '../loading-skeleton';
 import { mapWpLocaleToAiLanguage } from 'gallery-shared/utils/modulaAiAvailability';
 
@@ -42,7 +42,7 @@ function resolveDefaultLanguage(data) {
 }
 
 function ClaimCreditsForm({ data }) {
-	const { state, dispatch } = useStateContext();
+	const { dispatch } = useStateContext();
 	const unavailableOnLocalhost = getUnavailableOnLocalhost(data);
 
 	const form = useForm({
@@ -65,12 +65,7 @@ function ClaimCreditsForm({ data }) {
 
 	const handleChange = (val, field) => {
 		field.handleChange(val);
-		dispatch(
-			setOptions({
-				...state.options,
-				[field.name]: val,
-			})
-		);
+		dispatch(recordEdit(field.name, val));
 	};
 
 	const validKey = data?.readonly?.valid_key;

@@ -435,6 +435,11 @@ if ( in_array( $action, array( 'abilities-administration', 'abilities-administra
 	return;
 }
 
+if ( 'settings-page' === $action ) {
+	require __DIR__ . '/settings-page.php';
+	return;
+}
+
 if ( in_array( $action, array( 'abilities-media', 'abilities-media-native-only' ), true ) ) {
 	require __DIR__ . '/abilities-media.php';
 	exit;

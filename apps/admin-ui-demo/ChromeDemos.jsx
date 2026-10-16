@@ -531,6 +531,15 @@ export function ToastStates() {
 					<Toast message="Settings saved" onDismiss={() => {}} />
 				</div>
 			</DemoState>
+			<DemoState label="Error toast (drawn in place)">
+				<div className="modula-admin-demo__toast">
+					<Toast
+						message="Pick a license before saving."
+						tone="error"
+						onDismiss={() => {}}
+					/>
+				</div>
+			</DemoState>
 			<DemoState label="Live: shows at the bottom, then dismisses">
 				<Button onClick={() => setMessage('Settings saved')}>
 					Show toast
