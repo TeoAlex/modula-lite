@@ -96,7 +96,8 @@ class Modula_Settings {
 	 * @since 2.11.0
 	 */
 	public function __construct() {
-		add_action( 'modula_settings_api_update_modula_roles', array( $this, 'set_capabilities' ) );
+		add_filter( 'modula_settings_api_pre_update_' . self::OPTION_ROLES, array( $this, 'require_pro_roles' ) );
+		add_action( 'modula_settings_api_update_' . self::OPTION_ROLES, array( $this, 'set_capabilities' ) );
 
 		add_action( 'modula_settings_api_update_' . self::OPTION_STANDALONE, array( $this, 'schedule_rewrite_flush' ) );
 		add_filter( 'modula_settings_api_pre_update_' . Modula_Debug_Log::OPTION_KEY, array( $this, 'sync_debug_log_option' ), 10, 1 );
@@ -1722,8 +1723,39 @@ class Modula_Settings {
 	 * @since 2.11.0
 	 */
 	public function set_capabilities( $settings ) {
-		$roles = new Modula_Pro\Extensions\Roles\Roles();
+		// require_pro_roles() already refused the save without Pro.
+		if ( ! self::has_pro_roles() ) {
+			return;
+		}
+
+		$roles = new \Modula_Pro\Extensions\Roles\Roles();
 		$roles->sanitize_option( $settings );
+	}
+
+	/**
+	 * Refuses the roles save before it is written when the Pro Roles class,
+	 * which turns the option into capabilities, is not loaded.
+	 *
+	 * @param mixed $value Sanitized roles option value.
+	 * @return mixed|WP_Error The value, or an error that stops the save.
+	 */
+	public function require_pro_roles( $value ) {
+		if ( self::has_pro_roles() ) {
+			return $value;
+		}
+
+		return new WP_Error(
+			'modula_roles_requires_pro',
+			esc_html__( 'Role permissions need Modula Pro with its Roles feature active.', 'modula-best-grid-gallery' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	/**
+	 * @return bool Whether Pro's Roles class can apply capabilities.
+	 */
+	private static function has_pro_roles() {
+		return class_exists( '\Modula_Pro\Extensions\Roles\Roles' );
 	}
 
 	/**
