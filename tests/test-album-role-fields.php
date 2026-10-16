@@ -203,51 +203,22 @@ modula_album_roles_test_assert(
 	'album permissions show the capabilities the role already has'
 );
 
-// Save mapping, as hooked on the roles pre-update filter.
-$map = null;
-foreach ( $GLOBALS['modula_album_roles_test_hooks']['modula_settings_api_pre_update_modula_roles'] ?? array() as $callback ) {
-	if ( is_array( $callback ) && 'map_album_permissions' === $callback[1] ) {
-		$map = $callback;
-	}
-}
-modula_album_roles_test_assert( null !== $map, 'the album mapping runs before the roles option is stored' );
-if ( null === $map ) {
-	echo "{$failures} failed\n";
-	exit( 1 );
-}
-$sent = array(
-	'editor'       => array(
-		'enabled'        => true,
-		'edit_galleries' => true,
-		'publish_albums' => true,
-	),
-	'editor_album' => array(
-		'enabled'        => true,
-		'edit_albums'    => true,
-		'publish_albums' => false,
-	),
-	'contributor'  => array( 'upload_files' => true ),
-);
-$stored = call_user_func( $map, $sent );
+// The save route keeps only keys in the schema built from these fields, so
+// the schema is where each choice is stored.
+$schema  = array();
+$collect = new ReflectionMethod( 'Modula_Settings', 'collect_sanitization_from_fields' );
+$collect->setAccessible( true );
+$collect->invokeArgs( $settings, array( $fields, &$schema, 'modula_roles' ) );
+$stored_shape = $schema['modula_roles'];
+$album_caps   = array( 'edit_albums', 'edit_others_albums', 'publish_albums', 'delete_albums', 'delete_others_albums', 'read_private_albums' );
+$album_keys   = array_keys( $stored_shape['editor_album'] );
+sort( $album_keys );
+$expected = array_merge( array( 'enabled' ), $album_caps );
+sort( $expected );
+modula_album_roles_test_assert( $expected === $album_keys, 'album choices are stored under the album role key' );
 modula_album_roles_test_assert(
-	true === $stored['editor']['edit_albums'] && false === $stored['editor']['publish_albums'],
-	'album choices are stored where Pro applies album capabilities from'
-);
-modula_album_roles_test_assert(
-	true === $stored['editor']['edit_galleries'] && true === $stored['editor']['enabled'],
-	'gallery choices are left as sent'
-);
-modula_album_roles_test_assert(
-	! isset( $stored['editor']['enabled_album'] ) && true === $stored['editor_album']['enabled'] && $sent['editor_album'] === $stored['editor_album'],
-	'the album card keeps its own values, and its toggle stays out of the gallery role'
-);
-modula_album_roles_test_assert(
-	$sent['contributor'] === $stored['contributor'],
-	'a role without album values is unchanged'
-);
-modula_album_roles_test_assert(
-	'not an array' === call_user_func( $map, 'not an array' ),
-	'a malformed value is passed on for the save route to reject'
+	array() === array_intersect( array_keys( $stored_shape['editor'] ), $album_caps ),
+	'the gallery role stores no album permission'
 );
 
 if ( $failures > 0 ) {

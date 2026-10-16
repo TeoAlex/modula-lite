@@ -102,7 +102,6 @@ class Modula_Settings {
 	 */
 	public function __construct() {
 		add_filter( 'modula_settings_api_pre_update_' . self::OPTION_ROLES, array( $this, 'require_pro_roles' ) );
-		add_filter( 'modula_settings_api_pre_update_' . self::OPTION_ROLES, array( $this, 'map_album_permissions' ) );
 		add_action( 'modula_settings_api_update_' . self::OPTION_ROLES, array( $this, 'set_capabilities' ) );
 
 		add_action( 'modula_settings_api_update_' . self::OPTION_STANDALONE, array( $this, 'schedule_rewrite_flush' ) );
@@ -1665,10 +1664,9 @@ class Modula_Settings {
 				'sanitization' => array( 'bool' ),
 			);
 
-			// Album permissions live under `{role}_album` so they never share a
-			// field with the gallery card; map_album_permissions() stores them
-			// where Pro applies album capabilities from. Upload Files is one
-			// WordPress capability, offered once on the gallery card.
+			// Album permissions live under `{role}_album`, so they never share a
+			// field with the gallery card. Upload Files is one WordPress
+			// capability, offered once on the gallery card.
 			foreach ( $album_capabilities as $capability => $capability_name ) {
 				$role_array['fields'][] = $this->build_toggle_field(
 					$key . self::ALBUM_ROLE_SUFFIX . '.' . $capability,
@@ -1681,33 +1679,6 @@ class Modula_Settings {
 		}
 
 		return $roles_array;
-	}
-
-	/**
-	 * Copies each role's album choices (`{role}_album.{cap}`) to `{role}.{cap}`,
-	 * the shape Pro reads when it applies album capabilities, both on save
-	 * and when it re-applies the stored option on update.
-	 *
-	 * @param mixed $value Sanitized roles option value.
-	 * @return mixed The value with album choices under each role; non-arrays unchanged.
-	 */
-	public function map_album_permissions( $value ) {
-		if ( ! is_array( $value ) ) {
-			return $value;
-		}
-
-		foreach ( $value as $key => $choices ) {
-			$is_album_key = is_string( $key ) && self::ALBUM_ROLE_SUFFIX === substr( $key, -strlen( self::ALBUM_ROLE_SUFFIX ) );
-			if ( ! $is_album_key || ! is_array( $choices ) ) {
-				continue;
-			}
-
-			$role = substr( $key, 0, -strlen( self::ALBUM_ROLE_SUFFIX ) );
-			unset( $choices['enabled'] );
-			$value[ $role ] = array_merge( isset( $value[ $role ] ) && is_array( $value[ $role ] ) ? $value[ $role ] : array(), $choices );
-		}
-
-		return $value;
 	}
 
 	// =============================================================================
@@ -1775,7 +1746,7 @@ class Modula_Settings {
 
 		return new WP_Error(
 			'modula_roles_requires_pro',
-			esc_html__( 'Role permissions need Modula Pro with its Roles feature active.', 'modula-best-grid-gallery' ),
+			esc_html__( 'Role permissions need Modula Pro.', 'modula-best-grid-gallery' ),
 			array( 'status' => 400 )
 		);
 	}
