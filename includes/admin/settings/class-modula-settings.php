@@ -115,6 +115,7 @@ class Modula_Settings {
 		add_action( 'init', array( $this, 'maybe_flush_rewrite_rules' ), 999 );
 		// After Pro's own Image Proofing tab (priority 10), so it can step aside.
 		add_filter( 'modula_admin_page_main_tabs', array( $this, 'add_image_proofing_placeholder' ), 99 );
+		add_filter( 'modula_admin_page_main_tabs', array( $this, 'add_email_template_defaults' ), 99 );
 	}
 
 	public function schedule_rewrite_flush() {
@@ -718,6 +719,40 @@ class Modula_Settings {
 				'image_proofing' => $this->get_image_proofing_placeholder(),
 			),
 		);
+
+		return $tabs;
+	}
+
+	/**
+	 * Adds each email template's default subject and body to Pro's Email
+	 * fields as `resetValue`, so "Reset to default" puts them back as unsaved
+	 * edits. Pro sends only the stored values, and its reset route saves at
+	 * once. Without Pro's Email_Settings, the tabs stay as they are.
+	 *
+	 * @param array $tabs Main tabs.
+	 * @return array Main tabs.
+	 */
+	public function add_email_template_defaults( $tabs ) {
+		$defaults_source = array( 'Modula_Pro\\Extensions\\Image_Proofing\\Email_Settings', 'get_defaults' );
+		if ( ! is_callable( $defaults_source ) ) {
+			return $tabs;
+		}
+		$defaults = call_user_func( $defaults_source );
+		if ( ! is_array( $defaults ) ) {
+			return $tabs;
+		}
+
+		foreach ( $tabs as $index => $tab ) {
+			$has_email_fields = isset( $tab['slug'], $tab['subtabs']['image_proofing']['config']['fields'] )
+				&& 'image_proofing' === $tab['slug'];
+			if ( ! $has_email_fields ) {
+				continue;
+			}
+			$tabs[ $index ]['subtabs']['image_proofing']['config']['fields'] = $this->with_template_reset_values(
+				$tab['subtabs']['image_proofing']['config']['fields'],
+				$defaults
+			);
+		}
 
 		return $tabs;
 	}
@@ -1475,6 +1510,29 @@ class Modula_Settings {
 				),
 			),
 		);
+	}
+
+	/**
+	 * Gives each template field (`{template}.{part}`, like
+	 * `invitation.body`) its default from Pro's defaults.
+	 *
+	 * @param array $fields   Email fields.
+	 * @param array $defaults Pro's defaults: `{template}` => `{part}` => string.
+	 * @return array Fields.
+	 */
+	private function with_template_reset_values( $fields, $defaults ) {
+		foreach ( $fields as $index => $field ) {
+			$path        = isset( $field['name'] ) ? explode( '.', $field['name'] ) : array();
+			$has_default = 2 === count( $path )
+				&& isset( $defaults[ $path[0] ][ $path[1] ] )
+				&& is_string( $defaults[ $path[0] ][ $path[1] ] );
+			if ( ! $has_default ) {
+				continue;
+			}
+			$fields[ $index ]['resetValue'] = $defaults[ $path[0] ][ $path[1] ];
+		}
+
+		return $fields;
 	}
 
 	/**

@@ -99,7 +99,14 @@ if ( ! class_exists( 'Modula_Debug_Log' ) ) {
 require dirname( __DIR__ ) . '/includes/admin/settings/class-modula-settings.php';
 
 $settings  = new Modula_Settings();
-$callbacks = $GLOBALS['modula_email_placeholder_test_hooks']['modula_admin_page_main_tabs'] ?? array();
+$callbacks = array_values(
+	array_filter(
+		$GLOBALS['modula_email_placeholder_test_hooks']['modula_admin_page_main_tabs'] ?? array(),
+		function ( $callback ) {
+			return is_array( $callback ) && 'add_image_proofing_placeholder' === $callback[1];
+		}
+	)
+);
 modula_email_placeholder_test_assert( 1 === count( $callbacks ), 'the placeholder hooks into the main tabs filter' );
 
 $lite_tabs = array(

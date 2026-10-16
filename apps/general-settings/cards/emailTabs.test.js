@@ -137,9 +137,7 @@ describe('emailTabs', () => {
 			kind: 'test',
 			label: 'Send a test email',
 			busyLabel: 'Sending…',
-			confirmsSent: true,
 			api: TEST_API,
-			reload: false,
 		});
 	});
 
@@ -154,8 +152,14 @@ describe('emailTabs', () => {
 		);
 	});
 
-	it('gives each template its subject, its body editor with the placeholder help, and Reset to default', () => {
-		const invitation = emailTabs(PRO_CONFIG)[1];
+	it('gives each template its subject, its body editor with the placeholders from its help, and Reset to default', () => {
+		const config = structuredClone(PRO_CONFIG);
+		const [subject, body] = config.fields.filter(
+			(field) => 'invitation' === field.group
+		);
+		subject.resetValue = 'Image Proofing Invitation';
+		body.resetValue = '<p>{{intro_text}}</p>';
+		const invitation = emailTabs(config)[1];
 
 		expect(
 			invitation.rows.map(({ name, label, kind }) => [name, label, kind])
@@ -163,21 +167,18 @@ describe('emailTabs', () => {
 			['invitation.subject', 'Subject', 'text'],
 			['invitation.body', 'Message', 'editor'],
 		]);
-		expect(invitation.rows[1].help).toBe(
-			'Available placeholders: <code>{{logo}}</code>'
-		);
+		expect(invitation.rows[1].help).toBeNull();
+		expect(invitation.rows[1].placeholders).toEqual(['{{logo}}']);
 		expect(invitation.action).toEqual({
 			kind: 'reset',
 			label: 'Reset to default',
-			busyLabel: 'Resetting…',
-			confirmsSent: false,
-			api: {
-				path: '/modula-image-proofing/v1/reset-email-template',
-				method: 'POST',
-				data: { type: 'invitation' },
+			values: {
+				'invitation.subject': 'Image Proofing Invitation',
+				'invitation.body': '<p>{{intro_text}}</p>',
 			},
-			reload: true,
 		});
+		// Without the defaults, Reset cannot run.
+		expect(emailTabs(PRO_CONFIG)[1].action.values).toBeNull();
 	});
 
 	it('returns null for a tab, field or field kind the card does not know', () => {

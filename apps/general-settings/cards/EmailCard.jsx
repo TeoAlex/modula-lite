@@ -9,7 +9,6 @@ import {
 	TextInput,
 	rowLabelId,
 } from 'admin-ui';
-import CodeEditorField from '../fields/CodeEditorField';
 import { saveErrorMessage, valueAtPath } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
 import { CardNotice } from '../page/CardNotice';
@@ -22,7 +21,8 @@ import {
 } from '../page/mediaLibrary';
 import { useCardValues } from '../page/useCardValues';
 import { useApiCall } from '../query/useApiCall';
-import { emailTabs, hasUnsavedEdits } from './emailTabs';
+import { emailTabs, hasUnsavedEdits, holdsUnsavedReset } from './emailTabs';
+import { TemplateEditor } from './TemplateEditor';
 
 const ID_PREFIX = 'modula-email';
 
@@ -37,16 +37,16 @@ function controlIdOf(name) {
 /**
  * Email (the Email section): Sender, Invitation and Photographer
  * notification tabs over Pro's proofing email option. Fields save through
- * the global Save; "Send a test email" and "Reset to default" call Pro's
- * routes at once, once the edits are saved. In Lite (no Pro tab) Lite's
- * placeholder shows Sender locked, with the tabs and the test email
- * disabled.
+ * the global Save. "Send a test email" calls Pro's route once the edits are
+ * saved; "Reset to default" puts a template's defaults back as edits. In
+ * Lite (no Pro tab) Lite's placeholder shows Sender locked, with the tabs
+ * and the test email disabled.
  *
  * @param {Object} props
  * @param {Object} props.card Projected settings card.
  */
 export function EmailCard({ card }) {
-	const { values, setValue } = useCardValues(card);
+	const { values, setValue, setValues } = useCardValues(card);
 	const [selectedTab, setSelectedTab] = useState(null);
 	const tabs = emailTabs(card.config);
 
@@ -81,13 +81,13 @@ export function EmailCard({ card }) {
 						);
 					})}
 				</CardFrame>
-				{tab.action ? (
-					<TabAction
-						key={tab.value}
-						action={tab.action}
-						waitsForSave={hasUnsavedEdits(tabs, values)}
-					/>
-				) : null}
+				<TabAction
+					key={tab.value}
+					tabs={tabs}
+					tab={tab}
+					values={values}
+					setValues={setValues}
+				/>
 			</Tabs>
 		</Section>
 	);
@@ -136,11 +136,10 @@ function LogoRow({ row, value, onChange }) {
 }
 
 /**
- * A text or email row, or the message editor (the existing HTML editor,
- * inside the new card).
+ * A text or email row, or a template's message editor.
  *
  * @param {Object}   props
- * @param {Object}   props.row      `{ name, label, kind, placeholder, help }`.
+ * @param {Object}   props.row      `{ name, label, kind, placeholder, help, placeholders }`.
  * @param {*}        props.value
  * @param {Function} props.onChange
  */
@@ -149,20 +148,13 @@ function EmailRow({ row, value, onChange }) {
 
 	if ('editor' === row.kind) {
 		return (
-			<div className="modula-admin-row is-stacked modula-settings-email__editor">
-				<CodeEditorField
-					field={{
-						name: row.name,
-						label: row.label,
-						description: row.help,
-						mode: 'htmlmixed',
-						wysiwyg: true,
-						defaultView: 'visual',
-					}}
-					fieldState={{ state: { value: value ?? '' } }}
-					handleChange={onChange}
-				/>
-			</div>
+			<TemplateEditor
+				id={id}
+				label={row.label}
+				value={value}
+				onChange={onChange}
+				placeholders={row.placeholders}
+			/>
 		);
 	}
 
@@ -180,28 +172,52 @@ function EmailRow({ row, value, onChange }) {
 }
 
 /**
- * The tab's button below its card. "Send a test email" mails the current
- * user with the saved sender; "Reset to default" restores the stored
- * template, then reloads the page as Pro asks. Both read the stored option,
- * so they wait while edits are unsaved (a reload would also drop them).
+ * The tab's button below its card, by its action's kind.
+ *
+ * @param {Object}   props
+ * @param {Object[]} props.tabs      All tabs (the test email waits for every tab's edits).
+ * @param {Object}   props.tab       The shown tab.
+ * @param {Object}   props.values    The option's current value.
+ * @param {Function} props.setValues
+ */
+function TabAction({ tabs, tab, values, setValues }) {
+	switch (tab.action?.kind) {
+		case 'test':
+			return (
+				<TestEmailAction
+					action={tab.action}
+					waitsForSave={hasUnsavedEdits(tabs, values)}
+				/>
+			);
+		case 'reset':
+			return (
+				<ResetAction
+					action={tab.action}
+					isPending={holdsUnsavedReset(tab, values)}
+					onReset={setValues}
+				/>
+			);
+		default:
+			return null;
+	}
+}
+
+/**
+ * Sender's "Send a test email": mails the current user with the saved
+ * sender. Pro's route reads the stored option, so it waits while edits are
+ * unsaved.
  *
  * @param {Object}  props
  * @param {Object}  props.action       From emailTabs().
  * @param {boolean} props.waitsForSave Edits are unsaved.
  */
-function TabAction({ action, waitsForSave }) {
+function TestEmailAction({ action, waitsForSave }) {
 	const doApiCall = useApiCall();
 	const call = useMutation({
 		mutationFn: () =>
 			doApiCall(action.api.path, action.api.method, action.api.data),
-		onSuccess: () => {
-			if (action.reload) {
-				window.location.reload();
-			}
-		},
 	});
-	const status =
-		call.isSuccess && action.confirmsSent ? sentMessage(call.data) : null;
+	const status = call.isSuccess ? sentMessage(call.data) : null;
 
 	return (
 		<div className="modula-settings-email__action">
@@ -224,6 +240,36 @@ function TabAction({ action, waitsForSave }) {
 					)}
 				</CardNotice>
 			) : null}
+		</div>
+	);
+}
+
+/**
+ * A template's "Reset to default": puts the default subject and message
+ * back as edits, which the global Save stores.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.action    From emailTabs() (`values` by field name, or null).
+ * @param {boolean}  props.isPending The defaults are unsaved edits.
+ * @param {Function} props.onReset   Receives the values.
+ */
+function ResetAction({ action, isPending, onReset }) {
+	return (
+		<div className="modula-settings-email__action">
+			<Button
+				disabled={null === action.values}
+				onClick={() => onReset(action.values)}
+			>
+				{action.label}
+			</Button>
+			<p className="modula-settings-email__status" role="status">
+				{isPending
+					? __(
+							'Template reset to default. Save to keep it.',
+							'modula-best-grid-gallery'
+						)
+					: null}
+			</p>
 		</div>
 	);
 }

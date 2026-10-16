@@ -245,7 +245,73 @@
 	}
 
 	.modula-settings-email__editor {
-		padding: 16px var(--modula-admin-row-padding-x);
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 16px var(--modula-admin-row-padding-x) 20px;
+	}
+
+	.modula-settings-email__editor-head {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.modula-settings-email__editor-label {
+		flex-grow: 1;
+		color: var(--modula-admin-ink);
+		font-size: var(--modula-admin-text-body);
+	}
+
+	.modula-settings-email__body {
+		min-height: 220px;
+		font-size: var(--modula-admin-text-body);
+		line-height: 1.55;
+
+		&.is-code {
+			font-family: var(--modula-admin-font-mono);
+			font-size: var(--modula-admin-text-mono);
+		}
+	}
+
+	.modula-settings-email__note {
+		margin: 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	.modula-settings-email__insert {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.modula-settings-email__insert-label {
+		margin-right: 4px;
+		color: var(--modula-admin-ink-soft);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	.modula-settings-email__chip {
+		height: 28px;
+		padding: 0 10px;
+		border: 1px solid var(--modula-admin-border-strong);
+		border-radius: 14px;
+		background: var(--modula-admin-surface);
+		color: var(--modula-admin-ink-secondary);
+		font-family: var(--modula-admin-font-mono);
+		font-size: var(--modula-admin-text-caption);
+		cursor: pointer;
+
+		&:hover {
+			background: var(--modula-admin-surface-hover);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--modula-admin-ink);
+			outline-offset: 2px;
+		}
 	}
 
 	.modula-settings-email__action {
