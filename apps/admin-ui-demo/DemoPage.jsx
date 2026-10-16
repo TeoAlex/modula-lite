@@ -9,11 +9,14 @@ import {
 	IconNote,
 	InfoIcon,
 	LockedCard,
+	Nav,
+	NavSkeleton,
 	Segmented,
 	Select,
 	SettingsCard,
 	SettingsGroup,
 	SettingsRow,
+	SkeletonCard,
 	TextInput,
 	Textarea,
 	Toggle,
@@ -706,6 +709,21 @@ export function DemoPage() {
 			</DemoSection>
 			<DemoSection title="Matrix">
 				<MatrixStates />
+			</DemoSection>
+			<DemoSection
+				title="Loading"
+				description="Placeholders while a page loads its data: the nav column and settings cards. They pulse, except with reduced motion."
+			>
+				<DemoStates>
+					<DemoState label="Nav">
+						<Nav label="Loading demo">
+							<NavSkeleton />
+						</Nav>
+					</DemoState>
+					<DemoState label="Settings card">
+						<SkeletonCard rows={3} />
+					</DemoState>
+				</DemoStates>
 			</DemoSection>
 		</AdminUiRoot>
 	);

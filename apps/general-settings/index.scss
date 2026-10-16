@@ -1,17 +1,32 @@
-@use '../admin-ui/styles';
+@use "../admin-ui/styles";
 
 #wpcontent {
-    padding-left: 0;
+	padding-left: 0;
+}
+
+// The page fills the window under the admin bar, as in the design, which has
+// no WordPress footer. This stylesheet loads only on Modula Settings.
+#wpbody-content {
+	padding-bottom: 0;
+}
+
+#wpfooter {
+	display: none;
+}
+
+.modula-settings-page .modula-admin-page {
+	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px));
 }
 
 #modula-settings-app {
-    .components-button:focus:not(:disabled) {
-        outline: none;
-        box-shadow: none;
-    }
+
+	.components-button:focus:not(:disabled) {
+		outline: none;
+		box-shadow: none;
+	}
 }
 
 // Cards not rebuilt yet keep their legacy fields inside the new card frame.
 .modula-admin-ui .modula-settings-legacy-card__body {
-    padding: var(--modula-admin-row-padding-x);
+	padding: var(--modula-admin-row-padding-x);
 }

@@ -6,7 +6,10 @@ import {
 	Nav,
 	NavHeading,
 	NavItem,
+	NavSkeleton,
 	PageHeader,
+	Skeleton,
+	SkeletonCard,
 	Toast,
 } from 'admin-ui';
 import { useTabsQuery } from './query/useTabsQuery';
@@ -33,7 +36,7 @@ function sectionsOf(groups) {
 /**
  * Content title, such as "General / Galleries".
  *
- * @param {Object|undefined} section Open section; undefined while loading.
+ * @param {Object|undefined} section Open section; undefined when none loaded.
  * @return {string} Title.
  */
 function sectionTitle(section) {
@@ -49,8 +52,25 @@ function sectionTitle(section) {
 	);
 }
 
+/**
+ * Content title while the sections load: a placeholder bar, named for
+ * screen readers.
+ *
+ * @return {import('react').ReactNode} Title.
+ */
+function loadingTitle() {
+	return (
+		<>
+			<span className="modula-admin-sr-only">
+				{__('Loading settings…', 'modula-best-grid-gallery')}
+			</span>
+			<Skeleton width={220} height={22} />
+		</>
+	);
+}
+
 export default function SettingsPage() {
-	const { data: groups = [], isError } = useTabsQuery();
+	const { data: groups = [], isPending, isError } = useTabsQuery();
 	const sections = sectionsOf(groups);
 	const [sectionId, openSection] = useSectionAddress(
 		sections.map((section) => section.id)
@@ -68,6 +88,7 @@ export default function SettingsPage() {
 	);
 	const nav = (
 		<Nav label={__('Settings sections', 'modula-best-grid-gallery')}>
+			{isPending ? <NavSkeleton /> : null}
 			{groups.map((group) => (
 				<Fragment key={group.id}>
 					<NavHeading>{group.label}</NavHeading>
@@ -87,7 +108,17 @@ export default function SettingsPage() {
 
 	return (
 		<AdminUiRoot className="modula-settings-page">
-			<AdminPage header={header} nav={nav} title={sectionTitle(current)}>
+			<AdminPage
+				header={header}
+				nav={nav}
+				title={isPending ? loadingTitle() : sectionTitle(current)}
+			>
+				{isPending ? (
+					<>
+						<SkeletonCard rows={3} />
+						<SkeletonCard rows={2} />
+					</>
+				) : null}
 				{current ? <SectionCards section={current} /> : null}
 				{isError ? (
 					<p role="alert">

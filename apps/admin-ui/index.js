@@ -33,3 +33,4 @@ export { ExpandableRow } from './expandable-row/ExpandableRow';
 export { Matrix } from './matrix/Matrix';
 export { InfoIcon } from './icons/icons';
 export { IconNote } from './icon-note/IconNote';
+export { Skeleton, SkeletonCard, NavSkeleton } from './skeleton/Skeleton';

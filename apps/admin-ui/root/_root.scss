@@ -41,6 +41,15 @@
 	}
 }
 
+// Skeleton placeholders (skeleton/_skeleton.scss). Reduced motion stops it
+// through the root rule above.
+@keyframes modula-admin-skeleton-pulse {
+
+	50% {
+		opacity: 0.45;
+	}
+}
+
 // Visually hidden text that screen readers still announce.
 .modula-admin-sr-only {
 	position: absolute;
