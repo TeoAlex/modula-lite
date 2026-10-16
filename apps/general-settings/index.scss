@@ -197,8 +197,10 @@
 		width: 180px;
 	}
 
+	// Site date formats vary in length: keep the time on one line.
 	.modula-settings-activity__when {
-		width: 150px;
+		min-width: 150px;
 		text-align: right;
+		white-space: nowrap;
 	}
 }
