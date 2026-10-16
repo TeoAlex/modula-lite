@@ -5,6 +5,7 @@
 // wp-admin's forms.css element selectors (for example `input[type=text]`,
 // `.wp-core-ui select`) without `!important`.
 @use 'sass:meta';
+@use 'fonts';
 @use 'tokens';
 @use '../root/root';
 
