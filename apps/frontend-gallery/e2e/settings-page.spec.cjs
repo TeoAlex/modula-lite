@@ -104,6 +104,7 @@ test('the shell replaces the tab strip and every section has an address', async 
 			'AI',
 			'Roles',
 			'Connections',
+			'Email',
 			'Debug',
 		])
 	);
@@ -127,11 +128,10 @@ test('legacy ?tab= addresses open their mapped section', async ({ page }) => {
 		['social_media', 'Connections'],
 		['ai', 'AI'],
 		['diagnostics', 'Debug'],
+		// Lite shows Email too, locked (Lite's Image Proofing placeholder).
+		['image_proofing', 'Email'],
 		['nope', 'Galleries'],
 	];
-	if ('pro' === mode) {
-		aliases.push(['image_proofing', 'Email']);
-	}
 	for (const [tab, label] of aliases) {
 		await openSettings(page, `&tab=${tab}`);
 		await expectSection(page, label);
@@ -642,7 +642,7 @@ test('Protection: Watermark is locked with the Business badge in Lite; Image Gua
  * @param {import('@playwright/test').Locator} choose     The Choose image / Replace button.
  * @param {number}                             attachment Attachment ID.
  */
-async function chooseWatermarkImage(page, choose, attachment) {
+async function chooseLibraryImage(page, choose, attachment) {
 	await choose.click();
 	const library = page.locator('.media-modal:visible');
 	await expect(library).toBeVisible();
@@ -673,7 +673,7 @@ async function watermarkSaveCase({ page, evidence }) {
 	const keepOriginals =
 		'true' !== (await controls.backup.getAttribute('aria-checked'));
 
-	await chooseWatermarkImage(page, controls.choose, attachment.id);
+	await chooseLibraryImage(page, controls.choose, attachment.id);
 	await expect(controls.thumbnail).toHaveAttribute('src', thumbnailSrc);
 	await controls.position.selectOption(position);
 	await controls.margin.fill('23');
@@ -1164,5 +1164,153 @@ test.describe('Connections with Pro', () => {
 	test(
 		'Connections: accounts connect and disconnect, and the Vimeo keys save and reopen',
 		connectionsSaveCase
+	);
+});
+
+function senderControls(page) {
+	const sender = card(page, 'Sender');
+
+	return {
+		sender,
+		fromName: sender.getByRole('textbox', { name: 'From name' }),
+		fromEmail: sender.getByRole('textbox', { name: 'From email' }),
+		replyTo: sender.getByRole('textbox', { name: 'Reply-to' }),
+		logo: sender.getByRole('img', { name: 'Logo' }),
+		chooseLogo: sender.getByRole('button', {
+			name: /^(Choose image|Replace)$/,
+		}),
+		removeLogo: sender.getByRole('button', {
+			name: 'Remove',
+			exact: true,
+		}),
+		testEmail: page.getByRole('button', { name: 'Send a test email' }),
+	};
+}
+
+async function emailLockedCase({ page, evidence }) {
+	await openSettings(page, '&section=email');
+	const controls = senderControls(page);
+	await expect(controls.sender).toBeVisible();
+	await expect(
+		controls.sender.getByText('Business', { exact: true })
+	).toBeVisible();
+	await expect(
+		controls.sender.getByText('Available with the Business plan.')
+	).toBeVisible();
+	await expect(
+		controls.sender.getByRole('link', { name: /Upgrade/ })
+	).toBeVisible();
+	// The design's tabs show, disabled, with Sender selected.
+	await expect(page.getByRole('tab', { name: 'Sender' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	for (const name of ['Sender', 'Invitation', 'Photographer notification']) {
+		await expect(page.getByRole('tab', { name })).toBeDisabled();
+	}
+	for (const control of [
+		controls.fromName,
+		controls.fromEmail,
+		controls.replyTo,
+		controls.chooseLogo,
+		controls.testEmail,
+	]) {
+		await expect(control).toBeDisabled();
+	}
+	await expect(controls.replyTo).toHaveAttribute(
+		'placeholder',
+		'Same as From email'
+	);
+	await evidence.capture(page, 'settings-email-locked-1440');
+}
+
+test.describe('Email in Lite', () => {
+	test.skip('lite' !== mode, 'Pro unlocks the Email section.');
+	test(
+		'Email: the section is locked with the Business badge',
+		emailLockedCase
+	);
+});
+
+// The fixture restores modula_image_proofing_emails afterwards. The test
+// email and Reset to default are not clicked: one sends mail, the other
+// replaces the dev site's stored templates.
+async function emailSaveCase({ page, evidence }) {
+	await openSettings(page, '&section=email');
+	const controls = senderControls(page);
+	await expect(controls.sender).toBeVisible();
+	await expect(
+		controls.sender.getByText('Business', { exact: true }),
+		'the dev site’s Pro license includes the Business plan'
+	).toHaveCount(0);
+	const run = catalog.run.slice(-8);
+	const sender = {
+		name: `Modula E2E ${run}`,
+		email: `modula-e2e-${run}@example.com`,
+		replyTo: `reply-${run}@example.com`,
+	};
+	const subjects = {
+		Invitation: `Invitation ${run}`,
+		'Photographer notification': `Selection ${run}`,
+	};
+	const [attachment] = catalog.attachments;
+
+	await controls.fromName.fill(sender.name);
+	await controls.fromEmail.fill(sender.email);
+	await controls.replyTo.fill(sender.replyTo);
+	await chooseLibraryImage(page, controls.chooseLogo, attachment.id);
+	await expect(controls.logo).toBeVisible();
+	// The test email uses the saved sender, so it waits for the Save.
+	await expect(controls.testEmail).toBeDisabled();
+	await expect(page.getByText('Save your changes first.')).toBeVisible();
+
+	// Each template tab: its own card with Subject and the message editor.
+	for (const [tab, subject] of Object.entries(subjects)) {
+		await page.getByRole('tab', { name: tab }).click();
+		const template = card(page, `${tab} email`);
+		await expect(template.getByText('Message')).toBeVisible();
+		await template
+			.getByRole('textbox', { name: 'Subject', exact: true })
+			.fill(subject);
+		await expect(
+			page.getByRole('button', { name: 'Reset to default' })
+		).toBeVisible();
+	}
+	await saveState(page, 'Unsaved changes');
+	await saveAndConfirm(page);
+	await page.getByRole('tab', { name: 'Sender' }).click();
+	await expect(controls.testEmail).toBeEnabled();
+	await evidence.capture(page, 'settings-email-saved-1440');
+
+	await page.reload();
+	await expect(controls.fromName).toHaveValue(sender.name);
+	await expect(controls.fromEmail).toHaveValue(sender.email);
+	await expect(controls.replyTo).toHaveValue(sender.replyTo);
+	await expect(controls.logo).toBeVisible();
+	await expect(controls.chooseLogo).toHaveText('Replace');
+	for (const [tab, subject] of Object.entries(subjects)) {
+		await page.getByRole('tab', { name: tab }).click();
+		await expect(
+			card(page, `${tab} email`).getByRole('textbox', {
+				name: 'Subject',
+				exact: true,
+			})
+		).toHaveValue(subject);
+	}
+
+	// Removing the logo is stored too.
+	await page.getByRole('tab', { name: 'Sender' }).click();
+	await controls.removeLogo.click();
+	await saveAndConfirm(page);
+	await page.reload();
+	await expect(controls.logo).toHaveCount(0);
+	await expect(controls.chooseLogo).toHaveText('Choose image');
+}
+
+test.describe('Email with Pro', () => {
+	test.skip('pro' !== mode, 'Needs Compatible Pro.');
+	test(
+		'Email: sender, logo and template subjects save and reopen',
+		emailSaveCase
 	);
 });

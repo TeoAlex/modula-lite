@@ -103,15 +103,19 @@ Vimeo's Connect. For it the fixture removes the Instagram token (a stored one
 would schedule Pro's sync cron) and connects YouTube and Vimeo with stand-in
 tokens and keys; Disconnect only deletes them, so nothing calls Google or
 Vimeo. The Connections Pro case needs Pro's Instagram and Video extensions
-active. Pro cases assume pretty permalinks and a Business license on the dev
+active. Email covers Lite's locked placeholder (Business badge, the disabled
+tabs, sender fields and test email) and, with Pro's Image Proofing extension
+active, the sender fields and a logo from the media library, both template
+subjects, save, reopen and removing the logo; it does not send the test
+email or reset a template. Pro cases assume pretty permalinks and a Business license on the dev
 site (Watermark and Roles need Business; the Galleries and Performance cards
 and Instagram need Trio). Its `settings-page` fixture action snapshots
 `modula_image_licensing_option`, `modula_debug_log`, `modula_standalone`,
 `mas_gallery_link`, `modula_new_galleries`, `modula_speedup`,
 `modula_watermark`, `modula_image_guardian`, `modula_roles`, the role table
-(`{prefix}user_roles`), `modula_video_vimeo_creds` and the Vimeo, Google and
-Instagram token options for restore and cleanup; restoring `modula_standalone`
-also schedules Modula's rewrite flush.
+(`{prefix}user_roles`), `modula_video_vimeo_creds`, the Vimeo, Google and
+Instagram token options and `modula_image_proofing_emails` for restore and
+cleanup; restoring `modula_standalone` also schedules Modula's rewrite flush.
 Use `--spec album-role-capabilities.spec.cjs` (Compatible Pro only) for album
 role capabilities. It needs the Roles and Albums extensions active on the dev
 site. Its `album-role-capabilities` fixture action runs with Pro skipped and

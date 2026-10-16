@@ -15,7 +15,7 @@ global $wpdb;
 // Save the originals before any mutation; restore and cleanup put them back.
 // A Roles save changes the role table (`{prefix}user_roles`) too. The
 // Connections case seeds and removes the social account tokens below.
-foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries', 'modula_speedup', 'modula_watermark', 'modula_image_guardian', 'modula_roles', $wpdb->get_blog_prefix() . 'user_roles', 'modula_video_vimeo_creds', 'modula_video_vimeo_access_token', 'modula_video_google_access_token', 'modula_video_google_refresh_token', 'modula_video_google_expiry_date', 'modula_instagram_access_token', 'modula_instagram_expiry_date' ) as $option ) {
+foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries', 'modula_speedup', 'modula_watermark', 'modula_image_guardian', 'modula_roles', $wpdb->get_blog_prefix() . 'user_roles', 'modula_video_vimeo_creds', 'modula_video_vimeo_access_token', 'modula_video_google_access_token', 'modula_video_google_refresh_token', 'modula_video_google_expiry_date', 'modula_instagram_access_token', 'modula_instagram_expiry_date', 'modula_image_proofing_emails' ) as $option ) {
 	if ( ! isset( $state['ability_site_options'][ $option ] ) ) {
 		$value                                    = get_option( $option, null );
 		$state['ability_site_options'][ $option ] = array(

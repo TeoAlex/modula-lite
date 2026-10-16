@@ -2,7 +2,7 @@
  * The WordPress media library (`wp.media`, which the settings page loads
  * with wp_enqueue_media()) for image fields.
  */
-import { useEffect, useRef } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 
 /**
  * @return {boolean} Whether the media library is loaded on this page.
@@ -86,4 +86,54 @@ export function attachmentPreview(id) {
 		: Promise.resolve(attachment.fetch());
 
 	return loaded.then(() => thumbnailUrl(attachment.toJSON()));
+}
+
+/**
+ * @param {*} stored Stored attachment ID.
+ * @return {number} The ID, or 0 when no image is chosen.
+ */
+export function attachmentIdOf(stored) {
+	const id = Number(stored);
+
+	return Number.isInteger(id) && id > 0 ? id : 0;
+}
+
+/**
+ * The preview URL of an image field's chosen image. The settings class sends
+ * the stored image's URL (`src`); an image chosen here brings its own. An
+ * image chosen before the card remounted is looked up in the media library.
+ * An image without a URL (deleted, or not found) shows as no image, as the
+ * server shows it.
+ *
+ * @param {number} imageId    Chosen attachment ID (0 for none).
+ * @param {Object} imageField The image config field (`default`, `src`).
+ * @return {{ src: string, remember: Function }} Preview URL, and a setter (id, src).
+ */
+export function useImagePreview(imageId, imageField) {
+	const [previews, setPreviews] = useState(() => {
+		const storedId = attachmentIdOf(imageField.default);
+		return storedId && imageField.src ? { [storedId]: imageField.src } : {};
+	});
+	const remember = (id, src) =>
+		setPreviews((known) => ({ ...known, [id]: src }));
+	const isKnown = Object.hasOwn(previews, imageId);
+
+	useEffect(() => {
+		if (0 === imageId || isKnown || !hasMediaLibrary()) {
+			return undefined;
+		}
+		let isCurrent = true;
+		const store = (src) => {
+			if (isCurrent) {
+				setPreviews((known) => ({ ...known, [imageId]: src }));
+			}
+		};
+		attachmentPreview(imageId).then(store, () => store(''));
+
+		return () => {
+			isCurrent = false;
+		};
+	}, [imageId, isKnown]);
+
+	return { src: 0 === imageId ? '' : (previews[imageId] ?? ''), remember };
 }

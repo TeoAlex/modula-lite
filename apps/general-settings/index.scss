@@ -235,6 +235,36 @@
 		justify-content: flex-end;
 	}
 
+	// Email: tabs, the tab's card, then its button, as in the design. Locked
+	// in Lite, the section is a fieldset that disables everything in it.
+	.modula-settings-email {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.modula-settings-email__editor {
+		padding: 16px var(--modula-admin-row-padding-x);
+	}
+
+	.modula-settings-email__action {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.modula-settings-email__status {
+		margin: 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+
+		&:empty {
+			display: none;
+		}
+	}
+
 	.modula-settings-roles__note {
 		margin: 0;
 		color: var(--modula-admin-ink-muted);

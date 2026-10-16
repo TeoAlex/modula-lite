@@ -28,6 +28,12 @@ class Modula_Settings {
 	const OPTION_SETTINGS        = 'modula_settings';
 
 	/**
+	 * Image Proofing email settings. Pro owns and saves this option; Lite only
+	 * shows it in the locked Email placeholder.
+	 */
+	const OPTION_PROOFING_EMAILS = 'modula_image_proofing_emails';
+
+	/**
 	 * Suffix of a role's album entry in the roles option (`editor_album`).
 	 */
 	const ALBUM_ROLE_SUFFIX = '_album';
@@ -107,6 +113,8 @@ class Modula_Settings {
 		add_action( 'modula_settings_api_update_' . self::OPTION_STANDALONE, array( $this, 'schedule_rewrite_flush' ) );
 		add_filter( 'modula_settings_api_pre_update_' . Modula_Debug_Log::OPTION_KEY, array( $this, 'sync_debug_log_option' ), 10, 1 );
 		add_action( 'init', array( $this, 'maybe_flush_rewrite_rules' ), 999 );
+		// After Pro's own Image Proofing tab (priority 10), so it can step aside.
+		add_filter( 'modula_admin_page_main_tabs', array( $this, 'add_image_proofing_placeholder' ), 99 );
 	}
 
 	public function schedule_rewrite_flush() {
@@ -689,6 +697,29 @@ class Modula_Settings {
 		);
 
 		return apply_filters( 'modula_admin_page_main_tabs', $tabs );
+	}
+
+	/**
+	 * Adds a locked Image Proofing tab when Pro has not added its own, so
+	 * Modula Settings shows the Email section with its plan in Lite.
+	 *
+	 * @param array $tabs Main tabs.
+	 * @return array Main tabs.
+	 */
+	public function add_image_proofing_placeholder( $tabs ) {
+		if ( in_array( 'image_proofing', array_column( $tabs, 'slug' ), true ) ) {
+			return $tabs;
+		}
+
+		$tabs[] = array(
+			'label'   => esc_html__( 'Image Proofing', 'modula-best-grid-gallery' ),
+			'slug'    => 'image_proofing',
+			'subtabs' => array(
+				'image_proofing' => $this->get_image_proofing_placeholder(),
+			),
+		);
+
+		return $tabs;
 	}
 
 	// =============================================================================
@@ -1367,6 +1398,81 @@ class Modula_Settings {
 			'config' => array(
 				'fields'        => array( $this->build_field( self::FIELD_TYPE_MCP_CONNECTIONS, '' ) ),
 				'remove_button' => true,
+			),
+		);
+	}
+
+	/**
+	 * Locked Image Proofing subtab: Pro's Email tabs and Sender fields, with
+	 * the defaults Pro uses, for display only. No field has a sanitization
+	 * schema, so the save route never stores Pro's option from Lite.
+	 *
+	 * @return array Subtab definition.
+	 */
+	private function get_image_proofing_placeholder() {
+		$sender = array( 'group' => 'sender' );
+
+		return array(
+			'label'  => esc_html__( 'Email', 'modula-best-grid-gallery' ),
+			'badge'  => 'business',
+			'locked' => true,
+			'config' => array(
+				'option'  => self::OPTION_PROOFING_EMAILS,
+				'submenu' => array(
+					'options' => array(
+						array(
+							'label' => esc_html__( 'Sender', 'modula-best-grid-gallery' ),
+							'value' => 'sender',
+						),
+						array(
+							'label' => esc_html__( 'Invitation', 'modula-best-grid-gallery' ),
+							'value' => 'invitation',
+						),
+						array(
+							'label' => esc_html__( 'Photographer notification', 'modula-best-grid-gallery' ),
+							'value' => 'selection',
+						),
+					),
+				),
+				'fields'  => array(
+					$this->build_field(
+						self::FIELD_TYPE_TEXT,
+						'from_name',
+						$sender + array(
+							'label'   => esc_html__( 'From name', 'modula-best-grid-gallery' ),
+							'default' => get_bloginfo( 'name' ),
+						)
+					),
+					$this->build_field(
+						self::FIELD_TYPE_TEXT,
+						'from_email',
+						$sender + array(
+							'label'   => esc_html__( 'From email', 'modula-best-grid-gallery' ),
+							'default' => get_option( 'admin_email' ),
+						)
+					),
+					$this->build_field(
+						self::FIELD_TYPE_TEXT,
+						'reply_to',
+						$sender + array(
+							'label'   => esc_html__( 'Reply-to', 'modula-best-grid-gallery' ),
+							'default' => '',
+						)
+					),
+					$this->build_field(
+						self::FIELD_TYPE_IMAGE_SELECT,
+						'logo_id',
+						$sender + array(
+							'label'   => esc_html__( 'Logo', 'modula-best-grid-gallery' ),
+							'default' => 0,
+						)
+					),
+					// The test email, without a route: Lite has none to call.
+					$sender + array(
+						'type' => 'button',
+						'text' => esc_html__( 'Send a test email', 'modula-best-grid-gallery' ),
+					),
+				),
 			),
 		);
 	}
