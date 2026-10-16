@@ -69,6 +69,23 @@ class Admin_Ui_Demo {
 		);
 
 		self::$hook_suffix = is_string( $hook_suffix ) ? $hook_suffix : '';
+
+		if ( '' !== self::$hook_suffix ) {
+			add_action( 'load-' . self::$hook_suffix, array( __CLASS__, 'set_page_title' ) );
+		}
+	}
+
+	/**
+	 * A page without a menu parent has no title for get_admin_page_title(),
+	 * and admin-header.php passes that null to strip_tags() (deprecated on
+	 * PHP 8.1+). Set the global it reads before the header renders.
+	 *
+	 * @return void
+	 */
+	public static function set_page_title() {
+		global $title;
+
+		$title = __( 'Admin UI demo', 'modula-best-grid-gallery' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress reads $title for the admin header; hidden pages leave it null.
 	}
 
 	/**
