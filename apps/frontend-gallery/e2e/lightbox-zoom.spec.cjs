@@ -120,16 +120,15 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 		);
 	}
 	async function openZoomOptions() {
-		await page
-			.getByRole('button', {
-				name: 'Open Zoom options settings',
-				exact: true,
+		// The drill row's name is its label plus the current value summary.
+		await page.getByRole('button', { name: /^Zoom options/ }).click();
+		// Drill toggles have no accessible name yet (the row label targets a
+		// wrapper), so find the switch through its labelled row.
+		return page
+			.locator('.modula-settings-editor__field-row', {
+				has: page.getByText('Trigger on hover', { exact: true }),
 			})
-			.click();
-		return page.getByRole('switch', {
-			name: 'Trigger on hover',
-			exact: true,
-		});
+			.getByRole('switch');
 	}
 	const measurements = [];
 	for (const enabled of pro ? [false, true] : [true]) {
