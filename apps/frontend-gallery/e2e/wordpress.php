@@ -445,6 +445,11 @@ if ( 'settings-page' === $action ) {
 	return;
 }
 
+if ( in_array( $action, array( 'album-role-capabilities', 'album-role-capabilities-state' ), true ) ) {
+	require __DIR__ . '/album-role-capabilities.php';
+	return;
+}
+
 if ( in_array( $action, array( 'abilities-media', 'abilities-media-native-only' ), true ) ) {
 	require __DIR__ . '/abilities-media.php';
 	exit;

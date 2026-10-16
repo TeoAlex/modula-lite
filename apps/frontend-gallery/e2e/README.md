@@ -81,6 +81,18 @@ assume pretty permalinks and a Trio-or-higher license on the dev site. Its
 `modula_debug_log`, `modula_standalone`, `mas_gallery_link` and
 `modula_new_galleries` for restore and cleanup; restoring `modula_standalone`
 also schedules Modula's rewrite flush.
+Use `--spec album-role-capabilities.spec.cjs` (Compatible Pro only) for album
+role capabilities. It needs the Roles and Albums extensions active on the dev
+site. Its `album-role-capabilities` fixture action runs with Pro skipped and
+saves the role table (`wp_user_roles`), `modula_roles` and
+`modula_album_roles_migrated` for restore and cleanup. It then strips the
+editor and author album capabilities and clears the migration record, so the
+first real request runs Pro's migration. It also creates an owned editor with
+REST session headers, and an album owned by the run administrator and another
+owned by that editor. The spec checks that the editor still edits both albums
+after the migration. A `modula_roles` save through the Settings REST route
+that turns off "Edit Others Albums" then takes away only that access: the
+editor's own album and gallery access stay unchanged.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including
