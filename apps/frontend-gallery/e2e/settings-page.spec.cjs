@@ -645,6 +645,8 @@ async function chooseWatermarkImage(page, choose, attachment) {
 	await choose.click();
 	const library = page.locator('.media-modal:visible');
 	await expect(library).toBeVisible();
+	// The frame opens on Upload files while its image query is still empty.
+	await library.getByRole('tab', { name: 'Media Library' }).click();
 	// The run's attachments are the newest, so the first page lists them.
 	await library.locator(`li.attachment[data-id="${attachment}"]`).click();
 	await library.getByRole('button', { name: 'Use this image' }).click();
