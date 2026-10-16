@@ -381,7 +381,7 @@ The persisted layout choice on a gallery (`general.type`). The product name is t
 _Avoid_: layout (when you mean this choice), Grid (as the name of masonry), masonry (as the stored slug — that is `grid`)
 
 **Album members document**:
-The v2 nested document for an album’s album members. The albums editor edits it; PHP syncs it to classic `modula-album-galleries` so the shortcode and listing keep working. Album member span and album member cell are part of that member shape; the visitor album does not read the cell.
+The v2 nested document for an album’s album members. The albums editor edits it; PHP syncs it to classic `modula-album-galleries` so the shortcode and listing keep working. Album member span and album member cell are part of that member shape; the visitor album does not read the cell. Stored documents carry a storage `version`; a document without one was written by an older version and yields to the classic list (ADR 0047).
 _Avoid_: Grouped settings, album grouped settings, membership
 
 **Settings-editor preview**:
