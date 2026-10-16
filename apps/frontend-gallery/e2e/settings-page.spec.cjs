@@ -447,3 +447,125 @@ test.describe('Galleries with Pro', () => {
 		newGalleriesCase
 	);
 });
+
+// Performance section (ticket 09).
+
+const LOCAL_SITE_NOTE = 'Not available on a local site.';
+
+function compressionControls(page) {
+	const compression = card(page, 'Image compression');
+
+	return {
+		compression,
+		toggle: compression.getByRole('switch', { name: 'Compression' }),
+		thumbnails: compression.getByRole('group', { name: 'Thumbnails' }),
+		lightbox: compression.getByRole('group', { name: 'Lightbox' }),
+		note: compression.getByText(LOCAL_SITE_NOTE),
+	};
+}
+
+test('Performance: Image compression is locked in Lite and disabled on a local site', async ({
+	page,
+	evidence,
+}) => {
+	await openSettings(page, '&section=performance');
+	const { compression, toggle, note } = compressionControls(page);
+	await expect(compression).toBeVisible();
+	if ('lite' === mode) {
+		await expect(
+			compression.getByText('Trio', { exact: true })
+		).toBeVisible();
+		await expect(
+			compression.getByText('Available with the Trio plan.')
+		).toBeVisible();
+		await expect(
+			compression.getByRole('link', { name: /Upgrade/ })
+		).toBeVisible();
+		await expect(toggle).toBeDisabled();
+	}
+	if (fixture.compressionAvailable) {
+		await expect(note).toHaveCount(0);
+		return;
+	}
+	await expect(toggle).toBeDisabled();
+	await expect(note).toBeVisible();
+	await expect(toggle).toHaveAccessibleDescription(LOCAL_SITE_NOTE);
+	await evidence.capture(page, `settings-performance-local-${mode}-1440`);
+});
+
+/**
+ * A segmented control's choice other than the pressed one.
+ *
+ * @param {import('@playwright/test').Locator} group
+ * @return {Promise<string>} Button label.
+ */
+async function otherChoice(group) {
+	const pressed = await group
+		.getByRole('button', { pressed: true })
+		.allTextContents();
+
+	return ['Lossless', 'Lossy', 'Glossy'].find(
+		(label) => !pressed.includes(label)
+	);
+}
+
+async function compressionSaveCase({ page, context, evidence }) {
+	// The site check passes for this actor's requests (visitor fixture); the
+	// fixture's snapshot of `modula_speedup` restores the stored values.
+	await context.setExtraHTTPHeaders({
+		'X-Modula-E2E-Compression-Available': catalog.run,
+	});
+	await openSettings(page, '&section=performance');
+	const { toggle, thumbnails, lightbox, note } = compressionControls(page);
+	await expect(toggle).toBeEnabled();
+	await expect(note).toHaveCount(0);
+
+	// The types show only while compression is on.
+	if ('true' === (await toggle.getAttribute('aria-checked'))) {
+		await toggle.click();
+	}
+	await expect(toggle).toHaveAttribute('aria-checked', 'false');
+	await expect(thumbnails).toHaveCount(0);
+	await expect(lightbox).toHaveCount(0);
+	await toggle.click();
+	await expect(thumbnails).toBeVisible();
+	await expect(lightbox).toBeVisible();
+
+	const thumbnailChoice = await otherChoice(thumbnails);
+	const lightboxChoice = await otherChoice(lightbox);
+	await thumbnails.getByRole('button', { name: thumbnailChoice }).click();
+	await lightbox.getByRole('button', { name: lightboxChoice }).click();
+	await saveAndConfirm(page);
+	await evidence.capture(page, 'settings-performance-saved-1440');
+
+	await page.reload();
+	await expect(toggle).toHaveAttribute('aria-checked', 'true');
+	await expect(
+		thumbnails.getByRole('button', { name: thumbnailChoice })
+	).toHaveAttribute('aria-pressed', 'true');
+	await expect(
+		lightbox.getByRole('button', { name: lightboxChoice })
+	).toHaveAttribute('aria-pressed', 'true');
+
+	// Off is stored too, and keeps the chosen types.
+	await toggle.click();
+	await saveAndConfirm(page);
+	await page.reload();
+	await expect(toggle).toHaveAttribute('aria-checked', 'false');
+	await expect(thumbnails).toHaveCount(0);
+	await toggle.click();
+	await expect(
+		thumbnails.getByRole('button', { name: thumbnailChoice })
+	).toHaveAttribute('aria-pressed', 'true');
+	expect(await reloadAnswering(page, true)).toBe('beforeunload');
+	await context.setExtraHTTPHeaders({});
+}
+
+// Image compression is a Trio card, locked in Lite.
+test.describe('Performance with Pro', () => {
+	test.skip('pro' !== mode, 'Needs Compatible Pro.');
+	test(
+		'Performance: compression and its types save and reopen',
+		compressionSaveCase
+	);
+});

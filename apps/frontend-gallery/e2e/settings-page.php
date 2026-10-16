@@ -3,7 +3,7 @@
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI || $state['run'] !== getenv( 'MODULA_E2E_RUN' ) ) {
 	exit( 1 ); }
 // Save the originals before any mutation; restore and cleanup put them back.
-foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries' ) as $option ) {
+foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries', 'modula_speedup' ) as $option ) {
 	if ( ! isset( $state['ability_site_options'][ $option ] ) ) {
 		$value                                    = get_option( $option, null );
 		$state['ability_site_options'][ $option ] = array(
@@ -26,6 +26,8 @@ update_option(
 );
 modula_e2e_output(
 	array(
-		'debugLogEnabled' => ! empty( Modula_Debug_Log::get_instance()->get_status()['active'] ),
+		'debugLogEnabled'      => ! empty( Modula_Debug_Log::get_instance()->get_status()['active'] ),
+		// The settings class's own check: false on a local (non-production) site.
+		'compressionAvailable' => (bool) apply_filters( 'modula_speedup_run_local_compression', 'production' === wp_get_environment_type() ),
 	)
 );

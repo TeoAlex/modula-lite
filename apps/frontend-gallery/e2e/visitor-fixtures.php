@@ -96,6 +96,18 @@ add_action( 'init', static function () {
 	} );
 } );
 
+// Image compression available on the Local site, only for the locked test actor's
+// opt-in requests: the environment check the settings class runs is filtered.
+add_action(
+	'init',
+	static function () {
+		if ( ! modula_e2e_is_locked_actor_request( 'HTTP_X_MODULA_E2E_COMPRESSION_AVAILABLE' ) ) {
+			return;
+		}
+		add_filter( 'modula_speedup_run_local_compression', '__return_true' );
+	}
+);
+
 add_action( 'plugins_loaded', static function () {
 	if ( defined( 'MODULA_PATH' ) && is_file( MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php' ) ) {
 		require MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php';

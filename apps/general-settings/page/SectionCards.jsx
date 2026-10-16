@@ -1,4 +1,5 @@
 import { AllGalleriesCard } from '../cards/AllGalleriesCard';
+import { ImageCompressionCard } from '../cards/ImageCompressionCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
 import { NewGalleriesCard } from '../cards/NewGalleriesCard';
 import { ShareByEmailCard } from '../cards/ShareByEmailCard';
@@ -14,6 +15,7 @@ const REBUILT_CARDS = {
 	shortcodes: AllGalleriesCard,
 	image_licensing: ImageLicensingCard,
 	new_galleries: NewGalleriesCard,
+	compression: ImageCompressionCard,
 };
 
 /**

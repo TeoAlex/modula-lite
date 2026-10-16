@@ -75,12 +75,18 @@ header makes the Image licensing pre-update filter return an error) and the
 unsaved-changes guard. Section cases follow: Galleries covers the Lite Trio
 locks and the Share by email mockup, and with Pro the standalone pages (save,
 reopen, and the gallery resolving under the new slug), the link parameter, Copy,
-and the Default preset (save, plus Pro's error for an unknown preset). Pro cases
-assume pretty permalinks and a Trio-or-higher license on the dev site. Its
-`settings-page` fixture action snapshots `modula_image_licensing_option`,
-`modula_debug_log`, `modula_standalone`, `mas_gallery_link` and
-`modula_new_galleries` for restore and cleanup; restoring `modula_standalone`
-also schedules Modula's rewrite flush.
+and the Default preset (save, plus Pro's error for an unknown preset).
+Performance covers the Lite Trio lock of Image compression and, when the site
+is not production (the fixture reports `compressionAvailable`), the disabled
+controls with the local-site note. With Pro, the compression toggle and its
+thumbnail and lightbox types save and reopen; the visitor fixture's
+`X-Modula-E2E-Compression-Available` header makes the settings class's
+environment check pass for those requests only, so this case also runs on the
+Local site. Pro cases assume pretty permalinks and a Trio-or-higher license on
+the dev site. Its `settings-page` fixture action snapshots
+`modula_image_licensing_option`, `modula_debug_log`, `modula_standalone`,
+`mas_gallery_link`, `modula_new_galleries` and `modula_speedup` for restore and
+cleanup; restoring `modula_standalone` also schedules Modula's rewrite flush.
 Use `--spec album-role-capabilities.spec.cjs` (Compatible Pro only) for album
 role capabilities. It needs the Roles and Albums extensions active on the dev
 site. Its `album-role-capabilities` fixture action runs with Pro skipped and
