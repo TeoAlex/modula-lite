@@ -818,6 +818,10 @@ function roleCell(page, role, column) {
 	return page.getByRole('checkbox', { name: `${role}: ${column}` });
 }
 
+function rolesTable(page) {
+	return page.getByRole('table', { name: 'Role permissions' });
+}
+
 function matrixRow(page, role) {
 	return page.getByRole('row').filter({
 		has: page.getByRole('rowheader', { name: role, exact: true }),
@@ -833,8 +837,7 @@ function matrixRow(page, role) {
  * @param {boolean}                         locked The Lite LockedCard disables it.
  */
 async function expectShowMoreRoles(page, locked) {
-	const table = page.getByRole('table', { name: 'Role permissions' });
-	const rows = table.getByRole('rowheader');
+	const rows = rolesTable(page).getByRole('rowheader');
 	const hidden = fixture.matrixRoleCount - 4;
 	if (hidden <= 0) {
 		await expect(rows).toHaveCount(fixture.matrixRoleCount);
@@ -862,11 +865,7 @@ async function expectShowMoreRoles(page, locked) {
 	await expect(more).toHaveAttribute('aria-expanded', 'false');
 }
 
-test('Roles: the matrix is locked with the Business badge in Lite', async ({
-	page,
-	evidence,
-}) => {
-	test.skip('lite' !== mode, 'Pro unlocks the matrix.');
+async function rolesLockedCase({ page, evidence }) {
 	await openSettings(page, '&section=roles');
 	const locked = card(page, 'Role permissions');
 	await expect(locked).toBeVisible();
@@ -883,10 +882,22 @@ test('Roles: the matrix is locked with the Business badge in Lite', async ({
 	}
 	await expectShowMoreRoles(page, true);
 	await evidence.capture(page, 'settings-roles-locked-1440');
+}
+
+// Skipped at describe level: a skip inside the test would run the evidence
+// fixture's asset check on a page that never loaded.
+test.describe('Roles in Lite', () => {
+	test.skip('lite' !== mode, 'Pro unlocks the matrix.');
+	test(
+		'Roles: the matrix is locked with the Business badge in Lite',
+		rolesLockedCase
+	);
 });
 
 async function rolesSaveCase({ page, evidence }) {
 	await openSettings(page, '&section=roles');
+	// The absence checks below need the section's cards loaded.
+	await expect(rolesTable(page)).toBeVisible();
 	await expect(
 		page.getByText('Business', { exact: true }),
 		'the dev site’s Pro license includes the Business plan'
@@ -903,11 +914,13 @@ async function rolesSaveCase({ page, evidence }) {
 		matrixRow(page, 'Editor').getByText('Not applicable')
 	).toHaveCount(1);
 
-	// Access off disables and clears the row, as the old card did; on checks it.
+	// Turning Access off disables and clears the row, as the old card did; on
+	// checks it. A row that starts off only shows its stored values, disabled.
 	const access = roleCell(page, 'Contributor', 'Access');
-	if (await access.isChecked()) {
+	if (!(await access.isChecked())) {
 		await access.click();
 	}
+	await access.click();
 	for (const column of [...GALLERY_PERMISSIONS, 'Upload']) {
 		const cell = roleCell(page, 'Contributor', column);
 		await expect(cell).toBeDisabled();
@@ -958,6 +971,8 @@ async function rolesSaveCase({ page, evidence }) {
 
 async function albumRolesCase({ page }) {
 	await openSettings(page, '&section=roles');
+	// Count the tabs only once the section's cards have loaded.
+	await expect(rolesTable(page)).toBeVisible();
 	const albumsTab = page.getByRole('tab', { name: 'Albums' });
 	test.skip(
 		0 === (await albumsTab.count()),
