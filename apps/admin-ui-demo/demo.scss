@@ -1,0 +1,153 @@
+@use '../admin-ui/styles';
+@use '../admin-ui/styles/mixins';
+
+.modula-admin-ui.modula-admin-demo {
+	max-width: 1100px;
+	margin-top: 12px;
+	padding: 28px 40px 60px;
+	border-radius: var(--modula-admin-radius-lg);
+	background: var(--modula-admin-surface);
+
+	@media (max-width: 782px) {
+		padding: 20px 16px 40px;
+	}
+
+	.modula-admin-demo__header {
+		margin-bottom: 28px;
+	}
+
+	.modula-admin-demo__title {
+		margin: 0 0 6px;
+		padding: 0;
+		color: var(--modula-admin-ink);
+		font-size: var(--modula-admin-text-title);
+		font-weight: 400;
+	}
+
+	.modula-admin-demo__intro,
+	.modula-admin-demo__section-text {
+		max-width: 680px;
+		margin: 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	.modula-admin-demo__section {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		padding: 24px 0;
+		border-top: 1px solid var(--modula-admin-border);
+	}
+
+	.modula-admin-demo__section-title {
+		margin: 0;
+		color: var(--modula-admin-ink);
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	.modula-admin-demo__states {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 20px 28px;
+	}
+
+	.modula-admin-demo__state {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		min-width: 120px;
+		margin: 0;
+	}
+
+	.modula-admin-demo__state-body {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	.modula-admin-demo__state-label {
+		color: var(--modula-admin-ink-muted);
+		font-size: 12.5px;
+	}
+
+	// Draw focus without keyboard focus, using the library's own rules.
+	.is-force-focus {
+		.modula-admin-toggle,
+		.modula-admin-button,
+		.modula-admin-segmented__option.is-active,
+		.modula-admin-checkbox__box {
+			@include mixins.focus-ring;
+		}
+
+		.modula-admin-text-input,
+		.modula-admin-select,
+		.modula-admin-textarea {
+			@include mixins.field-focus;
+		}
+	}
+
+	.modula-admin-demo__swatches {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		gap: 10px 20px;
+	}
+
+	.modula-admin-demo__swatch {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 12.5px;
+	}
+
+	.modula-admin-demo__swatch-chip {
+		width: 32px;
+		height: 32px;
+		flex-shrink: 0;
+		border: 1px solid var(--modula-admin-border);
+		border-radius: var(--modula-admin-radius-md);
+	}
+
+	.modula-admin-demo__type {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+
+		p {
+			margin: 0;
+		}
+	}
+
+	.modula-admin-demo__type-title {
+		font-size: var(--modula-admin-text-title);
+		font-weight: 400;
+	}
+
+	.modula-admin-demo__type-card {
+		font-size: var(--modula-admin-text-card-title);
+		font-weight: 600;
+	}
+
+	.modula-admin-demo__type-body {
+		font-size: var(--modula-admin-text-body);
+	}
+
+	.modula-admin-demo__type-help {
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	.modula-admin-demo__cards {
+		display: flex;
+		flex-direction: column;
+		gap: var(--modula-admin-section-gap);
+		max-width: 860px;
+	}
+
+	.modula-admin-demo__inline-note {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+}

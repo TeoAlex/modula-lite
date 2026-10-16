@@ -1,0 +1,37 @@
+# Modula admin UI
+
+The design language of Modula's redesigned site-wide admin screens, starting with Modula Settings. It is separate from Shared UI, which stays the gallery and albums editor design system ([ADR 0046](../../docs/adr/0046-admin-ui-library-separate-from-shared-ui.md)). Do not import between the two.
+
+Source of truth: the "Modula Layout Panel Redesign" canvas. The Settings artboard is the reference; extend this library when other artboards are redesigned instead of styling screens locally.
+
+## Use
+
+```js
+import { AdminUiRoot, SettingsCard, SettingsRow, Toggle } from 'admin-ui';
+```
+
+```scss
+@use '../../admin-ui/styles';
+```
+
+Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only on its container, and component rules are scoped under it so they outrank wp-admin form styles without `!important`.
+
+| Export | Role |
+| --- | --- |
+| `AdminUiRoot` | Page container that scopes the tokens |
+| `Toggle` | Switch (`role="switch"`), 44px hit target |
+| `Checkbox` | Native checkbox; `bordered` for the chip style |
+| `Segmented` | One-of-several pressed buttons; name the group |
+| `TextInput`, `Select`, `Textarea` | Fields with an `error` message wired to `aria-describedby` |
+| `Button` | `primary`, `secondary`, `danger`; `href` renders a link |
+| `CopyField` | Read-only value with Copy / Copied / Copy failed |
+| `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
+| `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade |
+
+`SettingsRow` renders `<label for={controlId}>`. Give the control that id. For a `Segmented` group, which a label cannot name, pass `labelElement="span"` to the row and `aria-labelledby={rowLabelId(controlId)}` to the group. `CopyField` names its button through `copyLabel`, so its row also uses `labelElement="span"`. Row help has the id `rowHelpId(controlId)`.
+
+Disabled state comes from the native element (`:disabled`), so a `<fieldset disabled>` such as `LockedCard` disables and dims every control inside it.
+
+## Demo page
+
+With `SCRIPT_DEBUG` on, wp-admin has a hidden page at `admin.php?page=modula-admin-ui-demo` that shows every control in every state. Build it with `npm run build:admin-ui-demo`.

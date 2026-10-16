@@ -1,0 +1,35 @@
+.modula-admin-copy-field {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--modula-admin-row-gap);
+	min-width: 0;
+	max-width: 100%;
+}
+
+.modula-admin-copy-field__value {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	height: var(--modula-admin-segment-height);
+	padding: 0 10px;
+	overflow: hidden;
+	border-radius: var(--modula-admin-radius-md);
+	background: var(--modula-admin-surface-sunken);
+	color: var(--modula-admin-ink);
+	font-size: var(--modula-admin-text-help);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+// Fixed width so "Copy" and "Copied" do not shift the row.
+.modula-admin-copy-field__button {
+	min-width: 96px;
+
+	&.is-copied .modula-admin-button__icon {
+		color: var(--modula-admin-success);
+	}
+
+	&.is-failed {
+		color: var(--modula-admin-danger);
+	}
+}

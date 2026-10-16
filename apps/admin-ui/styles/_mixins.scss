@@ -1,0 +1,66 @@
+// Shared admin-ui rules. The demo page reuses them to show forced states.
+
+// Outline ring for buttons, switches and links.
+@mixin focus-ring {
+	outline: 2px solid var(--modula-admin-ink);
+	outline-offset: 2px;
+}
+
+// Border and halo for text-like fields.
+@mixin field-focus {
+	outline: none;
+	border-color: var(--modula-admin-ink);
+	box-shadow: var(--modula-admin-focus-field);
+}
+
+// Text input, select and textarea share one field look.
+@mixin field {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid var(--modula-admin-border-field);
+	border-radius: var(--modula-admin-radius-lg);
+	background: var(--modula-admin-surface);
+	color: var(--modula-admin-ink);
+	font: inherit;
+	font-size: var(--modula-admin-text-body);
+	line-height: 1.4;
+	box-shadow: none;
+
+	&:focus {
+		outline: none;
+		box-shadow: none;
+	}
+
+	&:focus-visible {
+		@include field-focus;
+	}
+
+	// wp-admin restyles disabled fields (`.wp-core-ui select:disabled`,
+	// `input:disabled`); keep the design's colors and only dim them.
+	&:disabled {
+		border-color: var(--modula-admin-border-field);
+		background-color: var(--modula-admin-surface);
+		box-shadow: none;
+		color: var(--modula-admin-ink);
+		opacity: var(--modula-admin-disabled-opacity);
+		cursor: default;
+	}
+
+	&[aria-invalid="true"] {
+		border-color: var(--modula-admin-danger);
+	}
+}
+
+// Resets wp-admin button chrome before applying admin-ui styles.
+@mixin button-reset {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	box-shadow: none;
+}

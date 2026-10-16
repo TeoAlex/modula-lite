@@ -47,6 +47,8 @@ class Loader {
 		Admin\Settings_Editor_Metabox::init();
 		Admin\Beta_Gallery_Admin::init();
 		Admin\Gallery_Listing_Admin::init();
+		// SCRIPT_DEBUG only: hidden page that shows every admin-ui control (ADR 0046).
+		Admin\Admin_Ui_Demo::init();
 
 		// REST: GET gallery settings v2 / images v2 (optional filter by group or key).
 		Rest\Settings_Controller::init();

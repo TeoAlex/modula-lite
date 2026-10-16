@@ -38,6 +38,8 @@
 		"test:rail-layout": "wp-scripts test-unit-js apps/gallery-editor/utils/resolveRailDensity.test.js --watchAll=false",
 		"start:general-settings": "wp-scripts start apps/general-settings/index.js --output-path=./assets/js/admin/general-settings --config webpack.config.react-apps.js",
 		"build:general-settings": "wp-scripts build apps/general-settings/index.js --output-path=./assets/js/admin/general-settings --config webpack.config.react-apps.js",
+		"start:admin-ui-demo": "wp-scripts start apps/admin-ui-demo/index.js --output-path=./assets/js/admin/admin-ui-demo --config webpack.config.react-apps.js",
+		"build:admin-ui-demo": "wp-scripts build apps/admin-ui-demo/index.js --output-path=./assets/js/admin/admin-ui-demo --config webpack.config.react-apps.js",
 		"start:extensions": "wp-scripts start apps/extensions/index.js --output-path=./assets/js/admin/extensions --config webpack.config.react-apps.js",
 		"build:extensions": "wp-scripts build apps/extensions/index.js --output-path=./assets/js/admin/extensions --config webpack.config.react-apps.js",
 		"start:insights": "wp-scripts start apps/insights/index.js --output-path=./assets/js/admin/insights --config webpack.config.react-apps.js",

@@ -1,0 +1,20 @@
+// admin-ui — Sass entry. Host apps `@use` this once and render inside
+// AdminUiRoot.
+
+// Component rules are loaded under `.modula-admin-ui` so they outrank
+// wp-admin's forms.css element selectors (for example `input[type=text]`,
+// `.wp-core-ui select`) without `!important`.
+@use 'sass:meta';
+@use 'tokens';
+@use '../root/root';
+
+.modula-admin-ui {
+	@include meta.load-css('../toggle/toggle');
+	@include meta.load-css('../checkbox/checkbox');
+	@include meta.load-css('../segmented/segmented');
+	@include meta.load-css('../field/field');
+	@include meta.load-css('../button/button');
+	@include meta.load-css('../copy-field/copy-field');
+	@include meta.load-css('../settings-card/settings-card');
+	@include meta.load-css('../locked-card/locked-card');
+}

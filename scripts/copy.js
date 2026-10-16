@@ -58,15 +58,15 @@ function shouldCopyPath(src) {
 		return false;
 	}
 
-	const leftoverAlbumsEditor = path.join(
-		'assets',
-		'js',
-		'admin',
-		'albums-editor'
+	// Local webpack output that must never ship: the Albums editor leftover
+	// (moved to Pro) and the SCRIPT_DEBUG-only admin-ui demo page.
+	const devOnlyAssetDirs = ['albums-editor', 'admin-ui-demo'].map((dir) =>
+		path.join('assets', 'js', 'admin', dir)
 	);
 	if (
-		rel === leftoverAlbumsEditor ||
-		rel.startsWith(leftoverAlbumsEditor + path.sep)
+		devOnlyAssetDirs.some(
+			(dir) => rel === dir || rel.startsWith(dir + path.sep)
+		)
 	) {
 		return false;
 	}

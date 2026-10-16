@@ -1,0 +1,44 @@
+@use '../styles/mixins';
+
+.modula-admin-segmented {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	padding: 3px;
+	border-radius: var(--modula-admin-radius-lg);
+	background: var(--modula-admin-surface-segment);
+
+	// Disabled by its own prop or by a `<fieldset disabled>` (LockedCard).
+	&.is-disabled,
+	fieldset:disabled & {
+		opacity: var(--modula-admin-disabled-group-opacity);
+	}
+}
+
+.modula-admin-segmented__option {
+	@include mixins.button-reset;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: var(--modula-admin-segment-height);
+	padding: 0 14px;
+	border-radius: var(--modula-admin-radius-md);
+	color: var(--modula-admin-ink-segment);
+	font-size: var(--modula-admin-text-control);
+	white-space: nowrap;
+
+	&:disabled {
+		cursor: not-allowed;
+	}
+
+	&:hover:not(:disabled, .is-active) {
+		background: var(--modula-admin-surface-hover);
+	}
+
+	&.is-active {
+		background: var(--modula-admin-surface);
+		box-shadow: var(--modula-admin-shadow-raised);
+		color: var(--modula-admin-ink);
+		font-weight: 600;
+	}
+}

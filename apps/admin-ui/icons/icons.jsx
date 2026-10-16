@@ -1,0 +1,53 @@
+// Stroke icons from the Settings artboard. All are decorative: callers hide
+// them from assistive technology and name the control with text.
+
+function StrokeIcon({ size = 16, strokeWidth = 1.8, d }) {
+	return (
+		<svg
+			width={size}
+			height={size}
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth={strokeWidth}
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<path d={d} />
+		</svg>
+	);
+}
+
+export const CopyIcon = () => (
+	<StrokeIcon
+		size={14}
+		strokeWidth={1.7}
+		d="M9 9h12v12H9zM5 15V5a2 2 0 012-2h10"
+	/>
+);
+
+export const CheckIcon = () => (
+	<StrokeIcon size={14} strokeWidth={2} d="M5 12l5 5 9-10" />
+);
+
+export const SubgroupIcon = () => (
+	<StrokeIcon d="M5 3v8a4 4 0 004 4h11M16 11l4 4-4 4" />
+);
+
+export const InfoIcon = () => (
+	<StrokeIcon
+		size={15}
+		strokeWidth={1.7}
+		d="M12 8v5M12 16v.01M12 3a9 9 0 100 18 9 9 0 000-18z"
+	/>
+);
+
+export const LockIcon = () => (
+	<StrokeIcon
+		size={15}
+		strokeWidth={1.7}
+		d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 017 0V11"
+	/>
+);
