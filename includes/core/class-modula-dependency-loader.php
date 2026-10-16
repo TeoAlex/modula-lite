@@ -49,6 +49,7 @@ class Modula_Dependency_Loader {
 			'admin/listing/class-gallery-listing-output.php',
 			'admin/rest-api/class-modula-rest-api.php',
 			'admin/settings/class-modula-settings.php',
+			'admin/settings/class-modula-settings-sections.php',
 			'admin/assets/class-modula-admin-assets.php',
 			'admin/media/class-modula-media.php',
 			'admin/editor/class-modula-editor.php',

@@ -69,6 +69,16 @@ class Modula_Rest_Api {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_tabs' ),
 				'permission_callback' => array( $this, 'settings_permissions_check' ),
+				'args'                => array(
+					// `tabs`: main tabs and subtabs (current page);
+					// `groups`: settings groups → sections → cards (redesign).
+					'shape' => array(
+						'type'              => 'string',
+						'enum'              => array( 'tabs', 'groups' ),
+						'default'           => 'tabs',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+				),
 			)
 		);
 
@@ -216,8 +226,21 @@ class Modula_Rest_Api {
 		return new \WP_REST_Response( $sanitized_settings, 200 );
 	}
 
-	public function get_tabs() {
-		return new \WP_REST_Response( $this->settings->get_tabs(), 200 );
+	/**
+	 * Settings tabs, or with `shape=groups` the settings groups → sections →
+	 * cards projected from them.
+	 *
+	 * @param \WP_REST_Request $request Request; `shape` is validated by the route.
+	 * @return \WP_REST_Response
+	 */
+	public function get_tabs( $request ) {
+		$tabs = $this->settings->get_tabs();
+
+		if ( 'groups' === $request->get_param( 'shape' ) ) {
+			return new \WP_REST_Response( Modula_Settings_Sections::project( $tabs ), 200 );
+		}
+
+		return new \WP_REST_Response( $tabs, 200 );
 	}
 
 	public function youtube_action( $request ) {
