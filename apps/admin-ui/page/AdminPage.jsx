@@ -33,7 +33,17 @@ function saveStateLabels() {
  */
 export function PageHeader({ title, saveState, onSave, children = null }) {
 	const canSave = 'dirty' === saveState;
+	const isSaving = 'saving' === saveState;
 	const labels = saveStateLabels();
+	// While saving, the button says "Saving…" (artboard); the state text is
+	// only announced, so the header does not show it twice.
+	const stateClasses = [
+		'modula-admin-page-header__state',
+		`is-${saveState}`,
+		isSaving ? 'modula-admin-sr-only' : '',
+	]
+		.filter(Boolean)
+		.join(' ');
 	const save = () => {
 		if (canSave) {
 			onSave();
@@ -44,10 +54,7 @@ export function PageHeader({ title, saveState, onSave, children = null }) {
 		<div className="modula-admin-page-header">
 			<h1 className="modula-admin-page-header__title">{title}</h1>
 			<div className="modula-admin-page-header__actions">
-				<span
-					className={`modula-admin-page-header__state is-${saveState}`}
-					role="status"
-				>
+				<span className={stateClasses} role="status">
 					{labels[saveState]}
 				</span>
 				<Button
@@ -57,7 +64,7 @@ export function PageHeader({ title, saveState, onSave, children = null }) {
 					aria-disabled={!canSave}
 					onClick={save}
 				>
-					{'saving' === saveState
+					{isSaving
 						? labels.saving
 						: __('Save changes', 'modula-best-grid-gallery')}
 				</Button>
