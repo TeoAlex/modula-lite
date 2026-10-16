@@ -28,6 +28,13 @@ $breakpoint: 782px;
 		border-bottom: 1px solid var(--modula-admin-border);
 	}
 
+	// Above the content the nav scrolls with the page; only the header sticks.
+	.modula-admin-page__body > .modula-admin-nav {
+		position: static;
+		height: auto;
+		overflow-y: visible;
+	}
+
 	.modula-admin-page__content {
 		padding: 20px var(--modula-admin-page-gutter) 40px;
 	}
