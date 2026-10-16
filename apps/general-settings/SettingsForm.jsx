@@ -10,92 +10,15 @@ import { RoleField } from './fields/RoleField';
 import UpsellBlock from './UpsellBlock';
 import useStateContext from './context/useStateContext';
 import { recordEdit, setDraft } from './context/actions';
-import { withPendingValues } from './model/settingsPageModel';
+import {
+	cardDefaultValues,
+	withPendingValues,
+} from './model/settingsPageModel';
 import LockedForm from './LockedForm';
 import styles from './SettingsForm.module.scss';
 import OAuthField from './fields/OAuthField';
 import SubmenuToggle from './SubMenuToggle';
 import CredentialsGroup from './fields/CredentialsGroup';
-
-function setDefaultValue(acc, option, name, defaultValue) {
-	if (!name) {
-		return acc;
-	}
-
-	if (name.includes('.')) {
-		const [parent, child] = name.split('.');
-		if (option) {
-			acc[option] = acc[option] || {};
-			acc[option][parent] = acc[option][parent] || {};
-			acc[option][parent][child] = defaultValue ?? '';
-		} else {
-			acc[parent] = acc[parent] || {};
-			acc[parent][child] = defaultValue ?? '';
-		}
-	} else if (option) {
-		acc[option] = acc[option] || {};
-		acc[option][name] = defaultValue ?? '';
-	} else {
-		acc[name] = defaultValue ?? '';
-	}
-}
-
-/**
- * Stored values of a card's fields, keyed by option (or by field name for
- * cards without an option).
- *
- * @param {Object[]} fields
- * @param {string}   [option]
- * @return {Object} Form default values.
- */
-function buildDefaultValues(fields, option) {
-	return fields.reduce((acc, field) => {
-		switch (field.type) {
-			case 'combo':
-				field.fields.forEach((comboField) => {
-					setDefaultValue(
-						acc,
-						option,
-						comboField.name,
-						comboField.default
-					);
-				});
-				break;
-			case 'role':
-				// Enable role field
-				setDefaultValue(acc, option, field.name, field.default);
-				// Capabilities
-				field.fields.forEach((comboField) => {
-					setDefaultValue(
-						acc,
-						option,
-						comboField.name,
-						comboField.default
-					);
-				});
-				break;
-
-			case 'button':
-			case 'paragraph':
-			case 'oauth':
-			case 'credentials_group':
-				field.fields?.forEach((subField) => {
-					setDefaultValue(
-						acc,
-						option,
-						subField.name,
-						subField.default
-					);
-				});
-				break;
-			default:
-				setDefaultValue(acc, option, field.name, field.default);
-				break;
-		}
-
-		return acc;
-	}, {});
-}
 
 /**
  * A legacy settings card body. `saves` is false for cards the global Save
@@ -117,12 +40,8 @@ export default function SettingsForm({ config, locked, badge, saves = true }) {
 	// re-syncs an untouched form when its defaults change after a refetch.
 	const pendingValues = saves ? state.options : state.drafts;
 	const defaultValues = useMemo(
-		() =>
-			withPendingValues(
-				buildDefaultValues(fields, option),
-				pendingValues
-			),
-		[fields, option, pendingValues]
+		() => withPendingValues(cardDefaultValues(config), pendingValues),
+		[config, pendingValues]
 	);
 	const form = useForm({ defaultValues });
 

@@ -72,8 +72,15 @@ Use `--spec settings-page.spec.cjs` for Modula Settings: section navigation and
 `?section=` addresses, legacy `?tab=` aliases, one Save across two sections with
 reload, a rejected save (the visitor fixture's `X-Modula-E2E-Settings-Fault`
 header makes the Image licensing pre-update filter return an error) and the
-unsaved-changes guard. Its `settings-page` fixture action snapshots
-`modula_image_licensing_option` and `modula_debug_log` for restore and cleanup.
+unsaved-changes guard. Section cases follow: Galleries covers the Lite Trio
+locks and the Share by email mockup, and with Pro the standalone pages (save,
+reopen, and the gallery resolving under the new slug), the link parameter, Copy,
+and the Default preset (save, plus Pro's error for an unknown preset). Pro cases
+assume pretty permalinks and a Trio-or-higher license on the dev site. Its
+`settings-page` fixture action snapshots `modula_image_licensing_option`,
+`modula_debug_log`, `modula_standalone`, `mas_gallery_link` and
+`modula_new_galleries` for restore and cleanup; restoring `modula_standalone`
+also schedules Modula's rewrite flush.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including

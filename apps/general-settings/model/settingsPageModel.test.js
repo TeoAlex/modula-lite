@@ -1,7 +1,9 @@
 import {
 	addPendingEdit,
 	buildSavePayload,
+	cardDefaultValues,
 	editedOption,
+	fieldsByName,
 	hasPendingEdits,
 	resolveSectionId,
 	saveErrorMessage,
@@ -189,6 +191,26 @@ describe('editedOption', () => {
 		).toEqual({ ...stored, image_licensing: 'by' });
 	});
 
+	it('sets a nested field by its dotted name', () => {
+		const standalone = {
+			gallery: { enable_rewrite: 'disabled', slug: 'modula-gallery' },
+			album: { enable_rewrite: 'disabled', slug: 'modula-album' },
+		};
+
+		expect(
+			editedOption(
+				standalone,
+				{},
+				'modula_standalone',
+				'gallery.slug',
+				'work'
+			)
+		).toEqual({
+			...standalone,
+			gallery: { enable_rewrite: 'disabled', slug: 'work' },
+		});
+	});
+
 	it('keeps earlier pending edits of the same option', () => {
 		const pending = addPendingEdit({}, 'opt', {
 			...stored,
@@ -202,6 +224,123 @@ describe('editedOption', () => {
 			image_licensing: 'by',
 			image_licensing_author: 'Bo',
 		});
+	});
+});
+
+describe('cardDefaultValues', () => {
+	it('nests fields under the card option, combo and dotted names included', () => {
+		const config = {
+			option: 'modula_standalone',
+			fields: [
+				{
+					type: 'combo',
+					fields: [
+						{
+							type: 'options_toggle',
+							name: 'gallery.enable_rewrite',
+							default: 'enabled',
+						},
+						{
+							type: 'text',
+							name: 'gallery.slug',
+							default: 'work',
+						},
+					],
+				},
+				{ type: 'paragraph', name: 'note', description: 'Info' },
+			],
+		};
+
+		expect(cardDefaultValues(config)).toEqual({
+			modula_standalone: {
+				gallery: { enable_rewrite: 'enabled', slug: 'work' },
+			},
+		});
+	});
+
+	it('keeps a paragraph inside a combo as a value, as the legacy form did', () => {
+		expect(
+			cardDefaultValues({
+				option: 'modula_standalone',
+				fields: [
+					{
+						type: 'combo',
+						fields: [
+							{ name: 'gallery.slug', default: 'work' },
+							{
+								type: 'paragraph',
+								name: 'gallery.enable_rewrite_description',
+							},
+						],
+					},
+				],
+			})
+		).toEqual({
+			// The save route's schema drops the description key.
+			modula_standalone: {
+				gallery: { slug: 'work', enable_rewrite_description: '' },
+			},
+		});
+	});
+
+	it('keys fields by name for cards without an option', () => {
+		expect(
+			cardDefaultValues({
+				fields: [
+					{ type: 'text', name: 'mas_gallery_link', default: 'gid' },
+				],
+			})
+		).toEqual({ mas_gallery_link: 'gid' });
+	});
+
+	it('includes role and credentials sub-fields', () => {
+		expect(
+			cardDefaultValues({
+				option: 'modula_roles',
+				fields: [
+					{
+						type: 'role',
+						name: 'editor.enabled',
+						default: true,
+						fields: [
+							{ name: 'editor.edit_galleries', default: false },
+						],
+					},
+				],
+			})
+		).toEqual({
+			modula_roles: {
+				editor: { enabled: true, edit_galleries: false },
+			},
+		});
+	});
+
+	it('uses an empty string for a missing default', () => {
+		expect(
+			cardDefaultValues({ fields: [{ type: 'text', name: 'x' }] })
+		).toEqual({ x: '' });
+	});
+});
+
+describe('fieldsByName', () => {
+	it('indexes top-level and combo fields, paragraphs included', () => {
+		const byName = fieldsByName({
+			fields: [
+				{
+					type: 'combo',
+					fields: [{ name: 'image_licensing_author', type: 'text' }],
+				},
+				{ name: 'image_licensing', type: 'ia_radio' },
+				{ name: 'notice', type: 'paragraph' },
+				{ type: 'combo', fields: [] },
+			],
+		});
+
+		expect(Object.keys(byName).sort()).toEqual([
+			'image_licensing',
+			'image_licensing_author',
+			'notice',
+		]);
 	});
 });
 

@@ -120,6 +120,11 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	foreach ( $state['ability_site_options'] ?? array() as $option => $original ) {
 		if ( $original['exists'] ) { update_option( $option, $original['value'] ); } else { delete_option( $option ); }
 	}
+	// Standalone slugs live in rewrite rules: ask Modula to flush them on the
+	// next request, as a Settings save of this option does.
+	if ( isset( $state['ability_site_options']['modula_standalone'] ) ) {
+		update_option( 'modula_flush_rewrite_rules', 1 );
+	}
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {

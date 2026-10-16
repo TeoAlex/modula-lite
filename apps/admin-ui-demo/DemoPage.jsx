@@ -6,6 +6,7 @@ import {
 	Button,
 	Checkbox,
 	CopyField,
+	IconNote,
 	InfoIcon,
 	LockedCard,
 	Segmented,
@@ -514,12 +515,7 @@ function CardExample() {
 					label="Thumbnails"
 					controlId="demo-thumbs"
 					labelElement="span"
-					help={
-						<span className="modula-admin-demo__inline-note">
-							<InfoIcon />
-							Not available on a local site.
-						</span>
-					}
+					help={<IconNote>Not available on a local site.</IconNote>}
 				>
 					<Segmented
 						options={COMPRESSION}

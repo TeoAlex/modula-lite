@@ -1,42 +1,28 @@
-import { PlanBadge, SettingsCard } from 'admin-ui';
-import SettingsForm from '../SettingsForm';
+import { AllGalleriesCard } from '../cards/AllGalleriesCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
-import { planLabel } from './plan';
+import { NewGalleriesCard } from '../cards/NewGalleriesCard';
+import { ShareByEmailCard } from '../cards/ShareByEmailCard';
+import { StandalonePagesCard } from '../cards/StandalonePagesCard';
+import { LegacyCard } from './LegacyCard';
 
 /**
  * Cards rebuilt with admin-ui, by card id. Each section ticket adds its
  * rows; every other card keeps the legacy field components.
  */
 const REBUILT_CARDS = {
+	standalone: StandalonePagesCard,
+	shortcodes: AllGalleriesCard,
 	image_licensing: ImageLicensingCard,
+	new_galleries: NewGalleriesCard,
 };
 
 /**
- * A card not rebuilt yet: the old settings form inside the new card frame.
- *
- * @param {Object} props
- * @param {Object} props.card Projected settings card.
+ * Design cards with no stored option yet (mockups on the release gate,
+ * ticket 22), by the card id they follow.
  */
-function LegacyCard({ card }) {
-	return (
-		<SettingsCard
-			title={card.label}
-			badge={
-				card.badge ? <PlanBadge plan={planLabel(card.badge)} /> : null
-			}
-			className="modula-settings-legacy-card"
-		>
-			<div className="modula-settings-legacy-card__body">
-				<SettingsForm
-					config={card.config}
-					locked={card.locked}
-					badge={card.badge || ''}
-					saves={card.saves}
-				/>
-			</div>
-		</SettingsCard>
-	);
-}
+const MOCKUP_CARDS_AFTER = {
+	image_licensing: ShareByEmailCard,
+};
 
 /**
  * The cards of one settings section.
@@ -45,12 +31,19 @@ function LegacyCard({ card }) {
  * @param {Object} props.section Projected settings section.
  */
 export function SectionCards({ section }) {
-	return section.cards.map((card) => {
+	return section.cards.flatMap((card) => {
 		const Card = Object.hasOwn(REBUILT_CARDS, card.id)
 			? REBUILT_CARDS[card.id]
 			: LegacyCard;
-
 		// Card ids are subtab keys, unique within their main tab.
-		return <Card key={`${card.tab}:${card.id}`} card={card} />;
+		const key = `${card.tab}:${card.id}`;
+		const cards = [<Card key={key} card={card} />];
+
+		if (Object.hasOwn(MOCKUP_CARDS_AFTER, card.id)) {
+			const Mockup = MOCKUP_CARDS_AFTER[card.id];
+			cards.push(<Mockup key={`${key}:mockup`} />);
+		}
+
+		return cards;
 	});
 }

@@ -98,7 +98,7 @@
 		"test:new-gallery-preset-choice": "php tests/test-new-gallery-preset-choice.php",
 		"test:admin-ui": "wp-scripts test-unit-js apps/admin-ui --watchAll=false",
 		"test:settings-sections": "php tests/test-settings-sections.php",
-		"test:settings-page-model": "wp-scripts test-unit-js apps/general-settings/model --watchAll=false"
+		"test:general-settings": "wp-scripts test-unit-js apps/general-settings --watchAll=false"
 	},
 	"stylelint": {
 		"extends": "@wordpress/stylelint-config/scss"

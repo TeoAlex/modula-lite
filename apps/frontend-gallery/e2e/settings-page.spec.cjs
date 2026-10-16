@@ -246,3 +246,204 @@ test('leaving with unsaved changes asks the browser to confirm', async ({
 	expect(await reloadAnswering(page, true)).toBe('beforeunload');
 	await expect(authorField).toHaveValue(saved);
 });
+
+// Galleries section (ticket 08).
+
+function card(page, title) {
+	return page.getByRole('region', { name: title, exact: true });
+}
+
+async function saveAndConfirm(page) {
+	await saveButton(page).click();
+	await expect(page.locator('.modula-admin-toast')).toHaveText(
+		'Settings saved'
+	);
+}
+
+test('Galleries: Trio cards are locked in Lite; Share by email stores nothing', async ({
+	page,
+	evidence,
+}) => {
+	await openSettings(page, '&section=galleries');
+	if ('lite' === mode) {
+		for (const title of ['Standalone pages', 'Page with all galleries']) {
+			const locked = card(page, title);
+			await expect(
+				locked.getByText('Trio', { exact: true })
+			).toBeVisible();
+			await expect(
+				locked.getByText('Available with the Trio plan.')
+			).toBeVisible();
+			await expect(
+				locked.getByRole('link', { name: /Upgrade/ })
+			).toBeVisible();
+		}
+		await expect(
+			page.getByRole('switch', { name: 'Galleries get their own page' })
+		).toBeDisabled();
+		await expect(
+			page.getByRole('textbox', { name: 'Link parameter' })
+		).toBeDisabled();
+		await evidence.capture(page, 'settings-galleries-locked-1440');
+	}
+
+	// A mockup: editing it never marks the page as unsaved.
+	await page
+		.getByRole('textbox', { name: 'Email subject' })
+		.fill('Mockup subject');
+	await saveState(page, 'All changes saved');
+	await expect(saveButton(page)).toHaveAttribute('aria-disabled', 'true');
+});
+
+// Pro cases, registered below in a describe that skips in Lite.
+
+async function standalonePagesCase({ page, context, evidence }) {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await openSettings(page, '&section=galleries');
+	const types = {
+		gallery: {
+			toggle: 'Galleries get their own page',
+			slug: 'Gallery slug',
+			fallback: 'modula-gallery',
+			sample: 'wedding-day',
+		},
+		album: {
+			toggle: 'Albums get their own page',
+			slug: 'Album slug',
+			fallback: 'modula-album',
+			sample: 'summer-2026',
+		},
+	};
+	const toggle = (type) =>
+		page.getByRole('switch', { name: types[type].toggle });
+	const slugField = (type) =>
+		page.getByRole('textbox', { name: types[type].slug, exact: true });
+	const parameter = () =>
+		page.getByRole('textbox', { name: 'Link parameter', exact: true });
+	const run = catalog.run.slice(-8);
+	const original = {};
+	// The examples show the site's own address (home URL without scheme).
+	const site = new URL(catalog.galleries.visible.editor).host;
+
+	// Live examples, with the default slug while a field is empty.
+	for (const type of Object.keys(types)) {
+		const { fallback, sample } = types[type];
+		const wasOn =
+			'true' === (await toggle(type).getAttribute('aria-checked'));
+		if (!wasOn) {
+			await toggle(type).click();
+		}
+		original[type] = { wasOn, slug: await slugField(type).inputValue() };
+		await slugField(type).fill('');
+		await expect(
+			page.getByText(`${site}/${fallback}/${sample}/`)
+		).toBeVisible();
+		await slugField(type).fill(`e2e-${type}-${run}`);
+		await expect(
+			page.getByText(`${site}/e2e-${type}-${run}/${sample}/`)
+		).toBeVisible();
+	}
+	const originalParameter = await parameter().inputValue();
+	await parameter().fill('');
+	await expect(
+		page.getByText(`${site}/galleries/?gallery_id=89`)
+	).toBeVisible();
+	await parameter().fill('gid');
+	await expect(page.getByText(`${site}/galleries/?gid=89`)).toBeVisible();
+
+	const copy = page.getByRole('button', { name: 'Copy shortcode' });
+	await copy.click();
+	await expect(copy).toHaveText(/Copied/);
+	expect(
+		await page.evaluate(() => window.navigator.clipboard.readText())
+	).toBe('[modula_all_galleries]');
+
+	await saveAndConfirm(page);
+	await evidence.capture(page, 'settings-galleries-saved-1440');
+	await page.reload();
+	for (const type of Object.keys(types)) {
+		await expect(toggle(type)).toHaveAttribute('aria-checked', 'true');
+		await expect(slugField(type)).toHaveValue(`e2e-${type}-${run}`);
+	}
+	await expect(parameter()).toHaveValue('gid');
+
+	// The save flushed rewrite rules: the gallery resolves under the new slug.
+	const response = await page.goto(
+		`/?post_type=modula-gallery&p=${catalog.galleries.visible.id}`
+	);
+	expect(response.ok()).toBe(true);
+	expect(
+		new URL(page.url()).pathname.startsWith(`/e2e-gallery-${run}/`)
+	).toBe(true);
+
+	// Put the original values back through the page, which flushes again.
+	await openSettings(page, '&section=galleries');
+	await parameter().fill(originalParameter);
+	for (const type of Object.keys(types)) {
+		await slugField(type).fill(original[type].slug);
+		if (!original[type].wasOn) {
+			await toggle(type).click();
+		}
+	}
+	await saveAndConfirm(page);
+}
+
+async function newGalleriesCase({ page, evidence }) {
+	await openSettings(page, '&section=galleries');
+	// Pro's card follows the Lite cards of the section.
+	await expect(page.locator('.modula-admin-page__inner h3')).toHaveText([
+		'Standalone pages',
+		'Page with all galleries',
+		'Image licensing',
+		'Share by email',
+		'New galleries',
+	]);
+	const preset = () => page.getByLabel('Default gallery preset');
+	await preset().scrollIntoViewIfNeeded();
+	await evidence.capture(page, 'settings-new-galleries-1440');
+
+	const original = await preset().inputValue();
+	const choices = await preset()
+		.locator('option')
+		.evaluateAll((options) => options.map((option) => option.value));
+	const target = choices.find((value) => value !== original);
+	expect(
+		target,
+		'the site lists at least one other preset choice'
+	).toBeTruthy();
+
+	await preset().selectOption(target);
+	await saveAndConfirm(page);
+	await page.reload();
+	await expect(preset()).toHaveValue(target);
+
+	// A preset that no longer exists (as if deleted in another tab): Pro
+	// refuses it and the page shows Pro's message.
+	await preset().evaluate((select) =>
+		select.add(new window.Option('Deleted preset', '999999999'))
+	);
+	await preset().selectOption('999999999');
+	await saveButton(page).click();
+	await expect(page.locator('.modula-admin-toast.is-error')).toHaveText(
+		'Choose an existing gallery preset as the default.'
+	);
+	await saveState(page, 'Unsaved changes');
+	expect(await reloadAnswering(page, true)).toBe('beforeunload');
+
+	await preset().selectOption(original);
+	await saveAndConfirm(page);
+}
+
+// Trio cards are locked in Lite and New galleries is a Pro card. Skipping at
+// describe level starts no evidence fixture for the skipped tests.
+test.describe('Galleries with Pro', () => {
+	test.skip('pro' !== mode, 'Needs Compatible Pro.');
+	test(
+		'Galleries: standalone pages and the link parameter save and reopen',
+		standalonePagesCase
+	);
+	test(
+		'Galleries: New galleries saves the Default preset and shows Pro’s error for an unknown one',
+		newGalleriesCase
+	);
+});

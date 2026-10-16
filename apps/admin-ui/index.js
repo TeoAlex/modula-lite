@@ -32,3 +32,4 @@ export { Tabs } from './tabs/Tabs';
 export { ExpandableRow } from './expandable-row/ExpandableRow';
 export { Matrix } from './matrix/Matrix';
 export { InfoIcon } from './icons/icons';
+export { IconNote } from './icon-note/IconNote';

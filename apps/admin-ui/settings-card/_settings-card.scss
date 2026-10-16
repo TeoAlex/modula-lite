@@ -36,8 +36,10 @@
 .modula-admin-row {
 	position: relative;
 
-	// Rows are separated by an inset rule, as in the design.
-	& + &::before {
+	// Rows are separated by an inset rule, as in the design, also after an
+	// open nested group.
+	& + &::before,
+	.modula-admin-group + &::before {
 		content: "";
 		position: absolute;
 		top: 0;

@@ -112,14 +112,96 @@ export function buildSavePayload(pending) {
  * @param {Object} stored  The option's stored value.
  * @param {Object} pending Pending edits by option.
  * @param {string} option  Option name.
- * @param {string} field   Field (key) inside the option.
+ * @param {string} field   Field path inside the option; dots nest (`gallery.slug`).
  * @param {*}      value   New field value.
  * @return {Object} Whole option value to record.
  */
 export function editedOption(stored, pending, option, field, value) {
-	const current = withPendingValues({ [option]: stored }, pending)[option];
+	const edited = withPendingValues({ [option]: stored }, pending)[option];
+	assignAtPath(edited, field.split('.'), value);
 
-	return { ...current, [field]: value };
+	return edited;
+}
+
+/**
+ * Sets `value` at `path` inside `target`, creating the objects on the way.
+ *
+ * @param {Object}   target
+ * @param {string[]} path
+ * @param {*}        value
+ */
+function assignAtPath(target, path, value) {
+	const parent = path.slice(0, -1).reduce((node, key) => {
+		if (!isPlainObject(node[key])) {
+			node[key] = {};
+		}
+		return node[key];
+	}, target);
+	parent[path[path.length - 1]] = value;
+}
+
+/**
+ * The fields of a config field that hold stored values: a combo's and a
+ * role's sub-fields (and the role's own toggle), the sub-fields of display
+ * and action kinds, or the field itself.
+ *
+ * @param {Object} field
+ * @return {Object[]} Value fields.
+ */
+function valueFields(field) {
+	switch (field.type) {
+		case 'role':
+			return [field, ...(field.fields || [])];
+		case 'combo':
+		case 'button':
+		case 'paragraph':
+		case 'oauth':
+		case 'credentials_group':
+			return field.fields || [];
+		default:
+			return [field];
+	}
+}
+
+/**
+ * Every field of a card config by name, combo sub-fields included (display
+ * fields such as paragraphs too, unlike the stored values).
+ *
+ * @param {{ fields?: Object[] }} config Card config.
+ * @return {Object} Field by name.
+ */
+export function fieldsByName({ fields = [] }) {
+	return Object.fromEntries(
+		fields
+			.flatMap((field) =>
+				'combo' === field.type ? field.fields || [] : [field]
+			)
+			.filter((field) => field.name)
+			.map((field) => [field.name, field])
+	);
+}
+
+/**
+ * A card's stored values, as the settings class sent them in its fields:
+ * under the card's option, or by field name for cards without one. Dotted
+ * names (`gallery.slug`) nest.
+ *
+ * @param {{ option?: string, fields?: Object[] }} config Card config.
+ * @return {Object} Values by option (or field name).
+ */
+export function cardDefaultValues({ option, fields = [] }) {
+	const values = {};
+	fields.flatMap(valueFields).forEach((field) => {
+		if (!field.name) {
+			return;
+		}
+		const path = option
+			? [option, ...field.name.split('.')]
+			: field.name.split('.');
+		assignAtPath(values, path, field.default ?? '');
+	});
+
+	return values;
 }
 
 /**

@@ -35,6 +35,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s) |
 | `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track |
 | `ExpandableRow` | Card row whose button (`aria-expanded`) reveals more settings |
+| `IconNote` | Help or status line led by an info icon, for row help and card notes |
 | `Matrix` | Checkbox grid with row and column headers, disabled and not-applicable cells and "Show N more" |
 
 At 782px and below (the wp-admin mobile breakpoint) `AdminPage` stacks the nav above the content.

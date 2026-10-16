@@ -231,6 +231,13 @@ class Modula_Admin_Assets {
 			'before'
 		);
 
+		// The site address the Galleries section shows in its example links.
+		wp_add_inline_script(
+			'modula-settings',
+			'window.modulaSettingsSite = ' . wp_json_encode( array( 'homeUrl' => home_url( '/' ) ) ) . ';',
+			'before'
+		);
+
 		$unavailable_on_localhost = class_exists( '\Modula\Ai\Ai_Helper' )
 			? \Modula\Ai\Ai_Helper::is_unavailable_on_localhost()
 			: false;
