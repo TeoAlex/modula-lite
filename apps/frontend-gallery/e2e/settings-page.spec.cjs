@@ -306,7 +306,15 @@ test('search finds a setting by name and lands on its section', async ({
 
 	// No match, then a cleared search brings the sections back.
 	await searchField(page).fill('zzzz');
-	await expect(nav(page).getByText('No setting matches')).toBeVisible();
+	// Shown in the results, and announced by the field's status region.
+	await expect(
+		nav(page)
+			.getByRole('paragraph')
+			.filter({ hasText: 'No setting matches' })
+	).toBeVisible();
+	await expect(nav(page).getByRole('status')).toHaveText(
+		'No setting matches'
+	);
 	await searchField(page).fill('');
 	await expect(
 		nav(page).getByRole('button', { name: 'Galleries', exact: true })
