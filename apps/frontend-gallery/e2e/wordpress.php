@@ -282,9 +282,12 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		$upload = wp_upload_dir();
 		$folder = $upload['basedir'] . '/' . $run;
 		// Only the Diagnostics and Debug-section fixture subtrees belong to this run; never touch the user's log.
+		// Admin requests under the moved uploads also create the folder-import staging
+		// folder (`Modula_Folder_Import_Path::STAGING_SUBDIR`, a class WP-CLI may not load);
+		// it is removed only while empty, so anything else keeps the recovery lock.
 		$remove_debug_root = static function ( $debug_root ) {
 			foreach ( array( '/modula/debug/modula-debug.jsonl', '/modula/debug/index.php', '/modula/debug/.htaccess' ) as $suffix ) { if ( is_file( $debug_root . $suffix ) ) { unlink( $debug_root . $suffix ); } }
-			foreach ( array( '/modula/debug', '/modula', '' ) as $suffix ) { if ( is_dir( $debug_root . $suffix ) ) { rmdir( $debug_root . $suffix ); } }
+			foreach ( array( '/modula/debug', '/modula', '/modula_folder_import', '' ) as $suffix ) { if ( is_dir( $debug_root . $suffix ) ) { rmdir( $debug_root . $suffix ); } }
 		};
 		$remove_debug_root( $folder . '/operations-debug' );
 		$remove_debug_root( $folder . '/settings-debug' );
