@@ -147,7 +147,7 @@ export function MigrateCard({ card }) {
 	return (
 		<CardFrame card={card}>
 			<SettingsRow
-				label={__('Gallery source', 'modula-best-grid-gallery')}
+				label={form.labels.source}
 				controlId={`${ID_PREFIX}-source`}
 			>
 				<Select
@@ -173,6 +173,7 @@ export function MigrateCard({ card }) {
 			{source ? (
 				<SourceRows
 					source={source}
+					labels={form.labels}
 					choices={choices}
 					results={results}
 					running={run.running}
@@ -197,6 +198,7 @@ export function MigrateCard({ card }) {
  *
  * @param {Object}   props
  * @param {Object}   props.source     Source from migrateForm().
+ * @param {Object}   props.labels     Row labels from migrateForm().
  * @param {Object}   props.choices    Source, selected galleries, delete choice.
  * @param {Object}   props.results    The source's import results by gallery.
  * @param {boolean}  props.running    An import is running.
@@ -205,6 +207,7 @@ export function MigrateCard({ card }) {
  */
 function SourceRows({
 	source,
+	labels,
 	choices,
 	results,
 	running,
@@ -218,7 +221,7 @@ function SourceRows({
 	return (
 		<>
 			<SettingsRow
-				label={__('Galleries to import', 'modula-best-grid-gallery')}
+				label={labels.galleries}
 				controlId={`${ID_PREFIX}-galleries`}
 				labelElement="span"
 				stacked
@@ -233,10 +236,7 @@ function SourceRows({
 				/>
 			</SettingsRow>
 			<SettingsRow
-				label={__(
-					'Delete source galleries after import',
-					'modula-best-grid-gallery'
-				)}
+				label={labels.deleteSource}
 				controlId={`${ID_PREFIX}-delete`}
 			>
 				<Toggle

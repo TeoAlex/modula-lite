@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { CopyField, SettingsRow, TextInput, rowHelpId } from 'admin-ui';
+import { fieldLabel } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
 import { currentSiteAddress } from '../page/site';
 import { useCardValues } from '../page/useCardValues';
@@ -34,7 +35,7 @@ export function AllGalleriesCard({ card }) {
 				/>
 			</SettingsRow>
 			<SettingsRow
-				label={__('Link parameter', 'modula-best-grid-gallery')}
+				label={fieldLabel(card.config, LINK_PARAMETER)}
 				controlId={parameterId}
 				help={
 					<>

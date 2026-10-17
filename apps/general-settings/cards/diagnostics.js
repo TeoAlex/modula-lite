@@ -46,11 +46,11 @@ function buttonRoute(button) {
 
 /**
  * The Debug log card's form from the Diagnostics subtab config: the
- * toggle's field name, the log status the server reports, and the Download
- * and Clear routes.
+ * toggle's field name and label, the log status the server reports, and the
+ * Download and Clear routes.
  *
  * @param {Object} config Card config.
- * @return {Object|null} `{ toggleName, log, download, clear }`, or null for
+ * @return {Object|null} `{ toggleName, toggleLabel, log, download, clear }`, or null for
  *         any other config (the card then falls back to the legacy fields).
  */
 export function debugLogForm(config) {
@@ -70,6 +70,7 @@ export function debugLogForm(config) {
 
 	return {
 		toggleName: toggle.name,
+		toggleLabel: decodedText(toggle.label),
 		log: {
 			isActive: true === log.active,
 			hasFile: true === log.has_file,

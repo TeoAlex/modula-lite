@@ -294,6 +294,18 @@ export function fieldsByName({ fields = [] }) {
 }
 
 /**
+ * A field's label as plain text: the name a card's row shows and search
+ * finds, defined once by the settings class.
+ *
+ * @param {{ fields?: Object[] }} config Card config.
+ * @param {string}                name   Field name.
+ * @return {string} The label; empty when the config has no such field.
+ */
+export function fieldLabel(config, name) {
+	return decodedText(fieldsByName(config)[name]?.label);
+}
+
+/**
  * A card's stored values, as the settings class sent them in its fields:
  * under the card's option, or by field name for cards without one. Dotted
  * names (`gallery.slug`) nest.

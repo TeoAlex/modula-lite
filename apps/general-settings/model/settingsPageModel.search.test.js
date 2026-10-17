@@ -39,7 +39,7 @@ const GALLERIES = {
 					{
 						type: 'options_toggle',
 						name: 'gallery.enable_rewrite',
-						label: 'Enable for Galleries',
+						label: 'Galleries get their own page',
 					},
 					{
 						type: 'paragraph',
@@ -57,7 +57,11 @@ const AI = {
 	label: 'AI',
 	cards: [
 		card('imageseo', 'Smart Captions', [
-			{ type: 'toggle', name: 'use_modula_ai', label: 'Use AI Features' },
+			{
+				type: 'toggle',
+				name: 'use_modula_ai',
+				label: 'Write alt text, titles and captions with AI',
+			},
 		]),
 	],
 };
@@ -67,7 +71,7 @@ const search = (query, groups = general(GALLERIES, AI)) =>
 
 describe('searchSettings', () => {
 	it('finds a card by part of its title, with its path', () => {
-		expect(search('caption')).toEqual([
+		expect(search('smart')).toEqual([
 			expect.objectContaining({
 				label: 'Smart Captions',
 				sectionId: 'ai',
@@ -76,10 +80,17 @@ describe('searchSettings', () => {
 		]);
 	});
 
+	it('lists a card before the settings it holds', () => {
+		expect(search('caption').map((result) => result.label)).toEqual([
+			'Smart Captions',
+			'Write alt text, titles and captions with AI',
+		]);
+	});
+
 	it('finds a setting by its label, inside combos too', () => {
-		expect(search('ENABLE FOR')).toEqual([
+		expect(search('OWN PAGE')).toEqual([
 			expect.objectContaining({
-				label: 'Enable for Galleries',
+				label: 'Galleries get their own page',
 				sectionId: 'galleries',
 				path: 'General / Galleries',
 			}),
@@ -102,7 +113,31 @@ describe('searchSettings', () => {
 	it('finds a section by its name, before what it holds', () => {
 		expect(search('galleries').map((result) => result.label)).toEqual([
 			'Galleries',
-			'Enable for Galleries',
+			'Galleries get their own page',
+		]);
+	});
+
+	it('finds an account by the name its row shows', () => {
+		const groups = general({
+			id: 'connections',
+			label: 'Connections',
+			cards: [
+				card('social_media', 'Accounts', [
+					{
+						id: 'instagram',
+						type: 'oauth',
+						label: 'Instagram',
+						title: 'Instagram',
+					},
+				]),
+			],
+		});
+
+		expect(search('insta', groups)).toEqual([
+			expect.objectContaining({
+				label: 'Instagram',
+				path: 'General / Connections',
+			}),
 		]);
 	});
 

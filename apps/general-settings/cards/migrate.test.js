@@ -63,7 +63,7 @@ function importerConfig(sources) {
 			{
 				type: 'toggle',
 				name: 'gallery_delete_source',
-				label: 'Gallery database entries',
+				label: 'Delete source galleries after import',
 				default: false,
 				conditions: [
 					{ field: 'gallery_source', comparison: '!==', value: '' },
@@ -125,6 +125,18 @@ describe('migrateForm', () => {
 			},
 		]);
 		expect(form.deleteSource).toBe(false);
+	});
+
+	it("names its rows with the importer's field labels", () => {
+		const form = migrateForm(
+			importerConfig({ foogallery: { galleries: [] } })
+		);
+
+		expect(form.labels).toEqual({
+			source: 'Gallery source',
+			galleries: 'Galleries to import',
+			deleteSource: 'Delete source galleries after import',
+		});
 	});
 
 	it("keeps the importer's reason when it could not list a source", () => {

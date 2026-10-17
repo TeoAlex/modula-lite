@@ -7,7 +7,7 @@ import {
 	rowHelpId,
 	rowLabelId,
 } from 'admin-ui';
-import { fieldsByName } from '../model/settingsPageModel';
+import { fieldLabel, fieldsByName } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
 import { LegacyCard } from '../page/LegacyCard';
 import { useCardValues } from '../page/useCardValues';
@@ -17,25 +17,11 @@ import { compressionChoices } from './compressionChoices';
 const TOGGLE_FIELD = 'enable_optimization';
 const ID_PREFIX = 'modula-image-compression';
 
-/**
- * The two compression types, each a segmented control.
- *
- * @return {Object[]} Field name, row label and control id.
- */
-function compressionTypes() {
-	return [
-		{
-			name: 'thumbnail_optimization',
-			label: __('Thumbnails', 'modula-best-grid-gallery'),
-			id: `${ID_PREFIX}-thumbnails`,
-		},
-		{
-			name: 'lightbox_optimization',
-			label: __('Lightbox', 'modula-best-grid-gallery'),
-			id: `${ID_PREFIX}-lightbox`,
-		},
-	];
-}
+// The two compression types, each a segmented control: field name and control id.
+const COMPRESSION_TYPES = [
+	{ name: 'thumbnail_optimization', id: `${ID_PREFIX}-thumbnails` },
+	{ name: 'lightbox_optimization', id: `${ID_PREFIX}-lightbox` },
+];
 
 /**
  * Image compression (Performance): the Compression toggle and, while it is
@@ -59,7 +45,7 @@ export function ImageCompressionCard({ card }) {
 	const isOn = values[TOGGLE_FIELD] === toggleField.trueValue;
 	const toggleId = `${ID_PREFIX}-enabled`;
 	const types = isOn
-		? compressionTypes().filter((type) => fields[type.name])
+		? COMPRESSION_TYPES.filter((type) => fields[type.name])
 		: [];
 	// The note sits inside the card under the last row, as in the design
 	// (not under the card like CardFrame's note), and describes every control.
@@ -74,7 +60,7 @@ export function ImageCompressionCard({ card }) {
 	return (
 		<CardFrame card={card}>
 			<SettingsRow
-				label={__('Compression', 'modula-best-grid-gallery')}
+				label={fieldLabel(card.config, TOGGLE_FIELD)}
 				controlId={toggleId}
 				help={lastRowId === toggleId ? note : null}
 			>
@@ -96,7 +82,7 @@ export function ImageCompressionCard({ card }) {
 			{types.map((type) => (
 				<SettingsRow
 					key={type.name}
-					label={type.label}
+					label={fieldLabel(card.config, type.name)}
 					controlId={type.id}
 					labelElement="span"
 					help={lastRowId === type.id ? note : null}

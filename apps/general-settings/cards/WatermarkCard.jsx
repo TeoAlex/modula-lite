@@ -9,7 +9,11 @@ import {
 	rowHelpId,
 	rowLabelId,
 } from 'admin-ui';
-import { fieldsByName, storedBoolean } from '../model/settingsPageModel';
+import {
+	fieldLabel,
+	fieldsByName,
+	storedBoolean,
+} from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
 import { LegacyCard } from '../page/LegacyCard';
 import {
@@ -64,19 +68,26 @@ export function WatermarkCard({ card }) {
 	const ids = Object.fromEntries(
 		Object.keys(FIELDS).map((key) => [key, `${ID_PREFIX}-${key}`])
 	);
+	// Row labels, by the same keys, as the settings class names the fields.
+	const labels = Object.fromEntries(
+		Object.entries(FIELDS).map(([key, name]) => [
+			key,
+			fieldLabel(card.config, name),
+		])
+	);
 	const marginField = fields[FIELDS.margin];
 	const margin = Number(values[FIELDS.margin]);
 
 	return (
 		<CardFrame card={card}>
 			<SettingsRow
-				label={__('Watermark image', 'modula-best-grid-gallery')}
+				label={labels.image}
 				controlId={ids.image}
 				labelElement="span"
 			>
 				<ImagePicker
 					src={preview.src}
-					alt={__('Watermark image', 'modula-best-grid-gallery')}
+					alt={labels.image}
 					chooseLabel={__('Choose image', 'modula-best-grid-gallery')}
 					replaceLabel={__('Replace', 'modula-best-grid-gallery')}
 					removeLabel={__('Remove', 'modula-best-grid-gallery')}
@@ -87,10 +98,7 @@ export function WatermarkCard({ card }) {
 					aria-labelledby={rowLabelId(ids.image)}
 				/>
 			</SettingsRow>
-			<SettingsRow
-				label={__('Position', 'modula-best-grid-gallery')}
-				controlId={ids.position}
-			>
+			<SettingsRow label={labels.position} controlId={ids.position}>
 				<Select
 					id={ids.position}
 					options={fields[FIELDS.position].options || []}
@@ -99,7 +107,7 @@ export function WatermarkCard({ card }) {
 				/>
 			</SettingsRow>
 			<SettingsRow
-				label={__('Margin', 'modula-best-grid-gallery')}
+				label={labels.margin}
 				controlId={ids.margin}
 				help={__(
 					'Space between the watermark and the edge of the image.',
@@ -116,10 +124,7 @@ export function WatermarkCard({ card }) {
 					aria-describedby={rowHelpId(ids.margin)}
 				/>
 			</SettingsRow>
-			<SettingsRow
-				label={__('Width', 'modula-best-grid-gallery')}
-				controlId={ids.width}
-			>
+			<SettingsRow label={labels.width} controlId={ids.width}>
 				<TextInput
 					id={ids.width}
 					type="number"
@@ -131,7 +136,7 @@ export function WatermarkCard({ card }) {
 				/>
 			</SettingsRow>
 			<SettingsRow
-				label={__('Height', 'modula-best-grid-gallery')}
+				label={labels.height}
 				controlId={ids.height}
 				help={__(
 					'In pixels. Set one to 0 to keep the proportions, or both to 0 to use the image’s own size.',
@@ -148,10 +153,7 @@ export function WatermarkCard({ card }) {
 				/>
 			</SettingsRow>
 			<SettingsRow
-				label={__(
-					'Keep the original images',
-					'modula-best-grid-gallery'
-				)}
+				label={labels.backup}
 				controlId={ids.backup}
 				help={__(
 					'Saves a copy of each image before the watermark is added, so you can restore the originals later.',

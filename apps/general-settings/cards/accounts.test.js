@@ -1,3 +1,9 @@
+/*
+ * The DOM decodes entities in server copy, as in wp-admin. A plain block
+ * comment: Jest reads the pragma from it, and it is not a JSDoc block.
+ *
+ * @jest-environment jsdom
+ */
 import { accountRows } from './accounts';
 
 const API = (path, action) => ({
@@ -31,6 +37,7 @@ function socialMedia({
 				id: 'instagram',
 				type: 'oauth',
 				provider: 'instagram',
+				label: 'Instagram',
 				title: 'Instagram',
 				status: {
 					connected: instagram,
@@ -50,6 +57,7 @@ function socialMedia({
 				id: 'youtube',
 				type: 'oauth',
 				provider: 'youtube',
+				label: 'YouTube',
 				title: 'YouTube',
 				status: {
 					connected: youtube,
@@ -82,6 +90,7 @@ function socialMedia({
 			{
 				id: 'vimeo_credentials',
 				type: 'credentials_group',
+				label: 'Vimeo',
 				title: 'Vimeo credentials',
 				oauth: {
 					status: {
@@ -114,21 +123,21 @@ function socialMedia({
 					{
 						type: 'text',
 						name: 'modula_video_vimeo_creds.client_id',
-						label: 'Vimeo Client ID',
+						label: 'Client ID',
 						default: clientId,
 						readonly: vimeo,
 					},
 					{
 						type: 'text',
 						name: 'modula_video_vimeo_creds.client_secret',
-						label: 'Vimeo Client Secret',
+						label: 'Client secret',
 						default: '',
 						readonly: vimeo,
 					},
 					{
 						type: 'text',
 						name: 'vimeo_redirect_uri',
-						label: 'Vimeo RedirectURI',
+						label: 'Redirect URI',
 						default: 'https://site.example/wp-admin/redirect',
 						readonly: true,
 					},
@@ -141,7 +150,7 @@ function socialMedia({
 }
 
 describe('accountRows', () => {
-	it('lists Instagram, YouTube and Vimeo with the design’s names and the server’s status', () => {
+	it('lists Instagram, YouTube and Vimeo with the server’s names and status', () => {
 		const rows = accountRows(socialMedia({ youtube: true }));
 
 		expect(
@@ -230,7 +239,19 @@ describe('accountRows', () => {
 		expect(accountRows(socialMedia())[0].locked).toBe(false);
 	});
 
-	it('gives Vimeo its app keys with the design’s labels, read-only while connected', () => {
+	it('names accounts and app keys by their translated server labels, as plain text', () => {
+		const config = socialMedia();
+		config.fields[0].label = 'Instagram &amp; Reels';
+		config.fields[2].label = 'Vimeo (Konto)';
+		config.fields[2].fields[1].label = 'Client-Geheimnis';
+		const rows = accountRows(config);
+
+		expect(rows[0].label).toBe('Instagram & Reels');
+		expect(rows[2].label).toBe('Vimeo (Konto)');
+		expect(rows[2].keys[1].label).toBe('Client-Geheimnis');
+	});
+
+	it('gives Vimeo its app keys with the server’s labels, read-only while connected', () => {
 		const keys = (state) =>
 			accountRows(socialMedia(state))[2].keys.map(
 				({ name, label, kind, readOnly }) => [

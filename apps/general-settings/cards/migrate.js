@@ -1,8 +1,10 @@
 import { __ } from '@wordpress/i18n';
+import { fieldLabel } from '../model/settingsPageModel';
 import { decodedText } from './serverText';
 
 // The importer's field names (`Modula_Importer::add_importer_tab()`).
 const SOURCE_FIELD = 'gallery_source';
+const GALLERIES_FIELD = 'galleries_to_import';
 const DELETE_FIELD = 'gallery_delete_source';
 const GALLERIES_TYPE = 'checkbox_group';
 const ERROR_TYPE = 'paragraph';
@@ -78,16 +80,17 @@ function sourceOption(option, fields) {
 
 /**
  * The Migrate card's form from the importer's subtab config: each source
- * (the select's placeholder left out) with its galleries, and the default
- * of "Delete source galleries after import".
+ * (the select's placeholder left out) with its galleries, the default of
+ * "Delete source galleries after import", and the rows' labels.
  *
  * @param {{ fields?: Object[] }} config Card config.
- * @return {{ sources: Object[], deleteSource: boolean }|null} The form, or
+ * @return {{ sources: Object[], deleteSource: boolean, labels: Object }|null} The form, or
  *         null when the config is not the importer's (no source select, or
  *         a source without its gallery list); the card then falls back to
  *         the legacy form.
  */
-export function migrateForm({ fields = [] }) {
+export function migrateForm(config) {
+	const { fields = [] } = config;
 	const select = fields.find(
 		(field) => SOURCE_FIELD === field.name && 'select' === field.type
 	);
@@ -103,7 +106,15 @@ export function migrateForm({ fields = [] }) {
 	}
 	const deleteField = fields.find((field) => DELETE_FIELD === field.name);
 
-	return { sources, deleteSource: true === deleteField?.default };
+	return {
+		sources,
+		deleteSource: true === deleteField?.default,
+		labels: {
+			source: fieldLabel(config, SOURCE_FIELD),
+			galleries: fieldLabel(config, GALLERIES_FIELD),
+			deleteSource: fieldLabel(config, DELETE_FIELD),
+		},
+	};
 }
 
 /**

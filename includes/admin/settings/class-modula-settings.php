@@ -798,7 +798,7 @@ class Modula_Settings {
 			array(
 				$this->build_options_toggle_field(
 					'gallery.enable_rewrite',
-					esc_html__( 'Enable for Galleries', 'modula-best-grid-gallery' ),
+					esc_html__( 'Galleries get their own page', 'modula-best-grid-gallery' ),
 					$enable_default,
 					self::DEFAULT_ENABLED,
 					self::DEFAULT_DISABLED,
@@ -806,7 +806,7 @@ class Modula_Settings {
 				),
 				$this->build_text_field(
 					'gallery.slug',
-					esc_html__( 'Gallery Slug', 'modula-best-grid-gallery' ),
+					esc_html__( 'Gallery slug', 'modula-best-grid-gallery' ),
 					$slug_default,
 					array(
 						'size'       => 'small',
@@ -846,7 +846,7 @@ class Modula_Settings {
 			array(
 				$this->build_options_toggle_field(
 					'album.enable_rewrite',
-					esc_html__( 'Enable for Albums', 'modula-best-grid-gallery' ),
+					esc_html__( 'Albums get their own page', 'modula-best-grid-gallery' ),
 					$enable_default,
 					self::DEFAULT_ENABLED,
 					self::DEFAULT_DISABLED,
@@ -854,7 +854,7 @@ class Modula_Settings {
 				),
 				$this->build_text_field(
 					'album.slug',
-					esc_html__( 'Album Slug', 'modula-best-grid-gallery' ),
+					esc_html__( 'Album slug', 'modula-best-grid-gallery' ),
 					$slug_default,
 					array(
 						'size'       => 'small',
@@ -920,7 +920,7 @@ class Modula_Settings {
 
 		return $this->build_options_toggle_field(
 			'enable_optimization',
-			'Compression',
+			esc_html__( 'Compression', 'modula-best-grid-gallery' ),
 			$default,
 			self::DEFAULT_ENABLED,
 			self::DEFAULT_DISABLED,
@@ -950,7 +950,7 @@ class Modula_Settings {
 			array(
 				$this->build_select_field(
 					'thumbnail_optimization',
-					'Thumbnail Compression',
+					esc_html__( 'Thumbnails', 'modula-best-grid-gallery' ),
 					$compression_options,
 					$thumbnail_default,
 					array(
@@ -968,7 +968,7 @@ class Modula_Settings {
 				),
 				$this->build_select_field(
 					'lightbox_optimization',
-					'Lightbox Compression',
+					esc_html__( 'Lightbox', 'modula-best-grid-gallery' ),
 					$compression_options,
 					$lightbox_default,
 					array(
@@ -1034,7 +1034,7 @@ class Modula_Settings {
 			'fields' => array(
 				$this->build_text_field(
 					self::OPTION_SHORTCODES,
-					esc_html__( 'Gallery link attribute', 'modula-best-grid-gallery' ),
+					esc_html__( 'Link parameter', 'modula-best-grid-gallery' ),
 					$shortcodes,
 					array(
 						'description' => sprintf(
@@ -1068,7 +1068,7 @@ class Modula_Settings {
 					self::FIELD_TYPE_IMAGE_SELECT,
 					'watermark_image',
 					array(
-						'label'        => esc_html__( 'Watermark Image', 'modula-best-grid-gallery' ),
+						'label'        => esc_html__( 'Watermark image', 'modula-best-grid-gallery' ),
 						'default'      => $watermark_image_id,
 						'src'          => $watermark_image_src,
 						'sanitization' => array( 'number' ),
@@ -1077,7 +1077,7 @@ class Modula_Settings {
 				$this->build_watermark_combo_fields( $watermark, $watermark_positions ),
 				$this->build_toggle_field(
 					'watermark_enable_backup',
-					esc_html__( 'Enable image backup', 'modula-best-grid-gallery' ),
+					esc_html__( 'Keep the original images', 'modula-best-grid-gallery' ),
 					isset( $watermark['watermark_enable_backup'] ) ? $watermark['watermark_enable_backup'] : '',
 					array(
 						'description' => esc_html__( 'Save original images (without watermark) in case you decide to delete the watermark from them you will be able to restore the original images to your gallery/media library.', 'modula-best-grid-gallery' ),
@@ -1107,7 +1107,7 @@ class Modula_Settings {
 			array(
 				$this->build_select_field(
 					'watermark_position',
-					esc_html__( 'Watermark Position', 'modula-best-grid-gallery' ),
+					esc_html__( 'Position', 'modula-best-grid-gallery' ),
 					$watermark_positions,
 					$position_default,
 					array( 'size' => 'small' )
@@ -1116,7 +1116,7 @@ class Modula_Settings {
 					self::FIELD_TYPE_RANGE_SELECT,
 					'watermark_margin',
 					array(
-						'label'        => esc_html__( 'Watermark Margin', 'modula-best-grid-gallery' ),
+						'label'        => esc_html__( 'Margin', 'modula-best-grid-gallery' ),
 						'default'      => $margin_default,
 						'min'          => 0,
 						'max'          => 50,
@@ -1180,7 +1180,7 @@ class Modula_Settings {
 				array(
 					'type'         => 'ia_radio',
 					'name'         => 'image_licensing',
-					'label'        => esc_html__( 'Choose license type', 'modula-best-grid-gallery' ),
+					'label'        => esc_html__( 'License', 'modula-best-grid-gallery' ),
 					'default'      => isset( $licensing['image_licensing'] ) ? $licensing['image_licensing'] : 'none',
 					'options'      => $licenses,
 					'sanitization' => array( 'enum' => array_column( $licenses, 'value' ) ),
@@ -1188,7 +1188,7 @@ class Modula_Settings {
 				array(
 					'type'         => 'toggle',
 					'name'         => 'display_with_description',
-					'label'        => esc_html__( 'Display licensing under gallery', 'modula-best-grid-gallery' ),
+					'label'        => esc_html__( 'Show the license under galleries', 'modula-best-grid-gallery' ),
 					'default'      => isset( $licensing['display_with_description'] ) ? $licensing['display_with_description'] : '',
 					'description'  => esc_html__( 'Enable this option to show image licensing attribution under each gallery for your website visitors. The selected license and the author/company info you add will be displayed below the gallery and included in the gallery’s code, helping visitors know the license conditions and allowing Google to identify images for copyright filtering.', 'modula-best-grid-gallery' ),
 					'sanitization' => array( 'bool' ),
@@ -1292,6 +1292,7 @@ class Modula_Settings {
 					'id'          => 'instagram',
 					'type'        => 'oauth',
 					'provider'    => 'instagram',
+					'label'       => esc_html__( 'Instagram', 'modula-best-grid-gallery' ),
 					'title'       => esc_html__( 'Instagram', 'modula-best-grid-gallery' ),
 					'description' => esc_html__( 'Connect Modula to your Instagram business account.', 'modula-best-grid-gallery' ),
 					'status'      => array(
@@ -1322,6 +1323,7 @@ class Modula_Settings {
 					'id'          => 'youtube',
 					'type'        => 'oauth',
 					'provider'    => 'youtube',
+					'label'       => esc_html__( 'YouTube', 'modula-best-grid-gallery' ),
 					'title'       => esc_html__( 'YouTube', 'modula-best-grid-gallery' ),
 					'description' => esc_html__( 'Connect Modula to your YouTube account.', 'modula-best-grid-gallery' ),
 					'status'      => array(
@@ -1359,6 +1361,8 @@ class Modula_Settings {
 				array(
 					'id'          => 'vimeo_credentials',
 					'type'        => 'credentials_group',
+					// The rebuilt card's row name, which search finds; `title` heads the legacy group.
+					'label'       => esc_html__( 'Vimeo', 'modula-best-grid-gallery' ),
 					'title'       => esc_html__( 'Vimeo credentials', 'modula-best-grid-gallery' ),
 					'description' => esc_html__( 'Add your Vimeo app keys to enable the connection.', 'modula-best-grid-gallery' ),
 					'oauth'       => array(
@@ -1389,7 +1393,7 @@ class Modula_Settings {
 						array(
 							'type'         => 'text',
 							'name'         => 'modula_video_vimeo_creds.client_id',
-							'label'        => esc_html__( 'Vimeo Client ID', 'modula-best-grid-gallery' ),
+							'label'        => esc_html__( 'Client ID', 'modula-best-grid-gallery' ),
 							'default'      => isset( $vimeo_creds['client_id'] ) ? $vimeo_creds['client_id'] : '',
 							'readonly'     => $vimeo_connected,
 							'sanitization' => array( 'text' ),
@@ -1397,7 +1401,7 @@ class Modula_Settings {
 						array(
 							'type'         => 'text',
 							'name'         => 'modula_video_vimeo_creds.client_secret',
-							'label'        => esc_html__( 'Vimeo Client Secret', 'modula-best-grid-gallery' ),
+							'label'        => esc_html__( 'Client secret', 'modula-best-grid-gallery' ),
 							'default'      => isset( $vimeo_creds['client_secret'] ) ? $vimeo_creds['client_secret'] : '',
 							'readonly'     => $vimeo_connected,
 							'sanitization' => array( 'text' ),
@@ -1405,7 +1409,7 @@ class Modula_Settings {
 						array(
 							'type'         => 'text',
 							'name'         => 'vimeo_redirect_uri',
-							'label'        => esc_html__( 'Vimeo RedirectURI', 'modula-best-grid-gallery' ),
+							'label'        => esc_html__( 'Redirect URI', 'modula-best-grid-gallery' ),
 							'default'      => $vimeo_redirect,
 							'readonly'     => true,
 							'sanitization' => array( 'url' ),
@@ -1550,7 +1554,7 @@ class Modula_Settings {
 		$fields = array(
 			$this->build_toggle_field(
 				'use_modula_ai',
-				esc_html__( 'Use AI Features', 'modula-best-grid-gallery' ),
+				esc_html__( 'Write alt text, titles and captions with AI', 'modula-best-grid-gallery' ),
 				$enabled,
 				array(
 					'disabled' => $unavailable,
@@ -1580,9 +1584,11 @@ class Modula_Settings {
 				),
 			)
 		);
+		// The legacy page never draws the key and language fields (their
+		// conditions never match); their labels name the Smart Captions rows.
 		$fields[] = $this->build_text_field(
 			'modula_ai_api_key',
-			'',
+			esc_html__( 'API key', 'modula-best-grid-gallery' ),
 			'',
 			array(
 				'conditions' => array(
@@ -1599,6 +1605,7 @@ class Modula_Settings {
 			self::FIELD_TYPE_SELECT,
 			'modula_ai_language',
 			array(
+				'label'        => esc_html__( 'Language', 'modula-best-grid-gallery' ),
 				'sanitization' => array( 'text' ),
 				'conditions'   => array(
 					array(

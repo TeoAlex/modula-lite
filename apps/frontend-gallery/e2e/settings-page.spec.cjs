@@ -295,14 +295,25 @@ test('search finds a setting by name and lands on its section', async ({
 	await expect(searchField(page)).toHaveValue('');
 	await expect(searchField(page)).toBeFocused();
 
-	// A field label, chosen with a click.
-	await searchField(page).fill('licensing under');
-	const licensing = searchResult(page, 'Display licensing under gallery');
+	// A field label as the card shows it, chosen with a click.
+	await searchField(page).fill('license under');
+	const licensing = searchResult(page, 'Show the license under galleries');
 	await expect(licensing).toContainText('General / Galleries');
 	await licensing.click();
 	await expectSection(page, 'Galleries');
 	await expect(searchField(page)).toHaveValue('');
 	await expect(card(page, 'Image licensing')).toBeVisible();
+
+	// Rows the cards name from the server's labels: a row shown only while
+	// Modula AI is on, and an account.
+	const shownNames = [
+		['api key', 'API key', 'General / AI'],
+		['insta', 'Instagram', 'General / Connections'],
+	];
+	for (const [query, name, sectionPath] of shownNames) {
+		await searchField(page).fill(query);
+		await expect(searchResult(page, name)).toContainText(sectionPath);
+	}
 
 	// No match, then a cleared search brings the sections back.
 	await searchField(page).fill('zzzz');

@@ -1,51 +1,21 @@
 import { __ } from '@wordpress/i18n';
+import { decodedText } from './serverText';
 
-/**
- * The accounts the Connections card knows, by the settings class's field id:
- * the field kind it must have and the design's name.
- *
- * @return {Object<string, { type: string, label: string }>} Accounts by field id.
- */
-function knownAccounts() {
-	return {
-		instagram: {
-			type: 'oauth',
-			label: __('Instagram', 'modula-best-grid-gallery'),
-		},
-		youtube: {
-			type: 'oauth',
-			label: __('YouTube', 'modula-best-grid-gallery'),
-		},
-		vimeo_credentials: {
-			type: 'credentials_group',
-			label: __('Vimeo', 'modula-best-grid-gallery'),
-		},
-	};
-}
+// The accounts the Connections card knows: the field type each must have,
+// by the settings class's field id. Their names are the fields' labels.
+const ACCOUNT_TYPES = {
+	instagram: 'oauth',
+	youtube: 'oauth',
+	vimeo_credentials: 'credentials_group',
+};
 
-/**
- * App key fields of a credentials group, by field name, with the design's
- * label and the control they need: a text input, a masked input, or a
- * read-only value with Copy.
- *
- * @return {Object<string, { label: string, kind: string }>} Keys by field name.
- */
-function knownKeys() {
-	return {
-		'modula_video_vimeo_creds.client_id': {
-			label: __('Client ID', 'modula-best-grid-gallery'),
-			kind: 'text',
-		},
-		'modula_video_vimeo_creds.client_secret': {
-			label: __('Client secret', 'modula-best-grid-gallery'),
-			kind: 'password',
-		},
-		vimeo_redirect_uri: {
-			label: __('Redirect URI', 'modula-best-grid-gallery'),
-			kind: 'copy',
-		},
-	};
-}
+// App key fields of a credentials group, by field name: the control each
+// needs (a text input, a masked input, or a read-only value with Copy).
+const KEY_KINDS = {
+	'modula_video_vimeo_creds.client_id': 'text',
+	'modula_video_vimeo_creds.client_secret': 'password',
+	vimeo_redirect_uri: 'copy',
+};
 
 /**
  * Whether the card can show every value of a field: an account it knows,
@@ -55,13 +25,10 @@ function knownKeys() {
  * @return {boolean} Whether the field fits.
  */
 function isKnownAccount(field) {
-	const accounts = knownAccounts();
-	const keys = knownKeys();
-
 	return (
-		Object.hasOwn(accounts, field.id) &&
-		accounts[field.id].type === field.type &&
-		(field.fields ?? []).every((key) => Object.hasOwn(keys, key.name))
+		Object.hasOwn(ACCOUNT_TYPES, field.id) &&
+		ACCOUNT_TYPES[field.id] === field.type &&
+		(field.fields ?? []).every((key) => Object.hasOwn(KEY_KINDS, key.name))
 	);
 }
 
@@ -72,12 +39,11 @@ function isKnownAccount(field) {
  * @return {Object[]} Keys: `{ name, label, kind, readOnly, stored }`.
  */
 function accountKeys(field) {
-	const keys = knownKeys();
-
 	return (field.fields ?? []).map((key) => ({
 		name: key.name,
-		...keys[key.name],
-		readOnly: 'copy' === keys[key.name].kind || true === key.readonly,
+		label: decodedText(key.label),
+		kind: KEY_KINDS[key.name],
+		readOnly: 'copy' === KEY_KINDS[key.name] || true === key.readonly,
 		stored: key.default ?? '',
 	}));
 }
@@ -150,17 +116,16 @@ function accountActions(oauth, connected) {
 /**
  * One account row.
  *
- * @param {Object} field   Account field.
- * @param {Object} account Known account.
+ * @param {Object} field Account field.
  * @return {Object} Row.
  */
-function accountRow(field, account) {
+function accountRow(field) {
 	const oauth = oauthOf(field);
 	const connected = true === oauth.status?.connected;
 
 	return {
 		id: field.id,
-		label: account.label,
+		label: decodedText(field.label),
 		connected,
 		status: connected
 			? oauth.status.textConnected
@@ -189,7 +154,6 @@ export function accountRows({ fields = [] }) {
 	if (!fields.every(isKnownAccount)) {
 		return null;
 	}
-	const accounts = knownAccounts();
 
-	return fields.map((field) => accountRow(field, accounts[field.id]));
+	return fields.map(accountRow);
 }

@@ -162,13 +162,7 @@ function DebugLogCard({ card, form }) {
 
 	return (
 		<CardFrame card={card}>
-			<SettingsRow
-				label={__(
-					'Record errors for support',
-					'modula-best-grid-gallery'
-				)}
-				controlId={TOGGLE_ID}
-			>
+			<SettingsRow label={form.toggleLabel} controlId={TOGGLE_ID}>
 				<Toggle
 					id={TOGGLE_ID}
 					checked={isOn}

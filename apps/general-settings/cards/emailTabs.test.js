@@ -1,3 +1,9 @@
+/*
+ * The DOM decodes entities in server copy, as in wp-admin. A plain block
+ * comment: Jest reads the pragma from it, and it is not a JSDoc block.
+ *
+ * @jest-environment jsdom
+ */
 import { emailTabs, hasUnsavedEdits } from './emailTabs';
 
 const TEST_API = {
@@ -5,6 +11,17 @@ const TEST_API = {
 	method: 'POST',
 	data: {},
 };
+
+/**
+ * A deep copy of a config (plain JSON). jsdom, which decodes the labels,
+ * has no structuredClone.
+ *
+ * @param {Object} config
+ * @return {Object} Copy.
+ */
+function cloneConfig(config) {
+	return JSON.parse(JSON.stringify(config));
+}
 
 /**
  * One template's fields as Pro sends them (`Email_Settings::get_subtab()`).
@@ -71,11 +88,11 @@ const PRO_CONFIG = {
 			label: 'From email',
 			group: 'sender',
 		},
-		{ type: 'text', name: 'reply_to', label: 'Reply-To', group: 'sender' },
+		{ type: 'text', name: 'reply_to', label: 'Reply-to', group: 'sender' },
 		{
 			type: 'image_select',
 			name: 'logo_id',
-			label: 'Email logo',
+			label: 'Logo',
 			src: 'https://site.example/logo.png',
 			group: 'sender',
 		},
@@ -109,7 +126,22 @@ describe('emailTabs', () => {
 		]);
 	});
 
-	it('gives Sender the design’s rows and the test email, without the server’s address preview', () => {
+	it('names Sender rows by their translated server labels, and keeps the templates’ short labels', () => {
+		const config = cloneConfig(PRO_CONFIG);
+		config.fields.find((field) => 'from_name' === field.name).label =
+			'Nom d&#039;expéditeur';
+		const [sender, invitation] = emailTabs(config);
+
+		expect(sender.rows[0].label).toBe("Nom d'expéditeur");
+		// Each template tab already names its email, so "Subject" and
+		// "Message" stay short (the server's labels say which email).
+		expect(invitation.rows.map((row) => row.label)).toEqual([
+			'Subject',
+			'Message',
+		]);
+	});
+
+	it('gives Sender the server’s rows and the test email, without the server’s address preview', () => {
 		const [sender] = emailTabs(PRO_CONFIG);
 
 		expect(
@@ -142,7 +174,7 @@ describe('emailTabs', () => {
 	});
 
 	it('keeps each row’s stored value, so the card can tell unsaved edits apart', () => {
-		const config = structuredClone(PRO_CONFIG);
+		const config = cloneConfig(PRO_CONFIG);
 		// fields[1] is from_name (fields[0] is the address preview).
 		config.fields[1].default = 'Studio';
 
@@ -153,7 +185,7 @@ describe('emailTabs', () => {
 	});
 
 	it('gives each template its subject, its body editor with the placeholders from its help, and Reset to default', () => {
-		const config = structuredClone(PRO_CONFIG);
+		const config = cloneConfig(PRO_CONFIG);
 		const [subject, body] = config.fields.filter(
 			(field) => 'invitation' === field.group
 		);
@@ -182,19 +214,19 @@ describe('emailTabs', () => {
 	});
 
 	it('returns null for a tab, field or field kind the card does not know', () => {
-		const withTab = structuredClone(PRO_CONFIG);
+		const withTab = cloneConfig(PRO_CONFIG);
 		withTab.submenu.options.push({ label: 'Reminder', value: 'reminder' });
-		const withField = structuredClone(PRO_CONFIG);
+		const withField = cloneConfig(PRO_CONFIG);
 		withField.fields.push({
 			type: 'toggle',
 			name: 'track_opens',
 			group: 'sender',
 		});
-		const wrongKind = structuredClone(PRO_CONFIG);
+		const wrongKind = cloneConfig(PRO_CONFIG);
 		wrongKind.fields[1].type = 'textarea';
-		const badRoute = structuredClone(PRO_CONFIG);
+		const badRoute = cloneConfig(PRO_CONFIG);
 		badRoute.fields[5].api = { method: 'POST' };
-		const twoButtons = structuredClone(PRO_CONFIG);
+		const twoButtons = cloneConfig(PRO_CONFIG);
 		twoButtons.fields.push({ ...PRO_CONFIG.fields[5], text: 'Preview' });
 
 		for (const config of [
@@ -209,7 +241,7 @@ describe('emailTabs', () => {
 	});
 
 	it('offers a button without a route as an action that cannot run (Lite’s placeholder)', () => {
-		const placeholder = structuredClone(PRO_CONFIG);
+		const placeholder = cloneConfig(PRO_CONFIG);
 		delete placeholder.fields[5].api;
 
 		expect(emailTabs(placeholder)[0].action.api).toBeNull();

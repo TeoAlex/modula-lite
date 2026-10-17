@@ -8,7 +8,7 @@ import {
 	rowHelpId,
 } from 'admin-ui';
 import { CardFrame } from '../page/CardFrame';
-import { fieldsByName } from '../model/settingsPageModel';
+import { fieldLabel, fieldsByName } from '../model/settingsPageModel';
 import { useCardValues } from '../page/useCardValues';
 
 // Prefix of the card's control ids.
@@ -41,7 +41,7 @@ export function ImageLicensingCard({ card }) {
 	return (
 		<CardFrame card={card}>
 			<SettingsRow
-				label={__('License', 'modula-best-grid-gallery')}
+				label={fieldLabel(card.config, 'image_licensing')}
 				controlId={`${ID_PREFIX}-license`}
 				help={__(
 					'Adds the chosen license, with the author and company, to the gallery’s code, so search engines know how the photos may be reused.',
@@ -61,7 +61,10 @@ export function ImageLicensingCard({ card }) {
 					title={__('License details', 'modula-best-grid-gallery')}
 				>
 					<SettingsRow
-						label={__('Author', 'modula-best-grid-gallery')}
+						label={fieldLabel(
+							card.config,
+							'image_licensing_author'
+						)}
 						controlId={`${ID_PREFIX}-author`}
 					>
 						<TextInput
@@ -73,7 +76,10 @@ export function ImageLicensingCard({ card }) {
 						/>
 					</SettingsRow>
 					<SettingsRow
-						label={__('Company', 'modula-best-grid-gallery')}
+						label={fieldLabel(
+							card.config,
+							'image_licensing_company'
+						)}
 						controlId={`${ID_PREFIX}-company`}
 					>
 						<TextInput
@@ -85,9 +91,9 @@ export function ImageLicensingCard({ card }) {
 						/>
 					</SettingsRow>
 					<SettingsRow
-						label={__(
-							'Show the license under galleries',
-							'modula-best-grid-gallery'
+						label={fieldLabel(
+							card.config,
+							'display_with_description'
 						)}
 						controlId={`${ID_PREFIX}-show`}
 					>

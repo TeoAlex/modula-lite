@@ -78,6 +78,7 @@ describe('debugLogForm', () => {
 
 		expect(form).toEqual({
 			toggleName: 'enabled',
+			toggleLabel: 'Record errors for support',
 			log: {
 				isActive: true,
 				hasFile: true,

@@ -6,15 +6,16 @@ import {
 	Toggle,
 	rowHelpId,
 } from 'admin-ui';
-import { fieldsByName } from '../model/settingsPageModel';
+import { fieldLabel, fieldsByName } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
 import { currentSiteAddress } from '../page/site';
 import { useCardValues } from '../page/useCardValues';
 import { exampleAddress } from './galleryExamples';
 
 /**
- * The two standalone page types: their option key, copy, the slug the
- * settings class falls back to, and a sample post name for the address.
+ * The two standalone page types: their option key, group title, the slug
+ * the settings class falls back to, and a sample post name for the address.
+ * Row labels come from the config fields.
  *
  * @return {Object[]} Page types.
  */
@@ -22,23 +23,13 @@ function pageTypes() {
 	return [
 		{
 			key: 'gallery',
-			toggleLabel: __(
-				'Galleries get their own page',
-				'modula-best-grid-gallery'
-			),
 			groupTitle: __('Gallery address', 'modula-best-grid-gallery'),
-			slugLabel: __('Gallery slug', 'modula-best-grid-gallery'),
 			fallbackSlug: 'modula-gallery',
 			sampleName: 'wedding-day',
 		},
 		{
 			key: 'album',
-			toggleLabel: __(
-				'Albums get their own page',
-				'modula-best-grid-gallery'
-			),
 			groupTitle: __('Album address', 'modula-best-grid-gallery'),
-			slugLabel: __('Album slug', 'modula-best-grid-gallery'),
 			fallbackSlug: 'modula-album',
 			sampleName: 'summer-2026',
 		},
@@ -51,11 +42,12 @@ function pageTypes() {
  *
  * @param {Object}   props
  * @param {Object}   props.type        Page type from pageTypes().
+ * @param {Object}   props.config      Card config, for the row labels.
  * @param {Object}   props.toggleField The type's `enable_rewrite` config field.
  * @param {Object}   props.current     The type's values (`enable_rewrite`, `slug`).
  * @param {Function} props.setValue    Card setter (name, value).
  */
-function PageTypeRows({ type, toggleField, current, setValue }) {
+function PageTypeRows({ type, config, toggleField, current, setValue }) {
 	const toggleId = `modula-standalone-${type.key}`;
 	const slugId = `modula-standalone-${type.key}-slug`;
 	const isOn = current.enable_rewrite === toggleField.trueValue;
@@ -68,7 +60,10 @@ function PageTypeRows({ type, toggleField, current, setValue }) {
 
 	return (
 		<>
-			<SettingsRow label={type.toggleLabel} controlId={toggleId}>
+			<SettingsRow
+				label={fieldLabel(config, `${type.key}.enable_rewrite`)}
+				controlId={toggleId}
+			>
 				<Toggle
 					id={toggleId}
 					checked={isOn}
@@ -85,7 +80,7 @@ function PageTypeRows({ type, toggleField, current, setValue }) {
 			{isOn ? (
 				<SettingsGroup title={type.groupTitle}>
 					<SettingsRow
-						label={type.slugLabel}
+						label={fieldLabel(config, `${type.key}.slug`)}
 						controlId={slugId}
 						help={
 							<>
@@ -128,6 +123,7 @@ export function StandalonePagesCard({ card }) {
 					<PageTypeRows
 						key={type.key}
 						type={type}
+						config={card.config}
 						toggleField={fields[`${type.key}.enable_rewrite`]}
 						current={values[type.key] ?? {}}
 						setValue={setValue}

@@ -25,6 +25,7 @@ import { LANGUAGES } from '../ai-settings/settings-form/languages';
 import { recordEdit } from '../context/actions';
 import useStateContext from '../context/useStateContext';
 import {
+	fieldLabel,
 	fieldsByName,
 	storedBoolean,
 	withPendingValues,
@@ -74,10 +75,7 @@ export function SmartCaptionsCard({ card }) {
 	return (
 		<CardFrame card={card}>
 			<SettingsRow
-				label={__(
-					'Write alt text, titles and captions with AI',
-					'modula-best-grid-gallery'
-				)}
+				label={fieldLabel(card.config, TOGGLE_FIELD)}
 				controlId={toggleId}
 				help={note}
 			>
@@ -92,7 +90,10 @@ export function SmartCaptionsCard({ card }) {
 			{isOn ? (
 				<>
 					<CaptionFieldsRow />
-					<AiSettingsRows isAvailable={isAvailable} />
+					<AiSettingsRows
+						config={card.config}
+						isAvailable={isAvailable}
+					/>
 					<FillMissingTextRow />
 					{/* Developer actions, kept from the legacy form unrestyled. */}
 					{isAiDebugMode() ? (
@@ -112,15 +113,17 @@ export function SmartCaptionsCard({ card }) {
  * options for the global Save, on top of the values the route returned.
  *
  * @param {Object}  props
+ * @param {Object}  props.config      Card config, for the row labels.
  * @param {boolean} props.isAvailable False on a local site.
  */
-function AiSettingsRows({ isAvailable }) {
+function AiSettingsRows({ config, isAvailable }) {
 	const { data, isLoading, isError } = useSettingsQuery();
 	const { state, dispatch } = useStateContext();
+	const keyLabel = fieldLabel(config, AI_API_KEY_OPTION);
 
 	if (isLoading) {
 		return (
-			<KeyStatusRow>
+			<KeyStatusRow label={keyLabel}>
 				<Skeleton width={320} height={42} />
 			</KeyStatusRow>
 		);
@@ -128,7 +131,7 @@ function AiSettingsRows({ isAvailable }) {
 
 	if (isError) {
 		return (
-			<KeyStatusRow>
+			<KeyStatusRow label={keyLabel}>
 				<IconNote>
 					{__(
 						'Your API key and credits could not be loaded. Reload the page to try again.',
@@ -156,7 +159,7 @@ function AiSettingsRows({ isAvailable }) {
 	return (
 		<>
 			<SettingsRow
-				label={__('API key', 'modula-best-grid-gallery')}
+				label={keyLabel}
 				controlId={KEY_ID}
 				description={
 					isAvailable ? (
@@ -184,7 +187,7 @@ function AiSettingsRows({ isAvailable }) {
 				/>
 			</SettingsRow>
 			<SettingsRow
-				label={__('Language', 'modula-best-grid-gallery')}
+				label={fieldLabel(config, AI_LANGUAGE_OPTION)}
 				controlId={languageId}
 				help={__(
 					'Modula AI writes the text in this language.',
@@ -209,15 +212,12 @@ function AiSettingsRows({ isAvailable }) {
  * The API key row while its value cannot be shown (loading or failed).
  *
  * @param {Object}                    props
+ * @param {string}                    props.label    The API key row's label.
  * @param {import('react').ReactNode} props.children
  */
-function KeyStatusRow({ children }) {
+function KeyStatusRow({ label, children }) {
 	return (
-		<SettingsRow
-			label={__('API key', 'modula-best-grid-gallery')}
-			controlId={KEY_ID}
-			labelElement="span"
-		>
+		<SettingsRow label={label} controlId={KEY_ID} labelElement="span">
 			{children}
 		</SettingsRow>
 	);

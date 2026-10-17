@@ -129,7 +129,7 @@ class Modula_Importer {
 				array(
 					'type'        => 'toggle',
 					'name'        => 'gallery_delete_source',
-					'label'       => esc_html__( 'Gallery database entries', 'modula-best-grid-gallery' ),
+					'label'       => esc_html__( 'Delete source galleries after import', 'modula-best-grid-gallery' ),
 					'default'     => false,
 					'conditions'  => array(
 						array(

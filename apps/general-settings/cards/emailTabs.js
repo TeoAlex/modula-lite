@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { valueAtPath } from '../model/settingsPageModel';
 import { placeholdersIn } from './emailTemplate';
+import { decodedText } from './serverText';
 
 /**
  * The Email tabs the card knows, by the server's submenu value, with the
@@ -30,11 +31,12 @@ function knownTabs() {
 
 /**
  * The rows a tab can show, by field name: the field kind the server must
- * send, the design's label, the control, and whether the server's help
- * stays. Sender has its own fields and, as in the design, no help; each
- * template has `{tab}.subject`, whose help states a fact the design leaves
- * out (the recipient), and `{tab}.body`, whose help lists the placeholders
- * the editor offers as Insert chips.
+ * send, the control, and whether the server's help stays. Sender has its own
+ * fields, named by their server labels and, as in the design, without help.
+ * Each template has `{tab}.subject`, whose help states a fact the design
+ * leaves out (the recipient), and `{tab}.body`, whose help lists the
+ * placeholders the editor offers as Insert chips. Their labels stay short:
+ * the tab names the email, which the server's labels repeat for search.
  *
  * @param {string} tab Tab value.
  * @return {Object<string, Object>} Rows by field name.
@@ -42,30 +44,17 @@ function knownTabs() {
 function knownRows(tab) {
 	if ('sender' === tab) {
 		return {
-			from_name: {
-				type: 'text',
-				label: __('From name', 'modula-best-grid-gallery'),
-				kind: 'text',
-			},
-			from_email: {
-				type: 'text',
-				label: __('From email', 'modula-best-grid-gallery'),
-				kind: 'email',
-			},
+			from_name: { type: 'text', kind: 'text' },
+			from_email: { type: 'text', kind: 'email' },
 			reply_to: {
 				type: 'text',
-				label: __('Reply-to', 'modula-best-grid-gallery'),
 				kind: 'email',
 				placeholder: __(
 					'Same as From email',
 					'modula-best-grid-gallery'
 				),
 			},
-			logo_id: {
-				type: 'image_select',
-				label: __('Logo', 'modula-best-grid-gallery'),
-				kind: 'logo',
-			},
+			logo_id: { type: 'image_select', kind: 'logo' },
 		};
 	}
 
@@ -174,6 +163,8 @@ function tabRow(field, known) {
 	return {
 		name: field.name,
 		...row,
+		// The server's label, unless the known row has its own (templates).
+		label: row.label ?? decodedText(field.label),
 		src: field.src ?? null,
 		stored: field.default ?? '',
 		// Lite adds Pro's default subject and body to Pro's fields.
