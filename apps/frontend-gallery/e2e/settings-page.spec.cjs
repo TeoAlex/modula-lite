@@ -248,6 +248,99 @@ test('leaving with unsaved changes asks the browser to confirm', async ({
 	await expect(authorField).toHaveValue(saved);
 });
 
+// Search (ticket 19).
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @return {import('@playwright/test').Locator} The nav search field.
+ */
+function searchField(page) {
+	return nav(page).getByRole('searchbox', { name: 'Find a setting' });
+}
+
+/**
+ * A search result by its setting name; its text ends with the path.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          name Setting name.
+ * @return {import('@playwright/test').Locator} Result button.
+ */
+function searchResult(page, name) {
+	return nav(page)
+		.getByRole('list', { name: 'Matching settings' })
+		.getByRole('button')
+		.filter({ has: page.getByText(name, { exact: true }) });
+}
+
+test('search finds a setting by name and lands on its section', async ({
+	page,
+	evidence,
+}) => {
+	await openSettings(page, '&section=galleries');
+
+	// A card title, chosen with the keyboard.
+	await searchField(page).fill('caption');
+	const captions = searchResult(page, 'Smart Captions');
+	await expect(captions).toContainText('General / AI');
+	// Results replace the section list while searching.
+	await expect(
+		nav(page).getByRole('button', { name: 'Galleries', exact: true })
+	).toHaveCount(0);
+	await evidence.capture(page, 'settings-search-results-1440');
+	await searchField(page).press('Tab');
+	await expect(captions.first()).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expectSection(page, 'AI');
+	expect(new URL(page.url()).searchParams.get('section')).toBe('ai');
+	await expect(searchField(page)).toHaveValue('');
+	await expect(searchField(page)).toBeFocused();
+
+	// A field label, chosen with a click.
+	await searchField(page).fill('licensing under');
+	const licensing = searchResult(page, 'Display licensing under gallery');
+	await expect(licensing).toContainText('General / Galleries');
+	await licensing.click();
+	await expectSection(page, 'Galleries');
+	await expect(searchField(page)).toHaveValue('');
+	await expect(card(page, 'Image licensing')).toBeVisible();
+
+	// No match, then a cleared search brings the sections back.
+	await searchField(page).fill('zzzz');
+	await expect(nav(page).getByText('No setting matches')).toBeVisible();
+	await searchField(page).fill('');
+	await expect(
+		nav(page).getByRole('button', { name: 'Galleries', exact: true })
+	).toHaveAttribute('aria-current', 'page');
+
+	// The stacked layout keeps the results usable.
+	await page.setViewportSize({ width: 782, height: 900 });
+	await searchField(page).fill('caption');
+	await expect(searchResult(page, 'Smart Captions')).toBeVisible();
+	await evidence.capture(page, 'settings-search-results-782');
+});
+
+async function searchProCardsCase({ page }) {
+	await openSettings(page, '&section=ai');
+	const proCards = [
+		['guardian', 'Image Guardian', 'Protection'],
+		['new gall', 'New galleries', 'Galleries'],
+	];
+	for (const [query, name, section] of proCards) {
+		await searchField(page).fill(query);
+		const result = searchResult(page, name);
+		await expect(result).toContainText(`General / ${section}`);
+		await result.click();
+		await expectSection(page, section);
+		await expect(card(page, name)).toBeVisible();
+	}
+}
+
+// Image Guardian and New galleries are Pro's cards.
+test.describe('Search with Pro', () => {
+	test.skip('pro' !== mode, 'Needs Compatible Pro.');
+	test('search finds the cards Pro adds', searchProCardsCase);
+});
+
 // Galleries section (ticket 08).
 
 function card(page, title) {
