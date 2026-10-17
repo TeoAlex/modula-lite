@@ -99,18 +99,21 @@ class Modula_Importer {
 			}
 
 			$galleries_fields[] = array(
-				'type'       => 'checkbox_group',
-				'name'       => 'galleries_to_import',
-				'label'      => esc_html__( 'Galleries to import', 'modula-best-grid-gallery' ),
-				'options'    => isset( $gallery['data'] ) ? $gallery['data'] : array(),
-				'conditions' => array(
+				'type'             => 'checkbox_group',
+				'name'             => 'galleries_to_import',
+				'label'            => esc_html__( 'Galleries to import', 'modula-best-grid-gallery' ),
+				'options'          => isset( $gallery['data'] ) ? $gallery['data'] : array(),
+				'conditions'       => array(
 					array(
 						'field'      => 'gallery_source',
 						'comparison' => '===',
 						'value'      => $slug,
 					),
 				),
-				'nonce'      => wp_create_nonce( 'modula-importer' ),
+				'nonce'            => wp_create_nonce( 'modula-importer' ),
+				// Whether the source records its imported galleries (the
+				// migrators do; the WP Core importer has no such action).
+				'records_imported' => (bool) has_action( 'wp_ajax_modula_importer_' . $slug . '_gallery_imported_update' ),
 			);
 		}
 

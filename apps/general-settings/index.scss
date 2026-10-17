@@ -52,6 +52,78 @@
 		padding: 0 var(--modula-admin-row-padding-x) 16px;
 	}
 
+	// Migrate: the galleries to import, and the Import action.
+	.modula-settings-migrate__tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 12px;
+	}
+
+	.modula-settings-migrate__list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		max-height: 300px;
+		margin: 0;
+		padding: 12px;
+		overflow-y: auto;
+		border: 1px solid var(--modula-admin-border-field);
+		border-radius: var(--modula-admin-radius-md);
+		list-style: none;
+	}
+
+	.modula-settings-migrate__item {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 12px;
+		margin: 0;
+	}
+
+	.modula-settings-migrate__status {
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+
+		&.is-imported {
+			color: var(--modula-admin-success);
+		}
+
+		&.is-error {
+			color: var(--modula-admin-danger);
+		}
+	}
+
+	.modula-settings-migrate__empty {
+		margin: 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	.modula-settings-migrate__action {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+		padding: var(--modula-admin-row-padding-y) var(--modula-admin-row-padding-x);
+
+		.modula-settings-card-notice {
+			flex-basis: 100%;
+			padding: 0;
+		}
+	}
+
+	.modula-settings-migrate__progress {
+		margin: 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+
+		&:empty {
+			display: none;
+		}
+	}
+
 	// AI assistants (Direct MCP connections).
 	.modula-settings-requirement {
 		display: flex;

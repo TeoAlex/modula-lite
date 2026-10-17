@@ -5,6 +5,7 @@ import { EmailCard } from '../cards/EmailCard';
 import { ImageCompressionCard } from '../cards/ImageCompressionCard';
 import { ImageGuardianCard } from '../cards/ImageGuardianCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
+import { MigrateCard } from '../cards/MigrateCard';
 import { NewGalleriesCard } from '../cards/NewGalleriesCard';
 import { RolesCard } from '../cards/RolesCard';
 import { ShareByEmailCard } from '../cards/ShareByEmailCard';
@@ -31,6 +32,7 @@ const REBUILT_CARDS = {
 	roles: RolesCard,
 	social_media: ConnectionsCard,
 	image_proofing: EmailCard,
+	migrate: MigrateCard,
 };
 
 /**
