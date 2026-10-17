@@ -15,6 +15,7 @@ import {
 	Toast,
 } from 'admin-ui';
 import { useTabsQuery } from './query/useTabsQuery';
+import { NotificationsBell } from './page/NotificationsBell';
 import { SectionCards } from './page/SectionCards';
 import { useGlobalSave } from './page/useGlobalSave';
 import { useSectionAddress } from './page/useSectionAddress';
@@ -88,7 +89,9 @@ export default function SettingsPage() {
 			title={__('Settings', 'modula-best-grid-gallery')}
 			saveState={saveState}
 			onSave={save}
-		/>
+		>
+			<NotificationsBell />
+		</PageHeader>
 	);
 	const searchField = isPending ? null : (
 		<SearchField

@@ -194,14 +194,36 @@ class Modula_Admin_Assets {
 		wp_enqueue_style( 'modula-edit-style', MODULA_URL . 'assets/css/admin/edit' . $suffix . '.css', null, MODULA_LITE_VERSION );
 	}
 
-	public function general_settings_page_scripts() {
+	/**
+	 * Whether the current admin screen is Modula Settings.
+	 *
+	 * @return bool
+	 */
+	private function is_general_settings_screen() {
 		$screen = get_current_screen();
 
-		if ( 'modula-gallery' !== $screen->post_type ) {
+		return $screen
+			&& 'modula-gallery' === $screen->post_type
+			&& 'modula-gallery_page_modula' === $screen->base;
+	}
+
+	/**
+	 * On Modula Settings the header bell shows the WPChill notifications, so
+	 * the floating WPChill bubble would repeat them.
+	 *
+	 * @return void
+	 */
+	public function hide_wpchill_notification_bubble() {
+		if ( ! $this->is_general_settings_screen() ) {
 			return;
 		}
 
-		if ( 'modula-gallery_page_modula' !== $screen->base ) {
+		wp_dequeue_script( 'wpchill-notification-system' );
+		wp_dequeue_style( 'wpchill-notification-system' );
+	}
+
+	public function general_settings_page_scripts() {
+		if ( ! $this->is_general_settings_screen() ) {
 			return;
 		}
 
@@ -231,6 +253,16 @@ class Modula_Admin_Assets {
 			'window.modulaSettingsSite = ' . wp_json_encode( array( 'homeUrl' => home_url( '/' ) ) ) . ';',
 			'before'
 		);
+
+		// The header bell's avatar. Its notifications come from the WPChill
+		// notification center, so there is no bell without it.
+		if ( class_exists( 'WPChill_Notifications' ) ) {
+			wp_add_inline_script(
+				'modula-settings',
+				'window.modulaSettingsNotifications = ' . wp_json_encode( array( 'iconUrl' => MODULA_URL . 'includes/admin/wpchill/icons/wpchill-logo.jpg' ) ) . ';',
+				'before'
+			);
+		}
 
 		$unavailable_on_localhost = class_exists( '\Modula\Ai\Ai_Helper' )
 			? \Modula\Ai\Ai_Helper::is_unavailable_on_localhost()

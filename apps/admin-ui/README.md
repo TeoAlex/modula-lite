@@ -43,6 +43,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Notice` | Tinted message inside a card: `warning` (amber) or `error` |
 | `Steps` | Numbered instructions; each child is one step |
 | `Disclosure` | Text button with a chevron that shows or hides the content under it (`aria-expanded`) |
+| `NotificationCenter` | Header bell (avatar and count) with an off-canvas dialog of notifications: open one for its message and actions, Dismiss, Dismiss all, "You’re all caught up"; focus stays inside, Escape closes. The caller owns the data |
 
 `CopyField` takes `multiline` for commands and config files.
 

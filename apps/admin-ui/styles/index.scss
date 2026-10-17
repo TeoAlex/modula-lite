@@ -32,4 +32,5 @@
 	@include meta.load-css('../notice/notice');
 	@include meta.load-css('../steps/steps');
 	@include meta.load-css('../disclosure/disclosure');
+	@include meta.load-css('../notification-center/notification-center');
 }

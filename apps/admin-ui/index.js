@@ -41,3 +41,4 @@ export { TokenPicker } from './token-picker/TokenPicker';
 export { Notice } from './notice/Notice';
 export { Steps } from './steps/Steps';
 export { Disclosure } from './disclosure/Disclosure';
+export { NotificationCenter } from './notification-center/NotificationCenter';

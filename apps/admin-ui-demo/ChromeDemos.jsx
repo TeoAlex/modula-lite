@@ -10,6 +10,7 @@ import {
 	Nav,
 	NavHeading,
 	NavItem,
+	NotificationCenter,
 	PageHeader,
 	SearchField,
 	SearchResults,
@@ -425,6 +426,62 @@ export function HeaderStates() {
 				</div>
 			</DemoState>
 		</div>
+	);
+}
+
+// A stand-in avatar; Modula Settings shows the WPChill bear.
+const DEMO_AVATAR =
+	'data:image/svg+xml,' +
+	encodeURIComponent(
+		'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" fill="#f25c3b"/><circle cx="17" cy="17" r="9" fill="#fff"/></svg>'
+	);
+
+const DEMO_NOTIFICATIONS = [
+	{
+		id: 'hybrid',
+		title: 'Custom URL tile links after Modula 3.0',
+		meta: 'Modula · 1 hour ago',
+		body: '3 Beta galleries still use Open in lightbox with Custom URLs.',
+		dismissible: false,
+		actions: <Button variant="primary">Fix links</Button>,
+	},
+	{
+		id: 'import',
+		title: 'Import process completed.',
+		meta: 'Modula · 2 days ago',
+		dismissible: true,
+	},
+];
+
+export function NotificationStates() {
+	const [notifications, setNotifications] = useState(DEMO_NOTIFICATIONS);
+
+	return (
+		<DemoStates>
+			<DemoState label="Live: open the bell; Dismiss, Dismiss all">
+				<div className="modula-admin-demo__frame">
+					<PageHeader
+						title="Settings"
+						saveState="saved"
+						onSave={() => {}}
+					>
+						<NotificationCenter
+							iconSrc={DEMO_AVATAR}
+							notifications={notifications}
+							onDismiss={(id) =>
+								setNotifications((current) =>
+									current.filter((item) => item.id !== id)
+								)
+							}
+							onDismissAll={() => setNotifications([])}
+						/>
+					</PageHeader>
+				</div>
+				<Button onClick={() => setNotifications(DEMO_NOTIFICATIONS)}>
+					Restore the samples
+				</Button>
+			</DemoState>
+		</DemoStates>
 	);
 }
 

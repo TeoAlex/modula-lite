@@ -29,6 +29,7 @@ import {
 	HeaderStates,
 	MatrixStates,
 	NavStates,
+	NotificationStates,
 	PageExample,
 	TabsStates,
 	ToastStates,
@@ -776,6 +777,12 @@ export function DemoPage() {
 			</DemoSection>
 			<DemoSection title="Page header">
 				<HeaderStates />
+			</DemoSection>
+			<DemoSection
+				title="Notifications"
+				description="The header bell and its off-canvas panel. Focus moves to Close and stays in the panel; Escape closes it and returns focus to the bell."
+			>
+				<NotificationStates />
 			</DemoSection>
 			<DemoSection title="Nav and search">
 				<NavStates />
