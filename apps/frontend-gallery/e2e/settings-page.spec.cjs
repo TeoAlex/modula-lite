@@ -248,6 +248,33 @@ test('leaving with unsaved changes asks the browser to confirm', async ({
 	await expect(authorField).toHaveValue(saved);
 });
 
+// Release gate (ticket 22): every section at each review viewport, WP menu
+// folded, for the final review.
+test('release gate: every section at 1440, 2560 and 782', async ({ page }) => {
+	const viewports = [
+		[1440, 900],
+		[2560, 1440],
+		[782, 900],
+	];
+	for (const [width, height] of viewports) {
+		await page.setViewportSize({ width, height });
+		await openSettings(page);
+		const labels = await nav(page).getByRole('button').allTextContents();
+		for (const label of labels) {
+			await nav(page)
+				.getByRole('button', { name: label, exact: true })
+				.click();
+			await expectSection(page, label);
+			const section = new URL(page.url()).searchParams.get('section');
+			// Full page, unlike evidence.capture, so long sections show whole.
+			await page.screenshot({
+				path: test.info().outputPath(`gate-${section}-${width}.png`),
+				fullPage: true,
+			});
+		}
+	}
+});
+
 // Search (ticket 19).
 
 /**
