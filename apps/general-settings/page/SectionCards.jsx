@@ -1,6 +1,7 @@
 import { AiAssistantsCard } from '../cards/ai-assistants/AiAssistantsCard';
 import { AllGalleriesCard } from '../cards/AllGalleriesCard';
 import { ConnectionsCard } from '../cards/ConnectionsCard';
+import { DiagnosticsCard } from '../cards/DiagnosticsCard';
 import { EmailCard } from '../cards/EmailCard';
 import { ImageCompressionCard } from '../cards/ImageCompressionCard';
 import { ImageGuardianCard } from '../cards/ImageGuardianCard';
@@ -33,6 +34,7 @@ const REBUILT_CARDS = {
 	social_media: ConnectionsCard,
 	image_proofing: EmailCard,
 	migrate: MigrateCard,
+	diagnostics: DiagnosticsCard,
 };
 
 /**

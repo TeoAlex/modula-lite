@@ -2,21 +2,8 @@ import { Button, Spinner } from '@wordpress/components';
 import { useApiCall } from '../query/useApiCall';
 import { useState, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { downloadDebugLog } from '../page/downloadDebugLog';
 import styles from './ButtonField.module.scss';
-
-function triggerBrowserDownload(filename, body) {
-	const blob = new Blob([body ?? ''], {
-		type: 'application/x-ndjson;charset=utf-8',
-	});
-	const url = URL.createObjectURL(blob);
-	const link = document.createElement('a');
-	link.href = url;
-	link.download = filename || 'modula-debug.jsonl';
-	document.body.appendChild(link);
-	link.click();
-	link.remove();
-	URL.revokeObjectURL(url);
-}
 
 export default function ButtonField({ field, variant = 'primary' }) {
 	const [loading, setLoading] = useState(false);
@@ -53,7 +40,7 @@ export default function ButtonField({ field, variant = 'primary' }) {
 			}
 
 			if (field.api?.download && response) {
-				triggerBrowserDownload(response.filename, response.body);
+				downloadDebugLog(response.filename, response.body);
 			}
 
 			if (field.reload) {

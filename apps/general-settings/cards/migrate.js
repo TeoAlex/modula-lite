@@ -1,5 +1,5 @@
-import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
+import { decodedText } from './serverText';
 
 // The importer's field names (`Modula_Importer::add_importer_tab()`).
 const SOURCE_FIELD = 'gallery_source';
@@ -13,14 +13,6 @@ const CHUNK_SIZE = 5;
 // Chunks asked for one gallery before it fails (10,000 images), in case a
 // migrator never reports the end of its images.
 const MAX_CHUNKS = 2000;
-
-/**
- * @param {*} html Server text, HTML-escaped.
- * @return {string} The text, decoded.
- */
-function decodedText(html) {
-	return decodeEntities(String(html ?? ''));
-}
 
 /**
  * The source a field belongs to: the importer shows each source's fields

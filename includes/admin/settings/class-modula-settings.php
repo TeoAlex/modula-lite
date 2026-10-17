@@ -1654,18 +1654,21 @@ class Modula_Settings {
 		$status = $log->get_status();
 		$active = ! empty( $status['active'] );
 
-		$size_label = ! empty( $status['has_file'] )
-			? size_format( max( 0, (int) $status['size'] ), 2 )
-			: esc_html__( 'empty', 'modula-best-grid-gallery' );
+		$has_file   = ! empty( $status['has_file'] );
+		$file_size  = $has_file ? size_format( max( 0, (int) $status['size'] ), 2 ) : '';
+		$size_label = $has_file ? $file_size : esc_html__( 'empty', 'modula-best-grid-gallery' );
+		$expires    = ( $active && ! empty( $status['expires_at'] ) )
+			? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $status['expires_at'] )
+			: '';
 
-		if ( $active && ! empty( $status['expires_at'] ) ) {
+		if ( '' !== $expires ) {
 			/* translators: 1: local datetime when logging auto-disables, 2: current log size label */
 			$status_text = sprintf(
 				esc_html__( 'Logging is active until %1$s. Log size: %2$s. This is the Modula Debug Log, not WordPress WP_DEBUG / debug.log.', 'modula-best-grid-gallery' ),
-				esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $status['expires_at'] ) ),
+				esc_html( $expires ),
 				esc_html( $size_label )
 			);
-		} elseif ( ! empty( $status['has_file'] ) ) {
+		} elseif ( $has_file ) {
 			/* translators: %s: current log size label */
 			$status_text = sprintf(
 				esc_html__( 'Logging is off. A previous Modula Debug Log file is still available to download (size: %s). This is not WordPress WP_DEBUG / debug.log.', 'modula-best-grid-gallery' ),
@@ -1677,6 +1680,16 @@ class Modula_Settings {
 
 		return array(
 			'option' => Modula_Debug_Log::OPTION_KEY,
+			// The Debug log card writes its own status line from this. The status
+			// paragraph below says the same for the legacy fields (LegacyCard
+			// fallback) until ticket 21 removes them.
+			'log'    => array(
+				'active'        => $active,
+				'has_file'      => $has_file,
+				'size_label'    => $file_size,
+				'expires_label' => $expires,
+				'ttl_days'      => Modula_Debug_Log::TTL_DAYS,
+			),
 			'fields' => array(
 				$this->build_paragraph_field(
 					'modula_debug_log_intro',
@@ -1685,7 +1698,7 @@ class Modula_Settings {
 				),
 				$this->build_toggle_field(
 					'enabled',
-					esc_html__( 'Enable Modula Debug Log', 'modula-best-grid-gallery' ),
+					esc_html__( 'Record errors for support', 'modula-best-grid-gallery' ),
 					$active,
 					array(
 						'description' => esc_html__( 'Stays on for about 7 days, then stops writing automatically. The file is kept until you Clear it.', 'modula-best-grid-gallery' ),
@@ -1698,12 +1711,13 @@ class Modula_Settings {
 				),
 				array(
 					'type'           => 'button',
+					'name'           => 'modula_debug_log_download',
 					'text'           => esc_html__( 'Download log', 'modula-best-grid-gallery' ),
 					'loadingText'    => esc_html__( 'Preparing…', 'modula-best-grid-gallery' ),
 					'successMessage' => esc_html__( 'Download started.', 'modula-best-grid-gallery' ),
 					'errorMessage'   => esc_html__( 'Could not download the Modula Debug Log.', 'modula-best-grid-gallery' ),
 					'variant'        => 'secondary',
-					'disabled'       => empty( $status['has_file'] ),
+					'disabled'       => ! $has_file,
 					'api'            => array(
 						'path'     => '/modula-best-grid-gallery/v1/debug-log/download',
 						'method'   => 'GET',
@@ -1712,12 +1726,13 @@ class Modula_Settings {
 				),
 				array(
 					'type'           => 'button',
+					'name'           => 'modula_debug_log_clear',
 					'text'           => esc_html__( 'Clear log', 'modula-best-grid-gallery' ),
 					'loadingText'    => esc_html__( 'Clearing…', 'modula-best-grid-gallery' ),
 					'successMessage' => esc_html__( 'Modula Debug Log cleared.', 'modula-best-grid-gallery' ),
 					'errorMessage'   => esc_html__( 'Could not clear the Modula Debug Log.', 'modula-best-grid-gallery' ),
 					'variant'        => 'secondary',
-					'disabled'       => empty( $status['has_file'] ),
+					'disabled'       => ! $has_file,
 					'reload'         => true,
 					'api'            => array(
 						'path'   => '/modula-best-grid-gallery/v1/debug-log',

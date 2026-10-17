@@ -408,4 +408,29 @@
 		color: var(--modula-admin-ink-muted);
 		font-size: var(--modula-admin-text-help);
 	}
+
+	// Debug (Diagnostics): a status line with its buttons, as the design's
+	// Log file row, and the result of the last action under the card's rows.
+	.modula-settings-diagnostics__status {
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	.modula-settings-diagnostics__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		justify-content: flex-end;
+	}
+
+	.modula-settings-diagnostics__result {
+		margin: 0;
+		padding: 0 var(--modula-admin-row-padding-x) 16px;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+
+		&:empty {
+			display: none;
+		}
+	}
 }
