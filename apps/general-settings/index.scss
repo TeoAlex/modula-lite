@@ -39,13 +39,6 @@
 	font-size: var(--modula-admin-text-mono);
 }
 
-// Smart Captions: the Alt text / Title / Caption chips, as in the design.
-.modula-admin-ui .modula-settings-caption-fields {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-
 .modula-admin-ui {
 
 	// Card body content that is not a settings row, spaced like one.

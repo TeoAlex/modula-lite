@@ -1,17 +1,12 @@
-import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
-	Button,
-	Checkbox,
 	IconNote,
 	Select,
 	SettingsRow,
 	Skeleton,
 	TextInput,
 	Toggle,
-	rowDescriptionId,
 	rowHelpId,
-	rowLabelId,
 } from 'admin-ui';
 import {
 	AI_API_KEY_OPTION,
@@ -34,7 +29,6 @@ import { CardFrame } from '../page/CardFrame';
 import { UnavailableCard } from '../page/UnavailableCard';
 import { useCardValues } from '../page/useCardValues';
 import { useSettingsQuery } from '../query/useSettingsQuery';
-import { toggledCaptionFields } from './captionFields';
 
 // The settings class's fields in the Modula AI card (no card option: each
 // field is its own option).
@@ -46,7 +40,8 @@ const KEY_ID = `${ID_PREFIX}-key`;
 /**
  * Smart Captions (AI): the Modula AI toggle and, while it is on, the API key
  * with its credits and the AI language, restyled from the legacy Modula AI
- * form, between the design's mockup rows. On a local site the settings class
+ * form. The design's Fill in and Fill in missing text rows wait for their
+ * stored option (ticket 24). On a local site the settings class
  * disables the toggle and sends its explanation, which the card shows under it.
  *
  * @param {Object} props
@@ -89,12 +84,10 @@ export function SmartCaptionsCard({ card }) {
 			</SettingsRow>
 			{isOn ? (
 				<>
-					<CaptionFieldsRow />
 					<AiSettingsRows
 						config={card.config}
 						isAvailable={isAvailable}
 					/>
-					<FillMissingTextRow />
 					{/* Developer actions, kept from the legacy Modula AI form. */}
 					{isAiDebugMode() ? (
 						<div className="modula-settings-ai-debug">
@@ -249,98 +242,5 @@ function apiKeyHelp(credits, isAvailable) {
 	return __(
 		'Modula AI needs credits. Paste your API key, or use Get a key to claim a new one.',
 		'modula-best-grid-gallery'
-	);
-}
-
-/**
- * The Fill in choices, with the design's defaults.
- *
- * @return {{ key: string, label: string, checked: boolean }[]} Choices.
- */
-function captionChoices() {
-	return [
-		{
-			key: 'alt',
-			label: __('Alt text', 'modula-best-grid-gallery'),
-			checked: true,
-		},
-		{
-			key: 'title',
-			label: __('Title', 'modula-best-grid-gallery'),
-			checked: true,
-		},
-		{
-			key: 'caption',
-			label: __('Caption', 'modula-best-grid-gallery'),
-			checked: false,
-		},
-	];
-}
-
-/**
- * Fill in: Alt text, Title, Caption, as in the design. Mockup only: there
- * is no stored option yet, so the choices stay in the card and never mark
- * the page dirty. Listed on the release gate (ticket 22) until it saves.
- */
-function CaptionFieldsRow() {
-	const choices = captionChoices();
-	const [selected, setSelected] = useState(() =>
-		Object.fromEntries(choices.map(({ key, checked }) => [key, checked]))
-	);
-	const rowId = `${ID_PREFIX}-fill-in`;
-
-	return (
-		<SettingsRow
-			label={__('Fill in', 'modula-best-grid-gallery')}
-			controlId={rowId}
-			labelElement="span"
-			help={__('Keep at least one.', 'modula-best-grid-gallery')}
-		>
-			<div
-				role="group"
-				aria-labelledby={rowLabelId(rowId)}
-				aria-describedby={rowHelpId(rowId)}
-				className="modula-settings-caption-fields"
-			>
-				{choices.map(({ key, label }) => (
-					<Checkbox
-						key={key}
-						label={label}
-						bordered
-						checked={selected[key]}
-						onChange={(checked) =>
-							setSelected((current) =>
-								toggledCaptionFields(current, key, checked)
-							)
-						}
-					/>
-				))}
-			</div>
-		</SettingsRow>
-	);
-}
-
-/**
- * Images you already have, with Fill in missing text, as in the design.
- * Mockup only: the button does nothing yet. Listed on the release gate
- * (ticket 22) until it works.
- */
-function FillMissingTextRow() {
-	const rowId = `${ID_PREFIX}-fill-missing`;
-
-	return (
-		<SettingsRow
-			label={__('Images you already have', 'modula-best-grid-gallery')}
-			controlId={rowId}
-			labelElement="span"
-			description={__(
-				'Write text for images that have none.',
-				'modula-best-grid-gallery'
-			)}
-		>
-			<Button aria-describedby={rowDescriptionId(rowId)}>
-				{__('Fill in missing text', 'modula-best-grid-gallery')}
-			</Button>
-		</SettingsRow>
 	);
 }

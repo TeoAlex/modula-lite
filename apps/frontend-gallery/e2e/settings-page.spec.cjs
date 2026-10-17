@@ -455,7 +455,7 @@ async function saveAndConfirm(page) {
 	);
 }
 
-test('Galleries: Trio cards are locked in Lite; Share by email stores nothing', async ({
+test('Galleries: Trio cards are locked in Lite; Share by email is hidden', async ({
 	page,
 	evidence,
 }) => {
@@ -482,12 +482,9 @@ test('Galleries: Trio cards are locked in Lite; Share by email stores nothing', 
 		await evidence.capture(page, 'settings-galleries-locked-1440');
 	}
 
-	// A mockup: editing it never marks the page as unsaved.
-	await page
-		.getByRole('textbox', { name: 'Email subject' })
-		.fill('Mockup subject');
-	await saveState(page, 'All changes saved');
-	await expect(saveButton(page)).toHaveAttribute('aria-disabled', 'true');
+	// The design's card has no stored option yet (release gate, ticket 25).
+	await expect(card(page, 'Image licensing')).toBeVisible();
+	await expect(card(page, 'Share by email')).toHaveCount(0);
 });
 
 // Pro cases, registered below in a describe that skips in Lite.
@@ -590,7 +587,6 @@ async function newGalleriesCase({ page, evidence }) {
 		'Standalone pages',
 		'Page with all galleries',
 		'Image licensing',
-		'Share by email',
 		'New galleries',
 	]);
 	const preset = () => page.getByLabel('Default gallery preset');
