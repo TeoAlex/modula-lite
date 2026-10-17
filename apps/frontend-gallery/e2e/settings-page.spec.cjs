@@ -360,6 +360,83 @@ test.describe('Search with Pro', () => {
 	test('search finds the cards Pro adds', searchProCardsCase);
 });
 
+// Header bell (ticket 20): the WPChill notification center. The site's own
+// notifications are listed too, so the case only opens and dismisses the
+// one it seeds, and never uses Dismiss all, which clears every one.
+test('the header bell lists WPChill notifications, opens, closes and dismisses', async ({
+	page,
+	evidence,
+}) => {
+	const notice = wordpress('settings-page-notification-seed', {
+		MODULA_E2E_MODE: mode,
+	});
+	await openSettings(page);
+	// The floating WPChill bubble is not loaded on this page.
+	await expect(page.locator('#wpchill-notifications-root')).toHaveCount(0);
+
+	const bell = page
+		.locator('.modula-admin-page-header')
+		.getByRole('button', { name: /^Notifications \(\d+\)$/ });
+	await expect(bell).toHaveAttribute('aria-expanded', 'false');
+	await bell.click();
+	const panel = page.getByRole('dialog', { name: 'Notifications' });
+	const close = panel.getByRole('button', { name: 'Close notifications' });
+	await expect(close).toBeFocused();
+	await expect(bell).toHaveAttribute('aria-expanded', 'true');
+
+	// Focus stays inside: Shift+Tab reaches Dismiss all (the first
+	// control), then wraps to the last control instead of leaving.
+	await page.keyboard.press('Shift+Tab');
+	await expect(
+		panel.getByRole('button', { name: 'Dismiss all' })
+	).toBeFocused();
+	await page.keyboard.press('Shift+Tab');
+	expect(
+		await panel.evaluate((dialog) =>
+			dialog.contains(dialog.ownerDocument.activeElement)
+		)
+	).toBe(true);
+
+	const item = panel.getByRole('button', { name: new RegExp(notice.title) });
+	await expect(item).toContainText('Modula');
+	await item.click();
+	await expect(item).toHaveAttribute('aria-expanded', 'true');
+	const details = page.locator(
+		`#${await item.getAttribute('aria-controls')}`
+	);
+	await expect(details).toContainText('Seeded by the settings-page run.');
+	await expect(
+		details.getByRole('link', { name: 'Read the E2E guide' })
+	).toHaveAttribute('href', 'https://example.com/modula-e2e');
+	await evidence.capture(page, 'settings-notifications-1440');
+
+	// Escape closes and gives focus back to the bell.
+	await page.keyboard.press('Escape');
+	await expect(panel).toBeHidden();
+	await expect(bell).toBeFocused();
+
+	// Dismiss removes it on the server: it stays gone after a reload.
+	await bell.click();
+	await item.click();
+	await details.getByRole('button', { name: 'Dismiss', exact: true }).click();
+	await expect(item).toHaveCount(0);
+	await expect(close).toBeFocused();
+	// The list must have loaded before its absence means anything.
+	const listed = page.waitForResponse(
+		(response) =>
+			response.url().includes('/wpchill/v1/notifications') &&
+			'GET' === response.request().method()
+	);
+	await page.reload();
+	await listed;
+	await page.getByRole('button', { name: /^Notifications/ }).click();
+	await expect(
+		page
+			.getByRole('dialog', { name: 'Notifications' })
+			.getByRole('button', { name: new RegExp(notice.title) })
+	).toHaveCount(0);
+});
+
 // Galleries section (ticket 08).
 
 function card(page, title) {

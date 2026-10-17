@@ -71,8 +71,12 @@ Playwright ignores that folder, and the runner skips their pre-checks.
 Use `--spec settings-page.spec.cjs` for Modula Settings: section navigation and
 `?section=` addresses, legacy `?tab=` aliases, one Save across two sections with
 reload, a rejected save (the visitor fixture's `X-Modula-E2E-Settings-Fault`
-header makes the Image licensing pre-update filter return an error) and the
-unsaved-changes guard. Section cases follow: Galleries covers the Lite Trio
+header makes the Image licensing pre-update filter return an error), the
+unsaved-changes guard, and the header bell: the
+`settings-page-notification-seed` action adds one WPChill notification owned by
+the run (`settings-bell-{run}`, removed by cleanup if the case did not dismiss
+it); the case opens, closes and dismisses only that one, and never uses Dismiss
+all, which would clear the site's own notifications. Section cases follow: Galleries covers the Lite Trio
 locks and the Share by email mockup, and with Pro the standalone pages (save,
 reopen, and the gallery resolving under the new slug), the link parameter, Copy,
 and the Default preset (save, plus Pro's error for an unknown preset).

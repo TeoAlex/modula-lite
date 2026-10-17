@@ -128,6 +128,8 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
+		// The settings-page header bell's notification (`settings-page-notification-seed`), if not dismissed.
+		WPChill_Notifications::remove_notification( 'settings-bell-' . $run );
 		// The run may stop between creating the agent and marking it; the saved ownership decides.
 		$run_agent = empty( $state['agent_created'] ) ? false : get_user_by( 'login', \Modula\V2\Abilities\Agent::LOGIN );
 		if ( $run_agent && in_array( \Modula\V2\Abilities\Agent::ROLE, (array) $run_agent->roles, true ) ) { update_user_meta( $run_agent->ID, $marker, $run ); }
@@ -446,7 +448,7 @@ if ( in_array( $action, array( 'abilities-administration', 'abilities-administra
 	return;
 }
 
-if ( in_array( $action, array( 'settings-page', 'settings-page-roles-state', 'settings-page-debug-log-seed' ), true ) ) {
+if ( in_array( $action, array( 'settings-page', 'settings-page-roles-state', 'settings-page-debug-log-seed', 'settings-page-notification-seed' ), true ) ) {
 	require __DIR__ . '/settings-page.php';
 	return;
 }

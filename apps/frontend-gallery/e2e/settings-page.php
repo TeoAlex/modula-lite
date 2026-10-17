@@ -33,6 +33,38 @@ if ( 'settings-page-debug-log-seed' === $action ) {
 	modula_e2e_output( array( 'message' => $modula_e2e_message ) );
 	return;
 }
+// `settings-page-notification-seed`: one WPChill notification owned by the
+// run, for the header bell. Cleanup deletes it if the case did not dismiss it.
+if ( 'settings-page-notification-seed' === $action ) {
+	$modula_e2e_notice = array(
+		'id'    => 'settings-bell-' . $state['run'],
+		'title' => 'E2E notice ' . $state['run'],
+	);
+	WPChill_Notifications::add_notification(
+		$modula_e2e_notice['id'],
+		array(
+			'title'   => $modula_e2e_notice['title'],
+			'message' => '<p>Seeded by the settings-page run.</p>',
+			'status'  => 'info',
+			'source'  => array(
+				'slug' => 'modula',
+				'name' => 'Modula',
+			),
+			'actions' => array(
+				array(
+					'label'  => 'Read the E2E guide',
+					'url'    => 'https://example.com/modula-e2e',
+					'target' => '_blank',
+				),
+			),
+		)
+	);
+	if ( false === get_option( WPChill_Notifications::$notification_prefix . $modula_e2e_notice['id'], false ) ) {
+		WP_CLI::error( 'The WPChill notification was not stored.' );
+	}
+	modula_e2e_output( $modula_e2e_notice );
+	return;
+}
 global $wpdb;
 // Save the originals before any mutation; restore and cleanup put them back.
 // A Roles save changes the role table (`{prefix}user_roles`) too. The
