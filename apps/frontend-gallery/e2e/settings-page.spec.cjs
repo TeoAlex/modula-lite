@@ -259,7 +259,10 @@ test('release gate: every section at 1440, 2560 and 782', async ({ page }) => {
 	for (const [width, height] of viewports) {
 		await page.setViewportSize({ width, height });
 		await openSettings(page);
+		// The nav lists its sections once they load.
+		await expectSection(page, 'Galleries');
 		const labels = await nav(page).getByRole('button').allTextContents();
+		expect(labels.length).toBeGreaterThanOrEqual(8);
 		for (const label of labels) {
 			await nav(page)
 				.getByRole('button', { name: label, exact: true })
