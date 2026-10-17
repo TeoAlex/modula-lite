@@ -401,9 +401,11 @@ test('the header bell lists WPChill notifications, opens, closes and dismisses',
 	await expect(item).toContainText('Modula');
 	await item.click();
 	await expect(item).toHaveAttribute('aria-expanded', 'true');
-	const details = page.locator(
-		`#${await item.getAttribute('aria-controls')}`
-	);
+	// The item's details, by its current `aria-controls`: reopening the panel
+	// renders new ids, and React ids (`:r4:`) are not valid in `#id`.
+	const detailsOf = async () =>
+		page.locator(`[id="${await item.getAttribute('aria-controls')}"]`);
+	const details = await detailsOf();
 	await expect(details).toContainText('Seeded by the settings-page run.');
 	await expect(
 		details.getByRole('link', { name: 'Read the E2E guide' })
@@ -416,9 +418,12 @@ test('the header bell lists WPChill notifications, opens, closes and dismisses',
 	await expect(bell).toBeFocused();
 
 	// Dismiss removes it on the server: it stays gone after a reload.
+	// Reopened, the panel still has the notification open.
 	await bell.click();
-	await item.click();
-	await details.getByRole('button', { name: 'Dismiss', exact: true }).click();
+	await expect(item).toHaveAttribute('aria-expanded', 'true');
+	await (await detailsOf())
+		.getByRole('button', { name: 'Dismiss', exact: true })
+		.click();
 	await expect(item).toHaveCount(0);
 	await expect(close).toBeFocused();
 	// The list must have loaded before its absence means anything.
