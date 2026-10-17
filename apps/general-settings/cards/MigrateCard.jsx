@@ -145,10 +145,7 @@ export function MigrateCard({ card }) {
 	};
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Import galleries', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			<SettingsRow
 				label={__('Gallery source', 'modula-best-grid-gallery')}
 				controlId={`${ID_PREFIX}-source`}

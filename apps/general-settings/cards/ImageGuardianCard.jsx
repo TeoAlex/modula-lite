@@ -144,10 +144,7 @@ export function ImageGuardianCard({ card }) {
 	}
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Image Guardian', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			{fields
 				.filter((field) => conditionsMet(field.conditions, values))
 				.map((field) => {

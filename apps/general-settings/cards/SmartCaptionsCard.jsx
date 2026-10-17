@@ -72,10 +72,7 @@ export function SmartCaptionsCard({ card }) {
 	) : null;
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Smart Captions', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			<SettingsRow
 				label={__(
 					'Write alt text, titles and captions with AI',

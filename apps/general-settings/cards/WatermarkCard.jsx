@@ -68,10 +68,7 @@ export function WatermarkCard({ card }) {
 	const margin = Number(values[FIELDS.margin]);
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Watermark', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			<SettingsRow
 				label={__('Watermark image', 'modula-best-grid-gallery')}
 				controlId={ids.image}

@@ -121,10 +121,7 @@ export function StandalonePagesCard({ card }) {
 	const fields = fieldsByName(card.config);
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Standalone pages', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			{pageTypes()
 				.filter((type) => fields[`${type.key}.enable_rewrite`])
 				.map((type) => (

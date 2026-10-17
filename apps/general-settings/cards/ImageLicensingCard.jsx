@@ -39,10 +39,7 @@ export function ImageLicensingCard({ card }) {
 	).map((choice) => ({ value: choice.value, label: choice.name }));
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Image licensing', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			<SettingsRow
 				label={__('License', 'modula-best-grid-gallery')}
 				controlId={`${ID_PREFIX}-license`}

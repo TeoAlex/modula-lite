@@ -72,10 +72,7 @@ export function ImageCompressionCard({ card }) {
 	const noteId = note ? rowHelpId(lastRowId) : undefined;
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Image compression', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			<SettingsRow
 				label={__('Compression', 'modula-best-grid-gallery')}
 				controlId={toggleId}

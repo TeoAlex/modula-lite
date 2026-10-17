@@ -76,10 +76,7 @@ export function ConnectionsCard({ card }) {
 		: null;
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Accounts', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			{accountCall.isError ? (
 				<CardNotice tone="error" role="alert">
 					{sprintf(

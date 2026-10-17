@@ -150,7 +150,7 @@ class Modula_Importer {
 			'slug'    => 'migrate',
 			'subtabs' => array(
 				'migrate' => array(
-					'label'  => esc_html__( 'Migrate', 'modula-best-grid-gallery' ),
+					'label'  => esc_html__( 'Import galleries', 'modula-best-grid-gallery' ),
 					'config' => $config,
 				),
 			),

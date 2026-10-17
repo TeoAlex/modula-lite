@@ -161,10 +161,7 @@ function DebugLogCard({ card, form }) {
 		form.log.hasFile && !download.isPending && !clear.isPending;
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Debug log', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			<SettingsRow
 				label={__(
 					'Record errors for support',

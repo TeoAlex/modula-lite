@@ -76,11 +76,7 @@ export function RolesCard({ card }) {
 	// Locked controls are disabled, tabs included, so only the first shows.
 	if (card.locked) {
 		return (
-			<CardFrame
-				card={card}
-				title={__('Role permissions', 'modula-best-grid-gallery')}
-				note={note}
-			>
+			<CardFrame card={card} note={note}>
 				<div className="modula-settings-roles is-in-card">{matrix}</div>
 			</CardFrame>
 		);

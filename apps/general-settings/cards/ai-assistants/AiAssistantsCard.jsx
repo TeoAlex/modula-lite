@@ -17,6 +17,7 @@ import {
 } from '../../mcp-connections/useMcpStatus';
 import { adapterStep } from './adapterStep';
 import { CardNotice } from '../../page/CardNotice';
+import { decodedText } from '../serverText';
 import { ConnectAssistant } from './ConnectAssistant';
 import { ConnectedCard } from './ConnectedCard';
 
@@ -30,10 +31,13 @@ const SWITCH_ID = 'modula-ai-assistants-enabled';
  * Two cards, as in the design: AI assistants (the switch, what the MCP
  * Adapter still needs, Connect an assistant) and Connected (connections and
  * Recent activity).
+ *
+ * @param {Object} props
+ * @param {Object} props.card Projected settings card; its label is the title.
  */
-export function AiAssistantsCard() {
+export function AiAssistantsCard({ card }) {
 	const { data: status, isPending, error } = useMcpStatus();
-	const title = __('AI assistants', 'modula-best-grid-gallery');
+	const title = decodedText(card.label);
 
 	if (isPending) {
 		return <SkeletonCard rows={2} />;

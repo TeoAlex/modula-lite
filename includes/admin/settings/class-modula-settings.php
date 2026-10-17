@@ -590,21 +590,22 @@ class Modula_Settings {
 	 * @since 2.11.0
 	 */
 	public function get_tabs() {
+		// Subtab labels are the card titles on Modula Settings, and its search finds them.
 		$subtabs = array(
 			'standalone'      => array(
-				'label'  => esc_html__( 'Standalone', 'modula-best-grid-gallery' ),
+				'label'  => esc_html__( 'Standalone pages', 'modula-best-grid-gallery' ),
 				'badge'  => 'PRO',
 				'locked' => true,
 				'config' => apply_filters( 'modula_standalone_settings_tab', $this->get_standalone() ),
 			),
 			'compression'     => array(
-				'label'  => esc_html__( 'Performance', 'modula-best-grid-gallery' ),
+				'label'  => esc_html__( 'Image compression', 'modula-best-grid-gallery' ),
 				'badge'  => 'PRO',
 				'locked' => true,
 				'config' => apply_filters( 'modula_compression_settings_tab', $this->get_compression() ),
 			),
 			'shortcodes'      => array(
-				'label'  => esc_html__( 'Advanced Shortcodes', 'modula-best-grid-gallery' ),
+				'label'  => esc_html__( 'Page with all galleries', 'modula-best-grid-gallery' ),
 				'badge'  => 'PRO',
 				'locked' => true,
 				'config' => apply_filters( 'modula_shortcodes_settings_tab', $this->get_shortcodes() ),
@@ -616,30 +617,30 @@ class Modula_Settings {
 				'config' => apply_filters( 'modula_watermark_settings_tab', $this->get_watermark() ),
 			),
 			'image_licensing' => array(
-				'label'  => esc_html__( 'Image Licensing', 'modula-best-grid-gallery' ),
+				'label'  => esc_html__( 'Image licensing', 'modula-best-grid-gallery' ),
 				'locked' => false,
 				'config' => apply_filters( 'modula_image_licensing_settings_tab', $this->get_image_licensing() ),
 			),
 			'roles'           => array(
-				'label'  => esc_html__( 'Roles', 'modula-best-grid-gallery' ),
+				'label'  => esc_html__( 'Role permissions', 'modula-best-grid-gallery' ),
 				'badge'  => 'PRO',
 				'locked' => true,
 				'config' => apply_filters( 'modula_roles_settings_tab', $this->get_roles() ),
 			),
 			'social_media'    => array(
-				'label'  => esc_html__( 'Social Media Accounts', 'modula-best-grid-gallery' ),
+				'label'  => esc_html__( 'Accounts', 'modula-best-grid-gallery' ),
 				'badge'  => '',
 				'locked' => false,
 				'config' => apply_filters( 'modula_social_media_settings_tab', $this->get_social_media() ),
 			),
 			'mcp_connections' => $this->get_mcp_connections(),
 			'modula_ai'       => array(
-				'label'  => esc_html__( 'Modula AI', 'modula-best-grid-gallery' ),
+				'label'  => esc_html__( 'Smart Captions', 'modula-best-grid-gallery' ),
 				'locked' => false,
 				'config' => apply_filters( 'modula_ai_settings_tab', $this->get_modula_ai() ),
 			),
 			'diagnostics'     => array(
-				'label'  => esc_html__( 'Debug Log', 'modula-best-grid-gallery' ),
+				'label'  => esc_html__( 'Debug log', 'modula-best-grid-gallery' ),
 				'locked' => false,
 				'config' => apply_filters( 'modula_diagnostics_settings_tab', $this->get_diagnostics() ),
 			),
@@ -1428,7 +1429,7 @@ class Modula_Settings {
 			return array();
 		}
 		return array(
-			'label'  => esc_html__( 'MCP Connections', 'modula-best-grid-gallery' ),
+			'label'  => esc_html__( 'AI assistants', 'modula-best-grid-gallery' ),
 			'locked' => false,
 			'config' => array(
 				'fields'        => array( $this->build_field( self::FIELD_TYPE_MCP_CONNECTIONS, '' ) ),

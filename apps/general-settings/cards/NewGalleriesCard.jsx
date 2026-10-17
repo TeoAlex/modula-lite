@@ -1,5 +1,4 @@
 import { decodeEntities } from '@wordpress/html-entities';
-import { __ } from '@wordpress/i18n';
 import { IconNote, Select, SettingsRow, rowHelpId } from 'admin-ui';
 import { fieldsByName } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
@@ -38,7 +37,6 @@ export function NewGalleriesCard({ card }) {
 	return (
 		<CardFrame
 			card={card}
-			title={__('New galleries', 'modula-best-grid-gallery')}
 			note={
 				missingNotice ? (
 					<IconNote>

@@ -107,6 +107,7 @@ function resultCountMessage(resultCount) {
  * @param {string}      props.label         Accessible name.
  * @param {number|null} props.resultCount   Matches shown, or null while there is no search.
  * @param {string}      [props.placeholder]
+ * @param {Object}      [props.inputRef]    Ref to the input, to return focus to it after a result is chosen.
  */
 export function SearchField({
 	value,
@@ -114,6 +115,7 @@ export function SearchField({
 	label,
 	resultCount,
 	placeholder = '',
+	inputRef = null,
 }) {
 	return (
 		<div className="modula-admin-search">
@@ -121,6 +123,7 @@ export function SearchField({
 				<SearchIcon />
 			</span>
 			<input
+				ref={inputRef}
 				type="search"
 				className="modula-admin-search__input"
 				aria-label={label}

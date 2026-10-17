@@ -22,10 +22,7 @@ export function AllGalleriesCard({ card }) {
 	const parameterId = 'modula-all-galleries-parameter';
 
 	return (
-		<CardFrame
-			card={card}
-			title={__('Page with all galleries', 'modula-best-grid-gallery')}
-		>
+		<CardFrame card={card}>
 			<SettingsRow
 				label={__('Shortcode', 'modula-best-grid-gallery')}
 				controlId="modula-all-galleries-shortcode"

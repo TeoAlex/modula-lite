@@ -1,10 +1,11 @@
 /**
- * Modula Settings page model: which section an address opens, and what
- * Save sends. Pure functions; the search index joins them in ticket 19.
+ * Modula Settings page model: which section an address opens, what search
+ * finds, and what Save sends. Pure functions.
  *
  * Pending edits are kept by option name, each holding the option's whole
  * value, because the save route replaces the stored option.
  */
+import { decodedText } from '../cards/serverText';
 
 /**
  * Legacy `?tab=` values (the old main tabs) by the section that replaced them.
@@ -19,6 +20,117 @@ const LEGACY_TAB_SECTIONS = {
 	migrate: 'migrate',
 	image_proofing: 'email',
 };
+
+/**
+ * Config field types that show text or run an action rather than hold a
+ * setting; their labels ("INFO", "Status") are not setting names.
+ */
+const DISPLAY_FIELD_TYPES = ['paragraph', 'button'];
+
+/**
+ * Most search results shown at once, so the list stays readable in the nav.
+ */
+const SEARCH_RESULT_LIMIT = 12;
+
+/**
+ * @param {Object} field Config field.
+ * @return {boolean} Whether the field holds a setting with a name to find.
+ */
+function isNamedSetting(field) {
+	return (
+		!DISPLAY_FIELD_TYPES.includes(field.type) &&
+		'string' === typeof field.label
+	);
+}
+
+/**
+ * Labels of the settings among config fields, sub-fields included.
+ *
+ * @param {Object[]|undefined|null} fields Config fields.
+ * @return {string[]} Labels, in display order.
+ */
+function settingLabels(fields) {
+	if (!Array.isArray(fields)) {
+		return [];
+	}
+
+	return fields.flatMap((field) => [
+		...(isNamedSetting(field) ? [field.label] : []),
+		...settingLabels(field.fields),
+	]);
+}
+
+/**
+ * Names a section can be found by: its own, its cards' and their settings'
+ * labels, as plain text, each once ignoring case (the role matrix repeats
+ * every capability per role).
+ *
+ * @param {Object} section Projected settings section.
+ * @return {Map<string, string>} Name by its lowercase key, in display order.
+ */
+function sectionNames(section) {
+	const names = new Map();
+	[
+		section.label,
+		...section.cards.flatMap((card) => [
+			card.label,
+			...settingLabels(card.config?.fields),
+		]),
+	]
+		.map(decodedText)
+		.filter((name) => '' !== name.trim())
+		.forEach((name) => {
+			const key = name.toLowerCase();
+			if (!names.has(key)) {
+				names.set(key, name);
+			}
+		});
+
+	return names;
+}
+
+/**
+ * Search entries for the projected settings: each section, card and
+ * setting by its name, with the path of the section that holds it.
+ *
+ * @param {Object[]} groups Projected settings groups → sections → cards.
+ * @return {Object[]} Entries `{ id, label, sectionId, path }`, in display order.
+ */
+export function buildSearchIndex(groups) {
+	return groups.flatMap((group) =>
+		group.sections.flatMap((section) => {
+			const path = `${decodedText(group.label)} / ${decodedText(
+				section.label
+			)}`;
+
+			return [...sectionNames(section)].map(([key, label]) => ({
+				id: `${section.id}:${key}`,
+				label,
+				sectionId: section.id,
+				path,
+			}));
+		})
+	);
+}
+
+/**
+ * Entries whose name contains the query, ignoring case: the first
+ * SEARCH_RESULT_LIMIT in display order.
+ *
+ * @param {Object[]} index Entries from buildSearchIndex().
+ * @param {string}   query What the site admin typed.
+ * @return {Object[]|null} Matching entries; null for a blank query, which is no search.
+ */
+export function searchSettings(index, query) {
+	const needle = query.trim().toLowerCase();
+	if ('' === needle) {
+		return null;
+	}
+
+	return index
+		.filter((entry) => entry.label.toLowerCase().includes(needle))
+		.slice(0, SEARCH_RESULT_LIMIT);
+}
 
 /**
  * Section an address opens: `?section=` when it exists, else the section a

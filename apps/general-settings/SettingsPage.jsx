@@ -8,6 +8,8 @@ import {
 	NavItem,
 	NavSkeleton,
 	PageHeader,
+	SearchField,
+	SearchResults,
 	Skeleton,
 	SkeletonCard,
 	Toast,
@@ -16,6 +18,7 @@ import { useTabsQuery } from './query/useTabsQuery';
 import { SectionCards } from './page/SectionCards';
 import { useGlobalSave } from './page/useGlobalSave';
 import { useSectionAddress } from './page/useSectionAddress';
+import { useSettingsSearch } from './page/useSettingsSearch';
 import { useUnsavedChangesGuard } from './page/useUnsavedChangesGuard';
 
 /**
@@ -77,6 +80,7 @@ export default function SettingsPage() {
 	);
 	const { saveState, hasEdits, save, toast, dismissToast } = useGlobalSave();
 	useUnsavedChangesGuard(hasEdits);
+	const search = useSettingsSearch(groups, openSection);
 
 	const current = sections.find((section) => section.id === sectionId);
 	const header = (
@@ -86,23 +90,44 @@ export default function SettingsPage() {
 			onSave={save}
 		/>
 	);
-	const nav = (
-		<Nav label={__('Settings sections', 'modula-best-grid-gallery')}>
-			{isPending ? <NavSkeleton /> : null}
-			{groups.map((group) => (
-				<Fragment key={group.id}>
-					<NavHeading>{group.label}</NavHeading>
-					{group.sections.map((section) => (
-						<NavItem
-							key={section.id}
-							current={section.id === sectionId}
-							onClick={() => openSection(section.id)}
-						>
-							{section.label}
-						</NavItem>
-					))}
-				</Fragment>
+	const searchField = isPending ? null : (
+		<SearchField
+			label={__('Find a setting', 'modula-best-grid-gallery')}
+			placeholder={__('Find a setting…', 'modula-best-grid-gallery')}
+			value={search.query}
+			onChange={search.setQuery}
+			resultCount={search.results?.length ?? null}
+			inputRef={search.inputRef}
+		/>
+	);
+	const navItems = groups.map((group) => (
+		<Fragment key={group.id}>
+			<NavHeading>{group.label}</NavHeading>
+			{group.sections.map((section) => (
+				<NavItem
+					key={section.id}
+					current={section.id === sectionId}
+					onClick={() => openSection(section.id)}
+				>
+					{section.label}
+				</NavItem>
 			))}
+		</Fragment>
+	));
+	const nav = (
+		<Nav
+			label={__('Settings sections', 'modula-best-grid-gallery')}
+			search={searchField}
+		>
+			{isPending ? <NavSkeleton /> : null}
+			{null === search.results ? (
+				navItems
+			) : (
+				<SearchResults
+					results={search.results}
+					onSelect={search.choose}
+				/>
+			)}
 		</Nav>
 	);
 
