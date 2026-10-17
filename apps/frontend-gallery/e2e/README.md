@@ -109,7 +109,15 @@ active, the sender fields and a logo from the media library, both template
 subjects, save, reopen and removing the logo, and the Invitation message:
 edited in Code and in Visual, a placeholder chip at the cursor, save and
 reopen in both modes, then Reset to default saved and reopened. It does not
-send the test email. Pro cases assume pretty permalinks and a Business license on the dev
+send the test email. Debug (Lite only) covers the Debug log card: turning
+logging on, a Save the service refuses (with the visitor fixture's
+`X-Modula-E2E-Debug-Log-Unavailable` header uploads report an error, so the
+log cannot open its storage) showing its reason, the retried Save, reopen,
+one entry written by the `settings-page-debug-log-seed` action, Download (the
+saved file holds the entry), Clear, and turning logging off. Every request in
+that case carries `X-Modula-E2E-Debug-Log-Root`, which moves the log under the
+run's uploads folder (`settings-debug`, removed by cleanup), so the site's own
+Modula Debug Log is never read or cleared. Pro cases assume pretty permalinks and a Business license on the dev
 site (Watermark and Roles need Business; the Galleries and Performance cards
 and Instagram need Trio). Its `settings-page` fixture action snapshots
 `modula_image_licensing_option`, `modula_debug_log`, `modula_standalone`,

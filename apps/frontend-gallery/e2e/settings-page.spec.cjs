@@ -147,7 +147,7 @@ test('one Save persists edits from two sections after a reload', async ({
 	evidence,
 }) => {
 	const author = `Settings ${catalog.run}`;
-	const debugLog = () => page.getByLabel('Enable Modula Debug Log');
+	const debugLog = () => page.getByLabel('Record errors for support');
 
 	await openSettings(page, '&section=galleries');
 	await page.getByLabel('License', { exact: true }).selectOption(LICENSE);
@@ -1419,5 +1419,121 @@ test.describe('Email with Pro', () => {
 	test(
 		'Email: a template message edits in Visual and Code, takes a chip, resets, and reopens',
 		emailTemplateCase
+	);
+});
+
+// Debug: every request carries the visitor fixture's
+// `X-Modula-E2E-Debug-Log-Root`, so the Modula Debug Log lives in the run's
+// own uploads folder and Clear never touches the site's log. The fixture's
+// snapshot restores the `modula_debug_log` state.
+const DEBUG_LOG_ROOT = { 'X-Modula-E2E-Debug-Log-Root': catalog.run };
+
+function debugControls(page) {
+	const logFile = page.getByRole('group', { name: 'Log file' });
+
+	return {
+		toggle: page.getByRole('switch', { name: 'Record errors for support' }),
+		logFile,
+		status: logFile.getByRole('status'),
+		download: logFile.getByRole('button', {
+			name: 'Download',
+			exact: true,
+		}),
+		clear: logFile.getByRole('button', { name: 'Clear', exact: true }),
+	};
+}
+
+async function saveDebugSection(page) {
+	await saveButton(page).click();
+	await expect(page.locator('.modula-admin-toast')).toHaveText(
+		'Settings saved'
+	);
+	await saveState(page, 'All changes saved');
+}
+
+async function debugLogCase({ page, context, evidence }, testInfo) {
+	await context.setExtraHTTPHeaders(DEBUG_LOG_ROOT);
+	await openSettings(page, '&section=diagnostics');
+	await expectSection(page, 'Debug');
+	const controls = debugControls(page);
+	await expect(
+		page.getByRole('heading', { level: 3, name: 'Debug log' })
+	).toBeVisible();
+	// Start from logging off; the run's log is empty, so Log file is hidden.
+	if (await controls.toggle.isChecked()) {
+		await controls.toggle.click();
+		await saveDebugSection(page);
+	}
+	await expect(controls.logFile).toBeHidden();
+
+	await controls.toggle.click();
+	await expect(controls.status).toHaveText('Turns itself off after 7 days.');
+	await expect(controls.download).toBeDisabled();
+	await expect(controls.clear).toBeDisabled();
+
+	// A service that cannot enable fails the Save with its reason.
+	await context.setExtraHTTPHeaders({
+		...DEBUG_LOG_ROOT,
+		'X-Modula-E2E-Debug-Log-Unavailable': catalog.run,
+	});
+	await saveButton(page).click();
+	await expect(page.locator('.modula-admin-toast.is-error')).toHaveText(
+		'Modula Debug Log is busy or unavailable. Inspect its status before retrying.'
+	);
+	await saveState(page, 'Unsaved changes');
+	await context.setExtraHTTPHeaders(DEBUG_LOG_ROOT);
+	await saveDebugSection(page);
+	await evidence.capture(page, 'settings-debug-on-1440');
+
+	await page.reload();
+	await expectSection(page, 'Debug');
+	await expect(controls.toggle).toBeChecked();
+	await expect(controls.status).toHaveText(
+		/^Turns itself off on .+\. Nothing recorded yet\.$/
+	);
+	await expect(controls.download).toBeDisabled();
+
+	const { message } = wordpress('settings-page-debug-log-seed', {
+		MODULA_E2E_MODE: mode,
+	});
+	await page.reload();
+	await expect(controls.status).toHaveText(
+		/^Turns itself off on .+\. Log size: .+\.$/
+	);
+	await evidence.capture(page, 'settings-debug-log-1440');
+
+	// Download goes through the authenticated route and saves the log.
+	const downloading = page.waitForEvent('download');
+	await controls.download.click();
+	const download = await downloading;
+	expect(download.suggestedFilename()).toBe('modula-debug.jsonl');
+	const target = testInfo.outputPath('modula-debug.jsonl');
+	await download.saveAs(target);
+	expect(fs.readFileSync(target, 'utf8')).toContain(message);
+
+	await controls.clear.click();
+	await expect(
+		page.getByRole('status').filter({ hasText: 'Log cleared.' })
+	).toBeVisible();
+	await expect(controls.status).toHaveText(
+		/^Turns itself off on .+\. Nothing recorded yet\.$/
+	);
+	await expect(controls.clear).toBeDisabled();
+
+	// Off with an empty log: nothing to download, so Log file goes away.
+	await controls.toggle.click();
+	await expect(controls.logFile).toBeHidden();
+	await saveDebugSection(page);
+	await page.reload();
+	await expect(controls.toggle).not.toBeChecked();
+	await expect(controls.logFile).toBeHidden();
+	await context.setExtraHTTPHeaders({});
+}
+
+test.describe('Debug in Lite', () => {
+	test.skip('lite' !== mode, 'The Debug section is the same with Pro.');
+	test(
+		'Debug: the log turns on with a failed attempt, saves, reopens, downloads and clears',
+		debugLogCase
 	);
 });

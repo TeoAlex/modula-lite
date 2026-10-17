@@ -11,6 +11,28 @@ if ( 'settings-page-roles-state' === $action ) {
 	modula_e2e_output( array_combine( $modula_e2e_caps, array_map( array( get_role( 'contributor' ), 'has_cap' ), $modula_e2e_caps ) ) );
 	return;
 }
+// `settings-page-debug-log-seed`: one entry in the run's own Modula Debug Log
+// storage (the visitor fixture's), while the Debug case has logging on.
+if ( 'settings-page-debug-log-seed' === $action ) {
+	if ( ! function_exists( 'modula_e2e_settings_debug_uploads' ) ) {
+		WP_CLI::error( 'The visitor fixture is not loaded.' );
+	}
+	$modula_e2e_uploads = modula_e2e_settings_debug_uploads( $state['run'] );
+	add_filter( 'upload_dir', $modula_e2e_uploads );
+	$modula_e2e_log = Modula_Debug_Log::get_instance();
+	if ( ! $modula_e2e_log->is_active() ) {
+		WP_CLI::error( 'The Debug log case seeds only while logging is on.' );
+	}
+	$modula_e2e_message = 'E2E Debug log entry ' . $state['run'];
+	$modula_e2e_log->write( 'error', Modula_Debug_Log::CHANNEL_SETTINGS_REST, $modula_e2e_message );
+	$modula_e2e_size = $modula_e2e_log->get_status()['size'];
+	remove_filter( 'upload_dir', $modula_e2e_uploads );
+	if ( $modula_e2e_size < 1 ) {
+		WP_CLI::error( 'The Debug log entry was not written.' );
+	}
+	modula_e2e_output( array( 'message' => $modula_e2e_message ) );
+	return;
+}
 global $wpdb;
 // Save the originals before any mutation; restore and cleanup put them back.
 // A Roles save changes the role table (`{prefix}user_roles`) too. The

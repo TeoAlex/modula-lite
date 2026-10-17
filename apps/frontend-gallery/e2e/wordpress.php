@@ -281,10 +281,13 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 		}
 		$upload = wp_upload_dir();
 		$folder = $upload['basedir'] . '/' . $run;
-		// Only the Diagnostics fixture subtree belongs to this run; never touch the user's log.
-		$debug_root = $folder . '/operations-debug';
-		foreach ( array( '/modula/debug/modula-debug.jsonl', '/modula/debug/index.php', '/modula/debug/.htaccess' ) as $suffix ) { if ( is_file( $debug_root . $suffix ) ) { unlink( $debug_root . $suffix ); } }
-		foreach ( array( '/modula/debug', '/modula', '' ) as $suffix ) { if ( is_dir( $debug_root . $suffix ) ) { rmdir( $debug_root . $suffix ); } }
+		// Only the Diagnostics and Debug-section fixture subtrees belong to this run; never touch the user's log.
+		$remove_debug_root = static function ( $debug_root ) {
+			foreach ( array( '/modula/debug/modula-debug.jsonl', '/modula/debug/index.php', '/modula/debug/.htaccess' ) as $suffix ) { if ( is_file( $debug_root . $suffix ) ) { unlink( $debug_root . $suffix ); } }
+			foreach ( array( '/modula/debug', '/modula', '' ) as $suffix ) { if ( is_dir( $debug_root . $suffix ) ) { rmdir( $debug_root . $suffix ); } }
+		};
+		$remove_debug_root( $folder . '/operations-debug' );
+		$remove_debug_root( $folder . '/settings-debug' );
 		// Also remove files left if attachment creation failed mid-seed.
 		foreach ( glob( $folder . '/*' ) ?: array() as $file ) {
 			if ( is_file( $file ) && ! is_link( $file ) ) {
@@ -440,7 +443,7 @@ if ( in_array( $action, array( 'abilities-administration', 'abilities-administra
 	return;
 }
 
-if ( in_array( $action, array( 'settings-page', 'settings-page-roles-state' ), true ) ) {
+if ( in_array( $action, array( 'settings-page', 'settings-page-roles-state', 'settings-page-debug-log-seed' ), true ) ) {
 	require __DIR__ . '/settings-page.php';
 	return;
 }

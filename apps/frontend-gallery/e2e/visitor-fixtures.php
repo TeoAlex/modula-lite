@@ -108,6 +108,38 @@ add_action(
 	}
 );
 
+/**
+ * The run's own Modula Debug Log storage: uploads moved under the run's folder,
+ * so a Debug case never reads or clears the site's log. The settings-page
+ * fixture seeds it the same way; cleanup removes it.
+ *
+ * @param string $run Locked run id.
+ * @return callable `upload_dir` filter.
+ */
+function modula_e2e_settings_debug_uploads( $run ) {
+	return static function ( $data ) use ( $run ) {
+		$data['basedir'] = $data['basedir'] . '/' . $run . '/settings-debug';
+		return $data;
+	};
+}
+
+// The Modula Debug Log in the run's own storage, only for the locked test actor's
+// opt-in requests. With `X-Modula-E2E-Debug-Log-Unavailable` as well, uploads
+// report an error, so the service cannot open its storage and refuses to enable.
+add_action( 'init', static function () {
+	if ( ! modula_e2e_is_locked_actor_request( 'HTTP_X_MODULA_E2E_DEBUG_LOG_ROOT' ) ) {
+		return;
+	}
+	add_filter( 'upload_dir', modula_e2e_settings_debug_uploads( $_SERVER['HTTP_X_MODULA_E2E_DEBUG_LOG_ROOT'] ) );
+	if ( ! modula_e2e_is_locked_actor_request( 'HTTP_X_MODULA_E2E_DEBUG_LOG_UNAVAILABLE' ) ) {
+		return;
+	}
+	add_filter( 'upload_dir', static function ( $data ) {
+		$data['error'] = 'Uploads are unavailable for the E2E Debug log case.';
+		return $data;
+	}, 20 );
+} );
+
 add_action( 'plugins_loaded', static function () {
 	if ( defined( 'MODULA_PATH' ) && is_file( MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php' ) ) {
 		require MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php';
