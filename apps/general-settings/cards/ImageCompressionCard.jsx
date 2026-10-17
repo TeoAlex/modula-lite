@@ -9,7 +9,7 @@ import {
 } from 'admin-ui';
 import { fieldLabel, fieldsByName } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import { useCardValues } from '../page/useCardValues';
 import { compressionChoices } from './compressionChoices';
 
@@ -38,7 +38,7 @@ export function ImageCompressionCard({ card }) {
 	const toggleField = fields[TOGGLE_FIELD];
 
 	if (!toggleField) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	const isAvailable = true !== toggleField.disabled;

@@ -13,7 +13,7 @@ import { setDraft } from '../context/actions';
 import useStateContext from '../context/useStateContext';
 import { CardFrame } from '../page/CardFrame';
 import { CardNotice } from '../page/CardNotice';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import { useAjaxCall, useAjaxPost } from '../query/useAjaxCall';
 import { migrateForm, runImport } from './migrate';
 
@@ -54,7 +54,7 @@ export function MigrateCard({ card }) {
 	const form = useMemo(() => migrateForm(card.config), [card.config]);
 
 	if (null === form) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	const choices = {

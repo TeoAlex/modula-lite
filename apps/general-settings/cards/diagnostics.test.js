@@ -37,11 +37,6 @@ function diagnosticsConfig(log = {}) {
 				default: true === log.active,
 			},
 			{
-				type: 'paragraph',
-				name: 'modula_debug_log_status',
-				label: 'Status',
-			},
-			{
 				type: 'button',
 				name: 'modula_debug_log_download',
 				text: 'Download log',

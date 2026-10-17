@@ -5,7 +5,7 @@ import { saveErrorMessage } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
 import { CardNotice } from '../page/CardNotice';
 import { downloadDebugLog } from '../page/downloadDebugLog';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import { useCardValues } from '../page/useCardValues';
 import { useApiCall } from '../query/useApiCall';
 import { debugLogForm, hybridMigration, logFileStatus } from './diagnostics';
@@ -24,7 +24,7 @@ const HYBRID_STATUS_ID = 'modula-custom-url-hybrid-status';
 export function DiagnosticsCard({ card }) {
 	const form = debugLogForm(card.config);
 	if (!form) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	return (

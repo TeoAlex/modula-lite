@@ -147,8 +147,8 @@ function accountRow(field) {
  *
  * @param {{ fields?: Object[] }} config Social media card config.
  * @return {Object[]|null} Rows; null when a field is not an account the card
- *                         knows (the card then keeps the legacy form, so
- *                         nothing is hidden).
+ *                         knows (the card then shows as unavailable, rather
+ *                         than hiding a setting).
  */
 export function accountRows({ fields = [] }) {
 	if (!fields.every(isKnownAccount)) {

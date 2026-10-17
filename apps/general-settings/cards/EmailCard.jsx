@@ -12,7 +12,7 @@ import {
 import { saveErrorMessage, valueAtPath } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
 import { CardNotice } from '../page/CardNotice';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import {
 	attachmentIdOf,
 	hasMediaLibrary,
@@ -51,7 +51,7 @@ export function EmailCard({ card }) {
 	const tabs = emailTabs(card.config);
 
 	if (null === tabs || 0 === tabs.length) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	const tab = tabs.find(({ value }) => value === selectedTab) ?? tabs[0];

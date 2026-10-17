@@ -4,7 +4,6 @@ import { ConnectionsCard } from '../cards/ConnectionsCard';
 import { DiagnosticsCard } from '../cards/DiagnosticsCard';
 import { EmailCard } from '../cards/EmailCard';
 import { ImageCompressionCard } from '../cards/ImageCompressionCard';
-import { ImageGuardianCard } from '../cards/ImageGuardianCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
 import { MigrateCard } from '../cards/MigrateCard';
 import { NewGalleriesCard } from '../cards/NewGalleriesCard';
@@ -13,20 +12,19 @@ import { ShareByEmailCard } from '../cards/ShareByEmailCard';
 import { SmartCaptionsCard } from '../cards/SmartCaptionsCard';
 import { StandalonePagesCard } from '../cards/StandalonePagesCard';
 import { WatermarkCard } from '../cards/WatermarkCard';
-import { LegacyCard } from './LegacyCard';
+import { FieldsCard } from './FieldsCard';
 
 /**
- * Cards rebuilt with admin-ui, by card id. Each section ticket adds its
- * rows; every other card keeps the legacy field components.
+ * Cards with their own layout, by card id. Any other card (Pro's Image
+ * Guardian, a card a filter adds) is drawn from its fields by FieldsCard.
  */
-const REBUILT_CARDS = {
+const CARDS = {
 	standalone: StandalonePagesCard,
 	shortcodes: AllGalleriesCard,
 	image_licensing: ImageLicensingCard,
 	new_galleries: NewGalleriesCard,
 	compression: ImageCompressionCard,
 	watermark: WatermarkCard,
-	image_guardian: ImageGuardianCard,
 	// Modula AI's subtab key.
 	imageseo: SmartCaptionsCard,
 	mcp_connections: AiAssistantsCard,
@@ -53,9 +51,9 @@ const MOCKUP_CARDS_AFTER = {
  */
 export function SectionCards({ section }) {
 	return section.cards.flatMap((card) => {
-		const Card = Object.hasOwn(REBUILT_CARDS, card.id)
-			? REBUILT_CARDS[card.id]
-			: LegacyCard;
+		const Card = Object.hasOwn(CARDS, card.id)
+			? CARDS[card.id]
+			: FieldsCard;
 		// Card ids are subtab keys, unique within their main tab.
 		const key = `${card.tab}:${card.id}`;
 		const cards = [<Card key={key} card={card} />];

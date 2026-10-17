@@ -18,17 +18,25 @@
 	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px));
 }
 
-#modula-settings-app {
+// Smart Captions: the Modula AI developer actions (AI debug mode only).
+.modula-admin-ui .modula-settings-ai-debug {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding: var(--modula-admin-row-padding-x);
+	color: var(--modula-admin-ink);
+	font-size: var(--modula-admin-text-control);
 
-	.components-button:focus:not(:disabled) {
-		outline: none;
-		box-shadow: none;
+	p {
+		margin: 0;
 	}
 }
 
-// Cards not rebuilt yet keep their legacy fields inside the new card frame.
-.modula-admin-ui .modula-settings-legacy-card__body {
-	padding: var(--modula-admin-row-padding-x);
+// HTML source fields drawn from their config (code_editor).
+.modula-admin-ui .modula-settings-code-field {
+	font-family: var(--modula-admin-font-mono);
+	font-size: var(--modula-admin-text-mono);
 }
 
 // Smart Captions: the Alt text / Title / Caption chips, as in the design.

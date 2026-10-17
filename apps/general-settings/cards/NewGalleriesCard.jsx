@@ -2,7 +2,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { IconNote, Select, SettingsRow, rowHelpId } from 'admin-ui';
 import { fieldsByName } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import { useCardValues } from '../page/useCardValues';
 
 // Pro's Default preset field (modula_new_galleries option).
@@ -12,7 +12,7 @@ const ID = 'modula-new-galleries-preset';
 /**
  * New galleries (Pro, no design): the Default preset select, with Pro's
  * own label and help. Pro rejects an unknown preset on save; the page shows
- * that error. If Pro sends another shape, the legacy form renders it.
+ * that error. If Pro sends another shape, the card shows as unavailable.
  *
  * @param {Object} props
  * @param {Object} props.card Projected settings card.
@@ -23,7 +23,7 @@ export function NewGalleriesCard({ card }) {
 	const field = fields[PRESET_FIELD];
 
 	if (!field) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	// Pro adds this paragraph when the stored preset was trashed or deleted;

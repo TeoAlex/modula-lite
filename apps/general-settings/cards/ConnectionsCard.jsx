@@ -14,7 +14,7 @@ import {
 import { saveErrorMessage, valueAtPath } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
 import { CardNotice } from '../page/CardNotice';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import { planLabel, upgradeUrl } from '../page/plan';
 import { useCardValues } from '../page/useCardValues';
 import { useApiCall } from '../query/useApiCall';
@@ -68,7 +68,7 @@ export function ConnectionsCard({ card }) {
 	const rows = accountRows(card.config);
 
 	if (null === rows) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	const runningRowId = accountCall.isPending

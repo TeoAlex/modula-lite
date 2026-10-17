@@ -685,7 +685,7 @@ class Modula_Settings {
 				'slug'    => 'ai',
 				'subtabs' => array(
 					'mcp_connections' => $subtabs['mcp_connections'],
-					// The `imageseo` key backs the `modula_admin_tab_imageseo` hook.
+					// The `imageseo` key is the Smart Captions card id.
 					'imageseo'        => $subtabs['modula_ai'],
 				),
 			),
@@ -1293,7 +1293,6 @@ class Modula_Settings {
 					'type'        => 'oauth',
 					'provider'    => 'instagram',
 					'label'       => esc_html__( 'Instagram', 'modula-best-grid-gallery' ),
-					'title'       => esc_html__( 'Instagram', 'modula-best-grid-gallery' ),
 					'description' => esc_html__( 'Connect Modula to your Instagram business account.', 'modula-best-grid-gallery' ),
 					'status'      => array(
 						'connected'        => $instagram_status,
@@ -1324,7 +1323,6 @@ class Modula_Settings {
 					'type'        => 'oauth',
 					'provider'    => 'youtube',
 					'label'       => esc_html__( 'YouTube', 'modula-best-grid-gallery' ),
-					'title'       => esc_html__( 'YouTube', 'modula-best-grid-gallery' ),
 					'description' => esc_html__( 'Connect Modula to your YouTube account.', 'modula-best-grid-gallery' ),
 					'status'      => array(
 						'connected'        => ! is_null( $youtube_oauth ) && $youtube_oauth->get_access_token() ? true : false,
@@ -1361,9 +1359,8 @@ class Modula_Settings {
 				array(
 					'id'          => 'vimeo_credentials',
 					'type'        => 'credentials_group',
-					// The rebuilt card's row name, which search finds; `title` heads the legacy group.
+					// The Connections card's row name, which search finds.
 					'label'       => esc_html__( 'Vimeo', 'modula-best-grid-gallery' ),
-					'title'       => esc_html__( 'Vimeo credentials', 'modula-best-grid-gallery' ),
 					'description' => esc_html__( 'Add your Vimeo app keys to enable the connection.', 'modula-best-grid-gallery' ),
 					'oauth'       => array(
 						'status'     => array(
@@ -1662,35 +1659,15 @@ class Modula_Settings {
 		$status = $log->get_status();
 		$active = ! empty( $status['active'] );
 
-		$has_file   = ! empty( $status['has_file'] );
-		$file_size  = $has_file ? size_format( max( 0, (int) $status['size'] ), 2 ) : '';
-		$size_label = $has_file ? $file_size : esc_html__( 'empty', 'modula-best-grid-gallery' );
-		$expires    = ( $active && ! empty( $status['expires_at'] ) )
+		$has_file  = ! empty( $status['has_file'] );
+		$file_size = $has_file ? size_format( max( 0, (int) $status['size'] ), 2 ) : '';
+		$expires   = ( $active && ! empty( $status['expires_at'] ) )
 			? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $status['expires_at'] )
 			: '';
 
-		if ( '' !== $expires ) {
-			/* translators: 1: local datetime when logging auto-disables, 2: current log size label */
-			$status_text = sprintf(
-				esc_html__( 'Logging is active until %1$s. Log size: %2$s. This is the Modula Debug Log, not WordPress WP_DEBUG / debug.log.', 'modula-best-grid-gallery' ),
-				esc_html( $expires ),
-				esc_html( $size_label )
-			);
-		} elseif ( $has_file ) {
-			/* translators: %s: current log size label */
-			$status_text = sprintf(
-				esc_html__( 'Logging is off. A previous Modula Debug Log file is still available to download (size: %s). This is not WordPress WP_DEBUG / debug.log.', 'modula-best-grid-gallery' ),
-				esc_html( $size_label )
-			);
-		} else {
-			$status_text = esc_html__( 'Logging is off. Enable Modula Debug Log to capture Modula failures for support. This is not WordPress WP_DEBUG / debug.log.', 'modula-best-grid-gallery' );
-		}
-
 		return array(
 			'option' => Modula_Debug_Log::OPTION_KEY,
-			// The Debug log card writes its own status line from this. The status
-			// paragraph below says the same for the legacy fields (LegacyCard
-			// fallback) until ticket 21 removes them.
+			// The Debug log card writes its own status line from this.
 			'log'    => array(
 				'active'        => $active,
 				'has_file'      => $has_file,
@@ -1711,11 +1688,6 @@ class Modula_Settings {
 					array(
 						'description' => esc_html__( 'Stays on for about 7 days, then stops writing automatically. The file is kept until you Clear it.', 'modula-best-grid-gallery' ),
 					)
-				),
-				$this->build_paragraph_field(
-					'modula_debug_log_status',
-					esc_html__( 'Status', 'modula-best-grid-gallery' ),
-					$status_text
 				),
 				array(
 					'type'           => 'button',

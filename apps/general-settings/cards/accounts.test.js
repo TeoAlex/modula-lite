@@ -91,7 +91,6 @@ function socialMedia({
 				id: 'vimeo_credentials',
 				type: 'credentials_group',
 				label: 'Vimeo',
-				title: 'Vimeo credentials',
 				oauth: {
 					status: {
 						connected: vimeo,

@@ -199,8 +199,8 @@ export function roleMatrixEdit(
  * @param {{ fields?: Object[] }} config Roles card config.
  * @param {Object}                values The roles option's current value.
  * @return {Object[]|null} Tabs, each with its columns and rows; null when a
- *                         field does not fit the matrix (the card then keeps
- *                         the legacy form, so no setting is hidden).
+ *                         field does not fit the matrix (the card then shows
+ *                         as unavailable, rather than hiding a setting).
  */
 export function roleMatrixTabs({ fields = [] }, values) {
 	const tabs = tabDefinitions();

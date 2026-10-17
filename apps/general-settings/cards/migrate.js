@@ -86,8 +86,8 @@ function sourceOption(option, fields) {
  * @param {{ fields?: Object[] }} config Card config.
  * @return {{ sources: Object[], deleteSource: boolean, labels: Object }|null} The form, or
  *         null when the config is not the importer's (no source select, or
- *         a source without its gallery list); the card then falls back to
- *         the legacy form.
+ *         a source without its gallery list); the card then shows as
+ *         unavailable.
  */
 export function migrateForm(config) {
 	const { fields = [] } = config;

@@ -15,7 +15,7 @@ import {
 	storedBoolean,
 } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import {
 	attachmentIdOf,
 	hasMediaLibrary,
@@ -38,8 +38,8 @@ const ID_PREFIX = 'modula-watermark';
 /**
  * Watermark (Protection, no design): the watermark image, its position,
  * margin and size, and whether originals are kept. A Business card, locked
- * in Lite. If the settings class sends another shape, the legacy form
- * renders it.
+ * in Lite. If the settings class sends another shape, the card shows as
+ * unavailable.
  *
  * @param {Object} props
  * @param {Object} props.card Projected settings card.
@@ -61,7 +61,7 @@ export function WatermarkCard({ card }) {
 	});
 
 	if (!isComplete) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	// Control ids, by the same keys as FIELDS.

@@ -51,7 +51,7 @@ function buttonRoute(button) {
  *
  * @param {Object} config Card config.
  * @return {Object|null} `{ toggleName, toggleLabel, log, download, clear }`, or null for
- *         any other config (the card then falls back to the legacy fields).
+ *         any other config (the card then shows as unavailable).
  */
 export function debugLogForm(config) {
 	const fields = Array.isArray(config.fields) ? config.fields : [];

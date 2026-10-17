@@ -211,8 +211,8 @@ function emailTab(option, tab, rows, fields) {
  * @param {{ submenu?: Object, fields?: Object[] }} config Image proofing card config.
  * @return {Object[]|null} Tabs; null when a tab or field is one the card does
  *                         not know, or a tab has more than one button (the
- *                         card then keeps the legacy form, so no setting is
- *                         hidden).
+ *                         card then shows as unavailable, rather than
+ *                         hiding a setting).
  */
 export function emailTabs({ submenu, fields = [] }) {
 	const tabs = knownTabs();

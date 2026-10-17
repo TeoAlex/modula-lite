@@ -2,7 +2,7 @@ import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Matrix, Tabs } from 'admin-ui';
 import { CardFrame } from '../page/CardFrame';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import { useCardValues } from '../page/useCardValues';
 import { roleMatrixEdit, roleMatrixTabs } from './roleMatrix';
 
@@ -41,7 +41,7 @@ export function RolesCard({ card }) {
 	const tabs = roleMatrixTabs(card.config, values);
 
 	if (null === tabs || 0 === tabs.length) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	const tab = tabs.find(({ value }) => value === selectedTab) ?? tabs[0];

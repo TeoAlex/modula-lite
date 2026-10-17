@@ -31,7 +31,7 @@ import {
 	withPendingValues,
 } from '../model/settingsPageModel';
 import { CardFrame } from '../page/CardFrame';
-import { LegacyCard } from '../page/LegacyCard';
+import { UnavailableCard } from '../page/UnavailableCard';
 import { useCardValues } from '../page/useCardValues';
 import { useSettingsQuery } from '../query/useSettingsQuery';
 import { toggledCaptionFields } from './captionFields';
@@ -58,7 +58,7 @@ export function SmartCaptionsCard({ card }) {
 	const toggleField = fields[TOGGLE_FIELD];
 
 	if (!toggleField) {
-		return <LegacyCard card={card} />;
+		return <UnavailableCard card={card} />;
 	}
 
 	const isAvailable = true !== toggleField.disabled;
@@ -95,9 +95,9 @@ export function SmartCaptionsCard({ card }) {
 						isAvailable={isAvailable}
 					/>
 					<FillMissingTextRow />
-					{/* Developer actions, kept from the legacy form unrestyled. */}
+					{/* Developer actions, kept from the legacy Modula AI form. */}
 					{isAiDebugMode() ? (
-						<div className="modula-settings-legacy-card__body">
+						<div className="modula-settings-ai-debug">
 							<ButtonAction />
 						</div>
 					) : null}
