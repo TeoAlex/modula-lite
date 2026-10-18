@@ -44,7 +44,7 @@ final class Bearer_Auth {
 			return $result;
 		}
 		$token = self::bearer_token();
-		if ( null === $token || ! self::is_oauth_route( self::requested_route() ) ) {
+		if ( null === $token || ! self::is_oauth_route( Adapter::requested_route() ) ) {
 			return $result;
 		}
 		// While connections are off: a 403 with the reason, not a 401, so the client keeps its tokens.
@@ -85,12 +85,6 @@ final class Bearer_Auth {
 	/** The MCP route, on a site that supports OAuth: the only place a Bearer token counts, even while connections are off. */
 	private static function is_oauth_route( string $route ): bool {
 		return Adapter::is_default_server_route( $route ) && null === Oauth::unmet();
-	}
-
-	/** The route being served; authentication runs before the request object reaches any filter. */
-	private static function requested_route(): string {
-		global $wp;
-		return (string) ( $wp->query_vars['rest_route'] ?? '' );
 	}
 
 	/** The Bearer credential, or null when the request carries none in a usable form. */

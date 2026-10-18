@@ -6,6 +6,7 @@ use Modula\V2\Beta_Settings;
 use Modula\V2\Freeform_Catalog;
 use Modula\V2\Meta_Sync;
 use Modula\V2\Images\Adapter;
+use Modula\V2\Mcp\Adapter as Mcp_Adapter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,7 +48,8 @@ final class Integration {
 
 	/**
 	 * Lists each MCP-public Modula ability as a direct tool on the adapter's default server,
-	 * and describes the server with Modula's initialize instructions.
+	 * and describes the server with Modula's initialize instructions, on requests that serve
+	 * the server (serves_server()).
 	 *
 	 * The adapter auto-discovers resources and prompts, but not tools. Exposure reads
 	 * the `mcp.public` meta set at registration, so this list and the generic
@@ -58,10 +60,10 @@ final class Integration {
 	 * because the instructions describe the tools listed here.
 	 *
 	 * @param mixed $config Default server configuration; another filter may have broken its shape.
-	 * @return mixed The configuration, unchanged when it has no tools list.
+	 * @return mixed The configuration, unchanged when it has no tools list or the request does not serve the server.
 	 */
 	public static function server_config( $config ) {
-		if ( ! is_array( $config ) || ! is_array( $config['tools'] ?? null ) ) {
+		if ( ! is_array( $config ) || ! is_array( $config['tools'] ?? null ) || ! self::serves_server( $config ) ) {
 			return $config;
 		}
 		// wp_get_abilities() filters by category and meta only from WP 7.1; earlier versions ignore its $args.
@@ -72,6 +74,26 @@ final class Integration {
 		}
 		$config['server_description'] = Server_Instructions::text( $config['tools'] );
 		return $config;
+	}
+
+	/**
+	 * Whether this request serves the configured server: a WP-CLI command, or a REST request to its route.
+	 *
+	 * The adapter builds its default server on every rest_api_init, whatever the route, and building
+	 * each Modula tool costs about 10 ms under Xdebug. Other routes never read the server's tools.
+	 * Adapter::is_default_server_route() cannot answer here: the server does not exist while its
+	 * configuration is filtered.
+	 *
+	 * @param array $config Default server configuration.
+	 */
+	private static function serves_server( array $config ): bool {
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return true;
+		}
+		$route_namespace = $config['server_route_namespace'] ?? null;
+		$route           = $config['server_route'] ?? null;
+		return is_string( $route_namespace ) && is_string( $route )
+			&& untrailingslashit( Mcp_Adapter::requested_route() ) === Mcp_Adapter::route( $route_namespace, $route );
 	}
 
 	/**

@@ -47,7 +47,18 @@ final class Adapter {
 	 * @param \WP\MCP\Core\McpServer $server Adapter server.
 	 */
 	public static function server_route( $server ): string {
-		return '/' . trim( $server->get_server_route_namespace(), '/' ) . '/' . trim( $server->get_server_route(), '/' );
+		return self::route( $server->get_server_route_namespace(), $server->get_server_route() );
+	}
+
+	/** REST route of a server's namespace and route, as the adapter registers it. */
+	public static function route( string $route_namespace, string $route ): string {
+		return '/' . trim( $route_namespace, '/' ) . '/' . trim( $route, '/' );
+	}
+
+	/** The REST route being served; authentication and rest_api_init run before the request object reaches any filter. */
+	public static function requested_route(): string {
+		global $wp;
+		return (string) ( $wp->query_vars['rest_route'] ?? '' );
 	}
 
 	/** Whether a REST route is the default server's MCP endpoint. */
