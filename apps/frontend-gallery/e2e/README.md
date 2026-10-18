@@ -361,27 +361,10 @@ regions (`editor-shell-regions.cjs` pairs them by class suffix across the
 prefixes) for the owned visible Beta gallery in light and dark, set through
 test-context localStorage only. It also checks the top bar's back link, title
 copy, shortcode copy and status-menu keyboard model without changing status.
-Compatible Pro opens the Beta merge album and attaches the full album-vs-gallery
-region report; regions listed in `ALBUM_CONVERGED_REGIONS` must match (geometry
-fields that depend on document copy are compared selectively). It also checks the
-album top bar: back link to the configured album list URL, shortcode copy, the
-status-menu keyboard model, title and status after a real reopen (restored to
-the fixture values afterwards), and a test-owned Add New auto-draft that reopens
-as Draft and is then deleted. A second test-owned Add New album (no members)
-checks the album canvas: the shared message empty state without a file input or
-drop zone, no Bulk edit, no Public result, Sort in the shared action style, the Add split
-menu groups, and a desktop canvas body without inset. With each editor bundle
-blocked, the album's PHP boot shell (mount, spinner) must match the gallery's in
-both appearances; at an 800px viewport the album's desktop-only notice links to
-the configured album list URL before and after React mounts. A context storing
-only the former `modula-albums-editor-appearance` key opens the album and then a
-gallery in dark, with the shared key copied. The Sort & order panel (opened from the
-toolbar, captured once its mode loads) must match the gallery's in light and
-dark (`SORT_PANEL_REGIONS`; only the "New images"/"New items" caption width may
-differ). With the opt-in `X-Modula-E2E-Shell-Translations` header, the owned MU
-fixture serves Lite translations for the gallery editor bundle to the run's actor
-only; the album's shared rail Help link and status menu must then read the same
-translated copy as the gallery's. Close any editor tab of your own on the shared site
+The Albums editor half (album shell, top bar, canvas, member picker, boot shell,
+Sort & order and translated strings against the gallery's) is parked in
+`parked/album-editor-shell-parity.spec.cjs` with the albums takeover; see
+`parked/README.md`. Close any editor tab of your own on the shared site
 during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
 unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier
