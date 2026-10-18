@@ -448,7 +448,7 @@ if ( in_array( $action, array( 'abilities-administration', 'abilities-administra
 	return;
 }
 
-if ( in_array( $action, array( 'settings-page', 'settings-page-roles-state', 'settings-page-debug-log-seed', 'settings-page-notification-seed' ), true ) ) {
+if ( in_array( $action, array( 'settings-page', 'settings-page-roles-state', 'settings-page-debug-log-seed', 'settings-page-notification-seed', 'settings-page-connections-seed' ), true ) ) {
 	require __DIR__ . '/settings-page.php';
 	return;
 }

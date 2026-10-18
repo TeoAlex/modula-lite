@@ -33,6 +33,33 @@ if ( 'settings-page-debug-log-seed' === $action ) {
 	modula_e2e_output( array( 'message' => $modula_e2e_message ) );
 	return;
 }
+// `settings-page-connections-seed`: YouTube and Vimeo connected with stand-in
+// tokens (Disconnect only deletes them; nothing calls Google or Vimeo), and
+// Instagram not connected. A stored Instagram token would schedule Pro's sync
+// cron, so it is never seeded. The far expiry keeps Pro from refreshing the
+// token. Seeded by the Connections case itself, not by the setup step: the
+// setup checks that run later in the mode (abilities-watermark-video) call
+// YouTube with the site's real token. Restore puts the real tokens back.
+if ( 'settings-page-connections-seed' === $action ) {
+	if ( ! isset( $state['ability_site_options']['modula_video_google_access_token'] ) ) {
+		WP_CLI::error( 'Run the settings-page setup first, so restore keeps the real tokens.' );
+	}
+	delete_option( 'modula_instagram_access_token' );
+	delete_option( 'modula_instagram_expiry_date' );
+	update_option( 'modula_video_google_access_token', 'modula-e2e-token' );
+	update_option( 'modula_video_google_refresh_token', 'modula-e2e-token' );
+	update_option( 'modula_video_google_expiry_date', time() + 30 * DAY_IN_SECONDS );
+	update_option( 'modula_video_vimeo_access_token', 'modula-e2e-token' );
+	update_option(
+		'modula_video_vimeo_creds',
+		array(
+			'client_id'     => 'modula-e2e-client',
+			'client_secret' => 'modula-e2e-secret',
+		)
+	);
+	modula_e2e_output( array( 'seeded' => true ) );
+	return;
+}
 // `settings-page-notification-seed`: one WPChill notification owned by the
 // run, for the header bell. Cleanup deletes it if the case did not dismiss it.
 if ( 'settings-page-notification-seed' === $action ) {
@@ -68,7 +95,8 @@ if ( 'settings-page-notification-seed' === $action ) {
 global $wpdb;
 // Save the originals before any mutation; restore and cleanup put them back.
 // A Roles save changes the role table (`{prefix}user_roles`) too. The
-// Connections case seeds and removes the social account tokens below.
+// Connections case seeds and removes the social account tokens
+// (`settings-page-connections-seed`).
 foreach ( array( 'modula_image_licensing_option', 'modula_debug_log', 'modula_standalone', 'mas_gallery_link', 'modula_new_galleries', 'modula_speedup', 'modula_watermark', 'modula_image_guardian', 'modula_roles', $wpdb->get_blog_prefix() . 'user_roles', 'modula_video_vimeo_creds', 'modula_video_vimeo_access_token', 'modula_video_google_access_token', 'modula_video_google_refresh_token', 'modula_video_google_expiry_date', 'modula_instagram_access_token', 'modula_instagram_expiry_date', 'modula_image_proofing_emails' ) as $option ) {
 	if ( ! isset( $state['ability_site_options'][ $option ] ) ) {
 		$value                                    = get_option( $option, null );
@@ -88,23 +116,6 @@ update_option(
 		'image_licensing_author'   => '',
 		'image_licensing_company'  => '',
 		'display_with_description' => false,
-	)
-);
-// Connections: YouTube and Vimeo connected with stand-in tokens (Disconnect
-// only deletes them; nothing calls Google or Vimeo), and Instagram not
-// connected. A stored Instagram token would schedule Pro's sync cron, so it
-// is never seeded. The far expiry keeps Pro from refreshing the token.
-delete_option( 'modula_instagram_access_token' );
-delete_option( 'modula_instagram_expiry_date' );
-update_option( 'modula_video_google_access_token', 'modula-e2e-token' );
-update_option( 'modula_video_google_refresh_token', 'modula-e2e-token' );
-update_option( 'modula_video_google_expiry_date', time() + 30 * DAY_IN_SECONDS );
-update_option( 'modula_video_vimeo_access_token', 'modula-e2e-token' );
-update_option(
-	'modula_video_vimeo_creds',
-	array(
-		'client_id'     => 'modula-e2e-client',
-		'client_secret' => 'modula-e2e-secret',
 	)
 );
 modula_e2e_output(

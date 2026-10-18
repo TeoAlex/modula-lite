@@ -1310,9 +1310,12 @@ test.describe('Connections in Lite', () => {
 	);
 });
 
-// The fixture connects YouTube and Vimeo with stand-in tokens and leaves
-// Instagram not connected; it restores the real tokens and keys afterwards.
+// The case connects YouTube and Vimeo with stand-in tokens and leaves
+// Instagram not connected; restore puts the real tokens and keys back. It
+// seeds here, not in the setup step, so earlier setup checks keep the site's
+// real YouTube connection.
 async function connectionsSaveCase({ page, context, evidence }) {
+	wordpress('settings-page-connections-seed', { MODULA_E2E_MODE: mode });
 	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 	await openSettings(page, '&section=connections');
 	const accounts = card(page, 'Accounts');

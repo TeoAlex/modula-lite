@@ -103,10 +103,13 @@ choices). Connections covers the Lite locks (Instagram Trio, YouTube and
 Vimeo Starter, each with its own Upgrade) and, with Pro, Instagram's Connect,
 YouTube's Refresh and Disconnect, Vimeo's read-only keys while connected, Copy
 for the redirect URI, Disconnect, then new keys saved, reopened and used by
-Vimeo's Connect. For it the fixture removes the Instagram token (a stored one
-would schedule Pro's sync cron) and connects YouTube and Vimeo with stand-in
-tokens and keys; Disconnect only deletes them, so nothing calls Google or
-Vimeo. The Connections Pro case needs Pro's Instagram and Video extensions
+Vimeo's Connect. For it the case calls the `settings-page-connections-seed`
+action, which removes the Instagram token (a stored one would schedule Pro's
+sync cron) and connects YouTube and Vimeo with stand-in tokens and keys;
+Disconnect only deletes them, so nothing calls Google or Vimeo. It seeds from
+the case, not the setup step, because later setup checks
+(`abilities-watermark-video`) call YouTube with the site's real token; restore
+puts the real tokens back. The Connections Pro case needs Pro's Instagram and Video extensions
 active. Email covers Lite's locked placeholder (Business badge, the disabled
 tabs, sender fields and test email) and, with Pro's Image Proofing extension
 active, the sender fields and a logo from the media library, both template
