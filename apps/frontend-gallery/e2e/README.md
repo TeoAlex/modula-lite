@@ -1257,8 +1257,9 @@ gap, never replaced with simulated success. Artifacts are
 
 Use `--skip-build --spec abilities-ai-retirement.spec.cjs` for the complete focused
 Lite/Compatible Pro matrix, or add `--abilities-native-only` to skip browsers.
-It reuses the Instagram/AI fixtures and shared text browser journey but excludes
-Instagram provider work. Native and authenticated MCP checks prove the retired
+It reuses the Instagram/AI fixtures but excludes Instagram provider work. The
+shared text browser journey runs from `abilities-instagram-ai.spec.cjs` only, so
+select that spec too when the journey matters. Native and authenticated MCP checks prove the retired
 image-text names are absent from catalogs and cannot execute, historical outcomes
 remain recoverable, and the shared attachment writer still persists/replays.
 The HTTP client supplies the protocol-version header required by adapter 0.7.0.
@@ -1267,8 +1268,9 @@ The website browser case controls only the AI availability GET response so the
 real Generate button is enabled. The real POST reaches the unchanged handler and
 its Local refusal. Native REST checks the existing cached-report path using a
 process-local host filter. No live AI success or paid credits are claimed.
-`abilities-shared-text-browser.cjs` registers the reused two-gallery journey;
-entry specs never import another collected spec.
+`abilities-shared-text-browser.cjs` registers the two-gallery journey for
+`abilities-instagram-ai.spec.cjs`; entry specs never import another collected
+spec.
 
 An opt-in owned-actor transport probe uses documented adapter server-config and
 result filters. Inspect `<mode>/visual-transport-probe.json`: adapter 0.7.0 emits

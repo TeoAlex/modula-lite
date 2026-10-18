@@ -12,7 +12,7 @@ kept as a backup. They do not run:
 | ----------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------- |
 | `album-*.spec.cjs`, `abilities-albums.spec.cjs`                                                 | New albums editor (takeover) | Only internal testers can use it, behind the `modula_album_takeover_ui` filter.       |
 | `abilities-storage.spec.cjs`, `abilities-cloud-jobs.spec.cjs`, `abilities-cloud-image.spec.cjs` | Folders storage/offload      | Needs `wpchill-folders`, which the wordpress.org package excludes (`.distignore`).    |
-| `abilities-media.spec.cjs`                                                                      | Folders media organizer      | Same. Its shared-text test also ships; `abilities-ai-retirement` keeps a similar one. |
+| `abilities-media.spec.cjs`                                                                      | Folders media organizer      | Same. Its shared-text test also ships; `abilities-instagram-ai` keeps a similar test. |
 
 Known open issues while parked are in
 `.scratch/e2e-full-suite-regressions/issues/`: 07 (fixed), 09, and 10 for
