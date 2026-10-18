@@ -61,6 +61,20 @@ final class Adapter {
 		return (string) ( $wp->query_vars['rest_route'] ?? '' );
 	}
 
+	/**
+	 * The tool a single JSON-RPC tools/call names, or null for other methods, batches and malformed
+	 * messages. The name is unchecked client input.
+	 *
+	 * @param mixed $message Decoded JSON-RPC body; a batch decodes to a list.
+	 */
+	public static function called_tool( $message ): ?string {
+		if ( ! $message instanceof \stdClass || 'tools/call' !== ( $message->method ?? null ) ) {
+			return null;
+		}
+		$name = $message->params->name ?? null;
+		return is_string( $name ) ? $name : null;
+	}
+
 	/** Whether a REST route is the default server's MCP endpoint. */
 	public static function is_default_server_route( string $route ): bool {
 		$server = self::default_server();

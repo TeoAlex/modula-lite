@@ -59,6 +59,9 @@ final class Integration {
 	 * initialize instructions. Modula replaces the adapter's generic description on purpose,
 	 * because the instructions describe the tools listed here.
 	 *
+	 * A tools/call over HTTP lists only the Modula tool it names (called_tool()); the
+	 * instructions still describe every Modula tool.
+	 *
 	 * @param mixed $config Default server configuration; another filter may have broken its shape.
 	 * @return mixed The configuration, unchanged when it has no tools list or the request does not serve the server.
 	 */
@@ -66,14 +69,59 @@ final class Integration {
 		if ( ! is_array( $config ) || ! is_array( $config['tools'] ?? null ) || ! self::serves_server( $config ) ) {
 			return $config;
 		}
+		$modula_tools = array();
 		// wp_get_abilities() filters by category and meta only from WP 7.1; earlier versions ignore its $args.
 		foreach ( wp_get_abilities() as $name => $ability ) {
 			if ( self::is_mcp_tool( $ability ) && ! in_array( $name, $config['tools'], true ) ) {
-				$config['tools'][] = $name;
+				$modula_tools[ $name ] = $ability;
 			}
 		}
-		$config['server_description'] = Server_Instructions::text( $config['tools'] );
+		$config['server_description'] = Server_Instructions::text( array_merge( $config['tools'], array_keys( $modula_tools ) ) );
+		$called                       = self::called_tool();
+		$listed                       = null === $called ? $modula_tools : self::tools_named( $modula_tools, $called );
+		$config['tools']              = array_merge( $config['tools'], array_keys( $listed ) );
 		return $config;
+	}
+
+	/**
+	 * The tool an HTTP tools/call names, or null when the request may read every tool: WP-CLI
+	 * (its STDIO server answers many messages), tools/list, other methods and batches.
+	 *
+	 * The adapter projects each listed tool through both MCP revisions, about 10 ms per Modula tool
+	 * under Xdebug, and answers a tools/call from the called tool alone.
+	 */
+	private static function called_tool(): ?string {
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return null;
+		}
+		return Mcp_Adapter::called_tool( json_decode( \WP_REST_Server::get_raw_data() ) );
+	}
+
+	/**
+	 * The Modula tool the adapter names as the called tool: none, or one.
+	 *
+	 * The name comes from the adapter (McpTool::fromAbility()), so a tool renamed through the
+	 * mcp_adapter_tool_name filter still matches. The ability whose name reads as the tool name
+	 * ("/" as "-") is built first; the others only when it is not the one.
+	 *
+	 * @param array<string,\WP_Ability> $tools  Modula tools by ability name.
+	 * @param string                    $called Tool name from the request.
+	 * @return array<string,\WP_Ability>
+	 */
+	private static function tools_named( array $tools, string $called ): array {
+		$likely = array();
+		foreach ( $tools as $name => $ability ) {
+			if ( str_replace( '/', '-', $name ) === $called ) {
+				$likely[ $name ] = $ability;
+			}
+		}
+		foreach ( $likely + $tools as $name => $ability ) {
+			$tool = \WP\MCP\Domain\Tools\McpTool::fromAbility( $ability );
+			if ( ! is_wp_error( $tool ) && $called === $tool->get_name() ) {
+				return array( $name => $ability );
+			}
+		}
+		return array();
 	}
 
 	/**

@@ -240,17 +240,18 @@ final class Agent_Access {
 	 */
 	public static function tool_call( \WP_REST_Request $request ): ?array {
 		$message = json_decode( (string) $request->get_body() );
-		if ( ! self::is_single_tool_call( $message ) ) {
+		$name    = Adapter::called_tool( $message );
+		if ( null === $name ) {
 			return null;
 		}
 		$server = Adapter::default_server();
-		$tool   = $server ? $server->get_mcp_tool( $message->params->name ) : null;
+		$tool   = $server ? $server->get_mcp_tool( $name ) : null;
 		if ( ! $tool ) {
 			return null;
 		}
 		$ability = $message->params->arguments->ability_name ?? null;
 		return array(
-			'tool'     => $message->params->name,
+			'tool'     => $name,
 			'executes' => self::EXECUTE_ABILITY === ( $tool->get_adapter_meta()['ability'] ?? null ),
 			'ability'  => is_string( $ability ) ? $ability : null,
 		);
@@ -269,12 +270,5 @@ final class Agent_Access {
 			return Integration::mcp_ability( $call['ability'] );
 		}
 		return Integration::tool_ability( $server, $call['tool'] );
-	}
-
-	/** @param mixed $message Decoded JSON-RPC body; a batch decodes to a list and is refused. */
-	private static function is_single_tool_call( $message ): bool {
-		return $message instanceof \stdClass
-			&& 'tools/call' === ( $message->method ?? null )
-			&& is_string( $message->params->name ?? null );
 	}
 }
