@@ -128,6 +128,23 @@ function write(name, data) {
 		mode: 0o600,
 	});
 }
+// The activation mode the current step runs in; null for shared setup and final cleanup.
+let timingMode = null;
+const timings = [];
+/**
+ * Record one runner step's wall-clock time and rewrite timings.json, so an interrupted run keeps
+ * what it measured. A helper's entry also spans the WP-CLI actions it calls.
+ */
+function recordTiming(kind, step, started) {
+	timings.push({
+		mode: timingMode,
+		kind,
+		step,
+		startedAt: started.toISOString(),
+		seconds: (Date.now() - started.getTime()) / 1000,
+	});
+	write('timings.json', timings);
+}
 /**
  * Under --keep-going, record a failure inside the tolerated mode window and return a marker the
  * caller writes as its artifact. Setup, activation, restore, cleanup and interruption still throw.
@@ -152,6 +169,7 @@ function tolerate(step, error, consequenceOf = null) {
 // wrong plugin state, so these actions always stop the run.
 const untoleratedActions = ['mode', 'restore'];
 function wordpress(action, extra = {}, cliArgs = []) {
+	const started = new Date();
 	try {
 		return require('./wordpress-driver.cjs').wordpress(
 			action,
@@ -164,18 +182,23 @@ function wordpress(action, extra = {}, cliArgs = []) {
 			throw error;
 		}
 		return tolerate(action, error);
+	} finally {
+		recordTiming('wp-cli', [action, ...cliArgs].join(' '), started);
 	}
 }
 /** A pre-check helper module whose failure --keep-going may record. */
 function precheckModule(file) {
 	return async (...args) => {
 		const recordedBefore = keepGoingFailures.length;
+		const started = new Date();
 		try {
 			return await require(file)(...args);
 		} catch (error) {
 			// A helper usually fails on the marker of a step it called and that was already recorded.
 			const cause = keepGoingFailures[recordedBefore];
 			return tolerate(file, error, cause ? cause.step : null);
+		} finally {
+			recordTiming('helper', path.basename(file, '.cjs'), started);
 		}
 	};
 }
@@ -279,6 +302,7 @@ async function command(bin, args, cwd, log, extraEnv = {}) {
 		throw new Error('Interrupted; restoring the dev site.');
 	}
 	const fd = log ? fs.openSync(path.join(runDir, log), 'w', 0o600) : null;
+	const started = new Date();
 	try {
 		const code = await new Promise((resolve, reject) => {
 			child = spawn(bin, args, {
@@ -297,6 +321,12 @@ async function command(bin, args, cwd, log, extraEnv = {}) {
 		}
 	} finally {
 		child = null;
+		// Only the specs command has no log of its own.
+		recordTiming(
+			'command',
+			log ? log.replace(/\.log$/, '') : 'specs',
+			started
+		);
 		if (fd !== null) {
 			fs.closeSync(fd);
 		}
@@ -462,6 +492,7 @@ async function main() {
 		const operationsPassword = env.MODULA_E2E_PASSWORD;
 		delete env.MODULA_E2E_PASSWORD;
 		for (const mode of ['lite', 'pro']) {
+			timingMode = mode;
 			fs.mkdirSync(path.join(runDir, mode), { recursive: true });
 			try {
 				write(
@@ -1060,6 +1091,7 @@ async function main() {
 			}
 		}
 	} finally {
+		timingMode = null;
 		try {
 			write('cleanup.json', cleanupWordpress());
 			let debug;

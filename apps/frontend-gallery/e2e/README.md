@@ -557,6 +557,10 @@ Outputs live under `.scratch/wordpress-e2e/<run>/`:
 - `lite/` and `pro/`: Playwright JSON reports, screenshots, traces, network and
   console attachments, and each mode's activation/restoration records.
 - `cleanup.json`: final cleanup and activation restoration result.
+- `timings.json`: wall-clock seconds for every WP-CLI action, pre-check helper,
+  build and Playwright command, with its mode. It is rewritten after each step,
+  so an interrupted run keeps what it measured. A helper's entry includes the
+  WP-CLI actions it calls, which are also listed on their own.
 - Build logs: compiler output from both repositories.
 
 Traces are retained for failed tests by default. Set `MODULA_E2E_TRACE=on` when
