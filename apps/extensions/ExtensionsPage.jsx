@@ -8,6 +8,7 @@ import {
 	Notice,
 	NotificationsBell,
 	PageHeader,
+	PageTabs,
 	Segmented,
 	Toast,
 	WPCHILL_NOTIFICATIONS_ROUTE,
@@ -184,6 +185,7 @@ export default function ExtensionsPage() {
 		<AdminUiRoot className="modula-extensions-page">
 			<AdminPage
 				header={header}
+				tabs={<PageTabs current="extensions" />}
 				lead={
 					hasLicenseCard() ? (
 						<div className="modula-extensions-license">

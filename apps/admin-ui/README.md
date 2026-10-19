@@ -29,7 +29,8 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |
 | `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
 | `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade |
-| `AdminPage`, `PageHeader` | Page with header, nav column and content; without `nav` the content is the single column; `lead` goes above the section title. The header shows the save state and Save when given a `saveState`; without one (controls that save at once) it shows only the title and its children |
+| `AdminPage`, `PageHeader` | Page with header, nav column and content; without `nav` the content is the single column; `lead` goes above the section title; `tabs` goes under the header. The header shows the save state and Save when given a `saveState`; without one (controls that save at once) it shows only the title and its children |
+| `PageTabs` | Tab row of links to Getting Started, About us, Partners and Extensions (its own list of the four pages); `current` names the page shown, marked `aria-current="page"`. Full page loads, not the in-page `Tabs`. Pass it as `AdminPage`'s `tabs` |
 | `Nav`, `NavHeading`, `NavItem` | Section navigation; the current item has `aria-current="page"` |
 | `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
 | `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s) |

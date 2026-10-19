@@ -17,6 +17,11 @@ $breakpoint: 782px;
 		padding-bottom: 12px;
 	}
 
+	// Closer tabs, so the four page tabs still fit one line on a phone.
+	.modula-admin-page-tabs__list {
+		column-gap: 20px;
+	}
+
 	.modula-admin-page__body {
 		flex-direction: column;
 	}

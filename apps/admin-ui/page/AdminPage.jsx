@@ -94,12 +94,13 @@ function SaveControls({ saveState, onSave }) {
 }
 
 /**
- * Admin page: header on top, then an optional nav column and the content
- * column. Without a nav the content is the single column. At 782px and
- * below the nav stacks above the content.
+ * Admin page: header on top, an optional tab row under it, then an optional
+ * nav column and the content column. Without a nav the content is the
+ * single column. At 782px and below the nav stacks above the content.
  *
  * @param {Object}                    props
  * @param {import('react').ReactNode} props.header   A PageHeader.
+ * @param {import('react').ReactNode} [props.tabs]   PageTabs; omitted on a page outside the tab row.
  * @param {import('react').ReactNode} [props.nav]    A Nav; omitted on a single-column page.
  * @param {import('react').ReactNode} [props.lead]   Content above the section title.
  * @param {import('react').ReactNode} props.title    Title of the current section.
@@ -107,6 +108,7 @@ function SaveControls({ saveState, onSave }) {
  */
 export function AdminPage({
 	header,
+	tabs = null,
 	nav = null,
 	lead = null,
 	title,
@@ -115,6 +117,7 @@ export function AdminPage({
 	return (
 		<div className="modula-admin-page">
 			{header}
+			{tabs}
 			<div className="modula-admin-page__body">
 				{nav}
 				<div className="modula-admin-page__content">

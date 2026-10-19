@@ -21,6 +21,7 @@ export {
 } from './settings-card/SettingsCard';
 export { LockedCard, PlanBadge } from './locked-card/LockedCard';
 export { AdminPage, PageHeader } from './page/AdminPage';
+export { PageTabs } from './page-tabs/PageTabs';
 export {
 	Nav,
 	NavHeading,
