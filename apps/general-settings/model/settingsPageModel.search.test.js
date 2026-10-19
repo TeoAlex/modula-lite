@@ -213,6 +213,34 @@ describe('searchSettings', () => {
 		]);
 	});
 
+	it('finds a license card Pro registers by its label', () => {
+		// As Pro 05 registers it: no config, which PHP sends as a list.
+		const license = {
+			id: 'license',
+			label: 'License',
+			cards: [
+				{
+					id: 'license',
+					label: 'Modula Pro license',
+					kind: 'license',
+					config: [],
+				},
+			],
+		};
+		const groups = general(GALLERIES, license);
+
+		expect(search('pro license', groups)).toEqual([
+			expect.objectContaining({
+				label: 'Modula Pro license',
+				sectionId: 'license',
+				path: 'General / License',
+			}),
+		]);
+		expect(search('license', groups).map((result) => result.label)).toEqual(
+			['License', 'Modula Pro license']
+		);
+	});
+
 	it('gives every result its own id', () => {
 		const ids = search('a').map((result) => result.id);
 

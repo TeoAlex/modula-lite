@@ -60,6 +60,26 @@ if ( ! function_exists( 'esc_html__' ) ) {
 	}
 }
 
+/**
+ * Stands in for the license card route: available only with Compatible Pro.
+ */
+class Modula_License_Card {
+
+	/**
+	 * Whether the test site has Compatible Pro.
+	 *
+	 * @var bool
+	 */
+	public static $available = true;
+
+	/**
+	 * @return bool
+	 */
+	public static function is_available() {
+		return self::$available;
+	}
+}
+
 require dirname( __DIR__ ) . '/includes/admin/settings/class-modula-settings-sections.php';
 
 /**
@@ -289,6 +309,66 @@ modula_sections_test_assert(
 	$tabs[0]['subtabs']['standalone']['config'] === $standalone['config']
 		&& 'Standalone' === $standalone['label'],
 	'a card carries its subtab label and config unchanged'
+);
+
+// Card kinds: Lite registers no license card; Pro adds one from its own main
+// tab, as Pro 05 registers Settings › License.
+$lite_cards = array_merge( ...array_column( $groups[0]['sections'], 'cards' ) );
+modula_sections_test_assert(
+	array( 'settings' ) === array_values( array_unique( array_column( $lite_cards, 'kind' ) ) )
+		&& null === modula_sections_test_section( $groups, 'license' ),
+	'Lite alone has only settings cards and no License section'
+);
+$with_license   = $tabs;
+$with_license[] = array(
+	'label'   => 'License',
+	'slug'    => 'license',
+	'subtabs' => array(
+		'license' => array(
+			'label' => 'License',
+			'kind'  => 'license',
+		),
+	),
+);
+$licensed       = Modula_Settings_Sections::project( $with_license );
+$license_card   = modula_sections_test_card( $licensed, 'license' );
+$license_index  = array_search( 'license', array_column( $licensed[0]['sections'], 'id' ), true );
+modula_sections_test_assert(
+	count( $licensed[0]['sections'] ) - 1 === $license_index
+		&& 'License' === $licensed[0]['sections'][ $license_index ]['label'],
+	'a section from a Pro main tab lands last in General under its own id'
+);
+modula_sections_test_assert(
+	'license' === $license_card['kind']
+		&& false === $license_card['saves']
+		&& 'pro' === $license_card['owner']
+		&& 'License' === $license_card['label']
+		&& array() === $license_card['config'],
+	'a license subtab projects a license card that is not part of Save'
+);
+Modula_License_Card::$available = false;
+modula_sections_test_assert(
+	null === modula_sections_test_section( Modula_Settings_Sections::project( $with_license ), 'license' ),
+	'without Compatible Pro a license card and its section are left out'
+);
+Modula_License_Card::$available = true;
+
+$odd_kinds =Modula_Settings_Sections::project(
+	array(
+		array(
+			'slug'    => 'display',
+			'subtabs' => array(
+				'standalone'    => array_merge( modula_sections_test_subtab( 'Standalone' ), array( 'kind' => 'LICENSE' ) ),
+				'gallery_extra' => array_merge( modula_sections_test_subtab( 'Gallery extra' ), array( 'kind' => array( 'license' ) ) ),
+			),
+		),
+	)
+);
+modula_sections_test_assert(
+	'settings' === modula_sections_test_card( $odd_kinds, 'standalone' )['kind']
+		&& 'settings' === modula_sections_test_card( $odd_kinds, 'gallery_extra' )['kind']
+		&& true === modula_sections_test_card( $odd_kinds, 'standalone' )['saves'],
+	'any other kind value is a settings card'
 );
 
 // Override filter.

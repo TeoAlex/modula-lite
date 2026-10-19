@@ -129,6 +129,18 @@ class Modula_Settings_Sections {
 	const UNKNOWN_OWNER = 'pro';
 
 	/**
+	 * Kind of a card drawn from settings fields; any subtab that does not ask
+	 * for another kind.
+	 */
+	const SETTINGS_KIND = 'settings';
+
+	/**
+	 * Kind of the license card (ADR 0049): Lite draws it, Pro registers it
+	 * with a subtab `'kind' => 'license'`. It saves through its own actions.
+	 */
+	const LICENSE_KIND = 'license';
+
+	/**
 	 * Settings sections in display order, with their labels. The ids are
 	 * stable: the page address (`?section=`) and the search index use them.
 	 *
@@ -151,12 +163,15 @@ class Modula_Settings_Sections {
 	/**
 	 * Groups → sections → cards for the given main tabs.
 	 *
-	 * Each card is `{ id, label, tab, owner, locked, badge, saves, config }`:
+	 * Each card is `{ id, label, tab, owner, kind, locked, badge, saves, config }`:
 	 * - `id` is the subtab key and `tab` its main tab slug;
 	 * - `owner` is `lite` or `pro` (see SUBTABS);
+	 * - `kind` is `license` for a subtab that sets `'kind' => 'license'`,
+	 *   else `settings`;
 	 * - `badge` is the required plan (`starter`, `trio`, `business`; the
 	 *   extensions code replaces get_tabs()' `PRO` placeholder) or null;
-	 * - `saves` is false for main tabs that set `'save' => false` (Migrate);
+	 * - `saves` is false for main tabs that set `'save' => false` (Migrate)
+	 *   and for license cards, which are left out without Compatible Pro;
 	 * - `config` is the subtab config unchanged.
 	 * Sections without cards are left out.
 	 *
@@ -170,11 +185,16 @@ class Modula_Settings_Sections {
 		foreach ( $entries as $sequence => $entry ) {
 			list( $key, $subtab, $tab ) = $entry;
 
+			$card = self::card( $key, $subtab, $tab );
+			if ( self::LICENSE_KIND === $card['kind'] && ! self::has_license_card() ) {
+				continue;
+			}
+
 			$section_id = self::section_for( $key, $tab, $sections );
 
 			$sections[ $section_id ]['cards'][] = array(
 				'order' => self::SUBTABS[ $key ]['order'] ?? ( self::UNKNOWN_ORDER + $sequence ),
-				'card'  => self::card( $key, $subtab, $tab ),
+				'card'  => $card,
 			);
 		}
 
@@ -221,6 +241,17 @@ class Modula_Settings_Sections {
 		}
 
 		return $entries;
+	}
+
+	/**
+	 * Whether license cards can show: only with Compatible Pro, as on the
+	 * Extensions page. Otherwise the license route refuses every action, so
+	 * a card registered by an older Pro or another plugin is left out.
+	 *
+	 * @return bool
+	 */
+	private static function has_license_card() {
+		return class_exists( 'Modula_License_Card' ) && Modula_License_Card::is_available();
 	}
 
 	/**
@@ -325,15 +356,17 @@ class Modula_Settings_Sections {
 		$label  = $subtab['label'] ?? null;
 		$badge  = $subtab['badge'] ?? null;
 		$config = $subtab['config'] ?? null;
+		$kind   = self::LICENSE_KIND === ( $subtab['kind'] ?? null ) ? self::LICENSE_KIND : self::SETTINGS_KIND;
 
 		return array(
 			'id'     => $key,
 			'label'  => is_string( $label ) ? $label : $key,
 			'tab'    => $tab['slug'],
 			'owner'  => self::SUBTABS[ $key ]['owner'] ?? self::UNKNOWN_OWNER,
+			'kind'   => $kind,
 			'locked' => true === ( $subtab['locked'] ?? false ),
 			'badge'  => is_string( $badge ) && '' !== $badge ? $badge : null,
-			'saves'  => false !== ( $tab['save'] ?? true ),
+			'saves'  => self::SETTINGS_KIND === $kind && false !== ( $tab['save'] ?? true ),
 			'config' => is_array( $config ) ? $config : array(),
 		);
 	}

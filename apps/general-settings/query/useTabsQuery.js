@@ -2,12 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import apiFetch from '@wordpress/api-fetch';
 
 /**
+ * The key stays `settings-tabs-query`: field actions refetch it.
+ */
+export const TABS_QUERY_KEY = ['settings-tabs-query'];
+
+/**
  * Settings groups → sections → cards (`shape=groups` of the tabs route).
- * The query key stays `settings-tabs-query`: field actions refetch it.
  */
 export const useTabsQuery = () => {
 	const settings = useQuery({
-		queryKey: ['settings-tabs-query'],
+		queryKey: TABS_QUERY_KEY,
 		retry: 1,
 		queryFn: async () => {
 			const data = await apiFetch({

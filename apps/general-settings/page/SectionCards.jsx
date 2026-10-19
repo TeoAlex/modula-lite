@@ -5,6 +5,7 @@ import { DiagnosticsCard } from '../cards/DiagnosticsCard';
 import { EmailCard } from '../cards/EmailCard';
 import { ImageCompressionCard } from '../cards/ImageCompressionCard';
 import { ImageLicensingCard } from '../cards/ImageLicensingCard';
+import { LicenseSettingsCard } from '../cards/LicenseSettingsCard';
 import { MigrateCard } from '../cards/MigrateCard';
 import { NewGalleriesCard } from '../cards/NewGalleriesCard';
 import { RolesCard } from '../cards/RolesCard';
@@ -35,6 +36,19 @@ const CARDS = {
 };
 
 /**
+ * @param {Object} card Projected settings card.
+ * @return {import('react').ComponentType} The component that draws it.
+ */
+function cardComponent(card) {
+	// The projection sends `license` or `settings`.
+	if ('license' === card.kind) {
+		return LicenseSettingsCard;
+	}
+
+	return Object.hasOwn(CARDS, card.id) ? CARDS[card.id] : FieldsCard;
+}
+
+/**
  * The cards of one settings section.
  *
  * @param {Object} props
@@ -42,9 +56,7 @@ const CARDS = {
  */
 export function SectionCards({ section }) {
 	return section.cards.map((card) => {
-		const Card = Object.hasOwn(CARDS, card.id)
-			? CARDS[card.id]
-			: FieldsCard;
+		const Card = cardComponent(card);
 
 		// Card ids are subtab keys, unique within their main tab.
 		return <Card key={`${card.tab}:${card.id}`} card={card} />;
