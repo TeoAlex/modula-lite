@@ -25,7 +25,7 @@ The gateway's own account, identified by an email address, that owns Connected s
 _Avoid_: wp-modula.com account, customer account
 
 **Modula agent**:
-The dedicated WordPress user, with a role limited to Modula capabilities, that every AI tool call on a Connected site or through a Direct MCP connection runs as. Content created through the gateway or a Direct MCP connection is authored by this user. It can read and change Modula settings and toggle the Modula extensions in the site's license package, but never WordPress or other plugins' settings, roles, users or plugins.
+The dedicated WordPress user, with a role limited to Modula capabilities, that every AI tool call on a Connected site or through a Direct MCP connection runs as. Content created through the gateway or a Direct MCP connection is authored by this user. It can read and change Modula settings and toggle the site's available extensions, but never WordPress or other plugins' settings, roles, users or plugins.
 _Avoid_: Bot user, AI admin
 
 **Direct MCP connection**:
@@ -59,6 +59,42 @@ _Avoid_: Availability error, activation notice, permission error
 **Compatible Pro**:
 Modula Pro active at version 3.0.0 or newer. Lite treats only this as Pro. Absence of Pro, or Pro below that floor, is not Compatible Pro.
 _Avoid_: Entitled Pro (that is license or extension gates), Pro installed (presence without a version floor), isPro (the editor/listing flag for this)
+
+**Extension**:
+A premium module bundled in Modula Pro (Video, Albums, Watermark…) that an admin turns on or off for the site. It is never a separate plugin and is never installed or downloaded.
+_Avoid_: Add-on, addon (the retired standalone plugins), Pro feature (too broad), install
+
+**Extension catalog**:
+The fixed list of extensions with their names, descriptions, plan and order. Lite owns it, so a site without Compatible Pro still shows every extension; Compatible Pro adds each extension's state on this site. See ADR 0048.
+_Avoid_: Modula ability catalog (that is automation operations), plan map (implementation name)
+
+**Plan**:
+The tier of a Modula Pro license: Starter, Trio or Business, each including the cheaper plans' extensions. Starter is the cheapest paid plan; there is no free plan.
+_Avoid_: License package, tier, Free plan
+
+**Available extension**:
+An extension whose plan the site's license covers while the license is active or in renewal grace. Only an available extension can be active.
+_Avoid_: Owned, unlocked, entitled
+
+**Active extension**:
+An available extension the admin has turned on for the site.
+_Avoid_: Enabled (code name), installed
+
+**License**:
+The Modula Pro license key activated on this site. Its status (active, expired, none) and its plan decide which extensions are available. Without an active license or renewal grace, no extension is available.
+_Avoid_: Modula AI key (that is Modula AI), AI Connect account, subscription
+
+**Renewal grace**:
+The 14 days after a license expires during which its plan's extensions stay available, so the customer can renew. Distinct from the license check grace, which keeps the last active status for 7 days while the license server cannot be reached.
+_Avoid_: Grace period (ambiguous between the two)
+
+**Extensions page**:
+The wp-admin screen (Modula › Extensions) where an admin sees the extension catalog grouped by plan, turns available extensions on or off, and, with Compatible Pro, manages the license.
+_Avoid_: Add-ons page, Extensions tab
+
+**License card**:
+The block that shows the license (plan, term, masked key, sites used) and its key actions: activate, change key, deactivate. The same card appears on the Extensions page and in the License settings section, and only with Compatible Pro.
+_Avoid_: License header, license tab
 
 **JTG legacy CSS aliases**:
 Dual classes on visitor/preview item chrome so Justified Grid Gallery–era selectors still match: `.modula-title` + `.jtg-title`, `.jtg-description` + `.modula-description`, `.modula-social` + `.jtg-social`. We keep emitting `jtg-*` because customer CSS, Compatible Pro Defaults CSS, and much of our own hover/caption CSS still target those hooks; dropping them breaks styling silently. Helpers live in `itemChromeLegacyCssAliases.js` (ADR 0029). Pagination has a separate dual-class seam. Classic visitor **gallery root** stays `id="jtg-{id}"`; Beta / modern root is `id="modula-{id}"`. Not a restore of nested `.jtg-body` DOM.
@@ -677,7 +713,7 @@ A heading in the Modula Settings navigation that gathers settings sections (Gene
 _Avoid_: Main tab, tab
 
 **Settings section**:
-One destination in the Modula Settings navigation, with its own address (Galleries, Performance, Protection, AI, Roles, Connections, Email, Migrate, Diagnostics). Belongs to exactly one settings group.
+One destination in the Modula Settings navigation, with its own address (Galleries, Performance, Protection, AI, Roles, Connections, Email, Migrate, Diagnostics; License, which Compatible Pro adds). Belongs to exactly one settings group.
 _Avoid_: Tab, subtab, page
 
 **Settings card**:
