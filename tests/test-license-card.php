@@ -385,14 +385,67 @@ namespace {
 	$license = modula_license_card_test_check( array( 'license_key' => 'abc' ) );
 	modula_license_card_assert( '' === $license['key_last_four'], 'a key of four characters or fewer is not shown at all' );
 
-	$licensing        = modula_license_card_test_active();
-	$licensing->state = array(
-		'state'              => 'renewal_grace',
-		'plan'               => 'business',
-		'renewal_grace_ends' => 1894665600,
+	/**
+	 * The license a check projects from an expired stored answer.
+	 *
+	 * @param string          $state      Pro's state: renewal_grace or expired.
+	 * @param int|string|null $grace_ends Pro's renewal grace end, as Pro sends it.
+	 * @return array|WP_Error
+	 */
+	function modula_license_card_test_expired( $state, $grace_ends ) {
+		$licensing        = modula_license_card_test_active( array( 'status' => 'expired' ) );
+		$licensing->state = array(
+			'state'              => $state,
+			'plan'               => 'renewal_grace' === $state ? 'business' : '',
+			'renewal_grace_ends' => $grace_ends,
+		);
+		return ( new Modula_License_Card( $licensing ) )->run( 'check', '' );
+	}
+
+	/**
+	 * The projection of the expired Agency license in a state.
+	 *
+	 * @param string   $state      renewal_grace or expired.
+	 * @param int|null $grace_ends Renewal grace end the route should send.
+	 * @return array
+	 */
+	function modula_license_card_test_expired_projection( $state, $grace_ends ) {
+		return array(
+			'state'              => $state,
+			'product'            => 'Agency license',
+			'lifetime'           => false,
+			'expires'            => 1893456000,
+			'renewal_grace_ends' => $grace_ends,
+			'key_last_four'      => '7F3A',
+			'sites'              => array(
+				'used'  => 1,
+				'limit' => 99,
+			),
+		);
+	}
+
+	$license = modula_license_card_test_expired( 'renewal_grace', 1894665600 );
+	modula_license_card_assert(
+		modula_license_card_test_expired_projection( 'renewal_grace', 1894665600 ) === $license,
+		'renewal grace: the expired license with its expiry date, key, sites and renewal grace end'
 	);
-	$license          = ( new Modula_License_Card( $licensing ) )->run( 'check', '' );
-	modula_license_card_assert( 'renewal_grace' === $license['state'] && 1894665600 === $license['renewal_grace_ends'], 'renewal grace: state and end date pass through' );
+	modula_license_card_assert( ! modula_license_card_test_leaks_key( $license ), 'renewal grace: the full key never leaves the server' );
+
+	$license = modula_license_card_test_expired( 'renewal_grace', null );
+	modula_license_card_assert( 'renewal_grace' === $license['state'] && null === $license['renewal_grace_ends'], 'renewal grace without an end date: no end date' );
+
+	$license = modula_license_card_test_expired( 'renewal_grace', '1894665600' );
+	modula_license_card_assert( null === $license['renewal_grace_ends'], 'renewal grace: an end date that is not a timestamp is dropped' );
+
+	$license = modula_license_card_test_expired( 'expired', null );
+	modula_license_card_assert(
+		modula_license_card_test_expired_projection( 'expired', null ) === $license,
+		'expired past renewal grace: the license with its expiry date, key and sites, no renewal grace end'
+	);
+	modula_license_card_assert( ! modula_license_card_test_leaks_key( $license ), 'expired: the full key never leaves the server' );
+
+	$license = modula_license_card_test_expired( 'expired', 1894665600 );
+	modula_license_card_assert( null === $license['renewal_grace_ends'], 'expired: a renewal grace end from Pro is not passed on' );
 
 	$licensing       = modula_license_card_test_none();
 	$licensing->data = modula_license_card_test_answer();

@@ -25,6 +25,7 @@ import {
 	sitesMeterWidth,
 	sitesText,
 	statusBadge,
+	summaryActions,
 	termText,
 } from './licenseCardModel';
 import { useLicenseAction, useLicenseQuery } from './licenseQuery';
@@ -156,8 +157,77 @@ function SitesUsed({ sites }) {
 }
 
 /**
- * The license: plan name, status, term, masked key and sites, with Change
- * key and Deactivate.
+ * The license summary's buttons, in the order the state lists them: Renew
+ * (My Account, new tab), Change key and Deactivate.
+ *
+ * @param {Object}                                    props
+ * @param {import('./licenseCardModel').LicenseState} props.state
+ * @param {boolean}                                   props.isBusy       A key action is in progress.
+ * @param {Function}                                  props.onChangeKey
+ * @param {Function}                                  props.onDeactivate
+ */
+function SummaryActions({ state, isBusy, onChangeKey, onDeactivate }) {
+	const buttons = {
+		renew: (
+			<Button
+				key="renew"
+				variant="primary"
+				href={MY_ACCOUNT_URL}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{__('Renew', 'modula-best-grid-gallery')}{' '}
+				<span className="modula-admin-sr-only">
+					{__('(opens in a new tab)', 'modula-best-grid-gallery')}
+				</span>
+			</Button>
+		),
+		change: (
+			<Button
+				key="change"
+				data-license-focus="change"
+				aria-disabled={isBusy}
+				onClick={onChangeKey}
+			>
+				{__('Change key', 'modula-best-grid-gallery')}
+			</Button>
+		),
+		deactivate: (
+			<Button
+				key="deactivate"
+				variant="danger"
+				// While busy the visible "Deactivating…" names it.
+				aria-label={
+					isBusy
+						? undefined
+						: __('Deactivate license', 'modula-best-grid-gallery')
+				}
+				aria-disabled={isBusy}
+				onClick={onDeactivate}
+			>
+				{isBusy
+					? __('Deactivating…', 'modula-best-grid-gallery')
+					: __('Deactivate', 'modula-best-grid-gallery')}
+			</Button>
+		),
+	};
+
+	return (
+		<div className="modula-license-card__actions">
+			{summaryActions(state).map((action) => {
+				if (!Object.hasOwn(buttons, action)) {
+					throw new Error(`No button for license action: ${action}`);
+				}
+
+				return buttons[action];
+			})}
+		</div>
+	);
+}
+
+/**
+ * The license: plan name, status, term, masked key and sites, with the
+ * actions its state allows.
  *
  * @param {Object}   props
  * @param {License}  props.license
@@ -197,33 +267,12 @@ function LicenseSummary({ license, isBusy, onChangeKey, onDeactivate }) {
 				</span>
 			</div>
 			<SitesUsed sites={license.sites} />
-			<div className="modula-license-card__actions">
-				<Button
-					data-license-focus="change"
-					aria-disabled={isBusy}
-					onClick={onChangeKey}
-				>
-					{__('Change key', 'modula-best-grid-gallery')}
-				</Button>
-				<Button
-					variant="danger"
-					// While busy the visible "Deactivating…" names it.
-					aria-label={
-						isBusy
-							? undefined
-							: __(
-									'Deactivate license',
-									'modula-best-grid-gallery'
-								)
-					}
-					aria-disabled={isBusy}
-					onClick={onDeactivate}
-				>
-					{isBusy
-						? __('Deactivating…', 'modula-best-grid-gallery')
-						: __('Deactivate', 'modula-best-grid-gallery')}
-				</Button>
-			</div>
+			<SummaryActions
+				state={license.state}
+				isBusy={isBusy}
+				onChangeKey={onChangeKey}
+				onDeactivate={onDeactivate}
+			/>
 		</CardFrame>
 	);
 }

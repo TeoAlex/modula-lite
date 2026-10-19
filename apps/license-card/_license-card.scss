@@ -80,6 +80,16 @@
 			background: var(--modula-admin-plan-surface);
 			color: var(--modula-admin-plan-ink);
 		}
+
+		&.is-warning {
+			background: var(--modula-admin-warning-surface);
+			color: var(--modula-admin-warning-ink);
+		}
+
+		&.is-danger {
+			background: var(--modula-admin-danger-surface);
+			color: var(--modula-admin-danger);
+		}
 	}
 
 	.modula-license-card__meta {
@@ -285,6 +295,7 @@
 			width: 100%;
 		}
 
+		.modula-license-card__actions,
 		.modula-license-card__key-row {
 			flex-wrap: wrap;
 		}

@@ -34,24 +34,32 @@ export const MY_ACCOUNT_URL = 'https://wp-modula.com/my-account/';
 export const PRICING_URL = 'https://wp-modula.com/pricing/';
 
 /**
- * The status badge of each state. Expired licenses get their own wording on
- * the card later (renewal grace and Renew); until then they read Expired.
+ * @typedef {'renew' | 'change' | 'deactivate'} SummaryAction
+ */
+
+/**
+ * The badge's tone; the card styles it as `is-<tone>`.
  *
- * @return {Record<LicenseState, {label: string, tone: string}>} Badges.
+ * @typedef {'active' | 'inactive' | 'warning' | 'danger'} BadgeTone
+ */
+
+/**
+ * The status badge of each state. Both expired states read Expired: in
+ * renewal grace as a warning (the extensions still work), after it as an
+ * alarm (every extension is locked).
+ *
+ * @return {Record<LicenseState, {label: string, tone: BadgeTone}>} Badges.
  */
 function statusBadges() {
-	const expired = {
-		label: __('Expired', 'modula-best-grid-gallery'),
-		tone: 'inactive',
-	};
+	const expired = __('Expired', 'modula-best-grid-gallery');
 
 	return {
 		active: {
 			label: __('Active', 'modula-best-grid-gallery'),
 			tone: 'active',
 		},
-		renewal_grace: expired,
-		expired,
+		renewal_grace: { label: expired, tone: 'warning' },
+		expired: { label: expired, tone: 'danger' },
 		none: {
 			label: __('Not active', 'modula-best-grid-gallery'),
 			tone: 'inactive',
@@ -147,7 +155,7 @@ export function cardView(license, isChangingKey) {
 
 /**
  * @param {LicenseState} state
- * @return {{label: string, tone: string}} The status badge.
+ * @return {{label: string, tone: BadgeTone}} The status badge.
  */
 export function statusBadge(state) {
 	const badges = statusBadges();
@@ -159,8 +167,9 @@ export function statusBadge(state) {
 }
 
 /**
- * The license's term: "Lifetime", "Renews <date>", or for an expired
- * license "Expired <date>".
+ * The license's term: "Lifetime", "Renews <date>", in renewal grace
+ * "Extensions stay on until <date>", or for an expired license
+ * "Expired <date>".
  *
  * @param {License}  license
  * @param {Function} formatDate Formats a unix timestamp as a date.
@@ -169,6 +178,16 @@ export function statusBadge(state) {
 export function termText(license, formatDate) {
 	if (license.lifetime) {
 		return __('Lifetime', 'modula-best-grid-gallery');
+	}
+	if (
+		'renewal_grace' === license.state &&
+		null !== license.renewal_grace_ends
+	) {
+		return sprintf(
+			/* translators: %s: date the renewal grace ends */
+			__('Extensions stay on until %s', 'modula-best-grid-gallery'),
+			formatDate(license.renewal_grace_ends)
+		);
 	}
 	if (null === license.expires) {
 		return '';
@@ -182,6 +201,28 @@ export function termText(license, formatDate) {
 
 	/* translators: %s: expiry date */
 	return sprintf(__('Expired %s', 'modula-best-grid-gallery'), date);
+}
+
+/**
+ * The license summary's actions, in order. An expired license offers Renew
+ * first. Past renewal grace Deactivate goes (decision 13): no extension is
+ * left to turn off, and the site's activation is freed in My Account or by
+ * Change key.
+ *
+ * @param {LicenseState} state A state with a license.
+ * @return {SummaryAction[]} Actions.
+ */
+export function summaryActions(state) {
+	const actions = {
+		active: ['change', 'deactivate'],
+		renewal_grace: ['renew', 'change', 'deactivate'],
+		expired: ['renew', 'change'],
+	};
+	if (!Object.hasOwn(actions, state)) {
+		throw new Error(`No license summary for state: ${state}`);
+	}
+
+	return actions[state];
 }
 
 /**

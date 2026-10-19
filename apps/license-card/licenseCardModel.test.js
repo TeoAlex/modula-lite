@@ -7,6 +7,7 @@ import {
 	sitesMeterWidth,
 	sitesText,
 	statusBadge,
+	summaryActions,
 	termText,
 } from './licenseCardModel';
 
@@ -91,6 +92,11 @@ describe('statusBadge', () => {
 		expect(statusBadge('renewal_grace').label).toBe('Expired');
 	});
 
+	it('warns in renewal grace and alarms once the extensions are locked', () => {
+		expect(statusBadge('renewal_grace').tone).toBe('warning');
+		expect(statusBadge('expired').tone).toBe('danger');
+	});
+
 	it('rejects an unknown state', () => {
 		expect(() => statusBadge('mystery')).toThrow();
 	});
@@ -113,8 +119,49 @@ describe('termText', () => {
 		);
 	});
 
+	it('says until when the extensions stay on in renewal grace', () => {
+		expect(
+			termText(
+				license({
+					state: 'renewal_grace',
+					renewal_grace_ends: 1894665600,
+				}),
+				formatDate
+			)
+		).toBe('Extensions stay on until date:1894665600');
+	});
+
+	it('gives the expiry date in renewal grace without an end date', () => {
+		expect(termText(license({ state: 'renewal_grace' }), formatDate)).toBe(
+			'Expired date:1893456000'
+		);
+	});
+
 	it('says nothing without a date', () => {
 		expect(termText(license({ expires: null }), formatDate)).toBe('');
+	});
+});
+
+describe('summaryActions', () => {
+	it('changes or deactivates an active license', () => {
+		expect(summaryActions('active')).toEqual(['change', 'deactivate']);
+	});
+
+	it('offers Renew first in renewal grace, with the key actions', () => {
+		expect(summaryActions('renewal_grace')).toEqual([
+			'renew',
+			'change',
+			'deactivate',
+		]);
+	});
+
+	it('offers Renew and Change key once the license has expired', () => {
+		expect(summaryActions('expired')).toEqual(['renew', 'change']);
+	});
+
+	it('rejects a state without a license summary', () => {
+		expect(() => summaryActions('none')).toThrow();
+		expect(() => summaryActions('mystery')).toThrow();
 	});
 });
 
