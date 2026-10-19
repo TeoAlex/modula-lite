@@ -5,6 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync, spawn } = require('child_process');
 const { chromium } = require('@playwright/test');
+const { expiredRuns, retentionPolicy } = require('./run-retention.cjs');
 
 const liteRoot = path.resolve(__dirname, '../../..');
 const proRoot = path.resolve(liteRoot, '../modula-pro');
@@ -89,6 +90,7 @@ if (process.argv[2] === '--cleanup' && !recovery) {
 		'--cleanup requires the identifier of the interrupted run.'
 	);
 }
+const retention = retentionPolicy(process.env);
 const run = recovery || `modula-e2e-${crypto.randomBytes(8).toString('hex')}`;
 if (!/^modula-e2e-[a-f0-9]{16}$/.test(run)) {
 	throw new Error('Invalid run identifier.');
@@ -261,6 +263,46 @@ function hashAssets(root, directory, output = {}) {
 	return output;
 }
 
+/**
+ * Delete run folders beyond the retention limit. Called only while this run owns the site lock,
+ * so no other run is active; a run whose cleanup failed keeps the lock and blocks pruning until
+ * it is recovered. Failures are logged and never stop the run.
+ */
+function pruneArtifacts() {
+	let folders;
+	try {
+		folders = fs
+			.readdirSync(artifacts, { withFileTypes: true })
+			.filter((entry) => entry.isDirectory())
+			.map((entry) => ({
+				name: entry.name,
+				mtimeMs: fs.statSync(path.join(artifacts, entry.name)).mtimeMs,
+			}));
+	} catch (error) {
+		console.error(`Skipped pruning old runs: ${error.message}`);
+		return;
+	}
+	const expired = expiredRuns(folders, {
+		...retention,
+		now: Date.now(),
+		protectedRuns: [run],
+	});
+	let pruned = 0;
+	for (const name of expired) {
+		try {
+			fs.rmSync(path.join(artifacts, name), { recursive: true });
+			pruned++;
+		} catch (error) {
+			console.error(`Could not prune ${name}: ${error.message}`);
+		}
+	}
+	if (expired.length) {
+		console.log(
+			`Pruned ${pruned} of ${expired.length} old run folder(s), keeping the newest ${retention.keepRuns} or the last ${retention.keepDays} day(s).`
+		);
+	}
+}
+
 const debugFile = path.join(wpPath, 'wp-content/debug.log');
 const debugBefore = fs.existsSync(debugFile) ? fs.statSync(debugFile).size : 0;
 function debugEvidence() {
@@ -363,6 +405,7 @@ async function main() {
 	const original = wordpress('begin');
 	ownsLock = true;
 	try {
+		pruneArtifacts();
 		write('environment.json', {
 			...original,
 			proPackageRoot: env.MODULA_E2E_PRO_PACKAGE_ROOT || null,

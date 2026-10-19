@@ -559,6 +559,18 @@ Outputs live under `.scratch/wordpress-e2e/<run>/`:
   WP-CLI actions it calls, which are also listed on their own.
 - Build logs: compiler output from both repositories.
 
+A full run writes about 285 MB, so each run prunes old run folders once it owns
+the site lock. It keeps the newest 20 runs, plus any run whose folder changed in
+the last 3 days. Set `MODULA_E2E_KEEP_RUNS` and `MODULA_E2E_KEEP_DAYS` (whole
+numbers) to keep more, for example `MODULA_E2E_KEEP_RUNS=50 npm run
+test:wordpress-browser`. An invalid value stops the run before it touches the
+site. Pruning deletes only `modula-e2e-<16 hex>` directories directly under
+`.scratch/wordpress-e2e/`, never the current run or other files there. While a
+failed run still holds the lock, no run starts, so nothing is pruned until it is
+recovered. `--cleanup` never prunes. A deletion error is logged and the run
+continues. Copy evidence you need to keep elsewhere, for example into the
+ticket's folder.
+
 Traces are retained for failed tests by default. Set `MODULA_E2E_TRACE=on` when
 a focused run needs a passing trace as evidence, for example to inspect a
 performance filmstrip. JSON reports and the tests' explicit evidence attachments

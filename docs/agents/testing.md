@@ -126,6 +126,12 @@ an explicit verification gap while other work proceeds; fixture-only success
 cannot be reported as real WordPress validation. Distinguish local correctness,
 controlled performance measurements and production/real-user results.
 
+The runner prunes old run folders under `.scratch/wordpress-e2e/` at the start
+of each run: it keeps the newest 20, or every run from the last 3 days if that
+keeps more. Override with `MODULA_E2E_KEEP_RUNS` / `MODULA_E2E_KEEP_DAYS`. A run
+folder cited as ticket evidence can be pruned later; copy what must outlive it
+into the ticket's folder.
+
 When extending the suite changes how it is run, recovered or reused, update its
 README alongside the tests. Keep this guide focused on selection policy and the
 suite README authoritative for operating details.
