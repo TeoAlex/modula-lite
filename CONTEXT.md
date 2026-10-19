@@ -68,6 +68,14 @@ _Avoid_: Add-on, addon (the retired standalone plugins), Pro feature (too broad)
 The fixed list of extensions with their names, descriptions, plan and order. Lite owns it, so a site without Compatible Pro still shows every extension; Compatible Pro adds each extension's state on this site. See ADR 0048.
 _Avoid_: Modula ability catalog (that is automation operations), plan map (implementation name)
 
+**Partner plugin**:
+A separate WordPress plugin that is known to work well alongside Modula, recommended on the Partners page. Unlike an extension, it is its own plugin, installed from its own source; Modula only links to it and shows whether it is active.
+_Avoid_: Extension, add-on, integration
+
+**Getting Started page**:
+The Modula admin page that welcomes an admin: resource links, common use cases and where to get help. It is one of the four pages joined by the shared tab row, with About us, Partners and Extensions.
+_Avoid_: Welcome page, dashboard (the designs' analytics Dashboard is a different page)
+
 **Plan**:
 The tier of a Modula Pro license: Starter, Trio or Business, each including the cheaper plans' extensions. Starter is the cheapest paid plan; there is no free plan.
 _Avoid_: License package, tier, Free plan
