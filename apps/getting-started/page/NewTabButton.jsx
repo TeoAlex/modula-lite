@@ -9,10 +9,17 @@ import { Button, ExternalIcon } from 'admin-ui';
  * @param {string}                                         props.href
  * @param {import('admin-ui/button/Button').ButtonVariant} [props.variant]
  * @param {import('react').ReactNode}                      props.children  Label.
+ *                                                                         Other props (ARIA) go to the link.
  */
-export function NewTabButton({ href, variant = 'secondary', children }) {
+export function NewTabButton({
+	href,
+	variant = 'secondary',
+	children,
+	...rest
+}) {
 	return (
 		<Button
+			{...rest}
 			variant={variant}
 			href={href}
 			target="_blank"

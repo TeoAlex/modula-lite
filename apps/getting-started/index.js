@@ -2,6 +2,7 @@ import { createRoot } from '@wordpress/element';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import GettingStartedPage from './GettingStartedPage';
 import AboutUsPage from './about/AboutUsPage';
+import PartnersPage from './partners/PartnersPage';
 import { gettingStartedData } from './page/pageData';
 import './index.scss';
 
@@ -9,6 +10,7 @@ import './index.scss';
 const VIEWS = {
 	general: GettingStartedPage,
 	about: AboutUsPage,
+	partners: PartnersPage,
 };
 
 document.addEventListener('DOMContentLoaded', () => {

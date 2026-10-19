@@ -145,9 +145,6 @@ class Modula_Dashboard {
 			case 'about':
 				$this->_render_about_content();
 				break;
-			case 'partners':
-				$this->_render_partners_content();
-				break;
 		}
 	}
 
@@ -169,13 +166,13 @@ class Modula_Dashboard {
 	}
 
 	/**
-	 * Whether the current admin page is a dashboard view the React app draws
-	 * (Getting Started, About us). Partners still renders in PHP.
+	 * Whether the current admin page is a dashboard view the React app draws.
+	 * It draws all of them (see current_view()).
 	 *
 	 * @return bool
 	 */
 	public function is_app_view() {
-		return $this->is_dashboard() && in_array( $this->current_view(), array( 'general', 'about' ), true );
+		return $this->is_dashboard();
 	}
 
 	public function _render_getting_started_content() {
@@ -726,10 +723,12 @@ class Modula_Dashboard {
 	 * @return array{
 	 *     view: string,
 	 *     links: array<string, string>,
-	 *     useCases: array<int, array{question: string, answer: string}>
+	 *     useCases: array<int, array{question: string, answer: string}>,
+	 *     partners?: array<int, array<string, mixed>>|null
 	 * } The view to show (see current_view()); where the cards and the help
 	 *   box lead (keyed by documentation, settings, galleries, extensions,
-	 *   facebookGroup, supportForum and aboutUs); and the common use cases.
+	 *   facebookGroup, supportForum and aboutUs); the common use cases; and, on
+	 *   Partners only, the partner plugins (see partners()).
 	 */
 	private function getting_started_data() {
 		$links = array(
@@ -742,11 +741,137 @@ class Modula_Dashboard {
 			'aboutUs'       => 'https://wpchill.com/about/',
 		);
 
-		return array(
+		$data = array(
 			'view'     => $this->current_view(),
 			'links'    => array_map( 'esc_url_raw', $links ),
 			'useCases' => $this->common_use_cases(),
 		);
+
+		// Only Partners pays for the remote list.
+		if ( 'partners' === $data['view'] ) {
+			$data['partners'] = $this->partners();
+		}
+
+		return $data;
+	}
+
+	/**
+	 * The partner plugins, as the Partners view shows them.
+	 *
+	 * @return array<int, array{
+	 *     name: string,
+	 *     version: string,
+	 *     description: string,
+	 *     image: string,
+	 *     url: string,
+	 *     active: bool
+	 * }>|null The partners in the remote list's order, or null when the list
+	 *   can't be loaded (nothing cached and the request failed) or has no
+	 *   usable entry, so the view shows a notice, not an empty grid. `version`
+	 *   and `url` are empty strings when the list gives none; `image` falls
+	 *   back to the default image.
+	 */
+	private function partners() {
+		$partner_list = $this->partner_list();
+
+		if ( null === $partner_list ) {
+			return null;
+		}
+
+		$partners = array();
+
+		foreach ( $partner_list as $partner ) {
+			if ( ! $this->is_valid_partner( $partner ) ) {
+				continue;
+			}
+
+			$partners[] = $this->partner_entry( $partner );
+		}
+
+		return $partners ? $partners : null;
+	}
+
+	/**
+	 * The remote partner list, cached for a week in `wpchill_all_partners`.
+	 * A failed request isn't cached, so the next visit tries again.
+	 *
+	 * @return array|null The decoded list, or null when it can't be loaded.
+	 */
+	private function partner_list() {
+		$cached = get_transient( 'wpchill_all_partners' );
+
+		if ( is_array( $cached ) && $cached ) {
+			return $cached;
+		}
+
+		$response = wp_remote_get( $this->plugin_link['partners'] );
+
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return null;
+		}
+
+		$partner_list = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( ! is_array( $partner_list ) || ! $partner_list ) {
+			return null;
+		}
+
+		set_transient( 'wpchill_all_partners', $partner_list, 7 * DAY_IN_SECONDS );
+
+		return $partner_list;
+	}
+
+	/**
+	 * Whether a remote list entry has what a partner card needs: a name and
+	 * a slug (the plugin path derives from it when the entry has none).
+	 *
+	 * @param mixed $partner One entry of the remote list.
+	 * @return bool
+	 */
+	private function is_valid_partner( $partner ) {
+		return is_array( $partner )
+			&& ! empty( $partner['name'] ) && is_string( $partner['name'] )
+			&& ! empty( $partner['slug'] ) && is_string( $partner['slug'] );
+	}
+
+	/**
+	 * One partner card's data. Text is plain and URLs are escaped, because
+	 * the list comes from a remote site.
+	 *
+	 * @param array $partner A valid entry of the remote list.
+	 * @return array See partners().
+	 */
+	private function partner_entry( $partner ) {
+		$path = ! empty( $partner['path'] ) && is_string( $partner['path'] ) ? $partner['path'] : $partner['slug'] . '/' . $partner['slug'] . '.php';
+
+		// Escaping drops an unsafe address, which then also gets the default.
+		$image = isset( $partner['image'] ) && is_string( $partner['image'] ) ? esc_url_raw( $partner['image'] ) : '';
+		if ( '' === $image ) {
+			$image = esc_url_raw( plugin_dir_url( $this->plugin_file ) . 'assets/images/dashboard/blog-default.png' );
+		}
+
+		return array(
+			'name'        => wp_strip_all_tags( $partner['name'] ),
+			'version'     => isset( $partner['version'] ) && is_scalar( $partner['version'] ) ? sanitize_text_field( (string) $partner['version'] ) : '',
+			'description' => isset( $partner['description'] ) && is_string( $partner['description'] ) ? wp_strip_all_tags( $partner['description'] ) : '',
+			'image'       => $image,
+			'url'         => ! empty( $partner['url'] ) && is_string( $partner['url'] ) ? esc_url_raw( $partner['url'] ) : '',
+			'active'      => $this->is_partner_active( $path ),
+		);
+	}
+
+	/**
+	 * Whether a partner plugin is active on this site.
+	 *
+	 * @param string $plugin_path Plugin file relative to the plugins folder.
+	 * @return bool
+	 */
+	private function is_partner_active( $plugin_path ) {
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		return is_plugin_active( $plugin_path );
 	}
 
 	/**

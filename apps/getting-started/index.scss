@@ -2,6 +2,7 @@
 @use "../admin-ui/styles/mixins";
 @use "../admin-ui/page/stacked";
 @use "about/about";
+@use "partners/partners";
 
 // wp-admin adds a 10px gutter at 782px and below (`.auto-fold #wpcontent`).
 #wpcontent,
