@@ -19,6 +19,7 @@ import {
 	MY_ACCOUNT_URL,
 	PRICING_URL,
 	actionFailedMessage,
+	activatedMessage,
 	cardView,
 	maskedKey,
 	sitesMeterWidth,
@@ -412,13 +413,10 @@ function LicenseCardContent({ license, onLicenseChange }) {
 		keyAction.mutate(
 			{ action: 'activate', licenseKey: trimmedKey },
 			{
-				onSuccess: () => {
+				onSuccess: (activated) => {
 					setChangingKey(false);
 					setToast({
-						message: __(
-							'License activated',
-							'modula-best-grid-gallery'
-						),
+						message: activatedMessage(activated),
 						tone: 'success',
 					});
 					setFocusRequest('change');

@@ -1,5 +1,6 @@
 import {
 	actionFailedMessage,
+	activatedMessage,
 	cardView,
 	isLicense,
 	maskedKey,
@@ -141,6 +142,25 @@ describe('maskedKey', () => {
 
 	it('shows nothing without them', () => {
 		expect(maskedKey('')).toBe('');
+	});
+});
+
+describe('activatedMessage', () => {
+	it('confirms an active license', () => {
+		expect(activatedMessage(license())).toBe('License activated');
+	});
+
+	it('says an expired key was saved and needs renewing', () => {
+		const message =
+			'Key saved. This license has expired: renew it in My Account.';
+		expect(activatedMessage(license({ state: 'renewal_grace' }))).toBe(
+			message
+		);
+		expect(activatedMessage(license({ state: 'expired' }))).toBe(message);
+	});
+
+	it('rejects a state no activation leaves', () => {
+		expect(() => activatedMessage(none)).toThrow();
 	});
 });
 

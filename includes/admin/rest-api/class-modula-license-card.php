@@ -106,6 +106,9 @@ class Modula_License_Card {
 	 * a key without free sites and an unreachable server alike (Pro gets no
 	 * license back), so all of them are "not activated".
 	 *
+	 * An expired key is activated too: Pro saves it and it enters renewal
+	 * grace (or is expired past it), which the projection's state shows.
+	 *
 	 * @param mixed $license_key Key typed in the card.
 	 * @return array|WP_Error
 	 */
@@ -120,7 +123,9 @@ class Modula_License_Card {
 		}
 
 		$answer = $this->licensing->activate_license( $license_key );
-		if ( ! self::is_active_answer( $answer ) ) {
+		// Pro may accept the answer yet store no license; the site then has none.
+		$license = self::is_activated_answer( $answer ) ? $this->project() : null;
+		if ( null === $license || 'none' === $license['state'] ) {
 			return new WP_Error(
 				'modula_license_not_activated',
 				__( 'That key doesn’t look right. Check it and try again.', 'modula-best-grid-gallery' ),
@@ -128,7 +133,7 @@ class Modula_License_Card {
 			);
 		}
 
-		return $this->project();
+		return $license;
 	}
 
 	/**
@@ -255,13 +260,14 @@ class Modula_License_Card {
 
 	/**
 	 * @param mixed $answer What Pro's activate_license() returned.
-	 * @return bool Whether the license server activated the key.
+	 * @return bool Whether the license server took the key: active, or
+	 *              expired (saved for renewal grace).
 	 */
-	private static function is_active_answer( $answer ) {
+	private static function is_activated_answer( $answer ) {
 		return is_object( $answer )
 			&& ! is_wp_error( $answer )
 			&& isset( $answer->status )
-			&& 'active' === $answer->status;
+			&& in_array( $answer->status, array( 'active', 'expired' ), true );
 	}
 
 	/**

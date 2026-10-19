@@ -223,6 +223,30 @@ export function maskedKey(lastFour) {
 }
 
 /**
+ * The success toast after a key was activated. An expired key is saved too
+ * (renewal grace, or expired past it), so the toast says it needs renewing.
+ *
+ * @param {License} license The license the activation left.
+ * @return {string} Message.
+ */
+export function activatedMessage(license) {
+	const expired = __(
+		'Key saved. This license has expired: renew it in My Account.',
+		'modula-best-grid-gallery'
+	);
+	const messages = {
+		active: __('License activated', 'modula-best-grid-gallery'),
+		renewal_grace: expired,
+		expired,
+	};
+	if (!Object.hasOwn(messages, license.state)) {
+		throw new Error(`No license after activation: ${license.state}`);
+	}
+
+	return messages[license.state];
+}
+
+/**
  * What the card says when a key action fails: the route's own message for
  * the failures it explains, else a message of the card's.
  *

@@ -452,6 +452,33 @@ namespace {
 	modula_license_card_assert( is_array( $license ) && 'active' === $license['state'] && '7F3A' === $license['key_last_four'], 'activate: answers with the active license' );
 	modula_license_card_assert( ! modula_license_card_test_leaks_key( $license ), 'activate: the full key never leaves the server' );
 
+	// An expired key is saved and enters renewal grace (or is expired past it): a successful activation.
+	$expired_states = array(
+		'renewal_grace' => 1894665600,
+		'expired'       => null,
+	);
+	foreach ( $expired_states as $state => $grace_ends ) {
+		$licensing              = modula_license_card_test_none();
+		$licensing->answer      = modula_license_card_test_answer( array( 'status' => 'expired' ) );
+		$licensing->data        = $licensing->answer;
+		$licensing->state_after = array(
+			'state'              => $state,
+			'plan'               => 'renewal_grace' === $state ? 'business' : '',
+			'renewal_grace_ends' => $grace_ends,
+		);
+		$license                = ( new Modula_License_Card( $licensing ) )->run( 'activate', MODULA_LICENSE_CARD_TEST_KEY );
+		modula_license_card_assert(
+			is_array( $license ) && $state === $license['state'] && $grace_ends === $license['renewal_grace_ends'] && '7F3A' === $license['key_last_four'],
+			"activate an expired key ({$state}): answers with the expired license"
+		);
+	}
+
+	// The server accepted the key but Pro stored no license: the site has none.
+	$licensing         = modula_license_card_test_none();
+	$licensing->answer = modula_license_card_test_answer();
+	$result            = ( new Modula_License_Card( $licensing ) )->run( 'activate', MODULA_LICENSE_CARD_TEST_KEY );
+	modula_license_card_assert( modula_license_card_test_is_error( $result, 'modula_license_not_activated', 400 ), 'activate accepted but no license stored: not activated' );
+
 	foreach ( array( '', '   ', null, array( 'x' ) ) as $empty ) {
 		$licensing = modula_license_card_test_none();
 		$result    = ( new Modula_License_Card( $licensing ) )->run( 'activate', $empty );
