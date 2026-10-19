@@ -33,6 +33,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Nav`, `NavHeading`, `NavItem` | Section navigation; the current item has `aria-current="page"` |
 | `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
 | `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s) |
+| `ConfirmDialog` | Modal `<dialog>` before a destructive action: title, consequence, Cancel and the action. Focus starts on Cancel and returns where it was; Escape cancels |
 | `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track; `aside` puts a note at the end of the tab line |
 | `ExpandableRow` | Card row whose button (`aria-expanded`) reveals more settings |
 | `IconNote` | Help or status line led by an info icon, for row help and card notes |

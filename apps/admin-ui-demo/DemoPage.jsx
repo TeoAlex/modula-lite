@@ -34,6 +34,7 @@ import {
 	SingleColumnPageExample,
 	TabsStates,
 	ToastStates,
+	ConfirmDialogStates,
 } from './ChromeDemos';
 import { DemoSection, DemoState, DemoStates } from './demoSections';
 import { DisclosureStates, NoticeStates, StepsStates } from './AssistantDemos';
@@ -804,6 +805,12 @@ export function DemoPage() {
 			</DemoSection>
 			<DemoSection title="Toast">
 				<ToastStates />
+			</DemoSection>
+			<DemoSection
+				title="Confirm dialog"
+				description="Before a destructive action. Focus starts on Cancel and returns to the trigger."
+			>
+				<ConfirmDialogStates />
 			</DemoSection>
 			<DemoSection
 				title="Tabs"

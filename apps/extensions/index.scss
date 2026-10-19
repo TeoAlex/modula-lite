@@ -26,6 +26,13 @@
 
 .modula-admin-ui {
 
+	// The filter and the table, spaced as the page content's own children.
+	.modula-extensions-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--modula-admin-content-gap);
+	}
+
 	.modula-extensions-table {
 		width: 100%;
 		border-collapse: separate;
@@ -134,11 +141,44 @@
 			color: var(--modula-admin-ink);
 		}
 
+		// Name over its Settings link.
+		.modula-extensions-table__name-text {
+			display: block;
+		}
+
 		.modula-extensions-table__description {
 			color: var(--modula-admin-ink-soft);
 			font-size: var(--modula-admin-text-control);
 			line-height: 1.5;
 		}
+	}
+
+	.modula-extensions-table__settings {
+		display: inline-flex;
+		align-items: center;
+		min-height: 24px;
+		margin: 2px -4px -6px;
+		padding: 0 4px;
+		color: var(--modula-admin-ink-secondary);
+		font-size: var(--modula-admin-text-caption);
+		font-weight: 400;
+		text-decoration: none;
+
+		&:hover {
+			color: var(--modula-admin-ink);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+	}
+
+	// A change is saving: the changed controls show the requested state,
+	// dimmed, and the other controls wait for it.
+	.modula-extensions-table [aria-busy="true"] {
+		opacity: var(--modula-admin-disabled-opacity);
+	}
+
+	.modula-extensions-table [aria-disabled="true"] {
+		cursor: progress;
 	}
 
 	.modula-extensions-table__empty {

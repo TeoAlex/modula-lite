@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from '@wordpress/element';
 import {
 	AdminPage,
 	Button,
+	ConfirmDialog,
 	CopyField,
 	ExpandableRow,
 	Matrix,
@@ -672,6 +673,28 @@ export function ToastStates() {
 					Show toast
 				</Button>
 				<Toast message={message} onDismiss={() => setMessage('')} />
+			</DemoState>
+		</DemoStates>
+	);
+}
+
+export function ConfirmDialogStates() {
+	const [open, setOpen] = useState(false);
+
+	return (
+		<DemoStates>
+			<DemoState label="Live: opens as a modal, Escape cancels">
+				<Button onClick={() => setOpen(true)}>
+					Turn off Password Protect
+				</Button>
+				<ConfirmDialog
+					open={open}
+					title="Turn off Password Protect?"
+					message="This removes the password from 3 galleries and albums."
+					confirmLabel="Turn off"
+					onConfirm={() => setOpen(false)}
+					onCancel={() => setOpen(false)}
+				/>
 			</DemoState>
 		</DemoStates>
 	);

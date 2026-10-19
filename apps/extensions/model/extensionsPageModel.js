@@ -81,6 +81,17 @@ export function filterLabel(filter) {
 }
 
 /**
+ * Whether the filter shows an extension in the given state.
+ *
+ * @param {ExtensionFilter}              filter
+ * @param {Pick<ExtensionRow, 'active'>} row
+ * @return {boolean} Shown.
+ */
+export function filterShows(filter, row) {
+	return filterDefinition(filter).matches(row);
+}
+
+/**
  * Number of extensions each filter shows.
  *
  * @param {PlanGroup[]} groups

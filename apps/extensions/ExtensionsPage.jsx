@@ -1,12 +1,14 @@
-import { useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
 	AdminPage,
 	AdminUiRoot,
+	ConfirmDialog,
 	Notice,
 	NotificationsBell,
 	PageHeader,
 	Segmented,
+	Toast,
 	WPCHILL_NOTIFICATIONS_ROUTE,
 } from 'admin-ui';
 import { useExtensionsQuery } from './query/useExtensionsQuery';
@@ -17,8 +19,10 @@ import {
 	filterLabel,
 	visibleGroups,
 } from './model/extensionsPageModel';
+import { focusAfterChange } from './model/extensionChanges';
 import { ExtensionsTable } from './page/ExtensionsTable';
 import { ExtensionsSkeleton } from './page/ExtensionsSkeleton';
+import { useExtensionChanges } from './page/useExtensionChanges';
 
 /**
  * The header bell's avatar (the WPChill bear), which the admin assets print
@@ -32,33 +36,86 @@ function notificationsIcon() {
 }
 
 /**
- * The All / Active / Inactive filter and the table it narrows.
+ * The element a focus request names, inside the filtered extensions.
+ *
+ * @param {HTMLElement}                                    container
+ * @param {import('./model/extensionChanges').FocusTarget} target
+ * @return {HTMLElement|null} Element, or null when it is gone.
+ */
+function focusTargetElement(container, target) {
+	if ('switch' === target.kind) {
+		return container.querySelector(
+			`[data-extension-switch="${target.slug}"]`
+		);
+	}
+
+	return container.querySelector(
+		'.modula-extensions-filter [aria-pressed="true"]'
+	);
+}
+
+/**
+ * The All / Active / Inactive filter and the table it narrows, with the
+ * switches and group actions that turn extensions on and off.
  *
  * @param {Object}                                            props
  * @param {import('./model/extensionsPageModel').PlanGroup[]} props.groups
  */
 function FilteredExtensions({ groups }) {
 	const [filter, setFilter] = useState('all');
+	const changes = useExtensionChanges();
+	const containerRef = useRef(null);
+	const { focusTarget, clearFocusTarget } = changes;
 	const counts = filterCounts(groups);
+	const visible = visibleGroups(groups, filter);
 	const options = EXTENSION_FILTERS.map((value) => ({
 		value,
 		label: filterLabel(value),
 		count: counts[value],
 	}));
+	const controls = {
+		pendingChange: changes.pendingChange,
+		isBusy: changes.isBusy,
+		onRequest: (change) =>
+			changes.request(
+				change,
+				change ? focusAfterChange(visible, change, filter) : null
+			),
+	};
+
+	// When the filter hides the row or group just changed, its control leaves
+	// the page: focus moves on as the save lands, instead of falling to the body.
+	useEffect(() => {
+		if (!focusTarget) {
+			return;
+		}
+		focusTargetElement(containerRef.current, focusTarget)?.focus();
+		clearFocusTarget();
+	}, [focusTarget, clearFocusTarget]);
 
 	return (
-		<>
+		<div ref={containerRef} className="modula-extensions-list">
 			<Segmented
+				className="modula-extensions-filter"
 				aria-label={__('Show', 'modula-best-grid-gallery')}
 				options={options}
 				value={filter}
 				onChange={setFilter}
 			/>
 			<ExtensionsTable
-				groups={visibleGroups(groups, filter)}
+				groups={visible}
 				emptyMessage={emptyFilterMessage(filter)}
+				controls={controls}
 			/>
-		</>
+			{changes.confirmation ? (
+				<ConfirmDialog open {...changes.confirmation} />
+			) : null}
+			<Toast
+				message={changes.toast.message}
+				tone={changes.toast.tone}
+				onDismiss={changes.dismissToast}
+			/>
+		</div>
 	);
 }
 
@@ -74,7 +131,8 @@ function pageContent(query) {
 		return <ExtensionsSkeleton />;
 	}
 
-	if (query.isError) {
+	// A failed refetch after a change keeps the list it already has.
+	if (query.isError && undefined === query.data) {
 		return (
 			<Notice tone="error" role="alert">
 				{__(
