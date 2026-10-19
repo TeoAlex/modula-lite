@@ -2,6 +2,7 @@
 require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-extensions-base.php';
 require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-extension-states.php';
 require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-password-protected-posts.php';
+require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-license-card.php';
 require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-settings-sanitizer.php';
 require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-insights-base.php';
 
@@ -111,6 +112,20 @@ class Modula_Rest_Api {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'license_action' ),
 				'permission_callback' => array( $this, 'settings_permissions_check' ),
+				'args'                => array(
+					'action'      => array(
+						'required'          => true,
+						'type'              => 'string',
+						'enum'              => Modula_License_Card::ACTIONS,
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+					// Only `activate` reads it; deactivate and check use the saved key.
+					'license_key' => array(
+						'type'              => 'string',
+						'default'           => '',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+				),
 			)
 		);
 
@@ -315,36 +330,22 @@ class Modula_Rest_Api {
 		return Modula_Debug_Log_Rest::handle_download();
 	}
 
+	/**
+	 * License card actions: activate a key, deactivate or check the saved key.
+	 * The response is the license projected for the browser, never the full
+	 * key (Modula_License_Card::run()).
+	 *
+	 * @param \WP_REST_Request $request Request; `action` and `license_key` are validated by the route.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
 	public function license_action( $request ) {
-		$body        = $request->get_json_params();
-		$license_key = isset( $body['license_key'] ) ? $body['license_key'] : '';
-		$action      = isset( $body['action'] ) ? $body['action'] : '';
-		$saved       = get_option( 'modula_pro_license_key', '' );
-		if ( empty( $license_key ) && empty( $saved ) ) {
-			return new \WP_REST_Response(
-				array(
-					'message' => 'no_license_key',
-					'status'  => 'error',
-				),
-				200
-			);
+		$license = Modula_License_Card::handle( $request->get_param( 'action' ), $request->get_param( 'license_key' ) );
+
+		if ( is_wp_error( $license ) ) {
+			return $license;
 		}
 
-		if ( ! class_exists( 'Modula_Pro\Extensions\Licensing' ) ) {
-			return new \WP_REST_Response( 'Modula Pro is not installed.', 400 );
-		}
-
-		$license = Modula_Pro\Extensions\Licensing::get_instance();
-
-		if ( 'activate' === $action ) {
-			return new \WP_REST_Response( $license->activate_license( $license_key ), 200 );
-		}
-
-		if ( 'deactivate' === $action ) {
-			return new \WP_REST_Response( $license->deactivate_license( $license_key ), 200 );
-		}
-
-		return new \WP_REST_Response( $license->check_license(), 200 );
+		return new \WP_REST_Response( $license, 200 );
 	}
 
 	/**

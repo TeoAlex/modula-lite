@@ -42,6 +42,17 @@
 		}
 	}
 
+	// Plain text action beside another button ("Cancel").
+	&.is-ghost {
+		padding: 0 14px;
+		color: var(--modula-admin-ink-secondary);
+
+		&:hover:not(:disabled) {
+			background: var(--modula-admin-surface-hover);
+			color: var(--modula-admin-ink);
+		}
+	}
+
 	&.is-danger {
 		padding: 0 14px;
 		color: var(--modula-admin-danger);

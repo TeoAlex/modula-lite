@@ -25,11 +25,11 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Checkbox` | Native checkbox; `bordered` for the chip style |
 | `Segmented` | One-of-several pressed buttons; name the group. An option's `count` follows its label, as "(24)" |
 | `TextInput`, `Select`, `Textarea` | Fields with an `error` message wired to `aria-describedby` |
-| `Button` | `primary`, `secondary`, `danger`, `link` (underlined text action); `href` renders a link |
+| `Button` | `primary`, `secondary`, `ghost` (plain text action), `danger`, `link` (underlined text action); `href` renders a link |
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |
 | `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
 | `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade |
-| `AdminPage`, `PageHeader` | Page with header, nav column and content; without `nav` the content is the single column. The header shows the save state and Save when given a `saveState`; without one (controls that save at once) it shows only the title and its children |
+| `AdminPage`, `PageHeader` | Page with header, nav column and content; without `nav` the content is the single column; `lead` goes above the section title. The header shows the save state and Save when given a `saveState`; without one (controls that save at once) it shows only the title and its children |
 | `Nav`, `NavHeading`, `NavItem` | Section navigation; the current item has `aria-current="page"` |
 | `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
 | `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s) |

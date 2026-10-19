@@ -1,5 +1,6 @@
 @use "../admin-ui/styles";
 @use "../admin-ui/page/stacked";
+@use "../license-card/license-card";
 
 #wpcontent {
 	padding-left: 0;
@@ -25,6 +26,12 @@
 }
 
 .modula-admin-ui {
+
+	// The artboard puts a little more space between the license card and
+	// "All extensions" than between the page's other blocks.
+	.modula-extensions-license + .modula-admin-page__title {
+		margin-top: 10px;
+	}
 
 	// The filter and the table, spaced as the page content's own children.
 	.modula-extensions-list {

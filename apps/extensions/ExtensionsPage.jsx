@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { useQueryClient } from '@tanstack/react-query';
 import {
 	AdminPage,
 	AdminUiRoot,
@@ -11,7 +12,11 @@ import {
 	Toast,
 	WPCHILL_NOTIFICATIONS_ROUTE,
 } from 'admin-ui';
-import { useExtensionsQuery } from './query/useExtensionsQuery';
+import { LicenseCard } from 'license-card';
+import {
+	EXTENSIONS_QUERY_KEY,
+	useExtensionsQuery,
+} from './query/useExtensionsQuery';
 import {
 	EXTENSION_FILTERS,
 	emptyFilterMessage,
@@ -23,6 +28,7 @@ import { focusAfterChange } from './model/extensionChanges';
 import { ExtensionsTable } from './page/ExtensionsTable';
 import { ExtensionsSkeleton } from './page/ExtensionsSkeleton';
 import { useExtensionChanges } from './page/useExtensionChanges';
+import { refreshAdminMenu } from './menu/adminMenu';
 
 /**
  * The header bell's avatar (the WPChill bear), which the admin assets print
@@ -33,6 +39,16 @@ import { useExtensionChanges } from './page/useExtensionChanges';
  */
 function notificationsIcon() {
 	return window.modulaExtensionsNotifications?.iconUrl ?? null;
+}
+
+/**
+ * Whether the page shows the license card: the admin assets print it only
+ * with Compatible Pro, the only case with a license to manage.
+ *
+ * @return {boolean} Whether it does.
+ */
+function hasLicenseCard() {
+	return true === window.modulaExtensionsPage?.licenseCard;
 }
 
 /**
@@ -148,6 +164,13 @@ function pageContent(query) {
 
 export default function ExtensionsPage() {
 	const query = useExtensionsQuery();
+	const queryClient = useQueryClient();
+	// A new or removed license changes the plan: which extensions are
+	// available, and which modules add Modula menu entries.
+	const onLicenseChange = () => {
+		queryClient.invalidateQueries({ queryKey: EXTENSIONS_QUERY_KEY });
+		refreshAdminMenu();
+	};
 	const header = (
 		<PageHeader title={__('Extensions', 'modula-best-grid-gallery')}>
 			<NotificationsBell
@@ -161,6 +184,13 @@ export default function ExtensionsPage() {
 		<AdminUiRoot className="modula-extensions-page">
 			<AdminPage
 				header={header}
+				lead={
+					hasLicenseCard() ? (
+						<div className="modula-extensions-license">
+							<LicenseCard onLicenseChange={onLicenseChange} />
+						</div>
+					) : null
+				}
 				title={__('All extensions', 'modula-best-grid-gallery')}
 			>
 				{pageContent(query)}

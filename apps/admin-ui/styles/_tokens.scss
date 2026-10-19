@@ -48,6 +48,9 @@ $root-class: 'modula-admin-ui';
 
 	// Status
 	--modula-admin-success: #4a7556;
+	// The green status pill.
+	--modula-admin-success-surface: #e7ede8;
+	--modula-admin-success-ink: #3f5a47;
 	--modula-admin-danger: #a3261b;
 	// No artboard value for an error banner: a pale tint of danger.
 	--modula-admin-danger-surface: #fbeeec;

@@ -347,6 +347,9 @@ function ButtonStates() {
 			<DemoState label="Secondary">
 				<Button>Send a test email</Button>
 			</DemoState>
+			<DemoState label="Ghost">
+				<Button variant="ghost">Cancel</Button>
+			</DemoState>
 			<DemoState label="Danger">
 				<Button variant="danger">Disconnect</Button>
 			</DemoState>

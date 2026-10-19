@@ -101,10 +101,17 @@ function SaveControls({ saveState, onSave }) {
  * @param {Object}                    props
  * @param {import('react').ReactNode} props.header   A PageHeader.
  * @param {import('react').ReactNode} [props.nav]    A Nav; omitted on a single-column page.
+ * @param {import('react').ReactNode} [props.lead]   Content above the section title.
  * @param {import('react').ReactNode} props.title    Title of the current section.
  * @param {import('react').ReactNode} props.children Section content (cards).
  */
-export function AdminPage({ header, nav = null, title, children }) {
+export function AdminPage({
+	header,
+	nav = null,
+	lead = null,
+	title,
+	children,
+}) {
 	return (
 		<div className="modula-admin-page">
 			{header}
@@ -112,6 +119,7 @@ export function AdminPage({ header, nav = null, title, children }) {
 				{nav}
 				<div className="modula-admin-page__content">
 					<div className="modula-admin-page__inner">
+						{lead}
 						<h2 className="modula-admin-page__title">{title}</h2>
 						{children}
 					</div>

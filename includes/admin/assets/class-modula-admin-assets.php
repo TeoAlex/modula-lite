@@ -323,6 +323,13 @@ class Modula_Admin_Assets {
 		);
 
 		$this->add_notifications_icon( 'modula-extensions', 'modulaExtensionsNotifications' );
+
+		// Only Compatible Pro has a license, so only then does the page show the license card.
+		wp_add_inline_script(
+			'modula-extensions',
+			'window.modulaExtensionsPage = ' . wp_json_encode( array( 'licenseCard' => Modula_License_Card::is_available() ) ) . ';',
+			'before'
+		);
 	}
 
 	public function insights_scripts() {

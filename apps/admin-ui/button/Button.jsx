@@ -1,10 +1,11 @@
 /**
- * @typedef {'primary' | 'secondary' | 'danger' | 'link'} ButtonVariant
+ * @typedef {'primary' | 'secondary' | 'ghost' | 'danger' | 'link'} ButtonVariant
  */
 
 /**
  * Action button. `primary` is the dark fill, `secondary` the outlined white
- * button, `danger` the plain red text action (Disconnect), `link` the
+ * button, `ghost` the plain text action (Cancel), `danger` the plain red
+ * text action (Disconnect), `link` the
  * underlined text action (Clear activity). With `href` it
  * renders a link styled as a button; a disabled link renders as a disabled
  * button so it cannot be followed.
