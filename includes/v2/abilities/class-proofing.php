@@ -87,7 +87,8 @@ final class Proofing {
 	}
 	public static function settings_schema(): array {
 		$source = \Modula\V2\Settings\Registry::get_schema();
-		$fields = Contract::settings_schema( $source )['properties']['proofing']['properties'];
+		// Only the proofing group: every outcome schema embeds this one, and the full catalog is 33 groups.
+		$fields = Contract::settings_schema( array( 'proofing' => $source['proofing'] ?? array() ) )['properties']['proofing']['properties'];
 		foreach ( $fields as $key => &$field ) {
 			foreach ( array( 'minimum', 'maximum', 'enum' ) as $constraint ) {
 				if ( isset( $source['proofing'][ $key ][ $constraint ] ) ) {

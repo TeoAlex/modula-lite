@@ -176,6 +176,13 @@ final class Contract {
 	}
 
 	public static function outcome_schema( bool $child = false ): array {
+		// About 210 abilities and result schemas embed it per request; its builders read no state,
+		// and the settings Registry they reach is itself cached for the process.
+		static $built = array();
+		$key          = (int) $child;
+		if ( isset( $built[ $key ] ) ) {
+			return $built[ $key ];
+		}
 		$gallery = self::gallery_schema();
 		$gallery['properties']['revision'] = self::revision_schema();
 		$gallery['properties']['public_url'] = array( 'type' => 'string' );
@@ -209,7 +216,8 @@ final class Contract {
 			),
 			array( 'id', 'feature', 'message', 'hint' )
 		);
-		return self::object( $extra + array(
+
+		$built[ $key ] = self::object( $extra + array(
 			'schema_version' => array( 'type' => 'string', 'enum' => array( self::VERSION ) ),
 			'request_id' => array( 'type' => 'string' ),
 			'operation' => array( 'type' => 'string' ),
@@ -243,6 +251,7 @@ final class Contract {
 			'blockers' => array( 'type' => 'array', 'items' => $blocker ),
 			'recommendation' => $recommendation,
 		), array( 'schema_version', 'request_id', 'operation', 'status', 'code', 'message', 'reconciliation' ) );
+		return $built[ $key ];
 	}
 
 	public static function definitions(): array {
