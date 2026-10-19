@@ -78,10 +78,12 @@ class Modula_Extension_Catalog {
 	 *
 	 * @param array<string,array{available:bool,active:bool,settings:?string}> $states Slug => state
 	 *        (Modula_Extension_States::for_site()); a missing slug is unavailable.
+	 * @param string $license_state This site's license state (Modula_License_Card::current_state()).
 	 * @return array[] Groups: { plan, label, covered, upgrade_url, extensions: [ { slug, name,
-	 *         description, available, active, settings } ] }.
+	 *         description, available, active, settings } ] }. `upgrade_url` is null when the
+	 *         plan offers no upgrade (see offers_upgrade()).
 	 */
-	public static function groups( array $states ) {
+	public static function groups( array $states, $license_state ) {
 		$copy   = self::copy();
 		$labels = self::plan_labels();
 		$groups = array();
@@ -96,16 +98,31 @@ class Modula_Extension_Catalog {
 				);
 			}
 
+			$covered  = in_array( true, array_column( $extensions, 'available' ), true );
 			$groups[] = array(
 				'plan'        => $plan,
 				'label'       => $labels[ $plan ],
-				'covered'     => in_array( true, array_column( $extensions, 'available' ), true ),
-				'upgrade_url' => self::upgrade_url( $plan ),
+				'covered'     => $covered,
+				'upgrade_url' => self::offers_upgrade( $covered, $license_state ) ? self::upgrade_url( $plan ) : null,
 				'extensions'  => $extensions,
 			);
 		}
 
 		return $groups;
+	}
+
+	/**
+	 * Whether a plan links to its pricing page: only a plan the site does not
+	 * cover, and not once the license is expired past renewal grace. Pro then
+	 * reports no plan, so the plan the customer bought reads as uncovered too;
+	 * Renew on the license card is the way back.
+	 *
+	 * @param bool   $covered       The site has the plan's extensions.
+	 * @param string $license_state This site's license state.
+	 * @return bool
+	 */
+	private static function offers_upgrade( $covered, $license_state ) {
+		return ! $covered && 'expired' !== $license_state;
 	}
 
 	/**

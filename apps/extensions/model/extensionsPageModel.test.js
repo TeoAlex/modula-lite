@@ -30,7 +30,7 @@ const groups = [
 		plan: 'starter',
 		label: 'Starter',
 		covered: true,
-		upgrade_url: 'https://wp-modula.com/pricing',
+		upgrade_url: null,
 		extensions: [
 			extension('modula-video', true, true),
 			extension('modula-slideshow', true, false),

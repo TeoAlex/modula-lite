@@ -104,7 +104,7 @@ function ExtensionRow({ extension, controls }) {
 }
 
 /**
- * Pricing link of a plan the site does not cover. No prices: the pricing
+ * Pricing link of a plan that offers an upgrade. No prices: the pricing
  * page has them.
  *
  * @param {Object}                                           props
@@ -158,8 +158,8 @@ function GroupActionButton({ action, controls }) {
 
 /**
  * A plan's rows: its heading (name, number of extensions shown, and either
- * Activate all / Deactivate all or, when the site does not cover the plan,
- * the upgrade link), then its extensions.
+ * Activate all / Deactivate all or, when the route offers one, the upgrade
+ * link), then its extensions.
  *
  * @param {Object}                                           props
  * @param {import('../model/extensionsPageModel').PlanGroup} props.group
@@ -185,7 +185,7 @@ function PlanGroupRows({ group, controls }) {
 					</span>
 				</th>
 				<td className="modula-extensions-table__group-action">
-					{group.covered ? null : <UpgradeLink group={group} />}
+					{group.upgrade_url ? <UpgradeLink group={group} /> : null}
 					{action ? (
 						<GroupActionButton
 							action={action}

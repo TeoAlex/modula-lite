@@ -42,7 +42,7 @@ function group(plan, covered, extensions) {
 		plan,
 		label: plan.charAt(0).toUpperCase() + plan.slice(1),
 		covered,
-		upgrade_url: 'https://wp-modula.com/pricing',
+		upgrade_url: covered ? null : 'https://wp-modula.com/pricing',
 		extensions,
 	};
 }

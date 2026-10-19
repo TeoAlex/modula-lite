@@ -39,6 +39,16 @@ namespace Modula_Pro\Extensions {
 		/** @var array|null Stored state after a successful activate. */
 		public $state_after = null;
 
+		/** @var self|null What get_instance() returns. */
+		public static $instance = null;
+
+		/**
+		 * @return self|null
+		 */
+		public static function get_instance() {
+			return self::$instance;
+		}
+
 		/**
 		 * @return array
 		 */
@@ -297,8 +307,24 @@ namespace {
 	modula_license_card_assert( false === Modula_License_Card::is_available(), 'without Compatible Pro: no license card' );
 	$unavailable = Modula_License_Card::handle( 'check', '' );
 	modula_license_card_assert( modula_license_card_test_is_error( $unavailable, 'modula_license_unavailable', 400 ), 'without Compatible Pro: the route answers unavailable' );
+	modula_license_card_assert( 'none' === Modula_License_Card::current_state(), 'without Compatible Pro: no license state' );
 	$GLOBALS['modula_license_card_compatible'] = true;
 	modula_license_card_assert( true === Modula_License_Card::is_available(), 'with Compatible Pro: the license card is available' );
+
+	// --- Current state (the extensions route's upgrade offers) --------------
+
+	\Modula_Pro\Extensions\Licensing::$instance = new \Modula_Pro\Extensions\Licensing();
+	foreach ( array( 'active', 'renewal_grace', 'expired', 'none' ) as $state_name ) {
+		\Modula_Pro\Extensions\Licensing::$instance->state = array(
+			'state'              => $state_name,
+			'plan'               => '',
+			'renewal_grace_ends' => null,
+		);
+		modula_license_card_assert( $state_name === Modula_License_Card::current_state(), "current state: Pro's {$state_name} state" );
+	}
+	\Modula_Pro\Extensions\Licensing::$instance->state = array( 'state' => 'lapsed' );
+	modula_license_card_assert( 'none' === Modula_License_Card::current_state(), 'current state: a state the card does not know reads as none' );
+	\Modula_Pro\Extensions\Licensing::$instance = null;
 
 	// --- Projection ---------------------------------------------------------
 

@@ -15,7 +15,9 @@ import { __ } from '@wordpress/i18n';
  * @property {string}         plan        Plan slug (starter, trio, business).
  * @property {string}         label       Plan name.
  * @property {boolean}        covered     The site has this plan's extensions.
- * @property {string}         upgrade_url Pricing page for the plan.
+ * @property {string|null}    upgrade_url Pricing page for the plan; null when the
+ *                                        plan offers no upgrade (covered, or the
+ *                                        license expired past renewal grace).
  * @property {ExtensionRow[]} extensions  In catalog order.
  */
 

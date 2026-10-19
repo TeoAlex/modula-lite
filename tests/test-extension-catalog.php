@@ -104,10 +104,11 @@ require MODULA_PATH . 'includes/v2/abilities/class-catalog.php';
 /**
  * The page's groups for the states this site reports.
  *
+ * @param string $license_state License state (Modula_License_Card::STATES).
  * @return array
  */
-function modula_catalog_test_groups() {
-	return Modula_Extension_Catalog::groups( Modula_Extension_States::for_site() );
+function modula_catalog_test_groups( $license_state = 'none' ) {
+	return Modula_Extension_Catalog::groups( Modula_Extension_States::for_site(), $license_state );
 }
 
 /**
@@ -380,6 +381,32 @@ modula_catalog_test_assert(
 modula_catalog_test_assert(
 	array( true, false, false ) === array_column( $modula_catalog_pro, 'covered' ),
 	'Pro list: a plan is covered when its extensions are available'
+);
+
+// Upgrade offers: each plan the site does not cover links to its pricing
+// page, until the license is expired past renewal grace.
+$modula_catalog_all_upgrades = array(
+	Modula_Extension_Catalog::upgrade_url( 'starter' ),
+	Modula_Extension_Catalog::upgrade_url( 'trio' ),
+	Modula_Extension_Catalog::upgrade_url( 'business' ),
+);
+modula_catalog_test_assert(
+	array( null, $modula_catalog_all_upgrades[1], $modula_catalog_all_upgrades[2] )
+		=== array_column( $modula_catalog_pro, 'upgrade_url' ),
+	'active license: only the plans the site does not cover offer an upgrade'
+);
+modula_catalog_test_assert(
+	array( null, $modula_catalog_all_upgrades[1], $modula_catalog_all_upgrades[2] )
+		=== array_column( modula_catalog_test_groups( 'renewal_grace' ), 'upgrade_url' ),
+	'renewal grace: the plan stays covered, higher plans offer an upgrade'
+);
+modula_catalog_test_assert(
+	$modula_catalog_all_upgrades === array_column( Modula_Extension_Catalog::groups( array(), 'none' ), 'upgrade_url' ),
+	'no license or Lite alone: every plan offers an upgrade'
+);
+modula_catalog_test_assert(
+	array( null, null, null ) === array_column( Modula_Extension_Catalog::groups( array(), 'expired' ), 'upgrade_url' ),
+	'expired past renewal grace: no plan offers an upgrade, the one bought included (Renew is on the license card)'
 );
 
 // The state seam wins over Pro's list.

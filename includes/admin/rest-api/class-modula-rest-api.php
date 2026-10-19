@@ -350,12 +350,14 @@ class Modula_Rest_Api {
 
 	/**
 	 * The extension catalog grouped by plan, each extension with its state on
-	 * this site (Modula_Extension_Catalog::groups()).
+	 * this site and the plans it can upgrade to (Modula_Extension_Catalog::groups()).
 	 *
 	 * @return \WP_REST_Response
 	 */
 	public function get_extensions() {
-		return new \WP_REST_Response( Modula_Extension_Catalog::groups( Modula_Extension_States::for_site() ), 200 );
+		$groups = Modula_Extension_Catalog::groups( Modula_Extension_States::for_site(), Modula_License_Card::current_state() );
+
+		return new \WP_REST_Response( $groups, 200 );
 	}
 
 	/**

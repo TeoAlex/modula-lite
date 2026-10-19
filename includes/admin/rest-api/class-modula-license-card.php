@@ -74,9 +74,30 @@ class Modula_License_Card {
 			);
 		}
 
-		$licensing = call_user_func( array( self::LICENSING, 'get_instance' ) );
+		return self::for_site()->run( $action, $license_key );
+	}
 
-		return ( new self( $licensing ) )->run( $action, $license_key );
+	/**
+	 * This site's license state: one of STATES, none without Compatible Pro.
+	 * The extensions route uses it to decide which plans offer an upgrade.
+	 *
+	 * @return string
+	 */
+	public static function current_state() {
+		if ( ! self::is_available() ) {
+			return 'none';
+		}
+
+		return self::for_site()->license_state()['state'];
+	}
+
+	/**
+	 * The card over Compatible Pro's Licensing; check is_available() first.
+	 *
+	 * @return self
+	 */
+	private static function for_site() {
+		return new self( call_user_func( array( self::LICENSING, 'get_instance' ) ) );
 	}
 
 	/**
