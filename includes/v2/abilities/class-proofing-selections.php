@@ -9,6 +9,9 @@ final class Proofing_Selections {
 	public const UNLOCK  = 'modula/unlock-proofing-selection';
 	public const DELETE  = 'modula/delete-proofing-selection';
 
+	/** Outcome results the Pro executor sets; Contract::outcome() adds the target gallery. */
+	private const RESULTS = array( 'selection' );
+
 	/** @return array<int,string> */
 	public static function names(): array {
 		return array( self::LISTING, self::READ, self::UNLOCK, self::DELETE );
@@ -128,7 +131,7 @@ final class Proofing_Selections {
 					'request_id' => Contract::request_id_schema(),
 				);
 				$required = array_keys( $fields );
-				$output   = Contract::outcome_schema();
+				$output   = Contract::outcome( $name, self::RESULTS );
 			} else {
 				$output = Contract::admitting( $output );
 			}

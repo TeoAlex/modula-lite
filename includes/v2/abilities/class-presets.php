@@ -13,6 +13,9 @@ class Presets {
 	public const BATCH        = 'modula/apply-gallery-presets';
 	public const DELETE       = 'modula/delete-gallery-preset';
 
+	/** Outcome results the Pro executor sets for a preset write; Contract::outcome() adds the target preset. */
+	private const RESULTS = array( 'preset', 'deleted_id' );
+
 	public static function name( string $verb ): string {
 		return 'modula/' . $verb . '-' . static::FAMILY . '-preset' . ( 'list' === $verb ? 's' : '' );
 	}
@@ -96,6 +99,17 @@ class Presets {
 		);
 	}
 
+	/**
+	 * Application reports its target (a gallery or an album), which Contract::outcome() adds for
+	 * the operation; a batch reports one application per target.
+	 */
+	private static function output_schema( string $name ): array {
+		if ( static::BATCH === $name ) {
+			return Contract::batch_outcome( array( static::APPLY ), array() );
+		}
+		return Contract::outcome( $name, static::APPLY === $name ? array() : self::RESULTS );
+	}
+
 	public static function definitions(): array {
 		$id       = array(
 			'type'    => 'integer',
@@ -142,7 +156,7 @@ class Presets {
 		);
 		$out = array();
 		foreach ( $inputs as $name => $input ) {
-			$output = Contract::outcome_schema();
+			$output = self::output_schema( $name );
 			if ( static::name( 'list' ) === $name ) {
 				$output = Contract::admitting(
 					Contract::object(

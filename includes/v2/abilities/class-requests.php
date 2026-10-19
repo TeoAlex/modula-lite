@@ -245,8 +245,6 @@ final class Requests {
 			return Batch::recover( $request, $record );
 		}
 		// Identity is never an access token. Recheck the original operation and every target.
-		$preset = in_array( $record['operation'], array_merge( Presets::mutations(), Album_Presets::mutations() ), true );
-		$album  = Album_Presets::APPLY === $record['operation'] || in_array( $record['operation'], Album_Lifecycle::operations(), true ) || Album_Members::OPERATION === $record['operation'] || in_array( $record['operation'], Albums::mutations(), true );
 		if ( ! Outcomes::authorize( $record ) ) {
 			return self::outcome( $request, 'forbidden', 'current_permission_denied', 'Current operation, resource and attachment permissions are required.', $record['operation'] );
 		}
@@ -278,12 +276,46 @@ final class Requests {
 			$outcome['file'] = $record['file']; }
 		if ( isset( $record['intake'] ) ) {
 			$outcome['intake'] = $record['intake']; }
-		if ( $record['target'] && Ai_Text::GENERATE !== $record['operation'] && ! in_array( $record['operation'], Storage::mutations(), true ) && Replacement::WRITE !== $record['operation'] && ! in_array( $record['operation'], Attachment_Lifecycle::operations(), true ) && ! in_array( $record['operation'], Collections::mutations(), true ) && Attachments::UPDATE !== $record['operation'] && ! in_array( $record['operation'], Media_Folders::mutations(), true ) ) {
-			$kind = $album ? 'album' : ( $preset && Presets::APPLY !== $record['operation'] ? 'preset' : 'gallery' );
-			if ( get_post( $record['target'] ) ) {
-				$outcome[ $kind ] = $album ? Albums::summary( $record['target'] ) : ( 'preset' === $kind ? Presets::summary( $record['target'] ) : Integration::gallery( get_post( $record['target'] ) ) ); }
+		$kind = $record['target'] ? self::target_result( $record['operation'] ) : null;
+		if ( null !== $kind && get_post( $record['target'] ) ) {
+			$outcome[ $kind ] = self::target_summary( $kind, $record['target'] );
 		}
 		return $outcome;
+	}
+
+	/**
+	 * The result object an unfinished request reports for its record's target.
+	 * Contract::outcome() declares the same object, so recovery never returns an undeclared key.
+	 *
+	 * @return string|null album, preset or gallery; null for operations whose target is not a gallery post.
+	 */
+	public static function target_result( string $operation ): ?string {
+		if ( self::untargeted( $operation ) ) {
+			return null;
+		}
+		if ( Album_Presets::APPLY === $operation || in_array( $operation, array_merge( Album_Lifecycle::operations(), Albums::mutations() ), true ) || Album_Members::OPERATION === $operation ) {
+			return 'album';
+		}
+		if ( Presets::APPLY !== $operation && in_array( $operation, array_merge( Presets::mutations(), Album_Presets::mutations() ), true ) ) {
+			return 'preset';
+		}
+		return 'gallery';
+	}
+
+	/** Media, storage and folder targets are attachments or terms, never a gallery post. */
+	private static function untargeted( string $operation ): bool {
+		$media = array_merge( Storage::mutations(), Attachment_Lifecycle::operations(), Collections::mutations(), Media_Folders::mutations() );
+		return in_array( $operation, array( Ai_Text::GENERATE, Replacement::WRITE, Attachments::UPDATE ), true ) || in_array( $operation, $media, true );
+	}
+
+	private static function target_summary( string $kind, int $id ): array {
+		if ( 'album' === $kind ) {
+			return Albums::summary( $id );
+		}
+		if ( 'preset' === $kind ) {
+			return Presets::summary( $id );
+		}
+		return Integration::gallery( get_post( $id ) );
 	}
 
 	/**

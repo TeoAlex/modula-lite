@@ -15,6 +15,9 @@ final class Bound {
 	public const READ    = 'modula/read-bound-gallery';
 	public const CREATE  = 'modula/create-bound-gallery';
 	public const EXCLUDE = 'modula/update-bound-exclusions';
+
+	/** Outcome results the Pro executor sets; Contract::outcome() adds the target gallery too. */
+	private const RESULTS = array( 'gallery' );
 	public static function mutations(): array {
 		return array( self::CREATE, self::EXCLUDE );
 	}
@@ -223,7 +226,7 @@ final class Bound {
 			),
 		);
 		foreach ( $defs as $name => $props ) {
-			$output = Contract::outcome_schema();
+			$output = Contract::outcome( $name, self::RESULTS );
 			if ( self::SOURCE === $name ) {
 				$output = Contract::admitting(
 					Contract::object(

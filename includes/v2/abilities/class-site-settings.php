@@ -283,7 +283,8 @@ final class Site_Settings {
 				'label'         => 'Update Modula Settings',
 				'description'   => 'Patch only allowlisted non-secret fields against the site revision; preserve omitted configuration. Requires the Modula settings capability (manage_options for people). Free fields stay in Lite. Premium extension groups are written by Pro when that extension service is ready; a locked group rejects the whole patch with a feature explanation and writes nothing. Standalone changes schedule the existing rewrite refresh. Watermark configuration does not watermark files. 30-day recovery, no license/provider refresh.',
 				'input_schema'  => Contract::object( $base + array( 'settings' => self::schema() + array( 'minProperties' => 1 ) ), array( 'request_id', 'revision', 'settings' ) ),
-				'output_schema' => Contract::outcome_schema(),
+				// Site writes report only the envelope: the new revision, or the blockers.
+				'output_schema' => Contract::outcome( self::UPDATE, array() ),
 			),
 			self::EXTENSION => array(
 				'label'         => 'Set Modula extension state',
@@ -299,7 +300,7 @@ final class Site_Settings {
 					),
 					array( 'request_id', 'revision', 'extension', 'enabled' )
 				),
-				'output_schema' => Contract::outcome_schema(),
+				'output_schema' => Contract::outcome( self::EXTENSION, array() ),
 			),
 		);
 	}

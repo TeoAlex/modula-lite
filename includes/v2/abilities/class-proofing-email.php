@@ -7,6 +7,9 @@ defined( 'ABSPATH' ) || exit;
 final class Proofing_Email {
 	public const SEND = 'modula/send-proofing-invitation';
 
+	/** Outcome results the Pro executor sets; Contract::outcome() adds the target gallery. */
+	private const RESULTS = array( 'proofing_email' );
+
 	/** @return array<int,string> */
 	public static function names(): array {
 		return array( self::SEND );
@@ -89,7 +92,7 @@ final class Proofing_Email {
 					),
 					array( 'id', 'invitation_id', 'recipient', 'revision', 'request_id' )
 				),
-				'output_schema' => Contract::outcome_schema(),
+				'output_schema' => Contract::outcome( self::SEND, self::RESULTS ),
 			),
 		);
 	}

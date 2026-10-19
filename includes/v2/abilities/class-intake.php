@@ -7,6 +7,8 @@ final class Intake {
 	public const PROVIDER = 'modula-lite-intake';
 	public const UPLOAD   = 'modula/upload-image';
 	public const ZIP      = 'modula/import-zip';
+	/** Outcome results every intake operation sets, server import included; Contract::outcome() adds the target gallery. */
+	public const RESULTS = array( 'intake' );
 
 	/** @return array<int,string> */
 	public static function premium(): array {
@@ -165,13 +167,13 @@ final class Intake {
 				'label'         => 'Upload one image',
 				'description'   => $description,
 				'input_schema'  => $input,
-				'output_schema' => Contract::outcome_schema(),
+				'output_schema' => Contract::outcome( self::UPLOAD, self::RESULTS ),
 			),
 			self::ZIP    => array(
 				'label'         => 'Import ZIP images',
 				'description'   => $description . ' ZIP: at most 100 entries, 32 MiB expanded and 100:1 ratio per entry. Reject traversal, links, encrypted/invalid/non-image entries and duplicate basenames before importing; ignore directories and macOS metadata. Temporary staging is removed on completion or shutdown. Requires the editor Compatible Pro gate; Lite explains that requirement before staging.',
 				'input_schema'  => $input,
-				'output_schema' => Contract::outcome_schema(),
+				'output_schema' => Contract::outcome( self::ZIP, self::RESULTS ),
 			),
 		);
 	}

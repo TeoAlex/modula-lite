@@ -10,6 +10,9 @@ final class Instagram {
 	public const READ = 'modula/read-instagram-state';
 	public const SYNC = 'modula/sync-instagram-gallery';
 
+	/** Outcome results the Pro executor sets; Contract::outcome() adds the target gallery too. */
+	private const RESULTS = array( 'instagram', 'gallery' );
+
 	/** @return array<int,string> */
 	public static function names(): array {
 		return array( self::READ, self::SYNC );
@@ -154,7 +157,7 @@ final class Instagram {
 					),
 					array( 'id', 'revision', 'request_id' )
 				),
-				'output_schema' => Contract::outcome_schema(),
+				'output_schema' => Contract::outcome( self::SYNC, self::RESULTS ),
 			),
 		);
 	}

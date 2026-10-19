@@ -11,6 +11,9 @@ final class Transfers {
 	public const START   = 'modula/start-folder-transfer';
 	public const READ    = 'modula/read-folder-transfer';
 	public const CANCEL  = 'modula/cancel-folder-transfer';
+
+	/** Outcome results the Pro executor sets. */
+	private const RESULTS = array( 'transfer' );
 	/** @return array<int,string> */
 	public static function names(): array {
 		return array( self::START, self::LIBRARY, self::READ, self::CANCEL ); }
@@ -155,7 +158,7 @@ final class Transfers {
 						),
 						array( 'schema_version', 'transfer' )
 					)
-				) : Contract::outcome_schema(),
+				) : Contract::outcome( $name, self::RESULTS ),
 			);
 		}
 		return $defs;

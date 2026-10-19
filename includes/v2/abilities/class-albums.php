@@ -13,6 +13,9 @@ final class Albums {
 	public const CREATE = 'modula/create-album';
 	public const UPDATE = 'modula/update-album';
 
+	/** Outcome results the Pro executor sets; Contract::outcome() adds the target album. */
+	private const RESULTS = array( 'album' );
+
 	public static function available(): bool {
 		return Settings_Contract::extension( 'modula-albums' ) && class_exists( Meta_Sync::class );
 	}
@@ -142,7 +145,7 @@ final class Albums {
 					)
 				);
 			} else {
-				$output = Contract::outcome_schema();
+				$output = Contract::outcome( $name, self::RESULTS );
 			}
 			$out[ $name ] = array(
 				'label'         => str_replace( array( 'modula/', '-' ), array( '', ' ' ), $name ),

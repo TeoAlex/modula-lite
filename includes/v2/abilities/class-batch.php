@@ -24,6 +24,9 @@ final class Batch {
 		return self::execute( $input, self::MEDIA ); }
 	public static function media_operations(): array {
 		return array_values( array_diff( array_merge( Collections::mutations(), Attachment_Lifecycle::operations() ), array( 'modula/create-collection' ) ) ); }
+	/** Results a media target can carry: those the families of media_operations() declare. */
+	public static function media_results(): array {
+		return array_merge( Collections::RESULTS, Attachment_Lifecycle::RESULTS ); }
 	private static function child_operation( string $operation ): string {
 		return Album_Presets::BATCH === $operation ? Album_Presets::APPLY : ( Presets::BATCH === $operation ? Presets::APPLY : Update::OPERATION ); }
 	public static function schema(): array {

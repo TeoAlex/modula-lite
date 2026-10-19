@@ -12,6 +12,9 @@ final class Proofing {
 	public const INVITATION = 'modula/update-proofing-invitation';
 	public const DELETE     = 'modula/delete-proofing-invitation';
 
+	/** Outcome results the Pro executor sets; Contract::outcome() adds the target gallery. */
+	private const RESULTS = array( 'proofing' );
+
 	/** @return array<int,string> */
 	public static function names(): array {
 		return array( self::READ, self::UPDATE, self::CREATE, self::INVITATION, self::DELETE );
@@ -175,7 +178,7 @@ final class Proofing {
 					'label'         => ucwords( str_replace( '-', ' ', substr( $name, 7 ) ) ),
 					'description'   => 'Explicit Proofing administration with read-proofing revision and 30-day request recovery. Requires current extension eligibility and gallery rights. Settings use the existing grouped Proofing schema; locked also sets imageProofing to the same value, matching existing administration. Creation requires exactly one existing modula_client user_id (edit_user access) or guest_identifier; does not create accounts or change roles. Existing pair is returned without reactivation. Update only changes expired; deletion removes only the invitation and preserves selections. Never sends email, submits selections, publishes or enables extensions. Stale state rejects the whole request; identical replay never repeats effects. Requires the Image Proofing extension; Lite explains that requirement before writing settings or invitation records.',
 					'input_schema'  => Contract::object( $fields, $required ),
-					'output_schema' => Contract::outcome_schema(),
+					'output_schema' => Contract::outcome( $name, self::RESULTS ),
 				);
 		}
 		return $definitions;

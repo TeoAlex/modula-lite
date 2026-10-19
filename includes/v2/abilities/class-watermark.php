@@ -12,6 +12,9 @@ final class Watermark {
 	public const APPLY  = 'modula/apply-watermark';
 	public const REMOVE = 'modula/remove-watermark';
 
+	/** Outcome results the Pro executor sets; Contract::outcome() adds the target gallery. */
+	private const RESULTS = array( 'watermark' );
+
 	public static function available( string $name = self::READ ): bool {
 		if ( ! in_array( $name, self::names(), true ) ) {
 			return false;
@@ -134,7 +137,7 @@ final class Watermark {
 					),
 					array( 'id', 'attachment_id', 'revision', 'request_id' )
 				),
-				'output_schema' => Contract::outcome_schema(),
+				'output_schema' => Contract::outcome( $name, self::RESULTS ),
 			);
 		}
 		return $definitions;

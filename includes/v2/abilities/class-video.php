@@ -6,6 +6,9 @@ defined( 'ABSPATH' ) || exit;
 final class Video {
 	public const RESOLVE = 'modula/resolve-video-source';
 	public const UPDATE  = 'modula/update-gallery-videos';
+
+	/** Outcome results the Pro executor sets; Contract::outcome() adds the target gallery too. */
+	private const RESULTS = array( 'video', 'gallery' );
 	public static function available(): bool {
 		return Settings_Contract::extension( 'modula-video' ) && Pro_Dependency::host_executor_ready( self::RESOLVE );
 	}
@@ -131,7 +134,7 @@ final class Video {
 					),
 					array( 'id', 'revision', 'request_id', 'kind', 'url' )
 				),
-				'output_schema' => Contract::outcome_schema(),
+				'output_schema' => Contract::outcome( self::RESOLVE, self::RESULTS ),
 			),
 			self::UPDATE  => array(
 				'label'         => 'Patch Beta gallery video items',
@@ -168,7 +171,7 @@ final class Video {
 					),
 					array( 'id', 'revision', 'request_id', 'video_changes' )
 				),
-				'output_schema' => Contract::outcome_schema(),
+				'output_schema' => Contract::outcome( self::UPDATE, self::RESULTS ),
 			),
 		);
 	}
