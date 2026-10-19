@@ -46,10 +46,12 @@ function isNotification(entry) {
 /**
  * One action button of a notification, as plain values. `url` and `label`
  * arrive HTML-escaped; `callback` names a global function the producer
- * enqueues (for example the Custom URL fix).
+ * enqueues (for example the Custom URL fix). That function reads its own
+ * fields from the action (the review's `id`, the migrator's `data`), so
+ * `producerAction` keeps the action as the producer sent it.
  *
  * @param {Object} action WPChill action.
- * @return {Object} `{ label, url, target, callback, dismiss, permanent, variant }`.
+ * @return {Object} `{ label, url, target, callback, dismiss, permanent, variant, producerAction }`.
  */
 function notificationAction(action) {
 	return {
@@ -62,7 +64,28 @@ function notificationAction(action) {
 		variant: ACTION_VARIANTS.includes(action.variant)
 			? action.variant
 			: 'secondary',
+		producerAction: action,
 	};
+}
+
+/**
+ * Runs a notification action. As in the WPChill notification bubble, the
+ * producer's global callback, if it enqueued one, gets the action as the
+ * producer sent it and the notification id; then the action dismisses the
+ * notification if it says so.
+ *
+ * @param {Object}   action         Action from notificationItems().
+ * @param {string}   notificationId Notification the action belongs to.
+ * @param {Function} onDismiss      Receives (id, permanent).
+ */
+export function runNotificationAction(action, notificationId, onDismiss) {
+	const callback = window[action.callback];
+	if ('function' === typeof callback) {
+		callback(action.producerAction, notificationId);
+	}
+	if (action.dismiss) {
+		onDismiss(notificationId, action.permanent);
+	}
 }
 
 /**

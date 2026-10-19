@@ -2,6 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Markup } from 'interweave';
 import { Button } from '../button/Button';
 import { NotificationCenter } from './NotificationCenter';
+import { runNotificationAction } from './notifications';
 import { useNotifications } from './useNotifications';
 
 // The WPChill notification center's REST route, for the bell's `route`.
@@ -36,23 +37,13 @@ function metaLine(item) {
  * @param {Function} props.onDismiss Receives (id, permanent).
  */
 function NotificationActions({ item, onDismiss }) {
-	const run = (action) => {
-		const callback = window[action.callback];
-		if ('function' === typeof callback) {
-			callback(action, item.id);
-		}
-		if (action.dismiss) {
-			onDismiss(item.id, action.permanent);
-		}
-	};
-
 	return item.actions.map((action, index) => (
 		<Button
 			key={index}
 			variant={action.variant}
 			href={action.url || undefined}
 			target={action.target || undefined}
-			onClick={() => run(action)}
+			onClick={() => runNotificationAction(action, item.id, onDismiss)}
 		>
 			{action.label}
 		</Button>
