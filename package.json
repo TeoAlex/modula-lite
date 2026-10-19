@@ -99,6 +99,7 @@
 		"test:mcp-tools-route-gate": "php tests/test-mcp-tools-route-gate.php",
 		"test:admin-ui": "wp-scripts test-unit-js apps/admin-ui --watchAll=false",
 		"test:settings-sections": "php tests/test-settings-sections.php",
+		"test:plugins-row-action-links": "php tests/test-plugins-row-action-links.php",
 		"test:email-placeholder": "php tests/test-email-placeholder.php",
 		"test:general-settings": "wp-scripts test-unit-js apps/general-settings --watchAll=false"
 	},
