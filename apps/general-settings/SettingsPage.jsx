@@ -7,20 +7,32 @@ import {
 	NavHeading,
 	NavItem,
 	NavSkeleton,
+	NotificationsBell,
 	PageHeader,
 	SearchField,
 	SearchResults,
 	Skeleton,
 	SkeletonCard,
 	Toast,
+	WPCHILL_NOTIFICATIONS_ROUTE,
 } from 'admin-ui';
 import { useTabsQuery } from './query/useTabsQuery';
-import { NotificationsBell } from './page/NotificationsBell';
 import { SectionCards } from './page/SectionCards';
 import { useGlobalSave } from './page/useGlobalSave';
 import { useSectionAddress } from './page/useSectionAddress';
 import { useSettingsSearch } from './page/useSettingsSearch';
 import { useUnsavedChangesGuard } from './page/useUnsavedChangesGuard';
+
+/**
+ * The header bell's avatar (the WPChill bear), which the settings class
+ * prints only when the WPChill notification center is loaded. The bell
+ * shows only for a non-empty string.
+ *
+ * @return {*} Image address as printed, or null when none was.
+ */
+function notificationsIcon() {
+	return window.modulaSettingsNotifications?.iconUrl ?? null;
+}
 
 /**
  * Sections of every group, in display order, each with its group label.
@@ -90,7 +102,10 @@ export default function SettingsPage() {
 			saveState={saveState}
 			onSave={save}
 		>
-			<NotificationsBell />
+			<NotificationsBell
+				iconSrc={notificationsIcon()}
+				route={WPCHILL_NOTIFICATIONS_ROUTE}
+			/>
 		</PageHeader>
 	);
 	const searchField = isPending ? null : (

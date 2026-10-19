@@ -1,7 +1,18 @@
-import { decodedText } from '../cards/serverText';
+import { decodeEntities } from '@wordpress/html-entities';
 
 // WPChill action variants the bell can draw; any other is a secondary button.
 const ACTION_VARIANTS = ['primary', 'link'];
+
+/**
+ * Server copy as plain text: WPChill sends labels, links and names
+ * HTML-escaped, and the bell renders them as text.
+ *
+ * @param {*} html Server text, HTML-escaped.
+ * @return {string} The text, decoded.
+ */
+function decodedText(html) {
+	return decodeEntities(String(html ?? ''));
+}
 
 /**
  * The text of a producer's HTML, without its tags. DOMParser builds an

@@ -4,11 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import apiFetch from '@wordpress/api-fetch';
 import { notificationItems, withoutNotification } from './notifications';
 
-const QUERY_KEY = ['wpchill-notifications'];
-const ROUTE = '/wpchill/v1/notifications';
-// As the WPChill notification bubble this replaces on Modula Settings: new
-// notifications (an AI run, an import) show up within seconds, and polling
-// stops after repeated failures.
+// As the WPChill notification bubble this replaces on redesigned screens:
+// new notifications (an AI run, an import) show up within seconds, and
+// polling stops after repeated failures.
 const POLL_MS = 5000;
 const MAX_POLL_FAILURES = 5;
 
@@ -16,39 +14,40 @@ const MAX_POLL_FAILURES = 5;
  * The WPChill notification center for the header bell: the notifications,
  * Dismiss (optionally for good) and Dismiss all. A dismissal shows at once
  * and the list is fetched again when the server answers, so a refused one
- * comes back, with a message.
+ * comes back, with a message. Needs the page's QueryClientProvider.
  *
+ * @param {string} route REST path of the notification center.
  * @return {Object} `{ items, isPending, problem, dismiss(id, permanent), dismissAll, dismissLater(id, ms) }`;
  *                  `problem` is the latest failure to show, or ''.
  */
-export function useNotifications() {
+export function useNotifications(route) {
 	const queryClient = useQueryClient();
 	const timers = useRef(new Map());
 	const [dismissFailed, setDismissFailed] = useState(false);
+	const queryKey = ['wpchill-notifications', route];
 	const {
 		data: items = [],
 		isPending,
 		isError,
 	} = useQuery({
-		queryKey: QUERY_KEY,
+		queryKey,
 		retry: 1,
-		queryFn: () => apiFetch({ path: ROUTE, method: 'GET' }),
+		queryFn: () => apiFetch({ path: route, method: 'GET' }),
 		select: notificationItems,
 		refetchInterval: (query) =>
 			query.state.fetchFailureCount < MAX_POLL_FAILURES ? POLL_MS : false,
 	});
-	const refetch = () =>
-		queryClient.invalidateQueries({ queryKey: QUERY_KEY });
+	const refetch = () => queryClient.invalidateQueries({ queryKey });
 	// A poll already under way would bring the dismissed notification back.
 	const showAtOnce = async (update) => {
 		setDismissFailed(false);
-		await queryClient.cancelQueries({ queryKey: QUERY_KEY });
-		queryClient.setQueryData(QUERY_KEY, update);
+		await queryClient.cancelQueries({ queryKey });
+		queryClient.setQueryData(queryKey, update);
 	};
 	const dismissOne = useMutation({
 		mutationFn: ({ id, permanent }) =>
 			apiFetch({
-				path: `${ROUTE}/${encodeURIComponent(id)}`,
+				path: `${route}/${encodeURIComponent(id)}`,
 				method: 'DELETE',
 				data: { permanent },
 			}),
@@ -58,7 +57,7 @@ export function useNotifications() {
 		onSettled: refetch,
 	});
 	const dismissEvery = useMutation({
-		mutationFn: () => apiFetch({ path: ROUTE, method: 'DELETE' }),
+		mutationFn: () => apiFetch({ path: route, method: 'DELETE' }),
 		onMutate: () => showAtOnce([]),
 		onError: () => setDismissFailed(true),
 		onSettled: refetch,

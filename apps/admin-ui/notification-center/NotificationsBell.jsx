@@ -1,19 +1,11 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { Markup } from 'interweave';
-import { Button, NotificationCenter } from 'admin-ui';
-import { useNotifications } from '../query/useNotifications';
+import { Button } from '../button/Button';
+import { NotificationCenter } from './NotificationCenter';
+import { useNotifications } from './useNotifications';
 
-/**
- * The bear avatar the settings class sends (the WPChill logo), or null when
- * it sent none; the bell then stays out of the header.
- *
- * @return {string|null} Image address.
- */
-function bellIcon() {
-	const icon = window.modulaSettingsNotifications?.iconUrl;
-
-	return 'string' === typeof icon && '' !== icon ? icon : null;
-}
+// The WPChill notification center's REST route, for the bell's `route`.
+export const WPCHILL_NOTIFICATIONS_ROUTE = '/wpchill/v1/notifications';
 
 /**
  * "Modula · 2 days ago": the source and age line under a title.
@@ -68,14 +60,21 @@ function NotificationActions({ item, onDismiss }) {
 }
 
 /**
- * The header bell on Modula Settings: the WPChill notification center, which
- * the floating WPChill bubble shows on other Modula screens. Without the
- * avatar from the settings class there is no bell, and nothing is fetched.
+ * The header bell of a redesigned screen, connected to the WPChill
+ * notification center, which the floating WPChill bubble shows on other
+ * Modula screens. The page passes the avatar (the WPChill bear) and the
+ * notification center's route; without an avatar, which the page sends only
+ * when the notification center is loaded, there is no bell and nothing is
+ * fetched. Needs the page's QueryClientProvider.
+ *
+ * @param {Object}      props
+ * @param {string|null} props.iconSrc Avatar image, or null for no bell.
+ * @param {string}      props.route   REST path of the notification center (WPCHILL_NOTIFICATIONS_ROUTE).
  */
-export function NotificationsBell() {
-	const iconSrc = bellIcon();
-
-	return null === iconSrc ? null : <Bell iconSrc={iconSrc} />;
+export function NotificationsBell({ iconSrc, route }) {
+	return 'string' === typeof iconSrc && '' !== iconSrc ? (
+		<Bell iconSrc={iconSrc} route={route} />
+	) : null;
 }
 
 /**
@@ -83,10 +82,11 @@ export function NotificationsBell() {
  *
  * @param {Object} props
  * @param {string} props.iconSrc Avatar image.
+ * @param {string} props.route   REST path of the notification center.
  */
-function Bell({ iconSrc }) {
+function Bell({ iconSrc, route }) {
 	const { items, isPending, problem, dismiss, dismissAll, dismissLater } =
-		useNotifications();
+		useNotifications(route);
 
 	// No count until the list is in: an empty bell would claim there is none.
 	if (isPending) {

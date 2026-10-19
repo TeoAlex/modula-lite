@@ -42,3 +42,7 @@ export { Notice } from './notice/Notice';
 export { Steps } from './steps/Steps';
 export { Disclosure } from './disclosure/Disclosure';
 export { NotificationCenter } from './notification-center/NotificationCenter';
+export {
+	NotificationsBell,
+	WPCHILL_NOTIFICATIONS_ROUTE,
+} from './notification-center/NotificationsBell';

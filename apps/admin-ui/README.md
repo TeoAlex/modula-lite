@@ -29,7 +29,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |
 | `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
 | `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade |
-| `AdminPage`, `PageHeader` | Page with header, nav column and content; header shows the save state and Save |
+| `AdminPage`, `PageHeader` | Page with header, nav column and content; without `nav` the content is the single column. The header shows the save state and Save when given a `saveState`; without one (controls that save at once) it shows only the title and its children |
 | `Nav`, `NavHeading`, `NavItem` | Section navigation; the current item has `aria-current="page"` |
 | `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
 | `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s) |
@@ -44,10 +44,11 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Steps` | Numbered instructions; each child is one step |
 | `Disclosure` | Text button with a chevron that shows or hides the content under it (`aria-expanded`) |
 | `NotificationCenter` | Header bell (avatar and count) with an off-canvas dialog of notifications: open one for its message and actions, Dismiss, Dismiss all, "You’re all caught up"; focus stays inside, Escape closes. The caller owns the data |
+| `NotificationsBell` | `NotificationCenter` connected to the WPChill notification center: polls `route` (`WPCHILL_NOTIFICATIONS_ROUTE`), dismisses through it and runs the notifications' actions. The page passes `iconSrc` (the WPChill bear) and `route`; no `iconSrc`, no bell and no request. Needs the page's `QueryClientProvider` |
 
 `CopyField` takes `multiline` for commands and config files.
 
-At 782px and below (the wp-admin mobile breakpoint) `AdminPage` stacks the nav above the content.
+At 782px and below (the wp-admin mobile breakpoint) `AdminPage` stacks the nav above the content; a single-column page keeps its one column with the narrower gutter.
 
 `SettingsRow` renders `<label for={controlId}>`. Give the control that id. For a `Segmented` group, which a label cannot name, pass `labelElement="span"` to the row and `aria-labelledby={rowLabelId(controlId)}` to the group. `CopyField` names its button through `copyLabel`, so its row also uses `labelElement="span"`. `ImagePicker` is a group named the same way, since its buttons keep their own names. Row help has the id `rowHelpId(controlId)`. A row's `description` is a short line under its label (a status, or a link such as "Get a key"), with the id `rowDescriptionId(controlId)`.
 

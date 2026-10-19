@@ -305,6 +305,18 @@ function SectionContent({ section, onEdit }) {
 }
 
 /**
+ * Class of a demo page's frame.
+ *
+ * @param {boolean} stacked Draw the 782px layout at any width.
+ * @return {string} Class names.
+ */
+function pageFrameClass(stacked) {
+	return stacked
+		? 'modula-admin-demo__frame is-narrow-page'
+		: 'modula-admin-demo__frame';
+}
+
+/**
  * A working Settings page: nav, search, save state, Save and toast.
  *
  * @param {Object}  props
@@ -369,14 +381,7 @@ export function PageExample({ stacked = false }) {
 	);
 
 	return (
-		<div
-			className={[
-				'modula-admin-demo__frame',
-				stacked ? 'is-narrow-page' : '',
-			]
-				.filter(Boolean)
-				.join(' ')}
-		>
+		<div className={pageFrameClass(stacked)}>
 			<AdminPage
 				header={
 					<PageHeader
@@ -423,6 +428,11 @@ export function HeaderStates() {
 						saveState="dirty"
 						onSave={() => {}}
 					/>
+				</div>
+			</DemoState>
+			<DemoState label="No save state: controls save at once (Extensions)">
+				<div className="modula-admin-demo__frame">
+					<PageHeader title="Extensions" />
 				</div>
 			</DemoState>
 		</div>
@@ -482,6 +492,65 @@ export function NotificationStates() {
 				</Button>
 			</DemoState>
 		</DemoStates>
+	);
+}
+
+const DEMO_EXTENSIONS = [
+	{ id: 'video', label: 'Video', on: true },
+	{ id: 'slideshow', label: 'Slideshow', on: false },
+	{ id: 'speed-up', label: 'Speed Up', on: true },
+];
+
+/**
+ * A page without Save and without a nav (Extensions): the header has only
+ * the title and the bell, and the content is the single column.
+ *
+ * @param {Object}  props
+ * @param {boolean} [props.stacked] Draw the 782px layout at any width.
+ */
+export function SingleColumnPageExample({ stacked = false }) {
+	const idBase = useId();
+	const [active, setActive] = useState(() =>
+		Object.fromEntries(DEMO_EXTENSIONS.map((item) => [item.id, item.on]))
+	);
+
+	return (
+		<div className={pageFrameClass(stacked)}>
+			<AdminPage
+				header={
+					<PageHeader title="Extensions">
+						<NotificationCenter
+							iconSrc={DEMO_AVATAR}
+							notifications={DEMO_NOTIFICATIONS}
+							onDismiss={() => {}}
+							onDismissAll={() => {}}
+						/>
+					</PageHeader>
+				}
+				title="All extensions"
+			>
+				<SettingsCard title="Starter">
+					{DEMO_EXTENSIONS.map((item) => (
+						<SettingsRow
+							key={item.id}
+							label={item.label}
+							controlId={`${idBase}-${item.id}`}
+						>
+							<Toggle
+								id={`${idBase}-${item.id}`}
+								checked={active[item.id]}
+								onChange={(on) =>
+									setActive((current) => ({
+										...current,
+										[item.id]: on,
+									}))
+								}
+							/>
+						</SettingsRow>
+					))}
+				</SettingsCard>
+			</AdminPage>
+		</div>
 	);
 }
 

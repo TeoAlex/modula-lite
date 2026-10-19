@@ -31,6 +31,7 @@ import {
 	NavStates,
 	NotificationStates,
 	PageExample,
+	SingleColumnPageExample,
 	TabsStates,
 	ToastStates,
 } from './ChromeDemos';
@@ -773,6 +774,20 @@ export function DemoPage() {
 			>
 				<div className="modula-admin-demo__narrow">
 					<PageExample stacked />
+				</div>
+			</DemoSection>
+			<DemoSection
+				title="Single-column page"
+				description="A page whose controls save at once and that has no nav (Extensions): the header shows the title and the bell, without the save state or Save, and the content is the only column."
+			>
+				<SingleColumnPageExample />
+			</DemoSection>
+			<DemoSection
+				title="Single-column page · 782px and below"
+				description="The same page in the stacked layout: the gutter narrows. Drawn here at 782px wide."
+			>
+				<div className="modula-admin-demo__narrow">
+					<SingleColumnPageExample stacked />
 				</div>
 			</DemoSection>
 			<DemoSection title="Page header">
