@@ -61,10 +61,11 @@ mutations executable.
 The Pro version floor is 3.0.0. Extension state is provided by Compatible Pro's
 pure inspection seam; without that seam the extension map is empty and license
 status is `unavailable`. Without Compatible Pro, the map is also empty and license
-status is `unavailable`. Stored license status is `active`, `inactive`, or `unknown`;
-it is not a fresh provider verification. No license key or license payload is
-returned. Reading a missing plan derives the normal plan fallback in memory and
-does not save or refresh it.
+status is `unavailable`. Stored license status is `active`, `renewal_grace` (expired
+less than 14 days ago; the plan still applies), `expired`, or `none`; it is not a
+fresh provider verification. Without an active license or renewal grace there is
+no plan, so no extension is `available`. No license key or license payload is
+returned. Reading the plan does not save or refresh it.
 
 Abilities also check the installed Pro service methods and safety-significant
 arguments before constructing schemas and admitting dependent operations. An
