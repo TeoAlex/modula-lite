@@ -133,6 +133,19 @@ and Instagram need Trio). Its `settings-page` fixture action snapshots
 (`{prefix}user_roles`), `modula_video_vimeo_creds`, the Vimeo, Google and
 Instagram token options and `modula_image_proofing_emails` for restore and
 cleanup; restoring `modula_standalone` also schedules Modula's rewrite flush.
+Use `--spec extensions-license-card.spec.cjs` for Modula › Extensions: which
+plan groups offer "Upgrade to <plan>" and the license card, by license state.
+Lite alone offers every plan, every switch is locked and there is no card. With
+Compatible Pro and the dev site's license, a plan offers an upgrade exactly when
+the license does not cover it. Past renewal grace no plan offers one, every
+switch is locked, and the card shows Expired with Renew and Change key and no
+Deactivate. For that case the visitor fixture's `X-Modula-E2E-License-Expired`
+header makes Pro read its stored license answer and license-status cache as a
+license that expired 30 days ago. It filters reads only (nothing is stored, and
+the license server is not called), and it needs the site's saved license key.
+The filters start on `init`, so what Pro decides before that (which modules
+load, hence the admin menu) still follows the real license. The case only
+asserts the extensions and license routes and the page they drive.
 Use `--spec album-role-capabilities.spec.cjs` (Compatible Pro only) for album
 role capabilities. It needs the Roles and Albums extensions active on the dev
 site. Its `album-role-capabilities` fixture action runs with Pro skipped and

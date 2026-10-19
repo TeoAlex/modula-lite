@@ -140,6 +140,31 @@ add_action( 'init', static function () {
 	}, 20 );
 } );
 
+// Compatible Pro's license expired past renewal grace, only for the locked test
+// actor's opt-in requests: the stored license server answer and its cache read as
+// a license that expired 30 days ago. Reads only, so nothing is stored; the license
+// check answers from the filtered cache, so the license server is not called. The
+// site's saved key stays, as Pro's state needs one.
+add_action( 'init', static function () {
+	if ( ! modula_e2e_is_locked_actor_request( 'HTTP_X_MODULA_E2E_LICENSE_EXPIRED' ) ) {
+		return;
+	}
+	$expired = static function () {
+		return (object) array(
+			'status'           => 'expired',
+			'license_key'      => 'modula-e2e-expired-license-0E2E',
+			'product_name'     => 'Agency license',
+			'product_slug'     => 'business',
+			'expiration'       => time() - 30 * DAY_IN_SECONDS,
+			'is_lifetime'      => false,
+			'activation_limit' => 99,
+			'activation_count' => 1,
+		);
+	};
+	add_filter( 'pre_option_modula_pro_license_data', $expired );
+	add_filter( 'pre_transient_modula_pro_license_status', $expired );
+} );
+
 add_action( 'plugins_loaded', static function () {
 	if ( defined( 'MODULA_PATH' ) && is_file( MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php' ) ) {
 		require MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php';
