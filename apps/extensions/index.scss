@@ -2,7 +2,9 @@
 @use "../admin-ui/page/stacked";
 @use "../license-card/license-card";
 
-#wpcontent {
+// wp-admin adds a 10px gutter at 782px and below (`.auto-fold #wpcontent`).
+#wpcontent,
+.auto-fold #wpcontent {
 	padding-left: 0;
 }
 
