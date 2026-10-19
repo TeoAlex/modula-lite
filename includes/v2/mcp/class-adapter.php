@@ -62,13 +62,27 @@ final class Adapter {
 	}
 
 	/**
+	 * The method of a single JSON-RPC message, or null for batches and malformed messages.
+	 * The method is unchecked client input.
+	 *
+	 * @param mixed $message Decoded JSON-RPC body; a batch decodes to a list.
+	 */
+	public static function message_method( $message ): ?string {
+		if ( ! $message instanceof \stdClass ) {
+			return null;
+		}
+		$method = $message->method ?? null;
+		return is_string( $method ) ? $method : null;
+	}
+
+	/**
 	 * The tool a single JSON-RPC tools/call names, or null for other methods, batches and malformed
 	 * messages. The name is unchecked client input.
 	 *
 	 * @param mixed $message Decoded JSON-RPC body; a batch decodes to a list.
 	 */
 	public static function called_tool( $message ): ?string {
-		if ( ! $message instanceof \stdClass || 'tools/call' !== ( $message->method ?? null ) ) {
+		if ( 'tools/call' !== self::message_method( $message ) ) {
 			return null;
 		}
 		$name = $message->params->name ?? null;

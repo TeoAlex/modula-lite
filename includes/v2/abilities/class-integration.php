@@ -59,8 +59,8 @@ final class Integration {
 	 * initialize instructions. Modula replaces the adapter's generic description on purpose,
 	 * because the instructions describe the tools listed here.
 	 *
-	 * A tools/call over HTTP lists only the Modula tool it names (called_tool()); the
-	 * instructions still describe every Modula tool.
+	 * Over HTTP the server is built for one message, so it gets only the Modula tools that message
+	 * reads (served_tools()); the instructions still describe every Modula tool.
 	 *
 	 * @param mixed $config Default server configuration; another filter may have broken its shape.
 	 * @return mixed The configuration, unchanged when it has no tools list or the request does not serve the server.
@@ -77,24 +77,89 @@ final class Integration {
 			}
 		}
 		$config['server_description'] = Server_Instructions::text( array_merge( $config['tools'], array_keys( $modula_tools ) ) );
-		$called                       = self::called_tool();
-		$listed                       = null === $called ? $modula_tools : self::tools_named( $modula_tools, $called );
-		$config['tools']              = array_merge( $config['tools'], array_keys( $listed ) );
+		$config['tools']              = array_merge( $config['tools'], self::served_tools( $modula_tools ) );
 		return $config;
 	}
 
 	/**
-	 * The tool an HTTP tools/call names, or null when the request may read every tool: WP-CLI
-	 * (its STDIO server answers many messages), tools/list, other methods and batches.
+	 * The Modula tools the server lists for this request's JSON-RPC message.
 	 *
 	 * The adapter projects each listed tool through both MCP revisions, about 10 ms per Modula tool
-	 * under Xdebug, and answers a tools/call from the called tool alone.
+	 * under Xdebug, so a message gets only what its answer reads:
+	 * - tools/call: the called tool;
+	 * - tools/list: listing views without output schemas (listing_tools());
+	 * - initialize, ping and notifications: no Modula tool.
+	 * WP-CLI (its STDIO server answers many messages), batches, unreadable bodies and every other
+	 * method get every Modula tool.
+	 *
+	 * @param array<string,\WP_Ability> $tools Modula tools by ability name.
+	 * @return array<int,string|\WP\MCP\Domain\Tools\McpTool> Ability names or tool instances, as the adapter accepts them.
 	 */
-	private static function called_tool(): ?string {
+	private static function served_tools( array $tools ): array {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return array_keys( $tools );
+		}
+		$message = json_decode( \WP_REST_Server::get_raw_data() );
+		$method  = Mcp_Adapter::message_method( $message );
+		$called  = Mcp_Adapter::called_tool( $message );
+		if ( null !== $called ) {
+			return array_keys( self::tools_named( $tools, $called ) );
+		}
+		if ( 'tools/list' === $method ) {
+			return self::listing_tools( $tools );
+		}
+		if ( self::reads_no_tools( $method ) ) {
+			return array();
+		}
+		return array_keys( $tools );
+	}
+
+	/** Whether the adapter answers a JSON-RPC method without reading any tool. */
+	private static function reads_no_tools( ?string $method ): bool {
+		return in_array( $method, array( 'initialize', 'ping' ), true )
+			|| ( null !== $method && 0 === strpos( $method, 'notifications/' ) );
+	}
+
+	/**
+	 * Tools for a single tools/list, each built from a listing view of its ability without the
+	 * output schema: tools_list() drops that schema anyway, and it is about 93% of what the adapter
+	 * would project. The adapter's tools/list calls no tool's permission or execute callback, so
+	 * the views refuse both. Their adapter metadata names the registered ability, which
+	 * tool_ability() resolves. A view that cannot be built falls back to the registered tool.
+	 *
+	 * @param array<string,\WP_Ability> $tools Modula tools by ability name.
+	 * @return array<int,string|\WP\MCP\Domain\Tools\McpTool>
+	 */
+	private static function listing_tools( array $tools ): array {
+		$listed = array();
+		foreach ( $tools as $name => $ability ) {
+			$listed[] = self::listing_tool( $ability ) ?? $name;
+		}
+		return $listed;
+	}
+
+	/** @return \WP\MCP\Domain\Tools\McpTool|null The listing tool, or null when its view is invalid. */
+	private static function listing_tool( \WP_Ability $ability ) {
+		try {
+			$view = new \WP_Ability(
+				$ability->get_name(),
+				array(
+					'label'               => $ability->get_label(),
+					'description'         => $ability->get_description(),
+					'category'            => $ability->get_category(),
+					'input_schema'        => $ability->get_input_schema(),
+					'meta'                => $ability->get_meta(),
+					'execute_callback'    => static function () {
+						return new \WP_Error( 'modula_mcp_listing_view', __( 'This tool listing cannot run the tool.', 'modula-best-grid-gallery' ) );
+					},
+					'permission_callback' => '__return_false',
+				)
+			);
+		} catch ( \InvalidArgumentException $error ) {
 			return null;
 		}
-		return Mcp_Adapter::called_tool( json_decode( \WP_REST_Server::get_raw_data() ) );
+		$tool = \WP\MCP\Domain\Tools\McpTool::fromAbility( $view );
+		return is_wp_error( $tool ) ? null : $tool;
 	}
 
 	/**
@@ -168,6 +233,10 @@ final class Integration {
 				continue;
 			}
 			$data = (array) $tool->jsonSerialize();
+			// Listing views (listing_tools()) carry no output schema and need no second projection.
+			if ( ! array_key_exists( 'outputSchema', $data ) ) {
+				continue;
+			}
 			unset( $data['outputSchema'] );
 			$tools[ $index ] = $schema->fromArray( \WP\McpSchema\Record\Tool::class, $data );
 		}

@@ -48,8 +48,23 @@ function is_wp_error( $thing ) {
 	return $thing instanceof WP_Error;
 }
 
+/**
+ * @param string $text Text; the text domain argument is ignored.
+ * @return string
+ */
+function __( $text ) {
+	return $text;
+}
+
 /** Minimal WP_Error for the CLI. */
 class WP_Error {
+	/** @var string */
+	public $code;
+
+	/** @param string $code Error code. */
+	public function __construct( $code = '' ) {
+		$this->code = $code;
+	}
 }
 
 /**
@@ -66,25 +81,27 @@ class WP_REST_Server {
 }
 
 /**
- * Minimal WP_Ability for the CLI.
+ * Minimal WP_Ability for the CLI, with core's constructor contract.
  */
 class WP_Ability {
+	/** @var bool Makes the next constructions throw, as core does for invalid properties. */
+	public static $reject = false;
 	/** @var string */
 	private $name;
-	/** @var string */
-	private $category;
 	/** @var array */
-	private $meta;
+	private $args;
 
 	/**
-	 * @param string $name     Ability name.
-	 * @param string $category Category.
-	 * @param array  $meta     Meta.
+	 * @param string $name Ability name.
+	 * @param array  $args Properties.
+	 * @throws InvalidArgumentException When rejected or without a category.
 	 */
-	public function __construct( $name, $category, $meta ) {
-		$this->name     = $name;
-		$this->category = $category;
-		$this->meta     = $meta;
+	public function __construct( $name, $args ) {
+		if ( self::$reject || empty( $args['category'] ) ) {
+			throw new InvalidArgumentException( 'The ability properties must contain a `category` string.' );
+		}
+		$this->name = $name;
+		$this->args = $args;
 	}
 
 	/** @return string */
@@ -93,8 +110,33 @@ class WP_Ability {
 	}
 
 	/** @return string */
+	public function get_label() {
+		return $this->args['label'] ?? '';
+	}
+
+	/** @return string */
+	public function get_description() {
+		return $this->args['description'] ?? '';
+	}
+
+	/** @return string */
 	public function get_category() {
-		return $this->category;
+		return $this->args['category'];
+	}
+
+	/** @return array */
+	public function get_input_schema() {
+		return $this->args['input_schema'] ?? array();
+	}
+
+	/** @return array */
+	public function get_output_schema() {
+		return $this->args['output_schema'] ?? array();
+	}
+
+	/** @return array */
+	public function get_meta() {
+		return $this->args['meta'] ?? array();
 	}
 
 	/**
@@ -103,8 +145,47 @@ class WP_Ability {
 	 * @return mixed
 	 */
 	public function get_meta_item( $key, $fallback = null ) {
-		return $this->meta[ $key ] ?? $fallback;
+		return $this->get_meta()[ $key ] ?? $fallback;
 	}
+
+	/**
+	 * The registered callbacks, for checking what a listing view would do if run.
+	 *
+	 * @return array{execute:callable,permission:callable}
+	 */
+	public function callbacks() {
+		return array(
+			'execute'    => $this->args['execute_callback'],
+			'permission' => $this->args['permission_callback'],
+		);
+	}
+}
+
+/**
+ * A registered ability with full properties.
+ *
+ * @param string $name     Ability name.
+ * @param string $category Category.
+ * @param array  $meta     Meta.
+ * @return WP_Ability
+ */
+function modula_route_gate_test_ability( $name, $category, $meta ) {
+	return new WP_Ability(
+		$name,
+		array(
+			'label'               => "Label of {$name}",
+			'description'         => "Description of {$name}",
+			'category'            => $category,
+			'input_schema'        => array( 'type' => 'object' ),
+			'output_schema'       => array(
+				'type'       => 'object',
+				'properties' => array( 'status' => array( 'type' => 'string' ) ),
+			),
+			'meta'                => $meta,
+			'execute_callback'    => '__return_true',
+			'permission_callback' => '__return_true',
+		)
+	);
 }
 
 /**
@@ -114,20 +195,25 @@ class WP_Ability {
  * @return array<string,WP_Ability>
  */
 function wp_get_abilities() {
-	$tool = array(
+	static $catalog = null;
+	if ( null !== $catalog ) {
+		return $catalog;
+	}
+	$tool    = array(
 		'mcp' => array(
 			'public' => true,
 			'type'   => 'tool',
 		),
 	);
-	$list = Modula\V2\Abilities\Integration::LIST_GALLERIES;
-	$read = Modula\V2\Abilities\Integration::READ_GALLERY;
-	return array(
-		$list             => new WP_Ability( $list, 'modula', $tool ),
-		'modula/internal' => new WP_Ability( 'modula/internal', 'modula', array() ),
-		'other/tool'      => new WP_Ability( 'other/tool', 'other', $tool ),
-		$read             => new WP_Ability( $read, 'modula', $tool ),
+	$list    = Modula\V2\Abilities\Integration::LIST_GALLERIES;
+	$read    = Modula\V2\Abilities\Integration::READ_GALLERY;
+	$catalog = array(
+		$list             => modula_route_gate_test_ability( $list, 'modula', $tool ),
+		'modula/internal' => modula_route_gate_test_ability( 'modula/internal', 'modula', array() ),
+		'other/tool'      => modula_route_gate_test_ability( 'other/tool', 'other', $tool ),
+		$read             => modula_route_gate_test_ability( $read, 'modula', $tool ),
 	);
+	return $catalog;
 }
 
 // The instructions depend on the ability catalog; this test only checks which tools they describe.
@@ -143,11 +229,13 @@ eval(
 	final class McpTool {
 		public static $renames = array();
 		public static $built   = 0;
+		public $ability;
 		private $name;
 		public static function fromAbility( \WP_Ability $ability ) {
 			++self::$built;
-			$tool       = new self();
-			$tool->name = self::$renames[ $ability->get_name() ] ?? str_replace( "/", "-", $ability->get_name() );
+			$tool          = new self();
+			$tool->ability = $ability;
+			$tool->name    = self::$renames[ $ability->get_name() ] ?? str_replace( "/", "-", $ability->get_name() );
 			return $tool;
 		}
 		public function get_name(): string {
@@ -278,11 +366,48 @@ function modula_route_gate_test_run() {
 	modula_route_gate_test_assert( $adapter === $served['tools'], 'the former name of a renamed tool lists no Modula tool' );
 	McpTool::$renames = array();
 
+	// A tools/list lists every Modula tool through listing views without output schemas.
+	$served  = modula_route_gate_test_filter( $route, null, modula_route_gate_test_message( 'tools/list' ) );
+	$views   = array_slice( $served['tools'], 1 );
+	$catalog = wp_get_abilities();
+	$head    = array_slice( $served['tools'], 0, 1 );
+	modula_route_gate_test_assert( $adapter === $head && 2 === count( $views ), 'tools/list keeps the adapter tools and adds one tool per Modula tool' );
+	$names = array();
+	foreach ( $views as $tool ) {
+		$names[] = $tool->get_name();
+	}
+	modula_route_gate_test_assert( array( 'modula-list-galleries', 'modula-read-gallery' ) === $names, 'the listing tools keep the adapter names, in catalog order' );
+	modula_route_gate_test_assert( $description === $served['server_description'], 'tools/list keeps the instructions for every Modula tool' );
+	$view = $views[1]->ability;
+	$real = $catalog[ Integration::READ_GALLERY ];
+	modula_route_gate_test_assert( Integration::READ_GALLERY === $view->get_name() && $real !== $view, 'a listing view is a separate ability with the registered name' );
+	modula_route_gate_test_assert( array() === $view->get_output_schema() && array() !== $real->get_output_schema(), 'a listing view has no output schema, and the registered ability keeps its own' );
+	modula_route_gate_test_assert(
+		$real->get_label() === $view->get_label()
+			&& $real->get_description() === $view->get_description()
+			&& $real->get_input_schema() === $view->get_input_schema()
+			&& $real->get_meta() === $view->get_meta(),
+		'a listing view keeps the label, description, input schema and meta'
+	);
+	$callbacks = $view->callbacks();
+	modula_route_gate_test_assert( is_wp_error( call_user_func( $callbacks['execute'] ) ) && '__return_false' === $callbacks['permission'], 'a listing view refuses to run or authorize' );
+
+	WP_Ability::$reject = true;
+	$served             = modula_route_gate_test_filter( $route, null, modula_route_gate_test_message( 'tools/list' ) );
+	WP_Ability::$reject = false;
+	modula_route_gate_test_assert( $listed === $served['tools'], 'a listing view that cannot be built falls back to the registered tool' );
+
+	// Messages answered without tools get no Modula tool.
+	foreach ( array( 'initialize', 'ping', 'notifications/initialized', 'notifications/cancelled' ) as $method ) {
+		$served = modula_route_gate_test_filter( $route, null, modula_route_gate_test_message( $method ) );
+		modula_route_gate_test_assert( $adapter === $served['tools'] && $description === $served['server_description'], "{$method} lists no Modula tool and keeps the instructions" );
+	}
+
 	// Every other request keeps the full list.
-	$served = modula_route_gate_test_filter( $route, null, modula_route_gate_test_message( 'tools/list' ) );
-	modula_route_gate_test_assert( $listed === $served['tools'], 'tools/list lists every Modula tool' );
-	$served = modula_route_gate_test_filter( $route, null, modula_route_gate_test_message( 'initialize', array( 'protocolVersion' => '2025-11-25' ) ) );
-	modula_route_gate_test_assert( $listed === $served['tools'], 'initialize lists every Modula tool' );
+	$served = modula_route_gate_test_filter( $route, null, modula_route_gate_test_message( 'resources/list' ) );
+	modula_route_gate_test_assert( $listed === $served['tools'], 'another method lists every Modula tool' );
+	$served = modula_route_gate_test_filter( $route );
+	modula_route_gate_test_assert( $listed === $served['tools'], 'an empty body lists every Modula tool' );
 	$call   = modula_route_gate_test_message( 'tools/call', array( 'name' => 'modula-read-gallery' ) );
 	$served = modula_route_gate_test_filter( $route, null, "[{$call},{$call}]" );
 	modula_route_gate_test_assert( $listed === $served['tools'], 'a batch lists every Modula tool' );
@@ -296,6 +421,8 @@ function modula_route_gate_test_run() {
 	modula_route_gate_test_assert( $listed === $cli['tools'], 'WP-CLI lists the tools without a REST route' );
 	$cli = modula_route_gate_test_filter( null, null, modula_route_gate_test_message( 'tools/call', array( 'name' => 'modula-read-gallery' ) ) );
 	modula_route_gate_test_assert( $listed === $cli['tools'], 'WP-CLI lists every tool whatever the input holds' );
+	$cli = modula_route_gate_test_filter( null, null, modula_route_gate_test_message( 'tools/list' ) );
+	modula_route_gate_test_assert( $listed === $cli['tools'], 'WP-CLI lists the registered tools, not listing views' );
 }
 
 modula_route_gate_test_run();
