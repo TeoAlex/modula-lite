@@ -23,7 +23,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `AdminUiRoot` | Page container that scopes the tokens |
 | `Toggle` | Switch (`role="switch"`), 44px hit target |
 | `Checkbox` | Native checkbox; `bordered` for the chip style |
-| `Segmented` | One-of-several pressed buttons; name the group |
+| `Segmented` | One-of-several pressed buttons; name the group. An option's `count` follows its label, as "(24)" |
 | `TextInput`, `Select`, `Textarea` | Fields with an `error` message wired to `aria-describedby` |
 | `Button` | `primary`, `secondary`, `danger`, `link` (underlined text action); `href` renders a link |
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |

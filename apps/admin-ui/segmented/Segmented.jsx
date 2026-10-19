@@ -1,11 +1,11 @@
 /**
- * @typedef {{ value: string, label: string, disabled?: boolean }} SegmentedOption
+ * @typedef {{ value: string, label: string, count?: number, disabled?: boolean }} SegmentedOption
  */
 
 /**
  * One-of-several choice drawn as a pill track. Each option is a pressed
  * button, as in the design, so the group needs `aria-label` or
- * `aria-labelledby`.
+ * `aria-labelledby`. An option's `count` follows its label, as "(24)".
  *
  * @param {Object}            props
  * @param {SegmentedOption[]} props.options
@@ -51,6 +51,11 @@ export function Segmented({
 						onClick={() => onChange?.(optionValue)}
 					>
 						{option.label}
+						{undefined === option.count ? null : (
+							<span className="modula-admin-segmented__count">
+								({option.count})
+							</span>
+						)}
 					</button>
 				);
 			})}

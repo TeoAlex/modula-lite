@@ -32,7 +32,7 @@ export { Toast } from './toast/Toast';
 export { Tabs } from './tabs/Tabs';
 export { ExpandableRow } from './expandable-row/ExpandableRow';
 export { Matrix } from './matrix/Matrix';
-export { InfoIcon, WarningIcon } from './icons/icons';
+export { ExternalIcon, InfoIcon, WarningIcon } from './icons/icons';
 export { IconNote } from './icon-note/IconNote';
 export { Skeleton, SkeletonCard, NavSkeleton } from './skeleton/Skeleton';
 export { ImagePicker } from './image-picker/ImagePicker';

@@ -68,6 +68,15 @@ export const CloseIcon = ({ size = 12 }) => (
 	<StrokeIcon size={size} strokeWidth={2} d="M6 6l12 12M18 6L6 18" />
 );
 
+// Follows the label of a link that opens in a new tab.
+export const ExternalIcon = () => (
+	<StrokeIcon
+		size={13}
+		strokeWidth={2}
+		d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"
+	/>
+);
+
 export const LockIcon = () => (
 	<StrokeIcon
 		size={15}

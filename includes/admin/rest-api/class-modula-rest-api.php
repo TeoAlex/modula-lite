@@ -1,5 +1,6 @@
 <?php
 require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-extensions-base.php';
+require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-extension-states.php';
 require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-settings-sanitizer.php';
 require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-insights-base.php';
 
@@ -345,12 +346,14 @@ class Modula_Rest_Api {
 		return new \WP_REST_Response( $license->check_license(), 200 );
 	}
 
+	/**
+	 * The extension catalog grouped by plan, each extension with its state on
+	 * this site (Modula_Extension_Catalog::groups()).
+	 *
+	 * @return \WP_REST_Response
+	 */
 	public function get_extensions() {
-		$instance = class_exists( 'Modula_Pro\Extensions\Extensions' )
-			? Modula_Pro\Extensions\Extensions::get_instance()
-			: Modula_Extensions_Base::get_instance();
-
-		return new \WP_REST_Response( $instance->get_extensions(), 200 );
+		return new \WP_REST_Response( Modula_Extension_Catalog::groups( Modula_Extension_States::for_site() ), 200 );
 	}
 
 	public function get_insights() {

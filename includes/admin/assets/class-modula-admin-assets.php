@@ -208,18 +208,52 @@ class Modula_Admin_Assets {
 	}
 
 	/**
-	 * On Modula Settings the header bell shows the WPChill notifications, so
-	 * the floating WPChill bubble would repeat them.
+	 * Whether the current admin screen is Modula › Extensions.
+	 *
+	 * @return bool
+	 */
+	private function is_extensions_screen() {
+		$screen = get_current_screen();
+
+		return $screen
+			&& 'modula-gallery' === $screen->post_type
+			&& 'modula-gallery_page_modula-addons' === $screen->base;
+	}
+
+	/**
+	 * On Modula Settings and Extensions the header bell shows the WPChill
+	 * notifications, so the floating WPChill bubble would repeat them.
 	 *
 	 * @return void
 	 */
 	public function hide_wpchill_notification_bubble() {
-		if ( ! $this->is_general_settings_screen() ) {
+		if ( ! $this->is_general_settings_screen() && ! $this->is_extensions_screen() ) {
 			return;
 		}
 
 		wp_dequeue_script( 'wpchill-notification-system' );
 		wp_dequeue_style( 'wpchill-notification-system' );
+	}
+
+	/**
+	 * Prints the header bell's avatar for a page script as
+	 * `window.<property> = { iconUrl }`. Its notifications come from the
+	 * WPChill notification center, so there is no bell without it.
+	 *
+	 * @param string $handle   Page script handle.
+	 * @param string $property Window property the page reads.
+	 * @return void
+	 */
+	private function add_notifications_icon( $handle, $property ) {
+		if ( ! class_exists( 'WPChill_Notifications' ) ) {
+			return;
+		}
+
+		wp_add_inline_script(
+			$handle,
+			'window.' . $property . ' = ' . wp_json_encode( array( 'iconUrl' => MODULA_URL . 'includes/admin/wpchill/icons/wpchill-logo.jpg' ) ) . ';',
+			'before'
+		);
 	}
 
 	public function general_settings_page_scripts() {
@@ -254,15 +288,7 @@ class Modula_Admin_Assets {
 			'before'
 		);
 
-		// The header bell's avatar. Its notifications come from the WPChill
-		// notification center, so there is no bell without it.
-		if ( class_exists( 'WPChill_Notifications' ) ) {
-			wp_add_inline_script(
-				'modula-settings',
-				'window.modulaSettingsNotifications = ' . wp_json_encode( array( 'iconUrl' => MODULA_URL . 'includes/admin/wpchill/icons/wpchill-logo.jpg' ) ) . ';',
-				'before'
-			);
-		}
+		$this->add_notifications_icon( 'modula-settings', 'modulaSettingsNotifications' );
 
 		$unavailable_on_localhost = class_exists( '\Modula\Ai\Ai_Helper' )
 			? \Modula\Ai\Ai_Helper::is_unavailable_on_localhost()
@@ -281,12 +307,7 @@ class Modula_Admin_Assets {
 	}
 
 	public function extensions_scripts() {
-		$screen = get_current_screen();
-		if ( 'modula-gallery' !== $screen->post_type ) {
-			return;
-		}
-
-		if ( 'modula-gallery_page_modula-addons' !== $screen->base ) {
+		if ( ! $this->is_extensions_screen() ) {
 			return;
 		}
 
@@ -298,19 +319,10 @@ class Modula_Admin_Assets {
 
 		$scripts->load_css_asset(
 			'modula-extensions',
-			'assets/js/admin/extensions',
-			array( 'wp-components' )
+			'assets/js/admin/extensions'
 		);
 
-		wp_localize_script(
-			'modula-extensions',
-			'extensionsStrings',
-			array(
-				'proExists' => modula_is_compatible_pro(),
-				'offer'     => apply_filters( 'modula_extensions_offer', new \stdClass() ),
-			),
-			'before'
-		);
+		$this->add_notifications_icon( 'modula-extensions', 'modulaExtensionsNotifications' );
 	}
 
 	public function insights_scripts() {
