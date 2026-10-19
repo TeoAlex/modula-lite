@@ -231,6 +231,17 @@ class Modula_Admin_Assets {
 			return;
 		}
 
+		self::dequeue_wpchill_notification_bubble();
+	}
+
+	/**
+	 * Removes the floating WPChill bubble from a page whose header bell shows
+	 * the same notifications. Call it after WPChill enqueues the bubble
+	 * (`admin_enqueue_scripts`, priority 10).
+	 *
+	 * @return void
+	 */
+	public static function dequeue_wpchill_notification_bubble() {
 		wp_dequeue_script( 'wpchill-notification-system' );
 		wp_dequeue_style( 'wpchill-notification-system' );
 	}
@@ -244,7 +255,7 @@ class Modula_Admin_Assets {
 	 * @param string $property Window property the page reads.
 	 * @return void
 	 */
-	private function add_notifications_icon( $handle, $property ) {
+	public static function add_notifications_icon( $handle, $property ) {
 		if ( ! class_exists( 'WPChill_Notifications' ) ) {
 			return;
 		}
@@ -288,7 +299,7 @@ class Modula_Admin_Assets {
 			'before'
 		);
 
-		$this->add_notifications_icon( 'modula-settings', 'modulaSettingsNotifications' );
+		self::add_notifications_icon( 'modula-settings', 'modulaSettingsNotifications' );
 
 		$unavailable_on_localhost = class_exists( '\Modula\Ai\Ai_Helper' )
 			? \Modula\Ai\Ai_Helper::is_unavailable_on_localhost()
@@ -322,7 +333,7 @@ class Modula_Admin_Assets {
 			'assets/js/admin/extensions'
 		);
 
-		$this->add_notifications_icon( 'modula-extensions', 'modulaExtensionsNotifications' );
+		self::add_notifications_icon( 'modula-extensions', 'modulaExtensionsNotifications' );
 
 		// Only Compatible Pro has a license, so only then does the page show the license card.
 		wp_add_inline_script(

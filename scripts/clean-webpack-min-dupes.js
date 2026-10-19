@@ -13,6 +13,7 @@ const patterns = [
 	'admin/gallery-editor/**/*.min.js',
 	'admin/general-settings/**/*.min.js',
 	'admin/extensions/**/*.min.js',
+	'admin/getting-started/**/*.min.js',
 	'admin/insights/**/*.min.js',
 	'admin/gallery-listing-ai/**/*.min.js',
 	'admin/notification-system/**/*.min.js',

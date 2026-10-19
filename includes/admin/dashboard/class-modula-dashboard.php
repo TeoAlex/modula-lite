@@ -54,6 +54,8 @@ class Modula_Dashboard {
 		);
 
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ), 20 );
+		// After WPChill enqueues its bubble (priority 10), which the app's bell replaces.
+		add_action( 'admin_enqueue_scripts', array( $this, 'getting_started_scripts' ), 20 );
 
 		add_filter( 'admin_menu', array( $this, 'add_dashboard_menu_item' ), 99, 1 );
 
@@ -78,8 +80,8 @@ class Modula_Dashboard {
 	public function add_dashboard_menu_item() {
 		add_submenu_page(
 			'edit.php?post_type=' . $this->plugin_cpt,
-			esc_html__( 'Welcome', 'modula-best-grid-gallery' ),
-			esc_html__( 'Welcome', 'modula-best-grid-gallery' ),
+			esc_html__( 'Getting Started', 'modula-best-grid-gallery' ),
+			esc_html__( 'Getting Started', 'modula-best-grid-gallery' ),
 			'manage_options',
 			$this->menu_slug,
 			array(
@@ -139,25 +141,41 @@ class Modula_Dashboard {
 	}
 
 	public function render_content() {
-
-		$active = 'general';
-		if ( isset( $_GET['tab'] ) && '' != $_GET['tab'] ) {
-			$active = $_GET['tab'];
-		}
-		switch ( $active ) {
-			case 'general':
-				$this->_render_getting_started_content();
-				break;
+		switch ( $this->current_view() ) {
 			case 'about':
 				$this->_render_about_content();
 				break;
 			case 'partners':
 				$this->_render_partners_content();
 				break;
-			default:
-				do_action( "wpchill_dashboard_tab_{$active}" );
-				break;
 		}
+	}
+
+	/**
+	 * The view the dashboard page shows, from its `tab` query value. A missing
+	 * or unknown value shows Getting Started.
+	 *
+	 * @return string 'general' (Getting Started), 'about' or 'partners'.
+	 */
+	private function current_view() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only choice of what to show.
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+
+		if ( in_array( $tab, array( 'about', 'partners' ), true ) ) {
+			return $tab;
+		}
+
+		return 'general';
+	}
+
+	/**
+	 * Whether the current admin page is Getting Started, which the React app
+	 * draws. About us and Partners still render in PHP.
+	 *
+	 * @return bool
+	 */
+	public function is_getting_started_view() {
+		return $this->is_dashboard() && 'general' === $this->current_view();
 	}
 
 	public function _render_getting_started_content() {
@@ -583,6 +601,11 @@ class Modula_Dashboard {
 	 * @since 2.3.4
 	 */
 	public function dashboard_view() {
+		if ( $this->is_getting_started_view() ) {
+			echo '<div id="modula-getting-started"></div>';
+			return;
+		}
+
 		Modula_Admin_Helpers::modula_page_header();
 		echo '<div id="wpchill_dashboard_container">';
 		$this->render_header();
@@ -647,6 +670,11 @@ class Modula_Dashboard {
 	}
 
 	public function enqueue_scripts() {
+		// The Getting Started app brings its own script and styles.
+		if ( $this->is_getting_started_view() ) {
+			return;
+		}
+
 		// only load assets on dashboard pages
 		if ( $this->is_dashboard() || $this->is_extensions_page() || $this->is_insights_page() ) {
 			wp_enqueue_style( 'modula-dashboard-style', plugin_dir_url( $this->plugin_file ) . 'assets/css/admin/dashboard.css', null, $this->version );
@@ -664,6 +692,79 @@ class Modula_Dashboard {
 		}
 	}
 
+
+	/**
+	 * Loads the Getting Started app with the data it can't hold itself, and
+	 * removes the floating WPChill bubble, which the app's header bell
+	 * replaces.
+	 *
+	 * @return void
+	 */
+	public function getting_started_scripts() {
+		if ( ! $this->is_getting_started_view() ) {
+			return;
+		}
+
+		$scripts = Modula\Scripts::get_instance();
+		$scripts->load_js_asset( 'modula-getting-started', 'assets/js/admin/getting-started' );
+		$scripts->load_css_asset( 'modula-getting-started', 'assets/js/admin/getting-started' );
+
+		Modula_Admin_Assets::add_notifications_icon( 'modula-getting-started', 'modulaGettingStartedNotifications' );
+
+		wp_add_inline_script(
+			'modula-getting-started',
+			'window.modulaGettingStarted = ' . wp_json_encode( $this->getting_started_data() ) . ';',
+			'before'
+		);
+
+		Modula_Admin_Assets::dequeue_wpchill_notification_bubble();
+	}
+
+	/**
+	 * The Getting Started app's data.
+	 *
+	 * @return array{
+	 *     links: array<string, string>,
+	 *     useCases: array<int, array{question: string, answer: string}>
+	 * } Where the cards and the help box lead (keyed by
+	 *   documentation, settings, galleries, extensions, facebookGroup and
+	 *   supportForum), and the common use cases.
+	 */
+	private function getting_started_data() {
+		$links = array(
+			'documentation' => $this->plugin_link['documentation'],
+			'settings'      => admin_url( 'edit.php?post_type=' . $this->plugin_cpt . '&page=modula' ),
+			'galleries'     => admin_url( 'edit.php?post_type=' . $this->plugin_cpt ),
+			'extensions'    => $this->plugin_link['extensions'],
+			'facebookGroup' => $this->plugin_link['fbcommunity'],
+			'supportForum'  => $this->plugin_link['support'],
+		);
+
+		return array(
+			'links'    => array_map( 'esc_url_raw', $links ),
+			'useCases' => $this->common_use_cases(),
+		);
+	}
+
+	/**
+	 * The common use cases: the readme FAQ as parsed by the readme parser,
+	 * one question / answer pair each. The answers are HTML (links,
+	 * emphasis), sanitized here because the app prints them as markup.
+	 *
+	 * @return array<int, array{question: string, answer: string}>
+	 */
+	private function common_use_cases() {
+		$use_cases = array();
+
+		foreach ( $this->readme_parser->faq as $question => $answer ) {
+			$use_cases[] = array(
+				'question' => wp_strip_all_tags( (string) $question ),
+				'answer'   => wp_kses_post( $answer ),
+			);
+		}
+
+		return $use_cases;
+	}
 
 	public function render_common_use_cases( $readme ) {
 
