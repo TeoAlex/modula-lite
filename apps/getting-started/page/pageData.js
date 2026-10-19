@@ -6,6 +6,7 @@
  * @property {string} extensions    Modula › Extensions.
  * @property {string} facebookGroup The Modula Facebook group.
  * @property {string} supportForum  The wordpress.org support forum.
+ * @property {string} aboutUs       The WPChill about page.
  */
 
 /**
@@ -18,13 +19,15 @@
  * The page data the server prints as `window.modulaGettingStarted`: where the
  * cards lead, and the common use cases from the readme FAQ.
  *
- * @return {{ links: Partial<GettingStartedLinks>, useCases: UseCase[] }} Data;
- * empty when none was printed.
+ * @return {{ view: string, links: Partial<GettingStartedLinks>, useCases: UseCase[] }}
+ * Data; empty when none was printed. `view` is the server's choice of view
+ * ('general', 'about' or 'partners'), 'general' when none was printed.
  */
 export function gettingStartedData() {
 	const data = window.modulaGettingStarted ?? {};
 
 	return {
+		view: data.view ?? 'general',
 		links: data.links ?? {},
 		useCases: Array.isArray(data.useCases) ? data.useCases : [],
 	};

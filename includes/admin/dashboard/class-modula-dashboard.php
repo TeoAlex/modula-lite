@@ -169,13 +169,13 @@ class Modula_Dashboard {
 	}
 
 	/**
-	 * Whether the current admin page is Getting Started, which the React app
-	 * draws. About us and Partners still render in PHP.
+	 * Whether the current admin page is a dashboard view the React app draws
+	 * (Getting Started, About us). Partners still renders in PHP.
 	 *
 	 * @return bool
 	 */
-	public function is_getting_started_view() {
-		return $this->is_dashboard() && 'general' === $this->current_view();
+	public function is_app_view() {
+		return $this->is_dashboard() && in_array( $this->current_view(), array( 'general', 'about' ), true );
 	}
 
 	public function _render_getting_started_content() {
@@ -601,7 +601,7 @@ class Modula_Dashboard {
 	 * @since 2.3.4
 	 */
 	public function dashboard_view() {
-		if ( $this->is_getting_started_view() ) {
+		if ( $this->is_app_view() ) {
 			echo '<div id="modula-getting-started"></div>';
 			return;
 		}
@@ -671,7 +671,7 @@ class Modula_Dashboard {
 
 	public function enqueue_scripts() {
 		// The Getting Started app brings its own script and styles.
-		if ( $this->is_getting_started_view() ) {
+		if ( $this->is_app_view() ) {
 			return;
 		}
 
@@ -701,7 +701,7 @@ class Modula_Dashboard {
 	 * @return void
 	 */
 	public function getting_started_scripts() {
-		if ( ! $this->is_getting_started_view() ) {
+		if ( ! $this->is_app_view() ) {
 			return;
 		}
 
@@ -724,11 +724,12 @@ class Modula_Dashboard {
 	 * The Getting Started app's data.
 	 *
 	 * @return array{
+	 *     view: string,
 	 *     links: array<string, string>,
 	 *     useCases: array<int, array{question: string, answer: string}>
-	 * } Where the cards and the help box lead (keyed by
-	 *   documentation, settings, galleries, extensions, facebookGroup and
-	 *   supportForum), and the common use cases.
+	 * } The view to show (see current_view()); where the cards and the help
+	 *   box lead (keyed by documentation, settings, galleries, extensions,
+	 *   facebookGroup, supportForum and aboutUs); and the common use cases.
 	 */
 	private function getting_started_data() {
 		$links = array(
@@ -738,9 +739,11 @@ class Modula_Dashboard {
 			'extensions'    => $this->plugin_link['extensions'],
 			'facebookGroup' => $this->plugin_link['fbcommunity'],
 			'supportForum'  => $this->plugin_link['support'],
+			'aboutUs'       => 'https://wpchill.com/about/',
 		);
 
 		return array(
+			'view'     => $this->current_view(),
 			'links'    => array_map( 'esc_url_raw', $links ),
 			'useCases' => $this->common_use_cases(),
 		);

@@ -1,13 +1,7 @@
 import { __ } from '@wordpress/i18n';
-import {
-	AdminPage,
-	AdminUiRoot,
-	NotificationsBell,
-	PageHeader,
-	PageTabs,
-	WPCHILL_NOTIFICATIONS_ROUTE,
-} from 'admin-ui';
-import { gettingStartedData, notificationsIcon } from './page/pageData';
+import { AdminPage, AdminUiRoot, PageTabs } from 'admin-ui';
+import { DashboardHeader } from './page/DashboardHeader';
+import { gettingStartedData } from './page/pageData';
 import { ResourceCards } from './page/ResourceCards';
 import { UseCases } from './page/UseCases';
 import { HelpCard } from './page/HelpCard';
@@ -18,19 +12,17 @@ import { HelpCard } from './page/HelpCard';
  */
 export default function GettingStartedPage() {
 	const { links, useCases } = gettingStartedData();
-	const header = (
-		<PageHeader title={__('Getting Started', 'modula-best-grid-gallery')}>
-			<NotificationsBell
-				iconSrc={notificationsIcon()}
-				route={WPCHILL_NOTIFICATIONS_ROUTE}
-			/>
-		</PageHeader>
-	);
-
 	return (
 		<AdminUiRoot className="modula-getting-started-page">
 			<AdminPage
-				header={header}
+				header={
+					<DashboardHeader
+						title={__(
+							'Getting Started',
+							'modula-best-grid-gallery'
+						)}
+					/>
+				}
 				tabs={<PageTabs current="getting-started" />}
 				title={__(
 					'Thank you for choosing Modula.',
