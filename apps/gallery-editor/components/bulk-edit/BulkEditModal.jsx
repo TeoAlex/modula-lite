@@ -42,6 +42,26 @@ import { persistBulkEditDraft, bulkEditRowIsModified } from './bulkEditSave';
 import BulkEditTable, { buildBulkEditRowsWithIndices } from './BulkEditTable';
 
 /**
+ * The watermark actions on the selection (Pro's watermark action button).
+ *
+ * @return {{ action: 'apply_watermark'|'remove_watermark', label: string }[]} Rows; `label` takes the image count.
+ */
+function bulkEditWatermarkActions() {
+	return [
+		{
+			action: 'apply_watermark',
+			/* translators: %d: number of images */
+			label: __('Apply watermark (%d)', 'modula-best-grid-gallery'),
+		},
+		{
+			action: 'remove_watermark',
+			/* translators: %d: number of images */
+			label: __('Remove watermark (%d)', 'modula-best-grid-gallery'),
+		},
+	];
+}
+
+/**
  * Fullscreen bulk metadata editor for takeover preview.
  */
 export default function BulkEditModal() {
@@ -311,40 +331,25 @@ export default function BulkEditModal() {
 				}
 				footerRight={
 					<ButtonGroup>
-						{showWatermarkAction ? (
-							<>
-								<WatermarkActionButtonSlot
-									action="apply_watermark"
-									buttonLabel={sprintf(
-										/* translators: %d: number of images */
-										__(
-											'Apply watermark (%d)',
-											'modula-best-grid-gallery'
-										),
-										watermarkTargetIds.length
-									)}
-									disabled={
-										busy || watermarkTargetIds.length === 0
-									}
-									imageIds={watermarkTargetIds}
-								/>
-								<WatermarkActionButtonSlot
-									action="remove_watermark"
-									buttonLabel={sprintf(
-										/* translators: %d: number of images */
-										__(
-											'Remove watermark (%d)',
-											'modula-best-grid-gallery'
-										),
-										watermarkTargetIds.length
-									)}
-									disabled={
-										busy || watermarkTargetIds.length === 0
-									}
-									imageIds={watermarkTargetIds}
-								/>
-							</>
-						) : null}
+						{showWatermarkAction
+							? bulkEditWatermarkActions().map(
+									({ action, label }) => (
+										<WatermarkActionButtonSlot
+											key={action}
+											action={action}
+											buttonLabel={sprintf(
+												label,
+												watermarkTargetIds.length
+											)}
+											disabled={
+												busy ||
+												watermarkTargetIds.length === 0
+											}
+											imageIds={watermarkTargetIds}
+										/>
+									)
+								)
+							: null}
 						<Button
 							variant="secondary"
 							className="modula-gallery-modal__footer-destructive"

@@ -8,7 +8,8 @@
  * admin-ui.
  *
  * The layout also hosts the editor toast (`useTakeoverToast`) and the
- * canvas's primary Add action (`useCanvasPrimaryAdd`) for its regions.
+ * canvas's primary Add action (`AddSplit` registers it, `CanvasEmptyState`
+ * runs it) for its regions.
  */
 import { __ } from '@wordpress/i18n';
 import { AuxiliaryPanel } from 'shared-ui';

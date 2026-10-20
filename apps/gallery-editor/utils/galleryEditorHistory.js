@@ -56,7 +56,7 @@ export function createGalleryEditorHistory(opts = {}) {
 
 	let initialSettings = cloneJson(opts.initialSettings ?? {});
 	let initialLayout = cloneJson(opts.initialLayout ?? {});
-	/** @type {Array<{ id: number, type: GalleryEditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, items?: unknown, committedAt: number, change?: unknown }>} */
+	/** @type {Array<{ id: number, type: GalleryEditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, itemChange?: unknown, committedAt: number, change?: unknown }>} */
 	let steps = [];
 	let cursor = -1;
 	let lastStepId = 0;
@@ -116,7 +116,7 @@ export function createGalleryEditorHistory(opts = {}) {
 	}
 
 	/**
-	 * @param {{ type: GalleryEditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, items?: unknown, committedAt?: number, change?: unknown }} step
+	 * @param {{ type: GalleryEditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, itemChange?: unknown, committedAt?: number, change?: unknown }} step
 	 * @return {number} Id of the committed step.
 	 */
 	function commit(step) {
@@ -139,7 +139,8 @@ export function createGalleryEditorHistory(opts = {}) {
 				step.type === 'layout'
 					? cloneJson(step.layout ?? {})
 					: undefined,
-			items: step.type === 'items' ? cloneJson(step.items) : undefined,
+			itemChange:
+				step.type === 'items' ? cloneJson(step.itemChange) : undefined,
 			committedAt,
 			change: step.type === 'settings' ? step.change : undefined,
 		});
@@ -156,24 +157,17 @@ export function createGalleryEditorHistory(opts = {}) {
 	 * @return {GalleryEditorItemsOp[]} Newest first going back; oldest first going forward.
 	 */
 	function itemsOpsBetween(from, to) {
-		const ops = [];
-		for (let i = from; i > to; i--) {
-			if (steps[i].type === 'items') {
-				ops.push({
-					direction: 'undo',
-					change: cloneJson(steps[i].items),
-				});
-			}
-		}
-		for (let i = from + 1; i <= to; i++) {
-			if (steps[i].type === 'items') {
-				ops.push({
-					direction: 'redo',
-					change: cloneJson(steps[i].items),
-				});
-			}
-		}
-		return ops;
+		const goingBack = to < from;
+		// Going back undoes from..to+1; going forward redoes from+1..to.
+		const crossed = goingBack
+			? steps.slice(to + 1, from + 1).reverse()
+			: steps.slice(from + 1, to + 1);
+		return crossed
+			.filter((step) => step.type === 'items')
+			.map((step) => ({
+				direction: goingBack ? 'undo' : 'redo',
+				change: cloneJson(step.itemChange),
+			}));
 	}
 
 	/**
@@ -233,7 +227,7 @@ export function createGalleryEditorHistory(opts = {}) {
 			return commit({
 				type: 'items',
 				label: args?.label,
-				items: args?.change,
+				itemChange: args?.change,
 				committedAt: args?.committedAt,
 			});
 		},

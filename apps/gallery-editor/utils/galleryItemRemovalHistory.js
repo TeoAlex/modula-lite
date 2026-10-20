@@ -110,7 +110,13 @@ function findRemovedRowIndex(coreItems, change) {
  */
 export function applyItemRemovalOp(coreItems, op) {
 	const change = op?.change;
-	if (change?.kind !== 'remove' || !Array.isArray(coreItems)) {
+	const isKnownDirection =
+		op?.direction === 'undo' || op?.direction === 'redo';
+	if (
+		change?.kind !== 'remove' ||
+		!isKnownDirection ||
+		!Array.isArray(coreItems)
+	) {
 		return null;
 	}
 	const next = [...coreItems];

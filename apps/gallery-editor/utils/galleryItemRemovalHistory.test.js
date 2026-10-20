@@ -81,6 +81,14 @@ describe('item removal history change', () => {
 		).toBeNull();
 	});
 
+	it('ignores a direction it does not know', () => {
+		const change = buildItemRemovalChange(catalog, 0);
+
+		expect(
+			applyItemRemovalOp(catalog, { direction: 'jump', change })
+		).toBeNull();
+	});
+
 	it('ignores a change it does not know', () => {
 		expect(
 			applyItemRemovalOp(catalog, {
