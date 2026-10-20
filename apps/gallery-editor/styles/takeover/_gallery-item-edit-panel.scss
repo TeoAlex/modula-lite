@@ -188,27 +188,6 @@
 	}
 }
 
-// Filters: chips, then the underlined "+ Add" link.
-.modula-gallery-item-edit-panel__filter-chips {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: $mod-space-6;
-}
-
-.modula-gallery-item-edit-panel__filter-add {
-	height: 32px;
-	padding: 0 $mod-space-10;
-	border: 0;
-	background: transparent;
-	color: var(--modula-admin-ink);
-	font: inherit;
-	font-size: var(--modula-admin-text-control);
-	text-decoration: underline;
-	text-underline-offset: 3px;
-	cursor: pointer;
-}
-
 // AI: the "all fields" button (dashed, as in the canvas) and its notices.
 .modula-gallery-item-edit-panel__ai {
 	display: flex;
@@ -337,7 +316,9 @@
 // Visual | Code tabs, on admin-ui tokens in both appearances. The canvas
 // draws a plain textarea; see `CAPTION_TINYMCE_OPTIONS` for why it stays
 // rich. `!important` beats wp-admin's editor.css and TinyMCE's skin.
-.modula-gallery-item-edit-panel {
+// Bulk edit's caption cell uses the same skin.
+.modula-gallery-item-edit-panel,
+.modula-bulk-edit__caption {
 	.modula-image-metadata-modal__wp-caption-editor {
 		min-height: 84px;
 		box-sizing: border-box;

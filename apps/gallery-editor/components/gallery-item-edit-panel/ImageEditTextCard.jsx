@@ -12,6 +12,7 @@ import {
 	useImageMetadataAiGeneration,
 } from '../../hooks/useImageMetadataAiGeneration';
 import WpClassicCaptionEditor from '../field/WpClassicCaptionEditor';
+import { CAPTION_EDITOR_CONTENT_STYLE } from '../field/captionEditorContentStyle';
 import ImageMetadataAiSparkleIcon from '../image-metadata-modal/ImageMetadataAiSparkleIcon';
 import GalleryItemAiGenerateButton from './GalleryItemAiGenerateButton';
 import ItemEditCard from './ItemEditCard';
@@ -44,11 +45,7 @@ const AI_FIELD_LABELS = {
  * paints the page itself from the legacy `--mod-se-*` colours otherwise).
  */
 const CAPTION_TINYMCE_OPTIONS = Object.freeze({
-	content_style: [
-		'html,body{background:transparent!important;}',
-		'body{margin:8px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,sans-serif;font-size:14px;line-height:1.4;}',
-		'a[data-mce-selected]{box-shadow:none!important;background-color:transparent!important;}',
-	].join(''),
+	content_style: CAPTION_EDITOR_CONTENT_STYLE,
 });
 
 /**

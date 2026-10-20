@@ -57,7 +57,9 @@ function focusClose(dialog) {
  * @param {boolean}                   props.open
  * @param {Function}                  props.onClose         Close, Escape.
  * @param {string}                    props.title
+ * @param {import('react').ReactNode} [props.subtitle]      Under the title, e.g. "3 images · 1 modified".
  * @param {import('react').ReactNode} [props.headerContent] After the title, e.g. a TabList.
+ * @param {import('react').ReactNode} [props.headerActions] At the right, before Close, e.g. a Columns menu.
  * @param {boolean}                   [props.closeDisabled] Disables Close while the caller cannot close (work in progress).
  * @param {string}                    [props.className]
  * @param {import('react').ReactNode} props.children        The body.
@@ -66,7 +68,9 @@ export function Dialog({
 	open,
 	onClose,
 	title,
+	subtitle = null,
 	headerContent = null,
+	headerActions = null,
 	closeDisabled = false,
 	className = '',
 	children,
@@ -85,20 +89,42 @@ export function Dialog({
 				.filter(Boolean)
 				.join(' ')}
 			aria-labelledby={titleId}
+			// React passes `cancel` and `close` up the component tree, so a
+			// ConfirmDialog opened from the body would close this one too:
+			// only this dialog's own events count.
 			onCancel={(event) => {
+				if (event.target !== event.currentTarget) {
+					return;
+				}
 				// Escape asks the caller, which may keep the dialog open
 				// (an add still running); the browser does not close it.
 				event.preventDefault();
 				onClose();
 			}}
-			onClose={onNativeClose}
+			onClose={(event) => {
+				if (event.target === event.currentTarget) {
+					onNativeClose();
+				}
+			}}
 			onKeyDown={cycleTab}
 		>
 			<div className="modula-admin-dialog__header">
-				<h2 id={titleId} className="modula-admin-dialog__title">
-					{title}
-				</h2>
+				<div className="modula-admin-dialog__heading">
+					<h2 id={titleId} className="modula-admin-dialog__title">
+						{title}
+					</h2>
+					{subtitle ? (
+						<p className="modula-admin-dialog__subtitle">
+							{subtitle}
+						</p>
+					) : null}
+				</div>
 				{headerContent}
+				{headerActions ? (
+					<div className="modula-admin-dialog__actions">
+						{headerActions}
+					</div>
+				) : null}
 				<button
 					type="button"
 					className="modula-admin-dialog__close"
