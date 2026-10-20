@@ -245,7 +245,7 @@ The right column of the takeover sidebar — the fields for the active category.
 _Avoid_: Second sidebar, settings column (when you mean this chrome), drill, sub-screen (for a section)
 
 **Setting search**:
-The "Find a setting…" field at the top of the settings panel. It matches setting labels and descriptions across every category, locked PRO settings included (shown with their PRO pill). Choosing a result opens that category and section, scrolls to the setting and highlights it.
+The "Find a setting…" field at the top of the settings panel. It matches setting labels and descriptions across every category, locked PRO settings included (shown with their PRO pill). It lists only settings the panel would show for the current gallery (type, toggles, plan), so every result has a row to land on. Choosing a result opens that category and section, scrolls to the setting and highlights it. Esc or switching the rail tab clears it.
 _Avoid_: Filter (that is a gallery image filter), settings filter, field finder
 
 **Proofing manager**:

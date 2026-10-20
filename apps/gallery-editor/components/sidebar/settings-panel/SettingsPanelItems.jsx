@@ -9,7 +9,6 @@ import { Accordion, AccordionSection, PlanBadge } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useSettingsPanelSections } from '../../../context/SettingsPanelSectionsContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
-import { GROUP_LABELS } from '../../../constants/editorStructure';
 import {
 	getEnrichedFieldByGroupedPath,
 	getGroupKeyFromGroupedPath,
@@ -21,8 +20,13 @@ import {
 	groupSectionItems,
 	isSectionLocked,
 	isSectionOpen,
+	resolveSectionTitle,
 	sectionReset,
 } from '../../../logic/settingsPanelSections';
+import {
+	ZOOM_ON_HOVER_ANCHOR,
+	settingAnchorProps,
+} from '../../../logic/settingAnchor';
 import { getGroupedPathsForHubDrillSection } from '../../../utils/getGroupedPathsForHubDrillSection';
 import { getNestedStackRows } from '../../../utils/getNestedStackRows';
 import SchemaFieldRow from '../../schema/SchemaFieldRow';
@@ -138,6 +142,7 @@ export default function SettingsPanelItems({
 					<div
 						key={`zoom-on-hover-${index}`}
 						className="modula-settings-panel__hub-field"
+						{...settingAnchorProps([ZOOM_ON_HOVER_ANCHOR])}
 					>
 						<ZoomOnHoverHubToggle />
 					</div>
@@ -173,25 +178,6 @@ function renderSectionField(field, dependentsReset) {
 }
 
 /**
- * @param {Object}                 section     Navigation `drill`.
- * @param {Record<string, string>} groupLabels Group labels from the editor config.
- * @return {string} The section header's title.
- */
-function resolveSectionTitle(section, groupLabels) {
-	if (typeof section.label === 'string' && section.label.trim() !== '') {
-		return section.label;
-	}
-	if (typeof section.group === 'string') {
-		return (
-			groupLabels[section.group] ||
-			GROUP_LABELS[section.group] ||
-			section.group
-		);
-	}
-	return __('Options', 'modula-best-grid-gallery');
-}
-
-/**
  * A section that expands in place. Its header resets every field of the
  * section (shown while one differs from its default) and shows the PRO pill
  * while the section is locked. Closed sections render no fields.
@@ -212,6 +198,7 @@ export function SettingsPanelAccordionSection({
 	const editor = useModulaSettingsEditorConfig();
 	const { openSections, setSectionOpen } = useSettingsPanelSections();
 	const open = isSectionOpen(openSections, key, section);
+	const locked = isSectionLocked(section, editor);
 	const title = resolveSectionTitle(
 		section,
 		editor.formUi?.groupLabels || {}
@@ -227,11 +214,7 @@ export function SettingsPanelAccordionSection({
 			title={title}
 			open={open}
 			onOpenChange={(next) => setSectionOpen(key, next)}
-			badge={
-				isSectionLocked(section, editor) ? (
-					<PlanBadge tone="outline" lock plan="PRO" />
-				) : null
-			}
+			badge={locked ? <PlanBadge tone="outline" lock plan="PRO" /> : null}
 			{...(isDirty
 				? {
 						onReset: reset,
@@ -253,6 +236,7 @@ export function SettingsPanelAccordionSection({
 					sectionKey={key}
 					values={values}
 					headingLevel={Math.min(headingLevel + 1, 6)}
+					locked={locked}
 				/>
 			) : null}
 		</AccordionSection>
@@ -265,12 +249,14 @@ export function SettingsPanelAccordionSection({
  * @param {string}                                  props.sectionKey
  * @param {Record<string, Record<string, unknown>>} props.values
  * @param {2|3|4|5|6}                               props.headingLevel Level of sections nested inside.
+ * @param {boolean}                                 props.locked       The upsell stands in for the section's upsell field.
  */
 function SettingsPanelSectionContent({
 	section,
 	sectionKey: key,
 	values,
 	headingLevel,
+	locked,
 }) {
 	const paths = getGroupedPathsForHubDrillSection(section, values);
 	const upsellPath =
@@ -283,15 +269,21 @@ function SettingsPanelSectionContent({
 	const items = Array.isArray(section.items)
 		? section.items
 		: paths.map((groupedPath) => ({ type: 'field', groupedPath }));
+	const upsell = upsellHit ? (
+		<EditorUpsellBlurb
+			field={upsellHit.field}
+			wrapperClassName="modula-settings-panel__section-upsell"
+		/>
+	) : null;
 
 	return (
 		<div className="modula-settings-panel__section-fields">
-			{upsellHit ? (
-				<EditorUpsellBlurb
-					field={upsellHit.field}
-					wrapperClassName="modula-settings-panel__section-upsell"
-				/>
-			) : null}
+			{/* While locked, the upsell is the row Setting search lands on. */}
+			{locked && upsell ? (
+				<div {...settingAnchorProps([upsellPath])}>{upsell}</div>
+			) : (
+				upsell
+			)}
 			<SettingsPanelItems
 				items={items}
 				parentKey={key}

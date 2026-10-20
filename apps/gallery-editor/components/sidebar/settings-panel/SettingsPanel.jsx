@@ -1,15 +1,18 @@
 /**
- * Redesign settings panel column — the category title over its hub and
- * "More settings" sections. Image edit and Sort & order replace it
- * (settings-column takeovers).
+ * Redesign settings panel column — Setting search over the category title,
+ * its hub and "More settings" sections. Image edit and Sort & order replace
+ * it (settings-column takeovers).
  */
-import { useMemo } from '@wordpress/element';
+import { useMemo, useRef, useState } from '@wordpress/element';
 import { SettingsPanelHeader } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../../constants/editorStructure';
 import { useGalleryItemEditSidebar } from '../../../context/GalleryItemEditSidebarContext';
 import { useGalleryReorderSidebar } from '../../../context/GalleryReorderSidebarContext';
+import { useSettingsPanelSections } from '../../../context/SettingsPanelSectionsContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
+import { useRevealSettingRow } from '../../../hooks/useRevealSettingRow';
 import { resolveGalleryAdminPostId } from '../../../utils/resolveGalleryAdminPostId';
+import SettingSearch from './SettingSearch';
 import SettingsPanelBody from './SettingsPanelBody';
 import GalleryItemEditPanel from '../../gallery-item-edit-panel/GalleryItemEditPanel';
 import GalleryItemFocusPanel from '../../gallery-item-edit-panel/GalleryItemFocusPanel';
@@ -23,13 +26,25 @@ import {
 import GalleryItemShortcodePanel from '../../gallery-item-edit-panel/GalleryItemShortcodePanel';
 
 /**
- * @param {Object} props
- * @param {string} props.activeCategory
+ * @param {Object}                 props
+ * @param {string}                 props.activeCategory
+ * @param {(name: string) => void} props.onSelectCategory    Switches the rail tab (and clears the search).
+ * @param {string}                 props.searchQuery
+ * @param {(next: string) => void} props.onSearchQueryChange
  */
-export default function SettingsPanel({ activeCategory }) {
+export default function SettingsPanel({
+	activeCategory,
+	onSelectCategory,
+	searchQuery,
+	onSearchQueryChange,
+}) {
 	const itemEdit = useGalleryItemEditSidebar();
 	const reorderSidebar = useGalleryReorderSidebar();
 	const editor = useModulaSettingsEditorConfig();
+	const { setSectionOpen } = useSettingsPanelSections();
+	const scrollRef = useRef(null);
+	const [revealTarget, setRevealTarget] = useState(null);
+	useRevealSettingRow(scrollRef, revealTarget);
 	const galleryId = resolveGalleryAdminPostId(editor);
 	const previewItems = usePreviewReduxStoreItems(
 		Boolean(itemEdit?.isOpen && itemEdit.storeIndex !== null)
@@ -39,6 +54,17 @@ export default function SettingsPanel({ activeCategory }) {
 		() => SETTINGS_EDITOR_CATEGORIES.find((c) => c.name === activeCategory),
 		[activeCategory]
 	);
+
+	/**
+	 * Lands on a search result: its category, its sections open, its row.
+	 *
+	 * @param {import('../../../logic/settingSearch').SettingSearchResult} result
+	 */
+	const chooseSetting = (result) => {
+		result.sectionKeys.forEach((key) => setSectionOpen(key, true));
+		onSelectCategory(result.categoryName);
+		setRevealTarget({ anchor: result.anchor });
+	};
 
 	if (reorderSidebar?.isOpen && galleryId) {
 		return <GalleryReorderPanel galleryId={galleryId} />;
@@ -84,10 +110,16 @@ export default function SettingsPanel({ activeCategory }) {
 
 	return (
 		<div className="modula-settings-panel">
-			<SettingsPanelHeader title={category.title} />
-			<div className="modula-settings-panel__scroll">
-				<SettingsPanelBody category={category} />
-			</div>
+			<SettingSearch
+				query={searchQuery}
+				onQueryChange={onSearchQueryChange}
+				onChoose={chooseSetting}
+			>
+				<SettingsPanelHeader title={category.title} />
+				<div className="modula-settings-panel__scroll" ref={scrollRef}>
+					<SettingsPanelBody category={category} />
+				</div>
+			</SettingSearch>
 		</div>
 	);
 }

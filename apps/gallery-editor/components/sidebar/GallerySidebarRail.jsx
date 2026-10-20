@@ -4,7 +4,7 @@
  * Full two-column sidebar + CategoryPanelContentV2 is quarantined under `legacy/`.
  * HoverEffectBuilderProvider lives on GalleryTakeoverShell (aux + nested share it).
  */
-import { useCallback } from '@wordpress/element';
+import { useCallback, useState } from '@wordpress/element';
 import { TakeoverSidebar } from 'editor-shell';
 import TakeoverSidebarNavV2 from './TakeoverSidebarNavV2';
 import SettingsPanel from './settings-panel/SettingsPanel';
@@ -22,6 +22,8 @@ export default function GallerySidebarRail({
 }) {
 	const itemEdit = useGalleryItemEditSidebar();
 	const reorderSidebar = useGalleryReorderSidebar();
+	// Setting search lives here so switching the rail tab clears it.
+	const [searchQuery, setSearchQuery] = useState('');
 
 	const selectCategory = useCallback(
 		(name) => {
@@ -31,6 +33,7 @@ export default function GallerySidebarRail({
 			if (reorderSidebar?.isOpen) {
 				reorderSidebar.close();
 			}
+			setSearchQuery('');
 			setActiveCategory(name);
 		},
 		[itemEdit, reorderSidebar, setActiveCategory]
@@ -46,7 +49,12 @@ export default function GallerySidebarRail({
 				/>
 			}
 		>
-			<SettingsPanel activeCategory={activeCategory} />
+			<SettingsPanel
+				activeCategory={activeCategory}
+				onSelectCategory={selectCategory}
+				searchQuery={searchQuery}
+				onSearchQueryChange={setSearchQuery}
+			/>
 		</TakeoverSidebar>
 	);
 }

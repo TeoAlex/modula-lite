@@ -15,7 +15,7 @@ import { humanizeKey } from '../logic/humanizeKey';
  * @param {string[]} parts
  * @return {string} Single lowercase string used for palette text matching.
  */
-function normalizeBlob(parts) {
+export function normalizeBlob(parts) {
 	return parts
 		.filter((p) => p !== undefined && p !== null && String(p).trim() !== '')
 		.map((p) => String(p).trim())
@@ -27,7 +27,7 @@ function normalizeBlob(parts) {
  * @param {Object} field Form field descriptor.
  * @return {string} Text blob from editor/schema descriptions.
  */
-function fieldDescriptionBlob(field) {
+export function fieldDescriptionBlob(field) {
 	const bits = [];
 	if (typeof field.editorDescription === 'string') {
 		bits.push(field.editorDescription);
