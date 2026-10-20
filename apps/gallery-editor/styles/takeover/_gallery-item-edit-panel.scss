@@ -188,6 +188,57 @@
 	}
 }
 
+// Hover effect: label left, select right on one row (canvas). The row's
+// 200px label basis would push the select under it.
+.modula-gallery-item-edit-panel__hover .modula-admin-row__label {
+	flex-basis: auto;
+}
+
+// Advanced › CSS class: chips and the input in one field box (canvas), in
+// the monospace the canvas uses for class names.
+.modula-gallery-item-edit-panel__css-classes {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: $mod-space-6;
+	box-sizing: border-box;
+	min-height: 32px;
+	padding: 3px $mod-space-4;
+	border: 1px solid var(--modula-admin-border-field);
+	border-radius: var(--modula-admin-radius-sm);
+	background: var(--modula-admin-surface);
+
+	&:focus-within {
+		border-color: var(--modula-admin-ink);
+	}
+}
+
+.modula-gallery-item-edit-panel__css-class {
+	font-family: var(--modula-admin-font-mono);
+	font-size: var(--modula-admin-text-caption);
+}
+
+// wp-admin's forms.css styles every text input; this one sits bare in the box.
+.modula-gallery-item-edit-panel__css-class-input[type='text'] {
+	flex: 1 1 100px;
+	min-width: 100px;
+	height: 24px;
+	min-height: 0;
+	margin: 0;
+	padding: 0 $mod-space-6;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--modula-admin-ink);
+	font-family: var(--modula-admin-font-mono);
+	font-size: var(--modula-admin-text-caption);
+
+	&:focus {
+		outline: none;
+		box-shadow: none;
+	}
+}
+
 // AI: the "all fields" button (dashed, as in the canvas) and its notices.
 .modula-gallery-item-edit-panel__ai {
 	display: flex;

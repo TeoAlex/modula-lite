@@ -8,15 +8,17 @@ import { bulkEditRowIsModified } from './bulkEditSave';
 
 /**
  * Column widths from the canvas: check, image, title, alt text, caption,
- * then the optional columns, then the row's remove button.
+ * filters, hover effect, CSS class, then the row's remove button.
  *
- * @param {{ filters: boolean }} columns Optional columns shown.
+ * @param {{ filters: boolean, cssClass: boolean }} columns Optional columns shown.
  * @return {string} `grid-template-columns` for the head and every row.
  */
 function bulkEditGridColumns(columns) {
 	return [
 		'28px 64px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr)',
 		columns.filters ? '240px' : '',
+		'200px',
+		columns.cssClass ? '190px' : '',
 		'36px',
 	]
 		.filter(Boolean)
@@ -27,6 +29,7 @@ function bulkEditGridColumns(columns) {
  * @param {Object}                                       props
  * @param {Object[]}                                     props.rows
  * @param {boolean}                                      props.showFiltersColumn
+ * @param {boolean}                                      props.showCssClassColumn
  * @param {boolean}                                      props.aiConfigured
  * @param {boolean}                                      [props.unavailableOnLocalhost]
  * @param {string[]}                                     props.selectedIds
@@ -39,6 +42,7 @@ function bulkEditGridColumns(columns) {
 export default function BulkEditTable({
 	rows,
 	showFiltersColumn,
+	showCssClassColumn,
 	aiConfigured,
 	unavailableOnLocalhost = false,
 	selectedIds,
@@ -61,6 +65,7 @@ export default function BulkEditTable({
 	const gridStyle = {
 		'--modula-bulk-edit-columns': bulkEditGridColumns({
 			filters: showFiltersColumn,
+			cssClass: showCssClassColumn,
 		}),
 	};
 
@@ -80,6 +85,10 @@ export default function BulkEditTable({
 				<span>{__('Caption', 'modula-best-grid-gallery')}</span>
 				{showFiltersColumn ? (
 					<span>{__('Filters', 'modula-best-grid-gallery')}</span>
+				) : null}
+				<span>{__('Hover effect', 'modula-best-grid-gallery')}</span>
+				{showCssClassColumn ? (
+					<span>{__('CSS class', 'modula-best-grid-gallery')}</span>
 				) : null}
 				<span />
 			</div>
@@ -103,6 +112,7 @@ export default function BulkEditTable({
 								draft.toggleSelected(key, checked)
 							}
 							showFiltersColumn={showFiltersColumn}
+							showCssClassColumn={showCssClassColumn}
 							aiConfigured={aiConfigured}
 							unavailableOnLocalhost={unavailableOnLocalhost}
 							patchRow={draft.patchRow}

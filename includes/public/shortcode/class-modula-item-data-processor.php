@@ -44,9 +44,43 @@ class Modula_Item_Data_Processor {
 			$item_data = $this->process_srcset_sizes( $item_data, $image, $settings, is_array( $images ) ? count( $images ) : 0 );
 		}
 		$item_data = $this->process_lightbox_and_links( $item_data, $image, $settings );
-		$item_data = $this->process_hover_effects( $item_data, $settings );
+		$item_data = $this->process_hover_effects( $item_data, $this->hover_settings_for_item( $image, $settings ) );
 		$item_data = $this->process_grid_settings( $item_data, $image, $settings );
+		$item_data = $this->process_item_css_classes( $item_data, $image );
 
+		return $item_data;
+	}
+
+	/**
+	 * Gallery settings with the image's own hover effect, when it has one the
+	 * site may use (`Item_Fields::hover_builder_for_item`).
+	 *
+	 * @param array $image    Gallery item row.
+	 * @param array $settings Gallery settings.
+	 * @return array Settings for this item's hover.
+	 */
+	private function hover_settings_for_item( $image, $settings ) {
+		$builder = \Modula\V2\Images\Item_Fields::hover_builder_for_item( $image );
+		if ( null === $builder ) {
+			return $settings;
+		}
+		$settings['hover_builder'] = $builder;
+		return $settings;
+	}
+
+	/**
+	 * Adds the image's own CSS classes to its element.
+	 *
+	 * @param array $item_data Item data.
+	 * @param array $image     Gallery item row.
+	 * @return array Modified item data
+	 */
+	private function process_item_css_classes( $item_data, $image ) {
+		$classes = \Modula\V2\Images\Item_Fields::item_classes( $image );
+		if ( array() === $classes ) {
+			return $item_data;
+		}
+		$item_data['item_classes'] = array_values( array_unique( array_merge( $item_data['item_classes'], $classes ) ) );
 		return $item_data;
 	}
 

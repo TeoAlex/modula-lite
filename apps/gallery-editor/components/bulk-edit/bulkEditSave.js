@@ -10,6 +10,10 @@ import {
 } from '../../utils/embeddedGalleryItems';
 import { commitPreviewCatalog } from '../../utils/previewItemsCommit';
 import {
+	ITEM_CSS_CLASS_KEY,
+	sanitizeItemCssClass,
+} from '../../utils/galleryItemFields';
+import {
 	bulkEditRowKey,
 	filtersFieldToString,
 	parseFiltersField,
@@ -105,10 +109,17 @@ export function bulkEditRowIsModified(row, localChanges) {
 }
 
 /**
+ * The draft as the item save expects it: filters comma-separated, CSS
+ * classes as valid space-separated tokens.
+ *
  * @param {Record<string, unknown>} changes
+ * @return {Record<string, unknown>} Normalized draft fields.
  */
-function normalizeDraftFields(changes) {
+export function normalizeDraftFields(changes) {
 	const out = { ...changes };
+	if (Object.prototype.hasOwnProperty.call(out, ITEM_CSS_CLASS_KEY)) {
+		out[ITEM_CSS_CLASS_KEY] = sanitizeItemCssClass(out[ITEM_CSS_CLASS_KEY]);
+	}
 	if (Object.prototype.hasOwnProperty.call(out, 'filters')) {
 		if (Array.isArray(out.filters)) {
 			out.filters = out.filters

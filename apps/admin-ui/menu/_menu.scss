@@ -38,6 +38,26 @@
 	display: flex;
 }
 
+// A checkbox item's box (Columns), drawn like the canvas's 18px check.
+.modula-admin-menu__box {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 18px;
+	height: 18px;
+	border: 1.5px solid var(--modula-admin-border-field);
+	border-radius: var(--modula-admin-radius-sm);
+	color: transparent;
+
+	&.is-checked {
+		border-color: var(--modula-admin-ink);
+		background: var(--modula-admin-ink);
+		color: var(--modula-admin-ink-inverse);
+	}
+}
+
 .modula-admin-menu__group + .modula-admin-menu__group {
 	margin-top: 4px;
 	padding-top: 4px;

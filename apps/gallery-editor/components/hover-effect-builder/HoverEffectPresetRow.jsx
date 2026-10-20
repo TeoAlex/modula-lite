@@ -9,7 +9,7 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
 import { useOptionalTakeoverAuxiliaryPanel } from '../../context/TakeoverAuxiliaryPanelContext';
-import { getHoverBuilderEntitlements } from '../../utils/hoverBuilderEntitlements';
+import { isHoverPresetLocked } from '../../utils/hoverBuilderEntitlements';
 import { applyHoverPreset, HOVER_BUILDER_PRESETS } from './hoverBuilderPresets';
 import {
 	isHoverPresetCustomized,
@@ -28,8 +28,6 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 	const config = useModulaSettingsEditorConfig();
 	const takeoverAuxiliary = useOptionalTakeoverAuxiliaryPanel();
 	const { setTopFrameAuxiliaryPanel } = useTakeoverSidebarStack();
-	const isPro = Boolean(config?.isPro);
-	const { freePresetCount } = getHoverBuilderEntitlements(config);
 	const label =
 		(typeof field?.editorLabel === 'string' && field.editorLabel) ||
 		(typeof field?.label === 'string' && field.label) ||
@@ -76,8 +74,10 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 				const showCustomize = shouldShowHoverCustomizeButton(builder);
 				const options = HOVER_BUILDER_PRESETS.map(
 					(preset, presetIndex) => {
-						const isLocked =
-							!isPro && presetIndex >= freePresetCount;
+						const isLocked = isHoverPresetLocked(
+							presetIndex,
+							config
+						);
 						const isCustomizedPreset =
 							customized && preset.id === selectValue;
 						return {
@@ -123,7 +123,7 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 								}
 								const presetIndex =
 									HOVER_BUILDER_PRESETS.indexOf(preset);
-								if (!isPro && presetIndex >= freePresetCount) {
+								if (isHoverPresetLocked(presetIndex, config)) {
 									return;
 								}
 								const base =

@@ -109,8 +109,8 @@ Dual classes on visitor/preview item chrome so Justified Grid Gallery–era sele
 _Avoid_: Full JTG markup restore, jtg-only class names on new item chrome (dual-class), forcing `#modula-{id}` on classic roots, silent rename of item hooks to modula-\* alone
 
 **Gallery item**:
-A real tile in a gallery: image, video, content block, or shortcode.
-_Avoid_: Photo (too narrow), row (ambiguous with store index)
+A real tile in a gallery: image, video, content block, or shortcode. An image can carry its own **hover effect** (`hover_preset`: a Hover Effect Builder preset id; empty follows the gallery's hover) and **CSS class** (`css_class`: space-separated class names added to the item's element on the frontend). Both are edited in the image edit panel and in Bulk edit. A preset the site may not use (a premium preset without Compatible Pro) falls back to the gallery's hover. The keys are named in `Item_Fields` (PHP) and `galleryItemFields.js` (editor).
+_Avoid_: Photo (too narrow), row (ambiguous with store index), item hover "override" stored as a full builder (the item stores only the preset id)
 
 **Content block**:
 A gallery item that holds authored title, body, and optional background — not an attachment. It is a first-class slide/tile in every layout (including Slider peek, visible-at-once, and advance-by), same catalog as images.

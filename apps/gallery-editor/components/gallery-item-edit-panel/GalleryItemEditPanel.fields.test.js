@@ -15,6 +15,7 @@ const imagePanelSrc = [
 	'GalleryItemEditPanel.jsx',
 	'ImageEditTextCard.jsx',
 	'ImageEditLinkCard.jsx',
+	'ImageEditHoverCard.jsx',
 	'ImageEditMoreSettings.jsx',
 ]
 	.map(read)
@@ -52,9 +53,16 @@ const EDITED_KEYS = [
  */
 const bindingOf = (key) => new RegExp(`name(="|: ')${key}['"]`);
 
+/** Item keys named in `utils/galleryItemFields.js`, bound by their constant. */
+const EDITED_KEY_CONSTANTS = ['ITEM_HOVER_PRESET_KEY', 'ITEM_CSS_CLASS_KEY'];
+
 describe('Image edit panel fields', () => {
 	it.each(EDITED_KEYS)('binds a field to %s', (key) => {
 		expect(imagePanelSrc).toMatch(bindingOf(key));
+	});
+
+	it.each(EDITED_KEY_CONSTANTS)('binds a field to %s', (constant) => {
+		expect(imagePanelSrc).toContain(`name={${constant}}`);
 	});
 
 	it('removes without a confirm step', () => {

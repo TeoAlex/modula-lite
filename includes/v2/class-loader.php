@@ -39,6 +39,9 @@ class Loader {
 		// When modula-settings / modula-images are saved, also save modula_settings_v2 and modula_images_v2.
 		Meta_Sync::init();
 
+		// Per-image hover effect and CSS class join the item whitelist.
+		Images\Item_Fields::init();
+
 		// Optional native automation surface; normal Modula boot has no API dependency.
 		Abilities\Integration::init();
 

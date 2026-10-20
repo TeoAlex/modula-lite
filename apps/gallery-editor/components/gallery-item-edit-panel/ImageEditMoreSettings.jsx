@@ -1,6 +1,6 @@
 /**
- * Image edit panel — "More settings": Video, EXIF and Watermark as sections
- * that start collapsed. Their open state lives in the settings panel's
+ * Image edit panel — "More settings": Video, EXIF, Watermark and Advanced
+ * (the CSS class) as sections that start collapsed. Their open state lives in the settings panel's
  * sections context, so it survives previous/next and leaving the panel.
  */
 import { useId } from '@wordpress/element';
@@ -15,6 +15,8 @@ import {
 } from 'admin-ui';
 import { useSettingsPanelSections } from '../../context/SettingsPanelSectionsContext';
 import WatermarkActionButtonSlot from '../field/WatermarkActionButtonSlot';
+import { ITEM_CSS_CLASS_KEY } from '../../utils/galleryItemFields';
+import ImageEditCssClassField from './ImageEditCssClassField';
 import ItemEditField from './ItemEditField';
 
 /** Open-state keys, apart from the settings panel's `category/…` keys. */
@@ -207,9 +209,6 @@ export default function ImageEditMoreSettings({
 	watermarkApplied,
 }) {
 	const baseId = `modula-item-more-${useId()}`;
-	if (!showVideo && !showExif && !showWatermark) {
-		return null;
-	}
 	return (
 		<section
 			className="modula-settings-panel__more"
@@ -253,6 +252,19 @@ export default function ImageEditMoreSettings({
 						/>
 					</MoreSection>
 				) : null}
+				<MoreSection
+					id="advanced"
+					title={__('Advanced', 'modula-best-grid-gallery')}
+				>
+					<form.Field name={ITEM_CSS_CLASS_KEY}>
+						{(field) => (
+							<ImageEditCssClassField
+								value={field.state.value ?? ''}
+								onChange={(v) => field.handleChange(v)}
+							/>
+						)}
+					</form.Field>
+				</MoreSection>
 			</Accordion>
 		</section>
 	);

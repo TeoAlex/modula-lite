@@ -93,13 +93,16 @@ export function MenuGroup({ label, children }) {
 
 /**
  * One menu choice. With `checked` it is a `menuitemradio` (one of a set,
- * such as Published / Draft) and shows a check when chosen. Items are not
- * tab stops: the menu moves focus with the arrow keys.
+ * such as Published / Draft) and shows a check when chosen. With `checked`
+ * and `toggle` it is a `menuitemcheckbox` (Columns: show one column or not)
+ * and draws a checkbox before the label. Items are not tab stops: the menu
+ * moves focus with the arrow keys.
  *
  * @param {Object}                    props
  * @param {import('react').ReactNode} props.children
  * @param {Function}                  [props.onSelect]
  * @param {boolean}                   [props.checked]  Makes it a radio item.
+ * @param {boolean}                   [props.toggle]   With `checked`, makes it a checkbox item instead.
  * @param {import('react').ReactNode} [props.icon]     Decorative icon before the label.
  * @param {import('react').ReactNode} [props.badge]    After the label, e.g. a PlanBadge without `onClick` (it sits inside the item button).
  * @param {boolean}                   [props.disabled]
@@ -108,20 +111,28 @@ export function MenuItem({
 	children,
 	onSelect,
 	checked,
+	toggle = false,
 	icon = null,
 	badge = null,
 	disabled = false,
 }) {
 	const close = usePopoverClose();
-	const isRadio = undefined !== checked;
+	const isChecked = undefined !== checked;
+	const isCheckbox = isChecked && toggle;
+	let role = 'menuitem';
+	if (isCheckbox) {
+		role = 'menuitemcheckbox';
+	} else if (isChecked) {
+		role = 'menuitemradio';
+	}
 
 	return (
 		<button
 			type="button"
-			role={isRadio ? 'menuitemradio' : 'menuitem'}
+			role={role}
 			className="modula-admin-menu__item"
 			tabIndex={-1}
-			aria-checked={isRadio ? checked : undefined}
+			aria-checked={isChecked ? checked : undefined}
 			data-autofocus={checked ? 'true' : undefined}
 			disabled={disabled}
 			onClick={() => {
@@ -129,6 +140,19 @@ export function MenuItem({
 				close();
 			}}
 		>
+			{isCheckbox ? (
+				<span
+					className={[
+						'modula-admin-menu__box',
+						checked ? 'is-checked' : '',
+					]
+						.filter(Boolean)
+						.join(' ')}
+					aria-hidden="true"
+				>
+					<CheckIcon />
+				</span>
+			) : null}
 			{icon ? (
 				<span className="modula-admin-menu__icon" aria-hidden="true">
 					{icon}
@@ -136,7 +160,7 @@ export function MenuItem({
 			) : null}
 			<span className="modula-admin-menu__label">{children}</span>
 			{badge}
-			{checked ? (
+			{checked && !isCheckbox ? (
 				<span className="modula-admin-menu__check" aria-hidden="true">
 					<CheckIcon />
 				</span>

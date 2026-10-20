@@ -98,6 +98,7 @@
 		"test:slider-number-commit": "wp-scripts test-unit-js apps/shared-ui/slider/sliderNumberCommitPolicy.test.js --watchAll=false",
 		"test:chrome-types": "php tests/test-modern-gallery-chrome-types.php && wp-scripts test-unit-js apps/gallery-editor/logic/paginationFilterTypeVisibility.test.js --watchAll=false",
 		"test:image-sizes": "php tests/test-gallery-image-sizes.php",
+		"test:item-fields": "php tests/test-item-fields.php && wp-scripts test-unit-js apps/gallery-editor/utils/galleryItemFields.test.js apps/gallery-editor/components/bulk-edit --watchAll=false",
 		"test:new-gallery-preset-choice": "php tests/test-new-gallery-preset-choice.php",
 		"test:mcp-tools-route-gate": "php tests/test-mcp-tools-route-gate.php",
 		"test:outcome-schemas": "php tests/test-outcome-schemas.php",

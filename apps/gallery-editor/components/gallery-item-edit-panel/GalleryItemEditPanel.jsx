@@ -1,8 +1,8 @@
 /**
  * Image edit panel (canvas "Edit image"): replaces the settings panel in its
  * column. The header pages through the gallery; the cards hold the file, the
- * text, the link and the filters, and "More settings" holds Video, EXIF and
- * Watermark. Edits autosave to the item.
+ * text, the link, the filters and the hover effect, and "More settings" holds
+ * Video, EXIF, Watermark and Advanced. Edits autosave to the item.
  */
 import { useCallback, useEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -20,6 +20,7 @@ import { resolveGalleryAdminPostId } from '../../utils/resolveGalleryAdminPostId
 import FreeformStackingControls from './FreeformStackingControls';
 import ImageEditFileCard from './ImageEditFileCard';
 import ImageEditFiltersField from './ImageEditFiltersField';
+import ImageEditHoverCard from './ImageEditHoverCard';
 import ImageEditLinkCard from './ImageEditLinkCard';
 import ImageEditMoreSettings from './ImageEditMoreSettings';
 import ImageEditTextCard from './ImageEditTextCard';
@@ -163,6 +164,7 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 						</form.Field>
 					</ItemEditCard>
 				) : null}
+				<ImageEditHoverCard form={form} />
 				<ImageEditMoreSettings
 					form={form}
 					attachmentId={attachmentId}

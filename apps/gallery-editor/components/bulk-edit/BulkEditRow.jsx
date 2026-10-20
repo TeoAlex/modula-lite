@@ -4,6 +4,11 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Button, Checkbox, ConfirmDialog, TextInput } from 'admin-ui';
 import WpClassicCaptionEditor from '../field/WpClassicCaptionEditor';
 import FilterChipsEditor from '../field/FilterChipsEditor';
+import ItemHoverPresetSelect from '../hover-effect-builder/ItemHoverPresetSelect';
+import {
+	ITEM_CSS_CLASS_KEY,
+	ITEM_HOVER_PRESET_KEY,
+} from '../../utils/galleryItemFields';
 import { captionToPlainString } from '../../utils/captionToPlainString';
 import { BULK_EDIT_DESCRIPTION_TINYMCE } from './bulkEditDescriptionEditor';
 import { useModulaAiGenerateAltMutation } from '../../query/useModulaAiGenerateAltMutation';
@@ -117,6 +122,7 @@ function rowRemoveCopy(name, isHide) {
  * @param {boolean}                                                          props.isModified
  * @param {(v: boolean) => void}                                             props.onToggleSelected
  * @param {boolean}                                                          props.showFiltersColumn
+ * @param {boolean}                                                          props.showCssClassColumn
  * @param {boolean}                                                          props.aiConfigured
  * @param {boolean}                                                          [props.unavailableOnLocalhost]
  * @param {(rowOrId: Object|string, patch: Record<string, unknown>) => void} props.patchRow
@@ -137,6 +143,7 @@ export default function BulkEditRow({
 	isModified,
 	onToggleSelected,
 	showFiltersColumn,
+	showCssClassColumn,
 	aiConfigured,
 	unavailableOnLocalhost = false,
 	patchRow,
@@ -390,6 +397,38 @@ export default function BulkEditRow({
 						onAddingChange={setIsAddingFilter}
 					/>
 				</div>
+			) : null}
+
+			<ItemHoverPresetSelect
+				id={`${baseId}-hover`}
+				label={sprintf(
+					/* translators: %s: image title */
+					__('Hover effect for %s', 'modula-best-grid-gallery'),
+					imageName
+				)}
+				className="modula-bulk-edit__hover"
+				value={textValue(getRowField(row, ITEM_HOVER_PRESET_KEY))}
+				onChange={(value) =>
+					patchRow(rowKey, { [ITEM_HOVER_PRESET_KEY]: value })
+				}
+			/>
+
+			{showCssClassColumn ? (
+				<TextInput
+					aria-label={sprintf(
+						/* translators: %s: image title */
+						__('CSS class for %s', 'modula-best-grid-gallery'),
+						imageName
+					)}
+					className="modula-bulk-edit__css-class"
+					spellCheck={false}
+					autoComplete="off"
+					placeholder="hero-image"
+					value={textValue(getRowField(row, ITEM_CSS_CLASS_KEY))}
+					onChange={(value) =>
+						patchRow(rowKey, { [ITEM_CSS_CLASS_KEY]: value })
+					}
+				/>
 			) : null}
 
 			<Button

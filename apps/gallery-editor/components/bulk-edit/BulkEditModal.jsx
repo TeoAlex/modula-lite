@@ -7,7 +7,15 @@ import {
 } from '@wordpress/element';
 import '../../styles/takeover/preview/_bulk-edit.scss';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Button, ConfirmDialog, Dialog, Notice, Toast } from 'admin-ui';
+import {
+	Button,
+	ConfirmDialog,
+	Dialog,
+	Menu,
+	MenuItem,
+	Notice,
+	Toast,
+} from 'admin-ui';
 import { AdminUiScope, useTakeoverSaveStatus } from 'editor-shell';
 import { useBulkEdit } from '../../context/BulkEditContext';
 import { useGalleryPreviewTileSelection } from '../../context/GalleryPreviewTileSelectionContext';
@@ -145,6 +153,58 @@ function deleteSelectedConfirmCopy(count, isHide) {
 	};
 }
 
+function ChevronDownIcon() {
+	return (
+		<svg
+			width="12"
+			height="12"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.7"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			aria-hidden="true"
+		>
+			<path d="M6 9l6 6 6-6" />
+		</svg>
+	);
+}
+
+/**
+ * The header's Columns menu: the optional CSS class column (canvas).
+ *
+ * @param {Object}                   props
+ * @param {boolean}                  props.showCssClass
+ * @param {(show: boolean) => void}  props.onShowCssClassChange
+ */
+function BulkEditColumnsMenu({ showCssClass, onShowCssClassChange }) {
+	const [open, setOpen] = useState(false);
+	const label = __('Columns', 'modula-best-grid-gallery');
+	return (
+		<Menu
+			open={open}
+			onOpenChange={setOpen}
+			label={label}
+			align="end"
+			trigger={(triggerProps) => (
+				<Button {...triggerProps} className="modula-bulk-edit__columns">
+					{label}
+					<ChevronDownIcon />
+				</Button>
+			)}
+		>
+			<MenuItem
+				toggle
+				checked={showCssClass}
+				onSelect={() => onShowCssClassChange(!showCssClass)}
+			>
+				{__('CSS class', 'modula-best-grid-gallery')}
+			</MenuItem>
+		</Menu>
+	);
+}
+
 /**
  * Bulk metadata editor for the takeover preview (canvas "Bulk edit"): an
  * admin-ui Dialog with one row per image, a footer to save or delete, and a
@@ -164,6 +224,7 @@ export default function BulkEditModal() {
 	const invalidateBootstrap = useInvalidateGalleryBootstrap(galleryId);
 	const [toast, setToast] = useState(NO_TOAST);
 	const [busy, setBusy] = useState(false);
+	const [showCssClassColumn, setShowCssClassColumn] = useState(false);
 	const [confirmKind, setConfirmKind] = useState(
 		/** @type {'discard'|'discard-close'|'delete'|null} */ (null)
 	);
@@ -375,6 +436,12 @@ export default function BulkEditModal() {
 				onClose={requestClose}
 				title={bulkEditTitle(postTitle, galleryId)}
 				subtitle={bulkEditCountLabel(rows.length, modifiedCount)}
+				headerActions={
+					<BulkEditColumnsMenu
+						showCssClass={showCssClassColumn}
+						onShowCssClassChange={setShowCssClassColumn}
+					/>
+				}
 				className="modula-bulk-edit-modal"
 				closeDisabled={busy}
 			>
@@ -415,6 +482,7 @@ export default function BulkEditModal() {
 					<BulkEditTable
 						rows={rows}
 						showFiltersColumn={showFiltersColumn}
+						showCssClassColumn={showCssClassColumn}
 						aiConfigured={aiConfigured}
 						unavailableOnLocalhost={unavailableOnLocalhost}
 						selectedIds={draft.selectedIds}

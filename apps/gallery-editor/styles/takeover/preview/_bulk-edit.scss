@@ -160,6 +160,24 @@
 		min-width: 0;
 	}
 
+	// The hover menu select fills its column (the panel clamps it).
+	.modula-bulk-edit__hover,
+	.modula-bulk-edit__hover .modula-settings-editor__select-menu-trigger {
+		width: 100%;
+		max-width: none;
+	}
+
+	// Class names in monospace, as in the canvas; outranks the editor
+	// scope's text-input font size.
+	.modula-bulk-edit .modula-admin-text-input.modula-bulk-edit__css-class {
+		font-family: var(--modula-admin-font-mono);
+		font-size: var(--modula-admin-text-caption);
+	}
+
+	.modula-bulk-edit__columns svg {
+		margin-left: 6px;
+	}
+
 	.modula-bulk-edit__remove.modula-admin-button {
 		width: 34px;
 		height: 34px;
