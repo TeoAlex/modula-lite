@@ -58,10 +58,6 @@
 	gap: $mod-space-8;
 	width: 100%;
 	min-width: 0;
-
-	.modula-ui-tabs {
-		margin-bottom: 0;
-	}
 }
 
 .modula-settings-editor__hover-effect-control {
@@ -676,15 +672,9 @@ button.modula-settings-editor__field-path-tip {
 	width: 100%;
 	min-width: 0;
 
-	.modula-ui-text-input {
+	.modula-admin-field {
 		flex: 1 1 auto;
 		min-width: 0;
-	}
-
-	.components-base-control {
-		flex: 1 1 auto;
-		min-width: 0;
-		margin-bottom: 0;
 	}
 }
 

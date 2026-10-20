@@ -1,9 +1,7 @@
 /**
  * Redesign settings panel — drill row (label · value · chevron).
  */
-import { __ } from '@wordpress/i18n';
 import { Icon, chevronRight } from '@wordpress/icons';
-import { SettingsRow } from 'shared-ui';
 import { useTakeoverSidebarStack } from '../../../context/TakeoverSidebarStackContext';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { getEnrichedFieldByGroupedPath } from '../../../data/formSchema';
@@ -13,6 +11,8 @@ import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
+import AdminUiScope from '../../field/AdminUiScope';
+import SchemaFieldDirtyChrome from '../../schema/SchemaFieldDirtyChrome';
 import DrillValueSummary from './DrillValueSummary';
 import { shouldShowDrillRowValueSummary } from './drillRowValueSummaryVisibility';
 
@@ -73,92 +73,96 @@ export default function SettingsPanelDrillRow({
 		(typeof section?.hubHelp === 'string' && section.hubHelp.trim() !== ''
 			? section.hubHelp.trim()
 			: '');
+	const upsellPath =
+		typeof nestedUpsellGroupedPath === 'string'
+			? nestedUpsellGroupedPath.trim()
+			: '';
 
 	const resettableFields = collectResettableDrillFields(groupedPaths);
 
+	const openFrame = () => {
+		pushFrame({
+			title: label,
+			groupedPaths,
+			...(frameHelp !== '' ? { hubHelp: frameHelp } : {}),
+			...(auxiliaryPanel ? { auxiliaryPanel } : {}),
+			...(upsellPath !== ''
+				? { nestedUpsellGroupedPath: upsellPath }
+				: {}),
+		});
+	};
+
+	const resetSection = () => {
+		resettableFields.forEach(({ path, groupId, field }) => {
+			resetSettingsFieldValue(
+				form,
+				`${groupId}.${field.groupedKey}`,
+				field.schema,
+				path
+			);
+		});
+	};
+
 	return (
-		<form.Subscribe selector={(s) => s.values}>
-			{(values) => {
-				const dirty = resettableFields.some(
-					({ path, field }) =>
-						!isSettingsValueAtDefault(
-							getByPath(values, path),
-							field.schema
-						)
-				);
-				return (
-					<SettingsRow
-						className="modula-settings-panel__drill-row"
-						label={label}
-						value={
-							shouldShowDrillRowValueSummary() ? (
-								<DrillValueSummary
-									section={section}
-									values={values}
+		<AdminUiScope>
+			<form.Subscribe selector={(s) => s.values}>
+				{(values) => {
+					const dirty = resettableFields.some(
+						({ path, field }) =>
+							!isSettingsValueAtDefault(
+								getByPath(values, path),
+								field.schema
+							)
+					);
+					return (
+						<div
+							className={`modula-settings-panel__drill-row${
+								canOpen ? '' : ' is-disabled'
+							}`}
+						>
+							{canOpen ? (
+								<button
+									type="button"
+									className="modula-settings-panel__drill-hit"
+									aria-label={label}
+									onClick={openFrame}
 								/>
-							) : undefined
-						}
-						end={
-							<Icon
-								icon={chevronRight}
-								size={20}
+							) : null}
+							<span className="modula-settings-panel__drill-copy">
+								<span className="modula-settings-panel__drill-label-line">
+									<SchemaFieldDirtyChrome
+										label={label}
+										dirty={dirty}
+										onReset={
+											resettableFields.length > 0
+												? resetSection
+												: undefined
+										}
+									>
+										<span className="modula-settings-panel__drill-label">
+											{label}
+										</span>
+									</SchemaFieldDirtyChrome>
+								</span>
+								{shouldShowDrillRowValueSummary() ? (
+									<span className="modula-settings-panel__drill-value">
+										<DrillValueSummary
+											section={section}
+											values={values}
+										/>
+									</span>
+								) : null}
+							</span>
+							<span
+								className="modula-settings-panel__drill-chevron"
 								aria-hidden="true"
-							/>
-						}
-						disabled={!canOpen}
-						dirty={dirty}
-						onReset={
-							resettableFields.length > 0
-								? () => {
-										resettableFields.forEach(
-											({ path, groupId, field }) => {
-												resetSettingsFieldValue(
-													form,
-													`${groupId}.${field.groupedKey}`,
-													field.schema,
-													path
-												);
-											}
-										);
-									}
-								: undefined
-						}
-						onActivate={
-							canOpen
-								? () => {
-										pushFrame({
-											title: label,
-											groupedPaths,
-											...(frameHelp !== ''
-												? { hubHelp: frameHelp }
-												: {}),
-											...(auxiliaryPanel
-												? { auxiliaryPanel }
-												: {}),
-											...(typeof nestedUpsellGroupedPath ===
-												'string' &&
-											nestedUpsellGroupedPath.trim() !==
-												''
-												? {
-														nestedUpsellGroupedPath:
-															nestedUpsellGroupedPath.trim(),
-													}
-												: {}),
-										});
-									}
-								: undefined
-						}
-						aria-label={
-							canOpen
-								? label
-								: __(
-										'No options to show for the current gallery type.',
-										'modula-best-grid-gallery'
-									)
-						}
-					/>
-				);
-			}}
-		</form.Subscribe>
+							>
+								<Icon icon={chevronRight} size={20} />
+							</span>
+						</div>
+					);
+				}}
+			</form.Subscribe>
+		</AdminUiScope>
 	);
 }

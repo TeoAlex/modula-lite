@@ -14,6 +14,7 @@ import { useGalleryItemEditSidebar } from '../../../context/GalleryItemEditSideb
 import { useGalleryReorderSidebar } from '../../../context/GalleryReorderSidebarContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { resolveGalleryAdminPostId } from '../../../utils/resolveGalleryAdminPostId';
+import AdminUiScope from '../../field/AdminUiScope';
 import SettingsPanelBody from './SettingsPanelBody';
 import GalleryItemEditPanel from '../../gallery-item-edit-panel/GalleryItemEditPanel';
 import GalleryItemFocusPanel from '../../gallery-item-edit-panel/GalleryItemFocusPanel';
@@ -126,10 +127,12 @@ export default function SettingsPanel({ activeCategory, setActiveCategory }) {
 				}}
 			/>
 			<div className="modula-settings-panel__scroll">
-				<SettingsPanelBody
-					category={category}
-					onExitCategory={setActiveCategory}
-				/>
+				<AdminUiScope>
+					<SettingsPanelBody
+						category={category}
+						onExitCategory={setActiveCategory}
+					/>
+				</AdminUiScope>
 			</div>
 		</div>
 	);

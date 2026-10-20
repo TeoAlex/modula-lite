@@ -1,0 +1,145 @@
+/**
+ * A select drawn as a menu button: grouped options with icons and lock
+ * hints (gallery type, template layout, long lists), on admin-ui's Menu.
+ * The trigger looks like admin-ui's Select; choosing an option closes the
+ * menu and returns focus to it.
+ */
+import { Fragment, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import { Icon, chevronDown } from '@wordpress/icons';
+import { Menu, MenuGroup, MenuItem } from 'admin-ui';
+
+/**
+ * @typedef {Object} SelectMenuOption
+ * @property {string}                    value
+ * @property {string}                    label
+ * @property {import('react').ReactNode} [icon]
+ * @property {boolean}                   [disabled] Locked by plan or extension.
+ * @property {string}                    [badge]    Why it is locked, e.g. "(Pro required)".
+ */
+
+/**
+ * @typedef {{ id: string, label?: string, options: SelectMenuOption[] }} SelectMenuGroup
+ */
+
+/**
+ * @param {SelectMenuGroup[]} groups
+ * @param {string}            value
+ * @return {SelectMenuOption|null} The chosen option.
+ */
+function findOption(groups, value) {
+	for (const group of groups) {
+		const hit = group.options.find((option) => option.value === value);
+		if (hit) {
+			return hit;
+		}
+	}
+	return null;
+}
+
+/**
+ * @param {Object}            props
+ * @param {string}            props.id
+ * @param {string}            props.label         Setting name; names the menu and the button.
+ * @param {string}            props.value
+ * @param {SelectMenuGroup[]} props.groups        Groups without a label render as plain items.
+ * @param {Function}          props.onChange      Receives the option value.
+ * @param {boolean}           [props.disabled]
+ * @param {string}            [props.placeholder] Shown when no option matches the value.
+ * @param {string}            [props.className]
+ */
+export default function SelectMenuControl({
+	id,
+	label,
+	value,
+	groups,
+	onChange,
+	disabled = false,
+	placeholder = '',
+	className = '',
+}) {
+	const [open, setOpen] = useState(false);
+	const visibleGroups = groups.filter((group) => group.options.length > 0);
+	const current = findOption(visibleGroups, value);
+	const currentLabel =
+		current?.label ||
+		placeholder ||
+		__('Select option', 'modula-best-grid-gallery');
+
+	const renderItem = (option) => (
+		<MenuItem
+			key={option.value}
+			checked={option.value === value}
+			icon={option.icon}
+			disabled={option.disabled === true}
+			badge={
+				option.badge ? (
+					<span className="modula-settings-editor__select-menu-hint">
+						{option.badge}
+					</span>
+				) : null
+			}
+			onSelect={() => onChange(option.value)}
+		>
+			{option.label}
+		</MenuItem>
+	);
+
+	return (
+		<div
+			className={['modula-settings-editor__select-menu', className]
+				.filter(Boolean)
+				.join(' ')}
+		>
+			<Menu
+				open={open && !disabled}
+				onOpenChange={setOpen}
+				label={label}
+				trigger={(triggerProps) => (
+					<button
+						{...triggerProps}
+						id={id}
+						type="button"
+						className="modula-settings-editor__select-menu-trigger"
+						disabled={disabled}
+						aria-label={sprintf(
+							/* translators: 1: setting name, 2: chosen option. */
+							__('%1$s: %2$s', 'modula-best-grid-gallery'),
+							label,
+							currentLabel
+						)}
+					>
+						{current?.icon ? (
+							<span
+								className="modula-settings-editor__select-menu-icon"
+								aria-hidden="true"
+							>
+								{current.icon}
+							</span>
+						) : null}
+						<span className="modula-settings-editor__select-menu-value">
+							{currentLabel}
+						</span>
+						<Icon
+							icon={chevronDown}
+							size={18}
+							className="modula-settings-editor__select-menu-chevron"
+						/>
+					</button>
+				)}
+			>
+				{visibleGroups.map((group) =>
+					group.label ? (
+						<MenuGroup key={group.id} label={group.label}>
+							{group.options.map(renderItem)}
+						</MenuGroup>
+					) : (
+						<Fragment key={group.id}>
+							{group.options.map(renderItem)}
+						</Fragment>
+					)
+				)}
+			</Menu>
+		</div>
+	);
+}

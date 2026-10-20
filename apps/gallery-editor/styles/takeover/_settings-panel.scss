@@ -267,7 +267,7 @@
 		padding: $mod-space-12 $mod-se-gut;
 		border-bottom: 1px solid var(--mod-se-line-soft);
 
-		&:has(.modula-ui-switch__help),
+		&:has(.modula-settings-editor__field-help),
 		&:has(.modula-settings-editor__field-toggle-foot) {
 			grid-template-rows: auto auto;
 			row-gap: $mod-space-8;
@@ -292,19 +292,21 @@
 		 */
 		.modula-settings-editor__field-control-col--toggle-inline,
 		.modula-settings-editor__field-control-col--toggle-inline>[id^='modula-field-'],
-		.modula-settings-editor__toggle-end,
-		.modula-ui-switch {
+		.modula-settings-editor__toggle-end {
 			display: contents;
 		}
 
-		.modula-ui-switch__control-wrap {
+		// The 44px hit target overhangs the row so the 22px track lines up
+		// with the label's first line.
+		.modula-admin-toggle {
 			grid-column: 2;
 			grid-row: 1;
 			justify-self: end;
 			align-self: start;
+			margin-block: -11px;
 		}
 
-		.modula-ui-switch__help {
+		.modula-settings-editor__field-help {
 			grid-column: 1 / -1;
 			grid-row: 2;
 			margin: 0;
@@ -490,38 +492,8 @@
 		color: var(--mod-se-ink);
 	}
 
-	.modula-ui-tabs {
+	.modula-settings-editor__device-switch {
 		margin-bottom: $mod-space-4;
-	}
-
-	/*
-	 * Nested field chrome: height only on the control element — never on wrappers
-	 * that also hold help text (clips help onto the next row label).
-	 */
-	.modula-ui-text-input,
-	.modula-ui-select,
-	.modula-ui-slider,
-	.modula-settings-editor__tuple3-device-tabs {
-		height: auto;
-		min-height: 0;
-		max-height: none;
-		overflow: visible;
-	}
-
-	.modula-ui-slider__number,
-	.modula-ui-text-input__field,
-	.modula-ui-select__field {
-		min-height: 28px;
-		height: 28px;
-		border-color: var(--mod-se-line) !important;
-		background: var(--mod-se-surface) !important;
-		color: var(--mod-se-ink) !important;
-	}
-
-	.modula-settings-editor__tuple3-device-tabs {
-		.modula-ui-tabs {
-			margin-bottom: 0;
-		}
 	}
 
 	.modula-settings-editor__inline-field-label {
@@ -560,6 +532,11 @@
 	padding: $mod-space-8 $mod-se-gut;
 	background: var(--mod-se-chrome-2);
 	color: var(--mod-se-ink-3);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	line-height: 1.3;
+	text-transform: uppercase;
 }
 
 .modula-settings-panel__section-body {
@@ -589,26 +566,154 @@
 	color: var(--mod-se-ink-3);
 }
 
-.modula-settings-panel__drill-row {
-	/* shared-ui SettingsRow; panel just scopes if needed */
-	padding-left: $mod-se-gut;
-	padding-right: $mod-se-gut;
+/*
+ * Hub field row (SettingsPanelFieldRow): label line, then the control —
+ * beside it (toggle, colour, short select) or under it (segmented, menu
+ * select, position).
+ */
+.modula-settings-panel__field-row {
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: $mod-space-16;
+	row-gap: $mod-space-8;
+	min-height: 52px;
+	padding: $mod-space-10 $mod-se-gut;
+	border-bottom: 1px solid var(--mod-se-line-soft);
+	color: var(--modula-admin-ink);
 
-	/*
-	 * SettingsRow copy defaults to baseline — fine for text-only values, but a
-	 * color swatch in the Style summary sits above the label midline.
-	 */
-	.modula-ui-settings-row__copy {
-		align-items: center;
+	&.is-stacked {
+		flex-direction: column;
+		align-items: stretch;
+		padding-block: $mod-space-12;
 	}
 
-	.modula-ui-settings-row__value {
-		display: inline-flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 0;
-		min-width: 0;
+	/* Beat `__app[data-appearance=dark] .field-label` (metabox secondary ink). */
+	.modula-settings-editor__app[data-appearance] & .modula-settings-editor__field-label {
+		color: inherit;
+	}
+}
+
+.modula-settings-panel__field-label-line {
+	display: flex;
+	flex: 1 1 0;
+	align-items: center;
+	gap: $mod-space-4;
+	min-width: 0;
+}
+
+.modula-settings-panel__field-control {
+	flex: 0 1 auto;
+	min-width: 0;
+
+	.is-inline > & .modula-admin-field {
+		width: auto;
+		min-width: 150px;
+		max-width: 190px;
+	}
+
+	.is-stacked > & {
+		width: 100%;
+	}
+
+	// An open colour panel takes the whole row under the label.
+	.is-inline > &:has(.modula-admin-color.is-open) {
+		flex-basis: 100%;
+	}
+}
+
+/*
+ * Drill row: label · value summary · chevron. The whole row is the hit
+ * button (under the content); the reset dot sits above it.
+ */
+.modula-settings-panel__drill-row {
+	position: relative;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: $mod-space-8;
+	min-height: 52px;
+	padding: 0 $mod-se-gut;
+	border-bottom: 1px solid var(--mod-se-line-soft);
+	color: var(--modula-admin-ink);
+
+	&.is-disabled {
+		opacity: var(--modula-admin-disabled-opacity);
+	}
+
+	&:hover:not(.is-disabled) {
+		background: var(--modula-admin-surface-sunken);
+	}
+}
+
+.modula-settings-panel__drill-hit {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid var(--modula-admin-ink);
+		outline-offset: -2px;
+	}
+}
+
+.modula-settings-panel__drill-copy {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: space-between;
+	gap: $mod-space-8;
+	min-width: 0;
+	// Clicks fall through to the hit button; the reset dot opts back in.
+	pointer-events: none;
+
+	.modula-settings-editor__field-reset {
+		pointer-events: auto;
+	}
+}
+
+.modula-settings-panel__drill-label-line {
+	display: flex;
+	align-items: center;
+	gap: $mod-space-4;
+	min-width: 0;
+}
+
+.modula-settings-panel__drill-label {
+	min-width: 0;
+	font-size: var(--modula-admin-text-control);
+	font-weight: 500;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+.modula-settings-panel__drill-value {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	min-width: 0;
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-caption);
+}
+
+.modula-settings-panel__drill-chevron {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	flex-shrink: 0;
+	color: var(--modula-admin-ink-soft);
+	pointer-events: none;
+
+	svg {
+		fill: currentColor;
 	}
 }
 
@@ -682,117 +787,9 @@
 		margin-bottom: 0;
 	}
 
-	.modula-ui-select {
+	.modula-admin-field,
+	.modula-settings-editor__select-menu {
 		width: 100%;
-	}
-
-	.modula-ui-menu-select {
-		width: 100%;
-	}
-
-	.modula-ui-select__field {
-		width: 100%;
-		max-width: 100%;
-		height: $mod-space-34 !important;
-		min-height: $mod-space-34 !important;
-		line-height: #{$mod-space-34 - $mod-space-2} !important;
-		padding: 0 36px 0 12px !important;
-		font-size: 13px !important;
-		border-color: var(--mod-se-line) !important;
-		background: var(--mod-se-surface) !important;
-		color: var(--mod-se-ink) !important;
-	}
-
-	.modula-ui-select__caret {
-		border-color: var(--mod-se-ink-3);
-	}
-}
-
-.modula-settings-panel__toggle-row {
-	padding-left: $mod-se-gut;
-	padding-right: $mod-se-gut;
-	align-items: start;
-
-	/* First-line dirty: row is start-aligned, so 50% would sit below the label. */
-	.modula-ui-settings-row__dirty {
-		top: calc(#{$mod-space-12} + 0.7em);
-		margin-top: 0;
-		transform: translateY(-50%);
-	}
-
-	.modula-ui-settings-row__copy {
-		align-items: flex-start;
-	}
-
-	.modula-ui-settings-row__label-cluster {
-		align-items: flex-start;
-	}
-
-	/* Beat `__app[data-appearance=dark] .field-label` (metabox secondary ink). */
-	.modula-settings-editor__app[data-appearance] & .modula-settings-editor__field-label {
-		color: inherit;
-		font-size: inherit;
-		font-weight: inherit;
-		line-height: inherit;
-	}
-
-	.modula-ui-settings-row__end {
-		width: auto;
-		min-width: 40px;
-		height: auto;
-		justify-content: flex-end;
-		gap: 0;
-		flex-shrink: 0;
-		align-self: start;
-	}
-
-	.modula-settings-panel__switch {
-		display: inline-flex;
-		flex-direction: row;
-		align-items: center;
-	}
-
-	.modula-ui-switch.has-status .modula-ui-switch__control-wrap {
-		gap: $mod-space-8;
-	}
-
-	.modula-ui-switch__help {
-		display: none;
-	}
-
-	&.modula-settings-panel__toggle-row--has-help {
-		align-items: start;
-
-		.modula-ui-settings-row__end {
-			/* Keep On/Off + switch on the label row, not centered against help. */
-			margin-top: 2px;
-		}
-
-		.modula-ui-settings-row__help {
-			display: flex;
-			align-items: flex-start;
-			gap: $mod-space-8;
-			margin-top: $mod-space-2;
-			color: var(--mod-se-ink-3);
-
-			&::before {
-				content: 'i';
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				flex-shrink: 0;
-				box-sizing: border-box;
-				width: 14px;
-				height: 14px;
-				margin-top: 2px;
-				border: 1px solid currentColor;
-				border-radius: 50%;
-				font-size: 10px;
-				font-weight: 600;
-				font-style: italic;
-				line-height: 1;
-			}
-		}
 	}
 }
 
@@ -839,20 +836,6 @@
 
 	.modula-ui-segmented {
 		width: 100%;
-	}
-}
-
-.modula-settings-panel__position-grid-row {
-	padding: $mod-space-12 $mod-se-gut;
-	border-bottom: 1px solid var(--mod-se-line);
-
-	.modula-settings-editor__position-grid {
-		width: 100%;
-		align-items: flex-start;
-	}
-
-	.modula-settings-editor__field-help {
-		display: none;
 	}
 }
 

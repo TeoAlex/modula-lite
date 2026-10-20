@@ -3,9 +3,9 @@
  */
 
 import { asGalleryItemList } from 'gallery-shared/preview';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useMemo, useState } from '@wordpress/element';
-import { Button, Chip, TextInput } from 'shared-ui';
+import { Button, Chip, TextInput } from 'admin-ui';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { buildFilterImageUsageCounts } from '../../utils/filterImageUsageCounts';
 import { getGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
@@ -221,6 +221,9 @@ export default function FilterNameListControl({
 							);
 						}
 
+						const chipName =
+							label ||
+							__('Filter name', 'modula-best-grid-gallery');
 						return (
 							<span
 								key={`filter-chip-${i}`}
@@ -228,9 +231,9 @@ export default function FilterNameListControl({
 								role="listitem"
 							>
 								<Chip
-									count={imageCount}
+									className="modula-settings-editor__filter-name-list-chip"
 									disabled={disabled}
-									dismissLabel={
+									removeLabel={
 										label
 											? sprintf(
 													/* translators: %s: filter label */
@@ -245,28 +248,41 @@ export default function FilterNameListControl({
 													'modula-best-grid-gallery'
 												)
 									}
-									onClick={
-										disabled
-											? undefined
-											: () => setEditingIndex(i)
-									}
-									onDismiss={
+									onRemove={
 										disabled ? undefined : () => removeAt(i)
 									}
 								>
-									{label ||
-										__(
-											'Filter name',
-											'modula-best-grid-gallery'
+									<button
+										type="button"
+										className="modula-settings-editor__filter-name-list-chip-edit"
+										disabled={disabled}
+										aria-label={sprintf(
+											/* translators: 1: filter label, 2: number of images with it. */
+											_n(
+												'Rename filter %1$s (%2$d image)',
+												'Rename filter %1$s (%2$d images)',
+												imageCount,
+												'modula-best-grid-gallery'
+											),
+											chipName,
+											imageCount
 										)}
+										onClick={() => setEditingIndex(i)}
+									>
+										{chipName}
+										<span
+											className="modula-settings-editor__filter-name-list-chip-count"
+											aria-hidden="true"
+										>
+											{imageCount}
+										</span>
+									</button>
 								</Chip>
 							</span>
 						);
 					})}
 					<Button
-						type="button"
 						variant="ghost"
-						mini
 						className="modula-settings-editor__filter-name-list-add-chip"
 						disabled={disabled}
 						onClick={addRow}
@@ -277,9 +293,7 @@ export default function FilterNameListControl({
 			)}
 			{showEmptyState ? (
 				<Button
-					type="button"
 					variant="ghost"
-					mini
 					className="modula-settings-editor__filter-name-list-add-chip"
 					disabled={disabled}
 					onClick={addRow}

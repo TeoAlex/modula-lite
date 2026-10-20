@@ -1,0 +1,255 @@
+// Settings fields on admin-ui (ADR 0050): the scope root, the row chrome
+// around every control (label, reset dot, help, error) and the few controls
+// the editor composes from admin-ui primitives (menu select, dimensions,
+// media summary, filter chips). Colours come from admin-ui tokens only, so
+// light and dark follow AdminUiRoot.
+
+// AdminUiScope's root never takes part in layout (see AdminUiScope.jsx).
+// The canvas draws the editor denser than the Settings page: 32px fields,
+// full-width controls in the 400px panel.
+.modula-admin-ui.modula-settings-editor__admin-ui-scope {
+	--modula-admin-control-height: 32px;
+	--modula-admin-field-width: 100%;
+	display: contents;
+	font-size: var(--modula-admin-text-control);
+	line-height: 1.4;
+}
+
+.modula-admin-ui {
+
+	.modula-settings-editor__field-label,
+	.modula-settings-editor__inline-field-label {
+		color: var(--modula-admin-ink);
+		font-size: var(--modula-admin-text-control);
+		font-weight: 500;
+	}
+
+	.modula-settings-editor__field-reset {
+		margin-left: auto;
+	}
+
+	.modula-settings-editor__field-help,
+	.modula-settings-editor__segmented-enum-hint,
+	.modula-settings-editor__action-button-hint {
+		margin: 6px 0 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+		line-height: 1.45;
+	}
+
+	.modula-settings-editor__field-error {
+		margin: 6px 0 0;
+		color: var(--modula-admin-danger);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	.modula-settings-editor__toggle-end {
+		align-items: center;
+		gap: 8px;
+	}
+
+	.modula-settings-editor__toggle-label {
+		color: var(--modula-admin-ink-soft);
+		font-size: var(--modula-admin-text-caption);
+	}
+
+	// A colour row opens its panel under the swatch, across the row.
+	.modula-admin-color.is-open {
+		width: 100%;
+	}
+
+	.modula-settings-editor__code-textarea {
+		font-family: var(--modula-admin-font-mono);
+		font-size: var(--modula-admin-text-mono);
+	}
+
+	.modula-settings-editor__device-switch {
+		align-self: flex-start;
+	}
+
+	.modula-settings-editor__dimensions {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.modula-settings-editor__dimensions-item {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	.modula-settings-editor__dimensions-label {
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-caption);
+	}
+
+	.modula-settings-editor__password-visibility-toggle {
+		flex-shrink: 0;
+		width: var(--modula-admin-control-height);
+		padding: 0;
+	}
+
+	.modula-settings-editor__license-tiles img {
+		display: block;
+		max-width: 100%;
+		height: 24px;
+		object-fit: contain;
+	}
+
+	.modula-settings-editor__position-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+}
+
+// Select drawn as a menu button (SelectMenuControl): the trigger keeps the
+// look of admin-ui's Select.
+.modula-admin-ui .modula-settings-editor__select-menu {
+	position: relative;
+	width: 100%;
+}
+
+.modula-admin-ui .modula-settings-editor__select-menu-trigger {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	height: var(--modula-admin-control-height);
+	margin: 0;
+	padding: 0 8px 0 12px;
+	border: 1px solid var(--modula-admin-border-field);
+	border-radius: var(--modula-admin-radius-sm);
+	background: var(--modula-admin-surface);
+	color: var(--modula-admin-ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+
+	&:focus-visible {
+		border-color: var(--modula-admin-ink);
+		outline: 2px solid transparent;
+		box-shadow: var(--modula-admin-focus-field);
+	}
+
+	&:disabled {
+		opacity: var(--modula-admin-disabled-opacity);
+		cursor: default;
+	}
+
+	&[aria-expanded="true"] {
+		border-color: var(--modula-admin-ink);
+	}
+}
+
+.modula-admin-ui .modula-settings-editor__select-menu-icon {
+	display: inline-flex;
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+
+	svg {
+		width: 100%;
+		height: 100%;
+	}
+}
+
+.modula-admin-ui .modula-settings-editor__select-menu-value {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.modula-admin-ui .modula-settings-editor__select-menu-chevron {
+	flex-shrink: 0;
+	fill: var(--modula-admin-ink-soft);
+}
+
+.modula-admin-ui .modula-settings-editor__select-menu-hint {
+	margin-left: auto;
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-caption);
+	white-space: nowrap;
+}
+
+// Image edit "This file" summary (MediaAttachmentControl variant="summary").
+.modula-admin-ui .modula-settings-editor__media-summary {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.modula-admin-ui .modula-settings-editor__media-summary-thumb {
+	display: block;
+	flex: 0 0 auto;
+	width: 72px;
+	height: 72px;
+	border-radius: var(--modula-admin-radius-sm);
+	background: var(--modula-admin-surface-segment);
+	object-fit: cover;
+}
+
+.modula-admin-ui .modula-settings-editor__media-summary-body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.modula-admin-ui .modula-settings-editor__media-summary-title,
+.modula-admin-ui .modula-settings-editor__media-summary-meta {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.modula-admin-ui .modula-settings-editor__media-summary-title {
+	font-weight: 600;
+}
+
+.modula-admin-ui .modula-settings-editor__media-summary-meta {
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-caption);
+	font-variant-numeric: tabular-nums;
+}
+
+.modula-admin-ui .modula-settings-editor__media-summary-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 12px;
+
+	> * {
+		flex: 1 1 0;
+	}
+}
+
+// Gallery filter chips: the name renames, the cross removes.
+.modula-admin-ui .modula-settings-editor__filter-name-list-chip-edit {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+
+	&:disabled {
+		cursor: default;
+	}
+}
+
+.modula-admin-ui .modula-settings-editor__filter-name-list-chip-count {
+	color: var(--modula-admin-ink-muted);
+	font-variant-numeric: tabular-nums;
+}

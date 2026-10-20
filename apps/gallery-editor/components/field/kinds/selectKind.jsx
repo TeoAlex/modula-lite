@@ -1,10 +1,13 @@
-import { Select, MenuSelect } from 'shared-ui';
+import { __ } from '@wordpress/i18n';
+import { Select } from 'admin-ui';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { gateLockHint, resolveProGateLock } from '../../../logic/proGateLock';
 import { isNil } from '../../../logic/isNil';
+import SelectMenuControl from '../SelectMenuControl';
+import { ControlHelp, describedByHelp } from './ControlHelp';
 
-/** Option count above which selects use MenuSelect (and panel rows stack the label). */
+/** Option count above which selects use the menu (and panel rows stack the label). */
 export const MENU_SELECT_OPTION_THRESHOLD = 4;
 
 /**
@@ -30,6 +33,7 @@ export function shouldUseMenuSelect(field) {
  * @param {Object}           ctx
  * @param {Object}           [ctx.field]
  * @param {Object}           ctx.control
+ * @param {string}           ctx.controlId
  * @param {*}                ctx.value
  * @param {Function}         ctx.onChange
  * @param {boolean}          ctx.disabled
@@ -39,6 +43,7 @@ export function shouldUseMenuSelect(field) {
 function renderSelectControl({
 	field,
 	control,
+	controlId,
 	value,
 	onChange,
 	disabled,
@@ -152,34 +157,43 @@ function renderSelectControl({
 			? field.editorLabel.trim()
 			: typeof control.ariaLabel === 'string' && control.ariaLabel.trim()
 				? control.ariaLabel.trim()
-				: 'Select option';
+				: __('Select option', 'modula-best-grid-gallery');
 
 	if (shouldUseMenuSelect(field)) {
 		return (
-			<MenuSelect
-				value={v}
-				options={opts}
-				groups={menuGroups}
-				onChange={onChange}
-				disabled={disabled}
-				help={help}
-				listLabel={listLabel}
-			/>
+			<>
+				<SelectMenuControl
+					id={controlId}
+					label={listLabel}
+					value={v}
+					groups={menuGroups ?? [{ id: 'default', options: opts }]}
+					onChange={onChange}
+					disabled={disabled}
+				/>
+				<ControlHelp help={help} controlId={controlId} />
+			</>
 		);
 	}
 
 	return (
-		<Select
-			value={v}
-			options={opts.map((opt) => ({
-				value: opt.value,
-				label: opt.badge ? `${opt.label} — ${opt.badge}` : opt.label,
-				disabled: opt.disabled,
-			}))}
-			onChange={onChange}
-			disabled={disabled}
-			help={help}
-		/>
+		<>
+			<Select
+				id={controlId}
+				width="full"
+				value={v}
+				options={opts.map((opt) => ({
+					value: opt.value,
+					label: opt.badge
+						? `${opt.label} — ${opt.badge}`
+						: opt.label,
+					disabled: opt.disabled,
+				}))}
+				onChange={onChange}
+				disabled={disabled}
+				aria-describedby={describedByHelp(controlId, help)}
+			/>
+			<ControlHelp help={help} controlId={controlId} />
+		</>
 	);
 }
 
