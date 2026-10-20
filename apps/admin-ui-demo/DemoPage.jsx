@@ -43,6 +43,110 @@ import {
 	RangeStates,
 	TokenPickerStates,
 } from './PickerDemos';
+import {
+	AccordionStates,
+	ChipStates,
+	ColorFieldStates,
+	DeviceSwitchStates,
+	MenuStates,
+	PlanBadgeStates,
+	PositionPadStates,
+	PresetTilesStates,
+	ResetButtonStates,
+	UndoToastStates,
+	UnitInputStates,
+	UnitRangeStates,
+} from './EditorDemos';
+
+/**
+ * The gallery editor's primitives, grouped after the Settings controls.
+ * Each is new for the editor redesign and awaits approval here.
+ */
+function EditorSections() {
+	return (
+		<>
+			<header className="modula-admin-demo__group">
+				<h2 className="modula-admin-demo__title">Editor primitives</h2>
+				<p className="modula-admin-demo__intro">
+					New for the gallery editor redesign (“1 · Editor” artboard),
+					for approval before the editor uses them.
+				</p>
+			</header>
+			<DemoSection
+				title="Range with unit box"
+				description="The value and a unit menu in a box after the slider. Changing the unit only reports it; the editor converts the value."
+			>
+				<UnitRangeStates />
+			</DemoSection>
+			<DemoSection
+				title="Number with unit"
+				description="Typed number and unit menu in one field (Gallery width)."
+			>
+				<UnitInputStates />
+			</DemoSection>
+			<DemoSection
+				title="Device switch"
+				description="Segmented with icon-only options, for per-device values. Each icon is named and has a tooltip."
+			>
+				<DeviceSwitchStates />
+			</DemoSection>
+			<DemoSection
+				title="Color"
+				description="Swatch button; it opens presets, a hex field, Custom (the browser’s picker) and opacity under it. Escape in the panel closes it."
+			>
+				<ColorFieldStates />
+			</DemoSection>
+			<DemoSection
+				title="Preset tiles"
+				description="One-of-several tiles, as pressed buttons. A locked tile stays clickable and shows its PRO pill; the editor opens the upsell."
+			>
+				<PresetTilesStates />
+			</DemoSection>
+			<DemoSection
+				title="Plan and PRO pills"
+				description="PlanBadge gains the editor’s PRO tones and a lock; with onClick it is a button."
+			>
+				<PlanBadgeStates />
+			</DemoSection>
+			<DemoSection
+				title="Reset dot"
+				description="Marks a changed value or section; hover or keyboard focus turns it into a cross."
+			>
+				<ResetButtonStates />
+			</DemoSection>
+			<DemoSection
+				title="Menu and popover"
+				description="Anchored under the trigger. Arrow keys, Home and End move through a menu; Escape closes and returns focus to the trigger; a click outside or Tab closes."
+			>
+				<MenuStates />
+			</DemoSection>
+			<DemoSection
+				title="Chip"
+				description="A pill with an optional remove button (filters)."
+			>
+				<ChipStates />
+			</DemoSection>
+			<DemoSection
+				title="Accordion sections"
+				description="“More settings”: each heading button expands its section in place. The reset dot and the PRO pill sit in the header."
+			>
+				<AccordionStates />
+			</DemoSection>
+			<DemoSection
+				title="Position pad"
+				description="Watermark position: nine places on the image, as a radio group. The canvas drags freely, but the stored value is one of nine places, so the pad snaps to them."
+			>
+				<PositionPadStates />
+			</DemoSection>
+			<DemoSection
+				title="Toast with Undo"
+				description="Stays 8 s, and waits while hovered or focused. Undo dismisses it."
+			>
+				<UndoToastStates />
+			</DemoSection>
+		</>
+	);
+}
 
 const LICENSES = [
 	{ value: 'none', label: 'None' },
@@ -842,6 +946,7 @@ export function DemoPage() {
 					</DemoState>
 				</DemoStates>
 			</DemoSection>
+			<EditorSections />
 		</AdminUiRoot>
 	);
 }

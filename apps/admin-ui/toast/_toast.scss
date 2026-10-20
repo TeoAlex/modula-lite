@@ -1,3 +1,5 @@
+@use '../styles/mixins';
+
 // Fixed to the viewport, above wp-admin content but below its admin bar.
 .modula-admin-toast-region {
 	position: fixed;
@@ -24,5 +26,25 @@
 	// from confirmations.
 	&.is-error {
 		background: var(--modula-admin-danger);
+	}
+}
+
+// Undo: underlined bold text on the toast.
+.modula-admin-toast__action {
+	@include mixins.button-reset;
+	display: flex;
+	align-items: center;
+	height: 32px;
+	margin: 0 -8px 0 4px;
+	padding: 0 8px;
+	border-radius: var(--modula-admin-radius-sm);
+	color: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 0;
 	}
 }

@@ -49,6 +49,93 @@
 	background-repeat: no-repeat;
 }
 
+// The unit menu after a number: plain dotted-underlined text, with
+// wp-admin's select chrome and arrow removed.
+.modula-admin-unit-select {
+	min-height: 24px;
+	margin: 0;
+	padding: 2px 4px;
+	border: 0;
+	border-radius: var(--modula-admin-radius-sm);
+	background: none;
+	box-shadow: none;
+	color: var(--modula-admin-ink-soft);
+	font-size: var(--modula-admin-text-control);
+	line-height: 1.4;
+	text-decoration: underline dotted;
+	text-underline-offset: 3px;
+	cursor: pointer;
+	appearance: none;
+
+	&:focus {
+		box-shadow: none;
+		color: var(--modula-admin-ink);
+	}
+
+	&:focus-visible {
+		@include mixins.focus-ring;
+		outline-offset: 1px;
+	}
+
+	&:disabled {
+		background: none;
+		cursor: default;
+	}
+
+	&:hover:not(:disabled) {
+		background: var(--modula-admin-surface-segment);
+		color: var(--modula-admin-ink);
+	}
+}
+
+// Number and unit in one bordered field (UnitInput). The box takes the
+// field look; the number inside is unstyled.
+.modula-admin-unit-input {
+	@include mixins.field;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	width: 100%;
+	height: var(--modula-admin-control-height);
+	padding-right: 6px;
+
+	&:focus-within {
+		@include mixins.field-focus;
+	}
+
+	&.is-invalid {
+		border-color: var(--modula-admin-danger);
+	}
+
+	&.is-disabled {
+		opacity: var(--modula-admin-disabled-opacity);
+	}
+}
+
+.modula-admin-unit-input__number {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+
+	&:focus {
+		outline: none;
+		box-shadow: none;
+	}
+
+	&:disabled {
+		background: none;
+		color: inherit;
+	}
+}
+
 .modula-admin-select {
 	@include mixins.field;
 	@include select-chevron;

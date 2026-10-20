@@ -1,0 +1,52 @@
+@use '../styles/mixins';
+
+.modula-admin-menu__item {
+	@include mixins.list-button;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+	padding: 0 14px;
+	color: var(--modula-admin-ink);
+	font-size: var(--modula-admin-text-control);
+
+	&:focus {
+		@include mixins.list-hover;
+	}
+
+	&:disabled {
+		opacity: var(--modula-admin-disabled-opacity);
+		cursor: default;
+
+		&:hover {
+			background: none;
+		}
+	}
+}
+
+.modula-admin-menu__icon {
+	display: flex;
+	color: var(--modula-admin-ink-muted);
+}
+
+.modula-admin-menu__label {
+	flex-grow: 1;
+}
+
+.modula-admin-menu__check {
+	display: flex;
+}
+
+.modula-admin-menu__group + .modula-admin-menu__group {
+	margin-top: 4px;
+	padding-top: 4px;
+	border-top: 1px solid var(--modula-admin-border-divider);
+}
+
+.modula-admin-menu__group-label {
+	padding: 8px 14px 4px;
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-caption);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}

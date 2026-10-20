@@ -1,8 +1,8 @@
 # Modula admin UI
 
-The design language of Modula's redesigned site-wide admin screens, starting with Modula Settings. It is separate from Shared UI, which stays the gallery and albums editor design system ([ADR 0046](../../docs/adr/0046-admin-ui-library-separate-from-shared-ui.md)). Do not import between the two.
+The design language of Modula's redesigned admin screens, starting with Modula Settings, and of the gallery editor as it is rebuilt ([ADR 0050](../../docs/adr/0050-admin-ui-is-the-one-design-system.md)). Import nothing from Shared UI.
 
-Source of truth: the "Modula Layout Panel Redesign" canvas. The Settings artboard is the reference; extend this library when other artboards are redesigned instead of styling screens locally.
+Source of truth: the "Modula Layout Panel Redesign" canvas. The Settings artboard is the reference for the site-wide screens and "1 · Editor" for the editor primitives; extend this library when other artboards are redesigned instead of styling screens locally.
 
 ## Use
 
@@ -23,25 +23,34 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `AdminUiRoot` | Page container that scopes the tokens |
 | `Toggle` | Switch (`role="switch"`), 44px hit target |
 | `Checkbox` | Native checkbox; `bordered` for the chip style |
-| `Segmented` | One-of-several pressed buttons; name the group. An option's `count` follows its label, as "(24)" |
+| `Segmented` | One-of-several pressed buttons; name the group. An option's `count` follows its label, as "(24)"; an option with an `icon` shows only the icon, named by its label (device switch: `DesktopIcon`, `TabletIcon`, `PhoneIcon`) |
 | `TextInput`, `Select`, `Textarea` | Fields with an `error` message wired to `aria-describedby` |
+| `UnitInput` | Typed number and a unit menu in one field (gallery width); `unitLabel` names the menu |
 | `Button` | `primary`, `secondary`, `ghost` (plain text action), `danger`, `link` (underlined text action); `href` renders a link |
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |
 | `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
-| `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade |
+| `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade. `PlanBadge` is also the editor's PRO pill: `tone="outline"` (section header) or `"solid"` (locked setting), `lock` adds the lock icon, and with `onClick` it is a button (the upsell) |
 | `AdminPage`, `PageHeader` | Page with header, nav column and content; without `nav` the content is the single column; `lead` goes above the section title; `tabs` goes under the header. The header shows the save state and Save when given a `saveState`; without one (controls that save at once) it shows only the title and its children |
 | `PageTabs` | Tab row of links to Getting Started, About us, Partners and Extensions (its own list of the four pages); `current` names the page shown, marked `aria-current="page"`. Full page loads, not the in-page `Tabs`. Pass it as `AdminPage`'s `tabs` |
 | `Nav`, `NavHeading`, `NavItem` | Section navigation; the current item has `aria-current="page"` |
 | `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
-| `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s) |
+| `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s). An `action` (`{ label, onClick }`, Undo) adds a button; the toast then stays 8s, waits while hovered or focused, and goes when the action is used |
 | `ConfirmDialog` | Modal `<dialog>` before a destructive action: title, consequence, Cancel and the action. Focus starts on Cancel and returns where it was; Escape cancels |
 | `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track; `aside` puts a note at the end of the tab line |
 | `ExpandableRow` | Card row whose button (`aria-expanded`) reveals more settings |
 | `IconNote` | Help or status line led by an info icon, for row help and card notes |
 | `Matrix` | Checkbox grid with row and column headers, disabled and not-applicable cells and "Show N more" |
 | `ImagePicker` | Thumbnail (or empty frame) with Choose / Replace and Remove; the caller opens the media library |
-| `Range` | Slider with its value and unit read out after it |
+| `Range` | Slider with its value and unit read out after it. With `units` the readout is the editor's unit box (value and a unit menu); the caller converts the value when the unit changes |
 | `TokenPicker` | Removable chips plus a search combobox whose results add one; the caller searches |
+| `Chip` | Pill with a label and, with `onRemove`, a remove button named by `removeLabel` |
+| `ColorField` | Swatch button (`aria-expanded`) that opens preset swatches, a hex field, the browser's picker and opacity under it; the value is the stored CSS colour (hex, or `rgba()` when translucent). Escape closes the panel. The caller owns `open` and passes `presets` |
+| `PresetTiles` | One-of-several tiles (pressed buttons) in 2–4 columns, each with an optional preview, description line and badge; name the group |
+| `ResetButton` | The reset dot: marks a change and becomes a cross on hover or focus; `label` names it ("Reset Lightbox to defaults") |
+| `Popover` | Panel anchored under its trigger (`trigger` receives the props to spread on the button). Focus moves in; Escape closes and returns focus; a click outside or Tab closes. `usePopoverClose` closes it from inside |
+| `Menu`, `MenuGroup`, `MenuItem` | Menu button's menu on `Popover`: arrow keys, Home and End; an item with `checked` is a `menuitemradio`; choosing closes and returns focus |
+| `Accordion`, `AccordionSection` | "More settings" sections that expand in place: heading button (`aria-expanded`) with title, `badge` and chevron; `onReset` adds the reset dot beside it |
+| `PositionPad` | Nine places on an image (watermark position) as a radio group; arrow keys move and choose, the `mark` sits in the chosen place |
 | `Notice` | Tinted message inside a card: `warning` (amber) or `error` |
 | `Steps` | Numbered instructions; each child is one step |
 | `Disclosure` | Text button with a chevron that shows or hides the content under it (`aria-expanded`) |
