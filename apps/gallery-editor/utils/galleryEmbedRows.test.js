@@ -48,6 +48,31 @@ describe('buildGalleryEmbedRows', () => {
 		]);
 	});
 
+	it('skips malformed PHP rows', () => {
+		const rows = buildGalleryEmbedRows(89, [
+			PHP_ROWS[0],
+			null,
+			{ id: 'modula_download', label: 'Download button' },
+			PHP_ROWS[1],
+		]);
+
+		expect(rows.map((row) => row.id)).toEqual([
+			'shortcode',
+			'php',
+			'modula_link',
+		]);
+	});
+
+	it('escapes quotes in the PHP call', () => {
+		const [, php] = buildGalleryEmbedRows(89, [
+			{ id: 'modula', label: 'Embed', code: "[modula id='89']" },
+		]);
+
+		expect(php.code).toBe(
+			"<?php echo do_shortcode( '[modula id=\\'89\\']' ); ?>"
+		);
+	});
+
 	it('keeps the extra rows and their codes, with editor copy for Modula Link', () => {
 		const rows = buildGalleryEmbedRows(89, PHP_ROWS);
 

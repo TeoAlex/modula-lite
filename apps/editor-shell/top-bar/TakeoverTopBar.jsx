@@ -43,19 +43,19 @@ import { backIcon } from './topBarIcons';
  */
 
 /**
- * @param {Object}                                       props
- * @param {TopBarLabels}                                 props.labels
- * @param {string}                                       props.backUrl          Listing destination of the back link.
- * @param {boolean}                                      props.canEditTitle     False until the document exists.
- * @param {string}                                       props.title
- * @param {(title: string) => void}                      props.onTitleChange    Receives a saved rename.
- * @param {(value: string) => void}                      [props.onTitleCommit]  Persists a saved rename.
- * @param {boolean}                                      [props.titleDisabled]
- * @param {{ status: string, errorMessage?: string }}    props.saveStatus
- * @param {import('./TopBarHistory').EditorHistory|null} [props.history]        Undo stack; omitted for a document without one.
- * @param {import('./TopBarHistory').HistoryLabels|null} [props.historyLabels]  History scope wording; required with `history`.
- * @param {EmbedInput|null}                              [props.embed]          Omitted before the document exists.
- * @param {DocumentStatusInput|null}                     [props.documentStatus] Omitted when the user cannot change status.
+ * @param {Object}                                           props
+ * @param {TopBarLabels}                                     props.labels
+ * @param {string}                                           props.backUrl          Listing destination of the back link.
+ * @param {boolean}                                          props.canEditTitle     False until the document exists.
+ * @param {string}                                           props.title
+ * @param {(title: string) => void}                          props.onTitleChange    Receives a saved rename.
+ * @param {(value: string) => void}                          [props.onTitleCommit]  Persists a saved rename.
+ * @param {boolean}                                          [props.titleDisabled]
+ * @param {{ status: string, errorMessage?: string }}        props.saveStatus
+ * @param {import('../history/editorHistory').EditorHistory} [props.history]        Undo stack; omitted for a document without one.
+ * @param {import('../history/editorHistory').HistoryLabels} [props.historyLabels]  History scope wording; required with `history`.
+ * @param {EmbedInput|null}                                  [props.embed]          Omitted before the document exists.
+ * @param {DocumentStatusInput|null}                         [props.documentStatus] Omitted when the user cannot change status.
  */
 export default function TakeoverTopBar({
 	labels,

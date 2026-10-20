@@ -51,6 +51,19 @@ function toEmbedRow(row) {
 }
 
 /**
+ * @param {unknown} row
+ * @return {boolean} Whether a PHP row has the id and code an embed row needs.
+ */
+function isShortcodeRow(row) {
+	return (
+		typeof row?.id === 'string' &&
+		row.id !== '' &&
+		typeof row.code === 'string' &&
+		row.code !== ''
+	);
+}
+
+/**
  * @param {number}  galleryId
  * @param {unknown} phpRows   `galleryShortcodes.rows` from the editor config; the first is the primary shortcode.
  * @return {GalleryEmbedRow[]} Rows in display order; empty without a gallery.
@@ -61,10 +74,11 @@ export function buildGalleryEmbedRows(galleryId, phpRows) {
 		return [];
 	}
 
-	const rows = Array.isArray(phpRows) ? phpRows : [];
-	const shortcode = rows[0]?.code
-		? String(rows[0].code)
-		: `[modula id="${id}"]`;
+	const rows = (Array.isArray(phpRows) ? phpRows : []).filter(isShortcodeRow);
+	// PHP sends the primary `[modula id]` row first.
+	const shortcode = rows[0]?.code || `[modula id="${id}"]`;
+	// The shortcode sits in a single-quoted PHP string.
+	const phpShortcode = shortcode.replace(/[\\']/g, '\\$&');
 
 	return [
 		{
@@ -76,7 +90,7 @@ export function buildGalleryEmbedRows(galleryId, phpRows) {
 		{
 			id: 'php',
 			label: __('PHP (theme templates)', 'modula-best-grid-gallery'),
-			code: `<?php echo do_shortcode( '${shortcode}' ); ?>`,
+			code: `<?php echo do_shortcode( '${phpShortcode}' ); ?>`,
 			copyLabel: __('Copy PHP code', 'modula-best-grid-gallery'),
 		},
 		...rows.slice(1).map(toEmbedRow),

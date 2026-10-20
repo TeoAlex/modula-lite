@@ -16,29 +16,8 @@ import { getUndoRedoTitles } from '../history/undoRedoTitles';
 import { getSaveStatusLabel } from './saveStatusLabel';
 import { chevronDownIcon, closeIcon } from './topBarIcons';
 
-/**
- * Editor history as exposed by the owning editor's undo/redo stack.
- *
- * @typedef {Object} EditorHistory
- * @property {() => void}                 undo           Step back one entry.
- * @property {() => void}                 redo           Step forward one entry.
- * @property {boolean}                    canUndo        Whether a past entry exists.
- * @property {boolean}                    canRedo        Whether a future entry exists.
- * @property {string}                     undoStepLabel  Label of the entry Undo reverts.
- * @property {string}                     redoStepLabel  Label of the entry Redo reapplies.
- * @property {Array<Object>}              historyEntries Timeline rows (index, type, label, position, committedAt, change).
- * @property {(index: number) => unknown} jumpTo         Restore the entry at an index and drop later entries.
- * @property {number}                     undoableCount  Number of past entries.
- * @property {() => void}                 clearHistory   Empty the stack at the current entry.
- */
-
-/**
- * History scope wording, already translated by the owning editor.
- *
- * @typedef {Object} HistoryLabels
- * @property {string} heading             Popover heading (e.g. Settings history).
- * @property {string} clearConfirmMessage What Clear history removes.
- */
+/** @typedef {import('../history/editorHistory').EditorHistory} EditorHistory */
+/** @typedef {import('../history/editorHistory').HistoryLabels} HistoryLabels */
 
 /**
  * @param {{ status: string }} saveStatus
@@ -112,6 +91,54 @@ function HistoryEntrySummary({ entry }) {
 }
 
 /**
+ * One timeline row; the current entry takes focus when the popover opens.
+ *
+ * @param {Object}     props
+ * @param {Object}     props.entry     Timeline row (index, type, label, position, committedAt, change).
+ * @param {number}     props.frozenNow Clock the relative times are measured against.
+ * @param {() => void} props.onSelect
+ */
+function HistoryTimelineEntry({ entry, frozenNow, onSelect }) {
+	const isCurrent = entry.position === 'current';
+	const relative = formatHistoryRelativeTime(
+		Number.isFinite(entry.committedAt) ? entry.committedAt : frozenNow,
+		frozenNow
+	);
+
+	return (
+		<li>
+			<button
+				type="button"
+				className={`modula-takeover__history-entry is-${entry.position}`}
+				aria-current={isCurrent ? 'step' : undefined}
+				data-autofocus={isCurrent ? 'true' : undefined}
+				onClick={onSelect}
+			>
+				<span
+					className="modula-takeover__history-node"
+					aria-hidden="true"
+				/>
+				<span className="modula-takeover__history-entry-body">
+					<span className="modula-takeover__history-entry-row">
+						<HistoryEntrySummary entry={entry} />
+						{isCurrent ? (
+							<span className="modula-takeover__history-current">
+								{__('Current', 'modula-best-grid-gallery')}
+							</span>
+						) : null}
+					</span>
+					{relative ? (
+						<span className="modula-takeover__history-entry-time">
+							{relative}
+						</span>
+					) : null}
+				</span>
+			</button>
+		</li>
+	);
+}
+
+/**
  * Popover body. Choosing an entry restores it and closes the popover;
  * Clear history closes it and asks for confirmation.
  *
@@ -170,60 +197,19 @@ function HistoryPanel({ history, labels, saveLabel, onClearRequest }) {
 							{group.heading}
 						</h3>
 						<ul className="modula-takeover__history-list">
-							{group.entries.map((entry) => {
-								const isCurrent = entry.position === 'current';
-								const relative = formatHistoryRelativeTime(
-									Number.isFinite(entry.committedAt)
-										? entry.committedAt
-										: frozenNow,
-									frozenNow
-								);
-								return (
-									<li key={`${entry.index}-${entry.label}`}>
-										<button
-											type="button"
-											className={`modula-takeover__history-entry is-${entry.position}`}
-											aria-current={
-												isCurrent ? 'step' : undefined
-											}
-											data-autofocus={
-												isCurrent ? 'true' : undefined
-											}
-											onClick={() => {
-												if (!isCurrent) {
-													history.jumpTo(entry.index);
-												}
-												closePopover();
-											}}
-										>
-											<span
-												className="modula-takeover__history-node"
-												aria-hidden="true"
-											/>
-											<span className="modula-takeover__history-entry-body">
-												<span className="modula-takeover__history-entry-row">
-													<HistoryEntrySummary
-														entry={entry}
-													/>
-													{isCurrent ? (
-														<span className="modula-takeover__history-current">
-															{__(
-																'Current',
-																'modula-best-grid-gallery'
-															)}
-														</span>
-													) : null}
-												</span>
-												{relative ? (
-													<span className="modula-takeover__history-entry-time">
-														{relative}
-													</span>
-												) : null}
-											</span>
-										</button>
-									</li>
-								);
-							})}
+							{group.entries.map((entry) => (
+								<HistoryTimelineEntry
+									key={`${entry.index}-${entry.label}`}
+									entry={entry}
+									frozenNow={frozenNow}
+									onSelect={() => {
+										if (entry.position !== 'current') {
+											history.jumpTo(entry.index);
+										}
+										closePopover();
+									}}
+								/>
+							))}
 						</ul>
 					</section>
 				))}

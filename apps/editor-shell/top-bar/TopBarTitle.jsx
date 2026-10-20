@@ -94,6 +94,8 @@ export default function TopBarTitle({
 						return;
 					}
 					event.preventDefault();
+					// Escape ends the rename only, not an enclosing panel.
+					event.stopPropagation();
 					endRename({
 						save: event.key === 'Enter',
 						value: event.currentTarget.value,

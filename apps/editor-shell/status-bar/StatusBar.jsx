@@ -11,7 +11,7 @@ import { getUndoRedoTitles } from '../history/undoRedoTitles';
 /**
  * Editor history with the status bar's last-step control.
  *
- * @typedef {import('../top-bar/TopBarHistory').EditorHistory & {
+ * @typedef {import('../history/editorHistory').EditorHistory & {
  *   lastStepLabel: string,
  *   stackVersion: number,
  * }} StatusBarHistory
