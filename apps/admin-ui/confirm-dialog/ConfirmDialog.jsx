@@ -1,6 +1,16 @@
-import { useEffect, useId, useRef } from '@wordpress/element';
+import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from '../button/Button';
+import { useModalDialog } from '../dialog/useModalDialog';
+
+/**
+ * Starts on Cancel, the safe choice.
+ *
+ * @param {HTMLDialogElement} dialog
+ */
+function focusCancel(dialog) {
+	dialog.querySelector('[data-confirm-dialog="cancel"]').focus();
+}
 
 /**
  * Asks before a destructive action: a modal `<dialog>` with a title, the
@@ -26,34 +36,10 @@ export function ConfirmDialog({
 	onConfirm,
 	onCancel,
 }) {
-	const dialogRef = useRef(null);
-	// Set while the caller closes the dialog, so its `close` event is not
-	// reported back as a cancel.
-	const closingRef = useRef(false);
+	const { dialogRef, onClose } = useModalDialog(open, onCancel, focusCancel);
 	const id = useId();
 	const titleId = `modula-admin-confirm-title-${id}`;
 	const messageId = `modula-admin-confirm-message-${id}`;
-
-	// showModal() and close() keep the native dialog in step with `open`.
-	useEffect(() => {
-		if (!open) {
-			return undefined;
-		}
-		const dialog = dialogRef.current;
-		const returnFocus = dialog.ownerDocument.activeElement;
-
-		closingRef.current = false;
-		dialog.showModal();
-		dialog.querySelector('[data-confirm-dialog="cancel"]').focus();
-
-		return () => {
-			closingRef.current = true;
-			dialog.close();
-			if (returnFocus?.isConnected) {
-				returnFocus.focus();
-			}
-		};
-	}, [open]);
 
 	return (
 		<dialog
@@ -61,12 +47,7 @@ export function ConfirmDialog({
 			className="modula-admin-confirm"
 			aria-labelledby={titleId}
 			aria-describedby={messageId}
-			onClose={() => {
-				// Escape closed it natively: tell the caller.
-				if (!closingRef.current) {
-					onCancel();
-				}
-			}}
+			onClose={onClose}
 		>
 			<h2 id={titleId} className="modula-admin-confirm__title">
 				{title}

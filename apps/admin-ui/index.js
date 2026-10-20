@@ -32,7 +32,8 @@ export {
 } from './nav/Nav';
 export { Toast } from './toast/Toast';
 export { ConfirmDialog } from './confirm-dialog/ConfirmDialog';
-export { Tabs } from './tabs/Tabs';
+export { Dialog } from './dialog/Dialog';
+export { Tabs, TabList, TabPanel } from './tabs/Tabs';
 export { ExpandableRow } from './expandable-row/ExpandableRow';
 export { Matrix } from './matrix/Matrix';
 export {

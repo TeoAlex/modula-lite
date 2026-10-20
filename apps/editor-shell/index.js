@@ -45,6 +45,7 @@ export {
 	useModalEscapeKey,
 	WP_MEDIA_FRAME_BODY_CLASS,
 } from './hooks/useModalEscapeKey';
+export { isEventInOpenDialog } from './hooks/isEventInOpenDialog';
 export {
 	TakeoverSaveStatusProvider,
 	useTakeoverSaveStatus,

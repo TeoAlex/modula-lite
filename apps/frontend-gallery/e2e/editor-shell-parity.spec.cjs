@@ -239,6 +239,64 @@ test('Editor shell parity: the device pill switches the preview viewport', async
 	}
 });
 
+test('Editor shell parity: Add opens the Add media dialog', async ({
+	page,
+}) => {
+	await openEditor(page, gallery.editor, 'light');
+	const add = page.getByRole('button', { name: 'Add images', exact: true });
+	const libraryPage = page.waitForResponse(
+		(response) =>
+			response.url().includes('/wp/v2/media') &&
+			response.url().includes('per_page=40') &&
+			response.request().method() === 'GET'
+	);
+	await add.click();
+
+	const dialog = page.getByRole('dialog', { name: 'Add images and videos' });
+	await expect(dialog).toBeVisible();
+	await expect(
+		dialog.getByRole('tab', { name: 'Media library' })
+	).toHaveAttribute('aria-selected', 'true');
+	// One bounded REST page of images, not the WordPress media frame.
+	expect((await libraryPage).ok()).toBe(true);
+	await expect(page.locator('.media-modal:visible')).toHaveCount(0);
+	await expect(
+		dialog.getByRole('searchbox', { name: 'Search media' })
+	).toBeVisible();
+	await expect(dialog.getByRole('combobox', { name: 'Date' })).toBeVisible();
+	await expect(
+		dialog.getByRole('combobox', { name: 'Folder' })
+	).toBeVisible();
+	await expect(
+		dialog.getByRole('button', { name: 'Add images', exact: true })
+	).toBeDisabled();
+
+	// Focus starts on Close; Shift+Tab past the first control (the selected
+	// tab) wraps to the dialog's last control instead of leaving it.
+	await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+	for (let i = 0; i < 3; i++) {
+		await page.keyboard.press('Shift+Tab');
+		expect(
+			await dialog.evaluate((node) =>
+				node.contains(node.ownerDocument.activeElement)
+			)
+		).toBe(true);
+	}
+
+	const videoTab = dialog.getByRole('tab', { name: /Video link/ });
+	await videoTab.click();
+	if (mode !== 'pro') {
+		await expect(videoTab).toContainText('PRO');
+		await expect(
+			dialog.getByRole('link', { name: 'See plans' })
+		).toBeVisible();
+	}
+
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(add).toBeFocused();
+});
+
 /**
  * Embed popover: Shortcode and PHP rows copy the gallery's codes.
  *

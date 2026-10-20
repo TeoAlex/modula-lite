@@ -37,6 +37,8 @@ final class Media_Library {
 
 		if ( function_exists( 'add_filter' ) ) {
 			add_filter( 'ajax_query_attachments_args', array( __CLASS__, 'filter_ajax_query_attachments_args' ) );
+			add_filter( 'rest_attachment_query', array( __CLASS__, 'filter_rest_attachment_query' ), 10, 2 );
+			add_filter( 'rest_attachment_collection_params', array( __CLASS__, 'filter_rest_attachment_collection_params' ) );
 		}
 	}
 
@@ -258,6 +260,47 @@ final class Media_Library {
 		}
 
 		return self::query_filter()->normalize_folder( $raw );
+	}
+
+	/**
+	 * REST `GET /wp/v2/media?wpchill_folder=` uses the same All / Uncategorized /
+	 * media folder semantics as the media modal's ajax query.
+	 *
+	 * @param array  $args    WP_Query args built by the attachments controller.
+	 * @param object $request REST request (anything with get_param()).
+	 * @return array
+	 */
+	public static function filter_rest_attachment_query( $args, $request ) {
+		if ( ! is_array( $args ) || ! is_object( $request ) || ! method_exists( $request, 'get_param' ) ) {
+			return $args;
+		}
+
+		$raw = $request->get_param( 'wpchill_folder' );
+		if ( null === $raw || '' === $raw ) {
+			return $args;
+		}
+
+		return self::query_filter()->apply( $args, self::query_filter()->normalize_folder( $raw ) );
+	}
+
+	/**
+	 * Declare `wpchill_folder` on the media collection so REST validates it.
+	 *
+	 * @param array $params Collection params.
+	 * @return array
+	 */
+	public static function filter_rest_attachment_collection_params( $params ) {
+		if ( ! is_array( $params ) ) {
+			$params = array();
+		}
+
+		$params['wpchill_folder'] = array(
+			'description'       => 'Limit to a media folder: all, uncategorized, or a media folder id.',
+			'type'              => 'string',
+			'sanitize_callback' => 'sanitize_text_field',
+		);
+
+		return $params;
 	}
 
 	/**

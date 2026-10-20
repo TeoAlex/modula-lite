@@ -3,7 +3,7 @@
  * Select multiple | Bulk edit | Sort ··· Add images split (+ import host).
  * In selection mode: Done selecting | Select all | N selected · Clear | Bulk edit (N) | Sort.
  */
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	CanvasToolbar,
@@ -18,7 +18,6 @@ import { useGalleryReorderSidebar } from '../../context/GalleryReorderSidebarCon
 import { useBulkEdit } from '../../context/BulkEditContext';
 import { useGalleryPreviewTileSelection } from '../../context/GalleryPreviewTileSelectionContext';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
-import TakeoverImageUploader from './TakeoverImageUploader';
 import PreviewAddNewSplit from './PreviewAddNewSplit';
 import TakeoverPreviewImportModals from '../import-dialog/TakeoverPreviewImportModals';
 import { useTakeoverPreviewImportFlows } from '../../hooks/useTakeoverPreviewImportFlows';
@@ -53,8 +52,6 @@ export default function GalleryPreviewCanvasToolbar({
 		: 0;
 	const editor = getModulaSettingsEditorConfig();
 	const [mediaLibraryError, setMediaLibraryError] = useState('');
-	const [pluploadBusy, setPluploadBusy] = useState(false);
-	const imageImporterRef = useRef(null);
 
 	const invalidateBootstrap = useInvalidateGalleryBootstrap(galleryId);
 	const { openFlow, openPreviewImport, closePreviewImport, zipSession } =
@@ -109,14 +106,6 @@ export default function GalleryPreviewCanvasToolbar({
 					<CanvasToolbar
 						errorNotice={mediaLibraryError}
 						onDismissErrorNotice={() => setMediaLibraryError('')}
-						busyMessage={
-							editor.takeover && pluploadBusy
-								? __(
-										'Uploading images…',
-										'modula-best-grid-gallery'
-									)
-								: ''
-						}
 						actions={
 							<>
 								{editor.isPro ? (
@@ -259,12 +248,6 @@ export default function GalleryPreviewCanvasToolbar({
 								galleryType={galleryType}
 								uploadPosition={uploadPosition}
 								runPersistTask={persistItemMutation}
-								onTakeoverOpenUpload={
-									editor.takeover && galleryId
-										? () =>
-												imageImporterRef.current?.openFileDialog()
-										: undefined
-								}
 								onLibraryAdded={() => {
 									setMediaLibraryError('');
 									invalidateBootstrap();
@@ -274,20 +257,6 @@ export default function GalleryPreviewCanvasToolbar({
 							/>
 						}
 					>
-						{editor.takeover && galleryId ? (
-							<TakeoverImageUploader
-								ref={imageImporterRef}
-								galleryId={galleryId}
-								uploadPosition={uploadPosition}
-								runPersistTask={persistItemMutation}
-								onBusy={setPluploadBusy}
-								onSuccess={() => {
-									setMediaLibraryError('');
-									invalidateBootstrap();
-								}}
-								onError={setMediaLibraryError}
-							/>
-						) : null}
 						{editor.takeover && editor.isPro && galleryId ? (
 							<TakeoverPreviewImportModals
 								galleryId={galleryId}

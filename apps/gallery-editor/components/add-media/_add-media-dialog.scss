@@ -1,0 +1,271 @@
+@use '../../../admin-ui/styles/mixins' as admin;
+
+// Add media dialog (canvas "1 · Editor", the Add dialog). It renders inside
+// its own admin-ui scope, so colours are admin-ui tokens; sizes follow the
+// canvas. Rules sit under `.modula-admin-ui`, like admin-ui's own, so they
+// outrank the component rules they adjust (panel gap, button margin).
+
+.modula-admin-ui {
+
+	.modula-add-media__panel {
+		flex: 1 1 auto;
+		gap: 0;
+		min-height: 0;
+	}
+
+	.modula-add-media__error {
+		margin: 0 32px 16px;
+	}
+
+	// One tab's content. Inactive tabs stay mounted but hidden.
+	.modula-add-media__tab {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-height: 0;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	// Media library
+
+	.modula-add-media__filters {
+		// The scope makes fields full width; here they sit in one row.
+		--modula-admin-field-width: 180px;
+		display: flex;
+		flex-shrink: 0;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+		padding: 0 32px 16px;
+	}
+
+	.modula-add-media__search {
+		--modula-admin-field-width: 340px;
+		display: contents;
+	}
+
+	.modula-add-media__folder {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.modula-add-media__count {
+		margin-left: auto;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	.modula-add-media__scroll {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		padding: 4px 32px 24px;
+	}
+
+	.modula-add-media__empty {
+		margin: 0;
+		padding: 80px 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-body);
+		text-align: center;
+	}
+
+	// Seven columns at the canvas's 1240px; fewer on smaller windows.
+	.modula-add-media__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+		gap: 20px 16px;
+	}
+
+	.modula-add-media__item {
+		@include admin.button-reset;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+		text-align: left;
+
+		&[aria-disabled="true"] {
+			cursor: default;
+		}
+
+		// The ring goes on the thumbnail (below).
+		&:focus-visible {
+			outline: none;
+		}
+	}
+
+	.modula-add-media__thumb {
+		position: relative;
+		display: block;
+		aspect-ratio: 1 / 1;
+		overflow: hidden;
+		border-radius: var(--modula-admin-radius-sm);
+		background: var(--modula-admin-surface-hover);
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	.modula-add-media__item[aria-checked="true"] .modula-add-media__thumb {
+		box-shadow: 0 0 0 3px var(--modula-admin-ink);
+	}
+
+	.modula-add-media__item[aria-disabled="true"] .modula-add-media__thumb {
+		opacity: var(--modula-admin-disabled-opacity);
+	}
+
+	.modula-add-media__item:focus-visible .modula-add-media__thumb {
+		@include admin.focus-ring;
+	}
+
+	.modula-add-media__check {
+		position: absolute;
+		top: 8px;
+		left: 8px;
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border: 1.5px solid var(--modula-admin-border-field);
+		border-radius: var(--modula-admin-radius-pill);
+		background: var(--modula-admin-surface-raised);
+		color: transparent;
+	}
+
+	.modula-add-media__item[aria-checked="true"] .modula-add-media__check {
+		border-color: var(--modula-admin-ink);
+		background: var(--modula-admin-ink);
+		color: var(--modula-admin-ink-inverse);
+	}
+
+	.modula-add-media__name {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-width: 0;
+		font-size: 13px;
+	}
+
+	.modula-add-media__name-text {
+		overflow: hidden;
+		color: var(--modula-admin-ink);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.modula-add-media__in-gallery {
+		flex-shrink: 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: 12px;
+	}
+
+	.modula-add-media__more {
+		display: flex;
+		justify-content: center;
+		padding-top: 24px;
+	}
+
+	.modula-add-media__footer {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 16px;
+		padding: 18px 32px;
+		border-top: 1px solid var(--modula-admin-border);
+	}
+
+	.modula-add-media__selected {
+		color: var(--modula-admin-ink);
+		font-size: var(--modula-admin-text-control);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.modula-add-media__add {
+		margin-left: auto;
+	}
+
+	// Upload files
+
+	.modula-add-media__drop {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 18px;
+		margin: 0 32px 32px;
+		border: 1.5px dashed var(--modula-admin-border-field);
+		border-radius: var(--modula-admin-radius-lg);
+		background: var(--modula-admin-surface-sunken);
+
+		&.is-drag-over {
+			border-color: var(--modula-admin-ink);
+			background: var(--modula-admin-surface-hover);
+		}
+	}
+
+	.modula-add-media__drop-icon {
+		display: flex;
+		color: var(--modula-admin-ink-muted);
+	}
+
+	.modula-add-media__drop-label {
+		color: var(--modula-admin-ink);
+		font-size: var(--modula-admin-text-title);
+	}
+
+	.modula-add-media__file-input {
+		display: none;
+	}
+
+	.modula-add-media__status {
+		min-height: 1.4em;
+		margin: 0;
+		color: var(--modula-admin-ink-muted);
+		font-size: var(--modula-admin-text-help);
+	}
+
+	// Video link
+
+	.modula-add-media__link {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		width: min(640px, 100%);
+		margin: 0 auto;
+		padding: 40px 32px;
+	}
+
+	.modula-add-media__link-title {
+		margin: 0;
+		color: var(--modula-admin-ink);
+		font-size: var(--modula-admin-text-control);
+		font-weight: 600;
+	}
+
+	.modula-add-media__link-text {
+		margin: 0;
+		color: var(--modula-admin-ink-secondary);
+		font-size: var(--modula-admin-text-control);
+		line-height: 1.5;
+	}
+
+	.modula-add-media__link-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 8px;
+	}
+}

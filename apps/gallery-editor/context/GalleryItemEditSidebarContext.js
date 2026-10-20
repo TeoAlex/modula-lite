@@ -9,6 +9,7 @@ import {
 	useMemo,
 	useState,
 } from '@wordpress/element';
+import { isEventInOpenDialog } from 'editor-shell';
 import { useTakeoverSidebarStack } from './TakeoverSidebarStackContext';
 import { useGalleryPreviewTileSelection } from './GalleryPreviewTileSelectionContext';
 import { useGalleryReorderSidebar } from './GalleryReorderSidebarContext';
@@ -132,7 +133,7 @@ export function GalleryItemEditSidebarProvider({ children }) {
 			return undefined;
 		}
 		const onKey = (e) => {
-			if (e.key !== 'Escape') {
+			if (e.key !== 'Escape' || isEventInOpenDialog(e)) {
 				return;
 			}
 			/* Tile multi-select owns Escape while mode is active. */

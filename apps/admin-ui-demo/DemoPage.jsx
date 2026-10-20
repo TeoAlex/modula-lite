@@ -50,6 +50,7 @@ import {
 	ChipStates,
 	ColorFieldStates,
 	DeviceSwitchStates,
+	DialogStates,
 	MenuStates,
 	PlanBadgeStates,
 	PositionPadStates,
@@ -145,6 +146,12 @@ function EditorSections() {
 				description="Stays 8 s, and waits while hovered or focused. Undo dismisses it."
 			>
 				<UndoToastStates />
+			</DemoSection>
+			<DemoSection
+				title="Dialog"
+				description="A large modal panel (Add media): title, a tab list in the header, Close. The page behind is inert, so Tab stays inside; Escape and Close close it and focus returns to the button that opened it. A tab can carry a PRO pill."
+			>
+				<DialogStates />
 			</DemoSection>
 		</>
 	);

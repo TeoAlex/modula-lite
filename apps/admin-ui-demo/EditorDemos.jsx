@@ -9,6 +9,7 @@ import {
 	ColorField,
 	CopyField,
 	DesktopIcon,
+	Dialog,
 	Menu,
 	MenuGroup,
 	MenuItem,
@@ -20,6 +21,8 @@ import {
 	Range,
 	ResetButton,
 	Segmented,
+	TabList,
+	TabPanel,
 	TabletIcon,
 	Toast,
 	Toggle,
@@ -618,6 +621,52 @@ export function UndoToastStates() {
 					action={undo}
 					onDismiss={() => setMessage('')}
 				/>
+			</DemoState>
+		</DemoStates>
+	);
+}
+
+const ADD_FROM_TABS = [
+	{ value: 'upload', label: 'Upload files' },
+	{ value: 'library', label: 'Media library' },
+	{
+		value: 'link',
+		label: 'Video link',
+		badge: <PlanBadge plan="PRO" tone="outline" lock />,
+	},
+];
+
+export function DialogStates() {
+	const [tab, setTab] = useState(null);
+
+	return (
+		<DemoStates>
+			<DemoState label="Add media dialog shell: Tab, Escape, Close">
+				<Button onClick={() => setTab('library')}>Add images</Button>
+				<Dialog
+					open={null !== tab}
+					onClose={() => setTab(null)}
+					title="Add images and videos"
+					headerContent={
+						<TabList
+							id="modula-admin-demo-dialog-tabs"
+							label="Add from"
+							tabs={ADD_FROM_TABS}
+							value={tab ?? 'library'}
+							onChange={setTab}
+						/>
+					}
+				>
+					<TabPanel
+						id="modula-admin-demo-dialog-tabs"
+						tabs={ADD_FROM_TABS}
+						value={tab ?? 'library'}
+					>
+						<p className="modula-admin-demo__dialog-body">
+							{`The ${tab} tab's content.`}
+						</p>
+					</TabPanel>
+				</Dialog>
 			</DemoState>
 		</DemoStates>
 	);

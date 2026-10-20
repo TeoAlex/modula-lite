@@ -10,6 +10,7 @@ import {
 	useMemo,
 	useState,
 } from '@wordpress/element';
+import { isEventInOpenDialog } from 'editor-shell';
 import { getGalleryItemEditKind } from '../utils/galleryItemEditNavigation';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 
@@ -271,7 +272,7 @@ export function GalleryPreviewTileSelectionProvider({ children }) {
 			return undefined;
 		}
 		const onKey = (e) => {
-			if (e.key !== 'Escape') {
+			if (e.key !== 'Escape' || isEventInOpenDialog(e)) {
 				return;
 			}
 			e.preventDefault();
