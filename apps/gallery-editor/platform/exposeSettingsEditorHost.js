@@ -78,7 +78,6 @@ import {
 	applyGroupedFieldWrite,
 	resetGroupedFieldWrite,
 } from '../logic/groupedFieldWrite';
-import { ActionRow, Button, FieldStack, Select, TextInput } from 'shared-ui';
 
 /**
  * Attach host API to `window.modula.settingsEditorHost` (idempotent).
@@ -149,12 +148,8 @@ export function exposeSettingsEditorHost() {
 		parseUploadAttachmentId,
 		runFoldersToGalleryPipeline,
 		runZipAttachmentPipeline,
+		/* No controls: Pro compiles its own admin-ui and takes the scope here. */
 		GalleryModal,
 		AdminUiScope,
-		ActionRow,
-		Button,
-		FieldStack,
-		Select,
-		TextInput,
 	};
 }

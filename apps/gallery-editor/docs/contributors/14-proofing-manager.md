@@ -43,7 +43,7 @@ A gallery that opens already locked opens with the manager on top. Closing it re
 
 ## UI stack
 
-The modal is built from `admin-ui` (Pro's proofing bundle aliases `admin-ui` to the Lite checkout in `webpack.config.settings-editor-proofing.js`) inside the host's `GalleryModal` and `AdminUiScope`, both from `window.modula.settingsEditorHost`. admin-ui's CSS comes from Lite's editor bundle.
+The modal is built from `admin-ui` (Pro's settings-editor bundles alias `admin-ui` to the Lite checkout in `webpack.config.settings-editor.js`) inside the host's `GalleryModal` and `AdminUiScope`, both from `window.modula.settingsEditorHost`. admin-ui's CSS comes from Lite's editor bundle.
 
 ## Data flow
 

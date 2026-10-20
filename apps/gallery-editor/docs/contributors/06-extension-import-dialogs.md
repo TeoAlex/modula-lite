@@ -14,7 +14,7 @@ Non-extension imports (folder browser, ZIP upload) are documented in **[16-folde
 
 **Do not** unify workflows into one mega-component. They share infrastructure, not business logic.
 
-**Cross-bundle rule:** Pro must not import Lite React modules. Use `window.modula.settingsEditorHost` for shared hooks/components.
+**Cross-bundle rule:** Pro must not import Lite React modules. Use `window.modula.settingsEditorHost` for shared hooks/components. The host does not hand out controls: Pro builds its UI from `admin-ui` (aliased to the Lite checkout by Pro's `webpack.config.settings-editor.js`) and wraps content portalled into a host modal in the host's `AdminUiScope`.
 
 ## Phase C (implemented): Pro runtime registration
 
