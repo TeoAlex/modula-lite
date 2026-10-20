@@ -1,24 +1,38 @@
 /**
- * Pagination lives under the Layout hub (nested sidebar drill), not a top-level category.
- *
- * @param {string}                        activeCategory Current takeover category id.
- * @param {{ groupedPaths?: string[] }[]} sidebarStack   Nested sidebar frames.
- * @return {boolean} True when the Pagination nested panel is open.
+ * Pagination lives under the Layout hub (a nested section), not a top-level
+ * category. The canvas shows the pagination preview while that section is open.
+ */
+import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
+import { shouldRenderHubSection } from '../logic/hubSectionVisibility';
+import { isSectionOpen } from '../logic/settingsPanelSections';
+
+const PAGINATION_SECTION_KEY = 'layout/hub/pagination';
+
+const paginationSection = SETTINGS_EDITOR_CATEGORIES.find(
+	(category) => category.name === 'layout'
+)
+	?.hubSections.find((submenu) => submenu.id === 'hub')
+	?.items.find((item) => item.id === 'pagination');
+
+/**
+ * @param {string}                                  activeCategory Current takeover category id.
+ * @param {Record<string, boolean>}                 openSections   Settings panel open state, by section key.
+ * @param {Record<string, Record<string, unknown>>} values         Grouped form values.
+ * @return {boolean} True while the Layout tab shows the open pagination section.
  */
 export function isPaginationSettingsPreviewActive(
 	activeCategory,
-	sidebarStack = []
+	openSections,
+	values
 ) {
-	if (activeCategory !== 'layout' || !Array.isArray(sidebarStack)) {
+	if (activeCategory !== 'layout' || !paginationSection) {
 		return false;
 	}
-
-	const topFrame = sidebarStack[sidebarStack.length - 1];
-	if (!topFrame || !Array.isArray(topFrame.groupedPaths)) {
-		return false;
-	}
-
-	return topFrame.groupedPaths.some(
-		(path) => typeof path === 'string' && path.startsWith('pagination.')
+	return (
+		isSectionOpen(
+			openSections,
+			PAGINATION_SECTION_KEY,
+			paginationSection
+		) && shouldRenderHubSection(paginationSection, values)
 	);
 }

@@ -10,6 +10,7 @@ import {
 	TakeoverSaveStatusProvider,
 } from 'editor-shell';
 import { TakeoverAuxiliaryPanelProvider } from '../../context/TakeoverAuxiliaryPanelContext';
+import { SettingsPanelSectionsProvider } from '../../context/SettingsPanelSectionsContext';
 import { GalleryTypeChangeProvider } from '../../context/GalleryTypeChangeContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useProofingMode } from '../../context/ProofingModeContext';
@@ -61,9 +62,11 @@ function GalleryTakeoverShellRouter() {
 				<TakeoverShell />
 			) : (
 				<TakeoverAuxiliaryPanelProvider>
-					<GalleryTypeChangeProvider>
-						<GalleryTakeoverShell />
-					</GalleryTypeChangeProvider>
+					<SettingsPanelSectionsProvider>
+						<GalleryTypeChangeProvider>
+							<GalleryTakeoverShell />
+						</GalleryTypeChangeProvider>
+					</SettingsPanelSectionsProvider>
 				</TakeoverAuxiliaryPanelProvider>
 			)}
 			<GalleryDefaultsEditorSlot slot="Root" />

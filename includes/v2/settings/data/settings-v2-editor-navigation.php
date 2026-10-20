@@ -13,18 +13,19 @@
  * - a `submenu` with `role` `hub`: the hub fields, shown first. A category may have
  *   several hub submenus; a label is a heading inside the hub (Interact → Share).
  * - a `submenu` with `role` `more`: the "More settings" sections. Each `drill` in it is
- *   one section.
+ *   one accordion section.
  *
  * Every submenu and drill has an `id`, unique within its category (type-specific
- * variants of one section repeat its id).
+ * variants of one section repeat its id, and share its open state).
  *
- * A `drill` lists its fields in `groupedPaths`, as a whole schema `group`, or as
- * `items` (`field` and nested `drill` entries) when it nests fields the way the canvas
- * does. The exporter derives `groupedPaths` from `items`, so the drill-down panel
- * reads the same list either way. A drill with `nestedUnder` holds the dependent
- * fields of the host field listed just before it (the canvas "kids" of a toggle).
- * `role`, `nestedUnder` and `items` are data for the hub and accordion panel; the
- * drill-down panel ignores them.
+ * A `drill` is a section that expands in place: a box inside the hub, or an accordion
+ * section under "More settings". It lists its fields in `groupedPaths`, as a whole
+ * schema `group`, or as `items` (`field` and nested `drill` entries) when it nests
+ * fields the way the canvas does. The exporter derives `groupedPaths` from `items`;
+ * the section reset and the metabox editor's drill-down panel read that flat list. A
+ * drill with `nestedUnder` holds the dependent fields of the host field listed just
+ * before it (the canvas "kids" of a toggle) and starts open; other sections start
+ * closed. `defaultOpen` overrides that.
  *
  * @package Modula
  */
@@ -72,12 +73,6 @@ $modula_nav_field = static function ( $grouped_path, array $extra = array() ) {
 		),
 		$extra
 	);
-};
-
-// Hub field whose control has no compact hub row (range, text, media, …): the drill-down
-// panel only shows it as an embedded field.
-$modula_nav_embedded = static function ( $grouped_path, array $extra = array() ) use ( $modula_nav_field ) {
-	return $modula_nav_field( $grouped_path, array_merge( array( 'fieldPresentation' => 'embedded' ), $extra ) );
 };
 
 $modula_nav_fields = static function ( array $grouped_paths ) use ( $modula_nav_field ) {
@@ -132,7 +127,7 @@ return array(
 					'role'  => 'hub',
 					'items' => array_merge(
 						array(
-							$modula_nav_embedded( 'general.type' ),
+							$modula_nav_field('general.type' ),
 							$modula_nav_field(
 								'template.templateLayout',
 								array(
@@ -145,23 +140,23 @@ return array(
 							),
 							$modula_nav_field( 'layout.gridType' ),
 							$modula_nav_field( 'layout.uniformGridTileAspect' ),
-							$modula_nav_embedded( 'layout.uniformGridTileAspectCustom' ),
-							$modula_nav_embedded( 'layout.gridRowHeight' ),
+							$modula_nav_field('layout.uniformGridTileAspectCustom' ),
+							$modula_nav_field('layout.gridRowHeight' ),
 							$modula_nav_field( 'layout.fitGridImageAlign' ),
 							$modula_nav_field( 'layout.gridJustifyLastRow' ),
-							$modula_nav_embedded( 'layout.gutter' ),
-							$modula_nav_embedded( 'layout.tabletGutter' ),
-							$modula_nav_embedded( 'layout.mobileGutter' ),
-							$modula_nav_embedded( 'general.height' ),
-							$modula_nav_embedded( 'general.randomFactor' ),
-							$modula_nav_embedded( 'polaroid.randomFactor' ),
-							$modula_nav_embedded( 'polaroid.rotationMax' ),
+							$modula_nav_field('layout.gutter' ),
+							$modula_nav_field('layout.tabletGutter' ),
+							$modula_nav_field('layout.mobileGutter' ),
+							$modula_nav_field('general.height' ),
+							$modula_nav_field('general.randomFactor' ),
+							$modula_nav_field('polaroid.randomFactor' ),
+							$modula_nav_field('polaroid.rotationMax' ),
 							$modula_nav_field( 'polaroid.uniformSize' ),
 							$modula_nav_kids( 'prints', 'Prints', 'polaroid.uniformSize', $modula_nav_fields( array( 'polaroid.uniformColumns' ) ) ),
 							$modula_nav_field( 'layout.parallaxOverlayEnabled' ),
 							$modula_nav_kids( 'overlay', 'Overlay', 'layout.parallaxOverlayEnabled', $modula_nav_fields( array( 'layout.parallaxOverlayBackground' ) ) ),
 							$modula_nav_field( 'layout.parallaxMotionPreset' ),
-							$modula_nav_embedded( 'slider.slidesToShow' ),
+							$modula_nav_field('slider.slidesToShow' ),
 							$modula_nav_field( 'slider.arrows' ),
 							$modula_nav_kids( 'arrows', 'Arrows', 'slider.arrows', $modula_nav_fields( array( 'slider.arrowsInside' ) ) ),
 							$modula_nav_field( 'slider.dots' ),
@@ -184,37 +179,37 @@ return array(
 								)
 							),
 							$modula_nav_field( 'story.infinite' ),
-							$modula_nav_embedded( 'showcase.visibleCount' ),
+							$modula_nav_field('showcase.visibleCount' ),
 							$modula_nav_field( 'showcase.arrowPosition' ),
 							$modula_nav_field( 'showcase.autoplay' ),
 							$modula_nav_kids( 'showcase-autoplay', 'Autoplay', 'showcase.autoplay', $modula_nav_fields( array( 'showcase.autoplayInterval' ) ) ),
-							$modula_nav_embedded( 'general.width' ),
+							$modula_nav_field('general.width' ),
 							$modula_nav_field( 'general.alignment' ),
-							$modula_nav_embedded( 'video.maxHeight' ),
-							$modula_nav_embedded( 'layout.gridImageSize' ),
-							$modula_nav_embedded( 'layout.gridImageDimensions' ),
+							$modula_nav_field('video.maxHeight' ),
+							$modula_nav_field('layout.gridImageSize' ),
+							$modula_nav_field('layout.gridImageDimensions' ),
 							$modula_nav_field( 'layout.gridImageCrop' ),
-							$modula_nav_embedded( 'polaroid.scatterMax' ),
+							$modula_nav_field('polaroid.scatterMax' ),
 							$modula_nav_field( 'polaroid.showPin' ),
-							$modula_nav_embedded( 'polaroid.framePadding' ),
-							$modula_nav_embedded( 'polaroid.chinHeight' ),
-							$modula_nav_embedded( 'layout.parallaxCaption' ),
-							$modula_nav_embedded( 'slider.imageSize' ),
-							$modula_nav_embedded( 'slider.imageDimensions' ),
+							$modula_nav_field('polaroid.framePadding' ),
+							$modula_nav_field('polaroid.chinHeight' ),
+							$modula_nav_field('layout.parallaxCaption' ),
+							$modula_nav_field('slider.imageSize' ),
+							$modula_nav_field('slider.imageDimensions' ),
 							$modula_nav_field( 'slider.imageCrop' ),
 							$modula_nav_field( 'slider.adaptiveHeight' ),
-							$modula_nav_embedded( 'slider.slidesToScroll' ),
+							$modula_nav_field('slider.slidesToScroll' ),
 							$modula_nav_field( 'slider.centerMode' ),
 							$modula_nav_kids( 'peek', 'Peek', 'slider.centerMode', $modula_nav_fields( array( 'slider.centerPadding' ) ) ),
 							$modula_nav_field( 'slider.fade' ),
 							$modula_nav_field( 'slider.infinite' ),
-							$modula_nav_embedded( 'slider.speed' ),
+							$modula_nav_field('slider.speed' ),
 							$modula_nav_field( 'slider.rtl' ),
-							$modula_nav_embedded( 'slider.initialSlide' ),
+							$modula_nav_field('slider.initialSlide' ),
 							$modula_nav_field( 'slider.draggable' ),
-							$modula_nav_embedded( 'slider.lightbox' ),
-							$modula_nav_embedded( 'showcase.gap' ),
-							$modula_nav_embedded( 'showcase.centerScale' ),
+							$modula_nav_field('slider.lightbox' ),
+							$modula_nav_field('showcase.gap' ),
+							$modula_nav_field('showcase.centerScale' ),
 							$modula_nav_field( 'showcase.centerBias' ),
 							$modula_nav_field( 'showcase.clickBehavior' ),
 							$modula_nav_field( 'showcase.mobileSimplify' ),
@@ -424,6 +419,9 @@ return array(
 								array(
 									'icon'        => 'queryPagination',
 									'summaryKind' => 'pagination',
+									// Opening it switches the preview to the pagination preview, so it
+									// starts closed (the canvas opens nested settings by default).
+									'defaultOpen' => false,
 									'visibleWhen' => $modula_nav_not_types( $modula_nav_types_without_pagination ),
 								)
 							),
@@ -495,7 +493,7 @@ return array(
 					'role'  => 'hub',
 					'items' =>
 					array(
-						$modula_nav_embedded( 'lightbox.lightbox' ),
+						$modula_nav_field('lightbox.lightbox' ),
 						$modula_nav_kids(
 							'lightbox-options',
 							'Lightbox',
@@ -681,8 +679,8 @@ return array(
 					'role'  => 'hub',
 					'items' =>
 					array(
-						$modula_nav_embedded( 'filters.filters' ),
-						$modula_nav_embedded( 'filters.allFilterLabel' ),
+						$modula_nav_field('filters.filters' ),
+						$modula_nav_field('filters.allFilterLabel' ),
 						$modula_nav_field( 'filters.showFilterBar' ),
 						$modula_nav_kids(
 							'filter-bar',
@@ -726,7 +724,7 @@ return array(
 						$modula_nav_field( 'hover.dimOverlay' ),
 						$modula_nav_kids( 'overlay', 'Overlay', 'hover.dimOverlay', $modula_nav_fields( array( 'hover.hoverColor' ) ) ),
 						$modula_nav_field( 'hover.cursor' ),
-						$modula_nav_embedded( 'hover.uploadCursor' ),
+						$modula_nav_field('hover.uploadCursor' ),
 						$modula_nav_field(
 							'hover.changeCursor',
 							array(
@@ -1048,9 +1046,9 @@ return array(
 					'role'  => 'hub',
 					'items' =>
 					array(
-						$modula_nav_embedded( 'instagram.accountPanel' ),
+						$modula_nav_field('instagram.accountPanel' ),
 						$modula_nav_field( 'instagram.syncWithInstagram' ),
-						$modula_nav_embedded( 'instagram.managePhotos' ),
+						$modula_nav_field('instagram.managePhotos' ),
 						$modula_nav_field( 'instagram.cronNote' ),
 					),
 				),
@@ -1146,7 +1144,7 @@ return array(
 					'role'  => 'hub',
 					'items' =>
 					array(
-						$modula_nav_embedded( 'style.customCss' ),
+						$modula_nav_field('style.customCss' ),
 					),
 				),
 			),

@@ -18,7 +18,7 @@ Pro extension **image proofing** owns the functional takeover UI. Lite keeps sch
 | `context/ProofingModeContext.js`                                       | Lock toggle; REST via registered `api`         |
 | `hooks/useProofingGalleryCapabilities.js`                              | Config-only entitlement gate                   |
 | `components/proofing/ProofingLockButton.jsx`                           | Shared Lock CTA (metabox + redesign nested)    |
-| `SettingsPanelNestedFields.jsx`                                        | Redesign Advanced → Image proofing Lock entry  |
+| `settings-panel/SettingsPanelItems.jsx`                                | Redesign Proofing section Lock entry           |
 | Schema `proofing.*` + upsell                                           | Stays in Lite                                  |
 
 ### Pro (`modula-pro/.../image-proofing/apps/gallery-editor-proofing/`)
@@ -31,10 +31,10 @@ Pro extension **image proofing** owns the functional takeover UI. Lite keeps sch
 
 ## Lock entry (redesign)
 
-On takeover V2, **Advanced → Image proofing** drills into nested settings. When the Image Proofing extension is active and the gallery is unlocked, `ProofingLockButton` renders in:
+On takeover V2, the **Proofing** tab's "Client proofing" toggle holds its options in a section under it. When the Image Proofing extension is active and the gallery is unlocked, `ProofingLockButton` renders in:
 
 1. `CategoryPanelContent` (legacy hub / metabox nested stack)
-2. `SettingsPanelNestedFields` (redesign settings panel)
+2. that section, in place of its fields (`SettingsPanelItems`, redesign settings panel)
 
 Both call `useProofingMode().lock()` — no duplicate lock logic. Lite-only installs keep the schema upsell; Lock appears only when `canUseImageProofing` is true.
 

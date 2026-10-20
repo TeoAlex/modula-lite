@@ -74,6 +74,22 @@ export function TakeoverAuxiliaryPanelProvider({ children }) {
 		[]
 	);
 
+	const openFromSettings = useCallback(
+		/**
+		 * A settings row of the active tab opens the panel (the hover effect
+		 * builder's Customize); it closes when the tab changes.
+		 *
+		 * @param {TakeoverAuxiliaryDescriptor} descriptor
+		 */
+		(descriptor) => {
+			setAuxiliary({
+				openedFrom: 'category',
+				descriptor,
+			});
+		},
+		[]
+	);
+
 	const value = useMemo(
 		() => ({
 			auxiliary,
@@ -81,9 +97,16 @@ export function TakeoverAuxiliaryPanelProvider({ children }) {
 			isAuxiliaryOpen: auxiliary !== null,
 			openFromChrome,
 			openFromCategory,
+			openFromSettings,
 			closePanel,
 		}),
-		[auxiliary, openFromChrome, openFromCategory, closePanel]
+		[
+			auxiliary,
+			openFromChrome,
+			openFromCategory,
+			openFromSettings,
+			closePanel,
+		]
 	);
 
 	return (
@@ -91,6 +114,16 @@ export function TakeoverAuxiliaryPanelProvider({ children }) {
 			{children}
 		</TakeoverAuxiliaryPanelContext.Provider>
 	);
+}
+
+/**
+ * For rows that render in both editors: the takeover's auxiliary panel, or
+ * null in the metabox editor, which has none.
+ *
+ * @return {ReturnType<typeof useTakeoverAuxiliaryPanel>|null} The panel API, or null outside the takeover.
+ */
+export function useOptionalTakeoverAuxiliaryPanel() {
+	return useContext(TakeoverAuxiliaryPanelContext);
 }
 
 export function useTakeoverAuxiliaryPanel() {

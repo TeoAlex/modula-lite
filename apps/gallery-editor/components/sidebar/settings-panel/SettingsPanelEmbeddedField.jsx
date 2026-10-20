@@ -1,5 +1,6 @@
 /**
- * Redesign settings panel — featured embedded field (e.g. gallery type select).
+ * Redesign settings panel — the gallery type row: label, the type control
+ * (with its change confirm) and the chosen type's help.
  */
 import HubV2FieldControl from '../HubV2FieldControl';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';

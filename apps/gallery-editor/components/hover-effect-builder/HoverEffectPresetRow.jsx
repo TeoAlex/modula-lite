@@ -1,11 +1,12 @@
 /**
- * Hover effect drill — preset Select + Customize opens aux (customize-only).
+ * Hover effects section — preset Select + Customize opens aux (customize-only).
  */
 import { __ } from '@wordpress/i18n';
 import { Button, Select } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
+import { useOptionalTakeoverAuxiliaryPanel } from '../../context/TakeoverAuxiliaryPanelContext';
 import { getHoverBuilderEntitlements } from '../../utils/hoverBuilderEntitlements';
 import { applyHoverPreset, HOVER_BUILDER_PRESETS } from './hoverBuilderPresets';
 import {
@@ -23,6 +24,7 @@ import {
 export default function HoverEffectPresetRow({ field, labelId }) {
 	const { form } = useGallerySettingsFormBundle();
 	const config = useModulaSettingsEditorConfig();
+	const takeoverAuxiliary = useOptionalTakeoverAuxiliaryPanel();
 	const { setTopFrameAuxiliaryPanel } = useTakeoverSidebarStack();
 	const isPro = Boolean(config?.isPro);
 	const { freePresetCount } = getHoverBuilderEntitlements(config);
@@ -35,6 +37,29 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 		`modula-settings-panel-hover-preset-${String(
 			field?.groupedPath || 'hover.effectBuilder'
 		).replace(/[^a-z0-9.-]/gi, '-')}`;
+
+	/**
+	 * The takeover has no drill frames: the builder opens in its auxiliary
+	 * column. The metabox editor ties it to the open drill frame.
+	 *
+	 * @param {{ kind: string, mode?: string }|null} descriptor Null closes the builder.
+	 */
+	const setBuilderPanel = (descriptor) => {
+		if (!takeoverAuxiliary) {
+			setTopFrameAuxiliaryPanel(descriptor);
+			return;
+		}
+		if (descriptor) {
+			takeoverAuxiliary.openFromSettings(descriptor);
+			return;
+		}
+		if (
+			takeoverAuxiliary.auxiliary?.descriptor?.kind ===
+			'hoverEffectBuilder'
+		) {
+			takeoverAuxiliary.closePanel();
+		}
+	};
 
 	return (
 		<form.Subscribe
@@ -128,7 +153,7 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 									);
 								}
 								// Fresh preset replaces the customize session.
-								setTopFrameAuxiliaryPanel(null);
+								setBuilderPanel(null);
 							}}
 						/>
 						{showCustomize ? (
@@ -137,7 +162,7 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 									variant="ghost"
 									className="modula-settings-panel__hover-preset-customize"
 									onClick={() => {
-										setTopFrameAuxiliaryPanel({
+										setBuilderPanel({
 											kind: 'hoverEffectBuilder',
 											mode: 'customizeOnly',
 										});
