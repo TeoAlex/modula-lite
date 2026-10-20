@@ -354,7 +354,6 @@ export const SETTING_KEYS_WITHOUT_HOME = [
 	'lightbox.wheel',
 	'social.enableSocial',
 	'video.useCustomIcon',
-	'watermark.enableWatermark',
 	'watermark.watermarkImageDimensionHeight',
 ];
 

@@ -38,6 +38,18 @@ Message shown above the password form.
 
 Burn text or a logo into gallery image files.
 
+Turns watermarking on for this gallery. Images can be watermarked only while it is on.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Watermark
+
+Burn text or a logo into gallery image files.
+
 ### Type
 
 Part of a premium plan or add-on.

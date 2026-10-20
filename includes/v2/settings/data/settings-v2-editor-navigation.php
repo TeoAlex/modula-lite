@@ -105,6 +105,7 @@ $modula_nav_headless_hosts = array(
 	'download.enableDownload',
 	'comments.commentStatus',
 	'passwordProtect.enablePassword',
+	'watermark.enableWatermark',
 	'proofing.imageProofing',
 	'video.showVideoIcon',
 	'video.previewVideo',
@@ -1052,38 +1053,53 @@ return array(
 								'summaryKind' => 'password',
 							)
 						),
-						// `watermark.enableWatermark` is a technical flag, not a toggle: the drill stays top level.
-						array(
-							'type'                    => 'drill',
-							'id'                      => 'watermark',
-							'label'                   => 'Watermark',
-							'icon'                    => 'image',
-							'summaryKind'             => 'watermark',
-							'nestedUpsellGroupedPath' => 'watermark.enableWatermark',
-							'groupedPaths'            =>
+						// The canvas toggles Watermark with `watermark.enableWatermark`, the flag
+						// Pro checks before it applies a watermark (ticket 26).
+						$modula_nav_field(
+							'watermark.enableWatermark',
 							array(
-								'watermark.watermarkType',
-								'watermark.customSettingsWatermark',
-								'watermark.watermarkText',
-								'watermark.watermarkTextSize',
-								'watermark.watermarkTextColor',
-								'watermark.watermarkTextTypeHint',
-								'watermark.watermarkImage',
-								'watermark.watermarkImageDimensionWidth',
-								'watermark.watermarkImageTypeHint',
-								'watermark.watermarkPosition',
-								'watermark.watermarkOpacity',
-								'watermark.watermarkApplyScope',
-								'watermark.watermarkEnableBackup',
-								'watermark.watermarkBurnInHint',
-								'watermark.watermarkApplyToExistingImages',
-								'watermark.watermarkRemoveWatermark',
-							),
-							'visibleWhen'             => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
+								'icon'        => 'image',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+							)
 						),
+						$modula_nav_kids(
+							'watermark',
+							'Watermark',
+							'watermark.enableWatermark',
+							$modula_nav_fields(
+								array(
+									'watermark.watermarkType',
+									'watermark.customSettingsWatermark',
+									'watermark.watermarkText',
+									'watermark.watermarkTextSize',
+									'watermark.watermarkTextColor',
+									'watermark.watermarkTextTypeHint',
+									'watermark.watermarkImage',
+									'watermark.watermarkImageDimensionWidth',
+									'watermark.watermarkImageTypeHint',
+									'watermark.watermarkPosition',
+									'watermark.watermarkOpacity',
+									'watermark.watermarkApplyScope',
+									'watermark.watermarkEnableBackup',
+									'watermark.watermarkBurnInHint',
+									'watermark.watermarkApplyToExistingImages',
+									'watermark.watermarkRemoveWatermark',
+								)
+							),
+							array(
+								'icon'        => 'image',
+								'summaryKind' => 'watermark',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+							)
+						),
+						// Image Guardian and Image licensing stay sections: the canvas toggles them
+						// with `protection.guardian` and `licensing.enable`, keys that do not exist.
 						array(
 							'type'                    => 'drill',
 							'id'                      => 'guardian',
@@ -1128,7 +1144,7 @@ return array(
 					),
 				),
 				// Protect settings the canvas parks (ticket 20), each gated like the hub box it
-				// left: the username while password protection is on, the margin with Watermark.
+				// left: the username while password protection is on, the margin while Watermark is on.
 				array(
 					'type'  => 'submenu',
 					'id'    => 'more',
@@ -1157,8 +1173,16 @@ return array(
 							'icon'                    => 'image',
 							'nestedUpsellGroupedPath' => 'watermark.enableWatermark',
 							'visibleWhen'             => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
+								'all' => array(
+									array(
+										'path' => 'general.type',
+										'neq'  => 'video',
+									),
+									array(
+										'path'   => 'watermark.enableWatermark',
+										'truthy' => true,
+									),
+								),
 							),
 							'groupedPaths'            =>
 							array(

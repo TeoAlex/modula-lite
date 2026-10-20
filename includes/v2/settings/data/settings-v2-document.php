@@ -4450,7 +4450,7 @@ return array(
 				'type'                     => 'boolean',
 				'default'                  => false,
 				'editorLabel'              => 'Watermark',
-				'editorDescription'        => 'Technical flag set when watermarking is applied. Not shown as a toggle in the takeover editor.',
+				'editorDescription'        => 'Turns watermarking on for this gallery. Images can be watermarked only while it is on.',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
 				'editorLightboxLiteUpsell' =>

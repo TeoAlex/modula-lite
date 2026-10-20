@@ -267,6 +267,7 @@ describe('headless dependents boxes', () => {
 				'interaction/hub/comments',
 				'interaction/share/social',
 				'protection/hub/password',
+				'protection/hub/watermark',
 				'proofing/hub/proofing-options',
 				'video/hub/play-icon',
 				'video/hub/preview',

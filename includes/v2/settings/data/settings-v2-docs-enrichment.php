@@ -125,7 +125,7 @@ return array(
 		'pagination.paginationNumber'         => 'How wide the numbered page window is (more links → more page numbers around the current page, with ellipsis for the rest).',
 		'download.enableDownload'             => 'Allows visitors to download images you permit. Configure sizes and buttons below.',
 		'social.enableSocial'                 => 'Derived when any sharing network is on. Not shown as a separate toggle in the editor.',
-		'watermark.enableWatermark'           => 'Technical flag set when watermarking is applied. Not shown as a toggle in the takeover editor.',
+		'watermark.enableWatermark'           => 'Turns watermarking on for this gallery. Images can be watermarked only while it is on.',
 		'watermark.watermarkType'             => 'None, text, or image mark to burn into files.',
 		'watermark.watermarkApplyScope'       => 'Apply to all gallery images or only those selected on the preview canvas (Select multiple).',
 		'comments.commentStatus'              => 'Turns the comments feature on for this gallery.',
