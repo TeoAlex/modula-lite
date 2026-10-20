@@ -57,10 +57,9 @@ Every number in new or redesigned UI comes from one of these lists. If a value i
 | 50px   | Top bar                                                           |
 | 52px   | Settings row (min)                                                |
 | 60px   | Canvas toolbar row (plus its 1px border)                          |
-| 48px   | Selection bar                                                     |
 | 34px   | Input, select, number box                                         |
-| 32px   | Buttons, icon buttons, segmented buttons, colour picker           |
-| 28px   | Chips, tokens, mini buttons, selection-bar actions                |
+| 32px   | Buttons, icon buttons, segmented buttons, colour picker, tile trash |
+| 28px   | Chips, tokens, mini buttons                                       |
 | 24px   | Undo/redo                                                         |
 | 20px   | Switch height (40×20), pills, pins, selection tick, colour swatch |
 
@@ -363,7 +362,7 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 | 2     | Shell                     | Stage, top bar, rail, settings panel chrome     |
 | 3     | Settings row              | Value summaries, one target, eyebrow            |
 | 4     | Controls                  | Button, switch, slider, segmented, input, chips |
-| 5     | Canvas chrome             | Toolbar, status, selection bar                  |
+| 5     | Canvas chrome             | Toolbar, selection grid, tile trash, toast      |
 | 6     | Category panels           | IA/copy from redesign mockup, incremental       |
 | 7     | Metabox                   | Same tokens; layout may stay distinct           |
 

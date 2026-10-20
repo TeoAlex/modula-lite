@@ -9,8 +9,9 @@ import {
 	previewItemRowLookupKey,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/preview';
-import { useCallback, useEffect, useMemo } from '@wordpress/element';
+import { useCallback, useEffect, useMemo, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { useTakeoverToast } from 'editor-shell';
 import {
 	galleryRemoveImageByIndex,
 	galleryReplaceImageByIndex,
@@ -44,6 +45,11 @@ import {
 	commitCustomGridLockHistoryStep,
 	restoreCatalogFromLayoutHistory,
 } from '../../utils/customGridLayoutHistory';
+import {
+	applyItemRemovalOp,
+	buildItemRemovalChange,
+	describeRemovedItem,
+} from '../../utils/galleryItemRemovalHistory';
 
 /**
  * Preview item admin actions (remove, replace, content blocks) and context value.
@@ -75,8 +81,20 @@ export function usePreviewItemAdminActions({
 }) {
 	const itemEditSidebar = useGalleryItemEditSidebar();
 	const { undoRedo } = useGallerySettingsFormBundle();
-	const { adoptLayoutCheckpoint, commitLayoutStep, registerLayoutApplier } =
-		undoRedo;
+	const {
+		adoptLayoutCheckpoint,
+		commitLayoutStep,
+		registerLayoutApplier,
+		commitItemsStep,
+		registerItemsApplier,
+		currentStepId,
+		undo,
+	} = undoRedo;
+	const toast = useTakeoverToast();
+	// The removal whose toast still offers Undo.
+	const undoOfferRef = useRef(
+		/** @type {{ stepId: number, toastId: number }|null} */ (null)
+	);
 
 	useEffect(() => {
 		return registerLayoutApplier((layout) => {
@@ -92,6 +110,44 @@ export function usePreviewItemAdminActions({
 			schedulePersistPreviewItems();
 		});
 	}, [registerLayoutApplier, schedulePersistPreviewItems, storeRef]);
+
+	useEffect(() => {
+		return registerItemsApplier((op) => {
+			const st = storeRef.current;
+			if (!st) {
+				return;
+			}
+			const next = applyItemRemovalOp(
+				asGalleryItemList(st.getState().items.items),
+				op
+			);
+			if (!next) {
+				return;
+			}
+			// Store indices shift, so an open Image panel would show a
+			// neighbour.
+			if (itemEditSidebar && itemEditSidebar.storeIndex !== null) {
+				itemEditSidebar.close();
+			}
+			commitPreviewCatalog(st, reanchorEmbeddedRowsInMergedList(next));
+			schedulePersistPreviewItems();
+		});
+	}, [
+		itemEditSidebar,
+		registerItemsApplier,
+		schedulePersistPreviewItems,
+		storeRef,
+	]);
+
+	// Undo in the toast undoes this removal only: once another step is
+	// current (a later edit, or Undo/Redo in the header), the offer goes.
+	useEffect(() => {
+		const offer = undoOfferRef.current;
+		if (offer && offer.stepId !== currentStepId) {
+			undoOfferRef.current = null;
+			toast?.dismiss(offer.toastId);
+		}
+	}, [currentStepId, toast]);
 
 	const onCustomGridLayoutInteractionStart = useCallback(
 		(_args) => {
@@ -120,11 +176,15 @@ export function usePreviewItemAdminActions({
 		[commitLayoutStep, storeRef]
 	);
 
+	/**
+	 * @param {number} storeIndex
+	 * @return {Promise<boolean>} True once the row is removed and saved.
+	 */
 	const performRemoveItem = useCallback(
 		async (storeIndex) => {
 			const st = storeRef.current;
 			if (!st || !galleryId) {
-				return;
+				return false;
 			}
 			const itemsSnap = st.getState().items.items;
 			const row = itemsSnap[storeIndex];
@@ -135,11 +195,11 @@ export function usePreviewItemAdminActions({
 			const removeOwner = `item-remove:${galleryId}:${occurrenceId}`;
 			if (row && isEmbeddedGalleryItemRow(row)) {
 				if (isTemplateProtectedEmbeddedRow(row, galleryType)) {
-					return;
+					return false;
 				}
 				const coreIndex = storeIndexToCoreIndex(itemsSnap, storeIndex);
 				if (coreIndex < 0) {
-					return;
+					return false;
 				}
 				const wasEditingThis =
 					itemEditSidebar?.storeIndex !== null &&
@@ -157,18 +217,19 @@ export function usePreviewItemAdminActions({
 					if (wasEditingThis) {
 						itemEditSidebar.close();
 					}
+					return true;
 				} catch (e) {
 					// eslint-disable-next-line no-console
 					console.error(e);
+					return false;
 				}
-				return;
 			}
 			const restRowIndex = modulaImagesRowIndexForPreviewWrite(
 				itemsSnap,
 				storeIndex
 			);
 			if (restRowIndex < 0) {
-				return;
+				return false;
 			}
 			const wasEditingThis =
 				itemEditSidebar?.storeIndex !== null &&
@@ -189,9 +250,11 @@ export function usePreviewItemAdminActions({
 						itemEditSidebar.close();
 					}
 				}
+				return true;
 			} catch (e) {
 				// eslint-disable-next-line no-console
 				console.error(e);
+				return false;
 			}
 		},
 		[
@@ -203,9 +266,57 @@ export function usePreviewItemAdminActions({
 		]
 	);
 
+	/**
+	 * Toast with Undo for the removal committed as `stepId`.
+	 *
+	 * @param {number}                                                                         stepId
+	 * @param {import('../../utils/galleryItemRemovalHistory').RemovedItemCopy} copy
+	 */
+	const offerRemovalUndo = useCallback(
+		(stepId, copy) => {
+			if (!toast) {
+				return;
+			}
+			const toastId = toast.show({
+				message: copy.removedMessage,
+				action: {
+					label: __('Undo', 'modula-best-grid-gallery'),
+					onClick: () => {
+						if (undoOfferRef.current?.stepId !== stepId) {
+							return;
+						}
+						undoOfferRef.current = null;
+						undo();
+						toast.show({ message: copy.restoredMessage });
+					},
+				},
+			});
+			undoOfferRef.current = { stepId, toastId };
+		},
+		[toast, undo]
+	);
+
+	/** Remove at once; the removal is a history step, with Undo in a toast. */
 	const requestRemoveItem = useCallback(
-		(storeIndex) => performRemoveItem(storeIndex),
-		[performRemoveItem]
+		async (storeIndex) => {
+			const st = storeRef.current;
+			if (!st) {
+				return;
+			}
+			const itemsSnap = st.getState().items.items;
+			const change = buildItemRemovalChange(
+				asGalleryItemList(itemsSnap),
+				storeIndexToCoreIndex(itemsSnap, storeIndex)
+			);
+			const removed = await performRemoveItem(storeIndex);
+			if (!removed || !change) {
+				return;
+			}
+			const copy = describeRemovedItem(change.row);
+			const stepId = commitItemsStep({ label: copy.stepLabel, change });
+			offerRemovalUndo(stepId, copy);
+		},
+		[commitItemsStep, offerRemovalUndo, performRemoveItem, storeRef]
 	);
 
 	const openReplaceMedia = useCallback(

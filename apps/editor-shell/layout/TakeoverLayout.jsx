@@ -6,11 +6,17 @@
  * The sidebar, the toolbar and the pill each sit in an admin-ui scope; the
  * artboard does not, so the frontend gallery render inherits nothing from
  * admin-ui.
+ *
+ * The layout also hosts the editor toast (`useTakeoverToast`) and the
+ * canvas's primary Add action (`AddSplit` registers it, `CanvasEmptyState`
+ * runs it) for its regions.
  */
 import { __ } from '@wordpress/i18n';
 import { AuxiliaryPanel } from 'shared-ui';
 import AdminUiScope from '../appearance/AdminUiScope';
 import CanvasDevicePill from '../canvas/CanvasDevicePill';
+import { CanvasPrimaryAddProvider } from '../canvas/CanvasPrimaryAddContext';
+import { TakeoverToastProvider } from '../toast/TakeoverToast';
 
 const PREVIEW_WRAP_MODIFIERS = {
 	desktop: '',
@@ -30,7 +36,20 @@ const PREVIEW_WRAP_MODIFIERS = {
  * @param {import('react').ReactNode}                       [props.children]                Non-visual helpers (autosave, listeners).
  * @param {string}                                          [props.className]               Editor-specific root classes.
  */
-export default function TakeoverLayout({
+export default function TakeoverLayout(props) {
+	return (
+		<TakeoverToastProvider>
+			<CanvasPrimaryAddProvider>
+				<TakeoverLayoutFrame {...props} />
+			</CanvasPrimaryAddProvider>
+		</TakeoverToastProvider>
+	);
+}
+
+/**
+ * @param {Parameters<typeof TakeoverLayout>[0]} props
+ */
+function TakeoverLayoutFrame({
 	topBar,
 	sidebar,
 	toolbar,

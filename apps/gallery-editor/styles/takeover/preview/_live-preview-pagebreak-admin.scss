@@ -222,86 +222,61 @@
 		}
 
 		/*
-		 * Multi-select pick — design kit `.tile .pick`.
-		 * Size 20 (selection tick). Radius 0 (style kit). Top-left.
+		 * "Remove from gallery" (canvas "1 · Editor" `.hf-trash`): top right,
+		 * shown on tile hover or keyboard focus. The canvas values are written
+		 * out: the artboard sits outside the admin-ui scope, so its tokens
+		 * do not reach here. The hover red is admin-ui's danger fill.
 		 */
-		&.modula-gallery-preview-item-admin--tile-select {
-			.modula-gallery-preview-item-admin__select-hit {
-				border-color: transparent;
-				box-shadow: none;
+		&__trash {
+			position: absolute;
+			top: $mod-space-8;
+			right: $mod-space-8;
+			z-index: 3;
+			box-sizing: border-box;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 32px;
+			height: 32px;
+			margin: 0;
+			padding: 0;
+			border: none;
+			border-radius: 16px;
+			background: rgba(28, 27, 25, 0.72);
+			color: #fff;
+			opacity: 0;
+			cursor: pointer;
+			pointer-events: auto;
+			appearance: none;
+			transition:
+				opacity 0.12s ease,
+				background-color 0.12s ease;
+
+			svg {
+				/* Stroke icon: do not take the fill above. */
+				fill: none;
 			}
 
-			.modula-gallery-preview-item-admin__pick {
-				position: absolute;
-				top: $mod-space-8;
-				left: $mod-space-8;
-				z-index: 3;
-				box-sizing: border-box;
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				width: $mod-space-20;
-				height: $mod-space-20;
-				margin: 0;
-				padding: 0;
-				border: 2px solid rgba(255, 255, 255, 0.85);
-				border-radius: 0;
-				background: rgba(0, 0, 0, 0.35);
-				color: #fff;
-				opacity: 0.55;
-				cursor: pointer;
-				pointer-events: auto;
-				appearance: none;
-
-				svg {
-					display: block;
-					flex-shrink: 0;
-					/* Stroke check — do not inherit fill:currentColor from admin root. */
-					fill: none;
-					opacity: 0;
-				}
-
-				&:focus {
-					outline: none;
-				}
-
-				&:focus-visible {
-					outline: 2px solid var(--mod-se-accent);
-					outline-offset: 2px;
-				}
-
-				&[aria-pressed='true'] {
-					opacity: 1;
-					background: var(--mod-se-accent);
-					border-color: var(--mod-se-accent);
-					color: #fff;
-
-					svg {
-						opacity: 1;
-					}
-				}
+			&:hover {
+				background: #a3261b;
 			}
 
-			&.is-tile-selected {
-				.modula-gallery-preview-item-admin__shade {
-					opacity: 0.12;
-				}
+			&:focus {
+				outline: none;
+			}
+
+			&:focus-visible {
+				outline: 2px solid #fff;
+				outline-offset: 2px;
 			}
 		}
-	}
 
-	/*
-	 * Selection ring outside the tile (outline-offset). overflow:hidden on
-	 * .modula-item would clip it — lift selected tiles above neighbours.
-	 */
-	.modula-item:has(> .modula-item-preview-admin-mount .modula-gallery-preview-item-admin.is-tile-selected),
-	.modula-item:has(.modula-gallery-preview-item-admin.is-tile-selected),
-	.modula-video-item:has(.modula-gallery-preview-item-admin.is-tile-selected),
-	.modula-video-main-item:has(.modula-gallery-preview-item-admin.is-tile-selected) {
-		overflow: visible;
-		z-index: 4;
-		outline: 2px solid var(--mod-se-accent);
-		outline-offset: 2px;
+		/* Slides (slider, showcase, story) are not `.modula-item`; their tile
+		 * hover reaches this layer through the select hit. */
+		&:hover .modula-gallery-preview-item-admin__trash,
+		&:focus-within .modula-gallery-preview-item-admin__trash {
+			opacity: 1;
+		}
 	}
 
 	/*
@@ -323,7 +298,13 @@
 	.modula-video-item:hover .modula-gallery-preview-item-admin__lock-badge--inactive,
 	.modula-video-item:focus-within .modula-gallery-preview-item-admin__lock-badge--inactive,
 	.modula-video-main-item:hover .modula-gallery-preview-item-admin__lock-badge--inactive,
-	.modula-video-main-item:focus-within .modula-gallery-preview-item-admin__lock-badge--inactive {
+	.modula-video-main-item:focus-within .modula-gallery-preview-item-admin__lock-badge--inactive,
+	.modula-item:hover .modula-gallery-preview-item-admin__trash,
+	.modula-item:focus-within .modula-gallery-preview-item-admin__trash,
+	.modula-video-item:hover .modula-gallery-preview-item-admin__trash,
+	.modula-video-item:focus-within .modula-gallery-preview-item-admin__trash,
+	.modula-video-main-item:hover .modula-gallery-preview-item-admin__trash,
+	.modula-video-main-item:focus-within .modula-gallery-preview-item-admin__trash {
 		opacity: 1;
 	}
 

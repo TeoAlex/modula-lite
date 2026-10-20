@@ -28,14 +28,38 @@ import {
 	getBoundGallerySummaryFromEditor,
 } from '../../utils/boundGalleryChromePolicy';
 import { getGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
+import { useWatermarkRegistration } from '../../hooks/useWatermarkRegistration';
+import WatermarkActionButtonSlot from '../field/WatermarkActionButtonSlot';
 import {
+	bulkEditWatermarkTargetIds,
 	filterBulkEditRowsByStoreIndices,
 	galleryFilterSuggestions,
 	hasBulkEditFiltersColumn,
+	hasBulkEditWatermarkAction,
 } from './bulkEditUtils';
 import { useBulkEditDraft } from './useBulkEditDraft';
 import { persistBulkEditDraft, bulkEditRowIsModified } from './bulkEditSave';
 import BulkEditTable, { buildBulkEditRowsWithIndices } from './BulkEditTable';
+
+/**
+ * The watermark actions on the selection (Pro's watermark action button).
+ *
+ * @return {{ action: 'apply_watermark'|'remove_watermark', label: string }[]} Rows; `label` takes the image count.
+ */
+function bulkEditWatermarkActions() {
+	return [
+		{
+			action: 'apply_watermark',
+			/* translators: %d: number of images */
+			label: __('Apply watermark (%d)', 'modula-best-grid-gallery'),
+		},
+		{
+			action: 'remove_watermark',
+			/* translators: %d: number of images */
+			label: __('Remove watermark (%d)', 'modula-best-grid-gallery'),
+		},
+	];
+}
 
 /**
  * Fullscreen bulk metadata editor for takeover preview.
@@ -96,6 +120,11 @@ export default function BulkEditModal() {
 	);
 
 	const showFiltersColumn = hasBulkEditFiltersColumn(config);
+	const watermarkRegistration = useWatermarkRegistration();
+	const watermarkTargetIds = useMemo(
+		() => bulkEditWatermarkTargetIds(rows, draft.selectedIds),
+		[rows, draft.selectedIds]
+	);
 	const filterSuggestions = useMemo(
 		() => galleryFilterSuggestions(form.state.values?.filters?.filters),
 		[form.state.values?.filters?.filters]
@@ -250,6 +279,11 @@ export default function BulkEditModal() {
 		return null;
 	}
 
+	const showWatermarkAction = hasBulkEditWatermarkAction(
+		config,
+		watermarkRegistration
+	);
+
 	const title = postTitle
 		? sprintf(
 				/* translators: %s: gallery title */
@@ -297,6 +331,25 @@ export default function BulkEditModal() {
 				}
 				footerRight={
 					<ButtonGroup>
+						{showWatermarkAction
+							? bulkEditWatermarkActions().map(
+									({ action, label }) => (
+										<WatermarkActionButtonSlot
+											key={action}
+											action={action}
+											buttonLabel={sprintf(
+												label,
+												watermarkTargetIds.length
+											)}
+											disabled={
+												busy ||
+												watermarkTargetIds.length === 0
+											}
+											imageIds={watermarkTargetIds}
+										/>
+									)
+								)
+							: null}
 						<Button
 							variant="secondary"
 							className="modula-gallery-modal__footer-destructive"

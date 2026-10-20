@@ -1,7 +1,16 @@
 /**
- * Gallery editor history: typed settings and layout steps on one stack.
+ * Gallery editor history: typed settings, layout and item steps on one stack.
+ *
+ * Settings and layout steps are snapshots. An item step (an image removed
+ * from the gallery) is a change instead: undo and redo hand it back with the
+ * direction to apply, since the catalog itself is not snapshotted here.
  *
  * @package
+ */
+
+/**
+ * @typedef {'settings'|'layout'|'items'} GalleryEditorStepType
+ * @typedef {{ direction: 'undo'|'redo', change: unknown }} GalleryEditorItemsOp
  */
 
 export const GALLERY_EDITOR_HISTORY_MAX_PAST = 50;
@@ -47,9 +56,10 @@ export function createGalleryEditorHistory(opts = {}) {
 
 	let initialSettings = cloneJson(opts.initialSettings ?? {});
 	let initialLayout = cloneJson(opts.initialLayout ?? {});
-	/** @type {Array<{ type: 'settings'|'layout', label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, committedAt: number, change?: unknown }>} */
+	/** @type {Array<{ id: number, type: GalleryEditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, itemChange?: unknown, committedAt: number, change?: unknown }>} */
 	let steps = [];
 	let cursor = -1;
+	let lastStepId = 0;
 
 	/**
 	 * @param {number} index Step index, or -1 for the initial checkpoint.
@@ -58,7 +68,7 @@ export function createGalleryEditorHistory(opts = {}) {
 		let settings = cloneJson(initialSettings);
 		let layout = cloneJson(initialLayout);
 		const last = Math.min(index, steps.length - 1);
-		let type = /** @type {'settings'|'layout'|null} */ (null);
+		let type = /** @type {GalleryEditorStepType|null} */ (null);
 		for (let i = 0; i <= last; i++) {
 			const step = steps[i];
 			type = step.type;
@@ -106,7 +116,8 @@ export function createGalleryEditorHistory(opts = {}) {
 	}
 
 	/**
-	 * @param {{ type: 'settings'|'layout', label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, committedAt?: number, change?: unknown }} step
+	 * @param {{ type: GalleryEditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, itemChange?: unknown, committedAt?: number, change?: unknown }} step
+	 * @return {number} Id of the committed step.
 	 */
 	function commit(step) {
 		steps = steps.slice(0, cursor + 1);
@@ -115,7 +126,9 @@ export function createGalleryEditorHistory(opts = {}) {
 			Number.isFinite(step.committedAt)
 				? step.committedAt
 				: Date.now();
+		lastStepId += 1;
 		steps.push({
+			id: lastStepId,
 			type: step.type,
 			label: String(step.label || ''),
 			settings:
@@ -126,22 +139,48 @@ export function createGalleryEditorHistory(opts = {}) {
 				step.type === 'layout'
 					? cloneJson(step.layout ?? {})
 					: undefined,
+			itemChange:
+				step.type === 'items' ? cloneJson(step.itemChange) : undefined,
 			committedAt,
 			change: step.type === 'settings' ? step.change : undefined,
 		});
 		cursor = steps.length - 1;
 		trimPast();
+		return lastStepId;
 	}
 
 	/**
-	 * @param {'settings'|'layout'|null}                                                               type
-	 * @param {{ settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }} snap
+	 * Item changes to apply, in order, to move the cursor from `from` to `to`.
+	 *
+	 * @param {number} from
+	 * @param {number} to
+	 * @return {GalleryEditorItemsOp[]} Newest first going back; oldest first going forward.
 	 */
-	function restoreResult(type, snap) {
+	function itemsOpsBetween(from, to) {
+		const goingBack = to < from;
+		// Going back undoes from..to+1; going forward redoes from+1..to.
+		const crossed = goingBack
+			? steps.slice(to + 1, from + 1).reverse()
+			: steps.slice(from + 1, to + 1);
+		return crossed
+			.filter((step) => step.type === 'items')
+			.map((step) => ({
+				direction: goingBack ? 'undo' : 'redo',
+				change: cloneJson(step.itemChange),
+			}));
+	}
+
+	/**
+	 * @param {GalleryEditorStepType|null}                                                             type
+	 * @param {{ settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }} snap
+	 * @param {GalleryEditorItemsOp[]}                                                                 items
+	 */
+	function restoreResult(type, snap, items) {
 		return {
 			type,
 			settings: cloneJson(snap.settings),
 			layout: cloneJson(snap.layout),
+			items,
 		};
 	}
 
@@ -180,26 +219,40 @@ export function createGalleryEditorHistory(opts = {}) {
 			});
 			return true;
 		},
+		/**
+		 * @param {{ label: string, change: unknown, committedAt?: number }} args
+		 * @return {number} Step id, for `currentStepId()` checks.
+		 */
+		commitItemsStep(args) {
+			return commit({
+				type: 'items',
+				label: args?.label,
+				itemChange: args?.change,
+				committedAt: args?.committedAt,
+			});
+		},
 		undo() {
 			if (cursor < 0) {
 				return null;
 			}
 			const type = currentType();
+			const items = itemsOpsBetween(cursor, cursor - 1);
 			cursor -= 1;
-			return restoreResult(type, snapshotAt(cursor));
+			return restoreResult(type, snapshotAt(cursor), items);
 		},
 		redo() {
 			if (cursor + 1 >= steps.length) {
 				return null;
 			}
+			const items = itemsOpsBetween(cursor, cursor + 1);
 			cursor += 1;
-			return restoreResult(steps[cursor].type, snapshotAt(cursor));
+			return restoreResult(steps[cursor].type, snapshotAt(cursor), items);
 		},
 		/**
 		 * Restore the snapshot at `index` and drop every step after it.
 		 *
 		 * @param {number} index
-		 * @return {{ type: 'settings'|'layout', settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }|null} Restored world, or null when the index is current or invalid.
+		 * @return {{ type: GalleryEditorStepType, settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown>, items: GalleryEditorItemsOp[] }|null} Restored world, or null when the index is current or invalid.
 		 */
 		jumpTo(index) {
 			if (
@@ -212,9 +265,10 @@ export function createGalleryEditorHistory(opts = {}) {
 			if (index === cursor) {
 				return null;
 			}
+			const items = itemsOpsBetween(cursor, index);
 			steps = steps.slice(0, index + 1);
 			cursor = index;
-			return restoreResult(steps[cursor].type, snapshotAt(cursor));
+			return restoreResult(steps[cursor].type, snapshotAt(cursor), items);
 		},
 		dropLayoutSteps() {
 			const atCursor = snapshotAt(cursor);
@@ -256,6 +310,12 @@ export function createGalleryEditorHistory(opts = {}) {
 		},
 		canUndo() {
 			return cursor >= 0;
+		},
+		/**
+		 * @return {number|null} Id of the step at the cursor, or null at the checkpoint.
+		 */
+		currentStepId() {
+			return cursor >= 0 ? steps[cursor].id : null;
 		},
 		canRedo() {
 			return cursor + 1 < steps.length;

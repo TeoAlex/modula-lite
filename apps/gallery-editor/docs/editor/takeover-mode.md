@@ -41,7 +41,7 @@ Opens when:
 `GalleryTakeoverLivePreview` mounts the React gallery with:
 
 - the same Redux/store selectors as the frontend;
-- admin toolbar on items (edit, delete);
+- admin toolbar on items (edit, "Remove from gallery" with Undo);
 - lightbox preview when the Lightbox category is active;
 - custom grid zoom controls when type is `custom-grid`;
 - empty state when there are no images.

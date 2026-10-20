@@ -16,7 +16,7 @@ Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes ite
 | `components/bulk-edit/BulkEditRow.jsx`                | Single editable row                             |
 | `components/bulk-edit/useBulkEditDraft.js`            | Draft state per item                            |
 | `components/bulk-edit/bulkEditSave.js`                | Persist drafts → upload API → bootstrap refresh |
-| `components/bulk-edit/bulkEditUtils.js`               | Filters, column visibility, AI alt helpers      |
+| `components/bulk-edit/bulkEditUtils.js`               | Filters, column visibility, AI alt helpers, watermark targets |
 | `components/preview/GalleryTakeoverPreviewChrome.jsx` | Opens bulk edit from toolbar                    |
 
 ## Key files — reorder
@@ -78,6 +78,7 @@ Pencil on a content-block row closes Sort and opens `GalleryItemContentBlockPane
 - [ ] Bulk edit: cancel discards drafts
 - [ ] Bulk edit: preview selection (Select multiple) scopes the table to those images
 - [ ] Bulk edit: no preview selection lists every image
+- [ ] Bulk edit (Pro + Watermark extension): Apply / Remove watermark act on the ticked rows, or on every row in the dialog when none is ticked
 - [ ] Sort: settings column swaps; preview width unchanged
 - [ ] Reorder: DnD order persists after refresh
 - [ ] Reorder: apply sort by date/title works

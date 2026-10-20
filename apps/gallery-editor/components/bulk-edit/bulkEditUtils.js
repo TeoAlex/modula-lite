@@ -113,6 +113,41 @@ export function hasBulkEditFiltersColumn(editor) {
 }
 
 /**
+ * Watermark (an extension) is offered when it is active and Pro has
+ * registered its action button.
+ *
+ * @param {Record<string, unknown>} editor
+ * @param {{ ActionButton?: unknown }|null} watermarkRegistration
+ * @return {boolean}
+ */
+export function hasBulkEditWatermarkAction(editor, watermarkRegistration) {
+	return (
+		resolveProGateLock(
+			{ kind: 'requiresExtension', extensionSlug: 'modula-watermark' },
+			editor
+		).allowed && Boolean(watermarkRegistration?.ActionButton)
+	);
+}
+
+/**
+ * Attachments the watermark action applies to: the ticked rows, or every
+ * row in the dialog when none is ticked (the dialog then holds the canvas
+ * selection it opened with, or the whole gallery).
+ *
+ * @param {Object[]} rows        Rows shown in the dialog.
+ * @param {string[]} selectedIds Ticked row keys.
+ * @return {number[]} Unique attachment ids, in row order.
+ */
+export function bulkEditWatermarkTargetIds(rows, selectedIds) {
+	const ticked = new Set(selectedIds);
+	const targets = ticked.size
+		? rows.filter((row) => ticked.has(bulkEditRowKey(row)))
+		: rows;
+	const ids = targets.map(bulkEditNumericAttachmentId).filter((id) => id > 0);
+	return [...new Set(ids)];
+}
+
+/**
  * Gallery-level filter name suggestions for FormTokenField.
  *
  * @param {unknown} filtersArr `filters.filters` from form values.

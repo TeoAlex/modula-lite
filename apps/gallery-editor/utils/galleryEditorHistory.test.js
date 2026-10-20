@@ -26,6 +26,7 @@ describe('gallery editor history settings steps', () => {
 			type: 'settings',
 			settings: { general: { type: 'grid' } },
 			layout: {},
+			items: [],
 		});
 		expect(history.canUndo()).toBe(false);
 		expect(history.canRedo()).toBe(true);
@@ -36,6 +37,7 @@ describe('gallery editor history settings steps', () => {
 			type: 'settings',
 			settings: { general: { type: 'custom-grid' } },
 			layout: {},
+			items: [],
 		});
 		expect(history.lastStepLabel()).toBe('Type → Custom grid');
 	});
@@ -311,6 +313,7 @@ describe('gallery editor history jump', () => {
 			type: 'settings',
 			settings: { general: { type: 'custom-grid' } },
 			layout: {},
+			items: [],
 		});
 		expect(history.listEntries().map((entry) => entry.label)).toEqual([
 			'Type → Custom grid',
@@ -416,6 +419,7 @@ describe('gallery editor history clear', () => {
 			layout: {
 				10: { gridX: 0, gridY: 0, width: 2, height: 2 },
 			},
+			items: [],
 		});
 	});
 
@@ -479,5 +483,123 @@ describe('gallery editor history clear', () => {
 				change: undefined,
 			},
 		]);
+	});
+});
+
+describe('gallery editor history item steps', () => {
+	const removeA = { kind: 'remove', coreIndex: 2, row: { id: 11 } };
+	const removeB = { kind: 'remove', coreIndex: 0, row: { id: 12 } };
+
+	it('returns the item change to undo, then to redo', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'grid' } },
+		});
+		history.commitItemsStep({ label: 'Remove image', change: removeA });
+
+		expect(history.lastStepLabel()).toBe('Remove image');
+		expect(history.undo()).toEqual({
+			type: 'items',
+			settings: { general: { type: 'grid' } },
+			layout: {},
+			items: [{ direction: 'undo', change: removeA }],
+		});
+		expect(history.redo()).toEqual({
+			type: 'items',
+			settings: { general: { type: 'grid' } },
+			layout: {},
+			items: [{ direction: 'redo', change: removeA }],
+		});
+	});
+
+	it('keeps settings undo free of item changes', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { columns: 1 } },
+		});
+		history.commitItemsStep({ label: 'Remove image', change: removeA });
+		history.commitSettingsStep({
+			label: 'Columns → 2',
+			settings: { general: { columns: 2 } },
+		});
+
+		expect(history.undo()).toEqual({
+			type: 'settings',
+			settings: { general: { columns: 1 } },
+			layout: {},
+			items: [],
+		});
+	});
+
+	it('jumps back through item steps newest first, and forward in order', () => {
+		const history = createGalleryEditorHistory();
+		history.commitSettingsStep({
+			label: 'Columns → 2',
+			settings: { general: { columns: 2 } },
+		});
+		history.commitItemsStep({ label: 'Remove A', change: removeA });
+		history.commitItemsStep({ label: 'Remove B', change: removeB });
+
+		history.undo();
+		history.undo();
+		expect(history.jumpTo(2).items).toEqual([
+			{ direction: 'redo', change: removeA },
+			{ direction: 'redo', change: removeB },
+		]);
+
+		expect(history.jumpTo(0).items).toEqual([
+			{ direction: 'undo', change: removeB },
+			{ direction: 'undo', change: removeA },
+		]);
+		expect(history.listEntries().map((entry) => entry.label)).toEqual([
+			'Columns → 2',
+		]);
+	});
+
+	it('keeps item steps when layout steps are dropped', () => {
+		const history = createGalleryEditorHistory();
+		history.commitLayoutStep({
+			label: 'Move tile',
+			layout: { 10: { gridX: 1, gridY: 0, width: 2, height: 2 } },
+		});
+		history.commitItemsStep({ label: 'Remove image', change: removeA });
+
+		history.dropLayoutSteps();
+
+		expect(history.listEntries()).toEqual([
+			expect.objectContaining({
+				type: 'items',
+				label: 'Remove image',
+				position: 'current',
+			}),
+		]);
+	});
+
+	it('names the current step by the id its commit returned', () => {
+		const history = createGalleryEditorHistory();
+		expect(history.currentStepId()).toBeNull();
+
+		const first = history.commitItemsStep({
+			label: 'Remove A',
+			change: removeA,
+		});
+		const second = history.commitItemsStep({
+			label: 'Remove B',
+			change: removeB,
+		});
+
+		expect(second).not.toBe(first);
+		expect(history.currentStepId()).toBe(second);
+		history.undo();
+		expect(history.currentStepId()).toBe(first);
+		history.undo();
+		expect(history.currentStepId()).toBeNull();
+	});
+
+	it('stores a copy of the change', () => {
+		const history = createGalleryEditorHistory();
+		const change = { kind: 'remove', coreIndex: 1, row: { id: 13 } };
+		history.commitItemsStep({ label: 'Remove image', change });
+		change.row.id = 99;
+
+		expect(history.undo().items[0].change.row.id).toBe(13);
 	});
 });

@@ -149,8 +149,12 @@ The React app that loads in wp-admin when you open a Beta gallery (`gallery-edit
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
 **Gallery editor history**:
-The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps and custom-grid layout steps on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
+The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps, custom-grid layout steps and item steps (an item removed from the gallery; undo puts it back at its position) on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
 _Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (that is the album's own stack)
+
+**Selection mode**:
+Gallery editor multi-select (Pro): Select multiple in the canvas toolbar replaces the preview with a grid of checkbox thumbnails, one per image. The toolbar then shows Done selecting, Select all, "N selected · Clear" and Bulk edit (N). Bulk edit opens on the selection and holds the actions on it (filters, remove, watermark). Escape or Done selecting leaves the mode.
+_Avoid_: Selection bar (removed), tile selection (tiles in the preview do not select), listing selection (that is the gallery listing)
 
 **Albums editor history**:
 The client-side undo/redo stack in the Albums editor for the current session: album settings steps and custom-grid member layout steps on one stack, with the same history jump and history clear as the gallery editor. Separate from gallery editor history. Chrome labels it “Editor history”. Not WordPress revisions.
@@ -221,7 +225,7 @@ The live members authoring surface in the Albums editor. It follows `general.alb
 _Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin), previewer
 
 **Takeover shell**:
-The editor chrome shared by the gallery editor and the Albums editor (`apps/editor-shell`): top bar, takeover sidebar chrome, canvas toolbar frame, the dark stage with the artboard and the floating device pill ("Preview on": Desktop, Tablet, Mobile), empty state, desktop-only notice and pre-React boot shell. There is no status bar. The top bar's columns line up with the rail, the settings panel and the canvas: the back link; the save state with its History popover (history jump), Undo and Redo; then the title with Rename, the status menu and the Embed popover. The rail footer holds only the appearance menu. Each editor supplies only its document content: copy, embed rows, listing destination, canvas body, toolbar actions, its preview viewport, and its undo stack and history scope. Lite owns it; the Albums editor compiles it into its Pro bundle, so both editors look and behave the same except for deliberate album exceptions (no Bulk edit, no upload drop zone, no Public result).
+The editor chrome shared by the gallery editor and the Albums editor (`apps/editor-shell`): top bar, takeover sidebar chrome, canvas toolbar frame, the dark stage with the artboard and the floating device pill ("Preview on": Desktop, Tablet, Mobile), empty state (a message, optionally with the Add split's primary action as a button), the editor toast (bottom right of the canvas; a removal toast offers Undo), desktop-only notice and pre-React boot shell. There is no status bar. The top bar's columns line up with the rail, the settings panel and the canvas: the back link; the save state with its History popover (history jump), Undo and Redo; then the title with Rename, the status menu and the Embed popover. The rail footer holds only the appearance menu. Each editor supplies only its document content: copy, embed rows, listing destination, canvas body, toolbar actions, its preview viewport, and its undo stack and history scope. Lite owns it; the Albums editor compiles it into its Pro bundle, so both editors look and behave the same except for deliberate album exceptions (no Bulk edit, no Public result).
 _Avoid_: Album shell / gallery shell (there is one shell), settings-editor host (that is the runtime extension host), forked takeover
 
 **Takeover sidebar**:

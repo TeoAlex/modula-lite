@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Icon, chevronDown, plus } from '@wordpress/icons';
+import { useRegisterCanvasPrimaryAdd } from './CanvasPrimaryAddContext';
 
 /**
  * @typedef {Object} AddSplitRow
@@ -32,6 +33,8 @@ export default function AddSplit({
 }) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const wrapRef = useRef(null);
+	// The empty canvas's "Add images" runs the same action.
+	useRegisterCanvasPrimaryAdd(onPrimary);
 
 	useEffect(() => {
 		if (!menuOpen) {
