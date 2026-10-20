@@ -21,22 +21,19 @@ import {
 import { resolveHubV2FieldLabel } from '../constants/sidebarV2Meta';
 import { isCategoryVisible } from './categoryVisibility';
 import { isFieldVisible } from './fieldVisibility';
-import { shouldRenderHubSection } from './hubSectionVisibility';
 import {
-	resolveOmitControlInLite,
-	shouldHideFieldForPanelUpsell,
-} from './proGateLock';
+	isHubHeadingField,
+	shouldRenderHubSection,
+} from './hubSectionVisibility';
+import { resolveOmitControlInLite } from './proGateLock';
+import { ZOOM_ON_HOVER_ANCHOR } from './settingAnchor';
 import {
 	buildSectionKey,
 	isFieldEntryShown,
+	isMoreSettingsSubmenu,
 	isSectionLocked,
 	resolveSectionTitle,
 } from './settingsPanelSections';
-
-/**
- * Anchor of the Zoom on hover toggle, which edits no schema field of its own.
- */
-export const ZOOM_ON_HOVER_ANCHOR = 'zoomOnHoverToggle';
 
 /**
  * @typedef {Object} SettingSearchSection
@@ -45,7 +42,7 @@ export const ZOOM_ON_HOVER_ANCHOR = 'zoomOnHoverToggle';
  */
 
 /**
- * The panel row carries its anchors in `data-setting-paths`. A `sectionUpsell`
+ * The panel row carries its anchors (`logic/settingAnchor`). A `sectionUpsell`
  * entry is a section's upsell field, which shows only while the section is
  * locked.
  *
@@ -92,9 +89,20 @@ function compositeRowTitle(field) {
 }
 
 /**
+ * @param {string} row     `editorUi.row` of per-device fields.
+ * @param {string} groupId Their form group.
+ * @return {string} The title one field of the row carries, or ''.
+ */
+function findRowTitle(row, groupId) {
+	const mates = (getEnrichedFieldsForGroup(groupId) || []).filter(
+		(mate) => mate.editorUi?.row === row
+	);
+	return mates.map(compositeRowTitle).find((title) => title !== '') || '';
+}
+
+/**
  * Per-device fields share one row under the row's title ("Space between
- * images"), which one field of the row carries; their own labels only name
- * the device.
+ * images"); their own labels only name the device.
  *
  * @param {Object} field   Enriched schema field.
  * @param {string} groupId Its form group.
@@ -103,16 +111,20 @@ function compositeRowTitle(field) {
 function describeField(field, groupId) {
 	const row = field.editorUi?.row;
 	const rowTitle =
-		typeof row === 'string' && row !== ''
-			? (getEnrichedFieldsForGroup(groupId) || [])
-					.filter((mate) => mate.editorUi?.row === row)
-					.map(compositeRowTitle)
-					.find((title) => title !== '')
-			: '';
-	if (rowTitle) {
+		typeof row === 'string' && row !== '' ? findRowTitle(row, groupId) : '';
+	if (rowTitle !== '') {
 		return { label: rowTitle, rowKey: row };
 	}
 	return { label: resolveHubV2FieldLabel(field), rowKey: '' };
+}
+
+/**
+ * @param {Object} category
+ * @param {string} anchor   Grouped path, row key or Zoom on hover anchor.
+ * @return {string} Results with one key are one result.
+ */
+function buildResultKey(category, anchor) {
+	return `${category.name}:${anchor}`;
 }
 
 /**
@@ -158,13 +170,14 @@ export function buildSettingSearchIndex(categories, groupLabels = {}) {
 	const addField = (groupedPath, navEntry, place) => {
 		const hit = getEnrichedFieldByGroupedPath(groupedPath);
 		const field = hit?.field;
-		if (!field || field.control?.kind === 'heading') {
+		if (!field || isHubHeadingField(field)) {
 			return;
 		}
 		const { label, rowKey } = describeField(field, hit.groupId);
-		const resultKey = `${place.category.name}:${
+		const resultKey = buildResultKey(
+			place.category,
 			rowKey !== '' ? `row:${rowKey}` : groupedPath
-		}`;
+		);
 		out.push(createEntry(label, resultKey, field, navEntry, place));
 	};
 
@@ -181,7 +194,10 @@ export function buildSettingSearchIndex(categories, groupLabels = {}) {
 					out.push(
 						createEntry(
 							__('Zoom on hover', 'modula-best-grid-gallery'),
-							`${place.category.name}:${ZOOM_ON_HOVER_ANCHOR}`,
+							buildResultKey(
+								place.category,
+								ZOOM_ON_HOVER_ANCHOR
+							),
 							null,
 							entry,
 							place
@@ -230,8 +246,11 @@ export function buildSettingSearchIndex(categories, groupLabels = {}) {
 			const trail = [category.title, submenuTitle(submenu)].filter(
 				(step) => step !== ''
 			);
+			const items = isMoreSettingsSubmenu(submenu)
+				? (submenu.items || []).filter((item) => item?.type === 'drill')
+				: submenu.items;
 			visit(
-				submenu.items,
+				items,
 				{ category, trail, submenus: [submenu], sections: [] },
 				buildSectionKey(category.name, submenu)
 			);
@@ -246,11 +265,11 @@ export function buildSettingSearchIndex(categories, groupLabels = {}) {
  * @return {boolean} True when the panel shows the section's upsell in place of the field.
  */
 function isShownAsSectionUpsell(entry, editor) {
-	const innermost = entry.sections[entry.sections.length - 1];
+	const drill = entry.sections[entry.sections.length - 1]?.drill;
 	return Boolean(
 		entry.field &&
-			innermost &&
-			shouldHideFieldForPanelUpsell(entry.field, innermost.drill, editor)
+			drill?.nestedUpsellGroupedPath === entry.field.groupedPath &&
+			isSectionLocked(drill, editor)
 	);
 }
 

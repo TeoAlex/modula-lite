@@ -25,6 +25,15 @@ export function buildSectionKey(parentKey, entry) {
 }
 
 /**
+ * @param {Object} submenu Hub submenu.
+ * @return {boolean} True for a "More settings" submenu, which renders only
+ *                   its sections (drills) as accordions.
+ */
+export function isMoreSettingsSubmenu(submenu) {
+	return submenu.role === 'more';
+}
+
+/**
  * @param {Object}                 section     Navigation `drill`.
  * @param {Record<string, string>} groupLabels Group labels from the editor config.
  * @return {string} The section header's title.

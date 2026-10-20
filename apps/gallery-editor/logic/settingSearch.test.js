@@ -11,12 +11,19 @@ jest.mock('gallery-shared/preview', () => ({}));
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { isCategoryVisible } from './categoryVisibility';
-import { shouldRenderHubSection } from './hubSectionVisibility';
-import { groupSectionItems, isSectionLocked } from './settingsPanelSections';
+import {
+	isHubHeadingField,
+	shouldRenderHubSection,
+} from './hubSectionVisibility';
+import {
+	groupSectionItems,
+	isMoreSettingsSubmenu,
+	isSectionLocked,
+} from './settingsPanelSections';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
 import { getNestedStackRows } from '../utils/getNestedStackRows';
+import { ZOOM_ON_HOVER_ANCHOR, displayRowFields } from './settingAnchor';
 import {
-	ZOOM_ON_HOVER_ANCHOR,
 	buildSettingSearchIndex,
 	listShownSettings,
 	matchSettings,
@@ -24,20 +31,6 @@ import {
 
 const LITE = {};
 const PRO = { isPro: true };
-
-/**
- * @param {Object} row Display bucket.
- * @return {Object[]} The fields the row renders.
- */
-function rowFields(row) {
-	if (row.type === 'hierarchy') {
-		return [
-			row.parentField,
-			...row.childRowBuckets.flatMap((bucket) => bucket.fields),
-		];
-	}
-	return row.fields;
-}
 
 /**
  * The anchors the panel renders with every section open, walked the way
@@ -60,8 +53,8 @@ function renderedAnchors(values, editor) {
 					},
 					values
 				);
-				rows.flatMap(rowFields)
-					.filter((field) => field.control?.kind !== 'heading')
+				rows.flatMap(displayRowFields)
+					.filter((field) => !isHubHeadingField(field))
 					.forEach((field) =>
 						out.add(`${categoryName}:${field.groupedPath}`)
 					);
@@ -99,10 +92,9 @@ function renderedAnchors(values, editor) {
 				continue;
 			}
 			// "More settings" renders its sections only.
-			const items =
-				submenu.role === 'more'
-					? submenu.items.filter((item) => item?.type === 'drill')
-					: submenu.items;
+			const items = isMoreSettingsSubmenu(submenu)
+				? submenu.items.filter((item) => item?.type === 'drill')
+				: submenu.items;
 			walk(category.name, items, '');
 		}
 	}

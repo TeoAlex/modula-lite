@@ -1,5 +1,6 @@
 import { useEffect } from '@wordpress/element';
 import { fieldControlId } from '../components/field/fieldControlId';
+import { findSettingRow } from '../logic/settingAnchor';
 
 // How long a revealed row stays highlighted (matches the CSS fade).
 const HIGHLIGHT_MS = 1600;
@@ -33,7 +34,7 @@ function findRowControl(row, anchor) {
 /**
  * After Setting search chooses a result, scroll its panel row into view,
  * highlight it briefly and move focus to its control. Rows carry their
- * settings in `data-setting-paths`. The panel renders the row in the same
+ * anchors (`logic/settingAnchor`). The panel renders the row in the same
  * commit that sets the target, so the effect finds it.
  *
  * @param {{ current: HTMLElement|null }} containerRef The panel's scroll area.
@@ -45,10 +46,9 @@ export function useRevealSettingRow(containerRef, target) {
 		if (!target || !container) {
 			return undefined;
 		}
-		const row = container.querySelector(
-			`[data-setting-paths~="${window.CSS.escape(target.anchor)}"]`
-		);
+		const row = findSettingRow(container, target.anchor);
 		if (!row) {
+			// Every result has a row (Jest pins the index to the panel).
 			return undefined;
 		}
 		row.scrollIntoView({

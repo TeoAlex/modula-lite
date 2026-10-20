@@ -2,25 +2,16 @@
  * A run of field rows: per-device fields share one row (`editorUi.row`),
  * toggle hierarchies collapse, and each single field renders through
  * `renderField` (hub row or stacked schema row). Each row names its settings
- * in `data-setting-paths`, where Setting search finds it.
+ * (`logic/settingAnchor`), where Setting search finds it.
  */
 import { Fragment } from '@wordpress/element';
+import { isHubHeadingField } from '../../../logic/hubSectionVisibility';
+import {
+	displayRowFields,
+	settingAnchorProps,
+} from '../../../logic/settingAnchor';
 import SchemaCompositeRow from '../../schema/SchemaCompositeRow';
 import SchemaCollapsibleFieldGroup from '../../schema/SchemaCollapsibleFieldGroup';
-
-/**
- * @param {Object} row Display bucket.
- * @return {Object[]} The fields the row renders.
- */
-function rowFields(row) {
-	if (row.type === 'hierarchy') {
-		return [
-			row.parentField,
-			...row.childRowBuckets.flatMap((bucket) => bucket.fields),
-		];
-	}
-	return row.fields;
-}
 
 /**
  * @param {Object}                                       row
@@ -49,11 +40,11 @@ function renderRow(row, renderField) {
  */
 export default function SettingsPanelFieldRows({ rows, renderField }) {
 	return rows.map((row) => {
-		const fields = rowFields(row);
+		const fields = displayRowFields(row);
 		const paths = fields.map((field) => field.groupedPath);
 		// Headings are not settings, and their spacing rule needs them to
 		// stay siblings of the rows (`:first-child`).
-		if (fields[0].control?.kind === 'heading') {
+		if (isHubHeadingField(fields[0])) {
 			return (
 				<Fragment key={paths[0]}>
 					{renderRow(row, renderField)}
@@ -61,7 +52,7 @@ export default function SettingsPanelFieldRows({ rows, renderField }) {
 			);
 		}
 		return (
-			<div key={paths[0]} data-setting-paths={paths.join(' ')}>
+			<div key={paths[0]} {...settingAnchorProps(paths)}>
 				{renderRow(row, renderField)}
 			</div>
 		);

@@ -7,7 +7,10 @@ import { __ } from '@wordpress/i18n';
 import { Accordion } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { shouldRenderHubSection } from '../../../logic/hubSectionVisibility';
-import { buildSectionKey } from '../../../logic/settingsPanelSections';
+import {
+	buildSectionKey,
+	isMoreSettingsSubmenu,
+} from '../../../logic/settingsPanelSections';
 import SettingsPanelHubField from './SettingsPanelHubField';
 import SettingsPanelItems, {
 	SettingsPanelAccordionSection,
@@ -19,14 +22,6 @@ import SettingsPanelItems, {
  */
 function renderHubField(field) {
 	return <SettingsPanelHubField field={field} />;
-}
-
-/**
- * @param {Object} submenu
- * @return {boolean} True for a "More settings" submenu.
- */
-function isMoreSettingsSubmenu(submenu) {
-	return submenu.role === 'more';
 }
 
 /**

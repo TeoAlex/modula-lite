@@ -25,7 +25,10 @@ import {
 	isSectionOpen,
 	resolveSectionTitle,
 } from '../../../logic/settingsPanelSections';
-import { ZOOM_ON_HOVER_ANCHOR } from '../../../logic/settingSearch';
+import {
+	ZOOM_ON_HOVER_ANCHOR,
+	settingAnchorProps,
+} from '../../../logic/settingAnchor';
 import { getGroupedPathsForHubDrillSection } from '../../../utils/getGroupedPathsForHubDrillSection';
 import { getNestedStackRows } from '../../../utils/getNestedStackRows';
 import SchemaFieldRow from '../../schema/SchemaFieldRow';
@@ -92,7 +95,7 @@ export default function SettingsPanelItems({
 					<div
 						key={`zoom-on-hover-${index}`}
 						className="modula-settings-panel__hub-field"
-						data-setting-paths={ZOOM_ON_HOVER_ANCHOR}
+						{...settingAnchorProps([ZOOM_ON_HOVER_ANCHOR])}
 					>
 						<ZoomOnHoverHubToggle />
 					</div>
@@ -241,7 +244,7 @@ function SettingsPanelSectionContent({
 		<div className="modula-settings-panel__section-fields">
 			{/* While locked, the upsell is the row Setting search lands on. */}
 			{locked && upsell ? (
-				<div data-setting-paths={upsellPath}>{upsell}</div>
+				<div {...settingAnchorProps([upsellPath])}>{upsell}</div>
 			) : (
 				upsell
 			)}
