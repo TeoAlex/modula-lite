@@ -167,8 +167,8 @@
 }
 
 // On click: label left, the canvas's compact two-option switch right at its
-// own width. Selectors carry the panel class to outrank admin-ui's scoped
-// segmented rules.
+// own width. Selectors carry the admin-ui root and panel classes to outrank
+// the takeover scope's segmented rules, which fill the row.
 .modula-gallery-item-edit-panel__link .modula-admin-row__main {
 	flex-wrap: nowrap;
 
@@ -177,14 +177,12 @@
 	}
 }
 
-.modula-gallery-item-edit-panel .modula-admin-segmented.modula-gallery-item-edit-panel__click-mode {
-	--modula-admin-segment-height: 28px;
+.modula-admin-ui .modula-gallery-item-edit-panel .modula-admin-segmented.modula-gallery-item-edit-panel__click-mode {
+	display: inline-flex;
 	flex-wrap: nowrap;
-	padding: 2px;
 
 	.modula-admin-segmented__option {
 		padding: 0 $mod-space-8;
-		font-size: 13px;
 	}
 }
 
