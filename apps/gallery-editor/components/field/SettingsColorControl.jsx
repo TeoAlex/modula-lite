@@ -30,7 +30,8 @@ const SETTINGS_COLOR_PRESETS = [
  * @param {Function} props.onChange      Receives the normalized colour, or ''.
  * @param {boolean}  [props.disabled]
  * @param {boolean}  [props.acceptAlpha] Offer opacity and store rgba().
- * @param {boolean}  [props.clearable]   Offer "Inherit", which stores ''.
+ * @param {boolean}  [props.clearable]   Offer a button that stores ''.
+ * @param {string}   [props.clearLabel]  That button's text; "Inherit" by default.
  */
 export default function SettingsColorControl({
 	id,
@@ -40,6 +41,7 @@ export default function SettingsColorControl({
 	disabled = false,
 	acceptAlpha = false,
 	clearable = false,
+	clearLabel = __('Inherit', 'modula-best-grid-gallery'),
 }) {
 	const [open, setOpen] = useState(false);
 	const stored = typeof value === 'string' ? value.trim() : '';
@@ -53,9 +55,7 @@ export default function SettingsColorControl({
 			onOpenChange={setOpen}
 			presets={SETTINGS_COLOR_PRESETS}
 			opacity={acceptAlpha}
-			clearLabel={
-				clearable ? __('Inherit', 'modula-best-grid-gallery') : ''
-			}
+			clearLabel={clearable ? clearLabel : ''}
 			disabled={disabled}
 			onChange={(next) => {
 				if (next === '') {

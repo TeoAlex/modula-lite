@@ -8,21 +8,30 @@ Gallery items have data beyond grouped settings (title, caption, alt, video URL,
 
 ## Image edit sidebar
 
-| File                                                          | Role                                                           |
-| ------------------------------------------------------------- | -------------------------------------------------------------- |
-| `context/GalleryItemEditSidebarContext.js`                    | `storeIndex` open/close; clears settings drill stack on open   |
-| `components/gallery-item-edit-panel/GalleryItemEditPanel.jsx` | TEXT / LINK / FOCUS POINT / FILTERS / VIDEO / EXIF / THIS FILE |
-| `hooks/useGalleryItemMetadataAutosave.js`                     | Debounced `galleryPatchImageByIndex` via preview store ref     |
-| `form/useImageMetadataForm.js`                                | TanStack Form + WP media hydration                             |
-| `hooks/takeover-live-preview/usePreviewItemAdminActions.js`   | `openEditMetadata` → sidebar; tile click + selection ring      |
+| File                                                            | Role                                                                     |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `context/GalleryItemEditSidebarContext.js`                      | `storeIndex` open/close; clears settings drill stack on open             |
+| `components/gallery-item-edit-panel/GalleryItemEditPanel.jsx`   | Form, autosave and the cards below; flushes before Back and Remove       |
+| `components/gallery-item-edit-panel/ImageEditFileCard.jsx`      | Thumbnail, Replace / Remove, Image focus, position lock, page move       |
+| `components/gallery-item-edit-panel/ImageEditTextCard.jsx`      | AI suggestions, Alt text, Title, Caption (classic editor)                |
+| `components/gallery-item-edit-panel/ImageEditLinkCard.jsx`      | On click (Gallery setting / Custom link), new tab, hide toggles          |
+| `components/gallery-item-edit-panel/ImageEditMoreSettings.jsx`  | "More settings" accordion: Video, EXIF, Watermark (collapsed by default) |
+| `components/gallery-item-edit-panel/useItemEditPager.js`        | "Image X of N" and previous/next (`getGalleryItemEditPager`)             |
+| `hooks/useGalleryItemMetadataAutosave.js`                       | Debounced `galleryPatchImageByIndex` via preview store ref               |
+| `form/useImageMetadataForm.js`                                  | TanStack Form + WP media hydration                                       |
+| `hooks/takeover-live-preview/usePreviewItemAdminActions.js`     | `openEditMetadata` → sidebar; tile click + selection ring                |
 
-Shared-ui primitives: `FieldStack`, `TextInput`, `Textarea`, `Select`, `Switch`, `Chip`, `StatePill`, `ActionRow`, `MetaSummary`, `SettingsRow`, `Button`.
+The panels are on admin-ui (`ItemEditCard`, `ItemEditField`, admin-ui `SettingsRow`, `Toggle`, `Segmented`, `Accordion`). The header is editor-shell's `ItemEditPanelHeader`: "Back to settings", the item's place and previous/next arrows.
+
+- **Previous / next** follow gallery order over images and content blocks and wrap around. Opening another item remounts the panel (keyed by store index); its unmount flush saves edits still waiting for the autosave, as a tile click does.
+- **Remove** acts at once: the panel flushes pending edits, then `removeItem` records an `items` history step and shows the canvas toast with Undo (no confirm).
+- **More settings** open state lives in `SettingsPanelSectionsContext` under `item-edit/…` keys, so it survives previous/next.
 
 ## Content block sidebar
 
 | File                                                                    | Role                                                               |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `components/gallery-item-edit-panel/GalleryItemContentBlockPanel.jsx`   | Content / Spacing & font / Colors (stacked `SettingsPanelSection`) |
+| `components/gallery-item-edit-panel/GalleryItemContentBlockPanel.jsx`   | Item header and Remove, then Content / Spacing & font / Colors cards |
 | `hooks/useGalleryItemContentBlockAutosave.js`                           | Debounced `saveMergedGalleryItems`                                 |
 | `components/gallery-item-edit-modal/ContentBlockEditSectionContent.jsx` | Shared field bodies for the content-block **panel**                |
 | `hooks/takeover-live-preview/usePreviewItemAdminActions.js`             | `openEditContentBlock` → same `itemEditSidebar.open(idx)`          |

@@ -12,6 +12,7 @@ export { default as TakeoverSidebar } from './sidebar/TakeoverSidebar';
 export { default as SidebarRailNav } from './sidebar/SidebarRailNav';
 export { default as SidebarRailFooter } from './sidebar/SidebarRailFooter';
 export { default as SettingsPanelHeader } from './sidebar/SettingsPanelHeader';
+export { default as ItemEditPanelHeader } from './sidebar/ItemEditPanelHeader';
 export { default as SettingsPanelExitRow } from './sidebar/SettingsPanelExitRow';
 export { default as HubDrillRow } from './sidebar/HubDrillRow';
 export { default as CanvasToolbar } from './canvas/CanvasToolbar';

@@ -1,6 +1,6 @@
 /** Freeform paint order uses the same sidebar actions and settings history as item editing. */
 import { __ } from '@wordpress/i18n';
-import { ActionRow, Button } from 'shared-ui';
+import { Button } from 'admin-ui';
 import {
 	changeFreeformStacking,
 	freeformOccurrenceIds,
@@ -10,7 +10,7 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
-import SettingsPanelSection from '../sidebar/settings-panel/SettingsPanelSection';
+import ItemEditCard from './ItemEditCard';
 
 const ACTIONS = [
 	{
@@ -49,19 +49,19 @@ export default function FreeformStackingControls({ storeIndex }) {
 				);
 				const id = ids[storeIndex];
 				return (
-					<SettingsPanelSection
-						label={__('Stacking', 'modula-best-grid-gallery')}
+					<ItemEditCard
+						title={__('Stacking', 'modula-best-grid-gallery')}
 					>
-						{ACTIONS.map(({ action, label }) => {
-							const next = changeFreeformStacking(
-								composition,
-								id,
-								action
-							);
-							return (
-								<ActionRow key={action}>
+						<div className="modula-gallery-item-edit-panel__button-grid">
+							{ACTIONS.map(({ action, label }) => {
+								const next = changeFreeformStacking(
+									composition,
+									id,
+									action
+								);
+								return (
 									<Button
-										variant="ghost"
+										key={action}
 										disabled={
 											!editable || next === composition
 										}
@@ -81,10 +81,10 @@ export default function FreeformStackingControls({ storeIndex }) {
 									>
 										{label}
 									</Button>
-								</ActionRow>
-							);
-						})}
-					</SettingsPanelSection>
+								);
+							})}
+						</div>
+					</ItemEditCard>
 				);
 			}}
 		</form.Subscribe>
