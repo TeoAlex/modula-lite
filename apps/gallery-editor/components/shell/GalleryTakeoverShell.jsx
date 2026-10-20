@@ -3,12 +3,13 @@
  * top bar, rail + settings panel, canvas toolbar, live preview, device pill.
  */
 import { useEffect, useState } from '@wordpress/element';
+import { useStore } from '@tanstack/react-form';
 import { TakeoverLayout, useTakeoverSaveStatus } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { getTakeoverStateFromLocationHash } from '../../logic/settingsEditorHash';
 import { useTakeoverAuxiliaryPanel } from '../../context/TakeoverAuxiliaryPanelContext';
-import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
+import { useSettingsPanelSections } from '../../context/SettingsPanelSectionsContext';
 import { HoverEffectBuilderProvider } from '../../context/HoverEffectBuilderContext';
 import { BulkEditProvider } from '../../context/BulkEditContext';
 import { useTakeoverPostMeta } from '../../hooks/useTakeoverPostMeta';
@@ -38,7 +39,7 @@ export default function GalleryTakeoverShell() {
 	const { runPersistTask, registerPostStatusSync } = useTakeoverSaveStatus();
 	const { auxiliary, isAuxiliaryOpen, openFromCategory, closePanel } =
 		useTakeoverAuxiliaryPanel();
-	const { stack } = useTakeoverSidebarStack();
+	const { openSections } = useSettingsPanelSections();
 	const [activeCategory, setActiveCategory] = useState(
 		initialTakeoverUi.activeCategory
 	);
@@ -68,16 +69,17 @@ export default function GalleryTakeoverShell() {
 		return () => registerPostStatusSync(null);
 	}, [applyPostStatusFromServer, registerPostStatusSync]);
 
-	const topFrame = stack[stack.length - 1];
 	const hoverEffectBuilderActive =
 		activeCategory === 'hover' ||
-		auxiliary?.descriptor?.kind === 'hoverEffectBuilder' ||
-		topFrame?.auxiliaryPanel?.kind === 'hoverEffectBuilder';
+		auxiliary?.descriptor?.kind === 'hoverEffectBuilder';
 	const lightboxPreviewActive = activeCategory === 'lightbox';
 	const filtersPreviewActive = activeCategory === 'filters';
-	const paginationPreviewActive = isPaginationSettingsPreviewActive(
-		activeCategory,
-		stack
+	const paginationPreviewActive = useStore(form.store, (state) =>
+		isPaginationSettingsPreviewActive(
+			activeCategory,
+			openSections,
+			state.values
+		)
 	);
 
 	useTakeoverSidebarStateSync({
@@ -89,7 +91,6 @@ export default function GalleryTakeoverShell() {
 	useTakeoverAuxiliarySync({
 		categories: SETTINGS_EDITOR_CATEGORIES,
 		activeCategory,
-		stack,
 		auxiliary,
 		openFromCategory,
 		closePanel,

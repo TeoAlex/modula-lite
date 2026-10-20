@@ -1,6 +1,7 @@
 @use '../variables' as *;
 
-// Redesign settings panel column (300) — section headings + drill / exit rows.
+// Redesign settings panel column (400) — hub rows, then "More settings"
+// accordion sections (admin-ui Accordion).
 .modula-settings-panel {
 	display: flex;
 	flex-direction: column;
@@ -77,12 +78,23 @@
 	}
 }
 
+/*
+ * 24px gutter (canvas): the scroll keeps 8px each side and rows, headings and
+ * boxes add their own 16px, so row hover and highlight backgrounds stop 8px
+ * short of the panel edge.
+ */
+$settings-panel-scroll-inset: $mod-space-8;
+
+.modula-settings-panel > .modula-settings-panel__header {
+	padding-inline: $settings-panel-scroll-inset + $mod-se-gut;
+}
+
 .modula-settings-panel__scroll {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
 	scrollbar-width: thin;
-	padding-bottom: $mod-space-28;
+	padding: 0 $settings-panel-scroll-inset $mod-space-32;
 }
 
 .modula-settings-editor__composite-stack-heading-row {
@@ -96,31 +108,49 @@
 .modula-settings-panel__body {
 	display: flex;
 	flex-direction: column;
-	padding: 0;
+	padding: $mod-space-8 0 0;
 }
 
-.modula-settings-panel__body--nested {
-	padding: 0;
-	/*
-	 * Same chrome-2 stage as the hub panel: gaps above section strips read as
-	 * grey, not white “dungi” between white rows and chrome headings.
-	 */
-	background: var(--mod-se-chrome-2);
-}
-
-.modula-settings-panel__nested {
-	display: flex;
-	flex-direction: column;
+// A labelled hub submenu (Interact › Share): a heading inside the hub.
+.modula-settings-panel__hub-heading {
 	margin: 0;
-	padding: 0;
+	padding: 22px $mod-se-gut $mod-space-6;
+	color: var(--modula-admin-ink);
+	font-size: 16px;
+	font-weight: 600;
+	// The canvas's 1.3, rounded to whole pixels.
+	line-height: 20px;
+}
 
-	.modula-settings-panel__section-body {
-		.modula-settings-editor__proofing-lock-placeholder {
-			box-sizing: border-box;
-			margin: 0;
-			padding: $mod-space-16 $mod-se-gut $mod-space-16;
-		}
-	}
+// A section inside the hub or inside another section: its own bordered box.
+.modula-settings-panel__box {
+	margin: $mod-space-6 $mod-se-gut $mod-space-12;
+}
+
+.modula-settings-panel__more-title {
+	margin: 0;
+	padding: $mod-space-24 $mod-se-gut $mod-space-8;
+	color: var(--modula-admin-ink);
+	font-size: 17px;
+	font-weight: 500;
+	line-height: 1;
+}
+
+.modula-settings-panel__more-sections {
+	margin: 0 $mod-se-gut $mod-space-16;
+}
+
+/*
+ * Section panels hold full-width rows that bring their own 16px padding, so
+ * the accordion panel adds only the canvas's 6/10px above and below.
+ */
+.modula-settings-panel .modula-admin-accordion__panel {
+	gap: 0;
+	padding: $mod-space-6 0 $mod-space-10;
+}
+
+.modula-settings-panel__proofing-lock {
+	padding: $mod-space-10 $mod-se-gut;
 
 	.modula-settings-editor__proofing-lock-placeholder-btn {
 		width: 100%;
@@ -135,61 +165,44 @@
 	}
 }
 
-.modula-settings-panel__nested-upsell {
+.modula-settings-panel__section-upsell {
 	box-sizing: border-box;
-	padding: $mod-space-16 $mod-se-gut;
-	border-bottom: 1px solid var(--mod-se-line-soft);
-	background: var(--mod-se-surface);
+	padding: $mod-space-10 $mod-se-gut;
 }
 
-.modula-settings-panel__nested-fields {
+/*
+ * Schema rows in the hub and in sections sit on the panel or box surface
+ * without dividers (canvas), with their own 16px side padding.
+ */
+.modula-settings-panel__hub,
+.modula-settings-panel__section-fields {
 	display: flex;
 	flex-direction: column;
 	gap: 0;
-	/*
-	 * No top/side padding on the stage — section strips are full-bleed chrome.
-	 * Field rows paint their own surface + horizontal gut (like hub section-body).
-	 */
-	padding: 0 0 $mod-space-20;
+	padding: 0;
 	background: transparent;
-
-	/* Nested panels that start with a field (not a section strip) need top air. */
-	>.modula-settings-editor__field-row:first-child:not(.modula-settings-editor__field-row--section-heading) {
-		margin-top: $mod-space-12;
-	}
-
-	/*
-	 * Content rows = white section-body. Headings stay chrome-2 on the stage so
-	 * inter-section margin is grey (hub rhythm), never a white stripe.
-	 */
-	>.modula-settings-editor__field-row:not(.modula-settings-editor__field-row--section-heading) {
-		background: var(--mod-se-surface);
-	}
 
 	.modula-settings-editor__field-row--disabled-when {
 		opacity: 0.45;
 		pointer-events: none;
 	}
 
-	/* Mockup section strips (What shows / Placement / …) — full-bleed chrome. */
+	/*
+	 * Schema headings inside a section (What they can take, Placement, …): a
+	 * quiet label over the rows that follow. The canvas drops them; they stay
+	 * because they group long sections.
+	 */
 	.modula-settings-editor__field-row--section-heading {
 		box-sizing: border-box;
 		grid-template-columns: 1fr;
 		align-items: center;
-		margin-left: 0;
-		margin-right: 0;
-		/* Hub `.modula-settings-panel__section + &` gap — grey on chrome-2 stage. */
-		margin-top: $mod-space-20;
-		padding: $mod-space-8 $mod-se-gut;
+		margin: 0;
+		padding: $mod-space-16 $mod-se-gut $mod-space-4;
 		border-bottom: none;
-		background: var(--mod-se-chrome-2);
+		background: transparent;
 
-		/*
-		 * Same 28px “above strip” as hub `.modula-settings-panel__section:first-child`
-		 * — grey on the chrome-2 nested stage (not a white dungă).
-		 */
 		&:first-child {
-			margin-top: $mod-space-20;
+			padding-top: $mod-space-6;
 		}
 
 		.modula-settings-editor__section-heading-label {
@@ -201,11 +214,6 @@
 		}
 	}
 
-	/* Soft divider on the row above a strip doubles as a white hairline — drop it. */
-	.modula-settings-editor__field-row:has(+ .modula-settings-editor__field-row--section-heading) {
-		border-bottom: none;
-	}
-
 	/* Stacked label → control → help (override metabox 2-col grid). */
 	.modula-settings-editor__field-row--stacked:not(.modula-settings-editor__field-row--toggle):not(.modula-settings-editor__field-row--toggle-nested):not(.modula-settings-editor__field-row--section-heading) {
 		grid-template-columns: 1fr;
@@ -214,15 +222,7 @@
 		align-items: stretch;
 		/* Match hub row rhythm — was 20/16 and read as “labartat”. */
 		padding: $mod-space-12 $mod-se-gut;
-		border-bottom: 1px solid var(--mod-se-line-soft);
-
-		&:first-child {
-			padding-top: $mod-space-12;
-		}
-
-		&:last-child {
-			border-bottom: none;
-		}
+		border-bottom: none;
 
 		.modula-settings-editor__field-label-col {
 			width: 100%;
@@ -265,16 +265,12 @@
 		box-sizing: border-box;
 		min-height: 52px;
 		padding: $mod-space-12 $mod-se-gut;
-		border-bottom: 1px solid var(--mod-se-line-soft);
+		border-bottom: none;
 
 		&:has(.modula-settings-editor__field-help),
 		&:has(.modula-settings-editor__field-toggle-foot) {
 			grid-template-rows: auto auto;
 			row-gap: $mod-space-8;
-		}
-
-		&:last-child {
-			border-bottom: none;
 		}
 
 		>.modula-settings-editor__field-label-col {
@@ -332,11 +328,7 @@
 	.modula-settings-editor__field-row--composite,
 	.modula-settings-editor__field-row--device-tabs {
 		padding: $mod-space-12 $mod-se-gut;
-		border-bottom: 1px solid var(--mod-se-line-soft);
-
-		&:last-child {
-			border-bottom: none;
-		}
+		border-bottom: none;
 	}
 
 	/*
@@ -501,14 +493,6 @@
 	}
 }
 
-.modula-settings-panel__nested-empty {
-	margin: 0;
-	padding: $mod-space-16 $mod-se-gut;
-	font-size: 13px;
-	line-height: 1.45;
-	color: var(--mod-se-ink-3);
-}
-
 .modula-settings-panel__section {
 	display: flex;
 	flex-direction: column;
@@ -580,7 +564,6 @@
 	row-gap: $mod-space-8;
 	min-height: 52px;
 	padding: $mod-space-10 $mod-se-gut;
-	border-bottom: 1px solid var(--mod-se-line-soft);
 	color: var(--modula-admin-ink);
 
 	&.is-stacked {
@@ -621,133 +604,6 @@
 	.is-inline > &:has(.modula-admin-color.is-open) {
 		flex-basis: 100%;
 	}
-}
-
-/*
- * Drill row: label · value summary · chevron. The whole row is the hit
- * button (under the content); the reset dot sits above it.
- */
-.modula-settings-panel__drill-row {
-	position: relative;
-	box-sizing: border-box;
-	display: flex;
-	align-items: center;
-	gap: $mod-space-8;
-	min-height: 52px;
-	padding: 0 $mod-se-gut;
-	border-bottom: 1px solid var(--mod-se-line-soft);
-	color: var(--modula-admin-ink);
-
-	&.is-disabled {
-		opacity: var(--modula-admin-disabled-opacity);
-	}
-
-	&:hover:not(.is-disabled) {
-		background: var(--modula-admin-surface-sunken);
-	}
-}
-
-.modula-settings-panel__drill-hit {
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	cursor: pointer;
-
-	&:focus-visible {
-		outline: 2px solid var(--modula-admin-ink);
-		outline-offset: -2px;
-	}
-}
-
-.modula-settings-panel__drill-copy {
-	position: relative;
-	z-index: 1;
-	display: flex;
-	flex: 1 1 auto;
-	align-items: center;
-	justify-content: space-between;
-	gap: $mod-space-8;
-	min-width: 0;
-	// Clicks fall through to the hit button; the reset dot opts back in.
-	pointer-events: none;
-
-	.modula-settings-editor__field-reset {
-		pointer-events: auto;
-	}
-}
-
-.modula-settings-panel__drill-label-line {
-	display: flex;
-	align-items: center;
-	gap: $mod-space-4;
-	min-width: 0;
-}
-
-.modula-settings-panel__drill-label {
-	min-width: 0;
-	font-size: var(--modula-admin-text-control);
-	font-weight: 500;
-	line-height: 1.35;
-	overflow-wrap: anywhere;
-}
-
-.modula-settings-panel__drill-value {
-	display: inline-flex;
-	align-items: center;
-	justify-content: flex-end;
-	min-width: 0;
-	color: var(--modula-admin-ink-muted);
-	font-size: var(--modula-admin-text-caption);
-}
-
-.modula-settings-panel__drill-chevron {
-	position: relative;
-	z-index: 1;
-	display: inline-flex;
-	flex-shrink: 0;
-	color: var(--modula-admin-ink-soft);
-	pointer-events: none;
-
-	svg {
-		fill: currentColor;
-	}
-}
-
-.modula-settings-panel__drill-summary {
-	display: inline-flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: flex-end;
-	flex-wrap: nowrap;
-	gap: 0;
-	min-width: 0;
-	max-width: 100%;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.modula-settings-panel__drill-summary-swatch {
-	display: inline-block;
-	flex: 0 0 auto;
-	box-sizing: border-box;
-	width: $mod-space-20;
-	height: $mod-space-20;
-	margin-right: $mod-space-4;
-	border: 1px solid var(--mod-se-line);
-	border-radius: 0;
-	vertical-align: middle;
-}
-
-.modula-settings-panel__drill-summary-sep,
-.modula-settings-panel__drill-summary-text {
-	flex: 0 1 auto;
-	min-width: 0;
-	margin-left: $mod-space-2;
 }
 
 .modula-settings-panel__embedded {
@@ -1023,13 +879,11 @@
 	border-bottom: 0;
 }
 
-.modula-settings-panel__section-body,
-.modula-settings-panel__nested-fields {
-	.modula-settings-editor__gallery-defaults-shell {
-		box-sizing: border-box;
-		margin: 0;
-		padding: $mod-space-16 $mod-se-gut;
-	}
+.modula-settings-panel__hub .modula-settings-editor__gallery-defaults-shell,
+.modula-settings-panel__section-fields .modula-settings-editor__gallery-defaults-shell {
+	box-sizing: border-box;
+	margin: 0;
+	padding: $mod-space-16 $mod-se-gut;
 }
 
 .modula-settings-editor__field-row--exif-result,

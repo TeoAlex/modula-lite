@@ -233,8 +233,8 @@ The left column of the takeover sidebar — the category list (Layout, Lightbox,
 _Avoid_: First sidebar, nav view, section rail (that is the CSS token nickname)
 
 **Settings panel**:
-The right column of the takeover sidebar — the fields for the active category.
-_Avoid_: Second sidebar, settings column (when you mean this chrome)
+The right column of the takeover sidebar — the fields for the active category. The category's hub comes first: its main fields, with each field's dependent settings in a box under it; a labelled hub group (Interact › Share) is a heading inside the hub. A "More settings" heading follows, over **sections** that expand in place as accordions, nested where the navigation nests them. A section's header carries its reset (a dot while any of its settings differs from the default; it resets them all) and a PRO pill while the section is locked. Sections the user opens or closes stay that way when switching tabs. There are no drill-down sub-screens and no Back header (the gallery editor; the Albums editor follows in ticket 16).
+_Avoid_: Second sidebar, settings column (when you mean this chrome), drill, sub-screen (for a section)
 
 **Setting search**:
 The "Find a setting…" field at the top of the settings panel. It matches setting labels and descriptions across every category, locked PRO settings included (shown with their PRO pill). Choosing a result opens that category and section, scrolls to the setting and highlights it.

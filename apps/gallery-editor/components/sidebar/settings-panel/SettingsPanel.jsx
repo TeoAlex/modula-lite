@@ -1,12 +1,11 @@
 /**
- * Redesign settings panel column — header + hub body (skeleton: drills only).
- * Image edit and Sort & order replace the hub (settings-column takeovers).
+ * Redesign settings panel column — the category title over its hub and
+ * "More settings" sections. Image edit and Sort & order replace it
+ * (settings-column takeovers).
  */
 import { useMemo } from '@wordpress/element';
 import { SettingsPanelHeader } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../../constants/editorStructure';
-import { getSidebarV2DrillDescription } from '../../../constants/sidebarV2Meta';
-import { useTakeoverSidebarStack } from '../../../context/TakeoverSidebarStackContext';
 import { useGalleryItemEditSidebar } from '../../../context/GalleryItemEditSidebarContext';
 import { useGalleryReorderSidebar } from '../../../context/GalleryReorderSidebarContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
@@ -24,13 +23,10 @@ import {
 import GalleryItemShortcodePanel from '../../gallery-item-edit-panel/GalleryItemShortcodePanel';
 
 /**
- * @param {Object}                 props
- * @param {string}                 props.activeCategory
- * @param {(name: string) => void} props.setActiveCategory
+ * @param {Object} props
+ * @param {string} props.activeCategory
  */
-export default function SettingsPanel({ activeCategory, setActiveCategory }) {
-	const { stack, stackDepth, popFrame, clearStack } =
-		useTakeoverSidebarStack();
+export default function SettingsPanel({ activeCategory }) {
 	const itemEdit = useGalleryItemEditSidebar();
 	const reorderSidebar = useGalleryReorderSidebar();
 	const editor = useModulaSettingsEditorConfig();
@@ -42,24 +38,6 @@ export default function SettingsPanel({ activeCategory, setActiveCategory }) {
 	const category = useMemo(
 		() => SETTINGS_EDITOR_CATEGORIES.find((c) => c.name === activeCategory),
 		[activeCategory]
-	);
-
-	const activeCategoryTitle = category?.title ?? activeCategory;
-	const nestedFrameTitle = stack[stack.length - 1]?.title ?? '';
-	const nestedFrameHelp = stack[stack.length - 1]?.hubHelp ?? '';
-	const isNested = stackDepth > 0;
-
-	// The category itself has no description header (canvas); a drill
-	// sub-screen keeps its help until the panel becomes accordions.
-	const description = useMemo(
-		() =>
-			isNested
-				? getSidebarV2DrillDescription(
-						nestedFrameTitle,
-						nestedFrameHelp
-					)
-				: '',
-		[isNested, nestedFrameTitle, nestedFrameHelp]
 	);
 
 	if (reorderSidebar?.isOpen && galleryId) {
@@ -106,24 +84,9 @@ export default function SettingsPanel({ activeCategory, setActiveCategory }) {
 
 	return (
 		<div className="modula-settings-panel">
-			<SettingsPanelHeader
-				title={isNested ? nestedFrameTitle : activeCategoryTitle}
-				description={description}
-				isNested={isNested}
-				parentTitle={activeCategoryTitle}
-				onBack={() => {
-					if (stackDepth > 0) {
-						popFrame();
-						return;
-					}
-					clearStack();
-				}}
-			/>
+			<SettingsPanelHeader title={category.title} />
 			<div className="modula-settings-panel__scroll">
-				<SettingsPanelBody
-					category={category}
-					onExitCategory={setActiveCategory}
-				/>
+				<SettingsPanelBody category={category} />
 			</div>
 		</div>
 	);

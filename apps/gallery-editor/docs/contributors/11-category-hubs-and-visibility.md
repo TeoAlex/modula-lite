@@ -38,10 +38,13 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | `components/sidebar/GallerySidebarRail.jsx`                   | Rail + settings column host                                         |
 | `components/sidebar/TakeoverSidebarNavV2.jsx`                 | Left nav list                                                       |
 | `editor-shell/sidebar/SidebarRailFooter.jsx`                    | Appearance menu, the rail footer's only item                        |
-| `components/sidebar/settings-panel/SettingsPanel.jsx`         | Hub body, nested stack, item-edit / reorder branches                |
-| `components/sidebar/settings-panel/SettingsPanelBody.jsx`     | Renders hub sections into panel rows                                |
-| `components/sidebar/settings-panel/SettingsPanelDrillRow.jsx` | Drill row → `pushFrame`                                             |
-| `components/sidebar/HubV2FieldControl.jsx`                    | Compact controls inside hub rows                                    |
+| `components/sidebar/settings-panel/SettingsPanel.jsx`         | Category title and body, item-edit / reorder branches               |
+| `components/sidebar/settings-panel/SettingsPanelBody.jsx`     | Hub submenus, then "More settings" accordion sections               |
+| `components/sidebar/settings-panel/SettingsPanelItems.jsx`    | Field runs and nested sections; `SettingsPanelAccordionSection`     |
+| `components/sidebar/settings-panel/SettingsPanelHubField.jsx` | One hub field row, any kind                                         |
+| `components/sidebar/settings-panel/SettingsPanelFieldRows.jsx` | A field run: per-device rows, collapsible groups, single fields    |
+| `context/SettingsPanelSectionsContext.js`                     | Open sections by key, kept across tab switches                      |
+| `logic/settingsPanelSections.js`                              | Section key, default open state, lock, reset fields                 |
 | **Metabox**                                                   |                                                                     |
 | `components/sidebar/CategoryHubPanel.jsx`                     | Hub: inline groups, drill rows, submenus                            |
 | `components/sidebar/CategoryHubDrillRow.jsx`                  | Drill row → `pushFrame`                                             |
@@ -60,9 +63,9 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | `type`    | Behaviour                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `group`   | Renders `SettingsGroupCard` for one schema group inline                                                                    |
-| `drill`   | Row opens nested sidebar with `groupedPaths`, whole `group`, or the paths derived from `items`                             |
+| `drill`   | Takeover: a section that expands in place. Metabox: a row that opens a nested sidebar. Fields from `groupedPaths`, a whole `group`, or `items` |
 | `submenu` | Container of nested `group` / `drill` / `field` / `note` items                                                             |
-| `field`   | Single field row in hub; use `fieldPresentation: 'embedded'` for a featured card with inline control                       |
+| `field`   | Single field row                                                                                                           |
 | `note`    | Static section: heading (`label`) + caption (`text`); no chevron                                                           |
 
 Hub **`visibleWhen`** uses the same shape as form-rules (`path`, `eq`, `in`, `truthy`, `all`, …).
@@ -76,19 +79,33 @@ Categories follow the editor redesign canvas: Layout, Lightbox, Filters, Motion,
 | `id`          | `submenu`, `drill` | Stable section id, unique in its category (type variants of one section repeat it)                       |
 | `role`        | `submenu`         | `hub`: the hub fields, shown first (a labelled hub submenu is a heading in the hub). `more`: "More settings"; each drill in it is one section |
 | `items`       | `drill`           | Nested `field` / `drill` entries. The exporter derives `groupedPaths` from them in order                  |
-| `nestedUnder` | `drill`           | Host field listed just before the drill; the drill holds that field's dependent settings                 |
-The drill-down panel reads `groupedPaths` and ignores `role`, `nestedUnder` and `items`; they are data for the hub and accordion panel. `logic/settingsStructureHomes.test.js` checks that every stored setting has exactly one home in this structure.
+| `nestedUnder` | `drill`           | Host field listed just before the drill; the drill holds that field's dependent settings and starts open  |
+| `defaultOpen` | `drill`           | Overrides the default open state (Layout's pagination section starts closed: opening it switches the preview) |
+The metabox editor's drill-down panel reads `groupedPaths` and ignores `role`, `nestedUnder` and `items`. `logic/settingsStructureHomes.test.js` checks that every stored setting has exactly one home in this structure.
 
-### Hub field presentation (takeover)
+### Settings panel (takeover)
 
-`SettingsPanelBody` / drill rows branch on `section.type === 'field'`:
+`SettingsPanelBody` renders the `hub` submenus, then the `more` submenu's drills as one admin-ui `Accordion` under "More settings". Inside the hub and inside a section, `SettingsPanelItems` walks `items` in order:
 
-| Field control                                             | Panel component                                      | Notes                                           |
-| --------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------- |
-| `embedded` (`fieldPresentation` / `hubFieldPresentation`) | `SettingsPanelEmbeddedField`                         | Large inline control (e.g. gallery type select) |
-| `toggleWithNested`                                        | Toggle row that opens nested stack                   | Whole row opens nested panel                    |
-| `toggle`                                                  | `SettingsPanelToggleRow`                             | Label + helper left, switch right               |
-| default                                                   | `SettingsPanelDrillRow` / select / color / segmented | Summary + chevron or compact control            |
+- consecutive `field` entries form one run (`groupSectionItems`). A field's own navigation `visibleWhen` applies first, then the schema rules. Per-device fields share a row through `editorUi.row`;
+- a `drill` is a nested section in its own bordered box;
+- `zoomOnHoverToggle` is the Zoom on hover row and `note` a line of text.
+
+A section's open state is keyed `category/submenu id/drill id/…` (`logic/settingsPanelSections.js`) and lives in `SettingsPanelSectionsContext`, above the shell, so it survives tab switches. Its header resets every field of `groupedPaths` (headings excluded), shows the reset dot only while one differs from its default, and shows the PRO pill while its `nestedUpsellGroupedPath` field shows the upsell.
+
+Hub fields (`SettingsPanelHubField`):
+
+| Field control                                       | Row                          |
+| --------------------------------------------------- | ---------------------------- |
+| `general.type`                                      | `SettingsPanelEmbeddedField` (type-change confirm and type help) |
+| `toggle`, `toggleWithNested`                        | `SettingsPanelToggleRow`     |
+| `select`, `templateLayoutSelect`                    | `SettingsPanelSelectRow`     |
+| `segmentedEnum`                                     | `SettingsPanelSegmentedRow`  |
+| `color`, `parallaxOverlayColor`                     | `SettingsPanelColorRow`      |
+| `positionGrid`                                      | `SettingsPanelPositionGridRow` |
+| any other kind                                      | stacked `SchemaFieldRow`     |
+
+Section fields use the stacked `SchemaFieldRow`.
 
 ## Visibility
 

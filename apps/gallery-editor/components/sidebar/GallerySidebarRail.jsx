@@ -10,7 +10,6 @@ import TakeoverSidebarNavV2 from './TakeoverSidebarNavV2';
 import SettingsPanel from './settings-panel/SettingsPanel';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { useGalleryReorderSidebar } from '../../context/GalleryReorderSidebarContext';
-import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
 
 /**
  * @param {Object}                 props
@@ -23,7 +22,6 @@ export default function GallerySidebarRail({
 }) {
 	const itemEdit = useGalleryItemEditSidebar();
 	const reorderSidebar = useGalleryReorderSidebar();
-	const { clearStack } = useTakeoverSidebarStack();
 
 	const selectCategory = useCallback(
 		(name) => {
@@ -33,10 +31,9 @@ export default function GallerySidebarRail({
 			if (reorderSidebar?.isOpen) {
 				reorderSidebar.close();
 			}
-			clearStack();
 			setActiveCategory(name);
 		},
-		[clearStack, itemEdit, reorderSidebar, setActiveCategory]
+		[itemEdit, reorderSidebar, setActiveCategory]
 	);
 
 	return (
@@ -49,10 +46,7 @@ export default function GallerySidebarRail({
 				/>
 			}
 		>
-			<SettingsPanel
-				activeCategory={activeCategory}
-				setActiveCategory={selectCategory}
-			/>
+			<SettingsPanel activeCategory={activeCategory} />
 		</TakeoverSidebar>
 	);
 }
