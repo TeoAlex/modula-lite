@@ -138,7 +138,6 @@ export default function ImageEditFileCard({
 					className="modula-gallery-item-edit-panel__remove"
 					disabled={!adminActions?.removeItem}
 					onClick={onRemove}
-					title={removeHelp}
 					aria-describedby={removeHelpId}
 				>
 					{isHide

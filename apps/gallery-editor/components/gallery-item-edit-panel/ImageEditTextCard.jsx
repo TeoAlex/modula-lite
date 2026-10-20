@@ -28,6 +28,13 @@ const AI_PRIMARY_LABELS = {
 	configure: __('Configure Modula AI', 'modula-best-grid-gallery'),
 };
 
+/** The per-field Generate button's name. */
+const AI_FIELD_LABELS = {
+	alt: __('Generate alt text', 'modula-best-grid-gallery'),
+	title: __('Generate title', 'modula-best-grid-gallery'),
+	caption: __('Generate caption', 'modula-best-grid-gallery'),
+};
+
 /**
  * The caption stays a rich editor: captions store HTML (bold, links, colours,
  * `<br>` line breaks) that a plain textarea would show as markup, and
@@ -43,13 +50,6 @@ const CAPTION_TINYMCE_OPTIONS = Object.freeze({
 		'a[data-mce-selected]{box-shadow:none!important;background-color:transparent!important;}',
 	].join(''),
 });
-
-/** The per-field Generate button's name. */
-const AI_FIELD_LABELS = {
-	alt: __('Generate alt text', 'modula-best-grid-gallery'),
-	title: __('Generate title', 'modula-best-grid-gallery'),
-	caption: __('Generate caption', 'modula-best-grid-gallery'),
-};
 
 /**
  * @param {Object} props

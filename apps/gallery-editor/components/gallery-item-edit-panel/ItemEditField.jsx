@@ -1,7 +1,7 @@
 /**
- * Stacked field of an item edit card: the label with its ⓘ help (ticket 20:
- * nothing renders under a field in the panel), actions at the line's end
- * (such as AI Generate), then the control.
+ * Stacked field of an item edit card: the label with its ⓘ help (nothing
+ * renders under a field in the panel), actions at the line's end (such as AI
+ * Generate), then the control.
  */
 import FieldHelpInfoTip from '../schema/FieldHelpInfoTip';
 
