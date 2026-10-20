@@ -30,15 +30,14 @@ export function PositionPad({
 	className = '',
 	...rest
 }) {
-	const chosen = Math.max(
-		0,
-		positions.findIndex((position) => position.value === value)
-	);
+	// An unknown value checks no place; the first place is then the tab stop.
+	const chosen = positions.findIndex((position) => position.value === value);
+	const tabStop = Math.max(0, chosen);
 
 	const onKeyDown = (event) => {
 		const next = gridIndexForKey(
 			event.key,
-			chosen,
+			tabStop,
 			COLUMNS,
 			positions.length
 		);
@@ -90,7 +89,7 @@ export function PositionPad({
 						aria-checked={isChosen}
 						aria-label={position.label}
 						title={position.label}
-						tabIndex={isChosen ? 0 : -1}
+						tabIndex={index === tabStop ? 0 : -1}
 						disabled={disabled}
 						onClick={() => onChange?.(position.value)}
 					>

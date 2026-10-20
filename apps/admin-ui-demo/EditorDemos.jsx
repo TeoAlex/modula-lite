@@ -190,14 +190,9 @@ export function DeviceSwitchStates() {
  * @param {string}  props.label
  * @param {string}  props.initial
  * @param {boolean} [props.initialOpen]
- * @param {boolean} [props.disabled]
+ * @param {Object}  [props.rest]        Other ColorField props.
  */
-function SampleColor({
-	label,
-	initial,
-	initialOpen = false,
-	disabled = false,
-}) {
+function SampleColor({ label, initial, initialOpen = false, ...rest }) {
 	const [color, setColor] = useState(initial);
 	const [open, setOpen] = useState(initialOpen);
 
@@ -209,7 +204,7 @@ function SampleColor({
 			open={open}
 			onOpenChange={setOpen}
 			presets={COLOR_PRESETS}
-			disabled={disabled}
+			{...rest}
 		/>
 	);
 }
@@ -225,6 +220,14 @@ export function ColorFieldStates() {
 					label="Dim color"
 					initial="rgba(0,0,0,.45)"
 					initialOpen
+				/>
+			</DemoState>
+			<DemoState label="Hex only, can be emptied (Social icon color)">
+				<SampleColor
+					label="Social icon color"
+					initial=""
+					opacity={false}
+					clearLabel="No color"
 				/>
 			</DemoState>
 			<DemoState label="Disabled">

@@ -7,12 +7,13 @@ import { CheckIcon, InfoIcon } from '../icons/icons';
  */
 
 // An error stays longer: it has to be read, and it usually asks for action.
-// So does a toast with an action (Undo): it has to be reachable.
 const DISMISS_AFTER_MS = {
 	success: 3500,
 	error: 8000,
-	action: 8000,
 };
+
+// A toast with an action (Undo) stays as long, so the action is reachable.
+const ACTION_DISMISS_AFTER_MS = 8000;
 
 /**
  * Message at the bottom of the viewport: a confirmation ("Settings saved")
@@ -35,9 +36,20 @@ export function Toast({ message, onDismiss, tone = 'success', action = null }) {
 	// The timer restarts per message, not whenever the parent re-renders
 	// with a new callback.
 	const dismissRef = useRef(onDismiss);
-	const [isHeld, setIsHeld] = useState(false);
+	// Pointer and focus hold the toast separately, and only for the message
+	// they were taken on: a new or cleared message starts unheld, since it
+	// may never see the matching leave or blur.
+	const [holds, setHolds] = useState({
+		message: '',
+		pointer: false,
+		focus: false,
+	});
 	const hasAction = null !== action;
-	const delay = DISMISS_AFTER_MS[hasAction ? 'action' : tone];
+	const isHeld =
+		hasAction &&
+		holds.message === message &&
+		(holds.pointer || holds.focus);
+	const delay = hasAction ? ACTION_DISMISS_AFTER_MS : DISMISS_AFTER_MS[tone];
 
 	useEffect(() => {
 		dismissRef.current = onDismiss;
@@ -52,18 +64,29 @@ export function Toast({ message, onDismiss, tone = 'success', action = null }) {
 		return () => window.clearTimeout(timer);
 	}, [message, delay, isHeld]);
 
-	const hold = hasAction ? () => setIsHeld(true) : undefined;
-	const release = hasAction ? () => setIsHeld(false) : undefined;
+	const setHold = (kind, held) =>
+		setHolds((previous) => ({
+			...(previous.message === message
+				? previous
+				: { pointer: false, focus: false }),
+			message,
+			[kind]: held,
+		}));
+	const holdHandlers = hasAction
+		? {
+				onPointerEnter: () => setHold('pointer', true),
+				onPointerLeave: () => setHold('pointer', false),
+				onFocus: () => setHold('focus', true),
+				onBlur: () => setHold('focus', false),
+			}
+		: {};
 
 	return (
 		<div className="modula-admin-toast-region" role="status">
 			{'' !== message ? (
 				<div
 					className={`modula-admin-toast is-${tone}`}
-					onPointerEnter={hold}
-					onPointerLeave={release}
-					onFocus={hold}
-					onBlur={release}
+					{...holdHandlers}
 				>
 					{'error' === tone ? <InfoIcon /> : <CheckIcon size={15} />}
 					{message}
@@ -72,7 +95,6 @@ export function Toast({ message, onDismiss, tone = 'success', action = null }) {
 							type="button"
 							className="modula-admin-toast__action"
 							onClick={() => {
-								setIsHeld(false);
 								action.onClick();
 								dismissRef.current();
 							}}

@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { Button } from '../button/Button';
 import { Range } from '../range/Range';
 import { formatColor, normalizeHex, parseColor } from './color';
 
@@ -14,6 +15,9 @@ const FULL_HEX_DIGITS = /^[0-9a-f]{6}$/i;
  * @return {string} Readout.
  */
 function colorReadout(parts, value) {
+	if ('' === value) {
+		return __('None', 'modula-best-grid-gallery');
+	}
 	if (null === parts) {
 		return value;
 	}
@@ -30,17 +34,25 @@ function colorReadout(parts, value) {
  * The button is named from `label` and the current value; it exposes
  * `aria-expanded`. Escape in the open panel closes it and returns focus to
  * the button. The caller owns `open`, so it can keep one panel open at a
- * time.
+ * time. The panel opens in the flow under the button, as on the canvas, not
+ * as a Popover.
+ *
+ * A setting stored as hex only passes `opacity={false}`, so it stays hex. A
+ * setting whose empty value means "none" passes `clearLabel` for a button
+ * that empties it. A value that is not a hex or rgb() colour (a gradient)
+ * shows as stored and changes only when a colour is picked.
  *
  * @param {Object}   props
- * @param {string}   props.label        Setting name ("Dim color").
- * @param {string}   props.value        CSS colour.
- * @param {Function} props.onChange     Receives the CSS colour.
+ * @param {string}   props.label          Setting name ("Dim color").
+ * @param {string}   props.value          CSS colour, or empty for none.
+ * @param {Function} props.onChange       Receives the CSS colour, or '' from Clear.
  * @param {boolean}  props.open
- * @param {Function} props.onOpenChange Receives the next boolean.
- * @param {string[]} props.presets      Hex colours offered as swatches.
+ * @param {Function} props.onOpenChange   Receives the next boolean.
+ * @param {string[]} props.presets        Hex colours offered as swatches.
+ * @param {boolean}  [props.opacity=true] Offer the opacity slider.
+ * @param {string}   [props.clearLabel]   Text of a button that empties the value ("No color").
  * @param {boolean}  [props.disabled]
- * @param {string}   [props.id]         Button id.
+ * @param {string}   [props.id]           Button id.
  * @param {string}   [props.className]
  */
 export function ColorField({
@@ -50,6 +62,8 @@ export function ColorField({
 	open,
 	onOpenChange,
 	presets,
+	opacity = true,
+	clearLabel = '',
 	disabled = false,
 	id,
 	className = '',
@@ -62,7 +76,8 @@ export function ColorField({
 	const [hexDraft, setHexDraft] = useState(null);
 	const parts = parseColor(value);
 	const hex = parts?.hex ?? '#000000';
-	const alpha = parts?.alpha ?? 1;
+	// Without the slider every pick is opaque, so the value stays hex.
+	const alpha = opacity ? (parts?.alpha ?? 1) : 1;
 	const readout = colorReadout(parts, value);
 
 	const pick = (nextHex, nextAlpha = alpha) => {
@@ -84,7 +99,9 @@ export function ColorField({
 		if ('Escape' !== event.key) {
 			return;
 		}
+		// Only this panel closes, not a dialog around it (as in Popover).
 		event.preventDefault();
+		event.stopPropagation();
 		onOpenChange(false);
 		buttonRef.current?.focus();
 	};
@@ -185,22 +202,37 @@ export function ColorField({
 						/>
 					</label>
 				</div>
-				<div className="modula-admin-color__opacity">
-					<label
-						className="modula-admin-color__caption"
-						htmlFor={`${baseId}-alpha`}
+				{opacity ? (
+					<div className="modula-admin-color__opacity">
+						<label
+							className="modula-admin-color__caption"
+							htmlFor={`${baseId}-alpha`}
+						>
+							{__('Opacity', 'modula-best-grid-gallery')}
+						</label>
+						<Range
+							id={`${baseId}-alpha`}
+							min={0}
+							max={100}
+							unit="%"
+							value={Math.round(alpha * 100)}
+							onChange={(percent) => pick(hex, percent / 100)}
+						/>
+					</div>
+				) : null}
+				{clearLabel ? (
+					<Button
+						variant="link"
+						className="modula-admin-color__clear"
+						disabled={'' === value}
+						onClick={() => {
+							setHexDraft(null);
+							onChange?.('');
+						}}
 					>
-						{__('Opacity', 'modula-best-grid-gallery')}
-					</label>
-					<Range
-						id={`${baseId}-alpha`}
-						min={0}
-						max={100}
-						unit="%"
-						value={Math.round(alpha * 100)}
-						onChange={(percent) => pick(hex, percent / 100)}
-					/>
-				</div>
+						{clearLabel}
+					</Button>
+				) : null}
 			</div>
 		</div>
 	);

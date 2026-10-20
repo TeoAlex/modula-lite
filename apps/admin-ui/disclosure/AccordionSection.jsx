@@ -33,7 +33,7 @@ export function Accordion({ children, className = '' }) {
  * @param {import('react').ReactNode} props.title
  * @param {boolean}                   props.open
  * @param {Function}                  props.onOpenChange     Receives the next boolean.
- * @param {import('react').ReactNode} [props.badge]          After the title, e.g. `<PlanBadge tone="outline" lock plan="PRO" />`.
+ * @param {import('react').ReactNode} [props.badge]          After the title, inside the toggle button, so not interactive: `<PlanBadge tone="outline" lock plan="PRO" />` without `onClick`.
  * @param {Function}                  [props.onReset]        Shows the reset dot; render it only while the section has changes.
  * @param {string}                    [props.resetLabel]     Required with `onReset` ("Reset Lightbox to defaults").
  * @param {2|3|4|5|6}                 [props.headingLevel=3]

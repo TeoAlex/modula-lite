@@ -91,7 +91,7 @@ export function MenuGroup({ label, children }) {
  * @param {Function}                  [props.onSelect]
  * @param {boolean}                   [props.checked]  Makes it a radio item.
  * @param {import('react').ReactNode} [props.icon]     Decorative icon before the label.
- * @param {import('react').ReactNode} [props.badge]    After the label, e.g. a PlanBadge.
+ * @param {import('react').ReactNode} [props.badge]    After the label, e.g. a PlanBadge without `onClick` (it sits inside the item button).
  * @param {boolean}                   [props.disabled]
  */
 export function MenuItem({

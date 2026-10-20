@@ -4,7 +4,7 @@
  * @property {string}                    label         Tile text and name.
  * @property {string}                    [description] Line under the label.
  * @property {import('react').ReactNode} [preview]     Decorative picture above the label.
- * @property {import('react').ReactNode} [badge]       After the label, e.g. a PlanBadge for a locked preset.
+ * @property {import('react').ReactNode} [badge]       After the label, e.g. a PlanBadge (without `onClick`) for a locked preset.
  * @property {boolean}                   [disabled]    Turns this tile off.
  */
 
