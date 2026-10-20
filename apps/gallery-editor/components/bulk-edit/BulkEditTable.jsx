@@ -30,6 +30,7 @@ function bulkEditGridColumns(columns) {
  * @param {Object[]}                                     props.rows
  * @param {boolean}                                      props.showFiltersColumn
  * @param {boolean}                                      props.showCssClassColumn
+ * @param {boolean}                                      props.isHide             Bound gallery: rows hide images instead of removing them.
  * @param {boolean}                                      props.aiConfigured
  * @param {boolean}                                      [props.unavailableOnLocalhost]
  * @param {string[]}                                     props.selectedIds
@@ -43,6 +44,7 @@ export default function BulkEditTable({
 	rows,
 	showFiltersColumn,
 	showCssClassColumn,
+	isHide,
 	aiConfigured,
 	unavailableOnLocalhost = false,
 	selectedIds,
@@ -113,6 +115,7 @@ export default function BulkEditTable({
 							}
 							showFiltersColumn={showFiltersColumn}
 							showCssClassColumn={showCssClassColumn}
+							isHide={isHide}
 							aiConfigured={aiConfigured}
 							unavailableOnLocalhost={unavailableOnLocalhost}
 							patchRow={draft.patchRow}

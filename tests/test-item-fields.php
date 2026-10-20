@@ -102,6 +102,25 @@ modula_item_fields_assert_same( 'balanced-reveal', $sanitize( 'hover_preset', 'b
 modula_item_fields_assert_same( '', $sanitize( 'hover_preset', 'not-a-preset' ), 'an unknown preset id becomes the gallery default' );
 modula_item_fields_assert_same( 'Kept', $sanitize( 'title', 'Kept' ), 'other keys pass through' );
 
+// --- Merged saves (v2 store): rows are sanitized without the whitelist. ---
+
+modula_item_fields_assert_same(
+	array(
+		'id'           => 3,
+		'css_class'    => 'ok',
+		'hover_preset' => '',
+	),
+	Item_Fields::sanitize_row(
+		array(
+			'id'           => 3,
+			'css_class'    => 'ok "><b>',
+			'hover_preset' => 'nope',
+		)
+	),
+	'a merged row keeps only valid classes and catalog presets'
+);
+modula_item_fields_assert_same( array( 'id' => 3 ), Item_Fields::sanitize_row( array( 'id' => 3 ) ), 'a row without the keys is unchanged' );
+
 // --- Frontend: the item's classes. ---
 
 modula_item_fields_assert_same( array(), Item_Fields::item_classes( array( 'id' => 1 ) ), 'an item without the key adds no class' );

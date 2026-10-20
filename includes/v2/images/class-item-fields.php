@@ -67,6 +67,24 @@ final class Item_Fields {
 	}
 
 	/**
+	 * Sanitizes this class's keys where a row has them. For saves that do not
+	 * run the item whitelist (`Images\Adapter::normalize_item_row`, the v2
+	 * store of merged saves such as Bulk edit).
+	 *
+	 * @param array<string,mixed> $row Gallery item row.
+	 * @return array<string,mixed>
+	 */
+	public static function sanitize_row( array $row ): array {
+		if ( array_key_exists( self::CSS_CLASS, $row ) ) {
+			$row[ self::CSS_CLASS ] = self::sanitize_css_class( $row[ self::CSS_CLASS ] );
+		}
+		if ( array_key_exists( self::HOVER_PRESET, $row ) ) {
+			$row[ self::HOVER_PRESET ] = self::sanitize_hover_preset( $row[ self::HOVER_PRESET ] );
+		}
+		return $row;
+	}
+
+	/**
 	 * @param mixed $raw Classes separated by spaces or commas.
 	 * @return string Valid class tokens, in order, without duplicates, joined by spaces.
 	 */
@@ -103,19 +121,13 @@ final class Item_Fields {
 	 * @return array<string,mixed>|null Null: the gallery's hover applies.
 	 */
 	public static function hover_builder_for_item( array $image ): ?array {
-		$id = self::sanitize_hover_preset( $image[ self::HOVER_PRESET ] ?? '' );
-		if ( '' === $id || ! self::hover_preset_available( $id ) ) {
+		$raw = $image[ self::HOVER_PRESET ] ?? '';
+		$id  = is_string( $raw ) ? sanitize_key( $raw ) : '';
+		if ( '' === $id || ! Hover_Builder_Policy::preset_available_in_editor( $id ) ) {
 			return null;
 		}
+		// Null for an id outside the catalog.
 		return Hover_Builder_Policy::applied_builder( $id );
-	}
-
-	/**
-	 * The editor's lock rule (`hoverBuilderEntitlements`): the free presets, or
-	 * every preset with Compatible Pro.
-	 */
-	private static function hover_preset_available( string $id ): bool {
-		return in_array( $id, Hover_Builder_Policy::free_ids(), true ) || modula_is_compatible_pro();
 	}
 
 	/**

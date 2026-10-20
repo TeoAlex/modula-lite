@@ -23,11 +23,6 @@ import {
 import { getModulaAiSettingsAdminUrl } from '../../utils/galleryAdminUrls';
 import { galleryRemoveImageByIndex } from '../../api/galleryUploadApi';
 import { removePreviewItemAtStoreIndex } from '../../utils/previewItemsCommit';
-import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
-import {
-	getBoundGalleryRemoveCopy,
-	getBoundGallerySummaryFromEditor,
-} from '../../utils/boundGalleryChromePolicy';
 
 function SparkleIcon() {
 	return (
@@ -123,6 +118,7 @@ function rowRemoveCopy(name, isHide) {
  * @param {(v: boolean) => void}                                             props.onToggleSelected
  * @param {boolean}                                                          props.showFiltersColumn
  * @param {boolean}                                                          props.showCssClassColumn
+ * @param {boolean}                                                          props.isHide             Bound gallery: the row hides the image instead of removing it.
  * @param {boolean}                                                          props.aiConfigured
  * @param {boolean}                                                          [props.unavailableOnLocalhost]
  * @param {(rowOrId: Object|string, patch: Record<string, unknown>) => void} props.patchRow
@@ -144,6 +140,7 @@ export default function BulkEditRow({
 	onToggleSelected,
 	showFiltersColumn,
 	showCssClassColumn,
+	isHide,
 	aiConfigured,
 	unavailableOnLocalhost = false,
 	patchRow,
@@ -174,13 +171,7 @@ export default function BulkEditRow({
 		title ||
 		bulkEditFilename(row) ||
 		__('this image', 'modula-best-grid-gallery');
-	const removeCopy = rowRemoveCopy(
-		imageName,
-		getBoundGalleryRemoveCopy(
-			getBoundGallerySummaryFromEditor(getModulaSettingsEditorConfig()),
-			{ isSourceImage: true }
-		).isHide
-	);
+	const removeCopy = rowRemoveCopy(imageName, isHide);
 
 	const aiAltMutation = useModulaAiGenerateAltMutation();
 	const aiTitleMutation = useModulaAiGenerateTitleMutation();

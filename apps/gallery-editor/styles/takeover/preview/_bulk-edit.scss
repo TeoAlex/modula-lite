@@ -205,5 +205,11 @@
 		align-items: center;
 		justify-content: flex-end;
 		gap: 10px;
+
+		// Pro's watermark actions sit in the row like the other buttons;
+		// their base rule makes them full width for the panel.
+		.modula-settings-editor__watermark-action {
+			width: auto;
+		}
 	}
 }

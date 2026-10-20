@@ -483,6 +483,7 @@ export default function BulkEditModal() {
 						rows={rows}
 						showFiltersColumn={showFiltersColumn}
 						showCssClassColumn={showCssClassColumn}
+						isHide={hideCopy.isHide}
 						aiConfigured={aiConfigured}
 						unavailableOnLocalhost={unavailableOnLocalhost}
 						selectedIds={draft.selectedIds}

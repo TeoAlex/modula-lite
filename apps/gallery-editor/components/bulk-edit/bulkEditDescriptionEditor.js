@@ -1,10 +1,10 @@
+import { CAPTION_EDITOR_CONTENT_STYLE } from '../field/captionEditorContentStyle';
+
 /** Single-line inputs in the bulk-edit sheet row. */
 export const BULK_EDIT_INLINE_FIELD_HEIGHT_PX = 36;
 
 /** Matches WYSIWYG toolbar + body when description row is expanded. */
 export const BULK_EDIT_FIELD_HEIGHT_PX = 120;
-
-import { CAPTION_EDITOR_CONTENT_STYLE } from '../field/captionEditorContentStyle';
 
 /**
  * Compact TinyMCE profile for bulk-edit caption cells: the canvas's

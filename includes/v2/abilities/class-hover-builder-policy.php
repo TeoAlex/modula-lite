@@ -66,6 +66,16 @@ final class Hover_Builder_Policy {
 		return $builder;
 	}
 
+	/**
+	 * Whether the editor lets this site pick the preset: the free presets, or
+	 * every preset with Compatible Pro (`hoverBuilderEntitlements`, the
+	 * editor's `isHoverPresetLocked`). An image's own hover follows the same
+	 * rule on the frontend (`Images\Item_Fields::hover_builder_for_item`).
+	 */
+	public static function preset_available_in_editor( string $id ): bool {
+		return in_array( $id, self::free_ids(), true ) || modula_is_compatible_pro();
+	}
+
 	public static function matching_preset_id( array $builder ): string {
 		$current = self::fingerprint( $builder );
 		foreach ( self::presets() as $id => $preset ) {
