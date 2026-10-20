@@ -18,9 +18,11 @@ The styles bundle the Figtree font (SIL OFL 1.1, `fonts/figtree/OFL.txt`) as a v
 
 Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only on its container, and component rules are scoped under it so they outrank wp-admin form styles without `!important`.
 
+`AdminUiRoot` is light unless the page passes `appearance="dark"`, which applies the dark token set (`.modula-admin-ui.is-dark` in `styles/_tokens.scss`). admin-ui keeps no preference: the page resolves light, dark or system first. Editor screens use the editor's appearance preference (`apps/editor-shell/appearance/`); Modula Settings stays light. A new color token needs a dark value, and `styles/tokens.test.js` checks that text pairs reach 4.5:1 in both themes.
+
 | Export | Role |
 | --- | --- |
-| `AdminUiRoot` | Page container that scopes the tokens |
+| `AdminUiRoot` | Page container that scopes the tokens; `appearance` (`light` or `dark`, resolved) picks the token set |
 | `Toggle` | Switch (`role="switch"`), 44px hit target |
 | `Checkbox` | Native checkbox; `bordered` for the chip style |
 | `Segmented` | One-of-several pressed buttons; name the group. An option's `count` follows its label, as "(24)" |

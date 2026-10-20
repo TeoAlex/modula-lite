@@ -81,7 +81,7 @@
 }
 
 @mixin segment-option-active {
-	background: var(--modula-admin-surface);
+	background: var(--modula-admin-surface-raised);
 	box-shadow: var(--modula-admin-shadow-raised);
 	color: var(--modula-admin-ink);
 	font-weight: 600;

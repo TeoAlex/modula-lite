@@ -24,6 +24,8 @@ import {
 	rowHelpId,
 	rowLabelId,
 } from 'admin-ui';
+import { useSettingsEditorAppearance } from 'editor-shell/appearance/SettingsEditorAppearanceContext';
+import { AppearanceSwitch } from './AppearanceSwitch';
 import {
 	ExpandableStates,
 	HeaderStates,
@@ -684,15 +686,20 @@ function LockedCardExample() {
 }
 
 export function DemoPage() {
+	const { appearance } = useSettingsEditorAppearance();
+
 	return (
-		<AdminUiRoot className="modula-admin-demo">
+		<AdminUiRoot appearance={appearance} className="modula-admin-demo">
 			<header className="modula-admin-demo__header">
 				<h1 className="modula-admin-demo__title">admin-ui demo</h1>
 				<p className="modula-admin-demo__intro">
 					Every admin-ui control in every state, from the Settings
 					artboard. Tab through the page to check real focus; the
-					“Focus” states draw it without the keyboard.
+					“Focus” states draw it without the keyboard. The switch
+					shows the page light or dark; System follows the computer,
+					and the gallery editor shares the choice.
 				</p>
+				<AppearanceSwitch />
 			</header>
 			<DemoSection title="Color tokens">
 				<TokenSwatches />
