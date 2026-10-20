@@ -1,7 +1,8 @@
 /**
  * The entries of a hub submenu or of a section, in navigation order: runs of
  * fields, sections that expand in place (nested where the navigation nests
- * them), the Zoom on hover toggle and notes.
+ * them), the Zoom on hover toggle and notes. A headless section is a plain
+ * box under its host field, whose row carries the box's reset.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { Accordion, AccordionSection, PlanBadge } from 'admin-ui';
@@ -14,17 +15,14 @@ import {
 	getEnrichedFieldByGroupedPath,
 	getGroupKeyFromGroupedPath,
 } from '../../../data/formSchema';
-import { getByPath } from '../../../logic/getByPath';
-import {
-	isSettingsValueAtDefault,
-	resetSettingsFieldValue,
-} from '../../../logic/settingsFieldDefault';
 import {
 	buildSectionKey,
 	collectSectionResetFields,
+	findHeadlessDependents,
 	groupSectionItems,
 	isSectionLocked,
 	isSectionOpen,
+	sectionReset,
 } from '../../../logic/settingsPanelSections';
 import { getGroupedPathsForHubDrillSection } from '../../../utils/getGroupedPathsForHubDrillSection';
 import { getNestedStackRows } from '../../../utils/getNestedStackRows';
@@ -38,12 +36,23 @@ import SettingsPanelFieldRows from './SettingsPanelFieldRows';
 
 /**
  * @typedef {Object} SettingsPanelItemsProps
- * @property {object[]}                                     items        Submenu or drill `items`.
- * @property {string}                                       parentKey    Key of the submenu or section holding them.
- * @property {Record<string, Record<string, unknown>>}      values       Grouped form values.
- * @property {2|3|4|5|6}                                    headingLevel Heading level of nested sections.
- * @property {(field: Object) => import('react').ReactNode} renderField  One field's row.
- * @property {string}                                       [upsellPath] The section's upsell field, shown above the rows instead of its own row.
+ * @property {object[]}                                items        Submenu or drill `items`.
+ * @property {string}                                  parentKey    Key of the submenu or section holding them.
+ * @property {Record<string, Record<string, unknown>>} values       Grouped form values.
+ * @property {2|3|4|5|6}                               headingLevel Heading level of nested sections.
+ * @property {RenderField}                             renderField  One field's row.
+ * @property {string}                                  [upsellPath] The section's upsell field, shown above the rows instead of its own row.
+ */
+
+/**
+ * @callback RenderField
+ * @param {Object}     field             Enriched schema field.
+ * @param {ResetState} [dependentsReset] Reset of the headless box under the field, which its row carries.
+ * @return {import('react').ReactNode} The field's row.
+ */
+
+/**
+ * @typedef {import('../../../logic/settingsPanelSections').ResetState} ResetState
  */
 
 /**
@@ -57,6 +66,27 @@ export default function SettingsPanelItems({
 	renderField,
 	upsellPath = '',
 }) {
+	const { form } = useGallerySettingsFormBundle();
+	const headlessByHost = findHeadlessDependents(items);
+
+	/**
+	 * @param {Object} field
+	 * @return {import('react').ReactNode} The field's row, carrying the reset of its headless box.
+	 */
+	const renderRunField = (field) => {
+		const box = headlessByHost.get(field.groupedPath);
+		return renderField(
+			field,
+			box
+				? sectionReset(
+						collectSectionResetFields(box, values),
+						values,
+						form
+					)
+				: undefined
+		);
+	};
+
 	return groupSectionItems(items, values).map((block, index) => {
 		if (block.kind === 'fields') {
 			const { rows } = getNestedStackRows(
@@ -70,13 +100,30 @@ export default function SettingsPanelItems({
 				<SettingsPanelFieldRows
 					key={`fields-${block.paths[0]}`}
 					rows={rows}
-					renderField={renderField}
+					renderField={renderRunField}
 				/>
 			);
 		}
 		const { entry } = block;
 		switch (entry.type) {
 			case 'drill':
+				if (entry.headless === true) {
+					return (
+						<div
+							key={`section-${entry.id}-${index}`}
+							role="group"
+							aria-label={entry.label}
+							className="modula-settings-panel__box modula-settings-panel__dependents"
+						>
+							<SettingsPanelSectionContent
+								section={entry}
+								sectionKey={buildSectionKey(parentKey, entry)}
+								values={values}
+								headingLevel={headingLevel}
+							/>
+						</div>
+					);
+				}
 				return (
 					<Accordion
 						key={`section-${entry.id}-${index}`}
@@ -115,16 +162,16 @@ export default function SettingsPanelItems({
 }
 
 /**
- * @param {Object} field
- * @return {import('react').ReactNode} The stacked schema row sections use.
+ * @type {RenderField} The stacked schema row sections use.
  */
-function renderSectionField(field) {
+function renderSectionField(field, dependentsReset) {
 	return (
 		<SchemaFieldRow
 			groupKey={getGroupKeyFromGroupedPath(field)}
 			field={field}
 			disabled={false}
 			variant="stacked"
+			dependentsReset={dependentsReset}
 		/>
 	);
 }
@@ -173,22 +220,11 @@ export function SettingsPanelAccordionSection({
 		section,
 		editor.formUi?.groupLabels || {}
 	);
-	const resetFields = collectSectionResetFields(section, values);
-	const isDirty = resetFields.some(
-		({ path, field }) =>
-			!isSettingsValueAtDefault(getByPath(values, path), field.schema)
+	const { isDirty, reset } = sectionReset(
+		collectSectionResetFields(section, values),
+		values,
+		form
 	);
-
-	const resetSection = () => {
-		resetFields.forEach(({ path, groupId, field }) => {
-			resetSettingsFieldValue(
-				form,
-				`${groupId}.${field.groupedKey}`,
-				field.schema,
-				path
-			);
-		});
-	};
 
 	return (
 		<AccordionSection
@@ -202,7 +238,7 @@ export function SettingsPanelAccordionSection({
 			}
 			{...(isDirty
 				? {
-						onReset: resetSection,
+						onReset: reset,
 						resetLabel: sprintf(
 							/* translators: %s: settings section title. */
 							__(

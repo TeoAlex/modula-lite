@@ -127,6 +127,17 @@ $settings-panel-scroll-inset: $mod-space-8;
 	margin: $mod-space-6 $mod-se-gut $mod-space-12;
 }
 
+// A headless box (dependents that only repeat their toggle's name): the
+// accordion's frame and panel padding, without a header.
+.modula-settings-panel__dependents {
+	display: flex;
+	flex-direction: column;
+	padding: $mod-space-6 0 $mod-space-10;
+	border: 1px solid var(--modula-admin-border);
+	border-radius: var(--modula-admin-radius-lg);
+	background: var(--modula-admin-surface);
+}
+
 .modula-settings-panel__more-title {
 	margin: 0;
 	padding: $mod-space-24 $mod-se-gut $mod-space-8;

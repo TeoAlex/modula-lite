@@ -14,8 +14,14 @@ import SettingsPanelFieldRow from './SettingsPanelFieldRow';
  * @param {string} props.groupKey
  * @param {Object} props.field
  * @param {string} [props.labelId]
+ * @param {Object} [props.dependentsReset] Reset of the headless box under the field.
  */
-export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
+export default function SettingsPanelSelectRow({
+	groupKey,
+	field,
+	labelId,
+	dependentsReset,
+}) {
 	const editor = useModulaSettingsEditorConfig();
 	const queryClient = useQueryClient();
 	const { runPersistTask } = useTakeoverSaveStatus();
@@ -67,6 +73,7 @@ export default function SettingsPanelSelectRow({ groupKey, field, labelId }) {
 			className="modula-settings-panel__select-row"
 			controlField={fieldWithoutHelp}
 			writeValue={writeSelect}
+			dependentsReset={dependentsReset}
 		/>
 	);
 }

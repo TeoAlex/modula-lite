@@ -25,7 +25,8 @@
  * the section reset and the metabox editor's drill-down panel read that flat list. A
  * drill with `nestedUnder` holds the dependent fields of the host field listed just
  * before it (the canvas "kids" of a toggle) and starts open; other sections start
- * closed. `defaultOpen` overrides that.
+ * closed. `defaultOpen` overrides that. A `headless` drill has no header and is always
+ * open; its host row carries its reset.
  *
  * @package Modula
  */
@@ -80,11 +81,40 @@ $modula_nav_fields = static function ( array $grouped_paths ) use ( $modula_nav_
 };
 
 /*
+ * Hosts whose dependents box only repeats the host's name (canvas `HF_NOHEAD`, plus the
+ * boxes the canvas titles like their toggle). Their box is `headless`: no header, always
+ * open while the host is on, and the host row's reset covers the host and the box.
+ */
+$modula_nav_headless_hosts = array(
+	'slider.syncing',
+	'slider.autoplay',
+	'showcase.autoplay',
+	'captions.hideTitle',
+	'captions.hideDescription',
+	'zoom.enableZoom',
+	'slideshow.enableSlideshow',
+	'lightbox.showThumbnails',
+	'lightbox.toolbar',
+	'exif.enableExif',
+	'filters.showFilterBar',
+	'filters.enableCollapsibleFilters',
+	'loadingEffects.enableScale',
+	'loadingEffects.enableRotate',
+	'loadingEffects.enableSlide',
+	'download.enableDownload',
+	'comments.commentStatus',
+	'passwordProtect.enablePassword',
+	'proofing.imageProofing',
+	'video.showVideoIcon',
+	'video.previewVideo',
+);
+
+/*
  * Dependent fields of a host field (canvas "kids"), shown when the host is on.
  * `$host_on` replaces the default `truthy` test (inverted keys such as captions.hideTitle).
  * A `visibleWhen` in `$extra` is combined with the host test.
  */
-$modula_nav_kids = static function ( $id, $label, $host, array $items, array $extra = array(), $host_on = null ) {
+$modula_nav_kids = static function ( $id, $label, $host, array $items, array $extra = array(), $host_on = null ) use ( $modula_nav_headless_hosts ) {
 	$when = null === $host_on
 		? array(
 			'path'   => $host,
@@ -94,6 +124,9 @@ $modula_nav_kids = static function ( $id, $label, $host, array $items, array $ex
 	if ( isset( $extra['visibleWhen'] ) ) {
 		$when = array( 'all' => array( $when, $extra['visibleWhen'] ) );
 		unset( $extra['visibleWhen'] );
+	}
+	if ( in_array( $host, $modula_nav_headless_hosts, true ) ) {
+		$extra['headless'] = true;
 	}
 	return array_merge(
 		array(

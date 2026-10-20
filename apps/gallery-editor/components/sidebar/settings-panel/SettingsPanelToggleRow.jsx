@@ -9,8 +9,14 @@ import { writeGroupedField } from './panelFieldWrites';
  * @param {string} props.groupKey
  * @param {Object} props.field
  * @param {string} [props.labelId]
+ * @param {Object} [props.dependentsReset] Reset of the headless box under the toggle.
  */
-export default function SettingsPanelToggleRow({ groupKey, field, labelId }) {
+export default function SettingsPanelToggleRow({
+	groupKey,
+	field,
+	labelId,
+	dependentsReset,
+}) {
 	return (
 		<SettingsPanelFieldRow
 			groupKey={groupKey}
@@ -22,6 +28,7 @@ export default function SettingsPanelToggleRow({ groupKey, field, labelId }) {
 			layout="inline"
 			className="modula-settings-panel__toggle-row"
 			writeValue={writeGroupedField}
+			dependentsReset={dependentsReset}
 		/>
 	);
 }

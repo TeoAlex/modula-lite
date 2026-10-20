@@ -14,11 +14,15 @@ import SettingsPanelItems, {
 } from './SettingsPanelItems';
 
 /**
- * @param {Object} field
- * @return {import('react').ReactNode} The field's hub row.
+ * @type {import('./SettingsPanelItems').RenderField} The field's hub row.
  */
-function renderHubField(field) {
-	return <SettingsPanelHubField field={field} />;
+function renderHubField(field, dependentsReset) {
+	return (
+		<SettingsPanelHubField
+			field={field}
+			dependentsReset={dependentsReset}
+		/>
+	);
 }
 
 /**

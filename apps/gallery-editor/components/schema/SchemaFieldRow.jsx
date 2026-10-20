@@ -30,6 +30,7 @@ import {
 	resetSettingsFieldValue,
 } from '../../logic/settingsFieldDefault';
 import { isEditorDisabledWhen } from '../../logic/fieldVisibility';
+import { hostRowReset } from '../../logic/settingsPanelSections';
 
 /**
  * @param {Object}                                     props
@@ -38,6 +39,7 @@ import { isEditorDisabledWhen } from '../../logic/fieldVisibility';
  * @param {boolean}                                    props.disabled
  * @param {'default'|'inline'|'controlOnly'|'stacked'} [props.variant]            inline = cell inside a composite row; controlOnly = control without label (device tabs); stacked = label above control
  * @param {boolean}                                    [props.hierarchicalIndent] Child field under a collapsible group
+ * @param {Object}                                     [props.dependentsReset]    Reset of the headless box under this field (settings panel)
  */
 export default function SchemaFieldRow(props) {
 	// Pro renders this row outside the settings panel too (proofing), so it
@@ -56,6 +58,7 @@ export default function SchemaFieldRow(props) {
  * @param {boolean}                                    props.disabled
  * @param {'default'|'inline'|'controlOnly'|'stacked'} [props.variant]
  * @param {boolean}                                    [props.hierarchicalIndent]
+ * @param {Object}                                     [props.dependentsReset]    Reset of the headless box under this field (settings panel); the row's reset covers it.
  */
 function SchemaFieldRowContent({
 	groupKey,
@@ -63,6 +66,7 @@ function SchemaFieldRowContent({
 	disabled,
 	variant = 'default',
 	hierarchicalIndent = false,
+	dependentsReset,
 }) {
 	const { form } = useGallerySettingsFormBundle();
 	const sharedGalleryTypeConfirm = useGalleryTypeChangeContext();
@@ -387,6 +391,23 @@ function SchemaFieldRowContent({
 				const disabledByWhen = disabledWhenRule
 					? isEditorDisabledWhen(schemaObj, values)
 					: false;
+				const rowReset = hostRowReset(
+					{
+						isDirty: !isSettingsValueAtDefault(
+							getByPath(values, field.groupedPath),
+							field.schema
+						),
+						reset: () => {
+							resetSettingsFieldValue(
+								form,
+								fieldName,
+								field.schema,
+								field.groupedPath
+							);
+						},
+					},
+					dependentsReset
+				);
 				return (
 					<>
 						<div
@@ -412,23 +433,11 @@ function SchemaFieldRowContent({
 								<div className="modula-settings-editor__field-label-line">
 									<SchemaFieldDirtyChrome
 										label={label}
-										dirty={
-											!isSettingsValueAtDefault(
-												getByPath(
-													values,
-													field.groupedPath
-												),
-												field.schema
-											)
-										}
-										onReset={() => {
-											resetSettingsFieldValue(
-												form,
-												fieldName,
-												field.schema,
-												field.groupedPath
-											);
-										}}
+										withDependents={Boolean(
+											dependentsReset
+										)}
+										dirty={rowReset.isDirty}
+										onReset={rowReset.reset}
 									>
 										<span className="modula-settings-editor__field-label-with-tip">
 											<label
