@@ -1,0 +1,34 @@
+.modula-admin-popover-anchor {
+	position: relative;
+	display: inline-flex;
+}
+
+.modula-admin-popover {
+	position: absolute;
+	z-index: 30;
+	top: calc(100% + 6px);
+	box-sizing: border-box;
+	min-width: 220px;
+	max-width: min(360px, calc(100vw - 32px));
+	padding: 6px 0;
+	border: 1px solid var(--modula-admin-border);
+	border-radius: var(--modula-admin-radius-md);
+	background: var(--modula-admin-surface);
+	// The design's menu shadow is lighter (0.12); the toast's is the
+	// nearest token until a popover shadow token exists.
+	box-shadow: var(--modula-admin-shadow-toast);
+	color: var(--modula-admin-ink);
+	font-size: var(--modula-admin-text-control);
+
+	&.is-align-start {
+		left: 0;
+	}
+
+	&.is-align-end {
+		right: 0;
+	}
+
+	&:focus {
+		outline: none;
+	}
+}

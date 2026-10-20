@@ -1,0 +1,136 @@
+import { useId } from '@wordpress/element';
+import { CheckIcon } from '../icons/icons';
+import { Popover, usePopoverClose } from '../popover/Popover';
+import { menuIndexForKey } from './menuKeys';
+
+/**
+ * Moves focus between the enabled items of the menu the key was pressed in.
+ *
+ * @param {import('react').KeyboardEvent} event
+ */
+function moveMenuFocus(event) {
+	const items = [
+		...event.currentTarget.querySelectorAll(
+			'[role^="menuitem"]:not(:disabled)'
+		),
+	];
+	const next = menuIndexForKey(
+		event.key,
+		items.indexOf(event.target),
+		items.length
+	);
+	if (null === next) {
+		return;
+	}
+	event.preventDefault();
+	items[next].focus();
+}
+
+/**
+ * A menu button's menu (Status, Add from, Columns): a Popover with
+ * `role="menu"`. Opening focuses the checked item, or the first; arrow keys,
+ * Home and End move between items; choosing an item closes the menu and
+ * returns focus to the trigger. Escape, Tab or a click outside close it.
+ *
+ * @param {Object}                    props
+ * @param {boolean}                   props.open
+ * @param {Function}                  props.onOpenChange Receives the next boolean.
+ * @param {Function}                  props.trigger      Receives the trigger props; see Popover.
+ * @param {string}                    props.label        Menu name.
+ * @param {'start'|'end'}             [props.align]
+ * @param {import('react').ReactNode} props.children     MenuItems and MenuGroups.
+ */
+export function Menu({ open, onOpenChange, trigger, label, align, children }) {
+	return (
+		<Popover
+			open={open}
+			onOpenChange={onOpenChange}
+			trigger={trigger}
+			label={label}
+			role="menu"
+			align={align}
+			className="modula-admin-menu"
+			onKeyDown={moveMenuFocus}
+		>
+			{children}
+		</Popover>
+	);
+}
+
+/**
+ * A labelled group of menu items ("Upload", "Library").
+ *
+ * @param {Object}                    props
+ * @param {string}                    props.label
+ * @param {import('react').ReactNode} props.children
+ */
+export function MenuGroup({ label, children }) {
+	const labelId = `modula-admin-menu-group-${useId()}`;
+
+	return (
+		<div
+			className="modula-admin-menu__group"
+			role="group"
+			aria-labelledby={labelId}
+		>
+			<div id={labelId} className="modula-admin-menu__group-label">
+				{label}
+			</div>
+			{children}
+		</div>
+	);
+}
+
+/**
+ * One menu choice. With `checked` it is a `menuitemradio` (one of a set,
+ * such as Published / Draft) and shows a check when chosen. Items are not
+ * tab stops: the menu moves focus with the arrow keys.
+ *
+ * @param {Object}                    props
+ * @param {import('react').ReactNode} props.children
+ * @param {Function}                  [props.onSelect]
+ * @param {boolean}                   [props.checked]  Makes it a radio item.
+ * @param {import('react').ReactNode} [props.icon]     Decorative icon before the label.
+ * @param {import('react').ReactNode} [props.badge]    After the label, e.g. a PlanBadge without `onClick` (it sits inside the item button).
+ * @param {boolean}                   [props.disabled]
+ */
+export function MenuItem({
+	children,
+	onSelect,
+	checked,
+	icon = null,
+	badge = null,
+	disabled = false,
+}) {
+	const close = usePopoverClose();
+	const isRadio = undefined !== checked;
+
+	return (
+		<button
+			type="button"
+			role={isRadio ? 'menuitemradio' : 'menuitem'}
+			className="modula-admin-menu__item"
+			tabIndex={-1}
+			aria-checked={isRadio ? checked : undefined}
+			data-autofocus={checked ? 'true' : undefined}
+			disabled={disabled}
+			onClick={() => {
+				onSelect?.();
+				close();
+			}}
+		>
+			{icon ? (
+				<span className="modula-admin-menu__icon" aria-hidden="true">
+					{icon}
+				</span>
+			) : null}
+			<span className="modula-admin-menu__label">{children}</span>
+			{badge}
+			{checked ? (
+				<span className="modula-admin-menu__check" aria-hidden="true">
+					<CheckIcon />
+				</span>
+			) : null}
+		</button>
+	);
+}

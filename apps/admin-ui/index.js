@@ -9,6 +9,7 @@ export { Segmented } from './segmented/Segmented';
 export { TextInput } from './field/TextInput';
 export { Textarea } from './field/Textarea';
 export { Select } from './field/Select';
+export { UnitInput } from './field/UnitInput';
 export { Button } from './button/Button';
 export { CopyField } from './copy-field/CopyField';
 export {
@@ -34,7 +35,14 @@ export { ConfirmDialog } from './confirm-dialog/ConfirmDialog';
 export { Tabs } from './tabs/Tabs';
 export { ExpandableRow } from './expandable-row/ExpandableRow';
 export { Matrix } from './matrix/Matrix';
-export { ExternalIcon, InfoIcon, WarningIcon } from './icons/icons';
+export {
+	DesktopIcon,
+	ExternalIcon,
+	InfoIcon,
+	PhoneIcon,
+	TabletIcon,
+	WarningIcon,
+} from './icons/icons';
 export { IconNote } from './icon-note/IconNote';
 export { Skeleton, SkeletonCard, NavSkeleton } from './skeleton/Skeleton';
 export { ImagePicker } from './image-picker/ImagePicker';
@@ -43,6 +51,14 @@ export { TokenPicker } from './token-picker/TokenPicker';
 export { Notice } from './notice/Notice';
 export { Steps } from './steps/Steps';
 export { Disclosure } from './disclosure/Disclosure';
+export { Accordion, AccordionSection } from './disclosure/AccordionSection';
+export { ResetButton } from './reset-button/ResetButton';
+export { Chip } from './chip/Chip';
+export { ColorField } from './color/ColorField';
+export { PresetTiles } from './preset-tiles/PresetTiles';
+export { Popover, usePopoverClose } from './popover/Popover';
+export { Menu, MenuGroup, MenuItem } from './menu/Menu';
+export { PositionPad } from './position-pad/PositionPad';
 export { NotificationCenter } from './notification-center/NotificationCenter';
 export {
 	NotificationsBell,
