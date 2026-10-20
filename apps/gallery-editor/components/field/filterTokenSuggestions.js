@@ -1,11 +1,24 @@
 /**
  * Search results for an image's filters field: the gallery's filters that
- * contain the query, then "Add “query”" when the query names a new filter
- * (typing a new filter creates it, as the old token field did on Enter).
+ * contain the query, then "Add “query”" when the query names a new filter.
+ * Enter adds the highlighted result, the first match, as the old token field
+ * did; with no match, the only result adds the typed filter.
  */
 
 /** Marks the "Add “…”" result, whose value is the typed name. */
 export const NEW_FILTER_TOKEN_PREFIX = '__new:';
+
+/**
+ * @param {string} value A result's value.
+ * @return {string} The filter name picking that result adds.
+ */
+export function filterNameFromSuggestion(value) {
+	const text = String(value);
+
+	return text.startsWith(NEW_FILTER_TOKEN_PREFIX)
+		? text.slice(NEW_FILTER_TOKEN_PREFIX.length)
+		: text;
+}
 
 /**
  * @param {Object}                   args

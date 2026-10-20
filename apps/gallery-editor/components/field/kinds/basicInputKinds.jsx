@@ -45,6 +45,7 @@ export function renderMetadataFiltersAutocompleteKind({
 			<MetadataFiltersAutocompleteControl
 				id={controlId}
 				label={label}
+				describedBy={describedByHelp(controlId, help)}
 				value={isNil(value) ? '' : String(value)}
 				onChange={onChange}
 				disabled={disabled}

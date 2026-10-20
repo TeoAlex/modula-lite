@@ -31,8 +31,6 @@ export default function MediaUrlControl({
 			: '';
 	const showImagePreview = libraryType === 'image' && urlValue.trim() !== '';
 	const wpGlobal = typeof window !== 'undefined' ? window.wp : null;
-	const describedBy = id ? describedByHelp(id, help) : undefined;
-
 	const urlInput = (
 		<TextInput
 			id={id}
@@ -40,7 +38,7 @@ export default function MediaUrlControl({
 			value={urlValue}
 			onChange={onChange}
 			disabled={disabled}
-			aria-describedby={describedBy}
+			aria-describedby={describedByHelp(id, help)}
 		/>
 	);
 

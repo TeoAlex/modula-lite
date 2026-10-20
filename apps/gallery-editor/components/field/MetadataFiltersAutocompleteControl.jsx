@@ -14,7 +14,7 @@ import {
 import { mergeTagsIntoGalleryFilterSettings } from '../bulk-edit/bulkEditSave';
 import AdminUiScope from './AdminUiScope';
 import {
-	NEW_FILTER_TOKEN_PREFIX,
+	filterNameFromSuggestion,
 	filterTokenSuggestions,
 } from './filterTokenSuggestions';
 
@@ -34,6 +34,7 @@ function addFilterLabel(name) {
  * @param {Object}   props
  * @param {string}   props.id
  * @param {string}   props.label
+ * @param {string}   [props.describedBy]
  * @param {string}   props.value
  * @param {Function} props.onChange
  * @param {boolean}  props.disabled
@@ -44,6 +45,7 @@ function addFilterLabel(name) {
 function MetadataFiltersTokenFieldSynced({
 	id,
 	label,
+	describedBy,
 	value,
 	onChange,
 	disabled,
@@ -68,6 +70,7 @@ function MetadataFiltersTokenFieldSynced({
 			id={id}
 			className={className}
 			aria-label={label}
+			aria-describedby={describedBy}
 			tokens={tokens.map((token) => ({ value: token, label: token }))}
 			onRemove={(removed) =>
 				emit(tokens.filter((token) => token !== removed))
@@ -80,14 +83,9 @@ function MetadataFiltersTokenFieldSynced({
 				tokens,
 				addLabel: addFilterLabel,
 			})}
-			onPick={(option) => {
-				const name = String(option.value).startsWith(
-					NEW_FILTER_TOKEN_PREFIX
-				)
-					? String(option.value).slice(NEW_FILTER_TOKEN_PREFIX.length)
-					: String(option.value);
-				emit([...tokens, name]);
-			}}
+			onPick={(option) =>
+				emit([...tokens, filterNameFromSuggestion(option.value)])
+			}
 			removeLabel={(name) =>
 				sprintf(
 					/* translators: %s: filter name. */
@@ -104,7 +102,8 @@ function MetadataFiltersTokenFieldSynced({
 /**
  * @param {Object}   props
  * @param {string}   [props.id]        Search field id.
- * @param {string}   [props.label]     Field name, when no visible label points at `id`.
+ * @param {string}   [props.label]       Field name, when no visible label points at `id`.
+ * @param {string}   [props.describedBy] Ids of help under the field.
  * @param {string}   props.value
  * @param {Function} props.onChange
  * @param {boolean}  props.disabled

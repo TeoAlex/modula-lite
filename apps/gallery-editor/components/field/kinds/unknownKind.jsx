@@ -33,14 +33,15 @@ function UnknownFieldKind({
 	const presentation = unknownFieldKindPresentation();
 
 	useEffect(() => {
-		if ('error' !== presentation) {
+		if (presentation !== 'error') {
 			return;
 		}
+		// The console is where a developer looks for it; development builds only.
 		// eslint-disable-next-line no-console
 		console.error(`[modula] ${message}`);
 	}, [presentation, message]);
 
-	if ('error' === presentation) {
+	if (presentation === 'error') {
 		return (
 			<Notice tone="error" role="alert">
 				{message}

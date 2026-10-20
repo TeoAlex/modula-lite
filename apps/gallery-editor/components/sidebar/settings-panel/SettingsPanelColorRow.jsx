@@ -2,17 +2,8 @@
  * Redesign settings panel — color row (label left, swatch button right).
  */
 import SettingsPanelFieldRow from './SettingsPanelFieldRow';
+import { setFieldValueDirectly } from './panelFieldWrites';
 import { valueOrSchemaDefault } from './valueOrSchemaDefault';
-
-/**
- * @param {*}      next
- * @param {Object} target
- * @param {Object} target.form
- * @param {string} target.fieldName
- */
-function writeColor(next, { form, fieldName }) {
-	form.setFieldValue(fieldName, next);
-}
 
 /**
  * @param {Object} props
@@ -32,7 +23,7 @@ export default function SettingsPanelColorRow({ groupKey, field, labelId }) {
 			layout="inline"
 			className="modula-settings-panel__color-row"
 			toDisplayValue={valueOrSchemaDefault}
-			writeValue={writeColor}
+			writeValue={setFieldValueDirectly}
 		/>
 	);
 }

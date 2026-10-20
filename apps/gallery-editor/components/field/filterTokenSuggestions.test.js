@@ -1,5 +1,6 @@
 import {
 	NEW_FILTER_TOKEN_PREFIX,
+	filterNameFromSuggestion,
 	filterTokenSuggestions,
 } from './filterTokenSuggestions';
 
@@ -43,6 +44,13 @@ describe('filter token suggestions', () => {
 				addLabel,
 			})
 		).toEqual([]);
+	});
+
+	test('reads the filter name a picked result adds', () => {
+		expect(filterNameFromSuggestion('Weddings')).toBe('Weddings');
+		expect(
+			filterNameFromSuggestion(`${NEW_FILTER_TOKEN_PREFIX}Kids`)
+		).toBe('Kids');
 	});
 
 	test('suggests nothing for an empty query', () => {

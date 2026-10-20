@@ -30,6 +30,22 @@ export function shouldUseMenuSelect(field) {
 }
 
 /**
+ * @param {Object} [field]
+ * @param {Object} control
+ * @return {string} Name of the menu: the setting's label, the schema's aria label, or a generic one.
+ */
+function selectListLabel(field, control) {
+	const names = [field?.editorLabel, control.ariaLabel];
+	for (const name of names) {
+		if (typeof name === 'string' && name.trim() !== '') {
+			return name.trim();
+		}
+	}
+
+	return __('Select option', 'modula-best-grid-gallery');
+}
+
+/**
  * @param {Object}           ctx
  * @param {Object}           [ctx.field]
  * @param {Object}           ctx.control
@@ -152,12 +168,7 @@ function renderSelectControl({
 		}
 	}
 
-	const listLabel =
-		typeof field?.editorLabel === 'string' && field.editorLabel.trim()
-			? field.editorLabel.trim()
-			: typeof control.ariaLabel === 'string' && control.ariaLabel.trim()
-				? control.ariaLabel.trim()
-				: __('Select option', 'modula-best-grid-gallery');
+	const listLabel = selectListLabel(field, control);
 
 	if (shouldUseMenuSelect(field)) {
 		return (

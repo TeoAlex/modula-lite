@@ -195,7 +195,7 @@ function DefaultActiveFilterSelectSynced({
 					)
 				}
 				disabled={disabled}
-				aria-describedby={id ? describedByHelp(id, help) : undefined}
+				aria-describedby={describedByHelp(id, help)}
 			/>
 			<ControlHelp help={help} controlId={id} />
 		</>

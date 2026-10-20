@@ -2,16 +2,7 @@
  * Redesign settings panel — segmented enum row (label above, Segmented full width).
  */
 import SettingsPanelFieldRow from './SettingsPanelFieldRow';
-
-/**
- * @param {*}      next
- * @param {Object} target
- * @param {Object} target.form
- * @param {string} target.fieldName
- */
-function writeSegmented(next, { form, fieldName }) {
-	form.setFieldValue(fieldName, next);
-}
+import { setFieldValueDirectly } from './panelFieldWrites';
 
 /**
  * @param {Object} props
@@ -34,7 +25,7 @@ export default function SettingsPanelSegmentedRow({
 			}
 			layout="stacked"
 			className="modula-settings-panel__segmented-row"
-			writeValue={writeSegmented}
+			writeValue={setFieldValueDirectly}
 		/>
 	);
 }

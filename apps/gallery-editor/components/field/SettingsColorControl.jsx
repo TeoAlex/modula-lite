@@ -9,7 +9,7 @@ import { ColorField } from 'admin-ui';
 import { normalizeColorForSave } from '../../utils/cssColorValue';
 
 /** The canvas's preset swatches (HE_PRESETS in the editor artboard). */
-export const SETTINGS_COLOR_PRESETS = [
+const SETTINGS_COLOR_PRESETS = [
 	'#ffffff',
 	'#f2f2ee',
 	'#9a9a93',

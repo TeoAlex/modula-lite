@@ -34,12 +34,20 @@ function isInvertBoolean(control) {
 }
 
 /**
+ * @param {Object} control
+ * @return {boolean} Whether the setting stores its own on/off strings.
+ */
+function hasStringValues(control) {
+	return control.stringOn !== undefined && control.stringOff !== undefined;
+}
+
+/**
  * @param {Object}  control
  * @param {*}       displayValue
  * @return {boolean} Whether the stored value means "on".
  */
 function isStoredOn(control, displayValue) {
-	if (control.stringOn === undefined || control.stringOff === undefined) {
+	if (!hasStringValues(control)) {
 		return isWpTruthy(displayValue);
 	}
 	const raw =
@@ -59,7 +67,7 @@ function isStoredOn(control, displayValue) {
  * @return {*} Value to store.
  */
 function storedToggleValue(field, control, writeOn) {
-	if (control.stringOn !== undefined && control.stringOff !== undefined) {
+	if (hasStringValues(control)) {
 		return writeOn ? control.stringOn : control.stringOff;
 	}
 	const schemaType = field?.schema?.type;
@@ -92,9 +100,7 @@ export function renderToggleKind({
 	);
 	// A visible `toggleLabel` (string toggles only) names the switch itself.
 	const visibleLabel =
-		control.stringOn !== undefined &&
-		control.stringOff !== undefined &&
-		typeof control.toggleLabel === 'string'
+		hasStringValues(control) && typeof control.toggleLabel === 'string'
 			? control.toggleLabel
 			: '';
 

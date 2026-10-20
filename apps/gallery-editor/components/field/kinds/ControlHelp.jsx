@@ -32,12 +32,14 @@ export function controlHelpId(controlId) {
 /**
  * `aria-describedby` for a control whose help line renders under it.
  *
- * @param {string}           controlId
+ * @param {string|undefined} controlId
  * @param {string|undefined} help
- * @return {string|undefined} The help id, or undefined without help.
+ * @return {string|undefined} The help id, or undefined without help or id.
  */
 export function describedByHelp(controlId, help) {
-	return typeof help === 'string' && help !== ''
-		? controlHelpId(controlId)
-		: undefined;
+	if (!controlId || typeof help !== 'string' || help === '') {
+		return undefined;
+	}
+
+	return controlHelpId(controlId);
 }

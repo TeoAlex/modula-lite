@@ -18,12 +18,13 @@ function dimensionLabel(key) {
 
 /**
  * Typed text to the stored number: clamped when the schema bounds both
- * ends, else a plain integer (0 when it does not parse).
+ * ends (an empty field stays ''), else a plain integer (0 when empty or
+ * not a number).
  *
  * @param {string}      text
  * @param {number|null} min
  * @param {number|null} max
- * @return {number|string} Stored value ('' keeps the field empty).
+ * @return {number|string} Stored value.
  */
 function parseDimension(text, min, max) {
 	if (min !== null && max !== null) {

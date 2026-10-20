@@ -1,25 +1,10 @@
 /**
  * Redesign settings panel — 3×3 position grid (label above).
  */
-import { applyGroupedFieldWrite } from '../../../logic/groupedFieldWrite';
 import { resolveHubV2FieldLabel } from '../../../constants/sidebarV2Meta';
 import SettingsPanelFieldRow from './SettingsPanelFieldRow';
+import { writeGroupedField } from './panelFieldWrites';
 import { valueOrSchemaDefault } from './valueOrSchemaDefault';
-
-/**
- * @param {*}      next
- * @param {Object} target
- * @param {Object} target.form
- * @param {string} target.fieldName
- * @param {Object} target.field
- */
-function writePosition(next, { form, fieldName, field }) {
-	applyGroupedFieldWrite(form, {
-		fieldName,
-		groupedPath: field.groupedPath,
-		value: next,
-	});
-}
 
 /**
  * @param {Object} props
@@ -50,7 +35,7 @@ export default function SettingsPanelPositionGridRow({
 			className="modula-settings-panel__position-grid-row"
 			controlField={controlField}
 			toDisplayValue={valueOrSchemaDefault}
-			writeValue={writePosition}
+			writeValue={writeGroupedField}
 		/>
 	);
 }

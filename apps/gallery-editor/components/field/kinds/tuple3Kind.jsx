@@ -6,10 +6,8 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Range } from 'admin-ui';
-import DeviceSwitch, { deviceLabel } from '../DeviceSwitch';
+import DeviceSwitch, { DEVICE_KEYS, deviceLabel } from '../DeviceSwitch';
 import { ControlHelp, describedByHelp } from './ControlHelp';
-
-const DEVICE_KEYS = ['desktop', 'tablet', 'mobile'];
 
 /**
  * @param {Object} control

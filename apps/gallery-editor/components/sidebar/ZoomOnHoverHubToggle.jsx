@@ -3,8 +3,9 @@
  */
 
 import { __ } from '@wordpress/i18n';
-import { Switch } from 'shared-ui';
+import { Toggle } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
+import AdminUiScope from '../field/AdminUiScope';
 import {
 	isZoomOnHoverEnabled,
 	nextCardTreatmentForZoomOnHoverToggle,
@@ -37,15 +38,26 @@ export default function ZoomOnHoverHubToggle({ disabled = false }) {
 	const { form } = useGallerySettingsFormBundle();
 	const switchId = 'modula-field-hover-zoom-on-hover';
 
+	const writeZoomOnHover = (on) => {
+		const builder = form.getFieldValue(BUILDER_PATH);
+		const base = builder && typeof builder === 'object' ? builder : {};
+		form.setFieldValue(BUILDER_PATH, {
+			...base,
+			[CARD_TREATMENT_KEY]: nextCardTreatmentForZoomOnHoverToggle(
+				readCardTreatment(builder),
+				on
+			),
+		});
+	};
+
 	return (
-		<form.Subscribe
-			selector={(state) =>
-				readCardTreatment(state.values?.hover?.builder)
-			}
-		>
-			{(cardTreatment) => {
-				const checked = isZoomOnHoverEnabled(cardTreatment);
-				return (
+		<AdminUiScope>
+			<form.Subscribe
+				selector={(state) =>
+					readCardTreatment(state.values?.hover?.builder)
+				}
+			>
+				{(cardTreatment) => (
 					<div className="modula-settings-editor__field-row modula-settings-editor__field-row--toggle">
 						<div className="modula-settings-editor__field-label-col">
 							<label
@@ -59,34 +71,16 @@ export default function ZoomOnHoverHubToggle({ disabled = false }) {
 							</label>
 						</div>
 						<div className="modula-settings-editor__field-control-col modula-settings-editor__field-control-col--toggle-inline">
-							<Switch
+							<Toggle
 								id={switchId}
-								checked={checked}
+								checked={isZoomOnHoverEnabled(cardTreatment)}
 								disabled={disabled}
-								showStatus
-								onChange={(next) => {
-									const builder =
-										form.getFieldValue(BUILDER_PATH);
-									const current = readCardTreatment(builder);
-									const nextTreatment =
-										nextCardTreatmentForZoomOnHoverToggle(
-											current,
-											Boolean(next)
-										);
-									const base =
-										builder && typeof builder === 'object'
-											? builder
-											: {};
-									form.setFieldValue(BUILDER_PATH, {
-										...base,
-										[CARD_TREATMENT_KEY]: nextTreatment,
-									});
-								}}
+								onChange={writeZoomOnHover}
 							/>
 						</div>
 					</div>
-				);
-			}}
-		</form.Subscribe>
+				)}
+			</form.Subscribe>
+		</AdminUiScope>
 	);
 }

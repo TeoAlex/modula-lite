@@ -10,7 +10,7 @@
  * @return {'error'|'fallback'} What the field shows.
  */
 export function unknownFieldKindPresentation(nodeEnv = process.env.NODE_ENV) {
-	return 'production' === nodeEnv ? 'fallback' : 'error';
+	return nodeEnv === 'production' ? 'fallback' : 'error';
 }
 
 /**
