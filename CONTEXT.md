@@ -236,6 +236,10 @@ _Avoid_: First sidebar, nav view, section rail (that is the CSS token nickname)
 The right column of the takeover sidebar — the fields for the active category.
 _Avoid_: Second sidebar, settings column (when you mean this chrome)
 
+**Setting search**:
+The "Find a setting…" field at the top of the settings panel. It matches setting labels and descriptions across every category, locked PRO settings included (shown with their PRO pill). Choosing a result opens that category and section, scrolls to the setting and highlights it.
+_Avoid_: Filter (that is a gallery image filter), settings filter, field finder
+
 **Rail density**:
 How much copy the sidebar rail shows: comfortable (title + helper) or compact (title only). Chosen automatically so the settings-editor preview or albums editor canvas keeps leftover space.
 _Avoid_: Sidebar view, rail state, collapsed sidebar (that hides the settings panel), rail-only
