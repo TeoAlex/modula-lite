@@ -6,8 +6,13 @@ import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
 import { evaluateWhen } from './fieldVisibility';
 import { shouldRenderHubSection } from './hubSectionVisibility';
+import { getByPath } from './getByPath';
 import { shouldHideFieldForPanelUpsell } from './proGateLock';
-import { isPresentationOnlyField } from './settingsFieldDefault';
+import {
+	isPresentationOnlyField,
+	isSettingsValueAtDefault,
+	resetSettingsFieldValue,
+} from './settingsFieldDefault';
 
 /**
  * Open state key: the category, then the ids of the submenu and drills above
@@ -23,9 +28,10 @@ export function buildSectionKey(parentKey, entry) {
 }
 
 /**
- * A section the user has not toggled starts as the canvas draws it: the
- * settings nested under a field open, other sections closed. A drill's
- * `defaultOpen` overrides that.
+ * A headless section (no header to toggle it) is always open. A section the
+ * user has not toggled starts as the canvas draws it: the settings nested
+ * under a field open, other sections closed. A drill's `defaultOpen`
+ * overrides that.
  *
  * @param {Record<string, boolean>} openSections What the user chose, by key.
  * @param {string}                  key          The section's key.
@@ -33,6 +39,9 @@ export function buildSectionKey(parentKey, entry) {
  * @return {boolean} Whether the section is open.
  */
 export function isSectionOpen(openSections, key, section) {
+	if (section.headless === true) {
+		return true;
+	}
 	if (typeof openSections[key] === 'boolean') {
 		return openSections[key];
 	}
@@ -132,4 +141,72 @@ export function collectSectionResetFields(section, values) {
 		out.push({ path, groupId: hit.groupId, field: hit.field });
 	}
 	return out;
+}
+
+/**
+ * @typedef {Object} ResetState
+ * @property {boolean}    isDirty Whether any field differs from its default (shows the reset dot).
+ * @property {() => void} reset   Restores the defaults.
+ */
+
+/**
+ * @param {SectionResetField[]}                     fields From `collectSectionResetFields`.
+ * @param {Record<string, Record<string, unknown>>} values Grouped form values.
+ * @param {Object}                                  [form] Form the reset writes to.
+ * @return {ResetState} The section's reset.
+ */
+export function sectionReset(fields, values, form) {
+	return {
+		isDirty: fields.some(
+			({ path, field }) =>
+				!isSettingsValueAtDefault(getByPath(values, path), field.schema)
+		),
+		reset: () => {
+			fields.forEach(({ path, groupId, field }) => {
+				resetSettingsFieldValue(
+					form,
+					`${groupId}.${field.groupedKey}`,
+					field.schema,
+					path
+				);
+			});
+		},
+	};
+}
+
+/**
+ * Headless sections by the host field they hang under.
+ *
+ * @param {Object[]} items Submenu or drill `items`.
+ * @return {Map<string, Object>} Host grouped path → headless drill.
+ */
+export function findHeadlessDependents(items) {
+	const byHost = new Map();
+	for (const entry of items) {
+		if (entry?.type === 'drill' && entry.headless === true) {
+			byHost.set(entry.nestedUnder, entry);
+		}
+	}
+	return byHost;
+}
+
+/**
+ * A host field's row reset: its own reset, extended to its headless box
+ * (the box has no header to carry one).
+ *
+ * @param {ResetState}           own        The field's own reset.
+ * @param {ResetState|undefined} dependents Reset of the headless box under it, if any.
+ * @return {ResetState} What the row's reset dot shows and does.
+ */
+export function hostRowReset(own, dependents) {
+	if (!dependents) {
+		return own;
+	}
+	return {
+		isDirty: own.isDirty || dependents.isDirty,
+		reset: () => {
+			own.reset();
+			dependents.reset();
+		},
+	};
 }

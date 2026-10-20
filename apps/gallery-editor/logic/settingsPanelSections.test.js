@@ -14,9 +14,12 @@ import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import {
 	buildSectionKey,
 	collectSectionResetFields,
+	findHeadlessDependents,
 	groupSectionItems,
+	hostRowReset,
 	isSectionLocked,
 	isSectionOpen,
+	sectionReset,
 } from './settingsPanelSections';
 
 /**
@@ -110,9 +113,9 @@ describe('section open state', () => {
 		expect(isSectionOpen({ [linksKey]: true }, linksKey, links)).toBe(true);
 		expect(
 			isSectionOpen(
-				{ 'lightbox/more/links/buttons': false },
-				'lightbox/more/links/buttons',
-				findSection('lightbox/more/links/buttons')
+				{ 'interaction/hub/download/gallery-button': false },
+				'interaction/hub/download/gallery-button',
+				findSection('interaction/hub/download/gallery-button')
 			)
 		).toBe(false);
 	});
@@ -217,5 +220,123 @@ describe('section lock (PRO pill)', () => {
 				isPro: false,
 			})
 		).toBe(false);
+	});
+});
+
+describe('headless dependents boxes', () => {
+	/**
+	 * @param {Object[]} entries
+	 * @param {string}   parentKey
+	 * @return {string[]} Keys of the headless drills under `entries`.
+	 */
+	function headlessKeys(entries, parentKey) {
+		return entries.flatMap((entry) => {
+			if (!entry?.id) {
+				return [];
+			}
+			const key = buildSectionKey(parentKey, entry);
+			const own = entry.headless === true ? [key] : [];
+			return own.concat(headlessKeys(entry.items || [], key));
+		});
+	}
+
+	it('are the boxes whose title only repeats their toggle (canvas)', () => {
+		const keys = SETTINGS_EDITOR_CATEGORIES.flatMap((category) =>
+			headlessKeys(category.hubSections, category.name)
+		);
+
+		expect(keys.sort()).toEqual(
+			[
+				'layout/hub/slider-autoplay',
+				'layout/hub/thumbnails',
+				'layout/hub/showcase-autoplay',
+				'layout/hub/captions/title-style',
+				'layout/hub/captions/caption-style',
+				'lightbox/hub/lightbox-options/zoom',
+				'lightbox/hub/lightbox-options/slideshow',
+				'lightbox/hub/lightbox-options/thumbnail-strip',
+				'lightbox/more/links/buttons',
+				'lightbox/more/exif/exif-details',
+				'filters/hub/filter-bar',
+				'filters/hub/filter-bar/collapse',
+				'motion/more/loading/scale',
+				'motion/more/loading/rotate',
+				'motion/more/loading/slide',
+				'interaction/hub/download',
+				'interaction/hub/comments',
+				'protection/hub/password',
+				'proofing/hub/proofing-options',
+				'video/hub/play-icon',
+				'video/hub/preview',
+			].sort()
+		);
+	});
+
+	it('stay open, whatever was stored', () => {
+		const download = findSection('interaction/hub/download');
+
+		expect(
+			isSectionOpen(
+				{ 'interaction/hub/download': false },
+				'interaction/hub/download',
+				download
+			)
+		).toBe(true);
+	});
+
+	it('are found by their host field', () => {
+		const byHost = findHeadlessDependents(
+			findSection('interaction/hub').items
+		);
+
+		expect([...byHost.keys()]).toEqual([
+			'download.enableDownload',
+			'comments.commentStatus',
+		]);
+		expect(byHost.get('download.enableDownload').id).toBe('download');
+	});
+});
+
+describe('host row reset', () => {
+	const fields = collectSectionResetFields(
+		findSection('interaction/hub/comments'),
+		{}
+	);
+
+	it('shows while only a dependent setting differs from its default', () => {
+		const dependents = sectionReset(fields, {
+			comments: { startCollapsed: true },
+		});
+
+		expect(dependents.isDirty).toBe(true);
+		expect(
+			hostRowReset({ isDirty: false, reset() {} }, dependents)
+		).toEqual(expect.objectContaining({ isDirty: true }));
+	});
+
+	it('stays hidden while the host and its dependents are at default', () => {
+		const dependents = sectionReset(fields, {});
+
+		expect(
+			hostRowReset({ isDirty: false, reset() {} }, dependents).isDirty
+		).toBe(false);
+	});
+
+	it('resets the host, then its dependents', () => {
+		const calls = [];
+		const reset = hostRowReset(
+			{ isDirty: true, reset: () => calls.push('host') },
+			{ isDirty: true, reset: () => calls.push('dependents') }
+		);
+
+		reset.reset();
+
+		expect(calls).toEqual(['host', 'dependents']);
+	});
+
+	it('is the field’s own reset when it hosts no headless box', () => {
+		const own = { isDirty: true, reset() {} };
+
+		expect(hostRowReset(own, undefined)).toBe(own);
 	});
 });

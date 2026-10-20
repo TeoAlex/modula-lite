@@ -28,9 +28,10 @@ const HUB_ROW_BY_KIND = {
 
 /**
  * @param {Object} props
- * @param {Object} props.field Enriched schema field.
+ * @param {Object} props.field             Enriched schema field.
+ * @param {Object} [props.dependentsReset] Reset of the headless box under the field.
  */
-export default function SettingsPanelHubField({ field }) {
+export default function SettingsPanelHubField({ field, dependentsReset }) {
 	const groupKey = getGroupKeyFromGroupedPath(field);
 	const labelId = `modula-settings-panel-field-${field.groupedPath.replace(
 		/[^a-z0-9.-]/gi,
@@ -55,8 +56,16 @@ export default function SettingsPanelHubField({ field }) {
 				field={field}
 				disabled={false}
 				variant="stacked"
+				dependentsReset={dependentsReset}
 			/>
 		);
 	}
-	return <HubRow groupKey={groupKey} field={field} labelId={labelId} />;
+	return (
+		<HubRow
+			groupKey={groupKey}
+			field={field}
+			labelId={labelId}
+			dependentsReset={dependentsReset}
+		/>
+	);
 }

@@ -9,11 +9,13 @@ import { setFieldValueDirectly } from './panelFieldWrites';
  * @param {string} props.groupKey
  * @param {Object} props.field
  * @param {string} [props.labelId]
+ * @param {Object} [props.dependentsReset] Reset of the headless box under the field.
  */
 export default function SettingsPanelSegmentedRow({
 	groupKey,
 	field,
 	labelId,
+	dependentsReset,
 }) {
 	return (
 		<SettingsPanelFieldRow
@@ -26,6 +28,7 @@ export default function SettingsPanelSegmentedRow({
 			layout="stacked"
 			className="modula-settings-panel__segmented-row"
 			writeValue={setFieldValueDirectly}
+			dependentsReset={dependentsReset}
 		/>
 	);
 }

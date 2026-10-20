@@ -81,6 +81,7 @@ Categories follow the editor redesign canvas: Layout, Lightbox, Filters, Motion,
 | `items`       | `drill`           | Nested `field` / `drill` entries. The exporter derives `groupedPaths` from them in order                  |
 | `nestedUnder` | `drill`           | Host field listed just before the drill; the drill holds that field's dependent settings and starts open  |
 | `defaultOpen` | `drill`           | Overrides the default open state (Layout's pagination section starts closed: opening it switches the preview) |
+| `headless`    | `drill`           | Set by `$modula_nav_kids` for the hosts in `$modula_nav_headless_hosts` (canvas `HF_NOHEAD`): the box has no header, is always open while the host is on, and the host row's reset covers it |
 The metabox editor's drill-down panel reads `groupedPaths` and ignores `role`, `nestedUnder` and `items`. `logic/settingsStructureHomes.test.js` checks that every stored setting has exactly one home in this structure.
 
 ### Settings panel (takeover)
@@ -88,7 +89,7 @@ The metabox editor's drill-down panel reads `groupedPaths` and ignores `role`, `
 `SettingsPanelBody` renders the `hub` submenus, then the `more` submenu's drills as one admin-ui `Accordion` under "More settings". Inside the hub and inside a section, `SettingsPanelItems` walks `items` in order:
 
 - consecutive `field` entries form one run (`groupSectionItems`). A field's own navigation `visibleWhen` applies first, then the schema rules. Per-device fields share a row through `editorUi.row`;
-- a `drill` is a nested section in its own bordered box;
+- a `drill` is a nested section in its own bordered box; a `headless` one is a plain box, and its host row (`hostRowReset`) resets the host and the box;
 - `zoomOnHoverToggle` is the Zoom on hover row and `note` a line of text.
 
 A section's open state is keyed `category/submenu id/drill id/…` (`logic/settingsPanelSections.js`) and lives in `SettingsPanelSectionsContext`, above the shell, so it survives tab switches. Its header resets every field of `groupedPaths` (headings excluded), shows the reset dot only while one differs from its default, and shows the PRO pill while its `nestedUpsellGroupedPath` field shows the upsell.

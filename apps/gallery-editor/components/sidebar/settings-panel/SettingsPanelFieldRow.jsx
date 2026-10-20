@@ -14,6 +14,7 @@ import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
+import { hostRowReset } from '../../../logic/settingsPanelSections';
 import FieldControl from '../../field/FieldControl';
 import { fieldControlId } from '../../field/fieldControlId';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
@@ -27,15 +28,20 @@ import SchemaFieldDirtyChrome from '../../schema/SchemaFieldDirtyChrome';
 const asStored = (value) => value;
 
 /**
- * @param {Object}                                      props
- * @param {string}                                      props.groupKey
- * @param {Object}                                      props.field
- * @param {'inline'|'stacked'}                          props.layout          inline = label and control on one line; stacked = label above.
- * @param {(next: *, target: Object) => void}           props.writeValue      Writes a change; receives `{ form, fieldName, field }`.
- * @param {string}                                      [props.labelId]       Row id.
- * @param {string}                                      [props.className]     Row modifier.
- * @param {Object}                                      [props.controlField]  Field given to the control (e.g. without help).
- * @param {(value: *, field: Object) => *}              [props.toDisplayValue] Value the control shows.
+ * @typedef {import('../../../logic/settingsPanelSections').ResetState} ResetState
+ */
+
+/**
+ * @param {Object}                            props
+ * @param {string}                            props.groupKey
+ * @param {Object}                            props.field
+ * @param {'inline'|'stacked'}                props.layout            inline = label and control on one line; stacked = label above.
+ * @param {(next: *, target: Object) => void} props.writeValue        Writes a change; receives `{ form, fieldName, field }`.
+ * @param {string}                            [props.labelId]         Row id.
+ * @param {string}                            [props.className]       Row modifier.
+ * @param {Object}                            [props.controlField]    Field given to the control (e.g. without help).
+ * @param {(value: *, field: Object) => *}    [props.toDisplayValue]  Value the control shows.
+ * @param {ResetState}                        [props.dependentsReset] Reset of the headless box under this field; the row's reset covers it.
  */
 export default function SettingsPanelFieldRow({
 	groupKey,
@@ -46,6 +52,7 @@ export default function SettingsPanelFieldRow({
 	className = '',
 	controlField = field,
 	toDisplayValue = asStored,
+	dependentsReset,
 }) {
 	const { form } = useGallerySettingsFormBundle();
 	const editor = useModulaSettingsEditorConfig();
@@ -75,69 +82,85 @@ export default function SettingsPanelFieldRow({
 		},
 	};
 
+	/**
+	 * @param {*} value The field's current value.
+	 * @return {ResetState} The row's reset.
+	 */
+	const rowResetFor = (value) =>
+		hostRowReset(
+			{
+				isDirty: !isSettingsValueAtDefault(value, field.schema),
+				reset: () => {
+					resetSettingsFieldValue(
+						form,
+						fieldName,
+						field.schema,
+						field.groupedPath
+					);
+				},
+			},
+			dependentsReset
+		);
+
 	return (
 		<AdminUiScope>
 			<form.Field name={fieldName} validators={fieldValidators}>
-				{(fieldApi) => (
-					<div
-						id={labelId}
-						className={[
-							'modula-settings-panel__field-row',
-							`is-${layout}`,
-							className,
-						]
-							.filter(Boolean)
-							.join(' ')}
-					>
-						<div className="modula-settings-panel__field-label-line">
-							<SchemaFieldDirtyChrome
-								label={label}
-								dirty={
-									!isSettingsValueAtDefault(
+				{(fieldApi) => {
+					const rowReset = rowResetFor(fieldApi.state.value);
+					return (
+						<div
+							id={labelId}
+							className={[
+								'modula-settings-panel__field-row',
+								`is-${layout}`,
+								className,
+							]
+								.filter(Boolean)
+								.join(' ')}
+						>
+							<div className="modula-settings-panel__field-label-line">
+								<SchemaFieldDirtyChrome
+									label={label}
+									withDependents={Boolean(dependentsReset)}
+									dirty={rowReset.isDirty}
+									onReset={rowReset.reset}
+								>
+									<span className="modula-settings-editor__field-label-with-tip">
+										<label
+											className="modula-settings-editor__field-label"
+											htmlFor={fieldControlId(
+												field.groupedPath
+											)}
+										>
+											{label}
+										</label>
+										<FieldHelpInfoTip
+											field={field}
+											path={field.groupedPath}
+										/>
+									</span>
+								</SchemaFieldDirtyChrome>
+							</div>
+							<div className="modula-settings-panel__field-control">
+								<FieldControl
+									field={controlField}
+									value={toDisplayValue(
 										fieldApi.state.value,
-										field.schema
-									)
-								}
-								onReset={() => {
-									resetSettingsFieldValue(
-										form,
-										fieldName,
-										field.schema,
-										field.groupedPath
-									);
-								}}
-							>
-								<span className="modula-settings-editor__field-label-with-tip">
-									<label
-										className="modula-settings-editor__field-label"
-										htmlFor={fieldControlId(
-											field.groupedPath
-										)}
-									>
-										{label}
-									</label>
-									<FieldHelpInfoTip
-										field={field}
-										path={field.groupedPath}
-									/>
-								</span>
-							</SchemaFieldDirtyChrome>
+										field
+									)}
+									onChange={(next) =>
+										writeValue(next, {
+											form,
+											fieldName,
+											field,
+										})
+									}
+									disabled={disabledByLiteSchema}
+								/>
+							</div>
 						</div>
-						<div className="modula-settings-panel__field-control">
-							<FieldControl
-								field={controlField}
-								value={toDisplayValue(
-									fieldApi.state.value,
-									field
-								)}
-								onChange={(next) =>
-									writeValue(next, { form, fieldName, field })
-								}
-								disabled={disabledByLiteSchema}
-							/>
-						</div>
-					</div>
-				)}
+					);
+				}}
 			</form.Field>
 		</AdminUiScope>
 	);

@@ -11,11 +11,13 @@ import { valueOrSchemaDefault } from './valueOrSchemaDefault';
  * @param {string} props.groupKey
  * @param {Object} props.field
  * @param {string} [props.labelId]
+ * @param {Object} [props.dependentsReset] Reset of the headless box under the field.
  */
 export default function SettingsPanelPositionGridRow({
 	groupKey,
 	field,
 	labelId,
+	dependentsReset,
 }) {
 	// The grid is named after the hub label, as the row shows it.
 	const controlField = {
@@ -36,6 +38,7 @@ export default function SettingsPanelPositionGridRow({
 			controlField={controlField}
 			toDisplayValue={valueOrSchemaDefault}
 			writeValue={writeGroupedField}
+			dependentsReset={dependentsReset}
 		/>
 	);
 }

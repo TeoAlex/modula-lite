@@ -10,8 +10,14 @@ import { valueOrSchemaDefault } from './valueOrSchemaDefault';
  * @param {string} props.groupKey
  * @param {Object} props.field
  * @param {string} [props.labelId]
+ * @param {Object} [props.dependentsReset] Reset of the headless box under the field.
  */
-export default function SettingsPanelColorRow({ groupKey, field, labelId }) {
+export default function SettingsPanelColorRow({
+	groupKey,
+	field,
+	labelId,
+	dependentsReset,
+}) {
 	return (
 		<SettingsPanelFieldRow
 			groupKey={groupKey}
@@ -24,6 +30,7 @@ export default function SettingsPanelColorRow({ groupKey, field, labelId }) {
 			className="modula-settings-panel__color-row"
 			toDisplayValue={valueOrSchemaDefault}
 			writeValue={setFieldValueDirectly}
+			dependentsReset={dependentsReset}
 		/>
 	);
 }
