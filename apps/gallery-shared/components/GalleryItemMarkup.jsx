@@ -252,8 +252,6 @@ export default function GalleryItemMarkup({
 		hideDescription: item.hideDescription,
 	});
 	// Slider / story own caption chrome — skip compact popover there.
-	// Settings-editor preview keeps the admin toolbar but still uses the same
-	// compact-tile hover/long-press popover as the frontend (below-image parity).
 	const compactCaptionEnabled =
 		compactCaptionPopover &&
 		hasCaptionCopy &&
@@ -313,15 +311,19 @@ export default function GalleryItemMarkup({
 		compactCaptionEnabled ? compactMeasureRef : null
 	);
 
-	const captionPopover =
-		useCaptionPopover && compactCaptionEnabled ? (
-			<GalleryItemCaptionPopover
-				title={item.title}
-				descriptionHtml={item.description}
-				showTitle={showTitle}
-				showDescription={showDescription}
-			/>
-		) : null;
+	// The settings-editor preview measures compact tiles like the frontend
+	// (same tile layout) but draws no popover: the canvas tile hover shows
+	// only the admin trash.
+	const drawsCaptionPopover =
+		useCaptionPopover && compactCaptionEnabled && !previewAdminToolbar;
+	const captionPopover = drawsCaptionPopover ? (
+		<GalleryItemCaptionPopover
+			title={item.title}
+			descriptionHtml={item.description}
+			showTitle={showTitle}
+			showDescription={showDescription}
+		/>
+	) : null;
 
 	const pictureClassName = [
 		'modula-item-picture',

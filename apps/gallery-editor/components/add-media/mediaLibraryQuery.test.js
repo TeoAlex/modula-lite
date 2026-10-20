@@ -114,10 +114,27 @@ describe('toMediaLibraryItem', () => {
 		},
 	};
 
+	it('names an image by its file, as the canvas does', () => {
+		const encoded = {
+			...row,
+			source_url: 'https://x.test/2026/07/beach%20sun.jpg',
+		};
+
+		expect(toMediaLibraryItem(encoded, new Set()).name).toBe(
+			'beach sun.jpg'
+		);
+	});
+
+	it('falls back to the title without a file URL', () => {
+		expect(
+			toMediaLibraryItem({ ...row, source_url: '' }, new Set()).name
+		).toBe('Beach & sun');
+	});
+
 	it('uses the medium size and marks items already in the gallery', () => {
 		expect(toMediaLibraryItem(row, new Set([11]))).toEqual({
 			id: 11,
-			name: 'Beach & sun',
+			name: 'full.jpg',
 			thumbUrl: 'https://x.test/medium.jpg',
 			inGallery: true,
 		});

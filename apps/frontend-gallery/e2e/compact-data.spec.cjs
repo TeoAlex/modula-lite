@@ -220,7 +220,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		await count.fill('3');
 		await count.press('Tab');
 		await saved;
-		await expect(saveStatus).toHaveText('Saved');
+		await expect(saveStatus).toHaveAttribute('data-save-status', 'saved');
 		await page
 			.getByRole('button', { name: 'Open Layout settings', exact: true })
 			.click();
@@ -242,7 +242,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		const filteredSave = save();
 		await showCount.click();
 		await filteredSave;
-		await expect(saveStatus).toHaveText('Saved');
+		await expect(saveStatus).toHaveAttribute('data-save-status', 'saved');
 		await openPages();
 		await expect(count).toHaveValue('3');
 		await page

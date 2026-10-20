@@ -81,7 +81,7 @@ test('native mixed content survives editor save and reopen with anonymous order 
 	await save;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
 	const saved = await native(page, 'modula/read-gallery', { id });
 	expect(saved.items).toEqual(result.final.items);

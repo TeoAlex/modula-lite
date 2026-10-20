@@ -132,13 +132,19 @@ async function expectHeaderHistory(page, savedColumns) {
 	const undone = settingsResponse(page);
 	await banner.getByRole('button', { name: /^Undo: / }).click();
 	await undone;
-	await expect(page.locator(saveStatus)).toHaveText('Saved');
+	await expect(page.locator(saveStatus)).toHaveAttribute(
+		'data-save-status',
+		'saved'
+	);
 	await expectPaint(page.locator('main'), scenario.startingColumns);
 
 	const redone = settingsResponse(page);
 	await banner.getByRole('button', { name: /^Redo: / }).click();
 	await redone;
-	await expect(page.locator(saveStatus)).toHaveText('Saved');
+	await expect(page.locator(saveStatus)).toHaveAttribute(
+		'data-save-status',
+		'saved'
+	);
 	await expectPaint(page.locator('main'), savedColumns);
 }
 
@@ -189,7 +195,10 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	const saved = settingsResponse(page);
 	await columns(page, initialColumns);
 	await saved;
-	await expect(page.locator(saveStatus)).toHaveText('Saved');
+	await expect(page.locator(saveStatus)).toHaveAttribute(
+		'data-save-status',
+		'saved'
+	);
 	await expectPaint(page.locator('main'), initialColumns);
 	await expectHeaderHistory(page, initialColumns);
 	await openLayout(page);
@@ -249,7 +258,10 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 		body: JSON.stringify(persisted, null, 2),
 		contentType: 'application/json',
 	});
-	await expect(page.locator(saveStatus)).toHaveText('Saved');
+	await expect(page.locator(saveStatus)).toHaveAttribute(
+		'data-save-status',
+		'saved'
+	);
 	await openLayout(page);
 	await expect(
 		page.getByRole('button', {

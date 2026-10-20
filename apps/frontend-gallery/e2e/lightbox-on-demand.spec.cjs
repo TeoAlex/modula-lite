@@ -279,7 +279,7 @@ test('lightbox settings save and reopen, and the preview releases focus for furt
 		await saved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 	}
 	await openEditor();
 	for (const enabled of [false, true]) {
@@ -338,7 +338,7 @@ test('lightbox settings save and reopen, and the preview releases focus for furt
 	await gutter.press('Tab');
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await expect(page.locator('main .modula-masonry-react')).toHaveCSS(
 		'gap',
 		`${next}px`
@@ -659,7 +659,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			await saved;
 			await expect(
 				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveText('Saved');
+			).toHaveAttribute('data-save-status', 'saved');
 		}
 		await openEditor();
 		for (const enabled of [false, true]) {

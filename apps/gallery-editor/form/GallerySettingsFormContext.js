@@ -18,7 +18,7 @@ const GallerySettingsFormContext = createContext(null);
  * @property {(values?: Record<string, Record<string, unknown>>) => void}                                                                                adoptCheckpointFromForm
  * @property {number}                                                                                                                                    stackVersion
  * @property {{ index: number, type: 'settings'|'layout'|'items', label: string, position: 'past'|'current'|'future' }[]}                                historyEntries
- * @property {(index: number) => { type: 'settings'|'layout'|'items', settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }|null} jumpTo
+ * @property {(index: number) => { type: 'settings'|'layout'|'items'|null, settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }|null} jumpTo                  Index -1 restores the original settings.
  * @property {(label: string, mutate: () => void) => void}                                                                                               commitSettingsStep
  * @property {(args: { label: string, layout: Record<string, unknown> }) => void}                                                                        commitLayoutStep
  * @property {(layout: Record<string, unknown>|null|undefined) => void}                                                                                  adoptLayoutCheckpoint

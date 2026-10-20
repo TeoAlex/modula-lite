@@ -140,7 +140,7 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 			await saved;
 			await expect(
 				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveText('Saved');
+			).toHaveAttribute('data-save-status', 'saved');
 			await openEditor();
 			await expect(master).toHaveAttribute(
 				'aria-checked',
@@ -156,7 +156,7 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 			await saved;
 			await expect(
 				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveText('Saved');
+			).toHaveAttribute('data-save-status', 'saved');
 			await openEditor();
 			await expect(await openZoomOptions()).toHaveAttribute(
 				'aria-checked',

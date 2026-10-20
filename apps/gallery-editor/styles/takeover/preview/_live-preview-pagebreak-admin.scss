@@ -206,10 +206,14 @@
 			}
 		}
 
+		/*
+		 * The tile being edited: shell ink ring (no accent blue on the canvas)
+		 * with a surface hairline inside, so it reads on dark and light photos.
+		 */
 		&.is-item-edit-selected {
 			.modula-gallery-preview-item-admin__select-hit {
-				border-color: var(--mod-se-accent);
-				box-shadow: inset 0 0 0 1px var(--mod-se-accent);
+				border-color: var(--mod-se-ink);
+				box-shadow: inset 0 0 0 1px var(--mod-se-surface);
 			}
 
 			.modula-gallery-preview-item-admin__shade {

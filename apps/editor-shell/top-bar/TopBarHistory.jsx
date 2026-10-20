@@ -13,8 +13,11 @@ import {
 } from '../history/historyTimeline';
 import { historyIcon, redoIcon, undoIcon } from '../history/historyIcons';
 import { getUndoRedoTitles } from '../history/undoRedoTitles';
-import { getSaveStatusLabel } from './saveStatusLabel';
+import { useSaveStatusLabel } from './saveStatusLabel';
 import { chevronDownIcon, closeIcon } from './topBarIcons';
+
+/** `jumpTo` index of the document before any entry ("Original settings"). */
+const ORIGINAL_HISTORY_INDEX = -1;
 
 /** @typedef {import('../history/editorHistory').EditorHistory} EditorHistory */
 /** @typedef {import('../history/editorHistory').HistoryLabels} HistoryLabels */
@@ -94,16 +97,15 @@ function HistoryEntrySummary({ entry }) {
  * One timeline row; the current entry takes focus when the popover opens.
  *
  * @param {Object}     props
- * @param {Object}     props.entry     Timeline row (index, type, label, position, committedAt, change).
+ * @param {Object}     props.entry     Timeline row (index, type, label, position, committedAt, change); the original-settings row has no committedAt, so no time.
  * @param {number}     props.frozenNow Clock the relative times are measured against.
  * @param {() => void} props.onSelect
  */
 function HistoryTimelineEntry({ entry, frozenNow, onSelect }) {
 	const isCurrent = entry.position === 'current';
-	const relative = formatHistoryRelativeTime(
-		Number.isFinite(entry.committedAt) ? entry.committedAt : frozenNow,
-		frozenNow
-	);
+	const relative = Number.isFinite(entry.committedAt)
+		? formatHistoryRelativeTime(entry.committedAt, frozenNow)
+		: '';
 
 	return (
 		<li>
@@ -157,6 +159,20 @@ function HistoryPanel({ history, labels, saveLabel, onClearRequest }) {
 		frozenNow
 	);
 	const undoableCount = history.undoableCount || 0;
+	// The checkpoint before the first entry, so a clean document still shows
+	// where it stands; choosing it restores the document as it opened (or as
+	// Clear history left it).
+	const originalEntry = {
+		index: ORIGINAL_HISTORY_INDEX,
+		label: __('Original settings', 'modula-best-grid-gallery'),
+		position: undoableCount === 0 ? 'current' : 'past',
+	};
+	const selectEntry = (entry) => {
+		if (entry.position !== 'current') {
+			history.jumpTo(entry.index);
+		}
+		closePopover();
+	};
 
 	return (
 		<>
@@ -187,6 +203,13 @@ function HistoryPanel({ history, labels, saveLabel, onClearRequest }) {
 				</button>
 			</div>
 			<div className="modula-takeover__history-timeline">
+				<ul className="modula-takeover__history-list">
+					<HistoryTimelineEntry
+						entry={originalEntry}
+						frozenNow={frozenNow}
+						onSelect={() => selectEntry(originalEntry)}
+					/>
+				</ul>
 				{groups.map((group) => (
 					<section
 						key={group.key}
@@ -202,12 +225,7 @@ function HistoryPanel({ history, labels, saveLabel, onClearRequest }) {
 									key={`${entry.index}-${entry.label}`}
 									entry={entry}
 									frozenNow={frozenNow}
-									onSelect={() => {
-										if (entry.position !== 'current') {
-											history.jumpTo(entry.index);
-										}
-										closePopover();
-									}}
+									onSelect={() => selectEntry(entry)}
 								/>
 							))}
 						</ul>
@@ -294,10 +312,12 @@ export default function TopBarHistory({
 }) {
 	const [open, setOpen] = useState(false);
 	const [confirmClearOpen, setConfirmClearOpen] = useState(false);
-	const saveLabel = getSaveStatusLabel(saveStatus);
+	const saveLabel = useSaveStatusLabel(saveStatus);
+	// `data-save-status` gives tests the state without depending on the copy.
 	const saveState = (
 		<span
 			className="modula-takeover__topbar-save-status"
+			data-save-status={saveStatus.status}
 			aria-live="polite"
 			aria-busy={saveStatus.status === 'saving'}
 		>
@@ -320,15 +340,11 @@ export default function TopBarHistory({
 		);
 	}
 
-	// The trigger stays a focusable button so focus survives Clear history.
-	const hasEntries =
-		Array.isArray(history.historyEntries) &&
-		history.historyEntries.length > 0;
-
+	// The popover opens on a clean document too: it then shows "Original settings".
 	return (
 		<div className="modula-takeover__topbar-history">
 			<Popover
-				open={open && hasEntries}
+				open={open}
 				onOpenChange={setOpen}
 				label={labels.heading}
 				className="modula-takeover__history-popover"
@@ -339,9 +355,7 @@ export default function TopBarHistory({
 							saveStatus
 						)}`}
 						{...triggerProps}
-						aria-disabled={hasEntries ? undefined : 'true'}
 						title={labels.heading}
-						onClick={hasEntries ? triggerProps.onClick : undefined}
 					>
 						<Icon icon={historyIcon} size={15} />
 						{saveState}

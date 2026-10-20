@@ -34,6 +34,9 @@
 	.modula-add-media__filters {
 		// The scope makes fields full width; here they sit in one row.
 		--modula-admin-field-width: 180px;
+		// The canvas filters are compact: 32px controls at the control text size.
+		--modula-admin-control-height: 32px;
+		--modula-admin-text-body: var(--modula-admin-text-control);
 		display: flex;
 		flex-shrink: 0;
 		flex-wrap: wrap;
@@ -42,9 +45,17 @@
 		padding: 0 32px 16px;
 	}
 
+	// WP 7.1's forms.css gives selects a 40px min-height.
+	.modula-add-media__filters .modula-admin-select {
+		min-height: 0;
+	}
+
+	// The canvas's `.hf-find` field, scoped like the Setting search: 32px with
+	// 3px corners (SearchField draws its corners with the lg radius token).
 	.modula-add-media__search {
-		--modula-admin-field-width: 340px;
-		display: contents;
+		--modula-admin-search-height: 32px;
+		--modula-admin-radius-lg: 3px;
+		width: 340px;
 	}
 
 	.modula-add-media__count {

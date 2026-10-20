@@ -128,13 +128,9 @@ $topbar-height: 64px;
 
 button.modula-takeover__topbar-history-trigger {
 
-	&:hover:not([aria-disabled="true"]),
+	&:hover,
 	&[aria-expanded="true"] {
 		background: var(--modula-admin-surface-hover);
-	}
-
-	&[aria-disabled="true"] {
-		cursor: default;
 	}
 }
 
@@ -512,7 +508,7 @@ button.modula-takeover__topbar-history-trigger {
 	height: var(--modula-admin-button-height);
 	padding: 0 12px 0 14px;
 	border: 1px solid var(--modula-admin-border-strong);
-	border-radius: var(--modula-admin-radius-md);
+	border-radius: var(--modula-admin-radius-lg);
 	color: var(--modula-admin-ink);
 	font-size: var(--modula-admin-text-control);
 	white-space: nowrap;

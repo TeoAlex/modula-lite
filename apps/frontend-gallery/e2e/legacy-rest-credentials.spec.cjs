@@ -392,7 +392,7 @@ test('protected editor saves reopen without changing credentials', async ({
 	await saved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await page.reload();
 	await expect(
 		page.getByRole('navigation', { name: 'Settings sections' })

@@ -64,7 +64,7 @@ if (pro)
 		await saved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 		await openFilters();
 		await expect(field.locator('option:checked')).toHaveText('Red');
 		await evidence.capture(page, 'saved-default-reopened');

@@ -249,15 +249,16 @@ export function createGalleryEditorHistory(opts = {}) {
 			return restoreResult(steps[cursor].type, snapshotAt(cursor), items);
 		},
 		/**
-		 * Restore the snapshot at `index` and drop every step after it.
+		 * Restore the snapshot at `index` and drop every step after it. Index -1
+		 * is the initial checkpoint (History's "Original settings").
 		 *
 		 * @param {number} index
-		 * @return {{ type: GalleryEditorStepType, settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown>, items: GalleryEditorItemsOp[] }|null} Restored world, or null when the index is current or invalid.
+		 * @return {{ type: GalleryEditorStepType|null, settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown>, items: GalleryEditorItemsOp[] }|null} Restored world, or null when the index is current or invalid.
 		 */
 		jumpTo(index) {
 			if (
 				!Number.isInteger(index) ||
-				index < 0 ||
+				index < -1 ||
 				index >= steps.length
 			) {
 				return null;
@@ -268,7 +269,7 @@ export function createGalleryEditorHistory(opts = {}) {
 			const items = itemsOpsBetween(cursor, index);
 			steps = steps.slice(0, index + 1);
 			cursor = index;
-			return restoreResult(steps[cursor].type, snapshotAt(cursor), items);
+			return restoreResult(currentType(), snapshotAt(cursor), items);
 		},
 		dropLayoutSteps() {
 			const atCursor = snapshotAt(cursor);

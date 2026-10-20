@@ -44,7 +44,7 @@ async function saveChange(page, change, expected, target = gallery) {
 	await saved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 }
 
 // The external CDN cannot fetch localhost. Only its transport is substituted:

@@ -205,7 +205,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			await saved;
 			await expect(
 				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveText('Saved');
+			).toHaveAttribute('data-save-status', 'saved');
 			await openEditor();
 			await expect(toggle).toHaveAttribute(
 				'aria-checked',

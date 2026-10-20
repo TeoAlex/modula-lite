@@ -268,7 +268,7 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 	await saved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await page.reload();
 	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
 	expect(await galleryIds()).toEqual(expectedIds);

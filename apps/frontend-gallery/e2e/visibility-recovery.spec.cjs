@@ -352,7 +352,7 @@ test('saved lazy-loading choices survive preview and reopening and govern offscr
 		await saved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 		await expect(page.locator('main .modula-item')).toHaveCount(6);
 		await expect(await openPerformance()).toBeChecked({ checked: lazy });
 		await expect(page.locator('main .modula-item').first()).toBeVisible();

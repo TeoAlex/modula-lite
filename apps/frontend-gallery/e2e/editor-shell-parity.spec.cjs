@@ -39,7 +39,7 @@ async function openEditor(page, url, appearance) {
 	).toBeVisible({ timeout: 60000 });
 	await expect(
 		page.locator(takeoverSelector('topbar-save-status')).first()
-	).toContainText('Saved', { timeout: 30000 });
+	).toHaveAttribute('data-save-status', 'saved', { timeout: 30000 });
 	// Lazy editor chunks must finish before navigating on, so served assets verify.
 	await page.waitForLoadState('networkidle');
 }
@@ -243,7 +243,7 @@ test('Editor shell parity: Add opens the Add media dialog', async ({
 	page,
 }) => {
 	await openEditor(page, gallery.editor, 'light');
-	const add = page.getByRole('button', { name: 'Add images', exact: true });
+	const add = page.getByRole('button', { name: 'Add', exact: true });
 	const libraryPage = page.waitForResponse(
 		(response) =>
 			response.url().includes('/wp/v2/media') &&
@@ -359,7 +359,7 @@ test('Editor shell parity: gallery rename saves on Enter and blur, Escape cancel
 	await expect(heading).toHaveText(renamed);
 	await expect(rename).toBeFocused();
 	await renameSaved;
-	await expect(saveState).toHaveText('Saved');
+	await expect(saveState).toHaveAttribute('data-save-status', 'saved');
 	await page.reload();
 	await expect(heading).toHaveText(renamed, { timeout: 60000 });
 
@@ -370,7 +370,7 @@ test('Editor shell parity: gallery rename saves on Enter and blur, Escape cancel
 	await page.getByRole('link', { name: 'Back to Galleries' }).focus();
 	await expect(heading).toHaveText(original);
 	await restoreSaved;
-	await expect(saveState).toHaveText('Saved');
+	await expect(saveState).toHaveAttribute('data-save-status', 'saved');
 	await page.reload();
 	await expect(heading).toHaveText(original, { timeout: 60000 });
 });

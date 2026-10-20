@@ -121,9 +121,12 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 	padding: 0 12px 0 16px;
 	color: var(--modula-admin-ink-muted);
 	font-size: var(--modula-admin-text-control);
-	transition: background var(--modula-admin-transition) ease;
+	transition: color var(--modula-admin-transition) ease;
 
+	// The canvas rail answers hover with ink only: no list fill, so the
+	// active tab never shows a fill under its bar (most visible in dark).
 	&:hover {
+		background: none;
 		color: var(--modula-admin-ink);
 	}
 

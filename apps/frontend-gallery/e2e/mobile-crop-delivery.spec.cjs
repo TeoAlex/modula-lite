@@ -22,7 +22,7 @@ async function save(page, action, matches) {
 	await saved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 }
 
 async function state(root) {

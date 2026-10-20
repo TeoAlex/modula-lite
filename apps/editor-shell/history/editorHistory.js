@@ -13,7 +13,7 @@
  * @property {string}                     undoStepLabel  Label of the entry Undo reverts.
  * @property {string}                     redoStepLabel  Label of the entry Redo reapplies.
  * @property {Array<Object>}              historyEntries Timeline rows (index, type, label, position, committedAt, change).
- * @property {(index: number) => unknown} jumpTo         Restore the entry at an index and drop later entries.
+ * @property {(index: number) => unknown} jumpTo         Restore the entry at an index (-1: the original state) and drop later entries.
  * @property {number}                     undoableCount  Number of past entries.
  * @property {() => void}                 clearHistory   Empty the stack at the current entry.
  */

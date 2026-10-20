@@ -74,7 +74,7 @@ test('native image add survives editor reopen and is visible anonymously', async
 	await saveResponse;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
 	await expect(editorTiles).toHaveCount(5);
 	const editorRows = await page.evaluate(

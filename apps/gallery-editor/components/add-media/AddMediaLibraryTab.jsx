@@ -5,7 +5,7 @@
  */
 import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Button, Select, TextInput } from 'admin-ui';
+import { Button, SearchField, Select } from 'admin-ui';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useMediaLibraryQuery } from '../../query/useMediaLibraryQuery';
 import { getTakeoverPreviewLibraryAttachmentIds } from '../../utils/getTakeoverPreviewLibraryAttachmentIds';
@@ -77,18 +77,16 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 		<>
 			<div className="modula-add-media__filters">
 				<span className="modula-add-media__search">
-					<TextInput
-						type="search"
-						aria-label={__(
-							'Search media',
-							'modula-best-grid-gallery'
-						)}
+					{/* The item count below is the live region, so the field announces nothing. */}
+					<SearchField
+						label={__('Search media', 'modula-best-grid-gallery')}
 						placeholder={__(
 							'Search media…',
 							'modula-best-grid-gallery'
 						)}
 						value={search}
 						onChange={setSearch}
+						resultCount={null}
 					/>
 				</span>
 				<Select

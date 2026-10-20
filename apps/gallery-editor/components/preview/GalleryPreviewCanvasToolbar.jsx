@@ -1,6 +1,6 @@
 /**
  * Redesign canvas toolbar above the live preview:
- * Select multiple | Bulk edit | Sort ··· Add images split (+ import host).
+ * Select multiple | Bulk edit | Sort ··· Add split (+ import host).
  * In selection mode: Done selecting | Select all | N selected · Clear | Bulk edit (N) | Sort.
  */
 import { useEffect, useState } from '@wordpress/element';
@@ -241,7 +241,7 @@ export default function GalleryPreviewCanvasToolbar({
 						addSplit={
 							<PreviewAddNewSplit
 								mainLabel={__(
-									'Add images',
+									'Add',
 									'modula-best-grid-gallery'
 								)}
 								galleryId={galleryId}

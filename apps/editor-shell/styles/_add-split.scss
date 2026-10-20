@@ -3,7 +3,8 @@
 // Add split (canvas "1 · Editor"): the dark primary action and its caret,
 // which opens admin-ui's Menu. It renders inside TakeoverLayout's admin-ui
 // scope, so colours are admin-ui tokens. 38px tall, as in the canvas, so it
-// centres on whole pixels in the 60px toolbar row.
+// centres on whole pixels in the 60px toolbar row. Corners are the canvas's
+// 8px control radius.
 
 .modula-takeover__preview-add-split {
 	position: relative;
@@ -12,7 +13,7 @@
 	align-self: center;
 	align-items: stretch;
 	height: 38px;
-	border-radius: var(--modula-admin-radius-sm);
+	border-radius: var(--modula-admin-radius-lg);
 	background: var(--modula-admin-ink);
 }
 
@@ -36,7 +37,7 @@
 .modula-takeover__preview-add-split-main {
 	gap: 8px;
 	padding: 0 16px;
-	border-radius: var(--modula-admin-radius-sm);
+	border-radius: var(--modula-admin-radius-lg);
 	font-size: var(--modula-admin-text-body);
 	font-weight: 500;
 	white-space: nowrap;
@@ -47,7 +48,7 @@
 .modula-takeover__preview-add-split-caret {
 	width: 34px;
 	border-left: 1px solid color-mix(in srgb, var(--modula-admin-ink-inverse) 22%, transparent);
-	border-radius: 0 var(--modula-admin-radius-sm) var(--modula-admin-radius-sm) 0;
+	border-radius: 0 var(--modula-admin-radius-lg) var(--modula-admin-radius-lg) 0;
 }
 
 .modula-takeover__preview-add-split-main:hover,
@@ -62,7 +63,7 @@
 
 // With a primary action the main button keeps only its left corners.
 .modula-takeover__preview-add-split-main:not(:only-child) {
-	border-radius: var(--modula-admin-radius-sm) 0 0 var(--modula-admin-radius-sm);
+	border-radius: var(--modula-admin-radius-lg) 0 0 var(--modula-admin-radius-lg);
 }
 
 // The canvas's Add menu is 280px wide.

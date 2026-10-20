@@ -79,7 +79,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await savedResponse;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	expect(
 		await patch(page, 'editor-stale', before.gallery.revision, {
 			layout: { gutter: 44 },
@@ -117,7 +117,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await hoverSaved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
 	await page
 		.getByRole('button', { name: 'Open Interaction settings', exact: true })

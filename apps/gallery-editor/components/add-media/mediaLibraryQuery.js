@@ -4,6 +4,7 @@
  */
 import { decodeEntities } from '@wordpress/html-entities';
 import { addQueryArgs } from '@wordpress/url';
+import { filenameFromUrl } from '../../utils/imageMetadataPreviewMeta';
 
 /** One REST page; "Load more" asks for the next one. */
 export const MEDIA_LIBRARY_PAGE_SIZE = 40;
@@ -105,6 +106,9 @@ export function readMediaMonthOptions(mediaSettings) {
  */
 
 /**
+ * Tiles are named by file, as on the canvas; a row without a file URL falls
+ * back to its title.
+ *
  * @param {unknown}     row          One `/wp/v2/media` row.
  * @param {Set<number>} inGalleryIds Attachments the gallery already shows.
  * @return {MediaLibraryItem|null} Null for a row without a positive id.
@@ -115,10 +119,11 @@ export function toMediaLibraryItem(row, inGalleryIds) {
 		return null;
 	}
 	const sizes = row.media_details?.sizes ?? {};
-
 	return {
 		id,
-		name: decodeEntities(String(row.title?.rendered ?? '')),
+		name:
+			filenameFromUrl(row.source_url) ||
+			decodeEntities(String(row.title?.rendered ?? '')),
 		thumbUrl:
 			sizes.medium?.source_url ||
 			sizes.thumbnail?.source_url ||

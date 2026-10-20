@@ -376,6 +376,30 @@ describe('gallery editor history jump', () => {
 			'current',
 		]);
 	});
+
+	it('jumps back to the original settings and drops every step', () => {
+		const history = createGalleryEditorHistory({
+			initialSettings: { general: { type: 'grid' } },
+			initialLayout: { 10: { gridX: 0, gridY: 0, width: 1, height: 1 } },
+		});
+		history.commitSettingsStep({
+			label: 'Type → Custom grid',
+			settings: { general: { type: 'custom-grid' } },
+		});
+		history.commitItemsStep({ label: 'Remove image', change: { id: 10 } });
+
+		const jumped = history.jumpTo(-1);
+		expect(jumped.settings).toEqual({ general: { type: 'grid' } });
+		expect(jumped.layout).toEqual({
+			10: { gridX: 0, gridY: 0, width: 1, height: 1 },
+		});
+		expect(jumped.items).toEqual([
+			{ direction: 'undo', change: { id: 10 } },
+		]);
+		expect(history.listEntries()).toEqual([]);
+		expect(history.canUndo()).toBe(false);
+		expect(history.jumpTo(-1)).toBe(null);
+	});
 });
 
 describe('gallery editor history clear', () => {

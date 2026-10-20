@@ -61,7 +61,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		await dimensionsSaved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 		const cropSwitch = panel
 			.locator('.modula-settings-editor__field-row')
 			.filter({ hasText: 'Crop thumbnails to fit' })
@@ -86,7 +86,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		await saved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 		await expect
 			.poll(() =>
 				page
@@ -478,7 +478,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			);
 			await expect(
 				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveText('Saved');
+			).toHaveAttribute('data-save-status', 'saved');
 			await expect
 				.poll(() =>
 					page

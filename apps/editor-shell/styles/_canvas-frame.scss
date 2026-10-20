@@ -84,8 +84,11 @@
 		color: var(--modula-admin-ink);
 	}
 
+	// The canvas fills the active device with the page surface: white in
+	// light, and in dark #1b1a18, darker than the pill (not the raised grey).
 	&.is-active {
 		@include admin.segment-option-active;
+		background: var(--modula-admin-surface);
 	}
 
 	svg {
