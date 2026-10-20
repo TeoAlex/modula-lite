@@ -1,3 +1,4 @@
+import { useId } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, SettingsRow, Toggle } from 'admin-ui';
 import { AdminUiScope } from 'editor-shell';
@@ -5,12 +6,6 @@ import HoverBuilderMotionSection from './HoverBuilderMotionSection';
 import HoverBuilderPresetJsonSection from './HoverBuilderPresetJsonSection';
 
 const OVERLAY_SLOT_IDS = ['title', 'caption', 'social'];
-
-/**
- * @param {string} slotId
- * @return {string} Id of the slot's link toggle; one builder is open at a time.
- */
-const linkToggleId = (slotId) => `modula-hover-builder-link-${slotId}`;
 
 /**
  * @param {{
@@ -62,6 +57,9 @@ export default function HoverBuilderCustomizePanel({
 	currentHoverColor,
 	currentHoverOpacity,
 }) {
+	const linkIdPrefix = useId();
+	const linkToggleId = (slotId) => `${linkIdPrefix}-link-${slotId}`;
+
 	if (!isPro) {
 		return (
 			<section className="modula-gallery-takeover__reorder-setup-block">

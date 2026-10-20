@@ -331,6 +331,12 @@ body.modula-wp-media-frame-open .modula-gallery-modal {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: $mod-space-12;
+
+	// The two actions share the row equally.
+	> * {
+		flex: 1 1 0;
+		min-width: 0;
+	}
 }
 
 .modula-gallery-modal__preset-json-error {
