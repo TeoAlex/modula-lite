@@ -26,6 +26,10 @@ $topbar-height: 64px;
 		var(--mod-se-rail-w, #{$mod-se-rail-w})
 		var(--mod-se-panel-w, #{$mod-se-panel-w})
 		minmax(0, 1fr);
+	// As in the canvas, the height is the content and the border comes on
+	// top. Inside a border-box 64px the content would be 63px, so every
+	// centred icon and label would land on a half pixel.
+	box-sizing: content-box;
 	height: $topbar-height;
 	border-bottom: 1px solid var(--modula-admin-border);
 	background: var(--modula-admin-surface);
