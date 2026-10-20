@@ -38,6 +38,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
 | `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s). An `action` (`{ label, onClick }`, Undo) adds a button; the toast then stays 8s, waits while hovered or focused, and goes when the action is used |
 | `ConfirmDialog` | Modal `<dialog>` before a destructive action: title, consequence, Cancel and the action. Focus starts on Cancel and returns where it was; Escape cancels |
+| `UpsellDialog` | Small modal `<dialog>` a locked option opens: lock, title, `message`, "Not now" and the call to action (`ctaLabel`, `ctaHref`, a link in a new tab). Focus starts on Close and returns to the opener; Escape, Close and "Not now" call `onClose` |
 | `Dialog` | Large modal `<dialog>` (the editor's Add media dialog): title, `headerContent` (a `TabList`) and Close, then a body that fills the rest. The page behind is inert, so focus stays inside; it starts on `[data-autofocus="true"]` or Close, and returns to the opener; Escape and Close call `onClose`. The body renders only while open |
 | `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track; `aside` puts a note at the end of the tab line. A tab's `badge` follows its label (a `PlanBadge` without `onClick`) |
 | `TabList`, `TabPanel` | The two halves of `Tabs`, joined by one `id`, for a tab list that sits apart from its panel (a `Dialog` header) |
@@ -55,6 +56,8 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Menu`, `MenuGroup`, `MenuItem` | Menu button's menu on `Popover` (passes `align` and `side`): arrow keys, Home and End; an item with `checked` is a `menuitemradio`; choosing closes and returns focus |
 | `Accordion`, `AccordionSection` | "More settings" sections that expand in place: heading button (`aria-expanded`) with title, `badge` and chevron; `onReset` adds the reset dot beside it; `icon` puts a decorative icon first in the header (`SubgroupIcon`, the ↳ of a box of dependent settings) |
 | `PositionPad` | Nine places on an image (watermark position) as a radio group; arrow keys move and choose, the `mark` sits in the chosen place; an unknown value checks no place |
+| `Skeleton`, `SkeletonCard`, `NavSkeleton` | Decorative (`aria-hidden`) placeholders while a page loads: one bar, a settings card of rows, the nav column (render it inside `Nav`). The page announces the loading state itself |
+| `CloseIcon`, `ExternalIcon`, `InfoIcon`, `LockIcon`, `WarningIcon` | Decorative icons, alongside the device and `SubgroupIcon` ones above |
 | `Notice` | Tinted message inside a card: `warning` (amber) or `error` |
 | `Steps` | Numbered instructions; each child is one step |
 | `Disclosure` | Text button with a chevron that shows or hides the content under it (`aria-expanded`) |

@@ -2,6 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelect,
+	menuSelectOption,
+} = require('./menu-select.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const runDir = process.env.MODULA_E2E_RUN_DIR;
 const result = JSON.parse(
@@ -98,14 +103,16 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await page
 		.getByRole('button', { name: 'Hover effect', exact: true })
 		.click();
-	const hoverSelect = page
-		.getByRole('region', { name: 'Hover effect' })
-		.locator('select');
-	await expect(hoverSelect).toHaveValue('portfolio-lift');
+	const hoverRegion = page.getByRole('region', { name: 'Hover effect' });
+	await expect(menuSelect(hoverRegion, 'Hover effect')).toHaveAccessibleName(
+		'Hover effect: Portfolio lift'
+	);
 	if (mode !== 'pro') {
+		await menuSelect(hoverRegion, 'Hover effect').click();
 		await expect(
-			hoverSelect.locator('option[value="cinematic-dark"]')
+			menuSelectOption(hoverRegion, 'Hover effect', /^Cinematic dark/)
 		).toBeDisabled();
+		await page.keyboard.press('Escape');
 	}
 	const hoverSaved = page.waitForResponse(
 		(response) =>
@@ -113,7 +120,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 			response.request().method() !== 'GET' &&
 			response.status() === 200
 	);
-	await hoverSelect.selectOption('center-hero');
+	await chooseMenuSelectOption(hoverRegion, 'Hover effect', 'Center hero');
 	await hoverSaved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
@@ -125,9 +132,9 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await page
 		.getByRole('button', { name: 'Hover effect', exact: true })
 		.click();
-	await expect(
-		page.getByRole('region', { name: 'Hover effect' }).locator('select')
-	).toHaveValue('center-hero');
+	await expect(menuSelect(hoverRegion, 'Hover effect')).toHaveAccessibleName(
+		'Hover effect: Center hero'
+	);
 	expect(
 		(await read(page)).gallery.settings.hover.builder.sourcePresetId
 	).toBe('center-hero');

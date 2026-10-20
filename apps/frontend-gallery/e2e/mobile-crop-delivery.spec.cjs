@@ -1,6 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelectValue,
+} = require('./menu-select.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -344,13 +348,12 @@ for (const scenario of pro
 				.filter({ has: page.getByText(label, { exact: true }) });
 		if (pro) {
 			const value = scenario.optimized ? 'enabled' : 'disabled';
-			const select = row('Use smaller modern image files').getByRole(
-				'combobox'
-			);
-			if ((await select.inputValue()) !== value)
+			const option = scenario.optimized ? 'On' : 'Off';
+			const setting = 'Use smaller modern image files';
+			if ((await menuSelectValue(panel, setting)) !== option)
 				await save(
 					page,
-					() => select.selectOption(value),
+					() => chooseMenuSelectOption(panel, setting, option),
 					(s) => s.performance.enableOptimization === value
 				);
 		}

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -47,9 +48,10 @@ if (pro)
 				.click();
 		};
 		await openFilters();
-		const field = page
-			.getByRole('region', { name: 'Selected by default', exact: true })
-			.locator('select');
+		const field = page.getByRole('region', {
+			name: 'Selected by default',
+			exact: true,
+		});
 		const saved = page.waitForResponse(
 			(response) =>
 				response
@@ -60,13 +62,15 @@ if (pro)
 						'PATCH') &&
 				response.ok()
 		);
-		await field.selectOption({ label: 'Red' });
+		await chooseMenuSelectOption(field, 'Selected by default', 'Red');
 		await saved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveAttribute('data-save-status', 'saved');
 		await openFilters();
-		await expect(field.locator('option:checked')).toHaveText('Red');
+		await expect(
+			menuSelect(field, 'Selected by default')
+		).toHaveAccessibleName('Selected by default: Red');
 		await evidence.capture(page, 'saved-default-reopened');
 		const visitor = await evidence.anonymous();
 		try {

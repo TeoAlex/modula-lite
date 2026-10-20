@@ -1,6 +1,15 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelect,
+	menuSelectValue,
+} = require('./menu-select.cjs');
+
+const OPTIMIZATION = 'Use smaller modern image files';
+/** Stored `performance.enableOptimization` → menu option label. */
+const OPTIMIZATION_LABELS = { enabled: 'On', disabled: 'Off' };
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -129,11 +138,7 @@ test('saved SpeedUp policy agrees across initial HTML, bootstrap and mounted ima
 	}
 	await saveChange(
 		page,
-		async () => {
-			await field(panel, 'Use smaller modern image files')
-				.getByRole('combobox')
-				.selectOption('enabled');
-		},
+		() => chooseMenuSelectOption(panel, OPTIMIZATION, 'On'),
 		(settings) => settings.performance.enableOptimization === 'enabled'
 	);
 	await saveChange(
@@ -145,9 +150,9 @@ test('saved SpeedUp policy agrees across initial HTML, bootstrap and mounted ima
 		(settings) => settings.performance.lazyLoad === false
 	);
 	panel = await performancePanel(page);
-	await expect(
-		field(panel, 'Use smaller modern image files').getByRole('combobox')
-	).toHaveValue('enabled');
+	await expect(menuSelect(panel, OPTIMIZATION)).toHaveAccessibleName(
+		`${OPTIMIZATION}: On`
+	);
 	await expect(
 		field(panel, 'Load images as people scroll').getByRole('switch')
 	).not.toBeChecked();
@@ -249,10 +254,7 @@ test('full-size display uses the current edit and retains the original download'
 		const performance = await performancePanel(page, target);
 		await saveChange(
 			page,
-			() =>
-				field(performance, 'Use smaller modern image files')
-					.getByRole('combobox')
-					.selectOption('enabled'),
+			() => chooseMenuSelectOption(performance, OPTIMIZATION, 'On'),
 			(settings) => settings.performance.enableOptimization === 'enabled',
 			target
 		);
@@ -374,10 +376,7 @@ test('a selected center crop is preserved in preview and on a high-DPR visitor',
 		const performance = await performancePanel(page, target);
 		await saveChange(
 			page,
-			() =>
-				field(performance, 'Use smaller modern image files')
-					.getByRole('combobox')
-					.selectOption('enabled'),
+			() => chooseMenuSelectOption(performance, OPTIMIZATION, 'On'),
 			(settings) => settings.performance.enableOptimization === 'enabled',
 			target
 		);
@@ -501,11 +500,11 @@ test('saved lazy loading and disabled optimization retain responsive origin deli
 				],
 			]) {
 				if (key === 'enableOptimization') {
-					const select = field(panel, label).getByRole('combobox');
-					if ((await select.inputValue()) !== value) {
+					const option = OPTIMIZATION_LABELS[value];
+					if ((await menuSelectValue(panel, label)) !== option) {
 						await saveChange(
 							page,
-							() => select.selectOption(value),
+							() => chooseMenuSelectOption(panel, label, option),
 							(settings) => settings.performance[key] === value
 						);
 					}
@@ -547,11 +546,9 @@ test('saved lazy loading and disabled optimization retain responsive origin deli
 			field(panel, 'Load images as people scroll').getByRole('switch')
 		).toBeChecked({ checked: scenario.lazy });
 		if (pro) {
-			await expect(
-				field(panel, 'Use smaller modern image files').getByRole(
-					'combobox'
-				)
-			).toHaveValue(scenario.enabled);
+			await expect(menuSelect(panel, OPTIMIZATION)).toHaveAccessibleName(
+				`${OPTIMIZATION}: ${OPTIMIZATION_LABELS[scenario.enabled]}`
+			);
 			if (scenario.enabled === 'enabled') {
 				await expect(
 					field(panel, 'Thumbnail compression').getByRole('button', {

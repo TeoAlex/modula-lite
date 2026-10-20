@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -63,14 +64,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					exact: true,
 				})
 				.click();
-			const clickBehavior = page
-				.getByRole('region', {
-					name: 'What happens when an image is clicked',
-					exact: true,
-				})
-				.getByRole('combobox');
 			const enabled = saved();
-			await clickBehavior.selectOption('fancybox');
+			await chooseMenuSelectOption(page, 'On click', 'Open in lightbox');
 			await enabled;
 			await page.reload();
 			await page
@@ -79,7 +74,9 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					exact: true,
 				})
 				.click();
-			await expect(clickBehavior).toHaveValue('fancybox');
+			await expect(menuSelect(page, 'On click')).toHaveAccessibleName(
+				'On click: Open in lightbox'
+			);
 			const visitor = await evidence.anonymous(
 				{ width: 390, height: 844 },
 				{ deviceScaleFactor: 2 }
