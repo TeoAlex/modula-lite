@@ -3,7 +3,7 @@
  */
 import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, rowHelpId, TextInput } from 'admin-ui';
+import { Button, TextInput } from 'admin-ui';
 import { resolveModulaAiGenerateUiState } from 'gallery-shared/utils/modulaAiAvailability';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useModulaAiDescriptorSettingsQuery } from '../../query/useModulaAiDescriptorSettingsQuery';
@@ -27,6 +27,22 @@ const AI_PRIMARY_LABELS = {
 	generate: __('Generate metadata with AI', 'modula-best-grid-gallery'),
 	configure: __('Configure Modula AI', 'modula-best-grid-gallery'),
 };
+
+/**
+ * The caption stays a rich editor: captions store HTML (bold, links, colours,
+ * `<br>` line breaks) that a plain textarea would show as markup, and
+ * captions render without `wpautop`, so typed newlines would not break lines.
+ * This skin brings it near the canvas's plain field: sans text at 14px, and a
+ * transparent page so the card's admin-ui surface shows through (the editor
+ * paints the page itself from the legacy `--mod-se-*` colours otherwise).
+ */
+const CAPTION_TINYMCE_OPTIONS = Object.freeze({
+	content_style: [
+		'html,body{background:transparent!important;}',
+		'body{margin:8px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,sans-serif;font-size:14px;line-height:1.4;}',
+		'a[data-mce-selected]{box-shadow:none!important;background-color:transparent!important;}',
+	].join(''),
+});
 
 /** The per-field Generate button's name. */
 const AI_FIELD_LABELS = {
@@ -141,7 +157,6 @@ export default function ImageEditTextCard({ form, storeIndex, attachmentId }) {
 					>
 						<TextInput
 							id={`${baseId}-alt`}
-							aria-describedby={rowHelpId(`${baseId}-alt`)}
 							value={field.state.value ?? ''}
 							onChange={(v) => field.handleChange(v)}
 						/>
@@ -179,6 +194,7 @@ export default function ImageEditTextCard({ form, storeIndex, attachmentId }) {
 								'modula-best-grid-gallery'
 							)}
 							rows={4}
+							tinymceOptions={CAPTION_TINYMCE_OPTIONS}
 							preventInitFocus
 							enableCodeView
 						/>

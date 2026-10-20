@@ -34,8 +34,8 @@ describe('Image sidebar align selects', () => {
 		expect(panelSrc).not.toMatch(/Focus point/);
 	});
 
-	it('still offers Hide image from lightbox and Hide title', () => {
-		expect(panelSrc).toMatch(/Hide image from lightbox/);
+	it('still offers Hide in lightbox and Hide title', () => {
+		expect(panelSrc).toMatch(/Hide in lightbox/);
 		expect(panelSrc).toMatch(/Hide title/);
 	});
 

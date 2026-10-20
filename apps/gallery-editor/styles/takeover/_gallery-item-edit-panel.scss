@@ -64,8 +64,14 @@
 	width: 100%;
 }
 
-.modula-gallery-item-edit-panel__remove.modula-admin-button {
+// Danger text (canvas); admin-ui's scoped secondary colour, hover included,
+// outranks a two-class rule.
+.modula-gallery-item-edit-panel .modula-admin-button.is-secondary.modula-gallery-item-edit-panel__remove {
 	color: var(--modula-admin-danger);
+
+	&:hover:not(:disabled) {
+		color: var(--modula-admin-danger);
+	}
 }
 
 // The file card: the canvas pads the whole card, rows included.
@@ -144,11 +150,63 @@
 	line-height: 1.4;
 }
 
+// Help under content block fields (the image panel's help sits in ⓘ).
 .modula-gallery-item-edit-panel__field-help {
 	margin: 0;
 	color: var(--modula-admin-ink-muted);
 	font-size: var(--modula-admin-text-help);
 	line-height: 1.45;
+}
+
+// The ⓘ follows the label's text (ticket 20).
+.modula-gallery-item-edit-panel__field-label-with-tip {
+	display: inline-flex;
+	align-items: center;
+	gap: $mod-space-4;
+	min-width: 0;
+}
+
+// On click: label left, the canvas's compact two-option switch right at its
+// own width. Selectors carry the panel class to outrank admin-ui's scoped
+// segmented rules.
+.modula-gallery-item-edit-panel__link .modula-admin-row__main {
+	flex-wrap: nowrap;
+
+	.modula-admin-row__control {
+		flex: 0 0 auto;
+	}
+}
+
+.modula-gallery-item-edit-panel .modula-admin-segmented.modula-gallery-item-edit-panel__click-mode {
+	--modula-admin-segment-height: 28px;
+	flex-wrap: nowrap;
+	padding: 2px;
+
+	.modula-admin-segmented__option {
+		padding: 0 $mod-space-8;
+		font-size: 13px;
+	}
+}
+
+// Filters: chips, then the underlined "+ Add" link.
+.modula-gallery-item-edit-panel__filter-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: $mod-space-6;
+}
+
+.modula-gallery-item-edit-panel__filter-add {
+	height: 32px;
+	padding: 0 $mod-space-10;
+	border: 0;
+	background: transparent;
+	color: var(--modula-admin-ink);
+	font: inherit;
+	font-size: var(--modula-admin-text-control);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
 }
 
 // AI: the "all fields" button (dashed, as in the canvas) and its notices.
@@ -274,10 +332,14 @@
 	padding: $mod-space-10 $mod-se-gut;
 }
 
-/* Classic caption WYSIWYG (same TinyMCE contract as bulk-edit description). */
+// Caption: the classic editor (TinyMCE + Quicktags) skinned as an admin-ui
+// field: one bordered box with 4px corners, a quiet toolbar and small
+// Visual | Code tabs, on admin-ui tokens in both appearances. The canvas
+// draws a plain textarea; see `CAPTION_TINYMCE_OPTIONS` for why it stays
+// rich. `!important` beats wp-admin's editor.css and TinyMCE's skin.
 .modula-gallery-item-edit-panel {
 	.modula-image-metadata-modal__wp-caption-editor {
-		min-height: 120px;
+		min-height: 84px;
 		box-sizing: border-box;
 		width: 100%;
 	}
@@ -285,112 +347,133 @@
 	.wp-editor-wrap {
 		box-sizing: border-box;
 		width: 100%;
-		border: 1px solid var(--mod-se-line);
+		border: 1px solid var(--modula-admin-border-field);
+		border-radius: var(--modula-admin-radius-sm);
 		overflow: hidden;
-		background: var(--mod-se-surface);
+		background: var(--modula-admin-surface);
 	}
 
-	/* Beat WP admin defaults that force light chrome into dark appearance. */
 	.wp-editor-container,
 	.mce-tinymce,
 	.mce-container,
 	.mce-panel,
 	.mce-edit-area,
 	.mce-toolbar-grp {
-		background: var(--mod-se-surface) !important;
-		border-color: var(--mod-se-line) !important;
+		border-color: var(--modula-admin-border) !important;
+		background: var(--modula-admin-surface) !important;
 		box-shadow: none !important;
+	}
+
+	.wp-editor-container {
+		border: 0 !important;
 	}
 
 	.mce-statusbar {
 		display: none !important;
 	}
 
-	/* Visual | Text tabs (enableCodeView) — Text shows generated HTML. */
+	/* Visual | Code tabs (enableCodeView): Code shows the stored HTML. */
+	.wp-editor-tools {
+		background: var(--modula-admin-surface);
+	}
+
 	.wp-editor-tabs {
 		float: none;
 		display: flex;
 		justify-content: flex-end;
 		gap: 0;
-		padding: 0 $mod-space-8;
-		background: var(--mod-se-chrome-2);
-		border-bottom: 1px solid var(--mod-se-line);
+		padding: 0 $mod-space-4;
 	}
 
 	.wp-switch-editor {
 		float: none !important;
+		height: auto !important;
 		margin: 0 !important;
-		padding: 6px 10px !important;
-		border: none !important;
+		padding: $mod-space-4 $mod-space-8 !important;
+		border: 0 !important;
 		border-radius: 0 !important;
 		background: transparent !important;
-		color: var(--mod-se-ink-3) !important;
-		font-size: 12px;
+		box-shadow: none !important;
+		color: var(--modula-admin-ink-muted) !important;
+		font-size: var(--modula-admin-text-caption);
 		line-height: 1.2;
 		cursor: pointer;
-		box-shadow: none !important;
 
 		&:hover {
-			color: var(--mod-se-ink) !important;
 			background: transparent !important;
+			color: var(--modula-admin-ink) !important;
 		}
 	}
 
 	.wp-editor-wrap.html-active .switch-html,
 	.wp-editor-wrap.tmce-active .switch-tmce {
-		color: var(--mod-se-ink) !important;
-		background: var(--mod-se-surface) !important;
-		box-shadow: inset 0 -1px 0 var(--mod-se-surface) !important;
+		color: var(--modula-admin-ink) !important;
+		font-weight: 600;
 	}
 
 	.quicktags-toolbar {
-		border-bottom: 1px solid var(--mod-se-line) !important;
-		background: var(--mod-se-chrome-2) !important;
-		padding: $mod-space-6 $mod-space-8;
+		padding: $mod-space-4 $mod-space-6;
+		border-bottom: 1px solid var(--modula-admin-border) !important;
+		background: var(--modula-admin-surface) !important;
 
 		input.button,
 		.button,
 		.ed_button {
-			background: var(--mod-se-surface) !important;
-			border: 1px solid var(--mod-se-line) !important;
-			border-radius: 0 !important;
+			min-height: 24px;
+			border: 1px solid var(--modula-admin-border) !important;
+			border-radius: var(--modula-admin-radius-sm) !important;
+			background: var(--modula-admin-surface) !important;
 			box-shadow: none !important;
-			color: var(--mod-se-ink) !important;
+			color: var(--modula-admin-ink) !important;
 			text-shadow: none !important;
 
 			&:hover {
-				background: var(--mod-se-chrome) !important;
-				border-color: var(--mod-se-ink-3) !important;
-				color: var(--mod-se-ink) !important;
+				border-color: var(--modula-admin-border-strong) !important;
+				background: var(--modula-admin-surface-hover) !important;
+				color: var(--modula-admin-ink) !important;
 			}
 		}
 	}
 
 	.mce-toolbar-grp {
-		border-bottom: 1px solid var(--mod-se-line) !important;
-		background: var(--mod-se-chrome-2) !important;
+		border-bottom: 1px solid var(--modula-admin-border) !important;
 	}
 
-	.mce-btn button {
-		color: var(--mod-se-ink) !important;
+	.mce-btn {
+		border-color: transparent !important;
+		background: transparent !important;
+
+		&:hover,
+		&.mce-active {
+			background: var(--modula-admin-surface-hover) !important;
+		}
+
+		button,
+		.mce-ico {
+			color: var(--modula-admin-ink-soft) !important;
+		}
 	}
 
 	.mce-edit-area iframe {
-		min-height: 100px !important;
-		background: var(--mod-se-surface) !important;
+		min-height: 84px !important;
+		background: var(--modula-admin-surface) !important;
+		// The editor page is light; an iframe whose colour scheme differs
+		// from its page's paints an opaque white backdrop over the dark
+		// surface.
+		color-scheme: light;
 	}
 
 	.wp-editor-area {
-		min-height: 120px;
+		min-height: 84px;
 		box-sizing: border-box;
 		width: 100% !important;
-		padding: $mod-space-8;
-		border: none !important;
-		background: var(--mod-se-surface) !important;
-		color: var(--mod-se-ink) !important;
-		caret-color: var(--mod-se-ink);
-		font-family: Menlo, Consolas, monaco, monospace;
-		font-size: 12px;
+		padding: $mod-space-8 $mod-space-12;
+		border: 0 !important;
+		background: var(--modula-admin-surface) !important;
+		color: var(--modula-admin-ink) !important;
+		caret-color: var(--modula-admin-ink);
+		font-family: var(--modula-admin-font-mono);
+		font-size: var(--modula-admin-text-caption);
 		line-height: 1.45;
 		resize: vertical;
 	}

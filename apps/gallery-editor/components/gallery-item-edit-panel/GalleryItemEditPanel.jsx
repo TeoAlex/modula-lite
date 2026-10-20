@@ -17,14 +17,13 @@ import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarC
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 import { buildImageMetadataPreviewChips } from '../../utils/imageMetadataPreviewMeta';
 import { resolveGalleryAdminPostId } from '../../utils/resolveGalleryAdminPostId';
-import MetadataFiltersAutocompleteControl from '../field/MetadataFiltersAutocompleteControl';
 import FreeformStackingControls from './FreeformStackingControls';
 import ImageEditFileCard from './ImageEditFileCard';
+import ImageEditFiltersField from './ImageEditFiltersField';
 import ImageEditLinkCard from './ImageEditLinkCard';
 import ImageEditMoreSettings from './ImageEditMoreSettings';
 import ImageEditTextCard from './ImageEditTextCard';
 import ItemEditCard from './ItemEditCard';
-import ItemEditField from './ItemEditField';
 import { removeAfterFlush, useItemEditPager } from './useItemEditPager';
 
 /**
@@ -156,21 +155,10 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 					<ItemEditCard>
 						<form.Field name="filters">
 							{(field) => (
-								<ItemEditField
-									label={__(
-										'Filters',
-										'modula-best-grid-gallery'
-									)}
-								>
-									<MetadataFiltersAutocompleteControl
-										label={__(
-											'Filters',
-											'modula-best-grid-gallery'
-										)}
-										value={field.state.value ?? ''}
-										onChange={(v) => field.handleChange(v)}
-									/>
-								</ItemEditField>
+								<ImageEditFiltersField
+									value={field.state.value ?? ''}
+									onChange={(v) => field.handleChange(v)}
+								/>
 							)}
 						</form.Field>
 					</ItemEditCard>

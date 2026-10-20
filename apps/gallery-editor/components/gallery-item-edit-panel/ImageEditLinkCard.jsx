@@ -32,7 +32,7 @@ const CLICK_OPTIONS = [
 const DISPLAY_TOGGLES = [
 	{
 		name: 'togglelightbox',
-		label: __('Hide image from lightbox', 'modula-best-grid-gallery'),
+		label: __('Hide in lightbox', 'modula-best-grid-gallery'),
 	},
 	{ name: 'hide_title', label: __('Hide title', 'modula-best-grid-gallery') },
 ];
@@ -116,6 +116,7 @@ export default function ImageEditLinkCard({ form }) {
 							labelElement="span"
 						>
 							<Segmented
+								className="modula-gallery-item-edit-panel__click-mode"
 								aria-labelledby={rowLabelId(clickId)}
 								options={CLICK_OPTIONS}
 								value={clickMode}

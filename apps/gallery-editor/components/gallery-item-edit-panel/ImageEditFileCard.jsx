@@ -20,6 +20,7 @@ import {
 	getBoundGallerySummaryFromEditor,
 } from '../../utils/boundGalleryChromePolicy';
 import { getGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
+import FieldHelpInfoTip from '../schema/FieldHelpInfoTip';
 import ItemEditCard from './ItemEditCard';
 
 /**
@@ -69,13 +70,24 @@ export default function ImageEditFileCard({
 	const editor = useModulaSettingsEditorConfig();
 	const adminActions = useGalleryPreviewAdminActionsOptional();
 	const itemEdit = useGalleryItemEditSidebar();
-	const lockId = `modula-item-lock-${useId()}`;
+	const baseId = `modula-item-file-${useId()}`;
+	const lockId = `${baseId}-lock`;
+	const removeHelpId = `${baseId}-remove-help`;
 
 	const boundSummary = getBoundGallerySummaryFromEditor(editor);
 	const allowReplace = boundGalleryAllowsReplace(boundSummary);
 	const { isHide } = getBoundGalleryRemoveCopy(boundSummary, {
 		isSourceImage: true,
 	});
+	const removeHelp = isHide
+		? __(
+				'Hiding it here leaves the file on the bind target.',
+				'modula-best-grid-gallery'
+			)
+		: __(
+				'Removing it here leaves the file in the media library.',
+				'modula-best-grid-gallery'
+			);
 
 	const showImageFocus =
 		typeof itemEdit?.openFocus === 'function' &&
@@ -88,6 +100,7 @@ export default function ImageEditFileCard({
 		[adminActions, galleryType, reduxItems, storeIndex]
 	);
 	const showPageMove = pageMove.canPrevious || pageMove.canNext;
+	const lockLabel = __('Lock position', 'modula-best-grid-gallery');
 
 	return (
 		<ItemEditCard className="modula-gallery-item-edit-panel__file">
@@ -125,23 +138,18 @@ export default function ImageEditFileCard({
 					className="modula-gallery-item-edit-panel__remove"
 					disabled={!adminActions?.removeItem}
 					onClick={onRemove}
+					title={removeHelp}
+					aria-describedby={removeHelpId}
 				>
 					{isHide
 						? __('Hide', 'modula-best-grid-gallery')
 						: __('Remove', 'modula-best-grid-gallery')}
 				</Button>
 			</div>
-			<p className="modula-gallery-item-edit-panel__field-help">
-				{isHide
-					? __(
-							'Hiding it here leaves the file on the bind target.',
-							'modula-best-grid-gallery'
-						)
-					: __(
-							'Removing it here leaves the file in the media library.',
-							'modula-best-grid-gallery'
-						)}
-			</p>
+			{/* The canvas shows no help here; the Undo toast follows a removal. */}
+			<span id={removeHelpId} className="screen-reader-text">
+				{removeHelp}
+			</span>
 			{showImageFocus ? (
 				<Button
 					className="modula-gallery-item-edit-panel__wide-button"
@@ -152,15 +160,26 @@ export default function ImageEditFileCard({
 			) : null}
 			{showGridLock ? (
 				<SettingsRow
-					label={__('Lock position', 'modula-best-grid-gallery')}
+					label={
+						<span className="modula-gallery-item-edit-panel__field-label-with-tip">
+							{lockLabel}
+							<FieldHelpInfoTip
+								field={{
+									editorTooltip: __(
+										'Locked tiles stay put when you rearrange the grid.',
+										'modula-best-grid-gallery'
+									),
+								}}
+							/>
+						</span>
+					}
 					controlId={lockId}
-					help={__(
-						'Locked tiles stay put when you rearrange the grid.',
-						'modula-best-grid-gallery'
-					)}
 				>
 					<Toggle
 						id={lockId}
+						// The row's label also holds the ⓘ button; name the
+						// switch by its text alone.
+						aria-label={lockLabel}
 						checked={isGridItemLocked(item)}
 						disabled={!adminActions?.toggleGridItemLock}
 						onChange={() =>
