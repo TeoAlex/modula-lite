@@ -9,6 +9,7 @@ import { commitPreviewCatalog } from '../utils/previewItemsCommit';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import {
+	getAddMediaDialogTab,
 	getAddNewMenuDefinition,
 	getTakeoverAddNewMenuDefinition,
 	getTakeoverVideoGalleryAddNewMenuDefinition,
@@ -153,12 +154,9 @@ export function useTakeoverPreviewAddNewMenu({
 			);
 			return;
 		}
-		if (
-			editor.takeover &&
-			(row.id === 'upload' || row.id === 'library') &&
-			galleryId
-		) {
-			onOpenAddMedia?.(row.id);
+		const addMediaTab = getAddMediaDialogTab(row);
+		if (editor.takeover && addMediaTab && galleryId) {
+			onOpenAddMedia?.(addMediaTab);
 			return;
 		}
 		if (editor.takeover && row.reactFlow === 'content-block' && galleryId) {

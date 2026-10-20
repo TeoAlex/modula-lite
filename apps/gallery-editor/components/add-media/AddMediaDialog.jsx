@@ -10,7 +10,10 @@ import { useId, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Dialog, Notice, PlanBadge, TabList, TabPanel } from 'admin-ui';
 import { AdminUiScope, useTakeoverSaveStatus } from 'editor-shell';
-import { useAddMediaDialog } from '../../context/addMediaDialogStore';
+import {
+	ADD_MEDIA_TABS,
+	useAddMediaDialog,
+} from '../../context/addMediaDialogStore';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useInvalidateGalleryBootstrap } from '../../hooks/useInvalidateGalleryBootstrap';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
@@ -54,36 +57,37 @@ export default function AddMediaDialog() {
 	// While closed the dialog renders no body, so any tab will do.
 	const tab = openTab ?? 'library';
 
-	const tabs = [
-		{
-			value: 'upload',
-			label: __('Upload files', 'modula-best-grid-gallery'),
-		},
-		{
-			value: 'library',
-			label: __('Media library', 'modula-best-grid-gallery'),
-		},
-		{
-			value: 'link',
-			label: __('Video link', 'modula-best-grid-gallery'),
-			badge: videoLink.available ? null : (
-				<PlanBadge
-					plan={__('PRO', 'modula-best-grid-gallery')}
-					tone="outline"
-					lock
-				/>
-			),
-		},
-	];
+	const tabLabels = {
+		upload: __('Upload files', 'modula-best-grid-gallery'),
+		library: __('Media library', 'modula-best-grid-gallery'),
+		link: __('Video link', 'modula-best-grid-gallery'),
+	};
+	const videoLinkBadge = videoLink.available ? null : (
+		<PlanBadge
+			plan={__('PRO', 'modula-best-grid-gallery')}
+			tone="outline"
+			lock
+		/>
+	);
+	const tabs = ADD_MEDIA_TABS.map((value) => ({
+		value,
+		label: tabLabels[value],
+		badge: value === 'link' ? videoLinkBadge : null,
+	}));
 
+	// While an add runs the dialog stays open, so its progress and any
+	// error stay in view.
 	const close = () => {
+		if (busy) {
+			return;
+		}
 		setError('');
 		closeAddMedia();
 	};
 
 	/**
 	 * Runs one add; the dialog closes when it succeeds and shows the error
-	 * when it fails. An add keeps running if the dialog is closed meanwhile.
+	 * when it fails.
 	 *
 	 * @param {() => Promise<unknown>} task
 	 * @param {string}                 fallbackError
@@ -164,6 +168,7 @@ export default function AddMediaDialog() {
 							'modula-best-grid-gallery'
 						)}
 						className="modula-add-media"
+						closeDisabled={busy}
 						headerContent={
 							<TabList
 								id={tabsId}

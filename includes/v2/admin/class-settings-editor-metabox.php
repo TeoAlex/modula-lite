@@ -542,7 +542,8 @@ class Settings_Editor_Metabox {
 			// The takeover's Add media dialog filters by media folder when the library is usable by this user.
 			'mediaFolders'                 => array(
 				'available' => $takeover && \Modula\V2\Abilities\Media_Folders::can_manage(),
-				'upsellUrl' => function_exists( 'modula_wpchill_folders_host_config' ) ? (string) modula_wpchill_folders_host_config()['folders_upsell_url'] : '',
+				// The host's sanitised upsell link; the editor falls back to `upgradeUrl`.
+				'upsellUrl' => \Modula\V2\Abilities\Folders_Dependency::loaded() ? \WPChill\Folders\Plugin::instance()->config()->folders_upsell_url() : '',
 			),
 			'galleryDefaults'              => array(
 				'restNamespace'  => '',

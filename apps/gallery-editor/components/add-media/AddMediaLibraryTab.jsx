@@ -64,7 +64,6 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 		search: debouncedSearch,
 		month,
 		folder,
-		enabled: true,
 	});
 	const folders = useMediaFoldersQuery(folderFilter.available);
 	const folderOptions = useMemo(

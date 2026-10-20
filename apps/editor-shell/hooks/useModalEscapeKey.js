@@ -6,24 +6,6 @@ import { useEffect, useRef } from '@wordpress/element';
 export const WP_MEDIA_FRAME_BODY_CLASS = 'modula-wp-media-frame-open';
 
 /**
- * Whether a key event comes from inside an open modal `<dialog>` (admin-ui's
- * Dialog, such as Add media). Window-level Escape handlers of panels behind
- * it skip such events, so Escape closes the dialog and not the panel: their
- * capture listeners run before the dialog sees the key.
- *
- * @param {Event} event
- * @return {boolean} True when the dialog owns the event.
- */
-export function isEventInOpenModalDialog(event) {
-	const { target } = event;
-	return Boolean(
-		target &&
-			typeof target.closest === 'function' &&
-			target.closest('dialog[open]')
-	);
-}
-
-/**
  * Close a custom overlay/dialog on Escape (capture phase).
  * Matches SettingsCommandPalette / bulk-edit modal patterns; use `stopImmediate` when
  * WP admin global shortcuts must lose to the modal (e.g. metadata + TinyMCE focus fights).

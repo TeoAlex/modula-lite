@@ -1,7 +1,7 @@
 /**
  * Code-split entry for the Add media dialog. The chunk loads on the first
- * open; the dialog then stays mounted, so an upload or add that is still
- * running when the dialog closes can finish and report.
+ * open; the dialog then stays mounted, so the native `<dialog>` closes (and
+ * returns focus) instead of unmounting.
  */
 import { lazy, useState } from '@wordpress/element';
 import { useAddMediaDialog } from '../../context/addMediaDialogStore';

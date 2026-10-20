@@ -34,15 +34,12 @@ function cycleTab(event) {
 }
 
 /**
- * Focuses `[data-autofocus="true"]` inside the dialog, or else Close.
+ * Starts on Close, as in the canvas.
  *
  * @param {HTMLDialogElement} dialog
  */
-function focusInitialControl(dialog) {
-	(
-		dialog.querySelector('[data-autofocus="true"]') ??
-		dialog.querySelector('[data-dialog="close"]')
-	).focus();
+function focusClose(dialog) {
+	dialog.querySelector('[data-dialog="close"]').focus();
 }
 
 /**
@@ -51,15 +48,17 @@ function focusInitialControl(dialog) {
  * which fills the rest and decides what scrolls. It is a native modal
  * `<dialog>`; the body renders only while it is open. The page behind
  * it is inert and Tab cycles through the dialog's visible controls, so
- * focus stays inside; Escape and Close call `onClose`, and focus returns to
- * where it was when the dialog opened (the button that opened it). The
- * caller owns `open`.
+ * focus stays inside. Focus starts on Close; Escape and Close call `onClose`,
+ * and the dialog closes only when the caller sets `open` to false; focus
+ * then returns to where it was when the dialog opened (the button that
+ * opened it).
  *
  * @param {Object}                    props
  * @param {boolean}                   props.open
  * @param {Function}                  props.onClose         Close, Escape.
  * @param {string}                    props.title
  * @param {import('react').ReactNode} [props.headerContent] After the title, e.g. a TabList.
+ * @param {boolean}                   [props.closeDisabled] Disables Close while the caller cannot close (work in progress).
  * @param {string}                    [props.className]
  * @param {import('react').ReactNode} props.children        The body.
  */
@@ -68,13 +67,14 @@ export function Dialog({
 	onClose,
 	title,
 	headerContent = null,
+	closeDisabled = false,
 	className = '',
 	children,
 }) {
 	const { dialogRef, onClose: onNativeClose } = useModalDialog(
 		open,
 		onClose,
-		focusInitialControl
+		focusClose
 	);
 	const titleId = `modula-admin-dialog-title-${useId()}`;
 
@@ -85,6 +85,12 @@ export function Dialog({
 				.filter(Boolean)
 				.join(' ')}
 			aria-labelledby={titleId}
+			onCancel={(event) => {
+				// Escape asks the caller, which may keep the dialog open
+				// (an add still running); the browser does not close it.
+				event.preventDefault();
+				onClose();
+			}}
 			onClose={onNativeClose}
 			onKeyDown={cycleTab}
 		>
@@ -98,6 +104,7 @@ export function Dialog({
 					className="modula-admin-dialog__close"
 					data-dialog="close"
 					aria-label={__('Close', 'modula-best-grid-gallery')}
+					disabled={closeDisabled}
 					onClick={onClose}
 				>
 					<CloseIcon size={16} />

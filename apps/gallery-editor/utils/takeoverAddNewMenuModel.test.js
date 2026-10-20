@@ -33,10 +33,25 @@ jest.mock('../config/modulaSettingsEditorConfig', () => ({
 }));
 
 import {
+	getAddMediaDialogTab,
 	getAddNewRowActionable,
 	getAddNewRowDisabledBadge,
 	getTakeoverAddNewMenuDefinition,
 } from './takeoverAddNewMenuModel';
+
+describe('getAddMediaDialogTab', () => {
+	it('opens Upload files and Media library on their dialog tabs', () => {
+		expect(getAddMediaDialogTab({ id: 'upload' })).toBe('upload');
+		expect(getAddMediaDialogTab({ id: 'library' })).toBe('library');
+	});
+
+	it('leaves import rows to their own flows', () => {
+		expect(getAddMediaDialogTab({ id: 'zip' })).toBeNull();
+		expect(getAddMediaDialogTab({ id: 'video' })).toBeNull();
+		expect(getAddMediaDialogTab({ id: 'toString' })).toBeNull();
+		expect(getAddMediaDialogTab(null)).toBeNull();
+	});
+});
 
 describe('Upload and Media library rows (Add media dialog)', () => {
 	const row = (id) =>

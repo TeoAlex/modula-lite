@@ -3,13 +3,13 @@
  *
  * @jest-environment jsdom
  */
-import { isEventInOpenModalDialog } from './useModalEscapeKey';
+import { isEventInOpenDialog } from './isEventInOpenDialog';
 
 function keydownFrom(target) {
 	return { key: 'Escape', target };
 }
 
-describe('isEventInOpenModalDialog', () => {
+describe('isEventInOpenDialog', () => {
 	afterEach(() => {
 		document.body.innerHTML = '';
 	});
@@ -19,9 +19,7 @@ describe('isEventInOpenModalDialog', () => {
 			'<dialog open><button type="button">Close</button></dialog>';
 
 		expect(
-			isEventInOpenModalDialog(
-				keydownFrom(document.querySelector('button'))
-			)
+			isEventInOpenDialog(keydownFrom(document.querySelector('button')))
 		).toBe(true);
 	});
 
@@ -30,19 +28,15 @@ describe('isEventInOpenModalDialog', () => {
 			'<button id="page" type="button">Sort</button><dialog><button id="closed" type="button">Close</button></dialog>';
 
 		expect(
-			isEventInOpenModalDialog(
-				keydownFrom(document.getElementById('page'))
-			)
+			isEventInOpenDialog(keydownFrom(document.getElementById('page')))
 		).toBe(false);
 		expect(
-			isEventInOpenModalDialog(
-				keydownFrom(document.getElementById('closed'))
-			)
+			isEventInOpenDialog(keydownFrom(document.getElementById('closed')))
 		).toBe(false);
 	});
 
 	it('is false for a target that is not an element (window)', () => {
-		expect(isEventInOpenModalDialog(keydownFrom(window))).toBe(false);
-		expect(isEventInOpenModalDialog(keydownFrom(null))).toBe(false);
+		expect(isEventInOpenDialog(keydownFrom(window))).toBe(false);
+		expect(isEventInOpenDialog(keydownFrom(null))).toBe(false);
 	});
 });

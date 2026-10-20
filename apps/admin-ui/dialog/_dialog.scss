@@ -56,13 +56,18 @@
 	border-radius: var(--modula-admin-radius-sm);
 	color: var(--modula-admin-ink-soft);
 
-	&:hover {
-		background: var(--modula-admin-surface-hover);
-		color: var(--modula-admin-ink);
+	&:disabled {
+		opacity: var(--modula-admin-disabled-opacity);
+		cursor: default;
 	}
 
 	&:focus-visible {
 		@include mixins.focus-ring;
+	}
+
+	&:hover:not(:disabled) {
+		background: var(--modula-admin-surface-hover);
+		color: var(--modula-admin-ink);
 	}
 }
 

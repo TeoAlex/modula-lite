@@ -33,12 +33,11 @@ async function fetchMediaLibraryPage(filters, signal) {
  * Images in the media library for the Add media dialog, one bounded page at
  * a time ("Load more" fetches the next).
  *
- * @param {{ search: string, month: string, folder: string, enabled: boolean }} args
+ * @param {{ search: string, month: string, folder: string }} filters
  */
-export function useMediaLibraryQuery({ search, month, folder, enabled }) {
+export function useMediaLibraryQuery({ search, month, folder }) {
 	return useInfiniteQuery({
 		queryKey: ['wp', 'v2', 'media', 'add-media', { search, month, folder }],
-		enabled,
 		initialPageParam: 1,
 		queryFn: ({ pageParam, signal }) =>
 			fetchMediaLibraryPage(

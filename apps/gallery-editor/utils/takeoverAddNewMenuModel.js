@@ -29,6 +29,29 @@ import {
 	addMenuZipArchiveIcon,
 } from './addNewMenuIcons';
 
+/**
+ * Takeover rows that open the Add media dialog, and the tab each opens.
+ *
+ * @type {Readonly<Record<string, import('../context/addMediaDialogStore').AddMediaTab>>}
+ */
+export const ADD_MEDIA_DIALOG_TAB_BY_ROW = Object.freeze({
+	upload: 'upload',
+	library: 'library',
+});
+
+/**
+ * @param {{ id?: string }} row
+ * @return {import('../context/addMediaDialogStore').AddMediaTab|null} The dialog tab the row opens, or null.
+ */
+export function getAddMediaDialogTab(row) {
+	return Object.prototype.hasOwnProperty.call(
+		ADD_MEDIA_DIALOG_TAB_BY_ROW,
+		row?.id
+	)
+		? ADD_MEDIA_DIALOG_TAB_BY_ROW[row.id]
+		: null;
+}
+
 const EXT_VIDEO = 'modula-video';
 const EXT_CONTENT_GALLERIES = 'modula-content-galleries';
 const EXT_INSTAGRAM = 'modula-instagram';
@@ -291,8 +314,8 @@ export function getAddNewRowActionable(row, editor) {
 			);
 		}
 	}
-	// Both open the Add media dialog, which uploads and lists media over REST.
-	if (editor.takeover && (row.id === 'upload' || row.id === 'library')) {
+	// The Add media dialog uploads and lists media over REST.
+	if (editor.takeover && getAddMediaDialogTab(row)) {
 		return Number(editor.galleryId) > 0;
 	}
 	if (editor.takeover) {
