@@ -264,6 +264,7 @@ describe('headless dependents boxes', () => {
 				'motion/more/loading/slide',
 				'interaction/hub/download',
 				'interaction/hub/comments',
+				'interaction/share/social',
 				'protection/hub/password',
 				'proofing/hub/proofing-options',
 				'video/hub/play-icon',
@@ -294,6 +295,14 @@ describe('headless dependents boxes', () => {
 			'comments.commentStatus',
 		]);
 		expect(byHost.get('download.enableDownload').id).toBe('download');
+	});
+
+	it('leave out a box with no host field (Sharing)', () => {
+		const byHost = findHeadlessDependents(
+			findSection('interaction/share').items
+		);
+
+		expect(byHost.size).toBe(0);
 	});
 });
 

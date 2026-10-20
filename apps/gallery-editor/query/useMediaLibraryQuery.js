@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import apiFetch from '@wordpress/api-fetch';
 import { buildMediaLibraryPath } from '../components/add-media/mediaLibraryQuery';
 
@@ -33,35 +33,18 @@ async function fetchMediaLibraryPage(filters, signal) {
  * Images in the media library for the Add media dialog, one bounded page at
  * a time ("Load more" fetches the next).
  *
- * @param {{ search: string, month: string, folder: string }} filters
+ * @param {{ search: string, month: string }} filters
  */
-export function useMediaLibraryQuery({ search, month, folder }) {
+export function useMediaLibraryQuery({ search, month }) {
 	return useInfiniteQuery({
-		queryKey: ['wp', 'v2', 'media', 'add-media', { search, month, folder }],
+		queryKey: ['wp', 'v2', 'media', 'add-media', { search, month }],
 		initialPageParam: 1,
 		queryFn: ({ pageParam, signal }) =>
-			fetchMediaLibraryPage(
-				{ page: pageParam, search, month, folder },
-				signal
-			),
+			fetchMediaLibraryPage({ page: pageParam, search, month }, signal),
 		getNextPageParam: (lastPage) =>
 			lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
 		// Uploads made elsewhere show on the next open.
 		staleTime: 0,
 		refetchOnWindowFocus: false,
-	});
-}
-
-/**
- * The media-folder library's folders, for the dialog's folder filter.
- *
- * @param {boolean} enabled Only when media folders are available.
- */
-export function useMediaFoldersQuery(enabled) {
-	return useQuery({
-		queryKey: ['wpchill-folders', 'v1', 'folders'],
-		enabled,
-		refetchOnWindowFocus: false,
-		queryFn: () => apiFetch({ path: '/wpchill-folders/v1/folders' }),
 	});
 }

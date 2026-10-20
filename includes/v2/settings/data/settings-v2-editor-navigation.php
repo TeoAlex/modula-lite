@@ -26,7 +26,8 @@
  * drill with `nestedUnder` holds the dependent fields of the host field listed just
  * before it (the canvas "kids" of a toggle) and starts open; other sections start
  * closed. `defaultOpen` overrides that. A `headless` drill has no header and is always
- * open; its host row carries its reset.
+ * open; its host row carries its reset (a headless drill with no host, such as
+ * Interact → Share, leaves the reset to each row).
  *
  * @package Modula
  */
@@ -912,10 +913,13 @@ return array(
 					'label' => 'Share',
 					'items' =>
 					array(
+						// No host toggle (there is no sharing on/off key): the
+						// networks sit right under the Share heading, always open.
 						array(
 							'type'         => 'drill',
 							'id'           => 'social',
 							'label'        => 'Sharing',
+							'headless'     => true,
 							'icon'         => 'share',
 							'summaryKind'  => 'socialNetworks',
 							'groupedPaths' =>

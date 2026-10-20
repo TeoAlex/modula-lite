@@ -1,24 +1,15 @@
 /**
- * Media library tab: search, date and folder filters, a grid of images to
+ * Media library tab: search and date filters, a grid of images to
  * multi-select, and "Add N images". Images already in the gallery show but
  * cannot be picked.
  */
-import { useMemo, useState } from '@wordpress/element';
+import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Button, PlanBadge, Select, TextInput } from 'admin-ui';
+import { Button, Select, TextInput } from 'admin-ui';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
-import {
-	useMediaFoldersQuery,
-	useMediaLibraryQuery,
-} from '../../query/useMediaLibraryQuery';
+import { useMediaLibraryQuery } from '../../query/useMediaLibraryQuery';
 import { getTakeoverPreviewLibraryAttachmentIds } from '../../utils/getTakeoverPreviewLibraryAttachmentIds';
-import { resolveFolderFilterAvailability } from './addMediaAvailability';
-import {
-	buildMediaFolderOptions,
-	readMediaMonthOptions,
-	toMediaLibraryItem,
-} from './mediaLibraryQuery';
+import { readMediaMonthOptions, toMediaLibraryItem } from './mediaLibraryQuery';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -45,11 +36,8 @@ const CheckMark = () => (
  * @param {(ids: number[]) => void} props.onAdd
  */
 export default function AddMediaLibraryTab({ busy, onAdd }) {
-	const config = useModulaSettingsEditorConfig();
-	const folderFilter = resolveFolderFilterAvailability(config);
 	const [search, setSearch] = useState('');
 	const [month, setMonth] = useState('');
-	const [folder, setFolder] = useState('');
 	const [selectedIds, setSelectedIds] = useState(() => new Set());
 	// Read once per open: the gallery does not change while the dialog is up.
 	const [inGalleryIds] = useState(
@@ -63,13 +51,7 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 	const library = useMediaLibraryQuery({
 		search: debouncedSearch,
 		month,
-		folder,
 	});
-	const folders = useMediaFoldersQuery(folderFilter.available);
-	const folderOptions = useMemo(
-		() => buildMediaFolderOptions(folders.data),
-		[folders.data]
-	);
 
 	const pages = library.data?.pages ?? [];
 	const items = pages
@@ -77,8 +59,7 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 		.map((row) => toMediaLibraryItem(row, inGalleryIds))
 		.filter(Boolean);
 	const total = pages[0]?.total ?? 0;
-	const isFiltered =
-		debouncedSearch.trim() !== '' || month !== '' || folder !== '';
+	const isFiltered = debouncedSearch.trim() !== '' || month !== '';
 
 	const toggle = (id) => {
 		setSelectedIds((current) => {
@@ -121,12 +102,6 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 					]}
 					value={month}
 					onChange={setMonth}
-				/>
-				<FolderFilter
-					availability={folderFilter}
-					options={folderOptions}
-					value={folder}
-					onChange={setFolder}
 				/>
 				<span className="modula-add-media__count" role="status">
 					{library.isSuccess
@@ -181,58 +156,6 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 				onAdd={() => onAdd([...selectedIds])}
 			/>
 		</>
-	);
-}
-
-/**
- * The folder filter. Without media folders it stays visible but disabled,
- * with the PRO pill that opens the upsell.
- *
- * @param {Object}                                             props
- * @param {ReturnType<typeof resolveFolderFilterAvailability>} props.availability
- * @param {{ value: string, label: string }[]}                 props.options
- * @param {string}                                             props.value
- * @param {(value: string) => void}                            props.onChange
- */
-function FolderFilter({ availability, options, value, onChange }) {
-	return (
-		<span className="modula-add-media__folder">
-			<Select
-				aria-label={__('Folder', 'modula-best-grid-gallery')}
-				disabled={!availability.available}
-				options={[
-					{
-						value: '',
-						label: __('All folders', 'modula-best-grid-gallery'),
-					},
-					{
-						value: 'uncategorized',
-						label: __('Uncategorized', 'modula-best-grid-gallery'),
-					},
-					...options,
-				]}
-				value={value}
-				onChange={onChange}
-			/>
-			{availability.available ? null : (
-				<PlanBadge
-					plan={__('PRO', 'modula-best-grid-gallery')}
-					tone="outline"
-					lock
-					aria-label={__(
-						'Media folders need PRO. See plans (opens in a new tab)',
-						'modula-best-grid-gallery'
-					)}
-					onClick={() =>
-						window.open(
-							availability.upsellHref,
-							'_blank',
-							'noopener,noreferrer'
-						)
-					}
-				/>
-			)}
-		</span>
 	);
 }
 

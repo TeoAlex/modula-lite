@@ -5,7 +5,6 @@
  */
 import {
 	MEDIA_LIBRARY_PAGE_SIZE,
-	buildMediaFolderOptions,
 	buildMediaLibraryPath,
 	mediaMonthRange,
 	readMediaMonthOptions,
@@ -37,31 +36,28 @@ describe('buildMediaLibraryPath', () => {
 				page: 2,
 				search: '  ',
 				month: '',
-				folder: '',
 			})
 		);
 
 		expect(query.search).toBeUndefined();
 		expect(query.after).toBeUndefined();
 		expect(query.before).toBeUndefined();
-		expect(query.wpchill_folder).toBeUndefined();
 		expect(query.page).toBe('2');
 	});
 
-	it('adds trimmed search, the month range and the media folder', () => {
+	it('adds trimmed search and the month range, and no folder filter', () => {
 		const query = queryOf(
 			buildMediaLibraryPath({
 				page: 1,
 				search: ' beach ',
 				month: '2026-09',
-				folder: '12',
 			})
 		);
 
 		expect(query.search).toBe('beach');
 		expect(query.after).toBe('2026-08-31T23:59:59');
 		expect(query.before).toBe('2026-10-01T00:00:00');
-		expect(query.wpchill_folder).toBe('12');
+		expect(query.wpchill_folder).toBeUndefined();
 	});
 });
 
@@ -102,34 +98,6 @@ describe('readMediaMonthOptions', () => {
 	it('returns no months without media settings', () => {
 		expect(readMediaMonthOptions(undefined)).toEqual([]);
 		expect(readMediaMonthOptions({ months: 'x' })).toEqual([]);
-	});
-});
-
-describe('buildMediaFolderOptions', () => {
-	it('lists local media folders depth-first, indented under their parent', () => {
-		const options = buildMediaFolderOptions([
-			{ id: 3, name: 'Wedding', parent_id: null, menu_order: 1 },
-			{ id: 1, name: 'Studio', parent_id: null, menu_order: 0 },
-			{ id: 4, name: 'Ceremony', parent_id: 3, menu_order: 0 },
-			{
-				id: 9,
-				name: 'Bucket',
-				parent_id: null,
-				menu_order: 2,
-				connection_id: 's3',
-			},
-		]);
-
-		expect(options).toEqual([
-			{ value: '1', label: 'Studio' },
-			{ value: '3', label: 'Wedding' },
-			{ value: '4', label: '— Ceremony' },
-		]);
-	});
-
-	it('ignores malformed rows', () => {
-		expect(buildMediaFolderOptions(null)).toEqual([]);
-		expect(buildMediaFolderOptions([{ name: 'No id' }])).toEqual([]);
 	});
 });
 

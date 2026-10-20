@@ -1,7 +1,4 @@
-import {
-	resolveFolderFilterAvailability,
-	resolveVideoLinkAvailability,
-} from './addMediaAvailability';
+import { resolveVideoLinkAvailability } from './addMediaAvailability';
 
 const proWithVideo = (ent) => ({
 	isPro: true,
@@ -60,40 +57,5 @@ describe('resolveVideoLinkAvailability', () => {
 		});
 
 		expect(result.available).toBe(false);
-	});
-});
-
-describe('resolveFolderFilterAvailability', () => {
-	it('follows the media folders check from PHP', () => {
-		expect(
-			resolveFolderFilterAvailability({
-				mediaFolders: { available: true, upsellUrl: 'https://u.test' },
-			})
-		).toEqual({ available: true });
-	});
-
-	it('links a missing media-folder library to its upsell', () => {
-		expect(
-			resolveFolderFilterAvailability({
-				mediaFolders: {
-					available: false,
-					upsellUrl: 'https://u.test/x',
-				},
-			})
-		).toEqual({
-			available: false,
-			upsellHref: 'https://u.test/x?utm_content=v3',
-		});
-	});
-
-	it('falls back to the pricing page without config', () => {
-		expect(
-			resolveFolderFilterAvailability({
-				upgradeUrl: 'https://wp-modula.com/pricing',
-			})
-		).toEqual({
-			available: false,
-			upsellHref: 'https://wp-modula.com/pricing?utm_content=v3',
-		});
 	});
 });

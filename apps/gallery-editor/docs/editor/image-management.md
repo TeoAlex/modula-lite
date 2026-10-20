@@ -38,7 +38,7 @@ Sidebar settings control the gallery globally. **Each image** has its own metada
 
 New upload position: `general.uploadPosition` (`start` / `end`) — hidden from sidebar, controlled from preview chrome.
 
-The primary Add opens the **Add media dialog** (`components/add-media/`) on its Media library tab; `openAddMedia(tab)` from `context/addMediaDialogStore.js` is the one entry point (the empty canvas uses it too). The library tab lists images with `GET /wp/v2/media` (40 per page, "Load more"), filtered by search, month and media folder (`wpchill_folder`, added by `wpchill-folders`). The Video link tab, and the folder filter, show a PRO pill and the upsell when the Video extension or media folders are not available.
+The primary Add opens the **Add media dialog** (`components/add-media/`) on its Media library tab; `openAddMedia(tab)` from `context/addMediaDialogStore.js` is the one entry point (the empty canvas uses it too). The library tab lists images with `GET /wp/v2/media` (40 per page, "Load more"), filtered by search and month. The Video link tab shows a PRO pill and the upsell when the Video extension is not available.
 
 ## Gallery reorder
 

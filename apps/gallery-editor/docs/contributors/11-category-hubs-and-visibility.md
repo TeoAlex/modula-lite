@@ -81,7 +81,7 @@ Categories follow the editor redesign canvas: Layout, Lightbox, Filters, Motion,
 | `items`       | `drill`           | Nested `field` / `drill` entries. The exporter derives `groupedPaths` from them in order                  |
 | `nestedUnder` | `drill`           | Host field listed just before the drill; the drill holds that field's dependent settings and starts open  |
 | `defaultOpen` | `drill`           | Overrides the default open state (Layout's pagination section starts closed: opening it switches the preview) |
-| `headless`    | `drill`           | Set by `$modula_nav_kids` for the hosts in `$modula_nav_headless_hosts` (canvas `HF_NOHEAD`): the box has no header, is always open while the host is on, and the host row's reset covers it |
+| `headless`    | `drill`           | Set by `$modula_nav_kids` for the hosts in `$modula_nav_headless_hosts` (canvas `HF_NOHEAD`): the box has no header, is always open while the host is on, and the host row's reset covers it. Interact › Share's networks set it directly: they have no host toggle, so the box is always open and each row keeps its own reset |
 The metabox editor's drill-down panel reads `groupedPaths` and ignores `role`, `nestedUnder` and `items`. `logic/settingsStructureHomes.test.js` checks that every stored setting has exactly one home in this structure.
 
 ### Settings panel (takeover)

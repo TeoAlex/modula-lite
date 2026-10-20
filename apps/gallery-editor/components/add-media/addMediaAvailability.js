@@ -65,27 +65,3 @@ export function resolveVideoLinkAvailability(editor) {
 		),
 	};
 }
-
-/**
- * The folder filter needs the media-folder library (`mediaFolders`, set by
- * PHP from the folders dependency and the user's capability).
- *
- * @param {Record<string, unknown>} editor Editor config.
- * @return {{ available: true } | { available: false, upsellHref: string }} Availability, or the upsell.
- */
-export function resolveFolderFilterAvailability(editor) {
-	const mediaFolders =
-		editor.mediaFolders && typeof editor.mediaFolders === 'object'
-			? editor.mediaFolders
-			: {};
-	if (mediaFolders.available === true) {
-		return { available: true };
-	}
-	const upsellUrl =
-		typeof mediaFolders.upsellUrl === 'string' &&
-		mediaFolders.upsellUrl !== ''
-			? mediaFolders.upsellUrl
-			: pricingUrl(editor);
-
-	return { available: false, upsellHref: withV3Utm(upsellUrl) };
-}

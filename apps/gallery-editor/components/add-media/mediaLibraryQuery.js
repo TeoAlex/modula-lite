@@ -1,6 +1,6 @@
 /**
  * Media library tab of the Add media dialog: the `GET /wp/v2/media` query
- * and the shapes it reads (months, media folders, attachment rows).
+ * and the shapes it reads (months, attachment rows).
  */
 import { decodeEntities } from '@wordpress/html-entities';
 import { addQueryArgs } from '@wordpress/url';
@@ -51,16 +51,10 @@ export function mediaMonthRange(value) {
  *   page: number,
  *   search?: string,
  *   month?: string,
- *   folder?: string,
- * }} filters `month` is `YYYY-MM`; `folder` is a `wpchill_folder` view.
+ * }} filters `month` is `YYYY-MM`.
  * @return {string} REST path for one page of images.
  */
-export function buildMediaLibraryPath({
-	page,
-	search = '',
-	month = '',
-	folder = '',
-}) {
+export function buildMediaLibraryPath({ page, search = '', month = '' }) {
 	/** @type {Record<string, string|number>} */
 	const args = {
 		media_type: 'image',
@@ -79,9 +73,6 @@ export function buildMediaLibraryPath({
 	if (range) {
 		args.after = range.after;
 		args.before = range.before;
-	}
-	if (folder !== '') {
-		args.wpchill_folder = folder;
 	}
 
 	return addQueryArgs('/wp/v2/media', args);
@@ -107,49 +98,6 @@ export function readMediaMonthOptions(mediaSettings) {
 				: null;
 		})
 		.filter(Boolean);
-}
-
-/**
- * Local media folders (not storage prefixes) in tree order; each level is
- * indented with an em dash, as a native select cannot nest.
- *
- * @param {unknown} folders Rows from `GET wpchill-folders/v1/folders`.
- * @return {{ value: string, label: string }[]} Select options.
- */
-export function buildMediaFolderOptions(folders) {
-	if (!Array.isArray(folders)) {
-		return [];
-	}
-	/** @type {Map<number, object[]>} */
-	const byParent = new Map();
-	for (const folder of folders) {
-		const id = Number(folder?.id);
-		if (!Number.isInteger(id) || id <= 0 || folder.connection_id) {
-			continue;
-		}
-		const parent = Number(folder.parent_id) || 0;
-		byParent.set(parent, [...(byParent.get(parent) ?? []), folder]);
-	}
-
-	/** @type {{ value: string, label: string }[]} */
-	const options = [];
-	const visit = (parentId, depth) => {
-		const children = [...(byParent.get(parentId) ?? [])].sort(
-			(a, b) =>
-				Number(a.menu_order) - Number(b.menu_order) ||
-				String(a.name).localeCompare(String(b.name))
-		);
-		for (const folder of children) {
-			options.push({
-				value: String(folder.id),
-				label: `${'— '.repeat(depth)}${folder.name}`,
-			});
-			visit(Number(folder.id), depth + 1);
-		}
-	};
-	visit(0, 0);
-
-	return options;
 }
 
 /**

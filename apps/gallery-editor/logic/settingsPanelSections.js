@@ -205,7 +205,8 @@ export function sectionReset(fields, values, form) {
 }
 
 /**
- * Headless sections by the host field they hang under.
+ * Headless sections by the host field they hang under. A headless section
+ * with no host (Interact › Share) carries no row reset, so it is left out.
  *
  * @param {Object[]} items Submenu or drill `items`.
  * @return {Map<string, Object>} Host grouped path → headless drill.
@@ -213,7 +214,11 @@ export function sectionReset(fields, values, form) {
 export function findHeadlessDependents(items) {
 	const byHost = new Map();
 	for (const entry of items) {
-		if (entry?.type === 'drill' && entry.headless === true) {
+		if (
+			entry?.type === 'drill' &&
+			entry.headless === true &&
+			typeof entry.nestedUnder === 'string'
+		) {
 			byHost.set(entry.nestedUnder, entry);
 		}
 	}

@@ -149,7 +149,7 @@ The React app that loads in wp-admin when you open a Beta gallery (`gallery-edit
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
 **Add media dialog**:
-Modula's own dialog for adding items in the gallery editor (takeover), opened by Add, the Add split's Upload files and Media library rows, and the empty canvas. Tabs: Upload files, Media library (search, date and folder filters, multi-select, over REST) and Video link (hands over to the Video extension's import flow). Items go to the gallery's insert position. It replaces the WordPress media frame there; the Add split's import rows keep their own flows.
+Modula's own dialog for adding items in the gallery editor (takeover), opened by Add, the Add split's Upload files and Media library rows, and the empty canvas. Tabs: Upload files, Media library (search and date filters, multi-select, over REST) and Video link (hands over to the Video extension's import flow). Items go to the gallery's insert position. It replaces the WordPress media frame there; the Add split's import rows keep their own flows.
 _Avoid_: Media frame, wp.media modal (the WordPress picker it replaces), media modal
 
 **Gallery editor history**:
