@@ -1,8 +1,8 @@
 /**
  * Attachment ID via settings; pick/upload through WP Media; preview URL from REST.
  */
-import { __ } from '@wordpress/i18n';
-import { Button, ImagePicker } from 'admin-ui';
+import { __, sprintf } from '@wordpress/i18n';
+import { Button, CloseIcon } from 'admin-ui';
 import { AdminUiScope } from 'editor-shell';
 import { useWpMediaAttachmentQuery } from '../../query/useWpMediaAttachmentQuery';
 import { buildImageMetadataPreviewChips } from '../../utils/imageMetadataPreviewMeta';
@@ -10,13 +10,13 @@ import { bindWpMediaFrameStacking } from '../../utils/wpMediaFrameStacking';
 
 /**
  * @param {Object}              props
- * @param {string}              [props.id]      Group id.
- * @param {string}              [props.label]   Setting name; names the picker group.
+ * @param {string}              [props.id]      Id of the chosen file's group.
+ * @param {string}              [props.label]   Setting name; names the chosen file's group.
  * @param {*}                   props.value
  * @param {Function}            props.onChange
  * @param {boolean}             props.disabled
  * @param {Object}              props.control
- * @param {'default'|'summary'} [props.variant] summary = thumb, name and size line, then the actions (Image edit “This file”).
+ * @param {'default'|'summary'} [props.variant] default = the panel row's controls (Choose image, or thumb, name, Change, ×); summary = thumb, name and size line, then the actions (Image edit “This file”).
  */
 export default function MediaAttachmentControl(props) {
 	// The image edit panel renders the summary outside any settings row.
@@ -176,18 +176,75 @@ function MediaAttachmentControlContent({
 		);
 	}
 
+	// The panel row (canvas): "Choose image", or thumbnail, name, Change and ×.
+	// No `id` on the button: the row's <label for> would replace its text;
+	// its name carries the setting instead.
+	if (!attachmentId) {
+		const chooseText = __('Choose image', 'modula-best-grid-gallery');
+		return (
+			<Button
+				className="modula-settings-editor__media-attachment"
+				disabled={disabled}
+				onClick={openFrame}
+				aria-label={
+					label
+						? sprintf(
+								/* translators: 1: setting name, e.g. Image file, 2: button text. */
+								__('%1$s: %2$s', 'modula-best-grid-gallery'),
+								label,
+								chooseText
+							)
+						: undefined
+				}
+			>
+				{chooseText}
+			</Button>
+		);
+	}
+
+	const fileName = chips.filename || __('Image', 'modula-best-grid-gallery');
 	return (
-		<ImagePicker
+		<div
 			id={id}
-			className="modula-settings-editor__media-attachment"
+			role="group"
 			aria-label={label || title}
-			src={attachmentId ? previewUrl || thumbSrc : ''}
-			onChoose={openFrame}
-			onRemove={() => onChange(0)}
-			chooseLabel={selectText}
-			replaceLabel={replaceText}
-			removeLabel={removeText}
-			disabled={disabled}
-		/>
+			className="modula-settings-editor__media-attachment is-set"
+		>
+			{thumbSrc ? (
+				<img
+					className="modula-settings-editor__media-attachment-thumb"
+					src={thumbSrc}
+					alt=""
+					width={32}
+					height={32}
+					decoding="async"
+				/>
+			) : null}
+			<span className="modula-settings-editor__media-attachment-name">
+				{fileName}
+			</span>
+			<Button
+				variant="link"
+				disabled={disabled}
+				onClick={openFrame}
+				aria-label={sprintf(
+					/* translators: %s: chosen file name. */
+					__('Change %s', 'modula-best-grid-gallery'),
+					fileName
+				)}
+			>
+				{__('Change', 'modula-best-grid-gallery')}
+			</Button>
+			<Button
+				variant="ghost"
+				className="modula-settings-editor__media-attachment-remove"
+				disabled={disabled}
+				onClick={() => onChange(0)}
+				aria-label={removeText}
+				title={removeText}
+			>
+				<CloseIcon size={16} />
+			</Button>
+		</div>
 	);
 }

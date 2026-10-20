@@ -33,6 +33,7 @@ export function Accordion({ children, className = '' }) {
  * @param {import('react').ReactNode} props.title
  * @param {boolean}                   props.open
  * @param {Function}                  props.onOpenChange     Receives the next boolean.
+ * @param {import('react').ReactNode} [props.icon]           Decorative icon first in the header, e.g. `<SubgroupIcon />` on a box of dependent settings.
  * @param {import('react').ReactNode} [props.badge]          After the title, inside the toggle button, so not interactive: `<PlanBadge tone="outline" lock plan="PRO" />` without `onClick`.
  * @param {Function}                  [props.onReset]        Shows the reset dot; render it only while the section has changes.
  * @param {string}                    [props.resetLabel]     Required with `onReset` ("Reset Lightbox to defaults").
@@ -43,6 +44,7 @@ export function AccordionSection({
 	title,
 	open,
 	onOpenChange,
+	icon = null,
 	badge = null,
 	onReset,
 	resetLabel = '',
@@ -62,6 +64,14 @@ export function AccordionSection({
 				.join(' ')}
 		>
 			<div className="modula-admin-accordion__head">
+				{icon ? (
+					<span
+						className="modula-admin-accordion__icon"
+						aria-hidden="true"
+					>
+						{icon}
+					</span>
+				) : null}
 				{onReset ? (
 					<ResetButton label={resetLabel} onReset={onReset} />
 				) : null}

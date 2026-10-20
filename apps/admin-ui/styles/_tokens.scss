@@ -41,6 +41,11 @@ $root-class: 'modula-admin-ui';
 	// The search field rests on surface-hover, so it hovers one step darker.
 	--modula-admin-surface-hover-strong: #e4e2dc;
 	--modula-admin-surface-toast: #1f1f1c;
+	// The editor's Custom CSS code field: dark in both themes (canvas).
+	--modula-admin-code-surface: #1e1f24;
+	--modula-admin-code-ink: #abb2bf;
+	--modula-admin-code-gutter: #8a919e;
+	--modula-admin-code-caret: #fff;
 	// The selected segment, lifted off its track. Same as surface in light.
 	--modula-admin-surface-raised: #fff;
 
@@ -144,6 +149,11 @@ $root-class: 'modula-admin-ui';
 	// The canvas's dark search field hover.
 	--modula-admin-surface-hover-strong: #34332f;
 	--modula-admin-surface-toast: #f2efe8;
+	// The Custom CSS code field stays dark: the light values again.
+	--modula-admin-code-surface: #1e1f24;
+	--modula-admin-code-ink: #abb2bf;
+	--modula-admin-code-gutter: #8a919e;
+	--modula-admin-code-caret: #fff;
 	--modula-admin-surface-raised: #45433e;
 
 	// Borders

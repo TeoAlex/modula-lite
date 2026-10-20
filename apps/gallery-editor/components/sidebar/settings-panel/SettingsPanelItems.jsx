@@ -5,7 +5,7 @@
  * box under its host field, whose row carries the box's reset.
  */
 import { __, sprintf } from '@wordpress/i18n';
-import { Accordion, AccordionSection, PlanBadge } from 'admin-ui';
+import { Accordion, AccordionSection, PlanBadge, SubgroupIcon } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useSettingsPanelSections } from '../../../context/SettingsPanelSectionsContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
@@ -18,6 +18,7 @@ import {
 	collectSectionResetFields,
 	findHeadlessDependents,
 	groupSectionItems,
+	isDependentsSection,
 	isSectionLocked,
 	isSectionOpen,
 	resolveSectionTitle,
@@ -214,6 +215,7 @@ export function SettingsPanelAccordionSection({
 			title={title}
 			open={open}
 			onOpenChange={(next) => setSectionOpen(key, next)}
+			icon={isDependentsSection(section) ? <SubgroupIcon /> : null}
 			badge={locked ? <PlanBadge tone="outline" lock plan="PRO" /> : null}
 			{...(isDirty
 				? {

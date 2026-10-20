@@ -37,10 +37,12 @@ export { Tabs, TabList, TabPanel } from './tabs/Tabs';
 export { ExpandableRow } from './expandable-row/ExpandableRow';
 export { Matrix } from './matrix/Matrix';
 export {
+	CloseIcon,
 	DesktopIcon,
 	ExternalIcon,
 	InfoIcon,
 	PhoneIcon,
+	SubgroupIcon,
 	TabletIcon,
 	WarningIcon,
 } from './icons/icons';

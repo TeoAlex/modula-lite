@@ -8,6 +8,7 @@ import {
 	renderStringListKind,
 	renderObjectKind,
 } from './kinds/basicInputKinds';
+import { renderCssLengthKind } from './kinds/cssLengthKind';
 import { renderCustomCssTextareaKind } from './kinds/customCssTextareaKind';
 import { renderRangeKind } from './kinds/rangeKind';
 import { renderProofingSelectionRangeKind } from './kinds/proofingSelectionRangeKind';
@@ -46,6 +47,7 @@ const FIELD_CONTROL_RENDERERS = {
 	// the control is the toggle.
 	toggleWithNested: renderToggleKind,
 	text: renderTextKind,
+	cssLength: renderCssLengthKind,
 	metadataFiltersAutocomplete: renderMetadataFiltersAutocompleteKind,
 	number: renderNumberKind,
 	actionButton: renderActionButtonKind,

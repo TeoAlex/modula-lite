@@ -47,27 +47,30 @@ describe('field row layout', () => {
 		'defaultActiveFilterSelect',
 		'color',
 		'text',
+		'cssLength',
 		'number',
 		'positionGrid',
+		'mediaAttachment',
 	])('draws %s as a row', (kind) => {
 		expect(fieldRowLayout(fieldOfKind(kind))).toBe('row');
 	});
 
-	test.each(['range', 'tuple3', 'proofingSelectionRange'])(
-		'draws %s as a slider',
-		(kind) => {
-			expect(fieldRowLayout(fieldOfKind(kind))).toBe('slider');
-		}
-	);
+	// The code editor too: its scope chip sits on the label line.
+	test.each([
+		'range',
+		'tuple3',
+		'proofingSelectionRange',
+		'customCssTextarea',
+	])('draws %s as a slider', (kind) => {
+		expect(fieldRowLayout(fieldOfKind(kind))).toBe('slider');
+	});
 
 	test.each([
 		'segmentedEnum',
 		'watermarkApplyScope',
 		'textarea',
-		'customCssTextarea',
 		'filterNameList',
 		'dimensions',
-		'mediaAttachment',
 	])('draws %s as a column', (kind) => {
 		expect(fieldRowLayout(fieldOfKind(kind))).toBe('column');
 	});

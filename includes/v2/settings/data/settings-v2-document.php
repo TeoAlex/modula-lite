@@ -154,6 +154,10 @@ return array(
 				'default'           => '100%',
 				'editorLabel'       => 'Gallery width',
 				'editorDescription' => 'How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.',
+				'editorControl'     =>
+				array(
+					'kind' => 'cssLength',
+				),
 			),
 			'alignment'      =>
 			array(
@@ -3391,8 +3395,7 @@ return array(
 				),
 				'editorControl'    =>
 				array(
-					'kind'      => 'positionGrid',
-					'ariaLabel' => 'Where the filter bar sits',
+					'kind' => 'select',
 				),
 			),
 			'filterTextAlignment'         =>

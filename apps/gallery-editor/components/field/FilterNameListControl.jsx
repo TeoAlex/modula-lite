@@ -1,5 +1,6 @@
 /**
- * Gallery filter names as chips (count + dismiss) with add affordance.
+ * Gallery filter names as chips (rename, count, remove), then a "New
+ * filter" field and Add (canvas).
  */
 
 import { asGalleryItemList } from 'gallery-shared/preview';
@@ -52,10 +53,11 @@ export default function FilterNameListControl({
 	help,
 }) {
 	const list = normalizeFilterList(value);
-	const showEmptyState = isEmptyFilterList(list);
+	const hasFilters = !isEmptyFilterList(list);
 	const [editingIndex, setEditingIndex] = useState(
 		/** @type {number|null} */ (null)
 	);
+	const [draft, setDraft] = useState('');
 
 	const previewItems = usePreviewReduxStoreItems();
 	const editorConfig = getModulaSettingsEditorConfig();
@@ -123,10 +125,18 @@ export default function FilterNameListControl({
 		commit(next, { syncImages: false });
 	};
 
-	const addRow = () => {
-		const next = [...list, ''];
-		commit(next, { syncImages: false });
-		setEditingIndex(next.length - 1);
+	// A blank or repeated name cannot be added: Add stays disabled and the
+	// draft stays to fix.
+	const draftName = draft.trim();
+	const canAddDraft =
+		draftName !== '' &&
+		!normalizeGalleryFilterNames(list).includes(draftName);
+	const addDraft = () => {
+		if (!canAddDraft) {
+			return;
+		}
+		commit([...list, draftName], { syncImages: false });
+		setDraft('');
 	};
 
 	const removeAt = (index) => {
@@ -144,22 +154,7 @@ export default function FilterNameListControl({
 
 	return (
 		<div className="modula-settings-editor__filter-name-list modula-settings-editor__filter-name-list--chips">
-			{showEmptyState ? (
-				<div
-					className="modula-settings-editor__filter-name-list-empty"
-					role="status"
-				>
-					<p className="modula-settings-editor__filter-name-list-empty-title">
-						{__('No filters yet.', 'modula-best-grid-gallery')}
-					</p>
-					<p className="modula-settings-editor__filter-name-list-empty-desc">
-						{__(
-							'Add filters to let visitors narrow images by category.',
-							'modula-best-grid-gallery'
-						)}
-					</p>
-				</div>
-			) : (
+			{hasFilters ? (
 				<div
 					className="modula-settings-editor__filter-name-list-chips"
 					role="list"
@@ -275,26 +270,30 @@ export default function FilterNameListControl({
 							</span>
 						);
 					})}
-					<Button
-						variant="ghost"
-						className="modula-settings-editor__filter-name-list-add-chip"
-						disabled={disabled}
-						onClick={addRow}
-					>
-						{__('+ New filter', 'modula-best-grid-gallery')}
-					</Button>
 				</div>
-			)}
-			{showEmptyState ? (
-				<Button
-					variant="ghost"
-					className="modula-settings-editor__filter-name-list-add-chip"
-					disabled={disabled}
-					onClick={addRow}
-				>
-					{__('+ New filter', 'modula-best-grid-gallery')}
-				</Button>
 			) : null}
+			{/* Not a <form>: the metabox editor already sits in WP's post form. */}
+			<div className="modula-settings-editor__filter-name-list-add">
+				<TextInput
+					value={draft}
+					disabled={disabled}
+					aria-label={__(
+						'New filter name',
+						'modula-best-grid-gallery'
+					)}
+					placeholder={__('New filter', 'modula-best-grid-gallery')}
+					onChange={setDraft}
+					onKeyDown={(event) => {
+						if (event.key === 'Enter') {
+							event.preventDefault();
+							addDraft();
+						}
+					}}
+				/>
+				<Button disabled={disabled || !canAddDraft} onClick={addDraft}>
+					{__('Add', 'modula-best-grid-gallery')}
+				</Button>
+			</div>
 			{helperText ? (
 				<p className="modula-settings-editor__filter-name-list-help">
 					{helperText}

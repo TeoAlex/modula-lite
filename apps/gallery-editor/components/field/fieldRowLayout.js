@@ -3,9 +3,10 @@
  * canvas draws it (`HE_ROW` / `HE_ROWCOL` in the design file):
  *
  * - `row`: label left, control right, on one 52px line (toggle, select,
- *   colour, short text);
- * - `slider`: label, device switch and value box on one line, the slider
- *   under them (range and per-device values);
+ *   colour, short text, unit box, media button);
+ * - `slider`: label and the control's small parts on one line, its wide part
+ *   under them: device switch and value box over the slider (range and
+ *   per-device values), scope chip over the code editor (custom CSS);
  * - `column`: label above a control that needs the panel's width
  *   (segmented, text areas, lists, pickers).
  *
@@ -20,6 +21,7 @@ export const FIELD_ROW_LAYOUTS = {
 	toggle: 'row',
 	toggleWithNested: 'row',
 	text: 'row',
+	cssLength: 'row',
 	metadataFiltersAutocomplete: 'column',
 	number: 'row',
 	actionButton: 'column',
@@ -34,14 +36,14 @@ export const FIELD_ROW_LAYOUTS = {
 	templateLayoutSelect: 'row',
 	defaultActiveFilterSelect: 'row',
 	textarea: 'column',
-	customCssTextarea: 'column',
+	customCssTextarea: 'slider',
 	passwordWithStrength: 'column',
 	color: 'row',
 	parallaxOverlayColor: 'row',
 	tuple3: 'slider',
 	dimensions: 'column',
 	filterNameList: 'column',
-	mediaAttachment: 'column',
+	mediaAttachment: 'row',
 	mediaUrl: 'column',
 	stringList: 'column',
 	object: 'column',

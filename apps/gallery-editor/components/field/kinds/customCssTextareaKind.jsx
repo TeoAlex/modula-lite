@@ -1,13 +1,20 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, Textarea } from 'admin-ui';
+import { Button, CopyField, Textarea } from 'admin-ui';
 import { isNil } from '../../../logic/isNil';
+import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
+import { resolveGalleryAdminPostId } from '../../../utils/resolveGalleryAdminPostId';
 import ImageMetadataAiSparkleIcon from '../../image-metadata-modal/ImageMetadataAiSparkleIcon';
 import CustomCssAiModal from '../../custom-css-ai/CustomCssAiModal';
 import { ControlHelp, describedByHelp } from './ControlHelp';
 
+// The canvas editor's height: 21 lines of 20px.
+const MIN_LINES = 21;
+
 /**
- * Custom CSS textarea with AI assist button.
+ * Custom CSS as the canvas's code editor (dark, monospace, line numbers),
+ * the gallery's selector with Copy on the label line, and the AI assist
+ * button.
  *
  * @param {import('../fieldControlKinds').FieldControlContext} ctx
  */
@@ -46,20 +53,49 @@ function CustomCssTextareaField({
 }) {
 	const [aiOpen, setAiOpen] = useState(false);
 	const cssValue = isNil(value) ? '' : String(value);
+	const lineCount = cssValue.split('\n').length;
+	const galleryId = resolveGalleryAdminPostId(
+		getModulaSettingsEditorConfig()
+	);
 
 	return (
 		<div className="modula-custom-css-field">
-			<Textarea
-				id={controlId}
-				value={cssValue}
-				onChange={onChange}
-				disabled={disabled}
-				rows={8}
-				className="modula-settings-editor__code-textarea modula-custom-css-field__textarea"
-				aria-label={__('Custom CSS', 'modula-best-grid-gallery')}
-				aria-describedby={describedByHelp(controlId, help)}
-				spellCheck={false}
-			/>
+			{/* The modern shortcode's wrapper id (`#modula-{id}`). */}
+			{galleryId > 0 ? (
+				<CopyField
+					className="modula-custom-css-field__scope"
+					value={`#modula-${galleryId}`}
+					copyLabel={__(
+						'Copy the gallery selector',
+						'modula-best-grid-gallery'
+					)}
+					disabled={disabled}
+				/>
+			) : null}
+			<div className="modula-custom-css-field__editor">
+				<div
+					className="modula-custom-css-field__gutter"
+					aria-hidden="true"
+				>
+					{Array.from({ length: lineCount }, (_, index) => (
+						<span key={index}>{index + 1}</span>
+					))}
+				</div>
+				{/* Lines do not wrap, so each stays beside its number. */}
+				<Textarea
+					id={controlId}
+					value={cssValue}
+					onChange={onChange}
+					disabled={disabled}
+					rows={Math.max(lineCount, MIN_LINES)}
+					wrap="off"
+					className="modula-custom-css-field__textarea"
+					aria-describedby={describedByHelp(controlId, help)}
+					spellCheck={false}
+					autoCapitalize="off"
+					autoComplete="off"
+				/>
+			</div>
 			<div className="modula-custom-css-field__toolbar">
 				<Button
 					disabled={disabled}

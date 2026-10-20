@@ -425,6 +425,12 @@ $settings-panel-scroll-inset: $mod-space-8;
 			width: 150px;
 		}
 
+		// The unit box ("100 %") is the canvas's 86px value box.
+		.modula-admin-field:has(> .modula-settings-editor__css-length) {
+			width: 86px;
+			min-width: 0;
+		}
+
 		.modula-settings-editor__position-grid {
 			align-items: flex-end;
 		}
@@ -475,6 +481,23 @@ $settings-panel-scroll-inset: $mod-space-8;
 		}
 
 		@include panel-slider-parts(3);
+
+		// Custom CSS: the selector chip on the label line, the code field
+		// and the AI button under it.
+		.modula-custom-css-field {
+			display: contents;
+		}
+
+		.modula-custom-css-field__scope {
+			grid-column: 3;
+			grid-row: 1;
+		}
+
+		.modula-custom-css-field__editor,
+		.modula-custom-css-field__toolbar,
+		.modula-custom-css-field .modula-settings-editor__field-help {
+			grid-column: 1 / -1;
+		}
 	}
 
 	// A per-device row: the title line (title, reset, device switch), the

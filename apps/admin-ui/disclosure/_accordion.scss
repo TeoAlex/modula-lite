@@ -23,6 +23,17 @@
 	}
 }
 
+.modula-admin-accordion__icon {
+	display: flex;
+	flex-shrink: 0;
+	color: var(--modula-admin-ink-soft);
+
+	svg {
+		width: 15px;
+		height: 15px;
+	}
+}
+
 .modula-admin-accordion__heading {
 	flex-grow: 1;
 	min-width: 0;

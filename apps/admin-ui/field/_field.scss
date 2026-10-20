@@ -52,8 +52,7 @@
 	background-repeat: no-repeat;
 }
 
-// The unit menu after a number: plain dotted-underlined text, with
-// wp-admin's select chrome and arrow removed.
+// The unit menu's button after a number: plain dotted-underlined text.
 .modula-admin-unit-select {
 	min-height: 24px;
 	margin: 0;
@@ -63,12 +62,12 @@
 	background: none;
 	box-shadow: none;
 	color: var(--modula-admin-ink-soft);
+	font-family: inherit;
 	font-size: var(--modula-admin-text-control);
 	line-height: 1.4;
 	text-decoration: underline dotted;
 	text-underline-offset: 3px;
 	cursor: pointer;
-	appearance: none;
 
 	&:focus {
 		box-shadow: none;

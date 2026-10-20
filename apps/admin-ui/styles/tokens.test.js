@@ -95,6 +95,8 @@ const TEXT_PAIRS = [
 	['warning-ink', 'warning-surface'],
 	['connected', 'surface'],
 	['plan-ink', 'plan-surface'],
+	['code-ink', 'code-surface'],
+	['code-gutter', 'code-surface'],
 ];
 
 describe('admin-ui light and dark tokens', () => {

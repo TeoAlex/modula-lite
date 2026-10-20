@@ -27,7 +27,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Checkbox` | Native checkbox; `bordered` for the chip style |
 | `Segmented` | One-of-several pressed buttons; name the group. An option's `count` follows its label, as "(24)"; an option with an `icon` shows only the icon, named by its label (device switch: `DesktopIcon`, `TabletIcon`, `PhoneIcon`) |
 | `TextInput`, `Select`, `Textarea` | Fields with an `error` message wired to `aria-describedby` |
-| `UnitInput` | Typed number and a unit menu in one field (gallery width); `unitLabel` names the menu |
+| `UnitInput` | Typed number and a unit menu in one field (gallery width); `unitLabel` names the menu. The unit is a menu button (`Menu`), never a native select |
 | `Button` | `primary`, `secondary`, `ghost` (plain text action), `danger`, `link` (underlined text action); `href` renders a link |
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |
 | `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
@@ -53,7 +53,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `ResetButton` | The reset dot: marks a change and becomes a cross on hover or focus; `label` names it ("Reset Lightbox to defaults") |
 | `Popover` | Panel anchored under its trigger (`trigger` receives the props to spread on the button), or above it with `side="top"` (a trigger at the window's foot). Focus moves in; Escape closes and returns focus; a click outside or Tab closes. `usePopoverClose` closes it from inside |
 | `Menu`, `MenuGroup`, `MenuItem` | Menu button's menu on `Popover` (passes `align` and `side`): arrow keys, Home and End; an item with `checked` is a `menuitemradio`; choosing closes and returns focus |
-| `Accordion`, `AccordionSection` | "More settings" sections that expand in place: heading button (`aria-expanded`) with title, `badge` and chevron; `onReset` adds the reset dot beside it |
+| `Accordion`, `AccordionSection` | "More settings" sections that expand in place: heading button (`aria-expanded`) with title, `badge` and chevron; `onReset` adds the reset dot beside it; `icon` puts a decorative icon first in the header (`SubgroupIcon`, the ↳ of a box of dependent settings) |
 | `PositionPad` | Nine places on an image (watermark position) as a radio group; arrow keys move and choose, the `mark` sits in the chosen place; an unknown value checks no place |
 | `Notice` | Tinted message inside a card: `warning` (amber) or `error` |
 | `Steps` | Numbered instructions; each child is one step |

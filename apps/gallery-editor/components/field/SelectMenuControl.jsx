@@ -1,12 +1,12 @@
 /**
  * A select drawn as a menu button: grouped options with icons and lock
  * hints, on admin-ui's Menu. Every select in the settings panel uses it.
- * The trigger looks like admin-ui's Select; choosing an option closes the
- * menu and returns focus to it.
+ * The trigger looks like the canvas's native select: a filled ▾ caret, as
+ * wide as its longest option (rows clamp it to 150–190px). Choosing an
+ * option closes the menu and returns focus to it.
  */
 import { Fragment, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Icon, chevronDown } from '@wordpress/icons';
 import { Menu, MenuGroup, MenuItem } from 'admin-ui';
 
 /**
@@ -67,6 +67,13 @@ export default function SelectMenuControl({
 		current?.label ||
 		placeholder ||
 		__('Select option', 'modula-best-grid-gallery');
+	const optionLabels = [
+		...new Set(
+			visibleGroups.flatMap((group) =>
+				group.options.map((option) => option.label)
+			)
+		),
+	];
 
 	const renderItem = (option) => (
 		<MenuItem
@@ -120,14 +127,32 @@ export default function SelectMenuControl({
 								{current.icon}
 							</span>
 						) : null}
+						{/* Every label sits in one grid cell, so the trigger is as
+						wide as the longest option, like a native select. */}
 						<span className="modula-settings-editor__select-menu-value">
-							{currentLabel}
+							<span className="modula-settings-editor__select-menu-current">
+								{currentLabel}
+							</span>
+							{optionLabels.map((optionLabel) => (
+								<span
+									key={optionLabel}
+									className="modula-settings-editor__select-menu-sizer"
+									aria-hidden="true"
+								>
+									{optionLabel}
+								</span>
+							))}
 						</span>
-						<Icon
-							icon={chevronDown}
-							size={18}
-							className="modula-settings-editor__select-menu-chevron"
-						/>
+						<svg
+							className="modula-settings-editor__select-menu-caret"
+							width="10"
+							height="5"
+							viewBox="0 0 10 5"
+							aria-hidden="true"
+							focusable="false"
+						>
+							<path d="M0 0h10L5 5z" />
+						</svg>
 					</button>
 				)}
 			>

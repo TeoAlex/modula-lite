@@ -78,6 +78,18 @@ export function isSectionOpen(openSections, key, section) {
 	if (typeof section.defaultOpen === 'boolean') {
 		return section.defaultOpen;
 	}
+	return isDependentsSection(section);
+}
+
+/**
+ * A section of dependents hangs under the setting it depends on
+ * (`nestedUnder`): it opens by default, and its header shows ↳ (canvas
+ * "↳ On phones and tablets").
+ *
+ * @param {Object} section Navigation `drill`.
+ * @return {boolean} Whether it holds the dependents of a host setting.
+ */
+export function isDependentsSection(section) {
 	return typeof section.nestedUnder === 'string';
 }
 
@@ -217,7 +229,7 @@ export function findHeadlessDependents(items) {
 		if (
 			entry?.type === 'drill' &&
 			entry.headless === true &&
-			typeof entry.nestedUnder === 'string'
+			isDependentsSection(entry)
 		) {
 			byHost.set(entry.nestedUnder, entry);
 		}
