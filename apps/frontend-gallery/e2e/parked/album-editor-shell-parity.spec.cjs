@@ -36,15 +36,16 @@ test.skip(mode !== 'pro', 'The Albums editor is a Compatible Pro feature.');
  */
 const ALBUM_CONVERGED_REGIONS = [
 	'topbar',
-	'topbarLeft',
-	'topbarRight',
 	'back',
 	'backLabel',
-	'title',
-	'titleInput',
+	'historyColumn',
+	'historyTrigger',
 	'saveStatus',
-	'shortcodeChip',
-	'shortcodeText',
+	'undoRedo',
+	'title',
+	'titleHeading',
+	'rename',
+	'embedTrigger',
 	'statusMenu',
 	'statusTrigger',
 	'statusDot',
@@ -56,20 +57,14 @@ const ALBUM_CONVERGED_REGIONS = [
 	'addSplit',
 	'stage',
 	'frame',
-	'statusBar',
-	'statusBarFacts',
-	'statusBarHistory',
 	'workspace',
 	'sidebar',
 	'rail',
 	'railItem',
 	'railFooter',
-	'railHelp',
-	'appearanceToggle',
 	'settingsColumn',
 	'panelHeader',
 	'panelTitle',
-	'drillRow',
 ];
 
 /**
@@ -79,25 +74,19 @@ const ALBUM_CONVERGED_REGIONS = [
  * @type {Record<string, string[]>}
  */
 const COPY_DEPENDENT_GEOMETRY = {
-	topbarLeft: ['x', 'y', 'height'],
-	topbarRight: ['y', 'height'],
 	back: ['x', 'y', 'height'],
 	backLabel: ['x', 'y', 'height'],
 	title: ['y', 'height'],
-	titleInput: ['y', 'height'],
+	titleHeading: ['y', 'width', 'height'],
+	rename: ['x', 'y', 'height'],
 	saveStatus: ['y', 'height'],
-	shortcodeChip: ['y', 'height'],
-	shortcodeText: ['y', 'height'],
+	embedTrigger: ['x', 'y', 'height'],
 	statusMenu: ['y', 'height'],
 	statusTrigger: ['y', 'height'],
 	statusDot: ['y', 'width', 'height'],
-	// Toolbar actions, the Add split label and status-bar facts carry document copy.
+	// Toolbar actions and the Add split label carry document copy.
 	toolbarAction: ['x', 'y', 'height'],
-	deviceSwitch: ['y', 'width', 'height'],
-	deviceButton: ['y', 'width', 'height'],
 	addSplit: ['y', 'height'],
-	statusBarFacts: ['x', 'y', 'height'],
-	statusBarHistory: ['y', 'height'],
 };
 
 /**
@@ -165,7 +154,7 @@ async function openEditor(page, url, appearance) {
 		timeout: 60000,
 	});
 	await expect(
-		page.locator(takeoverSelector('status-bar')).first()
+		page.locator(takeoverSelector('canvas-device-pill')).first()
 	).toBeVisible({ timeout: 60000 });
 	await expect(
 		page.locator(takeoverSelector('topbar-save-status')).first()
@@ -376,30 +365,38 @@ test('Editor shell parity: album top bar behavior, copy and reopen', async ({
 	expect(await back.getAttribute('href')).toBe(listUrl);
 	expect(new URL(listUrl).search).toContain('page=modula-gallery-listing');
 
+	const heading = page.getByRole('banner').getByRole('heading', { level: 1 });
+	const rename = page.getByRole('button', { name: 'Rename album' });
 	const title = page.getByRole('textbox', { name: 'Album title' });
-	await expect(title).toHaveAttribute('placeholder', 'Untitled album');
-	await expect(
-		page.getByRole('button', { name: 'Edit album title' })
-	).toBeAttached();
+	await expect(rename).toBeVisible();
 
-	await page.getByRole('button', { name: 'Copy album shortcode' }).click();
-	await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-	expect(
-		await page.evaluate(() => window.navigator.clipboard.readText())
-	).toBe(`[modula-album id="${album.id}"]`);
+	const readClipboard = () =>
+		page.evaluate(() => window.navigator.clipboard.readText());
+	await page.getByRole('button', { name: 'Embed', exact: true }).click();
+	const embed = page.getByRole('dialog', { name: 'Embed this album' });
+	await embed.getByRole('button', { name: 'Copy album shortcode' }).click();
+	await expect(embed.getByRole('status').first()).toHaveText('Copied');
+	expect(await readClipboard()).toBe(`[modula-album id="${album.id}"]`);
+	await embed.getByRole('button', { name: 'Copy PHP code' }).click();
+	expect(await readClipboard()).toBe(
+		`<?php echo do_shortcode( '[modula-album id="${album.id}"]' ); ?>`
+	);
+	await page.keyboard.press('Escape');
+	await expect(embed).toBeHidden();
 
 	await expectStatusMenuKeyboard(page, {
 		status: 'publish',
 		label: 'Published',
 	});
 
-	const originalTitle = await title.inputValue();
+	const originalTitle = (await heading.textContent()).trim();
 	const originalStatus = await page
 		.getByTestId('editor-document-status')
 		.getAttribute('data-status');
 	const renamed = `${originalTitle} (renamed)`;
 	try {
 		// Rename with Enter and change status, then reopen.
+		await rename.click();
 		await title.fill(renamed);
 		await title.press('Enter');
 		await expectSaved(page);
@@ -411,9 +408,7 @@ test('Editor shell parity: album top bar behavior, copy and reopen', async ({
 
 		await page.reload();
 		await expectSaved(page);
-		await expect(
-			page.getByRole('textbox', { name: 'Album title' })
-		).toHaveValue(renamed);
+		await expect(heading).toHaveText(renamed);
 		await expect(
 			page.getByTestId('editor-document-status')
 		).toHaveAttribute('data-status', 'private');
@@ -764,7 +759,6 @@ test('Editor shell parity: the Albums editor translates shared shell strings', a
 	await context.setExtraHTTPHeaders({
 		'X-Modula-E2E-Shell-Translations': process.env.MODULA_E2E_RUN,
 	});
-	const docs = page.getByRole('link', { name: 'Documentation (E2E)' });
 	const statusTrigger = page
 		.getByTestId('editor-document-status')
 		.getByRole('button', { name: 'Status (E2E)' });
@@ -772,8 +766,6 @@ test('Editor shell parity: the Albums editor translates shared shell strings', a
 	// The gallery editor proves the fixture; the album must read the same strings.
 	for (const url of [gallery.editor, album.editor]) {
 		await openEditor(page, url, 'light');
-		await expect(docs).toBeVisible();
-		await expect(docs).toContainText('Help (E2E)');
 		await expect(statusTrigger).toBeVisible();
 	}
 });

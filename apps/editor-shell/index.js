@@ -13,15 +13,12 @@ export { default as SidebarRailNav } from './sidebar/SidebarRailNav';
 export { default as SidebarRailFooter } from './sidebar/SidebarRailFooter';
 export { default as SettingsPanelHeader } from './sidebar/SettingsPanelHeader';
 export { default as ItemEditPanelHeader } from './sidebar/ItemEditPanelHeader';
-export { default as SettingsPanelExitRow } from './sidebar/SettingsPanelExitRow';
 export { default as HubDrillRow } from './sidebar/HubDrillRow';
 export { default as CanvasToolbar } from './canvas/CanvasToolbar';
 export { default as CanvasToolbarActionButton } from './canvas/CanvasToolbarActionButton';
 export { default as AddSplit } from './canvas/AddSplit';
 export { default as CanvasEmptyState } from './canvas/CanvasEmptyState';
 export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
-// Albums (Pro) only, until ticket 16; see the shim.
-export { default as StatusBar } from './compat/AlbumsStatusBarShim';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
 export { useTakeoverToast } from './toast/TakeoverToast';
 export { default as AppearanceToggle } from './appearance/AppearanceToggle';
