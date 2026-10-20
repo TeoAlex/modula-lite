@@ -49,10 +49,20 @@ return array(
 			'navHelp'          => 'Keeping your photos yours',
 			'panelDescription' => 'How hard it is to take an image out of this gallery.',
 		),
-		'advanced'    =>
+		'instagram'   =>
 		array(
-			'navHelp'          => 'Speed, integrations, extras',
-			'panelDescription' => 'Performance, integrations and technical options.',
+			'navHelp'          => 'Photos from an Instagram account',
+			'panelDescription' => 'Bring the photos from an Instagram account into this gallery.',
+		),
+		'proofing'    =>
+		array(
+			'navHelp'          => 'Clients pick their favourites',
+			'panelDescription' => 'Let clients pick their favourite images.',
+		),
+		'video'       =>
+		array(
+			'navHelp'          => 'If the gallery holds videos',
+			'panelDescription' => 'Applies to the video items in this gallery.',
 		),
 		'css'         =>
 		array(
@@ -80,7 +90,6 @@ return array(
 		'Filter bar'             => 'Where the bar sits, how it looks, and how it behaves on phones',
 		'Page size & navigation' => 'Images per page, scroll or load more, and control styling',
 		'Captions'               => 'Titles, captions, and where they sit on the image',
-		'Video'                  => 'Playback, play icon, and hover preview for the videos in this gallery.',
 		'Hover effects'          => 'Presets and motion for image hover',
 		'Loading effects'        => 'Scale, rotate, and slide when images load',
 		'Download'               => 'What visitors can take, the gallery button, and zip name',
@@ -92,7 +101,8 @@ return array(
 		'Image licensing'        => 'States what people may do with these images',
 		'EXIF'                   => 'Read from the file and shown under the image in the lightbox.',
 		'Photo links'            => 'Share a URL that opens one image in this gallery.',
-		'Instagram'              => 'Connect an account and keep this gallery in sync.',
+		'Proofing'               => 'Selection limits, notifications, and the messages clients see',
+		'Play icon'              => 'The mark that tells a visitor a tile is a video, not a photo.',
 		'Speed Up'               => 'Lazy load and image compression for faster pages.',
 		'Presets'                => 'Save these settings and reuse them on new galleries.',
 	),

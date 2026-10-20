@@ -9,22 +9,28 @@
 
 return array(
 	'categoryIntros'     => array(
-		'layout'      => 'Control gallery structure, spacing, captions, and responsive behavior.',
-		'lightbox'    => 'Control how images open and behave in the lightbox experience.',
+		'layout'      => 'Control gallery structure, spacing, captions, responsive behavior, speed, and presets.',
+		'lightbox'    => 'Control how images open and behave in the lightbox, including EXIF and links to one photo.',
 		'filters'     => 'Manage filter labels, appearance, and mobile behavior.',
+		'motion'      => 'Hover effects, the cursor, and the effects that play as the gallery loads.',
 		'interaction' => 'Configure downloads, social sharing, and visitor comments.',
 		'protection'  => 'Watermark, password protection, licensing, and image guardian.',
-		'advanced'    => 'EXIF, performance, integrations and technical options.',
+		'instagram'   => 'Bring the photos from an Instagram account into this gallery.',
+		'proofing'    => 'Let clients pick their favourite images.',
 		'video'       => 'Video playback, play icons, and in-gallery preview settings.',
+		'css'         => 'Custom CSS for this gallery.',
 	),
 	'categoryNavHelp'    => array(
 		'layout'      => 'Structure and image sizing',
 		'lightbox'    => 'Image viewing experience',
 		'filters'     => 'Filter bar and sorting options',
+		'motion'      => 'Hover and load effects',
 		'interaction' => 'Downloads, sharing, and comments',
 		'protection'  => 'Right-click, copy and security',
-		'advanced'    => 'Tools to optimize your gallery',
+		'instagram'   => 'Photos from an Instagram account',
+		'proofing'    => 'Clients pick their favourites',
 		'video'       => 'Playback and in-gallery preview',
+		'css'         => 'Custom CSS',
 	),
 	'sectionIntros'      => array(
 		'layout::Gallery type'           => 'Pick the overall layout for this gallery. The options below change depending on what you select here.',

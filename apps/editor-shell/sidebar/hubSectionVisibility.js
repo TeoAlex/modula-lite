@@ -14,7 +14,6 @@
  * @property {(field: object, groupedValues: Record<string, Record<string, unknown>>) => boolean}    isFieldVisible        Field gate (Lite/Pro, `visibleWhen`).
  * @property {(groupedPath: string) => object|null|undefined}                                        getFieldByGroupedPath Enriched field for a grouped path.
  * @property {(section: object, groupedValues: Record<string, Record<string, unknown>>) => string[]} getDrillPaths         Grouped paths a drill section opens.
- * @property {(section: object) => boolean}                                                          [isSectionAllowed]    Entitlement gate on the section itself (e.g. `requiresExtension`); allows all when omitted.
  */
 
 /**
@@ -35,24 +34,7 @@ export function createHubSectionVisibility({
 	isFieldVisible,
 	getFieldByGroupedPath,
 	getDrillPaths,
-	isSectionAllowed = () => true,
 }) {
-	/**
-	 * @param {Object}                                  section
-	 * @param {Record<string, Record<string, unknown>>} groupedValues
-	 * @return {boolean} False when the section's own `visibleWhen` or entitlement gate hides it.
-	 */
-	function sectionOwnRulesAllow(section, groupedValues) {
-		if (
-			section.visibleWhen &&
-			typeof section.visibleWhen === 'object' &&
-			!evaluateWhen(section.visibleWhen, groupedValues)
-		) {
-			return false;
-		}
-		return isSectionAllowed(section);
-	}
-
 	/**
 	 * @param {object|null|undefined} field
 	 * @return {boolean} True for section headings.
@@ -136,7 +118,11 @@ export function createHubSectionVisibility({
 		if (!section || typeof section !== 'object') {
 			return false;
 		}
-		if (!sectionOwnRulesAllow(section, groupedValues)) {
+		if (
+			section.visibleWhen &&
+			typeof section.visibleWhen === 'object' &&
+			!evaluateWhen(section.visibleWhen, groupedValues)
+		) {
 			return false;
 		}
 		if (hubDrillHasUpsellFallback(section)) {
@@ -155,7 +141,11 @@ export function createHubSectionVisibility({
 		if (!section || typeof section !== 'object') {
 			return false;
 		}
-		if (!sectionOwnRulesAllow(section, groupedValues)) {
+		if (
+			section.visibleWhen &&
+			typeof section.visibleWhen === 'object' &&
+			!evaluateWhen(section.visibleWhen, groupedValues)
+		) {
 			return false;
 		}
 

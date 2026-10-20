@@ -7,13 +7,15 @@
  */
 import {
 	brush,
+	check,
 	code,
 	grid,
 	image,
 	link,
-	settings,
+	people,
 	shield,
 	tag,
+	video,
 } from '@wordpress/icons';
 
 export const TAKEOVER_CATEGORY_ICONS = {
@@ -24,6 +26,9 @@ export const TAKEOVER_CATEGORY_ICONS = {
 	motion: brush,
 	interaction: link,
 	protection: shield,
-	advanced: settings,
+	// @wordpress/icons has no Instagram glyph; `people` reads as an account.
+	instagram: people,
+	proofing: check,
+	video,
 	css: code,
 };

@@ -1,6 +1,6 @@
 /**
  * Seam: Video max-height lives in the Layout hub next to width and alignment
- * (Video type only), not in the Video section.
+ * (Video type only), not in the Video category.
  *
  * @jest-environment node
  */
@@ -15,9 +15,12 @@ const layoutSections =
 const hubPaths = (layoutSections.find((s) => s.id === 'hub')?.items ?? [])
 	.filter((s) => s.type === 'field')
 	.map((s) => s.groupedPath);
-const videoSection = layoutSections
-	.find((s) => s.id === 'more')
-	?.items?.find((s) => s.id === 'video');
+const videoCategory = SETTINGS_EDITOR_CATEGORIES.find(
+	(c) => c.name === 'video'
+);
+const videoHubItems = (videoCategory?.hubSections ?? []).flatMap(
+	(s) => s.items ?? []
+);
 
 describe('Video max-height editor surface', () => {
 	const videoValues = { general: { type: 'video' } };
@@ -40,7 +43,12 @@ describe('Video max-height editor surface', () => {
 		expect(isFieldVisible(hit.field, gridValues)).toBe(false);
 	});
 
-	it('keeps video.maxHeight out of the Video section', () => {
-		expect(videoSection?.groupedPaths).not.toContain('video.maxHeight');
+	it('keeps video.maxHeight out of the Video category', () => {
+		expect(videoHubItems.length).toBeGreaterThan(0);
+		const paths = videoHubItems.flatMap((s) => [
+			s.groupedPath,
+			...(s.groupedPaths ?? []),
+		]);
+		expect(paths).not.toContain('video.maxHeight');
 	});
 });
