@@ -28,7 +28,7 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `components/EditorSaveBar.jsx`                           | Manual save + undo/redo in metabox                                                                                    |
 | `editor-shell` `TakeoverSaveStatusProvider`              | Serializes persist tasks; owner-keyed save status shared with the Albums editor (`constants/gallerySaveOwners.js`)    |
 | `components/SettingsUndoRedoControls.jsx`                | Undo/redo UI                                                                                                          |
-| `editor-shell/status-bar/HistoryJumpControl.jsx` | Status-bar last-step → Settings history timeline popover (jump truncate + clear)                                      |
+| `editor-shell/top-bar/TopBarHistory.jsx`        | Header save state → History popover: timeline, jump (truncates redo), Clear history, Undo/Redo                        |
 | `hooks/useGallerySettingsUndoRedoShortcuts.js`           | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z                                                                                          |
 
 ## Data flow
@@ -81,7 +81,7 @@ Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped
 - [ ] Metabox: Save disabled when clean; enabled after edit; errors show in save bar
 - [ ] Takeover: autosave after edit; "Saving… / Saved" status; no lost edits on rapid changes
 - [ ] Undo/redo restores form; autosave persists undone state when debounce fires
-- [ ] Status-bar last-step opens history timeline; jump restores that snapshot and drops redo future
+- [ ] The header save state opens the History popover; jump restores that snapshot and drops redo future
 - [ ] Popover Undo/Redo keep the panel open; Clear history confirms then empties the stack
 - [ ] Light and dark resolved appearance both paint the timeline via flyout tokens
 - [ ] Invalid value blocks PATCH with client error message

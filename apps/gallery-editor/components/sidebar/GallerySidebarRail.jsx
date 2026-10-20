@@ -16,12 +16,10 @@ import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackConte
  * @param {Object}                 props
  * @param {string}                 props.activeCategory
  * @param {(name: string) => void} props.setActiveCategory
- * @param {string}                 [props.docsUrl]
  */
 export default function GallerySidebarRail({
 	activeCategory,
 	setActiveCategory,
-	docsUrl = '',
 }) {
 	const itemEdit = useGalleryItemEditSidebar();
 	const reorderSidebar = useGalleryReorderSidebar();
@@ -48,7 +46,6 @@ export default function GallerySidebarRail({
 					activeCategory={activeCategory}
 					onActiveCategoryChange={selectCategory}
 					onSelect={selectCategory}
-					docsUrl={docsUrl}
 				/>
 			}
 		>

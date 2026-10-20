@@ -5,16 +5,12 @@
 import { useMemo } from '@wordpress/element';
 import { SettingsPanelHeader } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../../constants/editorStructure';
-import {
-	getSidebarV2CategoryPanelDesc,
-	getSidebarV2DrillDescription,
-} from '../../../constants/sidebarV2Meta';
+import { getSidebarV2DrillDescription } from '../../../constants/sidebarV2Meta';
 import { useTakeoverSidebarStack } from '../../../context/TakeoverSidebarStackContext';
 import { useGalleryItemEditSidebar } from '../../../context/GalleryItemEditSidebarContext';
 import { useGalleryReorderSidebar } from '../../../context/GalleryReorderSidebarContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { resolveGalleryAdminPostId } from '../../../utils/resolveGalleryAdminPostId';
-import AdminUiScope from '../../field/AdminUiScope';
 import SettingsPanelBody from './SettingsPanelBody';
 import GalleryItemEditPanel from '../../gallery-item-edit-panel/GalleryItemEditPanel';
 import GalleryItemFocusPanel from '../../gallery-item-edit-panel/GalleryItemFocusPanel';
@@ -53,21 +49,18 @@ export default function SettingsPanel({ activeCategory, setActiveCategory }) {
 	const nestedFrameHelp = stack[stack.length - 1]?.hubHelp ?? '';
 	const isNested = stackDepth > 0;
 
-	const description = useMemo(() => {
-		if (isNested) {
-			return getSidebarV2DrillDescription(
-				nestedFrameTitle,
-				nestedFrameHelp
-			);
-		}
-		if (!category) {
-			return '';
-		}
-		return getSidebarV2CategoryPanelDesc(
-			category.name,
-			category.description
-		);
-	}, [category, isNested, nestedFrameTitle, nestedFrameHelp]);
+	// The category itself has no description header (canvas); a drill
+	// sub-screen keeps its help until the panel becomes accordions.
+	const description = useMemo(
+		() =>
+			isNested
+				? getSidebarV2DrillDescription(
+						nestedFrameTitle,
+						nestedFrameHelp
+					)
+				: '',
+		[isNested, nestedFrameTitle, nestedFrameHelp]
+	);
 
 	if (reorderSidebar?.isOpen && galleryId) {
 		return <GalleryReorderPanel galleryId={galleryId} />;
@@ -127,12 +120,10 @@ export default function SettingsPanel({ activeCategory, setActiveCategory }) {
 				}}
 			/>
 			<div className="modula-settings-panel__scroll">
-				<AdminUiScope>
-					<SettingsPanelBody
-						category={category}
-						onExitCategory={setActiveCategory}
-					/>
-				</AdminUiScope>
+				<SettingsPanelBody
+					category={category}
+					onExitCategory={setActiveCategory}
+				/>
 			</div>
 		</div>
 	);

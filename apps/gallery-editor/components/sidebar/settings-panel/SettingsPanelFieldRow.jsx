@@ -4,6 +4,7 @@
  * toggle, select, segmented, colour and position rows only choose the layout
  * and how a change is written.
  */
+import { AdminUiScope } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { validateFieldValue } from '../../../logic/validateFieldValue';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
@@ -13,7 +14,6 @@ import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
-import AdminUiScope from '../../field/AdminUiScope';
 import FieldControl from '../../field/FieldControl';
 import { fieldControlId } from '../../field/fieldControlId';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';

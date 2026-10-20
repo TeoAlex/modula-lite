@@ -2,6 +2,7 @@
  * Redesign settings panel — drill row (label · value · chevron).
  */
 import { Icon, chevronRight } from '@wordpress/icons';
+import { AdminUiScope } from 'editor-shell';
 import { useTakeoverSidebarStack } from '../../../context/TakeoverSidebarStackContext';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { getEnrichedFieldByGroupedPath } from '../../../data/formSchema';
@@ -11,7 +12,6 @@ import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
-import AdminUiScope from '../../field/AdminUiScope';
 import SchemaFieldDirtyChrome from '../../schema/SchemaFieldDirtyChrome';
 import DrillValueSummary from './DrillValueSummary';
 import { shouldShowDrillRowValueSummary } from './drillRowValueSummaryVisibility';

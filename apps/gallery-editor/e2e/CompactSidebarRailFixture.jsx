@@ -2,7 +2,7 @@
  * Isolated Gallery editor takeover rail for browser geometry checks.
  */
 import { useState } from '@wordpress/element';
-import { SettingsEditorAppearanceProvider } from 'editor-shell';
+import { AdminUiScope, SettingsEditorAppearanceProvider } from 'editor-shell';
 import { GallerySettingsFormProvider } from '../form/GallerySettingsFormContext';
 import TakeoverSidebarNavV2 from '../components/sidebar/TakeoverSidebarNavV2';
 import '../styles/takeover.scss';
@@ -21,13 +21,7 @@ const form = {
 	},
 };
 
-/**
- * @param {Object} props
- * @param {string} [props.docsUrl]
- */
-export default function CompactSidebarRailFixture({
-	docsUrl = 'https://modula.test/docs',
-}) {
+export default function CompactSidebarRailFixture() {
 	const [activeCategory, setActiveCategory] = useState('layout');
 
 	return (
@@ -39,29 +33,32 @@ export default function CompactSidebarRailFixture({
 				>
 					<div className="modula-takeover__shell modula-takeover__shell--redesign-sidebar">
 						<div className="modula-takeover__workspace">
-							<aside
-								className="modula-takeover__sidebar modula-takeover__sidebar--v2"
-								aria-label="Settings"
-							>
-								<div className="modula-takeover__sidebar-body modula-takeover__sidebar-body--v2">
-									<div className="modula-takeover__sidebar-v2-columns">
-										<div className="modula-takeover__sidebar-v2-nav-column">
-											<TakeoverSidebarNavV2
-												activeCategory={activeCategory}
-												onActiveCategoryChange={
-													setActiveCategory
-												}
-												onSelect={setActiveCategory}
-												docsUrl={docsUrl}
+							<AdminUiScope>
+								<aside
+									className="modula-takeover__sidebar modula-takeover__sidebar--v2"
+									aria-label="Settings"
+								>
+									<div className="modula-takeover__sidebar-body modula-takeover__sidebar-body--v2">
+										<div className="modula-takeover__sidebar-v2-columns">
+											<div className="modula-takeover__sidebar-v2-nav-column">
+												<TakeoverSidebarNavV2
+													activeCategory={
+														activeCategory
+													}
+													onActiveCategoryChange={
+														setActiveCategory
+													}
+													onSelect={setActiveCategory}
+												/>
+											</div>
+											<div
+												className="modula-takeover__sidebar-v2-settings-column"
+												data-testid="settings-panel-slot"
 											/>
 										</div>
-										<div
-											className="modula-takeover__sidebar-v2-settings-column"
-											data-testid="settings-panel-slot"
-										/>
 									</div>
-								</div>
-							</aside>
+								</aside>
+							</AdminUiScope>
 							<div
 								className="modula-takeover__canvas-column"
 								data-testid="editor-canvas"

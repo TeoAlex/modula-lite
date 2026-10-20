@@ -35,7 +35,7 @@ async function openEditor(page, url, appearance) {
 		timeout: 60000,
 	});
 	await expect(
-		page.locator(takeoverSelector('status-bar')).first()
+		page.locator(takeoverSelector('canvas-device-pill')).first()
 	).toBeVisible({ timeout: 60000 });
 	await expect(
 		page.locator(takeoverSelector('topbar-save-status')).first()
@@ -114,18 +114,60 @@ for (const appearance of APPEARANCES) {
 			'addSplit',
 			'stage',
 			'frame',
-			'statusBar',
 		]) {
 			expect(capture[key], `gallery region ${key}`).toBeTruthy();
 		}
 
-		// The header column above the settings panel spans the panel exactly.
-		const { historyColumn, settingsColumn } = capture;
+		// The header column above the settings panel spans the panel exactly,
+		// and the canvas starts under the header's third column.
+		const {
+			historyColumn,
+			settingsColumn,
+			canvasColumn,
+			stage,
+			previewColumn,
+			deviceSwitch,
+		} = capture;
 		expect(
 			Math.abs(historyColumn.rect.x - settingsColumn.rect.x)
 		).toBeLessThanOrEqual(1);
 		expect(
 			Math.abs(historyColumn.rect.width - settingsColumn.rect.width)
+		).toBeLessThanOrEqual(1);
+		expect(
+			Math.abs(
+				canvasColumn.rect.x -
+					(historyColumn.rect.x + historyColumn.rect.width)
+			)
+		).toBeLessThanOrEqual(1);
+
+		// No status bar, and the rail footer holds only the appearance menu.
+		await expect(page.locator(takeoverSelector('status-bar'))).toHaveCount(
+			0
+		);
+		const railFooter = page.locator(
+			takeoverSelector('sidebar-rail-footer')
+		);
+		await expect(railFooter.getByRole('link')).toHaveCount(0);
+		await expect(railFooter.getByRole('button')).toHaveCount(1);
+
+		// The stage is the canvas's dark background in both appearances, and
+		// the device pill floats 20px above its foot, centred on the preview.
+		expect(stage.style.backgroundColor).toBe('rgb(28, 27, 25)');
+		expect(
+			Math.abs(
+				deviceSwitch.rect.x +
+					deviceSwitch.rect.width / 2 -
+					(previewColumn.rect.x + previewColumn.rect.width / 2)
+			)
+		).toBeLessThanOrEqual(1);
+		expect(
+			Math.abs(
+				previewColumn.rect.y +
+					previewColumn.rect.height -
+					(deviceSwitch.rect.y + deviceSwitch.rect.height) -
+					20
+			)
 		).toBeLessThanOrEqual(1);
 
 		if (!baselineDir) {
@@ -163,6 +205,38 @@ test('Editor shell parity: gallery top bar behavior and copy', async ({
 		status: 'publish',
 		label: 'Published',
 	});
+});
+
+test('Editor shell parity: the device pill switches the preview viewport', async ({
+	page,
+}) => {
+	await openEditor(page, gallery.editor, 'light');
+	const pill = page.getByRole('group', { name: 'Preview on' });
+	const wrap = page.locator(takeoverSelector('preview-wrap')).first();
+	const viewports = [
+		{ name: 'Tablet preview', modifier: /preview-wrap--tablet/ },
+		{ name: 'Mobile preview', modifier: /preview-wrap--mobile/ },
+		{ name: 'Desktop preview', modifier: null },
+	];
+
+	await expect(
+		pill.getByRole('button', { name: 'Desktop preview' })
+	).toHaveAttribute('aria-pressed', 'true');
+	for (const viewport of viewports) {
+		const button = pill.getByRole('button', { name: viewport.name });
+		await button.click();
+		await expect(button).toHaveAttribute('aria-pressed', 'true');
+		await expect(pill.locator('button[aria-pressed="true"]')).toHaveCount(
+			1
+		);
+		if (viewport.modifier) {
+			await expect(wrap).toHaveClass(viewport.modifier);
+		} else {
+			await expect(wrap).not.toHaveClass(/preview-wrap--(tablet|mobile)/);
+		}
+		// The frontend gallery still renders inside the frame.
+		await expect(wrap.locator('.modula-gallery').first()).toBeVisible();
+	}
 });
 
 /**

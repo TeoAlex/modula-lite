@@ -4,10 +4,11 @@
 // media summary, filter chips). Colours come from admin-ui tokens only, so
 // light and dark follow AdminUiRoot.
 
-// AdminUiScope's root never takes part in layout (see AdminUiScope.jsx).
+// AdminUiScope's root never takes part in layout (see editor-shell's
+// AdminUiScope.jsx; the metabox editor does not load the shell layout).
 // The canvas draws the editor denser than the Settings page: 32px fields,
 // full-width controls in the 400px panel.
-.modula-admin-ui.modula-settings-editor__admin-ui-scope {
+.modula-admin-ui.modula-takeover__admin-ui-scope {
 	--modula-admin-control-height: 32px;
 	--modula-admin-field-width: 100%;
 	display: contents;

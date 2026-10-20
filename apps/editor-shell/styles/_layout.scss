@@ -11,6 +11,12 @@
 	/* Accent: inherited from `.modula-takeover__app` → fixed style-kit --mod-se-accent */
 }
 
+// AdminUiScope's root (sidebar, canvas toolbar, device pill, fields) never
+// takes part in layout; tokens and type still inherit through it.
+.modula-admin-ui.modula-takeover__admin-ui-scope {
+	display: contents;
+}
+
 /* Redesign: stage beside sidebar; optional shared-ui AuxiliaryPanel column. */
 .modula-takeover__shell--redesign-topbar-only,
 .modula-takeover__shell--redesign-sidebar {
@@ -26,7 +32,11 @@
 		overflow: hidden;
 	}
 
+	/* The canvas's stage: dark in both appearances, the gallery renders on it. */
 	.modula-takeover__redesign-stage {
+		--modula-takeover-stage-bg: #{$mod-takeover-stage-bg};
+		--modula-takeover-stage-ink: #{$mod-takeover-stage-ink};
+		--modula-takeover-stage-ink-muted: #{$mod-takeover-stage-ink-muted};
 		flex: 1;
 		min-height: 0;
 		min-width: 0;
@@ -34,14 +44,17 @@
 		flex-direction: row;
 		align-items: stretch;
 		gap: $mod-takeover-canvas-gap;
-		padding: $mod-space-12 $mod-takeover-canvas-gap $mod-space-16;
+		padding: $mod-space-32;
 		box-sizing: border-box;
-		background: var(--mod-se-stage, var(--mod-se-canvas-bg, #{$mod-takeover-canvas-bg}));
-		/* Keep canvas content inside the stage so it cannot paint over the status bar. */
+		background: var(--modula-takeover-stage-bg);
+		color: var(--modula-takeover-stage-ink);
+		/* Keep canvas content inside the stage, off the toolbar. */
 		overflow: hidden;
 	}
 
+	/* Positions the device pill over the artboard. */
 	.modula-takeover__preview-column {
+		position: relative;
 		flex: 1;
 		min-width: 0;
 		min-height: 0;

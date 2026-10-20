@@ -43,7 +43,6 @@ const SHELL_REGIONS = {
 	rail: takeover('sidebar-v2-nav'),
 	railItem: takeover('sidebar-v2-nav-btn'),
 	railFooter: takeover('sidebar-rail-footer'),
-	railHelp: takeover('sidebar-rail-footer-docs'),
 	appearanceToggle: '.modula-settings-editor__appearance-toggle',
 	settingsColumn: takeover('sidebar-v2-settings-column'),
 	panelHeader: '.modula-settings-panel__header',
@@ -53,14 +52,12 @@ const SHELL_REGIONS = {
 	canvasColumn: takeover('canvas-column'),
 	toolbar: takeover('canvas-toolbar'),
 	toolbarAction: takeover('canvas-toolbar-action'),
-	deviceSwitch: takeover('canvas-toolbar-viewport'),
-	deviceButton: takeover('canvas-toolbar-viewport-btn'),
 	addSplit: takeover('preview-add-split'),
 	stage: takeover('redesign-stage'),
+	previewColumn: takeover('preview-column'),
 	frame: takeover('preview-card'),
-	statusBar: takeover('status-bar'),
-	statusBarFacts: takeover('status-bar-facts'),
-	statusBarHistory: takeover('status-bar-history'),
+	deviceSwitch: takeover('canvas-device-pill'),
+	deviceButton: takeover('canvas-device-pill-btn'),
 };
 
 /**
@@ -218,7 +215,7 @@ async function captureShellRegions(page, regions = SHELL_REGIONS) {
  * List differences between two captures for the given region keys.
  *
  * Geometry is compared with a 1px tolerance; `options.geometry` limits which
- * rect fields matter (titles and status bars legitimately differ in width when
+ * rect fields matter (titles and toolbar actions legitimately differ in width when
  * their copy differs).
  *
  * @param {Record<string, any>}      expected

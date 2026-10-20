@@ -5,6 +5,7 @@
 import { createPortal } from 'react-dom';
 import { useRef } from '@wordpress/element';
 import { useSettingsEditorAppearance } from '../appearance/SettingsEditorAppearanceContext';
+import { AdminUiScopeBoundary } from '../appearance/AdminUiScope';
 import { useModalEscapeKey } from '../hooks/useModalEscapeKey';
 import '../styles/_gallery-modal.scss';
 import GalleryModalHeader from './GalleryModalHeader';
@@ -148,7 +149,11 @@ export default function GalleryModal({
 		</div>
 	);
 
-	return createPortal(node, document.body);
+	// Leaves the shell's admin-ui scopes: fields in the modal add their own.
+	return createPortal(
+		<AdminUiScopeBoundary>{node}</AdminUiScopeBoundary>,
+		document.body
+	);
 }
 
 export { GalleryModalHeader, GalleryModalBody, GalleryModalFooter };

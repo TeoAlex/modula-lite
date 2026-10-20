@@ -1,6 +1,6 @@
 /**
  * Gallery editor takeover — gallery content for the shared takeover layout:
- * top bar, rail + settings panel, canvas toolbar, live preview, status bar.
+ * top bar, rail + settings panel, canvas toolbar, live preview, device pill.
  */
 import { useEffect, useState } from '@wordpress/element';
 import { TakeoverLayout, useTakeoverSaveStatus } from 'editor-shell';
@@ -22,7 +22,6 @@ import GallerySidebarRail from '../sidebar/GallerySidebarRail';
 import GalleryTakeoverLivePreviewLazy from '../preview/GalleryTakeoverLivePreviewLazy';
 import GalleryPreviewCanvasToolbar from '../preview/GalleryPreviewCanvasToolbar';
 import GalleryPreviewSelectionBar from '../preview/selection-bar/GalleryPreviewSelectionBar';
-import GalleryPreviewStatusBar from '../preview/GalleryPreviewStatusBar';
 import BulkEditModalLazy from '../bulk-edit/BulkEditModalLazy';
 import GalleryTakeoverTopBar from './GalleryTakeoverTopBar';
 import TakeoverSettingsAutosave from './TakeoverSettingsAutosave';
@@ -47,7 +46,6 @@ export default function GalleryTakeoverShell() {
 		/** @type {'desktop'|'tablet'|'mobile'} */ ('desktop')
 	);
 	const adminUrl = getGalleryListUrl(config);
-	const docsUrl = config.modulaDocsBaseUrl || '';
 	const {
 		liveTitle,
 		setLiveTitle,
@@ -105,6 +103,7 @@ export default function GalleryTakeoverShell() {
 			>
 				<TakeoverLayout
 					previewViewport={previewViewport}
+					onPreviewViewportChange={setPreviewViewport}
 					topBar={
 						<GalleryTakeoverTopBar
 							galleryId={galleryId}
@@ -129,7 +128,6 @@ export default function GalleryTakeoverShell() {
 						<GallerySidebarRail
 							activeCategory={activeCategory}
 							setActiveCategory={setActiveCategory}
-							docsUrl={docsUrl}
 						/>
 					}
 					toolbar={
@@ -145,10 +143,6 @@ export default function GalleryTakeoverShell() {
 									<GalleryPreviewCanvasToolbar
 										galleryId={galleryId}
 										galleryType={galleryType}
-										previewViewport={previewViewport}
-										onPreviewViewportChange={
-											setPreviewViewport
-										}
 										runPreviewItemMutation={runPersistTask}
 									/>
 									<GalleryPreviewSelectionBar
@@ -176,11 +170,6 @@ export default function GalleryTakeoverShell() {
 							filtersPreviewActive={filtersPreviewActive}
 							paginationPreviewActive={paginationPreviewActive}
 							showChrome={false}
-						/>
-					}
-					statusBar={
-						<GalleryPreviewStatusBar
-							previewViewport={previewViewport}
 						/>
 					}
 				>

@@ -1,5 +1,6 @@
 /**
- * Appearance preference menu (takeover top bar, sidebar footer, metabox header).
+ * Appearance preference menu (metabox header; the takeover rail footer has
+ * its own, on admin-ui).
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -7,11 +8,8 @@ import { Button } from '@wordpress/components';
 import { Circle, Path, SVG } from '@wordpress/primitives';
 import { useModalEscapeKey } from '../hooks/useModalEscapeKey';
 import { useSettingsEditorAppearance } from './SettingsEditorAppearanceContext';
-import {
-	APPEARANCE_DARK,
-	APPEARANCE_LIGHT,
-	APPEARANCE_SYSTEM,
-} from './settingsEditorAppearance';
+import { APPEARANCE_DARK } from './settingsEditorAppearance';
+import { APPEARANCE_PREFERENCE_CHOICES } from './appearanceChoices';
 
 const ICON_SIZE = 16;
 
@@ -60,24 +58,9 @@ const iconCheck = (
 	</SVG>
 );
 
-const PREFERENCE_CHOICES = [
-	{
-		value: APPEARANCE_LIGHT,
-		label: __('Light', 'modula-best-grid-gallery'),
-	},
-	{
-		value: APPEARANCE_DARK,
-		label: __('Dark', 'modula-best-grid-gallery'),
-	},
-	{
-		value: APPEARANCE_SYSTEM,
-		label: __('System', 'modula-best-grid-gallery'),
-	},
-];
-
 /**
- * @param {Object}                                  props
- * @param {'topbar' | 'metabox' | 'sidebar-footer'} [props.variant]
+ * @param {Object}               props
+ * @param {'topbar' | 'metabox'} [props.variant]
  */
 export default function AppearanceToggle({ variant = 'topbar' }) {
 	const { appearance, preference, setPreference } =
@@ -88,8 +71,9 @@ export default function AppearanceToggle({ variant = 'topbar' }) {
 	const icon = isDark ? iconMoon : iconSun;
 	const menuLabel = __('Appearance', 'modula-best-grid-gallery');
 	const selectedLabel =
-		PREFERENCE_CHOICES.find((choice) => choice.value === preference)
-			?.label || menuLabel;
+		APPEARANCE_PREFERENCE_CHOICES.find(
+			(choice) => choice.value === preference
+		)?.label || menuLabel;
 
 	useModalEscapeKey(isOpen, () => setIsOpen(false));
 
@@ -120,7 +104,7 @@ export default function AppearanceToggle({ variant = 'topbar' }) {
 			role="menu"
 			aria-label={menuLabel}
 		>
-			{PREFERENCE_CHOICES.map((choice) => {
+			{APPEARANCE_PREFERENCE_CHOICES.map((choice) => {
 				const isSelected = preference === choice.value;
 				return (
 					<button
@@ -173,25 +157,6 @@ export default function AppearanceToggle({ variant = 'topbar' }) {
 						{selectedLabel}
 					</span>
 				</Button>
-				{menu}
-			</div>
-		);
-	}
-
-	if (variant === 'sidebar-footer') {
-		return (
-			<div ref={wrapRef} className={wrapClassName}>
-				<Button
-					type="button"
-					variant="tertiary"
-					icon={icon}
-					iconSize={ICON_SIZE}
-					className="modula-takeover__sidebar-save-footer__icon-btn modula-settings-editor__appearance-toggle modula-settings-editor__appearance-toggle--sidebar-footer"
-					onClick={() => setIsOpen((open) => !open)}
-					aria-expanded={isOpen}
-					aria-haspopup="menu"
-					label={menuLabel}
-				/>
 				{menu}
 			</div>
 		);

@@ -7,9 +7,9 @@
 	flex: 1;
 	min-height: 0;
 	height: 100%;
-	/* Panel chrome-2: header + inter-section gaps read as grey, not empty white rows. */
-	background: var(--mod-se-chrome-2);
-	color: var(--mod-se-ink);
+	/* The panel sits in the sidebar's admin-ui scope (canvas: a white panel). */
+	background: var(--modula-admin-surface);
+	color: var(--modula-admin-ink);
 
 	/*
 	 * Compact tip cluster (option B): label text wraps; ⓘ stays first-line,

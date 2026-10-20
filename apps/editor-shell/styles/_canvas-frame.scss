@@ -1,3 +1,4 @@
+@use '../../admin-ui/styles/mixins' as admin;
 @use 'variables' as *;
 
 .modula-takeover__main {
@@ -10,7 +11,7 @@
 	outline: none;
 
 	&:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--modula-takeover-accent, #{$modula-takeover-accent});
+		box-shadow: inset 0 0 0 2px var(--modula-takeover-stage-ink, #{$mod-takeover-stage-ink});
 	}
 }
 
@@ -50,5 +51,52 @@
 @media (prefers-reduced-motion: reduce) {
 	.modula-takeover__preview-card {
 		transition: none;
+	}
+}
+
+// Device pill ("Preview on"), floating at the bottom centre of the canvas.
+// It renders in its own admin-ui scope.
+.modula-takeover__canvas-device-pill {
+	position: absolute;
+	z-index: 5;
+	bottom: 20px;
+	left: 50%;
+	display: flex;
+	align-items: center;
+	padding: 3px;
+	border-radius: 9px;
+	background: var(--modula-admin-surface-segment);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+	transform: translateX(-50%);
+}
+
+.modula-takeover__canvas-device-pill-group {
+	display: flex;
+	gap: 2px;
+}
+
+.modula-takeover__canvas-device-pill-btn {
+	@include admin.button-reset;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 34px;
+	border-radius: var(--modula-admin-radius-md);
+	color: var(--modula-admin-ink-muted);
+
+	&:hover {
+		color: var(--modula-admin-ink);
+	}
+
+	&.is-active {
+		background: var(--modula-admin-surface-raised);
+		box-shadow: var(--modula-admin-shadow-raised);
+		color: var(--modula-admin-ink);
+	}
+
+	svg {
+		display: block;
+		flex-shrink: 0;
 	}
 }

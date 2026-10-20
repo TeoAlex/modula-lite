@@ -5,8 +5,8 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { Button } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import { getGroupKeyFromGroupedPath } from '../../data/formSchema';
-import AdminUiScope from '../field/AdminUiScope';
 import SchemaFieldRow from './SchemaFieldRow';
 
 /**

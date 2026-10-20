@@ -19,9 +19,14 @@ export { default as CanvasToolbarActionButton } from './canvas/CanvasToolbarActi
 export { default as AddSplit } from './canvas/AddSplit';
 export { default as CanvasEmptyState } from './canvas/CanvasEmptyState';
 export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
-export { default as StatusBar } from './status-bar/StatusBar';
+// Albums (Pro) only, until ticket 16; see the shim.
+export { default as StatusBar } from './compat/AlbumsStatusBarShim';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
 export { default as AppearanceToggle } from './appearance/AppearanceToggle';
+export {
+	default as AdminUiScope,
+	AdminUiScopeBoundary,
+} from './appearance/AdminUiScope';
 export {
 	default as GalleryModal,
 	GalleryModalHeader,

@@ -3,10 +3,10 @@
  */
 import { __ } from '@wordpress/i18n';
 import { Button, ImagePicker } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import { useWpMediaAttachmentQuery } from '../../query/useWpMediaAttachmentQuery';
 import { buildImageMetadataPreviewChips } from '../../utils/imageMetadataPreviewMeta';
 import { bindWpMediaFrameStacking } from '../../utils/wpMediaFrameStacking';
-import AdminUiScope from './AdminUiScope';
 
 /**
  * @param {Object}              props

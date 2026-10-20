@@ -31,3 +31,16 @@
 	opacity: 0.75;
 	color: var(--mod-se-preview-ink-muted, #{$mod-takeover-text-muted});
 }
+
+// The desktop artboard has no paper: the message sits on the dark stage.
+// Tablet and mobile keep their light device frame.
+.modula-takeover__preview-wrap:not(.modula-takeover__preview-wrap--tablet):not(.modula-takeover__preview-wrap--mobile) {
+
+	.modula-takeover__live-preview-empty-state__message {
+		color: var(--modula-takeover-stage-ink, #{$mod-takeover-stage-ink});
+	}
+
+	.modula-takeover__live-preview-empty-state__hint {
+		color: var(--modula-takeover-stage-ink-muted, #{$mod-takeover-stage-ink-muted});
+	}
+}
