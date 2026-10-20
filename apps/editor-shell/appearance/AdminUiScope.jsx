@@ -1,8 +1,9 @@
 /**
- * admin-ui tokens exist only under `AdminUiRoot` (ADR 0050). Settings fields
- * render in the settings panel, the metabox editor and in Pro surfaces
+ * admin-ui tokens exist only under `AdminUiRoot` (ADR 0050). The takeover
+ * layout scopes its sidebar, canvas toolbar and device pill; settings fields
+ * also render in the metabox editor, the auxiliary panel and in Pro surfaces
  * (proofing renders the host's `SchemaFieldRow`), so each field surface wraps
- * itself in this scope: the outermost one adds the root in the editor's
+ * itself in this scope too: the outermost one adds the root in the editor's
  * appearance, nested ones add nothing.
  *
  * The root uses `display: contents`, so adding it never changes a row's
@@ -10,7 +11,7 @@
  */
 import { createContext, useContext } from '@wordpress/element';
 import { AdminUiRoot } from 'admin-ui';
-import { useSettingsEditorAppearance } from 'editor-shell';
+import { useSettingsEditorAppearance } from './SettingsEditorAppearanceContext';
 
 const AdminUiScopeContext = createContext(false);
 
@@ -28,6 +29,21 @@ export default function AdminUiScope({ children }) {
 }
 
 /**
+ * Content portalled to `document.body` leaves the scope's DOM but keeps its
+ * React context. Inside this boundary, the next scope adds its own root again.
+ *
+ * @param {Object}                    props
+ * @param {import('react').ReactNode} props.children
+ */
+export function AdminUiScopeBoundary({ children }) {
+	return (
+		<AdminUiScopeContext.Provider value={false}>
+			{children}
+		</AdminUiScopeContext.Provider>
+	);
+}
+
+/**
  * @param {Object}                    props
  * @param {import('react').ReactNode} props.children
  */
@@ -38,7 +54,7 @@ function AdminUiScopeRoot({ children }) {
 		<AdminUiScopeContext.Provider value>
 			<AdminUiRoot
 				appearance={appearance}
-				className="modula-settings-editor__admin-ui-scope"
+				className="modula-takeover__admin-ui-scope"
 			>
 				{children}
 			</AdminUiRoot>

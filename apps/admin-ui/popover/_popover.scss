@@ -26,6 +26,11 @@
 		right: 0;
 	}
 
+	&.is-side-top {
+		top: auto;
+		bottom: calc(100% + 6px);
+	}
+
 	&:focus {
 		outline: none;
 	}

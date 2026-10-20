@@ -8,7 +8,8 @@ no runtime dependency on the gallery editor bundle.
 
 The shell never inspects the document kind. Each editor passes its own copy,
 URLs, embed rows, statuses, save state, undo stack and history wording, toolbar
-actions, Add split menu, canvas body and status-bar facts as inputs.
+actions, Add split menu, canvas body and preview viewport as inputs. There is no
+status bar.
 
 ## Entry points
 
@@ -24,19 +25,20 @@ Deep paths are internal.
 
 | Component                   | Document-specific inputs                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------- |
-| `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, status bar, viewport, editor root classes |
+| `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, viewport and its change handler (shows the device pill), editor root classes |
 | `TakeoverTopBar`            | labels (incl. the Rename button name), listing URL, title + commit, save state, undo stack (`history`) + `historyLabels`, `embed` (heading + rows of label, code, copy label), status menu |
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
-| `SidebarRailNav`            | visible categories, icons, rail labels, Help URL                                         |
-| `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, actions, unavailable copy                   |
-| `CanvasToolbar`             | actions, busy message, error notice, Add split (optional; its divider renders only with it), non-visual helpers |
+| `SidebarRailNav`            | visible categories, rail labels (the footer is the appearance menu)                      |
+| `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, optional help (nested screens, image and Sort panels), actions, unavailable copy |
+| `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers            |
 | `CanvasToolbarActionButton` | icon, label, handler                                                                     |
 | `AddSplit`                  | primary label/action, caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu |
 | `CanvasEmptyState`          | message + hint (centered text column), or a custom body (for example an upload drop zone) |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
-| `StatusBar`                 | facts; optionally history stack, save state, history wording (editors that show history in the top bar omit them) |
+| `StatusBar`                 | none: a shim that renders nothing, kept until the Albums editor drops its import (redesign ticket 16) |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
-| `AppearanceToggle`          | variant                                                                                  |
+| `AppearanceToggle`          | variant (the metabox header; the rail footer has its own menu)                           |
+| `AdminUiScope`, `AdminUiScopeBoundary` | children; see "admin-ui scopes" below                                         |
 | `GalleryModal` (+ `GalleryModalHeader`/`Body`/`Footer`) | open state, close handler, size, title, header/footer slots; portals to `document.body` with the current appearance (light/dark tokens) |
 | `SettingsEditorErrorBoundary` | `classBlock` (the editor's content class block; default `modula-settings-editor`)     |
 | `SettingsEditorShellFallback`  | loading `className`, message                                                          |
@@ -68,6 +70,22 @@ The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
 dark tokens it needs (the bundle needs the `admin-ui` webpack alias). Its grid
 uses `--mod-se-rail-w` and `--mod-se-panel-w`, so the header columns stay over
 the rail and the settings panel.
+
+The rail, the settings panel chrome, the canvas toolbar and the device pill
+are on `admin-ui` tokens too. The stage behind the artboard is the canvas's
+dark background in both appearances (`$mod-takeover-stage-*` in `_theme.scss`,
+exposed as `--modula-takeover-stage-*` on the stage for text drawn on it).
+
+### admin-ui scopes
+
+admin-ui tokens exist only under `AdminUiRoot`. `AdminUiScope` adds one root in
+the editor appearance unless it is already inside one; its root has
+`display: contents`, so it never changes layout. `TakeoverLayout` scopes the
+sidebar, the toolbar and the device pill, so fields inside the settings panel
+add no DOM. The artboard is not scoped: the frontend gallery render inherits
+nothing from admin-ui. `GalleryModal` portals to `document.body`, outside those
+roots, so it opens an `AdminUiScopeBoundary`: scopes inside it add their own
+root again.
 
 Mixins that style editor field content take that content's class block as
 `$block` (default `modula-settings-editor`; the Albums editor passes

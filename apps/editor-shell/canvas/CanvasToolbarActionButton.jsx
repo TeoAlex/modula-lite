@@ -1,8 +1,7 @@
 /**
- * Quiet canvas-toolbar action: icon + label (Select all / Bulk edit / Sort).
+ * Quiet canvas-toolbar action: icon + label (Select multiple / Bulk edit / Sort).
  * Icons must use currentColor so fill/stroke match the button ink.
  */
-import { Button } from 'shared-ui';
 import { Icon } from '@wordpress/icons';
 
 /**
@@ -28,9 +27,8 @@ export default function CanvasToolbarActionButton({
 		.join(' ');
 
 	return (
-		<Button
+		<button
 			type="button"
-			variant="plain"
 			className={classes}
 			disabled={disabled}
 			aria-pressed={ariaPressed}
@@ -40,11 +38,11 @@ export default function CanvasToolbarActionButton({
 				className="modula-takeover__canvas-toolbar-action-icon"
 				aria-hidden="true"
 			>
-				<Icon icon={icon} size={18} />
+				<Icon icon={icon} size={16} />
 			</span>
 			<span className="modula-takeover__canvas-toolbar-action-label">
 				{children}
 			</span>
-		</Button>
+		</button>
 	);
 }

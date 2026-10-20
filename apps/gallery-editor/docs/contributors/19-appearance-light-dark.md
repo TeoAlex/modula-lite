@@ -34,12 +34,13 @@ After mount, React owns appearance via resolved `data-appearance` on `.modula-se
 
 **Switcher placement** (icon is sun when resolved light, moon when resolved dark; click opens Light / Dark / System; the check marks the **preference**):
 
-- Takeover top bar: [`GalleryTakeoverTopBar.jsx`](../../components/shell/GalleryTakeoverTopBar.jsx)
-- Sidebar footer: [`SidebarRailFooter.jsx`](../../../editor-shell/sidebar/SidebarRailFooter.jsx)
-- Metabox header: [`AppHeader.jsx`](../../components/shell/AppHeader.jsx)
-- Proofing takeover reuses `GalleryTakeoverTopBar` — inherits the same menu
+- Takeover rail footer, its only item (admin-ui `Menu`, opens upward): [`SidebarRailFooter.jsx`](../../../editor-shell/sidebar/SidebarRailFooter.jsx)
+- Metabox header (`AppearanceToggle`): [`AppHeader.jsx`](../../components/shell/AppHeader.jsx)
+- The Pro proofing footer renders `SidebarRailFooter` through the host
 
-Do not import listing `ListingDropdown`. Flyout chrome matches takeover status / viewport menus (`_appearance-menu.scss`).
+The takeover stage behind the gallery stays dark in both appearances (canvas "1 · Editor").
+
+Do not import listing `ListingDropdown`. The metabox flyout chrome lives in `_appearance-menu.scss`.
 
 ## Command palette (portal caveat)
 

@@ -261,7 +261,7 @@ export function createGalleryEditorHistory(opts = {}) {
 			return cursor + 1 < steps.length;
 		},
 		/**
-		 * Undoable step count (status-bar / popover subtitle `N changes`).
+		 * Undoable step count (History popover subtitle `N changes`).
 		 *
 		 * @return {number}
 		 */

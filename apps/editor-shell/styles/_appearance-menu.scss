@@ -32,14 +32,6 @@
 	color-scheme: light;
 }
 
-.modula-settings-editor__appearance-menu--sidebar-footer {
-	right: auto;
-	left: 0;
-	top: auto;
-	bottom: calc(100% + #{$mod-space-6});
-	z-index: 100004;
-}
-
 .modula-settings-editor__appearance-menu-item {
 	display: flex;
 	align-items: center;

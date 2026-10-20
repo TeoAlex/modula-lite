@@ -56,8 +56,8 @@ Every number in new or redesigned UI comes from one of these lists. If a value i
 | ------ | ----------------------------------------------------------------- |
 | 50px   | Top bar                                                           |
 | 52px   | Settings row (min)                                                |
-| 48px   | Canvas toolbar, selection bar                                     |
-| 40px   | Status bar                                                        |
+| 60px   | Canvas toolbar row (plus its 1px border)                          |
+| 48px   | Selection bar                                                     |
 | 34px   | Input, select, number box                                         |
 | 32px   | Buttons, icon buttons, segmented buttons, colour picker           |
 | 28px   | Chips, tokens, mini buttons, selection-bar actions                |
@@ -154,7 +154,7 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 | 16px | Gallery name in top bar; compact pane title                            | 600 · `-0.01em`             |
 | 14px | Row label / field label outside compact panel                          | 400 or 500 · 1.5            |
 | 13px | Values, buttons, inputs, chips, menu items; compact panel field labels | 500 · tabular on numbers    |
-| 12px | Help, status bar, second lines; compact pane description               | 400 · 1.5                   |
+| 12px | Help, second lines; compact pane description                           | 400 · 1.5                   |
 | 11px | Section headings and counts                                            | 600 · `0.1em` · uppercase   |
 
 ### Letter spacing
@@ -175,7 +175,7 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 | `--mod-se-gut: 16px`              | Panel horizontal gutter                                                                                                                                                             |
 | `--mod-se-rail-w: 112px`          | Fixed sidebar rail width; also the header's first column                                                                                                                            |
 | `--mod-se-panel-w: 400px`         | Settings panel width (fixed); also the header's second column                                                                                                                       |
-| `--mod-se-canvas-gap: 12px`       | Stage horizontal inset (both sides) and gap between aux + preview                                                                                                                   |
+| `--mod-se-canvas-gap: 12px`       | Gap between aux + preview. The stage itself has a `32px` inset and the canvas's dark background (`#1c1b19`) in both appearances; the device pill floats `20px` above its foot      |
 | `RAIL_LAYOUT_FALLBACKS.railWidth` | Measurement fallback for the fixed rail (`apps/gallery-editor/utils/resolveRailDensity.js`). Not a CSS var.                                                                         |
 | `min-width: 1060px`               | App scrolls sideways below this instead of crushing the canvas                                                                                                                      |
 | Artboard max-width                | Redesign: full stage width + `18px` inset. Device frames (`960` / `768` / `390`) are for viewport preview modes only — not `general.width` (gallery width sits inside the artboard) |

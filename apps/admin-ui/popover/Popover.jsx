@@ -45,6 +45,7 @@ export function usePopoverClose() {
  * @param {string}                    props.label        Panel name.
  * @param {'dialog'|'menu'}           [props.role]
  * @param {'start'|'end'}             [props.align]      Panel edge lined up with the trigger.
+ * @param {'bottom'|'top'}            [props.side]       Opens below the trigger, or above it when the trigger sits at the window's foot.
  * @param {Function}                  [props.onKeyDown]  Panel key handler (Menu's arrow keys).
  * @param {string}                    [props.className]  Added to the panel.
  * @param {import('react').ReactNode} props.children
@@ -56,6 +57,7 @@ export function Popover({
 	label,
 	role = 'dialog',
 	align = 'start',
+	side = 'bottom',
 	onKeyDown,
 	className = '',
 	children,
@@ -154,6 +156,7 @@ export function Popover({
 						className={[
 							'modula-admin-popover',
 							`is-align-${align}`,
+							`is-side-${side}`,
 							className,
 						]
 							.filter(Boolean)

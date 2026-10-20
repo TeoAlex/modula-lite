@@ -24,6 +24,11 @@ $mod-se-ease-space: cubic-bezier(0.32, 0.72, 0, 1) !default;
 $mod-takeover-canvas-bg: #e9e9e5 !default;
 // Horizontal inset after the sidebar and gap between aux + preview — use the same value so spacing is even.
 $mod-takeover-canvas-gap: $mod-space-12 !default;
+// The takeover stage behind the gallery (canvas "1 · Editor" main area). It
+// stays dark in both appearances, so its ink is the canvas's dark ink.
+$mod-takeover-stage-bg: #1c1b19 !default;
+$mod-takeover-stage-ink: #f2efe8 !default;
+$mod-takeover-stage-ink-muted: #aaa598 !default;
 
 // ---------------------------------------------------------------------------
 // Dark UI: sidebar body, menus, preview chrome band — style kit --chrome / --line

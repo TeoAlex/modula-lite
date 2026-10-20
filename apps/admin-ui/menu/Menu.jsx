@@ -38,9 +38,18 @@ function moveMenuFocus(event) {
  * @param {Function}                  props.trigger      Receives the trigger props; see Popover.
  * @param {string}                    props.label        Menu name.
  * @param {'start'|'end'}             [props.align]
+ * @param {'bottom'|'top'}            [props.side]
  * @param {import('react').ReactNode} props.children     MenuItems and MenuGroups.
  */
-export function Menu({ open, onOpenChange, trigger, label, align, children }) {
+export function Menu({
+	open,
+	onOpenChange,
+	trigger,
+	label,
+	align,
+	side,
+	children,
+}) {
 	return (
 		<Popover
 			open={open}
@@ -49,6 +58,7 @@ export function Menu({ open, onOpenChange, trigger, label, align, children }) {
 			label={label}
 			role="menu"
 			align={align}
+			side={side}
 			className="modula-admin-menu"
 			onKeyDown={moveMenuFocus}
 		>

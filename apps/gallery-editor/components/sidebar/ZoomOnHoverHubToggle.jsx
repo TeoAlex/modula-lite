@@ -4,8 +4,8 @@
 
 import { __ } from '@wordpress/i18n';
 import { Toggle } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
-import AdminUiScope from '../field/AdminUiScope';
 import {
 	isZoomOnHoverEnabled,
 	nextCardTreatmentForZoomOnHoverToggle,

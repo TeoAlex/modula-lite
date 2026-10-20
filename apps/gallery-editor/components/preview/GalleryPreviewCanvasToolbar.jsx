@@ -1,6 +1,6 @@
 /**
  * Redesign canvas toolbar above the live preview:
- * Select multiple | Select all | Bulk edit | Sort ··· viewport strip | Add images split (+ import host).
+ * Select multiple | Select all | Bulk edit | Sort ··· Add images split (+ import host).
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -32,16 +32,12 @@ import {
  * @param {{
  *   galleryId?: number,
  *   galleryType?: string,
- *   previewViewport?: 'desktop'|'tablet'|'mobile',
- *   onPreviewViewportChange?: (v: 'desktop'|'tablet'|'mobile') => void,
  *   runPreviewItemMutation?: (task: () => void | Promise<void>) => Promise<void>,
  * }} props
  */
 export default function GalleryPreviewCanvasToolbar({
 	galleryId = 0,
 	galleryType = '',
-	previewViewport = 'desktop',
-	onPreviewViewportChange,
 	runPreviewItemMutation,
 }) {
 	const { form } = useGallerySettingsFormBundle();
@@ -107,8 +103,6 @@ export default function GalleryPreviewCanvasToolbar({
 					}}
 				>
 					<CanvasToolbar
-						previewViewport={previewViewport}
-						onPreviewViewportChange={onPreviewViewportChange}
 						errorNotice={mediaLibraryError}
 						onDismissErrorNotice={() => setMediaLibraryError('')}
 						busyMessage={

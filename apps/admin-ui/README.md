@@ -49,8 +49,8 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `ColorField` | Swatch button (`aria-expanded`) that opens preset swatches, a hex field, the browser's picker and opacity under it; the value is the stored CSS colour (hex, or `rgba()` when translucent). Escape closes the panel. The caller owns `open` and passes `presets`; `opacity={false}` keeps a hex-only setting hex, and `clearLabel` adds a button that empties the value |
 | `PresetTiles` | One-of-several tiles (pressed buttons) in 2–4 columns, each with an optional preview, description line and badge; name the group |
 | `ResetButton` | The reset dot: marks a change and becomes a cross on hover or focus; `label` names it ("Reset Lightbox to defaults") |
-| `Popover` | Panel anchored under its trigger (`trigger` receives the props to spread on the button). Focus moves in; Escape closes and returns focus; a click outside or Tab closes. `usePopoverClose` closes it from inside |
-| `Menu`, `MenuGroup`, `MenuItem` | Menu button's menu on `Popover`: arrow keys, Home and End; an item with `checked` is a `menuitemradio`; choosing closes and returns focus |
+| `Popover` | Panel anchored under its trigger (`trigger` receives the props to spread on the button), or above it with `side="top"` (a trigger at the window's foot). Focus moves in; Escape closes and returns focus; a click outside or Tab closes. `usePopoverClose` closes it from inside |
+| `Menu`, `MenuGroup`, `MenuItem` | Menu button's menu on `Popover` (passes `align` and `side`): arrow keys, Home and End; an item with `checked` is a `menuitemradio`; choosing closes and returns focus |
 | `Accordion`, `AccordionSection` | "More settings" sections that expand in place: heading button (`aria-expanded`) with title, `badge` and chevron; `onReset` adds the reset dot beside it |
 | `PositionPad` | Nine places on an image (watermark position) as a radio group; arrow keys move and choose, the `mark` sits in the chosen place; an unknown value checks no place |
 | `Notice` | Tinted message inside a card: `warning` (amber) or `error` |

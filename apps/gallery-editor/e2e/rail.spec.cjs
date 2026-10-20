@@ -91,7 +91,7 @@ test.describe('Gallery editor compact sidebar rail', () => {
 		});
 	}
 
-	test('exposes accessible names and footer icons without category tooltips', async ({
+	test('exposes accessible names and the appearance menu as the only footer item', async ({
 		page,
 	}) => {
 		await openRail(page, { width: 1440 });
@@ -103,19 +103,24 @@ test.describe('Gallery editor compact sidebar rail', () => {
 		await expect(general).toHaveAttribute('aria-current', 'true');
 		await general.hover();
 		await expect(page.locator('.components-tooltip')).toHaveCount(0);
-		await expect(
-			page.getByRole('link', { name: 'Documentation', exact: true })
-		).toBeVisible();
-		await expect(
-			page.getByRole('button', { name: 'Appearance', exact: true })
-		).toBeVisible();
-		await page
-			.getByRole('button', { name: 'Appearance', exact: true })
-			.click();
-		await expect(
-			page.getByRole('menu', { name: 'Appearance' })
-		).toBeVisible();
+		const footer = page.locator('.modula-takeover__sidebar-rail-footer');
+		await expect(footer.getByRole('link')).toHaveCount(0);
+		await expect(footer.getByRole('button')).toHaveCount(1);
+		const appearance = page.getByRole('button', { name: /^Appearance: / });
+		await expect(appearance).toBeVisible();
+		await appearance.click();
+		const menu = page.getByRole('menu', { name: 'Appearance' });
+		await expect(menu).toBeVisible();
+		await expect(menu.getByRole('menuitemradio')).toHaveCount(3);
+		// The menu opens upward from the rail foot and stays in the viewport.
+		const menuBox = await menu.boundingBox();
+		const viewport = page.viewportSize();
+		expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(viewport.height);
 		await capture(page, 'gallery-rail-a11y');
+		await menu.getByRole('menuitemradio', { name: 'Dark' }).click();
+		await expect(menu).toBeHidden();
+		await expect(appearance).toHaveAccessibleName('Appearance: Dark');
+		await expect(appearance).toBeFocused();
 	});
 
 	test('keeps footer controls reachable at a short height', async ({
@@ -123,11 +128,8 @@ test.describe('Gallery editor compact sidebar rail', () => {
 	}) => {
 		await openRail(page, { width: 1280, height: 520 });
 		await expect(
-			page.getByRole('link', { name: 'Documentation', exact: true })
-		).toBeVisible();
-		await expect(
-			page.getByRole('button', { name: 'Appearance', exact: true })
-		).toBeVisible();
+			page.getByRole('button', { name: /^Appearance: / })
+		).toBeInViewport();
 		await capture(page, 'gallery-rail-short-height');
 	});
 });

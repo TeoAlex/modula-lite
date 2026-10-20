@@ -30,15 +30,14 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | File                                                          | Role                                                                |
 | ------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `includes/v2/settings/data/settings-v2-editor-navigation.php` | Categories, `hubSections`, `visibleWhen`, `auxiliaryPanel`          |
-| `includes/v2/settings/data/settings-v2-editor-sidebar-copy.php` | **Single source** for V2 `navHelp` / `panelDescription` / `hubHelp` |
+| `includes/v2/settings/data/settings-v2-editor-sidebar-copy.php` | **Single source** for V2 `navHelp` / `panelDescription` / `hubHelp` (the panel no longer shows `panelDescription`) |
 | `constants/editorStructure.js`                                | Re-exports generated `SETTINGS_EDITOR_CATEGORIES`                   |
 | `constants/sidebarV2Meta.js`                                  | Resolvers only — read copy from generated structure                 |
-| `constants/takeoverCategoryIcons.js`                          | Category icons for `TakeoverSidebarNavV2`                           |
 | `logic/editorCategoryHub.js`                                  | Parses hub sections; collects group keys                            |
 | **Takeover**                                                  |                                                                     |
 | `components/sidebar/GallerySidebarRail.jsx`                   | Rail + settings column host                                         |
 | `components/sidebar/TakeoverSidebarNavV2.jsx`                 | Left nav list                                                       |
-| `editor-shell/sidebar/SidebarRailFooter.jsx`                    | Docs / appearance in rail footer                                    |
+| `editor-shell/sidebar/SidebarRailFooter.jsx`                    | Appearance menu, the rail footer's only item                        |
 | `components/sidebar/settings-panel/SettingsPanel.jsx`         | Hub body, nested stack, item-edit / reorder branches                |
 | `components/sidebar/settings-panel/SettingsPanelBody.jsx`     | Renders hub sections into panel rows                                |
 | `components/sidebar/settings-panel/SettingsPanelDrillRow.jsx` | Drill row → `pushFrame`                                             |

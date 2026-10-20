@@ -1,5 +1,5 @@
+import { AdminUiScope } from 'editor-shell';
 import { resolveFieldRowLabel } from '../../logic/fieldRowLabel';
-import AdminUiScope from './AdminUiScope';
 import { fieldControlId } from './fieldControlId';
 import { getFieldControlHelp } from './fieldControlHelp';
 import { renderFieldControlKind } from './fieldControlKinds';

@@ -48,10 +48,12 @@
 			padding: 0;
 		}
 
+		// On the dark stage (the desktop artboard has no paper).
 		.modula-gallery-takeover__preview-loading,
 		.modula-gallery-takeover__preview-placeholder {
 			background: transparent;
 			border-bottom-color: transparent;
+			color: var(--modula-takeover-stage-ink-muted, #{$mod-takeover-stage-ink-muted});
 		}
 	}
 

@@ -1,11 +1,10 @@
 /**
- * Gallery category rail: visible gallery categories, icons and short labels for the shared rail.
+ * Gallery category rail: visible gallery categories and short labels for the shared rail.
  */
 
 import { useMemo } from '@wordpress/element';
 import { SidebarRailNav, getSidebarRailNavLabel } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
-import { TAKEOVER_CATEGORY_ICONS } from '../../constants/takeoverCategoryIcons';
 import { getVisibleCategories } from '../../logic/categoryVisibility';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 
@@ -14,13 +13,11 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
  * @param {string}                 props.activeCategory
  * @param {(name: string) => void} props.onActiveCategoryChange
  * @param {(name: string) => void} props.onSelect
- * @param {string}                 [props.docsUrl]
  */
 export default function TakeoverSidebarNavV2({
 	activeCategory,
 	onActiveCategoryChange,
 	onSelect,
-	docsUrl = '',
 }) {
 	const { form } = useGallerySettingsFormBundle();
 
@@ -38,7 +35,6 @@ export default function TakeoverSidebarNavV2({
 					activeCategory={activeCategory}
 					onActiveCategoryChange={onActiveCategoryChange}
 					onSelect={onSelect}
-					docsUrl={docsUrl}
 				/>
 			)}
 		</form.Subscribe>
@@ -51,14 +47,12 @@ export default function TakeoverSidebarNavV2({
  * @param {string}                                  props.activeCategory
  * @param {(name: string) => void}                  props.onActiveCategoryChange
  * @param {(name: string) => void}                  props.onSelect
- * @param {string}                                  props.docsUrl
  */
 function TakeoverSidebarNavV2Inner({
 	values,
 	activeCategory,
 	onActiveCategoryChange,
 	onSelect,
-	docsUrl,
 }) {
 	const visible = useMemo(
 		() => getVisibleCategories(SETTINGS_EDITOR_CATEGORIES, values),
@@ -71,9 +65,7 @@ function TakeoverSidebarNavV2Inner({
 			activeCategory={activeCategory}
 			onActiveCategoryChange={onActiveCategoryChange}
 			onSelect={onSelect}
-			icons={TAKEOVER_CATEGORY_ICONS}
 			getRailLabel={getSidebarRailNavLabel}
-			docsUrl={docsUrl}
 		/>
 	);
 }
