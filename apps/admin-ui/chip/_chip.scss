@@ -1,6 +1,7 @@
 @use '../styles/mixins';
 
 .modula-admin-chip {
+	@include mixins.control-label;
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
