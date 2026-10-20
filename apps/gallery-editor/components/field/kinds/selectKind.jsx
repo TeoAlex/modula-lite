@@ -1,33 +1,14 @@
+/**
+ * Select settings render as the menu select, whatever their option count:
+ * every select in the panel shares one look (canvas, ticket 21).
+ */
 import { __ } from '@wordpress/i18n';
-import { Select } from 'admin-ui';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { gateLockHint, resolveProGateLock } from '../../../logic/proGateLock';
 import { isNil } from '../../../logic/isNil';
 import SelectMenuControl from '../SelectMenuControl';
 import { ControlHelp, describedByHelp } from './ControlHelp';
-
-/** Option count above which selects use the menu (and panel rows stack the label). */
-export const MENU_SELECT_OPTION_THRESHOLD = 4;
-
-/**
- * Single policy: MenuSelect for gallery type and for long option lists.
- *
- * @param {Object} [field]
- * @return {boolean}
- */
-export function shouldUseMenuSelect(field) {
-	if (field?.groupedPath === 'general.type') {
-		return true;
-	}
-	if (field?.groupedPath === 'template.templateLayout') {
-		return true;
-	}
-	const options = field?.control?.options;
-	return (
-		Array.isArray(options) && options.length > MENU_SELECT_OPTION_THRESHOLD
-	);
-}
 
 /**
  * @param {Object} [field]
@@ -168,40 +149,16 @@ function renderSelectControl({
 		}
 	}
 
-	const listLabel = selectListLabel(field, control);
-
-	if (shouldUseMenuSelect(field)) {
-		return (
-			<>
-				<SelectMenuControl
-					id={controlId}
-					label={listLabel}
-					value={v}
-					groups={menuGroups ?? [{ id: 'default', options: opts }]}
-					onChange={onChange}
-					disabled={disabled}
-				/>
-				<ControlHelp help={help} controlId={controlId} />
-			</>
-		);
-	}
-
 	return (
 		<>
-			<Select
+			<SelectMenuControl
 				id={controlId}
-				width="full"
+				label={selectListLabel(field, control)}
 				value={v}
-				options={opts.map((opt) => ({
-					value: opt.value,
-					label: opt.badge
-						? `${opt.label} — ${opt.badge}`
-						: opt.label,
-					disabled: opt.disabled,
-				}))}
+				groups={menuGroups ?? [{ id: 'default', options: opts }]}
 				onChange={onChange}
 				disabled={disabled}
-				aria-describedby={describedByHelp(controlId, help)}
+				describedBy={describedByHelp(controlId, help)}
 			/>
 			<ControlHelp help={help} controlId={controlId} />
 		</>

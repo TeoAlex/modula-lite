@@ -1,6 +1,6 @@
 /**
  * A select drawn as a menu button: grouped options with icons and lock
- * hints (gallery type, template layout, long lists), on admin-ui's Menu.
+ * hints, on admin-ui's Menu. Every select in the settings panel uses it.
  * The trigger looks like admin-ui's Select; choosing an option closes the
  * menu and returns focus to it.
  */
@@ -47,6 +47,7 @@ function findOption(groups, value) {
  * @param {boolean}           [props.disabled]
  * @param {string}            [props.placeholder] Shown when no option matches the value.
  * @param {string}            [props.className]
+ * @param {string}            [props.describedBy] Id of the help line under the control.
  */
 export default function SelectMenuControl({
 	id,
@@ -57,6 +58,7 @@ export default function SelectMenuControl({
 	disabled = false,
 	placeholder = '',
 	className = '',
+	describedBy,
 }) {
 	const [open, setOpen] = useState(false);
 	const visibleGroups = groups.filter((group) => group.options.length > 0);
@@ -102,6 +104,7 @@ export default function SelectMenuControl({
 						type="button"
 						className="modula-settings-editor__select-menu-trigger"
 						disabled={disabled}
+						aria-describedby={describedBy}
 						aria-label={sprintf(
 							/* translators: 1: setting name, 2: chosen option. */
 							__('%1$s: %2$s', 'modula-best-grid-gallery'),

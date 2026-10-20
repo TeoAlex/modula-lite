@@ -1,10 +1,9 @@
 /**
- * Redesign settings panel column — Setting search over the category title,
- * its hub and "More settings" sections. Image edit and Sort & order replace
- * it (settings-column takeovers).
+ * Redesign settings panel column — Setting search over the category's hub
+ * and "More settings" sections. Image edit and Sort & order replace it
+ * (settings-column takeovers).
  */
 import { useMemo, useRef, useState } from '@wordpress/element';
-import { SettingsPanelHeader } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../../constants/editorStructure';
 import { useGalleryItemEditSidebar } from '../../../context/GalleryItemEditSidebarContext';
 import { useGalleryReorderSidebar } from '../../../context/GalleryReorderSidebarContext';
@@ -115,7 +114,8 @@ export default function SettingsPanel({
 				onQueryChange={onSearchQueryChange}
 				onChoose={chooseSetting}
 			>
-				<SettingsPanelHeader title={category.title} />
+				{/* The canvas shows no category title; the rail names it. */}
+				<h2 className="screen-reader-text">{category.title}</h2>
 				<div className="modula-settings-panel__scroll" ref={scrollRef}>
 					<SettingsPanelBody category={category} />
 				</div>

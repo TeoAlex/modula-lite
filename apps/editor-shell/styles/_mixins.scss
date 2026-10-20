@@ -191,10 +191,11 @@
 
 	// TextControl / TextareaControl — no backdrop; border on the input itself.
 	// Shared-ui TextInput / Slider number keep their own compact height (do not force 40px).
+	// Setting search is admin-ui's SearchField, which draws its own field.
 	.components-text-control__input,
 	.components-textarea-control__input,
 	input[type='text']:not(.modula-ui-text-input__field):not(.modula-ui-slider__number):not(.components-form-token-field__input),
-	input[type='search']:not(.modula-ui-text-input__field):not(.components-form-token-field__input),
+	input[type='search']:not(.modula-ui-text-input__field):not(.components-form-token-field__input):not(.modula-admin-search__input),
 	textarea {
 		box-shadow: none !important;
 		color: var(--mod-se-sidebar-settings-ink, #1e1e1e) !important;
@@ -245,7 +246,7 @@
 	.components-text-control__input:focus,
 	.components-textarea-control__input:focus,
 	input[type='text']:not(.components-form-token-field__input):focus,
-	input[type='search']:not(.components-form-token-field__input):focus,
+	input[type='search']:not(.components-form-token-field__input):not(.modula-admin-search__input):focus,
 	textarea:focus {
 		border-color: $mod-se-control-focus !important;
 		box-shadow: 0 0 0 1px $mod-se-control-focus !important;

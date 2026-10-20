@@ -10,8 +10,10 @@ $setting-search-gutter: $mod-space-8 + $mod-se-gut;
 
 .modula-setting-search {
 	--modula-admin-search-height: 32px;
-	// The canvas field is squarer than the Settings page's.
-	--modula-admin-radius-lg: var(--modula-admin-radius-sm);
+	// The canvas field (`#he-find`) is squarer than the Settings page's and
+	// uses the panel's control text size.
+	--modula-admin-radius-lg: 3px;
+	--modula-admin-text-body: var(--modula-admin-text-control);
 	flex-shrink: 0;
 	padding: 14px $setting-search-gutter;
 }

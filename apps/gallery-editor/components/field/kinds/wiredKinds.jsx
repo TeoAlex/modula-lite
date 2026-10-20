@@ -68,6 +68,7 @@ export function renderMediaUrlKind({
  */
 export function renderDefaultActiveFilterKind({
 	controlId,
+	label,
 	value,
 	onChange,
 	disabled,
@@ -76,6 +77,7 @@ export function renderDefaultActiveFilterKind({
 	return (
 		<DefaultActiveFilterSelectControl
 			id={controlId}
+			label={label}
 			value={value}
 			onChange={onChange}
 			disabled={disabled}

@@ -1,9 +1,10 @@
 /**
- * Hover effects section — preset Select + Customize opens aux (customize-only).
+ * Hover effects section — preset menu select + Customize opens aux (customize-only).
  */
 import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, Select } from 'admin-ui';
+import { Button } from 'admin-ui';
+import SelectMenuControl from '../field/SelectMenuControl';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
@@ -77,20 +78,18 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 					(preset, presetIndex) => {
 						const isLocked =
 							!isPro && presetIndex >= freePresetCount;
-						let optionLabel = preset.label;
-						if (customized && preset.id === selectValue) {
-							optionLabel =
-								resolveHoverPresetDisplayLabel(builder);
-						} else if (isLocked) {
-							optionLabel = `${preset.label} — ${__(
-								'Pro',
-								'modula-best-grid-gallery'
-							)}`;
-						}
+						const isCustomizedPreset =
+							customized && preset.id === selectValue;
 						return {
 							value: preset.id,
-							label: optionLabel,
+							label: isCustomizedPreset
+								? resolveHoverPresetDisplayLabel(builder)
+								: preset.label,
 							disabled: isLocked,
+							badge:
+								isLocked && !isCustomizedPreset
+									? __('Pro', 'modula-best-grid-gallery')
+									: undefined,
 						};
 					}
 				);
@@ -110,12 +109,11 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 						>
 							{label}
 						</label>
-						<Select
+						<SelectMenuControl
 							id={titleId}
-							width="full"
-							options={options}
+							label={label}
+							groups={[{ id: 'default', options }]}
 							value={selectValue}
-							aria-label={label}
 							onChange={(nextId) => {
 								const preset = HOVER_BUILDER_PRESETS.find(
 									(p) => p.id === nextId

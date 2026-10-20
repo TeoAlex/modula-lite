@@ -4,10 +4,10 @@
 
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect } from '@wordpress/element';
-import { Select } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { isNil } from '../../logic/isNil';
 import { ControlHelp, describedByHelp } from './kinds/ControlHelp';
+import SelectMenuControl from './SelectMenuControl';
 
 /** Prefix for select `value` rows (persisted setting stays plain name or "All"). */
 const DEFAULT_ACTIVE_FILTER_ROW_PREFIX = '__mbr:';
@@ -118,6 +118,7 @@ function selectValueFromPersistedDefaultFilter(persisted, filtersArr) {
  *
  * @param {Object}                               props
  * @param {string}                               [props.id]
+ * @param {string}                               props.label       Setting name; names the menu.
  * @param {*}                                    props.value
  * @param {Function}                             props.onChange
  * @param {boolean}                              props.disabled
@@ -127,6 +128,7 @@ function selectValueFromPersistedDefaultFilter(persisted, filtersArr) {
  */
 function DefaultActiveFilterSelectSynced({
 	id,
+	label,
 	value,
 	onChange,
 	disabled,
@@ -172,30 +174,22 @@ function DefaultActiveFilterSelectSynced({
 
 	return (
 		<>
-			<Select
+			<SelectMenuControl
 				id={id}
-				width="full"
+				label={label}
 				value={selectVal}
-				options={
-					selectOpts.length > 0
-						? selectOpts
-						: [
-								{
-									value: '',
-									label: __(
-										'Add a filter in the list above',
-										'modula-best-grid-gallery'
-									),
-								},
-							]
-				}
+				groups={[{ id: 'default', options: selectOpts }]}
+				placeholder={__(
+					'Add a filter in the list above',
+					'modula-best-grid-gallery'
+				)}
 				onChange={(v) =>
 					onChange(
 						persistedDefaultFilterFromSelectValue(v, snap.list)
 					)
 				}
 				disabled={disabled}
-				aria-describedby={describedByHelp(id, help)}
+				describedBy={describedByHelp(id, help)}
 			/>
 			<ControlHelp help={help} controlId={id} />
 		</>
@@ -205,6 +199,7 @@ function DefaultActiveFilterSelectSynced({
 /**
  * @param {Object}   props
  * @param {string}   [props.id]
+ * @param {string}   props.label    Setting name; names the menu.
  * @param {*}        props.value
  * @param {Function} props.onChange
  * @param {boolean}  props.disabled
@@ -212,6 +207,7 @@ function DefaultActiveFilterSelectSynced({
  */
 export default function DefaultActiveFilterSelectControl({
 	id,
+	label,
 	value,
 	onChange,
 	disabled,
@@ -238,6 +234,7 @@ export default function DefaultActiveFilterSelectControl({
 			{(snap) => (
 				<DefaultActiveFilterSelectSynced
 					id={id}
+					label={label}
 					snap={snap}
 					value={value}
 					onChange={onChange}
