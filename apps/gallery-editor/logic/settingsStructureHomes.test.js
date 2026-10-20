@@ -12,7 +12,10 @@ import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
 import { collectSettingHomes } from './settingsStructureHomes';
-import { SETTING_KEYS_WITH_HOME_BEFORE_REGROUPING } from './settingsHomesBeforeRegrouping';
+import {
+	SETTING_KEYS_WITH_HOME_BEFORE_REGROUPING,
+	SETTING_KEYS_WITHOUT_HOME,
+} from './settingsHomesBeforeRegrouping';
 
 const storedPaths = new Set(
 	Object.entries(typesSchema.settings).flatMap(([group, fields]) =>
@@ -47,6 +50,36 @@ function flattenEntries(entries) {
 	return entries.flatMap((entry) => [entry, ...flattenEntries(entry?.items)]);
 }
 
+/**
+ * @param {Object[]} entries Sibling entries.
+ * @param {number}   i       Index of the entry to check.
+ * @return {boolean} True when a `nestedUnder` drill does not follow its host field.
+ */
+function hostMismatch(entries, i) {
+	const entry = entries[i];
+	if (entry?.type !== 'drill' || !entry.nestedUnder) {
+		return false;
+	}
+	const host = entries
+		.slice(0, i)
+		.reverse()
+		.find((e) => e?.type === 'field');
+	return host?.groupedPath !== entry.nestedUnder;
+}
+
+/** Every entry of every category, as `{ category, entry }`. */
+const allEntries = SETTINGS_EDITOR_CATEGORIES.flatMap((category) =>
+	flattenEntries(category.hubSections).map((entry) => ({
+		category: category.name,
+		entry,
+	}))
+);
+
+/** Submenus and drills (sections), as `{ category, entry }`. */
+const sectionEntries = allEntries.filter(
+	({ entry }) => entry?.type === 'submenu' || entry?.type === 'drill'
+);
+
 describe('Settings structure homes after the canvas regrouping', () => {
 	it('lists the canvas categories in rail order, without Video', () => {
 		expect(SETTINGS_EDITOR_CATEGORIES.map((c) => c.name)).toEqual([
@@ -69,68 +102,65 @@ describe('Settings structure homes after the canvas regrouping', () => {
 		expect(misplaced).toEqual([]);
 	});
 
+	it('gives every other stored key a home too, so new and extension keys cannot be lost', () => {
+		const homeless = [...storedPaths]
+			.filter(
+				(path) =>
+					!homes.has(path) &&
+					!SETTING_KEYS_WITHOUT_HOME.includes(path)
+			)
+			.sort();
+
+		expect(homeless).toEqual([]);
+	});
+
 	it('only references paths the form schema knows', () => {
-		const unknown = [];
-		for (const category of SETTINGS_EDITOR_CATEGORIES) {
-			for (const entry of flattenEntries(category.hubSections)) {
-				const paths = [
-					entry.groupedPath,
-					entry.nestedUnder,
-					...(entry.groupedPaths ?? []),
-					...(entry.prependGroupedPaths ?? []),
-				].filter((p) => typeof p === 'string');
-				for (const path of paths) {
-					if (!getEnrichedFieldByGroupedPath(path)) {
-						unknown.push(`${category.name}: ${path}`);
-					}
-				}
-			}
-		}
+		const unknown = allEntries.flatMap(({ category, entry }) =>
+			[
+				entry.groupedPath,
+				entry.nestedUnder,
+				...(entry.groupedPaths ?? []),
+				...(entry.prependGroupedPaths ?? []),
+			]
+				.filter((p) => typeof p === 'string')
+				.filter((p) => !getEnrichedFieldByGroupedPath(p))
+				.map((p) => `${category}: ${p}`)
+		);
 		expect(unknown).toEqual([]);
 	});
 
-	it('gives every section and drill an id that is unique in its category', () => {
-		const problems = [];
-		for (const category of SETTINGS_EDITOR_CATEGORIES) {
-			const seen = new Map();
-			for (const entry of flattenEntries(category.hubSections)) {
-				if (entry?.type !== 'submenu' && entry?.type !== 'drill') {
-					continue;
-				}
-				if (typeof entry.id !== 'string' || entry.id === '') {
-					problems.push(`${category.name}: ${entry.label ?? '?'}`);
-					continue;
-				}
-				// Type variants of one section repeat its id with the same label.
-				const label = seen.get(entry.id);
-				if (label !== undefined && label !== entry.label) {
-					problems.push(`${category.name}: duplicate ${entry.id}`);
-				}
-				seen.set(entry.id, entry.label);
+	it('gives every section and drill an id', () => {
+		const unnamed = sectionEntries
+			.filter(
+				({ entry }) => typeof entry.id !== 'string' || entry.id === ''
+			)
+			.map(({ category, entry }) => `${category}: ${entry.label ?? '?'}`);
+		expect(unnamed).toEqual([]);
+	});
+
+	it('keeps section ids unique in their category', () => {
+		// Type variants of one section repeat its id with the same label.
+		const labelById = new Map();
+		const clashes = [];
+		for (const { category, entry } of sectionEntries) {
+			const key = `${category}: ${entry.id}`;
+			if (labelById.has(key) && labelById.get(key) !== entry.label) {
+				clashes.push(key);
 			}
+			labelById.set(key, entry.label);
 		}
-		expect(problems).toEqual([]);
+		expect(clashes).toEqual([]);
 	});
 
 	it('nests dependent drills under a host field listed just before them', () => {
-		const problems = [];
-		const check = (entries, where) => {
-			(entries ?? []).forEach((entry, i) => {
-				if (entry?.type === 'drill' && entry.nestedUnder) {
-					const host = entries
-						.slice(0, i)
-						.reverse()
-						.find((e) => e?.type === 'field');
-					if (host?.groupedPath !== entry.nestedUnder) {
-						problems.push(`${where}: ${entry.id}`);
-					}
-				}
-				check(entry?.items, where);
-			});
-		};
-		for (const category of SETTINGS_EDITOR_CATEGORIES) {
-			check(category.hubSections, category.name);
-		}
+		const misnested = (entries, where) =>
+			(entries ?? []).flatMap((entry, i) => [
+				...(hostMismatch(entries, i) ? [`${where}: ${entry.id}`] : []),
+				...misnested(entry?.items, where),
+			]);
+		const problems = SETTINGS_EDITOR_CATEGORIES.flatMap((category) =>
+			misnested(category.hubSections, category.name)
+		);
 		expect(problems).toEqual([]);
 	});
 

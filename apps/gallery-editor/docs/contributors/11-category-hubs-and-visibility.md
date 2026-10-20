@@ -78,6 +78,7 @@ Categories follow the editor redesign canvas: Layout, Lightbox, Filters, Motion,
 | `role`        | `submenu`         | `hub`: the hub fields, shown first (a labelled hub submenu is a heading in the hub). `more`: "More settings"; each drill in it is one section |
 | `items`       | `drill`           | Nested `field` / `drill` entries. The exporter derives `groupedPaths` from them in order                  |
 | `nestedUnder` | `drill`           | Host field listed just before the drill; the drill holds that field's dependent settings                 |
+| `requiresExtension` | `drill`     | Extension slug the section needs (Video section: `modula-video`); hidden when it is not available and enabled |
 
 The drill-down panel reads `groupedPaths` and ignores `role`, `nestedUnder` and `items`; they are data for the hub and accordion panel. `logic/settingsStructureHomes.test.js` checks that every stored setting has exactly one home in this structure.
 

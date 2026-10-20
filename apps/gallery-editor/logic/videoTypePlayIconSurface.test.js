@@ -3,10 +3,11 @@
  * icon, custom image, colour and size under "Show the play icon" for every
  * gallery type, Video galleries included.
  *
- * @jest-environment node
+ * @jest-environment jsdom
  */
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
+import { patchModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
 import { evaluateWhen } from './fieldVisibility';
 import { shouldRenderHubSection } from './hubSectionVisibility';
 
@@ -42,6 +43,20 @@ const DEPENDENT_ON_SHOW = [
 ];
 
 describe('Video section play-icon settings', () => {
+	// The Video section needs the Video extension (videoSectionExtensionGate.test.js).
+	beforeEach(() => {
+		patchModulaSettingsEditorConfig({
+			isPro: true,
+			extensionEntitlements: {
+				'modula-video': { available: true, enabled: true },
+			},
+		});
+	});
+
+	afterEach(() => {
+		window.modulaSettingsEditor = {};
+	});
+
 	const videoShowOn = {
 		general: { type: 'video' },
 		video: { showVideoIcon: true },

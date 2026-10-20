@@ -885,12 +885,7 @@ class Settings_Schema_Exporter {
 		$nav  = isset( $doc['editorNavigation'] ) && is_array( $doc['editorNavigation'] ) ? $doc['editorNavigation'] : array();
 		$cats = isset( $nav['categories'] ) && is_array( $nav['categories'] ) ? $nav['categories'] : array();
 		$gls  = isset( $nav['groupLabels'] ) && is_array( $nav['groupLabels'] ) ? $nav['groupLabels'] : array();
-		$cats = self::merge_sidebar_v2_copy_into_categories( $cats );
-		foreach ( $cats as $i => $cat ) {
-			if ( is_array( $cat ) && isset( $cat['hubSections'] ) && is_array( $cat['hubSections'] ) ) {
-				$cats[ $i ]['hubSections'] = self::derive_drill_grouped_paths( $cat['hubSections'] );
-			}
-		}
+		$cats = self::derive_category_grouped_paths( self::merge_sidebar_v2_copy_into_categories( $cats ) );
 		self::write_editor_structure_js(
 			array(
 				'SETTINGS_EDITOR_CATEGORIES' => $cats,
@@ -944,6 +939,21 @@ class Settings_Schema_Exporter {
 	}
 
 	/**
+	 * Apply derive_drill_grouped_paths() to every category's `hubSections`.
+	 *
+	 * @param array<int, mixed> $categories `editorNavigation.categories`.
+	 * @return array<int, mixed>
+	 */
+	public static function derive_category_grouped_paths( array $categories ) {
+		foreach ( $categories as $i => $category ) {
+			if ( is_array( $category ) && isset( $category['hubSections'] ) && is_array( $category['hubSections'] ) ) {
+				$categories[ $i ]['hubSections'] = self::derive_drill_grouped_paths( $category['hubSections'] );
+			}
+		}
+		return $categories;
+	}
+
+	/**
 	 * Give every drill that nests `items` the flat `groupedPaths` the drill-down panel reads:
 	 * its fields and the fields of its nested drills, in navigation order. `items` stay for the
 	 * hub and accordion panel. A drill that already lists `groupedPaths` keeps them.
@@ -951,7 +961,7 @@ class Settings_Schema_Exporter {
 	 * @param array<int, mixed> $entries Hub sections, submenu items or drill items.
 	 * @return array<int, mixed>
 	 */
-	public static function derive_drill_grouped_paths( array $entries ) {
+	private static function derive_drill_grouped_paths( array $entries ) {
 		foreach ( $entries as $i => $entry ) {
 			if ( ! is_array( $entry ) || ! isset( $entry['items'] ) || ! is_array( $entry['items'] ) ) {
 				continue;

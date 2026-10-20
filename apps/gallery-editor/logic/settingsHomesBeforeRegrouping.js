@@ -4,13 +4,9 @@
  *
  * Captured from `settings-v2-editor-navigation.php` at 6597f2e3: every stored
  * key (`modula-settings-schema-v2.json`) reachable from a hub `field`, a `drill`
- * path list or a `group` drill. Keys with no home then (`general.uploadPosition`,
- * `layout.imgSize`, `layout.imgCrop`, `lightbox.keyboard`, `lightbox.wheel`,
- * `lightbox.touch`, `social.enableSocial`, `hover.hoverOpacity`,
- * `freeform.placements`, `filters.filterClick`, `video.useCustomIcon`,
- * `watermark.enableWatermark`, `watermark.watermarkImageDimensionHeight`) are
- * not listed. Do not regenerate this list from the current structure: it is
- * the "before" side of the regrouping check.
+ * path list or a `group` drill. Keys with no home then are in
+ * `SETTING_KEYS_WITHOUT_HOME`. Do not regenerate this list from the current
+ * structure: it is the "before" side of the regrouping check.
  */
 const KEYS_BY_GROUP = {
 	captions: [
@@ -337,6 +333,30 @@ const KEYS_BY_GROUP = {
 		'zoomWindowSize',
 	],
 };
+
+/**
+ * Stored keys the editor structure deliberately gives no home: they are set
+ * elsewhere (canvas toolbar, item editor, sync from other fields) or are
+ * legacy. Every other stored key needs one, including keys a new extension
+ * adds to the schema.
+ *
+ * @type {string[]}
+ */
+export const SETTING_KEYS_WITHOUT_HOME = [
+	'filters.filterClick',
+	'freeform.placements',
+	'general.uploadPosition',
+	'hover.hoverOpacity',
+	'layout.imgCrop',
+	'layout.imgSize',
+	'lightbox.keyboard',
+	'lightbox.touch',
+	'lightbox.wheel',
+	'social.enableSocial',
+	'video.useCustomIcon',
+	'watermark.enableWatermark',
+	'watermark.watermarkImageDimensionHeight',
+];
 
 /** @type {string[]} Grouped paths (`group.key`), sorted. */
 export const SETTING_KEYS_WITH_HOME_BEFORE_REGROUPING = Object.entries(

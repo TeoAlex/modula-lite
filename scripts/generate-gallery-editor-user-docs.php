@@ -31,11 +31,7 @@ $nav        = include $nav_path;
 $enrichment = include $enrichment_path;
 
 // Drills that nest `items` get their flat `groupedPaths` the same way the editor structure does.
-foreach ($nav['categories'] as $i => $category) {
-	if (! empty($category['hubSections']) && is_array($category['hubSections'])) {
-		$nav['categories'][$i]['hubSections'] = \Modula\V2\Settings\Settings_Schema_Exporter::derive_drill_grouped_paths($category['hubSections']);
-	}
-}
+$nav['categories'] = \Modula\V2\Settings\Settings_Schema_Exporter::derive_category_grouped_paths($nav['categories']);
 
 $group_labels = isset($nav['groupLabels']) && is_array($nav['groupLabels'])
 	? $nav['groupLabels']

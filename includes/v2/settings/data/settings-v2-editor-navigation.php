@@ -131,7 +131,7 @@ return array(
 					'role'  => 'hub',
 					'items' => array_merge(
 						array(
-							$modula_nav_field( 'general.type', array( 'fieldPresentation' => 'embedded' ) ),
+							$modula_nav_embedded( 'general.type' ),
 							$modula_nav_field(
 								'template.templateLayout',
 								array(
@@ -438,11 +438,12 @@ return array(
 					array(
 						array(
 							'type'        => 'drill',
-							'id'          => 'video',
-							'label'       => 'Video',
-							'icon'        => 'image',
-							'visibleWhen' => $modula_nav_not_types( array( 'story', 'showcase', 'slider', 'template' ) ),
-							'items'       =>
+							'id'                => 'video',
+							'label'             => 'Video',
+							'icon'              => 'image',
+							'requiresExtension' => 'modula-video',
+							'visibleWhen'       => $modula_nav_not_types( array( 'story', 'showcase', 'slider', 'template' ) ),
+							'items'             =>
 							array(
 								$modula_nav_field( 'video.playlistPosition' ),
 								$modula_nav_field( 'video.showPlaylistScrollbar' ),
@@ -487,7 +488,7 @@ return array(
 					'role'  => 'hub',
 					'items' =>
 					array(
-						$modula_nav_field( 'lightbox.lightbox', array( 'fieldPresentation' => 'embedded' ) ),
+						$modula_nav_embedded( 'lightbox.lightbox' ),
 						$modula_nav_kids(
 							'lightbox-options',
 							'Lightbox',
