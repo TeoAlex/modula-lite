@@ -30,20 +30,20 @@ describe('Figtree metric overrides', () => {
 	it('applies the same overrides to every face', () => {
 		expect(faces.length).toBeGreaterThan(1);
 		faces.forEach((face) => {
-			expect(face).toContain('ascent-override: $figtree-ascent;');
-			expect(face).toContain('descent-override: $figtree-descent;');
-			expect(face).toContain('line-gap-override: 0%;');
+			expect(face).toContain('@include figtree-metrics;');
 		});
+		expect(SOURCE).toMatch(
+			/@mixin figtree-metrics \{\s*ascent-override: \$figtree-ascent;\s*descent-override: \$figtree-descent;\s*line-gap-override: 0%;\s*\}/
+		);
 	});
 
 	it('keeps the font’s line box height', () => {
 		expect(ascent + descent).toBe(FIGTREE.ascent + FIGTREE.descent);
 	});
 
-	it('centres the line box between the x-height and cap-height middles', () => {
+	it('centres the line box halfway between the x-height and cap-height middles', () => {
 		const middle = (ascent - descent) / 2;
 
-		expect(middle).toBeGreaterThan(FIGTREE.xHeight / 2);
-		expect(middle).toBeLessThan(FIGTREE.capHeight / 2);
+		expect(middle).toBe((FIGTREE.xHeight / 2 + FIGTREE.capHeight / 2) / 2);
 	});
 });

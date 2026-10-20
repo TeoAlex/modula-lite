@@ -85,7 +85,6 @@ const TEXT_PAIRS = [
 	['ink-segment', 'surface-segment'],
 	['ink-inverse', 'ink'],
 	['ink-inverse', 'surface-toast'],
-	['ink-inverse', 'danger'],
 	['ink-inverse', 'notification-dot'],
 	['danger-fill-ink', 'danger-fill'],
 	['danger', 'surface'],
@@ -119,14 +118,14 @@ describe('admin-ui light and dark tokens', () => {
 		});
 	});
 
-	it('has a popover shadow in both themes and one pill text size', () => {
+	it('has a popover shadow in both themes and the canvas pill text size', () => {
 		expect(light.get('shadow-popover')).toBe(
 			'0 12px 32px rgba(0, 0, 0, 0.12)'
 		);
 		expect(darkOverrides.get('shadow-popover')).toMatch(
 			/^0 12px 32px rgba\(/
 		);
-		expect(light.get('text-pill')).toMatch(/^11(\.5)?px$/);
+		expect(light.get('text-pill')).toBe('11.5px');
 	});
 
 	describe.each([
@@ -147,7 +146,7 @@ describe('admin-ui light and dark tokens', () => {
 });
 
 // jsdom does not apply Sass, so the component styles are read as text.
-describe('admin-ui components on the polish tokens', () => {
+describe('admin-ui components use their dedicated tokens', () => {
 	it.each([
 		['toast/_toast.scss', 'danger-fill'],
 		['toast/_toast.scss', 'danger-fill-ink'],

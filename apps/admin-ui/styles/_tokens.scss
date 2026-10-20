@@ -58,7 +58,8 @@ $root-class: 'modula-admin-ui';
 	--modula-admin-danger: #a3261b;
 	// No artboard value for an error banner: a pale tint of danger.
 	--modula-admin-danger-surface: #fbeeec;
-	// A solid red fill with white text (the error toast).
+	// A solid red fill with white text (the error toast). Same value as
+	// danger in light, different role: dark keeps this fill red.
 	--modula-admin-danger-fill: #a3261b;
 	--modula-admin-danger-fill-ink: #fff;
 	--modula-admin-warning: #b26200;
