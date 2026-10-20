@@ -1,19 +1,11 @@
 /**
- * Gallery status bar — layout facts and settings history for the shared status bar.
+ * Gallery status bar — layout facts for the shared status bar. Settings
+ * history lives in the top bar.
  */
-import { __ } from '@wordpress/i18n';
-import { StatusBar, useTakeoverSaveStatus } from 'editor-shell';
+import { StatusBar } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { buildPreviewStatusBarFacts } from '../../utils/buildPreviewStatusBarFacts';
-
-const HISTORY_LABELS = {
-	heading: __('Settings history', 'modula-best-grid-gallery'),
-	clearConfirmMessage: __(
-		'Clear settings history? Past and future steps are removed. Your current settings stay as they are.',
-		'modula-best-grid-gallery'
-	),
-};
 
 /**
  * @param {{
@@ -23,8 +15,7 @@ const HISTORY_LABELS = {
 export default function GalleryPreviewStatusBar({
 	previewViewport = 'desktop',
 }) {
-	const { form, undoRedo } = useGallerySettingsFormBundle();
-	const { status, errorMessage } = useTakeoverSaveStatus();
+	const { form } = useGallerySettingsFormBundle();
 	const items = usePreviewReduxStoreItems();
 
 	return (
@@ -36,9 +27,6 @@ export default function GalleryPreviewStatusBar({
 						values: values || {},
 						previewViewport,
 					})}
-					history={undoRedo}
-					saveStatus={{ status, errorMessage }}
-					historyLabels={HISTORY_LABELS}
 				/>
 			)}
 		</form.Subscribe>

@@ -1,7 +1,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
- * Accessible names for the status-bar undo/redo buttons.
+ * Accessible names for the takeover undo/redo buttons.
  *
  * @param {{ undoStepLabel?: string, redoStepLabel?: string, canRedo: boolean }} args
  * @return {{ undoTitle: string, redoTitle: string }} Titles naming the step each button applies.

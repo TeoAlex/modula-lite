@@ -29,7 +29,7 @@ Key components:
 | Component                    | Role                                                         |
 | ---------------------------- | ------------------------------------------------------------ |
 | `GalleryTakeoverShell`       | Main layout: top bar + sidebar + preview                     |
-| `GalleryTakeoverTopBar`      | Back to WP, gallery title, shortcodes, search                |
+| `GalleryTakeoverTopBar`      | Back, save state + history, undo/redo, title, status, embed  |
 | `GallerySidebarRail`         | Category rail + settings column (`SettingsPanel`)            |
 | `GalleryTakeoverLivePreview` | React gallery preview using the same runtime as the frontend |
 | `TakeoverAuxiliaryPanelHost` | Middle panel for Hover Builder, reorder, etc.                |

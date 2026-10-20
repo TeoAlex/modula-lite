@@ -61,9 +61,7 @@ async function openRail(page, { width = 1440, height = 1000 } = {}) {
 
 test.describe('Gallery editor compact sidebar rail', () => {
 	for (const width of [1025, 1280, 1440, 1920]) {
-		test(`keeps a fixed 72px icon-only rail at ${width}px`, async ({
-			page,
-		}) => {
+		test(`keeps a fixed 112px rail at ${width}px`, async ({ page }) => {
 			await openRail(page, { width });
 			const navColumn = page.locator(
 				'.modula-takeover__sidebar-v2-nav-column'
@@ -73,10 +71,10 @@ test.describe('Gallery editor compact sidebar rail', () => {
 			const navBox = await navColumn.boundingBox();
 			const panelBox = await panel.boundingBox();
 			const canvasBox = await canvas.boundingBox();
-			expect(navBox.width).toBeGreaterThanOrEqual(71);
-			expect(navBox.width).toBeLessThanOrEqual(73);
-			expect(panelBox.width).toBeGreaterThanOrEqual(299);
-			expect(panelBox.width).toBeLessThanOrEqual(301);
+			expect(navBox.width).toBeGreaterThanOrEqual(111);
+			expect(navBox.width).toBeLessThanOrEqual(113);
+			expect(panelBox.width).toBeGreaterThanOrEqual(399);
+			expect(panelBox.width).toBeLessThanOrEqual(401);
 			expect(canvasBox.width).toBeGreaterThan(
 				width - navBox.width - panelBox.width - 40
 			);

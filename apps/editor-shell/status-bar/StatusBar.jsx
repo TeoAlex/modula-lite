@@ -1,45 +1,35 @@
 /**
- * Canvas status bar — document facts (left) + last history step and undo/redo (right).
+ * Canvas status bar — document facts (left) + optional last history step and
+ * undo/redo (right). Editors that show history in the top bar omit `history`.
  */
 import { Fragment } from '@wordpress/element';
 import { Icon } from '@wordpress/icons';
 import HistoryJumpControl from './HistoryJumpControl';
-import { statusBarRedoIcon, statusBarUndoIcon } from './statusBarHistoryIcons';
-import { getUndoRedoTitles } from './undoRedoTitles';
+import { redoIcon, undoIcon } from '../history/historyIcons';
+import { getUndoRedoTitles } from '../history/undoRedoTitles';
 
 /**
- * Editor history as exposed by the owning editor's undo/redo stack.
+ * Editor history with the status bar's last-step control.
  *
- * @typedef {Object} StatusBarHistory
- * @property {() => void}                 undo           Step back one entry.
- * @property {() => void}                 redo           Step forward one entry.
- * @property {boolean}                    canUndo        Whether a past entry exists.
- * @property {boolean}                    canRedo        Whether a future entry exists.
- * @property {string}                     lastStepLabel  Label of the current entry; empty hides the history control.
- * @property {string}                     undoStepLabel  Label of the entry Undo reverts.
- * @property {string}                     redoStepLabel  Label of the entry Redo reapplies.
- * @property {number}                     stackVersion   Changes whenever the stack changes.
- * @property {Array<Object>}              historyEntries Timeline rows (index, type, label, position, committedAt, change).
- * @property {(index: number) => unknown} jumpTo         Restore the entry at an index and drop later entries.
- * @property {number}                     undoableCount  Number of past entries.
- * @property {() => void}                 clearHistory   Empty the stack at the current entry.
+ * @typedef {import('../history/editorHistory').EditorHistory & {
+ *   lastStepLabel: string,
+ *   stackVersion: number,
+ * }} StatusBarHistory
  */
 
 /**
  * @param {Object}                                           props
- * @param {string[]}                                         props.facts         Short document facts, already translated.
- * @param {StatusBarHistory}                                 props.history
- * @param {{ status: string, errorMessage?: string }}        props.saveStatus
- * @param {{ heading: string, clearConfirmMessage: string }} props.historyLabels History scope wording (e.g. Settings history).
+ * @param {string[]}                                         props.facts           Short document facts, already translated.
+ * @param {StatusBarHistory|null}                            [props.history]       Omitted when the top bar shows history.
+ * @param {{ status: string, errorMessage?: string }}        [props.saveStatus]    Required with `history`.
+ * @param {{ heading: string, clearConfirmMessage: string }} [props.historyLabels] Required with `history`.
  */
 export default function StatusBar({
 	facts,
-	history,
+	history = null,
 	saveStatus,
 	historyLabels,
 }) {
-	const { undoTitle, redoTitle } = getUndoRedoTitles(history);
-
 	return (
 		<div
 			className="modula-takeover__status-bar"
@@ -67,37 +57,57 @@ export default function StatusBar({
 				className="modula-takeover__status-bar-spacer"
 				aria-hidden="true"
 			/>
-			<div
-				className="modula-takeover__status-bar-history"
-				role="group"
-				aria-label={historyLabels.heading}
-			>
-				<HistoryJumpControl
+			{history ? (
+				<StatusBarHistoryControls
 					history={history}
 					saveStatus={saveStatus}
-					labels={historyLabels}
+					historyLabels={historyLabels}
 				/>
-				<button
-					type="button"
-					className="modula-takeover__status-bar-hbtn"
-					aria-label={undoTitle}
-					title={undoTitle}
-					disabled={!history.canUndo}
-					onClick={history.undo}
-				>
-					<Icon icon={statusBarUndoIcon} size={15} />
-				</button>
-				<button
-					type="button"
-					className="modula-takeover__status-bar-hbtn"
-					aria-label={redoTitle}
-					title={redoTitle}
-					disabled={!history.canRedo}
-					onClick={history.redo}
-				>
-					<Icon icon={statusBarRedoIcon} size={15} />
-				</button>
-			</div>
+			) : null}
+		</div>
+	);
+}
+
+/**
+ * @param {Object}                                           props
+ * @param {StatusBarHistory}                                 props.history
+ * @param {{ status: string, errorMessage?: string }}        props.saveStatus
+ * @param {{ heading: string, clearConfirmMessage: string }} props.historyLabels
+ */
+function StatusBarHistoryControls({ history, saveStatus, historyLabels }) {
+	const { undoTitle, redoTitle } = getUndoRedoTitles(history);
+
+	return (
+		<div
+			className="modula-takeover__status-bar-history"
+			role="group"
+			aria-label={historyLabels.heading}
+		>
+			<HistoryJumpControl
+				history={history}
+				saveStatus={saveStatus}
+				labels={historyLabels}
+			/>
+			<button
+				type="button"
+				className="modula-takeover__status-bar-hbtn"
+				aria-label={undoTitle}
+				title={undoTitle}
+				disabled={!history.canUndo}
+				onClick={history.undo}
+			>
+				<Icon icon={undoIcon} size={15} />
+			</button>
+			<button
+				type="button"
+				className="modula-takeover__status-bar-hbtn"
+				aria-label={redoTitle}
+				title={redoTitle}
+				disabled={!history.canRedo}
+				onClick={history.redo}
+			>
+				<Icon icon={redoIcon} size={15} />
+			</button>
 		</div>
 	);
 }

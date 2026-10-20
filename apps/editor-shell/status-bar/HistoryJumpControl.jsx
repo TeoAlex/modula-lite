@@ -9,9 +9,9 @@ import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/compone
 import {
 	formatHistoryRelativeTime,
 	groupHistoryTimelineEntries,
-} from './historyTimeline';
-import { statusBarRedoIcon, statusBarUndoIcon } from './statusBarHistoryIcons';
-import { getUndoRedoTitles } from './undoRedoTitles';
+} from '../history/historyTimeline';
+import { redoIcon, undoIcon } from '../history/historyIcons';
+import { getUndoRedoTitles } from '../history/undoRedoTitles';
 import { getSaveStatusLabel } from '../top-bar/saveStatusLabel';
 
 /**
@@ -298,7 +298,7 @@ export default function HistoryJumpControl({ history, saveStatus, labels }) {
 									disabled={!canUndo}
 									onClick={undo}
 								>
-									<Icon icon={statusBarUndoIcon} size={15} />
+									<Icon icon={undoIcon} size={15} />
 								</button>
 								<button
 									type="button"
@@ -308,7 +308,7 @@ export default function HistoryJumpControl({ history, saveStatus, labels }) {
 									disabled={!canRedo}
 									onClick={redo}
 								>
-									<Icon icon={statusBarRedoIcon} size={15} />
+									<Icon icon={redoIcon} size={15} />
 								</button>
 							</div>
 						</div>

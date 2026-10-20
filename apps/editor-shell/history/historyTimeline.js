@@ -1,5 +1,5 @@
 /**
- * History timeline presentation shared by the takeover status bar: relative
+ * History timeline presentation shared by the takeover history popovers: relative
  * times and Just now / Earlier groups. Entries come from the owning editor.
  *
  * @package

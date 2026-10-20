@@ -2,7 +2,7 @@
  * Seam: takeover sidebar layout measurement helpers.
  *
  * Automatic comfortable/compact rail switching is retired; the rail is a fixed
- * 72 CSS px icon-only column. These helpers only parse CSS lengths and expose
+ * 112 CSS px column. These helpers only parse CSS lengths and expose
  * measurement fallbacks that must stay aligned with theme tokens.
  *
  * @package
@@ -22,12 +22,12 @@ describe('parseCssPx', () => {
 });
 
 describe('RAIL_LAYOUT_FALLBACKS', () => {
-	it('uses the fixed icon-only rail width for measurement fallbacks', () => {
-		expect(RAIL_LAYOUT_FALLBACKS.railWidth).toBe(72);
+	it('uses the fixed rail width for measurement fallbacks', () => {
+		expect(RAIL_LAYOUT_FALLBACKS.railWidth).toBe(112);
 	});
 
-	it('keeps the compact settings panel width for leftover math', () => {
-		expect(RAIL_LAYOUT_FALLBACKS.panelWidth).toBe(300);
+	it('keeps the settings panel width for leftover math', () => {
+		expect(RAIL_LAYOUT_FALLBACKS.panelWidth).toBe(400);
 		expect(RAIL_LAYOUT_FALLBACKS.stagePaddingX).toBeGreaterThan(0);
 	});
 });

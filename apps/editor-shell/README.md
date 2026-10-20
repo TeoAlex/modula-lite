@@ -7,8 +7,8 @@ checkout through the same alias in `webpack.config.albums-editor.js`. There is
 no runtime dependency on the gallery editor bundle.
 
 The shell never inspects the document kind. Each editor passes its own copy,
-URLs, shortcodes, statuses, save state, toolbar actions, Add split menu, canvas
-body, status-bar facts and history wording as inputs.
+URLs, embed rows, statuses, save state, undo stack and history wording, toolbar
+actions, Add split menu, canvas body and status-bar facts as inputs.
 
 ## Entry points
 
@@ -25,7 +25,7 @@ Deep paths are internal.
 | Component                   | Document-specific inputs                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------- |
 | `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, status bar, viewport, editor root classes |
-| `TakeoverTopBar`            | labels, listing URL, title + commit, save state, extras after the save status, shortcodes, status menu |
+| `TakeoverTopBar`            | labels (incl. the Rename button name), listing URL, title + commit, save state, undo stack (`history`) + `historyLabels`, `embed` (heading + rows of label, code, copy label), status menu |
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
 | `SidebarRailNav`            | visible categories, icons, rail labels, Help URL                                         |
 | `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, actions, unavailable copy                   |
@@ -34,7 +34,7 @@ Deep paths are internal.
 | `AddSplit`                  | primary label/action, caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu |
 | `CanvasEmptyState`          | message + hint (centered text column), or a custom body (for example an upload drop zone) |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
-| `StatusBar`                 | facts, history stack, save state, history wording                                        |
+| `StatusBar`                 | facts; optionally history stack, save state, history wording (editors that show history in the top bar omit them) |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AppearanceToggle`          | variant                                                                                  |
 | `GalleryModal` (+ `GalleryModalHeader`/`Body`/`Footer`) | open state, close handler, size, title, header/footer slots; portals to `document.body` with the current appearance (light/dark tokens) |
@@ -61,6 +61,13 @@ predecessor sat in `styles/takeover.scss` and `styles/takeover/_preview-critical
 so cascade order is unchanged. `_variables.scss` forwards spacing, radii and
 `_theme.scss` tokens. The Albums editor uses these partials, tokens and mixins
 directly and keeps no copies.
+
+The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
+`AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the
+`admin-ui` styles, so any editor that uses the partial gets the primitives and
+dark tokens it needs (the bundle needs the `admin-ui` webpack alias). Its grid
+uses `--mod-se-rail-w` and `--mod-se-panel-w`, so the header columns stay over
+the rail and the settings panel.
 
 Mixins that style editor field content take that content's class block as
 `$block` (default `modula-settings-editor`; the Albums editor passes
