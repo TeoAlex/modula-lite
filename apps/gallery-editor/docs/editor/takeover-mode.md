@@ -73,7 +73,7 @@ Same as tab mode: `Cmd/Ctrl+K` opens global settings search.
 
 ## Proofing lock
 
-If `ProofingModeContext.isLocked` and the user has proofing capabilities → the entire shell is replaced with `ProofingTakeoverShell` (invite flow, not layout settings).
+The shell stays when a gallery is locked for proofing. While `ProofingModeContext.isLocked` and `isManagerOpen` hold and the user has proofing capabilities, `ProofingManagerSlot` mounts Pro's proofing manager modal (Summary and Invitations) over it. A gallery that opens locked opens with the manager on top; "Open proofing" under Proofing → Client proofing reopens it. See [14-proofing-manager.md](../contributors/14-proofing-manager.md).
 
 ## URL hash
 

@@ -10,6 +10,7 @@ import {
 } from './kinds/basicInputKinds';
 import { renderCustomCssTextareaKind } from './kinds/customCssTextareaKind';
 import { renderRangeKind } from './kinds/rangeKind';
+import { renderProofingSelectionRangeKind } from './kinds/proofingSelectionRangeKind';
 import { renderSelectKind } from './kinds/selectKind';
 import { renderLicenseImageSelectKind } from './kinds/licenseImageSelectKind';
 import {
@@ -49,6 +50,7 @@ const FIELD_CONTROL_RENDERERS = {
 	number: renderNumberKind,
 	actionButton: renderActionButtonKind,
 	range: renderRangeKind,
+	proofingSelectionRange: renderProofingSelectionRangeKind,
 	select: renderSelectKind,
 	licenseImageSelect: renderLicenseImageSelectKind,
 	segmentedEnum: renderSegmentedEnumKind,

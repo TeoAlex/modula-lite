@@ -240,6 +240,10 @@ _Avoid_: Second sidebar, settings column (when you mean this chrome)
 The "Find a setting…" field at the top of the settings panel. It matches setting labels and descriptions across every category, locked PRO settings included (shown with their PRO pill). Choosing a result opens that category and section, scrolls to the setting and highlights it.
 _Avoid_: Filter (that is a gallery image filter), settings filter, field finder
 
+**Proofing manager**:
+The Pro modal for a gallery locked for client proofing, opened from "Lock gallery for proofing" / "Open proofing" under Client proofing in the Proofing category. Its Summary tab shows each client's selection (download, unlock, delete) and its Invitations tab creates and manages invites (copy URL, send email, expire or activate, delete); Stop proofing unlocks the gallery. The proofing settings stay in the settings panel. The editor keeps its takeover shell while a gallery is in proofing; a gallery that opens locked opens with the manager on top. Pro owns the modal and its data; Lite owns when it shows.
+_Avoid_: Proofing shell, proofing takeover (the editor no longer swaps its shell), proofing mode (the lock, not the screen)
+
 **Rail density**:
 How much copy the sidebar rail shows: comfortable (title + helper) or compact (title only). Chosen automatically so the settings-editor preview or albums editor canvas keeps leftover space.
 _Avoid_: Sidebar view, rail state, collapsed sidebar (that hides the settings panel), rail-only

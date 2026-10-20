@@ -24,7 +24,7 @@ Does it persist in gallery settings (REST v2 grouped)?
           ├─ Preview item field? → 12-preview-item-modals.md
           ├─ Many items? → 13-bulk-edit-and-gallery-reorder.md
           ├─ Import? → 06 extension OR 16 folder/zip
-          ├─ Proofing? → 14-proofing-takeover.md
+          ├─ Proofing? → 14-proofing-manager.md
           └─ New REST read? → 15-rest-query-and-cache.md
 ```
 
@@ -128,7 +128,7 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 | 11  | [Category hubs and visibility](./11-category-hubs-and-visibility.md)       |
 | 12  | [Preview item modals](./12-preview-item-modals.md)                         |
 | 13  | [Bulk edit and gallery reorder](./13-bulk-edit-and-gallery-reorder.md)     |
-| 14  | [Proofing takeover](./14-proofing-takeover.md)                             |
+| 14  | [Proofing manager](./14-proofing-manager.md)                               |
 | 15  | [REST, query, and cache](./15-rest-query-and-cache.md)                     |
 | 16  | [Folder and ZIP import](./16-folder-and-zip-import.md)                     |
 | 17  | This playbook                                                              |

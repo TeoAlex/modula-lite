@@ -5219,6 +5219,10 @@ return array(
 				'default'          => 0,
 				'editorLabel'      => 'Minimum selection',
 				'editorShowInLite' => false,
+				'editorControl'    =>
+				array(
+					'kind' => 'proofingSelectionRange',
+				),
 			),
 			'maxSelection'          =>
 			array(
@@ -5228,6 +5232,10 @@ return array(
 				'default'          => 0,
 				'editorLabel'      => 'Maximum selection',
 				'editorShowInLite' => false,
+				'editorControl'    =>
+				array(
+					'kind' => 'proofingSelectionRange',
+				),
 			),
 			'notificationEmail'     =>
 			array(
@@ -5276,6 +5284,22 @@ return array(
 				'default'          => '',
 				'editorLabel'      => 'Redirect URL',
 				'editorShowInLite' => false,
+			),
+			'manageProofing'        =>
+			array(
+				'type'                    => 'string',
+				'default'                 => '',
+				'editorLabel'             => 'Proofing manager',
+				'editorControl'           =>
+				array(
+					'kind'         => 'actionButton',
+					'action'       => 'proofing_manage',
+					'buttonLabel'  => 'Open proofing',
+					'hideRowLabel' => true,
+				),
+				'editorPresentationOnly'  => true,
+				'editorSidebarNestedOnly' => true,
+				'editorShowInLite'        => false,
 			),
 		),
 		'instagram'       =>

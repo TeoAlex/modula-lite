@@ -12,25 +12,13 @@ import SchemaFieldRow from '../../schema/SchemaFieldRow';
 import SchemaCompositeRow from '../../schema/SchemaCompositeRow';
 import SchemaCollapsibleFieldGroup from '../../schema/SchemaCollapsibleFieldGroup';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
-import ProofingLockButton, {
-	isProofingNestedFrame,
-} from '../../proofing/ProofingLockButton';
-import { useProofingGalleryCapabilities } from '../../../hooks/useProofingGalleryCapabilities';
-import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
-import SettingsPanelSection from './SettingsPanelSection';
 
 /**
  * @param {Object}                                                                        props
  * @param {{ title?: string, groupedPaths?: string[], nestedUpsellGroupedPath?: string }} props.frame
  */
 export default function SettingsPanelNestedFields({ frame }) {
-	const config = useModulaSettingsEditorConfig();
-	const { canUseImageProofing } = useProofingGalleryCapabilities();
 	const { form } = useGallerySettingsFormBundle();
-	const showProofingLockBtn =
-		isProofingNestedFrame(frame) &&
-		Boolean(config.takeover) &&
-		canUseImageProofing;
 
 	return (
 		<form.Subscribe selector={(s) => s.values}>
@@ -44,11 +32,7 @@ export default function SettingsPanelNestedFields({ frame }) {
 					? getEnrichedFieldByGroupedPath(nestedUpsellPath)
 					: null;
 
-				if (
-					rows.length === 0 &&
-					!nestedUpsellHit &&
-					!showProofingLockBtn
-				) {
+				if (rows.length === 0 && !nestedUpsellHit) {
 					return (
 						<p className="modula-settings-panel__nested-empty">
 							{__(
@@ -56,24 +40,6 @@ export default function SettingsPanelNestedFields({ frame }) {
 								'modula-best-grid-gallery'
 							)}
 						</p>
-					);
-				}
-
-				if (showProofingLockBtn) {
-					return (
-						<section
-							className="modula-settings-panel__nested"
-							aria-label={frame?.title || undefined}
-						>
-							<SettingsPanelSection
-								label={__(
-									'Proofing',
-									'modula-best-grid-gallery'
-								)}
-							>
-								<ProofingLockButton />
-							</SettingsPanelSection>
-						</section>
 					);
 				}
 

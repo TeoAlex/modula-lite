@@ -36,9 +36,9 @@ Key components:
 | `TakeoverSettingsAutosave`   | Settings autosave                                            |
 | `SettingsUndoRedoControls`   | Undo/redo on form state                                      |
 
-### 3. Proofing takeover
+### 3. Proofing manager
 
-When client proofing is active and the gallery is locked, `ProofingTakeoverShell` loads instead of the normal editor — a separate flow for invites, min/max selections, and rejection messages.
+When client proofing is on and the gallery is locked, Pro's proofing manager opens as a modal over the normal editor: Summary (client selections) and Invitations. The proofing settings (min/max selections, messages) stay in the settings panel.
 
 ## Editor features (not JSON settings)
 

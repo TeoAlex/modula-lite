@@ -4,6 +4,7 @@ import { isNil } from '../../../logic/isNil';
 import MetadataFiltersAutocompleteControl from '../MetadataFiltersAutocompleteControl';
 import WatermarkActionButtonSlot from '../WatermarkActionButtonSlot';
 import InstagramManagePhotosButton from '../InstagramManagePhotosButton';
+import ProofingManagerButton from '../../proofing/ProofingManagerButton';
 import { ControlHelp, describedByHelp } from './ControlHelp';
 
 /**
@@ -89,6 +90,19 @@ export function renderNumberKind({
 }
 
 /**
+ * Action buttons whose work lives elsewhere (Pro or a modal), by
+ * `control.action`. Each receives the action, its label and `disabled`.
+ *
+ * @type {Record<string, import('react').ComponentType<{ action: string, buttonLabel: string, disabled: boolean }>>}
+ */
+const ACTION_BUTTONS = {
+	apply_watermark: WatermarkActionButtonSlot,
+	remove_watermark: WatermarkActionButtonSlot,
+	instagram_manage_photos: InstagramManagePhotosButton,
+	proofing_manage: ProofingManagerButton,
+};
+
+/**
  * @param {import('../fieldControlKinds').FieldControlContext} ctx
  */
 export function renderActionButtonKind({ control, disabled }) {
@@ -97,18 +111,11 @@ export function renderActionButtonKind({ control, disabled }) {
 			? control.buttonLabel
 			: __('Action', 'modula-best-grid-gallery');
 	const action = typeof control.action === 'string' ? control.action : '';
-	if (action === 'apply_watermark' || action === 'remove_watermark') {
+	if (Object.prototype.hasOwnProperty.call(ACTION_BUTTONS, action)) {
+		const ActionButton = ACTION_BUTTONS[action];
 		return (
-			<WatermarkActionButtonSlot
+			<ActionButton
 				action={action}
-				buttonLabel={btnLabel}
-				disabled={disabled}
-			/>
-		);
-	}
-	if (action === 'instagram_manage_photos') {
-		return (
-			<InstagramManagePhotosButton
 				buttonLabel={btnLabel}
 				disabled={disabled}
 			/>

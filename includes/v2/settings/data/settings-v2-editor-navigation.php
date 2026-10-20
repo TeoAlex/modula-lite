@@ -1084,6 +1084,7 @@ return array(
 									'proofing.expireRejectionNotice',
 									'proofing.expireLinkToPage',
 									'proofing.expireLinkToPageUrl',
+									'proofing.manageProofing',
 								)
 							),
 							array( 'icon' => 'people' )

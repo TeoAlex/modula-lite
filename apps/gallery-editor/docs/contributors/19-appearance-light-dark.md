@@ -36,7 +36,6 @@ After mount, React owns appearance via resolved `data-appearance` on `.modula-se
 
 - Takeover rail footer, its only item (admin-ui `Menu`, opens upward): [`SidebarRailFooter.jsx`](../../../editor-shell/sidebar/SidebarRailFooter.jsx)
 - Metabox header (`AppearanceToggle`): [`AppHeader.jsx`](../../components/shell/AppHeader.jsx)
-- The Pro proofing footer renders `SidebarRailFooter` through the host
 
 The takeover stage behind the gallery stays dark in both appearances (canvas "1 · Editor").
 

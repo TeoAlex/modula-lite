@@ -11,7 +11,7 @@ Open a gallery → pick a sidebar tab (Layout, Interaction, …) → open a sect
 - [Interact](./interaction.md) — 33 options
 - [Protect](./protection.md) — 41 options
 - [Instagram](./instagram.md) — 4 options
-- [Proofing](./proofing.md) — 9 options
+- [Proofing](./proofing.md) — 10 options
 - [Video](./video.md) — 13 options
 - [CSS](./css.md) — 1 options
 
