@@ -19,7 +19,14 @@ describe('getGalleryItemEditPager', () => {
 			total: 3,
 			previousIndex: 0,
 			nextIndex: 3,
+			onlyImages: false,
 		});
+	});
+
+	it('tells when every counted item is an image', () => {
+		const items = [image(1), shortcode('s'), image(2)];
+
+		expect(getGalleryItemEditPager(items, 0).onlyImages).toBe(true);
 	});
 
 	it('wraps from the last item to the first and back', () => {
@@ -35,6 +42,7 @@ describe('getGalleryItemEditPager', () => {
 			total: 1,
 			previousIndex: null,
 			nextIndex: null,
+			onlyImages: true,
 		});
 	});
 

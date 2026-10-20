@@ -5,7 +5,7 @@
  * Watermark. Edits autosave to the item.
  */
 import { useCallback, useEffect, useMemo } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { ItemEditPanelHeader } from 'editor-shell';
 import { isWpTruthy } from '../../logic/wpTruthy';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
@@ -25,7 +25,7 @@ import ImageEditMoreSettings from './ImageEditMoreSettings';
 import ImageEditTextCard from './ImageEditTextCard';
 import ItemEditCard from './ItemEditCard';
 import ItemEditField from './ItemEditField';
-import { useItemEditPager } from './useItemEditPager';
+import { removeAfterFlush, useItemEditPager } from './useItemEditPager';
 
 /**
  * @param {Object|null} item  Redux gallery row.
@@ -44,20 +44,6 @@ function resolveThumbSrc(item, media) {
 }
 
 /**
- * @param {number} position
- * @param {number} total
- * @return {string} "Image 3 of 12".
- */
-function imagePositionTitle(position, total) {
-	return sprintf(
-		/* translators: 1: the image's place in the gallery, 2: items in the gallery. */
-		__('Image %1$d of %2$d', 'modula-best-grid-gallery'),
-		position,
-		total
-	);
-}
-
-/**
  * @param {Object} props
  * @param {number} props.storeIndex
  */
@@ -69,7 +55,11 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 	const adminActions = useGalleryPreviewAdminActionsOptional();
 	const reduxItems = usePreviewReduxStoreItems(true);
 	const { form: gallerySettingsForm } = useGallerySettingsFormBundle();
-	const pager = useItemEditPager(reduxItems, storeIndex);
+	const pager = useItemEditPager(
+		reduxItems,
+		storeIndex,
+		__('Image', 'modula-best-grid-gallery')
+	);
 
 	const item = reduxItems[storeIndex] || null;
 	const attachmentId = item?.id ? Number(item.id) : 0;
@@ -105,19 +95,10 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 		close?.();
 	}, [close, flush]);
 
-	/*
-	 * Save pending edits first: the removal records the stored row for Undo,
-	 * and the panel may move on to the next image at the same store index.
-	 */
-	const onRemove = useCallback(() => {
-		flush().then(
-			() => adminActions?.removeItem?.(storeIndex),
-			() => {
-				// The autosave logged the failure. The image stays, so the
-				// edits that could not be saved are not lost with it.
-			}
-		);
-	}, [adminActions, flush, storeIndex]);
+	const onRemove = useMemo(
+		() => removeAfterFlush(flush, storeIndex, adminActions),
+		[adminActions, flush, storeIndex]
+	);
 
 	const chips = useMemo(
 		() => buildImageMetadataPreviewChips(item, media),
@@ -147,12 +128,7 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 
 	return (
 		<div className="modula-settings-panel modula-gallery-item-edit-panel">
-			<ItemEditPanelHeader
-				title={imagePositionTitle(pager.position, pager.total)}
-				onBack={onBack}
-				onPrevious={pager.onPrevious}
-				onNext={pager.onNext}
-			/>
+			<ItemEditPanelHeader {...pager} onBack={onBack} />
 			<div className="modula-settings-panel__scroll modula-gallery-item-edit-panel__scroll">
 				<ImageEditFileCard
 					storeIndex={storeIndex}

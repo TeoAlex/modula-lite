@@ -11,7 +11,7 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { Button } from 'admin-ui';
 import { ItemEditPanelHeader } from 'editor-shell';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
@@ -31,21 +31,7 @@ import { CONTENT_BLOCK_MODAL_SECTIONS } from '../../constants/contentBlockModalS
 import ContentBlockEditSectionContent from '../gallery-item-edit-modal/ContentBlockEditSectionContent';
 import FreeformStackingControls from './FreeformStackingControls';
 import ItemEditCard from './ItemEditCard';
-import { useItemEditPager } from './useItemEditPager';
-
-/**
- * @param {number} position
- * @param {number} total
- * @return {string} "Item 3 of 12": the count spans images and blocks.
- */
-function itemPositionTitle(position, total) {
-	return sprintf(
-		/* translators: 1: the item's place in the gallery, 2: items in the gallery. */
-		__('Item %1$d of %2$d', 'modula-best-grid-gallery'),
-		position,
-		total
-	);
-}
+import { removeAfterFlush, useItemEditPager } from './useItemEditPager';
 
 /**
  * @param {Object} props
@@ -58,7 +44,11 @@ export default function GalleryItemContentBlockPanel({ storeIndex }) {
 	const adminActions = useGalleryPreviewAdminActionsOptional();
 	const { form: gallerySettingsForm } = useGallerySettingsFormBundle();
 	const reduxItems = usePreviewReduxStoreItems(true);
-	const pager = useItemEditPager(reduxItems, storeIndex);
+	const pager = useItemEditPager(
+		reduxItems,
+		storeIndex,
+		__('Content block', 'modula-best-grid-gallery')
+	);
 	const item = reduxItems[storeIndex] || null;
 	const galleryType =
 		gallerySettingsForm.state.values?.general?.type ||
@@ -134,16 +124,10 @@ export default function GalleryItemContentBlockPanel({ storeIndex }) {
 		})();
 	}, [close, flush]);
 
-	// Save pending edits first, so Undo restores the block as last edited.
-	const onRemove = useCallback(() => {
-		flush().then(
-			() => adminActions?.removeItem?.(storeIndex),
-			() => {
-				// The autosave logged the failure. The block stays, so the
-				// edits that could not be saved are not lost with it.
-			}
-		);
-	}, [adminActions, flush, storeIndex]);
+	const onRemove = useMemo(
+		() => removeAfterFlush(flush, storeIndex, adminActions),
+		[adminActions, flush, storeIndex]
+	);
 
 	if (!item || !isContentBlockGalleryItemRow(item)) {
 		return (
@@ -164,14 +148,7 @@ export default function GalleryItemContentBlockPanel({ storeIndex }) {
 
 	return (
 		<div className="modula-settings-panel modula-gallery-item-edit-panel modula-gallery-item-content-block-panel">
-			<ItemEditPanelHeader
-				title={itemPositionTitle(pager.position, pager.total)}
-				onBack={onBack}
-				onPrevious={pager.onPrevious}
-				onNext={pager.onNext}
-				previousLabel={__('Previous item', 'modula-best-grid-gallery')}
-				nextLabel={__('Next item', 'modula-best-grid-gallery')}
-			/>
+			<ItemEditPanelHeader {...pager} onBack={onBack} />
 			<div className="modula-settings-panel__scroll modula-gallery-item-edit-panel__scroll">
 				<ItemEditCard className="modula-gallery-item-edit-panel__file">
 					<div className="modula-gallery-item-edit-panel__file-text">

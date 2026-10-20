@@ -131,6 +131,17 @@ export default function ImageEditFileCard({
 						: __('Remove', 'modula-best-grid-gallery')}
 				</Button>
 			</div>
+			<p className="modula-gallery-item-edit-panel__field-help">
+				{isHide
+					? __(
+							'Hiding it here leaves the file on the bind target.',
+							'modula-best-grid-gallery'
+						)
+					: __(
+							'Removing it here leaves the file in the media library.',
+							'modula-best-grid-gallery'
+						)}
+			</p>
 			{showImageFocus ? (
 				<Button
 					className="modula-gallery-item-edit-panel__wide-button"

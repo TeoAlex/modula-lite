@@ -165,8 +165,9 @@
 }
 
 .modula-gallery-item-edit-panel__ai-field-button.modula-admin-button {
-	height: 24px;
-	min-height: 24px;
+	// The style guide's smallest pressable size.
+	height: 28px;
+	min-height: 28px;
 	padding: 0 $mod-space-6;
 	font-size: var(--modula-admin-text-caption);
 }

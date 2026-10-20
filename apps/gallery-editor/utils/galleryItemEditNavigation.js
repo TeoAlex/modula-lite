@@ -48,6 +48,7 @@ export function getEditableGalleryItemIndices(reduxItems) {
  * @property {number}      total         Editable items in the gallery.
  * @property {number|null} previousIndex Store index of the previous item; wraps to the last. Null when the item is alone.
  * @property {number|null} nextIndex     Store index of the next item; wraps to the first. Null when the item is alone.
+ * @property {boolean}     onlyImages    No content block is counted, so the place can read "Image X of N".
  */
 
 /**
@@ -71,6 +72,9 @@ export function getGalleryItemEditPager(reduxItems, storeIndex) {
 		total,
 		previousIndex: hasNeighbours ? indices[(at - 1 + total) % total] : null,
 		nextIndex: hasNeighbours ? indices[(at + 1) % total] : null,
+		onlyImages: indices.every(
+			(index) => getGalleryItemEditKind(reduxItems[index]) === 'image'
+		),
 	};
 }
 
