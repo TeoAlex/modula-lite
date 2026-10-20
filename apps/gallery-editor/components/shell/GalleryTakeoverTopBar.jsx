@@ -10,7 +10,7 @@ import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditor
 import { buildGalleryEmbedRows } from '../../utils/galleryEmbedRows';
 
 const LABELS = {
-	back: __('Galleries', 'modula-best-grid-gallery'),
+	back: __('Back', 'modula-best-grid-gallery'),
 	backAriaLabel: __('Back to Galleries', 'modula-best-grid-gallery'),
 	titlePlaceholder: __('Untitled gallery', 'modula-best-grid-gallery'),
 	titleAriaLabel: __('Gallery title', 'modula-best-grid-gallery'),
