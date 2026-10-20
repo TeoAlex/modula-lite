@@ -76,9 +76,9 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 
 ### Add new control kind
 
-1. `components/field/kinds/` + register in `fieldControlKinds.js` / `wiredKinds.jsx`.
+1. `components/field/kinds/` (admin-ui controls) + one row in `FIELD_CONTROL_RENDERERS` (`fieldControlKinds.js`).
 2. PHP exporter emits matching `control.kind` or patch sets `control`.
-3. Handle in `FieldControl.jsx` ([04](./04-adding-fields-and-features.md) §H).
+3. `npm run test:field-kinds` ([04](./04-adding-fields-and-features.md) §H).
 
 ### Style a new takeover or metabox surface for both appearances
 

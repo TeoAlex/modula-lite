@@ -2,7 +2,7 @@
  * Hover effect drill — preset Select + Customize opens aux (customize-only).
  */
 import { __ } from '@wordpress/i18n';
-import { Button, Select } from 'shared-ui';
+import { Button, Select } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
@@ -85,6 +85,7 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 						</label>
 						<Select
 							id={titleId}
+							width="full"
 							options={options}
 							value={selectValue}
 							aria-label={label}

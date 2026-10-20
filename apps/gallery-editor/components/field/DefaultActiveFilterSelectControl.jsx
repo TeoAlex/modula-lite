@@ -4,9 +4,10 @@
 
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect } from '@wordpress/element';
-import { SelectControl } from '@wordpress/components';
+import { Select } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { isNil } from '../../logic/isNil';
+import { ControlHelp, describedByHelp } from './kinds/ControlHelp';
 
 /** Prefix for select `value` rows (persisted setting stays plain name or "All"). */
 const DEFAULT_ACTIVE_FILTER_ROW_PREFIX = '__mbr:';
@@ -116,6 +117,7 @@ function selectValueFromPersistedDefaultFilter(persisted, filtersArr) {
  * Keeps `filters.defaultActiveFilter` consistent when the chosen name no longer exists in any row.
  *
  * @param {Object}                               props
+ * @param {string}                               [props.id]
  * @param {*}                                    props.value
  * @param {Function}                             props.onChange
  * @param {boolean}                              props.disabled
@@ -124,6 +126,7 @@ function selectValueFromPersistedDefaultFilter(persisted, filtersArr) {
  * @param {string}                               props.allFallback
  */
 function DefaultActiveFilterSelectSynced({
+	id,
 	value,
 	onChange,
 	disabled,
@@ -168,40 +171,47 @@ function DefaultActiveFilterSelectSynced({
 			: opts;
 
 	return (
-		<SelectControl
-			__next40pxDefaultSize
-			__nextHasNoMarginBottom
-			value={selectVal}
-			options={
-				selectOpts.length > 0
-					? selectOpts
-					: [
-							{
-								value: '',
-								label: __(
-									'Add a filter in the list above',
-									'modula-best-grid-gallery'
-								),
-							},
-						]
-			}
-			onChange={(v) =>
-				onChange(persistedDefaultFilterFromSelectValue(v, snap.list))
-			}
-			disabled={disabled}
-			help={help}
-		/>
+		<>
+			<Select
+				id={id}
+				width="full"
+				value={selectVal}
+				options={
+					selectOpts.length > 0
+						? selectOpts
+						: [
+								{
+									value: '',
+									label: __(
+										'Add a filter in the list above',
+										'modula-best-grid-gallery'
+									),
+								},
+							]
+				}
+				onChange={(v) =>
+					onChange(
+						persistedDefaultFilterFromSelectValue(v, snap.list)
+					)
+				}
+				disabled={disabled}
+				aria-describedby={describedByHelp(id, help)}
+			/>
+			<ControlHelp help={help} controlId={id} />
+		</>
 	);
 }
 
 /**
  * @param {Object}   props
+ * @param {string}   [props.id]
  * @param {*}        props.value
  * @param {Function} props.onChange
  * @param {boolean}  props.disabled
  * @param {string}   [props.help]
  */
 export default function DefaultActiveFilterSelectControl({
+	id,
 	value,
 	onChange,
 	disabled,
@@ -227,6 +237,7 @@ export default function DefaultActiveFilterSelectControl({
 		>
 			{(snap) => (
 				<DefaultActiveFilterSelectSynced
+					id={id}
 					snap={snap}
 					value={value}
 					onChange={onChange}

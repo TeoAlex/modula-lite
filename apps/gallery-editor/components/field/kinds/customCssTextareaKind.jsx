@@ -1,21 +1,18 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { TextareaControl } from '@wordpress/components';
-import { Button } from 'shared-ui';
+import { Button, Textarea } from 'admin-ui';
 import { isNil } from '../../../logic/isNil';
 import ImageMetadataAiSparkleIcon from '../../image-metadata-modal/ImageMetadataAiSparkleIcon';
 import CustomCssAiModal from '../../custom-css-ai/CustomCssAiModal';
+import { ControlHelp, describedByHelp } from './ControlHelp';
 
 /**
  * Custom CSS textarea with AI assist button.
  *
- * @param {Object}           ctx
- * @param {*}                ctx.value
- * @param {Function}         ctx.onChange
- * @param {boolean}          ctx.disabled
- * @param {string|undefined} ctx.help
+ * @param {import('../fieldControlKinds').FieldControlContext} ctx
  */
 export function renderCustomCssTextareaKind({
+	controlId,
 	value,
 	onChange,
 	disabled,
@@ -23,6 +20,7 @@ export function renderCustomCssTextareaKind({
 }) {
 	return (
 		<CustomCssTextareaField
+			controlId={controlId}
 			value={value}
 			onChange={onChange}
 			disabled={disabled}
@@ -33,45 +31,49 @@ export function renderCustomCssTextareaKind({
 
 /**
  * @param {Object}           props
+ * @param {string}           props.controlId
  * @param {*}                props.value
  * @param {Function}         props.onChange
  * @param {boolean}          props.disabled
  * @param {string|undefined} props.help
  */
-function CustomCssTextareaField({ value, onChange, disabled, help }) {
+function CustomCssTextareaField({
+	controlId,
+	value,
+	onChange,
+	disabled,
+	help,
+}) {
 	const [aiOpen, setAiOpen] = useState(false);
 	const cssValue = isNil(value) ? '' : String(value);
 
 	return (
 		<div className="modula-custom-css-field">
-			<TextareaControl
-				__next40pxDefaultSize
-				__nextHasNoMarginBottom
+			<Textarea
+				id={controlId}
 				value={cssValue}
 				onChange={onChange}
 				disabled={disabled}
 				rows={8}
-				className="modula-custom-css-field__textarea"
-				hideLabelFromVision
-				label={__('Custom CSS', 'modula-best-grid-gallery')}
+				className="modula-settings-editor__code-textarea modula-custom-css-field__textarea"
+				aria-label={__('Custom CSS', 'modula-best-grid-gallery')}
+				aria-describedby={describedByHelp(controlId, help)}
+				spellCheck={false}
 			/>
 			<div className="modula-custom-css-field__toolbar">
 				<Button
-					variant="panel"
 					disabled={disabled}
 					onClick={() => setAiOpen(true)}
 					className="modula-custom-css-field__ai-btn"
+					icon={<ImageMetadataAiSparkleIcon />}
 				>
-					<ImageMetadataAiSparkleIcon />
 					{__(
 						'Describe the change instead',
 						'modula-best-grid-gallery'
 					)}
 				</Button>
 			</div>
-			{help ? (
-				<p className="modula-custom-css-field__help">{help}</p>
-			) : null}
+			<ControlHelp help={help} controlId={controlId} />
 			<CustomCssAiModal
 				isOpen={aiOpen}
 				onClose={() => setAiOpen(false)}

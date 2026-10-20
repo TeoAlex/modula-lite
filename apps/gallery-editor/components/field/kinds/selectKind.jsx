@@ -1,10 +1,13 @@
-import { Select, MenuSelect } from 'shared-ui';
+import { __ } from '@wordpress/i18n';
+import { Select } from 'admin-ui';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { gateLockHint, resolveProGateLock } from '../../../logic/proGateLock';
 import { isNil } from '../../../logic/isNil';
+import SelectMenuControl from '../SelectMenuControl';
+import { ControlHelp, describedByHelp } from './ControlHelp';
 
-/** Option count above which selects use MenuSelect (and panel rows stack the label). */
+/** Option count above which selects use the menu (and panel rows stack the label). */
 export const MENU_SELECT_OPTION_THRESHOLD = 4;
 
 /**
@@ -27,9 +30,26 @@ export function shouldUseMenuSelect(field) {
 }
 
 /**
+ * @param {Object} [field]
+ * @param {Object} control
+ * @return {string} Name of the menu: the setting's label, the schema's aria label, or a generic one.
+ */
+function selectListLabel(field, control) {
+	const names = [field?.editorLabel, control.ariaLabel];
+	for (const name of names) {
+		if (typeof name === 'string' && name.trim() !== '') {
+			return name.trim();
+		}
+	}
+
+	return __('Select option', 'modula-best-grid-gallery');
+}
+
+/**
  * @param {Object}           ctx
  * @param {Object}           [ctx.field]
  * @param {Object}           ctx.control
+ * @param {string}           ctx.controlId
  * @param {*}                ctx.value
  * @param {Function}         ctx.onChange
  * @param {boolean}          ctx.disabled
@@ -39,6 +59,7 @@ export function shouldUseMenuSelect(field) {
 function renderSelectControl({
 	field,
 	control,
+	controlId,
 	value,
 	onChange,
 	disabled,
@@ -147,39 +168,43 @@ function renderSelectControl({
 		}
 	}
 
-	const listLabel =
-		typeof field?.editorLabel === 'string' && field.editorLabel.trim()
-			? field.editorLabel.trim()
-			: typeof control.ariaLabel === 'string' && control.ariaLabel.trim()
-				? control.ariaLabel.trim()
-				: 'Select option';
+	const listLabel = selectListLabel(field, control);
 
 	if (shouldUseMenuSelect(field)) {
 		return (
-			<MenuSelect
-				value={v}
-				options={opts}
-				groups={menuGroups}
-				onChange={onChange}
-				disabled={disabled}
-				help={help}
-				listLabel={listLabel}
-			/>
+			<>
+				<SelectMenuControl
+					id={controlId}
+					label={listLabel}
+					value={v}
+					groups={menuGroups ?? [{ id: 'default', options: opts }]}
+					onChange={onChange}
+					disabled={disabled}
+				/>
+				<ControlHelp help={help} controlId={controlId} />
+			</>
 		);
 	}
 
 	return (
-		<Select
-			value={v}
-			options={opts.map((opt) => ({
-				value: opt.value,
-				label: opt.badge ? `${opt.label} — ${opt.badge}` : opt.label,
-				disabled: opt.disabled,
-			}))}
-			onChange={onChange}
-			disabled={disabled}
-			help={help}
-		/>
+		<>
+			<Select
+				id={controlId}
+				width="full"
+				value={v}
+				options={opts.map((opt) => ({
+					value: opt.value,
+					label: opt.badge
+						? `${opt.label} — ${opt.badge}`
+						: opt.label,
+					disabled: opt.disabled,
+				}))}
+				onChange={onChange}
+				disabled={disabled}
+				aria-describedby={describedByHelp(controlId, help)}
+			/>
+			<ControlHelp help={help} controlId={controlId} />
+		</>
 	);
 }
 

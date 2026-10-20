@@ -367,6 +367,8 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 | 6     | Category panels           | IA/copy from redesign mockup, incremental       |
 | 7     | Metabox                   | Same tokens; layout may stay distinct           |
 
+**admin-ui (ADR 0050):** settings field controls and their row chrome (`components/field/`, `components/schema/`, the hub rows in `components/sidebar/settings-panel/`) are on [`admin-ui`](../../../admin-ui/README.md), mapped by kind in `fieldControlKinds.js` ([03](./03-form-pipeline-and-rendering.md) §6); they import nothing from `shared-ui`. The control specs above (switch, slider, …) describe the `shared-ui` look that the other zones keep until they move; the editor redesign tickets replace them zone by zone.
+
 **Shared UI:** import primitives from [`shared-ui`](../../../shared-ui/README.md) (`Button`, `Switch`, `Slider`, `Segmented`, `Tabs`, `TextInput`, `Textarea`, `Select`, `Chip`, `StatePill`, `DirtyMark`, `ResetToDefaultButton`, `FieldStack`, `ActionRow`, `MetaSummary`, `SettingsRow`, …). Settings-editor mirrors `--mod-se-*` → `--mod-ui-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss). Do not use `@wordpress/components` ToggleControl / RangeControl / SelectControl / TextControl / Button for new style-kit controls.
 
 When migrating a zone: match this guide first; then behaviour from the redesign mockup for that zone.
