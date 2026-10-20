@@ -6,6 +6,7 @@
  * has no pointer/cursor; `link` reads as click-through visitor actions.
  */
 import {
+	brush,
 	code,
 	grid,
 	image,
@@ -13,7 +14,6 @@ import {
 	settings,
 	shield,
 	tag,
-	video,
 } from '@wordpress/icons';
 
 export const TAKEOVER_CATEGORY_ICONS = {
@@ -21,9 +21,9 @@ export const TAKEOVER_CATEGORY_ICONS = {
 	lightbox: image,
 	// Category filter bar (narrow visible images), not image-processing filters.
 	filters: tag,
+	motion: brush,
 	interaction: link,
 	protection: shield,
 	advanced: settings,
-	video,
-	custom: code,
+	css: code,
 };

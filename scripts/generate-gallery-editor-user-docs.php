@@ -17,10 +17,21 @@ $nav_path       = $root . '/includes/v2/settings/data/settings-v2-editor-navigat
 $enrichment_path = $root . '/includes/v2/settings/data/settings-v2-docs-enrichment.php';
 $out_dir        = $root . '/apps/gallery-editor/docs/settings';
 
+if (! defined('ABSPATH')) {
+	define('ABSPATH', $root . '/');
+}
+if (! defined('MODULA_PATH')) {
+	define('MODULA_PATH', $root . '/');
+}
+require_once MODULA_PATH . 'includes/v2/autoload.php';
+
 $doc        = include $doc_path;
 $help       = include $help_path;
 $nav        = include $nav_path;
 $enrichment = include $enrichment_path;
+
+// Drills that nest `items` get their flat `groupedPaths` the same way the editor structure does.
+$nav['categories'] = \Modula\V2\Settings\Settings_Schema_Exporter::derive_category_grouped_paths($nav['categories']);
 
 $group_labels = isset($nav['groupLabels']) && is_array($nav['groupLabels'])
 	? $nav['groupLabels']

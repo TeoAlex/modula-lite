@@ -385,17 +385,9 @@ class Settings_Schema_Exporter {
 			'/^groups\.\d+\.fields\.\d+\.control\.sidebarNestedPanel\.title$/',
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.(title|description|navHelp|panelDescription)$/',
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.auxiliaryPanel\.(title|description)$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.label$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.text$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.hubHelp$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.items\.\d+\.label$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.items\.\d+\.text$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.items\.\d+\.hubHelp$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.items\.\d+\.items\.\d+\.label$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.items\.\d+\.items\.\d+\.text$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.items\.\d+\.items\.\d+\.hubHelp$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.items\.\d+\.summaryParts\.\d+\.template$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+\.items\.\d+\.summaryParts\.\d+\.zeroLabel$/',
+			// Hub sections nest `items` to any depth (submenu → drill → nested drill).
+			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+(\.items\.\d+)*\.(label|text|hubHelp)$/',
+			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+(\.items\.\d+)*\.summaryParts\.\d+\.(template|zeroLabel)$/',
 			'/^GROUP_LABELS\.[a-zA-Z0-9_-]+$/',
 			'/^imageMetadataModal\.tabs\.\d+\.title$/',
 			'/^imageMetadataModal\.tabs\.\d+\.fields\.\d+\.editorLabel$/',
@@ -893,7 +885,7 @@ class Settings_Schema_Exporter {
 		$nav  = isset( $doc['editorNavigation'] ) && is_array( $doc['editorNavigation'] ) ? $doc['editorNavigation'] : array();
 		$cats = isset( $nav['categories'] ) && is_array( $nav['categories'] ) ? $nav['categories'] : array();
 		$gls  = isset( $nav['groupLabels'] ) && is_array( $nav['groupLabels'] ) ? $nav['groupLabels'] : array();
-		$cats = self::merge_sidebar_v2_copy_into_categories( $cats );
+		$cats = self::derive_category_grouped_paths( self::merge_sidebar_v2_copy_into_categories( $cats ) );
 		self::write_editor_structure_js(
 			array(
 				'SETTINGS_EDITOR_CATEGORIES' => $cats,
@@ -944,6 +936,64 @@ class Settings_Schema_Exporter {
 			}
 		}
 		return $categories;
+	}
+
+	/**
+	 * Apply derive_drill_grouped_paths() to every category's `hubSections`.
+	 *
+	 * @param array<int, mixed> $categories `editorNavigation.categories`.
+	 * @return array<int, mixed>
+	 */
+	public static function derive_category_grouped_paths( array $categories ) {
+		foreach ( $categories as $i => $category ) {
+			if ( is_array( $category ) && isset( $category['hubSections'] ) && is_array( $category['hubSections'] ) ) {
+				$categories[ $i ]['hubSections'] = self::derive_drill_grouped_paths( $category['hubSections'] );
+			}
+		}
+		return $categories;
+	}
+
+	/**
+	 * Give every drill that nests `items` the flat `groupedPaths` the drill-down panel reads:
+	 * its fields and the fields of its nested drills, in navigation order. `items` stay for the
+	 * hub and accordion panel. A drill that already lists `groupedPaths` keeps them.
+	 *
+	 * @param array<int, mixed> $entries Hub sections, submenu items or drill items.
+	 * @return array<int, mixed>
+	 */
+	private static function derive_drill_grouped_paths( array $entries ) {
+		foreach ( $entries as $i => $entry ) {
+			if ( ! is_array( $entry ) || ! isset( $entry['items'] ) || ! is_array( $entry['items'] ) ) {
+				continue;
+			}
+			$entries[ $i ]['items'] = self::derive_drill_grouped_paths( $entry['items'] );
+			$is_drill               = isset( $entry['type'] ) && 'drill' === $entry['type'];
+			if ( $is_drill && empty( $entry['groupedPaths'] ) ) {
+				$entries[ $i ]['groupedPaths'] = self::collect_item_grouped_paths( $entries[ $i ]['items'] );
+			}
+		}
+		return $entries;
+	}
+
+	/**
+	 * @param array<int, mixed> $items Drill items after derive_drill_grouped_paths().
+	 * @return string[]
+	 */
+	private static function collect_item_grouped_paths( array $items ) {
+		$paths = array();
+		foreach ( $items as $item ) {
+			if ( ! is_array( $item ) || ! isset( $item['type'] ) ) {
+				continue;
+			}
+			if ( 'field' === $item['type'] && isset( $item['groupedPath'] ) && is_string( $item['groupedPath'] ) ) {
+				$paths[] = $item['groupedPath'];
+				continue;
+			}
+			if ( 'drill' === $item['type'] && isset( $item['groupedPaths'] ) && is_array( $item['groupedPaths'] ) ) {
+				$paths = array_merge( $paths, $item['groupedPaths'] );
+			}
+		}
+		return array_values( array_unique( $paths ) );
 	}
 
 	/**

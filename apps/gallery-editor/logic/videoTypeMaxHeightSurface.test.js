@@ -1,101 +1,36 @@
 /**
- * Seam: Video max-height lives in Layout next to width (Video type only);
- * not on the Video hub.
+ * Seam: Video max-height lives in the Layout hub next to width and alignment
+ * (Video type only), not in the Video section.
  *
  * @jest-environment node
  */
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
-import { evaluateWhen, isFieldVisible } from './fieldVisibility';
-import { shouldRenderHubSection } from './hubSectionVisibility';
+import { isFieldVisible } from './fieldVisibility';
 
-/**
- * @param {object[]|undefined}           sections
- * @param {(section: object) => boolean} pred
- * @return {object[]}
- */
-function collectHubSections(sections, pred) {
-	const out = [];
-	if (!Array.isArray(sections)) {
-		return out;
-	}
-	for (const section of sections) {
-		if (pred(section)) {
-			out.push(section);
-		}
-		if (Array.isArray(section?.items)) {
-			out.push(...collectHubSections(section.items, pred));
-		}
-	}
-	return out;
-}
-
-/**
- * @param {Object}                                  section
- * @param {Record<string, Record<string, unknown>>} values
- * @return {boolean}
- */
-function sectionVisibleFor(section, values) {
-	if (
-		section.visibleWhen &&
-		typeof section.visibleWhen === 'object' &&
-		!evaluateWhen(section.visibleWhen, values)
-	) {
-		return false;
-	}
-	return shouldRenderHubSection(section, values);
-}
-
-/**
- * @param {Object} drill
- * @return {string[]}
- */
-function drillPaths(drill) {
-	const prepend = Array.isArray(drill?.prependGroupedPaths)
-		? drill.prependGroupedPaths
-		: [];
-	const paths = Array.isArray(drill?.groupedPaths) ? drill.groupedPaths : [];
-	return [...prepend, ...paths];
-}
-
-const layoutCategory = SETTINGS_EDITOR_CATEGORIES.find(
-	(c) => c.name === 'layout'
-);
-const videoCategory = SETTINGS_EDITOR_CATEGORIES.find(
-	(c) => c.name === 'video'
-);
+const layoutSections =
+	SETTINGS_EDITOR_CATEGORIES.find((c) => c.name === 'layout')?.hubSections ??
+	[];
+const hubPaths = (layoutSections.find((s) => s.id === 'hub')?.items ?? [])
+	.filter((s) => s.type === 'field')
+	.map((s) => s.groupedPath);
+const videoSection = layoutSections
+	.find((s) => s.id === 'more')
+	?.items?.find((s) => s.id === 'video');
 
 describe('Video max-height editor surface', () => {
 	const videoValues = { general: { type: 'video' } };
 	const gridValues = { general: { type: 'creative-gallery' } };
 
-	it('lists video.maxHeight in the Layout Gallery layout drill with width', () => {
-		const drills = collectHubSections(
-			layoutCategory?.hubSections,
-			(s) =>
-				s?.type === 'drill' &&
-				drillPaths(s).includes('general.width') &&
-				sectionVisibleFor(s, videoValues)
-		);
-
-		expect(drills.length).toBeGreaterThan(0);
-
-		const withMaxHeight = drills.find((s) =>
-			drillPaths(s).includes('video.maxHeight')
-		);
-		expect(withMaxHeight).toBeTruthy();
-
-		const paths = drillPaths(withMaxHeight);
-		const widthIdx = paths.indexOf('general.width');
-		const alignIdx = paths.indexOf('general.alignment');
-		const maxIdx = paths.indexOf('video.maxHeight');
+	it('lists video.maxHeight in the Layout hub right after width and alignment', () => {
+		const widthIdx = hubPaths.indexOf('general.width');
 		expect(widthIdx).toBeGreaterThanOrEqual(0);
-		expect(alignIdx).toBeGreaterThanOrEqual(0);
-		expect(maxIdx).toBeGreaterThanOrEqual(0);
-		expect(Math.abs(maxIdx - widthIdx)).toBeLessThanOrEqual(2);
-		expect(maxIdx).toBeGreaterThan(alignIdx);
-		expect(Math.abs(alignIdx - widthIdx)).toBe(1);
+		expect(hubPaths.slice(widthIdx, widthIdx + 3)).toEqual([
+			'general.width',
+			'general.alignment',
+			'video.maxHeight',
+		]);
 	});
 
 	it('hides video.maxHeight for non-Video gallery types', () => {
@@ -105,18 +40,7 @@ describe('Video max-height editor surface', () => {
 		expect(isFieldVisible(hit.field, gridValues)).toBe(false);
 	});
 
-	it('removes video.maxHeight from the Video hub', () => {
-		const fields = collectHubSections(
-			videoCategory?.hubSections,
-			(s) => s?.type === 'field' && s?.groupedPath === 'video.maxHeight'
-		);
-		expect(fields).toHaveLength(0);
-
-		const drills = collectHubSections(
-			videoCategory?.hubSections,
-			(s) =>
-				s?.type === 'drill' && drillPaths(s).includes('video.maxHeight')
-		);
-		expect(drills).toHaveLength(0);
+	it('keeps video.maxHeight out of the Video section', () => {
+		expect(videoSection?.groupedPaths).not.toContain('video.maxHeight');
 	});
 });

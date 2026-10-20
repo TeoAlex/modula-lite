@@ -7,7 +7,7 @@
  * - **slider**: All `slider` schema fields render under **Gallery & layout** (with general / layout); **Playback** is only **slideshow** timing.
  *   Style hub is available (corner radius / border / shadow apply to carousel slides). Loading effects and Hover effects hubs stay hidden.
  *   Layout grid fields stay hidden for slider where rules say so — empty group cards are not rendered.
- * - **video**: **Video** category for Video type and mixed image galleries (hidden for story/slider). Video type shows playlist + play icon + autoplay thumbnail; mixed types show lightbox autoplay/loop, play icon, and hover preview.
+ * - **video**: **Video** section under Layout → More settings for Video type and mixed image galleries (hidden for story/slider). The section needs the Video extension (`requiresExtension`, checked in `hubSectionVisibility.js`). Video type shows playlist + play icon + autoplay thumbnail; mixed types show lightbox autoplay/loop, play icon, and hover preview.
  * - **slider / story / showcase / template / freeform / parallax-masonry / bnb / video**: Pagination hub item and fields hidden;
  *   visitor pagination chrome off (`GALLERY_TYPES_WITHOUT_PAGINATION`).
  * - **creative-gallery**: Infinite scroll hidden (fixed packery height); numbered pages / load more only.
@@ -36,10 +36,6 @@
  */
 
 import { evaluateWhen } from './fieldVisibility';
-import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
-import { resolveProGateLock } from './proGateLock';
-
-const VIDEO_EXTENSION_SLUG = 'modula-video';
 
 /**
  * @param {{ name: string, visibleWhen?: object }}  category
@@ -52,15 +48,6 @@ export function isCategoryVisible(category, groupedValues) {
 		!evaluateWhen(category.visibleWhen, groupedValues)
 	) {
 		return false;
-	}
-	if (category.name === 'video') {
-		const { allowed } = resolveProGateLock(
-			{ kind: 'requiresExtension', extensionSlug: VIDEO_EXTENSION_SLUG },
-			getModulaSettingsEditorConfig()
-		);
-		if (!allowed) {
-			return false;
-		}
 	}
 	return true;
 }

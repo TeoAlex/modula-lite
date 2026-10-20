@@ -1,6 +1,6 @@
 # Hover effect builder
 
-Takeover **Interaction → Hover effect** keeps Overlay + Cursor in the nested sidebar. Presets live in a **Select** on that panel; **Customize** opens the auxiliary column (customize-only — no Presets tab).
+Takeover **Motion → More settings → Hover effects** opens the builder; Overlay and Cursor sit in the Motion hub. Presets live in a **Select** on that panel; **Customize** opens the auxiliary column (customize-only — no Presets tab).
 
 ## Purpose
 

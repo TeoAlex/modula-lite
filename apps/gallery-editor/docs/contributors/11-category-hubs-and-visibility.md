@@ -61,12 +61,26 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | `type`    | Behaviour                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `group`   | Renders `SettingsGroupCard` for one schema group inline                                                                    |
-| `drill`   | Row opens nested sidebar with `groupedPaths` or whole `group`                                                              |
+| `drill`   | Row opens nested sidebar with `groupedPaths`, whole `group`, or the paths derived from `items`                             |
 | `submenu` | Container of nested `group` / `drill` / `field` / `note` items                                                             |
 | `field`   | Single field row in hub; use `fieldPresentation: 'embedded'` for a featured card with inline control                       |
-| `note`    | Static section: heading (`label`) + caption (`text`); no chevron — e.g. Protection **Honesty**                             |
+| `note`    | Static section: heading (`label`) + caption (`text`); no chevron                                                           |
 
 Hub **`visibleWhen`** uses the same shape as form-rules (`path`, `eq`, `in`, `truthy`, `all`, …).
+
+### Canvas grouping
+
+Categories follow the editor redesign canvas: Layout, Lightbox, Filters, Motion, Interact (`interaction`), Protect (`protection`), Advanced and CSS. Video settings are the **Video** section under Layout → More settings; Custom CSS is the CSS category.
+
+| Key           | On                | Meaning                                                                                                   |
+| ------------- | ----------------- | --------------------------------------------------------------------------------------------------------- |
+| `id`          | `submenu`, `drill` | Stable section id, unique in its category (type variants of one section repeat it)                       |
+| `role`        | `submenu`         | `hub`: the hub fields, shown first (a labelled hub submenu is a heading in the hub). `more`: "More settings"; each drill in it is one section |
+| `items`       | `drill`           | Nested `field` / `drill` entries. The exporter derives `groupedPaths` from them in order                  |
+| `nestedUnder` | `drill`           | Host field listed just before the drill; the drill holds that field's dependent settings                 |
+| `requiresExtension` | `drill`     | Extension slug the section needs (Video section: `modula-video`); hidden when it is not available and enabled |
+
+The drill-down panel reads `groupedPaths` and ignores `role`, `nestedUnder` and `items`; they are data for the hub and accordion panel. `logic/settingsStructureHomes.test.js` checks that every stored setting has exactly one home in this structure.
 
 ### Hub field presentation (takeover)
 
