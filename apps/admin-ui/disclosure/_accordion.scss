@@ -32,6 +32,7 @@
 
 .modula-admin-accordion__toggle {
 	@include mixins.button-reset;
+	@include mixins.control-label;
 	display: flex;
 	align-items: center;
 	gap: 12px;

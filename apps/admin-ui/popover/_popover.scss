@@ -14,9 +14,7 @@
 	border: 1px solid var(--modula-admin-border);
 	border-radius: var(--modula-admin-radius-md);
 	background: var(--modula-admin-surface);
-	// The design's menu shadow is lighter (0.12); the toast's is the
-	// nearest token until a popover shadow token exists.
-	box-shadow: var(--modula-admin-shadow-toast);
+	box-shadow: var(--modula-admin-shadow-popover);
 	color: var(--modula-admin-ink);
 	font-size: var(--modula-admin-text-control);
 

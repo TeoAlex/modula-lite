@@ -49,6 +49,7 @@ $topbar-height: 64px;
 }
 
 .modula-takeover__topbar-exit {
+	@include admin.control-label;
 	display: flex;
 	align-items: center;
 	gap: 6px;
@@ -100,6 +101,7 @@ $topbar-height: 64px;
 
 .modula-takeover__topbar-history-trigger {
 	@include admin.button-reset;
+	@include admin.control-label;
 	display: flex;
 	align-items: center;
 	gap: 7px;
@@ -461,6 +463,7 @@ button.modula-takeover__topbar-history-trigger {
 
 .modula-takeover__topbar-document-status-trigger {
 	@include admin.button-reset;
+	@include admin.control-label;
 	display: flex;
 	align-items: center;
 	gap: 6px;
@@ -497,6 +500,7 @@ button.modula-takeover__topbar-history-trigger {
 
 .modula-takeover__topbar-embed-trigger {
 	@include admin.button-reset;
+	@include admin.control-label;
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;

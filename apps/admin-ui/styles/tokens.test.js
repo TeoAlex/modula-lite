@@ -85,8 +85,8 @@ const TEXT_PAIRS = [
 	['ink-segment', 'surface-segment'],
 	['ink-inverse', 'ink'],
 	['ink-inverse', 'surface-toast'],
-	['ink-inverse', 'danger'],
 	['ink-inverse', 'notification-dot'],
+	['danger-fill-ink', 'danger-fill'],
 	['danger', 'surface'],
 	['danger', 'danger-surface'],
 	['success', 'surface'],
@@ -111,6 +111,23 @@ describe('admin-ui light and dark tokens', () => {
 		expect([...darkOverrides.keys()].sort()).toEqual(lightColors);
 	});
 
+	it('keeps the canvas red with white text for the danger fill in both themes', () => {
+		[light, dark].forEach((tokens) => {
+			expect(tokens.get('danger-fill')).toBe('#a3261b');
+			expect(tokens.get('danger-fill-ink')).toBe('#fff');
+		});
+	});
+
+	it('has a popover shadow in both themes and the canvas pill text size', () => {
+		expect(light.get('shadow-popover')).toBe(
+			'0 12px 32px rgba(0, 0, 0, 0.12)'
+		);
+		expect(darkOverrides.get('shadow-popover')).toMatch(
+			/^0 12px 32px rgba\(/
+		);
+		expect(light.get('text-pill')).toBe('11.5px');
+	});
+
 	describe.each([
 		['light', light],
 		['dark', dark],
@@ -125,5 +142,20 @@ describe('admin-ui light and dark tokens', () => {
 				4.5
 			);
 		});
+	});
+});
+
+// jsdom does not apply Sass, so the component styles are read as text.
+describe('admin-ui components use their dedicated tokens', () => {
+	it.each([
+		['toast/_toast.scss', 'danger-fill'],
+		['toast/_toast.scss', 'danger-fill-ink'],
+		['popover/_popover.scss', 'shadow-popover'],
+		['range/_range.scss', 'surface-raised'],
+		['locked-card/_locked-card.scss', 'text-pill'],
+	])('%s uses --modula-admin-%s', (file, token) => {
+		const styles = readFileSync(join(__dirname, '..', file), 'utf8');
+
+		expect(styles).toContain(`var(--modula-admin-${token})`);
 	});
 });

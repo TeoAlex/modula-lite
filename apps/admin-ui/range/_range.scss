@@ -23,7 +23,8 @@
 	height: 18px;
 	border: 2px solid var(--modula-admin-ink);
 	border-radius: 50%;
-	background: var(--modula-admin-surface);
+	// Lifted off the track: white in light, lighter than surface in dark.
+	background: var(--modula-admin-surface-raised);
 	box-shadow: var(--modula-admin-shadow-raised);
 	cursor: pointer;
 }
