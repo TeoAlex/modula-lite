@@ -56,6 +56,52 @@
 	text-align: left;
 }
 
+// Item edit header (canvas "Edit image"): no rule under it, the cards follow.
+.modula-settings-panel__header--item {
+	border-bottom: none;
+}
+
+.modula-settings-panel__pager {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: $mod-space-12;
+	min-width: 0;
+}
+
+.modula-settings-panel__pager-arrows {
+	display: flex;
+	flex: 0 0 auto;
+	gap: $mod-space-4;
+}
+
+.modula-settings-panel__pager-arrow {
+	@include admin.button-reset;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--modula-admin-border);
+	border-radius: var(--modula-admin-radius-sm);
+	color: var(--modula-admin-ink);
+	transition: background var(--modula-admin-transition) ease;
+
+	&:disabled {
+		cursor: default;
+		opacity: var(--modula-admin-disabled-opacity);
+	}
+
+	&:hover:not(:disabled) {
+		background: var(--modula-admin-surface-hover);
+	}
+
+	svg {
+		display: block;
+	}
+}
+
 .modula-settings-panel__desc {
 	margin: -6px 0 0;
 	color: var(--modula-admin-ink-muted);

@@ -29,7 +29,8 @@ Deep paths are internal.
 | `useTakeoverToast`          | `show({ message, action?, tone? })` returns an id, `dismiss(id)`; one admin-ui Toast at the canvas's bottom right (an Undo toast passes `action`); null outside `TakeoverLayout` || `TakeoverTopBar`            | labels (incl. the Rename button name), listing URL, title + commit, save state, undo stack (`history`) + `historyLabels`, `embed` (heading + rows of label, code, copy label), status menu |
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
 | `SidebarRailNav`            | visible categories, rail labels (the footer is the appearance menu)                      |
-| `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, optional help (nested screens, image and Sort panels), actions, unavailable copy |
+| `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, optional help (nested screens, Sort panel), actions, unavailable copy |
+| `ItemEditPanelHeader` | item edit panels (image, content block): "Back to settings", the item's place, previous/next |
 | `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers            |
 | `CanvasToolbarActionButton` | icon, label, handler                                                                     |
 | `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
