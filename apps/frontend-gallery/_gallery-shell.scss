@@ -3,8 +3,8 @@
  *
  * @package
  */
-@use '../shared-styles/spacing' as *;
-@use '../shared-styles/radii' as *;
+@use 'spacing' as *;
+@use 'radii' as *;
 
 /*
  * Visually hide SSR tiles until React has painted real layout markup.
