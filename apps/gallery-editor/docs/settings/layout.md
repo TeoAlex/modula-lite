@@ -2,7 +2,7 @@
 
 *Structure and image sizing*
 
-Control gallery structure, spacing, captions, and responsive behavior.
+Control gallery structure, spacing, captions, responsive behavior, speed, and presets.
 
 ---
 
@@ -985,102 +985,70 @@ When on, Modula skips its own button/select skins so the active theme can style 
 
 ---
 
-## Video
+## Speed Up
 
-### Playlist position
+### Loading
 
-Whether the playlist sits beside or under the main player.
+### Load images as people scroll
+
+Loads each image only when the visitor scrolls near it, so the page opens faster.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Files
+
+Requires the **Modula Speed add-on**.
+
+### Use smaller modern image files
+
+Requires the **Modula Speed add-on**.
+
+Turns Modula Speed optimization on or off for this gallery. When enabled, images can be resized and compressed automatically.
 
 **Options:**
 
-- **Right** — Use **Right**.
-- **Bottom** — Use **Bottom**.
+- **Site default** — Follow your global Modula setting.
+- **On** — Turned on for this gallery.
+- **Off** — Turned off for this gallery.
 
-### Show playlist scrollbar
+### Thumbnail compression
 
-When off, the scrollbar stays hidden and visitors can drag the thumb strip to scroll.
+Requires the **Modula Speed add-on**.
 
-**On:** The native playlist scrollbar is visible; drag-to-scroll is off.
-
-**Off:** The scrollbar is hidden; visitors can drag the thumb strip to scroll.
-
-### Start playing on open
-
-Turns this on or off for your gallery.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Repeat when it ends
-
-Turns this on or off for your gallery.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Show the play icon
-
-Turns this on or off for your gallery.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Icon
+How much Modula compresses the small images in the gallery grid. Smaller files load faster.
 
 **Options:**
 
-- **Default** — Follow your global Modula setting.
-- **Play** — Use **Play**.
-- **Google Play 1** — Use **Google Play 1**.
-- **Google Play 2** — Use **Google Play 2**.
-- **Google Play 3** — Use **Google Play 3**.
-- **Google Play 4** — Use **Google Play 4**.
-- **Google Play 5** — Use **Google Play 5**.
-- **Simple Solid** — Use **Simple Solid**.
-- **Solid Circle Break** — Use **Solid Circle Break**.
-- **Solid Circle** — Use **Solid Circle**.
-- **Solid Circle Fill** — Use **Solid Circle Fill**.
-- **Simple Solid Reverse** — Use **Simple Solid Reverse**.
+- **Site default** — Follow your global Modula setting.
+- **Lossless** — Smaller files with no visible quality loss.
+- **Lossy** — Balanced compression — good for most galleries.
+- **Glossy** — Smallest files; best when speed matters more than fine detail.
+- **Off** — No extra compression on grid thumbnails.
 
-### Image file
+### Lightbox compression
 
-A square PNG with transparency works best.
+Requires the **Modula Speed add-on**.
 
-### Colour
+How much Modula compresses the large images shown in the lightbox. You can use higher quality here than for thumbnails.
 
-### Size
+**Options:**
 
-0 scales the icon with the tile. Anything else pins it to that many pixels.
+- **Site default** — Follow your global Modula setting.
+- **Lossless** — Smaller files with no visible quality loss.
+- **Lossy** — Balanced compression for faster loading.
+- **Glossy** — Strongest compression; smallest file size.
+- **Off** — No extra compression on lightbox images.
 
-Enter three values: **desktop**, then **tablet**, then **mobile**.
+### Speedup global note
 
-### Preview on hover
+Site-wide Speedup options live under Modula → Settings. There is no per-gallery cache rebuild here.
 
-Turns this on or off for your gallery.
+---
 
-**On:** Visitors see or can use this feature.
+## Presets
 
-**Off:** This feature is hidden or inactive.
-
-### Stop after
-
-Seconds. The tile goes back to its poster image afterwards.
-
-**Range:** from 1 to 30.
-
-### Start playing by itself
-
-Turns this on or off for your gallery.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Hover preview off hint
-
-Preview on hover is off, so nothing here runs.
+Requires the **modula-defaults**.
 
 ---

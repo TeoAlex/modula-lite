@@ -1,6 +1,8 @@
 # CSS
 
-*Custom CSS for this gallery.*
+*Custom CSS*
+
+Custom CSS for this gallery.
 
 ---
 

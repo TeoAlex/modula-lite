@@ -1,6 +1,8 @@
 # Motion
 
-*Hover and the effects that play as the gallery loads.*
+*Hover and load effects*
+
+Hover effects, the cursor, and the effects that play as the gallery loads.
 
 ---
 

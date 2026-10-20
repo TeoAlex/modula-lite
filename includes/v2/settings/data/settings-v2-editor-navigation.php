@@ -6,7 +6,8 @@
  *
  * Grouping follows the editor redesign canvas (`HE_ORG` in the design file; see
  * `.scratch/editor-redesign/spec.md`): categories Layout, Lightbox, Filters, Motion,
- * Interact, Protect, Advanced and CSS.
+ * Interact, Protect, Instagram, Proofing, Video and CSS. A category with
+ * `requiresExtension` (Video) shows only when that extension is available and enabled.
  *
  * Each category lists its `hubSections`:
  * - a `submenu` with `role` `hub`: the hub fields, shown first. A category may have
@@ -434,41 +435,47 @@ return array(
 					'id'    => 'more',
 					'role'  => 'more',
 					'label' => 'More settings',
+					// The canvas parks Speed Up and has no Presets panel; both lived in the removed
+					// Advanced category. They sit here because they act on the gallery's image files
+					// and on the whole gallery's settings.
 					'items' =>
 					array(
 						array(
-							'type'        => 'drill',
-							'id'                => 'video',
-							'label'             => 'Video',
-							'icon'              => 'image',
-							'requiresExtension' => 'modula-video',
-							'visibleWhen'       => $modula_nav_not_types( array( 'story', 'showcase', 'slider', 'template' ) ),
-							'items'             =>
+							'type'         => 'drill',
+							'id'           => 'performance',
+							'label'        => 'Speed Up',
+							'icon'         => 'chartBar',
+							'summaryKind'  => 'performance',
+							'visibleWhen'  => array(
+								'path' => 'general.type',
+								'neq'  => 'video',
+							),
+							'groupedPaths' =>
 							array(
-								$modula_nav_field( 'video.playlistPosition' ),
-								$modula_nav_field( 'video.showPlaylistScrollbar' ),
-								$modula_nav_field( 'video.autoplayVideos' ),
-								$modula_nav_field( 'video.loopVideos' ),
-								$modula_nav_field( 'video.showVideoIcon' ),
-								$modula_nav_kids(
-									'play-icon',
-									'Play icon',
-									'video.showVideoIcon',
-									$modula_nav_fields(
-										array(
-											'video.videoIconIcon',
-											'video.customVideoIcon',
-											'video.videoIconColor',
-											'video.playIconSize',
-										)
-									),
-									array( 'summaryKind' => 'playIcon' )
-								),
-								$modula_nav_field( 'video.previewVideo' ),
-								$modula_nav_kids( 'preview', 'Preview', 'video.previewVideo', $modula_nav_fields( array( 'video.previewVideoDuration' ) ) ),
-								// Not nested under previewVideo: Video galleries use it without the hover preview.
-								$modula_nav_field( 'video.autoplayThumbnail' ),
-								$modula_nav_field( 'video.previewVideoOffHint' ),
+								'performance.sectionLoading',
+								'performance.lazyLoad',
+								'performance.sectionFiles',
+								'performance.enableOptimization',
+								'performance.thumbnailOptimization',
+								'performance.lightboxOptimization',
+								'performance.modulaSpeedHelp',
+								'performance.speedupGlobalNote',
+							),
+						),
+						array(
+							'type'                    => 'drill',
+							'id'                      => 'presets',
+							'label'                   => 'Presets',
+							'icon'                    => 'download',
+							'summaryKind'             => 'exportImport',
+							'nestedUpsellGroupedPath' => 'exportImport.galleryDefaultsPanel',
+							'visibleWhen'             => array(
+								'path' => 'general.type',
+								'neq'  => 'video',
+							),
+							'groupedPaths'            =>
+							array(
+								'exportImport.galleryDefaultsPanel',
 							),
 						),
 					),
@@ -1023,10 +1030,12 @@ return array(
 				),
 			),
 		),
+		// Instagram and Proofing gate through their fields (Lite upsell on the hub toggle,
+		// Pro extension flags), as their drills did when they sat in the Advanced category.
 		array(
-			'name'        => 'advanced',
-			'title'       => 'Advanced',
-			'description' => 'Performance, integrations and technical options.',
+			'name'        => 'instagram',
+			'title'       => 'Instagram',
+			'description' => 'Bring the photos from an Instagram account into this gallery.',
 			'visibleWhen' => array(
 				'path' => 'general.type',
 				'neq'  => 'video',
@@ -1035,80 +1044,92 @@ return array(
 			array(
 				array(
 					'type'  => 'submenu',
-					'id'    => 'more',
-					'role'  => 'more',
-					'label' => 'More settings',
+					'id'    => 'hub',
+					'role'  => 'hub',
 					'items' =>
 					array(
-						array(
-							'type'         => 'drill',
-							'id'           => 'performance',
-							'label'        => 'Speed Up',
-							'icon'         => 'chartBar',
-							'summaryKind'  => 'performance',
-							'groupedPaths' =>
-							array(
-								'performance.sectionLoading',
-								'performance.lazyLoad',
-								'performance.sectionFiles',
-								'performance.enableOptimization',
-								'performance.thumbnailOptimization',
-								'performance.lightboxOptimization',
-								'performance.modulaSpeedHelp',
-								'performance.speedupGlobalNote',
+						$modula_nav_embedded( 'instagram.accountPanel' ),
+						$modula_nav_field( 'instagram.syncWithInstagram' ),
+						$modula_nav_embedded( 'instagram.managePhotos' ),
+						$modula_nav_field( 'instagram.cronNote' ),
+					),
+				),
+			),
+		),
+		array(
+			'name'        => 'proofing',
+			'title'       => 'Proofing',
+			'description' => 'Let clients pick their favourite images.',
+			'visibleWhen' => $modula_nav_not_types( array( 'video', 'template' ) ),
+			'hubSections' =>
+			array(
+				array(
+					'type'  => 'submenu',
+					'id'    => 'hub',
+					'role'  => 'hub',
+					'items' =>
+					array(
+						$modula_nav_field( 'proofing.imageProofing' ),
+						$modula_nav_kids(
+							'proofing-options',
+							'Proofing',
+							'proofing.imageProofing',
+							$modula_nav_fields(
+								array(
+									'proofing.minSelection',
+									'proofing.maxSelection',
+									'proofing.notificationEmail',
+									'proofing.showLoginLink',
+									'proofing.loginRejectionNotice',
+									'proofing.expireRejectionNotice',
+									'proofing.expireLinkToPage',
+									'proofing.expireLinkToPageUrl',
+								)
 							),
+							array( 'icon' => 'people' )
 						),
-						array(
-							'type'                    => 'drill',
-							'id'                      => 'instagram',
-							'label'                   => 'Instagram',
-							'icon'                    => 'atSymbol',
-							'summaryKind'             => 'instagram',
-							'nestedUpsellGroupedPath' => 'instagram.syncWithInstagram',
-							'groupedPaths'            =>
-							array(
-								'instagram.accountPanel',
-								'instagram.syncWithInstagram',
-								'instagram.managePhotos',
-								'instagram.cronNote',
+					),
+				),
+			),
+		),
+		array(
+			'name'              => 'video',
+			'title'             => 'Video',
+			'description'       => 'Video playback, play icons, lightbox autoplay, and hover preview for Video galleries and mixed image galleries that include videos.',
+			'requiresExtension' => 'modula-video',
+			'visibleWhen'       => $modula_nav_not_types( array( 'story', 'showcase', 'slider', 'template' ) ),
+			'hubSections'       =>
+			array(
+				array(
+					'type'  => 'submenu',
+					'id'    => 'hub',
+					'role'  => 'hub',
+					'items' =>
+					array(
+						$modula_nav_field( 'video.playlistPosition' ),
+						$modula_nav_field( 'video.showPlaylistScrollbar' ),
+						$modula_nav_field( 'video.autoplayVideos' ),
+						$modula_nav_field( 'video.loopVideos' ),
+						$modula_nav_field( 'video.showVideoIcon' ),
+						$modula_nav_kids(
+							'play-icon',
+							'Play icon',
+							'video.showVideoIcon',
+							$modula_nav_fields(
+								array(
+									'video.videoIconIcon',
+									'video.customVideoIcon',
+									'video.videoIconColor',
+									'video.playIconSize',
+								)
 							),
+							array( 'summaryKind' => 'playIcon' )
 						),
-						array(
-							'type'                    => 'drill',
-							'id'                      => 'proofing',
-							'label'                   => 'Image proofing',
-							'group'                   => 'proofing',
-							'icon'                    => 'people',
-							'nestedUpsellGroupedPath' => 'proofing.imageProofing',
-							'visibleWhen'             => array(
-								'path' => 'general.type',
-								'neq'  => 'template',
-							),
-							'groupedPaths'            =>
-							array(
-								'proofing.imageProofing',
-								'proofing.minSelection',
-								'proofing.maxSelection',
-								'proofing.notificationEmail',
-								'proofing.showLoginLink',
-								'proofing.loginRejectionNotice',
-								'proofing.expireLinkToPage',
-								'proofing.expireLinkToPageUrl',
-								'proofing.expireRejectionNotice',
-							),
-						),
-						array(
-							'type'                    => 'drill',
-							'id'                      => 'presets',
-							'label'                   => 'Presets',
-							'icon'                    => 'download',
-							'summaryKind'             => 'exportImport',
-							'nestedUpsellGroupedPath' => 'exportImport.galleryDefaultsPanel',
-							'groupedPaths'            =>
-							array(
-								'exportImport.galleryDefaultsPanel',
-							),
-						),
+						$modula_nav_field( 'video.previewVideo' ),
+						$modula_nav_kids( 'preview', 'Preview', 'video.previewVideo', $modula_nav_fields( array( 'video.previewVideoDuration' ) ) ),
+						// Not nested under previewVideo: Video galleries use it without the hover preview.
+						$modula_nav_field( 'video.autoplayThumbnail' ),
+						$modula_nav_field( 'video.previewVideoOffHint' ),
 					),
 				),
 			),

@@ -13,16 +13,15 @@ const DEPRECATED_V2_CATEGORY_SLUGS = {
 	hover: 'motion',
 	pagination: 'layout',
 	playback: 'lightbox',
-	performance: 'advanced',
-	privacy: 'advanced',
-	proofing: 'advanced',
+	performance: 'layout',
+	privacy: 'layout',
 	social: 'interaction',
 	download: 'interaction',
 	imageGuardian: 'protection',
 	imageLicensing: 'protection',
 	custom: 'css',
-	/** The Video category became the Video section under Layout → More settings. */
-	video: 'layout',
+	/** Advanced was split up: Speed Up and Presets moved to Layout → More settings. */
+	advanced: 'layout',
 };
 
 /**
@@ -38,9 +37,9 @@ const LEGACY_HASH_TO_CATEGORY = {
 	'modula-image-loaded-effects': 'motion',
 	'modula-image_licensing': 'protection',
 	'modula-hover-effect': 'motion',
-	'modula-video': 'layout',
+	'modula-video': 'video',
 	'modula-style': 'layout',
-	'modula-speedup': 'advanced',
+	'modula-speedup': 'layout',
 	'modula-exif': 'lightbox',
 	'modula-download': 'interaction',
 	'modula-zoom': 'lightbox',
@@ -52,8 +51,8 @@ const LEGACY_HASH_TO_CATEGORY = {
 	'modula-customizations': 'css',
 	'modula-comments': 'interaction',
 	'modula-pagination': 'layout',
-	'modula-proofing': 'advanced',
-	'modula-instagram': 'advanced',
+	'modula-proofing': 'proofing',
+	'modula-instagram': 'instagram',
 };
 
 /**

@@ -2,7 +2,7 @@
 
 *Image viewing experience*
 
-Control how images open and behave in the lightbox experience.
+Control how images open and behave in the lightbox, including EXIF and links to one photo.
 
 > **When you see this tab:** Hidden when Gallery type is **Slider**, **Story**, or **Video**.
 

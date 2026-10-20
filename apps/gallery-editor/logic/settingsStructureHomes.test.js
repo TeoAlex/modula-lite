@@ -81,7 +81,7 @@ const sectionEntries = allEntries.filter(
 );
 
 describe('Settings structure homes after the canvas regrouping', () => {
-	it('lists the canvas categories in rail order, without Video', () => {
+	it('lists the canvas categories in rail order', () => {
 		expect(SETTINGS_EDITOR_CATEGORIES.map((c) => c.name)).toEqual([
 			'layout',
 			'lightbox',
@@ -89,7 +89,9 @@ describe('Settings structure homes after the canvas regrouping', () => {
 			'motion',
 			'interaction',
 			'protection',
-			'advanced',
+			'instagram',
+			'proofing',
+			'video',
 			'css',
 		]);
 	});
@@ -168,10 +170,11 @@ describe('Settings structure homes after the canvas regrouping', () => {
 		['style.customCss', 'css › hub'],
 		['style.borderRadius', 'layout › hub › style'],
 		['video.maxHeight', 'layout › hub'],
-		['video.playlistPosition', 'layout › more › video'],
-		['video.showVideoIcon', 'layout › more › video'],
-		['video.videoIconColor', 'layout › more › video › play-icon'],
-		['video.previewVideo', 'layout › more › video'],
+		['video.playlistPosition', 'video › hub'],
+		['video.showVideoIcon', 'video › hub'],
+		['video.videoIconColor', 'video › hub › play-icon'],
+		['video.previewVideo', 'video › hub'],
+		['video.previewVideoDuration', 'video › hub › preview'],
 		['pagination.paginationColor', 'layout › hub › pagination'],
 		['zoom.zoomType', 'lightbox › hub › lightbox-options › zoom'],
 		[
@@ -198,9 +201,10 @@ describe('Settings structure homes after the canvas regrouping', () => {
 			'protection › hub › guardian › guardian-message',
 		],
 		['licensing.author', 'protection › hub › licensing'],
-		['proofing.minSelection', 'advanced › more › proofing'],
-		['instagram.syncWithInstagram', 'advanced › more › instagram'],
-		['performance.lazyLoad', 'advanced › more › performance'],
+		['proofing.imageProofing', 'proofing › hub'],
+		['proofing.minSelection', 'proofing › hub › proofing-options'],
+		['instagram.syncWithInstagram', 'instagram › hub'],
+		['performance.lazyLoad', 'layout › more › performance'],
 	])('places %s at %s', (path, home) => {
 		expect(onlyHome(path)).toBe(home);
 	});
