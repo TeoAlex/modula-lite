@@ -1,0 +1,150 @@
+# Motion
+
+*Hover and the effects that play as the gallery loads.*
+
+---
+
+## Apply overlay
+
+When enabled, darkens the image on hover using the dim color below.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Overlay
+
+### Dim color
+
+Tint and strength (alpha) used when Apply overlay is on.
+
+---
+
+## Cursor icon
+
+Cursor style when the pointer is over a gallery image.
+
+**Options:**
+
+- **Pointer** — Use **Pointer**.
+- **Magnifying glass** — Use **Magnifying glass**.
+- **Loading** — Use **Loading**.
+- **Cell** — Use **Cell**.
+- **Crosshair** — Use **Crosshair**.
+- **Diagonal resize (NESW)** — Use **Diagonal resize (NESW)**.
+- **Diagonal resize (NWSE)** — Use **Diagonal resize (NWSE)**.
+- **Custom** — Use **Custom**.
+
+---
+
+## Upload cursor
+
+Custom cursor image when Cursor icon is set to Custom.
+
+---
+
+## Change the cursor
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Settings
+
+---
+
+## No animation for people who ask for less
+
+Visitors who ask their system for less motion get no effects.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Hover effects
+
+### Presets
+
+### Hover effect
+
+---
+
+## Loading effects
+
+### Reveal tiles as they scroll in
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Motion
+
+### Scale
+
+Animate tile size when the image appears.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Amount
+
+How large the tile starts before settling to full size. 100% is no scale.
+
+**Range:** from 0 to 200.
+
+### Rotate
+
+Part of a premium plan or add-on.
+
+Animate a twist when the image appears.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Degrees
+
+Part of a premium plan or add-on.
+
+How far the tile twists before settling. 0 is no rotation.
+
+**Range:** from -100 to 100.
+
+### Slide
+
+Part of a premium plan or add-on.
+
+Animate a slide offset when the image appears.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Horizontal
+
+Part of a premium plan or add-on.
+
+Offset in pixels before the tile settles.
+
+**Range:** from -100 to 100.
+
+### Vertical
+
+Part of a premium plan or add-on.
+
+Offset in pixels before the tile settles.
+
+**Range:** from -100 to 100.
+
+---

@@ -1,166 +1,14 @@
 # Advanced
 
-_Tools to optimize your gallery_
+*Tools to optimize your gallery*
 
 EXIF, performance, integrations and technical options.
 
-Hub bands: **Image data**, **Integrations**, **Client review**, **Delivery**, and **Elsewhere** (Zoom on hover exits to Interaction).
-
 ---
 
-## Shooting data
+## Speed Up
 
-Camera data (aperture, shutter speed, ISO, etc.) in the lightbox.
-
-Read from the file and shown under the image in the lightbox.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Camera
-
-Part of a premium plan or add-on.
-
-### Lens
-
-Part of a premium plan or add-on.
-
-### Shutter speed
-
-Part of a premium plan or add-on.
-
-### Aperture
-
-Part of a premium plan or add-on.
-
-### Focal length
-
-Part of a premium plan or add-on.
-
-### ISO
-
-Part of a premium plan or add-on.
-
-### Date & time
-
-Part of a premium plan or add-on.
-
-Images shot without this data simply skip the missing parts.
-
----
-
-## Link to one image
-
-Share a URL that opens one image in this gallery.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Name used in the address
-
-Part of a premium plan or add-on.
-
-Lowercase letters, digits and dashes. Changing it breaks links you have already shared.
-
----
-
-## Instagram
-
-Connect an account and keep this gallery in sync.
-
-### Account
-
-Part of a premium plan or add-on.
-
-Connect via OAuth (returns to Modula → Social media). Connect an account to use sync and manage photos.
-
-### Auto-update from Instagram
-
-When connected, Modula refreshes this gallery about every 6 hours.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-Pull count / daily refresh schedule are not gallery settings — use Manage photos for import and Update now.
-
----
-
-## Image proofing
-
-Let clients select and approve images privately.
-
-### Client proofing
-
-Enables client selection and approval flows for this gallery.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Minimum selection
-
-Part of a premium plan or add-on.
-
-Minimum selections required before submitting.
-
-**Range:** from 0 to 100.
-
-### Maximum selection
-
-Part of a premium plan or add-on.
-
-Maximum number of images a client may approve or select.
-
-**Range:** from 0 to 100.
-
-### Photographer notification email
-
-Part of a premium plan or add-on.
-
-Where to send the email when a client submits their final selection. Defaults to the gallery owner email.
-
-### Show login link
-
-Part of a premium plan or add-on.
-
-Offers a login link on the proofing gate screen.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Login required message
-
-Part of a premium plan or add-on.
-
-Message when a user must log in to access proofing.
-
-### Redirect page (ID)
-
-Part of a premium plan or add-on.
-
-After proofing expires, visitors are sent to this page.
-
-### Redirect URL
-
-Part of a premium plan or add-on.
-
-Full URL for the post-expiration redirect.
-
-### Gallery closed message
-
-Part of a premium plan or add-on.
-
-Message shown when a proofing link is no longer valid.
-
----
-
-## Performance
-
-Lazy load and image compression for faster pages.
+### Loading
 
 ### Load images as people scroll
 
@@ -169,6 +17,10 @@ Loads each image only when the visitor scrolls near it, so the page opens faster
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
+
+### Files
+
+Requires the **Modula Speed add-on**.
 
 ### Use smaller modern image files
 
@@ -210,16 +62,110 @@ How much Modula compresses the large images shown in the lightbox. You can use h
 - **Glossy** — Strongest compression; smallest file size.
 - **Off** — No extra compression on lightbox images.
 
+### Speedup global note
+
 Site-wide Speedup options live under Modula → Settings. There is no per-gallery cache rebuild here.
+
+---
+
+## Instagram
+
+Sync images from a connected Instagram account.
+
+### Account
+
+Part of a premium plan or add-on.
+
+### Auto-update from Instagram
+
+When connected, Modula refreshes this gallery about every 6 hours.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Manage photos
+
+Part of a premium plan or add-on.
+
+### Sync schedule note
+
+Connect an account to use these. Auto-update runs about every 6 hours when enabled.
+
+---
+
+## Image proofing
+
+Let clients select and approve images privately.
+
+### Client proofing
+
+Enables client selection and approval flows for this gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Minimum selection
+
+Part of a premium plan or add-on.
+
+Minimum selections required before submitting.
+
+**Range:** from 0 to 100.
+
+### Maximum selection
+
+Part of a premium plan or add-on.
+
+Maximum number of images a client may approve or select.
+
+**Range:** from 0 to 100.
+
+### Photographer notification email
+
+Part of a premium plan or add-on.
+
+Where to send the email when a client submits their final selection. Defaults to the gallery owner email.
+
+### Show login link
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Login required message
+
+Part of a premium plan or add-on.
+
+Message when a user must log in to access proofing.
+
+### Redirect page (ID)
+
+Part of a premium plan or add-on.
+
+After proofing expires, visitors are sent to this page.
+
+### Redirect URL
+
+Part of a premium plan or add-on.
+
+Full URL for the post-expiration redirect.
+
+### Gallery closed message
+
+Part of a premium plan or add-on.
+
+Message shown when a proofing link is no longer valid.
 
 ---
 
 ## Presets
 
-Save this gallery’s settings as a reusable preset, or apply a saved preset here. Images are never included. Full gallery XML export/import (images included) remains under WordPress Tools / Modula’s importer.
+Requires the **modula-defaults**.
 
 ---
-
-## Elsewhere
-
-**Zoom on hover** exits to the Interaction tab (zoom settings live there).

@@ -4,7 +4,26 @@
  * Settings editor: tab categories + per-group card labels (English source strings).
  * Loaded into the v2 document as `editorNavigation`; codegen emits `modula-settings-editor-structure.js`.
  *
- * Hub `icon` values map to `TAKEOVER_HUB_ICON_BY_ID` in `apps/gallery-editor/constants/takeoverHubSectionIcons.js`.
+ * Grouping follows the editor redesign canvas (`HE_ORG` in the design file; see
+ * `.scratch/editor-redesign/spec.md`): categories Layout, Lightbox, Filters, Motion,
+ * Interact, Protect, Advanced and CSS.
+ *
+ * Each category lists its `hubSections`:
+ * - a `submenu` with `role` `hub`: the hub fields, shown first. A category may have
+ *   several hub submenus; a label is a heading inside the hub (Interact → Share).
+ * - a `submenu` with `role` `more`: the "More settings" sections. Each `drill` in it is
+ *   one section.
+ *
+ * Every submenu and drill has an `id`, unique within its category (type-specific
+ * variants of one section repeat its id).
+ *
+ * A `drill` lists its fields in `groupedPaths`, as a whole schema `group`, or as
+ * `items` (`field` and nested `drill` entries) when it nests fields the way the canvas
+ * does. The exporter derives `groupedPaths` from `items`, so the drill-down panel
+ * reads the same list either way. A drill with `nestedUnder` holds the dependent
+ * fields of the host field listed just before it (the canvas "kids" of a toggle).
+ * `role`, `nestedUnder` and `items` are data for the hub and accordion panel; the
+ * drill-down panel ignores them.
  *
  * @package Modula
  */
@@ -27,6 +46,76 @@ $modula_nav_type_neq_conditions = static function ( array $types ) {
 	);
 };
 
+$modula_nav_not_types = static function ( array $types ) use ( $modula_nav_type_neq_conditions ) {
+	return array( 'all' => $modula_nav_type_neq_conditions( $types ) );
+};
+
+$modula_nav_lightbox_opens = array(
+	'any' => array(
+		array(
+			'path' => 'lightbox.lightbox',
+			'eq'   => 'fancybox',
+		),
+		array(
+			'path' => 'lightbox.lightbox',
+			'eq'   => 'lightbox-prefer-url',
+		),
+	),
+);
+
+$modula_nav_field = static function ( $grouped_path, array $extra = array() ) {
+	return array_merge(
+		array(
+			'type'        => 'field',
+			'groupedPath' => $grouped_path,
+		),
+		$extra
+	);
+};
+
+// Hub field whose control has no compact hub row (range, text, media, …): the drill-down
+// panel only shows it as an embedded field.
+$modula_nav_embedded = static function ( $grouped_path, array $extra = array() ) use ( $modula_nav_field ) {
+	return $modula_nav_field( $grouped_path, array_merge( array( 'fieldPresentation' => 'embedded' ), $extra ) );
+};
+
+$modula_nav_fields = static function ( array $grouped_paths ) use ( $modula_nav_field ) {
+	return array_map( $modula_nav_field, $grouped_paths );
+};
+
+/*
+ * Dependent fields of a host field (canvas "kids"), shown when the host is on.
+ * `$host_on` replaces the default `truthy` test (inverted keys such as captions.hideTitle).
+ * A `visibleWhen` in `$extra` is combined with the host test.
+ */
+$modula_nav_kids = static function ( $id, $label, $host, array $items, array $extra = array(), $host_on = null ) {
+	$when = null === $host_on
+		? array(
+			'path'   => $host,
+			'truthy' => true,
+		)
+		: $host_on;
+	if ( isset( $extra['visibleWhen'] ) ) {
+		$when = array( 'all' => array( $when, $extra['visibleWhen'] ) );
+		unset( $extra['visibleWhen'] );
+	}
+	return array_merge(
+		array(
+			'type'        => 'drill',
+			'id'          => $id,
+			'label'       => $label,
+			'nestedUnder' => $host,
+			'visibleWhen' => $when,
+			'items'       => $items,
+		),
+		$extra
+	);
+};
+
+$modula_nav_responsive_types = $modula_nav_not_types( array( 'video', 'creative-gallery', 'bnb', 'story', 'showcase', 'template', 'freeform' ) );
+$modula_nav_hover_types      = $modula_nav_not_types( array( 'video', 'story', 'slider' ) );
+$modula_nav_loading_types    = $modula_nav_not_types( array( 'parallax-masonry', 'story', 'showcase', 'template', 'slider', 'video' ) );
+
 return array(
 	'categories'  =>
 	array(
@@ -38,491 +127,348 @@ return array(
 			array(
 				array(
 					'type'  => 'submenu',
-					'label' => 'Structure',
-					'items' =>
-					array(
+					'id'    => 'hub',
+					'role'  => 'hub',
+					'items' => array_merge(
 						array(
-							'type'              => 'field',
-							'groupedPath'       => 'general.type',
-							'fieldPresentation' => 'embedded',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'template.templateLayout',
-							'icon'        => 'gallery',
-							'visibleWhen' => array(
-								'path' => 'general.type',
-								'eq'   => 'template',
+							$modula_nav_field( 'general.type', array( 'fieldPresentation' => 'embedded' ) ),
+							$modula_nav_field(
+								'template.templateLayout',
+								array(
+									'icon'        => 'gallery',
+									'visibleWhen' => array(
+										'path' => 'general.type',
+										'eq'   => 'template',
+									),
+								)
 							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Gallery layout',
-							'icon'         => 'layout',
-							'summaryKind'  => 'galleryLayout',
-							'visibleWhen'  => array(
-								'all' =>
+							$modula_nav_field( 'layout.gridType' ),
+							$modula_nav_field( 'layout.uniformGridTileAspect' ),
+							$modula_nav_embedded( 'layout.uniformGridTileAspectCustom' ),
+							$modula_nav_embedded( 'layout.gridRowHeight' ),
+							$modula_nav_field( 'layout.fitGridImageAlign' ),
+							$modula_nav_field( 'layout.gridJustifyLastRow' ),
+							$modula_nav_embedded( 'layout.gutter' ),
+							$modula_nav_embedded( 'layout.tabletGutter' ),
+							$modula_nav_embedded( 'layout.mobileGutter' ),
+							$modula_nav_embedded( 'general.height' ),
+							$modula_nav_embedded( 'general.randomFactor' ),
+							$modula_nav_embedded( 'polaroid.randomFactor' ),
+							$modula_nav_embedded( 'polaroid.rotationMax' ),
+							$modula_nav_field( 'polaroid.uniformSize' ),
+							$modula_nav_kids( 'prints', 'Prints', 'polaroid.uniformSize', $modula_nav_fields( array( 'polaroid.uniformColumns' ) ) ),
+							$modula_nav_field( 'layout.parallaxOverlayEnabled' ),
+							$modula_nav_kids( 'overlay', 'Overlay', 'layout.parallaxOverlayEnabled', $modula_nav_fields( array( 'layout.parallaxOverlayBackground' ) ) ),
+							$modula_nav_field( 'layout.parallaxMotionPreset' ),
+							$modula_nav_embedded( 'slider.slidesToShow' ),
+							$modula_nav_field( 'slider.arrows' ),
+							$modula_nav_kids( 'arrows', 'Arrows', 'slider.arrows', $modula_nav_fields( array( 'slider.arrowsInside' ) ) ),
+							$modula_nav_field( 'slider.dots' ),
+							$modula_nav_field( 'slider.autoplay' ),
+							$modula_nav_kids( 'slider-autoplay', 'Autoplay', 'slider.autoplay', $modula_nav_fields( array( 'slider.pauseOnHover', 'slider.autoplaySpeed' ) ) ),
+							$modula_nav_field( 'slider.syncing' ),
+							$modula_nav_kids(
+								'thumbnails',
+								'Thumbnails',
+								'slider.syncing',
+								$modula_nav_fields(
+									array(
+										'slider.syncingNavSize',
+										'slider.syncingNavImageDimensions',
+										'slider.syncingNavImageCrop',
+										'slider.syncingNavThumbnailsNumber',
+										'slider.syncingNavThumbnailsGutter',
+										'slider.syncingNavThumbnailsBorderColor',
+									)
+								)
+							),
+							$modula_nav_field( 'story.infinite' ),
+							$modula_nav_embedded( 'showcase.visibleCount' ),
+							$modula_nav_field( 'showcase.arrowPosition' ),
+							$modula_nav_field( 'showcase.autoplay' ),
+							$modula_nav_kids( 'showcase-autoplay', 'Autoplay', 'showcase.autoplay', $modula_nav_fields( array( 'showcase.autoplayInterval' ) ) ),
+							$modula_nav_embedded( 'general.width' ),
+							$modula_nav_field( 'general.alignment' ),
+							$modula_nav_embedded( 'video.maxHeight' ),
+							$modula_nav_embedded( 'layout.gridImageSize' ),
+							$modula_nav_embedded( 'layout.gridImageDimensions' ),
+							$modula_nav_field( 'layout.gridImageCrop' ),
+							$modula_nav_embedded( 'polaroid.scatterMax' ),
+							$modula_nav_field( 'polaroid.showPin' ),
+							$modula_nav_embedded( 'polaroid.framePadding' ),
+							$modula_nav_embedded( 'polaroid.chinHeight' ),
+							$modula_nav_embedded( 'layout.parallaxCaption' ),
+							$modula_nav_embedded( 'slider.imageSize' ),
+							$modula_nav_embedded( 'slider.imageDimensions' ),
+							$modula_nav_field( 'slider.imageCrop' ),
+							$modula_nav_field( 'slider.adaptiveHeight' ),
+							$modula_nav_embedded( 'slider.slidesToScroll' ),
+							$modula_nav_field( 'slider.centerMode' ),
+							$modula_nav_kids( 'peek', 'Peek', 'slider.centerMode', $modula_nav_fields( array( 'slider.centerPadding' ) ) ),
+							$modula_nav_field( 'slider.fade' ),
+							$modula_nav_field( 'slider.infinite' ),
+							$modula_nav_embedded( 'slider.speed' ),
+							$modula_nav_field( 'slider.rtl' ),
+							$modula_nav_embedded( 'slider.initialSlide' ),
+							$modula_nav_field( 'slider.draggable' ),
+							$modula_nav_embedded( 'slider.lightbox' ),
+							$modula_nav_embedded( 'showcase.gap' ),
+							$modula_nav_embedded( 'showcase.centerScale' ),
+							$modula_nav_field( 'showcase.centerBias' ),
+							$modula_nav_field( 'showcase.clickBehavior' ),
+							$modula_nav_field( 'showcase.mobileSimplify' ),
+							array(
+								'type'         => 'drill',
+								'id'           => 'style',
+								'label'        => 'Style',
+								'icon'         => 'styles',
+								'summaryParts' =>
 								array(
 									array(
-										'path' => 'general.type',
-										'neq'  => 'slider',
+										'path' => 'style.borderColor',
+										'type' => 'color',
 									),
 									array(
-										'path' => 'general.type',
-										'neq'  => 'story',
+										'path'     => 'style.borderSize',
+										'type'     => 'text',
+										'template' => '{value}px border',
 									),
 									array(
-										'path' => 'general.type',
-										'neq'  => 'showcase',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'template',
-									),
-									array(
-										'path' => 'general.type',
-										'neq' => 'freeform',
+										'path'      => 'style.borderRadius',
+										'type'      => 'text',
+										'template'  => '{value}px corners',
+										'zeroLabel' => 'square corners',
 									),
 								),
-							),
-							'groupedPaths' =>
-							array(
-								0  => 'general.width',
-								1  => 'general.alignment',
-								2  => 'video.maxHeight',
-								3  => 'general.height',
-								4  => 'layout.gridType',
-								5  => 'polaroid.uniformSize',
-								6  => 'polaroid.uniformColumns',
-								7  => 'layout.uniformGridTileAspect',
-								8  => 'layout.uniformGridTileAspectCustom',
-								9  => 'layout.fitGridImageAlign',
-								10 => 'layout.gridRowHeight',
-								11 => 'layout.gridJustifyLastRow',
-								12 => 'layout.gutter',
-								13 => 'layout.tabletGutter',
-								14 => 'layout.mobileGutter',
-								15 => 'layout.gridImageSize',
-								16 => 'layout.gridImageDimensions',
-								17 => 'layout.gridImageCrop',
-								18 => 'layout.parallaxOverlayEnabled',
-								19 => 'layout.parallaxOverlayBackground',
-								20 => 'layout.parallaxCaption',
-								21 => 'layout.parallaxMotionPreset',
-								22 => 'general.randomFactor',
-								23 => 'polaroid.randomFactor',
-								24 => 'polaroid.rotationMax',
-								25 => 'polaroid.scatterMax',
-								26 => 'polaroid.showPin',
-								27 => 'polaroid.framePadding',
-								28 => 'polaroid.chinHeight',
-								29 => 'general.shuffle',
-							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Gallery layout',
-							'icon'         => 'layout',
-							'summaryKind'  => 'galleryLayout',
-							'visibleWhen'  => array(
-								'path' => 'general.type',
-								'eq'   => 'template',
-							),
-							'groupedPaths' =>
-							array(
-								0 => 'general.width',
-								1 => 'general.alignment',
-							),
-						),
-						array(
-							'type' => 'drill',
-							'label' => 'Gallery layout',
-							'icon' => 'layout',
-							'visibleWhen' => array( 'path' => 'general.type', 'eq' => 'freeform' ),
-							'groupedPaths' => array( 'general.width', 'general.alignment', 'layout.gutter', 'layout.tabletGutter', 'layout.mobileGutter', 'layout.gridImageSize', 'layout.gridImageDimensions', 'layout.gridImageCrop' ),
-						),
-						array(
-							'type'                => 'drill',
-							'label'               => 'Gallery layout',
-							'icon'                => 'gallery',
-							'prependGroupedPaths' =>
-							array(
-								0 => 'slider.sectionSize',
-								1 => 'general.width',
-								2 => 'general.alignment',
-							),
-							'group'               => 'slider',
-							'summaryParts'        =>
-							array(
+								'groupedPaths' =>
 								array(
-									'path'     => 'general.width',
-									'type'     => 'text',
-									'template' => '{value}',
-								),
-								array(
-									'path'     => 'slider.slidesToShow',
-									'type'     => 'text',
-									'template' => '{value} visible',
+									'style.sectionFrame',
+									'style.borderRadius',
+									'style.borderSize',
+									'style.borderColor',
+									'style.shadowSize',
+									'style.shadowColor',
 								),
 							),
-							'visibleWhen'         => array(
-								'path' => 'general.type',
-								'eq'   => 'slider',
-							),
-						),
-						array(
-							'type'                => 'drill',
-							'label'               => 'Gallery layout',
-							'icon'                => 'gallery',
-							'prependGroupedPaths' =>
-							array(
-								0 => 'story.sectionSize',
-								1 => 'general.width',
-								2 => 'general.alignment',
-							),
-							'group'               => 'story',
-							'summaryParts'        =>
-							array(
+							$modula_nav_field(
+								'responsive.enableResponsive',
 								array(
-									'path'     => 'general.width',
-									'type'     => 'text',
-									'template' => '{value}',
-								),
-								array(
-									'path'       => 'story.infinite',
-									'type'       => 'truthy',
-									'trueLabel'  => 'loop',
-									'falseLabel' => 'once',
-								),
-							),
-							'visibleWhen'         => array(
-								'path' => 'general.type',
-								'eq'   => 'story',
-							),
-						),
-						array(
-							'type'                => 'drill',
-							'label'               => 'Gallery layout',
-							'icon'                => 'gallery',
-							'prependGroupedPaths' =>
-							array(
-								0 => 'showcase.sectionLayout',
-								1 => 'general.width',
-								2 => 'general.alignment',
-							),
-							'group'               => 'showcase',
-							'summaryParts'        =>
-							array(
-								array(
-									'path'     => 'general.width',
-									'type'     => 'text',
-									'template' => '{value}',
-								),
-								array(
-									'path'     => 'showcase.visibleCount',
-									'type'     => 'text',
-									'template' => '{value} visible',
-								),
-							),
-							'visibleWhen'         => array(
-								'path' => 'general.type',
-								'eq'   => 'showcase',
-							),
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'pagination.enablePagination',
-							'icon'        => 'queryPagination',
-							'visibleWhen' => array(
-								'all' => $modula_nav_type_neq_conditions( $modula_nav_types_without_pagination ),
-							),
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'pagination.themeInheritControls',
-							'icon'        => 'styles',
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Page size & navigation',
-							'icon'         => 'queryPagination',
-							'summaryKind'  => 'pagination',
-							'groupedPaths' =>
-							array(
-								0 => 'pagination.maxImagesCount',
-								1 => 'pagination.maxImagesCountMobile',
-								2 => 'pagination.enableInfiniteScroll',
-								3 => 'pagination.enableLoadMore',
-								4 => 'pagination.paginationNumber',
-								5 => 'pagination.paginationColor',
-								6 => 'pagination.activePaginationColor',
-								7 => 'pagination.paginationPosition',
-							),
-							'visibleWhen'  => array(
-								'all' => array_merge(
-									array(
-										array(
-											'path'   => 'pagination.enablePagination',
-											'truthy' => true,
+									'icon'        => 'desktop',
+									'visibleWhen' => array(
+										'all' => array_merge(
+											$modula_nav_responsive_types['all'],
+											array(
+												array(
+													'any' =>
+													array(
+														array(
+															'path' => 'general.type',
+															'neq'  => 'polaroid',
+														),
+														array(
+															'path'   => 'polaroid.uniformSize',
+															'truthy' => true,
+														),
+													),
+												),
+											)
 										),
 									),
-									$modula_nav_type_neq_conditions( $modula_nav_types_without_pagination )
-								),
+								)
 							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Content',
-					'items' =>
-					array(
-						array(
-							'type'                => 'drill',
-							'label'               => 'Captions & titles',
-							'group'               => 'captions',
-							'icon'                => 'caption',
-							'prependGroupedPaths' =>
-							array(
-								0 => 'slider.imageInfo',
-								1 => 'slider.imageInfoPosition',
-							),
-							'summaryParts'        =>
-							array(
-								array(
-									'path' => 'slider.imageInfoPosition',
-									'type' => 'enum',
+							$modula_nav_kids(
+								'responsive',
+								'On phones and tablets',
+								'responsive.enableResponsive',
+								$modula_nav_fields(
+									array(
+										'responsive.tabletColumns',
+										'responsive.mobileColumns',
+										'responsive.treatAsTabletUnder',
+										'responsive.treatAsPhoneUnder',
+										'slider.tabletSlides',
+										'slider.tabletScrolls',
+										'slider.mobileSlides',
+										'slider.mobileScrolls',
+									)
 								),
 								array(
-									'path'     => 'captions.titleFontSize',
-									'type'     => 'text',
-									'template' => '{value}px',
-								),
-							),
-							'visibleWhen'         => array(
-								'path' => 'general.type',
-								'eq'   => 'slider',
-							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Captions & titles',
-							'group'        => 'captions',
-							'icon'         => 'caption',
-							'summaryParts' =>
-							array(
-								array(
-									'path'     => 'captions.titleFontSize',
-									'type'     => 'text',
-									'template' => '{value}px',
-								),
-							),
-							'visibleWhen'  => array(
-								'path' => 'general.type',
-								'eq'   => 'template',
-							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Captions & titles',
-							'group'        => 'captions',
-							'icon'         => 'caption',
-							'summaryParts' =>
-							array(
-								array(
-									'path' => 'captions.contentPlacement',
-									'type' => 'enum',
-								),
-								array(
-									'path'     => 'captions.titleFontSize',
-									'type'     => 'text',
-									'template' => '{value}px',
-								),
-							),
-							'visibleWhen'  => array(
-								'all' => array(
+									'icon'         => 'desktop',
+									'summaryParts' =>
 									array(
-										'path' => 'general.type',
-										'neq'  => 'slider',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'template',
-									),
-								),
-							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Appearance',
-					'items' =>
-					array(
-						array(
-							'type'         => 'drill',
-							'label'        => 'Style',
-							'group'        => 'style',
-							'icon'         => 'styles',
-							'summaryParts' =>
-							array(
-								array(
-									'path' => 'style.borderColor',
-									'type' => 'color',
-								),
-								array(
-									'path'     => 'style.borderSize',
-									'type'     => 'text',
-									'template' => '{value}px border',
-								),
-								array(
-									'path'      => 'style.borderRadius',
-									'type'      => 'text',
-									'template'  => '{value}px corners',
-									'zeroLabel' => 'square corners',
-								),
-							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Responsive',
-					'items' =>
-					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'responsive.enableResponsive',
-							'icon'        => 'desktop',
-							'visibleWhen' => array(
-								'all' =>
-								array(
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'creative-gallery',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'bnb',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'story',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'showcase',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'template',
-									),
-									array(
-										'path' => 'general.type',
-										'neq' => 'freeform',
-									),
-									array(
-										'any' =>
 										array(
-											array(
-												'path' => 'general.type',
-												'neq'  => 'polaroid',
-											),
-											array(
-												'path'   => 'polaroid.uniformSize',
-												'truthy' => true,
-											),
+											'path'     => 'responsive.mobileColumns',
+											'type'     => 'text',
+											'template' => '{value}',
+										),
+										array(
+											'path'     => 'responsive.tabletColumns',
+											'type'     => 'text',
+											'template' => '{value} columns',
 										),
 									),
-								),
+									'visibleWhen'  => $modula_nav_responsive_types,
+								)
 							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'On phones and tablets',
-							'icon'         => 'desktop',
-							'summaryParts' =>
 							array(
-								array(
-									'path'     => 'responsive.mobileColumns',
-									'type'     => 'text',
-									'template' => '{value}',
-								),
-								array(
-									'path'     => 'responsive.tabletColumns',
-									'type'     => 'text',
-									'template' => '{value} columns',
-								),
-							),
-							'groupedPaths' =>
-							array(
-								0 => 'responsive.tabletColumns',
-								1 => 'responsive.mobileColumns',
-								2 => 'responsive.treatAsTabletUnder',
-								3 => 'responsive.treatAsPhoneUnder',
-								4 => 'slider.tabletSlides',
-								5 => 'slider.tabletScrolls',
-								6 => 'slider.mobileSlides',
-								7 => 'slider.mobileScrolls',
-							),
-							'visibleWhen'  => array(
-								'all' =>
+								'type'         => 'drill',
+								'id'           => 'captions',
+								'label'        => 'Captions',
+								'icon'         => 'caption',
+								'summaryParts' =>
 								array(
 									array(
-										'path'   => 'responsive.enableResponsive',
-										'truthy' => true,
+										'path' => 'captions.contentPlacement',
+										'type' => 'enum',
 									),
 									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'creative-gallery',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'bnb',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'story',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'showcase',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'template',
-									),
-									array(
-										'path' => 'general.type',
-										'neq' => 'freeform',
+										'path'     => 'captions.titleFontSize',
+										'type'     => 'text',
+										'template' => '{value}px',
 									),
 								),
+								'visibleWhen'  => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+								'items'        =>
+								array(
+									$modula_nav_field( 'captions.contentPlacement' ),
+									$modula_nav_field( 'slider.imageInfo' ),
+									$modula_nav_field( 'slider.imageInfoPosition' ),
+									$modula_nav_field( 'captions.hideGalleryTitle' ),
+									$modula_nav_kids(
+										'gallery-title',
+										'Gallery title',
+										'captions.hideGalleryTitle',
+										$modula_nav_fields( array( 'captions.galleryTitleType' ) ),
+										array(),
+										array(
+											'path' => 'captions.hideGalleryTitle',
+											'eq'   => false,
+										)
+									),
+									$modula_nav_field( 'captions.hideTitle' ),
+									$modula_nav_kids(
+										'title-style',
+										'Title style',
+										'captions.hideTitle',
+										$modula_nav_fields(
+											array(
+												'captions.titleColor',
+												'captions.titleFontSize',
+												'captions.mobileTitleFontSize',
+												'captions.titleFontWeight',
+											)
+										),
+										array(),
+										array(
+											'path' => 'captions.hideTitle',
+											'eq'   => false,
+										)
+									),
+									$modula_nav_field( 'captions.hideDescription' ),
+									$modula_nav_kids(
+										'caption-style',
+										'Caption style',
+										'captions.hideDescription',
+										$modula_nav_fields(
+											array(
+												'captions.captionColor',
+												'captions.captionFontSize',
+												'captions.mobileCaptionFontSize',
+												'captions.captionFontWeight',
+											)
+										),
+										array(),
+										array(
+											'path' => 'captions.hideDescription',
+											'eq'   => false,
+										)
+									),
+									$modula_nav_field( 'captions.compactCaptionPopover' ),
+									$modula_nav_kids( 'bubble', 'Bubble', 'captions.compactCaptionPopover', $modula_nav_fields( array( 'captions.compactCaptionMinSize' ) ) ),
+									$modula_nav_field( 'captions.belowImageAlignment' ),
+									$modula_nav_field( 'captions.belowImageSpacing' ),
+									$modula_nav_field( 'captions.belowImagePadding' ),
+									$modula_nav_field( 'captions.sectionOnMobile' ),
+									$modula_nav_field( 'captions.mobileCaptionCopy' ),
+								),
 							),
-						),
+							$modula_nav_field( 'general.shuffle' ),
+							$modula_nav_field(
+								'pagination.enablePagination',
+								array(
+									'icon'        => 'queryPagination',
+									'visibleWhen' => $modula_nav_not_types( $modula_nav_types_without_pagination ),
+								)
+							),
+							$modula_nav_kids(
+								'pagination',
+								'Page size & navigation',
+								'pagination.enablePagination',
+								$modula_nav_fields(
+									array(
+										'pagination.maxImagesCount',
+										'pagination.maxImagesCountMobile',
+										'pagination.enableInfiniteScroll',
+										'pagination.enableLoadMore',
+										'pagination.paginationNumber',
+										'pagination.paginationColor',
+										'pagination.activePaginationColor',
+										'pagination.paginationPosition',
+										'pagination.themeInheritControls',
+									)
+								),
+								array(
+									'icon'        => 'queryPagination',
+									'summaryKind' => 'pagination',
+									'visibleWhen' => $modula_nav_not_types( $modula_nav_types_without_pagination ),
+								)
+							),
+						)
 					),
 				),
 				array(
 					'type'  => 'submenu',
-					'label' => 'Elsewhere',
+					'id'    => 'more',
+					'role'  => 'more',
+					'label' => 'More settings',
 					'items' =>
 					array(
 						array(
-							'type'           => 'exit',
-							'label'          => 'Hover and loading effects',
-							'targetCategory' => 'interaction',
-							'targetLabel'    => 'Interaction',
+							'type'        => 'drill',
+							'id'          => 'video',
+							'label'       => 'Video',
+							'icon'        => 'image',
+							'visibleWhen' => $modula_nav_not_types( array( 'story', 'showcase', 'slider', 'template' ) ),
+							'items'       =>
+							array(
+								$modula_nav_field( 'video.playlistPosition' ),
+								$modula_nav_field( 'video.showPlaylistScrollbar' ),
+								$modula_nav_field( 'video.autoplayVideos' ),
+								$modula_nav_field( 'video.loopVideos' ),
+								$modula_nav_field( 'video.showVideoIcon' ),
+								$modula_nav_kids(
+									'play-icon',
+									'Play icon',
+									'video.showVideoIcon',
+									$modula_nav_fields(
+										array(
+											'video.videoIconIcon',
+											'video.customVideoIcon',
+											'video.videoIconColor',
+											'video.playIconSize',
+										)
+									),
+									array( 'summaryKind' => 'playIcon' )
+								),
+								$modula_nav_field( 'video.previewVideo' ),
+								$modula_nav_kids( 'preview', 'Preview', 'video.previewVideo', $modula_nav_fields( array( 'video.previewVideoDuration' ) ) ),
+								// Not nested under previewVideo: Video galleries use it without the hover preview.
+								$modula_nav_field( 'video.autoplayThumbnail' ),
+								$modula_nav_field( 'video.previewVideoOffHint' ),
+							),
 						),
 					),
 				),
@@ -532,262 +478,184 @@ return array(
 			'name'        => 'lightbox',
 			'title'       => 'Lightbox',
 			'description' => 'What happens after someone clicks an image.',
-			'visibleWhen' => array(
-				'all' => array(
-					array(
-						'path' => 'general.type',
-						'neq'  => 'slider',
-					),
-					array(
-						'path' => 'general.type',
-						'neq'  => 'story',
-					),
-					array(
-						'path' => 'general.type',
-						'neq'  => 'video',
-					),
-				),
-			),
+			'visibleWhen' => $modula_nav_not_types( array( 'slider', 'story', 'video' ) ),
 			'hubSections' =>
 			array(
 				array(
 					'type'  => 'submenu',
-					'label' => 'Lightbox',
+					'id'    => 'hub',
+					'role'  => 'hub',
 					'items' =>
 					array(
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'lightbox.lightbox',
-							'fieldPresentation' => 'embedded',
+						$modula_nav_field( 'lightbox.lightbox', array( 'fieldPresentation' => 'embedded' ) ),
+						$modula_nav_kids(
+							'lightbox-options',
+							'Lightbox',
+							'lightbox.lightbox',
+							array(
+								$modula_nav_field( 'lightbox.openOn' ),
+								$modula_nav_field( 'lightbox.loop' ),
+								$modula_nav_field( 'lightbox.showNavigation' ),
+								$modula_nav_field( 'lightbox.backgroundColor' ),
+								$modula_nav_field( 'lightbox.transitionEffect' ),
+								$modula_nav_field( 'lightbox.showTitle' ),
+								$modula_nav_field( 'lightbox.showCaption' ),
+								$modula_nav_field( 'lightbox.captionPosition' ),
+								$modula_nav_field( 'zoom.enableZoom' ),
+								$modula_nav_kids(
+									'zoom',
+									'Zoom',
+									'zoom.enableZoom',
+									$modula_nav_fields(
+										array(
+											'zoom.sectionStyle',
+											'zoom.zoomOnHover',
+											'zoom.zoomType',
+											'zoom.zoomEffect',
+											'zoom.sectionMagnifiedWindow',
+											'zoom.magnifiedWindowHint',
+											'zoom.zoomWindowPosition',
+											'zoom.zoomWindowSize',
+											'zoom.zoomLensSize',
+											'zoom.zoomLensShape',
+											'zoom.sectionTint',
+											'zoom.zoomTintOpacity',
+											'zoom.zoomTintColor',
+										)
+									),
+									array(
+										'icon'        => 'search',
+										'summaryKind' => 'zoom',
+									)
+								),
+								$modula_nav_field( 'slideshow.enableSlideshow' ),
+								$modula_nav_kids(
+									'slideshow',
+									'Slideshow',
+									'slideshow.enableSlideshow',
+									$modula_nav_fields(
+										array(
+											'slideshow.sectionPlayback',
+											'slideshow.enableAutoplay',
+											'slideshow.pauseOnHover',
+											'slideshow.slideshowSpeed',
+										)
+									),
+									array(
+										'icon'         => 'next',
+										'summaryParts' =>
+										array(
+											array(
+												'path'       => 'slideshow.enableAutoplay',
+												'type'       => 'truthy',
+												'trueLabel'  => 'Autoplay',
+												'falseLabel' => 'Manual',
+											),
+										),
+									)
+								),
+								$modula_nav_field( 'lightbox.showThumbnails' ),
+								$modula_nav_kids( 'thumbnail-strip', 'Thumbnail strip', 'lightbox.showThumbnails', $modula_nav_fields( array( 'lightbox.thumbsPosition' ) ) ),
+							),
+							array(),
+							$modula_nav_lightbox_opens
 						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'lightbox.clickNotLightboxHint',
-						),
+						// Shown instead of the lightbox options when a click does not open the lightbox.
+						$modula_nav_field( 'lightbox.clickNotLightboxHint' ),
 					),
 				),
 				array(
 					'type'  => 'submenu',
-					'label' => 'Lightbox zoom',
+					'id'    => 'more',
+					'role'  => 'more',
+					'label' => 'More settings',
 					'items' =>
 					array(
 						array(
-							'type'        => 'field',
-							'groupedPath' => 'zoom.enableZoom',
-							'icon'        => 'search',
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Zoom options',
-							'icon'         => 'search',
-							'summaryKind'  => 'zoom',
-							'groupedPaths' =>
+							'type'        => 'drill',
+							'id'          => 'links',
+							'label'       => 'Lightbox & Links',
+							'icon'        => 'fullscreen',
+							'visibleWhen' => $modula_nav_lightbox_opens,
+							'items'       =>
 							array(
-								0  => 'zoom.sectionStyle',
-								1  => 'zoom.zoomOnHover',
-								2  => 'zoom.zoomType',
-								3  => 'zoom.zoomEffect',
-								4  => 'zoom.sectionMagnifiedWindow',
-								5  => 'zoom.magnifiedWindowHint',
-								6  => 'zoom.zoomWindowPosition',
-								7  => 'zoom.zoomWindowSize',
-								8  => 'zoom.zoomLensSize',
-								9  => 'zoom.zoomLensShape',
-								10 => 'zoom.sectionTint',
-								11 => 'zoom.zoomTintOpacity',
-								12 => 'zoom.zoomTintColor',
-							),
-							'visibleWhen'  => array(
-								'path'   => 'zoom.enableZoom',
-								'truthy' => true,
-							),
-						),
-					),
-				),
-				array(
-					'type'        => 'submenu',
-					'label'       => 'Opening',
-					'visibleWhen' => array(
-						'any' => array(
-							array(
-								'path' => 'lightbox.lightbox',
-								'eq'   => 'fancybox',
-							),
-							array(
-								'path' => 'lightbox.lightbox',
-								'eq'   => 'lightbox-prefer-url',
-							),
-						),
-					),
-					'items'       =>
-					array(
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'lightbox.openOn',
-							'fieldPresentation' => 'embedded',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'lightbox.loop',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'slideshow.enableSlideshow',
-							'icon'        => 'next',
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Slideshow options',
-							'icon'         => 'next',
-							'summaryParts' =>
-							array(
-								array(
-									'path'       => 'slideshow.enableAutoplay',
-									'type'       => 'truthy',
-									'trueLabel'  => 'Autoplay',
-									'falseLabel' => 'Manual',
+								$modula_nav_field( 'lightbox.animationEffect' ),
+								$modula_nav_field( 'lightbox.showAll' ),
+								$modula_nav_field( 'lightbox.openFullscreen' ),
+								$modula_nav_field( 'lightbox.toolbar' ),
+								$modula_nav_kids(
+									'buttons',
+									'Buttons',
+									'lightbox.toolbar',
+									$modula_nav_fields(
+										array(
+											'lightbox.close',
+											'lightbox.thumbs',
+											'lightbox.download',
+											'lightbox.zoom',
+											'lightbox.share',
+											'lightbox.infobar',
+											'lightbox.enableFullscreen',
+											'lightbox.downloadAllButton',
+											'comments.toggleComments',
+										)
+									),
+									array(
+										'icon'        => 'menu',
+										'summaryKind' => 'lightboxToolbarButtons',
+									)
 								),
+								$modula_nav_field( 'lightbox.toolbarOffHint' ),
+								$modula_nav_field( 'lightbox.doubleClick' ),
+								$modula_nav_field( 'lightbox.clickSlide' ),
 							),
-							'groupedPaths' =>
+						),
+						array(
+							'type'                    => 'drill',
+							'id'                      => 'exif',
+							'label'                   => 'EXIF',
+							'icon'                    => 'capturePhoto',
+							'summaryKind'             => 'shootingData',
+							'nestedUpsellGroupedPath' => 'exif.enableExif',
+							'visibleWhen'             => $modula_nav_lightbox_opens,
+							'items'                   =>
 							array(
-								0 => 'slideshow.sectionPlayback',
-								1 => 'slideshow.enableAutoplay',
-								2 => 'slideshow.pauseOnHover',
-								3 => 'slideshow.slideshowSpeed',
-							),
-							'visibleWhen'  => array(
-								'path'   => 'slideshow.enableSlideshow',
-								'truthy' => true,
+								$modula_nav_field( 'exif.enableExif' ),
+								$modula_nav_kids(
+									'exif-details',
+									'Details',
+									'exif.enableExif',
+									$modula_nav_fields(
+										array(
+											'exif.exifCamera',
+											'exif.exifLens',
+											'exif.exifShutterSpeed',
+											'exif.exifAperture',
+											'exif.exifFocalLength',
+											'exif.exifIso',
+											'exif.exifDate',
+										)
+									)
+								),
+								$modula_nav_field( 'exif.enableExifOffHint' ),
+								$modula_nav_field( 'exif.sectionResult' ),
+								$modula_nav_field( 'exif.exifResultPreview' ),
 							),
 						),
 						array(
-							'type'         => 'drill',
-							'label'        => 'Click and motion',
-							'icon'         => 'fullscreen',
-							'groupedPaths' =>
+							'type'                    => 'drill',
+							'id'                      => 'deeplink',
+							'label'                   => 'Photo links',
+							'icon'                    => 'link',
+							'summaryKind'             => 'deeplink',
+							'nestedUpsellGroupedPath' => 'deeplink.modulaDeeplink',
+							'visibleWhen'             => $modula_nav_lightbox_opens,
+							'items'                   =>
 							array(
-								0 => 'lightbox.sectionClick',
-								1 => 'lightbox.doubleClick',
-								2 => 'lightbox.clickSlide',
-								3 => 'lightbox.sectionMotion',
-								4 => 'lightbox.animationEffect',
-								5 => 'lightbox.sectionDisplay',
-								6 => 'lightbox.showAll',
-								7 => 'lightbox.openFullscreen',
+								$modula_nav_field( 'deeplink.modulaDeeplink' ),
+								$modula_nav_kids( 'deeplink-link', 'Link', 'deeplink.modulaDeeplink', $modula_nav_fields( array( 'deeplink.customLinkName', 'deeplink.urlPreview' ) ) ),
+								$modula_nav_field( 'deeplink.modulaDeeplinkOffHint' ),
 							),
-						),
-					),
-				),
-				array(
-					'type'        => 'submenu',
-					'label'       => 'Controls',
-					'visibleWhen' => array(
-						'any' => array(
-							array(
-								'path' => 'lightbox.lightbox',
-								'eq'   => 'fancybox',
-							),
-							array(
-								'path' => 'lightbox.lightbox',
-								'eq'   => 'lightbox-prefer-url',
-							),
-						),
-					),
-					'items'       =>
-					array(
-						array(
-							'type'         => 'drill',
-							'label'        => 'Buttons in the viewer',
-							'icon'         => 'menu',
-							'summaryKind'  => 'lightboxToolbarButtons',
-							'groupedPaths' =>
-							array(
-								0  => 'lightbox.sectionToolbar',
-								1  => 'lightbox.toolbar',
-								2  => 'lightbox.toolbarOffHint',
-								3  => 'lightbox.sectionButtons',
-								4  => 'lightbox.close',
-								5  => 'lightbox.thumbs',
-								6  => 'lightbox.download',
-								7  => 'lightbox.zoom',
-								8  => 'lightbox.share',
-								9  => 'lightbox.infobar',
-								10 => 'lightbox.enableFullscreen',
-								11 => 'lightbox.downloadAllButton',
-							),
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'lightbox.showThumbnails',
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'lightbox.thumbsPosition',
-							'fieldPresentation' => 'embedded',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'lightbox.showNavigation',
-						),
-					),
-				),
-				array(
-					'type'        => 'submenu',
-					'label'       => 'Appearance',
-					'visibleWhen' => array(
-						'any' => array(
-							array(
-								'path' => 'lightbox.lightbox',
-								'eq'   => 'fancybox',
-							),
-							array(
-								'path' => 'lightbox.lightbox',
-								'eq'   => 'lightbox-prefer-url',
-							),
-						),
-					),
-					'items'       =>
-					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'lightbox.backgroundColor',
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'lightbox.transitionEffect',
-							'fieldPresentation' => 'embedded',
-						),
-					),
-				),
-				array(
-					'type'        => 'submenu',
-					'label'       => 'Text',
-					'visibleWhen' => array(
-						'any' => array(
-							array(
-								'path' => 'lightbox.lightbox',
-								'eq'   => 'fancybox',
-							),
-							array(
-								'path' => 'lightbox.lightbox',
-								'eq'   => 'lightbox-prefer-url',
-							),
-						),
-					),
-					'items'       =>
-					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'lightbox.showTitle',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'lightbox.showCaption',
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'lightbox.captionPosition',
-							'fieldPresentation' => 'embedded',
 						),
 					),
 				),
@@ -796,99 +664,112 @@ return array(
 		array(
 			'name'        => 'filters',
 			'title'       => 'Filters',
+			'visibleWhen' => $modula_nav_not_types( $modula_nav_types_without_filters ),
+			'hubSections' =>
+			array(
+				array(
+					'type'  => 'submenu',
+					'id'    => 'hub',
+					'role'  => 'hub',
+					'items' =>
+					array(
+						$modula_nav_embedded( 'filters.filters' ),
+						$modula_nav_embedded( 'filters.allFilterLabel' ),
+						$modula_nav_field( 'filters.showFilterBar' ),
+						$modula_nav_kids(
+							'filter-bar',
+							'Filter bar',
+							'filters.showFilterBar',
+							array(
+								$modula_nav_field( 'filters.filterTextAlignment' ),
+								$modula_nav_field( 'filters.filterPositioning' ),
+								$modula_nav_field( 'filters.defaultActiveFilter' ),
+								$modula_nav_field( 'filters.dropdownFilters' ),
+								$modula_nav_field( 'filters.hideAllFilter' ),
+								$modula_nav_field( 'filters.showFilterCount' ),
+								$modula_nav_field( 'filters.filterLinkColor' ),
+								$modula_nav_field( 'filters.filterLinkHoverColor' ),
+								$modula_nav_field( 'filters.enableCollapsibleFilters' ),
+								$modula_nav_kids( 'collapse', 'Collapse', 'filters.enableCollapsibleFilters', $modula_nav_fields( array( 'filters.collapsibleActionText' ) ) ),
+								$modula_nav_field( 'filters.enableMobileDropdownFilters' ),
+							),
+							array( 'icon' => 'tag' )
+						),
+					),
+				),
+			),
+		),
+		array(
+			'name'        => 'motion',
+			'title'       => 'Motion',
+			'description' => 'Hover and the effects that play as the gallery loads.',
 			'visibleWhen' => array(
-				'all' => $modula_nav_type_neq_conditions( $modula_nav_types_without_filters ),
+				'path' => 'general.type',
+				'neq'  => 'video',
 			),
 			'hubSections' =>
 			array(
 				array(
 					'type'  => 'submenu',
-					'label' => 'Filter Bar',
+					'id'    => 'hub',
+					'role'  => 'hub',
 					'items' =>
 					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.showFilterBar',
+						$modula_nav_field( 'hover.dimOverlay' ),
+						$modula_nav_kids( 'overlay', 'Overlay', 'hover.dimOverlay', $modula_nav_fields( array( 'hover.hoverColor' ) ) ),
+						$modula_nav_field( 'hover.cursor' ),
+						$modula_nav_embedded( 'hover.uploadCursor' ),
+						$modula_nav_field(
+							'hover.changeCursor',
+							array(
+								'visibleWhen' => $modula_nav_not_types( array( 'video', 'story', 'template', 'slider' ) ),
+							)
 						),
+						array(
+							'type'        => 'zoomOnHoverToggle',
+							'visibleWhen' => $modula_nav_hover_types,
+						),
+						$modula_nav_field( 'interaction.respectReducedMotion' ),
+					),
+				),
+				array(
+					'type'  => 'submenu',
+					'id'    => 'more',
+					'role'  => 'more',
+					'label' => 'More settings',
+					'items' =>
+					array(
 						array(
 							'type'         => 'drill',
-							'label'        => 'Filters',
-							'icon'         => 'tag',
-							'summaryKind'  => 'filtersList',
+							'id'           => 'hover',
+							'label'        => 'Hover effects',
+							'icon'         => 'brush',
+							'summaryKind'  => 'hoverEffect',
 							'groupedPaths' =>
 							array(
-								0 => 'filters.sectionFiltersList',
-								1 => 'filters.filters',
-								2 => 'filters.sectionAllLabel',
-								3 => 'filters.allFilterLabel',
+								'hover.sectionPresets',
+								'hover.effectBuilder',
 							),
+							'visibleWhen'  => $modula_nav_hover_types,
 						),
 						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.filterTextAlignment',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.filterPositioning',
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Behavior',
-					'items' =>
-					array(
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'filters.defaultActiveFilter',
-							'fieldPresentation' => 'embedded',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.dropdownFilters',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.hideAllFilter',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.showFilterCount',
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Appearance',
-					'items' =>
-					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.filterLinkColor',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.filterLinkHoverColor',
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Mobile',
-					'items' =>
-					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.enableCollapsibleFilters',
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'filters.collapsibleActionText',
-							'fieldPresentation' => 'embedded',
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'filters.enableMobileDropdownFilters',
+							'type'        => 'drill',
+							'id'          => 'loading',
+							'label'       => 'Loading effects',
+							'icon'        => 'shuffle',
+							'summaryKind' => 'loadingEffect',
+							'visibleWhen' => $modula_nav_loading_types,
+							'items'       =>
+							array(
+								$modula_nav_field( 'loadingEffects.inView' ),
+								$modula_nav_field( 'loadingEffects.sectionMotion' ),
+								$modula_nav_field( 'loadingEffects.enableScale' ),
+								$modula_nav_kids( 'scale', 'Scale', 'loadingEffects.enableScale', $modula_nav_fields( array( 'loadingEffects.loadedScale' ) ) ),
+								$modula_nav_field( 'loadingEffects.enableRotate' ),
+								$modula_nav_kids( 'rotate', 'Rotate', 'loadingEffects.enableRotate', $modula_nav_fields( array( 'loadingEffects.loadedRotate' ) ) ),
+								$modula_nav_field( 'loadingEffects.enableSlide' ),
+								$modula_nav_kids( 'slide', 'Slide', 'loadingEffects.enableSlide', $modula_nav_fields( array( 'loadingEffects.loadedHSlide', 'loadingEffects.loadedVSlide' ) ) ),
+							),
 						),
 					),
 				),
@@ -896,8 +777,8 @@ return array(
 		),
 		array(
 			'name'        => 'interaction',
-			'title'       => 'Interaction',
-			'description' => 'Hover, click and the effects that play as the gallery loads.',
+			'title'       => 'Interact',
+			'description' => 'What visitors can do with the images.',
 			'visibleWhen' => array(
 				'path' => 'general.type',
 				'neq'  => 'video',
@@ -906,292 +787,120 @@ return array(
 			array(
 				array(
 					'type'  => 'submenu',
-					'label' => 'On Hover',
+					'id'    => 'hub',
+					'role'  => 'hub',
 					'items' =>
 					array(
-						array(
-							'type'         => 'drill',
-							'label'        => 'Hover effect',
-							'icon'         => 'brush',
-							'summaryKind'  => 'hoverEffect',
-							'groupedPaths' =>
+						$modula_nav_field(
+							'download.enableDownload',
 							array(
-								0 => 'hover.sectionPresets',
-								1 => 'hover.effectBuilder',
-								2 => 'hover.sectionOverlay',
-								3 => 'hover.dimOverlay',
-								4 => 'hover.hoverColor',
-								5 => 'hover.sectionCursor',
-								6 => 'hover.cursor',
-								7 => 'hover.uploadCursor',
-							),
-							'visibleWhen'  => array(
-								'all' => array(
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'story',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'slider',
-									),
+								'icon'        => 'download',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
 								),
-							),
+							)
 						),
-						array(
-							'type'        => 'zoomOnHoverToggle',
-							'visibleWhen' => array(
-								'all' => array(
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'story',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'slider',
-									),
+						$modula_nav_kids(
+							'download',
+							'Download',
+							'download.enableDownload',
+							array(
+								$modula_nav_field( 'download.sectionWhatTheyCanTake' ),
+								$modula_nav_field( 'download.downloadGalleryButton' ),
+								$modula_nav_field( 'download.downloadAllGalleryButton' ),
+								$modula_nav_kids(
+									'gallery-button',
+									'The gallery button',
+									'download.downloadAllGalleryButton',
+									$modula_nav_fields(
+										array(
+											'download.sectionGalleryButton',
+											'download.downloadAllLabel',
+											'download.downloadAllPosition',
+											'download.downloadAllHposition',
+											'download.sectionHowItLooks',
+											'download.downloadAllColor',
+											'download.downloadAllBackgroundColor',
+											'download.downloadAllGalleryButtonIcon',
+											'download.downloadAllGalleryIconColor',
+											'download.sectionZipName',
+											'download.customZipName',
+										)
+									)
 								),
+								$modula_nav_field( 'download.downloadImageSizes' ),
 							),
+							array(
+								'icon'        => 'download',
+								'summaryKind' => 'download',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+							)
 						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'hover.changeCursor',
-							'visibleWhen' => array(
-								'all' => array(
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'story',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'template',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'slider',
-									),
+						$modula_nav_field(
+							'comments.commentStatus',
+							array(
+								'icon'        => 'comment',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
 								),
-							),
+							)
+						),
+						$modula_nav_kids(
+							'comments',
+							'Comments',
+							'comments.commentStatus',
+							$modula_nav_fields( array( 'comments.startCollapsed' ) ),
+							array(
+								'icon'        => 'comment',
+								'summaryKind' => 'comments',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+							)
 						),
 					),
 				),
 				array(
 					'type'  => 'submenu',
-					'label' => 'On Load',
+					'id'    => 'share',
+					'role'  => 'hub',
+					'label' => 'Share',
 					'items' =>
 					array(
 						array(
 							'type'         => 'drill',
-							'label'        => 'Loading effect',
-							'icon'         => 'shuffle',
-							'summaryKind'  => 'loadingEffect',
-							'groupedPaths' =>
-							array(
-								0 => 'loadingEffects.sectionMotion',
-								1 => 'loadingEffects.enableScale',
-								2 => 'loadingEffects.loadedScale',
-								3 => 'loadingEffects.enableRotate',
-								4 => 'loadingEffects.loadedRotate',
-								5 => 'loadingEffects.enableSlide',
-								6 => 'loadingEffects.loadedHSlide',
-								7 => 'loadingEffects.loadedVSlide',
-							),
-							'visibleWhen'  => array(
-								'all' => array(
-									array(
-										'path' => 'general.type',
-										'neq'  => 'parallax-masonry',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'story',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'showcase',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'template',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'slider',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-								),
-							),
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'loadingEffects.inView',
-							'visibleWhen' => array(
-								'all' => array(
-									array(
-										'path' => 'general.type',
-										'neq'  => 'parallax-masonry',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'story',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'showcase',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'template',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'slider',
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-								),
-							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'What visitors can do',
-					'items' =>
-					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'download.enableDownload',
-							'icon'        => 'download',
-							'visibleWhen' => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Download options',
-							'icon'         => 'download',
-							'summaryKind'  => 'download',
-							'groupedPaths' =>
-							array(
-								0  => 'download.sectionWhatTheyCanTake',
-								1  => 'download.downloadGalleryButton',
-								2  => 'download.downloadAllGalleryButton',
-								3  => 'download.downloadImageSizes',
-								4  => 'download.sectionGalleryButton',
-								5  => 'download.downloadAllLabel',
-								6  => 'download.downloadAllPosition',
-								7  => 'download.downloadAllHposition',
-								8  => 'download.sectionHowItLooks',
-								9  => 'download.downloadAllColor',
-								10 => 'download.downloadAllBackgroundColor',
-								11 => 'download.downloadAllGalleryButtonIcon',
-								12 => 'download.downloadAllGalleryIconColor',
-								13 => 'download.sectionZipName',
-								14 => 'download.customZipName',
-							),
-							'visibleWhen'  => array(
-								'all' => array(
-									array(
-										'path'   => 'download.enableDownload',
-										'truthy' => true,
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-								),
-							),
-						),
-						array(
-							'type'         => 'drill',
+							'id'           => 'social',
 							'label'        => 'Sharing',
 							'icon'         => 'share',
 							'summaryKind'  => 'socialNetworks',
 							'groupedPaths' =>
 							array(
-								0  => 'social.sectionWhereTheyCanShare',
-								1  => 'social.enableTwitter',
-								2  => 'social.enableFacebook',
-								3  => 'social.enableWhatsapp',
-								4  => 'social.enableLinkedin',
-								5  => 'social.enablePinterest',
-								6  => 'social.enableEmail',
-								7  => 'social.emailSubject',
-								8  => 'social.emailMessage',
-								9  => 'social.sectionHowButtonsLook',
-								10 => 'social.noNetworkStyleHint',
-								11 => 'social.socialIconColor',
-								12 => 'social.socialIconSize',
-								13 => 'social.socialIconPadding',
-								14 => 'social.socialDesktopCollapsed',
+								'social.sectionWhereTheyCanShare',
+								'social.enableTwitter',
+								'social.enableFacebook',
+								'social.enableWhatsapp',
+								'social.enableLinkedin',
+								'social.enablePinterest',
+								'social.enableEmail',
+								'social.emailSubject',
+								'social.emailMessage',
+								'social.sectionHowButtonsLook',
+								'social.noNetworkStyleHint',
+								'social.socialIconColor',
+								'social.socialIconSize',
+								'social.socialIconPadding',
+								'social.socialDesktopCollapsed',
 							),
 							'visibleWhen'  => array(
 								'path' => 'general.type',
 								'neq'  => 'video',
 							),
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'comments.commentStatus',
-							'icon'        => 'comment',
-							'visibleWhen' => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Comments options',
-							'icon'         => 'comment',
-							'summaryKind'  => 'comments',
-							'groupedPaths' =>
-							array(
-								0 => 'comments.sectionDisplay',
-								1 => 'comments.toggleComments',
-								2 => 'comments.startCollapsed',
-							),
-							'visibleWhen'  => array(
-								'all' => array(
-									array(
-										'path'   => 'comments.commentStatus',
-										'truthy' => true,
-									),
-									array(
-										'path' => 'general.type',
-										'neq'  => 'video',
-									),
-								),
-							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Motion',
-					'items' =>
-					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'interaction.respectReducedMotion',
 						),
 					),
 				),
@@ -1199,123 +908,110 @@ return array(
 		),
 		array(
 			'name'        => 'protection',
-			'title'       => 'Protection',
+			'title'       => 'Protect',
 			'description' => 'How hard it is to take an image out of this gallery.',
 			'hubSections' =>
 			array(
 				array(
 					'type'  => 'submenu',
-					'label' => 'Access',
+					'id'    => 'hub',
+					'role'  => 'hub',
 					'items' =>
 					array(
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'passwordProtect.enablePassword',
-							'icon'        => 'lock',
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Password',
-							'icon'         => 'lock',
-							'summaryKind'  => 'password',
-							'groupedPaths' =>
+						$modula_nav_field( 'passwordProtect.enablePassword', array( 'icon' => 'lock' ) ),
+						$modula_nav_kids(
+							'password',
+							'Pass Protect',
+							'passwordProtect.enablePassword',
+							$modula_nav_fields(
+								array(
+									'passwordProtect.sectionPasswordForm',
+									'passwordProtect.password',
+									'passwordProtect.passwordProtectText',
+									'passwordProtect.passwordProtectUsername',
+								)
+							),
 							array(
-								0 => 'passwordProtect.sectionPasswordForm',
-								1 => 'passwordProtect.password',
-								2 => 'passwordProtect.passwordProtectUsername',
-								3 => 'passwordProtect.passwordProtectText',
-							),
-							'visibleWhen'  => array(
-								'path'   => 'passwordProtect.enablePassword',
-								'truthy' => true,
-							),
+								'icon'        => 'lock',
+								'summaryKind' => 'password',
+							)
 						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'The image files',
-					'items' =>
-					array(
+						// `watermark.enableWatermark` is a technical flag, not a toggle: the drill stays top level.
 						array(
 							'type'                    => 'drill',
-							'label'                   => 'Image Guardian',
-							'icon'                    => 'shield',
-							'summaryKind'             => 'imageGuardian',
-							'nestedUpsellGroupedPath' => 'protection.protection',
-							'groupedPaths'            =>
-							array(
-								0 => 'protection.sectionBasics',
-								1 => 'protection.protection',
-								2 => 'protection.rightClickMessage',
-								3 => 'protection.blockDragging',
-								4 => 'protection.sectionHarderMeasures',
-								5 => 'protection.blurProtection',
-								6 => 'protection.urlProtection',
-								7 => 'protection.urlProtectionCostHint',
-							),
-							'visibleWhen'             => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
-						),
-						array(
-							'type'                    => 'drill',
+							'id'                      => 'watermark',
 							'label'                   => 'Watermark',
 							'icon'                    => 'image',
 							'summaryKind'             => 'watermark',
 							'nestedUpsellGroupedPath' => 'watermark.enableWatermark',
 							'groupedPaths'            =>
 							array(
-								0  => 'watermark.watermarkType',
-								1  => 'watermark.customSettingsWatermark',
-								2  => 'watermark.sectionText',
-								3  => 'watermark.watermarkText',
-								4  => 'watermark.watermarkTextSize',
-								5  => 'watermark.watermarkTextColor',
-								6  => 'watermark.watermarkTextTypeHint',
-								7  => 'watermark.sectionImage',
-								8  => 'watermark.watermarkImage',
-								9  => 'watermark.watermarkImageDimensionWidth',
-								10 => 'watermark.watermarkImageTypeHint',
-								11 => 'watermark.sectionPlacement',
-								12 => 'watermark.watermarkPosition',
-								13 => 'watermark.watermarkMargin',
-								14 => 'watermark.watermarkOpacity',
-								15 => 'watermark.sectionAppliesTo',
-								16 => 'watermark.watermarkApplyScope',
-								17 => 'watermark.watermarkEnableBackup',
-								18 => 'watermark.watermarkBurnInHint',
-								19 => 'watermark.watermarkApplyToExistingImages',
-								20 => 'watermark.watermarkRemoveWatermark',
+								'watermark.watermarkType',
+								'watermark.customSettingsWatermark',
+								'watermark.sectionText',
+								'watermark.watermarkText',
+								'watermark.watermarkTextSize',
+								'watermark.watermarkTextColor',
+								'watermark.watermarkTextTypeHint',
+								'watermark.sectionImage',
+								'watermark.watermarkImage',
+								'watermark.watermarkImageDimensionWidth',
+								'watermark.watermarkImageTypeHint',
+								'watermark.sectionPlacement',
+								'watermark.watermarkPosition',
+								'watermark.watermarkMargin',
+								'watermark.watermarkOpacity',
+								'watermark.sectionAppliesTo',
+								'watermark.watermarkApplyScope',
+								'watermark.watermarkEnableBackup',
+								'watermark.watermarkBurnInHint',
+								'watermark.watermarkApplyToExistingImages',
+								'watermark.watermarkRemoveWatermark',
 							),
 							'visibleWhen'             => array(
 								'path' => 'general.type',
 								'neq'  => 'video',
 							),
 						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Credit',
-					'items' =>
-					array(
 						array(
 							'type'                    => 'drill',
-							'label'                   => 'License',
+							'id'                      => 'guardian',
+							'label'                   => 'Image Guardian',
+							'icon'                    => 'shield',
+							'summaryKind'             => 'imageGuardian',
+							'nestedUpsellGroupedPath' => 'protection.protection',
+							'visibleWhen'             => array(
+								'path' => 'general.type',
+								'neq'  => 'video',
+							),
+							'items'                   =>
+							array(
+								$modula_nav_field( 'protection.sectionBasics' ),
+								$modula_nav_field( 'protection.protection' ),
+								$modula_nav_kids( 'guardian-message', 'Message', 'protection.protection', $modula_nav_fields( array( 'protection.rightClickMessage' ) ) ),
+								$modula_nav_field( 'protection.blockDragging' ),
+								$modula_nav_field( 'protection.sectionHarderMeasures' ),
+								$modula_nav_field( 'protection.blurProtection' ),
+								$modula_nav_field( 'protection.urlProtection' ),
+								$modula_nav_field( 'protection.urlProtectionCostHint' ),
+							),
+						),
+						array(
+							'type'                    => 'drill',
+							'id'                      => 'licensing',
+							'label'                   => 'Image licensing',
 							'icon'                    => 'info',
 							'summaryKind'             => 'imageLicensing',
 							'nestedUpsellGroupedPath' => 'licensing.imageLicensing',
 							'groupedPaths'            =>
 							array(
-								0 => 'licensing.sectionLicense',
-								1 => 'licensing.imageLicensing',
-								2 => 'licensing.author',
-								3 => 'licensing.company',
-								4 => 'licensing.sectionWhereItShows',
-								5 => 'licensing.displayWithDescription',
-								6 => 'licensing.showOnLightbox',
+								'licensing.sectionLicense',
+								'licensing.imageLicensing',
+								'licensing.author',
+								'licensing.company',
+								'licensing.sectionWhereItShows',
+								'licensing.displayWithDescription',
+								'licensing.showOnLightbox',
 							),
 							'visibleWhen'             => array(
 								'path' => 'general.type',
@@ -1323,18 +1019,13 @@ return array(
 							),
 						),
 					),
-				),
-				array(
-					'type'  => 'note',
-					'label' => 'Honesty',
-					'text'  => 'These raise the effort, not a wall. A watermark is the only one that survives a screenshot.',
 				),
 			),
 		),
 		array(
 			'name'        => 'advanced',
 			'title'       => 'Advanced',
-			'description' => 'EXIF, performance, integrations and technical options.',
+			'description' => 'Performance, integrations and technical options.',
 			'visibleWhen' => array(
 				'path' => 'general.type',
 				'neq'  => 'video',
@@ -1343,321 +1034,97 @@ return array(
 			array(
 				array(
 					'type'  => 'submenu',
-					'label' => 'Image data',
+					'id'    => 'more',
+					'role'  => 'more',
+					'label' => 'More settings',
 					'items' =>
 					array(
 						array(
-							'type'                    => 'drill',
-							'label'                   => 'Shooting data',
-							'icon'                    => 'capturePhoto',
-							'summaryKind'             => 'shootingData',
-							'nestedUpsellGroupedPath' => 'exif.enableExif',
-							'groupedPaths'            =>
+							'type'         => 'drill',
+							'id'           => 'performance',
+							'label'        => 'Speed Up',
+							'icon'         => 'chartBar',
+							'summaryKind'  => 'performance',
+							'groupedPaths' =>
 							array(
-								0  => 'exif.enableExif',
-								1  => 'exif.enableExifOffHint',
-								2  => 'exif.exifCamera',
-								3  => 'exif.exifLens',
-								4  => 'exif.exifShutterSpeed',
-								5  => 'exif.exifAperture',
-								6  => 'exif.exifFocalLength',
-								7  => 'exif.exifIso',
-								8  => 'exif.exifDate',
-								9  => 'exif.sectionResult',
-								10 => 'exif.exifResultPreview',
+								'performance.sectionLoading',
+								'performance.lazyLoad',
+								'performance.sectionFiles',
+								'performance.enableOptimization',
+								'performance.thumbnailOptimization',
+								'performance.lightboxOptimization',
+								'performance.modulaSpeedHelp',
+								'performance.speedupGlobalNote',
 							),
 						),
 						array(
 							'type'                    => 'drill',
-							'label'                   => 'Link to one image',
-							'icon'                    => 'link',
-							'summaryKind'             => 'deeplink',
-							'nestedUpsellGroupedPath' => 'deeplink.modulaDeeplink',
-							'groupedPaths'            =>
-							array(
-								0 => 'deeplink.modulaDeeplink',
-								1 => 'deeplink.modulaDeeplinkOffHint',
-								2 => 'deeplink.customLinkName',
-								3 => 'deeplink.urlPreview',
-							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Integrations',
-					'items' =>
-					array(
-						array(
-							'type'                    => 'drill',
+							'id'                      => 'instagram',
 							'label'                   => 'Instagram',
 							'icon'                    => 'atSymbol',
 							'summaryKind'             => 'instagram',
 							'nestedUpsellGroupedPath' => 'instagram.syncWithInstagram',
 							'groupedPaths'            =>
 							array(
-								0 => 'instagram.accountPanel',
-								1 => 'instagram.syncWithInstagram',
-								2 => 'instagram.managePhotos',
-								3 => 'instagram.cronNote',
+								'instagram.accountPanel',
+								'instagram.syncWithInstagram',
+								'instagram.managePhotos',
+								'instagram.cronNote',
 							),
 						),
-					),
-				),
-				array(
-					'type'        => 'submenu',
-					'label'       => 'Client review',
-					'visibleWhen' => array(
-						'path' => 'general.type',
-						'neq'  => 'template',
-					),
-					'items'       =>
-					array(
 						array(
 							'type'                    => 'drill',
+							'id'                      => 'proofing',
+							'label'                   => 'Image proofing',
 							'group'                   => 'proofing',
 							'icon'                    => 'people',
 							'nestedUpsellGroupedPath' => 'proofing.imageProofing',
+							'visibleWhen'             => array(
+								'path' => 'general.type',
+								'neq'  => 'template',
+							),
 							'groupedPaths'            =>
 							array(
-								0 => 'proofing.imageProofing',
-								1 => 'proofing.minSelection',
-								2 => 'proofing.maxSelection',
-								3 => 'proofing.notificationEmail',
-								4 => 'proofing.showLoginLink',
-								5 => 'proofing.loginRejectionNotice',
-								6 => 'proofing.expireLinkToPage',
-								7 => 'proofing.expireLinkToPageUrl',
-								8 => 'proofing.expireRejectionNotice',
-							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Delivery',
-					'items' =>
-					array(
-						array(
-							'type'         => 'drill',
-							'label'        => 'Performance',
-							'icon'         => 'chartBar',
-							'summaryKind'  => 'performance',
-							'groupedPaths' =>
-							array(
-								0 => 'performance.sectionLoading',
-								1 => 'performance.lazyLoad',
-								2 => 'performance.sectionFiles',
-								3 => 'performance.enableOptimization',
-								4 => 'performance.thumbnailOptimization',
-								5 => 'performance.lightboxOptimization',
-								6 => 'performance.modulaSpeedHelp',
-								7 => 'performance.speedupGlobalNote',
+								'proofing.imageProofing',
+								'proofing.minSelection',
+								'proofing.maxSelection',
+								'proofing.notificationEmail',
+								'proofing.showLoginLink',
+								'proofing.loginRejectionNotice',
+								'proofing.expireLinkToPage',
+								'proofing.expireLinkToPageUrl',
+								'proofing.expireRejectionNotice',
 							),
 						),
 						array(
 							'type'                    => 'drill',
+							'id'                      => 'presets',
 							'label'                   => 'Presets',
 							'icon'                    => 'download',
 							'summaryKind'             => 'exportImport',
 							'nestedUpsellGroupedPath' => 'exportImport.galleryDefaultsPanel',
 							'groupedPaths'            =>
 							array(
-								0 => 'exportImport.galleryDefaultsPanel',
+								'exportImport.galleryDefaultsPanel',
 							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'Elsewhere',
-					'items' =>
-					array(
-						array(
-							'type'           => 'exit',
-							'label'          => 'Zoom on hover',
-							'targetCategory' => 'interaction',
-							'targetLabel'    => 'Interaction',
 						),
 					),
 				),
 			),
 		),
 		array(
-			'name'        => 'video',
-			'title'       => 'Video',
-			'description' => 'Video playback, play icons, lightbox autoplay, and hover preview for Video galleries and mixed image galleries that include videos.',
-			'visibleWhen' => array(
-				'all' => array(
-					array(
-						'path' => 'general.type',
-						'neq'  => 'story',
-					),
-					array(
-						'path' => 'general.type',
-						'neq'  => 'showcase',
-					),
-					array(
-						'path' => 'general.type',
-						'neq'  => 'slider',
-					),
-					array(
-						'path' => 'general.type',
-						'neq'  => 'template',
-					),
-				),
-			),
+			'name'        => 'css',
+			'title'       => 'CSS',
+			'description' => 'Custom CSS for this gallery.',
 			'hubSections' =>
 			array(
 				array(
-					'type'        => 'submenu',
-					'label'       => 'Playback',
-					'visibleWhen' => array(
-						'path' => 'general.type',
-						'eq'   => 'video',
-					),
-					'items'       =>
-					array(
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.autoplayThumbnail',
-							'fieldPresentation' => 'embedded',
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.loopVideos',
-							'fieldPresentation' => 'embedded',
-						),
-					),
-				),
-				array(
 					'type'  => 'submenu',
-					'label' => 'In the lightbox',
+					'id'    => 'hub',
+					'role'  => 'hub',
 					'items' =>
 					array(
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.playlistPosition',
-							'fieldPresentation' => 'embedded',
-							'visibleWhen'       => array(
-								'path' => 'general.type',
-								'eq'   => 'video',
-							),
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.showPlaylistScrollbar',
-							'fieldPresentation' => 'embedded',
-							'visibleWhen'       => array(
-								'path' => 'general.type',
-								'eq'   => 'video',
-							),
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'video.autoplayVideos',
-							'icon'        => 'next',
-							'visibleWhen' => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
-						),
-						array(
-							'type'        => 'field',
-							'groupedPath' => 'video.loopVideos',
-							'icon'        => 'shuffle',
-							'visibleWhen' => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
-						),
-					),
-				),
-				array(
-					'type'  => 'submenu',
-					'label' => 'In the grid',
-					'items' =>
-					array(
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.showVideoIcon',
-							'fieldPresentation' => 'embedded',
-							'visibleWhen'       => array(
-								'path' => 'general.type',
-								'eq'   => 'video',
-							),
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.videoIconColor',
-							'fieldPresentation' => 'embedded',
-							'visibleWhen'       => array(
-								'path' => 'general.type',
-								'eq'   => 'video',
-							),
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.playIconSize',
-							'fieldPresentation' => 'embedded',
-							'visibleWhen'       => array(
-								'path' => 'general.type',
-								'eq'   => 'video',
-							),
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.videoIconIcon',
-							'fieldPresentation' => 'embedded',
-							'visibleWhen'       => array(
-								'path' => 'general.type',
-								'eq'   => 'video',
-							),
-						),
-						array(
-							'type'              => 'field',
-							'groupedPath'       => 'video.customVideoIcon',
-							'fieldPresentation' => 'embedded',
-							'visibleWhen'       => array(
-								'path' => 'general.type',
-								'eq'   => 'video',
-							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Play icon',
-							'icon'         => 'image',
-							'summaryKind'  => 'playIcon',
-							'visibleWhen'  => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
-							'groupedPaths' =>
-							array(
-								0 => 'video.showVideoIcon',
-								1 => 'video.videoIconIcon',
-								2 => 'video.customVideoIcon',
-								3 => 'video.videoIconColor',
-								4 => 'video.playIconSize',
-							),
-						),
-						array(
-							'type'         => 'drill',
-							'label'        => 'Hover preview',
-							'icon'         => 'search',
-							'summaryKind'  => 'hoverPreview',
-							'visibleWhen'  => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
-							'groupedPaths' =>
-							array(
-								0 => 'video.previewVideo',
-								1 => 'video.autoplayThumbnail',
-								2 => 'video.previewVideoDuration',
-								3 => 'video.previewVideoOffHint',
-							),
-						),
+						$modula_nav_embedded( 'style.customCss' ),
 					),
 				),
 			),

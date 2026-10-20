@@ -34,10 +34,15 @@ return array(
 			'navHelp'          => "Narrowing down what's shown",
 			'panelDescription' => 'The bar visitors use to narrow the gallery down.',
 		),
+		'motion'      =>
+		array(
+			'navHelp'          => 'Hover and load effects',
+			'panelDescription' => 'Hover and the effects that play as the gallery loads.',
+		),
 		'interaction' =>
 		array(
-			'navHelp'          => 'Hover, click, and load effects',
-			'panelDescription' => 'Hover, click and the effects that play as the gallery loads.',
+			'navHelp'          => 'Download, comments, sharing',
+			'panelDescription' => 'What visitors can do with the images.',
 		),
 		'protection'  =>
 		array(
@@ -46,13 +51,13 @@ return array(
 		),
 		'advanced'    =>
 		array(
-			'navHelp'          => 'Speed, camera data, extras',
-			'panelDescription' => 'EXIF, performance, integrations and technical options.',
+			'navHelp'          => 'Speed, integrations, extras',
+			'panelDescription' => 'Performance, integrations and technical options.',
 		),
-		'video'       =>
+		'css'         =>
 		array(
-			'navHelp'          => 'If the gallery holds videos',
-			'panelDescription' => 'Applies to the video items in this gallery.',
+			'navHelp'          => 'Custom CSS',
+			'panelDescription' => 'Custom CSS for this gallery.',
 		),
 	),
 	'hubHelpByGroupedPath' =>
@@ -70,29 +75,25 @@ return array(
 	),
 	'hubHelpByDrillLabel'  =>
 	array(
-		'Slideshow options'      => 'Auto-play and timing settings',
-		'Click and motion'       => 'Double-click open, close on click, and how the lightbox moves',
-		'Buttons in the viewer'  => 'Which toolbar buttons appear in the lightbox',
-		'Filters'                => 'Names visitors can use to narrow the gallery',
+		'Lightbox'               => 'Opening, navigation, text, zoom and slideshow in the lightbox',
+		'Lightbox & Links'       => 'Animation, toolbar buttons, and click behaviour in the lightbox',
+		'Filter bar'             => 'Where the bar sits, how it looks, and how it behaves on phones',
 		'Page size & navigation' => 'Images per page, scroll or load more, and control styling',
-		'Hover effect'           => 'Presets, motion, and overlay for image hover',
-		'Zoom options'           => 'Lightbox magnify style, window, lens, and tint',
-		'Loading effect'         => 'Scale, rotate, and slide when images load',
-		'Download'               => 'Let visitors save images from your gallery',
-		'Download options'       => 'What visitors can take, the gallery button, and zip name',
+		'Captions'               => 'Titles, captions, and where they sit on the image',
+		'Video'                  => 'Playback, play icon, and hover preview for the videos in this gallery.',
+		'Hover effects'          => 'Presets and motion for image hover',
+		'Loading effects'        => 'Scale, rotate, and slide when images load',
+		'Download'               => 'What visitors can take, the gallery button, and zip name',
 		'Sharing'                => 'Buttons that hand the image to somewhere else.',
-		'Comments'               => 'Discussion under gallery images',
-		'Comments options'       => 'Show or hide the comments panel on the gallery',
-		'Password'               => 'Password, username, and message on the lock screen',
+		'Comments'               => 'Show or hide the comments panel on the gallery',
+		'Pass Protect'           => 'Password, username, and message on the lock screen',
 		'Image Guardian'         => 'Modula’s name for the anti-saving tools. They make casual saving harder. None of them stops a screenshot.',
 		'Watermark'              => 'Burned into the delivered image, so it survives a screenshot.',
-		'License'                => 'States what people may do with these images',
-		'Play icon'              => 'The mark that tells a visitor a tile is a video, not a photo.',
-		'Hover preview'          => 'A short silent clip that plays in the tile while the pointer is on it.',
-		'Shooting data'          => 'Read from the file and shown under the image in the lightbox.',
-		'Link to one image'      => 'Share a URL that opens one image in this gallery.',
+		'Image licensing'        => 'States what people may do with these images',
+		'EXIF'                   => 'Read from the file and shown under the image in the lightbox.',
+		'Photo links'            => 'Share a URL that opens one image in this gallery.',
 		'Instagram'              => 'Connect an account and keep this gallery in sync.',
-		'Performance'            => 'Lazy load and image compression for faster pages.',
+		'Speed Up'               => 'Lazy load and image compression for faster pages.',
 		'Presets'                => 'Save these settings and reuse them on new galleries.',
 	),
 );

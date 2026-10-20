@@ -1,178 +1,223 @@
-# Interaction
+# Interact
 
-_Hover, load effects, downloads, sharing, and comments_
+*Downloads, sharing, and comments*
 
-Hub bands: **On Hover**, **On Load**, **What visitors can do**, and **Motion**. Click/lightbox open rules stay under Lightbox.
+Configure downloads, social sharing, and visitor comments.
 
 ---
 
-## On Hover
+## Enable download
 
-### Hover effect
-
-Opens the auxiliary panel builder (Presets / Customize). Nested sidebar: Overlay then Cursor.
-
-Summary shows the matched preset name, a treatment label, or **None**.
-
-### Zoom on hover
-
-Part of a premium plan or add-on.
-
-Hub master toggle (**Zoom on hover**). When On, opens **Zoom options** drill (Style / Magnified window / Tint). Summary: **Off** or the selected Kind label.
-
-Lite shows the upsell on the hub field. Nested drill has no second enable switch.
-
-### Zoom options
-
-Part of a premium plan or add-on.
-
-Drill when Zoom on hover is On: Style (Kind, How it appears), Magnified window (position, sizes, lens — disabled with callout when Kind is Magnify in place), Tint (Strength, Color).
-
-### Change the cursor
-
-Uses a special cursor when the pointer is over a gallery image. When off, tiles use the normal pointer regardless of the Cursor icon setting.
-
-**On:** Apply the selected cursor icon.
-
-**Off:** Always use the pointer.
-
-### Apply overlay
-
-When enabled, darkens the image on hover using the overlay color and opacity below. Stacks with Zoom, Grayscale, or Lift.
+Allows visitors to download images you permit. Configure sizes and buttons below.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Dim color
+---
 
-Tint or overlay color used when Apply overlay is enabled.
+## Download
 
-### How strong the dim is
+Let visitors save images from your gallery.
 
-**Range:** from 0 to 100.
+### What they can take
 
-### Cursor icon
+### Download one image
 
-Cursor style when the pointer is over a gallery image (when Change the cursor is on).
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Download the whole gallery
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### The gallery button
+
+### Label
+
+Part of a premium plan or add-on.
+
+### Where it sits
+
+Part of a premium plan or add-on.
 
 **Options:**
 
-- **Pointer** — Use **Pointer**.
-- **Magnifying glass** — Use **Magnifying glass**.
-- **Loading** — Use **Loading**.
-- **Cell** — Use **Cell**.
-- **Crosshair** — Use **Crosshair**.
-- **Diagonal resize (NESW)** — Use **Diagonal resize (NESW)**.
-- **Diagonal resize (NWSE)** — Use **Diagonal resize (NWSE)**.
-- **Custom** — Use **Custom**.
+- **Above gallery** — Use **Above gallery**.
+- **Below gallery** — Use **Below gallery**.
+- **Above & below gallery** — Use **Above & below gallery**.
 
-### Upload cursor
+### Alignment
 
-Custom cursor image when Cursor icon is set to Custom.
+Part of a premium plan or add-on.
 
----
+**Options:**
 
-## On Load
+- **Left** — Use **Left**.
+- **Right** — Use **Right**.
+- **Center** — Use **Center**.
 
-### Loading effect
+### How it looks
 
-Drill under **Motion**: Scale / Rotate / Slide toggles. Each On shows its amount controls (scale amount; rotate degrees; horizontal and vertical slide). Off resets that axis to no motion.
+### Text
 
-Summary: **None**, or a short list of active axes (e.g. scale %, degrees, slide offsets).
+Part of a premium plan or add-on.
 
-Rotate and slide are Premium. Scale is available in Lite.
+### Background
 
-### Reveal tiles as they scroll in
+Part of a premium plan or add-on.
 
-Animate tiles as they scroll into view.
+### Icon before the label
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Scale
+### Icon color
 
-Animate tile size when the image appears.
+Part of a premium plan or add-on.
 
-**On:** Show the scale amount control.
+### Name of the download
 
-**Off:** No scale motion (amount resets to 100%).
+### Built from
 
-### Amount
+Part of a premium plan or add-on.
 
-How large the tile starts before settling to full size. 100% is no scale.
+Type anything you like between the tokens — dashes, underscores, plain words.
 
-**Range:** from 0 to 200.
+### How big the download is
 
-### Rotate
-
-Animate a twist when the image appears. Part of a premium plan or add-on.
-
-**On:** Show the degrees control.
-
-**Off:** No rotation (resets to 0).
-
-### Degrees
-
-How far the tile twists before settling. 0 is no rotation.
-
-**Range:** from -100 to 100.
-
-### Slide
-
-Animate a slide offset when the image appears. Part of a premium plan or add-on.
-
-**On:** Show horizontal and vertical offsets.
-
-**Off:** No slide (both reset to 0).
-
-### Horizontal
-
-Offset in pixels before the tile settles.
-
-**Range:** from -100 to 100.
-
-### Vertical
-
-Offset in pixels before the tile settles.
-
-**Range:** from -100 to 100.
+Part of a premium plan or add-on.
 
 ---
 
-## What visitors can do
+## Enable comments
 
-### Download
+Turns the comments feature on for this gallery.
 
-Hub master toggle (**Enable download**). Lite shows the upsell on this field.
+**On:** Visitors see or can use this feature.
 
-When On, **Download options** drill: What they can take (one image / whole gallery / size), then gallery-button placement and look, then zip name — the last three sections only when Download the whole gallery is On.
-
-Summary: **Off**, **On**, or **Single · Whole gallery**.
-
-### Sharing
-
-Sharing buttons for social networks and email. Turn on any network to show the bar — there is no separate Enable sharing toggle. Nested: **Where they can share** (networks + email copy when Email is on) and **How the buttons look** (color, size, padding, folded bar). When no network is on, style controls are grayed out with a callout at the top of that section (same pattern as Zoom → Magnified window).
-
-Summary: **N configured networks** or **No networks on**.
-
-### Comments
-
-Hub master toggle (**Enable comments**). When On, opens **Comments options** drill with a **Display** section (show toggle, start collapsed).
-
-Summary: **Off**, **On · open**, or **On · collapsed**.
+**Off:** This feature is hidden or inactive.
 
 ---
 
-## Motion
+## Comments
 
-### No animation for people who ask for less
+Enable comments on the hub; open Comments options for display controls.
 
-Visitors who ask their system for less motion get no effects. Turn off to play hover and load animations anyway.
+### Start comments collapsed
 
-**On:** Honor `prefers-reduced-motion`.
+Part of a premium plan or add-on.
 
-**Off:** Play effects even when the OS asks for less motion.
+Begins with the comments panel minimized.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Sharing
+
+### Where they can share
+
+### X
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Facebook
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### WhatsApp
+
+The one people actually use on a phone.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### LinkedIn
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Pinterest
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Email
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Email subject
+
+Default subject line for the email sharing action.
+
+### Email message
+
+Default body text when visitors share via email. You can use placeholders where supported.
+
+### How the buttons look
+
+### Sharing style
+
+No network is on, so there is no bar to style.
+
+### Color
+
+### Icon size
+
+Icon size in pixels for the sharing buttons.
+
+**Range:** from 8 to 64.
+
+### Space around each icon
+
+Adds to the tappable area. Below 8px the buttons get hard to hit on a phone.
+
+**Range:** from 0 to 40.
+
+### Keep the bar folded until hover
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
 
 ---

@@ -10,7 +10,7 @@
 const DEPRECATED_V2_CATEGORY_SLUGS = {
 	gallery: 'layout',
 	appearance: 'layout',
-	hover: 'layout',
+	hover: 'motion',
 	pagination: 'layout',
 	playback: 'lightbox',
 	performance: 'advanced',
@@ -20,8 +20,9 @@ const DEPRECATED_V2_CATEGORY_SLUGS = {
 	download: 'interaction',
 	imageGuardian: 'protection',
 	imageLicensing: 'protection',
-	/** Custom CSS moved under Layout → Style; old deep links open Layout. */
-	custom: 'layout',
+	custom: 'css',
+	/** The Video category became the Video section under Layout → More settings. */
+	video: 'layout',
 };
 
 /**
@@ -34,21 +35,21 @@ const LEGACY_HASH_TO_CATEGORY = {
 	'modula-filters': 'filters',
 	'modula-captions': 'layout',
 	'modula-social': 'interaction',
-	'modula-image-loaded-effects': 'layout',
+	'modula-image-loaded-effects': 'motion',
 	'modula-image_licensing': 'protection',
-	'modula-hover-effect': 'layout',
-	'modula-video': 'video',
+	'modula-hover-effect': 'motion',
+	'modula-video': 'layout',
 	'modula-style': 'layout',
 	'modula-speedup': 'advanced',
-	'modula-exif': 'advanced',
+	'modula-exif': 'lightbox',
 	'modula-download': 'interaction',
-	'modula-zoom': 'interaction',
+	'modula-zoom': 'lightbox',
 	'modula-responsive': 'layout',
 	'modula-misc': 'protection',
 	'modula-slideshow': 'lightbox',
 	'modula-password_protect': 'protection',
 	'modula-watermark': 'protection',
-	'modula-customizations': 'layout',
+	'modula-customizations': 'css',
 	'modula-comments': 'interaction',
 	'modula-pagination': 'layout',
 	'modula-proofing': 'advanced',
