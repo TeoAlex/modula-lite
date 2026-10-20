@@ -35,7 +35,7 @@ const initialTakeoverUi = getTakeoverStateFromLocationHash(
 export default function GalleryTakeoverShell() {
 	const config = useModulaSettingsEditorConfig();
 	const galleryId = resolveGalleryAdminPostId(config);
-	const { form } = useGallerySettingsFormBundle();
+	const { form, undoRedo } = useGallerySettingsFormBundle();
 	const { runPersistTask, registerPostStatusSync } = useTakeoverSaveStatus();
 	const { auxiliary, isAuxiliaryOpen, openFromCategory, closePanel } =
 		useTakeoverAuxiliaryPanel();
@@ -112,6 +112,7 @@ export default function GalleryTakeoverShell() {
 							onPostTitleChange={setLiveTitle}
 							onPostTitleCommit={commitPostTitle}
 							adminUrl={adminUrl}
+							history={undoRedo}
 							documentStatus={livePostStatus}
 							documentStatusLabel={livePostStatusLabel}
 							documentStatusChoices={

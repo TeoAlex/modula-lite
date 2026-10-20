@@ -53,7 +53,9 @@ async function openEditor(page, url, appearance) {
 async function expectStatusMenuKeyboard(page, expected) {
 	const status = page.getByTestId('editor-document-status');
 	await expect(status).toHaveAttribute('data-status', expected.status);
-	const trigger = status.getByRole('button', { name: 'Status' });
+	const trigger = status.getByRole('button', {
+		name: `Status: ${expected.label}. Change status`,
+	});
 	await expect(trigger).toContainText(expected.label);
 	await trigger.focus();
 	await page.keyboard.press('ArrowDown');
@@ -97,9 +99,12 @@ for (const appearance of APPEARANCES) {
 		for (const key of [
 			'topbar',
 			'back',
-			'title',
+			'historyTrigger',
 			'saveStatus',
-			'shortcodeChip',
+			'undoRedo',
+			'title',
+			'rename',
+			'embedTrigger',
 			'statusTrigger',
 			'rail',
 			'railFooter',
@@ -113,6 +118,15 @@ for (const appearance of APPEARANCES) {
 		]) {
 			expect(capture[key], `gallery region ${key}`).toBeTruthy();
 		}
+
+		// The header column above the settings panel spans the panel exactly.
+		const { historyColumn, settingsColumn } = capture;
+		expect(
+			Math.abs(historyColumn.rect.x - settingsColumn.rect.x)
+		).toBeLessThanOrEqual(1);
+		expect(
+			Math.abs(historyColumn.rect.width - settingsColumn.rect.width)
+		).toBeLessThanOrEqual(1);
 
 		if (!baselineDir) {
 			return;
@@ -144,20 +158,87 @@ test('Editor shell parity: gallery top bar behavior and copy', async ({
 		'post_type=modula-gallery'
 	);
 
-	const title = page.getByRole('textbox', { name: 'Gallery title' });
-	await expect(title).toHaveAttribute('placeholder', 'Untitled gallery');
-	await expect(
-		page.getByRole('button', { name: 'Edit gallery title' })
-	).toBeAttached();
-
-	await page.getByRole('button', { name: 'Copy gallery shortcode' }).click();
-	await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-	expect(
-		await page.evaluate(() => window.navigator.clipboard.readText())
-	).toBe(`[modula id="${gallery.id}"]`);
-
+	await expectEmbedRows(page);
 	await expectStatusMenuKeyboard(page, {
 		status: 'publish',
 		label: 'Published',
 	});
+});
+
+/**
+ * Embed popover: Shortcode and PHP rows copy the gallery's codes.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function expectEmbedRows(page) {
+	const readClipboard = () =>
+		page.evaluate(() => window.navigator.clipboard.readText());
+	const embed = page.getByRole('button', { name: 'Embed', exact: true });
+	await embed.click();
+	const dialog = page.getByRole('dialog', { name: 'Embed this gallery' });
+	await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+
+	await dialog
+		.getByRole('button', { name: 'Copy gallery shortcode' })
+		.click();
+	await expect(dialog.getByRole('status').first()).toHaveText('Copied');
+	expect(await readClipboard()).toBe(`[modula id="${gallery.id}"]`);
+	await dialog.getByRole('button', { name: 'Copy PHP code' }).click();
+	expect(await readClipboard()).toBe(
+		`<?php echo do_shortcode( '[modula id="${gallery.id}"]' ); ?>`
+	);
+
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(embed).toBeFocused();
+}
+
+test('Editor shell parity: gallery rename saves on Enter and blur, Escape cancels', async ({
+	page,
+}) => {
+	await openEditor(page, gallery.editor, 'light');
+	const saveState = page.locator(takeoverSelector('topbar-save-status'));
+	const heading = page.getByRole('banner').getByRole('heading', { level: 1 });
+	const rename = page.getByRole('button', { name: 'Rename gallery' });
+	const input = page.getByRole('textbox', { name: 'Gallery title' });
+	const original = (await heading.textContent()).trim();
+	const renamed = `${original} (renamed)`;
+	const titleWrite = () =>
+		page.waitForResponse(
+			(response) =>
+				response.url().includes(`modula-gallery/${gallery.id}`) &&
+				response.request().method() !== 'GET' &&
+				response.ok(),
+			{ timeout: 15000 }
+		);
+
+	await rename.click();
+	await expect(input).toBeFocused();
+	await expect(input).toHaveValue(original);
+	await input.fill('Discarded title');
+	await page.keyboard.press('Escape');
+	await expect(heading).toHaveText(original);
+	await expect(rename).toBeFocused();
+
+	await rename.click();
+	await input.fill(renamed);
+	const renameSaved = titleWrite();
+	await page.keyboard.press('Enter');
+	await expect(heading).toHaveText(renamed);
+	await expect(rename).toBeFocused();
+	await renameSaved;
+	await expect(saveState).toHaveText('Saved');
+	await page.reload();
+	await expect(heading).toHaveText(renamed, { timeout: 60000 });
+
+	// Blur saves too; this also restores the fixture's title.
+	await rename.click();
+	await input.fill(original);
+	const restoreSaved = titleWrite();
+	await page.getByRole('link', { name: 'Back to Galleries' }).focus();
+	await expect(heading).toHaveText(original);
+	await restoreSaved;
+	await expect(saveState).toHaveText('Saved');
+	await page.reload();
+	await expect(heading).toHaveText(original, { timeout: 60000 });
 });

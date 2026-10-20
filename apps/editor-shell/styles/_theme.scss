@@ -12,8 +12,10 @@
 // Layout (style kit)
 // ---------------------------------------------------------------------------
 $mod-se-gut: $mod-space-16 !default;
-$mod-se-rail-w: 72px !default;
-$mod-se-panel-w: 300px !default;
+// The header grid (`_topbar.scss`) uses the same widths, so its columns stay
+// over the rail and the settings panel.
+$mod-se-rail-w: 112px !default;
+$mod-se-panel-w: 400px !default;
 $mod-se-ease-space: cubic-bezier(0.32, 0.72, 0, 1) !default;
 
 // ---------------------------------------------------------------------------

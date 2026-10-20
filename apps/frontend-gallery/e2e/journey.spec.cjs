@@ -112,6 +112,36 @@ async function expectPaint(root, columnCount) {
 	}
 }
 
+/**
+ * Header history: the History popover lists the saved change, and Undo and
+ * Redo in the header step it back and forth, each saving through autosave.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          savedColumns Columns after the last save.
+ */
+async function expectHeaderHistory(page, savedColumns) {
+	const banner = page.getByRole('banner');
+	const trigger = banner.getByRole('button', { name: /Settings history/ });
+	await trigger.click();
+	const history = page.getByRole('dialog', { name: 'Settings history' });
+	await expect(history.locator('[aria-current="step"]')).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(history).toBeHidden();
+	await expect(trigger).toBeFocused();
+
+	const undone = settingsResponse(page);
+	await banner.getByRole('button', { name: /^Undo: / }).click();
+	await undone;
+	await expect(page.locator(saveStatus)).toHaveText('Saved');
+	await expectPaint(page.locator('main'), scenario.startingColumns);
+
+	const redone = settingsResponse(page);
+	await banner.getByRole('button', { name: /^Redo: / }).click();
+	await redone;
+	await expect(page.locator(saveStatus)).toHaveText('Saved');
+	await expectPaint(page.locator('main'), savedColumns);
+}
+
 async function checkVisitors(evidence, columnCount, gutter) {
 	for (const width of [1440, 390]) {
 		const visitor = await evidence.anonymous({ width, height: 1000 });
@@ -161,6 +191,7 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	await saved;
 	await expect(page.locator(saveStatus)).toHaveText('Saved');
 	await expectPaint(page.locator('main'), initialColumns);
+	await expectHeaderHistory(page, initialColumns);
 	await openLayout(page);
 	await expect(
 		page.getByRole('button', {
