@@ -47,7 +47,9 @@ When client proofing is active and the gallery is locked, `ProofingTakeoverShell
 - Renders the gallery with `gallery-shared` (same layouts as on the site).
 - **Viewport switcher:** desktop / tablet / mobile — affects preview only, not a saved setting.
 - **Editor appearance:** Light / Dark / System menu for editor chrome around the preview (not a gallery setting). See [19](../contributors/19-appearance-light-dark.md).
-- Drag-and-drop upload on the preview area (`GalleryTakeoverPreviewUploadDropZone`).
+- Each tile has a "Remove from gallery" trash button (hover or keyboard focus); an Undo toast and the editor history can put the image back.
+- **Selection mode:** Select multiple shows a grid of checkbox thumbnails instead of the preview; Bulk edit acts on the selection.
+- An empty gallery shows "No images yet" with an Add images button.
 
 ### Command Palette
 

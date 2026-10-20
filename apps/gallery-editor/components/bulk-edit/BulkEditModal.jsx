@@ -28,10 +28,14 @@ import {
 	getBoundGallerySummaryFromEditor,
 } from '../../utils/boundGalleryChromePolicy';
 import { getGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
+import { useWatermarkRegistration } from '../../hooks/useWatermarkRegistration';
+import WatermarkActionButtonSlot from '../field/WatermarkActionButtonSlot';
 import {
+	bulkEditWatermarkTargetIds,
 	filterBulkEditRowsByStoreIndices,
 	galleryFilterSuggestions,
 	hasBulkEditFiltersColumn,
+	hasBulkEditWatermarkAction,
 } from './bulkEditUtils';
 import { useBulkEditDraft } from './useBulkEditDraft';
 import { persistBulkEditDraft, bulkEditRowIsModified } from './bulkEditSave';
@@ -96,6 +100,11 @@ export default function BulkEditModal() {
 	);
 
 	const showFiltersColumn = hasBulkEditFiltersColumn(config);
+	const watermarkRegistration = useWatermarkRegistration();
+	const watermarkTargetIds = useMemo(
+		() => bulkEditWatermarkTargetIds(rows, draft.selectedIds),
+		[rows, draft.selectedIds]
+	);
 	const filterSuggestions = useMemo(
 		() => galleryFilterSuggestions(form.state.values?.filters?.filters),
 		[form.state.values?.filters?.filters]
@@ -250,6 +259,11 @@ export default function BulkEditModal() {
 		return null;
 	}
 
+	const showWatermarkAction = hasBulkEditWatermarkAction(
+		config,
+		watermarkRegistration
+	);
+
 	const title = postTitle
 		? sprintf(
 				/* translators: %s: gallery title */
@@ -297,6 +311,40 @@ export default function BulkEditModal() {
 				}
 				footerRight={
 					<ButtonGroup>
+						{showWatermarkAction ? (
+							<>
+								<WatermarkActionButtonSlot
+									action="apply_watermark"
+									buttonLabel={sprintf(
+										/* translators: %d: number of images */
+										__(
+											'Apply watermark (%d)',
+											'modula-best-grid-gallery'
+										),
+										watermarkTargetIds.length
+									)}
+									disabled={
+										busy || watermarkTargetIds.length === 0
+									}
+									imageIds={watermarkTargetIds}
+								/>
+								<WatermarkActionButtonSlot
+									action="remove_watermark"
+									buttonLabel={sprintf(
+										/* translators: %d: number of images */
+										__(
+											'Remove watermark (%d)',
+											'modula-best-grid-gallery'
+										),
+										watermarkTargetIds.length
+									)}
+									disabled={
+										busy || watermarkTargetIds.length === 0
+									}
+									imageIds={watermarkTargetIds}
+								/>
+							</>
+						) : null}
 						<Button
 							variant="secondary"
 							className="modula-gallery-modal__footer-destructive"

@@ -21,7 +21,6 @@ import { isPaginationSettingsPreviewActive } from '../../utils/isPaginationSetti
 import GallerySidebarRail from '../sidebar/GallerySidebarRail';
 import GalleryTakeoverLivePreviewLazy from '../preview/GalleryTakeoverLivePreviewLazy';
 import GalleryPreviewCanvasToolbar from '../preview/GalleryPreviewCanvasToolbar';
-import GalleryPreviewSelectionBar from '../preview/selection-bar/GalleryPreviewSelectionBar';
 import BulkEditModalLazy from '../bulk-edit/BulkEditModalLazy';
 import GalleryTakeoverTopBar from './GalleryTakeoverTopBar';
 import TakeoverSettingsAutosave from './TakeoverSettingsAutosave';
@@ -139,18 +138,11 @@ export default function GalleryTakeoverShell() {
 							}
 						>
 							{(galleryType) => (
-								<>
-									<GalleryPreviewCanvasToolbar
-										galleryId={galleryId}
-										galleryType={galleryType}
-										runPreviewItemMutation={runPersistTask}
-									/>
-									<GalleryPreviewSelectionBar
-										galleryId={galleryId}
-										onNavigateCategory={setActiveCategory}
-										runPreviewItemMutation={runPersistTask}
-									/>
-								</>
+								<GalleryPreviewCanvasToolbar
+									galleryId={galleryId}
+									galleryType={galleryType}
+									runPreviewItemMutation={runPersistTask}
+								/>
 							)}
 						</form.Subscribe>
 					}

@@ -20,6 +20,7 @@ import { useWatermarkPreviewSelection } from '../../context/WatermarkPreviewSele
 import { useGalleryPreviewTileSelection } from '../../context/GalleryPreviewTileSelectionContext';
 import GalleryTakeoverPreviewChrome from './GalleryTakeoverPreviewChrome';
 import GalleryTakeoverPreviewEmptyState from './GalleryTakeoverPreviewEmptyState';
+import GallerySelectionGrid from './selection-grid/GallerySelectionGrid';
 import { galleryHasPreviewContent } from './galleryPreviewContent';
 import GalleryTakeoverPreviewUploadDropZone from './GalleryTakeoverPreviewUploadDropZone';
 import { useGalleryTakeoverLivePreviewController } from '../../hooks/useGalleryTakeoverLivePreviewController';
@@ -209,6 +210,7 @@ function GalleryTakeoverLivePreviewMounted({
 
 	const watermarkSelection = useWatermarkPreviewSelection();
 	const tileSelection = useGalleryPreviewTileSelection();
+	const isSelectingTiles = Boolean(tileSelection?.modeActive);
 	const previewAdminValueWithExtras = useMemo(() => {
 		if (!previewAdminValue) {
 			return previewAdminValue;
@@ -222,26 +224,8 @@ function GalleryTakeoverLivePreviewMounted({
 				toggleWatermarkSelection: watermarkSelection.toggle,
 			};
 		}
-		if (tileSelection) {
-			next = {
-				...next,
-				tileSelectionActive: tileSelection.modeActive,
-				isTileSelected: tileSelection.isSelected,
-				handleTileSelectionClick: (storeIndex, event) => {
-					const shiftKey = Boolean(event?.shiftKey);
-					tileSelection.handleTileClick(storeIndex, {
-						shiftKey,
-						anchorOverride:
-							shiftKey && !tileSelection.modeActive
-								? (previewAdminValue?.selectedEditStoreIndex ??
-									null)
-								: undefined,
-					});
-				},
-			};
-		}
 		return next;
-	}, [previewAdminValue, watermarkSelection, tileSelection, previewViewport]);
+	}, [previewAdminValue, watermarkSelection, previewViewport]);
 
 	useEffect(() => {
 		setGalleryPreviewAdminActions(previewAdminValueWithExtras || null);
@@ -317,7 +301,9 @@ function GalleryTakeoverLivePreviewMounted({
 							{dropZoneError}
 						</Notice>
 					) : null}
-					{isHoverBuilderPreview ? (
+					{isSelectingTiles && hasPreviewContent ? (
+						<GallerySelectionGrid />
+					) : isHoverBuilderPreview ? (
 						<>
 							<HoverBuilderBelowImageNotice
 								captions={groupedSettings?.captions}
@@ -358,13 +344,6 @@ function GalleryTakeoverLivePreviewMounted({
 					) : !hasPreviewContent ? (
 						<GalleryTakeoverPreviewEmptyState
 							galleryType={galleryType}
-							status={startZoneDisplay.status}
-							uploadCurrent={startZoneDisplay.current}
-							uploadTotal={startZoneDisplay.total}
-							interactive={dropZoneInteractive}
-							onFilesSelected={(files) =>
-								void handleDropZoneFiles('start', files)
-							}
 						/>
 					) : (
 						<>

@@ -12,8 +12,9 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `form/useGallerySettingsForm.js`                         | TanStack `useForm`, baseline ref, submit → PATCH                                                                      |
 | `form/GallerySettingsFormContext.js`                     | Provider exposing form bundle                                                                                         |
-| `form/useGallerySettingsUndoRedo.js`                     | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier |
-| `utils/galleryEditorHistory.js`                          | Typed client-side stack (`settings` \| `layout`), max 50 steps, drop layout, history jump, history clear               |
+| `form/useGallerySettingsUndoRedo.js`                     | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier; item steps via `commitItemsStep` / `registerItemsApplier` |
+| `utils/galleryEditorHistory.js`                          | Typed client-side stack (`settings` \| `layout` \| `items`), max 50 steps, drop layout, history jump, history clear    |
+| `utils/galleryItemRemovalHistory.js`                     | Item removal as an item step: build the change, apply its undo (re-insert at its position) or redo, history/toast copy |
 | `utils/galleryEditorHistoryPresentation.js`              | Timeline helpers: settings from→to diffs, relative time, JUST NOW / EARLIER groups                                    |
 | `utils/customGridItemCells.js`                           | Snapshot/merge custom-grid item cells by gallery item id                                                              |
 | `utils/customGridLayoutHistory.js`                       | Drag/resize/lock step labels + commit/restore helpers for layout history                                              |
@@ -58,6 +59,8 @@ GET settings → useGallerySettingsForm(initial)
 **Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it — status-bar last-step label opens the Settings history timeline popover (`HistoryJumpControl` in the editor shell). History clear empties the stack to the current checkpoint (ConfirmDialog) without changing form/preview content.
 
 Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
+
+Item steps share it too. Removing an item (the tile trash, the Image panel) commits one after the removal is saved; it is a change, not a snapshot. Undo re-inserts the row at its old catalog position, Redo removes it again (found by identity if it moved), and both persist through the debounced item save. A jump applies the item changes it crosses, newest first going back. The removal toast's Undo undoes that step only while it is the current one; once another step is current, the toast goes.
 
 ## Server (PHP)
 

@@ -1,9 +1,10 @@
 /**
  * Redesign canvas toolbar above the live preview:
- * Select multiple | Select all | Bulk edit | Sort ··· Add images split (+ import host).
+ * Select multiple | Bulk edit | Sort ··· Add images split (+ import host).
+ * In selection mode: Done selecting | Select all | N selected · Clear | Bulk edit (N) | Sort.
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	CanvasToolbar,
 	CanvasToolbarActionButton,
@@ -47,6 +48,9 @@ export default function GalleryPreviewCanvasToolbar({
 	const itemEdit = useGalleryItemEditSidebar();
 	const { openBulkEdit } = useBulkEdit();
 	const tileSelection = useGalleryPreviewTileSelection();
+	const selectedCount = tileSelection?.modeActive
+		? tileSelection.selectedStoreIndices.length
+		: 0;
 	const editor = getModulaSettingsEditorConfig();
 	const [mediaLibraryError, setMediaLibraryError] = useState('');
 	const [pluploadBusy, setPluploadBusy] = useState(false);
@@ -165,6 +169,43 @@ export default function GalleryPreviewCanvasToolbar({
 												)}
 									</CanvasToolbarActionButton>
 								) : null}
+								{editor.isPro && selectedCount > 0 ? (
+									<span className="modula-takeover__canvas-toolbar-count">
+										<span className="modula-takeover__canvas-toolbar-count-value">
+											{sprintf(
+												/* translators: %d: number of selected images */
+												_n(
+													'%d image selected',
+													'%d images selected',
+													selectedCount,
+													'modula-best-grid-gallery'
+												),
+												selectedCount
+											)}
+										</span>
+										<span aria-hidden="true">·</span>
+										<button
+											type="button"
+											className="modula-takeover__canvas-toolbar-count-clear"
+											onClick={(event) => {
+												// Clear goes with the selection: keep
+												// focus in the toolbar (Done selecting).
+												event.currentTarget
+													.closest(
+														'.modula-takeover__canvas-toolbar-left'
+													)
+													?.querySelector('button')
+													?.focus();
+												tileSelection.clear();
+											}}
+										>
+											{__(
+												'Clear',
+												'modula-best-grid-gallery'
+											)}
+										</button>
+									</span>
+								) : null}
 								{editor.isPro ? (
 									<CanvasToolbarActionButton
 										icon={canvasToolbarBulkEditIcon}
@@ -176,10 +217,19 @@ export default function GalleryPreviewCanvasToolbar({
 											openBulkEdit();
 										}}
 									>
-										{__(
-											'Bulk edit',
-											'modula-best-grid-gallery'
-										)}
+										{selectedCount > 0
+											? sprintf(
+													/* translators: %d: number of selected images */
+													__(
+														'Bulk edit (%d)',
+														'modula-best-grid-gallery'
+													),
+													selectedCount
+												)
+											: __(
+													'Bulk edit',
+													'modula-best-grid-gallery'
+												)}
 									</CanvasToolbarActionButton>
 								) : null}
 								{editor.isPro ? (

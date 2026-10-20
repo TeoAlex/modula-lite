@@ -25,15 +25,17 @@ Deep paths are internal.
 
 | Component                   | Document-specific inputs                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------- |
-| `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, viewport and its change handler (shows the device pill), editor root classes |
+| `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, viewport and its change handler (shows the device pill), editor root classes; it also hosts the toast and the primary Add action below |
+| `useTakeoverToast`          | `show({ message, action?, tone? })` returns an id, `dismiss(id)`; one admin-ui Toast at the canvas's bottom right (an Undo toast passes `action`); null outside `TakeoverLayout` |
+| `useCanvasPrimaryAdd`       | none: the primary action `AddSplit` registered, or null                                  |
 | `TakeoverTopBar`            | labels (incl. the Rename button name), listing URL, title + commit, save state, undo stack (`history`) + `historyLabels`, `embed` (heading + rows of label, code, copy label), status menu |
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
 | `SidebarRailNav`            | visible categories, rail labels (the footer is the appearance menu)                      |
 | `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, optional help (nested screens, image and Sort panels), actions, unavailable copy |
 | `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers            |
 | `CanvasToolbarActionButton` | icon, label, handler                                                                     |
-| `AddSplit`                  | primary label/action, caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu |
-| `CanvasEmptyState`          | message + hint (centered text column), or a custom body (for example an upload drop zone) |
+| `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu |
+| `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or a custom body |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
 | `StatusBar`                 | none: a shim that renders nothing, kept until the Albums editor drops its import (redesign ticket 16) |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |

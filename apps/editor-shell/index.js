@@ -18,10 +18,12 @@ export { default as CanvasToolbar } from './canvas/CanvasToolbar';
 export { default as CanvasToolbarActionButton } from './canvas/CanvasToolbarActionButton';
 export { default as AddSplit } from './canvas/AddSplit';
 export { default as CanvasEmptyState } from './canvas/CanvasEmptyState';
+export { useCanvasPrimaryAdd } from './canvas/CanvasPrimaryAddContext';
 export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
 // Albums (Pro) only, until ticket 16; see the shim.
 export { default as StatusBar } from './compat/AlbumsStatusBarShim';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
+export { useTakeoverToast } from './toast/TakeoverToast';
 export { default as AppearanceToggle } from './appearance/AppearanceToggle';
 export {
 	default as AdminUiScope,

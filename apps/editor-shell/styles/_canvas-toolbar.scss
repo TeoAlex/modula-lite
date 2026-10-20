@@ -83,6 +83,32 @@ $mod-canvas-toolbar-row-h: 60px;
 	}
 }
 
+// Selection count ("3 images selected · Clear").
+.modula-takeover__canvas-toolbar-count {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-control);
+	white-space: nowrap;
+}
+
+.modula-takeover__canvas-toolbar-count-value {
+	font-variant-numeric: tabular-nums;
+}
+
+.modula-takeover__canvas-toolbar-count-clear {
+	@include admin.button-reset;
+	@include admin.control-label;
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	color: var(--modula-admin-ink);
+	font-size: var(--modula-admin-text-control);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
 .modula-takeover__canvas-toolbar-uploading {
 	display: inline-flex;
 	align-items: center;

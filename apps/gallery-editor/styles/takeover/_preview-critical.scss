@@ -9,7 +9,8 @@
 @use '../../../editor-shell/styles/insert-position-segment';
 @use '../../../editor-shell/styles/add-split';
 @use '../../../editor-shell/styles/canvas-toolbar';
-@use 'preview/selection-bar';
+@use '../../../editor-shell/styles/toast';
+@use 'preview/selection-grid';
 @use 'preview/live-preview-pagebreak-admin';
 @use 'preview/upload-surface';
 @use 'preview/filters-preview';

@@ -1,12 +1,14 @@
 /**
- * Settings-editor live preview tile chrome: click-to-select, watermark pick, lock badge.
+ * Settings-editor live preview tile chrome: click-to-select, watermark pick,
+ * lock badge and the "Remove from gallery" trash button.
  * Per-item actions live in the Image sidebar (no ⋮ overflow menu).
+ * Multi-select has its own grid (gallery editor selection mode), not tile chrome.
  *
  * @package
  */
 
 import { useContext } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { Icon, lock } from '@wordpress/icons';
 import { useSelector } from 'react-redux';
 import { GalleryPreviewAdminActionsContext } from '../context/GalleryPreviewAdminActionsContext';
@@ -21,6 +23,25 @@ import {
 	isEmbeddedGalleryItemRow,
 } from '../utils/embeddedGalleryItemKinds';
 import { isGalleryPreviewVideoItem } from '../video/videoGalleryModel';
+
+/**
+ * @param {Object} itemData
+ * @return {string} Accessible name of the tile's trash button.
+ */
+function removeFromGalleryLabel(itemData) {
+	const title =
+		typeof itemData?.title === 'string'
+			? itemData.title.replace(/<[^>]*>/g, '').trim()
+			: '';
+	if (title === '') {
+		return __('Remove from gallery', 'modula-best-grid-gallery');
+	}
+	return sprintf(
+		/* translators: %s: image title */
+		__('Remove %s from gallery', 'modula-best-grid-gallery'),
+		title
+	);
+}
 
 /**
  * @param {Object} props
@@ -74,16 +95,8 @@ export default function GalleryPreviewItemAdminToolbar({
 		wmSelectActive &&
 		typeof ctx.isWatermarkSelected === 'function' &&
 		ctx.isWatermarkSelected(attachmentId);
-
-	const tileSelectionActive =
-		!wmSelectActive &&
-		!isEmbedded &&
-		!isContentBlock &&
-		Boolean(ctx.tileSelectionActive);
-	const tileSelected =
-		tileSelectionActive &&
-		typeof ctx.isTileSelected === 'function' &&
-		ctx.isTileSelected(storeIndex);
+	const showTrash =
+		!wmSelectActive && !isEmbedded && typeof ctx.removeItem === 'function';
 
 	const stop = (e) => {
 		e.preventDefault();
@@ -99,14 +112,8 @@ export default function GalleryPreviewItemAdminToolbar({
 				wmSelected ? ' is-wm-selected' : ''
 			}`
 		: '';
-	const tileSelectClass = tileSelectionActive
-		? ` modula-gallery-preview-item-admin--tile-select${
-				tileSelected ? ' is-tile-selected' : ''
-			}`
-		: '';
 	const itemEditSelected =
 		!wmSelectActive &&
-		!tileSelectionActive &&
 		(!isEmbedded || isFreeformShortcode) &&
 		typeof ctx.isItemEditSelected === 'function' &&
 		ctx.isItemEditSelected(storeIndex);
@@ -114,14 +121,6 @@ export default function GalleryPreviewItemAdminToolbar({
 
 	const onSelectTile = (e) => {
 		stop(e);
-		if (tileSelectionActive) {
-			ctx.handleTileSelectionClick?.(storeIndex, e);
-			return;
-		}
-		if (e.shiftKey && typeof ctx.handleTileSelectionClick === 'function') {
-			ctx.handleTileSelectionClick(storeIndex, e);
-			return;
-		}
 		if (isContentBlock && typeof ctx.openEditContentBlock === 'function') {
 			ctx.openEditContentBlock(storeIndex);
 			return;
@@ -139,7 +138,7 @@ export default function GalleryPreviewItemAdminToolbar({
 
 	return (
 		<div
-			className={`modula-gallery-preview-item-admin${wmClass}${tileSelectClass}${editSelectedClass}`}
+			className={`modula-gallery-preview-item-admin${wmClass}${editSelectedClass}`}
 		>
 			{wmSelectActive ? (
 				<button
@@ -174,76 +173,36 @@ export default function GalleryPreviewItemAdminToolbar({
 				<button
 					type="button"
 					className="modula-gallery-preview-item-admin__select-hit"
-					aria-pressed={
-						tileSelectionActive ? tileSelected : itemEditSelected
-					}
+					aria-pressed={itemEditSelected}
 					aria-label={
-						tileSelectionActive
-							? tileSelected
+						isContentBlock
+							? __(
+									'Edit content block',
+									'modula-best-grid-gallery'
+								)
+							: isFreeformShortcode
 								? __(
-										'Deselect image',
+										'Select shortcode to edit',
 										'modula-best-grid-gallery'
 									)
-								: __('Select image', 'modula-best-grid-gallery')
-							: isContentBlock
-								? __(
-										'Edit content block',
-										'modula-best-grid-gallery'
-									)
-								: isFreeformShortcode
+								: isVideoItem
 									? __(
-											'Select shortcode to edit',
+											'Select video to edit',
 											'modula-best-grid-gallery'
 										)
-									: isVideoItem
-										? __(
-												'Select video to edit',
-												'modula-best-grid-gallery'
-											)
-										: __(
-												'Select image to edit',
-												'modula-best-grid-gallery'
-											)
+									: __(
+											'Select image to edit',
+											'modula-best-grid-gallery'
+										)
 					}
 					onClick={onSelectTile}
 				/>
-			) : null}
-			{tileSelectionActive ? (
-				<button
-					type="button"
-					className="modula-gallery-preview-item-admin__pick"
-					aria-pressed={tileSelected}
-					aria-label={
-						tileSelected
-							? __('Deselect image', 'modula-best-grid-gallery')
-							: __('Select image', 'modula-best-grid-gallery')
-					}
-					{...stopPointer}
-					onClick={onSelectTile}
-				>
-					<svg
-						width="11"
-						height="11"
-						viewBox="0 0 24 24"
-						fill="none"
-						aria-hidden="true"
-						focusable="false"
-					>
-						<path
-							d="m20 6-11 11-5-5"
-							stroke="currentColor"
-							strokeWidth="3.2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-						/>
-					</svg>
-				</button>
 			) : null}
 			<div
 				className="modula-gallery-preview-item-admin__shade"
 				aria-hidden="true"
 			/>
-			{showGridLock && !tileSelectionActive ? (
+			{showGridLock ? (
 				<button
 					type="button"
 					className={`modula-gallery-preview-item-admin__lock-badge${
@@ -275,6 +234,37 @@ export default function GalleryPreviewItemAdminToolbar({
 					}}
 				>
 					<Icon icon={lock} size={14} />
+				</button>
+			) : null}
+			{showTrash ? (
+				<button
+					type="button"
+					className="modula-gallery-preview-item-admin__trash"
+					title={__(
+						'Remove from gallery',
+						'modula-best-grid-gallery'
+					)}
+					aria-label={removeFromGalleryLabel(itemData)}
+					{...stopPointer}
+					onClick={(e) => {
+						stop(e);
+						ctx.removeItem(storeIndex);
+					}}
+				>
+					<svg
+						width="15"
+						height="15"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="1.8"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						aria-hidden="true"
+						focusable="false"
+					>
+						<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+					</svg>
 				</button>
 			) : null}
 		</div>
