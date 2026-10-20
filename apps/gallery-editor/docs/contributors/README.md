@@ -33,7 +33,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | [11-category-hubs-and-visibility.md](./11-category-hubs-and-visibility.md)   | Hub sections, rail + SettingsPanel, `form-rules.json`, `visibleWhen` |
 | [12-preview-item-modals.md](./12-preview-item-modals.md)                     | Image / content-block / focus **sidebar panels**                     |
 | [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md) | Bulk edit modal, reorder auxiliary panel                             |
-| [14-proofing-takeover.md](./14-proofing-takeover.md)                         | Proofing shell, invitations, REST                                    |
+| [14-proofing-manager.md](./14-proofing-manager.md)                           | Proofing manager modal, invitations, REST                            |
 | [15-rest-query-and-cache.md](./15-rest-query-and-cache.md)                   | Query keys, routes, invalidation                                     |
 | [16-folder-and-zip-import.md](./16-folder-and-zip-import.md)                 | Non-extension Add New imports                                        |
 
@@ -82,7 +82,7 @@ Some Pro features ship UI in this bundle while REST and business logic stay in *
 
 | Feature             | UI (Lite bundle)                                                          | API (Pro)                        |
 | ------------------- | ------------------------------------------------------------------------- | -------------------------------- |
-| Image proofing      | `components/proofing-takeover/`                                           | `modula-image-proofing/v1`       |
+| Image proofing      | `components/proofing/` (Pro owns the modal)                               | `modula-image-proofing/v1`       |
 | Content Galleries   | `components/content-galleries/`                                           | `modula-content-galleries/v1`    |
 | Instagram           | `components/instagram/`                                                   | `modula-instagram/v1`            |
 | Video               | `components/video/`                                                       | admin-ajax + Pro routes          |

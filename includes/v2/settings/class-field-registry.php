@@ -372,6 +372,7 @@ class Field_Registry {
 		'expire_rejection_notice' => array( 'group' => 'proofing', 'key' => 'expireRejectionNotice' ),
 		'expire_link_to_page' => array( 'group' => 'proofing', 'key' => 'expireLinkToPage' ),
 		'expire_link_to_page_url' => array( 'group' => 'proofing', 'key' => 'expireLinkToPageUrl' ),
+		'proofing_manage' => array( 'group' => 'proofing', 'key' => 'manageProofing' ),
 		'syncWithInstagram' => array( 'group' => 'instagram', 'key' => 'syncWithInstagram' ),
 		'instagram_account_panel' => array( 'group' => 'instagram', 'key' => 'accountPanel' ),
 		'instagram_manage_photos' => array( 'group' => 'instagram', 'key' => 'managePhotos' ),

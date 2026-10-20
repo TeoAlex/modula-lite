@@ -149,22 +149,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 	padding: $mod-space-6 0 $mod-space-10;
 }
 
-.modula-settings-panel__proofing-lock {
-	padding: $mod-space-10 $mod-se-gut;
-
-	.modula-settings-editor__proofing-lock-placeholder-btn {
-		width: 100%;
-		justify-content: center;
-	}
-
-	.modula-settings-editor__proofing-lock-hint {
-		margin: $mod-space-8 0 0;
-		font-size: 12px;
-		line-height: 1.45;
-		color: var(--mod-se-ink-3, var(--mod-se-sidebar-settings-ink-muted, #{$mod-takeover-text-muted}));
-	}
-}
-
 .modula-settings-panel__section-upsell {
 	box-sizing: border-box;
 	padding: $mod-space-10 $mod-se-gut;

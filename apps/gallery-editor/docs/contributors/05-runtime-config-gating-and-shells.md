@@ -59,7 +59,7 @@ When categories or visibility rules change, keep the palette index aligned with 
 | Preview toolbar              | `GalleryTakeoverPreviewChrome.jsx`       | [09](./09-live-preview-and-takeover.md)                              |
 | Lightbox in-category preview | `LightboxPreviewPanelLazy.jsx`           | [10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md)       |
 | Hover builder                | `HoverEffectBuilderCard.jsx` + aux panel | [18-hover-effect-builder.md](./18-hover-effect-builder.md)           |
-| Proofing mode                | `ProofingTakeoverShell.jsx`              | [14-proofing-takeover.md](./14-proofing-takeover.md)                 |
+| Proofing manager             | `ProofingManagerSlot.jsx` (Pro modal)    | [14-proofing-manager.md](./14-proofing-manager.md)                   |
 
 ## Live preview
 

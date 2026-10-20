@@ -40,8 +40,8 @@ import { isEditorDisabledWhen } from '../../logic/fieldVisibility';
  * @param {boolean}                                    [props.hierarchicalIndent] Child field under a collapsible group
  */
 export default function SchemaFieldRow(props) {
-	// Pro renders this row outside the settings panel too (proofing), so it
-	// brings the admin-ui tokens its reset dot and controls need.
+	// Rows also render outside the settings panel (metabox editor, modals),
+	// so each brings the admin-ui tokens its reset dot and controls need.
 	return (
 		<AdminUiScope>
 			<SchemaFieldRowContent {...props} />

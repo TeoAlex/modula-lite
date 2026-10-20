@@ -1,8 +1,6 @@
 /**
  * Gallery editor top bar: gallery copy, settings history, embed rows and save
  * state for the shared takeover top bar.
- *
- * Also exposed to Pro (proofing takeover) through the settings-editor host; keep the props stable.
  */
 import { __ } from '@wordpress/i18n';
 import { TakeoverTopBar, useTakeoverSaveStatus } from 'editor-shell';
@@ -52,7 +50,7 @@ function getGalleryEmbed(galleryId) {
  * @param {(value?: string) => void}                  [props.onPostTitleCommit]
  * @param {boolean}                                   [props.titleDisabled]
  * @param {string}                                    props.adminUrl
- * @param {Object}                                    [props.history]                Settings undo stack (`undoRedo` of the form bundle); omitted by the proofing takeover.
+ * @param {Object}                                    [props.history]                Settings undo stack (`undoRedo` of the form bundle); without it only the save state shows.
  * @param {string}                                    [props.documentStatus]
  * @param {string}                                    [props.documentStatusLabel]
  * @param {Array<{ value?: string, label?: string }>} [props.documentStatusChoices]

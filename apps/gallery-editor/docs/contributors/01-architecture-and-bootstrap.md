@@ -22,7 +22,7 @@ The same app runs in both layout modes; only the mount node and config flags dif
 SettingsEditorApp
 └─ GallerySettingsEditorLoaded
    └─ GallerySettingsFormProvider          (TanStack Form + PATCH + undo)
-      └─ GallerySettingsShellRouter        (lazy: metabox / takeover / proofing)
+      └─ GallerySettingsShellRouter        (lazy: metabox / takeover)
          ├─ SettingsEditorShell            (metabox chunk)
          └─ GalleryTakeoverShell           (takeover chunk)
             ├─ TakeoverSidebarStackProvider (nested drill-in stack)
@@ -34,7 +34,7 @@ SettingsEditorApp
             └─ GalleryTakeoverLivePreviewLazy (Redux + gallery-shared Gallery)
 ```
 
-When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeover shell (see [14-proofing-takeover.md](./14-proofing-takeover.md)).
+When the gallery is locked for proofing, the takeover shell stays and **`ProofingManagerSlot`** (next to it in the router) mounts Pro's proofing manager modal over it (see [14-proofing-manager.md](./14-proofing-manager.md)).
 
 ## Layers (top to bottom)
 
@@ -64,7 +64,7 @@ When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeove
 | `hooks/`, `context/`, `utils/`        | Shared behaviour                                                                                |
 | `platform/`                           | Extension import registry + host context                                                        |
 | `components/lightbox-preview/`        | In-category Fancybox preview ([10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md))   |
-| `components/proofing-takeover/`       | Proofing shell when gallery is locked ([14-proofing-takeover.md](./14-proofing-takeover.md))    |
+| `components/proofing/`                | Proofing manager entry button and modal slot ([14-proofing-manager.md](./14-proofing-manager.md)) |
 | `components/hover-effect-builder/`    | Hover builder aux + preview card ([18-hover-effect-builder.md](./18-hover-effect-builder.md))   |
 
 ## Context providers (quick reference)
@@ -77,7 +77,7 @@ When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeove
 | `HoverEffectBuilderContext`        | `context/HoverEffectBuilderContext.js`       | Selected preview item + builder mode for hover                                                             |
 | `BulkEditContext`                  | `context/BulkEditContext.js`                 | Bulk edit modal open/close from preview chrome                                                             |
 | `ExtensionImportHostProvider`      | `platform/ExtensionImportHostContext.js`     | Import workflows: galleryId, persist, bootstrap invalidation                                               |
-| `ProofingModeContext`              | `context/ProofingModeContext.js`             | Switch between settings takeover and proofing takeover                                                     |
+| `ProofingModeContext`              | `context/ProofingModeContext.js`             | Proofing lock state and whether the proofing manager modal is open                                         |
 | `TakeoverSaveStatusProvider`       | `editor-shell/save-status/TakeoverSaveStatusContext.jsx` | Serializes persist tasks; owner-keyed saving/saved/error UI shared with the Albums editor             |
 | `SettingsEditorAppearanceProvider` | `editor-shell/appearance/SettingsEditorAppearanceContext.js` | Editor appearance preference + resolved `data-appearance` on `__app` ([19](./19-appearance-light-dark.md)) |
 
@@ -94,8 +94,7 @@ Webpack async chunks load on demand; PHP enqueue stays a single `index.js` entry
 | Boundary                  | Loader / wrapper                                                             | When loaded                                   |
 | ------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------- |
 | Metabox shell             | `GallerySettingsShellRouter` → `SettingsEditorShell`                         | `takeover: false`                             |
-| Takeover shell            | `GallerySettingsShellRouter` → `GalleryTakeoverShell`                        | `takeover: true`, gallery not proofing-locked |
-| Proofing shell            | `ProofingTakeoverShell`                                                      | Takeover + locked + image proofing entitled   |
+| Takeover shell            | `GallerySettingsShellRouter` → `GalleryTakeoverShell`                        | `takeover: true`                              |
 | Live preview              | `GalleryTakeoverLivePreviewLazy`                                             | Takeover canvas mount                         |
 | Gallery layouts           | `gallery-shared/layouts` → `getLayoutLoader` + `React.lazy` in `Gallery.jsx` | Per active `config.type`                      |
 | Lightbox category preview | `LightboxPreviewPanelLazy`                                                   | Lightbox settings category                    |

@@ -25,10 +25,6 @@ import SchemaFieldRow from '../schema/SchemaFieldRow';
 import SchemaCompositeRow from '../schema/SchemaCompositeRow';
 import SchemaCollapsibleFieldGroup from '../schema/SchemaCollapsibleFieldGroup';
 import EditorUpsellBlurb from '../upsell/EditorUpsellBlurb';
-import ProofingLockButton, {
-	isProofingNestedFrame,
-} from '../proofing/ProofingLockButton';
-import { useProofingGalleryCapabilities } from '../../hooks/useProofingGalleryCapabilities';
 
 /**
  * @param {Object} props
@@ -36,7 +32,6 @@ import { useProofingGalleryCapabilities } from '../../hooks/useProofingGalleryCa
  */
 export default function CategoryPanelContent({ categoryName }) {
 	const config = useModulaSettingsEditorConfig();
-	const { canUseImageProofing } = useProofingGalleryCapabilities();
 	const { form } = useGallerySettingsFormBundle();
 	const { stack, stackDepth, popFrame, clearStack } =
 		useTakeoverSidebarStack();
@@ -94,15 +89,7 @@ export default function CategoryPanelContent({ categoryName }) {
 						const nestedUpsellHit = nestedUpsellPath
 							? getEnrichedFieldByGroupedPath(nestedUpsellPath)
 							: null;
-						const showProofingLockBtn =
-							isProofingNestedFrame(frame) &&
-							Boolean(config.takeover) &&
-							canUseImageProofing;
-						if (
-							rows.length === 0 &&
-							!nestedUpsellHit &&
-							!showProofingLockBtn
-						) {
+						if (rows.length === 0 && !nestedUpsellHit) {
 							return (
 								<div className="modula-settings-editor__sections">
 									<p className="modula-settings-editor__placeholder">
@@ -116,72 +103,60 @@ export default function CategoryPanelContent({ categoryName }) {
 						}
 						return (
 							<div className="modula-settings-editor__sections">
-								{showProofingLockBtn ? (
-									<ProofingLockButton />
-								) : (
-									<section
-										className="modula-settings-editor__section modula-settings-editor__section--nested-panel"
-										aria-label={frame.title}
-									>
-										<div className="modula-settings-editor__section-body">
-											{nestedUpsellHit ? (
-												<div className="modula-settings-editor__nested-panel-upsell">
-													<EditorUpsellBlurb
-														field={
-															nestedUpsellHit.field
-														}
-													/>
-												</div>
-											) : null}
-											<div className="modula-settings-editor__fields">
-												{rows.map((row, ri) => {
-													if (
-														row.type === 'hierarchy'
-													) {
-														return (
-															<SchemaCollapsibleFieldGroup
-																key={`nested-hi-${row.parentField.groupedPath}`}
-																parentField={
-																	row.parentField
-																}
-																childRowBuckets={
-																	row.childRowBuckets
-																}
-															/>
-														);
+								<section
+									className="modula-settings-editor__section modula-settings-editor__section--nested-panel"
+									aria-label={frame.title}
+								>
+									<div className="modula-settings-editor__section-body">
+										{nestedUpsellHit ? (
+											<div className="modula-settings-editor__nested-panel-upsell">
+												<EditorUpsellBlurb
+													field={
+														nestedUpsellHit.field
 													}
-													if (
-														row.type === 'composite'
-													) {
-														return (
-															<SchemaCompositeRow
-																key={`nested-row-${ri}`}
-																fields={
-																	row.fields
-																}
-															/>
-														);
-													}
+												/>
+											</div>
+										) : null}
+										<div className="modula-settings-editor__fields">
+											{rows.map((row, ri) => {
+												if (row.type === 'hierarchy') {
 													return (
-														<SchemaFieldRow
-															key={
-																row.fields[0]
-																	.groupedPath
+														<SchemaCollapsibleFieldGroup
+															key={`nested-hi-${row.parentField.groupedPath}`}
+															parentField={
+																row.parentField
 															}
-															groupKey={getGroupKeyFromGroupedPath(
-																row.fields[0]
-															)}
-															field={
-																row.fields[0]
+															childRowBuckets={
+																row.childRowBuckets
 															}
-															disabled={false}
 														/>
 													);
-												})}
-											</div>
+												}
+												if (row.type === 'composite') {
+													return (
+														<SchemaCompositeRow
+															key={`nested-row-${ri}`}
+															fields={row.fields}
+														/>
+													);
+												}
+												return (
+													<SchemaFieldRow
+														key={
+															row.fields[0]
+																.groupedPath
+														}
+														groupKey={getGroupKeyFromGroupedPath(
+															row.fields[0]
+														)}
+														field={row.fields[0]}
+														disabled={false}
+													/>
+												);
+											})}
 										</div>
-									</section>
-								)}
+									</div>
+								</section>
 							</div>
 						);
 					}}

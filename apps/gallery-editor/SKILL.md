@@ -26,7 +26,7 @@ React admin UI for **gallery settings v2**: schema-driven sidebar form bound to 
 11. [11-category-hubs-and-visibility.md](./docs/contributors/11-category-hubs-and-visibility.md) — hubs, form-rules
 12. [12-preview-item-modals.md](./docs/contributors/12-preview-item-modals.md) — metadata, focus, content blocks
 13. [13-bulk-edit-and-gallery-reorder.md](./docs/contributors/13-bulk-edit-and-gallery-reorder.md)
-14. [14-proofing-takeover.md](./docs/contributors/14-proofing-takeover.md)
+14. [14-proofing-manager.md](./docs/contributors/14-proofing-manager.md)
 15. [15-rest-query-and-cache.md](./docs/contributors/15-rest-query-and-cache.md)
 16. [16-folder-and-zip-import.md](./docs/contributors/16-folder-and-zip-import.md)
 17. [17-llm-feature-playbook.md](./docs/contributors/17-llm-feature-playbook.md) — **decision tree + recipes**
@@ -58,7 +58,7 @@ Extension imports: [06-extension-import-dialogs.md](./docs/contributors/06-exten
 | Lightbox category preview                                    | [10](./docs/contributors/10-lightbox-preview-panel.md)                                                                                                                                 |
 | Item metadata / focus / content block modal                  | [12](./docs/contributors/12-preview-item-modals.md)                                                                                                                                    |
 | Bulk edit or gallery reorder                                 | [13](./docs/contributors/13-bulk-edit-and-gallery-reorder.md)                                                                                                                          |
-| Proofing takeover UI                                         | [14](./docs/contributors/14-proofing-takeover.md)                                                                                                                                      |
+| Proofing manager modal                                       | [14](./docs/contributors/14-proofing-manager.md)                                                                                                                                       |
 | REST route or cache invalidation                             | [15](./docs/contributors/15-rest-query-and-cache.md)                                                                                                                                   |
 | Folder / ZIP import (non-extension)                          | [16](./docs/contributors/16-folder-and-zip-import.md)                                                                                                                                  |
 | Instagram / Content Galleries / Video import                 | [06](./docs/contributors/06-extension-import-dialogs.md)                                                                                                                               |

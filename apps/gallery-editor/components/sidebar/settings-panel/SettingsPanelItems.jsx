@@ -8,7 +8,6 @@ import { Accordion, AccordionSection, PlanBadge } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useSettingsPanelSections } from '../../../context/SettingsPanelSectionsContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
-import { useProofingGalleryCapabilities } from '../../../hooks/useProofingGalleryCapabilities';
 import { GROUP_LABELS } from '../../../constants/editorStructure';
 import {
 	getEnrichedFieldByGroupedPath,
@@ -30,9 +29,6 @@ import { getGroupedPathsForHubDrillSection } from '../../../utils/getGroupedPath
 import { getNestedStackRows } from '../../../utils/getNestedStackRows';
 import SchemaFieldRow from '../../schema/SchemaFieldRow';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
-import ProofingLockButton, {
-	isProofingNestedFrame,
-} from '../../proofing/ProofingLockButton';
 import ZoomOnHoverHubToggle from '../ZoomOnHoverHubToggle';
 import SettingsPanelFieldRows from './SettingsPanelFieldRows';
 
@@ -240,21 +236,7 @@ function SettingsPanelSectionContent({
 	values,
 	headingLevel,
 }) {
-	const { canUseImageProofing } = useProofingGalleryCapabilities();
 	const paths = getGroupedPathsForHubDrillSection(section, values);
-	// With Pro proofing available, proofing is run from its own screen: the
-	// lock button opens it, and the options section shows only that button.
-	const showsProofingLock =
-		canUseImageProofing && isProofingNestedFrame({ groupedPaths: paths });
-
-	if (showsProofingLock) {
-		return (
-			<div className="modula-settings-panel__proofing-lock">
-				<ProofingLockButton />
-			</div>
-		);
-	}
-
 	const upsellPath =
 		typeof section.nestedUpsellGroupedPath === 'string'
 			? section.nestedUpsellGroupedPath

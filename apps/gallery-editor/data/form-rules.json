@@ -1577,7 +1577,7 @@
 						"neq": "template"
 					},
 					{
-						"path": "__modulaReserved.__proofingShowSchemaFields",
+						"path": "proofing.imageProofing",
 						"truthy": true
 					}
 				]

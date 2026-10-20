@@ -335,6 +335,7 @@ export const EDITOR_UI_BY_PATH = {
 	'proofing.expireRejectionNotice': { sortIndex: 60 },
 	'proofing.expireLinkToPage': { sortIndex: 70 },
 	'proofing.expireLinkToPageUrl': { sortIndex: 80 },
+	'proofing.manageProofing': { sortIndex: 90 },
 
 	'pagination.maxImagesCount': {
 		sortIndex: 10030,

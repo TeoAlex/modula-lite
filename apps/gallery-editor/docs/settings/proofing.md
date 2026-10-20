@@ -74,4 +74,10 @@ Part of a premium plan or add-on.
 
 Full URL for the post-expiration redirect.
 
+### Proofing manager
+
+Part of a premium plan or add-on.
+
+Locks the gallery for proofing and opens the proofing manager, where you invite clients and review their selections.
+
 ---

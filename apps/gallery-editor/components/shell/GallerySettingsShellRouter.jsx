@@ -1,7 +1,8 @@
 /**
- * Routes to the correct settings-editor shell (metabox, takeover, or proofing).
+ * Routes to the correct settings-editor shell (metabox or takeover).
  * Each shell is code-split so only the active mode loads on first paint.
- * Proofing TakeoverShell is registered by Pro (never bundled in Lite).
+ * A gallery in proofing keeps the takeover shell; Pro's proofing manager
+ * opens over it as a modal.
  */
 import { lazy, Suspense } from '@wordpress/element';
 import {
@@ -13,10 +14,8 @@ import { TakeoverAuxiliaryPanelProvider } from '../../context/TakeoverAuxiliaryP
 import { SettingsPanelSectionsProvider } from '../../context/SettingsPanelSectionsContext';
 import { GalleryTypeChangeProvider } from '../../context/GalleryTypeChangeContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
-import { useProofingMode } from '../../context/ProofingModeContext';
-import { useProofingGalleryCapabilities } from '../../hooks/useProofingGalleryCapabilities';
-import { useImageProofingRegistration } from '../../hooks/useImageProofingRegistration';
 import GalleryDefaultsEditorSlot from '../defaults/GalleryDefaultsEditorSlot';
+import ProofingManagerSlot from '../proofing/ProofingManagerSlot';
 
 const SettingsEditorShell = lazy(() => import('./SettingsEditorShell'));
 const GalleryTakeoverShell = lazy(() => import('./GalleryTakeoverShell'));
@@ -37,39 +36,25 @@ export default function GallerySettingsShellRouter({ galleryId }) {
 		);
 	}
 
-	return (
-		<SettingsEditorErrorBoundary>
-			<Suspense fallback={<SettingsEditorShellFallback />}>
-				<GalleryTakeoverShellRouter />
-			</Suspense>
-		</SettingsEditorErrorBoundary>
-	);
-}
-
-function GalleryTakeoverShellRouter() {
-	const { canUseImageProofing } = useProofingGalleryCapabilities();
-	const { isLocked } = useProofingMode();
-	const registration = useImageProofingRegistration();
-	const TakeoverShell = registration?.TakeoverShell;
-
 	/*
 	 * Defaults Root (modals) must sit under TakeoverSaveStatusProvider so apply
 	 * can serialize through runPersistTask with takeover autosave.
 	 */
 	return (
-		<TakeoverSaveStatusProvider>
-			{isLocked && canUseImageProofing && TakeoverShell ? (
-				<TakeoverShell />
-			) : (
-				<TakeoverAuxiliaryPanelProvider>
-					<SettingsPanelSectionsProvider>
-						<GalleryTypeChangeProvider>
-							<GalleryTakeoverShell />
-						</GalleryTypeChangeProvider>
-					</SettingsPanelSectionsProvider>
-				</TakeoverAuxiliaryPanelProvider>
-			)}
-			<GalleryDefaultsEditorSlot slot="Root" />
-		</TakeoverSaveStatusProvider>
+		<SettingsEditorErrorBoundary>
+			<Suspense fallback={<SettingsEditorShellFallback />}>
+				<TakeoverSaveStatusProvider>
+					<TakeoverAuxiliaryPanelProvider>
+						<SettingsPanelSectionsProvider>
+							<GalleryTypeChangeProvider>
+								<GalleryTakeoverShell />
+							</GalleryTypeChangeProvider>
+						</SettingsPanelSectionsProvider>
+					</TakeoverAuxiliaryPanelProvider>
+					<GalleryDefaultsEditorSlot slot="Root" />
+					<ProofingManagerSlot />
+				</TakeoverSaveStatusProvider>
+			</Suspense>
+		</SettingsEditorErrorBoundary>
 	);
 }

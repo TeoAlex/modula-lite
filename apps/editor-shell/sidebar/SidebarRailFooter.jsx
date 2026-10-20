@@ -15,7 +15,7 @@ import {
 import { moonIcon, sunIcon } from './railIcons';
 
 export default function SidebarRailFooter() {
-	// Pro's proofing footer renders this outside the takeover sidebar.
+	// Scoped itself, so an editor may place it outside a scoped sidebar.
 	return (
 		<AdminUiScope>
 			<div className="modula-takeover__sidebar-rail-footer">
