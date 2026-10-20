@@ -14,7 +14,7 @@ import { AdminUiRoot, SettingsCard, SettingsRow, Toggle } from 'admin-ui';
 @use '../../admin-ui/styles';
 ```
 
-The styles bundle the Figtree font (SIL OFL 1.1, `fonts/figtree/OFL.txt`) as a variable woff2 with the Latin and Latin Extended subsets. wp-scripts emits the font files next to the app's bundle, so wp-admin makes no Google Fonts request.
+The styles bundle the Figtree font (SIL OFL 1.1, `fonts/figtree/OFL.txt`) as a variable woff2 with the Latin and Latin Extended subsets. wp-scripts emits the font files next to the app's bundle, so wp-admin makes no Google Fonts request. Its `@font-face` rules override the ascent and descent (90% / 30%, the same total as the font's own) so the text box centres between the lowercase and capital middles. Icons placed beside a label with `align-items: center` then line up with it, so components need no per-icon offsets.
 
 Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only on its container, and component rules are scoped under it so they outrank wp-admin form styles without `!important`.
 
