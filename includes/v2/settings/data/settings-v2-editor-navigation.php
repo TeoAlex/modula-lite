@@ -204,8 +204,6 @@ return array(
 								$modula_nav_fields(
 									array(
 										'slider.syncingNavSize',
-										'slider.syncingNavImageDimensions',
-										'slider.syncingNavImageCrop',
 										'slider.syncingNavThumbnailsNumber',
 										'slider.syncingNavThumbnailsGutter',
 										'slider.syncingNavThumbnailsBorderColor',
@@ -218,8 +216,6 @@ return array(
 							$modula_nav_field( 'showcase.autoplay' ),
 							$modula_nav_kids( 'showcase-autoplay', 'Autoplay', 'showcase.autoplay', $modula_nav_fields( array( 'showcase.autoplayInterval' ) ) ),
 							$modula_nav_field( 'general.width' ),
-							$modula_nav_field( 'general.alignment' ),
-							$modula_nav_field( 'video.maxHeight' ),
 							$modula_nav_field( 'layout.gridImageSize' ),
 							$modula_nav_field( 'layout.gridImageDimensions' ),
 							$modula_nav_field( 'layout.gridImageCrop' ),
@@ -241,11 +237,9 @@ return array(
 							$modula_nav_field( 'slider.rtl' ),
 							$modula_nav_field( 'slider.initialSlide' ),
 							$modula_nav_field( 'slider.draggable' ),
-							$modula_nav_field( 'slider.lightbox' ),
 							$modula_nav_field( 'showcase.gap' ),
 							$modula_nav_field( 'showcase.centerScale' ),
 							$modula_nav_field( 'showcase.centerBias' ),
-							$modula_nav_field( 'showcase.clickBehavior' ),
 							$modula_nav_field( 'showcase.mobileSimplify' ),
 							array(
 								'type'         => 'drill',
@@ -272,7 +266,6 @@ return array(
 								),
 								'groupedPaths' =>
 								array(
-									'style.sectionFrame',
 									'style.borderRadius',
 									'style.borderSize',
 									'style.borderColor',
@@ -421,8 +414,6 @@ return array(
 									$modula_nav_field( 'captions.belowImageAlignment' ),
 									$modula_nav_field( 'captions.belowImageSpacing' ),
 									$modula_nav_field( 'captions.belowImagePadding' ),
-									$modula_nav_field( 'captions.sectionOnMobile' ),
-									$modula_nav_field( 'captions.mobileCaptionCopy' ),
 								),
 							),
 							$modula_nav_field( 'general.shuffle' ),
@@ -447,7 +438,6 @@ return array(
 										'pagination.paginationColor',
 										'pagination.activePaginationColor',
 										'pagination.paginationPosition',
-										'pagination.themeInheritControls',
 									)
 								),
 								array(
@@ -472,6 +462,61 @@ return array(
 					// and on the whole gallery's settings.
 					'items' =>
 					array(
+						// Layout settings the canvas does not draw (ticket 20): the hub and its
+						// boxes hold only the canvas's rows. Each keeps the condition its box had.
+						array(
+							'type'  => 'drill',
+							'id'    => 'general',
+							'label' => 'General',
+							'items' =>
+							array(
+								$modula_nav_field( 'general.alignment' ),
+								$modula_nav_field( 'video.maxHeight' ),
+								$modula_nav_field( 'slider.lightbox' ),
+								$modula_nav_field( 'showcase.clickBehavior' ),
+								$modula_nav_field(
+									'slider.syncingNavImageDimensions',
+									array(
+										'visibleWhen' => array(
+											'path'   => 'slider.syncing',
+											'truthy' => true,
+										),
+									)
+								),
+								$modula_nav_field(
+									'slider.syncingNavImageCrop',
+									array(
+										'visibleWhen' => array(
+											'path'   => 'slider.syncing',
+											'truthy' => true,
+										),
+									)
+								),
+								$modula_nav_field(
+									'captions.mobileCaptionCopy',
+									array(
+										'visibleWhen' => array(
+											'path' => 'general.type',
+											'neq'  => 'video',
+										),
+									)
+								),
+								$modula_nav_field(
+									'pagination.themeInheritControls',
+									array(
+										'visibleWhen' => array(
+											'all' => array(
+												array(
+													'path'   => 'pagination.enablePagination',
+													'truthy' => true,
+												),
+												$modula_nav_not_types( $modula_nav_types_without_pagination ),
+											),
+										),
+									)
+								),
+							),
+						),
 						array(
 							'type'         => 'drill',
 							'id'           => 'performance',
@@ -548,17 +593,13 @@ return array(
 									'zoom.enableZoom',
 									$modula_nav_fields(
 										array(
-											'zoom.sectionStyle',
-											'zoom.zoomOnHover',
 											'zoom.zoomType',
 											'zoom.zoomEffect',
-											'zoom.sectionMagnifiedWindow',
 											'zoom.magnifiedWindowHint',
 											'zoom.zoomWindowPosition',
 											'zoom.zoomWindowSize',
 											'zoom.zoomLensSize',
 											'zoom.zoomLensShape',
-											'zoom.sectionTint',
 											'zoom.zoomTintOpacity',
 											'zoom.zoomTintColor',
 										)
@@ -575,7 +616,6 @@ return array(
 									'slideshow.enableSlideshow',
 									$modula_nav_fields(
 										array(
-											'slideshow.sectionPlayback',
 											'slideshow.enableAutoplay',
 											'slideshow.pauseOnHover',
 											'slideshow.slideshowSpeed',
@@ -648,6 +688,16 @@ return array(
 								$modula_nav_field( 'lightbox.toolbarOffHint' ),
 								$modula_nav_field( 'lightbox.doubleClick' ),
 								$modula_nav_field( 'lightbox.clickSlide' ),
+								// Not in the canvas's Zoom box (ticket 20); shown while zoom is on.
+								$modula_nav_field(
+									'zoom.zoomOnHover',
+									array(
+										'visibleWhen' => array(
+											'path'   => 'zoom.enableZoom',
+											'truthy' => true,
+										),
+									)
+								),
 							),
 						),
 						array(
@@ -846,7 +896,6 @@ return array(
 							'Download',
 							'download.enableDownload',
 							array(
-								$modula_nav_field( 'download.sectionWhatTheyCanTake' ),
 								$modula_nav_field( 'download.downloadGalleryButton' ),
 								$modula_nav_field( 'download.downloadAllGalleryButton' ),
 								$modula_nav_kids(
@@ -855,16 +904,13 @@ return array(
 									'download.downloadAllGalleryButton',
 									$modula_nav_fields(
 										array(
-											'download.sectionGalleryButton',
 											'download.downloadAllLabel',
 											'download.downloadAllPosition',
 											'download.downloadAllHposition',
-											'download.sectionHowItLooks',
 											'download.downloadAllColor',
 											'download.downloadAllBackgroundColor',
 											'download.downloadAllGalleryButtonIcon',
 											'download.downloadAllGalleryIconColor',
-											'download.sectionZipName',
 											'download.customZipName',
 										)
 									)
@@ -924,16 +970,12 @@ return array(
 							'summaryKind'  => 'socialNetworks',
 							'groupedPaths' =>
 							array(
-								'social.sectionWhereTheyCanShare',
 								'social.enableTwitter',
 								'social.enableFacebook',
 								'social.enableWhatsapp',
 								'social.enableLinkedin',
 								'social.enablePinterest',
 								'social.enableEmail',
-								'social.emailSubject',
-								'social.emailMessage',
-								'social.sectionHowButtonsLook',
 								'social.noNetworkStyleHint',
 								'social.socialIconColor',
 								'social.socialIconSize',
@@ -943,6 +985,39 @@ return array(
 							'visibleWhen'  => array(
 								'path' => 'general.type',
 								'neq'  => 'video',
+							),
+						),
+					),
+				),
+				array(
+					'type'  => 'submenu',
+					'id'    => 'more',
+					'role'  => 'more',
+					'label' => 'More settings',
+					'items' =>
+					array(
+						// The canvas does not draw the email text (ticket 20).
+						array(
+							'type'         => 'drill',
+							'id'           => 'email',
+							'label'        => 'Email',
+							'icon'         => 'share',
+							'visibleWhen'  => array(
+								'all' => array(
+									array(
+										'path' => 'general.type',
+										'neq'  => 'video',
+									),
+									array(
+										'path'   => 'social.enableEmail',
+										'truthy' => true,
+									),
+								),
+							),
+							'groupedPaths' =>
+							array(
+								'social.emailSubject',
+								'social.emailMessage',
 							),
 						),
 					),
@@ -968,10 +1043,8 @@ return array(
 							'passwordProtect.enablePassword',
 							$modula_nav_fields(
 								array(
-									'passwordProtect.sectionPasswordForm',
 									'passwordProtect.password',
 									'passwordProtect.passwordProtectText',
-									'passwordProtect.passwordProtectUsername',
 								)
 							),
 							array(
@@ -991,20 +1064,15 @@ return array(
 							array(
 								'watermark.watermarkType',
 								'watermark.customSettingsWatermark',
-								'watermark.sectionText',
 								'watermark.watermarkText',
 								'watermark.watermarkTextSize',
 								'watermark.watermarkTextColor',
 								'watermark.watermarkTextTypeHint',
-								'watermark.sectionImage',
 								'watermark.watermarkImage',
 								'watermark.watermarkImageDimensionWidth',
 								'watermark.watermarkImageTypeHint',
-								'watermark.sectionPlacement',
 								'watermark.watermarkPosition',
-								'watermark.watermarkMargin',
 								'watermark.watermarkOpacity',
-								'watermark.sectionAppliesTo',
 								'watermark.watermarkApplyScope',
 								'watermark.watermarkEnableBackup',
 								'watermark.watermarkBurnInHint',
@@ -1029,11 +1097,9 @@ return array(
 							),
 							'items'                   =>
 							array(
-								$modula_nav_field( 'protection.sectionBasics' ),
 								$modula_nav_field( 'protection.protection' ),
 								$modula_nav_kids( 'guardian-message', 'Message', 'protection.protection', $modula_nav_fields( array( 'protection.rightClickMessage' ) ) ),
 								$modula_nav_field( 'protection.blockDragging' ),
-								$modula_nav_field( 'protection.sectionHarderMeasures' ),
 								$modula_nav_field( 'protection.blurProtection' ),
 								$modula_nav_field( 'protection.urlProtection' ),
 								$modula_nav_field( 'protection.urlProtectionCostHint' ),
@@ -1048,17 +1114,55 @@ return array(
 							'nestedUpsellGroupedPath' => 'licensing.imageLicensing',
 							'groupedPaths'            =>
 							array(
-								'licensing.sectionLicense',
 								'licensing.imageLicensing',
 								'licensing.author',
 								'licensing.company',
-								'licensing.sectionWhereItShows',
 								'licensing.displayWithDescription',
 								'licensing.showOnLightbox',
 							),
 							'visibleWhen'             => array(
 								'path' => 'general.type',
 								'neq'  => 'video',
+							),
+						),
+					),
+				),
+				// Protect settings the canvas parks (ticket 20), each gated like the hub box it
+				// left: the username while password protection is on, the margin with Watermark.
+				array(
+					'type'  => 'submenu',
+					'id'    => 'more',
+					'role'  => 'more',
+					'label' => 'More settings',
+					'items' =>
+					array(
+						array(
+							'type'         => 'drill',
+							'id'           => 'password-more',
+							'label'        => 'Pass Protect',
+							'icon'         => 'lock',
+							'visibleWhen'  => array(
+								'path'   => 'passwordProtect.enablePassword',
+								'truthy' => true,
+							),
+							'groupedPaths' =>
+							array(
+								'passwordProtect.passwordProtectUsername',
+							),
+						),
+						array(
+							'type'                    => 'drill',
+							'id'                      => 'watermark-more',
+							'label'                   => 'Watermark margin',
+							'icon'                    => 'image',
+							'nestedUpsellGroupedPath' => 'watermark.enableWatermark',
+							'visibleWhen'             => array(
+								'path' => 'general.type',
+								'neq'  => 'video',
+							),
+							'groupedPaths'            =>
+							array(
+								'watermark.watermarkMargin',
 							),
 						),
 					),
@@ -1143,7 +1247,6 @@ return array(
 					'items' =>
 					array(
 						$modula_nav_field( 'video.playlistPosition' ),
-						$modula_nav_field( 'video.showPlaylistScrollbar' ),
 						$modula_nav_field( 'video.autoplayVideos' ),
 						$modula_nav_field( 'video.loopVideos' ),
 						$modula_nav_field( 'video.showVideoIcon' ),
@@ -1166,6 +1269,26 @@ return array(
 						// Not nested under previewVideo: Video galleries use it without the hover preview.
 						$modula_nav_field( 'video.autoplayThumbnail' ),
 						$modula_nav_field( 'video.previewVideoOffHint' ),
+					),
+				),
+				array(
+					'type'  => 'submenu',
+					'id'    => 'more',
+					'role'  => 'more',
+					'label' => 'More settings',
+					'items' =>
+					array(
+						// The canvas does not draw the playlist scrollbar (ticket 20).
+						array(
+							'type'         => 'drill',
+							'id'           => 'playlist',
+							'label'        => 'Playlist',
+							'icon'         => 'video',
+							'groupedPaths' =>
+							array(
+								'video.showPlaylistScrollbar',
+							),
+						),
 					),
 				),
 			),

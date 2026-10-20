@@ -57,6 +57,6 @@ describe('inverted "Show" toggles over stored hide flags', () => {
 				{ general: { shuffle: false } },
 				{ general: { shuffle: true } }
 			)
-		).toBe('Different order on every visit → on');
+		).toBe('Randomize images → on');
 	});
 });

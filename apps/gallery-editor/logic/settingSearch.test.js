@@ -233,11 +233,11 @@ describe('matching', () => {
 	});
 
 	it('shows a per-device row once, under the row title', () => {
-		const gutter = find('space between images');
+		const gutter = find('spacing');
 
 		expect(gutter).toEqual([
 			expect.objectContaining({
-				label: 'Space between images',
+				label: 'Spacing',
 				anchor: 'layout.gutter',
 				where: 'Layout',
 			}),

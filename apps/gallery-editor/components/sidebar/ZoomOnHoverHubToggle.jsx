@@ -6,6 +6,7 @@ import { __ } from '@wordpress/i18n';
 import { Toggle } from 'admin-ui';
 import { AdminUiScope } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
+import { FIELD_ROW_LAYOUTS } from '../field/fieldRowLayout';
 import {
 	isZoomOnHoverEnabled,
 	nextCardTreatmentForZoomOnHoverToggle,
@@ -58,7 +59,10 @@ export default function ZoomOnHoverHubToggle({ disabled = false }) {
 				}
 			>
 				{(cardTreatment) => (
-					<div className="modula-settings-editor__field-row modula-settings-editor__field-row--toggle">
+					// The panel's toggle row (as SchemaFieldRow draws one).
+					<div
+						className={`modula-settings-editor__field-row modula-settings-editor__field-row--stacked modula-settings-editor__field-row--layout-${FIELD_ROW_LAYOUTS.toggle} modula-settings-editor__field-row--toggle`}
+					>
 						<div className="modula-settings-editor__field-label-col">
 							<label
 								className="modula-settings-editor__field-label"

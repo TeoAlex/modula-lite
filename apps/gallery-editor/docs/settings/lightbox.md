@@ -12,7 +12,7 @@ Control how images open and behave in the lightbox, including EXIF and links to 
 
 Choose what happens when someone clicks a gallery image.
 
-### What happens when an image is clicked
+### On click
 
 Per-image Redirect to URL skips the lightbox on that tile even when Open in lightbox is selected. An empty address follows the gallery setting.
 
@@ -37,7 +37,7 @@ Part of a premium plan or add-on.
 - **Desktop only** — Desktop only.
 - **Mobile only** — Phones and tablets only.
 
-### After the last image, go back to the first
+### Loop images
 
 Part of a premium plan or add-on.
 
@@ -55,7 +55,7 @@ Turns this on or off for your gallery.
 
 **Off:** This feature is hidden or inactive.
 
-### Color behind the image
+### Background color
 
 Part of a premium plan or add-on.
 
@@ -94,7 +94,7 @@ Turns this on or off for your gallery.
 
 **Off:** This feature is hidden or inactive.
 
-### Where title and caption sit
+### Position
 
 Part of a premium plan or add-on.
 
@@ -109,18 +109,6 @@ Applies when the lightbox shows the title, the caption, or both.
 ### Enable lightbox zoom
 
 Turns this on or off for your gallery.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Style
-
-### Trigger on hover
-
-Part of a premium plan or add-on.
-
-Magnifies when the pointer rests on the image. When off, zoom still needs enable, but hover does not trigger it.
 
 **On:** Visitors see or can use this feature.
 
@@ -149,8 +137,6 @@ Part of a premium plan or add-on.
 - **Fade out** — Use **Fade out**.
 - **Fade in/out** — Use **Fade in/out**.
 - **Easing** — Use **Easing**.
-
-### Magnified window
 
 ### Magnified window
 
@@ -198,8 +184,6 @@ Part of a premium plan or add-on.
 - **Round** — Use **Round**.
 - **Square** — Use **Square**.
 
-### Tint
-
 ### Strength
 
 Part of a premium plan or add-on.
@@ -221,8 +205,6 @@ Turns the lightbox into a slideshow so images advance in place.
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
-
-### Playback
 
 ### Autoplay
 
@@ -262,7 +244,7 @@ Show the thumbnail strip when the lightbox opens (legacy key: thumbsAutoStart).
 
 **Off:** This feature is hidden or inactive.
 
-### Where thumbnails sit
+### Position
 
 Part of a premium plan or add-on.
 
@@ -284,7 +266,7 @@ Opening and lightbox controls only apply when click opens the lightbox (includin
 
 ## Lightbox & Links
 
-### Open and close motion
+### Animation
 
 Part of a premium plan or add-on.
 
@@ -405,7 +387,7 @@ Shows a control that lets visitors download every image in the gallery from the 
 
 **Off:** This feature is hidden or inactive.
 
-### Show comments toggle
+### Comments
 
 Part of a premium plan or add-on.
 
@@ -436,6 +418,16 @@ On desktop, use a double-click to open the lightbox; on phones and tablets, use 
 Part of a premium plan or add-on.
 
 Closes the lightbox when clicking the image or the dark area around it. When off, clicking the image zooms instead.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Trigger on hover
+
+Part of a premium plan or add-on.
+
+Magnifies when the pointer rests on the image. When off, zoom still needs enable, but hover does not trigger it.
 
 **On:** Visitors see or can use this feature.
 
@@ -535,7 +527,7 @@ Show shooting data is off, so nothing here is shown in the lightbox.
 
 ## Photo links
 
-### Link to one image
+### Give each photo its own link
 
 Turns this on or off for your gallery.
 
@@ -543,7 +535,7 @@ Turns this on or off for your gallery.
 
 **Off:** This feature is hidden or inactive.
 
-### Name used in the address
+### Link slug
 
 Part of a premium plan or add-on.
 

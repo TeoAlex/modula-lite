@@ -25,7 +25,6 @@ export default function SettingsPanelToggleRow({
 				labelId ||
 				`modula-settings-panel-toggle-${String(field?.groupedPath || 'field').replace(/[^a-z0-9.-]/gi, '-')}`
 			}
-			layout="inline"
 			className="modula-settings-panel__toggle-row"
 			writeValue={writeGroupedField}
 			dependentsReset={dependentsReset}

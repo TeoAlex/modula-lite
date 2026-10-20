@@ -16,7 +16,7 @@ List the filter names visitors will see (for example Wedding, Reception). Add th
 
 ---
 
-## Label for “show everything”
+## “All” label
 
 Part of a premium plan or add-on.
 
@@ -124,7 +124,7 @@ On phones, the filter list hides behind a button so it doesn’t fill the screen
 
 **Off:** This feature is hidden or inactive.
 
-### Collapse button text
+### Button text
 
 Part of a premium plan or add-on.
 

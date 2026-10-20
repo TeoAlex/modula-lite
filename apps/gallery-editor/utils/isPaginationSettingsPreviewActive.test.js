@@ -7,6 +7,10 @@
  */
 
 jest.mock('gallery-shared/preview', () => ({}));
+// Pagination is a Pro feature: in Lite its section has no rows to show.
+jest.mock('../config/modulaSettingsEditorConfig', () => ({
+	getModulaSettingsEditorConfig: () => ({ isPro: true }),
+}));
 
 import { isPaginationSettingsPreviewActive } from './isPaginationSettingsPreviewActive';
 

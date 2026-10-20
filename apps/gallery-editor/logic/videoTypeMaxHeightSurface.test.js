@@ -1,6 +1,7 @@
 /**
- * Seam: Video max-height lives in the Layout hub next to width and alignment
- * (Video type only), not in the Video category.
+ * Seam: Video max-height lives under Layout › More settings › General, next
+ * to Alignment (Video type only), not in the Video category. The canvas does
+ * not draw it, so it is not in the hub (ticket 20).
  *
  * @jest-environment node
  */
@@ -12,9 +13,11 @@ import { isFieldVisible } from './fieldVisibility';
 const layoutSections =
 	SETTINGS_EDITOR_CATEGORIES.find((c) => c.name === 'layout')?.hubSections ??
 	[];
-const hubPaths = (layoutSections.find((s) => s.id === 'hub')?.items ?? [])
-	.filter((s) => s.type === 'field')
-	.map((s) => s.groupedPath);
+const generalPaths = (
+	layoutSections
+		.find((s) => s.id === 'more')
+		?.items.find((s) => s.id === 'general')?.items ?? []
+).map((s) => s.groupedPath);
 const videoCategory = SETTINGS_EDITOR_CATEGORIES.find(
 	(c) => c.name === 'video'
 );
@@ -26,11 +29,8 @@ describe('Video max-height editor surface', () => {
 	const videoValues = { general: { type: 'video' } };
 	const gridValues = { general: { type: 'creative-gallery' } };
 
-	it('lists video.maxHeight in the Layout hub right after width and alignment', () => {
-		const widthIdx = hubPaths.indexOf('general.width');
-		expect(widthIdx).toBeGreaterThanOrEqual(0);
-		expect(hubPaths.slice(widthIdx, widthIdx + 3)).toEqual([
-			'general.width',
+	it('lists video.maxHeight in Layout › More settings › General, after alignment', () => {
+		expect(generalPaths.slice(0, 2)).toEqual([
 			'general.alignment',
 			'video.maxHeight',
 		]);

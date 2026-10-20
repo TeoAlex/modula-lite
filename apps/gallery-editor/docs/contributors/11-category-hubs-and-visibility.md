@@ -98,7 +98,7 @@ Hub fields (`SettingsPanelHubField`):
 
 | Field control                                       | Row                          |
 | --------------------------------------------------- | ---------------------------- |
-| `general.type`                                      | `SettingsPanelEmbeddedField` (type-change confirm and type help) |
+| `general.type`                                      | `SettingsPanelGalleryTypeRow` (type-change confirm, type help in ⓘ) |
 | `toggle`, `toggleWithNested`                        | `SettingsPanelToggleRow`     |
 | `select`, `templateLayoutSelect`                    | `SettingsPanelSelectRow`     |
 | `segmentedEnum`                                     | `SettingsPanelSegmentedRow`  |

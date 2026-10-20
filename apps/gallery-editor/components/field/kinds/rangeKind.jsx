@@ -9,7 +9,7 @@ import { ControlHelp, describedByHelp } from './ControlHelp';
  * @param {Object} control
  * @return {string} Unit, or '' for a plain number.
  */
-function rangeUnit(control) {
+export function rangeUnit(control) {
 	if (control.valueFormat === 'px') {
 		return 'px';
 	}

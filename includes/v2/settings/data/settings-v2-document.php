@@ -39,7 +39,7 @@ return array(
 					14 => 'freeform',
 				),
 				'default'                 => 'grid',
-				'editorLabel'             => 'How the gallery is arranged',
+				'editorLabel'             => 'Type',
 				'enumOptionLabels'        =>
 				array(
 					'grid'             => 'Masonry',
@@ -152,7 +152,7 @@ return array(
 			array(
 				'type'              => 'string',
 				'default'           => '100%',
-				'editorLabel'       => 'How wide the gallery is',
+				'editorLabel'       => 'Gallery width',
 				'editorDescription' => 'How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.',
 			),
 			'alignment'      =>
@@ -212,7 +212,7 @@ return array(
 			array(
 				'type'              => 'boolean',
 				'default'           => false,
-				'editorLabel'       => 'Different order on every visit',
+				'editorLabel'       => 'Randomize images',
 				'editorDescription' => 'Shows images in a random order every time someone loads the page.',
 			),
 		),
@@ -480,7 +480,7 @@ return array(
 					2 => 'dynamic',
 				),
 				'default'           => 'balanced',
-				'editorLabel'       => 'How strong the scroll effect is',
+				'editorLabel'       => 'Scroll effect',
 				'editorDescription' => 'Controls drift intensity and speed profile for parallax columns.',
 				'enumOptionLabels'  =>
 				array(
@@ -504,7 +504,7 @@ return array(
 					3 => 'lightbox-prefer-url',
 				),
 				'default'                  => 'fancybox',
-				'editorLabel'              => 'What happens when an image is clicked',
+				'editorLabel'              => 'On click',
 				'editorDescription'        => 'Per-image Redirect to URL skips the lightbox on that tile even when Open in lightbox is selected. An empty address follows the gallery setting.',
 				'description'              => 'Further lightbox options apply when click behavior opens the lightbox.',
 				'enumOptionLabels'         =>
@@ -587,7 +587,7 @@ return array(
 				'editorShowInLite' => false,
 				'type'             => 'boolean',
 				'default'          => false,
-				'editorLabel'      => 'After the last image, go back to the first',
+				'editorLabel'      => 'Loop images',
 			),
 			'showTitle'            =>
 			array(
@@ -615,7 +615,7 @@ return array(
 				),
 				'default'          => 'left',
 				'description'      => 'Applies when the lightbox shows the title, the caption, or both.',
-				'editorLabel'      => 'Where title and caption sit',
+				'editorLabel'      => 'Position',
 				'enumOptionLabels' =>
 				array(
 					'left'   => 'Left',
@@ -798,7 +798,7 @@ return array(
 					3 => 'zoom-in-out',
 				),
 				'default'          => 'false',
-				'editorLabel'      => 'Open and close motion',
+				'editorLabel'      => 'Animation',
 				'enumOptionLabels' =>
 				array(
 					'false'       => 'None',
@@ -872,7 +872,7 @@ return array(
 				'editorShowInLite'  => false,
 				'type'              => 'string',
 				'default'           => 'rgba(30,30,30,.9)',
-				'editorLabel'       => 'Color behind the image',
+				'editorLabel'       => 'Background color',
 				'editorDescription' => 'Solid color behind the image in the lightbox. Use transparency to control how much of the page shows through.',
 			),
 			'thumbsPosition'       =>
@@ -887,7 +887,7 @@ return array(
 				),
 				'default'          => 'bottom',
 				'description'      => 'Thumbnail strip position when thumbnails are visible.',
-				'editorLabel'      => 'Where thumbnails sit',
+				'editorLabel'      => 'Position',
 				'enumOptionLabels' =>
 				array(
 					'left'   => 'Left',
@@ -1053,7 +1053,7 @@ return array(
 				'minimum'       => 80,
 				'maximum'       => 480,
 				'default'       => 240,
-				'editorLabel'   => 'Use bubble when smaller than',
+				'editorLabel'   => 'When smaller than',
 				'editorControl' =>
 				array(
 					'kind' => 'range',
@@ -1329,7 +1329,7 @@ return array(
 			array(
 				'type'                    => 'string',
 				'default'                 => '',
-				'editorLabel'             => 'Color',
+				'editorLabel'             => 'Icon color',
 				'editorSidebarNestedOnly' => true,
 				'editorControl'           =>
 				array(
@@ -1451,7 +1451,7 @@ return array(
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
-				'editorLabel'             => 'Keep the bar folded until hover',
+				'editorLabel'             => 'Collapse on desktop',
 				'editorSidebarNestedOnly' => true,
 				'editorDisabledWhen'      =>
 				array(
@@ -2029,7 +2029,7 @@ return array(
 					7 => 'custom',
 				),
 				'default'          => 'zoom-in',
-				'editorLabel'      => 'Cursor icon',
+				'editorLabel'      => 'Cursor',
 				'enumOptionLabels' =>
 				array(
 					'pointer'     => 'Pointer',
@@ -2067,7 +2067,7 @@ return array(
 			array(
 				'type'              => 'boolean',
 				'default'           => false,
-				'editorLabel'       => 'Apply overlay',
+				'editorLabel'       => 'Darken on hover',
 				'editorDescription' => 'When enabled, darkens the image on hover using the dim color below.',
 			),
 			'hoverColor'     =>
@@ -2331,7 +2331,7 @@ return array(
 			array(
 				'type'                     => 'boolean',
 				'default'                  => true,
-				'editorLabel'              => 'Adapt to screen size',
+				'editorLabel'              => 'Responsive',
 				'description'              => 'Different column counts on smaller screens for grids, or slide counts for sliders.',
 				'editorSidebarNestedPanel' =>
 				array(
@@ -2410,7 +2410,7 @@ return array(
 				'minimum'     => 0,
 				'maximum'     => 100,
 				'default'     => 50,
-				'editorLabel' => 'How messy it looks',
+				'editorLabel' => 'Randomness factor',
 			),
 			'rotationMax'    =>
 			array(
@@ -2418,7 +2418,7 @@ return array(
 				'minimum'           => 0,
 				'maximum'           => 14,
 				'default'           => 7,
-				'editorLabel'       => 'How much prints can tilt',
+				'editorLabel'       => 'Tilt ratio',
 				'editorDescription' => 'Each print tilts left or right up to this amount (stable per image, not random on every refresh).',
 			),
 			'scatterMax'     =>
@@ -2459,7 +2459,7 @@ return array(
 			array(
 				'type'              => 'boolean',
 				'default'           => true,
-				'editorLabel'       => 'Same size for every print',
+				'editorLabel'       => 'Same size for each',
 				'editorDescription' => 'Use equal portrait slots in a simple grid instead of variable packery tiles (same print size for every image).',
 			),
 			'uniformColumns' =>
@@ -2924,7 +2924,7 @@ return array(
 					1 => 'left',
 				),
 				'default'           => 'center',
-				'editorLabel'       => 'Where the active photo sits',
+				'editorLabel'       => 'Active photo position',
 				'editorDescription' => 'Infinite showcase always keeps the focus centered. This applies only when a single photo is shown.',
 				'enumOptionLabels'  =>
 				array(
@@ -3144,7 +3144,7 @@ return array(
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Split into pages',
+				'editorLabel'              => 'Pagination',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
 				// Nested options open via hub drill (see settings-v2-editor-navigation.php),
@@ -3164,7 +3164,7 @@ return array(
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
-				'editorLabel'             => 'Load more as you scroll',
+				'editorLabel'             => 'Infinite scroll',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -3214,7 +3214,7 @@ return array(
 					1 => 'center',
 					2 => 'right',
 				),
-				'editorLabel'             => 'Where the controls sit',
+				'editorLabel'             => 'Controls position',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 				'enumOptionLabels'        =>
@@ -3271,8 +3271,7 @@ return array(
 				),
 				'editorControl'            =>
 				array(
-					'kind'         => 'filterNameList',
-					'hideRowLabel' => true,
+					'kind' => 'filterNameList',
 				),
 				'editorLabel'              => 'Filters',
 				'editorDescription'        => 'The number is how many images carry that filter. Empty filters will not show up in the bar.',
@@ -3335,11 +3334,10 @@ return array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
 				'default'          => 'All',
-				'editorLabel'      => 'Label for “show everything”',
+				'editorLabel'      => '“All” label',
 				'editorControl'    =>
 				array(
-					'kind'         => 'text',
-					'hideRowLabel' => true,
+					'kind' => 'text',
 				),
 			),
 			'filterLinkColor'             =>
@@ -3436,7 +3434,7 @@ return array(
 				'editorShowInLite' => false,
 				'type'             => 'string',
 				'default'          => 'Filter by',
-				'editorLabel'      => 'Collapse button text',
+				'editorLabel'      => 'Button text',
 			),
 			'enableMobileDropdownFilters' =>
 			array(
@@ -3452,7 +3450,7 @@ return array(
 			array(
 				'type'                     => 'boolean',
 				'default'                  => false,
-				'editorLabel'              => 'Link to one image',
+				'editorLabel'              => 'Give each photo its own link',
 				'editorShowInLite'         => true,
 				'editorOmitControlInLite'  => true,
 				'editorLightboxLiteUpsell' =>
@@ -3483,7 +3481,7 @@ return array(
 			array(
 				'type'                    => 'string',
 				'default'                 => 'modulagallery',
-				'editorLabel'             => 'Name used in the address',
+				'editorLabel'             => 'Link slug',
 				'editorDescription'       => 'Lowercase letters, digits and dashes. Changing it breaks links you have already shared.',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
@@ -3692,7 +3690,7 @@ return array(
 			array(
 				'type'          => 'boolean',
 				'default'       => false,
-				'editorLabel'   => 'Start playing on open',
+				'editorLabel'   => 'Autoplay in lightbox',
 				'editorTooltip' => 'On iOS, autoplay is limited: self-hosted video and muted playback per Apple/Web policy.',
 			),
 			'loopVideos'            =>
@@ -3828,7 +3826,7 @@ return array(
 				'minimum'            => 1,
 				'maximum'            => 30,
 				'default'            => 3,
-				'editorLabel'        => 'Stop after',
+				'editorLabel'        => 'Preview length',
 				'editorDescription'  => 'Seconds. The tile goes back to its poster image afterwards.',
 				'editorControl'      =>
 				array(
@@ -3894,7 +3892,7 @@ return array(
 			array(
 				'type'                           => 'string',
 				'default'                        => '',
-				'editorLabel'                    => 'Message shown instead',
+				'editorLabel'                    => 'Blocked message',
 				'editorDescription'              => 'Small notice when someone tries to right-click. Leave empty for the default: “This content is protected.”',
 				'editorShowInLite'               => false,
 				'editorSidebarNestedOnly'        => true,
@@ -4009,7 +4007,7 @@ return array(
 			array(
 				'type'                    => 'string',
 				'default'                 => 'thumbnail',
-				'editorLabel'             => 'How big the download is',
+				'editorLabel'             => 'Download size',
 				'editorControl'           =>
 				array(
 					'allowsCustomImageSize' => false,
@@ -4141,7 +4139,7 @@ return array(
 			array(
 				'type'                    => 'string',
 				'default'                 => '%%gallery_title%%',
-				'editorLabel'             => 'Built from',
+				'editorLabel'             => 'Zip file name',
 				'editorDescription'       => 'Type anything you like between the tokens — dashes, underscores, plain words.',
 				'editorControl'           =>
 				array(
@@ -5178,7 +5176,7 @@ return array(
 			array(
 				'type'                    => 'boolean',
 				'default'                 => true,
-				'editorLabel'             => 'Show comments toggle',
+				'editorLabel'             => 'Comments',
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
 			),
@@ -5241,7 +5239,7 @@ return array(
 			array(
 				'type'              => 'string',
 				'default'           => '',
-				'editorLabel'       => 'Photographer notification email',
+				'editorLabel'       => 'Notify email',
 				'editorDescription' => 'Where to send the email when a client submits their final selection. Defaults to the gallery owner email.',
 				'editorShowInLite'  => false,
 				'editorControl'     =>
@@ -5254,7 +5252,7 @@ return array(
 			array(
 				'type'             => 'string',
 				'default'          => '',
-				'editorLabel'      => 'Login required message',
+				'editorLabel'      => 'Login message',
 				'editorShowInLite' => false,
 			),
 			'showLoginLink'         =>
@@ -5268,7 +5266,7 @@ return array(
 			array(
 				'type'             => 'string',
 				'default'          => '',
-				'editorLabel'      => 'Gallery closed message',
+				'editorLabel'      => 'Closed message',
 				'editorShowInLite' => false,
 			),
 			'expireLinkToPage'      =>

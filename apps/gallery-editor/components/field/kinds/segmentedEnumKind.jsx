@@ -3,8 +3,8 @@ import { isNil } from '../../../logic/isNil';
 import { ControlHelp } from './ControlHelp';
 
 /**
- * Two-or-more-option segmented control for enum fields. The active option's
- * description, when the schema has one, replaces the field help.
+ * Two-or-more-option segmented control for enum fields. Option descriptions
+ * are not drawn under the control: help lives in the row's ⓘ tip (canvas).
  *
  * @param {import('../fieldControlKinds').FieldControlContext} ctx
  */
@@ -18,12 +18,9 @@ export function renderSegmentedEnumKind({
 	help,
 }) {
 	const labels = control.optionLabels || {};
-	const descriptions = control.optionDescriptions || {};
 	const options = Array.isArray(control.options) ? control.options : [];
 	const current =
 		isNil(value) || value === '' ? String(options[0] ?? '') : String(value);
-	const activeDescription =
-		typeof descriptions[current] === 'string' ? descriptions[current] : '';
 
 	const segmentedOptions = options.map((option) => {
 		const key = String(option);
@@ -45,13 +42,7 @@ export function renderSegmentedEnumKind({
 				onChange={onChange}
 				disabled={disabled}
 			/>
-			{activeDescription ? (
-				<p className="modula-settings-editor__segmented-enum-hint">
-					{activeDescription}
-				</p>
-			) : (
-				<ControlHelp help={help} controlId={controlId} />
-			)}
+			<ControlHelp help={help} controlId={controlId} />
 		</div>
 	);
 }

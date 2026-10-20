@@ -21,17 +21,7 @@ Whether the playlist sits beside or under the main player.
 
 ---
 
-## Show playlist scrollbar
-
-When off, the scrollbar stays hidden and visitors can drag the thumb strip to scroll.
-
-**On:** The native playlist scrollbar is visible; drag-to-scroll is off.
-
-**Off:** The scrollbar is hidden; visitors can drag the thumb strip to scroll.
-
----
-
-## Start playing on open
+## Autoplay in lightbox
 
 Turns this on or off for your gallery.
 
@@ -110,7 +100,7 @@ Turns this on or off for your gallery.
 
 ## Preview
 
-### Stop after
+### Preview length
 
 Seconds. The tile goes back to its poster image afterwards.
 
@@ -131,5 +121,17 @@ Turns this on or off for your gallery.
 ## Hover preview off hint
 
 Preview on hover is off, so nothing here runs.
+
+---
+
+## Playlist
+
+### Show playlist scrollbar
+
+When off, the scrollbar stays hidden and visitors can drag the thumb strip to scroll.
+
+**On:** The native playlist scrollbar is visible; drag-to-scroll is off.
+
+**Off:** The scrollbar is hidden; visitors can drag the thumb strip to scroll.
 
 ---

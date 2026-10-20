@@ -26,7 +26,6 @@ export default function SettingsPanelColorRow({
 				labelId ||
 				`modula-settings-panel-color-${String(field?.groupedPath || 'field').replace(/[^a-z0-9.-]/gi, '-')}`
 			}
-			layout="inline"
 			className="modula-settings-panel__color-row"
 			toDisplayValue={valueOrSchemaDefault}
 			writeValue={setFieldValueDirectly}

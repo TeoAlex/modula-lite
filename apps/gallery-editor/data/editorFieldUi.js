@@ -21,23 +21,9 @@ export const EDITOR_UI_COMPOSITE_EQUAL_PAIR = {
 export const EDITOR_UI_BY_PATH = {
 	'general.type': { sortIndex: 10 },
 	'template.templateLayout': { sortIndex: 11 },
-	'general.width': {
-		sortIndex: 20,
-		row: 'gen-width-align',
-		slot: 0,
-		compositeHeading: true,
-		compositeStackTitle: __(
-			'Width & alignment',
-			'modula-best-grid-gallery'
-		),
-		compositeStackColumns: true,
-	},
-	'general.alignment': {
-		sortIndex: 20,
-		row: 'gen-width-align',
-		slot: 1,
-		compositeStackColumns: true,
-	},
+	/* Canvas: Gallery width is its own row; Alignment lives in More settings. */
+	'general.width': { sortIndex: 20 },
+	'general.alignment': { sortIndex: 20 },
 	'general.height': { sortIndex: 22 },
 	'video.maxHeight': { sortIndex: 21 },
 	'general.shuffle': { sortIndex: 99 },
@@ -60,20 +46,9 @@ export const EDITOR_UI_BY_PATH = {
 	'polaroid.rotationMax': { sortIndex: 10 },
 	'polaroid.scatterMax': { sortIndex: 20 },
 	'polaroid.showPin': { sortIndex: 30 },
-	'polaroid.framePadding': {
-		sortIndex: 40,
-		row: 'polaroid-frame',
-		slot: 0,
-		compositeHeading: true,
-		compositeStackTitle: __('Polaroid frame', 'modula-best-grid-gallery'),
-		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
-	},
-	'polaroid.chinHeight': {
-		sortIndex: 40,
-		row: 'polaroid-frame',
-		slot: 1,
-		...EDITOR_UI_COMPOSITE_EQUAL_PAIR,
-	},
+	/* Canvas: one slider row each, no "Polaroid frame" pair. */
+	'polaroid.framePadding': { sortIndex: 40 },
+	'polaroid.chinHeight': { sortIndex: 41 },
 
 	'layout.gridType': { sortIndex: 12 },
 	'layout.uniformGridTileAspect': { sortIndex: 13 },
@@ -86,10 +61,7 @@ export const EDITOR_UI_BY_PATH = {
 		row: 'lay-gut',
 		slot: 0,
 		compositeHeading: true,
-		compositeStackTitle: __(
-			'Space between images',
-			'modula-best-grid-gallery'
-		),
+		compositeStackTitle: __('Spacing', 'modula-best-grid-gallery'),
 		compositeDeviceTabs: true,
 	},
 	'layout.tabletGutter': {
@@ -353,23 +325,9 @@ export const EDITOR_UI_BY_PATH = {
 		compositeDeviceTabs: true,
 	},
 	'pagination.paginationNumber': { sortIndex: 10040 },
-	'pagination.paginationColor': {
-		sortIndex: 10050,
-		row: 'pag-colors',
-		slot: 0,
-		compositeHeading: true,
-		compositeStackTitle: __(
-			'Page button colors',
-			'modula-best-grid-gallery'
-		),
-		compositeStackColumns: true,
-	},
-	'pagination.activePaginationColor': {
-		sortIndex: 10050,
-		row: 'pag-colors',
-		slot: 1,
-		compositeStackColumns: true,
-	},
+	/* Canvas: Default and Active are plain colour rows. */
+	'pagination.paginationColor': { sortIndex: 10050 },
+	'pagination.activePaginationColor': { sortIndex: 10051 },
 	'pagination.paginationPosition': { sortIndex: 10070 },
 
 	'video.playlistPosition': { sortIndex: 10 },

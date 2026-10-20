@@ -1,5 +1,5 @@
 /**
- * Redesign settings panel — segmented enum row (label above, Segmented full width).
+ * Redesign settings panel — segmented enum row (layout from `fieldRowLayout`).
  */
 import SettingsPanelFieldRow from './SettingsPanelFieldRow';
 import { setFieldValueDirectly } from './panelFieldWrites';
@@ -25,7 +25,6 @@ export default function SettingsPanelSegmentedRow({
 				labelId ||
 				`modula-settings-panel-segmented-${String(field?.groupedPath || 'field').replace(/[^a-z0-9.-]/gi, '-')}`
 			}
-			layout="stacked"
 			className="modula-settings-panel__segmented-row"
 			writeValue={setFieldValueDirectly}
 			dependentsReset={dependentsReset}

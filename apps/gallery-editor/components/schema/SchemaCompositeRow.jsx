@@ -10,6 +10,7 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { getByPath } from '../../logic/getByPath';
 import { resetSettingsFieldValue } from '../../logic/settingsFieldDefault';
 import DeviceSwitch, { deviceLabel } from '../field/DeviceSwitch';
+import { DEVICE_ROW_LAYOUT } from '../field/fieldRowLayout';
 import SchemaFieldRow from './SchemaFieldRow';
 import SchemaFieldDirtyChrome from './SchemaFieldDirtyChrome';
 
@@ -111,7 +112,7 @@ function SchemaCompositeRowContent({ fields, disabled }) {
 
 		return (
 			<div
-				className={`modula-settings-editor__field-row modula-settings-editor__field-row--composite modula-settings-editor__field-row--composite-with-heading modula-settings-editor__field-row--device-tabs${
+				className={`modula-settings-editor__field-row modula-settings-editor__field-row--composite modula-settings-editor__field-row--composite-with-heading modula-settings-editor__field-row--device-tabs modula-settings-editor__field-row--layout-${DEVICE_ROW_LAYOUT}${
 					dividerBefore
 						? ' modula-settings-editor__field-row--composite-divider-before'
 						: ''
@@ -143,26 +144,26 @@ function SchemaCompositeRowContent({ fields, disabled }) {
 										: deviceLabel(deviceKeys[i]),
 							}));
 							return (
-								<>
+								// One line: title, reset dot and device switch
+								// (the slider's value box joins it; canvas).
+								<div className="modula-settings-editor__composite-stack-heading-row">
 									{stackTitle ? (
-										<div className="modula-settings-editor__composite-stack-heading-row">
-											<SchemaFieldDirtyChrome
-												label={stackTitle}
-												dirty={dirtyActive}
-												onReset={() => {
-													resetSettingsFieldValue(
-														form,
-														activeFieldName,
-														activeField.schema,
-														activeField.groupedPath
-													);
-												}}
-											>
-												<div className="modula-settings-editor__composite-stack-heading">
-													{stackTitle}
-												</div>
-											</SchemaFieldDirtyChrome>
-										</div>
+										<SchemaFieldDirtyChrome
+											label={stackTitle}
+											dirty={dirtyActive}
+											onReset={() => {
+												resetSettingsFieldValue(
+													form,
+													activeFieldName,
+													activeField.schema,
+													activeField.groupedPath
+												);
+											}}
+										>
+											<div className="modula-settings-editor__composite-stack-heading">
+												{stackTitle}
+											</div>
+										</SchemaFieldDirtyChrome>
 									) : null}
 									<DeviceSwitch
 										devices={devices}
@@ -177,7 +178,7 @@ function SchemaCompositeRowContent({ fields, disabled }) {
 											)
 										}
 									/>
-								</>
+								</div>
 							);
 						}}
 					</form.Subscribe>

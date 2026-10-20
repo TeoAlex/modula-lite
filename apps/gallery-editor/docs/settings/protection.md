@@ -20,8 +20,6 @@ Turns this on or off for your gallery.
 
 ## Pass Protect
 
-### Password form
-
 ### Set password
 
 Part of a premium plan or add-on.
@@ -33,10 +31,6 @@ The password visitors must enter.
 Part of a premium plan or add-on.
 
 Message shown above the password form.
-
-### Username
-
-Part of a premium plan or add-on.
 
 ---
 
@@ -66,8 +60,6 @@ Overrides global watermark options for this gallery only. When off, Apply uses t
 
 **Off:** This feature is hidden or inactive.
 
-### Text
-
 ### Words
 
 Part of a premium plan or add-on.
@@ -85,8 +77,6 @@ Part of a premium plan or add-on.
 ### Text type hint
 
 Switch the type to Text to use these.
-
-### Image
 
 ### File
 
@@ -106,8 +96,6 @@ Max width in pixels (0 = automatic).
 
 Switch the type to Image to use these.
 
-### Placement
-
 ### Position
 
 Part of a premium plan or add-on.
@@ -126,21 +114,11 @@ Where the watermark sits on the image file.
 - **Bottom center** — Use **Bottom center**.
 - **Bottom right** — Use **Bottom right**.
 
-### Distance from the edge
-
-Part of a premium plan or add-on.
-
-Space from the edge of the image (px).
-
-**Range:** from 0 to 100.
-
 ### Opacity
 
 Part of a premium plan or add-on.
 
 **Range:** from 0 to 100.
-
-### Applies to
 
 ### Applies to
 
@@ -185,8 +163,6 @@ UI-only placeholder; Pro removes watermark via AJAX (save gallery first).
 
 Discourage right-click save, copying image URLs, and viewing when another tab is active.
 
-### Basics
-
 ### Block right-click on images
 
 Requires the **Image Guardian add-on**.
@@ -197,7 +173,7 @@ Turns this on or off for your gallery.
 
 **Off:** This feature is hidden or inactive.
 
-### Message shown instead
+### Blocked message
 
 Requires the **Image Guardian add-on**.
 
@@ -212,8 +188,6 @@ Turns this on or off for your gallery.
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
-
-### Harder measures
 
 ### Blur images when leaving the tab
 
@@ -243,8 +217,6 @@ Hiding the address serves every image through PHP, which is slower and skips you
 
 ## Image licensing
 
-### License & credit
-
 ### License
 
 Creative Commons or all-rights-reserved for this gallery.
@@ -272,8 +244,6 @@ Part of a premium plan or add-on.
 
 Company or copyright notice for this gallery.
 
-### Where it shows
-
 ### Under the gallery
 
 Part of a premium plan or add-on.
@@ -293,5 +263,25 @@ Shows the license badge and credit inside the lightbox.
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
+
+---
+
+## Pass Protect
+
+### Username
+
+Part of a premium plan or add-on.
+
+---
+
+## Watermark margin
+
+### Distance from the edge
+
+Part of a premium plan or add-on.
+
+Space from the edge of the image (px).
+
+**Range:** from 0 to 100.
 
 ---

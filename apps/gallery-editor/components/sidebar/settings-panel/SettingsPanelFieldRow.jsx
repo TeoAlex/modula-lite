@@ -1,8 +1,8 @@
 /**
  * One settings-panel hub row: label line (label, info tip, reset dot) and
- * the field's control from the shared kind mapping (`FieldControl`). The
- * toggle, select, segmented, colour and position rows only choose the layout
- * and how a change is written.
+ * the field's control from the shared kind mapping (`FieldControl`), laid
+ * out by the shared row rule (`fieldRowLayout`). The toggle, select,
+ * segmented, colour and position rows only choose how a change is written.
  */
 import { AdminUiScope } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
@@ -17,6 +17,7 @@ import {
 import { hostRowReset } from '../../../logic/settingsPanelSections';
 import FieldControl from '../../field/FieldControl';
 import { fieldControlId } from '../../field/fieldControlId';
+import { fieldRowLayout } from '../../field/fieldRowLayout';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
 import FieldHelpInfoTip from '../../schema/FieldHelpInfoTip';
 import SchemaFieldDirtyChrome from '../../schema/SchemaFieldDirtyChrome';
@@ -35,8 +36,7 @@ const asStored = (value) => value;
  * @param {Object}                            props
  * @param {string}                            props.groupKey
  * @param {Object}                            props.field
- * @param {'inline'|'stacked'}                props.layout            inline = label and control on one line; stacked = label above.
- * @param {(next: *, target: Object) => void} props.writeValue        Writes a change; receives `{ form, fieldName, field }`.
+ * @param {(next: *, target: Object) => void} props.writeValue       Writes a change; receives `{ form, fieldName, field }`.
  * @param {string}                            [props.labelId]         Row id.
  * @param {string}                            [props.className]       Row modifier.
  * @param {Object}                            [props.controlField]    Field given to the control (e.g. without help).
@@ -46,7 +46,6 @@ const asStored = (value) => value;
 export default function SettingsPanelFieldRow({
 	groupKey,
 	field,
-	layout,
 	writeValue,
 	labelId,
 	className = '',
@@ -112,7 +111,7 @@ export default function SettingsPanelFieldRow({
 							id={labelId}
 							className={[
 								'modula-settings-panel__field-row',
-								`is-${layout}`,
+								`is-${fieldRowLayout(field)}`,
 								className,
 							]
 								.filter(Boolean)

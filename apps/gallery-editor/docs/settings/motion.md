@@ -6,7 +6,7 @@ Hover effects, the cursor, and the effects that play as the gallery loads.
 
 ---
 
-## Apply overlay
+## Darken on hover
 
 When enabled, darkens the image on hover using the dim color below.
 
@@ -24,7 +24,7 @@ Tint and strength (alpha) used when Apply overlay is on.
 
 ---
 
-## Cursor icon
+## Cursor
 
 Cursor style when the pointer is over a gallery image.
 

@@ -6,7 +6,7 @@
 import { getGroupKeyFromGroupedPath } from '../../../data/formSchema';
 import SchemaFieldRow from '../../schema/SchemaFieldRow';
 import SettingsPanelColorRow from './SettingsPanelColorRow';
-import SettingsPanelEmbeddedField from './SettingsPanelEmbeddedField';
+import SettingsPanelGalleryTypeRow from './SettingsPanelGalleryTypeRow';
 import SettingsPanelPositionGridRow from './SettingsPanelPositionGridRow';
 import SettingsPanelSegmentedRow from './SettingsPanelSegmentedRow';
 import SettingsPanelSelectRow from './SettingsPanelSelectRow';
@@ -40,7 +40,7 @@ export default function SettingsPanelHubField({ field, dependentsReset }) {
 
 	if (field.groupedPath === GALLERY_TYPE_PATH) {
 		return (
-			<SettingsPanelEmbeddedField
+			<SettingsPanelGalleryTypeRow
 				groupKey={groupKey}
 				field={field}
 				labelId={labelId}

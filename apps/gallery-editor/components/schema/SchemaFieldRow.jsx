@@ -11,6 +11,7 @@ import { useGalleryTypeChangeContext } from '../../context/GalleryTypeChangeCont
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import FieldControl from '../field/FieldControl';
 import { fieldControlId } from '../field/fieldControlId';
+import { fieldRowLayout } from '../field/fieldRowLayout';
 import EditorUpsellBlurb from '../upsell/EditorUpsellBlurb';
 import GalleryTypeChangeConfirmModal from '../modals/GalleryTypeChangeConfirmModal';
 import FieldHelpInfoTip from './FieldHelpInfoTip';
@@ -37,7 +38,7 @@ import { hostRowReset } from '../../logic/settingsPanelSections';
  * @param {string}                                     props.groupKey
  * @param {Object}                                     props.field
  * @param {boolean}                                    props.disabled
- * @param {'default'|'inline'|'controlOnly'|'stacked'} [props.variant]            inline = cell inside a composite row; controlOnly = control without label (device tabs); stacked = label above control
+ * @param {'default'|'inline'|'controlOnly'|'stacked'} [props.variant]            inline = cell inside a composite row; controlOnly = control without label (device tabs); stacked = settings panel row, laid out by `fieldRowLayout`
  * @param {boolean}                                    [props.hierarchicalIndent] Child field under a collapsible group
  * @param {Object}                                     [props.dependentsReset]    Reset of the headless box under this field (settings panel)
  */
@@ -413,7 +414,7 @@ function SchemaFieldRowContent({
 						<div
 							className={`modula-settings-editor__field-row${
 								variant === 'stacked'
-									? ' modula-settings-editor__field-row--stacked'
+									? ` modula-settings-editor__field-row--stacked modula-settings-editor__field-row--layout-${fieldRowLayout(field)}`
 									: ''
 							}${
 								rowLocked

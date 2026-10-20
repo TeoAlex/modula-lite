@@ -4,7 +4,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useTakeoverSaveStatus } from 'editor-shell';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
-import { shouldUseMenuSelect } from '../../field/kinds/selectKind';
 import { getGalleryPreviewReduxStore } from '../../../utils/previewReduxStoreRef';
 import { seedTemplateContentBlocksForLayout } from '../../../logic/applyTemplateLayoutSideEffects';
 import SettingsPanelFieldRow from './SettingsPanelFieldRow';
@@ -25,8 +24,6 @@ export default function SettingsPanelSelectRow({
 	const editor = useModulaSettingsEditorConfig();
 	const queryClient = useQueryClient();
 	const { runPersistTask } = useTakeoverSaveStatus();
-	// Menu selects (gallery type, long lists) put the label above.
-	const stacked = shouldUseMenuSelect(field);
 
 	const fieldWithoutHelp = {
 		...field,
@@ -69,7 +66,6 @@ export default function SettingsPanelSelectRow({
 				labelId ||
 				`modula-settings-panel-select-${String(field?.groupedPath || 'field').replace(/[^a-z0-9.-]/gi, '-')}`
 			}
-			layout={stacked ? 'stacked' : 'inline'}
 			className="modula-settings-panel__select-row"
 			controlField={fieldWithoutHelp}
 			writeValue={writeSelect}

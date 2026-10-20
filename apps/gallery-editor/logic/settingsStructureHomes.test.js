@@ -169,7 +169,19 @@ describe('Settings structure homes after the canvas regrouping', () => {
 	it.each([
 		['style.customCss', 'css › hub'],
 		['style.borderRadius', 'layout › hub › style'],
-		['video.maxHeight', 'layout › hub'],
+		// Settings the canvas does not draw live in More settings (ticket 20).
+		['video.maxHeight', 'layout › more › general'],
+		['general.alignment', 'layout › more › general'],
+		['slider.syncingNavImageCrop', 'layout › more › general'],
+		['pagination.themeInheritControls', 'layout › more › general'],
+		['zoom.zoomOnHover', 'lightbox › more › links'],
+		['social.emailSubject', 'interaction › more › email'],
+		[
+			'passwordProtect.passwordProtectUsername',
+			'protection › more › password-more',
+		],
+		['watermark.watermarkMargin', 'protection › more › watermark-more'],
+		['video.showPlaylistScrollbar', 'video › more › playlist'],
 		['video.playlistPosition', 'video › hub'],
 		['video.showVideoIcon', 'video › hub'],
 		['video.videoIconColor', 'video › hub › play-icon'],

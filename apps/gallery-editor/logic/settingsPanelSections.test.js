@@ -63,6 +63,7 @@ describe('section reset', () => {
 			'comments.toggleComments',
 			'lightbox.doubleClick',
 			'lightbox.clickSlide',
+			'zoom.zoomOnHover',
 		]);
 	});
 

@@ -19,11 +19,6 @@ import {
 	stripRemovedImageFiltersFromCoreItems,
 } from '../../utils/syncImageFiltersWithGalleryFilterList';
 
-const FILTER_LIST_HELPER = __(
-	'The number is how many images carry that filter. Empty filters will not show up in the bar.',
-	'modula-best-grid-gallery'
-);
-
 /**
  * @param {unknown} value
  * @return {string[]}
@@ -143,10 +138,9 @@ export default function FilterNameListControl({
 		commit(list.filter((_, j) => j !== index));
 	};
 
-	const helperText =
-		typeof help === 'string' && help.trim() !== ''
-			? help
-			: FILTER_LIST_HELPER;
+	// The field's help lives in the row's ⓘ tip (canvas); only an explicit
+	// `help` shows under the chips.
+	const helperText = typeof help === 'string' ? help.trim() : '';
 
 	return (
 		<div className="modula-settings-editor__filter-name-list modula-settings-editor__filter-name-list--chips">
@@ -301,9 +295,11 @@ export default function FilterNameListControl({
 					{__('+ New filter', 'modula-best-grid-gallery')}
 				</Button>
 			) : null}
-			<p className="modula-settings-editor__filter-name-list-help">
-				{helperText}
-			</p>
+			{helperText ? (
+				<p className="modula-settings-editor__filter-name-list-help">
+					{helperText}
+				</p>
+			) : null}
 		</div>
 	);
 }

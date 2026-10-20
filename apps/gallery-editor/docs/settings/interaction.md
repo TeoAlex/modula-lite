@@ -20,8 +20,6 @@ Allows visitors to download images you permit. Configure sizes and buttons below
 
 Let visitors save images from your gallery.
 
-### What they can take
-
 ### Download one image
 
 Part of a premium plan or add-on.
@@ -41,8 +39,6 @@ Turns this on or off for your gallery.
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
-
-### The gallery button
 
 ### Label
 
@@ -68,8 +64,6 @@ Part of a premium plan or add-on.
 - **Right** — Use **Right**.
 - **Center** — Use **Center**.
 
-### How it looks
-
 ### Text
 
 Part of a premium plan or add-on.
@@ -92,15 +86,13 @@ Turns this on or off for your gallery.
 
 Part of a premium plan or add-on.
 
-### Name of the download
-
-### Built from
+### Zip file name
 
 Part of a premium plan or add-on.
 
 Type anything you like between the tokens — dashes, underscores, plain words.
 
-### How big the download is
+### Download size
 
 Part of a premium plan or add-on.
 
@@ -133,8 +125,6 @@ Begins with the comments panel minimized.
 ---
 
 ## Sharing
-
-### Where they can share
 
 ### X
 
@@ -184,21 +174,11 @@ Turns this on or off for your gallery.
 
 **Off:** This feature is hidden or inactive.
 
-### Email subject
-
-Default subject line for the email sharing action.
-
-### Email message
-
-Default body text when visitors share via email. You can use placeholders where supported.
-
-### How the buttons look
-
 ### Sharing style
 
 No network is on, so there is no bar to style.
 
-### Color
+### Icon color
 
 ### Icon size
 
@@ -212,12 +192,24 @@ Adds to the tappable area. Below 8px the buttons get hard to hit on a phone.
 
 **Range:** from 0 to 40.
 
-### Keep the bar folded until hover
+### Collapse on desktop
 
 Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
+
+---
+
+## Email
+
+### Email subject
+
+Default subject line for the email sharing action.
+
+### Email message
+
+Default body text when visitors share via email. You can use placeholders where supported.
 
 ---

@@ -1,5 +1,5 @@
 /**
- * Redesign settings panel — 3×3 position grid (label above).
+ * Redesign settings panel — 3×3 position grid (label | grid).
  */
 import { resolveHubV2FieldLabel } from '../../../constants/sidebarV2Meta';
 import SettingsPanelFieldRow from './SettingsPanelFieldRow';
@@ -33,7 +33,6 @@ export default function SettingsPanelPositionGridRow({
 			groupKey={groupKey}
 			field={field}
 			labelId={labelId}
-			layout="stacked"
 			className="modula-settings-panel__position-grid-row"
 			controlField={controlField}
 			toDisplayValue={valueOrSchemaDefault}

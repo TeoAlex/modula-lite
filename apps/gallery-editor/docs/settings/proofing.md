@@ -34,7 +34,7 @@ Maximum number of images a client may approve or select.
 
 **Range:** from 0 to 100.
 
-### Photographer notification email
+### Notify email
 
 Part of a premium plan or add-on.
 
@@ -50,13 +50,13 @@ Turns this on or off for your gallery.
 
 **Off:** This feature is hidden or inactive.
 
-### Login required message
+### Login message
 
 Part of a premium plan or add-on.
 
 Message when a user must log in to access proofing.
 
-### Gallery closed message
+### Closed message
 
 Part of a premium plan or add-on.
 

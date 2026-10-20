@@ -30,7 +30,6 @@
 	}
 
 	.modula-settings-editor__field-help,
-	.modula-settings-editor__segmented-enum-hint,
 	.modula-settings-editor__action-button-hint {
 		margin: 6px 0 0;
 		color: var(--modula-admin-ink-muted);
@@ -111,6 +110,12 @@
 .modula-admin-ui .modula-settings-editor__select-menu {
 	position: relative;
 	width: 100%;
+
+	// The trigger fills the menu's width, as a native select does.
+	> .modula-admin-popover-anchor {
+		display: flex;
+		width: 100%;
+	}
 }
 
 .modula-admin-ui .modula-settings-editor__select-menu-trigger {

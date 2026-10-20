@@ -10,7 +10,7 @@ Control gallery structure, spacing, captions, responsive behavior, speed, and pr
 
 Pick the overall layout for this gallery. The options below change depending on what you select here.
 
-### How the gallery is arranged
+### Type
 
 Chooses the overall layout style — masonry grid, uniform tiles, slider, story, video player, and more.
 
@@ -168,7 +168,7 @@ Adds variety to tile sizes in Creative gallery. Higher values mean more uneven s
 
 ---
 
-## How messy it looks
+## Randomness factor
 
 Controls packery-style tile splits plus tilt and scatter strength for polaroid prints (0 = no variation).
 
@@ -176,7 +176,7 @@ Controls packery-style tile splits plus tilt and scatter strength for polaroid p
 
 ---
 
-## How much prints can tilt
+## Tilt ratio
 
 Each print tilts left or right up to this amount (stable per image, not random on every refresh).
 
@@ -184,7 +184,7 @@ Each print tilts left or right up to this amount (stable per image, not random o
 
 ---
 
-## Same size for every print
+## Same size for each
 
 Use equal portrait slots in a simple grid instead of variable packery tiles (same print size for every image).
 
@@ -222,7 +222,7 @@ CSS color or gradient used by the parallax overlay.
 
 ---
 
-## How strong the scroll effect is
+## Scroll effect
 
 Controls drift intensity and speed profile for parallax columns.
 
@@ -318,18 +318,6 @@ Show a synced strip of thumbnails with the main slider.
 
 Size of thumbnails in the strip. Choose Custom to set width and height below.
 
-### Width and height
-
-Used when Thumbnail image size is Custom. “Crop to dimensions” applies to the thumbnail strip.
-
-### Crop thumbnails to fit
-
-When on, thumbnails are cropped to the exact width and height above.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
 ### Visible thumbnails
 
 How many thumbnails show at once (0 uses default).
@@ -396,27 +384,9 @@ Milliseconds between advances when autoplay is on.
 
 ---
 
-## How wide the gallery is
+## Gallery width
 
 How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.
-
----
-
-## Alignment
-
-Where the gallery sits when it is narrower than the content area: Left, Center, or Right. Gutenberg or shortcode alignment overrides this when set.
-
-**Options:**
-
-- **Left** — Use **Left**.
-- **Center** — Use **Center**.
-- **Right** — Use **Right**.
-
----
-
-## Max height
-
-Caps player and playlist height together. Prefer vh for viewport fit, or px for a fixed cap. With playlist below, the player shrinks so thumbs stay visible. Edited under Layout → Gallery layout when Gallery type is **Video** (not on the Video hub).
 
 ---
 
@@ -592,12 +562,6 @@ Lets visitors drag the track to move slides.
 
 ---
 
-## What happens when a slide is clicked
-
-Opening a slide can launch the lightbox instead of staying in the slider.
-
----
-
 ## Space between photos
 
 White space between photos, in pixels. Lower values pull photos closer together.
@@ -614,7 +578,7 @@ Scale of the active (center) photo compared with its neighbors.
 
 ---
 
-## Where the active photo sits
+## Active photo position
 
 Infinite showcase always keeps the focus centered. This applies only when a single photo is shown.
 
@@ -622,16 +586,6 @@ Infinite showcase always keeps the focus centered. This applies only when a sing
 
 - **Dead center** — Use **Dead center**.
 - **Slightly left** — Use **Slightly left**.
-
----
-
-## When a photo is clicked
-
-**Options:**
-
-- **Open its link** — Use **Open its link**.
-- **Open lightbox** — Use **Open lightbox**.
-- **Do nothing** — Use **Do nothing**.
 
 ---
 
@@ -648,8 +602,6 @@ On small screens, focus one photo with light peeks and skip the large center sca
 ## Style
 
 Borders, shadows, rounded corners, and optional custom CSS.
-
-### Frame
 
 ### Rounded corners
 
@@ -675,7 +627,9 @@ How far the shadow spreads under each tile.
 
 ---
 
-## Adapt to screen size
+## Responsive
+
+How many columns (or slides) show on tablets and phones.
 
 Uses different column or slide counts on tablets and phones. For Polaroid with Uniform size on, tablet/mobile columns come from this panel; desktop uses Uniform columns.
 
@@ -853,7 +807,7 @@ When thumbnails are too small, show title and caption in a popover (hover on des
 
 **Off:** This feature is hidden or inactive.
 
-### Use bubble when smaller than
+### When smaller than
 
 Tiles shorter than this size (shortest side, in pixels) use the caption popover. Lower the value to keep inline captions on denser grids.
 
@@ -881,19 +835,9 @@ Padding around the title and caption text when they are shown below the image.
 
 **Range:** from 0 to 48.
 
-### On mobile
-
-### Copy caption on double-tap
-
-When the lightbox shows the image caption, visitors on phones and tablets can copy it with a double-tap.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
 ---
 
-## Different order on every visit
+## Randomize images
 
 Shows images in a random order every time someone loads the page.
 
@@ -903,7 +847,11 @@ Shows images in a random order every time someone loads the page.
 
 ---
 
-## Split into pages
+## Pagination
+
+Split large galleries into pages, or load more images as visitors scroll.
+
+*Hidden for Slider, Story, Parallax masonry, and Video galleries.*
 
 Splits the gallery into pages instead of showing every image at once.
 
@@ -927,7 +875,7 @@ Part of a premium plan or add-on.
 
 Maximum images per page on mobile. Use 0 to match desktop (defaults to 12 when Pagination is on).
 
-### Load more as you scroll
+### Infinite scroll
 
 Part of a premium plan or add-on.
 
@@ -963,7 +911,7 @@ Part of a premium plan or add-on.
 
 Part of a premium plan or add-on.
 
-### Where the controls sit
+### Controls position
 
 Part of a premium plan or add-on.
 
@@ -974,6 +922,56 @@ Where pagination controls appear relative to the gallery.
 - **Left** — Use **Left**.
 - **Center** — Use **Center**.
 - **Right** — Use **Right**.
+
+---
+
+## General
+
+### Alignment
+
+Where the gallery sits when it is narrower than the content area: Left, Center, or Right. Gutenberg or shortcode alignment overrides this when set.
+
+**Options:**
+
+- **Left** — Use **Left**.
+- **Center** — Use **Center**.
+- **Right** — Use **Right**.
+
+### Max height
+
+Caps player and playlist height together. Prefer vh for viewport fit, or px for a fixed cap. With playlist below, the player shrinks so thumbs stay visible. Edited under Layout → Gallery layout when Gallery type is **Video** (not on the Video hub).
+
+### What happens when a slide is clicked
+
+Opening a slide can launch the lightbox instead of staying in the slider.
+
+### When a photo is clicked
+
+**Options:**
+
+- **Open its link** — Use **Open its link**.
+- **Open lightbox** — Use **Open lightbox**.
+- **Do nothing** — Use **Do nothing**.
+
+### Width and height
+
+Used when Thumbnail image size is Custom. “Crop to dimensions” applies to the thumbnail strip.
+
+### Crop thumbnails to fit
+
+When on, thumbnails are cropped to the exact width and height above.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Copy caption on double-tap
+
+When the lightbox shows the image caption, visitors on phones and tablets can copy it with a double-tap.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
 
 ### Let the theme style pagination and filters
 

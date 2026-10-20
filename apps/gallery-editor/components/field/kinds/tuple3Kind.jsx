@@ -8,6 +8,7 @@ import { __ } from '@wordpress/i18n';
 import { Range } from 'admin-ui';
 import DeviceSwitch, { DEVICE_KEYS, deviceLabel } from '../DeviceSwitch';
 import { ControlHelp, describedByHelp } from './ControlHelp';
+import { rangeUnit } from './rangeKind';
 
 /**
  * @param {Object} control
@@ -112,6 +113,7 @@ function Tuple3DeviceControl({
 				min={min}
 				max={max}
 				step={step}
+				unit={rangeUnit(control)}
 				disabled={disabled}
 				aria-describedby={describedByHelp(controlId, help)}
 			/>
