@@ -2,6 +2,8 @@
  * Settings panel sections (hub boxes and "More settings" accordions): how a
  * section is keyed, whether it is open or locked, and which fields it resets.
  */
+import { __ } from '@wordpress/i18n';
+import { GROUP_LABELS } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
 import { evaluateWhen } from './fieldVisibility';
@@ -20,6 +22,25 @@ import { isPresentationOnlyField } from './settingsFieldDefault';
  */
 export function buildSectionKey(parentKey, entry) {
 	return `${parentKey}/${entry.id}`;
+}
+
+/**
+ * @param {Object}                 section     Navigation `drill`.
+ * @param {Record<string, string>} groupLabels Group labels from the editor config.
+ * @return {string} The section header's title.
+ */
+export function resolveSectionTitle(section, groupLabels) {
+	if (typeof section.label === 'string' && section.label.trim() !== '') {
+		return section.label;
+	}
+	if (typeof section.group === 'string') {
+		return (
+			groupLabels[section.group] ||
+			GROUP_LABELS[section.group] ||
+			section.group
+		);
+	}
+	return __('Options', 'modula-best-grid-gallery');
 }
 
 /**
@@ -71,7 +92,7 @@ export function isSectionLocked(section, editor) {
  * @return {boolean} Whether the navigation shows the field. Schema rules
  *                   (gallery type, Lite) apply later, per field.
  */
-function isFieldEntryShown(entry, values) {
+export function isFieldEntryShown(entry, values) {
 	return !entry.visibleWhen || evaluateWhen(entry.visibleWhen, values);
 }
 

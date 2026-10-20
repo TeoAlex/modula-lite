@@ -79,6 +79,17 @@ export function tokenizeQuery(q) {
 }
 
 /**
+ * Every query word appears somewhere in the blob, in any order.
+ *
+ * @param {string}   searchBlob Lowercase text (`normalizeBlob`).
+ * @param {string[]} tokens     From {@link tokenizeQuery}.
+ * @return {boolean} Whether the blob matches.
+ */
+export function matchesQueryTokens(searchBlob, tokens) {
+	return tokens.every((t) => searchBlob.includes(t));
+}
+
+/**
  * @param {import('./settingsCommandPaletteEntries').PaletteIndexEntry[]} entries
  * @param {string}                                                        query
  * @return {import('./settingsCommandPaletteEntries').PaletteIndexEntry[]}
@@ -88,5 +99,5 @@ export function searchPaletteEntries(entries, query) {
 	if (tokens.length === 0) {
 		return entries;
 	}
-	return entries.filter((e) => tokens.every((t) => e.searchBlob.includes(t)));
+	return entries.filter((e) => matchesQueryTokens(e.searchBlob, tokens));
 }
