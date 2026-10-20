@@ -75,43 +75,12 @@
 
 	/* Compact density: field labels step down from the 14px settings-row default. */
 	.modula-settings-editor__field-label,
-	.modula-settings-editor__inline-field-label,
-	.modula-ui-settings-row__label {
+	.modula-settings-editor__inline-field-label {
 		overflow-wrap: anywhere;
 		hyphens: auto;
 		font-size: 13px;
 		font-weight: 500;
 		line-height: 1.4;
-	}
-
-	/*
-	 * Reserve the switch/end column: base SettingsRow uses a 32px end track,
-	 * but status toggles are wider — use auto so labels cannot paint over them.
-	 * Keep align-items: center here so DirtyMark (top: 50%) stays on the label
-	 * midline for drill rows; toggles opt into start below.
-	 */
-	.modula-ui-settings-row {
-		grid-template-columns: minmax(0, 1fr) auto;
-	}
-
-	.modula-ui-settings-row__copy {
-		flex-wrap: nowrap;
-		min-width: 0;
-	}
-
-	.modula-ui-settings-row__label-cluster {
-		flex: 1 1 auto;
-		min-width: 0;
-		width: 100%;
-	}
-
-	.modula-ui-settings-row__label {
-		min-width: 0;
-		max-width: 100%;
-	}
-
-	.modula-ui-settings-row__end {
-		flex-shrink: 0;
 	}
 }
 
@@ -296,7 +265,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 		column-gap: $mod-space-16;
 		row-gap: 0;
 		align-items: start;
-		/* Match hub `.modula-ui-settings-row` — 52px / 12×20, not the airy 20/16 stack. */
+		/* Match the hub rows — 52px / 12×20, not the airy 20/16 stack. */
 		box-sizing: border-box;
 		min-height: 52px;
 		padding: $mod-space-12 $mod-se-gut;
@@ -652,7 +621,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 	> :last-child {
 		border-bottom: none;
 
-		.modula-ui-settings-row,
 		.modula-settings-panel__exit-row {
 			border-bottom: none;
 		}
@@ -732,13 +700,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 	padding-left: $mod-se-gut;
 	padding-right: $mod-se-gut;
 
-	.modula-ui-settings-row__end {
-		width: auto;
-		min-width: 0;
-		height: auto;
-		justify-content: flex-end;
-	}
-
 	.modula-settings-editor__color-swatch-btn--chip {
 		max-width: 100%;
 	}
@@ -747,18 +708,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 .modula-settings-panel__segmented-row {
 	padding-left: $mod-se-gut;
 	padding-right: $mod-se-gut;
-
-	.modula-ui-settings-row__end {
-		width: auto;
-		min-width: 0;
-		height: auto;
-		justify-content: flex-end;
-		flex: 1 1 auto;
-	}
-
-	.modula-ui-segmented {
-		max-width: 100%;
-	}
 }
 
 .modula-settings-panel__segmented-row--stacked {
@@ -768,10 +717,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 	gap: $mod-space-8;
 	padding: $mod-space-12 $mod-se-gut;
 	border-bottom: 1px solid var(--mod-se-line);
-
-	.modula-ui-segmented {
-		width: 100%;
-	}
 }
 
 .modula-settings-panel__segmented-row-label {
@@ -785,19 +730,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 .modula-settings-panel__select-row {
 	padding-left: $mod-se-gut;
 	padding-right: $mod-se-gut;
-
-	.modula-ui-settings-row__end {
-		width: auto;
-		min-width: 0;
-		max-width: 60%;
-		height: auto;
-		justify-content: flex-end;
-	}
-
-	.modula-ui-select {
-		width: 100%;
-		min-width: 140px;
-	}
 }
 
 .modula-settings-panel__select-row--stacked {
@@ -807,10 +739,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 	gap: $mod-space-8;
 	padding: $mod-space-12 $mod-se-gut;
 	border-bottom: 1px solid var(--mod-se-line);
-
-	.modula-ui-menu-select {
-		width: 100%;
-	}
 }
 
 .modula-settings-panel__hover-preset-block {

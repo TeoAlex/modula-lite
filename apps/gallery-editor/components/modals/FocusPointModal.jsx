@@ -19,8 +19,9 @@ import { Button, Notice, ToggleControl } from '@wordpress/components';
 import { crop as cropIcon } from '@wordpress/icons';
 import Cropper from 'react-easy-crop';
 import { useSelector, useStore } from 'react-redux';
-import { Button as SharedButton } from 'shared-ui';
+import { Button as AdminButton } from 'admin-ui';
 import {
+	AdminUiScope,
 	GalleryModal,
 	SettingsPanelHeader,
 	useTakeoverSaveStatus,
@@ -480,42 +481,36 @@ export default function FocusPointModal({
 					<div className="modula-settings-panel__scroll modula-gallery-item-focus-panel__scroll modula-focus-point-modal__content">
 						{focusBody}
 					</div>
-					<div className="modula-gallery-item-focus-panel__footer">
-						<SharedButton
-							variant="ghost"
-							mini
-							disabled={!previewSrc || busy || !item}
-							onClick={() => clearMutation.mutate()}
-						>
-							{__('Reset crop', 'modula-best-grid-gallery')}
-						</SharedButton>
-						<div className="modula-gallery-item-focus-panel__footer-end">
-							<SharedButton
-								variant="ghost"
-								mini
-								disabled={busy}
-								onClick={onClose}
-							>
-								{__('Cancel', 'modula-best-grid-gallery')}
-							</SharedButton>
-							<SharedButton
-								variant="primary"
-								mini
+					<AdminUiScope>
+						<div className="modula-gallery-item-focus-panel__footer">
+							<AdminButton
 								disabled={!previewSrc || busy || !item}
-								onClick={handleApplyClick}
+								onClick={() => clearMutation.mutate()}
 							>
-								{saveMutation.isPending
-									? __(
-											'Applying…',
-											'modula-best-grid-gallery'
-										)
-									: __(
-											'Apply crop',
-											'modula-best-grid-gallery'
-										)}
-							</SharedButton>
+								{__('Reset crop', 'modula-best-grid-gallery')}
+							</AdminButton>
+							<div className="modula-gallery-item-focus-panel__footer-end">
+								<AdminButton disabled={busy} onClick={onClose}>
+									{__('Cancel', 'modula-best-grid-gallery')}
+								</AdminButton>
+								<AdminButton
+									variant="primary"
+									disabled={!previewSrc || busy || !item}
+									onClick={handleApplyClick}
+								>
+									{saveMutation.isPending
+										? __(
+												'Applying…',
+												'modula-best-grid-gallery'
+											)
+										: __(
+												'Apply crop',
+												'modula-best-grid-gallery'
+											)}
+								</AdminButton>
+							</div>
 						</div>
-					</div>
+					</AdminUiScope>
 				</div>
 				{letterboxConfirm}
 			</>

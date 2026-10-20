@@ -3,7 +3,6 @@
 @use 'shared/app-accent-vars';
 @use 'shared/mod-ui-bridge';
 @use '../../editor-shell/styles/appearance-menu';
-@use '../../shared-ui/styles';
 // Settings fields render on admin-ui (ADR 0050), in both editor modes.
 @use '../../admin-ui/styles' as admin-ui;
 @use 'hub-list-icons';

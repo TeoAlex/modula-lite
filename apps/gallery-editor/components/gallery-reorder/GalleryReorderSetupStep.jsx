@@ -3,8 +3,8 @@
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { Notice } from '@wordpress/components';
-import { ActionRow, Button, SectionHeading, StatePill } from 'shared-ui';
-import { SettingsPanelHeader } from 'editor-shell';
+import { Button, PlanBadge } from 'admin-ui';
+import { AdminUiScope, SettingsPanelHeader } from 'editor-shell';
 import { gateLockHint } from '../../logic/proGateLock';
 import PreviewUploadPositionSegment, {
 	PREVIEW_UPLOAD_POSITION_FIELD,
@@ -61,9 +61,9 @@ export default function GalleryReorderSetupStep({
 			<div className="modula-settings-panel__scroll modula-gallery-reorder-sidebar__scroll">
 				<div className="modula-gallery-takeover__reorder-body modula-gallery-takeover__reorder-body--setup">
 					<section className="modula-gallery-takeover__reorder-setup-block">
-						<SectionHeading className="modula-gallery-takeover__reorder-setup-title">
+						<h3 className="modula-gallery-takeover__reorder-setup-title">
 							{__('New images', 'modula-best-grid-gallery')}
-						</SectionHeading>
+						</h3>
 						<div className="modula-gallery-takeover__reorder-setup-body">
 							<form.Field name={PREVIEW_UPLOAD_POSITION_FIELD}>
 								{(fieldApi) => (
@@ -78,9 +78,9 @@ export default function GalleryReorderSetupStep({
 						</div>
 					</section>
 					<section className="modula-gallery-takeover__reorder-setup-block">
-						<SectionHeading className="modula-gallery-takeover__reorder-setup-title">
+						<h3 className="modula-gallery-takeover__reorder-setup-title">
 							{__('Sort by', 'modula-best-grid-gallery')}
-						</SectionHeading>
+						</h3>
 						<div className="modula-gallery-takeover__reorder-setup-body">
 							<ul
 								className="modula-gallery-takeover__reorder-setup-sort-list"
@@ -140,12 +140,15 @@ export default function GalleryReorderSetupStep({
 														{row.label}
 													</span>
 													{showProBadge ? (
-														<StatePill>
-															{__(
-																'Pro',
-																'modula-best-grid-gallery'
-															)}
-														</StatePill>
+														<AdminUiScope>
+															<PlanBadge
+																plan={__(
+																	'PRO',
+																	'modula-best-grid-gallery'
+																)}
+																tone="outline"
+															/>
+														</AdminUiScope>
 													) : null}
 												</span>
 											</button>
@@ -155,29 +158,29 @@ export default function GalleryReorderSetupStep({
 							</ul>
 							{pro && galleryId && currentMode === 'manual' ? (
 								<p className="modula-gallery-takeover__reorder-setup-manual-cta">
-									<Button
-										type="button"
-										variant="panel"
-										onClick={onOpenManualReorder}
-									>
-										{__(
-											'Open drag-and-drop reorder',
-											'modula-best-grid-gallery'
-										)}
-									</Button>
+									<AdminUiScope>
+										<Button onClick={onOpenManualReorder}>
+											{__(
+												'Open drag-and-drop reorder',
+												'modula-best-grid-gallery'
+											)}
+										</Button>
+									</AdminUiScope>
 								</p>
 							) : null}
 						</div>
 					</section>
 				</div>
 			</div>
-			<footer className="modula-gallery-reorder-sidebar__foot">
-				<ActionRow>
-					<Button type="button" variant="ghost" onClick={closePanel}>
-						{__('Close', 'modula-best-grid-gallery')}
-					</Button>
-				</ActionRow>
-			</footer>
+			<AdminUiScope>
+				<footer className="modula-gallery-reorder-sidebar__foot">
+					<div className="modula-gallery-reorder-sidebar__actions">
+						<Button onClick={closePanel}>
+							{__('Close', 'modula-best-grid-gallery')}
+						</Button>
+					</div>
+				</footer>
+			</AdminUiScope>
 		</div>
 	);
 }

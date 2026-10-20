@@ -64,11 +64,6 @@
 	.modula-settings-editor__field-label {
 		color: var(--mod-se-chrome-ink-secondary);
 	}
-
-	/* Help-tip wraps SettingsRow copy in field-label; keep row ink, not metabox secondary. */
-	.modula-ui-settings-row .modula-settings-editor__field-label {
-		color: inherit;
-	}
 }
 
 .components-button.modula-settings-editor__appearance-toggle svg {

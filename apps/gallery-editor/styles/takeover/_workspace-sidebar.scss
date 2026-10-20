@@ -17,11 +17,11 @@
 }
 
 /*
- * Legacy class kept as an alias host wrapper. Prefer shared-ui
- * `AuxiliaryPanel` (`.modula-ui-auxiliary-panel`) in new shells.
+ * Legacy class kept as an alias host wrapper. Prefer editor-shell's
+ * `AuxiliaryPanel` (`.modula-takeover__aux-panel`) in new shells.
  */
 .modula-gallery-takeover__aux-panel {
-	/* When still used as a raw div, match shared-ui shell sizing. */
+	/* When still used as a raw div, match the shell's sizing. */
 	flex: 0 0 min(320px, 36vw);
 	width: min(320px, 36vw);
 	max-width: 420px;

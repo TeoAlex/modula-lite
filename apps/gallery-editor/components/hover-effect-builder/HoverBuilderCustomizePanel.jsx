@@ -1,9 +1,16 @@
 import { __, sprintf } from '@wordpress/i18n';
-import { ActionRow, Button, SettingsRow, Switch } from 'shared-ui';
+import { Button, SettingsRow, Toggle } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import HoverBuilderMotionSection from './HoverBuilderMotionSection';
 import HoverBuilderPresetJsonSection from './HoverBuilderPresetJsonSection';
 
 const OVERLAY_SLOT_IDS = ['title', 'caption', 'social'];
+
+/**
+ * @param {string} slotId
+ * @return {string} Id of the slot's link toggle; one builder is open at a time.
+ */
+const linkToggleId = (slotId) => `modula-hover-builder-link-${slotId}`;
 
 /**
  * @param {{
@@ -76,15 +83,17 @@ export default function HoverBuilderCustomizePanel({
 							)}
 						</p>
 						<div className="modula-settings-editor__editor-upsell-actions">
-							<Button
-								variant="primary"
-								href={upgradeUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="modula-settings-editor__editor-upsell-btn modula-settings-editor__editor-upsell-btn--primary"
-							>
-								{__('Get Pro', 'modula-best-grid-gallery')}
-							</Button>
+							<AdminUiScope>
+								<Button
+									variant="primary"
+									href={upgradeUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="modula-settings-editor__editor-upsell-btn modula-settings-editor__editor-upsell-btn--primary"
+								>
+									{__('Get Pro', 'modula-best-grid-gallery')}
+								</Button>
+							</AdminUiScope>
 						</div>
 					</div>
 				</div>
@@ -210,11 +219,10 @@ export default function HoverBuilderCustomizePanel({
 									</span>
 								</div>
 							) : null}
-							<div className="modula-gallery-takeover__hover-builder-link-overlay-actions">
-								<ActionRow>
+							<AdminUiScope>
+								<div className="modula-gallery-takeover__hover-builder-link-overlay-actions">
 									<Button
-										type="button"
-										variant="plain"
+										variant="ghost"
 										onClick={selectAllLinkedSlots}
 									>
 										{__(
@@ -223,8 +231,7 @@ export default function HoverBuilderCustomizePanel({
 										)}
 									</Button>
 									<Button
-										type="button"
-										variant="plain"
+										variant="ghost"
 										onClick={clearLinkedSlots}
 										disabled={
 											linkedOverlaySlots.length === 0
@@ -235,29 +242,28 @@ export default function HoverBuilderCustomizePanel({
 											'modula-best-grid-gallery'
 										)}
 									</Button>
-								</ActionRow>
-							</div>
-							<div className="modula-gallery-takeover__hover-builder-link-fields">
-								{OVERLAY_SLOT_IDS.map((slotId) => (
-									<SettingsRow
-										key={slotId}
-										className="modula-gallery-takeover__hover-builder-link-row"
-										label={slotLabels[slotId]}
-										end={
-											<Switch
+								</div>
+								<div className="modula-gallery-takeover__hover-builder-link-fields">
+									{OVERLAY_SLOT_IDS.map((slotId) => (
+										<SettingsRow
+											key={slotId}
+											label={slotLabels[slotId]}
+											controlId={linkToggleId(slotId)}
+										>
+											<Toggle
+												id={linkToggleId(slotId)}
 												checked={isSlotLinked(slotId)}
-												showStatus
 												onChange={(next) =>
 													toggleLinkedSlot(
 														slotId,
-														!!next
+														next
 													)
 												}
 											/>
-										}
-									/>
-								))}
-							</div>
+										</SettingsRow>
+									))}
+								</div>
+							</AdminUiScope>
 						</div>
 					</section>
 

@@ -1,6 +1,8 @@
 import { useId } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { FieldStack, Select, Slider } from 'shared-ui';
+import { Range, SettingsRow } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
+import SelectMenuControl from '../field/SelectMenuControl';
 import { FieldValidationError } from '../form-field-auxiliary/shared';
 
 const CARD_OPTIONS = [
@@ -71,6 +73,59 @@ function motionSectionHeading(target) {
 		return __('Tile animation', 'modula-best-grid-gallery');
 	}
 	return __('Layer animation', 'modula-best-grid-gallery');
+}
+
+/**
+ * A menu select under its label, like every select in the panel (ticket 21).
+ * The trigger is a button, which a `<label>` cannot name, so the label is a
+ * span and the menu select names itself.
+ *
+ * @param {Object}                              props
+ * @param {string}                              props.id
+ * @param {string}                              props.label
+ * @param {string}                              props.value
+ * @param {{ value: string, label: string }[]} props.options
+ * @param {Function}                            props.onChange Receives the option value.
+ */
+function MotionSelectField({ id, label, value, options, onChange }) {
+	return (
+		<SettingsRow label={label} controlId={id} labelElement="span" stacked>
+			<SelectMenuControl
+				id={id}
+				label={label}
+				value={value}
+				groups={[{ id: 'default', options }]}
+				onChange={onChange}
+			/>
+		</SettingsRow>
+	);
+}
+
+/**
+ * A timing slider under its label.
+ *
+ * @param {Object}   props
+ * @param {string}   props.id
+ * @param {string}   props.label
+ * @param {number}   props.value
+ * @param {Function} props.onChange Receives the number.
+ * @param {number}   props.min
+ * @param {number}   props.max
+ * @param {number}   props.step
+ */
+function MotionRangeField({ id, label, value, onChange, min, max, step }) {
+	return (
+		<SettingsRow label={label} controlId={id} stacked>
+			<Range
+				id={id}
+				value={value}
+				onChange={onChange}
+				min={min}
+				max={max}
+				step={step}
+			/>
+		</SettingsRow>
+	);
 }
 
 /**
@@ -257,35 +312,29 @@ export default function HoverBuilderMotionSection({
 											</span>
 										</div>
 									) : null}
-									<FieldStack
-										label={sprintf(
-											/* translators: %s: selected layer name */
-											__(
-												'Preset for %s',
-												'modula-best-grid-gallery'
-											),
-											selectedTargetLabel
-										)}
-										htmlFor={presetFieldId}
-									>
-										<Select
+									<AdminUiScope>
+										<MotionSelectField
 											id={presetFieldId}
+											label={sprintf(
+												/* translators: %s: selected layer name */
+												__(
+													'Preset for %s',
+													'modula-best-grid-gallery'
+												),
+												selectedTargetLabel
+											)}
 											value={currentValue}
 											options={motionOptions}
 											onChange={applyMotionValue}
 										/>
-									</FieldStack>
-									{selectedTarget === 'card' ? (
-										<>
-											<FieldStack
-												label={__(
-													'Graphic element',
-													'modula-best-grid-gallery'
-												)}
-												htmlFor={graphicFieldId}
-											>
-												<Select
+										{selectedTarget === 'card' ? (
+											<>
+												<MotionSelectField
 													id={graphicFieldId}
+													label={__(
+														'Graphic element',
+														'modula-best-grid-gallery'
+													)}
 													value={
 														builder.graphicElement ||
 														'none'
@@ -302,20 +351,14 @@ export default function HoverBuilderMotionSection({
 														)
 													}
 												/>
-											</FieldStack>
-											<FieldStack
-												label={__(
-													'Graphic visibility',
-													'modula-best-grid-gallery'
-												)}
-												htmlFor={
-													graphicVisibilityFieldId
-												}
-											>
-												<Select
+												<MotionSelectField
 													id={
 														graphicVisibilityFieldId
 													}
+													label={__(
+														'Graphic visibility',
+														'modula-best-grid-gallery'
+													)}
 													value={
 														builder.graphicVisibility ||
 														'on-hover'
@@ -336,33 +379,25 @@ export default function HoverBuilderMotionSection({
 														)
 													}
 												/>
-											</FieldStack>
-										</>
-									) : (
-										<FieldStack
-											label={__(
-												'Layer visibility',
-												'modula-best-grid-gallery'
-											)}
-											htmlFor={visibilityFieldId}
-										>
-											<Select
+											</>
+										) : (
+											<MotionSelectField
 												id={visibilityFieldId}
+												label={__(
+													'Layer visibility',
+													'modula-best-grid-gallery'
+												)}
 												value={visibilityValue}
 												options={VISIBILITY_OPTIONS}
 												onChange={applyVisibilityValue}
 											/>
-										</FieldStack>
-									)}
-									<FieldStack
-										label={__(
-											'Duration (ms)',
-											'modula-best-grid-gallery'
 										)}
-										htmlFor={durationFieldId}
-									>
-										<Slider
+										<MotionRangeField
 											id={durationFieldId}
+											label={__(
+												'Duration (ms)',
+												'modula-best-grid-gallery'
+											)}
 											value={durationValue}
 											onChange={(next) =>
 												applyTimingValue(
@@ -377,16 +412,12 @@ export default function HoverBuilderMotionSection({
 											max={1200}
 											step={10}
 										/>
-									</FieldStack>
-									<FieldStack
-										label={__(
-											'Base delay (ms)',
-											'modula-best-grid-gallery'
-										)}
-										htmlFor={delayFieldId}
-									>
-										<Slider
+										<MotionRangeField
 											id={delayFieldId}
+											label={__(
+												'Base delay (ms)',
+												'modula-best-grid-gallery'
+											)}
 											value={delayValue}
 											onChange={(next) =>
 												applyTimingValue(
@@ -401,17 +432,13 @@ export default function HoverBuilderMotionSection({
 											max={600}
 											step={10}
 										/>
-									</FieldStack>
-									{isCardTarget ? null : (
-										<FieldStack
-											label={__(
-												'Layer stagger (ms)',
-												'modula-best-grid-gallery'
-											)}
-											htmlFor={staggerFieldId}
-										>
-											<Slider
+										{isCardTarget ? null : (
+											<MotionRangeField
 												id={staggerFieldId}
+												label={__(
+													'Layer stagger (ms)',
+													'modula-best-grid-gallery'
+												)}
 												value={staggerValue}
 												onChange={(next) =>
 													applyTimingValue(
@@ -426,8 +453,8 @@ export default function HoverBuilderMotionSection({
 												max={300}
 												step={5}
 											/>
-										</FieldStack>
-									)}
+										)}
+									</AdminUiScope>
 									<FieldValidationError
 										fieldApi={builderField}
 									/>

@@ -5,10 +5,10 @@
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button } from 'shared-ui';
+import { Button } from 'admin-ui';
 import { Notice, Spinner } from '@wordpress/components';
 import { Icon, drawerRight, listView } from '@wordpress/icons';
-import { useTakeoverSaveStatus } from 'editor-shell';
+import { AdminUiScope, useTakeoverSaveStatus } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useInvalidateGalleryBootstrap } from '../../hooks/useInvalidateGalleryBootstrap';
 import { ExtensionImportHostProvider } from '../../platform/ExtensionImportHostContext';
@@ -135,45 +135,51 @@ export default function GalleryTakeoverPreviewChrome({
 						<div className="modula-gallery-takeover__preview-chrome-main">
 							<div className="modula-gallery-takeover__preview-chrome-left">
 								{editor.isPro ? (
-									<Button
-										type="button"
-										variant="ghost"
-										className="modula-gallery-takeover__preview-action modula-gallery-takeover__preview-action--ghost"
-										disabled={!galleryId}
-										onClick={() => {
-											if (!galleryId) {
-												return;
+									<AdminUiScope>
+										<Button
+											className="modula-gallery-takeover__preview-action modula-gallery-takeover__preview-action--ghost"
+											icon={
+												<Icon
+													icon={listView}
+													size={18}
+												/>
 											}
-											itemEdit?.close();
-											reorderSidebar?.open();
-										}}
-									>
-										<Icon icon={listView} size={18} />
-										{__(
-											'Reorder images',
-											'modula-best-grid-gallery'
-										)}
-									</Button>
-								) : null}
-								{editor.isPro ? (
-									<Button
-										type="button"
-										variant="ghost"
-										className="modula-gallery-takeover__preview-action modula-gallery-takeover__preview-action--ghost"
-										disabled={!galleryId}
-										onClick={() => {
-											if (!galleryId) {
-												return;
+											disabled={!galleryId}
+											onClick={() => {
+												if (!galleryId) {
+													return;
+												}
+												itemEdit?.close();
+												reorderSidebar?.open();
+											}}
+										>
+											{__(
+												'Reorder images',
+												'modula-best-grid-gallery'
+											)}
+										</Button>
+										<Button
+											className="modula-gallery-takeover__preview-action modula-gallery-takeover__preview-action--ghost"
+											icon={
+												<Icon
+													icon={drawerRight}
+													size={18}
+												/>
 											}
-											openBulkEdit();
-										}}
-									>
-										<Icon icon={drawerRight} size={18} />
-										{__(
-											'Bulk edit',
-											'modula-best-grid-gallery'
-										)}
-									</Button>
+											disabled={!galleryId}
+											onClick={() => {
+												if (!galleryId) {
+													return;
+												}
+												openBulkEdit();
+											}}
+										>
+											{__(
+												'Bulk edit',
+												'modula-best-grid-gallery'
+											)}
+										</Button>
+									</AdminUiScope>
 								) : null}
 								{editor.takeover ? (
 									<PreviewCustomGridZoomControls

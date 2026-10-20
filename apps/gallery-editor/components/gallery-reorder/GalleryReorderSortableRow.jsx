@@ -1,9 +1,8 @@
 /**
- * Sortable gallery row for manual reorder (domain DnD; IconButton for actions).
+ * Sortable gallery row for manual reorder (domain DnD; icon buttons for actions).
  */
 import { __ } from '@wordpress/i18n';
 import { Icon, dragHandle, pencil } from '@wordpress/icons';
-import { IconButton } from 'shared-ui';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
@@ -34,6 +33,8 @@ export default function GalleryReorderSortableRow({
 		transform: CSS.Transform.toString(transform),
 		transition,
 	};
+	const editLabel = __('Edit content block', 'modula-best-grid-gallery');
+	const dragLabel = __('Drag to reorder', 'modula-best-grid-gallery');
 
 	return (
 		<li
@@ -76,12 +77,11 @@ export default function GalleryReorderSortableRow({
 			</div>
 			<div className="modula-gallery-takeover__reorder-row-actions">
 				{onEditBlock ? (
-					<IconButton
+					<button
+						type="button"
 						className="modula-gallery-takeover__reorder-edit"
-						label={__(
-							'Edit content block',
-							'modula-best-grid-gallery'
-						)}
+						aria-label={editLabel}
+						title={editLabel}
 						onClick={(e) => {
 							e.preventDefault();
 							e.stopPropagation();
@@ -89,18 +89,20 @@ export default function GalleryReorderSortableRow({
 						}}
 					>
 						<Icon icon={pencil} size={18} />
-					</IconButton>
+					</button>
 				) : null}
-				<IconButton
+				<button
+					type="button"
 					className="modula-gallery-takeover__reorder-handle"
 					data-modula-reorder-handle={item.id}
 					ref={(el) => registerHandleRef?.(item.id, el)}
-					label={__('Drag to reorder', 'modula-best-grid-gallery')}
+					aria-label={dragLabel}
+					title={dragLabel}
 					{...attributes}
 					{...listeners}
 				>
 					<Icon icon={dragHandle} size={18} />
-				</IconButton>
+				</button>
 			</div>
 		</li>
 	);

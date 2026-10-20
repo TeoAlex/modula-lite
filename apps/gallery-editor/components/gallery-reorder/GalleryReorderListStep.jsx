@@ -3,8 +3,8 @@
  */
 import { __ } from '@wordpress/i18n';
 import { Notice } from '@wordpress/components';
-import { ActionRow, Button } from 'shared-ui';
-import { SettingsPanelHeader } from 'editor-shell';
+import { Button } from 'admin-ui';
+import { AdminUiScope, SettingsPanelHeader } from 'editor-shell';
 import {
 	DndContext,
 	KeyboardSensor,
@@ -135,24 +135,25 @@ export default function GalleryReorderListStep({
 					)}
 				</div>
 			</div>
-			<footer className="modula-gallery-reorder-sidebar__foot modula-gallery-reorder-sidebar__foot--split">
-				<Button type="button" variant="ghost" onClick={onBackToSetup}>
-					{__('Back', 'modula-best-grid-gallery')}
-				</Button>
-				<ActionRow>
-					<Button type="button" variant="ghost" onClick={closePanel}>
-						{__('Close', 'modula-best-grid-gallery')}
+			<AdminUiScope>
+				<footer className="modula-gallery-reorder-sidebar__foot modula-gallery-reorder-sidebar__foot--split">
+					<Button onClick={onBackToSetup}>
+						{__('Back', 'modula-best-grid-gallery')}
 					</Button>
-					<Button
-						type="button"
-						variant="primary"
-						disabled={!canApplyOrder}
-						onClick={onApplyOrder}
-					>
-						{__('Apply order', 'modula-best-grid-gallery')}
-					</Button>
-				</ActionRow>
-			</footer>
+					<div className="modula-gallery-reorder-sidebar__actions">
+						<Button onClick={closePanel}>
+							{__('Close', 'modula-best-grid-gallery')}
+						</Button>
+						<Button
+							variant="primary"
+							disabled={!canApplyOrder}
+							onClick={onApplyOrder}
+						>
+							{__('Apply order', 'modula-best-grid-gallery')}
+						</Button>
+					</div>
+				</footer>
+			</AdminUiScope>
 		</div>
 	);
 }

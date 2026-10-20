@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button } from 'shared-ui';
+import { Button } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import HoverBuilderPresetJsonModal from './HoverBuilderPresetJsonModal';
 
 /**
@@ -30,14 +31,14 @@ export default function HoverBuilderPresetJsonSection({
 						'modula-best-grid-gallery'
 					)}
 				</p>
-				<Button
-					type="button"
-					variant="ghost"
-					className="modula-gallery-takeover__hover-builder-preset-json-btn"
-					onClick={() => setIsPresetJsonModalOpen(true)}
-				>
-					{__('Open import / export', 'modula-best-grid-gallery')}
-				</Button>
+				<AdminUiScope>
+					<Button
+						className="modula-gallery-takeover__hover-builder-preset-json-btn"
+						onClick={() => setIsPresetJsonModalOpen(true)}
+					>
+						{__('Open import / export', 'modula-best-grid-gallery')}
+					</Button>
+				</AdminUiScope>
 			</div>
 			<HoverBuilderPresetJsonModal
 				isOpen={isPresetJsonModalOpen}

@@ -1,4 +1,5 @@
 @use 'variables' as *;
+@use 'auxiliary-panel';
 
 .modula-takeover__shell {
 	position: relative;
@@ -17,7 +18,7 @@
 	display: contents;
 }
 
-/* Redesign: stage beside sidebar; optional shared-ui AuxiliaryPanel column. */
+/* Redesign: stage beside sidebar; optional AuxiliaryPanel column. */
 .modula-takeover__shell--redesign-topbar-only,
 .modula-takeover__shell--redesign-sidebar {
 
@@ -79,7 +80,7 @@
 		box-shadow: none;
 	}
 
-	.modula-ui-auxiliary-panel {
+	.modula-takeover__aux-panel {
 		/* Keep room for the previewer — same scale as sorting aux. */
 		flex: 0 0 min(320px, 36vw);
 		width: min(320px, 36vw);

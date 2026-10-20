@@ -1,7 +1,7 @@
-@use '../../shared-styles/spacing' as *;
-@forward '../../shared-styles/spacing';
-@use '../../shared-styles/radii' as *;
-@forward '../../shared-styles/radii';
+@use 'spacing' as *;
+@forward 'spacing';
+@use 'radii' as *;
+@forward 'radii';
 @use 'theme' as *;
 @forward 'theme';
 

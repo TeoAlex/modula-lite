@@ -26,7 +26,6 @@ import {
 	useMemo,
 	useState,
 } from '@wordpress/element';
-import { Select } from 'shared-ui';
 import { usePreviewReduxStoreItems } from '../../../hooks/usePreviewReduxStoreItems';
 
 /**
@@ -237,13 +236,24 @@ export default function FiltersPreviewBar({
 				role="group"
 				aria-label="Gallery filters"
 			>
-				<Select
-					className="modula-gallery-takeover__filters-preview-select"
-					options={selectOptions}
+				{/* The visitor's native dropdown (gallery-shared FilterBar), so the
+				    artboard shows what the frontend renders. */}
+				<select
+					className="filters__select modula-gallery-takeover__filters-preview-select"
 					value={selectValue}
-					onChange={handleSelectChange}
+					onChange={(event) => handleSelectChange(event.target.value)}
 					aria-label="Gallery filters"
-				/>
+				>
+					{selectOptions.map((opt) => (
+						<option
+							key={String(opt.value)}
+							value={String(opt.value)}
+							disabled={Boolean(opt.disabled)}
+						>
+							{opt.label}
+						</option>
+					))}
+				</select>
 			</div>
 		);
 	}

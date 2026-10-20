@@ -1,5 +1,5 @@
-// Bridge settings-editor tokens → shared-ui primitives (`--mod-ui-*`).
-// Host apps that are not settings-editor must set `--mod-ui-*` themselves.
+// Bridge settings-editor tokens → the editor chrome's `--mod-ui-*` names
+// (tools column, canvas and panel styles).
 .modula-settings-editor__app {
 	--mod-ui-stage: var(--mod-se-stage);
 	--mod-ui-chrome: var(--mod-se-chrome);

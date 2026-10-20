@@ -2,8 +2,8 @@
  * Confirm clearing per-image focus when changing gallery layout.
  */
 import { __ } from '@wordpress/i18n';
-import { Button } from 'shared-ui';
-import { GalleryModal } from 'editor-shell';
+import { Button } from 'admin-ui';
+import { AdminUiScope, GalleryModal } from 'editor-shell';
 
 /**
  * @param {Object}     props
@@ -31,9 +31,9 @@ export default function GalleryTypeChangeConfirmModal({
 			closeOnBackdropClick={!isBusy}
 			showClose={!isBusy}
 			footerRight={
-				<>
+				<AdminUiScope>
 					<Button
-						variant="plain"
+						variant="ghost"
 						className="modula-gallery-modal__footer-cancel"
 						onClick={onCancel}
 						disabled={isBusy}
@@ -50,7 +50,7 @@ export default function GalleryTypeChangeConfirmModal({
 							? __('Working…', 'modula-best-grid-gallery')
 							: __('Continue', 'modula-best-grid-gallery')}
 					</Button>
-				</>
+				</AdminUiScope>
 			}
 		>
 			<p className="modula-settings-editor-confirm-modal__message">

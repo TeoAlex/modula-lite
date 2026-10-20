@@ -12,11 +12,11 @@
  * runs it) for its regions.
  */
 import { __ } from '@wordpress/i18n';
-import { AuxiliaryPanel } from 'shared-ui';
 import AdminUiScope from '../appearance/AdminUiScope';
 import CanvasDevicePill from '../canvas/CanvasDevicePill';
 import { CanvasPrimaryAddProvider } from '../canvas/CanvasPrimaryAddContext';
 import { TakeoverToastProvider } from '../toast/TakeoverToast';
+import { AuxiliaryPanel } from './AuxiliaryPanel';
 
 const PREVIEW_WRAP_MODIFIERS = {
 	desktop: '',
@@ -81,7 +81,7 @@ function TakeoverLayoutFrame({
 					<div className="modula-takeover__redesign-stage">
 						{auxiliary ? (
 							<AuxiliaryPanel
-								aria-label={__(
+								label={__(
 									'Additional tools',
 									'modula-best-grid-gallery'
 								)}

@@ -177,6 +177,11 @@
 	&:focus-visible {
 		box-shadow: 0 0 0 2px var(--mod-se-accent, var(--modula-takeover-accent, #{$modula-takeover-accent}));
 	}
+
+	svg {
+		display: block;
+		fill: currentColor;
+	}
 }
 
 .modula-gallery-takeover__reorder-thumb--block {
@@ -297,8 +302,8 @@
 	gap: $mod-space-8;
 }
 
-/* Optional middle column: domain panels fill shared-ui AuxiliaryPanel */
-.modula-ui-auxiliary-panel>.modula-gallery-takeover__reorder-panel,
+/* Optional middle column: domain panels fill the shell's AuxiliaryPanel */
+.modula-takeover__aux-panel>.modula-gallery-takeover__reorder-panel,
 .modula-gallery-takeover__aux-panel>.modula-gallery-takeover__reorder-panel {
 	flex: 1;
 	min-height: 0;

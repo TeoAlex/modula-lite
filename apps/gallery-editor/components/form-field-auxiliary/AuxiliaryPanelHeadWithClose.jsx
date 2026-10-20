@@ -1,8 +1,8 @@
 /**
  * Shared auxiliary column header: title + optional hint + close.
- * Thin host wrapper around shared-ui {@link AuxiliaryPanelHead}.
+ * Thin host wrapper around editor-shell's {@link AuxiliaryPanelHead}.
  */
-import { AuxiliaryPanelHead } from 'shared-ui';
+import { AuxiliaryPanelHead } from 'editor-shell';
 
 /**
  * @param {Object}     props
