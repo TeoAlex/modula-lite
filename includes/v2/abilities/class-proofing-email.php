@@ -29,11 +29,12 @@ final class Proofing_Email {
 	 * Only an enabled, contract-ready package must expose this executor.
 	 */
 	public static function executor_ready( string $name ): bool {
-		return Proofing::service_executor_ready(
-			$name,
-			self::executor_methods(),
-			'\Modula_Pro\Extensions\Image_Proofing\Abilities\Email_Executor'
-		);
+		return Proofing::package_owns_helpers()
+			&& Proofing::service_executor_ready(
+				$name,
+				self::executor_methods(),
+				'\Modula_Pro\Extensions\Image_Proofing\Abilities\Email_Executor'
+			);
 	}
 
 	/** @return array<string,callable> */

@@ -57,6 +57,17 @@ final class Proofing {
 		return Pro_Dependency::methods( $executor_class, $methods[ $name ] );
 	}
 
+	/**
+	 * Whether Pro owns the Proofing helpers Lite stopped shipping in 3.0.14. Email and selection
+	 * executors from older Pro pass their own signature check but call those helpers, so they need this marker.
+	 */
+	public static function package_owns_helpers(): bool {
+		return Pro_Dependency::methods(
+			'\Modula_Pro\Extensions\Image_Proofing\Abilities\Proofing_Executor',
+			array( 'inspect' => 2 )
+		);
+	}
+
 	/** Stored Image Proofing entitlement and enabled state. It does not admit an operation by itself. */
 	public static function available(): bool {
 		return Settings_Contract::extension( 'modula-image-proofing' );
