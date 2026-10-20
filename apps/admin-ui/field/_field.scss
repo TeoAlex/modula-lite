@@ -19,10 +19,13 @@
 	line-height: 1.45;
 }
 
+// WP 7.1 gives text inputs a 40px min-height, which a smaller
+// `--modula-admin-control-height` (the editor's 32px) must undo.
 .modula-admin-text-input {
 	@include mixins.field;
 	width: 100%;
 	height: var(--modula-admin-control-height);
+	min-height: 0;
 }
 
 .modula-admin-textarea {
@@ -116,6 +119,8 @@
 	flex: 1 1 auto;
 	min-width: 0;
 	height: 100%;
+	// WP 7.1's 40px text-input min-height, as on `.modula-admin-text-input`.
+	min-height: 0;
 	margin: 0;
 	padding: 0;
 	border: 0;

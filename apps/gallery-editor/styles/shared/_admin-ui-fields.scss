@@ -14,6 +14,15 @@
 	display: contents;
 	font-size: var(--modula-admin-text-control);
 	line-height: 1.4;
+
+	// Its text fields match the menu selects beside them: 4px corners and
+	// control-size text, where the Settings page uses 8px and body text.
+	.modula-admin-text-input,
+	.modula-admin-textarea,
+	.modula-admin-unit-input {
+		border-radius: var(--modula-admin-radius-sm);
+		font-size: var(--modula-admin-text-control);
+	}
 }
 
 .modula-admin-ui {
