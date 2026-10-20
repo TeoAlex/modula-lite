@@ -199,7 +199,7 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 - Motion: `0.16s cubic-bezier(0.32, 0.72, 0, 1)`.
 - Phrasing: **on means the thing happens** (no double negatives).
 - Round shape allowed (one of two exceptions).
-- Implementation: [`apps/shared-ui/switch`](../../../shared-ui/switch/) (`modula-ui-switch`); legacy WP FormToggle sized via `modula-takeover-toggle-appearance`.
+- Implementation: admin-ui [`Toggle`](../../../admin-ui/toggle/) (`modula-admin-toggle`); legacy WP FormToggle sized via `modula-takeover-toggle-appearance`.
 
 ### Slider
 
@@ -237,7 +237,7 @@ Tool column between settings and preview (hover builder, form-field pickers). Sa
 | Captions / help    | **12 / 400 / ink-3**, never uppercase — not section titles                                              |
 | Accent             | Fixed `--mod-se-accent` — never WP admin `#2271b1`                                                      |
 
-Implementation: [`shared-ui/auxiliary-panel`](../../../shared-ui/auxiliary-panel/) + domain SCSS under `styles/takeover/preview/_reorder-*.scss` (shared shell classes still used by hover builder / select catalog), `_aux-form-field.scss`, `_hover-effect-builder.scss`. Sort sidebar: `styles/takeover/_gallery-reorder-sidebar.scss`.
+Implementation: editor-shell [`AuxiliaryPanel`](../../../editor-shell/layout/AuxiliaryPanel.jsx) (`styles/_auxiliary-panel.scss`) + domain SCSS under `styles/takeover/preview/_reorder-*.scss` (shared shell classes still used by hover builder / select catalog), `_aux-form-field.scss`, `_hover-effect-builder.scss`. Sort sidebar: `styles/takeover/_gallery-reorder-sidebar.scss`.
 
 ### Text / select / number
 
@@ -251,7 +251,7 @@ Implementation: [`shared-ui/auxiliary-panel`](../../../shared-ui/auxiliary-panel
 ### State pills
 
 - Height **20px**. Accent ground when true; neutral when not. Semantic colour never decorates.
-- Primitive: `StatePill` in [`shared-ui`](../../../shared-ui/README.md) — do not reuse `Chip` (28px) for status.
+- Primitive: admin-ui `PlanBadge` for the PRO pill — do not reuse `Chip` (28px) for status.
 
 ### Field stack
 
@@ -334,7 +334,7 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 ### Do
 
 - Read this file before any visual change to settings-editor UI.
-- Use `shared-ui` primitives for buttons, switches, sliders, segmented, text, select, chips, settings rows.
+- Use `admin-ui` primitives for buttons, toggles, ranges, segmented, text, chips, settings rows, and the menu select for selects.
 - Use `var(--mod-se-*)` for colour, gut, rail, panel, accent, shadows (bridged to `--mod-ui-*` for primitives).
 - Round unknown sizes to the nearest scale step.
 - Verify light and dark (`data-appearance`).
@@ -349,7 +349,7 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 - Add ⓘ info tips for copy that should be a clearer label.
 - Use shared-scale leftovers (`$mod-space-5` … `$mod-space-14`) in new UI.
 - Publish unprefixed CSS variables outside `.modula-settings-editor__app`.
-- Add new style-kit controls via `@wordpress/components` when a `shared-ui` primitive exists.
+- Add new style-kit controls via `@wordpress/components` when an `admin-ui` primitive exists.
 
 ---
 
@@ -366,9 +366,9 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 | 6     | Category panels           | IA/copy from redesign mockup, incremental       |
 | 7     | Metabox                   | Same tokens; layout may stay distinct           |
 
-**admin-ui (ADR 0050):** settings field controls and their row chrome (`components/field/`, `components/schema/`, the hub rows in `components/sidebar/settings-panel/`) are on [`admin-ui`](../../../admin-ui/README.md), mapped by kind in `fieldControlKinds.js` ([03](./03-form-pipeline-and-rendering.md) §6); they import nothing from `shared-ui`. The control specs above (switch, slider, …) describe the `shared-ui` look that the other zones keep until they move; the editor redesign tickets replace them zone by zone.
+**admin-ui (ADR 0050):** settings field controls and their row chrome (`components/field/`, `components/schema/`, the hub rows in `components/sidebar/settings-panel/`) are on [`admin-ui`](../../../admin-ui/README.md), mapped by kind in `fieldControlKinds.js` ([03](./03-form-pipeline-and-rendering.md) §6). The rest of the editor (Sort, the hover effect builder, the canvas toolbar, the modals) uses the same `admin-ui` primitives inside `AdminUiScope`; `shared-ui` was removed in editor redesign ticket 17. The control specs above (switch, slider, …) predate the redesign; where they differ, admin-ui and the canvas win.
 
-**Shared UI:** import primitives from [`shared-ui`](../../../shared-ui/README.md) (`Button`, `Switch`, `Slider`, `Segmented`, `Tabs`, `TextInput`, `Textarea`, `Select`, `Chip`, `StatePill`, `DirtyMark`, `ResetToDefaultButton`, `FieldStack`, `ActionRow`, `MetaSummary`, `SettingsRow`, …). Settings-editor mirrors `--mod-se-*` → `--mod-ui-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss). Do not use `@wordpress/components` ToggleControl / RangeControl / SelectControl / TextControl / Button for new style-kit controls.
+Settings-editor mirrors `--mod-se-*` → `--mod-ui-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss) for the editor's own chrome (tools column, canvas). Do not use `@wordpress/components` ToggleControl / RangeControl / SelectControl / TextControl / Button for new style-kit controls.
 
 When migrating a zone: match this guide first; then behaviour from the redesign mockup for that zone.
 
@@ -383,7 +383,7 @@ Structural moves still to do in follow-up PRs (do not invent UI; follow the rede
 - Visitor-facing labels (“Space between images”, not “Gutter”) in PHP docs / enrichment.
 - **Lightbox hub:** always starts with **What happens when an image is clicked**. Opening / Controls / Appearance / Text bands are gated on **Open in lightbox** (`lightbox.lightbox === fancybox`). Redesign mockups that skip the master select are incorrect for product. **Enable slideshow** hub toggle + gated **Slideshow options** drill (Pagination / Zoom pattern).
 - **Filters hub:** Filter Bar (Filters drill + alignment + position) / Behavior / Appearance / Mobile. No Order section yet. Level-2 tagging is a static callout until the canvas selection bar ships.
-- **Interaction hub:** On Hover — Hover effect opens **aux column** builder (shared-ui shell); nested = Overlay → Cursor; **Zoom on hover** hub toggle + gated **Zoom options** drill (Pagination pattern); Change the cursor. On Load unchanged. What visitors can do — **Enable download** hub toggle + gated **Download options** drill; **Sharing** drill (networks + style, no master toggle; `enableSocial` synced from ≥1 network); **Enable comments** hub toggle + gated **Comments options** drill; Motion unchanged. Click open rules stay on Lightbox.
+- **Interaction hub:** On Hover — Hover effect opens **aux column** builder (editor-shell column); nested = Overlay → Cursor; **Zoom on hover** hub toggle + gated **Zoom options** drill (Pagination pattern); Change the cursor. On Load unchanged. What visitors can do — **Enable download** hub toggle + gated **Download options** drill; **Sharing** drill (networks + style, no master toggle; `enableSocial` synced from ≥1 network); **Enable comments** hub toggle + gated **Comments options** drill; Motion unchanged. Click open rules stay on Lightbox.
 - **Protection hub:** Access (Password hub toggle + gated Password drill) / The image files (Image Guardian + Watermark drills) / Credit (License drill: visual license picker + gallery author/company + Where it shows — no aux panel; `summaryKind: imageLicensing`) / Honesty (`type: note`). Watermark nested = settings + Apply/Remove actions (no master toggle; `enableWatermark` auto-set on Apply); drill summary Applied / Not applied from attachment meta.
 
 Rail one-line helpers, panel intros, and hub/drill help live in [`settings-v2-editor-sidebar-copy.php`](../../../../includes/v2/settings/data/settings-v2-editor-sidebar-copy.php) (codegen → structure JS). [`sidebarV2Meta.js`](../../constants/sidebarV2Meta.js) is resolvers only — see [11-category-hubs-and-visibility.md](./11-category-hubs-and-visibility.md) § Sidebar V2 copy.

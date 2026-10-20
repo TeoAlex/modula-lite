@@ -124,43 +124,5 @@ module.exports = {
 				],
 			},
 		},
-		{
-			// ADR 0046: the two design systems never import each other.
-			files: [
-				'apps/admin-ui/**/*.{js,jsx}',
-				'apps/admin-ui-demo/**/*.{js,jsx}',
-			],
-			rules: {
-				'no-restricted-imports': [
-					'error',
-					{
-						patterns: [
-							{
-								group: ['shared-ui', 'shared-ui/**'],
-								message:
-									'admin-ui is separate from Shared UI (ADR 0046). Add the control to admin-ui instead.',
-							},
-						],
-					},
-				],
-			},
-		},
-		{
-			files: ['apps/shared-ui/**/*.{js,jsx}'],
-			rules: {
-				'no-restricted-imports': [
-					'error',
-					{
-						patterns: [
-							{
-								group: ['admin-ui', 'admin-ui/**'],
-								message:
-									'Shared UI is separate from admin-ui (ADR 0046).',
-							},
-						],
-					},
-				],
-			},
-		},
 	],
 };

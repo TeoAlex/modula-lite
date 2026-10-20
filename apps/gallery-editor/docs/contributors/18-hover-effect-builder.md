@@ -19,9 +19,9 @@ Composable hover (card treatment, per-slot entrance motion). Frontend output use
 | `components/hover-effect-builder/hoverBuilderPresets.js`               | Preset definitions + `sourcePresetId`     |
 | `styles/takeover/preview/_hover-effect-builder.scss`                   | Builder content chrome                    |
 
-## Shared UI
+## Shell and controls
 
-Shell only — [`AuxiliaryPanel`](../../../shared-ui/auxiliary-panel/AuxiliaryPanel.jsx) + [`AuxiliaryPanelHead`](../../../shared-ui/auxiliary-panel/AuxiliaryPanelHead.jsx). No hover logic in `shared-ui`.
+The column is editor-shell's [`AuxiliaryPanel`](../../../editor-shell/layout/AuxiliaryPanel.jsx) and its `AuxiliaryPanelHead`; no hover logic lives in the shell. The builder's controls are `admin-ui` (`Segmented`, `Toggle`, `Range`, `Button`) inside `AdminUiScope`, and its selects are the panel's menu selects (`SelectMenuControl`).
 
 ## PHP / navigation
 
@@ -47,7 +47,7 @@ Hover effect drill → preset Select applies hover.builder (+ sourcePresetId)
 
 - [04-adding-fields-and-features.md](./04-adding-fields-and-features.md) §G
 - [09-live-preview-and-takeover.md](./09-live-preview-and-takeover.md)
-- [shared-ui README](../../../shared-ui/README.md)
+- [admin-ui README](../../../admin-ui/README.md)
 
 ## Manual test checklist
 

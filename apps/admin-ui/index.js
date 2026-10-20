@@ -1,5 +1,5 @@
 /**
- * admin-ui — the Modula admin design language (ADR 0046).
+ * admin-ui — the Modula admin design language (ADR 0050).
  * Import: `import { AdminUiRoot, Toggle, SettingsCard } from 'admin-ui';`
  */
 export { AdminUiRoot } from './root/AdminUiRoot';

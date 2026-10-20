@@ -1,6 +1,6 @@
 /**
- * admin-ui serves every redesigned screen (ADR 0046): it imports nothing
- * from a screen's app or from Shared UI, and reads no screen's globals; the
+ * admin-ui serves every redesigned screen (ADR 0050): it imports nothing
+ * from a screen's app, and reads no screen's globals; the
  * page passes what it needs. Jest here cannot import the JSX modules, so
  * the sources are read.
  */

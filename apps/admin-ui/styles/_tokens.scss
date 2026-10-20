@@ -1,7 +1,7 @@
-// admin-ui design tokens (ADR 0046).
+// admin-ui design tokens (ADR 0050).
 // Values come from the "3 · Settings" artboard of the Modula Layout Panel
 // Redesign canvas. They are custom properties on the page container only, so
-// nothing leaks into other wp-admin screens or into Shared UI.
+// nothing leaks into other wp-admin screens or into the frontend gallery.
 
 $root-class: 'modula-admin-ui';
 

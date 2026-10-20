@@ -72,7 +72,7 @@ From Sort & order list: pencil on a content block closes Sort and opens the same
 ### New image field
 
 1. Extend item schema / PHP REST if persisted.
-2. Add default in `useImageMetadataForm` + field in `GalleryItemEditPanel` (compose `FieldStack` + shared-ui control).
+2. Add default in `useImageMetadataForm` + field in `GalleryItemEditPanel` (compose an `admin-ui` row + control).
 3. Include key in `useGalleryItemMetadataAutosave` patch builder.
 
 ### New content-block field
@@ -86,7 +86,7 @@ From Sort & order list: pencil on a content block closes Sort and opens the same
 - [09-live-preview-and-takeover.md](./09-live-preview-and-takeover.md)
 - [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md)
 - [15-rest-query-and-cache.md](./15-rest-query-and-cache.md)
-- [23-style-guide.md](./23-style-guide.md) — shared-ui contracts
+- [23-style-guide.md](./23-style-guide.md) — component contracts
 
 ## Manual test checklist
 

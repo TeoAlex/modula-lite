@@ -1,6 +1,8 @@
 # Modula admin UI
 
-The design language of Modula's redesigned admin screens, starting with Modula Settings, and of the gallery editor as it is rebuilt ([ADR 0050](../../docs/adr/0050-admin-ui-is-the-one-design-system.md)). Import nothing from Shared UI.
+Modula's one design system ([ADR 0050](../../docs/adr/0050-admin-ui-is-the-one-design-system.md)): the redesigned admin screens (Modula Settings, Extensions, Getting Started, Insights) and both editors, the gallery editor and the Pro Albums editor. The public gallery takes nothing from it; `apps/frontend-gallery` keeps its own spacing and radius tokens.
+
+In the editors, render admin-ui controls inside editor-shell's `AdminUiScope`, which supplies `AdminUiRoot` with the editor's light or dark appearance and takes no part in layout.
 
 Source of truth: the "Modula Layout Panel Redesign" canvas. The Settings artboard is the reference for the site-wide screens and "1 · Editor" for the editor primitives; extend this library when other artboards are redesigned instead of styling screens locally.
 

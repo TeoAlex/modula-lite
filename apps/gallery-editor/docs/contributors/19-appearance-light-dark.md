@@ -49,7 +49,7 @@ The palette renders via `createPortal(..., document.body)`, so it is **not** a d
 
 Semantic variables are defined per **resolved** appearance on the app root in [`editor-shell/styles/_appearance-vars.scss`](../../../editor-shell/styles/_appearance-vars.scss) (imported from [`styles/core.scss`](../../styles/core.scss)).
 
-**Design system (scales, colour roles, component contracts):** [23-style-guide.md](./23-style-guide.md). Appearance (this doc) is the runtime preference and resolve; 23 is what values and rules to use. Shared primitives: [`apps/shared-ui`](../../../shared-ui/README.md) (`--mod-ui-*`, bridged from `--mod-se-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss)).
+**Design system (scales, colour roles, component contracts):** [23-style-guide.md](./23-style-guide.md). Appearance (this doc) is the runtime preference and resolve; 23 is what values and rules to use. Primitives: [`apps/admin-ui`](../../../admin-ui/README.md) inside `AdminUiScope`, which passes the resolved appearance to `AdminUiRoot`. The editor's own chrome reads `--mod-ui-*`, bridged from `--mod-se-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss).
 
 Common prefixes:
 

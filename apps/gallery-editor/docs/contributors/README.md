@@ -46,7 +46,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | [19-appearance-light-dark.md](./19-appearance-light-dark.md)                 | Editor appearance preference, CSS tokens, command palette portal    |
 | [20-gallery-shared-preview-bridge.md](./20-gallery-shared-preview-bridge.md) | Preview ↔ `gallery-shared` parity, eager layouts, `displayContext` |
 | [23-style-guide.md](./23-style-guide.md)                                     | **Design system** — scales, `--mod-se-*`, components, UX rules      |
-| [shared-ui README](../../../shared-ui/README.md)                             | Shared primitives (`Button`, `Switch`, …) for settings + albums     |
+| [admin-ui README](../../../admin-ui/README.md)                               | UI primitives (`Button`, `Toggle`, …) for both editors (ADR 0050)   |
 
 ### PHP / backend reference
 

@@ -64,7 +64,7 @@ For a new **panel kind**: extend **`TakeoverAuxiliaryPanelHost`** + PHP `auxilia
 
 ## H. New form control kind
 
-1. Add the renderer in **`components/field/kinds/`**, built from `admin-ui` controls (never `shared-ui`). It receives the field context (`controlId`, `label`, `value`, `onChange`, `disabled`, `help`); give the native control `id={controlId}` so the row label names it.
+1. Add the renderer in **`components/field/kinds/`**, built from `admin-ui` controls. It receives the field context (`controlId`, `label`, `value`, `onChange`, `disabled`, `help`); give the native control `id={controlId}` so the row label names it.
 2. Add one row to **`FIELD_CONTROL_RENDERERS`** in **`fieldControlKinds.js`** (or to `SCHEMA_ROW_RENDERERS` in `schema/schemaRowKinds.jsx` for a kind that draws a whole row).
 3. Ensure the PHP exporter can emit a matching `control.kind`, or use `editorControl` + a patch that sets `control`.
 4. Run `npm run test:field-kinds`; it fails while a generated kind has no entry.

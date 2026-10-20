@@ -349,7 +349,7 @@ A small set of gallery items (photos / videos) shown as thumbnails inside a gall
 _Avoid_: Similar items, related galleries, media strip
 
 **Listing header**:
-The page chrome above the listing toolbar: title “Galleries”, library counts, and New gallery / New album. Uses WordPress `@wordpress/components` buttons (primary + secondary), not shared-ui chrome on wp-admin links.
+The page chrome above the listing toolbar: title “Galleries”, library counts, and New gallery / New album. Uses WordPress `@wordpress/components` buttons (primary + secondary) on wp-admin links.
 _Avoid_: Table header (that is thead), DataViews toolbar
 
 **Listing toolbar**:

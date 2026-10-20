@@ -7,8 +7,8 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 | Path                                                     | Role                                                                                                                                                                             |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/gallery-editor/`                                   | Main v2 gallery editor (metabox or full-screen takeover): TanStack Form + Query, schema-driven fields, live preview.                                                             |
-| `apps/shared-ui/`                                        | Design-system primitives plus WP admin page chrome (`PageHeader`, `PageNav`) used by extensions / insights / general settings.                                                   |
-| `apps/shared-styles/`                                    | SCSS tokens re-export (`_tokens.scss` forwards spacing + radii) for apps that should **not** pull in settings-editor-only variables.                                             |
+| `apps/admin-ui/`                                         | The one design system (ADR 0050): primitives and WP admin page chrome (`AdminPage`, `PageHeader`, `PageTabs`) for the admin screens and both editors.                          |
+| `apps/editor-shell/`                                     | Takeover shell shared by the gallery and Albums editors; its `styles/_spacing.scss` / `_radii.scss` are the editors' SCSS tokens.                                               |
 | **`apps/gallery-shared/`** (related, not in folder name) | Large shared library used by **live preview** and **front-end gallery** (layouts, items, `data-loader`, helpers). Prefer keeping editor preview logic aligned with this package. |
 
 ---
@@ -65,12 +65,12 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 ### 5) Styling
 
 - Settings editor SCSS lives under `apps/gallery-editor/styles/` (metabox vs takeover partials).
-- **`apps/shared-styles/`** is for **cross-app tokens** (spacing, radii) without coupling to editor-only variables; prefer importing shared tokens when building new admin surfaces that must look consistent.
+- Editor SCSS tokens (spacing, radii) live in `apps/editor-shell/styles/`; the public gallery keeps its own copies in `apps/frontend-gallery/` and depends on no admin package.
 
-### 6) `apps/shared-ui/`
+### 6) `apps/admin-ui/`
 
-- Design-system primitives (`Button`, `Switch`, …) for the settings editor (`--mod-ui-*`).
-- WP admin page chrome (`PageHeader`, `PageNav`, `adminPageTabs`) for extensions / insights / general settings. Gallery-specific pieces belong in `gallery-shared` or `settings-editor`.
+- Design-system primitives (`Button`, `Toggle`, `Range`, …) for the admin screens and both editors; editors render them inside `AdminUiScope` (ADR 0050).
+- WP admin page chrome (`AdminPage`, `PageHeader`, `PageTabs`) for extensions / insights / getting started / general settings. Gallery-specific pieces belong in `gallery-shared` or `gallery-editor`.
 
 ---
 
@@ -168,7 +168,7 @@ Largest files are **layouts** (`StoryLayout`, `SliderLayout`, `JustifiedGridLayo
 4. **Server IO:** Add **`useQuery` / `useMutation`** in `query/` or `api/` + **invalidate** `useGalleryBootstrapQuery` / bootstrap key used in preview when items change.
 5. **Config:** Surface new toggles or URLs via **`modulaSettingsEditor`** localization in PHP, read via **`getModulaSettingsEditorConfig()`**.
 6. **Preview:** Touch **`gallery-shared`** only if layout/item behavior changes for both admin preview and front; keep **legacy** `data-loader` contract in mind for public pages.
-7. **Styles:** Shared tokens → `shared-styles`; editor-specific → `settings-editor/styles`.
+7. **Styles:** Editor tokens → `editor-shell/styles`; editor-specific → `gallery-editor/styles`; frontend → `frontend-gallery`.
 8. **Verify:** Metabox + takeover (if enabled), Lite vs Pro gates, and a page with **only** legacy meta if applicable.
 
 ---

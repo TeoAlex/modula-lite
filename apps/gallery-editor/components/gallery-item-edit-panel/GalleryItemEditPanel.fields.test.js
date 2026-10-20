@@ -71,6 +71,5 @@ describe('Image edit panel fields', () => {
 			read('GalleryItemContentBlockPanel.jsx'),
 		].join('\n');
 		expect(removers).not.toMatch(/\bconfirm=/);
-		expect(removers).not.toMatch(/from 'shared-ui'/);
 	});
 });

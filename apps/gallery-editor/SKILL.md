@@ -66,7 +66,7 @@ Extension imports: [06-extension-import-dialogs.md](./docs/contributors/06-exten
 | Editor appearance (light / dark / system)                    | [19](./docs/contributors/19-appearance-light-dark.md)                                                                                                                                  |
 | Preview ↔ gallery-shared parity                             | [20](./docs/contributors/20-gallery-shared-preview-bridge.md) → [frontend-gallery](../frontend-gallery/docs/contributors/README.md)                                                    |
 | UI / styling / redesign tokens / visual polish               | [23](./docs/contributors/23-style-guide.md) — **read before any visual change**                                                                                                        |
-| Shared UI primitives (Button, Switch, Slider, …)             | [`apps/shared-ui`](../shared-ui/README.md) — `import { Button } from 'shared-ui'`                                                                                                      |
+| UI primitives (Button, Toggle, Range, …)                     | [`apps/admin-ui`](../admin-ui/README.md) — `import { Button } from 'admin-ui'`, inside `AdminUiScope` (ADR 0050)                                                                       |
 
 ## Deep-dive Cursor skills (do not duplicate here)
 
