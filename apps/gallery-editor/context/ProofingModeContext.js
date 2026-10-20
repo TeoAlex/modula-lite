@@ -37,28 +37,22 @@ export function ProofingModeProvider({ galleryId, children }) {
 		() => Boolean(config.lockedForProofing) && canUseImageProofing
 	);
 
+	// A missing API or a response without `updated` is a failure, so callers
+	// (the lock button, Pro's Stop proofing) can say so.
 	const lockMutation = useMutation({
-		mutationFn: (lock) => {
+		mutationFn: async (lock) => {
 			const api = getImageProofingEditorRegistration()?.api;
 			if (typeof api?.setProofingGalleryLock !== 'function') {
-				return Promise.resolve({ updated: false });
+				throw new Error('The image proofing API is not registered.');
 			}
-			return api.setProofingGalleryLock(galleryId, lock);
-		},
-		onSuccess: (response, lock) => {
+			const response = await api.setProofingGalleryLock(galleryId, lock);
 			if (!response?.updated) {
-				return;
+				throw new Error('The proofing lock was not updated.');
 			}
-			setIsLocked(Boolean(lock));
+			return response;
 		},
+		onSuccess: (response, lock) => setIsLocked(Boolean(lock)),
 	});
-
-	const lock = useCallback(async () => {
-		if (!canUseImageProofing || !galleryId) {
-			return;
-		}
-		await lockMutation.mutateAsync(true);
-	}, [canUseImageProofing, galleryId, lockMutation]);
 
 	const unlock = useCallback(async () => {
 		if (!canUseImageProofing || !galleryId) {
@@ -76,13 +70,7 @@ export function ProofingModeProvider({ galleryId, children }) {
 			setIsManagerOpen(true);
 			return;
 		}
-		lockMutation.mutate(true, {
-			onSuccess: (response) => {
-				if (response?.updated) {
-					setIsManagerOpen(true);
-				}
-			},
-		});
+		lockMutation.mutate(true, { onSuccess: () => setIsManagerOpen(true) });
 	}, [canUseImageProofing, galleryId, isLocked, lockMutation]);
 
 	const closeManager = useCallback(() => setIsManagerOpen(false), []);
@@ -96,7 +84,6 @@ export function ProofingModeProvider({ galleryId, children }) {
 			canUseImageProofing,
 			isLockPending: lockMutation.isPending,
 			lockFailed,
-			lock,
 			unlock,
 			isManagerOpen,
 			openManager,
@@ -108,7 +95,6 @@ export function ProofingModeProvider({ galleryId, children }) {
 			canUseImageProofing,
 			lockMutation.isPending,
 			lockFailed,
-			lock,
 			unlock,
 			isManagerOpen,
 			openManager,
@@ -130,7 +116,6 @@ export function ProofingModeProvider({ galleryId, children }) {
  *   canUseImageProofing: boolean,
  *   isLockPending: boolean,
  *   lockFailed: boolean,
- *   lock: () => Promise<void>,
  *   unlock: () => Promise<void>,
  *   isManagerOpen: boolean,
  *   openManager: () => void,
