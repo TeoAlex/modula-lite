@@ -30,7 +30,7 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | File                                                          | Role                                                                |
 | ------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `includes/v2/settings/data/settings-v2-editor-navigation.php` | Categories, `hubSections`, `visibleWhen`, `auxiliaryPanel`          |
-| `includes/v2/settings/data/settings-v2-editor-sidebar-copy.php` | **Single source** for V2 `navHelp` / `panelDescription` / `hubHelp` |
+| `includes/v2/settings/data/settings-v2-editor-sidebar-copy.php` | **Single source** for V2 `navHelp` / `panelDescription` / `hubHelp` (the panel no longer shows `panelDescription`) |
 | `constants/editorStructure.js`                                | Re-exports generated `SETTINGS_EDITOR_CATEGORIES`                   |
 | `constants/sidebarV2Meta.js`                                  | Resolvers only — read copy from generated structure                 |
 | `logic/editorCategoryHub.js`                                  | Parses hub sections; collects group keys                            |

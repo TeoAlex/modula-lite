@@ -9,7 +9,10 @@ import { Circle, Path, SVG } from '@wordpress/primitives';
 import { useModalEscapeKey } from '../hooks/useModalEscapeKey';
 import { useSettingsEditorAppearance } from './SettingsEditorAppearanceContext';
 import { APPEARANCE_DARK } from './settingsEditorAppearance';
-import { APPEARANCE_PREFERENCE_CHOICES } from './appearanceChoices';
+import {
+	APPEARANCE_PREFERENCE_CHOICES,
+	getAppearancePreferenceLabel,
+} from './appearanceChoices';
 
 const ICON_SIZE = 16;
 
@@ -70,10 +73,7 @@ export default function AppearanceToggle({ variant = 'topbar' }) {
 	const isDark = appearance === APPEARANCE_DARK;
 	const icon = isDark ? iconMoon : iconSun;
 	const menuLabel = __('Appearance', 'modula-best-grid-gallery');
-	const selectedLabel =
-		APPEARANCE_PREFERENCE_CHOICES.find(
-			(choice) => choice.value === preference
-		)?.label || menuLabel;
+	const selectedLabel = getAppearancePreferenceLabel(preference);
 
 	useModalEscapeKey(isOpen, () => setIsOpen(false));
 

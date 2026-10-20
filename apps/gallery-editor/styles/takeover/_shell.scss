@@ -53,7 +53,7 @@
 		.modula-gallery-takeover__preview-placeholder {
 			background: transparent;
 			border-bottom-color: transparent;
-			color: var(--modula-takeover-stage-ink-muted);
+			color: var(--modula-takeover-stage-ink-muted, #{$mod-takeover-stage-ink-muted});
 		}
 	}
 

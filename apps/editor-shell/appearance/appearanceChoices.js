@@ -22,3 +22,19 @@ export const APPEARANCE_PREFERENCE_CHOICES = [
 		label: __('System', 'modula-best-grid-gallery'),
 	},
 ];
+
+/**
+ * @param {string} preference Stored preference (light, dark or system).
+ * @return {string} Its menu label; System for a value the menu does not offer,
+ *                  which the appearance context resolves the same way.
+ */
+export function getAppearancePreferenceLabel(preference) {
+	const choice =
+		APPEARANCE_PREFERENCE_CHOICES.find(
+			(entry) => entry.value === preference
+		) ??
+		APPEARANCE_PREFERENCE_CHOICES.find(
+			(entry) => entry.value === APPEARANCE_SYSTEM
+		);
+	return choice.label;
+}

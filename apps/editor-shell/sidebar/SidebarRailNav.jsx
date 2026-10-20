@@ -53,9 +53,7 @@ export default function SidebarRailNav({
 						return (
 							<li
 								key={cat.name}
-								className={`modula-takeover__sidebar-v2-item${
-									isActive ? ' is-active' : ''
-								}`}
+								className="modula-takeover__sidebar-v2-item"
 							>
 								<button
 									type="button"

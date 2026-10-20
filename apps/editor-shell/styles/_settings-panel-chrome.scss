@@ -86,6 +86,7 @@
 }
 
 .modula-settings-panel__exit-row-target {
+	@include admin.control-label;
 	display: inline-flex;
 	align-items: center;
 	gap: $mod-space-4;
@@ -93,7 +94,6 @@
 	color: var(--modula-admin-ink);
 	font-size: var(--modula-admin-text-control);
 	font-weight: 500;
-	line-height: 1.45;
 	text-decoration: underline;
 	text-underline-offset: 3px;
 

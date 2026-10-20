@@ -32,7 +32,11 @@
 		overflow: hidden;
 	}
 
-	/* The canvas's stage: dark in both appearances, the gallery renders on it. */
+	/*
+	 * The canvas's stage: dark in both appearances, the gallery renders on it.
+	 * No text colour here, so the frontend render keeps its own; chrome drawn
+	 * on the stage reads the stage inks.
+	 */
 	.modula-takeover__redesign-stage {
 		--modula-takeover-stage-bg: #{$mod-takeover-stage-bg};
 		--modula-takeover-stage-ink: #{$mod-takeover-stage-ink};
@@ -47,7 +51,6 @@
 		padding: $mod-space-32;
 		box-sizing: border-box;
 		background: var(--modula-takeover-stage-bg);
-		color: var(--modula-takeover-stage-ink);
 		/* Keep canvas content inside the stage, off the toolbar. */
 		overflow: hidden;
 	}

@@ -54,18 +54,17 @@
 	}
 }
 
-// Device pill ("Preview on"), floating at the bottom centre of the canvas.
-// It renders in its own admin-ui scope.
+// Device pill ("Preview on"), floating at the bottom centre of the canvas:
+// admin-ui's segment track and options, as icon buttons. It renders in its
+// own admin-ui scope. The canvas floats it with a stronger shadow than a
+// popover's, since it sits on the dark stage.
 .modula-takeover__canvas-device-pill {
+	@include admin.segment-track;
 	position: absolute;
 	z-index: 5;
 	bottom: 20px;
 	left: 50%;
-	display: flex;
-	align-items: center;
-	padding: 3px;
-	border-radius: 9px;
-	background: var(--modula-admin-surface-segment);
+	flex-wrap: nowrap;
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
 	transform: translateX(-50%);
 }
@@ -76,13 +75,9 @@
 }
 
 .modula-takeover__canvas-device-pill-btn {
-	@include admin.button-reset;
-	display: flex;
-	align-items: center;
-	justify-content: center;
+	@include admin.segment-option;
 	width: 40px;
-	height: 34px;
-	border-radius: var(--modula-admin-radius-md);
+	padding: 0;
 	color: var(--modula-admin-ink-muted);
 
 	&:hover {
@@ -90,9 +85,7 @@
 	}
 
 	&.is-active {
-		background: var(--modula-admin-surface-raised);
-		box-shadow: var(--modula-admin-shadow-raised);
-		color: var(--modula-admin-ink);
+		@include admin.segment-option-active;
 	}
 
 	svg {

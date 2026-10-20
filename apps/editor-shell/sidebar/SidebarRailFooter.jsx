@@ -8,10 +8,14 @@ import { Menu, MenuItem } from 'admin-ui';
 import AdminUiScope from '../appearance/AdminUiScope';
 import { useSettingsEditorAppearance } from '../appearance/SettingsEditorAppearanceContext';
 import { APPEARANCE_DARK } from '../appearance/settingsEditorAppearance';
-import { APPEARANCE_PREFERENCE_CHOICES } from '../appearance/appearanceChoices';
+import {
+	APPEARANCE_PREFERENCE_CHOICES,
+	getAppearancePreferenceLabel,
+} from '../appearance/appearanceChoices';
 import { moonIcon, sunIcon } from './railIcons';
 
 export default function SidebarRailFooter() {
+	// Pro's proofing footer renders this outside the takeover sidebar.
 	return (
 		<AdminUiScope>
 			<div className="modula-takeover__sidebar-rail-footer">
@@ -26,16 +30,15 @@ function RailAppearanceMenu() {
 		useSettingsEditorAppearance();
 	const [isOpen, setIsOpen] = useState(false);
 	const menuLabel = __('Appearance', 'modula-best-grid-gallery');
-	const preferenceLabel =
-		APPEARANCE_PREFERENCE_CHOICES.find(
-			(choice) => choice.value === preference
-		)?.label ?? '';
+	const preferenceLabel = getAppearancePreferenceLabel(preference);
 
+	// The rail ends at the window's foot, so the menu opens upward.
 	return (
 		<Menu
 			open={isOpen}
 			onOpenChange={setIsOpen}
 			label={menuLabel}
+			side="top"
 			trigger={(triggerProps) => (
 				<button
 					type="button"
