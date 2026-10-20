@@ -9,6 +9,7 @@ import {
 	useMemo,
 	useState,
 } from '@wordpress/element';
+import { isEventInOpenModalDialog } from 'editor-shell';
 import { useTakeoverSidebarStack } from './TakeoverSidebarStackContext';
 
 /**
@@ -51,7 +52,7 @@ export function GalleryReorderSidebarProvider({ children }) {
 			return undefined;
 		}
 		const onKey = (e) => {
-			if (e.key !== 'Escape') {
+			if (e.key !== 'Escape' || isEventInOpenModalDialog(e)) {
 				return;
 			}
 			e.preventDefault();

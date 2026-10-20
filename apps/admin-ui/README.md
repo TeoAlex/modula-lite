@@ -38,7 +38,9 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
 | `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s). An `action` (`{ label, onClick }`, Undo) adds a button; the toast then stays 8s, waits while hovered or focused, and goes when the action is used |
 | `ConfirmDialog` | Modal `<dialog>` before a destructive action: title, consequence, Cancel and the action. Focus starts on Cancel and returns where it was; Escape cancels |
-| `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track; `aside` puts a note at the end of the tab line |
+| `Dialog` | Large modal `<dialog>` (the editor's Add media dialog): title, `headerContent` (a `TabList`) and Close, then a body that fills the rest. The page behind is inert, so focus stays inside; it starts on `[data-autofocus="true"]` or Close, and returns to the opener; Escape and Close call `onClose`. The body renders only while open |
+| `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track; `aside` puts a note at the end of the tab line. A tab's `badge` follows its label (a `PlanBadge` without `onClick`) |
+| `TabList`, `TabPanel` | The two halves of `Tabs`, joined by one `id`, for a tab list that sits apart from its panel (a `Dialog` header) |
 | `ExpandableRow` | Card row whose button (`aria-expanded`) reveals more settings |
 | `IconNote` | Help or status line led by an info icon, for row help and card notes |
 | `Matrix` | Checkbox grid with row and column headers, disabled and not-applicable cells and "Show N more" |

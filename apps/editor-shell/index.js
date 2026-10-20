@@ -41,6 +41,7 @@ export {
 	useSettingsEditorAppearance,
 } from './appearance/SettingsEditorAppearanceContext';
 export {
+	isEventInOpenModalDialog,
 	useModalEscapeKey,
 	WP_MEDIA_FRAME_BODY_CLASS,
 } from './hooks/useModalEscapeKey';

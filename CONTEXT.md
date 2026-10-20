@@ -148,6 +148,10 @@ _Avoid_: Try the beta (that is a duplicate), migrate (the one-shot last-writer p
 The React app that loads in wp-admin when you open a Beta gallery (`gallery-editor`).
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
+**Add media dialog**:
+Modula's own dialog for adding items in the gallery editor (takeover), opened by Add, the Add split's Upload files and Media library rows, and the empty canvas. Tabs: Upload files, Media library (search, date and folder filters, multi-select, over REST) and Video link (hands over to the Video extension's import flow). Items go to the gallery's insert position. It replaces the WordPress media frame there; the Add split's import rows keep their own flows.
+_Avoid_: Media frame, wp.media modal (the WordPress picker it replaces), media modal
+
 **Gallery editor history**:
 The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps and custom-grid layout steps on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
 _Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (that is the album's own stack)

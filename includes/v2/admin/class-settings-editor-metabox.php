@@ -539,6 +539,11 @@ class Settings_Editor_Metabox {
 				'folderImport' => modula_is_compatible_pro(),
 				'zipImport'    => modula_is_compatible_pro(),
 			),
+			// The takeover's Add media dialog filters by media folder when the library is usable by this user.
+			'mediaFolders'                 => array(
+				'available' => $takeover && \Modula\V2\Abilities\Media_Folders::can_manage(),
+				'upsellUrl' => function_exists( 'modula_wpchill_folders_host_config' ) ? (string) modula_wpchill_folders_host_config()['folders_upsell_url'] : '',
+			),
 			'galleryDefaults'              => array(
 				'restNamespace'  => '',
 				'presetCount'    => 0,

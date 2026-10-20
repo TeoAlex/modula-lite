@@ -23,6 +23,7 @@ import GalleryTakeoverLivePreviewLazy from '../preview/GalleryTakeoverLivePrevie
 import GalleryPreviewCanvasToolbar from '../preview/GalleryPreviewCanvasToolbar';
 import GalleryPreviewSelectionBar from '../preview/selection-bar/GalleryPreviewSelectionBar';
 import BulkEditModalLazy from '../bulk-edit/BulkEditModalLazy';
+import AddMediaDialogLazy from '../add-media/AddMediaDialogLazy';
 import GalleryTakeoverTopBar from './GalleryTakeoverTopBar';
 import TakeoverSettingsAutosave from './TakeoverSettingsAutosave';
 import TakeoverAuxiliaryPanelHost from './TakeoverAuxiliaryPanelHost';
@@ -176,6 +177,7 @@ export default function GalleryTakeoverShell() {
 					<TakeoverSettingsAutosave />
 				</TakeoverLayout>
 				<BulkEditModalLazy />
+				<AddMediaDialogLazy />
 			</HoverEffectBuilderProvider>
 		</BulkEditProvider>
 	);

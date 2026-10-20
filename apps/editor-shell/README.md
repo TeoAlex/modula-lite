@@ -32,7 +32,7 @@ Deep paths are internal.
 | `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, optional help (nested screens, image and Sort panels), actions, unavailable copy |
 | `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers            |
 | `CanvasToolbarActionButton` | icon, label, handler                                                                     |
-| `AddSplit`                  | primary label/action, caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu |
+| `AddSplit`                  | primary label/action, caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
 | `CanvasEmptyState`          | message + hint (centered text column), or a custom body (for example an upload drop zone) |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
 | `StatusBar`                 | none: a shim that renders nothing, kept until the Albums editor drops its import (redesign ticket 16) |

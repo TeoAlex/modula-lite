@@ -264,6 +264,11 @@
 		transform: none;
 	}
 
+	.modula-admin-demo__dialog-body {
+		margin: 0;
+		padding: 0 32px;
+	}
+
 	.modula-admin-demo__swatches {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

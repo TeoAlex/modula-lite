@@ -26,8 +26,8 @@ Sidebar settings control the gallery globally. **Each image** has its own metada
 
 | Action                | Description                                            | Requirements             |
 | --------------------- | ------------------------------------------------------ | ------------------------ |
-| **Upload**            | Upload new files from computer                         | Lite                     |
-| **From Library**      | Pick from WP Media Library                             | Lite                     |
+| **Upload files**      | Add media dialog, Upload files tab                     | Lite                     |
+| **Media library**     | Add media dialog, Media library tab (REST, filters)    | Lite                     |
 | **Content block**     | Insert HTML/text block in grid                         | Lite                     |
 | **Video**             | Insert video item                                      | Video add-on             |
 | **Video Playlist**    | Video playlist                                         | Video add-on             |
@@ -37,6 +37,8 @@ Sidebar settings control the gallery globally. **Each image** has its own metada
 | **From ZIP**          | Import ZIP archive                                     | Pro                      |
 
 New upload position: `general.uploadPosition` (`start` / `end`) — hidden from sidebar, controlled from preview chrome.
+
+The primary Add opens the **Add media dialog** (`components/add-media/`) on its Media library tab; `openAddMedia(tab)` from `context/addMediaDialogStore.js` is the one entry point (the empty canvas uses it too). The library tab lists images with `GET /wp/v2/media` (40 per page, "Load more"), filtered by search, month and media folder (`wpchill_folder`, added by `wpchill-folders`). The Video link tab, and the folder filter, show a PRO pill and the upsell when the Video extension or media folders are not available.
 
 ## Gallery reorder
 

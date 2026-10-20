@@ -179,6 +179,69 @@ wpchill_folders_query_assert(
 );
 unset( $_REQUEST['query'] );
 
+/**
+ * REST request stub carrying only the wpchill_folder param.
+ *
+ * @param mixed $folder Raw param value (null when absent).
+ * @return object
+ */
+function wpchill_folders_media_request( $folder ) {
+	return new class( $folder ) {
+		/** @var mixed */
+		private $folder;
+
+		/**
+		 * @param mixed $folder Folder param.
+		 */
+		public function __construct( $folder ) {
+			$this->folder = $folder;
+		}
+
+		/**
+		 * @param string $key Key.
+		 * @return mixed
+		 */
+		public function get_param( $key ) {
+			return 'wpchill_folder' === $key ? $this->folder : null;
+		}
+	};
+}
+
+$rest_unfiltered = Media_Library::filter_rest_attachment_query(
+	array( 'post_type' => 'attachment' ),
+	wpchill_folders_media_request( null )
+);
+wpchill_folders_query_assert(
+	array( 'post_type' => 'attachment' ) === $rest_unfiltered,
+	'REST media query without wpchill_folder is unchanged'
+);
+
+$rest_in_a = Media_Library::filter_rest_attachment_query(
+	array( 'post_type' => 'attachment' ),
+	wpchill_folders_media_request( (string) $a_id )
+);
+wpchill_folders_query_assert(
+	isset( $rest_in_a['post__in'] ) && array( 11 ) === array_map( 'intval', $rest_in_a['post__in'] ),
+	'REST media query with wpchill_folder restricts to that media folder'
+);
+
+$rest_uncategorized = Media_Library::filter_rest_attachment_query(
+	array(),
+	wpchill_folders_media_request( 'uncategorized' )
+);
+$rest_excluded      = isset( $rest_uncategorized['post__not_in'] ) ? array_map( 'intval', $rest_uncategorized['post__not_in'] ) : array();
+sort( $rest_excluded );
+wpchill_folders_query_assert(
+	array( 11, 22 ) === $rest_excluded,
+	'REST media query with uncategorized excludes assigned attachments'
+);
+
+$rest_params = Media_Library::filter_rest_attachment_collection_params( array( 'search' => array() ) );
+wpchill_folders_query_assert(
+	isset( $rest_params['search'], $rest_params['wpchill_folder']['type'] ) && 'string' === $rest_params['wpchill_folder']['type'],
+	'REST media collection declares the wpchill_folder param'
+);
+
 $rest_list = Objects_Controller::list_objects(
 	new class( $a_id ) {
 		/** @var int */

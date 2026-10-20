@@ -291,15 +291,9 @@ export function getAddNewRowActionable(row, editor) {
 			);
 		}
 	}
-	if (editor.takeover && row.id === 'upload') {
+	// Both open the Add media dialog, which uploads and lists media over REST.
+	if (editor.takeover && (row.id === 'upload' || row.id === 'library')) {
 		return Number(editor.galleryId) > 0;
-	}
-	if (editor.takeover && row.id === 'library') {
-		return (
-			Number(editor.galleryId) > 0 &&
-			typeof window !== 'undefined' &&
-			Boolean(window.wp?.media)
-		);
 	}
 	if (editor.takeover) {
 		return false;
@@ -334,7 +328,8 @@ function addNewMenuBadgeDisplay(reason) {
 	switch (reason) {
 		case 'needs_pro':
 			return {
-				text: __('Pro', 'modula-best-grid-gallery'),
+				// The canvas's PRO pill (AddSplit draws `pro` as admin-ui's PlanBadge).
+				text: __('PRO', 'modula-best-grid-gallery'),
 				variant: 'pro',
 			};
 		case 'needs_plan_upgrade':
@@ -421,16 +416,6 @@ export function getAddNewRowDisabledBadge(row, editor) {
 				variant: 'muted',
 				hint: __(
 					'Save the gallery before adding images from the library.',
-					'modula-best-grid-gallery'
-				),
-			};
-		}
-		if (!(typeof window !== 'undefined' && window.wp?.media)) {
-			return {
-				text: __('Unavailable', 'modula-best-grid-gallery'),
-				variant: 'muted',
-				hint: __(
-					'WordPress media library is not available on this screen.',
 					'modula-best-grid-gallery'
 				),
 			};
