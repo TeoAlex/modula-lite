@@ -1,12 +1,15 @@
 /**
  * Gallery category rail: visible gallery categories and short labels for the shared rail.
+ * Categories Lite locks are marked PRO.
  */
 
 import { useMemo } from '@wordpress/element';
 import { SidebarRailNav, getSidebarRailNavLabel } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
 import { getVisibleCategories } from '../../logic/categoryVisibility';
+import { findCategoryLockField } from '../../logic/liteUpsell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
+import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 
 /**
  * @param {Object}                 props
@@ -22,13 +25,7 @@ export default function TakeoverSidebarNavV2({
 	const { form } = useGallerySettingsFormBundle();
 
 	return (
-		<form.Subscribe
-			selector={(s) => ({
-				general: {
-					type: s.values?.general?.type,
-				},
-			})}
-		>
+		<form.Subscribe selector={(s) => s.values}>
 			{(values) => (
 				<TakeoverSidebarNavV2Inner
 					values={values}
@@ -54,9 +51,21 @@ function TakeoverSidebarNavV2Inner({
 	onActiveCategoryChange,
 	onSelect,
 }) {
+	const editor = useModulaSettingsEditorConfig();
 	const visible = useMemo(
 		() => getVisibleCategories(SETTINGS_EDITOR_CATEGORIES, values),
 		[values]
+	);
+	const lockedNames = useMemo(
+		() =>
+			new Set(
+				visible
+					.filter((category) =>
+						findCategoryLockField(category, values, editor)
+					)
+					.map((category) => category.name)
+			),
+		[visible, values, editor]
 	);
 
 	return (
@@ -66,6 +75,7 @@ function TakeoverSidebarNavV2Inner({
 			onActiveCategoryChange={onActiveCategoryChange}
 			onSelect={onSelect}
 			getRailLabel={getSidebarRailNavLabel}
+			isCategoryLocked={(name) => lockedNames.has(name)}
 		/>
 	);
 }

@@ -143,6 +143,12 @@ $mod-sidebar-v2-total-w: calc(#{$mod-se-rail-w} + #{$mod-se-panel-w});
 	white-space: nowrap;
 }
 
+// Lite: the lock after a category it locks.
+.modula-takeover__sidebar-v2-nav-lock {
+	display: flex;
+	flex-shrink: 0;
+}
+
 // The appearance menu is the footer's only item.
 .modula-takeover__sidebar-rail-footer {
 	flex-shrink: 0;

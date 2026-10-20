@@ -3,6 +3,7 @@
  */
 import { useLayoutEffect } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { LockIcon } from 'admin-ui';
 import SidebarRailFooter from './SidebarRailFooter';
 
 /**
@@ -19,6 +20,7 @@ const titleAsRailLabel = (category) =>
  * @param {(name: string) => void}                                props.onActiveCategoryChange Called when the active category is no longer visible.
  * @param {(name: string) => void}                                props.onSelect
  * @param {(category: { name: string, title: string }) => string} [props.getRailLabel]         Short caption of the row.
+ * @param {(name: string) => boolean}                             [props.isCategoryLocked]     Marks the row PRO (Lite locks the category).
  */
 export default function SidebarRailNav({
 	categories,
@@ -26,6 +28,7 @@ export default function SidebarRailNav({
 	onActiveCategoryChange,
 	onSelect,
 	getRailLabel = titleAsRailLabel,
+	isCategoryLocked = () => false,
 }) {
 	useLayoutEffect(() => {
 		if (categories.length === 0) {
@@ -45,11 +48,24 @@ export default function SidebarRailNav({
 				<ul className="modula-takeover__sidebar-v2-list">
 					{categories.map((cat) => {
 						const isActive = cat.name === activeCategory;
-						const accessibleName = sprintf(
-							/* translators: %s: settings section title. */
-							__('Open %s settings', 'modula-best-grid-gallery'),
-							cat.title
-						);
+						const isLocked = isCategoryLocked(cat.name);
+						const accessibleName = isLocked
+							? sprintf(
+									/* translators: %s: settings section title. */
+									__(
+										'Open %s settings, PRO',
+										'modula-best-grid-gallery'
+									),
+									cat.title
+								)
+							: sprintf(
+									/* translators: %s: settings section title. */
+									__(
+										'Open %s settings',
+										'modula-best-grid-gallery'
+									),
+									cat.title
+								);
 						return (
 							<li
 								key={cat.name}
@@ -68,6 +84,14 @@ export default function SidebarRailNav({
 									>
 										{getRailLabel(cat)}
 									</span>
+									{isLocked ? (
+										<span
+											className="modula-takeover__sidebar-v2-nav-lock"
+											aria-hidden="true"
+										>
+											<LockIcon size={12} />
+										</span>
+									) : null}
 								</button>
 							</li>
 						);

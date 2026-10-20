@@ -32,6 +32,7 @@ export {
 } from './nav/Nav';
 export { Toast } from './toast/Toast';
 export { ConfirmDialog } from './confirm-dialog/ConfirmDialog';
+export { UpsellDialog } from './upsell-dialog/UpsellDialog';
 export { Dialog } from './dialog/Dialog';
 export { Tabs, TabList, TabPanel } from './tabs/Tabs';
 export { ExpandableRow } from './expandable-row/ExpandableRow';
@@ -41,6 +42,7 @@ export {
 	DesktopIcon,
 	ExternalIcon,
 	InfoIcon,
+	LockIcon,
 	PhoneIcon,
 	SubgroupIcon,
 	TabletIcon,

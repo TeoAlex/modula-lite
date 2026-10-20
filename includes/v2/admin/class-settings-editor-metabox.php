@@ -499,6 +499,8 @@ class Settings_Editor_Metabox {
 			'activeExtensionSlugs'         => $active_extension_slugs,
 			'extensionEntitlements'        => $extension_entitlements,
 			'upgradeUrl'                   => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
+			// The license card's state (renewal grace included): the canvas shows a banner once it expired.
+			'licenseState'                 => class_exists( 'Modula_License_Card' ) ? Modula_License_Card::current_state() : 'none',
 			'extensionsAdminUrl'           => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
 			'gridImageSizes'               => $grid_image_labels,
 			'sliderImageSizes'             => $slider_image_size_labels,

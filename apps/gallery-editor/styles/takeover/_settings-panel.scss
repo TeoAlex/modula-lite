@@ -1054,3 +1054,61 @@ $settings-panel-scroll-inset: $mod-space-8;
 	line-height: 1.4;
 	color: var(--mod-se-ink);
 }
+
+// Lite: a locked setting is its muted label and the dark PRO pill (canvas).
+.modula-settings-panel__locked-row {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: $mod-space-10;
+	min-height: 52px;
+	padding: $mod-space-10 $mod-se-gut;
+}
+
+.modula-settings-panel__locked-row-label {
+	flex-grow: 1;
+	line-height: 1.35;
+	color: var(--modula-admin-ink-muted);
+}
+
+// Lite upsell cards: a locked section's mini card, a locked tab's card.
+.modula-lite-upsell {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	box-sizing: border-box;
+	padding: $mod-se-gut;
+
+	&.is-tab {
+		gap: 16px;
+		margin: $mod-space-8 $mod-se-gut 0;
+		padding: 24px;
+		border: 1px solid var(--modula-admin-border);
+		border-radius: var(--modula-admin-radius-lg);
+		background: var(--modula-admin-surface);
+	}
+}
+
+.modula-lite-upsell__badge {
+	display: flex;
+}
+
+.modula-lite-upsell__title {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1.3;
+	color: var(--modula-admin-ink);
+}
+
+.modula-lite-upsell__message {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+	white-space: pre-line;
+	color: var(--modula-admin-ink-soft);
+}
+
+.modula-lite-upsell__cta {
+	justify-content: center;
+}

@@ -13,6 +13,7 @@ import {
 import { TakeoverAuxiliaryPanelProvider } from '../../context/TakeoverAuxiliaryPanelContext';
 import { SettingsPanelSectionsProvider } from '../../context/SettingsPanelSectionsContext';
 import { GalleryTypeChangeProvider } from '../../context/GalleryTypeChangeContext';
+import { LiteUpsellProvider } from '../../context/LiteUpsellContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import GalleryDefaultsEditorSlot from '../defaults/GalleryDefaultsEditorSlot';
 import ProofingManagerSlot from '../proofing/ProofingManagerSlot';
@@ -47,7 +48,9 @@ export default function GallerySettingsShellRouter({ galleryId }) {
 					<TakeoverAuxiliaryPanelProvider>
 						<SettingsPanelSectionsProvider>
 							<GalleryTypeChangeProvider>
-								<GalleryTakeoverShell />
+								<LiteUpsellProvider>
+									<GalleryTakeoverShell />
+								</LiteUpsellProvider>
 							</GalleryTypeChangeProvider>
 						</SettingsPanelSectionsProvider>
 					</TakeoverAuxiliaryPanelProvider>

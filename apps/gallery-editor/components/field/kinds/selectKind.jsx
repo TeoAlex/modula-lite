@@ -2,9 +2,11 @@
  * Select settings render as the menu select, whatever their option count:
  * every select in the panel shares one look (canvas, ticket 21).
  */
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
+import { useOpenLiteUpsell } from '../../../context/LiteUpsellContext';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
+import { resolveLiteUpsell } from '../../../logic/liteUpsell';
 import { gateLockHint, resolveProGateLock } from '../../../logic/proGateLock';
 import { isNil } from '../../../logic/isNil';
 import SelectMenuControl from '../SelectMenuControl';
@@ -27,15 +29,54 @@ function selectListLabel(field, control) {
 }
 
 /**
- * @param {Object}           ctx
- * @param {Object}           [ctx.field]
- * @param {Object}           ctx.control
- * @param {string}           ctx.controlId
- * @param {*}                ctx.value
- * @param {Function}         ctx.onChange
- * @param {boolean}          ctx.disabled
- * @param {string|undefined} ctx.help
- * @param {string|undefined} ctx.galleryType
+ * Lite: the options its plan locks move to a "Needs PRO" group at the end,
+ * marked PRO and choosable, so choosing one can open the upsell.
+ *
+ * @param {import('../SelectMenuControl').SelectMenuGroup[]} groups
+ * @return {{ groups: import('../SelectMenuControl').SelectMenuGroup[], locked: Map<string, import('../SelectMenuControl').SelectMenuOption> }|null} The regrouped menu and its locked options; null when none is locked.
+ */
+function splitNeedsProOptions(groups) {
+	const locked = new Map();
+	const freeGroups = [];
+	for (const group of groups) {
+		const free = [];
+		for (const option of group.options) {
+			if (option.disabled === true) {
+				locked.set(option.value, option);
+			} else {
+				free.push(option);
+			}
+		}
+		if (free.length > 0) {
+			freeGroups.push({ ...group, options: free });
+		}
+	}
+	if (locked.size === 0) {
+		return null;
+	}
+	const needsPro = {
+		id: 'needs-pro',
+		label: __('Needs PRO', 'modula-best-grid-gallery'),
+		options: [...locked.values()].map((option) => ({
+			...option,
+			disabled: false,
+			badge: __('PRO', 'modula-best-grid-gallery'),
+		})),
+	};
+	return { groups: [...freeGroups, needsPro], locked };
+}
+
+/**
+ * @param {Object}                                                 ctx
+ * @param {Object}                                                 [ctx.field]
+ * @param {Object}                                                 ctx.control
+ * @param {string}                                                 ctx.controlId
+ * @param {*}                                                      ctx.value
+ * @param {Function}                                               ctx.onChange
+ * @param {boolean}                                                ctx.disabled
+ * @param {string|undefined}                                       ctx.help
+ * @param {string|undefined}                                       ctx.galleryType
+ * @param {((upsell: import('../../../logic/liteUpsell').LiteUpsell) => void)|null} ctx.openLiteUpsell The takeover's upsell dialog; null in the metabox.
  */
 function renderSelectControl({
 	field,
@@ -46,6 +87,7 @@ function renderSelectControl({
 	disabled,
 	help,
 	galleryType,
+	openLiteUpsell,
 }) {
 	const labels = control.optionLabels || {};
 	const gates = control.optionGates || {};
@@ -149,14 +191,41 @@ function renderSelectControl({
 		}
 	}
 
+	const groups = menuGroups ?? [{ id: 'default', options: opts }];
+	const upsell = openLiteUpsell
+		? resolveLiteUpsell(field?.schema, editor)
+		: null;
+	const liteLock = upsell ? splitNeedsProOptions(groups) : null;
+
 	return (
 		<>
 			<SelectMenuControl
 				id={controlId}
 				label={selectListLabel(field, control)}
 				value={v}
-				groups={menuGroups ?? [{ id: 'default', options: opts }]}
-				onChange={onChange}
+				groups={liteLock ? liteLock.groups : groups}
+				onChange={
+					liteLock
+						? (next) => {
+								const locked = liteLock.locked.get(next);
+								if (!locked) {
+									onChange(next);
+									return;
+								}
+								openLiteUpsell({
+									...upsell,
+									title: sprintf(
+										/* translators: %s: option name, e.g. Slider. */
+										__(
+											'%s needs Modula PRO',
+											'modula-best-grid-gallery'
+										),
+										locked.label
+									),
+								});
+							}
+						: onChange
+				}
 				disabled={disabled}
 				describedBy={describedByHelp(controlId, help)}
 			/>
@@ -170,9 +239,12 @@ function renderSelectControl({
  */
 function SelectFieldKind(props) {
 	const { form } = useGallerySettingsFormBundle();
+	const openLiteUpsell = useOpenLiteUpsell();
 	return (
 		<form.Subscribe selector={(s) => s.values.general?.type}>
-			{(galleryType) => renderSelectControl({ ...props, galleryType })}
+			{(galleryType) =>
+				renderSelectControl({ ...props, galleryType, openLiteUpsell })
+			}
 		</form.Subscribe>
 	);
 }

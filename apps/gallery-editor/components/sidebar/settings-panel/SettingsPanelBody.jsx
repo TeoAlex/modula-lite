@@ -2,16 +2,25 @@
  * Settings panel body (canvas "1 · Editor"): the category's hub fields first,
  * then a "More settings" heading over accordion sections that expand in place.
  * A labelled hub submenu (Interact › Share) is a heading inside the hub.
+ * A category Lite locks (Filters, Protect, Instagram, Proofing) shows its upsell card instead.
  */
 import { __ } from '@wordpress/i18n';
 import { Accordion } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
+import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { shouldRenderHubSection } from '../../../logic/hubSectionVisibility';
+import {
+	findCategoryLockField,
+	resolveLiteUpsell,
+} from '../../../logic/liteUpsell';
+import { settingAnchorProps } from '../../../logic/settingAnchor';
 import {
 	buildSectionKey,
 	isMoreSettingsSubmenu,
 } from '../../../logic/settingsPanelSections';
+import LiteUpsellCard from '../../upsell/LiteUpsellCard';
 import SettingsPanelHubField from './SettingsPanelHubField';
+import SettingsPanelLiteLock from './SettingsPanelLiteLock';
 import SettingsPanelItems, {
 	SettingsPanelAccordionSection,
 } from './SettingsPanelItems';
@@ -21,10 +30,12 @@ import SettingsPanelItems, {
  */
 function renderHubField(field, dependentsReset) {
 	return (
-		<SettingsPanelHubField
-			field={field}
-			dependentsReset={dependentsReset}
-		/>
+		<SettingsPanelLiteLock field={field}>
+			<SettingsPanelHubField
+				field={field}
+				dependentsReset={dependentsReset}
+			/>
+		</SettingsPanelLiteLock>
 	);
 }
 
@@ -111,6 +122,7 @@ function SettingsPanelMoreSettings({ submenus, categoryName, values }) {
  */
 export default function SettingsPanelBody({ category }) {
 	const { form } = useGallerySettingsFormBundle();
+	const editor = useModulaSettingsEditorConfig();
 	const submenus = category.hubSections.filter(
 		(entry) => entry?.type === 'submenu' && Array.isArray(entry.items)
 	);
@@ -121,30 +133,54 @@ export default function SettingsPanelBody({ category }) {
 
 	return (
 		<form.Subscribe selector={(s) => s.values}>
-			{(values) => (
-				<div className="modula-settings-panel__body">
-					{hubSubmenus
-						.filter((submenu) =>
-							shouldRenderHubSection(submenu, values)
-						)
-						.map((submenu) => (
-							<SettingsPanelHub
-								key={submenu.id}
-								submenu={submenu}
-								parentKey={buildSectionKey(
-									category.name,
-									submenu
-								)}
-								values={values}
+			{(values) => {
+				const lockField = findCategoryLockField(
+					category,
+					values,
+					editor
+				);
+				const upsell = lockField
+					? resolveLiteUpsell(lockField.schema, editor)
+					: null;
+				if (upsell) {
+					return (
+						<div
+							className="modula-settings-panel__body"
+							{...settingAnchorProps([lockField.groupedPath])}
+						>
+							<LiteUpsellCard
+								upsell={upsell}
+								variant="tab"
+								title={category.title}
 							/>
-						))}
-					<SettingsPanelMoreSettings
-						submenus={moreSubmenus}
-						categoryName={category.name}
-						values={values}
-					/>
-				</div>
-			)}
+						</div>
+					);
+				}
+				return (
+					<div className="modula-settings-panel__body">
+						{hubSubmenus
+							.filter((submenu) =>
+								shouldRenderHubSection(submenu, values)
+							)
+							.map((submenu) => (
+								<SettingsPanelHub
+									key={submenu.id}
+									submenu={submenu}
+									parentKey={buildSectionKey(
+										category.name,
+										submenu
+									)}
+									values={values}
+								/>
+							))}
+						<SettingsPanelMoreSettings
+							submenus={moreSubmenus}
+							categoryName={category.name}
+							values={values}
+						/>
+					</div>
+				);
+			}}
 		</form.Subscribe>
 	);
 }

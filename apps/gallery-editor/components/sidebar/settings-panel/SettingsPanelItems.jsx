@@ -31,9 +31,12 @@ import {
 import { getGroupedPathsForHubDrillSection } from '../../../utils/getGroupedPathsForHubDrillSection';
 import { getNestedStackRows } from '../../../utils/getNestedStackRows';
 import SchemaFieldRow from '../../schema/SchemaFieldRow';
+import { resolveLiteUpsell } from '../../../logic/liteUpsell';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
+import LiteUpsellCard from '../../upsell/LiteUpsellCard';
 import ZoomOnHoverHubToggle from '../ZoomOnHoverHubToggle';
 import SettingsPanelFieldRows from './SettingsPanelFieldRows';
+import SettingsPanelLiteLock from './SettingsPanelLiteLock';
 
 /**
  * @typedef {Object} SettingsPanelItemsProps
@@ -168,13 +171,15 @@ export default function SettingsPanelItems({
  */
 function renderSectionField(field, dependentsReset) {
 	return (
-		<SchemaFieldRow
-			groupKey={getGroupKeyFromGroupedPath(field)}
-			field={field}
-			disabled={false}
-			variant="stacked"
-			dependentsReset={dependentsReset}
-		/>
+		<SettingsPanelLiteLock field={field}>
+			<SchemaFieldRow
+				groupKey={getGroupKeyFromGroupedPath(field)}
+				field={field}
+				disabled={false}
+				variant="stacked"
+				dependentsReset={dependentsReset}
+			/>
+		</SettingsPanelLiteLock>
 	);
 }
 
@@ -260,6 +265,7 @@ function SettingsPanelSectionContent({
 	headingLevel,
 	locked,
 }) {
+	const editor = useModulaSettingsEditorConfig();
 	const paths = getGroupedPathsForHubDrillSection(section, values);
 	const upsellPath =
 		typeof section.nestedUpsellGroupedPath === 'string'
@@ -271,12 +277,20 @@ function SettingsPanelSectionContent({
 	const items = Array.isArray(section.items)
 		? section.items
 		: paths.map((groupedPath) => ({ type: 'field', groupedPath }));
-	const upsell = upsellHit ? (
-		<EditorUpsellBlurb
-			field={upsellHit.field}
-			wrapperClassName="modula-settings-panel__section-upsell"
-		/>
-	) : null;
+	const liteUpsell = upsellHit
+		? resolveLiteUpsell(upsellHit.field.schema, editor)
+		: null;
+	let upsell = null;
+	if (liteUpsell) {
+		upsell = <LiteUpsellCard upsell={liteUpsell} variant="section" />;
+	} else if (upsellHit) {
+		upsell = (
+			<EditorUpsellBlurb
+				field={upsellHit.field}
+				wrapperClassName="modula-settings-panel__section-upsell"
+			/>
+		);
+	}
 
 	return (
 		<div className="modula-settings-panel__section-fields">

@@ -27,6 +27,7 @@ import AddMediaDialogLazy from '../add-media/AddMediaDialogLazy';
 import GalleryTakeoverTopBar from './GalleryTakeoverTopBar';
 import TakeoverSettingsAutosave from './TakeoverSettingsAutosave';
 import TakeoverAuxiliaryPanelHost from './TakeoverAuxiliaryPanelHost';
+import LicenseExpiredBanner from './LicenseExpiredBanner';
 
 const initialTakeoverUi = getTakeoverStateFromLocationHash(
 	SETTINGS_EDITOR_CATEGORIES
@@ -140,11 +141,14 @@ export default function GalleryTakeoverShell() {
 							}
 						>
 							{(galleryType) => (
-								<GalleryPreviewCanvasToolbar
-									galleryId={galleryId}
-									galleryType={galleryType}
-									runPreviewItemMutation={runPersistTask}
-								/>
+								<>
+									<GalleryPreviewCanvasToolbar
+										galleryId={galleryId}
+										galleryType={galleryType}
+										runPreviewItemMutation={runPersistTask}
+									/>
+									<LicenseExpiredBanner />
+								</>
 							)}
 						</form.Subscribe>
 					}

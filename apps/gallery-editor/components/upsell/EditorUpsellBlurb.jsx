@@ -10,6 +10,7 @@ import {
 	hasExtensionPlanUpgradeBarrier,
 	resolveExtensionUpsellBarrier,
 } from '../../logic/proGateLock';
+import { resolveLiteUpsell } from '../../logic/liteUpsell';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { appendQuery, withV3Utm } from 'gallery-shared/utils/withV3Utm';
 
@@ -126,17 +127,8 @@ export default function EditorUpsellBlurb({ field, wrapperClassName = '' }) {
 				</div>
 			);
 		}
-		const titleRaw = lightboxCfg.title;
-		const title =
-			typeof titleRaw === 'string' && titleRaw.trim() !== ''
-				? titleRaw.trim()
-				: '';
-		const msgRaw = lightboxCfg.needsProMessage;
-		const message =
-			typeof msgRaw === 'string' && msgRaw.trim() !== ''
-				? msgRaw.trim()
-				: '';
-		if (!message) {
+		const upsell = resolveLiteUpsell(schema, editor);
+		if (!upsell) {
 			return null;
 		}
 		const freeLabel =
@@ -148,36 +140,17 @@ export default function EditorUpsellBlurb({ field, wrapperClassName = '' }) {
 			lightboxCfg.compareUrl !== ''
 				? withV3Utm(lightboxCfg.compareUrl)
 				: '';
-		const premiumLabel =
-			typeof lightboxCfg.getPremiumLabel === 'string' &&
-			lightboxCfg.getPremiumLabel.trim() !== ''
-				? lightboxCfg.getPremiumLabel.trim()
-				: /* translators: primary CTA on Lite lightbox upsell */
-					__('Get Premium!', 'modula-best-grid-gallery');
-		const pricingUrl =
-			typeof lightboxCfg.pricingUrl === 'string' &&
-			lightboxCfg.pricingUrl !== ''
-				? lightboxCfg.pricingUrl
-				: '';
-		const upgradeUrl = withV3Utm(
-			pricingUrl
-				? pricingUrl
-				: appendQuery(
-						baseUpgrade,
-						'utm_source=modula-lite&utm_medium=settings-editor-lightbox&utm_campaign=upsell'
-					)
-		);
 		const showCompare = Boolean(freeLabel && compareUrl);
 
 		return wrap(
 			<div className="modula-settings-editor__editor-upsell">
-				{title ? (
+				{upsell.title ? (
 					<h3 className="modula-settings-editor__editor-upsell-heading">
-						{title}
+						{upsell.title}
 					</h3>
 				) : null}
 				<p className="modula-settings-editor__editor-upsell-text">
-					{message}
+					{upsell.message}
 				</p>
 				<div className="modula-settings-editor__editor-upsell-actions">
 					{showCompare ? (
@@ -193,12 +166,12 @@ export default function EditorUpsellBlurb({ field, wrapperClassName = '' }) {
 					) : null}
 					<Button
 						variant="primary"
-						href={upgradeUrl}
+						href={upsell.href}
 						target="_blank"
 						rel="noopener noreferrer"
 						className="modula-settings-editor__editor-upsell-btn modula-settings-editor__editor-upsell-btn--primary"
 					>
-						{premiumLabel}
+						{upsell.ctaLabel}
 					</Button>
 				</div>
 			</div>

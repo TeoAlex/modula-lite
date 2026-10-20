@@ -27,6 +27,46 @@ $mod-canvas-toolbar-row-h: 60px;
 	margin: $mod-space-8 0 0;
 }
 
+// Under the toolbar while the PRO license has expired (canvas Lite artboard).
+.modula-takeover__license-expired {
+	position: relative;
+	z-index: 5;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px 24px;
+	border-bottom: 1px solid var(--modula-admin-border);
+	background: var(--modula-admin-warning-surface);
+	color: var(--modula-admin-warning-ink);
+	font-size: var(--modula-admin-text-body);
+}
+
+.modula-takeover__license-expired-lock {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--modula-admin-ink);
+	color: var(--modula-admin-ink-inverse);
+}
+
+.modula-takeover__license-expired-text {
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+	gap: 2px;
+	min-width: 0;
+
+	strong {
+		color: var(--modula-admin-ink);
+		font-weight: 600;
+	}
+}
+
 .modula-takeover__canvas-toolbar-row {
 	display: flex;
 	flex-wrap: nowrap;
