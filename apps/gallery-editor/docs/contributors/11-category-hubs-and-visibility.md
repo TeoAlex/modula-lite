@@ -42,6 +42,7 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | `components/sidebar/settings-panel/SettingsPanelBody.jsx`     | Hub submenus, then "More settings" accordion sections               |
 | `components/sidebar/settings-panel/SettingsPanelItems.jsx`    | Field runs and nested sections; `SettingsPanelAccordionSection`     |
 | `components/sidebar/settings-panel/SettingsPanelHubField.jsx` | One hub field row, any kind                                         |
+| `components/sidebar/settings-panel/SettingsPanelFieldRows.jsx` | A field run: per-device rows, collapsible groups, single fields    |
 | `context/SettingsPanelSectionsContext.js`                     | Open sections by key, kept across tab switches                      |
 | `logic/settingsPanelSections.js`                              | Section key, default open state, lock, reset fields                 |
 | **Metabox**                                                   |                                                                     |
@@ -86,9 +87,9 @@ The metabox editor's drill-down panel reads `groupedPaths` and ignores `role`, `
 
 `SettingsPanelBody` renders the `hub` submenus, then the `more` submenu's drills as one admin-ui `Accordion` under "More settings". Inside the hub and inside a section, `SettingsPanelItems` walks `items` in order:
 
-- consecutive `field` entries form one run, bucketed like drill rows (per-device fields share a row through `editorUi.row`);
+- consecutive `field` entries form one run (`groupSectionItems`). A field's own navigation `visibleWhen` applies first, then the schema rules. Per-device fields share a row through `editorUi.row`;
 - a `drill` is a nested section in its own bordered box;
-- `zoomOnHoverToggle` and `note` render as before.
+- `zoomOnHoverToggle` is the Zoom on hover row and `note` a line of text.
 
 A section's open state is keyed `category/submenu id/drill id/…` (`logic/settingsPanelSections.js`) and lives in `SettingsPanelSectionsContext`, above the shell, so it survives tab switches. Its header resets every field of `groupedPaths` (headings excluded), shows the reset dot only while one differs from its default, and shows the PRO pill while its `nestedUpsellGroupedPath` field shows the upsell.
 

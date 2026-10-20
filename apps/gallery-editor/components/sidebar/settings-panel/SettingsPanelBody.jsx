@@ -7,7 +7,7 @@ import { __ } from '@wordpress/i18n';
 import { Accordion } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { shouldRenderHubSection } from '../../../logic/hubSectionVisibility';
-import { sectionKey } from '../../../logic/settingsPanelSections';
+import { buildSectionKey } from '../../../logic/settingsPanelSections';
 import SettingsPanelHubField from './SettingsPanelHubField';
 import SettingsPanelItems, {
 	SettingsPanelAccordionSection,
@@ -57,11 +57,11 @@ function SettingsPanelHub({ submenu, parentKey, values }) {
 
 /**
  * @param {Object}                                  props
- * @param {Object[]}                                props.submenus "More settings" submenus.
- * @param {string}                                  props.category Category name.
+ * @param {Object[]}                                props.submenus     "More settings" submenus.
+ * @param {string}                                  props.categoryName
  * @param {Record<string, Record<string, unknown>>} props.values
  */
-function SettingsPanelMoreSettings({ submenus, category, values }) {
+function SettingsPanelMoreSettings({ submenus, categoryName, values }) {
 	const sections = submenus.flatMap((submenu) =>
 		submenu.items
 			.filter(
@@ -71,7 +71,10 @@ function SettingsPanelMoreSettings({ submenus, category, values }) {
 			)
 			.map((item) => ({
 				item,
-				key: sectionKey(sectionKey(category, submenu), item),
+				key: buildSectionKey(
+					buildSectionKey(categoryName, submenu),
+					item
+				),
 			}))
 	);
 	if (sections.length === 0) {
@@ -129,13 +132,16 @@ export default function SettingsPanelBody({ category }) {
 							<SettingsPanelHub
 								key={submenu.id}
 								submenu={submenu}
-								parentKey={sectionKey(category.name, submenu)}
+								parentKey={buildSectionKey(
+									category.name,
+									submenu
+								)}
 								values={values}
 							/>
 						))}
 					<SettingsPanelMoreSettings
 						submenus={moreSubmenus}
-						category={category.name}
+						categoryName={category.name}
 						values={values}
 					/>
 				</div>

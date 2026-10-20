@@ -37,7 +37,10 @@ export function useTakeoverAuxiliarySync({
 				: null;
 		if (catAux) {
 			openFromCategory(activeCategory, catAux);
-		} else if (auxiliaryRef.current?.openedFrom === 'category') {
+			return;
+		}
+		const openedFrom = auxiliaryRef.current?.openedFrom;
+		if (openedFrom === 'category' || openedFrom === 'settings') {
 			closePanel();
 		}
 	}, [categories, activeCategory, openFromCategory, closePanel]);

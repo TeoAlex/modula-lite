@@ -12,10 +12,11 @@ jest.mock('gallery-shared/preview', () => ({}));
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import {
+	buildSectionKey,
 	collectSectionResetFields,
+	groupSectionItems,
 	isSectionLocked,
 	isSectionOpen,
-	sectionKey,
 } from './settingsPanelSections';
 
 /**
@@ -86,7 +87,10 @@ describe('section reset', () => {
 
 describe('section open state', () => {
 	const links = findSection('lightbox/more/links');
-	const linksKey = sectionKey(sectionKey('lightbox', { id: 'more' }), links);
+	const linksKey = buildSectionKey(
+		buildSectionKey('lightbox', { id: 'more' }),
+		links
+	);
 
 	it('keys a section by its category and the ids above it', () => {
 		expect(linksKey).toBe('lightbox/more/links');
@@ -121,6 +125,60 @@ describe('section open state', () => {
 				findSection('layout/hub/pagination')
 			)
 		).toBe(false);
+	});
+});
+
+describe('section entries', () => {
+	const layoutHub = findSection('layout/hub');
+
+	/**
+	 * @param {Object} values Grouped form values.
+	 * @return {string[]} Paths of the field runs, in order.
+	 */
+	function fieldPathsShown(values) {
+		return groupSectionItems(layoutHub.items, values).flatMap((block) =>
+			block.kind === 'fields' ? block.paths : []
+		);
+	}
+
+	it('follows the navigation’s own conditions on a field', () => {
+		expect(fieldPathsShown({ general: { type: 'grid' } })).toContain(
+			'responsive.enableResponsive'
+		);
+		expect(
+			fieldPathsShown({ general: { type: 'freeform' } })
+		).not.toContain('responsive.enableResponsive');
+	});
+
+	/**
+	 * @param {Object} values Grouped form values.
+	 * @return {Array<string|string[]>} Field runs as path lists, sections as ids.
+	 */
+	function layoutHubBlocks(values) {
+		return groupSectionItems(layoutHub.items, values).map((block) =>
+			block.kind === 'fields' ? block.paths : block.entry.id
+		);
+	}
+
+	it('ends a field run at a nested section, which follows its host field', () => {
+		const blocks = layoutHubBlocks({
+			general: { type: 'slider' },
+			slider: { arrows: true },
+		});
+		const arrowsAt = blocks.indexOf('arrows');
+
+		expect(arrowsAt).toBeGreaterThan(0);
+		expect(blocks[arrowsAt - 1].at(-1)).toBe('slider.arrows');
+		expect(blocks[arrowsAt + 1][0]).toBe('slider.dots');
+	});
+
+	it('leaves out a nested section while its host field is off', () => {
+		expect(
+			layoutHubBlocks({
+				general: { type: 'slider' },
+				slider: { arrows: false },
+			})
+		).not.toContain('arrows');
 	});
 });
 

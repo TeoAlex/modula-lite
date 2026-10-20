@@ -7,7 +7,7 @@ import {
 } from '@wordpress/element';
 
 /**
- * @typedef {'chrome' | 'category'} TakeoverAuxiliaryOpenSource
+ * @typedef {'chrome' | 'category' | 'settings'} TakeoverAuxiliaryOpenSource
  */
 
 /**
@@ -26,7 +26,7 @@ import {
 
 /**
  * @typedef {Object} TakeoverAuxiliaryState
- * @property {TakeoverAuxiliaryOpenSource} openedFrom     chrome toolbar vs settings category nav
+ * @property {TakeoverAuxiliaryOpenSource} openedFrom     chrome toolbar, settings category nav, or a settings row
  * @property {string}                      [categoryName] category key when `openedFrom` is category
  * @property {TakeoverAuxiliaryDescriptor} descriptor     what to render (`formField`, `hoverEffectBuilder`, …)
  */
@@ -77,18 +77,24 @@ export function TakeoverAuxiliaryPanelProvider({ children }) {
 	const openFromSettings = useCallback(
 		/**
 		 * A settings row of the active tab opens the panel (the hover effect
-		 * builder's Customize); it closes when the tab changes.
+		 * builder's Customize). It closes when the tab changes or the row
+		 * leaves the panel (`closeFromSettings`).
 		 *
 		 * @param {TakeoverAuxiliaryDescriptor} descriptor
 		 */
 		(descriptor) => {
 			setAuxiliary({
-				openedFrom: 'category',
+				openedFrom: 'settings',
 				descriptor,
 			});
 		},
 		[]
 	);
+
+	// Leaves a panel the chrome or the category opened in place.
+	const closeFromSettings = useCallback(() => {
+		setAuxiliary((prev) => (prev?.openedFrom === 'settings' ? null : prev));
+	}, []);
 
 	const value = useMemo(
 		() => ({
@@ -98,6 +104,7 @@ export function TakeoverAuxiliaryPanelProvider({ children }) {
 			openFromChrome,
 			openFromCategory,
 			openFromSettings,
+			closeFromSettings,
 			closePanel,
 		}),
 		[
@@ -105,6 +112,7 @@ export function TakeoverAuxiliaryPanelProvider({ children }) {
 			openFromChrome,
 			openFromCategory,
 			openFromSettings,
+			closeFromSettings,
 			closePanel,
 		]
 	);

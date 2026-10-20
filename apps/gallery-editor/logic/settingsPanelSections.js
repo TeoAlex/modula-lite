@@ -4,6 +4,8 @@
  */
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
+import { evaluateWhen } from './fieldVisibility';
+import { shouldRenderHubSection } from './hubSectionVisibility';
 import { shouldHideFieldForPanelUpsell } from './proGateLock';
 import { isPresentationOnlyField } from './settingsFieldDefault';
 
@@ -16,7 +18,7 @@ import { isPresentationOnlyField } from './settingsFieldDefault';
  * @param {{ id?: string }} entry     Submenu or drill.
  * @return {string} The entry's key.
  */
-export function sectionKey(parentKey, entry) {
+export function buildSectionKey(parentKey, entry) {
 	return `${parentKey}/${entry.id}`;
 }
 
@@ -60,6 +62,51 @@ export function isSectionLocked(section, editor) {
 }
 
 /**
+ * @typedef {{ kind: 'fields', paths: string[] } | { kind: 'entry', entry: Object }} SectionBlock
+ */
+
+/**
+ * @param {Object}                                  entry  Navigation `field`.
+ * @param {Record<string, Record<string, unknown>>} values
+ * @return {boolean} Whether the navigation shows the field. Schema rules
+ *                   (gallery type, Lite) apply later, per field.
+ */
+function isFieldEntryShown(entry, values) {
+	return !entry.visibleWhen || evaluateWhen(entry.visibleWhen, values);
+}
+
+/**
+ * The entries of a hub submenu or a section as render blocks: consecutive
+ * fields form one run, so per-device fields can share a row; any other entry
+ * (nested section, Zoom on hover, note) is its own block while it is shown.
+ *
+ * @param {Object[]}                                items  Submenu or drill `items`.
+ * @param {Record<string, Record<string, unknown>>} values Grouped form values.
+ * @return {SectionBlock[]} Blocks in navigation order.
+ */
+export function groupSectionItems(items, values) {
+	const blocks = [];
+	for (const entry of items) {
+		if (entry?.type !== 'field') {
+			if (shouldRenderHubSection(entry, values)) {
+				blocks.push({ kind: 'entry', entry });
+			}
+			continue;
+		}
+		if (!isFieldEntryShown(entry, values)) {
+			continue;
+		}
+		const last = blocks[blocks.length - 1];
+		if (last?.kind === 'fields') {
+			last.paths.push(entry.groupedPath);
+			continue;
+		}
+		blocks.push({ kind: 'fields', paths: [entry.groupedPath] });
+	}
+	return blocks;
+}
+
+/**
  * @typedef {Object} SectionResetField
  * @property {string} path    Grouped path (`group.key`).
  * @property {string} groupId Form group.
@@ -68,8 +115,8 @@ export function isSectionLocked(section, editor) {
 
 /**
  * Fields the section header's reset restores: every stored field of the
- * section and of its nested sections, whether shown or not (the drill row's
- * reset did the same). Headings and help store nothing.
+ * section and of its nested sections, whether shown or not, so a reset leaves
+ * no hidden customisation behind. Headings and callouts store nothing.
  *
  * @param {Object}                                  section Navigation `drill`.
  * @param {Record<string, Record<string, unknown>>} values  Grouped form values.

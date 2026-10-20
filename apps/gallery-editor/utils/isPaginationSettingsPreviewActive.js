@@ -4,15 +4,17 @@
  */
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { shouldRenderHubSection } from '../logic/hubSectionVisibility';
-import { isSectionOpen } from '../logic/settingsPanelSections';
+import { buildSectionKey, isSectionOpen } from '../logic/settingsPanelSections';
 
-const PAGINATION_SECTION_KEY = 'layout/hub/pagination';
-
-const paginationSection = SETTINGS_EDITOR_CATEGORIES.find(
+const layoutHub = SETTINGS_EDITOR_CATEGORIES.find(
 	(category) => category.name === 'layout'
-)
-	?.hubSections.find((submenu) => submenu.id === 'hub')
-	?.items.find((item) => item.id === 'pagination');
+)?.hubSections.find((submenu) => submenu.id === 'hub');
+const paginationSection = layoutHub?.items.find(
+	(item) => item.id === 'pagination'
+);
+const PAGINATION_SECTION_KEY = paginationSection
+	? buildSectionKey(buildSectionKey('layout', layoutHub), paginationSection)
+	: '';
 
 /**
  * @param {string}                                  activeCategory Current takeover category id.

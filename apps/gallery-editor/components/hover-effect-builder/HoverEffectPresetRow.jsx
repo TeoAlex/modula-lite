@@ -1,6 +1,7 @@
 /**
  * Hover effects section — preset Select + Customize opens aux (customize-only).
  */
+import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button, Select } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
@@ -38,6 +39,12 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 			field?.groupedPath || 'hover.effectBuilder'
 		).replace(/[^a-z0-9.-]/gi, '-')}`;
 
+	const closeFromSettings = takeoverAuxiliary?.closeFromSettings;
+
+	// The builder belongs to this row: it closes when the row leaves the
+	// panel (its section closes, or image edit replaces the panel).
+	useEffect(() => closeFromSettings, [closeFromSettings]);
+
 	/**
 	 * The takeover has no drill frames: the builder opens in its auxiliary
 	 * column. The metabox editor ties it to the open drill frame.
@@ -53,12 +60,7 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 			takeoverAuxiliary.openFromSettings(descriptor);
 			return;
 		}
-		if (
-			takeoverAuxiliary.auxiliary?.descriptor?.kind ===
-			'hoverEffectBuilder'
-		) {
-			takeoverAuxiliary.closePanel();
-		}
+		takeoverAuxiliary.closeFromSettings();
 	};
 
 	return (

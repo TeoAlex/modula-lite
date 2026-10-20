@@ -15,16 +15,16 @@ import {
 	getGroupKeyFromGroupedPath,
 } from '../../../data/formSchema';
 import { getByPath } from '../../../logic/getByPath';
-import { shouldRenderHubSection } from '../../../logic/hubSectionVisibility';
 import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
 import {
+	buildSectionKey,
 	collectSectionResetFields,
+	groupSectionItems,
 	isSectionLocked,
 	isSectionOpen,
-	sectionKey,
 } from '../../../logic/settingsPanelSections';
 import { getGroupedPathsForHubDrillSection } from '../../../utils/getGroupedPathsForHubDrillSection';
 import { getNestedStackRows } from '../../../utils/getNestedStackRows';
@@ -47,33 +47,6 @@ import SettingsPanelFieldRows from './SettingsPanelFieldRows';
  */
 
 /**
- * Consecutive field entries become one run, so per-device fields can share a
- * row; field visibility is applied per run (headings included).
- *
- * @param {object[]}                                items
- * @param {Record<string, Record<string, unknown>>} values
- * @return {Array<{ kind: 'fields', paths: string[] } | { kind: 'entry', entry: Object }>} Blocks in order.
- */
-function groupItemsIntoBlocks(items, values) {
-	const blocks = [];
-	for (const entry of items) {
-		if (entry?.type === 'field') {
-			const last = blocks[blocks.length - 1];
-			if (last?.kind === 'fields') {
-				last.paths.push(entry.groupedPath);
-			} else {
-				blocks.push({ kind: 'fields', paths: [entry.groupedPath] });
-			}
-			continue;
-		}
-		if (shouldRenderHubSection(entry, values)) {
-			blocks.push({ kind: 'entry', entry });
-		}
-	}
-	return blocks;
-}
-
-/**
  * @param {SettingsPanelItemsProps} props
  */
 export default function SettingsPanelItems({
@@ -84,7 +57,7 @@ export default function SettingsPanelItems({
 	renderField,
 	upsellPath = '',
 }) {
-	return groupItemsIntoBlocks(items, values).map((block, index) => {
+	return groupSectionItems(items, values).map((block, index) => {
 		if (block.kind === 'fields') {
 			const { rows } = getNestedStackRows(
 				{
@@ -102,42 +75,42 @@ export default function SettingsPanelItems({
 			);
 		}
 		const { entry } = block;
-		if (entry.type === 'drill') {
-			return (
-				<Accordion
-					key={`section-${entry.id}-${index}`}
-					className="modula-settings-panel__box"
-				>
-					<SettingsPanelAccordionSection
-						section={entry}
-						sectionKey={sectionKey(parentKey, entry)}
-						values={values}
-						headingLevel={headingLevel}
-					/>
-				</Accordion>
-			);
+		switch (entry.type) {
+			case 'drill':
+				return (
+					<Accordion
+						key={`section-${entry.id}-${index}`}
+						className="modula-settings-panel__box"
+					>
+						<SettingsPanelAccordionSection
+							section={entry}
+							sectionKey={buildSectionKey(parentKey, entry)}
+							values={values}
+							headingLevel={headingLevel}
+						/>
+					</Accordion>
+				);
+			case 'zoomOnHoverToggle':
+				return (
+					<div
+						key={`zoom-on-hover-${index}`}
+						className="modula-settings-panel__hub-field"
+					>
+						<ZoomOnHoverHubToggle />
+					</div>
+				);
+			case 'note':
+				return (
+					<p
+						key={`note-${index}`}
+						className="modula-settings-panel__note-text"
+					>
+						{entry.text}
+					</p>
+				);
+			default:
+				return null;
 		}
-		if (entry.type === 'zoomOnHoverToggle') {
-			return (
-				<div
-					key={`zoom-on-hover-${index}`}
-					className="modula-settings-panel__hub-field"
-				>
-					<ZoomOnHoverHubToggle />
-				</div>
-			);
-		}
-		if (entry.type === 'note' && typeof entry.text === 'string') {
-			return (
-				<p
-					key={`note-${index}`}
-					className="modula-settings-panel__note-text"
-				>
-					{entry.text}
-				</p>
-			);
-		}
-		return null;
 	});
 }
 
@@ -267,17 +240,14 @@ function SettingsPanelSectionContent({
 	values,
 	headingLevel,
 }) {
-	const editor = useModulaSettingsEditorConfig();
 	const { canUseImageProofing } = useProofingGalleryCapabilities();
 	const paths = getGroupedPathsForHubDrillSection(section, values);
+	// With Pro proofing available, proofing is run from its own screen: the
+	// lock button opens it, and the options section shows only that button.
+	const showsProofingLock =
+		canUseImageProofing && isProofingNestedFrame({ groupedPaths: paths });
 
-	// With Pro proofing available, the proofing options give way to the lock
-	// button (as the drill did).
-	if (
-		editor.takeover &&
-		canUseImageProofing &&
-		isProofingNestedFrame({ groupedPaths: paths })
-	) {
+	if (showsProofingLock) {
 		return (
 			<div className="modula-settings-panel__proofing-lock">
 				<ProofingLockButton />
