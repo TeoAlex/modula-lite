@@ -29,6 +29,7 @@ const singleImageDesktopCandidate = 1200;
 async function selectedCandidates(root) {
 	return root.locator('img.pic').evaluateAll((images) =>
 		images.map((img) => {
+			const tile = img.closest('.modula-item').getBoundingClientRect();
 			const candidates = img.srcset
 				.split(',')
 				.map((entry) => entry.trim().split(/\s+/))
@@ -46,9 +47,14 @@ async function selectedCandidates(root) {
 				loading: img.loading,
 				candidate: selected ? selected.width : 0,
 				largest: Math.max(0, ...candidates.map((c) => c.width)),
-				// `sizes` describes the tile; a cover crop may overflow it.
-				tile: img.closest('.modula-item').getBoundingClientRect().width,
-				rendered: img.getBoundingClientRect().width,
+				tile: tile.width,
+				// Classic tiles cover-crop the photo. Derive the placed width from
+				// the tile and the photo aspect: the img box itself keeps its
+				// natural size until the classic script has placed it.
+				rendered: Math.max(
+					tile.width,
+					(tile.height * img.naturalWidth) / img.naturalHeight
+				),
 			};
 		})
 	);
@@ -138,3 +144,43 @@ for (const [name, count, label] of [
 		}
 	});
 }
+
+// Custom-grid tiles cover-crop their photo, so a tall tile renders the image
+// wider than the tile; the candidate must fit the rendered image, not the tile.
+test('eager custom grid first load picks a candidate that fits the cropped image', async ({
+	evidence,
+}, testInfo) => {
+	const count = 6;
+	for (const viewport of viewports) {
+		const images = await firstLoadCandidates(
+			evidence,
+			'classicCustomGrid',
+			count,
+			viewport
+		);
+		await testInfo.attach(
+			`classicCustomGrid-${viewport.width}x${viewport.deviceScaleFactor}`,
+			{
+				body: JSON.stringify(images, null, 2),
+				contentType: 'application/json',
+			}
+		);
+		expect(images).toHaveLength(count);
+		// The 3×5 tile is the customer's blurry case: its photo overflows the tile.
+		expect(images[0].rendered).toBeGreaterThan(images[0].tile * 1.5);
+		for (const image of images) {
+			expect(image.sizes).not.toBe('auto');
+			if (image.sizes.startsWith('auto,')) {
+				continue;
+			}
+			expect(image.candidate).toBeGreaterThanOrEqual(
+				Math.min(
+					image.largest,
+					image.rendered *
+						viewport.deviceScaleFactor *
+						minimumCoverage
+				)
+			);
+		}
+	}
+});

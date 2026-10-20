@@ -305,7 +305,7 @@ function membersResponse(page, albumId, status = 200) {
 function gutterControl(page) {
 	const shell = page.locator('.modula-album-takeover__shell');
 	return shell
-		.getByText('Space between album images', { exact: true })
+		.getByText('Space between images', { exact: true })
 		.locator(
 			'xpath=ancestor::*[.//input[@type="number"]][1]//input[@type="number"]'
 		)

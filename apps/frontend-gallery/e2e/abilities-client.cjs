@@ -1,4 +1,5 @@
 const path = require('path');
+const { request } = require('@playwright/test');
 const { expect } = require('./evidence.cjs');
 async function native(page, name, input, method = 'GET') {
 	return page.evaluate(
@@ -64,6 +65,56 @@ async function mcp(page, method, params, session, mediaTrash = false) {
 		}
 	);
 }
+/**
+ * Official MCP over an Application Password (Basic auth), as an external client connects.
+ * Returns the same { status, session, body } responses as mcp().
+ * @param {string} username
+ * @param {string} password
+ */
+async function basicMcp(username, password) {
+	const http = await request.newContext({
+		baseURL: 'http://localhost:10003',
+		// No admin cookie from the configured storage state: WordPress would authenticate it
+		// first, then drop the user for a missing nonce, and never try the password.
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: {
+			Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
+			'X-Modula-E2E-Run': path.basename(process.env.MODULA_E2E_RUN_DIR),
+		},
+	});
+	let session;
+	const rpc = async (method, params) => {
+		const response = await http.post(
+			'/wp-json/mcp/mcp-adapter-default-server',
+			{
+				timeout: 15000,
+				headers: {
+					'MCP-Protocol-Version': '2025-06-18',
+					...(session ? { 'Mcp-Session-Id': session } : {}),
+				},
+				data: { jsonrpc: '2.0', id: 1, method, params },
+			}
+		);
+		session = response.headers()['mcp-session-id'] || session;
+		return {
+			status: response.status(),
+			session,
+			body: await response.json(),
+		};
+	};
+	const close = async () => {
+		try {
+			if (session) {
+				await http.delete('/wp-json/mcp/mcp-adapter-default-server', {
+					headers: { 'Mcp-Session-Id': session },
+				});
+			}
+		} finally {
+			await http.dispose();
+		}
+	};
+	return { rpc, http, close };
+}
 function toolData(response) {
 	expect(response.status).toBe(200);
 	expect(response.body.error).toBeUndefined();
@@ -74,4 +125,4 @@ function toolData(response) {
 	);
 }
 
-module.exports = { native, mcp, toolData };
+module.exports = { native, mcp, basicMcp, toolData };

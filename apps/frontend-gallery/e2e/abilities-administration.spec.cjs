@@ -77,20 +77,10 @@ test('MCP Modula Settings preserve sparse fields and ordinary admin conflicts', 
 			token
 		)
 	).toEqual(saved);
-	await page.reload();
 	// Existing administration renders the value through its own Settings schema.
-	const imageTab = page.getByRole('button', {
-		name: 'Image Licensing',
-		exact: true,
-	});
-	if (await imageTab.count()) {
-		await imageTab.click();
-	} else {
-		await page
-			.getByText('Image Licensing', { exact: true })
-			.first()
-			.click();
-	}
+	await page.goto(
+		'/wp-admin/edit.php?post_type=modula-gallery&page=modula&section=galleries'
+	);
 	await expect(
 		page.getByRole('textbox', { name: 'Author', exact: true })
 	).toHaveValue('MCP author');

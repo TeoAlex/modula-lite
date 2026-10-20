@@ -43,7 +43,7 @@ async function pinch(page, image) {
 	}
 }
 
-test('saved lightbox zoom master controls fitted-image gestures without changing hover or navigation', async ({
+test('saved lightbox zoom master and Trigger on hover control fitted-image gestures without changing hover or navigation', async ({
 	page,
 	evidence,
 }, testInfo) => {
@@ -90,7 +90,8 @@ test('saved lightbox zoom master controls fitted-image gestures without changing
 			showThumbnails: false,
 			clickSlide: false,
 		},
-		...(pro ? { zoom: { enableZoom: true, zoomOnHover: false } } : {}),
+		// Hover starts on so the editor's "Trigger on hover" toggle is what turns it off.
+		...(pro ? { zoom: { enableZoom: true, zoomOnHover: true } } : {}),
 	});
 	async function openEditor() {
 		await page.goto(gallery.editor);
@@ -104,6 +105,28 @@ test('saved lightbox zoom master controls fitted-image gestures without changing
 			page.locator('.modula-gallery-takeover__lightbox-preview-container')
 		).toBeVisible();
 	}
+	// Resolves once the editor's autosave stores a zoom group matching `matches`.
+	function zoomSaved(matches) {
+		return page.waitForResponse(
+			async (response) =>
+				response
+					.url()
+					.includes(`/modula/v2/gallery/${gallery.id}/settings`) &&
+				(response.request().method() === 'PATCH' ||
+					response.request().headers()['x-http-method-override'] ===
+						'PATCH') &&
+				response.ok() &&
+				matches((await response.json()).zoom ?? {})
+		);
+	}
+	async function openZoomOptions() {
+		// The drill row's name is its label plus the current value summary.
+		await page.getByRole('button', { name: /^Zoom options/ }).click();
+		return page.getByRole('switch', {
+			name: 'Trigger on hover',
+			exact: true,
+		});
+	}
 	const measurements = [];
 	for (const enabled of pro ? [false, true] : [true]) {
 		await openEditor();
@@ -112,20 +135,7 @@ test('saved lightbox zoom master controls fitted-image gestures without changing
 				name: 'Enable lightbox zoom',
 				exact: true,
 			});
-			const saved = page.waitForResponse(
-				async (response) =>
-					response
-						.url()
-						.includes(
-							`/modula/v2/gallery/${gallery.id}/settings`
-						) &&
-					(response.request().method() === 'PATCH' ||
-						response.request().headers()[
-							'x-http-method-override'
-						] === 'PATCH') &&
-					response.ok() &&
-					(await response.json()).zoom?.enableZoom === enabled
-			);
+			const saved = zoomSaved((zoom) => zoom.enableZoom === enabled);
 			await master.click();
 			await saved;
 			await expect(
@@ -137,6 +147,22 @@ test('saved lightbox zoom master controls fitted-image gestures without changing
 				String(enabled)
 			);
 		}
+		if (pro && enabled) {
+			// Zoom options is reachable once zoom is on; hover is turned off here.
+			const hover = await openZoomOptions();
+			await expect(hover).toHaveAttribute('aria-checked', 'true');
+			const saved = zoomSaved((zoom) => zoom.zoomOnHover === false);
+			await hover.click();
+			await saved;
+			await expect(
+				page.locator('.modula-takeover__topbar-save-status')
+			).toHaveText('Saved');
+			await openEditor();
+			await expect(await openZoomOptions()).toHaveAttribute(
+				'aria-checked',
+				'false'
+			);
+		}
 		const reopened = await page.evaluate(
 			(id) =>
 				window.wp.apiFetch({
@@ -145,7 +171,11 @@ test('saved lightbox zoom master controls fitted-image gestures without changing
 			gallery.id
 		);
 		expect(reopened.hover).toEqual(original.hover);
-		if (pro) expect(reopened.zoom.enableZoom).toBe(enabled);
+		if (pro) {
+			expect(reopened.zoom.enableZoom).toBe(enabled);
+			// Hover is turned off only in the zoom-on pass.
+			expect(reopened.zoom.zoomOnHover).toBe(!enabled);
+		}
 		for (const touch of [false, true]) {
 			const visitor = await evidence.anonymous(
 				{ width: touch ? 700 : 1100, height: 500 },
@@ -219,19 +249,22 @@ test('saved lightbox zoom master controls fitted-image gestures without changing
 					).toBeLessThan(2);
 				}
 				if (pro && enabled && !touch) {
+					// With Trigger on hover off, hovering alone does not magnify.
+					const zoomWindow = lightbox.locator(
+						'.modula-native-zoom-window'
+					);
+					await image.hover();
+					await publicPage.waitForTimeout(500);
+					await expect(zoomWindow).toBeHidden();
 					// The add-on keeps its own toggle and produces a visible magnifier.
 					const zoomButton = lightbox.locator(
 						'.modula-fancybox-elevatezoom-button'
 					);
 					await zoomButton.click();
 					await image.hover();
-					await expect(
-						lightbox.locator('.modula-native-zoom-window')
-					).toBeVisible();
+					await expect(zoomWindow).toBeVisible();
 					await zoomButton.click();
-					await expect(
-						lightbox.locator('.modula-native-zoom-window')
-					).toBeHidden();
+					await expect(zoomWindow).toBeHidden();
 				}
 				await publicPage.keyboard.press('ArrowRight');
 				await expect(image).toHaveAttribute('src', /image-2\.jpg/);

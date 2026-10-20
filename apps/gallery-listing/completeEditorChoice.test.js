@@ -219,4 +219,36 @@ describe('completeCreateEditorChoice', () => {
 			'_wpnonce=album-nonce'
 		);
 	});
+
+	it('carries a New from preset start into the gallery create URL', () => {
+		const { close, location, doc } = createHarness();
+
+		completeCreateEditorChoice({
+			choice: 'beta',
+			start: 12,
+			mode: 'create',
+			config: { ...createConfig, presetQueryArg: 'modula_preset' },
+			close,
+			document: doc,
+			location,
+		});
+
+		expect(location.assign.mock.calls[0][0]).toContain('modula_preset=12');
+	});
+
+	it('never adds a preset start to an album create URL', () => {
+		const { close, location, doc } = createHarness();
+
+		completeCreateEditorChoice({
+			choice: 'beta',
+			start: 12,
+			mode: 'create-album',
+			config: createConfig,
+			close,
+			document: doc,
+			location,
+		});
+
+		expect(location.assign.mock.calls[0][0]).not.toContain('preset');
+	});
 });

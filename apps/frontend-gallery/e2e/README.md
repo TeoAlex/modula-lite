@@ -68,6 +68,96 @@ recorded. Specs whose pre-check failed may fail as a consequence; triage from
 the first recorded failure.
 Specs for unreleased features are kept as backup in [`parked/`](parked/README.md).
 Playwright ignores that folder, and the runner skips their pre-checks.
+Use `--spec settings-page.spec.cjs` for Modula Settings: section navigation and
+`?section=` addresses, legacy `?tab=` aliases, one Save across two sections with
+reload, a rejected save (the visitor fixture's `X-Modula-E2E-Settings-Fault`
+header makes the Image licensing pre-update filter return an error), the
+unsaved-changes guard, and the header bell: the
+`settings-page-notification-seed` action adds one WPChill notification owned by
+the run (`settings-bell-{run}`, removed by cleanup if the case did not dismiss
+it); the case opens, closes and dismisses only that one, and never uses Dismiss
+all, which would clear the site's own notifications. Section cases follow: Galleries covers the Lite Trio
+locks and the Share by email mockup, and with Pro the standalone pages (save,
+reopen, and the gallery resolving under the new slug), the link parameter, Copy,
+and the Default preset (save, plus Pro's error for an unknown preset).
+Performance covers the Lite Trio lock of Image compression and, when the site
+is not production (the fixture reports `compressionAvailable`), the disabled
+controls with the local-site note. With Pro, the compression toggle and its
+thumbnail and lightbox types save and reopen; the visitor fixture's
+`X-Modula-E2E-Compression-Available` header makes the settings class's
+environment check pass for those requests only, so this case also runs on the
+Local site. Protection covers the Lite Business lock of Watermark and, with Pro,
+the Watermark fields with an image chosen in the media library (the first
+catalog attachment), switching sections, save, reopen and Remove; then Image
+Guardian: its fields showing only while site-wide protection is on, the
+notice, and the post picker searching for a catalog page, saving it as an
+exception and removing it. Roles covers the Lite Business lock of the matrix
+and, with Pro, the Contributor row: Access off disabling and clearing it, Access
+on checking every permission (as the old role cards stored), save, reopen and
+the capabilities Pro applied (read back by the `settings-page-roles-state`
+action); the Editor's not-applicable Upload; "Show N more roles" and "Show
+fewer roles" with the keyboard; then, when the Albums extension is active, the
+Albums tab saving album capabilities without changing gallery ones (this needs
+a Pro build with Pro's album role capabilities ticket, which applies album
+choices). Connections covers the Lite locks (Instagram Trio, YouTube and
+Vimeo Starter, each with its own Upgrade) and, with Pro, Instagram's Connect,
+YouTube's Refresh and Disconnect, Vimeo's read-only keys while connected, Copy
+for the redirect URI, Disconnect, then new keys saved, reopened and used by
+Vimeo's Connect. For it the case calls the `settings-page-connections-seed`
+action, which removes the Instagram token (a stored one would schedule Pro's
+sync cron) and connects YouTube and Vimeo with stand-in tokens and keys;
+Disconnect only deletes them, so nothing calls Google or Vimeo. It seeds from
+the case, not the setup step, because later setup checks
+(`abilities-watermark-video`) call YouTube with the site's real token; restore
+puts the real tokens back. The Connections Pro case needs Pro's Instagram and Video extensions
+active. Email covers Lite's locked placeholder (Business badge, the disabled
+tabs, sender fields and test email) and, with Pro's Image Proofing extension
+active, the sender fields and a logo from the media library, both template
+subjects, save, reopen and removing the logo, and the Invitation message:
+edited in Code and in Visual, a placeholder chip at the cursor, save and
+reopen in both modes, then Reset to default saved and reopened. It does not
+send the test email. Debug (Lite only) covers the Debug log card: turning
+logging on, a Save the service refuses (with the visitor fixture's
+`X-Modula-E2E-Debug-Log-Unavailable` header uploads report an error, so the
+log cannot open its storage) showing its reason, the retried Save, reopen,
+one entry written by the `settings-page-debug-log-seed` action, Download (the
+saved file holds the entry), Clear, and turning logging off. Every request in
+that case carries `X-Modula-E2E-Debug-Log-Root`, which moves the log under the
+run's uploads folder (`settings-debug`, removed by cleanup), so the site's own
+Modula Debug Log is never read or cleared. Pro cases assume pretty permalinks and a Business license on the dev
+site (Watermark and Roles need Business; the Galleries and Performance cards
+and Instagram need Trio). Its `settings-page` fixture action snapshots
+`modula_image_licensing_option`, `modula_debug_log`, `modula_standalone`,
+`mas_gallery_link`, `modula_new_galleries`, `modula_speedup`,
+`modula_watermark`, `modula_image_guardian`, `modula_roles`, the role table
+(`{prefix}user_roles`), `modula_video_vimeo_creds`, the Vimeo, Google and
+Instagram token options and `modula_image_proofing_emails` for restore and
+cleanup; restoring `modula_standalone` also schedules Modula's rewrite flush.
+Use `--spec extensions-license-card.spec.cjs` for Modula › Extensions: which
+plan groups offer "Upgrade to <plan>" and the license card, by license state.
+Lite alone offers every plan, every switch is locked and there is no card. With
+Compatible Pro and the dev site's license, a plan offers an upgrade exactly when
+the license does not cover it. Past renewal grace no plan offers one, every
+switch is locked, and the card shows Expired with Renew and Change key and no
+Deactivate. For that case the visitor fixture's `X-Modula-E2E-License-Expired`
+header makes Pro read its stored license answer and license-status cache as a
+license that expired 30 days ago. It filters reads only (nothing is stored, and
+the license server is not called), and it needs the site's saved license key.
+The filters start on `init`, so what Pro decides before that (which modules
+load, hence the admin menu) still follows the real license. The case only
+asserts the extensions and license routes and the page they drive.
+Use `--spec album-role-capabilities.spec.cjs` (Compatible Pro only) for album
+role capabilities. It needs the Roles and Albums extensions active on the dev
+site. Its `album-role-capabilities` fixture action runs with Pro skipped and
+saves the role table (`wp_user_roles`), `modula_roles` and
+`modula_album_roles_migrated` for restore and cleanup. It then strips the
+editor and author album capabilities and clears the migration record, so the
+first real request runs Pro's migration. It also creates an owned editor with
+REST session headers, and an album owned by the run administrator and another
+owned by that editor. The spec checks that the editor still edits both albums
+after the migration. A `modula_roles` save through the Settings REST route
+that turns off "Edit Others Albums" then takes away only that access: the
+editor's own album and gallery access stay unchanged.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including
@@ -101,7 +191,8 @@ integrity via REST-saved position). Pro also checks Show thumbnail strip
 save/reopen, comments-open/closed strip geometry, and delayed full-catalog
 deeplinks into a paginated gallery, including destruction before the response.
 Use `--spec lightbox-zoom.spec.cjs` for the visible Pro zoom master Off/On,
-editor save/reopen, fitted-image mouse/touch gestures, toolbar overflow,
+editor save/reopen, the Zoom options "Trigger on hover" save/reopen (hover alone
+then does not magnify), fitted-image mouse/touch gestures, toolbar overflow,
 navigation, close-on-click and add-on magnification. Lite verifies that an
 unavailable Pro control does not disable its existing native zoom. The scenario
 reuses the owned offscreen gallery and requires an image larger than its viewport.
@@ -283,27 +374,10 @@ regions (`editor-shell-regions.cjs` pairs them by class suffix across the
 prefixes) for the owned visible Beta gallery in light and dark, set through
 test-context localStorage only. It also checks the top bar's back link, title
 copy, shortcode copy and status-menu keyboard model without changing status.
-Compatible Pro opens the Beta merge album and attaches the full album-vs-gallery
-region report; regions listed in `ALBUM_CONVERGED_REGIONS` must match (geometry
-fields that depend on document copy are compared selectively). It also checks the
-album top bar: back link to the configured album list URL, shortcode copy, the
-status-menu keyboard model, title and status after a real reopen (restored to
-the fixture values afterwards), and a test-owned Add New auto-draft that reopens
-as Draft and is then deleted. A second test-owned Add New album (no members)
-checks the album canvas: the shared message empty state without a file input or
-drop zone, no Bulk edit, no Public result, Sort in the shared action style, the Add split
-menu groups, and a desktop canvas body without inset. With each editor bundle
-blocked, the album's PHP boot shell (mount, spinner) must match the gallery's in
-both appearances; at an 800px viewport the album's desktop-only notice links to
-the configured album list URL before and after React mounts. A context storing
-only the former `modula-albums-editor-appearance` key opens the album and then a
-gallery in dark, with the shared key copied. The Sort & order panel (opened from the
-toolbar, captured once its mode loads) must match the gallery's in light and
-dark (`SORT_PANEL_REGIONS`; only the "New images"/"New items" caption width may
-differ). With the opt-in `X-Modula-E2E-Shell-Translations` header, the owned MU
-fixture serves Lite translations for the gallery editor bundle to the run's actor
-only; the album's shared rail Help link and status menu must then read the same
-translated copy as the gallery's. Close any editor tab of your own on the shared site
+The Albums editor half (album shell, top bar, canvas, member picker, boot shell,
+Sort & order and translated strings against the gallery's) is parked in
+`parked/album-editor-shell-parity.spec.cjs` with the albums takeover; see
+`parked/README.md`. Close any editor tab of your own on the shared site
 during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
 unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier
@@ -479,7 +553,23 @@ Outputs live under `.scratch/wordpress-e2e/<run>/`:
 - `lite/` and `pro/`: Playwright JSON reports, screenshots, traces, network and
   console attachments, and each mode's activation/restoration records.
 - `cleanup.json`: final cleanup and activation restoration result.
+- `timings.json`: wall-clock seconds for every WP-CLI action, pre-check helper,
+  build and Playwright command, with its mode. It is rewritten after each step,
+  so an interrupted run keeps what it measured. A helper's entry includes the
+  WP-CLI actions it calls, which are also listed on their own.
 - Build logs: compiler output from both repositories.
+
+A full run writes about 285 MB, so each run prunes old run folders once it owns
+the site lock. It keeps the newest 20 runs, plus any run whose folder changed in
+the last 3 days. Set `MODULA_E2E_KEEP_RUNS` and `MODULA_E2E_KEEP_DAYS` (whole
+numbers) to keep more, for example `MODULA_E2E_KEEP_RUNS=50 npm run
+test:wordpress-browser`. An invalid value stops the run before it touches the
+site. Pruning deletes only `modula-e2e-<16 hex>` directories directly under
+`.scratch/wordpress-e2e/`, never the current run or other files there. While a
+failed run still holds the lock, no run starts, so nothing is pruned until it is
+recovered. `--cleanup` never prunes. A deletion error is logged and the run
+continues. Copy evidence you need to keep elsewhere, for example into the
+ticket's folder.
 
 Traces are retained for failed tests by default. Set `MODULA_E2E_TRACE=on` when
 a focused run needs a passing trace as evidence, for example to inspect a
@@ -1192,8 +1282,9 @@ gap, never replaced with simulated success. Artifacts are
 
 Use `--skip-build --spec abilities-ai-retirement.spec.cjs` for the complete focused
 Lite/Compatible Pro matrix, or add `--abilities-native-only` to skip browsers.
-It reuses the Instagram/AI fixtures and shared text browser journey but excludes
-Instagram provider work. Native and authenticated MCP checks prove the retired
+It reuses the Instagram/AI fixtures but excludes Instagram provider work. The
+shared text browser journey runs from `abilities-instagram-ai.spec.cjs` only, so
+select that spec too when the journey matters. Native and authenticated MCP checks prove the retired
 image-text names are absent from catalogs and cannot execute, historical outcomes
 remain recoverable, and the shared attachment writer still persists/replays.
 The HTTP client supplies the protocol-version header required by adapter 0.7.0.
@@ -1202,8 +1293,9 @@ The website browser case controls only the AI availability GET response so the
 real Generate button is enabled. The real POST reaches the unchanged handler and
 its Local refusal. Native REST checks the existing cached-report path using a
 process-local host filter. No live AI success or paid credits are claimed.
-`abilities-shared-text-browser.cjs` registers the reused two-gallery journey;
-entry specs never import another collected spec.
+`abilities-shared-text-browser.cjs` registers the two-gallery journey for
+`abilities-instagram-ai.spec.cjs`; entry specs never import another collected
+spec.
 
 An opt-in owned-actor transport probe uses documented adapter server-config and
 result filters. Inspect `<mode>/visual-transport-probe.json`: adapter 0.7.0 emits

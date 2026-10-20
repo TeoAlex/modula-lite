@@ -73,8 +73,9 @@ if ( $album ) {
 $nested = 0;
 if ( $album ) {
  $nested = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => 'Classic nested preserve', 'post_parent' => 0 ) );
- $doc = array( 'members' => array( array( 'id' => $copy, 'itemType' => 'modula-gallery' ), array( 'id' => $nested, 'itemType' => 'modula-album' ) ) );
- update_post_meta( $album, 'modula_album_members_v2', wp_json_encode( $doc ) );
+ // Stamped like a current editor write, so this v2-only membership is authoritative over the classic list.
+ $doc = array( 'version' => \Modula_Pro\Extensions\Albums\V2\Members_Document::STORAGE_VERSION, 'members' => array( array( 'id' => $copy, 'itemType' => 'modula-gallery' ), array( 'id' => $nested, 'itemType' => 'modula-album' ) ) );
+ update_post_meta( $album, 'modula_album_members_v2', wp_slash( wp_json_encode( $doc ) ) );
  wp_trash_post( $album );
 }
 $delete = $life( 'delete', '-delete' );

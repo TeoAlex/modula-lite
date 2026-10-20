@@ -627,6 +627,110 @@ test('saved lazy loading and disabled optimization retain responsive origin deli
 	}
 });
 
+// A covered tile scales the photo to fill both axes, so a landscape photo in a
+// tall custom-grid tile renders wider than the tile. The measured `sizes` and
+// the selected candidate must fit the rendered image, not the tile.
+test('Beta custom grid picks a candidate that fits the covered image, not the tile', async ({
+	evidence,
+}, testInfo) => {
+	const target = catalog.galleries.betaCustomGrid;
+	for (const viewport of [
+		{ width: 1280, deviceScaleFactor: 1 },
+		{ width: 390, deviceScaleFactor: 2 },
+	]) {
+		const visitor = await evidence.anonymous(
+			{ width: viewport.width, height: 1000 },
+			{ deviceScaleFactor: viewport.deviceScaleFactor }
+		);
+		await localCdn(visitor);
+		try {
+			const publicPage = await visitor.newPage();
+			await publicPage.goto(catalog.pages.betaCustomGrid);
+			const root = publicPage.locator(`#modula-${target.id}`);
+			await expect(root.locator('img.pic')).toHaveCount(6);
+			// Measured sizes replace the server estimate once tiles are laid out.
+			await expect
+				.poll(() =>
+					root
+						.locator('img.pic')
+						.evaluateAll((images) =>
+							images.every(
+								(img) =>
+									/^\d+px$/.test(img.sizes) &&
+									img.complete &&
+									img.naturalWidth > 0
+							)
+						)
+				)
+				.toBe(true);
+			const images = await root.locator('img.pic').evaluateAll((list) =>
+				list.map((img) => {
+					const box = img.getBoundingClientRect();
+					const covered =
+						window.getComputedStyle(img).objectFit === 'cover';
+					const aspect = img.naturalWidth / img.naturalHeight;
+					const candidates = [
+						img.srcset,
+						...[
+							...(img
+								.closest('picture')
+								?.querySelectorAll('source') || []),
+						].map((source) => source.srcset),
+					]
+						.join(',')
+						.split(',')
+						.map((entry) => entry.trim().split(/\s+/))
+						.filter(([, descriptor]) =>
+							/^\d+w$/.test(descriptor || '')
+						)
+						.map(([url, descriptor]) => ({
+							href: new URL(url, document.baseURI).href,
+							width: parseInt(descriptor, 10),
+						}));
+					const selected = candidates.find(
+						(candidate) => candidate.href === img.currentSrc
+					);
+					return {
+						sizes: img.sizes,
+						currentSrc: img.currentSrc,
+						tile: img
+							.closest('.modula-item')
+							.getBoundingClientRect().width,
+						// object-fit: cover draws the bitmap past the img box.
+						rendered: covered
+							? Math.max(box.width, box.height * aspect)
+							: box.width,
+						candidate: selected ? selected.width : 0,
+						largest: Math.max(0, ...candidates.map((c) => c.width)),
+					};
+				})
+			);
+			await testInfo.attach(
+				`betaCustomGrid-${viewport.width}x${viewport.deviceScaleFactor}`,
+				{
+					body: JSON.stringify(images, null, 2),
+					contentType: 'application/json',
+				}
+			);
+			// The 3×5 tile is the customer's blurry case: its photo overflows the tile.
+			expect(images[0].rendered).toBeGreaterThan(images[0].tile * 1.5);
+			for (const image of images) {
+				expect(parseInt(image.sizes, 10)).toBeGreaterThanOrEqual(
+					Math.floor(image.rendered) - 1
+				);
+				expect(image.candidate).toBeGreaterThanOrEqual(
+					Math.min(
+						image.largest,
+						image.rendered * viewport.deviceScaleFactor * 0.75
+					)
+				);
+			}
+		} finally {
+			await evidence.closeVisitor(visitor);
+		}
+	}
+});
+
 if (pro) {
 	test('saved Parallax, Slider and BnB keep optimized main-image candidates', async ({
 		page,

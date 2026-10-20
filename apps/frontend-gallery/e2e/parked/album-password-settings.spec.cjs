@@ -126,6 +126,26 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		expect(layoutOnly?.passwordProtect?.enablePassword).toBe(true);
 		expect((await readPost())?.password).toBe(changedPassword);
 
+		// Submits the gate and waits for wp-login.php to send the visitor back.
+		const unlock = async (publicPage, password) => {
+			await publicPage
+				.locator('input[name="password_protect_username"]')
+				.fill('e2e-user');
+			await publicPage
+				.locator('input[name="post_password"]')
+				.fill(password);
+			const returned = publicPage.waitForEvent(
+				'framenavigated',
+				(frame) => frame === publicPage.mainFrame()
+			);
+			await publicPage
+				.locator('input[type="submit"], button[type="submit"]')
+				.first()
+				.click();
+			await returned;
+			await publicPage.waitForLoadState('domcontentloaded');
+		};
+
 		const visitor = await evidence.anonymous();
 		try {
 			const publicPage = await visitor.newPage();
@@ -133,6 +153,12 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				catalog.pages.albumBetaPasswordSettings
 			);
 			expect(response.ok()).toBe(true);
+			// Unlocking returns to this page, not the album's own permalink.
+			const embeddingUrl = publicPage.url();
+			// Core's redirect_to would send the visitor to the album permalink.
+			await expect(
+				publicPage.locator('input[name="redirect_to"]')
+			).toHaveCount(0);
 			await expect(
 				publicPage.locator(`#jtg-album-${album.id}`)
 			).toHaveCount(0);
@@ -148,13 +174,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				publicPage.getByText('E2E album gate message')
 			).toBeVisible();
 
-			await usernameInput.fill('e2e-user');
-			await passwordInput.fill('wrong-password');
-			await publicPage
-				.locator('input[type="submit"], button[type="submit"]')
-				.first()
-				.click();
-			await publicPage.waitForLoadState('domcontentloaded');
+			await unlock(publicPage, 'wrong-password');
+			expect(publicPage.url()).toBe(embeddingUrl);
 			await expect(
 				publicPage.locator(`#jtg-album-${album.id}`)
 			).toHaveCount(0);
@@ -163,17 +184,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			).toBeVisible();
 			await evidence.capture(publicPage, 'album-password-wrong');
 
-			await publicPage
-				.locator('input[name="password_protect_username"]')
-				.fill('e2e-user');
-			await publicPage
-				.locator('input[name="post_password"]')
-				.fill(changedPassword);
-			await publicPage
-				.locator('input[type="submit"], button[type="submit"]')
-				.first()
-				.click();
-			await publicPage.waitForLoadState('domcontentloaded');
+			await unlock(publicPage, changedPassword);
+			expect(publicPage.url()).toBe(embeddingUrl);
 			await expect(
 				publicPage.locator(`#jtg-album-${album.id}`)
 			).toBeVisible();

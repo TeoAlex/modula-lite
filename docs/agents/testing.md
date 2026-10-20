@@ -54,7 +54,7 @@ proposing it.
 | Gallery settings REST, the legacy `modulaSettings` field, credential redaction | `legacy-rest-credentials`, `gallery-business-operations` |
 | Gallery editor (`apps/gallery-editor/`, `apps/editor-shell/`) save/reopen | `journey`, `editor-shell-parity` |
 | Visitor rendering, layouts, lightbox, filters (`apps/frontend-gallery/`, `apps/gallery-shared/`) | `journey` plus the matching feature spec (`lightbox-*`, `filter-initial-state`, `slider-thumbnails`, `responsive-images`, `layout-stability`, …) |
-| Albums (Compatible Pro) | Parked: the `album-*.spec.cjs` and `abilities-albums` specs are kept as backup in `apps/frontend-gallery/e2e/parked/` and do not run (new albums editor is internal only). See its README to restore them. |
+| Albums (Compatible Pro) | Parked: the `album-*.spec.cjs` (including the Albums half of `editor-shell-parity`) and `abilities-albums` specs are kept as backup in `apps/frontend-gallery/e2e/parked/` and do not run (new albums editor is internal only). See its README to restore them. |
 | E2E runner and shared fixtures | `evidence-lifecycle`, `fixture-isolation`, then level 3 |
 
 ## 1. Select the checks
@@ -125,6 +125,12 @@ coverage and why. An unavailable environment or failing required journey remains
 an explicit verification gap while other work proceeds; fixture-only success
 cannot be reported as real WordPress validation. Distinguish local correctness,
 controlled performance measurements and production/real-user results.
+
+The runner prunes old run folders under `.scratch/wordpress-e2e/` at the start
+of each run: it keeps the newest 20, or every run from the last 3 days if that
+keeps more. Override with `MODULA_E2E_KEEP_RUNS` / `MODULA_E2E_KEEP_DAYS`. A run
+folder cited as ticket evidence can be pruned later; copy what must outlive it
+into the ticket's folder.
 
 When extending the suite changes how it is run, recovered or reused, update its
 README alongside the tests. Keep this guide focused on selection policy and the

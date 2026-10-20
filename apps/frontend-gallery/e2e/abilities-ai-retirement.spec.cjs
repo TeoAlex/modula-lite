@@ -1,5 +1,4 @@
-// Reuse historical proposal application and two-gallery public/editor checks.
-require('./abilities-shared-text-browser.cjs')();
+// The shared-text two-gallery journey runs once, from abilities-instagram-ai.spec.cjs.
 const { test, expect } = require('./evidence.cjs');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -61,7 +61,7 @@ $deny_network = static function () use ( &$network ) {
 };
 add_filter( 'pre_http_request', $deny_network );
 $names     = array_keys( wp_get_abilities() );
-$activates = \Modula\V2\Abilities\Pro_Dependency::activates();
+$activates = defined( 'MODULA_PRO_VERSION' ) && version_compare( (string) MODULA_PRO_VERSION, '3.0.12', '>=' );
 $modula    = array_values(
 	array_filter(
 		$names,

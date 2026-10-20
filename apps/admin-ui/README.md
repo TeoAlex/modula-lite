@@ -1,0 +1,61 @@
+# Modula admin UI
+
+The design language of Modula's redesigned site-wide admin screens, starting with Modula Settings. It is separate from Shared UI, which stays the gallery and albums editor design system ([ADR 0046](../../docs/adr/0046-admin-ui-library-separate-from-shared-ui.md)). Do not import between the two.
+
+Source of truth: the "Modula Layout Panel Redesign" canvas. The Settings artboard is the reference; extend this library when other artboards are redesigned instead of styling screens locally.
+
+## Use
+
+```js
+import { AdminUiRoot, SettingsCard, SettingsRow, Toggle } from 'admin-ui';
+```
+
+```scss
+@use '../../admin-ui/styles';
+```
+
+The styles bundle the Figtree font (SIL OFL 1.1, `fonts/figtree/OFL.txt`) as a variable woff2 with the Latin and Latin Extended subsets. wp-scripts emits the font files next to the app's bundle, so wp-admin makes no Google Fonts request.
+
+Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only on its container, and component rules are scoped under it so they outrank wp-admin form styles without `!important`.
+
+| Export | Role |
+| --- | --- |
+| `AdminUiRoot` | Page container that scopes the tokens |
+| `Toggle` | Switch (`role="switch"`), 44px hit target |
+| `Checkbox` | Native checkbox; `bordered` for the chip style |
+| `Segmented` | One-of-several pressed buttons; name the group. An option's `count` follows its label, as "(24)" |
+| `TextInput`, `Select`, `Textarea` | Fields with an `error` message wired to `aria-describedby` |
+| `Button` | `primary`, `secondary`, `ghost` (plain text action), `danger`, `link` (underlined text action); `href` renders a link |
+| `CopyField` | Read-only value with Copy / Copied / Copy failed |
+| `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |
+| `LockedCard`, `PlanBadge` | Pro card in Lite: disabled fieldset, plan badge, Upgrade |
+| `AdminPage`, `PageHeader` | Page with header, nav column and content; without `nav` the content is the single column; `lead` goes above the section title; `tabs` goes under the header. The header shows the save state and Save when given a `saveState`; without one (controls that save at once) it shows only the title and its children |
+| `PageTabs` | Tab row of links to Getting Started, About us, Partners and Extensions (its own list of the four pages); `current` names the page shown, marked `aria-current="page"`. Full page loads, not the in-page `Tabs`. Pass it as `AdminPage`'s `tabs` |
+| `Nav`, `NavHeading`, `NavItem` | Section navigation; the current item has `aria-current="page"` |
+| `SearchField`, `SearchResults` | Nav search and its results (name and path, "No setting matches") |
+| `Toast` | Polite message at the bottom of the viewport, `success` or `error`; asks the parent to clear it (3.5s, errors 8s) |
+| `ConfirmDialog` | Modal `<dialog>` before a destructive action: title, consequence, Cancel and the action. Focus starts on Cancel and returns where it was; Escape cancels |
+| `Tabs` | Tabs inside a section (WAI-ARIA tabs, arrow keys) on the segmented track; `aside` puts a note at the end of the tab line |
+| `ExpandableRow` | Card row whose button (`aria-expanded`) reveals more settings |
+| `IconNote` | Help or status line led by an info icon, for row help and card notes |
+| `Matrix` | Checkbox grid with row and column headers, disabled and not-applicable cells and "Show N more" |
+| `ImagePicker` | Thumbnail (or empty frame) with Choose / Replace and Remove; the caller opens the media library |
+| `Range` | Slider with its value and unit read out after it |
+| `TokenPicker` | Removable chips plus a search combobox whose results add one; the caller searches |
+| `Notice` | Tinted message inside a card: `warning` (amber) or `error` |
+| `Steps` | Numbered instructions; each child is one step |
+| `Disclosure` | Text button with a chevron that shows or hides the content under it (`aria-expanded`) |
+| `NotificationCenter` | Header bell (avatar and count) with an off-canvas dialog of notifications: open one for its message and actions, Dismiss, Dismiss all, "You’re all caught up"; focus stays inside, Escape closes. The caller owns the data |
+| `NotificationsBell` | `NotificationCenter` connected to the WPChill notification center: polls `route` (`WPCHILL_NOTIFICATIONS_ROUTE`), dismisses through it and runs the notifications' actions. The page passes `iconSrc` (the WPChill bear) and `route`; no `iconSrc`, no bell and no request. Needs the page's `QueryClientProvider` |
+
+`CopyField` takes `multiline` for commands and config files.
+
+At 782px and below (the wp-admin mobile breakpoint) `AdminPage` stacks the nav above the content; a single-column page keeps its one column with the narrower gutter.
+
+`SettingsRow` renders `<label for={controlId}>`. Give the control that id. For a `Segmented` group, which a label cannot name, pass `labelElement="span"` to the row and `aria-labelledby={rowLabelId(controlId)}` to the group. `CopyField` names its button through `copyLabel`, so its row also uses `labelElement="span"`. `ImagePicker` is a group named the same way, since its buttons keep their own names. Row help has the id `rowHelpId(controlId)`. A row's `description` is a short line under its label (a status, or a link such as "Get a key"), with the id `rowDescriptionId(controlId)`.
+
+Disabled state comes from the native element (`:disabled`), so a `<fieldset disabled>` such as `LockedCard` disables and dims every control inside it.
+
+## Demo page
+
+With `SCRIPT_DEBUG` on, wp-admin has a hidden page at `admin.php?page=modula-admin-ui-demo` that shows every control in every state. Build it with `npm run build:admin-ui-demo`.

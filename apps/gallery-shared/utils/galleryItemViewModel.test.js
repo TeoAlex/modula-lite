@@ -443,4 +443,137 @@ describe('item-tile view model', () => {
 		expect(visitorVideoLoop.linkAttrs['data-loop']).toBe('1');
 		expect(visitorVideoLoop.linkAttrs['data-autolight']).toBe('1');
 	});
+
+	describe('measured sizes follow the rendered image box', () => {
+		/**
+		 * @param {Object} itemOverrides   Raw item overrides.
+		 * @param {Object} configOverrides Gallery config overrides.
+		 * @param {Object} options         View model options.
+		 * @return {Promise<string|undefined>} The img `sizes` attribute.
+		 */
+		async function measuredSizes(itemOverrides, configOverrides, options) {
+			const { getGalleryItemViewModel } = await import(
+				'./galleryItemViewModel'
+			);
+			const vm = getGalleryItemViewModel(
+				rawItem({
+					imgAttributes: { width: 1500, height: 1000 },
+					...itemOverrides,
+				}),
+				baseConfig({ lazyLoad: 0, ...configOverrides }),
+				options
+			);
+			return vm.imgAttrs.sizes;
+		}
+
+		it('cover: a landscape photo in a tall tile declares its overflow width', async () => {
+			expect(
+				await measuredSizes(
+					{},
+					{},
+					{ fillSlot: true, slotWidth: 300, slotHeight: 500 }
+				)
+			).toBe('750px');
+		});
+
+		it('legacy placement: declares the width that overflows the tile', async () => {
+			expect(
+				await measuredSizes({}, {}, { slotWidth: 300, slotHeight: 500 })
+			).toBe('750px');
+		});
+
+		it('focal crop: declares the zoomed image width', async () => {
+			expect(
+				await measuredSizes(
+					{
+						imgAttributes: { width: 1200, height: 900 },
+						focal_crop_x: 0.25,
+						focal_crop_y: 0.25,
+						focal_crop_w: 0.5,
+						focal_crop_h: 0.5,
+					},
+					{},
+					{ fillSlot: true, slotWidth: 300, slotHeight: 225 }
+				)
+			).toBe('600px');
+		});
+
+		it('contain: keeps the slot width', async () => {
+			expect(
+				await measuredSizes(
+					{},
+					{ type: 'fit-grid' },
+					{ fillSlot: true, slotWidth: 300, slotHeight: 500 }
+				)
+			).toBe('300px');
+		});
+
+		it('focal point: covers the tile like object-fit cover', async () => {
+			expect(
+				await measuredSizes(
+					{ focal_x: 0.3, focal_y: 0.5 },
+					{},
+					{ fillSlot: true, slotWidth: 300, slotHeight: 500 }
+				)
+			).toBe('750px');
+		});
+
+		it('focal crop without source dimensions spans the crop over the tile', async () => {
+			expect(
+				await measuredSizes(
+					{
+						imgAttributes: {},
+						focal_crop_x: 0.25,
+						focal_crop_y: 0.25,
+						focal_crop_w: 0.5,
+						focal_crop_h: 0.5,
+					},
+					{},
+					{ fillSlot: true, slotWidth: 300, slotHeight: 225 }
+				)
+			).toBe('600px');
+		});
+
+		it('below-image caption in natural flow keeps the slot width', async () => {
+			expect(
+				await measuredSizes(
+					{},
+					{ type: 'grid', contentPlacement: 'below-image' },
+					{ slotWidth: 300, slotHeight: 500 }
+				)
+			).toBe('300px');
+		});
+
+		it('a tile without a measured height keeps the slot width', async () => {
+			expect(
+				await measuredSizes({}, { type: 'grid' }, { slotWidth: 300 })
+			).toBe('300px');
+		});
+
+		it('missing intrinsic dimensions keep the slot width', async () => {
+			expect(
+				await measuredSizes(
+					{ imgAttributes: {} },
+					{},
+					{ fillSlot: true, slotWidth: 300, slotHeight: 500 }
+				)
+			).toBe('300px');
+		});
+
+		it('a tile wider than the photo keeps the slot width', async () => {
+			expect(
+				await measuredSizes(
+					{},
+					{},
+					{ fillSlot: true, slotWidth: 600, slotHeight: 200 }
+				)
+			).toBe('600px');
+		});
+
+		it('lazy still wins over the estimate only when no slot is measured', async () => {
+			expect(
+				await measuredSizes({}, { lazyLoad: 1 }, { fillSlot: true })
+			).toBe('auto');
+		});
+	});
 });

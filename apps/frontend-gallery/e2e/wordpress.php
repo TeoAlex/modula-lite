@@ -120,9 +120,19 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	foreach ( $state['ability_site_options'] ?? array() as $option => $original ) {
 		if ( $original['exists'] ) { update_option( $option, $original['value'] ); } else { delete_option( $option ); }
 	}
+	// Standalone slugs live in rewrite rules: ask Modula to flush them on the
+	// next request, as a Settings save of this option does.
+	if ( isset( $state['ability_site_options']['modula_standalone'] ) ) {
+		update_option( 'modula_flush_rewrite_rules', 1 );
+	}
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
 	if ( 'cleanup' === $action ) {
+		// The settings-page header bell's notification (`settings-page-notification-seed`), if not dismissed.
+		WPChill_Notifications::remove_notification( 'settings-bell-' . $run );
+		// The run may stop between creating the agent and marking it; the saved ownership decides.
+		$run_agent = empty( $state['agent_created'] ) ? false : get_user_by( 'login', \Modula\V2\Abilities\Agent::LOGIN );
+		if ( $run_agent && in_array( \Modula\V2\Abilities\Agent::ROLE, (array) $run_agent->roles, true ) ) { update_user_meta( $run_agent->ID, $marker, $run ); }
 		$owned_actors = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
 		global $wpdb;
 		$transfer_state = new \WPChill\Folders\Storage\Folder_Transfer_State();
@@ -245,18 +255,44 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 				WP_CLI::error( 'Could not remove fixture ' . $id . '; keeping the recovery lock.' );
 			}
 		}
+		// A pre-existing Modula agent belongs to the site owner: remove only this run's passwords and galleries.
+		$site_agent = empty( $state['agent_created'] ) ? \Modula\V2\Abilities\Agent::user_id() : 0;
+		if ( $site_agent ) {
+			foreach ( WP_Application_Passwords::get_user_application_passwords( $site_agent ) as $password ) {
+				if ( 0 === strpos( $password['name'], $run . '-' ) ) { WP_Application_Passwords::delete_application_password( $site_agent, $password['uuid'] ); }
+			}
+			foreach ( get_posts( array( 'post_type' => array( 'modula-gallery', 'modula-album', 'modula-defaults', 'defaults-albums' ), 'post_status' => array_keys( get_post_stati() ), 'posts_per_page' => -1, 'author' => $site_agent ) ) as $agent_post ) {
+				if ( 0 === strpos( $agent_post->post_title, $run . '-' ) && ! wp_delete_post( $agent_post->ID, true ) ) { WP_CLI::error( 'Could not remove an agent fixture gallery; keeping the recovery lock.' ); }
+			}
+			foreach ( get_option( 'modula_e2e_ability_requests_' . $run, array() ) as $request ) {
+				$digest = hash( 'sha256', get_current_blog_id() . ':' . $site_agent . ':' . $request );
+				delete_option( \Modula\V2\Abilities\Requests::PREFIX . $digest );
+				delete_option( 'modula_ability_result_' . $digest );
+			}
+		}
 		$users = get_users( array( 'meta_key' => $marker, 'meta_value' => $run, 'fields' => 'ID' ) );
 		foreach ( $users as $user_id ) {
 			if ( ! wp_delete_user( $user_id ) ) {
 				WP_CLI::error( 'Could not remove the temporary user; keeping the recovery lock.' );
 			}
 		}
+		// The agent this run created goes with its role and pointer; its galleries were removed as an owned actor's.
+		if ( ! empty( $state['agent_created'] ) ) {
+			remove_role( \Modula\V2\Abilities\Agent::ROLE );
+			delete_option( \Modula\V2\Abilities\Agent::OPTION );
+		}
 		$upload = wp_upload_dir();
 		$folder = $upload['basedir'] . '/' . $run;
-		// Only the Diagnostics fixture subtree belongs to this run; never touch the user's log.
-		$debug_root = $folder . '/operations-debug';
-		foreach ( array( '/modula/debug/modula-debug.jsonl', '/modula/debug/index.php', '/modula/debug/.htaccess' ) as $suffix ) { if ( is_file( $debug_root . $suffix ) ) { unlink( $debug_root . $suffix ); } }
-		foreach ( array( '/modula/debug', '/modula', '' ) as $suffix ) { if ( is_dir( $debug_root . $suffix ) ) { rmdir( $debug_root . $suffix ); } }
+		// Only the Diagnostics and Debug-section fixture subtrees belong to this run; never touch the user's log.
+		// Admin requests under the moved uploads also create the folder-import staging
+		// folder (`Modula_Folder_Import_Path::STAGING_SUBDIR`, a class WP-CLI may not load);
+		// it is removed only while empty, so anything else keeps the recovery lock.
+		$remove_debug_root = static function ( $debug_root ) {
+			foreach ( array( '/modula/debug/modula-debug.jsonl', '/modula/debug/index.php', '/modula/debug/.htaccess' ) as $suffix ) { if ( is_file( $debug_root . $suffix ) ) { unlink( $debug_root . $suffix ); } }
+			foreach ( array( '/modula/debug', '/modula', '/modula_folder_import', '' ) as $suffix ) { if ( is_dir( $debug_root . $suffix ) ) { rmdir( $debug_root . $suffix ); } }
+		};
+		$remove_debug_root( $folder . '/operations-debug' );
+		$remove_debug_root( $folder . '/settings-debug' );
 		// Also remove files left if attachment creation failed mid-seed.
 		foreach ( glob( $folder . '/*' ) ?: array() as $file ) {
 			if ( is_file( $file ) && ! is_link( $file ) ) {
@@ -390,6 +426,7 @@ if ( 'abilities-cloud-jobs-process' === $action ) {
 }
 
 if ( 'abilities-proofing' === $action ) { require __DIR__ . '/abilities-proofing.php'; exit; }
+if ( 'abilities-agent' === $action ) { require __DIR__ . '/abilities-agent.php'; exit; }
 if ( 'abilities-css-ai' === $action ) { require __DIR__ . '/abilities-css-ai.php'; exit; }
 if ( in_array( $action, array( 'abilities-instagram-ai', 'abilities-instagram-ai-native' ), true ) ) { require __DIR__ . '/abilities-instagram-ai.php'; exit; }
 if ( in_array( $action, array( 'abilities-watermark-video', 'abilities-watermark-video-native' ), true ) ) { require __DIR__ . '/abilities-watermark-video.php'; exit; }
@@ -408,6 +445,16 @@ if ( in_array( $action, array( 'abilities-operations', 'abilities-operations-nat
 
 if ( in_array( $action, array( 'abilities-administration', 'abilities-administration-native-only' ), true ) ) {
 	require __DIR__ . '/abilities-administration.php';
+	return;
+}
+
+if ( in_array( $action, array( 'settings-page', 'settings-page-roles-state', 'settings-page-debug-log-seed', 'settings-page-notification-seed', 'settings-page-connections-seed' ), true ) ) {
+	require __DIR__ . '/settings-page.php';
+	return;
+}
+
+if ( in_array( $action, array( 'album-role-capabilities', 'album-role-capabilities-state' ), true ) ) {
+	require __DIR__ . '/album-role-capabilities.php';
 	return;
 }
 
@@ -620,7 +667,9 @@ foreach ( $images as $index => $image ) {
 }
 $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type' => 'grid', 'grid_type' => '3', 'gutter' => 16, 'enable_responsive' => 1, 'tablet_columns' => 2, 'mobile_columns' => 1, 'lazy_load' => 1, 'shuffle' => 0, 'lightbox' => 'no-link', 'effect' => 'none' ) );
 $galleries = array();
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder' ) as $name ) {
+// The customer's eager custom grid, rendered by the classic shortcode and by Beta.
+$custom_grid_fixtures = array( 'classicCustomGrid', 'betaCustomGrid' );
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'betaCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -683,6 +732,10 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 		// Customer setup: eager Creative Gallery whose saved `columns` is not images per row.
 		$flat = array_merge( $flat, array( 'type' => 'creative-gallery', 'columns' => 6, 'enable_responsive' => 0, 'lazy_load' => 0 ) );
 	}
+	if ( in_array( $name, $custom_grid_fixtures, true ) ) {
+		// Customer setup: eager custom grid whose tall tiles crop landscape photos.
+		$flat = array_merge( $flat, array( 'type' => 'custom-grid', 'columns' => 12, 'grid_image_size' => 'full', 'enable_responsive' => 0, 'lazy_load' => 0 ) );
+	}
 	if ( 0 === strpos( $name, 'social' ) ) {
 		// Share icons over a lightbox tile: inline in the caption unless the bar is folded.
 		// No compact popover: it replaces the overlay caption and hides the inline row.
@@ -706,6 +759,13 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	if ( 'classicCreativeSingle' === $name ) {
 		$rows = array( $images[0] );
 	}
+	if ( in_array( $name, $custom_grid_fixtures, true ) ) {
+		// [width, height] spans from the customer gallery; 3×5 and 4×4 crop the 4:3 photos.
+		foreach ( array( array( 3, 5 ), array( 4, 4 ), array( 5, 3 ), array( 2, 2 ), array( 3, 4 ), array( 3, 2 ) ) as $span_index => $span ) {
+			$rows[ $span_index ]['width']  = $span[0];
+			$rows[ $span_index ]['height'] = $span[1];
+		}
+	}
 	if ( 'layoutStability' === $name ) {
 		$rows = $portrait_images;
 	}
@@ -728,7 +788,7 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	}
 	update_post_meta( $id, 'modula-images', $rows );
 	wp_update_post( array( 'ID' => $id ) ); // Run the normal gallery save hooks.
-	if ( ! in_array( $name, array( 'classic', 'filterClassic', 'classicCreativeSingle', 'classicCreative' ), true ) ) {
+	if ( ! in_array( $name, array( 'classic', 'filterClassic', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid' ), true ) ) {
 		update_post_meta( $id, '_modula_beta', 1 );
 	}
 	$galleries[ $name ] = array( 'id' => $id, 'editor' => admin_url( 'post.php?post=' . $id . '&action=edit' ), 'settings' => Modula\V2\Meta_Sync::get_settings_v2( $id ) );
@@ -2079,6 +2139,8 @@ $contents = array(
 	'classic' => $shortcode( 'classic' ),
 	'classicCreativeSingle' => $shortcode( 'classicCreativeSingle' ),
 	'classicCreative' => $shortcode( 'classicCreative' ),
+	'classicCustomGrid' => $shortcode( 'classicCustomGrid' ),
+	'betaCustomGrid' => $shortcode( 'betaCustomGrid' ),
 	'socialSharing' => $shortcode( 'socialMasonry' ) . $shortcode( 'socialCreative' ) . $shortcode( 'socialBelow' ) . $shortcode( 'socialFolded' ) . $shortcode( 'socialHoverBuilder' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
 	'filterDefault' => $shortcode( 'filterDefault' ) . $shortcode( 'filterFallback' ),

@@ -29,6 +29,8 @@ update_option( $key, $state, false );
 update_option(
 	'modula_image_licensing_option',
 	array(
+		// A chosen license, so Modula Settings shows the License details.
+		'image_licensing'           => 'by',
 		'image_licensing_author'    => 'Original',
 		'image_licensing_company'   => 'Preserve company',
 		'private_integration_token' => 'fixture-secret',

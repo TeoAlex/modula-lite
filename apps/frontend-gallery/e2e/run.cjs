@@ -5,6 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync, spawn } = require('child_process');
 const { chromium } = require('@playwright/test');
+const { expiredRuns, retentionPolicy } = require('./run-retention.cjs');
 
 const liteRoot = path.resolve(__dirname, '../../..');
 const proRoot = path.resolve(liteRoot, '../modula-pro');
@@ -89,6 +90,7 @@ if (process.argv[2] === '--cleanup' && !recovery) {
 		'--cleanup requires the identifier of the interrupted run.'
 	);
 }
+const retention = retentionPolicy(process.env);
 const run = recovery || `modula-e2e-${crypto.randomBytes(8).toString('hex')}`;
 if (!/^modula-e2e-[a-f0-9]{16}$/.test(run)) {
 	throw new Error('Invalid run identifier.');
@@ -128,6 +130,23 @@ function write(name, data) {
 		mode: 0o600,
 	});
 }
+// The activation mode the current step runs in; null for shared setup and final cleanup.
+let timingMode = null;
+const timings = [];
+/**
+ * Record one runner step's wall-clock time and rewrite timings.json, so an interrupted run keeps
+ * what it measured. A helper's entry also spans the WP-CLI actions it calls.
+ */
+function recordTiming(kind, step, started) {
+	timings.push({
+		mode: timingMode,
+		kind,
+		step,
+		startedAt: started.toISOString(),
+		seconds: (Date.now() - started.getTime()) / 1000,
+	});
+	write('timings.json', timings);
+}
 /**
  * Under --keep-going, record a failure inside the tolerated mode window and return a marker the
  * caller writes as its artifact. Setup, activation, restore, cleanup and interruption still throw.
@@ -152,6 +171,7 @@ function tolerate(step, error, consequenceOf = null) {
 // wrong plugin state, so these actions always stop the run.
 const untoleratedActions = ['mode', 'restore'];
 function wordpress(action, extra = {}, cliArgs = []) {
+	const started = new Date();
 	try {
 		return require('./wordpress-driver.cjs').wordpress(
 			action,
@@ -164,18 +184,23 @@ function wordpress(action, extra = {}, cliArgs = []) {
 			throw error;
 		}
 		return tolerate(action, error);
+	} finally {
+		recordTiming('wp-cli', [action, ...cliArgs].join(' '), started);
 	}
 }
 /** A pre-check helper module whose failure --keep-going may record. */
 function precheckModule(file) {
 	return async (...args) => {
 		const recordedBefore = keepGoingFailures.length;
+		const started = new Date();
 		try {
 			return await require(file)(...args);
 		} catch (error) {
 			// A helper usually fails on the marker of a step it called and that was already recorded.
 			const cause = keepGoingFailures[recordedBefore];
 			return tolerate(file, error, cause ? cause.step : null);
+		} finally {
+			recordTiming('helper', path.basename(file, '.cjs'), started);
 		}
 	};
 }
@@ -238,6 +263,46 @@ function hashAssets(root, directory, output = {}) {
 	return output;
 }
 
+/**
+ * Delete run folders beyond the retention limit. Called only while this run owns the site lock,
+ * so no other run is active; a run whose cleanup failed keeps the lock and blocks pruning until
+ * it is recovered. Failures are logged and never stop the run.
+ */
+function pruneArtifacts() {
+	let folders;
+	try {
+		folders = fs
+			.readdirSync(artifacts, { withFileTypes: true })
+			.filter((entry) => entry.isDirectory())
+			.map((entry) => ({
+				name: entry.name,
+				mtimeMs: fs.statSync(path.join(artifacts, entry.name)).mtimeMs,
+			}));
+	} catch (error) {
+		console.error(`Skipped pruning old runs: ${error.message}`);
+		return;
+	}
+	const expired = expiredRuns(folders, {
+		...retention,
+		now: Date.now(),
+		protectedRuns: [run],
+	});
+	let pruned = 0;
+	for (const name of expired) {
+		try {
+			fs.rmSync(path.join(artifacts, name), { recursive: true });
+			pruned++;
+		} catch (error) {
+			console.error(`Could not prune ${name}: ${error.message}`);
+		}
+	}
+	if (expired.length) {
+		console.log(
+			`Pruned ${pruned} of ${expired.length} old run folder(s), keeping the newest ${retention.keepRuns} or the last ${retention.keepDays} day(s).`
+		);
+	}
+}
+
 const debugFile = path.join(wpPath, 'wp-content/debug.log');
 const debugBefore = fs.existsSync(debugFile) ? fs.statSync(debugFile).size : 0;
 function debugEvidence() {
@@ -279,6 +344,7 @@ async function command(bin, args, cwd, log, extraEnv = {}) {
 		throw new Error('Interrupted; restoring the dev site.');
 	}
 	const fd = log ? fs.openSync(path.join(runDir, log), 'w', 0o600) : null;
+	const started = new Date();
 	try {
 		const code = await new Promise((resolve, reject) => {
 			child = spawn(bin, args, {
@@ -297,6 +363,12 @@ async function command(bin, args, cwd, log, extraEnv = {}) {
 		}
 	} finally {
 		child = null;
+		// Only the specs command has no log of its own.
+		recordTiming(
+			'command',
+			log ? log.replace(/\.log$/, '') : 'specs',
+			started
+		);
 		if (fd !== null) {
 			fs.closeSync(fd);
 		}
@@ -333,6 +405,7 @@ async function main() {
 	const original = wordpress('begin');
 	ownsLock = true;
 	try {
+		pruneArtifacts();
 		write('environment.json', {
 			...original,
 			proPackageRoot: env.MODULA_E2E_PRO_PACKAGE_ROOT || null,
@@ -462,6 +535,7 @@ async function main() {
 		const operationsPassword = env.MODULA_E2E_PASSWORD;
 		delete env.MODULA_E2E_PASSWORD;
 		for (const mode of ['lite', 'pro']) {
+			timingMode = mode;
 			fs.mkdirSync(path.join(runDir, mode), { recursive: true });
 			try {
 				write(
@@ -486,6 +560,17 @@ async function main() {
 					write(
 						`${mode}/gallery-business-operations.json`,
 						wordpress('gallery-business-operations', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'settings-page.spec.cjs'
+				) {
+					write(
+						`${mode}/settings-page.json`,
+						wordpress('settings-page', {
 							MODULA_E2E_MODE: mode,
 						})
 					);
@@ -525,11 +610,21 @@ async function main() {
 						'abilities-ai-retirement.spec.cjs',
 						'abilities-css-ai.spec.cjs',
 						'abilities-proofing.spec.cjs',
+						'abilities-agent.spec.cjs',
 					].includes(selectedSpec)
 				) {
 					wordpress('abilities-transport-prepare', {
 						MODULA_E2E_MODE: mode,
 					});
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'abilities-agent.spec.cjs'
+				) {
+					write(
+						`${mode}/abilities-agent.json`,
+						wordpress('abilities-agent', { MODULA_E2E_MODE: mode })
+					);
 				}
 				if (
 					!selectedSpec ||
@@ -1039,6 +1134,7 @@ async function main() {
 			}
 		}
 	} finally {
+		timingMode = null;
 		try {
 			write('cleanup.json', cleanupWordpress());
 			let debug;

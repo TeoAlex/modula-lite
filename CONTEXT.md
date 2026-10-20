@@ -9,7 +9,7 @@ The description of Modula operations an automation caller can discover, includin
 _Avoid_: Enabled extensions, executable tools (both are narrower)
 
 **AI Connect**:
-The feature that lets Claude and ChatGPT work with Modula on a customer's site through an AI Connect account. Unrelated to the existing Modula AI feature, which generates image text with its own API key.
+The feature that lets Claude and ChatGPT users add Modula from their connector directories and work with Modula on customer sites through an AI Connect account. A single site can also be added to Claude.ai or ChatGPT directly by URL, as an OAuth connection (ADR 0044); that is not AI Connect. Unrelated to the existing Modula AI feature, which generates image text with its own API key.
 _Avoid_: Modula AI (that is the image-text feature), MCP integration
 
 **AI Connect gateway**:
@@ -25,12 +25,32 @@ The gateway's own account, identified by an email address, that owns Connected s
 _Avoid_: wp-modula.com account, customer account
 
 **Modula agent**:
-The dedicated WordPress user, with a role limited to Modula capabilities, that every AI tool call on a Connected site or through a Direct MCP connection runs as. Content created through the gateway or a Direct MCP connection is authored by this user. It cannot change site-wide settings that require `manage_options`.
+The dedicated WordPress user, with a role limited to Modula capabilities, that every AI tool call on a Connected site or through a Direct MCP connection runs as. Content created through the gateway or a Direct MCP connection is authored by this user. It can read and change Modula settings and toggle the site's available extensions, but never WordPress or other plugins' settings, roles, users or plugins.
 _Avoid_: Bot user, AI admin
 
 **Direct MCP connection**:
-A connection in which an MCP client the admin runs (such as Claude, Codex or Cursor) reaches the site's MCP endpoint directly, without the AI Connect gateway, using its own Application Password on the Modula agent. Each client the admin connects is a separate connection, revocable on its own; its credential is shown only once, when it is created.
+A connection in which an MCP client the admin uses (such as Claude Code, Claude.ai, ChatGPT, Codex or Cursor) reaches the site's MCP endpoint directly, without the AI Connect gateway, and runs as the Modula agent. It is either an OAuth connection (the primary path) or a Password connection (the fallback). Each connection is revocable on its own. Until ADR 0044 this term meant a Password connection only.
 _Avoid_: AI Connect (that is the gateway path), manual adapter setup, MCP integration
+
+**OAuth connection**:
+A Direct MCP connection the client obtains by signing in: given only the endpoint URL, the client is sent to the consent screen, and an administrator approves it there. Its tokens act as the Modula agent, never as the approving administrator, who is only recorded. It is Read & write or a Read-only connection, and stops working when the approving administrator loses `manage_options` or is deleted. No secret is shown to the admin.
+_Avoid_: Connector token, personal token, AI Connect approval (that is the gateway path)
+
+**Password connection**:
+A Direct MCP connection that uses its own Application Password on the Modula agent, shown once in a ready-to-paste client config. It is the fallback for clients that cannot sign in through OAuth.
+_Avoid_: Personal token, API key
+
+**Consent screen**:
+The WordPress page on the customer's site where an administrator with `manage_options` approves or declines an OAuth connection for a named client and chooses its access.
+_Avoid_: Approval screen (that is the AI Connect approval for the gateway), login page
+
+**Read-only connection**:
+An OAuth connection approved for Read only. It lists and calls only Modula tools annotated read-only; the Modula agent's containment still applies.
+_Avoid_: Viewer role, read scope (the scope is how it is stored, not what it is)
+
+**MCP activity log**:
+The bounded list of recent tool calls and connection events (connect, disconnect, regenerate, toggle) for Direct MCP connections: tool or event, connection, time and outcome. It never holds arguments, content or secrets.
+_Avoid_: Debug log (that is the Modula Debug Log), audit trail
 
 **Modula upgrade suggestion**:
 A commercial recommendation accompanying a Modula operation result, either to unlock a requested premium feature or to suggest a premium feature after a successful free operation. Distinct from instructions to enable an owned extension, update an incompatible plugin, or obtain user permissions.
@@ -39,6 +59,50 @@ _Avoid_: Availability error, activation notice, permission error
 **Compatible Pro**:
 Modula Pro active at version 3.0.0 or newer. Lite treats only this as Pro. Absence of Pro, or Pro below that floor, is not Compatible Pro.
 _Avoid_: Entitled Pro (that is license or extension gates), Pro installed (presence without a version floor), isPro (the editor/listing flag for this)
+
+**Extension**:
+A premium module bundled in Modula Pro (Video, Albums, Watermark…) that an admin turns on or off for the site. It is never a separate plugin and is never installed or downloaded.
+_Avoid_: Add-on, addon (the retired standalone plugins), Pro feature (too broad), install
+
+**Extension catalog**:
+The fixed list of extensions with their names, descriptions, plan and order. Lite owns it, so a site without Compatible Pro still shows every extension; Compatible Pro adds each extension's state on this site. See ADR 0048.
+_Avoid_: Modula ability catalog (that is automation operations), plan map (implementation name)
+
+**Partner plugin**:
+A separate WordPress plugin that is known to work well alongside Modula, recommended on the Partners page. Unlike an extension, it is its own plugin, installed from its own source; Modula only links to it and shows whether it is active.
+_Avoid_: Extension, add-on, integration
+
+**Getting Started page**:
+The Modula admin page that welcomes an admin: resource links, common use cases and where to get help. It is one of the four pages joined by the shared tab row, with About us, Partners and Extensions.
+_Avoid_: Welcome page, dashboard (the designs' analytics Dashboard is a different page)
+
+**Plan**:
+The tier of a Modula Pro license: Starter, Trio or Business, each including the cheaper plans' extensions. Starter is the cheapest paid plan; there is no free plan.
+_Avoid_: License package, tier, Free plan
+
+**Available extension**:
+An extension whose plan the site's license covers while the license is active or in renewal grace. Only an available extension can be active.
+_Avoid_: Owned, unlocked, entitled
+
+**Active extension**:
+An available extension the admin has turned on for the site.
+_Avoid_: Enabled (code name), installed
+
+**License**:
+The Modula Pro license key activated on this site. Its status (active, expired, none) and its plan decide which extensions are available. Without an active license or renewal grace, no extension is available.
+_Avoid_: Modula AI key (that is Modula AI), AI Connect account, subscription
+
+**Renewal grace**:
+The 14 days after a license expires during which its plan's extensions stay available, so the customer can renew. Distinct from the license check grace, which keeps the last active status for 7 days while the license server cannot be reached.
+_Avoid_: Grace period (ambiguous between the two)
+
+**Extensions page**:
+The wp-admin screen (Modula › Extensions) where an admin sees the extension catalog grouped by plan, turns available extensions on or off, and, with Compatible Pro, manages the license.
+_Avoid_: Add-ons page, Extensions tab
+
+**License card**:
+The block that shows the license (plan, term, masked key, sites used) and its key actions: activate, change key, deactivate. The same card appears on the Extensions page and in the License settings section, and only with Compatible Pro.
+_Avoid_: License header, license tab
 
 **JTG legacy CSS aliases**:
 Dual classes on visitor/preview item chrome so Justified Grid Gallery–era selectors still match: `.modula-title` + `.jtg-title`, `.jtg-description` + `.modula-description`, `.modula-social` + `.jtg-social`. We keep emitting `jtg-*` because customer CSS, Compatible Pro Defaults CSS, and much of our own hover/caption CSS still target those hooks; dropping them breaks styling silently. Helpers live in `itemChromeLegacyCssAliases.js` (ADR 0029). Pagination has a separate dual-class seam. Classic visitor **gallery root** stays `id="jtg-{id}"`; Beta / modern root is `id="modula-{id}"`. Not a restore of nested `.jtg-body` DOM.
@@ -172,6 +236,10 @@ _Avoid_: First sidebar, nav view, section rail (that is the CSS token nickname)
 The right column of the takeover sidebar — the fields for the active category.
 _Avoid_: Second sidebar, settings column (when you mean this chrome)
 
+**Setting search**:
+The "Find a setting…" field at the top of the settings panel. It matches setting labels and descriptions across every category, locked PRO settings included (shown with their PRO pill). Choosing a result opens that category and section, scrolls to the setting and highlights it.
+_Avoid_: Filter (that is a gallery image filter), settings filter, field finder
+
 **Rail density**:
 How much copy the sidebar rail shows: comfortable (title + helper) or compact (title only). Chosen automatically so the settings-editor preview or albums editor canvas keeps leftover space.
 _Avoid_: Sidebar view, rail state, collapsed sidebar (that hides the settings panel), rail-only
@@ -179,6 +247,18 @@ _Avoid_: Sidebar view, rail state, collapsed sidebar (that hides the settings pa
 **Preset**:
 A saved gallery or album settings template (CPT). Gallery presets and album presets are the product formerly called Defaults; the label is Presets. Persistence stays the CPT. There is no dedicated new presets editor — classic CPT list/edit is the presets admin. Until a later product decision removes them, the Modula sidebar shows temporary **Gallery presets (legacy)** / **Album presets (legacy)** entries (CPT when Defaults is installed; Lite upsells otherwise), after Galleries (and after Albums for album presets). “(legacy)” is menu discovery only, not the list screen title. Proofing is not a sidebar item.
 _Avoid_: Defaults (old product name; fine as internal/code names), default gallery (ambiguous with create defaults)
+
+**Default preset**:
+The one gallery Preset a site marks, in Modula settings, as the starting point for new Beta galleries created from the admin editor choice (the listing's New gallery editor choice or the post-new editor choice). Classic creates keep built-in defaults unless New from preset is used. Requires Defaults. Albums, Duplicate, Convert to new editor, Try the beta and agent or bound-gallery creates do not use it. If it is missing, trashed or Defaults is unavailable, new galleries quietly start from built-in defaults and the choice is kept for when the preset returns. Applying it replaces the new gallery's settings and sorting outright, the same as Apply preset.
+_Avoid_: Defaults (old product name), default settings / site defaults (ambiguous with built-in defaults), default gallery
+
+**New from preset**:
+Creating a gallery from a chosen Preset for this one create, picked from the arrow on a New gallery editor choice button (new editor or classic). Does not change the Default preset. Only the listing's New gallery editor choice offers it; the bare post-new editor choice modal does not.
+_Avoid_: Apply preset (that changes an existing gallery), Default preset
+
+**Built-in defaults**:
+The plugin's own starting values for gallery settings, used for a new gallery when no Default preset applies.
+_Avoid_: Default preset, Defaults (old product name)
 
 **Editor appearance preference**:
 The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
@@ -349,7 +429,7 @@ The persisted layout choice on a gallery (`general.type`). The product name is t
 _Avoid_: layout (when you mean this choice), Grid (as the name of masonry), masonry (as the stored slug — that is `grid`)
 
 **Album members document**:
-The v2 nested document for an album’s album members. The albums editor edits it; PHP syncs it to classic `modula-album-galleries` so the shortcode and listing keep working. Album member span and album member cell are part of that member shape; the visitor album does not read the cell.
+The v2 nested document for an album’s album members. The albums editor edits it; PHP syncs it to classic `modula-album-galleries` so the shortcode and listing keep working. Album member span and album member cell are part of that member shape; the visitor album does not read the cell. Stored documents carry a storage `version`; a document without one was written by an older version and yields to the classic list (ADR 0047).
 _Avoid_: Grouped settings, album grouped settings, membership
 
 **Settings-editor preview**:
@@ -640,8 +720,24 @@ _Avoid_: Sync, migrate, import from bucket (that is ingest of keys not yet in Wo
 The site-wide Modula admin settings screen (menu Settings / `page=modula`). Not per-gallery or per-album configuration.
 _Avoid_: Settings panel (editor chrome), Grouped settings, Album grouped settings, troubleshooting options (legacy misc toggles)
 
+**Settings group**:
+A heading in the Modula Settings navigation that gathers settings sections (General; Pro may add Store). Not itself a destination.
+_Avoid_: Main tab, tab
+
+**Settings section**:
+One destination in the Modula Settings navigation, with its own address (Galleries, Performance, Protection, AI, Roles, Connections, Email, Migrate, Diagnostics; License, which Compatible Pro adds). Belongs to exactly one settings group.
+_Avoid_: Tab, subtab, page
+
+**Settings card**:
+A titled block of related settings inside a settings section (Standalone pages, Image licensing, Smart Captions…). Lite or Pro may own it; in Lite a Pro-owned card shows locked.
+_Avoid_: Subtab, panel (that is editor chrome), box
+
+**Modula AI**:
+The feature that writes image text (alt text, titles, captions) with its own Modula AI API key. Its settings card in the AI settings section is labelled “Smart Captions”. Unrelated to AI Connect and to Direct MCP connections.
+_Avoid_: Smart Captions (UI label only), ImageSEO, AI Connect
+
 **Diagnostics**:
-The Modula Settings tab that hosts Modula Debug Log controls: enable toggle, status (active until, size), Download, and Clear. Not the legacy troubleshooting misc toggles.
+The Modula Settings section (labelled “Debug” in the navigation) that hosts Modula Debug Log controls: enable toggle, status (active until, size), Download, and Clear. Not the legacy troubleshooting misc toggles.
 _Avoid_: Debug tab (unless used as synonym in UI copy), Troubleshooting, Site Health
 
 **Modula Debug Log**:
