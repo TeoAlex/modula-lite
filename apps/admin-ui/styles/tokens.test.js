@@ -26,7 +26,7 @@ function tokensOf(block) {
  * @return {boolean} Whether the value is or holds a color.
  */
 function isColor(value) {
-	return /#[0-9a-f]{3,6}\b|rgba?\(/i.test(value);
+	return /#(?:[0-9a-f]{3}|[0-9a-f]{6})\b|rgba?\(/i.test(value);
 }
 
 /**
@@ -97,7 +97,7 @@ const TEXT_PAIRS = [
 	['plan-ink', 'plan-surface'],
 ];
 
-describe('admin-ui dark tokens', () => {
+describe('admin-ui light and dark tokens', () => {
 	it('sits under the root class', () => {
 		expect(darkStart).toBeGreaterThan(0);
 	});
