@@ -6,7 +6,7 @@
  * text field.
  */
 
-/** Units the box reads and shows, in the canvas's order. */
+/** Units the box reads; it shows the stored one and never offers another. */
 export const CSS_LENGTH_UNITS = ['px', '%', 'em', 'rem', 'vw', 'vh'];
 
 const DEFAULT_UNIT = 'px';
@@ -57,6 +57,19 @@ export function formatCssLength(number, unit) {
 	const trimmed = String(number).trim();
 
 	return trimmed === '' ? '' : `${trimmed}${unit}`;
+}
+
+/**
+ * The unit the box shows and stores with the next typed number. An empty
+ * width stores no unit, so it keeps the one last shown: clearing "100%" and
+ * typing again stays in "%".
+ *
+ * @param {CssLengthParts} parts         The stored length's parts.
+ * @param {string}         lastShownUnit The unit shown before the width was emptied.
+ * @return {string} The unit.
+ */
+export function cssLengthDisplayUnit(parts, lastShownUnit) {
+	return parts.number === '' ? lastShownUnit : parts.unit;
 }
 
 /**

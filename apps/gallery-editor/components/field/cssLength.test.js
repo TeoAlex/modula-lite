@@ -1,5 +1,6 @@
 import {
 	CSS_LENGTH_UNITS,
+	cssLengthDisplayUnit,
 	formatCssLength,
 	isCssLengthNumberDraft,
 	parseCssLength,
@@ -52,6 +53,23 @@ describe('formatCssLength', () => {
 				unit,
 			});
 		}
+	});
+});
+
+describe('cssLengthDisplayUnit', () => {
+	test('a stored width shows its own unit', () => {
+		expect(cssLengthDisplayUnit(parseCssLength('100%'), 'px')).toBe('%');
+		expect(cssLengthDisplayUnit(parseCssLength('1200px'), '%')).toBe('px');
+	});
+
+	test('an empty width keeps the unit last shown', () => {
+		expect(cssLengthDisplayUnit(parseCssLength(''), '%')).toBe('%');
+	});
+
+	test('editing the number keeps the stored unit', () => {
+		const unit = cssLengthDisplayUnit(parseCssLength('100%'), 'px');
+
+		expect(formatCssLength('80', unit)).toBe('80%');
 	});
 });
 

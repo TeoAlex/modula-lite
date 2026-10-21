@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { UnitInput } from 'admin-ui';
 import {
+	cssLengthDisplayUnit,
 	formatCssLength,
 	isCssLengthNumberDraft,
 	parseCssLength,
@@ -10,8 +11,8 @@ import { ControlHelp, describedByHelp } from './ControlHelp';
 
 /**
  * A CSS length (Gallery width) as the canvas's unit box: the number and its
- * stored unit as fixed text. There is no unit picker (pre-release decision,
- * 2026-10-21); only the number is edited.
+ * stored unit as fixed text. Only the number is edited, so a saved gallery
+ * keeps its unit.
  *
  * @param {import('../fieldControlKinds').FieldControlContext} ctx
  */
@@ -31,15 +32,14 @@ function CssLengthField({ ctx }) {
 	const { controlId, value, onChange, disabled, help } = ctx;
 	const [isFreeText] = useState(() => parseCssLength(value) === null);
 	const parts = parseCssLength(value);
-	// An empty width stores no unit, so clearing "100%" and typing again
-	// keeps "%" rather than the default unit.
-	const [emptyUnit, setEmptyUnit] = useState(parts?.unit ?? 'px');
+	// Free text never shows a unit, so it needs no starting one.
+	const [lastShownUnit, setLastShownUnit] = useState(parts?.unit);
 
 	if (isFreeText || !parts) {
 		return renderTextKind(ctx);
 	}
 
-	const unit = parts.number === '' ? emptyUnit : parts.unit;
+	const unit = cssLengthDisplayUnit(parts, lastShownUnit);
 
 	return (
 		<>
@@ -49,7 +49,7 @@ function CssLengthField({ ctx }) {
 				value={parts.number}
 				onChange={(number) => {
 					if (isCssLengthNumberDraft(number)) {
-						setEmptyUnit(unit);
+						setLastShownUnit(unit);
 						onChange(formatCssLength(number, unit));
 					}
 				}}

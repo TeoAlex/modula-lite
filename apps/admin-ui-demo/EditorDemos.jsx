@@ -114,11 +114,10 @@ export function UnitRangeStates() {
 
 export function UnitInputStates() {
 	const [width, setWidth] = useState('100');
-	const [unit, setUnit] = useState('%');
 
 	return (
 		<DemoStates>
-			<DemoState label="Fixed unit (Gallery width)">
+			<DemoState label="Interactive">
 				<UnitInput
 					value={width}
 					onChange={setWidth}
@@ -126,23 +125,10 @@ export function UnitInputStates() {
 					aria-label="Gallery width"
 				/>
 			</DemoState>
-			<DemoState label="Unit menu">
-				<UnitInput
-					value={width}
-					onChange={setWidth}
-					unit={unit}
-					units={LENGTH_UNITS}
-					onUnitChange={setUnit}
-					unitLabel="Width unit"
-					aria-label="Width"
-				/>
-			</DemoState>
 			<DemoState label="Error">
 				<UnitInput
 					value="wide"
 					unit="px"
-					units={LENGTH_UNITS}
-					unitLabel="Invalid width unit"
 					error="Enter a number."
 					aria-label="Invalid width"
 				/>
@@ -151,20 +137,12 @@ export function UnitInputStates() {
 				<UnitInput
 					value="1200"
 					unit="px"
-					units={LENGTH_UNITS}
-					unitLabel="Disabled width unit"
 					disabled
 					aria-label="Disabled width"
 				/>
 			</DemoState>
 			<DemoState label="Focus" forceFocus>
-				<UnitInput
-					value="80"
-					unit="vw"
-					units={LENGTH_UNITS}
-					unitLabel="Focused width unit"
-					aria-label="Focused width"
-				/>
+				<UnitInput value="80" unit="vw" aria-label="Focused width" />
 			</DemoState>
 		</DemoStates>
 	);

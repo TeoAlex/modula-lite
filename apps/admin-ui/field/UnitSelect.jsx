@@ -4,7 +4,7 @@ import { Menu, MenuItem } from '../menu/Menu';
 
 /**
  * The editor's unit menu: the unit as dotted-underlined text after a number
- * (Range's unit box, UnitInput) that opens a menu of units. Editor selects
+ * (Range's unit box) that opens a menu of units. Editor selects
  * are menus, never native selects. It shows only the unit, so name it with
  * `aria-label` ("Gallery width unit").
  *
