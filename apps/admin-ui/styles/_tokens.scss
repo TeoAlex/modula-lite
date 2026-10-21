@@ -32,6 +32,8 @@ $root-class: 'modula-admin-ui';
 	--modula-admin-ink-soft: #5f5c53;
 	--modula-admin-ink-segment: #4a4a45;
 	--modula-admin-ink-inverse: #fff;
+	// A disabled button's text when its border stays (the canvas's `hf-tb`).
+	--modula-admin-ink-disabled: #c9c6bc;
 
 	// Surfaces
 	--modula-admin-surface: #fff;
@@ -40,6 +42,8 @@ $root-class: 'modula-admin-ui';
 	--modula-admin-surface-hover: #ebe9e3;
 	// The search field rests on surface-hover, so it hovers one step darker.
 	--modula-admin-surface-hover-strong: #e4e2dc;
+	// The canvas's bordered toolbar buttons (`hf-tb`) hover one step lighter.
+	--modula-admin-surface-hover-soft: #f6f5f2;
 	--modula-admin-surface-toast: #1f1f1c;
 	// The editor's Custom CSS code field: dark in both themes (canvas).
 	--modula-admin-code-surface: #1e1f24;
@@ -140,6 +144,7 @@ $root-class: 'modula-admin-ui';
 	--modula-admin-ink-soft: #bdb8ad;
 	--modula-admin-ink-segment: #d9d5cc;
 	--modula-admin-ink-inverse: #1b1a18;
+	--modula-admin-ink-disabled: #5e5a52;
 
 	// Surfaces
 	--modula-admin-surface: #1b1a18;
@@ -148,6 +153,8 @@ $root-class: 'modula-admin-ui';
 	--modula-admin-surface-hover: #2e2d2a;
 	// The canvas's dark search field hover.
 	--modula-admin-surface-hover-strong: #34332f;
+	// The canvas's dark `hf-tb` hover is surface-hover's value.
+	--modula-admin-surface-hover-soft: #2e2d2a;
 	--modula-admin-surface-toast: #f2efe8;
 	// The Custom CSS code field stays dark: the light values again.
 	--modula-admin-code-surface: #1e1f24;

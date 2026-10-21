@@ -88,13 +88,14 @@
 	color: var(--modula-admin-ink);
 	transition: background var(--modula-admin-transition) ease;
 
+	// As the canvas's `hf-tb`: only the arrow fades; the border stays.
 	&:disabled {
 		cursor: default;
-		opacity: var(--modula-admin-disabled-opacity);
+		color: var(--modula-admin-ink-disabled);
 	}
 
 	&:hover:not(:disabled) {
-		background: var(--modula-admin-surface-hover);
+		background: var(--modula-admin-surface-hover-soft);
 	}
 
 	svg {

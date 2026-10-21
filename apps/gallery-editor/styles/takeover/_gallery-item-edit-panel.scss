@@ -6,8 +6,35 @@
 // classes). Colours come from admin-ui tokens; the panel sits in the
 // sidebar's admin-ui scope.
 .modula-gallery-item-edit-panel {
+	// The canvas draws this panel's fields, thumbnails and buttons with 3px
+	// corners, squarer than the settings panel's.
+	--modula-admin-radius-sm: 3px;
 
 	@include column-admin-rows;
+}
+
+// The panel's buttons take the canvas's `hf-tb` look: the fields' border,
+// 3px corners, a quiet hover, and when disabled only the text fades. The
+// admin-ui root and panel classes outrank admin-ui's secondary rules, so
+// Modula Settings and the canvas toolbar keep their 8px buttons.
+.modula-admin-ui .modula-gallery-item-edit-panel .modula-admin-button.is-secondary {
+	border-color: var(--modula-admin-border-field);
+	border-radius: var(--modula-admin-radius-sm);
+
+	&:disabled {
+		opacity: 1;
+		color: var(--modula-admin-ink-disabled);
+	}
+
+	&:hover:not(:disabled) {
+		background: var(--modula-admin-surface-hover-soft);
+	}
+
+	// The AI action is the canvas's dashed full-width button.
+	&.modula-gallery-item-edit-panel__ai-button {
+		width: 100%;
+		border-style: dashed;
+	}
 }
 
 // Two equal buttons side by side (Replace / Remove, page moves, stacking).
@@ -222,17 +249,13 @@
 	}
 }
 
-// AI: the "all fields" button (dashed, as in the canvas) and its notices.
+// AI: the "all fields" button (drawn with the panel's buttons above) and its
+// notices.
 .modula-gallery-item-edit-panel__ai {
 	display: flex;
 	flex-direction: column;
 	gap: $mod-space-8;
 	padding: $mod-space-6 $mod-se-gut $mod-space-4;
-}
-
-.modula-gallery-item-edit-panel__ai-button.modula-admin-button {
-	width: 100%;
-	border-style: dashed;
 }
 
 .modula-gallery-item-edit-panel__ai-field-button.modula-admin-button {
@@ -345,12 +368,13 @@
 	padding: $mod-space-10 $mod-se-gut;
 }
 
-// Caption: the classic editor (TinyMCE + Quicktags) skinned as an admin-ui
-// field: one bordered box with 4px corners, a quiet toolbar and small
-// Visual | Code tabs, on admin-ui tokens in both appearances. The canvas
-// draws a plain textarea; see `CAPTION_TINYMCE_OPTIONS` for why it stays
-// rich. `!important` beats wp-admin's editor.css and TinyMCE's skin.
-// Bulk edit's caption cell uses the same skin.
+// Caption: the classic editor (TinyMCE + Quicktags) framed as the canvas's
+// textarea: one field-bordered box with the scope's small corners, small
+// Visual | Code tabs and toolbar buttons drawn like the panel's prev/next
+// arrows, on admin-ui tokens in both appearances. The canvas draws a plain
+// textarea; see `CAPTION_TINYMCE_OPTIONS` for why it stays rich.
+// `!important` beats wp-admin's editor.css and TinyMCE's skin. Bulk edit's
+// caption cell uses the same skin.
 .modula-gallery-item-edit-panel,
 .modula-bulk-edit__caption {
 	.modula-image-metadata-modal__wp-caption-editor {
@@ -443,8 +467,7 @@
 			text-shadow: none !important;
 
 			&:hover {
-				border-color: var(--modula-admin-border-strong) !important;
-				background: var(--modula-admin-surface-hover) !important;
+				background: var(--modula-admin-surface-hover-soft) !important;
 				color: var(--modula-admin-ink) !important;
 			}
 		}
@@ -455,10 +478,14 @@
 	}
 
 	.mce-btn {
-		border-color: transparent !important;
+		border-color: var(--modula-admin-border) !important;
+		border-radius: var(--modula-admin-radius-sm) !important;
 		background: transparent !important;
 
-		&:hover,
+		&:hover:not(.mce-disabled) {
+			background: var(--modula-admin-surface-hover-soft) !important;
+		}
+
 		&.mce-active {
 			background: var(--modula-admin-surface-hover) !important;
 		}
@@ -478,7 +505,9 @@
 		color-scheme: light;
 	}
 
-	.wp-editor-area {
+	// Code view's textarea (it does not always carry `.wp-editor-area`):
+	// inside the frame, without wp-admin's grey field border.
+	.wp-editor-container textarea {
 		min-height: 84px;
 		box-sizing: border-box;
 		width: 100% !important;
