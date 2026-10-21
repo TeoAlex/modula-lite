@@ -41,6 +41,9 @@
 	--mod-se-accent-ink: #2e4fe8;
 	--mod-se-accent-soft: #edf0fe;
 
+	// --- Canvas selection (Freeform tile outline, handles, size badge) ---
+	--mod-se-selection: #14937c;
+
 	// --- Style kit meaning ---
 	--mod-se-note: #b4530a;
 	--mod-se-note-soft: #fdf2e6;
@@ -169,6 +172,9 @@
 	--mod-se-accent: #6b85ff;
 	--mod-se-accent-ink: #93a6ff;
 	--mod-se-accent-soft: #21243a;
+
+	// --- Canvas selection: drawn on photos, so the same in both themes ---
+	--mod-se-selection: #14937c;
 
 	// --- Style kit meaning ---
 	--mod-se-note: #e9a25c;

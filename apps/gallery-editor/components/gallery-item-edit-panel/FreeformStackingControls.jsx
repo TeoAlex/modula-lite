@@ -10,6 +10,7 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
+import { commitFreeformStacking } from '../../utils/freeformStacking';
 import ItemEditCard from './ItemEditCard';
 
 const ACTIONS = [
@@ -66,16 +67,10 @@ export default function FreeformStackingControls({ storeIndex }) {
 											!editable || next === composition
 										}
 										onClick={() =>
-											undoRedo.commitSettingsStep(
-												__(
-													'Change stacking',
-													'modula-best-grid-gallery'
-												),
-												() =>
-													form.setFieldValue(
-														'freeform.placements',
-														next
-													)
+											commitFreeformStacking(
+												form,
+												undoRedo,
+												next
 											)
 										}
 									>

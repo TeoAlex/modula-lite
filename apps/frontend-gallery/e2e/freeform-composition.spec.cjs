@@ -860,6 +860,12 @@ test('Freeform availability restores composition after a controlled Pro off and 
 		await evidence.closeVisitor(restoredVisitor);
 	}
 });
+// The selected tile's canvas toolbar repeats "Bring to front"; this is the panel's box.
+function stackingCard(page) {
+	return page.locator('.modula-gallery-item-edit-panel__card', {
+		has: page.getByRole('heading', { name: 'Stacking', exact: true }),
+	});
+}
 async function rects(tiles) {
 	return tiles.evaluateAll((nodes) =>
 		nodes.map((node) => {
@@ -1497,7 +1503,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		)
 		.toEqual([1, 2, 3, 4, 5, 6]);
 	await page.getByRole('button', { name: /^Redo: Change stacking/ }).click();
-	await page
+	await stackingCard(page)
 		.getByRole('button', { name: 'Bring to front', exact: true })
 		.click();
 	await page
@@ -1571,7 +1577,9 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		.nth(1)
 		.getByRole('button', { name: 'Select image to edit', exact: true })
 		.click({ position: { x: before[1].w - 30, y: before[1].h - 8 } });
+	// The selected tile's canvas toolbar runs the same stacking step.
 	await page
+		.getByRole('toolbar', { name: 'Image', exact: true })
 		.getByRole('button', { name: 'Bring to front', exact: true })
 		.click();
 	await expect

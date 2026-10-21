@@ -1,18 +1,38 @@
 /** Pointer gestures are transient; only a completed rectangle enters the settings form. */
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useContext,
+	useEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useStore } from 'react-redux';
 import {
+	FREEFORM_COLUMNS,
 	FreeformLayout,
 	FreeformSurface,
+	GalleryPreviewAdminActionsContext,
+	changeFreeformStacking,
 	constrainFreeformPlacement,
 	getCustomGridEditorDragCancelSelector,
 	InteractionGridGuide,
 	commitPreviewCatalog,
 	freeformOccurrenceIds,
+	freeformRectangle,
+	isEmbeddedGalleryItemRow,
+	isGalleryPreviewVideoItem,
 } from 'gallery-shared/preview';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
+import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
+import { commitFreeformStacking } from '../../utils/freeformStacking';
+import {
+	FREEFORM_TOOLBAR_STACKING,
+	FreeformSelectionFrame,
+	FreeformSelectionToolbar,
+	FreeformSizeBadge,
+} from './FreeformSelection';
 
 const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 function FreeformEditorSurface({
@@ -25,6 +45,7 @@ function FreeformEditorSurface({
 	const { form, undoRedo, beginSettingsGesture } =
 		useGallerySettingsFormBundle();
 	const previewStore = useStore();
+	const itemEdit = useGalleryItemEditSidebar();
 	const [live, setLive] = useState(null);
 	const gestureRef = useRef(null);
 	const suppressedClick = useRef(false);
@@ -154,7 +175,7 @@ function FreeformEditorSurface({
 			window.removeEventListener('keydown', key, true);
 		};
 	}, [cancel, form, undoRedo]);
-	const start = (event, placement) => {
+	const start = (event, placement, handle) => {
 		const activeGesture = gestureRef.current;
 		if (activeGesture && event.pointerId !== activeGesture.pointerId) {
 			return;
@@ -167,8 +188,6 @@ function FreeformEditorSurface({
 		) {
 			return;
 		}
-		const handle = event.target.closest('[data-freeform-resize]')?.dataset
-			.freeformResize;
 		cancel();
 		gestureRef.current = {
 			endSettingsGesture: beginSettingsGesture(),
@@ -193,15 +212,30 @@ function FreeformEditorSurface({
 			event.preventDefault();
 		}
 	};
+	const painted = live || composition;
+	const selectedIndex =
+		editable && Number.isInteger(itemEdit?.storeIndex)
+			? itemEdit.storeIndex
+			: -1;
+	const selected = painted[selectedIndex] ?? null;
+	const resizing =
+		live && gestureRef.current?.handle ? gestureRef.current.next : null;
 	return (
 		<FreeformSurface
 			items={items}
 			config={config}
-			composition={live || composition}
+			composition={painted}
 			metrics={metrics}
 			device={device}
 			editor
-			onTilePointerDown={start}
+			onTilePointerDown={(event, placement) =>
+				start(
+					event,
+					placement,
+					event.target.closest('[data-freeform-resize]')?.dataset
+						.freeformResize
+				)
+			}
 			onTileClickCapture={(event) => {
 				if (suppressedClick.current) {
 					event.preventDefault();
@@ -230,7 +264,92 @@ function FreeformEditorSurface({
 					rectangle={gestureRef.current.next}
 				/>
 			) : null}
+			{selected ? (
+				<FreeformSelectionFrame
+					rectangle={freeformRectangle(selected, metrics)}
+					onHandlePointerDown={(event, handle) =>
+						start(event, composition[selectedIndex], handle)
+					}
+				/>
+			) : null}
+			{resizing ? (
+				<FreeformSizeBadge placement={resizing} metrics={metrics} />
+			) : null}
+			{selected && !live ? (
+				<SelectedTileToolbar
+					key={selected.id}
+					storeIndex={selectedIndex}
+					item={items[selectedIndex]}
+					composition={composition}
+					metrics={metrics}
+				/>
+			) : null}
 		</FreeformSurface>
+	);
+}
+
+/**
+ * Wires the canvas toolbar to the existing item actions: the Image focus
+ * view, Freeform stacking and the removal with undo.
+ *
+ * @param {Object}   props
+ * @param {number}   props.storeIndex  Selected catalog index.
+ * @param {Object}   props.item        Selected catalog row.
+ * @param {Object[]} props.composition Committed placements.
+ * @param {Object}   props.metrics     Freeform cell metrics.
+ */
+function SelectedTileToolbar({ storeIndex, item, composition, metrics }) {
+	const { form, undoRedo } = useGallerySettingsFormBundle();
+	const itemEdit = useGalleryItemEditSidebar();
+	const adminActions = useContext(GalleryPreviewAdminActionsContext);
+	const placement = composition[storeIndex];
+	const isEmbedded = isEmbeddedGalleryItemRow(item);
+	const hasImageFocus =
+		!isEmbedded &&
+		!isGalleryPreviewVideoItem(item, 'freeform') &&
+		typeof adminActions?.openFocusPoint === 'function';
+	const focusOpen = itemEdit?.view === 'focus';
+	const editImage = hasImageFocus
+		? {
+				expanded: focusOpen,
+				onToggle: () =>
+					focusOpen
+						? itemEdit.closeFocus()
+						: adminActions.openFocusPoint(storeIndex),
+			}
+		: null;
+	const stacking = FREEFORM_TOOLBAR_STACKING.map((step) => {
+		const next = changeFreeformStacking(
+			composition,
+			placement.id,
+			step.action
+		);
+		return {
+			...step,
+			disabled: next === composition,
+			onClick: () => commitFreeformStacking(form, undoRedo, next),
+		};
+	});
+	const canRemove =
+		!isEmbedded && typeof adminActions?.removeItem === 'function';
+	return (
+		<FreeformSelectionToolbar
+			rectangle={freeformRectangle(placement, metrics)}
+			surfaceWidth={FREEFORM_COLUMNS * metrics.pitch - metrics.gutterX}
+			onLeave={(toolbar) =>
+				toolbar
+					.closest('.modula-freeform')
+					?.querySelector(
+						`[data-modula-freeform-item="${CSS.escape(placement.id)}"] .modula-gallery-preview-item-admin__select-hit`
+					)
+					?.focus()
+			}
+			editImage={editImage}
+			stacking={stacking}
+			onRemove={
+				canRemove ? () => adminActions.removeItem(storeIndex) : null
+			}
+		/>
 	);
 }
 export default function FreeformEditorLayout() {

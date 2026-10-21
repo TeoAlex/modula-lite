@@ -1,0 +1,178 @@
+/*
+ * Selected Freeform tile, canvas "16 · Editor – Canvas gallery" (`data-cvi`,
+ * `data-cvh`, `data-cvtb`). The canvas values are written out; the colour is
+ * the editor's `--mod-se-selection` token. The toolbar takes admin-ui tokens,
+ * so it follows the editor's light or dark appearance.
+ */
+.modula-gallery-takeover__live-preview {
+
+	.modula-freeform--editor {
+		// Keep the tiles' paint order and the chrome above it inside the surface.
+		isolation: isolate;
+	}
+
+	.modula-freeform-selection {
+		position: absolute;
+		z-index: 1000;
+		box-sizing: border-box;
+		outline: 2px solid var(--mod-se-selection);
+		pointer-events: none;
+	}
+
+	.modula-freeform-selection__handle {
+		position: absolute;
+		z-index: 2;
+		box-sizing: border-box;
+		width: 12px;
+		height: 12px;
+		border: 2px solid var(--mod-se-selection);
+		border-radius: 50%;
+		background: #fff;
+		pointer-events: auto;
+		touch-action: none;
+
+		&.is-nw {
+			top: -7px;
+			left: -7px;
+			cursor: nwse-resize;
+		}
+
+		&.is-ne {
+			top: -7px;
+			right: -7px;
+			cursor: nesw-resize;
+		}
+
+		&.is-sw {
+			bottom: -7px;
+			left: -7px;
+			cursor: nesw-resize;
+		}
+
+		&.is-se {
+			right: -7px;
+			bottom: -7px;
+			cursor: nwse-resize;
+		}
+
+		&.is-n,
+		&.is-s {
+			left: calc(50% - 10px);
+			width: 20px;
+			height: 8px;
+			border-radius: 4px;
+			cursor: ns-resize;
+		}
+
+		&.is-n {
+			top: -5px;
+		}
+
+		&.is-s {
+			bottom: -5px;
+		}
+
+		&.is-w,
+		&.is-e {
+			top: calc(50% - 10px);
+			width: 8px;
+			height: 20px;
+			border-radius: 4px;
+			cursor: ew-resize;
+		}
+
+		&.is-w {
+			left: -5px;
+		}
+
+		&.is-e {
+			right: -5px;
+		}
+	}
+
+	// Under the tile while resizing: 30px below its bottom edge, centred.
+	.modula-freeform-selection__size {
+		position: absolute;
+		z-index: 1000;
+		margin-top: 9px;
+		padding: 2px 7px;
+		border-radius: 4px;
+		background: var(--mod-se-selection);
+		color: #fff;
+		font-family: ui-monospace, Menlo, monospace;
+		font-size: 11.5px;
+		line-height: 17px;
+		white-space: nowrap;
+		transform: translateX(-50%);
+		pointer-events: none;
+	}
+
+	.modula-freeform-selection__toolbar {
+		position: absolute;
+		z-index: 1001;
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		padding: 4px;
+		border-radius: 8px;
+		background: var(--modula-admin-surface);
+		box-shadow: 0 8px 28px rgba(28, 27, 25, 0.18), 0 0 0 1px var(--modula-admin-border);
+		white-space: nowrap;
+
+		.modula-admin-button {
+			height: 32px;
+			border-radius: 5px;
+			color: var(--modula-admin-ink);
+
+			&:hover:not(:disabled) {
+				background: var(--modula-admin-surface-sunken);
+			}
+		}
+	}
+
+	.modula-freeform-selection__edit.modula-admin-button {
+		padding: 0 10px;
+		font-weight: 500;
+	}
+
+	.modula-freeform-selection__icon.modula-admin-button {
+		width: 34px;
+		padding: 0;
+	}
+
+	.modula-freeform-selection__divider {
+		width: 1px;
+		height: 20px;
+		margin: 0 4px;
+		background: var(--modula-admin-border);
+	}
+
+	/*
+	 * The frame replaces the tile's own selection chrome: the ink ring and the
+	 * dim (ticket 28), the hover resize cues (still live underneath, so a tile
+	 * resizes without selecting it first), and the hover trash, which the
+	 * toolbar carries while it is shown.
+	 */
+	.modula-freeform--editor:has(> .modula-freeform-selection) {
+
+		.is-item-edit-selected {
+
+			.modula-gallery-preview-item-admin__select-hit {
+				border-color: transparent;
+				box-shadow: none;
+			}
+
+			.modula-gallery-preview-item-admin__shade {
+				opacity: 0;
+			}
+		}
+
+		.modula-freeform__tile:has(.is-item-edit-selected) > .react-resizable-handle {
+			opacity: 0;
+		}
+	}
+
+	.modula-freeform--editor:has(.modula-freeform-selection__toolbar) .is-item-edit-selected .modula-gallery-preview-item-admin__trash {
+		display: none;
+	}
+}

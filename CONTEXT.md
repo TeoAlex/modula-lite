@@ -180,6 +180,10 @@ _Avoid_: Album member cell, Packery position, RGL layout row (implementation)
 A standalone gallery type for positioning and resizing the whole gallery catalog on a fine snapping grid, allowing overlap and control of stacking order. It has one composition surface and does not require Canvas areas.
 _Avoid_: Custom grid (which displaces and compacts neighboring items), Canvas (which composes areas), image crop
 
+**Freeform selection**:
+The chrome of the Freeform tile open in the Image panel, desktop preview only: the selection outline (`--mod-se-selection`), eight resize handles, the size badge while resizing, and a floating toolbar ("Edit image" toggles the Image focus view; Bring to front, Move forward, Move backward; Remove). Every control runs an existing item action; Escape deselects.
+_Avoid_: Selection mode (multi-select grid), Canvas area frame
+
 **Grid helper**:
 Temporary editor guides shown during an editable drag or resize in Custom Grid or Freeform: the layout's actual cell grid, proposed snapped item outline and dimensions in cells. These guides do not change the layout's placement rules or appear in the visitor gallery.
 _Avoid_: Gallery layout, permanent background grid, Canvas arrangement
