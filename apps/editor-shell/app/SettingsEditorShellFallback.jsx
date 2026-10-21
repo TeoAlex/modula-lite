@@ -3,7 +3,8 @@
  * Each editor passes its own loading class (default: the gallery editor's).
  */
 import { __ } from '@wordpress/i18n';
-import { AdminUiRoot, Spinner } from 'admin-ui';
+import { Spinner } from 'admin-ui';
+import AdminUiScope from '../appearance/AdminUiScope';
 import { resolveEditorAppearance, readStoredPreference } from '../logic';
 
 /**
@@ -23,13 +24,9 @@ export default function SettingsEditorShellFallback({
 			aria-live="polite"
 			aria-busy="true"
 		>
-			{/* The spinner's tokens, in the wrapper's stored appearance. */}
-			<AdminUiRoot
-				appearance={appearance}
-				className="modula-takeover__admin-ui-scope"
-			>
+			<AdminUiScope>
 				<Spinner />
-			</AdminUiRoot>
+			</AdminUiScope>
 			<span>
 				{message || __('Loading editor…', 'modula-best-grid-gallery')}
 			</span>

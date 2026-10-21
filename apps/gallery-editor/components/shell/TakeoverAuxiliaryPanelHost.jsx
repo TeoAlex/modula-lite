@@ -18,6 +18,7 @@ function AuxiliaryPanelFallback() {
 		<div
 			className="modula-gallery-takeover__aux-loading"
 			role="status"
+			aria-label={__('Loading…', 'modula-best-grid-gallery')}
 			aria-live="polite"
 			aria-busy="true"
 		>

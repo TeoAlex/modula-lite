@@ -1,4 +1,10 @@
-import { useId, useLayoutEffect, useRef, useState } from '@wordpress/element';
+import {
+	useEffect,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { placeTooltip } from './placeTooltip';
 
 /**
@@ -11,7 +17,8 @@ import { placeTooltip } from './placeTooltip';
  * A short line of help beside a control (a settings row's ⓘ). `trigger`
  * receives the props that wire the button to the tip; spread them on a
  * button. The tip opens while the trigger is hovered or focused; Escape
- * hides it. It ignores the pointer, so inside a `<label>` a click on it
+ * hides it (on the focused trigger it stops there, so a dialog around it
+ * stays open). It ignores the pointer, so inside a `<label>` a click on it
  * cannot reach the labelled control. It describes the trigger
  * (`aria-describedby`), so a screen reader reads it after the button's
  * name, and it stays in the page while hidden so the description is always
@@ -60,6 +67,23 @@ export function Tooltip({ text, trigger }) {
 			view.removeEventListener('scroll', place, true);
 		};
 	}, [open, text]);
+
+	// A tip opened by hover alone is hidden by Escape wherever focus is. It
+	// leaves the key to the page; the focused trigger handles its own below.
+	useEffect(() => {
+		if (!open || focused) {
+			return undefined;
+		}
+		const doc = tipRef.current.ownerDocument;
+		const hideOnEscape = (event) => {
+			if ('Escape' === event.key) {
+				setDismissed(true);
+			}
+		};
+		doc.addEventListener('keydown', hideOnEscape);
+
+		return () => doc.removeEventListener('keydown', hideOnEscape);
+	}, [open, focused]);
 
 	const show = (setter) => () => {
 		setter(true);

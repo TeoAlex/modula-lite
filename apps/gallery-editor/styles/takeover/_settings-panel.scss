@@ -1118,6 +1118,14 @@ $settings-panel-scroll-inset: $mod-space-8;
 	.is-tab & {
 		height: 44px;
 	}
+
+	// Schema labels can be long: they wrap instead of overflowing.
+	.is-blurb & {
+		height: auto;
+		min-height: 40px;
+		white-space: normal;
+		text-align: center;
+	}
 }
 
 .modula-lite-upsell__guarantee {

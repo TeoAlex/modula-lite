@@ -3,6 +3,7 @@
  * Loads a webpack chunk only when `openFlow` is set and the user is entitled.
  */
 import { lazy, useMemo } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { Spinner } from 'admin-ui';
 import { AdminUiScope } from 'editor-shell';
 import {
@@ -49,6 +50,7 @@ export default function TakeoverExtensionImportModals({
 				<div
 					className="modula-import-dialog__spinner-wrap modula-import-dialog__lazy-fallback"
 					role="status"
+					aria-label={__('Loading…', 'modula-best-grid-gallery')}
 					aria-live="polite"
 				>
 					<AdminUiScope>

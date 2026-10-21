@@ -2,6 +2,7 @@
  * Mounts takeover Add New import flows: folder, ZIP, and registry-driven extension modals.
  * Folder/ZIP implementations are registered by Pro (`window.modula.proCore`).
  */
+import { __ } from '@wordpress/i18n';
 import { Spinner } from 'admin-ui';
 import { AdminUiScope } from 'editor-shell';
 import { useExtensionImportHost } from '../../platform/ExtensionImportHostContext';
@@ -15,6 +16,7 @@ function ImportModalFallback() {
 		<div
 			className="modula-import-dialog__spinner-wrap modula-import-dialog__lazy-fallback"
 			role="status"
+			aria-label={__('Loading…', 'modula-best-grid-gallery')}
 			aria-live="polite"
 		>
 			<AdminUiScope>
