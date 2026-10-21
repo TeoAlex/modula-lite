@@ -12,11 +12,12 @@ module.exports = {
 				/^#mgJo4qgDDlzuqMIoKOJU/,
 			],
 			// fancybox.css is already scoped under `.modula-best-grid-gallery`; skip double-prefix when bundled via settings-editor.
+			// `[/\\]` so the paths also match on Windows.
 			ignoreFiles: [
-				/apps\/.*/,
+				/apps[/\\].*/,
 				/.*\.module\.scss$/,
-				/assets\/css\/front\/fancybox\.css$/,
-				/wpchill-folders\/.*/,
+				/assets[/\\]css[/\\]front[/\\]fancybox\.css$/,
+				/wpchill-folders[/\\].*/,
 			],
 		}),
 	],
