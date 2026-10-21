@@ -509,7 +509,7 @@ button.modula-takeover__topbar-history-trigger {
 	}
 }
 
-// The canvas has no "+" in the header: the Embed trigger's box, square.
+// The canvas header has no "+": it borrows the Embed trigger's box, made square.
 .modula-takeover__topbar-add-new-sep {
 	flex-shrink: 0;
 	width: 1px;
@@ -531,15 +531,15 @@ button.modula-takeover__topbar-history-trigger {
 	color: var(--modula-admin-ink);
 	text-decoration: none;
 
-	&:hover,
-	&:focus {
+	&:hover {
 		background: var(--modula-admin-surface-hover);
-		color: var(--modula-admin-ink);
 	}
 
-	// wp-admin's `a:focus` ring; keyboard focus keeps the admin-ui outline.
+	// wp-admin's `a:focus` paints a ring and recolors the link on mouse focus;
+	// keyboard focus keeps the admin-ui outline.
 	&:focus {
 		box-shadow: none;
+		color: var(--modula-admin-ink);
 	}
 }
 

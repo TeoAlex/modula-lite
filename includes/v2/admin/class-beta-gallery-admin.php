@@ -16,6 +16,12 @@ class Beta_Gallery_Admin {
 
 	public const QUERY_ARG = 'modula_editor';
 
+	/** Nonce action of a create-choice URL, by post type. */
+	public const CREATE_CHOICE_NONCE_ACTIONS = array(
+		'modula-gallery' => 'modula-gallery-create-choice',
+		'modula-album'   => 'modula-album-create-choice',
+	);
+
 	/** New from preset arg on a new-editor create: a preset ID or `blank`. */
 	public const PRESET_QUERY_ARG = 'modula_preset';
 
@@ -453,7 +459,7 @@ class Beta_Gallery_Admin {
 			return;
 		}
 
-		$nonce_action = $is_album ? 'modula-album-create-choice' : 'modula-gallery-create-choice';
+		$nonce_action = self::CREATE_CHOICE_NONCE_ACTIONS[ $type ];
 		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), $nonce_action ) ) {
 			return;
 		}
@@ -608,13 +614,10 @@ class Beta_Gallery_Admin {
 			if ( \Modula\V2\Beta_Settings::is_beta_album( \Modula\V2\Beta_Settings::current_album_id() ) ) {
 				return false;
 			}
-			$nonce_action = 'modula-album-create-choice';
-		} else {
-			if ( \Modula\V2\Beta_Settings::is_beta_gallery( \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
-				return false;
-			}
-			$nonce_action = 'modula-gallery-create-choice';
+		} elseif ( \Modula\V2\Beta_Settings::is_beta_gallery( \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
+			return false;
 		}
+		$nonce_action = self::CREATE_CHOICE_NONCE_ACTIONS[ $screen->post_type ];
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- create-choice query routing; nonce verified below when present.
 		$choice = isset( $_GET[ self::QUERY_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ self::QUERY_ARG ] ) ) : '';
@@ -687,9 +690,7 @@ class Beta_Gallery_Admin {
 						: 'post-new.php?post_type=modula-gallery'
 				),
 				'queryArg'       => self::QUERY_ARG,
-				'createNonce'    => wp_create_nonce(
-					$is_album ? 'modula-album-create-choice' : 'modula-gallery-create-choice'
-				),
+				'createNonce'    => wp_create_nonce( self::CREATE_CHOICE_NONCE_ACTIONS[ $screen->post_type ] ),
 				'choiceUrl'      => $choice_url,
 				'convertConfirm' => $is_album
 					? __( 'Convert this album to the new editor? Its shortcode and URL stay the same.', 'modula-best-grid-gallery' )
@@ -820,11 +821,7 @@ class Beta_Gallery_Admin {
 	 * @return string Empty when the post type is missing or the user cannot create it.
 	 */
 	public static function new_editor_create_url( $post_type ) {
-		$nonce_actions = array(
-			'modula-gallery' => 'modula-gallery-create-choice',
-			'modula-album'   => 'modula-album-create-choice',
-		);
-		if ( ! isset( $nonce_actions[ $post_type ] ) ) {
+		if ( ! isset( self::CREATE_CHOICE_NONCE_ACTIONS[ $post_type ] ) ) {
 			return '';
 		}
 
@@ -836,7 +833,7 @@ class Beta_Gallery_Admin {
 		return add_query_arg(
 			array(
 				self::QUERY_ARG => 'beta',
-				'_wpnonce'      => wp_create_nonce( $nonce_actions[ $post_type ] ),
+				'_wpnonce'      => wp_create_nonce( self::CREATE_CHOICE_NONCE_ACTIONS[ $post_type ] ),
 			),
 			admin_url( 'post-new.php?post_type=' . $post_type )
 		);

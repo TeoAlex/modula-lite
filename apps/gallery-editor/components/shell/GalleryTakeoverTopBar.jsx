@@ -51,7 +51,7 @@ function getGalleryEmbed(galleryId) {
  * @param {boolean}                                   [props.titleDisabled]
  * @param {string}                                    props.adminUrl
  * @param {string}                                    [props.newGalleryUrl]          New gallery in the new editor; empty hides the "+".
- * @param {Object}                                  [props.history]                Settings undo stack (`undoRedo` of the form bundle); without it only the save state shows.
+ * @param {Object}                                    [props.history]                Settings undo stack (`undoRedo` of the form bundle); without it only the save state shows.
  * @param {string}                                    [props.documentStatus]
  * @param {string}                                    [props.documentStatusLabel]
  * @param {Array<{ value?: string, label?: string }>} [props.documentStatusChoices]
