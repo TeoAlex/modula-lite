@@ -4,6 +4,7 @@
 import {
 	EAGER_LAYOUTS,
 	Gallery,
+	buildFilteringFromSettings,
 	GalleryPreviewAdminActionsContext,
 	GalleryPreviewEagerLayoutsContext,
 	isEmbeddedGalleryItemRow,
@@ -239,7 +240,11 @@ function GalleryTakeoverLivePreviewMounted({
 	const isHoverBuilderPreview =
 		hoverEffectBuilderActive || activeCategory === 'hover';
 	const isLightboxPreview = lightboxPreviewActive;
-	const isFiltersPreview = filtersPreviewActive;
+	// Without filter names there is no bar to preview: the Filters tab keeps
+	// the gallery on the artboard, as the canvas does.
+	const isFiltersPreview =
+		filtersPreviewActive &&
+		buildFilteringFromSettings(groupedSettings).availableFilters.length > 0;
 	const isPaginationPreview = paginationPreviewActive;
 	const lightboxClickMode = normalizeLightboxClickMode(
 		groupedSettings?.lightbox?.lightbox

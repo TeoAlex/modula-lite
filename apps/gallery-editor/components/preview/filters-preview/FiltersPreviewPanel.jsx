@@ -1,5 +1,6 @@
 /**
  * Takeover Filters category: isolated filter bar preview with real positioning.
+ * The live preview mounts it only once the gallery has filter names.
  */
 import {
 	buildFilterBarDynamicCss,
@@ -15,7 +16,6 @@ import {
 } from 'gallery-shared/preview';
 import { useMemo } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import FiltersPreviewFallback from './FiltersPreviewFallback';
 import FiltersPreviewGalleryStub from './FiltersPreviewGalleryStub';
 import FiltersPreviewBar from './FiltersPreviewBar';
 
@@ -40,7 +40,7 @@ export default function FiltersPreviewPanel({
 		filterPositioning,
 		true
 	);
-	const { availableFilters, enabled: showFilterBar } = useMemo(
+	const { enabled: showFilterBar } = useMemo(
 		() => buildFilteringFromSettings(groupedSettings),
 		[groupedSettings]
 	);
@@ -62,10 +62,6 @@ export default function FiltersPreviewPanel({
 			),
 		[rootSelector, groupedSettings]
 	);
-
-	if (!availableFilters.length) {
-		return <FiltersPreviewFallback />;
-	}
 
 	if (!showFilterBar) {
 		return (

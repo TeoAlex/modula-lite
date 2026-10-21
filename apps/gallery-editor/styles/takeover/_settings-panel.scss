@@ -86,6 +86,24 @@
 	}
 
 	/*
+	 * A column row has no control beside its label, so the reset dot follows
+	 * the label and its ⓘ instead of the row's far edge. Other rows keep it
+	 * at the end of the label, beside their control.
+	 */
+	.modula-settings-editor__field-row--layout-column,
+	.modula-settings-panel__field-row.is-column {
+
+		.modula-settings-editor__field-label-with-tip {
+			width: auto;
+			flex: 0 1 auto;
+		}
+
+		.modula-settings-editor__field-reset {
+			margin-left: 0;
+		}
+	}
+
+	/*
 	 * Row labels, per-device row titles included: the panel's 14px text in
 	 * regular weight (canvas `lblStyle`). Row layouts below set no label type.
 	 */
