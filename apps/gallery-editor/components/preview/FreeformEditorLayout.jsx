@@ -229,8 +229,8 @@ function FreeformEditorSurface({
 			metrics={metrics}
 			device={device}
 			editor
-			// A tile body moves; only the selection frame's handles resize.
-			onTilePointerDown={(event, placement) => start(event, placement)}
+			// A tile body moves (no handle); only the selection frame's handles resize.
+			onTilePointerDown={start}
 			onTileClickCapture={(event) => {
 				if (suppressedClick.current) {
 					event.preventDefault();
