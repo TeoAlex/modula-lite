@@ -8,6 +8,8 @@
  * `.scratch/editor-redesign/spec.md`): categories Layout, Lightbox, Filters, Motion,
  * Interact, Protect, Instagram, Proofing, Video and CSS. A category with
  * `requiresExtension` (Video) shows only when that extension is available and enabled.
+ * In Lite, a category with a `liteUpsell` (same keys as a field's `editorLightboxLiteUpsell`)
+ * shows locked instead, and opens on that upsell.
  *
  * Each category lists its `hubSections`:
  * - a `submenu` with `role` `hub`: the hub fields, shown first. A category may have
@@ -1261,6 +1263,14 @@ return array(
 			'title'             => 'Video',
 			'description'       => 'Video playback, play icons, lightbox autoplay, and hover preview for Video galleries and mixed image galleries that include videos.',
 			'requiresExtension' => 'modula-video',
+			// The metabox's Video tab upsell (Modula_Tab_Content_Handler::video_tab_upsell).
+			'liteUpsell'        =>
+			array(
+				'title'           => 'Trying to add a video to your gallery?',
+				'needsProMessage' => 'Adding a video gallery with self-hosted videos or videos from sources like YouTube and Vimeo to your website has never been easier.',
+				'pricingUrl'      => 'https://wp-modula.com/pricing/?utm_source=upsell&utm_medium=modula-video_tab_upsell-tab&utm_campaign=modula-video&utm_content=v3',
+				'getPremiumLabel' => 'Get Premium!',
+			),
 			'visibleWhen'       => $modula_nav_not_types( array( 'story', 'showcase', 'slider', 'template' ) ),
 			'hubSections'       =>
 			array(

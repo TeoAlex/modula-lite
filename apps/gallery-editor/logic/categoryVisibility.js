@@ -61,18 +61,27 @@ function isCategoryExtensionAllowed(category) {
 }
 
 /**
+ * @param {{ visibleWhen?: object }}                category
+ * @param {Record<string, Record<string, unknown>>} groupedValues TanStack form values (grouped shape).
+ * @return {boolean} True when the category has no `visibleWhen` rule, or it passes.
+ */
+export function isCategoryRuleMet(category, groupedValues) {
+	return (
+		!category.visibleWhen ||
+		evaluateWhen(category.visibleWhen, groupedValues)
+	);
+}
+
+/**
  * @param {{ name: string, visibleWhen?: object, requiresExtension?: string }} category
  * @param {Record<string, Record<string, unknown>>}                            groupedValues TanStack form values (grouped shape).
  * @return {boolean} True when the category's rule and extension gate allow it.
  */
 export function isCategoryVisible(category, groupedValues) {
-	if (
-		category.visibleWhen &&
-		!evaluateWhen(category.visibleWhen, groupedValues)
-	) {
-		return false;
-	}
-	return isCategoryExtensionAllowed(category);
+	return (
+		isCategoryRuleMet(category, groupedValues) &&
+		isCategoryExtensionAllowed(category)
+	);
 }
 
 /**

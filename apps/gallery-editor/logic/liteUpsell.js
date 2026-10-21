@@ -2,16 +2,17 @@
  * Lite lock presentation: the copy and link a locked setting's upsell shows,
  * and the rail categories Lite locks. Both read the existing sources (the
  * schema's `editorLightboxLiteUpsell` / `editorGalleryTypeUpsell`, the
- * `editorShowInLite` / `editorOmitControlInLite` flags), never a lock list
- * of their own.
+ * `editorShowInLite` / `editorOmitControlInLite` flags, a category's
+ * `requiresExtension` gate and `liteUpsell`), never a lock list of their own.
  */
 import { __ } from '@wordpress/i18n';
 import { appendQuery, withV3Utm } from 'gallery-shared/utils/withV3Utm';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
+import { isCategoryRuleMet } from './categoryVisibility';
 import { isFieldVisible } from './fieldVisibility';
 import { shouldRenderHubSection } from './hubSectionVisibility';
-import { resolveOmitControlInLite } from './proGateLock';
+import { resolveOmitControlInLite, resolveProGateLock } from './proGateLock';
 import { isPresentationOnlyField } from './settingsFieldDefault';
 import { isFieldEntryShown } from './settingsPanelSections';
 
@@ -38,6 +39,33 @@ function pricingBase(editor) {
 }
 
 /**
+ * @param {Object} setting A setting's `editorLightboxLiteUpsell`, or a category's `liteUpsell`.
+ * @param {Object} editor  Editor config.
+ * @return {LiteUpsell|null} The upsell, or null without a message.
+ */
+function settingUpsell(setting, editor) {
+	const message = text(setting.needsProMessage);
+	if (message === '') {
+		return null;
+	}
+	return {
+		title: text(setting.title),
+		message,
+		ctaLabel:
+			text(setting.getPremiumLabel) ||
+			/* translators: primary CTA on Lite lightbox upsell */
+			__('Get Premium!', 'modula-best-grid-gallery'),
+		href: withV3Utm(
+			text(setting.pricingUrl) ||
+				appendQuery(
+					pricingBase(editor),
+					'utm_source=modula-lite&utm_medium=settings-editor-lightbox&utm_campaign=upsell'
+				)
+		),
+	};
+}
+
+/**
  * The Lite upsell of a schema field: its `editorLightboxLiteUpsell` (a
  * setting) or `editorGalleryTypeUpsell` (gallery types). Pro shows the
  * extension upsells (`EditorUpsellBlurb`) instead, so there is none.
@@ -52,25 +80,7 @@ export function resolveLiteUpsell(schema, editor) {
 	}
 	const setting = schema.editorLightboxLiteUpsell;
 	if (setting && typeof setting === 'object') {
-		const message = text(setting.needsProMessage);
-		if (message === '') {
-			return null;
-		}
-		return {
-			title: text(setting.title),
-			message,
-			ctaLabel:
-				text(setting.getPremiumLabel) ||
-				/* translators: primary CTA on Lite lightbox upsell */
-				__('Get Premium!', 'modula-best-grid-gallery'),
-			href: withV3Utm(
-				text(setting.pricingUrl) ||
-					appendQuery(
-						pricingBase(editor),
-						'utm_source=modula-lite&utm_medium=settings-editor-lightbox&utm_campaign=upsell'
-					)
-			),
-		};
+		return settingUpsell(setting, editor);
 	}
 	const galleryType = schema.editorGalleryTypeUpsell;
 	const message = text(galleryType?.needsProMessage);
@@ -134,7 +144,7 @@ function shownFieldPaths(items, values) {
  * @param {Object}                                  editor   Editor config.
  * @return {Object|null} The field whose upsell stands for the category, or null when it is not locked.
  */
-export function findCategoryLockField(category, values, editor) {
+function findCategoryLockField(category, values, editor) {
 	if (editor.isPro) {
 		return null;
 	}
@@ -161,4 +171,54 @@ export function findCategoryLockField(category, values, editor) {
 		return null;
 	}
 	return locked[0];
+}
+
+/**
+ * A category whose extension Lite lacks (Video) opens on the upsell its
+ * navigation entry carries (`liteUpsell`).
+ *
+ * @param {Object} category Entry from `SETTINGS_EDITOR_CATEGORIES`.
+ * @param {Object} editor   Editor config.
+ * @return {LiteUpsell|null} The upsell, or null when the extension gate does not ask for PRO.
+ */
+function categoryExtensionUpsell(category, editor) {
+	const slug = text(category.requiresExtension);
+	const setting = category.liteUpsell;
+	if (slug === '' || !setting || typeof setting !== 'object') {
+		return null;
+	}
+	const { reason } = resolveProGateLock(
+		{ kind: 'requiresExtension', extensionSlug: slug },
+		editor
+	);
+	return reason === 'needs_pro' ? settingUpsell(setting, editor) : null;
+}
+
+/**
+ * @typedef {Object} CategoryLiteLock
+ * @property {LiteUpsell} upsell  The tab card.
+ * @property {string[]}   anchors Settings the card stands for, where Setting search lands.
+ */
+
+/**
+ * How Lite locks a rail category: behind the extension it needs (Video), or
+ * because every setting it shows is an upsell (Filters, Protect, Instagram,
+ * Proofing). A category its `visibleWhen` rule hides is never locked.
+ *
+ * @param {Object}                                  category Entry from `SETTINGS_EDITOR_CATEGORIES`.
+ * @param {Record<string, Record<string, unknown>>} values   Grouped form values.
+ * @param {Object}                                  editor   Editor config.
+ * @return {CategoryLiteLock|null} The lock, or null when the category is not locked.
+ */
+export function resolveCategoryLiteLock(category, values, editor) {
+	if (!isCategoryRuleMet(category, values)) {
+		return null;
+	}
+	const extensionUpsell = categoryExtensionUpsell(category, editor);
+	if (extensionUpsell) {
+		return { upsell: extensionUpsell, anchors: [] };
+	}
+	const field = findCategoryLockField(category, values, editor);
+	const upsell = field ? resolveLiteUpsell(field.schema, editor) : null;
+	return upsell ? { upsell, anchors: [field.groupedPath] } : null;
 }

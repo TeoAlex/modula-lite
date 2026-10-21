@@ -1,13 +1,13 @@
 /**
  * Gallery category rail: visible gallery categories and short labels for the shared rail.
- * Categories Lite locks are marked PRO.
+ * Categories Lite locks are marked PRO, Video included (its extension needs PRO).
  */
 
 import { useMemo } from '@wordpress/element';
 import { SidebarRailNav, getSidebarRailNavLabel } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
-import { getVisibleCategories } from '../../logic/categoryVisibility';
-import { findCategoryLockField } from '../../logic/liteUpsell';
+import { isCategoryVisible } from '../../logic/categoryVisibility';
+import { resolveCategoryLiteLock } from '../../logic/liteUpsell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 
@@ -52,25 +52,30 @@ function TakeoverSidebarNavV2Inner({
 	onSelect,
 }) {
 	const editor = useModulaSettingsEditorConfig();
-	const visible = useMemo(
-		() => getVisibleCategories(SETTINGS_EDITOR_CATEGORIES, values),
-		[values]
-	);
 	const lockedNames = useMemo(
 		() =>
 			new Set(
-				visible
-					.filter((category) =>
-						findCategoryLockField(category, values, editor)
-					)
-					.map((category) => category.name)
+				SETTINGS_EDITOR_CATEGORIES.filter((category) =>
+					resolveCategoryLiteLock(category, values, editor)
+				).map((category) => category.name)
 			),
-		[visible, values, editor]
+		[values, editor]
+	);
+	// A category locked behind its extension (Video) is not visible, but the
+	// rail still lists it, locked.
+	const railCategories = useMemo(
+		() =>
+			SETTINGS_EDITOR_CATEGORIES.filter(
+				(category) =>
+					lockedNames.has(category.name) ||
+					isCategoryVisible(category, values)
+			),
+		[lockedNames, values]
 	);
 
 	return (
 		<SidebarRailNav
-			categories={visible}
+			categories={railCategories}
 			activeCategory={activeCategory}
 			onActiveCategoryChange={onActiveCategoryChange}
 			onSelect={onSelect}

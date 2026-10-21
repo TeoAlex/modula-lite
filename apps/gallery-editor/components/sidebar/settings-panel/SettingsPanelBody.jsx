@@ -2,17 +2,14 @@
  * Settings panel body (canvas "1 · Editor"): the category's hub fields first,
  * then a "More settings" heading over accordion sections that expand in place.
  * A labelled hub submenu (Interact › Share) is a heading inside the hub.
- * A category Lite locks (Filters, Protect, Instagram, Proofing) shows its upsell card instead.
+ * A category Lite locks (Filters, Protect, Instagram, Proofing, Video) shows its upsell card instead.
  */
 import { __ } from '@wordpress/i18n';
 import { Accordion } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { shouldRenderHubSection } from '../../../logic/hubSectionVisibility';
-import {
-	findCategoryLockField,
-	resolveLiteUpsell,
-} from '../../../logic/liteUpsell';
+import { resolveCategoryLiteLock } from '../../../logic/liteUpsell';
 import { settingAnchorProps } from '../../../logic/settingAnchor';
 import {
 	buildSectionKey,
@@ -134,22 +131,15 @@ export default function SettingsPanelBody({ category }) {
 	return (
 		<form.Subscribe selector={(s) => s.values}>
 			{(values) => {
-				const lockField = findCategoryLockField(
-					category,
-					values,
-					editor
-				);
-				const upsell = lockField
-					? resolveLiteUpsell(lockField.schema, editor)
-					: null;
-				if (upsell) {
+				const lock = resolveCategoryLiteLock(category, values, editor);
+				if (lock) {
 					return (
 						<div
 							className="modula-settings-panel__body"
-							{...settingAnchorProps([lockField.groupedPath])}
+							{...settingAnchorProps(lock.anchors)}
 						>
 							<LiteUpsellCard
-								upsell={upsell}
+								upsell={lock.upsell}
 								variant="tab"
 								title={category.title}
 							/>

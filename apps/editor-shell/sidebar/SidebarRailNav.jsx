@@ -89,7 +89,10 @@ export default function SidebarRailNav({
 											className="modula-takeover__sidebar-v2-nav-lock"
 											aria-hidden="true"
 										>
-											<LockIcon size={12} />
+											<LockIcon
+												size={13}
+												strokeWidth={2}
+											/>
 										</span>
 									) : null}
 								</button>

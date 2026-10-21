@@ -10,25 +10,30 @@ jest.mock('gallery-shared/preview', () => ({}));
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
-import { findCategoryLockField, resolveLiteUpsell } from './liteUpsell';
+import { resolveCategoryLiteLock, resolveLiteUpsell } from './liteUpsell';
 
 const LITE = { isPro: false, upgradeUrl: 'https://wp-modula.com/pricing/' };
 const PRO = { ...LITE, isPro: true, extensionEntitlements: {} };
 
 /**
- * @param {Object} editor
- * @return {Record<string, string>} Locked category name → the field standing for it.
+ * @param {Object}                                  editor
+ * @param {Record<string, Record<string, unknown>>} [values]
+ * @return {Record<string, string[]>} Locked category name → the settings its card stands for.
  */
-function lockedCategories(editor) {
+function lockedCategories(editor, values = {}) {
 	const out = {};
 	for (const category of SETTINGS_EDITOR_CATEGORIES) {
-		const field = findCategoryLockField(category, {}, editor);
-		if (field) {
-			out[category.name] = field.groupedPath;
+		const lock = resolveCategoryLiteLock(category, values, editor);
+		if (lock) {
+			out[category.name] = lock.anchors;
 		}
 	}
 	return out;
 }
+
+const videoCategory = SETTINGS_EDITOR_CATEGORIES.find(
+	(category) => category.name === 'video'
+);
 
 /**
  * @param {string} path
@@ -37,17 +42,42 @@ function lockedCategories(editor) {
 const schemaOf = (path) => getEnrichedFieldByGroupedPath(path).field.schema;
 
 describe('locked rail categories', () => {
-	it('locks in Lite the categories whose every setting is an upsell', () => {
+	it('locks in Lite the categories whose every setting is an upsell, and Video behind its extension', () => {
 		expect(lockedCategories(LITE)).toEqual({
-			filters: 'filters.filters',
-			protection: 'passwordProtect.enablePassword',
-			instagram: 'instagram.syncWithInstagram',
-			proofing: 'proofing.imageProofing',
+			filters: ['filters.filters'],
+			protection: ['passwordProtect.enablePassword'],
+			instagram: ['instagram.syncWithInstagram'],
+			proofing: ['proofing.imageProofing'],
+			video: [],
 		});
 	});
 
-	it('locks nothing with Pro', () => {
+	it('locks nothing with Pro, with or without Video on the plan', () => {
 		expect(lockedCategories(PRO)).toEqual({});
+		expect(
+			lockedCategories({
+				...PRO,
+				extensionEntitlements: {
+					'modula-video': { available: true, enabled: true },
+				},
+			})
+		).toEqual({});
+	});
+
+	it('keeps a category its gallery type hides unlocked', () => {
+		const locked = lockedCategories(LITE, { general: { type: 'slider' } });
+
+		expect(locked).not.toHaveProperty('video');
+		expect(locked).not.toHaveProperty('filters');
+	});
+
+	it('opens the Video tab on the Video upsell', () => {
+		const { upsell } = resolveCategoryLiteLock(videoCategory, {}, LITE);
+
+		expect(upsell.title).toBe('Trying to add a video to your gallery?');
+		expect(upsell.message).toMatch(/^Adding a video gallery/);
+		expect(upsell.ctaLabel).toBe('Get Premium!');
+		expect(upsell.href).toMatch(/utm_campaign=modula-video/);
 	});
 });
 

@@ -15,7 +15,7 @@ import { Menu, MenuGroup, MenuItem } from 'admin-ui';
  * @property {string}                    label
  * @property {import('react').ReactNode} [icon]
  * @property {boolean}                   [disabled] Locked by plan or extension.
- * @property {string}                    [badge]    Why it is locked, e.g. "(Pro required)".
+ * @property {import('react').ReactNode} [badge]    Why it is locked: a hint ("(Pro required)") or a PRO pill.
  */
 
 /**

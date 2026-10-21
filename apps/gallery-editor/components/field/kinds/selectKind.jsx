@@ -3,6 +3,7 @@
  * every select in the panel shares one look (canvas, ticket 21).
  */
 import { __, sprintf } from '@wordpress/i18n';
+import { PlanBadge } from 'admin-ui';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
 import { useOpenLiteUpsell } from '../../../context/LiteUpsellContext';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
@@ -60,7 +61,13 @@ function splitNeedsProOptions(groups) {
 		options: [...locked.values()].map((option) => ({
 			...option,
 			disabled: false,
-			badge: __('PRO', 'modula-best-grid-gallery'),
+			badge: (
+				<PlanBadge
+					tone="outline"
+					lock
+					plan={__('PRO', 'modula-best-grid-gallery')}
+				/>
+			),
 		})),
 	};
 	return { groups: [...freeGroups, needsPro], locked };
