@@ -91,12 +91,21 @@
 	 */
 	.modula-settings-editor__field-label,
 	.modula-settings-editor__inline-field-label,
-	.modula-settings-editor__composite-stack-heading {
+	.modula-settings-editor__composite-stack-heading,
+	.modula-settings-panel__select-row-label,
+	.modula-settings-panel__toggle-upsell-label {
 		overflow-wrap: anywhere;
 		hyphens: auto;
 		font-size: var(--modula-admin-text-control);
 		font-weight: 400;
 		line-height: 1.35;
+	}
+
+	// The hover preset row's and the locked toggle's own labels.
+	.modula-settings-panel__select-row-label,
+	.modula-settings-panel__toggle-upsell-label {
+		margin: 0;
+		color: var(--mod-se-ink);
 	}
 }
 
@@ -778,14 +787,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 	}
 }
 
-.modula-settings-panel__select-row-label {
-	margin: 0;
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 1.35;
-	color: var(--mod-se-ink);
-}
-
 .modula-settings-editor__info-callout {
 	display: flex;
 	align-items: flex-start;
@@ -992,13 +993,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 	box-sizing: border-box;
 	padding: $mod-space-12 $mod-se-gut;
 	border-bottom: 1px solid var(--mod-se-line-soft);
-}
-
-.modula-settings-panel__toggle-upsell-label {
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 1.4;
-	color: var(--mod-se-ink);
 }
 
 // Lite: a locked setting is its muted label and the dark PRO pill (canvas).
