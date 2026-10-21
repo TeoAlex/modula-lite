@@ -60,7 +60,9 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `PositionPad` | Nine places on an image (watermark position) as a radio group; arrow keys move and choose, the `mark` sits in the chosen place; an unknown value checks no place |
 | `Skeleton`, `SkeletonCard`, `NavSkeleton` | Decorative (`aria-hidden`) placeholders while a page loads: one bar, a settings card of rows, the nav column (render it inside `Nav`). The page announces the loading state itself |
 | `CheckIcon`, `CloseIcon`, `ExternalIcon`, `InfoIcon`, `LockIcon`, `WarningIcon` | Decorative icons, alongside the device and `SubgroupIcon` ones above |
-| `Notice` | Tinted message inside a card: `warning` (amber) or `error` |
+| `Notice` | Tinted message inside a card: `warning` (amber) or `error`. `onDismiss` adds a close button (named by `dismissLabel`); the caller removes the notice |
+| `Tooltip` | Short help beside a control (the editor's ⓘ): `trigger` receives the props to spread on the button. Opens on hover and focus, Escape hides it; it describes the trigger (`aria-describedby`, kept in the page while hidden), ignores the pointer and takes no focus. Fixed to the window next to the trigger, so a scrolling panel does not clip it |
+| `Spinner` | Decorative (`aria-hidden`) turning ring while something loads; put it in a `role="status"` region that says what loads. Still with reduced motion |
 | `Steps` | Numbered instructions; each child is one step |
 | `Disclosure` | Text button with a chevron that shows or hides the content under it (`aria-expanded`) |
 | `NotificationCenter` | Header bell (avatar and count) with an off-canvas dialog of notifications: open one for its message and actions, Dismiss, Dismiss all, "You’re all caught up"; focus stays inside, Escape closes. The caller owns the data |

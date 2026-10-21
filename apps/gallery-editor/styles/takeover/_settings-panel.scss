@@ -53,7 +53,9 @@
 		min-width: 0;
 	}
 
-	.modula-settings-editor__field-label-with-tip>.modula-settings-editor__field-path-tip {
+	// The tooltip's anchor wraps the ⓘ (inside the admin-ui scope's
+	// `display: contents` root).
+	.modula-settings-editor__field-label-with-tip .modula-admin-tooltip-anchor {
 		flex: 0 0 auto;
 		align-self: flex-start;
 	}
@@ -1017,10 +1019,24 @@ $settings-panel-scroll-inset: $mod-space-8;
 		border-radius: var(--modula-admin-radius-lg);
 		background: var(--modula-admin-surface);
 	}
+
+	// A schema upsell (EditorUpsellBlurb): its row or section wrapper pads it.
+	&.is-blurb {
+		gap: 10px;
+		padding: 0;
+	}
 }
 
 .modula-lite-upsell__badge {
 	display: flex;
+}
+
+.modula-lite-upsell__heading {
+	margin: 0;
+	font-size: var(--modula-admin-text-group-title);
+	font-weight: 500;
+	line-height: 1.35;
+	color: var(--modula-admin-ink);
 }
 
 .modula-lite-upsell__title {

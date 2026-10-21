@@ -2,7 +2,8 @@
  * Code-split entry for the takeover bulk edit modal.
  */
 import { lazy } from '@wordpress/element';
-import { Spinner } from '@wordpress/components';
+import { Spinner } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import { useBulkEdit } from '../../context/BulkEditContext';
 import LazySettingsEditorBoundary from '../shell/LazySettingsEditorBoundary';
 
@@ -24,7 +25,9 @@ export default function BulkEditModalLazy() {
 					aria-live="polite"
 					aria-busy="true"
 				>
-					<Spinner />
+					<AdminUiScope>
+						<Spinner />
+					</AdminUiScope>
 				</div>
 			}
 		>

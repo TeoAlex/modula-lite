@@ -50,6 +50,15 @@
 	}
 }
 
+// Spinner (spinner/_spinner.scss). Reduced motion stops it through the root
+// rule above.
+@keyframes modula-admin-spinner-spin {
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
 // Visually hidden text that screen readers still announce.
 .modula-admin-sr-only {
 	position: absolute;

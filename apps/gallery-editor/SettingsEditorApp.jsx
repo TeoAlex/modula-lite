@@ -1,10 +1,11 @@
 /**
- * Gallery settings v2 — app entry: loading/error states and WordPress component shell.
+ * Gallery settings v2 — app entry: loading/error states and the editor shell.
  */
 import { __ } from '@wordpress/i18n';
-import { Spinner, Notice } from '@wordpress/components';
 import { useMemo, useLayoutEffect } from '@wordpress/element';
+import { Notice, Spinner } from 'admin-ui';
 import {
+	AdminUiScope,
 	DesktopOnlyNotice,
 	SettingsEditorAppearanceProvider,
 	SettingsEditorErrorBoundary,
@@ -67,12 +68,14 @@ function SettingsEditorAppInner() {
 
 	if (!galleryId) {
 		return (
-			<Notice status="warning" isDismissible={false}>
-				{__(
-					'Save the gallery first to load settings (v2).',
-					'modula-best-grid-gallery'
-				)}
-			</Notice>
+			<AdminUiScope>
+				<Notice>
+					{__(
+						'Save the gallery first to load settings (v2).',
+						'modula-best-grid-gallery'
+					)}
+				</Notice>
+			</AdminUiScope>
 		);
 	}
 
@@ -92,7 +95,9 @@ function SettingsEditorAppInner() {
 						aria-live="polite"
 						aria-busy="true"
 					>
-						<Spinner />
+						<AdminUiScope>
+							<Spinner />
+						</AdminUiScope>
 						<span>
 							{__(
 								'Loading settings…',
@@ -102,9 +107,11 @@ function SettingsEditorAppInner() {
 					</div>
 				)}
 				{isError && (
-					<Notice status="error" isDismissible={false}>
-						{errorMessage}
-					</Notice>
+					<AdminUiScope>
+						<Notice tone="error" role="alert">
+							{errorMessage}
+						</Notice>
+					</AdminUiScope>
 				)}
 				{isSuccess && data && (
 					<>

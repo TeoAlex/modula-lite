@@ -102,7 +102,8 @@ test.describe('Gallery editor compact sidebar rail', () => {
 		await general.focus();
 		await expect(general).toHaveAttribute('aria-current', 'true');
 		await general.hover();
-		await expect(page.locator('.components-tooltip')).toHaveCount(0);
+		// Hidden help tips stay in the page; only a shown one counts.
+		await expect(page.getByRole('tooltip')).toHaveCount(0);
 		const footer = page.locator('.modula-takeover__sidebar-rail-footer');
 		await expect(footer.getByRole('link')).toHaveCount(0);
 		await expect(footer.getByRole('button')).toHaveCount(1);

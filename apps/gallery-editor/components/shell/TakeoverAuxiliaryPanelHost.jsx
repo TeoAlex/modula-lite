@@ -4,7 +4,8 @@
  */
 import { lazy } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Spinner } from '@wordpress/components';
+import { Spinner } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import { useTakeoverAuxiliaryPanel } from '../../context/TakeoverAuxiliaryPanelContext';
 import LazySettingsEditorBoundary from './LazySettingsEditorBoundary';
 
@@ -23,7 +24,9 @@ function AuxiliaryPanelFallback() {
 			aria-live="polite"
 			aria-busy="true"
 		>
-			<Spinner />
+			<AdminUiScope>
+				<Spinner />
+			</AdminUiScope>
 		</div>
 	);
 }

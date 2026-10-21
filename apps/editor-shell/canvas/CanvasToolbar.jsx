@@ -3,7 +3,7 @@
  * split on the right. The device switch floats on the canvas
  * (`CanvasDevicePill`, rendered by `TakeoverLayout`).
  */
-import { Notice, Spinner } from '@wordpress/components';
+import { Notice, Spinner } from 'admin-ui';
 
 /**
  * @param {Object}                    props
@@ -27,9 +27,9 @@ export default function CanvasToolbar({
 			{errorNotice ? (
 				<Notice
 					className="modula-takeover__canvas-toolbar-notice"
-					status="error"
-					isDismissible
-					onRemove={onDismissErrorNotice}
+					tone="error"
+					role="alert"
+					onDismiss={onDismissErrorNotice}
 				>
 					{errorNotice}
 				</Notice>

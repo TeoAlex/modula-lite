@@ -534,44 +534,6 @@
 			color: inherit;
 		}
 
-		// Schema upsells — dark sidebar (same family as speedup help).
-		.modula-settings-editor__editor-upsell {
-			color: rgba(255, 255, 255, 0.78);
-			background: rgba(0, 0, 0, 0.28);
-			border: 1px solid rgba(255, 255, 255, 0.12);
-		}
-
-		.modula-settings-editor__editor-upsell-heading {
-			color: rgba(255, 255, 255, 0.95);
-		}
-
-		.modula-settings-editor__editor-upsell-text {
-			color: inherit;
-			white-space: pre-line;
-		}
-
-		.modula-settings-editor__editor-upsell-btn--secondary {
-			color: rgba(255, 255, 255, 0.92) !important;
-			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
-			background: transparent !important;
-
-			&:hover {
-				box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55) !important;
-				color: #fff !important;
-			}
-		}
-
-		.modula-settings-editor__editor-upsell-btn--primary {
-			background: #4f6b2f !important;
-			border-color: #4f6b2f !important;
-			color: #fff !important;
-
-			&:hover {
-				background: #3d5224 !important;
-				border-color: #3d5224 !important;
-			}
-		}
-
 		// Sortable filter names — compact horizontal rows (handle | input | count | delete).
 		.modula-settings-editor__filter-name-list-row {
 			border-color: rgba(255, 255, 255, 0.12);

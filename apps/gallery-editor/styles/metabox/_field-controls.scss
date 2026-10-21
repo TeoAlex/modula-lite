@@ -331,9 +331,9 @@ button.modula-settings-editor__field-path-tip {
 	margin: 0;
 	padding: 0;
 	border: none;
-	border-radius: $mod-space-2;
+	border-radius: var(--modula-admin-radius-sm);
 	background: transparent;
-	color: #787c82;
+	color: var(--modula-admin-ink-muted);
 	cursor: help;
 	line-height: 0;
 
@@ -342,11 +342,12 @@ button.modula-settings-editor__field-path-tip {
 		fill: currentColor;
 	}
 
+	// FieldHelpInfoTip renders in the admin-ui scope: its tokens and the
+	// root's focus ring apply.
 	&:hover,
 	&:focus-visible {
-		color: #1d2327;
-		background: rgba(0, 0, 0, 0.06);
-		outline: none;
+		color: var(--modula-admin-ink);
+		background: var(--modula-admin-surface-hover);
 	}
 }
 

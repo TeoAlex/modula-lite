@@ -3,7 +3,8 @@
  * Loads a webpack chunk only when `openFlow` is set and the user is entitled.
  */
 import { lazy, useMemo } from '@wordpress/element';
-import { Spinner } from '@wordpress/components';
+import { Spinner } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import {
 	getExtensionImportEntryByReactFlow,
 	isExtensionImportEntitled,
@@ -50,7 +51,9 @@ export default function TakeoverExtensionImportModals({
 					role="status"
 					aria-live="polite"
 				>
-					<Spinner />
+					<AdminUiScope>
+						<Spinner />
+					</AdminUiScope>
 				</div>
 			}
 		>

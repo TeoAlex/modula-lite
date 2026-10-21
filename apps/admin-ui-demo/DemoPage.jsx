@@ -39,7 +39,13 @@ import {
 	ConfirmDialogStates,
 } from './ChromeDemos';
 import { DemoSection, DemoState, DemoStates } from './demoSections';
-import { DisclosureStates, NoticeStates, StepsStates } from './AssistantDemos';
+import {
+	DisclosureStates,
+	NoticeStates,
+	SpinnerStates,
+	StepsStates,
+	TooltipStates,
+} from './AssistantDemos';
 import {
 	ImagePickerStates,
 	RangeStates,
@@ -856,9 +862,21 @@ export function DemoPage() {
 			</DemoSection>
 			<DemoSection
 				title="Notice"
-				description="A tinted message inside a card. Warning is the artboard’s amber note (AI assistants); error is new, for failed actions."
+				description="A tinted message inside a card. Warning is the artboard’s amber note (AI assistants); error is new, for failed actions. With onDismiss it ends with a close button."
 			>
 				<NoticeStates />
+			</DemoSection>
+			<DemoSection
+				title="Tooltip"
+				description="New, not in the design (the editor’s ⓘ help). Opens on hover and focus, describes its trigger, Escape hides it."
+			>
+				<TooltipStates />
+			</DemoSection>
+			<DemoSection
+				title="Spinner"
+				description="New, not in the design (editor loading states). Decorative; the status region around it says what loads."
+			>
+				<SpinnerStates />
 			</DemoSection>
 			<DemoSection
 				title="Steps"

@@ -13,7 +13,8 @@ import FreeformEditorLayout from './FreeformEditorLayout';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __, sprintf } from '@wordpress/i18n';
-import { Notice, Spinner } from '@wordpress/components';
+import { Notice, Spinner } from 'admin-ui';
+import { AdminUiScope } from 'editor-shell';
 import { Provider } from 'react-redux';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
@@ -88,12 +89,14 @@ export default function GalleryTakeoverLivePreview({
 	if (!galleryId) {
 		return (
 			<div className="modula-gallery-takeover__preview-error">
-				<Notice status="warning" isDismissible={false}>
-					{__(
-						'Save the gallery first to load the preview.',
-						'modula-best-grid-gallery'
-					)}
-				</Notice>
+				<AdminUiScope>
+					<Notice>
+						{__(
+							'Save the gallery first to load the preview.',
+							'modula-best-grid-gallery'
+						)}
+					</Notice>
+				</AdminUiScope>
 			</div>
 		);
 	}
@@ -106,7 +109,9 @@ export default function GalleryTakeoverLivePreview({
 				aria-live="polite"
 				aria-busy="true"
 			>
-				<Spinner />
+				<AdminUiScope>
+					<Spinner />
+				</AdminUiScope>
 				<span>
 					{__('Loading preview…', 'modula-best-grid-gallery')}
 				</span>
@@ -121,9 +126,11 @@ export default function GalleryTakeoverLivePreview({
 			__('Could not load gallery preview.', 'modula-best-grid-gallery');
 		return (
 			<div className="modula-gallery-takeover__preview-error">
-				<Notice status="error" isDismissible={false}>
-					{msg}
-				</Notice>
+				<AdminUiScope>
+					<Notice tone="error" role="alert">
+						{msg}
+					</Notice>
+				</AdminUiScope>
 			</div>
 		);
 	}
@@ -333,14 +340,16 @@ function GalleryTakeoverLivePreviewMounted({
 					}`}
 				>
 					{dropZoneError ? (
-						<Notice
-							className="modula-gallery-takeover__live-preview-dropzone-notice"
-							status="error"
-							isDismissible
-							onRemove={dismissDropZoneError}
-						>
-							{dropZoneError}
-						</Notice>
+						<AdminUiScope>
+							<Notice
+								className="modula-gallery-takeover__live-preview-dropzone-notice"
+								tone="error"
+								role="alert"
+								onDismiss={dismissDropZoneError}
+							>
+								{dropZoneError}
+							</Notice>
+						</AdminUiScope>
 					) : null}
 					{isSelectingTiles && hasPreviewContent ? (
 						<GallerySelectionGrid />
@@ -401,21 +410,26 @@ function GalleryTakeoverLivePreviewMounted({
 								/>
 							) : null}
 							{galleryWidthOverflow ? (
-								<Notice
-									className="modula-gallery-takeover__live-preview-width-overflow-notice"
-									status="warning"
-									isDismissible={false}
-								>
-									{sprintf(
-										/* translators: 1: gallery width in px, 2: preview frame width in px */
-										__(
-											'This gallery is set to %1$spx wide, but the preview frame is only %2$spx. Scroll horizontally to see the full layout. On the site, the gallery still uses your set width (%1$spx), not this frame.',
-											'modula-best-grid-gallery'
-										),
-										String(galleryWidthOverflow.galleryPx),
-										String(galleryWidthOverflow.artboardPx)
-									)}
-								</Notice>
+								<AdminUiScope>
+									<Notice
+										className="modula-gallery-takeover__live-preview-width-overflow-notice"
+										role="status"
+									>
+										{sprintf(
+											/* translators: 1: gallery width in px, 2: preview frame width in px */
+											__(
+												'This gallery is set to %1$spx wide, but the preview frame is only %2$spx. Scroll horizontally to see the full layout. On the site, the gallery still uses your set width (%1$spx), not this frame.',
+												'modula-best-grid-gallery'
+											),
+											String(
+												galleryWidthOverflow.galleryPx
+											),
+											String(
+												galleryWidthOverflow.artboardPx
+											)
+										)}
+									</Notice>
+								</AdminUiScope>
 							) : null}
 							<div
 								className={`modula-gallery-takeover__live-preview-gallery-scroll${
