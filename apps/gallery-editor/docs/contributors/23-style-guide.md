@@ -106,6 +106,8 @@ Nineteen semantic colours. Components reference **only** `--mod-se-*`. Style-kit
 | `--mod-se-selection`     | `#14937C` | `#14937C` | Freeform selection outline, handle border, size badge fill    |
 | `--mod-se-selection-ink` | `#FFFFFF` | `#FFFFFF` | Freeform handle fill, size badge text                         |
 
+`--mod-se-selection-outline` (`2px solid var(--mod-se-selection)`) is the one "selected" look: the tile open in the Image panel in every gallery type (drawn inside the tile, `outline-offset: -2px`), and the Freeform selection frame (outside it). No dim. Selection mode keeps its own ink ring, as on the canvas.
+
 Legacy aliases (keep working during migration):
 
 - `--modula-takeover-accent` → `var(--mod-se-accent)`

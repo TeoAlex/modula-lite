@@ -17,6 +17,8 @@
 	--mod-se-duration-fast: 0.12s;
 	--mod-se-duration-switch: 0.16s;
 	--mod-se-duration-pane: 0.22s;
+	// The selected tile in every gallery type, and the Freeform selection frame.
+	--mod-se-selection-outline: 2px solid var(--mod-se-selection);
 }
 
 .modula-takeover__app[data-appearance='light'] {

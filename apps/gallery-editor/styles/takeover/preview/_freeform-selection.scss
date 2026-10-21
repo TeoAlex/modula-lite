@@ -15,7 +15,8 @@
 		position: absolute;
 		z-index: 1000;
 		box-sizing: border-box;
-		outline: 2px solid var(--mod-se-selection);
+		// The shared selection outline, outside the tile as on the canvas.
+		outline: var(--mod-se-selection-outline);
 		pointer-events: none;
 	}
 
@@ -151,20 +152,12 @@
 	}
 
 	/*
-	 * The frame replaces the tile's own selection chrome: the ink ring and the
-	 * dim (ticket 28), and the hover trash, which the toolbar carries while it
-	 * is shown.
+	 * The frame draws the selection outline outside the tile, so the tile's
+	 * own inner outline would double it. The toolbar carries the hover trash
+	 * while it is shown.
 	 */
-	.modula-freeform--editor:has(> .modula-freeform-selection) .is-item-edit-selected {
-
-		.modula-gallery-preview-item-admin__select-hit {
-			border-color: transparent;
-			box-shadow: none;
-		}
-
-		.modula-gallery-preview-item-admin__shade {
-			opacity: 0;
-		}
+	.modula-freeform--editor:has(> .modula-freeform-selection) .is-item-edit-selected .modula-gallery-preview-item-admin__select-hit {
+		outline: none;
 	}
 
 	.modula-freeform--editor:has(.modula-freeform-selection__toolbar) .is-item-edit-selected .modula-gallery-preview-item-admin__trash {
