@@ -48,7 +48,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `IconNote` | Help or status line led by an info icon, for row help and card notes |
 | `Matrix` | Checkbox grid with row and column headers, disabled and not-applicable cells and "Show N more" |
 | `ImagePicker` | Thumbnail (or empty frame) with Choose / Replace and Remove; the caller opens the media library |
-| `Range` | Slider with its value and unit read out after it. With `units` the readout is the editor's unit box (value and a unit menu); the caller converts the value when the unit changes |
+| `Range` | Slider with its value and unit read out after it; the unit is its own `.modula-admin-range__unit` span, unstyled, for a host to restyle. With `units` the readout is the editor's unit box (value and a unit menu); the caller converts the value when the unit changes |
 | `TokenPicker` | Removable chips plus a search combobox whose results add one; the caller searches |
 | `Chip` | Pill with a label and, with `onRemove`, a remove button named by `removeLabel` |
 | `ColorField` | Swatch button (`aria-expanded`) that opens preset swatches, a hex field, the browser's picker and opacity under it; the value is the stored CSS colour (hex, or `rgba()` when translucent). Escape closes the panel. The caller owns `open` and passes `presets`; `opacity={false}` keeps a hex-only setting hex, and `clearLabel` adds a button that empties the value |

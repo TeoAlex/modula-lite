@@ -81,7 +81,7 @@ export function Range({
 					/>
 				</span>
 			) : (
-				// The unit has its own span so a host can mute it (the editor).
+				// The unit is a styling hook for hosts; the readout's text is unchanged.
 				<span className="modula-admin-range__value" aria-hidden="true">
 					{value}
 					{unit ? (

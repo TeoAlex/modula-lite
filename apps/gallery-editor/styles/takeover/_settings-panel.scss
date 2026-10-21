@@ -29,7 +29,10 @@
 	}
 
 	// The unit reads muted after the value, as the canvas's unit menu does.
+	// The box is a flex container, which drops the space before the unit,
+	// so the margin stands in for it (the menu's 4px inset).
 	.modula-admin-range__unit {
+		margin-left: $mod-space-4;
 		color: var(--modula-admin-ink-soft);
 	}
 
