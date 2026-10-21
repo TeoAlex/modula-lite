@@ -1114,12 +1114,22 @@ return array(
 									'watermark.watermarkEnableBackup',
 									'watermark.watermarkBurnInHint',
 									'watermark.watermarkApplyToExistingImages',
-									'watermark.watermarkRemoveWatermark',
 								)
 							),
 							array(
 								'icon'        => 'image',
 								'summaryKind' => 'watermark',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+							)
+						),
+						// Removing burned-in watermarks does not depend on the toggle, so the
+						// action sits under the box instead of inside it (ticket 41).
+						$modula_nav_field(
+							'watermark.watermarkRemoveWatermark',
+							array(
 								'visibleWhen' => array(
 									'path' => 'general.type',
 									'neq'  => 'video',

@@ -210,6 +210,8 @@ describe('Settings structure homes after the canvas regrouping', () => {
 		// Watermark is a toggle row with its box under it, as in the canvas (ticket 26).
 		['watermark.enableWatermark', 'protection › hub'],
 		['watermark.watermarkText', 'protection › hub › watermark'],
+		// Remove watermark works with the toggle off, so it sits under the box (ticket 41).
+		['watermark.watermarkRemoveWatermark', 'protection › hub'],
 		[
 			'protection.rightClickMessage',
 			'protection › hub › guardian › guardian-message',
