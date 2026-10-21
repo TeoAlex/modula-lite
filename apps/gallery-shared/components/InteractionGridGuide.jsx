@@ -70,8 +70,11 @@ export default function InteractionGridGuide({ metrics, gesture, rectangle }) {
 	} = metrics;
 	const pitchX = columnWidth + gutterX;
 	const pitchY = rowHeight + gutterY;
-	// The editor's canvas selection token, as on the Freeform selection frame.
-	const gridLine =
+	/*
+	 * The editor's canvas selection token, as on the Freeform selection frame.
+	 * It is defined on the editor app root; both hosts render inside it.
+	 */
+	const gridLineColor =
 		'color-mix(in srgb, var(--mod-se-selection) 27%, transparent)';
 	return (
 		<div
@@ -89,9 +92,9 @@ export default function InteractionGridGuide({ metrics, gesture, rectangle }) {
 				style={{
 					position: 'absolute',
 					inset: 0,
-					borderBottom: `1px solid ${gridLine}`,
+					borderBottom: `1px solid ${gridLineColor}`,
 					boxSizing: 'border-box',
-					backgroundImage: `linear-gradient(to right, ${gridLine} 1px, transparent 1px), linear-gradient(to bottom, ${gridLine} 1px, transparent 1px)`,
+					backgroundImage: `linear-gradient(to right, ${gridLineColor} 1px, transparent 1px), linear-gradient(to bottom, ${gridLineColor} 1px, transparent 1px)`,
 					backgroundSize: `${pitchX}px ${pitchY}px`,
 					backgroundPosition: `${paddingX}px ${paddingY}px`,
 				}}

@@ -20,12 +20,12 @@ $mod-rgl-handle-size: 24px;
 		background: var(--mod-se-off);
 	}
 
-	// 11px: the editor has no type-scale token that reaches the preview.
+	// The style guide's uppercase label step: 11px, 600, 0.1em.
 	.modula-editor-page-break__text {
 		flex-shrink: 0;
 		font-size: 11px;
 		font-weight: 600;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--mod-se-ink-3);
 	}
