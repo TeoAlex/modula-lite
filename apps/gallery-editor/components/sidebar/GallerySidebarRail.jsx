@@ -27,8 +27,9 @@ export default function GallerySidebarRail({
 
 	const selectCategory = useCallback(
 		(name) => {
+			// Like "Back to settings": the panel goes, the tile stays selected.
 			if (itemEdit?.isOpen) {
-				itemEdit.close();
+				itemEdit.back();
 			}
 			if (reorderSidebar?.isOpen) {
 				reorderSidebar.close();
