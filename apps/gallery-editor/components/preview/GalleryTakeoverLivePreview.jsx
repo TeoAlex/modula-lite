@@ -6,6 +6,7 @@ import {
 	Gallery,
 	GalleryPreviewAdminActionsContext,
 	GalleryPreviewEagerLayoutsContext,
+	GalleryPreviewHoverTileContext,
 	buildFilteringFromSettings,
 	isEmbeddedGalleryItemRow,
 } from 'gallery-shared/preview';
@@ -28,6 +29,8 @@ import GalleryTakeoverPreviewUploadDropZone from './GalleryTakeoverPreviewUpload
 import { useGalleryTakeoverLivePreviewController } from '../../hooks/useGalleryTakeoverLivePreviewController';
 import { PreviewItemPersistProvider } from '../../context/PreviewItemPersistContext';
 import HoverEffectBuilderCard from '../hover-effect-builder/HoverEffectBuilderCard';
+import { buildPreviewHoverTile } from '../hover-effect-builder/hoverBuilderCardHelpers';
+import { editorCaptionsAreBelowImage } from '../../utils/editorCaptionsAreBelowImage';
 import HoverBuilderBelowImageNotice from '../hover-effect-builder/HoverBuilderBelowImageNotice';
 import LightboxPreviewPanelLazy from '../lightbox-preview/LightboxPreviewPanelLazy';
 import FiltersPreviewPanel from './filters-preview/FiltersPreviewPanel';
@@ -255,6 +258,23 @@ function GalleryTakeoverLivePreviewMounted({
 	const watermarkSelection = useWatermarkPreviewSelection();
 	const tileSelection = useGalleryPreviewTileSelection();
 	const isSelectingTiles = Boolean(tileSelection?.modeActive);
+	// The bootstrap rows carry the saved hover classes; the tiles take these
+	// live ones so the preview hover follows every edit.
+	const hoverSettings = groupedSettings?.hover;
+	const captionSettings = groupedSettings?.captions;
+	const galleryTypeSetting = groupedSettings?.general?.type;
+	const hoverTile = useMemo(
+		() =>
+			buildPreviewHoverTile({
+				builder: hoverSettings?.builder,
+				hover: hoverSettings,
+				captionBelowImage: editorCaptionsAreBelowImage(
+					captionSettings,
+					galleryTypeSetting
+				),
+			}),
+		[hoverSettings, captionSettings, galleryTypeSetting]
+	);
 	const previewAdminValueWithExtras = useMemo(() => {
 		if (!previewAdminValue) {
 			return previewAdminValue;
@@ -450,7 +470,11 @@ function GalleryTakeoverLivePreviewMounted({
 												className="modula modula-gallery-takeover__live-preview-gallery-shell"
 												style={previewGalleryShellStyle}
 											>
-												<Gallery />
+												<GalleryPreviewHoverTileContext.Provider
+													value={hoverTile}
+												>
+													<Gallery />
+												</GalleryPreviewHoverTileContext.Provider>
 											</div>
 										</GalleryPreviewEagerLayoutsContext.Provider>
 									</Provider>

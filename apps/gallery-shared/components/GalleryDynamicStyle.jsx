@@ -6,7 +6,10 @@ import {
 import { galleryUsesFancyboxLightbox } from '../utils/resolveGalleryItemLink';
 import { galleryRootSelector } from '../utils/galleryRootSelector';
 import { getForcedPreviewViewport } from '../utils/resolvePreviewViewport';
-import { buildHoverCursorCss } from '../utils/hoverCursorCss';
+import {
+	buildHoverCursorCss,
+	buildPreviewTileCursorCss,
+} from '../utils/hoverCursorCss';
 import { resolveHoverDimCssVars } from '../utils/resolveHoverDimCssVars';
 import { useWpAttachmentSourceUrl } from '../hooks/useWpAttachmentSourceUrl';
 import {
@@ -101,12 +104,15 @@ export default function GalleryDynamicStyle() {
 	const lightboxTypeForCursor =
 		safeString(groupedLightbox.lightbox) || safeString(config.lightbox);
 
-	let css = buildHoverCursorCss(root, {
+	const cursorArgs = {
 		cursor: hoverCursor,
 		customCursorUrl,
 		lightbox: lightboxTypeForCursor,
 		changeCursor: hoverChangeCursor,
-	});
+	};
+	let css = isSettingsEditorPreviewContext
+		? buildPreviewTileCursorCss(root, cursorArgs)
+		: buildHoverCursorCss(root, cursorArgs);
 
 	const dimVars = resolveHoverDimCssVars(
 		safeString(config.hoverColor) || safeString(groupedHover.hoverColor),

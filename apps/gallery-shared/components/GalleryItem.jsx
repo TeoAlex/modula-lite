@@ -5,8 +5,9 @@
  * @package
  */
 
-import { memo } from '@wordpress/element';
+import { memo, useContext } from '@wordpress/element';
 import { useSelector } from 'react-redux';
+import { GalleryPreviewHoverTileContext } from '../context/GalleryPreviewHoverTileContext';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { useSlotDimensions } from '../hooks/useSlotDimensions';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
@@ -76,6 +77,7 @@ function GalleryItem({
 			isStaticStoryPreview(s.gallery.metadata)
 	);
 	const metadata = useSelector((s) => s.gallery.metadata || {});
+	const previewHoverTile = useContext(GalleryPreviewHoverTileContext);
 	/*
 	 * Primitive deeplink index — avoid selecting the full items array so
 	 * unrelated content-block patches do not re-render every image tile.
@@ -128,6 +130,7 @@ function GalleryItem({
 		renderLinks: linkRender.renderLinks,
 		forceLinkNewTab: linkRender.forceLinkNewTab,
 		stripHoverBuilderClasses: isPreviewContext,
+		hoverTile: previewHoverTile,
 		deeplinkIndex: deeplinkIndex >= 0 ? deeplinkIndex : undefined,
 	});
 

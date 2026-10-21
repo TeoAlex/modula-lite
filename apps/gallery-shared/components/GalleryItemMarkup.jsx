@@ -422,6 +422,8 @@ export default function GalleryItemMarkup({
 			? sliderCaptionNode
 			: afterImage;
 
+	// Outside `.modula-item-hover-media` on tiles: "Zoom on hover" scales that
+	// shell, and the selection outline and trash must not scale with it.
 	const previewAdminMount = previewAdminToolbar ? (
 		<div className="modula-item-preview-admin-mount">
 			<div className="modula-item-preview-admin-mount__inner">
@@ -583,7 +585,6 @@ export default function GalleryItemMarkup({
 					)}
 					<div className="modula-item-hover-media">
 						{imageBlock}
-						{previewAdminMount}
 						<div
 							className="modula-item-overlay"
 							style={{ position: 'absolute', inset: 0 }}
@@ -611,6 +612,7 @@ export default function GalleryItemMarkup({
 							</div>
 						) : null}
 					</div>
+					{previewAdminMount}
 					{expandableSocials}
 				</div>
 				{captionPopover}
@@ -676,9 +678,6 @@ export default function GalleryItemMarkup({
 			{isCarouselSlide ? null : (
 				<div className="modula-item-hover-media">
 					{imageBlock}
-					{!hoistSliderChromeIntoMedia && previewAdminMount
-						? previewAdminMount
-						: null}
 					{!hoistSliderChromeIntoMedia ? (
 						<>
 							{sliderOverlayBlock}
@@ -687,6 +686,7 @@ export default function GalleryItemMarkup({
 					) : null}
 				</div>
 			)}
+			{isCarouselSlide ? null : previewAdminMount}
 			{captionPopover}
 			{/*
 			 * Expandable FAB is absolute; keep before carousel imageBlock so Fancyapps

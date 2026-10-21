@@ -293,6 +293,57 @@ export function buildHoverBuilderItemStyle(args) {
 }
 
 /**
+ * Dim color and strength from the grouped `hover` settings, with the
+ * visitor defaults (50% black).
+ *
+ * @param {Record<string, any>|null|undefined} hover
+ * @return {{ hoverColor: string, hoverOpacityPct: number }}
+ */
+export function readHoverDimInput(hover) {
+	const hoverColorRaw =
+		typeof hover?.hoverColor === 'string' ? hover.hoverColor.trim() : '';
+	const hoverOpacityNum = Number(hover?.hoverOpacity);
+	return {
+		hoverColor: hoverColorRaw || 'rgba(0,0,0,.5)',
+		hoverOpacityPct: Number.isFinite(hoverOpacityNum)
+			? Math.min(100, Math.max(0, Math.round(hoverOpacityNum)))
+			: 50,
+	};
+}
+
+/**
+ * The live hover classes and tile vars of a preview tile: what the PHP item
+ * processor (`process_hover_effects`) gives a visitor tile, built from the
+ * form so the preview follows every edit. Null when the gallery has no hover
+ * builder, as the processor then adds nothing.
+ *
+ * @param {{
+ *   builder: unknown,
+ *   hover: Record<string, any>|null|undefined,
+ *   captionBelowImage: boolean,
+ * }} args
+ * @return {{ className: string, style: Record<string, string> }|null}
+ */
+export function buildPreviewHoverTile({ builder, hover, captionBelowImage }) {
+	if (!builder || typeof builder !== 'object') {
+		return null;
+	}
+	const cardState = getHoverBuilderCardState(builder);
+	return {
+		className: buildHoverBuilderItemClassName({
+			...cardState,
+			captionBelowImage,
+		}),
+		style: buildHoverBuilderItemStyle({
+			builder,
+			positions: cardState.positions,
+			dimOverlayOn: cardState.dimOverlayOn,
+			...readHoverDimInput(hover),
+		}),
+	};
+}
+
+/**
  * @param {Record<string, {x:number,y:number}>} currentPos
  * @param {'title'|'caption'|'social'}          slot
  * @param {{x:number,y:number}}                 next

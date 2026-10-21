@@ -201,10 +201,6 @@ export default function GalleryPreviewItemAdminToolbar({
 					itemData={itemData}
 				/>
 			) : null}
-			<div
-				className="modula-gallery-preview-item-admin__shade"
-				aria-hidden="true"
-			/>
 			{showGridLock ? (
 				<button
 					type="button"

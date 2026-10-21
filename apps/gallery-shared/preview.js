@@ -14,6 +14,7 @@ export { commitPreviewCatalog } from './utils/commitPreviewCatalog';
 export { getLayoutPolicy } from './utils/getLayoutPolicy';
 export * from './context/GalleryPreviewEagerLayoutsContext';
 export * from './context/GalleryPreviewAdminActionsContext';
+export * from './context/GalleryPreviewHoverTileContext';
 export * from './context/GalleryPreviewCustomGridScaleContext';
 export * from './layouts/eagerLayouts';
 export {

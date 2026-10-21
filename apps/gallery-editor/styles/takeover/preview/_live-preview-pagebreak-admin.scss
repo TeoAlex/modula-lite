@@ -127,16 +127,6 @@ $mod-rgl-handle-size: 24px;
 			fill: currentColor;
 		}
 
-		/* Dark stack over image (distinct from light preview toolbar) */
-		&__shade {
-			position: absolute;
-			inset: 0;
-			background: $mod-takeover-admin-tile-shade;
-			opacity: 0;
-			transition: opacity 0.18s ease;
-			pointer-events: none;
-		}
-
 		/* Lock chip — locked always visible; unlocked appears on tile hover. */
 		&__lock-badge {
 			position: absolute;
@@ -194,7 +184,8 @@ $mod-rgl-handle-size: 24px;
 			border: 0;
 			border-radius: 0;
 			background: transparent;
-			cursor: pointer;
+			/* The visitor's tile link cursor (GalleryDynamicStyle). */
+			cursor: var(--modula-preview-tile-cursor, pointer);
 			pointer-events: auto;
 
 			&:focus {
@@ -284,19 +275,12 @@ $mod-rgl-handle-size: 24px;
 	}
 
 	/*
-	 * Show shade when the tile is hovered or a control inside has focus.
+	 * Show the lock chip and trash when the tile is hovered or a control inside
+	 * has focus. The tile's own hover effect (dim, zoom, preset) is the gallery's:
+	 * the editor adds no shade.
 	 * Do not rely only on :hover on .modula-gallery-preview-item-admin — the pointer often
 	 * hits the image / link under the transparent layer, so that selector never matches.
 	 */
-	.modula-item:hover .modula-gallery-preview-item-admin__shade,
-	.modula-item:focus-within .modula-gallery-preview-item-admin__shade,
-	.modula-video-item:hover .modula-gallery-preview-item-admin__shade,
-	.modula-video-item:focus-within .modula-gallery-preview-item-admin__shade,
-	.modula-video-main-item:hover .modula-gallery-preview-item-admin__shade,
-	.modula-video-main-item:focus-within .modula-gallery-preview-item-admin__shade {
-		opacity: 1;
-	}
-
 	.modula-item:hover .modula-gallery-preview-item-admin__lock-badge--inactive,
 	.modula-item:focus-within .modula-gallery-preview-item-admin__lock-badge--inactive,
 	.modula-video-item:hover .modula-gallery-preview-item-admin__lock-badge--inactive,

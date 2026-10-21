@@ -15,6 +15,7 @@ import {
 	buildHoverBuilderItemStyle,
 	getHoverBuilderCardState,
 	getSlotOrderFromPositions,
+	readHoverDimInput,
 } from './hoverBuilderCardHelpers';
 import {
 	chipCaptionPreviewHtml,
@@ -125,28 +126,12 @@ export default function HoverEffectBuilderCard({
 							const visualSlotOrder =
 								getSlotOrderFromPositions(positions);
 
-							const hoverColorRaw =
-								typeof hover?.hoverColor === 'string'
-									? hover.hoverColor.trim()
-									: '';
-							const hoverColor =
-								hoverColorRaw || 'rgba(0,0,0,.5)';
-							const hoverOpacityNum = Number(hover?.hoverOpacity);
-							const hoverOpacityPct = Number.isFinite(
-								hoverOpacityNum
-							)
-								? Math.min(
-										100,
-										Math.max(0, Math.round(hoverOpacityNum))
-									)
-								: 50;
 							const dimOverlayItemStyle =
 								buildHoverBuilderItemStyle({
 									builder,
 									positions,
 									dimOverlayOn,
-									hoverColor,
-									hoverOpacityPct,
+									...readHoverDimInput(hover),
 								});
 							const hideTitle = captions?.hideTitle === true;
 							const hideDesc = captions?.hideDescription === true;
