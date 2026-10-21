@@ -666,21 +666,14 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveAttribute('data-save-status', 'saved');
 	const firstSession = (await readSettings(page)).freeform.placements;
-	const undoBeforeRemoval = await page
-		.getByRole('button', { name: /^Undo:/ })
-		.getAttribute('aria-label');
-	await openItemEditor(
-		page,
-		page
-			.locator('[data-modula-freeform-item]')
-			.first()
-			.locator('.modula-gallery-preview-item-admin__select-hit')
-	);
 	await page
-		.getByRole('button', { name: 'Delete image', exact: true })
+		.locator('[data-modula-freeform-item]')
+		.first()
+		.locator('.modula-gallery-preview-item-admin__select-hit')
 		.click();
-	await page
-		.getByRole('button', { name: 'Confirm remove?', exact: true })
+	// Removal is immediate and one history step (tickets 10 and 12).
+	await selectedItemToolbar(page)
+		.getByRole('button', { name: 'Remove from gallery', exact: true })
 		.click();
 	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(2);
 	await expect
@@ -689,9 +682,10 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveAttribute('data-save-status', 'saved');
+	// The pruned placement adds no settings step of its own.
 	await expect(page.getByRole('button', { name: /^Undo:/ })).toHaveAttribute(
 		'aria-label',
-		undoBeforeRemoval
+		'Undo: Remove image'
 	);
 	await settings(page, {
 		general: { type: 'grid' },

@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	openPanelAccordion,
+	openSettingsSection,
+	settingSwitch,
+	settingsPanel,
+} = require('./settings-panel.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -95,12 +101,7 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 	});
 	async function openEditor() {
 		await page.goto(gallery.editor);
-		await page
-			.getByRole('button', {
-				name: 'Open Lightbox settings',
-				exact: true,
-			})
-			.click();
+		await openSettingsSection(page, 'Lightbox');
 		await expect(
 			page.locator('.modula-gallery-takeover__lightbox-preview-container')
 		).toBeVisible();
@@ -119,22 +120,22 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 				matches((await response.json()).zoom ?? {})
 		);
 	}
-	async function openZoomOptions() {
-		// The drill row's name is its label plus the current value summary.
-		await page.getByRole('button', { name: /^Zoom options/ }).click();
-		return page.getByRole('switch', {
-			name: 'Trigger on hover',
-			exact: true,
-		});
+	async function openHoverTriggerSwitch() {
+		// Not in the Zoom box (ticket 20): More settings › Lightbox & Links.
+		const links = await openPanelAccordion(
+			settingsPanel(page),
+			'Lightbox & Links'
+		);
+		return settingSwitch(links, 'Trigger on hover');
 	}
 	const measurements = [];
 	for (const enabled of pro ? [false, true] : [true]) {
 		await openEditor();
 		if (pro) {
-			const master = page.getByRole('switch', {
-				name: 'Enable lightbox zoom',
-				exact: true,
-			});
+			const master = settingSwitch(
+				settingsPanel(page),
+				'Enable lightbox zoom'
+			);
 			const saved = zoomSaved((zoom) => zoom.enableZoom === enabled);
 			await master.click();
 			await saved;
@@ -148,8 +149,8 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 			);
 		}
 		if (pro && enabled) {
-			// Zoom options is reachable once zoom is on; hover is turned off here.
-			const hover = await openZoomOptions();
+			// "Trigger on hover" shows once zoom is on; hover is turned off here.
+			const hover = await openHoverTriggerSwitch();
 			await expect(hover).toHaveAttribute('aria-checked', 'true');
 			const saved = zoomSaved((zoom) => zoom.zoomOnHover === false);
 			await hover.click();
@@ -158,7 +159,7 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 				page.locator('.modula-takeover__topbar-save-status')
 			).toHaveAttribute('data-save-status', 'saved');
 			await openEditor();
-			await expect(await openZoomOptions()).toHaveAttribute(
+			await expect(await openHoverTriggerSwitch()).toHaveAttribute(
 				'aria-checked',
 				'false'
 			);

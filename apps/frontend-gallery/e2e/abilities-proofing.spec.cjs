@@ -19,10 +19,12 @@ test('Proofing administration persists and invitation controls visitor access', 
 	evidence,
 }) => {
 	expect(fixture.passed && fixture.http_passed).toBe(true);
+	// A locked gallery opens its proofing manager, titled "Proofing mode · <gallery>".
+	const proofingManager = page.getByRole('dialog', {
+		name: /^Proofing mode( · |$)/,
+	});
 	await page.goto(fixture.gallery.editor_url);
-	await expect(
-		page.getByText('Proofing mode', { exact: true })
-	).toBeVisible();
+	await expect(proofingManager).toBeVisible();
 	const config = () =>
 		page.evaluate(
 			(id) =>
@@ -53,9 +55,7 @@ test('Proofing administration persists and invitation controls visitor access', 
 		fixture.gallery.id
 	);
 	await page.reload();
-	await expect(
-		page.getByText('Proofing mode', { exact: true })
-	).toBeVisible();
+	await expect(proofingManager).toBeVisible();
 	expect(Number((await config()).max_selection)).toBe(3);
 	const selections = await page.evaluate(
 		(id) =>
