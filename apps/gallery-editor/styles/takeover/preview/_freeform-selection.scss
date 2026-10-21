@@ -1,8 +1,8 @@
 /*
  * Selected Freeform tile, canvas "16 · Editor – Canvas gallery" (`data-cvi`,
  * `data-cvh`, `data-cvtb`). The canvas values are written out; the colour is
- * the editor's `--mod-se-selection` token. The toolbar takes admin-ui tokens,
- * so it follows the editor's light or dark appearance.
+ * the editor's `--mod-se-selection` token. The toolbar itself is
+ * `_tile-toolbar.scss`; this file only places it beside the tile.
  */
 .modula-gallery-takeover__live-preview {
 
@@ -110,45 +110,10 @@
 		pointer-events: none;
 	}
 
-	.modula-freeform-selection__toolbar {
+	// Beside the tile, above the frame (`_tile-toolbar.scss` draws it).
+	.modula-tile-toolbar--beside {
 		position: absolute;
 		z-index: 1001;
-		display: flex;
-		align-items: center;
-		gap: 2px;
-		padding: 4px;
-		border-radius: 8px;
-		background: var(--modula-admin-surface);
-		// The canvas toolbar shadow; admin-ui's popover shadow has no hairline.
-		box-shadow: 0 8px 28px rgba(28, 27, 25, 0.18), 0 0 0 1px var(--modula-admin-border);
-		white-space: nowrap;
-
-		.modula-admin-button {
-			height: 32px;
-			border-radius: 5px;
-			color: var(--modula-admin-ink);
-
-			&:hover:not(:disabled) {
-				background: var(--modula-admin-surface-sunken);
-			}
-		}
-	}
-
-	.modula-freeform-selection__edit.modula-admin-button {
-		padding: 0 10px;
-		font-weight: 500;
-	}
-
-	.modula-freeform-selection__icon.modula-admin-button {
-		width: 34px;
-		padding: 0;
-	}
-
-	.modula-freeform-selection__divider {
-		width: 1px;
-		height: 20px;
-		margin: 0 4px;
-		background: var(--modula-admin-border);
 	}
 
 	/*
@@ -156,11 +121,11 @@
 	 * own inner outline would double it. The toolbar carries the hover trash
 	 * while it is shown.
 	 */
-	.modula-freeform--editor:has(> .modula-freeform-selection) .is-item-edit-selected .modula-gallery-preview-item-admin__select-hit {
+	.modula-freeform--editor:has(> .modula-freeform-selection) .is-item-selected .modula-gallery-preview-item-admin__select-hit {
 		outline: none;
 	}
 
-	.modula-freeform--editor:has(.modula-freeform-selection__toolbar) .is-item-edit-selected .modula-gallery-preview-item-admin__trash {
+	.modula-freeform--editor:has(.modula-tile-toolbar--beside) .is-item-selected .modula-gallery-preview-item-admin__trash {
 		display: none;
 	}
 }

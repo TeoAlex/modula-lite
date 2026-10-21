@@ -1,5 +1,6 @@
 /**
- * Settings-editor live preview tile chrome: click-to-select, watermark pick,
+ * Settings-editor live preview tile chrome: click-to-select, the selected
+ * tile's toolbar (the host's `SelectedTileToolbar` slot), watermark pick,
  * lock badge and the "Remove from gallery" trash button.
  * Per-item actions live in the Image sidebar (no ⋮ overflow menu).
  * Multi-select has its own grid (gallery editor selection mode), not tile chrome.
@@ -112,33 +113,29 @@ export default function GalleryPreviewItemAdminToolbar({
 				wmSelected ? ' is-wm-selected' : ''
 			}`
 		: '';
-	const itemEditSelected =
-		!wmSelectActive &&
-		(!isEmbedded || isFreeformShortcode) &&
-		typeof ctx.isItemEditSelected === 'function' &&
-		ctx.isItemEditSelected(storeIndex);
-	const editSelectedClass = itemEditSelected ? ' is-item-edit-selected' : '';
-
-	const onSelectTile = (e) => {
-		stop(e);
-		if (isContentBlock && typeof ctx.openEditContentBlock === 'function') {
-			ctx.openEditContentBlock(storeIndex);
-			return;
-		}
-		if (!isEmbedded || isFreeformShortcode) {
-			ctx.openEditMetadata(storeIndex);
-		}
-	};
-
 	const canSelect =
 		!wmSelectActive &&
+		typeof ctx.selectItem === 'function' &&
 		(isContentBlock
 			? typeof ctx.openEditContentBlock === 'function'
 			: !isEmbedded || isFreeformShortcode);
+	const itemSelected =
+		canSelect &&
+		typeof ctx.isItemSelected === 'function' &&
+		ctx.isItemSelected(storeIndex);
+	const selectedClass = itemSelected ? ' is-item-selected' : '';
+	// The editor's toolbar for the selected tile (Edit, Remove); none in other hosts.
+	const SelectedTileToolbar = itemSelected ? ctx.SelectedTileToolbar : null;
+
+	// A click selects; the selected tile's toolbar opens the item's panel.
+	const onSelectTile = (e) => {
+		stop(e);
+		ctx.selectItem(storeIndex);
+	};
 
 	return (
 		<div
-			className={`modula-gallery-preview-item-admin${wmClass}${editSelectedClass}`}
+			className={`modula-gallery-preview-item-admin${wmClass}${selectedClass}`}
 		>
 			{wmSelectActive ? (
 				<button
@@ -173,7 +170,7 @@ export default function GalleryPreviewItemAdminToolbar({
 				<button
 					type="button"
 					className="modula-gallery-preview-item-admin__select-hit"
-					aria-pressed={itemEditSelected}
+					aria-pressed={itemSelected}
 					aria-label={
 						isContentBlock
 							? __(
@@ -196,6 +193,12 @@ export default function GalleryPreviewItemAdminToolbar({
 										)
 					}
 					onClick={onSelectTile}
+				/>
+			) : null}
+			{SelectedTileToolbar ? (
+				<SelectedTileToolbar
+					storeIndex={storeIndex}
+					itemData={itemData}
 				/>
 			) : null}
 			<div

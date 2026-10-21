@@ -24,8 +24,9 @@ import { createContext } from '@wordpress/element';
  * @property {boolean}                                                      [watermarkSelectionActive]           When true, tiles can be toggled for watermark apply scope.
  * @property {(attachmentId: number) => boolean}                            [isWatermarkSelected]
  * @property {(attachmentId: number) => void}                               [toggleWatermarkSelection]
- * @property {number|null}                                                  [selectedEditStoreIndex]             Currently open Image sidebar store index.
- * @property {(storeIndex: number) => boolean}                              [isItemEditSelected]
+ * @property {(storeIndex: number) => void}                                 [selectItem]                         Select a tile (outline + toolbar); the toolbar opens its panel.
+ * @property {(storeIndex: number) => boolean}                              [isItemSelected]
+ * @property {import('react').ComponentType<{storeIndex: number, itemData: Object}>} [SelectedTileToolbar] Host toolbar drawn inside the selected tile.
  */
 
 /** @type {import('react').Context<GalleryPreviewAdminActionsValue|null>} */

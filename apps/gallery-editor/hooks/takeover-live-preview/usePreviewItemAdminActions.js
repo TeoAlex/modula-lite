@@ -32,6 +32,7 @@ import {
 	reanchorEmbeddedRowsInMergedList,
 } from '../../utils/embeddedGalleryItems';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
+import SelectedTileToolbar from '../../components/preview/SelectedTileToolbar';
 import { getNextImageStoreIndexAfterRemove } from '../../utils/galleryItemEditNavigation';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
 import {
@@ -50,6 +51,32 @@ import {
 	buildItemRemovalChange,
 	describeRemovedItem,
 } from '../../utils/galleryItemRemovalHistory';
+
+/**
+ * After a removal: the panel moves to the next image when it showed the
+ * removed one; otherwise any selection goes, because store indices shifted
+ * and it would point at a neighbour.
+ *
+ * @param {import('../../context/GalleryItemEditSidebarContext').GalleryItemEditSidebarValue|null} itemEditSidebar
+ * @param {boolean}     wasEditingThis The panel showed the removed item.
+ * @param {number|null} nextStoreIndex Image to show next, if any.
+ */
+function settleSelectionAfterRemoval(
+	itemEditSidebar,
+	wasEditingThis,
+	nextStoreIndex
+) {
+	if (!itemEditSidebar) {
+		return;
+	}
+	if (wasEditingThis && nextStoreIndex !== null) {
+		itemEditSidebar.open(nextStoreIndex);
+		return;
+	}
+	if (wasEditingThis || itemEditSidebar.selectedIndex !== null) {
+		itemEditSidebar.close();
+	}
+}
 
 /**
  * Preview item admin actions (remove, replace, content blocks) and context value.
@@ -124,9 +151,13 @@ export function usePreviewItemAdminActions({
 			if (!next) {
 				return;
 			}
-			// Store indices shift, so an open Image panel would show a
-			// neighbour.
-			if (itemEditSidebar && itemEditSidebar.storeIndex !== null) {
+			// Store indices shift, so an open Image panel or a kept selection
+			// would point at a neighbour.
+			if (
+				itemEditSidebar &&
+				(itemEditSidebar.storeIndex !== null ||
+					itemEditSidebar.selectedIndex !== null)
+			) {
 				itemEditSidebar.close();
 			}
 			commitPreviewCatalog(st, reanchorEmbeddedRowsInMergedList(next));
@@ -214,9 +245,11 @@ export function usePreviewItemAdminActions({
 						);
 					}, removeOwner);
 					commitPreviewCatalog(st, core);
-					if (wasEditingThis) {
-						itemEditSidebar.close();
-					}
+					settleSelectionAfterRemoval(
+						itemEditSidebar,
+						wasEditingThis,
+						null
+					);
 					return true;
 				} catch (e) {
 					// eslint-disable-next-line no-console
@@ -243,13 +276,11 @@ export function usePreviewItemAdminActions({
 					// Update Redux before deferred bootstrap patch (runPersistTaskWithDeferredRefresh).
 					removePreviewItemAtStoreIndex(st, storeIndex);
 				}, removeOwner);
-				if (wasEditingThis) {
-					if (nextStoreIndex !== null) {
-						itemEditSidebar.open(nextStoreIndex);
-					} else {
-						itemEditSidebar.close();
-					}
-				}
+				settleSelectionAfterRemoval(
+					itemEditSidebar,
+					wasEditingThis,
+					nextStoreIndex
+				);
 				return true;
 			} catch (e) {
 				// eslint-disable-next-line no-console
@@ -654,10 +685,11 @@ export function usePreviewItemAdminActions({
 				galleryType === 'custom-grid'
 					? onCustomGridLayoutCommit
 					: undefined,
-			selectedEditStoreIndex: itemEditSidebar?.storeIndex ?? null,
-			isItemEditSelected: (idx) =>
-				itemEditSidebar?.storeIndex !== null &&
-				itemEditSidebar?.storeIndex === idx,
+			selectItem: (idx) => itemEditSidebar?.select(idx),
+			isItemSelected: (idx) =>
+				itemEditSidebar?.selectedIndex !== null &&
+				itemEditSidebar?.selectedIndex === idx,
+			SelectedTileToolbar,
 		}),
 		[
 			galleryType,

@@ -35,6 +35,21 @@ import { usePaginationRegistration } from '../../hooks/usePaginationRegistration
 import { captionToPlainString } from '../../utils/captionToPlainString';
 import { setGalleryPreviewAdminActions } from '../../utils/previewAdminActionsRef';
 import { notifyPreviewAdminActionsListeners } from '../../hooks/useGalleryPreviewAdminActionsOptional';
+import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
+
+/** Clicks on these keep the tile selection: tiles, their chrome and any control. */
+const KEEPS_ITEM_SELECTION = [
+	'.modula-gallery-preview-item-admin',
+	'.modula-tile-toolbar',
+	'.modula-freeform-selection',
+	'[data-modula-freeform-item]',
+	'button',
+	'a',
+	'input',
+	'select',
+	'textarea',
+	'label',
+].join(', ');
 
 const EDITOR_LAYOUTS = { ...EAGER_LAYOUTS, freeform: FreeformEditorLayout };
 
@@ -208,6 +223,27 @@ function GalleryTakeoverLivePreviewMounted({
 		galleryTitle: postTitle,
 		artboardInnerWidth,
 	});
+
+	const itemEdit = useGalleryItemEditSidebar();
+	const hasSelectedItem = Number.isInteger(itemEdit?.selectedIndex);
+	const clearItemSelection = itemEdit?.close;
+	// A click on the empty canvas deselects (Escape is the keyboard way).
+	useEffect(() => {
+		const body = previewBodyRef.current;
+		if (!body || !hasSelectedItem || !clearItemSelection) {
+			return undefined;
+		}
+		const onClick = (event) => {
+			if (
+				event.target instanceof Element &&
+				!event.target.closest(KEEPS_ITEM_SELECTION)
+			) {
+				clearItemSelection();
+			}
+		};
+		body.addEventListener('click', onClick);
+		return () => body.removeEventListener('click', onClick);
+	}, [hasSelectedItem, clearItemSelection]);
 
 	const watermarkSelection = useWatermarkPreviewSelection();
 	const tileSelection = useGalleryPreviewTileSelection();

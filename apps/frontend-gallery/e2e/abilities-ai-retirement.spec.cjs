@@ -1,5 +1,6 @@
 // The shared-text two-gallery journey runs once, from abilities-instagram-ai.spec.cjs.
 const { test, expect } = require('./evidence.cjs');
+const { openItemEditor } = require('./item-editor.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const fixture = JSON.parse(
@@ -28,10 +29,12 @@ test('website Generate still reaches the existing handler and its localhost refu
 	);
 	await page.goto(fixture.galleries[0].editor_url);
 	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
-	await page
-		.getByRole('button', { name: 'Select image to edit', exact: true })
-		.first()
-		.click();
+	await openItemEditor(
+		page,
+		page
+			.getByRole('button', { name: 'Select image to edit', exact: true })
+			.first()
+	);
 	const generate = page.locator(
 		'.modula-gallery-item-edit-panel__ai-toolbar button'
 	);

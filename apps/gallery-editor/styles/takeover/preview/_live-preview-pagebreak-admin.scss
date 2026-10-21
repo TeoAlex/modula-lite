@@ -207,19 +207,20 @@ $mod-rgl-halo: 0 0 0 1px rgba(0, 0, 0, 0.45),
 				outline: none;
 			}
 
-			/* Selection chrome is `.is-item-edit-selected` only — no focus ring that mimics it. */
+			/* Selection chrome is `.is-item-selected` only — no focus ring that mimics it. */
 			&:focus-visible {
 				outline: none;
 			}
 		}
 
 		/*
-		 * The tile being edited: the canvas selection outline, the same token
+		 * The selected tile (a click selects; Edit opens its panel): the canvas
+		 * selection outline, the same token
 		 * as the Freeform selection frame. Drawn inside the tile (negative
 		 * offset) because most tiles clip their content. No dim: the canvas
 		 * has none.
 		 */
-		&.is-item-edit-selected {
+		&.is-item-selected {
 			.modula-gallery-preview-item-admin__select-hit {
 				outline: var(--mod-se-selection-outline);
 				outline-offset: -2px;

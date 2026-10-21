@@ -180,8 +180,12 @@ _Avoid_: Album member cell, Packery position, RGL layout row (implementation)
 A standalone gallery type for positioning and resizing the whole gallery catalog on a fine snapping grid, allowing overlap and control of stacking order. It has one composition surface and does not require Canvas areas.
 _Avoid_: Custom grid (which displaces and compacts neighboring items), Canvas (which composes areas), image crop
 
+**Tile selection**:
+In the editor preview, a click (or Enter/Space on the tile's select button) selects one tile without opening anything: the selection outline (`--mod-se-selection-outline`) and a toolbar inside the tile ("Edit image"/"Edit video"/"Edit shortcode"/"Edit content block", which opens the item's panel; Remove). While the panel is open it follows the selected tile, and paging the panel moves the selection. Escape steps back (Image focus, then the panel, then the selection); a click on the empty canvas deselects.
+_Avoid_: Selection mode (multi-select grid), "editing" a tile (opening the panel is a separate step)
+
 **Freeform selection**:
-The chrome of the Freeform tile open in the Image panel, desktop preview only: the selection outline (`--mod-se-selection-outline`, which every gallery type uses for the tile open in the Image panel; only Freeform adds the rest), eight resize handles (Freeform's only ones: an unselected tile only moves), the size badge while resizing, and a floating toolbar ("Edit image" toggles the Image focus view; Bring to front, Move forward, Move backward; Remove). Every control runs an existing item action; Escape deselects.
+The tile selection on an arrangeable Freeform (Pro, desktop preview): the outline is drawn outside the tile on a frame with eight resize handles (Freeform's only ones: an unselected tile only moves), the size badge while resizing, and the toolbar sits beside the tile with the stacking steps (Bring to front, Move forward, Move backward) between Edit and Remove. Every control runs an existing item action.
 _Avoid_: Selection mode (multi-select grid), Canvas area frame
 
 **Grid helper**:

@@ -52,6 +52,7 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 	const galleryId = resolveGalleryAdminPostId(editor);
 	const itemEdit = useGalleryItemEditSidebar();
 	const close = itemEdit?.close;
+	const back = itemEdit?.back;
 	const adminActions = useGalleryPreviewAdminActionsOptional();
 	const reduxItems = usePreviewReduxStoreItems(true);
 	const { form: gallerySettingsForm } = useGallerySettingsFormBundle();
@@ -90,10 +91,11 @@ export default function GalleryItemEditPanel({ storeIndex }) {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [storeIndex]);
 
+	// Back to the settings; the tile stays selected.
 	const onBack = useCallback(() => {
 		flush();
-		close?.();
-	}, [close, flush]);
+		back?.();
+	}, [back, flush]);
 
 	const onRemove = useMemo(
 		() => removeAfterFlush(flush, storeIndex, adminActions),

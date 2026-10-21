@@ -20,21 +20,18 @@ import {
 	freeformOccurrenceIds,
 	freeformRectangle,
 	freeformSurfaceWidth,
-	isEmbeddedGalleryItemRow,
-	isVideoGalleryItem,
 } from 'gallery-shared/preview';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
-import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
+import { canArrangeFreeform } from '../../utils/canArrangeFreeform';
 import {
 	FREEFORM_TOOLBAR_STACKING_STEPS,
 	commitFreeformStacking,
 } from '../../utils/freeformStacking';
-import {
-	FreeformSelectionFrame,
-	FreeformSelectionToolbar,
-	FreeformSizeBadge,
-} from './FreeformSelection';
+import { freeformToolbarPosition } from '../../utils/freeformToolbarPosition';
+import { selectedTileActions } from '../../utils/selectedTileActions';
+import { FreeformSelectionFrame, FreeformSizeBadge } from './FreeformSelection';
+import TileToolbar, { TILE_SELECT_BUTTON_SELECTOR } from './TileToolbar';
 
 function FreeformEditorSurface({
 	items,
@@ -50,8 +47,7 @@ function FreeformEditorSurface({
 	const [live, setLive] = useState(null);
 	const gestureRef = useRef(null);
 	const suppressedClick = useRef(false);
-	const editable =
-		getModulaSettingsEditorConfig().isPro && device === 'desktop';
+	const editable = canArrangeFreeform(device);
 
 	useEffect(() => {
 		if (editable && items.some((item) => !item.freeformId)) {
@@ -215,8 +211,8 @@ function FreeformEditorSurface({
 	};
 	const painted = live || composition;
 	const selectedIndex =
-		editable && Number.isInteger(itemEdit?.storeIndex)
-			? itemEdit.storeIndex
+		editable && Number.isInteger(itemEdit?.selectedIndex)
+			? itemEdit.selectedIndex
 			: -1;
 	const selected = painted[selectedIndex] ?? null;
 	const resizing =
@@ -258,7 +254,7 @@ function FreeformEditorSurface({
 				<FreeformSizeBadge placement={resizing} metrics={metrics} />
 			) : null}
 			{selected && !live ? (
-				<SelectedTileToolbar
+				<FreeformTileToolbar
 					key={selected.id}
 					storeIndex={selectedIndex}
 					item={items[selectedIndex]}
@@ -271,8 +267,22 @@ function FreeformEditorSurface({
 }
 
 /**
- * Wires the canvas toolbar to the existing item actions: the Image focus
- * view, Freeform stacking and the removal with undo.
+ * @param {HTMLElement} toolbar Toolbar inside the Freeform surface.
+ * @param {string}      tileId  `data-modula-freeform-item` of the tile.
+ * @return {HTMLElement|null} The tile's select button.
+ */
+function findFreeformSelectButton(toolbar, tileId) {
+	return (
+		toolbar
+			.closest('.modula-freeform')
+			?.querySelector(
+				`[data-modula-freeform-item="${CSS.escape(tileId)}"] ${TILE_SELECT_BUTTON_SELECTOR}`
+			) ?? null
+	);
+}
+
+/**
+ * The selected tile's toolbar beside it: Edit, Freeform stacking, Remove.
  *
  * @param {Object}   props
  * @param {number}   props.storeIndex  Selected catalog index.
@@ -280,27 +290,16 @@ function FreeformEditorSurface({
  * @param {Object[]} props.composition Committed placements.
  * @param {Object}   props.metrics     Freeform cell metrics.
  */
-function SelectedTileToolbar({ storeIndex, item, composition, metrics }) {
+function FreeformTileToolbar({ storeIndex, item, composition, metrics }) {
 	const { form, undoRedo } = useGallerySettingsFormBundle();
-	const itemEdit = useGalleryItemEditSidebar();
 	const adminActions = useContext(GalleryPreviewAdminActionsContext);
 	const placement = composition[storeIndex];
-	const isEmbedded = isEmbeddedGalleryItemRow(item);
-	const hasImageFocus =
-		!isEmbedded &&
-		!isVideoGalleryItem(item) &&
-		typeof adminActions?.openFocusPoint === 'function';
-	const focusOpen = itemEdit?.view === 'focus';
-	const toggleImageFocus = () => {
-		if (focusOpen) {
-			itemEdit.closeFocus();
-			return;
-		}
-		adminActions.openFocusPoint(storeIndex);
-	};
-	const editImage = hasImageFocus
-		? { expanded: focusOpen, onToggle: toggleImageFocus }
-		: null;
+	const { edit, onRemove } = selectedTileActions(
+		item,
+		storeIndex,
+		'freeform',
+		adminActions
+	);
 	const stacking = FREEFORM_TOOLBAR_STACKING_STEPS.map((step) => {
 		const next = changeFreeformStacking(
 			composition,
@@ -313,18 +312,19 @@ function SelectedTileToolbar({ storeIndex, item, composition, metrics }) {
 			onClick: () => commitFreeformStacking(form, undoRedo, next),
 		};
 	});
-	const canRemove =
-		!isEmbedded && typeof adminActions?.removeItem === 'function';
 	return (
-		<FreeformSelectionToolbar
-			rectangle={freeformRectangle(placement, metrics)}
-			surfaceWidth={freeformSurfaceWidth(metrics)}
-			tileId={placement.id}
-			editImage={editImage}
-			stacking={stacking}
-			onRemove={
-				canRemove ? () => adminActions.removeItem(storeIndex) : null
+		<TileToolbar
+			className="modula-tile-toolbar--beside"
+			style={freeformToolbarPosition(
+				freeformRectangle(placement, metrics),
+				freeformSurfaceWidth(metrics)
+			)}
+			findSelectButton={(toolbar) =>
+				findFreeformSelectButton(toolbar, placement.id)
 			}
+			edit={edit}
+			stacking={stacking}
+			onRemove={onRemove}
 		/>
 	);
 }

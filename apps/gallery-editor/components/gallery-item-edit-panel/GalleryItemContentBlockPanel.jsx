@@ -40,7 +40,9 @@ import { removeAfterFlush, useItemEditPager } from './useItemEditPager';
 export default function GalleryItemContentBlockPanel({ storeIndex }) {
 	const editor = useModulaSettingsEditorConfig();
 	const galleryId = resolveGalleryAdminPostId(editor);
-	const close = useGalleryItemEditSidebar()?.close;
+	const itemEdit = useGalleryItemEditSidebar();
+	const close = itemEdit?.close;
+	const back = itemEdit?.back;
 	const adminActions = useGalleryPreviewAdminActionsOptional();
 	const { form: gallerySettingsForm } = useGallerySettingsFormBundle();
 	const reduxItems = usePreviewReduxStoreItems(true);
@@ -117,12 +119,13 @@ export default function GalleryItemContentBlockPanel({ storeIndex }) {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [storeIndex]);
 
+	// Back to the settings; the tile stays selected.
 	const onBack = useCallback(() => {
 		void (async () => {
 			await flush();
-			close?.();
+			back?.();
 		})();
-	}, [close, flush]);
+	}, [back, flush]);
 
 	const onRemove = useMemo(
 		() => removeAfterFlush(flush, storeIndex, adminActions),

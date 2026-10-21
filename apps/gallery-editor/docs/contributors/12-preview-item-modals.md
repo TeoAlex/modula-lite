@@ -19,11 +19,13 @@ Gallery items have data beyond grouped settings (title, caption, alt, video URL,
 | `components/gallery-item-edit-panel/useItemEditPager.js`        | "Image X of N" and previous/next (`getGalleryItemEditPager`)             |
 | `hooks/useGalleryItemMetadataAutosave.js`                       | Debounced `galleryPatchImageByIndex` via preview store ref               |
 | `form/useImageMetadataForm.js`                                  | TanStack Form + WP media hydration                                       |
-| `hooks/takeover-live-preview/usePreviewItemAdminActions.js`     | `openEditMetadata` → sidebar; tile click + selection ring                |
+| `hooks/takeover-live-preview/usePreviewItemAdminActions.js`     | `selectItem` (tile click), `openEditMetadata` (toolbar Edit) → sidebar   |
+| `context/itemSelectionState.js`                                 | Selection and panel rules (select, open, back, Escape), unit-tested      |
 
 The panels are on admin-ui (`ItemEditCard`, `ItemEditField`, admin-ui `SettingsRow`, `Toggle`, `Segmented`, `Accordion`). The header is editor-shell's `ItemEditPanelHeader`: "Back to settings", the item's place and previous/next arrows.
 
-- **Previous / next** follow gallery order over images and content blocks and wrap around. Opening another item remounts the panel (keyed by store index); its unmount flush saves edits still waiting for the autosave, as a tile click does.
+- **Previous / next** follow gallery order over images and content blocks and wrap around. Opening another item remounts the panel (keyed by store index); its unmount flush saves edits still waiting for the autosave, as selecting another tile does while the panel is open. Paging moves the tile selection too.
+- **Back to settings** (and the first Escape) leaves the panel and keeps the tile selected.
 - **Remove** acts at once: the panel flushes pending edits, then `removeItem` records an `items` history step and shows the canvas toast with Undo (no confirm).
 - **More settings** open state lives in `SettingsPanelSectionsContext` under `item-edit/…` keys, so it survives previous/next.
 
@@ -49,7 +51,9 @@ The panels are on admin-ui (`ItemEditCard`, `ItemEditField`, admin-ui `SettingsR
 ## Data flow (image)
 
 ```text
-tile click / Edit image
+tile click → GalleryItemEditSidebarContext.select(storeIndex)
+  → outline + toolbar on the tile (SelectedTileToolbar / Freeform's beside it)
+toolbar "Edit image"
   → GalleryItemEditSidebarContext.open(storeIndex)
   → SettingsPanel swaps hub for GalleryItemEditPanel
   → form change → autosave → galleryPatchImageByIndex
@@ -59,7 +63,7 @@ tile click / Edit image
 ## Data flow (content block)
 
 ```text
-tile click / Edit content block
+tile click → select(storeIndex); toolbar "Edit content block"
   → GalleryItemEditSidebarContext.open(storeIndex)
   → SettingsPanel → GalleryItemContentBlockPanel
   → field change → autosave → saveMergedGalleryItems

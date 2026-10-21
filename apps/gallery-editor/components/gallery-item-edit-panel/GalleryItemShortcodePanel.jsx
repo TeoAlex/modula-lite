@@ -5,12 +5,12 @@ import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarC
 import FreeformStackingControls from './FreeformStackingControls';
 
 export default function GalleryItemShortcodePanel({ storeIndex }) {
-	const { close } = useGalleryItemEditSidebar();
+	const { back } = useGalleryItemEditSidebar();
 	return (
 		<div className="modula-settings-panel modula-gallery-item-edit-panel">
 			<ItemEditPanelHeader
 				title={__('Shortcode', 'modula-best-grid-gallery')}
-				onBack={close}
+				onBack={back}
 			/>
 			<div className="modula-settings-panel__scroll modula-gallery-item-edit-panel__scroll">
 				<FreeformStackingControls storeIndex={storeIndex} />

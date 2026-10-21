@@ -8,6 +8,7 @@ const {
 	menuSelectOption,
 } = require('./menu-select.cjs');
 const { openSettingsSection } = require('./settings-panel.cjs');
+const { openItemEditor, selectedItemToolbar } = require('./item-editor.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -668,7 +669,13 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	const undoBeforeRemoval = await page
 		.getByRole('button', { name: /^Undo:/ })
 		.getAttribute('aria-label');
-	await page.locator('[data-modula-freeform-item]').first().click();
+	await openItemEditor(
+		page,
+		page
+			.locator('[data-modula-freeform-item]')
+			.first()
+			.locator('.modula-gallery-preview-item-admin__select-hit')
+	);
 	await page
 		.getByRole('button', { name: 'Delete image', exact: true })
 		.click();
@@ -1497,10 +1504,13 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 	const tiles = surface.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(6);
 	const before = await rects(tiles);
-	await tiles
-		.first()
-		.getByRole('button', { name: 'Select image to edit', exact: true })
-		.click({ position: { x: 30, y: 10 } });
+	await openItemEditor(
+		page,
+		tiles
+			.first()
+			.getByRole('button', { name: 'Select image to edit', exact: true }),
+		{ position: { x: 30, y: 10 } }
+	);
 	await stackingCard(page)
 		.getByRole('button', { name: 'Move forward', exact: true })
 		.click();
@@ -1595,18 +1605,17 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		.getByRole('button', { name: 'Select image to edit', exact: true })
 		.click({ position: { x: before[1].w - 30, y: before[1].h - 8 } });
 	// The selected tile's canvas toolbar runs the same stacking step.
-	await page
-		.getByRole('toolbar', { name: 'Image', exact: true })
+	await selectedItemToolbar(page)
 		.getByRole('button', { name: 'Bring to front', exact: true })
 		.click();
 	await expect
 		.poll(() => tiles.nth(1).evaluate((n) => Number(n.style.zIndex)))
 		.toBe(6);
 	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
-	await tiles
-		.nth(4)
-		.getByRole('button', { name: 'Select shortcode to edit' })
-		.click();
+	await openItemEditor(
+		page,
+		tiles.nth(4).getByRole('button', { name: 'Select shortcode to edit' })
+	);
 	const moveBackward = stackingCard(page).getByRole('button', {
 		name: 'Move backward',
 		exact: true,
