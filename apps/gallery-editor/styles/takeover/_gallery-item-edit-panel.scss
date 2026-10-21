@@ -37,6 +37,11 @@
 	}
 }
 
+// The ink action (Image focus's Apply crop) has the same 3px corners.
+.modula-gallery-item-edit-panel .modula-admin-button.is-primary {
+	border-radius: var(--modula-admin-radius-sm);
+}
+
 // Two equal buttons side by side (Replace / Remove, page moves, stacking).
 .modula-gallery-item-edit-panel__button-grid {
 	display: grid;
@@ -523,7 +528,8 @@
 	}
 }
 
-/* Image focus nested view in settings column */
+// Image focus: a nested view of the item edit column. Its body is in
+// `preview/_focus-point-modal.scss`.
 .modula-gallery-item-focus-panel {
 	display: flex;
 	flex-direction: column;
@@ -536,18 +542,15 @@
 	min-height: 0;
 }
 
-.modula-gallery-item-focus-panel .modula-focus-point-modal__crop-wrap {
-	height: min(36vh, 260px);
-}
-
+// Reset crop, then Cancel and Apply (the ink primary) at the end.
 .modula-gallery-item-focus-panel__footer {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: $mod-space-8;
-	padding: $mod-space-10 $mod-space-12;
-	border-top: 1px solid var(--mod-se-line);
+	padding: $mod-space-12 $mod-se-gut;
+	border-top: 1px solid var(--modula-admin-border);
 	flex-shrink: 0;
 	box-sizing: border-box;
 	width: 100%;
@@ -563,7 +566,7 @@
 	flex-wrap: nowrap;
 	align-items: center;
 	justify-content: flex-end;
-	gap: $mod-space-6;
+	gap: $mod-space-8;
 	margin-left: auto;
 	min-width: 0;
 
@@ -575,6 +578,6 @@
 
 .modula-gallery-item-focus-panel__empty {
 	margin: $mod-space-16;
-	font-size: 13px;
-	color: var(--mod-se-ink-3);
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-help);
 }

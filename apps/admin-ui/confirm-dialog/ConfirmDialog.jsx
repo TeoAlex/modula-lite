@@ -18,15 +18,22 @@ function focusCancel(dialog) {
  * inside it and makes the page behind it inert; focus starts on Cancel, the
  * safe choice, and returns to where it was when the dialog closes, also when
  * the caller unmounts it. Escape cancels. The caller owns `open` and closes
- * the dialog from either callback.
+ * the dialog from any callback.
+ *
+ * A choice that removes nothing ("Apply letterbox to other images?") passes
+ * `confirmVariant="primary"`, and a narrower answer ("This image only") as
+ * `secondaryLabel`, shown between Cancel and the action.
  *
  * @param {Object}                    props
  * @param {boolean}                   props.open
- * @param {string}                    props.title        Question, e.g. "Turn off Password Protect?".
- * @param {import('react').ReactNode} props.message      What the action removes.
- * @param {string}                    props.confirmLabel Names the action ("Turn off").
+ * @param {string}                    props.title            Question, e.g. "Turn off Password Protect?".
+ * @param {import('react').ReactNode} props.message          What the action removes.
+ * @param {string}                    props.confirmLabel     Names the action ("Turn off").
  * @param {Function}                  props.onConfirm
- * @param {Function}                  props.onCancel     Cancel, Escape.
+ * @param {Function}                  props.onCancel         Cancel, Escape.
+ * @param {'danger'|'primary'}        [props.confirmVariant]
+ * @param {string}                    [props.secondaryLabel] Names a second, narrower action.
+ * @param {Function}                  [props.onSecondary]
  */
 export function ConfirmDialog({
 	open,
@@ -35,6 +42,9 @@ export function ConfirmDialog({
 	confirmLabel,
 	onConfirm,
 	onCancel,
+	confirmVariant = 'danger',
+	secondaryLabel = '',
+	onSecondary,
 }) {
 	const { dialogRef, onClose } = useModalDialog(open, onCancel, focusCancel);
 	const id = useId();
@@ -59,7 +69,10 @@ export function ConfirmDialog({
 				<Button data-confirm-dialog="cancel" onClick={onCancel}>
 					{__('Cancel', 'modula-best-grid-gallery')}
 				</Button>
-				<Button variant="danger" onClick={onConfirm}>
+				{'' !== secondaryLabel ? (
+					<Button onClick={onSecondary}>{secondaryLabel}</Button>
+				) : null}
+				<Button variant={confirmVariant} onClick={onConfirm}>
 					{confirmLabel}
 				</Button>
 			</div>
