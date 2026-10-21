@@ -4,7 +4,6 @@
  * sizes, with a scrolling body and an optional footer.
  */
 import { Dialog } from 'admin-ui';
-import { useSettingsEditorAppearance } from '../appearance/SettingsEditorAppearanceContext';
 import AdminUiScope from '../appearance/AdminUiScope';
 import '../styles/_gallery-modal.scss';
 import GalleryModalBody from './GalleryModalBody';
@@ -51,18 +50,14 @@ export default function GalleryModal({
 	bodyOverflow = 'auto',
 	closeDisabled = false,
 }) {
-	const { appearance } = useSettingsEditorAppearance();
-
 	const requestClose = () => {
 		if (!closeDisabled) {
 			onClose();
 		}
 	};
 
-	// The appearance class keeps the style-kit tokens some bodies still use.
 	const dialogClassName = [
 		'modula-gallery-modal',
-		`modula-gallery-modal--${appearance}`,
 		SIZE_CLASS[size] || SIZE_CLASS.large,
 		className,
 	]

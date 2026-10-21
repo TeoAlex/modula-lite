@@ -8,7 +8,7 @@
 	display: flex;
 	flex-direction: column;
 	overflow: auto;
-	background: var(--mod-se-preview-bg, #{$mod-takeover-surface-raised});
+	background: var(--mod-se-preview-bg);
 
 	.modula-gallery-takeover__filters-preview-shell .filters {
 		visibility: visible !important;
@@ -54,7 +54,7 @@
 	max-width: min(100%, 720px);
 	margin: 0 0 $mod-space-16;
 	padding: 0;
-	color: $mod-takeover-text-muted;
+	color: var(--mod-se-preview-ink-muted);
 	font-size: 0.8125rem;
 	line-height: 1.5;
 	text-align: center;
@@ -83,7 +83,7 @@
 }
 
 .modula-gallery-takeover__filters-preview-gallery-stub-label {
-	color: $mod-takeover-text-muted;
+	color: var(--mod-se-preview-ink-muted);
 	font-size: 0.8125rem;
 	letter-spacing: 0.02em;
 	text-transform: uppercase;
@@ -99,9 +99,9 @@
 }
 
 .modula-gallery-takeover__live-preview-body .modula .filters__select {
-	background: var(--mod-ui-surface, #fff);
-	color: var(--mod-ui-ink, inherit);
-	border-color: var(--mod-ui-line, rgb(0 0 0 / 12%));
+	background: var(--mod-se-surface);
+	color: var(--mod-se-ink);
+	border-color: var(--mod-se-line);
 	color-scheme: inherit;
 }
 
@@ -110,14 +110,6 @@
 		.modula-gallery-takeover__filters-preview-gallery-stub {
 			border-color: rgb(255 255 255 / 14%);
 			background: rgb(255 255 255 / 4%);
-		}
-
-		.modula-gallery-takeover__filters-preview-gallery-stub-label {
-			color: var(--mod-se-preview-ink-muted, #{$mod-takeover-ink-on-dark-muted});
-		}
-
-		.modula-gallery-takeover__filters-preview-hint {
-			color: var(--mod-se-preview-ink-muted, #{$mod-takeover-ink-on-dark-muted});
 		}
 	}
 }

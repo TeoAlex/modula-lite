@@ -96,7 +96,7 @@
 	// The locked toggle's own label.
 	.modula-settings-panel__toggle-upsell-label {
 		margin: 0;
-		color: var(--mod-se-ink);
+		color: var(--modula-admin-ink);
 	}
 }
 
@@ -235,7 +235,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 			font-weight: 600;
 			letter-spacing: 0.1em;
 			text-transform: uppercase;
-			color: var(--mod-se-ink-3);
+			color: var(--modula-admin-ink-muted);
 		}
 	}
 
@@ -267,7 +267,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 		}
 
 		.modula-settings-editor__field-label {
-			color: var(--mod-se-ink);
+			color: var(--modula-admin-ink);
 		}
 	}
 
@@ -344,7 +344,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 		}
 
 		.modula-settings-editor__field-label {
-			color: var(--mod-se-ink);
+			color: var(--modula-admin-ink);
 		}
 	}
 
@@ -369,7 +369,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	}
 
 	.modula-settings-editor__field-row--composite-divider-before {
-		border-top-color: var(--mod-se-line-soft);
+		border-top-color: var(--modula-admin-border-divider);
 	}
 
 	/*
@@ -592,7 +592,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 
 	/* A per-device row's title reads like any row label (canvas). */
 	.modula-settings-editor__composite-stack-heading {
-		color: var(--mod-se-ink);
+		color: var(--modula-admin-ink);
 	}
 
 	.modula-settings-editor__device-switch {
@@ -600,7 +600,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	}
 
 	.modula-settings-editor__inline-field-label {
-		color: var(--mod-se-ink);
+		color: var(--modula-admin-ink);
 	}
 }
 
@@ -625,8 +625,8 @@ $settings-panel-scroll-inset: $mod-space-8;
 	width: 100%;
 	margin: 0;
 	padding: $mod-space-8 $mod-se-gut;
-	background: var(--mod-se-chrome-2);
-	color: var(--mod-se-ink-3);
+	background: var(--modula-admin-surface-sunken);
+	color: var(--modula-admin-ink-muted);
 	font-size: 11px;
 	font-weight: 600;
 	letter-spacing: 0.1em;
@@ -640,7 +640,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	margin: 0;
 	padding: 0;
 	/* White (light) / raised surface (dark) for rows — contrasts with chrome-2 panel gaps. */
-	background: var(--mod-se-surface);
+	background: var(--modula-admin-surface);
 
 	/* Last row must not keep a divider — that reads as an empty row before the next section. */
 	> :last-child {
@@ -657,7 +657,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	padding: $mod-space-12 $mod-se-gut $mod-space-16;
 	font-size: 12px;
 	line-height: 1.45;
-	color: var(--mod-se-ink-3);
+	color: var(--modula-admin-ink-muted);
 }
 
 /*
@@ -746,7 +746,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	align-items: stretch;
 	gap: $mod-space-8;
 	padding: $mod-space-12 $mod-se-gut;
-	border-bottom: 1px solid var(--mod-se-line);
+	border-bottom: 1px solid var(--modula-admin-border);
 }
 
 .modula-settings-panel__segmented-row-label {
@@ -754,7 +754,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	font-size: 13px;
 	font-weight: 500;
 	line-height: 1.35;
-	color: var(--mod-se-ink);
+	color: var(--modula-admin-ink);
 }
 
 .modula-settings-panel__select-row {
@@ -768,7 +768,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	align-items: stretch;
 	gap: $mod-space-8;
 	padding: $mod-space-12 $mod-se-gut;
-	border-bottom: 1px solid var(--mod-se-line);
+	border-bottom: 1px solid var(--modula-admin-border);
 }
 
 // The hover preset row is a `--layout-row` select row; Customize takes the
@@ -789,7 +789,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	padding: $mod-space-12 $mod-se-gut $mod-space-16;
 	font-size: 12px;
 	line-height: 1.45;
-	color: var(--mod-se-ink-2);
+	color: var(--modula-admin-ink-muted);
 }
 
 .modula-settings-editor__info-callout-icon {
@@ -800,13 +800,13 @@ $settings-panel-scroll-inset: $mod-space-8;
 	width: 16px;
 	height: 16px;
 	margin-top: 1px;
-	border: 1px solid var(--mod-se-ink-3);
+	border: 1px solid var(--modula-admin-ink-muted);
 	border-radius: 50%;
 	font-size: 11px;
 	font-weight: 600;
 	font-style: italic;
 	line-height: 1;
-	color: var(--mod-se-ink-3);
+	color: var(--modula-admin-ink-muted);
 }
 
 .modula-settings-editor__info-callout-text {
@@ -835,18 +835,18 @@ $settings-panel-scroll-inset: $mod-space-8;
 	box-sizing: border-box;
 	margin: 0;
 	padding: $mod-space-4 $mod-space-8;
-	border: 1px solid var(--mod-se-line);
+	border: 1px solid var(--modula-admin-border);
 	border-radius: 0;
-	background: var(--mod-se-chrome-2);
-	color: var(--mod-se-ink-2);
+	background: var(--modula-admin-surface-sunken);
+	color: var(--modula-admin-ink-muted);
 	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	font-size: 12px;
 	line-height: 1.35;
 	cursor: pointer;
 
 	&:hover:not(:disabled) {
-		background: var(--mod-se-surface);
-		color: var(--mod-se-ink);
+		background: var(--modula-admin-surface);
+		color: var(--modula-admin-ink);
 	}
 
 	&:disabled {
@@ -858,15 +858,15 @@ $settings-panel-scroll-inset: $mod-space-8;
 .modula-settings-editor__placeholder-pattern-preview {
 	box-sizing: border-box;
 	padding: $mod-space-8 $mod-space-12;
-	border: 1px solid var(--mod-se-line-soft);
-	background: var(--mod-se-chrome-2);
+	border: 1px solid var(--modula-admin-border-divider);
+	background: var(--modula-admin-surface-sunken);
 }
 
 .modula-settings-editor__placeholder-pattern-preview-name {
 	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	font-size: 12px;
 	line-height: 1.4;
-	color: var(--mod-se-accent-ink, var(--mod-se-ink-2));
+	color: var(--modula-admin-ink);
 	word-break: break-all;
 }
 
@@ -874,7 +874,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	margin: 0;
 	font-size: 12px;
 	line-height: 1.45;
-	color: var(--mod-se-ink-3);
+	color: var(--modula-admin-ink-muted);
 }
 
 .modula-settings-editor__field-row--info-callout {
@@ -886,7 +886,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 .modula-settings-editor__field-row--help-only {
 	grid-template-columns: 1fr;
 	padding: $mod-space-12 $mod-se-gut $mod-space-16;
-	border-bottom: 1px solid var(--mod-se-line-soft);
+	border-bottom: 1px solid var(--modula-admin-border-divider);
 }
 
 .modula-settings-editor__field-row--exif-result,
@@ -921,13 +921,13 @@ $settings-panel-scroll-inset: $mod-space-8;
 	font-size: 13px;
 	font-weight: 600;
 	line-height: 1.4;
-	color: var(--mod-se-ink);
+	color: var(--modula-admin-ink);
 }
 
 .modula-settings-editor__settings-preview-box {
 	box-sizing: border-box;
 	padding: $mod-space-12 $mod-space-14;
-	border: 1px solid var(--mod-se-line, rgba(148, 163, 184, 0.28));
+	border: 1px solid var(--modula-admin-border);
 	border-radius: 6px;
 	background: transparent;
 }
@@ -936,7 +936,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	margin: 0;
 	font-size: 13px;
 	line-height: 1.55;
-	color: var(--mod-se-ink-2);
+	color: var(--modula-admin-ink-muted);
 	word-break: break-word;
 }
 
@@ -944,7 +944,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	margin: 0;
 	font-size: 12px;
 	line-height: 1.45;
-	color: var(--mod-se-ink-3);
+	color: var(--modula-admin-ink-muted);
 }
 
 .modula-settings-editor__deeplink-url-preview-url {
@@ -955,11 +955,11 @@ $settings-panel-scroll-inset: $mod-space-8;
 }
 
 .modula-settings-editor__deeplink-url-preview-base {
-	color: var(--mod-se-ink-3);
+	color: var(--modula-admin-ink-muted);
 }
 
 .modula-settings-editor__deeplink-url-preview-hash {
-	color: var(--mod-se-accent-ink, var(--mod-se-accent, #2271b1));
+	color: var(--modula-admin-ink);
 	font-weight: 600;
 }
 
@@ -968,14 +968,14 @@ $settings-panel-scroll-inset: $mod-space-8;
 	font-size: 13px;
 	font-weight: 500;
 	line-height: 1.4;
-	color: var(--mod-se-ink);
+	color: var(--modula-admin-ink);
 }
 
 .modula-settings-editor__instagram-account-hint {
 	margin: 0 0 $mod-space-10;
 	font-size: 12px;
 	line-height: 1.45;
-	color: var(--mod-se-ink-3);
+	color: var(--modula-admin-ink-muted);
 }
 
 .modula-settings-panel__toggle-upsell {
@@ -984,7 +984,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	gap: $mod-space-8;
 	box-sizing: border-box;
 	padding: $mod-space-12 $mod-se-gut;
-	border-bottom: 1px solid var(--mod-se-line-soft);
+	border-bottom: 1px solid var(--modula-admin-border-divider);
 }
 
 // Lite: a locked setting is its muted label and the dark PRO pill (canvas).

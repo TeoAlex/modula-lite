@@ -78,7 +78,7 @@ $desktop-preview-wrap: ".modula-takeover__preview-wrap:not(.modula-takeover__pre
 	gap: $mod-space-12;
 	padding: $mod-space-24 $mod-space-16;
 	text-align: center;
-	color: $mod-takeover-text-muted;
+	color: var(--mod-se-preview-ink-muted);
 }
 
 .modula-gallery-takeover__lightbox-preview-sample {

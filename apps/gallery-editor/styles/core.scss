@@ -1,7 +1,5 @@
 // Shared settings-editor styles (metabox + takeover).
 @use '../../editor-shell/styles/appearance-vars';
-@use 'shared/app-accent-vars';
-@use 'shared/mod-ui-bridge';
 @use '../../editor-shell/styles/appearance-menu';
 // Settings fields render on admin-ui (ADR 0050), in both editor modes.
 @use '../../admin-ui/styles' as admin-ui;
