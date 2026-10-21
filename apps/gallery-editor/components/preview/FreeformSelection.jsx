@@ -12,7 +12,17 @@ import { AdminUiScope } from 'editor-shell';
 import { freeformRectangle } from 'gallery-shared/preview';
 import { freeformToolbarPosition } from '../../utils/freeformToolbarPosition';
 
-const HANDLES = ['nw', 'ne', 'sw', 'se', 'n', 's', 'w', 'e'];
+/** Resize handles, named by the edges they move; the gesture reads `n`/`s`/`e`/`w` from the name. */
+export const FREEFORM_RESIZE_HANDLES = [
+	'nw',
+	'ne',
+	'sw',
+	'se',
+	'n',
+	's',
+	'w',
+	'e',
+];
 
 function ToolbarIcon({ d }) {
 	return (
@@ -64,7 +74,7 @@ export function FreeformSelectionFrame({ rectangle, onHandlePointerDown }) {
 			style={rectangle}
 			aria-hidden="true"
 		>
-			{HANDLES.map((handle) => (
+			{FREEFORM_RESIZE_HANDLES.map((handle) => (
 				<span
 					key={handle}
 					className={`modula-freeform-selection__handle is-${handle}`}
@@ -98,10 +108,23 @@ export function FreeformSizeBadge({ placement, metrics }) {
 }
 
 /**
+ * @param {HTMLElement} toolbar Toolbar inside the Freeform surface.
+ * @param {string}      tileId  `data-modula-freeform-item` of the tile.
+ */
+function focusTileSelectButton(toolbar, tileId) {
+	toolbar
+		.closest('.modula-freeform')
+		?.querySelector(
+			`[data-modula-freeform-item="${CSS.escape(tileId)}"] .modula-gallery-preview-item-admin__select-hit`
+		)
+		?.focus();
+}
+
+/**
  * @param {Object}                     props
  * @param {Object}                     props.rectangle    Painted tile box.
  * @param {number}                     props.surfaceWidth Painted surface width.
- * @param {Function}                   props.onLeave      `(toolbar)`; called on unmount while focus is inside, to put focus back on the tile.
+ * @param {string}                     props.tileId       Selected occurrence; focus returns to its tile when the toolbar goes while focused.
  * @param {{expanded: boolean, onToggle: Function}|null} props.editImage Image focus view toggle; null for tiles without one.
  * @param {Array<{action: string, label: string, icon: string, disabled: boolean, onClick: Function}>} props.stacking
  * @param {Function|null}              props.onRemove     Remove with undo; null for tiles the tile trash skips.
@@ -109,25 +132,21 @@ export function FreeformSizeBadge({ placement, metrics }) {
 export function FreeformSelectionToolbar({
 	rectangle,
 	surfaceWidth,
-	onLeave,
+	tileId,
 	editImage,
 	stacking,
 	onRemove,
 }) {
 	const toolbarRef = useRef(null);
-	const onLeaveRef = useRef(onLeave);
-	useLayoutEffect(() => {
-		onLeaveRef.current = onLeave;
-	});
 	// Escape deselects from anywhere, this toolbar included; focus must not drop to the page.
 	useLayoutEffect(() => {
 		const toolbar = toolbarRef.current;
 		return () => {
 			if (toolbar?.contains(toolbar.ownerDocument.activeElement)) {
-				onLeaveRef.current(toolbar);
+				focusTileSelectButton(toolbar, tileId);
 			}
 		};
-	}, []);
+	}, [tileId]);
 	return (
 		<AdminUiScope>
 			<div

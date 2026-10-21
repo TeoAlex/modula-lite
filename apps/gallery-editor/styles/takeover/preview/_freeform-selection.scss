@@ -27,7 +27,7 @@
 		height: 12px;
 		border: 2px solid var(--mod-se-selection);
 		border-radius: 50%;
-		background: #fff;
+		background: var(--mod-se-selection-ink);
 		pointer-events: auto;
 		touch-action: none;
 
@@ -90,20 +90,22 @@
 		}
 	}
 
-	// Under the tile while resizing: 30px below its bottom edge, centred.
+	/*
+	 * Under the tile while resizing: placed at the tile's bottom edge, its own
+	 * bottom 30px below it (canvas `bottom: -30px`), centred. The 11.5px size
+	 * is the canvas badge's, outside the whole-pixel type scale on purpose.
+	 */
 	.modula-freeform-selection__size {
 		position: absolute;
 		z-index: 1000;
-		margin-top: 9px;
 		padding: 2px 7px;
 		border-radius: 4px;
 		background: var(--mod-se-selection);
-		color: #fff;
-		font-family: ui-monospace, Menlo, monospace;
+		color: var(--mod-se-selection-ink);
+		font-family: var(--mod-se-font-mono);
 		font-size: 11.5px;
-		line-height: 17px;
 		white-space: nowrap;
-		transform: translateX(-50%);
+		transform: translate(-50%, calc(30px - 100%));
 		pointer-events: none;
 	}
 
@@ -116,6 +118,7 @@
 		padding: 4px;
 		border-radius: 8px;
 		background: var(--modula-admin-surface);
+		// The canvas toolbar shadow; admin-ui's popover shadow has no hairline.
 		box-shadow: 0 8px 28px rgba(28, 27, 25, 0.18), 0 0 0 1px var(--modula-admin-border);
 		white-space: nowrap;
 

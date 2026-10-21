@@ -9,7 +9,6 @@ import {
 import { __ } from '@wordpress/i18n';
 import { useStore } from 'react-redux';
 import {
-	FREEFORM_COLUMNS,
 	FreeformLayout,
 	FreeformSurface,
 	GalleryPreviewAdminActionsContext,
@@ -20,21 +19,22 @@ import {
 	commitPreviewCatalog,
 	freeformOccurrenceIds,
 	freeformRectangle,
+	freeformSurfaceWidth,
 	isEmbeddedGalleryItemRow,
-	isGalleryPreviewVideoItem,
+	isVideoGalleryItem,
 } from 'gallery-shared/preview';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { commitFreeformStacking } from '../../utils/freeformStacking';
 import {
+	FREEFORM_RESIZE_HANDLES,
 	FREEFORM_TOOLBAR_STACKING,
 	FreeformSelectionFrame,
 	FreeformSelectionToolbar,
 	FreeformSizeBadge,
 } from './FreeformSelection';
 
-const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 function FreeformEditorSurface({
 	items,
 	config,
@@ -246,7 +246,7 @@ function FreeformEditorSurface({
 			tileControls={
 				editable
 					? () =>
-							HANDLES.map((handle) => (
+							FREEFORM_RESIZE_HANDLES.map((handle) => (
 								<span
 									key={handle}
 									data-freeform-resize={handle}
@@ -306,17 +306,18 @@ function SelectedTileToolbar({ storeIndex, item, composition, metrics }) {
 	const isEmbedded = isEmbeddedGalleryItemRow(item);
 	const hasImageFocus =
 		!isEmbedded &&
-		!isGalleryPreviewVideoItem(item, 'freeform') &&
+		!isVideoGalleryItem(item) &&
 		typeof adminActions?.openFocusPoint === 'function';
 	const focusOpen = itemEdit?.view === 'focus';
+	const toggleImageFocus = () => {
+		if (focusOpen) {
+			itemEdit.closeFocus();
+			return;
+		}
+		adminActions.openFocusPoint(storeIndex);
+	};
 	const editImage = hasImageFocus
-		? {
-				expanded: focusOpen,
-				onToggle: () =>
-					focusOpen
-						? itemEdit.closeFocus()
-						: adminActions.openFocusPoint(storeIndex),
-			}
+		? { expanded: focusOpen, onToggle: toggleImageFocus }
 		: null;
 	const stacking = FREEFORM_TOOLBAR_STACKING.map((step) => {
 		const next = changeFreeformStacking(
@@ -335,15 +336,8 @@ function SelectedTileToolbar({ storeIndex, item, composition, metrics }) {
 	return (
 		<FreeformSelectionToolbar
 			rectangle={freeformRectangle(placement, metrics)}
-			surfaceWidth={FREEFORM_COLUMNS * metrics.pitch - metrics.gutterX}
-			onLeave={(toolbar) =>
-				toolbar
-					.closest('.modula-freeform')
-					?.querySelector(
-						`[data-modula-freeform-item="${CSS.escape(placement.id)}"] .modula-gallery-preview-item-admin__select-hit`
-					)
-					?.focus()
-			}
+			surfaceWidth={freeformSurfaceWidth(metrics)}
+			tileId={placement.id}
 			editImage={editImage}
 			stacking={stacking}
 			onRemove={

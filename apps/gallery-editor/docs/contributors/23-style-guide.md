@@ -99,6 +99,13 @@ Nineteen semantic colours. Components reference **only** `--mod-se-*`. Style-kit
 | `--accent-ink`  | `--mod-se-accent-ink`  | `#2E4FE8` | `#93A6FF` | Accent as text                                      |
 | `--accent-soft` | `--mod-se-accent-soft` | `#EDF0FE` | `#21243A` | Current rail item, selection bar, focus ring ground |
 
+### Canvas selection (drawn on photos — same in both themes)
+
+| Token                    | Light     | Dark      | Where                                                         |
+| ------------------------ | --------- | --------- | ------------------------------------------------------------- |
+| `--mod-se-selection`     | `#14937C` | `#14937C` | Freeform selection outline, handle border, size badge fill    |
+| `--mod-se-selection-ink` | `#FFFFFF` | `#FFFFFF` | Freeform handle fill, size badge text                         |
+
 Legacy aliases (keep working during migration):
 
 - `--modula-takeover-accent` → `var(--mod-se-accent)`

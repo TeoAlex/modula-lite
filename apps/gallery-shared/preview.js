@@ -21,11 +21,11 @@ export {
 	FreeformSurface,
 } from './layouts/FreeformLayout';
 export {
-	FREEFORM_COLUMNS,
 	constrainFreeformPlacement,
 	changeFreeformStacking,
 	freeformOccurrenceIds,
 	freeformRectangle,
+	freeformSurfaceWidth,
 	resolveFreeformComposition,
 } from './utils/freeformGeometry';
 export { default as InteractionGridGuide } from './components/InteractionGridGuide';

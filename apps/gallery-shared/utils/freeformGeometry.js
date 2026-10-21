@@ -148,6 +148,13 @@ export function freeformRectangle(placement, metrics) {
 		height: placement.h * metrics.pitch - metrics.gutterY,
 	};
 }
+/**
+ * @param {Object} metrics Cell metrics.
+ * @return {number} Painted width of the 24 columns, without the trailing gutter.
+ */
+export function freeformSurfaceWidth(metrics) {
+	return FREEFORM_COLUMNS * metrics.pitch - metrics.gutterX;
+}
 export function freeformExtent(composition, metrics) {
 	const rows = Math.max(0, ...composition.map((p) => p.y + p.h));
 	return rows ? rows * metrics.pitch - metrics.gutterY : 0;
@@ -167,7 +174,7 @@ export function freeformPaint(composition, metrics, device) {
 			height: freeformExtent(composition, metrics),
 		};
 	}
-	const width = FREEFORM_COLUMNS * metrics.pitch - metrics.gutterX;
+	const width = freeformSurfaceWidth(metrics);
 	let nextTop = 0;
 	const rectangles = composition.map((p) => {
 		const height = (width * p.h) / p.w;
