@@ -17,7 +17,8 @@
 
 	// Its text fields match the menu selects beside them: 4px corners and
 	// control-size text, where the Settings page uses 8px and body text.
-	.modula-admin-text-input,
+	// The colour picker's hex keeps its smaller mono text.
+	.modula-admin-text-input:not(.modula-admin-color__hex),
 	.modula-admin-textarea,
 	.modula-admin-unit-input {
 		border-radius: var(--modula-admin-radius-sm);

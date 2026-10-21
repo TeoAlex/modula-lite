@@ -36,6 +36,10 @@ export const ChevronDownIcon = () => (
 	<StrokeIcon size={12} strokeWidth={1.7} d="M6 9l6 6 6-6" />
 );
 
+export const PlusIcon = () => (
+	<StrokeIcon size={13} strokeWidth={2.5} d="M12 5v14M5 12h14" />
+);
+
 export const SearchIcon = () => (
 	<StrokeIcon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
 );

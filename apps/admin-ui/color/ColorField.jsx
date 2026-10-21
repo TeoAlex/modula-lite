@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button } from '../button/Button';
+import { PlusIcon } from '../icons/icons';
 import { Range } from '../range/Range';
 import { formatColor, normalizeHex, parseColor } from './color';
 
@@ -28,7 +29,8 @@ function colorReadout(parts, value) {
 
 /**
  * A colour setting: a swatch button that opens, under it, preset swatches,
- * a hex field, the browser's colour picker ("Custom") and an opacity slider.
+ * a hex field, the browser's colour picker ("+ Custom") and an opacity
+ * slider under a checkerboard-to-colour bar, its value on the caption line.
  * The value is the stored CSS colour (hex, or rgba() when translucent).
  *
  * The button is named from `label` and the current value; it exposes
@@ -78,6 +80,7 @@ export function ColorField({
 	const hex = parts?.hex ?? '#000000';
 	// Without the slider every pick is opaque, so the value stays hex.
 	const alpha = opacity ? (parts?.alpha ?? 1) : 1;
+	const alphaPercent = Math.round(alpha * 100);
 	const readout = colorReadout(parts, value);
 
 	const pick = (nextHex, nextAlpha = alpha) => {
@@ -189,6 +192,7 @@ export function ColorField({
 						className="modula-admin-color__custom"
 						htmlFor={`${baseId}-custom`}
 					>
+						<PlusIcon />
 						{__('Custom', 'modula-best-grid-gallery')}
 						<input
 							id={`${baseId}-custom`}
@@ -204,18 +208,32 @@ export function ColorField({
 				</div>
 				{opacity ? (
 					<div className="modula-admin-color__opacity">
-						<label
-							className="modula-admin-color__caption"
-							htmlFor={`${baseId}-alpha`}
-						>
-							{__('Opacity', 'modula-best-grid-gallery')}
-						</label>
+						{/* The slider announces the value; the line repeats it for sight. */}
+						<span className="modula-admin-color__opacity-line">
+							<label
+								className="modula-admin-color__caption"
+								htmlFor={`${baseId}-alpha`}
+							>
+								{__('Opacity', 'modula-best-grid-gallery')}
+							</label>
+							<span
+								className="modula-admin-color__opacity-value"
+								aria-hidden="true"
+							>
+								{`${alphaPercent}%`}
+							</span>
+						</span>
+						<span
+							className="modula-admin-color__alpha-bar"
+							style={{ '--modula-admin-color-value': hex }}
+							aria-hidden="true"
+						/>
 						<Range
 							id={`${baseId}-alpha`}
 							min={0}
 							max={100}
 							unit="%"
-							value={Math.round(alpha * 100)}
+							value={alphaPercent}
 							onChange={(percent) => pick(hex, percent / 100)}
 						/>
 					</div>

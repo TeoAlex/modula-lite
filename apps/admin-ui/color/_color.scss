@@ -2,12 +2,16 @@
 
 // The element's `--modula-admin-color-value` painted over a checkerboard, so
 // translucent colours read as such. The checks use the theme's surfaces and
-// follow light and dark.
-@mixin color-fill {
+// follow light and dark. `$fill` is the paint over the checks.
+@mixin color-fill($fill: null) {
 	$color: var(--modula-admin-color-value, transparent);
 	$check: linear-gradient(45deg, var(--modula-admin-border-strong) 25%, transparent 25%, transparent 75%, var(--modula-admin-border-strong) 75%);
+
+	@if not $fill {
+		$fill: linear-gradient($color, $color);
+	}
 	background-color: var(--modula-admin-surface);
-	background-image: linear-gradient($color, $color), $check, $check;
+	background-image: $fill, $check, $check;
 	background-position: 0 0, 0 0, 4px 4px;
 	background-size: auto, 8px 8px, 8px 8px;
 }
@@ -101,16 +105,21 @@
 	gap: 8px;
 }
 
+// The canvas's picker sets its captions and hex value at 12px, a step
+// under the admin-ui caption and mono sizes.
 .modula-admin-color__caption {
 	color: var(--modula-admin-ink-soft);
-	font-size: var(--modula-admin-text-caption);
+	font-size: 12px;
 }
 
-.modula-admin-color__hex {
-	width: 104px;
+// Sized to its seven characters (canvas 96px), not stretched by the row.
+.modula-admin-color .modula-admin-color__hex {
+	flex: 0 0 auto;
+	width: 96px;
 	height: 32px;
+	border-radius: 3px;
 	font-family: var(--modula-admin-font-mono);
-	font-size: var(--modula-admin-text-mono);
+	font-size: 12px;
 	text-transform: uppercase;
 }
 
@@ -120,6 +129,7 @@
 	position: relative;
 	display: flex;
 	align-items: center;
+	gap: 6px;
 	box-sizing: border-box;
 	height: 32px;
 	margin-left: auto;
@@ -154,16 +164,57 @@
 	}
 }
 
-.modula-admin-color__clear {
+// "Inherit" / "No color": a quiet text action under the picker. The canvas
+// draws no such action, so it takes the picker's caption type.
+.modula-admin-color .modula-admin-color__clear {
 	align-self: flex-start;
+	min-height: 0;
+	color: var(--modula-admin-ink-soft);
+	font-size: 12px;
+
+	&:hover:not(:disabled) {
+		color: var(--modula-admin-ink);
+	}
 }
 
+// Canvas: "Opacity" and its value on one line, the checkerboard-to-colour
+// bar under it, then the slider.
 .modula-admin-color__opacity {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 6px;
 
 	.modula-admin-range {
 		width: 100%;
 	}
+
+	// The canvas's 24px slider, pulled 2px into the gap on each side.
+	.modula-admin-range__input {
+		height: 24px;
+		margin-block: -2px;
+	}
+
+	// The value reads on the caption line instead.
+	.modula-admin-range__value {
+		display: none;
+	}
+}
+
+.modula-admin-color__opacity-line {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+}
+
+.modula-admin-color__opacity-value {
+	color: var(--modula-admin-ink-secondary);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.modula-admin-color__alpha-bar {
+	@include color-fill(linear-gradient(90deg, transparent, var(--modula-admin-color-value)));
+	display: block;
+	height: 8px;
+	border-radius: 4px;
 }

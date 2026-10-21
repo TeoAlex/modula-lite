@@ -47,6 +47,25 @@
 	}
 }
 
+// An open colour (canvas `cpOpen`) keeps its trigger right of the label, so
+// the reset dot stays put, and opens the picker under both, across the row.
+// The control's wrappers step aside so the trigger, the picker and anything
+// after them (help) join the row. The picker sits 4px under the row's 52px
+// line and ends 16px above the next row (6px past the row's own spacing).
+// `$control` is the row's control wrapper; the row places the parts.
+@mixin open-color-joins-row($control) {
+
+	#{$control}:has(.modula-admin-color.is-open),
+	#{$control} :has(.modula-admin-color.is-open),
+	.modula-admin-color.is-open {
+		display: contents;
+	}
+
+	.modula-admin-color.is-open > .modula-admin-color__panel {
+		margin-block: $mod-space-6;
+	}
+}
+
 // Redesign settings panel column (400) — hub rows, then "More settings"
 // accordion sections (admin-ui Accordion).
 .modula-settings-panel {
@@ -436,7 +455,8 @@ $settings-panel-scroll-inset: $mod-space-8;
 			max-width: 190px;
 		}
 
-		.modula-admin-text-input {
+		// The colour picker's hex box keeps its own width.
+		.modula-admin-text-input:not(.modula-admin-color__hex) {
 			width: 150px;
 		}
 
@@ -450,11 +470,17 @@ $settings-panel-scroll-inset: $mod-space-8;
 			align-items: flex-end;
 		}
 
-		// An open colour panel takes the whole row under the label.
-		&:has(.modula-admin-color.is-open) .modula-settings-editor__field-control-col {
+		@include open-color-joins-row(".modula-settings-editor__field-control-col");
+
+		.modula-admin-color.is-open > .modula-admin-color__button {
+			grid-column: 2;
+			grid-row: 1;
+			justify-self: end;
+		}
+
+		.modula-admin-color.is-open > .modula-admin-color__panel,
+		.modula-admin-color.is-open ~ * {
 			grid-column: 1 / -1;
-			grid-row: 2;
-			justify-self: stretch;
 		}
 	}
 
@@ -734,9 +760,14 @@ $settings-panel-scroll-inset: $mod-space-8;
 	.is-slider > & {
 		width: 100%;
 	}
+}
 
-	// An open colour panel takes the whole row under the label.
-	.is-row > &:has(.modula-admin-color.is-open) {
+.modula-settings-panel__field-row.is-row {
+
+	@include open-color-joins-row(".modula-settings-panel__field-control");
+
+	.modula-admin-color.is-open > .modula-admin-color__panel,
+	.modula-admin-color.is-open ~ * {
 		flex-basis: 100%;
 	}
 }
