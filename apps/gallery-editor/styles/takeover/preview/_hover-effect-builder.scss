@@ -64,6 +64,24 @@
 	// (8px wrapper padding + overflow-x:hidden on reorder-body clipped the knob).
 	@include range-layout.modula-sidebar-v2-range-control-inline-layout;
 
+	// admin-ui rows as in the item edit panel: 52px, 16px sides, the panel's
+	// 14px label, no dividers. Set on each admin-ui scope, which declares
+	// its own defaults.
+	.modula-admin-ui {
+		--modula-admin-row-min-height: 52px;
+		--modula-admin-row-padding-x: #{$mod-se-gut};
+		--modula-admin-row-padding-y: 0;
+		--modula-admin-row-gap: #{$mod-space-10};
+	}
+
+	.modula-admin-row + .modula-admin-row::before {
+		display: none;
+	}
+
+	.modula-admin-row__label {
+		font-size: var(--modula-admin-text-control);
+	}
+
 	.modula-gallery-takeover__reorder-body--setup {
 		display: flex;
 		flex-direction: column;
@@ -138,16 +156,6 @@
 		width: calc(100% + #{$mod-space-16 * 2});
 	}
 
-	.modula-gallery-takeover__hover-builder-link-fields > .modula-admin-row {
-		padding-left: $mod-space-16;
-		padding-right: $mod-space-16;
-		min-height: 44px;
-
-		&:last-child {
-			border-bottom: none;
-		}
-	}
-
 	.modula-gallery-takeover__hover-builder-link-overlay-help {
 		margin: $mod-space-12 0 0;
 		font-size: 12px;
@@ -170,14 +178,10 @@
 	.modula-gallery-takeover__hover-builder-motion {
 		display: flex;
 		flex-direction: column;
-		gap: $mod-space-12;
 
-		.modula-admin-row__label {
-			font-size: 11px;
-			font-weight: 700;
-			letter-spacing: 0.04em;
-			text-transform: uppercase;
-			color: var(--mod-se-ink-3, var(--mod-se-aux-ink-muted, #{$mod-takeover-text-muted}));
+		// The stacked rows sit in the section body's 16px padding.
+		.modula-admin-ui {
+			--modula-admin-row-padding-x: 0;
 		}
 	}
 

@@ -1,5 +1,6 @@
 /**
- * Hover effects section — preset menu select + Customize opens aux (customize-only).
+ * Hover effects section — a select row (preset menu) with a Customize link
+ * under it that opens the builder in the aux column (customize-only).
  */
 import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -102,65 +103,70 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 				}
 
 				return (
-					<div className="modula-settings-editor__field-row modula-settings-editor__field-row--stacked modula-settings-panel__hover-preset-block">
-						<label
-							className="modula-settings-panel__select-row-label"
-							htmlFor={titleId}
-						>
-							{label}
-						</label>
-						<SelectMenuControl
-							id={titleId}
-							label={label}
-							groups={[{ id: 'default', options }]}
-							value={selectValue}
-							onChange={(nextId) => {
-								const preset = HOVER_BUILDER_PRESETS.find(
-									(p) => p.id === nextId
-								);
-								if (!preset) {
-									return;
-								}
-								const presetIndex =
-									HOVER_BUILDER_PRESETS.indexOf(preset);
-								if (isHoverPresetLocked(presetIndex, config)) {
-									return;
-								}
-								const base =
-									builder && typeof builder === 'object'
-										? builder
-										: {};
-								const nextBuilder = applyHoverPreset(
-									base,
-									preset
-								);
-								form.setFieldValue(
-									'hover.builder',
-									nextBuilder
-								);
-								form.setFieldValue(
-									'hover.dimOverlay',
-									!!nextBuilder.dimOverlay
-								);
-								if (preset.hover) {
-									form.setFieldValue(
-										'hover.hoverColor',
-										preset.hover.hoverColor
+					<div className="modula-settings-editor__field-row modula-settings-editor__field-row--stacked modula-settings-editor__field-row--layout-row">
+						<div className="modula-settings-editor__field-label-col">
+							<label
+								className="modula-settings-editor__field-label"
+								htmlFor={titleId}
+							>
+								{label}
+							</label>
+						</div>
+						<div className="modula-settings-editor__field-control-col">
+							<SelectMenuControl
+								id={titleId}
+								label={label}
+								groups={[{ id: 'default', options }]}
+								value={selectValue}
+								onChange={(nextId) => {
+									const preset = HOVER_BUILDER_PRESETS.find(
+										(p) => p.id === nextId
+									);
+									if (!preset) {
+										return;
+									}
+									const presetIndex =
+										HOVER_BUILDER_PRESETS.indexOf(preset);
+									if (
+										isHoverPresetLocked(presetIndex, config)
+									) {
+										return;
+									}
+									const base =
+										builder && typeof builder === 'object'
+											? builder
+											: {};
+									const nextBuilder = applyHoverPreset(
+										base,
+										preset
 									);
 									form.setFieldValue(
-										'hover.hoverOpacity',
-										preset.hover.hoverOpacity
+										'hover.builder',
+										nextBuilder
 									);
-								}
-								// Fresh preset replaces the customize session.
-								setBuilderPanel(null);
-							}}
-						/>
+									form.setFieldValue(
+										'hover.dimOverlay',
+										!!nextBuilder.dimOverlay
+									);
+									if (preset.hover) {
+										form.setFieldValue(
+											'hover.hoverColor',
+											preset.hover.hoverColor
+										);
+										form.setFieldValue(
+											'hover.hoverOpacity',
+											preset.hover.hoverOpacity
+										);
+									}
+									// Fresh preset replaces the customize session.
+									setBuilderPanel(null);
+								}}
+							/>
+						</div>
 						{showCustomize ? (
 							<div className="modula-settings-panel__hover-preset-actions">
 								<Button
-									variant="ghost"
-									className="modula-settings-panel__hover-preset-customize"
+									variant="link"
 									onClick={() => {
 										setBuilderPanel({
 											kind: 'hoverEffectBuilder',

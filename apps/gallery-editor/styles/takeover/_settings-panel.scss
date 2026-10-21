@@ -129,7 +129,6 @@
 	.modula-settings-editor__field-label,
 	.modula-settings-editor__inline-field-label,
 	.modula-settings-editor__composite-stack-heading,
-	.modula-settings-panel__select-row-label,
 	.modula-settings-panel__toggle-upsell-label {
 		overflow-wrap: anywhere;
 		hyphens: auto;
@@ -138,8 +137,7 @@
 		line-height: 1.35;
 	}
 
-	// The hover preset row's and the locked toggle's own labels.
-	.modula-settings-panel__select-row-label,
+	// The locked toggle's own label.
 	.modula-settings-panel__toggle-upsell-label {
 		margin: 0;
 		color: var(--mod-se-ink);
@@ -817,23 +815,12 @@ $settings-panel-scroll-inset: $mod-space-8;
 	border-bottom: 1px solid var(--mod-se-line);
 }
 
-.modula-settings-panel__hover-preset-block {
-
-	/* Prefer stacked field-row chrome (surface on chrome-2 stage); keep Customize under the Select. */
-	&.modula-settings-editor__field-row--stacked {
-		display: flex;
-		flex-direction: column;
-		align-items: stretch;
-		gap: $mod-space-8;
-	}
-
-	.modula-settings-panel__hover-preset-actions {
-		display: flex;
-		justify-content: flex-end;
-		margin: 0;
-		padding: 0;
-		border: none;
-	}
+// The hover preset row is a `--layout-row` select row; Customize takes the
+// line under it, ending under the select.
+.modula-settings-panel__hover-preset-actions {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	justify-self: end;
 }
 
 .modula-settings-editor__info-callout {
