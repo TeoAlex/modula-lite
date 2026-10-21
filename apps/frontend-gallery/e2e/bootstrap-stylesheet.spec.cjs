@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { openSpacingSlider } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -287,10 +288,7 @@ test('saved editor preview and mixed-page visitor retain layout and the same CSS
 }, testInfo) => {
 	const gallery = catalog.galleries.hiddenTab;
 	await page.goto(gallery.editor);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
-	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
+	const gutter = await openSpacingSlider(page);
 	const nextGutter = Number(await gutter.inputValue()) === 19 ? 21 : 19;
 	const saved = page.waitForResponse(
 		(response) =>
@@ -313,9 +311,7 @@ test('saved editor preview and mixed-page visitor retain layout and the same CSS
 		`${nextGutter}px`
 	);
 	await page.goto(gallery.editor);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
+	await openSpacingSlider(page);
 	await expect(gutter).toHaveValue(String(nextGutter));
 	await expect(page.locator('main .modula-masonry-react')).toHaveCSS(
 		'gap',

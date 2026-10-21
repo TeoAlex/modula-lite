@@ -45,6 +45,11 @@ const SHELL_REGIONS = {
 	railFooter: takeover('sidebar-rail-footer'),
 	appearanceToggle: '.modula-settings-editor__appearance-toggle',
 	settingsColumn: takeover('sidebar-v2-settings-column'),
+	// The gallery panel opens on its section's fields and "More settings"
+	// accordions (ticket 08); the header, title and drill rows remain the
+	// Albums editor's regions.
+	panel: '.modula-settings-panel',
+	panelAccordion: '.modula-settings-panel .modula-admin-accordion__section',
 	panelHeader: '.modula-settings-panel__header',
 	panelTitle: '.modula-settings-panel__title',
 	drillRow:

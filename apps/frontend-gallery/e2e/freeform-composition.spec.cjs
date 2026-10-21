@@ -7,7 +7,10 @@ const {
 	menuSelect,
 	menuSelectOption,
 } = require('./menu-select.cjs');
-const { openSettingsSection } = require('./settings-panel.cjs');
+const {
+	openSettingsSection,
+	openSpacingSlider,
+} = require('./settings-panel.cjs');
 const { openItemEditor, selectedItemToolbar } = require('./item-editor.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -163,8 +166,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 	}));
 	await catalogRows(page, rows);
 	await page.reload();
-	await openSettingsSection(page, 'Layout');
-	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
+	const gutter = await openSpacingSlider(page);
 	const indicator = page.locator('.modula-takeover__topbar-save-status');
 	const tiles = page.locator(
 		'.modula-custom-grid__rgl .react-grid-item:not(.react-grid-placeholder)'
@@ -250,9 +252,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		await page.mouse.up();
 		await itemSave;
 		await expect(indicator).toHaveText(failure);
-		await page
-			.getByRole('button', { name: 'Back to Gallery', exact: true })
-			.click();
+		// The drag only selects the tile (ticket 51); the settings panel stays.
 		await openSettingsSection(page, 'Layout');
 		await gutter.fill('48');
 		await gutter.press('Tab');

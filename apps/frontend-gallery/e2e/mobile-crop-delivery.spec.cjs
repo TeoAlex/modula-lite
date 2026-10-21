@@ -6,8 +6,10 @@ const {
 	menuSelectValue,
 } = require('./menu-select.cjs');
 const {
+	dimensionInput,
 	openPanelAccordion,
 	openSettingsSection,
+	settingSwitch,
 } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
@@ -92,40 +94,31 @@ for (const lazyEnabled of [false, true]) {
 				(s) => s.layout.gridImageSize === 'custom'
 			);
 		}
-		const customWidth = layout.getByRole('spinbutton', {
-			name: 'Width',
-			exact: true,
-		});
+		const customWidth = dimensionInput(layout, 'Width');
 		if ((await customWidth.inputValue()) !== '600')
 			await save(
 				page,
 				() => customWidth.fill('600'),
 				(s) => s.layout.gridImageDimensions.width === 600
 			);
-		const height = layout.getByRole('spinbutton', {
-			name: 'Height',
-			exact: true,
-		});
+		const height = dimensionInput(layout, 'Height');
 		if ((await height.inputValue()) !== '600')
 			await save(
 				page,
 				() => height.fill('600'),
 				(s) => s.layout.gridImageDimensions.height === 600
 			);
-		const crop = layout
-			.locator('.modula-settings-panel__field-row')
-			.filter({ hasText: 'Crop images to fit' })
-			.getByRole('switch');
+		const crop = settingSwitch(layout, 'Crop images to fit');
 		if (!(await crop.isChecked()))
 			await save(
 				page,
 				() => crop.click(),
 				(s) => s.layout.gridImageCrop === true
 			);
-		const lazy = (await openPanelAccordion(layout, 'Speed Up'))
-			.locator('.modula-settings-panel__field-row')
-			.filter({ hasText: 'Load images as people scroll' })
-			.getByRole('switch');
+		const lazy = settingSwitch(
+			await openPanelAccordion(layout, 'Speed Up'),
+			'Load images as people scroll'
+		);
 		if ((await lazy.isChecked()) !== lazyEnabled)
 			await save(
 				page,
@@ -313,10 +306,6 @@ for (const scenario of pro
 			await openSettingsSection(page, 'Layout'),
 			'Speed Up'
 		);
-		const row = (label) =>
-			panel
-				.locator('.modula-settings-panel__field-row')
-				.filter({ has: page.getByText(label, { exact: true }) });
 		if (pro) {
 			const value = scenario.optimized ? 'enabled' : 'disabled';
 			const option = scenario.optimized ? 'On' : 'Off';
@@ -328,7 +317,7 @@ for (const scenario of pro
 					(s) => s.performance.enableOptimization === value
 				);
 		}
-		const lazy = row('Load images as people scroll').getByRole('switch');
+		const lazy = settingSwitch(panel, 'Load images as people scroll');
 		if ((await lazy.isChecked()) !== scenario.lazy)
 			await save(
 				page,

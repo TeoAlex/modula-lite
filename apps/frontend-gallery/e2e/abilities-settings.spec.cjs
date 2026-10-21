@@ -10,6 +10,7 @@ const {
 const {
 	openPanelAccordion,
 	openSettingsSection,
+	openSpacingSlider,
 } = require('./settings-panel.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const runDir = process.env.MODULA_E2E_RUN_DIR;
@@ -66,10 +67,8 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	);
 	expect(nativeOnly.adapter_loaded).toBe(false);
 	await open(page);
-	await openSettingsSection(page, 'Layout');
-	await expect(
-		page.getByRole('spinbutton', { name: 'Value', exact: true })
-	).toHaveValue('23');
+	const gutter = await openSpacingSlider(page);
+	await expect(gutter).toHaveValue('23');
 	const before = await read(page);
 	const savedResponse = page.waitForResponse(
 		(response) =>
@@ -77,12 +76,8 @@ test('native settings persist in the editor and anonymous appearance; real edito
 			response.request().method() !== 'GET' &&
 			response.status() === 200
 	);
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.fill('29');
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.press('Tab');
+	await gutter.fill('29');
+	await gutter.press('Tab');
 	await savedResponse;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
@@ -93,10 +88,8 @@ test('native settings persist in the editor and anonymous appearance; real edito
 		})
 	).toMatchObject({ status: 'conflict', code: 'stale_revision' });
 	await open(page);
-	await openSettingsSection(page, 'Layout');
-	await expect(
-		page.getByRole('spinbutton', { name: 'Value', exact: true })
-	).toHaveValue('29');
+	await openSpacingSlider(page);
+	await expect(gutter).toHaveValue('29');
 	const hoverRegion = await openPanelAccordion(
 		await openSettingsSection(page, 'Motion'),
 		'Hover effects'

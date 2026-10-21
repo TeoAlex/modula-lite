@@ -9,9 +9,11 @@ const {
 const {
 	openPanelAccordion,
 	openSettingsSection,
+	settingSwitch,
 } = require('./settings-panel.cjs');
 
 const OPTIMIZATION = 'Use smaller modern image files';
+const LAZY_LOAD = 'Load images as people scroll';
 const IMAGE_FILE_SIZE = 'Image file size';
 const GALLERY_TYPE = 'Type';
 /** Stored `performance.enableOptimization` → menu option label. */
@@ -29,12 +31,6 @@ async function performancePanel(page, target = gallery) {
 	await page.goto(target.editor);
 	const panel = await openSettingsSection(page, 'Layout');
 	return openPanelAccordion(panel, 'Speed Up');
-}
-
-function field(panel, label) {
-	return panel.locator('.modula-settings-panel__field-row').filter({
-		has: panel.page().getByText(label, { exact: true }),
-	});
 }
 
 async function saveChange(page, change, expected, target = gallery) {
@@ -135,7 +131,7 @@ test('saved SpeedUp policy agrees across initial HTML, bootstrap and mounted ima
 	let panel = await performancePanel(page);
 	if (!pro) {
 		await expect(
-			field(panel, 'Use smaller modern image files')
+			panel.getByText(OPTIMIZATION, { exact: true })
 		).toHaveCount(0);
 		return;
 	}
@@ -146,19 +142,14 @@ test('saved SpeedUp policy agrees across initial HTML, bootstrap and mounted ima
 	);
 	await saveChange(
 		page,
-		() =>
-			field(panel, 'Load images as people scroll')
-				.getByRole('switch')
-				.click(),
+		() => settingSwitch(panel, LAZY_LOAD).click(),
 		(settings) => settings.performance.lazyLoad === false
 	);
 	panel = await performancePanel(page);
 	await expect(menuSelect(panel, OPTIMIZATION)).toHaveAccessibleName(
 		`${OPTIMIZATION}: On`
 	);
-	await expect(
-		field(panel, 'Load images as people scroll').getByRole('switch')
-	).not.toBeChecked();
+	await expect(settingSwitch(panel, LAZY_LOAD)).not.toBeChecked();
 	await expect(page.locator('main .modula-item').first()).toBeVisible();
 	await testInfo.attach('reopened-preview-images', {
 		body: JSON.stringify(await imageState(page.locator('main')), null, 2),
@@ -490,9 +481,7 @@ test('saved lazy loading and disabled optimization retain responsive origin deli
 				}
 			}
 		}
-		const lazy = field(panel, 'Load images as people scroll').getByRole(
-			'switch'
-		);
+		const lazy = settingSwitch(panel, LAZY_LOAD);
 		if ((await lazy.isChecked()) !== scenario.lazy) {
 			await saveChange(
 				page,
@@ -501,9 +490,9 @@ test('saved lazy loading and disabled optimization retain responsive origin deli
 			);
 		}
 		panel = await performancePanel(page);
-		await expect(
-			field(panel, 'Load images as people scroll').getByRole('switch')
-		).toBeChecked({ checked: scenario.lazy });
+		await expect(settingSwitch(panel, LAZY_LOAD)).toBeChecked({
+			checked: scenario.lazy,
+		});
 		if (pro) {
 			await expect(menuSelect(panel, OPTIMIZATION)).toHaveAccessibleName(
 				`${OPTIMIZATION}: ${OPTIMIZATION_LABELS[scenario.enabled]}`

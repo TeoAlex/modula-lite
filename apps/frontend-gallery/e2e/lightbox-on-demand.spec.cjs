@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { openSpacingSlider } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -328,10 +329,7 @@ test('lightbox settings save and reopen, and the preview releases focus for furt
 	await layout.press('Enter');
 	await expect(preview).toHaveCount(0);
 	await expect(layout).toBeFocused();
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
-	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
+	const gutter = await openSpacingSlider(page);
 	const starting = await gutter.inputValue();
 	const next = starting === '20' ? '24' : '20';
 	await gutter.fill(next);

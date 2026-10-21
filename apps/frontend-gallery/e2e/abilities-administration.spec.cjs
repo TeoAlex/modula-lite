@@ -1,5 +1,6 @@
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
+const { openSpacingSlider } = require('./settings-panel.cjs');
 const fs = require('fs');
 const path = require('path');
 const dir = process.env.MODULA_E2E_RUN_DIR;
@@ -248,9 +249,7 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 			)
 		).items.map((row) => row.id)
 	).toEqual(expectedIds);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
+	const gutter = await openSpacingSlider(page);
 	const saved = page.waitForResponse(
 		(r) =>
 			r
@@ -259,12 +258,8 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 			r.request().method() !== 'GET' &&
 			r.status() === 200
 	);
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.fill('27');
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.press('Tab');
+	await gutter.fill('27');
+	await gutter.press('Tab');
 	await saved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')

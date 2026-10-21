@@ -6,7 +6,11 @@ const {
 	menuSelect,
 	menuSelectOption,
 } = require('./menu-select.cjs');
-const { openSettingsSection, settingsPanel } = require('./settings-panel.cjs');
+const {
+	openSettingsSection,
+	settingSlider,
+	settingsPanel,
+} = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -74,6 +78,10 @@ async function columns(page, count) {
 		'Columns',
 		`${count} columns`
 	);
+}
+
+function spacing(page) {
+	return settingSlider(settingsPanel(page), 'Spacing');
 }
 
 async function expectColumns(page, count) {
@@ -190,9 +198,7 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 }, testInfo) => {
 	await openLayout(page);
 	await expectColumns(page, scenario.startingColumns);
-	await expect(
-		page.getByRole('spinbutton', { name: 'Value', exact: true })
-	).toHaveValue(String(scenario.startingGutter));
+	await expect(spacing(page)).toHaveValue(String(scenario.startingGutter));
 	const initialColumns = scenario.savedColumns;
 	const saved = settingsResponse(page);
 	await columns(page, initialColumns);
@@ -236,12 +242,8 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	// Takeover retries on the next edit. Retain the failed column change while editing spacing.
 	const gutter = scenario.retryGutter;
 	const retried = settingsResponse(page);
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.fill(String(gutter));
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.press('Tab');
+	await spacing(page).fill(String(gutter));
+	await spacing(page).press('Tab');
 	const response = await retried;
 	const persisted = await response.json();
 	expect(persisted.layout.gridType).toBe(String(rejectedColumns));
@@ -256,9 +258,7 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	);
 	await openLayout(page);
 	await expectColumns(page, rejectedColumns);
-	await expect(
-		page.getByRole('spinbutton', { name: 'Value', exact: true })
-	).toHaveValue(String(gutter));
+	await expect(spacing(page)).toHaveValue(String(gutter));
 	await expectPaint(page.locator('main'), rejectedColumns);
 	await evidence.capture(page, 'editor-reopened');
 	await checkVisitors(evidence, rejectedColumns, gutter);

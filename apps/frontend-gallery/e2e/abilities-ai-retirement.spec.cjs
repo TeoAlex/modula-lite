@@ -35,9 +35,10 @@ test('website Generate still reaches the existing handler and its localhost refu
 			.getByRole('button', { name: 'Select image to edit', exact: true })
 			.first()
 	);
-	const generate = page.locator(
-		'.modula-gallery-item-edit-panel__ai-toolbar button'
-	);
+	const generate = page.getByRole('button', {
+		name: 'Generate metadata with AI',
+		exact: true,
+	});
 	await expect(generate).toBeEnabled();
 	const responsePromise = page.waitForResponse(
 		(response) =>

@@ -2,6 +2,8 @@
 // buttons switch the section shown in the `complementary` landmark named
 // "Settings". "More settings" groups are accordions whose panels are not
 // landmarks, so they are reached through the toggle's `aria-controls`.
+// Find rows' controls through the helpers below rather than row classes,
+// which differ by row kind (a toggle with an upsell foot is a stacked row).
 const { escapeRegExp } = require('./menu-select.cjs');
 
 /**
@@ -42,4 +44,62 @@ async function openPanelAccordion(panel, title) {
 	return panel.locator(`[id="${id}"]`);
 }
 
-module.exports = { settingsPanel, openSettingsSection, openPanelAccordion };
+/**
+ * @param {import('@playwright/test').Locator} scope
+ * @param {string}                             label Row label; toggles carry it as their name.
+ * @return {import('@playwright/test').Locator} The setting's switch.
+ */
+function settingSwitch(scope, label) {
+	return scope.getByRole('switch', { name: label, exact: true });
+}
+
+/**
+ * A labelled row names its slider. A row with device tabs ("Spacing") names
+ * only its device switch, so its slider is found through that row; the
+ * switch starts on Desktop.
+ *
+ * @param {import('@playwright/test').Locator} scope
+ * @param {string}                             label Row label or device-switch name.
+ * @return {import('@playwright/test').Locator} The setting's slider.
+ */
+function settingSlider(scope, label) {
+	const deviceRowSlider = scope
+		.locator('.modula-settings-editor__field-row--device-tabs')
+		.filter({
+			has: scope.page().getByRole('group', { name: label, exact: true }),
+		})
+		.getByRole('slider');
+	return scope
+		.getByRole('slider', { name: label, exact: true })
+		.or(deviceRowSlider);
+}
+
+/**
+ * The first box of a width × height row also takes the row's label
+ * ("Custom dimensions Width"), so each box is found by its own label.
+ *
+ * @param {import('@playwright/test').Locator} scope
+ * @param {'Width'|'Height'}                   dimension
+ * @return {import('@playwright/test').Locator} The number box.
+ */
+function dimensionInput(scope, dimension) {
+	return scope.getByLabel(dimension, { exact: true });
+}
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<import('@playwright/test').Locator>} Layout's desktop Spacing (gutter) slider.
+ */
+async function openSpacingSlider(page) {
+	return settingSlider(await openSettingsSection(page, 'Layout'), 'Spacing');
+}
+
+module.exports = {
+	settingsPanel,
+	openSettingsSection,
+	openPanelAccordion,
+	settingSwitch,
+	settingSlider,
+	dimensionInput,
+	openSpacingSlider,
+};

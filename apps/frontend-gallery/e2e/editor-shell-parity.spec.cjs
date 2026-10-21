@@ -108,7 +108,9 @@ for (const appearance of APPEARANCES) {
 			'statusTrigger',
 			'rail',
 			'railFooter',
-			'panelHeader',
+			'settingsColumn',
+			'panel',
+			'panelAccordion',
 			'toolbar',
 			'deviceSwitch',
 			'addSplit',
@@ -194,8 +196,9 @@ test('Editor shell parity: gallery top bar behavior and copy', async ({
 	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 	await openEditor(page, gallery.editor, 'light');
 
+	// The link reads "Back" (maintainer's decision); its name keeps the target.
 	const back = page.getByRole('link', { name: 'Back to Galleries' });
-	await expect(back).toContainText('Galleries');
+	await expect(back).toHaveText('Back');
 	expect(new URL(await back.getAttribute('href')).search).toContain(
 		'post_type=modula-gallery'
 	);
@@ -264,9 +267,10 @@ test('Editor shell parity: Add opens the Add media dialog', async ({
 		dialog.getByRole('searchbox', { name: 'Search media' })
 	).toBeVisible();
 	await expect(dialog.getByRole('combobox', { name: 'Date' })).toBeVisible();
-	await expect(
-		dialog.getByRole('combobox', { name: 'Folder' })
-	).toBeVisible();
+	// Folders has not launched, so the dialog has no folder filter (ticket 19).
+	await expect(dialog.getByRole('combobox', { name: 'Folder' })).toHaveCount(
+		0
+	);
 	await expect(
 		dialog.getByRole('button', { name: 'Add images', exact: true })
 	).toBeDisabled();
