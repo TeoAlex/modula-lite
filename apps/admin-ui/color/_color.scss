@@ -1,5 +1,9 @@
 @use '../styles/mixins';
 
+// The canvas's picker sets its captions, hex value, opacity value and clear
+// action at 12px, a step under the admin-ui caption and mono sizes.
+$picker-text: 12px;
+
 // The element's `--modula-admin-color-value` painted over a checkerboard, so
 // translucent colours read as such. The checks use the theme's surfaces and
 // follow light and dark. `$fill` is the paint over the checks.
@@ -105,11 +109,9 @@
 	gap: 8px;
 }
 
-// The canvas's picker sets its captions and hex value at 12px, a step
-// under the admin-ui caption and mono sizes.
 .modula-admin-color__caption {
 	color: var(--modula-admin-ink-soft);
-	font-size: 12px;
+	font-size: $picker-text;
 }
 
 // Sized to its seven characters (canvas 96px), not stretched by the row.
@@ -119,7 +121,7 @@
 	height: 32px;
 	border-radius: 3px;
 	font-family: var(--modula-admin-font-mono);
-	font-size: 12px;
+	font-size: $picker-text;
 	text-transform: uppercase;
 }
 
@@ -170,7 +172,7 @@
 	align-self: flex-start;
 	min-height: 0;
 	color: var(--modula-admin-ink-soft);
-	font-size: 12px;
+	font-size: $picker-text;
 
 	&:hover:not(:disabled) {
 		color: var(--modula-admin-ink);
@@ -208,7 +210,7 @@
 
 .modula-admin-color__opacity-value {
 	color: var(--modula-admin-ink-secondary);
-	font-size: 12px;
+	font-size: $picker-text;
 	font-variant-numeric: tabular-nums;
 }
 
