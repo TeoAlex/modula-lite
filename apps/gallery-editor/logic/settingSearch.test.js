@@ -182,25 +182,33 @@ describe('index', () => {
 
 	// An action whose button repeats its label shows the button alone
 	// (tickets 45, 46); search reads the field label.
+	// Values make each row visible; Remove watermark shows with Watermark off.
 	it.each([
-		['remove watermark', 'watermark.watermarkRemoveWatermark', {}],
+		[
+			'remove watermark',
+			'watermark.watermarkRemoveWatermark',
+			{},
+			'Protect',
+		],
 		[
 			'watermark images',
 			'watermark.watermarkApplyToExistingImages',
 			{ watermark: { enableWatermark: '1' } },
+			'Protect › Watermark',
 		],
 		[
 			'manage photos',
 			'instagram.managePhotos',
 			{ general: { type: 'instagram' } },
+			'Instagram',
 		],
-	])('finds "%s", drawn as its button only', (query, path, values) => {
+	])('finds "%s", drawn as its button only', (query, path, values, where) => {
 		expect(getEnrichedFieldByGroupedPath(path).field).toEqual(
 			expect.objectContaining({ editorHideRowLabel: true })
 		);
 		// Label matches come first; descriptions may match other settings.
 		expect(find(query, values, PRO)[0]).toEqual(
-			expect.objectContaining({ anchor: path })
+			expect.objectContaining({ anchor: path, where })
 		);
 	});
 
