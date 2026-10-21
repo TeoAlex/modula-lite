@@ -1,6 +1,7 @@
 /**
  * One bordered group of an item edit panel (canvas "Edit image"): the file,
- * the text, the link, the filters…
+ * the text, the link, the filters… The hover builder column uses the same
+ * cards for its layer, linking, motion and JSON groups.
  */
 
 /**

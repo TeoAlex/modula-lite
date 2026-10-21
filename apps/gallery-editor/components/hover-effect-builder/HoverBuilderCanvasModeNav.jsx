@@ -1,9 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { Segmented } from 'admin-ui';
-import { AdminUiScope } from 'editor-shell';
 
 /**
- * Build / Preview canvas toggle — style-kit Segmented (same as Presets / Customize).
+ * Build / Preview canvas toggle — admin-ui Segmented (same as Presets / Customize),
+ * in the builder column's admin-ui scope.
  *
  * @param {{
  *   buildMode: boolean,
@@ -20,30 +20,28 @@ export default function HoverBuilderCanvasModeNav({
 
 	return (
 		<div className="modula-gallery-takeover__hover-builder-mode-nav modula-gallery-takeover__hover-builder-mode-nav--canvas">
-			<AdminUiScope>
-				<Segmented
-					aria-label={__(
-						'Build or preview hover on the sample tile',
-						'modula-best-grid-gallery'
-					)}
-					options={[
-						{
-							value: 'build',
-							label: __('Build', 'modula-best-grid-gallery'),
-						},
-						{
-							value: 'preview',
-							label: __('Preview', 'modula-best-grid-gallery'),
-						},
-					]}
-					value={value}
-					onChange={(next) => {
-						setBuilderViewMode(
-							next === 'preview' ? 'preview' : 'build'
-						);
-					}}
-				/>
-			</AdminUiScope>
+			<Segmented
+				aria-label={__(
+					'Build or preview hover on the sample tile',
+					'modula-best-grid-gallery'
+				)}
+				options={[
+					{
+						value: 'build',
+						label: __('Build', 'modula-best-grid-gallery'),
+					},
+					{
+						value: 'preview',
+						label: __('Preview', 'modula-best-grid-gallery'),
+					},
+				]}
+				value={value}
+				onChange={(next) => {
+					setBuilderViewMode(
+						next === 'preview' ? 'preview' : 'build'
+					);
+				}}
+			/>
 		</div>
 	);
 }

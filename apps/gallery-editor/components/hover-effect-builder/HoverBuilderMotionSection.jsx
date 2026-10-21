@@ -1,7 +1,7 @@
 import { useId } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Range, SettingsRow } from 'admin-ui';
-import { AdminUiScope } from 'editor-shell';
+import { Chip, Range, SettingsRow } from 'admin-ui';
+import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
 import SelectMenuControl from '../field/SelectMenuControl';
 import { FieldValidationError } from '../form-field-auxiliary/shared';
 
@@ -76,9 +76,10 @@ function motionSectionHeading(target) {
 }
 
 /**
- * A menu select under its label, like every select in the panel (ticket 21).
- * The trigger is a button, which a `<label>` cannot name, so the label is a
- * span and the menu select names itself.
+ * A menu select under its label: the panel's column row, since the builder
+ * column is too narrow for a select beside these labels. The trigger is a
+ * button, which a `<label>` cannot name, so the label is a span and the menu
+ * select names itself.
  *
  * @param {Object}                              props
  * @param {string}                              props.id
@@ -102,7 +103,8 @@ function MotionSelectField({ id, label, value, options, onChange }) {
 }
 
 /**
- * A timing slider under its label.
+ * A timing slider as the panel draws one: label and value box on one line,
+ * the slider under them.
  *
  * @param {Object}   props
  * @param {string}   props.id
@@ -115,16 +117,18 @@ function MotionSelectField({ id, label, value, options, onChange }) {
  */
 function MotionRangeField({ id, label, value, onChange, min, max, step }) {
 	return (
-		<SettingsRow label={label} controlId={id} stacked>
-			<Range
-				id={id}
-				value={value}
-				onChange={onChange}
-				min={min}
-				max={max}
-				step={step}
-			/>
-		</SettingsRow>
+		<div className="modula-gallery-takeover__hover-builder-range-row">
+			<SettingsRow label={label} controlId={id}>
+				<Range
+					id={id}
+					value={value}
+					onChange={onChange}
+					min={min}
+					max={max}
+					step={step}
+				/>
+			</SettingsRow>
+		</div>
 	);
 }
 
@@ -150,7 +154,7 @@ export default function HoverBuilderMotionSection({
 	const staggerFieldId = useId();
 
 	return (
-		<section className="modula-gallery-takeover__reorder-setup-block">
+		<ItemEditCard title={motionSectionHeading(selectedTarget)}>
 			<form.Field name="hover.builder">
 				{(builderField) => {
 					const builder =
@@ -287,183 +291,163 @@ export default function HoverBuilderMotionSection({
 
 					return (
 						<>
-							<h3 className="modula-gallery-takeover__reorder-setup-title">
-								{motionSectionHeading(selectedTarget)}
-							</h3>
-							<div className="modula-gallery-takeover__reorder-setup-body">
-								<p className="modula-gallery-takeover__hover-builder-layer-help">
-									{__(
-										'When linked layers are selected, changing entrance animation updates the whole linked group.',
+							<p className="modula-gallery-takeover__hover-builder-help">
+								{__(
+									'When linked layers are selected, changing entrance animation updates the whole linked group.',
+									'modula-best-grid-gallery'
+								)}
+							</p>
+							{groupedMotionTarget ? (
+								<div className="modula-gallery-takeover__hover-builder-chips">
+									<Chip>
+										{sprintf(
+											/* translators: %d: number of linked layers */
+											__(
+												'Applies to %d linked layers',
+												'modula-best-grid-gallery'
+											),
+											linkedSlots.length
+										)}
+									</Chip>
+								</div>
+							) : null}
+							<div className="modula-gallery-takeover__hover-builder-motion">
+								<MotionSelectField
+									id={presetFieldId}
+									label={sprintf(
+										/* translators: %s: selected layer name */
+										__(
+											'Preset for %s',
+											'modula-best-grid-gallery'
+										),
+										selectedTargetLabel
+									)}
+									value={currentValue}
+									options={motionOptions}
+									onChange={applyMotionValue}
+								/>
+								{selectedTarget === 'card' ? (
+									<>
+										<MotionSelectField
+											id={graphicFieldId}
+											label={__(
+												'Graphic element',
+												'modula-best-grid-gallery'
+											)}
+											value={
+												builder.graphicElement || 'none'
+											}
+											options={GRAPHIC_OPTIONS}
+											onChange={(next) =>
+												builderField.handleChange({
+													...builder,
+													graphicElement:
+														next || 'none',
+												})
+											}
+										/>
+										<MotionSelectField
+											id={graphicVisibilityFieldId}
+											label={__(
+												'Graphic visibility',
+												'modula-best-grid-gallery'
+											)}
+											value={
+												builder.graphicVisibility ||
+												'on-hover'
+											}
+											options={GRAPHIC_VISIBILITY_OPTIONS}
+											onChange={(next) =>
+												builderField.handleChange({
+													...builder,
+													graphicVisibility:
+														next === 'always'
+															? 'always'
+															: 'on-hover',
+												})
+											}
+										/>
+									</>
+								) : (
+									<MotionSelectField
+										id={visibilityFieldId}
+										label={__(
+											'Layer visibility',
+											'modula-best-grid-gallery'
+										)}
+										value={visibilityValue}
+										options={VISIBILITY_OPTIONS}
+										onChange={applyVisibilityValue}
+									/>
+								)}
+								<MotionRangeField
+									id={durationFieldId}
+									label={__(
+										'Duration (ms)',
 										'modula-best-grid-gallery'
 									)}
-								</p>
-								<div className="modula-gallery-takeover__hover-builder-motion modula-settings-editor__inline-field-control">
-									{groupedMotionTarget ? (
-										<div className="modula-gallery-takeover__hover-builder-motion-badge-wrap">
-											<span className="modula-gallery-takeover__hover-builder-inline-badge">
-												{sprintf(
-													/* translators: %d: number of linked layers */
-													__(
-														'Applies to %d linked layers',
-														'modula-best-grid-gallery'
-													),
-													linkedSlots.length
-												)}
-											</span>
-										</div>
-									) : null}
-									<AdminUiScope>
-										<MotionSelectField
-											id={presetFieldId}
-											label={sprintf(
-												/* translators: %s: selected layer name */
-												__(
-													'Preset for %s',
-													'modula-best-grid-gallery'
-												),
-												selectedTargetLabel
-											)}
-											value={currentValue}
-											options={motionOptions}
-											onChange={applyMotionValue}
-										/>
-										{selectedTarget === 'card' ? (
-											<>
-												<MotionSelectField
-													id={graphicFieldId}
-													label={__(
-														'Graphic element',
-														'modula-best-grid-gallery'
-													)}
-													value={
-														builder.graphicElement ||
-														'none'
-													}
-													options={GRAPHIC_OPTIONS}
-													onChange={(next) =>
-														builderField.handleChange(
-															{
-																...builder,
-																graphicElement:
-																	next ||
-																	'none',
-															}
-														)
-													}
-												/>
-												<MotionSelectField
-													id={
-														graphicVisibilityFieldId
-													}
-													label={__(
-														'Graphic visibility',
-														'modula-best-grid-gallery'
-													)}
-													value={
-														builder.graphicVisibility ||
-														'on-hover'
-													}
-													options={
-														GRAPHIC_VISIBILITY_OPTIONS
-													}
-													onChange={(next) =>
-														builderField.handleChange(
-															{
-																...builder,
-																graphicVisibility:
-																	next ===
-																	'always'
-																		? 'always'
-																		: 'on-hover',
-															}
-														)
-													}
-												/>
-											</>
-										) : (
-											<MotionSelectField
-												id={visibilityFieldId}
-												label={__(
-													'Layer visibility',
-													'modula-best-grid-gallery'
-												)}
-												value={visibilityValue}
-												options={VISIBILITY_OPTIONS}
-												onChange={applyVisibilityValue}
-											/>
+									value={durationValue}
+									onChange={(next) =>
+										applyTimingValue(
+											'Duration',
+											next,
+											120,
+											1200,
+											280
+										)
+									}
+									min={120}
+									max={1200}
+									step={10}
+								/>
+								<MotionRangeField
+									id={delayFieldId}
+									label={__(
+										'Base delay (ms)',
+										'modula-best-grid-gallery'
+									)}
+									value={delayValue}
+									onChange={(next) =>
+										applyTimingValue(
+											'Delay',
+											next,
+											0,
+											600,
+											0
+										)
+									}
+									min={0}
+									max={600}
+									step={10}
+								/>
+								{isCardTarget ? null : (
+									<MotionRangeField
+										id={staggerFieldId}
+										label={__(
+											'Layer stagger (ms)',
+											'modula-best-grid-gallery'
 										)}
-										<MotionRangeField
-											id={durationFieldId}
-											label={__(
-												'Duration (ms)',
-												'modula-best-grid-gallery'
-											)}
-											value={durationValue}
-											onChange={(next) =>
-												applyTimingValue(
-													'Duration',
-													next,
-													120,
-													1200,
-													280
-												)
-											}
-											min={120}
-											max={1200}
-											step={10}
-										/>
-										<MotionRangeField
-											id={delayFieldId}
-											label={__(
-												'Base delay (ms)',
-												'modula-best-grid-gallery'
-											)}
-											value={delayValue}
-											onChange={(next) =>
-												applyTimingValue(
-													'Delay',
-													next,
-													0,
-													600,
-													0
-												)
-											}
-											min={0}
-											max={600}
-											step={10}
-										/>
-										{isCardTarget ? null : (
-											<MotionRangeField
-												id={staggerFieldId}
-												label={__(
-													'Layer stagger (ms)',
-													'modula-best-grid-gallery'
-												)}
-												value={staggerValue}
-												onChange={(next) =>
-													applyTimingValue(
-														'Stagger',
-														next,
-														0,
-														300,
-														45
-													)
-												}
-												min={0}
-												max={300}
-												step={5}
-											/>
-										)}
-									</AdminUiScope>
-									<FieldValidationError
-										fieldApi={builderField}
+										value={staggerValue}
+										onChange={(next) =>
+											applyTimingValue(
+												'Stagger',
+												next,
+												0,
+												300,
+												45
+											)
+										}
+										min={0}
+										max={300}
+										step={5}
 									/>
-								</div>
+								)}
+								<FieldValidationError fieldApi={builderField} />
 							</div>
 						</>
 					);
 				}}
 			</form.Field>
-		</section>
+		</ItemEditCard>
 	);
 }

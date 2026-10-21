@@ -187,6 +187,18 @@ function settingUpsell(setting, extensionSlug, editor) {
 }
 
 /**
+ * The Lite upsell of a Pro core feature that has no schema field (the hover
+ * builder's Customize): Pro core's plan from the catalog.
+ *
+ * @param {{ needsProMessage: string, pricingUrl?: string }} setting
+ * @param {Object}                                          editor  Editor config.
+ * @return {LiteUpsell|null} The upsell, or null without a message or in Pro.
+ */
+export function resolveProCoreUpsell(setting, editor) {
+	return editor.isPro ? null : settingUpsell(setting, '', editor);
+}
+
+/**
  * The Lite upsell of a schema field: its `editorLightboxLiteUpsell` (a
  * setting) or `editorGalleryTypeUpsell` (gallery types, whose plan depends on
  * the type: `resolveLockedOptionUpsell`). Pro shows the extension upsells

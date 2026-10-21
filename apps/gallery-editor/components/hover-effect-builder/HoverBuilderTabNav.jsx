@@ -1,6 +1,5 @@
 import { __ } from '@wordpress/i18n';
 import { Segmented } from 'admin-ui';
-import { AdminUiScope } from 'editor-shell';
 
 /**
  * @param {{
@@ -18,38 +17,33 @@ export default function HoverBuilderTabNav({
 }) {
 	return (
 		<div className="modula-gallery-takeover__hover-builder-mode-nav">
-			<AdminUiScope>
-				<Segmented
-					aria-label={__(
-						'Hover builder mode',
-						'modula-best-grid-gallery'
-					)}
-					options={[
-						{
-							value: 'presets',
-							label: __('Presets', 'modula-best-grid-gallery'),
-						},
-						{
-							value: 'customize',
-							label: customizeTabEnabled
-								? __('Customize', 'modula-best-grid-gallery')
-								: __(
-										'Customize (Pro)',
-										'modula-best-grid-gallery'
-									),
-							disabled: !customizeTabEnabled,
-						},
-					]}
-					value={activeTab}
-					onChange={(next) => {
-						if (next === 'customize') {
-							onSelectCustomize();
-							return;
-						}
-						onSelectPresets();
-					}}
-				/>
-			</AdminUiScope>
+			<Segmented
+				aria-label={__(
+					'Hover builder mode',
+					'modula-best-grid-gallery'
+				)}
+				options={[
+					{
+						value: 'presets',
+						label: __('Presets', 'modula-best-grid-gallery'),
+					},
+					{
+						value: 'customize',
+						label: customizeTabEnabled
+							? __('Customize', 'modula-best-grid-gallery')
+							: __('Customize (Pro)', 'modula-best-grid-gallery'),
+						disabled: !customizeTabEnabled,
+					},
+				]}
+				value={activeTab}
+				onChange={(next) => {
+					if (next === 'customize') {
+						onSelectCustomize();
+						return;
+					}
+					onSelectPresets();
+				}}
+			/>
 		</div>
 	);
 }

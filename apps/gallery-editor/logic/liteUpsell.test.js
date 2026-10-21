@@ -16,6 +16,7 @@ import {
 	resolveCategoryLiteLock,
 	resolveLiteUpsell,
 	resolveLockedOptionUpsell,
+	resolveProCoreUpsell,
 } from './liteUpsell';
 import { resolveOmitControlInLite } from './proGateLock';
 
@@ -403,5 +404,27 @@ describe('Lite Lightbox tab', () => {
 				)
 			).toBe(false);
 		}
+	});
+});
+
+describe('Pro core upsell outside the schema (hover builder Customize)', () => {
+	const setting = {
+		needsProMessage: 'Unlock full hover customization.',
+		pricingUrl: 'https://wp-modula.com/pricing/?utm_campaign=hover-effects',
+	};
+
+	it("sells Pro core's plan from the catalog, on the given link", () => {
+		const upsell = resolveProCoreUpsell(setting, LITE);
+
+		expect(upsell.message).toBe('Unlock full hover customization.');
+		expect(upsell.plan).toEqual({ slug: 'starter', label: 'Starter' });
+		expect(upsell.ctaLabel).toBe('Get Starter');
+		expect(upsell.href).toContain('utm_campaign=hover-effects');
+		expect(upsell.href).toContain('utm_content=v3');
+		expect(upsell.guarantee).toBe('14-day money-back guarantee');
+	});
+
+	it('has none in Pro', () => {
+		expect(resolveProCoreUpsell(setting, PRO)).toBeNull();
 	});
 });

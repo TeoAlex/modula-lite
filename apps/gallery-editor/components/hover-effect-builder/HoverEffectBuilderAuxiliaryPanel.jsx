@@ -18,7 +18,9 @@ import HoverBuilderCanvasModeNav from './HoverBuilderCanvasModeNav';
 import HoverBuilderPresetsPanel from './HoverBuilderPresetsPanel';
 import HoverBuilderCustomizePanel from './HoverBuilderCustomizePanel';
 import HoverBuilderBelowImageNotice from './HoverBuilderBelowImageNotice';
-import { appendQuery, withV3Utm } from 'gallery-shared/utils/withV3Utm';
+import { appendQuery } from 'gallery-shared/utils/withV3Utm';
+import { AdminUiScope } from 'editor-shell';
+import { resolveProCoreUpsell } from '../../logic/liteUpsell';
 
 const OVERLAY_SLOT_IDS = ['title', 'caption', 'social'];
 
@@ -150,13 +152,21 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 
 	const isPro = Boolean(config?.isPro);
 	const { customizeTabEnabled } = getHoverBuilderEntitlements(config);
-	const upgradeUrl = withV3Utm(
-		typeof config?.upgradeUrl === 'string' && config.upgradeUrl !== ''
-			? appendQuery(
-					config.upgradeUrl,
-					'utm_source=upsell&utm_medium=gallery-editor&utm_campaign=hover-effects'
-				)
-			: 'https://wp-modula.com/pricing/?utm_source=upsell&utm_medium=gallery-editor&utm_campaign=hover-effects'
+	const liteUpsell = resolveProCoreUpsell(
+		{
+			needsProMessage: __(
+				'Install and activate Modula Pro to unlock full hover customization and advanced controls.',
+				'modula-best-grid-gallery'
+			),
+			pricingUrl: appendQuery(
+				typeof config?.upgradeUrl === 'string' &&
+					config.upgradeUrl !== ''
+					? config.upgradeUrl
+					: 'https://wp-modula.com/pricing/',
+				'utm_source=upsell&utm_medium=gallery-editor&utm_campaign=hover-effects'
+			),
+		},
+		config
 	);
 
 	const showCustomizeContent = customizeOnly || activeTab === 'customize';
@@ -195,111 +205,127 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 					? Number(hover.hoverOpacity)
 					: 50;
 
+				// One admin-ui scope for the whole column: the auxiliary column
+				// sits outside the sidebar's, and the cards take its tokens.
 				return (
-					<div
-						className="modula-gallery-takeover__reorder-panel modula-gallery-takeover__reorder-panel--setup modula-gallery-takeover__reorder-panel--hover-builder"
-						role="region"
-						aria-label={__(
-							'Hover effect builder',
-							'modula-best-grid-gallery'
-						)}
-					>
-						<div className="modula-gallery-takeover__reorder-body modula-gallery-takeover__reorder-body--setup">
-							<HoverBuilderBelowImageNotice
-								captions={captions}
-								galleryType={galleryType}
-								compact
-								className="modula-gallery-takeover__hover-builder-below-image-notice--sidebar"
-							/>
-							{!customizeOnly ? (
-								<HoverBuilderTabNav
-									activeTab={activeTab}
-									customizeTabEnabled={customizeTabEnabled}
-									onSelectPresets={() => {
-										setActiveTab('presets');
-										if (showCanvasChrome) {
-											setBuilderViewMode('preview');
-										}
-									}}
-									onSelectCustomize={() => {
-										if (customizeTabEnabled) {
-											setActiveTab('customize');
-											setBuilderViewMode('build');
-										}
-									}}
+					<AdminUiScope>
+						<div
+							className="modula-gallery-takeover__reorder-panel modula-gallery-takeover__reorder-panel--hover-builder"
+							role="region"
+							aria-label={__(
+								'Hover effect builder',
+								'modula-best-grid-gallery'
+							)}
+						>
+							<div className="modula-gallery-takeover__reorder-body modula-gallery-takeover__hover-builder-body">
+								<HoverBuilderBelowImageNotice
+									captions={captions}
+									galleryType={galleryType}
+									compact
+									className="modula-gallery-takeover__hover-builder-below-image-notice--sidebar"
 								/>
-							) : null}
-							{showCanvasChrome &&
-							showCustomizeContent &&
-							(customizeOnly || customizeTabEnabled) ? (
-								<>
-									<HoverBuilderCanvasModeNav
-										buildMode={buildMode}
-										previewMode={previewMode}
-										setBuilderViewMode={setBuilderViewMode}
+								{!customizeOnly ? (
+									<HoverBuilderTabNav
+										activeTab={activeTab}
+										customizeTabEnabled={
+											customizeTabEnabled
+										}
+										onSelectPresets={() => {
+											setActiveTab('presets');
+											if (showCanvasChrome) {
+												setBuilderViewMode('preview');
+											}
+										}}
+										onSelectCustomize={() => {
+											if (customizeTabEnabled) {
+												setActiveTab('customize');
+												setBuilderViewMode('build');
+											}
+										}}
 									/>
-									{previewMode ? (
-										<p className="modula-gallery-takeover__hover-builder-canvas-hint">
-											{__(
-												'Switch to Build to edit layers, motion, and preset import.',
-												'modula-best-grid-gallery'
-											)}
-										</p>
-									) : null}
-								</>
-							) : null}
-							{showPresetsContent ? (
-								<HoverBuilderPresetsPanel
-									form={form}
-									isPro={isPro}
-								/>
-							) : null}
-							{showCustomizeContent ? (
-								<HoverBuilderCustomizePanel
-									form={form}
-									isPro={isPro}
-									upgradeUrl={upgradeUrl}
-									buildMode={buildMode}
-									selectedTarget={selectedTarget}
-									selectedTargetLabel={selectedTargetLabel}
-									setSelectedTarget={setSelectedTarget}
-									linkedOverlaySlots={linkedOverlaySlots}
-									linkedOverlaySlotIds={linkedOverlaySlotIds}
-									isSlotLinked={isSlotLinked}
-									toggleLinkedSlot={toggleLinkedSlot}
-									selectAllLinkedSlots={selectAllLinkedSlots}
-									clearLinkedSlots={clearLinkedSlots}
-									slotLabels={slotLabels}
-									targetRows={targetRows.map((row) => {
-										if (
-											!captionBelowImage ||
-											(row.id !== 'title' &&
-												row.id !== 'caption')
-										) {
-											return row;
-										}
-										return {
-											...row,
-											disabled: true,
-											hint:
-												row.belowImageHint ||
-												__(
-													'Rendered below image',
+								) : null}
+								{showCanvasChrome &&
+								showCustomizeContent &&
+								(customizeOnly || customizeTabEnabled) ? (
+									<>
+										<HoverBuilderCanvasModeNav
+											buildMode={buildMode}
+											previewMode={previewMode}
+											setBuilderViewMode={
+												setBuilderViewMode
+											}
+										/>
+										{previewMode ? (
+											<p className="modula-gallery-takeover__hover-builder-hint">
+												{__(
+													'Switch to Build to edit layers, motion, and preset import.',
 													'modula-best-grid-gallery'
-												),
-										};
-									})}
-									captionBelowImage={captionBelowImage}
-									showTitleSlot={showTitleSlot}
-									showCaptionSlot={showCaptionSlot}
-									showSocialSlot={showSocialSlot}
-									currentBuilder={currentBuilder}
-									currentHoverColor={currentHoverColor}
-									currentHoverOpacity={currentHoverOpacity}
-								/>
-							) : null}
+												)}
+											</p>
+										) : null}
+									</>
+								) : null}
+								{showPresetsContent ? (
+									<HoverBuilderPresetsPanel
+										form={form}
+										isPro={isPro}
+									/>
+								) : null}
+								{showCustomizeContent ? (
+									<HoverBuilderCustomizePanel
+										form={form}
+										isPro={isPro}
+										liteUpsell={liteUpsell}
+										buildMode={buildMode}
+										selectedTarget={selectedTarget}
+										selectedTargetLabel={
+											selectedTargetLabel
+										}
+										setSelectedTarget={setSelectedTarget}
+										linkedOverlaySlots={linkedOverlaySlots}
+										linkedOverlaySlotIds={
+											linkedOverlaySlotIds
+										}
+										isSlotLinked={isSlotLinked}
+										toggleLinkedSlot={toggleLinkedSlot}
+										selectAllLinkedSlots={
+											selectAllLinkedSlots
+										}
+										clearLinkedSlots={clearLinkedSlots}
+										slotLabels={slotLabels}
+										targetRows={targetRows.map((row) => {
+											if (
+												!captionBelowImage ||
+												(row.id !== 'title' &&
+													row.id !== 'caption')
+											) {
+												return row;
+											}
+											return {
+												...row,
+												disabled: true,
+												hint:
+													row.belowImageHint ||
+													__(
+														'Rendered below image',
+														'modula-best-grid-gallery'
+													),
+											};
+										})}
+										captionBelowImage={captionBelowImage}
+										showTitleSlot={showTitleSlot}
+										showCaptionSlot={showCaptionSlot}
+										showSocialSlot={showSocialSlot}
+										currentBuilder={currentBuilder}
+										currentHoverColor={currentHoverColor}
+										currentHoverOpacity={
+											currentHoverOpacity
+										}
+									/>
+								) : null}
+							</div>
 						</div>
-					</div>
+					</AdminUiScope>
 				);
 			}}
 		</form.Subscribe>

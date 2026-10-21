@@ -1,24 +1,13 @@
 @use '../variables' as *;
+@use 'panel-mixins' as *;
 
 // Item edit panels (canvas "Edit image"): bordered cards in the settings
 // panel's column, then "More settings" (the settings panel's accordion
 // classes). Colours come from admin-ui tokens; the panel sits in the
 // sidebar's admin-ui scope.
 .modula-gallery-item-edit-panel {
-	// Card rows: 52px, 16px sides, no dividers (canvas).
-	--modula-admin-row-min-height: 52px;
-	--modula-admin-row-padding-x: #{$mod-se-gut};
-	--modula-admin-row-padding-y: 0;
-	--modula-admin-row-gap: #{$mod-space-10};
-	--modula-admin-button-height: 32px;
 
-	.modula-admin-row + .modula-admin-row::before {
-		display: none;
-	}
-
-	.modula-admin-row__label {
-		font-size: var(--modula-admin-text-control);
-	}
+	@include column-admin-rows;
 
 	.modula-admin-row__help {
 		padding-bottom: $mod-space-10;
