@@ -4837,9 +4837,11 @@ return array(
 				'editorLabel'             => 'Watermark images',
 				'editorControl'           =>
 				array(
-					'kind'        => 'actionButton',
-					'action'      => 'apply_watermark',
-					'buttonLabel' => 'Watermark images',
+					'kind'         => 'actionButton',
+					'action'       => 'apply_watermark',
+					'buttonLabel'  => 'Watermark images',
+					// The button names the row (ticket 46).
+					'hideRowLabel' => true,
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
@@ -5362,9 +5364,11 @@ return array(
 				'editorLabel'             => 'Manage photos',
 				'editorControl'           =>
 				array(
-					'kind'        => 'actionButton',
-					'action'      => 'instagram_manage_photos',
-					'buttonLabel' => 'Manage photos',
+					'kind'         => 'actionButton',
+					'action'       => 'instagram_manage_photos',
+					'buttonLabel'  => 'Manage photos',
+					// The button names the row (ticket 46).
+					'hideRowLabel' => true,
 				),
 				'editorPresentationOnly'  => true,
 				'editorSidebarNestedOnly' => true,

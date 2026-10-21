@@ -180,16 +180,28 @@ describe('index', () => {
 		]);
 	});
 
-	// The row shows the button alone (ticket 45); search reads the field label.
-	it('finds an action drawn as its button only', () => {
-		const path = 'watermark.watermarkRemoveWatermark';
-
+	// An action whose button repeats its label shows the button alone
+	// (tickets 45, 46); search reads the field label.
+	it.each([
+		['remove watermark', 'watermark.watermarkRemoveWatermark', {}],
+		[
+			'watermark images',
+			'watermark.watermarkApplyToExistingImages',
+			{ watermark: { enableWatermark: '1' } },
+		],
+		[
+			'manage photos',
+			'instagram.managePhotos',
+			{ general: { type: 'instagram' } },
+		],
+	])('finds "%s", drawn as its button only', (query, path, values) => {
 		expect(getEnrichedFieldByGroupedPath(path).field).toEqual(
 			expect.objectContaining({ editorHideRowLabel: true })
 		);
-		expect(find('remove watermark', {}, PRO)).toEqual([
-			expect.objectContaining({ anchor: path, where: 'Protect' }),
-		]);
+		// Label matches come first; descriptions may match other settings.
+		expect(find(query, values, PRO)[0]).toEqual(
+			expect.objectContaining({ anchor: path })
+		);
 	});
 
 	it('finds the Zoom on hover toggle, which has no field of its own', () => {
