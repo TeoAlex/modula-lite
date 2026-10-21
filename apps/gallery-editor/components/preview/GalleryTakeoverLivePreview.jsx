@@ -21,11 +21,9 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
 import { useWatermarkPreviewSelection } from '../../context/WatermarkPreviewSelectionContext';
 import { useGalleryPreviewTileSelection } from '../../context/GalleryPreviewTileSelectionContext';
-import GalleryTakeoverPreviewChrome from './GalleryTakeoverPreviewChrome';
 import GalleryTakeoverPreviewEmptyState from './GalleryTakeoverPreviewEmptyState';
 import GallerySelectionGrid from './selection-grid/GallerySelectionGrid';
 import { galleryHasPreviewContent } from './galleryPreviewContent';
-import GalleryTakeoverPreviewUploadDropZone from './GalleryTakeoverPreviewUploadDropZone';
 import { useGalleryTakeoverLivePreviewController } from '../../hooks/useGalleryTakeoverLivePreviewController';
 import { PreviewItemPersistProvider } from '../../context/PreviewItemPersistContext';
 import HoverEffectBuilderCard from '../hover-effect-builder/HoverEffectBuilderCard';
@@ -67,7 +65,6 @@ const EDITOR_LAYOUTS = { ...EAGER_LAYOUTS, freeform: FreeformEditorLayout };
  *   filtersPreviewActive?: boolean,
  *   paginationPreviewActive?: boolean,
  *   postTitle?: string,
- *   showChrome?: boolean,
  * }} props
  */
 export default function GalleryTakeoverLivePreview({
@@ -79,7 +76,6 @@ export default function GalleryTakeoverLivePreview({
 	filtersPreviewActive = false,
 	paginationPreviewActive = false,
 	postTitle = '',
-	showChrome = true,
 }) {
 	const {
 		data: bootstrap,
@@ -152,7 +148,6 @@ export default function GalleryTakeoverLivePreview({
 					filtersPreviewActive={filtersPreviewActive}
 					paginationPreviewActive={paginationPreviewActive}
 					postTitle={postTitle}
-					showChrome={showChrome}
 				/>
 			)}
 		</form.Subscribe>
@@ -171,7 +166,6 @@ export default function GalleryTakeoverLivePreview({
  *   filtersPreviewActive: boolean,
  *   paginationPreviewActive: boolean,
  *   postTitle: string,
- *   showChrome: boolean,
  * }} props
  */
 function GalleryTakeoverLivePreviewMounted({
@@ -185,7 +179,6 @@ function GalleryTakeoverLivePreviewMounted({
 	filtersPreviewActive,
 	paginationPreviewActive,
 	postTitle,
-	showChrome,
 }) {
 	const previewBodyRef = useRef(/** @type {HTMLDivElement|null} */ (null));
 	const [artboardInnerWidth, setArtboardInnerWidth] = useState(0);
@@ -218,13 +211,6 @@ function GalleryTakeoverLivePreviewMounted({
 		galleryWidthOverflow,
 		previewItemPersistApi,
 		previewAdminValue,
-		dropZoneError,
-		dismissDropZoneError,
-		startZoneDisplay,
-		endZoneDisplay,
-		dropZoneInteractive,
-		handleDropZoneFiles,
-		runPreviewItemMutation,
 	} = useGalleryTakeoverLivePreviewController({
 		galleryId,
 		bootstrap,
@@ -324,14 +310,6 @@ function GalleryTakeoverLivePreviewMounted({
 
 	return (
 		<div className="modula-gallery-takeover__live-preview modula modula-gallery modula-gallery-modern modula-gallery-initialized modula-gallery-chrome-ready">
-			{showChrome ? (
-				<GalleryTakeoverPreviewChrome
-					galleryType={galleryType}
-					galleryId={galleryId}
-					previewViewport={previewViewport}
-					runPreviewItemMutation={runPreviewItemMutation}
-				/>
-			) : null}
 			<GalleryPreviewAdminActionsContext.Provider
 				value={previewAdminValueWithExtras}
 			>
@@ -359,18 +337,6 @@ function GalleryTakeoverLivePreviewMounted({
 							: ''
 					}`}
 				>
-					{dropZoneError ? (
-						<AdminUiScope>
-							<Notice
-								className="modula-gallery-takeover__live-preview-dropzone-notice"
-								tone="error"
-								role="alert"
-								onDismiss={dismissDropZoneError}
-							>
-								{dropZoneError}
-							</Notice>
-						</AdminUiScope>
-					) : null}
 					{isSelectingTiles && hasPreviewContent ? (
 						<GallerySelectionGrid />
 					) : isHoverBuilderPreview ? (
@@ -417,18 +383,6 @@ function GalleryTakeoverLivePreviewMounted({
 						/>
 					) : (
 						<>
-							{showChrome ? (
-								<GalleryTakeoverPreviewUploadDropZone
-									placement="start"
-									status={startZoneDisplay.status}
-									uploadCurrent={startZoneDisplay.current}
-									uploadTotal={startZoneDisplay.total}
-									interactive={dropZoneInteractive}
-									onFilesSelected={(files) =>
-										void handleDropZoneFiles('start', files)
-									}
-								/>
-							) : null}
 							{galleryWidthOverflow ? (
 								<AdminUiScope>
 									<Notice
@@ -480,18 +434,6 @@ function GalleryTakeoverLivePreviewMounted({
 									</Provider>
 								</PreviewItemPersistProvider>
 							</div>
-							{showChrome ? (
-								<GalleryTakeoverPreviewUploadDropZone
-									placement="end"
-									status={endZoneDisplay.status}
-									uploadCurrent={endZoneDisplay.current}
-									uploadTotal={endZoneDisplay.total}
-									interactive={dropZoneInteractive}
-									onFilesSelected={(files) =>
-										void handleDropZoneFiles('end', files)
-									}
-								/>
-							) : null}
 						</>
 					)}
 				</div>

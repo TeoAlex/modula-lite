@@ -7,7 +7,6 @@ import {
 	getContentBlockGoogleFontPresetKeys,
 	normalizeBlockBackgroundImageId,
 } from 'gallery-shared/preview';
-import '../../styles/takeover/preview/_image-metadata-modal.scss';
 import '../../styles/takeover/preview/_content-block-edit.scss';
 import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';

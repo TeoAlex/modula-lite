@@ -2,10 +2,8 @@
  * State, effects, and admin callbacks for the takeover live preview mounted body.
  */
 import { useCallback, useRef } from '@wordpress/element';
-import { useInvalidateGalleryBootstrap } from './useInvalidateGalleryBootstrap';
 import { useTakeoverPreviewStore } from './takeover-live-preview/useTakeoverPreviewStore';
 import { usePreviewPersistCoordinator } from './takeover-live-preview/usePreviewPersistCoordinator';
-import { usePreviewUploadDropZones } from './takeover-live-preview/usePreviewUploadDropZones';
 import { usePreviewItemModals } from './takeover-live-preview/usePreviewItemModals';
 import { usePreviewItemAdminActions } from './takeover-live-preview/usePreviewItemAdminActions';
 import { useCustomGridPaginationLayoutEffect } from './takeover-live-preview/useCustomGridPaginationLayoutEffect';
@@ -137,21 +135,6 @@ export function useGalleryTakeoverLivePreviewController({
 			schedulePersistPreviewItems,
 		});
 
-	const invalidateBootstrap = useInvalidateGalleryBootstrap(galleryId);
-
-	const {
-		dropZoneError,
-		dismissDropZoneError,
-		startZoneDisplay,
-		endZoneDisplay,
-		dropZoneInteractive,
-		handleDropZoneFiles,
-	} = usePreviewUploadDropZones({
-		galleryId,
-		runPreviewItemMutation,
-		invalidateBootstrap,
-	});
-
 	const previewItemPersistApi = {
 		runPersistTaskWithDeferredRefresh,
 		flushPreviewItemsPersistNow,
@@ -173,12 +156,5 @@ export function useGalleryTakeoverLivePreviewController({
 		setContentBlockEdit,
 		handleSaveContentBlock,
 		previewAdminValue,
-		runPreviewItemMutation,
-		dropZoneError,
-		dismissDropZoneError,
-		startZoneDisplay,
-		endZoneDisplay,
-		dropZoneInteractive,
-		handleDropZoneFiles,
 	};
 }

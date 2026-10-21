@@ -167,7 +167,6 @@ export default function GalleryTakeoverShell() {
 							lightboxPreviewActive={lightboxPreviewActive}
 							filtersPreviewActive={filtersPreviewActive}
 							paginationPreviewActive={paginationPreviewActive}
-							showChrome={false}
 						/>
 					}
 				>

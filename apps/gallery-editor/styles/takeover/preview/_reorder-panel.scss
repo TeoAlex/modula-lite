@@ -170,8 +170,7 @@
 }
 
 /* Optional middle column: domain panels fill the shell's AuxiliaryPanel */
-.modula-takeover__aux-panel>.modula-gallery-takeover__reorder-panel,
-.modula-gallery-takeover__aux-panel>.modula-gallery-takeover__reorder-panel {
+.modula-takeover__aux-panel>.modula-gallery-takeover__reorder-panel {
 	flex: 1;
 	min-height: 0;
 }

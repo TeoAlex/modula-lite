@@ -19,7 +19,6 @@ export { default as CanvasToolbarActionButton } from './canvas/CanvasToolbarActi
 export { default as AddSplit } from './canvas/AddSplit';
 export { default as CanvasEmptyState } from './canvas/CanvasEmptyState';
 export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
-export { AuxiliaryPanelHead } from './layout/AuxiliaryPanel';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
 export { useTakeoverToast } from './toast/TakeoverToast';
 export { default as AppearanceToggle } from './appearance/AppearanceToggle';
