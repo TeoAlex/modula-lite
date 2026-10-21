@@ -18,10 +18,15 @@ export function useModalDialog(open, onCancel, focusInitial) {
 	// reported back as a cancel.
 	const closingRef = useRef(false);
 	const focusInitialRef = useRef(focusInitial);
+	const openRef = useRef(open);
 
 	useEffect(() => {
 		focusInitialRef.current = focusInitial;
 	}, [focusInitial]);
+
+	useEffect(() => {
+		openRef.current = open;
+	}, [open]);
 
 	useEffect(() => {
 		if (!open) {
@@ -44,10 +49,21 @@ export function useModalDialog(open, onCancel, focusInitial) {
 	}, [open]);
 
 	const onClose = () => {
-		// Escape closed it natively: tell the caller.
-		if (!closingRef.current) {
-			onCancel();
+		if (closingRef.current) {
+			return;
 		}
+		// Escape closed it natively: tell the caller.
+		onCancel();
+		// The browser ignores a second preventDefault() on Escape without a
+		// user gesture between them, so a caller that is busy can see its
+		// dialog closed while it keeps `open`: show it again.
+		window.requestAnimationFrame(() => {
+			const dialog = dialogRef.current;
+			if (openRef.current && dialog?.isConnected && !dialog.open) {
+				dialog.showModal();
+				focusInitialRef.current(dialog);
+			}
+		});
 	};
 
 	return { dialogRef, onClose };

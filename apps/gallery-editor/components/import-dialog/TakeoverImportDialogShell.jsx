@@ -52,7 +52,7 @@ export default function TakeoverImportDialogShell({
 			onClose={onRequestClose}
 			size={modalSize}
 			title={title}
-			subtitle={subtitle || null}
+			subtitle={subtitle}
 			className={shellClassName}
 			bodyClassName={innerClasses}
 			bodyOverflow="auto"
