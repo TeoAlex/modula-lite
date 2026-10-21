@@ -168,7 +168,8 @@ function modula_docs_requirements_note($def)
 	if (! empty($def['editorRequiresPro'])) {
 		$notes[] = 'Requires **Modula Pro**.';
 	}
-	if (isset($def['editorShowInLite']) && false === $def['editorShowInLite'] && empty($notes)) {
+	// Same rule as the editor and Abilities: hidden in Lite, or shown there as an upsell only.
+	if (empty($notes) && null !== \Modula\V2\Abilities\Field_Requirements::for_field($def)) {
 		$notes[] = 'Part of a premium plan or add-on.';
 	}
 	return implode(' ', $notes);

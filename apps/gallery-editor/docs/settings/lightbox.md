@@ -108,6 +108,8 @@ Applies when the lightbox shows the title, the caption, or both.
 
 ### Enable lightbox zoom
 
+Part of a premium plan or add-on.
+
 Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
@@ -199,6 +201,8 @@ Part of a premium plan or add-on.
 Color of the tint outside the lens while zooming.
 
 ### Enable slideshow
+
+Part of a premium plan or add-on.
 
 Turns the lightbox into a slideshow so images advance in place.
 
@@ -439,6 +443,8 @@ Magnifies when the pointer rests on the image. When off, zoom still needs enable
 
 ### Show shooting data
 
+Part of a premium plan or add-on.
+
 Shows camera metadata in the lightbox for supported images.
 
 **On:** Visitors see or can use this feature.
@@ -528,6 +534,8 @@ Show shooting data is off, so nothing here is shown in the lightbox.
 ## Photo links
 
 ### Give each photo its own link
+
+Part of a premium plan or add-on.
 
 Turns this on or off for your gallery.
 

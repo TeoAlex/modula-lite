@@ -8,6 +8,8 @@ Let clients pick their favourite images.
 
 ## Client proofing
 
+Part of a premium plan or add-on.
+
 Enables client selection and approval flows for this gallery.
 
 **On:** Visitors see or can use this feature.

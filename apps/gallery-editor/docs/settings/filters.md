@@ -12,6 +12,8 @@ Manage filter labels, appearance, and mobile behavior.
 
 ### Filters
 
+Part of a premium plan or add-on.
+
 List the filter names visitors will see (for example Wedding, Reception). Add the same tags to each image under its metadata.
 
 ---

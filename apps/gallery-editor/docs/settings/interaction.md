@@ -8,6 +8,8 @@ Configure downloads, social sharing, and visitor comments.
 
 ## Enable download
 
+Part of a premium plan or add-on.
+
 Allows visitors to download images you permit. Configure sizes and buttons below.
 
 **On:** Visitors see or can use this feature.
@@ -99,6 +101,8 @@ Part of a premium plan or add-on.
 ---
 
 ## Enable comments
+
+Part of a premium plan or add-on.
 
 Turns the comments feature on for this gallery.
 

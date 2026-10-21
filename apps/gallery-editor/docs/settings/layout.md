@@ -853,6 +853,8 @@ Split large galleries into pages, or load more images as visitors scroll.
 
 *Hidden for Slider, Story, Parallax masonry, and Video galleries.*
 
+Part of a premium plan or add-on.
+
 Splits the gallery into pages instead of showing every image at once.
 
 **On:** The gallery is split into pages (or uses load more / infinite scroll if those are enabled).

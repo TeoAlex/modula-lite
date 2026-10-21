@@ -10,7 +10,9 @@ jest.mock('gallery-shared/preview', () => ({}));
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
+import { isFieldVisible } from './fieldVisibility';
 import { resolveCategoryLiteLock, resolveLiteUpsell } from './liteUpsell';
+import { resolveOmitControlInLite } from './proGateLock';
 
 const LITE = { isPro: false, upgradeUrl: 'https://wp-modula.com/pricing/' };
 const PRO = { ...LITE, isPro: true, extensionEntitlements: {} };
@@ -110,5 +112,58 @@ describe('Lite upsell copy', () => {
 			resolveLiteUpsell(schemaOf('pagination.enablePagination'), PRO)
 		).toBeNull();
 		expect(resolveLiteUpsell(schemaOf('general.width'), LITE)).toBeNull();
+	});
+});
+
+describe('Lite Lightbox tab', () => {
+	const PRO_LIGHTBOX_SETTINGS = [
+		'lightbox.openOn',
+		'lightbox.loop',
+		'lightbox.backgroundColor',
+		'lightbox.transitionEffect',
+		'lightbox.showTitle',
+		'lightbox.showCaption',
+		'lightbox.showThumbnails',
+	];
+
+	it.each(PRO_LIGHTBOX_SETTINGS)(
+		'locks %s in Lite behind the lightbox hub upsell',
+		(path) => {
+			const schema = schemaOf(path);
+
+			expect(isFieldVisible({ groupedPath: path, schema }, {})).toBe(
+				true
+			);
+			expect(resolveOmitControlInLite(schema, LITE)).toBe(true);
+			expect(resolveLiteUpsell(schema, LITE)).toEqual(
+				resolveLiteUpsell(schemaOf('lightbox.lightbox'), LITE)
+			);
+			expect(resolveOmitControlInLite(schema, PRO)).toBe(false);
+		}
+	);
+
+	it('keeps the arrows free and hides the dependents of locked settings', () => {
+		const parentsOn = {
+			lightbox: {
+				showTitle: true,
+				showCaption: true,
+				showThumbnails: true,
+			},
+		};
+
+		expect(
+			resolveOmitControlInLite(schemaOf('lightbox.showNavigation'), LITE)
+		).toBe(false);
+		for (const path of [
+			'lightbox.captionPosition',
+			'lightbox.thumbsPosition',
+		]) {
+			expect(
+				isFieldVisible(
+					{ groupedPath: path, schema: schemaOf(path) },
+					parentsOn
+				)
+			).toBe(false);
+		}
 	});
 });

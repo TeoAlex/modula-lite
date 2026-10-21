@@ -7,6 +7,14 @@
  * @package Modula
  */
 
+// One upsell for the lightbox hub and the Pro lightbox settings Lite shows locked (ticket 37).
+$modula_lightbox_lite_upsell = array(
+	'needsProMessage'    => 'Modula Pro unlocks the rest of the lightbox—open rules, titles and captions, toolbar controls, transitions and animations, thumbnails, fullscreen, appearance, social sharing, and more. Lite still includes basic prev/next arrows and touch navigation.',
+	'compareUrl'         => 'https://wp-modula.com/free-vs-pro/?utm_source=modula-lite&utm_medium=settings-editor-lightbox&utm_campaign=upsell&utm_term=lite-vs-pro&utm_content=v3',
+	'freeVsPremiumLabel' => 'Free vs Premium',
+	'getPremiumLabel'    => 'Get Premium!',
+);
+
 return array(
 	'$schema'                      => 'https://json-schema.org/draft/2020-12/schema',
 	'$id'                          => 'modula-gallery-settings-v2',
@@ -518,13 +526,7 @@ return array(
 					'fancybox'            => 'Open in lightbox',
 					'lightbox-prefer-url' => 'Lightbox, or link when set',
 				),
-				'editorLightboxLiteUpsell' =>
-				array(
-					'needsProMessage'    => 'Modula Pro unlocks the rest of the lightbox—open rules, titles and captions, toolbar controls, transitions and animations, thumbnails, fullscreen, appearance, social sharing, and more. Lite still includes basic prev/next arrows and touch navigation.',
-					'compareUrl'         => 'https://wp-modula.com/free-vs-pro/?utm_source=modula-lite&utm_medium=settings-editor-lightbox&utm_campaign=upsell&utm_term=lite-vs-pro&utm_content=v3',
-					'freeVsPremiumLabel' => 'Free vs Premium',
-					'getPremiumLabel'    => 'Get Premium!',
-				),
+				'editorLightboxLiteUpsell' => $modula_lightbox_lite_upsell,
 			),
 			'clickNotLightboxHint' =>
 			array(
@@ -549,17 +551,19 @@ return array(
 			),
 			'openOn'               =>
 			array(
-				'editorShowInLite' => false,
-				'type'             => 'string',
-				'enum'             =>
+				'editorShowInLite'         => true,
+				'editorOmitControlInLite'  => true,
+				'editorLightboxLiteUpsell' => $modula_lightbox_lite_upsell,
+				'type'                     => 'string',
+				'enum'                     =>
 				array(
 					0 => 'both',
 					1 => 'desktop',
 					2 => 'mobile',
 				),
-				'default'          => 'both',
-				'editorLabel'      => 'Open lightbox on',
-				'enumOptionLabels' =>
+				'default'                  => 'both',
+				'editorLabel'              => 'Open lightbox on',
+				'enumOptionLabels'         =>
 				array(
 					'both'    => 'All devices',
 					'desktop' => 'Desktop only',
@@ -588,24 +592,30 @@ return array(
 			),
 			'loop'                 =>
 			array(
-				'editorShowInLite' => false,
-				'type'             => 'boolean',
-				'default'          => false,
-				'editorLabel'      => 'Loop images',
+				'editorShowInLite'         => true,
+				'editorOmitControlInLite'  => true,
+				'editorLightboxLiteUpsell' => $modula_lightbox_lite_upsell,
+				'type'                     => 'boolean',
+				'default'                  => false,
+				'editorLabel'              => 'Loop images',
 			),
 			'showTitle'            =>
 			array(
-				'editorShowInLite' => false,
-				'type'             => 'boolean',
-				'default'          => false,
-				'editorLabel'      => 'Show title',
+				'editorShowInLite'         => true,
+				'editorOmitControlInLite'  => true,
+				'editorLightboxLiteUpsell' => $modula_lightbox_lite_upsell,
+				'type'                     => 'boolean',
+				'default'                  => false,
+				'editorLabel'              => 'Show title',
 			),
 			'showCaption'          =>
 			array(
-				'editorShowInLite' => false,
-				'type'             => 'boolean',
-				'default'          => true,
-				'editorLabel'      => 'Show caption',
+				'editorShowInLite'         => true,
+				'editorOmitControlInLite'  => true,
+				'editorLightboxLiteUpsell' => $modula_lightbox_lite_upsell,
+				'type'                     => 'boolean',
+				'default'                  => true,
+				'editorLabel'              => 'Show caption',
 			),
 			'captionPosition'      =>
 			array(
@@ -825,25 +835,27 @@ return array(
 			),
 			'transitionEffect'     =>
 			array(
-				'editorShowInLite' => false,
-				'type'             => 'string',
-				'enum'             =>
+				'editorShowInLite'         => true,
+				'editorOmitControlInLite'  => true,
+				'editorLightboxLiteUpsell' => $modula_lightbox_lite_upsell,
+				'type'                     => 'string',
+				'enum'                     =>
 				array(
 					0 => 'fade',
 					1 => 'crossfade',
 					2 => 'slide',
 					3 => 'classic',
 				),
-				'default'          => 'fade',
-				'editorLabel'      => 'How one image becomes the next',
-				'enumOptionLabels' =>
+				'default'                  => 'fade',
+				'editorLabel'              => 'How one image becomes the next',
+				'enumOptionLabels'         =>
 				array(
 					'fade'      => 'Fade',
 					'crossfade' => 'Crossfade',
 					'slide'     => 'Slide',
 					'classic'   => 'Classic',
 				),
-				'editorControl'    =>
+				'editorControl'            =>
 				array(
 					'kind' => 'segmentedEnum',
 				),
@@ -865,19 +877,23 @@ return array(
 			),
 			'showThumbnails'       =>
 			array(
-				'editorShowInLite' => false,
-				'type'             => 'boolean',
-				'default'          => false,
-				'description'      => 'Show the thumbnail strip when the lightbox opens (legacy key: thumbsAutoStart).',
-				'editorLabel'      => 'Show thumbnail strip',
+				'editorShowInLite'         => true,
+				'editorOmitControlInLite'  => true,
+				'editorLightboxLiteUpsell' => $modula_lightbox_lite_upsell,
+				'type'                     => 'boolean',
+				'default'                  => false,
+				'description'              => 'Show the thumbnail strip when the lightbox opens (legacy key: thumbsAutoStart).',
+				'editorLabel'              => 'Show thumbnail strip',
 			),
 			'backgroundColor'      =>
 			array(
-				'editorShowInLite'  => false,
-				'type'              => 'string',
-				'default'           => 'rgba(30,30,30,.9)',
-				'editorLabel'       => 'Background color',
-				'editorDescription' => 'Solid color behind the image in the lightbox. Use transparency to control how much of the page shows through.',
+				'editorShowInLite'         => true,
+				'editorOmitControlInLite'  => true,
+				'editorLightboxLiteUpsell' => $modula_lightbox_lite_upsell,
+				'type'                     => 'string',
+				'default'                  => 'rgba(30,30,30,.9)',
+				'editorLabel'              => 'Background color',
+				'editorDescription'        => 'Solid color behind the image in the lightbox. Use transparency to control how much of the page shows through.',
 			),
 			'thumbsPosition'       =>
 			array(

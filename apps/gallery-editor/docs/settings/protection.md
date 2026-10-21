@@ -10,6 +10,8 @@ Watermark, password protection, licensing, and image guardian.
 
 Hide the gallery until the correct password is entered.
 
+Part of a premium plan or add-on.
+
 Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
@@ -37,6 +39,8 @@ Message shown above the password form.
 ## Watermark
 
 Burn text or a logo into gallery image files.
+
+Part of a premium plan or add-on.
 
 Turns watermarking on for this gallery. Images can be watermarked only while it is on.
 
@@ -230,6 +234,8 @@ Hiding the address serves every image through PHP, which is slower and skips you
 ## Image licensing
 
 ### License
+
+Part of a premium plan or add-on.
 
 Creative Commons or all-rights-reserved for this gallery.
 

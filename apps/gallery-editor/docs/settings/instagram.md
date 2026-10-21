@@ -14,6 +14,8 @@ Part of a premium plan or add-on.
 
 ## Auto-update from Instagram
 
+Part of a premium plan or add-on.
+
 When connected, Modula refreshes this gallery about every 6 hours.
 
 **On:** Visitors see or can use this feature.
