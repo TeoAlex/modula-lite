@@ -312,7 +312,7 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 		await page.mouse.up();
 		await held.received;
 		const afterA = await rects(tiles);
-		const handle = tiles.first().locator('[data-freeform-resize="se"]');
+		const handle = await selectedTileHandle(page, tiles.first(), 'se');
 		await handle.scrollIntoViewIfNeeded();
 		const box = await handle.boundingBox();
 		const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -473,9 +473,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 			const before = await rects(tiles);
 			const pitch = ((await surface.boundingBox()).width + 10) / 24;
 			const target = release.handle
-				? tiles
-						.first()
-						.locator(`[data-freeform-resize="${release.handle}"]`)
+				? await selectedTileHandle(page, tiles.first(), release.handle)
 				: tiles.first();
 			const pointer = await beginReleaseGesture(
 				page,
@@ -860,7 +858,26 @@ test('Freeform availability restores composition after a controlled Pro off and 
 		await evidence.closeVisitor(restoredVisitor);
 	}
 });
-// The selected tile's canvas toolbar repeats "Bring to front"; this is the panel's box.
+// Freeform resize handles live on the selected tile's frame only, so select the tile first.
+// The default press point stays near the top-left corner, clear of overlapping tiles.
+async function selectedTileHandle(
+	page,
+	tile,
+	handle,
+	position = { x: 12, y: 12 }
+) {
+	const select = tile.locator(
+		'.modula-gallery-preview-item-admin__select-hit'
+	);
+	if ((await select.getAttribute('aria-pressed')) !== 'true') {
+		await select.click({ position });
+	}
+	await expect(select).toHaveAttribute('aria-pressed', 'true');
+	return page.locator(
+		`.modula-freeform-selection [data-freeform-resize="${handle}"]`
+	);
+}
+// The selected tile's canvas toolbar repeats the stacking steps; this is the panel's box.
 function stackingCard(page) {
 	return page.locator('.modula-gallery-item-edit-panel__card', {
 		has: page.getByRole('heading', { name: 'Stacking', exact: true }),
@@ -1266,8 +1283,8 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 	await page.keyboard.press('Escape');
 	await page.mouse.up();
 	await expect.poll(() => rects(tiles)).toEqual(during);
-	// The overlapping duplicate covers the first tile's south-east handle.
-	const handle = tiles.first().locator('[data-freeform-resize="ne"]');
+	// The overlapping duplicate covers the first tile's south-east corner.
+	const handle = await selectedTileHandle(page, tiles.first(), 'ne');
 	const handleBox = await handle.boundingBox();
 	await page.mouse.move(
 		handleBox.x + handleBox.width / 2,
@@ -1484,8 +1501,8 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		.first()
 		.getByRole('button', { name: 'Select image to edit', exact: true })
 		.click({ position: { x: 30, y: 10 } });
-	await page
-		.getByRole('button', { name: 'Bring forward', exact: true })
+	await stackingCard(page)
+		.getByRole('button', { name: 'Move forward', exact: true })
 		.click();
 	await expect
 		.poll(() =>
@@ -1506,11 +1523,11 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 	await stackingCard(page)
 		.getByRole('button', { name: 'Bring to front', exact: true })
 		.click();
-	await page
-		.getByRole('button', { name: 'Send backward', exact: true })
+	await stackingCard(page)
+		.getByRole('button', { name: 'Move backward', exact: true })
 		.click();
 	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
-	await page
+	await stackingCard(page)
 		.getByRole('button', { name: 'Send to back', exact: true })
 		.click();
 	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
@@ -1546,7 +1563,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 	await page.mouse.up();
 	await expect(guide).toHaveCount(0);
 	await expect.poll(() => rects(tiles)).toEqual(before);
-	const resize = tiles.last().locator('[data-freeform-resize="nw"]');
+	const resize = await selectedTileHandle(page, tiles.last(), 'nw');
 	const handle = await resize.boundingBox();
 	await page.mouse.move(
 		handle.x + handle.width / 2,
@@ -1590,12 +1607,12 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		.nth(4)
 		.getByRole('button', { name: 'Select shortcode to edit' })
 		.click();
-	await expect(
-		page.getByRole('button', { name: 'Send backward', exact: true })
-	).toBeEnabled();
-	await page
-		.getByRole('button', { name: 'Send backward', exact: true })
-		.click();
+	const moveBackward = stackingCard(page).getByRole('button', {
+		name: 'Move backward',
+		exact: true,
+	});
+	await expect(moveBackward).toBeEnabled();
+	await moveBackward.click();
 	await expect
 		.poll(() => tiles.nth(4).evaluate((n) => Number(n.style.zIndex)))
 		.toBe(3);
@@ -1622,8 +1639,9 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 				exact: true,
 			})
 			.click();
+		// The selected shortcode tile's frame carries the only handles, desktop only.
 		await expect(page.locator('[data-freeform-resize]')).toHaveCount(
-			device === 'desktop' ? 48 : 0
+			device === 'desktop' ? 8 : 0
 		);
 		previewWidths[device] = await assertDevicePaint(
 			surface,
@@ -1632,9 +1650,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		);
 		await expect(undo).toHaveAttribute('aria-label', undoLabel);
 		if (device !== 'desktop') {
-			await expect(
-				page.getByRole('button', { name: 'Send backward', exact: true })
-			).toBeDisabled();
+			await expect(moveBackward).toBeDisabled();
 		}
 		await evidence.capture(page, `freeform-${device}-preview`);
 	}

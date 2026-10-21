@@ -13,16 +13,7 @@ import { freeformRectangle } from 'gallery-shared/preview';
 import { freeformToolbarPosition } from '../../utils/freeformToolbarPosition';
 
 /** Resize handles, named by the edges they move; the gesture reads `n`/`s`/`e`/`w` from the name. */
-export const FREEFORM_RESIZE_HANDLES = [
-	'nw',
-	'ne',
-	'sw',
-	'se',
-	'n',
-	's',
-	'w',
-	'e',
-];
+const FREEFORM_RESIZE_HANDLES = ['nw', 'ne', 'sw', 'se', 'n', 's', 'w', 'e'];
 
 function ToolbarIcon({ d }) {
 	return (
@@ -43,26 +34,10 @@ function ToolbarIcon({ d }) {
 	);
 }
 
-/** Toolbar order and wording follow the canvas; `action` is a `changeFreeformStacking` step. */
-export const FREEFORM_TOOLBAR_STACKING = [
-	{
-		action: 'front',
-		label: __('Bring to front', 'modula-best-grid-gallery'),
-		icon: 'M4 4h11v11H4zM9 9h11v11H9z',
-	},
-	{
-		action: 'forward',
-		label: __('Move forward', 'modula-best-grid-gallery'),
-		icon: 'M4 9h11v11H4zM9 4h11v11',
-	},
-	{
-		action: 'backward',
-		label: __('Move backward', 'modula-best-grid-gallery'),
-		icon: 'M9 4h11v11H9zM4 9v11h11',
-	},
-];
-
 /**
+ * The only resize handles Freeform has: the canvas shows them on the selected
+ * tile alone. `data-freeform-resize` names the handle for the gesture and E2E.
+ *
  * @param {Object}   props
  * @param {Object}   props.rectangle           Painted tile box (`left`, `top`, `width`, `height`).
  * @param {Function} props.onHandlePointerDown `(event, handle)`; starts the resize gesture.
@@ -77,6 +52,7 @@ export function FreeformSelectionFrame({ rectangle, onHandlePointerDown }) {
 			{FREEFORM_RESIZE_HANDLES.map((handle) => (
 				<span
 					key={handle}
+					data-freeform-resize={handle}
 					className={`modula-freeform-selection__handle is-${handle}`}
 					onPointerDown={(event) =>
 						onHandlePointerDown(event, handle)

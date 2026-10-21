@@ -1,5 +1,12 @@
 @use "../../variables" as *;
 
+// Custom grid resize handle cues (`.modula-custom-grid__rgl` below).
+$mod-rgl-handle-size: 24px;
+$mod-rgl-line: rgba(255, 255, 255, 0.96);
+$mod-rgl-line-dim: rgba(255, 255, 255, 0.82);
+$mod-rgl-halo: 0 0 0 1px rgba(0, 0, 0, 0.45),
+	0 1px 4px rgba(0, 0, 0, 0.35);
+
 /* Settings editor live preview: virtual pagination boundaries */
 .modula-gallery-takeover__live-preview {
 	.modula-editor-page-break {
@@ -326,17 +333,11 @@
 	}
 
 	/*
-	 * Custom grid resize handles — minimal “design tool” cues.
-	 * RGL’s default ::after sets right/bottom + dark L-borders; we must reset inset
-	 * and borders on edge handles or the stock glyph stacks with our bar (chevron + pill).
+	 * Tile interaction shared by Custom grid (react-grid-layout) and the
+	 * Freeform editor surface, whose tiles carry `react-grid-item` too.
 	 */
 	.modula-custom-grid__rgl,
 	.modula-freeform--editor {
-		$mod-rgl-handle-size: 24px;
-		$mod-rgl-line: rgba(255, 255, 255, 0.96);
-		$mod-rgl-line-dim: rgba(255, 255, 255, 0.82);
-		$mod-rgl-halo: 0 0 0 1px rgba(0, 0, 0, 0.45),
-			0 1px 4px rgba(0, 0, 0, 0.35);
 
 		/*
 		 * RGL vendor CSS is webpack-scoped under `.modula-best-grid-gallery`, but the
@@ -399,6 +400,18 @@
 				var(--modula-takeover-accent, #{$modula-takeover-accent}) 22%,
 				transparent);
 		}
+	}
+
+	/*
+	 * Custom grid resize handles — minimal “design tool” cues. Freeform draws
+	 * its handles on the selection frame only (`_freeform-selection.scss`).
+	 * RGL’s default ::after sets right/bottom + dark L-borders; we must reset inset
+	 * and borders on edge handles or the stock glyph stacks with our bar (chevron + pill).
+	 * The root below only nests rules, so it cannot undercut the `:has()` rules
+	 * above; Stylelint still compares the bare selector.
+	 */
+	/* stylelint-disable-next-line no-descending-specificity -- nests only */
+	.modula-custom-grid__rgl {
 
 		/*
 		 * RGL handle layout lives in frontend bundle CSS under `.modula-best-grid-gallery`

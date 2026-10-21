@@ -26,10 +26,11 @@ import {
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
-import { commitFreeformStacking } from '../../utils/freeformStacking';
 import {
-	FREEFORM_RESIZE_HANDLES,
-	FREEFORM_TOOLBAR_STACKING,
+	FREEFORM_TOOLBAR_STACKING_STEPS,
+	commitFreeformStacking,
+} from '../../utils/freeformStacking';
+import {
 	FreeformSelectionFrame,
 	FreeformSelectionToolbar,
 	FreeformSizeBadge,
@@ -228,14 +229,8 @@ function FreeformEditorSurface({
 			metrics={metrics}
 			device={device}
 			editor
-			onTilePointerDown={(event, placement) =>
-				start(
-					event,
-					placement,
-					event.target.closest('[data-freeform-resize]')?.dataset
-						.freeformResize
-				)
-			}
+			// A tile body moves; only the selection frame's handles resize.
+			onTilePointerDown={(event, placement) => start(event, placement)}
 			onTileClickCapture={(event) => {
 				if (suppressedClick.current) {
 					event.preventDefault();
@@ -243,19 +238,6 @@ function FreeformEditorSurface({
 					suppressedClick.current = false;
 				}
 			}}
-			tileControls={
-				editable
-					? () =>
-							FREEFORM_RESIZE_HANDLES.map((handle) => (
-								<span
-									key={handle}
-									data-freeform-resize={handle}
-									className={`react-resizable-handle react-resizable-handle-${handle}`}
-									aria-hidden="true"
-								/>
-							))
-					: undefined
-			}
 		>
 			{editable && live && gestureRef.current?.next ? (
 				<InteractionGridGuide
@@ -319,7 +301,7 @@ function SelectedTileToolbar({ storeIndex, item, composition, metrics }) {
 	const editImage = hasImageFocus
 		? { expanded: focusOpen, onToggle: toggleImageFocus }
 		: null;
-	const stacking = FREEFORM_TOOLBAR_STACKING.map((step) => {
+	const stacking = FREEFORM_TOOLBAR_STACKING_STEPS.map((step) => {
 		const next = changeFreeformStacking(
 			composition,
 			placement.id,

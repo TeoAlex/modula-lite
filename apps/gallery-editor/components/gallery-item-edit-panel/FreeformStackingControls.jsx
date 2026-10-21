@@ -10,24 +10,11 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
-import { commitFreeformStacking } from '../../utils/freeformStacking';
+import {
+	FREEFORM_STACKING_STEPS,
+	commitFreeformStacking,
+} from '../../utils/freeformStacking';
 import ItemEditCard from './ItemEditCard';
-
-const ACTIONS = [
-	{
-		action: 'forward',
-		label: __('Bring forward', 'modula-best-grid-gallery'),
-	},
-	{
-		action: 'backward',
-		label: __('Send backward', 'modula-best-grid-gallery'),
-	},
-	{
-		action: 'front',
-		label: __('Bring to front', 'modula-best-grid-gallery'),
-	},
-	{ action: 'back', label: __('Send to back', 'modula-best-grid-gallery') },
-];
 
 export default function FreeformStackingControls({ storeIndex }) {
 	const { form, undoRedo } = useGallerySettingsFormBundle();
@@ -54,30 +41,33 @@ export default function FreeformStackingControls({ storeIndex }) {
 						title={__('Stacking', 'modula-best-grid-gallery')}
 					>
 						<div className="modula-gallery-item-edit-panel__button-grid">
-							{ACTIONS.map(({ action, label }) => {
-								const next = changeFreeformStacking(
-									composition,
-									id,
-									action
-								);
-								return (
-									<Button
-										key={action}
-										disabled={
-											!editable || next === composition
-										}
-										onClick={() =>
-											commitFreeformStacking(
-												form,
-												undoRedo,
-												next
-											)
-										}
-									>
-										{label}
-									</Button>
-								);
-							})}
+							{FREEFORM_STACKING_STEPS.map(
+								({ action, label }) => {
+									const next = changeFreeformStacking(
+										composition,
+										id,
+										action
+									);
+									return (
+										<Button
+											key={action}
+											disabled={
+												!editable ||
+												next === composition
+											}
+											onClick={() =>
+												commitFreeformStacking(
+													form,
+													undoRedo,
+													next
+												)
+											}
+										>
+											{label}
+										</Button>
+									);
+								}
+							)}
 						</div>
 					</ItemEditCard>
 				);

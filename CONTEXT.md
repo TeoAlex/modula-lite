@@ -181,7 +181,7 @@ A standalone gallery type for positioning and resizing the whole gallery catalog
 _Avoid_: Custom grid (which displaces and compacts neighboring items), Canvas (which composes areas), image crop
 
 **Freeform selection**:
-The chrome of the Freeform tile open in the Image panel, desktop preview only: the selection outline (`--mod-se-selection`), eight resize handles, the size badge while resizing, and a floating toolbar ("Edit image" toggles the Image focus view; Bring to front, Move forward, Move backward; Remove). Every control runs an existing item action; Escape deselects.
+The chrome of the Freeform tile open in the Image panel, desktop preview only: the selection outline (`--mod-se-selection`), eight resize handles (Freeform's only ones: an unselected tile only moves), the size badge while resizing, and a floating toolbar ("Edit image" toggles the Image focus view; Bring to front, Move forward, Move backward; Remove). Every control runs an existing item action; Escape deselects.
 _Avoid_: Selection mode (multi-select grid), Canvas area frame
 
 **Grid helper**:

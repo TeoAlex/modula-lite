@@ -152,25 +152,17 @@
 
 	/*
 	 * The frame replaces the tile's own selection chrome: the ink ring and the
-	 * dim (ticket 28), the hover resize cues (still live underneath, so a tile
-	 * resizes without selecting it first), and the hover trash, which the
-	 * toolbar carries while it is shown.
+	 * dim (ticket 28), and the hover trash, which the toolbar carries while it
+	 * is shown.
 	 */
-	.modula-freeform--editor:has(> .modula-freeform-selection) {
+	.modula-freeform--editor:has(> .modula-freeform-selection) .is-item-edit-selected {
 
-		.is-item-edit-selected {
-
-			.modula-gallery-preview-item-admin__select-hit {
-				border-color: transparent;
-				box-shadow: none;
-			}
-
-			.modula-gallery-preview-item-admin__shade {
-				opacity: 0;
-			}
+		.modula-gallery-preview-item-admin__select-hit {
+			border-color: transparent;
+			box-shadow: none;
 		}
 
-		.modula-freeform__tile:has(.is-item-edit-selected) > .react-resizable-handle {
+		.modula-gallery-preview-item-admin__shade {
 			opacity: 0;
 		}
 	}
