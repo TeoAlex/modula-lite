@@ -29,21 +29,6 @@ export default function AdminUiScope({ children }) {
 }
 
 /**
- * Content portalled to `document.body` leaves the scope's DOM but keeps its
- * React context. Inside this boundary, the next scope adds its own root again.
- *
- * @param {Object}                    props
- * @param {import('react').ReactNode} props.children
- */
-export function AdminUiScopeBoundary({ children }) {
-	return (
-		<AdminUiScopeContext.Provider value={false}>
-			{children}
-		</AdminUiScopeContext.Provider>
-	);
-}
-
-/**
  * @param {Object}                    props
  * @param {import('react').ReactNode} props.children
  */

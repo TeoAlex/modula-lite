@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button, SettingsRow, Textarea, rowHelpId } from 'admin-ui';
-import { AdminUiScope, GalleryModal } from 'editor-shell';
+import { GalleryModal } from 'editor-shell';
 import { getMatchingPresetId } from './hoverBuilderPresets';
 
 const IMPORTABLE_BUILDER_KEYS = new Set([
@@ -194,77 +194,66 @@ export default function HoverBuilderPresetJsonModal({
 			isOpen={isOpen}
 			onClose={onClose}
 			size="medium"
-			titleId="modula-hover-builder-preset-json-title"
 			title={__(
 				'Import / export preset JSON',
 				'modula-best-grid-gallery'
 			)}
-			className="modula-gallery-modal--hover-preset-json"
-			closeOnBackdropClick={false}
 			footerRight={
-				<AdminUiScope>
+				<>
 					<Button variant="ghost" onClick={onClose}>
 						{__('Cancel', 'modula-best-grid-gallery')}
 					</Button>
 					<Button variant="primary" onClick={handleApply}>
 						{__('Apply JSON', 'modula-best-grid-gallery')}
 					</Button>
-				</AdminUiScope>
+				</>
 			}
 		>
-			<AdminUiScope>
-				<div className="modula-gallery-modal__preset-json-body">
-					<p className="modula-gallery-modal__preset-json-intro">
-						{__(
-							'Paste JSON to import only the preset fields you want to update. Export includes current builder + hover overlay values.',
-							'modula-best-grid-gallery'
-						)}
-					</p>
-					<div className="modula-gallery-modal__preset-json-actions">
-						<Button onClick={handleLoadCurrent}>
-							{__(
-								'Load current JSON',
-								'modula-best-grid-gallery'
-							)}
-						</Button>
-						<Button variant="ghost" onClick={handleCopyCurrent}>
-							{copyLabel ||
-								__(
-									'Copy current JSON',
-									'modula-best-grid-gallery'
-								)}
-						</Button>
-					</div>
-					<SettingsRow
-						label={__('Preset JSON', 'modula-best-grid-gallery')}
-						controlId={jsonFieldId}
-						help={__(
-							'Accepted shape: { "builder": { … }, "hover": { "hoverColor": "rgba(0,0,0,.5)", "hoverOpacity": 50 } }',
-							'modula-best-grid-gallery'
-						)}
-						stacked
-					>
-						<Textarea
-							id={jsonFieldId}
-							value={rawJson}
-							onChange={(next) => {
-								setRawJson(next);
-								setError('');
-							}}
-							rows={16}
-							aria-describedby={rowHelpId(jsonFieldId)}
-						/>
-					</SettingsRow>
-					{error ? (
-						<p
-							className="modula-gallery-modal__preset-json-error"
-							role="alert"
-						>
-							{error}
-						</p>
-					) : null}
+			<div className="modula-gallery-modal__preset-json-body">
+				<p className="modula-gallery-modal__preset-json-intro">
+					{__(
+						'Paste JSON to import only the preset fields you want to update. Export includes current builder + hover overlay values.',
+						'modula-best-grid-gallery'
+					)}
+				</p>
+				<div className="modula-gallery-modal__preset-json-actions">
+					<Button onClick={handleLoadCurrent}>
+						{__('Load current JSON', 'modula-best-grid-gallery')}
+					</Button>
+					<Button variant="ghost" onClick={handleCopyCurrent}>
+						{copyLabel ||
+							__('Copy current JSON', 'modula-best-grid-gallery')}
+					</Button>
 				</div>
-			</AdminUiScope>
+				<SettingsRow
+					label={__('Preset JSON', 'modula-best-grid-gallery')}
+					controlId={jsonFieldId}
+					help={__(
+						'Accepted shape: { "builder": { … }, "hover": { "hoverColor": "rgba(0,0,0,.5)", "hoverOpacity": 50 } }',
+						'modula-best-grid-gallery'
+					)}
+					stacked
+				>
+					<Textarea
+						id={jsonFieldId}
+						value={rawJson}
+						onChange={(next) => {
+							setRawJson(next);
+							setError('');
+						}}
+						rows={16}
+						aria-describedby={rowHelpId(jsonFieldId)}
+					/>
+				</SettingsRow>
+				{error ? (
+					<p
+						className="modula-gallery-modal__preset-json-error"
+						role="alert"
+					>
+						{error}
+					</p>
+				) : null}
+			</div>
 		</GalleryModal>
 	);
 }

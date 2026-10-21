@@ -23,16 +23,8 @@ export { AuxiliaryPanelHead } from './layout/AuxiliaryPanel';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
 export { useTakeoverToast } from './toast/TakeoverToast';
 export { default as AppearanceToggle } from './appearance/AppearanceToggle';
-export {
-	default as AdminUiScope,
-	AdminUiScopeBoundary,
-} from './appearance/AdminUiScope';
-export {
-	default as GalleryModal,
-	GalleryModalHeader,
-	GalleryModalBody,
-	GalleryModalFooter,
-} from './modal/GalleryModal';
+export { default as AdminUiScope } from './appearance/AdminUiScope';
+export { default as GalleryModal } from './modal/GalleryModal';
 export { default as SettingsEditorErrorBoundary } from './app/SettingsEditorErrorBoundary';
 export { default as SettingsEditorShellFallback } from './app/SettingsEditorShellFallback';
 export { getSidebarRailNavLabel } from './sidebar/sidebarRailLabels';

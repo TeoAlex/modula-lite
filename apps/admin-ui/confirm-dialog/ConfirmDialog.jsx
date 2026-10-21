@@ -25,6 +25,9 @@ function focusCancel(dialog) {
  * `confirmVariant="primary"`, and a narrower answer ("This image only") as
  * `secondaryLabel`, shown between Cancel and the action.
  *
+ * While the action runs (`busy`), the buttons are disabled and Escape does
+ * nothing; the caller closes the dialog when the action ends.
+ *
  * @param {Object}                    props
  * @param {boolean}                   props.open
  * @param {string}                    props.title            Question, e.g. "Turn off Password Protect?".
@@ -35,6 +38,7 @@ function focusCancel(dialog) {
  * @param {'danger'|'primary'}        [props.confirmVariant]
  * @param {string}                    [props.secondaryLabel] Names a second, narrower action.
  * @param {Function}                  [props.onSecondary]
+ * @param {boolean}                   [props.busy]           The action is running.
  */
 export function ConfirmDialog({
 	open,
@@ -46,6 +50,7 @@ export function ConfirmDialog({
 	confirmVariant = 'danger',
 	secondaryLabel = '',
 	onSecondary,
+	busy = false,
 }) {
 	const { dialogRef, onClose } = useModalDialog(open, onCancel, focusCancel);
 	const id = useId();
@@ -58,6 +63,12 @@ export function ConfirmDialog({
 			className="modula-admin-confirm"
 			aria-labelledby={titleId}
 			aria-describedby={messageId}
+			onCancel={(event) => {
+				// Escape would close the native dialog under a running action.
+				if (busy) {
+					event.preventDefault();
+				}
+			}}
 			onClose={onClose}
 		>
 			<h2 id={titleId} className="modula-admin-confirm__title">
@@ -67,13 +78,23 @@ export function ConfirmDialog({
 				{message}
 			</p>
 			<div className="modula-admin-confirm__actions">
-				<Button data-confirm-dialog="cancel" onClick={onCancel}>
+				<Button
+					data-confirm-dialog="cancel"
+					disabled={busy}
+					onClick={onCancel}
+				>
 					{__('Cancel', 'modula-best-grid-gallery')}
 				</Button>
 				{'' !== secondaryLabel ? (
-					<Button onClick={onSecondary}>{secondaryLabel}</Button>
+					<Button disabled={busy} onClick={onSecondary}>
+						{secondaryLabel}
+					</Button>
 				) : null}
-				<Button variant={confirmVariant} onClick={onConfirm}>
+				<Button
+					variant={confirmVariant}
+					disabled={busy}
+					onClick={onConfirm}
+				>
 					{confirmLabel}
 				</Button>
 			</div>

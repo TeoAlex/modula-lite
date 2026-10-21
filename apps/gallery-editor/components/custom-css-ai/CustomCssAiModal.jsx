@@ -8,7 +8,6 @@ import {
 	TextareaControl,
 } from '@wordpress/components';
 import { GalleryModal } from 'editor-shell';
-import ImageMetadataAiSparkleIcon from '../image-metadata-modal/ImageMetadataAiSparkleIcon';
 import '../../styles/takeover/preview/_custom-css-ai-modal.scss';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useGenerateCustomCssMutation } from '../../query/useGenerateCustomCssMutation';
@@ -126,14 +125,12 @@ export default function CustomCssAiModal({
 			onClose={handleClose}
 			size="medium"
 			className="modula-custom-css-ai-modal"
-			panelClassName="modula-custom-css-ai-modal__panel"
 			bodyClassName="modula-custom-css-ai-modal__body"
 			title={__('Generate custom CSS', 'modula-best-grid-gallery')}
 			subtitle={__(
 				'Scoped to this gallery only',
 				'modula-best-grid-gallery'
 			)}
-			iconElement={<ImageMetadataAiSparkleIcon />}
 			footerRight={
 				<>
 					<Button
