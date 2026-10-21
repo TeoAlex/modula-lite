@@ -10,6 +10,7 @@
 jest.mock('gallery-shared/preview', () => ({}));
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
+import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { isCategoryVisible } from './categoryVisibility';
 import {
 	isHubHeadingField,
@@ -176,6 +177,18 @@ describe('index', () => {
 		// Sliders have no lightbox; their own arrows live under Layout.
 		expect(arrows({ general: { type: 'slider' } })).toEqual([
 			'layout:slider.arrows',
+		]);
+	});
+
+	// The row shows the button alone (ticket 45); search reads the field label.
+	it('finds an action drawn as its button only', () => {
+		const path = 'watermark.watermarkRemoveWatermark';
+
+		expect(getEnrichedFieldByGroupedPath(path).field).toEqual(
+			expect.objectContaining({ editorHideRowLabel: true })
+		);
+		expect(find('remove watermark', {}, PRO)).toEqual([
+			expect.objectContaining({ anchor: path, where: 'Protect' }),
 		]);
 	});
 

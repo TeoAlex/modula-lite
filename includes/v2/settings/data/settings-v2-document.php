@@ -4857,9 +4857,11 @@ return array(
 				'editorLabel'             => 'Remove watermark',
 				'editorControl'           =>
 				array(
-					'kind'        => 'actionButton',
-					'action'      => 'remove_watermark',
-					'buttonLabel' => 'Remove watermark',
+					'kind'         => 'actionButton',
+					'action'       => 'remove_watermark',
+					'buttonLabel'  => 'Remove watermark',
+					// The button names the row (ticket 45).
+					'hideRowLabel' => true,
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
