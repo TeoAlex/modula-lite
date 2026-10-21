@@ -1,7 +1,7 @@
 /**
  * Takeover header on `admin-ui`. Its grid lines up with the rail, the
  * settings panel and the canvas: back link; save state, history, undo and
- * redo; then the title, status menu and Embed popover.
+ * redo; then the title, status menu, "add new" link and Embed popover.
  */
 import { Icon } from '@wordpress/icons';
 import { AdminUiRoot } from 'admin-ui';
@@ -10,7 +10,7 @@ import TopBarDocumentStatus from './TopBarDocumentStatus';
 import TopBarEmbed from './TopBarEmbed';
 import TopBarHistory from './TopBarHistory';
 import TopBarTitle from './TopBarTitle';
-import { backIcon } from './topBarIcons';
+import { backIcon, plusIcon } from './topBarIcons';
 
 /**
  * Publication status menu inputs.
@@ -29,6 +29,15 @@ import { backIcon } from './topBarIcons';
  * @typedef {Object} EmbedInput
  * @property {string}                             heading Popover heading (e.g. Embed this gallery).
  * @property {import('./TopBarEmbed').EmbedRow[]} rows    Copyable rows in display order.
+ */
+
+/**
+ * "Add new" link inputs. A plain link, like the back link: leaving the page
+ * takes the same path as Back.
+ *
+ * @typedef {Object} AddNewInput
+ * @property {string} href  New-document screen (e.g. `post-new.php?post_type=…`).
+ * @property {string} label Accessible name and tooltip (e.g. New gallery).
  */
 
 /**
@@ -56,6 +65,7 @@ import { backIcon } from './topBarIcons';
  * @param {import('../history/editorHistory').HistoryLabels} [props.historyLabels]  History scope wording; required with `history`.
  * @param {EmbedInput|null}                                  [props.embed]          Omitted before the document exists.
  * @param {DocumentStatusInput|null}                         [props.documentStatus] Omitted when the user cannot change status.
+ * @param {AddNewInput|null}                                 [props.addNew]         Omitted when the user cannot create the post type.
  */
 export default function TakeoverTopBar({
 	labels,
@@ -70,6 +80,7 @@ export default function TakeoverTopBar({
 	historyLabels = null,
 	embed = null,
 	documentStatus = null,
+	addNew = null,
 }) {
 	const { appearance } = useSettingsEditorAppearance();
 
@@ -117,6 +128,22 @@ export default function TakeoverTopBar({
 								onStatusChange={documentStatus.onChange}
 								busy={documentStatus.busy}
 							/>
+						) : null}
+						{addNew ? (
+							<>
+								<span
+									className="modula-takeover__topbar-add-new-sep"
+									aria-hidden="true"
+								/>
+								<a
+									className="modula-takeover__topbar-add-new"
+									href={addNew.href}
+									aria-label={addNew.label}
+									title={addNew.label}
+								>
+									<Icon icon={plusIcon} size={16} />
+								</a>
+							</>
 						) : null}
 					</div>
 					{embed ? (

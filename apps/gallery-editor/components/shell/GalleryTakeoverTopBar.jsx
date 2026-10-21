@@ -50,7 +50,8 @@ function getGalleryEmbed(galleryId) {
  * @param {(value?: string) => void}                  [props.onPostTitleCommit]
  * @param {boolean}                                   [props.titleDisabled]
  * @param {string}                                    props.adminUrl
- * @param {Object}                                    [props.history]                Settings undo stack (`undoRedo` of the form bundle); without it only the save state shows.
+ * @param {string}                                    [props.newGalleryUrl]          New gallery in the new editor; empty hides the "+".
+ * @param {Object}                                  [props.history]                Settings undo stack (`undoRedo` of the form bundle); without it only the save state shows.
  * @param {string}                                    [props.documentStatus]
  * @param {string}                                    [props.documentStatusLabel]
  * @param {Array<{ value?: string, label?: string }>} [props.documentStatusChoices]
@@ -65,6 +66,7 @@ export default function GalleryTakeoverTopBar({
 	onPostTitleCommit,
 	titleDisabled = false,
 	adminUrl,
+	newGalleryUrl = '',
 	history = null,
 	documentStatus = '',
 	documentStatusLabel = '',
@@ -98,6 +100,17 @@ export default function GalleryTakeoverTopBar({
 							choices: documentStatusChoices,
 							onChange: onDocumentStatusChange,
 							busy: documentStatusBusy,
+						}
+					: null
+			}
+			addNew={
+				newGalleryUrl
+					? {
+							href: newGalleryUrl,
+							label: __(
+								'New gallery',
+								'modula-best-grid-gallery'
+							),
 						}
 					: null
 			}

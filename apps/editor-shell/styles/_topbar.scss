@@ -509,6 +509,40 @@ button.modula-takeover__topbar-history-trigger {
 	}
 }
 
+// The canvas has no "+" in the header: the Embed trigger's box, square.
+.modula-takeover__topbar-add-new-sep {
+	flex-shrink: 0;
+	width: 1px;
+	height: 24px;
+	margin: 0 6px;
+	background: var(--modula-admin-border-strong);
+}
+
+.modula-takeover__topbar-add-new {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--modula-admin-button-height);
+	height: var(--modula-admin-button-height);
+	border: 1px solid var(--modula-admin-border-strong);
+	border-radius: var(--modula-admin-radius-lg);
+	color: var(--modula-admin-ink);
+	text-decoration: none;
+
+	&:hover,
+	&:focus {
+		background: var(--modula-admin-surface-hover);
+		color: var(--modula-admin-ink);
+	}
+
+	// wp-admin's `a:focus` ring; keyboard focus keeps the admin-ui outline.
+	&:focus {
+		box-shadow: none;
+	}
+}
+
 .modula-takeover__topbar-embed-trigger {
 	@include admin.button-reset;
 	@include admin.control-label;

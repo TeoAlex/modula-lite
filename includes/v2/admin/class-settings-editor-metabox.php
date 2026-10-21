@@ -540,6 +540,8 @@ class Settings_Editor_Metabox {
 			'imageSizeDimensions'          => \Modula_Helper::get_image_sizes( false ),
 			'takeover'                     => $takeover,
 			'listUrl'                      => \Modula\V2\Rest\Listing_Controller::admin_url(),
+			// Empty without the create capability: the header hides its "+".
+			'newGalleryUrl'                => Beta_Gallery_Admin::new_editor_create_url( 'modula-gallery' ),
 			'adminUrl'                     => admin_url( 'index.php' ),
 			'postTitle'                    => $post_id ? get_the_title( $post_id ) : '',
 			'postStatus'                   => $post_status,

@@ -813,6 +813,36 @@ class Beta_Gallery_Admin {
 	}
 
 	/**
+	 * Add New URL that skips the editor choice and opens the new editor, as
+	 * the listing's "Use the new editor" choice does.
+	 *
+	 * @param string $post_type `modula-gallery` or `modula-album`.
+	 * @return string Empty when the post type is missing or the user cannot create it.
+	 */
+	public static function new_editor_create_url( $post_type ) {
+		$nonce_actions = array(
+			'modula-gallery' => 'modula-gallery-create-choice',
+			'modula-album'   => 'modula-album-create-choice',
+		);
+		if ( ! isset( $nonce_actions[ $post_type ] ) ) {
+			return '';
+		}
+
+		$post_type_object = get_post_type_object( $post_type );
+		if ( ! $post_type_object || ! current_user_can( $post_type_object->cap->create_posts ) ) {
+			return '';
+		}
+
+		return add_query_arg(
+			array(
+				self::QUERY_ARG => 'beta',
+				'_wpnonce'      => wp_create_nonce( $nonce_actions[ $post_type ] ),
+			),
+			admin_url( 'post-new.php?post_type=' . $post_type )
+		);
+	}
+
+	/**
 	 * Convert to beta URL for a listing row (in-place, same post ID).
 	 *
 	 * @param int $post_id Gallery post ID.

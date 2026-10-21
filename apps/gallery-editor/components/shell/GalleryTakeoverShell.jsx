@@ -17,7 +17,10 @@ import { useTakeoverSidebarStateSync } from '../../hooks/useTakeoverSidebarState
 import { useTakeoverAuxiliarySync } from '../../hooks/useTakeoverAuxiliarySync';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { resolveGalleryAdminPostId } from '../../utils/resolveGalleryAdminPostId';
-import { getGalleryListUrl } from '../../utils/galleryAdminUrls';
+import {
+	getGalleryListUrl,
+	getNewGalleryUrl,
+} from '../../utils/galleryAdminUrls';
 import { isPaginationSettingsPreviewActive } from '../../utils/isPaginationSettingsPreviewActive';
 import GallerySidebarRail from '../sidebar/GallerySidebarRail';
 import GalleryTakeoverLivePreviewLazy from '../preview/GalleryTakeoverLivePreviewLazy';
@@ -113,6 +116,7 @@ export default function GalleryTakeoverShell() {
 							onPostTitleChange={setLiveTitle}
 							onPostTitleCommit={commitPostTitle}
 							adminUrl={adminUrl}
+							newGalleryUrl={getNewGalleryUrl(config)}
 							history={undoRedo}
 							documentStatus={livePostStatus}
 							documentStatusLabel={livePostStatusLabel}
