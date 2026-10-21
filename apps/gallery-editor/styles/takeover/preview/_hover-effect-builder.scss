@@ -64,14 +64,15 @@
 	// (8px wrapper padding + overflow-x:hidden on reorder-body clipped the knob).
 	@include range-layout.modula-sidebar-v2-range-control-inline-layout;
 
-	// admin-ui rows as in the item edit panel: 52px, 16px sides, the panel's
-	// 14px label, no dividers. Set on each admin-ui scope, which declares
-	// its own defaults.
+	// admin-ui rows and buttons as in the item edit panel: 52px rows, 16px
+	// sides, the panel's 14px label, no dividers, 32px buttons. Set on the
+	// column's admin-ui scopes, which declare their own defaults.
 	.modula-admin-ui {
 		--modula-admin-row-min-height: 52px;
 		--modula-admin-row-padding-x: #{$mod-se-gut};
 		--modula-admin-row-padding-y: 0;
 		--modula-admin-row-gap: #{$mod-space-10};
+		--modula-admin-button-height: 32px;
 	}
 
 	.modula-admin-row + .modula-admin-row::before {
