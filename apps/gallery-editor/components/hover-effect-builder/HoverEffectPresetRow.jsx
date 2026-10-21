@@ -6,6 +6,7 @@ import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from 'admin-ui';
 import SelectMenuControl from '../field/SelectMenuControl';
+import { fieldRowLayout } from '../field/fieldRowLayout';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
@@ -103,7 +104,9 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 				}
 
 				return (
-					<div className="modula-settings-editor__field-row modula-settings-editor__field-row--stacked modula-settings-editor__field-row--layout-row">
+					<div
+						className={`modula-settings-editor__field-row modula-settings-editor__field-row--stacked modula-settings-editor__field-row--layout-${fieldRowLayout(field)}`}
+					>
 						<div className="modula-settings-editor__field-label-col">
 							<label
 								className="modula-settings-editor__field-label"

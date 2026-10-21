@@ -43,6 +43,7 @@ describe('field row layout', () => {
 		'toggle',
 		'toggleWithNested',
 		'select',
+		'hoverEffectBuilder',
 		'templateLayoutSelect',
 		'defaultActiveFilterSelect',
 		'color',

@@ -28,6 +28,7 @@ export const FIELD_ROW_LAYOUTS = {
 	range: 'slider',
 	proofingSelectionRange: 'slider',
 	select: 'row',
+	hoverEffectBuilder: 'row',
 	licenseImageSelect: 'column',
 	segmentedEnum: 'column',
 	positionGrid: 'row',

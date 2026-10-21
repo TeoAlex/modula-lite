@@ -856,7 +856,6 @@ return array(
 							'summaryKind'  => 'hoverEffect',
 							'groupedPaths' =>
 							array(
-								'hover.sectionPresets',
 								'hover.effectBuilder',
 							),
 							'visibleWhen'  => $modula_nav_hover_types,
