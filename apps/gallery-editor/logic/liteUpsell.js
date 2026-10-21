@@ -235,16 +235,13 @@ export function resolveLiteUpsell(schema, editor) {
  * the plan its gate needs (`control.optionGates`: an extension, or Pro core).
  * An option without a gate keeps the field upsell's plan.
  *
+ * @param {LiteUpsell}                       upsell The field's upsell (`resolveLiteUpsell`).
  * @param {Object}                           field  Enriched schema field.
  * @param {{ value: string, label: string }} option The locked option.
  * @param {Object}                           editor Editor config.
- * @return {LiteUpsell|null} Null when the field has no Lite upsell.
+ * @return {LiteUpsell} The option's upsell.
  */
-export function resolveLockedOptionUpsell(field, option, editor) {
-	const upsell = resolveLiteUpsell(field?.schema, editor);
-	if (!upsell) {
-		return null;
-	}
+export function resolveLockedOptionUpsell(upsell, field, option, editor) {
 	const gate = field.control?.optionGates?.[option.value];
 	let plan = upsell.plan;
 	if (gate?.kind === 'requiresExtension') {
@@ -282,7 +279,7 @@ export function litePlanLine(plan) {
  */
 export function liteUpsellPopoverText(upsell) {
 	const feature = text(upsell.feature);
-	if (!upsell.plan) {
+	if (!upsell.plan || feature === '') {
 		return {
 			title: feature
 				? sprintf(
@@ -292,7 +289,7 @@ export function liteUpsellPopoverText(upsell) {
 					)
 				: upsell.title ||
 					__('This is a PRO feature', 'modula-best-grid-gallery'),
-			line: '',
+			line: litePlanLine(upsell.plan),
 		};
 	}
 	return {

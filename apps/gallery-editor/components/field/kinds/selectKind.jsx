@@ -224,6 +224,7 @@ function renderSelectControl({
 								}
 								openLiteUpsell(
 									resolveLockedOptionUpsell(
+										upsell,
 										field,
 										locked,
 										editor

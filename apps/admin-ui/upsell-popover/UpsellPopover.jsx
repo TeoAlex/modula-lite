@@ -17,8 +17,8 @@ import { placeUpsellPopover } from './placeUpsellPopover';
  * (`placeUpsellPopover`) with no dim, and the page stays usable.
  *
  * Opening moves focus to Close. Escape, Close and "Not now" return focus to
- * the anchor; a click outside or Tab out of it leaves focus where it went.
- * Each of them calls `onClose`; the caller owns `open`.
+ * the anchor; a click outside (the anchor included) or Tab out of it leaves
+ * focus where it went. Each of them calls `onClose`; the caller owns `open`.
  *
  * @param {Object}           props
  * @param {boolean}          props.open
@@ -74,20 +74,29 @@ export function UpsellPopover({
 			view.removeEventListener('resize', place);
 			view.removeEventListener('scroll', place, true);
 		};
-	}, [open, anchor]);
+		// New text changes its height, so it is placed again.
+	}, [open, anchor, title, line]);
+
+	const placed = position !== null;
+
+	// Until it is placed it is hidden, and a hidden button takes no focus.
+	useEffect(() => {
+		if (open && placed) {
+			panelRef.current
+				.querySelector('[data-upsell-popover="close"]')
+				.focus();
+		}
+	}, [open, placed]);
 
 	useEffect(() => {
 		if (!open) {
 			return undefined;
 		}
 		const panel = panelRef.current;
-		panel.querySelector('[data-upsell-popover="close"]').focus();
-
+		// The anchor counts as outside: a menu button opens its own menu, and
+		// a pill clicked again opens the popover afresh.
 		const closeOnOutsidePointer = (event) => {
-			if (
-				!panel.contains(event.target) &&
-				!anchor?.contains(event.target)
-			) {
+			if (!panel.contains(event.target)) {
 				onCloseRef.current();
 			}
 		};
@@ -96,7 +105,7 @@ export function UpsellPopover({
 
 		return () =>
 			doc.removeEventListener('pointerdown', closeOnOutsidePointer);
-	}, [open, anchor]);
+	}, [open]);
 
 	if (!open) {
 		return null;
@@ -121,17 +130,19 @@ export function UpsellPopover({
 	const onBlur = (event) => {
 		const next = event.relatedTarget;
 		// A null target (a click on plain page) is left to the pointer listener.
-		if (next && !panelRef.current.contains(next) && next !== anchor) {
+		if (next && !panelRef.current.contains(next)) {
 			onClose();
 		}
 	};
 
 	return (
-		// A non-modal dialog closes on Escape and when focus leaves it (APG dialog pattern).
+		// A non-modal `<dialog open>`: window Escape handlers stand aside for
+		// `dialog[open]` (isEventInOpenDialog). It closes on Escape and when
+		// focus leaves it (APG dialog pattern).
 		// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-		<div
+		<dialog
+			open
 			ref={panelRef}
-			role="dialog"
 			aria-labelledby={titleId}
 			aria-describedby={line ? lineId : undefined}
 			className="modula-admin-upsell-popover"
@@ -188,6 +199,6 @@ export function UpsellPopover({
 					</span>
 				</Button>
 			</div>
-		</div>
+		</dialog>
 	);
 }

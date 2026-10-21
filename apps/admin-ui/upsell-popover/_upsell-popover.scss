@@ -5,9 +5,13 @@
 .modula-admin-upsell-popover {
 	position: fixed;
 	z-index: 9998;
+	// A non-modal <dialog open>: drop the browser's centring and border.
+	inset: auto;
 	box-sizing: border-box;
 	width: min(400px, calc(100vw - 32px));
+	margin: 0;
 	padding: 18px 20px;
+	border: 0;
 	border-radius: var(--modula-admin-radius-lg);
 	background: var(--modula-admin-surface);
 	box-shadow:

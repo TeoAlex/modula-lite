@@ -277,12 +277,15 @@ describe('PRO row popover', () => {
 
 	it('puts a locked gallery type on the plan its gate needs', () => {
 		const field = getEnrichedFieldByGroupedPath('general.type').field;
+		const upsell = resolveLiteUpsell(field.schema, LITE);
 		const slider = resolveLockedOptionUpsell(
+			upsell,
 			field,
 			{ value: 'slider', label: 'Slider' },
 			LITE
 		);
 		const story = resolveLockedOptionUpsell(
+			upsell,
 			field,
 			{ value: 'story', label: 'Story' },
 			LITE
@@ -305,6 +308,15 @@ describe('PRO row popover', () => {
 		expect(liteUpsellPopoverText({ ...upsell, feature: 'Zoom' })).toEqual({
 			title: 'Zoom needs Modula PRO',
 			line: '',
+		});
+	});
+
+	it('keeps its own heading when no feature is named', () => {
+		const upsell = resolveLiteUpsell(schemaOf('zoom.enableZoom'), LITE);
+
+		expect(liteUpsellPopoverText(upsell)).toEqual({
+			title: 'Want zoom inside the lightbox?',
+			line: 'Included in Business',
 		});
 	});
 });
