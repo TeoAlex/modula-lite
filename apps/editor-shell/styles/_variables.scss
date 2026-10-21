@@ -6,8 +6,8 @@
 @forward 'theme';
 
 // Retired style-kit accent: the gallery editor uses admin-ui ink (ADR 0050).
-// Only the Pro Albums editor still reads these (its own `_app-accent-vars`);
-// delete them when Albums moves to admin-ui tokens.
+// Only the Pro Albums editor still reads these (its own `_app-accent-vars`
+// and preview partials); delete them when Albums moves to admin-ui tokens.
 $modula-takeover-accent: #2e4fe8 !default;
 $modula-takeover-accent-hover: #4563f0 !default;
 $modula-takeover-accent-soft: #edf0fe !default;

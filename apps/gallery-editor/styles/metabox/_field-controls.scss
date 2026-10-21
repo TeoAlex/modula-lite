@@ -434,8 +434,10 @@ button.modula-settings-editor__field-path-tip {
 		background: var(--modula-admin-warning-surface);
 	}
 
+	// Between the warning and the success tone, as WP's yellow sat between
+	// orange and green.
 	&--good {
-		background: var(--modula-admin-surface-segment);
+		background: color-mix(in srgb, var(--modula-admin-warning-surface), var(--modula-admin-success-surface));
 	}
 
 	&--strong {

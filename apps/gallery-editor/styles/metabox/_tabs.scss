@@ -48,11 +48,11 @@
 		}
 
 		&.is-active {
-			color: var(--modula-takeover-accent, #2271b1);
+			color: var(--mod-se-ink);
 			font-weight: 600;
 			background: color-mix(
 				in srgb,
-				var(--modula-takeover-accent, #2271b1) 6%,
+				var(--mod-se-ink) 6%,
 				transparent
 			);
 		}
@@ -64,7 +64,7 @@
 			left: 0;
 			width: 3px;
 			height: auto !important;
-			background: var(--modula-takeover-accent, #2271b1);
+			background: var(--mod-se-ink);
 			border-radius: 0 $mod-space-2 $mod-space-2 0;
 		}
 

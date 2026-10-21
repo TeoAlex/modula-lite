@@ -28,12 +28,12 @@
 	summary {
 		cursor: pointer;
 		font-size: 12px;
-		color: var(--modula-takeover-accent, #2271b1);
+		color: var(--mod-se-ink);
 		user-select: none;
 	}
 
 	summary:hover {
-		color: var(--modula-takeover-accent-strong, #135e96);
+		color: var(--mod-se-ink-2);
 	}
 }
 

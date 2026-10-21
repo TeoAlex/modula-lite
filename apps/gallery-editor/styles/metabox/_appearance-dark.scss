@@ -43,7 +43,7 @@
 
 		&.is-active {
 			color: var(--mod-se-metabox-ink);
-			box-shadow: inset 0 -2px 0 var(--modula-takeover-accent, #2271b1);
+			box-shadow: inset 0 -2px 0 var(--mod-se-ink);
 		}
 
 		&:hover:not(.is-active) {

@@ -272,8 +272,8 @@ $settings-panel-scroll-inset: $mod-space-8;
 	}
 
 	/*
-	 * Toggle: label left, switch right — same display:contents bridge pattern as
-	 * sidebar-settings-layout (redesign panel is not under that scope).
+	 * Toggle: label left, switch right — the bridge steps aside
+	 * (display: contents) so its children join the row grid.
 	 */
 	.modula-settings-editor__field-toggle-grid-bridge {
 		display: contents;
@@ -639,7 +639,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	flex-direction: column;
 	margin: 0;
 	padding: 0;
-	/* White (light) / raised surface (dark) for rows — contrasts with chrome-2 panel gaps. */
+	/* Rows sit on the admin-ui surface, like the rest of the panel. */
 	background: var(--modula-admin-surface);
 
 	/* Last row must not keep a divider — that reads as an empty row before the next section. */
