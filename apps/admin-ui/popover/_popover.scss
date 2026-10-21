@@ -1,15 +1,17 @@
 .modula-admin-popover-anchor {
-	position: relative;
 	display: inline-flex;
 }
 
+// Fixed to the window at the place `Popover` measures (`placePopover`), so
+// no ancestor's overflow clips it; taller than the room, it scrolls inside.
 .modula-admin-popover {
-	position: absolute;
+	position: fixed;
 	z-index: 30;
-	top: calc(100% + 6px);
 	box-sizing: border-box;
 	min-width: 220px;
 	max-width: min(360px, calc(100vw - 32px));
+	max-height: var(--modula-admin-popover-room, none);
+	overflow-y: auto;
 	padding: 6px 0;
 	border: 1px solid var(--modula-admin-border);
 	border-radius: var(--modula-admin-radius-md);
@@ -17,19 +19,6 @@
 	box-shadow: var(--modula-admin-shadow-popover);
 	color: var(--modula-admin-ink);
 	font-size: var(--modula-admin-text-control);
-
-	&.is-align-start {
-		left: 0;
-	}
-
-	&.is-align-end {
-		right: 0;
-	}
-
-	&.is-side-top {
-		top: auto;
-		bottom: calc(100% + 6px);
-	}
 
 	&:focus {
 		outline: none;

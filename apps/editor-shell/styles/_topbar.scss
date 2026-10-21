@@ -171,8 +171,8 @@ button.modula-takeover__topbar-history-trigger {
 .modula-takeover__history-popover.modula-admin-popover {
 	width: 340px;
 	max-width: min(340px, calc(100vw - 32px));
-	max-height: min(520px, calc(100vh - 120px));
-	overflow-y: auto;
+	// Capped at 520px, and at the room Popover measured under the button.
+	max-height: min(520px, var(--modula-admin-popover-room, calc(100vh - 120px)));
 	padding: 0;
 }
 
