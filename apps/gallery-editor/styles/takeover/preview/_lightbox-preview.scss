@@ -23,6 +23,42 @@
 	flex-direction: column;
 }
 
+/*
+ * Desktop preview with the lightbox open: the canvas draws the lightbox edge
+ * to edge over the dark stage, so the stage drops its gutter (unless the aux
+ * panel sits beside the preview) and the body lets the stage show through a
+ * lightbox background with alpha. The empty and gated notices keep the framed
+ * body; tablet and mobile keep their device frames.
+ */
+$desktop-preview-wrap: ".modula-takeover__preview-wrap:not(.modula-takeover__preview-wrap--tablet):not(.modula-takeover__preview-wrap--mobile)";
+
+.modula-takeover__redesign-stage:has(#{$desktop-preview-wrap} .modula-gallery-takeover__lightbox-preview-wrap):not(:has(> .modula-takeover__aux-panel)) {
+	padding: 0;
+}
+
+#{$desktop-preview-wrap} .modula-gallery-takeover__live-preview-body--lightbox-preview:has(.modula-gallery-takeover__lightbox-preview-wrap) {
+	background: transparent;
+
+	// The canvas's lightbox stage inset (56px top, 80px sides and bottom) keeps
+	// the image and caption inside the arrows and above the device pill. The
+	// slide padding carries it, set on the carousel because the container
+	// carries the frontend's slide padding inline.
+	.modula-best-grid-gallery.modula-gallery-takeover__lightbox-preview {
+
+		.fancybox__carousel {
+			--f-carousel-slide-padding: 56px 80px 80px;
+		}
+
+		// The slide padding is the caption's inset, so it drops its own gutter.
+		// Set directly: the caption redeclares --modula-lightbox-caption-gutter
+		// on itself, further down.
+		:is(.f-caption, .fancybox__caption) {
+			max-width: 100%;
+			margin-inline: 0;
+		}
+	}
+}
+
 .modula-gallery-takeover__lightbox-preview {
 	position: relative;
 	flex: 1;

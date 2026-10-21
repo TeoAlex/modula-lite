@@ -561,7 +561,7 @@ return array(
 				'editorLabel'      => 'Open lightbox on',
 				'enumOptionLabels' =>
 				array(
-					'both'    => 'Desktop and mobile',
+					'both'    => 'All devices',
 					'desktop' => 'Desktop only',
 					'mobile'  => 'Mobile only',
 				),

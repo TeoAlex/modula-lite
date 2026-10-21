@@ -33,7 +33,7 @@ Part of a premium plan or add-on.
 
 **Options:**
 
-- **Desktop and mobile** — Desktop and mobile.
+- **All devices** — Desktop and mobile.
 - **Desktop only** — Desktop only.
 - **Mobile only** — Phones and tablets only.
 
