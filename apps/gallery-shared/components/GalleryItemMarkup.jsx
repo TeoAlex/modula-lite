@@ -243,6 +243,7 @@ export default function GalleryItemMarkup({
 		belowImagePadding = 0,
 		polaroidCaptionInChin = false,
 		stripHoverBuilderClasses = false,
+		hasLiveHoverTile = false,
 	} = vm;
 	const showTitle = !item.hideTitle && String(item.title || '').trim() !== '';
 	const showDescription =
@@ -274,7 +275,8 @@ export default function GalleryItemMarkup({
 		showDescription,
 		suppressOverlayText,
 		useCaptionPopover,
-		stripHoverBuilderClasses,
+		// The live preview hover brings the overlay slots back, as on the frontend.
+		stripHoverBuilderClasses: stripHoverBuilderClasses && !hasLiveHoverTile,
 		previewAdminToolbar: Boolean(previewAdminToolbar),
 	});
 	const hasBelowText = hasBelowTitle || hasBelowDescription;

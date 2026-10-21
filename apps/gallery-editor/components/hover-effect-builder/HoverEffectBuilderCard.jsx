@@ -11,11 +11,9 @@ import { getHoverBuilderPreviewAspectCss } from '../../utils/getHoverBuilderPrev
 import HoverBuilderSlotChips from './HoverBuilderSlotChips';
 import {
 	buildCommittedSlotPositions,
-	buildHoverBuilderItemClassName,
-	buildHoverBuilderItemStyle,
+	buildPreviewHoverTile,
 	getHoverBuilderCardState,
 	getSlotOrderFromPositions,
-	readHoverDimInput,
 } from './hoverBuilderCardHelpers';
 import {
 	chipCaptionPreviewHtml,
@@ -111,28 +109,21 @@ export default function HoverEffectBuilderCard({
 								typeof bField.state.value === 'object'
 									? bField.state.value
 									: {};
-							const cardState = getHoverBuilderCardState(builder);
-							const { positions, dimOverlayOn } = cardState;
+							const { positions } =
+								getHoverBuilderCardState(builder);
 							const captionBelowImage =
 								editorCaptionsAreBelowImage(
 									captions,
 									galleryType
 								);
-							const itemClassName =
-								buildHoverBuilderItemClassName({
-									...cardState,
-									captionBelowImage,
-								});
+							// The same classes and vars as the canvas tiles.
+							const hoverTile = buildPreviewHoverTile({
+								builder,
+								hover,
+								captionBelowImage,
+							});
 							const visualSlotOrder =
 								getSlotOrderFromPositions(positions);
-
-							const dimOverlayItemStyle =
-								buildHoverBuilderItemStyle({
-									builder,
-									positions,
-									dimOverlayOn,
-									...readHoverDimInput(hover),
-								});
 							const hideTitle = captions?.hideTitle === true;
 							const hideDesc = captions?.hideDescription === true;
 							const socialOn = social?.enableSocial === true;
@@ -221,8 +212,8 @@ export default function HoverEffectBuilderCard({
 										}`}
 									>
 										<div
-											className={itemClassName}
-											style={dimOverlayItemStyle}
+											className={hoverTile.className}
+											style={hoverTile.style}
 										>
 											<div className="modula-item-content">
 												<div

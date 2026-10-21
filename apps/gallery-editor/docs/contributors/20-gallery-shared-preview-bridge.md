@@ -47,6 +47,7 @@ Takeover preview is not a separate gallery implementation. It reuses `gallery-sh
 | `gallery-shared/context/GalleryPreviewEagerLayoutsContext.js`    | Provider for eager layouts                               |
 | `gallery-shared/context/GalleryPreviewCustomGridScaleContext.js` | Custom-grid zoom in preview chrome                       |
 | `gallery-shared/context/GalleryPreviewAdminActionsContext.js`    | Item toolbar → metadata/focus/content-block modals       |
+| `gallery-shared/context/GalleryPreviewHoverTileContext.js`       | Live hover classes + tile vars for the preview tiles     |
 | `gallery-shared/utils/resolvePreviewViewport.js`                 | Desktop/tablet/mobile width simulation                   |
 | `gallery-shared/utils/previewCatalogPages.js`                    | Page groups for preview pagination (render-time only)    |
 | `gallery-shared/hooks/usePreviewCatalogChunks.js`                | Layout hook: catalog → page chunks                       |
@@ -93,6 +94,8 @@ The preview shell uses `modula-gallery-initialized` so bootstrap rules that hide
 | Fancybox lightbox                      | `useModulaGalleryLightbox`   | Disabled in preview                                                               |
 | Image Guardian / deeplink / zoom attrs | `useGalleryProRuntime`       | Partial (zoom attrs may apply; guardian off)                                      |
 | Admin item toolbar                     | —                            | `GalleryPreviewItemAdminToolbar`                                                  |
+| Tile hover effect                      | PHP `item_classes` + vars    | Live from the form: `buildPreviewHoverTile` → `GalleryPreviewHoverTileContext`    |
+| Tile hover cursor                      | Tile link cursor             | `--modula-preview-tile-cursor` on the select hit (`buildPreviewTileCursorCss`)    |
 | Viewport width                         | Real container               | `resolvePreviewViewport` + chrome dropdown                                        |
 | Page-break dividers                    | —                            | Render-time chunks via `previewCatalogPages.js` + `EditorPreviewPageBreakDivider` |
 

@@ -67,7 +67,7 @@ import {
  * @property {boolean}     [renderLinks]              - Output tile link overlay on the public frontend.
  * @property {boolean}     [forceLinkNewTab]          - Force target=_blank on simple links (visitor hosts may set).
  * @property {boolean}     [stripHoverBuilderClasses] - Remove hover-builder runtime classes from tile.
- * @property {import('../context/GalleryPreviewHoverTileContext').GalleryPreviewHoverTile|null} [hoverTile] - Settings-editor preview: live hover classes and vars added after the strip.
+ * @property {import('../context/GalleryPreviewHoverTileContext').GalleryPreviewHoverTile|null} [hoverTile] - Settings-editor preview: live hover classes and vars that replace the stripped ones; ignored unless stripHoverBuilderClasses is true.
  * @property {number}      [deeplinkIndex]            - 0-based index among lightbox slides for social deeplink URLs.
  */
 
@@ -491,9 +491,8 @@ export function getGalleryItemViewModel(itemData, config, options = {}) {
 		tileHasFixedHeight,
 		slotWidth: Number(slotWidth) > 0 ? Number(slotWidth) : 0,
 		slotHeight: Number(slotHeight) > 0 ? Number(slotHeight) : 0,
-		// True when the tile carries no hover-builder classes: the overlay
-		// title / caption slots are then hidden.
-		stripHoverBuilderClasses: stripHoverBuilderClasses && !liveHoverTile,
+		stripHoverBuilderClasses,
+		hasLiveHoverTile: Boolean(liveHoverTile),
 	};
 }
 

@@ -176,8 +176,7 @@ describe('item-tile view model', () => {
 			width: '120px',
 			'--modula-hover-dim-active-opacity': '0.5',
 		});
-		// The overlay title / caption slots show, as on the frontend.
-		expect(vm.stripHoverBuilderClasses).toBe(false);
+		expect(vm.hasLiveHoverTile).toBe(true);
 	});
 
 	it('returns null for unusable rows', async () => {
