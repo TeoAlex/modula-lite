@@ -1,6 +1,14 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelect,
+	menuSelectOption,
+} = require('./menu-select.cjs');
+const { openSettingsSection } = require('./settings-panel.cjs');
+
+const NAV_SIZE = 'Thumbnail file size';
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -9,12 +17,11 @@ const catalog = JSON.parse(
 if (process.env.MODULA_E2E_MODE === 'lite') {
 	test('Slider remains gated without Compatible Pro', async ({ page }) => {
 		await page.goto(catalog.galleries.visible.editor);
-		await page
-			.getByRole('button', { name: 'Masonry', exact: true })
-			.click();
+		await menuSelect(page, 'Type').click();
+		// Lite lists Slider under "Needs PRO": choosable, but it opens the upsell.
 		await expect(
-			page.getByRole('option', { name: /^Slider/ })
-		).toBeDisabled();
+			menuSelectOption(page, 'Type', /^Slider/)
+		).toHaveAccessibleName(/^Slider\s*PRO$/);
 	});
 }
 
@@ -25,17 +32,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 	}, testInfo) => {
 		const gallery = catalog.galleries.customSlider;
 		await page.goto(gallery.editor);
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
-		const panel = page.getByRole('region', {
-			name: 'Gallery layout',
-			exact: true,
-		});
-		await panel.getByRole('button', { name: 'Auto', exact: true }).click();
-		await panel
-			.getByRole('option', { name: 'Custom dimensions', exact: true })
-			.click();
+		const panel = await openSettingsSection(page, 'Layout');
+		await chooseMenuSelectOption(panel, NAV_SIZE, 'Custom dimensions');
 		const dimensionsSaved = page.waitForResponse(async (response) => {
 			if (
 				!response
@@ -63,7 +61,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveAttribute('data-save-status', 'saved');
 		const cropSwitch = panel
-			.locator('.modula-settings-editor__field-row')
+			.locator('.modula-settings-panel__field-row')
 			.filter({ hasText: 'Crop thumbnails to fit' })
 			.getByRole('switch');
 		const saved = page.waitForResponse(async (response) => {
@@ -101,9 +99,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			.toEqual({ width: 120, height: 80, loaded: true });
 		await evidence.capture(page, 'custom-navigation-live-preview');
 		await page.reload();
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		await openSettingsSection(page, 'Layout');
 		await expect(
 			panel.getByRole('spinbutton', { name: 'Width', exact: true })
 		).toHaveValue('120');
@@ -445,12 +441,10 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 	}, testInfo) => {
 		const gallery = catalog.galleries.hiddenSlider;
 		await page.goto(gallery.editor);
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
-		for (const [previous, choice, value, pattern] of [
-			['Auto', 'Thumbnail', 'thumbnail', '-150x150'],
-			['Thumbnail', 'Auto', 'auto', '-155x116'],
+		const panel = await openSettingsSection(page, 'Layout');
+		for (const [choice, value, pattern] of [
+			['Thumbnail', 'thumbnail', '-150x150'],
+			['Auto', 'auto', '-155x116'],
 		]) {
 			const saved = page.waitForResponse(
 				(response) =>
@@ -465,14 +459,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 						] === 'PATCH') &&
 					response.status() === 200
 			);
-			await page
-				.getByRole('region', { name: 'Gallery layout', exact: true })
-				.getByRole('button', { name: previous, exact: true })
-				.click();
-			await page
-				.getByRole('region', { name: 'Gallery layout', exact: true })
-				.getByRole('option', { name: choice, exact: true })
-				.click();
+			await chooseMenuSelectOption(panel, NAV_SIZE, choice);
 			expect((await (await saved).json()).slider.syncingNavSize).toBe(
 				value
 			);
@@ -489,17 +476,10 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				.toContain(pattern);
 			await evidence.capture(page, `preview-${value}`);
 			await page.reload();
-			await page
-				.getByRole('button', { name: 'Gallery layout', exact: true })
-				.click();
-			await expect(
-				page
-					.getByRole('region', {
-						name: 'Gallery layout',
-						exact: true,
-					})
-					.getByRole('button', { name: choice, exact: true })
-			).toBeVisible();
+			await openSettingsSection(page, 'Layout');
+			await expect(menuSelect(panel, NAV_SIZE)).toHaveAccessibleName(
+				`${NAV_SIZE}: ${choice}`
+			);
 			const visitor = await evidence.anonymous(
 				{ width: 1440, height: 900 },
 				{ deviceScaleFactor: value === 'thumbnail' ? 2 : 1 }

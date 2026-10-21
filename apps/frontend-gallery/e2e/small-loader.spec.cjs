@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { gzipSync } = require('zlib');
 const { test, expect } = require('./evidence.cjs');
+const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -70,10 +71,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		evidence,
 	}) => {
 		const gallery = catalog.galleries.hiddenTab;
-		async function chooseLayout(current, next, type) {
-			await page
-				.getByRole('button', { name: current, exact: true })
-				.click();
+		async function chooseLayout(next, type) {
 			const saved = page.waitForResponse(
 				async (response) =>
 					response
@@ -88,22 +86,22 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					response.ok() &&
 					(await response.json()).general.type === type
 			);
-			await page.getByRole('option', { name: next, exact: true }).click();
+			await chooseMenuSelectOption(page, 'Type', next);
 			await saved;
 			await expect(
 				page.locator('.modula-takeover__topbar-save-status')
 			).toHaveAttribute('data-save-status', 'saved');
 		}
 		await page.goto(gallery.editor);
-		await chooseLayout('Masonry', 'Parallax', 'parallax-masonry');
+		await chooseLayout('Parallax', 'parallax-masonry');
 		try {
 			await expect(
 				page.locator('main .modula-parallax-masonry')
 			).toBeVisible();
 			await page.reload();
-			await expect(
-				page.getByRole('button', { name: 'Parallax', exact: true })
-			).toBeVisible();
+			await expect(menuSelect(page, 'Type')).toHaveAccessibleName(
+				'Type: Parallax'
+			);
 			await expect(
 				page.locator('main .modula-parallax-masonry')
 			).toBeVisible();
@@ -134,7 +132,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			}
 		} finally {
 			await page.goto(gallery.editor);
-			await chooseLayout('Parallax', 'Masonry', 'grid');
+			await chooseLayout('Masonry', 'grid');
 			await expect(
 				page.locator('main .modula-masonry-react')
 			).toBeVisible();

@@ -7,6 +7,10 @@ const {
 	menuSelect,
 	menuSelectOption,
 } = require('./menu-select.cjs');
+const {
+	openPanelAccordion,
+	openSettingsSection,
+} = require('./settings-panel.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const runDir = process.env.MODULA_E2E_RUN_DIR;
 const result = JSON.parse(
@@ -62,9 +66,7 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	);
 	expect(nativeOnly.adapter_loaded).toBe(false);
 	await open(page);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
+	await openSettingsSection(page, 'Layout');
 	await expect(
 		page.getByRole('spinbutton', { name: 'Value', exact: true })
 	).toHaveValue('23');
@@ -91,19 +93,14 @@ test('native settings persist in the editor and anonymous appearance; real edito
 		})
 	).toMatchObject({ status: 'conflict', code: 'stale_revision' });
 	await open(page);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
+	await openSettingsSection(page, 'Layout');
 	await expect(
 		page.getByRole('spinbutton', { name: 'Value', exact: true })
 	).toHaveValue('29');
-	await page
-		.getByRole('button', { name: 'Open Interaction settings', exact: true })
-		.click();
-	await page
-		.getByRole('button', { name: 'Hover effect', exact: true })
-		.click();
-	const hoverRegion = page.getByRole('region', { name: 'Hover effect' });
+	const hoverRegion = await openPanelAccordion(
+		await openSettingsSection(page, 'Motion'),
+		'Hover effects'
+	);
 	await expect(menuSelect(hoverRegion, 'Hover effect')).toHaveAccessibleName(
 		'Hover effect: Portfolio lift'
 	);
@@ -126,15 +123,13 @@ test('native settings persist in the editor and anonymous appearance; real edito
 		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
-	await page
-		.getByRole('button', { name: 'Open Interaction settings', exact: true })
-		.click();
-	await page
-		.getByRole('button', { name: 'Hover effect', exact: true })
-		.click();
-	await expect(menuSelect(hoverRegion, 'Hover effect')).toHaveAccessibleName(
-		'Hover effect: Center hero'
+	const reopenedHover = await openPanelAccordion(
+		await openSettingsSection(page, 'Motion'),
+		'Hover effects'
 	);
+	await expect(
+		menuSelect(reopenedHover, 'Hover effect')
+	).toHaveAccessibleName('Hover effect: Center hero');
 	expect(
 		(await read(page)).gallery.settings.hover.builder.sourcePresetId
 	).toBe('center-hero');
@@ -485,9 +480,9 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 		}
 		await open(page);
 		if (mode === 'pro') {
-			await expect(
-				page.getByRole('button', { name: 'Parallax', exact: true })
-			).toBeVisible();
+			await expect(menuSelect(page, 'Type')).toHaveAccessibleName(
+				'Type: Parallax'
+			);
 			const visitor = await evidence.anonymous();
 			try {
 				const publicPage = await visitor.newPage();

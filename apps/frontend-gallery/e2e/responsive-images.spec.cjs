@@ -6,10 +6,18 @@ const {
 	menuSelect,
 	menuSelectValue,
 } = require('./menu-select.cjs');
+const {
+	openPanelAccordion,
+	openSettingsSection,
+} = require('./settings-panel.cjs');
 
 const OPTIMIZATION = 'Use smaller modern image files';
+const IMAGE_FILE_SIZE = 'Image file size';
+const GALLERY_TYPE = 'Type';
 /** Stored `performance.enableOptimization` → menu option label. */
 const OPTIMIZATION_LABELS = { enabled: 'On', disabled: 'Off' };
+/** Stored thumbnail/lightbox compression → menu option label. */
+const COMPRESSION_LABELS = { lossless: 'Lossless', disabled: 'Off' };
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -19,17 +27,12 @@ const pro = process.env.MODULA_E2E_MODE === 'pro';
 
 async function performancePanel(page, target = gallery) {
 	await page.goto(target.editor);
-	await page
-		.getByRole('button', { name: 'Open Advanced settings', exact: true })
-		.click();
-	await page
-		.getByRole('button', { name: 'Performance', exact: true })
-		.click();
-	return page.getByRole('region', { name: 'Performance', exact: true });
+	const panel = await openSettingsSection(page, 'Layout');
+	return openPanelAccordion(panel, 'Speed Up');
 }
 
 function field(panel, label) {
-	return panel.locator('.modula-settings-editor__field-row').filter({
+	return panel.locator('.modula-settings-panel__field-row').filter({
 		has: panel.page().getByText(label, { exact: true }),
 	});
 }
@@ -260,23 +263,15 @@ test('full-size display uses the current edit and retains the original download'
 		);
 	}
 	await page.goto(target.editor);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
-	const panel = page.getByRole('region', {
-		name: 'Gallery layout',
-		exact: true,
-	});
-	const medium = panel.getByRole('button', { name: /^(Medium|Thumbnail)$/ });
-	if (await medium.count()) {
+	const panel = await openSettingsSection(page, 'Layout');
+	if (
+		['Medium', 'Thumbnail'].includes(
+			await menuSelectValue(panel, IMAGE_FILE_SIZE)
+		)
+	) {
 		await saveChange(
 			page,
-			async () => {
-				await medium.click();
-				await panel
-					.getByRole('option', { name: 'Full', exact: true })
-					.click();
-			},
+			() => chooseMenuSelectOption(panel, IMAGE_FILE_SIZE, 'Full'),
 			(settings) => settings.layout.gridImageSize === 'full',
 			target
 		);
@@ -322,19 +317,10 @@ test('full-size display uses the current edit and retains the original download'
 			expect(attrs['data-download']).not.toContain('/spai/');
 		}
 		await evidence.capture(publicPage, 'edited-image-mobile');
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		await openSettingsSection(page, 'Layout');
 		await saveChange(
 			page,
-			async () => {
-				await panel
-					.getByRole('button', { name: 'Full', exact: true })
-					.click();
-				await panel
-					.getByRole('option', { name: 'Thumbnail', exact: true })
-					.click();
-			},
+			() => chooseMenuSelectOption(panel, IMAGE_FILE_SIZE, 'Thumbnail'),
 			(settings) => settings.layout.gridImageSize === 'thumbnail',
 			target
 		);
@@ -382,23 +368,11 @@ test('a selected center crop is preserved in preview and on a high-DPR visitor',
 		);
 	}
 	await page.goto(target.editor);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
-	const panel = page.getByRole('region', {
-		name: 'Gallery layout',
-		exact: true,
-	});
-	const size = panel.getByRole('button', { name: 'Medium', exact: true });
-	if (await size.count()) {
+	const panel = await openSettingsSection(page, 'Layout');
+	if ((await menuSelectValue(panel, IMAGE_FILE_SIZE)) === 'Medium') {
 		await saveChange(
 			page,
-			async () => {
-				await size.click();
-				await panel
-					.getByRole('option', { name: 'Thumbnail', exact: true })
-					.click();
-			},
+			() => chooseMenuSelectOption(panel, IMAGE_FILE_SIZE, 'Thumbnail'),
 			(settings) => settings.layout.gridImageSize === 'thumbnail',
 			target
 		);
@@ -499,35 +473,20 @@ test('saved lazy loading and disabled optimization retain responsive origin deli
 					scenario.lightbox,
 				],
 			]) {
-				if (key === 'enableOptimization') {
-					const option = OPTIMIZATION_LABELS[value];
-					if ((await menuSelectValue(panel, label)) !== option) {
-						await saveChange(
-							page,
-							() => chooseMenuSelectOption(panel, label, option),
-							(settings) => settings.performance[key] === value
-						);
-					}
-				} else if (scenario.enabled === 'enabled') {
-					const text = value === 'disabled' ? 'Off' : 'Lossless';
-					const select = field(panel, label).getByRole('button', {
-						name: /^(Lossless|Off)$/,
-					});
-					if ((await select.textContent()) !== text) {
-						await saveChange(
-							page,
-							async () => {
-								await select.click();
-								await field(panel, label)
-									.getByRole('option', {
-										name: text,
-										exact: true,
-									})
-									.click();
-							},
-							(settings) => settings.performance[key] === value
-						);
-					}
+				const isCompression = key !== 'enableOptimization';
+				// The compression selects show only while optimization is on.
+				if (isCompression && scenario.enabled !== 'enabled') {
+					continue;
+				}
+				const option = isCompression
+					? COMPRESSION_LABELS[value]
+					: OPTIMIZATION_LABELS[value];
+				if ((await menuSelectValue(panel, label)) !== option) {
+					await saveChange(
+						page,
+						() => chooseMenuSelectOption(panel, label, option),
+						(settings) => settings.performance[key] === value
+					);
 				}
 			}
 		}
@@ -551,14 +510,10 @@ test('saved lazy loading and disabled optimization retain responsive origin deli
 			);
 			if (scenario.enabled === 'enabled') {
 				await expect(
-					field(panel, 'Thumbnail compression').getByRole('button', {
-						name:
-							scenario.compression === 'disabled'
-								? 'Off'
-								: 'Lossless',
-						exact: true,
-					})
-				).toBeVisible();
+					menuSelect(panel, 'Thumbnail compression')
+				).toHaveAccessibleName(
+					`Thumbnail compression: ${COMPRESSION_LABELS[scenario.compression]}`
+				);
 			}
 		}
 		const visitor = await evidence.anonymous(
@@ -736,91 +691,54 @@ if (pro) {
 	}, testInfo) => {
 		const target = catalog.galleries.responsiveCrop;
 		await localCdn(context);
-		let previous = 'Masonry';
 		for (const [title, type] of [
 			['Parallax', 'parallax-masonry'],
 			['Slider', 'slider'],
 			['BnB (hero + grid)', 'bnb'],
 		]) {
 			await page.goto(target.editor);
+			const layout = await openSettingsSection(page, 'Layout');
 			if (type === 'slider') {
-				await page
-					.getByRole('button', {
-						name: 'Gallery layout',
-						exact: true,
-					})
-					.click();
-				const layout = page.getByRole('region', {
-					name: 'Gallery layout',
-					exact: true,
-				});
 				await saveChange(
 					page,
-					async () => {
-						await layout
-							.getByRole('button', {
-								name: 'Thumbnail',
-								exact: true,
-							})
-							.click();
-						await layout
-							.getByRole('option', {
-								name: 'Medium',
-								exact: true,
-							})
-							.click();
-					},
+					() =>
+						chooseMenuSelectOption(
+							layout,
+							IMAGE_FILE_SIZE,
+							'Medium'
+						),
 					(settings) => settings.layout.gridImageSize === 'medium',
 					target
 				);
 				await page.reload();
+				await openSettingsSection(page, 'Layout');
 			}
 			await saveChange(
 				page,
-				async () => {
-					await page
-						.getByRole('button', { name: previous, exact: true })
-						.click();
-					await page
-						.getByRole('option', { name: title, exact: true })
-						.click();
-				},
+				() => chooseMenuSelectOption(layout, GALLERY_TYPE, title),
 				(settings) => settings.general.type === type,
 				target
 			);
 			await page.reload();
 			if (type === 'slider') {
-				await page
-					.getByRole('button', {
-						name: 'Gallery layout',
-						exact: true,
-					})
-					.click();
-				const layout = page.getByRole('region', {
-					name: 'Gallery layout',
-					exact: true,
-				});
+				// The slider's own "Image file size" replaces the grid's.
+				await openSettingsSection(page, 'Layout');
 				await saveChange(
 					page,
-					async () => {
-						await layout
-							.getByRole('button', { name: 'Large', exact: true })
-							.click();
-						await layout
-							.getByRole('option', {
-								name: 'Thumbnail',
-								exact: true,
-							})
-							.click();
-					},
+					() =>
+						chooseMenuSelectOption(
+							layout,
+							IMAGE_FILE_SIZE,
+							'Thumbnail'
+						),
 					(settings) => settings.slider.imageSize === 'thumbnail',
 					target
 				);
 				await page.reload();
 			}
-			await expect(
-				page.getByRole('button', { name: title, exact: true })
-			).toBeVisible();
+			await expect(menuSelect(layout, GALLERY_TYPE)).toHaveAccessibleName(
+				`${GALLERY_TYPE}: ${title}`
+			);
 			await expect(
 				page.locator('main .modula-item').first()
 			).toBeVisible();
@@ -861,7 +779,6 @@ if (pro) {
 			} finally {
 				await evidence.closeVisitor(visitor);
 			}
-			previous = title;
 		}
 	});
 }

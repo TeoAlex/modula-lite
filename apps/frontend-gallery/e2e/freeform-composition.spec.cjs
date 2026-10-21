@@ -2,6 +2,12 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { wordpress } = require('./wordpress-driver.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelect,
+	menuSelectOption,
+} = require('./menu-select.cjs');
+const { openSettingsSection } = require('./settings-panel.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -25,6 +31,22 @@ async function openEditor(page) {
 	await expect(
 		page.getByRole('navigation', { name: 'Settings sections' })
 	).toBeVisible();
+}
+/**
+ * Opens the gallery type menu and checks the Freeform option. Lite lists it
+ * under "Needs PRO": choosable, but choosing it opens the upsell.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {boolean}                         available Pro can choose Freeform.
+ */
+async function expectFreeformOption(page, available) {
+	await menuSelect(page, 'Type').click();
+	const option = menuSelectOption(page, 'Type', /^Freeform/);
+	await expect(option).toBeEnabled();
+	await expect(option).toHaveAccessibleName(
+		available ? 'Freeform' : /^Freeform\s*PRO$/
+	);
+	await page.keyboard.press('Escape');
 }
 async function readSettings(page) {
 	return page.evaluate(
@@ -140,9 +162,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 	}));
 	await catalogRows(page, rows);
 	await page.reload();
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
+	await openSettingsSection(page, 'Layout');
 	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
 	const indicator = page.locator('.modula-takeover__topbar-save-status');
 	const tiles = page.locator(
@@ -186,9 +206,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		expect((await readSettings(page)).layout.gutter).toBe(24);
 		await page.reload();
 		await expect.poll(() => rects(tiles)).toEqual(latest);
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		await openSettingsSection(page, 'Layout');
 		const failureUrl = `**/modula/v2/gallery/${gallery.id}/settings*`;
 		const failure = 'E2E: save unavailable; your edits are retained.';
 		let failed = false;
@@ -234,9 +252,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		await page
 			.getByRole('button', { name: 'Back to Gallery', exact: true })
 			.click();
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		await openSettingsSection(page, 'Layout');
 		await gutter.fill('48');
 		await gutter.press('Tab');
 		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
@@ -245,9 +261,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		await evidence.capture(page, 'save-status-recovered-current-document');
 		await page.reload();
 		await expect.poll(() => rects(tiles)).toEqual(recovered);
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		await openSettingsSection(page, 'Layout');
 		await expect(gutter).toHaveValue('48');
 	} finally {
 		await heldA.close();
@@ -645,8 +659,7 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	});
 	await catalogRows(page, [original[0], { ...original[0] }, original[1]]);
 	await page.reload();
-	await page.getByRole('button', { name: 'Masonry', exact: true }).click();
-	await page.getByRole('option', { name: /^Freeform/ }).click();
+	await chooseMenuSelectOption(page, 'Type', 'Freeform');
 	await expect
 		.poll(async () => (await readSettings(page)).freeform.placements.length)
 		.toBe(3);
@@ -804,13 +817,7 @@ test('Freeform availability restores composition after a controlled Pro off and 
 			page.locator('.modula-masonry-react .modula-item')
 		).toHaveCount(placements.length);
 		await expect(page.locator('[data-freeform-resize]')).toHaveCount(0);
-		await page
-			.getByRole('button', { name: 'Freeform', exact: true })
-			.click();
-		await expect(
-			page.getByRole('option', { name: /^Freeform/ })
-		).toBeDisabled();
-		await page.keyboard.press('Escape');
+		await expectFreeformOption(page, false);
 		await publicPage.goto(catalog.pages.freeform);
 		await expect(
 			publicPage.locator(
@@ -1150,17 +1157,11 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 	evidence,
 }) => {
 	await openEditor(page);
-	await page
-		.getByRole('button', { name: 'Custom grid', exact: true })
-		.click();
-	const option = page.getByRole('option', { name: /^Freeform/ });
-	if (process.env.MODULA_E2E_MODE !== 'pro') {
-		await expect(option).toBeDisabled();
-		await page.keyboard.press('Escape');
+	const pro = process.env.MODULA_E2E_MODE === 'pro';
+	await expectFreeformOption(page, pro);
+	if (!pro) {
 		return;
 	}
-	await expect(option).toBeEnabled();
-	await page.keyboard.press('Escape');
 	const rowsBefore = await page.evaluate(
 		async ({ id, videoId }) => {
 			const rows = await window.wp.apiFetch({
@@ -1208,8 +1209,7 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 		freeform: { placements: [] },
 	});
 	await page.reload();
-	await page.getByRole('button', { name: 'Masonry', exact: true }).click();
-	await page.getByRole('option', { name: /^Freeform/ }).click();
+	await chooseMenuSelectOption(page, 'Type', 'Freeform');
 	const tiles = page.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(6);
 	const surface = page.locator('.modula-freeform');
@@ -1400,12 +1400,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 	if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await settings(page, { general: { type: 'custom-grid' } });
 		await page.reload();
-		await page
-			.getByRole('button', { name: 'Custom grid', exact: true })
-			.click();
-		await expect(
-			page.getByRole('option', { name: /^Freeform/ })
-		).toBeDisabled();
+		await expectFreeformOption(page, false);
 		return;
 	}
 	const ids = await page.evaluate(

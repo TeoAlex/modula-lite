@@ -51,11 +51,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					response.ok()
 			);
 		await page.goto(gallery.editor);
-		await page.getByRole('button', { name: 'Slider', exact: true }).click();
 		const switched = saved();
-		await page
-			.getByRole('option', { name: 'Masonry', exact: true })
-			.click();
+		await chooseMenuSelectOption(page, 'Type', 'Masonry');
 		await switched;
 		try {
 			await page
@@ -112,13 +109,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		} finally {
 			// Other Slider checks share this fixture; restore its saved layout.
 			await page.goto(gallery.editor);
-			await page
-				.getByRole('button', { name: 'Masonry', exact: true })
-				.click();
 			const restored = saved();
-			await page
-				.getByRole('option', { name: 'Slider', exact: true })
-				.click();
+			await chooseMenuSelectOption(page, 'Type', 'Slider');
 			await restored;
 		}
 	});

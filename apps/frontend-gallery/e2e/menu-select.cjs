@@ -54,6 +54,7 @@ async function menuSelectValue(scope, setting) {
 }
 
 module.exports = {
+	escapeRegExp,
 	menuSelect,
 	menuSelectOption,
 	chooseMenuSelectOption,

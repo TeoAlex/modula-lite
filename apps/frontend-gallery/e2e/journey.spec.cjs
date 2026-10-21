@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelect,
+	menuSelectOption,
+} = require('./menu-select.cjs');
+const { openSettingsSection, settingsPanel } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -52,27 +58,28 @@ async function openLayout(page) {
 	await expect(
 		page.getByRole('navigation', { name: 'Settings sections' })
 	).toBeVisible();
-	await page.getByRole('button', { name: 'Masonry', exact: true }).click();
-	const slider = page.getByRole('option', { name: /^Slider/ });
-	if (scenario.sliderEnabled) {
-		await expect(slider).toBeEnabled();
-	} else {
-		await expect(slider).toBeDisabled();
-	}
+	const panel = await openSettingsSection(page, 'Layout');
+	await menuSelect(panel, 'Type').click();
+	const slider = menuSelectOption(panel, 'Type', /^Slider/);
+	// Lite lists Slider under "Needs PRO": choosable, but it opens the upsell.
+	await expect(slider).toHaveAccessibleName(
+		scenario.sliderEnabled ? 'Slider' : /^Slider\s*PRO$/
+	);
 	await page.keyboard.press('Escape');
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
 }
 
 async function columns(page, count) {
-	await page
-		.getByRole('region', { name: 'Gallery layout', exact: true })
-		.getByRole('button', { name: /^\d+ columns?$/ })
-		.click();
-	await page
-		.getByRole('option', { name: `${count} columns`, exact: true })
-		.click();
+	await chooseMenuSelectOption(
+		settingsPanel(page),
+		'Columns',
+		`${count} columns`
+	);
+}
+
+async function expectColumns(page, count) {
+	await expect(
+		menuSelect(settingsPanel(page), 'Columns')
+	).toHaveAccessibleName(`Columns: ${count} columns`);
 }
 
 async function expectPaint(root, columnCount) {
@@ -182,12 +189,7 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	evidence,
 }, testInfo) => {
 	await openLayout(page);
-	await expect(
-		page.getByRole('button', {
-			name: `${scenario.startingColumns} columns`,
-			exact: true,
-		})
-	).toBeVisible();
+	await expectColumns(page, scenario.startingColumns);
 	await expect(
 		page.getByRole('spinbutton', { name: 'Value', exact: true })
 	).toHaveValue(String(scenario.startingGutter));
@@ -202,12 +204,7 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	await expectPaint(page.locator('main'), initialColumns);
 	await expectHeaderHistory(page, initialColumns);
 	await openLayout(page);
-	await expect(
-		page.getByRole('button', {
-			name: `${initialColumns} columns`,
-			exact: true,
-		})
-	).toBeVisible();
+	await expectColumns(page, initialColumns);
 
 	// Reject only this gallery's next PATCH. Every successful response comes from WordPress.
 	const rejectedColumns = scenario.retryColumns;
@@ -232,12 +229,7 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	await expect(page.locator(saveStatus)).toHaveText(
 		'E2E: save unavailable; your edits are retained.'
 	);
-	await expect(
-		page.getByRole('button', {
-			name: `${rejectedColumns} columns`,
-			exact: true,
-		})
-	).toBeVisible();
+	await expectColumns(page, rejectedColumns);
 	await expectPaint(page.locator('main'), rejectedColumns);
 	await evidence.capture(page, 'retained-edits-after-save-failure');
 	await page.unroute(url);
@@ -263,12 +255,7 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 		'saved'
 	);
 	await openLayout(page);
-	await expect(
-		page.getByRole('button', {
-			name: `${rejectedColumns} columns`,
-			exact: true,
-		})
-	).toBeVisible();
+	await expectColumns(page, rejectedColumns);
 	await expect(
 		page.getByRole('spinbutton', { name: 'Value', exact: true })
 	).toHaveValue(String(gutter));

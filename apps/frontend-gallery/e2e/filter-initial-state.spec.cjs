@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
+const { openSettingsSection, settingsPanel } = require('./settings-panel.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -40,18 +41,11 @@ if (pro)
 		const gallery = catalog.galleries.filterDefault;
 		const openFilters = async () => {
 			await page.goto(gallery.editor);
-			await page
-				.getByRole('button', {
-					name: 'Open Filters settings',
-					exact: true,
-				})
-				.click();
+			await openSettingsSection(page, 'Filters');
 		};
 		await openFilters();
-		const field = page.getByRole('region', {
-			name: 'Selected by default',
-			exact: true,
-		});
+		// The panel names the select; the setting row is not a landmark.
+		const field = settingsPanel(page);
 		const saved = page.waitForResponse(
 			(response) =>
 				response

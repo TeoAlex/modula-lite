@@ -5,6 +5,10 @@ const {
 	chooseMenuSelectOption,
 	menuSelectValue,
 } = require('./menu-select.cjs');
+const {
+	openPanelAccordion,
+	openSettingsSection,
+} = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -79,26 +83,12 @@ for (const lazyEnabled of [false, true]) {
 		evidence,
 	}, testInfo) => {
 		await page.goto(gallery.editor);
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
-		const layout = page.getByRole('region', {
-			name: 'Gallery layout',
-			exact: true,
-		});
-		const medium = layout.getByRole('button', {
-			name: 'Medium',
-			exact: true,
-		});
-		if (await medium.count()) {
+		const layout = await openSettingsSection(page, 'Layout');
+		if ((await menuSelectValue(layout, 'Image file size')) === 'Medium') {
 			await save(
 				page,
-				async () => {
-					await medium.click();
-					await layout
-						.getByRole('option', { name: 'Custom', exact: true })
-						.click();
-				},
+				() =>
+					chooseMenuSelectOption(layout, 'Image file size', 'Custom'),
 				(s) => s.layout.gridImageSize === 'custom'
 			);
 		}
@@ -123,7 +113,7 @@ for (const lazyEnabled of [false, true]) {
 				(s) => s.layout.gridImageDimensions.height === 600
 			);
 		const crop = layout
-			.locator('.modula-settings-editor__field-row')
+			.locator('.modula-settings-panel__field-row')
 			.filter({ hasText: 'Crop images to fit' })
 			.getByRole('switch');
 		if (!(await crop.isChecked()))
@@ -132,18 +122,8 @@ for (const lazyEnabled of [false, true]) {
 				() => crop.click(),
 				(s) => s.layout.gridImageCrop === true
 			);
-		await page
-			.getByRole('button', {
-				name: 'Open Advanced settings',
-				exact: true,
-			})
-			.click();
-		await page
-			.getByRole('button', { name: 'Performance', exact: true })
-			.click();
-		const lazy = page
-			.getByRole('region', { name: 'Performance', exact: true })
-			.locator('.modula-settings-editor__field-row')
+		const lazy = (await openPanelAccordion(layout, 'Speed Up'))
+			.locator('.modula-settings-panel__field-row')
 			.filter({ hasText: 'Load images as people scroll' })
 			.getByRole('switch');
 		if ((await lazy.isChecked()) !== lazyEnabled)
@@ -329,22 +309,13 @@ for (const scenario of pro
 	}, testInfo) => {
 		await cdn(context, scenario.delivery);
 		await page.goto(gallery.editor);
-		await page
-			.getByRole('button', {
-				name: 'Open Advanced settings',
-				exact: true,
-			})
-			.click();
-		await page
-			.getByRole('button', { name: 'Performance', exact: true })
-			.click();
-		const panel = page.getByRole('region', {
-			name: 'Performance',
-			exact: true,
-		});
+		const panel = await openPanelAccordion(
+			await openSettingsSection(page, 'Layout'),
+			'Speed Up'
+		);
 		const row = (label) =>
 			panel
-				.locator('.modula-settings-editor__field-row')
+				.locator('.modula-settings-panel__field-row')
 				.filter({ has: page.getByText(label, { exact: true }) });
 		if (pro) {
 			const value = scenario.optimized ? 'enabled' : 'disabled';
