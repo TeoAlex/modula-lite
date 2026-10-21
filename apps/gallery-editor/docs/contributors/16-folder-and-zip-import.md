@@ -17,7 +17,7 @@ Let users add many images from disk without the media library picker. Success ad
 | `hooks/useTakeoverZipImportSession.js` | ZIP session state + success handler |
 | `api/galleryUploadApi.js` | `check-paths`, `check-files`, `unzip`, `import-file`, pipelines |
 | `utils/takeoverAddNewMenuModel.js` | Add New menu entries for folder/ZIP |
-| `components/GalleryTakeoverPreviewChrome.jsx` | `onOpenPreviewImport('folder'|'zip')` |
+| `components/preview/GalleryPreviewCanvasToolbar.jsx` | `onOpenPreviewImport('folder'|'zip')` |
 
 ## Data flow
 

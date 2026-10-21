@@ -135,7 +135,7 @@ Switching category clears the stack (`useEffect` on `categoryName` in panel cont
 ### Styles
 
 - `editor-shell/styles/_sidebar.scss` — V2 context header, hub rows, nested panel spacing
-- `styles/takeover/_sidebar-settings-dark.scss` — dark WP component overrides in settings column
+- `styles/takeover/_settings-panel.scss` — settings column layout and colours (field rows, toggle grid, hub rows)
 - `styles/metabox/_field-rows.scss` — metabox nested head + toggle-nested row
 
 ## 8. Collapsible groups (lightbox toolbar)

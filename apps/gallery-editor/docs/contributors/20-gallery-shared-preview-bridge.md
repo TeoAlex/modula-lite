@@ -105,7 +105,7 @@ Category lightbox preview ([10-lightbox-preview-panel.md](./10-lightbox-preview-
 
 - `layouts/VideoLayout.jsx` + `video/*` — playlist player, YouTube/Vimeo APIs
 - `components/EmbeddedGalleryItem.jsx` — non-image rows (content blocks, imports)
-- Settings-editor upload/import: `TakeoverImageUploader`, extension import modals → `previewItemsCommit`
+- Settings-editor upload/import: Add media dialog (`uploadBrowserImageFilesToGallery`), extension import modals → `previewItemsCommit`
 
 ## Parity with frontend
 

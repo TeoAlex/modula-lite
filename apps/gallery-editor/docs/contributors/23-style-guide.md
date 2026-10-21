@@ -15,11 +15,10 @@ Runtime editor appearance preference: [19-appearance-light-dark.md](./19-appeara
 ## Locked decisions
 
 - **Prefix:** only `--mod-se-*` on `.modula-settings-editor__app`. Never publish bare `--stage` / `--ink` on `:root` or `body`.
-- **Accent:** fixed style-kit blue — **not** `--wp-admin-theme-color`.
-    - Light fill: `#2E4FE8` → `--mod-se-accent`
-    - Dark fill: `#6B85FF` → `--mod-se-accent`
-    - Accent as text: `--mod-se-accent-ink` (light `#2E4FE8`, dark `#93A6FF`)
-    - Accent ground: `--mod-se-accent-soft` (light `#EDF0FE`, dark `#21243A`)
+- **Accent: retired.** The style-kit blue accent (`--mod-se-accent`, `--mod-se-accent-ink`, `--mod-se-accent-soft`, `--modula-takeover-accent*`) is no longer defined in the gallery editor. admin-ui (`--modula-admin-*`, inside `AdminUiScope`) uses ink instead ([ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md)); still **not** `--wp-admin-theme-color`. Historical values, for reference only:
+    - Light fill `#2E4FE8`, dark fill `#6B85FF`
+    - Accent as text: light `#2E4FE8`, dark `#93A6FF`
+    - Accent ground: light `#EDF0FE`, dark `#21243A`
 - **Radius:** `0` everywhere except switch track/knob and slider thumb (round affordances).
 - **Borders:** `1px` structural, `2px` only for small 16px boxes, selection ring, focus outline.
 
@@ -91,9 +90,11 @@ Nineteen semantic colours. Components reference **only** `--mod-se-*`. Style-kit
 | `--ink-3` | `--mod-se-ink-3` | `#8B8B93` | `#74747E` | Section headings, help, off, chevrons    |
 | `--off`   | `--mod-se-off`   | `#C8C8CD` | `#45464E` | Off switch track, slider rail, empty box |
 
-### Accent (fixed — not WP admin)
+### Accent (retired — historical table)
 
-| Style kit       | `--mod-se-*`           | Light     | Dark      | Where                                               |
+These tokens are no longer defined; admin-ui uses ink (ADR 0050). Kept to read older tickets and mockups.
+
+| Style kit       | `--mod-se-*` (retired) | Light     | Dark      | Where                                               |
 | --------------- | ---------------------- | --------- | --------- | --------------------------------------------------- |
 | `--accent`      | `--mod-se-accent`      | `#2E4FE8` | `#6B85FF` | Primary button, switch on, slider bead, selection   |
 | `--accent-ink`  | `--mod-se-accent-ink`  | `#2E4FE8` | `#93A6FF` | Accent as text                                      |
@@ -108,10 +109,7 @@ Nineteen semantic colours. Components reference **only** `--mod-se-*`. Style-kit
 
 `--mod-se-selection-outline` (`2px solid var(--mod-se-selection)`) is the one "selected" look: the tile open in the Image panel in every gallery type (drawn inside the tile, `outline-offset: -2px`), and the Freeform selection frame (outside it). No dim. Selection mode keeps its own ink ring, as on the canvas.
 
-Legacy aliases (keep working during migration):
-
-- `--modula-takeover-accent` → `var(--mod-se-accent)`
-- `--modula-takeover-accent-strong` / `--modula-takeover-accent-hover` → darker mix of `--mod-se-accent` (or same accent until refined)
+Retired legacy aliases (the `_app-accent-vars.scss` file that defined them is deleted): `--modula-takeover-accent`, `--modula-takeover-accent-strong`, `--modula-takeover-accent-hover`. The Sass `$modula-takeover-accent*` variables in `editor-shell/styles/_variables.scss` remain only for the Pro Albums editor.
 
 ### Meaning (never decorative)
 
@@ -239,7 +237,7 @@ Implementation: editor-shell [`AuxiliaryPanel`](../../../editor-shell/layout/Aux
 ### Text / select / number
 
 - Height **34px** (select / text / number fields).
-- Focus: accent border + **3px** `--mod-se-accent-soft` ring.
+- Focus: border + **3px** ring (style kit: accent and `--mod-se-accent-soft`; both retired, admin-ui draws it in ink).
 
 ### Chips / tokens
 
@@ -272,7 +270,7 @@ Implementation: editor-shell [`AuxiliaryPanel`](../../../editor-shell/layout/Aux
 - Min height **52px**.
 - Columns: **label · value · end cell**.
 - End cell is **32px** for chevron-only rows. In the compact 300px panel, status toggles use an **auto** end track so Off/On + switch never collide with the label.
-- Dirty/default-diff **square**: **6×6px**, radius **0**, `--mod-se-accent` (`DirtyMark`), in the **20px** gutter — layout must not shift when it appears.
+- Dirty/default-diff **square**: **6×6px**, radius **0**, accent in the style kit (retired; ink in admin-ui) (`DirtyMark`), in the **20px** gutter — layout must not shift when it appears.
 - When the value is off default, a reset-to-default icon (`ResetToDefaultButton`) sits beside the label. On interactive drill rows the reset is a **sibling** of the row hit target (never a nested button) and must not navigate.
 - **One target per row:** chevron = navigate; switch = toggle here. Never both.
 - Value column on hub drill rows is currently hidden (`shouldShowDrillRowValueSummary`); summary resolvers remain available. Other settings rows still show the current value when present.
@@ -332,7 +330,7 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 
 - Read this file before any visual change to settings-editor UI.
 - Use `admin-ui` primitives for buttons, toggles, ranges, segmented, text, chips, settings rows, and the menu select for selects.
-- Use `var(--mod-se-*)` for colour, gut, rail, panel, accent, shadows (bridged to `--mod-ui-*` for primitives).
+- Inside `AdminUiScope` use `var(--modula-admin-*)`; use `var(--mod-se-*)` for colour, gut, rail, panel, shadows only where the UI renders outside a scope (canvas/artboard, stage, shell chrome). There is no `--mod-ui-*` bridge any more.
 - Round unknown sizes to the nearest scale step.
 - Verify light and dark (`data-appearance`).
 - Keep radius at 0 except switch and slider thumb (round).
@@ -365,7 +363,7 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 
 **admin-ui (ADR 0050):** settings field controls and their row chrome (`components/field/`, `components/schema/`, the hub rows in `components/sidebar/settings-panel/`) are on [`admin-ui`](../../../admin-ui/README.md), mapped by kind in `fieldControlKinds.js` ([03](./03-form-pipeline-and-rendering.md) §6). The rest of the editor (Sort, the hover effect builder, the canvas toolbar, the modals) uses the same `admin-ui` primitives inside `AdminUiScope`; `shared-ui` was removed in editor redesign ticket 17. The control specs above (switch, slider, …) predate the redesign; where they differ, admin-ui and the canvas win.
 
-Settings-editor mirrors `--mod-se-*` → `--mod-ui-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss) for the editor's own chrome (tools column, canvas). Do not use `@wordpress/components` ToggleControl / RangeControl / SelectControl / TextControl / Button for new style-kit controls.
+The former `--mod-se-*` → `--mod-ui-*` bridge (`_mod-ui-bridge.scss`) is deleted: inside `AdminUiScope` read `--modula-admin-*`. Do not use `@wordpress/components` ToggleControl / RangeControl / SelectControl / TextControl / Button for new style-kit controls.
 
 When migrating a zone: match this guide first; then behaviour from the redesign mockup for that zone.
 
@@ -392,7 +390,6 @@ Rail one-line helpers, panel intros, and hub/drill help live in [`settings-v2-ed
 | File                                                                               | Role                             |
 | ---------------------------------------------------------------------------------- | -------------------------------- |
 | [`editor-shell/styles/_appearance-vars.scss`](../../../editor-shell/styles/_appearance-vars.scss) | Light/dark CSS custom properties |
-| [`styles/shared/_app-accent-vars.scss`](../../styles/shared/_app-accent-vars.scss) | Fixed accent aliases             |
 | [`editor-shell/styles/_theme.scss`](../../../editor-shell/styles/_theme.scss)                 | Sass fallbacks                   |
 | [`19-appearance-light-dark.md`](./19-appearance-light-dark.md)                     | Appearance runtime               |
 | [`SKILL.md`](../../SKILL.md)                                                       | Cursor skill index               |

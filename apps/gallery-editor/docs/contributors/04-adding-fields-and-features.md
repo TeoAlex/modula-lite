@@ -42,7 +42,7 @@ Policy lives in PHP on `general.type` (`proEnhancements`, `editorGalleryTypeUpse
 3. Do not list the host in its own `groupedPaths`.
 4. Regenerate schema; React uses **`TakeoverSidebarStackContext`**, **`SchemaFieldRowToggleWithNestedGrid`** (flat sections), **`SettingsPanel`** toggle/drill rows (hub in takeover), and **`CategoryPanelContent`** for metabox nested bodies.
 
-Styles: `editor-shell/styles/_sidebar.scss`, `styles/takeover/_sidebar-settings-dark.scss`, `styles/metabox/_field-rows.scss`.
+Styles: `editor-shell/styles/_sidebar.scss`, `styles/takeover/_settings-panel.scss`, `styles/metabox/_field-rows.scss`.
 
 ## F. Collapsible group (parent + children)
 
@@ -76,7 +76,7 @@ Open with **Ctrl/Cmd+K** from the shell; UI: **`SettingsCommandPalette.jsx`**.
 
 ## J. Takeover — extension import dialog (Instagram, Content Galleries, Video)
 
-- Host: **`ExtensionImportHostProvider`** in **`GalleryTakeoverPreviewChrome`**.
+- Host: **`ExtensionImportHostProvider`** in **`GalleryPreviewCanvasToolbar`**.
 - Registry + lazy load (Phase B): **`extensionImportRegistry.js`** (`load`, `modalProps`), **`TakeoverExtensionImportModals`**.
 - Phase C runtime API: **`window.modula.extensionImport.register`** (see skill Phase C spec).
 

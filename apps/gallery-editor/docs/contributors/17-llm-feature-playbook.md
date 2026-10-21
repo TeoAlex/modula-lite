@@ -60,7 +60,7 @@ Does it persist in gallery settings (REST v2 grouped)?
 
 ### Add preview chrome button
 
-1. `GalleryTakeoverPreviewChrome.jsx` — wire click handler.
+1. `GalleryPreviewCanvasToolbar.jsx` — wire click handler.
 2. Use existing context or controller hook from [09](./09-live-preview-and-takeover.md).
 3. Item mutations → `galleryUploadApi` + `previewItemsCommit`.
 
@@ -84,7 +84,7 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 
 1. Read [23-style-guide.md](./23-style-guide.md) for scales, semantic `--mod-se-*` roles, radius, and component contracts.
 2. For controls (button, toggle, range, segmented, text, row): `import { … } from 'admin-ui'` inside `AdminUiScope` — see [`apps/admin-ui/README.md`](../../../admin-ui/README.md). Selects are the panel's menu select (`components/field/SelectMenuControl.jsx`). Do not add new `@wordpress/components` ToggleControl/RangeControl/Button for those roles.
-3. Prefer `var(--mod-se-*)` / bridged `var(--mod-ui-*)` from [19-appearance-light-dark.md](./19-appearance-light-dark.md) / `_appearance-vars.scss`. Use fixed `--mod-se-accent*`, not WP admin theme colour.
+3. Inside `AdminUiScope` use `var(--modula-admin-*)`; use `var(--mod-se-*)` only for what renders outside a scope (canvas, stage, shell chrome) — see [19-appearance-light-dark.md](./19-appearance-light-dark.md) / `editor-shell/styles/_appearance-vars.scss`. There is no blue accent (ink instead, [ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md)); never use WP admin theme colour.
 4. If WP `@wordpress/components` need overrides (legacy), scope dark rules under `[data-appearance='dark']` and add light rules under `[data-appearance='light']`.
 5. Portaled UI (modals/palette): modifier class + duplicate token block on the portal root, not descendant selectors from `__app`.
 6. Verify in takeover top bar and metabox appearance menus; run `npm run build:gallery-editor`.

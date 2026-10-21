@@ -12,11 +12,10 @@ Users edit grouped settings on the left; the right column shows the gallery as v
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `components/shell/GalleryTakeoverShell.jsx`               | Layout: `GallerySidebarRail` + `SettingsPanel`, auxiliary column, preview column               |
 | `components/GalleryTakeoverLivePreview.jsx`                   | Mounts `Gallery`, chrome, modals, Redux `Provider`                                             |
-| `components/GalleryTakeoverPreviewChrome.jsx`                 | Toolbar: Add New, reorder, bulk edit, zoom, upload status; hosts `ExtensionImportHostProvider` |
-| `hooks/useGalleryTakeoverLivePreviewController.js`            | Orchestrates store, persist, modals, upload zones, admin actions                               |
+| `components/preview/GalleryPreviewCanvasToolbar.jsx`          | Canvas toolbar: Add split; Pro adds Sort, Bulk edit, Select multiple; hosts `ExtensionImportHostProvider` and the folder / ZIP / extension import modals |
+| `hooks/useGalleryTakeoverLivePreviewController.js`            | Orchestrates store, persist, modals, admin actions                                             |
 | `hooks/takeover-live-preview/useTakeoverPreviewStore.js`      | Redux store for preview items + config                                                         |
 | `hooks/takeover-live-preview/usePreviewPersistCoordinator.js` | Debounced item persist (incl. custom-grid layout), bootstrap invalidation, hydration guard     |
-| `hooks/takeover-live-preview/usePreviewUploadDropZones.js`    | Drag-drop upload into preview                                                                  |
 | `utils/previewItemsLayoutFingerprint.js`                      | Layout fingerprint for persist race detection                                                  |
 | `hooks/takeover-live-preview/usePreviewItemModals.js`         | Metadata / focus / content-block modal state                                                   |
 | `hooks/takeover-live-preview/usePreviewItemAdminActions.js`   | Save handlers for item-level edits; removal with a history step and an Undo toast              |
@@ -44,7 +43,7 @@ Preview uses the same `gallery-shared` stack as the public frontend. See [20-gal
 
 ### New preview toolbar action
 
-1. Add control to `GalleryTakeoverPreviewChrome.jsx` (or child).
+1. Add control to `GalleryPreviewCanvasToolbar.jsx` (or child).
 2. If it opens a modal/panel: use existing context (`BulkEditContext`, auxiliary panel, or local state in controller).
 3. If it mutates items: call `galleryUploadApi` helpers + `runPersistTaskWithDeferredRefresh` + `previewItemsCommit`.
 
@@ -55,7 +54,7 @@ Preview uses the same `gallery-shared` stack as the public frontend. See [20-gal
 
 ### Custom grid zoom
 
-`PreviewCustomGridZoomControls.jsx` + `GalleryPreviewCustomGridScaleContext` — custom-grid drag/resize persists via the same debounced `schedulePersistPreviewItems` path as other preview item changes (`PREVIEW_PERSIST_MIN_INTERVAL_MS`, default 1200ms). Bootstrap rehydration skips `items` while persist is dirty or in flight so RGL layout is not overwritten mid-edit.
+`GalleryPreviewCustomGridScaleContext` (`gallery-shared`; the toolbar zoom control is gone, so the scale stays at its default of 1) — custom-grid drag/resize persists via the same debounced `schedulePersistPreviewItems` path as other preview item changes (`PREVIEW_PERSIST_MIN_INTERVAL_MS`, default 1200ms). Bootstrap rehydration skips `items` while persist is dirty or in flight so RGL layout is not overwritten mid-edit.
 
 ## Related docs
 

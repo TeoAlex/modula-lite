@@ -104,7 +104,7 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 
 | Location                                      | Pattern                      | Recommendation                                                                                                           |
 | --------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `components/GalleryTakeoverPreviewChrome.jsx` | `document.querySelector`     | Isolated in `utils/firstPresentDomSelector.js` (used from `takeoverAddNewMenuModel.js` for legacy metabox targets only). |
+| `components/GalleryTakeoverPreviewChrome.jsx` (deleted in ticket 59; now `components/preview/GalleryPreviewCanvasToolbar.jsx`) | `document.querySelector`     | Isolated in `utils/firstPresentDomSelector.js` (used from `takeoverAddNewMenuModel.js` for legacy metabox targets only). |
 | `components/GalleryReorderPanel.jsx`          | ~~`document.querySelector`~~ | **Done:** drag-handle focus uses a ref `Map` on the handle buttons (no DOM queries).                                     |
 
 ### `apps/gallery-shared/` (front + preview)
@@ -125,7 +125,7 @@ Sizes are approximate line counts from audit (`.jsx` / `.js` only; generated sch
 
 | File                                          | ~Lines                   | Concern                                                                                                                                                                                                 |
 | --------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `components/GalleryTakeoverPreviewChrome.jsx` | **~570** (after extract) | Add-new menu model + `openTakeoverMediaLibrary` live in `utils/takeoverAddNewMenuModel.js` and `utils/openTakeoverMediaLibrary.js`; further splits possible (e.g. `PreviewAddNewSplit` component file). |
+| `components/GalleryTakeoverPreviewChrome.jsx` (deleted in ticket 59; replaced by `components/preview/GalleryPreviewCanvasToolbar.jsx` + `PreviewAddNewSplit.jsx`) | **~570** (after extract) | Add-new menu model + `openTakeoverMediaLibrary` live in `utils/takeoverAddNewMenuModel.js` and `utils/openTakeoverMediaLibrary.js`; further splits possible (e.g. `PreviewAddNewSplit` component file). |
 | `components/GalleryReorderPanel.jsx`          | **~792**                 | Reorder UI + Query cache updates + form field coupling — extract hooks (`useReorderCommit`, drag handlers) and presentational subcomponents.                                                            |
 | `components/FocusPointModal.jsx`              | **~681**                 | Modal + canvas + mutations — split visual vs persistence.                                                                                                                                               |
 | `components/GalleryTakeoverLivePreview.jsx`   | **~556**                 | Live preview wiring — split bootstrap vs layout vs event bridges.                                                                                                                                       |

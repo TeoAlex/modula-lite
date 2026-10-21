@@ -17,7 +17,7 @@ Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes ite
 | `components/bulk-edit/useBulkEditDraft.js`            | Draft state per item                            |
 | `components/bulk-edit/bulkEditSave.js`                | Persist drafts → upload API → bootstrap refresh |
 | `components/bulk-edit/bulkEditUtils.js`               | Filters, column visibility, AI alt helpers, watermark targets |
-| `components/preview/GalleryTakeoverPreviewChrome.jsx` | Opens bulk edit from toolbar                    |
+| `components/preview/GalleryPreviewCanvasToolbar.jsx`  | Opens bulk edit from toolbar                    |
 
 ## Key files — reorder
 

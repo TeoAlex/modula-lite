@@ -56,7 +56,7 @@ When categories or visibility rules change, keep the palette index aligned with 
 | Feature                      | Entry component                          | Doc                                                                  |
 | ---------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
 | Live preview canvas          | `GalleryTakeoverLivePreview.jsx`         | [09-live-preview-and-takeover.md](./09-live-preview-and-takeover.md) |
-| Preview toolbar              | `GalleryTakeoverPreviewChrome.jsx`       | [09](./09-live-preview-and-takeover.md)                              |
+| Preview toolbar              | `GalleryPreviewCanvasToolbar.jsx`        | [09](./09-live-preview-and-takeover.md)                              |
 | Lightbox in-category preview | `LightboxPreviewPanelLazy.jsx`           | [10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md)       |
 | Hover builder                | `HoverEffectBuilderCard.jsx` + aux panel | [18-hover-effect-builder.md](./18-hover-effect-builder.md)           |
 | Proofing manager             | `ProofingManagerSlot.jsx` (Pro modal)    | [14-proofing-manager.md](./14-proofing-manager.md)                   |

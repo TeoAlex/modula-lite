@@ -36,7 +36,6 @@ Deep paths are internal.
 | `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
 | `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or a custom body |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
-| `AuxiliaryPanelHead`        | title, optional description and Close handler, for a panel in the tools column `TakeoverLayout` draws beside the artboard (`auxiliary`) |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AppearanceToggle`          | variant (the metabox header; the rail footer has its own menu)                           |
 | `AdminUiScope`, `AdminUiScopeBoundary` | children; see "admin-ui scopes" below                                         |

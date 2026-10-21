@@ -49,17 +49,15 @@ The palette renders via `createPortal(..., document.body)`, so it is **not** a d
 
 Semantic variables are defined per **resolved** appearance on the app root in [`editor-shell/styles/_appearance-vars.scss`](../../../editor-shell/styles/_appearance-vars.scss) (imported from [`styles/core.scss`](../../styles/core.scss)).
 
-**Design system (scales, colour roles, component contracts):** [23-style-guide.md](./23-style-guide.md). Appearance (this doc) is the runtime preference and resolve; 23 is what values and rules to use. Primitives: [`apps/admin-ui`](../../../admin-ui/README.md) inside `AdminUiScope`, which passes the resolved appearance to `AdminUiRoot`. The editor's own chrome reads `--mod-ui-*`, bridged from `--mod-se-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss).
+**Design system (scales, colour roles, component contracts):** [23-style-guide.md](./23-style-guide.md). Appearance (this doc) is the runtime preference and resolve; 23 is what values and rules to use. Primitives: [`apps/admin-ui`](../../../admin-ui/README.md) inside `AdminUiScope`, which passes the resolved appearance to `AdminUiRoot`. Inside the scope, use `--modula-admin-*`; `--mod-se-*` remains only for what renders outside it (canvas/artboard, stage, shell chrome). The former `--mod-ui-*` bridge is gone.
 
 Common prefixes:
 
 - `--mod-se-stage`, `--mod-se-chrome`, `--mod-se-chrome-2`, `--mod-se-surface`, `--mod-se-line`, `--mod-se-line-soft` — surfaces
 - `--mod-se-ink`, `--mod-se-ink-2`, `--mod-se-ink-3`, `--mod-se-off` — text / off states
-- `--mod-se-accent`, `--mod-se-accent-ink`, `--mod-se-accent-soft` — fixed Modula accent (not WP admin)
-- `--mod-se-note`, `--mod-se-note-soft`, `--mod-se-danger`, `--mod-se-good` — meaning colours
-- `--mod-se-canvas-bg`, `--mod-se-sidebar-bg`, `--mod-se-chrome-*` — legacy shell aliases (still set)
-- `--mod-se-sidebar-settings-*` — settings column background and ink
-- `--mod-se-sidebar-v2-*` — V2 nav hover, hub row hover, featured card chrome
+- `--mod-se-selection`, `--mod-se-selection-ink` — canvas selection (teal). The style-kit blue accent (`--mod-se-accent*`) is retired; admin-ui uses ink ([ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md))
+- `--mod-se-danger` — meaning colour
+- `--mod-se-sidebar-bg`, `--mod-se-chrome-*` — legacy shell aliases (still set)
 - `--mod-se-flyout-*` — top bar menus
 - `--mod-se-metabox-*` — metabox dark overrides
 - `--mod-se-palette-*` — command palette (also on `.modula-cmd-palette--*`)
@@ -71,11 +69,10 @@ Takeover chrome partials consume `var(--mod-se-*, #{$sass-fallback})` so Sass de
 | [`takeover/_workspace-sidebar.scss`](../../styles/takeover/_workspace-sidebar.scss)           | Canvas, sidebar shell, save footer                                       |
 | [`editor-shell/styles/_topbar.scss`](../../../editor-shell/styles/_topbar.scss)                                 | Top bar + flyouts; `color-scheme` scoped per appearance                  |
 | [`editor-shell/styles/_sidebar.scss`](../../../editor-shell/styles/_sidebar.scss)                         | Takeover two-column nav + hub rows + context header                      |
-| [`takeover/_sidebar-settings-light.scss`](../../styles/takeover/_sidebar-settings-light.scss) | Light settings panel body                                                |
-| [`takeover/_sidebar-settings-dark.scss`](../../styles/takeover/_sidebar-settings-dark.scss)   | Dark-only WP component overrides (wrapped in `[data-appearance='dark']`) |
+| [`takeover/_settings-panel.scss`](../../styles/takeover/_settings-panel.scss)                 | Settings panel layout and colours (admin-ui fields, both appearances)    |
 | [`metabox/_appearance-dark.scss`](../../styles/metabox/_appearance-dark.scss)                 | Metabox tabs/sections when dark                                          |
 
-**Accent** is fixed from the style kit (`--mod-se-accent` / `--mod-se-accent-ink` / `--mod-se-accent-soft`). Legacy `--modula-takeover-accent*` aliases point at those tokens via [`styles/shared/_app-accent-vars.scss`](../../styles/shared/_app-accent-vars.scss) — they no longer follow `--wp-admin-theme-color`.
+**Accent** is retired in the gallery editor: admin-ui uses ink, not a blue accent. `--mod-se-accent*` and the `--modula-takeover-accent*` aliases are no longer defined. The Sass `$modula-takeover-accent*` variables in `editor-shell/styles/_variables.scss` remain only for the Pro Albums editor.
 
 ## Adding UI in a new surface
 

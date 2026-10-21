@@ -111,10 +111,10 @@ Shared fallback UI: **`SettingsEditorShellFallback`** from `editor-shell` (shell
 
 | Layer            | File / mechanism                                          | When loaded                                                                                                                                                                             |
 | ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core             | `styles/core.scss` (static in `index.js`)                 | Every request — **appearance CSS vars** (`shared/appearance-vars`), hub icons, command palette, error boundary, **shared form rows**, **WP accent CSS vars** (`shared/app-accent-vars`) |
+| Core             | `styles/core.scss` (static in `index.js`)                 | Every request — **appearance CSS vars** (`editor-shell/styles/_appearance-vars.scss`), hub icons, command palette, error boundary, **shared form rows**, admin-ui styles |
 | Metabox shell    | dynamic `import('./styles/metabox.scss')`                 | `takeover: false`, before React mount                                                                                                                                                   |
 | Takeover shell   | dynamic `import('./styles/takeover.scss')`                | `takeover: true`, before React mount — includes **`preview-critical`** only                                                                                                             |
-| Preview critical | `takeover/_preview-critical.scss` (via takeover shell)    | Takeover — toolbar, dropzones, hidden file input (`upload-surface`), **aux panel shell** (hover / form-field; reorder list chrome shared)                                               |
+| Preview critical | `takeover/_preview-critical.scss` (via takeover shell)    | Takeover — canvas toolbar, **aux panel shell** (hover / form-field; reorder list chrome shared)                                               |
 | Feature UI       | `import '../styles/takeover/preview/_*.scss'` in lazy JSX | With matching JS chunk (bulk edit, modals, reorder, imports, hover builder, etc.)                                                                                                       |
 
 PHP still enqueues only **`index.css`** (core). Shell and feature CSS inject at runtime via webpack (same as async JS chunks).
@@ -123,8 +123,7 @@ PHP still enqueues only **`index.css`** (core). Shell and feature CSS inject at 
 
 If a component is **mounted on first paint** (not behind `React.lazy`), its styles must **not** live only in a lazy feature partial. Examples:
 
-- **`TakeoverImageUploader`** — hidden `<input type="file">`; styles in **`preview/_upload-surface.scss`** (eager via `preview-critical`), not in the ZIP modal chunk.
-- **Add New / accent buttons** — `--modula-takeover-accent*` on **`.modula-settings-editor__app`** in **`shared/_app-accent-vars.scss`** (eager via `core.scss`); do not define only in `metabox/_layout.scss`.
+- **Add New / buttons** — admin-ui controls inside `AdminUiScope` use `--modula-admin-*` (ink, no blue accent; [ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md)); `--mod-se-*` from `appearance-vars` (eager via `core.scss`) covers only what renders outside the scope.
 - **Aux middle column (hover builder, select catalog)** — base **`.modula-gallery-takeover__reorder-panel`** shell in **`preview-critical`**, not only in the reorder lazy chunk. **Sort & order** lives in the settings column (`_gallery-reorder-sidebar.scss`).
 - **Toggle hub rows (Pagination)** — base grid in **`metabox/_field-rows.scss`**, included in **`core.scss`**, not only in metabox shell.
 
