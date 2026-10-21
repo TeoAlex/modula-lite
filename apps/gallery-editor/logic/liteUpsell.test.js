@@ -408,23 +408,36 @@ describe('Lite Lightbox tab', () => {
 });
 
 describe('Pro core upsell outside the schema (hover builder Customize)', () => {
-	const setting = {
+	const feature = {
 		needsProMessage: 'Unlock full hover customization.',
-		pricingUrl: 'https://wp-modula.com/pricing/?utm_campaign=hover-effects',
+		ctaLabel: 'Get Pro',
+		pricingQuery: 'utm_campaign=hover-effects',
 	};
 
-	it("sells Pro core's plan from the catalog, on the given link", () => {
-		const upsell = resolveProCoreUpsell(setting, LITE);
+	it("sells Pro core's plan from the catalog, on the pricing page with the feature's UTM", () => {
+		const upsell = resolveProCoreUpsell(feature, LITE);
 
 		expect(upsell.message).toBe('Unlock full hover customization.');
 		expect(upsell.plan).toEqual({ slug: 'starter', label: 'Starter' });
 		expect(upsell.ctaLabel).toBe('Get Starter');
-		expect(upsell.href).toContain('utm_campaign=hover-effects');
+		expect(upsell.href).toMatch(
+			/^https:\/\/wp-modula\.com\/pricing\/\?utm_campaign=hover-effects/
+		);
 		expect(upsell.href).toContain('utm_content=v3');
 		expect(upsell.guarantee).toBe('14-day money-back guarantee');
 	});
 
+	it("keeps the feature's CTA without the catalog data", () => {
+		const upsell = resolveProCoreUpsell(feature, {
+			...LITE,
+			litePaywall: undefined,
+		});
+
+		expect(upsell.plan).toBeNull();
+		expect(upsell.ctaLabel).toBe('Get Pro');
+	});
+
 	it('has none in Pro', () => {
-		expect(resolveProCoreUpsell(setting, PRO)).toBeNull();
+		expect(resolveProCoreUpsell(feature, PRO)).toBeNull();
 	});
 });

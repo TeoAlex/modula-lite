@@ -65,8 +65,10 @@ export default function HoverBuilderBelowImageNotice({
 	// column the scope is already there and this adds nothing.
 	return (
 		<AdminUiScope>
+			{/* `status`: announced when it appears, as WP's Notice did. */}
 			<Notice
 				tone="warning"
+				role="status"
 				className={[
 					'modula-gallery-takeover__hover-builder-below-image-notice',
 					className,

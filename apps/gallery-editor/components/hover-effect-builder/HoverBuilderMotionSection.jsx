@@ -311,139 +311,128 @@ export default function HoverBuilderMotionSection({
 									</Chip>
 								</div>
 							) : null}
-							<div className="modula-gallery-takeover__hover-builder-motion">
-								<MotionSelectField
-									id={presetFieldId}
-									label={sprintf(
-										/* translators: %s: selected layer name */
-										__(
-											'Preset for %s',
-											'modula-best-grid-gallery'
-										),
-										selectedTargetLabel
-									)}
-									value={currentValue}
-									options={motionOptions}
-									onChange={applyMotionValue}
-								/>
-								{selectedTarget === 'card' ? (
-									<>
-										<MotionSelectField
-											id={graphicFieldId}
-											label={__(
-												'Graphic element',
-												'modula-best-grid-gallery'
-											)}
-											value={
-												builder.graphicElement || 'none'
-											}
-											options={GRAPHIC_OPTIONS}
-											onChange={(next) =>
-												builderField.handleChange({
-													...builder,
-													graphicElement:
-														next || 'none',
-												})
-											}
-										/>
-										<MotionSelectField
-											id={graphicVisibilityFieldId}
-											label={__(
-												'Graphic visibility',
-												'modula-best-grid-gallery'
-											)}
-											value={
-												builder.graphicVisibility ||
-												'on-hover'
-											}
-											options={GRAPHIC_VISIBILITY_OPTIONS}
-											onChange={(next) =>
-												builderField.handleChange({
-													...builder,
-													graphicVisibility:
-														next === 'always'
-															? 'always'
-															: 'on-hover',
-												})
-											}
-										/>
-									</>
-								) : (
+							<MotionSelectField
+								id={presetFieldId}
+								label={sprintf(
+									/* translators: %s: selected layer name */
+									__(
+										'Preset for %s',
+										'modula-best-grid-gallery'
+									),
+									selectedTargetLabel
+								)}
+								value={currentValue}
+								options={motionOptions}
+								onChange={applyMotionValue}
+							/>
+							{selectedTarget === 'card' ? (
+								<>
 									<MotionSelectField
-										id={visibilityFieldId}
+										id={graphicFieldId}
 										label={__(
-											'Layer visibility',
+											'Graphic element',
 											'modula-best-grid-gallery'
 										)}
-										value={visibilityValue}
-										options={VISIBILITY_OPTIONS}
-										onChange={applyVisibilityValue}
+										value={builder.graphicElement || 'none'}
+										options={GRAPHIC_OPTIONS}
+										onChange={(next) =>
+											builderField.handleChange({
+												...builder,
+												graphicElement: next || 'none',
+											})
+										}
 									/>
-								)}
-								<MotionRangeField
-									id={durationFieldId}
+									<MotionSelectField
+										id={graphicVisibilityFieldId}
+										label={__(
+											'Graphic visibility',
+											'modula-best-grid-gallery'
+										)}
+										value={
+											builder.graphicVisibility ||
+											'on-hover'
+										}
+										options={GRAPHIC_VISIBILITY_OPTIONS}
+										onChange={(next) =>
+											builderField.handleChange({
+												...builder,
+												graphicVisibility:
+													next === 'always'
+														? 'always'
+														: 'on-hover',
+											})
+										}
+									/>
+								</>
+							) : (
+								<MotionSelectField
+									id={visibilityFieldId}
 									label={__(
-										'Duration (ms)',
+										'Layer visibility',
 										'modula-best-grid-gallery'
 									)}
-									value={durationValue}
-									onChange={(next) =>
-										applyTimingValue(
-											'Duration',
-											next,
-											120,
-											1200,
-											280
-										)
-									}
-									min={120}
-									max={1200}
-									step={10}
+									value={visibilityValue}
+									options={VISIBILITY_OPTIONS}
+									onChange={applyVisibilityValue}
 								/>
+							)}
+							<MotionRangeField
+								id={durationFieldId}
+								label={__(
+									'Duration (ms)',
+									'modula-best-grid-gallery'
+								)}
+								value={durationValue}
+								onChange={(next) =>
+									applyTimingValue(
+										'Duration',
+										next,
+										120,
+										1200,
+										280
+									)
+								}
+								min={120}
+								max={1200}
+								step={10}
+							/>
+							<MotionRangeField
+								id={delayFieldId}
+								label={__(
+									'Base delay (ms)',
+									'modula-best-grid-gallery'
+								)}
+								value={delayValue}
+								onChange={(next) =>
+									applyTimingValue('Delay', next, 0, 600, 0)
+								}
+								min={0}
+								max={600}
+								step={10}
+							/>
+							{isCardTarget ? null : (
 								<MotionRangeField
-									id={delayFieldId}
+									id={staggerFieldId}
 									label={__(
-										'Base delay (ms)',
+										'Layer stagger (ms)',
 										'modula-best-grid-gallery'
 									)}
-									value={delayValue}
+									value={staggerValue}
 									onChange={(next) =>
 										applyTimingValue(
-											'Delay',
+											'Stagger',
 											next,
 											0,
-											600,
-											0
+											300,
+											45
 										)
 									}
 									min={0}
-									max={600}
-									step={10}
+									max={300}
+									step={5}
 								/>
-								{isCardTarget ? null : (
-									<MotionRangeField
-										id={staggerFieldId}
-										label={__(
-											'Layer stagger (ms)',
-											'modula-best-grid-gallery'
-										)}
-										value={staggerValue}
-										onChange={(next) =>
-											applyTimingValue(
-												'Stagger',
-												next,
-												0,
-												300,
-												45
-											)
-										}
-										min={0}
-										max={300}
-										step={5}
-									/>
-								)}
-								<FieldValidationError fieldApi={builderField} />
-							</div>
+							)}
+							<FieldValidationError fieldApi={builderField} />
 						</>
 					);
 				}}

@@ -188,14 +188,32 @@ function settingUpsell(setting, extensionSlug, editor) {
 
 /**
  * The Lite upsell of a Pro core feature that has no schema field (the hover
- * builder's Customize): Pro core's plan from the catalog.
+ * builder's Customize): Pro core's plan from the catalog, on the pricing
+ * page with the caller's UTM.
  *
- * @param {{ needsProMessage: string, pricingUrl?: string }} setting
- * @param {Object}                                          editor  Editor config.
+ * @param {Object} feature
+ * @param {string} feature.needsProMessage Why to upgrade.
+ * @param {string} feature.ctaLabel        CTA without catalog data.
+ * @param {string} feature.pricingQuery    UTM query for the pricing link.
+ * @param {Object} editor                  Editor config.
  * @return {LiteUpsell|null} The upsell, or null without a message or in Pro.
  */
-export function resolveProCoreUpsell(setting, editor) {
-	return editor.isPro ? null : settingUpsell(setting, '', editor);
+export function resolveProCoreUpsell(
+	{ needsProMessage, ctaLabel, pricingQuery },
+	editor
+) {
+	if (editor.isPro) {
+		return null;
+	}
+	return settingUpsell(
+		{
+			needsProMessage,
+			getPremiumLabel: ctaLabel,
+			pricingUrl: appendQuery(pricingBase(editor), pricingQuery),
+		},
+		'',
+		editor
+	);
 }
 
 /**

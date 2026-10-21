@@ -18,7 +18,6 @@ import HoverBuilderCanvasModeNav from './HoverBuilderCanvasModeNav';
 import HoverBuilderPresetsPanel from './HoverBuilderPresetsPanel';
 import HoverBuilderCustomizePanel from './HoverBuilderCustomizePanel';
 import HoverBuilderBelowImageNotice from './HoverBuilderBelowImageNotice';
-import { appendQuery } from 'gallery-shared/utils/withV3Utm';
 import { AdminUiScope } from 'editor-shell';
 import { resolveProCoreUpsell } from '../../logic/liteUpsell';
 
@@ -158,13 +157,9 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 				'Install and activate Modula Pro to unlock full hover customization and advanced controls.',
 				'modula-best-grid-gallery'
 			),
-			pricingUrl: appendQuery(
-				typeof config?.upgradeUrl === 'string' &&
-					config.upgradeUrl !== ''
-					? config.upgradeUrl
-					: 'https://wp-modula.com/pricing/',
-				'utm_source=upsell&utm_medium=gallery-editor&utm_campaign=hover-effects'
-			),
+			ctaLabel: __('Get Pro', 'modula-best-grid-gallery'),
+			pricingQuery:
+				'utm_source=upsell&utm_medium=gallery-editor&utm_campaign=hover-effects',
 		},
 		config
 	);
@@ -274,7 +269,6 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 								{showCustomizeContent ? (
 									<HoverBuilderCustomizePanel
 										form={form}
-										isPro={isPro}
 										liteUpsell={liteUpsell}
 										buildMode={buildMode}
 										selectedTarget={selectedTarget}

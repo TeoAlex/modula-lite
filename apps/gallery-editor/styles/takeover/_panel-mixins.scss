@@ -51,7 +51,8 @@
 }
 
 // admin-ui rows and buttons in a side column's cards (canvas "Edit image"):
-// 52px rows, 16px sides, no dividers, the panel's 14px label, 32px buttons.
+// 52px rows, 16px sides, no dividers, the panel's 14px label, 32px buttons,
+// 10px under a row's help.
 // Include it inside the column's admin-ui scope, which declares its own
 // defaults.
 @mixin column-admin-rows {
@@ -67,5 +68,9 @@
 
 	.modula-admin-row__label {
 		font-size: var(--modula-admin-text-control);
+	}
+
+	.modula-admin-row__help {
+		padding-bottom: $mod-space-10;
 	}
 }

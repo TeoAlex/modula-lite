@@ -12,7 +12,6 @@ const OVERLAY_SLOT_IDS = ['title', 'caption', 'social'];
 /**
  * @param {{
  *   form: import('../../form/GallerySettingsFormContext').GallerySettingsForm,
- *   isPro: boolean,
  *   liteUpsell: import('../../logic/liteUpsell').LiteUpsell|null,
  *   buildMode: boolean,
  *   selectedTarget: string,
@@ -37,7 +36,6 @@ const OVERLAY_SLOT_IDS = ['title', 'caption', 'social'];
  */
 export default function HoverBuilderCustomizePanel({
 	form,
-	isPro,
 	liteUpsell,
 	buildMode,
 	selectedTarget,
@@ -63,12 +61,13 @@ export default function HoverBuilderCustomizePanel({
 	const layerFieldId = useId();
 	const linkToggleId = (slotId) => `${linkIdPrefix}-link-${slotId}`;
 
-	if (!isPro) {
-		return liteUpsell ? (
+	// Lite: the upsell stands in for the builder (`resolveProCoreUpsell` has none in Pro).
+	if (liteUpsell) {
+		return (
 			<ItemEditCard title={__('Customize', 'modula-best-grid-gallery')}>
 				<LiteUpsellCard upsell={liteUpsell} variant="section" />
 			</ItemEditCard>
-		) : null;
+		);
 	}
 
 	/**
@@ -84,20 +83,15 @@ export default function HoverBuilderCustomizePanel({
 		(row.id === 'caption' && !showCaptionSlot) ||
 		(row.id === 'social' && !showSocialSlot);
 
+	// The badge says why a layer is off; which layers are linked shows on the
+	// Move together switches.
 	const layerOptions = targetRows.map((row) => {
 		const unavailable = isLayerUnavailable(row);
-		const linked = row.id !== 'card' && isSlotLinked(row.id);
-		let badge;
-		if (unavailable) {
-			badge = row.hint;
-		} else if (linked) {
-			badge = __('linked', 'modula-best-grid-gallery');
-		}
 		return {
 			value: row.id,
 			label: row.label,
 			disabled: unavailable,
-			badge,
+			badge: unavailable ? row.hint : undefined,
 		};
 	});
 

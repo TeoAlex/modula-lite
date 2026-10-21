@@ -8,10 +8,6 @@
 .modula-gallery-item-edit-panel {
 
 	@include column-admin-rows;
-
-	.modula-admin-row__help {
-		padding-bottom: $mod-space-10;
-	}
 }
 
 // Two equal buttons side by side (Replace / Remove, page moves, stacking).

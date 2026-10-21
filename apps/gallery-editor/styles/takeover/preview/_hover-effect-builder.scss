@@ -59,10 +59,6 @@
 
 	@include column-admin-rows;
 
-	.modula-admin-row__help {
-		padding-bottom: $mod-space-10;
-	}
-
 	// The Presets tab's list. Unreached today: every opener asks for
 	// Customize only (`mode: 'customizeOnly'`).
 	.modula-gallery-takeover__hover-builder-presets-panel {
@@ -188,7 +184,7 @@
 	flex-shrink: 0;
 	box-sizing: border-box;
 	margin: 0 0 $mod-space-12;
-	padding-inline: $mod-space-16;
+	padding-inline: $mod-se-gut;
 	width: 100%;
 
 	&.modula-gallery-takeover__hover-builder-mode-nav--canvas {
