@@ -9,10 +9,13 @@ import { __ } from '@wordpress/i18n';
 import { appendQuery, withV3Utm } from 'gallery-shared/utils/withV3Utm';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
-import { isCategoryRuleMet } from './categoryVisibility';
+import {
+	passesCategoryVisibleWhen,
+	resolveCategoryExtensionGate,
+} from './categoryVisibility';
 import { isFieldVisible } from './fieldVisibility';
 import { shouldRenderHubSection } from './hubSectionVisibility';
-import { resolveOmitControlInLite, resolveProGateLock } from './proGateLock';
+import { resolveOmitControlInLite } from './proGateLock';
 import { isPresentationOnlyField } from './settingsFieldDefault';
 import { isFieldEntryShown } from './settingsPanelSections';
 
@@ -53,7 +56,7 @@ function settingUpsell(setting, editor) {
 		message,
 		ctaLabel:
 			text(setting.getPremiumLabel) ||
-			/* translators: primary CTA on Lite lightbox upsell */
+			/* translators: primary CTA on a Lite setting or tab upsell */
 			__('Get Premium!', 'modula-best-grid-gallery'),
 		href: withV3Utm(
 			text(setting.pricingUrl) ||
@@ -182,15 +185,11 @@ function findCategoryLockField(category, values, editor) {
  * @return {LiteUpsell|null} The upsell, or null when the extension gate does not ask for PRO.
  */
 function categoryExtensionUpsell(category, editor) {
-	const slug = text(category.requiresExtension);
 	const setting = category.liteUpsell;
-	if (slug === '' || !setting || typeof setting !== 'object') {
+	if (!setting || typeof setting !== 'object') {
 		return null;
 	}
-	const { reason } = resolveProGateLock(
-		{ kind: 'requiresExtension', extensionSlug: slug },
-		editor
-	);
+	const { reason } = resolveCategoryExtensionGate(category, editor);
 	return reason === 'needs_pro' ? settingUpsell(setting, editor) : null;
 }
 
@@ -211,7 +210,7 @@ function categoryExtensionUpsell(category, editor) {
  * @return {CategoryLiteLock|null} The lock, or null when the category is not locked.
  */
 export function resolveCategoryLiteLock(category, values, editor) {
-	if (!isCategoryRuleMet(category, values)) {
+	if (!passesCategoryVisibleWhen(category, values)) {
 		return null;
 	}
 	const extensionUpsell = categoryExtensionUpsell(category, editor);

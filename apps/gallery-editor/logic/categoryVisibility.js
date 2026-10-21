@@ -40,24 +40,25 @@ import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorCon
 import { resolveProGateLock } from './proGateLock';
 
 /**
- * A category with `requiresExtension` (Video) shows only when that extension
- * is available and enabled.
+ * The gate of a category with `requiresExtension` (Video): it shows only when
+ * that extension is available and enabled. Lite locks it (`needs_pro`).
  *
  * @param {{ requiresExtension?: string }} category
- * @return {boolean} False when the category's extension is not allowed.
+ * @param {Object}                         editor   Editor config.
+ * @return {ReturnType<typeof resolveProGateLock>} Allowed for a category without an extension.
  */
-function isCategoryExtensionAllowed(category) {
+export function resolveCategoryExtensionGate(category, editor) {
 	const slug =
 		typeof category.requiresExtension === 'string'
 			? category.requiresExtension.trim()
 			: '';
 	if (slug === '') {
-		return true;
+		return { allowed: true };
 	}
 	return resolveProGateLock(
 		{ kind: 'requiresExtension', extensionSlug: slug },
-		getModulaSettingsEditorConfig()
-	).allowed;
+		editor
+	);
 }
 
 /**
@@ -65,7 +66,7 @@ function isCategoryExtensionAllowed(category) {
  * @param {Record<string, Record<string, unknown>>} groupedValues TanStack form values (grouped shape).
  * @return {boolean} True when the category has no `visibleWhen` rule, or it passes.
  */
-export function isCategoryRuleMet(category, groupedValues) {
+export function passesCategoryVisibleWhen(category, groupedValues) {
 	return (
 		!category.visibleWhen ||
 		evaluateWhen(category.visibleWhen, groupedValues)
@@ -79,8 +80,9 @@ export function isCategoryRuleMet(category, groupedValues) {
  */
 export function isCategoryVisible(category, groupedValues) {
 	return (
-		isCategoryRuleMet(category, groupedValues) &&
-		isCategoryExtensionAllowed(category)
+		passesCategoryVisibleWhen(category, groupedValues) &&
+		resolveCategoryExtensionGate(category, getModulaSettingsEditorConfig())
+			.allowed
 	);
 }
 
