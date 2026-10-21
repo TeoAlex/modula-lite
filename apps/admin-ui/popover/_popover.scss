@@ -11,7 +11,8 @@
 	min-width: 220px;
 	max-width: min(360px, calc(100vw - 32px));
 	max-height: var(--modula-admin-popover-room, none);
-	overflow-y: auto;
+	// Scrolls down, never sideways (a classic scrollbar takes width).
+	overflow: hidden auto;
 	padding: 6px 0;
 	border: 1px solid var(--modula-admin-border);
 	border-radius: var(--modula-admin-radius-md);

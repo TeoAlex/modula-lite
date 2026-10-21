@@ -537,6 +537,11 @@ button.modula-takeover__topbar-history-trigger {
 	width: 540px;
 	max-width: min(540px, calc(100vw - 32px));
 	padding: 16px 18px 18px;
+
+	// In a short window the panel scrolls; its parts keep their height.
+	> * {
+		flex-shrink: 0;
+	}
 }
 
 .modula-takeover__embed-header {

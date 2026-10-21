@@ -23,26 +23,80 @@ function isSamePlacement(a, b) {
 		a.top === b.top &&
 		a.left === b.left &&
 		a.maxHeight === b.maxHeight &&
-		a.side === b.side
+		a.side === b.side &&
+		a.hidden === b.hidden
 	);
 }
 
 /**
- * The panel's inline position. Before the first measure it is laid out but
- * hidden, so it never flashes at the window's corner. The room on its side
- * goes through a custom property, so a host's own `max-height` still caps it.
+ * The trigger's scroll containers: the panel stays inside what they show,
+ * so it never covers the chrome around them (the top bar over the settings
+ * panel). Clipping-only ancestors (a card's rounded `overflow: hidden`) do
+ * not count; they are what the panel must escape.
+ *
+ * @param {Element} element The anchor.
+ * @return {Element[]} Scrollable ancestors, nearest first.
+ */
+function scrollContainersOf(element) {
+	const view = element.ownerDocument.defaultView;
+	const containers = [];
+	for (
+		let node = element.parentElement;
+		node && node !== element.ownerDocument.body;
+		node = node.parentElement
+	) {
+		const { overflowX, overflowY } = view.getComputedStyle(node);
+		if (/auto|scroll/.test(`${overflowX} ${overflowY}`)) {
+			containers.push(node);
+		}
+	}
+	return containers;
+}
+
+/**
+ * The part of the window the trigger can be seen in: the window without its
+ * scrollbars, cut down to each scroll container's box.
+ *
+ * @param {Element[]} containers
+ * @param {Document}  doc
+ * @return {import('./placePopover').Box} Bounds in window coordinates.
+ */
+function visibleBounds(containers, doc) {
+	const bounds = {
+		top: 0,
+		left: 0,
+		right: doc.documentElement.clientWidth,
+		bottom: doc.documentElement.clientHeight,
+	};
+	for (const container of containers) {
+		const box = container.getBoundingClientRect();
+		bounds.top = Math.max(bounds.top, box.top);
+		bounds.left = Math.max(bounds.left, box.left);
+		bounds.right = Math.min(bounds.right, box.right);
+		bounds.bottom = Math.min(bounds.bottom, box.bottom);
+	}
+	return bounds;
+}
+
+/**
+ * The panel's inline position. Before the first measure it is laid out at
+ * the window's corner (so it measures at its full width) but hidden, so it
+ * never flashes there; it is hidden too while its trigger is scrolled out
+ * of sight. The room on its side goes through a custom property, so a
+ * host's own `max-height` still caps it.
  *
  * @param {import('./placePopover').PopoverPlacement|null} placement
  * @return {Object} Inline style.
  */
 function placementStyle(placement) {
 	if (!placement) {
-		return { visibility: 'hidden' };
+		return { visibility: 'hidden', top: 0, left: 0 };
 	}
 	return {
 		top: `${placement.top}px`,
 		left: `${placement.left}px`,
 		'--modula-admin-popover-room': `${placement.maxHeight}px`,
+		visibility: placement.hidden ? 'hidden' : undefined,
 	};
 }
 
@@ -73,11 +127,13 @@ export function usePopoverClose() {
  * where it went.
  *
  * The panel is fixed to the window (`placePopover`), so an ancestor with
- * `overflow: hidden` (a panel card, an accordion) cannot clip it. It opens
- * on `side` when it fits there, else on the other side, and scrolls inside
- * when it is taller than the room; it follows its trigger on scroll and
- * resize. An ancestor with a `transform` would become its frame, so none of
- * the editor's popover hosts has one. The caller owns `open`.
+ * `overflow: hidden` (a panel card, an accordion) cannot clip it. It stays
+ * inside what its trigger's scroll containers show, opens on `side` when it
+ * fits there, else on the other side, and scrolls inside when it is taller
+ * than the room; it follows its trigger on scroll and resize, and hides
+ * while the trigger is scrolled out of sight. An ancestor with a
+ * `transform` would become its frame, so none of the editor's popover
+ * hosts has one. The caller owns `open`.
  *
  * @param {Object}                    props
  * @param {boolean}                   props.open
@@ -116,13 +172,16 @@ export function Popover({
 	}, [onOpenChange]);
 
 	// Placed before paint, then kept on the trigger while the page scrolls,
-	// the window resizes or the panel's content changes size.
+	// the window resizes or the panel's content changes size. Closing drops
+	// the placement, so the next open measures afresh.
 	useLayoutEffect(() => {
 		if (!open) {
 			return undefined;
 		}
 		const panel = panelRef.current;
-		const view = panel.ownerDocument.defaultView;
+		const doc = panel.ownerDocument;
+		const view = doc.defaultView;
+		const containers = scrollContainersOf(anchorRef.current);
 		const place = () => {
 			const borders = panel.offsetHeight - panel.clientHeight;
 			const next = placePopover(
@@ -131,7 +190,7 @@ export function Popover({
 					width: panel.offsetWidth,
 					height: panel.scrollHeight + borders,
 				},
-				{ width: view.innerWidth, height: view.innerHeight },
+				visibleBounds(containers, doc),
 				{ align, side }
 			);
 			setPlacement((current) =>
@@ -150,6 +209,7 @@ export function Popover({
 			view.removeEventListener('resize', place);
 			view.removeEventListener('scroll', place, true);
 			resizeObserver?.disconnect();
+			setPlacement(null);
 		};
 	}, [open, align, side]);
 
