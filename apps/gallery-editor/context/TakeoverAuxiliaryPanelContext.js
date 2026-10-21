@@ -11,24 +11,18 @@ import {
  */
 
 /**
- * @typedef {Object} FormFieldAuxiliaryDescriptor
- * @property {'formField'} kind        routed panel kind (`formField` → schema lookup)
- * @property {string}      groupedPath dotted path matching form schema `groupedPath`
- */
-
-/**
  * @typedef {{ kind: 'hoverEffectBuilder' }} HoverEffectBuilderAuxiliaryDescriptor
  */
 
 /**
- * @typedef {FormFieldAuxiliaryDescriptor | HoverEffectBuilderAuxiliaryDescriptor} TakeoverAuxiliaryDescriptor
+ * @typedef {HoverEffectBuilderAuxiliaryDescriptor} TakeoverAuxiliaryDescriptor
  */
 
 /**
  * @typedef {Object} TakeoverAuxiliaryState
  * @property {TakeoverAuxiliaryOpenSource} openedFrom     chrome toolbar, settings category nav, or a settings row
  * @property {string}                      [categoryName] category key when `openedFrom` is category
- * @property {TakeoverAuxiliaryDescriptor} descriptor     what to render (`formField`, `hoverEffectBuilder`, …)
+ * @property {TakeoverAuxiliaryDescriptor} descriptor     what to render (`hoverEffectBuilder`)
  */
 
 const TakeoverAuxiliaryPanelContext = createContext(null);

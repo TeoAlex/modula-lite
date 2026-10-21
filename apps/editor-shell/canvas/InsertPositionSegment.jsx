@@ -34,6 +34,8 @@ export default function InsertPositionSegment({
 				controlId={controlId}
 				labelElement="span"
 			>
+				{/* The group keeps its fuller name ("Where to add new images
+				in the gallery list"); the row label is the short caption. */}
 				<Segmented
 					aria-label={groupLabel}
 					options={options}

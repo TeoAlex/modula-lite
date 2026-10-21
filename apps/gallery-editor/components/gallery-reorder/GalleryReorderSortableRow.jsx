@@ -42,7 +42,7 @@ export default function GalleryReorderSortableRow({
 			style={style}
 			className={`modula-gallery-takeover__reorder-row${
 				isDragging ? ' is-dragging' : ''
-			}${item.blockBg ? ' is-embedded-block' : ''}`}
+			}`}
 		>
 			<div className="modula-gallery-takeover__reorder-thumb-wrap">
 				{item.blockBg ? (

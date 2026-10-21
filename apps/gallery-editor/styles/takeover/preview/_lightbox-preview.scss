@@ -26,13 +26,13 @@
 /*
  * Desktop preview with the lightbox open: the canvas draws the lightbox edge
  * to edge over the dark stage, so the stage drops its gutter (unless the aux
- * panel sits beside the preview) and the body lets the stage show through a
+ * panel, inside its admin-ui scope, sits beside the preview) and the body lets the stage show through a
  * lightbox background with alpha. The empty and gated notices keep the framed
  * body; tablet and mobile keep their device frames.
  */
 $desktop-preview-wrap: ".modula-takeover__preview-wrap:not(.modula-takeover__preview-wrap--tablet):not(.modula-takeover__preview-wrap--mobile)";
 
-.modula-takeover__redesign-stage:has(#{$desktop-preview-wrap} .modula-gallery-takeover__lightbox-preview-wrap):not(:has(> .modula-takeover__aux-panel)) {
+.modula-takeover__redesign-stage:has(#{$desktop-preview-wrap} .modula-gallery-takeover__lightbox-preview-wrap):not(:has(.modula-takeover__aux-panel)) {
 	padding: 0;
 }
 
