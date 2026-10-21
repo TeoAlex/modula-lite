@@ -118,15 +118,23 @@ export function UnitInputStates() {
 
 	return (
 		<DemoStates>
-			<DemoState label="Interactive">
+			<DemoState label="Fixed unit (Gallery width)">
+				<UnitInput
+					value={width}
+					onChange={setWidth}
+					unit="%"
+					aria-label="Gallery width"
+				/>
+			</DemoState>
+			<DemoState label="Unit menu">
 				<UnitInput
 					value={width}
 					onChange={setWidth}
 					unit={unit}
 					units={LENGTH_UNITS}
 					onUnitChange={setUnit}
-					unitLabel="Gallery width unit"
-					aria-label="Gallery width"
+					unitLabel="Width unit"
+					aria-label="Width"
 				/>
 			</DemoState>
 			<DemoState label="Error">

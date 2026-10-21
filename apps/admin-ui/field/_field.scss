@@ -114,6 +114,16 @@
 	}
 }
 
+// A fixed unit reads muted after the number, in the unit menu's inset, so
+// the number keeps its place whether the unit is text or a menu.
+.modula-admin-unit-input__unit {
+	flex: none;
+	padding: 2px 4px;
+	color: var(--modula-admin-ink-soft);
+	font-size: var(--modula-admin-text-control);
+	line-height: 1.4;
+}
+
 .modula-admin-unit-input__number {
 	flex: 1 1 auto;
 	min-width: 0;

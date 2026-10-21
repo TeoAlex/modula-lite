@@ -1,8 +1,6 @@
 import { useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
 import { UnitInput } from 'admin-ui';
 import {
-	CSS_LENGTH_UNITS,
 	formatCssLength,
 	isCssLengthNumberDraft,
 	parseCssLength,
@@ -11,8 +9,9 @@ import { renderTextKind } from './basicInputKinds';
 import { ControlHelp, describedByHelp } from './ControlHelp';
 
 /**
- * A CSS length (Gallery width) as the canvas's unit box: the number and a
- * unit menu.
+ * A CSS length (Gallery width) as the canvas's unit box: the number and its
+ * stored unit as fixed text. There is no unit picker (pre-release decision,
+ * 2026-10-21); only the number is edited.
  *
  * @param {import('../fieldControlKinds').FieldControlContext} ctx
  */
@@ -29,10 +28,11 @@ export function renderCssLengthKind(ctx) {
  * @param {import('../fieldControlKinds').FieldControlContext} props.ctx
  */
 function CssLengthField({ ctx }) {
-	const { controlId, label, value, onChange, disabled, help } = ctx;
+	const { controlId, value, onChange, disabled, help } = ctx;
 	const [isFreeText] = useState(() => parseCssLength(value) === null);
 	const parts = parseCssLength(value);
-	// An empty width stores no unit, so the menu keeps the one last chosen.
+	// An empty width stores no unit, so clearing "100%" and typing again
+	// keeps "%" rather than the default unit.
 	const [emptyUnit, setEmptyUnit] = useState(parts?.unit ?? 'px');
 
 	if (isFreeText || !parts) {
@@ -49,20 +49,11 @@ function CssLengthField({ ctx }) {
 				value={parts.number}
 				onChange={(number) => {
 					if (isCssLengthNumberDraft(number)) {
+						setEmptyUnit(unit);
 						onChange(formatCssLength(number, unit));
 					}
 				}}
 				unit={unit}
-				units={CSS_LENGTH_UNITS}
-				onUnitChange={(nextUnit) => {
-					setEmptyUnit(nextUnit);
-					onChange(formatCssLength(parts.number, nextUnit));
-				}}
-				unitLabel={sprintf(
-					/* translators: %s: setting name, e.g. Gallery width. */
-					__('%s unit', 'modula-best-grid-gallery'),
-					label
-				)}
 				disabled={disabled}
 				aria-describedby={describedByHelp(controlId, help)}
 			/>

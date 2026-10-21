@@ -83,7 +83,7 @@ function EditorSections() {
 			</DemoSection>
 			<DemoSection
 				title="Number with unit"
-				description="Typed number and unit menu in one field (Gallery width)."
+				description="Typed number and its unit in one field. Gallery width shows the stored unit as fixed text; a unit menu is optional."
 			>
 				<UnitInputStates />
 			</DemoSection>

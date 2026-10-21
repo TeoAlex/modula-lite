@@ -29,7 +29,7 @@ Render everything inside `AdminUiRoot`. Tokens (`--modula-admin-*`) exist only o
 | `Checkbox` | Native checkbox; `bordered` for the chip style |
 | `Segmented` | One-of-several pressed buttons; name the group. An option's `count` follows its label, as "(24)"; an option with an `icon` shows only the icon, named by its label (device switch: `DesktopIcon`, `TabletIcon`, `PhoneIcon`) |
 | `TextInput`, `Select`, `Textarea` | Fields with an `error` message wired to `aria-describedby` |
-| `UnitInput` | Typed number and a unit menu in one field (gallery width); `unitLabel` names the menu. The unit is a menu button (`Menu`), never a native select |
+| `UnitInput` | Typed number and its unit in one field (gallery width). The unit is fixed muted text that also describes the number; with `units` it is a unit menu (`Menu`, never a native select) that `unitLabel` names |
 | `Button` | `primary`, `secondary`, `ghost` (plain text action), `danger`, `link` (underlined text action); `href` renders a link |
 | `CopyField` | Read-only value with Copy / Copied / Copy failed |
 | `SettingsCard`, `SettingsRow`, `SettingsGroup` | Card, label-and-control row, nested group |

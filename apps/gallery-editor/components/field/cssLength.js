@@ -1,11 +1,12 @@
 /**
  * A CSS length stored as one string ("100%", "1200px"), edited as a number
- * and a unit (the canvas's unit box, Gallery width). A bare number is
- * pixels, as the front end reads it. Anything else ("auto", "calc(…)") is not
- * a length this box can show; its caller keeps the plain text field.
+ * with its stored unit kept (the canvas's unit box, Gallery width). A bare
+ * number is pixels, as the front end reads it. Anything else ("auto",
+ * "calc(…)") is not a length this box can show; its caller keeps the plain
+ * text field.
  */
 
-/** Units the box offers, in the canvas's order. */
+/** Units the box reads and shows, in the canvas's order. */
 export const CSS_LENGTH_UNITS = ['px', '%', 'em', 'rem', 'vw', 'vh'];
 
 const DEFAULT_UNIT = 'px';
