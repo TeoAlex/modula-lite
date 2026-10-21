@@ -54,6 +54,7 @@ import {
 import {
 	AccordionStates,
 	ChipStates,
+	ChoiceListStates,
 	ColorFieldStates,
 	DeviceSwitchStates,
 	DialogStates,
@@ -110,6 +111,12 @@ function EditorSections() {
 				description="One-of-several tiles, as pressed buttons. A locked tile stays clickable and shows its PRO pill; the editor opens the upsell."
 			>
 				<PresetTilesStates />
+			</DemoSection>
+			<DemoSection
+				title="Choice list"
+				description="One-of-several full-width rows, as pressed buttons; the chosen row shows the ink check."
+			>
+				<ChoiceListStates />
 			</DemoSection>
 			<DemoSection
 				title="Plan and PRO pills"

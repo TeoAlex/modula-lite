@@ -1,11 +1,10 @@
 /**
  * Sort & order setup step — settings-column takeover (new images + sort modes).
  */
-import { __, sprintf } from '@wordpress/i18n';
-import { Notice } from '@wordpress/components';
-import { Button, PlanBadge } from 'admin-ui';
-import { AdminUiScope, SettingsPanelHeader } from 'editor-shell';
-import { gateLockHint } from '../../logic/proGateLock';
+import { __ } from '@wordpress/i18n';
+import { Button, ChoiceList, Notice, PlanBadge } from 'admin-ui';
+import { SettingsPanelHeader } from 'editor-shell';
+import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
 import PreviewUploadPositionSegment, {
 	PREVIEW_UPLOAD_POSITION_FIELD,
 } from '../preview/PreviewUploadPositionSegment';
@@ -36,8 +35,24 @@ export default function GalleryReorderSetupStep({
 	onSortOptionClick,
 	onOpenManualReorder,
 }) {
+	const canSort = pro && Boolean(galleryId);
+	// Lite lists the modes, locked, each with the PRO pill.
+	const proBadge = pro ? null : (
+		<PlanBadge
+			plan={__('PRO', 'modula-best-grid-gallery')}
+			tone="outline"
+		/>
+	);
+	const sortOptions = sortRows.map((row) => ({
+		value: row.id,
+		label: row.label,
+		badge: proBadge,
+	}));
+
+	// The image panel's class brings its cards, rows, 3px buttons and the ink
+	// primary.
 	return (
-		<div className="modula-settings-panel modula-gallery-reorder-sidebar">
+		<div className="modula-settings-panel modula-gallery-item-edit-panel modula-gallery-reorder-sidebar">
 			<SettingsPanelHeader
 				title={__('Sort & order', 'modula-best-grid-gallery')}
 				description={__(
@@ -50,137 +65,58 @@ export default function GalleryReorderSetupStep({
 			/>
 			{errorMessage ? (
 				<Notice
+					tone="error"
+					role="alert"
+					onDismiss={clearError}
 					className="modula-gallery-reorder-sidebar__notice"
-					status="error"
-					isDismissible
-					onRemove={clearError}
 				>
 					{errorMessage}
 				</Notice>
 			) : null}
 			<div className="modula-settings-panel__scroll modula-gallery-reorder-sidebar__scroll">
-				<div className="modula-gallery-takeover__reorder-body modula-gallery-takeover__reorder-body--setup">
-					<section className="modula-gallery-takeover__reorder-setup-block">
-						<h3 className="modula-gallery-takeover__reorder-setup-title">
-							{__('New images', 'modula-best-grid-gallery')}
-						</h3>
-						<div className="modula-gallery-takeover__reorder-setup-body">
-							<form.Field name={PREVIEW_UPLOAD_POSITION_FIELD}>
-								{(fieldApi) => (
-									<PreviewUploadPositionSegment
-										value={fieldApi.state.value}
-										onChange={(v) =>
-											fieldApi.handleChange(v)
-										}
-									/>
-								)}
-							</form.Field>
-						</div>
-					</section>
-					<section className="modula-gallery-takeover__reorder-setup-block">
-						<h3 className="modula-gallery-takeover__reorder-setup-title">
-							{__('Sort by', 'modula-best-grid-gallery')}
-						</h3>
-						<div className="modula-gallery-takeover__reorder-setup-body">
-							<ul
-								className="modula-gallery-takeover__reorder-setup-sort-list"
-								aria-label={__(
-									'Gallery sort mode',
+				<ItemEditCard>
+					<form.Field name={PREVIEW_UPLOAD_POSITION_FIELD}>
+						{(fieldApi) => (
+							<PreviewUploadPositionSegment
+								value={fieldApi.state.value}
+								onChange={(v) => fieldApi.handleChange(v)}
+							/>
+						)}
+					</form.Field>
+				</ItemEditCard>
+				<ItemEditCard title={__('Sort by', 'modula-best-grid-gallery')}>
+					<ChoiceList
+						aria-label={__(
+							'Gallery sort mode',
+							'modula-best-grid-gallery'
+						)}
+						options={sortOptions}
+						value={currentMode}
+						onChange={onSortOptionClick}
+						disabled={!canSort}
+					/>
+					{canSort && currentMode === 'manual' ? (
+						<div className="modula-gallery-reorder-sidebar__manual-cta">
+							<Button
+								className="modula-gallery-item-edit-panel__wide-button"
+								onClick={onOpenManualReorder}
+							>
+								{__(
+									'Open drag-and-drop reorder',
 									'modula-best-grid-gallery'
 								)}
-							>
-								{sortRows.map((row) => {
-									const actionable =
-										pro && Boolean(galleryId);
-									const showProBadge = !pro;
-									const proHint = gateLockHint('needs_pro');
-									const isCurrent = row.id === currentMode;
-									return (
-										<li key={row.id}>
-											<button
-												type="button"
-												className={`modula-gallery-takeover__reorder-setup-sort-btn${
-													isCurrent
-														? ' is-selected'
-														: ''
-												}${!actionable ? ' is-disabled' : ''}`}
-												disabled={!actionable}
-												aria-current={
-													isCurrent
-														? 'true'
-														: undefined
-												}
-												aria-label={
-													showProBadge && !actionable
-														? sprintf(
-																/* translators: 1: action label, 2: requirement note */
-																__(
-																	'%1$s — %2$s',
-																	'modula-best-grid-gallery'
-																),
-																row.label,
-																proHint
-															)
-														: undefined
-												}
-												title={
-													showProBadge && !actionable
-														? proHint
-														: undefined
-												}
-												onClick={() => {
-													if (!actionable) {
-														return;
-													}
-													onSortOptionClick(row.id);
-												}}
-											>
-												<span className="modula-gallery-takeover__reorder-setup-sort-row">
-													<span className="modula-gallery-takeover__reorder-setup-sort-label">
-														{row.label}
-													</span>
-													{showProBadge ? (
-														<AdminUiScope>
-															<PlanBadge
-																plan={__(
-																	'PRO',
-																	'modula-best-grid-gallery'
-																)}
-																tone="outline"
-															/>
-														</AdminUiScope>
-													) : null}
-												</span>
-											</button>
-										</li>
-									);
-								})}
-							</ul>
-							{pro && galleryId && currentMode === 'manual' ? (
-								<p className="modula-gallery-takeover__reorder-setup-manual-cta">
-									<AdminUiScope>
-										<Button onClick={onOpenManualReorder}>
-											{__(
-												'Open drag-and-drop reorder',
-												'modula-best-grid-gallery'
-											)}
-										</Button>
-									</AdminUiScope>
-								</p>
-							) : null}
+							</Button>
 						</div>
-					</section>
+					) : null}
+				</ItemEditCard>
+			</div>
+			<div className="modula-gallery-item-edit-panel__footer">
+				<div className="modula-gallery-item-edit-panel__footer-end">
+					<Button onClick={closePanel}>
+						{__('Close', 'modula-best-grid-gallery')}
+					</Button>
 				</div>
 			</div>
-			<AdminUiScope>
-				<footer className="modula-gallery-reorder-sidebar__foot">
-					<div className="modula-gallery-reorder-sidebar__actions">
-						<Button onClick={closePanel}>
-							{__('Close', 'modula-best-grid-gallery')}
-						</Button>
-					</div>
-				</footer>
-			</AdminUiScope>
 		</div>
 	);
 }

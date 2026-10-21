@@ -1,76 +1,26 @@
 @use '../variables' as *;
 
-/* Sort & order — settings-column takeover (mirrors gallery-item-edit-panel shell). */
-.modula-gallery-reorder-sidebar {
-	display: flex;
-	flex-direction: column;
-	flex: 1;
-	min-height: 0;
-	height: 100%;
-	background: var(--mod-se-chrome-2);
-	color: var(--mod-se-ink);
-}
+// Sort & order and Reorder gallery: nested views of the settings column. They
+// take the image panel's cards, buttons and footer
+// (`_gallery-item-edit-panel.scss`); colours come from admin-ui tokens.
 
-.modula-gallery-reorder-sidebar__scroll {
-	display: flex;
-	flex-direction: column;
-	flex: 1 1 auto;
-	min-height: 0;
-	overflow: auto;
-	padding: 0 0 $mod-space-20;
-}
-
+// The error stays above the scrolling list, lined up with the cards (the
+// scroll's 8px inset plus their gutter).
 .modula-gallery-reorder-sidebar__notice {
 	flex-shrink: 0;
-	margin: 0;
-	border-radius: 0;
-	border-left: none;
-	border-right: none;
-
-	.components-notice__content {
-		margin: 0 0 2px;
-	}
+	margin: 0 ($mod-se-gut + $mod-space-8) $mod-space-12;
 }
 
+// The settings column scrolls, not the list; the list lines up with the cards.
 .modula-gallery-reorder-sidebar .modula-gallery-takeover__reorder-body {
 	flex: none;
 	overflow: visible;
-	min-height: 0;
-	padding: $mod-space-16 $mod-space-16 0;
+	padding: 0 $mod-se-gut;
 }
 
-.modula-gallery-reorder-sidebar .modula-gallery-takeover__reorder-body--setup {
-	padding-top: $mod-space-8;
-}
-
-.modula-gallery-reorder-sidebar__foot {
-	flex-shrink: 0;
-	display: flex;
-	justify-content: flex-end;
-	align-items: center;
-	gap: $mod-space-12;
-	padding: $mod-space-12 $mod-space-20;
-	border-top: 1px solid var(--mod-se-line, #{$mod-takeover-border-light});
-	background: transparent;
-	box-sizing: border-box;
-
-	&--split {
-		justify-content: space-between;
-		width: 100%;
-	}
-}
-
-// The footer's button group: buttons share the row equally.
-.modula-gallery-reorder-sidebar__actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: stretch;
-	gap: $mod-space-12;
-	box-sizing: border-box;
-	width: 100%;
-
-	> * {
-		flex: 1 1 0;
-		min-width: 0;
-	}
+// "Open drag-and-drop reorder" under the Sort by list, on the card's rule.
+.modula-gallery-reorder-sidebar__manual-cta {
+	margin: $mod-space-6 $mod-se-gut $mod-space-4;
+	padding-top: $mod-space-12;
+	border-top: 1px solid var(--modula-admin-border-divider);
 }

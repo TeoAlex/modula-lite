@@ -6,6 +6,7 @@ import {
 	AccordionSection,
 	Button,
 	Chip,
+	ChoiceList,
 	ColorField,
 	CopyField,
 	DesktopIcon,
@@ -289,6 +290,47 @@ export function PresetTilesStates() {
 					]}
 					value="a"
 					aria-label="Focused tiles"
+				/>
+			</DemoState>
+		</DemoStates>
+	);
+}
+
+const SORT_CHOICES = [
+	{ value: 'manual', label: 'Drag and drop reorder' },
+	{ value: 'dateCreatedNew', label: 'Date created — newest first' },
+	{ value: 'title', label: 'Title — A to Z' },
+];
+
+export function ChoiceListStates() {
+	const [sort, setSort] = useState('manual');
+
+	return (
+		<DemoStates>
+			<DemoState label="Default (interactive)">
+				<ChoiceList
+					options={SORT_CHOICES}
+					value={sort}
+					onChange={setSort}
+					aria-label="Sort by"
+				/>
+			</DemoState>
+			<DemoState label="Locked rows with a PRO pill">
+				<ChoiceList
+					options={SORT_CHOICES.map((choice) => ({
+						...choice,
+						badge: <PlanBadge plan="PRO" tone="outline" />,
+						disabled: true,
+					}))}
+					value="manual"
+					aria-label="Locked sort"
+				/>
+			</DemoState>
+			<DemoState label="Focus" forceFocus>
+				<ChoiceList
+					options={SORT_CHOICES.slice(0, 2)}
+					value="manual"
+					aria-label="Focused sort"
 				/>
 			</DemoState>
 		</DemoStates>

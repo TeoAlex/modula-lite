@@ -43,6 +43,7 @@
 	@include meta.load-css('../chip/chip');
 	@include meta.load-css('../color/color');
 	@include meta.load-css('../preset-tiles/preset-tiles');
+	@include meta.load-css('../choice-list/choice-list');
 	@include meta.load-css('../disclosure/accordion');
 	@include meta.load-css('../popover/popover');
 	@include meta.load-css('../menu/menu');

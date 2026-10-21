@@ -64,6 +64,7 @@ export { ResetButton } from './reset-button/ResetButton';
 export { Chip } from './chip/Chip';
 export { ColorField } from './color/ColorField';
 export { PresetTiles } from './preset-tiles/PresetTiles';
+export { ChoiceList } from './choice-list/ChoiceList';
 export { Popover, usePopoverClose } from './popover/Popover';
 export { Menu, MenuGroup, MenuItem } from './menu/Menu';
 export { PositionPad } from './position-pad/PositionPad';

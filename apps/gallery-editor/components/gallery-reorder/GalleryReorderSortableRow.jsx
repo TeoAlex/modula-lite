@@ -81,7 +81,6 @@ export default function GalleryReorderSortableRow({
 						type="button"
 						className="modula-gallery-takeover__reorder-edit"
 						aria-label={editLabel}
-						title={editLabel}
 						onClick={(e) => {
 							e.preventDefault();
 							e.stopPropagation();
@@ -97,7 +96,6 @@ export default function GalleryReorderSortableRow({
 					data-modula-reorder-handle={item.id}
 					ref={(el) => registerHandleRef?.(item.id, el)}
 					aria-label={dragLabel}
-					title={dragLabel}
 					{...attributes}
 					{...listeners}
 				>

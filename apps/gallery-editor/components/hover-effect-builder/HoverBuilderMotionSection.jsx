@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Chip, Range, SettingsRow } from 'admin-ui';
 import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
 import SelectMenuControl from '../field/SelectMenuControl';
-import { FieldValidationError } from '../form-field-auxiliary/shared';
+import { FieldValidationError } from './FieldValidationError';
 
 const CARD_OPTIONS = [
 	{ value: 'none', label: __('None', 'modula-best-grid-gallery') },

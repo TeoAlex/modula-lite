@@ -2,9 +2,8 @@
  * Manual drag-and-drop reorder step — settings-column takeover.
  */
 import { __ } from '@wordpress/i18n';
-import { Notice } from '@wordpress/components';
-import { Button } from 'admin-ui';
-import { AdminUiScope, SettingsPanelHeader } from 'editor-shell';
+import { Button, Notice } from 'admin-ui';
+import { SettingsPanelHeader } from 'editor-shell';
 import {
 	DndContext,
 	KeyboardSensor,
@@ -63,8 +62,9 @@ export default function GalleryReorderListStep({
 		})
 	);
 
+	// The image panel's class brings its 3px buttons and the ink primary.
 	return (
-		<div className="modula-settings-panel modula-gallery-reorder-sidebar">
+		<div className="modula-settings-panel modula-gallery-item-edit-panel modula-gallery-reorder-sidebar">
 			<SettingsPanelHeader
 				title={__('Reorder gallery', 'modula-best-grid-gallery')}
 				description={__(
@@ -77,10 +77,10 @@ export default function GalleryReorderListStep({
 			/>
 			{errorMessage ? (
 				<Notice
+					tone="error"
+					role="alert"
+					onDismiss={clearError}
 					className="modula-gallery-reorder-sidebar__notice"
-					status="error"
-					isDismissible
-					onRemove={clearError}
 				>
 					{errorMessage}
 				</Notice>
@@ -135,25 +135,23 @@ export default function GalleryReorderListStep({
 					)}
 				</div>
 			</div>
-			<AdminUiScope>
-				<footer className="modula-gallery-reorder-sidebar__foot modula-gallery-reorder-sidebar__foot--split">
-					<Button onClick={onBackToSetup}>
-						{__('Back', 'modula-best-grid-gallery')}
+			<div className="modula-gallery-item-edit-panel__footer">
+				<Button onClick={onBackToSetup}>
+					{__('Back', 'modula-best-grid-gallery')}
+				</Button>
+				<div className="modula-gallery-item-edit-panel__footer-end">
+					<Button onClick={closePanel}>
+						{__('Close', 'modula-best-grid-gallery')}
 					</Button>
-					<div className="modula-gallery-reorder-sidebar__actions">
-						<Button onClick={closePanel}>
-							{__('Close', 'modula-best-grid-gallery')}
-						</Button>
-						<Button
-							variant="primary"
-							disabled={!canApplyOrder}
-							onClick={onApplyOrder}
-						>
-							{__('Apply order', 'modula-best-grid-gallery')}
-						</Button>
-					</div>
-				</footer>
-			</AdminUiScope>
+					<Button
+						variant="primary"
+						disabled={!canApplyOrder}
+						onClick={onApplyOrder}
+					>
+						{__('Apply order', 'modula-best-grid-gallery')}
+					</Button>
+				</div>
+			</div>
 		</div>
 	);
 }

@@ -1,9 +1,11 @@
 import { __ } from '@wordpress/i18n';
 import { Icon, closeSmall } from '@wordpress/icons';
+import AdminUiScope from '../appearance/AdminUiScope';
 
 /**
- * The tools column beside the artboard (Sort, hover effect builder). The
- * editor puts its panel in as children.
+ * The tools column beside the artboard (the hover effect builder). The
+ * editor puts its panel in as children. The column sits outside the
+ * sidebar's admin-ui scope, so it brings its own for its chrome.
  *
  * @param {Object}                    props
  * @param {string}                    props.label    Names the column.
@@ -11,9 +13,11 @@ import { Icon, closeSmall } from '@wordpress/icons';
  */
 export function AuxiliaryPanel({ label, children }) {
 	return (
-		<aside className="modula-takeover__aux-panel" aria-label={label}>
-			{children}
-		</aside>
+		<AdminUiScope>
+			<aside className="modula-takeover__aux-panel" aria-label={label}>
+				{children}
+			</aside>
+		</AdminUiScope>
 	);
 }
 
@@ -57,7 +61,6 @@ export function AuxiliaryPanelHead({
 					type="button"
 					className="modula-takeover__aux-panel-close"
 					aria-label={label}
-					title={label}
 					onClick={onClose}
 				>
 					<Icon icon={closeSmall} size={24} />

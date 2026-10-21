@@ -230,23 +230,11 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 
 ### Auxiliary panel (middle column)
 
-Tool column between settings and preview (hover builder, form-field pickers). Same story as the settings panel; differentiate by **placement + elevation**, not by a second visual language.
+Tool column between settings and preview (the hover builder). Same story as the settings panel, on admin-ui tokens; differentiate by **placement + elevation**, not by a second visual language. Its body uses the image panel's `ItemEditCard` cards and admin-ui rows.
 
-**Sort & order** uses the **settings column** takeover (`GalleryReorderSidebar` + `SettingsPanelHeader`), not this middle column — so the live preview does not shrink.
+**Sort & order** and **Reorder gallery** use the **settings column** (`GalleryReorderPanel` + `SettingsPanelHeader`), not this middle column, so the live preview does not shrink. They are nested views like Image focus: `ItemEditCard` cards, admin-ui `Segmented` (new images), `ChoiceList` (sort by), `Notice`, and the shared `modula-gallery-item-edit-panel__footer`.
 
-| Concern            | Spec                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| Shell background   | `--mod-se-chrome-2` (same furniture as settings panel)                                                  |
-| Elevation          | `--mod-se-shadow-md` + `1px` `--mod-se-line` on stage (like artboard float)                             |
-| Radius             | **0** (no card rounding)                                                                                |
-| Head               | Padding **16×20**, title **16 / 600 / −0.01em**, hint **12 / ink-3**                                    |
-| Section titles     | **11 / 600 / 0.1em** uppercase, `--mod-se-ink-3` (same as settings section headings)                    |
-| Option / list rows | Inside surface body: stacked list with `--mod-se-line-soft` dividers; selected = `--mod-se-accent-soft` |
-| Section structure  | Heading strip on chrome-2 + `.reorder-setup-body` surface chenar (same as settings `__section-body`)    |
-| Captions / help    | **12 / 400 / ink-3**, never uppercase — not section titles                                              |
-| Accent             | Fixed `--mod-se-accent` — never WP admin `#2271b1`                                                      |
-
-Implementation: editor-shell [`AuxiliaryPanel`](../../../editor-shell/layout/AuxiliaryPanel.jsx) (`styles/_auxiliary-panel.scss`) + domain SCSS under `styles/takeover/preview/_reorder-*.scss` (shared shell classes still used by hover builder / select catalog), `_aux-form-field.scss`, `_hover-effect-builder.scss`. Sort sidebar: `styles/takeover/_gallery-reorder-sidebar.scss`.
+Implementation: editor-shell [`AuxiliaryPanel`](../../../editor-shell/layout/AuxiliaryPanel.jsx) (`styles/_auxiliary-panel.scss`), `styles/takeover/preview/_reorder-panel.scss` (the tools-column body and the reorder list), `_hover-effect-builder.scss`. Sort sidebar: `styles/takeover/_gallery-reorder-sidebar.scss`.
 
 ### Text / select / number
 

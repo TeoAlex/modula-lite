@@ -82,6 +82,15 @@
 	padding-bottom: $mod-space-12;
 }
 
+// A field's validation error (FieldValidationError), under its row.
+.modula-gallery-takeover__hover-builder-error {
+	margin: 0;
+	padding: 0 $mod-se-gut $mod-space-8;
+	color: var(--modula-admin-danger);
+	font-size: var(--modula-admin-text-help);
+	line-height: 1.45;
+}
+
 // The cards' rows are 252px wide inside: admin-ui's 200px label basis would
 // push the switch or select under its label (as on the item edit panel's
 // hover row).

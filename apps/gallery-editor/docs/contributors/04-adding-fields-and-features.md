@@ -52,11 +52,10 @@ Parent/child mapping comes from the PHP exporter (`collapsible_editor_ui_for_gro
 
 | Piece                                              | Role                                                                                                                        |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **`editorNavigation.categories[].auxiliaryPanel`** | PHP descriptor, e.g. `{ kind: 'formField', groupedPath: 'layout.gutter' }` or `{ kind: 'hoverEffectBuilder' }`              |
+| **`editorNavigation.categories[].auxiliaryPanel`** | PHP descriptor, e.g. `{ kind: 'hoverEffectBuilder' }`                                                                       |
 | **`TakeoverAuxiliaryPanelContext`**                | `openFromChrome(descriptor)`, `openFromCategory(name, descriptor)`, `closePanel()`; `openedFrom: 'chrome' \| 'category'`    |
 | **`GalleryTakeoverShell`**                         | Syncs category auxiliary from structure; if `openedFrom === 'chrome'`, category switch does not replace chrome-opened panel |
-| **`TakeoverAuxiliaryPanelHost`**                   | Routes `kind` → `HoverEffectBuilderAuxiliaryPanel` \| `FormFieldAuxiliaryPanel`                                             |
-| **`FormFieldAuxiliaryPanel`**                      | Large select/control via `getEnrichedFieldByGroupedPath`; same visibility gating as sidebar                                 |
+| **`TakeoverAuxiliaryPanelHost`**                   | Routes `kind` → `HoverEffectBuilderAuxiliaryPanel`; an unknown kind shows "This panel type is not available."               |
 
 For a new **panel kind**: extend **`TakeoverAuxiliaryPanelHost`** + PHP `auxiliaryPanel.kind` without changing shell layout.
 

@@ -1,0 +1,47 @@
+@use '../styles/mixins';
+
+.modula-admin-choice-list {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+// A full-width list row; focus is drawn inside the box (list-button), so the
+// card edge does not clip it.
+.modula-admin-choice-list__option {
+	@include mixins.list-button;
+	@include mixins.control-label;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+	padding: 6px var(--modula-admin-row-padding-x);
+	color: var(--modula-admin-ink);
+	font-size: var(--modula-admin-text-control);
+
+	&.is-active {
+		font-weight: 600;
+	}
+
+	&:disabled {
+		opacity: var(--modula-admin-disabled-opacity);
+		cursor: default;
+
+		&:hover {
+			background: none;
+		}
+	}
+}
+
+.modula-admin-choice-list__label {
+	flex-grow: 1;
+	min-width: 0;
+	line-height: 1.4;
+}
+
+// Keeps the column for the check on every row, so labels wrap alike.
+.modula-admin-choice-list__check {
+	display: flex;
+	flex-shrink: 0;
+	width: 14px;
+}

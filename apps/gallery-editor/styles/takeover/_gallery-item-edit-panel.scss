@@ -542,8 +542,10 @@
 	min-height: 0;
 }
 
-// Reset crop, then Cancel and Apply (the ink primary) at the end.
-.modula-gallery-item-focus-panel__footer {
+// A nested view's footer (Image focus, Sort & order, Reorder gallery): an
+// optional action first (Reset crop, Back), then Cancel or Close and the ink
+// primary at the end.
+.modula-gallery-item-edit-panel__footer {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
@@ -561,7 +563,7 @@
 	}
 }
 
-.modula-gallery-item-focus-panel__footer-end {
+.modula-gallery-item-edit-panel__footer-end {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;

@@ -9,9 +9,6 @@ import { AdminUiScope } from 'editor-shell';
 import { useTakeoverAuxiliaryPanel } from '../../context/TakeoverAuxiliaryPanelContext';
 import LazySettingsEditorBoundary from './LazySettingsEditorBoundary';
 
-const FormFieldAuxiliaryPanel = lazy(
-	() => import('../form-field-auxiliary/FormFieldAuxiliaryPanel')
-);
 const HoverEffectBuilderAuxiliaryPanel = lazy(
 	() => import('../hover-effect-builder/HoverEffectBuilderAuxiliaryPanel')
 );
@@ -44,19 +41,6 @@ export default function TakeoverAuxiliaryPanelHost({ galleryId: _galleryId }) {
 		return (
 			<LazySettingsEditorBoundary fallback={<AuxiliaryPanelFallback />}>
 				<HoverEffectBuilderAuxiliaryPanel showCanvasChrome />
-			</LazySettingsEditorBoundary>
-		);
-	}
-	if (
-		descriptor.kind === 'formField' &&
-		typeof descriptor.groupedPath === 'string' &&
-		descriptor.groupedPath.trim() !== ''
-	) {
-		return (
-			<LazySettingsEditorBoundary fallback={<AuxiliaryPanelFallback />}>
-				<FormFieldAuxiliaryPanel
-					groupedPath={descriptor.groupedPath.trim()}
-				/>
 			</LazySettingsEditorBoundary>
 		);
 	}

@@ -468,14 +468,14 @@ export default function FocusPointModal({
 				<div className="modula-settings-panel__scroll modula-gallery-item-focus-panel__scroll modula-focus-point-modal__content">
 					{focusBody}
 				</div>
-				<div className="modula-gallery-item-focus-panel__footer">
+				<div className="modula-gallery-item-edit-panel__footer">
 					<Button
 						disabled={!previewSrc || busy || !item}
 						onClick={() => clearMutation.mutate()}
 					>
 						{__('Reset crop', 'modula-best-grid-gallery')}
 					</Button>
-					<div className="modula-gallery-item-focus-panel__footer-end">
+					<div className="modula-gallery-item-edit-panel__footer-end">
 						<Button disabled={busy} onClick={onClose}>
 							{__('Cancel', 'modula-best-grid-gallery')}
 						</Button>
