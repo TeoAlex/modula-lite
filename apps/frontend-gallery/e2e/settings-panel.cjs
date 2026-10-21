@@ -2,8 +2,9 @@
 // buttons switch the section shown in the `complementary` landmark named
 // "Settings". "More settings" groups are accordions whose panels are not
 // landmarks, so they are reached through the toggle's `aria-controls`.
-// Find rows' controls through the helpers below rather than row classes,
-// which differ by row kind (a toggle with an upsell foot is a stacked row).
+// Find rows' controls by role and name through the helpers below: row
+// classes differ by row kind (a toggle with an upsell foot is a stacked row).
+// Only an unnamed device-tab slider is reached through its row.
 const { escapeRegExp } = require('./menu-select.cjs');
 
 /**
@@ -56,7 +57,8 @@ function settingSwitch(scope, label) {
 /**
  * A labelled row names its slider. A row with device tabs ("Spacing") names
  * only its device switch, so its slider is found through that row; the
- * switch starts on Desktop.
+ * switch starts on Desktop. A label must match only one of the two kinds;
+ * strict mode fails a locator that matches both.
  *
  * @param {import('@playwright/test').Locator} scope
  * @param {string}                             label Row label or device-switch name.
@@ -87,11 +89,21 @@ function dimensionInput(scope, dimension) {
 }
 
 /**
+ * @param {import('@playwright/test').Locator} scope The Layout panel.
+ * @return {import('@playwright/test').Locator} The desktop Spacing (gutter) slider.
+ */
+function spacingSlider(scope) {
+	return settingSlider(scope, 'Spacing');
+}
+
+/**
+ * Shows the Layout section, where the Spacing slider is.
+ *
  * @param {import('@playwright/test').Page} page
- * @return {Promise<import('@playwright/test').Locator>} Layout's desktop Spacing (gutter) slider.
+ * @return {Promise<import('@playwright/test').Locator>} The desktop Spacing (gutter) slider.
  */
 async function openSpacingSlider(page) {
-	return settingSlider(await openSettingsSection(page, 'Layout'), 'Spacing');
+	return spacingSlider(await openSettingsSection(page, 'Layout'));
 }
 
 module.exports = {
@@ -101,5 +113,6 @@ module.exports = {
 	settingSwitch,
 	settingSlider,
 	dimensionInput,
+	spacingSlider,
 	openSpacingSlider,
 };

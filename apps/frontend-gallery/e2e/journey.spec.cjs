@@ -8,8 +8,8 @@ const {
 } = require('./menu-select.cjs');
 const {
 	openSettingsSection,
-	settingSlider,
 	settingsPanel,
+	spacingSlider,
 } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
@@ -81,7 +81,7 @@ async function columns(page, count) {
 }
 
 function spacing(page) {
-	return settingSlider(settingsPanel(page), 'Spacing');
+	return spacingSlider(settingsPanel(page));
 }
 
 async function expectColumns(page, count) {
