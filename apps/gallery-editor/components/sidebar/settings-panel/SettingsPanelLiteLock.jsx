@@ -1,7 +1,7 @@
 /**
  * A setting Lite locks (`editorOmitControlInLite` with a Lite upsell): its
- * label and a PRO pill that opens the upsell dialog, in place of the row.
- * Any other setting renders its own row (`children`).
+ * label and a PRO pill that opens the upsell popover next to it, in place of
+ * the row. Any other setting renders its own row (`children`).
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { PlanBadge } from 'admin-ui';
@@ -47,7 +47,13 @@ export default function SettingsPanelLiteLock({ field, children }) {
 						),
 						label
 					)}
-					onClick={() => openLiteUpsell(upsell)}
+					aria-haspopup="dialog"
+					onClick={(event) =>
+						openLiteUpsell(
+							{ ...upsell, feature: label },
+							event.currentTarget
+						)
+					}
 				/>
 			</AdminUiScope>
 		</div>

@@ -11,6 +11,12 @@
  * In Lite, a category with a `liteUpsell` (same keys as a field's `editorLightboxLiteUpsell`)
  * shows locked instead, and opens on that upsell.
  *
+ * A locked category's card (ticket 36) takes `title`, `pitch` and `points` from its `liteUpsell`.
+ * Each point is an `extension` slug, named and placed on a plan by `Modula_Extension_Catalog`,
+ * or a `label` for a Pro feature outside an extension. Filters, Protect, Instagram and
+ * Proofing lock because every setting is an upsell, so their link and plan come from the
+ * first locked setting's upsell.
+ *
  * Each category lists its `hubSections`:
  * - a `submenu` with `role` `hub`: the hub fields, shown first. A category may have
  *   several hub submenus; a label is a heading inside the hub (Interact → Share).
@@ -757,6 +763,16 @@ return array(
 		array(
 			'name'        => 'filters',
 			'title'       => 'Filters',
+			'liteUpsell'  => array(
+				'title'  => 'Let visitors filter the gallery',
+				'pitch'  => 'Sort photos into categories people can click.',
+				'points' => array(
+					array( 'label' => 'Filter galleries by category' ),
+					array( 'label' => 'Image sorting' ),
+					array( 'extension' => 'modula-video' ),
+					array( 'extension' => 'modula-slideshow' ),
+				),
+			),
 			'visibleWhen' => $modula_nav_not_types( $modula_nav_types_without_filters ),
 			'hubSections' =>
 			array(
@@ -1031,6 +1047,16 @@ return array(
 			'name'        => 'protection',
 			'title'       => 'Protect',
 			'description' => 'How hard it is to take an image out of this gallery.',
+			'liteUpsell'  => array(
+				'title'  => 'Protect your photos',
+				'pitch'  => 'Stop people from copying or reusing your images.',
+				'points' => array(
+					array( 'extension' => 'modula-password-protect' ),
+					array( 'extension' => 'modula-image-guardian' ),
+					array( 'extension' => 'modula-image-licensing' ),
+					array( 'extension' => 'modula-watermark' ),
+				),
+			),
 			'hubSections' =>
 			array(
 				array(
@@ -1201,6 +1227,16 @@ return array(
 			'name'        => 'instagram',
 			'title'       => 'Instagram',
 			'description' => 'Bring the photos from an Instagram account into this gallery.',
+			'liteUpsell'  => array(
+				'title'  => 'Show your Instagram photos',
+				'pitch'  => 'Bring the photos from your Instagram account into this gallery.',
+				'points' => array(
+					array( 'extension' => 'modula-instagram' ),
+					array( 'extension' => 'modula-albums' ),
+					array( 'extension' => 'modula-password-protect' ),
+					array( 'extension' => 'modula-speedup' ),
+				),
+			),
 			'visibleWhen' => array(
 				'path' => 'general.type',
 				'neq'  => 'video',
@@ -1225,6 +1261,16 @@ return array(
 			'name'        => 'proofing',
 			'title'       => 'Proofing',
 			'description' => 'Let clients pick their favourite images.',
+			'liteUpsell'  => array(
+				'title'  => 'Let clients pick their favorites',
+				'pitch'  => 'Share the gallery with a client. They mark the photos they like and you get the list.',
+				'points' => array(
+					array( 'extension' => 'modula-image-proofing' ),
+					array( 'extension' => 'modula-watermark' ),
+					array( 'extension' => 'modula-exif' ),
+					array( 'extension' => 'modula-download' ),
+				),
+			),
 			'visibleWhen' => $modula_nav_not_types( array( 'video', 'template' ) ),
 			'hubSections' =>
 			array(
@@ -1263,10 +1309,18 @@ return array(
 			'title'             => 'Video',
 			'description'       => 'Video playback, play icons, lightbox autoplay, and hover preview for Video galleries and mixed image galleries that include videos.',
 			'requiresExtension' => 'modula-video',
-			// The metabox's Video tab upsell (Modula_Tab_Content_Handler::video_tab_upsell).
+			// The canvas card; message and link from the metabox's Video tab upsell
+			// (Modula_Tab_Content_Handler::video_tab_upsell).
 			'liteUpsell'        =>
 			array(
-				'title'           => 'Trying to add a video to your gallery?',
+				'title'           => 'Add videos to your galleries',
+				'pitch'           => 'Mix YouTube, Vimeo and your own videos with photos.',
+				'points'          => array(
+					array( 'extension' => 'modula-video' ),
+					array( 'extension' => 'modula-slideshow' ),
+					array( 'label' => 'Filter galleries by category' ),
+					array( 'label' => 'Image sorting' ),
+				),
 				'needsProMessage' => 'Adding a video gallery with self-hosted videos or videos from sources like YouTube and Vimeo to your website has never been easier.',
 				'pricingUrl'      => 'https://wp-modula.com/pricing/?utm_source=upsell&utm_medium=modula-video_tab_upsell-tab&utm_campaign=modula-video&utm_content=v3',
 				'getPremiumLabel' => 'Get Premium!',

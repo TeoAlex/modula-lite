@@ -174,6 +174,37 @@ class Settings_Editor_Metabox {
 	}
 
 	/**
+	 * The Lite paywall's plan data (`Modula_Extension_Catalog::paywall()`)
+	 * and where "I already have a license key" goes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function lite_paywall_for_editor() {
+		require_once MODULA_PATH . 'includes/admin/rest-api/class-modula-extension-catalog.php';
+
+		return array_merge(
+			\Modula_Extension_Catalog::paywall(),
+			array( 'licenseKeyUrl' => self::license_key_url() )
+		);
+	}
+
+	/**
+	 * Settings › License when Compatible Pro has it (a key to type in, e.g. an
+	 * expired license); otherwise the store account, where the key and the
+	 * Modula Pro download are.
+	 *
+	 * @return string Unescaped URL.
+	 */
+	private static function license_key_url() {
+		$license_settings = '\Modula_Pro\Admin\License_Settings';
+		if ( modula_is_compatible_pro() && class_exists( $license_settings ) && $license_settings::can_open() ) {
+			return $license_settings::url();
+		}
+
+		return MODULA_PRO_STORE_ACCOUNT_URL;
+	}
+
+	/**
 	 * Hook admin UI for the settings editor.
 	 *
 	 * @return void
@@ -501,6 +532,7 @@ class Settings_Editor_Metabox {
 			'upgradeUrl'                   => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
 			// The license card's state (renewal grace included): the canvas shows a banner once it expired.
 			'licenseState'                 => class_exists( 'Modula_License_Card' ) ? \Modula_License_Card::current_state() : 'none',
+			'litePaywall'                  => self::lite_paywall_for_editor(),
 			'extensionsAdminUrl'           => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
 			'gridImageSizes'               => $grid_image_labels,
 			'sliderImageSizes'             => $slider_image_size_labels,

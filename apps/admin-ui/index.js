@@ -32,12 +32,13 @@ export {
 } from './nav/Nav';
 export { Toast } from './toast/Toast';
 export { ConfirmDialog } from './confirm-dialog/ConfirmDialog';
-export { UpsellDialog } from './upsell-dialog/UpsellDialog';
+export { UpsellPopover } from './upsell-popover/UpsellPopover';
 export { Dialog } from './dialog/Dialog';
 export { Tabs, TabList, TabPanel } from './tabs/Tabs';
 export { ExpandableRow } from './expandable-row/ExpandableRow';
 export { Matrix } from './matrix/Matrix';
 export {
+	CheckIcon,
 	CloseIcon,
 	DesktopIcon,
 	ExternalIcon,

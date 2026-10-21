@@ -385,7 +385,8 @@ class Settings_Schema_Exporter {
 			'/^groups\.\d+\.fields\.\d+\.control\.sidebarNestedPanel\.title$/',
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.(title|description|navHelp|panelDescription)$/',
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.auxiliaryPanel\.(title|description)$/',
-			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.liteUpsell\.(title|needsProMessage|getPremiumLabel)$/',
+			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.liteUpsell\.(title|pitch|needsProMessage|getPremiumLabel)$/',
+			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.liteUpsell\.points\.\d+\.label$/',
 			// Hub sections nest `items` to any depth (submenu → drill → nested drill).
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+(\.items\.\d+)*\.(label|text|hubHelp)$/',
 			'/^SETTINGS_EDITOR_CATEGORIES\.\d+\.hubSections\.\d+(\.items\.\d+)*\.summaryParts\.\d+\.(template|zeroLabel)$/',

@@ -11,10 +11,59 @@ jest.mock('gallery-shared/preview', () => ({}));
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { isFieldVisible } from './fieldVisibility';
-import { resolveCategoryLiteLock, resolveLiteUpsell } from './liteUpsell';
+import {
+	liteUpsellPopoverText,
+	resolveCategoryLiteLock,
+	resolveLiteUpsell,
+	resolveLockedOptionUpsell,
+} from './liteUpsell';
 import { resolveOmitControlInLite } from './proGateLock';
 
-const LITE = { isPro: false, upgradeUrl: 'https://wp-modula.com/pricing/' };
+/** Shape of `Modula_Extension_Catalog::paywall()` plus the license key link, as the editor config carries it. */
+const PAYWALL = {
+	plans: { starter: 'Starter', trio: 'Trio', business: 'Business' },
+	extensionPlans: {
+		'modula-video': 'starter',
+		'modula-slideshow': 'starter',
+		'modula-speedup': 'trio',
+		'modula-image-guardian': 'trio',
+		'modula-password-protect': 'trio',
+		'modula-albums': 'trio',
+		'modula-slider': 'trio',
+		'modula-image-licensing': 'trio',
+		'modula-instagram': 'trio',
+		'modula-zoom': 'business',
+		'modula-exif': 'business',
+		'modula-watermark': 'business',
+		'modula-pagination': 'business',
+		'modula-image-proofing': 'business',
+		'modula-comments': 'business',
+		'modula-download': 'business',
+	},
+	extensionNames: {
+		'modula-video': 'Video',
+		'modula-slideshow': 'Slideshow',
+		'modula-speedup': 'Speed Up',
+		'modula-image-guardian': 'Image Guardian',
+		'modula-password-protect': 'Password Protect',
+		'modula-albums': 'Albums',
+		'modula-image-licensing': 'Image Licensing',
+		'modula-instagram': 'Instagram',
+		'modula-exif': 'EXIF',
+		'modula-watermark': 'Watermark',
+		'modula-image-proofing': 'Image Proofing',
+		'modula-download': 'Download',
+	},
+	corePlan: 'starter',
+	guarantee: '14-day money-back guarantee',
+	licenseKeyUrl: 'https://wp-modula.com/my-account/',
+};
+
+const LITE = {
+	isPro: false,
+	upgradeUrl: 'https://wp-modula.com/pricing/',
+	litePaywall: PAYWALL,
+};
 const PRO = { ...LITE, isPro: true, extensionEntitlements: {} };
 
 /**
@@ -76,10 +125,187 @@ describe('locked rail categories', () => {
 	it('opens the Video tab on the Video upsell', () => {
 		const { upsell } = resolveCategoryLiteLock(videoCategory, {}, LITE);
 
-		expect(upsell.title).toBe('Trying to add a video to your gallery?');
+		expect(upsell.title).toBe('Add videos to your galleries');
 		expect(upsell.message).toMatch(/^Adding a video gallery/);
-		expect(upsell.ctaLabel).toBe('Get Premium!');
+		expect(upsell.ctaLabel).toBe('Get Starter');
 		expect(upsell.href).toMatch(/utm_campaign=modula-video/);
+	});
+});
+
+describe('locked tab cards', () => {
+	/**
+	 * @param {string} name Category name.
+	 * @return {import('./liteUpsell').LiteUpsell} Its card.
+	 */
+	const cardOf = (name) =>
+		resolveCategoryLiteLock(
+			SETTINGS_EDITOR_CATEGORIES.find(
+				(category) => category.name === name
+			),
+			{},
+			LITE
+		).upsell;
+
+	it('gives each tab its short title, pitch and plan, with the link of the upsell it stands for', () => {
+		const cards = {};
+		for (const name of [
+			'filters',
+			'protection',
+			'instagram',
+			'proofing',
+			'video',
+		]) {
+			const { title, pitch, plan, ctaLabel, href } = cardOf(name);
+			cards[name] = [title, pitch, plan.label, ctaLabel, href];
+		}
+
+		expect(cards).toEqual({
+			filters: [
+				'Let visitors filter the gallery',
+				'Sort photos into categories people can click.',
+				'Starter',
+				'Get Starter',
+				expect.stringMatching(/utm_medium=filters_tab_upsell-tab/),
+			],
+			protection: [
+				'Protect your photos',
+				'Stop people from copying or reusing your images.',
+				'Trio',
+				'Get Trio',
+				expect.stringMatching(/utm_campaign=password-protect-addon/),
+			],
+			instagram: [
+				'Show your Instagram photos',
+				'Bring the photos from your Instagram account into this gallery.',
+				'Trio',
+				'Get Trio',
+				expect.stringMatching(/utm_campaign=instagram-extension/),
+			],
+			proofing: [
+				'Let clients pick their favorites',
+				'Share the gallery with a client. They mark the photos they like and you get the list.',
+				'Business',
+				'Get Business',
+				expect.stringMatching(/utm_campaign=proofing-extension/),
+			],
+			video: [
+				'Add videos to your galleries',
+				'Mix YouTube, Vimeo and your own videos with photos.',
+				'Starter',
+				'Get Starter',
+				expect.stringMatching(/utm_campaign=modula-video/),
+			],
+		});
+	});
+
+	it('lists catalog extensions by name, tagging those a dearer plan adds', () => {
+		expect(cardOf('protection').points).toEqual([
+			{ label: 'Password Protect', tag: '' },
+			{ label: 'Image Guardian', tag: '' },
+			{ label: 'Image Licensing', tag: '' },
+			{ label: 'Watermark', tag: 'Business' },
+		]);
+		expect(cardOf('video').points).toEqual([
+			{ label: 'Video', tag: '' },
+			{ label: 'Slideshow', tag: '' },
+			{ label: 'Filter galleries by category', tag: '' },
+			{ label: 'Image sorting', tag: '' },
+		]);
+		expect(cardOf('proofing').points.map((point) => point.label)).toEqual([
+			'Image Proofing',
+			'Watermark',
+			'EXIF',
+			'Download',
+		]);
+	});
+
+	it('closes with the guarantee and the license key link', () => {
+		const card = cardOf('instagram');
+
+		expect(card.guarantee).toBe('14-day money-back guarantee');
+		expect(card.licenseKeyUrl).toBe('https://wp-modula.com/my-account/');
+	});
+
+	it('without the catalog data, keeps the upsell CTA and drops what needs a plan', () => {
+		const card = resolveCategoryLiteLock(
+			SETTINGS_EDITOR_CATEGORIES.find(
+				(category) => category.name === 'protection'
+			),
+			{},
+			{ ...LITE, litePaywall: undefined }
+		).upsell;
+
+		expect(card.plan).toBeNull();
+		expect(card.ctaLabel).toBe('Get Premium!');
+		expect(card.points).toEqual([]);
+		expect(card.guarantee).toBe('');
+		expect(card.licenseKeyUrl).toBe('');
+	});
+
+	it('has no plan for an extension the catalog does not list', () => {
+		const card = resolveCategoryLiteLock(
+			videoCategory,
+			{},
+			{
+				...LITE,
+				litePaywall: { ...PAYWALL, extensionPlans: {} },
+			}
+		).upsell;
+
+		expect(card.plan).toBeNull();
+		expect(card.ctaLabel).toBe('Get Premium!');
+	});
+});
+
+describe('PRO row popover', () => {
+	it.each([
+		['pagination.enablePagination', 'Pagination', 'Business'],
+		['zoom.enableZoom', 'Zoom', 'Business'],
+		['slideshow.enableSlideshow', 'Slideshow', 'Starter'],
+		['download.enableDownload', 'Download', 'Business'],
+		['comments.commentStatus', 'Comments', 'Business'],
+		['lightbox.loop', 'Loop', 'Starter'],
+	])('%s is part of its plan', (path, feature, plan) => {
+		const upsell = resolveLiteUpsell(schemaOf(path), LITE);
+
+		expect(upsell.ctaLabel).toBe(`Get ${plan}`);
+		expect(liteUpsellPopoverText({ ...upsell, feature })).toEqual({
+			title: `${feature} is part of Modula ${plan}`,
+			line: `Included in ${plan}`,
+		});
+	});
+
+	it('puts a locked gallery type on the plan its gate needs', () => {
+		const field = getEnrichedFieldByGroupedPath('general.type').field;
+		const slider = resolveLockedOptionUpsell(
+			field,
+			{ value: 'slider', label: 'Slider' },
+			LITE
+		);
+		const story = resolveLockedOptionUpsell(
+			field,
+			{ value: 'story', label: 'Story' },
+			LITE
+		);
+
+		expect(slider.feature).toBe('Slider');
+		expect(slider.ctaLabel).toBe('Get Trio');
+		expect(slider.href).toMatch(/settings-editor-gallery-type/);
+		expect(liteUpsellPopoverText(story).title).toBe(
+			'Story is part of Modula Starter'
+		);
+	});
+
+	it('names the feature without a plan when the catalog data is missing', () => {
+		const upsell = resolveLiteUpsell(schemaOf('zoom.enableZoom'), {
+			...LITE,
+			litePaywall: undefined,
+		});
+
+		expect(liteUpsellPopoverText({ ...upsell, feature: 'Zoom' })).toEqual({
+			title: 'Zoom needs Modula PRO',
+			line: '',
+		});
 	});
 });
 
@@ -92,7 +318,7 @@ describe('Lite upsell copy', () => {
 
 		expect(upsell.title).toBe('Looking to paginate your gallery?');
 		expect(upsell.message).toMatch(/^Upgrade to Modula Premium/);
-		expect(upsell.ctaLabel).toBe('Get Premium!');
+		expect(upsell.ctaLabel).toBe('Get Business');
 		expect(upsell.href).toMatch(
 			/^https:\/\/wp-modula\.com\/pricing\/\?.*settings-editor-pagination/
 		);

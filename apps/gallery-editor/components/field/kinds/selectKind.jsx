@@ -2,12 +2,15 @@
  * Select settings render as the menu select, whatever their option count:
  * every select in the panel shares one look (canvas, ticket 21).
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { PlanBadge } from 'admin-ui';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
 import { useOpenLiteUpsell } from '../../../context/LiteUpsellContext';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
-import { resolveLiteUpsell } from '../../../logic/liteUpsell';
+import {
+	resolveLiteUpsell,
+	resolveLockedOptionUpsell,
+} from '../../../logic/liteUpsell';
 import { gateLockHint, resolveProGateLock } from '../../../logic/proGateLock';
 import { isNil } from '../../../logic/isNil';
 import SelectMenuControl from '../SelectMenuControl';
@@ -83,7 +86,7 @@ function splitNeedsProOptions(groups) {
  * @param {boolean}                                                ctx.disabled
  * @param {string|undefined}                                       ctx.help
  * @param {string|undefined}                                       ctx.galleryType
- * @param {((upsell: import('../../../logic/liteUpsell').LiteUpsell) => void)|null} ctx.openLiteUpsell The takeover's upsell dialog; null in the metabox.
+ * @param {((upsell: import('../../../logic/liteUpsell').LiteUpsell, anchor: HTMLElement|null) => void)|null} ctx.openLiteUpsell The takeover's upsell popover, opened next to the menu button; null in the metabox.
  */
 function renderSelectControl({
 	field,
@@ -219,17 +222,14 @@ function renderSelectControl({
 									onChange(next);
 									return;
 								}
-								openLiteUpsell({
-									...upsell,
-									title: sprintf(
-										/* translators: %s: option name, e.g. Slider. */
-										__(
-											'%s needs Modula PRO',
-											'modula-best-grid-gallery'
-										),
-										locked.label
+								openLiteUpsell(
+									resolveLockedOptionUpsell(
+										field,
+										locked,
+										editor
 									),
-								});
+									document.getElementById(controlId)
+								);
 							}
 						: onChange
 				}

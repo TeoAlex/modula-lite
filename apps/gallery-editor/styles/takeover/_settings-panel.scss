@@ -1096,8 +1096,94 @@ $settings-panel-scroll-inset: $mod-space-8;
 	line-height: 1.5;
 	white-space: pre-line;
 	color: var(--modula-admin-ink-soft);
+
+	.is-tab & {
+		font-size: 14.5px;
+	}
+}
+
+.modula-lite-upsell__points {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.modula-lite-upsell__point {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0;
+	font-size: 14.5px;
+	line-height: 1.4;
+	color: var(--modula-admin-ink);
+}
+
+.modula-lite-upsell__check {
+	display: flex;
+	flex-shrink: 0;
+	margin-top: 2px;
+	color: var(--modula-admin-success);
+}
+
+.modula-lite-upsell__point-label {
+	flex-grow: 1;
+}
+
+.modula-lite-upsell__point-tag {
+	font-size: 12.5px;
+	white-space: nowrap;
+	color: var(--modula-admin-ink-muted);
+}
+
+.modula-lite-upsell__plan {
+	font-size: 13.5px;
+	color: var(--modula-admin-ink-secondary);
+}
+
+// The call to action, then the guarantee and the license key link under it.
+.modula-lite-upsell__actions {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	.is-section & {
+		gap: 14px;
+	}
 }
 
 .modula-lite-upsell__cta {
 	justify-content: center;
+	height: 40px;
+
+	.is-tab & {
+		height: 44px;
+	}
+}
+
+.modula-lite-upsell__guarantee {
+	align-self: center;
+	font-size: 13px;
+	color: var(--modula-admin-ink-muted);
+}
+
+.modula-lite-upsell__license {
+	align-self: center;
+	padding: 4px;
+	font-size: 14px;
+	color: var(--modula-admin-ink-soft);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+
+	&:hover {
+		color: var(--modula-admin-ink);
+	}
+
+	// admin-ui's focus ring.
+	&:focus-visible {
+		outline: 2px solid var(--modula-admin-ink);
+		outline-offset: 2px;
+	}
 }

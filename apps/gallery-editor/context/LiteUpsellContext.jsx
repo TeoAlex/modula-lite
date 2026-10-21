@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
-import { UpsellDialog } from 'admin-ui';
+import { UpsellPopover } from 'admin-ui';
 import { AdminUiScope } from 'editor-shell';
+import { liteUpsellPopoverText } from '../logic/liteUpsell';
 
 const LiteUpsellContext = createContext(null);
 
@@ -10,31 +10,38 @@ const LiteUpsellContext = createContext(null);
  */
 
 /**
- * The takeover's small Lite upsell dialog: a locked row's PRO pill or a
- * locked option opens it with that setting's upsell. Outside the takeover
- * (the metabox editor) there is no provider, and the controls keep their
- * inline upsells.
+ * The takeover's small Lite upsell popover: a locked row's PRO pill or a
+ * locked option opens it next to itself, with that setting's upsell and the
+ * locked `feature`. Outside the takeover (the metabox editor) there is no
+ * provider, and the controls keep their inline upsells.
  *
  * @param {Object}                    props
  * @param {import('react').ReactNode} props.children
  */
 export function LiteUpsellProvider({ children }) {
-	const [upsell, setUpsell] = useState(/** @type {LiteUpsell|null} */ (null));
+	const [opened, setOpened] = useState(
+		/** @type {{ upsell: LiteUpsell, anchor: HTMLElement|null }|null} */ (
+			null
+		)
+	);
 	// The state setter is stable, so consumers do not re-render on open.
+	const [openLiteUpsell] = useState(
+		() => (upsell, anchor) => setOpened({ upsell, anchor })
+	);
+	const text = opened ? liteUpsellPopoverText(opened.upsell) : null;
+
 	return (
-		<LiteUpsellContext.Provider value={setUpsell}>
+		<LiteUpsellContext.Provider value={openLiteUpsell}>
 			{children}
 			<AdminUiScope>
-				<UpsellDialog
-					open={upsell !== null}
-					title={
-						upsell?.title ||
-						__('This is a PRO feature', 'modula-best-grid-gallery')
-					}
-					message={upsell?.message || ''}
-					ctaLabel={upsell?.ctaLabel || ''}
-					ctaHref={upsell?.href || ''}
-					onClose={() => setUpsell(null)}
+				<UpsellPopover
+					open={opened !== null}
+					anchor={opened?.anchor ?? null}
+					title={text?.title ?? ''}
+					line={text?.line ?? ''}
+					ctaLabel={opened?.upsell.ctaLabel ?? ''}
+					ctaHref={opened?.upsell.href ?? ''}
+					onClose={() => setOpened(null)}
 				/>
 			</AdminUiScope>
 		</LiteUpsellContext.Provider>
@@ -42,7 +49,7 @@ export function LiteUpsellProvider({ children }) {
 }
 
 /**
- * @return {((upsell: LiteUpsell) => void)|null} Opens the upsell dialog; null outside the takeover.
+ * @return {((upsell: LiteUpsell, anchor: HTMLElement|null) => void)|null} Opens the upsell popover next to `anchor`; null outside the takeover.
  */
 export function useOpenLiteUpsell() {
 	return useContext(LiteUpsellContext);
