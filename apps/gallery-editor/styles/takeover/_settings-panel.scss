@@ -28,10 +28,19 @@
 		white-space: nowrap;
 	}
 
+	// The unit reads muted after the value, as the canvas's unit menu does.
+	.modula-admin-range__unit {
+		color: var(--modula-admin-ink-soft);
+	}
+
+	// The canvas's 24px slider, pulled 2px into the gap on each side: 20px
+	// of the row, so a slider row is 84px.
 	.modula-admin-range__input {
 		grid-column: 1 / -1;
 		grid-row: 2;
 		width: 100%;
+		height: 24px;
+		margin-block: -2px;
 	}
 }
 
@@ -73,14 +82,18 @@
 		align-self: flex-start;
 	}
 
-	/* Compact density: field labels step down from the 14px settings-row default. */
+	/*
+	 * Row labels, per-device row titles included: the panel's 14px text in
+	 * regular weight (canvas `lblStyle`). Row layouts below set no label type.
+	 */
 	.modula-settings-editor__field-label,
-	.modula-settings-editor__inline-field-label {
+	.modula-settings-editor__inline-field-label,
+	.modula-settings-editor__composite-stack-heading {
 		overflow-wrap: anywhere;
 		hyphens: auto;
-		font-size: 13px;
-		font-weight: 500;
-		line-height: 1.4;
+		font-size: var(--modula-admin-text-control);
+		font-weight: 400;
+		line-height: 1.35;
 	}
 }
 
@@ -111,10 +124,10 @@ $settings-panel-scroll-inset: $mod-space-8;
 	min-width: 0;
 }
 
+// The first row starts right under the search's 14px bottom padding (canvas).
 .modula-settings-panel__body {
 	display: flex;
 	flex-direction: column;
-	padding: $mod-space-8 0 0;
 }
 
 // A labelled hub submenu (Interact › Share): a heading inside the hub.
@@ -169,6 +182,14 @@ $settings-panel-scroll-inset: $mod-space-8;
 .modula-settings-panel__section-upsell {
 	box-sizing: border-box;
 	padding: $mod-space-10 $mod-se-gut;
+}
+
+// A hub toggle row (`.modula-settings-panel__field-row`, below): the 44px
+// hit target overhangs it, so the row stays 52px with the 22px track
+// centred, as in the schema rows' toggles. Kept ahead of those rules, which
+// select their toggles more specifically.
+.modula-settings-panel__field-row .modula-admin-toggle {
+	margin-block: -11px;
 }
 
 /*
@@ -243,9 +264,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 		}
 
 		.modula-settings-editor__field-label {
-			font-size: 13px;
-			font-weight: 500;
-			line-height: 1.4;
 			color: var(--mod-se-ink);
 		}
 	}
@@ -264,23 +282,25 @@ $settings-panel-scroll-inset: $mod-space-8;
 		grid-template-rows: auto;
 		column-gap: $mod-space-16;
 		row-gap: 0;
-		align-items: start;
-		/* Match the hub rows — 52px / 12×20, not the airy 20/16 stack. */
+		/* The canvas's 52px row (`HE_ROW`): label and switch centred in it. */
+		align-items: center;
 		box-sizing: border-box;
 		min-height: 52px;
-		padding: $mod-space-12 $mod-se-gut;
+		padding: 0 $mod-se-gut;
 		border-bottom: none;
 
+		// Help or a foot under the label: both lines start at the top.
 		&:has(.modula-settings-editor__field-help),
 		&:has(.modula-settings-editor__field-toggle-foot) {
 			grid-template-rows: auto auto;
 			row-gap: $mod-space-8;
+			align-items: start;
+			padding-block: $mod-space-12;
 		}
 
 		>.modula-settings-editor__field-label-col {
 			grid-column: 1;
 			grid-row: 1;
-			align-self: start;
 			min-width: 0;
 			width: auto;
 			max-width: none;
@@ -296,13 +316,12 @@ $settings-panel-scroll-inset: $mod-space-8;
 			display: contents;
 		}
 
-		// The 44px hit target overhangs the row so the 22px track lines up
-		// with the label's first line.
+		// The 44px hit target overhangs the row so the row places the 22px
+		// track, as it places the label.
 		.modula-admin-toggle {
 			grid-column: 2;
 			grid-row: 1;
 			justify-self: end;
-			align-self: start;
 			margin-block: -11px;
 		}
 
@@ -322,9 +341,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 		}
 
 		.modula-settings-editor__field-label {
-			font-size: 13px;
-			font-weight: 500;
-			line-height: 1.4;
 			color: var(--mod-se-ink);
 		}
 	}
@@ -567,7 +583,6 @@ $settings-panel-scroll-inset: $mod-space-8;
 	/* A per-device row's title reads like any row label (canvas). */
 	.modula-settings-editor__composite-stack-heading {
 		color: var(--mod-se-ink);
-		font-weight: 500;
 	}
 
 	.modula-settings-editor__device-switch {

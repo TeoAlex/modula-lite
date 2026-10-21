@@ -81,8 +81,17 @@ export function Range({
 					/>
 				</span>
 			) : (
+				// The unit has its own span so a host can mute it (the editor).
 				<span className="modula-admin-range__value" aria-hidden="true">
-					{readout}
+					{value}
+					{unit ? (
+						<>
+							{' '}
+							<span className="modula-admin-range__unit">
+								{unit}
+							</span>
+						</>
+					) : null}
 				</span>
 			)}
 		</span>
