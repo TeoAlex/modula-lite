@@ -70,5 +70,6 @@ Preview uses the same `gallery-shared` stack as the public frontend. See [20-gal
 - [ ] Custom grid: drag layout auto-saves (footer Saving/Saved); rapid drags do not jump back
 - [ ] Viewport switch (desktop/tablet/mobile) affects responsive preview
 - [ ] Empty gallery shows "No images yet"; Add images runs the toolbar's primary Add
+- [ ] Tile hover shows the visitor's hover effect for the current, unsaved settings (Darken on hover with its Dim color, zoom, the preset's slots, the cursor); the editor adds no shade, and zoom leaves the selection outline and trash unscaled
 - [ ] Tile trash (hover or Tab focus) removes the image; the toast's Undo puts it back in place; header Undo/Redo and History list "Remove image"
 - [ ] Select multiple shows the thumbnail grid; Space toggles, Shift+click selects a range; Select all, Clear and Bulk edit (N) in the toolbar
