@@ -4,9 +4,9 @@
 import {
 	EAGER_LAYOUTS,
 	Gallery,
-	buildFilteringFromSettings,
 	GalleryPreviewAdminActionsContext,
 	GalleryPreviewEagerLayoutsContext,
+	buildFilteringFromSettings,
 	isEmbeddedGalleryItemRow,
 } from 'gallery-shared/preview';
 import FreeformEditorLayout from './FreeformEditorLayout';
