@@ -632,31 +632,6 @@ button.modula-settings-editor__field-path-tip {
 	color: var(--mod-se-ink-3, #8b8b93);
 }
 
-.modula-custom-css-ai__loading {
-	display: flex;
-	align-items: center;
-	gap: $mod-space-8;
-	margin: $mod-space-8 0;
-}
-
-.modula-custom-css-ai__summary {
-	margin: 0 0 $mod-space-8;
-	color: #1d2327;
-}
-
-.modula-custom-css-ai__preview {
-	display: flex;
-	flex-direction: column;
-	gap: $mod-space-8;
-	margin-top: $mod-space-8;
-}
-
-.modula-custom-css-ai__code textarea {
-	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-	font-size: 12px;
-	line-height: 1.5;
-}
-
 .modula-settings-editor__password-with-strength {
 	display: flex;
 	flex-direction: column;
