@@ -808,9 +808,10 @@ button.modula-settings-editor__field-path-tip {
 		cursor: pointer;
 	}
 
+	// A tile picked for the watermark wears the canvas selection colour.
 	&.is-wm-selected .modula-gallery-preview-item-admin__wm-select-btn {
-		border-color: var(--mod-se-accent, #2271b1);
-		box-shadow: inset 0 0 0 2px var(--mod-se-accent, #2271b1);
+		border-color: var(--mod-se-selection);
+		box-shadow: inset 0 0 0 2px var(--mod-se-selection);
 	}
 
 	.modula-gallery-preview-item-admin__wm-select-check {
@@ -829,7 +830,7 @@ button.modula-settings-editor__field-path-tip {
 	}
 
 	&.is-wm-selected .modula-gallery-preview-item-admin__wm-select-check {
-		background: var(--mod-se-accent, #2271b1);
-		border-color: #fff;
+		background: var(--mod-se-selection);
+		border-color: var(--mod-se-selection-ink);
 	}
 }
