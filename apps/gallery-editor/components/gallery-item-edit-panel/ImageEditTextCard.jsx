@@ -42,7 +42,7 @@ const AI_FIELD_LABELS = {
  * captions render without `wpautop`, so typed newlines would not break lines.
  * This skin brings it near the canvas's plain field: sans text at 14px, and a
  * transparent page so the card's admin-ui surface shows through (the editor
- * paints the page itself from the legacy `--mod-se-*` colours otherwise).
+ * paints the page and its text from the scope's admin-ui tokens otherwise).
  */
 const CAPTION_TINYMCE_OPTIONS = Object.freeze({
 	content_style: CAPTION_EDITOR_CONTENT_STYLE,
