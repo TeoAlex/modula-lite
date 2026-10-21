@@ -4840,7 +4840,7 @@ return array(
 					'kind'         => 'actionButton',
 					'action'       => 'apply_watermark',
 					'buttonLabel'  => 'Watermark images',
-					// The button names the row (ticket 46).
+					// The button repeats the label, so it names the row alone.
 					'hideRowLabel' => true,
 				),
 				'editorShowInLite'        => false,
@@ -4862,7 +4862,7 @@ return array(
 					'kind'         => 'actionButton',
 					'action'       => 'remove_watermark',
 					'buttonLabel'  => 'Remove watermark',
-					// The button names the row (ticket 45).
+					// The button repeats the label, so it names the row alone.
 					'hideRowLabel' => true,
 				),
 				'editorShowInLite'        => false,
@@ -5367,7 +5367,7 @@ return array(
 					'kind'         => 'actionButton',
 					'action'       => 'instagram_manage_photos',
 					'buttonLabel'  => 'Manage photos',
-					// The button names the row (ticket 46).
+					// The button repeats the label, so it names the row alone.
 					'hideRowLabel' => true,
 				),
 				'editorPresentationOnly'  => true,
