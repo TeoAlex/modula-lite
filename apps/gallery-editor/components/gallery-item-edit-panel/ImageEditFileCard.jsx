@@ -10,7 +10,7 @@ import {
 } from 'gallery-shared/preview';
 import { useId, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Button, SettingsRow, Toggle } from 'admin-ui';
+import { Button } from 'admin-ui';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
@@ -20,8 +20,8 @@ import {
 	getBoundGallerySummaryFromEditor,
 } from '../../utils/boundGalleryChromePolicy';
 import { getGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
-import FieldHelpInfoTip from '../schema/FieldHelpInfoTip';
 import ItemEditCard from './ItemEditCard';
+import ItemEditTipToggleRow from './ItemEditTipToggleRow';
 
 /**
  * @param {Object[]} reduxItems
@@ -71,7 +71,6 @@ export default function ImageEditFileCard({
 	const adminActions = useGalleryPreviewAdminActionsOptional();
 	const itemEdit = useGalleryItemEditSidebar();
 	const baseId = `modula-item-file-${useId()}`;
-	const lockId = `${baseId}-lock`;
 	const removeHelpId = `${baseId}-remove-help`;
 
 	const boundSummary = getBoundGallerySummaryFromEditor(editor);
@@ -100,7 +99,6 @@ export default function ImageEditFileCard({
 		[adminActions, galleryType, reduxItems, storeIndex]
 	);
 	const showPageMove = pageMove.canPrevious || pageMove.canNext;
-	const lockLabel = __('Lock position', 'modula-best-grid-gallery');
 
 	return (
 		<ItemEditCard className="modula-gallery-item-edit-panel__file">
@@ -158,34 +156,18 @@ export default function ImageEditFileCard({
 				</Button>
 			) : null}
 			{showGridLock ? (
-				<SettingsRow
-					label={
-						<span className="modula-gallery-item-edit-panel__field-label-with-tip">
-							{lockLabel}
-							<FieldHelpInfoTip
-								field={{
-									editorTooltip: __(
-										'Locked tiles stay put when you rearrange the grid.',
-										'modula-best-grid-gallery'
-									),
-								}}
-							/>
-						</span>
+				<ItemEditTipToggleRow
+					label={__('Lock position', 'modula-best-grid-gallery')}
+					help={__(
+						'Locked tiles stay put when you rearrange the grid.',
+						'modula-best-grid-gallery'
+					)}
+					checked={isGridItemLocked(item)}
+					disabled={!adminActions?.toggleGridItemLock}
+					onChange={() =>
+						adminActions?.toggleGridItemLock?.(storeIndex)
 					}
-					controlId={lockId}
-				>
-					<Toggle
-						id={lockId}
-						// The row's label also holds the ⓘ button; name the
-						// switch by its text alone.
-						aria-label={lockLabel}
-						checked={isGridItemLocked(item)}
-						disabled={!adminActions?.toggleGridItemLock}
-						onChange={() =>
-							adminActions?.toggleGridItemLock?.(storeIndex)
-						}
-					/>
-				</SettingsRow>
+				/>
 			) : null}
 			{showPageMove ? (
 				<div className="modula-gallery-item-edit-panel__button-grid">

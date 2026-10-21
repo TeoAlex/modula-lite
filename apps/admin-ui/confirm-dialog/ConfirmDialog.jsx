@@ -13,8 +13,9 @@ function focusCancel(dialog) {
 }
 
 /**
- * Asks before a destructive action: a modal `<dialog>` with a title, the
- * consequence, Cancel and the confirming action. The browser keeps focus
+ * Asks before a destructive action, or a choice with wide effect: a modal
+ * `<dialog>` with a title, the consequence, Cancel and the confirming
+ * action. The browser keeps focus
  * inside it and makes the page behind it inert; focus starts on Cancel, the
  * safe choice, and returns to where it was when the dialog closes, also when
  * the caller unmounts it. Escape cancels. The caller owns `open` and closes

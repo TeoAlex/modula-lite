@@ -33,14 +33,14 @@
 	margin-bottom: $mod-space-12;
 }
 
-// The crop stage and the letterbox preview: the sunken surface around the
-// photo, in the canvas picker's 6px frame.
+// The crop stage and the letterbox preview: the canvas focal picker's
+// unframed 6px corners. The sunken surface shows where the photo does not
+// reach (the letterbox's "gray areas", the cropper's mask).
 .modula-focus-point-modal__crop-wrap,
 .modula-focus-point-modal__letterbox-wrap {
 	position: relative;
 	overflow: hidden;
 	box-sizing: border-box;
-	border: 1px solid var(--modula-admin-border);
 	border-radius: var(--modula-admin-radius-md);
 	background: var(--modula-admin-surface-sunken);
 }

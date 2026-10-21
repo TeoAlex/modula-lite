@@ -10,7 +10,6 @@ import '../../styles/takeover/preview/_focus-point-modal.scss';
 import {
 	useCallback,
 	useEffect,
-	useId,
 	useMemo,
 	useRef,
 	useState,
@@ -18,10 +17,10 @@ import {
 import { __, sprintf } from '@wordpress/i18n';
 import Cropper from 'react-easy-crop';
 import { useSelector, useStore } from 'react-redux';
-import { Button, Notice, SettingsRow, Toggle } from 'admin-ui';
+import { Button, Notice } from 'admin-ui';
 import { SettingsPanelHeader, useTakeoverSaveStatus } from 'editor-shell';
 import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
-import FieldHelpInfoTip from '../schema/FieldHelpInfoTip';
+import ItemEditTipToggleRow from '../gallery-item-edit-panel/ItemEditTipToggleRow';
 import { useFocusPointMutations } from '../../hooks/useFocusPointMutations';
 import { FOCUS_MATCH_LAYOUT_SESSION_KEY } from '../../utils/getFocusModalCropHints';
 import { getCustomGridItemFocusAspect } from '../../utils/getCustomGridItemFocusAspect';
@@ -38,40 +37,6 @@ import {
 
 /** Cell-span layouts whose tiles can show the whole photo instead of a crop. */
 const LETTERBOX_TILE_TYPES = new Set(['custom-grid', 'freeform']);
-
-/**
- * A switch row of the focus card, its help in the ⓘ after the label (the
- * image panel's Lock position row).
- *
- * @param {Object}                   props
- * @param {string}                   props.label
- * @param {string}                   props.help
- * @param {boolean}                  props.checked
- * @param {(checked: boolean) => void} props.onChange
- */
-function FocusToggleRow({ label, help, checked, onChange }) {
-	const controlId = `modula-focus-toggle-${useId()}`;
-	return (
-		<SettingsRow
-			label={
-				<span className="modula-gallery-item-edit-panel__field-label-with-tip">
-					{label}
-					<FieldHelpInfoTip field={{ editorTooltip: help }} />
-				</span>
-			}
-			controlId={controlId}
-		>
-			<Toggle
-				id={controlId}
-				// The row's label also holds the ⓘ button; name the switch by
-				// its text alone.
-				aria-label={label}
-				checked={checked}
-				onChange={onChange}
-			/>
-		</SettingsRow>
-	);
-}
 
 /**
  * The Image focus view of the item edit column: crop and focal point, or the
@@ -396,7 +361,7 @@ export default function FocusPointModal({
 			{showLetterboxToggle || showMatchLayoutRow ? (
 				<ItemEditCard>
 					{showLetterboxToggle ? (
-						<FocusToggleRow
+						<ItemEditTipToggleRow
 							label={__(
 								'Show entire image in tile (letterbox)',
 								'modula-best-grid-gallery'
@@ -410,7 +375,7 @@ export default function FocusPointModal({
 						/>
 					) : null}
 					{showMatchLayoutRow ? (
-						<FocusToggleRow
+						<ItemEditTipToggleRow
 							label={sprintf(
 								/* translators: %s: aspect label e.g. 1:1 or 9:16 */
 								__(
