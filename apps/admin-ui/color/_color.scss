@@ -170,7 +170,6 @@ $picker-text: 12px;
 // draws no such action, so it takes the picker's caption type.
 .modula-admin-color .modula-admin-color__clear {
 	align-self: flex-start;
-	min-height: 0;
 	color: var(--modula-admin-ink-soft);
 	font-size: $picker-text;
 
