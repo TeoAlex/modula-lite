@@ -6,6 +6,7 @@ const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
 const {
 	openPanelAccordion,
 	openSettingsSection,
+	settingSwitch,
 } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
@@ -199,10 +200,10 @@ async function lightboxJourney(page) {
 async function setLazy(page, enabled) {
 	await page.goto(gallery.editor);
 	const panel = await openSettingsSection(page, 'Layout');
-	const control = (await openPanelAccordion(panel, 'Speed Up'))
-		.locator('.modula-settings-panel__field-row')
-		.filter({ hasText: 'Load images as people scroll' })
-		.getByRole('switch');
+	const control = settingSwitch(
+		await openPanelAccordion(panel, 'Speed Up'),
+		'Load images as people scroll'
+	);
 	if ((await control.isChecked()) !== enabled) {
 		await save(
 			page,
@@ -214,10 +215,10 @@ async function setLazy(page, enabled) {
 
 async function setShuffle(page, enabled) {
 	await page.goto(gallery.editor);
-	const control = (await openSettingsSection(page, 'Layout'))
-		.locator('.modula-settings-panel__field-row')
-		.filter({ hasText: 'Different order on every visit' })
-		.getByRole('switch');
+	const control = settingSwitch(
+		await openSettingsSection(page, 'Layout'),
+		'Randomize images'
+	);
 	if ((await control.isChecked()) !== enabled) {
 		await save(
 			page,

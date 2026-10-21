@@ -6,7 +6,12 @@ const {
 	menuSelect,
 	menuSelectOption,
 } = require('./menu-select.cjs');
-const { openSettingsSection } = require('./settings-panel.cjs');
+const {
+	dimensionInput,
+	openPanelAccordion,
+	openSettingsSection,
+	settingSwitch,
+} = require('./settings-panel.cjs');
 
 const NAV_SIZE = 'Thumbnail file size';
 
@@ -50,20 +55,16 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				settings.slider?.syncingNavImageDimensions?.height === 80
 			);
 		});
-		await panel
-			.getByRole('spinbutton', { name: 'Width', exact: true })
-			.fill('120');
-		await panel
-			.getByRole('spinbutton', { name: 'Height', exact: true })
-			.fill('80');
+		// The canvas draws the size choice; its dimensions and crop sit under
+		// More settings › General (ticket 20).
+		const general = await openPanelAccordion(panel, 'General');
+		await dimensionInput(general, 'Width').fill('120');
+		await dimensionInput(general, 'Height').fill('80');
 		await dimensionsSaved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
 		).toHaveAttribute('data-save-status', 'saved');
-		const cropSwitch = panel
-			.locator('.modula-settings-panel__field-row')
-			.filter({ hasText: 'Crop thumbnails to fit' })
-			.getByRole('switch');
+		const cropSwitch = settingSwitch(general, 'Crop thumbnails to fit');
 		const saved = page.waitForResponse(async (response) => {
 			if (
 				!response
@@ -99,13 +100,12 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			.toEqual({ width: 120, height: 80, loaded: true });
 		await evidence.capture(page, 'custom-navigation-live-preview');
 		await page.reload();
-		await openSettingsSection(page, 'Layout');
-		await expect(
-			panel.getByRole('spinbutton', { name: 'Width', exact: true })
-		).toHaveValue('120');
-		await expect(
-			panel.getByRole('spinbutton', { name: 'Height', exact: true })
-		).toHaveValue('80');
+		const reopened = await openPanelAccordion(
+			await openSettingsSection(page, 'Layout'),
+			'General'
+		);
+		await expect(dimensionInput(reopened, 'Width')).toHaveValue('120');
+		await expect(dimensionInput(reopened, 'Height')).toHaveValue('80');
 		await expect
 			.poll(() =>
 				page
