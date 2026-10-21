@@ -6,7 +6,6 @@
  */
 import { __ } from '@wordpress/i18n';
 import { Button } from 'admin-ui';
-import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useProofingMode } from '../../context/ProofingModeContext';
 import { useGalleryImageCount } from '../../hooks/useGalleryImageCount';
 
@@ -14,7 +13,6 @@ import { useGalleryImageCount } from '../../hooks/useGalleryImageCount';
  * @param {{ disabled?: boolean }} props
  */
 export default function ProofingManagerButton({ disabled = false }) {
-	const config = useModulaSettingsEditorConfig();
 	const {
 		canUseImageProofing,
 		isLocked,
@@ -24,8 +22,7 @@ export default function ProofingManagerButton({ disabled = false }) {
 	} = useProofingMode();
 	const imageCount = useGalleryImageCount();
 
-	// The manager is a takeover modal; the metabox editor has no proofing UI.
-	if (!canUseImageProofing || !config.takeover) {
+	if (!canUseImageProofing) {
 		return null;
 	}
 

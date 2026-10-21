@@ -1,6 +1,6 @@
 # Editor appearance (light / dark / system)
 
-The gallery editor paints **resolved editor appearance** (`light` or `dark`) across **takeover**, **metabox**, and the **command palette**. The stored **editor appearance preference** is `light`, `dark`, or `system`. Preference lives in the browser only (`localStorage`). Why storage can be `system` while the DOM never is: [ADR 0014](../../../../docs/adr/0014-editor-appearance-preference.md).
+The gallery editor paints **resolved editor appearance** (`light` or `dark`) across the **takeover** and its modals. The stored **editor appearance preference** is `light`, `dark`, or `system`. Preference lives in the browser only (`localStorage`). Why storage can be `system` while the DOM never is: [ADR 0014](../../../../docs/adr/0014-editor-appearance-preference.md).
 
 Glossary: **Editor appearance preference**, **Resolved editor appearance** in root [`CONTEXT.md`](../../../../CONTEXT.md).
 
@@ -13,8 +13,7 @@ Glossary: **Editor appearance preference**, **Resolved editor appearance** in ro
 | Constants / read/write | [`editor-shell/appearance/settingsEditorAppearance.js`](../../../editor-shell/appearance/settingsEditorAppearance.js)                                                             |
 | React state            | [`editor-shell/appearance/SettingsEditorAppearanceContext.js`](../../../editor-shell/appearance/SettingsEditorAppearanceContext.js) — `preference` (stored) + `appearance` (resolved) |
 | Root attribute         | `data-appearance` on [`.modula-settings-editor__app`](../../SettingsEditorApp.jsx) (shell tokens key on its `.modula-takeover__app` class) — resolved only                                                 |
-| Switcher UI            | [`editor-shell/appearance/AppearanceToggle.jsx`](../../../editor-shell/appearance/AppearanceToggle.jsx)                                                             |
-| Menu chrome            | [`styles/shared/_appearance-menu.scss`](../../styles/shared/_appearance-menu.scss)                                                                 |
+| Switcher UI            | [`editor-shell/sidebar/SidebarRailFooter.jsx`](../../../editor-shell/sidebar/SidebarRailFooter.jsx)                                                             |
 
 **Default:** `system` when storage is missing or invalid. Stored `light` or `dark` is left alone.
 
@@ -30,20 +29,15 @@ On slow networks the settings-editor JS chunk can take seconds. Takeover avoids 
 2. **`takeover-boot.css`** — paints the fixed mount with stage light/dark tokens (not hardcoded `#fff`).
 3. **Mount HTML** — spinner + “Loading editor…” boot shell inside `#modula-gallery-takeover-root` until React `createRoot` replaces it. A follow-up script copies the resolved html attribute onto the mount’s `data-appearance`.
 
-After mount, React owns appearance via resolved `data-appearance` on `.modula-settings-editor__app` and keeps the document attribute in sync through `writeStoredPreference` / `syncResolvedDocumentAppearance`. Command palette, gallery modal, and `SettingsEditorApp` keep reading context `appearance` (resolved).
+After mount, React owns appearance via resolved `data-appearance` on `.modula-settings-editor__app` and keeps the document attribute in sync through `writeStoredPreference` / `syncResolvedDocumentAppearance`. Gallery modal and `SettingsEditorApp` keep reading context `appearance` (resolved).
 
 **Switcher placement** (icon is sun when resolved light, moon when resolved dark; click opens Light / Dark / System; the check marks the **preference**):
 
 - Takeover rail footer, its only item (admin-ui `Menu`, opens upward): [`SidebarRailFooter.jsx`](../../../editor-shell/sidebar/SidebarRailFooter.jsx)
-- Metabox header (`AppearanceToggle`): [`AppHeader.jsx`](../../components/shell/AppHeader.jsx)
 
 The takeover stage behind the gallery stays dark in both appearances (canvas "1 · Editor").
 
-Do not import listing `ListingDropdown`. The metabox flyout chrome lives in `_appearance-menu.scss`.
-
-## Command palette (portal caveat)
-
-The palette renders via `createPortal(..., document.body)`, so it is **not** a descendant of `.modula-settings-editor__app`. [`SettingsCommandPalette.jsx`](../../components/schema/SettingsCommandPalette.jsx) adds `modula-cmd-palette--light` or `modula-cmd-palette--dark` on the portal root from **resolved** appearance; tokens are duplicated on those classes in [`styles/_command-palette.scss`](../../styles/_command-palette.scss).
+Do not import listing `ListingDropdown`.
 
 ## CSS tokens
 
@@ -59,8 +53,7 @@ Common prefixes:
 - `--mod-se-danger` — meaning colour
 - `--mod-se-sidebar-bg`, `--mod-se-chrome-*` — legacy shell aliases (still set)
 - `--mod-se-flyout-*` — top bar menus
-- `--mod-se-metabox-*` — metabox dark overrides
-- `--mod-se-palette-*` — command palette (also on `.modula-cmd-palette--*`)
+- `--mod-se-metabox-*` — settings rows dark overrides (`metabox/_appearance-dark.scss`)
 
 Takeover chrome partials consume `var(--mod-se-*, #{$sass-fallback})` so Sass defaults still compile when vars are missing.
 
@@ -70,7 +63,7 @@ Takeover chrome partials consume `var(--mod-se-*, #{$sass-fallback})` so Sass de
 | [`editor-shell/styles/_topbar.scss`](../../../editor-shell/styles/_topbar.scss)                                 | Top bar + flyouts; `color-scheme` scoped per appearance                  |
 | [`editor-shell/styles/_sidebar.scss`](../../../editor-shell/styles/_sidebar.scss)                         | Takeover two-column nav + hub rows + context header                      |
 | [`takeover/_settings-panel.scss`](../../styles/takeover/_settings-panel.scss)                 | Settings panel layout and colours (admin-ui fields, both appearances)    |
-| [`metabox/_appearance-dark.scss`](../../styles/metabox/_appearance-dark.scss)                 | Metabox tabs/sections when dark                                          |
+| [`metabox/_appearance-dark.scss`](../../styles/metabox/_appearance-dark.scss)                 | Settings sections and rows when dark                                     |
 
 **Accent** is retired in the gallery editor: admin-ui uses ink, not a blue accent. `--mod-se-accent*` and the `--modula-takeover-accent*` aliases are no longer defined. The Sass `$modula-takeover-accent*` variables in `editor-shell/styles/_variables.scss` remain only for the Pro Albums editor.
 
@@ -78,15 +71,14 @@ Takeover chrome partials consume `var(--mod-se-*, #{$sass-fallback})` so Sass de
 
 1. Read appearance with `useSettingsEditorAppearance()` (must be under `SettingsEditorAppearanceProvider`). Paint from `appearance` (resolved). Persist with `setPreference`.
 2. For styles under `__app`, use `var(--mod-se-*)` or scope with `[data-appearance='dark']` / `[data-appearance='light']`. Those attributes are never `system`.
-3. For portaled UI, mirror palette pattern: modifier class `--light` / `--dark` + local token block.
+3. For portaled UI, use a modifier class `--light` / `--dark` + local token block.
 4. Do not add a PHP option for appearance. Do not duplicate tokens under `@media (prefers-color-scheme)`.
 
 ## PR checklist
 
-- [ ] Fresh session (no localStorage): takeover + metabox follow the **OS** (preference `system`)
+- [ ] Fresh session (no localStorage): takeover follows the **OS** (preference `system`)
 - [ ] Stored `light` or `dark` still that preference after reload
 - [ ] Menu offers Light / Dark / System; icon is sun/moon from **resolved** appearance; the check marks the **preference**
-- [ ] Command palette follows resolved appearance; reload restores preference
 - [ ] Slow / throttled network: takeover boot shell is **resolved** (OS dark + empty storage → dark) — no blank white page, no `system` on `data-appearance`
 - [ ] Nested sidebar fields, hub rows, SelectControl/RangeControl readable in both resolved appearances
 - [ ] `npm run test:editor-appearance` and `npm run build:gallery-editor` pass

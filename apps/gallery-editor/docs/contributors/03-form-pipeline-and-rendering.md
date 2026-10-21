@@ -99,19 +99,18 @@ If the PHP export set **`collapsibleChildKeys`** (parent) and **`collapsibleChil
 
 ## 6. Render components
 
-- **`SettingsGroupCard`** — one form-schema group; iterates buckets from **`getDisplayBucketsForFields`** (after visibility filtering).
 - **`SchemaFieldRow`** / **`SchemaCompositeRow`** — bind the field to TanStack Form at `groupKey.groupedKey`.
 - **`FieldControl`** — renders the control for `control.kind` from the one kind table, `FIELD_CONTROL_RENDERERS` in `components/field/fieldControlKinds.js` (renderers in `components/field/kinds/*`, all on `admin-ui`, ADR 0050). Kinds that draw a whole row (heading, info callout, previews, the gallery defaults and Instagram slots, hover effect builder) are `SCHEMA_ROW_RENDERERS` in `components/schema/schemaRowKinds.jsx`. `fieldKindMapping.test.js` (`npm run test:field-kinds`) checks that every kind in the generated schema has an entry in one of the two tables.
 - **Unknown kind** — a kind in neither table shows an error notice in its place in development builds (and logs it); production keeps a plain text field (`components/field/unknownFieldKind.js`).
 - **Row chrome** — `SchemaFieldDirtyChrome` puts admin-ui's reset dot after the label (it marks a changed value and resets it). The hub rows (`components/sidebar/settings-panel/*Row.jsx`) share `SettingsPanelFieldRow`: label line plus `FieldControl`; each row only picks how a change is written.
 - **Row layout** — `components/field/fieldRowLayout.js` maps each control kind to the canvas's row (label left, control right), slider (label, device switch and value box on one line, slider under them) or column (label above). `SettingsPanelFieldRow` (`is-row` / `is-slider` / `is-column`), the stacked `SchemaFieldRow` (`--layout-*`) and per-device composites (`DEVICE_ROW_LAYOUT`) all read it; `styles/takeover/_settings-panel.scss` draws the three. A new control kind needs a row in `FIELD_ROW_LAYOUTS` (`fieldRowLayout.test.js` checks this). Help text goes in the ⓘ tip only, never under the control. A slider's unit ("10 px") comes from `includes/v2/settings/data/settings-v2-editor-field-units.php` (display only, merged into `editorControl.unit`).
-- **`AdminUiScope`** (from `editor-shell`) — admin-ui tokens exist only under `AdminUiRoot`. The takeover sidebar is one scope, so panel fields add no DOM. Field surfaces (`FieldControl`, `SchemaFieldRow`, composite and collapsible rows) still wrap themselves in the scope for the metabox, the auxiliary panel and modals: the outermost adds the root (`display: contents`, the editor's appearance), nested ones add nothing. `GalleryModal` portals out of the shell's roots, so it resets the scope for its content. Pro surfaces (the proofing manager) take `GalleryModal` and `AdminUiScope` from the settings-editor host and get the tokens the same way.
+- **`AdminUiScope`** (from `editor-shell`) — admin-ui tokens exist only under `AdminUiRoot`. The takeover sidebar is one scope, so panel fields add no DOM. Field surfaces (`FieldControl`, `SchemaFieldRow`, composite and collapsible rows) still wrap themselves in the scope for the auxiliary panel and modals: the outermost adds the root (`display: contents`, the editor's appearance), nested ones add nothing. `GalleryModal` portals out of the shell's roots, so it resets the scope for its content. Pro surfaces (the proofing manager) take `GalleryModal` and `AdminUiScope` from the settings-editor host and get the tokens the same way.
 
-For toggles with **nested drill** in the sidebar, see **§7 Nested sidebar stack** below. Hub drill rows use the same stack via `CategoryHubDrillRowV2` (takeover) or `CategoryHubDrillRow` (metabox) — [11-category-hubs-and-visibility.md](./11-category-hubs-and-visibility.md).
+For toggles with **nested drill** in the sidebar, see **§7 Nested sidebar stack** below. Hub drill rows (`components/sidebar/settings-panel/*`) use the same stack — [11-category-hubs-and-visibility.md](./11-category-hubs-and-visibility.md).
 
 ## 7. Nested sidebar stack (toggle + drill-in)
 
-**Purpose:** Keep a simple toggle on the category’s first level while advanced fields live in a second virtual level (Back + title). Same category — no new URL. Works in takeover and metabox wherever `TakeoverSidebarStackProvider` wraps the editor.
+**Purpose:** Keep a simple toggle on the category’s first level while advanced fields live in a second virtual level (Back + title). Same category — no new URL. Works wherever `TakeoverSidebarStackProvider` wraps the editor.
 
 ### PHP (`settings-v2-document.php`)
 
@@ -125,18 +124,16 @@ Do not list the host toggle in its own `groupedPaths`.
 | Piece                                               | Role                                                                                                    |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `context/TakeoverSidebarStackContext.js`            | Stack of `{ title, groupedPaths, auxiliaryPanel? }`; `pushFrame`, `popFrame`, `clearStack`              |
-| `components/SchemaFieldRowToggleWithNestedGrid.jsx` | Host row in flat `SettingsGroupCard` sections; chevron `pushFrame`; chevron disabled until toggle is on |
+| `components/SchemaFieldRowToggleWithNestedGrid.jsx` | Host row in flat sections; chevron                      `pushFrame`; chevron disabled until toggle is on |
 | `components/sidebar/settings-panel/*`               | Takeover hub + nested panel (`SettingsPanel`, drill/toggle rows)                                        |
 | `components/SchemaFieldRow.jsx`                     | Delegates when `control.kind === 'toggleWithNested'` (non-hub paths)                                    |
-| `components/sidebar/CategoryPanelContent.jsx`       | Metabox: Back + title + nested fields when `stackDepth > 0`                                             |
-
-Switching category clears the stack (`useEffect` on `categoryName` in panel content / SettingsPanel).
+Switching category clears the stack (`useEffect` on `categoryName` in SettingsPanel).
 
 ### Styles
 
 - `editor-shell/styles/_sidebar.scss` — V2 context header, hub rows, nested panel spacing
 - `styles/takeover/_settings-panel.scss` — settings column layout and colours (field rows, toggle grid, hub rows)
-- `styles/metabox/_field-rows.scss` — metabox nested head + toggle-nested row
+- `styles/metabox/_field-rows.scss` — shared field rows + toggle-nested row (loaded by `core.scss`)
 
 ## 8. Collapsible groups (lightbox toolbar)
 

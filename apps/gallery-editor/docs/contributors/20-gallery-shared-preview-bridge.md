@@ -112,7 +112,7 @@ Category lightbox preview ([10-lightbox-preview-panel.md](./10-lightbox-preview-
 When changing how settings affect the gallery UI:
 
 1. Update `settingsToConfig.js` (and parity matrix: [`frontend-settings-parity-matrix.md`](../../../gallery-shared/docs/frontend-settings-parity-matrix.md)).
-2. Verify **metabox/takeover preview** and **frontend** with the same gallery post.
+2. Verify **takeover preview** and **frontend** with the same gallery post.
 3. If the change is layout-specific, check the layout file under `gallery-shared/layouts/`.
 
 Frontend docs: [`.cursor/docs/frontend-gallery/README.md`](../../../frontend-gallery/docs/contributors/README.md).

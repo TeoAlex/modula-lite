@@ -29,7 +29,7 @@ Deep paths are internal.
 | `useTakeoverToast`          | `show({ message, action?, tone? })` returns an id, `dismiss(id)`; one admin-ui Toast at the canvas's bottom right (an Undo toast passes `action`); null outside `TakeoverLayout` || `TakeoverTopBar`            | labels (incl. the Rename button name), listing URL, title + commit, save state, undo stack (`history`) + `historyLabels`, `embed` (heading + rows of label, code, copy label), status menu, `addNew` (href + label of the "+" link; omitted without the create capability) |
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
 | `SidebarRailNav`            | visible categories, rail labels (the footer is the appearance menu)                      |
-| `SettingsPanelHeader`, `HubDrillRow` | titles, optional help (nested screens, Sort panel), actions, unavailable copy |
+| `SettingsPanelHeader`       | titles, optional help (nested screens, Sort panel), actions, unavailable copy |
 | `ItemEditPanelHeader` | item edit panels (image, content block): "Back to settings", the item's place, previous/next |
 | `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers            |
 | `CanvasToolbarActionButton` | icon, label, handler                                                                     |
@@ -37,7 +37,6 @@ Deep paths are internal.
 | `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or a custom body |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
-| `AppearanceToggle`          | variant (the metabox header; the rail footer has its own menu)                           |
 | `AdminUiScope`, `AdminUiScopeBoundary` | children; see "admin-ui scopes" below                                         |
 | `GalleryModal` (+ `GalleryModalHeader`/`Body`/`Footer`) | open state, close handler, size, title, header/footer slots; portals to `document.body` with the current appearance (light/dark tokens) |
 | `SettingsEditorErrorBoundary` | `classBlock` (the editor's content class block; default `modula-settings-editor`)     |

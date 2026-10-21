@@ -35,10 +35,7 @@ function SettingsEditorAppInner() {
 		() => resolveGalleryAdminPostId(config),
 		[config]
 	);
-	const isTakeover = Boolean(config.takeover);
 	const isDesktopEditor = useMatchMedia(DESKTOP_EDITOR_MEDIA_QUERY);
-	const canLoadEditor = !isTakeover || isDesktopEditor;
-	const showRestDebug = Boolean(config.showRestDebug);
 
 	useLayoutEffect(() => {
 		if (galleryId > 0) {
@@ -47,9 +44,9 @@ function SettingsEditorAppInner() {
 	}, [galleryId]);
 
 	const { data, error, isPending, isError, isSuccess } =
-		useGallerySettingsV2Query(canLoadEditor ? galleryId : 0);
+		useGallerySettingsV2Query(isDesktopEditor ? galleryId : 0);
 
-	if (isTakeover && !isDesktopEditor) {
+	if (!isDesktopEditor) {
 		return (
 			<div
 				className="modula-settings-editor__app modula-takeover__app"
@@ -114,25 +111,10 @@ function SettingsEditorAppInner() {
 					</AdminUiScope>
 				)}
 				{isSuccess && data && (
-					<>
-						<GallerySettingsEditorLoaded
-							galleryId={galleryId}
-							groupedPayload={data}
-						/>
-						{!isTakeover && showRestDebug && (
-							<details className="modula-settings-editor__raw">
-								<summary>
-									{__(
-										'Raw REST payload (debug)',
-										'modula-best-grid-gallery'
-									)}
-								</summary>
-								<pre className="modula-settings-editor__raw-pre">
-									{JSON.stringify(data, null, 2)}
-								</pre>
-							</details>
-						)}
-					</>
+					<GallerySettingsEditorLoaded
+						galleryId={galleryId}
+						groupedPayload={data}
+					/>
 				)}
 			</SettingsEditorErrorBoundary>
 		</div>

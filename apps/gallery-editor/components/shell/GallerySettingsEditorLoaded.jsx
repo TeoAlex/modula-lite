@@ -12,9 +12,8 @@ import { WatermarkPreviewSelectionProvider } from '../../context/WatermarkPrevie
 import { GalleryPreviewTileSelectionProvider } from '../../context/GalleryPreviewTileSelectionContext';
 import { GalleryReorderSidebarProvider } from '../../context/GalleryReorderSidebarContext';
 import { GalleryItemEditSidebarProvider } from '../../context/GalleryItemEditSidebarContext';
-import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
-import GallerySettingsShellRouter from './GallerySettingsShellRouter';
+import GalleryTakeoverMount from './GalleryTakeoverMount';
 import { useGallerySettingsUndoRedoShortcuts } from '../../hooks/useGallerySettingsUndoRedoShortcuts';
 import { useHoverDimOverlaySync } from '../../hooks/useHoverDimOverlaySync';
 import { useHoverColorOpacitySync } from '../../hooks/useHoverColorOpacitySync';
@@ -42,10 +41,8 @@ export default function GallerySettingsEditorLoaded({
 	groupedPayload,
 }) {
 	const bundle = useGallerySettingsForm(groupedPayload, galleryId);
-	const { takeover } = useModulaSettingsEditorConfig();
-
 	/* Warm bootstrap cache for takeover as soon as settings load (declarative fetch, no prefetch effect). */
-	useGalleryBootstrapQuery(takeover ? galleryId : null);
+	useGalleryBootstrapQuery(galleryId);
 
 	return (
 		<GallerySettingsFormProvider value={bundle}>
@@ -58,9 +55,7 @@ export default function GallerySettingsEditorLoaded({
 						<GalleryReorderSidebarProvider>
 							<GalleryItemEditSidebarProvider>
 								<WatermarkPreviewSelectionProvider>
-									<GallerySettingsShellRouter
-										galleryId={galleryId}
-									/>
+									<GalleryTakeoverMount />
 								</WatermarkPreviewSelectionProvider>
 							</GalleryItemEditSidebarProvider>
 						</GalleryReorderSidebarProvider>

@@ -40,7 +40,7 @@ Policy lives in PHP on `general.type` (`proEnhancements`, `editorGalleryTypeUpse
 1. On the **host** toggle field in PHP: **`editorSidebarNestedPanel`** with `title` + `groupedPaths` (full dotted paths).
 2. On fields that appear **only** inside: **`editorSidebarNestedOnly` => true** and each path listed in `groupedPaths`.
 3. Do not list the host in its own `groupedPaths`.
-4. Regenerate schema; React uses **`TakeoverSidebarStackContext`**, **`SchemaFieldRowToggleWithNestedGrid`** (flat sections), **`SettingsPanel`** toggle/drill rows (hub in takeover), and **`CategoryPanelContent`** for metabox nested bodies.
+4. Regenerate schema; React uses **`TakeoverSidebarStackContext`**, **`SchemaFieldRowToggleWithNestedGrid`** (flat sections), and **`SettingsPanel`** toggle/drill rows (hub in takeover).
 
 Styles: `editor-shell/styles/_sidebar.scss`, `styles/takeover/_settings-panel.scss`, `styles/metabox/_field-rows.scss`.
 
@@ -68,11 +68,9 @@ For a new **panel kind**: extend **`TakeoverAuxiliaryPanelHost`** + PHP `auxilia
 3. Ensure the PHP exporter can emit a matching `control.kind`, or use `editorControl` + a patch that sets `control`.
 4. Run `npm run test:field-kinds`; it fails while a generated kind has no entry.
 
-## I. Command palette (search / jump)
+## I. Setting search
 
-Index: **`utils/buildSettingsCommandPaletteIndex.js`**, filtering aligned with the sidebar: **`utils/settingsCommandPaletteFilter.js`**. Navigation: **`scrollSettingsEditorTargetIntoView.js`**, hub: **`utils/commandPaletteHubNavigation.js`** (if using hub drill).
-
-Open with **Ctrl/Cmd+K** from the shell; UI: **`SettingsCommandPalette.jsx`**.
+**`logic/settingSearch.js`** (UI: **`components/sidebar/settings-panel/SettingSearch.jsx`**) reuses text helpers from **`utils/buildSettingsCommandPaletteIndex.js`** and query matching from **`utils/settingsCommandPaletteFilter.js`**.
 
 ## J. Takeover — extension import dialog (Instagram, Content Galleries, Video)
 
@@ -98,6 +96,6 @@ Patches are for **runtime-localized catalogs** and **`proEnhancements` → `opti
 - [ ] Schema regenerated if PHP document/registry/exporter changed.
 - [ ] `editorFieldUi` updated if row order or layout changed.
 - [ ] New patch only when runtime data is required, not to duplicate strings from PHP.
-- [ ] Manual test: metabox and/or takeover, save, category visibility (`visibleWhen`).
+- [ ] Manual test: takeover, save, category visibility (`visibleWhen`).
 
 Next: [05-runtime-config-gating-and-shells.md](./05-runtime-config-gating-and-shells.md).

@@ -6,22 +6,20 @@ Sidebar **categories** come from PHP `editorNavigation`. Some categories use fla
 
 Hub categories (Layout, Lightbox, Interaction, …) group many schema groups behind drill rows and submenus without flattening the entire sidebar. Visibility hides irrelevant fields per gallery type or toggle state.
 
-## Takeover sidebar vs metabox
+## Takeover sidebar
 
-Takeover and metabox share the same PHP navigation structure and stack context, but **different React shells**.
-
-| Concern             | Takeover                                                                                          | Metabox                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Shell               | `GalleryTakeoverShell` → `GallerySidebarRail`                                                     | `SettingsEditorShell` → WordPress `TabPanel`              |
-| Category list       | `TakeoverSidebarNavV2` — left rail (icon, title, docs, appearance)                                | `TabPanel` tabs from `getVisibleCategories`               |
-| Settings column     | `settings-panel/SettingsPanel` — hub / nested drill / item-edit / reorder takeovers               | `CategoryPanelContent` + `CategoryHubPanel`               |
-| Nested Back + title | `SettingsPanelHeader` / nested frames via `TakeoverSidebarStackContext`                           | Inside `CategoryPanelContent` nested branch               |
-| Hub / nav copy      | PHP `settings-v2-editor-sidebar-copy.php` → structure JS; resolvers in `sidebarV2Meta.js`         | Category `description` from PHP only                      |
-| Main SCSS           | `editor-shell/styles/_sidebar.scss` + settings-panel styles                                        | `styles/metabox/*` + shared `core.scss` field rows        |
+| Concern             | Takeover                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| Shell               | `GalleryTakeoverShell` → `GallerySidebarRail`                                                     |
+| Category list       | `TakeoverSidebarNavV2` — left rail (icon, title, docs, appearance)                                |
+| Settings column     | `settings-panel/SettingsPanel` — hub / nested drill / item-edit / reorder takeovers               |
+| Nested Back + title | `SettingsPanelHeader` / nested frames via `TakeoverSidebarStackContext`                           |
+| Hub / nav copy      | PHP `settings-v2-editor-sidebar-copy.php` → structure JS; resolvers in `sidebarV2Meta.js`         |
+| Main SCSS           | `editor-shell/styles/_sidebar.scss` + settings-panel styles                                        |
 
 **Takeover layout:** rail (nav) + settings column. The settings column shows the category hub until a drill, toggle-nested frame, image/content-block edit, or Sort takeover is open.
 
-When adding hub UI or copy, implement under **`components/sidebar/settings-panel/`** for takeover; keep metabox on `CategoryHub*` / `CategoryPanelContent` unless you intentionally port both shells.
+When adding hub UI or copy, implement under **`components/sidebar/settings-panel/`**.
 
 Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` files were removed. Quarantined modal leftovers live under [`legacy/`](../../legacy/README.md).
 
@@ -45,25 +43,20 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | `components/sidebar/settings-panel/SettingsPanelFieldRows.jsx` | A field run: per-device rows, collapsible groups, single fields    |
 | `context/SettingsPanelSectionsContext.js`                     | Open sections by key, kept across tab switches                      |
 | `logic/settingsPanelSections.js`                              | Section key, default open state, lock, reset fields                 |
-| **Metabox**                                                   |                                                                     |
-| `components/sidebar/CategoryHubPanel.jsx`                     | Hub: inline groups, drill rows, submenus                            |
-| `components/sidebar/CategoryHubDrillRow.jsx`                  | Drill row → `pushFrame`                                             |
-| `components/sidebar/CategoryPanelContent.jsx`                 | Flat category body + nested stack                                   |
 | **Shared**                                                    |                                                                     |
 | `context/TakeoverSidebarStackContext.js`                      | Nested frames: `{ title, groupedPaths, hubHelp?, auxiliaryPanel? }` |
 | `data/form-rules.json`                                        | Declarative field visibility (`pathPattern` + `when`)               |
 | `logic/fieldVisibility.js`                                    | `evaluateWhen`, `isFieldVisible`                                    |
 | `logic/categoryVisibility.js`                                 | `isCategoryVisible` for category `visibleWhen`                      |
-| `utils/settingsCommandPaletteFilter.js`                       | Palette index aligned with visibility                               |
+| `utils/settingsCommandPaletteFilter.js`                       | Query matching for setting search (`logic/settingSearch.js`)        |
 | `utils/getGroupedPathsForHubDrillSection.js`                  | Paths for a hub drill section                                       |
-| `utils/commandPaletteHubNavigation.js`                        | Palette → hub drill targets                                         |
 
 ## Hub section types
 
 | `type`    | Behaviour                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `group`   | Renders `SettingsGroupCard` for one schema group inline                                                                    |
-| `drill`   | Takeover: a section that expands in place. Metabox: a row that opens a nested sidebar. Fields from `groupedPaths`, a whole `group`, or `items` |
+| `group`   | One schema group inline                                                                                                    |
+| `drill`   | A section that expands in place. Fields from `groupedPaths`, a whole `group`, or `items`                                   |
 | `submenu` | Container of nested `group` / `drill` / `field` / `note` items                                                             |
 | `field`   | Single field row                                                                                                           |
 | `note`    | Static section: heading (`label`) + caption (`text`); no chevron                                                           |
@@ -82,7 +75,7 @@ Categories follow the editor redesign canvas: Layout, Lightbox, Filters, Motion,
 | `nestedUnder` | `drill`           | Host field listed just before the drill; the drill holds that field's dependent settings and starts open  |
 | `defaultOpen` | `drill`           | Overrides the default open state (Layout's pagination section starts closed: opening it switches the preview) |
 | `headless`    | `drill`           | Set by `$modula_nav_kids` for the hosts in `$modula_nav_headless_hosts` (canvas `HF_NOHEAD`): the box has no header, is always open while the host is on, and the host row's reset covers it. Interact › Share's networks set it directly: they have no host toggle, so the box is always open and each row keeps its own reset |
-The metabox editor's drill-down panel reads `groupedPaths` and ignores `role`, `nestedUnder` and `items`. `logic/settingsStructureHomes.test.js` checks that every stored setting has exactly one home in this structure.
+`logic/settingsStructureHomes.test.js` checks that every stored setting has exactly one home in this structure.
 
 ### Settings panel (takeover)
 

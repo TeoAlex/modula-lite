@@ -1,6 +1,6 @@
 # Form state, save, and undo
 
-TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Takeover uses **debounced autosave**; metabox uses **explicit Save**.
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. The takeover uses **debounced autosave**.
 
 ## Purpose
 
@@ -26,9 +26,7 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `query/usePatchGallerySettingsV2Mutation.js`             | `PATCH modula/v2/gallery/{id}/settings`                                                                               |
 | `query/useGallerySettingsV2Query.js`                     | `GET` same route for initial load                                                                                     |
 | `components/TakeoverSettingsAutosave.jsx`                | 700ms debounced autosave in takeover                                                                                  |
-| `components/EditorSaveBar.jsx`                           | Manual save + undo/redo in metabox                                                                                    |
 | `editor-shell` `TakeoverSaveStatusProvider`              | Serializes persist tasks; owner-keyed save status shared with the Albums editor (`constants/gallerySaveOwners.js`)    |
-| `components/SettingsUndoRedoControls.jsx`                | Undo/redo UI                                                                                                          |
 | `editor-shell/top-bar/TopBarHistory.jsx`        | Header save state → History popover: timeline, jump (truncates redo), Clear history, Undo/Redo                        |
 | `hooks/useGallerySettingsUndoRedoShortcuts.js`           | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z                                                                                          |
 
@@ -43,16 +41,11 @@ GET settings → useGallerySettingsForm(initial)
   → onSuccess: update query cache, baselineRef = response, optional form.reset + undoRedo.adoptCheckpointFromForm()
 ```
 
-### Dirty tracking (two mechanisms)
+### Dirty tracking
 
-| Mechanism                       | Used for                                       |
-| ------------------------------- | ---------------------------------------------- |
-| TanStack `isDirty`              | Metabox Save button enablement                 |
-| `buildPatchPayload` vs baseline | Takeover autosave (does not rely on `isDirty`) |
+`buildPatchPayload` vs baseline drives takeover autosave (it does not rely on TanStack `isDirty`).
 
-### Save paths
-
-**Metabox:** `EditorSaveBar` → `form.handleSubmit()` → PATCH.
+### Save path
 
 **Takeover:** `TakeoverSettingsAutosave` subscribes to `form.values`, debounces 700ms, runs PATCH via `runPersistTask` when patch non-empty and valid.
 
@@ -81,7 +74,6 @@ Item steps share it too. Removing an item (the tile trash, the Image panel) comm
 
 ## Manual test checklist
 
-- [ ] Metabox: Save disabled when clean; enabled after edit; errors show in save bar
 - [ ] Takeover: autosave after edit; "Saving… / Saved" status; no lost edits on rapid changes
 - [ ] Undo/redo restores form; autosave persists undone state when debounce fires
 - [ ] The header save state opens the History popover; jump restores that snapshot and drops redo future

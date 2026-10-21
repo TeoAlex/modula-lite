@@ -1,7 +1,6 @@
 /**
  * Redesign isolation — category rail + settings panel column (no preview canvas).
  *
- * Full two-column sidebar + CategoryPanelContentV2 is quarantined under `legacy/`.
  * HoverEffectBuilderProvider lives on GalleryTakeoverShell (aux + nested share it).
  */
 import { useCallback, useState } from '@wordpress/element';

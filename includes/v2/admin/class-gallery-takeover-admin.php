@@ -4,7 +4,9 @@
  *
  * Hides default WP admin chrome and renders the React app in a fixed root (see admin_footer).
  *
- * Disable via: `add_filter( 'modula_gallery_takeover_ui', '__return_false' );`
+ * The takeover is the only React gallery editor. The `modula_gallery_takeover_ui`
+ * filter, which switched it to an in-page metabox shell, is no longer read:
+ * adding it has no effect.
  *
  * @package Modula
  */
@@ -132,10 +134,6 @@ class Gallery_Takeover_Admin {
 	 */
 	public static function should_use_takeover() {
 		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false, \Modula\V2\Beta_Settings::current_gallery_id() ) ) {
-			return false;
-		}
-
-		if ( ! apply_filters( 'modula_gallery_takeover_ui', true ) ) {
 			return false;
 		}
 

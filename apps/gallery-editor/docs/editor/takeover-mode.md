@@ -4,7 +4,7 @@ The primary full-screen editing mode for Modula v2 galleries.
 
 ## Activation
 
-Takeover is enabled from PHP/JS config (`useModulaSettingsEditorConfig().takeover === true`). When active, `GallerySettingsShellRouter` loads `GalleryTakeoverShell` instead of the tab metabox.
+The takeover is the only React gallery editor: when the modern editor is on, `GalleryTakeoverMount` loads `GalleryTakeoverShell` (`config.takeover` is always `true`). The `modula_gallery_takeover_ui` filter and the tab metabox mode were removed (ticket 60).
 
 ## Screen layout
 
@@ -65,11 +65,11 @@ Controlled from the footer (not a saved setting):
 
 ## Undo / Redo
 
-`SettingsUndoRedoControls` in the top bar — current session history on form state; does not replace WordPress revisions.
+Undo/Redo in the top bar (`TopBarHistory`) — current session history on form state; does not replace WordPress revisions.
 
-## Command Palette in Takeover
+## Setting search
 
-Same as tab mode: `Cmd/Ctrl+K` opens global settings search.
+"Find a setting…" in the settings panel searches every setting the panel can show (`logic/settingSearch.js`).
 
 ## Proofing lock
 

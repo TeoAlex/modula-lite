@@ -15,7 +15,7 @@ Pro extension **image proofing** owns the modal, its data and its REST client. L
 | `platform/imageProofingRegistry.js` + `exposeImageProofingPlatform.js` | `window.modula.imageProofing.register({ Modal, api })`                                     |
 | `hooks/useImageProofingRegistration.js`                                | Subscribe to late Pro registration                                                         |
 | `context/ProofingModeContext.js`                                       | Lock state; `openManager` (locks first) / `closeManager`; `unlock` via the registered `api` |
-| `components/proofing/ProofingManagerSlot.jsx`                          | Mounts the registered `Modal` while locked and open (`GallerySettingsShellRouter`)         |
+| `components/proofing/ProofingManagerSlot.jsx`                          | Mounts the registered `Modal` while locked and open (`GalleryTakeoverMount`)               |
 | `components/proofing/ProofingManagerButton.jsx`                        | `proofing.manageProofing` row: "Lock gallery for proofing" / "Open proofing"               |
 | `components/field/kinds/proofingSelectionRangeKind.jsx`                | Min / max selection sliders capped by the gallery's image count                            |
 | `hooks/useProofingGalleryCapabilities.js`                              | Config-only entitlement gate                                                               |

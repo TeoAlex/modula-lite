@@ -1,10 +1,8 @@
-// Shared settings-editor styles (metabox + takeover).
+// Shared settings-editor styles.
 @use '../../editor-shell/styles/appearance-vars';
-@use '../../editor-shell/styles/appearance-menu';
-// Settings fields render on admin-ui (ADR 0050), in both editor modes.
+// Settings fields render on admin-ui (ADR 0050).
 @use '../../admin-ui/styles' as admin-ui;
 @use 'hub-list-icons';
-@use 'command-palette';
 @use 'metabox/error-boundary';
 @use 'metabox/field-rows';
 @use 'metabox/field-controls';

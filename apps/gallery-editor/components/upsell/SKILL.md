@@ -15,7 +15,7 @@ Use for **global gallery settings UI** built from the generated form schema (`ap
 
 **Out of scope here:** legacy `includes/admin/settings/class-modula-settings.php` admin page (`badge` / `locked` subtabs); classic CPT metabox fields — unless you are **mirroring** the same product rules into v2.
 
-**Companion:** [modula-settings-editor skill](../../SKILL.md) — schema generation, `editorNavigation`, patches, build commands, and **nested sidebar stack** (`toggleWithNested` / `editorSidebarNestedPanel`, single-card nested field list in `CategoryPanelContent`). That pattern is **not** Lite upsell layout; do not conflate with toggle + **`editorLightboxLiteUpsell`** two-row grid below.
+**Companion:** [modula-settings-editor skill](../../SKILL.md) — schema generation, `editorNavigation`, patches, build commands, and **nested sidebar stack** (`toggleWithNested` / `editorSidebarNestedPanel`, nested field list in `settings-panel/*`). That pattern is **not** Lite upsell layout; do not conflate with toggle + **`editorLightboxLiteUpsell`** two-row grid below.
 
 ---
 
@@ -44,7 +44,7 @@ Resolution logic lives in **`apps/gallery-editor/logic/proGateLock.js`** (`resol
 
 - **`editorDisabledInLite: true`** (when `!isPro`) → control stays visible but **disabled**; the row does **not** get `--locked` from this flag alone. Use for read-only stubs still shown in Lite.
 - **`editorOmitControlInLite: true`** (when `!isPro`) → **do not render** `FieldControl`; only **`EditorUpsellBlurb`** (and a `form.Field` shell for form state). Use for **upsell-only** Lite rows (e.g. `filters.filters` — no textarea / list).
-- **`--locked`** (dim + `pointer-events: none` on the **row**) comes only when **`SchemaFieldRow`** receives **`disabled={true}`** (e.g. composite/hierarchy children). **`SettingsGroupCard`** does not set this for Lite. **`editorDisabledInLite` / `editorOmitControlInLite`** do not add `--locked` by themselves.
+- **`--locked`** (dim + `pointer-events: none` on the **row**) comes only when **`SchemaFieldRow`** receives **`disabled={true}`** (e.g. composite/hierarchy children). **`editorDisabledInLite` / `editorOmitControlInLite`** do not add `--locked` by themselves.
 
 Strip **`editorShowInLite`**, **`editorDisabledInLite`**, and **`editorOmitControlInLite`** in **`Settings_Schema_Document::strip_editor_presentation_keys_from_settings()`** so they never leak into lean REST payloads.
 
@@ -148,7 +148,7 @@ Reference: **`EditorUpsellBlurb.js`** (mounted from **`SchemaFieldRow.js`** for 
 | User state | Expected |
 |------------|----------|
 | Lite | `needs_pro` hints on gated selects; hub fields show upsell blurbs; `isPro === false`. |
-| Lite, hub group (e.g. Filters, Proofing) | Upsell-only row may use `editorOmitControlInLite` (no input, clickable CTAs); no whole-section `--locked` from `SettingsGroupCard`. |
+| Lite, hub group (e.g. Filters, Proofing) | Upsell-only row may use `editorOmitControlInLite` (no input, clickable CTAs); no whole-section `--locked`. |
 | Pro, full entitlements | No upgrade hint unless field still gated incorrectly. |
 | Pro, extension `available: false` | `needs_plan_upgrade` on gated options; plan blurb if you wired `hasExtensionPlanUpgradeBarrier`. |
 | Pro, extension `available: true`, `enabled: false` | `needs_enable` only (not plan blurb for gallery type upsell). |

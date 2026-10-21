@@ -55,9 +55,7 @@ function WatermarkApplyScopeControl({
 }) {
 	const config = useModulaSettingsEditorConfig();
 	const galleryId = resolveGalleryAdminPostId(config);
-	const { data: bootstrap } = useGalleryBootstrapQuery(
-		config.takeover ? galleryId : null
-	);
+	const { data: bootstrap } = useGalleryBootstrapQuery(galleryId);
 	const imageCount = countWatermarkableImages(bootstrap?.items);
 	const tileSelection = useGalleryPreviewTileSelection();
 	const selectedCount = tileSelection?.selectedStoreIndices?.length ?? 0;

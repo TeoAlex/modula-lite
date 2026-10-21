@@ -359,7 +359,6 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 | 4     | Controls                  | Button, switch, slider, segmented, input, chips |
 | 5     | Canvas chrome             | Toolbar, selection grid, tile trash, toast      |
 | 6     | Category panels           | IA/copy from redesign mockup, incremental       |
-| 7     | Metabox                   | Same tokens; layout may stay distinct           |
 
 **admin-ui (ADR 0050):** settings field controls and their row chrome (`components/field/`, `components/schema/`, the hub rows in `components/sidebar/settings-panel/`) are on [`admin-ui`](../../../admin-ui/README.md), mapped by kind in `fieldControlKinds.js` ([03](./03-form-pipeline-and-rendering.md) §6). The rest of the editor (Sort, the hover effect builder, the canvas toolbar, the modals) uses the same `admin-ui` primitives inside `AdminUiScope`; `shared-ui` was removed in editor redesign ticket 17. The control specs above (switch, slider, …) predate the redesign; where they differ, admin-ui and the canvas win.
 

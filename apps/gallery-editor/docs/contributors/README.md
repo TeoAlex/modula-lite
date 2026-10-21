@@ -1,6 +1,6 @@
 # Settings editor (Modula v2)
 
-React admin UI for gallery settings (metabox and takeover modes).
+React admin UI for gallery settings (the takeover editor).
 
 This folder contains **contributor guides** (numbered `.md` files) for humans and LLM agents. [modula-settings-editor skill](../../SKILL.md) is the thin **Cursor skill entry** — start with this README for the full map.
 
@@ -14,7 +14,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | [02-schema-and-generated-artifacts.md](./02-schema-and-generated-artifacts.md)     | PHP source of truth, generated files, regen                  |
 | [03-form-pipeline-and-rendering.md](./03-form-pipeline-and-rendering.md)           | `formSchema`, enrichField, rows, nested sidebar, collapsible |
 | [04-adding-fields-and-features.md](./04-adding-fields-and-features.md)             | New fields, layout, patches, auxiliary panel, anti-patterns  |
-| [05-runtime-config-gating-and-shells.md](./05-runtime-config-gating-and-shells.md) | PHP config, shells, command palette, feature entry points    |
+| [05-runtime-config-gating-and-shells.md](./05-runtime-config-gating-and-shells.md) | PHP config, shell, setting search, feature entry points      |
 | [06-extension-import-dialogs.md](./06-extension-import-dialogs.md)                 | Extension import shell, registry, Phase B/C                  |
 
 ### Product rules and form
@@ -43,7 +43,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [17-llm-feature-playbook.md](./17-llm-feature-playbook.md)                   | **Decision tree, recipes, PR checklist**                            |
 | [18-hover-effect-builder.md](./18-hover-effect-builder.md)                   | Hover builder overview → hover skill                                |
-| [19-appearance-light-dark.md](./19-appearance-light-dark.md)                 | Editor appearance preference, CSS tokens, command palette portal    |
+| [19-appearance-light-dark.md](./19-appearance-light-dark.md)                 | Editor appearance preference, CSS tokens                            |
 | [20-gallery-shared-preview-bridge.md](./20-gallery-shared-preview-bridge.md) | Preview ↔ `gallery-shared` parity, eager layouts, `displayContext` |
 | [23-style-guide.md](./23-style-guide.md)                                     | **Design system** — scales, `--mod-se-*`, components, UX rules      |
 | [admin-ui README](../../../admin-ui/README.md)                               | UI primitives (`Button`, `Toggle`, …) for both editors (ADR 0050)   |
