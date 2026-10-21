@@ -58,22 +58,6 @@
 	--modula-admin-control-height: 32px;
 
 	@include column-admin-rows;
-
-	// The Presets tab's list. Unreached today: every opener asks for
-	// Customize only (`mode: 'customizeOnly'`).
-	.modula-gallery-takeover__hover-builder-presets-panel {
-		.modula-gallery-takeover__hover-builder-layer-help {
-			margin-bottom: $mod-space-12;
-		}
-	}
-
-	.modula-gallery-takeover__hover-builder-presets {
-		gap: $mod-space-4;
-	}
-
-	.modula-gallery-takeover__hover-builder-preset-btn {
-		padding: $mod-space-12;
-	}
 }
 
 // The cards bring their own 16px sides.
@@ -149,144 +133,13 @@
 	margin: $mod-space-4 $mod-se-gut $mod-space-10;
 }
 
-// The Presets list's badges (see the Presets tab above).
-.modula-gallery-takeover__hover-builder-inline-badge {
-	display: inline-flex;
-	align-items: center;
-	padding: $mod-space-2 $mod-space-8;
-	border-radius: 0;
-	border: 1px solid var(--mod-se-accent);
-	background: var(--mod-se-accent-soft);
-	color: var(--mod-se-accent-ink);
-	font-size: 11px;
-	font-weight: 600;
-	line-height: 1.2;
-	white-space: nowrap;
-}
-
-.modula-gallery-takeover__hover-builder-layer-help {
-	margin: 0 0 $mod-space-8;
-	font-size: 12px;
-	line-height: 1.45;
-	color: var(--mod-se-aux-ink-muted, #{$mod-takeover-text-muted});
-}
-
-.modula-gallery-takeover__hover-builder-presets-panel {
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	min-height: 0;
-	flex: 1 1 auto;
-}
-
+// Build / Preview over the cards.
 .modula-gallery-takeover__hover-builder-mode-nav {
 	flex-shrink: 0;
 	box-sizing: border-box;
 	margin: 0 0 $mod-space-12;
 	padding-inline: $mod-se-gut;
 	width: 100%;
-
-	&.modula-gallery-takeover__hover-builder-mode-nav--canvas {
-		margin-top: 0;
-		margin-bottom: $mod-space-12;
-	}
-}
-
-.modula-gallery-takeover__hover-builder-presets {
-	display: flex;
-	flex-direction: column;
-	gap: $mod-space-4;
-	min-height: 0;
-	flex: 1 1 auto;
-	overflow-x: hidden;
-	overflow-y: auto;
-}
-
-.modula-gallery-takeover__hover-builder-preset-btn {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: $mod-space-4;
-	width: 100%;
-	box-sizing: border-box;
-	margin: 0;
-	padding: $mod-space-12 $mod-space-8;
-	border-radius: 0;
-	border: none;
-	background: transparent;
-	color: var(--mod-se-ink, var(--mod-se-aux-ink, #{$mod-takeover-text-strong}));
-	text-align: left;
-	cursor: pointer;
-	transition: background var(--mod-se-duration-fast, 0.12s) ease;
-
-	&:hover:not(:disabled):not(.is-active) {
-		background: var(--mod-se-chrome-2);
-	}
-
-	&.is-active {
-		background: var(--mod-se-accent-soft);
-		box-shadow: none;
-
-		.modula-gallery-takeover__hover-builder-preset-label {
-			color: var(--mod-se-accent-ink);
-			font-weight: 600;
-		}
-
-		.modula-gallery-takeover__hover-builder-preset-description {
-			color: color-mix(in srgb,
-					var(--mod-se-accent-ink) 72%,
-					transparent);
-		}
-	}
-
-	&.is-locked,
-	&:disabled {
-		cursor: not-allowed;
-		opacity: 0.45;
-		background: transparent;
-		box-shadow: none;
-	}
-
-	&.is-locked:hover,
-	&:disabled:hover {
-		background: transparent;
-	}
-
-	&:focus {
-		outline: none;
-	}
-
-	&:focus-visible {
-		box-shadow: 0 0 0 3px var(--mod-se-accent-soft);
-	}
-}
-
-.modula-gallery-takeover__hover-builder-preset-label-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: $mod-space-8;
-	width: 100%;
-}
-
-.modula-gallery-takeover__hover-builder-preset-label {
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 1.35;
-	color: var(--mod-se-ink, var(--mod-se-aux-ink, #{$mod-takeover-text-strong}));
-}
-
-.modula-gallery-takeover__hover-builder-inline-badge--pro {
-	background: var(--mod-se-accent-soft);
-	border-color: color-mix(in srgb, var(--mod-se-accent) 40%, transparent);
-	color: var(--mod-se-accent-ink);
-}
-
-.modula-gallery-takeover__hover-builder-preset-description {
-	font-size: 12px;
-	line-height: 1.4;
-	color: var(--mod-se-ink-3, var(--mod-se-aux-ink-muted, #{$mod-takeover-text-muted}));
 }
 
 .modula-hover-builder-card-wrap {

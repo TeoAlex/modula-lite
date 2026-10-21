@@ -17,7 +17,7 @@ import {
  */
 
 /**
- * @typedef {{ kind: 'hoverEffectBuilder', mode?: 'customizeOnly' }} HoverEffectBuilderAuxiliaryDescriptor
+ * @typedef {{ kind: 'hoverEffectBuilder' }} HoverEffectBuilderAuxiliaryDescriptor
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * Hover effects section — a select row (preset menu) with a Customize link
- * under it that opens the builder in the aux column (customize-only).
+ * under it that opens the builder in the aux column.
  */
 import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -50,7 +50,7 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 	 * The takeover has no drill frames: the builder opens in its auxiliary
 	 * column. The metabox editor ties it to the open drill frame.
 	 *
-	 * @param {{ kind: string, mode?: string }|null} descriptor Null closes the builder.
+	 * @param {{ kind: string }|null} descriptor Null closes the builder.
 	 */
 	const setBuilderPanel = (descriptor) => {
 		if (!takeoverAuxiliary) {
@@ -173,7 +173,6 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 									onClick={() => {
 										setBuilderPanel({
 											kind: 'hoverEffectBuilder',
-											mode: 'customizeOnly',
 										});
 									}}
 								>

@@ -40,10 +40,7 @@ export default function TakeoverAuxiliaryPanelHost({ galleryId: _galleryId }) {
 	if (descriptor.kind === 'hoverEffectBuilder') {
 		return (
 			<LazySettingsEditorBoundary fallback={<AuxiliaryPanelFallback />}>
-				<HoverEffectBuilderAuxiliaryPanel
-					mode={descriptor.mode}
-					showCanvasChrome
-				/>
+				<HoverEffectBuilderAuxiliaryPanel showCanvasChrome />
 			</LazySettingsEditorBoundary>
 		);
 	}

@@ -19,7 +19,7 @@ export function isHoverPresetLocked(presetIndex, editorConfig) {
 
 /**
  * @param {Record<string, unknown>} [editorConfig]
- * @return {{ freePresetCount: number, customizeTabEnabled: boolean }}
+ * @return {{ freePresetCount: number }}
  */
 export function getHoverBuilderEntitlements(editorConfig) {
 	const editor = editorConfig || getModulaSettingsEditorConfig();
@@ -34,6 +34,5 @@ export function getHoverBuilderEntitlements(editorConfig) {
 			Number.isFinite(freePresetCount) && freePresetCount >= 0
 				? freePresetCount
 				: 5,
-		customizeTabEnabled: Boolean(entitlements.customizeTabEnabled),
 	};
 }

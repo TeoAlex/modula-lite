@@ -2,20 +2,16 @@
  * Hover effect builder body for the takeover auxiliary column.
  * Shell chrome (`AuxiliaryPanel`) is provided by the host; this is domain content only.
  * No duplicate panel head — nested sidebar already titles “Hover effect”.
- *
- * When `mode === 'customizeOnly'` (opened from panel Customize), skip Presets tab.
+ * It opens on Customize (the panel's preset select picks presets).
  */
 import { editorCaptionsAreBelowImage } from '../../utils/editorCaptionsAreBelowImage';
-import { useEffect, useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo } from '@wordpress/element';
 import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __ } from '@wordpress/i18n';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useHoverEffectBuilder } from '../../context/HoverEffectBuilderContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
-import { getHoverBuilderEntitlements } from '../../utils/hoverBuilderEntitlements';
-import HoverBuilderTabNav from './HoverBuilderTabNav';
 import HoverBuilderCanvasModeNav from './HoverBuilderCanvasModeNav';
-import HoverBuilderPresetsPanel from './HoverBuilderPresetsPanel';
 import HoverBuilderCustomizePanel from './HoverBuilderCustomizePanel';
 import HoverBuilderBelowImageNotice from './HoverBuilderBelowImageNotice';
 import { AdminUiScope } from 'editor-shell';
@@ -24,15 +20,12 @@ import { resolveProCoreUpsell } from '../../logic/liteUpsell';
 const OVERLAY_SLOT_IDS = ['title', 'caption', 'social'];
 
 /**
- * @param {Object}          props
- * @param {boolean}         [props.showCanvasChrome] Build/Preview tabs (needs live preview card).
- * @param {'customizeOnly'} [props.mode]
+ * @param {Object}  props
+ * @param {boolean} [props.showCanvasChrome] Build/Preview tabs (needs live preview card).
  */
 export default function HoverEffectBuilderAuxiliaryPanel({
 	showCanvasChrome = false,
-	mode,
 }) {
-	const customizeOnly = mode === 'customizeOnly';
 	const { form } = useGallerySettingsFormBundle();
 	const config = useModulaSettingsEditorConfig();
 	const {
@@ -65,31 +58,11 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 	const selectAllLinkedSlots = () =>
 		setLinkedOverlaySlots([...OVERLAY_SLOT_IDS]);
 	const clearLinkedSlots = () => setLinkedOverlaySlots([]);
-	const [activeTab, setActiveTab] = useState(
-		customizeOnly ? 'customize' : 'presets'
-	);
 
+	// The canvas opens on Build each time the builder opens.
 	useEffect(() => {
-		if (customizeOnly) {
-			setActiveTab('customize');
-			setBuilderViewMode('build');
-		}
-	}, [customizeOnly, setBuilderViewMode]);
-
-	useEffect(() => {
-		if (customizeOnly) {
-			return;
-		}
-		if (!showCanvasChrome) {
-			if (activeTab === 'customize') {
-				setBuilderViewMode('build');
-			}
-			return;
-		}
-		if (activeTab === 'presets') {
-			setBuilderViewMode('preview');
-		}
-	}, [activeTab, showCanvasChrome, setBuilderViewMode, customizeOnly]);
+		setBuilderViewMode('build');
+	}, [setBuilderViewMode]);
 
 	const slotLabels = useMemo(
 		() => ({
@@ -149,8 +122,6 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 		[slotLabels]
 	);
 
-	const isPro = Boolean(config?.isPro);
-	const { customizeTabEnabled } = getHoverBuilderEntitlements(config);
 	const liteUpsell = resolveProCoreUpsell(
 		{
 			needsProMessage: __(
@@ -163,9 +134,6 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 		},
 		config
 	);
-
-	const showCustomizeContent = customizeOnly || activeTab === 'customize';
-	const showPresetsContent = !customizeOnly && activeTab === 'presets';
 
 	return (
 		<form.Subscribe
@@ -219,32 +187,9 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 									compact
 									className="modula-gallery-takeover__hover-builder-below-image-notice--sidebar"
 								/>
-								{!customizeOnly ? (
-									<HoverBuilderTabNav
-										activeTab={activeTab}
-										customizeTabEnabled={
-											customizeTabEnabled
-										}
-										onSelectPresets={() => {
-											setActiveTab('presets');
-											if (showCanvasChrome) {
-												setBuilderViewMode('preview');
-											}
-										}}
-										onSelectCustomize={() => {
-											if (customizeTabEnabled) {
-												setActiveTab('customize');
-												setBuilderViewMode('build');
-											}
-										}}
-									/>
-								) : null}
-								{showCanvasChrome &&
-								showCustomizeContent &&
-								(customizeOnly || customizeTabEnabled) ? (
+								{showCanvasChrome ? (
 									<>
 										<HoverBuilderCanvasModeNav
-											buildMode={buildMode}
 											previewMode={previewMode}
 											setBuilderViewMode={
 												setBuilderViewMode
@@ -260,63 +205,47 @@ export default function HoverEffectBuilderAuxiliaryPanel({
 										) : null}
 									</>
 								) : null}
-								{showPresetsContent ? (
-									<HoverBuilderPresetsPanel
-										form={form}
-										isPro={isPro}
-									/>
-								) : null}
-								{showCustomizeContent ? (
-									<HoverBuilderCustomizePanel
-										form={form}
-										liteUpsell={liteUpsell}
-										buildMode={buildMode}
-										selectedTarget={selectedTarget}
-										selectedTargetLabel={
-											selectedTargetLabel
+								<HoverBuilderCustomizePanel
+									form={form}
+									liteUpsell={liteUpsell}
+									buildMode={buildMode}
+									selectedTarget={selectedTarget}
+									selectedTargetLabel={selectedTargetLabel}
+									setSelectedTarget={setSelectedTarget}
+									linkedOverlaySlots={linkedOverlaySlots}
+									linkedOverlaySlotIds={linkedOverlaySlotIds}
+									isSlotLinked={isSlotLinked}
+									toggleLinkedSlot={toggleLinkedSlot}
+									selectAllLinkedSlots={selectAllLinkedSlots}
+									clearLinkedSlots={clearLinkedSlots}
+									slotLabels={slotLabels}
+									targetRows={targetRows.map((row) => {
+										if (
+											!captionBelowImage ||
+											(row.id !== 'title' &&
+												row.id !== 'caption')
+										) {
+											return row;
 										}
-										setSelectedTarget={setSelectedTarget}
-										linkedOverlaySlots={linkedOverlaySlots}
-										linkedOverlaySlotIds={
-											linkedOverlaySlotIds
-										}
-										isSlotLinked={isSlotLinked}
-										toggleLinkedSlot={toggleLinkedSlot}
-										selectAllLinkedSlots={
-											selectAllLinkedSlots
-										}
-										clearLinkedSlots={clearLinkedSlots}
-										slotLabels={slotLabels}
-										targetRows={targetRows.map((row) => {
-											if (
-												!captionBelowImage ||
-												(row.id !== 'title' &&
-													row.id !== 'caption')
-											) {
-												return row;
-											}
-											return {
-												...row,
-												disabled: true,
-												hint:
-													row.belowImageHint ||
-													__(
-														'Rendered below image',
-														'modula-best-grid-gallery'
-													),
-											};
-										})}
-										captionBelowImage={captionBelowImage}
-										showTitleSlot={showTitleSlot}
-										showCaptionSlot={showCaptionSlot}
-										showSocialSlot={showSocialSlot}
-										currentBuilder={currentBuilder}
-										currentHoverColor={currentHoverColor}
-										currentHoverOpacity={
-											currentHoverOpacity
-										}
-									/>
-								) : null}
+										return {
+											...row,
+											disabled: true,
+											hint:
+												row.belowImageHint ||
+												__(
+													'Rendered below image',
+													'modula-best-grid-gallery'
+												),
+										};
+									})}
+									captionBelowImage={captionBelowImage}
+									showTitleSlot={showTitleSlot}
+									showCaptionSlot={showCaptionSlot}
+									showSocialSlot={showSocialSlot}
+									currentBuilder={currentBuilder}
+									currentHoverColor={currentHoverColor}
+									currentHoverOpacity={currentHoverOpacity}
+								/>
 							</div>
 						</div>
 					</AdminUiScope>

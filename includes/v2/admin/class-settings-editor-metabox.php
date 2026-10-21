@@ -566,8 +566,7 @@ class Settings_Editor_Metabox {
 			'imageProofingRestNamespace'   => 'modula-image-proofing/v1',
 			'lightboxShareButtons'         => \Modula_Helper::render_lightbox_share_template(),
 			'hoverBuilderEntitlements'     => array(
-				'freePresetCount'     => 5,
-				'customizeTabEnabled' => modula_is_compatible_pro(),
+				'freePresetCount' => 5,
 			),
 			'addNewEntitlements'           => array(
 				'folderImport' => modula_is_compatible_pro(),
