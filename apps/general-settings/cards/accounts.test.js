@@ -238,6 +238,26 @@ describe('accountRows', () => {
 		expect(accountRows(socialMedia())[0].locked).toBe(false);
 	});
 
+	it('never shows a locked account as connected, though its token is stored', () => {
+		const stored = { instagram: true, youtube: true, vimeo: true };
+		const rowStates = (rows) =>
+			rows.map(({ id, status, connected }) => [id, status, connected]);
+
+		expect(
+			rowStates(accountRows(socialMedia({ ...stored, locked: true })))
+		).toEqual([
+			['instagram', 'Not connected', false],
+			['youtube', 'Not connected', false],
+			['vimeo_credentials', 'Not connected', false],
+		]);
+		// The plan unlocks it again: the stored token connects with no reconnect.
+		expect(rowStates(accountRows(socialMedia(stored)))).toEqual([
+			['instagram', 'Connected', true],
+			['youtube', 'Connected', true],
+			['vimeo_credentials', 'Connected', true],
+		]);
+	});
+
 	it('names accounts and app keys by their translated server labels, as plain text', () => {
 		const config = socialMedia();
 		config.fields[0].label = 'Instagram &amp; Reels';

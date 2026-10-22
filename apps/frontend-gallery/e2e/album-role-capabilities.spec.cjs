@@ -4,9 +4,13 @@ const { test, expect } = require('./evidence.cjs');
 const { wordpress } = require('./wordpress-driver.cjs');
 
 // Pro ticket album-role-capabilities/01: albums switch to album capabilities
-// while Roles and Albums are active. An editor keeps album access through the
-// one-time migration, and a Modula Settings save changes album capabilities
-// without touching gallery ones.
+// while Roles and Albums are active. On a site that already has albums (the
+// fixture creates two), an editor keeps album access through the one-time
+// migration, and a Modula Settings save changes album capabilities without
+// touching gallery ones. A fresh install without albums grants album
+// capabilities to administrators only; Pro's
+// includes/extensions/roles/scripts/test-album-role-capabilities.php covers
+// that, since a site without albums can't be staged here.
 const dir = process.env.MODULA_E2E_RUN_DIR;
 const mode = process.env.MODULA_E2E_MODE;
 const SETTINGS = '/wp-admin/edit.php?post_type=modula-gallery&page=modula';
@@ -84,7 +88,7 @@ async function openSettings(page) {
 	).toBeVisible();
 }
 
-test('an editor keeps album access when the update migrates capabilities', async ({
+test('an editor keeps album access when the update migrates a site with albums', async ({
 	page,
 	evidence,
 }, testInfo) => {
