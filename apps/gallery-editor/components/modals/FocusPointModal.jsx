@@ -337,7 +337,7 @@ export default function FocusPointModal({
 	// react-easy-crop zooms on wheel/pinch; the view has no zoom buttons.
 	const cropHelp = showMatchLayoutRow
 		? __(
-				'Drag the image to frame the subject and scroll to zoom. Turn on Match tile shape to crop to the gallery tile. Apply crop saves this framing for the preview and the live gallery.',
+				'Drag the image to frame the subject and scroll to zoom. Match tile shape sets the crop frame to the gallery tile. Apply crop saves this framing for the preview and the live gallery.',
 				'modula-best-grid-gallery'
 			)
 		: __(
