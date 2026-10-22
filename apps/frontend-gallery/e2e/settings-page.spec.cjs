@@ -1567,6 +1567,8 @@ async function emailTemplateCase({ page, evidence }) {
 	const run = catalog.run.slice(-8);
 	const subject = `Invitation body ${run}`;
 	const link = '<a href="{{gallery_link}}">Open</a>';
+	// Visual shows a simple link as a `[label](url)` token.
+	const linkToken = '[Open]({{gallery_link}})';
 	let controls = await openInvitation(page);
 	await expect(controls.visual).toHaveAttribute('aria-pressed', 'true');
 
@@ -1575,10 +1577,10 @@ async function emailTemplateCase({ page, evidence }) {
 	await controls.message.fill(
 		`<html>\n<body>\n<p>Hi ${run}</p>\n<p>${link}</p>\n</body>\n</html>`
 	);
-	// Visual: the body as paragraphs, inline HTML as written.
+	// Visual: the body as paragraphs, the link as its token.
 	await controls.visual.click();
-	await expect(controls.message).toHaveValue(`Hi ${run}\n\n${link}`);
-	await controls.message.fill(`Hi ${run},\nwelcome to \n\n${link}`);
+	await expect(controls.message).toHaveValue(`Hi ${run}\n\n${linkToken}`);
+	await controls.message.fill(`Hi ${run},\nwelcome to \n\n${linkToken}`);
 	// A chip goes where the cursor is: after "welcome to ".
 	const caret = `Hi ${run},\nwelcome to `.length;
 	await controls.message.evaluate((textarea, offset) => {
@@ -1586,7 +1588,7 @@ async function emailTemplateCase({ page, evidence }) {
 		textarea.setSelectionRange(offset, offset);
 	}, caret);
 	await controls.chip('{{gallery_name}}').click();
-	const visualText = `Hi ${run},\nwelcome to {{gallery_name}}\n\n${link}`;
+	const visualText = `Hi ${run},\nwelcome to {{gallery_name}}\n\n${linkToken}`;
 	await expect(controls.message).toHaveValue(visualText);
 	await evidence.capture(page, 'settings-email-template-visual-1440');
 
@@ -1605,7 +1607,7 @@ async function emailTemplateCase({ page, evidence }) {
 	controls = await openInvitation(page);
 	await expect(controls.subject).toHaveValue(subject);
 	await expect(controls.message).toHaveValue(
-		visualText.replace('>Open<', '>Open the gallery<')
+		visualText.replace('[Open]', '[Open the gallery]')
 	);
 	await controls.code.click();
 	await expect(controls.message).toHaveValue(stored);
@@ -1617,7 +1619,7 @@ async function emailTemplateCase({ page, evidence }) {
 	await saveState(page, 'Unsaved changes');
 	await controls.visual.click();
 	await expect(controls.message).toHaveValue(
-		'{{logo}}\n\n{{intro_text}}\n\n<a href="{{gallery_link}}">{{gallery_name}}</a>'
+		'{{logo}}\n\n{{intro_text}}\n\n[{{gallery_name}}]({{gallery_link}})'
 	);
 	await saveAndConfirm(page);
 	await expect(controls.resetStatus).toHaveCount(0);

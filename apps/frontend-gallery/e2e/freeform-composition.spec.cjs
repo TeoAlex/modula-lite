@@ -739,7 +739,8 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	expect(lifecycle.classicType).toBe('custom-grid');
 	expect(lifecycle.classic).toEqual(saved.freeform.placements);
 	expect(lifecycle.reconverted).toEqual(saved.freeform.placements);
-	expect(lifecycle.freshPreset).toEqual([]);
+	// The duplicate's reset arrangement takes the preset's slots too (ADR 0051).
+	expect(lifecycle.freshPreset).toEqual(saved.freeform.placements);
 	expect(lifecycle.sourceFabricated).toEqual({
 		status: 'rejected',
 		recommendation: false,
