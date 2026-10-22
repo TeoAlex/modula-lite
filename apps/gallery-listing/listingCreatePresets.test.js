@@ -1,4 +1,7 @@
-import { getCreatePresetOptions } from './listingCreatePresets';
+import {
+	getClassicPresetOptions,
+	getCreatePresetOptions,
+} from './listingCreatePresets';
 
 describe('getCreatePresetOptions', () => {
 	const presets = [
@@ -32,8 +35,15 @@ describe('getCreatePresetOptions', () => {
 				title: 'Portfolio grid',
 				summary: '3 columns · 15px',
 				isDefault: false,
+				classicEditor: true,
 			},
-			{ id: 30, title: 'Wedding masonry', summary: '', isDefault: true },
+			{
+				id: 30,
+				title: 'Wedding masonry',
+				summary: '',
+				isDefault: true,
+				classicEditor: true,
+			},
 		]);
 		expect(options.defaultPreset).toEqual(options.presets[1]);
 	});
@@ -79,7 +89,66 @@ describe('getCreatePresetOptions', () => {
 		});
 
 		expect(options.presets).toEqual([
-			{ id: 30, title: 'Wedding masonry', summary: '', isDefault: false },
+			{
+				id: 30,
+				title: 'Wedding masonry',
+				summary: '',
+				isDefault: false,
+				classicEditor: true,
+			},
 		]);
+	});
+});
+
+describe('getClassicPresetOptions', () => {
+	const classicOptions = (galleryPresets, defaultGalleryPresetId = 0) =>
+		getClassicPresetOptions(
+			getCreatePresetOptions({ galleryPresets, defaultGalleryPresetId })
+		);
+
+	it('leaves out presets whose layout the classic editor cannot show', () => {
+		const options = classicOptions([
+			{ id: 12, title: 'Portfolio grid', classicEditor: true },
+			{ id: 31, title: 'Collage', classicEditor: false },
+		]);
+
+		expect(options.presets.map((preset) => preset.id)).toEqual([12]);
+	});
+
+	it('keeps presets without the flag (older Pro)', () => {
+		const options = classicOptions([{ id: 12, title: 'Portfolio grid' }]);
+
+		expect(options.presets.map((preset) => preset.id)).toEqual([12]);
+	});
+
+	it('has no default when the Default preset is left out', () => {
+		const options = classicOptions(
+			[
+				{ id: 12, title: 'Portfolio grid' },
+				{ id: 31, title: 'Collage', classicEditor: false },
+			],
+			31
+		);
+
+		expect(options.defaultPreset).toBeNull();
+	});
+
+	it('returns null when no preset is left for the classic editor', () => {
+		expect(
+			classicOptions([{ id: 31, title: 'Collage', classicEditor: false }])
+		).toBeNull();
+		expect(getClassicPresetOptions(null)).toBeNull();
+	});
+
+	it('does not change the new editor list', () => {
+		const options = getCreatePresetOptions({
+			galleryPresets: [
+				{ id: 31, title: 'Collage', classicEditor: false },
+			],
+		});
+
+		getClassicPresetOptions(options);
+
+		expect(options.presets.map((preset) => preset.id)).toEqual([31]);
 	});
 });
