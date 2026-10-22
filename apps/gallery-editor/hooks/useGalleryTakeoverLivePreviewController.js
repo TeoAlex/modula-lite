@@ -52,6 +52,7 @@ export function useGalleryTakeoverLivePreviewController({
 		bootstrapQueryKey,
 		runPersistTaskWithDeferredRefresh,
 		schedulePersistPreviewItems,
+		holdScheduledPreviewPersist,
 		flushPreviewItemsPersistNow,
 		resetPreviewPersistDirty,
 		isPreviewItemsPersistPending,
@@ -133,6 +134,7 @@ export function useGalleryTakeoverLivePreviewController({
 			saveMetaModalReturnFocus,
 			setMetaModalStoreIndex,
 			schedulePersistPreviewItems,
+			holdScheduledPreviewPersist,
 		});
 
 	const previewItemPersistApi = {

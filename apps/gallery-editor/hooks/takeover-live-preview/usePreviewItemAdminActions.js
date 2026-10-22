@@ -92,6 +92,7 @@ function settleSelectionAfterRemoval(
  *   saveMetaModalReturnFocus: () => void,
  *   setMetaModalStoreIndex: (idx: number | null) => void,
  *   schedulePersistPreviewItems: () => void,
+ *   holdScheduledPreviewPersist: () => (() => void),
  * }} args
  */
 export function usePreviewItemAdminActions({
@@ -105,6 +106,7 @@ export function usePreviewItemAdminActions({
 	saveMetaModalReturnFocus,
 	setMetaModalStoreIndex: _setMetaModalStoreIndex,
 	schedulePersistPreviewItems,
+	holdScheduledPreviewPersist,
 }) {
 	const itemEditSidebar = useGalleryItemEditSidebar();
 	const { undoRedo } = useGallerySettingsFormBundle();
@@ -121,6 +123,10 @@ export function usePreviewItemAdminActions({
 	// The removal whose toast still offers Undo.
 	const undoOfferRef = useRef(
 		/** @type {{ stepId: number, toastId: number }|null} */ (null)
+	);
+	// Releases the save hold of the Custom Grid gesture in progress.
+	const releaseGesturePersistRef = useRef(
+		/** @type {(() => void)|null} */ (null)
 	);
 
 	useEffect(() => {
@@ -188,9 +194,20 @@ export function usePreviewItemAdminActions({
 			}
 			const core = asGalleryItemList(st.getState().items.items);
 			adoptLayoutCheckpoint(snapshotCustomGridItemCells(core));
+			if (!releaseGesturePersistRef.current) {
+				releaseGesturePersistRef.current =
+					holdScheduledPreviewPersist();
+			}
 		},
-		[adoptLayoutCheckpoint, storeRef]
+		[adoptLayoutCheckpoint, holdScheduledPreviewPersist, storeRef]
 	);
+
+	// Drag/resize released or cancelled: saves held back since its start go now.
+	const onCustomGridLayoutInteractionEnd = useCallback(() => {
+		const release = releaseGesturePersistRef.current;
+		releaseGesturePersistRef.current = null;
+		release?.();
+	}, []);
 
 	const onCustomGridLayoutCommit = useCallback(
 		({ kind }) => {
@@ -685,6 +702,10 @@ export function usePreviewItemAdminActions({
 				galleryType === 'custom-grid'
 					? onCustomGridLayoutCommit
 					: undefined,
+			onCustomGridLayoutInteractionEnd:
+				galleryType === 'custom-grid'
+					? onCustomGridLayoutInteractionEnd
+					: undefined,
 			selectItem: (idx) => itemEditSidebar?.select(idx),
 			isItemSelected: (idx) =>
 				itemEditSidebar?.selectedIndex !== null &&
@@ -702,6 +723,7 @@ export function usePreviewItemAdminActions({
 			schedulePersistPreviewItems,
 			onCustomGridLayoutInteractionStart,
 			onCustomGridLayoutCommit,
+			onCustomGridLayoutInteractionEnd,
 			saveMetaModalReturnFocus,
 			itemEditSidebar,
 		]

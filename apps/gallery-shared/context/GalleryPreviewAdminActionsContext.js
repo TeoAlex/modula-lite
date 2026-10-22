@@ -21,6 +21,7 @@ import { createContext } from '@wordpress/element';
  * @property {() => void}                                                   [schedulePersistPreviewItems]        Debounced persist of preview item rows (e.g. custom grid drag/resize).
  * @property {(args: { kind: 'drag'|'resize' }) => void}                    [onCustomGridLayoutInteractionStart] Gallery editor: seed layout history baseline before drag/resize.
  * @property {(args: { kind: 'drag'|'resize' }) => void}                    [onCustomGridLayoutCommit]           Gallery editor: record one layout history step after drag/resize stop.
+ * @property {() => void}                                                   [onCustomGridLayoutInteractionEnd]   Gallery editor: drag/resize released, cancelled or unmounted; held item saves resume.
  * @property {boolean}                                                      [watermarkSelectionActive]           When true, tiles can be toggled for watermark apply scope.
  * @property {(attachmentId: number) => boolean}                            [isWatermarkSelected]
  * @property {(attachmentId: number) => void}                               [toggleWatermarkSelection]
