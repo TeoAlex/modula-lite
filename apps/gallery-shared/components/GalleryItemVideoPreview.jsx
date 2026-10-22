@@ -28,7 +28,7 @@ export default function GalleryItemVideoPreview({
 }) {
 	const videoSettings = config?.video || {};
 	const previewOn = !!videoSettings.previewVideo;
-	// Only while hover preview is on, so `!previewOn` means the tile never plays.
+	// Autoplay belongs to the hover preview: it is never on while preview is off.
 	const autoplayThumb = resolveTileAutoplayThumbnail(itemData, videoSettings);
 	const durationSec = Math.max(
 		1,

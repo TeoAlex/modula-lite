@@ -66,10 +66,11 @@ function hasExpectedHomes(path) {
 	if (!split) {
 		return onlyHome(path) !== '';
 	}
-	const found = [...(homes.get(path) ?? [])].sort();
+	const found = homes.get(path) ?? new Set();
 	return (
-		JSON.stringify(found) ===
-		JSON.stringify([split.typeHome, split.otherHome].sort())
+		found.size === 2 &&
+		found.has(split.typeHome) &&
+		found.has(split.otherHome)
 	);
 }
 
