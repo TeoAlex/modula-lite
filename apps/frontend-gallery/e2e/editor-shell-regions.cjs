@@ -94,6 +94,12 @@ const insertPosition = (descendant = '') =>
 /**
  * Sort & order setup step (opened from the toolbar Sort action).
  *
+ * Since ticket 67 only the album has this step: the gallery's Sort is a
+ * toolbar popover (`.modula-gallery-sort-popover`) and its Reorder view opens
+ * straight on the list. The gallery halves below no longer match anything;
+ * the parked album parity spec has to drop the setup comparison when Albums
+ * is restored.
+ *
  * @type {Record<string, string>}
  */
 const SORT_PANEL_REGIONS = {

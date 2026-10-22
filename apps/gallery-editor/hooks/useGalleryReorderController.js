@@ -19,7 +19,6 @@ import {
 } from '../api/galleryUploadApi';
 import { useGalleryReorderSidebar } from '../context/GalleryReorderSidebarContext';
 import { useGalleryItemEditSidebar } from '../context/GalleryItemEditSidebarContext';
-import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
 import { useInvalidateGalleryBootstrap } from './useInvalidateGalleryBootstrap';
 import { useModulaSettingsEditorConfig } from './useModulaSettingsEditorConfig';
 import {
@@ -134,102 +133,24 @@ function buildSortedMergedCoreForPersist(coreItems, orderedAttachmentIds) {
 }
 
 /**
- * Sort & reorder settings-column takeover state and persistence.
+ * The gallery's sort mode and its persistence (the canvas toolbar's Sort
+ * popover).
  *
- * @param {{ galleryId: number }} args
+ * @param {{ galleryId: number, onManualSorting: () => void }} args
+ *        `onManualSorting` runs once "Drag and drop reorder" is saved; it
+ *        opens the Reorder view.
  */
-export function useGalleryReorderController({ galleryId }) {
-	const reorderSidebar = useGalleryReorderSidebar();
-	const itemEditSidebar = useGalleryItemEditSidebar();
-	const closePanel = useCallback(() => {
-		reorderSidebar?.close();
-	}, [reorderSidebar]);
-	const { runPersistTask, errorMessage, clearError } =
-		useTakeoverSaveStatus();
-	const { form } = useGallerySettingsFormBundle();
+export function useGallerySortMode({ galleryId, onManualSorting }) {
+	const { runPersistTask } = useTakeoverSaveStatus();
 	const queryClient = useQueryClient();
 	const invalidateBootstrap = useInvalidateGalleryBootstrap(galleryId);
-
-	const reorderHandleRefs = useRef(
-		/** @type {Map<string, HTMLElement>} */ (new Map())
-	);
-	const registerReorderHandleRef = useCallback((id, el) => {
-		const key = String(id);
-		if (el instanceof HTMLElement) {
-			reorderHandleRefs.current.set(key, el);
-		} else {
-			reorderHandleRefs.current.delete(key);
-		}
-	}, []);
-
-	const focusReorderHandle = useCallback((sortKey) => {
-		const el = reorderHandleRefs.current.get(String(sortKey));
-		if (el instanceof HTMLElement) {
-			el.focus({ preventScroll: true });
-		}
-	}, []);
-
 	const { data: bootstrap } = useGalleryBootstrapQuery(galleryId);
-	const [step, setStep] = useState(
-		/** @type {'setup' | 'reorder'} */ ('setup')
-	);
 
 	const editor = useModulaSettingsEditorConfig();
 	const pro = Boolean(editor.isPro);
 
 	const rawMode = bootstrap?.metadata?.gallerySorting;
 	const currentMode = isGallerySortMode(rawMode) ? rawMode : 'manual';
-
-	const rows = useMemo(() => buildGalleryReorderRows(bootstrap), [bootstrap]);
-
-	const [orderKeys, setOrderKeys] = useState(() =>
-		rows.map((r) => r.sortKey)
-	);
-
-	useEffect(() => {
-		const nextKeys = rows.map((r) => r.sortKey);
-		setOrderKeys((prev) =>
-			reconcileOrderKeysWithServer(prev, nextKeys, step)
-		);
-	}, [rows, step]);
-
-	const keyToRow = useMemo(() => {
-		const m = new Map();
-		for (const r of rows) {
-			m.set(r.sortKey, r);
-		}
-		return m;
-	}, [rows]);
-
-	const orderedRows = useMemo(
-		() => orderKeys.map((k) => keyToRow.get(k)).filter(Boolean),
-		[orderKeys, keyToRow]
-	);
-
-	const onDragEnd = useCallback(
-		(event) => {
-			const { active, over } = event;
-			if (!over || active.id === over.id) {
-				return;
-			}
-			const activeKey = String(active.id);
-			const overKey = String(over.id);
-			setOrderKeys((keys) => {
-				const oldIndex = keys.indexOf(activeKey);
-				const newIndex = keys.indexOf(overKey);
-				if (oldIndex < 0 || newIndex < 0) {
-					return keys;
-				}
-				return arrayMove(keys, oldIndex, newIndex);
-			});
-			window.requestAnimationFrame(() => {
-				window.requestAnimationFrame(() => {
-					focusReorderHandle(activeKey);
-				});
-			});
-		},
-		[focusReorderHandle]
-	);
 
 	const applySortMode = useCallback(
 		async (mode) => {
@@ -319,7 +240,7 @@ export function useGalleryReorderController({ galleryId }) {
 			}
 			if (rowId === 'manual') {
 				void applySortMode('manual')
-					.then(() => setStep('reorder'))
+					.then(onManualSorting)
 					.catch(() => {
 						/* Error: Notice + save status */
 					});
@@ -332,7 +253,101 @@ export function useGalleryReorderController({ galleryId }) {
 				/* Error: Notice + save status */
 			});
 		},
-		[applySortMode, galleryId, pro]
+		[applySortMode, galleryId, onManualSorting, pro]
+	);
+
+	return {
+		currentMode,
+		sortRows: getSortingMenuDefinition(),
+		handleSortOptionClick,
+	};
+}
+
+/**
+ * The Reorder view (settings-column takeover): drag order and its
+ * persistence.
+ *
+ * @param {{ galleryId: number }} args
+ */
+export function useGalleryReorderController({ galleryId }) {
+	const reorderSidebar = useGalleryReorderSidebar();
+	const itemEditSidebar = useGalleryItemEditSidebar();
+	const closePanel = useCallback(() => {
+		reorderSidebar?.close();
+	}, [reorderSidebar]);
+	const { runPersistTask, errorMessage, clearError } =
+		useTakeoverSaveStatus();
+	const queryClient = useQueryClient();
+	const invalidateBootstrap = useInvalidateGalleryBootstrap(galleryId);
+
+	const reorderHandleRefs = useRef(
+		/** @type {Map<string, HTMLElement>} */ (new Map())
+	);
+	const registerReorderHandleRef = useCallback((id, el) => {
+		const key = String(id);
+		if (el instanceof HTMLElement) {
+			reorderHandleRefs.current.set(key, el);
+		} else {
+			reorderHandleRefs.current.delete(key);
+		}
+	}, []);
+
+	const focusReorderHandle = useCallback((sortKey) => {
+		const el = reorderHandleRefs.current.get(String(sortKey));
+		if (el instanceof HTMLElement) {
+			el.focus({ preventScroll: true });
+		}
+	}, []);
+
+	const { data: bootstrap } = useGalleryBootstrapQuery(galleryId);
+
+	const rows = useMemo(() => buildGalleryReorderRows(bootstrap), [bootstrap]);
+
+	const [orderKeys, setOrderKeys] = useState(() =>
+		rows.map((r) => r.sortKey)
+	);
+
+	useEffect(() => {
+		const nextKeys = rows.map((r) => r.sortKey);
+		setOrderKeys((prev) => reconcileOrderKeysWithServer(prev, nextKeys));
+	}, [rows]);
+
+	const keyToRow = useMemo(() => {
+		const m = new Map();
+		for (const r of rows) {
+			m.set(r.sortKey, r);
+		}
+		return m;
+	}, [rows]);
+
+	const orderedRows = useMemo(
+		() => orderKeys.map((k) => keyToRow.get(k)).filter(Boolean),
+		[orderKeys, keyToRow]
+	);
+
+	const onDragEnd = useCallback(
+		(event) => {
+			const { active, over } = event;
+			if (!over || active.id === over.id) {
+				return;
+			}
+			const activeKey = String(active.id);
+			const overKey = String(over.id);
+			setOrderKeys((keys) => {
+				const oldIndex = keys.indexOf(activeKey);
+				const newIndex = keys.indexOf(overKey);
+				if (oldIndex < 0 || newIndex < 0) {
+					return keys;
+				}
+				return arrayMove(keys, oldIndex, newIndex);
+			});
+			window.requestAnimationFrame(() => {
+				window.requestAnimationFrame(() => {
+					focusReorderHandle(activeKey);
+				});
+			});
+		},
+		[focusReorderHandle]
 	);
 
 	const applyManualOrder = useCallback(() => {
@@ -412,20 +427,10 @@ export function useGalleryReorderController({ galleryId }) {
 		[closePanel, itemEditSidebar]
 	);
 
-	const sortRows = getSortingMenuDefinition();
-
 	return {
-		step,
-		setStep,
 		closePanel,
-		form,
 		errorMessage,
 		clearError,
-		pro,
-		galleryId,
-		currentMode,
-		sortRows,
-		handleSortOptionClick,
 		orderKeys,
 		orderedRows,
 		openContentBlockEdit,

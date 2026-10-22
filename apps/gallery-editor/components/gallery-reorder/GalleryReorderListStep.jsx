@@ -37,7 +37,6 @@ import { REORDER_DND_MODIFIERS } from './galleryReorderUtils';
  *   onEditBlock: (rawRow: Record<string, unknown>) => void,
  *   registerReorderHandleRef: (id: string, el: Element | null) => void,
  *   onDragEnd: import('@dnd-kit/core').DragEndEvent => void,
- *   onBackToSetup: () => void,
  *   onApplyOrder: () => void,
  *   canApplyOrder: boolean,
  * }} props
@@ -51,7 +50,6 @@ export default function GalleryReorderListStep({
 	onEditBlock,
 	registerReorderHandleRef,
 	onDragEnd,
-	onBackToSetup,
 	onApplyOrder,
 	canApplyOrder,
 }) {
@@ -72,8 +70,8 @@ export default function GalleryReorderListStep({
 					'modula-best-grid-gallery'
 				)}
 				isNested
-				parentTitle={__('Sort & order', 'modula-best-grid-gallery')}
-				onBack={onBackToSetup}
+				parentTitle={__('Gallery', 'modula-best-grid-gallery')}
+				onBack={closePanel}
 			/>
 			{errorMessage ? (
 				<Notice
@@ -136,9 +134,6 @@ export default function GalleryReorderListStep({
 				</div>
 			</div>
 			<div className="modula-gallery-item-edit-panel__footer">
-				<Button onClick={onBackToSetup}>
-					{__('Back', 'modula-best-grid-gallery')}
-				</Button>
 				<div className="modula-gallery-item-edit-panel__footer-end">
 					<Button onClick={closePanel}>
 						{__('Close', 'modula-best-grid-gallery')}

@@ -158,6 +158,11 @@ owned by that editor. The spec checks that the editor still edits both albums
 after the migration. A `modula_roles` save through the Settings REST route
 that turns off "Edit Others Albums" then takes away only that access: the
 editor's own album and gallery access stay unchanged.
+Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
+popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow
+keys, Escape back to the button, and "Open drag-and-drop reorder" into the
+Reorder view. It chooses no sort mode, so the shared `visible` gallery keeps
+its order; Lite checks that the toolbar has no Sort.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including

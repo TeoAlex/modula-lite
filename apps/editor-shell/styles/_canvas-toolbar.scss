@@ -108,8 +108,10 @@ $mod-canvas-toolbar-row-h: 60px;
 		cursor: default;
 	}
 
+	// Pressed, or a popover trigger (Sort) while its popover is open.
 	&:hover:not(:disabled),
-	&[aria-pressed="true"] {
+	&[aria-pressed="true"],
+	&[aria-expanded="true"] {
 		background: var(--modula-admin-surface-hover);
 	}
 }

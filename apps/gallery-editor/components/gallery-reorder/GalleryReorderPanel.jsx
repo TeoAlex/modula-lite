@@ -1,8 +1,8 @@
 /**
- * Sort & order settings-column takeover: sort mode + new-image position, then manual reorder (Pro).
+ * Reorder view: the settings-column takeover the Sort popover's "Open
+ * drag-and-drop reorder" opens (Pro).
  */
 import GalleryReorderListStep from './GalleryReorderListStep';
-import GalleryReorderSetupStep from './GalleryReorderSetupStep';
 import { useGalleryReorderController } from '../../hooks/useGalleryReorderController';
 
 /**
@@ -10,23 +10,6 @@ import { useGalleryReorderController } from '../../hooks/useGalleryReorderContro
  */
 function GalleryReorderPanelInner({ galleryId }) {
 	const controller = useGalleryReorderController({ galleryId });
-
-	if (controller.step === 'setup') {
-		return (
-			<GalleryReorderSetupStep
-				form={controller.form}
-				closePanel={controller.closePanel}
-				errorMessage={controller.errorMessage}
-				clearError={controller.clearError}
-				pro={controller.pro}
-				galleryId={controller.galleryId}
-				currentMode={controller.currentMode}
-				sortRows={controller.sortRows}
-				onSortOptionClick={controller.handleSortOptionClick}
-				onOpenManualReorder={() => controller.setStep('reorder')}
-			/>
-		);
-	}
 
 	return (
 		<GalleryReorderListStep
@@ -38,7 +21,6 @@ function GalleryReorderPanelInner({ galleryId }) {
 			onEditBlock={controller.openContentBlockEdit}
 			registerReorderHandleRef={controller.registerReorderHandleRef}
 			onDragEnd={controller.onDragEnd}
-			onBackToSetup={() => controller.setStep('setup')}
 			onApplyOrder={controller.applyManualOrder}
 			canApplyOrder={controller.canApplyOrder}
 		/>
@@ -46,7 +28,7 @@ function GalleryReorderPanelInner({ galleryId }) {
 }
 
 /**
- * Remount panel state when switching galleries so setup/reorder step resets without an effect.
+ * Remount the view when switching galleries so its drag order resets without an effect.
  *
  * @param {{ galleryId: number }} props
  */

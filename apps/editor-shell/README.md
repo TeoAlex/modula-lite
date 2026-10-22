@@ -32,7 +32,7 @@ Deep paths are internal.
 | `SettingsPanelHeader`       | titles, optional help (nested screens, Sort panel), actions, unavailable copy |
 | `ItemEditPanelHeader` | item edit panels (image, content block): "Back to settings", the item's place, previous/next |
 | `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers            |
-| `CanvasToolbarActionButton` | icon, label, handler                                                                     |
+| `CanvasToolbarActionButton` | icon, label, handler; other props go to the button (a `Popover` trigger's props)         |
 | `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
 | `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or a custom body |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |

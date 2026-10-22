@@ -1,7 +1,8 @@
 /**
  * Redesign canvas toolbar above the live preview:
- * Select multiple | Bulk edit | Sort ··· Add split (+ import host).
+ * Select multiple | Bulk edit | Sort · <mode> ⌄ ··· Add split (+ import host).
  * In selection mode: Done selecting | Select all | N selected · Clear | Bulk edit (N) | Sort.
+ * Sort opens its popover (GallerySortPopover).
  */
 import { useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
@@ -13,8 +14,6 @@ import {
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useInvalidateGalleryBootstrap } from '../../hooks/useInvalidateGalleryBootstrap';
 import { ExtensionImportHostProvider } from '../../platform/ExtensionImportHostContext';
-import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
-import { useGalleryReorderSidebar } from '../../context/GalleryReorderSidebarContext';
 import { useBulkEdit } from '../../context/BulkEditContext';
 import { useGalleryPreviewTileSelection } from '../../context/GalleryPreviewTileSelectionContext';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
@@ -25,8 +24,8 @@ import {
 	canvasToolbarBulkEditIcon,
 	canvasToolbarSelectAllIcon,
 	canvasToolbarSelectMultipleIcon,
-	canvasToolbarSortIcon,
 } from './canvasToolbarIcons';
+import GallerySortPopover from './GallerySortPopover';
 
 /**
  * @param {{
@@ -43,8 +42,6 @@ export default function GalleryPreviewCanvasToolbar({
 	const { form } = useGallerySettingsFormBundle();
 	const { runPersistTask } = useTakeoverSaveStatus();
 	const persistItemMutation = runPreviewItemMutation ?? runPersistTask;
-	const reorderSidebar = useGalleryReorderSidebar();
-	const itemEdit = useGalleryItemEditSidebar();
 	const { openBulkEdit } = useBulkEdit();
 	const tileSelection = useGalleryPreviewTileSelection();
 	const selectedCount = tileSelection?.modeActive
@@ -222,19 +219,7 @@ export default function GalleryPreviewCanvasToolbar({
 									</CanvasToolbarActionButton>
 								) : null}
 								{editor.isPro ? (
-									<CanvasToolbarActionButton
-										icon={canvasToolbarSortIcon}
-										disabled={!galleryId}
-										onClick={() => {
-											if (!galleryId) {
-												return;
-											}
-											itemEdit?.close();
-											reorderSidebar?.open();
-										}}
-									>
-										{__('Sort', 'modula-best-grid-gallery')}
-									</CanvasToolbarActionButton>
+									<GallerySortPopover galleryId={galleryId} />
 								) : null}
 							</>
 						}

@@ -230,7 +230,7 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 
 Tool column between settings and preview (the hover builder). Same story as the settings panel, on admin-ui tokens; differentiate by **placement + elevation**, not by a second visual language. Its body uses the image panel's `ItemEditCard` cards and admin-ui rows.
 
-**Sort & order** and **Reorder gallery** use the **settings column** (`GalleryReorderPanel` + `SettingsPanelHeader`), not this middle column, so the live preview does not shrink. They are nested views like Image focus: `ItemEditCard` cards, admin-ui `Segmented` (new images), `ChoiceList` (sort by), `Notice`, and the shared `modula-gallery-item-edit-panel__footer`.
+**Sort** is an admin-ui `Popover` under the canvas toolbar button: `ChoiceList` (sort by), admin-ui `Segmented` (new images) and a primary `Button` (`styles/takeover/preview/_sort-popover.scss`). **Reorder gallery** uses the **settings column** (`GalleryReorderPanel` + `SettingsPanelHeader`), not this middle column, so the live preview does not shrink. It is a nested view like Image focus: `Notice` and the shared `modula-gallery-item-edit-panel__footer`.
 
 Implementation: editor-shell [`AuxiliaryPanel`](../../../editor-shell/layout/AuxiliaryPanel.jsx) (`styles/_auxiliary-panel.scss`), `styles/takeover/preview/_reorder-panel.scss` (the tools-column body and the reorder list), `_hover-effect-builder.scss`. Sort sidebar: `styles/takeover/_gallery-reorder-sidebar.scss`.
 

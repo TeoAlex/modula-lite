@@ -69,7 +69,7 @@ tile click → select(storeIndex); toolbar "Edit content block"
   → field change → autosave → saveMergedGalleryItems
 ```
 
-From Sort & order list: pencil on a content block closes Sort and opens the same sidebar panel.
+From the Reorder gallery list: pencil on a content block closes the Reorder view and opens the same sidebar panel.
 
 ## How to extend
 

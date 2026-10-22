@@ -21,17 +21,13 @@ export function pickGalleryReorderThumb(url, row) {
 }
 
 /**
- * Setup: mirror server row order. Reorder: keep local drag order unless the image set changed.
+ * Keep the local drag order unless the server's image set changed.
  *
- * @param {string[]}          prev
- * @param {string[]}          nextKeys
- * @param {'setup'|'reorder'} step
+ * @param {string[]} prev
+ * @param {string[]} nextKeys
  * @return {string[]}
  */
-export function reconcileOrderKeysWithServer(prev, nextKeys, step) {
-	if (step === 'setup') {
-		return nextKeys;
-	}
+export function reconcileOrderKeysWithServer(prev, nextKeys) {
 	if (
 		prev.length === nextKeys.length &&
 		prev.length > 0 &&

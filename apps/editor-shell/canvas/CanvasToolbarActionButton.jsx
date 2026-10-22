@@ -5,6 +5,9 @@
 import { Icon } from '@wordpress/icons';
 
 /**
+ * Other props (a Popover trigger's `aria-expanded`, `aria-controls`,
+ * `onKeyDown`) go to the button.
+ *
  * @param {{
  *   icon: import('react').ReactElement,
  *   children: import('react').ReactNode,
@@ -21,6 +24,7 @@ export default function CanvasToolbarActionButton({
 	onClick,
 	'aria-pressed': ariaPressed,
 	className = '',
+	...rest
 }) {
 	const classes = ['modula-takeover__canvas-toolbar-action', className.trim()]
 		.filter(Boolean)
@@ -33,6 +37,7 @@ export default function CanvasToolbarActionButton({
 			disabled={disabled}
 			aria-pressed={ariaPressed}
 			onClick={onClick}
+			{...rest}
 		>
 			<span
 				className="modula-takeover__canvas-toolbar-action-icon"

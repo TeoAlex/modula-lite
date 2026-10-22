@@ -1,6 +1,6 @@
 /**
  * Redesign settings panel column — Setting search over the category's hub
- * and "More settings" sections. Image edit and Sort & order replace it
+ * and "More settings" sections. Image edit and Reorder gallery replace it
  * (settings-column takeovers).
  */
 import { useMemo, useRef, useState } from '@wordpress/element';

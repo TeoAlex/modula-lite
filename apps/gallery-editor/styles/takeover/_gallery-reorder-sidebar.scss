@@ -1,7 +1,7 @@
 @use '../variables' as *;
 
-// Sort & order and Reorder gallery: nested views of the settings column. They
-// take the image panel's cards, buttons and footer
+// Reorder gallery: a nested view of the settings column, opened from the Sort
+// popover. It takes the image panel's buttons and footer
 // (`_gallery-item-edit-panel.scss`); colours come from admin-ui tokens.
 
 // The error stays above the scrolling list, lined up with the cards (the
@@ -16,11 +16,4 @@
 	flex: none;
 	overflow: visible;
 	padding: 0 $mod-se-gut;
-}
-
-// "Open drag-and-drop reorder" under the Sort by list, on the card's rule.
-.modula-gallery-reorder-sidebar__manual-cta {
-	margin: $mod-space-6 $mod-se-gut $mod-space-4;
-	padding-top: $mod-space-12;
-	border-top: 1px solid var(--modula-admin-border-divider);
 }

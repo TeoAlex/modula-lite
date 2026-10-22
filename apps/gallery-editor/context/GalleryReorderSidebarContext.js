@@ -1,5 +1,6 @@
 /**
- * Settings-editor: Sort & order takeover in the settings column (not aux).
+ * Settings-editor: the Reorder view, a takeover of the settings column (not
+ * aux), opened from the canvas toolbar's Sort popover.
  */
 import {
 	createContext,

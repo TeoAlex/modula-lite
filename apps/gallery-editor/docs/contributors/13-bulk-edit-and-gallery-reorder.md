@@ -1,6 +1,6 @@
 # Bulk edit and gallery reorder
 
-Two takeover workflows for **many items at once**: bulk metadata editing (fullscreen modal) and **gallery Sort & order** (settings-column takeover with DnD).
+Two takeover workflows for **many items at once**: bulk metadata editing (fullscreen modal) and **gallery Sort** (a canvas-toolbar popover, plus the Reorder view: a settings-column takeover with DnD).
 
 ## Purpose
 
@@ -23,15 +23,14 @@ Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes ite
 
 | File                                                     | Role                                          |
 | -------------------------------------------------------- | --------------------------------------------- |
-| `context/GalleryReorderSidebarContext.js`                | Settings-column open/close (like image edit)  |
-| `hooks/useGalleryReorderController.js`                   | Sort modes, DnD order, apply-sorting REST     |
-| `components/gallery-reorder/GalleryReorderPanel.jsx`     | Setup vs list steps                           |
-| `components/gallery-reorder/GalleryReorderSetupStep.jsx` | Sort-by options + new-image position          |
+| `components/preview/GallerySortPopover.jsx`              | Toolbar "Sort · <mode>" popover: sort by, new-image position, Open drag-and-drop reorder |
+| `context/GalleryReorderSidebarContext.js`                | Reorder view open/close (like image edit)     |
+| `hooks/useGalleryReorderController.js`                   | `useGallerySortMode` (sort modes, apply-sorting REST); `useGalleryReorderController` (DnD order) |
+| `components/gallery-reorder/GalleryReorderPanel.jsx`     | Reorder view                                  |
 | `components/gallery-reorder/GalleryReorderListStep.jsx`  | `@dnd-kit` sortable list                      |
 | `components/gallery-reorder/buildGalleryReorderRows.js`  | Row view models from bootstrap                |
 | `utils/gallerySortingApply.js`                           | Attachment metadata + apply-sorting payload   |
 | `components/sidebar/settings-panel/SettingsPanel.jsx`    | Early-returns `GalleryReorderPanel` when open |
-| `components/preview/GalleryPreviewCanvasToolbar.jsx`     | Sort → `reorderSidebar.open()`                |
 
 ## Data flow — bulk edit
 
@@ -45,15 +44,15 @@ chrome → BulkEditModal
 ## Data flow — reorder
 
 ```text
-canvas toolbar Sort → GalleryReorderSidebar.open()
-  → SettingsPanel swaps hub for GalleryReorderPanel
-  → setup: choose sort field / new-image position
-  → list: manual DnD order
-  → galleryApplySortingAndOrder / galleryReorderImages
-  → invalidateBootstrap
+canvas toolbar Sort → GallerySortPopover
+  → choose sort mode (galleryApplySortingAndOrder / saveMergedGalleryItems)
+     or new-image position (settings form)
+  → Drag and drop reorder, or Open drag-and-drop reorder → GalleryReorderSidebar.open()
+     → SettingsPanel swaps hub for GalleryReorderPanel: manual DnD order
+     → saveMergedGalleryItems → invalidateBootstrap on failure
 ```
 
-Preview width is unchanged (no auxiliary column). Opening Sort closes image edit (and vice versa); rail category click closes Sort.
+Preview width is unchanged (no auxiliary column). Opening the Reorder view closes image edit (and vice versa); rail category click closes it, and so does choosing another sort mode in the popover.
 
 ## How to extend
 
