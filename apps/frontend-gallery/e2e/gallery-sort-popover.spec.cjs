@@ -1,21 +1,22 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	sortButton,
+	sortPopover,
+	reorderDialog,
+	openGalleryReorder,
+	reorderTiles,
+	reorderTitles,
+	moveReorderTile,
+} = require('./gallery-reorder.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
 const pro = process.env.MODULA_E2E_MODE === 'pro';
-// Read-only: the spec opens the popover and the Reorder view but chooses no
-// sort mode, so the shared gallery keeps its order for later specs.
+// The popover test chooses no sort mode. The save test puts the order back
+// with a second save, so the shared gallery keeps its order for later specs.
 const gallery = catalog.galleries.visible;
-
-/**
- * @param {import('@playwright/test').Page} page
- * @return {import('@playwright/test').Locator} The canvas toolbar.
- */
-function toolbar(page) {
-	return page.locator('.modula-takeover__canvas-toolbar');
-}
 
 async function openEditor(page) {
 	await page.goto(gallery.editor);
@@ -24,19 +25,33 @@ async function openEditor(page) {
 	).toBeVisible();
 }
 
+/**
+ * Moves the first tile one place forward and saves; the dialog closes.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<string[]>} The order before the move.
+ */
+async function swapFirstTwoAndSave(page) {
+	const dialog = await openGalleryReorder(page);
+	const before = await reorderTitles(dialog);
+	await moveReorderTile(dialog, before[0], 'forward');
+	await dialog.getByRole('button', { name: 'Save order' }).click();
+	await expect(dialog).toBeHidden();
+	return before;
+}
+
 if (pro) {
-	test('Sort opens its toolbar popover and the Reorder view (ticket 67)', async ({
+	test('Sort opens its toolbar popover and the Reorder dialog (tickets 67, 71)', async ({
 		page,
 		evidence,
 	}) => {
 		await openEditor(page);
-		const sort = toolbar(page).getByRole('button', {
-			name: /^Sort\s*· Custom order$/,
-		});
+		const sort = sortButton(page);
+		await expect(sort).toHaveAccessibleName(/^Sort\s*· Custom order$/);
 		await expect(sort).toHaveAttribute('aria-expanded', 'false');
 
 		await sort.click();
-		const popover = page.getByRole('dialog', { name: 'Sort and order' });
+		const popover = sortPopover(page);
 		await expect(popover).toBeVisible();
 		const sortBy = popover.getByRole('radiogroup', { name: 'Sort by' });
 		const custom = sortBy.getByRole('radio', {
@@ -62,22 +77,118 @@ if (pro) {
 		await expect(popover).toBeHidden();
 		await expect(sort).toBeFocused();
 
-		await sort.click();
-		await popover
-			.getByRole('button', { name: 'Open drag-and-drop reorder' })
-			.click();
+		const dialog = await openGalleryReorder(page);
 		await expect(popover).toBeHidden();
-		await expect(sort).toBeFocused();
+		const tiles = reorderTiles(dialog);
+		const count = await tiles.count();
+		expect(count).toBeGreaterThan(2);
+		await expect(dialog).toContainText(
+			`${count} photos · drag a photo to its new place, or use the arrows.`
+		);
+		const close = dialog.getByRole('button', { name: 'Close reorder' });
+		await expect(close).toBeFocused();
 		await expect(
-			page.locator('.modula-gallery-reorder-sidebar')
-		).toContainText('Reorder gallery');
-		await evidence.capture(page, 'reorder-view');
+			dialog.getByRole('button', { name: 'Cancel' })
+		).toBeVisible();
+		await expect(
+			dialog.getByRole('button', { name: 'Save order' })
+		).toBeVisible();
+		// The first tile has no backward arrow, the last no forward one.
+		const order = await reorderTitles(dialog);
+		await expect(
+			dialog.getByRole('button', { name: `Move ${order[0]} backward` })
+		).toHaveCount(0);
+		await expect(
+			dialog.getByRole('button', {
+				name: `Move ${order[count - 1]} forward`,
+			})
+		).toHaveCount(0);
+		await evidence.capture(page, 'reorder-dialog');
+
+		// The arrows and a drag change the draft only.
+		await moveReorderTile(dialog, order[0], 'forward');
+		expect(await reorderTitles(dialog)).toEqual([
+			order[1],
+			order[0],
+			...order.slice(2),
+		]);
+		const first = tiles.nth(0);
+		const third = tiles.nth(2);
+		const from = await first.boundingBox();
+		const to = await third.boundingBox();
+		await page.mouse.move(
+			from.x + from.width / 2,
+			from.y + from.height / 2
+		);
+		await page.mouse.down();
+		await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
+			steps: 12,
+		});
+		await page.mouse.up();
+		expect(await reorderTitles(dialog)).toEqual([
+			order[0],
+			order[2],
+			order[1],
+			...order.slice(3),
+		]);
+
+		// Cancel drops the draft; focus goes back to Sort.
+		await dialog.getByRole('button', { name: 'Cancel' }).click();
+		await expect(dialog).toBeHidden();
+		await expect(sort).toBeFocused();
+		const reopened = await openGalleryReorder(page);
+		expect(await reorderTitles(reopened)).toEqual(order);
+
+		// Escape and Close drop it too.
+		await moveReorderTile(reopened, order[0], 'forward');
+		await page.keyboard.press('Escape');
+		await expect(reorderDialog(page)).toBeHidden();
+		await expect(sort).toBeFocused();
+		expect(await reorderTitles(await openGalleryReorder(page))).toEqual(
+			order
+		);
+		await reorderDialog(page)
+			.getByRole('button', { name: 'Close reorder' })
+			.click();
+		await expect(reorderDialog(page)).toBeHidden();
+		await expect(sort).toBeFocused();
+	});
+
+	test('Save order persists the Reorder dialog draft (ticket 71)', async ({
+		page,
+		evidence,
+	}) => {
+		// Opening the editor again reloads it from the saved gallery. The
+		// page's lazy chunks are checked before the navigation drops them.
+		const reopenEditor = async () => {
+			await page.waitForLoadState('networkidle');
+			await evidence.flush();
+			await openEditor(page);
+		};
+		await openEditor(page);
+		const order = await swapFirstTwoAndSave(page);
+		const swapped = [order[1], order[0], ...order.slice(2)];
+		try {
+			await reopenEditor();
+			const dialog = await openGalleryReorder(page);
+			expect(await reorderTitles(dialog)).toEqual(swapped);
+			await dialog.getByRole('button', { name: 'Cancel' }).click();
+		} finally {
+			// Swapping the first two again restores the saved order.
+			await swapFirstTwoAndSave(page);
+		}
+		await reopenEditor();
+		expect(await reorderTitles(await openGalleryReorder(page))).toEqual(
+			order
+		);
 	});
 } else {
 	test('Lite keeps Sort out of the canvas toolbar', async ({ page }) => {
 		await openEditor(page);
 		await expect(
-			toolbar(page).getByRole('button', { name: /^Sort/ })
+			page
+				.locator('.modula-takeover__canvas-toolbar')
+				.getByRole('button', { name: /^Sort/ })
 		).toHaveCount(0);
 	});
 }

@@ -161,8 +161,11 @@ editor's own album and gallery access stay unchanged.
 Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
 popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow
 keys, Escape back to the button, and "Open drag-and-drop reorder" into the
-Reorder view. It chooses no sort mode, so the shared `visible` gallery keeps
-its order; Lite checks that the toolbar has no Sort.
+Reorder dialog: its arrows and a drag change the draft, Cancel, Escape and
+Close drop it, and Save order persists it after a reload. It chooses no sort
+mode, and the save test saves the order back, so the shared `visible` gallery
+keeps its order; Lite checks that the toolbar has no Sort. The helpers are in
+`gallery-reorder.cjs`.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including

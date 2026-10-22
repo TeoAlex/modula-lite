@@ -42,9 +42,9 @@ The primary Add opens the **Add media dialog** (`components/add-media/`) on its 
 
 ## Gallery reorder
 
-`GalleryReorderPanel` — settings-column takeover via `GalleryReorderSidebarContext` (canvas toolbar **Sort**). Does not open the auxiliary middle column.
+`GalleryReorderDialog` — a modal thumbnail grid opened from the canvas toolbar's **Sort** popover ("Open drag-and-drop reorder").
 
-- Drag-and-drop for item order.
+- Drag-and-drop, or the arrows on each tile, for item order; Save order persists it, Cancel drops it.
 - Reflects order saved in gallery meta, not preview-only.
 
 ## Content block

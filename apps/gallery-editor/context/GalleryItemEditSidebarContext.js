@@ -14,7 +14,6 @@ import {
 import { isEventInOpenDialog } from 'editor-shell';
 import { useTakeoverSidebarStack } from './TakeoverSidebarStackContext';
 import { useGalleryPreviewTileSelection } from './GalleryPreviewTileSelectionContext';
-import { useGalleryReorderSidebar } from './GalleryReorderSidebarContext';
 import {
 	INITIAL_ITEM_SELECTION,
 	itemSelectionReducer,
@@ -97,7 +96,6 @@ export function useGalleryItemEditSidebar() {
 export function GalleryItemEditSidebarProvider({ children }) {
 	const { clearStack } = useTakeoverSidebarStack();
 	const tileSelection = useGalleryPreviewTileSelection();
-	const reorderSidebar = useGalleryReorderSidebar();
 	const [state, dispatch] = useReducer(
 		itemSelectionReducer,
 		INITIAL_ITEM_SELECTION
@@ -114,11 +112,10 @@ export function GalleryItemEditSidebarProvider({ children }) {
 			if (!Number.isInteger(index) || index < 0) {
 				return;
 			}
-			reorderSidebar?.close();
 			clearStack();
 			dispatch({ type, index });
 		},
-		[clearStack, reorderSidebar]
+		[clearStack]
 	);
 	const open = useCallback((idx) => showPanel('open', idx), [showPanel]);
 	const openFocus = useCallback(

@@ -8,7 +8,6 @@ import { TakeoverSidebar } from 'editor-shell';
 import TakeoverSidebarNavV2 from './TakeoverSidebarNavV2';
 import SettingsPanel from './settings-panel/SettingsPanel';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
-import { useGalleryReorderSidebar } from '../../context/GalleryReorderSidebarContext';
 
 /**
  * @param {Object}                 props
@@ -20,7 +19,6 @@ export default function GallerySidebarRail({
 	setActiveCategory,
 }) {
 	const itemEdit = useGalleryItemEditSidebar();
-	const reorderSidebar = useGalleryReorderSidebar();
 	// Setting search lives here so switching the rail tab clears it.
 	const [searchQuery, setSearchQuery] = useState('');
 
@@ -30,13 +28,10 @@ export default function GallerySidebarRail({
 			if (itemEdit?.isOpen) {
 				itemEdit.back();
 			}
-			if (reorderSidebar?.isOpen) {
-				reorderSidebar.close();
-			}
 			setSearchQuery('');
 			setActiveCategory(name);
 		},
-		[itemEdit, reorderSidebar, setActiveCategory]
+		[itemEdit, setActiveCategory]
 	);
 
 	return (

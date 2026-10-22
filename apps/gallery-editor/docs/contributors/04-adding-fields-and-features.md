@@ -59,7 +59,7 @@ Parent/child mapping comes from the PHP exporter (`collapsible_editor_ui_for_gro
 
 For a new **panel kind**: extend **`TakeoverAuxiliaryPanelHost`** + PHP `auxiliaryPanel.kind` without changing shell layout.
 
-**Reorder gallery** (opened from the toolbar's Sort popover) is a **settings-column** takeover (`GalleryReorderSidebarContext`), not aux — see [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md).
+**Reorder** (opened from the toolbar's Sort popover) is a modal dialog (`GalleryReorderDialog`), not aux — see [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md).
 
 ## H. New form control kind
 

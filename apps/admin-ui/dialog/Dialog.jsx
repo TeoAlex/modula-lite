@@ -61,6 +61,7 @@ function focusClose(dialog) {
  * @param {import('react').ReactNode} [props.headerContent] After the title, e.g. a TabList.
  * @param {import('react').ReactNode} [props.headerActions] At the right, before Close, e.g. a Columns menu.
  * @param {boolean}                   [props.closeDisabled] Disables Close while the caller cannot close (work in progress).
+ * @param {string}                    [props.closeLabel]    Close's accessible name, e.g. "Close reorder"; "Close" by default.
  * @param {string}                    [props.className]
  * @param {import('react').ReactNode} props.children        The body.
  */
@@ -72,6 +73,7 @@ export function Dialog({
 	headerContent = null,
 	headerActions = null,
 	closeDisabled = false,
+	closeLabel = __('Close', 'modula-best-grid-gallery'),
 	className = '',
 	children,
 }) {
@@ -129,7 +131,7 @@ export function Dialog({
 					type="button"
 					className="modula-admin-dialog__close"
 					data-dialog="close"
-					aria-label={__('Close', 'modula-best-grid-gallery')}
+					aria-label={closeLabel}
 					disabled={closeDisabled}
 					onClick={onClose}
 				>

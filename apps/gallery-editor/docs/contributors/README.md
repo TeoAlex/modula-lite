@@ -32,7 +32,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | [10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md)               | In-category Fancybox preview                                         |
 | [11-category-hubs-and-visibility.md](./11-category-hubs-and-visibility.md)   | Hub sections, rail + SettingsPanel, `form-rules.json`, `visibleWhen` |
 | [12-preview-item-modals.md](./12-preview-item-modals.md)                     | Image / content-block / focus **sidebar panels**                     |
-| [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md) | Bulk edit modal, reorder auxiliary panel                             |
+| [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md) | Bulk edit modal, reorder dialog                                      |
 | [14-proofing-manager.md](./14-proofing-manager.md)                           | Proofing manager modal, invitations, REST                            |
 | [15-rest-query-and-cache.md](./15-rest-query-and-cache.md)                   | Query keys, routes, invalidation                                     |
 | [16-folder-and-zip-import.md](./16-folder-and-zip-import.md)                 | Non-extension Add New imports                                        |

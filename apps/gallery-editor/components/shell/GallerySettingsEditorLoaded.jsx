@@ -10,7 +10,6 @@ import { useGallerySettingsForm } from '../../form/useGallerySettingsForm';
 import { TakeoverSidebarStackProvider } from '../../context/TakeoverSidebarStackContext';
 import { WatermarkPreviewSelectionProvider } from '../../context/WatermarkPreviewSelectionContext';
 import { GalleryPreviewTileSelectionProvider } from '../../context/GalleryPreviewTileSelectionContext';
-import { GalleryReorderSidebarProvider } from '../../context/GalleryReorderSidebarContext';
 import { GalleryItemEditSidebarProvider } from '../../context/GalleryItemEditSidebarContext';
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
 import GalleryTakeoverMount from './GalleryTakeoverMount';
@@ -52,13 +51,11 @@ export default function GallerySettingsEditorLoaded({
 				<HoverColorOpacitySyncMount />
 				<TakeoverSidebarStackProvider>
 					<GalleryPreviewTileSelectionProvider>
-						<GalleryReorderSidebarProvider>
-							<GalleryItemEditSidebarProvider>
-								<WatermarkPreviewSelectionProvider>
-									<GalleryTakeoverMount />
-								</WatermarkPreviewSelectionProvider>
-							</GalleryItemEditSidebarProvider>
-						</GalleryReorderSidebarProvider>
+						<GalleryItemEditSidebarProvider>
+							<WatermarkPreviewSelectionProvider>
+								<GalleryTakeoverMount />
+							</WatermarkPreviewSelectionProvider>
+						</GalleryItemEditSidebarProvider>
 					</GalleryPreviewTileSelectionProvider>
 				</TakeoverSidebarStackProvider>
 			</ProofingModeProvider>

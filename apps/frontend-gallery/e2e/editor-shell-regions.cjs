@@ -66,39 +66,24 @@ const SHELL_REGIONS = {
 };
 
 /**
- * @param {string} suffix       Element or modifier after `.modula-<doc>-reorder-sidebar`.
- * @param {string} [descendant] Descendant selector appended to each document.
- * @return {string} Selector list for the gallery and album Sort & order panels.
+ * @param {string} suffix       Element or modifier after `.modula-album-reorder-sidebar`.
+ * @param {string} [descendant] Descendant selector appended to it.
+ * @return {string} Selector for the album's Sort & order panel.
  */
 const reorderSidebar = (suffix, descendant = '') =>
-	['gallery', 'album']
-		.map((doc) => `.modula-${doc}-reorder-sidebar${suffix}${descendant}`)
-		.join(', ');
-
-/**
- * The gallery's Sort & order views are on admin-ui (ticket 54); the album's
- * still use the takeover classes. A region lists the gallery's element, then
- * the album's.
- *
- * @param {string} gallery Selector inside `.modula-gallery-reorder-sidebar`.
- * @param {string} album   Selector list for the album's element.
- * @return {string} Selector list for both documents.
- */
-const sortRegion = (gallery, album) =>
-	`.modula-gallery-reorder-sidebar ${gallery}, ${album}`;
+	`.modula-album-reorder-sidebar${suffix}${descendant}`;
 
 /** The shared InsertPositionSegment row (both documents). */
 const insertPosition = (descendant = '') =>
 	`.modula-takeover__insert-position${descendant}`;
 
+// The regions below are the album's only. The gallery's Sort is a toolbar
+// popover (ticket 67) and its Reorder a modal grid (ticket 71,
+// `gallery-reorder.cjs`), so the parked album parity spec has to drop the
+// Sort & order comparison when Albums is restored.
+
 /**
  * Sort & order setup step (opened from the toolbar Sort action).
- *
- * Since ticket 67 only the album has this step: the gallery's Sort is a
- * toolbar popover (`.modula-gallery-sort-popover`) and its Reorder view opens
- * straight on the list. The gallery halves below no longer match anything;
- * the parked album parity spec has to drop the setup comparison when Albums
- * is restored.
  *
  * @type {Record<string, string>}
  */
@@ -106,14 +91,8 @@ const SORT_PANEL_REGIONS = {
 	sortPanel: reorderSidebar(''),
 	sortHeader: reorderSidebar('', ' > .modula-settings-panel__header'),
 	sortScroll: reorderSidebar('__scroll'),
-	sortSetupBlock: sortRegion(
-		'.modula-gallery-item-edit-panel__card',
-		takeover('reorder-setup-block')
-	),
-	sortSetupTitle: sortRegion(
-		'.modula-gallery-item-edit-panel__card-title',
-		takeover('reorder-setup-title')
-	),
+	sortSetupBlock: takeover('reorder-setup-block'),
+	sortSetupTitle: takeover('reorder-setup-title'),
 	insertControl: insertPosition(),
 	insertLabel: insertPosition(' .modula-admin-row__label'),
 	insertSegment: insertPosition(' .modula-admin-segmented'),
@@ -121,30 +100,12 @@ const SORT_PANEL_REGIONS = {
 	insertSegmentActive: insertPosition(
 		' .modula-admin-segmented__option.is-active'
 	),
-	sortList: sortRegion(
-		'.modula-admin-choice-list',
-		takeover('reorder-setup-sort-list')
-	),
-	sortButton: sortRegion(
-		'.modula-admin-choice-list__option',
-		takeover('reorder-setup-sort-btn')
-	),
-	sortButtonSelected: sortRegion(
-		'.modula-admin-choice-list__option.is-active',
-		takeover('reorder-setup-sort-btn', '.is-selected')
-	),
-	sortLabel: sortRegion(
-		'.modula-admin-choice-list__label',
-		takeover('reorder-setup-sort-label')
-	),
-	sortManualCta: sortRegion(
-		'.modula-gallery-reorder-sidebar__manual-cta',
-		takeover('reorder-setup-manual-cta')
-	),
-	sortFooter: sortRegion(
-		'> .modula-gallery-item-edit-panel__footer',
-		'.modula-album-reorder-sidebar__foot'
-	),
+	sortList: takeover('reorder-setup-sort-list'),
+	sortButton: takeover('reorder-setup-sort-btn'),
+	sortButtonSelected: takeover('reorder-setup-sort-btn', '.is-selected'),
+	sortLabel: takeover('reorder-setup-sort-label'),
+	sortManualCta: takeover('reorder-setup-manual-cta'),
+	sortFooter: reorderSidebar('__foot'),
 };
 
 /**
@@ -164,10 +125,7 @@ const REORDER_LIST_REGIONS = {
 	reorderMeta: takeover('reorder-meta'),
 	reorderLabel: takeover('reorder-label'),
 	reorderRowActions: takeover('reorder-row-actions'),
-	reorderFooter: sortRegion(
-		'> .modula-gallery-item-edit-panel__footer',
-		'.modula-album-reorder-sidebar__foot--split'
-	),
+	reorderFooter: reorderSidebar('__foot--split'),
 };
 
 const STYLE_PROPERTIES = [

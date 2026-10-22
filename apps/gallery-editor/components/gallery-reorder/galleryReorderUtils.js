@@ -38,17 +38,3 @@ export function reconcileOrderKeysWithServer(prev, nextKeys) {
 	}
 	return nextKeys;
 }
-
-/**
- * Vertical reorder list only — ignore horizontal delta so the panel width does not grow.
- *
- * @type {import('@dnd-kit/core').Modifier}
- */
-function restrictReorderToVerticalAxis({ transform }) {
-	return {
-		...transform,
-		x: 0,
-	};
-}
-
-export const REORDER_DND_MODIFIERS = [restrictReorderToVerticalAxis];

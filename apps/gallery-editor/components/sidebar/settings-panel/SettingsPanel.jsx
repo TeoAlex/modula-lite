@@ -1,22 +1,18 @@
 /**
  * Redesign settings panel column — Setting search over the category's hub
- * and "More settings" sections. Image edit and Reorder gallery replace it
- * (settings-column takeovers).
+ * and "More settings" sections. Image edit replaces it (a settings-column
+ * takeover).
  */
 import { useMemo, useRef, useState } from '@wordpress/element';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../../constants/editorStructure';
 import { useGalleryItemEditSidebar } from '../../../context/GalleryItemEditSidebarContext';
-import { useGalleryReorderSidebar } from '../../../context/GalleryReorderSidebarContext';
 import { useSettingsPanelSections } from '../../../context/SettingsPanelSectionsContext';
-import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { useRevealSettingRow } from '../../../hooks/useRevealSettingRow';
-import { resolveGalleryAdminPostId } from '../../../utils/resolveGalleryAdminPostId';
 import SettingSearch from './SettingSearch';
 import SettingsPanelBody from './SettingsPanelBody';
 import GalleryItemEditPanel from '../../gallery-item-edit-panel/GalleryItemEditPanel';
 import GalleryItemFocusPanel from '../../gallery-item-edit-panel/GalleryItemFocusPanel';
 import GalleryItemContentBlockPanel from '../../gallery-item-edit-panel/GalleryItemContentBlockPanel';
-import GalleryReorderPanel from '../../gallery-reorder/GalleryReorderPanel';
 import { usePreviewReduxStoreItems } from '../../../hooks/usePreviewReduxStoreItems';
 import {
 	isContentBlockGalleryItemRow,
@@ -38,13 +34,10 @@ export default function SettingsPanel({
 	onSearchQueryChange,
 }) {
 	const itemEdit = useGalleryItemEditSidebar();
-	const reorderSidebar = useGalleryReorderSidebar();
-	const editor = useModulaSettingsEditorConfig();
 	const { setSectionOpen } = useSettingsPanelSections();
 	const scrollRef = useRef(null);
 	const [revealTarget, setRevealTarget] = useState(null);
 	useRevealSettingRow(scrollRef, revealTarget);
-	const galleryId = resolveGalleryAdminPostId(editor);
 	const previewItems = usePreviewReduxStoreItems(
 		Boolean(itemEdit?.isOpen && itemEdit.storeIndex !== null)
 	);
@@ -64,10 +57,6 @@ export default function SettingsPanel({
 		onSelectCategory(result.categoryName);
 		setRevealTarget({ anchor: result.anchor });
 	};
-
-	if (reorderSidebar?.isOpen && galleryId) {
-		return <GalleryReorderPanel galleryId={galleryId} />;
-	}
 
 	if (itemEdit?.isOpen && itemEdit.storeIndex !== null) {
 		const editItem = previewItems[itemEdit.storeIndex];

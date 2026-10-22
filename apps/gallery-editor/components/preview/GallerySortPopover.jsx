@@ -1,7 +1,7 @@
 /**
  * Canvas toolbar Sort (canvas "1 · Editor"): "Sort · <mode> ⌄" opens a
  * popover with Sort by, where new images go, and the way into the Reorder
- * view (Pro).
+ * dialog (Pro).
  */
 import { useCallback, useId, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -10,8 +10,8 @@ import { Button, ChoiceList, Notice, Popover } from 'admin-ui';
 import { CanvasToolbarActionButton, useTakeoverSaveStatus } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
-import { useGalleryReorderSidebar } from '../../context/GalleryReorderSidebarContext';
 import { useGallerySortMode } from '../../hooks/useGalleryReorderController';
+import GalleryReorderDialog from '../gallery-reorder/GalleryReorderDialog';
 import PreviewUploadPositionSegment, {
 	PREVIEW_UPLOAD_POSITION_FIELD,
 } from './PreviewUploadPositionSegment';
@@ -26,13 +26,13 @@ import {
  */
 export default function GallerySortPopover({ galleryId }) {
 	const [open, setOpen] = useState(false);
+	const [reorderOpen, setReorderOpen] = useState(false);
 	// The manual save resolves later; it reads whether the popover is still open.
 	const openRef = useRef(false);
 	const rootRef = useRef(null);
 	const headingId = `modula-gallery-sort-heading-${useId()}`;
 	const { form } = useGallerySettingsFormBundle();
 	const { errorMessage, clearError } = useTakeoverSaveStatus();
-	const reorderSidebar = useGalleryReorderSidebar();
 	const itemEdit = useGalleryItemEditSidebar();
 
 	const setPopoverOpen = useCallback((next) => {
@@ -41,13 +41,16 @@ export default function GallerySortPopover({ galleryId }) {
 	}, []);
 
 	// The focused control unmounts with the popover, so focus goes back to
-	// the Sort button, as on Escape.
+	// the Sort button, as on Escape; the dialog returns it there on close.
+	// A saved order moves the items under an open image panel, so it closes.
 	const openReorder = useCallback(() => {
 		setPopoverOpen(false);
 		rootRef.current?.querySelector('.modula-gallery-sort-trigger')?.focus();
 		itemEdit?.close();
-		reorderSidebar?.open();
-	}, [itemEdit, reorderSidebar, setPopoverOpen]);
+		setReorderOpen(true);
+	}, [itemEdit, setPopoverOpen]);
+
+	const closeReorder = useCallback(() => setReorderOpen(false), []);
 
 	// As with the old Sort & order panel: closed before the save resolved,
 	// it opens nothing.
@@ -60,15 +63,6 @@ export default function GallerySortPopover({ galleryId }) {
 	const { currentMode, sortRows, handleSortOptionClick } = useGallerySortMode(
 		{ galleryId, onManualSorting: openReorderIfStillOpen }
 	);
-
-	const chooseSortMode = (mode) => {
-		// Another mode re-sorts the gallery, so an open Reorder view's drag
-		// order no longer applies.
-		if (mode !== 'manual') {
-			reorderSidebar?.close();
-		}
-		handleSortOptionClick(mode);
-	};
 
 	const currentRow =
 		sortRows.find((row) => row.id === currentMode) ?? sortRows[0];
@@ -123,7 +117,7 @@ export default function GallerySortPopover({ galleryId }) {
 						label: row.label,
 					}))}
 					value={currentMode}
-					onChange={chooseSortMode}
+					onChange={handleSortOptionClick}
 				/>
 				<div className="modula-gallery-sort-popover__insert">
 					<form.Field name={PREVIEW_UPLOAD_POSITION_FIELD}>
@@ -155,6 +149,11 @@ export default function GallerySortPopover({ galleryId }) {
 					</div>
 				) : null}
 			</Popover>
+			<GalleryReorderDialog
+				galleryId={galleryId}
+				open={reorderOpen}
+				onClose={closeReorder}
+			/>
 		</span>
 	);
 }
