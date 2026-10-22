@@ -25,6 +25,7 @@ import {
 	rowLabelId,
 } from 'admin-ui';
 import { useSettingsEditorAppearance } from 'editor-shell/appearance/SettingsEditorAppearanceContext';
+import { AI_CLAIM_URL } from '../general-settings/ai-settings/aiSettings';
 import { AppearanceSwitch } from './AppearanceSwitch';
 import {
 	ExpandableStates,
@@ -668,9 +669,7 @@ function CardExample() {
 				<SettingsRow
 					label="API key"
 					controlId="demo-ai-key"
-					description={
-						<a href="https://wp-modula.com/my-account">Get a key</a>
-					}
+					description={<a href={AI_CLAIM_URL}>Get a key</a>}
 					help="Your API key is valid and you have 120 credits left"
 				>
 					<TextInput
