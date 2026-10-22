@@ -1,9 +1,12 @@
 import {
+	CSS_LENGTH_TOGGLE_UNITS,
 	CSS_LENGTH_UNITS,
 	cssLengthDisplayUnit,
 	formatCssLength,
 	isCssLengthNumberDraft,
+	isCssLengthToggleUnit,
 	parseCssLength,
+	switchCssLengthUnit,
 } from './cssLength';
 
 describe('parseCssLength', () => {
@@ -70,6 +73,47 @@ describe('cssLengthDisplayUnit', () => {
 		const unit = cssLengthDisplayUnit(parseCssLength('100%'), 'px');
 
 		expect(formatCssLength('80', unit)).toBe('80%');
+	});
+});
+
+describe('isCssLengthToggleUnit', () => {
+	test('the toggle offers px and %, in that order', () => {
+		expect(CSS_LENGTH_TOGGLE_UNITS).toEqual(['px', '%']);
+	});
+
+	test.each([
+		['100%', true],
+		['1200px', true],
+		['960', true],
+		['', true],
+		['2.5rem', false],
+		['10em', false],
+		['80vw', false],
+		['50vh', false],
+	])('%p shows the toggle: %p', (stored, expected) => {
+		const unit = cssLengthDisplayUnit(parseCssLength(stored), 'px');
+
+		expect(isCssLengthToggleUnit(unit)).toBe(expected);
+	});
+});
+
+describe('switchCssLengthUnit', () => {
+	test('keeps the number and changes only the unit, with no conversion', () => {
+		expect(switchCssLengthUnit(parseCssLength('100%'), 'px')).toBe('100px');
+		expect(switchCssLengthUnit(parseCssLength('1200px'), '%')).toBe(
+			'1200%'
+		);
+		expect(switchCssLengthUnit(parseCssLength('960'), '%')).toBe('960%');
+	});
+
+	test('an empty width stays empty', () => {
+		expect(switchCssLengthUnit(parseCssLength(''), '%')).toBe('');
+	});
+
+	test('switching back restores the stored value', () => {
+		const switched = switchCssLengthUnit(parseCssLength('100%'), 'px');
+
+		expect(switchCssLengthUnit(parseCssLength(switched), '%')).toBe('100%');
 	});
 });
 

@@ -1,13 +1,18 @@
 /**
  * A CSS length stored as one string ("100%", "1200px"), edited as a number
- * with its stored unit kept (the canvas's unit box, Gallery width). A bare
- * number is pixels, as the front end reads it. Anything else ("auto",
- * "calc(…)") is not a length this box can show; its caller keeps the plain
- * text field.
+ * and a unit (Gallery width). A bare number is pixels, as the front end
+ * reads it. Anything else ("auto", "calc(…)") is not a length this box can
+ * show; its caller keeps the plain text field.
  */
 
-/** Units the box reads; it shows the stored one and never offers another. */
+/** Units the box reads. */
 export const CSS_LENGTH_UNITS = ['px', '%', 'em', 'rem', 'vw', 'vh'];
+
+/**
+ * Units the px / % toggle offers, in its order. A width stored in another
+ * unit keeps it as fixed text, so nothing is converted.
+ */
+export const CSS_LENGTH_TOGGLE_UNITS = ['px', '%'];
 
 const DEFAULT_UNIT = 'px';
 
@@ -70,6 +75,27 @@ export function formatCssLength(number, unit) {
  */
 export function cssLengthDisplayUnit(parts, lastShownUnit) {
 	return parts.number === '' ? lastShownUnit : parts.unit;
+}
+
+/**
+ * @param {string} unit The unit the box shows.
+ * @return {boolean} True when the px / % toggle can show it.
+ */
+export function isCssLengthToggleUnit(unit) {
+	return CSS_LENGTH_TOGGLE_UNITS.includes(unit);
+}
+
+/**
+ * The stored length after the toggle picks another unit: the same number,
+ * no conversion ("100%" → "100px"). The form's write still applies the
+ * layout's width clamp, so a percentage above 100 is saved as "100%".
+ *
+ * @param {CssLengthParts} parts The stored length's parts.
+ * @param {string}         unit  The picked unit.
+ * @return {string} The stored length; an empty width stays empty.
+ */
+export function switchCssLengthUnit(parts, unit) {
+	return formatCssLength(parts.number, unit);
 }
 
 /**

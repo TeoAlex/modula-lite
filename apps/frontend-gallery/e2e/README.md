@@ -166,6 +166,10 @@ Close drop it, and Save order persists it after a reload. It chooses no sort
 mode, and the save test saves the order back, so the shared `visible` gallery
 keeps its order; Lite checks that the toolbar has no Sort. The helpers are in
 `gallery-reorder.cjs`.
+Use `--spec gallery-width-unit.spec.cjs` for Gallery width's px / % toggle:
+switching keeps the number, Undo puts the unit back, a px width saves and
+reopens, and an anonymous visitor's gallery takes that width. It writes back
+the `visible` gallery's stored width in `finally`.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including

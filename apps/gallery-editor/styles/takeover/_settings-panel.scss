@@ -420,6 +420,24 @@ $settings-panel-scroll-inset: $mod-space-8;
 			min-width: 0;
 		}
 
+		// Gallery width's number box, then its px / % toggle on the same line.
+		.modula-settings-editor__css-length-toggle {
+			display: flex;
+			align-items: center;
+			gap: $mod-space-8;
+
+			.modula-admin-text-input.modula-settings-editor__css-length {
+				width: 100%;
+			}
+
+			// Two short labels: 36px options in the 2px-inset track, so the
+			// number box and the toggle stay inside the 190px control column.
+			.modula-admin-segmented {
+				flex: none;
+				width: 76px;
+			}
+		}
+
 		.modula-settings-editor__position-grid {
 			align-items: flex-end;
 		}
