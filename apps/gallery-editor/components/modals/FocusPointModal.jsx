@@ -334,6 +334,16 @@ export default function FocusPointModal({
 	}
 
 	const showMatchLayoutRow = showMatchLayoutToggle && !letterboxFit;
+	// react-easy-crop zooms on wheel/pinch; the view has no zoom buttons.
+	const cropHelp = showMatchLayoutRow
+		? __(
+				'Drag the image to frame the subject and scroll to zoom. Turn on Match tile shape to crop to the gallery tile. Apply crop saves this framing for the preview and the live gallery.',
+				'modula-best-grid-gallery'
+			)
+		: __(
+				'Drag the image to frame the subject and scroll to zoom. Apply crop saves this framing for the preview and the live gallery.',
+				'modula-best-grid-gallery'
+			);
 
 	const focusBody = (
 		<>
@@ -353,10 +363,7 @@ export default function FocusPointModal({
 							'The full photo fits inside the tile. Use the preview below to choose alignment when empty space appears above or below the image.',
 							'modula-best-grid-gallery'
 						)
-					: __(
-							'Drag the image and use the zoom controls or scroll wheel to frame the subject. Save stores focal point and crop so the preview and front-end match your framing.',
-							'modula-best-grid-gallery'
-						)}
+					: cropHelp}
 			</p>
 			{showLetterboxToggle || showMatchLayoutRow ? (
 				<ItemEditCard>
