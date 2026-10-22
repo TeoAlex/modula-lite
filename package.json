@@ -104,6 +104,7 @@
 		"test:settings-sections": "php tests/test-settings-sections.php",
 		"test:plugins-row-action-links": "php tests/test-plugins-row-action-links.php",
 		"test:email-placeholder": "php tests/test-email-placeholder.php",
+		"test:email-html-sanitizer": "php tests/test-email-html-sanitizer.php",
 		"test:general-settings": "wp-scripts test-unit-js apps/general-settings --watchAll=false",
 		"test:extension-catalog": "php tests/test-extension-catalog.php",
 		"test:extensions": "wp-scripts test-unit-js apps/extensions --watchAll=false",
