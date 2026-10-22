@@ -43,7 +43,7 @@ const config = {
 		rules: [
 			{
 				test: /\.(js|jsx)$/,
-				exclude: /node_modules\/(?!@fancyapps\/ui)/,
+				exclude: /node_modules[/\\](?!@fancyapps[/\\]ui)/,
 				use: {
 					loader: 'babel-loader',
 					options: {
