@@ -395,6 +395,12 @@ unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier
 `<mode>-gallery-shell-<appearance>.json` captures (written to each test's
 output directory) to require the gallery shell to be unchanged.
+Use `--spec custom-css.spec.cjs` for the Beta editor's Custom CSS field on the
+owned visible gallery: typing across an autosave whose stored value differs (a
+`<` the server strips) keeps the text and caret, Tab and Shift+Tab indent and
+outdent, Escape then Tab leaves the field, and the multi-line CSS (child
+selector, quotes, a `\` escape) saves, reopens and paints for the anonymous
+visitor unescaped. The case restores the gallery's Custom CSS.
 Use `--spec album-apply-preset.spec.cjs` (Compatible Pro) for listing/REST Apply
 preset overwrite of supported settings, members preserve, omitted protection staying
 gated anonymously, and visitor gutter CSS from the applied preset (opaque flat keys

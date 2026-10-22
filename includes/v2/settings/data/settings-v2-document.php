@@ -2198,6 +2198,7 @@ return array(
 			'customCss'        =>
 			array(
 				'type'              => 'string',
+				'format'            => 'css',
 				'default'           => '',
 				'editorLabel'       => 'Custom CSS',
 				'editorDescription' => 'Only for people who write CSS. Everything here affects this gallery alone.',

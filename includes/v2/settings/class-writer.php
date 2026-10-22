@@ -153,7 +153,8 @@ class Writer {
 				update_post_meta( $id, '_modula_filter_list_image_revision', hash( 'sha256', wp_json_encode( get_post_meta( $id, 'modula-images', true ) ) ) );
 			}
 		}
-		update_post_meta( $id, 'modula-settings', $flat );
+		// update_post_meta() unslashes; without wp_slash() CSS escapes such as `\201C` lose their backslash.
+		update_post_meta( $id, 'modula-settings', wp_slash( $flat ) );
 
 		/**
 		 * Fires after gallery settings are saved through the shared grouped-settings writer.

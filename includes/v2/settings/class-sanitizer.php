@@ -628,6 +628,10 @@ class Sanitizer {
 				return $out;
 			case 'string':
 			default:
+				// sanitize_text_field() would flatten CSS onto one line.
+				if ( isset( $def['format'] ) && 'css' === $def['format'] ) {
+					return \Modula_Helper::sanitize_custom_css( is_scalar( $value ) ? $value : $fallback );
+				}
 				$out = is_scalar( $value ) ? sanitize_text_field( (string) $value ) : ( is_scalar( $fallback ) ? (string) $fallback : '' );
 				if ( null !== $allowed_values && is_array( $allowed_values ) && ! in_array( $out, $allowed_values, true ) ) {
 					$out = is_scalar( $fallback ) ? (string) $fallback : ( count( $allowed_values ) > 0 ? (string) $allowed_values[0] : '' );

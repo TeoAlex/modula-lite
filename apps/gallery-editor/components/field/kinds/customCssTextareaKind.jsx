@@ -7,14 +7,15 @@ import { resolveGalleryAdminPostId } from '../../../utils/resolveGalleryAdminPos
 import ImageMetadataAiSparkleIcon from '../../image-metadata-modal/ImageMetadataAiSparkleIcon';
 import CustomCssAiModal from '../../custom-css-ai/CustomCssAiModal';
 import { ControlHelp, describedByHelp } from './ControlHelp';
+import { useCssCodeEditor } from './useCssCodeEditor';
 
 // The canvas editor's height: 21 lines of 20px.
 const MIN_LINES = 21;
 
 /**
- * Custom CSS as the canvas's code editor (dark, monospace, line numbers),
- * the gallery's selector with Copy on the label line, and the AI assist
- * button.
+ * Custom CSS as the canvas's code editor (dark, monospace, line numbers,
+ * Tab indents), the gallery's selector with Copy on the label line, and the
+ * AI assist button.
  *
  * @param {import('../fieldControlKinds').FieldControlContext} ctx
  */
@@ -53,7 +54,9 @@ function CustomCssTextareaField({
 }) {
 	const [aiOpen, setAiOpen] = useState(false);
 	const cssValue = isNil(value) ? '' : String(value);
-	const lineCount = cssValue.split('\n').length;
+	const editor = useCssCodeEditor({ value: cssValue, onChange });
+	const lineCount = editor.value.split('\n').length;
+	const keysHintId = `${controlId}-keys`;
 	const galleryId = resolveGalleryAdminPostId(
 		getModulaSettingsEditorConfig()
 	);
@@ -84,17 +87,27 @@ function CustomCssTextareaField({
 				{/* Lines do not wrap, so each stays beside its number. */}
 				<Textarea
 					id={controlId}
-					value={cssValue}
-					onChange={onChange}
+					{...editor}
 					disabled={disabled}
 					rows={Math.max(lineCount, MIN_LINES)}
 					wrap="off"
 					className="modula-custom-css-field__textarea"
-					aria-describedby={describedByHelp(controlId, help)}
+					aria-describedby={[
+						describedByHelp(controlId, help),
+						keysHintId,
+					]
+						.filter(Boolean)
+						.join(' ')}
 					spellCheck={false}
 					autoCapitalize="off"
 					autoComplete="off"
 				/>
+				<p id={keysHintId} className="screen-reader-text">
+					{__(
+						'Tab indents. To leave the editor, press Escape, then Tab.',
+						'modula-best-grid-gallery'
+					)}
+				</p>
 			</div>
 			<div className="modula-custom-css-field__toolbar">
 				<Button
