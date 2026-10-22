@@ -19,6 +19,13 @@
 	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px));
 }
 
+// The License section draws the license card as wide as on Extensions, so
+// the plan name and the key fit on one line. Other sections keep the
+// default width.
+.modula-admin-ui.modula-settings-page .modula-admin-page__inner:has(> .modula-license-card) {
+	--modula-admin-content-width: 1100px;
+}
+
 // Smart Captions: the Modula AI developer actions (AI debug mode only).
 .modula-admin-ui .modula-settings-ai-debug {
 	display: flex;

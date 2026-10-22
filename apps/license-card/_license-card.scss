@@ -181,14 +181,15 @@
 		flex-grow: 1;
 		gap: 14px;
 		min-width: 0;
-		max-width: 760px;
 
 		.modula-license-card__title-line {
 			min-height: var(--modula-admin-hit-target);
 		}
 	}
 
+	// The form fills the card; only its prose keeps a readable line length.
 	.modula-license-card__intro {
+		max-width: 760px;
 		margin: -6px 0 0;
 		color: var(--modula-admin-ink-soft);
 		font-size: var(--modula-admin-text-control);
