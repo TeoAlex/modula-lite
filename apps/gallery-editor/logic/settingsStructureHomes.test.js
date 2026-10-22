@@ -11,6 +11,7 @@ import typesSchema from '../generated/modula-settings-schema-v2.json';
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
+import { evaluateWhen } from './fieldVisibility';
 import { collectSettingHomes } from './settingsStructureHomes';
 import {
 	SETTING_KEYS_WITH_HOME_BEFORE_REGROUPING,
@@ -35,6 +36,92 @@ const homes = collectSettingHomes(SETTINGS_EDITOR_CATEGORIES, {
 function onlyHome(path) {
 	const found = homes.get(path);
 	return found && found.size === 1 ? [...found][0] : '';
+}
+
+/**
+ * Settings placed twice, once on each side of a gallery-type split; no other
+ * setting may have a second home. Video galleries have no hover preview, so
+ * their "Start playing by itself" row sits in the hub, while other types nest
+ * it under Preview on hover (editor redesign ticket 70). A test below checks
+ * that no gallery type shows both placements.
+ *
+ * @type {Record<string, { type: string, typeHome: string, otherHome: string }>}
+ */
+const TYPE_SPLIT_HOMES = {
+	'video.autoplayThumbnail': {
+		type: 'video',
+		typeHome: 'video › hub',
+		otherHome: 'video › hub › preview',
+	},
+};
+
+const GALLERY_TYPES = typesSchema.settings.general.type.enum;
+
+/**
+ * @param {string} path
+ * @return {boolean} Whether `path` has one home, or exactly the two homes of its type split.
+ */
+function hasExpectedHomes(path) {
+	const split = TYPE_SPLIT_HOMES[path];
+	if (!split) {
+		return onlyHome(path) !== '';
+	}
+	const found = [...(homes.get(path) ?? [])].sort();
+	return (
+		JSON.stringify(found) ===
+		JSON.stringify([split.typeHome, split.otherHome].sort())
+	);
+}
+
+/**
+ * Each placement of a field with the `visibleWhen` of its category, sections
+ * and entry, which all have to hold for the row to show.
+ *
+ * @param {string} path Grouped path.
+ * @return {{ home: string, conditions: Object[] }[]} Placements.
+ */
+function placementsOf(path) {
+	const found = [];
+	const visit = (entries, chain, conditions) => {
+		for (const entry of entries ?? []) {
+			const own = entry?.visibleWhen
+				? [...conditions, entry.visibleWhen]
+				: conditions;
+			if (entry?.type === 'field' && entry.groupedPath === path) {
+				found.push({ home: chain.join(' › '), conditions: own });
+				continue;
+			}
+			if (entry?.type === 'submenu' || entry?.type === 'drill') {
+				visit(entry.items, [...chain, entry.id], own);
+			}
+		}
+	};
+	for (const category of SETTINGS_EDITOR_CATEGORIES) {
+		visit(
+			category.hubSections,
+			[category.name],
+			category.visibleWhen ? [category.visibleWhen] : []
+		);
+	}
+	return found;
+}
+
+/**
+ * @param {string}  path        Grouped path.
+ * @param {string}  galleryType `general.type`.
+ * @param {boolean} hostOn      Preview on hover (`video.previewVideo`).
+ * @return {string[]} Homes whose placement the navigation shows.
+ */
+function shownHomes(path, galleryType, hostOn) {
+	const values = {
+		general: { type: galleryType },
+		video: { previewVideo: hostOn },
+	};
+	return placementsOf(path)
+		.filter(({ conditions }) =>
+			conditions.every((when) => evaluateWhen(when, values))
+		)
+		.map(({ home }) => home);
 }
 
 /**
@@ -98,10 +185,36 @@ describe('Settings structure homes after the canvas regrouping', () => {
 
 	it('gives every key that had a home before exactly one home', () => {
 		const misplaced = SETTING_KEYS_WITH_HOME_BEFORE_REGROUPING.filter(
-			(path) => onlyHome(path) === ''
+			(path) => !hasExpectedHomes(path)
 		).map((path) => [path, [...(homes.get(path) ?? [])]]);
 
 		expect(misplaced).toEqual([]);
+	});
+
+	it.each(Object.entries(TYPE_SPLIT_HOMES))(
+		'shows %s in one home per gallery type',
+		(path, { type, typeHome, otherHome }) => {
+			for (const galleryType of GALLERY_TYPES) {
+				for (const hostOn of [true, false]) {
+					const shown = shownHomes(path, galleryType, hostOn);
+					if (galleryType === type) {
+						expect(shown).toEqual([typeHome]);
+					} else {
+						expect(
+							shown.filter((home) => home !== otherHome)
+						).toEqual([]);
+					}
+				}
+			}
+		}
+	);
+
+	it('nests Start playing by itself under Preview on hover outside Video galleries', () => {
+		const path = 'video.autoplayThumbnail';
+		expect(shownHomes(path, 'creative-gallery', true)).toEqual([
+			'video › hub › preview',
+		]);
+		expect(shownHomes(path, 'creative-gallery', false)).toEqual([]);
 	});
 
 	it('gives every other stored key a home too, so new and extension keys cannot be lost', () => {

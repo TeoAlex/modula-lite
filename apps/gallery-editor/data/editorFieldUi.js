@@ -343,7 +343,6 @@ export const EDITOR_UI_BY_PATH = {
 	'video.previewVideo': { sortIndex: 100 },
 	'video.autoplayThumbnail': { sortIndex: 110 },
 	'video.previewVideoDuration': { sortIndex: 120 },
-	'video.previewVideoOffHint': { sortIndex: 130 },
 
 	'passwordProtect.enablePassword': { sortIndex: 10 },
 	'passwordProtect.sectionPasswordForm': {

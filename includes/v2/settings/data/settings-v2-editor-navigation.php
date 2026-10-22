@@ -1362,10 +1362,30 @@ return array(
 							array( 'summaryKind' => 'playIcon' )
 						),
 						$modula_nav_field( 'video.previewVideo' ),
-						$modula_nav_kids( 'preview', 'Preview', 'video.previewVideo', $modula_nav_fields( array( 'video.previewVideoDuration' ) ) ),
-						// Not nested under previewVideo: Video galleries use it without the hover preview.
-						$modula_nav_field( 'video.autoplayThumbnail' ),
-						$modula_nav_field( 'video.previewVideoOffHint' ),
+						// Hidden for Video galleries, which have their own row below.
+						$modula_nav_kids(
+							'preview',
+							'Preview',
+							'video.previewVideo',
+							$modula_nav_fields( array( 'video.autoplayThumbnail', 'video.previewVideoDuration' ) ),
+							array(
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+							)
+						),
+						// Video galleries have no hover preview: their main player autoplays from this
+						// setting. The only setting placed twice; the two placements exclude each other.
+						$modula_nav_field(
+							'video.autoplayThumbnail',
+							array(
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'eq'   => 'video',
+								),
+							)
+						),
 					),
 				),
 				array(

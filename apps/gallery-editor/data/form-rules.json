@@ -304,37 +304,6 @@
 			}
 		},
 		{
-			"pathPattern": "^video\\.previewVideoOffHint$",
-			"when": {
-				"all": [
-					{
-						"path": "general.type",
-						"neq": "video"
-					},
-					{
-						"path": "general.type",
-						"neq": "story"
-					},
-					{
-						"path": "general.type",
-						"neq": "showcase"
-					},
-					{
-						"path": "general.type",
-						"neq": "slider"
-					},
-					{
-						"path": "video.previewVideo",
-						"eq": false
-					},
-					{
-						"path": "general.type",
-						"neq": "template"
-					}
-				]
-			}
-		},
-		{
 			"pathPattern": "^video\\.customVideoIcon$",
 			"when": {
 				"all": [
