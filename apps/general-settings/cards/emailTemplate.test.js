@@ -2,6 +2,7 @@ import {
 	htmlFromVisual,
 	insertPlaceholder,
 	placeholdersIn,
+	visualPlaceholder,
 	visualText,
 } from './emailTemplate';
 
@@ -23,9 +24,19 @@ const INVITATION = `<!doctype html>
 `;
 
 describe('visualText', () => {
-	it('shows the body as paragraphs separated by blank lines', () => {
+	it('shows the body as paragraphs separated by blank lines, links as [label](url)', () => {
 		expect(visualText(INVITATION)).toBe(
-			'{{logo}}\n\n{{intro_text}}\n\n<a href="{{gallery_link}}">{{gallery_name}}</a>'
+			'{{logo}}\n\n{{intro_text}}\n\n[{{gallery_name}}]({{gallery_link}})'
+		);
+	});
+
+	it('shows a link inside a paragraph as a token, its label and URL as written', () => {
+		expect(
+			visualText(
+				'<p>Your gallery: <a href="https://example.com/?a=1&amp;b=2">Tom &amp; Jo</a>.</p>'
+			)
+		).toBe(
+			'Your gallery: [Tom &amp; Jo](https://example.com/?a=1&amp;b=2).'
 		);
 	});
 
@@ -51,7 +62,7 @@ describe('visualText', () => {
 </html>`;
 
 		expect(visualText(selection)).toBe(
-			'{{logo}}\n\n{{submitted_by_text}}\n\n<strong>{{gallery_title}}</strong>\n\n{{selection_count}} image(s) were selected.\n\n<a href="{{gallery_edit_url}}">Review the selection in your gallery dashboard</a>\n\n<a href="{{gallery_url}}">View gallery</a>'
+			'{{logo}}\n\n{{submitted_by_text}}\n\n<strong>{{gallery_title}}</strong>\n\n{{selection_count}} image(s) were selected.\n\n[Review the selection in your gallery dashboard]({{gallery_edit_url}})\n\n[View gallery]({{gallery_url}})'
 		);
 	});
 
@@ -61,6 +72,19 @@ describe('visualText', () => {
 		['an empty paragraph', '<p>Hi</p><p></p>'],
 		['a list', '<p>Hi</p><ul><li>One</li></ul>'],
 		['a comment', '<p>Hi</p><!-- note -->'],
+		[
+			'a link with a target',
+			'<p><a href="{{gallery_url}}" target="_blank">View</a></p>',
+		],
+		[
+			'a link with a style',
+			'<p><a style="color:red" href="{{gallery_url}}">View</a></p>',
+		],
+		[
+			'a link around other HTML',
+			'<p><a href="{{gallery_url}}"><strong>View</strong></a></p>',
+		],
+		['link-token text', '<p>See [the docs](https://example.com)</p>'],
 	])('is null for a body with %s', (_, body) => {
 		expect(visualText(`<html><body>${body}</body></html>`)).toBeNull();
 	});
@@ -69,7 +93,7 @@ describe('visualText', () => {
 describe('htmlFromVisual', () => {
 	it('rewrites only the edited paragraph, with line breaks as <br>', () => {
 		const text =
-			'{{logo}}\n\nHello,\n{{intro_text}}\n\n<a href="{{gallery_link}}">{{gallery_name}}</a>';
+			'{{logo}}\n\nHello,\n{{intro_text}}\n\n[{{gallery_name}}]({{gallery_link}})';
 
 		expect(htmlFromVisual(text, INVITATION)).toBe(`<!doctype html>
 <html>
@@ -86,23 +110,41 @@ describe('htmlFromVisual', () => {
 `);
 	});
 
-	it('keeps links as written, in new and in kept paragraphs', () => {
-		const stored = '<p><a href="{{gallery_url}}">View gallery</a></p>';
+	it('writes link tokens back as links, keeping kept paragraphs as written', () => {
+		const stored =
+			'<p><a  href="{{gallery_url}}" >View gallery</a></p><p>Bye</p>';
 		const text =
-			'Pick your photos:\n<a href="{{gallery_link}}">{{gallery_name}}</a>\n\n<a href="{{gallery_url}}">View gallery</a>';
+			'Pick your photos: [{{gallery_name}}]({{gallery_link}}).\n\n[View gallery]({{gallery_url}})\n\nBye';
 
-		expect(visualText(stored)).toBe(
-			'<a href="{{gallery_url}}">View gallery</a>'
-		);
 		expect(htmlFromVisual(text, stored)).toBe(
-			'<p>Pick your photos:<br><a href="{{gallery_link}}">{{gallery_name}}</a></p>\n<p><a href="{{gallery_url}}">View gallery</a></p>'
+			'<p>Pick your photos: <a href="{{gallery_link}}">{{gallery_name}}</a>.</p>\n<p><a  href="{{gallery_url}}" >View gallery</a></p>\n<p>Bye</p>'
 		);
 	});
 
-	it('returns the stored HTML when the text is unchanged', () => {
-		const stored =
-			'<p>Hi <strong>{{user_name}}</strong>,</p><p><a href="{{gallery_url}}">View gallery</a></p>';
+	it('writes a token label and URL as typed, without escaping them again', () => {
+		expect(
+			htmlFromVisual(
+				'Go: [Tom &amp; Jo](https://example.com/?a=1&amp;b=2)',
+				'<p>Old</p>'
+			)
+		).toBe(
+			'<p>Go: <a href="https://example.com/?a=1&amp;b=2">Tom &amp; Jo</a></p>'
+		);
+	});
 
+	it('leaves text that is not a whole token as text', () => {
+		expect(
+			htmlFromVisual('See [docs] (later) and [x](a b)', '<p>Old</p>')
+		).toBe('<p>See [docs] (later) and [x](a b)</p>');
+	});
+
+	it.each([
+		['the invitation template', INVITATION],
+		[
+			'links and inline HTML',
+			"<p>Hi <strong>{{user_name}}</strong>,</p><p><A HREF='{{gallery_url}}'>View gallery</A></p>",
+		],
+	])('returns %s byte-identical when the text is unchanged', (_, stored) => {
 		expect(htmlFromVisual(visualText(stored), stored)).toBe(stored);
 	});
 });
@@ -121,6 +163,38 @@ describe('placeholdersIn', () => {
 
 	it('is empty without help', () => {
 		expect(placeholdersIn(undefined)).toEqual([]);
+	});
+});
+
+describe('visualPlaceholder', () => {
+	const invitation = [
+		'{{logo}}',
+		'{{gallery_name}}',
+		'{{gallery_link}}',
+		'{{intro_text}}',
+	];
+	const selection = ['{{gallery_title}}', '{{gallery_url}}'];
+
+	it.each([
+		[
+			'{{gallery_link}}',
+			invitation,
+			'[{{gallery_name}}]({{gallery_link}})',
+		],
+		['{{gallery_url}}', selection, '[{{gallery_title}}]({{gallery_url}})'],
+	])(
+		'gives the link chip %s a whole link token when its label placeholder is there',
+		(token, placeholders, inserted) => {
+			expect(visualPlaceholder(token, placeholders)).toBe(inserted);
+		}
+	);
+
+	it.each([
+		['a label placeholder', '{{gallery_name}}', invitation],
+		['a link without its label', '{{gallery_url}}', ['{{gallery_url}}']],
+		['a link with no label pair', '{{gallery_edit_url}}', selection],
+	])('gives %s as it is', (_, token, placeholders) => {
+		expect(visualPlaceholder(token, placeholders)).toBe(token);
 	});
 });
 
