@@ -1,5 +1,8 @@
 @use '../variables' as *;
 
+$device-preview-wraps: ".modula-takeover__preview-wrap--tablet, .modula-takeover__preview-wrap--mobile";
+$paper-preview-states: ".modula-takeover__live-preview-empty-state, .modula-gallery-takeover__live-preview-body--lightbox-preview";
+
 .modula-gallery-takeover__mount .modula-settings-editor__app {
 	display: flex;
 	flex-direction: column;
@@ -56,8 +59,27 @@
 		}
 	}
 
-	.modula-takeover__preview-wrap--tablet .modula-gallery-takeover__live-preview-body,
-	.modula-takeover__preview-wrap--mobile .modula-gallery-takeover__live-preview-body {
-		padding: $mod-space-18;
+	// Tablet and phone draw the gallery on the stage at the device width, as
+	// desktop does (the design has no paper around it). The empty state and
+	// the Lightbox preview keep the light device frame they are styled for.
+	// (Custom grid editing is desktop only.)
+	.modula-takeover__preview-card:has(:is(#{$device-preview-wraps}) .modula-gallery-takeover__live-preview):not(:has(#{$paper-preview-states})) {
+		background: transparent;
+		border-color: transparent;
+		box-shadow: none;
+	}
+
+	:is(#{$device-preview-wraps}) {
+		.modula-gallery-takeover__live-preview:not(:has(#{$paper-preview-states})) {
+			background: transparent;
+
+			.modula-gallery-takeover__live-preview-body {
+				padding: 0;
+			}
+		}
+
+		.modula-gallery-takeover__live-preview:has(#{$paper-preview-states}) .modula-gallery-takeover__live-preview-body {
+			padding: $mod-space-18;
+		}
 	}
 }

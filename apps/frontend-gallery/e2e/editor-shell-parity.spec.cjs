@@ -215,6 +215,7 @@ test('Editor shell parity: the device pill switches the preview viewport', async
 }) => {
 	await openEditor(page, gallery.editor, 'light');
 	const pill = page.getByRole('group', { name: 'Preview on' });
+	const card = page.locator(takeoverSelector('preview-card')).first();
 	const wrap = page.locator(takeoverSelector('preview-wrap')).first();
 	const viewports = [
 		{ name: 'Tablet preview', modifier: /preview-wrap--tablet/ },
@@ -237,8 +238,13 @@ test('Editor shell parity: the device pill switches the preview viewport', async
 		} else {
 			await expect(wrap).not.toHaveClass(/preview-wrap--(tablet|mobile)/);
 		}
-		// The frontend gallery still renders inside the frame.
+		// The frontend gallery still renders inside the frame, on the stage:
+		// no paper behind it on any device.
 		await expect(wrap.locator('.modula-gallery').first()).toBeVisible();
+		await expect(card).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await expect(
+			wrap.locator('.modula-gallery-takeover__live-preview')
+		).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 	}
 });
 
