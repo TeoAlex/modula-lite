@@ -80,10 +80,7 @@ class Settings_Schema_Exporter {
 					foreach ( array_slice( $schema_field['default'], 0, 3 ) as $d ) {
 						$defaults[] = is_numeric( $d ) ? (int) $d : 0;
 					}
-					while ( count( $defaults ) < 3 ) {
-						$defaults[] = 0;
-					}
-					$control['defaults'] = $defaults;
+					$control['defaults'] = array_pad( $defaults, 3, 0 );
 				}
 				return $control;
 			}
@@ -341,11 +338,13 @@ class Settings_Schema_Exporter {
 	 */
 	public static function write_json_file( $data, $path ) {
 		$flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
-		// json_encode (not wp_json_encode) so the generator runs under plain PHP CLI without WordPress.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- codegen runs under plain PHP CLI, without WordPress.
 		$encoded = json_encode( $data, $flags );
 		if ( false === $encoded ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI error message, never rendered as HTML.
 			throw new \RuntimeException( 'json_encode failed for ' . $path );
 		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- codegen runs under plain PHP CLI, without WP_Filesystem.
 		return false !== file_put_contents( $path, $encoded . "\n" );
 	}
 
@@ -423,7 +422,7 @@ class Settings_Schema_Exporter {
 			return true;
 		}
 		$keys = array_keys( $arr );
-		return $keys === range( 0, count( $arr ) - 1 );
+		return range( 0, count( $arr ) - 1 ) === $keys;
 	}
 
 	/**
@@ -439,17 +438,20 @@ class Settings_Schema_Exporter {
 
 		if ( is_string( $val ) ) {
 			if ( self::form_schema_path_is_translatable( $path ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- codegen runs under plain PHP CLI, without WordPress.
 				$enc = json_encode( $val, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 				if ( false === $enc ) {
 					$enc = '""';
 				}
 				return '__( ' . $enc . ", 'modula-best-grid-gallery' )";
 			}
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- codegen runs under plain PHP CLI, without WordPress.
 			$enc = json_encode( $val, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 			return false !== $enc ? $enc : '""';
 		}
 
 		if ( is_int( $val ) || is_float( $val ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- codegen runs under plain PHP CLI, without WordPress.
 			$enc = json_encode( $val );
 			return false !== $enc ? $enc : '0';
 		}
@@ -525,6 +527,7 @@ class Settings_Schema_Exporter {
 			"import { __ } from '@wordpress/i18n';\n\n" .
 			'export default ';
 		$footer = ";\n";
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- codegen runs under plain PHP CLI, without WP_Filesystem.
 		return false !== file_put_contents( $path, $header . $body . $footer );
 	}
 
@@ -546,6 +549,7 @@ class Settings_Schema_Exporter {
 			"import { __ } from '@wordpress/i18n';\n\n" .
 			'export default ';
 		$footer = ";\n";
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- codegen runs under plain PHP CLI, without WP_Filesystem.
 		return false !== file_put_contents( $path, $header . $body . $footer );
 	}
 
@@ -884,12 +888,15 @@ class Settings_Schema_Exporter {
 	public static function run( $root ) {
 		$root    = rtrim( $root, '/' );
 		$out_dir = $root . '/' . self::SETTINGS_EDITOR_GENERATED_RELATIVE;
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- codegen runs under plain PHP CLI, without WP_Filesystem.
 		if ( ! is_dir( $out_dir ) && ! mkdir( $out_dir, 0755, true ) && ! is_dir( $out_dir ) ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI error message, never rendered as HTML.
 			throw new \RuntimeException( 'Could not create directory: ' . $out_dir );
 		}
 
 		$doc = self::load_v2_document( $root );
 		// Deep copy so export-time filters never mutate Settings_Schema_Document's cached array.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- codegen runs under plain PHP CLI, without WordPress.
 		$encoded = json_encode( $doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		if ( false === $encoded ) {
 			throw new \RuntimeException( 'Could not encode v2 document for export (json_encode failed).' );
