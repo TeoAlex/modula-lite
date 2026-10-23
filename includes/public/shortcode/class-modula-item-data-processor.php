@@ -16,6 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Modula_Item_Data_Processor {
 
+	/**
+	 * Hover v2 free slots from this Y (% of the tile) can reach the collapsed
+	 * share button's band. Mirrors `HOVER_SLOT_SHARE_BAND_MIN_Y` in the
+	 * editor's `hoverSlotRails.js`.
+	 */
+	const HOVER_SHARE_BAND_MIN_Y = 60;
 
 	/**
 	 * Process item data through all transformation steps
@@ -675,6 +681,60 @@ class Modula_Item_Data_Processor {
 	}
 
 	/**
+	 * How many share-button widths a hover v2 free slot gives up while the
+	 * collapsed share button shows in the tile's bottom-right corner.
+	 *
+	 * Only slots in the lower part of the tile (`HOVER_SHARE_BAND_MIN_Y`) can
+	 * reach the button's band; higher slots keep their width. Centred copy narrows on both
+	 * sides, left-anchored copy on its right side. Right-anchored copy ends at
+	 * its x whatever its width, so narrowing would not move it; it keeps its
+	 * width (the presets' right slots sit high, at x 88, y 16–46).
+	 * Mirrored by `getSlotShareInset()` in the editor's `hoverSlotRails.js`.
+	 *
+	 * @param int $x Slot X position (0–100).
+	 * @param int $y Slot Y position (0–100).
+	 * @return int 0, 1 or 2.
+	 */
+	private function hover_slot_share_inset( $x, $y ) {
+		$x = (int) $x;
+		if ( (int) $y < self::HOVER_SHARE_BAND_MIN_Y || $x > 50 ) {
+			return 0;
+		}
+		return 50 === $x ? 2 : 1;
+	}
+
+	/**
+	 * Placement variables for the hover v2 free-slot text stack (`_hover-v2.scss`).
+	 *
+	 * The stack is one grid over the tile: each slot sits on its own row line,
+	 * and the gaps between the lines come from the slot heights in stack order.
+	 * CSS cannot sort, so the sorted heights and each slot's grid row are
+	 * computed here: `--modula-hover-row-y-{1,2,3}` (unitless % of the tile
+	 * height) and `--modula-hover-slot-row-{slot}` (2, 4 or 6; the odd rows are
+	 * the gaps). `--modula-hover-slot-share-inset-{slot}` is
+	 * `hover_slot_share_inset()`. Mirrored by
+	 * `buildHoverSlotStackStyleVars()` in the editor's `hoverSlotRails.js`.
+	 *
+	 * @param array<string, array{x: int, y: int}> $pos        Clamped slot positions.
+	 * @param string[]                             $slot_order Slot keys, top to bottom.
+	 * @return string Inline CSS declarations.
+	 */
+	private function hover_slot_stack_style( $pos, $slot_order ) {
+		$style = '';
+		foreach ( $slot_order as $i => $slot_key ) {
+			$style .= sprintf(
+				'--modula-hover-row-y-%1$d:%2$d;--modula-hover-slot-row-%3$s:%4$d;--modula-hover-slot-share-inset-%3$s:%5$d;',
+				$i + 1,
+				$pos[ $slot_key ]['y'],
+				$slot_key,
+				2 + ( 2 * $i ),
+				$this->hover_slot_share_inset( $pos[ $slot_key ]['x'], $pos[ $slot_key ]['y'] )
+			);
+		}
+		return $style;
+	}
+
+	/**
 	 * Process hover effects
 	 *
 	 * @param array $item_data Item data
@@ -839,7 +899,7 @@ class Modula_Item_Data_Processor {
 			$align_title,
 			$align_caption,
 			$align_social
-		);
+		) . $this->hover_slot_stack_style( $pos, $slot_order );
 		if ( isset( $item_data['item_attributes']['style'] ) && is_string( $item_data['item_attributes']['style'] ) && '' !== $item_data['item_attributes']['style'] ) {
 			$item_data['item_attributes']['style'] = rtrim( $item_data['item_attributes']['style'], ';' ) . ';' . $free;
 		} else {

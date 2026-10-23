@@ -108,3 +108,47 @@ export function buildHoverSlotRailStyleVars(positions) {
 	}
 	return style;
 }
+
+/** Slots from this Y (% of tile) can reach the share button's band. */
+export const HOVER_SLOT_SHARE_BAND_MIN_Y = 60;
+
+/**
+ * Share-button widths a slot gives up while the collapsed share button shows
+ * (PHP `hover_slot_share_inset`): centred copy narrows on both sides,
+ * left-anchored copy on its right side, right-anchored copy keeps its width.
+ *
+ * @param {number} x
+ * @param {number} y
+ * @return {0 | 1 | 2} Share-button widths to give up.
+ */
+export function getSlotShareInset(x, y) {
+	const side = getSlotAnchorSide(x);
+	if (Number(y) < HOVER_SLOT_SHARE_BAND_MIN_Y || side === 'right') {
+		return 0;
+	}
+	return side === 'center' ? 2 : 1;
+}
+
+/**
+ * Placement vars of the free-slot text grid (`_hover-v2.scss`), as PHP
+ * `hover_slot_stack_style` sets them: the row line heights in stack order,
+ * each slot's grid row and its share-button inset.
+ *
+ * @param {Record<string, { x: number, y: number }>} positions
+ * @param {Array<'title'|'caption'|'social'>}        slotOrder Top to bottom.
+ * @return {Record<string, string>} Inline style custom properties.
+ */
+export function buildHoverSlotStackStyleVars(positions, slotOrder) {
+	/** @type {Record<string, string>} */
+	const style = {};
+	slotOrder.forEach((slot, index) => {
+		const x = Number(positions?.[slot]?.x ?? 50);
+		const y = Number(positions?.[slot]?.y ?? 50);
+		style[`--modula-hover-row-y-${index + 1}`] = String(y);
+		style[`--modula-hover-slot-row-${slot}`] = String(2 + 2 * index);
+		style[`--modula-hover-slot-share-inset-${slot}`] = String(
+			getSlotShareInset(x, y)
+		);
+	});
+	return style;
+}

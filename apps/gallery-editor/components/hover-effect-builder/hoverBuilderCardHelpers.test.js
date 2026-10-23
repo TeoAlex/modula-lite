@@ -101,6 +101,35 @@ describe('buildPreviewHoverTile', () => {
 			'modula-hover-visibility--social--on-hover'
 		);
 	});
+
+	it('places the slots on the text grid top to bottom, as the PHP item processor does', () => {
+		const tile = buildPreviewHoverTile({
+			builder: {
+				slotPositions: {
+					title: { x: 12, y: 16 },
+					caption: { x: 50, y: 74 },
+					social: { x: 88, y: 30 },
+				},
+			},
+			hover: {},
+			captionBelowImage: false,
+		});
+
+		expect(tile.style).toEqual(
+			expect.objectContaining({
+				'--modula-hover-row-y-1': '16',
+				'--modula-hover-row-y-2': '30',
+				'--modula-hover-row-y-3': '74',
+				'--modula-hover-slot-row-title': '2',
+				'--modula-hover-slot-row-social': '4',
+				'--modula-hover-slot-row-caption': '6',
+				// Only the low slot gives way to the share button: centred, both sides.
+				'--modula-hover-slot-share-inset-title': '0',
+				'--modula-hover-slot-share-inset-social': '0',
+				'--modula-hover-slot-share-inset-caption': '2',
+			})
+		);
+	});
 });
 
 describe('readHoverDimInput', () => {

@@ -4,7 +4,10 @@ import {
 	readHoverBuilderKey,
 	SLOT_IDS,
 } from './hoverBuilderUtils';
-import { buildHoverSlotRailStyleVars } from './hoverSlotRails';
+import {
+	buildHoverSlotRailStyleVars,
+	buildHoverSlotStackStyleVars,
+} from './hoverSlotRails';
 import { formatHexColor, parseCssColor } from '../../utils/cssColorValue';
 
 /**
@@ -277,6 +280,7 @@ export function buildHoverBuilderItemStyle(args) {
 		'--modula-hover-enter-delay-caption': `${captionDelayMs + captionStaggerMs * slotOrderIndex('caption')}ms`,
 		'--modula-hover-enter-delay-social': `${socialDelayMs + socialStaggerMs * slotOrderIndex('social')}ms`,
 		...buildHoverSlotRailStyleVars(args.positions),
+		...buildHoverSlotStackStyleVars(args.positions, slotOrder),
 	};
 
 	if (args.dimOverlayOn) {
