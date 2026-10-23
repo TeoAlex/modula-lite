@@ -525,7 +525,6 @@ $hover-share-clearance: 58px;
 	grid-column: 1;
 	align-self: start;
 	justify-self: start;
-	pointer-events: auto;
 	box-sizing: border-box;
 	min-width: 0;
 	width: max-content;
@@ -579,8 +578,15 @@ $hover-share-clearance: 58px;
 /*
  * The social row is icons, not lines of text: it gets no height, so its icons
  * are centred on the row line (`align-content` centres the wrapped flex lines).
+ *
+ * The hover shell sits above the tile link (`index.scss`), so the title and
+ * caption keep the inherited `pointer-events: none`: a click on the text opens
+ * what the tile opens. The social row is the slots' only control and takes the
+ * pointer back here (`index.scss` re-enables only its links in this shell);
+ * a link inside the caption re-enables itself there too.
  */
 .modula .modula-items .modula-item.modula-hover-v2--free-slots .figc .modula-social {
+	pointer-events: auto;
 	align-content: center;
 	height: 0;
 	grid-row: var(--modula-hover-slot-row-social, 6);
@@ -725,7 +731,6 @@ $hover-scrim-fade: 1.5em;
 .modula .modula-items .modula-item.modula-hover-v2--free-slots.modula-hover-visibility--social--on-hover:hover .figc .modula-social,
 .modula .modula-items .modula-item.modula-hover-v2--free-slots.modula-hover-visibility--social--on-hover:focus-within:has(:focus-visible) .figc .modula-social {
 	opacity: 1;
-	pointer-events: auto;
 }
 
 .modula .modula-items .modula-item.modula-hover-v2--free-slots.modula-hover-visibility--title--always .figc .modula-title,
