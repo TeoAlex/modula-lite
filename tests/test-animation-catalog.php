@@ -43,6 +43,7 @@ function modula_is_compatible_pro() {
 }
 
 require dirname( __DIR__ ) . '/includes/v2/motion/class-animation-catalog.php';
+require dirname( __DIR__ ) . '/includes/v2/motion/class-motion-settings.php';
 require dirname( __DIR__ ) . '/includes/v2/abilities/class-hover-builder-policy.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-settings-schema-exporter.php';
 
@@ -84,13 +85,15 @@ modula_animation_catalog_assert_same(
 	array_keys( $modula_presets ),
 	'hover presets keep their stored ids and menu order'
 );
-modula_animation_catalog_assert_same( array(), Animation_Catalog::presets( 'entrance' ), 'no entrance presets yet (ticket 04)' );
-foreach ( $modula_presets as $modula_id => $modula_preset ) {
+modula_animation_catalog_assert_same( array( 'none' ), array_keys( Animation_Catalog::presets( 'entrance' ) ), 'the only entrance preset is None until ticket 04 adds the animated ones' );
+foreach ( $modula_catalog['presets'] as $modula_preset ) {
 	modula_animation_catalog_assert_same(
-		array( 'id', 'kind', 'label', 'description', 'galleryTypes', 'pro', 'recommendedFor', 'composition' ),
+		array( 'id', 'kind', 'label', 'description', 'galleryTypes', 'pro', 'composition' ),
 		array_keys( $modula_preset ),
-		"preset {$modula_id} declares id, kind, label, description, gallery types, Pro flag, recommended for and composition"
+		"{$modula_preset['kind']} preset {$modula_preset['id']} declares id, kind, label, description, gallery types, Pro flag and composition"
 	);
+}
+foreach ( $modula_presets as $modula_id => $modula_preset ) {
 	foreach ( $modula_catalog['primitives'] as $modula_kind => $modula_definition ) {
 		foreach ( $modula_definition['builderFields'] as $modula_field ) {
 			modula_animation_catalog_assert_same(
@@ -219,6 +222,9 @@ foreach ( $modula_catalog['menus'] as $modula_kind => $modula_menu ) {
 	modula_animation_catalog_assert_same( array(), $modula_unlisted, "every {$modula_kind} preset is in the menu or listed off-menu, so none is dropped silently" );
 	modula_animation_catalog_assert_same( array(), array_values( array_diff( $modula_menu['offMenu'], array_keys( $modula_kind_presets ) ) ), "every off-menu {$modula_kind} id exists in the catalog" );
 	modula_animation_catalog_assert_same( array(), array_values( array_diff( $modula_menu['hiddenForTypes'], $modula_types ) ), "{$modula_kind} menu hides only for real gallery types" );
+	modula_animation_catalog_assert_same( array(), array_values( array_diff( array_keys( $modula_menu['recommended'] ), $modula_types, array( Animation_Catalog::OTHER_TYPES ) ) ), "{$modula_kind} recommendations are keyed by real gallery types or others" );
+	modula_animation_catalog_assert_same( true, isset( $modula_menu['recommended'][ Animation_Catalog::OTHER_TYPES ] ), "{$modula_kind} recommendations cover every other gallery type" );
+	modula_animation_catalog_assert_same( array(), array_values( array_diff( $modula_menu['recommended'], $modula_listed ) ), "every recommended {$modula_kind} is a Motion menu entry" );
 }
 
 modula_animation_catalog_assert_same(
@@ -267,7 +273,16 @@ modula_animation_catalog_assert_same(
 	Animation_Catalog::menu( 'hover' ),
 	'the Hover menu lists the existing presets in design order under their short labels'
 );
-modula_animation_catalog_assert_same( array(), Animation_Catalog::menu( 'entrance' ), 'the Entrance menu lists only planned entries, so it is empty until the entrance presets exist' );
+modula_animation_catalog_assert_same(
+	array(
+		array(
+			'id'    => 'none',
+			'label' => 'None',
+		),
+	),
+	Animation_Catalog::menu( 'entrance' ),
+	'the Entrance menu lists None; the animated entrances are planned entries until ticket 04'
+);
 modula_animation_catalog_assert_same( array(), Animation_Catalog::menu( 'unknown' ), 'an unknown menu is empty' );
 modula_animation_catalog_assert_same( true, Animation_Catalog::menu_hidden_for_type( 'hover', 'story' ), 'the Hover menu is hidden for Story' );
 modula_animation_catalog_assert_same( true, Animation_Catalog::menu_hidden_for_type( 'hover', 'video' ), 'the Hover menu is hidden for Video' );

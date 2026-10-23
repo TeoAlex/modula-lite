@@ -2072,6 +2072,85 @@ return array(
 				'editorOmitFromSettingsSidebar' => true,
 			),
 		),
+		/*
+		 * The Motion tab's choices. Entrance and hover values come from the
+		 * animation catalog (Motion_Settings::choices): `auto` plays the
+		 * catalog's recommendation for the gallery type, `custom` the
+		 * gallery's own loading effects or hover builder. Galleries saved
+		 * before this group keep explicit values (Motion_Settings::with_existing_gallery_values).
+		 * `abilityReadOnly`: abilities read a key but cannot write it until the
+		 * runtime plays it (entrance and speed: ticket 04; hover: 03/05;
+		 * phones, widen, movePrints: 06). Drop the flag with that ticket.
+		 */
+		'motion'          =>
+		array(
+			'entrance'   =>
+			array(
+				'type'              => 'string',
+				'enum'              => \Modula\V2\Motion\Motion_Settings::choices( 'entrance' ),
+				'default'           => \Modula\V2\Motion\Motion_Settings::AUTO,
+				'editorLabel'       => 'Entrance',
+				'editorDescription' => 'How images appear as visitors scroll to them. Recommended follows the gallery type.',
+				'abilityReadOnly'   => true,
+			),
+			'speed'      =>
+			array(
+				'type'              => 'string',
+				'enum'              =>
+				array(
+					0 => 'slow',
+					1 => 'normal',
+					2 => 'fast',
+				),
+				'default'           => 'normal',
+				'editorLabel'       => 'Speed',
+				'editorDescription' => 'Pace of the entrance, and of hover motion where it applies.',
+				'enumOptionLabels'  =>
+				array(
+					'slow'   => 'Slow',
+					'normal' => 'Normal',
+					'fast'   => 'Fast',
+				),
+				'abilityReadOnly'   => true,
+			),
+			'hover'      =>
+			array(
+				'type'              => 'string',
+				'enum'              => \Modula\V2\Motion\Motion_Settings::choices( 'hover' ),
+				'default'           => \Modula\V2\Motion\Motion_Settings::AUTO,
+				'editorLabel'       => 'Hover',
+				'editorDescription' => 'What happens when a visitor points at an image. Recommended follows the gallery type; Custom is your own hover effect.',
+				'proEnhancements'   =>
+				array(
+					'base' => \Modula\V2\Motion\Animation_Catalog::pro_preset_ids( 'hover' ),
+				),
+				'abilityReadOnly'   => true,
+			),
+			'phones'     =>
+			array(
+				'type'              => 'boolean',
+				'default'           => true,
+				'editorLabel'       => 'Animate on phones',
+				'editorDescription' => 'When off, phones show the gallery without entrance or hover motion.',
+				'abilityReadOnly'   => true,
+			),
+			'widen'      =>
+			array(
+				'type'              => 'boolean',
+				'default'           => true,
+				'editorLabel'       => 'Widen on hover',
+				'editorDescription' => 'Justified galleries: the image under the pointer grows wider in its row.',
+				'abilityReadOnly'   => true,
+			),
+			'movePrints' =>
+			array(
+				'type'              => 'boolean',
+				'default'           => false,
+				'editorLabel'       => 'Visitors can move the prints',
+				'editorDescription' => 'Polaroid galleries: visitors can drag the prints around.',
+				'abilityReadOnly'   => true,
+			),
+		),
 		'interaction'     =>
 		array(
 			'respectReducedMotion' =>

@@ -8,6 +8,15 @@ import catalog from '../generated/modula-animation-catalog';
 /** Gallery types value meaning "every gallery type". */
 export const ALL_GALLERY_TYPES = 'all';
 
+/** Key of a menu's `recommended` table for every gallery type it does not list. */
+const OTHER_GALLERY_TYPES = 'others';
+
+/** Stored `motion.entrance` / `motion.hover`: the recommendation for the gallery type. */
+export const MOTION_AUTO = 'auto';
+
+/** Stored `motion.*`: the gallery's own loading effects or hover builder. */
+export const MOTION_CUSTOM = 'custom';
+
 /**
  * @typedef {Object} AnimationPrimitive
  * @property {string}         id              Stored id (a `hover.builder` value).
@@ -20,14 +29,13 @@ export const ALL_GALLERY_TYPES = 'all';
 
 /**
  * @typedef {Object} AnimationPreset
- * @property {string}             id             Stored id (`sourcePresetId`).
- * @property {'hover'|'entrance'} kind           Which Motion menu it belongs to.
- * @property {string}             label          Builder menu label.
- * @property {string}             description    One-line summary.
- * @property {'all'|string[]}     galleryTypes   Gallery types it supports.
- * @property {boolean}            pro            Locked in Lite.
- * @property {string[]}           recommendedFor Gallery types it is recommended for.
- * @property {Object}             composition    What applying it writes: `builder` (`hover.builder`) and `hover` (overlay colour and opacity).
+ * @property {string}             id           Stored id (`sourcePresetId`, `motion.*`).
+ * @property {'hover'|'entrance'} kind         Which Motion menu it belongs to.
+ * @property {string}             label        Builder menu label.
+ * @property {string}             description  One-line summary.
+ * @property {'all'|string[]}     galleryTypes Gallery types it supports.
+ * @property {boolean}            pro          Locked in Lite.
+ * @property {Object}             composition  What applying it writes: `builder` (`hover.builder`) and `hover` (overlay colour and opacity); empty for entrance None.
  */
 
 /**
@@ -58,6 +66,39 @@ export function getMotionMenu(kind) {
 	return items
 		.filter((item) => item.pending === undefined)
 		.map(({ id, label }) => ({ id, label }));
+}
+
+/**
+ * The preset the Motion menu recommends for a gallery type (its row of the
+ * `recommended` table, else the `others` row). It may still be pending.
+ *
+ * @param {'hover'|'entrance'} kind
+ * @param {string}             galleryType `general.type`.
+ * @return {string} Preset id; empty for an unknown menu.
+ */
+export function getMotionRecommendation(kind, galleryType) {
+	const table = catalog.menus[kind]?.recommended ?? {};
+	return table[galleryType] ?? table[OTHER_GALLERY_TYPES] ?? '';
+}
+
+/**
+ * What a stored Motion choice plays, as `Motion_Settings::resolve()` in PHP:
+ * an explicit value as stored; `auto` the recommendation, or `custom` while
+ * the recommended preset is still pending.
+ *
+ * @param {'hover'|'entrance'} kind
+ * @param {string}             choice      Stored `motion.{kind}`.
+ * @param {string}             galleryType `general.type`.
+ * @return {string} A catalog preset id or `custom`.
+ */
+export function resolveMotionChoice(kind, choice, galleryType) {
+	if (choice !== MOTION_AUTO) {
+		return choice;
+	}
+	const recommended = getMotionRecommendation(kind, galleryType);
+	return getAnimationPresets(kind).some((preset) => preset.id === recommended)
+		? recommended
+		: MOTION_CUSTOM;
 }
 
 /**

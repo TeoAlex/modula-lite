@@ -19,10 +19,14 @@
  *   holds what applying the preset writes: `builder` is `hover.builder`
  *   (without `sourcePresetId`), `hover` the overlay keys beside it. Order is
  *   the builder's preset menu order. Stored `sourcePresetId` values are these
- *   ids, so an id never changes.
+ *   ids, so an id never changes. Stored `motion.entrance` / `motion.hover`
+ *   values are these ids too; entrance `none` has an empty composition.
  * - menus: the curated Motion menus. An item with `pending` is a planned
  *   preset (the value names the ticket that adds it); the menu skips it until
  *   the preset exists, and its `pending` key goes when it lands.
+ *   `recommended` maps a gallery type (`others`: every type not listed) to
+ *   the preset `motion.{kind} = auto` plays for it; Motion_Settings::resolve()
+ *   reads it. A pending id there resolves to `custom` until it lands.
  *
  * @package Modula
  */
@@ -85,14 +89,13 @@ $modula_preset_slots = static function ( int $title_x, int $title_y, int $captio
  */
 $modula_hover_preset = static function ( string $id, string $label, string $description, bool $pro, array $look, array $timing, array $slots, string $hover_color, int $hover_opacity ): array {
 	return array(
-		'id'             => $id,
-		'kind'           => 'hover',
-		'label'          => $label,
-		'description'    => $description,
-		'galleryTypes'   => Animation_Catalog::ALL_TYPES,
-		'pro'            => $pro,
-		'recommendedFor' => array(),
-		'composition'    => array(
+		'id'           => $id,
+		'kind'         => 'hover',
+		'label'        => $label,
+		'description'  => $description,
+		'galleryTypes' => Animation_Catalog::ALL_TYPES,
+		'pro'          => $pro,
+		'composition'  => array(
 			'builder' => array_merge(
 				array(
 					'cardTreatment'     => $look['cardTreatment'],
@@ -404,6 +407,16 @@ return array(
 			'rgba(0,0,0,.42)',
 			42
 		),
+		// Images just appear. Galleries without a loading effect keep this.
+		array(
+			'id'           => 'none',
+			'kind'         => 'entrance',
+			'label'        => 'None',
+			'description'  => 'Images appear without an entrance animation.',
+			'galleryTypes' => Animation_Catalog::ALL_TYPES,
+			'pro'          => false,
+			'composition'  => array(),
+		),
 	),
 	/*
 	 * The Motion tab menus, in the design's order. Labels are the design's
@@ -488,14 +501,29 @@ return array(
 				),
 			),
 			'offMenu'        => array( 'none-with-captions', 'portfolio-lift', 'soft-zoom-stack', 'accessible-no-motion' ),
+			'recommended'    => array(
+				'grid'                         => 'zoom',
+				'justified-grid'               => 'zoom',
+				'fit-grid'                     => 'spot',
+				'uniform-grid'                 => 'tilt',
+				'polaroid'                     => 'none',
+				'story'                        => 'none',
+				'slider'                       => 'none',
+				'creative-gallery'             => 'lift',
+				'bnb'                          => 'zoom',
+				'custom-grid'                  => 'pan',
+				'video'                        => 'none',
+				'showcase'                     => 'none',
+				'parallax-masonry'             => 'zoom',
+				Animation_Catalog::OTHER_TYPES => 'zoom',
+			),
 		),
 		'entrance' => array(
 			'hiddenForTypes' => array(),
 			'items'          => array(
 				array(
-					'id'      => 'none',
-					'label'   => 'None',
-					'pending' => '04',
+					'id'    => 'none',
+					'label' => 'None',
 				),
 				array(
 					'id'      => 'rise',
@@ -549,6 +577,22 @@ return array(
 				),
 			),
 			'offMenu'        => array(),
+			'recommended'    => array(
+				'grid'                         => 'develop',
+				'justified-grid'               => 'sweep',
+				'fit-grid'                     => 'darkroom',
+				'uniform-grid'                 => 'flip',
+				'polaroid'                     => 'drop',
+				'story'                        => 'rise',
+				'slider'                       => 'curtain',
+				'creative-gallery'             => 'deal',
+				'bnb'                          => 'curtain',
+				'custom-grid'                  => 'aperture',
+				'video'                        => 'letterbox',
+				'showcase'                     => 'deal',
+				'parallax-masonry'             => 'sweep',
+				Animation_Catalog::OTHER_TYPES => 'rise',
+			),
 		),
 	),
 );

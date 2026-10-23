@@ -352,6 +352,13 @@ export const SETTING_KEYS_WITHOUT_HOME = [
 	'lightbox.keyboard',
 	'lightbox.touch',
 	'lightbox.wheel',
+	// Stored since Motion ticket 02; the Motion tab picker (ticket 03) gives them homes.
+	'motion.entrance',
+	'motion.hover',
+	'motion.movePrints',
+	'motion.phones',
+	'motion.speed',
+	'motion.widen',
 	'social.enableSocial',
 	'video.useCustomIcon',
 	'watermark.watermarkImageDimensionHeight',

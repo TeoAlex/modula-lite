@@ -47,13 +47,7 @@ final class Hover_Builder_Policy {
 	 * @return array<int,string>
 	 */
 	public static function free_ids(): array {
-		$free = array();
-		foreach ( Animation_Catalog::presets( 'hover' ) as $id => $preset ) {
-			if ( true !== $preset['pro'] ) {
-				$free[] = $id;
-			}
-		}
-		return $free;
+		return array_values( array_diff( array_keys( Animation_Catalog::presets( 'hover' ) ), Animation_Catalog::pro_preset_ids( 'hover' ) ) );
 	}
 
 	/**
@@ -86,13 +80,28 @@ final class Hover_Builder_Policy {
 	}
 
 	public static function matching_preset_id( array $builder ): string {
-		$current = self::fingerprint( $builder );
-		foreach ( self::presets() as $id => $preset ) {
-			if ( $current === self::fingerprint( $preset ) ) {
-				return $id;
-			}
-		}
-		return '';
+		return self::preset_id_with_fingerprint( $builder, array( __CLASS__, 'fingerprint' ) );
+	}
+
+	/**
+	 * The catalog preset a builder plays, as the Motion hover choice sees it:
+	 * `dimOverlay` is left out, because Darken on hover owns it.
+	 *
+	 * @param array<string,mixed> $builder `hover.builder`.
+	 * @return string Preset id, or '' when the builder is the owner's own.
+	 */
+	public static function matching_motion_preset_id( array $builder ): string {
+		return self::preset_id_with_fingerprint( $builder, array( __CLASS__, 'motion_fingerprint' ) );
+	}
+
+	/**
+	 * Whether two builders play the same hover, ignoring `dimOverlay` (Darken on hover).
+	 *
+	 * @param array<string,mixed> $a `hover.builder`.
+	 * @param array<string,mixed> $b `hover.builder`.
+	 */
+	public static function same_motion( array $a, array $b ): bool {
+		return self::motion_fingerprint( $a ) === self::motion_fingerprint( $b );
 	}
 
 	/**
@@ -137,7 +146,7 @@ final class Hover_Builder_Policy {
 			'cardTreatment'          => $enter( $builder['cardTreatment'] ?? null, 'none' ),
 			'graphicElement'         => $enter( $builder['graphicElement'] ?? null, 'none' ),
 			'graphicVisibility'      => ( isset( $builder['graphicVisibility'] ) && 'always' === $builder['graphicVisibility'] ) ? 'always' : 'on-hover',
-			'dimOverlay'             => true === $builder['dimOverlay'] || 1 === $builder['dimOverlay'] || '1' === ( $builder['dimOverlay'] ?? null ),
+			'dimOverlay'             => in_array( $builder['dimOverlay'] ?? null, array( true, 1, '1' ), true ),
 			'titleEnter'             => $enter( $builder['titleEnter'] ?? null, 'fade' ),
 			'captionEnter'           => $enter( $builder['captionEnter'] ?? null, 'fade' ),
 			'socialEnter'            => $enter( $builder['socialEnter'] ?? null, 'fade' ),
@@ -170,6 +179,30 @@ final class Hover_Builder_Policy {
 				),
 			),
 		);
+	}
+
+	/**
+	 * @param array<string,mixed> $builder     `hover.builder`.
+	 * @param callable            $fingerprint Builder → comparable array.
+	 * @return string The first catalog preset with the builder's fingerprint, or ''.
+	 */
+	private static function preset_id_with_fingerprint( array $builder, callable $fingerprint ): string {
+		$current = $fingerprint( $builder );
+		foreach ( self::presets() as $id => $preset ) {
+			if ( $fingerprint( $preset ) === $current ) {
+				return $id;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	private static function motion_fingerprint( array $builder ): array {
+		$fingerprint = self::fingerprint( $builder );
+		unset( $fingerprint['dimOverlay'] );
+		return $fingerprint;
 	}
 
 	/**

@@ -1,0 +1,140 @@
+<?php
+/**
+ * The stored Motion choices (`motion.entrance`, `motion.hover`): their allowed
+ * values, how `auto` resolves per gallery type, and how galleries saved before
+ * the Motion settings keep what they play.
+ *
+ * @package Modula
+ */
+
+namespace Modula\V2\Motion;
+
+use Modula\V2\Abilities\Hover_Builder_Policy;
+use Modula\V2\Settings\Sanitizer;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * A choice is `auto` (the catalog's recommendation for the gallery type), a
+ * catalog preset id, or `custom`: the gallery's own composition, which is
+ * `hover.builder` for hover and the loading effects (`loadingEffects.*`) for
+ * the entrance.
+ */
+final class Motion_Settings {
+	public const AUTO   = 'auto';
+	public const CUSTOM = 'custom';
+
+	/**
+	 * What a gallery saved before the Motion settings played, beyond its
+	 * entrance and hover: normal pace, motion on phones, no Justified
+	 * widening (it never had one) and prints that stay put.
+	 */
+	private const EXISTING_GALLERY_VALUES = array(
+		'speed'      => 'normal',
+		'phones'     => true,
+		'widen'      => false,
+		'movePrints' => false,
+	);
+
+	/**
+	 * Allowed values of `motion.{kind}`: `auto`, the catalog's presets of that
+	 * kind in catalog order, then `custom`.
+	 *
+	 * @param string $kind `entrance` or `hover`.
+	 * @return array<int,string>
+	 */
+	public static function choices( string $kind ): array {
+		return array_merge(
+			array( self::AUTO ),
+			array_keys( Animation_Catalog::presets( $kind ) ),
+			array( self::CUSTOM )
+		);
+	}
+
+	/**
+	 * What a stored choice plays: an explicit value as stored; `auto` the
+	 * catalog's recommendation for the gallery type. A recommendation whose
+	 * preset a later ticket still adds plays `custom` meanwhile, which is
+	 * what the gallery played before the Motion settings.
+	 *
+	 * @param string $kind         `entrance` or `hover`.
+	 * @param string $choice       Stored `motion.{kind}`.
+	 * @param string $gallery_type `general.type`.
+	 * @return string A catalog preset id or `custom`.
+	 */
+	public static function resolve( string $kind, string $choice, string $gallery_type ): string {
+		if ( self::AUTO !== $choice ) {
+			return $choice;
+		}
+		$recommended = Animation_Catalog::recommended( $kind, $gallery_type );
+		return isset( Animation_Catalog::presets( $kind )[ $recommended ] ) ? $recommended : self::CUSTOM;
+	}
+
+	/**
+	 * Fill the `motion` keys a gallery saved before the Motion settings lacks,
+	 * with explicit values that play what it played: its loading effects and
+	 * hover builder, motion on phones, no widening and fixed prints. Stored
+	 * motion values are kept. New galleries get the schema defaults (`auto`)
+	 * from their create path instead.
+	 *
+	 * @param array<string,mixed> $grouped Grouped settings.
+	 * @return array<string,mixed> The same settings with every `motion` key set.
+	 */
+	public static function with_existing_gallery_values( array $grouped ): array {
+		$motion = isset( $grouped['motion'] ) && is_array( $grouped['motion'] ) ? $grouped['motion'] : array();
+		if ( ! array_key_exists( 'entrance', $motion ) ) {
+			$motion['entrance'] = self::entrance_choice_for_loading_effects( $grouped['loadingEffects'] ?? array() );
+		}
+		if ( ! array_key_exists( 'hover', $motion ) ) {
+			$builder         = $grouped['hover']['builder'] ?? null;
+			$motion['hover'] = is_array( $builder ) ? self::hover_choice_for_builder( $builder ) : self::CUSTOM;
+		}
+		$grouped['motion'] = $motion + self::EXISTING_GALLERY_VALUES;
+		return $grouped;
+	}
+
+	/**
+	 * A settings patch that changes what `hover.builder` plays, without naming
+	 * `motion.hover`, also sets the hover choice from the new builder (today's
+	 * preset menu, Customize, Zoom on hover and ability writes all write the
+	 * builder). `dimOverlay` alone never counts: Darken on hover writes it.
+	 *
+	 * @param array<string,mixed> $existing Stored grouped settings.
+	 * @param array<string,mixed> $incoming Grouped patch.
+	 * @return array<string,mixed> The patch, with `motion.hover` when the builder changed.
+	 */
+	public static function with_hover_choice_from_builder_write( array $existing, array $incoming ): array {
+		$builder = $incoming['hover']['builder'] ?? null;
+		if ( ! is_array( $builder ) || isset( $incoming['motion']['hover'] ) ) {
+			return $incoming;
+		}
+		$stored = $existing['hover']['builder'] ?? null;
+		if ( is_array( $stored ) && Hover_Builder_Policy::same_motion( $stored, $builder ) ) {
+			return $incoming;
+		}
+		$incoming['motion']['hover'] = self::hover_choice_for_builder( $builder );
+		return $incoming;
+	}
+
+	/**
+	 * The hover choice a builder stands for: the catalog preset it plays, else `custom`.
+	 *
+	 * @param array<string,mixed> $builder `hover.builder`.
+	 */
+	public static function hover_choice_for_builder( array $builder ): string {
+		$preset = Hover_Builder_Policy::matching_motion_preset_id( $builder );
+		return '' !== $preset ? $preset : self::CUSTOM;
+	}
+
+	/**
+	 * @param mixed $loading `loadingEffects` group.
+	 * @return string `custom` when a loading effect is on, else `none`.
+	 */
+	private static function entrance_choice_for_loading_effects( $loading ): string {
+		$loading = is_array( $loading ) ? $loading : array();
+		// Classic galleries stored only the values; the sanitizer's rule derives the flags.
+		Sanitizer::hydrate_loading_effects_enables( $loading );
+		$on = ! empty( $loading['enableScale'] ) || ! empty( $loading['enableRotate'] ) || ! empty( $loading['enableSlide'] );
+		return $on ? self::CUSTOM : 'none';
+	}
+}

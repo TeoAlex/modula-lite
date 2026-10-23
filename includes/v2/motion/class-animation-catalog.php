@@ -22,6 +22,12 @@ final class Animation_Catalog {
 	public const ALL_TYPES = 'all';
 
 	/**
+	 * Key of a menu's `recommended` table that covers every gallery type the
+	 * table does not list.
+	 */
+	public const OTHER_TYPES = 'others';
+
+	/**
 	 * @var array<string,mixed>|null
 	 */
 	private static $data = null;
@@ -85,6 +91,20 @@ final class Animation_Catalog {
 	}
 
 	/**
+	 * @param string $kind Preset kind.
+	 * @return array<int,string> Ids of the kind's presets that need Compatible Pro, in catalog order.
+	 */
+	public static function pro_preset_ids( string $kind ): array {
+		$pro = array();
+		foreach ( self::presets( $kind ) as $id => $preset ) {
+			if ( true === $preset['pro'] ) {
+				$pro[] = $id;
+			}
+		}
+		return $pro;
+	}
+
+	/**
 	 * The curated Motion menu for a kind: the entries that exist in the
 	 * catalog today, in menu order. Entries a later ticket still has to add
 	 * (`pending`) are left out.
@@ -105,6 +125,20 @@ final class Animation_Catalog {
 			);
 		}
 		return $menu;
+	}
+
+	/**
+	 * The preset the Motion menu recommends for a gallery type: its row in the
+	 * menu's `recommended` table, else the `others` row. The id may still be
+	 * a planned (pending) entry.
+	 *
+	 * @param string $kind         `hover` or `entrance`.
+	 * @param string $gallery_type `general.type`.
+	 * @return string Preset id; empty for an unknown menu.
+	 */
+	public static function recommended( string $kind, string $gallery_type ): string {
+		$table = self::data()['menus'][ $kind ]['recommended'] ?? array();
+		return $table[ $gallery_type ] ?? $table[ self::OTHER_TYPES ] ?? '';
 	}
 
 	/**

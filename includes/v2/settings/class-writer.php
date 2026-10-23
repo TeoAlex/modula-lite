@@ -9,6 +9,7 @@ namespace Modula\V2\Settings;
 
 use Modula\V2\Meta_Sync;
 use Modula\V2\Freeform_Catalog;
+use Modula\V2\Motion\Motion_Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -105,6 +106,7 @@ class Writer {
 		$existing = $preserve_unrequested
 			? ( json_decode( (string) get_post_meta( $id, Meta_Sync::SETTINGS_V2_META_KEY, true ), true ) ?: array() )
 			: Meta_Sync::get_settings_v2( $id );
+		$incoming  = Motion_Settings::with_hover_choice_from_builder_write( $existing, $incoming );
 		$merged    = self::merge_grouped_settings( $existing, $incoming );
 		$sanitized = Sanitizer::sanitize_grouped( $merged );
 		if ( $preserve_unrequested ) {

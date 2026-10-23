@@ -10,6 +10,8 @@
 
 namespace Modula\V2\Settings;
 
+use Modula\V2\Motion\Motion_Settings;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -195,7 +197,8 @@ class Adapter {
 			$grouped['loadingEffects'] = array();
 		}
 		Sanitizer::hydrate_loading_effects_enables( $grouped['loadingEffects'] );
-		return $grouped;
+		// Classic settings saved before the Motion settings keep what they play.
+		return Motion_Settings::with_existing_gallery_values( $grouped );
 	}
 
 	/**
