@@ -1,7 +1,8 @@
 <?php
 /**
  * Read side of the animation catalog (data/animation-catalog.php): the hover
- * builder primitives, the built-in presets and the curated Motion menus.
+ * builder primitives, the entrance motions, the built-in presets and the
+ * curated Motion menus.
  *
  * @package Modula
  */
@@ -13,7 +14,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Settings schema enums, the sanitizer, the hover builder policy and the
  * frontend read the catalog through this class. The editor reads the same
- * data from the generated `modula-animation-catalog.js`.
+ * data from the generated `modula-animation-catalog.js`, and the gallery
+ * runtime (visitor and preview) its `runtime_data()` projection.
  */
 final class Animation_Catalog {
 	/**
@@ -35,7 +37,7 @@ final class Animation_Catalog {
 	/**
 	 * The whole catalog, as data/animation-catalog.php declares it.
 	 *
-	 * @return array{primitives:array<string,array{builderFields:array<int,string>,items:array<int,array<string,mixed>>}>,presets:array<int,array<string,mixed>>,menus:array<string,array<string,mixed>>}
+	 * @return array{primitives:array<string,array{builderFields:array<int,string>,items:array<int,array<string,mixed>>}>,speeds:array<string,float>,presets:array<int,array<string,mixed>>,menus:array<string,array<string,mixed>>}
 	 */
 	public static function data(): array {
 		if ( null === self::$data ) {
@@ -45,7 +47,46 @@ final class Animation_Catalog {
 	}
 
 	/**
-	 * @param string $kind Primitive kind: `card`, `graphic` or `layer`.
+	 * @return array<string,float> The Motion speed's scale on entrance durations and delays, keyed by `motion.speed`.
+	 */
+	public static function speeds(): array {
+		return self::data()['speeds'];
+	}
+
+	/**
+	 * What the gallery runtime (apps/gallery-shared) needs to play a stored
+	 * Motion choice, without labels: the preset ids and recommendations that
+	 * resolve a choice, the entrance tracks each entrance preset plays, and
+	 * the speeds. Written to apps/gallery-shared/motion/modula-motion-runtime.json
+	 * for the visitor and preview bundles.
+	 *
+	 * @return array{presetIds:array<string,array<int,string>>,recommended:array<string,array<string,string>>,entrances:array<string,array<int,array<string,mixed>>>,speeds:array<string,float>}
+	 */
+	public static function runtime_data(): array {
+		$motions   = array_column( self::primitives( 'entrance' ), 'tracks', 'id' );
+		$entrances = array();
+		foreach ( self::presets( 'entrance' ) as $id => $preset ) {
+			$motion = $preset['composition']['entrance'] ?? '';
+			if ( isset( $motions[ $motion ] ) ) {
+				$entrances[ $id ] = $motions[ $motion ];
+			}
+		}
+		$preset_ids  = array();
+		$recommended = array();
+		foreach ( array_keys( self::data()['menus'] ) as $kind ) {
+			$preset_ids[ $kind ]  = array_keys( self::presets( $kind ) );
+			$recommended[ $kind ] = self::data()['menus'][ $kind ]['recommended'];
+		}
+		return array(
+			'presetIds'   => $preset_ids,
+			'recommended' => $recommended,
+			'entrances'   => $entrances,
+			'speeds'      => self::speeds(),
+		);
+	}
+
+	/**
+	 * @param string $kind Primitive kind: `card`, `graphic`, `layer` or `entrance`.
 	 * @return array<int,array<string,mixed>> The kind's primitives in menu order; empty for an unknown kind.
 	 */
 	public static function primitives( string $kind ): array {
@@ -77,7 +118,7 @@ final class Animation_Catalog {
 	}
 
 	/**
-	 * @param string $kind Preset kind: `hover` (or `entrance`, once the catalog has them).
+	 * @param string $kind Preset kind: `hover` or `entrance`.
 	 * @return array<string,array<string,mixed>> Presets keyed by id, in catalog order.
 	 */
 	public static function presets( string $kind ): array {

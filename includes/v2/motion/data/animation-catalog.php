@@ -15,6 +15,19 @@
  *   come from here. The runtime turns an id into a class
  *   (`modula-hover-card--{id}`, `modula-hover-enter--{layer}--{id}`, …) that
  *   _hover-v2.scss and the builder preview stylesheet style.
+ * - primitives.entrance: motions played once per item as it enters view
+ *   (`triggers`: `in-view`). Unlike the hover kinds, their look is data that
+ *   the runtime interprets (apps/gallery-shared/motion/playEntrance.js), so a
+ *   new entrance needs no code. Each track animates the `tile` (the item) or
+ *   its `image` with Web Animations `keyframes`; `alternate` swaps in other
+ *   keyframes on odd rows or odd items. `durationMs` and `delayMs` are sums:
+ *   `base` plus a factor per item variable (`index` in reading order, `row`,
+ *   `col`, `distance` in px from the centre of the items entering together).
+ *   Keyframe strings may name per-item values: {dx} {dy} (px from the item
+ *   to that centre), {scatter} (a tilt between -15 and 14 deg), {fit} (the
+ *   scale that fits the longest side in 200px) and {stack} (a z-index, the
+ *   first item on top). `easing` defaults to the runtime's.
+ * - speeds: the Motion speed's scale on every entrance duration and delay.
  * - presets: named compositions in the builder's own format. `composition`
  *   holds what applying the preset writes: `builder` is `hover.builder`
  *   (without `sourcePresetId`), `hover` the overlay keys beside it. Order is
@@ -83,6 +96,44 @@ $modula_preset_slots = static function ( int $title_x, int $title_y, int $captio
 	);
 };
 
+$modula_entrance_motion = static function ( string $id, string $label, array $tracks ): array {
+	return array(
+		'id'              => $id,
+		'label'           => $label,
+		'triggers'        => array( 'in-view' ),
+		'scalesWithSpeed' => true,
+		'galleryTypes'    => Animation_Catalog::ALL_TYPES,
+		'pro'             => false,
+		'tracks'          => $tracks,
+	);
+};
+
+// The image settles from a zoom while its tile reveals it.
+$modula_image_settle = static function ( string $from, int $duration_ms, array $delay_ms ): array {
+	return array(
+		'target'     => 'image',
+		'keyframes'  => array(
+			array( 'transform' => $from ),
+			array( 'transform' => 'none' ),
+		),
+		'durationMs' => array( 'base' => $duration_ms ),
+		'delayMs'    => $delay_ms,
+	);
+};
+
+// An entrance preset plays the entrance motion of the same id.
+$modula_entrance_preset = static function ( string $id, string $label, string $description ): array {
+	return array(
+		'id'           => $id,
+		'kind'         => 'entrance',
+		'label'        => $label,
+		'description'  => $description,
+		'galleryTypes' => Animation_Catalog::ALL_TYPES,
+		'pro'          => false,
+		'composition'  => array( 'entrance' => $id ),
+	);
+};
+
 /*
  * A hover preset. `$look` holds cardTreatment, dimOverlay, the three
  * *Enter ids and one `visibility` for the three layers.
@@ -122,7 +173,7 @@ $modula_hover_preset = static function ( string $id, string $label, string $desc
 
 return array(
 	'primitives' => array(
-		'card'    => array(
+		'card'     => array(
 			'builderFields' => array( 'cardTreatment' ),
 			'items'         => array(
 				$modula_hover_primitive( 'none', 'None', false ),
@@ -132,7 +183,7 @@ return array(
 			),
 		),
 		// Frame and diamond fade in on a fixed 220ms, outside the builder timings.
-		'graphic' => array(
+		'graphic'  => array(
 			'builderFields' => array( 'graphicElement' ),
 			'items'         => array(
 				$modula_hover_primitive( 'none', 'None', false ),
@@ -140,7 +191,7 @@ return array(
 				$modula_hover_primitive( 'diamond', 'Diamond', false ),
 			),
 		),
-		'layer'   => array(
+		'layer'    => array(
 			'builderFields' => array( 'titleEnter', 'captionEnter', 'socialEnter' ),
 			'items'         => array(
 				$modula_hover_primitive( 'none', 'None', false ),
@@ -153,6 +204,305 @@ return array(
 				$modula_hover_primitive( 'scale', 'Scale in', true ),
 			),
 		),
+		// Keyframes, easing and timings from the design's entrance preview.
+		'entrance' => array(
+			'builderFields' => array(),
+			'items'         => array(
+				$modula_entrance_motion(
+					'rise',
+					'Rise',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array(
+									'opacity'   => 0,
+									'transform' => 'translateY(40px) scale(.96)',
+								),
+								array(
+									'opacity'   => 1,
+									'transform' => 'none',
+								),
+							),
+							'durationMs' => array( 'base' => 800 ),
+							'delayMs'    => array( 'index' => 80 ),
+						),
+					)
+				),
+				$modula_entrance_motion(
+					'develop',
+					'Develop',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array( 'clipPath' => 'inset(100% 0 0 0)' ),
+								array( 'clipPath' => 'inset(0 0 0 0)' ),
+							),
+							'durationMs' => array( 'base' => 1000 ),
+							'delayMs'    => array(
+								'col' => 140,
+								'row' => 240,
+							),
+							'easing'     => 'cubic-bezier(.7,0,.2,1)',
+						),
+						$modula_image_settle(
+							'scale(1.3)',
+							1500,
+							array(
+								'col' => 140,
+								'row' => 240,
+							)
+						),
+					)
+				),
+				$modula_entrance_motion(
+					'sweep',
+					'Sweep',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array(
+									'transform' => 'translateX(-90px)',
+									'opacity'   => 0,
+									'clipPath'  => 'inset(0 100% 0 0)',
+								),
+								array(
+									'transform' => 'none',
+									'opacity'   => 1,
+									'clipPath'  => 'inset(0 0 0 0)',
+								),
+							),
+							// Odd rows sweep in from the other side.
+							'alternate'  => array(
+								'by'        => 'row',
+								'keyframes' => array(
+									array(
+										'transform' => 'translateX(90px)',
+										'opacity'   => 0,
+										'clipPath'  => 'inset(0 0 0 100%)',
+									),
+									array(
+										'transform' => 'none',
+										'opacity'   => 1,
+										'clipPath'  => 'inset(0 0 0 0)',
+									),
+								),
+							),
+							'durationMs' => array( 'base' => 1100 ),
+							'delayMs'    => array(
+								'row' => 180,
+								'col' => 50,
+							),
+							'easing'     => 'cubic-bezier(.65,0,.2,1)',
+						),
+						$modula_image_settle(
+							'scale(1.25)',
+							1500,
+							array(
+								'row' => 180,
+								'col' => 50,
+							)
+						),
+					)
+				),
+				$modula_entrance_motion(
+					'darkroom',
+					'Darkroom',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array(
+									'filter'    => 'brightness(0) blur(14px)',
+									'transform' => 'scale(1.06)',
+								),
+								array(
+									'filter'    => 'brightness(1) blur(0)',
+									'transform' => 'none',
+								),
+							),
+							'durationMs' => array( 'base' => 1300 ),
+							'delayMs'    => array( 'index' => 150 ),
+							'easing'     => 'cubic-bezier(.4,0,.2,1)',
+						),
+					)
+				),
+				$modula_entrance_motion(
+					'flip',
+					'Flip wave',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array(
+									'transform' => 'perspective(900px) rotateY(-90deg)',
+									'opacity'   => 0,
+								),
+								array(
+									'opacity' => 1,
+									'offset'  => 0.35,
+								),
+								array(
+									'transform' => 'perspective(900px) rotateY(0)',
+									'opacity'   => 1,
+								),
+							),
+							'durationMs' => array( 'base' => 900 ),
+							'delayMs'    => array(
+								'row' => 110,
+								'col' => 110,
+							),
+							'easing'     => 'cubic-bezier(.3,1.3,.5,1)',
+						),
+					)
+				),
+				$modula_entrance_motion(
+					'drop',
+					'Drop and develop',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array( 'transform' => 'translateY(-760px) rotate(-26deg)' ),
+								array( 'transform' => 'none' ),
+							),
+							// Odd prints fall tilted the other way.
+							'alternate'  => array(
+								'by'        => 'index',
+								'keyframes' => array(
+									array( 'transform' => 'translateY(-760px) rotate(26deg)' ),
+									array( 'transform' => 'none' ),
+								),
+							),
+							'durationMs' => array( 'base' => 950 ),
+							'delayMs'    => array( 'index' => 100 ),
+							'easing'     => 'cubic-bezier(.34,1.45,.55,1)',
+						),
+						// The print develops after it lands.
+						array(
+							'target'     => 'image',
+							'keyframes'  => array(
+								array( 'filter' => 'sepia(1) brightness(2.3) contrast(.3) saturate(0) blur(3px)' ),
+								array(
+									'filter' => 'sepia(.6) brightness(1.4) contrast(.7) saturate(.4) blur(1px)',
+									'offset' => 0.45,
+								),
+								array( 'filter' => 'none' ),
+							),
+							'durationMs' => array( 'base' => 2400 ),
+							'delayMs'    => array(
+								'base'  => 700,
+								'index' => 100,
+							),
+							'easing'     => 'ease-out',
+						),
+					)
+				),
+				$modula_entrance_motion(
+					'deal',
+					'Deal the deck',
+					array(
+						// Every card starts stacked at the centre, then is dealt to its place.
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array(
+									'transform' => 'translate({dx}px, {dy}px) rotate({scatter}deg) scale({fit})',
+									'zIndex'    => '{stack}',
+								),
+								array(
+									'transform' => 'translate({dx}px, {dy}px) rotate({scatter}deg) scale({fit})',
+									'zIndex'    => '{stack}',
+									'offset'    => 0.3,
+								),
+								array(
+									'transform' => 'none',
+									'zIndex'    => '1',
+								),
+							),
+							'durationMs' => array(
+								'base'  => 1500,
+								'index' => 50,
+							),
+							'delayMs'    => array( 'index' => 40 ),
+							'easing'     => 'cubic-bezier(.3,1.25,.4,1)',
+						),
+					)
+				),
+				$modula_entrance_motion(
+					'aperture',
+					'Aperture',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array( 'clipPath' => 'circle(0% at 50% 50%)' ),
+								array( 'clipPath' => 'circle(75% at 50% 50%)' ),
+							),
+							'durationMs' => array( 'base' => 1000 ),
+							'delayMs'    => array( 'distance' => 0.9 ),
+							'easing'     => 'cubic-bezier(.6,0,.2,1)',
+						),
+						$modula_image_settle( 'scale(1.35) rotate(-4deg)', 1400, array( 'distance' => 0.9 ) ),
+					)
+				),
+				$modula_entrance_motion(
+					'curtain',
+					'Curtain',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array( 'clipPath' => 'inset(0 100% 0 0)' ),
+								array( 'clipPath' => 'inset(0 0 0 0)' ),
+							),
+							'durationMs' => array( 'base' => 1100 ),
+							'delayMs'    => array(
+								'col' => 130,
+								'row' => 90,
+							),
+							'easing'     => 'cubic-bezier(.77,0,.18,1)',
+						),
+						$modula_image_settle(
+							'scale(1.25)',
+							1600,
+							array(
+								'col' => 130,
+								'row' => 90,
+							)
+						),
+					)
+				),
+				$modula_entrance_motion(
+					'letterbox',
+					'Letterbox',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array( 'clipPath' => 'inset(50% 0 50% 0)' ),
+								array(
+									'clipPath' => 'inset(50% 0 50% 0)',
+									'offset'   => 0.1,
+								),
+								array( 'clipPath' => 'inset(0 0 0 0)' ),
+							),
+							'durationMs' => array( 'base' => 1300 ),
+							'delayMs'    => array( 'index' => 90 ),
+							'easing'     => 'cubic-bezier(.77,0,.18,1)',
+						),
+						$modula_image_settle( 'scale(1.12)', 1800, array( 'index' => 90 ) ),
+					)
+				),
+			),
+		),
+	),
+	'speeds'     => array(
+		'slow'   => 1.4,
+		'normal' => 1.0,
+		'fast'   => 0.65,
 	),
 	'presets'    => array(
 		$modula_hover_preset(
@@ -417,6 +767,16 @@ return array(
 			'pro'          => false,
 			'composition'  => array(),
 		),
+		$modula_entrance_preset( 'rise', 'Rise', 'Images fade in as they rise into place, one after another.' ),
+		$modula_entrance_preset( 'develop', 'Develop', 'Each image is revealed from the bottom up while the photo settles from a zoom.' ),
+		$modula_entrance_preset( 'sweep', 'Sweep', 'Rows sweep in from alternating sides.' ),
+		$modula_entrance_preset( 'darkroom', 'Darkroom', 'Images surface from black and come into focus.' ),
+		$modula_entrance_preset( 'flip', 'Flip wave', 'Images flip into view in a wave across the gallery.' ),
+		$modula_entrance_preset( 'drop', 'Drop and develop', 'Prints drop into place, then develop like an instant photo.' ),
+		$modula_entrance_preset( 'deal', 'Deal the deck', 'Images start stacked in the centre and are dealt to their places.' ),
+		$modula_entrance_preset( 'aperture', 'Aperture', 'Images open like a camera iris, from the centre outwards.' ),
+		$modula_entrance_preset( 'curtain', 'Curtain', 'Images are revealed from left to right like a drawn curtain.' ),
+		$modula_entrance_preset( 'letterbox', 'Letterbox', 'Images open from a thin horizontal band, like a film frame.' ),
 	),
 	/*
 	 * The Motion tab menus, in the design's order. Labels are the design's
@@ -526,54 +886,44 @@ return array(
 					'label' => 'None',
 				),
 				array(
-					'id'      => 'rise',
-					'label'   => 'Rise',
-					'pending' => '04',
+					'id'    => 'rise',
+					'label' => 'Rise',
 				),
 				array(
-					'id'      => 'develop',
-					'label'   => 'Develop',
-					'pending' => '04',
+					'id'    => 'develop',
+					'label' => 'Develop',
 				),
 				array(
-					'id'      => 'sweep',
-					'label'   => 'Sweep',
-					'pending' => '04',
+					'id'    => 'sweep',
+					'label' => 'Sweep',
 				),
 				array(
-					'id'      => 'darkroom',
-					'label'   => 'Darkroom',
-					'pending' => '04',
+					'id'    => 'darkroom',
+					'label' => 'Darkroom',
 				),
 				array(
-					'id'      => 'flip',
-					'label'   => 'Flip wave',
-					'pending' => '04',
+					'id'    => 'flip',
+					'label' => 'Flip wave',
 				),
 				array(
-					'id'      => 'drop',
-					'label'   => 'Drop and develop',
-					'pending' => '04',
+					'id'    => 'drop',
+					'label' => 'Drop and develop',
 				),
 				array(
-					'id'      => 'deal',
-					'label'   => 'Deal the deck',
-					'pending' => '04',
+					'id'    => 'deal',
+					'label' => 'Deal the deck',
 				),
 				array(
-					'id'      => 'aperture',
-					'label'   => 'Aperture',
-					'pending' => '04',
+					'id'    => 'aperture',
+					'label' => 'Aperture',
 				),
 				array(
-					'id'      => 'curtain',
-					'label'   => 'Curtain',
-					'pending' => '04',
+					'id'    => 'curtain',
+					'label' => 'Curtain',
 				),
 				array(
-					'id'      => 'letterbox',
-					'label'   => 'Letterbox',
-					'pending' => '04',
+					'id'    => 'letterbox',
+					'label' => 'Letterbox',
 				),
 			),
 			'offMenu'        => array(),

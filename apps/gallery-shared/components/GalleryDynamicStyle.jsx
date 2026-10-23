@@ -472,7 +472,14 @@ export default function GalleryDynamicStyle() {
 		css += `${root}{${rootDecls}}`;
 	}
 
-	const skipLoadingEffects = isGalleryTypeWithoutLoadingEffects(config.type);
+	/*
+	 * Loading effects are the Motion entrance's `custom` choice (settingsToConfig);
+	 * a legacy config without grouped settings only knows its layout.
+	 */
+	const skipLoadingEffects = !(
+		config.playsLoadingEffects ??
+		!isGalleryTypeWithoutLoadingEffects(config.type)
+	);
 	const scaleEnabled =
 		!Object.prototype.hasOwnProperty.call(groupedLoading, 'enableScale') ||
 		groupedLoading.enableScale === true ||

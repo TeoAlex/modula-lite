@@ -28,6 +28,7 @@ import { useGalleryImageLoaded } from '../hooks/useGalleryImageLoaded';
 import { useGalleryInView } from '../hooks/useGalleryInView';
 import { useGalleryProRuntime } from '../hooks/useGalleryProRuntime';
 import { useGalleryRootClasses } from '../hooks/useGalleryRootClasses';
+import { useGalleryEntrance } from '../hooks/useGalleryEntrance';
 import {
 	DEFAULT_GALLERY_TYPE,
 	isGalleryTypeWithoutFilters,
@@ -150,6 +151,7 @@ export default function Gallery() {
 		visitorChrome: !hideVisitorChrome,
 	});
 	useGalleryRootClasses(lightboxHostRef, config, metadata);
+	useGalleryEntrance(lightboxHostRef, settings, config, metadata);
 
 	const showFilters =
 		!skipFilters && filtering.enabled && !isSettingsEditorPreview(metadata);

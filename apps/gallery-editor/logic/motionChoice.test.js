@@ -1,13 +1,16 @@
 /**
  * Seam: the Motion tab's Entrance and Hover menus (Motion ticket 03): which
  * options each menu lists for a gallery type and plan, which hover preset a
- * choice plays, and how an edit in the hover builder moves the choice.
+ * choice plays, how an edit in the hover builder moves the choice, and the
+ * entrance's replay and loading effects coupling (Motion ticket 04).
  *
  * @jest-environment node
  */
 
 import { HOVER_BUILDER_PRESETS } from '../components/hover-effect-builder/hoverBuilderPresets';
 import {
+	applyMotionEntranceSideEffects,
+	entranceToReplay,
 	getMotionChoiceOptions,
 	hoverChoiceAfterBuilderEdit,
 	hoverChoiceSync,
@@ -145,7 +148,7 @@ describe('Hover menu', () => {
 });
 
 describe('Entrance menu', () => {
-	it('offers the recommendation and None until the entrances land', () => {
+	it('offers the recommendation, then the other entrances in design order', () => {
 		expect(
 			labels(
 				getMotionChoiceOptions('entrance', {
@@ -154,7 +157,19 @@ describe('Entrance menu', () => {
 					editor: LITE,
 				})
 			)
-		).toEqual(['Develop (recommended)', 'None']);
+		).toEqual([
+			'Develop (recommended)',
+			'None',
+			'Rise',
+			'Sweep',
+			'Darkroom',
+			'Flip wave',
+			'Drop and develop',
+			'Deal the deck',
+			'Aperture',
+			'Curtain',
+			'Letterbox',
+		]);
 	});
 
 	it('names the recommendation of the gallery type', () => {
@@ -177,6 +192,46 @@ describe('Entrance menu', () => {
 		).toContainEqual(
 			expect.objectContaining({ value: 'custom', label: 'Custom' })
 		);
+	});
+});
+
+describe('entranceToReplay', () => {
+	it.each([
+		['the recommendation', 'auto', 'grid', 'develop'],
+		['an explicit entrance', 'deal', 'grid', 'deal'],
+		['None, which plays nothing', 'none', 'grid', ''],
+		['the loading effects', 'custom', 'grid', ''],
+	])('replays %s', (_, choice, galleryType, expected) => {
+		expect(entranceToReplay(choice, galleryType)).toBe(expected);
+	});
+});
+
+describe('applyMotionEntranceSideEffects', () => {
+	/**
+	 * @param {string} entrance Stored `motion.entrance`.
+	 * @return {Object} A form stand-in holding the entrance choice.
+	 */
+	function formWithEntrance(entrance) {
+		const values = { 'motion.entrance': entrance };
+		return {
+			values,
+			getFieldValue: (path) => values[path],
+			setFieldValue: (path, value) => {
+				values[path] = value;
+			},
+		};
+	}
+
+	it('makes the entrance Custom when a loading effect is edited', () => {
+		const form = formWithEntrance('rise');
+		applyMotionEntranceSideEffects(form, 'loadingEffects.loadedScale');
+		expect(form.values['motion.entrance']).toBe('custom');
+	});
+
+	it('leaves the entrance alone for other settings', () => {
+		const form = formWithEntrance('rise');
+		applyMotionEntranceSideEffects(form, 'motion.speed');
+		expect(form.values['motion.entrance']).toBe('rise');
 	});
 });
 

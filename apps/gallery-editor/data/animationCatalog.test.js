@@ -20,11 +20,11 @@ describe('Motion recommendation', () => {
 
 	it('resolves auto to the recommendation once the catalog has it', () => {
 		expect(resolveMotionChoice('hover', 'auto', 'polaroid')).toBe('none');
+		expect(resolveMotionChoice('entrance', 'auto', 'grid')).toBe('develop');
 	});
 
 	it('resolves auto to custom while the recommended preset is pending', () => {
 		expect(resolveMotionChoice('hover', 'auto', 'grid')).toBe('custom');
-		expect(resolveMotionChoice('entrance', 'auto', 'grid')).toBe('custom');
 	});
 
 	it('keeps an explicit choice whatever the gallery type', () => {

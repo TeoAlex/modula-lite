@@ -61,9 +61,14 @@ $modula_presets  = Animation_Catalog::presets( 'hover' );
 foreach ( $modula_catalog['primitives'] as $modula_kind => $modula_definition ) {
 	$modula_ids = Animation_Catalog::primitive_ids( $modula_kind );
 	modula_animation_catalog_assert_same( array_values( array_unique( $modula_ids ) ), $modula_ids, "{$modula_kind} primitive ids are unique" );
+	// Entrance motions also carry their look as data (`tracks`), for the runtime to interpret.
+	$modula_primitive_keys = array( 'id', 'label', 'triggers', 'scalesWithSpeed', 'galleryTypes', 'pro' );
+	if ( 'entrance' === $modula_kind ) {
+		$modula_primitive_keys[] = 'tracks';
+	}
 	foreach ( $modula_definition['items'] as $modula_primitive ) {
 		modula_animation_catalog_assert_same(
-			array( 'id', 'label', 'triggers', 'scalesWithSpeed', 'galleryTypes', 'pro' ),
+			$modula_primitive_keys,
 			array_keys( $modula_primitive ),
 			"{$modula_kind} primitive {$modula_primitive['id']} declares id, label, trigger, speed scaling, gallery types and Pro flag"
 		);
@@ -85,7 +90,11 @@ modula_animation_catalog_assert_same(
 	array_keys( $modula_presets ),
 	'hover presets keep their stored ids and menu order'
 );
-modula_animation_catalog_assert_same( array( 'none' ), array_keys( Animation_Catalog::presets( 'entrance' ) ), 'the only entrance preset is None until ticket 04 adds the animated ones' );
+modula_animation_catalog_assert_same(
+	array( 'none', 'rise', 'develop', 'sweep', 'darkroom', 'flip', 'drop', 'deal', 'aperture', 'curtain', 'letterbox' ),
+	array_keys( Animation_Catalog::presets( 'entrance' ) ),
+	'entrance presets are None and the design\'s ten entrances, in menu order'
+);
 foreach ( $modula_catalog['presets'] as $modula_preset ) {
 	modula_animation_catalog_assert_same(
 		array( 'id', 'kind', 'label', 'description', 'galleryTypes', 'pro', 'composition' ),
@@ -104,6 +113,79 @@ foreach ( $modula_presets as $modula_id => $modula_preset ) {
 		}
 	}
 }
+
+// --- Entrances: presets play catalog motions whose data the runtime can interpret. ---
+
+$modula_motion_ids = Animation_Catalog::primitive_ids( 'entrance' );
+foreach ( Animation_Catalog::presets( 'entrance' ) as $modula_id => $modula_preset ) {
+	if ( 'none' === $modula_id ) {
+		modula_animation_catalog_assert_same( array(), $modula_preset['composition'], 'entrance None plays nothing' );
+		continue;
+	}
+	modula_animation_catalog_assert_same( true, in_array( $modula_preset['composition']['entrance'] ?? null, $modula_motion_ids, true ), "entrance preset {$modula_id} plays a catalog entrance motion" );
+	modula_animation_catalog_assert_same( false, $modula_preset['pro'], "entrance preset {$modula_id} is free, as no lock source names it" );
+}
+
+/*
+ * What playEntrance.js (apps/gallery-shared/motion) interprets: two targets,
+ * timings over its item variables, keyframe values naming its per-item values.
+ */
+$modula_timing_names = array( 'base', 'index', 'row', 'col', 'distance' );
+$modula_value_names  = array( 'dx', 'dy', 'scatter', 'fit', 'stack' );
+$modula_track_keys   = array( 'target', 'keyframes', 'alternate', 'durationMs', 'delayMs', 'easing' );
+foreach ( Animation_Catalog::primitives( 'entrance' ) as $modula_motion ) {
+	$modula_label = "entrance motion {$modula_motion['id']}";
+	modula_animation_catalog_assert_same( array( 'in-view' ), $modula_motion['triggers'], "{$modula_label} plays as an item enters view" );
+	modula_animation_catalog_assert_same( true, array() !== $modula_motion['tracks'], "{$modula_label} animates something" );
+	foreach ( $modula_motion['tracks'] as $modula_track ) {
+		modula_animation_catalog_assert_same( array(), array_values( array_diff( array_keys( $modula_track ), $modula_track_keys ) ), "{$modula_label} tracks use only the interpreted keys" );
+		modula_animation_catalog_assert_same( true, in_array( $modula_track['target'], array( 'tile', 'image' ), true ), "{$modula_label} animates the tile or its image" );
+		foreach ( array( 'durationMs', 'delayMs' ) as $modula_timing ) {
+			modula_animation_catalog_assert_same( array(), array_values( array_diff( array_keys( $modula_track[ $modula_timing ] ), $modula_timing_names ) ), "{$modula_label} {$modula_timing} sums known item variables" );
+		}
+		modula_animation_catalog_assert_same( true, ( $modula_track['durationMs']['base'] ?? 0 ) > 0, "{$modula_label} has a duration" );
+		$modula_keyframe_sets = array( $modula_track['keyframes'] );
+		if ( isset( $modula_track['alternate'] ) ) {
+			modula_animation_catalog_assert_same( true, in_array( $modula_track['alternate']['by'], array( 'row', 'index' ), true ), "{$modula_label} alternates by row or item" );
+			modula_animation_catalog_assert_same( count( $modula_track['keyframes'] ), count( $modula_track['alternate']['keyframes'] ), "{$modula_label} alternate keyframes match its keyframes" );
+			$modula_keyframe_sets[] = $modula_track['alternate']['keyframes'];
+		}
+		foreach ( $modula_keyframe_sets as $modula_keyframes ) {
+			modula_animation_catalog_assert_same( true, count( $modula_keyframes ) >= 2, "{$modula_label} has a start and an end keyframe" );
+			$modula_json = (string) json_encode( $modula_keyframes );
+			preg_match_all( '/\{(\w+)\}/', $modula_json, $modula_tokens );
+			modula_animation_catalog_assert_same( array(), array_values( array_diff( $modula_tokens[1], $modula_value_names ) ), "{$modula_label} keyframes name only per-item values the runtime knows" );
+		}
+	}
+}
+modula_animation_catalog_assert_same(
+	array(
+		'slow'   => 1.4,
+		'normal' => 1.0,
+		'fast'   => 0.65,
+	),
+	Animation_Catalog::speeds(),
+	'the Motion speeds scale entrances as the design does'
+);
+modula_animation_catalog_assert_same( array_keys( Animation_Catalog::speeds() ), $modula_document['settings']['motion']['speed']['enum'], 'motion.speed values are the catalog speeds' );
+
+$modula_runtime = Animation_Catalog::runtime_data();
+modula_animation_catalog_assert_same( array_keys( Animation_Catalog::presets( 'entrance' ) ), $modula_runtime['presetIds']['entrance'], 'the runtime resolves entrance choices against the catalog presets' );
+modula_animation_catalog_assert_same( array_keys( $modula_presets ), $modula_runtime['presetIds']['hover'], 'the runtime resolves hover choices against the catalog presets' );
+modula_animation_catalog_assert_same( $modula_catalog['menus']['entrance']['recommended'], $modula_runtime['recommended']['entrance'], 'the runtime recommends the catalog\'s entrances' );
+modula_animation_catalog_assert_same( array_slice( $modula_runtime['presetIds']['entrance'], 1 ), array_keys( $modula_runtime['entrances'] ), 'the runtime has the tracks of every animated entrance preset, and none for None' );
+modula_animation_catalog_assert_same( Animation_Catalog::primitives( 'entrance' )[0]['tracks'], $modula_runtime['entrances']['rise'], 'an entrance preset plays its motion\'s tracks' );
+modula_animation_catalog_assert_same( false, strpos( (string) json_encode( $modula_runtime ), 'Rise' ), 'the runtime data carries no labels' );
+
+// The committed runtime file is what the codegen writes today.
+$modula_runtime_path = tempnam( sys_get_temp_dir(), 'modula-motion-runtime' );
+Settings_Schema_Exporter::write_json_file( $modula_runtime, $modula_runtime_path );
+modula_animation_catalog_assert_same(
+	(string) file_get_contents( $modula_runtime_path ),
+	(string) file_get_contents( dirname( __DIR__ ) . '/' . Settings_Schema_Exporter::MOTION_RUNTIME_RELATIVE ),
+	Settings_Schema_Exporter::MOTION_RUNTIME_RELATIVE . ' is up to date (run npm run generate:settings-schemas)'
+);
+unlink( $modula_runtime_path );
 
 // --- Hover builder policy: catalog ids, fingerprints and Lite locks. ---
 
@@ -274,14 +356,9 @@ modula_animation_catalog_assert_same(
 	'the Hover menu lists the existing presets in design order under their short labels'
 );
 modula_animation_catalog_assert_same(
-	array(
-		array(
-			'id'    => 'none',
-			'label' => 'None',
-		),
-	),
-	Animation_Catalog::menu( 'entrance' ),
-	'the Entrance menu lists None; the animated entrances are planned entries until ticket 04'
+	array( 'None', 'Rise', 'Develop', 'Sweep', 'Darkroom', 'Flip wave', 'Drop and develop', 'Deal the deck', 'Aperture', 'Curtain', 'Letterbox' ),
+	array_column( Animation_Catalog::menu( 'entrance' ), 'label' ),
+	'the Entrance menu lists None and the design\'s entrances under their short labels'
 );
 modula_animation_catalog_assert_same( array(), Animation_Catalog::menu( 'unknown' ), 'an unknown menu is empty' );
 modula_animation_catalog_assert_same( true, Animation_Catalog::menu_hidden_for_type( 'hover', 'story' ), 'the Hover menu is hidden for Story' );

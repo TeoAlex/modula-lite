@@ -66,6 +66,17 @@ Legend:
 | inView                                                   | lazy reveal    | yes | useGalleryInView                   | done   |
 | loadedScale / loadedRotate / loadedHSlide / loadedVSlide | CSS animations | yes | GalleryDynamicStyle + root classes | done   |
 
+The loading effects play only while `motion.entrance` resolves to `custom` (`playsLoadingEffects`, `config.playsLoadingEffects`).
+
+## motion
+
+| Field    | Legacy | STC | React                                                        | Status                  |
+| -------- | ------ | --- | ------------------------------------------------------------ | ----------------------- |
+| entrance | —      | —   | useGalleryEntrance (catalog tracks, `motion/playEntrance.js`) | done                    |
+| speed    | —      | —   | useGalleryEntrance (entrance durations and delays)           | done                    |
+| phones   | —      | —   | useGalleryEntrance (no entrance on phones when off)          | partial (hover: ticket 05/06) |
+| hover    | —      | —   | plays through `hover.builder` (the editor writes the choice into it) | partial (ticket 05) |
+
 ## hover
 
 | Field                              | Legacy           | STC | React               | Status                     |

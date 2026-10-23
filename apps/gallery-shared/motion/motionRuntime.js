@@ -1,0 +1,128 @@
+/**
+ * Stored Motion choices at render time (visitor gallery and editor preview):
+ * what a `motion.*` choice plays, as `Motion_Settings::resolve()` does in
+ * PHP, and the entrance it plays. The data is the animation catalog's runtime
+ * projection (`Animation_Catalog::runtime_data()`), generated from
+ * includes/v2/motion/data/animation-catalog.php by
+ * `npm run generate:settings-schemas` and committed beside this module.
+ *
+ * @package
+ */
+
+import motionRuntime from './modula-motion-runtime.json';
+import {
+	DEFAULT_GALLERY_TYPE,
+	isGalleryTypeWithoutLoadingEffects,
+} from '../constants/galleryLayoutDefaults';
+
+/** Stored `motion.entrance` / `motion.hover`: the recommendation for the gallery type. */
+const MOTION_AUTO = 'auto';
+
+/** Stored `motion.*`: the gallery's own loading effects or hover builder. */
+const MOTION_CUSTOM = 'custom';
+
+/** Key of a `recommended` table for every gallery type it does not list. */
+const OTHER_GALLERY_TYPES = 'others';
+
+/** `motion.speed` when the stored value is missing or unknown. */
+const DEFAULT_SPEED = 'normal';
+
+/**
+ * @typedef {Object} EntranceTrack
+ * @property {'tile'|'image'}                             target      The item, or the image inside it.
+ * @property {Object[]}                                   keyframes   Web Animations keyframes; strings may name per-item values ({dx}, {fit}, …).
+ * @property {{ by: 'row'|'index', keyframes: Object[] }} [alternate] Keyframes for odd rows or odd items.
+ * @property {Record<string, number>}                     durationMs  `base` plus a factor per item variable.
+ * @property {Record<string, number>}                     delayMs     `base` plus a factor per item variable.
+ * @property {string}                                     [easing]    Web Animations easing; the runtime's default when missing.
+ */
+
+/**
+ * The preset a Motion menu recommends for a gallery type (its row of the
+ * `recommended` table, else the `others` row). It may still be pending.
+ *
+ * @param {'hover'|'entrance'} kind
+ * @param {string}             galleryType `general.type`.
+ * @return {string} Preset id; empty for an unknown menu.
+ */
+function getMotionRecommendation(kind, galleryType) {
+	const table = motionRuntime.recommended[kind] ?? {};
+	return table[galleryType] ?? table[OTHER_GALLERY_TYPES] ?? '';
+}
+
+/**
+ * What a stored Motion choice plays: an explicit value as stored; `auto` the
+ * recommendation, or `custom` while the recommended preset is still pending.
+ * The editor's Motion menus mirror this rule (gallery-editor
+ * data/animationCatalog.js), since apps import only the public barrels.
+ *
+ * @param {'hover'|'entrance'} kind
+ * @param {string}             choice      Stored `motion.{kind}`.
+ * @param {string}             galleryType `general.type`.
+ * @return {string} A catalog preset id or `custom`.
+ */
+export function resolveMotionChoice(kind, choice, galleryType) {
+	if (choice !== MOTION_AUTO) {
+		return choice;
+	}
+	const recommended = getMotionRecommendation(kind, galleryType);
+	const presetIds = motionRuntime.presetIds[kind] ?? [];
+	return presetIds.includes(recommended) ? recommended : MOTION_CUSTOM;
+}
+
+/**
+ * @param {Object|null|undefined} settings Grouped settings.
+ * @return {string} The gallery type its Motion choices resolve against.
+ */
+export function galleryTypeOf(settings) {
+	return settings?.general?.type || DEFAULT_GALLERY_TYPE;
+}
+
+/**
+ * The entrance a gallery plays. A gallery without `motion.entrance` (saved
+ * before the Motion settings and not migrated, e.g. a Pro album) keeps its
+ * loading effects.
+ *
+ * @param {Object|null|undefined} settings Grouped settings.
+ * @return {string} A catalog entrance preset id, or `custom` for the loading effects.
+ */
+export function resolveGalleryEntrance(settings) {
+	const choice = settings?.motion?.entrance;
+	if (typeof choice !== 'string') {
+		return MOTION_CUSTOM;
+	}
+	return resolveMotionChoice('entrance', choice, galleryTypeOf(settings));
+}
+
+/**
+ * The loading effects (scale / rotate / slide) are the entrance's `custom`
+ * choice, so they play only while it is chosen, and never on the layouts
+ * that have no loading effects.
+ *
+ * @param {Object|null|undefined} settings Grouped settings.
+ * @return {boolean} The gallery's loading effects play.
+ */
+export function playsLoadingEffects(settings) {
+	return (
+		!isGalleryTypeWithoutLoadingEffects(galleryTypeOf(settings)) &&
+		resolveGalleryEntrance(settings) === MOTION_CUSTOM
+	);
+}
+
+/**
+ * @param {string} presetId Entrance preset id.
+ * @return {EntranceTrack[]} What the preset plays; empty for None, `custom` and unknown ids.
+ */
+export function getEntranceTracks(presetId) {
+	return motionRuntime.entrances[presetId] ?? [];
+}
+
+/**
+ * @param {unknown} speed Stored `motion.speed`.
+ * @return {number} Scale on every entrance duration and delay.
+ */
+export function getMotionSpeedScale(speed) {
+	return (
+		motionRuntime.speeds[speed] ?? motionRuntime.speeds[DEFAULT_SPEED] ?? 1
+	);
+}

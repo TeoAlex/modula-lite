@@ -2072,17 +2072,11 @@ return array(
 					'kind'       => 'motionChoice',
 					'motionKind' => 'entrance',
 				),
-				'abilityReadOnly'   => true,
 			),
 			'speed'      =>
 			array(
 				'type'              => 'string',
-				'enum'              =>
-				array(
-					0 => 'slow',
-					1 => 'normal',
-					2 => 'fast',
-				),
+				'enum'              => array_keys( \Modula\V2\Motion\Animation_Catalog::speeds() ),
 				'default'           => 'normal',
 				'editorLabel'       => 'Speed',
 				'editorDescription' => 'Pace of the entrance, and of hover motion where it applies.',
@@ -2096,7 +2090,6 @@ return array(
 				array(
 					'kind' => 'segmentedEnum',
 				),
-				'abilityReadOnly'   => true,
 			),
 			'hover'      =>
 			array(

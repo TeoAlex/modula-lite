@@ -1,7 +1,9 @@
 /**
  * Animation catalog (`npm run generate:settings-schemas` / `build:gallery-editor`):
- * hover builder primitives, built-in presets and the curated Motion menus.
- * Source: includes/v2/motion/data/animation-catalog.php, which PHP reads too.
+ * hover builder primitives, entrance motions, built-in presets and the curated
+ * Motion menus. Source: includes/v2/motion/data/animation-catalog.php, which
+ * PHP reads too; the gallery runtime plays the entrances from its own
+ * projection (gallery-shared/motion/modula-motion-runtime.json).
  */
 import catalog from '../generated/modula-animation-catalog';
 
@@ -19,9 +21,9 @@ export const MOTION_CUSTOM = 'custom';
 
 /**
  * @typedef {Object} AnimationPrimitive
- * @property {string}         id              Stored id (a `hover.builder` value).
+ * @property {string}         id              Stored id (a `hover.builder` value, or an entrance preset's motion).
  * @property {string}         label           Builder menu label.
- * @property {string[]}       triggers        When it plays: `hover`.
+ * @property {string[]}       triggers        When it plays: `hover`, or `in-view` for an entrance motion.
  * @property {boolean}        scalesWithSpeed Its timing follows the Motion speed.
  * @property {'all'|string[]} galleryTypes    Gallery types it supports.
  * @property {boolean}        pro             Needs Compatible Pro.
@@ -35,11 +37,11 @@ export const MOTION_CUSTOM = 'custom';
  * @property {string}             description  One-line summary.
  * @property {'all'|string[]}     galleryTypes Gallery types it supports.
  * @property {boolean}            pro          Locked in Lite.
- * @property {Object}             composition  What applying it writes: `builder` (`hover.builder`) and `hover` (overlay colour and opacity); empty for entrance None.
+ * @property {Object}             composition  Hover: what applying it writes, `builder` (`hover.builder`) and `hover` (overlay colour and opacity). Entrance: `entrance`, the entrance motion it plays; empty for None.
  */
 
 /**
- * @param {'card'|'graphic'|'layer'} kind
+ * @param {'card'|'graphic'|'layer'|'entrance'} kind
  * @return {AnimationPrimitive[]} The kind's primitives in menu order; empty for an unknown kind.
  */
 export function getAnimationPrimitives(kind) {
@@ -104,9 +106,10 @@ export function getMotionRecommendation(kind, galleryType) {
 }
 
 /**
- * What a stored Motion choice plays, as `Motion_Settings::resolve()` in PHP:
- * an explicit value as stored; `auto` the recommendation, or `custom` while
- * the recommended preset is still pending.
+ * What a stored Motion choice plays, as `Motion_Settings::resolve()` in PHP
+ * and `resolveMotionChoice()` in the gallery runtime (which the editor cannot
+ * import outside the preview barrel): an explicit value as stored; `auto` the
+ * recommendation, or `custom` while the recommended preset is still pending.
  *
  * @param {'hover'|'entrance'} kind
  * @param {string}             choice      Stored `motion.{kind}`.

@@ -27,6 +27,8 @@ These files are **not in git**. Local `prestart:gallery-editor` / `build:gallery
 
 The app typically imports through **`data/formSchema.js`**, which imports **`../generated/modula-settings-form-schema.js`**.
 
+The same codegen also writes **`apps/gallery-shared/motion/modula-motion-runtime.json`**, the catalog's label-free runtime projection (`Animation_Catalog::runtime_data()`: preset ids, recommendations, entrance tracks, speeds) that the visitor gallery and the preview play. It **is committed**, because Pro's albums editor bundles `gallery-shared` without running Lite's codegen; `tests/test-animation-catalog.php` fails when it is out of date.
+
 ## Regeneration
 
 After you change the PHP document, registry, or exporter:

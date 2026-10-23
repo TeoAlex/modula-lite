@@ -84,6 +84,15 @@
 	}
 }
 
+/*
+ * Motion entrance: an item waits hidden until it enters view and its entrance
+ * starts (gallery-shared/hooks/useGalleryEntrance.js sets the attribute, in
+ * the visitor gallery and the editor preview alike).
+ */
+.modula-item[data-modula-entrance="pending"] {
+	visibility: hidden;
+}
+
 .modula-gallery__bootstrap-loading {
 	display: flex;
 	flex-direction: column;

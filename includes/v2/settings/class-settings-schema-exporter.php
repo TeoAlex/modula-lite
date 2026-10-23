@@ -28,6 +28,17 @@ class Settings_Schema_Exporter {
 	public const SETTINGS_EDITOR_GENERATED_RELATIVE = 'apps/gallery-editor/generated';
 
 	/**
+	 * Relative path to the animation catalog's runtime projection, which the
+	 * gallery runtime (visitor and preview) imports. Unlike the editor's
+	 * `generated/` files it is committed: Pro's albums editor bundles
+	 * gallery-shared without running this codegen. tests/test-animation-catalog.php
+	 * fails when it is out of date.
+	 *
+	 * @var string
+	 */
+	public const MOTION_RUNTIME_RELATIVE = 'apps/gallery-shared/motion/modula-motion-runtime.json';
+
+	/**
 	 * Infer editor control from v2 field definition (parity with generate-modula-settings-form-schema.mjs).
 	 *
 	 * @param array<string, mixed>|null $schema_field
@@ -933,6 +944,11 @@ class Settings_Schema_Exporter {
 
 		if ( ! self::write_animation_catalog_js( Animation_Catalog::data(), $out_dir . '/modula-animation-catalog.js' ) ) {
 			throw new \RuntimeException( 'Could not write the generated modula-animation-catalog.js.' );
+		}
+
+		// The visitor bundle needs the motion data too, without the editor's labels.
+		if ( ! self::write_json_file( Animation_Catalog::runtime_data(), $root . '/' . self::MOTION_RUNTIME_RELATIVE ) ) {
+			throw new \RuntimeException( 'Could not write the generated modula-motion-runtime.json.' );
 		}
 	}
 

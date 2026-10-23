@@ -1,9 +1,9 @@
 /**
  * The Motion tab's Entrance and Hover menus (Motion ticket 03): the options a
- * menu lists, which hover preset a choice plays, and how a hover builder edit
- * moves the hover choice. The save rule in PHP
- * (`Motion_Settings::with_hover_choice_from_builder_write()`) applies the same
- * rule to saves that write only the builder.
+ * menu lists, which hover preset a choice plays, how a hover builder edit
+ * moves the hover choice, and how a loading effects edit moves the entrance
+ * choice. The save rules in PHP (`Motion_Settings`) apply the same rules to
+ * saves that write only the builder or the loading effects.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -26,6 +26,12 @@ import { isHoverPresetLocked } from '../utils/hoverBuilderEntitlements';
 
 /** The stored hover choice. */
 export const HOVER_CHOICE_PATH = 'motion.hover';
+
+/** The stored entrance choice. */
+export const ENTRANCE_CHOICE_PATH = 'motion.entrance';
+
+/** Settings group of the loading effects, the entrance's own (`custom`) composition. */
+const LOADING_EFFECTS_PATH_PREFIX = 'loadingEffects.';
 
 /**
  * @typedef {Object} MotionChoiceOption
@@ -125,6 +131,19 @@ export function hoverPresetToPlay(choice, galleryType) {
 }
 
 /**
+ * @param {string} choice      Stored `motion.entrance`.
+ * @param {string} galleryType `general.type`.
+ * @return {string} The entrance preset the choice plays, when it animates; empty for None and for the loading effects (`custom`), which have nothing to replay.
+ */
+export function entranceToReplay(choice, galleryType) {
+	const played = resolveMotionChoice('entrance', choice, galleryType);
+	const preset = getAnimationPresets('entrance').find(
+		(entry) => entry.id === played
+	);
+	return preset?.composition?.entrance ? preset.id : '';
+}
+
+/**
  * Writes the preset a hover choice plays into the hover builder, unless the
  * builder already plays it (its Darken on hover and positions stay). The own
  * effect (`custom`, or a recommendation still planned) writes nothing.
@@ -160,6 +179,26 @@ export function applyMotionHoverSideEffects(form, groupedPath, value) {
 		return;
 	}
 	playHoverChoiceInBuilder(form, String(value));
+}
+
+/**
+ * Field coupling of the Loading effects section (More settings): editing or
+ * resetting a loading effect makes the entrance Custom, the gallery's own
+ * composition, since the loading effects play only then. The save rule in
+ * PHP (`Motion_Settings::with_entrance_choice_from_loading_write()`) applies
+ * the same rule to ability writes.
+ *
+ * @param {import('@tanstack/react-form').FormApi} form
+ * @param {string}                                 groupedPath
+ */
+export function applyMotionEntranceSideEffects(form, groupedPath) {
+	if (
+		!groupedPath.startsWith(LOADING_EFFECTS_PATH_PREFIX) ||
+		form.getFieldValue(ENTRANCE_CHOICE_PATH) === MOTION_CUSTOM
+	) {
+		return;
+	}
+	form.setFieldValue(ENTRANCE_CHOICE_PATH, MOTION_CUSTOM);
 }
 
 /**

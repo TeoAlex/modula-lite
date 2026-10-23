@@ -94,6 +94,7 @@ module.exports = {
 									'gallery-shared/video/**',
 									'gallery-shared/hooks/**',
 									'gallery-shared/api/**',
+									'gallery-shared/motion/**',
 								],
 								message:
 									'Import from gallery-shared/loader, gallery-shared/runtime or gallery-shared/preview instead of deep paths.',

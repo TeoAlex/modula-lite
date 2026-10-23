@@ -124,6 +124,33 @@ final class Motion_Settings {
 	}
 
 	/**
+	 * A settings patch that changes the loading effects (`loadingEffects.*`),
+	 * without naming `motion.entrance`, makes the entrance the gallery's own
+	 * (`custom`): the loading effects play only then. The editor's Loading
+	 * effects section and ability writes both write those keys; the editor
+	 * applies the same rule as a field coupling (`applyMotionEntranceSideEffects`).
+	 *
+	 * @param array<string,mixed> $existing Stored grouped settings.
+	 * @param array<string,mixed> $incoming Grouped patch.
+	 * @return array<string,mixed> The patch, with `motion.entrance` when the loading effects changed.
+	 */
+	public static function with_entrance_choice_from_loading_write( array $existing, array $incoming ): array {
+		$loading = $incoming['loadingEffects'] ?? null;
+		if ( ! is_array( $loading ) || isset( $incoming['motion']['entrance'] ) ) {
+			return $incoming;
+		}
+		$stored = isset( $existing['loadingEffects'] ) && is_array( $existing['loadingEffects'] ) ? $existing['loadingEffects'] : array();
+		// Compare sanitized values: a patch may send '1' or "100" for what is stored as true or 100.
+		$before = Sanitizer::sanitize_grouped( array( 'loadingEffects' => $stored ) )['loadingEffects'] ?? array();
+		$after  = Sanitizer::sanitize_grouped( array( 'loadingEffects' => array_merge( $stored, $loading ) ) )['loadingEffects'] ?? array();
+		if ( $before === $after ) {
+			return $incoming;
+		}
+		$incoming['motion']['entrance'] = self::CUSTOM;
+		return $incoming;
+	}
+
+	/**
 	 * The hover choice a builder stands for: the catalog preset it plays, else `custom`.
 	 *
 	 * @param array<string,mixed> $builder `hover.builder`.

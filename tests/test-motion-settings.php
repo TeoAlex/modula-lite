@@ -122,9 +122,14 @@ modula_motion_assert_same(
 $modula_motion_schema = Registry::get_schema()['motion'];
 
 modula_motion_assert_same(
-	array( 'auto', 'none', 'custom' ),
+	array( 'auto', 'none', 'rise', 'develop', 'sweep', 'darkroom', 'flip', 'drop', 'deal', 'aperture', 'curtain', 'letterbox', 'custom' ),
 	$modula_motion_schema['entrance']['enum'],
-	'entrance values are auto, the catalog entrances (only None until ticket 04) and custom'
+	'entrance values are auto, the catalog entrances and custom'
+);
+modula_motion_assert_same(
+	array_merge( array( 'auto' ), array_keys( Animation_Catalog::presets( 'entrance' ) ), array( 'custom' ) ),
+	$modula_motion_schema['entrance']['enum'],
+	'the entrance enum is generated from the catalog'
 );
 modula_motion_assert_same(
 	array( 'auto', 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion', 'custom' ),
@@ -142,12 +147,15 @@ modula_motion_assert_same(
 	'Pro hover presets lock in Lite through proEnhancements, the same presets the builder locks'
 );
 
+// Each key becomes writable with the ticket whose runtime plays it.
+$modula_motion_writable = array( 'entrance', 'speed' );
 foreach ( array_keys( $modula_motion_schema ) as $modula_motion_key ) {
-	modula_motion_assert_same(
-		true,
-		Settings_Schema_Document::get_settings_tree_raw()['motion'][ $modula_motion_key ]['abilityReadOnly'] ?? null,
-		"abilities read motion.{$modula_motion_key} but cannot write it until the runtime plays it (tickets 03-06)"
-	);
+	$modula_motion_read_only = Settings_Schema_Document::get_settings_tree_raw()['motion'][ $modula_motion_key ]['abilityReadOnly'] ?? false;
+	if ( in_array( $modula_motion_key, $modula_motion_writable, true ) ) {
+		modula_motion_assert_same( false, $modula_motion_read_only, "abilities can write motion.{$modula_motion_key}: the entrance runtime plays it" );
+		continue;
+	}
+	modula_motion_assert_same( true, $modula_motion_read_only, "abilities read motion.{$modula_motion_key} but cannot write it until the runtime plays it (tickets 05-06)" );
 }
 
 // --- Save round trip: every allowed value is stored as sent. ---
@@ -179,13 +187,13 @@ foreach ( array( 'slow', 'normal', 'fast' ) as $modula_motion_speed ) {
 
 $modula_motion_unknown = modula_motion_saved(
 	array(
-		'entrance' => 'rise',
+		'entrance' => 'warp',
 		'speed'    => 'warp',
 		'hover'    => 'zoom',
 		'extra'    => 'x',
 	)
 );
-modula_motion_assert_same( 'auto', $modula_motion_unknown['entrance'], 'an entrance the catalog does not have yet (rise, pending ticket 04) is rejected' );
+modula_motion_assert_same( 'auto', $modula_motion_unknown['entrance'], 'an entrance the catalog does not have is rejected' );
 modula_motion_assert_same( 'normal', $modula_motion_unknown['speed'], 'an unknown speed is rejected' );
 modula_motion_assert_same( 'auto', $modula_motion_unknown['hover'], 'a hover the catalog does not have yet (zoom, pending ticket 05) is rejected' );
 modula_motion_assert_same( false, array_key_exists( 'extra', $modula_motion_unknown ), 'an unknown motion key is dropped' );
@@ -220,7 +228,10 @@ foreach ( $modula_motion_recommended as $modula_motion_type => $modula_motion_pa
 
 modula_motion_assert_same( 'none', Motion_Settings::resolve( 'hover', 'auto', 'polaroid' ), 'auto hover on Polaroid plays None, which the catalog has' );
 modula_motion_assert_same( 'custom', Motion_Settings::resolve( 'hover', 'auto', 'grid' ), 'auto hover on Masonry plays the gallery\'s own hover builder while Zoom is pending (ticket 05)' );
-modula_motion_assert_same( 'custom', Motion_Settings::resolve( 'entrance', 'auto', 'grid' ), 'auto entrance plays the gallery\'s own loading effects while Develop is pending (ticket 04)' );
+foreach ( $modula_motion_recommended as $modula_motion_type => $modula_motion_pair ) {
+	modula_motion_assert_same( $modula_motion_pair[0], Motion_Settings::resolve( 'entrance', 'auto', $modula_motion_type ), "auto entrance on {$modula_motion_type} plays {$modula_motion_pair[0]}" );
+}
+modula_motion_assert_same( 'rise', modula_motion_saved( array( 'entrance' => 'rise' ) )['entrance'], 'an explicit entrance is stored' );
 modula_motion_assert_same( 'custom', Motion_Settings::resolve( 'hover', 'auto', 'freeform' ), 'a type without its own row follows the others row' );
 modula_motion_assert_same( 'center-hero', Motion_Settings::resolve( 'hover', 'center-hero', 'polaroid' ), 'an explicit hover is used as stored, whatever the gallery type' );
 modula_motion_assert_same( 'none', Motion_Settings::resolve( 'entrance', 'none', 'grid' ), 'an explicit entrance is used as stored' );
@@ -429,6 +440,28 @@ modula_motion_assert_same( 'custom', $modula_motion_auto_custom['motion']['hover
 
 $modula_motion_first = Motion_Settings::with_hover_choice_from_builder_write( array(), array( 'hover' => array( 'builder' => $modula_motion_center_hero ) ) );
 modula_motion_assert_same( 'center-hero', $modula_motion_first['motion']['hover'] ?? null, 'the first builder save of a gallery without a stored builder sets the choice too' );
+
+// --- A loading effects save makes the entrance the gallery's own. ---
+
+$modula_motion_rise = array(
+	'motion'         => array( 'entrance' => 'rise' ),
+	'loadingEffects' => array(
+		'enableScale' => true,
+		'loadedScale' => 80,
+	),
+);
+
+$modula_motion_scaled = Motion_Settings::with_entrance_choice_from_loading_write( $modula_motion_rise, array( 'loadingEffects' => array( 'loadedScale' => 90 ) ) );
+modula_motion_assert_same( 'custom', $modula_motion_scaled['motion']['entrance'] ?? null, 'a loading effect edit under Rise makes the entrance custom, so the effect plays' );
+
+$modula_motion_same = array( 'loadingEffects' => array( 'loadedScale' => '80' ) );
+modula_motion_assert_same( $modula_motion_same, Motion_Settings::with_entrance_choice_from_loading_write( $modula_motion_rise, $modula_motion_same ), 'a loading effects save that changes no value (string "80" for 80) keeps the entrance' );
+$modula_motion_entrance_named = array(
+	'motion'         => array( 'entrance' => 'develop' ),
+	'loadingEffects' => array( 'loadedScale' => 90 ),
+);
+modula_motion_assert_same( $modula_motion_entrance_named, Motion_Settings::with_entrance_choice_from_loading_write( $modula_motion_rise, $modula_motion_entrance_named ), 'a save that names the entrance keeps it' );
+modula_motion_assert_same( $modula_motion_other, Motion_Settings::with_entrance_choice_from_loading_write( $modula_motion_rise, $modula_motion_other ), 'a save without loading effects changes no entrance' );
 
 if ( $modula_motion_failures > 0 ) {
 	echo "\n{$modula_motion_failures} failure(s)\n";

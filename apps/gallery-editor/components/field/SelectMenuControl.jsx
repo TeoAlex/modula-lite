@@ -41,15 +41,16 @@ function findOption(groups, value) {
 /**
  * @param {Object}            props
  * @param {string}            props.id
- * @param {string}            props.label         Setting name; names the menu and the button.
+ * @param {string}            props.label          Setting name; names the menu and the button.
  * @param {string}            props.value
- * @param {SelectMenuGroup[]} props.groups        Groups without a label render as plain items.
- * @param {Function}          props.onChange      Receives the option value.
+ * @param {SelectMenuGroup[]} props.groups         Groups without a label render as plain items.
+ * @param {Function}          props.onChange       Receives the option value.
  * @param {boolean}           [props.disabled]
- * @param {string}            [props.placeholder] Shown when no option matches the value.
+ * @param {string}            [props.placeholder]  Shown when no option matches the value.
  * @param {string}            [props.className]
- * @param {string}            [props.describedBy] Id of the help line under the control.
- * @param {Function}          [props.onHighlight] Receives the value of the option the pointer or focus reaches (the Motion menus' peek).
+ * @param {string}            [props.describedBy]  Id of the help line under the control.
+ * @param {Function}          [props.onHighlight]  Receives the value of the option the pointer or focus reaches (the Motion menus' peek).
+ * @param {Function}          [props.onOpenChange] Receives whether the menu opened or closed (the peek stops on close).
  */
 export default function SelectMenuControl({
 	id,
@@ -62,6 +63,7 @@ export default function SelectMenuControl({
 	className = '',
 	describedBy,
 	onHighlight,
+	onOpenChange,
 }) {
 	const [open, setOpen] = useState(false);
 	const visibleGroups = groups.filter((group) => group.options.length > 0);
@@ -109,7 +111,10 @@ export default function SelectMenuControl({
 		>
 			<Menu
 				open={open && !disabled}
-				onOpenChange={setOpen}
+				onOpenChange={(next) => {
+					setOpen(next);
+					onOpenChange?.(next);
+				}}
 				label={label}
 				trigger={(triggerProps) => (
 					<button
