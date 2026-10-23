@@ -55,7 +55,7 @@ Legend:
 | enableSocial + networks      | tile + LB share       | yes | prepareItemData / lightbox          | done   |
 | Pro tile download (one image)| modula_extra_socials  | —   | prepareItemData + item download     | done   |
 | emailSubject / emailMessage  | share templates       | yes | socialShareUrls                     | done   |
-| socialDesktopCollapsed       | hide on desktop       | yes | prepareItemData                     | done   |
+| socialDesktopCollapsed       | hide on desktop       | yes | prepareItemData (not for an `inlineSocial` hover: Social strip) | done   |
 | socialIconColor/Size/Padding | dynamic CSS           | yes | GalleryDynamicStyle                 | done   |
 | tile share URLs              | jQuery click handlers | —   | socialShareUrls + GalleryItemMarkup | done   |
 

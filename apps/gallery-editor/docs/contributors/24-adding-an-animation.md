@@ -22,6 +22,7 @@ The Motion tab's **Entrance** and **Hover** menus, the hover builder, the settin
     - `entrance`: what plays once per item as it scrolls into view. Its look is data (`tracks`).
 2. **Presets** (`presets`), the things a site owner picks. Each has an `id`, `kind` (`hover` or `entrance`), `label`, `description`, `galleryTypes`, `pro` and a `composition`:
     - a hover preset's composition is a complete `hover.builder` (`builder`) plus its overlay colour and opacity (`hover`);
+    - a hover preset also has `inlineSocial`: when it is on (the last argument of `$modula_hover_preset`), the social icons show inline even when the gallery's social setting folds them into the share button on desktop. Social strip uses it, because the icons are its look;
     - an entrance preset's composition names its entrance motion (`entrance`). `none` has an empty composition.
 3. **Motion menus** (`menus.hover`, `menus.entrance`): which presets the menu lists and in what order (`items`, with the short menu `label`), presets kept only for galleries that store them (`offMenu`), gallery types without the menu (`hiddenForTypes`), and what `auto` plays per gallery type (`recommended`).
 

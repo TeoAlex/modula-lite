@@ -1211,6 +1211,9 @@
         "dimOverlay",
         "sourcePresetId"
     ],
+    "inlineSocialHovers": [
+        "social-strip-bottom"
+    ],
     "pointerCards": [
         "tilt",
         "pan"

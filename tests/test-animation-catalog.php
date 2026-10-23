@@ -155,10 +155,12 @@ modula_animation_catalog_assert_keeps(
 	'entrance presets keep None and the design\'s ten entrances, in menu order'
 );
 foreach ( $modula_catalog['presets'] as $modula_preset ) {
+	// A hover preset also says whether its social icons stay inline when the gallery folds them on desktop.
+	$modula_hover_keys = 'hover' === $modula_preset['kind'] ? array( 'inlineSocial' ) : array();
 	modula_animation_catalog_assert_same(
-		array( 'id', 'kind', 'label', 'description', 'galleryTypes', 'pro', 'composition' ),
+		array_merge( array( 'id', 'kind', 'label', 'description', 'galleryTypes', 'pro' ), $modula_hover_keys, array( 'composition' ) ),
 		array_keys( $modula_preset ),
-		"{$modula_preset['kind']} preset {$modula_preset['id']} declares id, kind, label, description, gallery types, Pro flag and composition"
+		"{$modula_preset['kind']} preset {$modula_preset['id']} declares id, kind, label, description, gallery types, Pro flag, inline social (hover only) and composition"
 	);
 }
 foreach ( $modula_presets as $modula_id => $modula_preset ) {
@@ -238,6 +240,8 @@ modula_animation_catalog_assert_same( Animation_Catalog::hover_builders(), $modu
 modula_animation_catalog_assert_same( $modula_presets['zoom']['composition']['builder'], $modula_runtime['hoverBuilders']['zoom'], 'a hover preset plays its composition\'s builder' );
 modula_animation_catalog_assert_same( Modula\V2\Motion\Motion_Settings::STORED_BUILDER_KEYS, $modula_runtime['storedBuilderKeys'], 'the runtime keeps the same stored builder keys as the visitor render' );
 modula_animation_catalog_assert_same( array( 'tilt', 'pan' ), $modula_runtime['pointerCards'], 'the runtime follows the pointer for the card treatments that ask for it' );
+modula_animation_catalog_assert_same( true, in_array( 'social-strip-bottom', $modula_runtime['inlineSocialHovers'], true ), 'Social strip keeps its social icons inline when the gallery folds them on desktop' );
+modula_animation_catalog_assert_same( array(), array_values( array_diff( $modula_runtime['inlineSocialHovers'], array_keys( $modula_presets ) ) ), 'only hover presets keep their social icons inline' );
 modula_animation_catalog_assert_same( false, strpos( (string) json_encode( $modula_runtime ), 'Rise' ), 'the runtime data carries no labels' );
 
 // The committed runtime file is what the codegen writes today.

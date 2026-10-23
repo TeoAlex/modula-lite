@@ -94,6 +94,7 @@ for (const { name, captionOverImage } of [
 	{ name: 'socialCreative', captionOverImage: true },
 	{ name: 'socialBelow', captionOverImage: false },
 	{ name: 'socialHoverBuilder', captionOverImage: true },
+	{ name: 'socialStripFolded', captionOverImage: true },
 ]) {
 	test(`${name}: inline share icons share without opening the lightbox`, async ({
 		evidence,
@@ -137,6 +138,33 @@ for (const { name, captionOverImage } of [
 		}
 	});
 }
+
+test('Social strip shows its icon row along the bottom although the bar is folded', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openPage(evidence);
+	try {
+		const tile = await hoveredTile(page, 'socialStripFolded');
+		await expect(
+			tile.locator('.modula-social-desktop-collapsed')
+		).toHaveCount(0);
+		const tileBox = await tile.boundingBox();
+		// The row itself has no height (ticket 09's grid); its icons do.
+		const icon = tile.locator(
+			'.modula-item-content .modula-social a.modula-icon-facebook'
+		);
+		await expect(icon).toBeVisible();
+		// The preset puts the row at 88% of the tile height; it slides up into place.
+		await expect
+			.poll(async () => {
+				const box = await icon.boundingBox();
+				return (box.y + box.height / 2 - tileBox.y) / tileBox.height;
+			})
+			.toBeGreaterThan(0.75);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
 
 test('folded share bar still shares without opening the lightbox', async ({
 	evidence,

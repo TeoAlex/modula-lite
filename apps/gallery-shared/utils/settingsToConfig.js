@@ -40,6 +40,7 @@ import { clampMasonryGalleryWidth } from './clampMasonryGalleryWidth';
 import {
 	playsLayoutMotion,
 	playsLoadingEffects,
+	showsInlineSocial,
 } from '../motion/motionRuntime';
 import { normalizeGalleryAlignment } from './resolveGalleryAlignmentCss';
 import { resolveVideoMaxHeightCss } from './resolveVideoMaxHeightCss';
@@ -508,6 +509,8 @@ export function settingsToConfig(settings, opts = {}) {
 		/** Motion → This layout: Justified "Widen on hover", Polaroid "Visitors can move the prints". */
 		widenOnHover: playsLayoutMotion(settings, 'widen'),
 		movePrints: playsLayoutMotion(settings, 'movePrints'),
+		/** Motion → Hover: Social strip shows its icons inline, even when socialDesktopCollapsed folds them. */
+		inlineSocial: showsInlineSocial(settings),
 		email_subject: social.emailSubject || '',
 		email_message: social.emailMessage || '',
 		rowHeight: (() => {

@@ -669,7 +669,7 @@ $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type'
 $galleries = array();
 // The customer's eager custom grid, rendered by the classic shortcode and by Beta.
 $custom_grid_fixtures = array( 'classicCustomGrid', 'betaCustomGrid' );
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'betaCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder' ) as $name ) {
+foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'betaCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder', 'socialStripFolded' ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -739,7 +739,7 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 	if ( 0 === strpos( $name, 'social' ) ) {
 		// Share icons over a lightbox tile: inline in the caption unless the bar is folded.
 		// No compact popover: it replaces the overlay caption and hides the inline row.
-		$flat = array_merge( $flat, array( 'lightbox' => 'fancybox', 'effect' => 'pufrobo', 'enableSocial' => 1, 'enableFacebook' => 1, 'socialDesktopCollapsed' => 'socialFolded' === $name ? 1 : 0, 'compact_caption_popover' => 0 ) );
+		$flat = array_merge( $flat, array( 'lightbox' => 'fancybox', 'effect' => 'pufrobo', 'enableSocial' => 1, 'enableFacebook' => 1, 'socialDesktopCollapsed' => in_array( $name, array( 'socialFolded', 'socialStripFolded' ), true ) ? 1 : 0, 'compact_caption_popover' => 0 ) );
 		if ( 'socialCreative' === $name ) {
 			$flat['type'] = 'creative-gallery';
 		}
@@ -752,6 +752,11 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 		if ( 'socialHoverBuilder' === $name ) {
 			// Hover-builder slots make title / caption / share row hit-testable.
 			$flat['hover_builder'] = array( 'sourcePresetId' => 'e2e-zoom', 'cardTreatment' => 'zoom' );
+		}
+		if ( 'socialStripFolded' === $name ) {
+			// Social strip's look is the icon row, so it shows inline although the bar is folded.
+			$flat['motion_hover']  = 'social-strip-bottom';
+			$flat['hover_builder'] = array( 'sourcePresetId' => 'social-strip-bottom' );
 		}
 	}
 	update_post_meta( $id, 'modula-settings', $flat );
@@ -2141,7 +2146,7 @@ $contents = array(
 	'classicCreative' => $shortcode( 'classicCreative' ),
 	'classicCustomGrid' => $shortcode( 'classicCustomGrid' ),
 	'betaCustomGrid' => $shortcode( 'betaCustomGrid' ),
-	'socialSharing' => $shortcode( 'socialMasonry' ) . $shortcode( 'socialCreative' ) . $shortcode( 'socialBelow' ) . $shortcode( 'socialFolded' ) . $shortcode( 'socialHoverBuilder' ),
+	'socialSharing' => $shortcode( 'socialMasonry' ) . $shortcode( 'socialCreative' ) . $shortcode( 'socialBelow' ) . $shortcode( 'socialFolded' ) . $shortcode( 'socialHoverBuilder' ) . $shortcode( 'socialStripFolded' ),
 	'mixed' => $shortcode( 'classic' ) . $shortcode( 'hiddenTab' ),
 	'filterDefault' => $shortcode( 'filterDefault' ) . $shortcode( 'filterFallback' ),
 	'filterServer' => $shortcode( 'filterServer' ),

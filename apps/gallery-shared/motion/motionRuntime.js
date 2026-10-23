@@ -164,17 +164,11 @@ export function getMotionSpeedScale(speed) {
  */
 export function resolveGalleryHoverBuilder(settings) {
 	const stored = settings?.hover?.builder;
-	const choice = settings?.motion?.hover;
-	if (!stored || typeof stored !== 'object' || typeof choice !== 'string') {
+	const presetId = resolvePlayedHoverPreset(settings);
+	if (!presetId) {
 		return stored;
 	}
-	const preset =
-		motionRuntime.hoverBuilders[
-			resolveMotionChoice('hover', choice, galleryTypeOf(settings))
-		];
-	if (!preset) {
-		return stored;
-	}
+	const preset = motionRuntime.hoverBuilders[presetId];
 	const scale = getMotionSpeedScale(settings?.motion?.speed);
 	const played = {};
 	for (const [key, value] of Object.entries(preset)) {
@@ -188,6 +182,49 @@ export function resolveGalleryHoverBuilder(settings) {
 		}
 	}
 	return played;
+}
+
+/**
+ * Whether the hover a gallery plays shows the social icons inline whatever
+ * the desktop folding (`inlineSocial` in the catalog: Social strip).
+ * prepareItemData() already undoes the folding that PHP writes into a row's
+ * `hideSocials`, so this alone decides it, for the visitor and for the editor
+ * preview, whose rows keep the saved settings.
+ *
+ * @param {Object|null|undefined} settings Grouped settings.
+ * @return {boolean} "Collapsed on desktop" does not fold this gallery's social icons.
+ */
+export function showsInlineSocial(settings) {
+	return motionRuntime.inlineSocialHovers.includes(
+		resolvePlayedHoverPreset(settings)
+	);
+}
+
+/**
+ * The hover preset a gallery plays (resolveGalleryHoverBuilder()): none for
+ * `custom`, a value the catalog has no preset for, or a gallery without a
+ * hover choice or a stored builder, which all play their own builder.
+ *
+ * @param {Object|null|undefined} settings Grouped settings.
+ * @return {string} A catalog hover preset id; empty when the gallery plays its own builder.
+ */
+function resolvePlayedHoverPreset(settings) {
+	const stored = settings?.hover?.builder;
+	const choice = settings?.motion?.hover;
+	if (!stored || typeof stored !== 'object' || typeof choice !== 'string') {
+		return '';
+	}
+	const presetId = resolveMotionChoice(
+		'hover',
+		choice,
+		galleryTypeOf(settings)
+	);
+	return Object.prototype.hasOwnProperty.call(
+		motionRuntime.hoverBuilders,
+		presetId
+	)
+		? presetId
+		: '';
 }
 
 /**

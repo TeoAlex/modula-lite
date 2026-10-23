@@ -41,7 +41,10 @@
  *   values are these ids too; entrance `none` has an empty composition. A
  *   hover choice other than `custom` plays its preset's builder
  *   (Motion_Settings::played_hover_builder()); no two hover presets may play
- *   the same builder, since a builder names its preset by matching it.
+ *   the same builder, since a builder names its preset by matching it. A
+ *   hover preset with `inlineSocial` shows the social icons inline even when
+ *   the gallery folds them into the share button on desktop (the gallery
+ *   runtime's showsInlineSocial()).
  * - menus: the curated Motion menus. An item with `pending` is a planned
  *   preset (the value names the ticket that adds it); the menu skips it until
  *   the preset exists, and its `pending` key goes when it lands.
@@ -150,9 +153,11 @@ $modula_entrance_preset = static function ( string $id, string $label, string $d
 
 /*
  * A hover preset. `$look` holds cardTreatment, dimOverlay, the three
- * *Enter ids and one `visibility` for the three layers.
+ * *Enter ids and one `visibility` for the three layers. `$inline_social`:
+ * the social icons are the preset's look, so they show inline even when the
+ * gallery folds them into the share button on desktop.
  */
-$modula_hover_preset = static function ( string $id, string $label, string $description, bool $pro, array $look, array $timing, array $slots, string $hover_color, int $hover_opacity ): array {
+$modula_hover_preset = static function ( string $id, string $label, string $description, bool $pro, array $look, array $timing, array $slots, string $hover_color, int $hover_opacity, bool $inline_social = false ): array {
 	return array(
 		'id'           => $id,
 		'kind'         => 'hover',
@@ -160,6 +165,7 @@ $modula_hover_preset = static function ( string $id, string $label, string $desc
 		'description'  => $description,
 		'galleryTypes' => Animation_Catalog::ALL_TYPES,
 		'pro'          => $pro,
+		'inlineSocial' => $inline_social,
 		'composition'  => array(
 			'builder' => array_merge(
 				array(
@@ -771,7 +777,8 @@ return array(
 			$modula_preset_timing( 300, 25, 55 ),
 			$modula_preset_slots( 50, 20, 50, 36, 50, 88 ),
 			'rgba(11,18,32,.56)',
-			56
+			56,
+			true
 		),
 		$modula_hover_preset(
 			'product-card-clean',

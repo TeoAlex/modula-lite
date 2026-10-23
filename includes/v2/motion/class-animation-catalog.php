@@ -63,12 +63,13 @@ final class Animation_Catalog {
 	 * Motion choice, without labels: the preset ids and recommendations that
 	 * resolve a choice, the entrance tracks each entrance preset plays, the
 	 * builder each hover preset plays and the builder keys that stay the
-	 * stored builder's (Motion_Settings::played_hover_builder()), the card
-	 * treatments that follow the pointer, and the speeds. Written to
+	 * stored builder's (Motion_Settings::played_hover_builder()), the hover
+	 * presets that show the social icons inline, the card treatments that
+	 * follow the pointer, and the speeds. Written to
 	 * apps/gallery-shared/motion/modula-motion-runtime.json for the visitor
 	 * and preview bundles.
 	 *
-	 * @return array{presetIds:array<string,array<int,string>>,recommended:array<string,array<string,string>>,entrances:array<string,array<int,array<string,mixed>>>,hoverBuilders:array<string,array<string,mixed>>,storedBuilderKeys:array<int,string>,pointerCards:array<int,string>,speeds:array<string,float>}
+	 * @return array{presetIds:array<string,array<int,string>>,recommended:array<string,array<string,string>>,entrances:array<string,array<int,array<string,mixed>>>,hoverBuilders:array<string,array<string,mixed>>,storedBuilderKeys:array<int,string>,inlineSocialHovers:array<int,string>,pointerCards:array<int,string>,speeds:array<string,float>}
 	 */
 	public static function runtime_data(): array {
 		$motions   = array_column( self::primitives( 'entrance' ), 'tracks', 'id' );
@@ -92,13 +93,14 @@ final class Animation_Catalog {
 			}
 		);
 		return array(
-			'presetIds'         => $preset_ids,
-			'recommended'       => $recommended,
-			'entrances'         => $entrances,
-			'hoverBuilders'     => self::hover_builders(),
-			'storedBuilderKeys' => Motion_Settings::STORED_BUILDER_KEYS,
-			'pointerCards'      => array_column( $pointer_cards, 'id' ),
-			'speeds'            => self::speeds(),
+			'presetIds'          => $preset_ids,
+			'recommended'        => $recommended,
+			'entrances'          => $entrances,
+			'hoverBuilders'      => self::hover_builders(),
+			'storedBuilderKeys'  => Motion_Settings::STORED_BUILDER_KEYS,
+			'inlineSocialHovers' => self::inline_social_hover_ids(),
+			'pointerCards'       => array_column( $pointer_cards, 'id' ),
+			'speeds'             => self::speeds(),
 		);
 	}
 
@@ -178,6 +180,19 @@ final class Animation_Catalog {
 			}
 		}
 		return $pro;
+	}
+
+	/**
+	 * @return array<int,string> Ids of the hover presets that show the social icons inline whatever the desktop folding (`inlineSocial`), in catalog order.
+	 */
+	public static function inline_social_hover_ids(): array {
+		$inline = array();
+		foreach ( self::presets( 'hover' ) as $id => $preset ) {
+			if ( true === $preset['inlineSocial'] ) {
+				$inline[] = $id;
+			}
+		}
+		return $inline;
 	}
 
 	/**
