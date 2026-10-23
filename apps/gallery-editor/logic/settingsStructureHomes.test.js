@@ -314,7 +314,20 @@ describe('Settings structure homes after the canvas regrouping', () => {
 			'lightbox › more › deeplink › deeplink-link',
 		],
 		['filters.filterPositioning', 'filters › hub › filter-bar'],
-		['hover.builder', 'motion › more › hover'],
+		// The Motion tab's slim picker (Motion ticket 03): the Hover menu's
+		// Customize edits the builder, and the old controls sit in More settings.
+		['motion.entrance', 'motion › hub'],
+		['motion.speed', 'motion › hub'],
+		['motion.hover', 'motion › hub'],
+		['hover.builder', 'motion › hub'],
+		['motion.phones', 'motion › hub'],
+		['motion.widen', 'motion › more › layout'],
+		['motion.movePrints', 'motion › more › layout'],
+		['hover.dimOverlay', 'motion › hub'],
+		['hover.hoverColor', 'motion › more › overlay'],
+		['hover.cursor', 'motion › hub'],
+		['hover.changeCursor', 'motion › more › cursor-zoom'],
+		['interaction.respectReducedMotion', 'motion › more › reduced-motion'],
 		['loadingEffects.loadedScale', 'motion › more › loading › scale'],
 		[
 			'download.customZipName',

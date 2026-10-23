@@ -14,8 +14,9 @@ import { Menu, MenuGroup, MenuItem } from 'admin-ui';
  * @property {string}                    value
  * @property {string}                    label
  * @property {import('react').ReactNode} [icon]
- * @property {boolean}                   [disabled] Locked by plan or extension.
- * @property {import('react').ReactNode} [badge]    Why it is locked: a hint ("(Pro required)") or a PRO pill.
+ * @property {boolean}                   [disabled]    Locked by plan or extension.
+ * @property {import('react').ReactNode} [badge]       Why it is locked: a hint ("(Pro required)") or a PRO pill.
+ * @property {string}                    [description] Line under the option's label in the menu.
  */
 
 /**
@@ -48,6 +49,7 @@ function findOption(groups, value) {
  * @param {string}            [props.placeholder] Shown when no option matches the value.
  * @param {string}            [props.className]
  * @param {string}            [props.describedBy] Id of the help line under the control.
+ * @param {Function}          [props.onHighlight] Receives the value of the option the pointer or focus reaches (the Motion menus' peek).
  */
 export default function SelectMenuControl({
 	id,
@@ -59,6 +61,7 @@ export default function SelectMenuControl({
 	placeholder = '',
 	className = '',
 	describedBy,
+	onHighlight,
 }) {
 	const [open, setOpen] = useState(false);
 	const visibleGroups = groups.filter((group) => group.options.length > 0);
@@ -81,6 +84,10 @@ export default function SelectMenuControl({
 			checked={option.value === value}
 			icon={option.icon}
 			disabled={option.disabled === true}
+			description={option.description || null}
+			onHighlight={
+				onHighlight ? () => onHighlight(option.value) : undefined
+			}
 			badge={
 				option.badge ? (
 					<span className="modula-settings-editor__select-menu-hint">

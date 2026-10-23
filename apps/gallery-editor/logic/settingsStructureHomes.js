@@ -8,13 +8,15 @@
  */
 
 /**
- * Presentation-only composite fields and the stored paths they edit. Their
+ * Fields whose row edits other stored paths: presentation-only composites,
+ * and the Motion Hover menu, whose Customize opens the hover builder. Their
  * placement in the structure is the home of those stored paths.
  *
  * @type {Record<string, string[]>}
  */
-const PRESENTATION_FIELD_STORED_PATHS = {
+const STORED_PATHS_BY_ROW_FIELD = {
 	'hover.effectBuilder': ['hover.builder'],
+	'motion.hover': ['motion.hover', 'hover.builder'],
 };
 
 /**
@@ -45,9 +47,7 @@ export function collectSettingHomes(
 	const homes = new Map();
 
 	const addHome = (groupedPath, chain) => {
-		const stored = PRESENTATION_FIELD_STORED_PATHS[groupedPath] || [
-			groupedPath,
-		];
+		const stored = STORED_PATHS_BY_ROW_FIELD[groupedPath] || [groupedPath];
 		for (const path of stored) {
 			if (!isStoredPath(path)) {
 				continue;

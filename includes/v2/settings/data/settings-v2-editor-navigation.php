@@ -812,10 +812,14 @@ return array(
 			'name'        => 'motion',
 			'title'       => 'Motion',
 			'description' => 'Hover and the effects that play as the gallery loads.',
-			'visibleWhen' => array(
-				'path' => 'general.type',
-				'neq'  => 'video',
-			),
+			/*
+			 * The slim picker (Motion spec, ticket 03): Entrance, Speed, Hover
+			 * (its Customize opens the hover builder) and Animate on phones,
+			 * beside Darken on hover and Cursor. The older controls sit in More
+			 * settings; the Hover menu replaces the Hover effects section.
+			 * Video galleries have an entrance too, so the tab shows for them,
+			 * without the hover and cursor rows, which never applied to Video.
+			 */
 			'hubSections' =>
 			array(
 				array(
@@ -824,21 +828,18 @@ return array(
 					'role'  => 'hub',
 					'items' =>
 					array(
-						$modula_nav_field( 'hover.dimOverlay' ),
-						$modula_nav_kids( 'overlay', 'Overlay', 'hover.dimOverlay', $modula_nav_fields( array( 'hover.hoverColor' ) ) ),
-						$modula_nav_field( 'hover.cursor' ),
-						$modula_nav_field( 'hover.uploadCursor' ),
+						$modula_nav_field( 'motion.entrance' ),
+						$modula_nav_field( 'motion.speed' ),
 						$modula_nav_field(
-							'hover.changeCursor',
+							'motion.hover',
 							array(
-								'visibleWhen' => $modula_nav_not_types( array( 'video', 'story', 'template', 'slider' ) ),
+								'visibleWhen' => $modula_nav_not_types( \Modula\V2\Motion\Animation_Catalog::menu_hidden_types( 'hover' ) ),
 							)
 						),
-						array(
-							'type'        => 'zoomOnHoverToggle',
-							'visibleWhen' => $modula_nav_hover_types,
-						),
-						$modula_nav_field( 'interaction.respectReducedMotion' ),
+						$modula_nav_field( 'hover.dimOverlay', array( 'visibleWhen' => $modula_nav_not_types( array( 'video' ) ) ) ),
+						$modula_nav_field( 'hover.cursor', array( 'visibleWhen' => $modula_nav_not_types( array( 'video' ) ) ) ),
+						$modula_nav_field( 'hover.uploadCursor', array( 'visibleWhen' => $modula_nav_not_types( array( 'video' ) ) ) ),
+						$modula_nav_field( 'motion.phones' ),
 					),
 				),
 				array(
@@ -849,16 +850,84 @@ return array(
 					'items' =>
 					array(
 						array(
-							'type'         => 'drill',
-							'id'           => 'hover',
-							'label'        => 'Hover effects',
-							'icon'         => 'brush',
-							'summaryKind'  => 'hoverEffect',
-							'groupedPaths' =>
-							array(
-								'hover.effectBuilder',
+							'type'        => 'drill',
+							'id'          => 'layout',
+							'label'       => 'This layout',
+							'icon'        => 'gallery',
+							'visibleWhen' => array(
+								'path' => 'general.type',
+								'in'   => array( 'justified-grid', 'polaroid' ),
 							),
-							'visibleWhen'  => $modula_nav_hover_types,
+							'items'       =>
+							array(
+								$modula_nav_field(
+									'motion.widen',
+									array(
+										'visibleWhen' => array(
+											'path' => 'general.type',
+											'eq'   => 'justified-grid',
+										),
+									)
+								),
+								$modula_nav_field(
+									'motion.movePrints',
+									array(
+										'visibleWhen' => array(
+											'path' => 'general.type',
+											'eq'   => 'polaroid',
+										),
+									)
+								),
+							),
+						),
+						// Darken on hover's colour, while it is on.
+						array(
+							'type'        => 'drill',
+							'id'          => 'overlay',
+							'label'       => 'Overlay',
+							'icon'        => 'brush',
+							'visibleWhen' => array(
+								'all' => array(
+									array(
+										'path'   => 'hover.dimOverlay',
+										'truthy' => true,
+									),
+									array(
+										'path' => 'general.type',
+										'neq'  => 'video',
+									),
+								),
+							),
+							'items'       => $modula_nav_fields( array( 'hover.hoverColor' ) ),
+						),
+						array(
+							'type'        => 'drill',
+							'id'          => 'cursor-zoom',
+							'label'       => 'Cursor and zoom',
+							'icon'        => 'search',
+							'visibleWhen' => $modula_nav_hover_types,
+							'items'       =>
+							array(
+								$modula_nav_field(
+									'hover.changeCursor',
+									array(
+										'visibleWhen' => $modula_nav_not_types( array( 'video', 'story', 'template', 'slider' ) ),
+									)
+								),
+								array(
+									'type' => 'zoomOnHoverToggle',
+								),
+							),
+						),
+						array(
+							'type'  => 'drill',
+							'id'    => 'reduced-motion',
+							'label' => 'Reduced motion',
+							'icon'  => 'info',
+							'items' =>
+							array(
+								$modula_nav_field( 'interaction.respectReducedMotion' ),
+							),
 						),
 						array(
 							'type'        => 'drill',

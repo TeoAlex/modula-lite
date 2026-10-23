@@ -42,6 +42,10 @@ jest.mock('gallery-shared/preview', () => {
 	return { getLayoutPolicy };
 });
 
+import {
+	HOVER_BUILDER_PRESETS,
+	applyHoverPreset,
+} from '../components/hover-effect-builder/hoverBuilderPresets';
 import { applyGalleryTypeSideEffects } from './applyGalleryTypeSideEffects';
 import {
 	applyGroupedFieldWrite,
@@ -308,5 +312,104 @@ describe('resetGroupedFieldWrite', () => {
 		);
 
 		expect(form.state.values.general.width).toBe('130%');
+	});
+});
+
+describe('Motion Hover menu writes', () => {
+	/**
+	 * @param {string} id Catalog hover preset id.
+	 * @return {Object} The `HOVER_BUILDER_PRESETS` entry.
+	 */
+	const presetOf = (id) =>
+		HOVER_BUILDER_PRESETS.find((preset) => preset.id === id);
+	const ownEffect = {
+		...presetOf('center-hero').builder,
+		titleEnter: 'none',
+		sourcePresetId: 'center-hero',
+	};
+
+	it('plays the chosen preset through the hover builder', () => {
+		const form = createForm({
+			general: { type: 'grid' },
+			motion: { hover: 'auto' },
+			hover: { builder: ownEffect, dimOverlay: false },
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'motion.hover',
+			groupedPath: 'motion.hover',
+			value: 'cinematic-dark',
+		});
+
+		const preset = presetOf('cinematic-dark');
+		expect(form.state.values.motion.hover).toBe('cinematic-dark');
+		expect(form.state.values.hover.builder).toEqual(
+			applyHoverPreset(ownEffect, preset)
+		);
+		expect(form.state.values.hover.dimOverlay).toBe(
+			Boolean(preset.builder.dimOverlay)
+		);
+		expect(form.state.values.hover.hoverColor).toBe(
+			preset.hover.hoverColor
+		);
+		expect(form.state.values.hover.hoverOpacity).toBe(
+			preset.hover.hoverOpacity
+		);
+	});
+
+	it('keeps the own effect while the recommendation is still planned', () => {
+		const form = createForm({
+			general: { type: 'grid' },
+			motion: { hover: 'custom' },
+			hover: { builder: ownEffect },
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'motion.hover',
+			groupedPath: 'motion.hover',
+			value: 'auto',
+		});
+
+		expect(form.state.values.motion.hover).toBe('auto');
+		expect(form.state.values.hover.builder).toEqual(ownEffect);
+	});
+
+	it('leaves a builder that already plays the choice, with its Darken on hover', () => {
+		const builder = {
+			...presetOf('center-hero').builder,
+			dimOverlay: false,
+		};
+		const form = createForm({
+			general: { type: 'grid' },
+			motion: { hover: 'custom' },
+			hover: { builder, dimOverlay: false },
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'motion.hover',
+			groupedPath: 'motion.hover',
+			value: 'center-hero',
+		});
+
+		expect(form.state.values.hover.builder).toEqual(builder);
+		expect(form.state.values.hover.dimOverlay).toBe(false);
+	});
+
+	it('plays the recommendation again on reset', () => {
+		const form = createForm({
+			general: { type: 'polaroid' },
+			motion: { hover: 'cinematic-dark' },
+			hover: { builder: presetOf('cinematic-dark').builder },
+		});
+
+		resetGroupedFieldWrite(
+			form,
+			'motion.hover',
+			{ type: 'string', default: 'auto' },
+			'motion.hover'
+		);
+
+		expect(form.state.values.motion.hover).toBe('auto');
+		expect(form.state.values.hover.builder.sourcePresetId).toBe('none');
 	});
 });

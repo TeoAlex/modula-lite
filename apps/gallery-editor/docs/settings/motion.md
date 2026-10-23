@@ -6,6 +6,30 @@ Hover effects, the cursor, and the effects that play as the gallery loads.
 
 ---
 
+## Entrance
+
+How images appear as visitors scroll to them. Recommended follows the gallery type.
+
+---
+
+## Speed
+
+Pace of the entrance, and of hover motion where it applies.
+
+**Options:**
+
+- **Slow** — Use **Slow**.
+- **Normal** — Use **Normal**.
+- **Fast** — Use **Fast**.
+
+---
+
+## Hover
+
+What happens when a visitor points at an image. Recommended follows the gallery type; Custom is your own hover effect.
+
+---
+
 ## Darken on hover
 
 When enabled, darkens the image on hover using the dim color below.
@@ -13,14 +37,6 @@ When enabled, darkens the image on hover using the dim color below.
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
-
----
-
-## Overlay
-
-### Dim color
-
-Tint and strength (alpha) used when Apply overlay is on.
 
 ---
 
@@ -47,7 +63,47 @@ Custom cursor image when Cursor icon is set to Custom.
 
 ---
 
-## Change the cursor
+## Animate on phones
+
+When off, phones show the gallery without entrance or hover motion.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## This layout
+
+### Widen on hover
+
+Justified galleries: the image under the pointer grows wider in its row.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Visitors can move the prints
+
+Polaroid galleries: visitors can drag the prints around.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Overlay
+
+### Dim color
+
+Tint and strength (alpha) used when Apply overlay is on.
+
+---
+
+## Cursor and zoom
+
+### Change the cursor
 
 Turns this on or off for your gallery.
 
@@ -57,25 +113,15 @@ Turns this on or off for your gallery.
 
 ---
 
-## Settings
+## Reduced motion
 
----
-
-## No animation for people who ask for less
+### No animation for people who ask for less
 
 Visitors who ask their system for less motion get no effects.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
-
----
-
-## Hover effects
-
-### Presets
-
-### Hover effect
 
 ---
 

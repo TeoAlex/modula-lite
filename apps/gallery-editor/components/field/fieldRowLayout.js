@@ -35,6 +35,8 @@ export const FIELD_ROW_LAYOUTS = {
 	watermarkApplyScope: 'column',
 	placeholderPattern: 'column',
 	templateLayoutSelect: 'row',
+	// The Motion menus: label above a full-width menu (canvas slim picker).
+	motionChoice: 'column',
 	defaultActiveFilterSelect: 'row',
 	textarea: 'column',
 	customCssTextarea: 'slider',

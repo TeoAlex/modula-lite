@@ -7,7 +7,7 @@ Open a gallery → pick a sidebar tab (Layout, Interaction, …) → open a sect
 - [Layout](./layout.md) — 122 options
 - [Lightbox](./lightbox.md) — 58 options
 - [Filters](./filters.md) — 14 options
-- [Motion](./motion.md) — 17 options
+- [Motion](./motion.md) — 21 options
 - [Interact](./interaction.md) — 27 options
 - [Protect](./protection.md) — 33 options
 - [Instagram](./instagram.md) — 4 options

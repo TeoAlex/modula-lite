@@ -16,6 +16,7 @@ import GalleryTakeoverMount from './GalleryTakeoverMount';
 import { useGallerySettingsUndoRedoShortcuts } from '../../hooks/useGallerySettingsUndoRedoShortcuts';
 import { useHoverDimOverlaySync } from '../../hooks/useHoverDimOverlaySync';
 import { useHoverColorOpacitySync } from '../../hooks/useHoverColorOpacitySync';
+import { useMotionHoverChoiceSync } from '../../hooks/useMotionHoverChoiceSync';
 import { ProofingModeProvider } from '../../context/ProofingModeContext';
 
 function GallerySettingsUndoRedoShortcutsMount() {
@@ -35,6 +36,12 @@ function HoverColorOpacitySyncMount() {
 	return null;
 }
 
+function MotionHoverChoiceSyncMount() {
+	const { form } = useGallerySettingsFormBundle();
+	useMotionHoverChoiceSync(form);
+	return null;
+}
+
 export default function GallerySettingsEditorLoaded({
 	galleryId,
 	groupedPayload,
@@ -49,6 +56,7 @@ export default function GallerySettingsEditorLoaded({
 				<GallerySettingsUndoRedoShortcutsMount />
 				<HoverDimOverlaySyncMount />
 				<HoverColorOpacitySyncMount />
+				<MotionHoverChoiceSyncMount />
 				<TakeoverSidebarStackProvider>
 					<GalleryPreviewTileSelectionProvider>
 						<GalleryItemEditSidebarProvider>

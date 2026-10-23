@@ -101,10 +101,12 @@ export function MenuGroup({ label, children }) {
  * @param {Object}                    props
  * @param {import('react').ReactNode} props.children
  * @param {Function}                  [props.onSelect]
- * @param {boolean}                   [props.checked]  Makes it a radio item.
- * @param {boolean}                   [props.toggle]   With `checked`, makes it a checkbox item instead.
- * @param {import('react').ReactNode} [props.icon]     Decorative icon before the label.
- * @param {import('react').ReactNode} [props.badge]    After the label, e.g. a PlanBadge without `onClick` (it sits inside the item button).
+ * @param {boolean}                   [props.checked]     Makes it a radio item.
+ * @param {boolean}                   [props.toggle]      With `checked`, makes it a checkbox item instead.
+ * @param {import('react').ReactNode} [props.icon]        Decorative icon before the label.
+ * @param {import('react').ReactNode} [props.badge]       After the label, e.g. a PlanBadge without `onClick` (it sits inside the item button).
+ * @param {import('react').ReactNode} [props.description] Muted line under the label.
+ * @param {Function}                  [props.onHighlight] Called when the pointer enters the item or focus reaches it, e.g. to preview it.
  * @param {boolean}                   [props.disabled]
  */
 export function MenuItem({
@@ -114,6 +116,8 @@ export function MenuItem({
 	toggle = false,
 	icon = null,
 	badge = null,
+	description = null,
+	onHighlight,
 	disabled = false,
 }) {
 	const close = usePopoverClose();
@@ -139,6 +143,8 @@ export function MenuItem({
 				onSelect?.();
 				close();
 			}}
+			onMouseEnter={onHighlight}
+			onFocus={onHighlight}
 		>
 			{isCheckbox ? (
 				<span
@@ -158,7 +164,16 @@ export function MenuItem({
 					{icon}
 				</span>
 			) : null}
-			<span className="modula-admin-menu__label">{children}</span>
+			{description ? (
+				<span className="modula-admin-menu__label has-description">
+					<span>{children}</span>
+					<span className="modula-admin-menu__description">
+						{description}
+					</span>
+				</span>
+			) : (
+				<span className="modula-admin-menu__label">{children}</span>
+			)}
 			{badge}
 			{checked && !isCheckbox ? (
 				<span className="modula-admin-menu__check" aria-hidden="true">

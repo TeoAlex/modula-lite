@@ -156,40 +156,98 @@ export function getMatchingPresetId(builder) {
 	const matched = HOVER_BUILDER_PRESETS.find((preset) => {
 		const candidate = normalizeBuilderForPresetCompare(preset.builder);
 		return (
-			current.cardTreatment === candidate.cardTreatment &&
-			current.graphicElement === candidate.graphicElement &&
-			current.graphicVisibility === candidate.graphicVisibility &&
-			current.dimOverlay === candidate.dimOverlay &&
-			current.titleEnter === candidate.titleEnter &&
-			current.captionEnter === candidate.captionEnter &&
-			current.socialEnter === candidate.socialEnter &&
-			current.titleVisibility === candidate.titleVisibility &&
-			current.captionVisibility === candidate.captionVisibility &&
-			current.socialVisibility === candidate.socialVisibility &&
-			current.cardEnterDurationMs === candidate.cardEnterDurationMs &&
-			current.cardEnterDelayMs === candidate.cardEnterDelayMs &&
-			current.titleEnterDurationMs === candidate.titleEnterDurationMs &&
-			current.captionEnterDurationMs ===
-				candidate.captionEnterDurationMs &&
-			current.socialEnterDurationMs === candidate.socialEnterDurationMs &&
-			current.titleEnterDelayMs === candidate.titleEnterDelayMs &&
-			current.captionEnterDelayMs === candidate.captionEnterDelayMs &&
-			current.socialEnterDelayMs === candidate.socialEnterDelayMs &&
-			current.titleEnterStaggerMs === candidate.titleEnterStaggerMs &&
-			current.captionEnterStaggerMs === candidate.captionEnterStaggerMs &&
-			current.socialEnterStaggerMs === candidate.socialEnterStaggerMs &&
-			current.slotPositions.title.x === candidate.slotPositions.title.x &&
-			current.slotPositions.title.y === candidate.slotPositions.title.y &&
-			current.slotPositions.caption.x ===
-				candidate.slotPositions.caption.x &&
-			current.slotPositions.caption.y ===
-				candidate.slotPositions.caption.y &&
-			current.slotPositions.social.x ===
-				candidate.slotPositions.social.x &&
-			current.slotPositions.social.y === candidate.slotPositions.social.y
+			sameNormalizedMotion(current, candidate) &&
+			current.dimOverlay === candidate.dimOverlay
 		);
 	});
 	return matched ? matched.id : '';
+}
+
+/**
+ * The preset a builder plays, leaving `dimOverlay` out because Darken on
+ * hover owns it (`Hover_Builder_Policy::matching_motion_preset_id()` in PHP).
+ *
+ * @param {unknown} builder `hover.builder`.
+ * @return {string} Preset id; empty when the builder plays none of them.
+ */
+export function getMatchingMotionPresetId(builder) {
+	const current = normalizeBuilderForPresetCompare(builder);
+	const matched = HOVER_BUILDER_PRESETS.find((preset) =>
+		sameNormalizedMotion(
+			current,
+			normalizeBuilderForPresetCompare(preset.builder)
+		)
+	);
+	return matched ? matched.id : '';
+}
+
+/**
+ * @param {unknown} a `hover.builder`.
+ * @param {unknown} b `hover.builder`.
+ * @return {boolean} Both play the same hover, `dimOverlay` aside (`Hover_Builder_Policy::same_motion()`).
+ */
+export function sameHoverMotion(a, b) {
+	return sameNormalizedMotion(
+		normalizeBuilderForPresetCompare(a),
+		normalizeBuilderForPresetCompare(b)
+	);
+}
+
+/**
+ * @param {Object} current   A normalized builder.
+ * @param {Object} candidate A normalized builder.
+ * @return {boolean} Both play the same hover, `dimOverlay` aside.
+ */
+function sameNormalizedMotion(current, candidate) {
+	return (
+		current.cardTreatment === candidate.cardTreatment &&
+		current.graphicElement === candidate.graphicElement &&
+		current.graphicVisibility === candidate.graphicVisibility &&
+		current.titleEnter === candidate.titleEnter &&
+		current.captionEnter === candidate.captionEnter &&
+		current.socialEnter === candidate.socialEnter &&
+		current.titleVisibility === candidate.titleVisibility &&
+		current.captionVisibility === candidate.captionVisibility &&
+		current.socialVisibility === candidate.socialVisibility &&
+		current.cardEnterDurationMs === candidate.cardEnterDurationMs &&
+		current.cardEnterDelayMs === candidate.cardEnterDelayMs &&
+		current.titleEnterDurationMs === candidate.titleEnterDurationMs &&
+		current.captionEnterDurationMs === candidate.captionEnterDurationMs &&
+		current.socialEnterDurationMs === candidate.socialEnterDurationMs &&
+		current.titleEnterDelayMs === candidate.titleEnterDelayMs &&
+		current.captionEnterDelayMs === candidate.captionEnterDelayMs &&
+		current.socialEnterDelayMs === candidate.socialEnterDelayMs &&
+		current.titleEnterStaggerMs === candidate.titleEnterStaggerMs &&
+		current.captionEnterStaggerMs === candidate.captionEnterStaggerMs &&
+		current.socialEnterStaggerMs === candidate.socialEnterStaggerMs &&
+		current.slotPositions.title.x === candidate.slotPositions.title.x &&
+		current.slotPositions.title.y === candidate.slotPositions.title.y &&
+		current.slotPositions.caption.x === candidate.slotPositions.caption.x &&
+		current.slotPositions.caption.y === candidate.slotPositions.caption.y &&
+		current.slotPositions.social.x === candidate.slotPositions.social.x &&
+		current.slotPositions.social.y === candidate.slotPositions.social.y
+	);
+}
+
+/**
+ * Writes a preset into the form: the builder, Darken on hover from the
+ * builder, and the preset's overlay colour and opacity.
+ *
+ * @param {import('@tanstack/react-form').FormApi} form
+ * @param {Object}                                 preset A `HOVER_BUILDER_PRESETS` entry.
+ */
+export function applyHoverPresetToForm(form, preset) {
+	const current = form.getFieldValue('hover.builder');
+	const nextBuilder = applyHoverPreset(
+		current && typeof current === 'object' ? current : {},
+		preset
+	);
+	form.setFieldValue('hover.builder', nextBuilder);
+	form.setFieldValue('hover.dimOverlay', !!nextBuilder.dimOverlay);
+	if (preset.hover) {
+		form.setFieldValue('hover.hoverColor', preset.hover.hoverColor);
+		form.setFieldValue('hover.hoverOpacity', preset.hover.hoverOpacity);
+	}
 }
 
 export function applyHoverPreset(baseBuilder, preset) {

@@ -95,13 +95,16 @@ final class Motion_Settings {
 
 	/**
 	 * A settings patch that changes what `hover.builder` plays, without naming
-	 * `motion.hover`, also sets the hover choice from the new builder (today's
-	 * preset menu, Customize, Zoom on hover and ability writes all write the
-	 * builder). `dimOverlay` alone never counts: Darken on hover writes it.
+	 * `motion.hover`, also sets the hover choice from the new builder (Customize,
+	 * the preset row, Zoom on hover and ability writes all write the builder).
+	 * A stored choice that still plays the builder's preset stays, so `auto`
+	 * stays `auto`; the editor's Motion menu applies the same rule
+	 * (`hoverChoiceSync`). `dimOverlay` alone never counts: Darken on hover
+	 * writes it.
 	 *
 	 * @param array<string,mixed> $existing Stored grouped settings.
 	 * @param array<string,mixed> $incoming Grouped patch.
-	 * @return array<string,mixed> The patch, with `motion.hover` when the builder changed.
+	 * @return array<string,mixed> The patch, with `motion.hover` when the choice moved.
 	 */
 	public static function with_hover_choice_from_builder_write( array $existing, array $incoming ): array {
 		$builder = $incoming['hover']['builder'] ?? null;
@@ -112,7 +115,11 @@ final class Motion_Settings {
 		if ( is_array( $stored ) && Hover_Builder_Policy::same_motion( $stored, $builder ) ) {
 			return $incoming;
 		}
-		$incoming['motion']['hover'] = self::hover_choice_for_builder( $builder );
+		$choice = self::hover_choice_for_builder( $builder );
+		if ( self::CUSTOM !== $choice && self::stored_choice_plays( $existing, $incoming, $choice ) ) {
+			return $incoming;
+		}
+		$incoming['motion']['hover'] = $choice;
 		return $incoming;
 	}
 
@@ -124,6 +131,21 @@ final class Motion_Settings {
 	public static function hover_choice_for_builder( array $builder ): string {
 		$preset = Hover_Builder_Policy::matching_motion_preset_id( $builder );
 		return '' !== $preset ? $preset : self::CUSTOM;
+	}
+
+	/**
+	 * @param array<string,mixed> $existing Stored grouped settings.
+	 * @param array<string,mixed> $incoming Grouped patch; its gallery type wins.
+	 * @param string              $preset   Catalog hover preset id.
+	 * @return bool The stored hover choice plays `$preset`.
+	 */
+	private static function stored_choice_plays( array $existing, array $incoming, string $preset ): bool {
+		$stored = $existing['motion']['hover'] ?? null;
+		if ( ! is_string( $stored ) ) {
+			return false;
+		}
+		$type = $incoming['general']['type'] ?? $existing['general']['type'] ?? '';
+		return self::resolve( 'hover', $stored, is_string( $type ) ? $type : '' ) === $preset;
 	}
 
 	/**

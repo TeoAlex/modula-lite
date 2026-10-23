@@ -31,6 +31,7 @@ import { renderPositionGridKind } from './kinds/positionGridKind';
 import { renderWatermarkApplyScopeKind } from './kinds/watermarkApplyScopeKind';
 import { renderPlaceholderPatternKind } from './kinds/placeholderPatternKind';
 import { renderTemplateLayoutSelectKind } from './kinds/templateLayoutSelectKind';
+import { renderMotionChoiceKind } from './kinds/motionChoiceKind';
 
 /**
  * The one mapping from `control.kind` to its admin-ui control (entry:
@@ -60,6 +61,7 @@ const FIELD_CONTROL_RENDERERS = {
 	watermarkApplyScope: renderWatermarkApplyScopeKind,
 	placeholderPattern: renderPlaceholderPatternKind,
 	templateLayoutSelect: renderTemplateLayoutSelectKind,
+	motionChoice: renderMotionChoiceKind,
 	defaultActiveFilterSelect: renderDefaultActiveFilterKind,
 	textarea: renderTextareaKind,
 	customCssTextarea: renderCustomCssTextareaKind,

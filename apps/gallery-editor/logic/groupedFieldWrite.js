@@ -7,6 +7,7 @@
 import { applyCaptionsPlacementSideEffects } from './captionsBelowImageDefaults';
 import { coerceSettingsFieldValue } from './coerceSettingsFieldValue';
 import { applyLoadingEffectsEnableSideEffects } from './loadingEffectsEnableSideEffects';
+import { applyMotionHoverSideEffects } from './motionChoice';
 import { applyProofingSelectionSideEffects } from './proofingSelectionCoupling';
 import { applySocialEnableSideEffects } from './socialEnableSideEffects';
 
@@ -36,6 +37,7 @@ function applyFieldCouplings(form, groupedPath, value) {
 	applyCaptionsPlacementSideEffects(form, groupedPath, value);
 	applyProofingSelectionSideEffects(form, groupedPath, value);
 	applyLoadingEffectsEnableSideEffects(form, groupedPath, value);
+	applyMotionHoverSideEffects(form, groupedPath, value);
 	applySocialEnableSideEffects(form, groupedPath, value);
 }
 

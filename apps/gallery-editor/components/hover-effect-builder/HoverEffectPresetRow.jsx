@@ -2,17 +2,18 @@
  * Hover effects section — a select row (preset menu) with a Customize link
  * under it that opens the builder in the aux column.
  */
-import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from 'admin-ui';
 import SelectMenuControl from '../field/SelectMenuControl';
 import { fieldRowLayout } from '../field/fieldRowLayout';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
-import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';
-import { useOptionalTakeoverAuxiliaryPanel } from '../../context/TakeoverAuxiliaryPanelContext';
 import { isHoverPresetLocked } from '../../utils/hoverBuilderEntitlements';
-import { applyHoverPreset, HOVER_BUILDER_PRESETS } from './hoverBuilderPresets';
+import { useHoverBuilderPanel } from './useHoverBuilderPanel';
+import {
+	applyHoverPresetToForm,
+	HOVER_BUILDER_PRESETS,
+} from './hoverBuilderPresets';
 import {
 	isHoverPresetCustomized,
 	resolveHoverPresetDisplayLabel,
@@ -28,8 +29,7 @@ import {
 export default function HoverEffectPresetRow({ field, labelId }) {
 	const { form } = useGallerySettingsFormBundle();
 	const config = useModulaSettingsEditorConfig();
-	const takeoverAuxiliary = useOptionalTakeoverAuxiliaryPanel();
-	const { setTopFrameAuxiliaryPanel } = useTakeoverSidebarStack();
+	const builderPanel = useHoverBuilderPanel();
 	const label =
 		(typeof field?.editorLabel === 'string' && field.editorLabel) ||
 		(typeof field?.label === 'string' && field.label) ||
@@ -39,30 +39,6 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 		`modula-settings-panel-hover-preset-${String(
 			field?.groupedPath || 'hover.effectBuilder'
 		).replace(/[^a-z0-9.-]/gi, '-')}`;
-
-	const closeFromSettings = takeoverAuxiliary?.closeFromSettings;
-
-	// The builder belongs to this row: it closes when the row leaves the
-	// panel (its section closes, or image edit replaces the panel).
-	useEffect(() => closeFromSettings, [closeFromSettings]);
-
-	/**
-	 * The takeover has no drill frames: the builder opens in its auxiliary
-	 * column. The metabox editor ties it to the open drill frame.
-	 *
-	 * @param {{ kind: string }|null} descriptor Null closes the builder.
-	 */
-	const setBuilderPanel = (descriptor) => {
-		if (!takeoverAuxiliary) {
-			setTopFrameAuxiliaryPanel(descriptor);
-			return;
-		}
-		if (descriptor) {
-			takeoverAuxiliary.openFromSettings(descriptor);
-			return;
-		}
-		takeoverAuxiliary.closeFromSettings();
-	};
 
 	return (
 		<form.Subscribe
@@ -126,34 +102,9 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 									) {
 										return;
 									}
-									const base =
-										builder && typeof builder === 'object'
-											? builder
-											: {};
-									const nextBuilder = applyHoverPreset(
-										base,
-										preset
-									);
-									form.setFieldValue(
-										'hover.builder',
-										nextBuilder
-									);
-									form.setFieldValue(
-										'hover.dimOverlay',
-										!!nextBuilder.dimOverlay
-									);
-									if (preset.hover) {
-										form.setFieldValue(
-											'hover.hoverColor',
-											preset.hover.hoverColor
-										);
-										form.setFieldValue(
-											'hover.hoverOpacity',
-											preset.hover.hoverOpacity
-										);
-									}
+									applyHoverPresetToForm(form, preset);
 									// Fresh preset replaces the customize session.
-									setBuilderPanel(null);
+									builderPanel.close();
 								}}
 							/>
 						</div>
@@ -161,11 +112,7 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 							<div className="modula-settings-panel__hover-preset-actions">
 								<Button
 									variant="link"
-									onClick={() => {
-										setBuilderPanel({
-											kind: 'hoverEffectBuilder',
-										});
-									}}
+									onClick={builderPanel.open}
 								>
 									{__(
 										'Customize',

@@ -147,8 +147,15 @@ final class Animation_Catalog {
 	 * @return bool The Motion menu for this kind is hidden for the gallery type.
 	 */
 	public static function menu_hidden_for_type( string $kind, string $gallery_type ): bool {
-		$hidden = self::data()['menus'][ $kind ]['hiddenForTypes'] ?? array();
-		return in_array( $gallery_type, $hidden, true );
+		return in_array( $gallery_type, self::menu_hidden_types( $kind ), true );
+	}
+
+	/**
+	 * @param string $kind `hover` or `entrance`.
+	 * @return array<int,string> Gallery types the Motion menu for this kind is hidden for.
+	 */
+	public static function menu_hidden_types( string $kind ): array {
+		return self::data()['menus'][ $kind ]['hiddenForTypes'] ?? array();
 	}
 
 	/**

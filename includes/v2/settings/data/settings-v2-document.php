@@ -2091,6 +2091,11 @@ return array(
 				'default'           => \Modula\V2\Motion\Motion_Settings::AUTO,
 				'editorLabel'       => 'Entrance',
 				'editorDescription' => 'How images appear as visitors scroll to them. Recommended follows the gallery type.',
+				'editorControl'     =>
+				array(
+					'kind'       => 'motionChoice',
+					'motionKind' => 'entrance',
+				),
 				'abilityReadOnly'   => true,
 			),
 			'speed'      =>
@@ -2111,6 +2116,10 @@ return array(
 					'normal' => 'Normal',
 					'fast'   => 'Fast',
 				),
+				'editorControl'     =>
+				array(
+					'kind' => 'segmentedEnum',
+				),
 				'abilityReadOnly'   => true,
 			),
 			'hover'      =>
@@ -2123,6 +2132,11 @@ return array(
 				'proEnhancements'   =>
 				array(
 					'base' => \Modula\V2\Motion\Animation_Catalog::pro_preset_ids( 'hover' ),
+				),
+				'editorControl'     =>
+				array(
+					'kind'       => 'motionChoice',
+					'motionKind' => 'hover',
 				),
 				'abilityReadOnly'   => true,
 			),

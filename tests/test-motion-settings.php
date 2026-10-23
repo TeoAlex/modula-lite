@@ -398,6 +398,35 @@ modula_motion_assert_same( $modula_motion_named, Motion_Settings::with_hover_cho
 $modula_motion_other = array( 'motion' => array( 'speed' => 'fast' ) );
 modula_motion_assert_same( $modula_motion_other, Motion_Settings::with_hover_choice_from_builder_write( $modula_motion_existing, $modula_motion_other ), 'a save without a builder changes no choice' );
 
+// The Motion Hover menu's rule (ticket 03): a choice that still plays the builder's preset stays.
+$modula_motion_none      = Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( 'none' );
+$modula_motion_polaroid  = array(
+	'general' => array( 'type' => 'polaroid' ),
+	'motion'  => array( 'hover' => 'auto' ),
+	'hover'   => array( 'builder' => $modula_motion_cinematic ),
+);
+$modula_motion_auto_none = array( 'hover' => array( 'builder' => $modula_motion_none ) );
+modula_motion_assert_same(
+	$modula_motion_auto_none,
+	Motion_Settings::with_hover_choice_from_builder_write( $modula_motion_polaroid, $modula_motion_auto_none ),
+	'a builder save that plays the recommendation of an auto choice keeps auto'
+);
+$modula_motion_auto_grid = Motion_Settings::with_hover_choice_from_builder_write(
+	array_merge( $modula_motion_polaroid, array( 'general' => array( 'type' => 'grid' ) ) ),
+	$modula_motion_auto_none
+);
+modula_motion_assert_same( 'none', $modula_motion_auto_grid['motion']['hover'] ?? null, 'the same save on a type that recommends another hover names the preset' );
+$modula_motion_auto_retyped = Motion_Settings::with_hover_choice_from_builder_write(
+	$modula_motion_polaroid,
+	array_merge( $modula_motion_auto_none, array( 'general' => array( 'type' => 'grid' ) ) )
+);
+modula_motion_assert_same( 'none', $modula_motion_auto_retyped['motion']['hover'] ?? null, 'the gallery type the save writes decides what auto plays' );
+$modula_motion_auto_custom = Motion_Settings::with_hover_choice_from_builder_write(
+	array_merge( $modula_motion_polaroid, array( 'general' => array( 'type' => 'grid' ) ) ),
+	array( 'hover' => array( 'builder' => array_merge( $modula_motion_center_hero, array( 'titleEnter' => 'none' ) ) ) )
+);
+modula_motion_assert_same( 'custom', $modula_motion_auto_custom['motion']['hover'] ?? null, 'an own effect saved under an auto choice whose recommendation is still planned becomes custom' );
+
 $modula_motion_first = Motion_Settings::with_hover_choice_from_builder_write( array(), array( 'hover' => array( 'builder' => $modula_motion_center_hero ) ) );
 modula_motion_assert_same( 'center-hero', $modula_motion_first['motion']['hover'] ?? null, 'the first builder save of a gallery without a stored builder sets the choice too' );
 

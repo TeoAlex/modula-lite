@@ -1,0 +1,298 @@
+/**
+ * Seam: the Motion tab's Entrance and Hover menus (Motion ticket 03): which
+ * options each menu lists for a gallery type and plan, which hover preset a
+ * choice plays, and how an edit in the hover builder moves the choice.
+ *
+ * @jest-environment node
+ */
+
+import { HOVER_BUILDER_PRESETS } from '../components/hover-effect-builder/hoverBuilderPresets';
+import {
+	getMotionChoiceOptions,
+	hoverChoiceAfterBuilderEdit,
+	hoverChoiceSync,
+	hoverPresetToPlay,
+} from './motionChoice';
+
+const LITE = { isPro: false };
+const PRO = { isPro: true };
+
+/**
+ * @param {string} id Catalog hover preset id.
+ * @return {Object} The `hover.builder` that preset writes.
+ */
+function builderOf(id) {
+	return HOVER_BUILDER_PRESETS.find((preset) => preset.id === id).builder;
+}
+
+/**
+ * @param {Object[]} options
+ * @return {string[]} Option labels, in menu order.
+ */
+const labels = (options) => options.map((option) => option.label);
+
+describe('Hover menu', () => {
+	it('starts with the layout recommendation, then the menu without planned entries', () => {
+		const options = getMotionChoiceOptions('hover', {
+			value: 'auto',
+			galleryType: 'grid',
+			editor: PRO,
+		});
+
+		expect(options[0]).toEqual({
+			value: 'auto',
+			label: 'Zoom (recommended)',
+			description:
+				'Picked for this layout, changes if you switch layouts',
+			disabled: false,
+			pro: false,
+		});
+		expect(labels(options)).toEqual([
+			'Zoom (recommended)',
+			'None',
+			'Balanced reveal',
+			'Center hero',
+			'Caption spotlight',
+			'Cinematic dark',
+			'Corner tag left',
+			'Corner tag right',
+			'Monochrome',
+			'Social strip',
+			'Product card',
+		]);
+	});
+
+	it('does not repeat the recommended entry below it', () => {
+		const options = getMotionChoiceOptions('hover', {
+			value: 'auto',
+			galleryType: 'polaroid',
+			editor: PRO,
+		});
+
+		expect(labels(options).slice(0, 2)).toEqual([
+			'None (recommended)',
+			'Balanced reveal',
+		]);
+	});
+
+	it('keeps an explicit choice of the recommended entry, which stays when the layout changes', () => {
+		const options = getMotionChoiceOptions('hover', {
+			value: 'none',
+			galleryType: 'polaroid',
+			editor: PRO,
+		});
+
+		expect(labels(options).slice(0, 2)).toEqual([
+			'None (recommended)',
+			'None',
+		]);
+	});
+
+	it('lists a stored preset the menu dropped, so it is never lost', () => {
+		const options = getMotionChoiceOptions('hover', {
+			value: 'portfolio-lift',
+			galleryType: 'grid',
+			editor: PRO,
+		});
+
+		expect(options).toContainEqual(
+			expect.objectContaining({
+				value: 'portfolio-lift',
+				label: 'Portfolio lift',
+			})
+		);
+		expect(labels(options)).not.toContain('Soft zoom stack');
+	});
+
+	it('shows Custom, which only the builder chooses, while it is the choice', () => {
+		const custom = expect.objectContaining({
+			value: 'custom',
+			label: 'Custom',
+			disabled: true,
+		});
+
+		expect(
+			getMotionChoiceOptions('hover', {
+				value: 'custom',
+				galleryType: 'grid',
+				editor: PRO,
+			})
+		).toContainEqual(custom);
+		expect(
+			getMotionChoiceOptions('hover', {
+				value: 'auto',
+				galleryType: 'grid',
+				editor: PRO,
+			})
+		).not.toContainEqual(custom);
+	});
+
+	it('locks the Pro presets in Lite, with the PRO pill', () => {
+		const cinematic = (editor) =>
+			getMotionChoiceOptions('hover', {
+				value: 'auto',
+				galleryType: 'grid',
+				editor,
+			}).find((option) => option.value === 'cinematic-dark');
+
+		expect(cinematic(LITE)).toEqual(
+			expect.objectContaining({ disabled: true, pro: true })
+		);
+		expect(cinematic(PRO)).toEqual(
+			expect.objectContaining({ disabled: false, pro: false })
+		);
+	});
+});
+
+describe('Entrance menu', () => {
+	it('offers the recommendation and None until the entrances land', () => {
+		expect(
+			labels(
+				getMotionChoiceOptions('entrance', {
+					value: 'auto',
+					galleryType: 'grid',
+					editor: LITE,
+				})
+			)
+		).toEqual(['Develop (recommended)', 'None']);
+	});
+
+	it('names the recommendation of the gallery type', () => {
+		expect(
+			getMotionChoiceOptions('entrance', {
+				value: 'auto',
+				galleryType: 'polaroid',
+				editor: LITE,
+			})[0].label
+		).toBe('Drop and develop (recommended)');
+	});
+
+	it('shows Custom for a gallery that keeps its loading effects', () => {
+		expect(
+			getMotionChoiceOptions('entrance', {
+				value: 'custom',
+				galleryType: 'grid',
+				editor: LITE,
+			})
+		).toContainEqual(
+			expect.objectContaining({ value: 'custom', label: 'Custom' })
+		);
+	});
+});
+
+describe('hoverPresetToPlay', () => {
+	it.each([
+		['an explicit preset', 'cinematic-dark', 'grid', 'cinematic-dark'],
+		['a recommendation that exists', 'auto', 'polaroid', 'none'],
+		['a recommendation still planned', 'auto', 'grid', null],
+		['the own effect', 'custom', 'grid', null],
+	])('plays %s', (_name, choice, galleryType, expected) => {
+		expect(hoverPresetToPlay(choice, galleryType)?.id ?? null).toBe(
+			expected
+		);
+	});
+});
+
+describe('hoverChoiceSync', () => {
+	const chosen = {
+		choice: 'center-hero',
+		builder: builderOf('center-hero'),
+		galleryType: 'grid',
+	};
+	const edited = { ...builderOf('center-hero'), titleEnter: 'none' };
+
+	it('moves the choice when only the builder changed', () => {
+		expect(hoverChoiceSync(chosen, { ...chosen, builder: edited })).toBe(
+			'custom'
+		);
+	});
+
+	it('leaves a change that sets the choice and the builder together (a menu choice, Undo)', () => {
+		expect(
+			hoverChoiceSync(chosen, {
+				choice: 'custom',
+				builder: edited,
+				galleryType: 'grid',
+			})
+		).toBeNull();
+	});
+
+	it('leaves changes that do not move what the builder plays', () => {
+		expect(
+			hoverChoiceSync(chosen, {
+				...chosen,
+				builder: { ...chosen.builder, dimOverlay: false },
+			})
+		).toBeNull();
+		expect(
+			hoverChoiceSync(chosen, { ...chosen, galleryType: 'polaroid' })
+		).toBeNull();
+	});
+
+	it('writes nothing when the choice already describes the builder', () => {
+		const auto = {
+			choice: 'auto',
+			builder: builderOf('center-hero'),
+			galleryType: 'polaroid',
+		};
+
+		expect(
+			hoverChoiceSync(auto, { ...auto, builder: builderOf('none') })
+		).toBeNull();
+	});
+});
+
+describe('hoverChoiceAfterBuilderEdit', () => {
+	it('becomes Custom once the builder no longer plays the chosen preset', () => {
+		const edited = { ...builderOf('center-hero'), titleEnter: 'none' };
+
+		expect(hoverChoiceAfterBuilderEdit('center-hero', edited, 'grid')).toBe(
+			'custom'
+		);
+	});
+
+	it('keeps the recommendation while the builder plays it', () => {
+		expect(
+			hoverChoiceAfterBuilderEdit('auto', builderOf('none'), 'polaroid')
+		).toBe('auto');
+	});
+
+	it('moves an auto choice whose recommendation is still planned, as auto plays the own effect', () => {
+		expect(
+			hoverChoiceAfterBuilderEdit(
+				'auto',
+				builderOf('center-hero'),
+				'grid'
+			)
+		).toBe('center-hero');
+		expect(
+			hoverChoiceAfterBuilderEdit(
+				'auto',
+				{ ...builderOf('center-hero'), titleEnter: 'none' },
+				'grid'
+			)
+		).toBe('custom');
+	});
+
+	it('names the preset a custom effect now plays', () => {
+		expect(
+			hoverChoiceAfterBuilderEdit(
+				'custom',
+				builderOf('balanced-reveal'),
+				'grid'
+			)
+		).toBe('balanced-reveal');
+	});
+
+	it('ignores Darken on hover, which writes the builder too', () => {
+		const builder = builderOf('center-hero');
+
+		expect(
+			hoverChoiceAfterBuilderEdit(
+				'center-hero',
+				{ ...builder, dimOverlay: !builder.dimOverlay },
+				'grid'
+			)
+		).toBe('center-hero');
+	});
+});

@@ -8,8 +8,8 @@ const {
 	menuSelectOption,
 } = require('./menu-select.cjs');
 const {
-	openPanelAccordion,
-	openSettingsSection,
+	MOTION_HOVER_SETTING,
+	openMotionHover,
 	openSpacingSlider,
 } = require('./settings-panel.cjs');
 const mode = process.env.MODULA_E2E_MODE;
@@ -90,17 +90,18 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	await open(page);
 	await openSpacingSlider(page);
 	await expect(gutter).toHaveValue('29');
-	const hoverRegion = await openPanelAccordion(
-		await openSettingsSection(page, 'Motion'),
-		'Hover effects'
-	);
-	await expect(menuSelect(hoverRegion, 'Hover effect')).toHaveAccessibleName(
-		'Hover effect: Portfolio lift'
-	);
+	const hoverRegion = await openMotionHover(page);
+	await expect(
+		menuSelect(hoverRegion, MOTION_HOVER_SETTING)
+	).toHaveAccessibleName(`${MOTION_HOVER_SETTING}: Portfolio lift`);
 	if (mode !== 'pro') {
-		await menuSelect(hoverRegion, 'Hover effect').click();
+		await menuSelect(hoverRegion, MOTION_HOVER_SETTING).click();
 		await expect(
-			menuSelectOption(hoverRegion, 'Hover effect', /^Cinematic dark/)
+			menuSelectOption(
+				hoverRegion,
+				MOTION_HOVER_SETTING,
+				/^Cinematic dark/
+			)
 		).toBeDisabled();
 		await page.keyboard.press('Escape');
 	}
@@ -110,22 +111,23 @@ test('native settings persist in the editor and anonymous appearance; real edito
 			response.request().method() !== 'GET' &&
 			response.status() === 200
 	);
-	await chooseMenuSelectOption(hoverRegion, 'Hover effect', 'Center hero');
+	await chooseMenuSelectOption(
+		hoverRegion,
+		MOTION_HOVER_SETTING,
+		'Center hero'
+	);
 	await hoverSaved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
 	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
-	const reopenedHover = await openPanelAccordion(
-		await openSettingsSection(page, 'Motion'),
-		'Hover effects'
-	);
+	const reopenedHover = await openMotionHover(page);
 	await expect(
-		menuSelect(reopenedHover, 'Hover effect')
-	).toHaveAccessibleName('Hover effect: Center hero');
-	expect(
-		(await read(page)).gallery.settings.hover.builder.sourcePresetId
-	).toBe('center-hero');
+		menuSelect(reopenedHover, MOTION_HOVER_SETTING)
+	).toHaveAccessibleName(`${MOTION_HOVER_SETTING}: Center hero`);
+	const savedHover = (await read(page)).gallery.settings;
+	expect(savedHover.hover.builder.sourcePresetId).toBe('center-hero');
+	expect(savedHover.motion.hover).toBe('center-hero');
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();

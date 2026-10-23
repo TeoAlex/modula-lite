@@ -1,0 +1,216 @@
+/**
+ * The Motion tab's Entrance and Hover menus (Motion ticket 03): the options a
+ * menu lists, which hover preset a choice plays, and how a hover builder edit
+ * moves the hover choice. The save rule in PHP
+ * (`Motion_Settings::with_hover_choice_from_builder_write()`) applies the same
+ * rule to saves that write only the builder.
+ */
+import { __, sprintf } from '@wordpress/i18n';
+import {
+	MOTION_AUTO,
+	MOTION_CUSTOM,
+	getAnimationPresets,
+	getMotionChoiceLabel,
+	getMotionMenu,
+	getMotionRecommendation,
+	resolveMotionChoice,
+	supportsGalleryType,
+} from '../data/animationCatalog';
+import {
+	HOVER_BUILDER_PRESETS,
+	applyHoverPresetToForm,
+	getMatchingMotionPresetId,
+	sameHoverMotion,
+} from '../components/hover-effect-builder/hoverBuilderPresets';
+import { isHoverPresetLocked } from '../utils/hoverBuilderEntitlements';
+
+/** The stored hover choice. */
+export const HOVER_CHOICE_PATH = 'motion.hover';
+
+/**
+ * @typedef {Object} MotionChoiceOption
+ * @property {string}  value         Stored `motion.{kind}`.
+ * @property {string}  label         Menu label.
+ * @property {string}  [description] Line under the label (the recommendation's).
+ * @property {boolean} disabled      Locked by the plan, or Custom, which only the builder chooses.
+ * @property {boolean} pro           Show the PRO pill.
+ */
+
+/**
+ * @param {Object|undefined} preset Catalog preset.
+ * @param {Object}           editor Editor config (`isPro`).
+ * @return {boolean} The plan locks the preset.
+ */
+function isLocked(preset, editor) {
+	return preset !== undefined && isHoverPresetLocked(preset, editor);
+}
+
+/**
+ * The menu for `motion.{kind}`:
+ * - "<Name> (recommended)" (`auto`) first;
+ * - the curated menu's presets for the gallery type, without the entry it
+ *   recommends; the stored choice is always listed (an explicit choice of
+ *   the recommended entry stays when the layout changes);
+ * - a stored preset the menu leaves out, so no stored value is lost;
+ * - Custom while it is the choice.
+ *
+ * @param {'hover'|'entrance'} kind
+ * @param {Object}             context
+ * @param {string}             context.value       Stored choice.
+ * @param {string}             context.galleryType `general.type`.
+ * @param {Object}             context.editor      Editor config (`isPro`).
+ * @return {MotionChoiceOption[]} Options in menu order.
+ */
+export function getMotionChoiceOptions(kind, { value, galleryType, editor }) {
+	const presets = new Map(
+		getAnimationPresets(kind).map((preset) => [preset.id, preset])
+	);
+	const recommended = getMotionRecommendation(kind, galleryType);
+	const menuIds = getMotionMenu(kind).map((item) => item.id);
+	const listedIds = menuIds.filter(
+		(id) =>
+			id === value ||
+			(id !== recommended &&
+				supportsGalleryType(presets.get(id), galleryType))
+	);
+	if (presets.has(value) && !menuIds.includes(value)) {
+		listedIds.push(value);
+	}
+
+	const recommendedLocked = isLocked(presets.get(recommended), editor);
+	const options = [
+		{
+			value: MOTION_AUTO,
+			label: sprintf(
+				/* translators: %s: name of the animation recommended for the gallery type. */
+				__('%s (recommended)', 'modula-best-grid-gallery'),
+				getMotionChoiceLabel(kind, recommended)
+			),
+			description: __(
+				'Picked for this layout, changes if you switch layouts',
+				'modula-best-grid-gallery'
+			),
+			disabled: recommendedLocked,
+			pro: recommendedLocked,
+		},
+		...listedIds.map((id) => {
+			const locked = isLocked(presets.get(id), editor);
+			return {
+				value: id,
+				label: getMotionChoiceLabel(kind, id),
+				disabled: locked,
+				pro: locked,
+			};
+		}),
+	];
+	if (value === MOTION_CUSTOM) {
+		options.push({
+			value: MOTION_CUSTOM,
+			label: __('Custom', 'modula-best-grid-gallery'),
+			disabled: true,
+			pro: false,
+		});
+	}
+	return options;
+}
+
+/**
+ * @param {string} choice      Stored `motion.hover`.
+ * @param {string} galleryType `general.type`.
+ * @return {Object|null} The `HOVER_BUILDER_PRESETS` entry the choice plays; null for the own effect (`custom`).
+ */
+export function hoverPresetToPlay(choice, galleryType) {
+	const played = resolveMotionChoice('hover', choice, galleryType);
+	return HOVER_BUILDER_PRESETS.find((preset) => preset.id === played) ?? null;
+}
+
+/**
+ * Writes the preset a hover choice plays into the hover builder, unless the
+ * builder already plays it (its Darken on hover and positions stay). The own
+ * effect (`custom`, or a recommendation still planned) writes nothing.
+ *
+ * @param {import('@tanstack/react-form').FormApi} form
+ * @param {string}                                 choice `motion.hover`.
+ */
+export function playHoverChoiceInBuilder(form, choice) {
+	const preset = hoverPresetToPlay(
+		choice,
+		String(form.getFieldValue('general.type') ?? '')
+	);
+	if (
+		!preset ||
+		sameHoverMotion(form.getFieldValue('hover.builder'), preset.builder)
+	) {
+		return;
+	}
+	applyHoverPresetToForm(form, preset);
+}
+
+/**
+ * Field coupling of `motion.hover` (choosing or resetting it): the builder
+ * plays the choice, since the preview and the frontend play the builder
+ * until they read the choice themselves (Motion ticket 05).
+ *
+ * @param {import('@tanstack/react-form').FormApi} form
+ * @param {string}                                 groupedPath
+ * @param {unknown}                                value
+ */
+export function applyMotionHoverSideEffects(form, groupedPath, value) {
+	if (groupedPath !== HOVER_CHOICE_PATH) {
+		return;
+	}
+	playHoverChoiceInBuilder(form, String(value));
+}
+
+/**
+ * @typedef {Object} HoverChoiceState
+ * @property {string}  choice      `motion.hover`.
+ * @property {unknown} builder     `hover.builder`.
+ * @property {string}  galleryType `general.type`.
+ */
+
+/**
+ * The editor's copy of the PHP save rule, run on every form change: an edit
+ * that changes what the builder plays, without setting the choice in the
+ * same change, moves the choice (the builder, its preset JSON, Zoom on hover
+ * and the Hover effect preset row write only the builder). A change that
+ * sets both, such as a menu choice or Undo, is left alone.
+ *
+ * @param {HoverChoiceState} previous
+ * @param {HoverChoiceState} current
+ * @return {string|null} The `motion.hover` to write; null when it stays.
+ */
+export function hoverChoiceSync(previous, current) {
+	if (
+		current.choice !== previous.choice ||
+		sameHoverMotion(previous.builder, current.builder)
+	) {
+		return null;
+	}
+	const next = hoverChoiceAfterBuilderEdit(
+		current.choice,
+		current.builder,
+		current.galleryType
+	);
+	return next === current.choice ? null : next;
+}
+
+/**
+ * The hover choice after the builder changed what it plays: kept while it
+ * still plays the builder's preset (so `auto` stays `auto`), else the preset
+ * the builder now plays, else Custom.
+ *
+ * @param {string}  choice      Stored `motion.hover`.
+ * @param {unknown} builder     `hover.builder` after the edit.
+ * @param {string}  galleryType `general.type`.
+ * @return {string} The next `motion.hover`.
+ */
+export function hoverChoiceAfterBuilderEdit(choice, builder, galleryType) {
+	const playing = getMatchingMotionPresetId(builder);
+	if (playing === '') {
+		return MOTION_CUSTOM;
+	}
+	return resolveMotionChoice('hover', choice, galleryType) === playing
+		? choice
+		: playing;
+}

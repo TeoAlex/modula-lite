@@ -69,6 +69,28 @@ export function getMotionMenu(kind) {
 }
 
 /**
+ * A Motion choice's name: its short menu label (planned entries included, so
+ * a recommendation can be named before its preset lands), else the preset's
+ * own label for a preset the menu leaves out.
+ *
+ * @param {'hover'|'entrance'} kind
+ * @param {string}             id   Preset id.
+ * @return {string} Label; empty for an unknown id.
+ */
+export function getMotionChoiceLabel(kind, id) {
+	const item = (catalog.menus[kind]?.items ?? []).find(
+		(entry) => entry.id === id
+	);
+	if (item) {
+		return item.label;
+	}
+	return (
+		getAnimationPresets(kind).find((preset) => preset.id === id)?.label ??
+		''
+	);
+}
+
+/**
  * The preset the Motion menu recommends for a gallery type (its row of the
  * `recommended` table, else the `others` row). It may still be pending.
  *

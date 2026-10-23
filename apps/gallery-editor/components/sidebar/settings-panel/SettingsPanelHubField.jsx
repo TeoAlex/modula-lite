@@ -7,6 +7,7 @@ import { getGroupKeyFromGroupedPath } from '../../../data/formSchema';
 import SchemaFieldRow from '../../schema/SchemaFieldRow';
 import SettingsPanelColorRow from './SettingsPanelColorRow';
 import SettingsPanelGalleryTypeRow from './SettingsPanelGalleryTypeRow';
+import SettingsPanelMotionChoiceRow from './SettingsPanelMotionChoiceRow';
 import SettingsPanelPositionGridRow from './SettingsPanelPositionGridRow';
 import SettingsPanelSegmentedRow from './SettingsPanelSegmentedRow';
 import SettingsPanelSelectRow from './SettingsPanelSelectRow';
@@ -23,6 +24,7 @@ const HUB_ROW_BY_KIND = {
 	segmentedEnum: SettingsPanelSegmentedRow,
 	select: SettingsPanelSelectRow,
 	templateLayoutSelect: SettingsPanelSelectRow,
+	motionChoice: SettingsPanelMotionChoiceRow,
 	positionGrid: SettingsPanelPositionGridRow,
 };
 

@@ -106,10 +106,28 @@ async function openSpacingSlider(page) {
 	return spacingSlider(await openSettingsSection(page, 'Layout'));
 }
 
+/**
+ * The Motion tab's Hover menu select (Motion ticket 03): its trigger is
+ * named "Hover: <choice>". It replaced the Hover effects section.
+ */
+const MOTION_HOVER_SETTING = 'Hover';
+
+/**
+ * Shows the Motion section, whose hub holds the Hover menu.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<import('@playwright/test').Locator>} The panel to look for `MOTION_HOVER_SETTING` in.
+ */
+async function openMotionHover(page) {
+	return openSettingsSection(page, 'Motion');
+}
+
 module.exports = {
 	settingsPanel,
 	openSettingsSection,
 	openPanelAccordion,
+	MOTION_HOVER_SETTING,
+	openMotionHover,
 	settingSwitch,
 	settingSlider,
 	dimensionInput,

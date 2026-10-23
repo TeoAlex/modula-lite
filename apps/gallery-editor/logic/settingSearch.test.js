@@ -217,9 +217,51 @@ describe('index', () => {
 			expect.objectContaining({
 				anchor: ZOOM_ON_HOVER_ANCHOR,
 				categoryName: 'motion',
-				where: 'Motion',
+				where: 'Motion › More settings › Cursor and zoom',
 			}),
 		]);
+	});
+
+	it.each([
+		['entrance', 'motion.entrance'],
+		['speed', 'motion.speed'],
+		['hover', 'motion.hover'],
+		['animate on phones', 'motion.phones'],
+	])('finds "%s" in the Motion tab', (query, path) => {
+		expect(find(query)).toContainEqual(
+			expect.objectContaining({ anchor: path, where: 'Motion' })
+		);
+	});
+
+	it('leaves out the Hover menu where the gallery type hides it', () => {
+		const anchors = (type) =>
+			find('hover', { general: { type } }).map((r) => r.anchor);
+
+		expect(anchors('grid')).toContain('motion.hover');
+		expect(anchors('story')).not.toContain('motion.hover');
+	});
+
+	it('finds the Entrance of a Video gallery, which has no hover rows', () => {
+		const video = { general: { type: 'video' } };
+
+		expect(find('entrance', video)).toContainEqual(
+			expect.objectContaining({ anchor: 'motion.entrance' })
+		);
+		expect(find('darken on hover', video)).toEqual([]);
+	});
+
+	it('finds the layout motion only for its gallery type', () => {
+		expect(
+			find('widen on hover', { general: { type: 'justified-grid' } })
+		).toEqual([
+			expect.objectContaining({
+				anchor: 'motion.widen',
+				where: 'Motion › More settings › This layout',
+			}),
+		]);
+		expect(find('widen on hover', { general: { type: 'grid' } })).toEqual(
+			[]
+		);
 	});
 });
 
