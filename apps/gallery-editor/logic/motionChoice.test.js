@@ -22,6 +22,41 @@ import {
 const LITE = { isPro: false };
 const PRO = { isPro: true };
 
+/** The design's Hover menu, in its order. */
+const DESIGN_HOVER_LABELS = [
+	'None',
+	'Captions only',
+	'Zoom',
+	'Lift',
+	'Tilt',
+	'Spotlight',
+	'Pan',
+	'Balanced reveal',
+	'Center hero',
+	'Caption spotlight',
+	'Cinematic dark',
+	'Corner tag left',
+	'Corner tag right',
+	'Monochrome',
+	'Social strip',
+	'Product card',
+];
+
+/** The design's Entrance menu, in its order. */
+const DESIGN_ENTRANCE_LABELS = [
+	'None',
+	'Rise',
+	'Develop',
+	'Sweep',
+	'Darkroom',
+	'Flip wave',
+	'Drop and develop',
+	'Deal the deck',
+	'Aperture',
+	'Curtain',
+	'Letterbox',
+];
+
 /**
  * @param {string} id Catalog hover preset id.
  * @return {Object} The `hover.builder` that preset writes.
@@ -35,6 +70,17 @@ function builderOf(id) {
  * @return {string[]} Option labels, in menu order.
  */
 const labels = (options) => options.map((option) => option.label);
+
+/**
+ * A new catalog entry joins a menu without editing these seams: they check
+ * the shipped entries' labels and order only.
+ *
+ * @param {Object[]} options
+ * @param {string[]} shipped Labels of the shipped menu entries.
+ * @return {string[]} The option labels that name a shipped entry, in menu order.
+ */
+const shippedLabels = (options, shipped) =>
+	labels(options).filter((label) => shipped.includes(label));
 
 describe('Hover menu', () => {
 	it('starts with the layout recommendation, then the menu without it', () => {
@@ -52,24 +98,9 @@ describe('Hover menu', () => {
 			disabled: false,
 			pro: false,
 		});
-		expect(labels(options)).toEqual([
-			'Zoom (recommended)',
-			'None',
-			'Captions only',
-			'Lift',
-			'Tilt',
-			'Spotlight',
-			'Pan',
-			'Balanced reveal',
-			'Center hero',
-			'Caption spotlight',
-			'Cinematic dark',
-			'Corner tag left',
-			'Corner tag right',
-			'Monochrome',
-			'Social strip',
-			'Product card',
-		]);
+		expect(shippedLabels(options, DESIGN_HOVER_LABELS)).toEqual(
+			DESIGN_HOVER_LABELS.filter((label) => label !== 'Zoom')
+		);
 	});
 
 	it('does not repeat the recommended entry below it', () => {
@@ -156,27 +187,16 @@ describe('Hover menu', () => {
 
 describe('Entrance menu', () => {
 	it('offers the recommendation, then the other entrances in design order', () => {
-		expect(
-			labels(
-				getMotionChoiceOptions('entrance', {
-					value: 'auto',
-					galleryType: 'grid',
-					editor: LITE,
-				})
-			)
-		).toEqual([
-			'Develop (recommended)',
-			'None',
-			'Rise',
-			'Sweep',
-			'Darkroom',
-			'Flip wave',
-			'Drop and develop',
-			'Deal the deck',
-			'Aperture',
-			'Curtain',
-			'Letterbox',
-		]);
+		const options = getMotionChoiceOptions('entrance', {
+			value: 'auto',
+			galleryType: 'grid',
+			editor: LITE,
+		});
+
+		expect(options[0].label).toBe('Develop (recommended)');
+		expect(shippedLabels(options, DESIGN_ENTRANCE_LABELS)).toEqual(
+			DESIGN_ENTRANCE_LABELS.filter((label) => label !== 'Develop')
+		);
 	});
 
 	it('names the recommendation of the gallery type', () => {

@@ -37,6 +37,19 @@ function modula_motion_assert_same( $expected, $actual, $msg ) {
 	echo "FAIL - {$msg}\n  expected: " . var_export( $expected, true ) . "\n  actual:   " . var_export( $actual, true ) . "\n";
 }
 
+/**
+ * Stored settings name the shipped values, so none may go or move past
+ * another; a new catalog preset may join without editing this test.
+ *
+ * @param array<int,string> $shipped Shipped values, in order.
+ * @param array<int,string> $actual  Current values.
+ * @param string            $msg     Label.
+ * @return void
+ */
+function modula_motion_assert_keeps( array $shipped, array $actual, $msg ) {
+	modula_motion_assert_same( $shipped, array_values( array_intersect( $actual, $shipped ) ), $msg );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- WordPress constant the plugin files check.
 }
@@ -123,20 +136,20 @@ modula_motion_assert_same(
 
 $modula_motion_schema = Registry::get_schema()['motion'];
 
-modula_motion_assert_same(
+modula_motion_assert_keeps(
 	array( 'auto', 'none', 'rise', 'develop', 'sweep', 'darkroom', 'flip', 'drop', 'deal', 'aperture', 'curtain', 'letterbox', 'custom' ),
 	$modula_motion_schema['entrance']['enum'],
-	'entrance values are auto, the catalog entrances and custom'
+	'entrance values keep auto, the shipped catalog entrances and custom'
 );
 modula_motion_assert_same(
 	array_merge( array( 'auto' ), array_keys( Animation_Catalog::presets( 'entrance' ) ), array( 'custom' ) ),
 	$modula_motion_schema['entrance']['enum'],
 	'the entrance enum is generated from the catalog'
 );
-modula_motion_assert_same(
+modula_motion_assert_keeps(
 	array( 'auto', 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion', 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan', 'custom' ),
 	$modula_motion_schema['hover']['enum'],
-	'hover values are auto, every stored hover preset id, Captions only and the simple moves, and custom'
+	'hover values keep auto, every stored hover preset id, Captions only and the simple moves, and custom'
 );
 modula_motion_assert_same(
 	array_merge( array( 'auto' ), array_keys( Animation_Catalog::presets( 'hover' ) ), array( 'custom' ) ),

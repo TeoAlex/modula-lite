@@ -33,6 +33,20 @@ function modula_animation_catalog_assert_same( $expected, $actual, $msg ) {
 	echo "FAIL - {$msg}\n  expected: " . var_export( $expected, true ) . "\n  actual:   " . var_export( $actual, true ) . "\n";
 }
 
+/**
+ * Stored settings name the shipped ids, so none may go, be renamed or move
+ * past another; a new catalog entry may join anywhere without editing this
+ * test (adding an animation is a catalog-only change).
+ *
+ * @param array<int,string> $shipped Shipped values, in order.
+ * @param array<int,string> $actual  Current values.
+ * @param string            $msg     Label.
+ * @return void
+ */
+function modula_animation_catalog_assert_keeps( array $shipped, array $actual, $msg ) {
+	modula_animation_catalog_assert_same( $shipped, array_values( array_intersect( $actual, $shipped ) ), $msg );
+}
+
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- WordPress constant the plugin files check.
 }
@@ -104,7 +118,7 @@ modula_animation_catalog_assert_same( array(), Animation_Catalog::primitives( 'u
 
 // --- Presets: stored ids, built from catalog primitives. ---
 
-modula_animation_catalog_assert_same(
+modula_animation_catalog_assert_keeps(
 	array( 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion', 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan' ),
 	array_keys( $modula_presets ),
 	'hover presets keep their stored ids and menu order, then Captions only and the simple moves'
@@ -135,10 +149,10 @@ foreach ( array_keys( $modula_presets ) as $modula_id ) {
 	$modula_motion_presets[] = Hover_Builder_Policy::matching_motion_preset_id( $modula_presets[ $modula_id ]['composition']['builder'] );
 }
 modula_animation_catalog_assert_same( array_keys( $modula_presets ), $modula_motion_presets, 'every hover preset plays a hover of its own, Darken on hover aside' );
-modula_animation_catalog_assert_same(
+modula_animation_catalog_assert_keeps(
 	array( 'none', 'rise', 'develop', 'sweep', 'darkroom', 'flip', 'drop', 'deal', 'aperture', 'curtain', 'letterbox' ),
 	array_keys( Animation_Catalog::presets( 'entrance' ) ),
-	'entrance presets are None and the design\'s ten entrances, in menu order'
+	'entrance presets keep None and the design\'s ten entrances, in menu order'
 );
 foreach ( $modula_catalog['presets'] as $modula_preset ) {
 	modula_animation_catalog_assert_same(
@@ -324,10 +338,15 @@ $modula_customized                         = $modula_stored_cinematic;
 $modula_customized['titleEnterDurationMs'] = 500;
 modula_animation_catalog_assert_same( '', Hover_Builder_Policy::matching_preset_id( $modula_customized ), 'a customized builder matches no preset' );
 
-modula_animation_catalog_assert_same(
+modula_animation_catalog_assert_keeps(
 	array( 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan' ),
 	Hover_Builder_Policy::free_ids(),
 	'Lite keeps the same five free presets, plus Captions only and the simple moves, from the catalog Pro flags'
+);
+modula_animation_catalog_assert_keeps(
+	array( 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion' ),
+	Animation_Catalog::pro_preset_ids( 'hover' ),
+	'the shipped Pro presets stay Pro'
 );
 modula_animation_catalog_assert_same( true, Hover_Builder_Policy::preset_available_in_editor( 'portfolio-lift' ), 'a free preset is available in Lite' );
 modula_animation_catalog_assert_same( false, Hover_Builder_Policy::preset_available_in_editor( 'caption-spotlight' ), 'a Pro preset is locked in Lite' );
@@ -358,84 +377,51 @@ foreach ( $modula_catalog['menus'] as $modula_kind => $modula_menu ) {
 	modula_animation_catalog_assert_same( array(), array_values( array_diff( $modula_menu['recommended'], $modula_listed ) ), "every recommended {$modula_kind} is a Motion menu entry" );
 }
 
-modula_animation_catalog_assert_same(
-	array(
-		array(
-			'id'    => 'none',
-			'label' => 'None',
-		),
-		array(
-			'id'    => 'captions',
-			'label' => 'Captions only',
-		),
-		array(
-			'id'    => 'zoom',
-			'label' => 'Zoom',
-		),
-		array(
-			'id'    => 'lift',
-			'label' => 'Lift',
-		),
-		array(
-			'id'    => 'tilt',
-			'label' => 'Tilt',
-		),
-		array(
-			'id'    => 'spot',
-			'label' => 'Spotlight',
-		),
-		array(
-			'id'    => 'pan',
-			'label' => 'Pan',
-		),
-		array(
-			'id'    => 'balanced-reveal',
-			'label' => 'Balanced reveal',
-		),
-		array(
-			'id'    => 'center-hero',
-			'label' => 'Center hero',
-		),
-		array(
-			'id'    => 'caption-spotlight',
-			'label' => 'Caption spotlight',
-		),
-		array(
-			'id'    => 'cinematic-dark',
-			'label' => 'Cinematic dark',
-		),
-		array(
-			'id'    => 'editorial-corner-left',
-			'label' => 'Corner tag left',
-		),
-		array(
-			'id'    => 'editorial-corner-right',
-			'label' => 'Corner tag right',
-		),
-		array(
-			'id'    => 'monochrome-frame',
-			'label' => 'Monochrome',
-		),
-		array(
-			'id'    => 'social-strip-bottom',
-			'label' => 'Social strip',
-		),
-		array(
-			'id'    => 'product-card-clean',
-			'label' => 'Product card',
-		),
-	),
-	Animation_Catalog::menu( 'hover' ),
-	'the Hover menu lists None, Captions only, the simple moves and the existing presets in design order under their short labels'
+// The design's entries keep their ids, order and short labels; new entries may join.
+$modula_design_hover_menu = array(
+	'none'                   => 'None',
+	'captions'               => 'Captions only',
+	'zoom'                   => 'Zoom',
+	'lift'                   => 'Lift',
+	'tilt'                   => 'Tilt',
+	'spot'                   => 'Spotlight',
+	'pan'                    => 'Pan',
+	'balanced-reveal'        => 'Balanced reveal',
+	'center-hero'            => 'Center hero',
+	'caption-spotlight'      => 'Caption spotlight',
+	'cinematic-dark'         => 'Cinematic dark',
+	'editorial-corner-left'  => 'Corner tag left',
+	'editorial-corner-right' => 'Corner tag right',
+	'monochrome-frame'       => 'Monochrome',
+	'social-strip-bottom'    => 'Social strip',
+	'product-card-clean'     => 'Product card',
 );
 modula_animation_catalog_assert_same(
+	$modula_design_hover_menu,
+	array_intersect_key( array_column( Animation_Catalog::menu( 'hover' ), 'label', 'id' ), $modula_design_hover_menu ),
+	'the Hover menu lists None, Captions only, the simple moves and the existing presets in design order under their short labels'
+);
+modula_animation_catalog_assert_keeps(
 	array( 'none-with-captions', 'portfolio-lift', 'soft-zoom-stack', 'accessible-no-motion' ),
 	$modula_catalog['menus']['hover']['offMenu'],
 	'the presets the design drops stay extra options, listed while stored'
 );
+$modula_design_entrance_menu = array(
+	'none'      => 'None',
+	'rise'      => 'Rise',
+	'develop'   => 'Develop',
+	'sweep'     => 'Sweep',
+	'darkroom'  => 'Darkroom',
+	'flip'      => 'Flip wave',
+	'drop'      => 'Drop and develop',
+	'deal'      => 'Deal the deck',
+	'aperture'  => 'Aperture',
+	'curtain'   => 'Curtain',
+	'letterbox' => 'Letterbox',
+);
 modula_animation_catalog_assert_same(
-	array( 'None', 'Rise', 'Develop', 'Sweep', 'Darkroom', 'Flip wave', 'Drop and develop', 'Deal the deck', 'Aperture', 'Curtain', 'Letterbox' ),
-	array_column( Animation_Catalog::menu( 'entrance' ), 'label' ),
+	$modula_design_entrance_menu,
+	array_intersect_key( array_column( Animation_Catalog::menu( 'entrance' ), 'label', 'id' ), $modula_design_entrance_menu ),
 	'the Entrance menu lists None and the design\'s entrances under their short labels'
 );
 modula_animation_catalog_assert_same( array(), Animation_Catalog::menu( 'unknown' ), 'an unknown menu is empty' );
