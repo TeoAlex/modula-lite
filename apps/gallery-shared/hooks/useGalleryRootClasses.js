@@ -8,6 +8,9 @@
  * - Visitor frontend (not the editor preview): `modula-respect-reduced-motion`
  *   so CSS/JS honor `prefers-reduced-motion` and drop all gallery motion,
  *   whatever the gallery's reduced-motion setting (utils/reducedMotion.js).
+ * - Motion may not play here (useGalleryMotionAllowed, e.g. a phone with
+ *   Animate on phones off): `modula-motion-held`, so hover moves and the
+ *   loading effects hold still (_hover-v2.scss).
  * - themeInheritControls ON: `modula--theme-inherit-controls` so chrome CSS skips
  *   opinionated pagination/filter control paint.
  *
@@ -25,6 +28,9 @@ import {
 /** Visitor root: its motion follows `prefers-reduced-motion` (_hover-v2.scss, the lightbox). */
 const REDUCED_MOTION_ROOT_CLASS = 'modula-respect-reduced-motion';
 
+/** Root whose motion holds still here and now (_hover-v2.scss). */
+const MOTION_HELD_ROOT_CLASS = 'modula-motion-held';
+
 /**
  * @param {HTMLElement} host
  * @return {HTMLElement|null}
@@ -40,8 +46,14 @@ function resolveGalleryRoot(host) {
  * @param {import('react').RefObject<HTMLElement|null>} hostRef
  * @param {Object}                                      config
  * @param {{ displayContext?: string }|null|undefined}  [metadata]
+ * @param {boolean}                                     motionAllowed The gallery's motion may play (useGalleryMotionAllowed).
  */
-export function useGalleryRootClasses(hostRef, config, metadata) {
+export function useGalleryRootClasses(
+	hostRef,
+	config,
+	metadata,
+	motionAllowed
+) {
 	useEffect(() => {
 		const host = hostRef.current;
 		if (!host) {
@@ -62,6 +74,18 @@ export function useGalleryRootClasses(hostRef, config, metadata) {
 			root.classList.remove(REDUCED_MOTION_ROOT_CLASS);
 		};
 	}, [hostRef, metadata?.displayContext]);
+
+	useEffect(() => {
+		const host = hostRef.current;
+		const root = host ? resolveGalleryRoot(host) : null;
+		if (!root || motionAllowed) {
+			return undefined;
+		}
+		root.classList.add(MOTION_HELD_ROOT_CLASS);
+		return () => {
+			root.classList.remove(MOTION_HELD_ROOT_CLASS);
+		};
+	}, [hostRef, motionAllowed]);
 
 	useEffect(() => {
 		const host = hostRef.current;

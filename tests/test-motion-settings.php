@@ -149,15 +149,10 @@ modula_motion_assert_same(
 	'Pro hover presets lock in Lite through proEnhancements, the same presets the builder locks'
 );
 
-// Each key becomes writable with the ticket whose runtime plays it.
-$modula_motion_writable = array( 'entrance', 'speed', 'hover' );
+// Every key is writable: the runtime plays them all.
 foreach ( array_keys( $modula_motion_schema ) as $modula_motion_key ) {
 	$modula_motion_read_only = Settings_Schema_Document::get_settings_tree_raw()['motion'][ $modula_motion_key ]['abilityReadOnly'] ?? false;
-	if ( in_array( $modula_motion_key, $modula_motion_writable, true ) ) {
-		modula_motion_assert_same( false, $modula_motion_read_only, "abilities can write motion.{$modula_motion_key}: the runtime plays it" );
-		continue;
-	}
-	modula_motion_assert_same( true, $modula_motion_read_only, "abilities read motion.{$modula_motion_key} but cannot write it until the runtime plays it (ticket 06)" );
+	modula_motion_assert_same( false, $modula_motion_read_only, "abilities can write motion.{$modula_motion_key}: the runtime plays it" );
 }
 
 // --- Save round trip: every allowed value is stored as sent. ---

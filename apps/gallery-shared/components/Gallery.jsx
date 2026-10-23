@@ -29,8 +29,9 @@ import { useGalleryInView } from '../hooks/useGalleryInView';
 import { useGalleryProRuntime } from '../hooks/useGalleryProRuntime';
 import { useGalleryRootClasses } from '../hooks/useGalleryRootClasses';
 import { useGalleryEntrance } from '../hooks/useGalleryEntrance';
+import { useGalleryMotionAllowed } from '../hooks/useGalleryMotionAllowed';
 import { useHoverPointer } from '../hooks/useHoverPointer';
-import { shouldSuppressGalleryMotion } from '../utils/reducedMotion';
+import { useLayoutMotion } from '../hooks/useLayoutMotion';
 import {
 	DEFAULT_GALLERY_TYPE,
 	isGalleryTypeWithoutFilters,
@@ -152,9 +153,11 @@ export default function Gallery() {
 		imageGuardian: !hideVisitorChrome,
 		visitorChrome: !hideVisitorChrome,
 	});
-	useGalleryRootClasses(lightboxHostRef, config, metadata);
-	useGalleryEntrance(lightboxHostRef, settings, config, metadata);
-	useHoverPointer(lightboxHostRef, !shouldSuppressGalleryMotion(metadata));
+	const motionAllowed = useGalleryMotionAllowed(settings, config, metadata);
+	useGalleryRootClasses(lightboxHostRef, config, metadata, motionAllowed);
+	useGalleryEntrance(lightboxHostRef, settings, metadata, motionAllowed);
+	useHoverPointer(lightboxHostRef, motionAllowed);
+	useLayoutMotion(lightboxHostRef, settings, config, motionAllowed);
 
 	const showFilters =
 		!skipFilters && filtering.enabled && !isSettingsEditorPreview(metadata);

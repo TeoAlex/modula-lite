@@ -2054,9 +2054,6 @@ return array(
 		 * catalog's recommendation for the gallery type, `custom` the
 		 * gallery's own loading effects or hover builder. Galleries saved
 		 * before this group keep explicit values (Motion_Settings::with_existing_gallery_values).
-		 * `abilityReadOnly`: abilities read a key but cannot write it until the
-		 * runtime plays it (phones, widen, movePrints: ticket 06). Drop the
-		 * flag with that ticket.
 		 */
 		'motion'          =>
 		array(
@@ -2114,7 +2111,6 @@ return array(
 				'default'           => true,
 				'editorLabel'       => 'Animate on phones',
 				'editorDescription' => 'When off, phones show the gallery without entrance or hover motion.',
-				'abilityReadOnly'   => true,
 			),
 			'widen'      =>
 			array(
@@ -2122,7 +2118,6 @@ return array(
 				'default'           => true,
 				'editorLabel'       => 'Widen on hover',
 				'editorDescription' => 'Justified galleries: the image under the pointer grows wider in its row.',
-				'abilityReadOnly'   => true,
 			),
 			'movePrints' =>
 			array(
@@ -2130,7 +2125,6 @@ return array(
 				'default'           => false,
 				'editorLabel'       => 'Visitors can move the prints',
 				'editorDescription' => 'Polaroid galleries: visitors can drag the prints around.',
-				'abilityReadOnly'   => true,
 			),
 		),
 		'interaction'     =>

@@ -37,7 +37,10 @@ import {
 	mergeLegacyJsConfigIntoConfig,
 } from './mergeLegacyJsConfig';
 import { clampMasonryGalleryWidth } from './clampMasonryGalleryWidth';
-import { playsLoadingEffects } from '../motion/motionRuntime';
+import {
+	playsLayoutMotion,
+	playsLoadingEffects,
+} from '../motion/motionRuntime';
 import { normalizeGalleryAlignment } from './resolveGalleryAlignmentCss';
 import { resolveVideoMaxHeightCss } from './resolveVideoMaxHeightCss';
 import { coerceLightboxClickMode } from './resolveGalleryItemLink';
@@ -502,6 +505,9 @@ export function settingsToConfig(settings, opts = {}) {
 		randomFactor: parseInt(general.randomFactor ?? 50, 10) / 100,
 		playsLoadingEffects: loadingEffectsPlay,
 		inView,
+		/** Motion → This layout: Justified "Widen on hover", Polaroid "Visitors can move the prints". */
+		widenOnHover: playsLayoutMotion(settings, 'widen'),
+		movePrints: playsLayoutMotion(settings, 'movePrints'),
 		email_subject: social.emailSubject || '',
 		email_message: social.emailMessage || '',
 		rowHeight: (() => {

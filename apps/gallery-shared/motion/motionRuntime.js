@@ -28,6 +28,15 @@ const OTHER_GALLERY_TYPES = 'others';
 const DEFAULT_SPEED = 'normal';
 
 /**
+ * The Motion tab's "This layout" options (`motion.{option}`) and the gallery
+ * type each one plays on; the editor places them on the same types.
+ */
+const LAYOUT_MOTION_GALLERY_TYPES = Object.freeze({
+	widen: 'justified-grid',
+	movePrints: 'polaroid',
+});
+
+/**
  * @typedef {Object} EntranceTrack
  * @property {'tile'|'image'}                             target      The item, or the image inside it.
  * @property {Object[]}                                   keyframes   Web Animations keyframes; strings may name per-item values ({dx}, {fit}, …).
@@ -106,6 +115,21 @@ export function playsLoadingEffects(settings) {
 	return (
 		!isGalleryTypeWithoutLoadingEffects(galleryTypeOf(settings)) &&
 		resolveGalleryEntrance(settings) === MOTION_CUSTOM
+	);
+}
+
+/**
+ * A "This layout" option plays only on its own gallery type, and only when it
+ * is stored on: a gallery saved before the Motion settings has none of them.
+ *
+ * @param {Object|null|undefined} settings Grouped settings.
+ * @param {'widen'|'movePrints'}  option   `motion.widen` (Justified) or `motion.movePrints` (Polaroid).
+ * @return {boolean} The option plays on this gallery.
+ */
+export function playsLayoutMotion(settings, option) {
+	return (
+		LAYOUT_MOTION_GALLERY_TYPES[option] === galleryTypeOf(settings) &&
+		settings?.motion?.[option] === true
 	);
 }
 

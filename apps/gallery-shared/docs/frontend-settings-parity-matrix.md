@@ -74,8 +74,10 @@ The loading effects play only while `motion.entrance` resolves to `custom` (`pla
 | -------- | ------ | --- | ------------------------------------------------------------ | ----------------------- |
 | entrance | —      | —   | useGalleryEntrance (catalog tracks, `motion/playEntrance.js`) | done                    |
 | speed    | —      | —   | useGalleryEntrance (entrance durations and delays); hover preset timings (`resolveGalleryHoverBuilder`) | done                    |
-| phones   | —      | —   | useGalleryEntrance (no entrance on phones when off)          | partial (hover: ticket 06) |
+| phones   | —      | —   | `useGalleryMotionAllowed` ("Treat as a phone under", re-read on resize): no entrance, `.modula-motion-held` (hover moves and loading effects still), no pointer moves, no This layout motion | done |
 | hover    | PHP item classes (`Motion_Settings::played_hover_builder`) | —   | preview tiles: `resolveGalleryHoverBuilder`; Tilt / Pan: `useHoverPointer` | done |
+| widen    | —      | —   | Justified only (`playsLayoutMotion`): `JustifiedGridLayout` (`--modula-widen` widths, images cover) + `motion/widenOnHover.js` | done |
+| movePrints | —    | —   | Polaroid only (`playsLayoutMotion`): `.modula-polaroid-gallery--movable` + `motion/movePrints.js` (mouse / pen) | done |
 
 ## hover
 

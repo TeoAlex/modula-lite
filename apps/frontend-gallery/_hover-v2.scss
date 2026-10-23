@@ -798,6 +798,31 @@
 }
 
 /*
+ * Hover motion holds still: no layer transitions, and the card treatments
+ * show no zoom, lift, tilt, spotlight or pan. Copy, graphics and Darken on
+ * hover still change on hover, instantly; layer slots keep their positioning
+ * transforms.
+ */
+@mixin hover-held {
+
+	.modula-items .modula-item.modula-hover-v2,
+	.modula-items .modula-item.modula-hover-v2 .modula-item-content img,
+	.modula-items .modula-item.modula-hover-v2 .modula-item-picture img,
+	.modula-items .modula-item.modula-hover-v2 .modula-item-overlay,
+	.modula-items .modula-item.modula-hover-v2 .figc .modula-title,
+	.modula-items .modula-item.modula-hover-v2 .figc .jtg-description,
+	.modula-items .modula-item.modula-hover-v2 .figc .modula-social {
+		transition: none !important;
+		animation: none !important;
+	}
+
+	.modula-items .modula-item.modula-hover-v2:is(.modula-hover-card--lift, .modula-hover-card--tilt, .modula-hover-card--spotlight):is(:hover, :focus-within),
+	.modula-items .modula-item.modula-hover-v2:is(.modula-hover-card--zoom, .modula-hover-card--pan):is(:hover, :focus-within) :is(.modula-item-hover-media, .modula-showcase__hover-media, .modula-item-content img, .modula-item-picture img) {
+		transform: none !important;
+	}
+}
+
+/*
  * Reduced motion (visitor frontend only). Every visitor root gets
  * `.modula-respect-reduced-motion`, whatever the gallery's "No animation for
  * people who ask for less" setting (maintainer, Motion ticket 05); the editor
@@ -818,25 +843,26 @@
 			scroll-behavior: auto !important;
 		}
 
-		.modula-items .modula-item.modula-hover-v2,
-		.modula-items .modula-item.modula-hover-v2 .modula-item-content img,
-		.modula-items .modula-item.modula-hover-v2 .modula-item-picture img,
-		.modula-items .modula-item.modula-hover-v2 .modula-item-overlay,
-		.modula-items .modula-item.modula-hover-v2 .figc .modula-title,
-		.modula-items .modula-item.modula-hover-v2 .figc .jtg-description,
-		.modula-items .modula-item.modula-hover-v2 .figc .modula-social {
-			transition: none !important;
-			animation: none !important;
-		}
+		@include hover-held;
+	}
+}
 
-		/*
-		 * Card treatments hold still: no zoom, lift, tilt, spotlight or pan.
-		 * Copy, graphics and Darken on hover still change on hover, instantly
-		 * (no transitions above); layer slots keep their positioning transforms.
-		 */
-		.modula-items .modula-item.modula-hover-v2:is(.modula-hover-card--lift, .modula-hover-card--tilt, .modula-hover-card--spotlight):is(:hover, :focus-within),
-		.modula-items .modula-item.modula-hover-v2:is(.modula-hover-card--zoom, .modula-hover-card--pan):is(:hover, :focus-within) :is(.modula-item-hover-media, .modula-showcase__hover-media, .modula-item-content img, .modula-item-picture img) {
-			transform: none !important;
-		}
+/*
+ * Motion held here and now (gallery-shared useGalleryMotionAllowed: a phone
+ * while Animate on phones is off), in the visitor gallery and the editor
+ * preview's Phone viewport: hover moves, the legacy hover effects
+ * (`effect-*`, no transitions) and the loading effects (the entrance's
+ * Custom choice) hold still. Captions and Darken on hover still show on tap.
+ */
+.modula-motion-held {
+
+	@include hover-held;
+
+	.modula-items,
+	.modula-items *,
+	.modula-items *::before,
+	.modula-items *::after {
+		animation: none !important;
+		transition: none !important;
 	}
 }

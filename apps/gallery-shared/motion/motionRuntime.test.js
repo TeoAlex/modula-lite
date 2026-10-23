@@ -1,13 +1,14 @@
 /**
  * Seam: the hover builder a Motion hover choice plays in the editor preview,
  * the mirror of `Motion_Settings::played_hover_builder()` (tests/test-motion-settings.php
- * covers the PHP side with the same cases). Data only, no animation output.
+ * covers the PHP side with the same cases), and which gallery types play the
+ * "This layout" options. Data only, no animation output.
  *
  * @jest-environment node
  */
 
 import motionRuntime from './modula-motion-runtime.json';
-import { resolveGalleryHoverBuilder } from './motionRuntime';
+import { playsLayoutMotion, resolveGalleryHoverBuilder } from './motionRuntime';
 
 const cinematic = {
 	...motionRuntime.hoverBuilders['cinematic-dark'],
@@ -79,5 +80,38 @@ describe('resolveGalleryHoverBuilder', () => {
 		expect(
 			resolveGalleryHoverBuilder({ motion: { hover: 'zoom' } })
 		).toBeUndefined();
+	});
+});
+
+describe('playsLayoutMotion', () => {
+	const gallery = (type, motion) => ({ general: { type }, motion });
+
+	it('plays each "This layout" option on its own gallery type only', () => {
+		const on = { widen: true, movePrints: true };
+		expect(playsLayoutMotion(gallery('justified-grid', on), 'widen')).toBe(
+			true
+		);
+		expect(playsLayoutMotion(gallery('polaroid', on), 'movePrints')).toBe(
+			true
+		);
+		expect(playsLayoutMotion(gallery('polaroid', on), 'widen')).toBe(false);
+		expect(playsLayoutMotion(gallery('grid', on), 'movePrints')).toBe(
+			false
+		);
+	});
+
+	it('plays nothing when the option is off, missing or unknown', () => {
+		expect(
+			playsLayoutMotion(
+				gallery('justified-grid', { widen: false }),
+				'widen'
+			)
+		).toBe(false);
+		expect(playsLayoutMotion(gallery('polaroid', {}), 'movePrints')).toBe(
+			false
+		);
+		expect(
+			playsLayoutMotion(gallery('polaroid', { phones: true }), 'phones')
+		).toBe(false);
 	});
 });

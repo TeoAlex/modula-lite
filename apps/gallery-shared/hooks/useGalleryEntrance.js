@@ -1,9 +1,8 @@
 /**
  * The gallery's entrance (Motion → Entrance and Speed): each item plays it
- * once, as it enters view. It stays off for visitors whose device asks for
- * less motion, whatever the gallery's reduced-motion setting
- * (`shouldSuppressGalleryMotion`), and on phones when Animate on phones is
- * off. The loading effects are the entrance's `custom`
+ * once, as it enters view, while the gallery's motion may play
+ * (useGalleryMotionAllowed: not under reduced motion, not on a phone with
+ * Animate on phones off). The loading effects are the entrance's `custom`
  * choice and keep their CSS runtime (GalleryDynamicStyle).
  *
  * An item waits hidden (`data-modula-entrance="pending"`, styled in
@@ -28,8 +27,6 @@ import {
 } from '../motion/motionRuntime';
 import { cancelEntrance, playEntrance } from '../motion/playEntrance';
 import { isSettingsEditorPreview } from '../utils/displayContext';
-import { shouldSuppressGalleryMotion } from '../utils/reducedMotion';
-import { resolveResponsiveDevice } from '../utils/resolvePreviewViewport';
 
 const ENTRANCE_STATE_ATTR = 'data-modula-entrance';
 const PENDING = 'pending';
@@ -44,22 +41,6 @@ function findTiles(host) {
 		const outer = tile.parentElement?.closest('.modula-item');
 		return !outer || !host.contains(outer);
 	});
-}
-
-/**
- * @param {Object|null|undefined} settings Grouped settings.
- * @param {Object|null|undefined} config
- * @param {Object|null|undefined} metadata
- * @return {boolean} The entrance may play here: not on a device that asks for less motion (visitors only), and not on a phone with Animate on phones off.
- */
-function canPlayEntrance(settings, config, metadata) {
-	if (shouldSuppressGalleryMotion(metadata)) {
-		return false;
-	}
-	return (
-		settings?.motion?.phones !== false ||
-		resolveResponsiveDevice(config) !== 'mobile'
-	);
 }
 
 /**
@@ -86,13 +67,12 @@ function replayEntrance(host, tracks, speedScale) {
 /**
  * @param {import('react').RefObject<HTMLElement|null>} hostRef
  * @param {Object}                                      settings Grouped settings.
- * @param {Object}                                      config
  * @param {Object}                                      metadata
+ * @param {boolean}                                     allowed  The gallery's motion may play (useGalleryMotionAllowed).
  */
-export function useGalleryEntrance(hostRef, settings, config, metadata) {
+export function useGalleryEntrance(hostRef, settings, metadata, allowed) {
 	const presetId = resolveGalleryEntrance(settings);
 	const speedScale = getMotionSpeedScale(settings?.motion?.speed);
-	const allowed = canPlayEntrance(settings, config, metadata);
 	const preview = isSettingsEditorPreview(metadata);
 	const galleryType = galleryTypeOf(settings);
 
