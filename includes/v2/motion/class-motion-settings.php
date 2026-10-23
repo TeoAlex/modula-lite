@@ -37,6 +37,13 @@ final class Motion_Settings {
 	);
 
 	/**
+	 * `hover.builder` keys that stay the stored builder's whatever the hover
+	 * choice plays: Darken on hover writes `dimOverlay`, and `sourcePresetId`
+	 * stamps the preset the builder was seeded from.
+	 */
+	public const STORED_BUILDER_KEYS = array( 'dimOverlay', 'sourcePresetId' );
+
+	/**
 	 * Allowed values of `motion.{kind}`: `auto`, the catalog's presets of that
 	 * kind in catalog order, then `custom`.
 	 *
@@ -68,6 +75,61 @@ final class Motion_Settings {
 		}
 		$recommended = Animation_Catalog::recommended( $kind, $gallery_type );
 		return isset( Animation_Catalog::presets( $kind )[ $recommended ] ) ? $recommended : self::CUSTOM;
+	}
+
+	/**
+	 * The hover builder a gallery plays: its own for `custom` (or any value
+	 * the catalog has no preset for), else the builder of the preset the
+	 * choice resolves to, with every timing (`…Ms`) scaled by the Motion
+	 * speed. Darken on hover and the `sourcePresetId` stamp stay the stored
+	 * builder's. The gallery runtime's resolveGalleryHoverBuilder()
+	 * (apps/gallery-shared/motion/motionRuntime.js) applies the same rule to
+	 * the editor preview.
+	 *
+	 * @param string              $choice       Stored `motion.hover`.
+	 * @param string              $speed        Stored `motion.speed`; an unknown speed plays at normal pace.
+	 * @param string              $gallery_type `general.type`.
+	 * @param array<string,mixed> $builder      Stored `hover.builder`.
+	 * @return array<string,mixed> `hover.builder` as it plays.
+	 */
+	public static function played_hover_builder( string $choice, string $speed, string $gallery_type, array $builder ): array {
+		$preset = Animation_Catalog::hover_builders()[ self::resolve( 'hover', $choice, $gallery_type ) ] ?? null;
+		if ( null === $preset ) {
+			return $builder;
+		}
+		$scale  = Animation_Catalog::speeds()[ $speed ] ?? 1.0;
+		$played = array();
+		foreach ( $preset as $key => $value ) {
+			$played[ $key ] = 'Ms' === substr( $key, -2 ) ? (int) round( $value * $scale ) : $value;
+		}
+		foreach ( self::STORED_BUILDER_KEYS as $key ) {
+			unset( $played[ $key ] );
+			if ( array_key_exists( $key, $builder ) ) {
+				$played[ $key ] = $builder[ $key ];
+			}
+		}
+		return $played;
+	}
+
+	/**
+	 * Flat gallery settings (`modula-settings` keys) as they render: their
+	 * `hover_builder` is the one the gallery plays (`played_hover_builder()`).
+	 * A gallery without a builder, or without a Motion hover choice (not
+	 * migrated yet), keeps its own.
+	 *
+	 * @param array<string,mixed> $flat Flat gallery settings.
+	 * @return array<string,mixed>
+	 */
+	public static function with_played_hover_builder( array $flat ): array {
+		$builder = $flat['hover_builder'] ?? null;
+		$choice  = $flat['motion_hover'] ?? null;
+		if ( ! is_array( $builder ) || ! is_string( $choice ) ) {
+			return $flat;
+		}
+		$speed                 = $flat['motion_speed'] ?? '';
+		$type                  = $flat['type'] ?? '';
+		$flat['hover_builder'] = self::played_hover_builder( $choice, is_string( $speed ) ? $speed : '', is_string( $type ) ? $type : '', $builder );
+		return $flat;
 	}
 
 	/**

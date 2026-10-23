@@ -329,12 +329,15 @@ if ( 'abilities-settings' === $action ) {
 	$malformed_builder['cardTreatment'] = 'invented-treatment';
 	$malformed                          = $hover_patch( 'hover-malformed', $malformed_builder );
 	modula_settings_assert( is_array( $malformed ) && 'rejected' === $malformed['status'] && 'invalid_input' === $malformed['code'] && $hover_before === ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover'] ?? array() ), 'Malformed hover input remains a validation failure without a feature explanation write.' );
-	foreach ( \Modula\V2\Abilities\Hover_Builder_Policy::free_ids() as $free_id ) {
+	$free_ids = \Modula\V2\Abilities\Hover_Builder_Policy::free_ids();
+	foreach ( $free_ids as $free_id ) {
 		$saved = $hover_patch( 'hover-free-' . $free_id, \Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( $free_id ) );
 		modula_settings_assert( 'succeeded' === $saved['status'] && $free_id === ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['sourcePresetId'] ?? '' ), 'Free Hover Builder preset must persist: ' . $free_id );
 	}
+	// The rejected premium patch below must leave the last free preset saved.
+	$last_free_id    = end( $free_ids );
 	$premium_builder = \Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( 'cinematic-dark' );
-	$gutter_before   = \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'];
+	$gutter_before   =\Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'];
 	$premium         = $hover_patch( 'hover-premium', $premium_builder, array( 'layout' => array( 'gutter' => 99 ) ) );
 	if ( 'pro' === $mode ) {
 		modula_settings_assert( 'succeeded' === $premium['status'] && 'cinematic-dark' === ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['sourcePresetId'] ?? '' ), 'Compatible Pro must accept a premium Hover Builder preset.' );
@@ -343,7 +346,7 @@ if ( 'abilities-settings' === $action ) {
 		$customized                 = $hover_patch( 'hover-customize', $custom );
 		modula_settings_assert( 'succeeded' === $customized['status'] && 77 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['cardEnterDelayMs'], 'Compatible Pro must accept Hover Builder customization.' );
 	} else {
-		modula_settings_assert( 'rejected' === $premium['status'] && 'feature_unavailable' === $premium['code'] && 'needs_pro' === ( $premium['blockers'][0]['reason'] ?? '' ) && 'hover-builder' === ( $premium['blockers'][0]['feature'] ?? '' ) && 'hover.builder' === ( $premium['blockers'][0]['path'] ?? '' ) && 'cinematic-dark' === ( $premium['blockers'][0]['value'] ?? '' ) && $gutter_before === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'] && 'center-hero' === ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['sourcePresetId'] ?? '' ), 'A premium Hover Builder preset explains Compatible Pro and saves none of the mixed target.' );
+		modula_settings_assert( 'rejected' === $premium['status'] && 'feature_unavailable' === $premium['code'] && 'needs_pro' === ( $premium['blockers'][0]['reason'] ?? '' ) && 'hover-builder' === ( $premium['blockers'][0]['feature'] ?? '' ) && 'hover.builder' === ( $premium['blockers'][0]['path'] ?? '' ) && 'cinematic-dark' === ( $premium['blockers'][0]['value'] ?? '' ) && $gutter_before === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'] && ( \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['hover']['builder']['sourcePresetId'] ?? '' ) === $last_free_id, 'A premium Hover Builder preset explains Compatible Pro and saves none of the mixed target.' );
 		$forged                   = $premium_builder;
 		$forged['sourcePresetId'] = 'none';
 		$forged_blocked           = $hover_patch( 'hover-forged', $forged, array( 'layout' => array( 'gutter' => 98 ) ) );

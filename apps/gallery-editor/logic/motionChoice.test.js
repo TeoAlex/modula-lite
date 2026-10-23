@@ -12,6 +12,8 @@ import {
 	applyMotionEntranceSideEffects,
 	entranceToReplay,
 	getMotionChoiceOptions,
+	hoverBuilderToPlay,
+	hoverBuilderWithCardTreatment,
 	hoverChoiceAfterBuilderEdit,
 	hoverChoiceSync,
 	hoverPresetToPlay,
@@ -35,7 +37,7 @@ function builderOf(id) {
 const labels = (options) => options.map((option) => option.label);
 
 describe('Hover menu', () => {
-	it('starts with the layout recommendation, then the menu without planned entries', () => {
+	it('starts with the layout recommendation, then the menu without it', () => {
 		const options = getMotionChoiceOptions('hover', {
 			value: 'auto',
 			galleryType: 'grid',
@@ -53,6 +55,11 @@ describe('Hover menu', () => {
 		expect(labels(options)).toEqual([
 			'Zoom (recommended)',
 			'None',
+			'Captions only',
+			'Lift',
+			'Tilt',
+			'Spotlight',
+			'Pan',
 			'Balanced reveal',
 			'Center hero',
 			'Caption spotlight',
@@ -74,7 +81,7 @@ describe('Hover menu', () => {
 
 		expect(labels(options).slice(0, 2)).toEqual([
 			'None (recommended)',
-			'Balanced reveal',
+			'Captions only',
 		]);
 	});
 
@@ -238,13 +245,65 @@ describe('applyMotionEntranceSideEffects', () => {
 describe('hoverPresetToPlay', () => {
 	it.each([
 		['an explicit preset', 'cinematic-dark', 'grid', 'cinematic-dark'],
-		['a recommendation that exists', 'auto', 'polaroid', 'none'],
-		['a recommendation still planned', 'auto', 'grid', null],
+		['the recommendation for Polaroid', 'auto', 'polaroid', 'none'],
+		['the recommendation for Masonry', 'auto', 'grid', 'zoom'],
 		['the own effect', 'custom', 'grid', null],
 	])('plays %s', (_name, choice, galleryType, expected) => {
 		expect(hoverPresetToPlay(choice, galleryType)?.id ?? null).toBe(
 			expected
 		);
+	});
+});
+
+describe('Zoom on hover', () => {
+	const captions = { ...builderOf('captions'), sourcePresetId: 'captions' };
+
+	it('projects the hover that plays: auto on Masonry zooms, whatever the builder holds', () => {
+		expect(hoverBuilderToPlay('auto', captions, 'grid').cardTreatment).toBe(
+			'zoom'
+		);
+		expect(
+			hoverBuilderToPlay('custom', captions, 'grid').cardTreatment
+		).toBe('none');
+	});
+
+	it('switched off under auto on Masonry, writes Captions only: the Zoom move without the zoom', () => {
+		const next = hoverBuilderWithCardTreatment(
+			'auto',
+			{ ...captions, dimOverlay: true },
+			'grid',
+			'none'
+		);
+
+		expect(next).toEqual({
+			...builderOf('captions'),
+			dimOverlay: true,
+			sourcePresetId: 'captions',
+		});
+		expect(hoverChoiceAfterBuilderEdit('auto', next, 'grid')).toBe(
+			'captions'
+		);
+	});
+
+	it('leaves a builder without a seed stamp unstamped, so a classic gallery keeps its chrome', () => {
+		const unstamped = { ...builderOf('captions'), sourcePresetId: '' };
+
+		expect(
+			hoverBuilderWithCardTreatment(
+				'balanced-reveal',
+				unstamped,
+				'grid',
+				'none'
+			).sourcePresetId
+		).toBe('');
+	});
+
+	it('switched on over the own effect, edits the own effect', () => {
+		const own = { ...builderOf('center-hero'), titleEnter: 'none' };
+
+		expect(
+			hoverBuilderWithCardTreatment('custom', own, 'grid', 'lift')
+		).toEqual({ ...own, cardTreatment: 'lift' });
 	});
 });
 

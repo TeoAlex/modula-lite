@@ -212,14 +212,21 @@ describe('index', () => {
 		);
 	});
 
-	it('finds the Zoom on hover toggle, which has no field of its own', () => {
-		expect(find('zoom on hover')).toEqual([
-			expect.objectContaining({
-				anchor: ZOOM_ON_HOVER_ANCHOR,
-				categoryName: 'motion',
-				where: 'Motion › More settings › Cursor and zoom',
-			}),
-		]);
+	it('finds no Zoom on hover or Loading effects: owners only select Motion presets (Motion ticket 05)', () => {
+		expect(find('zoom on hover')).toEqual([]);
+		expect(
+			find('loading').filter(({ anchor }) =>
+				anchor.startsWith('loadingEffects.')
+			)
+		).toEqual([]);
+	});
+
+	it('finds no reduced-motion setting: visitors who ask for less motion always get none (Motion ticket 05)', () => {
+		expect(
+			find('ask for less').filter(
+				({ anchor }) => anchor === 'interaction.respectReducedMotion'
+			)
+		).toEqual([]);
 	});
 
 	it.each([

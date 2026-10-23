@@ -1,7 +1,7 @@
 /**
  * Stored Motion choices at render time (visitor gallery and editor preview):
  * what a `motion.*` choice plays, as `Motion_Settings::resolve()` does in
- * PHP, and the entrance it plays. The data is the animation catalog's runtime
+ * PHP, and the entrance and hover builder it plays. The data is the animation catalog's runtime
  * projection (`Animation_Catalog::runtime_data()`), generated from
  * includes/v2/motion/data/animation-catalog.php by
  * `npm run generate:settings-schemas` and committed beside this module.
@@ -16,10 +16,10 @@ import {
 } from '../constants/galleryLayoutDefaults';
 
 /** Stored `motion.entrance` / `motion.hover`: the recommendation for the gallery type. */
-const MOTION_AUTO = 'auto';
+export const MOTION_AUTO = 'auto';
 
 /** Stored `motion.*`: the gallery's own loading effects or hover builder. */
-const MOTION_CUSTOM = 'custom';
+export const MOTION_CUSTOM = 'custom';
 
 /** Key of a `recommended` table for every gallery type it does not list. */
 const OTHER_GALLERY_TYPES = 'others';
@@ -45,7 +45,7 @@ const DEFAULT_SPEED = 'normal';
  * @param {string}             galleryType `general.type`.
  * @return {string} Preset id; empty for an unknown menu.
  */
-function getMotionRecommendation(kind, galleryType) {
+export function getMotionRecommendation(kind, galleryType) {
 	const table = motionRuntime.recommended[kind] ?? {};
 	return table[galleryType] ?? table[OTHER_GALLERY_TYPES] ?? '';
 }
@@ -53,8 +53,8 @@ function getMotionRecommendation(kind, galleryType) {
 /**
  * What a stored Motion choice plays: an explicit value as stored; `auto` the
  * recommendation, or `custom` while the recommended preset is still pending.
- * The editor's Motion menus mirror this rule (gallery-editor
- * data/animationCatalog.js), since apps import only the public barrels.
+ * The editor's Motion menus use this same rule through the public
+ * `gallery-shared/motionRules` entry.
  *
  * @param {'hover'|'entrance'} kind
  * @param {string}             choice      Stored `motion.{kind}`.
@@ -119,10 +119,56 @@ export function getEntranceTracks(presetId) {
 
 /**
  * @param {unknown} speed Stored `motion.speed`.
- * @return {number} Scale on every entrance duration and delay.
+ * @return {number} Scale on every entrance duration and delay, and on every hover preset timing.
  */
 export function getMotionSpeedScale(speed) {
 	return (
 		motionRuntime.speeds[speed] ?? motionRuntime.speeds[DEFAULT_SPEED] ?? 1
 	);
+}
+
+/**
+ * The hover builder a gallery plays, as `Motion_Settings::played_hover_builder()`
+ * does for the visitor items: its own for `custom` (or a gallery without a
+ * hover choice, or a value the catalog has no preset for), else the builder
+ * of the preset the choice resolves to, every timing (`…Ms`) scaled by the
+ * Motion speed. Darken on hover (`dimOverlay`) and the `sourcePresetId`
+ * stamp stay the stored builder's.
+ *
+ * @param {Object|null|undefined} settings Grouped settings.
+ * @return {Object|undefined} `hover.builder` as it plays; the stored value when it is not an object.
+ */
+export function resolveGalleryHoverBuilder(settings) {
+	const stored = settings?.hover?.builder;
+	const choice = settings?.motion?.hover;
+	if (!stored || typeof stored !== 'object' || typeof choice !== 'string') {
+		return stored;
+	}
+	const preset =
+		motionRuntime.hoverBuilders[
+			resolveMotionChoice('hover', choice, galleryTypeOf(settings))
+		];
+	if (!preset) {
+		return stored;
+	}
+	const scale = getMotionSpeedScale(settings?.motion?.speed);
+	const played = {};
+	for (const [key, value] of Object.entries(preset)) {
+		played[key] = key.endsWith('Ms') ? Math.round(value * scale) : value;
+	}
+	// Darken on hover and the seed stamp (Motion_Settings::STORED_BUILDER_KEYS).
+	for (const key of motionRuntime.storedBuilderKeys) {
+		delete played[key];
+		if (key in stored) {
+			played[key] = stored[key];
+		}
+	}
+	return played;
+}
+
+/**
+ * @return {string[]} Card treatments whose hover follows the pointer (`followsPointer` in the catalog).
+ */
+export function getPointerCardTreatments() {
+	return motionRuntime.pointerCards;
 }

@@ -187,6 +187,13 @@
 		transition: none !important;
 	}
 
+	.modula-hover-v2.modula-hover-card--tilt.modula-item,
+	.modula-hover-v2.modula-hover-card--spotlight.modula-item,
+	.modula-hover-v2.modula-hover-card--pan .modula-hover-builder-card__media img {
+		transform: none !important;
+		transition: none !important;
+	}
+
 	.modula-hover-v2.modula-hover-card--dim .modula-item-overlay,
 	.modula-hover-v2.modula-hover-card--dim-addon .modula-item-overlay {
 		opacity: 0 !important;
@@ -595,6 +602,45 @@
 	.modula-item.modula-hover-v2.modula-hover-card--zoom .modula-hover-builder-card__media img {
 		transition: transform var(--modula-hover-card-enter-duration, 350ms) ease;
 		transform: scale(1);
+	}
+
+	/*
+	 * Tilt, Spotlight and Pan as on the visitor tile (_hover-v2.scss); the card
+	 * follows the pointer through useHoverPointer. One card has no others to dim.
+	 */
+	.modula-item.modula-hover-v2.modula-hover-card--tilt {
+		transition:
+			transform var(--modula-hover-card-enter-duration, 250ms) ease-out,
+			box-shadow var(--modula-hover-card-enter-duration, 250ms) ease;
+	}
+
+	.modula-item.modula-hover-v2.modula-hover-card--tilt:is(:hover, .is-forced-hover) {
+		transform:
+			perspective(700px)
+			rotateY(calc(var(--modula-hover-pointer-x, 0) * 20deg))
+			rotateX(calc(var(--modula-hover-pointer-y, 0) * -20deg))
+			scale(1.03);
+		box-shadow: 0 18px 40px rgba(17, 21, 24, 0.28);
+	}
+
+	.modula-item.modula-hover-v2.modula-hover-card--spotlight {
+		transition: transform var(--modula-hover-card-enter-duration, 300ms) ease;
+	}
+
+	.modula-item.modula-hover-v2.modula-hover-card--spotlight:is(:hover, .is-forced-hover) {
+		transform: scale(1.03);
+	}
+
+	.modula-item.modula-hover-v2.modula-hover-card--pan .modula-hover-builder-card__media img {
+		transition: transform var(--modula-hover-card-enter-duration, 500ms) cubic-bezier(0.2, 0.8, 0.2, 1);
+		transform: none;
+	}
+
+	.modula-item.modula-hover-v2.modula-hover-card--pan:is(:hover, .is-forced-hover) .modula-hover-builder-card__media img {
+		transform:
+			translateX(calc(var(--modula-hover-pointer-x, 0) * -14px))
+			translateY(calc(var(--modula-hover-pointer-y, 0) * -14px))
+			scale(1.1);
 	}
 
 	.modula-item.modula-hover-v2.modula-hover-card--zoom:is(:hover, .is-forced-hover) .modula-hover-builder-card__media img,

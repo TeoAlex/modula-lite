@@ -5,6 +5,7 @@
 import { editorCaptionsAreBelowImage } from '../../utils/editorCaptionsAreBelowImage';
 import { useEffect, useId, useMemo, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { useHoverPointer } from 'gallery-shared/preview';
 import { useHoverEffectBuilder } from '../../context/HoverEffectBuilderContext';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { getHoverBuilderPreviewAspectCss } from '../../utils/getHoverBuilderPreviewAspectCss';
@@ -75,6 +76,7 @@ export default function HoverEffectBuilderCard({
 	} = useHoverEffectBuilder();
 	const listId = useId();
 	const mediaRef = useRef(/** @type {HTMLDivElement | null} */ (null));
+	const shellRef = useRef(/** @type {HTMLDivElement | null} */ (null));
 
 	const slotLabels = useMemo(
 		() => ({
@@ -87,6 +89,8 @@ export default function HoverEffectBuilderCard({
 
 	const buildMode = builderViewMode === 'build';
 	const previewMode = builderViewMode === 'preview';
+	// Tilt and Pan follow the pointer in Preview, as on the visitor tile.
+	useHoverPointer(shellRef, previewMode);
 
 	return (
 		<form.Subscribe
@@ -203,6 +207,7 @@ export default function HoverEffectBuilderCard({
 												)}
 									</span>
 									<div
+										ref={shellRef}
 										className={`modula-hover-builder-card-shell${
 											buildMode ? ' is-build-mode' : ''
 										}${

@@ -35,6 +35,11 @@ final class Animation_Catalog {
 	private static $data = null;
 
 	/**
+	 * @var array<string,array<string,mixed>>|null
+	 */
+	private static $hover_builders = null;
+
+	/**
 	 * The whole catalog, as data/animation-catalog.php declares it.
 	 *
 	 * @return array{primitives:array<string,array{builderFields:array<int,string>,items:array<int,array<string,mixed>>}>,speeds:array<string,float>,presets:array<int,array<string,mixed>>,menus:array<string,array<string,mixed>>}
@@ -56,11 +61,14 @@ final class Animation_Catalog {
 	/**
 	 * What the gallery runtime (apps/gallery-shared) needs to play a stored
 	 * Motion choice, without labels: the preset ids and recommendations that
-	 * resolve a choice, the entrance tracks each entrance preset plays, and
-	 * the speeds. Written to apps/gallery-shared/motion/modula-motion-runtime.json
-	 * for the visitor and preview bundles.
+	 * resolve a choice, the entrance tracks each entrance preset plays, the
+	 * builder each hover preset plays and the builder keys that stay the
+	 * stored builder's (Motion_Settings::played_hover_builder()), the card
+	 * treatments that follow the pointer, and the speeds. Written to
+	 * apps/gallery-shared/motion/modula-motion-runtime.json for the visitor
+	 * and preview bundles.
 	 *
-	 * @return array{presetIds:array<string,array<int,string>>,recommended:array<string,array<string,string>>,entrances:array<string,array<int,array<string,mixed>>>,speeds:array<string,float>}
+	 * @return array{presetIds:array<string,array<int,string>>,recommended:array<string,array<string,string>>,entrances:array<string,array<int,array<string,mixed>>>,hoverBuilders:array<string,array<string,mixed>>,storedBuilderKeys:array<int,string>,pointerCards:array<int,string>,speeds:array<string,float>}
 	 */
 	public static function runtime_data(): array {
 		$motions   = array_column( self::primitives( 'entrance' ), 'tracks', 'id' );
@@ -77,12 +85,39 @@ final class Animation_Catalog {
 			$preset_ids[ $kind ]  = array_keys( self::presets( $kind ) );
 			$recommended[ $kind ] = self::data()['menus'][ $kind ]['recommended'];
 		}
-		return array(
-			'presetIds'   => $preset_ids,
-			'recommended' => $recommended,
-			'entrances'   => $entrances,
-			'speeds'      => self::speeds(),
+		$pointer_cards = array_filter(
+			self::primitives( 'card' ),
+			static function ( array $card ): bool {
+				return true === ( $card['followsPointer'] ?? false );
+			}
 		);
+		return array(
+			'presetIds'         => $preset_ids,
+			'recommended'       => $recommended,
+			'entrances'         => $entrances,
+			'hoverBuilders'     => self::hover_builders(),
+			'storedBuilderKeys' => Motion_Settings::STORED_BUILDER_KEYS,
+			'pointerCards'      => array_column( $pointer_cards, 'id' ),
+			'speeds'            => self::speeds(),
+		);
+	}
+
+	/**
+	 * The builder each hover preset plays. Cached: the frontend asks once per
+	 * gallery item.
+	 *
+	 * @return array<string,array<string,mixed>> Keyed by preset id, in catalog order.
+	 */
+	public static function hover_builders(): array {
+		if ( null === self::$hover_builders ) {
+			self::$hover_builders = array_map(
+				static function ( array $preset ): array {
+					return $preset['composition']['builder'];
+				},
+				self::presets( 'hover' )
+			);
+		}
+		return self::$hover_builders;
 	}
 
 	/**

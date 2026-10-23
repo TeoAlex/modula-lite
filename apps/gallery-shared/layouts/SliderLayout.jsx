@@ -73,7 +73,7 @@ export default function SliderLayout() {
 	const config = useSelector((state) => state.gallery.config);
 	const metadata = useSelector((state) => state.gallery.metadata);
 	const itemsRef = useRef(null);
-	const suppressMotion = shouldSuppressGalleryMotion(config, metadata);
+	const suppressMotion = shouldSuppressGalleryMotion(metadata);
 
 	const { carouselOptions, useAutoplayPlugin, useThumbsPlugin, navSteps } =
 		useMemo(() => {

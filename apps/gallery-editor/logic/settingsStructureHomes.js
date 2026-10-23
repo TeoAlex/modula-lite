@@ -8,9 +8,10 @@
  */
 
 /**
- * Fields whose row edits other stored paths: the Motion Hover menu, whose
- * Customize opens the hover builder. Their placement in the structure is
- * the home of those stored paths.
+ * Fields whose row edits other stored paths: the Motion Hover menu writes
+ * the chosen preset into the hover builder (its Customize, hidden for now,
+ * opened the builder). Their placement in the structure is the home of
+ * those stored paths.
  *
  * @type {Record<string, string[]>}
  */

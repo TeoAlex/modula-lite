@@ -78,7 +78,7 @@ module.exports = {
 							{
 								name: 'gallery-shared',
 								message:
-									'Import from gallery-shared/loader (detection), gallery-shared/runtime (visitor) or gallery-shared/preview (settings-editor).',
+									'Import from gallery-shared/loader (detection), gallery-shared/runtime (visitor), gallery-shared/preview (settings-editor) or gallery-shared/motionRules (Motion choices).',
 							},
 						],
 						patterns: [
@@ -97,7 +97,7 @@ module.exports = {
 									'gallery-shared/motion/**',
 								],
 								message:
-									'Import from gallery-shared/loader, gallery-shared/runtime or gallery-shared/preview instead of deep paths.',
+									'Import from gallery-shared/loader, gallery-shared/runtime, gallery-shared/preview or gallery-shared/motionRules instead of deep paths.',
 							},
 						],
 					},

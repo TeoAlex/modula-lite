@@ -61,10 +61,16 @@ $modula_presets  = Animation_Catalog::presets( 'hover' );
 foreach ( $modula_catalog['primitives'] as $modula_kind => $modula_definition ) {
 	$modula_ids = Animation_Catalog::primitive_ids( $modula_kind );
 	modula_animation_catalog_assert_same( array_values( array_unique( $modula_ids ) ), $modula_ids, "{$modula_kind} primitive ids are unique" );
-	// Entrance motions also carry their look as data (`tracks`), for the runtime to interpret.
+	/*
+	 * Entrance motions also carry their look as data (`tracks`), for the
+	 * runtime to interpret; card treatments say whether they follow the pointer.
+	 */
 	$modula_primitive_keys = array( 'id', 'label', 'triggers', 'scalesWithSpeed', 'galleryTypes', 'pro' );
 	if ( 'entrance' === $modula_kind ) {
 		$modula_primitive_keys[] = 'tracks';
+	}
+	if ( 'card' === $modula_kind ) {
+		$modula_primitive_keys[] = 'followsPointer';
 	}
 	foreach ( $modula_definition['items'] as $modula_primitive ) {
 		modula_animation_catalog_assert_same(
@@ -77,7 +83,20 @@ foreach ( $modula_catalog['primitives'] as $modula_kind => $modula_definition ) 
 		modula_animation_catalog_assert_same( $modula_ids, $modula_builder[ $modula_field ]['enum'], "schema enum of hover.builder.{$modula_field} equals the catalog's {$modula_kind} ids" );
 	}
 }
-modula_animation_catalog_assert_same( array( 'none', 'zoom', 'grayscale', 'lift' ), Animation_Catalog::builder_field_ids( 'cardTreatment' ), 'card treatments keep their stored ids and order' );
+modula_animation_catalog_assert_same( array( 'none', 'zoom', 'grayscale', 'lift', 'tilt', 'spotlight', 'pan' ), Animation_Catalog::builder_field_ids( 'cardTreatment' ), 'card treatments keep their stored ids and order, then the simple hover moves' );
+modula_animation_catalog_assert_same(
+	array( 'tilt', 'pan' ),
+	array_column(
+		array_filter(
+			Animation_Catalog::primitives( 'card' ),
+			static function ( array $card ): bool {
+				return $card['followsPointer'];
+			}
+		),
+		'id'
+	),
+	'Tilt and Pan follow the pointer'
+);
 modula_animation_catalog_assert_same( array( 'none', 'frame', 'diamond' ), Animation_Catalog::builder_field_ids( 'graphicElement' ), 'graphic elements keep their stored ids and order' );
 modula_animation_catalog_assert_same( array( 'none', 'fade', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'blur-in', 'scale' ), Animation_Catalog::builder_field_ids( 'titleEnter' ), 'layer animations keep their stored ids and order' );
 modula_animation_catalog_assert_same( array(), Animation_Catalog::builder_field_ids( 'titleVisibility' ), 'a builder key no primitive kind owns has no catalog ids' );
@@ -86,10 +105,36 @@ modula_animation_catalog_assert_same( array(), Animation_Catalog::primitives( 'u
 // --- Presets: stored ids, built from catalog primitives. ---
 
 modula_animation_catalog_assert_same(
-	array( 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion' ),
+	array( 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion', 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan' ),
 	array_keys( $modula_presets ),
-	'hover presets keep their stored ids and menu order'
+	'hover presets keep their stored ids and menu order, then Captions only and the simple moves'
 );
+foreach ( array( 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan' ) as $modula_id ) {
+	modula_animation_catalog_assert_same( false, $modula_presets[ $modula_id ]['pro'], "hover preset {$modula_id} is free: Motion recommends it" );
+}
+modula_animation_catalog_assert_same(
+	array(
+		'captions' => 'none',
+		'zoom'     => 'zoom',
+		'lift'     => 'lift',
+		'tilt'     => 'tilt',
+		'spot'     => 'spotlight',
+		'pan'      => 'pan',
+	),
+	array_map(
+		static function ( array $preset ): string {
+			return $preset['composition']['builder']['cardTreatment'];
+		},
+		array_intersect_key( $modula_presets, array_flip( array( 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan' ) ) )
+	),
+	'each simple move plays its card treatment; Captions only plays none'
+);
+// A builder names its preset by matching it, so no two presets may play the same hover.
+$modula_motion_presets = array();
+foreach ( array_keys( $modula_presets ) as $modula_id ) {
+	$modula_motion_presets[] = Hover_Builder_Policy::matching_motion_preset_id( $modula_presets[ $modula_id ]['composition']['builder'] );
+}
+modula_animation_catalog_assert_same( array_keys( $modula_presets ), $modula_motion_presets, 'every hover preset plays a hover of its own, Darken on hover aside' );
 modula_animation_catalog_assert_same(
 	array( 'none', 'rise', 'develop', 'sweep', 'darkroom', 'flip', 'drop', 'deal', 'aperture', 'curtain', 'letterbox' ),
 	array_keys( Animation_Catalog::presets( 'entrance' ) ),
@@ -175,6 +220,10 @@ modula_animation_catalog_assert_same( array_keys( $modula_presets ), $modula_run
 modula_animation_catalog_assert_same( $modula_catalog['menus']['entrance']['recommended'], $modula_runtime['recommended']['entrance'], 'the runtime recommends the catalog\'s entrances' );
 modula_animation_catalog_assert_same( array_slice( $modula_runtime['presetIds']['entrance'], 1 ), array_keys( $modula_runtime['entrances'] ), 'the runtime has the tracks of every animated entrance preset, and none for None' );
 modula_animation_catalog_assert_same( Animation_Catalog::primitives( 'entrance' )[0]['tracks'], $modula_runtime['entrances']['rise'], 'an entrance preset plays its motion\'s tracks' );
+modula_animation_catalog_assert_same( Animation_Catalog::hover_builders(), $modula_runtime['hoverBuilders'], 'the runtime has the builder of every hover preset' );
+modula_animation_catalog_assert_same( $modula_presets['zoom']['composition']['builder'], $modula_runtime['hoverBuilders']['zoom'], 'a hover preset plays its composition\'s builder' );
+modula_animation_catalog_assert_same( Modula\V2\Motion\Motion_Settings::STORED_BUILDER_KEYS, $modula_runtime['storedBuilderKeys'], 'the runtime keeps the same stored builder keys as the visitor render' );
+modula_animation_catalog_assert_same( array( 'tilt', 'pan' ), $modula_runtime['pointerCards'], 'the runtime follows the pointer for the card treatments that ask for it' );
 modula_animation_catalog_assert_same( false, strpos( (string) json_encode( $modula_runtime ), 'Rise' ), 'the runtime data carries no labels' );
 
 // The committed runtime file is what the codegen writes today.
@@ -276,9 +325,9 @@ $modula_customized['titleEnterDurationMs'] = 500;
 modula_animation_catalog_assert_same( '', Hover_Builder_Policy::matching_preset_id( $modula_customized ), 'a customized builder matches no preset' );
 
 modula_animation_catalog_assert_same(
-	array( 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero' ),
+	array( 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan' ),
 	Hover_Builder_Policy::free_ids(),
-	'Lite keeps the same five free presets, from the catalog Pro flags'
+	'Lite keeps the same five free presets, plus Captions only and the simple moves, from the catalog Pro flags'
 );
 modula_animation_catalog_assert_same( true, Hover_Builder_Policy::preset_available_in_editor( 'portfolio-lift' ), 'a free preset is available in Lite' );
 modula_animation_catalog_assert_same( false, Hover_Builder_Policy::preset_available_in_editor( 'caption-spotlight' ), 'a Pro preset is locked in Lite' );
@@ -314,6 +363,30 @@ modula_animation_catalog_assert_same(
 		array(
 			'id'    => 'none',
 			'label' => 'None',
+		),
+		array(
+			'id'    => 'captions',
+			'label' => 'Captions only',
+		),
+		array(
+			'id'    => 'zoom',
+			'label' => 'Zoom',
+		),
+		array(
+			'id'    => 'lift',
+			'label' => 'Lift',
+		),
+		array(
+			'id'    => 'tilt',
+			'label' => 'Tilt',
+		),
+		array(
+			'id'    => 'spot',
+			'label' => 'Spotlight',
+		),
+		array(
+			'id'    => 'pan',
+			'label' => 'Pan',
 		),
 		array(
 			'id'    => 'balanced-reveal',
@@ -353,7 +426,12 @@ modula_animation_catalog_assert_same(
 		),
 	),
 	Animation_Catalog::menu( 'hover' ),
-	'the Hover menu lists the existing presets in design order under their short labels'
+	'the Hover menu lists None, Captions only, the simple moves and the existing presets in design order under their short labels'
+);
+modula_animation_catalog_assert_same(
+	array( 'none-with-captions', 'portfolio-lift', 'soft-zoom-stack', 'accessible-no-motion' ),
+	$modula_catalog['menus']['hover']['offMenu'],
+	'the presets the design drops stay extra options, listed while stored'
 );
 modula_animation_catalog_assert_same(
 	array( 'None', 'Rise', 'Develop', 'Sweep', 'Darkroom', 'Flip wave', 'Drop and develop', 'Deal the deck', 'Aperture', 'Curtain', 'Letterbox' ),

@@ -185,8 +185,11 @@ describe('Settings structure homes after the canvas regrouping', () => {
 	});
 
 	it('gives every key that had a home before exactly one home', () => {
+		// A key later unplaced on purpose sits on the documented no-home list.
 		const misplaced = SETTING_KEYS_WITH_HOME_BEFORE_REGROUPING.filter(
-			(path) => !hasExpectedHomes(path)
+			(path) =>
+				!SETTING_KEYS_WITHOUT_HOME.includes(path) &&
+				!hasExpectedHomes(path)
 		).map((path) => [path, [...(homes.get(path) ?? [])]]);
 
 		expect(misplaced).toEqual([]);
@@ -228,6 +231,14 @@ describe('Settings structure homes after the canvas regrouping', () => {
 			.sort();
 
 		expect(homeless).toEqual([]);
+	});
+
+	it('places no loading effect: owners select Motion presets, Custom is not made in the editor (Motion ticket 05)', () => {
+		const placed = [...homes.keys()].filter((path) =>
+			path.startsWith('loadingEffects.')
+		);
+
+		expect(placed).toEqual([]);
 	});
 
 	it('only references paths the form schema knows', () => {
@@ -314,8 +325,8 @@ describe('Settings structure homes after the canvas regrouping', () => {
 			'lightbox › more › deeplink › deeplink-link',
 		],
 		['filters.filterPositioning', 'filters › hub › filter-bar'],
-		// The Motion tab's slim picker (Motion ticket 03): the Hover menu's
-		// Customize edits the builder, and the old controls sit in More settings.
+		// The Motion tab's slim picker (Motion ticket 03): the Hover menu
+		// writes the builder, and the old controls sit in More settings.
 		['motion.entrance', 'motion › hub'],
 		['motion.speed', 'motion › hub'],
 		['motion.hover', 'motion › hub'],
@@ -327,8 +338,6 @@ describe('Settings structure homes after the canvas regrouping', () => {
 		['hover.hoverColor', 'motion › more › overlay'],
 		['hover.cursor', 'motion › hub'],
 		['hover.changeCursor', 'motion › more › cursor-zoom'],
-		['interaction.respectReducedMotion', 'motion › more › reduced-motion'],
-		['loadingEffects.loadedScale', 'motion › more › loading › scale'],
 		[
 			'download.customZipName',
 			'interaction › hub › download › gallery-button',

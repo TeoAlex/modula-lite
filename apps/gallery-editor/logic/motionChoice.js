@@ -18,11 +18,13 @@ import {
 } from '../data/animationCatalog';
 import {
 	HOVER_BUILDER_PRESETS,
+	applyHoverPreset,
 	applyHoverPresetToForm,
 	getMatchingMotionPresetId,
 	sameHoverMotion,
 } from '../components/hover-effect-builder/hoverBuilderPresets';
 import { isHoverPresetLocked } from '../utils/hoverBuilderEntitlements';
+import { isWpTruthy } from './wpTruthy';
 
 /** The stored hover choice. */
 export const HOVER_CHOICE_PATH = 'motion.hover';
@@ -131,6 +133,57 @@ export function hoverPresetToPlay(choice, galleryType) {
 }
 
 /**
+ * The hover builder a choice plays, at its own timings: the preset's, or the
+ * stored builder for the own effect. The canvas adds the Motion speed
+ * (`resolveGalleryHoverBuilder` in gallery-shared).
+ *
+ * @param {string}  choice      Stored `motion.hover`.
+ * @param {unknown} builder     Stored `hover.builder`.
+ * @param {string}  galleryType `general.type`.
+ * @return {unknown} The preset's builder, or `builder`.
+ */
+export function hoverBuilderToPlay(choice, builder, galleryType) {
+	return hoverPresetToPlay(choice, galleryType)?.builder ?? builder;
+}
+
+/**
+ * The builder the Zoom on hover switch writes: the hover that plays with
+ * another card treatment. A preset the choice plays but the builder does not
+ * hold yet (an `auto` choice after a type switch) is seeded first. The
+ * builder keeps its Darken on hover and its `sourcePresetId` stamp, as the
+ * runtime does (`resolveGalleryHoverBuilder`): stamping a builder that had
+ * none would hand a classic gallery's chrome to the hover builder
+ * (`modula_settings_use_hover_builder()`). The overlay colour is not touched.
+ *
+ * @param {string}  choice        Stored `motion.hover`.
+ * @param {unknown} builder       Stored `hover.builder`.
+ * @param {string}  galleryType   `general.type`.
+ * @param {string}  cardTreatment Card treatment to play.
+ * @return {Object} The next `hover.builder`.
+ */
+export function hoverBuilderWithCardTreatment(
+	choice,
+	builder,
+	galleryType,
+	cardTreatment
+) {
+	const stored = builder && typeof builder === 'object' ? builder : {};
+	const preset = hoverPresetToPlay(choice, galleryType);
+	if (!preset || sameHoverMotion(stored, preset.builder)) {
+		return { ...stored, cardTreatment };
+	}
+	return {
+		...applyHoverPreset(stored, preset),
+		dimOverlay: isWpTruthy(stored.dimOverlay),
+		sourcePresetId:
+			typeof stored.sourcePresetId === 'string'
+				? stored.sourcePresetId
+				: '',
+		cardTreatment,
+	};
+}
+
+/**
  * @param {string} choice      Stored `motion.entrance`.
  * @param {string} galleryType `general.type`.
  * @return {string} The entrance preset the choice plays, when it animates; empty for None and for the loading effects (`custom`), which have nothing to replay.
@@ -146,7 +199,7 @@ export function entranceToReplay(choice, galleryType) {
 /**
  * Writes the preset a hover choice plays into the hover builder, unless the
  * builder already plays it (its Darken on hover and positions stay). The own
- * effect (`custom`, or a recommendation still planned) writes nothing.
+ * effect (`custom`) writes nothing.
  *
  * @param {import('@tanstack/react-form').FormApi} form
  * @param {string}                                 choice `motion.hover`.
@@ -167,8 +220,11 @@ export function playHoverChoiceInBuilder(form, choice) {
 
 /**
  * Field coupling of `motion.hover` (choosing or resetting it): the builder
- * plays the choice, since the preview and the frontend play the builder
- * until they read the choice themselves (Motion ticket 05).
+ * takes the chosen preset, as the old preset menu did. The preview and the
+ * frontend play the choice itself; the builder stays the copy the Zoom on
+ * hover switch (and Customize, hidden for now) edits, and the one the
+ * classic editor reads.
+ * The preset also seeds its overlay colour, a setting of its own.
  *
  * @param {import('@tanstack/react-form').FormApi} form
  * @param {string}                                 groupedPath

@@ -79,6 +79,74 @@
 }
 
 /*
+ * Tilt and Pan follow the pointer: the gallery runtime
+ * (apps/gallery-shared/motion/hoverPointer.js) sets --modula-hover-pointer-x / -y,
+ * the pointer's offset from the item's centre (-0.5 to 0.5), while it moves
+ * over the item. Without it (keyboard focus) they hold their centred pose.
+ */
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--tilt {
+	transition:
+		transform var(--modula-hover-card-enter-duration, 250ms) ease-out,
+		box-shadow var(--modula-hover-card-enter-duration, 250ms) ease;
+	transition-delay: 0ms;
+}
+
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--tilt:hover,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--tilt:focus-within:has(:focus-visible) {
+	z-index: 3;
+	transition-delay: var(--modula-hover-card-enter-delay, 0ms);
+	transform:
+		perspective(700px)
+		rotateY(calc(var(--modula-hover-pointer-x, 0) * 20deg))
+		rotateX(calc(var(--modula-hover-pointer-y, 0) * -20deg))
+		scale(1.03);
+	box-shadow: 0 18px 40px rgba(17, 21, 24, 0.28);
+}
+
+/* Spotlight: the item under the pointer grows a little while the others dim. */
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--spotlight {
+	transition:
+		transform var(--modula-hover-card-enter-duration, 300ms) ease,
+		filter var(--modula-hover-card-enter-duration, 300ms) ease;
+	transition-delay: 0ms;
+}
+
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--spotlight:hover,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--spotlight:focus-within:has(:focus-visible) {
+	z-index: 3;
+	transition-delay: var(--modula-hover-card-enter-delay, 0ms);
+	transform: scale(1.03);
+}
+
+.modula .modula-items:has(.modula-item.modula-hover-v2.modula-hover-card--spotlight:hover) .modula-item.modula-hover-v2.modula-hover-card--spotlight:not(:hover) {
+	filter: brightness(0.45) saturate(0.5);
+}
+
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan .modula-item-hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan .modula-showcase__hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-content img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-picture img {
+	transition: transform var(--modula-hover-card-enter-duration, 500ms) cubic-bezier(0.2, 0.8, 0.2, 1);
+	transition-delay: 0ms;
+	transform: none;
+}
+
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:hover .modula-item-hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:hover .modula-showcase__hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:focus-within:has(:focus-visible) .modula-item-hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:focus-within:has(:focus-visible) .modula-showcase__hover-media,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:hover:not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-content img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:hover:not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-picture img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:focus-within:has(:focus-visible):not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-content img,
+.modula .modula-items .modula-item.modula-hover-v2.modula-hover-card--pan:focus-within:has(:focus-visible):not(:has(.modula-item-hover-media)):not(:has(.modula-showcase__hover-media)) .modula-item-picture img {
+	transition-delay: var(--modula-hover-card-enter-delay, 0ms);
+	transform:
+		translateX(calc(var(--modula-hover-pointer-x, 0) * -14px))
+		translateY(calc(var(--modula-hover-pointer-y, 0) * -14px))
+		scale(1.1);
+}
+
+/*
  * Dim overlay add-on: stacks with other card treatments. Same rules as legacy --dim class.
  * Tint / strength: --modula-hover-overlay-tint / --modula-hover-dim-active-opacity on #modula-{id} or the item.
  */
@@ -730,9 +798,11 @@
 }
 
 /*
- * Interaction → “No animation for people who ask for less” (visitor frontend only).
- * Root gets `.modula-respect-reduced-motion` when the setting is On (not in editor preview).
- * When the OS also asks for less motion, drop all gallery animations/transitions.
+ * Reduced motion (visitor frontend only). Every visitor root gets
+ * `.modula-respect-reduced-motion`, whatever the gallery's "No animation for
+ * people who ask for less" setting (maintainer, Motion ticket 05); the editor
+ * preview does not. When the OS asks for less motion, drop all gallery
+ * animations, transitions and hover movement.
  */
 .modula.modula-gallery.modula-respect-reduced-motion {
 	@media (prefers-reduced-motion: reduce) {
@@ -757,6 +827,16 @@
 		.modula-items .modula-item.modula-hover-v2 .figc .modula-social {
 			transition: none !important;
 			animation: none !important;
+		}
+
+		/*
+		 * Card treatments hold still: no zoom, lift, tilt, spotlight or pan.
+		 * Copy, graphics and Darken on hover still change on hover, instantly
+		 * (no transitions above); layer slots keep their positioning transforms.
+		 */
+		.modula-items .modula-item.modula-hover-v2:is(.modula-hover-card--lift, .modula-hover-card--tilt, .modula-hover-card--spotlight):is(:hover, :focus-within),
+		.modula-items .modula-item.modula-hover-v2:is(.modula-hover-card--zoom, .modula-hover-card--pan):is(:hover, :focus-within) :is(.modula-item-hover-media, .modula-showcase__hover-media, .modula-item-content img, .modula-item-picture img) {
+			transform: none !important;
 		}
 	}
 }

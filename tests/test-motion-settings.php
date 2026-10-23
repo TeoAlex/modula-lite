@@ -6,9 +6,11 @@
  * trip, unknown values, defaults, enums from the animation catalog),
  * Adapter::to_grouped() and Motion_Settings::with_existing_gallery_values()
  * (migration of galleries saved before the Motion settings),
- * Motion_Settings::resolve() (`auto` per gallery type) and
+ * Motion_Settings::resolve() (`auto` per gallery type),
  * Motion_Settings::with_hover_choice_from_builder_write() (a hover builder save keeps
- * the hover choice true). Data checks only, no animation output.
+ * the hover choice true) and Motion_Settings::played_hover_builder() (the
+ * builder a hover choice plays, at the Motion speed). Data checks only, no
+ * animation output.
  *
  * php tests/test-motion-settings.php
  *
@@ -132,9 +134,9 @@ modula_motion_assert_same(
 	'the entrance enum is generated from the catalog'
 );
 modula_motion_assert_same(
-	array( 'auto', 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion', 'custom' ),
+	array( 'auto', 'none', 'none-with-captions', 'balanced-reveal', 'portfolio-lift', 'center-hero', 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion', 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan', 'custom' ),
 	$modula_motion_schema['hover']['enum'],
-	'hover values are auto, every stored hover preset id and custom'
+	'hover values are auto, every stored hover preset id, Captions only and the simple moves, and custom'
 );
 modula_motion_assert_same(
 	array_merge( array( 'auto' ), array_keys( Animation_Catalog::presets( 'hover' ) ), array( 'custom' ) ),
@@ -148,14 +150,14 @@ modula_motion_assert_same(
 );
 
 // Each key becomes writable with the ticket whose runtime plays it.
-$modula_motion_writable = array( 'entrance', 'speed' );
+$modula_motion_writable = array( 'entrance', 'speed', 'hover' );
 foreach ( array_keys( $modula_motion_schema ) as $modula_motion_key ) {
 	$modula_motion_read_only = Settings_Schema_Document::get_settings_tree_raw()['motion'][ $modula_motion_key ]['abilityReadOnly'] ?? false;
 	if ( in_array( $modula_motion_key, $modula_motion_writable, true ) ) {
-		modula_motion_assert_same( false, $modula_motion_read_only, "abilities can write motion.{$modula_motion_key}: the entrance runtime plays it" );
+		modula_motion_assert_same( false, $modula_motion_read_only, "abilities can write motion.{$modula_motion_key}: the runtime plays it" );
 		continue;
 	}
-	modula_motion_assert_same( true, $modula_motion_read_only, "abilities read motion.{$modula_motion_key} but cannot write it until the runtime plays it (tickets 05-06)" );
+	modula_motion_assert_same( true, $modula_motion_read_only, "abilities read motion.{$modula_motion_key} but cannot write it until the runtime plays it (ticket 06)" );
 }
 
 // --- Save round trip: every allowed value is stored as sent. ---
@@ -189,13 +191,14 @@ $modula_motion_unknown = modula_motion_saved(
 	array(
 		'entrance' => 'warp',
 		'speed'    => 'warp',
-		'hover'    => 'zoom',
+		'hover'    => 'spotlight',
 		'extra'    => 'x',
 	)
 );
 modula_motion_assert_same( 'auto', $modula_motion_unknown['entrance'], 'an entrance the catalog does not have is rejected' );
 modula_motion_assert_same( 'normal', $modula_motion_unknown['speed'], 'an unknown speed is rejected' );
-modula_motion_assert_same( 'auto', $modula_motion_unknown['hover'], 'a hover the catalog does not have yet (zoom, pending ticket 05) is rejected' );
+modula_motion_assert_same( 'auto', $modula_motion_unknown['hover'], 'a card treatment id is not a hover choice (Spotlight is stored as spot)' );
+modula_motion_assert_same( 'zoom', modula_motion_saved( array( 'hover' => 'zoom' ) )['hover'], 'a simple move is stored' );
 modula_motion_assert_same( false, array_key_exists( 'extra', $modula_motion_unknown ), 'an unknown motion key is dropped' );
 modula_motion_assert_same( 'auto', modula_motion_saved( array( 'hover' => 'Center-Hero' ) )['hover'], 'hover ids match exactly, not case-insensitively' );
 
@@ -227,12 +230,12 @@ foreach ( $modula_motion_recommended as $modula_motion_type => $modula_motion_pa
 }
 
 modula_motion_assert_same( 'none', Motion_Settings::resolve( 'hover', 'auto', 'polaroid' ), 'auto hover on Polaroid plays None, which the catalog has' );
-modula_motion_assert_same( 'custom', Motion_Settings::resolve( 'hover', 'auto', 'grid' ), 'auto hover on Masonry plays the gallery\'s own hover builder while Zoom is pending (ticket 05)' );
 foreach ( $modula_motion_recommended as $modula_motion_type => $modula_motion_pair ) {
 	modula_motion_assert_same( $modula_motion_pair[0], Motion_Settings::resolve( 'entrance', 'auto', $modula_motion_type ), "auto entrance on {$modula_motion_type} plays {$modula_motion_pair[0]}" );
+	modula_motion_assert_same( $modula_motion_pair[1], Motion_Settings::resolve( 'hover', 'auto', $modula_motion_type ), "auto hover on {$modula_motion_type} plays {$modula_motion_pair[1]}" );
 }
 modula_motion_assert_same( 'rise', modula_motion_saved( array( 'entrance' => 'rise' ) )['entrance'], 'an explicit entrance is stored' );
-modula_motion_assert_same( 'custom', Motion_Settings::resolve( 'hover', 'auto', 'freeform' ), 'a type without its own row follows the others row' );
+modula_motion_assert_same( 'zoom', Motion_Settings::resolve( 'hover', 'auto', 'freeform' ), 'a type without its own row follows the others row' );
 modula_motion_assert_same( 'center-hero', Motion_Settings::resolve( 'hover', 'center-hero', 'polaroid' ), 'an explicit hover is used as stored, whatever the gallery type' );
 modula_motion_assert_same( 'none', Motion_Settings::resolve( 'entrance', 'none', 'grid' ), 'an explicit entrance is used as stored' );
 modula_motion_assert_same( 'custom', Motion_Settings::resolve( 'hover', 'custom', 'polaroid' ), 'custom stays custom' );
@@ -332,10 +335,22 @@ $modula_motion_undimmed = Motion_Settings::with_existing_gallery_values(
 );
 modula_motion_assert_same( 'cinematic-dark', $modula_motion_undimmed['motion']['hover'], 'Darken on hover turned off does not make a preset custom: the overlay is its own control' );
 
-$modula_motion_zoom_on_hover = Motion_Settings::with_existing_gallery_values(
-	array( 'hover' => array( 'builder' => array_merge( Modula\V2\Settings\Adapter::default_hover_builder(), array( 'cardTreatment' => 'zoom' ) ) ) )
+$modula_motion_default_builder = Modula\V2\Settings\Adapter::default_hover_builder();
+$modula_motion_zoom_on_hover   = Motion_Settings::with_existing_gallery_values(
+	array( 'hover' => array( 'builder' => array_merge( $modula_motion_default_builder, array( 'cardTreatment' => 'zoom' ) ) ) )
 );
-modula_motion_assert_same( 'custom', $modula_motion_zoom_on_hover['motion']['hover'], 'Zoom on hover (the zoom card treatment on the default builder) keeps playing as custom' );
+modula_motion_assert_same( 'zoom', $modula_motion_zoom_on_hover['motion']['hover'], 'Zoom on hover (the zoom card treatment on the default builder) migrates to the Zoom move, which plays the same builder' );
+$modula_motion_default_hover = Motion_Settings::with_existing_gallery_values( array( 'hover' => array( 'builder' => $modula_motion_default_builder ) ) );
+modula_motion_assert_same( 'captions', $modula_motion_default_hover['motion']['hover'], 'the default hover (copy fades in, the image stays still) migrates to Captions only' );
+$modula_motion_unstamped_default = array_diff_key( $modula_motion_default_builder, array( 'sourcePresetId' => true ) );
+foreach ( array( 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan' ) as $modula_motion_move ) {
+	$modula_motion_move_builder = Animation_Catalog::hover_builders()[ $modula_motion_move ];
+	modula_motion_assert_same(
+		array_merge( $modula_motion_unstamped_default, array( 'cardTreatment' => $modula_motion_move_builder['cardTreatment'] ) ),
+		$modula_motion_move_builder,
+		"the {$modula_motion_move} preset is the default hover with its card treatment"
+	);
+}
 
 $modula_motion_partial = Motion_Settings::with_existing_gallery_values(
 	array(
@@ -436,10 +451,82 @@ $modula_motion_auto_custom = Motion_Settings::with_hover_choice_from_builder_wri
 	array_merge( $modula_motion_polaroid, array( 'general' => array( 'type' => 'grid' ) ) ),
 	array( 'hover' => array( 'builder' => array_merge( $modula_motion_center_hero, array( 'titleEnter' => 'none' ) ) ) )
 );
-modula_motion_assert_same( 'custom', $modula_motion_auto_custom['motion']['hover'] ?? null, 'an own effect saved under an auto choice whose recommendation is still planned becomes custom' );
+modula_motion_assert_same( 'custom', $modula_motion_auto_custom['motion']['hover'] ?? null, 'an own effect saved under an auto choice becomes custom' );
+$modula_motion_zoom_write = array( 'hover' => array( 'builder' => Modula\V2\Abilities\Hover_Builder_Policy::applied_builder( 'zoom' ) ) );
+modula_motion_assert_same(
+	$modula_motion_zoom_write,
+	Motion_Settings::with_hover_choice_from_builder_write( array_merge( $modula_motion_polaroid, array( 'general' => array( 'type' => 'grid' ) ) ), $modula_motion_zoom_write ),
+	'Zoom on hover switched on in a Masonry gallery on auto keeps auto: auto plays Zoom there'
+);
 
 $modula_motion_first = Motion_Settings::with_hover_choice_from_builder_write( array(), array( 'hover' => array( 'builder' => $modula_motion_center_hero ) ) );
 modula_motion_assert_same( 'center-hero', $modula_motion_first['motion']['hover'] ?? null, 'the first builder save of a gallery without a stored builder sets the choice too' );
+
+// --- What a hover choice plays (frontend items; the preview mirrors it). ---
+
+/**
+ * @param array<string,mixed> $builder `hover.builder`.
+ * @return array<string,mixed> The builder in key order: key order is not part of the contract.
+ */
+function modula_motion_by_key( array $builder ): array {
+	ksort( $builder );
+	return $builder;
+}
+
+$modula_motion_own = array_merge(
+	$modula_motion_cinematic,
+	array(
+		'sourcePresetId' => 'cinematic-dark',
+		'dimOverlay'     => false,
+		'titleEnter'     => 'scale',
+	)
+);
+modula_motion_assert_same( $modula_motion_own, Motion_Settings::played_hover_builder( 'custom', 'slow', 'grid', $modula_motion_own ), 'custom plays the stored builder as it is, at its own timings' );
+modula_motion_assert_same( $modula_motion_own, Motion_Settings::played_hover_builder( 'not-a-preset', 'normal', 'grid', $modula_motion_own ), 'a value the catalog has no preset for plays the stored builder' );
+
+$modula_motion_played_zoom = Motion_Settings::played_hover_builder( 'auto', 'normal', 'grid', $modula_motion_own );
+modula_motion_assert_same(
+	modula_motion_by_key(
+		array_merge(
+			Animation_Catalog::hover_builders()['zoom'],
+			array(
+				'dimOverlay'     => false,
+				'sourcePresetId' => 'cinematic-dark',
+			)
+		)
+	),
+	modula_motion_by_key( $modula_motion_played_zoom ),
+	'auto on Masonry plays the Zoom preset at normal pace; Darken on hover and the seed stamp stay the stored builder\'s'
+);
+modula_motion_assert_same( 'tilt', Motion_Settings::played_hover_builder( 'auto', 'normal', 'uniform-grid', $modula_motion_own )['cardTreatment'], 'switching the gallery type changes what auto plays, with the same stored choice' );
+
+$modula_motion_played_slow = Motion_Settings::played_hover_builder( 'cinematic-dark', 'slow', 'grid', $modula_motion_cinematic );
+modula_motion_assert_same(
+	array( 588, 70, 112, 'lift' ),
+	array( $modula_motion_played_slow['cardEnterDurationMs'], $modula_motion_played_slow['titleEnterDelayMs'], $modula_motion_played_slow['socialEnterStaggerMs'], $modula_motion_played_slow['cardTreatment'] ),
+	'Slow scales every timing of the preset by 1.4 (420, 50, 80 ms) and nothing else'
+);
+$modula_motion_played_fast = Motion_Settings::played_hover_builder( 'cinematic-dark', 'fast', 'grid', $modula_motion_cinematic );
+modula_motion_assert_same( array( 273, 33 ), array( $modula_motion_played_fast['cardEnterDurationMs'], $modula_motion_played_fast['cardEnterDelayMs'] ), 'Fast scales them by 0.65, rounded to whole milliseconds' );
+modula_motion_assert_same( modula_motion_by_key( $modula_motion_cinematic ), modula_motion_by_key( Motion_Settings::played_hover_builder( 'cinematic-dark', 'normal', 'grid', $modula_motion_cinematic ) ), 'a migrated gallery on its preset at normal pace plays exactly its stored builder' );
+modula_motion_assert_same( 420, Motion_Settings::played_hover_builder( 'cinematic-dark', 'warp', 'grid', $modula_motion_cinematic )['cardEnterDurationMs'], 'an unknown speed plays at normal pace' );
+
+// The visitor render reads flat settings.
+$modula_motion_flat_render = Motion_Settings::with_played_hover_builder(
+	array(
+		'type'          => 'uniform-grid',
+		'motion_hover'  => 'auto',
+		'motion_speed'  => 'fast',
+		'hover_builder' => $modula_motion_own,
+	)
+);
+modula_motion_assert_same( array( 'tilt', 182 ), array( $modula_motion_flat_render['hover_builder']['cardTreatment'], $modula_motion_flat_render['hover_builder']['cardEnterDurationMs'] ), 'flat settings render the builder the choice plays, at the Motion speed' );
+$modula_motion_unmigrated = array(
+	'type'          => 'grid',
+	'hover_builder' => $modula_motion_own,
+);
+modula_motion_assert_same( $modula_motion_unmigrated, Motion_Settings::with_played_hover_builder( $modula_motion_unmigrated ), 'flat settings without a Motion hover choice render their own builder' );
+modula_motion_assert_same( array( 'motion_hover' => 'zoom' ), Motion_Settings::with_played_hover_builder( array( 'motion_hover' => 'zoom' ) ), 'flat settings without a builder get none' );
 
 // --- A loading effects save makes the entrance the gallery's own. ---
 

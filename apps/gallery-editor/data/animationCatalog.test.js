@@ -23,8 +23,11 @@ describe('Motion recommendation', () => {
 		expect(resolveMotionChoice('entrance', 'auto', 'grid')).toBe('develop');
 	});
 
-	it('resolves auto to custom while the recommended preset is pending', () => {
-		expect(resolveMotionChoice('hover', 'auto', 'grid')).toBe('custom');
+	it('resolves auto to the recommended preset', () => {
+		expect(resolveMotionChoice('hover', 'auto', 'grid')).toBe('zoom');
+		expect(resolveMotionChoice('hover', 'auto', 'uniform-grid')).toBe(
+			'tilt'
+		);
 	});
 
 	it('keeps an explicit choice whatever the gallery type', () => {

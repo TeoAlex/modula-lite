@@ -7,17 +7,20 @@
  */
 import catalog from '../generated/modula-animation-catalog';
 
+/*
+ * What a stored Motion choice plays (the recommendation per gallery type,
+ * `auto` and `custom`) is the gallery runtime's one rule, as
+ * `Motion_Settings::resolve()` in PHP.
+ */
+export {
+	MOTION_AUTO,
+	MOTION_CUSTOM,
+	getMotionRecommendation,
+	resolveMotionChoice,
+} from 'gallery-shared/motionRules';
+
 /** Gallery types value meaning "every gallery type". */
 export const ALL_GALLERY_TYPES = 'all';
-
-/** Key of a menu's `recommended` table for every gallery type it does not list. */
-const OTHER_GALLERY_TYPES = 'others';
-
-/** Stored `motion.entrance` / `motion.hover`: the recommendation for the gallery type. */
-export const MOTION_AUTO = 'auto';
-
-/** Stored `motion.*`: the gallery's own loading effects or hover builder. */
-export const MOTION_CUSTOM = 'custom';
 
 /**
  * @typedef {Object} AnimationPrimitive
@@ -90,40 +93,6 @@ export function getMotionChoiceLabel(kind, id) {
 		getAnimationPresets(kind).find((preset) => preset.id === id)?.label ??
 		''
 	);
-}
-
-/**
- * The preset the Motion menu recommends for a gallery type (its row of the
- * `recommended` table, else the `others` row). It may still be pending.
- *
- * @param {'hover'|'entrance'} kind
- * @param {string}             galleryType `general.type`.
- * @return {string} Preset id; empty for an unknown menu.
- */
-export function getMotionRecommendation(kind, galleryType) {
-	const table = catalog.menus[kind]?.recommended ?? {};
-	return table[galleryType] ?? table[OTHER_GALLERY_TYPES] ?? '';
-}
-
-/**
- * What a stored Motion choice plays, as `Motion_Settings::resolve()` in PHP
- * and `resolveMotionChoice()` in the gallery runtime (which the editor cannot
- * import outside the preview barrel): an explicit value as stored; `auto` the
- * recommendation, or `custom` while the recommended preset is still pending.
- *
- * @param {'hover'|'entrance'} kind
- * @param {string}             choice      Stored `motion.{kind}`.
- * @param {string}             galleryType `general.type`.
- * @return {string} A catalog preset id or `custom`.
- */
-export function resolveMotionChoice(kind, choice, galleryType) {
-	if (choice !== MOTION_AUTO) {
-		return choice;
-	}
-	const recommended = getMotionRecommendation(kind, galleryType);
-	return getAnimationPresets(kind).some((preset) => preset.id === recommended)
-		? recommended
-		: MOTION_CUSTOM;
 }
 
 /**

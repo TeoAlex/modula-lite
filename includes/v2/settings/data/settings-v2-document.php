@@ -2055,8 +2055,8 @@ return array(
 		 * gallery's own loading effects or hover builder. Galleries saved
 		 * before this group keep explicit values (Motion_Settings::with_existing_gallery_values).
 		 * `abilityReadOnly`: abilities read a key but cannot write it until the
-		 * runtime plays it (entrance and speed: ticket 04; hover: 03/05;
-		 * phones, widen, movePrints: 06). Drop the flag with that ticket.
+		 * runtime plays it (phones, widen, movePrints: ticket 06). Drop the
+		 * flag with that ticket.
 		 */
 		'motion'          =>
 		array(
@@ -2107,7 +2107,6 @@ return array(
 					'kind'       => 'motionChoice',
 					'motionKind' => 'hover',
 				),
-				'abilityReadOnly'   => true,
 			),
 			'phones'     =>
 			array(

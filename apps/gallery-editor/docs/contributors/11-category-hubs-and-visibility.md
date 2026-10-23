@@ -83,7 +83,7 @@ Categories follow the editor redesign canvas: Layout, Lightbox, Filters, Motion,
 
 - consecutive `field` entries form one run (`groupSectionItems`). A field's own navigation `visibleWhen` applies first, then the schema rules. Per-device fields share a row through `editorUi.row`;
 - a `drill` is a nested section in its own bordered box; a `headless` one is a plain box, and its host row (`hostRowReset`) resets the host and the box;
-- `zoomOnHoverToggle` is the Zoom on hover row and `note` a line of text.
+- `zoomOnHoverToggle` is the Zoom on hover row (not placed since Motion ticket 05: owners only select Motion presets) and `note` a line of text.
 
 A section's open state is keyed `category/submenu id/drill id/…` (`logic/settingsPanelSections.js`) and lives in `SettingsPanelSectionsContext`, above the shell, so it survives tab switches. Its header resets every field of `groupedPaths` (headings excluded), shows the reset dot only while one differs from its default, and shows the PRO pill while its `nestedUpsellGroupedPath` field shows the upsell.
 

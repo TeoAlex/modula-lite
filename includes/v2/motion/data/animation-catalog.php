@@ -14,7 +14,11 @@
  *   `hover.builder` keys that store an id of that kind, so their schema enums
  *   come from here. The runtime turns an id into a class
  *   (`modula-hover-card--{id}`, `modula-hover-enter--{layer}--{id}`, …) that
- *   _hover-v2.scss and the builder preview stylesheet style.
+ *   _hover-v2.scss and the builder preview stylesheet style. A card treatment
+ *   that `followsPointer` gets the pointer's offset from the item's centre
+ *   (`--modula-hover-pointer-x` / `-y`, -0.5 to 0.5) while it is hovered,
+ *   from the gallery runtime (apps/gallery-shared/motion/hoverPointer.js);
+ *   its stylesheet rule turns that into motion.
  * - primitives.entrance: motions played once per item as it enters view
  *   (`triggers`: `in-view`). Unlike the hover kinds, their look is data that
  *   the runtime interprets (apps/gallery-shared/motion/playEntrance.js), so a
@@ -27,19 +31,25 @@
  *   to that centre), {scatter} (a tilt between -15 and 14 deg), {fit} (the
  *   scale that fits the longest side in 200px) and {stack} (a z-index, the
  *   first item on top). `easing` defaults to the runtime's.
- * - speeds: the Motion speed's scale on every entrance duration and delay.
+ * - speeds: the Motion speed's scale on every entrance duration and delay,
+ *   and on every timing (`…Ms`) of a hover preset's builder.
  * - presets: named compositions in the builder's own format. `composition`
  *   holds what applying the preset writes: `builder` is `hover.builder`
  *   (without `sourcePresetId`), `hover` the overlay keys beside it. Order is
  *   the builder's preset menu order. Stored `sourcePresetId` values are these
  *   ids, so an id never changes. Stored `motion.entrance` / `motion.hover`
- *   values are these ids too; entrance `none` has an empty composition.
+ *   values are these ids too; entrance `none` has an empty composition. A
+ *   hover choice other than `custom` plays its preset's builder
+ *   (Motion_Settings::played_hover_builder()); no two hover presets may play
+ *   the same builder, since a builder names its preset by matching it.
  * - menus: the curated Motion menus. An item with `pending` is a planned
  *   preset (the value names the ticket that adds it); the menu skips it until
  *   the preset exists, and its `pending` key goes when it lands.
  *   `recommended` maps a gallery type (`others`: every type not listed) to
  *   the preset `motion.{kind} = auto` plays for it; Motion_Settings::resolve()
  *   reads it. A pending id there resolves to `custom` until it lands.
+ *   `offMenu` lists the presets the menu leaves out; the editor lists one
+ *   while it is the stored choice, so a stored value is never lost.
  *
  * @package Modula
  */
@@ -57,6 +67,10 @@ $modula_hover_primitive = static function ( string $id, string $label, bool $sca
 		'galleryTypes'    => Animation_Catalog::ALL_TYPES,
 		'pro'             => false,
 	);
+};
+
+$modula_card_primitive = static function ( string $id, string $label, bool $scales_with_speed, bool $follows_pointer ) use ( $modula_hover_primitive ): array {
+	return $modula_hover_primitive( $id, $label, $scales_with_speed ) + array( 'followsPointer' => $follows_pointer );
 };
 
 /*
@@ -171,15 +185,45 @@ $modula_hover_preset = static function ( string $id, string $label, string $desc
 	);
 };
 
+/*
+ * A simple hover move: Modula's default hover (title, caption and social fade
+ * in on hover; Adapter::default_hover_builder()) with one card treatment.
+ * So Zoom is what the Zoom on hover switch has always played.
+ */
+$modula_simple_hover_preset = static function ( string $id, string $label, string $description, string $card_treatment ) use ( $modula_hover_preset, $modula_preset_timing, $modula_preset_slots ): array {
+	return $modula_hover_preset(
+		$id,
+		$label,
+		$description,
+		false,
+		array(
+			'cardTreatment' => $card_treatment,
+			'dimOverlay'    => false,
+			'titleEnter'    => 'fade',
+			'captionEnter'  => 'fade',
+			'socialEnter'   => 'fade',
+			'visibility'    => 'on-hover',
+		),
+		$modula_preset_timing( 280, 0, 45 ),
+		$modula_preset_slots( 50, 18, 50, 50, 50, 82 ),
+		'rgba(0,0,0,.5)',
+		50
+	);
+};
+
 return array(
 	'primitives' => array(
 		'card'     => array(
 			'builderFields' => array( 'cardTreatment' ),
 			'items'         => array(
-				$modula_hover_primitive( 'none', 'None', false ),
-				$modula_hover_primitive( 'zoom', 'Zoom image', true ),
-				$modula_hover_primitive( 'grayscale', 'Grayscale', true ),
-				$modula_hover_primitive( 'lift', 'Lift', true ),
+				$modula_card_primitive( 'none', 'None', false, false ),
+				$modula_card_primitive( 'zoom', 'Zoom image', true, false ),
+				$modula_card_primitive( 'grayscale', 'Grayscale', true, false ),
+				$modula_card_primitive( 'lift', 'Lift', true, false ),
+				// The design's simple hover moves: tilt toward the pointer, dim the other images, pan the image against the pointer.
+				$modula_card_primitive( 'tilt', 'Tilt', true, true ),
+				$modula_card_primitive( 'spotlight', 'Spotlight', true, false ),
+				$modula_card_primitive( 'pan', 'Pan image', true, true ),
 			),
 		),
 		// Frame and diamond fade in on a fixed 220ms, outside the builder timings.
@@ -757,6 +801,12 @@ return array(
 			'rgba(0,0,0,.42)',
 			42
 		),
+		$modula_simple_hover_preset( 'captions', 'Captions only', 'Title, caption and social fade in on hover; the image stays still.', 'none' ),
+		$modula_simple_hover_preset( 'zoom', 'Zoom', 'The image zooms in slightly on hover.', 'zoom' ),
+		$modula_simple_hover_preset( 'lift', 'Lift', 'The image lifts off the page with a soft shadow.', 'lift' ),
+		$modula_simple_hover_preset( 'tilt', 'Tilt', 'The image tilts toward the pointer, like a card in the hand.', 'tilt' ),
+		$modula_simple_hover_preset( 'spot', 'Spotlight', 'The image under the pointer stays bright while the others dim.', 'spotlight' ),
+		$modula_simple_hover_preset( 'pan', 'Pan', 'The image drifts against the pointer inside its frame.', 'pan' ),
 		// Images just appear. Galleries without a loading effect keep this.
 		array(
 			'id'           => 'none',
@@ -781,9 +831,11 @@ return array(
 	/*
 	 * The Motion tab menus, in the design's order. Labels are the design's
 	 * short names; stored ids stay as they are. `offMenu` lists the presets the
-	 * design drops by name: they stay in the catalog so stored galleries keep
-	 * them, until the simple hover moves decide whether they stay extra
-	 * options or map to their closest entry.
+	 * design drops by name. They stay extra options, listed while stored,
+	 * rather than mapping to a menu entry: each plays a hover no entry plays
+	 * (Portfolio lift slides its copy up under an overlay, Lift fades it in;
+	 * None - with captions keeps the copy always visible, Captions only shows
+	 * it on hover), so mapping would change live galleries.
 	 */
 	'menus'      => array(
 		'hover'    => array(
@@ -794,34 +846,28 @@ return array(
 					'label' => 'None',
 				),
 				array(
-					'id'      => 'captions',
-					'label'   => 'Captions only',
-					'pending' => '05',
+					'id'    => 'captions',
+					'label' => 'Captions only',
 				),
 				array(
-					'id'      => 'zoom',
-					'label'   => 'Zoom',
-					'pending' => '05',
+					'id'    => 'zoom',
+					'label' => 'Zoom',
 				),
 				array(
-					'id'      => 'lift',
-					'label'   => 'Lift',
-					'pending' => '05',
+					'id'    => 'lift',
+					'label' => 'Lift',
 				),
 				array(
-					'id'      => 'tilt',
-					'label'   => 'Tilt',
-					'pending' => '05',
+					'id'    => 'tilt',
+					'label' => 'Tilt',
 				),
 				array(
-					'id'      => 'spot',
-					'label'   => 'Spotlight',
-					'pending' => '05',
+					'id'    => 'spot',
+					'label' => 'Spotlight',
 				),
 				array(
-					'id'      => 'pan',
-					'label'   => 'Pan',
-					'pending' => '05',
+					'id'    => 'pan',
+					'label' => 'Pan',
 				),
 				array(
 					'id'    => 'balanced-reveal',

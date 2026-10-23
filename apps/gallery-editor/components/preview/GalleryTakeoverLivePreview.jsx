@@ -9,6 +9,7 @@ import {
 	GalleryPreviewHoverTileContext,
 	buildFilteringFromSettings,
 	isEmbeddedGalleryItemRow,
+	resolveGalleryHoverBuilder,
 } from 'gallery-shared/preview';
 import FreeformEditorLayout from './FreeformEditorLayout';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
@@ -245,21 +246,27 @@ function GalleryTakeoverLivePreviewMounted({
 	const tileSelection = useGalleryPreviewTileSelection();
 	const isSelectingTiles = Boolean(tileSelection?.modeActive);
 	// The bootstrap rows carry the saved hover classes; the tiles take these
-	// live ones so the preview hover follows every edit.
+	// live ones so the preview hover follows every edit, and plays what the
+	// Motion hover choice plays, as the visitor items do.
 	const hoverSettings = groupedSettings?.hover;
+	const motionSettings = groupedSettings?.motion;
 	const captionSettings = groupedSettings?.captions;
 	const galleryTypeSetting = groupedSettings?.general?.type;
 	const hoverTile = useMemo(
 		() =>
 			buildPreviewHoverTile({
-				builder: hoverSettings?.builder,
+				builder: resolveGalleryHoverBuilder({
+					hover: hoverSettings,
+					motion: motionSettings,
+					general: { type: galleryTypeSetting },
+				}),
 				hover: hoverSettings,
 				captionBelowImage: editorCaptionsAreBelowImage(
 					captionSettings,
 					galleryTypeSetting
 				),
 			}),
-		[hoverSettings, captionSettings, galleryTypeSetting]
+		[hoverSettings, motionSettings, captionSettings, galleryTypeSetting]
 	);
 	const previewAdminValueWithExtras = useMemo(() => {
 		if (!previewAdminValue) {

@@ -769,6 +769,7 @@ class Shortcode {
 	 * @return array<int, mixed>
 	 */
 	private function build_converted_items_list( $gallery_id, array $flat, array $rows_to_convert, array $full_images, $context = 'public' ) {
+		$flat                           = \Modula\V2\Motion\Motion_Settings::with_played_hover_builder( $flat );
 		$flat['modula_display_context'] = $context;
 		$skip_image_guardian = is_string( $context ) && 'settings_editor' === $context;
 		$items               = array();
@@ -1478,6 +1479,7 @@ class Shortcode {
 	}
 
 	private function render_items( $images, $settings, $gallery_id ) {
+		$settings                           = \Modula\V2\Motion\Motion_Settings::with_played_hover_builder( $settings );
 		$settings['modula_display_context'] = 'public';
 		foreach ( $images as $image ) {
 			if ( is_array( $image ) && \Modula\V2\Images\Adapter::is_embedded_gallery_item( $image ) ) {
@@ -1651,17 +1653,12 @@ class Shortcode {
 			$classes[] = 'align' . esc_attr( $align );
 		}
 
-		$respect_reduced = true;
-		if ( is_array( $grouped ) && isset( $grouped['interaction'] ) && is_array( $grouped['interaction'] ) && array_key_exists( 'respectReducedMotion', $grouped['interaction'] ) ) {
-			$raw             = $grouped['interaction']['respectReducedMotion'];
-			$respect_reduced = ! ( false === $raw || 0 === $raw || '0' === (string) $raw );
-		} elseif ( is_array( $flat ) && array_key_exists( 'respect_reduced_motion', $flat ) ) {
-			$raw             = $flat['respect_reduced_motion'];
-			$respect_reduced = ! ( false === $raw || 0 === $raw || '0' === (string) $raw );
-		}
-		if ( $respect_reduced ) {
-			$classes[] = 'modula-respect-reduced-motion';
-		}
+		/*
+		 * Every visitor gallery stops its motion when the device asks for less,
+		 * whatever `interaction.respectReducedMotion` says (maintainer, Motion
+		 * ticket 05); the editor preview removes the class (useGalleryRootClasses).
+		 */
+		$classes[] = 'modula-respect-reduced-motion';
 
 		$theme_inherit = false;
 		if ( is_array( $grouped ) && isset( $grouped['pagination'] ) && is_array( $grouped['pagination'] ) ) {

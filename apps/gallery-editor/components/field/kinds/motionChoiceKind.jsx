@@ -3,12 +3,11 @@
  * `motion.hover`): a menu select of the catalog's choices for the gallery
  * type, with the recommendation first. The Entrance menu adds a replay
  * button, and plays the option the pointer or focus reaches on the canvas
- * (peek). The Hover menu adds Customize, which opens the hover builder on the
- * preset the choice plays.
+ * (peek).
  */
 import { useEffect, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Button, PlanBadge } from 'admin-ui';
+import { PlanBadge } from 'admin-ui';
 import { requestEntranceReplay } from 'gallery-shared/preview';
 import { getMotionChoiceLabel } from '../../../data/animationCatalog';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
@@ -16,15 +15,9 @@ import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsE
 import {
 	entranceToReplay,
 	getMotionChoiceOptions,
-	hoverPresetToPlay,
-	playHoverChoiceInBuilder,
 } from '../../../logic/motionChoice';
-import { useHoverBuilderPanel } from '../../hover-effect-builder/useHoverBuilderPanel';
 import SelectMenuControl from '../SelectMenuControl';
 import { ControlHelp, describedByHelp } from './ControlHelp';
-
-/** The hover preset that plays nothing, so it has nothing to customize. */
-const NO_HOVER = 'none';
 
 /** A highlighted Entrance option plays once the pointer rests on it (the design's peek delay). */
 const PEEK_DELAY_MS = 250;
@@ -58,7 +51,6 @@ const ReplayIcon = () => (
  * @param {Function}                  props.onChange
  * @param {boolean}                   props.disabled
  * @param {string|undefined}          props.help
- * @param {Function}                  [props.onChosen]    Runs after a choice is written.
  * @param {Function}                  [props.onHighlight] Receives the option the pointer or focus reaches.
  * @param {Function}                  [props.onClose]     Runs when the open menu closes.
  * @param {import('react').ReactNode} [props.action]      Button joined to the menu's end.
@@ -72,7 +64,6 @@ function MotionChoiceMenu({
 	onChange,
 	disabled,
 	help,
-	onChosen,
 	onHighlight,
 	onClose,
 	action,
@@ -99,10 +90,7 @@ function MotionChoiceMenu({
 			label={label}
 			value={value}
 			groups={[{ id: 'default', options }]}
-			onChange={(next) => {
-				onChange(next);
-				onChosen?.();
-			}}
+			onChange={onChange}
 			onHighlight={onHighlight}
 			onOpenChange={(open) => {
 				if (!open) {
@@ -180,47 +168,14 @@ function MotionEntranceMenu(props) {
 }
 
 /**
- * The Hover menu, and Customize under it while the choice plays a preset
- * other than None or the own effect. Customize first writes the preset the
- * choice plays into the builder, when the builder plays something else
- * (an `auto` choice after a gallery type change), then opens the builder.
- *
- * @param {Object} props See `MotionChoiceMenu`.
+ * The menu of each Motion kind (`control.motionKind`); an unknown kind
+ * renders nothing. The Hover menu has no Customize for now (maintainer,
+ * Motion ticket 05): the hover builder stays, unreachable from the Motion
+ * tab, and a gallery on its own effect keeps showing Custom.
  */
-function MotionHoverMenu(props) {
-	const { form } = useGallerySettingsFormBundle();
-	const builderPanel = useHoverBuilderPanel();
-	const preset = hoverPresetToPlay(props.value, props.galleryType);
-	const canCustomize = preset === null || preset.id !== NO_HOVER;
-
-	const customize = () => {
-		playHoverChoiceInBuilder(form, props.value);
-		builderPanel.open();
-	};
-
-	return (
-		<>
-			{/* A new choice replaces the customize session. */}
-			<MotionChoiceMenu {...props} onChosen={builderPanel.close} />
-			{canCustomize ? (
-				<div className="modula-settings-panel__hover-preset-actions">
-					<Button
-						variant="link"
-						onClick={customize}
-						disabled={props.disabled}
-					>
-						{__('Customize', 'modula-best-grid-gallery')}
-					</Button>
-				</div>
-			) : null}
-		</>
-	);
-}
-
-/** The menu of each Motion kind (`control.motionKind`); an unknown kind renders nothing. */
 const MENU_BY_KIND = {
 	entrance: MotionEntranceMenu,
-	hover: MotionHoverMenu,
+	hover: MotionChoiceMenu,
 };
 
 /**

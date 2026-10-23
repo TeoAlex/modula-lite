@@ -357,7 +357,7 @@ describe('Motion Hover menu writes', () => {
 		);
 	});
 
-	it('keeps the own effect while the recommendation is still planned', () => {
+	it('writes the recommended simple move for auto', () => {
 		const form = createForm({
 			general: { type: 'grid' },
 			motion: { hover: 'custom' },
@@ -371,7 +371,12 @@ describe('Motion Hover menu writes', () => {
 		});
 
 		expect(form.state.values.motion.hover).toBe('auto');
-		expect(form.state.values.hover.builder).toEqual(ownEffect);
+		expect(form.state.values.hover.builder).toEqual(
+			expect.objectContaining({
+				cardTreatment: 'zoom',
+				sourcePresetId: 'zoom',
+			})
+		);
 	});
 
 	it('leaves a builder that already plays the choice, with its Darken on hover', () => {

@@ -790,7 +790,8 @@ $settings-panel-scroll-inset: $mod-space-8;
 }
 
 // The hover preset row is a `--layout-row` select row; Customize takes the
-// line under it, ending under the select.
+// line under it, ending under the select. Customize is hidden for now
+// (useHoverBuilderPanel); the rule stays for when it returns.
 .modula-settings-panel__hover-preset-actions {
 	grid-column: 1 / -1;
 	grid-row: 2;

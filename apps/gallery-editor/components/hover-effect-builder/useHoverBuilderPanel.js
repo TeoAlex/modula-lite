@@ -1,6 +1,8 @@
 /**
  * Opens and closes the hover effect builder for the row that owns it (the
- * Motion Hover menu's Customize).
+ * Motion Hover menu's Customize). Customize is hidden for now (maintainer,
+ * Motion ticket 05), so nothing opens the builder from the Motion tab; the
+ * hook and the builder stay for when it returns.
  */
 import { useEffect } from '@wordpress/element';
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';

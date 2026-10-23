@@ -340,6 +340,12 @@ const KEYS_BY_GROUP = {
  * legacy. Every other stored key needs one, including keys a new extension
  * adds to the schema.
  *
+ * The loading effects are the entrance's own (`custom`) composition. Owners
+ * only select Motion presets now (maintainer, Motion ticket 05), so their
+ * section is not placed; galleries already on Custom keep playing them.
+ * The reduced-motion setting is not placed either: visitors whose device
+ * asks for less motion now always get none, so it changes nothing.
+ *
  * @type {string[]}
  */
 export const SETTING_KEYS_WITHOUT_HOME = [
@@ -347,11 +353,20 @@ export const SETTING_KEYS_WITHOUT_HOME = [
 	'freeform.placements',
 	'general.uploadPosition',
 	'hover.hoverOpacity',
+	'interaction.respectReducedMotion',
 	'layout.imgCrop',
 	'layout.imgSize',
 	'lightbox.keyboard',
 	'lightbox.touch',
 	'lightbox.wheel',
+	'loadingEffects.enableRotate',
+	'loadingEffects.enableScale',
+	'loadingEffects.enableSlide',
+	'loadingEffects.inView',
+	'loadingEffects.loadedHSlide',
+	'loadingEffects.loadedRotate',
+	'loadingEffects.loadedScale',
+	'loadingEffects.loadedVSlide',
 	'social.enableSocial',
 	'video.useCustomIcon',
 	'watermark.watermarkImageDimensionHeight',

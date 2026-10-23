@@ -552,14 +552,11 @@ export default function GalleryDynamicStyle() {
 		const loadFxRule = `${loadFxRootSel} ${loadFxMediaLoadedSel}{animation:modulaScaling 1s ease forwards;opacity:1;}`;
 		const loadFxKeyframes = `@keyframes modulaScaling{0%{transform:${loadedFxNeutral}}50%{transform:${loadedFxTransform}}100%{transform:${loadedFxNeutral}}}`;
 		/*
-		 * Visitor frontend + respectReducedMotion On: only animate when OS allows motion.
+		 * Visitor frontend: only animate when the OS allows motion, whatever the
+		 * gallery's reduced-motion setting (utils/reducedMotion.js).
 		 * Editor preview always emits so authors can design load-in.
-		 * Setting Off: always play even when prefers-reduced-motion is set.
 		 */
-		const honorOsReduce =
-			!isSettingsEditorPreviewContext &&
-			config.respectReducedMotion !== false;
-		if (honorOsReduce) {
+		if (!isSettingsEditorPreviewContext) {
 			css += `@media (prefers-reduced-motion: no-preference){${loadFxRule}${loadFxKeyframes}}`;
 		} else {
 			css += `${loadFxRule}${loadFxKeyframes}`;

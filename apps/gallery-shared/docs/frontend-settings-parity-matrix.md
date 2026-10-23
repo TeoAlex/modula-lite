@@ -73,9 +73,9 @@ The loading effects play only while `motion.entrance` resolves to `custom` (`pla
 | Field    | Legacy | STC | React                                                        | Status                  |
 | -------- | ------ | --- | ------------------------------------------------------------ | ----------------------- |
 | entrance | —      | —   | useGalleryEntrance (catalog tracks, `motion/playEntrance.js`) | done                    |
-| speed    | —      | —   | useGalleryEntrance (entrance durations and delays)           | done                    |
-| phones   | —      | —   | useGalleryEntrance (no entrance on phones when off)          | partial (hover: ticket 05/06) |
-| hover    | —      | —   | plays through `hover.builder` (the editor writes the choice into it) | partial (ticket 05) |
+| speed    | —      | —   | useGalleryEntrance (entrance durations and delays); hover preset timings (`resolveGalleryHoverBuilder`) | done                    |
+| phones   | —      | —   | useGalleryEntrance (no entrance on phones when off)          | partial (hover: ticket 06) |
+| hover    | PHP item classes (`Motion_Settings::played_hover_builder`) | —   | preview tiles: `resolveGalleryHoverBuilder`; Tilt / Pan: `useHoverPointer` | done |
 
 ## hover
 

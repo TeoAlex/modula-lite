@@ -56,7 +56,7 @@ final class Hover_Builder_Policy {
 	 * @return array<string,mixed>|null
 	 */
 	public static function applied_builder( string $id ): ?array {
-		$presets = self::presets();
+		$presets = Animation_Catalog::hover_builders();
 		if ( ! isset( $presets[ $id ] ) ) {
 			return null;
 		}
@@ -188,7 +188,7 @@ final class Hover_Builder_Policy {
 	 */
 	private static function preset_id_with_fingerprint( array $builder, callable $fingerprint ): string {
 		$current = $fingerprint( $builder );
-		foreach ( self::presets() as $id => $preset ) {
+		foreach ( Animation_Catalog::hover_builders() as $id => $preset ) {
 			if ( $fingerprint( $preset ) === $current ) {
 				return $id;
 			}
@@ -203,19 +203,5 @@ final class Hover_Builder_Policy {
 		$fingerprint = self::fingerprint( $builder );
 		unset( $fingerprint['dimOverlay'] );
 		return $fingerprint;
-	}
-
-	/**
-	 * The catalog's hover preset builders, keyed by preset id.
-	 *
-	 * @return array<string,array<string,mixed>>
-	 */
-	private static function presets(): array {
-		return array_map(
-			static function ( array $preset ): array {
-				return $preset['composition']['builder'];
-			},
-			Animation_Catalog::presets( 'hover' )
-		);
 	}
 }

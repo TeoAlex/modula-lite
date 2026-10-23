@@ -1,8 +1,9 @@
 /**
  * The gallery's entrance (Motion → Entrance and Speed): each item plays it
- * once, as it enters view. It stays off for visitors who ask for less motion
- * (while the gallery's reduced-motion setting is on) and on phones when
- * Animate on phones is off. The loading effects are the entrance's `custom`
+ * once, as it enters view. It stays off for visitors whose device asks for
+ * less motion, whatever the gallery's reduced-motion setting
+ * (`shouldSuppressGalleryMotion`), and on phones when Animate on phones is
+ * off. The loading effects are the entrance's `custom`
  * choice and keep their CSS runtime (GalleryDynamicStyle).
  *
  * An item waits hidden (`data-modula-entrance="pending"`, styled in
@@ -49,10 +50,10 @@ function findTiles(host) {
  * @param {Object|null|undefined} settings Grouped settings.
  * @param {Object|null|undefined} config
  * @param {Object|null|undefined} metadata
- * @return {boolean} The entrance may play here: not suppressed for reduced motion, and not on a phone with Animate on phones off.
+ * @return {boolean} The entrance may play here: not on a device that asks for less motion (visitors only), and not on a phone with Animate on phones off.
  */
 function canPlayEntrance(settings, config, metadata) {
-	if (shouldSuppressGalleryMotion(config, metadata)) {
+	if (shouldSuppressGalleryMotion(metadata)) {
 		return false;
 	}
 	return (

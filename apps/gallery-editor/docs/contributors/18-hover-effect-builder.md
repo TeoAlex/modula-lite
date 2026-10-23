@@ -1,6 +1,8 @@
 # Hover effect builder
 
-The Motion tab's **Hover** menu (`motion.hover`, Motion ticket 03) lists the catalog's hover presets, with the recommendation for the gallery type first; **Customize** under it opens the builder in the auxiliary column (customize-only — no Presets tab), starting from the preset the choice plays. Darken on hover, Overlay and Cursor sit in the same hub.
+The Motion tab's **Hover** menu (`motion.hover`, Motion ticket 03) lists the catalog's hover presets, with the recommendation for the gallery type first. Darken on hover, Overlay and Cursor sit in the same hub.
+
+**Customize is hidden for now** (maintainer, Motion ticket 05): nothing in the Motion tab opens the builder. The builder, its auxiliary panel, `useHoverBuilderPanel` and the stored `hover.builder` stay; a gallery whose choice is `custom` keeps playing its own builder and the menu shows Custom. The Customize notes below describe it for when it returns: it opened the builder in the auxiliary column (customize-only — no Presets tab), starting from the preset the choice plays.
 
 ## Purpose
 
@@ -10,7 +12,7 @@ Composable hover (card treatment, per-slot entrance motion). Frontend output use
 
 | File                                                                   | Role                                      |
 | ---------------------------------------------------------------------- | ----------------------------------------- |
-| `components/field/kinds/motionChoiceKind.jsx`                          | Motion Hover menu + Customize button      |
+| `components/field/kinds/motionChoiceKind.jsx`                          | Motion Hover menu (Customize hidden)      |
 | `logic/motionChoice.js`                                                | Menu options, choice ↔ builder rules      |
 | `hooks/useMotionHoverChoiceSync.js`                                    | Builder edits move the hover choice       |
 | `components/hover-effect-builder/useHoverBuilderPanel.js`              | Opens / closes the builder column         |
@@ -37,11 +39,13 @@ The column is editor-shell's [`AuxiliaryPanel`](../../../editor-shell/layout/Aux
 
 ## Data flow
 
-`motion.hover` is the stored choice; `hover.builder` the composition. Until the preview and the frontend play the choice themselves (Motion ticket 05), a choice that plays a preset writes it into the builder.
+`motion.hover` is the stored choice; `hover.builder` the composition. The frontend items (`Motion_Settings::played_hover_builder()`) and the canvas preview (`resolveGalleryHoverBuilder()` in `gallery-shared/motion/motionRuntime.js`) play the choice: `custom` plays `hover.builder`, any other value the resolved preset's builder with its timings scaled by `motion.speed`; Darken on hover (`dimOverlay`) and `sourcePresetId` stay the stored builder's. A menu choice still writes its preset into the builder: the builder is the copy Zoom on hover (and Customize, when it returns) edits and the classic editor reads, and the preset seeds its overlay colour, a setting of its own.
+
+Tilt and Pan follow the pointer: their card primitives have `followsPointer` in the catalog, and `useHoverPointer` (`gallery-shared/motion/hoverPointer.js`) sets `--modula-hover-pointer-x` / `-y` on those items; the treatment's rule in `_hover-v2.scss` (and the preview card's in `_hover-effect-builder.scss`) turns them into motion.
 
 ```text
 Hover menu → motion.hover; its coupling applies the preset to hover.builder (+ sourcePresetId)
-  → Customize → the builder column (seeded with the preset the choice plays)
+  → Customize (hidden for now) → the builder column (seeded with the preset the choice plays)
   → HoverEffectBuilderAuxiliaryPanel edits hover.builder
   → useMotionHoverChoiceSync: motion.hover becomes Custom (or the preset the builder now plays)
   → autosave PATCH (PHP applies the same rule to builder-only saves)
@@ -59,7 +63,5 @@ Hover menu → motion.hover; its coupling applies the preset to hover.builder (+
 
 ## Manual test checklist
 
-- Hover plays None → no Customize button; aux closed.
-- Any other preset, or Custom → Customize opens aux without Presets tab, starting from that preset.
-- Edit motion in the builder → the Hover menu shows Custom.
-- A new Hover choice, or leaving the Motion tab, closes aux.
+- While Customize is hidden: no Customize under the Hover menu, for any choice; a stored Custom still shows "Custom" and plays its builder.
+- When Customize returns: Hover plays None → no Customize button; any other preset, or Custom → Customize opens aux without Presets tab, starting from that preset; an edit in the builder → the Hover menu shows Custom; a new Hover choice, or leaving the Motion tab, closes aux.

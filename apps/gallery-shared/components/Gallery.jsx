@@ -29,6 +29,8 @@ import { useGalleryInView } from '../hooks/useGalleryInView';
 import { useGalleryProRuntime } from '../hooks/useGalleryProRuntime';
 import { useGalleryRootClasses } from '../hooks/useGalleryRootClasses';
 import { useGalleryEntrance } from '../hooks/useGalleryEntrance';
+import { useHoverPointer } from '../hooks/useHoverPointer';
+import { shouldSuppressGalleryMotion } from '../utils/reducedMotion';
 import {
 	DEFAULT_GALLERY_TYPE,
 	isGalleryTypeWithoutFilters,
@@ -152,6 +154,7 @@ export default function Gallery() {
 	});
 	useGalleryRootClasses(lightboxHostRef, config, metadata);
 	useGalleryEntrance(lightboxHostRef, settings, config, metadata);
+	useHoverPointer(lightboxHostRef, !shouldSuppressGalleryMotion(metadata));
 
 	const showFilters =
 		!skipFilters && filtering.enabled && !isSettingsEditorPreview(metadata);

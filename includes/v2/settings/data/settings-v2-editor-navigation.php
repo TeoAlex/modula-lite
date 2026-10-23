@@ -153,7 +153,6 @@ $modula_nav_kids = static function ( $id, $label, $host, array $items, array $ex
 
 $modula_nav_responsive_types = $modula_nav_not_types( array( 'video', 'creative-gallery', 'bnb', 'story', 'showcase', 'template', 'freeform' ) );
 $modula_nav_hover_types      = $modula_nav_not_types( array( 'video', 'story', 'slider' ) );
-$modula_nav_loading_types    = $modula_nav_not_types( array( 'parallax-masonry', 'story', 'showcase', 'template', 'slider', 'video' ) );
 
 return array(
 	'categories'  =>
@@ -900,10 +899,15 @@ return array(
 							),
 							'items'       => $modula_nav_fields( array( 'hover.hoverColor' ) ),
 						),
+						/*
+						 * Owners only select Motion presets (maintainer, Motion
+						 * ticket 05): Zoom on hover, which edits the hover builder
+						 * and could make the choice Custom, is not placed.
+						 */
 						array(
 							'type'        => 'drill',
 							'id'          => 'cursor-zoom',
-							'label'       => 'Cursor and zoom',
+							'label'       => 'Cursor options',
 							'icon'        => 'search',
 							'visibleWhen' => $modula_nav_hover_types,
 							'items'       =>
@@ -914,40 +918,17 @@ return array(
 										'visibleWhen' => $modula_nav_not_types( array( 'video', 'story', 'template', 'slider' ) ),
 									)
 								),
-								array(
-									'type' => 'zoomOnHoverToggle',
-								),
 							),
 						),
-						array(
-							'type'  => 'drill',
-							'id'    => 'reduced-motion',
-							'label' => 'Reduced motion',
-							'icon'  => 'info',
-							'items' =>
-							array(
-								$modula_nav_field( 'interaction.respectReducedMotion' ),
-							),
-						),
-						array(
-							'type'        => 'drill',
-							'id'          => 'loading',
-							'label'       => 'Loading effects',
-							'icon'        => 'shuffle',
-							'summaryKind' => 'loadingEffect',
-							'visibleWhen' => $modula_nav_loading_types,
-							'items'       =>
-							array(
-								$modula_nav_field( 'loadingEffects.inView' ),
-								$modula_nav_field( 'loadingEffects.sectionMotion' ),
-								$modula_nav_field( 'loadingEffects.enableScale' ),
-								$modula_nav_kids( 'scale', 'Scale', 'loadingEffects.enableScale', $modula_nav_fields( array( 'loadingEffects.loadedScale' ) ) ),
-								$modula_nav_field( 'loadingEffects.enableRotate' ),
-								$modula_nav_kids( 'rotate', 'Rotate', 'loadingEffects.enableRotate', $modula_nav_fields( array( 'loadingEffects.loadedRotate' ) ) ),
-								$modula_nav_field( 'loadingEffects.enableSlide' ),
-								$modula_nav_kids( 'slide', 'Slide', 'loadingEffects.enableSlide', $modula_nav_fields( array( 'loadingEffects.loadedHSlide', 'loadingEffects.loadedVSlide' ) ) ),
-							),
-						),
+						/*
+						 * Not placed (maintainer, Motion ticket 05):
+						 * - Loading effects: editing them made the entrance Custom;
+						 *   galleries already on Custom keep playing their stored
+						 *   loadingEffects.*.
+						 * - Reduced motion ("No animation for people who ask for
+						 *   less"): visitors whose device asks for less motion now
+						 *   always get none, so the setting changes nothing.
+						 */
 					),
 				),
 			),
