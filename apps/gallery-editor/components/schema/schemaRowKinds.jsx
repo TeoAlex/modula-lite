@@ -12,7 +12,6 @@ import ExifResultPreview from '../field/ExifResultPreview';
 import DeeplinkUrlPreview from '../field/DeeplinkUrlPreview';
 import GalleryDefaultsShellField from '../field/GalleryDefaultsShellField';
 import InstagramAccountSlot from '../field/InstagramAccountSlot';
-import HoverEffectPresetRow from '../hover-effect-builder/HoverEffectPresetRow';
 import FieldHelpInfoTip from './FieldHelpInfoTip';
 
 const ROW_CLASS = 'modula-settings-editor__field-row';
@@ -209,22 +208,7 @@ function InstagramAccountRow({ fieldName }) {
 	);
 }
 
-/**
- * @param {SchemaRowContext} ctx
- */
-function HoverEffectBuilderRow({ field }) {
-	const path = String(field.groupedPath || 'hover.effectBuilder');
-
-	return (
-		<HoverEffectPresetRow
-			field={field}
-			labelId={`modula-settings-field-${path.replace(/[^a-z0-9.-]/gi, '-')}`}
-		/>
-	);
-}
-
 const SCHEMA_ROW_RENDERERS = {
-	hoverEffectBuilder: HoverEffectBuilderRow,
 	heading: HeadingRow,
 	infoCallout: InfoCalloutRow,
 	speedupHelp: SpeedupHelpRow,

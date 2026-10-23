@@ -1634,30 +1634,6 @@ return array(
 		),
 		'hover'           =>
 		array(
-			'effectBuilder'  =>
-			array(
-				'type'                    => 'string',
-				'default'                 => '',
-				'editorLabel'             => 'Hover effect',
-				'editorControl'           =>
-				array(
-					'kind' => 'hoverEffectBuilder',
-				),
-				'editorPresentationOnly'  => true,
-				'editorSidebarNestedOnly' => true,
-			),
-			'sectionPresets' =>
-			array(
-				'type'                    => 'string',
-				'default'                 => '',
-				'editorLabel'             => 'Presets',
-				'editorControl'           =>
-				array(
-					'kind' => 'heading',
-				),
-				'editorPresentationOnly'  => true,
-				'editorSidebarNestedOnly' => true,
-			),
 			'sectionCursor'  =>
 			array(
 				'type'                    => 'string',

@@ -126,8 +126,6 @@ export const EDITOR_UI_BY_PATH = {
 	'loadingEffects.loadedHSlide': { sortIndex: 45 },
 	'loadingEffects.loadedVSlide': { sortIndex: 50 },
 
-	'hover.sectionPresets': { sortIndex: 4, compactHeading: true },
-	'hover.effectBuilder': { sortIndex: 5 },
 	'hover.sectionOverlay': { sortIndex: 20, compactHeading: true },
 	'hover.dimOverlay': { sortIndex: 25 },
 	'hover.hoverColor': { sortIndex: 26 },

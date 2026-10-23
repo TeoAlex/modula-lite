@@ -133,8 +133,6 @@ class Field_Registry {
 		'loadedVSlide' => array( 'group' => 'loadingEffects', 'key' => 'loadedVSlide' ),
 		'inView' => array( 'group' => 'loadingEffects', 'key' => 'inView' ),
 		'hover_builder' => array( 'group' => 'hover', 'key' => 'builder' ),
-		'hover_effect_builder' => array( 'group' => 'hover', 'key' => 'effectBuilder' ),
-		'hover_section_presets' => array( 'group' => 'hover', 'key' => 'sectionPresets' ),
 		'hover_section_cursor' => array( 'group' => 'hover', 'key' => 'sectionCursor' ),
 		'hover_section_overlay' => array( 'group' => 'hover', 'key' => 'sectionOverlay' ),
 		'cursor' => array( 'group' => 'hover', 'key' => 'cursor' ),

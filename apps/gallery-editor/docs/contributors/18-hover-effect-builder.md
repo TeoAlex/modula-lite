@@ -14,8 +14,6 @@ Composable hover (card treatment, per-slot entrance motion). Frontend output use
 | `logic/motionChoice.js`                                                | Menu options, choice ↔ builder rules      |
 | `hooks/useMotionHoverChoiceSync.js`                                    | Builder edits move the hover choice       |
 | `components/hover-effect-builder/useHoverBuilderPanel.js`              | Opens / closes the builder column         |
-| `components/hover-effect-builder/HoverEffectPresetRow.jsx`             | Old preset Select (no longer placed)      |
-| `components/hover-effect-builder/resolveHoverPresetLabel.js`           | Match / “— customized” labels             |
 | `components/hover-effect-builder/HoverEffectBuilderAuxiliaryPanel.jsx` | Domain body in aux column                 |
 | `components/shell/TakeoverAuxiliaryPanelHost.jsx`                      | Routes `kind: hoverEffectBuilder`         |
 | `components/hover-effect-builder/HoverBuilderCustomizePanel.jsx`       | Customize body                            |

@@ -172,8 +172,8 @@ export function applyMotionHoverSideEffects(form, groupedPath, value) {
 /**
  * The editor's copy of the PHP save rule, run on every form change: an edit
  * that changes what the builder plays, without setting the choice in the
- * same change, moves the choice (the builder, its preset JSON, Zoom on hover
- * and the Hover effect preset row write only the builder). A change that
+ * same change, moves the choice (the builder, its preset JSON and Zoom on
+ * hover write only the builder). A change that
  * sets both, such as a menu choice or Undo, is left alone.
  *
  * @param {HoverChoiceState} previous

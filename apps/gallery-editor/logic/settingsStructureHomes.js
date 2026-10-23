@@ -8,14 +8,13 @@
  */
 
 /**
- * Fields whose row edits other stored paths: presentation-only composites,
- * and the Motion Hover menu, whose Customize opens the hover builder. Their
- * placement in the structure is the home of those stored paths.
+ * Fields whose row edits other stored paths: the Motion Hover menu, whose
+ * Customize opens the hover builder. Their placement in the structure is
+ * the home of those stored paths.
  *
  * @type {Record<string, string[]>}
  */
 const STORED_PATHS_BY_ROW_FIELD = {
-	'hover.effectBuilder': ['hover.builder'],
 	'motion.hover': ['motion.hover', 'hover.builder'],
 };
 

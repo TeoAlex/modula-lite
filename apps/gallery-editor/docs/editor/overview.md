@@ -54,7 +54,7 @@ Hierarchical navigation via `SettingsPanel`:
 
 ### Hover Effect Builder
 
-Dedicated auxiliary panel (`kind: hoverEffectBuilder`, opened via Customize on the Hover effect panel).
+Dedicated auxiliary panel (`kind: hoverEffectBuilder`, opened via Customize under the Motion tab's Hover menu).
 
 Visual configuration of the `hover.builder` object:
 

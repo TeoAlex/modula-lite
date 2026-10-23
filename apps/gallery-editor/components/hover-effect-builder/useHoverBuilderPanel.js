@@ -1,6 +1,6 @@
 /**
  * Opens and closes the hover effect builder for the row that owns it (the
- * Motion Hover menu's Customize, the Hover effect preset row).
+ * Motion Hover menu's Customize).
  */
 import { useEffect } from '@wordpress/element';
 import { useTakeoverSidebarStack } from '../../context/TakeoverSidebarStackContext';

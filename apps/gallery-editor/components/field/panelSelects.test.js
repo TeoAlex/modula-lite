@@ -31,8 +31,6 @@ const PANEL_SOURCES = [
 	...sourceFiles(__dirname),
 	...sourceFiles(resolve(__dirname, '../sidebar/settings-panel')),
 	...sourceFiles(resolve(__dirname, '../schema')),
-	// The Motion hub's preset row; the rest of the builder is its own panel.
-	resolve(__dirname, '../hover-effect-builder/HoverEffectPresetRow.jsx'),
 ];
 
 const sources = PANEL_SOURCES.map((path) => ({
@@ -51,7 +49,7 @@ describe('settings panel selects', () => {
 				'field/kinds/selectKind.jsx',
 				'sidebar/settings-panel/SettingsPanel.jsx',
 				'schema/schemaRowKinds.jsx',
-				'hover-effect-builder/HoverEffectPresetRow.jsx',
+				'field/kinds/motionChoiceKind.jsx',
 			])
 		);
 	});
