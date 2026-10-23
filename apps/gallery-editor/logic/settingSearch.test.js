@@ -270,6 +270,15 @@ describe('index', () => {
 			[]
 		);
 	});
+
+	it('does not find Widen on hover while captions sit below the image', () => {
+		expect(
+			find('widen on hover', {
+				general: { type: 'justified-grid' },
+				captions: { contentPlacement: 'below-image' },
+			})
+		).toEqual([]);
+	});
 });
 
 describe('locked settings', () => {

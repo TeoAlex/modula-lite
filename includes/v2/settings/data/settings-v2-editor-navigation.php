@@ -154,6 +154,29 @@ $modula_nav_kids = static function ( $id, $label, $host, array $items, array $ex
 $modula_nav_responsive_types = $modula_nav_not_types( array( 'video', 'creative-gallery', 'bnb', 'story', 'showcase', 'template', 'freeform' ) );
 $modula_nav_hover_types      = $modula_nav_not_types( array( 'video', 'story', 'slider' ) );
 
+/*
+ * Motion → This layout. Widen on hover plays on Justified galleries whose
+ * captions sit on the image; under the image they would rewrap as the tile
+ * widens, so the runtime skips it (gallery-shared JustifiedGridLayout) and the
+ * row hides. The stored value stays.
+ */
+$modula_nav_widen_plays = array(
+	'all' => array(
+		array(
+			'path' => 'general.type',
+			'eq'   => 'justified-grid',
+		),
+		array(
+			'path' => 'captions.contentPlacement',
+			'neq'  => 'below-image',
+		),
+	),
+);
+$modula_nav_move_prints_plays = array(
+	'path' => 'general.type',
+	'eq'   => 'polaroid',
+);
+
 return array(
 	'categories'  =>
 	array(
@@ -854,29 +877,12 @@ return array(
 							'label'       => 'This layout',
 							'icon'        => 'gallery',
 							'visibleWhen' => array(
-								'path' => 'general.type',
-								'in'   => array( 'justified-grid', 'polaroid' ),
+								'any' => array( $modula_nav_widen_plays, $modula_nav_move_prints_plays ),
 							),
 							'items'       =>
 							array(
-								$modula_nav_field(
-									'motion.widen',
-									array(
-										'visibleWhen' => array(
-											'path' => 'general.type',
-											'eq'   => 'justified-grid',
-										),
-									)
-								),
-								$modula_nav_field(
-									'motion.movePrints',
-									array(
-										'visibleWhen' => array(
-											'path' => 'general.type',
-											'eq'   => 'polaroid',
-										),
-									)
-								),
+								$modula_nav_field( 'motion.widen', array( 'visibleWhen' => $modula_nav_widen_plays ) ),
+								$modula_nav_field( 'motion.movePrints', array( 'visibleWhen' => $modula_nav_move_prints_plays ) ),
 							),
 						),
 						// Darken on hover's colour, while it is on.
