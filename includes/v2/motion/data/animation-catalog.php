@@ -540,6 +540,32 @@ return array(
 						$modula_image_settle( 'scale(1.12)', 1800, array( 'index' => 90 ) ),
 					)
 				),
+				$modula_entrance_motion(
+					'pop',
+					'Pop',
+					array(
+						array(
+							'target'     => 'tile',
+							'keyframes'  => array(
+								array(
+									'transform' => 'scale(.5)',
+									'opacity'   => 0,
+								),
+								array(
+									'opacity' => 1,
+									'offset'  => 0.3,
+								),
+								array(
+									'transform' => 'none',
+									'opacity'   => 1,
+								),
+							),
+							'durationMs' => array( 'base' => 700 ),
+							'delayMs'    => array( 'index' => 70 ),
+							'easing'     => 'cubic-bezier(.34,1.56,.64,1)',
+						),
+					)
+				),
 			),
 		),
 	),
@@ -827,6 +853,7 @@ return array(
 		$modula_entrance_preset( 'aperture', 'Aperture', 'Images open like a camera iris, from the centre outwards.' ),
 		$modula_entrance_preset( 'curtain', 'Curtain', 'Images are revealed from left to right like a drawn curtain.' ),
 		$modula_entrance_preset( 'letterbox', 'Letterbox', 'Images open from a thin horizontal band, like a film frame.' ),
+		$modula_entrance_preset( 'pop', 'Pop', 'Images pop into place with a small bounce, one after another.' ),
 	),
 	/*
 	 * The Motion tab menus, in the design's order. Labels are the design's
@@ -970,6 +997,10 @@ return array(
 				array(
 					'id'    => 'letterbox',
 					'label' => 'Letterbox',
+				),
+				array(
+					'id'    => 'pop',
+					'label' => 'Pop',
 				),
 			),
 			'offMenu'        => array(),

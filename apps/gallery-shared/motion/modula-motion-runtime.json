@@ -33,7 +33,8 @@
             "deal",
             "aperture",
             "curtain",
-            "letterbox"
+            "letterbox",
+            "pop"
         ]
     },
     "recommended": {
@@ -435,6 +436,32 @@
                 "delayMs": {
                     "index": 90
                 }
+            }
+        ],
+        "pop": [
+            {
+                "target": "tile",
+                "keyframes": [
+                    {
+                        "transform": "scale(.5)",
+                        "opacity": 0
+                    },
+                    {
+                        "opacity": 1,
+                        "offset": 0.3
+                    },
+                    {
+                        "transform": "none",
+                        "opacity": 1
+                    }
+                ],
+                "durationMs": {
+                    "base": 700
+                },
+                "delayMs": {
+                    "index": 70
+                },
+                "easing": "cubic-bezier(.34,1.56,.64,1)"
             }
         ]
     },
