@@ -1688,29 +1688,19 @@ return array(
 				'editorLabel'                   => 'Hover layout and motion',
 				'editorOmitFromSettingsSidebar' => true,
 				'description'                   => 'Composable hover: card treatment and per-slot entrance animations. Use the Hover section preview and inspector.',
+				// Primitive ids (cardTreatment, graphicElement, *Enter) come from the animation catalog.
 				'properties'                    =>
 				array(
 					'cardTreatment'          =>
 					array(
 						'type'    => 'string',
-						'enum'    =>
-						array(
-							0 => 'none',
-							1 => 'zoom',
-							2 => 'grayscale',
-							3 => 'lift',
-						),
+						'enum'    => \Modula\V2\Motion\Animation_Catalog::builder_field_ids( 'cardTreatment' ),
 						'default' => 'none',
 					),
 					'graphicElement'         =>
 					array(
 						'type'    => 'string',
-						'enum'    =>
-						array(
-							0 => 'none',
-							1 => 'frame',
-							2 => 'diamond',
-						),
+						'enum'    => \Modula\V2\Motion\Animation_Catalog::builder_field_ids( 'graphicElement' ),
 						'default' => 'none',
 					),
 					'graphicVisibility'      =>
@@ -1732,49 +1722,19 @@ return array(
 					'titleEnter'             =>
 					array(
 						'type'    => 'string',
-						'enum'    =>
-						array(
-							0 => 'none',
-							1 => 'fade',
-							2 => 'slide-up',
-							3 => 'slide-down',
-							4 => 'slide-left',
-							5 => 'slide-right',
-							6 => 'blur-in',
-							7 => 'scale',
-						),
+						'enum'    => \Modula\V2\Motion\Animation_Catalog::builder_field_ids( 'titleEnter' ),
 						'default' => 'fade',
 					),
 					'captionEnter'           =>
 					array(
 						'type'    => 'string',
-						'enum'    =>
-						array(
-							0 => 'none',
-							1 => 'fade',
-							2 => 'slide-up',
-							3 => 'slide-down',
-							4 => 'slide-left',
-							5 => 'slide-right',
-							6 => 'blur-in',
-							7 => 'scale',
-						),
+						'enum'    => \Modula\V2\Motion\Animation_Catalog::builder_field_ids( 'captionEnter' ),
 						'default' => 'fade',
 					),
 					'socialEnter'            =>
 					array(
 						'type'    => 'string',
-						'enum'    =>
-						array(
-							0 => 'none',
-							1 => 'fade',
-							2 => 'slide-up',
-							3 => 'slide-down',
-							4 => 'slide-left',
-							5 => 'slide-right',
-							6 => 'blur-in',
-							7 => 'scale',
-						),
+						'enum'    => \Modula\V2\Motion\Animation_Catalog::builder_field_ids( 'socialEnter' ),
 						'default' => 'fade',
 					),
 					'titleVisibility'        =>

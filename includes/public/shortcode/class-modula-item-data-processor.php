@@ -710,7 +710,7 @@ class Modula_Item_Data_Processor {
 		}
 		$graphic_raw = isset( $builder['graphicElement'] ) ? $builder['graphicElement'] : 'none';
 		$graphic     = sanitize_key( (string) $graphic_raw );
-		if ( in_array( $graphic, array( 'frame', 'diamond' ), true ) ) {
+		if ( 'none' !== $graphic && in_array( $graphic, \Modula\V2\Motion\Animation_Catalog::builder_field_ids( 'graphicElement' ), true ) ) {
 			$item_data['item_classes'][] = 'modula-hover-graphic--' . $graphic;
 			$graphic_visibility_raw      = isset( $builder['graphicVisibility'] ) ? $builder['graphicVisibility'] : 'on-hover';
 			$graphic_visibility          = sanitize_key( (string) $graphic_visibility_raw );

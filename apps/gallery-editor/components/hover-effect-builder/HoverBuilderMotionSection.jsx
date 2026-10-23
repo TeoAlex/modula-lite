@@ -3,20 +3,23 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Chip, Range, SettingsRow } from 'admin-ui';
 import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
 import SelectMenuControl from '../field/SelectMenuControl';
+import { getAnimationPrimitives } from '../../data/animationCatalog';
 import { FieldValidationError } from './FieldValidationError';
 
-const CARD_OPTIONS = [
-	{ value: 'none', label: __('None', 'modula-best-grid-gallery') },
-	{ value: 'zoom', label: __('Zoom image', 'modula-best-grid-gallery') },
-	{ value: 'grayscale', label: __('Grayscale', 'modula-best-grid-gallery') },
-	{ value: 'lift', label: __('Lift', 'modula-best-grid-gallery') },
-];
+/**
+ * @param {'card'|'graphic'|'layer'} kind Animation catalog primitive kind.
+ * @return {{ value: string, label: string }[]} Menu options in catalog order.
+ */
+function primitiveOptions(kind) {
+	return getAnimationPrimitives(kind).map(({ id, label }) => ({
+		value: id,
+		label,
+	}));
+}
 
-const GRAPHIC_OPTIONS = [
-	{ value: 'none', label: __('None', 'modula-best-grid-gallery') },
-	{ value: 'frame', label: __('Frame', 'modula-best-grid-gallery') },
-	{ value: 'diamond', label: __('Diamond', 'modula-best-grid-gallery') },
-];
+const CARD_OPTIONS = primitiveOptions('card');
+
+const GRAPHIC_OPTIONS = primitiveOptions('graphic');
 
 const GRAPHIC_VISIBILITY_OPTIONS = [
 	{
@@ -29,25 +32,7 @@ const GRAPHIC_VISIBILITY_OPTIONS = [
 	},
 ];
 
-const ENTER_OPTIONS = [
-	{ value: 'none', label: __('None', 'modula-best-grid-gallery') },
-	{ value: 'fade', label: __('Fade in', 'modula-best-grid-gallery') },
-	{ value: 'slide-up', label: __('Slide up', 'modula-best-grid-gallery') },
-	{
-		value: 'slide-down',
-		label: __('Slide down', 'modula-best-grid-gallery'),
-	},
-	{
-		value: 'slide-left',
-		label: __('Slide left', 'modula-best-grid-gallery'),
-	},
-	{
-		value: 'slide-right',
-		label: __('Slide right', 'modula-best-grid-gallery'),
-	},
-	{ value: 'blur-in', label: __('Blur in', 'modula-best-grid-gallery') },
-	{ value: 'scale', label: __('Scale in', 'modula-best-grid-gallery') },
-];
+const ENTER_OPTIONS = primitiveOptions('layer');
 
 const VISIBILITY_OPTIONS = [
 	{

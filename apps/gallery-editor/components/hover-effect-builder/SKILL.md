@@ -50,6 +50,11 @@ Typical tasks:
   - `apps/gallery-editor/components/hover-effect-builder/hoverBuilderPresets.js`
   - `apps/gallery-editor/context/HoverEffectBuilderContext.js`
 
+- **Primitives and presets (animation catalog)**
+  - `includes/v2/motion/data/animation-catalog.php` (the only definition; PHP and the editor read it)
+  - `includes/v2/motion/class-animation-catalog.php`
+  - `apps/gallery-editor/data/animationCatalog.js`
+
 - **Preview container/layout**
   - `apps/gallery-editor/components/GalleryTakeoverLivePreview.jsx`
   - `apps/gallery-editor/styles/takeover/preview/_live-preview-region.scss`

@@ -521,9 +521,6 @@ class Settings_Editor_Metabox {
 			'imageProofingExtensionActive' => $image_proofing_extension_active,
 			'imageProofingRestNamespace'   => 'modula-image-proofing/v1',
 			'lightboxShareButtons'         => \Modula_Helper::render_lightbox_share_template(),
-			'hoverBuilderEntitlements'     => array(
-				'freePresetCount' => 5,
-			),
 			'addNewEntitlements'           => array(
 				'folderImport' => modula_is_compatible_pro(),
 				'zipImport'    => modula_is_compatible_pro(),

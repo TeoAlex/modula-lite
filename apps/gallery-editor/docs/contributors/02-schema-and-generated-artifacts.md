@@ -23,6 +23,7 @@ These files are **not in git**. Local `prestart:gallery-editor` / `build:gallery
 | `modula-settings-form-schema.js`      | Groups + fields + inferred `control` + i18n strings at codegen (`__(…, 'modula-best-grid-gallery')`)                              |
 | `modula-settings-editor-structure.js` | Tab categories + `GROUP_LABELS` from `editorNavigation`, plus merged sidebar V2 copy (`navHelp` / `panelDescription` / `hubHelp`) |
 | `modula-settings-schema-v2.json`      | Lean types/structure for REST/tooling                                                                                             |
+| `modula-animation-catalog.js`         | Hover primitives, presets and Motion menus from `includes/v2/motion/data/animation-catalog.php` (via `data/animationCatalog.js`)  |
 
 The app typically imports through **`data/formSchema.js`**, which imports **`../generated/modula-settings-form-schema.js`**.
 

@@ -74,27 +74,22 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 				const selectValue = resolveHoverPresetSelectValue(builder);
 				const customized = isHoverPresetCustomized(builder);
 				const showCustomize = shouldShowHoverCustomizeButton(builder);
-				const options = HOVER_BUILDER_PRESETS.map(
-					(preset, presetIndex) => {
-						const isLocked = isHoverPresetLocked(
-							presetIndex,
-							config
-						);
-						const isCustomizedPreset =
-							customized && preset.id === selectValue;
-						return {
-							value: preset.id,
-							label: isCustomizedPreset
-								? resolveHoverPresetDisplayLabel(builder)
-								: preset.label,
-							disabled: isLocked,
-							badge:
-								isLocked && !isCustomizedPreset
-									? __('Pro', 'modula-best-grid-gallery')
-									: undefined,
-						};
-					}
-				);
+				const options = HOVER_BUILDER_PRESETS.map((preset) => {
+					const isLocked = isHoverPresetLocked(preset, config);
+					const isCustomizedPreset =
+						customized && preset.id === selectValue;
+					return {
+						value: preset.id,
+						label: isCustomizedPreset
+							? resolveHoverPresetDisplayLabel(builder)
+							: preset.label,
+						disabled: isLocked,
+						badge:
+							isLocked && !isCustomizedPreset
+								? __('Pro', 'modula-best-grid-gallery')
+								: undefined,
+					};
+				});
 				if (selectValue === '') {
 					options.unshift({
 						value: '',
@@ -125,13 +120,9 @@ export default function HoverEffectPresetRow({ field, labelId }) {
 									const preset = HOVER_BUILDER_PRESETS.find(
 										(p) => p.id === nextId
 									);
-									if (!preset) {
-										return;
-									}
-									const presetIndex =
-										HOVER_BUILDER_PRESETS.indexOf(preset);
 									if (
-										isHoverPresetLocked(presetIndex, config)
+										!preset ||
+										isHoverPresetLocked(preset, config)
 									) {
 										return;
 									}

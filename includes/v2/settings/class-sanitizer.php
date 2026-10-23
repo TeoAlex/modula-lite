@@ -9,6 +9,8 @@
 
 namespace Modula\V2\Settings;
 
+use Modula\V2\Motion\Animation_Catalog;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -306,7 +308,7 @@ class Sanitizer {
 			$builder['cardTreatment'] = 'none';
 			$builder['dimOverlay']    = true;
 		}
-		$allowed_graphics             = array( 'none', 'frame', 'diamond' );
+		$allowed_graphics             = Animation_Catalog::builder_field_ids( 'graphicElement' );
 		$graphic                      = isset( $builder['graphicElement'] ) ? sanitize_key( (string) $builder['graphicElement'] ) : 'none';
 		$builder['graphicElement']    = in_array( $graphic, $allowed_graphics, true ) ? $graphic : 'none';
 		$builder['graphicVisibility'] = ( isset( $builder['graphicVisibility'] ) && 'always' === sanitize_key( (string) $builder['graphicVisibility'] ) ) ? 'always' : 'on-hover';

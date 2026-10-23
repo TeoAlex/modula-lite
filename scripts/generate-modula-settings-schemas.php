@@ -3,7 +3,8 @@
 /**
  * Regenerate apps/gallery-editor/generated/modula-settings-schema-v2.json,
  * modula-settings-form-schema.js, modula-settings-editor-structure.js (bundled by the settings-editor webpack build).
- * from Field_Registry + includes/v2/settings/data/settings-v2-document.php (canonical types in PHP).
+ * from Field_Registry + includes/v2/settings/data/settings-v2-document.php (canonical types in PHP),
+ * and modula-animation-catalog.js from includes/v2/motion/data/animation-catalog.php.
  *
  * Usage (repo root): php scripts/generate-modula-settings-schemas.php
  *
@@ -26,4 +27,4 @@ require_once MODULA_PATH . 'includes/v2/autoload.php';
 
 \Modula\V2\Settings\Settings_Schema_Exporter::run( $root );
 
-echo 'Wrote apps/gallery-editor/generated/modula-settings-schema-v2.json, modula-settings-form-schema.js, modula-settings-editor-structure.js', PHP_EOL;
+echo 'Wrote apps/gallery-editor/generated/modula-settings-schema-v2.json, modula-settings-form-schema.js, modula-settings-editor-structure.js, modula-animation-catalog.js', PHP_EOL;

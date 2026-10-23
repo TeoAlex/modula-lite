@@ -97,6 +97,7 @@
 		"test:content-block-create-defaults": "wp-scripts test-unit-js apps/gallery-shared/utils/contentBlockCreateDefaults.test.js --watchAll=false",
 		"test:chrome-types": "php tests/test-modern-gallery-chrome-types.php && wp-scripts test-unit-js apps/gallery-editor/logic/paginationFilterTypeVisibility.test.js --watchAll=false",
 		"test:image-sizes": "php tests/test-gallery-image-sizes.php",
+		"test:animation-catalog": "php tests/test-animation-catalog.php",
 		"test:item-fields": "php tests/test-item-fields.php && wp-scripts test-unit-js apps/gallery-editor/utils/galleryItemFields.test.js apps/gallery-editor/components/bulk-edit --watchAll=false",
 		"test:third-party-lazyload": "php tests/test-third-party-lazyload.php",
 		"test:new-gallery-preset-choice": "php tests/test-new-gallery-preset-choice.php",

@@ -78,6 +78,7 @@ class Modula_Helper {
 	}
 }
 
+require dirname( __DIR__ ) . '/includes/v2/motion/class-animation-catalog.php';
 require dirname( __DIR__ ) . '/includes/v2/abilities/class-hover-builder-policy.php';
 require dirname( __DIR__ ) . '/includes/v2/images/class-item-fields.php';
 require dirname( __DIR__ ) . '/includes/public/helpers/modula-helper-functions.php';

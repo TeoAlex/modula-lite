@@ -16,8 +16,13 @@ Composable hover (card treatment, per-slot entrance motion). Frontend output use
 | `components/shell/TakeoverAuxiliaryPanelHost.jsx`                      | Routes `kind: hoverEffectBuilder`         |
 | `components/hover-effect-builder/HoverBuilderCustomizePanel.jsx`       | Customize body                            |
 | `context/HoverEffectBuilderContext.js`                                 | Selected target, build mode, linked slots |
-| `components/hover-effect-builder/hoverBuilderPresets.js`               | Preset definitions + `sourcePresetId`     |
+| `components/hover-effect-builder/hoverBuilderPresets.js`               | Catalog presets + `sourcePresetId` match  |
+| `data/animationCatalog.js`                                             | Reads the animation catalog (below)       |
 | `styles/takeover/preview/_hover-effect-builder.scss`                   | Builder content chrome                    |
+
+## Animation catalog
+
+`includes/v2/motion/data/animation-catalog.php` is the only definition of the builder's primitives (card treatments, graphic elements, layer animations), its built-in presets (id, label, Pro flag, composition) and the curated Motion menus. PHP reads it through `Modula\V2\Motion\Animation_Catalog`: the `hover.builder` schema enums, the sanitizer, the hover builder policy (`sourcePresetId` fingerprints, Lite locks) and the frontend item classes. The editor reads the generated `generated/modula-animation-catalog.js` (`npm run generate:settings-schemas`). A new preset is one catalog entry. A new primitive is one catalog entry plus its rule in `_hover-v2.scss` and the builder preview stylesheet. `php tests/test-animation-catalog.php` checks the data.
 
 ## Shell and controls
 

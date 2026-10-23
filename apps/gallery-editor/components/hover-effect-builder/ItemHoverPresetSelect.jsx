@@ -19,8 +19,8 @@ function itemHoverPresetOptions(editorConfig) {
 			value: '',
 			label: __('Gallery default', 'modula-best-grid-gallery'),
 		},
-		...HOVER_BUILDER_PRESETS.map((preset, presetIndex) => {
-			const isLocked = isHoverPresetLocked(presetIndex, editorConfig);
+		...HOVER_BUILDER_PRESETS.map((preset) => {
+			const isLocked = isHoverPresetLocked(preset, editorConfig);
 			return {
 				value: preset.id,
 				label: preset.label,
