@@ -46,6 +46,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | [19-appearance-light-dark.md](./19-appearance-light-dark.md)                 | Editor appearance preference, CSS tokens                            |
 | [20-gallery-shared-preview-bridge.md](./20-gallery-shared-preview-bridge.md) | Preview ↔ `gallery-shared` parity, eager layouts, `displayContext` |
 | [23-style-guide.md](./23-style-guide.md)                                     | **Design system** — scales, `--mod-se-*`, components, UX rules      |
+| [24-adding-an-animation.md](./24-adding-an-animation.md)                     | Motion entrances and hover presets: the animation catalog           |
 | [admin-ui README](../../../admin-ui/README.md)                               | UI primitives (`Button`, `Toggle`, …) for both editors (ADR 0050)   |
 
 ### PHP / backend reference

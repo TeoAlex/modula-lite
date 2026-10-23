@@ -26,7 +26,7 @@ Composable hover (card treatment, per-slot entrance motion). Frontend output use
 
 ## Animation catalog
 
-`includes/v2/motion/data/animation-catalog.php` is the only definition of the builder's primitives (card treatments, graphic elements, layer animations), its built-in presets (id, label, Pro flag, composition) and the curated Motion menus. PHP reads it through `Modula\V2\Motion\Animation_Catalog`: the `hover.builder` schema enums, the sanitizer, the hover builder policy (`sourcePresetId` fingerprints, Lite locks) and the frontend item classes. The editor reads the generated `generated/modula-animation-catalog.js` (`npm run generate:settings-schemas`). A new preset is one catalog entry. A new primitive is one catalog entry plus its rule in `_hover-v2.scss` and the builder preview stylesheet. `php tests/test-animation-catalog.php` checks the data.
+`includes/v2/motion/data/animation-catalog.php` is the only definition of the builder's primitives (card treatments, graphic elements, layer animations), its built-in presets (id, label, Pro flag, composition) and the curated Motion menus. PHP reads it through `Modula\V2\Motion\Animation_Catalog`: the `hover.builder` schema enums, the sanitizer, the hover builder policy (`sourcePresetId` fingerprints, Lite locks) and the frontend item classes. The editor reads the generated `generated/modula-animation-catalog.js` (`npm run generate:settings-schemas`). A new preset is one catalog entry. A new primitive is one catalog entry plus its rule in `_hover-v2.scss` and the builder preview stylesheet. `php tests/test-animation-catalog.php` checks the data. Step by step: [24-adding-an-animation.md](./24-adding-an-animation.md).
 
 ## Shell and controls
 
