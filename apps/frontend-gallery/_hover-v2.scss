@@ -612,6 +612,104 @@ $hover-share-clearance: 58px;
 	}
 }
 
+/*
+ * Text scrim (Motion ticket 11): a soft dark band behind the text rows of the
+ * grid, so white copy stays readable over bright photos while the rest of the
+ * photo stays bright. `.figc-inner::before` is the title's band and `::after`
+ * the caption's: each exists while its layer is on the photo (not below it)
+ * and not hidden, and fades in and out with that layer's own visibility and
+ * timing. The social row is icons and gets none.
+ *
+ * Title and caption close together share the title's band, which then spans
+ * both rows, so the gap between them never darkens twice (PHP
+ * `hover_scrim_style`: `--modula-hover-scrim-title-rows` and
+ * `--modula-hover-scrim-caption-display`). Far apart (the simple moves'
+ * 18 / 50), each keeps its own band and the photo between stays bright.
+ *
+ * Darken on hover: while the dim shows, a band only tops it up to the scrim's
+ * own strength (`(strength - dim) / (1 - dim)`), so behind the text the tile
+ * is as dark as the stronger of the two, never both stacked; from a dim at
+ * the strength up the band disappears. `--modula-hover-scrim-under` follows
+ * the dim with the overlay's own timing. Reduced motion and held motion drop
+ * these transitions with every other (`*::before` / `*::after` rules below).
+ */
+@property --modula-hover-scrim-under {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+
+$hover-scrim-strength: 0.5;
+$hover-scrim-fade: 1.5em;
+
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:not(.modula-caption-below-image)):where(:has(.figc .modula-title):not(.modula-hover-visibility--title--hidden)) .figc-inner::before,
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:not(.modula-caption-below-image)):where(:has(.figc .jtg-description):not(.modula-hover-visibility--caption--hidden)) .figc-inner::after {
+	--modula-hover-scrim-alpha: max(0, calc((#{$hover-scrim-strength} - var(--modula-hover-scrim-under, 0)) / max(0.01, 1 - var(--modula-hover-scrim-under, 0))));
+	content: "";
+	grid-column: 1;
+	align-self: stretch;
+
+	/* Past the outer half line of its first and last text line, then the fade. */
+	margin-block: calc(-0.5lh - #{$hover-scrim-fade});
+	pointer-events: none;
+	background: linear-gradient(to bottom, rgb(0 0 0 / 0) 0, rgb(0 0 0 / calc(var(--modula-hover-scrim-alpha) * 0.35)) calc(#{$hover-scrim-fade} * 0.5), rgb(0 0 0 / var(--modula-hover-scrim-alpha)) $hover-scrim-fade, rgb(0 0 0 / var(--modula-hover-scrim-alpha)) calc(100% - #{$hover-scrim-fade}), rgb(0 0 0 / calc(var(--modula-hover-scrim-alpha) * 0.35)) calc(100% - #{$hover-scrim-fade} * 0.5), rgb(0 0 0 / 0) 100%);
+	opacity: 0;
+
+	/* Names the registered property; `var()` would read its value instead. */
+	/* stylelint-disable-next-line custom-property-no-missing-var-function */
+	transition-property: opacity, --modula-hover-scrim-under;
+	transition-duration: var(--modula-hover-scrim-duration), var(--modula-hover-card-enter-duration, 300ms);
+	transition-timing-function: ease;
+	transition-delay: var(--modula-hover-scrim-delay), 0ms;
+}
+
+.modula .modula-items .modula-item.modula-hover-v2--free-slots .figc-inner::before {
+	--modula-hover-scrim-duration: var(--modula-hover-enter-duration-title, 280ms);
+	--modula-hover-scrim-delay: var(--modula-hover-enter-delay-title, 0ms);
+	grid-row: var(--modula-hover-slot-row-title, 2);
+}
+
+.modula .modula-items .modula-item.modula-hover-v2--free-slots .figc-inner::after {
+	--modula-hover-scrim-duration: var(--modula-hover-enter-duration-caption, 280ms);
+	--modula-hover-scrim-delay: var(--modula-hover-enter-delay-caption, 0ms);
+	grid-row: var(--modula-hover-slot-row-caption, 4);
+}
+
+/* Both layers shown: close neighbours share the title's band. */
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:has(.figc .modula-title):not(.modula-hover-visibility--title--hidden)):where(:has(.figc .jtg-description):not(.modula-hover-visibility--caption--hidden)) .figc-inner::before {
+	grid-row: var(--modula-hover-scrim-title-rows, var(--modula-hover-slot-row-title, 2));
+}
+
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:has(.figc .modula-title):not(.modula-hover-visibility--title--hidden)):where(:has(.figc .jtg-description):not(.modula-hover-visibility--caption--hidden)) .figc-inner::after {
+	display: var(--modula-hover-scrim-caption-display, block);
+}
+
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(.modula-hover-card--dim, .modula-hover-card--dim-addon):where(:hover, :focus-within:has(:focus-visible)) .figc-inner::before,
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(.modula-hover-card--dim, .modula-hover-card--dim-addon):where(:hover, :focus-within:has(:focus-visible)) .figc-inner::after {
+	--modula-hover-scrim-under: var(--modula-hover-dim-active-opacity, 0.55);
+	transition-delay: var(--modula-hover-scrim-delay), var(--modula-hover-card-enter-delay, 0ms);
+}
+
+/*
+ * Each band shows while its layer shows. The rules share one specificity, so
+ * the later state wins: at rest, then hovered (none), then hovered with a
+ * layer that shows on hover.
+ */
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(.modula-hover-visibility--title--always, .modula-hover-visibility--title--hide-on-hover) .figc-inner::before,
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(.modula-hover-visibility--caption--always, .modula-hover-visibility--caption--hide-on-hover) .figc-inner::after {
+	opacity: 1;
+}
+
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:hover, :focus-within:has(:focus-visible)) .figc-inner::before,
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:hover, :focus-within:has(:focus-visible)) .figc-inner::after {
+	opacity: 0;
+}
+
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:hover, :focus-within:has(:focus-visible)):where(.modula-hover-visibility--title--always, .modula-hover-visibility--title--on-hover) .figc-inner::before,
+.modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:hover, :focus-within:has(:focus-visible)):where(.modula-hover-visibility--caption--always, .modula-hover-visibility--caption--on-hover) .figc-inner::after {
+	opacity: 1;
+}
+
 /* Show on hover: keep layers hidden until the tile is hovered or keyboard-focused. */
 .modula .modula-items .modula-item.modula-hover-v2--free-slots.modula-hover-visibility--title--on-hover:not(:hover):not(:focus-within:has(:focus-visible)) .figc .modula-title,
 .modula .modula-items .modula-item.modula-hover-v2--free-slots.modula-hover-visibility--caption--on-hover:not(:hover):not(:focus-within:has(:focus-visible)) .figc .jtg-description,

@@ -127,6 +127,46 @@ describe('buildPreviewHoverTile', () => {
 				'--modula-hover-slot-share-inset-title': '0',
 				'--modula-hover-slot-share-inset-social': '0',
 				'--modula-hover-slot-share-inset-caption': '2',
+				// Social sits between title and caption: one scrim band each.
+				'--modula-hover-scrim-title-rows': '2',
+				'--modula-hover-scrim-caption-display': 'block',
+			})
+		);
+	});
+
+	it('gives close title and caption one scrim band, and far ones a band each', () => {
+		const scrimVars = (title, caption) =>
+			buildPreviewHoverTile({
+				builder: {
+					slotPositions: {
+						title: { x: 50, y: title },
+						caption: { x: 50, y: caption },
+						social: { x: 50, y: 88 },
+					},
+				},
+				hover: {},
+				captionBelowImage: false,
+			}).style;
+
+		// Balanced reveal (24 / 36).
+		expect(scrimVars(24, 36)).toEqual(
+			expect.objectContaining({
+				'--modula-hover-scrim-title-rows': '2 / 5',
+				'--modula-hover-scrim-caption-display': 'none',
+			})
+		);
+		// Caption above the title still joins, spanning both rows.
+		expect(scrimVars(36, 24)).toEqual(
+			expect.objectContaining({
+				'--modula-hover-scrim-title-rows': '2 / 5',
+				'--modula-hover-scrim-caption-display': 'none',
+			})
+		);
+		// The simple moves (18 / 50).
+		expect(scrimVars(18, 50)).toEqual(
+			expect.objectContaining({
+				'--modula-hover-scrim-title-rows': '2',
+				'--modula-hover-scrim-caption-display': 'block',
 			})
 		);
 	});

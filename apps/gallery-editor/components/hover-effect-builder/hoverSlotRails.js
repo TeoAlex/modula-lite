@@ -132,7 +132,8 @@ export function getSlotShareInset(x, y) {
 /**
  * Placement vars of the free-slot text grid (`_hover-v2.scss`), as PHP
  * `hover_slot_stack_style` sets them: the row line heights in stack order,
- * each slot's grid row and its share-button inset.
+ * each slot's grid row and its share-button inset, then the text scrim bands
+ * (`buildHoverScrimStyleVars`).
  *
  * @param {Record<string, { x: number, y: number }>} positions
  * @param {Array<'title'|'caption'|'social'>}        slotOrder Top to bottom.
@@ -150,5 +151,40 @@ export function buildHoverSlotStackStyleVars(positions, slotOrder) {
 			getSlotShareInset(x, y)
 		);
 	});
-	return style;
+	return { ...style, ...buildHoverScrimStyleVars(positions, slotOrder) };
+}
+
+/** Title and caption on neighbouring rows this close (% of tile) share one scrim band. */
+export const HOVER_SCRIM_JOIN_MAX_DY = 20;
+
+/**
+ * Text scrim bands while both title and caption show (PHP
+ * `hover_scrim_style`): close neighbours share the title band, so the scrim
+ * never darkens twice between them, and the caption band is off; otherwise
+ * each band covers its own row.
+ *
+ * @param {Record<string, { x: number, y: number }>} positions
+ * @param {Array<'title'|'caption'|'social'>}        slotOrder Top to bottom.
+ * @return {Record<string, string>} Inline style custom properties.
+ */
+function buildHoverScrimStyleVars(positions, slotOrder) {
+	const titleRow = 2 + 2 * slotOrder.indexOf('title');
+	const captionRow = 2 + 2 * slotOrder.indexOf('caption');
+	const dy = Math.abs(
+		Number(positions?.title?.y ?? 50) - Number(positions?.caption?.y ?? 50)
+	);
+	const joined =
+		Math.abs(titleRow - captionRow) === 2 && dy <= HOVER_SCRIM_JOIN_MAX_DY;
+	if (!joined) {
+		return {
+			'--modula-hover-scrim-title-rows': String(titleRow),
+			'--modula-hover-scrim-caption-display': 'block',
+		};
+	}
+	return {
+		'--modula-hover-scrim-title-rows': `${Math.min(titleRow, captionRow)} / ${
+			Math.max(titleRow, captionRow) + 1
+		}`,
+		'--modula-hover-scrim-caption-display': 'none',
+	};
 }

@@ -24,6 +24,14 @@ class Modula_Item_Data_Processor {
 	const HOVER_SHARE_BAND_MIN_Y = 60;
 
 	/**
+	 * Title and caption on neighbouring rows of the hover v2 text grid, at most
+	 * this far apart (% of the tile height), share one text scrim band; farther
+	 * apart, each gets its own. Mirrors `HOVER_SCRIM_JOIN_MAX_DY` in the
+	 * editor's `hoverSlotRails.js`.
+	 */
+	const HOVER_SCRIM_JOIN_MAX_DY = 20;
+
+	/**
 	 * Process item data through all transformation steps
 	 *
 	 * @param array  $image      Image data
@@ -712,7 +720,7 @@ class Modula_Item_Data_Processor {
 	 * computed here: `--modula-hover-row-y-{1,2,3}` (unitless % of the tile
 	 * height) and `--modula-hover-slot-row-{slot}` (2, 4 or 6; the odd rows are
 	 * the gaps). `--modula-hover-slot-share-inset-{slot}` is
-	 * `hover_slot_share_inset()`. Mirrored by
+	 * `hover_slot_share_inset()`. Then `hover_scrim_style()`. Mirrored by
 	 * `buildHoverSlotStackStyleVars()` in the editor's `hoverSlotRails.js`.
 	 *
 	 * @param array<string, array{x: int, y: int}> $pos        Clamped slot positions.
@@ -731,7 +739,35 @@ class Modula_Item_Data_Processor {
 				$this->hover_slot_share_inset( $pos[ $slot_key ]['x'], $pos[ $slot_key ]['y'] )
 			);
 		}
-		return $style;
+		return $style . $this->hover_scrim_style( $pos, $slot_order );
+	}
+
+	/**
+	 * Text scrim bands for the hover v2 text grid (`_hover-v2.scss`), used
+	 * while both title and caption show. Title and caption on neighbouring
+	 * rows, close together (`HOVER_SCRIM_JOIN_MAX_DY`), share one band, so the
+	 * scrim never darkens twice between them: the title band spans both rows
+	 * (`--modula-hover-scrim-title-rows`) and the caption band is off
+	 * (`--modula-hover-scrim-caption-display`). Otherwise each covers its own
+	 * row. Mirrored by `buildHoverScrimStyleVars()` in `hoverSlotRails.js`.
+	 *
+	 * @param array<string, array{x: int, y: int}> $pos        Clamped slot positions.
+	 * @param string[]                             $slot_order Slot keys, top to bottom.
+	 * @return string Inline CSS declarations.
+	 */
+	private function hover_scrim_style( $pos, $slot_order ) {
+		$title_row   = 2 + ( 2 * (int) array_search( 'title', $slot_order, true ) );
+		$caption_row = 2 + ( 2 * (int) array_search( 'caption', $slot_order, true ) );
+		$joined      = 2 === abs( $title_row - $caption_row )
+			&& abs( $pos['title']['y'] - $pos['caption']['y'] ) <= self::HOVER_SCRIM_JOIN_MAX_DY;
+		if ( ! $joined ) {
+			return sprintf( '--modula-hover-scrim-title-rows:%d;--modula-hover-scrim-caption-display:block;', $title_row );
+		}
+		return sprintf(
+			'--modula-hover-scrim-title-rows:%d / %d;--modula-hover-scrim-caption-display:none;',
+			min( $title_row, $caption_row ),
+			max( $title_row, $caption_row ) + 1
+		);
 	}
 
 	/**
