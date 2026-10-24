@@ -602,6 +602,8 @@ $settings-panel-scroll-inset: $mod-space-8;
 	.modula-settings-editor__inline-field-label {
 		color: var(--modula-admin-ink);
 	}
+
+	@include dependent-row("modula-settings-editor");
 }
 
 .modula-settings-panel__section {
@@ -1049,6 +1051,16 @@ $settings-panel-scroll-inset: $mod-space-8;
 	gap: $mod-space-10;
 	min-height: 52px;
 	padding: $mod-space-10 $mod-se-gut;
+}
+
+// A locked single dependent row keeps the ↳ row's inset; the row's gap
+// already spaces the ↳ from the label.
+.modula-settings-panel__dependent-row .modula-settings-panel__locked-row {
+	padding-inline-start: $mod-space-28;
+
+	.modula-settings-panel__dependent-icon {
+		margin-inline-end: 0;
+	}
 }
 
 .modula-settings-panel__locked-row-label {

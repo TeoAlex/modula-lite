@@ -10,11 +10,16 @@
 // load; nothing here writes.
 jest.mock('gallery-shared/preview', () => ({}));
 
-import { findHeadlessDependents, hostRowReset } from 'editor-shell/logic';
+import {
+	findHeadlessDependents,
+	hostRowReset,
+	isSingleRowDependents,
+} from 'editor-shell/logic';
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import {
 	buildSectionKey,
 	collectSectionResetFields,
+	countShownSectionContent,
 	groupSectionItems,
 	isSectionLocked,
 	isSectionOpen,
@@ -345,5 +350,102 @@ describe('host row reset', () => {
 		const own = { isDirty: true, reset() {} };
 
 		expect(hostRowReset(own, undefined)).toBe(own);
+	});
+});
+
+describe('dependents drawn as one ↳ row (ticket 77)', () => {
+	// Pro with Image Guardian enabled: Lite hides some of these rows, and
+	// the rows read the editor config from `window`.
+	const previousWindow = global.window;
+	beforeAll(() => {
+		global.window = {
+			modulaSettingsEditor: {
+				isPro: true,
+				extensionEntitlements: {
+					'modula-image-guardian': { available: true, enabled: true },
+				},
+			},
+		};
+	});
+	afterAll(() => {
+		global.window = previousWindow;
+	});
+
+	/**
+	 * @param {string} key    Category, submenu id and drill ids, joined by `/`.
+	 * @param {Object} values Grouped form values.
+	 * @return {boolean} Whether the section draws as one ↳ row.
+	 */
+	const drawsAsOneRow = (key, values) => {
+		const section = findSection(key);
+		return isSingleRowDependents(section, () =>
+			countShownSectionContent(section, values)
+		);
+	};
+	const slider = { type: 'slider' };
+
+	it.each([
+		['layout/hub/arrows', { general: slider, slider: { arrows: true } }],
+		['layout/hub/peek', { general: slider, slider: { centerMode: true } }],
+		[
+			'layout/hub/prints',
+			{ general: { type: 'polaroid' }, polaroid: { uniformSize: true } },
+		],
+		[
+			'layout/hub/overlay',
+			{
+				general: { type: 'parallax-masonry' },
+				layout: { parallaxOverlayEnabled: true },
+			},
+		],
+		[
+			'layout/hub/captions/bubble',
+			{ captions: { compactCaptionPopover: true } },
+		],
+		[
+			'lightbox/hub/lightbox-options/thumbnail-strip',
+			{ lightbox: { showThumbnails: true } },
+		],
+		[
+			'filters/hub/filter-bar/collapse',
+			{ filters: { enableCollapsibleFilters: true } },
+		],
+		[
+			'protection/hub/guardian/guardian-message',
+			{ protection: { protection: true } },
+		],
+	])('draws %s as one row', (key, values) => {
+		expect(drawsAsOneRow(key, values)).toBe(true);
+	});
+
+	// Not in the ticket's list, but the same canvas rule: one field each.
+	it.each([
+		[
+			'layout/hub/showcase-autoplay',
+			{ general: { type: 'showcase' }, showcase: { autoplay: true } },
+		],
+		[
+			'layout/hub/captions/gallery-title',
+			{ captions: { hideGalleryTitle: false } },
+		],
+	])('draws the other one-field kid %s as one row', (key, values) => {
+		expect(drawsAsOneRow(key, values)).toBe(true);
+	});
+
+	it('keeps the box of a two-row kid (Photo links › Link)', () => {
+		expect(
+			drawsAsOneRow('lightbox/more/deeplink/deeplink-link', {
+				deeplink: { modulaDeeplink: true },
+			})
+		).toBe(false);
+	});
+
+	it('keeps the box of a headless kid with two rows (slider Autoplay)', () => {
+		expect(
+			drawsAsOneRow('layout/hub/slider-autoplay', {
+				general: { type: 'slider' },
+				slider: { autoplay: true },
+			})
+		).toBe(false);
 	});
 });

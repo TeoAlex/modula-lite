@@ -69,3 +69,26 @@
 		margin-block: $mod-space-6;
 	}
 }
+
+// A host's single dependent row (canvas "↳ Arrows over the image",
+// `DependentRowIcon`): no box, a 28px inset instead of 16px and the ↳
+// before its label. `$block` is the editor's row block
+// (`modula-settings-editor`, `modula-albums-editor`).
+@mixin dependent-row($block) {
+
+	.modula-settings-panel__dependent-row .#{$block}__field-row:not(.#{$block}__field-row--control-only) {
+		padding-inline-start: $mod-space-28;
+	}
+
+	.modula-settings-panel__dependent-icon {
+		display: flex;
+		flex-shrink: 0;
+		margin-inline-end: $mod-space-6;
+		color: var(--modula-admin-ink-soft);
+
+		svg {
+			width: 15px;
+			height: 15px;
+		}
+	}
+}

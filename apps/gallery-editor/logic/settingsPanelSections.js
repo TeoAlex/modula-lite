@@ -3,10 +3,11 @@
  * section is keyed, whether it is open or locked, and which fields it resets.
  */
 import { __ } from '@wordpress/i18n';
-import { isDependentsSection } from 'editor-shell/logic';
+import { countShownBlocks, isDependentsSection } from 'editor-shell/logic';
 import { GROUP_LABELS } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
 import { getGroupedPathsForHubDrillSection } from '../utils/getGroupedPathsForHubDrillSection';
+import { getNestedStackRows } from '../utils/getNestedStackRows';
 import { evaluateWhen } from './fieldVisibility';
 import { shouldRenderHubSection } from './hubSectionVisibility';
 import { getByPath } from './getByPath';
@@ -83,7 +84,7 @@ export function isSectionLocked(section, editor) {
 }
 
 /**
- * @typedef {{ kind: 'fields', paths: string[] } | { kind: 'entry', entry: Object }} SectionBlock
+ * @typedef {import('editor-shell/logic').SectionBlock} SectionBlock
  */
 
 /**
@@ -125,6 +126,53 @@ export function groupSectionItems(items, values) {
 		blocks.push({ kind: 'fields', paths: [entry.groupedPath] });
 	}
 	return blocks;
+}
+
+/**
+ * @param {Object}                                  section Navigation `drill`.
+ * @param {Record<string, Record<string, unknown>>} values  Grouped form values.
+ * @return {Object[]} The section's entries: its `items`, else its grouped paths as fields.
+ */
+export function sectionItems(section, values) {
+	return Array.isArray(section.items)
+		? section.items
+		: getGroupedPathsForHubDrillSection(section, values).map(
+				(groupedPath) => ({ type: 'field', groupedPath })
+			);
+}
+
+/**
+ * @param {Object} section Navigation `drill`.
+ * @return {string} The section's upsell field, hidden while the section is locked.
+ */
+export function sectionUpsellPath(section) {
+	return typeof section.nestedUpsellGroupedPath === 'string'
+		? section.nestedUpsellGroupedPath
+		: '';
+}
+
+/**
+ * What a section shows now, counted as the panel draws it: field rows (a
+ * per-device row counts once) and the other entries inside it. The upsell a
+ * locked section shows above its rows is not counted: a locked section
+ * keeps its box (see `SettingsPanelItems`).
+ *
+ * @param {Object}                                  section Navigation `drill`.
+ * @param {Record<string, Record<string, unknown>>} values  Grouped form values.
+ * @return {import('editor-shell/logic').ShownSectionContent} Shown rows and sections.
+ */
+export function countShownSectionContent(section, values) {
+	return countShownBlocks(
+		groupSectionItems(sectionItems(section, values), values),
+		(paths) =>
+			getNestedStackRows(
+				{
+					groupedPaths: paths,
+					nestedUpsellGroupedPath: sectionUpsellPath(section),
+				},
+				values
+			).rows.length
+	);
 }
 
 /**

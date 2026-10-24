@@ -48,6 +48,31 @@ export function isSingleRowDependents(section, countShown) {
 }
 
 /**
+ * @typedef {{ kind: 'fields', paths: string[] } | { kind: 'entry', entry: Object }} SectionBlock
+ */
+
+/**
+ * What a section shows now, counted as the panel draws it: each run of
+ * fields adds the rows it draws, and any other entry (a nested section, a
+ * note) counts as a section, since it is not a row.
+ *
+ * @param {SectionBlock[]}              blocks       The section's shown blocks (each editor's `groupSectionItems`).
+ * @param {(paths: string[]) => number} countRunRows Rows a run of fields draws (each editor's `getNestedStackRows`).
+ * @return {ShownSectionContent} Shown rows and sections.
+ */
+export function countShownBlocks(blocks, countRunRows) {
+	const shown = { rows: 0, sections: 0 };
+	for (const block of blocks) {
+		if (block.kind === 'fields') {
+			shown.rows += countRunRows(block.paths);
+			continue;
+		}
+		shown.sections += 1;
+	}
+	return shown;
+}
+
+/**
  * Headless sections by the host field they hang under. A headless section
  * with no host (gallery Interact › Share) carries no row reset, so it is
  * left out.

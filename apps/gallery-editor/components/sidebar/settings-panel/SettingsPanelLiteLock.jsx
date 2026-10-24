@@ -5,7 +5,7 @@
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { PlanBadge } from 'admin-ui';
-import { AdminUiScope } from 'editor-shell';
+import { AdminUiScope, DependentRowIcon } from 'editor-shell';
 import { useOpenLiteUpsell } from '../../../context/LiteUpsellContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { resolveHubV2FieldLabel } from '../../../constants/sidebarV2Meta';
@@ -31,6 +31,7 @@ export default function SettingsPanelLiteLock({ field, children }) {
 
 	return (
 		<div className="modula-settings-panel__locked-row">
+			<DependentRowIcon />
 			<span className="modula-settings-panel__locked-row-label">
 				{label}
 			</span>

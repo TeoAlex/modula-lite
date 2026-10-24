@@ -4,6 +4,7 @@
 
 import {
 	AdminUiScope,
+	DependentRowIcon,
 	fieldControlId,
 	fieldRowLayout,
 	hostRowReset,
@@ -434,6 +435,7 @@ function SchemaFieldRowContent({
 						>
 							<div className="modula-settings-editor__field-label-col">
 								<div className="modula-settings-editor__field-label-line">
+									<DependentRowIcon />
 									<SchemaFieldDirtyChrome
 										label={label}
 										withDependents={Boolean(

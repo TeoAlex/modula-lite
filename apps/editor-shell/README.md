@@ -16,7 +16,7 @@ status bar.
 | Import                | Contents                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `editor-shell`        | Components, the appearance provider/hook, `useModalEscapeKey`, plus everything in `logic` |
-| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout and headless dependents, section keys, Setting search (index, matching, row anchors, control ids), post status contract, appearance storage, desktop breakpoint |
+| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout, headless and single-row dependents, section keys, Setting search (index, matching, row anchors, control ids), post status contract, appearance storage, desktop breakpoint |
 | `editor-shell/styles` | SCSS partials (import individually, see below)                                            |
 
 Deep paths are internal. JSDoc may name a component's typedefs by its file
@@ -41,6 +41,7 @@ only the entries above.
 | `SelectMenuControl`         | the settings panel's menu select: setting label, value, option groups (icon, lock badge, description), change handler, help id; `classBlock` (default `modula-settings-editor`) names its classes, styled by the `select-menu` mixin |
 | `SettingSearch`             | "Find a setting…" over the settings panel: query + change handler, choose handler, `listShown` (the settings the panel shows now, from the editor's `createSettingSearch` binding), the category's settings as children; styled by `_setting-search.scss` |
 | `useRevealSettingRow`       | the panel's scroll area and the chosen result's anchor: scrolls to the row, highlights it and focuses its control (`fieldControlId`) |
+| `DependentRowIcon`, `DependentRowContext` | the panel provides the context around a host's single dependent row; the row's label line draws the ↳ icon (nothing outside the context) |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AdminUiScope`, `AdminUiScopeBoundary` | children; see "admin-ui scopes" below                                         |
 | `GalleryModal` (+ `GalleryModalHeader`/`Body`/`Footer`) | open state, close handler, size, title, header/footer slots; portals to `document.body` with the current appearance (light/dark tokens) |
@@ -68,6 +69,13 @@ is the per-device row's. Each editor's kind mapping test checks that its
 control kinds all name a layout. `findHeadlessDependents` and `hostRowReset`
 draw a `headless` dependents drill (no header) under its host field, whose
 row reset covers the box; `isDependentsSection` tells a `nestedUnder` drill.
+Dependents that come down to one row draw as that row, with no box
+(`isSingleRowDependents`, canvas `buildFields`): each editor counts what a drill
+shows with `countShownBlocks` (its blocks, and its own rows per field run),
+wraps the row in `.modula-settings-panel__dependent-row` under
+`DependentRowContext`, and its row's label line draws `DependentRowIcon` (↳).
+The `dependent-row($block)` mixin insets that row to 28px and styles the icon.
+A locked section keeps its box.
 
 `buildSectionKey` and `isMoreSettingsSubmenu` key the panel's sections; the
 panel's open state and Setting search share them. `createSettingSearch` binds
@@ -93,7 +101,7 @@ directly and keeps no copies. Mixin-only partials (`_settings-panel-rows.scss`,
 `_select-menu.scss`, `_takeover-segmented.scss`) emit no CSS; each editor
 includes them under its own class block. `takeover-segmented` makes a settings
 segmented control fill its row in equal columns, except the editor's device
-switch. `_setting-search.scss` styles the `modula-setting-search*` classes of
+switch. `dependent-row` insets a host's single dependent row and draws its ↳. `_setting-search.scss` styles the `modula-setting-search*` classes of
 `SettingSearch` and the row highlight (`[data-setting-search-hit]`) in both
 editors.
 

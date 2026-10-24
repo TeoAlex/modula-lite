@@ -9,6 +9,7 @@ export {
 	fieldRowLayout,
 } from './sidebar/fieldRowLayout';
 export {
+	countShownBlocks,
 	findHeadlessDependents,
 	hostRowReset,
 	isDependentsSection,

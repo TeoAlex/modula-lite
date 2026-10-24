@@ -4,7 +4,11 @@
 
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { AdminUiScope, DEVICE_ROW_LAYOUT } from 'editor-shell';
+import {
+	AdminUiScope,
+	DEVICE_ROW_LAYOUT,
+	DependentRowIcon,
+} from 'editor-shell';
 import { getGroupKeyFromGroupedPath } from '../../data/formSchema';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { getByPath } from '../../logic/getByPath';
@@ -146,6 +150,7 @@ function SchemaCompositeRowContent({ fields, disabled }) {
 								// One line: title, reset dot and device switch
 								// (the slider's value box joins it; canvas).
 								<div className="modula-settings-editor__composite-stack-heading-row">
+									<DependentRowIcon />
 									{stackTitle ? (
 										<SchemaFieldDirtyChrome
 											label={stackTitle}

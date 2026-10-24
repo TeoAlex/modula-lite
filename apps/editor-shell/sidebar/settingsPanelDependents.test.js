@@ -1,9 +1,13 @@
 /* eslint-env jest */
 /**
  * Seam: when a host's dependents draw as one ↳ row instead of a box (canvas
- * `buildFields`), as the Albums editor uses it (album 1:1 ticket 18).
+ * `buildFields`), as the gallery editor and the Albums editor use it (album
+ * 1:1 ticket 18, gallery ticket 77).
  */
-import { isSingleRowDependents } from './settingsPanelDependents';
+import {
+	countShownBlocks,
+	isSingleRowDependents,
+} from './settingsPanelDependents';
 
 const arrows = {
 	type: 'drill',
@@ -34,5 +38,40 @@ describe('isSingleRowDependents', () => {
 
 		expect(isSingleRowDependents(accordion, countShown)).toBe(false);
 		expect(countShown).not.toHaveBeenCalled();
+	});
+});
+
+describe('countShownBlocks', () => {
+	it('adds the rows each run of fields draws', () => {
+		const blocks = [
+			{ kind: 'fields', paths: ['slider.autoplaySpeed'] },
+			{ kind: 'fields', paths: ['a.desktop', 'a.tablet', 'a.mobile'] },
+		];
+		// A per-device run draws one row for its three fields.
+		const rowsByRun = { 1: 1, 3: 1 };
+
+		expect(
+			countShownBlocks(blocks, (paths) => rowsByRun[paths.length])
+		).toEqual({ rows: 2, sections: 0 });
+	});
+
+	it('counts any other entry as a section', () => {
+		const blocks = [
+			{ kind: 'fields', paths: ['captions.compactCaptionMinSize'] },
+			{ kind: 'entry', entry: { type: 'drill', id: 'nested' } },
+			{ kind: 'entry', entry: { type: 'note', text: 'Note' } },
+		];
+
+		expect(countShownBlocks(blocks, () => 1)).toEqual({
+			rows: 1,
+			sections: 2,
+		});
+	});
+
+	it('shows nothing for no blocks', () => {
+		expect(countShownBlocks([], () => 1)).toEqual({
+			rows: 0,
+			sections: 0,
+		});
 	});
 });
