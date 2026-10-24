@@ -4,10 +4,10 @@
  * takeover).
  */
 import { useMemo, useRef, useState } from '@wordpress/element';
+import { useRevealSettingRow } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../../constants/editorStructure';
 import { useGalleryItemEditSidebar } from '../../../context/GalleryItemEditSidebarContext';
 import { useSettingsPanelSections } from '../../../context/SettingsPanelSectionsContext';
-import { useRevealSettingRow } from '../../../hooks/useRevealSettingRow';
 import SettingSearch from './SettingSearch';
 import SettingsPanelBody from './SettingsPanelBody';
 import GalleryItemEditPanel from '../../gallery-item-edit-panel/GalleryItemEditPanel';

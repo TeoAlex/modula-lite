@@ -13,6 +13,22 @@ export {
 	hostRowReset,
 	isDependentsSection,
 } from './sidebar/settingsPanelDependents';
+export {
+	buildSectionKey,
+	isMoreSettingsSubmenu,
+} from './sidebar/settingsPanelSectionKeys';
+export {
+	createSettingSearch,
+	matchSettings,
+} from './sidebar/settingSearchIndex';
+export {
+	fieldDescriptionBlob,
+	matchesQueryTokens,
+	normalizeBlob,
+	tokenizeQuery,
+} from './sidebar/settingSearchText';
+export { findSettingRow, settingAnchorProps } from './sidebar/settingAnchor';
+export { fieldControlId } from './fields/fieldControlId';
 export * from './top-bar/editorPostDocument';
 export * from './save-status/saveStatusModel';
 export * from './save-status/restPostStatus';

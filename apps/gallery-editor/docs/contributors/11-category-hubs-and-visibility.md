@@ -48,7 +48,7 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 | `data/form-rules.json`                                        | Declarative field visibility (`pathPattern` + `when`)               |
 | `logic/fieldVisibility.js`                                    | `evaluateWhen`, `isFieldVisible`                                    |
 | `logic/categoryVisibility.js`                                 | `isCategoryVisible` for category `visibleWhen`                      |
-| `utils/settingsCommandPaletteFilter.js`                       | Query matching for setting search (`logic/settingSearch.js`)        |
+| `utils/settingsCommandPaletteFilter.js`                       | Command palette visibility and search                               |
 | `utils/getGroupedPathsForHubDrillSection.js`                  | Paths for a hub drill section                                       |
 
 ## Hub section types

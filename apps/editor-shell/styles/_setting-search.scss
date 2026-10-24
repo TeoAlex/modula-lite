@@ -1,5 +1,5 @@
-@use '../variables' as *;
-@use '../../../admin-ui/styles/mixins' as admin;
+@use 'variables' as *;
+@use '../../admin-ui/styles/mixins' as admin;
 
 // Setting search ("Find a setting…") at the top of the settings panel, and
 // its results (canvas `#he-find`, `find.items`). The field is admin-ui's

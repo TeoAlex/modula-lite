@@ -5,6 +5,7 @@ import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { getEnrichedFieldsForGroup } from '../data/formSchema';
 import { isCategoryVisible } from '../logic/categoryVisibility';
 import { isFieldVisible } from '../logic/fieldVisibility';
+import { matchesQueryTokens, tokenizeQuery } from 'editor-shell/logic';
 
 /**
  * @param {import('./settingsCommandPaletteEntries').PaletteIndexEntry} e
@@ -68,25 +69,6 @@ export function filterPaletteEntries(entries, values) {
 	}
 
 	return out;
-}
-
-/**
- * @param {string} q
- * @return {string[]}
- */
-export function tokenizeQuery(q) {
-	return q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-}
-
-/**
- * Every query word appears somewhere in the blob, in any order.
- *
- * @param {string}   searchBlob Lowercase text (`normalizeBlob`).
- * @param {string[]} tokens     From {@link tokenizeQuery}.
- * @return {boolean} Whether the blob matches.
- */
-export function matchesQueryTokens(searchBlob, tokens) {
-	return tokens.every((t) => searchBlob.includes(t));
 }
 
 /**

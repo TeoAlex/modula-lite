@@ -70,7 +70,7 @@ For a new **panel kind**: extend **`TakeoverAuxiliaryPanelHost`** + PHP `auxilia
 
 ## I. Setting search
 
-**`logic/settingSearch.js`** (UI: **`components/sidebar/settings-panel/SettingSearch.jsx`**) reuses text helpers from **`utils/buildSettingsCommandPaletteIndex.js`** and query matching from **`utils/settingsCommandPaletteFilter.js`**.
+**`logic/settingSearch.js`** (UI: **`components/sidebar/settings-panel/SettingSearch.jsx`**) binds the editor shell's Setting search (`createSettingSearch`, the `SettingSearch` component and `useRevealSettingRow`) to the gallery's schema and panel. Text and query matching are shared with the command palette (`editor-shell/sidebar/settingSearchText.js`).
 
 ## J. Takeover — extension import dialog (Instagram, Content Galleries, Video)
 

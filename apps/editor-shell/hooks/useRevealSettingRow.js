@@ -1,6 +1,6 @@
 import { useEffect } from '@wordpress/element';
-import { fieldControlId } from '../components/field/fieldControlId';
-import { findSettingRow } from '../logic/settingAnchor';
+import { fieldControlId } from '../fields/fieldControlId';
+import { findSettingRow } from '../sidebar/settingAnchor';
 
 // How long a revealed row stays highlighted (matches the CSS fade).
 const HIGHLIGHT_MS = 1600;
@@ -34,7 +34,7 @@ function findRowControl(row, anchor) {
 /**
  * After Setting search chooses a result, scroll its panel row into view,
  * highlight it briefly and move focus to its control. Rows carry their
- * anchors (`logic/settingAnchor`). The panel renders the row in the same
+ * anchors (`settingAnchorProps`). The panel renders the row in the same
  * commit that sets the target, so the effect finds it.
  *
  * @param {{ current: HTMLElement|null }} containerRef The panel's scroll area.

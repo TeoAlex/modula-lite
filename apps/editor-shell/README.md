@@ -16,7 +16,7 @@ status bar.
 | Import                | Contents                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `editor-shell`        | Components, the appearance provider/hook, `useModalEscapeKey`, plus everything in `logic` |
-| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout and headless dependents, post status contract, appearance storage, desktop breakpoint |
+| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout and headless dependents, section keys, Setting search (index, matching, row anchors, control ids), post status contract, appearance storage, desktop breakpoint |
 | `editor-shell/styles` | SCSS partials (import individually, see below)                                            |
 
 Deep paths are internal. JSDoc may name a component's typedefs by its file
@@ -39,6 +39,8 @@ only the entries above.
 | `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or a custom body |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
 | `SelectMenuControl`         | the settings panel's menu select: setting label, value, option groups (icon, lock badge, description), change handler, help id; `classBlock` (default `modula-settings-editor`) names its classes, styled by the `select-menu` mixin |
+| `SettingSearch`             | "Find a setting…" over the settings panel: query + change handler, choose handler, `listShown` (the settings the panel shows now, from the editor's `createSettingSearch` binding), the category's settings as children; styled by `_setting-search.scss` |
+| `useRevealSettingRow`       | the panel's scroll area and the chosen result's anchor: scrolls to the row, highlights it and focuses its control (`fieldControlId`) |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AdminUiScope`, `AdminUiScopeBoundary` | children; see "admin-ui scopes" below                                         |
 | `GalleryModal` (+ `GalleryModalHeader`/`Body`/`Footer`) | open state, close handler, size, title, header/footer slots; portals to `document.body` with the current appearance (light/dark tokens) |
@@ -67,6 +69,18 @@ control kinds all name a layout. `findHeadlessDependents` and `hostRowReset`
 draw a `headless` dependents drill (no header) under its host field, whose
 row reset covers the box; `isDependentsSection` tells a `nestedUnder` drill.
 
+`buildSectionKey` and `isMoreSettingsSubmenu` key the panel's sections; the
+panel's open state and Setting search share them. `createSettingSearch` binds
+Setting search to an editor's schema and panel rules (field lookups and labels,
+section titles, category, section and field gates, locks, whether a locked
+section draws its upsell row, and rows without a schema field). It returns
+`buildSettingSearchIndex` (build it once per structure; a per-device row is
+indexed under its `editorUi.compositeStackTitle`) and `listShownSettings` (the
+form state applied). `matchSettings` ranks label matches before description
+matches and lists each row once. Panel rows carry their grouped paths through
+`settingAnchorProps`, where `useRevealSettingRow` finds them. Each editor's
+Setting search test checks that every row its panel renders is findable.
+
 ## Styles
 
 Partials live in `styles/` and use the neutral `modula-takeover__*` block.
@@ -77,7 +91,9 @@ so cascade order is unchanged. `_variables.scss` forwards spacing, radii and
 `_theme.scss` tokens. The Albums editor uses these partials, tokens and mixins
 directly and keeps no copies. Mixin-only partials (`_settings-panel-rows.scss`,
 `_select-menu.scss`) emit no CSS; each editor includes them under its own class
-block.
+block. `_setting-search.scss` styles the `modula-setting-search*` classes of
+`SettingSearch` and the row highlight (`[data-setting-search-hit]`) in both
+editors.
 
 The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
 `AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the

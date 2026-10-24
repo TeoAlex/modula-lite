@@ -4,7 +4,12 @@
  * out by the shared row rule (`fieldRowLayout`). The toggle, select,
  * segmented, colour and position rows only choose how a change is written.
  */
-import { AdminUiScope, fieldRowLayout, hostRowReset } from 'editor-shell';
+import {
+	AdminUiScope,
+	fieldControlId,
+	fieldRowLayout,
+	hostRowReset,
+} from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { validateFieldValue } from '../../../logic/validateFieldValue';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
@@ -15,7 +20,6 @@ import {
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
 import FieldControl from '../../field/FieldControl';
-import { fieldControlId } from '../../field/fieldControlId';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
 import FieldHelpInfoTip from '../../schema/FieldHelpInfoTip';
 import SchemaFieldDirtyChrome from '../../schema/SchemaFieldDirtyChrome';

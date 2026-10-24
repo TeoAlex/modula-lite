@@ -19,6 +19,8 @@ export { default as AddSplit } from './canvas/AddSplit';
 export { default as CanvasEmptyState } from './canvas/CanvasEmptyState';
 export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
 export { default as SelectMenuControl } from './fields/SelectMenuControl';
+export { default as SettingSearch } from './sidebar/SettingSearch';
+export { useRevealSettingRow } from './hooks/useRevealSettingRow';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
 export { useTakeoverToast } from './toast/TakeoverToast';
 export { default as AdminUiScope } from './appearance/AdminUiScope';

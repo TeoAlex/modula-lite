@@ -45,7 +45,7 @@ Full guide: **[07-upsells-and-pro-gating.md](./07-upsells-and-pro-gating.md)**. 
 
 ## Setting search
 
-**`logic/settingSearch.js`** indexes the settings the panel can render, using helpers from **`buildSettingsCommandPaletteIndex.js`** and **`settingsCommandPaletteFilter.js`**. When categories or visibility rules change, check search results still follow the panel.
+**`logic/settingSearch.js`** binds the editor shell's index and matching (`createSettingSearch` in `apps/editor-shell/sidebar/settingSearchIndex.js`, shared with the Albums editor) to the gallery's schema and panel rules. When categories or visibility rules change, check search results still follow the panel.
 
 ## Feature entry components (takeover)
 
