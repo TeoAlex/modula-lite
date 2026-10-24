@@ -24,6 +24,7 @@ import {
 	isEmbeddedGalleryItemRow,
 } from '../utils/embeddedGalleryItemKinds';
 import { isGalleryPreviewVideoItem } from '../video/videoGalleryModel';
+import TileTrashButton from './TileTrashButton';
 
 /**
  * @param {Object} itemData
@@ -236,35 +237,15 @@ export default function GalleryPreviewItemAdminToolbar({
 				</button>
 			) : null}
 			{showTrash ? (
-				<button
-					type="button"
+				<TileTrashButton
 					className="modula-gallery-preview-item-admin__trash"
 					title={__(
 						'Remove from gallery',
 						'modula-best-grid-gallery'
 					)}
-					aria-label={removeFromGalleryLabel(itemData)}
-					{...stopPointer}
-					onClick={(e) => {
-						stop(e);
-						ctx.removeItem(storeIndex);
-					}}
-				>
-					<svg
-						width="15"
-						height="15"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.8"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						aria-hidden="true"
-						focusable="false"
-					>
-						<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-					</svg>
-				</button>
+					label={removeFromGalleryLabel(itemData)}
+					onRemove={() => ctx.removeItem(storeIndex)}
+				/>
 			) : null}
 		</div>
 	);

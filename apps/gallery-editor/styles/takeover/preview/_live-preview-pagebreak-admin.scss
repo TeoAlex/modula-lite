@@ -1,4 +1,5 @@
 @use "../../variables" as *;
+@use "../../../../editor-shell/styles/tile-trash" as *;
 
 // Custom grid resize handle hit target (`.modula-custom-grid__rgl` below).
 $mod-rgl-handle-size: 24px;
@@ -216,54 +217,9 @@ $mod-rgl-handle-size: 24px;
 			}
 		}
 
-		/*
-		 * "Remove from gallery" (canvas "1 · Editor" `.hf-trash`): top right,
-		 * shown on tile hover or keyboard focus. The canvas values are written
-		 * out: the artboard sits outside the admin-ui scope, so its tokens
-		 * do not reach here. The hover red is admin-ui's danger fill.
-		 */
+		/* "Remove from gallery": top right, shown on tile hover or keyboard focus. */
 		&__trash {
-			position: absolute;
-			top: $mod-space-8;
-			right: $mod-space-8;
-			z-index: 3;
-			box-sizing: border-box;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			width: 32px;
-			height: 32px;
-			margin: 0;
-			padding: 0;
-			border: none;
-			border-radius: 16px;
-			background: rgba(28, 27, 25, 0.72);
-			color: #fff;
-			opacity: 0;
-			cursor: pointer;
-			pointer-events: auto;
-			appearance: none;
-			transition:
-				opacity 0.12s ease,
-				background-color 0.12s ease;
-
-			svg {
-				/* Stroke icon: do not take the fill above. */
-				fill: none;
-			}
-
-			&:hover {
-				background: #a3261b;
-			}
-
-			&:focus {
-				outline: none;
-			}
-
-			&:focus-visible {
-				outline: 2px solid #fff;
-				outline-offset: 2px;
-			}
+			@include tile-trash;
 		}
 
 		/* Slides (slider, showcase, story) are not `.modula-item`; their tile

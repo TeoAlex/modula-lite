@@ -34,6 +34,7 @@ export { useRevealSettingRow } from './hooks/useRevealSettingRow';
 export { useDebouncedValue } from './hooks/useDebouncedValue';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
 export { useTakeoverToast } from './toast/TakeoverToast';
+export { useUndoToastOffer } from './toast/useUndoToastOffer';
 export { default as AdminUiScope } from './appearance/AdminUiScope';
 export { default as GalleryModal } from './modal/GalleryModal';
 export { default as SettingsEditorErrorBoundary } from './app/SettingsEditorErrorBoundary';

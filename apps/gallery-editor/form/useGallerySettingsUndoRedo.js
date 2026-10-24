@@ -9,7 +9,7 @@ import {
 import { describeSettingsChange } from '../utils/describeSettingsChange';
 import { buildSettingsHistoryChange } from '../utils/galleryEditorHistoryPresentation';
 import { applyGroupedSettingsToForm } from '../utils/applyGroupedSettingsToForm';
-import { createGalleryEditorHistory } from '../utils/galleryEditorHistory';
+import { createEditorHistory } from 'editor-shell';
 
 const DEBOUNCE_MS = 400;
 /**
@@ -31,7 +31,7 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 
 	const historyRef = useRef(null);
 	if (historyRef.current === null) {
-		historyRef.current = createGalleryEditorHistory({
+		historyRef.current = createEditorHistory({
 			initialSettings: cloneGroupedSettings(form.store.state.values),
 		});
 	}
@@ -48,7 +48,7 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 	const ghostEchoUntilRef = useRef(0);
 	/** @type {import('react').MutableRefObject<((layout: Record<string, unknown>) => void)|null>} */
 	const layoutApplierRef = useRef(null);
-	/** @type {import('react').MutableRefObject<((op: import('../utils/galleryEditorHistory').GalleryEditorItemsOp) => void)|null>} */
+	/** @type {import('react').MutableRefObject<((op: import('editor-shell/history/editorHistoryStack').EditorItemsOp) => void)|null>} */
 	const itemsApplierRef = useRef(null);
 	const [stackVersion, setStackVersion] = useState(0);
 
@@ -233,7 +233,7 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 	/**
 	 * Preview host registers how to undo or redo one item change (catalog + persist).
 	 *
-	 * @param {((op: import('../utils/galleryEditorHistory').GalleryEditorItemsOp) => void)|null} applyItems
+	 * @param {((op: import('editor-shell/history/editorHistoryStack').EditorItemsOp) => void)|null} applyItems
 	 * @return {() => void} Unsubscribe.
 	 */
 	const registerItemsApplier = useCallback((applyItems) => {
@@ -256,7 +256,7 @@ export function useGallerySettingsUndoRedo(form, cloneGroupedSettings) {
 	 * Apply what one undo or redo restored: a settings or layout snapshot, or
 	 * an item change.
 	 *
-	 * @param {{ type: string, settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown>, items: import('../utils/galleryEditorHistory').GalleryEditorItemsOp[] }} snap
+	 * @param {{ type: string, settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown>, items: import('editor-shell/history/editorHistoryStack').EditorItemsOp[] }} snap
 	 */
 	const applyStepSnapshot = useCallback(
 		(snap) => {

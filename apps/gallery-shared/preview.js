@@ -6,6 +6,7 @@
  */
 
 export { default as Gallery } from './components/Gallery';
+export { default as TileTrashButton } from './components/TileTrashButton';
 export {
 	createPreviewStore,
 	updatePreviewStore,

@@ -13,7 +13,7 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `form/useGallerySettingsForm.js`                         | TanStack `useForm`, baseline ref, submit → PATCH                                                                      |
 | `form/GallerySettingsFormContext.js`                     | Provider exposing form bundle                                                                                         |
 | `form/useGallerySettingsUndoRedo.js`                     | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier; item steps via `commitItemsStep` / `registerItemsApplier` |
-| `utils/galleryEditorHistory.js`                          | Typed client-side stack (`settings` \| `layout` \| `items`), max 50 steps, drop layout, history jump, history clear    |
+| `editor-shell` `createEditorHistory`                     | Typed client-side stack (`settings` \| `layout` \| `items`), max 50 steps, drop layout, history jump, history clear; shared with the Albums editor |
 | `utils/galleryItemRemovalHistory.js`                     | Item removal as an item step: build the change, apply its undo (re-insert at its position) or redo, history/toast copy |
 | `utils/galleryEditorHistoryPresentation.js`              | Timeline helpers: settings from→to diffs, relative time, JUST NOW / EARLIER groups                                    |
 | `utils/customGridItemCells.js`                           | Snapshot/merge custom-grid item cells by gallery item id                                                              |

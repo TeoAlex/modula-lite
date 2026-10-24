@@ -1,19 +1,21 @@
 /**
- * Gallery editor history: typed settings, layout and item steps on one stack.
+ * Editor history (gallery and Albums editors): typed settings, layout and
+ * item steps on one stack.
  *
  * Settings and layout steps are snapshots. An item step (an image removed
- * from the gallery) is a change instead: undo and redo hand it back with the
- * direction to apply, since the catalog itself is not snapshotted here.
+ * from a gallery, members removed from an album) is a change instead: undo
+ * and redo hand it back with the direction to apply, since the catalog itself
+ * is not snapshotted here. Each editor owns its change's shape.
  *
  * @package
  */
 
 /**
- * @typedef {'settings'|'layout'|'items'} GalleryEditorStepType
- * @typedef {{ direction: 'undo'|'redo', change: unknown }} GalleryEditorItemsOp
+ * @typedef {'settings'|'layout'|'items'} EditorStepType
+ * @typedef {{ direction: 'undo'|'redo', change: unknown }} EditorItemsOp
  */
 
-export const GALLERY_EDITOR_HISTORY_MAX_PAST = 50;
+export const EDITOR_HISTORY_MAX_PAST = 50;
 
 /**
  * @param {unknown} value
@@ -48,15 +50,15 @@ function stepPosition(index, cursor) {
  *   initialLayout?: Record<string, unknown>,
  * }} [opts]
  */
-export function createGalleryEditorHistory(opts = {}) {
+export function createEditorHistory(opts = {}) {
 	const maxPast =
 		typeof opts.maxPast === 'number' && opts.maxPast > 0
 			? opts.maxPast
-			: GALLERY_EDITOR_HISTORY_MAX_PAST;
+			: EDITOR_HISTORY_MAX_PAST;
 
 	let initialSettings = cloneJson(opts.initialSettings ?? {});
 	let initialLayout = cloneJson(opts.initialLayout ?? {});
-	/** @type {Array<{ id: number, type: GalleryEditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, itemChange?: unknown, committedAt: number, change?: unknown }>} */
+	/** @type {Array<{ id: number, type: EditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, itemChange?: unknown, committedAt: number, change?: unknown }>} */
 	let steps = [];
 	let cursor = -1;
 	let lastStepId = 0;
@@ -68,7 +70,7 @@ export function createGalleryEditorHistory(opts = {}) {
 		let settings = cloneJson(initialSettings);
 		let layout = cloneJson(initialLayout);
 		const last = Math.min(index, steps.length - 1);
-		let type = /** @type {GalleryEditorStepType|null} */ (null);
+		let type = /** @type {EditorStepType|null} */ (null);
 		for (let i = 0; i <= last; i++) {
 			const step = steps[i];
 			type = step.type;
@@ -116,7 +118,7 @@ export function createGalleryEditorHistory(opts = {}) {
 	}
 
 	/**
-	 * @param {{ type: GalleryEditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, itemChange?: unknown, committedAt?: number, change?: unknown }} step
+	 * @param {{ type: EditorStepType, label: string, settings?: Record<string, Record<string, unknown>>, layout?: Record<string, unknown>, itemChange?: unknown, committedAt?: number, change?: unknown }} step
 	 * @return {number} Id of the committed step.
 	 */
 	function commit(step) {
@@ -154,7 +156,7 @@ export function createGalleryEditorHistory(opts = {}) {
 	 *
 	 * @param {number} from
 	 * @param {number} to
-	 * @return {GalleryEditorItemsOp[]} Newest first going back; oldest first going forward.
+	 * @return {EditorItemsOp[]} Newest first going back; oldest first going forward.
 	 */
 	function itemsOpsBetween(from, to) {
 		const goingBack = to < from;
@@ -171,9 +173,9 @@ export function createGalleryEditorHistory(opts = {}) {
 	}
 
 	/**
-	 * @param {GalleryEditorStepType|null}                                                             type
+	 * @param {EditorStepType|null}                                                                    type
 	 * @param {{ settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown> }} snap
-	 * @param {GalleryEditorItemsOp[]}                                                                 items
+	 * @param {EditorItemsOp[]}                                                                        items
 	 */
 	function restoreResult(type, snap, items) {
 		return {
@@ -253,7 +255,7 @@ export function createGalleryEditorHistory(opts = {}) {
 		 * is the initial checkpoint (History's "Original settings").
 		 *
 		 * @param {number} index
-		 * @return {{ type: GalleryEditorStepType|null, settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown>, items: GalleryEditorItemsOp[] }|null} Restored world, or null when the index is current or invalid.
+		 * @return {{ type: EditorStepType|null, settings: Record<string, Record<string, unknown>>, layout: Record<string, unknown>, items: EditorItemsOp[] }|null} Restored world, or null when the index is current or invalid.
 		 */
 		jumpTo(index) {
 			if (

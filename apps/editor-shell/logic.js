@@ -31,6 +31,10 @@ export {
 } from './sidebar/settingSearchText';
 export { findSettingRow, settingAnchorProps } from './sidebar/settingAnchor';
 export { fieldControlId } from './fields/fieldControlId';
+export {
+	createEditorHistory,
+	EDITOR_HISTORY_MAX_PAST,
+} from './history/editorHistoryStack';
 export * from './top-bar/editorPostDocument';
 export * from './save-status/saveStatusModel';
 export * from './save-status/restPostStatus';

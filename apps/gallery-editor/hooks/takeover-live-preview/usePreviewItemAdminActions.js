@@ -11,7 +11,7 @@ import {
 } from 'gallery-shared/preview';
 import { useCallback, useEffect, useMemo, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { useTakeoverToast } from 'editor-shell';
+import { useUndoToastOffer } from 'editor-shell';
 import {
 	galleryRemoveImageByIndex,
 	galleryReplaceImageByIndex,
@@ -119,11 +119,7 @@ export function usePreviewItemAdminActions({
 		currentStepId,
 		undo,
 	} = undoRedo;
-	const toast = useTakeoverToast();
-	// The removal whose toast still offers Undo.
-	const undoOfferRef = useRef(
-		/** @type {{ stepId: number, toastId: number }|null} */ (null)
-	);
+	const offerRemovalUndo = useUndoToastOffer({ undo, currentStepId });
 	// Releases the save hold of the Custom Grid gesture in progress.
 	const releaseGesturePersistRef = useRef(
 		/** @type {(() => void)|null} */ (null)
@@ -175,16 +171,6 @@ export function usePreviewItemAdminActions({
 		schedulePersistPreviewItems,
 		storeRef,
 	]);
-
-	// Undo in the toast undoes this removal only: once another step is
-	// current (a later edit, or Undo/Redo in the header), the offer goes.
-	useEffect(() => {
-		const offer = undoOfferRef.current;
-		if (offer && offer.stepId !== currentStepId) {
-			undoOfferRef.current = null;
-			toast?.dismiss(offer.toastId);
-		}
-	}, [currentStepId, toast]);
 
 	const onCustomGridLayoutInteractionStart = useCallback(
 		(_args) => {
@@ -312,36 +298,6 @@ export function usePreviewItemAdminActions({
 			runPreviewItemMutation,
 			storeRef,
 		]
-	);
-
-	/**
-	 * Toast with Undo for the removal committed as `stepId`.
-	 *
-	 * @param {number}                                                                         stepId
-	 * @param {import('../../utils/galleryItemRemovalHistory').RemovedItemCopy} copy
-	 */
-	const offerRemovalUndo = useCallback(
-		(stepId, copy) => {
-			if (!toast) {
-				return;
-			}
-			const toastId = toast.show({
-				message: copy.removedMessage,
-				action: {
-					label: __('Undo', 'modula-best-grid-gallery'),
-					onClick: () => {
-						if (undoOfferRef.current?.stepId !== stepId) {
-							return;
-						}
-						undoOfferRef.current = null;
-						undo();
-						toast.show({ message: copy.restoredMessage });
-					},
-				},
-			});
-			undoOfferRef.current = { stepId, toastId };
-		},
-		[toast, undo]
 	);
 
 	/** Remove at once; the removal is a history step, with Undo in a toast. */

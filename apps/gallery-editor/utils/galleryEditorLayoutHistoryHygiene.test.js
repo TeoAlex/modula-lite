@@ -5,7 +5,7 @@
  * settings/effect repack mutates custom-grid item cells.
  */
 
-import { createGalleryEditorHistory } from './galleryEditorHistory';
+import { createEditorHistory } from 'editor-shell/logic';
 import {
 	dropGalleryEditorLayoutStepsIfNeeded,
 	shouldDropGalleryEditorLayoutSteps,
@@ -60,7 +60,7 @@ describe('layout history hygiene on the gallery editor stack', () => {
 	};
 
 	function historyWithSettingsAndLayout() {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'custom-grid' } },
 			initialLayout: beforeCells,
 		});

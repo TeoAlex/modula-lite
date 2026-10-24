@@ -1,14 +1,15 @@
 /**
- * Seam: gallery editor history — typed settings/layout steps, drop, and jump.
+ * Seam: editor history (both editors) — typed settings/layout/item steps,
+ * drop, and jump.
  *
  * @jest-environment node
  */
 
-import { createGalleryEditorHistory } from './galleryEditorHistory';
+import { createEditorHistory } from './editorHistoryStack';
 
-describe('gallery editor history settings steps', () => {
+describe('editor history: settings steps', () => {
 	it('undoes and redoes a grouped settings snapshot', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 
@@ -43,7 +44,7 @@ describe('gallery editor history settings steps', () => {
 	});
 
 	it('drops the oldest step when past exceeds max depth', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			maxPast: 2,
 			initialSettings: { general: { columns: 1 } },
 		});
@@ -67,7 +68,7 @@ describe('gallery editor history settings steps', () => {
 	});
 
 	it('clears the stack on sync checkpoint and keeps it on adopt', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		history.commitSettingsStep({
@@ -89,7 +90,7 @@ describe('gallery editor history settings steps', () => {
 	});
 
 	it('uses the adopted document as the restore target for the next undo', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		history.commitSettingsStep({
@@ -112,9 +113,9 @@ describe('gallery editor history settings steps', () => {
 	});
 });
 
-describe('gallery editor history layout steps', () => {
+describe('editor history: layout steps', () => {
 	it('holds a layout slice keyed by gallery item id', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'custom-grid' } },
 			initialLayout: {
 				10: { gridX: 0, gridY: 0, width: 2, height: 2 },
@@ -141,7 +142,7 @@ describe('gallery editor history layout steps', () => {
 	});
 
 	it('drops layout steps and keeps settings steps', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'custom-grid' } },
 			initialLayout: {
 				10: { gridX: 0, gridY: 0, width: 2, height: 2 },
@@ -177,7 +178,7 @@ describe('gallery editor history layout steps', () => {
 	});
 
 	it('adopts a layout baseline before the first layout step', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'custom-grid' } },
 		});
 		history.adoptLayoutCheckpoint({
@@ -196,7 +197,7 @@ describe('gallery editor history layout steps', () => {
 	});
 
 	it('seeds missing layout ids after layout steps already exist', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'custom-grid' } },
 		});
 		history.adoptLayoutCheckpoint({
@@ -227,7 +228,7 @@ describe('gallery editor history layout steps', () => {
 	});
 
 	it('skips a layout commit that matches the current cells', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialLayout: {
 				10: { gridX: 0, gridY: 0, width: 2, height: 2 },
 			},
@@ -244,9 +245,9 @@ describe('gallery editor history layout steps', () => {
 	});
 });
 
-describe('gallery editor history jump', () => {
+describe('editor history: jump', () => {
 	it('lists past, current, and future step labels', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		history.commitSettingsStep({
@@ -289,7 +290,7 @@ describe('gallery editor history jump', () => {
 	});
 
 	it('restores a past snapshot and truncates every step after it', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		history.commitSettingsStep({
@@ -323,7 +324,7 @@ describe('gallery editor history jump', () => {
 	});
 
 	it('restores a future snapshot and truncates every step after it', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		history.commitSettingsStep({
@@ -358,7 +359,7 @@ describe('gallery editor history jump', () => {
 	});
 
 	it('treats a jump to the current entry as a no-op', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		history.commitSettingsStep({
@@ -378,7 +379,7 @@ describe('gallery editor history jump', () => {
 	});
 
 	it('jumps back to the original settings and drops every step', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 			initialLayout: { 10: { gridX: 0, gridY: 0, width: 1, height: 1 } },
 		});
@@ -402,9 +403,9 @@ describe('gallery editor history jump', () => {
 	});
 });
 
-describe('gallery editor history clear', () => {
+describe('editor history: clear', () => {
 	it('empties the stack while keeping the current checkpoint', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 			initialLayout: {
 				10: { gridX: 0, gridY: 0, width: 2, height: 2 },
@@ -448,7 +449,7 @@ describe('gallery editor history clear', () => {
 	});
 
 	it('reports undoable step count for the subtitle', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		expect(history.undoableCount()).toBe(0);
@@ -468,7 +469,7 @@ describe('gallery editor history clear', () => {
 	});
 
 	it('lists committedAt and settings change on entries', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		const change = {
@@ -510,12 +511,12 @@ describe('gallery editor history clear', () => {
 	});
 });
 
-describe('gallery editor history item steps', () => {
+describe('editor history: item steps', () => {
 	const removeA = { kind: 'remove', coreIndex: 2, row: { id: 11 } };
 	const removeB = { kind: 'remove', coreIndex: 0, row: { id: 12 } };
 
 	it('returns the item change to undo, then to redo', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		history.commitItemsStep({ label: 'Remove image', change: removeA });
@@ -536,7 +537,7 @@ describe('gallery editor history item steps', () => {
 	});
 
 	it('keeps settings undo free of item changes', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { columns: 1 } },
 		});
 		history.commitItemsStep({ label: 'Remove image', change: removeA });
@@ -554,7 +555,7 @@ describe('gallery editor history item steps', () => {
 	});
 
 	it('jumps back through item steps newest first, and forward in order', () => {
-		const history = createGalleryEditorHistory();
+		const history = createEditorHistory();
 		history.commitSettingsStep({
 			label: 'Columns → 2',
 			settings: { general: { columns: 2 } },
@@ -579,7 +580,7 @@ describe('gallery editor history item steps', () => {
 	});
 
 	it('keeps item steps when layout steps are dropped', () => {
-		const history = createGalleryEditorHistory();
+		const history = createEditorHistory();
 		history.commitLayoutStep({
 			label: 'Move tile',
 			layout: { 10: { gridX: 1, gridY: 0, width: 2, height: 2 } },
@@ -598,7 +599,7 @@ describe('gallery editor history item steps', () => {
 	});
 
 	it('names the current step by the id its commit returned', () => {
-		const history = createGalleryEditorHistory();
+		const history = createEditorHistory();
 		expect(history.currentStepId()).toBeNull();
 
 		const first = history.commitItemsStep({
@@ -619,7 +620,7 @@ describe('gallery editor history item steps', () => {
 	});
 
 	it('stores a copy of the change', () => {
-		const history = createGalleryEditorHistory();
+		const history = createEditorHistory();
 		const change = { kind: 'remove', coreIndex: 1, row: { id: 13 } };
 		history.commitItemsStep({ label: 'Remove image', change });
 		change.row.id = 99;

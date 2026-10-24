@@ -16,7 +16,7 @@ status bar.
 | Import                | Contents                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `editor-shell`        | Components, the appearance provider/hook, `useModalEscapeKey`, plus everything in `logic` |
-| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout, headless and single-row dependents, section keys, Setting search (index, matching, row anchors, control ids), post status contract, appearance storage, desktop breakpoint |
+| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout, headless and single-row dependents, section keys, Setting search (index, matching, row anchors, control ids), the editor history stack, post status contract, appearance storage, desktop breakpoint |
 | `editor-shell/styles` | SCSS partials (import individually, see below)                                            |
 
 Deep paths are internal. JSDoc may name a component's typedefs by its file
@@ -91,6 +91,14 @@ matches and lists each row once. Panel rows carry their grouped paths through
 `settingAnchorProps`, where `useRevealSettingRow` finds them. Each editor's
 Setting search test checks that every row its panel renders is findable.
 
+`createEditorHistory` is the editors' one undo stack: settings and layout steps
+are snapshots, an item step (images removed from a gallery, members removed
+from an album) is a change the editor applies itself, in the direction undo,
+redo or a History jump hands back. Each editor wraps it in its own undo hook.
+A removal shows its toast through `useUndoToastOffer({ undo, currentStepId })`,
+called once inside `TakeoverLayout`: the toast's Undo undoes that step only,
+and the toast goes once another step is current.
+
 ## Styles
 
 Partials live in `styles/` and use the neutral `modula-takeover__*` block.
@@ -100,10 +108,15 @@ predecessor sat in `styles/takeover.scss` and `styles/takeover/_preview-critical
 so cascade order is unchanged. `_variables.scss` forwards spacing, radii and
 `_theme.scss` tokens. The Albums editor uses these partials, tokens and mixins
 directly and keeps no copies. Mixin-only partials (`_settings-panel-rows.scss`,
-`_select-menu.scss`, `_takeover-segmented.scss`) emit no CSS; each editor
-includes them under its own class block. `takeover-segmented` makes a settings
-segmented control fill its row in equal columns, except the editor's device
-switch. `dependent-row` insets a host's single dependent row and draws its ↳. `_setting-search.scss` styles the `modula-setting-search*` classes of
+`_select-menu.scss`, `_takeover-segmented.scss`, `_tile-trash.scss`) emit no
+CSS; each editor includes them under its own class block. `takeover-segmented`
+makes a settings segmented control fill its row in equal columns, except the
+editor's device switch. `dependent-row` insets a host's single dependent row
+and draws its ↳. `tile-trash` is a canvas tile's "Remove from …" button; each
+editor shows it on tile hover or focus. The button is `gallery-shared/preview`'s
+`TileTrashButton`: the gallery's tile chrome lives in `gallery-shared`, which
+the visitor bundle builds without this package.
+`_setting-search.scss` styles the `modula-setting-search*` classes of
 `SettingSearch` and the row highlight (`[data-setting-search-hit]`) in both
 editors. `_media-picker.scss` styles the `modula-media-picker*` classes of the
 media picker parts; `MediaPicker.jsx` imports it (as `GalleryModal` imports
