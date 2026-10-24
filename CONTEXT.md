@@ -285,11 +285,11 @@ The plugin's own starting values for gallery settings, used for a new gallery wh
 _Avoid_: Default preset, Defaults (old product name)
 
 **Editor appearance preference**:
-The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
+The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load, or when a preference is chosen. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
 _Avoid_: Mode, theme, color scheme (that is WP admin), dark mode (that is resolved editor appearance)
 
 **Resolved editor appearance**:
-Light or dark — what the gallery editor and albums editor paint. Derived from the editor appearance preference; system becomes the OS scheme at load. If the OS changes while the editor is open, the next load picks it up.
+Light or dark — what the gallery editor and albums editor paint. Derived from the editor appearance preference; system becomes the OS scheme at load, or when a preference is chosen. If the OS changes while the editor is open, the next load or the next choice picks it up.
 _Avoid_: Preference (that is the stored choice), system (system is never painted), mode
 
 **Gallery listing**:

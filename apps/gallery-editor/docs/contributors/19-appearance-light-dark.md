@@ -11,13 +11,13 @@ Glossary: **Editor appearance preference**, **Resolved editor appearance** in ro
 | Storage key            | `modula-settings-editor-appearance` — values `light` \| `dark` \| `system`                                                                         |
 | Document attribute     | `data-modula-se-appearance` on `<html>` — **resolved** `light` \| `dark` only                                                                      |
 | Constants / read/write | [`editor-shell/appearance/settingsEditorAppearance.js`](../../../editor-shell/appearance/settingsEditorAppearance.js)                                                             |
-| React state            | [`editor-shell/appearance/SettingsEditorAppearanceContext.js`](../../../editor-shell/appearance/SettingsEditorAppearanceContext.js) — `preference` (stored) + `appearance` (resolved) |
+| React state            | [`editor-shell/appearance/SettingsEditorAppearanceContext.js`](../../../editor-shell/appearance/SettingsEditorAppearanceContext.js) — `preference` (stored) + `appearance` (resolved), held by [`useEditorAppearancePreference.js`](../../../editor-shell/appearance/useEditorAppearancePreference.js) |
 | Root attribute         | `data-appearance` on [`.modula-settings-editor__app`](../../SettingsEditorApp.jsx) (shell tokens key on its `.modula-takeover__app` class) — resolved only                                                 |
 | Switcher UI            | [`editor-shell/sidebar/SidebarRailFooter.jsx`](../../../editor-shell/sidebar/SidebarRailFooter.jsx)                                                             |
 
 **Default:** `system` when storage is missing or invalid. Stored `light` or `dark` is left alone.
 
-**Resolve:** `system` → dark if `matchMedia('(prefers-color-scheme: dark)')` matches, else light. If `matchMedia` is missing, system resolves to light. `light` / `dark` preferences resolve to themselves. Changing the OS scheme while the editor is open does nothing until reload.
+**Resolve:** `system` → dark if `matchMedia('(prefers-color-scheme: dark)')` matches, else light. If `matchMedia` is missing, system resolves to light. `light` / `dark` preferences resolve to themselves. The resolved appearance is fixed at load and on each choice in the switcher: changing the OS scheme while the editor is open does nothing until reload, or until a preference is chosen (choosing System again repaints from the OS scheme of that moment). The app root, `<html>` and the takeover mount always carry the same resolved value.
 
 Albums editor (Pro) copies this contract and the same storage key. Its html boot attribute is `data-modula-ae-appearance`. When the shared key is empty or invalid, a leftover `modula-albums-editor-appearance` `light`/`dark` is copied once into the shared key.
 
@@ -29,7 +29,7 @@ On slow networks the settings-editor JS chunk can take seconds. Takeover avoids 
 2. **`takeover-boot.css`** — paints the fixed mount with stage light/dark tokens (not hardcoded `#fff`).
 3. **Mount HTML** — spinner + “Loading editor…” boot shell inside `#modula-gallery-takeover-root` until React `createRoot` replaces it. A follow-up script copies the resolved html attribute onto the mount’s `data-appearance`.
 
-After mount, React owns appearance via resolved `data-appearance` on `.modula-settings-editor__app` and keeps the document attribute in sync through `writeStoredPreference` / `syncResolvedDocumentAppearance`. Gallery modal and `SettingsEditorApp` keep reading context `appearance` (resolved).
+After mount, React owns appearance via resolved `data-appearance` on `.modula-settings-editor__app` and keeps the document attribute and the mount's `data-appearance` in sync through `syncDocumentAppearance`. Gallery modal and `SettingsEditorApp` keep reading context `appearance` (resolved).
 
 **Switcher placement** (icon is sun when resolved light, moon when resolved dark; click opens Light / Dark / System; the check marks the **preference**):
 
