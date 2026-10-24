@@ -2,10 +2,9 @@ import {
 	asGalleryItemList,
 	normalizeGalleryItemLookupString,
 } from 'gallery-shared/preview';
-import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
-import { arrayMove } from '@dnd-kit/sortable';
+import { useCallback, useMemo } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
-import { useTakeoverSaveStatus } from 'editor-shell';
+import { useReorderDraft, useTakeoverSaveStatus } from 'editor-shell';
 import {
 	galleryApplySortingAndOrder,
 	gallerySetSortingMode,
@@ -31,7 +30,6 @@ import {
 	reanchorEmbeddedRowsInMergedList,
 } from '../utils/embeddedGalleryItems';
 import { buildGalleryReorderRows } from '../components/gallery-reorder/buildGalleryReorderRows';
-import { reconcileOrderKeysWithServer } from '../components/gallery-reorder/galleryReorderUtils';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import {
 	reorderCoreItemsByAttachmentIds,
@@ -264,8 +262,7 @@ export function useGallerySortMode({ galleryId, onManualSorting }) {
  */
 export function useGalleryReorderController({ galleryId, onClose }) {
 	const itemEditSidebar = useGalleryItemEditSidebar();
-	const { runPersistTask, errorMessage, clearError } =
-		useTakeoverSaveStatus();
+	const { runPersistTask } = useTakeoverSaveStatus();
 	const queryClient = useQueryClient();
 	const invalidateBootstrap = useInvalidateGalleryBootstrap(galleryId);
 
@@ -273,68 +270,11 @@ export function useGalleryReorderController({ galleryId, onClose }) {
 
 	const rows = useMemo(() => buildGalleryReorderRows(bootstrap), [bootstrap]);
 
-	const [orderKeys, setOrderKeys] = useState(() =>
-		rows.map((r) => r.sortKey)
-	);
-
-	useEffect(() => {
-		const nextKeys = rows.map((r) => r.sortKey);
-		setOrderKeys((prev) => reconcileOrderKeysWithServer(prev, nextKeys));
-	}, [rows]);
-
-	const keyToRow = useMemo(() => {
-		const m = new Map();
-		for (const r of rows) {
-			m.set(r.sortKey, r);
-		}
-		return m;
-	}, [rows]);
-
-	const orderedRows = useMemo(
-		() => orderKeys.map((k) => keyToRow.get(k)).filter(Boolean),
-		[orderKeys, keyToRow]
-	);
-
-	const onDragEnd = useCallback((event) => {
-		const { active, over } = event;
-		if (!over || active.id === over.id) {
-			return;
-		}
-		const activeKey = String(active.id);
-		const overKey = String(over.id);
-		setOrderKeys((keys) => {
-			const oldIndex = keys.indexOf(activeKey);
-			const newIndex = keys.indexOf(overKey);
-			if (oldIndex < 0 || newIndex < 0) {
-				return keys;
-			}
-			return arrayMove(keys, oldIndex, newIndex);
-		});
-	}, []);
-
-	/**
-	 * The arrows: one place backward (-1) or forward (1) in the draft.
-	 *
-	 * @param {string} sortKey
-	 * @param {-1|1}   offset
-	 */
-	const moveOrderKey = useCallback((sortKey, offset) => {
-		setOrderKeys((keys) => {
-			const oldIndex = keys.indexOf(sortKey);
-			const newIndex = oldIndex + offset;
-			if (oldIndex < 0 || newIndex < 0 || newIndex >= keys.length) {
-				return keys;
-			}
-			return arrayMove(keys, oldIndex, newIndex);
-		});
-	}, []);
+	const { orderedRows, onDragEnd, moveOrderKey } = useReorderDraft(rows);
 
 	const applyManualOrder = useCallback(() => {
-		const merged = orderKeys
-			.map((k) => {
-				const r = keyToRow.get(k);
-				return r?.rawRow ? { ...r.rawRow } : null;
-			})
+		const merged = orderedRows
+			.map((r) => (r.rawRow ? { ...r.rawRow } : null))
 			.filter(Boolean);
 		if (!merged.length) {
 			return;
@@ -369,8 +309,7 @@ export function useGalleryReorderController({ galleryId, onClose }) {
 		});
 	}, [
 		galleryId,
-		orderKeys,
-		keyToRow,
+		orderedRows,
 		queryClient,
 		runPersistTask,
 		invalidateBootstrap,
@@ -407,14 +346,10 @@ export function useGalleryReorderController({ galleryId, onClose }) {
 	);
 
 	return {
-		errorMessage,
-		clearError,
-		orderKeys,
 		orderedRows,
 		openContentBlockEdit,
 		onDragEnd,
 		moveOrderKey,
 		applyManualOrder,
-		canApplyOrder: orderedRows.length > 0,
 	};
 }

@@ -28,6 +28,8 @@ export {
 	default as CanvasSortPopover,
 	useCanvasSortPopover,
 } from './canvas/CanvasSortPopover';
+export { default as CanvasReorderDialog } from './canvas/CanvasReorderDialog';
+export { useReorderDraft } from './canvas/useReorderDraft';
 export {
 	MediaPickerFooter,
 	MediaPickerGrid,

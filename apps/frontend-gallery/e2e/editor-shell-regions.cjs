@@ -81,7 +81,9 @@ const insertPosition = (descendant = '') =>
 // popover (ticket 67) and its Reorder a modal grid (ticket 71,
 // `gallery-reorder.cjs`), so the parked album parity spec has to drop the
 // Sort & order comparison when Albums is restored. The album's Sort is the
-// same popover since album 1:1 ticket 07, so its setup step is gone too.
+// same popover since album 1:1 ticket 07, so its setup step is gone too, and
+// its Reorder the same modal grid since album 1:1 ticket 08, so its list is
+// gone as well.
 
 /**
  * Sort & order setup step (opened from the toolbar Sort action; removed from

@@ -1,7 +1,7 @@
 /**
  * One tile of the Reorder dialog's grid (canvas "1 · Editor", `he-ro`): the
  * thumbnail, its place, and the arrows that move it one place. The whole
- * tile drags; a content block also has its pencil.
+ * tile drags; an item with an edit action also has its pencil.
  */
 import { useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
@@ -10,22 +10,35 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 /**
+ * @typedef {Object} CanvasReorderEdit The pencil.
+ * @property {string}     label   Its accessible name.
+ * @property {() => void} onClick Its action.
+ */
+
+/**
+ * @typedef {Object} CanvasReorderItem
+ * @property {string}            id        The draft key.
+ * @property {string}            label     Title: the tooltip and the arrows' names.
+ * @property {string}            thumb     Thumbnail URL; empty draws stripes.
+ * @property {string}            [blockBg] A content block's colour, drawn with its title instead of a thumbnail.
+ * @property {CanvasReorderEdit} [edit]    The pencil; none without it.
+ */
+
+/**
  * @param {{
- *   item: { id: string, label: string, thumb: string, blockBg: string },
+ *   item: CanvasReorderItem,
  *   position: number,
  *   isFirst: boolean,
  *   isLast: boolean,
  *   onMove: (offset: -1|1) => void,
- *   onEditBlock?: () => void,
  * }} props
  */
-export default function GalleryReorderTile({
+export default function CanvasReorderTile({
 	item,
 	position,
 	isFirst,
 	isLast,
 	onMove,
-	onEditBlock,
 }) {
 	const tileRef = useRef(null);
 	const { listeners, setNodeRef, transform, transition, isDragging, isOver } =
@@ -48,14 +61,14 @@ export default function GalleryReorderTile({
 			}
 			const arrow =
 				tile.querySelector(
-					`.modula-gallery-reorder-tile__arrow[data-offset="${offset}"]`
-				) ?? tile.querySelector('.modula-gallery-reorder-tile__arrow');
+					`.modula-takeover__reorder-tile-arrow[data-offset="${offset}"]`
+				) ?? tile.querySelector('.modula-takeover__reorder-tile-arrow');
 			arrow?.focus();
 		});
 	};
 
 	const classes = [
-		'modula-gallery-reorder-tile',
+		'modula-takeover__reorder-tile',
 		isDragging ? 'is-dragging' : '',
 		isOver && !isDragging ? 'is-over' : '',
 	]
@@ -75,17 +88,17 @@ export default function GalleryReorderTile({
 		>
 			{item.blockBg ? (
 				<span
-					className="modula-gallery-reorder-tile__media modula-gallery-reorder-tile__media--block"
+					className="modula-takeover__reorder-tile-media modula-takeover__reorder-tile-media--block"
 					style={{ backgroundColor: item.blockBg }}
 				>
-					<span className="modula-gallery-reorder-tile__block-label">
+					<span className="modula-takeover__reorder-tile-block-label">
 						{item.label}
 					</span>
 				</span>
 			) : null}
 			{!item.blockBg && item.thumb ? (
 				<img
-					className="modula-gallery-reorder-tile__media"
+					className="modula-takeover__reorder-tile-media"
 					src={item.thumb}
 					alt={item.label}
 					draggable={false}
@@ -94,32 +107,29 @@ export default function GalleryReorderTile({
 				/>
 			) : null}
 			{!item.blockBg && !item.thumb ? (
-				<span className="modula-gallery-reorder-tile__media modula-gallery-reorder-tile__media--placeholder" />
+				<span className="modula-takeover__reorder-tile-media modula-takeover__reorder-tile-media--placeholder" />
 			) : null}
-			<span className="modula-gallery-reorder-tile__position">
+			<span className="modula-takeover__reorder-tile-position">
 				{position}
 			</span>
-			{onEditBlock ? (
+			{item.edit ? (
 				<button
 					type="button"
-					className="modula-gallery-reorder-tile__button modula-gallery-reorder-tile__edit"
-					aria-label={__(
-						'Edit content block',
-						'modula-best-grid-gallery'
-					)}
-					onClick={onEditBlock}
+					className="modula-takeover__reorder-tile-button modula-takeover__reorder-tile-edit"
+					aria-label={item.edit.label}
+					onClick={item.edit.onClick}
 				>
 					<Icon icon={pencil} size={16} />
 				</button>
 			) : null}
-			<span className="modula-gallery-reorder-tile__arrows">
+			<span className="modula-takeover__reorder-tile-arrows">
 				{isFirst ? null : (
 					<button
 						type="button"
-						className="modula-gallery-reorder-tile__button modula-gallery-reorder-tile__arrow"
+						className="modula-takeover__reorder-tile-button modula-takeover__reorder-tile-arrow"
 						data-offset="-1"
 						aria-label={sprintf(
-							/* translators: %s: image, video or content block title */
+							/* translators: %s: item title */
 							__('Move %s backward', 'modula-best-grid-gallery'),
 							item.label
 						)}
@@ -131,10 +141,10 @@ export default function GalleryReorderTile({
 				{isLast ? null : (
 					<button
 						type="button"
-						className="modula-gallery-reorder-tile__button modula-gallery-reorder-tile__arrow"
+						className="modula-takeover__reorder-tile-button modula-takeover__reorder-tile-arrow"
 						data-offset="1"
 						aria-label={sprintf(
-							/* translators: %s: image, video or content block title */
+							/* translators: %s: item title */
 							__('Move %s forward', 'modula-best-grid-gallery'),
 							item.label
 						)}

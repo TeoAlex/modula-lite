@@ -230,7 +230,7 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 
 Tool column between settings and preview (the hover builder). Same story as the settings panel, on admin-ui tokens; differentiate by **placement + elevation**, not by a second visual language. Its body uses the image panel's `ItemEditCard` cards and admin-ui rows.
 
-**Sort** is an admin-ui `Popover` under the canvas toolbar button: `ChoiceList` (sort by), admin-ui `Segmented` (new images) and a primary `Button` (editor-shell's `CanvasSortPopover`, `editor-shell/styles/_sort-popover.scss`, shared with the Albums editor). **Reorder** is an admin-ui `Dialog` (`GalleryReorderDialog`), not this middle column: a thumbnail grid on the sunken surface, then Cancel (link) and Save order (primary) in its footer (`styles/takeover/preview/_reorder-dialog.scss`).
+**Sort** is an admin-ui `Popover` under the canvas toolbar button: `ChoiceList` (sort by), admin-ui `Segmented` (new images) and a primary `Button` (editor-shell's `CanvasSortPopover`, `editor-shell/styles/_sort-popover.scss`, shared with the Albums editor). **Reorder** is an admin-ui `Dialog` (editor-shell's `CanvasReorderDialog`, shared with the Albums editor), not this middle column: a thumbnail grid on the sunken surface, then Cancel (link) and Save order (primary) in its footer (`editor-shell/styles/_reorder-dialog.scss`).
 
 Implementation: editor-shell [`AuxiliaryPanel`](../../../editor-shell/layout/AuxiliaryPanel.jsx) (`styles/_auxiliary-panel.scss`), `styles/takeover/preview/_reorder-panel.scss` (the tools-column body), `_hover-effect-builder.scss`.
 

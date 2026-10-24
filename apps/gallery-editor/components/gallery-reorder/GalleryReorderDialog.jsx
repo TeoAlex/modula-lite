@@ -1,24 +1,13 @@
 /**
  * Reorder dialog (canvas "1 · Editor", `reorder.open`), opened from the Sort
- * popover's "Open drag-and-drop reorder" (Pro): a grid of the gallery's
- * items to drag, or move with the arrows, then Save order. Cancel, Close
- * and Escape drop the draft.
+ * popover's "Open drag-and-drop reorder" (Pro): the shared
+ * `CanvasReorderDialog` over the gallery's items. Content blocks keep their
+ * pencil.
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Button, Dialog } from 'admin-ui';
-import { AdminUiScope } from 'editor-shell';
-import {
-	DndContext,
-	PointerSensor,
-	closestCenter,
-	useSensor,
-	useSensors,
-} from '@dnd-kit/core';
-import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
-import GalleryReorderTile from './GalleryReorderTile';
+import { CanvasReorderDialog } from 'editor-shell';
 import { useGalleryReorderController } from '../../hooks/useGalleryReorderController';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
-import '../../styles/takeover/preview/_reorder-dialog.scss';
 
 /**
  * @param {string} postTitle
@@ -58,108 +47,60 @@ function reorderSubtitle(count) {
 }
 
 /**
+ * @param {Object}   row                  A row of `buildGalleryReorderRows`.
+ * @param {Function} openContentBlockEdit Opens a content block's panel.
+ * @return {Object} The row's tile for `CanvasReorderDialog`; a content block keeps its pencil.
+ */
+function reorderItem(row, openContentBlockEdit) {
+	const item = {
+		id: row.sortKey,
+		label: row.label,
+		thumb: row.thumb,
+		blockBg: row.blockBg,
+	};
+	if (row.rowType !== 'content_block') {
+		return item;
+	}
+	return {
+		...item,
+		edit: {
+			label: __('Edit content block', 'modula-best-grid-gallery'),
+			onClick: () => openContentBlockEdit(row.rawRow),
+		},
+	};
+}
+
+/**
  * @param {{ galleryId: number, onClose: () => void }} props
  */
 function GalleryReorderDialogContent({ galleryId, onClose }) {
 	const editor = useModulaSettingsEditorConfig();
 	const {
-		orderKeys,
 		orderedRows,
 		openContentBlockEdit,
 		onDragEnd,
 		moveOrderKey,
 		applyManualOrder,
-		canApplyOrder,
 	} = useGalleryReorderController({ galleryId, onClose });
-	const sensors = useSensors(
-		useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
+
+	const items = orderedRows.map((row) =>
+		reorderItem(row, openContentBlockEdit)
 	);
 
-	// The save runs after the dialog closes; a failure shows in the save
-	// status and the Sort popover.
-	const saveOrder = () => {
-		applyManualOrder();
-		onClose();
-	};
-
 	return (
-		<AdminUiScope>
-			<Dialog
-				open
-				onClose={onClose}
-				title={reorderTitle(editor.postTitle || '', galleryId)}
-				subtitle={reorderSubtitle(orderedRows.length)}
-				closeLabel={__('Close reorder', 'modula-best-grid-gallery')}
-				className="modula-gallery-reorder-dialog"
-			>
-				<div className="modula-gallery-reorder-dialog__scroll">
-					{orderedRows.length ? (
-						<DndContext
-							sensors={sensors}
-							collisionDetection={closestCenter}
-							onDragEnd={onDragEnd}
-						>
-							<SortableContext
-								items={orderKeys}
-								strategy={rectSortingStrategy}
-							>
-								<ul className="modula-gallery-reorder-dialog__grid">
-									{orderedRows.map((row, index) => (
-										<GalleryReorderTile
-											key={row.sortKey}
-											item={{
-												id: row.sortKey,
-												label: row.label,
-												thumb: row.thumb,
-												blockBg: row.blockBg,
-											}}
-											position={index + 1}
-											isFirst={index === 0}
-											isLast={
-												index === orderedRows.length - 1
-											}
-											onMove={(offset) =>
-												moveOrderKey(
-													row.sortKey,
-													offset
-												)
-											}
-											onEditBlock={
-												row.rowType === 'content_block'
-													? () =>
-															openContentBlockEdit(
-																row.rawRow
-															)
-													: undefined
-											}
-										/>
-									))}
-								</ul>
-							</SortableContext>
-						</DndContext>
-					) : (
-						<p className="modula-gallery-reorder-dialog__empty">
-							{__(
-								'No items in this gallery yet.',
-								'modula-best-grid-gallery'
-							)}
-						</p>
-					)}
-				</div>
-				<div className="modula-gallery-reorder-dialog__footer">
-					<Button variant="link" onClick={onClose}>
-						{__('Cancel', 'modula-best-grid-gallery')}
-					</Button>
-					<Button
-						variant="primary"
-						disabled={!canApplyOrder}
-						onClick={saveOrder}
-					>
-						{__('Save order', 'modula-best-grid-gallery')}
-					</Button>
-				</div>
-			</Dialog>
-		</AdminUiScope>
+		<CanvasReorderDialog
+			title={reorderTitle(editor.postTitle || '', galleryId)}
+			subtitle={reorderSubtitle(orderedRows.length)}
+			emptyMessage={__(
+				'No items in this gallery yet.',
+				'modula-best-grid-gallery'
+			)}
+			items={items}
+			onDragEnd={onDragEnd}
+			onMove={moveOrderKey}
+			onSave={applyManualOrder}
+			onClose={onClose}
+		/>
 	);
 }
 

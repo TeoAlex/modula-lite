@@ -24,9 +24,8 @@ Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes ite
 | File                                                     | Role                                          |
 | -------------------------------------------------------- | --------------------------------------------- |
 | `components/preview/GallerySortPopover.jsx`              | Toolbar "Sort · <mode>" popover (editor-shell's `CanvasSortPopover`) with the gallery's modes, new-image position and Open drag-and-drop reorder; owns the Reorder dialog's open state |
-| `hooks/useGalleryReorderController.js`                   | `useGallerySortMode` (sort modes, apply-sorting REST); `useGalleryReorderController` (draft order, drag and arrows, save) |
-| `components/gallery-reorder/GalleryReorderDialog.jsx`    | Reorder dialog: `@dnd-kit` grid, Cancel and Save order |
-| `components/gallery-reorder/GalleryReorderTile.jsx`      | One grid tile: thumbnail, place, arrows, content-block pencil |
+| `hooks/useGalleryReorderController.js`                   | `useGallerySortMode` (sort modes, apply-sorting REST); `useGalleryReorderController` (rows, editor-shell's `useReorderDraft` for the draft, save) |
+| `components/gallery-reorder/GalleryReorderDialog.jsx`    | Reorder dialog: editor-shell's `CanvasReorderDialog` (`@dnd-kit` grid of tiles with place, arrows and the content-block pencil; Cancel and Save order) with the gallery's copy |
 | `components/gallery-reorder/buildGalleryReorderRows.js`  | Row view models from bootstrap                |
 | `utils/gallerySortingApply.js`                           | Attachment metadata + apply-sorting payload   |
 
@@ -52,7 +51,7 @@ canvas toolbar Sort → GallerySortPopover
 
 The dialog is modal and mounted only while open, so Cancel, Close and Escape drop the draft. Opening it closes image edit: a saved order moves the items under an open image panel. Keyboard reordering is the arrows on each tile; the tiles drag with the pointer only.
 
-Albums (Pro) keep their own Sort & order panel in the settings column; moving them to this dialog is parked with the Albums migration.
+Albums (Pro) open the same `CanvasReorderDialog` over their members since album 1:1 ticket 08.
 
 ## How to extend
 

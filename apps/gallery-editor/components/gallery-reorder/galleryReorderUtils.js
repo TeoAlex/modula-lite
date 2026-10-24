@@ -19,22 +19,3 @@ export function pickGalleryReorderThumb(url, row) {
 	}
 	return url || '';
 }
-
-/**
- * Keep the local drag order unless the server's image set changed.
- *
- * @param {string[]} prev
- * @param {string[]} nextKeys
- * @return {string[]}
- */
-export function reconcileOrderKeysWithServer(prev, nextKeys) {
-	if (
-		prev.length === nextKeys.length &&
-		prev.length > 0 &&
-		prev.every((k) => nextKeys.includes(k)) &&
-		nextKeys.every((k) => prev.includes(k))
-	) {
-		return prev;
-	}
-	return nextKeys;
-}

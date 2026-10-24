@@ -1,38 +1,38 @@
-// Reorder (canvas "1 · Editor", `reorder.open`): an admin-ui Dialog with a
-// grid of square thumbnails on the sunken surface between a header and a
-// footer. It renders in the editor's admin-ui scope, so colours are admin-ui
-// tokens in both appearances. Rules sit under `.modula-admin-ui`, like
-// admin-ui's own, so they outrank the component rules they adjust. The tile
-// sizes, the round badge and arrows, and the badge's dark fill are the
-// canvas's (`he-ro`), as drawn over a photo.
+// Reorder (canvas "1 · Editor", `reorder.open`), for `CanvasReorderDialog`:
+// an admin-ui Dialog with a grid of square thumbnails on the sunken surface
+// between a header and a footer. It renders in the editor's admin-ui scope,
+// so colours are admin-ui tokens in both appearances. Rules sit under
+// `.modula-admin-ui`, like admin-ui's own, so they outrank the component
+// rules they adjust. The tile sizes, the round badge and arrows, and the
+// badge's dark fill are the canvas's (`he-ro`), as drawn over a photo.
 
-@use '../../../../admin-ui/styles/mixins' as admin;
+@use "../../admin-ui/styles/mixins" as admin;
 
 .modula-admin-ui {
 
 	// The canvas draws it 1840px wide, as tall as its grid up to 1240px.
-	.modula-admin-dialog.modula-gallery-reorder-dialog {
+	.modula-admin-dialog.modula-takeover__reorder-dialog {
 		width: min(1840px, calc(100vw - 64px));
 		height: auto;
 		max-height: min(1240px, calc(100vh - 48px));
 	}
 
-	.modula-gallery-reorder-dialog .modula-admin-dialog__header {
+	.modula-takeover__reorder-dialog .modula-admin-dialog__header {
 		align-items: flex-start;
 		border-bottom: 1px solid var(--modula-admin-border);
 	}
 
-	.modula-gallery-reorder-dialog .modula-admin-dialog__body {
+	.modula-takeover__reorder-dialog .modula-admin-dialog__body {
 		background: var(--modula-admin-surface-sunken);
 	}
 
-	.modula-gallery-reorder-dialog__scroll {
+	.modula-takeover__reorder-scroll {
 		flex: 1 1 auto;
 		min-height: 0;
 		overflow-y: auto;
 	}
 
-	.modula-gallery-reorder-dialog__grid {
+	.modula-takeover__reorder-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
 		align-content: start;
@@ -42,13 +42,13 @@
 		list-style: none;
 	}
 
-	.modula-gallery-reorder-dialog__empty {
+	.modula-takeover__reorder-empty {
 		margin: 0;
 		padding: 24px 32px;
 		color: var(--modula-admin-ink-muted);
 	}
 
-	.modula-gallery-reorder-dialog__footer {
+	.modula-takeover__reorder-footer {
 		display: flex;
 		flex-shrink: 0;
 		align-items: center;
@@ -59,7 +59,7 @@
 		background: var(--modula-admin-surface);
 	}
 
-	.modula-gallery-reorder-tile {
+	.modula-takeover__reorder-tile {
 		position: relative;
 		overflow: hidden;
 		margin: 0;
@@ -82,7 +82,7 @@
 		}
 	}
 
-	.modula-gallery-reorder-tile__media {
+	.modula-takeover__reorder-tile-media {
 		display: block;
 		width: 100%;
 		aspect-ratio: 1 / 1;
@@ -92,14 +92,14 @@
 
 	// A content block: its colour, with its title in a chip that stays
 	// readable on any colour.
-	.modula-gallery-reorder-tile__media--block {
+	.modula-takeover__reorder-tile-media--block {
 		display: flex;
 		align-items: flex-end;
 		box-sizing: border-box;
 		padding: 8px;
 	}
 
-	.modula-gallery-reorder-tile__block-label {
+	.modula-takeover__reorder-tile-block-label {
 		overflow: hidden;
 		max-width: 100%;
 		padding: 2px 6px;
@@ -112,7 +112,7 @@
 	}
 
 	// No thumbnail: diagonal stripes.
-	.modula-gallery-reorder-tile__media--placeholder {
+	.modula-takeover__reorder-tile-media--placeholder {
 		$base: var(--modula-admin-surface-sunken);
 		$stripe: var(--modula-admin-border-divider);
 		background: repeating-linear-gradient(-45deg, $base 0 4px, $stripe 4px 8px);
@@ -120,7 +120,7 @@
 
 	// The place in the draft: a dark badge, as drawn over the photo in both
 	// appearances.
-	.modula-gallery-reorder-tile__position {
+	.modula-takeover__reorder-tile-position {
 		position: absolute;
 		top: 6px;
 		left: 6px;
@@ -140,7 +140,7 @@
 	}
 
 	// The arrows show on hover and while one has focus.
-	.modula-gallery-reorder-tile__arrows {
+	.modula-takeover__reorder-tile-arrows {
 		position: absolute;
 		right: 6px;
 		bottom: 6px;
@@ -149,19 +149,19 @@
 		opacity: 0;
 		transition: opacity var(--modula-admin-transition);
 
-		.modula-gallery-reorder-tile:hover &,
-		.modula-gallery-reorder-tile:focus-within & {
+		.modula-takeover__reorder-tile:hover &,
+		.modula-takeover__reorder-tile:focus-within & {
 			opacity: 1;
 		}
 	}
 
-	.modula-gallery-reorder-tile__edit {
+	.modula-takeover__reorder-tile-edit {
 		position: absolute;
 		top: 6px;
 		right: 6px;
 	}
 
-	.modula-gallery-reorder-tile__button {
+	.modula-takeover__reorder-tile-button {
 
 		@include admin.button-reset;
 		display: flex;

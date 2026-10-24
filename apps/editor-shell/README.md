@@ -44,6 +44,8 @@ only the entries above.
 | `useDebouncedValue`         | value + delay; the pickers' search                                                        |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
 | `CanvasSortPopover`, `useCanvasSortPopover` | the toolbar's "Sort · <order> ⌄" and its popover: sort modes (`id`, `label` in Sort by, `toolbarLabel` after "Sort ·"), current mode, choose handler, the editor's Start/End row, whether "Open drag-and-drop reorder" shows, the save's error, the reorder view as children; `useCanvasSortPopover(onOpenReorder)` holds the open state and closes it, returning focus to Sort, before the reorder view opens (`openReorderIfStillOpen` after a manual sort's save); styled by `_sort-popover.scss` |
+| `CanvasReorderDialog`       | the Reorder dialog ("Reorder · <title>"): title, subtitle and empty message in the editor's words, items in draft order (`id`, `label` as tooltip and arrow names, `thumb`, optional `blockBg`, optional `edit: { label, onClick }` for a pencil), drop and arrow handlers, save and close handlers; Cancel, Close ("Close reorder") and Escape drop the draft, Save order saves then closes; styled by `_reorder-dialog.scss` (imported by the component) |
+| `useReorderDraft`           | the editor's rows (`sortKey` each, in document order): the rows in draft order, `onDragEnd` and `moveOrderKey(sortKey, -1\|1)`; the draft restarts from the document when an item comes or goes |
 | `SelectMenuControl`         | the settings panel's menu select: setting label, value, option groups (icon, lock badge, description), change handler, help id; `classBlock` (default `modula-settings-editor`) names its classes, styled by the `select-menu` mixin |
 | `SettingSearch`             | "Find a setting…" over the settings panel: query + change handler, choose handler, `listShown` (the settings the panel shows now, from the editor's `createSettingSearch` binding), the category's settings as children; styled by `_setting-search.scss` |
 | `useRevealSettingRow`       | the panel's scroll area and the chosen result's anchor: scrolls to the row, highlights it and focuses its control (`fieldControlId`) |
@@ -139,6 +141,8 @@ closes on the key's bubble phase, after window capture handlers, so a window
 Escape handler of a panel behind it must skip events from inside it
 (`isEventInPopover`), as it does for a dialog (`isEventInOpenDialog`). The
 Albums editor's handlers do; the gallery's are editor-redesign ticket 79.
+`_reorder-dialog.scss` styles `CanvasReorderDialog` (`modula-takeover__reorder*`)
+under `.modula-admin-ui`, on admin-ui tokens; the component imports it.
 
 The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
 `AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the

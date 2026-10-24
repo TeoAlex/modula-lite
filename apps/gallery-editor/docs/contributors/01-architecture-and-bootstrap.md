@@ -118,7 +118,7 @@ PHP still enqueues only **`index.css`** (core). Shell and feature CSS inject at 
 If a component is **mounted on first paint** (not behind `React.lazy`), its styles must **not** live only in a lazy feature partial. Examples:
 
 - **Add New / buttons** — admin-ui controls inside `AdminUiScope` use `--modula-admin-*` (ink, no blue accent; [ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md)); `--mod-se-*` from `appearance-vars` (eager via `core.scss`) covers only what renders outside the scope.
-- **Aux middle column (hover builder, select catalog)** — base **`.modula-gallery-takeover__reorder-panel`** shell in **`preview-critical`**, not only in the reorder lazy chunk. **Sort** is a toolbar popover (editor-shell's `CanvasSortPopover`, `_sort-popover.scss`); **Reorder** is an admin-ui `Dialog` (`preview/_reorder-dialog.scss`, imported by `GalleryReorderDialog.jsx`).
+- **Aux middle column (hover builder, select catalog)** — base **`.modula-gallery-takeover__reorder-panel`** shell in **`preview-critical`**, not only in the reorder lazy chunk. **Sort** is a toolbar popover (editor-shell's `CanvasSortPopover`, `_sort-popover.scss`); **Reorder** is an admin-ui `Dialog` (editor-shell's `CanvasReorderDialog`, which imports `_reorder-dialog.scss`).
 - **Toggle hub rows (Pagination)** — base grid in **`metabox/_field-rows.scss`**, included in **`core.scss`**.
 
 When adding preview chrome or sidebar controls, ask: _is this CSS in core, shell, or preview-critical?_ Modals and auxiliary panels → lazy import in the matching JSX file.
