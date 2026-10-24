@@ -18,6 +18,12 @@ export { default as CanvasToolbarActionButton } from './canvas/CanvasToolbarActi
 export { default as AddSplit } from './canvas/AddSplit';
 export { default as CanvasEmptyState } from './canvas/CanvasEmptyState';
 export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
+export {
+	MediaPickerFooter,
+	MediaPickerGrid,
+	MediaPickerSearch,
+	MediaPickerToolbar,
+} from './media-picker/MediaPicker';
 export { default as SelectMenuControl } from './fields/SelectMenuControl';
 export { default as SettingSearch } from './sidebar/SettingSearch';
 export {
@@ -25,6 +31,7 @@ export {
 	DependentRowContext,
 } from './sidebar/DependentRowIcon';
 export { useRevealSettingRow } from './hooks/useRevealSettingRow';
+export { useDebouncedValue } from './hooks/useDebouncedValue';
 export { default as DesktopOnlyNotice } from './notice/DesktopOnlyNotice';
 export { useTakeoverToast } from './toast/TakeoverToast';
 export { default as AdminUiScope } from './appearance/AdminUiScope';

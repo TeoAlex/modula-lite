@@ -36,7 +36,9 @@ only the entries above.
 | `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers            |
 | `CanvasToolbarActionButton` | icon, label, handler; other props go to the button (a `Popover` trigger's props)         |
 | `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
-| `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or a custom body |
+| `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or `onAction` where the Add split is menu-only ("Add galleries"); or a custom body |
+| `MediaPickerToolbar`, `MediaPickerSearch`, `MediaPickerGrid`, `MediaPickerFooter` | the Add media dialog's picker, composed in an admin-ui `Dialog`: count + search (+ filters), items (`id`, `thumbUrl`, `name`, optional `note` "· In gallery", `detail`, `disabled`) with the selected ids and toggle, the status line, "Load more", and "N selected · Clear" + the Add label; styled by `_media-picker.scss` (imported by the component) |
+| `useDebouncedValue`         | value + delay; the pickers' search                                                        |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
 | `SelectMenuControl`         | the settings panel's menu select: setting label, value, option groups (icon, lock badge, description), change handler, help id; `classBlock` (default `modula-settings-editor`) names its classes, styled by the `select-menu` mixin |
 | `SettingSearch`             | "Find a setting…" over the settings panel: query + change handler, choose handler, `listShown` (the settings the panel shows now, from the editor's `createSettingSearch` binding), the category's settings as children; styled by `_setting-search.scss` |
@@ -103,7 +105,10 @@ includes them under its own class block. `takeover-segmented` makes a settings
 segmented control fill its row in equal columns, except the editor's device
 switch. `dependent-row` insets a host's single dependent row and draws its ↳. `_setting-search.scss` styles the `modula-setting-search*` classes of
 `SettingSearch` and the row highlight (`[data-setting-search-hit]`) in both
-editors.
+editors. `_media-picker.scss` styles the `modula-media-picker*` classes of the
+media picker parts; `MediaPicker.jsx` imports it (as `GalleryModal` imports
+`_gallery-modal.scss`), so its rules may load before admin-ui's and must not
+rely on outranking them by order.
 
 The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
 `AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the

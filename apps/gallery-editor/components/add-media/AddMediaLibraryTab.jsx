@@ -5,30 +5,19 @@
  */
 import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Button, SearchField, Select } from 'admin-ui';
-import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { Select } from 'admin-ui';
+import {
+	MediaPickerFooter,
+	MediaPickerGrid,
+	MediaPickerSearch,
+	MediaPickerToolbar,
+	useDebouncedValue,
+} from 'editor-shell';
 import { useMediaLibraryQuery } from '../../query/useMediaLibraryQuery';
 import { getTakeoverPreviewLibraryAttachmentIds } from '../../utils/getTakeoverPreviewLibraryAttachmentIds';
 import { readMediaMonthOptions, toMediaLibraryItem } from './mediaLibraryQuery';
 
 const SEARCH_DELAY_MS = 300;
-
-const CheckMark = () => (
-	<svg
-		width="12"
-		height="12"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="3"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-		aria-hidden="true"
-		focusable="false"
-	>
-		<path d="M5 12l5 5L20 7" />
-	</svg>
-);
 
 /**
  * @param {Object}                  props
@@ -57,7 +46,14 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 	const items = pages
 		.flatMap((page) => page.rows)
 		.map((row) => toMediaLibraryItem(row, inGalleryIds))
-		.filter(Boolean);
+		.filter(Boolean)
+		.map((item) => ({
+			...item,
+			disabled: item.inGallery,
+			note: item.inGallery
+				? __('· In gallery', 'modula-best-grid-gallery')
+				: '',
+		}));
 	const total = pages[0]?.total ?? 0;
 	const isFiltered = debouncedSearch.trim() !== '' || month !== '';
 
@@ -75,20 +71,31 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 
 	return (
 		<>
-			<div className="modula-add-media__filters">
-				<span className="modula-add-media__search">
-					{/* The item count below is the live region, so the field announces nothing. */}
-					<SearchField
-						label={__('Search media', 'modula-best-grid-gallery')}
-						placeholder={__(
-							'Search media…',
-							'modula-best-grid-gallery'
-						)}
-						value={search}
-						onChange={setSearch}
-						resultCount={null}
-					/>
-				</span>
+			<MediaPickerToolbar
+				count={
+					library.isSuccess
+						? sprintf(
+								/* translators: %d: number of media items */
+								_n(
+									'%d item',
+									'%d items',
+									total,
+									'modula-best-grid-gallery'
+								),
+								total
+							)
+						: ''
+				}
+			>
+				<MediaPickerSearch
+					label={__('Search media', 'modula-best-grid-gallery')}
+					placeholder={__(
+						'Search media…',
+						'modula-best-grid-gallery'
+					)}
+					value={search}
+					onChange={setSearch}
+				/>
 				<Select
 					aria-label={__('Date', 'modula-best-grid-gallery')}
 					options={[
@@ -101,54 +108,38 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 					value={month}
 					onChange={setMonth}
 				/>
-				<span className="modula-add-media__count" role="status">
-					{library.isSuccess
+			</MediaPickerToolbar>
+
+			<MediaPickerGrid
+				items={items}
+				selectedIds={selectedIds}
+				onToggle={toggle}
+				message={libraryMessage(
+					library,
+					items.length === 0,
+					isFiltered
+				)}
+				hasMore={library.hasNextPage}
+				isLoadingMore={library.isFetchingNextPage}
+				onLoadMore={() => void library.fetchNextPage()}
+			/>
+
+			<MediaPickerFooter
+				count={selectedIds.size}
+				addLabel={
+					selectedIds.size > 0
 						? sprintf(
-								/* translators: %d: number of media items */
+								/* translators: %d: number of selected images */
 								_n(
-									'%d item',
-									'%d items',
-									total,
+									'Add %d image',
+									'Add %d images',
+									selectedIds.size,
 									'modula-best-grid-gallery'
 								),
-								total
+								selectedIds.size
 							)
-						: ''}
-				</span>
-			</div>
-
-			<div className="modula-add-media__scroll">
-				<LibraryMessage
-					library={library}
-					isEmpty={items.length === 0}
-					isFiltered={isFiltered}
-				/>
-				<div className="modula-add-media__grid">
-					{items.map((item) => (
-						<LibraryItem
-							key={item.id}
-							item={item}
-							selected={selectedIds.has(item.id)}
-							onToggle={() => toggle(item.id)}
-						/>
-					))}
-				</div>
-				{library.hasNextPage ? (
-					<div className="modula-add-media__more">
-						<Button
-							disabled={library.isFetchingNextPage}
-							onClick={() => void library.fetchNextPage()}
-						>
-							{library.isFetchingNextPage
-								? __('Loading…', 'modula-best-grid-gallery')
-								: __('Load more', 'modula-best-grid-gallery')}
-						</Button>
-					</div>
-				) : null}
-			</div>
-
-			<SelectionBar
-				count={selectedIds.size}
+						: __('Add images', 'modula-best-grid-gallery')
+				}
 				busy={busy}
 				onClear={() => setSelectedIds(new Set())}
 				onAdd={() => onAdd([...selectedIds])}
@@ -160,123 +151,29 @@ export default function AddMediaLibraryTab({ busy, onAdd }) {
 /**
  * Loading, failure or empty-result line above the grid.
  *
- * @param {Object}                                  props
- * @param {ReturnType<typeof useMediaLibraryQuery>} props.library
- * @param {boolean}                                 props.isEmpty
- * @param {boolean}                                 props.isFiltered
+ * @param {ReturnType<typeof useMediaLibraryQuery>} library
+ * @param {boolean}                                 isEmpty
+ * @param {boolean}                                 isFiltered
+ * @return {string} The line; empty when the grid speaks for itself.
  */
-function LibraryMessage({ library, isEmpty, isFiltered }) {
-	let message = '';
+function libraryMessage(library, isEmpty, isFiltered) {
 	if (library.isPending) {
-		message = __('Loading media…', 'modula-best-grid-gallery');
-	} else if (library.isError) {
-		message = __(
+		return __('Loading media…', 'modula-best-grid-gallery');
+	}
+	if (library.isError) {
+		return __(
 			'The media library could not be loaded.',
 			'modula-best-grid-gallery'
 		);
-	} else if (isEmpty && isFiltered) {
-		message = __('Nothing matches your search', 'modula-best-grid-gallery');
-	} else if (isEmpty) {
-		message = __(
+	}
+	if (isEmpty && isFiltered) {
+		return __('Nothing matches your search', 'modula-best-grid-gallery');
+	}
+	if (isEmpty) {
+		return __(
 			'The media library has no images yet',
 			'modula-best-grid-gallery'
 		);
 	}
-
-	return message ? (
-		<p className="modula-add-media__empty">{message}</p>
-	) : null;
-}
-
-/**
- * One image: a checkbox button, disabled when it is already in the gallery.
- *
- * @param {Object}                                         props
- * @param {import('./mediaLibraryQuery').MediaLibraryItem} props.item
- * @param {boolean}                                        props.selected
- * @param {() => void}                                     props.onToggle
- */
-function LibraryItem({ item, selected, onToggle }) {
-	return (
-		<button
-			type="button"
-			role="checkbox"
-			className="modula-add-media__item"
-			aria-checked={selected}
-			aria-disabled={item.inGallery}
-			aria-label={item.name || String(item.id)}
-			onClick={item.inGallery ? undefined : onToggle}
-		>
-			<span className="modula-add-media__thumb">
-				<img src={item.thumbUrl} alt="" loading="lazy" />
-				{item.inGallery ? null : (
-					<span className="modula-add-media__check">
-						<CheckMark />
-					</span>
-				)}
-			</span>
-			<span className="modula-add-media__name">
-				<span className="modula-add-media__name-text">{item.name}</span>
-				{item.inGallery ? (
-					<span className="modula-add-media__in-gallery">
-						{__('· In gallery', 'modula-best-grid-gallery')}
-					</span>
-				) : null}
-			</span>
-		</button>
-	);
-}
-
-/**
- * "N selected · Clear" and the Add button.
- *
- * @param {Object}     props
- * @param {number}     props.count
- * @param {boolean}    props.busy
- * @param {() => void} props.onClear
- * @param {() => void} props.onAdd
- */
-function SelectionBar({ count, busy, onClear, onAdd }) {
-	return (
-		<div className="modula-add-media__footer">
-			{count > 0 ? (
-				<>
-					<span className="modula-add-media__selected">
-						{sprintf(
-							/* translators: %d: number of selected images */
-							_n(
-								'%d selected',
-								'%d selected',
-								count,
-								'modula-best-grid-gallery'
-							),
-							count
-						)}
-					</span>
-					<Button variant="link" onClick={onClear}>
-						{__('Clear', 'modula-best-grid-gallery')}
-					</Button>
-				</>
-			) : null}
-			<Button
-				variant="primary"
-				className="modula-add-media__add"
-				disabled={busy || count === 0}
-				onClick={onAdd}
-			>
-				{count > 0
-					? sprintf(
-							/* translators: %d: number of selected images */
-							_n(
-								'Add %d image',
-								'Add %d images',
-								count,
-								'modula-best-grid-gallery'
-							),
-							count
-						)
-					: __('Add images', 'modula-best-grid-gallery')}
-			</Button>
-		</div>
-	);
+	return '';
 }
