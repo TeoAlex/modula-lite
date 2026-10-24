@@ -23,6 +23,31 @@ export function isDependentsSection(section) {
 }
 
 /**
+ * @typedef {Object} ShownSectionContent
+ * @property {number} rows     Field rows the section shows now (a per-device row counts once).
+ * @property {number} sections Sections it shows inside it.
+ */
+
+/**
+ * Dependents that come down to one row draw as that row, indented under its
+ * host with ↳, without a box or a title (canvas `buildFields`: a single kid
+ * with no box of its own). Two rows or more, or a section inside, keep the
+ * box. Counting what a section shows walks its fields, so it runs only for a
+ * dependents section.
+ *
+ * @param {Object}                    section    Navigation `drill`.
+ * @param {() => ShownSectionContent} countShown What the section shows now.
+ * @return {boolean} Whether the dependents draw as one ↳ row.
+ */
+export function isSingleRowDependents(section, countShown) {
+	if (!isDependentsSection(section)) {
+		return false;
+	}
+	const shown = countShown();
+	return shown.rows === 1 && shown.sections === 0;
+}
+
+/**
  * Headless sections by the host field they hang under. A headless section
  * with no host (gallery Interact › Share) carries no row reset, so it is
  * left out.

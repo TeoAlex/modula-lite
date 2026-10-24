@@ -12,7 +12,9 @@
  *
  * Hub rows, section rows and per-device rows all read this one table, in the
  * gallery editor and the Albums editor, so every category of both changes
- * together. A kind only one editor has still names its layout here.
+ * together. A kind only one editor has still names its layout here. An
+ * editor that draws a kind with another kind's control looks up the kind it
+ * draws (the Albums editor's plain text password and ZIP name are `text`).
  *
  * @typedef {'row'|'slider'|'column'} FieldRowLayout
  */

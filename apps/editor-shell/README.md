@@ -90,8 +90,10 @@ predecessor sat in `styles/takeover.scss` and `styles/takeover/_preview-critical
 so cascade order is unchanged. `_variables.scss` forwards spacing, radii and
 `_theme.scss` tokens. The Albums editor uses these partials, tokens and mixins
 directly and keeps no copies. Mixin-only partials (`_settings-panel-rows.scss`,
-`_select-menu.scss`) emit no CSS; each editor includes them under its own class
-block. `_setting-search.scss` styles the `modula-setting-search*` classes of
+`_select-menu.scss`, `_takeover-segmented.scss`) emit no CSS; each editor
+includes them under its own class block. `takeover-segmented` makes a settings
+segmented control fill its row in equal columns, except the editor's device
+switch. `_setting-search.scss` styles the `modula-setting-search*` classes of
 `SettingSearch` and the row highlight (`[data-setting-search-hit]`) in both
 editors.
 

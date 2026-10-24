@@ -12,6 +12,7 @@ export {
 	findHeadlessDependents,
 	hostRowReset,
 	isDependentsSection,
+	isSingleRowDependents,
 } from './sidebar/settingsPanelDependents';
 export {
 	buildSectionKey,
