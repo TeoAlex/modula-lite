@@ -43,6 +43,7 @@ only the entries above.
 | `MediaPickerToolbar`, `MediaPickerSearch`, `MediaPickerGrid`, `MediaPickerFooter` | the Add media dialog's picker, composed in an admin-ui `Dialog`: count + search (+ filters), items (`id`, `thumbUrl`, `name`, optional `note` "· In gallery", `detail`, `disabled`) with the selected ids and toggle, the status line, "Load more", and "N selected · Clear" + the Add label; styled by `_media-picker.scss` (imported by the component) |
 | `useDebouncedValue`         | value + delay; the pickers' search                                                        |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
+| `CanvasSortPopover`, `useCanvasSortPopover` | the toolbar's "Sort · <order> ⌄" and its popover: sort modes (`id`, `label` in Sort by, `toolbarLabel` after "Sort ·"), current mode, choose handler, the editor's Start/End row, whether "Open drag-and-drop reorder" shows, the save's error, the reorder view as children; `useCanvasSortPopover(onOpenReorder)` holds the open state and closes it, returning focus to Sort, before the reorder view opens (`openReorderIfStillOpen` after a manual sort's save); styled by `_sort-popover.scss` |
 | `SelectMenuControl`         | the settings panel's menu select: setting label, value, option groups (icon, lock badge, description), change handler, help id; `classBlock` (default `modula-settings-editor`) names its classes, styled by the `select-menu` mixin |
 | `SettingSearch`             | "Find a setting…" over the settings panel: query + change handler, choose handler, `listShown` (the settings the panel shows now, from the editor's `createSettingSearch` binding), the category's settings as children; styled by `_setting-search.scss` |
 | `useRevealSettingRow`       | the panel's scroll area and the chosen result's anchor: scrolls to the row, highlights it and focuses its control (`fieldControlId`) |
@@ -132,6 +133,12 @@ its preview chrome. `_item-edit-panel.scss` styles the item edit panels
 under the gallery's `modula-gallery-item-edit-panel` block, where the classes
 started; the Albums member panel adds that class to its root. Its side column
 rows are `column-admin-rows` (`_settings-panel-rows.scss`).
+`_sort-popover.scss` styles `CanvasSortPopover` (`modula-takeover__sort*`) on
+admin-ui tokens; each editor imports it with its preview chrome. The popover
+closes on the key's bubble phase, after window capture handlers, so a window
+Escape handler of a panel behind it must skip events from inside it
+(`isEventInPopover`), as it does for a dialog (`isEventInOpenDialog`). The
+Albums editor's handlers do; the gallery's are editor-redesign ticket 79.
 
 The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
 `AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the

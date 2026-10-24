@@ -23,7 +23,7 @@ Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes ite
 
 | File                                                     | Role                                          |
 | -------------------------------------------------------- | --------------------------------------------- |
-| `components/preview/GallerySortPopover.jsx`              | Toolbar "Sort · <mode>" popover: sort by, new-image position, Open drag-and-drop reorder; owns the Reorder dialog's open state |
+| `components/preview/GallerySortPopover.jsx`              | Toolbar "Sort · <mode>" popover (editor-shell's `CanvasSortPopover`) with the gallery's modes, new-image position and Open drag-and-drop reorder; owns the Reorder dialog's open state |
 | `hooks/useGalleryReorderController.js`                   | `useGallerySortMode` (sort modes, apply-sorting REST); `useGalleryReorderController` (draft order, drag and arrows, save) |
 | `components/gallery-reorder/GalleryReorderDialog.jsx`    | Reorder dialog: `@dnd-kit` grid, Cancel and Save order |
 | `components/gallery-reorder/GalleryReorderTile.jsx`      | One grid tile: thumbnail, place, arrows, content-block pencil |

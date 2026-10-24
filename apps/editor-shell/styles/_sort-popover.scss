@@ -1,25 +1,26 @@
 // The canvas toolbar's Sort button and its popover, canvas "1 · Editor"
-// (Sort by, New images go to the, Open drag-and-drop reorder). Colours are
-// admin-ui tokens, so it follows the editor's light or dark appearance.
+// (Sort by, New items go to the, Open drag-and-drop reorder), for
+// `CanvasSortPopover`. Colours are admin-ui tokens, so it follows the
+// editor's light or dark appearance.
 
 // Holds the button and its popover without a box of its own, so the toolbar
 // lays out the button as before.
-.modula-gallery-sort {
+.modula-takeover__sort {
 	display: contents;
 }
 
 // "Sort · Custom order ⌄": the mode muted after the label.
-.modula-gallery-sort-trigger .modula-takeover__canvas-toolbar-action-label {
+.modula-takeover__sort-trigger .modula-takeover__canvas-toolbar-action-label {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
 }
 
-.modula-gallery-sort-trigger__mode {
+.modula-takeover__sort-trigger-mode {
 	color: var(--modula-admin-ink-muted);
 }
 
-.modula-gallery-sort-trigger__chevron {
+.modula-takeover__sort-trigger-chevron {
 	display: flex;
 	color: var(--modula-admin-ink-muted);
 	transition: transform var(--modula-admin-transition);
@@ -29,7 +30,7 @@
 	}
 }
 
-.modula-gallery-sort-popover.modula-admin-popover {
+.modula-takeover__sort-popover.modula-admin-popover {
 	display: flex;
 	flex-direction: column;
 	width: 340px;
@@ -44,11 +45,11 @@
 	}
 }
 
-.modula-gallery-sort-popover__notice {
+.modula-takeover__sort-popover-notice {
 	margin: 4px 4px 6px;
 }
 
-.modula-gallery-sort-popover__heading {
+.modula-takeover__sort-popover-heading {
 	padding: 8px 10px 4px;
 	color: var(--modula-admin-ink-muted);
 	font-size: var(--modula-admin-text-caption);
@@ -57,9 +58,9 @@
 	text-transform: uppercase;
 }
 
-// "New images go to the" on one compact line under a rule; the admin-ui row
+// The Start/End row on one compact line under a rule; the admin-ui row
 // takes its spacing from these properties.
-.modula-gallery-sort-popover__insert {
+.modula-takeover__sort-popover-insert {
 	--modula-admin-row-min-height: 0;
 	--modula-admin-row-padding-x: 10px;
 	--modula-admin-row-padding-y: 4px;
@@ -85,7 +86,7 @@
 }
 
 // The canvas draws this ink button 32px tall with 3px corners.
-.modula-gallery-sort-popover__reorder {
+.modula-takeover__sort-popover-reorder {
 	--modula-admin-button-height: 32px;
 	padding: 4px;
 

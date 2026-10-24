@@ -1,7 +1,7 @@
 /**
- * Start/End segment choosing where new items are inserted (the gallery's Sort
- * popover, the album's Sort & order panel, member picker). Each editor
- * supplies its own label and group name.
+ * Start/End segment choosing where new items are inserted (each editor's
+ * Sort popover, member picker). Each editor supplies its own label and group
+ * name.
  */
 import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';

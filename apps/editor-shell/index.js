@@ -25,6 +25,10 @@ export { default as CanvasToolbarSelectionCount } from './canvas/CanvasToolbarSe
 export { default as SelectionGrid } from './canvas/SelectionGrid';
 export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
 export {
+	default as CanvasSortPopover,
+	useCanvasSortPopover,
+} from './canvas/CanvasSortPopover';
+export {
 	MediaPickerFooter,
 	MediaPickerGrid,
 	MediaPickerSearch,
@@ -54,7 +58,10 @@ export {
 	useModalEscapeKey,
 	WP_MEDIA_FRAME_BODY_CLASS,
 } from './hooks/useModalEscapeKey';
-export { isEventInOpenDialog } from './hooks/isEventInOpenDialog';
+export {
+	isEventInOpenDialog,
+	isEventInPopover,
+} from './hooks/isEventInOpenDialog';
 export {
 	TakeoverSaveStatusProvider,
 	useTakeoverSaveStatus,
