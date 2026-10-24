@@ -19,7 +19,7 @@ Users edit grouped settings on the left; the right column shows the gallery as v
 | `utils/previewItemsLayoutFingerprint.js`                      | Layout fingerprint for persist race detection                                                  |
 | `hooks/takeover-live-preview/usePreviewItemModals.js`         | Metadata / focus / content-block modal state                                                   |
 | `hooks/takeover-live-preview/usePreviewItemAdminActions.js`   | Save handlers for item-level edits; removal with a history step and an Undo toast              |
-| `components/preview/selection-grid/GallerySelectionGrid.jsx`  | Selection mode: checkbox thumbnails in place of the preview                                    |
+| `components/preview/selection-grid/GallerySelectionGrid.jsx`  | Selection mode: editor-shell's `SelectionGrid` fed with the images, in place of the preview    |
 | `utils/previewItemsCommit.js`                                 | Patch/remove items in preview store after REST success                                         |
 | `hooks/useInvalidateGalleryBootstrap.js`                      | Standard bootstrap cache invalidation                                                          |
 | `query/useGalleryBootstrapQuery.js`                           | `GET modula/v2/gallery/{id}/bootstrap?context=settings_editor`                                 |

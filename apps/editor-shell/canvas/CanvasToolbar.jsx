@@ -6,6 +6,21 @@
 import { Notice, Spinner } from 'admin-ui';
 
 /**
+ * Moves focus to the toolbar's first action (Done selecting in Selection
+ * mode). A control that goes with the selection (Clear, or an action that
+ * empties it) calls this before it disappears or turns disabled, so focus
+ * stays in the toolbar.
+ *
+ * @param {Element} control A control inside the toolbar's actions.
+ */
+export function focusCanvasToolbarFirstAction(control) {
+	control
+		.closest('.modula-takeover__canvas-toolbar-left')
+		?.querySelector('button')
+		?.focus();
+}
+
+/**
  * @param {Object}                    props
  * @param {import('react').ReactNode} [props.actions]              Toolbar actions (`CanvasToolbarActionButton`s).
  * @param {string}                    [props.busyMessage]          Live status shown after the actions (e.g. upload progress).

@@ -9,6 +9,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	CanvasToolbar,
 	CanvasToolbarActionButton,
+	CanvasToolbarSelectionCount,
 	useTakeoverSaveStatus,
 } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
@@ -156,41 +157,19 @@ export default function GalleryPreviewCanvasToolbar({
 									</CanvasToolbarActionButton>
 								) : null}
 								{editor.isPro && selectedCount > 0 ? (
-									<span className="modula-takeover__canvas-toolbar-count">
-										<span className="modula-takeover__canvas-toolbar-count-value">
-											{sprintf(
-												/* translators: %d: number of selected images */
-												_n(
-													'%d image selected',
-													'%d images selected',
-													selectedCount,
-													'modula-best-grid-gallery'
-												),
-												selectedCount
-											)}
-										</span>
-										<span aria-hidden="true">·</span>
-										<button
-											type="button"
-											className="modula-takeover__canvas-toolbar-count-clear"
-											onClick={(event) => {
-												// Clear goes with the selection: keep
-												// focus in the toolbar (Done selecting).
-												event.currentTarget
-													.closest(
-														'.modula-takeover__canvas-toolbar-left'
-													)
-													?.querySelector('button')
-													?.focus();
-												tileSelection.clear();
-											}}
-										>
-											{__(
-												'Clear',
+									<CanvasToolbarSelectionCount
+										label={sprintf(
+											/* translators: %d: number of selected images */
+											_n(
+												'%d image selected',
+												'%d images selected',
+												selectedCount,
 												'modula-best-grid-gallery'
-											)}
-										</button>
-									</span>
+											),
+											selectedCount
+										)}
+										onClear={tileSelection.clear}
+									/>
 								) : null}
 								{editor.isPro ? (
 									<CanvasToolbarActionButton

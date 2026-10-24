@@ -1,13 +1,14 @@
 /**
  * Selection mode thumbnails: one per selectable image (the rows multi-select
- * can pick), in gallery order.
+ * can pick), in gallery order, keyed by store index for editor-shell's
+ * `SelectionGrid`.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { getGalleryItemEditKind } from '../../../utils/galleryItemEditNavigation';
 import { captionToPlainString } from '../../../utils/captionToPlainString';
 
 /**
- * @typedef {{ storeIndex: number, src: string, name: string }} SelectionGridThumb
+ * @typedef {import('editor-shell/canvas/SelectionGrid').SelectionGridThumb} SelectionGridThumb
  */
 
 /**
@@ -39,7 +40,7 @@ export function buildSelectionGridThumbs(items) {
 		const title = captionToPlainString(row.title).trim();
 		const alt = typeof row.alt === 'string' ? row.alt.trim() : '';
 		thumbs.push({
-			storeIndex,
+			key: storeIndex,
 			src: thumbSource(row),
 			name:
 				title ||

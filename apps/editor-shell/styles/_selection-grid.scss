@@ -1,10 +1,10 @@
 // Selection mode grid (canvas "1 · Editor"): square checkbox thumbnails on
-// the stage. It replaces the gallery render inside the artboard, which sits
-// outside the admin-ui scope, so the canvas values are written out. The
-// stage is the same dark in both appearances, on every device.
+// the stage (`SelectionGrid`). It replaces the editor's canvas body inside the
+// artboard, which sits outside the admin-ui scope, so the canvas values are
+// written out. The stage is the same dark in both appearances, on every device.
 $mod-selection-grid-stage: #1c1b19;
 
-.modula-gallery-takeover__selection-grid {
+.modula-takeover__selection-grid {
 	--modula-selection-grid-gap-ring: #{$mod-selection-grid-stage};
 	--modula-selection-grid-focus: #f2f2ee;
 	display: grid;
@@ -14,15 +14,15 @@ $mod-selection-grid-stage: #1c1b19;
 	margin: 0 auto;
 }
 
-.modula-takeover__preview-wrap--tablet .modula-gallery-takeover__selection-grid {
+.modula-takeover__preview-wrap--tablet .modula-takeover__selection-grid {
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.modula-takeover__preview-wrap--mobile .modula-gallery-takeover__selection-grid {
+.modula-takeover__preview-wrap--mobile .modula-takeover__selection-grid {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.modula-gallery-takeover__selection-thumb {
+.modula-takeover__selection-thumb {
 	position: relative;
 	display: block;
 	box-sizing: border-box;
@@ -59,7 +59,7 @@ $mod-selection-grid-stage: #1c1b19;
 	}
 }
 
-.modula-gallery-takeover__selection-thumb-check {
+.modula-takeover__selection-thumb-check {
 	position: absolute;
 	top: 10px;
 	left: 10px;

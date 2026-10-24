@@ -13,10 +13,15 @@ export { default as SidebarRailNav } from './sidebar/SidebarRailNav';
 export { default as SidebarRailFooter } from './sidebar/SidebarRailFooter';
 export { default as SettingsPanelHeader } from './sidebar/SettingsPanelHeader';
 export { default as ItemEditPanelHeader } from './sidebar/ItemEditPanelHeader';
-export { default as CanvasToolbar } from './canvas/CanvasToolbar';
+export {
+	default as CanvasToolbar,
+	focusCanvasToolbarFirstAction,
+} from './canvas/CanvasToolbar';
 export { default as CanvasToolbarActionButton } from './canvas/CanvasToolbarActionButton';
 export { default as AddSplit } from './canvas/AddSplit';
 export { default as CanvasEmptyState } from './canvas/CanvasEmptyState';
+export { default as CanvasToolbarSelectionCount } from './canvas/CanvasToolbarSelectionCount';
+export { default as SelectionGrid } from './canvas/SelectionGrid';
 export { default as InsertPositionSegment } from './canvas/InsertPositionSegment';
 export {
 	MediaPickerFooter,

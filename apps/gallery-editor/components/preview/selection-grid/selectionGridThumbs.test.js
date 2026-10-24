@@ -26,8 +26,8 @@ describe('selection grid thumbnails', () => {
 				{ id: 12, title: '', alt: 'A red car', src: 'car.jpg' },
 			])
 		).toEqual([
-			{ storeIndex: 0, src: 'alps-300.jpg', name: 'Alps' },
-			{ storeIndex: 2, src: 'car.jpg', name: 'A red car' },
+			{ key: 0, src: 'alps-300.jpg', name: 'Alps' },
+			{ key: 2, src: 'car.jpg', name: 'A red car' },
 		]);
 	});
 

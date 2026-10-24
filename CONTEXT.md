@@ -157,8 +157,8 @@ The client-side undo/redo stack in the gallery editor for the current session: g
 _Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (that is the album's own stack)
 
 **Selection mode**:
-Gallery editor multi-select (Pro): Select multiple in the canvas toolbar replaces the preview with a grid of checkbox thumbnails, one per image. The toolbar then shows Done selecting, Select all, "N selected · Clear" and Bulk edit (N). Bulk edit opens on the selection and holds the actions on it (filters, remove, watermark). Escape or Done selecting leaves the mode.
-_Avoid_: Selection bar (removed), tile selection (tiles in the preview do not select), listing selection (that is the gallery listing)
+Gallery editor multi-select (Pro): Select multiple in the canvas toolbar replaces the preview with a grid of checkbox thumbnails, one per image. The toolbar then shows Done selecting, Select all, "N selected · Clear" and Bulk edit (N). Bulk edit opens on the selection and holds the actions on it (filters, remove, watermark). Escape or Done selecting leaves the mode. The Albums editor has the same mode over its members (editor-shell's grid and count), with Remove from album (one removal step, toast with Undo) in place of Bulk edit; there, Shift+click on a canvas tile starts the mode with that member.
+_Avoid_: Selection bar (removed in both editors), tile selection (gallery preview tiles do not select), listing selection (that is the gallery listing)
 
 **Albums editor history**:
 The client-side undo/redo stack in the Albums editor for the current session: album settings steps and custom-grid member layout steps on one stack, with the same history jump and history clear as the gallery editor. Separate from gallery editor history. Chrome labels it “Editor history”. Not WordPress revisions.

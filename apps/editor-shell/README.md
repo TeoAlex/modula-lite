@@ -33,9 +33,11 @@ only the entries above.
 | `SidebarRailNav`            | visible categories, rail labels (the footer is the appearance menu)                      |
 | `SettingsPanelHeader`       | titles, optional help (nested screens, Sort panel), actions, unavailable copy |
 | `ItemEditPanelHeader` | item edit panels (image, content block): "Back to settings", the item's place, previous/next |
-| `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers            |
+| `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers; `focusCanvasToolbarFirstAction(control)` moves focus to the first action (Done selecting) before a control that goes with the selection disappears or turns disabled |
 | `CanvasToolbarActionButton` | icon, label, handler; other props go to the button (a `Popover` trigger's props)         |
 | `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
+| `CanvasToolbarSelectionCount` | Selection mode's "N … selected · Clear": the count line in the editor's words, clear handler; Clear moves focus to Done selecting first |
+| `SelectionGrid`             | Selection mode's checkbox thumbnails in place of the canvas body: thumbs (`key`, `src`, accessible `name`), group label, `isSelected(key)`, `onToggle(key, { shiftKey })`; styled by `_selection-grid.scss` (4 columns, tablet 3, mobile 2) |
 | `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or `onAction` where the Add split is menu-only ("Add galleries"); or a custom body |
 | `MediaPickerToolbar`, `MediaPickerSearch`, `MediaPickerGrid`, `MediaPickerFooter` | the Add media dialog's picker, composed in an admin-ui `Dialog`: count + search (+ filters), items (`id`, `thumbUrl`, `name`, optional `note` "· In gallery", `detail`, `disabled`) with the selected ids and toggle, the status line, "Load more", and "N selected · Clear" + the Add label; styled by `_media-picker.scss` (imported by the component) |
 | `useDebouncedValue`         | value + delay; the pickers' search                                                        |
@@ -121,7 +123,10 @@ the visitor bundle builds without this package.
 editors. `_media-picker.scss` styles the `modula-media-picker*` classes of the
 media picker parts; `MediaPicker.jsx` imports it (as `GalleryModal` imports
 `_gallery-modal.scss`), so its rules may load before admin-ui's and must not
-rely on outranking them by order.
+rely on outranking them by order. `_selection-grid.scss` styles `SelectionGrid`
+on the canvas stage, outside the admin-ui scope, so its colours are the
+stage's own values, the same in both appearances; each editor imports it with
+its preview chrome.
 
 The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
 `AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the
