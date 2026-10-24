@@ -25,6 +25,8 @@ export {
 	default as FreeformLayout,
 	FreeformSurface,
 } from './layouts/FreeformLayout';
+export { default as SliderCarousel } from './layouts/SliderCarousel';
+export { sliderSettingsToCarousel } from './utils/sliderSettingsToCarousel';
 export {
 	constrainFreeformPlacement,
 	changeFreeformStacking,
