@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { ItemEditPanelHeader } from 'editor-shell';
+import { ItemEditCard, ItemEditPanelHeader } from 'editor-shell';
 import { isWpTruthy } from '../../logic/wpTruthy';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
@@ -24,7 +24,6 @@ import ImageEditHoverCard from './ImageEditHoverCard';
 import ImageEditLinkCard from './ImageEditLinkCard';
 import ImageEditMoreSettings from './ImageEditMoreSettings';
 import ImageEditTextCard from './ImageEditTextCard';
-import ItemEditCard from './ItemEditCard';
 import { removeAfterFlush, useItemEditPager } from './useItemEditPager';
 
 /**

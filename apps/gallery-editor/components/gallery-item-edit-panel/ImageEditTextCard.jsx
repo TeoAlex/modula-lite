@@ -4,6 +4,7 @@
 import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button, TextInput } from 'admin-ui';
+import { ItemEditCard } from 'editor-shell';
 import { resolveModulaAiGenerateUiState } from 'gallery-shared/utils/modulaAiAvailability';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { useModulaAiDescriptorSettingsQuery } from '../../query/useModulaAiDescriptorSettingsQuery';
@@ -15,7 +16,6 @@ import WpClassicCaptionEditor from '../field/WpClassicCaptionEditor';
 import { CAPTION_EDITOR_CONTENT_STYLE } from '../field/captionEditorContentStyle';
 import ImageMetadataAiSparkleIcon from '../image-metadata-modal/ImageMetadataAiSparkleIcon';
 import GalleryItemAiGenerateButton from './GalleryItemAiGenerateButton';
-import ItemEditCard from './ItemEditCard';
 import ItemEditField from './ItemEditField';
 
 /** The "all fields" AI button's label, by `primaryLabelKey`. */

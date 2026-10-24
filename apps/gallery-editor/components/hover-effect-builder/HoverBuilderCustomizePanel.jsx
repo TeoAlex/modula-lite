@@ -1,8 +1,7 @@
 import { useId } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, Chip, SettingsRow, Toggle, rowHelpId } from 'admin-ui';
-import { SelectMenuControl } from 'editor-shell';
-import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
+import { ItemEditCard, SelectMenuControl } from 'editor-shell';
 import LiteUpsellCard from '../upsell/LiteUpsellCard';
 import HoverBuilderMotionSection from './HoverBuilderMotionSection';
 import HoverBuilderPresetJsonSection from './HoverBuilderPresetJsonSection';

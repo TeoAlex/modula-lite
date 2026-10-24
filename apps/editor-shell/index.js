@@ -13,6 +13,7 @@ export { default as SidebarRailNav } from './sidebar/SidebarRailNav';
 export { default as SidebarRailFooter } from './sidebar/SidebarRailFooter';
 export { default as SettingsPanelHeader } from './sidebar/SettingsPanelHeader';
 export { default as ItemEditPanelHeader } from './sidebar/ItemEditPanelHeader';
+export { default as ItemEditCard } from './sidebar/ItemEditCard';
 export {
 	default as CanvasToolbar,
 	focusCanvasToolbarFirstAction,

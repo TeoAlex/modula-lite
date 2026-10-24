@@ -11,6 +11,7 @@ import {
 import { useId, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from 'admin-ui';
+import { ItemEditCard } from 'editor-shell';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
@@ -20,7 +21,6 @@ import {
 	getBoundGallerySummaryFromEditor,
 } from '../../utils/boundGalleryChromePolicy';
 import { getGalleryPreviewReduxStore } from '../../utils/previewReduxStoreRef';
-import ItemEditCard from './ItemEditCard';
 import ItemEditTipToggleRow from './ItemEditTipToggleRow';
 
 /**

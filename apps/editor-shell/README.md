@@ -16,7 +16,7 @@ status bar.
 | Import                | Contents                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `editor-shell`        | Components, the appearance provider/hook, `useModalEscapeKey`, plus everything in `logic` |
-| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout, headless and single-row dependents, section keys, Setting search (index, matching, row anchors, control ids), the editor history stack, post status contract, appearance storage, desktop breakpoint |
+| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout, headless and single-row dependents, section keys, Setting search (index, matching, row anchors, control ids), the item edit pager, the editor history stack, post status contract, appearance storage, desktop breakpoint |
 | `editor-shell/styles` | SCSS partials (import individually, see below)                                            |
 
 Deep paths are internal. JSDoc may name a component's typedefs by its file
@@ -32,7 +32,8 @@ only the entries above.
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
 | `SidebarRailNav`            | visible categories, rail labels (the footer is the appearance menu)                      |
 | `SettingsPanelHeader`       | titles, optional help (nested screens, Sort panel), actions, unavailable copy |
-| `ItemEditPanelHeader` | item edit panels (image, content block): "Back to settings", the item's place, previous/next |
+| `ItemEditPanelHeader` | item edit panels (image, content block, album member): "Back to settings", the item's place, previous/next; `getItemEditPager(items, open)` gives the place and the wrapping neighbours in canvas order |
+| `ItemEditCard`              | one bordered card of an item edit panel: optional title, rows; styled by `_item-edit-panel.scss` with the file card (thumbnail, name, meta, button grid) and the stacked field |
 | `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers; `focusCanvasToolbarFirstAction(control)` moves focus to the first action (Done selecting) before a control that goes with the selection disappears or turns disabled |
 | `CanvasToolbarActionButton` | icon, label, handler; other props go to the button (a `Popover` trigger's props)         |
 | `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
@@ -126,7 +127,11 @@ media picker parts; `MediaPicker.jsx` imports it (as `GalleryModal` imports
 rely on outranking them by order. `_selection-grid.scss` styles `SelectionGrid`
 on the canvas stage, outside the admin-ui scope, so its colours are the
 stage's own values, the same in both appearances; each editor imports it with
-its preview chrome.
+its preview chrome. `_item-edit-panel.scss` styles the item edit panels
+(`ItemEditCard`, the file card, the stacked field, the panel's 3px buttons)
+under the gallery's `modula-gallery-item-edit-panel` block, where the classes
+started; the Albums member panel adds that class to its root. Its side column
+rows are `column-admin-rows` (`_settings-panel-rows.scss`).
 
 The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
 `AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the

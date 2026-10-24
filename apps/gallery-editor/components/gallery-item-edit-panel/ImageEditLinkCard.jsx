@@ -11,8 +11,8 @@ import {
 	TextInput,
 	Toggle,
 } from 'admin-ui';
+import { ItemEditCard } from 'editor-shell';
 import { isWpTruthy } from '../../logic/wpTruthy';
-import ItemEditCard from './ItemEditCard';
 
 const CLICK_INHERIT = 'inherit';
 const CLICK_CUSTOM = 'custom';

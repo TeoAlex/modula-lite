@@ -1,7 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from 'admin-ui';
-import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
+import { ItemEditCard } from 'editor-shell';
 import HoverBuilderPresetJsonModal from './HoverBuilderPresetJsonModal';
 
 /**

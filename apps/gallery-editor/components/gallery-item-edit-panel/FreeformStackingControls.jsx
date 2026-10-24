@@ -1,6 +1,7 @@
 /** Freeform paint order uses the same sidebar actions and settings history as item editing. */
 import { __ } from '@wordpress/i18n';
 import { Button } from 'admin-ui';
+import { ItemEditCard } from 'editor-shell';
 import {
 	changeFreeformStacking,
 	freeformOccurrenceIds,
@@ -14,7 +15,6 @@ import {
 	FREEFORM_STACKING_STEPS,
 	commitFreeformStacking,
 } from '../../utils/freeformStacking';
-import ItemEditCard from './ItemEditCard';
 
 export default function FreeformStackingControls({ storeIndex }) {
 	const { form, undoRedo } = useGallerySettingsFormBundle();

@@ -30,6 +30,7 @@ export {
 	tokenizeQuery,
 } from './sidebar/settingSearchText';
 export { findSettingRow, settingAnchorProps } from './sidebar/settingAnchor';
+export { getItemEditPager } from './sidebar/itemEditPager';
 export { fieldControlId } from './fields/fieldControlId';
 export {
 	createEditorHistory,

@@ -13,7 +13,7 @@ import {
 } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from 'admin-ui';
-import { ItemEditPanelHeader } from 'editor-shell';
+import { ItemEditCard, ItemEditPanelHeader } from 'editor-shell';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { useGalleryPreviewAdminActionsOptional } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
@@ -30,7 +30,6 @@ import { snapshotCaptionFromImageMetadataEditor } from '../../utils/galleryItemE
 import { CONTENT_BLOCK_MODAL_SECTIONS } from '../../constants/contentBlockModalSections';
 import ContentBlockEditSectionContent from '../gallery-item-edit-modal/ContentBlockEditSectionContent';
 import FreeformStackingControls from './FreeformStackingControls';
-import ItemEditCard from './ItemEditCard';
 import { removeAfterFlush, useItemEditPager } from './useItemEditPager';
 
 /**

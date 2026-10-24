@@ -18,8 +18,11 @@ import { __, sprintf } from '@wordpress/i18n';
 import Cropper from 'react-easy-crop';
 import { useSelector, useStore } from 'react-redux';
 import { Button, Notice } from 'admin-ui';
-import { SettingsPanelHeader, useTakeoverSaveStatus } from 'editor-shell';
-import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
+import {
+	ItemEditCard,
+	SettingsPanelHeader,
+	useTakeoverSaveStatus,
+} from 'editor-shell';
 import ItemEditTipToggleRow from '../gallery-item-edit-panel/ItemEditTipToggleRow';
 import { useFocusPointMutations } from '../../hooks/useFocusPointMutations';
 import { FOCUS_MATCH_LAYOUT_SESSION_KEY } from '../../utils/getFocusModalCropHints';

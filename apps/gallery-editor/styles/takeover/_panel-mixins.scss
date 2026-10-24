@@ -1,32 +1,4 @@
-// The slider row parts come from the editor shell, which the Albums
-// editor's panel reads too.
-@forward '../../../editor-shell/styles/settings-panel-rows' show panel-slider-parts;
-@use '../variables' as *;
-
-// Rules the settings panel shares with the editor's side columns (the item
-// edit panel, the hover builder). Mixins only: this file emits no CSS.
-
-// admin-ui rows and buttons in a side column's cards (canvas "Edit image"):
-// 52px rows, 16px sides, no dividers, the panel's 14px label, 32px buttons,
-// 10px under a row's help.
-// Include it inside the column's admin-ui scope, which declares its own
-// defaults.
-@mixin column-admin-rows {
-	--modula-admin-row-min-height: 52px;
-	--modula-admin-row-padding-x: #{$mod-se-gut};
-	--modula-admin-row-padding-y: 0;
-	--modula-admin-row-gap: #{$mod-space-10};
-	--modula-admin-button-height: 32px;
-
-	.modula-admin-row + .modula-admin-row::before {
-		display: none;
-	}
-
-	.modula-admin-row__label {
-		font-size: var(--modula-admin-text-control);
-	}
-
-	.modula-admin-row__help {
-		padding-bottom: $mod-space-10;
-	}
-}
+// Mixins the settings panel shares with the editor's side columns (the item
+// edit panel, the hover builder). They live in the editor shell, which the
+// Albums editor's panels read too; this file only forwards them.
+@forward '../../../editor-shell/styles/settings-panel-rows' show panel-slider-parts, column-admin-rows;

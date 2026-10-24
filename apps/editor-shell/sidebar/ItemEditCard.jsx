@@ -1,8 +1,9 @@
 /**
  * One bordered group of an item edit panel (canvas "Edit image"): the file,
- * the text, the link, the filters… The hover builder column uses the same
- * cards for its layer, linking, motion and JSON groups, and Sort & order
- * for New images and Sort by.
+ * the text, the link, the filters… The gallery's hover builder column uses
+ * the same cards for its layer, linking, motion and JSON groups, Sort & order
+ * for New images and Sort by, and the Albums editor for its member panel.
+ * Styled by `editor-shell/styles/_item-edit-panel.scss`.
  */
 
 /**

@@ -1,6 +1,7 @@
 /**
  * Prev/next navigation helpers for the unified gallery item edit modal.
  */
+import { getItemEditPager } from 'editor-shell/logic';
 import {
 	isContentBlockGalleryItemRow,
 	isEmbeddedGalleryItemRow,
@@ -61,17 +62,15 @@ export function getEditableGalleryItemIndices(reduxItems) {
  */
 export function getGalleryItemEditPager(reduxItems, storeIndex) {
 	const indices = getEditableGalleryItemIndices(reduxItems);
-	const at = indices.indexOf(storeIndex);
-	if (at < 0) {
+	const pager = getItemEditPager(indices, storeIndex);
+	if (!pager) {
 		return null;
 	}
-	const total = indices.length;
-	const hasNeighbours = total > 1;
 	return {
-		position: at + 1,
-		total,
-		previousIndex: hasNeighbours ? indices[(at - 1 + total) % total] : null,
-		nextIndex: hasNeighbours ? indices[(at + 1) % total] : null,
+		position: pager.position,
+		total: pager.total,
+		previousIndex: pager.previous,
+		nextIndex: pager.next,
 		onlyImages: indices.every(
 			(index) => getGalleryItemEditKind(reduxItems[index]) === 'image'
 		),

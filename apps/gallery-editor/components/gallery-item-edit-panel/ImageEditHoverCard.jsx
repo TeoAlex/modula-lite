@@ -5,9 +5,9 @@
 import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { SettingsRow } from 'admin-ui';
+import { ItemEditCard } from 'editor-shell';
 import ItemHoverPresetSelect from '../hover-effect-builder/ItemHoverPresetSelect';
 import { ITEM_HOVER_PRESET_KEY } from '../../utils/galleryItemFields';
-import ItemEditCard from './ItemEditCard';
 
 /**
  * @param {Object} props
