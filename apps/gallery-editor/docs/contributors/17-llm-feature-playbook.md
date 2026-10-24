@@ -83,7 +83,7 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 ### Style a new takeover surface for both appearances
 
 1. Read [23-style-guide.md](./23-style-guide.md) for scales, semantic `--mod-se-*` roles, radius, and component contracts.
-2. For controls (button, toggle, range, segmented, text, row): `import { … } from 'admin-ui'` inside `AdminUiScope` — see [`apps/admin-ui/README.md`](../../../admin-ui/README.md). Selects are the panel's menu select (`components/field/SelectMenuControl.jsx`). Do not add new `@wordpress/components` ToggleControl/RangeControl/Button for those roles.
+2. For controls (button, toggle, range, segmented, text, row): `import { … } from 'admin-ui'` inside `AdminUiScope` — see [`apps/admin-ui/README.md`](../../../admin-ui/README.md). Selects are the panel's menu select (`SelectMenuControl` from `editor-shell`). Do not add new `@wordpress/components` ToggleControl/RangeControl/Button for those roles.
 3. Inside `AdminUiScope` use `var(--modula-admin-*)`; use `var(--mod-se-*)` only for what renders outside a scope (canvas, stage, shell chrome) — see [19-appearance-light-dark.md](./19-appearance-light-dark.md) / `editor-shell/styles/_appearance-vars.scss`. There is no blue accent (ink instead, [ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md)); never use WP admin theme colour.
 4. If WP `@wordpress/components` need overrides (legacy), scope dark rules under `[data-appearance='dark']` and add light rules under `[data-appearance='light']`.
 5. Portaled UI (modals): modifier class + duplicate token block on the portal root, not descendant selectors from `__app`.

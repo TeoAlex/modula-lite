@@ -4,10 +4,10 @@
 
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect } from '@wordpress/element';
+import { SelectMenuControl } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { isNil } from '../../logic/isNil';
 import { ControlHelp, describedByHelp } from './kinds/ControlHelp';
-import SelectMenuControl from './SelectMenuControl';
 
 /** Prefix for select `value` rows (persisted setting stays plain name or "All"). */
 const DEFAULT_ACTIVE_FILTER_ROW_PREFIX = '__mbr:';

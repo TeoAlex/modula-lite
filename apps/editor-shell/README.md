@@ -19,7 +19,9 @@ status bar.
 | `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout and headless dependents, post status contract, appearance storage, desktop breakpoint |
 | `editor-shell/styles` | SCSS partials (import individually, see below)                                            |
 
-Deep paths are internal.
+Deep paths are internal. JSDoc may name a component's typedefs by its file
+(`import('editor-shell/fields/SelectMenuControl').SelectMenuGroup`); code imports
+only the entries above.
 
 ## Components and their inputs
 
@@ -36,6 +38,7 @@ Deep paths are internal.
 | `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
 | `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or a custom body |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
+| `SelectMenuControl`         | the settings panel's menu select: setting label, value, option groups (icon, lock badge, description), change handler, help id; `classBlock` (default `modula-settings-editor`) names its classes, styled by the `select-menu` mixin |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
 | `AdminUiScope`, `AdminUiScopeBoundary` | children; see "admin-ui scopes" below                                         |
 | `GalleryModal` (+ `GalleryModalHeader`/`Body`/`Footer`) | open state, close handler, size, title, header/footer slots; portals to `document.body` with the current appearance (light/dark tokens) |
@@ -72,7 +75,9 @@ stay with the owning editor. The gallery editor imports each partial where its
 predecessor sat in `styles/takeover.scss` and `styles/takeover/_preview-critical.scss`,
 so cascade order is unchanged. `_variables.scss` forwards spacing, radii and
 `_theme.scss` tokens. The Albums editor uses these partials, tokens and mixins
-directly and keeps no copies.
+directly and keeps no copies. Mixin-only partials (`_settings-panel-rows.scss`,
+`_select-menu.scss`) emit no CSS; each editor includes them under its own class
+block.
 
 The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
 `AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the

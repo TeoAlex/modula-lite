@@ -8,6 +8,7 @@
 import { useEffect, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { PlanBadge } from 'admin-ui';
+import { SelectMenuControl } from 'editor-shell';
 import { requestEntranceReplay } from 'gallery-shared/preview';
 import { getMotionChoiceLabel } from '../../../data/animationCatalog';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
@@ -16,7 +17,6 @@ import {
 	entranceToReplay,
 	getMotionChoiceOptions,
 } from '../../../logic/motionChoice';
-import SelectMenuControl from '../SelectMenuControl';
 import { ControlHelp, describedByHelp } from './ControlHelp';
 
 /** A highlighted Entrance option plays once the pointer rests on it (the design's peek delay). */

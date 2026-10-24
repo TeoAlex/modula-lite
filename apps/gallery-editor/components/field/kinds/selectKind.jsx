@@ -4,6 +4,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { PlanBadge } from 'admin-ui';
+import { SelectMenuControl } from 'editor-shell';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
 import { useOpenLiteUpsell } from '../../../context/LiteUpsellContext';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
@@ -13,7 +14,6 @@ import {
 } from '../../../logic/liteUpsell';
 import { gateLockHint, resolveProGateLock } from '../../../logic/proGateLock';
 import { isNil } from '../../../logic/isNil';
-import SelectMenuControl from '../SelectMenuControl';
 import { ControlHelp, describedByHelp } from './ControlHelp';
 
 /**
@@ -36,8 +36,8 @@ function selectListLabel(field, control) {
  * Lite: the options its plan locks move to a "Needs PRO" group at the end,
  * marked PRO and choosable, so choosing one can open the upsell.
  *
- * @param {import('../SelectMenuControl').SelectMenuGroup[]} groups
- * @return {{ groups: import('../SelectMenuControl').SelectMenuGroup[], locked: Map<string, import('../SelectMenuControl').SelectMenuOption> }|null} The regrouped menu and its locked options; null when none is locked.
+ * @param {import('editor-shell/fields/SelectMenuControl').SelectMenuGroup[]} groups
+ * @return {{ groups: import('editor-shell/fields/SelectMenuControl').SelectMenuGroup[], locked: Map<string, import('editor-shell/fields/SelectMenuControl').SelectMenuOption> }|null} The regrouped menu and its locked options; null when none is locked.
  */
 function splitNeedsProOptions(groups) {
 	const locked = new Map();

@@ -4,14 +4,14 @@
  * Hover effect row locks them.
  */
 import { __ } from '@wordpress/i18n';
-import SelectMenuControl from '../field/SelectMenuControl';
+import { SelectMenuControl } from 'editor-shell';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { isHoverPresetLocked } from '../../utils/hoverBuilderEntitlements';
 import { HOVER_BUILDER_PRESETS } from './hoverBuilderPresets';
 
 /**
  * @param {Record<string, unknown>} editorConfig
- * @return {import('../field/SelectMenuControl').SelectMenuOption[]} Options; '' follows the gallery.
+ * @return {import('editor-shell/fields/SelectMenuControl').SelectMenuOption[]} Options; '' follows the gallery.
  */
 function itemHoverPresetOptions(editorConfig) {
 	return [

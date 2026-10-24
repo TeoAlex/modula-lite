@@ -1,8 +1,8 @@
 import { TEMPLATE_DEFINITIONS } from 'gallery-shared/preview';
 import { __ } from '@wordpress/i18n';
+import { SelectMenuControl } from 'editor-shell';
 import { getModulaSettingsEditorConfig } from '../../../config/modulaSettingsEditorConfig';
 import { gateLockHint, resolveProGateLock } from '../../../logic/proGateLock';
-import SelectMenuControl from '../SelectMenuControl';
 import { TemplateLayoutPreviewIcon } from '../TemplateLayoutPreviewIcon';
 import { ControlHelp } from './ControlHelp';
 
@@ -51,7 +51,7 @@ export function renderTemplateLayoutSelectKind({
 		}
 	}
 
-	/** @type {import('../SelectMenuControl').SelectMenuGroup[]} */
+	/** @type {import('editor-shell/fields/SelectMenuControl').SelectMenuGroup[]} */
 	const groups = [];
 	if (liteOptions.length) {
 		groups.push({

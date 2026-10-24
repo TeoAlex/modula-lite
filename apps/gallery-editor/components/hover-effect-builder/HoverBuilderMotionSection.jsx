@@ -1,8 +1,8 @@
 import { useId } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Chip, Range, SettingsRow } from 'admin-ui';
+import { SelectMenuControl } from 'editor-shell';
 import ItemEditCard from '../gallery-item-edit-panel/ItemEditCard';
-import SelectMenuControl from '../field/SelectMenuControl';
 import { getAnimationPrimitives } from '../../data/animationCatalog';
 import { FieldValidationError } from './FieldValidationError';
 
