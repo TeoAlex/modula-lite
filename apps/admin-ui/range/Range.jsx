@@ -10,20 +10,21 @@ import { UnitSelect } from '../field/UnitSelect';
  * unit menu (px, %, em…). Changing the unit only reports it; converting the
  * value and the range for the new unit is the caller's rule.
  *
- * @param {Object}   props
- * @param {number}   props.value
- * @param {Function} props.onChange             Receives the number.
- * @param {number}   props.min
- * @param {number}   props.max
- * @param {number}   [props.step=1]
- * @param {string}   [props.unit]               Shown after the value and in `aria-valuetext`.
- * @param {string[]} [props.units]              Units to choose from; shows the unit box.
- * @param {Function} [props.onUnitChange]       Receives the chosen unit.
- * @param {string}   [props.unitLabel]          Name of the unit menu ("Margin unit"); required with `units`.
- * @param {boolean}  [props.disabled]
- * @param {string}   [props.id]
- * @param {string}   [props.className]
- * @param {string}   [props.'aria-describedby']
+ * @param {Object}        props
+ * @param {number}        props.value
+ * @param {Function}      props.onChange             Receives the number.
+ * @param {number}        props.min
+ * @param {number}        props.max
+ * @param {number}        [props.step=1]
+ * @param {string}        [props.unit]               Shown after the value and in `aria-valuetext`.
+ * @param {string|number} [props.readout]            Read out in place of `value` ("All" for 0, or a stored value past the slider's end); the unit still follows it.
+ * @param {string[]}      [props.units]              Units to choose from; shows the unit box.
+ * @param {Function}      [props.onUnitChange]       Receives the chosen unit.
+ * @param {string}        [props.unitLabel]          Name of the unit menu ("Margin unit"); required with `units`.
+ * @param {boolean}       [props.disabled]
+ * @param {string}        [props.id]
+ * @param {string}        [props.className]
+ * @param {string}        [props.'aria-describedby']
  */
 export function Range({
 	value,
@@ -32,6 +33,7 @@ export function Range({
 	max,
 	step = 1,
 	unit = '',
+	readout = value,
 	units = [],
 	onUnitChange,
 	unitLabel = '',
@@ -40,10 +42,13 @@ export function Range({
 	className = '',
 	...rest
 }) {
-	const readout = unit ? `${value} ${unit}` : String(value);
+	const valueText = unit ? `${readout} ${unit}` : String(readout);
 	const hasUnitBox = units.length > 0;
 	// The filled part of the track, for the design's two-tone track.
-	const filled = max > min ? ((value - min) / (max - min)) * 100 : 0;
+	const filled =
+		max > min
+			? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
+			: 0;
 
 	return (
 		<span
@@ -64,14 +69,14 @@ export function Range({
 				step={step}
 				value={value}
 				disabled={disabled}
-				aria-valuetext={readout}
+				aria-valuetext={valueText}
 				style={{ '--modula-admin-range-filled': `${filled}%` }}
 				onChange={(event) => onChange?.(Number(event.target.value))}
 				{...rest}
 			/>
 			{hasUnitBox ? (
 				<span className="modula-admin-range__box">
-					<span aria-hidden="true">{value}</span>
+					<span aria-hidden="true">{readout}</span>
 					<UnitSelect
 						units={units}
 						value={unit}
@@ -83,7 +88,7 @@ export function Range({
 			) : (
 				// The unit is a styling hook for hosts; the readout's text is unchanged.
 				<span className="modula-admin-range__value" aria-hidden="true">
-					{value}
+					{readout}
 					{unit ? (
 						<>
 							{' '}

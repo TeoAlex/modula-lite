@@ -2,7 +2,7 @@
  * Single schema field bound to TanStack Form via dotted name (group.key).
  */
 
-import { AdminUiScope } from 'editor-shell';
+import { AdminUiScope, fieldRowLayout, hostRowReset } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { validateFieldValue } from '../../logic/validateFieldValue';
 import { resolveFieldRowLabel } from '../../logic/fieldRowLabel';
@@ -11,7 +11,6 @@ import { useGalleryTypeChangeContext } from '../../context/GalleryTypeChangeCont
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import FieldControl from '../field/FieldControl';
 import { fieldControlId } from '../field/fieldControlId';
-import { fieldRowLayout } from '../field/fieldRowLayout';
 import EditorUpsellBlurb from '../upsell/EditorUpsellBlurb';
 import GalleryTypeChangeConfirmModal from '../modals/GalleryTypeChangeConfirmModal';
 import FieldHelpInfoTip from './FieldHelpInfoTip';
@@ -31,7 +30,6 @@ import {
 	resetSettingsFieldValue,
 } from '../../logic/settingsFieldDefault';
 import { isEditorDisabledWhen } from '../../logic/fieldVisibility';
-import { hostRowReset } from '../../logic/settingsPanelSections';
 
 /**
  * @param {Object}                                     props

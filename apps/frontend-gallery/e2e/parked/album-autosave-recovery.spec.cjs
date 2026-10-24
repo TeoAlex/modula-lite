@@ -104,7 +104,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await columnsControl.click();
 		await page
 			.getByRole('option', {
-				name: 'Six columns (6)',
+				name: '6 columns',
 				exact: true,
 			})
 			.click();
@@ -290,7 +290,7 @@ function membersResponse(page, albumId, status = 200) {
 function gutterControl(page) {
 	const shell = page.locator('.modula-album-takeover__shell');
 	return shell
-		.getByText('Space between images', { exact: true })
+		.getByText('Spacing', { exact: true })
 		.locator(
 			'xpath=ancestor::*[.//input[@type="number"]][1]//input[@type="number"]'
 		)

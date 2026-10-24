@@ -10,13 +10,12 @@
 // load; nothing here writes.
 jest.mock('gallery-shared/preview', () => ({}));
 
+import { findHeadlessDependents, hostRowReset } from 'editor-shell/logic';
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import {
 	buildSectionKey,
 	collectSectionResetFields,
-	findHeadlessDependents,
 	groupSectionItems,
-	hostRowReset,
 	isSectionLocked,
 	isSectionOpen,
 	sectionReset,

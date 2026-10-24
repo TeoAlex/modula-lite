@@ -10,8 +10,9 @@
  * - `column`: label above a control that needs the panel's width
  *   (segmented, text areas, lists, pickers).
  *
- * Hub rows, section rows and per-device rows all read this one table, so
- * every category changes together.
+ * Hub rows, section rows and per-device rows all read this one table, in the
+ * gallery editor and the Albums editor, so every category of both changes
+ * together. A kind only one editor has still names its layout here.
  *
  * @typedef {'row'|'slider'|'column'} FieldRowLayout
  */

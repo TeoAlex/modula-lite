@@ -91,9 +91,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 					response.request().method() !== 'GET' &&
 					response.status() === 200
 			);
-			await page
-				.getByRole('switch', { name: /Custom responsiveness/ })
-				.click();
+			await page.getByRole('switch', { name: /^Responsive$/ }).click();
 			await settingsSaved;
 			await page.waitForLoadState('networkidle');
 			await expect(page.locator(saveStatus)).toHaveText(TITLE_FAILURE);

@@ -3,10 +3,10 @@
  * help in the ⓘ tip, and the type control (with its change confirm), laid
  * out by the shared row rule.
  */
+import { fieldRowLayout } from 'editor-shell';
 import HubV2FieldControl from '../HubV2FieldControl';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { resolveHubV2FieldLabel } from '../../../constants/sidebarV2Meta';
-import { fieldRowLayout } from '../../field/fieldRowLayout';
 import FieldHelpInfoTip from '../../schema/FieldHelpInfoTip';
 import { getGalleryTypeSelectHelp } from './galleryTypeSelectHelp';
 

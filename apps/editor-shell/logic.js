@@ -3,6 +3,16 @@
  */
 export { createHubSectionVisibility } from './sidebar/hubSectionVisibility';
 export { collectSettingHomes } from './sidebar/settingsStructureHomes';
+export {
+	DEVICE_ROW_LAYOUT,
+	FIELD_ROW_LAYOUTS,
+	fieldRowLayout,
+} from './sidebar/fieldRowLayout';
+export {
+	findHeadlessDependents,
+	hostRowReset,
+	isDependentsSection,
+} from './sidebar/settingsPanelDependents';
 export * from './top-bar/editorPostDocument';
 export * from './save-status/saveStatusModel';
 export * from './save-status/restPostStatus';

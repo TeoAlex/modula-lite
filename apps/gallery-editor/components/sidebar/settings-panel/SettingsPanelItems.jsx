@@ -6,6 +6,7 @@
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { Accordion, AccordionSection, PlanBadge, SubgroupIcon } from 'admin-ui';
+import { findHeadlessDependents, isDependentsSection } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { useSettingsPanelSections } from '../../../context/SettingsPanelSectionsContext';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
@@ -16,9 +17,7 @@ import {
 import {
 	buildSectionKey,
 	collectSectionResetFields,
-	findHeadlessDependents,
 	groupSectionItems,
-	isDependentsSection,
 	isSectionLocked,
 	isSectionOpen,
 	resolveSectionTitle,
@@ -56,7 +55,7 @@ import SettingsPanelLiteLock from './SettingsPanelLiteLock';
  */
 
 /**
- * @typedef {import('../../../logic/settingsPanelSections').ResetState} ResetState
+ * @typedef {import('editor-shell/logic').ResetState} ResetState
  */
 
 /**

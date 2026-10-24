@@ -6,9 +6,8 @@
 
 import { __ } from '@wordpress/i18n';
 import { Toggle } from 'admin-ui';
-import { AdminUiScope } from 'editor-shell';
+import { AdminUiScope, FIELD_ROW_LAYOUTS } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
-import { FIELD_ROW_LAYOUTS } from '../field/fieldRowLayout';
 import {
 	isZoomOnHoverEnabled,
 	nextCardTreatmentForZoomOnHoverToggle,

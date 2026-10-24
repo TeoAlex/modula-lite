@@ -1,27 +1,13 @@
 /**
  * Seam: the one row layout rule of the settings panel (editor redesign
- * ticket 20). The canvas draws a setting as a row (label left, control
- * right), a column (label above) or a slider (label, device switch and
- * value box on one line, the slider under them).
+ * ticket 20), shared by the gallery editor and the Albums editor. The canvas
+ * draws a setting as a row (label left, control right), a column (label
+ * above) or a slider (label, device switch and value box on one line, the
+ * slider under them). Each editor checks that its own control kinds all
+ * name a layout (gallery `fieldKindMapping.test.js`, Albums
+ * `fieldKindRowLayout.test.js`).
  */
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import { FIELD_ROW_LAYOUTS, fieldRowLayout } from './fieldRowLayout';
-
-/**
- * @return {string[]} Kinds of the control table, read from its source.
- */
-function controlKinds() {
-	const source = readFileSync(
-		join(__dirname, 'fieldControlKinds.js'),
-		'utf8'
-	);
-	const body = source.match(
-		/const FIELD_CONTROL_RENDERERS = \{\n([\s\S]*?)\n\};/
-	);
-
-	return [...body[1].matchAll(/^\t(\w+):/gm)].map((match) => match[1]);
-}
+import { fieldRowLayout } from './fieldRowLayout';
 
 /**
  * @param {string} kind
@@ -30,15 +16,6 @@ function controlKinds() {
 const fieldOfKind = (kind) => ({ control: { kind } });
 
 describe('field row layout', () => {
-	test('names a layout for every control kind', () => {
-		const missing = controlKinds().filter(
-			(kind) =>
-				!Object.prototype.hasOwnProperty.call(FIELD_ROW_LAYOUTS, kind)
-		);
-
-		expect(missing).toEqual([]);
-	});
-
 	test.each([
 		'toggle',
 		'toggleWithNested',

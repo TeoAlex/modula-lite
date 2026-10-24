@@ -4,7 +4,7 @@
  * out by the shared row rule (`fieldRowLayout`). The toggle, select,
  * segmented, colour and position rows only choose how a change is written.
  */
-import { AdminUiScope } from 'editor-shell';
+import { AdminUiScope, fieldRowLayout, hostRowReset } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
 import { validateFieldValue } from '../../../logic/validateFieldValue';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
@@ -14,10 +14,8 @@ import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
 } from '../../../logic/settingsFieldDefault';
-import { hostRowReset } from '../../../logic/settingsPanelSections';
 import FieldControl from '../../field/FieldControl';
 import { fieldControlId } from '../../field/fieldControlId';
-import { fieldRowLayout } from '../../field/fieldRowLayout';
 import EditorUpsellBlurb from '../../upsell/EditorUpsellBlurb';
 import FieldHelpInfoTip from '../../schema/FieldHelpInfoTip';
 import SchemaFieldDirtyChrome from '../../schema/SchemaFieldDirtyChrome';
@@ -29,7 +27,7 @@ import SchemaFieldDirtyChrome from '../../schema/SchemaFieldDirtyChrome';
 const asStored = (value) => value;
 
 /**
- * @typedef {import('../../../logic/settingsPanelSections').ResetState} ResetState
+ * @typedef {import('editor-shell/logic').ResetState} ResetState
  */
 
 /**

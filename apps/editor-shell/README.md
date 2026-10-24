@@ -16,7 +16,7 @@ status bar.
 | Import                | Contents                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `editor-shell`        | Components, the appearance provider/hook, `useModalEscapeKey`, plus everything in `logic` |
-| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, post status contract, appearance storage, desktop breakpoint |
+| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout and headless dependents, post status contract, appearance storage, desktop breakpoint |
 | `editor-shell/styles` | SCSS partials (import individually, see below)                                            |
 
 Deep paths are internal.
@@ -55,6 +55,14 @@ same owner succeeds with no newer edits for it, other owners never clear it, and
 `collectSettingHomes` maps each stored setting to where the structure places it
 (`getDrillPaths`, `isStoredPath`, optional `storedPathsOf`); each editor's
 structure test checks that every stored key has one home.
+
+`fieldRowLayout` is the settings panel's one row rule: each control kind is a
+row (label left, control right), a slider (label, device switch and value box
+on one line, slider under them) or a column (label above). `DEVICE_ROW_LAYOUT`
+is the per-device row's. Each editor's kind mapping test checks that its
+control kinds all name a layout. `findHeadlessDependents` and `hostRowReset`
+draw a `headless` dependents drill (no header) under its host field, whose
+row reset covers the box; `isDependentsSection` tells a `nestedUnder` drill.
 
 ## Styles
 

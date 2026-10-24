@@ -6,6 +6,7 @@
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { FIELD_ROW_LAYOUTS } from 'editor-shell/logic';
 import formSchema from '../../generated/modula-settings-form-schema';
 import {
 	describeUnknownFieldKind,
@@ -70,6 +71,17 @@ describe('field kind mapping', () => {
 	test('maps the kinds the editor adds after codegen', () => {
 		// enrichFormFields/patches/templateLayout.js sets this kind.
 		expect(controlKinds).toContain('templateLayoutSelect');
+	});
+
+	// The shared row rule (editor-shell `fieldRowLayout`) lays out every
+	// control kind; a kind it does not know falls back to a column.
+	test('names a row layout for every control kind', () => {
+		const missing = controlKinds.filter(
+			(kind) =>
+				!Object.prototype.hasOwnProperty.call(FIELD_ROW_LAYOUTS, kind)
+		);
+
+		expect(missing).toEqual([]);
 	});
 });
 

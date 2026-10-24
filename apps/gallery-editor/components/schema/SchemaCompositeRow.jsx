@@ -4,13 +4,12 @@
 
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { AdminUiScope } from 'editor-shell';
+import { AdminUiScope, DEVICE_ROW_LAYOUT } from 'editor-shell';
 import { getGroupKeyFromGroupedPath } from '../../data/formSchema';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { getByPath } from '../../logic/getByPath';
 import { resetSettingsFieldValue } from '../../logic/settingsFieldDefault';
 import DeviceSwitch, { deviceLabel } from '../field/DeviceSwitch';
-import { DEVICE_ROW_LAYOUT } from '../field/fieldRowLayout';
 import SchemaFieldRow from './SchemaFieldRow';
 import SchemaFieldDirtyChrome from './SchemaFieldDirtyChrome';
 
