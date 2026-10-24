@@ -62,11 +62,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await page
 			.getByRole('button', { name: 'Open Layout settings' })
 			.click();
-		await page
-			.locator('.modula-album-takeover__shell')
-			.getByRole('button', { name: /^Album layout/ })
-			.first()
-			.click();
 		const gutterInput = gutterControl(page);
 		await expect(gutterInput).toBeVisible({ timeout: 15000 });
 		const startingGutter = Number(await gutterInput.inputValue());
@@ -132,11 +127,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await page
 			.getByRole('button', { name: 'Open Layout settings' })
 			.click();
-		await page
-			.locator('.modula-album-takeover__shell')
-			.getByRole('button', { name: /^Album layout/ })
-			.first()
-			.click();
 		await expect(gutterControl(page)).toHaveValue(String(rejectedGutter), {
 			timeout: 15000,
 		});
@@ -183,11 +173,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 
 		await page
 			.getByRole('button', { name: 'Open Layout settings' })
-			.click();
-		await page
-			.locator('.modula-album-takeover__shell')
-			.getByRole('button', { name: /^Album layout/ })
-			.first()
 			.click();
 		const membersGutter = gutterControl(page);
 		await expect(membersGutter).toBeVisible({ timeout: 15000 });

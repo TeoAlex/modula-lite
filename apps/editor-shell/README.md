@@ -52,6 +52,9 @@ same owner succeeds with no newer edits for it, other owners never clear it, and
 
 `createHubSectionVisibility` binds the shared hub rules to an editor schema
 (`evaluateWhen`, `isFieldVisible`, `getFieldByGroupedPath`, `getDrillPaths`).
+`collectSettingHomes` maps each stored setting to where the structure places it
+(`getDrillPaths`, `isStoredPath`, optional `storedPathsOf`); each editor's
+structure test checks that every stored key has one home.
 
 ## Styles
 

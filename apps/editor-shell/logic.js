@@ -2,6 +2,7 @@
  * Shared takeover editor shell — pure rules (no React), safe for node tests.
  */
 export { createHubSectionVisibility } from './sidebar/hubSectionVisibility';
+export { collectSettingHomes } from './sidebar/settingsStructureHomes';
 export * from './top-bar/editorPostDocument';
 export * from './save-status/saveStatusModel';
 export * from './save-status/restPostStatus';
