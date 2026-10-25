@@ -158,6 +158,20 @@ owned by that editor. The spec checks that the editor still edits both albums
 after the migration. A `modula_roles` save through the Settings REST route
 that turns off "Edit Others Albums" then takes away only that access: the
 editor's own album and gallery access stay unchanged.
+Use `--spec album-visitor.spec.cjs` (Compatible Pro only) for Pro's Album
+visitor frontend, which is active here while the other album specs stay
+parked. The seed adds two galleries and albums of its own: a stored Beta Grid
+album, one with the lightbox off, a classic album, a Beta album with the
+rollout gate off, and a filter-only Beta album. Pro's
+`modula_album_visitor_frontend` gate defaults to off; the visitor fixture turns
+it on only for the run's albums that carry `_modula_e2e_album_visitor_frontend`,
+and turns `modula_album_takeover_ui` on only while the run's page with
+`_modula_e2e_album_takeover_ui` renders. The spec checks, as an anonymous
+visitor, which albums render with the new frontend and which keep the classic
+album, the Grid columns, gutter, covers and titles, a gallery member opening its
+own images in the lightbox, and a nested album, custom URL and standalone page
+being followed (the custom URL's request is answered in the browser). Each
+album-frontend ticket extends this spec.
 Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
 popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow
 keys, Escape back to the button (also with Select multiple on or an image

@@ -2125,6 +2125,84 @@ $albums = array(
 	),
 );
 
+// Album visitor frontend (Pro album-frontend ticket 01). A stored Beta album renders with the new
+// frontend while its rollout gate is on; the visitor fixture turns the gate on for the run's albums
+// that opt in with `_modula_e2e_album_visitor_frontend`, so every other album keeps its renderer.
+$album_visitor_galleries = array();
+foreach ( array( 'beta' => $images, 'classic' => array_slice( $images, 3 ) ) as $kind => $rows ) {
+	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => 'Album visitor ' . $kind . ' gallery' ) );
+	update_post_meta( $id, 'modula-settings', $settings );
+	update_post_meta( $id, 'modula-images', $rows );
+	wp_update_post( array( 'ID' => $id ) );
+	if ( 'beta' === $kind ) {
+		update_post_meta( $id, '_modula_beta', 1 );
+	}
+	$album_visitor_galleries[ $kind ] = $id;
+}
+$album_visitor_custom_url = 'https://example.invalid/album-visitor-custom/';
+// $flags: 'beta' stores `_modula_beta`; 'gate' opts the album in to the rollout gate.
+$album_visitor_album = static function ( $title, array $members, array $flat, array $flags ) use ( $run ) {
+	$meta = array( 'modula-album-galleries' => $members );
+	if ( in_array( 'beta', $flags, true ) ) {
+		$meta['_modula_beta'] = 1;
+	}
+	if ( in_array( 'gate', $flags, true ) ) {
+		$meta['_modula_e2e_album_visitor_frontend'] = $run;
+	}
+	$id = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => $title, 'meta_input' => $meta ) );
+	// After the insert, so the save hooks store no grouped settings: an album Convert left classic.
+	update_post_meta( $id, 'modula-album-settings', array_merge( array( 'album_type' => 'grid', 'merge_items' => '1', 'type' => '3', 'gutter' => 24, 'tablet_gutter' => 24, 'mobile_gutter' => 24 ), $flat ) );
+	return $id;
+};
+$album_visitor_nested_id = $album_visitor_album( 'Album visitor nested', array( array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Nested hills' ) ), array(), array() );
+$album_visitor_pair = array(
+	array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Pair sea' ),
+	array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Pair hills' ),
+);
+$album_visitor_ids = array(
+	'grid'       => $album_visitor_album(
+		'Album visitor grid',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Visitor sea', 'caption' => 'Six images', 'cover' => $attachments[1]['id'] ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Visitor hills' ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Visitor trips' ),
+		),
+		array( 'enable_lightbox' => '1' ),
+		array( 'beta', 'gate' )
+	),
+	'links'      => $album_visitor_album(
+		'Album visitor links',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Visitor custom link', 'customurl' => $album_visitor_custom_url ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Visitor standalone' ),
+		),
+		array( 'enable_lightbox' => '0' ),
+		array( 'beta', 'gate' )
+	),
+	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
+	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
+	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
+);
+// The links album as the Albums editor saves it, with grouped settings; the grid album keeps classic settings only.
+wp_update_post( array( 'ID' => $album_visitor_ids['links'] ) );
+$album_visitor_url = static function ( $id ) {
+	return function_exists( 'modula_album_member_public_url' ) ? modula_album_member_public_url( $id ) : '';
+};
+$albums['visitor'] = array_merge(
+	$album_visitor_ids,
+	array(
+		'customUrl'     => $album_visitor_custom_url,
+		'standaloneUrl' => $album_visitor_url( $album_visitor_galleries['classic'] ),
+		'nestedUrl'     => $album_visitor_url( $album_visitor_nested_id ),
+		'lightboxCount' => count( $images ),
+		'firstImageUrl' => wp_get_original_image_url( $images[0]['id'] ),
+		'cover'         => basename( get_attached_file( $attachments[1]['id'] ), '.jpg' ),
+	)
+);
+$album_visitor_shortcode = static function ( $name ) use ( $album_visitor_ids ) {
+	return '[modula-album id="' . $album_visitor_ids[ $name ] . '"]';
+};
+
 $shortcode = function ( $name ) use ( $galleries ) { return '[modula id="' . $galleries[ $name ]['id'] . '"]'; };
 $contents = array(
 	'visible' => $shortcode( 'visible' ),
@@ -2187,6 +2265,9 @@ $contents = array(
 	'albumBetaSlider' => '[modula-album id="' . $beta_slider_album_id . '"]',
 	'albumBetaApplyPreset' => '[modula-album id="' . $beta_apply_preset_album_id . '"]',
 	'albumBetaApplyPresetProtected' => '[modula-album id="' . $beta_apply_preset_protected_album_id . '"]',
+	'albumVisitorMixed' => '<h2>Beta album</h2>' . $album_visitor_shortcode( 'grid' ) . '<h2>Classic album</h2>' . $album_visitor_shortcode( 'classic' ) . '<h2>Beta album, gate off</h2>' . $album_visitor_shortcode( 'gateOff' ),
+	'albumVisitorLinks' => $album_visitor_shortcode( 'links' ),
+	'albumVisitorTakeover' => $album_visitor_shortcode( 'filterOnly' ),
 );
 $pages = array();
 $page_ids = array();
@@ -2195,4 +2276,6 @@ foreach ( $contents as $name => $content ) {
 	$pages[ $name ] = get_permalink( $id );
 	$page_ids[ $name ] = $id;
 }
+// The Albums editor takeover filter, on only while this page renders (visitor fixture).
+update_post_meta( $page_ids['albumVisitorTakeover'], '_modula_e2e_album_takeover_ui', $run );
 modula_e2e_output( array( 'run' => $run, 'galleries' => $galleries, 'album_id' => $album_id, 'albums' => $albums, 'pages' => $pages, 'page_ids' => $page_ids, 'attachments' => $attachments ) );

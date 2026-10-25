@@ -165,6 +165,42 @@ add_action( 'init', static function () {
 	add_filter( 'pre_transient_modula_pro_license_status', $expired );
 } );
 
+/**
+ * Whether `$post_id` opted in to an album visitor fixture with `$meta_key`, for the locked run.
+ *
+ * @param int    $post_id  Album or page ID.
+ * @param string $meta_key Opt-in meta the seed stores with the run ID.
+ * @return bool
+ */
+function modula_e2e_album_visitor_opted_in( $post_id, $meta_key ) {
+	$lock = get_option( 'modula_wordpress_e2e_lock' );
+	$run  = is_array( $lock ) ? (string) ( $lock['run'] ?? '' ) : '';
+	return '' !== $run && $post_id > 0 && get_post_meta( $post_id, $meta_key, true ) === $run;
+}
+
+// Pro's Album visitor frontend rollout gate, on only for the locked run's albums that opt in
+// (album visitor spec): the site's other albums, Beta or not, keep their renderer.
+add_filter(
+	'modula_album_visitor_frontend',
+	static function ( $enabled, $album_id ) {
+		return $enabled || modula_e2e_album_visitor_opted_in( (int) $album_id, '_modula_e2e_album_visitor_frontend' );
+	},
+	10,
+	2
+);
+
+// The Albums editor takeover filter, on only while the locked run's page that opts in renders,
+// so an album that is Beta through the filter alone is shown to visitors there.
+add_filter(
+	'modula_album_takeover_ui',
+	static function ( $forced ) {
+		if ( is_admin() || ! did_action( 'wp' ) ) {
+			return $forced;
+		}
+		return $forced || modula_e2e_album_visitor_opted_in( get_queried_object_id(), '_modula_e2e_album_takeover_ui' );
+	}
+);
+
 add_action( 'plugins_loaded', static function () {
 	if ( defined( 'MODULA_PATH' ) && is_file( MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php' ) ) {
 		require MODULA_PATH . 'apps/frontend-gallery/e2e/vimeo-showcase-fixtures.php';

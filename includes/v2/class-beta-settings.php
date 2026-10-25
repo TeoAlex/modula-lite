@@ -166,8 +166,22 @@ final class Beta_Settings {
 		if ( 'modula-album' !== get_post_type( $post_id ) ) {
 			return false;
 		}
-		if ( self::is_album_takeover_forced() ) {
-			return true;
+
+		return self::is_album_takeover_forced() || self::is_stored_beta_album( $post_id );
+	}
+
+	/**
+	 * Whether this album stores `_modula_beta` itself (Try the beta, Convert, a new
+	 * Beta album). Only this switches the visitor to the Album visitor frontend;
+	 * the takeover filter does not (ADR 0052).
+	 *
+	 * @param int $post_id Album post ID.
+	 * @return bool
+	 */
+	public static function is_stored_beta_album( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 || 'modula-album' !== get_post_type( $post_id ) ) {
+			return false;
 		}
 
 		return '1' === (string) get_post_meta( $post_id, self::META_KEY, true );
