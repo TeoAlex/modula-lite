@@ -78,7 +78,6 @@ export * from './utils/filterImageUsageCounts';
 export { default as FiltersPreviewBar } from './filters-preview/FiltersPreviewBar';
 export { default as FiltersPreviewHint } from './filters-preview/FiltersPreviewHint';
 export { default as FiltersPreviewShell } from './filters-preview/FiltersPreviewShell';
-export { useFiltersPreviewSelection } from './filters-preview/useFiltersPreviewSelection';
 export * from './filters-preview/filtersPreviewSelection';
 export * from './utils/contentBlockContrast';
 export * from './utils/contentBlockBackground';

@@ -11,14 +11,20 @@
 		visibility: visible !important;
 		opacity: 1 !important;
 
-		.modula_menu__link:focus,
-		.modula_menu__link:focus-visible,
-		.modula_menu__link:active,
-		.filters__collapse-toggle:focus,
-		.filters__collapse-toggle:focus-visible,
-		.filters__collapse-toggle:active {
-			outline: none !important;
-			box-shadow: none !important;
+		// The bar is a preview only: its chips are spans, and its toggle and
+		// dropdown are disabled, drawn as the visitor's enabled ones.
+		.modula_menu__link,
+		.filters__collapse-toggle,
+		.filters__select {
+			cursor: default;
+		}
+
+		// The browser dims a disabled select (opacity 0.7) and WordPress admin
+		// gives it a white text shadow.
+		.filters__collapse-toggle:disabled,
+		.filters__select:disabled {
+			opacity: 1;
+			text-shadow: none;
 		}
 
 		/* All must not keep a selected underline when another chip is current. */

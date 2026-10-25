@@ -1,7 +1,8 @@
 /**
  * Seam: the Filters tab preview's current filter. The preview opens on the
- * Selected-by-default filter (or the first one when All is hidden), and the
- * items it shows are the visitor's matches for the current filter.
+ * Selected-by-default filter (or the first one when All is hidden), and a
+ * chip's items are the visitor's matches for it (the album's members, until
+ * album ticket 28).
  *
  * @package
  */
@@ -9,7 +10,6 @@
 import {
 	filtersPreviewItems,
 	initialFiltersPreviewKey,
-	isListedFiltersPreviewKey,
 	parseFiltersPreviewKey,
 } from './filtersPreviewSelection';
 
@@ -77,24 +77,6 @@ describe('parseFiltersPreviewKey', () => {
 		expect(parseFiltersPreviewKey('category')).toEqual([
 			{ key: 'category', value: '' },
 		]);
-	});
-});
-
-describe('isListedFiltersPreviewKey', () => {
-	it('lists All and every filter in the list', () => {
-		expect(isListedFiltersPreviewKey(settings(), 'all')).toBe(true);
-		expect(isListedFiltersPreviewKey(settings(), 'category:City')).toBe(
-			true
-		);
-	});
-
-	it('does not list a filter that left the list', () => {
-		expect(
-			isListedFiltersPreviewKey(
-				settings({ filters: ['Beach', 'City'] }),
-				'category:Mountains'
-			)
-		).toBe(false);
 	});
 });
 

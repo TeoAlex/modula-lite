@@ -1,11 +1,8 @@
 /**
  * The gallery's filter bar preview: gallery-shared's bar, counting the
- * gallery's images. Each bar keeps its own current chip.
+ * gallery's images.
  */
-import {
-	FiltersPreviewBar as SharedFiltersPreviewBar,
-	useFiltersPreviewSelection,
-} from 'gallery-shared/preview';
+import { FiltersPreviewBar as SharedFiltersPreviewBar } from 'gallery-shared/preview';
 import { usePreviewReduxStoreItems } from '../../../hooks/usePreviewReduxStoreItems';
 
 /**
@@ -19,17 +16,12 @@ export default function FiltersPreviewBar({
 	previewViewport = 'desktop',
 }) {
 	const previewItems = usePreviewReduxStoreItems(true);
-	const { currentKey, allIsCurrent, selectKey } =
-		useFiltersPreviewSelection(groupedSettings);
 
 	return (
 		<SharedFiltersPreviewBar
 			groupedSettings={groupedSettings}
 			previewViewport={previewViewport}
 			items={previewItems}
-			currentKey={currentKey}
-			allIsCurrent={allIsCurrent}
-			onSelectKey={selectKey}
 		/>
 	);
 }

@@ -10,7 +10,6 @@
 import { filterItems } from '../store/clientLogic';
 import {
 	buildFilteringFromSettings,
-	normalizeFilterBarEntry,
 	resolveFilterBarDefaultActiveKey,
 } from '../utils/filterBarModel';
 
@@ -28,24 +27,6 @@ export function initialFiltersPreviewKey(groupedSettings) {
 		defaultActive: typeof raw === 'string' ? raw.trim() : '',
 		hideAllFilter: !!filtersSettings.hideAllFilter,
 	});
-}
-
-/**
- * @param {Object} groupedSettings Grouped settings (`filters.*`).
- * @param {string} key             A chip key.
- * @return {boolean} Whether the bar draws that chip: All, or a filter in the
- *                   list (not one removed or renamed since it was clicked).
- */
-export function isListedFiltersPreviewKey(groupedSettings, key) {
-	if (key === 'all') {
-		return true;
-	}
-	return buildFilteringFromSettings(groupedSettings).availableFilters.some(
-		(filter, index) => {
-			const entry = normalizeFilterBarEntry(filter, index);
-			return `${entry.key}:${entry.value ?? ''}` === key;
-		}
-	);
 }
 
 /**

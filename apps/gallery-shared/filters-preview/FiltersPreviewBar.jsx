@@ -1,13 +1,14 @@
 /**
  * Filter bar for the settings-editor filters preview, shared by the gallery
- * editor and the Albums editor. Exactly one chip is current: All or the
- * Selected-by-default filter until a chip is clicked
- * (`useFiltersPreviewSelection`, held by the caller).
+ * editor and the Albums editor. A preview only, with no function in the
+ * editor (maintainer, 2026-10-25, Lite ticket 85): nothing in it can be
+ * clicked or focused. The current chip is the one the preview opens on
+ * (`initialFiltersPreviewKey`), and a collapsible bar stays closed, as the
+ * visitor's bar opens on load.
  *
  * @package
  */
 import {
-	FILTER_SELECT_ALL_VALUE,
 	buildFilterBarContainerClasses,
 	buildFilterSelectOptions,
 	buildFilteringFromSettings,
@@ -23,8 +24,11 @@ import {
 	countFilterableGalleryImages,
 	formatFilterCountToken,
 } from '../utils/filterImageUsageCounts';
-import { useCallback, useId, useMemo, useState } from '@wordpress/element';
-import { parseFiltersPreviewKey } from './filtersPreviewSelection';
+import { useMemo } from '@wordpress/element';
+import {
+	initialFiltersPreviewKey,
+	parseFiltersPreviewKey,
+} from './filtersPreviewSelection';
 
 /**
  * @param {{
@@ -52,9 +56,6 @@ function FilterPreviewLabel({ label, count, showCount }) {
  *   groupedSettings: Object,
  *   previewViewport?: 'desktop'|'tablet'|'mobile',
  *   items: Object[],
- *   currentKey: string,
- *   allIsCurrent: boolean,
- *   onSelectKey: (key: string) => void,
  *   ariaLabel?: string,
  * }} props `items`: the rows the chips count (gallery images, album members).
  */
@@ -62,9 +63,6 @@ export default function FiltersPreviewBar({
 	groupedSettings,
 	previewViewport = 'desktop',
 	items,
-	currentKey,
-	allIsCurrent,
-	onSelectKey,
 	ariaLabel = 'Gallery filters',
 }) {
 	const filtersSettings = groupedSettings?.filters || {};
@@ -95,27 +93,15 @@ export default function FiltersPreviewBar({
 		return typeof raw === 'string' ? raw.trim() : '';
 	}, [filtersSettings.defaultActiveFilter]);
 
-	const listId = useId();
-	const isPhone = isFilterBarPhoneViewport({}, previewViewport);
-	const [collapseOpen, setCollapseOpen] = useState(false);
+	const currentKey = useMemo(
+		() => initialFiltersPreviewKey(groupedSettings),
+		[groupedSettings]
+	);
 
 	const dropdownFilters = !!filtersSettings.dropdownFilters;
 	const enableMobileDropdownFilters =
 		!!filtersSettings.enableMobileDropdownFilters;
 	const enableCollapsibleFilters = !!filtersSettings.enableCollapsibleFilters;
-
-	const useCollapsible = shouldUseCollapsibleFilterBar({
-		enableCollapsibleFilters,
-		dropdownFilters,
-		enableMobileDropdownFilters,
-		isPhone,
-	});
-
-	// A bar that stops collapsing forgets it was open (adjusted while
-	// rendering, so it opens collapsed again).
-	if (!useCollapsible && collapseOpen) {
-		setCollapseOpen(false);
-	}
 
 	const selectOptions = useMemo(
 		() =>
@@ -159,27 +145,20 @@ export default function FiltersPreviewBar({
 		]
 	);
 
-	const handleSelectChange = useCallback(
-		(next) => {
-			if (next === FILTER_SELECT_ALL_VALUE) {
-				onSelectKey('all');
-				return;
-			}
-			const opt = selectOptions.find((o) => o.value === next);
-			if (!opt || opt.key === undefined) {
-				return;
-			}
-			onSelectKey(`${opt.key}:${opt.filterValue ?? ''}`);
-		},
-		[selectOptions, onSelectKey]
-	);
-
 	if (!availableFilters.length) {
 		return null;
 	}
 
+	const allIsCurrent = currentKey === 'all';
+	const isPhone = isFilterBarPhoneViewport({}, previewViewport);
 	const containerClass = buildFilterBarContainerClasses();
 	const useDropdown = shouldUseFilterDropdown({
+		dropdownFilters,
+		enableMobileDropdownFilters,
+		isPhone,
+	});
+	const useCollapsible = shouldUseCollapsibleFilterBar({
+		enableCollapsibleFilters,
 		dropdownFilters,
 		enableMobileDropdownFilters,
 		isPhone,
@@ -187,22 +166,16 @@ export default function FiltersPreviewBar({
 	const collapseLabel =
 		resolveFilterBarCollapsibleActionText(filtersSettings);
 
+	// A disabled button, not a span: the visitor's `.filters button` chrome
+	// draws the toggle's frame.
 	const collapseToggle = useCollapsible ? (
-		<button
-			type="button"
-			className={`filters__collapse-toggle${
-				collapseOpen ? ' is-open' : ''
-			}`}
-			aria-expanded={collapseOpen}
-			aria-controls={listId}
-			onClick={() => setCollapseOpen((open) => !open)}
-		>
+		<button type="button" className="filters__collapse-toggle" disabled>
 			{collapseLabel}
 		</button>
 	) : null;
 
 	const collapseClass = useCollapsible
-		? ` filters--collapsible${collapseOpen ? '' : ' filters--collapsed'}`
+		? ' filters--collapsible filters--collapsed'
 		: '';
 
 	if (useDropdown) {
@@ -213,11 +186,12 @@ export default function FiltersPreviewBar({
 				aria-label={ariaLabel}
 			>
 				{/* The visitor's native dropdown (gallery-shared FilterBar), so the
-				    artboard shows what the frontend renders. */}
+				    artboard shows what the frontend renders. Disabled, as the
+				    preview filters nothing; styled as the enabled one. */}
 				<select
 					className="filters__select modula-gallery-takeover__filters-preview-select"
 					value={selectValue}
-					onChange={(event) => handleSelectChange(event.target.value)}
+					disabled
 					aria-label={ariaLabel}
 				>
 					{selectOptions.map((opt) => (
@@ -244,13 +218,11 @@ export default function FiltersPreviewBar({
 					allIsCurrent ? ' modula_menu__item--current' : ''
 				}`}
 			>
-				<button
-					type="button"
+				<span
 					data-filter="all"
 					className={`modula_menu__link${
 						allIsCurrent ? ' selected' : ''
 					}`}
-					onClick={() => onSelectKey('all')}
 					aria-current={allIsCurrent ? 'true' : undefined}
 				>
 					<FilterPreviewLabel
@@ -258,7 +230,7 @@ export default function FiltersPreviewBar({
 						count={allCount}
 						showCount={showFilterCount}
 					/>
-				</button>
+				</span>
 			</li>
 		);
 	}
@@ -266,7 +238,7 @@ export default function FiltersPreviewBar({
 	availableFilters.forEach((filter, index) => {
 		const entry = normalizeFilterBarEntry(filter, index);
 		const itemKey = `${entry.key}:${entry.value ?? ''}`;
-		const selected = currentKey === itemKey && !allIsCurrent;
+		const selected = currentKey === itemKey;
 
 		menuItems.push(
 			<li
@@ -275,13 +247,11 @@ export default function FiltersPreviewBar({
 					selected ? ' modula_menu__item--current' : ''
 				}`}
 			>
-				<button
-					type="button"
+				<span
 					data-filter={String(entry.value || entry.label)}
 					className={`modula_menu__link${
 						selected ? ' selected' : ''
 					}`}
-					onClick={() => onSelectKey(itemKey)}
 					aria-current={selected ? 'true' : undefined}
 				>
 					<FilterPreviewLabel
@@ -293,7 +263,7 @@ export default function FiltersPreviewBar({
 						}
 						showCount={showFilterCount}
 					/>
-				</button>
+				</span>
 			</li>
 		);
 	});
@@ -306,7 +276,7 @@ export default function FiltersPreviewBar({
 		>
 			{collapseToggle}
 			{/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops the list role of a list-style: none list; the visitor's bar keeps it too. */}
-			<ul className="modula_menu__list" id={listId} role="list">
+			<ul className="modula_menu__list" role="list">
 				{menuItems}
 			</ul>
 		</div>
