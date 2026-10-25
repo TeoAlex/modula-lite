@@ -3,12 +3,20 @@
  * comma-separated text in its `filters` field, kept in step with the
  * editor's filter name list (`filters.filters`). Shared by the gallery
  * editor and the Albums editor; each says which of its rows carry tags.
+ * A list holds names as they are. In the text, a comma inside a name is
+ * written `&#44;`, the encoding the visitor and the PHP helpers read
+ * (gallery-shared `filterTagText`).
  *
  * @package
  */
 
+import {
+	encodeFilterTag,
+	parseFilterTagText,
+} from 'gallery-shared/utils/filterTagText';
+
 /**
- * @param {unknown} filters An item's `filters`: text or a list.
+ * @param {unknown} filters An item's `filters`: text, or a list of names.
  * @return {string[]} Its trimmed, non-empty names.
  */
 export function parseFilterTags(filters) {
@@ -16,10 +24,7 @@ export function parseFilterTags(filters) {
 		return filters.map((t) => String(t).trim()).filter(Boolean);
 	}
 	if (typeof filters === 'string') {
-		return filters
-			.split(',')
-			.map((t) => t.trim())
-			.filter(Boolean);
+		return parseFilterTagText(filters);
 	}
 	return [];
 }
@@ -33,6 +38,7 @@ export function formatFilterTags(filters) {
 		return filters
 			.map((t) => String(t).trim())
 			.filter(Boolean)
+			.map(encodeFilterTag)
 			.join(',');
 	}
 	return typeof filters === 'string' ? filters : '';

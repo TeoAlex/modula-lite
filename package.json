@@ -100,6 +100,7 @@
 		"test:animation-catalog": "php tests/test-animation-catalog.php",
 		"test:motion-settings": "php tests/test-motion-settings.php",
 		"test:settings-flat-import": "php tests/test-settings-flat-import.php",
+		"test:catalog-filter-tokens": "php tests/test-catalog-filter-tokens.php && wp-scripts test-unit-js apps/gallery-shared/store/clientLogic.test.js apps/editor-shell/fields/filterTags.test.js --watchAll=false",
 		"test:item-fields": "php tests/test-item-fields.php && wp-scripts test-unit-js apps/gallery-editor/utils/galleryItemFields.test.js apps/gallery-editor/components/bulk-edit --watchAll=false",
 		"test:third-party-lazyload": "php tests/test-third-party-lazyload.php",
 		"test:new-gallery-preset-choice": "php tests/test-new-gallery-preset-choice.php",

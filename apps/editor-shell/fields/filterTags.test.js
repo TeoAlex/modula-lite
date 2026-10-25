@@ -28,6 +28,20 @@ describe('parseFilterTags / formatFilterTags', () => {
 		expect(formatFilterTags('a, b')).toBe('a, b');
 		expect(formatFilterTags(null)).toBe('');
 	});
+
+	// Stored as the PHP helpers and the classic screens write it.
+	it('keeps a comma inside a name as &#44; in the text', () => {
+		expect(formatFilterTags(['Kids', ' Rock, pop '])).toBe(
+			'Kids,Rock&#44; pop'
+		);
+		expect(parseFilterTags('Kids,Rock&#44; pop')).toEqual([
+			'Kids',
+			'Rock, pop',
+		]);
+		expect(
+			parseFilterTags(formatFilterTags(['Rock, pop', 'Jazz']))
+		).toEqual(['Rock, pop', 'Jazz']);
+	});
 });
 
 describe('filterListNames', () => {
@@ -50,6 +64,14 @@ describe('countFilterTags', () => {
 		expect([...counts]).toEqual([
 			['Kids', 2],
 			['Pets', 1],
+		]);
+	});
+
+	it('counts a name with a comma once', () => {
+		const counts = countFilterTags([{ filters: 'Rock&#44; pop,Kids' }]);
+		expect([...counts]).toEqual([
+			['Rock, pop', 1],
+			['Kids', 1],
 		]);
 	});
 });
@@ -85,6 +107,14 @@ describe('stripFilterTags', () => {
 			changed: false,
 		});
 	});
+
+	it('keeps a remaining name’s comma encoded', () => {
+		const { items } = stripFilterTags(
+			[{ id: 1, filters: 'Kids,Rock&#44; pop' }],
+			['Kids']
+		);
+		expect(items).toEqual([{ id: 1, filters: 'Rock&#44; pop' }]);
+	});
 });
 
 describe('stripOrphanFilterTags', () => {
@@ -97,6 +127,12 @@ describe('stripOrphanFilterTags', () => {
 		const { items, changed } = stripOrphanFilterTags(rows, ['Kids']);
 		expect(changed).toBe(true);
 		expect(items.map((row) => row.filters)).toEqual(['Kids', '']);
+	});
+
+	it('keeps a listed name with a comma', () => {
+		const tagged = [{ id: 1, filters: 'Rock&#44; pop,Old' }];
+		const { items } = stripOrphanFilterTags(tagged, ['Rock, pop']);
+		expect(items).toEqual([{ id: 1, filters: 'Rock&#44; pop' }]);
 	});
 
 	it('leaves every name when the list is empty or placeholder-only', () => {
