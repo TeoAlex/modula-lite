@@ -160,9 +160,10 @@ that turns off "Edit Others Albums" then takes away only that access: the
 editor's own album and gallery access stay unchanged.
 Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
 popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow
-keys, Escape back to the button, and "Open drag-and-drop reorder" into the
-Reorder dialog: its arrows and a drag change the draft, Cancel, Escape and
-Close drop it, and Save order persists it after a reload. It chooses no sort
+keys, Escape back to the button (also with Select multiple on or an image
+panel open, which stay until a second Escape), and "Open drag-and-drop
+reorder" into the Reorder dialog: its arrows and a drag change the draft,
+Cancel, Escape and Close drop it, and Save order persists it after a reload. It chooses no sort
 mode, and the save test saves the order back, so the shared `visible` gallery
 keeps its order; Lite checks that the toolbar has no Sort. The helpers are in
 `gallery-reorder.cjs`.

@@ -10,6 +10,7 @@ const {
 	reorderTitles,
 	moveReorderTile,
 } = require('./gallery-reorder.cjs');
+const { openItemEditor } = require('./item-editor.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -152,6 +153,55 @@ if (pro) {
 			.click();
 		await expect(reorderDialog(page)).toBeHidden();
 		await expect(sort).toBeFocused();
+	});
+
+	test('Escape in Sort closes the popover, not the mode or panel behind it (ticket 79)', async ({
+		page,
+	}) => {
+		await openEditor(page);
+		const sort = sortButton(page);
+		const popover = sortPopover(page);
+		/**
+		 * Opens Sort, presses Escape on its focused radio, and checks that
+		 * only the popover closed.
+		 */
+		const escapeFromSort = async () => {
+			await sort.click();
+			await expect(
+				popover.getByRole('radio', { name: 'Drag and drop reorder' })
+			).toBeFocused();
+			await page.keyboard.press('Escape');
+			await expect(popover).toBeHidden();
+			await expect(sort).toBeFocused();
+		};
+
+		const toolbar = page.locator('.modula-takeover__canvas-toolbar');
+		await toolbar.getByRole('button', { name: 'Select multiple' }).click();
+		const done = toolbar.getByRole('button', { name: 'Done selecting' });
+		await expect(done).toHaveAttribute('aria-pressed', 'true');
+		await escapeFromSort();
+		await expect(done).toHaveAttribute('aria-pressed', 'true');
+		// A second Escape, now outside the popover, leaves Select multiple.
+		await page.keyboard.press('Escape');
+		await expect(
+			toolbar.getByRole('button', { name: 'Select multiple' })
+		).toHaveAttribute('aria-pressed', 'false');
+
+		await openItemEditor(
+			page,
+			page
+				.getByRole('button', {
+					name: 'Select image to edit',
+					exact: true,
+				})
+				.first()
+		);
+		const imagePanel = page.locator('.modula-gallery-item-edit-panel');
+		await expect(imagePanel).toBeVisible();
+		await escapeFromSort();
+		await expect(imagePanel).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(imagePanel).toBeHidden();
 	});
 
 	test('Save order persists the Reorder dialog draft (ticket 71)', async ({

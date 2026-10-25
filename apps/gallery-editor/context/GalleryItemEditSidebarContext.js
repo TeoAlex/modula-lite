@@ -11,7 +11,7 @@ import {
 	useMemo,
 	useReducer,
 } from '@wordpress/element';
-import { isEventInOpenDialog } from 'editor-shell';
+import { isEventInOpenDialog, isEventInPopover } from 'editor-shell';
 import { useTakeoverSidebarStack } from './TakeoverSidebarStackContext';
 import { useGalleryPreviewTileSelection } from './GalleryPreviewTileSelectionContext';
 import {
@@ -154,7 +154,12 @@ export function GalleryItemEditSidebarProvider({ children }) {
 			return undefined;
 		}
 		const onKey = (e) => {
-			if (e.key !== 'Escape' || isEventInOpenDialog(e)) {
+			// Escape in a popover (Sort) or a dialog closes that only.
+			if (
+				e.key !== 'Escape' ||
+				isEventInPopover(e) ||
+				isEventInOpenDialog(e)
+			) {
 				return;
 			}
 			/* Tile multi-select owns Escape while mode is active. */

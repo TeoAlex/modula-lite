@@ -143,8 +143,8 @@ rows are `column-admin-rows` (`_settings-panel-rows.scss`).
 admin-ui tokens; each editor imports it with its preview chrome. The popover
 closes on the key's bubble phase, after window capture handlers, so a window
 Escape handler of a panel behind it must skip events from inside it
-(`isEventInPopover`), as it does for a dialog (`isEventInOpenDialog`). The
-Albums editor's handlers do; the gallery's are editor-redesign ticket 79.
+(`isEventInPopover`), as it does for a dialog (`isEventInOpenDialog`). Both
+editors' handlers do (gallery: Select multiple and the image panel).
 `_reorder-dialog.scss` styles `CanvasReorderDialog` (`modula-takeover__reorder*`)
 under `.modula-admin-ui`, on admin-ui tokens; the component imports it.
 
