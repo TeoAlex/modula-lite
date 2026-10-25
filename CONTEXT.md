@@ -133,8 +133,16 @@ A gallery opted into the modern stack for itself only: gallery editor in wp-admi
 _Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate), Beta album (album uses the same meta key with different meaning)
 
 **Beta album**:
-An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Visitor shortcode stays the classic PHP/JS album. Not a site-wide setting. Not a React visitor album. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`. While `modula_album_takeover_ui` is true, every album is a Beta album: the edit screen opens the takeover with no editor-choice prompt and no manual `_modula_beta`.
+An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Only a stored `_modula_beta` also switches the visitor to the **Album visitor frontend**, as a Beta gallery does. An album that is Beta only through the takeover filter keeps the classic PHP/JS album for visitors. Not a site-wide setting. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`. While `modula_album_takeover_ui` is true, every album is a Beta album: the edit screen opens the takeover with no editor-choice prompt and no manual `_modula_beta`.
 _Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
+
+**Album filter**:
+A named filter an album defines for itself, used to show only some of its members on the album page. Any member, a gallery or a nested album, can carry several album filters. Album filters work like a gallery's image filters, but on members, and are independent of the filters inside the member galleries.
+_Avoid_: Gallery filter (that filters a gallery's images), category, tag
+
+**Album visitor frontend**:
+The new visitor rendering of an album, built like the visitor gallery on the shared gallery runtime, which replaces the classic PHP/JS album for Beta albums. A member click keeps today's behaviour: a gallery opens in the lightbox or follows its link, and a nested album opens its own page.
+_Avoid_: React album (implementation detail), album v3, unfurl album (a separate future album type that expands a member's images in place)
 
 **Try the beta**:
 A listing action that duplicates a classic gallery or classic album as a **draft**, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic with its status unchanged. For albums, offered only when Albums editor takeover is available. Distinct from Duplicate, which keeps the source status.
