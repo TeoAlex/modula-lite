@@ -1,5 +1,6 @@
 @use '../../variables' as *;
 @use '../../../../frontend-gallery/gallery-chrome';
+@use '../../../../gallery-shared/filters-preview/filters-preview';
 
 .modula-gallery-takeover__live-preview-body--filters-preview {
 	position: relative;
@@ -10,30 +11,7 @@
 	overflow: auto;
 	background: var(--mod-se-preview-bg);
 
-	.modula-gallery-takeover__filters-preview-shell .filters {
-		visibility: visible !important;
-		opacity: 1 !important;
-
-		.modula_menu__link:focus,
-		.modula_menu__link:focus-visible,
-		.modula_menu__link:active,
-		.filters__collapse-toggle:focus,
-		.filters__collapse-toggle:focus-visible,
-		.filters__collapse-toggle:active {
-			outline: none !important;
-			box-shadow: none !important;
-		}
-
-		/* All must not keep a selected underline when another chip is current. */
-		.modula_menu__link:not(.selected) {
-			font-weight: inherit;
-			border-bottom-color: transparent !important;
-		}
-	}
-
-	.modula-gallery-takeover__filters-preview-select {
-		width: min(100%, 16rem);
-	}
+	@include filters-preview.filters-preview-bar;
 }
 
 .modula-gallery-takeover__filters-preview {
@@ -48,17 +26,7 @@
 	box-sizing: border-box;
 }
 
-.modula-gallery-takeover__filters-preview-hint {
-	box-sizing: border-box;
-	width: 100%;
-	max-width: min(100%, 720px);
-	margin: 0 0 $mod-space-16;
-	padding: 0;
-	color: var(--mod-se-preview-ink-muted);
-	font-size: 0.8125rem;
-	line-height: 1.5;
-	text-align: center;
-}
+@include filters-preview.filters-preview-hint;
 
 .modula-gallery-takeover__filters-preview-shell {
 	width: 100%;
@@ -98,11 +66,9 @@
 	}
 }
 
-.modula-gallery-takeover__live-preview-body .modula .filters__select {
-	background: var(--mod-se-surface);
-	color: var(--mod-se-ink);
-	border-color: var(--mod-se-line);
-	color-scheme: inherit;
+.modula-gallery-takeover__live-preview-body {
+
+	@include filters-preview.filters-preview-select-surface;
 }
 
 .modula-settings-editor__app[data-appearance='dark'] {
