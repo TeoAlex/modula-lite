@@ -1,5 +1,6 @@
 /**
- * Hover builder preview card class names.
+ * Hover tile class names and vars (gallery preview, hover builder card, Pro
+ * Albums canvas).
  *
  * @jest-environment node
  */
@@ -8,7 +9,7 @@ import {
 	buildHoverBuilderItemClassName,
 	buildPreviewHoverTile,
 	readHoverDimInput,
-} from './hoverBuilderCardHelpers';
+} from './hoverTile';
 
 describe('buildHoverBuilderItemClassName', () => {
 	it('adds is-forced-hover only when forceHover is true', () => {

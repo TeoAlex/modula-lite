@@ -1,6 +1,7 @@
 @use '../variables' as *;
 @use 'panel-mixins' as *;
 @use '../../../editor-shell/styles/settings-panel-rows' as *;
+@use '../../../editor-shell/styles/motion-picker' as *;
 
 // Redesign settings panel column (400) — hub rows, then "More settings"
 // accordion sections (admin-ui Accordion).
@@ -782,58 +783,8 @@ $settings-panel-scroll-inset: $mod-space-8;
 	justify-self: end;
 }
 
-// The Entrance menu and its replay button read as one field, as in the
-// artboard: a 32px button behind a divider at the trigger's end.
-.modula-settings-panel__entrance-picker {
-	display: flex;
-	min-width: 0;
-}
-
-// Prefixed to outrank the shared `.modula-admin-ui .modula-settings-editor__select-menu*` rules.
-.modula-admin-ui .modula-settings-panel__entrance-picker {
-
-	.modula-settings-editor__select-menu {
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-
-	.modula-settings-editor__select-menu-trigger {
-		border-top-right-radius: 0;
-		border-bottom-right-radius: 0;
-	}
-}
-
-.modula-settings-panel__entrance-replay {
-	box-sizing: border-box;
-	display: inline-flex;
-	flex-shrink: 0;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: var(--modula-admin-control-height);
-	margin: 0;
-	padding: 0;
-	border: 1px solid var(--modula-admin-border-field);
-	border-left: 0;
-	border-radius: 0 var(--modula-admin-radius-sm) var(--modula-admin-radius-sm) 0;
-	background: var(--modula-admin-surface);
-	color: var(--modula-admin-ink);
-	cursor: pointer;
-
-	&:hover:not(:disabled) {
-		background: var(--modula-admin-surface-hover);
-	}
-
-	&:focus-visible {
-		outline: 2px solid transparent;
-		box-shadow: var(--modula-admin-focus-field);
-	}
-
-	&:disabled {
-		opacity: var(--modula-admin-disabled-opacity);
-		cursor: default;
-	}
-}
+// The Entrance menu and its replay button (editor-shell's Motion picker).
+@include motion-picker('modula-settings-editor');
 
 .modula-settings-editor__info-callout {
 	display: flex;

@@ -37,6 +37,7 @@ export {
 	MediaPickerToolbar,
 } from './media-picker/MediaPicker';
 export { default as SelectMenuControl } from './fields/SelectMenuControl';
+export { default as MotionChoicePicker } from './fields/MotionChoicePicker';
 export { default as SettingSearch } from './sidebar/SettingSearch';
 export {
 	default as DependentRowIcon,

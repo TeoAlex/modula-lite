@@ -8,7 +8,11 @@
  */
 
 import motionRuntime from './modula-motion-runtime.json';
-import { playsLayoutMotion, resolveGalleryHoverBuilder } from './motionRuntime';
+import {
+	getPlayedHoverBuilder,
+	playsLayoutMotion,
+	resolveGalleryHoverBuilder,
+} from './motionRuntime';
 
 const cinematic = {
 	...motionRuntime.hoverBuilders['cinematic-dark'],
@@ -64,6 +68,17 @@ describe('resolveGalleryHoverBuilder', () => {
 			273, 33,
 		]);
 		expect(slow.cardTreatment).toBe('lift');
+	});
+
+	it('plays a preset without a stored builder (the Pro Albums canvas), without Darken on hover or the stamp', () => {
+		const played = getPlayedHoverBuilder('cinematic-dark', 'slow');
+
+		expect(played.cardEnterDurationMs).toBe(588);
+		expect(played.cardTreatment).toBe('lift');
+		for (const key of motionRuntime.storedBuilderKeys) {
+			expect(played).not.toHaveProperty(key);
+		}
+		expect(getPlayedHoverBuilder('custom', 'normal')).toBeUndefined();
 	});
 
 	it('plays a migrated preset at normal pace exactly as stored', () => {

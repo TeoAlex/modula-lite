@@ -28,7 +28,7 @@ import { galleryHasPreviewContent } from './galleryPreviewContent';
 import { useGalleryTakeoverLivePreviewController } from '../../hooks/useGalleryTakeoverLivePreviewController';
 import { PreviewItemPersistProvider } from '../../context/PreviewItemPersistContext';
 import HoverEffectBuilderCard from '../hover-effect-builder/HoverEffectBuilderCard';
-import { buildPreviewHoverTile } from '../hover-effect-builder/hoverBuilderCardHelpers';
+import { buildPreviewHoverTile } from 'gallery-shared/hover/hoverTile';
 import { editorCaptionsAreBelowImage } from '../../utils/editorCaptionsAreBelowImage';
 import HoverBuilderBelowImageNotice from '../hover-effect-builder/HoverBuilderBelowImageNotice';
 import LightboxPreviewPanelLazy from '../lightbox-preview/LightboxPreviewPanelLazy';

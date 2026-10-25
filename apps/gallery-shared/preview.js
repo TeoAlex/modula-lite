@@ -23,6 +23,7 @@ export { getLayoutPolicy } from './utils/getLayoutPolicy';
 export { requestEntranceReplay } from './motion/entranceReplay';
 export { resolveGalleryHoverBuilder } from './motion/motionRuntime';
 export { useHoverPointer } from './hooks/useHoverPointer';
+export { useTileEntrance } from './hooks/useTileEntrance';
 export * from './context/GalleryPreviewEagerLayoutsContext';
 export * from './context/GalleryPreviewAdminActionsContext';
 export * from './context/GalleryPreviewHoverTileContext';

@@ -168,18 +168,44 @@ export function resolveGalleryHoverBuilder(settings) {
 	if (!presetId) {
 		return stored;
 	}
-	const preset = motionRuntime.hoverBuilders[presetId];
-	const scale = getMotionSpeedScale(settings?.motion?.speed);
-	const played = {};
-	for (const [key, value] of Object.entries(preset)) {
-		played[key] = key.endsWith('Ms') ? Math.round(value * scale) : value;
-	}
-	// Darken on hover and the seed stamp (Motion_Settings::STORED_BUILDER_KEYS).
+	const played = getPlayedHoverBuilder(presetId, settings?.motion?.speed);
 	for (const key of motionRuntime.storedBuilderKeys) {
-		delete played[key];
 		if (key in stored) {
 			played[key] = stored[key];
 		}
+	}
+	return played;
+}
+
+/**
+ * A catalog hover preset's builder as it plays at a Motion speed: every
+ * timing (`…Ms`) scaled. Darken on hover and the seed stamp
+ * (Motion_Settings::STORED_BUILDER_KEYS) are left out: the gallery keeps its
+ * stored builder's, and the Pro Albums canvas sets Darken on hover from the
+ * album's own key.
+ *
+ * @param {string}  presetId Catalog hover preset id.
+ * @param {unknown} speed    Stored `motion.speed`.
+ * @return {Object|undefined} The builder; undefined when the catalog has no such preset.
+ */
+export function getPlayedHoverBuilder(presetId, speed) {
+	if (
+		!Object.prototype.hasOwnProperty.call(
+			motionRuntime.hoverBuilders,
+			presetId
+		)
+	) {
+		return undefined;
+	}
+	const scale = getMotionSpeedScale(speed);
+	const played = {};
+	for (const [key, value] of Object.entries(
+		motionRuntime.hoverBuilders[presetId]
+	)) {
+		if (motionRuntime.storedBuilderKeys.includes(key)) {
+			continue;
+		}
+		played[key] = key.endsWith('Ms') ? Math.round(value * scale) : value;
 	}
 	return played;
 }

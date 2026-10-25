@@ -5,16 +5,11 @@
  * choice. The save rules in PHP (`Motion_Settings`) apply the same rules to
  * saves that write only the builder or the loading effects.
  */
-import { __, sprintf } from '@wordpress/i18n';
 import {
-	MOTION_AUTO,
 	MOTION_CUSTOM,
-	getAnimationPresets,
-	getMotionChoiceLabel,
-	getMotionMenu,
+	galleryMotionCatalog,
 	getMotionRecommendation,
 	resolveMotionChoice,
-	supportsGalleryType,
 } from '../data/animationCatalog';
 import {
 	HOVER_BUILDER_PRESETS,
@@ -36,90 +31,23 @@ export const ENTRANCE_CHOICE_PATH = 'motion.entrance';
 const LOADING_EFFECTS_PATH_PREFIX = 'loadingEffects.';
 
 /**
- * @typedef {Object} MotionChoiceOption
- * @property {string}  value         Stored `motion.{kind}`.
- * @property {string}  label         Menu label.
- * @property {string}  [description] Line under the label (the recommendation's).
- * @property {boolean} disabled      Locked by the plan, or Custom, which only the builder chooses.
- * @property {boolean} pro           Show the PRO pill.
- */
-
-/**
- * @param {Object|undefined} preset Catalog preset.
- * @param {Object}           editor Editor config (`isPro`).
- * @return {boolean} The plan locks the preset.
- */
-function isLocked(preset, editor) {
-	return preset !== undefined && isHoverPresetLocked(preset, editor);
-}
-
-/**
- * The menu for `motion.{kind}`:
- * - "<Name> (recommended)" (`auto`) first;
- * - the curated menu's presets for the gallery type, without the entry it
- *   recommends; the stored choice is always listed (an explicit choice of
- *   the recommended entry stays when the layout changes);
- * - a stored preset the menu leaves out, so no stored value is lost;
- * - Custom while it is the choice.
+ * The menu for `motion.{kind}` (gallery-shared `createMotionCatalog`), with
+ * the gallery type's recommendation and, in Lite, the Pro presets locked.
  *
  * @param {'hover'|'entrance'} kind
  * @param {Object}             context
  * @param {string}             context.value       Stored choice.
  * @param {string}             context.galleryType `general.type`.
  * @param {Object}             context.editor      Editor config (`isPro`).
- * @return {MotionChoiceOption[]} Options in menu order.
+ * @return {import('gallery-shared/motion/motionCatalog').MotionChoiceOption[]} Options in menu order.
  */
 export function getMotionChoiceOptions(kind, { value, galleryType, editor }) {
-	const presets = new Map(
-		getAnimationPresets(kind).map((preset) => [preset.id, preset])
-	);
-	const recommended = getMotionRecommendation(kind, galleryType);
-	const menuIds = getMotionMenu(kind).map((item) => item.id);
-	const listedIds = menuIds.filter(
-		(id) =>
-			id === value ||
-			(id !== recommended &&
-				supportsGalleryType(presets.get(id), galleryType))
-	);
-	if (presets.has(value) && !menuIds.includes(value)) {
-		listedIds.push(value);
-	}
-
-	const recommendedLocked = isLocked(presets.get(recommended), editor);
-	const options = [
-		{
-			value: MOTION_AUTO,
-			label: sprintf(
-				/* translators: %s: name of the animation recommended for the gallery type. */
-				__('%s (recommended)', 'modula-best-grid-gallery'),
-				getMotionChoiceLabel(kind, recommended)
-			),
-			description: __(
-				'Picked for this layout, changes if you switch layouts',
-				'modula-best-grid-gallery'
-			),
-			disabled: recommendedLocked,
-			pro: recommendedLocked,
-		},
-		...listedIds.map((id) => {
-			const locked = isLocked(presets.get(id), editor);
-			return {
-				value: id,
-				label: getMotionChoiceLabel(kind, id),
-				disabled: locked,
-				pro: locked,
-			};
-		}),
-	];
-	if (value === MOTION_CUSTOM) {
-		options.push({
-			value: MOTION_CUSTOM,
-			label: __('Custom', 'modula-best-grid-gallery'),
-			disabled: true,
-			pro: false,
-		});
-	}
-	return options;
+	return galleryMotionCatalog.getMotionChoiceOptions(kind, {
+		value,
+		recommended: getMotionRecommendation(kind, galleryType),
+		galleryType,
+		isLocked: (preset) => isHoverPresetLocked(preset, editor),
+	});
 }
 
 /**
@@ -190,10 +118,7 @@ export function hoverBuilderWithCardTreatment(
  */
 export function entranceToReplay(choice, galleryType) {
 	const played = resolveMotionChoice('entrance', choice, galleryType);
-	const preset = getAnimationPresets('entrance').find(
-		(entry) => entry.id === played
-	);
-	return preset?.composition?.entrance ? preset.id : '';
+	return galleryMotionCatalog.entranceAnimates(played) ? played : '';
 }
 
 /**

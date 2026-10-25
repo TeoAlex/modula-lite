@@ -3,8 +3,11 @@
  * hover builder primitives, entrance motions, built-in presets and the curated
  * Motion menus. Source: includes/v2/motion/data/animation-catalog.php, which
  * PHP reads too; the gallery runtime plays the entrances from its own
- * projection (gallery-shared/motion/modula-motion-runtime.json).
+ * projection (gallery-shared/motion/modula-motion-runtime.json). The menu
+ * reads are gallery-shared's (`createMotionCatalog`), shared with the Pro
+ * Albums editor.
  */
+import { createMotionCatalog } from 'gallery-shared/motionRules';
 import catalog from '../generated/modula-animation-catalog';
 
 /*
@@ -13,14 +16,13 @@ import catalog from '../generated/modula-animation-catalog';
  * `Motion_Settings::resolve()` in PHP.
  */
 export {
+	ALL_GALLERY_TYPES,
 	MOTION_AUTO,
 	MOTION_CUSTOM,
 	getMotionRecommendation,
 	resolveMotionChoice,
+	supportsGalleryType,
 } from 'gallery-shared/motionRules';
-
-/** Gallery types value meaning "every gallery type". */
-export const ALL_GALLERY_TYPES = 'all';
 
 /**
  * @typedef {Object} AnimationPrimitive
@@ -33,15 +35,18 @@ export const ALL_GALLERY_TYPES = 'all';
  */
 
 /**
- * @typedef {Object} AnimationPreset
- * @property {string}             id           Stored id (`sourcePresetId`, `motion.*`).
- * @property {'hover'|'entrance'} kind         Which Motion menu it belongs to.
- * @property {string}             label        Builder menu label.
- * @property {string}             description  One-line summary.
- * @property {'all'|string[]}     galleryTypes Gallery types it supports.
- * @property {boolean}            pro          Locked in Lite.
- * @property {Object}             composition  Hover: what applying it writes, `builder` (`hover.builder`) and `hover` (overlay colour and opacity). Entrance: `entrance`, the entrance motion it plays; empty for None.
+ * @typedef {import('gallery-shared/motion/motionCatalog').AnimationPreset} AnimationPreset
  */
+
+/** The gallery's catalog, read by the Motion menus. */
+export const galleryMotionCatalog = createMotionCatalog(catalog);
+
+export const {
+	getAnimationPresets,
+	getMotionMenu,
+	getMotionChoiceLabel,
+	isMotionMenuHiddenForType,
+} = galleryMotionCatalog;
 
 /**
  * @param {'card'|'graphic'|'layer'|'entrance'} kind
@@ -49,71 +54,4 @@ export const ALL_GALLERY_TYPES = 'all';
  */
 export function getAnimationPrimitives(kind) {
 	return catalog.primitives[kind]?.items ?? [];
-}
-
-/**
- * @param {'hover'|'entrance'} kind
- * @return {AnimationPreset[]} Presets in catalog order.
- */
-export function getAnimationPresets(kind) {
-	return catalog.presets.filter((preset) => preset.kind === kind);
-}
-
-/**
- * The curated Motion menu: entries whose preset exists today, in menu order.
- * Entries a later ticket still adds (`pending`) are left out.
- *
- * @param {'hover'|'entrance'} kind
- * @return {{ id: string, label: string }[]} Menu entries with their short labels.
- */
-export function getMotionMenu(kind) {
-	const items = catalog.menus[kind]?.items ?? [];
-	return items
-		.filter((item) => item.pending === undefined)
-		.map(({ id, label }) => ({ id, label }));
-}
-
-/**
- * A Motion choice's name: its short menu label (planned entries included, so
- * a recommendation can be named before its preset lands), else the preset's
- * own label for a preset the menu leaves out.
- *
- * @param {'hover'|'entrance'} kind
- * @param {string}             id   Preset id.
- * @return {string} Label; empty for an unknown id.
- */
-export function getMotionChoiceLabel(kind, id) {
-	const item = (catalog.menus[kind]?.items ?? []).find(
-		(entry) => entry.id === id
-	);
-	if (item) {
-		return item.label;
-	}
-	return (
-		getAnimationPresets(kind).find((preset) => preset.id === id)?.label ??
-		''
-	);
-}
-
-/**
- * @param {'hover'|'entrance'} kind
- * @param {string}             galleryType `general.type`.
- * @return {boolean} The Motion menu for this kind is hidden for the gallery type.
- */
-export function isMotionMenuHiddenForType(kind, galleryType) {
-	const hidden = catalog.menus[kind]?.hiddenForTypes ?? [];
-	return hidden.includes(galleryType);
-}
-
-/**
- * @param {AnimationPrimitive|AnimationPreset} entry
- * @param {string}                             galleryType `general.type`.
- * @return {boolean} The entry supports the gallery type.
- */
-export function supportsGalleryType(entry, galleryType) {
-	const types = entry.galleryTypes;
-	return (
-		types === ALL_GALLERY_TYPES ||
-		(Array.isArray(types) && types.includes(galleryType))
-	);
 }

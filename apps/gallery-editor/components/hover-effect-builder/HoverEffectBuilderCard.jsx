@@ -11,11 +11,11 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { getHoverBuilderPreviewAspectCss } from '../../utils/getHoverBuilderPreviewAspectCss';
 import HoverBuilderSlotChips from './HoverBuilderSlotChips';
 import {
-	buildCommittedSlotPositions,
 	buildPreviewHoverTile,
 	getHoverBuilderCardState,
 	getSlotOrderFromPositions,
-} from './hoverBuilderCardHelpers';
+} from 'gallery-shared/hover/hoverTile';
+import { buildCommittedSlotPositions } from './hoverBuilderCardHelpers';
 import {
 	chipCaptionPreviewHtml,
 	chipPlainPreviewText,
