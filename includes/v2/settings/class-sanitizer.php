@@ -448,6 +448,38 @@ class Sanitizer {
 	}
 
 	/**
+	 * A Dim color with another alpha, in the form the gallery stores it. The
+	 * Pro album migration uses it to carry its classic opacity into the Dim
+	 * color's alpha.
+	 *
+	 * @param string $color Hex, `rgb()` or `rgba()` color.
+	 * @param float  $alpha Alpha 0–1.
+	 * @return string|null Compact rgba (`rgba(0,0,0,.5)`); null when the color can't be read.
+	 */
+	public static function color_with_alpha( string $color, float $alpha ) {
+		$parsed = self::parse_css_color( $color );
+		if ( null === $parsed ) {
+			return null;
+		}
+		return self::format_rgba_color( $parsed['r'], $parsed['g'], $parsed['b'], $alpha );
+	}
+
+	/**
+	 * A color without its alpha, as `#rrggbb`. The Pro album's flat copy uses
+	 * it to keep the Dim color as the hex its classic visitor reads.
+	 *
+	 * @param string $color Hex, `rgb()` or `rgba()` color.
+	 * @return string|null Lowercase `#rrggbb`; null when the color can't be read.
+	 */
+	public static function opaque_hex( string $color ) {
+		$parsed = self::parse_css_color( $color );
+		if ( null === $parsed ) {
+			return null;
+		}
+		return sprintf( '#%02x%02x%02x', $parsed['r'], $parsed['g'], $parsed['b'] );
+	}
+
+	/**
 	 * Compact Modula-style rgba string (`rgba(0,0,0,.5)`).
 	 *
 	 * @param int   $r Red 0–255.
