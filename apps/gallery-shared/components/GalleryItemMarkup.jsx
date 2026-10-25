@@ -33,6 +33,7 @@ import {
 	isSliderCaptionInside,
 	isSliderCaptionTop,
 } from '../utils/sliderCaptionPosition';
+import { SliderSlideCaptionScrim } from './SliderSlideCaption';
 import GalleryItemSocialLinks from './social/GalleryItemSocialLinks';
 import GalleryItemExpandableSocials from './social/GalleryItemExpandableSocials';
 import {
@@ -410,7 +411,7 @@ export default function GalleryItemMarkup({
 	const insideCaptionBlock =
 		captionInside && sliderCaptionNode ? (
 			<>
-				<div className="slider-image-info__scrim" aria-hidden="true" />
+				<SliderSlideCaptionScrim />
 				{sliderCaptionNode}
 			</>
 		) : null;

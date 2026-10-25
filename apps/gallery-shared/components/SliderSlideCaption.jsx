@@ -14,13 +14,25 @@ import {
 } from '../utils/itemChromeLegacyCssAliases';
 
 /**
+ * The gradient behind a caption inside the slide (`_slider-slide-caption.scss`),
+ * drawn before it in the slide's image wrapper.
+ *
+ * @return {import('react').JSX.Element} The scrim.
+ */
+export function SliderSlideCaptionScrim() {
+	return <div className="slider-image-info__scrim" aria-hidden="true" />;
+}
+
+/**
  * @param {Object}        props
- * @param {string}        [props.position]        Raw or normalized placement slug.
+ * @param {string}        [props.position]         Raw or normalized placement slug.
  * @param {string}        [props.title]
  * @param {string}        [props.description]
  * @param {boolean}       [props.hideTitle]
  * @param {boolean}       [props.hideDescription]
- * @param {string|number} [props.imageId]         Attachment id for `id` / aria wiring.
+ * @param {string|number} [props.imageId]          Attachment id for `id` / aria wiring.
+ * @param {Object}        [props.titleStyle]       Inline title style, for a caller without the gallery's dynamic CSS.
+ * @param {Object}        [props.descriptionStyle] Inline description style, as `titleStyle`.
  */
 export default function SliderSlideCaption({
 	position = 'bot_outside',
@@ -29,6 +41,8 @@ export default function SliderSlideCaption({
 	hideTitle = false,
 	hideDescription = false,
 	imageId,
+	titleStyle,
+	descriptionStyle,
 }) {
 	const pos = normalizeSliderCaptionPosition(position);
 	const hasTitle = !hideTitle && String(title || '').trim() !== '';
@@ -47,10 +61,15 @@ export default function SliderSlideCaption({
 			{...(captionId ? { id: captionId } : {})}
 		>
 			{hasTitle ? (
-				<div className={ITEM_TITLE_CLASS_NAME}>{title}</div>
+				<div className={ITEM_TITLE_CLASS_NAME} style={titleStyle}>
+					{title}
+				</div>
 			) : null}
 			{hasDescription ? (
-				<p className={`${ITEM_DESCRIPTION_CLASS_NAME} description`}>
+				<p
+					className={`${ITEM_DESCRIPTION_CLASS_NAME} description`}
+					style={descriptionStyle}
+				>
 					{description}
 				</p>
 			) : null}

@@ -34,6 +34,10 @@ export {
 	FreeformSurface,
 } from './layouts/FreeformLayout';
 export { default as SliderCarousel } from './layouts/SliderCarousel';
+export {
+	default as SliderSlideCaption,
+	SliderSlideCaptionScrim,
+} from './components/SliderSlideCaption';
 export { sliderSettingsToCarousel } from './utils/sliderSettingsToCarousel';
 export {
 	constrainFreeformPlacement,
