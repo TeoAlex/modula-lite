@@ -7,6 +7,11 @@ const {
 	compareShellRegions,
 	takeoverSelector,
 } = require('./editor-shell-regions.cjs');
+const {
+	openSettingsSection,
+	openPanelAccordion,
+	settingSwitch,
+} = require('./settings-panel.cjs');
 
 // The Albums editor half lives in parked/album-editor-shell-parity.spec.cjs.
 
@@ -186,6 +191,123 @@ for (const appearance of APPEARANCES) {
 		expect(
 			compareShellRegions(baseline, capture, Object.keys(SHELL_REGIONS))
 		).toEqual([]);
+	});
+}
+
+async function readProtection(page) {
+	const settings = await page.evaluate(
+		async (id) =>
+			window.wp.apiFetch({ path: `/modula/v2/gallery/${id}/settings` }),
+		gallery.id
+	);
+	const { protection, rightClickMessage } = settings.protection;
+	return { protection, rightClickMessage };
+}
+
+async function writeProtection(page, values) {
+	await page.evaluate(
+		async ({ id, data }) =>
+			window.wp.apiFetch({
+				path: `/modula/v2/gallery/${id}/settings`,
+				method: 'PATCH',
+				data: { protection: data },
+			}),
+		{ id: gallery.id, data: values }
+	);
+}
+
+/**
+ * A text row's geometry: its label's lines, the row's height and the text
+ * box's width.
+ *
+ * @param {import('@playwright/test').Locator} box The row's text box.
+ * @return {Promise<{ labelLines: number, rowHeight: number, boxWidth: number }>} Rounded measures.
+ */
+async function textRowGeometry(box) {
+	return box.evaluate((input) => {
+		const row = input.closest('.modula-settings-editor__field-row');
+		const label = row.querySelector('.modula-settings-editor__field-label');
+		const lineHeight = parseFloat(
+			window.getComputedStyle(label).lineHeight
+		);
+		return {
+			labelLines: Math.round(
+				label.getBoundingClientRect().height / lineHeight
+			),
+			rowHeight: Math.round(row.getBoundingClientRect().height),
+			boxWidth: Math.round(input.getBoundingClientRect().width),
+		};
+	});
+}
+
+// Gallery ticket 78: "↳ Blocked message" (Image Guardian, Pro) is the text row
+// whose label meets the ⓘ, the reset dot and the 150px box in the narrowest
+// row. The box gives up their room before the label wraps, at its default
+// and once the value changes. The licensing rows keep the canvas's 150px box.
+// Image Guardian is a Pro extension, so Lite declares no such test.
+if (mode === 'pro') {
+	for (const appearance of APPEARANCES) {
+		textRowLabelTest(appearance);
+	}
+}
+
+function textRowLabelTest(appearance) {
+	test(`Editor shell parity: a text row keeps its label on one line (${appearance})`, async ({
+		page,
+	}) => {
+		await openEditor(page, gallery.editor, appearance);
+		const original = await readProtection(page);
+		try {
+			await writeProtection(page, {
+				protection: true,
+				rightClickMessage: '',
+			});
+			await openEditor(page, gallery.editor, appearance);
+			const panel = await openSettingsSection(page, 'Protect');
+			const guardian = await openPanelAccordion(panel, 'Image Guardian');
+			await expect(
+				settingSwitch(guardian, 'Block right-click on images')
+			).toBeChecked();
+			const message = guardian.getByRole('textbox', {
+				name: 'Blocked message',
+				exact: true,
+			});
+			await expect(message).toBeVisible();
+
+			const atDefault = await textRowGeometry(message);
+			expect(atDefault.labelLines).toBe(1);
+			expect(atDefault.rowHeight).toBe(52);
+			expect(atDefault.boxWidth).toBeLessThanOrEqual(150);
+			expect(atDefault.boxWidth).toBeGreaterThanOrEqual(96);
+
+			await message.fill('No copying');
+			await expect(
+				guardian.getByRole('button', {
+					name: 'Reset Blocked message to default',
+				})
+			).toBeVisible();
+			expect(await textRowGeometry(message)).toEqual(atDefault);
+			await expect(
+				page.locator(takeoverSelector('topbar-save-status')).first()
+			).toHaveAttribute('data-save-status', 'saved', { timeout: 30000 });
+
+			const licensing = await openPanelAccordion(
+				panel,
+				'Image licensing'
+			);
+			for (const name of ['Credit line', 'Company']) {
+				const geometry = await textRowGeometry(
+					licensing.getByRole('textbox', { name, exact: true })
+				);
+				expect(geometry, name).toEqual({
+					labelLines: 1,
+					rowHeight: 52,
+					boxWidth: 150,
+				});
+			}
+		} finally {
+			await writeProtection(page, original);
+		}
 	});
 }
 

@@ -357,7 +357,8 @@ $settings-panel-scroll-inset: $mod-space-8;
 
 	/*
 	 * A row: label left, control right, on one 52px line (select, colour,
-	 * text, position). Selects are 150–190px wide, text boxes 150px (canvas).
+	 * text, position). Selects are 150–190px wide, text boxes 150px (canvas);
+	 * a text box narrows before its label wraps (`text-row`, below).
 	 */
 	.modula-settings-editor__field-row--layout-row:not(.modula-settings-editor__field-row--toggle):not(.modula-settings-editor__field-row--toggle-nested) {
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -605,6 +606,7 @@ $settings-panel-scroll-inset: $mod-space-8;
 	}
 
 	@include dependent-row("modula-settings-editor");
+	@include text-row("modula-settings-editor");
 }
 
 .modula-settings-panel__section {

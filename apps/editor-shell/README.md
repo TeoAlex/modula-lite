@@ -118,8 +118,12 @@ directly and keeps no copies. Mixin-only partials (`_settings-panel-rows.scss`,
 CSS; each editor includes them under its own class block. `takeover-segmented`
 makes a settings segmented control fill its row in equal columns, except the
 editor's device switch. `dependent-row` insets a host's single dependent row
-and draws its ↳. `tile-trash` is a canvas tile's "Remove from …" button; each
-editor shows it on tile hover or focus. The button is `gallery-shared/preview`'s
+and draws its ↳. `text-row` lets a text row's 150px box give up the room of
+the ⓘ and the reset dot (down to 96px) before its label wraps, holding the
+dot's room while the value is at its default; it applies to the rows whose
+control is a plain `TextInput` (text and number kinds). `tile-trash` is a
+canvas tile's "Remove from …" button; each editor shows it on tile hover or
+focus. The button is `gallery-shared/preview`'s
 `TileTrashButton`: the gallery's tile chrome lives in `gallery-shared`, which
 the visitor bundle builds without this package.
 `_setting-search.scss` styles the `modula-setting-search*` classes of

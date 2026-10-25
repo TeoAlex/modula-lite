@@ -93,6 +93,46 @@
 	}
 }
 
+// A text row (canvas `isText`): label left, the 150px text box right. The
+// canvas's label line holds only the label; ours adds the ⓘ and the reset
+// dot, so the box gives up their room before the label wraps (gallery
+// ticket 78). The dot's room is held while the value is at its default, so
+// the box keeps its width when the dot appears under the caret.
+// `$block` is the editor's row block (`modula-settings-editor`,
+// `modula-albums-editor`); include it after the editor's row rules.
+@mixin text-row($block) {
+	// The canvas's box, the ⓘ and the reset dot (admin-ui `ResetButton`), and
+	// the label line's gap before each.
+	$box-width: 150px;
+	$tip-size: $mod-space-22;
+	$reset-size: $mod-space-24;
+	$line-gap: $mod-space-4;
+	$tip-room: $tip-size + $line-gap;
+	$reset-room: $reset-size + $line-gap;
+
+	.#{$block}__field-row--layout-row:has(> .#{$block}__field-control-col > [id^="modula-field-"] > .modula-admin-field > .modula-admin-text-input) {
+		grid-template-columns: minmax(0, max-content) minmax($box-width - $tip-room - $reset-room, 1fr);
+
+		.#{$block}__field-control-col {
+			width: 100%;
+			max-width: $box-width;
+		}
+
+		.modula-admin-field {
+			min-width: 0;
+		}
+
+		.modula-admin-text-input {
+			width: 100%;
+		}
+
+		.#{$block}__field-label-line:not(:has(.#{$block}__field-reset))::after {
+			content: "";
+			flex: 0 0 $reset-size;
+		}
+	}
+}
+
 // admin-ui rows and buttons in a side column's cards (canvas "Edit image"):
 // 52px rows, 16px sides, no dividers, the panel's 14px label, 32px buttons,
 // 10px under a row's help.
