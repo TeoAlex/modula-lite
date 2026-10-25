@@ -1,8 +1,9 @@
 /*
  * Seam: the Filters tab preview's filter bar, as the gallery editor and the
  * Albums editor draw it. The bar is a preview only (maintainer, 2026-10-25,
- * Lite ticket 85): nothing in it can be clicked or focused, and the current
- * chip is the one the preview opens on (`initialFiltersPreviewKey`).
+ * Lite ticket 85): nothing in it can be clicked or focused. It opens as the
+ * visitor's bar does (Lite ticket 87): the current chip follows the filters
+ * the visitor starts with (`resolveFilterBarInitialActiveFilters`).
  *
  * @jest-environment jsdom
  */
@@ -99,9 +100,35 @@ describe('FiltersPreviewBar', () => {
 		]);
 	});
 
-	it('shows no current chip for a default that is not in the list', () => {
+	it('shows All as the current chip for a default that is not in the list, as the visitor does', () => {
 		renderBar(settings({ defaultActiveFilter: 'Snow' }));
+		expect(chipLabels('.modula_menu__item--current')).toEqual(['All']);
+	});
+
+	it('shows no current chip with All hidden and an All default, as the visitor does', () => {
+		renderBar(settings({ hideAllFilter: true }));
+		expect(chipLabels('.modula_menu__link')).toEqual([
+			'Beach',
+			'Mountains',
+			'City',
+		]);
 		expect(chipLabels('.modula_menu__item--current')).toEqual([]);
+		expect(chipLabels('.modula_menu__link.selected')).toEqual([]);
+		expect(mount.querySelectorAll('[aria-current]')).toHaveLength(0);
+	});
+
+	it('shows no current chip with All hidden and a default that is not in the list', () => {
+		renderBar(
+			settings({ hideAllFilter: true, defaultActiveFilter: 'Snow' })
+		);
+		expect(chipLabels('.modula_menu__item--current')).toEqual([]);
+	});
+
+	it('shows the Selected-by-default filter as the current chip with All hidden', () => {
+		renderBar(
+			settings({ hideAllFilter: true, defaultActiveFilter: 'City' })
+		);
+		expect(chipLabels('.modula_menu__item--current')).toEqual(['City']);
 	});
 
 	it('follows a new default without a click', () => {
@@ -120,6 +147,26 @@ describe('FiltersPreviewBar', () => {
 			/^City/
 		);
 		expect(mount.querySelectorAll(INTERACTIVE)).toHaveLength(0);
+	});
+
+	it('shows the dropdown on All for a default that only starts a filter name', () => {
+		renderBar(
+			settings({ dropdownFilters: true, defaultActiveFilter: 'Mount' })
+		);
+		const select = mount.querySelector('select');
+		expect(select.options[select.selectedIndex].textContent).toMatch(
+			/^All/
+		);
+	});
+
+	it('shows the dropdown on "Select a filter" with All hidden and an All default, as the visitor does', () => {
+		renderBar(settings({ dropdownFilters: true, hideAllFilter: true }));
+		const select = mount.querySelector('select');
+		expect(select.value).toBe('');
+		expect(select.options[select.selectedIndex].textContent).toBe(
+			'Select a filter'
+		);
+		expect(select.options[select.selectedIndex].disabled).toBe(true);
 	});
 
 	it('shows Collapse on phones closed, as the visitor opens it, with no toggle to press', () => {

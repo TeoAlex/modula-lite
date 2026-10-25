@@ -2,9 +2,9 @@
  * Filter bar for the settings-editor filters preview, shared by the gallery
  * editor and the Albums editor. A preview only, with no function in the
  * editor (maintainer, 2026-10-25, Lite ticket 85): nothing in it can be
- * clicked or focused. The current chip is the one the preview opens on
- * (`initialFiltersPreviewKey`), and a collapsible bar stays closed, as the
- * visitor's bar opens on load.
+ * clicked or focused. It opens as the visitor's bar does (Lite ticket 87):
+ * the current chip and dropdown option follow the filters the visitor starts
+ * with, and a collapsible bar stays closed.
  *
  * @package
  */
@@ -12,10 +12,15 @@ import {
 	buildFilterBarContainerClasses,
 	buildFilterSelectOptions,
 	buildFilteringFromSettings,
+	isFilterBarAllCurrent,
+	isFilterBarEntryCurrent,
+	isFilterBarFilterApplied,
 	isFilterBarPhoneViewport,
 	normalizeFilterBarEntry,
 	resolveFilterBarCollapsibleActionText,
+	resolveFilterBarInitialActiveFilters,
 	resolveFilterSelectValue,
+	shouldShowFilterSelectPlaceholder,
 	shouldUseCollapsibleFilterBar,
 	shouldUseFilterDropdown,
 } from '../utils/filterBarModel';
@@ -25,10 +30,7 @@ import {
 	formatFilterCountToken,
 } from '../utils/filterImageUsageCounts';
 import { useMemo } from '@wordpress/element';
-import {
-	initialFiltersPreviewKey,
-	parseFiltersPreviewKey,
-} from './filtersPreviewSelection';
+import { __ } from '@wordpress/i18n';
 
 /**
  * @param {{
@@ -88,14 +90,13 @@ export default function FiltersPreviewBar({
 		[items]
 	);
 
-	const defaultActive = useMemo(() => {
-		const raw = filtersSettings.defaultActiveFilter;
-		return typeof raw === 'string' ? raw.trim() : '';
-	}, [filtersSettings.defaultActiveFilter]);
-
-	const currentKey = useMemo(
-		() => initialFiltersPreviewKey(groupedSettings),
-		[groupedSettings]
+	const activeFilters = useMemo(
+		() =>
+			resolveFilterBarInitialActiveFilters({
+				availableFilters,
+				defaultActive: filtersSettings.defaultActiveFilter,
+			}),
+		[availableFilters, filtersSettings.defaultActiveFilter]
 	);
 
 	const dropdownFilters = !!filtersSettings.dropdownFilters;
@@ -123,33 +124,21 @@ export default function FiltersPreviewBar({
 		]
 	);
 
-	const previewActiveFilters = useMemo(
-		() => parseFiltersPreviewKey(currentKey),
-		[currentKey]
-	);
-
 	const selectValue = useMemo(
 		() =>
 			resolveFilterSelectValue({
 				options: selectOptions,
-				activeFilters: previewActiveFilters,
-				defaultActive: currentKey === 'all' ? 'All' : defaultActive,
+				activeFilters,
 				hideAllFilter,
 			}),
-		[
-			selectOptions,
-			previewActiveFilters,
-			currentKey,
-			defaultActive,
-			hideAllFilter,
-		]
+		[selectOptions, activeFilters, hideAllFilter]
 	);
 
 	if (!availableFilters.length) {
 		return null;
 	}
 
-	const allIsCurrent = currentKey === 'all';
+	const allIsCurrent = isFilterBarAllCurrent({ activeFilters });
 	const isPhone = isFilterBarPhoneViewport({}, previewViewport);
 	const containerClass = buildFilterBarContainerClasses();
 	const useDropdown = shouldUseFilterDropdown({
@@ -179,6 +168,10 @@ export default function FiltersPreviewBar({
 		: '';
 
 	if (useDropdown) {
+		const hasUnfilteredPlaceholder = shouldShowFilterSelectPlaceholder({
+			hideAllFilter,
+			activeFilters,
+		});
 		return (
 			<div
 				className={`${containerClass} filters--dropdown`}
@@ -190,10 +183,15 @@ export default function FiltersPreviewBar({
 				    preview filters nothing; styled as the enabled one. */}
 				<select
 					className="filters__select modula-gallery-takeover__filters-preview-select"
-					value={selectValue}
+					value={hasUnfilteredPlaceholder ? '' : selectValue}
 					disabled
 					aria-label={ariaLabel}
 				>
+					{hasUnfilteredPlaceholder && (
+						<option value="" disabled>
+							{__('Select a filter', 'modula-best-grid-gallery')}
+						</option>
+					)}
 					{selectOptions.map((opt) => (
 						<option
 							key={String(opt.value)}
@@ -238,7 +236,15 @@ export default function FiltersPreviewBar({
 	availableFilters.forEach((filter, index) => {
 		const entry = normalizeFilterBarEntry(filter, index);
 		const itemKey = `${entry.key}:${entry.value ?? ''}`;
-		const selected = currentKey === itemKey;
+		const selected = isFilterBarEntryCurrent({
+			entry,
+			activeFilters,
+			isApplied: isFilterBarFilterApplied(
+				activeFilters,
+				entry.key,
+				entry.value
+			),
+		});
 
 		menuItems.push(
 			<li

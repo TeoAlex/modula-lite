@@ -227,6 +227,21 @@ export function isFilterBarAllCurrent({ activeFilters, defaultActive }) {
 }
 
 /**
+ * @param {Array}  activeFilters The applied filters (`{ key, value }`).
+ * @param {string} key           Filter key, e.g. `category`.
+ * @param {string} [value]       Omitted: any value of `key`.
+ * @return {boolean} Whether that filter is applied.
+ */
+export function isFilterBarFilterApplied(activeFilters, key, value) {
+	if (!Array.isArray(activeFilters)) {
+		return false;
+	}
+	return activeFilters.some(
+		(f) => f.key === key && (value === undefined || f.value === value)
+	);
+}
+
+/**
  * @param {{
  *   entry: { key?: string, value?: string, label?: string },
  *   activeFilters?: Array,
@@ -245,6 +260,41 @@ export function isFilterBarEntryCurrent({
 		return !!isApplied;
 	}
 	return filterEntryMatchesDefaultActive(entry, defaultActive);
+}
+
+/**
+ * The filters the visitor's bar opens with: the listed filter the saved
+ * default names, else none (All, or no chip when All is hidden).
+ *
+ * @param {{ availableFilters?: Array, defaultActive?: unknown }} args
+ * @return {Array<{ key: string, value: string }>} One filter, or none.
+ */
+export function resolveFilterBarInitialActiveFilters({
+	availableFilters,
+	defaultActive,
+}) {
+	const list = Array.isArray(availableFilters) ? availableFilters : [];
+	const defaultEntry = list
+		.map(normalizeFilterBarEntry)
+		.find((entry) => filterEntryMatchesDefaultActive(entry, defaultActive));
+	return defaultEntry
+		? [{ key: defaultEntry.key, value: defaultEntry.value }]
+		: [];
+}
+
+/**
+ * Hidden All still needs an honest dropdown label when no filter is applied.
+ *
+ * @param {{ hideAllFilter?: boolean, activeFilters?: Array }} args
+ * @return {boolean} Whether the dropdown shows "Select a filter".
+ */
+export function shouldShowFilterSelectPlaceholder({
+	hideAllFilter,
+	activeFilters,
+}) {
+	const hasActiveFilter =
+		Array.isArray(activeFilters) && activeFilters.length > 0;
+	return !!hideAllFilter && !hasActiveFilter;
 }
 
 /**
