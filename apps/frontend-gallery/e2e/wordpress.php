@@ -2208,6 +2208,41 @@ $album_visitor_ids = array(
 		),
 		array( 'beta', 'gate' )
 	),
+	// Ticket 03: tablet and phone columns and gutters at the album's own breakpoints.
+	'responsive' => $album_visitor_album(
+		'Album visitor responsive',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Wide sea' ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Wide hills' ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Wide trips' ),
+		),
+		array( 'enable_responsive' => '1', 'tablet_columns' => '2', 'mobile_columns' => '1', 'tablet_gutter' => 12, 'mobile_gutter' => 6, 'treat_as_tablet_under' => 1100, 'treat_as_phone_under' => 700 ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 03: "Merge galleries and albums" off, with the sections' labels.
+	'sections'   => $album_visitor_album(
+		'Album visitor sections',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Section sea' ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Section trips' ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Section hills' ),
+		),
+		array( 'merge_items' => '0', 'albums_title_label' => 'Sub-albums', 'galleries_title_label' => 'Collections', 'enable_lightbox' => '1' ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 03: "Galleries to show" 1, merged, so the list stops at the second gallery; a custom width.
+	'limit'      => $album_visitor_album(
+		'Album visitor limit',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Limit sea' ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Limit trips' ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Limit hills' ),
+		),
+		array( 'max_galleries_count' => 1, 'album_width' => 'custom', 'width' => '500px' ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 03: lazy load, below a tall block, mounts as it nears the viewport.
+	'lazy'       => $album_visitor_album( 'Album visitor lazy', $album_visitor_pair, array( 'lazy_load' => '1' ), array( 'beta', 'gate' ) ),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
@@ -2298,6 +2333,8 @@ $contents = array(
 	'albumVisitorLinks' => $album_visitor_shortcode( 'links' ),
 	'albumVisitorTypes' => '<h2>Custom grid album</h2>' . $album_visitor_shortcode( 'customGrid' ) . '<h2>Slider album</h2>' . $album_visitor_shortcode( 'slider' ),
 	'albumVisitorTakeover' => $album_visitor_shortcode( 'filterOnly' ),
+	'albumVisitorLayout' => '<h2>Responsive album</h2>' . $album_visitor_shortcode( 'responsive' ) . '<h2>Sections album</h2>' . $album_visitor_shortcode( 'sections' ) . '<h2>Limited album</h2>' . $album_visitor_shortcode( 'limit' ),
+	'albumVisitorLazy' => '<div style="height:3000px">Above the album</div>' . $album_visitor_shortcode( 'lazy' ),
 );
 $pages = array();
 $page_ids = array();

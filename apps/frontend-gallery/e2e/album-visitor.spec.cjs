@@ -1,13 +1,14 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01, 02): which albums
- * render with the new frontend, and Beta Grid, Custom grid and Slider albums
- * as visitors see them.
+ * Album visitor frontend (Pro album-frontend tickets 01–03): which albums
+ * render with the new frontend, Beta Grid, Custom grid and Slider albums as
+ * visitors see them, and their layout settings (responsive columns, sections,
+ * "Galleries to show", width, lazy load).
  *
- * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid
- * and Slider albums whose rollout gate the visitor fixture turns on, a
- * classic album, a Beta album with the gate off, and a filter-only Beta album
- * on a page where the visitor fixture turns `modula_album_takeover_ui` on.
- * Cleanup removes them with the run.
+ * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
+ * Slider, responsive, sections, limited and lazy albums whose rollout gate the
+ * visitor fixture turns on, a classic album, a Beta album with the gate off,
+ * and a filter-only Beta album on a page where the visitor fixture turns
+ * `modula_album_takeover_ui` on. Cleanup removes them with the run.
  */
 const fs = require('fs');
 const path = require('path');
@@ -40,8 +41,28 @@ function classicAlbum(page, id) {
 	return page.locator(`#jtg-album-${id}.modula-album`);
 }
 
-async function openVisitorPage(evidence, url) {
-	const visitor = await evidence.anonymous();
+/**
+ * @param {import('@playwright/test').Locator} tiles
+ * @return {Promise<{ x: number, y: number, width: number, height: number }[]>} Each tile's box, in tile order.
+ */
+async function tileBoxes(tiles) {
+	const count = await tiles.count();
+	return Promise.all(
+		Array.from({ length: count }, (_, index) =>
+			tiles.nth(index).boundingBox()
+		)
+	);
+}
+
+/**
+ * @param {Object}                            evidence
+ * @param {string}                            url
+ * @param {{ width: number, height: number }} [viewport] The visitor's window; the suite's desktop by default.
+ */
+async function openVisitorPage(evidence, url, viewport) {
+	const visitor = await (viewport
+		? evidence.anonymous(viewport)
+		: evidence.anonymous());
 	const page = await visitor.newPage();
 	const scripts = [];
 	page.on('request', (request) => {
@@ -358,6 +379,179 @@ test('with the lightbox off, a member follows its custom URL, else its standalon
 				.nth(1)
 				.click(),
 		]);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('a Beta album switches to its tablet and phone columns and gutters at its own "Treat as" widths', async ({
+	evidence,
+}) => {
+	// The fixture treats a window under 1100px as a tablet and under 700px as a phone.
+	for (const { width, columns, gutter } of [
+		{ width: 1280, columns: 3, gutter: 24 },
+		{ width: 1000, columns: 2, gutter: 12 },
+		{ width: 650, columns: 1, gutter: 6 },
+	]) {
+		const { visitor, page } = await openVisitorPage(
+			evidence,
+			catalog.pages.albumVisitorLayout,
+			{ width, height: 900 }
+		);
+		try {
+			const tiles = visitorAlbum(page, albums.responsive).locator(
+				'.modula-item'
+			);
+			await expect(tiles).toHaveCount(3);
+			await expect
+				.poll(
+					async () =>
+						new Set(
+							(await tileBoxes(tiles)).map((box) =>
+								Math.round(box.x)
+							)
+						).size
+				)
+				.toBe(columns);
+			// The gap between the first two columns, or the first two tiles of
+			// a phone's single column (the masonry lays tiles out by column).
+			// Polled: the tiles settle after the columns.
+			await expect
+				.poll(async () => {
+					const axis = columns > 1 ? 'x' : 'y';
+					const size = columns > 1 ? 'width' : 'height';
+					const boxes = (await tileBoxes(tiles)).sort(
+						(a, b) => a[axis] - b[axis]
+					);
+					const [first] = boxes;
+					const next = boxes.find(
+						(box) => Math.round(box[axis]) > Math.round(first[axis])
+					);
+					return Math.round(next[axis] - (first[axis] + first[size]));
+				})
+				.toBe(gutter);
+			await evidence.capture(page, `responsive-album-${width}`);
+		} finally {
+			await evidence.closeVisitor(visitor);
+		}
+	}
+});
+
+test('with "Merge galleries and albums" off, the album shows its Albums section, then its Galleries section, each under its label', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorLayout
+	);
+	try {
+		const shell = page.locator(
+			`#jtg-album-${albums.sections}[data-modula-album-visitor]`
+		);
+		const albumsSection = shell.locator(
+			`#modula-album-${albums.sections}-albums`
+		);
+		const galleriesSection = shell.locator(
+			`#modula-album-${albums.sections}`
+		);
+		await expect(albumsSection.locator('.modula-item')).toHaveCount(1);
+		await expect(galleriesSection.locator('.modula-item')).toHaveCount(2);
+		await expect(
+			albumsSection.locator('h3.modula-item-album-title')
+		).toHaveText('Sub-albums');
+		await expect(
+			galleriesSection.locator('h3.modula-item-album-title')
+		).toHaveText('Collections');
+		await expect(
+			albumsSection.getByText('Section trips', { exact: true })
+		).toBeVisible();
+
+		// The Albums section comes first; each keeps the album order.
+		const [albumsBox, galleriesBox, sea, hills] = await Promise.all([
+			albumsSection.boundingBox(),
+			galleriesSection.boundingBox(),
+			galleriesSection
+				.getByText('Section sea', { exact: true })
+				.boundingBox(),
+			galleriesSection
+				.getByText('Section hills', { exact: true })
+				.boundingBox(),
+		]);
+		expect(galleriesBox.y).toBeGreaterThanOrEqual(
+			albumsBox.y + albumsBox.height - 1
+		);
+		expect(hills.x).toBeGreaterThan(sea.x);
+		await evidence.capture(page, 'album-sections');
+
+		// A gallery member of the Galleries section opens its images.
+		await galleriesSection
+			.locator('a[data-modula-album-member]')
+			.first()
+			.click();
+		await expect(page.locator('.modula-fancybox-container')).toBeVisible();
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('"Galleries to show" stops the merged list after that many galleries, and a custom album width applies', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorLayout
+	);
+	try {
+		const album = visitorAlbum(page, albums.limit);
+		// One gallery, then the nested album; the second gallery is cut.
+		await expect(album.locator('.modula-item')).toHaveCount(2);
+		await expect(
+			album.getByText('Limit sea', { exact: true })
+		).toBeVisible();
+		await expect(
+			album.getByText('Limit trips', { exact: true })
+		).toBeVisible();
+		await expect(
+			album.getByText('Limit hills', { exact: true })
+		).toHaveCount(0);
+		const box = await album.boundingBox();
+		expect(Math.abs(box.width - 500)).toBeLessThanOrEqual(1);
+		await evidence.capture(page, 'album-galleries-to-show');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('with lazy load on, the album mounts as it nears the viewport, and its covers load lazily', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorLazy
+	);
+	try {
+		const shell = page.locator(
+			`#jtg-album-${albums.lazy}[data-modula-album-visitor]`
+		);
+		// The bundle has claimed the shell, 3000px below the window.
+		await expect(shell).toHaveAttribute(
+			'data-modula-album-visitor-mounted',
+			'1'
+		);
+		await page.waitForTimeout(1500);
+		await expect(visitorAlbum(page, albums.lazy)).toHaveCount(0);
+		// The gallery loader's pending state holds its place meanwhile.
+		const pending = shell.getByRole('status');
+		await expect(pending).toHaveClass(/modula-gallery__bootstrap-loading/);
+
+		await pending.scrollIntoViewIfNeeded();
+		const album = visitorAlbum(page, albums.lazy);
+		await expect(album.locator('.modula-item')).toHaveCount(2);
+		await expect(pending).toHaveCount(0);
+		await expect(album.locator('img.pic').first()).toHaveAttribute(
+			'loading',
+			'lazy'
+		);
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}
