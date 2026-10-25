@@ -4,9 +4,22 @@
 // editor's light or dark appearance.
 
 // Holds the button and its popover without a box of its own, so the toolbar
-// lays out the button as before.
+// lays out the popover's anchor (sized below) as one of its controls.
 .modula-takeover__sort {
 	display: contents;
+}
+
+// Short of room, the toolbar's Sort gives way first: it narrows to "Sort ⌄",
+// and only then wraps (ticket 81). The zero basis breaks the line on that
+// narrow form; growing to `max-content` brings the mode back where it fits.
+.modula-takeover__sort > .modula-admin-popover-anchor {
+	flex: 1 1 0;
+	max-width: max-content;
+}
+
+// The button fills the anchor as it grows.
+.modula-takeover__sort-trigger {
+	flex-grow: 1;
 }
 
 // "Sort · Custom order ⌄": the mode muted after the label.
@@ -14,10 +27,20 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
+
+	// The mode's track has no minimum, so the button's narrowest form leaves
+	// the mode out, and a cut mode ends in an ellipsis. Before the mode loads
+	// the label stays a flex row of "Sort ⌄".
+	&:has(> .modula-takeover__sort-trigger-mode) {
+		display: grid;
+		grid-template-columns: auto minmax(0, max-content) auto;
+	}
 }
 
 .modula-takeover__sort-trigger-mode {
+	overflow: hidden;
 	color: var(--modula-admin-ink-muted);
+	text-overflow: ellipsis;
 }
 
 .modula-takeover__sort-trigger-chevron {

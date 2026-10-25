@@ -8,6 +8,7 @@
 // inside a border-box 60px the content would be 59px, and 36px controls would
 // centre on half pixels.
 $mod-canvas-toolbar-row-h: 60px;
+$mod-canvas-toolbar-control-h: 36px;
 
 .modula-takeover__canvas-toolbar {
 	position: relative;
@@ -67,25 +68,38 @@ $mod-canvas-toolbar-row-h: 60px;
 	}
 }
 
+// One line of controls. When they need more room than the canvas has, Sort
+// narrows first (`_sort-popover.scss`), then the left group wraps; Add never
+// shrinks under them (ticket 81).
 .modula-takeover__canvas-toolbar-row {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 20px;
-	height: $mod-canvas-toolbar-row-h;
+	min-height: $mod-canvas-toolbar-row-h;
 }
 
 .modula-takeover__canvas-toolbar-left,
 .modula-takeover__canvas-toolbar-right {
 	display: flex;
-	flex-wrap: nowrap;
 	align-items: center;
 	gap: 20px;
-	min-width: 0;
 }
 
+// On one line, the padding around the controls makes the row's height.
+.modula-takeover__canvas-toolbar-left {
+	flex-wrap: wrap;
+	row-gap: 12px;
+	min-width: 0;
+	padding-block: calc(($mod-canvas-toolbar-row-h - $mod-canvas-toolbar-control-h) / 2);
+}
+
+// Add stays at its width, centred on the first line.
 .modula-takeover__canvas-toolbar-right {
+	flex-shrink: 0;
+	align-self: flex-start;
+	min-height: $mod-canvas-toolbar-row-h;
 	margin-inline-start: auto;
 }
 
@@ -96,7 +110,7 @@ $mod-canvas-toolbar-row-h: 60px;
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	height: 36px;
+	height: $mod-canvas-toolbar-control-h;
 	padding: 0 10px;
 	border-radius: var(--modula-admin-radius-lg);
 	color: var(--modula-admin-ink);

@@ -247,6 +247,78 @@ if (pro) {
 		await expect(imagePanel).toBeHidden();
 	});
 
+	test('Select multiple keeps the canvas toolbar clear of the Add split (ticket 81)', async ({
+		page,
+		evidence,
+	}) => {
+		await openEditor(page);
+		const toolbar = page.locator('.modula-takeover__canvas-toolbar');
+		const row = toolbar.locator('.modula-takeover__canvas-toolbar-row');
+		/**
+		 * The row's height, its sideways overflow, and the toolbar controls
+		 * that cross into the Add split's box.
+		 */
+		const layout = () =>
+			row.evaluate((rowNode) => {
+				const add = rowNode
+					.querySelector('.modula-takeover__canvas-toolbar-right')
+					.getBoundingClientRect();
+				const crossing = [
+					...rowNode.querySelectorAll(
+						'.modula-takeover__canvas-toolbar-left button, .modula-takeover__canvas-toolbar-count'
+					),
+				].filter((control) => {
+					const box = control.getBoundingClientRect();
+					return (
+						box.right > add.left &&
+						box.left < add.right &&
+						box.bottom > add.top &&
+						box.top < add.bottom
+					);
+				});
+				return {
+					height: rowNode.offsetHeight,
+					overflow: rowNode.scrollWidth - rowNode.clientWidth,
+					crossing: crossing.map((control) =>
+						control.textContent.trim()
+					),
+				};
+			});
+
+		await toolbar.getByRole('button', { name: 'Select multiple' }).click();
+		await toolbar.getByRole('button', { name: 'Select all' }).click();
+		await expect(
+			toolbar.getByRole('button', { name: 'Deselect all' })
+		).toBeVisible();
+		// At 1440px with the settings panel open the row stays one line (the
+		// fixture's 9 photos keep the counts to one digit): the Sort mode is
+		// cut short on screen, and the button's name keeps all of it.
+		expect(await layout()).toEqual({
+			height: 60,
+			overflow: 0,
+			crossing: [],
+		});
+		await expect(sortButton(page)).toHaveAccessibleName(
+			/^Sort\s*· Custom order$/
+		);
+		await evidence.capture(page, 'select-multiple-toolbar');
+
+		// With no room even for "Sort ⌄", the controls go to a second line
+		// rather than under Add.
+		const viewport = page.viewportSize();
+		await page.setViewportSize({ width: 1200, height: viewport.height });
+		try {
+			await expect
+				.poll(async () => (await layout()).height)
+				.toBeGreaterThan(60);
+			const narrow = await layout();
+			expect(narrow.overflow).toBe(0);
+			expect(narrow.crossing).toEqual([]);
+		} finally {
+			await page.setViewportSize(viewport);
+		}
+	});
+
 	test('Save order persists the Reorder dialog draft (ticket 71)', async ({
 		page,
 		evidence,
