@@ -1,11 +1,14 @@
 /**
- * Slider slide tile: same media shell as GalleryItem (no lightbox link — slider is the viewer).
+ * Slider slide tile: same media shell as GalleryItem. A gallery slider has no
+ * tile link (its click mode is always "No link": the slider is the viewer); a
+ * Pro Slider album asks for "Go to URL", so its member slides link.
  *
  * @package
  */
 
 import { useSelector } from 'react-redux';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
+import { getTileLinkRenderOptions } from '../utils/resolveGalleryItemLink';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
 import {
 	normalizeSliderCaptionPosition,
@@ -32,8 +35,11 @@ export default function SliderItem({ itemData, config }) {
 		return <EmbeddedGalleryItem itemData={itemData} config={config} />;
 	}
 
+	const linkRender = getTileLinkRenderOptions(isSettingsEditorPreview);
 	const vm = getGalleryItemViewModel(itemData, config, {
 		stripHoverBuilderClasses: isSettingsEditorPreview,
+		renderLinks: linkRender.renderLinks,
+		forceLinkNewTab: linkRender.forceLinkNewTab,
 	});
 
 	if (!vm) {

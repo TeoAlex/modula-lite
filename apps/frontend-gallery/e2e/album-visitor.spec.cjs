@@ -1,11 +1,13 @@
 /**
- * Album visitor frontend (Pro album-frontend ticket 01): which albums render
- * with the new frontend, and a Beta Grid album as visitors see it.
+ * Album visitor frontend (Pro album-frontend tickets 01, 02): which albums
+ * render with the new frontend, and Beta Grid, Custom grid and Slider albums
+ * as visitors see them.
  *
- * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid albums whose
- * rollout gate the visitor fixture turns on, a classic album, a Beta album
- * with the gate off, and a filter-only Beta album on a page where the visitor
- * fixture turns `modula_album_takeover_ui` on. Cleanup removes them with the run.
+ * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid
+ * and Slider albums whose rollout gate the visitor fixture turns on, a
+ * classic album, a Beta album with the gate off, and a filter-only Beta album
+ * on a page where the visitor fixture turns `modula_album_takeover_ui` on.
+ * Cleanup removes them with the run.
  */
 const fs = require('fs');
 const path = require('path');
@@ -158,6 +160,122 @@ test('a Beta Grid album shows its covers and titles in columns with its gutter',
 			).toBeLessThanOrEqual(1);
 		}
 		await evidence.capture(page, 'beta-grid-album');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('a Beta Custom grid album keeps each member at its stored cell, in 12 columns with its gutter', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorTypes
+	);
+	try {
+		const album = visitorAlbum(page, albums.customGrid);
+		const tiles = album.locator('.modula-item-tiled');
+		await expect(tiles).toHaveCount(3);
+		for (const title of ['Cell sea', 'Cell hills', 'Cell trips']) {
+			await expect(album.getByText(title, { exact: true })).toBeVisible();
+		}
+
+		const grid = await album
+			.locator('.modula-items.modula-custom-grid')
+			.boundingBox();
+		const [sea, hills, trips] = await Promise.all(
+			[0, 1, 2].map((index) => tiles.nth(index).boundingBox())
+		);
+		const gutter = 24;
+		const cell = (grid.width - gutter * 11) / 12;
+		const expectNear = (actual, expected) =>
+			expect(Math.abs(actual - expected)).toBeLessThanOrEqual(2);
+		// 8 × 4 cells at 0,0; 4 × 4 at 8,0; 12 × 2 at 0,4. Columns are the
+		// exact cell width; rows are the cell width rounded, as the gallery packs.
+		expectNear(sea.x, grid.x);
+		expectNear(sea.y, grid.y);
+		expectNear(sea.width, 8 * cell + 7 * gutter);
+		expectNear(sea.height, 4 * Math.round(cell) + 3 * gutter);
+		expectNear(hills.x, sea.x + sea.width + gutter);
+		expectNear(hills.y, sea.y);
+		expectNear(hills.width, 4 * cell + 3 * gutter);
+		expectNear(trips.x, grid.x);
+		expectNear(trips.y, sea.y + sea.height + gutter);
+		expectNear(trips.width, grid.width);
+		await evidence.capture(page, 'beta-custom-grid-album');
+
+		// A member click works as on a Grid album.
+		await album.locator('a[data-modula-album-member]').first().click();
+		await expect(page.locator('.modula-fancybox-container')).toBeVisible();
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('a Beta Slider album slides through its members with its dots and thumbnails, and a slide opens its member', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorTypes
+	);
+	try {
+		const album = visitorAlbum(page, albums.slider);
+		await expect(album.locator('.modula-slider')).toBeVisible();
+		await expect(album.locator('.modula-items .modula-item')).toHaveCount(
+			3
+		);
+		await expect(album.locator('.f-carousel__dots')).toBeVisible();
+		const thumbs = album.locator('.f-thumbs');
+		await expect(thumbs.locator('img')).toHaveCount(3);
+		const showSlide = (number) =>
+			thumbs
+				.getByRole('button', {
+					name: `Slide to #${number}`,
+					exact: true,
+				})
+				.click();
+		const selectedLink = album.locator(
+			'.modula-item.is-selected a[data-modula-album-member]'
+		);
+		await expect(selectedLink).toHaveAttribute('href', '#');
+		// "Height follows slide" (on by default): the slide is as tall as its cover.
+		const selectedCover = album.locator('.modula-item.is-selected img.pic');
+		await expect
+			.poll(() => selectedCover.evaluate((img) => img.naturalWidth))
+			.toBeGreaterThan(0);
+		await expect
+			.poll(async () => {
+				const [slide, cover] = await Promise.all([
+					album.locator('.modula-item.is-selected').boundingBox(),
+					selectedCover.boundingBox(),
+				]);
+				return cover.height > 100 && slide.height >= cover.height - 1;
+			})
+			.toBe(true);
+		await evidence.capture(page, 'beta-slider-album');
+
+		// The thumbnails move the slider; the nested album's slide links to its page.
+		await showSlide(3);
+		await expect(selectedLink).toHaveAttribute('href', albums.nestedUrl);
+
+		// A gallery member's slide opens its own images in the lightbox.
+		await showSlide(1);
+		await expect(selectedLink).toHaveAttribute('href', '#');
+		await selectedLink.click();
+		const lightbox = page.locator('.modula-fancybox-container');
+		await expect(lightbox).toBeVisible();
+		await expect(
+			lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
+		).toHaveAttribute('src', albums.firstImageUrl);
+		await page.keyboard.press('Escape');
+		await expect(lightbox).toHaveCount(0);
+
+		await showSlide(3);
+		await Promise.all([
+			page.waitForURL(albums.nestedUrl),
+			selectedLink.click(),
+		]);
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

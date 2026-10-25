@@ -2179,6 +2179,35 @@ $album_visitor_ids = array(
 		array( 'enable_lightbox' => '0' ),
 		array( 'beta', 'gate' )
 	),
+	// Ticket 02: each member keeps its stored cell, in 12 columns.
+	'customGrid' => $album_visitor_album(
+		'Album visitor custom grid',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Cell sea', 'width' => 8, 'height' => 4, 'gridX' => 0, 'gridY' => 0 ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Cell hills', 'width' => 4, 'height' => 4, 'gridX' => 8, 'gridY' => 0 ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Cell trips', 'width' => 12, 'height' => 2, 'gridX' => 0, 'gridY' => 4 ),
+		),
+		// Responsive off: the gallery's custom grid flows into tablet columns in a column 768px wide or less.
+		array( 'album_type' => 'custom-grid', 'enable_lightbox' => '1', 'enable_responsive' => '0' ),
+		array( 'beta', 'gate' )
+	),
+	'slider'     => $album_visitor_album(
+		'Album visitor slider',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Slide sea' ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Slide hills', 'customurl' => $album_visitor_custom_url ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Slide trips' ),
+		),
+		array(
+			'album_type'          => 'slider',
+			'enable_lightbox'     => '1',
+			'slider_dots'         => '1',
+			'slider_syncing'      => '1',
+			'slider_centerMode'   => '0',
+			'slider_slidesToShow' => '1',
+		),
+		array( 'beta', 'gate' )
+	),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
@@ -2267,6 +2296,7 @@ $contents = array(
 	'albumBetaApplyPresetProtected' => '[modula-album id="' . $beta_apply_preset_protected_album_id . '"]',
 	'albumVisitorMixed' => '<h2>Beta album</h2>' . $album_visitor_shortcode( 'grid' ) . '<h2>Classic album</h2>' . $album_visitor_shortcode( 'classic' ) . '<h2>Beta album, gate off</h2>' . $album_visitor_shortcode( 'gateOff' ),
 	'albumVisitorLinks' => $album_visitor_shortcode( 'links' ),
+	'albumVisitorTypes' => '<h2>Custom grid album</h2>' . $album_visitor_shortcode( 'customGrid' ) . '<h2>Slider album</h2>' . $album_visitor_shortcode( 'slider' ),
 	'albumVisitorTakeover' => $album_visitor_shortcode( 'filterOnly' ),
 );
 $pages = array();
