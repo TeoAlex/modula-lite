@@ -23,11 +23,30 @@ function normalizeFilterList(value) {
 }
 
 /**
+ * A blank row is not a filter: the schema default `['']` is a placeholder and
+ * the save drops blanks.
+ *
+ * @param {string} row
+ * @return {boolean} Whether the row holds a filter name.
+ */
+function isFilterName(row) {
+	return row.trim() !== '';
+}
+
+/**
+ * @param {string[]} list
+ * @return {boolean} Whether any row holds a filter name.
+ */
+function hasFilterNames(list) {
+	return list.some(isFilterName);
+}
+
+/**
  * @param {string[]} list
  * @return {string[]} Trimmed, non-empty names.
  */
 function filterNames(list) {
-	return list.map((row) => row.trim()).filter(Boolean);
+	return list.filter(isFilterName).map((row) => row.trim());
 }
 
 /**
@@ -54,11 +73,18 @@ export default function FilterNameListControl({
 	onRenameDone,
 }) {
 	const list = normalizeFilterList(value);
-	const hasFilters = list.length > 0;
 	const [editingIndex, setEditingIndex] = useState(
 		/** @type {number|null} */ (null)
 	);
 	const [draft, setDraft] = useState('');
+	// Blank rows draw no chip, while the row being renamed stays open even
+	// when its text is cleared. Rows keep their list indexes, so rename and
+	// remove reach the stored row.
+	const isChipRow = ({ row, index }) =>
+		isFilterName(row) || index === editingIndex;
+	const chipRows = list
+		.map((row, index) => ({ row, index }))
+		.filter(isChipRow);
 
 	const commit = (next, { notifyRemoved = true } = {}) => {
 		const normalized = normalizeFilterList(next);
@@ -74,8 +100,14 @@ export default function FilterNameListControl({
 		}
 	};
 
+	// Once the last name is removed or renamed to blank, the list is cleared
+	// on purpose (`[]`): blank rows alone read as the placeholder, and the
+	// save keeps the stored names over them.
 	const endRename = () => {
 		setEditingIndex(null);
+		if (!hasFilterNames(list)) {
+			commit([]);
+		}
 		if (onRenameDone) {
 			onRenameDone();
 		}
@@ -106,7 +138,8 @@ export default function FilterNameListControl({
 		} else if (editingIndex !== null && editingIndex > index) {
 			setEditingIndex(editingIndex - 1);
 		}
-		commit(list.filter((_, j) => j !== index));
+		const next = list.filter((_, j) => j !== index);
+		commit(hasFilterNames(next) ? next : []);
 	};
 
 	// The field's help lives in the row's ⓘ tip (canvas); only an explicit
@@ -115,23 +148,17 @@ export default function FilterNameListControl({
 
 	return (
 		<div className="modula-settings-editor__filter-name-list modula-settings-editor__filter-name-list--chips">
-			{hasFilters ? (
+			{chipRows.length > 0 ? (
 				<div
 					className="modula-settings-editor__filter-name-list-chips"
 					role="list"
 					aria-label={listLabel}
 				>
-					{list.map((row, i) => {
-						const label = String(row).trim();
-						const count = label
-							? (usageByFilter.get(label) ?? 0)
-							: 0;
-						const isEditing = editingIndex === i;
-
-						if (isEditing) {
+					{chipRows.map(({ row, index }) => {
+						if (editingIndex === index) {
 							return (
 								<div
-									key={`filter-edit-${i}`}
+									key={`filter-edit-${index}`}
 									className="modula-settings-editor__filter-name-list-chip-edit"
 									role="listitem"
 								>
@@ -149,7 +176,7 @@ export default function FilterNameListControl({
 											'Filter name',
 											'modula-best-grid-gallery'
 										)}
-										onChange={(v) => updateAt(i, v)}
+										onChange={(v) => updateAt(index, v)}
 										onBlur={endRename}
 										onKeyDown={(event) => {
 											if (event.key === 'Enter') {
@@ -166,48 +193,39 @@ export default function FilterNameListControl({
 							);
 						}
 
-						const chipName =
-							label ||
-							__('Filter name', 'modula-best-grid-gallery');
+						const label = row.trim();
+						const count = usageByFilter.get(label) ?? 0;
 						return (
 							<span
-								key={`filter-chip-${i}`}
+								key={`filter-chip-${index}`}
 								className="modula-settings-editor__filter-name-list-chip-wrap"
 								role="listitem"
 							>
 								<Chip
 									className="modula-settings-editor__filter-name-list-chip"
 									disabled={disabled}
-									removeLabel={
+									removeLabel={sprintf(
+										/* translators: %s: filter label */
+										__(
+											'Remove filter %s',
+											'modula-best-grid-gallery'
+										),
 										label
-											? sprintf(
-													/* translators: %s: filter label */
-													__(
-														'Remove filter %s',
-														'modula-best-grid-gallery'
-													),
-													label
-												)
-											: __(
-													'Remove filter',
-													'modula-best-grid-gallery'
-												)
-									}
+									)}
 									onRemove={
-										disabled ? undefined : () => removeAt(i)
+										disabled
+											? undefined
+											: () => removeAt(index)
 									}
 								>
 									<button
 										type="button"
 										className="modula-settings-editor__filter-name-list-chip-edit"
 										disabled={disabled}
-										aria-label={renameLabel(
-											chipName,
-											count
-										)}
-										onClick={() => setEditingIndex(i)}
+										aria-label={renameLabel(label, count)}
+										onClick={() => setEditingIndex(index)}
 									>
-										{chipName}
+										{label}
 										<span
 											className="modula-settings-editor__filter-name-list-chip-count"
 											aria-hidden="true"

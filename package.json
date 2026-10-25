@@ -197,7 +197,21 @@
 		"moduleNameMapper": {
 			"^gallery-shared/(.*)$": "<rootDir>/apps/gallery-shared/$1",
 			"^editor-shell$": "<rootDir>/apps/editor-shell/index.js",
-			"^editor-shell/(.*)$": "<rootDir>/apps/editor-shell/$1"
+			"^editor-shell/(.*)$": "<rootDir>/apps/editor-shell/$1",
+			"^admin-ui$": "<rootDir>/apps/admin-ui/index.js"
+		},
+		"transform": {
+			"\\.jsx$": [
+				"babel-jest",
+				{
+					"configFile": false,
+					"babelrc": false,
+					"presets": [
+						"@wordpress/babel-preset-default"
+					]
+				}
+			],
+			"\\.[jt]s$": "babel-jest"
 		}
 	}
 }
