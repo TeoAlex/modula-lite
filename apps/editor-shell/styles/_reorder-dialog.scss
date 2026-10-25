@@ -10,10 +10,12 @@
 
 .modula-admin-ui {
 
-	// The canvas draws it 1840px wide, as tall as its grid up to 1240px.
+	// The canvas draws it 1840px wide, as tall as its grid up to 1240px. A
+	// modal <dialog> has `inset: 0`, so `height: auto` would stretch it
+	// between the insets; `fit-content` keeps it to its content.
 	.modula-admin-dialog.modula-takeover__reorder-dialog {
 		width: min(1840px, calc(100vw - 64px));
-		height: auto;
+		height: fit-content;
 		max-height: min(1240px, calc(100vh - 48px));
 	}
 
@@ -139,7 +141,7 @@
 		font-weight: 600;
 	}
 
-	// The arrows show on hover and while one has focus.
+	// The arrows show on hover and while a control in the tile has focus.
 	.modula-takeover__reorder-tile-arrows {
 		position: absolute;
 		right: 6px;
@@ -148,11 +150,13 @@
 		gap: 4px;
 		opacity: 0;
 		transition: opacity var(--modula-admin-transition);
+	}
 
-		.modula-takeover__reorder-tile:hover &,
-		.modula-takeover__reorder-tile:focus-within & {
-			opacity: 1;
-		}
+	// Not nested in the arrows rule: there `&` already starts with
+	// `.modula-admin-ui`, so `.tile:hover &` would look for the scope inside
+	// the tile and never match (ticket 80).
+	.modula-takeover__reorder-tile:is(:hover, :focus-within) .modula-takeover__reorder-tile-arrows {
+		opacity: 1;
 	}
 
 	.modula-takeover__reorder-tile-edit {

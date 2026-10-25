@@ -162,7 +162,9 @@ Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
 popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow
 keys, Escape back to the button (also with Select multiple on or an image
 panel open, which stay until a second Escape), and "Open drag-and-drop
-reorder" into the Reorder dialog: its arrows and a drag change the draft,
+reorder" into the Reorder dialog: it is as tall as its grid, and on a short
+window stops at its max height while the grid scrolls; a tile's arrows show on
+hover and on focus; its arrows and a drag change the draft,
 Cancel, Escape and Close drop it, and Save order persists it after a reload. It chooses no sort
 mode, and the save test saves the order back, so the shared `visible` gallery
 keeps its order; Lite checks that the toolbar has no Sort. The helpers are in

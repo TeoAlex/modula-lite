@@ -9,6 +9,8 @@ const {
 	reorderTiles,
 	reorderTitles,
 	moveReorderTile,
+	reorderTileArrow,
+	reorderTileArrows,
 } = require('./gallery-reorder.cjs');
 const { openItemEditor } = require('./item-editor.cjs');
 const catalog = JSON.parse(
@@ -105,6 +107,47 @@ if (pro) {
 			})
 		).toHaveCount(0);
 		await evidence.capture(page, 'reorder-dialog');
+
+		// The shared gallery's few photos fit in one screen, so the dialog is
+		// as tall as its grid: the scroll area neither adds a blank sunken
+		// surface under the tiles nor scrolls (ticket 80).
+		const reorderScroll = dialog.locator(
+			'.modula-takeover__reorder-scroll'
+		);
+		const overflow = () =>
+			reorderScroll.evaluate(
+				(scroll) => scroll.scrollHeight - scroll.clientHeight
+			);
+		await expect
+			.poll(() =>
+				reorderScroll.evaluate(
+					(scroll) =>
+						scroll.clientHeight -
+						scroll.querySelector('.modula-takeover__reorder-grid')
+							.offsetHeight
+				)
+			)
+			.toBeLessThanOrEqual(1);
+		expect(await overflow()).toBeLessThanOrEqual(1);
+		// With less room than the grid needs, the dialog stops at its max
+		// height (100vh - 48px) and the grid scrolls inside it.
+		const viewport = page.viewportSize();
+		await page.setViewportSize({ width: viewport.width, height: 300 });
+		try {
+			await expect.poll(overflow).toBeGreaterThan(1);
+			expect((await dialog.boundingBox()).height).toBeCloseTo(252, 0);
+		} finally {
+			await page.setViewportSize(viewport);
+		}
+
+		// An arrow with focus shows its pair, as a hover does (ticket 80).
+		// The pointer leaves the tiles first: it may rest on one after the
+		// popover's click.
+		const firstArrows = reorderTileArrows(dialog, order[0]);
+		await page.mouse.move(0, 0);
+		await expect(firstArrows).toHaveCSS('opacity', '0');
+		await reorderTileArrow(dialog, order[0], 'forward').focus();
+		await expect(firstArrows).toHaveCSS('opacity', '1');
 
 		// The arrows and a drag change the draft only.
 		await moveReorderTile(dialog, order[0], 'forward');

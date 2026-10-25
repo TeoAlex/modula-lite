@@ -1,4 +1,4 @@
-// The gallery editor's Sort popover and Reorder dialog (tickets 67 and 71):
+// The gallery editor's Sort popover and Reorder dialog (tickets 67, 71, 80):
 // "Sort · <mode> ⌄" in the canvas toolbar opens the popover; its "Open
 // drag-and-drop reorder" opens a modal grid with Cancel and Save order.
 
@@ -67,7 +67,8 @@ function reorderTitles(dialog) {
 }
 
 /**
- * Moves a tile one place with its arrow; the arrows show on hover.
+ * Moves a tile one place with its arrow; the arrows show on hover (ticket
+ * 80: a click on a transparent arrow would pass without it).
  *
  * @param {import('@playwright/test').Locator} dialog    The Reorder dialog.
  * @param {string}                             title     The tile's title.
@@ -75,9 +76,30 @@ function reorderTitles(dialog) {
  */
 async function moveReorderTile(dialog, title, direction) {
 	await dialog.locator(`li[title="${title}"]`).hover();
-	await dialog
-		.getByRole('button', { name: `Move ${title} ${direction}` })
-		.click();
+	await expect(reorderTileArrows(dialog, title)).toHaveCSS('opacity', '1');
+	await reorderTileArrow(dialog, title, direction).click();
+}
+
+/**
+ * @param {import('@playwright/test').Locator} dialog    The Reorder dialog.
+ * @param {string}                             title     The tile's title.
+ * @param {'backward'|'forward'}               direction
+ * @return {import('@playwright/test').Locator} The tile's arrow that way.
+ */
+function reorderTileArrow(dialog, title, direction) {
+	return dialog.getByRole('button', { name: `Move ${title} ${direction}` });
+}
+
+/**
+ * @param {import('@playwright/test').Locator} dialog The Reorder dialog.
+ * @param {string}                             title  The tile's title.
+ * @return {import('@playwright/test').Locator} The tile's pair of arrows,
+ *                                              which shows and hides as one.
+ */
+function reorderTileArrows(dialog, title) {
+	return dialog.locator(
+		`li[title="${title}"] .modula-takeover__reorder-tile-arrows`
+	);
 }
 
 module.exports = {
@@ -88,4 +110,6 @@ module.exports = {
 	reorderTiles,
 	reorderTitles,
 	moveReorderTile,
+	reorderTileArrow,
+	reorderTileArrows,
 };
