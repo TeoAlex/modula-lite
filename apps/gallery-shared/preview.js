@@ -1,12 +1,19 @@
 /**
  * Public settings-editor preview surface for `gallery-shared`.
  * Import from `gallery-shared/preview` in gallery-editor and the Pro albums editor.
+ * The lightbox preview panel is code-split: editors import it lazily from
+ * `gallery-shared/lightbox/LightboxPreviewPanel`.
  *
  * @package
  */
 
 export { default as Gallery } from './components/Gallery';
 export { default as TileTrashButton } from './components/TileTrashButton';
+export { default as DownloadAllButton } from './components/DownloadAllButton';
+export {
+	resolveDownloadAllButtonLook,
+	shouldShowDownloadAllButton,
+} from './utils/downloadAllButton';
 export {
 	createPreviewStore,
 	updatePreviewStore,

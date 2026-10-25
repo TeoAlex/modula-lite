@@ -1,4 +1,5 @@
 @use "../../variables" as *;
+@use "../../../../editor-shell/styles/download-all-preview" as *;
 
 /* Desktop artboard max-width (style kit). Tablet/mobile modifiers override below. */
 .modula-takeover__preview-wrap:not(.modula-takeover__preview-wrap--tablet):not(.modula-takeover__preview-wrap--mobile) {
@@ -109,46 +110,7 @@
 		visibility: visible;
 	}
 
-	/* Theme block-button CSS is missing in admin — mirror front TT-style pill. */
-	.modula-download-all-button.wp-block-button {
-		margin-top: 10px;
-		margin-bottom: 10px;
-	}
-
-	.modula-download-all-button .modula-download-all {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4em;
-		box-sizing: border-box;
-		padding: 0.65em 1.35em;
-		border: none;
-		border-radius: 9999px;
-		background-color: var(--wp--preset--color--contrast, #111);
-		color: var(--wp--preset--color--base, #fff);
-		font: inherit;
-		font-weight: 500;
-		line-height: 1.25;
-		text-decoration: none;
-		cursor: pointer;
-	}
-
-	.modula-download-all-button .modula-download-all:hover,
-	.modula-download-all-button .modula-download-all:focus,
-	.modula-download-all-button .modula-download-all:focus-visible {
-		color: var(--wp--preset--color--base, #fff);
-		text-decoration: none;
-		outline: none;
-	}
-
-	.modula-download-all-button .modula-download-all svg {
-		display: block;
-		width: 1.2em;
-		height: 1.2em;
-		flex: 0 0 auto;
-		max-width: 1.5rem;
-		max-height: 1.5rem;
-		fill: currentColor;
-	}
+	@include download-all-preview;
 }
 
 .modula-gallery-takeover__live-preview-body {

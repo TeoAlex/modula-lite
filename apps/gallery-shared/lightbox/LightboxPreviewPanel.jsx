@@ -1,28 +1,33 @@
 /**
  * Takeover Lightbox category: auto-open Fancybox preview scoped to the preview column.
+ * The gallery editor feeds it the gallery's items and settings; the Pro albums
+ * editor feeds it member covers and its lightbox settings in the gallery's
+ * grouped shape. Code-split: each editor loads it lazily.
  */
+import { useEffect, useMemo, useRef } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import { buildLightboxPreviewSlides } from '../utils/buildLightboxPreviewSlides';
+import { collectGalleryImageRowsForLightboxPreview } from '../utils/collectGalleryImageRowsForLightboxPreview';
 import {
-	buildLightboxPreviewSlides,
-	collectGalleryImageRowsForLightboxPreview,
-	getLightboxCarouselToolbarSignature,
-	getLightboxPreviewStructuralSignature,
 	isLightboxOpenAllowedOnPreviewViewport,
 	lightboxCaptionPositionCssVars,
 	lightboxPreviewBackgroundColor,
 	lightboxPreviewDynamicStyles,
 	lightboxPreviewShowNavigation,
 	lightboxSettingsToFancyboxOpts,
-} from 'gallery-shared/preview';
-import { useEffect, useMemo, useRef } from '@wordpress/element';
-import '../../styles/takeover/preview/_lightbox-preview.scss';
-import { __ } from '@wordpress/i18n';
+} from '../utils/lightboxSettingsToFancyboxOpts';
+import {
+	getLightboxCarouselToolbarSignature,
+	getLightboxPreviewStructuralSignature,
+} from './lightboxPreviewLivePatch';
 import {
 	applyModulaLightboxPreviewPatch,
 	closeModulaLightboxPreview,
 	getModulaLightboxPreviewInstance,
 	getModulaLightboxPreviewSlideIndex,
 	openModulaLightboxPreview,
-} from '../../lib/modulaLightboxPreviewRuntime';
+} from './modulaLightboxPreviewRuntime';
+import './_lightbox-preview-panel.scss';
 
 const REOPEN_DEBOUNCE_MS = 120;
 
@@ -32,17 +37,20 @@ const REOPEN_DEBOUNCE_MS = 120;
  *   groupedSettings: object,
  *   galleryId: number,
  *   previewViewport: 'desktop'|'tablet'|'mobile',
- * }} props
+ *   shareButtons?: Record<string, string>,
+ * }} props `shareButtons`: network → share button HTML, from `Modula_Helper::render_lightbox_share_template()` (the gallery editor config's `lightboxShareButtons`).
  */
 export default function LightboxPreviewPanel({
 	items,
 	groupedSettings,
 	galleryId,
 	previewViewport,
+	shareButtons,
 }) {
 	const hostRef = useRef(null);
 	const slidesRef = useRef([]);
 	const lightboxOptsRef = useRef({});
+	const shareButtonsRef = useRef(shareButtons);
 	const lastStructuralSignatureRef = useRef('');
 	const lastSoftSignatureRef = useRef('');
 	const openRequestIdRef = useRef(0);
@@ -101,6 +109,7 @@ export default function LightboxPreviewPanel({
 
 	slidesRef.current = slides;
 	lightboxOptsRef.current = lightboxOpts;
+	shareButtonsRef.current = shareButtons;
 
 	useEffect(() => {
 		return () => {
@@ -138,6 +147,7 @@ export default function LightboxPreviewPanel({
 					startIndex,
 					previewBackgroundColor,
 					previewViewport,
+					shareButtons: shareButtonsRef.current,
 					openPreview: openModulaLightboxPreview,
 				});
 				if (openRequestIdRef.current === requestId) {
@@ -152,6 +162,7 @@ export default function LightboxPreviewPanel({
 					lightboxOpts: lightboxOptsRef.current,
 					previewBackgroundColor,
 					previewViewport,
+					shareButtons: shareButtonsRef.current,
 					slideCount: slidesRef.current.length,
 				});
 				if (!patched) {
@@ -164,6 +175,7 @@ export default function LightboxPreviewPanel({
 						startIndex,
 						previewBackgroundColor,
 						previewViewport,
+						shareButtons: shareButtonsRef.current,
 						openPreview: openModulaLightboxPreview,
 					});
 					if (openRequestIdRef.current === requestId) {
@@ -263,7 +275,8 @@ function softSignatureFromOpts(opts) {
  *   startIndex: number,
  *   previewBackgroundColor: string,
  *   previewViewport: 'desktop'|'tablet'|'mobile',
- *   openPreview: (slides: unknown[], opts: object, index: number) => void,
+ *   shareButtons?: Record<string, string>,
+ *   openPreview: (slides: unknown[], opts: object, index: number, shareButtons?: Record<string, string>) => void,
  * }} args
  */
 function openModulaFancyboxInHost({
@@ -273,6 +286,7 @@ function openModulaFancyboxInHost({
 	startIndex,
 	previewBackgroundColor,
 	previewViewport,
+	shareButtons,
 	openPreview,
 }) {
 	const mergedOpts = {
@@ -291,5 +305,10 @@ function openModulaFancyboxInHost({
 			.join(' '),
 	};
 
-	openPreview(slides, mergedOpts, startIndex >= 0 ? startIndex : 0);
+	openPreview(
+		slides,
+		mergedOpts,
+		startIndex >= 0 ? startIndex : 0,
+		shareButtons
+	);
 }

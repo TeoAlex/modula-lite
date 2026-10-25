@@ -1,5 +1,6 @@
 /**
- * Settings-editor lightbox preview — thin wrapper over gallery-shared vanilla runtime.
+ * Settings-editor lightbox preview — thin wrapper over the vanilla lightbox
+ * runtime. Each editor passes its share buttons (from its own config).
  *
  * @package
  */
@@ -8,22 +9,31 @@ import {
 	closeModulaLightbox,
 	getModulaLightboxPreviewInstance as getSharedLightboxPreviewInstance,
 	openModulaLightbox,
-} from 'gallery-shared/preview';
-import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
+} from './lightboxOpenFacade.session';
+
+/**
+ * @param {unknown} shareButtons Share network buttons from the editor config.
+ * @return {string} JSON for the share toolbar, or '' without buttons.
+ */
+function shareButtonsToJson(shareButtons) {
+	return shareButtons && typeof shareButtons === 'object'
+		? JSON.stringify(shareButtons)
+		: '';
+}
 
 /**
  * @param {Array<{ src?: string, caption?: string, thumb?: string, opts?: object }>} links
  * @param {Object}                                                                   lightboxOpts
  * @param {number}                                                                   index
- * @return {unknown}
+ * @param {Record<string, string>}                                                   [shareButtons] Network → share button HTML (`Modula_Helper::render_lightbox_share_template()`).
+ * @return {unknown} The Fancybox instance.
  */
-export function openModulaLightboxPreview(links, lightboxOpts, index) {
-	const shareButtons = getModulaSettingsEditorConfig().lightboxShareButtons;
-	const shareButtonsJson =
-		shareButtons && typeof shareButtons === 'object'
-			? JSON.stringify(shareButtons)
-			: '';
-
+export function openModulaLightboxPreview(
+	links,
+	lightboxOpts,
+	index,
+	shareButtons
+) {
 	return openModulaLightbox(links, lightboxOpts, index, {
 		editorPreview: true,
 		previewBackgroundColor:
@@ -33,7 +43,7 @@ export function openModulaLightboxPreview(links, lightboxOpts, index) {
 		previewViewport: lightboxOpts.previewViewport || 'desktop',
 		isMobile: lightboxOpts.previewViewport === 'mobile',
 		compactToolbar: lightboxOpts.previewViewport !== 'desktop',
-		shareButtonsJson,
+		shareButtonsJson: shareButtonsToJson(shareButtons),
 	});
 }
 
@@ -44,7 +54,7 @@ export function getModulaLightboxPreviewInstance() {
 /**
  * Current carousel page before close/reopen (editor preview only).
  *
- * @return {number}
+ * @return {number} The page index, 0 without a preview.
  */
 export function getModulaLightboxPreviewSlideIndex() {
 	const instance = getSharedLightboxPreviewInstance();
@@ -57,13 +67,15 @@ export function getModulaLightboxPreviewSlideIndex() {
  * @param {Object}                      args.lightboxOpts
  * @param {string}                      [args.previewBackgroundColor]
  * @param {'desktop'|'tablet'|'mobile'} [args.previewViewport]
- * @param                               args.slideCount
- * @return {boolean}
+ * @param {Record<string, string>}      [args.shareButtons]           Network → share button HTML (`Modula_Helper::render_lightbox_share_template()`).
+ * @param {number}                      args.slideCount
+ * @return {boolean} Whether the open preview took the options (false: reopen it).
  */
 export function applyModulaLightboxPreviewPatch({
 	lightboxOpts,
 	previewBackgroundColor,
 	previewViewport,
+	shareButtons,
 	slideCount,
 }) {
 	const instance = getSharedLightboxPreviewInstance();
@@ -71,19 +83,13 @@ export function applyModulaLightboxPreviewPatch({
 		return false;
 	}
 
-	const shareButtons = getModulaSettingsEditorConfig().lightboxShareButtons;
-	const shareButtonsJson =
-		shareButtons && typeof shareButtons === 'object'
-			? JSON.stringify(shareButtons)
-			: '';
-
 	return patchModulaLightboxPreview(instance, lightboxOpts, {
 		editorPreview: true,
 		previewBackgroundColor,
 		previewViewport,
 		isMobile: previewViewport === 'mobile',
 		compactToolbar: previewViewport !== 'desktop',
-		shareButtonsJson,
+		shareButtonsJson: shareButtonsToJson(shareButtons),
 		slideCount,
 	});
 }
